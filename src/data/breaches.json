@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-28",
+  "asOf": "2026-11-29",
   "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
   "items": [
     {
@@ -1333,6 +1333,32 @@
       "origin": "attack"
     },
     {
+      "id": "beauty-garage-ec",
+      "date": "2026-10-15",
+      "name": "ビューティガレージ(ビューティガレージ・アイラッシュガレージのECサイト)",
+      "type": "leak",
+      "count": 775725,
+      "countNote": "775,725件(2026年10月10日23時55分時点のECシステムの顧客情報)",
+      "data": "会社名、サロン名、お客様名、営業形態、サロンURL、電話番号、メールアドレス、パスワードのハッシュ値、パスワード再設定用の質問・回答のハッシュ値",
+      "cause": "ECサイトのサーバーへの不正侵入(10月10日〜12日)。10月13日に検知し、同日中に経路を遮断",
+      "note": "住所・配送先情報、購入履歴、クレジットカードなど決済情報の漏えいは確認されていない。情報が不特定多数に公開された事実や不正利用の事実は確認されていないとしている。侵入経路は公表されていない。ScanNetSecurityは11月18日付で報じている。2026年2月のカード情報の件とは別件。",
+      "verification": "official",
+      "checkedAt": "2026-11-29",
+      "sources": [
+        {
+          "name": "ビューティガレージ(10月15日発表)",
+          "url": "https://www.beautygarage.jp/topics/news_unauthorizedaccess2026",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/18/56819.html",
+          "kind": "press"
+        }
+      ],
+      "origin": "attack"
+    },
+    {
       "id": "aena-app",
       "date": "2026-10-14",
       "name": "アエナ(ECアプリの会員のマイページ情報)",
@@ -1724,12 +1750,12 @@
           "kind": "official"
         },
         {
-          "name": "スカラコミュニケーションズ",
-          "url": "https://scala-com.jp/news/2026/10-1/",
-          "kind": "official"
+          "name": "ITmedia NEWS(スカラ、経緯を公表)",
+          "url": "https://www.itmedia.co.jp/news/article/2610/07/2000002074/",
+          "kind": "press"
         }
       ],
-      "checkedAt": "2026-10-13",
+      "checkedAt": "2026-11-29",
       "origin": "attack"
     },
     {
@@ -1922,26 +1948,31 @@
       "countNote": "最大71万3,126件(問い合わせ単位の延べ件数)",
       "data": "氏名、メールアドレス、問い合わせ内容、口座番号など",
       "cause": "管理サイトへの不正ログイン(10月2日20時30分ごろ〜3日8時ごろ)",
-      "note": "最大5社の利用企業に影響(大和証券、シチズン時計、損害保険ジャパン、オリックス生命など)。不正ログインと不正プログラムの設置は10月2日夜〜3日朝。実際の対象人数は名寄せ中。",
-      "verification": "official",
+      "note": "最大5社の利用企業に影響(大和証券、シチズン時計、損害保険ジャパン、オリックス生命など)。不正ログインと不正プログラムの設置は10月2日夜〜3日朝。実際の対象人数は名寄せ中。 スカラコミュニケーションズの公式ページ(scala-com.jp)は証明書の期限切れで開けないため、ITmedia NEWSとINTERNET Watchの報道を出典とした(公式が読めればofficialに戻す)。",
+      "verification": "reported",
       "sources": [
         {
-          "name": "スカラコミュニケーションズ(お詫びとお知らせ)",
-          "url": "https://scala-com.jp/news/2026/10-1/",
-          "kind": "official"
-        },
-        {
-          "name": "セキュリティ対策Lab",
-          "url": "https://rocket-boys.co.jp/security-measures-lab/scala-communications-i-ask-cyberattack-summary/",
-          "kind": "aggregator"
+          "name": "ITmedia NEWS(スカラ、経緯を公表 10月7日)",
+          "url": "https://www.itmedia.co.jp/news/article/2610/07/2000002074/",
+          "kind": "press"
         },
         {
           "name": "INTERNET Watch(大和証券の記事)",
           "url": "https://internet.watch.impress.co.jp/docs/news/2145818.html",
           "kind": "press"
+        },
+        {
+          "name": "INTERNET Watch(スカラの発表、10月7日)",
+          "url": "https://internet.watch.impress.co.jp/docs/news/2146225.html",
+          "kind": "press"
+        },
+        {
+          "name": "セキュリティ対策Lab",
+          "url": "https://rocket-boys.co.jp/security-measures-lab/scala-communications-i-ask-cyberattack-summary/",
+          "kind": "aggregator"
         }
       ],
-      "checkedAt": "2026-10-13",
+      "checkedAt": "2026-11-29",
       "origin": "attack"
     },
     {
