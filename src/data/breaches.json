@@ -1,7 +1,33 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-11-30",
   "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
   "items": [
+    {
+      "id": "jaxa-eo-data",
+      "date": "2026-11-24",
+      "name": "JAXA(地球観測データ公開系情報システム)",
+      "type": "leak",
+      "count": 2000,
+      "countNote": "利用者2,000名のアカウント情報",
+      "data": "アカウント名と暗号化されたパスワード",
+      "cause": "Webアプリケーションの一部のコマンドインジェクションの脆弱性を使った不正アクセス(11月18日確認)",
+      "note": "ScanNetSecurity(11月30日)によると、バックドアが設置され、復旧の時期は未定。",
+      "verification": "official",
+      "checkedAt": "2026-11-30",
+      "sources": [
+        {
+          "name": "JAXA(11月24日)",
+          "url": "https://www.jaxa.jp/press/2026/11/20261124-2_j.html",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/30/56929.html",
+          "kind": "press"
+        }
+      ],
+      "origin": "attack"
+    },
     {
       "id": "tower-records-online",
       "date": "2026-11-21",
@@ -103,6 +129,58 @@
           "name": "キヤノンMJ(11月20日発表)",
           "url": "https://corporate.jp.canon/info/2026/20261120",
           "kind": "official"
+        }
+      ],
+      "origin": "attack"
+    },
+    {
+      "id": "legoland-japan-accesso",
+      "date": "2026-11-18",
+      "name": "LEGOLAND Japan(年間パスポート販売基盤 accesso)",
+      "type": "leak",
+      "count": 150000,
+      "countNote": "約15万名(有効期限切れの顧客を含む)",
+      "data": "氏名、生年月日、性別、住所、メールアドレス、電話番号、年間パスポートのバーコード番号。クレジットカード情報・銀行口座情報は含まれない",
+      "cause": "年間パスポートの販売基盤を運営する accesso Technology Group, plc のプラットフォームの脆弱性を使った第三者の不正アクセス(11月15日未明にaccesso社から報告)",
+      "note": "ScanNetSecurity(11月30日)も同じ内容を報じている。",
+      "verification": "official",
+      "checkedAt": "2026-11-30",
+      "sources": [
+        {
+          "name": "LEGOLAND Japan(11月18日)",
+          "url": "https://www.legoland.jp/operation/news/news-release/news20261118/",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/30/56927.html",
+          "kind": "press"
+        }
+      ],
+      "origin": "attack"
+    },
+    {
+      "id": "rokkatei-online-shop",
+      "date": "2026-11-18",
+      "name": "六花亭(六花亭オンラインショップ)",
+      "type": "leak",
+      "count": 8000,
+      "countNote": "クレジットカード情報 約8,000件(第1報。変更の可能性あり。第2報で更新の件数は示されていない)",
+      "data": "クレジットカード番号、名義人名、有効期限、セキュリティコード。第2報で氏名、郵便番号、住所、電話番号、メールアドレスも漏れた可能性",
+      "cause": "第三者の不正アクセスによる決済画面のプログラムの改ざん(入力情報が外部へ送られる状態。2026年10月21日21時〜11月18日11時)",
+      "note": "11月20日にカード不正利用1件を確認(第2報、11月21日)。判明後ただちにサイトを停止した。",
+      "verification": "official",
+      "checkedAt": "2026-11-30",
+      "sources": [
+        {
+          "name": "六花亭(第2報、11月21日)",
+          "url": "https://www.rokkatei.co.jp/news/info/20261121-25796/",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/27/56918.html",
+          "kind": "press"
         }
       ],
       "origin": "attack"
@@ -576,6 +654,32 @@
         {
           "name": "ScanNetSecurity",
           "url": "https://scan.netsecurity.ne.jp/article/2026/11/25/56888.html",
+          "kind": "press"
+        }
+      ],
+      "origin": "attack"
+    },
+    {
+      "id": "euglena-akyrise",
+      "date": "2026-11-05",
+      "name": "ユーグレナ(化粧品ブランド「akyrise」ECサイト)",
+      "type": "leak",
+      "count": 430828,
+      "countNote": "ログインアカウント情報 430,828件、顧客登録情報 152,763件、注文情報 89,186件、スキン関連サービス登録情報 最大366件(第2報、11月16日。第1報は最大90万件)",
+      "data": "メールアドレスとパスワードのハッシュ値、氏名、生年月日、性別、住所、電話番号、カウンセリング内容、注文情報。委託先経由でメールアドレス177,063件と配送情報 約5,000件",
+      "cause": "akyrise ECサイトへの第三者による不正アクセス(11月4日確認、同日サイト閉鎖)。別に、委託先が使う外部サービスへの不正アクセスと、退会者データの処理不備",
+      "note": "件数の内訳は第2報の画像表が読めず、ScanNetSecurity(11月30日)の記載による。公式本文で読めた数字は第1報の「最大90万件」のみ。同じ顧客が複数の区分に重なる。委託先分はアララ(repica)関連で、既存の「arara-message」と関係する。",
+      "verification": "official",
+      "checkedAt": "2026-11-30",
+      "sources": [
+        {
+          "name": "ユーグレナ(第2報、11月16日)",
+          "url": "https://www.euglena.jp/news/20261116-1/",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/30/56925.html",
           "kind": "press"
         }
       ],
@@ -2760,20 +2864,30 @@
       "date": "2026-09-26",
       "name": "京王電鉄グループ(京王プラザホテルなど)",
       "type": "ransomware",
-      "count": null,
-      "countNote": "営業システムに障害",
-      "data": "",
+      "count": 10630000,
+      "countNote": "漏えいした可能性のある取引先・顧客等 約10,630,000件(約1063万件)。確認済み: 賃貸契約者 約150件、採用応募者 約160件、従業員・退職者・扶養家族 約12,000件。可能性: 採用応募者 約36万件、従業員等 約77,000件ほか(11月24日発表)",
+      "data": "氏名、住所、電話番号、メールアドレス、パスポート情報(訪日客 約160万件)、クレジットカード番号 約20,400件、本人確認書類 約46,000件、マイナンバー関連、人事情報、応募書類など(対象により異なる)",
       "cause": "グループのサーバーへのランサムウェア攻撃",
-      "note": "鉄道の運行は続いた。情報漏えいは調査中。",
+      "note": "9月26日に検知。11月24日に京王電鉄が漏えいの調査結果を発表(公式PDFは本文を読めず、件数はScanNetSecurity 11月30日の記載による)。京王プレッセンのオンライン新規予約は停止中で12月再開予定。鉄道の運行は続いた。",
       "verification": "official",
       "sources": [
         {
           "name": "京王電鉄(お知らせ)",
           "url": "https://www.keio.co.jp/news/update/announce/nr260926v13404/",
           "kind": "official"
+        },
+        {
+          "name": "京王電鉄(調査結果、11月24日 PDF)",
+          "url": "https://www.keio.co.jp/news/update/news_release/news_release2026/pdf/nr20261124_newsrelease.pdf",
+          "kind": "official"
+        },
+        {
+          "name": "ScanNetSecurity",
+          "url": "https://scan.netsecurity.ne.jp/article/2026/11/30/56930.html",
+          "kind": "press"
         }
       ],
-      "checkedAt": "2026-10-09",
+      "checkedAt": "2026-11-30",
       "origin": "attack"
     },
     {
