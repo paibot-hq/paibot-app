@@ -1,28 +1,49 @@
 {
- "asOf": "2026-12-03",
+ "asOf": "2026-12-04",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
   {
-   "id": "mos-food-net-order",
-   "date": "2026-11-20",
-   "name": "モスフードサービス(モスのネット注文)",
+   "id": "iid-marble-asp",
+   "date": "2026-12-03",
+   "name": "イード(EC システム「marble ASP」)",
    "type": "leak",
-   "count": 100000,
-   "countNote": "最大10万件(2026年10月11日以降に管理画面上で表示されたデータ総数の上限値。正規の業務利用分や同一顧客の重複分を含み、実際に漏えいした件数ではないとしている)",
-   "data": "「モスのネット注文」の利用時に入力された氏名、電話番号、メールアドレス等(2025年4月以降の利用者の一部)。決済情報と会員ログインパスワードは対象外",
-   "cause": "管理システムへの第三者による不正アクセス(10月11日以降、断続的に。11月17日に運用・保守の委託先から、不正なネット予約注文データの登録の連絡を受けて判明)。経路は調査中",
-   "note": "アクセス制限で経路を遮断し、外部専門家と影響範囲を調査中。個人情報保護委員会への報告手続き中。ScanNetSecurityは12月2日に報道。",
-   "verification": "official",
-   "checkedAt": "2026-12-03",
+   "count": null,
+   "countNote": "件数は未公表(影響を確認したのは顧客企業2社のECサイト。外部送信された件数は調査中)",
+   "data": "購入画面で入力されたクレジットカード情報と個人情報(漏えいした可能性)",
+   "cause": "marble ASPの一部機能の脆弱性を使った第三者による不正アクセスで、顧客企業のECサイトの購入画面のプログラムが改ざんされた(11月17日にサーバー点検で不審なファイルを発見)",
+   "note": "公式のお知らせPDFは本文を読めず、内容はScanNetSecurity(12月4日)の記載による。公式を読めたら official に上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-04",
    "sources": [
     {
-     "name": "モスフードサービス(11月20日)",
-     "url": "https://www.mos.jp/topics/past/20261120_1/",
+     "name": "ScanNetSecurity(12月4日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56975.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "amway-amwaylive",
+   "date": "2026-11-27",
+   "name": "日本アムウェイ(会員向けサイト「amwaylive」)",
+   "type": "fraud",
+   "count": null,
+   "countNote": "「ごく一部の会員アカウント」(件数は未公表)",
+   "data": "会員アカウント(一部で会員が注文していない不正な注文が発生)。流出した情報の種類は公表されていない",
+   "cause": "不正アクセス(原因・範囲は外部専門家と調査中)",
+   "note": "公式ページ(news20261127_1)には日付の記載がなく、11月27日はURLとScanNetSecurity(12月4日)の記載による。amwayliveは停止中。",
+   "verification": "official",
+   "checkedAt": "2026-12-04",
+   "sources": [
+    {
+     "name": "日本アムウェイ(お知らせ)",
+     "url": "https://www.amway.co.jp/news/detail/news20261127_1.html",
      "kind": "official"
     },
     {
-     "name": "ScanNetSecurity(12月2日)",
-     "url": "https://scan.netsecurity.ne.jp/article/2026/12/02/56947.html",
+     "name": "ScanNetSecurity(12月4日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56974.html",
      "kind": "press"
     }
    ],
@@ -49,6 +70,32 @@
     {
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/11/30/56929.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "kyoritsu-biyo",
+   "date": "2026-11-24",
+   "name": "医療法人社団美人会 共立美容外科(ホームページ)",
+   "type": "leak",
+   "count": 2736,
+   "countNote": "2,736名",
+   "data": "ホームページの問い合わせ・予約フォームに入力された氏名、ふりがな、性別、生年月日、年齢、電話番号、メールアドレス、希望院・メニュー、来院日時、相談内容(2024年8月16日〜11月20日分)。住所、決済情報、写真、カルテは含まれない",
+   "cause": "ホームページのサーバーへの第三者による不正アクセス(11月16日以降。11月20日に検知して遮断)",
+   "note": "ホームページは新環境で再構築中。ScanNetSecurityは12月4日に報道。",
+   "verification": "official",
+   "checkedAt": "2026-12-04",
+   "sources": [
+    {
+     "name": "共立美容外科(11月24日)",
+     "url": "https://www.kyoritsu-biyo.com/news/20261124/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月4日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56973.html",
      "kind": "press"
     }
    ],
@@ -97,6 +144,32 @@
      "name": "セキュリコ",
      "url": "https://incidents.seory.co.jp/incidents/20261121-25a13c/",
      "kind": "aggregator"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mos-food-net-order",
+   "date": "2026-11-20",
+   "name": "モスフードサービス(モスのネット注文)",
+   "type": "leak",
+   "count": 100000,
+   "countNote": "最大10万件(2026年10月11日以降に管理画面上で表示されたデータ総数の上限値。正規の業務利用分や同一顧客の重複分を含み、実際に漏えいした件数ではないとしている)",
+   "data": "「モスのネット注文」の利用時に入力された氏名、電話番号、メールアドレス等(2025年4月以降の利用者の一部)。決済情報と会員ログインパスワードは対象外",
+   "cause": "管理システムへの第三者による不正アクセス(10月11日以降、断続的に。11月17日に運用・保守の委託先から、不正なネット予約注文データの登録の連絡を受けて判明)。経路は調査中",
+   "note": "アクセス制限で経路を遮断し、外部専門家と影響範囲を調査中。個人情報保護委員会への報告手続き中。ScanNetSecurityは12月2日に報道。",
+   "verification": "official",
+   "checkedAt": "2026-12-03",
+   "sources": [
+    {
+     "name": "モスフードサービス(11月20日)",
+     "url": "https://www.mos.jp/topics/past/20261120_1/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月2日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/02/56947.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
@@ -591,6 +664,27 @@
     {
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/11/18/56823.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "usmh-scan-and-go-ignica",
+   "date": "2026-11-12",
+   "name": "ユナイテッド・スーパーマーケット・ホールディングス(買い物アプリ「Scan&Go ignica」)",
+   "type": "leak",
+   "count": 64003,
+   "countNote": "約240万アカウントのうち64,003件が影響を受けた可能性",
+   "data": "新規会員登録時に入力された氏名とメールアドレス",
+   "cause": "アプリのシステムへの第三者による不正アクセス。顧客情報を含むファイルを確認し、持ち出しを否定できない(原因・範囲は調査中)",
+   "note": "公式PDF(us_20261112.pdf)は本文を読めず、内容はScanNetSecurity(12月4日)の記載による。公式を読めたら official に上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-04",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月4日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56971.html",
      "kind": "press"
     }
    ],
