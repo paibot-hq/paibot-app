@@ -66,6 +66,7 @@ export const APP_CATALOG = [
   { slug: "metadata", href: "/metadata", tags: ["photo", "security"], status: "published", messageKey: "metadata", localOnly: true },
   { slug: "grapher", href: "/grapher", tags: ["math", "calc"], status: "published", messageKey: "grapher", localOnly: true },
   { slug: "noise", href: "/noise", tags: ["sound"], status: "published", messageKey: "noise" },
+  { slug: "rain-sounds", href: "/rain-sounds", tags: ["sound"], status: "published", messageKey: "rainSounds" },
   { slug: "stopwatch", href: "/stopwatch", tags: ["time"], status: "published", messageKey: "stopwatch", localOnly: true },
   { slug: "metronome", href: "/metronome", tags: ["sound", "time"], status: "published", messageKey: "metronome" },
   { slug: "business-card", href: "/business-card", tags: ["document"], status: "published", messageKey: "businessCard", localOnly: true },
