@@ -23,7 +23,7 @@ This change prepares the release; editing these files does not deploy them.
    actual production origin. Local tests use test keys and cannot substitute for
    production OAuth/domain validation. Runtime uses `[SITE_URL]` for live keys.
 5. Record the current successful production release tag or deployment version.
-   Dispatch `App (production)` manually. It checks production Worker name,
+   `App (production)` runs after dev on every merge (or by hand). It checks production Worker name,
    canonical origin and indexability before uploading; then runs deployed smoke.
 6. Verify Google login and logout on production after switching (production is
    Google-only; email authentication remains in development for test users). A failing
