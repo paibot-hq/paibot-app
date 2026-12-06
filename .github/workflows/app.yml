@@ -6,9 +6,11 @@ on:
     paths-ignore: ['**/*.md', 'docs/**', 'infra/**', '.github/workflows/infra-*.yml', 'src/data/breaches.json']
   pull_request:
     paths-ignore: ['**/*.md', 'docs/**', 'infra/**', '.github/workflows/infra-*.yml']
+# A newer push to a pull request stops the run before it. Runs on main are not queued as a whole, or one whose release
+# waits for approval would hold every later one back: the deploys take turns instead (deploy-dev, and App
+# (production)'s own group), never cut short, since either may be mid-migration.
 concurrency:
-  group: app-${{ github.workflow }}-${{ github.ref }}
-  # Superseded PR runs can stop; a main run may be mid-migration or mid-deploy.
+  group: app-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
@@ -154,19 +156,36 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    concurrency:
+      group: app-dev-deploy
+      cancel-in-progress: false
+    outputs:
+      deployed: ${{ steps.latest.outputs.latest }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Runs on main overlap, so a commit whose checks finished late must not replace a newer one on dev (or then go
+      # to production): only main's latest commit is deployed, and it carries the ones before it.
+      - id: latest
+        run: |
+          git fetch --quiet origin main
+          if [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ]; then echo latest=true >> "$GITHUB_OUTPUT"; else
+            echo "::notice::main has moved on from $GITHUB_SHA; its own run deploys it."
+            echo latest=false >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.latest.outputs.latest == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: .tool-versions
           cache: npm
-      - run: npm ci
+      - if: steps.latest.outputs.latest == 'true'
+        run: npm ci
         env:
           ONNXRUNTIME_NODE_INSTALL: skip
       # Applied before deploy so the newly deployed code never sees a schema
       # it doesn't recognize yet. Idempotent (wrangler tracks applied
       # migrations in d1_migrations and skips anything already applied).
       - name: Apply D1 migrations (dev)
+        if: steps.latest.outputs.latest == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -179,6 +198,7 @@ jobs:
       # Void builds the Worker itself (with Workers AI), puts the Clerk keys on it, and checks the new version through
       # Access before it gets traffic (scripts/deploy.mjs).
       - name: Sync runtime Clerk keys and deploy dev
+        if: steps.latest.outputs.latest == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -192,9 +212,49 @@ jobs:
       # A brand-new route can 404 on edge nodes that still serve the previous version, so wait until dev reports this
       # commit and every sitemap page answers 200 through Access (no browser here: the browser checks run beside the deploy).
       - name: Wait for the deploy to reach the edge
+        if: steps.latest.outputs.latest == 'true'
         env:
           CHECK_BROWSER_BASE_URL: https://dev.paibot.app
           EXPECTED_APP_VERSION: ${{ github.sha }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/wait-for-deploy.mjs
+  # Once dev has a commit, production gets it too: with no one asked, or, when scripts/release-check.mjs finds a change
+  # held for approval (migrations, the Worker config, the deploy, dependencies, a pull request labelled hold-release),
+  # after a reviewer approves it on the production-approval environment. docs/plans/production-deploy.md.
+  release-check:
+    needs: deploy-dev
+    if: needs.deploy-dev.outputs.deployed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Reads the pull requests' labels.
+      pull-requests: read
+      # Reads whether production-approval has a required reviewer.
+      actions: read
+    outputs:
+      gate: ${{ steps.check.outputs.gate }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-check.mjs >> "$GITHUB_OUTPUT"
+  production:
+    needs: release-check
+    if: needs.release-check.outputs.gate == 'auto' || needs.release-check.outputs.gate == 'approval'
+    permissions:
+      # Tags the release.
+      contents: write
+      # Its check reads App (development)'s runs.
+      actions: read
+    uses: ./.github/workflows/app-production.yml
+    with:
+      environment: ${{ needs.release-check.outputs.gate == 'auto' && 'production' || 'production-approval' }}
+    secrets: inherit

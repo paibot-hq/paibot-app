@@ -1,16 +1,22 @@
 name: App (production)
-# Manual dispatch is the production release approval. The ref input also
-# supports older tags: a ref with void.config.ts is deployed by Void (scripts/deploy.mjs), one from before it by
-# Wrangler with wrangler.jsonc's `env.production`, and a pre-migration one with its vinext build and secret names.
+# Two ways in (docs/plans/production-deploy.md):
+# - App (development) calls it for every commit on main that reached dev, in the environment scripts/release-check.mjs
+#   picks: `production` (no approval) or `production-approval` (waits for a required reviewer).
+# - By hand (workflow_dispatch): a release of main's latest commit, a redeploy or a rollback. The ref input also
+#   supports older tags: a ref with void.config.ts is deployed by Void (scripts/deploy.mjs), one from before it by
+#   Wrangler with wrangler.jsonc's `env.production`, and a pre-migration one with its vinext build and secret names.
 on:
+  workflow_call:
+    inputs:
+      environment:
+        description: production, or production-approval to wait for a reviewer
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       ref:
         description: '再デプロイ/ロールバック時のタグまたはSHA。空なら現在のコミットをリリース'
         required: false
-concurrency:
-  group: app-production-deploy
-  cancel-in-progress: false
 permissions:
   contents: write
   # Read App (development)'s run history for the gate below.
@@ -19,33 +25,46 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: production
+    # By hand, running it is the approval.
+    environment: ${{ inputs.environment || 'production' }}
+    # One release at a time, never cut short (a migration may be under way). A newer one waiting replaces an older one
+    # that has not started; one waiting for its approval holds the later ones back until it is approved or rejected.
+    concurrency:
+      group: app-production-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
-      # New releases only: the commit being released must already have passed
-      # App (development) on main (verify + dev deploy + Access smoke). Catches
+      # New releases by hand only: the commit being released must already be on
+      # dev (App (development)'s verify + dev deploy + Access smoke). Catches
       # dispatching before dev finished, or a commit dev rejected. Rollbacks
-      # (ref set) skip it - an incident shouldn't be blockable by CI history.
+      # (ref set) skip it - an incident shouldn't be blockable by CI history -
+      # and so does a release App (development) calls, which comes after its own deploy-dev.
       # A commit that only touched docs/infra never triggers App (development)
       # (paths-ignore), so release the last app commit via the ref input instead.
-      - name: Require a successful development run for this commit
-        if: inputs.ref == ''
+      - name: Require a successful development deploy for this commit
+        if: inputs.ref == '' && github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # The deploy-dev job, not the whole run: the run also holds the browser checks (which do not hold dev back)
+          # and the automatic release, whose failure or rejection must not stop a release by hand.
           sha=$(git rev-parse HEAD)
-          runs=$(gh run list --workflow app.yml --commit "$sha" --event push --json status,conclusion,url --limit 20)
-          if [ "$(echo "$runs" | jq '[.[] | select(.conclusion=="success")] | length')" -gt 0 ]; then
-            echo "App (development) succeeded for $sha"
+          runs=$(gh run list --workflow app.yml --commit "$sha" --event push --json databaseId,status,conclusion,url --limit 20)
+          deployed=0
+          for id in $(echo "$runs" | jq -r '.[].databaseId'); do
+            if gh run view "$id" --json jobs --jq '.jobs[] | select(.name == "deploy-dev" and .conclusion == "success") | .name' | grep -q .; then deployed=1; fi
+          done
+          if [ "$deployed" = 1 ]; then
+            echo "App (development) deployed $sha to dev"
           elif [ "$(echo "$runs" | jq '[.[] | select(.status!="completed")] | length')" -gt 0 ]; then
             echo "::error::App (development) is still running for $sha - wait for it to finish, then dispatch again."
             exit 1
           else
-            echo "::error::No successful App (development) run for $sha (merge to main and let dev pass first; docs/infra-only commits never run it - use the ref input with the last app commit)."
+            echo "::error::No App (development) run deployed $sha to dev (merge to main and let dev pass first; docs/infra-only commits never run it - use the ref input with the last app commit)."
             echo "$runs" | jq -r '.[] | "  \(.conclusion) \(.url)"'
             exit 1
           fi

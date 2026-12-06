@@ -161,8 +161,12 @@ build output are ignored and must not be committed.
 The preview target tries a deploy without touching dev or production: it shares dev's database, so deploy it only
 after dev's migrations (`npm run deploy -- preview`, with the Clerk test keys in the environment).
 
-The development workflow verifies then deploys on main (the browser checks run beside the deploy, not before it). Production deployment is
-manual (`App (production)`), with post-deploy smoke tests and release tagging.
+The development workflow verifies then deploys on main (the browser checks run beside the deploy, not before it), then
+releases the same commit to production (`App (production)`, with post-deploy smoke tests and release tagging): with no
+approval, or after a reviewer approves it when the change since the commit production serves holds a migration, the
+Worker config, the app's workflows, the deploy script or dependencies, or a pull request labelled `hold-release`
+(`scripts/release-check.mjs`; [docs/plans/production-deploy.md](docs/plans/production-deploy.md#自動リリース2026年12月)).
+`App (production)` can still be run by hand for a release, a redeploy or a rollback.
 The one exception is the daily incident list update, which writes the list into dev's
 and production's databases with no release ([docs/breaches.md](docs/breaches.md#releasing)).
 The production workflow also supports rollback refs from the old vinext app.
@@ -195,7 +199,7 @@ Drizzle defines `quiz_questions`; Wrangler alone applies its schema migration.
 The importer validates the entire source before executing idempotent upserts.
 To retire a question, retain its ID and set `published: false`, then import;
 omitting an ID does not delete it from D1. Imports only modify the quiz table.
-Dev CI migrates/imports before deploying, and the manual production workflow does
+Dev CI migrates/imports before deploying, and the production workflow does
 the same (older rollback refs without an importer skip the import).
 
 The public `GET /api/quiz?locale=ja` endpoint samples five published IDs from D1
