@@ -42,9 +42,10 @@ try {
       };
     }, html);
   }
-  function checkReviewHead(head, path) {
+  // Auto ads only on pages that are ad inventory: public, indexable production pages.
+  function checkReviewHead(head, path, adPage = false) {
     assert.equal(head.robotsTags.length, 1, `${path}: one unambiguous robots directive`);
-    assert.equal(head.adScripts, 0, `${path}: no global ad serving while awaiting approval`);
+    assert.equal(head.adScripts, adPage && indexable ? 1 : 0, `${path}: ads only on public production pages`);
     assert.equal(head.adsenseAccount, indexable ? 'ca-pub-8043848570527700' : undefined, `${path}: production ownership verification`);
   }
   function checkTitle(head, path) {
@@ -105,7 +106,7 @@ try {
       checkNonce(res, html, pathname);
       const head = await readHead(html);
       checkTitle(head, pathname);
-      checkReviewHead(head, pathname);
+      checkReviewHead(head, pathname, true);
       assert.equal(head.lang, locale);
       assert.equal(head.robots, indexable ? 'index, follow' : 'noindex, nofollow');
       assert.deepEqual(head.canonical, [`${siteOrigin}${pathname}`]);
