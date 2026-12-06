@@ -52,10 +52,19 @@ export function useSiteMeta() {
 // traffic never pollutes real analytics data.
 const GA_MEASUREMENT_ID = "G-5WNRMDB15J";
 
-// Ownership verification while the site is awaiting approval. Keep ads.txt too.
-// Do not load Auto ads globally: account, error and unfinished pages are not ad inventory.
-// https://support.google.com/adsense/answer/7584263
+// Approved AdSense account (keep ads.txt and the meta tag too). Auto ads load only on pages that are ad inventory
+// (indexPage below): never on account, error, test or unfinished pages, which have no publisher content.
+// https://support.google.com/adsense/answer/48182
 const ADSENSE_CLIENT = "ca-pub-8043848570527700";
+const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
+
+// Auto ads cannot be unloaded once running. If the client router leaves an ad page for one that must not carry ads
+// (sign-in, diary, a test...), load that page as a new document, which the server renders without the script.
+function useAdFreeNavigation(adPage: boolean) {
+  useEffect(() => {
+    if (!adPage && document.querySelector(`script[src="${ADSENSE_SRC}"]`)) window.location.reload();
+  }, [adPage]);
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   const { locale } = useParams();
@@ -67,11 +76,13 @@ export function Layout({ children }: { children: ReactNode }) {
   const excluded = matches.some(match => (match.handle as { noindex?: boolean } | undefined)?.noindex
     || (match.loaderData as { pageIndexable?: boolean } | undefined)?.pageIndexable === false);
   const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedAiDsPath(pathname) && !isUnpublishedCsPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
+  useAdFreeNavigation(indexPage);
   return <html lang={isLocale(locale) ? locale : 'ja'}><head>
     {isIndexable && <>
       <script async nonce={nonce} src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');` }} />
-      {ADSENSE_CLIENT && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
+      <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+      {indexPage && <script async nonce={nonce} crossOrigin="anonymous" src={ADSENSE_SRC} />}
     </>}
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content={indexPage ? 'index, follow' : 'noindex, nofollow'} />

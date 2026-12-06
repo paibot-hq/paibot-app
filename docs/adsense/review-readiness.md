@@ -47,3 +47,12 @@ Sources checked:
 The Python tool no longer claims the entire standard library is supported or that
 virtual file operations are unavailable. Its description now reflects Pyodide's
 browser and OS limitations. These corrections are in all three languages.
+
+## Ad serving (2026-12-06)
+
+The site passed review. Auto ads (`adsbygoogle.js`) load in production on the pages that are ad inventory only:
+the same pages that get `index, follow` (`indexPage` in `src/root.tsx`). Sign-in, diary, profile, the commerce notice,
+practice tests, error pages and unfinished pages never load it. Auto ads cannot be unloaded, so when the client router
+leaves an ad page for one of those, the page is loaded again from the server, without the script.
+Ad formats, page exclusions and the consent message for the EEA, the UK and Switzerland are set in the AdSense console.
+The privacy policy now says ads are served.

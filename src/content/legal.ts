@@ -12,7 +12,7 @@ export interface CommerceDocument { title: string; description: string; updated:
 const price = { ja: `月額${SUPPORTER_PLAN.priceYen}円（税込）`, en: `¥${SUPPORTER_PLAN.priceYen} per month (tax included)`, zh: `每月${SUPPORTER_PLAN.priceYen}日元（含税）` };
 const updated = { ja: '2026年9月28日 制定', en: 'Established September 28, 2026', zh: '2026年9月28日制定' };
 // Privacy disclosures follow the services actually loaded by the app; other documents keep their own dates.
-const privacyUpdated = { ja: '2026年9月28日 制定、2026年11月2日 改定', en: 'Established September 28, 2026; revised November 2, 2026', zh: '2026年9月28日制定，2026年11月2日修订' };
+const privacyUpdated = { ja: '2026年9月28日 制定、2026年12月6日 改定', en: 'Established September 28, 2026; revised December 6, 2026', zh: '2026年9月28日制定，2026年12月6日修订' };
 const referenceNotice = {
   en: 'This is a reference translation. If it differs from the Japanese version, the Japanese version prevails.',
   zh: '本文为参考译文。如与日文版有出入，以日文版为准。',
@@ -218,7 +218,7 @@ export const privacy: Record<Locale, LegalDocument> = {
         "paragraphs": [
           "本サービスでは、ログインの維持や設定の保存にCookieやブラウザのストレージを利用します。ブラウザの設定で削除・制限できますが、ログインや保存した設定など一部の機能が使えなくなる場合があります。",
           "本番サイトでは、利用状況を把握してサービスを改善するため、Google LLCのGoogle Analyticsを使用しています。Cookieなどの識別子、閲覧したページ、参照元、ブラウザや端末に関する情報などがGoogleに送信され、処理されます。対応するブラウザでは、Googleが提供するオプトアウトアドオンでGoogle Analyticsによるデータの使用を無効にできます。",
-          "Google AdSenseによる広告配信は現在停止しています。配信する場合、Googleを含む第三者配信事業者がCookie、ウェブビーコン、IPアドレスなどを使って情報を収集することがあります。Googleとそのパートナーは、本サイトや他のサイトへの過去のアクセス情報に基づいて広告を表示する場合があります。パーソナライズ広告はGoogleの広告設定などで無効にできます。この設定は、アクセス解析の無効化とは異なります。",
+          "本サイトは、Google AdSenseによる広告を掲載しています。広告の配信にあたり、Googleを含む第三者配信事業者がCookie、ウェブビーコン、IPアドレスなどを使って情報を収集することがあります。Googleとそのパートナーは、本サイトや他のサイトへの過去のアクセス情報に基づいて広告を表示する場合があります。パーソナライズ広告はGoogleの広告設定などで無効にできます。この設定は、アクセス解析の無効化とは異なります。",
           "Googleによるデータの利用、プライバシーポリシー、広告設定、Google Analyticsのオプトアウトについては、以下をご確認ください。"
         ],
         "links": [
@@ -283,7 +283,7 @@ export const privacy: Record<Locale, LegalDocument> = {
         "paragraphs": [
           "We use cookies and browser storage to maintain sign-in and remember settings. You can delete or restrict them in your browser, but this may prevent sign-in or remove saved preferences.",
           "The production site uses Google Analytics, provided by Google LLC, to understand usage and improve the Service. Identifiers such as cookies, pages viewed, referral information, and browser and device information are sent to and processed by Google. On supported browsers, Google’s opt-out add-on can disable the use of data by Google Analytics.",
-          "Google AdSense ad serving is currently disabled. When ads are served, third-party vendors, including Google, may collect information using cookies, web beacons, IP addresses and similar technologies. Google and its partners may serve ads based on prior visits to this site or other websites. You can opt out of personalized advertising through Google’s Ads Settings. This is separate from opting out of analytics.",
+          "This site shows ads served by Google AdSense. To serve them, third-party vendors, including Google, may collect information using cookies, web beacons, IP addresses and similar technologies. Google and its partners may serve ads based on prior visits to this site or other websites. You can opt out of personalized advertising through Google’s Ads Settings. This is separate from opting out of analytics.",
           "The following links explain Google’s data use, privacy policy, ad controls and Google Analytics opt-out."
         ],
         "links": [
@@ -348,7 +348,7 @@ export const privacy: Record<Locale, LegalDocument> = {
         "paragraphs": [
           "本服务使用Cookie和浏览器存储来维持登录和保存设置。你可以通过浏览器删除或限制这些数据，但登录、已保存的偏好等功能可能因此受到影响。",
           "正式站点使用Google LLC提供的Google Analytics了解使用情况并改进服务。Cookie等标识符、浏览页面、来源信息以及浏览器和设备信息等会发送给Google并由其处理。在支持的浏览器中，可以使用Google提供的停用插件，停用Google Analytics对数据的使用。",
-          "目前已停止投放Google AdSense广告。投放广告时，Google及其他第三方广告服务商可能使用Cookie、网络信标、IP地址等收集信息。Google及其合作伙伴可能根据用户此前访问本站或其他网站的信息展示广告。你可以通过Google广告设置关闭个性化广告。该设置与停用访问分析不同。",
+          "本站展示由Google AdSense投放的广告。投放广告时，Google及其他第三方广告服务商可能使用Cookie、网络信标、IP地址等收集信息。Google及其合作伙伴可能根据用户此前访问本站或其他网站的信息展示广告。你可以通过Google广告设置关闭个性化广告。该设置与停用访问分析不同。",
           "有关Google的数据使用、隐私政策、广告设置与Google Analytics停用方式，请参阅以下链接。"
         ],
         "links": [
