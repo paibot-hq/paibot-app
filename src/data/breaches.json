@@ -1,7 +1,33 @@
 {
- "asOf": "2026-12-05",
+ "asOf": "2026-12-06",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "mizuno-biz-manager",
+   "date": "2026-12-03",
+   "name": "ミズノ(施設運営管理システム「BIZ MANAGER」、ミズノスポーツサービス運営の80施設)",
+   "type": "leak",
+   "count": 55000,
+   "countNote": "約5万5000件(80施設の利用者、漏えいまたは可能性)",
+   "data": "氏名・住所・電話番号・生年月日・性別・メールアドレス・保護者氏名・学校名・施設利用履歴・団体の代表者情報など(登録状況により異なる)。クレジットカード番号等の決済情報は含まれないとされる",
+   "cause": "11月25日に第三者が施設運営管理システム「BIZ MANAGER」の管理画面・関連環境に不正アクセスし、個人情報画面の閲覧とCSVのダウンロードを行った(手口は不明)",
+   "note": "公式ページは読めず(403)。Security NEXT(12月4日)とNHKニュース(12月3日、「5万件あまり」「最大約5万5000件」)が報じる。検索結果の要約では11月27日の第一報は2施設の計21,217人で、第二報で80施設に拡大したとあるが、原文は未読。公式を読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-06",
+   "sources": [
+    {
+     "name": "Security NEXT(12月4日)",
+     "url": "https://www.security-next.com/193768",
+     "kind": "press"
+    },
+    {
+     "name": "NHKニュース(12月3日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261203de85571",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "anrakutei-servers",
    "date": "2026-12-03",
@@ -102,6 +128,68 @@
     {
      "name": "ScanNetSecurity(12月4日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56975.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "nhk-culture-center-site",
+   "date": "2026-11-29",
+   "name": "NHK文化センター(ホームページ・受講者情報)",
+   "type": "leak",
+   "count": 1210000,
+   "countNote": "約121万人分(保管していた全件)",
+   "data": "会員番号・氏名(漢字・カナ)・住所・電話番号・生年月日・性別・メールアドレスなど(過去5年間に受講を申し込んだ人とホームページ登録者)。銀行口座・クレジットカード情報は含まないと説明",
+   "cause": "第三者によるホームページへの不正アクセス(11月28日夜に保守業者から連絡、29日に保管情報の外部ダウンロードを確認。侵入経路は未公表)",
+   "note": "公式の発表ページは読めず(サイトはメンテナンス中で閲覧不可)。Security NEXT(12月1日)、NHKニュース(11月29日)、テクノエッジ(11月30日)が報じる。公式を読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-06",
+   "sources": [
+    {
+     "name": "Security NEXT(12月1日)",
+     "url": "https://www.security-next.com/193565",
+     "kind": "press"
+    },
+    {
+     "name": "NHKニュース(11月29日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261129de83350",
+     "kind": "press"
+    },
+    {
+     "name": "テクノエッジ(11月30日)",
+     "url": "https://www.techno-edge.net/article/2026/11/30/5850.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "daimaru-matsuzakaya-address-book",
+   "date": "2026-11-27",
+   "name": "大丸松坂屋百貨店(大丸松坂屋オンラインストアのアドレス帳)",
+   "type": "leak",
+   "count": 882519,
+   "countNote": "882,519件(依頼主・届け先の登録情報)",
+   "data": "アドレス帳に登録された依頼主・届け先の法人名・氏名・フリガナ・住所・電話番号・メモ(退会者、会員でない届け先を含む)。会員情報・パスワード・クレジットカード・決済情報は対象外と公表",
+   "cause": "アドレス帳ダウンロード機能への第三者による不正アクセス(時期・検知の経緯・脆弱性の内容は未公表)",
+   "note": "11月28日に調査を終え、29日9時にサービスを再開。購入履歴詳細のPDF表示は停止を継続。親会社J.フロント リテイリングも11月30日に適時開示。",
+   "verification": "official",
+   "checkedAt": "2026-12-06",
+   "sources": [
+    {
+     "name": "大丸松坂屋百貨店(お詫びとお知らせ、11月27日)",
+     "url": "https://dmdepart.jp/news/254.html",
+     "kind": "official"
+    },
+    {
+     "name": "Security NEXT(11月30日)",
+     "url": "https://www.security-next.com/193488",
+     "kind": "press"
+    },
+    {
+     "name": "テクノエッジ(11月30日)",
+     "url": "https://www.techno-edge.net/article/2026/11/30/5853.html",
      "kind": "press"
     }
    ],
