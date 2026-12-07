@@ -42947,6 +42947,713 @@
     ],
     "reviewedAt": "2026-11-03"
   },
+  "statistics/standard-score": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "得点を共通のものさしで比べる",
+          "en": "Comparing scores on a common scale",
+          "zh": "用同一把尺子比较分数"
+        },
+        "paragraphs": [
+          {
+            "ja": "数学で73点、英語で70点をとったとき、点数の高い数学の方がよくできたとは限りません。テストによって平均点や標準偏差が異なることがあるため、素点の大小だけでは、平均からの相対的な位置を判断できないからです。偏差値は、平均と標準偏差を使って、異なるテストの得点を共通のものさしに直した値です。",
+            "en": "Scoring 73 in math and 70 in English does not necessarily mean you did better in math. Tests can differ in mean and standard deviation, so raw scores alone cannot show where a score stands relative to its mean. The hensachi, a T-score on a scale with mean 50 and standard deviation 10, uses the mean and standard deviation to put scores from different tests on this common scale.",
+            "zh": "数学得 73 分、英语得 70 分，并不一定说明数学考得更好。因为不同考试的平均分和标准差可能不同，仅凭原始分数的高低，无法判断分数相对于平均分的位置。偏差值利用平均数和标准差，把不同考试的分数换算到同一把尺子上。"
+          },
+          {
+            "ja": "前の項目で学んだ標準偏差は、データが平均のまわりにどの程度散らばっているかを表す量でした。この項目では、標準偏差を使う2つの値を扱います。偏差値は「平均との差が標準偏差の何個分か」で個人の得点の位置を表し、変動係数は「標準偏差が平均の何倍か」で集団どうしのばらつきを比べます。",
+            "en": "The standard deviation, studied earlier, measures how widely data spread around the mean. Here we use it in two ways. The hensachi locates an individual score by how many standard deviations it is from the mean; the coefficient of variation compares groups by how large the standard deviation is relative to the mean.",
+            "zh": "前面学过的标准差表示数据在平均数周围分散的程度。本节学习两个利用标准差的量：偏差值用“与平均数的差是几个标准差”来表示个人分数的位置；变异系数用“标准差是平均数的几倍”来比较不同群体的分散程度。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "標準偏差を単位にした偏差値",
+          "en": "The hensachi: measuring in standard deviations",
+          "zh": "以标准差为单位的偏差值"
+        },
+        "paragraphs": [
+          {
+            "ja": "平均58点、標準偏差12点のテストで73点をとったとします。平均との差は $73 - 58 = 15$ 点です。これを標準偏差12で割ると $15 \\div 12 = 1.25$ となり、この得点は平均より標準偏差1.25個分高い位置にあることが分かります。",
+            "en": "Suppose you score 73 on a test with mean 58 and standard deviation 12. The difference from the mean is $73 - 58 = 15$ points. Dividing by the standard deviation gives $15 \\div 12 = 1.25$, so the score lies 1.25 standard deviations above the mean.",
+            "zh": "设在平均分 58 分、标准差 12 分的考试中得了 73 分。与平均分的差是 $73 - 58 = 15$ 分。把它除以标准差 12，得 $15 \\div 12 = 1.25$，说明这个分数比平均分高出 1.25 个标准差。"
+          },
+          {
+            "ja": "標準偏差1つ分を10点、平均を50点に置き換えると $50 + 10 \\times 1.25 = 62.5$ となります。これが偏差値です。得点を $x$、平均を $\\bar{x}$、標準偏差を $s$（$s > 0$）、偏差値を $T$ とすると、次のように表せます。",
+            "en": "Replacing one standard deviation with 10 points and the mean with 50 gives $50 + 10 \\times 1.25 = 62.5$. This is the hensachi. With score $x$, mean $\\bar{x}$, standard deviation $s$ (where $s > 0$), and hensachi $T$:",
+            "zh": "把一个标准差换成 10 分、把平均数换成 50 分，得 $50 + 10 \\times 1.25 = 62.5$，这就是偏差值。设分数为 $x$，平均数为 $\\bar{x}$，标准差为 $s$（$s > 0$），偏差值为 $T$，则："
+          }
+        ],
+        "formulas": [
+          "T = 50 + 10 \\times \\frac{x - \\bar{x}}{s}"
+        ],
+        "after": [
+          {
+            "ja": "全員が同じ得点なら $s = 0$ となり、0で割ることになるので偏差値は定義できません。$s > 0$ のとき、得点が平均より低いと $x - \\bar{x}$ が負になり、偏差値は50より小さくなります。得点が平均と等しければ、偏差値はちょうど50です。",
+            "en": "If everyone has the same score, $s = 0$ and the formula would divide by 0, so the hensachi is undefined. When $s > 0$, a score below the mean makes $x - \\bar{x}$ negative and the hensachi less than 50; a score equal to the mean gives exactly 50.",
+            "zh": "若所有人分数相同，则 $s = 0$，公式要除以 0，偏差值无法定义。当 $s > 0$ 时，分数低于平均数则 $x - \\bar{x}$ 为负，偏差值小于 50；分数等于平均数时，偏差值正好是 50。"
+          },
+          {
+            "ja": "$s > 0$ のとき、全員の得点から平均を引くと平均は0になり、$s$ で割ると標準偏差は1、10倍すると10、50を足すと平均は50になります。よって偏差値で比べられるのは、各テストの平均から標準偏差いくつ分上または下にあるかです。分布の形が違えば、同じ偏差値でもその得点より下にいる人の割合は異なり得ます。",
+            "en": "When $s > 0$, subtracting the mean from every score makes the mean 0; dividing by $s$ makes the standard deviation 1, multiplying by 10 makes it 10, and adding 50 makes the mean 50. So hensachi compare how many standard deviations above or below its own test's mean each score lies. If distributions differ in shape, the same hensachi can mean different shares of people below.",
+            "zh": "当 $s > 0$ 时，所有分数减去平均数后平均数变为 0；再除以 $s$，标准差变为 1；乘以 10，标准差变为 10；加上 50，平均数变为 50。因此，偏差值能比较的是分数比各自考试的平均分高或低几个标准差。若分布形状不同，即使偏差值相同，低于该分数的人所占比例也可能不同。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "単位の影響を除いた変動係数",
+          "en": "The coefficient of variation: removing units",
+          "zh": "消除单位影响的变异系数"
+        },
+        "paragraphs": [
+          {
+            "ja": "身長と体重のように単位の違うデータでは、標準偏差6 cmと5 kgを直接比べることはできません。また、平均が正のデータの値をすべて2倍すると、平均も標準偏差も2倍になります。標準偏差で測るばらつきは実際に2倍になりますが、平均に対するばらつきの割合は変わりません。そこで、0が量のない状態を表し、平均が正のデータでは、ばらつきを平均に対する割合で測ります。",
+            "en": "For data in different units, such as height and weight, a standard deviation of 6 cm cannot be compared directly with 5 kg. If every value in data with a positive mean is doubled, the mean and the standard deviation both double. The spread measured by the standard deviation really doubles, but the spread relative to the mean is unchanged. So, for data where 0 means none of the quantity and the mean is positive, we measure spread relative to the mean.",
+            "zh": "像身高和体重这样单位不同的数据，标准差 6 cm 和 5 kg 无法直接比较。另外，把平均数为正的数据的每个值都乘以 2，平均数和标准差都会变为 2 倍。用标准差衡量的分散程度确实变成了 2 倍，但相对于平均数的分散比例不变。因此，对于以 0 表示“没有该量”、且平均数为正的数据，用相对于平均数的比例来衡量分散程度。"
+          },
+          {
+            "ja": "ここでは、身長・体重・金額のように0が「量がない」状態を表す尺度で、平均が正（$\\bar{x} > 0$）のデータを扱います。標準偏差を平均で割った値を変動係数といい、標準偏差が平均の何倍にあたるかを表します。",
+            "en": "Here we consider data on a scale where 0 means \"none of the quantity\", such as height, weight, or money, with a positive mean ($\\bar{x} > 0$). The standard deviation divided by the mean is the coefficient of variation; it tells how many times the mean the standard deviation is.",
+            "zh": "这里讨论像身高、体重、金额这样以 0 表示“没有该量”的尺度、且平均数为正（$\\bar{x} > 0$）的数据。标准差除以平均数所得的值叫作变异系数，表示标准差是平均数的多少倍。"
+          }
+        ],
+        "formulas": [
+          "\\mathrm{CV} = \\frac{s}{\\bar{x}}"
+        ],
+        "after": [
+          {
+            "ja": "身長の平均が160 cm、標準偏差が6 cmなら、変動係数は $\\frac{6}{160} = \\frac{3}{80} = 0.0375$ です。mで表すと平均1.6 m、標準偏差0.06 mで、$\\frac{0.06}{1.6} = 0.0375$ と同じ値になります。全データを同じ正の数倍にすると $s$ と $\\bar{x}$ も同じ倍率で変わるため、比は変わりません。",
+            "en": "If heights have mean 160 cm and standard deviation 6 cm, the coefficient of variation is $\\frac{6}{160} = \\frac{3}{80} = 0.0375$. In meters, the mean is 1.6 m and the standard deviation 0.06 m, and $\\frac{0.06}{1.6} = 0.0375$ again. Multiplying all data by the same positive number scales $s$ and $\\bar{x}$ equally, so the ratio is unchanged.",
+            "zh": "若身高的平均数为 160 cm、标准差为 6 cm，则变异系数为 $\\frac{6}{160} = \\frac{3}{80} = 0.0375$。换成米，平均数为 1.6 m、标准差为 0.06 m，$\\frac{0.06}{1.6} = 0.0375$，值相同。所有数据乘以同一个正数时，$s$ 与 $\\bar{x}$ 按相同倍率变化，所以比值不变。"
+          },
+          {
+            "ja": "平均が0なら0で割ることになり、変動係数は定義できません。平均が標準偏差に比べて小さいと、比は大きな値になります。気温（℃）のように0が量のない状態を表さない尺度では、各データに同じ数を加えて原点をずらすと、標準偏差は変わらず平均だけが変わります。比が原点の選び方に左右され得るので、変動係数での比較には適しません。",
+            "en": "If the mean is 0, the formula divides by 0, so the coefficient of variation is undefined. If the mean is small compared with the standard deviation, the ratio becomes large. On scales where 0 does not mean \"none\", such as °C, adding the same constant to every value shifts the origin: the standard deviation stays the same but the mean changes. The ratio can depend on the chosen origin, so it is unsuitable for comparing spread.",
+            "zh": "若平均数为 0，则要除以 0，变异系数无法定义。若平均数相对于标准差较小，比值会变大。像气温（℃）这样 0 不表示“没有该量”的尺度，若给每个数据加上同一个数来移动原点，标准差不变，只有平均数改变。比值可能随原点的取法而变，因此不适合用变异系数比较分散程度。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある生徒は数学で73点、英語で70点をとりました。数学は平均58点、標準偏差12点でした。数学の得点の偏差値を求め、平均より標準偏差何個分上にあるか答えなさい。",
+          "en": "A student scored 73 in math and 70 in English. Math had mean 58 and standard deviation 12. Find the hensachi of the math score and state how many standard deviations above the mean it lies.",
+          "zh": "某学生数学得 73 分，英语得 70 分。数学平均分 58 分、标准差 12 分。求数学分数的偏差值，并说明它比平均分高出几个标准差。"
+        },
+        "question": "50 + 10*(73 - 58):12",
+        "steps": [
+          "50 + 10*(73 - 58):12 = 50 + 10*15:12",
+          "50 + 10*15:12 = 50 + 10*1.25",
+          "50 + 10*1.25 = 50 + 12.5 = 62.5"
+        ],
+        "note": {
+          "ja": "平均との差 $73 - 58 = 15$ を標準偏差12で割ると $1.25$ なので、数学の得点は平均より標準偏差1.25個分上にあり、偏差値は62.5です。",
+          "en": "Dividing the difference $73 - 58 = 15$ by the standard deviation 12 gives $1.25$, so the math score is 1.25 standard deviations above the mean, with hensachi 62.5.",
+          "zh": "把与平均分的差 $73 - 58 = 15$ 除以标准差 12 得 $1.25$，所以数学分数比平均分高 1.25 个标准差，偏差值为 62.5。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "前の例題の生徒の英語の得点70点について、英語は平均64点、標準偏差8点でした。英語の偏差値を求め、各テストの平均を基準に標準偏差を単位として測ったとき、数学（偏差値62.5）と英語のどちらの得点がより上にあるか判断しなさい。",
+          "en": "The same student scored 70 in English, where the mean was 64 and the standard deviation 8. Find the English hensachi and decide whether the math score (hensachi 62.5) or the English score lies higher when measured from each test's mean in units of its standard deviation.",
+          "zh": "上一例题中的学生英语得 70 分，英语平均分 64 分、标准差 8 分。求英语的偏差值，并判断以各次考试的平均分为基准、以标准差为单位衡量时，数学（偏差值 62.5）和英语哪个分数的位置更高。"
+        },
+        "question": "50 + 10*(70 - 64):8",
+        "steps": [
+          "50 + 10*(70 - 64):8 = 50 + 10*6:8",
+          "50 + 10*6:8 = 50 + 10*0.75",
+          "50 + 10*0.75 = 50 + 7.5 = 57.5"
+        ],
+        "note": {
+          "ja": "英語は平均より標準偏差0.75個分上（偏差値57.5）です。得点の差は3点しかありませんが、数学は1.25個分上（偏差値62.5）なので、この尺度では数学の方が高い位置にあります。",
+          "en": "English is 0.75 standard deviations above its mean (hensachi 57.5). The raw scores differ by only 3 points, but math is 1.25 above (62.5), so on this scale the math score is higher.",
+          "zh": "英语比平均分高 0.75 个标准差（偏差值 57.5）。两科分数只差 3 分，但数学高 1.25 个标准差（偏差值 62.5），所以按这一尺度，数学的位置更高。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "平均65点、標準偏差6点の英語のテストで56点をとった人の偏差値を求め、この得点が集団の中でどの位置にあるか説明しなさい。",
+          "en": "On an English test with mean 65 and standard deviation 6, a student scored 56. Find the hensachi and describe where this score lies in the group.",
+          "zh": "在平均分 65 分、标准差 6 分的英语考试中，某人得了 56 分。求其偏差值，并说明该分数在群体中的位置。"
+        },
+        "note": {
+          "ja": "平均との差は $56 - 65 = -9$ で、$-9 \\div 6 = -1.5$ なので、この得点は平均より標準偏差1.5個分低い位置にあり、偏差値は35です。負号を落として $50 + 15 = 65$ としないよう、$50 + 10 \\times (-1.5)$ と符号ごと計算します。",
+          "en": "The difference is $56 - 65 = -9$ and $-9 \\div 6 = -1.5$, so the score is 1.5 standard deviations below the mean, with hensachi 35. Keep the sign and compute $50 + 10 \\times (-1.5)$; dropping it would wrongly give $50 + 15 = 65$.",
+          "zh": "与平均分的差为 $56 - 65 = -9$，$-9 \\div 6 = -1.5$，所以该分数比平均分低 1.5 个标准差，偏差值为 35。计算 $50 + 10 \\times (-1.5)$ 时要保留负号，不要误算成 $50 + 15 = 65$。"
+        },
+        "question": "50 + 10*(56 - 65):6",
+        "steps": [
+          "50 + 10*(56 - 65):6 = 50 + 10*(-9):6",
+          "50 + 10*(-9):6 = 50 + 10*(-1.5)",
+          "50 + 10*(-1.5) = 50 - 15 = 35"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "あるクラスの生徒の身長は、平均160 cm、標準偏差6 cmでした。身長の変動係数を求め、標準偏差が平均の何%にあたるか答えなさい。",
+          "en": "In a class, the students' heights have mean 160 cm and standard deviation 6 cm. Find the coefficient of variation of the heights and state what percentage of the mean the standard deviation is.",
+          "zh": "某班学生身高的平均数为 160 cm，标准差为 6 cm。求身高的变异系数，并说明标准差相当于平均数的百分之几。"
+        },
+        "question": "6/160",
+        "steps": [
+          "6/160 = 3/80 = 0.0375"
+        ],
+        "note": {
+          "ja": "変動係数は標準偏差を平均で割った $\\frac{6}{160} = 0.0375$ で、標準偏差は平均の3.75%にあたります。分子と分母の単位cmが打ち消し合うので、この値に単位はありません。",
+          "en": "The coefficient of variation is the standard deviation divided by the mean, $\\frac{6}{160} = 0.0375$, so the standard deviation is 3.75% of the mean. The units cm cancel, so the value has no unit.",
+          "zh": "变异系数是标准差除以平均数，$\\frac{6}{160} = 0.0375$，所以标准差相当于平均数的 3.75%。分子与分母的单位 cm 相互抵消，因此该值没有单位。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "あるクラスの身長は平均160 cm、標準偏差6 cm、体重は平均50 kg、標準偏差5 kgでした。身長と体重のどちらの方が、平均に対して相対的にばらつきが大きいか判断しなさい。",
+          "en": "In a class, heights have mean 160 cm and standard deviation 6 cm, and weights have mean 50 kg and standard deviation 5 kg. Decide which varies more relative to its mean.",
+          "zh": "某班身高的平均数为 160 cm、标准差为 6 cm，体重的平均数为 50 kg、标准差为 5 kg。判断身高和体重哪一个相对于平均数的分散程度更大。"
+        },
+        "reasoning": [
+          {
+            "ja": "標準偏差6 cmと5 kgは単位が違うので、6の方が大きいからといって身長の方がばらつくとはいえません。",
+            "en": "The standard deviations 6 cm and 5 kg have different units, so 6 being larger does not mean height varies more.",
+            "zh": "标准差 6 cm 和 5 kg 单位不同，不能因为 6 更大就说身长的分散程度更大。"
+          },
+          {
+            "ja": "身長の変動係数は $\\frac{6}{160} = 0.0375$ です。",
+            "en": "The coefficient of variation of height is $\\frac{6}{160} = 0.0375$.",
+            "zh": "身高的变异系数为 $\\frac{6}{160} = 0.0375$。"
+          },
+          {
+            "ja": "体重の変動係数は $\\frac{5}{50} = 0.1$ です。",
+            "en": "The coefficient of variation of weight is $\\frac{5}{50} = 0.1$.",
+            "zh": "体重的变异系数为 $\\frac{5}{50} = 0.1$。"
+          }
+        ],
+        "note": {
+          "ja": "$0.1 > 0.0375$ なので、平均に対する相対的なばらつきは体重の方が大きいと判断できます。",
+          "en": "Since $0.1 > 0.0375$, weight varies more relative to its mean.",
+          "zh": "因为 $0.1 > 0.0375$，所以相对于平均数而言，体重的分散程度更大。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "statistics/regression": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "回帰直線とは",
+          "en": "The regression line",
+          "zh": "回归直线"
+        },
+        "paragraphs": [
+          {
+            "ja": "散布図と相関係数では、2つの変量の間に直線的な関係がどの程度あるかを調べました。回帰直線は、点の並びをいちばんよく表す直線 $y = a + bx$ を具体的に決めます。これを使うと、勉強時間 $x$ から得点 $y$ を、気温から売上を予測できます。",
+            "en": "With scatter plots and the correlation coefficient, we measured how strongly two variables are linearly related. A regression line goes further: it determines the specific line $y = a + bx$ that best describes the points. With it, we can predict a score $y$ from study time $x$, or sales from temperature.",
+            "zh": "通过散点图和相关系数，我们考察了两个变量之间线性关系的强弱。回归直线则进一步具体确定最能代表这些点的直线 $y = a + bx$。利用它，可以由学习时间 $x$ 预测成绩 $y$，或由气温预测销量。"
+          },
+          {
+            "ja": "ここで $x$ は予測に使う変量、$y$ は予測したい変量です。直線を目分量で引くと人によって違う直線になるので、当てはまりのよさを数で測り、それが最もよくなる $a$ と $b$ を計算で求めます。その結果、傾きは共分散と $x$ の分散で表されます。",
+            "en": "Here $x$ is the variable used for prediction and $y$ is the variable to be predicted. Lines drawn by eye differ from person to person, so we measure the fit with a number and compute the $a$ and $b$ that make the fit best. The slope then turns out to be expressed by the covariance and the variance of $x$.",
+            "zh": "这里 $x$ 是用来预测的变量，$y$ 是要预测的变量。凭目测画直线，每个人画的都不同，所以要用数值衡量拟合程度，并通过计算求出使拟合最好的 $a$ 和 $b$。结果，斜率可以用协方差和 $x$ 的方差来表示。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "残差の2乗の和を最小にする",
+          "en": "Minimizing the sum of squared residuals",
+          "zh": "使残差的平方和最小"
+        },
+        "paragraphs": [
+          {
+            "ja": "5つのデータ $(1, 2)$、$(2, 4)$、$(3, 5)$、$(4, 4)$、$(5, 5)$ を考えます。直線 $y = a + bx$ で $x = 1$ のときの予測値は $a + b$ です。同じ $x$ での実測値 2 から予測値を引いた $2 - (a + b)$ を残差といいます。残差は符号付きの縦方向のずれで、点が直線より上なら正、下なら負です。",
+            "en": "Consider the five data points $(1, 2)$, $(2, 4)$, $(3, 5)$, $(4, 4)$, $(5, 5)$. On the line $y = a + bx$, the predicted value at $x = 1$ is $a + b$. The residual is the actual value minus the predicted value at the same $x$: here $2 - (a + b)$. It is a signed vertical deviation, positive when the point lies above the line and negative when below.",
+            "zh": "考虑5组数据 $(1, 2)$、$(2, 4)$、$(3, 5)$、$(4, 4)$、$(5, 5)$。在直线 $y = a + bx$ 上，$x = 1$ 时的预测值是 $a + b$。用同一个 $x$ 处的实际值 2 减去预测值，得到的 $2 - (a + b)$ 叫作残差。残差是带符号的竖直方向偏差，点在直线上方时为正，在下方时为负。"
+          },
+          {
+            "ja": "正の残差と負の残差が混じると、そのまま足した場合に互いに打ち消し合い、ずれが大きくても和が小さくなることがあります。残差を2乗すると各項は 0 以上になるので、ずれは相殺されません。そこで2乗の和 $L$ を当てはまりの悪さとし、$L$ が最小になる $a$、$b$ を選びます。この方法を最小二乗法といい、得られた直線を $y$ の $x$ への回帰直線といいます。",
+            "en": "When positive and negative residuals are mixed, adding them directly can make them cancel, so the sum may be small even if the deviations are large. Each squared residual is at least 0, so squaring prevents cancellation. We take the sum $L$ of squared residuals as a measure of poor fit and choose $a$ and $b$ that minimize $L$. This is the method of least squares, and the resulting line is the regression line of $y$ on $x$.",
+            "zh": "当正残差和负残差混在一起时，直接相加可能相互抵消，即使偏差很大，和也可能很小。把残差平方后，每一项都不小于 0，偏差就不会抵消。因此把残差的平方和记为 $L$，用它衡量拟合的差距，并选取使 $L$ 最小的 $a$、$b$。这种方法叫作最小二乘法，得到的直线叫作 $y$ 关于 $x$ 的回归直线。"
+          }
+        ],
+        "formulas": [
+          "L = (y_1 - a - bx_1)^2 + (y_2 - a - bx_2)^2 + \\cdots + (y_n - a - bx_n)^2"
+        ],
+        "after": [
+          {
+            "ja": "上の5つのデータでは、後で求める直線 $y = 2.2 + 0.6x$ の残差は順に $-0.8$、0.6、1、$-0.6$、$-0.2$ で、$L = 2.4$ です。ほかのどの直線を選んでも、$L$ は 2.4 より大きくなります。",
+            "en": "For the five data points above, the line $y = 2.2 + 0.6x$ (found below) has residuals $-0.8$, 0.6, 1, $-0.6$, $-0.2$, so $L = 2.4$. Any other line gives an $L$ larger than 2.4.",
+            "zh": "对于上面的5组数据，后面求出的直线 $y = 2.2 + 0.6x$ 的残差依次为 $-0.8$、0.6、1、$-0.6$、$-0.2$，$L = 2.4$。选取其他任何直线，$L$ 都会大于 2.4。"
+          }
+        ],
+        "figures": [
+          {
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  6
+                ],
+                "y": [
+                  0,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0.6*x + 2.2",
+                  "label": "y = 2.2 + 0.6x"
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "x": 3,
+                  "y": 5
+                },
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 5,
+                  "y": 5
+                },
+                {
+                  "x": 3,
+                  "y": 4,
+                  "label": "M(3, 4)",
+                  "hollow": true,
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            },
+            "caption": {
+              "ja": "5つのデータの散布図と回帰直線 $y = 2.2 + 0.6x$ です。白抜きの点 M は平均の点 $(3, 4)$ で、回帰直線はこの点を通ります。",
+              "en": "Scatter plot of the five data points and the regression line $y = 2.2 + 0.6x$. The hollow point M is the point of means $(3, 4)$, which the regression line passes through.",
+              "zh": "5组数据的散点图和回归直线 $y = 2.2 + 0.6x$。空心点 M 是平均值点 $(3, 4)$，回归直线经过这一点。"
+            }
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "傾きと切片が決まる理由",
+          "en": "Why the slope and intercept take these values",
+          "zh": "斜率和截距的由来"
+        },
+        "paragraphs": [
+          {
+            "ja": "まず $b$ を決めたものとして $a$ を考えます。$u_i = y_i - bx_i$ とおくと、$L$ は $(u_i - a)^2$ の和です。$u_i$ の平均を $\\bar{u}$、分散を $s_u^2$ とし、$u_i - a = (u_i - \\bar{u}) + (\\bar{u} - a)$ と書き換えてから2乗します。$u_i - \\bar{u}$ の和は 0 なので、交差項 $2(u_i - \\bar{u})(\\bar{u} - a)$ をすべて足すと 0 になり、2乗の平均は次の式になります。",
+            "en": "First fix $b$ and consider $a$. Setting $u_i = y_i - bx_i$, $L$ is the sum of $(u_i - a)^2$. Let $\\bar{u}$ and $s_u^2$ be the mean and variance of the $u_i$, and rewrite $u_i - a = (u_i - \\bar{u}) + (\\bar{u} - a)$ before squaring. Since the $u_i - \\bar{u}$ sum to 0, the cross terms $2(u_i - \\bar{u})(\\bar{u} - a)$ add up to 0, so the mean of the squares becomes the following.",
+            "zh": "先把 $b$ 看作已定，考虑 $a$。令 $u_i = y_i - bx_i$，则 $L$ 是 $(u_i - a)^2$ 的和。设 $u_i$ 的平均值为 $\\bar{u}$、方差为 $s_u^2$，先改写为 $u_i - a = (u_i - \\bar{u}) + (\\bar{u} - a)$ 再平方。由于 $u_i - \\bar{u}$ 之和为 0，交叉项 $2(u_i - \\bar{u})(\\bar{u} - a)$ 全部相加等于 0，平方的平均值成为下式。"
+          }
+        ],
+        "formulas": [
+          "\\frac{1}{n}\\{(u_1 - a)^2 + \\cdots + (u_n - a)^2\\} = s_u^2 + (\\bar{u} - a)^2"
+        ],
+        "after": [
+          {
+            "ja": "右辺は $a = \\bar{u}$ のとき最小です。$\\bar{u} = \\bar{y} - b\\bar{x}$ なので $a = \\bar{y} - b\\bar{x}$、つまり $\\bar{y} = a + b\\bar{x}$ となり、回帰直線は平均の点 $(\\bar{x}, \\bar{y})$ を通ります。",
+            "en": "The right side is smallest when $a = \\bar{u}$. Since $\\bar{u} = \\bar{y} - b\\bar{x}$, we get $a = \\bar{y} - b\\bar{x}$, that is, $\\bar{y} = a + b\\bar{x}$. So the regression line passes through the point of means $(\\bar{x}, \\bar{y})$.",
+            "zh": "右边在 $a = \\bar{u}$ 时最小。因为 $\\bar{u} = \\bar{y} - b\\bar{x}$，所以 $a = \\bar{y} - b\\bar{x}$，即 $\\bar{y} = a + b\\bar{x}$，回归直线经过平均值点 $(\\bar{x}, \\bar{y})$。"
+          },
+          {
+            "ja": "この $a$ を使うと残差は $(y_i - \\bar{y}) - b(x_i - \\bar{x})$ となり、その2乗の平均は $x$ の分散 $s_x^2$、$y$ の分散 $s_y^2$、共分散 $s_{xy}$ を使って $s_x^2 b^2 - 2s_{xy}b + s_y^2$ です。$x$ に異なる値が少なくとも2つあれば $s_x^2 > 0$ で、これは $b$ の2次関数なので、平方完成すると $b = \\frac{s_{xy}}{s_x^2}$ で最小になります。",
+            "en": "With this $a$, each residual becomes $(y_i - \\bar{y}) - b(x_i - \\bar{x})$, and the mean of their squares is $s_x^2 b^2 - 2s_{xy}b + s_y^2$, using the variances $s_x^2$, $s_y^2$ and the covariance $s_{xy}$. If $x$ takes at least two different values, then $s_x^2 > 0$, so this is a quadratic in $b$; completing the square shows it is smallest at $b = \\frac{s_{xy}}{s_x^2}$.",
+            "zh": "用这个 $a$，残差变为 $(y_i - \\bar{y}) - b(x_i - \\bar{x})$，其平方的平均值用方差 $s_x^2$、$s_y^2$ 和协方差 $s_{xy}$ 表示为 $s_x^2 b^2 - 2s_{xy}b + s_y^2$。若 $x$ 至少取两个不同的值，则 $s_x^2 > 0$，这是关于 $b$ 的二次函数，配方可知在 $b = \\frac{s_{xy}}{s_x^2}$ 时最小。"
+          },
+          {
+            "ja": "すべての $x$ が同じ値 $x_0$ のときは $s_x^2 = 0$ で、上の式は $b$ の2次関数にならず、分散でわることもできません。このとき残差は $y_i - (a + bx_0)$ なので、$x_0$ での予測値 $a + bx_0$ を $\\bar{y}$ にするどの直線も $L$ を最小にし、傾きは1つに決まりません。",
+            "en": "If every $x$ equals the same value $x_0$, then $s_x^2 = 0$; the expression above is not a quadratic in $b$, and we cannot divide by the variance. The residuals are then $y_i - (a + bx_0)$, so every line whose predicted value $a + bx_0$ at $x_0$ equals $\\bar{y}$ minimizes $L$, and the slope is not uniquely determined.",
+            "zh": "若所有 $x$ 都等于同一个值 $x_0$，则 $s_x^2 = 0$，上式不是关于 $b$ 的二次函数，也不能除以方差。这时残差为 $y_i - (a + bx_0)$，所以凡是使 $x_0$ 处的预测值 $a + bx_0$ 等于 $\\bar{y}$ 的直线都使 $L$ 最小，斜率不能唯一确定。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "回帰直線の求め方と予測",
+          "en": "Finding the line and making predictions",
+          "zh": "回归直线的求法与预测"
+        },
+        "paragraphs": [
+          {
+            "ja": "以上をまとめると、$x$ に異なる値が少なくとも2つあり $s_x^2 > 0$ のとき、回帰直線 $y = a + bx$ の傾きと切片は次のように求められます。",
+            "en": "In summary, when $x$ takes at least two different values so that $s_x^2 > 0$, the slope and intercept of the regression line $y = a + bx$ are found as follows.",
+            "zh": "综上，当 $x$ 至少取两个不同的值、$s_x^2 > 0$ 时，回归直线 $y = a + bx$ 的斜率和截距按如下方式求出。"
+          }
+        ],
+        "formulas": [
+          "b = \\frac{s_{xy}}{s_x^2}",
+          "a = \\bar{y} - b\\bar{x}"
+        ],
+        "after": [
+          {
+            "ja": "図のデータでは $\\bar{x} = 3$、$\\bar{y} = 4$、$s_x^2 = 2$、$s_{xy} = 1.2$ なので、$b = 1.2 \\div 2 = 0.6$、$a = 4 - 0.6 \\times 3 = 2.2$ です。傾きを先に求め、平均の点を通る条件から切片を求め、最後に $x$ の値を代入して予測します。",
+            "en": "For the data in the figure, $\\bar{x} = 3$, $\\bar{y} = 4$, $s_x^2 = 2$, and $s_{xy} = 1.2$, so $b = 1.2 \\div 2 = 0.6$ and $a = 4 - 0.6 \\times 3 = 2.2$. Find the slope first, then the intercept from the condition that the line passes through the point of means, and finally substitute a value of $x$ to predict.",
+            "zh": "图中数据的 $\\bar{x} = 3$、$\\bar{y} = 4$、$s_x^2 = 2$、$s_{xy} = 1.2$，所以 $b = 1.2 \\div 2 = 0.6$，$a = 4 - 0.6 \\times 3 = 2.2$。先求斜率，再由直线经过平均值点的条件求截距，最后代入 $x$ 的值进行预测。"
+          },
+          {
+            "ja": "傾き $b$ は、$x$ が1増えたときの予測値の変化量です。$b > 0$ なら予測値は $b$ だけ上がり、$b < 0$ なら $|b|$ だけ下がります。分母の分散は正なので、$b$ の符号は共分散の符号と一致します。$x$ と $y$ の標準偏差がともに正なら、相関係数 $r = \\frac{s_{xy}}{s_x s_y}$ の符号とも一致し、$b = r \\cdot \\frac{s_y}{s_x}$ とも書けます。",
+            "en": "The slope $b$ is the change in the predicted value when $x$ increases by 1: if $b > 0$ the prediction rises by $b$, and if $b < 0$ it falls by $|b|$. Since the variance in the denominator is positive, the sign of $b$ matches that of the covariance. If the standard deviations of $x$ and $y$ are both positive, it also matches the sign of $r = \\frac{s_{xy}}{s_x s_y}$, and $b = r \\cdot \\frac{s_y}{s_x}$.",
+            "zh": "斜率 $b$ 是 $x$ 增加 1 时预测值的变化量：$b > 0$ 时预测值增加 $b$，$b < 0$ 时预测值减少 $|b|$。分母的方差为正，所以 $b$ 的符号与协方差的符号一致。若 $x$ 和 $y$ 的标准差都为正，则 $b$ 的符号也与相关系数 $r = \\frac{s_{xy}}{s_x s_y}$ 的符号一致，并且可以写成 $b = r \\cdot \\frac{s_y}{s_x}$。"
+          },
+          {
+            "ja": "予測はデータの $x$ の範囲の中で行うのが基本です。範囲の外で直線的な関係が続く保証はありません。また回帰直線は予測の道具であり、$x$ を変えれば $y$ が変わるという因果関係を示すものではありません。",
+            "en": "Predictions should normally be made within the range of the observed $x$ values; there is no guarantee the linear relationship continues outside it. Also, a regression line is a tool for prediction and does not show a causal relationship in which changing $x$ changes $y$.",
+            "zh": "预测原则上应在数据中 $x$ 的范围内进行，超出范围后无法保证线性关系仍然成立。此外，回归直线是预测的工具，并不表示改变 $x$ 就会使 $y$ 改变的因果关系。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある学年で、1週間の勉強時間 $x$（時間）と数学の得点 $y$（点）を調べたところ、$x$ の分散は 25、$y$ の分散は 64、$x$ と $y$ の共分散は 30 でした。$y$ の $x$ への回帰直線 $y = a + bx$ の傾き $b$ を求め、その意味を答えなさい。",
+          "en": "In one grade, weekly study time $x$ (hours) and math score $y$ (points) were recorded. The variance of $x$ is 25, the variance of $y$ is 64, and the covariance of $x$ and $y$ is 30. Find the slope $b$ of the regression line $y = a + bx$ of $y$ on $x$, and explain what it means.",
+          "zh": "某年级调查了每周学习时间 $x$（小时）和数学成绩 $y$（分），$x$ 的方差为 25，$y$ 的方差为 64，$x$ 与 $y$ 的协方差为 30。求 $y$ 关于 $x$ 的回归直线 $y = a + bx$ 的斜率 $b$，并说明其含义。"
+        },
+        "note": {
+          "ja": "傾きは共分散 30 を $x$ の分散 25 でわった値で、$y$ の分散 64 は使いません。$b = 1.2$ は、勉強時間が1時間多いと予測される得点が 1.2 点高くなることを表します。",
+          "en": "The slope is the covariance 30 divided by the variance of $x$, 25; the variance of $y$, 64, is not used. $b = 1.2$ means that one more hour of study corresponds to a predicted score 1.2 points higher.",
+          "zh": "斜率等于协方差 30 除以 $x$ 的方差 25，不使用 $y$ 的方差 64。$b = 1.2$ 表示学习时间每多 1 小时，预测成绩高 1.2 分。"
+        },
+        "question": "30:25",
+        "steps": [
+          "30:25 = 6/5 = 1.2"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある売店で、1日の最高気温 $x$（℃）と冷たい飲み物の売上数 $y$（本）を調べました。$x$ の平均は 30、$y$ の平均は 120、$x$ の分散は 4、$y$ の分散は 64、共分散は 14 です。$y$ の $x$ への回帰直線を求め、最高気温が 32℃ の日の売上数を予測しなさい。",
+          "en": "At a kiosk, the daily high temperature $x$ (°C) and the number of cold drinks sold $y$ (bottles) were recorded. The mean of $x$ is 30, the mean of $y$ is 120, the variance of $x$ is 4, the variance of $y$ is 64, and the covariance is 14. Find the regression line of $y$ on $x$ and predict sales on a day with a high of 32°C.",
+          "zh": "某小卖部调查了每天的最高气温 $x$（℃）和冷饮的销量 $y$（瓶）。$x$ 的平均值为 30，$y$ 的平均值为 120，$x$ 的方差为 4，$y$ 的方差为 64，协方差为 14。求 $y$ 关于 $x$ 的回归直线，并预测最高气温为 32℃ 那天的销量。"
+        },
+        "note": {
+          "ja": "傾きは $b = 14 \\div 4 = 3.5$、平均の点 $(30, 120)$ を通ることから切片は $a = 120 - 3.5 \\times 30 = 15$ で、回帰直線は $y = 15 + 3.5x$ です。$x = 32$ を代入すると、32℃ の日の売上数は約 127 本と予測されます。",
+          "en": "The slope is $b = 14 \\div 4 = 3.5$, and since the line passes through the point of means $(30, 120)$, the intercept is $a = 120 - 3.5 \\times 30 = 15$, giving $y = 15 + 3.5x$. Substituting $x = 32$, sales on a 32°C day are predicted to be about 127 bottles.",
+          "zh": "斜率为 $b = 14 \\div 4 = 3.5$，由直线经过平均值点 $(30, 120)$ 得截距 $a = 120 - 3.5 \\times 30 = 15$，回归直线为 $y = 15 + 3.5x$。代入 $x = 32$，预测 32℃ 那天的销量约为 127 瓶。"
+        },
+        "question": "(120 - (14:4)*30) + (14:4)*32",
+        "steps": [
+          "(120 - (14:4)*30) + (14:4)*32 = (120 - 3.5*30) + 3.5*32",
+          "(120 - 3.5*30) + 3.5*32 = 15 + 3.5*32 = 127"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある学年で、1日のスマートフォン使用時間 $x$（時間）とテストの得点 $y$（点）を調べました。$x$ は 0〜5 の範囲にあり、$x$ の平均は 2、$y$ の平均は 70、$x$ の標準偏差は 2、$y$ の標準偏差は 10、共分散は $-6$ です。使用時間が 4 時間の生徒の得点を回帰直線で予測しなさい。また、この結果から、使用時間を減らせば得点が上がると言えるかを答えなさい。",
+          "en": "In one grade, daily smartphone use $x$ (hours) and test score $y$ (points) were recorded. The values of $x$ range from 0 to 5; the mean of $x$ is 2, the mean of $y$ is 70, the standard deviation of $x$ is 2, that of $y$ is 10, and the covariance is $-6$. Use the regression line to predict the score of a student who uses a smartphone 4 hours a day. Also, state whether this result shows that reducing smartphone use would raise scores.",
+          "zh": "某年级调查了每天使用智能手机的时间 $x$（小时）和考试成绩 $y$（分）。$x$ 的取值在 0～5 之间，$x$ 的平均值为 2，$y$ 的平均值为 70，$x$ 的标准差为 2，$y$ 的标准差为 10，协方差为 $-6$。用回归直线预测每天使用 4 小时的学生的成绩，并回答能否由此得出减少使用时间就会提高成绩的结论。"
+        },
+        "note": {
+          "ja": "$x$ の標準偏差 2 を2乗して分散 4 とし、$b = -6 \\div 4 = -1.5$、平均の点 $(2, 70)$ から $a = 73$ と求めると、予測される得点は 67 点です。ただし、睡眠時間のような別の要因が使用時間と得点の両方に関係している可能性があるため、この調査から使用時間を減らしたときの効果は判断できません。",
+          "en": "Squaring the standard deviation of $x$, 2, gives the variance 4, so $b = -6 \\div 4 = -1.5$, and the point of means $(2, 70)$ gives $a = 73$; the predicted score is 67 points. However, another factor such as sleep time may be related to both smartphone use and scores, so this survey cannot tell us the effect of reducing smartphone use.",
+          "zh": "把 $x$ 的标准差 2 平方得方差 4，则 $b = -6 \\div 4 = -1.5$，由平均值点 $(2, 70)$ 得 $a = 73$，预测成绩为 67 分。但是，睡眠时间等其他因素可能同时与使用时间和成绩有关，所以不能由这项调查判断减少使用时间的效果。"
+        },
+        "question": "(70 - ((-6):(2^2))*2) + ((-6):(2^2))*4",
+        "steps": [
+          "(70 - ((-6):(2^2))*2) + ((-6):(2^2))*4 = (70 - (-1.5)*2) + (-1.5)*4",
+          "(70 - (-1.5)*2) + (-1.5)*4 = 73 + (-1.5)*4 = 67"
+        ]
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "statistics/causation": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "散布図と相関とは",
+          "en": "Scatter plots and correlation",
+          "zh": "散点图与相关"
+        },
+        "paragraphs": [
+          {
+            "ja": "分散や標準偏差は、1つの変量のばらつきを表しました。ここでは身長と体重のように2つの変量を組にして調べ、一方が大きいとき他方がどうなりやすいかという関係を考えます。",
+            "en": "Variance and standard deviation describe the spread of a single variable. Here we pair two variables, such as height and weight, and ask how one tends to behave when the other is large.",
+            "zh": "方差和标准差表示一个变量的离散程度。这里把身高和体重这样的两个变量配成一组来研究，考察一个变量较大时另一个变量往往怎样变化。"
+          },
+          {
+            "ja": "各個体の値の組 $(x, y)$ を座標平面上の1つの点として表した図を散布図といいます。30人分のデータなら1人につき1点をかきますが、値の組が同じ人がいるとそれらの点は同じ座標に重なるため、図で見分けられる点は30個より少なくなることがあります。点の並び方から2つの変量の関係を読み取ります。",
+            "en": "A scatter plot shows each individual's pair of values $(x, y)$ as one point on the coordinate plane. Data on 30 people gives one point per person, but people with the same pair of values have points at the same coordinates, which overlap, so fewer than 30 points may be visible. The pattern the points form shows how the two variables are related.",
+            "zh": "把每个个体的数值组 $(x, y)$ 表示为坐标平面上的一个点，这样的图叫作散点图。30 人的数据就是每人画一个点，但如果有人的数值组相同，这些点会在同一坐标处重叠，因此图上能分辨出的点可能少于 30 个。从点的排列方式可以看出两个变量的关系。"
+          },
+          {
+            "ja": "点全体に右上がりの傾向が見られるとき正の相関がある、右下がりの傾向が見られるとき負の相関があるといいます。この右上がり・右下がりの直線的な傾向がはっきりしているほど、相関が強いといいます。どちらの傾向もほとんど見られないときは、直線的な相関がほとんど見られないといいます。後で見る曲線的な関係も、この場合に含まれることがあります。",
+            "en": "If the points as a whole show an upward trend to the right, there is a positive correlation; if they show a downward trend, a negative correlation. The clearer this upward or downward linear trend, the stronger the correlation. If neither trend appears, we say there is almost no linear correlation; as we will see, this can happen even with a curved relationship.",
+            "zh": "点整体呈现向右上方的趋势时称为正相关，呈现向右下方的趋势时称为负相关。这种向右上或向右下的线性趋势越明显，相关性越强。两种趋势都几乎看不出时，称为几乎没有线性相关。后面会看到，曲线关系也可能属于这种情况。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "点の並びと相関係数の符号・大きさ",
+          "en": "How the pattern of points sets the sign and size of r",
+          "zh": "点的排列与相关系数的符号和大小"
+        },
+        "paragraphs": [
+          {
+            "ja": "平均の点 $(\\overline{x}, \\overline{y})$ を通る縦と横の線で平面を4つに分けます。右上と左下の点は偏差 $x - \\overline{x}$ と $y - \\overline{y}$ が同符号なので積が正、左上と右下の点は積が負です。",
+            "en": "Divide the plane into four parts with the vertical and horizontal lines through the mean point $(\\overline{x}, \\overline{y})$. For points in the upper right and lower left, the deviations $x - \\overline{x}$ and $y - \\overline{y}$ have the same sign, so their product is positive; in the upper left and lower right, the product is negative.",
+            "zh": "用通过平均点 $(\\overline{x}, \\overline{y})$ 的竖线和横线把平面分成四部分。右上和左下的点，偏差 $x - \\overline{x}$ 与 $y - \\overline{y}$ 同号，乘积为正；左上和右下的点乘积为负。"
+          },
+          {
+            "ja": "偏差の積の平均が共分散 $s_{xy}$ です。各点の積の絶対値は、その点から平均を通る縦線までの距離と横線までの距離の積で決まります。正の積の合計が負の積の絶対値の合計より大きければ $s_{xy} > 0$、小さければ $s_{xy} < 0$、ほぼ等しければ $s_{xy}$ は 0 に近くなります。",
+            "en": "The mean of the products of deviations is the covariance $s_{xy}$. Each point's product has absolute value equal to its distance from the vertical line through the mean times its distance from the horizontal line. If the positive products sum to more than the absolute values of the negative products, $s_{xy} > 0$; if less, $s_{xy} < 0$; if nearly equal, $s_{xy}$ is close to 0.",
+            "zh": "偏差乘积的平均值是协方差 $s_{xy}$。每个点的乘积的绝对值，等于该点到通过平均点的竖线的距离与到横线的距离之积。正乘积之和大于负乘积绝对值之和时 $s_{xy} > 0$，小于时 $s_{xy} < 0$，两者几乎相等时 $s_{xy}$ 接近 0。"
+          },
+          {
+            "ja": "$x$、$y$ の標準偏差 $s_x$、$s_y$ がどちらも正のとき、共分散を2つの標準偏差の積で割ったものを相関係数 $r$ と定義します。一方の変量の値がすべて同じで、その標準偏差が 0 のときは、分母が 0 になるので相関係数は定義されません。",
+            "en": "When the standard deviations $s_x$ and $s_y$ of $x$ and $y$ are both positive, the correlation coefficient $r$ is defined as the covariance divided by the product of the two standard deviations. If all values of one variable are the same, its standard deviation is 0, the denominator is 0, and the correlation coefficient is not defined.",
+            "zh": "当 $x$、$y$ 的标准差 $s_x$、$s_y$ 都为正时，把协方差除以两个标准差的积定义为相关系数 $r$。如果某一个变量的值全都相同，它的标准差为 0，分母为 0，相关系数没有定义。"
+          }
+        ],
+        "formulas": [
+          "r = \\frac{s_{xy}}{s_x s_y}, \\quad -1 \\leqq r \\leqq 1"
+        ],
+        "after": [
+          {
+            "ja": "$u = \\frac{x - \\overline{x}}{s_x}$、$v = \\frac{y - \\overline{y}}{s_y}$ とおくと、$r$ は $uv$ の平均です。単位を換算して $x$ の値を $k$ 倍（$k > 0$）して定数を足すと、偏差も $s_x$ も $k$ 倍になり、$u$ は変わりません。そのため単位の換算では $r$ は変わりません。2乗するなどの一次式でない変換では変わることがあります。",
+            "en": "Let $u = \\frac{x - \\overline{x}}{s_x}$ and $v = \\frac{y - \\overline{y}}{s_y}$; then $r$ is the mean of $uv$. If a unit conversion multiplies $x$ by $k$ ($k > 0$) and adds a constant, both the deviations and $s_x$ are multiplied by $k$, so $u$ is unchanged. Hence unit conversions do not change $r$, though nonlinear changes such as squaring can.",
+            "zh": "设 $u = \\frac{x - \\overline{x}}{s_x}$，$v = \\frac{y - \\overline{y}}{s_y}$，则 $r$ 是 $uv$ 的平均值。换算单位时若把 $x$ 乘以 $k$（$k > 0$）再加上常数，偏差和 $s_x$ 都变为 $k$ 倍，$u$ 不变。因此单位换算不改变 $r$，但平方等非一次的变换可能改变 $r$。"
+          },
+          {
+            "ja": "$u^2$、$v^2$ の平均はどちらも 1、$uv$ の平均は $r$ です。$(u - v)^2 = u^2 - 2uv + v^2$ の平均は $2 - 2r$、$(u + v)^2$ の平均は $2 + 2r$ で、どちらも 0 以上です。よって $-1 \\leqq r \\leqq 1$ が成り立ちます。",
+            "en": "The means of $u^2$ and $v^2$ are both 1, and the mean of $uv$ is $r$. The mean of $(u - v)^2 = u^2 - 2uv + v^2$ is $2 - 2r$, and the mean of $(u + v)^2$ is $2 + 2r$; both are at least 0. Hence $-1 \\leqq r \\leqq 1$.",
+            "zh": "$u^2$、$v^2$ 的平均值都是 1，$uv$ 的平均值是 $r$。$(u - v)^2 = u^2 - 2uv + v^2$ 的平均值是 $2 - 2r$，$(u + v)^2$ 的平均值是 $2 + 2r$，两者都不小于 0。所以 $-1 \\leqq r \\leqq 1$。"
+          },
+          {
+            "ja": "すべての点が直線 $y = ax + b$ 上にあるとします（$s_y > 0$ なので $a \\neq 0$）。平均も $\\overline{y} = a\\overline{x} + b$ を満たすので $y - \\overline{y} = a(x - \\overline{x})$、$s_y = |a| s_x$ です。よって $v = \\frac{a}{|a|} u$ となり、$a > 0$ なら $v = u$ で $r$ は $u^2$ の平均 1、$a < 0$ なら $v = -u$ で $r = -1$ です。",
+            "en": "Suppose all points lie on the line $y = ax + b$ ($a \\neq 0$ because $s_y > 0$). The means also satisfy $\\overline{y} = a\\overline{x} + b$, so $y - \\overline{y} = a(x - \\overline{x})$ and $s_y = |a| s_x$. Hence $v = \\frac{a}{|a|} u$: if $a > 0$, $v = u$ and $r$ is the mean of $u^2$, which is 1; if $a < 0$, $v = -u$ and $r = -1$.",
+            "zh": "设所有点都在直线 $y = ax + b$ 上（因为 $s_y > 0$，所以 $a \\neq 0$）。平均值也满足 $\\overline{y} = a\\overline{x} + b$，所以 $y - \\overline{y} = a(x - \\overline{x})$，$s_y = |a| s_x$。于是 $v = \\frac{a}{|a|} u$：$a > 0$ 时 $v = u$，$r$ 等于 $u^2$ 的平均值 1；$a < 0$ 时 $v = -u$，$r = -1$。"
+          },
+          {
+            "ja": "直前の式から、$r$ が 1 に近いほど $(u - v)^2$ の平均 $2 - 2r$ は 0 に近く、標準化した点 $(u, v)$ の直線 $v = u$ からのずれが全体として小さくなります。$r$ が $-1$ に近いほど $(u + v)^2$ の平均 $2 + 2r$ が小さく、直線 $v = -u$ からのずれが小さくなります。よって符号は向き、絶対値は直線的な傾向の強さを表し、$|-0.8| = 0.8 > 0.5$ なので $-0.8$ は 0.5 より強い相関です。$r = 0.5$ は「半分の点が直線上にある」という意味ではありません。",
+            "en": "By the previous formulas, the closer $r$ is to 1, the closer the mean of $(u - v)^2$, which is $2 - 2r$, is to 0, so the standardized points $(u, v)$ deviate little overall from the line $v = u$. The closer $r$ is to $-1$, the smaller the mean $2 + 2r$ of $(u + v)^2$, so the points deviate little from $v = -u$. Thus the sign gives direction and $|r|$ gives linear strength; since $|-0.8| = 0.8 > 0.5$, $-0.8$ is stronger than 0.5. $r = 0.5$ does not mean half the points lie on a line.",
+            "zh": "由前面的式子，$r$ 越接近 1，$(u - v)^2$ 的平均值 $2 - 2r$ 越接近 0，标准化后的点 $(u, v)$ 整体上偏离直线 $v = u$ 越少。$r$ 越接近 $-1$，$(u + v)^2$ 的平均值 $2 + 2r$ 越小，点偏离直线 $v = -u$ 越少。所以符号表示方向，绝对值表示线性趋势的强弱。因为 $|-0.8| = 0.8 > 0.5$，$-0.8$ 比 0.5 的相关性更强。$r = 0.5$ 并不表示“一半的点在直线上”。"
+          },
+          {
+            "ja": "打ち消し合いは曲線的な関係でも起こります。点が $x$ の平均を通る縦線について左右対称に対をなすとします。対になった2点は $x$ の偏差が符号だけ逆で $y$ の偏差が等しいので、偏差の積が打ち消し合い、和は 0 です（軸上の点は積が 0）。両方の標準偏差が正なら、山の形のような関係があっても $r = 0$ です。",
+            "en": "Cancellation also happens with curved relationships. Suppose the points form pairs symmetric about the vertical line through the mean of $x$. In each pair the $x$ deviations have opposite signs and the $y$ deviations are equal, so the products cancel and sum to 0 (a point on the axis gives 0). If both standard deviations are positive, $r = 0$ even for a hill-shaped relationship.",
+            "zh": "曲线关系中也会发生抵消。设点关于通过 $x$ 平均值的竖线左右对称、两两成对。成对的两点 $x$ 的偏差符号相反而 $y$ 的偏差相等，所以偏差乘积相互抵消，和为 0（对称轴上的点乘积为 0）。两个标准差都为正时，即使存在山形关系，也有 $r = 0$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "相関と因果の区別",
+          "en": "Distinguishing correlation from causation",
+          "zh": "相关与因果的区别"
+        },
+        "paragraphs": [
+          {
+            "ja": "一方の変化が原因となって他方が変わる関係を因果関係といいます。相関があっても、因果関係があるとは限りません。",
+            "en": "A relationship in which a change in one variable causes a change in the other is called a causal relationship. A correlation does not by itself mean there is a causal relationship.",
+            "zh": "一个变量的变化导致另一个变量变化的关系叫作因果关系。即使存在相关，也不一定存在因果关系。"
+          },
+          {
+            "ja": "ある期間の日ごとのアイスクリームの売上と、熱中症で搬送された人数に正の相関が見られたとします。暑い日にアイスクリームの売上と熱中症で搬送される人数がともに増える傾向があれば、両者の間に直接の因果関係がなくても、気温の影響で正の相関が現れることがあります。このように、直接の因果関係がなくても共通の第3の変量の影響で現れる相関を擬相関といいます。気温はこの相関の説明になりえますが、相関だけでは直接の因果関係の有無は判断できません。",
+            "en": "Suppose daily ice cream sales and the number of people taken to hospital for heatstroke show a positive correlation. If both tend to rise on hot days, a positive correlation can appear through the influence of temperature, even with no direct causal link between them. A correlation that appears through a common third variable, without a direct causal link, is called a spurious correlation. Temperature may explain this one, but the correlation alone cannot settle whether a direct causal link exists.",
+            "zh": "假设某段时期内，每天的冰淇淋销售额与因中暑被送医的人数之间出现了正相关。如果天热时冰淇淋销售额和因中暑被送医的人数都有增加的倾向，那么即使两者之间没有直接的因果关系，也可能因气温的影响而出现正相关。像这样没有直接因果关系、却因共同的第三个变量的影响而出现的相关，叫作伪相关。气温可能解释这个相关，但仅凭相关无法判断是否存在直接的因果关系。"
+          },
+          {
+            "ja": "相関を見たら、両方に影響する第3の変量はないか、原因と結果の向きが逆ではないかを考えます。因果関係を調べる一つの方法は、ほかの条件をそろえて一方だけを変え、他方の変化を比べることです。",
+            "en": "When you see a correlation, ask whether a third variable affects both, and whether cause and effect might run the other way. One way to investigate a causal relationship is to keep the other conditions the same, change only one variable, and compare the changes in the other.",
+            "zh": "看到相关时，要考虑是否有同时影响两者的第三个变量，以及因果方向是否可能相反。研究因果关系的一种方法是：使其他条件相同，只改变一个变量，比较另一个变量的变化。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "外れ値が相関係数に与える影響",
+          "en": "How an outlier affects the correlation coefficient",
+          "zh": "离群值对相关系数的影响"
+        },
+        "paragraphs": [
+          {
+            "ja": "4点 $(1, 1)$、$(1, 3)$、$(3, 1)$、$(3, 3)$ は平均の点 $(2, 2)$ の周りに対称に並び、偏差の積は 1、$-1$、$-1$、1 で和が 0 なので $r = 0$ です。",
+            "en": "The four points $(1, 1)$, $(1, 3)$, $(3, 1)$, $(3, 3)$ sit symmetrically around the mean point $(2, 2)$. The products of deviations are 1, $-1$, $-1$, 1, which sum to 0, so $r = 0$.",
+            "zh": "4 个点 $(1, 1)$、$(1, 3)$、$(3, 1)$、$(3, 3)$ 对称地分布在平均点 $(2, 2)$ 周围，偏差的乘积为 1、$-1$、$-1$、1，和为 0，所以 $r = 0$。"
+          },
+          {
+            "ja": "ここに大きく離れた点 $(10, 10)$ を加えると、平均は 3.6 になり、この点の偏差は $x$、$y$ とも 6.4 です。偏差の積の和 51.2 のうち 40.96 をこの1点が占め、$r = 51.2 \\div 55.2 \\approx 0.93$ と強い正の相関になります。",
+            "en": "Add the far-off point $(10, 10)$. Both means become 3.6, and this point's deviations are 6.4 in $x$ and $y$. Of the total 51.2 of the products of deviations, this one point contributes 40.96, and $r = 51.2 \\div 55.2 \\approx 0.93$, a strong positive correlation.",
+            "zh": "加入远离其他点的 $(10, 10)$ 后，平均值都变为 3.6，这个点的 $x$、$y$ 偏差都是 6.4。偏差乘积之和 51.2 中有 40.96 来自这一个点，$r = 51.2 \\div 55.2 \\approx 0.93$，成为很强的正相关。"
+          },
+          {
+            "ja": "この例の共分散は $51.2 \\div 5$、$x$、$y$ の分散はどちらも $55.2 \\div 5$ なので $s_x s_y = 55.2 \\div 5$ です。$r$ の式で分子と分母の $\\frac{1}{5}$ が打ち消し合い、$r = 51.2 \\div 55.2$ となります。他から大きく離れた値を外れ値といいます。この例では外れ値の偏差が $x$、$y$ とも正で大きく、積が大きな正の値になりました。またこの点を加えると平均も標準偏差も変わったので、加える前後の $r$ を比べて影響を確かめます。",
+            "en": "Here the covariance is $51.2 \\div 5$ and both variances are $55.2 \\div 5$, so $s_x s_y = 55.2 \\div 5$. The factors $\\frac{1}{5}$ in the numerator and denominator cancel, giving $r = 51.2 \\div 55.2$. A value far from the others is called an outlier; here both its deviations are positive and large, so its product is large and positive. In this example adding the point also changed the means and standard deviations, so we compare $r$ before and after.",
+            "zh": "本例中协方差为 $51.2 \\div 5$，$x$、$y$ 的方差都是 $55.2 \\div 5$，所以 $s_x s_y = 55.2 \\div 5$。$r$ 的式子中分子与分母的 $\\frac{1}{5}$ 相互抵消，得 $r = 51.2 \\div 55.2$。远离其他数据的值叫作离群值。本例中离群值的 $x$、$y$ 偏差都为正且很大，乘积是很大的正值。在本例中加入该点后平均值和标准差也改变了，因此比较加入前后的 $r$ 来确认其影响。"
+          }
+        ],
+        "figures": [
+          {
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  11
+                ],
+                "y": [
+                  0,
+                  11
+                ]
+              },
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)"
+                },
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": "(1, 3)"
+                },
+                {
+                  "x": 3,
+                  "y": 1,
+                  "label": "(3, 1)"
+                },
+                {
+                  "x": 3,
+                  "y": 3,
+                  "label": "(3, 3)"
+                },
+                {
+                  "x": 10,
+                  "y": 10,
+                  "label": "(10, 10)"
+                }
+              ]
+            },
+            "caption": {
+              "ja": "左下の4点だけなら $r = 0$ ですが、外れ値 $(10, 10)$ を加えると $r \\approx 0.93$ になります。",
+              "en": "The four points at the lower left alone give $r = 0$, but adding the outlier $(10, 10)$ gives $r \\approx 0.93$.",
+              "zh": "只有左下方的 4 个点时 $r = 0$，加入离群值 $(10, 10)$ 后 $r \\approx 0.93$。"
+            }
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "ある学校の生徒について、A は通学距離と通学時間、B は帰宅時刻と帰宅後の自由時間を記録し、それぞれ散布図をかきました。A は点が右上がりの幅の広い帯状に散らばり、B は点が右下がりの1本の直線のすぐ近くに集まっています。相関係数は一方が 0.4、他方が $-0.9$ です。A、B の相関係数はそれぞれどちらですか。また、直線的な関係が強いのはどちらですか。",
+          "en": "For students at a school, scatter plots were drawn for two records: A is commuting distance and commuting time, and B is the time students get home and their free time after getting home. In A, the points are scattered in a wide band rising to the right; in B, the points cluster close to a single line falling to the right. One correlation coefficient is 0.4 and the other is $-0.9$. Which belongs to A and which to B, and which data set has the stronger linear relationship?",
+          "zh": "对某校学生记录了两组数据并画出散点图：A 是上学距离与上学所需时间，B 是回家时刻与回家后的自由时间。A 的点在向右上方的较宽带状区域中分散，B 的点集中在一条向右下方的直线附近。相关系数一个是 0.4，另一个是 $-0.9$。A、B 的相关系数分别是哪个？哪一组的线性关系更强？"
+        },
+        "reasoning": [
+          {
+            "ja": "A は右上がりなので正の相関で、相関係数は正の値 0.4 です。",
+            "en": "A rises to the right, so it has a positive correlation and its coefficient is the positive value 0.4.",
+            "zh": "A 向右上方排列，是正相关，相关系数是正值 0.4。"
+          },
+          {
+            "ja": "A の相関係数が正の値 0.4 なので、残る B の相関係数は $-0.9$ です。",
+            "en": "Since A's coefficient is the positive value 0.4, the remaining value, $-0.9$, belongs to B.",
+            "zh": "A 的相关系数是正值 0.4，所以剩下的 $-0.9$ 是 B 的相关系数。"
+          },
+          {
+            "ja": "強さは絶対値で比べます。$|-0.9| = 0.9$ は 0.4 より大きく、点が直線のすぐ近くにあるという B の様子とも一致します。",
+            "en": "Strength is compared by absolute value. $|-0.9| = 0.9$ is larger than 0.4, which matches B's points lying close to a line.",
+            "zh": "强弱用绝对值比较。$|-0.9| = 0.9$ 大于 0.4，这也与 B 的点集中在直线附近的情况一致。"
+          }
+        ],
+        "note": {
+          "ja": "A は 0.4、B は $-0.9$ で、直線的な関係が強いのは B です。負の値でも、絶対値が大きければ相関は強いと判断します。",
+          "en": "A is 0.4 and B is $-0.9$; B has the stronger linear relationship. A negative value still indicates a strong correlation when its absolute value is large.",
+          "zh": "A 为 0.4，B 为 $-0.9$，线性关系更强的是 B。即使是负值，绝对值大就说明相关性强。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "ある小学校の1年生から6年生までの児童全員について、足の長さ $x$（cm）と漢字テストの点数 $y$（点）を調べると、強い正の相関がありました。「足が大きくなると漢字の力が伸びる」といえますか。",
+          "en": "For all pupils in grades 1 to 6 of an elementary school, foot length $x$ (cm) and kanji test score $y$ (points) showed a strong positive correlation. Can we say that bigger feet improve kanji ability?",
+          "zh": "调查某小学一至六年级全体学生的脚长 $x$（cm）和汉字测试成绩 $y$（分），发现两者有很强的正相关。能否说“脚变大会使汉字能力提高”？"
+        },
+        "reasoning": [
+          {
+            "ja": "全児童をまとめたデータには、1年生から6年生までが含まれます。学年は、体の成長を通して足の長さに、学習した漢字の量を通して漢字テストの点数にも関わりうる第3の変量です。",
+            "en": "The data for all pupils include grades 1 through 6. Grade is a third variable that could be related to foot length through physical growth and to kanji test scores through the amount of kanji learned.",
+            "zh": "全体学生的数据包含一至六年级。年级是第三个变量，它可能通过身体成长与脚长有关，也可能通过学过的汉字数量与汉字测试成绩有关。"
+          },
+          {
+            "ja": "したがって、観察された正の相関は学年の違いによって生じている可能性があり、足の長さが漢字の力に直接影響しているとは判断できません。",
+            "en": "So the observed positive correlation may arise from differences in grade, and we cannot conclude that foot length directly affects kanji ability.",
+            "zh": "因此，观察到的正相关可能是由年级差异产生的，不能判断脚长直接影响汉字能力。"
+          },
+          {
+            "ja": "学年との関わりを調べる一つの方法は、同じ学年の児童だけで散布図をかき、相関がどのように変わるかを確かめることです。",
+            "en": "One way to look into the role of grade is to draw a scatter plot for pupils in a single grade and see how the correlation changes.",
+            "zh": "研究年级作用的一种方法是，只用同一年级的学生画散点图，看相关性如何变化。"
+          }
+        ],
+        "note": {
+          "ja": "いえません。学年のように両方に関わりうる第3の変量があり、観察された相関だけでは、足の長さが漢字の力を伸ばすとはいえません。",
+          "en": "No. There is a third variable, such as grade, that could be related to both, so the observed correlation alone does not show that bigger feet improve kanji ability.",
+          "zh": "不能。存在年级这样可能与两者都有关的第三个变量，仅凭观察到的相关，不能说脚长会使汉字能力提高。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "10人の生徒について、1か月に読んだ本の冊数 $x$ と作文の得点 $y$（点）の相関係数を求めると 0.85 でした。散布図を見ると、9人は0〜4冊の範囲に直線的な傾向がほとんど見えない形で散らばり、1人だけが30冊・最高得点の位置に大きく離れていました。この1人を除くと相関係数は 0.1 でした。この10人で得られた 0.85 を、外れ値に左右されにくい傾向とみなせますか。",
+          "en": "For 10 students, the correlation coefficient between the number of books read in a month $x$ and the essay score $y$ (points) was 0.85. On the scatter plot, 9 students' points were spread between 0 and 4 books with almost no visible linear trend, and one student stood far away at 30 books with the highest score. Without that student, the coefficient was 0.1. Can the value 0.85 obtained for these 10 students be regarded as a trend that is not easily swayed by an outlier?",
+          "zh": "对 10 名学生求一个月读书本数 $x$ 与作文得分 $y$（分）的相关系数，结果为 0.85。从散点图看，9 人的点分布在 0～4 本的范围内，几乎看不出线性趋势，只有 1 人远离其他点，位于 30 本、最高得分的位置。去掉这 1 人后相关系数为 0.1。这 10 人得到的 0.85 能否看作不易受离群值左右的趋势？"
+        },
+        "reasoning": [
+          {
+            "ja": "30冊の生徒は、読書冊数の偏差が他の9人に比べて非常に大きい点です。この点が相関係数を大きく押し上げていることは、この1人を含めると 0.85、除くと 0.1 になるという比較から分かります。",
+            "en": "The student with 30 books has a far larger deviation in the number of books than the other 9. That this point pushes the coefficient up greatly can be seen from the comparison: 0.85 with this student and 0.1 without.",
+            "zh": "读 30 本的学生在读书本数上的偏差远大于其他 9 人。从包含这 1 人时为 0.85、去掉后为 0.1 的比较可知，这个点大大拉高了相关系数。"
+          },
+          {
+            "ja": "残る9人の $r = 0.1$ は、直線的な相関が弱いことを表します。全10人の 0.85 は、主にこの1点によって生じた値です。",
+            "en": "The value $r = 0.1$ for the remaining 9 shows that their linear correlation is weak. The value 0.85 for all 10 arises mainly from this single point.",
+            "zh": "其余 9 人的 $r = 0.1$ 表示线性相关很弱。全部 10 人的 0.85 主要是由这一个点产生的。"
+          },
+          {
+            "ja": "記録の誤りがないかを確かめたうえで、外れ値を含む場合と除いた場合の両方の相関係数を、散布図とともに示すのが適切です。",
+            "en": "It is appropriate to check the record for errors and then report the coefficient both with and without the outlier, together with the scatter plot.",
+            "zh": "应先确认记录是否有误，然后同时给出包含与不包含离群值时的相关系数，并附上散点图。"
+          }
+        ],
+        "note": {
+          "ja": "みなせません。全10人では強い正の相関がありますが、それは1人の外れ値によるもので、残る9人では直線的な相関は弱い（$r = 0.1$）です。",
+          "en": "No. For all 10 students there is a strong positive correlation, but it is due to one outlier; among the remaining 9, the linear correlation is weak ($r = 0.1$).",
+          "zh": "不能。全部 10 人有很强的正相关，但这来自一个离群值，其余 9 人的线性相关很弱（$r = 0.1$）。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
   "inference/random-variables": {
     "sections": [
       {
@@ -43600,6 +44307,1339 @@
       }
     ],
     "reviewedAt": "2026-11-03"
+  },
+  "inference/variance-test": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "母分散の推定・検定とは",
+          "en": "Inference about a population variance",
+          "zh": "总体方差的估计与检验"
+        },
+        "paragraphs": [
+          {
+            "ja": "これまでの推定と検定では、母平均や母比率を調べました。品質管理ではばらつきも重要です。長さが正規分布にしたがい、規格範囲と母平均を固定して、その母平均が規格範囲の内側にあるとき、分散が大きくなるほど規格外になる製品の割合が高くなります。ここでは正規母集団から取った標本の不偏分散 $s^2$ を使って、母分散 $\\sigma^2$ を推定・検定します。",
+            "en": "So far we have estimated and tested population means and proportions. In quality control, variation also matters. If a length is normally distributed, and both the specification range and the population mean are fixed with the mean inside the range, then a larger variance means a larger proportion of items outside the range. Here we use the unbiased variance $s^2$ of a sample from a normal population to estimate and test the population variance $\\sigma^2$.",
+            "zh": "前面的估计与检验研究的是总体均值和总体比例。在质量管理中，波动同样重要。若长度服从正态分布，并固定规格范围和总体均值，且该总体均值位于规格范围之内，则方差越大，超出规格的产品比例越高。这里利用从正态总体中抽取的样本的无偏方差 $s^2$，对总体方差 $\\sigma^2$ 进行估计与检验。"
+          },
+          {
+            "ja": "t分布による推定では、未知の $\\sigma$ を $s$ で置き換えた量の分布を使いました。母分散でも同じ考え方で、分布が $\\sigma^2$ の値によらない量を作ります。$\\sigma^2 > 0$ の正規母集団から独立に取った大きさ $n \\ge 2$ の無作為標本では、$(n-1)s^2/\\sigma^2$ が自由度 $n-1$ の $\\chi^2$ 分布にしたがいます。",
+            "en": "With the t distribution, we used a quantity in which the unknown $\\sigma$ was replaced by $s$. For the variance we likewise build a quantity whose distribution does not depend on $\\sigma^2$. For a random sample of size $n \\ge 2$ drawn independently from a normal population with $\\sigma^2 > 0$, $(n-1)s^2/\\sigma^2$ follows a chi-square distribution with $n-1$ degrees of freedom.",
+            "zh": "在用t分布进行估计时，我们使用了把未知的 $\\sigma$ 换成 $s$ 的量的分布。对总体方差也采用同样的思路，构造一个分布与 $\\sigma^2$ 的值无关的量。对从 $\\sigma^2 > 0$ 的正态总体中独立抽取的容量 $n \\ge 2$ 的随机样本，$(n-1)s^2/\\sigma^2$ 服从自由度为 $n-1$ 的 $\\chi^2$ 分布。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "偏差の2乗和と $\\chi^2$ 分布",
+          "en": "Squared deviations and the chi-square distribution",
+          "zh": "偏差平方和与 $\\chi^2$ 分布"
+        },
+        "paragraphs": [
+          {
+            "ja": "互いに独立で標準正規分布にしたがう $Z_1, \\dots, Z_k$ の2乗和 $Z_1^2 + \\cdots + Z_k^2$ の分布を、自由度 $k$ の $\\chi^2$ 分布といいます。値は0以上で、平均は $k$ です。右に裾が長く左右対称でないため、上側と下側の点を別々に数表から読みます。",
+            "en": "If $Z_1, \\dots, Z_k$ are independent standard normal variables, the distribution of $Z_1^2 + \\cdots + Z_k^2$ is the chi-square distribution with $k$ degrees of freedom. Its values are nonnegative and its mean is $k$. It has a long right tail and is not symmetric, so the upper and lower points are read separately from a table.",
+            "zh": "设 $Z_1, \\dots, Z_k$ 相互独立且都服从标准正态分布，$Z_1^2 + \\cdots + Z_k^2$ 的分布叫作自由度为 $k$ 的 $\\chi^2$ 分布。它的取值不小于0，均值为 $k$。它右侧拖尾长、不对称，所以上侧点和下侧点要分别查表。"
+          },
+          {
+            "ja": "標本 $X_1, \\dots, X_n$ が $N(\\mu, \\sigma^2)$ から独立に取られたものなら、$Z_i = (X_i - \\mu)/\\sigma$ は互いに独立な標準正規変数なので、$Z_1^2 + \\cdots + Z_n^2$ は自由度 $n$ の $\\chi^2$ 分布にしたがいます。実際には $\\mu$ が未知なので、$\\mu$ の代わりに $\\bar{X}$ からの偏差を使います。",
+            "en": "If $X_1, \\dots, X_n$ are drawn independently from $N(\\mu, \\sigma^2)$, then $Z_i = (X_i - \\mu)/\\sigma$ are independent standard normal variables, so $Z_1^2 + \\cdots + Z_n^2$ is chi-square with $n$ degrees of freedom. In practice $\\mu$ is unknown, so we use deviations from $\\bar{X}$ instead.",
+            "zh": "若样本 $X_1, \\dots, X_n$ 是从 $N(\\mu, \\sigma^2)$ 中独立抽取的，则 $Z_i = (X_i - \\mu)/\\sigma$ 是相互独立的标准正态变量，所以 $Z_1^2 + \\cdots + Z_n^2$ 服从自由度为 $n$ 的 $\\chi^2$ 分布。实际中 $\\mu$ 未知，因此改用相对于 $\\bar{X}$ 的偏差。"
+          },
+          {
+            "ja": "$n = 2$ では $\\bar{X} = (X_1 + X_2)/2$ なので、偏差の2乗和を $\\sigma^2$ で割ると $((X_1 - X_2)/(\\sqrt{2}\\sigma))^2$ になります。独立性から $X_1 - X_2$ は $N(0, 2\\sigma^2)$ にしたがうので、これは標準正規変数1つの2乗であり、自由度1の $\\chi^2$ 分布です。",
+            "en": "For $n = 2$, $\\bar{X} = (X_1 + X_2)/2$, so the sum of squared deviations divided by $\\sigma^2$ equals $((X_1 - X_2)/(\\sqrt{2}\\sigma))^2$. By independence, $X_1 - X_2$ follows $N(0, 2\\sigma^2)$, so this is the square of a single standard normal variable: chi-square with 1 degree of freedom.",
+            "zh": "当 $n = 2$ 时，$\\bar{X} = (X_1 + X_2)/2$，偏差平方和除以 $\\sigma^2$ 等于 $((X_1 - X_2)/(\\sqrt{2}\\sigma))^2$。由独立性，$X_1 - X_2$ 服从 $N(0, 2\\sigma^2)$，所以这是一个标准正态变量的平方，即自由度为1的 $\\chi^2$ 分布。"
+          },
+          {
+            "ja": "一般の $n$ では、偏差 $X_i - \\bar{X}$ は $n$ 個ありますが、その和は常に0なので、$n-1$ 個を決めれば残りの1個も決まります。$n = 2$ では $X_2 - \\bar{X} = -(X_1 - \\bar{X})$ で、自由な量は $X_1 - X_2$ の1つでした。これは自由度が1つ減ることの直観的な説明であり、この制約だけから分布は導けません。分布は、正規母集団から独立に抽出した標本について成り立つ定理（偏差の2乗和を $\\sigma^2$ で割った量が自由度 $n-1$ の $\\chi^2$ 分布にしたがう）を適用して得ます。",
+            "en": "For general $n$, there are $n$ deviations $X_i - \\bar{X}$, but they always sum to 0, so once $n-1$ of them are fixed the last is determined. For $n = 2$, $X_2 - \\bar{X} = -(X_1 - \\bar{X})$, leaving the single free quantity $X_1 - X_2$. This gives intuition for losing one degree of freedom, but the constraint alone does not determine the distribution. That comes from a theorem on independent samples from a normal population: the sum of squared deviations divided by $\\sigma^2$ is chi-square with $n-1$ degrees of freedom.",
+            "zh": "对一般的 $n$，偏差 $X_i - \\bar{X}$ 共有 $n$ 个，但它们的和总为0，确定其中 $n-1$ 个后剩下的1个也随之确定。$n = 2$ 时 $X_2 - \\bar{X} = -(X_1 - \\bar{X})$，自由的量只有 $X_1 - X_2$ 一个。这只是自由度减少一个的直观解释，仅凭这一约束推不出分布。分布要应用关于从正态总体中独立抽取的样本的定理得到：偏差平方和除以 $\\sigma^2$ 服从自由度为 $n-1$ 的 $\\chi^2$ 分布。"
+          }
+        ],
+        "formulas": [
+          "s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(X_i - \\bar{X})^2",
+          "\\frac{(n-1)s^2}{\\sigma^2} = \\frac{1}{\\sigma^2}\\sum_{i=1}^{n}(X_i - \\bar{X})^2"
+        ],
+        "after": [
+          {
+            "ja": "右辺は偏差の2乗和を $\\sigma^2$ で割った量なので、正規母集団から独立に抽出した標本に関する上の定理を適用すると、左辺は自由度 $n-1$ の $\\chi^2$ 分布にしたがいます。この $\\chi^2$ 分布の結果には母集団の正規性が必要です。",
+            "en": "The right side is the sum of squared deviations divided by $\\sigma^2$, so applying the theorem above on independent samples from a normal population, the left side is chi-square with $n-1$ degrees of freedom. This chi-square result requires a normal population.",
+            "zh": "右边是偏差平方和除以 $\\sigma^2$，应用上面关于从正态总体中独立抽取的样本的定理，左边服从自由度为 $n-1$ 的 $\\chi^2$ 分布。这一 $\\chi^2$ 分布的结论需要总体服从正态分布。"
+          },
+          {
+            "ja": "一方、$n-1$ で割る理由は正規性によりません。$\\sum (X_i - \\mu)^2 - n(\\bar{X} - \\mu)^2 = \\sum (X_i - \\bar{X})^2$ が成り立ちます。独立同分布で分散が有限なら、左辺の2つの項の期待値は $n\\sigma^2$ と $n \\cdot \\sigma^2/n = \\sigma^2$ なので、偏差の2乗和の期待値は $(n-1)\\sigma^2$ です。これを $n-1$ で割ると $E(s^2) = \\sigma^2$（不偏性）になります。",
+            "en": "The reason for dividing by $n-1$, however, does not depend on normality. We have $\\sum (X_i - \\mu)^2 - n(\\bar{X} - \\mu)^2 = \\sum (X_i - \\bar{X})^2$. For an independent, identically distributed sample with finite variance, the two terms on the left have expectations $n\\sigma^2$ and $n \\cdot \\sigma^2/n = \\sigma^2$, so the expected sum of squared deviations is $(n-1)\\sigma^2$. Dividing by $n-1$ gives $E(s^2) = \\sigma^2$ (unbiasedness).",
+            "zh": "而除以 $n-1$ 的原因与正态性无关。有 $\\sum (X_i - \\mu)^2 - n(\\bar{X} - \\mu)^2 = \\sum (X_i - \\bar{X})^2$。若样本独立同分布且方差有限，左边两项的期望分别为 $n\\sigma^2$ 和 $n \\cdot \\sigma^2/n = \\sigma^2$，所以偏差平方和的期望为 $(n-1)\\sigma^2$。除以 $n-1$ 得 $E(s^2) = \\sigma^2$（无偏性）。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "母分散の検定の手順",
+          "en": "Testing a population variance",
+          "zh": "总体方差的检验步骤"
+        },
+        "paragraphs": [
+          {
+            "ja": "帰無仮説を $H_0: \\sigma^2 = \\sigma_0^2$ とします。$H_0$ が正しければ、次の検定統計量は自由度 $n-1$ の $\\chi^2$ 分布にしたがいます。統計量は比 $s^2/\\sigma_0^2$ に $n-1$ を掛けた値なので、比が1に近ければ $n-1$ 付近になり、比が小さいほど分布の下側に、大きいほど上側に来ます。",
+            "en": "Take the null hypothesis $H_0: \\sigma^2 = \\sigma_0^2$. If $H_0$ is true, the following test statistic is chi-square with $n-1$ degrees of freedom. The statistic is $n-1$ times the ratio $s^2/\\sigma_0^2$: when the ratio is near 1, its value is near $n-1$; the smaller the ratio, the further into the lower tail, and the larger the ratio, the further into the upper tail.",
+            "zh": "设原假设为 $H_0: \\sigma^2 = \\sigma_0^2$。若 $H_0$ 成立，下面的检验统计量服从自由度为 $n-1$ 的 $\\chi^2$ 分布。统计量等于比值 $s^2/\\sigma_0^2$ 乘以 $n-1$，比值接近1时其值在 $n-1$ 附近，比值越小越落在分布的下侧，越大越落在上侧。"
+          }
+        ],
+        "formulas": [
+          "\\chi^2 = \\frac{(n-1)s^2}{\\sigma_0^2}"
+        ],
+        "after": [
+          {
+            "ja": "有意水準5%の両側検定では、自由度 $n-1$ の下側2.5%点を $a$、上側2.5%点を $b$ とし、$\\chi^2 < a$ または $\\chi^2 > b$ なら $H_0$ を棄却します。丸める前の正確な $a$ と $b$ は、帰無仮説が正しいときの検定統計量の分布で、2つの棄却域に入る確率がそれぞれちょうど2.5%になるように選ぶので、正しい $H_0$ を誤って棄却する確率（第1種の過誤の確率）は合計5%です。この選び方では、$a$ と $b$ は平均 $n-1$ から等距離になるとは限りません。たとえば自由度9では、下側の点は約2.70、上側の点は約19.02（いずれも小数第2位に丸めた値）で、平均9から下側の点までは約6.30、上側の点までは約10.02です。ばらつきの増加だけを調べるなら、上側5%点を使う片側検定にします。",
+            "en": "For a two-sided test at the 5% level, let $a$ be the lower 2.5% point and $b$ the upper 2.5% point with $n-1$ degrees of freedom. Reject $H_0$ if $\\chi^2 < a$ or $\\chi^2 > b$. The exact, unrounded points are chosen so that, when the null hypothesis is true, the test statistic falls in each of the two rejection regions with probability exactly 2.5%, so the probability of wrongly rejecting a true $H_0$ (the Type I error probability) is 5% in total. Chosen this way, $a$ and $b$ need not be equally far from the mean $n-1$: with 9 degrees of freedom, the lower point is about 2.70 and the upper point about 19.02 (both rounded to two decimal places), so the mean 9 is about 6.30 above the lower point and about 10.02 below the upper point. To check only for increased variation, use a one-sided test with the upper 5% point.",
+            "zh": "在显著性水平5%的双侧检验中，设自由度 $n-1$ 的下侧2.5%点为 $a$、上侧2.5%点为 $b$，若 $\\chi^2 < a$ 或 $\\chi^2 > b$ 则拒绝 $H_0$。未经四舍五入的精确的 $a$ 和 $b$ 的选取使得原假设成立时，检验统计量落入两个拒绝域的概率各恰为2.5%，所以错误拒绝成立的 $H_0$ 的概率（第一类错误的概率）合计为5%。这样选取的 $a$ 和 $b$ 到均值 $n-1$ 的距离不一定相等。例如自由度为9时，下侧点约为2.70，上侧点约为19.02（均为保留两位小数的近似值），均值9到下侧点约为6.30，到上侧点约为10.02。若只检验波动是否增大，则用上侧5%点进行单侧检验。"
+          },
+          {
+            "ja": "基準が母標準偏差 $\\sigma_0$ で与えられたときは、2乗して $\\sigma_0^2$ にしてから代入します。統計量は分散どうしの比を使うためです。",
+            "en": "If the standard is given as a population standard deviation $\\sigma_0$, square it to get $\\sigma_0^2$ before substituting, because the statistic compares variances.",
+            "zh": "若标准以总体标准差 $\\sigma_0$ 给出，要先平方得到 $\\sigma_0^2$ 再代入，因为统计量比较的是方差。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "母分散の信頼区間",
+          "en": "Confidence interval for a population variance",
+          "zh": "总体方差的置信区间"
+        },
+        "paragraphs": [
+          {
+            "ja": "標本を取る前に考えると、$a \\le (n-1)s^2/\\sigma^2 \\le b$ となる確率は 0.95 です。この不等式を $\\sigma^2$ について解くと、各辺の逆数をとる段階で不等号の向きが変わり、次の区間が得られます。0.95 は、この方法で作る区間が固定された真の母分散を含む確率が95%であるという意味で、独立に抽出を繰り返すと、真の母分散を含んだ区間の割合は95%に近づきます。",
+            "en": "Before the sample is drawn, the probability that $a \\le (n-1)s^2/\\sigma^2 \\le b$ is 0.95. Solving this inequality for $\\sigma^2$ involves taking reciprocals, which reverses the inequalities, and gives the following interval. The 0.95 means that an interval made by this method contains the fixed true population variance with probability 95%; if the sampling is repeated independently, the proportion of intervals that contain the true variance approaches 95%.",
+            "zh": "在抽取样本之前考虑，$a \\le (n-1)s^2/\\sigma^2 \\le b$ 成立的概率为 0.95。把这个不等式对 $\\sigma^2$ 求解时，取倒数会使不等号反向，得到下面的区间。0.95 的含义是：用这种方法得到的区间包含固定的真实总体方差的概率为95%；若独立地反复抽样，包含真实总体方差的区间所占比例趋近于95%。"
+          }
+        ],
+        "formulas": [
+          "\\frac{(n-1)s^2}{b} \\le \\sigma^2 \\le \\frac{(n-1)s^2}{a}"
+        ],
+        "after": [
+          {
+            "ja": "大きい方の点 $b$ で割ると下限、小さい方の点 $a$ で割ると上限になります。両端は分位点の逆数で決まるので、$s^2$ から両端までの距離は一般に等しくなりません。例題の数値では区間は約 $3.00 \\le \\sigma^2 \\le 21.13$ で、$s^2 = 6.34$ から下限までは約3.34、上限までは約14.79です。母標準偏差の区間は、両端の平方根をとって求めます。",
+            "en": "Dividing by the larger point $b$ gives the lower limit, and dividing by the smaller point $a$ gives the upper limit. Since the limits are set by reciprocals of the quantiles, the distances from $s^2$ to the two limits are generally unequal. In the examples, the interval is about $3.00 \\le \\sigma^2 \\le 21.13$: from $s^2 = 6.34$ it is about 3.34 to the lower limit and 14.79 to the upper. For the standard deviation, take square roots of both limits.",
+            "zh": "除以较大的点 $b$ 得到下限，除以较小的点 $a$ 得到上限。两端由分位点的倒数决定，所以 $s^2$ 到两端的距离一般不相等。在例题的数值中，区间约为 $3.00 \\le \\sigma^2 \\le 21.13$，$s^2 = 6.34$ 到下限约3.34，到上限约14.79。总体标准差的区间取两端的平方根即可。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "ある部品の長さは正規分布にしたがい、母分散は12とされています。この正規母集団から部品10個を互いに独立に無作為抽出すると、不偏分散は16でした。自由度9の $\\chi^2$ 分布の下側2.5%点は約2.70、上側2.5%点は約19.02です（いずれも小数第2位に丸めた値）。母分散が12と異なるかを、有意水準5%で両側検定しなさい。",
+          "en": "The length of a part is normally distributed with a claimed population variance of 12. Ten parts are drawn independently at random from this normal population, and their unbiased variance is 16. For the chi-square distribution with 9 degrees of freedom, the lower 2.5% point is about 2.70 and the upper 2.5% point is about 19.02 (both rounded to two decimal places). Test at the 5% level, two-sided, whether the population variance differs from 12.",
+          "zh": "某零件的长度服从正态分布，总体方差被认为是12。从该正态总体中相互独立地随机抽取10个零件，无偏方差为16。自由度为9的 $\\chi^2$ 分布的下侧2.5%点约为2.70，上侧2.5%点约为19.02（均为保留两位小数的近似值）。在显著性水平5%下双侧检验总体方差是否不同于12。"
+        },
+        "reasoning": [
+          {
+            "ja": "帰無仮説は $H_0: \\sigma^2 = 12$、対立仮説は $H_1: \\sigma^2 \\ne 12$ です。自由度は $n - 1 = 9$ です。",
+            "en": "The null hypothesis is $H_0: \\sigma^2 = 12$ and the alternative is $H_1: \\sigma^2 \\ne 12$. The degrees of freedom are $n - 1 = 9$.",
+            "zh": "原假设为 $H_0: \\sigma^2 = 12$，备择假设为 $H_1: \\sigma^2 \\ne 12$。自由度为 $n - 1 = 9$。"
+          },
+          {
+            "ja": "検定統計量は $\\chi^2 = 9 \\times 16 / 12 = 12$ です。",
+            "en": "The test statistic is $\\chi^2 = 9 \\times 16 / 12 = 12$.",
+            "zh": "检验统计量为 $\\chi^2 = 9 \\times 16 / 12 = 12$。"
+          },
+          {
+            "ja": "$2.70 \\le 12 \\le 19.02$ なので、統計量は棄却域に入りません。",
+            "en": "Since $2.70 \\le 12 \\le 19.02$, the statistic is not in the rejection region.",
+            "zh": "因为 $2.70 \\le 12 \\le 19.02$，统计量不在拒绝域内。"
+          }
+        ],
+        "note": {
+          "ja": "$H_0$ は棄却されず、母分散が12と異なるとはいえません。標本の分散16は12より大きいものの、この程度の差は偶然でも起こり得ます。",
+          "en": "$H_0$ is not rejected; we cannot conclude that the population variance differs from 12. Although 16 exceeds 12, a difference this size can occur by chance.",
+          "zh": "不拒绝 $H_0$，不能认为总体方差不同于12。样本方差16虽大于12，但这种程度的差异可能是偶然造成的。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "ある機械で作る部品の内径は正規分布にしたがい、母標準偏差は2とされています。この正規母集団から部品21個を互いに独立に無作為抽出すると、不偏分散は8でした。自由度20の $\\chi^2$ 分布の下側2.5%点は約9.59、上側2.5%点は約34.17です（いずれも小数第2位に丸めた値）。内径のばらつきが基準と異なるかを、有意水準5%で両側検定しなさい。",
+          "en": "The inner diameter of parts made by a machine is normally distributed with a claimed population standard deviation of 2. Twenty-one parts are drawn independently at random from this normal population, and their unbiased variance is 8. For the chi-square distribution with 20 degrees of freedom, the lower 2.5% point is about 9.59 and the upper 2.5% point is about 34.17 (both rounded to two decimal places). Test at the 5% level, two-sided, whether the variation differs from the standard.",
+          "zh": "某机器生产的零件内径服从正态分布，总体标准差被认为是2。从该正态总体中相互独立地随机抽取21个零件，无偏方差为8。自由度为20的 $\\chi^2$ 分布的下侧2.5%点约为9.59，上侧2.5%点约为34.17（均为保留两位小数的近似值）。在显著性水平5%下双侧检验内径的波动是否与标准不同。"
+        },
+        "reasoning": [
+          {
+            "ja": "基準は標準偏差で与えられているので、$\\sigma_0^2 = 2^2 = 4$ とし、$H_0: \\sigma^2 = 4$、$H_1: \\sigma^2 \\ne 4$ とします。自由度は $n - 1 = 20$ です。",
+            "en": "The standard is a standard deviation, so $\\sigma_0^2 = 2^2 = 4$, with $H_0: \\sigma^2 = 4$ and $H_1: \\sigma^2 \\ne 4$. The degrees of freedom are $n - 1 = 20$.",
+            "zh": "标准以标准差给出，所以 $\\sigma_0^2 = 2^2 = 4$，设 $H_0: \\sigma^2 = 4$，$H_1: \\sigma^2 \\ne 4$。自由度为 $n - 1 = 20$。"
+          },
+          {
+            "ja": "検定統計量は $\\chi^2 = 20 \\times 8 / 4 = 40$ です。2で割ると80となり、誤った値になります。",
+            "en": "The test statistic is $\\chi^2 = 20 \\times 8 / 4 = 40$. Dividing by 2 instead would give the wrong value 80.",
+            "zh": "检验统计量为 $\\chi^2 = 20 \\times 8 / 4 = 40$。若误除以2，会得到错误的80。"
+          },
+          {
+            "ja": "$40 > 34.17$ なので、統計量は上側の棄却域に入ります。",
+            "en": "Since $40 > 34.17$, the statistic lies in the upper rejection region.",
+            "zh": "因为 $40 > 34.17$，统计量落在上侧拒绝域内。"
+          }
+        ],
+        "note": {
+          "ja": "$H_0$ を棄却し、内径のばらつきは基準と異なる（基準より大きい）と判断します。標準偏差の基準は2乗して分散に直してから使います。",
+          "en": "Reject $H_0$ at the 5% significance level. The data provide evidence that the population standard deviation exceeds 2. For this test, square the specified standard deviation of 2 to obtain the hypothesized variance of 4 used in the denominator of the statistic.",
+          "zh": "拒绝 $H_0$，判断内径的波动与标准不同（比标准大）。标准差的标准要先平方化为方差再使用。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "部品の長さ（mm）は正規分布にしたがうとします。この正規母集団から部品10個を互いに独立に無作為抽出して長さを測ると、不偏分散は $6.34\\ \\mathrm{mm}^2$ でした。自由度9の $\\chi^2$ 分布の下側2.5%点は約2.70、上側2.5%点は約19.02です（いずれも小数第2位に丸めた値）。部品の長さの母分散の95%信頼区間の下限を求めなさい。",
+          "en": "Assume the lengths (mm) of parts are normally distributed. Ten parts are drawn independently at random from this normal population and measured, and the unbiased variance is $6.34\\ \\mathrm{mm}^2$. For the chi-square distribution with 9 degrees of freedom, the lower 2.5% point is about 2.70 and the upper 2.5% point is about 19.02 (both rounded to two decimal places). Find the lower limit of the 95% confidence interval for the population variance of the length.",
+          "zh": "设零件长度（mm）服从正态分布。从该正态总体中相互独立地随机抽取10个零件测量长度，无偏方差为 $6.34\\ \\mathrm{mm}^2$。自由度为9的 $\\chi^2$ 分布的下侧2.5%点约为2.70，上侧2.5%点约为19.02（均为保留两位小数的近似值）。求零件长度的总体方差的95%置信区间的下限。"
+        },
+        "question": "9*6.34/19.02",
+        "steps": [
+          "9*6.34/19.02 = 57.06/19.02 = 3"
+        ],
+        "note": {
+          "ja": "$(n-1)s^2 = 57.06$ を大きい方の点19.02で割ると、下限は約 $3.00\\ \\mathrm{mm}^2$ です。上側の点で割った値が下限になることに注意します。",
+          "en": "Dividing $(n-1)s^2 = 57.06$ by the larger point 19.02 gives a lower limit of about $3.00\\ \\mathrm{mm}^2$. Note that dividing by the upper point gives the lower limit.",
+          "zh": "把 $(n-1)s^2 = 57.06$ 除以较大的点19.02，得下限约为 $3.00\\ \\mathrm{mm}^2$。注意除以上侧点得到的是下限。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "前の例題と同じ標本（正規母集団から互いに独立に無作為抽出した部品10個、長さ（mm）の不偏分散 $6.34\\ \\mathrm{mm}^2$）を使います。自由度9の $\\chi^2$ 分布の下側2.5%点は約2.70、上側2.5%点は約19.02です（いずれも小数第2位に丸めた値）。部品の長さの母分散の95%信頼区間の上限を求めなさい。",
+          "en": "Use the same sample as in the previous example: 10 parts drawn independently at random from the normal population, with unbiased variance of length (mm) $6.34\\ \\mathrm{mm}^2$. For the chi-square distribution with 9 degrees of freedom, the lower 2.5% point is about 2.70 and the upper 2.5% point is about 19.02 (both rounded to two decimal places). Find the upper limit of the 95% confidence interval for the population variance of the length.",
+          "zh": "使用与上一例题相同的样本：从正态总体中相互独立地随机抽取的10个零件，长度（mm）的无偏方差为 $6.34\\ \\mathrm{mm}^2$。自由度为9的 $\\chi^2$ 分布的下侧2.5%点约为2.70，上侧2.5%点约为19.02（均为保留两位小数的近似值）。求零件长度的总体方差的95%置信区间的上限。"
+        },
+        "question": "9*6.34/2.70",
+        "steps": [
+          "9*6.34/2.70 = 57.06/2.70 = 317/15"
+        ],
+        "note": {
+          "ja": "57.06を小さい方の点2.70で割ると、上限は約 $21.13\\ \\mathrm{mm}^2$ です。部品の長さの母分散の95%信頼区間は近似的に $3.00 \\le \\sigma^2 \\le 21.13$（$\\mathrm{mm}^2$）で、両端の平方根をとると、母標準偏差の95%信頼区間は約1.73 mmから4.60 mmまでです。",
+          "en": "Dividing 57.06 by the smaller point 2.70 gives an upper limit of about $21.13\\ \\mathrm{mm}^2$. The 95% confidence interval for the population variance of the length is approximately $3.00 \\le \\sigma^2 \\le 21.13$ ($\\mathrm{mm}^2$); taking square roots of both limits, the 95% confidence interval for the population standard deviation is from about 1.73 mm to 4.60 mm.",
+          "zh": "把57.06除以较小的点2.70，得上限约为 $21.13\\ \\mathrm{mm}^2$。零件长度的总体方差的95%置信区间近似为 $3.00 \\le \\sigma^2 \\le 21.13$（$\\mathrm{mm}^2$），对两端取平方根，总体标准差的95%置信区间约为1.73 mm到4.60 mm。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "prob-models/poisson": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "ポアソン分布とは",
+          "en": "What the Poisson distribution is",
+          "zh": "什么是泊松分布"
+        },
+        "paragraphs": [
+          {
+            "ja": "1時間に届く問い合わせの件数や、1週間に起こる機械の故障の回数のように、一定の区間で出来事が起こる回数を考え、その区間での平均回数を $\\lambda$ とします。このような回数の確率を表すために、まず独立な試行がたくさんある二項分布から出発します。",
+            "en": "Consider the number of events in a fixed interval, such as inquiries received in one hour or machine breakdowns in one week, and let $\\lambda$ be the mean number of events in that interval. To describe the probabilities of such counts, we start from a binomial distribution with many independent trials.",
+            "zh": "考虑在一定区间内事件发生的次数，例如 1 小时内收到的咨询次数、1 周内机器的故障次数，设该区间内的平均次数为 $\\lambda$。为了描述这类次数的概率，先从含有大量独立试验的二项分布出发。"
+          },
+          {
+            "ja": "$n$ 回の独立な試行で成功確率が $p$ なら、成功回数は $B(n, p)$ にしたがい、平均は $np$ です。$np = \\lambda$ を保ったまま $n$ を増やし $p$ を小さくすると、二項分布はある分布に近づきます。これがポアソン分布です。$0 < p < 1$ なら成功回数は $0$ から $n$ までの各値をとりえ、$\\lambda > 0$ のとき極限の分布は $0, 1, 2, \\dots$ と上限のない値をとります。$\\lambda = 0$ なら各 $n$ で $p = 0$ なので、極限をとる前から成功回数は確率1で $0$ です。",
+            "en": "If there are $n$ independent trials with success probability $p$, the number of successes follows $B(n, p)$ with mean $np$. Keeping $np = \\lambda$ fixed while increasing $n$ and decreasing $p$, the binomial distribution approaches a limiting distribution: the Poisson distribution. If $0 < p < 1$, the count can take each value from $0$ to $n$, and for $\\lambda > 0$ the limit takes the values $0, 1, 2, \\dots$ with no upper limit. If $\\lambda = 0$, then $p = 0$ for every $n$, so even before the limit the count is $0$ with probability 1.",
+            "zh": "若进行 $n$ 次独立试验、每次成功概率为 $p$，则成功次数服从 $B(n, p)$，均值为 $np$。保持 $np = \\lambda$ 不变，增大 $n$ 并减小 $p$，二项分布会趋近于某个分布，这就是泊松分布。若 $0 < p < 1$，成功次数可以取 $0$ 到 $n$ 的每个值；$\\lambda > 0$ 时极限分布取 $0, 1, 2, \\dots$ 这样没有上限的值。若 $\\lambda = 0$，则对每个 $n$ 都有 $p = 0$，在取极限之前成功次数就以概率 1 取 $0$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "二項分布の極限として導く",
+          "en": "Deriving it as a limit of the binomial distribution",
+          "zh": "作为二项分布的极限导出"
+        },
+        "paragraphs": [
+          {
+            "ja": "$n > \\lambda$ を満たす正の整数 $n$ を選び、区間を $n$ 等分します。各小区間を、出来事が起こらなければ 0 回、起これば 1 回と数えるモデルを置きます。各小区間で出来事が起こる（成功する）確率を $\\frac{\\lambda}{n}$ とし（$n > \\lambda$ なのでこの値は1未満です）、小区間どうしは互いに独立と仮定します。すると全体の発生回数はこのモデルでの成功回数 $X_n$ となり、$X_n$ は $B\\left(n, \\frac{\\lambda}{n}\\right)$ にしたがい、平均は $\\lambda$ です。1つの小区間で2回以上起こる可能性を無視するのは、モデル化の仮定です。",
+            "en": "Choose a positive integer $n$ with $n > \\lambda$ and split the interval into $n$ equal pieces. Use a model that counts each piece as 0 if no event occurs and 1 if an event occurs. Let the probability that an event occurs in a piece (a success) be $\\frac{\\lambda}{n}$ (less than 1 because $n > \\lambda$), and assume the pieces are independent. Then the total count is the number of successes $X_n$ in this model, which follows $B\\left(n, \\frac{\\lambda}{n}\\right)$ with mean $\\lambda$. Ignoring two or more events in one piece is a modeling assumption.",
+            "zh": "选取满足 $n > \\lambda$ 的正整数 $n$，把区间 $n$ 等分，建立这样的模型：每个小区间内若没有事件发生记为 0 次，若有事件发生记为 1 次。设每个小区间内发生事件（成功）的概率为 $\\frac{\\lambda}{n}$（由于 $n > \\lambda$，该值小于 1），并假设各小区间相互独立。于是整体的发生次数就是该模型中的成功次数 $X_n$，它服从 $B\\left(n, \\frac{\\lambda}{n}\\right)$，均值为 $\\lambda$。忽略一个小区间内发生 2 次以上的可能，是建模时的假设。"
+          },
+          {
+            "ja": "$\\lambda > 0$ と0以上の整数 $k$ を固定し、$n \\ge k$ かつ $n > \\lambda$ として、$P(X_n = k)$ を次の4つの因子に分けて $n \\to \\infty$ とします。$k = 0$ のとき第2因子は項のない積（空積）で1とします。$\\lambda = 0$ なら、$P(X = 0) = 1$ となる分布とみなします。",
+            "en": "Fix $\\lambda > 0$ and a nonnegative integer $k$, and for $n \\ge k$ and $n > \\lambda$ split $P(X_n = k)$ into four factors as follows, then let $n \\to \\infty$. For $k = 0$ the second factor is an empty product, taken as 1. If $\\lambda = 0$, we regard it as the distribution with $P(X = 0) = 1$.",
+            "zh": "固定 $\\lambda > 0$ 和非负整数 $k$，在 $n \\ge k$ 且 $n > \\lambda$ 时，把 $P(X_n = k)$ 按下式分成四个因子，令 $n \\to \\infty$。$k = 0$ 时第二个因子是空积，取为 1。若 $\\lambda = 0$，则视为 $P(X = 0) = 1$ 的分布。"
+          }
+        ],
+        "formulas": [
+          "P(X_n = k) = \\frac{\\lambda^k}{k!} \\cdot \\frac{n(n-1)\\cdots(n-k+1)}{n^k} \\cdot \\left(1 - \\frac{\\lambda}{n}\\right)^{n} \\cdot \\left(1 - \\frac{\\lambda}{n}\\right)^{-k}",
+          "P(X = k) = \\lim_{n \\to \\infty} P(X_n = k) = e^{-\\lambda}\\frac{\\lambda^k}{k!} \\quad (k = 0, 1, 2, \\dots)"
+        ],
+        "after": [
+          {
+            "ja": "2番目の因子は $k$ 個の $\\frac{n - j}{n}$ の積なので 1 に近づき、4番目の因子も 1 に近づきます。3番目の因子は $\\left(1 + \\frac{a}{n}\\right)^n \\to e^{a}$ より $e^{-\\lambda}$ に近づきます。こうして得られる2番目の式の分布を、平均 $\\lambda$ のポアソン分布といいます。",
+            "en": "The second factor is a product of $k$ terms $\\frac{n - j}{n}$, so it tends to 1, and the fourth factor also tends to 1. The third factor tends to $e^{-\\lambda}$ because $\\left(1 + \\frac{a}{n}\\right)^n \\to e^{a}$. The resulting distribution, the second formula, is the Poisson distribution with mean $\\lambda$.",
+            "zh": "第二个因子是 $k$ 个 $\\frac{n - j}{n}$ 的乘积，趋于 1；第四个因子也趋于 1。由 $\\left(1 + \\frac{a}{n}\\right)^n \\to e^{a}$，第三个因子趋于 $e^{-\\lambda}$。由此得到的第二个式子所表示的分布，叫作均值为 $\\lambda$ 的泊松分布。"
+          },
+          {
+            "ja": "$e^{\\lambda} = \\sum_{k=0}^{\\infty} \\frac{\\lambda^k}{k!}$ なので、確率の合計は $e^{-\\lambda} e^{\\lambda} = 1$ です。たとえば $\\lambda = 3$ なら $P(X = 0) = e^{-3} \\approx 0.050$、$P(X = 2) = \\frac{3^2}{2!}e^{-3} = \\frac{9}{2}e^{-3} \\approx 0.224$ です。",
+            "en": "Since $e^{\\lambda} = \\sum_{k=0}^{\\infty} \\frac{\\lambda^k}{k!}$, the probabilities add up to $e^{-\\lambda} e^{\\lambda} = 1$. For example, with $\\lambda = 3$, $P(X = 0) = e^{-3} \\approx 0.050$ and $P(X = 2) = \\frac{3^2}{2!}e^{-3} = \\frac{9}{2}e^{-3} \\approx 0.224$.",
+            "zh": "由于 $e^{\\lambda} = \\sum_{k=0}^{\\infty} \\frac{\\lambda^k}{k!}$，概率之和为 $e^{-\\lambda} e^{\\lambda} = 1$。例如 $\\lambda = 3$ 时，$P(X = 0) = e^{-3} \\approx 0.050$，$P(X = 2) = \\frac{3^2}{2!}e^{-3} = \\frac{9}{2}e^{-3} \\approx 0.224$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "平均と分散の求め方",
+          "en": "Finding the mean and variance",
+          "zh": "均值与方差的求法"
+        },
+        "paragraphs": [
+          {
+            "ja": "ここでは $\\lambda > 0$ とします。平均は定義どおり $\\sum k P(X = k)$ を計算します。$k = 0$ の項は 0 で、$k \\ge 1$ では $\\frac{k}{k!} = \\frac{1}{(k-1)!}$ と約分できます。$\\lambda$ を1つくくり出すと、残りの和は確率の合計なので 1 になります。",
+            "en": "Here assume $\\lambda > 0$. The mean is computed from the definition $\\sum k P(X = k)$. The $k = 0$ term is 0, and for $k \\ge 1$ we can cancel $\\frac{k}{k!} = \\frac{1}{(k-1)!}$. After factoring out one $\\lambda$, the remaining sum is a total of probabilities, which equals 1.",
+            "zh": "这里设 $\\lambda > 0$。均值按定义计算 $\\sum k P(X = k)$。$k = 0$ 的项为 0，$k \\ge 1$ 时可约分 $\\frac{k}{k!} = \\frac{1}{(k-1)!}$。提出一个 $\\lambda$ 后，剩下的和是概率之和，等于 1。"
+          }
+        ],
+        "formulas": [
+          "E(X) = \\sum_{k=1}^{\\infty} k e^{-\\lambda}\\frac{\\lambda^k}{k!} = \\lambda \\sum_{k=1}^{\\infty} e^{-\\lambda}\\frac{\\lambda^{k-1}}{(k-1)!} = \\lambda",
+          "E(X(X-1)) = \\lambda^2 \\sum_{k=2}^{\\infty} e^{-\\lambda}\\frac{\\lambda^{k-2}}{(k-2)!} = \\lambda^2",
+          "V(X) = E(X(X-1)) + E(X) - \\{E(X)\\}^2 = \\lambda^2 + \\lambda - \\lambda^2 = \\lambda"
+        ],
+        "after": [
+          {
+            "ja": "分散は $V(X) = E(X^2) - \\{E(X)\\}^2$ です。$X^2 = X(X-1) + X$ なので $E(X^2) = E(X(X-1)) + E(X)$ と置き換えられ、3番目の式が得られます。$E(X(X-1))$ では $k \\ge 2$ の項だけが残り、$\\frac{k(k-1)}{k!} = \\frac{1}{(k-2)!}$ と約分して $\\lambda^2$ をくくり出すと、残りの和は確率の合計1です。",
+            "en": "The variance is $V(X) = E(X^2) - \\{E(X)\\}^2$. Since $X^2 = X(X-1) + X$, we can replace $E(X^2)$ by $E(X(X-1)) + E(X)$, giving the third formula. In $E(X(X-1))$ only the terms with $k \\ge 2$ remain; cancelling $\\frac{k(k-1)}{k!} = \\frac{1}{(k-2)!}$ and factoring out $\\lambda^2$ leaves a total of probabilities, which is 1.",
+            "zh": "方差为 $V(X) = E(X^2) - \\{E(X)\\}^2$。由于 $X^2 = X(X-1) + X$，可把 $E(X^2)$ 换成 $E(X(X-1)) + E(X)$，从而得到第三个式子。在 $E(X(X-1))$ 中只剩 $k \\ge 2$ 的项，约分 $\\frac{k(k-1)}{k!} = \\frac{1}{(k-2)!}$ 并提出 $\\lambda^2$ 后，剩下的和是概率之和，等于 1。"
+          },
+          {
+            "ja": "二項分布の分散 $np(1-p)$ で $np = \\lambda$ のまま $p \\to 0$ としても $\\lambda$ となり、結果が一致します。標準偏差は $\\sqrt{\\lambda}$ です。$\\lambda = 0$ のときは和の式に $0^0$ が現れるので使わず、$X$ が確率1で 0 になることから $E(X) = 0$、$V(X) = E(X^2) - \\{E(X)\\}^2 = 0$ となり、平均も分散も $\\lambda$ に等しくなります。",
+            "en": "Taking the binomial variance $np(1-p)$ with $np = \\lambda$ fixed and $p \\to 0$ also gives $\\lambda$, so the results agree. The standard deviation is $\\sqrt{\\lambda}$. For $\\lambda = 0$ the sums would contain $0^0$, so we do not use them; since $X = 0$ with probability 1, $E(X) = 0$ and $V(X) = E(X^2) - \\{E(X)\\}^2 = 0$, so the mean and variance again equal $\\lambda$.",
+            "zh": "在二项分布的方差 $np(1-p)$ 中保持 $np = \\lambda$ 并令 $p \\to 0$，同样得到 $\\lambda$，结果一致。标准差为 $\\sqrt{\\lambda}$。$\\lambda = 0$ 时求和式中会出现 $0^0$，因此不用它；由于 $X$ 以概率 1 取 0，有 $E(X) = 0$、$V(X) = E(X^2) - \\{E(X)\\}^2 = 0$，均值和方差仍都等于 $\\lambda$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "区間に合わせた $\\lambda$ の決め方",
+          "en": "Choosing $\\lambda$ for the interval",
+          "zh": "按区间确定 $\\lambda$"
+        },
+        "paragraphs": [
+          {
+            "ja": "$\\lambda$ は考える区間での平均回数です。どの1時間も平均3件で、2時間の件数もポアソン分布で表せる場合を考えます。2時間の平均は連続する2つの1時間の平均の和 $3 + 3 = 6$ なので $\\lambda = 6$ となり、ポアソン分布の分散は平均と等しいので分散も6です。",
+            "en": "$\\lambda$ is the mean count for the interval under consideration. Suppose every hour has a mean of 3 inquiries and the 2-hour count can be modeled by a Poisson distribution. The 2-hour mean is the sum of the means of two consecutive hours, $3 + 3 = 6$, so $\\lambda = 6$; since a Poisson variance equals its mean, the variance is also 6.",
+            "zh": "$\\lambda$ 是所考虑区间内的平均次数。设任意 1 小时的平均次数都是 3，且 2 小时内的次数可以用泊松分布表示。2 小时的均值是相邻两个 1 小时均值之和 $3 + 3 = 6$，所以 $\\lambda = 6$；泊松分布的方差等于均值，因此方差也是 6。"
+          },
+          {
+            "ja": "一定の発生率 $\\mu$ でモデル化するときは、次を仮定します。重ならない区間の件数は互いに独立で、同じ長さの区間なら始点によらず件数の分布は同じです。長さ $h$ の区間で1回だけ起こる確率を $h$ で割った値は $h \\to 0$ で $\\mu$ に近づき、2回以上起こる確率を $r(h)$ とすると $\\frac{r(h)}{h} \\to 0$ です。",
+            "en": "To model a constant rate $\\mu$, we assume the following. Counts in non-overlapping intervals are independent, and intervals of the same length have the same count distribution regardless of their starting point. For an interval of length $h$, the probability of exactly one event divided by $h$ tends to $\\mu$ as $h \\to 0$, and the probability $r(h)$ of two or more events satisfies $\\frac{r(h)}{h} \\to 0$.",
+            "zh": "用恒定的发生率 $\\mu$ 建模时，作如下假设：互不重叠的区间内的次数相互独立，长度相同的区间无论起点在哪里，次数的分布都相同。对长度为 $h$ 的区间，当 $h \\to 0$ 时，恰好发生 1 次的概率除以 $h$ 趋于 $\\mu$；设发生 2 次以上的概率为 $r(h)$，则 $\\frac{r(h)}{h} \\to 0$。"
+          },
+          {
+            "ja": "長さ $t$ が0の区間では件数は0とし、以下では $t > 0$ とします。長さ $t$ の区間を $n$ 等分し、$h = \\frac{t}{n}$ とします。各小区間で2回以上起こる確率はどれも $r(h)$ なので、そのような小区間が一つでもある確率は $n r(h) = \\frac{t\\, r(h)}{h}$ 以下で、$n \\to \\infty$ のとき 0 に近づきます。小区間で1回以上起こる確率を $q_n$ とすると、これは1回だけ起こる確率と $r(h)$ の和です。発生のあった小区間の数 $M_n$ は独立な $n$ 回の試行の成功回数なので $B(n, q_n)$ にしたがい、$n q_n = t \\cdot \\frac{q_n}{h} \\to \\mu t$ です。",
+            "en": "For an interval of length $t = 0$ the count is taken to be 0; below, assume $t > 0$. Divide an interval of length $t$ into $n$ equal pieces and set $h = \\frac{t}{n}$. Each piece has two or more events with probability $r(h)$, so the probability that some piece does is at most $n r(h) = \\frac{t\\, r(h)}{h}$, which tends to 0 as $n \\to \\infty$. Let $q_n$ be the probability of at least one event in a piece; it is the one-event probability plus $r(h)$. The number $M_n$ of pieces with an event counts successes in $n$ independent trials, so $M_n$ follows $B(n, q_n)$ and $n q_n = t \\cdot \\frac{q_n}{h} \\to \\mu t$.",
+            "zh": "长度 $t$ 为 0 的区间内次数记为 0，以下设 $t > 0$。把长度为 $t$ 的区间 $n$ 等分，令 $h = \\frac{t}{n}$。每个小区间发生 2 次以上的概率都是 $r(h)$，所以至少有一个这样的小区间的概率不超过 $n r(h) = \\frac{t\\, r(h)}{h}$，当 $n \\to \\infty$ 时趋于 0。设小区间内发生 1 次以上的概率为 $q_n$，它等于恰好发生 1 次的概率与 $r(h)$ 之和。有事件发生的小区间个数 $M_n$ 是 $n$ 次独立试验的成功次数，服从 $B(n, q_n)$，且 $n q_n = t \\cdot \\frac{q_n}{h} \\to \\mu t$。"
+          },
+          {
+            "ja": "$\\mu > 0$ なら、「二項分布の極限として導く」節の4因子の式で $\\lambda$ を $n q_n$ に置き換えます。第1因子は $\\frac{(\\mu t)^k}{k!}$ に、第2・第4因子は 1 に近づきます。第3因子は $a_n = -n q_n$、$a = -\\mu t$ とおくと $\\left(1 + \\frac{a_n}{n}\\right)^n$ です。任意の $\\varepsilon > 0$ について、十分大きな $n$ では $a - \\varepsilon \\le a_n \\le a + \\varepsilon$ で底も正なので、$\\left(1 + \\frac{a - \\varepsilon}{n}\\right)^n \\le \\left(1 + \\frac{a_n}{n}\\right)^n \\le \\left(1 + \\frac{a + \\varepsilon}{n}\\right)^n$ です。両側の極限は $e^{a - \\varepsilon}$ と $e^{a + \\varepsilon}$ なので、$\\varepsilon$ を 0 に近づければ第3因子は $e^{a} = e^{-\\mu t}$ に近づきます。$\\mu = 0$ なら、成功が1回以上ある確率は $n q_n$ 以下で 0 に近づきます。",
+            "en": "If $\\mu > 0$, replace $\\lambda$ by $n q_n$ in the four-factor formula of the section \"Deriving it as a limit of the binomial distribution\". The first factor tends to $\\frac{(\\mu t)^k}{k!}$, and the second and fourth tend to 1. With $a_n = -n q_n$ and $a = -\\mu t$, the third factor is $\\left(1 + \\frac{a_n}{n}\\right)^n$. For any $\\varepsilon > 0$, large $n$ gives $a - \\varepsilon \\le a_n \\le a + \\varepsilon$ with positive bases, so $\\left(1 + \\frac{a - \\varepsilon}{n}\\right)^n \\le \\left(1 + \\frac{a_n}{n}\\right)^n \\le \\left(1 + \\frac{a + \\varepsilon}{n}\\right)^n$. The bounds tend to $e^{a - \\varepsilon}$ and $e^{a + \\varepsilon}$; letting $\\varepsilon \\to 0$, the third factor tends to $e^{a} = e^{-\\mu t}$. If $\\mu = 0$, the probability of at least one success is at most $n q_n$, which tends to 0.",
+            "zh": "若 $\\mu > 0$，在“作为二项分布的极限导出”一节的四因子式中把 $\\lambda$ 换成 $n q_n$。第一个因子趋于 $\\frac{(\\mu t)^k}{k!}$，第二、第四个因子趋于 1。令 $a_n = -n q_n$、$a = -\\mu t$，第三个因子为 $\\left(1 + \\frac{a_n}{n}\\right)^n$。对任意 $\\varepsilon > 0$，当 $n$ 充分大时 $a - \\varepsilon \\le a_n \\le a + \\varepsilon$ 且底数为正，所以 $\\left(1 + \\frac{a - \\varepsilon}{n}\\right)^n \\le \\left(1 + \\frac{a_n}{n}\\right)^n \\le \\left(1 + \\frac{a + \\varepsilon}{n}\\right)^n$。两侧的极限为 $e^{a - \\varepsilon}$ 和 $e^{a + \\varepsilon}$，令 $\\varepsilon$ 趋于 0，第三个因子趋于 $e^{a} = e^{-\\mu t}$。若 $\\mu = 0$，至少成功 1 次的概率不超过 $n q_n$，趋于 0。"
+          },
+          {
+            "ja": "元の区間の総件数を $N$ とします。$N = k$ と $M_n = k$ の確率の差の絶対値は、$N \\ne M_n$ となる確率以下です。これは2回以上起こる小区間がある確率なので $\\frac{t\\, r(h)}{h}$ 以下です。$P(N = k)$ は $n$ によらないので $P(N = k) = \\lim_{n \\to \\infty} P(M_n = k)$ となり、$N$ は平均 $\\mu t$ のポアソン分布にしたがいます。",
+            "en": "Let $N$ be the total count in the original interval. The absolute difference between $P(N = k)$ and $P(M_n = k)$ is at most $P(N \\ne M_n)$, the probability that some piece has two or more events, which is at most $\\frac{t\\, r(h)}{h}$. Since $P(N = k)$ does not depend on $n$, $P(N = k) = \\lim_{n \\to \\infty} P(M_n = k)$, so $N$ follows a Poisson distribution with mean $\\mu t$.",
+            "zh": "设原区间内的总次数为 $N$。$N = k$ 与 $M_n = k$ 的概率之差的绝对值不超过 $N \\ne M_n$ 的概率，而这就是有小区间发生 2 次以上的概率，不超过 $\\frac{t\\, r(h)}{h}$。由于 $P(N = k)$ 与 $n$ 无关，得 $P(N = k) = \\lim_{n \\to \\infty} P(M_n = k)$，即 $N$ 服从均值为 $\\mu t$ 的泊松分布。"
+          },
+          {
+            "ja": "発生率が時間帯で異なっても、独立な $X$、$Y$ が平均 $a$、$b$ のポアソン分布にしたがえば、和もポアソン分布です。$a, b > 0$ のとき、$X + Y = k$ は $X = j$、$Y = k - j$（$j = 0, \\dots, k$）の場合の和で、各確率は独立性より積です。$\\frac{1}{j!(k-j)!} = \\frac{1}{k!}\\binom{k}{j}$ と二項定理から $P(X + Y = k) = e^{-(a+b)}\\frac{(a+b)^k}{k!}$ です。$a = 0$ なら $X$ は確率1で 0 なので和は $Y$ と同じ分布で、$b = 0$ も同様です。$a = b = 0$ なら和も確率1で 0 です。平均2件と1件なら $e^{-3}\\frac{3^k}{k!}$ です。",
+            "en": "Even if the rate varies, if independent $X$ and $Y$ are Poisson with means $a$ and $b$, the sum is Poisson. For $a, b > 0$, $X + Y = k$ splits into cases $X = j$, $Y = k - j$ ($j = 0, \\dots, k$), each with probability equal to a product by independence. Using $\\frac{1}{j!(k-j)!} = \\frac{1}{k!}\\binom{k}{j}$ and the binomial theorem, $P(X + Y = k) = e^{-(a+b)}\\frac{(a+b)^k}{k!}$. If $a = 0$, $X = 0$ with probability 1, so the sum has the same distribution as $Y$; likewise for $b = 0$. If $a = b = 0$, the sum is 0 with probability 1. Means 2 and 1 give $e^{-3}\\frac{3^k}{k!}$.",
+            "zh": "即使发生率随时段不同，若相互独立的 $X$、$Y$ 分别服从均值为 $a$、$b$ 的泊松分布，其和也服从泊松分布。当 $a, b > 0$ 时，$X + Y = k$ 可分为 $X = j$、$Y = k - j$（$j = 0, \\dots, k$）的各情形，由独立性各概率为乘积。利用 $\\frac{1}{j!(k-j)!} = \\frac{1}{k!}\\binom{k}{j}$ 和二项式定理，得 $P(X + Y = k) = e^{-(a+b)}\\frac{(a+b)^k}{k!}$。若 $a = 0$，则 $X$ 以概率 1 取 0，和与 $Y$ 同分布；$b = 0$ 时同理。若 $a = b = 0$，和也以概率 1 取 0。均值为 2 和 1 时为 $e^{-3}\\frac{3^k}{k!}$。"
+          },
+          {
+            "ja": "逆に、$n$ が大きく $p$ が小さい二項分布 $B(n, p)$ の確率は、$\\lambda = np$ のポアソン分布で近似できます。$np = \\lambda$ を一定に保って $n$ を増やすと、固定した $k$ に対する二項分布の確率は、平均 $\\lambda$ のポアソン分布の確率に近づきます。$\\binom{n}{k}$ などの大きな計算も避けられます。",
+            "en": "Conversely, probabilities of a binomial distribution $B(n, p)$ with large $n$ and small $p$ can be approximated by a Poisson distribution with $\\lambda = np$. If $n$ increases with $np = \\lambda$ held fixed, the binomial probability for each fixed $k$ approaches the Poisson probability with mean $\\lambda$. This also avoids heavy computation of $\\binom{n}{k}$.",
+            "zh": "反过来，$n$ 很大、$p$ 很小的二项分布 $B(n, p)$ 的概率，可以用 $\\lambda = np$ 的泊松分布近似。保持 $np = \\lambda$ 不变而增大 $n$ 时，对固定的 $k$，二项分布的概率趋近于均值为 $\\lambda$ 的泊松分布的概率。这样还能避免 $\\binom{n}{k}$ 等繁重的计算。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "あるウェブサイトには1分あたり平均2件のアクセスがあり、アクセス数はポアソン分布にしたがうとします。ある1分間のアクセスがちょうど3件である確率を求めなさい。",
+          "en": "A website receives an average of 2 visits per minute, and the number of visits follows a Poisson distribution. Find the probability of exactly 3 visits in a given minute.",
+          "zh": "某网站每分钟平均有 2 次访问，访问次数服从泊松分布。求某一分钟内恰好有 3 次访问的概率。"
+        },
+        "note": {
+          "ja": "区間は1分なので $\\lambda = 2$ です。確率の公式に $\\lambda = 2$、$k = 3$ を代入すると $P(X = 3) = e^{-2}\\frac{2^3}{3!} = \\frac{4}{3}e^{-2}$ になります。$e^{-2} \\approx 0.135$ より確率は約 0.180 で、ある1分間のアクセスがちょうど3件である確率は約18%です。",
+          "en": "The interval is one minute, so $\\lambda = 2$. Substituting $\\lambda = 2$ and $k = 3$ into the probability formula gives $P(X = 3) = e^{-2}\\frac{2^3}{3!} = \\frac{4}{3}e^{-2}$. With $e^{-2} \\approx 0.135$ the probability is about 0.180, so the chance of exactly 3 visits in a given minute is about 18%.",
+          "zh": "区间是 1 分钟，所以 $\\lambda = 2$。把 $\\lambda = 2$、$k = 3$ 代入概率公式，得 $P(X = 3) = e^{-2}\\frac{2^3}{3!} = \\frac{4}{3}e^{-2}$。由 $e^{-2} \\approx 0.135$，概率约为 0.180，即某一分钟恰好有 3 次访问的概率约为 18%。"
+        },
+        "question": "e^(-2)*2^3/(3*2*1)",
+        "steps": [
+          "e^(-2)*2^3/(3*2*1) = 8*e^(-2)/6 = 4*e^(-2)/3"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある窓口の2時間の担当時間について、前半の1時間と後半の1時間の問い合わせ件数の平均はどちらも1.5件で、2時間の合計件数 $X$ はポアソン分布にしたがうとします。$X$ の平均と分散を求めなさい。",
+          "en": "For a 2-hour shift at a help desk, the mean number of inquiries is 1.5 in the first hour and 1.5 in the second hour, and the total count $X$ over the 2 hours follows a Poisson distribution. Find the mean and variance of $X$.",
+          "zh": "某窗口 2 小时的值班时间中，前 1 小时和后 1 小时的平均咨询次数都是 1.5，且 2 小时的总次数 $X$ 服从泊松分布。求 $X$ 的均值和方差。"
+        },
+        "note": {
+          "ja": "2時間の件数 $X$ は前半の1時間の件数と後半の1時間の件数を足したものなので、平均はそれぞれの平均の和 $1.5 + 1.5 = 3$ です。問題文で2時間の合計件数 $X$ がポアソン分布にしたがうとしているので、分散も平均と同じ3です。",
+          "en": "The 2-hour count $X$ is the first-hour count plus the second-hour count, so its mean is the sum of their means, $1.5 + 1.5 = 3$. Since the problem assumes the 2-hour total $X$ follows a Poisson distribution, its variance equals its mean, 3.",
+          "zh": "2 小时的次数 $X$ 是前 1 小时的次数与后 1 小时的次数之和，所以均值是两者均值之和 $1.5 + 1.5 = 3$。题目设定 2 小时的总次数 $X$ 服从泊松分布，所以方差也与均值相同，为 3。"
+        },
+        "question": "1.5 + 1.5",
+        "steps": [
+          "1.5 + 1.5 = 3"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある窓口の2時間の担当時間について、前半の1時間と後半の1時間の問い合わせ件数の平均はどちらも1.5件で、2時間の合計件数はポアソン分布にしたがうとします。この2時間に問い合わせが1件も来ない確率を求めなさい。",
+          "en": "For a 2-hour shift at a help desk, the mean number of inquiries is 1.5 in the first hour and 1.5 in the second hour, and the total count over the 2 hours follows a Poisson distribution. Find the probability of receiving no inquiries during these 2 hours.",
+          "zh": "某窗口 2 小时的值班时间中，前 1 小时和后 1 小时的平均咨询次数都是 1.5，且 2 小时的总次数服从泊松分布。求这 2 小时内一次咨询也没有的概率。"
+        },
+        "question": "e^(-3)*3^0/1",
+        "steps": [
+          "e^(-3)*3^0/1 = e^(-3)"
+        ],
+        "note": {
+          "ja": "2時間の合計件数の平均は、前半と後半の平均を足した $1.5 + 1.5 = 3$ なので $\\lambda = 3$ とし、$k = 0$ を代入します。$3^0 = 1$、$0! = 1$ より確率は $e^{-3} \\approx 0.050$ で、1件も来ない確率は約5%です。同じ条件の担当が20回あれば、1件も来ない回の期待回数は約1回です。",
+          "en": "The mean of the 2-hour total is the sum of the first-hour and second-hour means, $1.5 + 1.5 = 3$, so $\\lambda = 3$; substitute $k = 0$. Since $3^0 = 1$ and $0! = 1$, the probability is $e^{-3} \\approx 0.050$, so the chance of no inquiries is about 5%. Over 20 shifts under the same conditions, the expected number of shifts with no inquiries is about 1.",
+          "zh": "2 小时总次数的均值是前 1 小时与后 1 小时均值之和 $1.5 + 1.5 = 3$，所以 $\\lambda = 3$，代入 $k = 0$。由 $3^0 = 1$、$0! = 1$，概率为 $e^{-3} \\approx 0.050$，即一次也没有的概率约为 5%。若在相同条件下值班 20 次，一次也没有的值班次数的期望约为 1 次。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある部品の不良率は 0.2% で、部品は独立に不良になるとします。1000個入りの箱に不良品が2個以上含まれる確率を、ポアソン分布で近似して求め、その確率が50%を上回るか答えなさい。",
+          "en": "A part has a defect rate of 0.2%, and parts are defective independently. Using a Poisson approximation, find the probability that a box of 1000 parts contains 2 or more defective parts, and state whether it exceeds 50%.",
+          "zh": "某零件的次品率为 0.2%，各零件是否为次品相互独立。用泊松分布近似，求一箱 1000 个零件中含有 2 个以上次品的概率，并判断它是否超过 50%。"
+        },
+        "note": {
+          "ja": "実際の不良品数 $X$ は $B(1000, 0.002)$ にしたがいます。平均不良品数は $np = 1000 \\times 0.002 = 2$ なので、近似に $\\lambda = 2$ を使い、平均2のポアソン分布にしたがう $Y$ で近似します。$Y \\ge 2$ は $k = 2, 3, \\dots$ と限りなく続くので余事象 $Y \\le 1$ を使い、$P(X \\ge 2) \\approx P(Y \\ge 2) = 1 - 3e^{-2} \\approx 0.594$ です。この条件の箱1箱に不良品が2個以上入っている確率は、ポアソン近似では約59.4%で、50%を上回ります。",
+          "en": "The actual number of defectives $X$ follows $B(1000, 0.002)$. The mean number of defectives is $np = 1000 \\times 0.002 = 2$, so use $\\lambda = 2$: approximate $X$ by $Y$, which follows a Poisson distribution with mean 2. For $Y$, \"2 or more\" covers $k = 2, 3, \\dots$ without end, so use the complement $Y \\le 1$: $P(X \\ge 2) \\approx P(Y \\ge 2) = 1 - 3e^{-2} \\approx 0.594$. For one box under these conditions, the Poisson approximation gives about 59.4% for 2 or more defectives, which is above 50%.",
+          "zh": "实际次品数 $X$ 服从 $B(1000, 0.002)$。平均次品数为 $np = 1000 \\times 0.002 = 2$，所以近似时取 $\\lambda = 2$，用服从均值为 2 的泊松分布的 $Y$ 来近似。$Y \\ge 2$ 包含 $k = 2, 3, \\dots$ 无穷多项，所以利用对立事件 $Y \\le 1$，得 $P(X \\ge 2) \\approx P(Y \\ge 2) = 1 - 3e^{-2} \\approx 0.594$。对于这种条件下的一箱，按泊松近似，含有 2 个以上次品的概率约为 59.4%，超过 50%。"
+        },
+        "question": "1 - (e^(-2)*2^0/1 + e^(-2)*2^1/1)",
+        "steps": [
+          "1 - (e^(-2)*2^0/1 + e^(-2)*2^1/1) = 1 - (e^(-2) + 2*e^(-2)) = 1 - 3*e^(-2)"
+        ]
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "prob-models/geometric-exponential": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "「待つ」ことを表す分布",
+          "en": "Distributions that describe waiting",
+          "zh": "描述“等待”的分布"
+        },
+        "paragraphs": [
+          {
+            "ja": "成功確率 $p$（$0 < p < 1$）の試行を独立にくり返すとき、初めて成功するまでの回数は幾何分布にしたがいます。$p = 1$ は1回目で必ず成功する特別な場合で、次の節で扱います。一方、窓口への客の到着のような出来事の起こり方を、一定の率 $\\lambda > 0$ のポアソン過程でモデル化すると、次の出来事までの待ち時間は指数分布にしたがいます。",
+            "en": "When trials with success probability $p$ ($0 < p < 1$) are repeated independently, the number of trials until the first success follows a geometric distribution. The case $p = 1$, where the first trial always succeeds, is a special case treated in the next section. When events such as customer arrivals are modeled as a Poisson process with constant rate $\\lambda > 0$, the waiting time until the next event follows an exponential distribution.",
+            "zh": "独立重复成功概率为 $p$（$0 < p < 1$）的试验时，首次成功所需的次数服从几何分布。$p = 1$ 是第 1 次必定成功的特殊情形，在下一节说明。而把顾客到达窗口这类事件的发生用速率恒定为 $\\lambda > 0$ 的泊松过程来建模时，到下一次事件发生的等待时间服从指数分布。"
+          },
+          {
+            "ja": "二項分布は「決まった回数のうち何回成功するか」、ポアソン分布は「決まった時間に何回起こるか」を数えました。幾何分布と指数分布は見方を逆にして、「1回目が起こるまでどれだけかかるか」を表します。一定の成功確率 $p$（$0 < p < 1$）で独立に試行をくり返すときの初成功までの試行回数は離散型で幾何分布に、一定の率のポアソン過程での次の出来事までの待ち時間は連続型で指数分布にしたがいます。",
+            "en": "The binomial distribution counts successes in a fixed number of trials, and the Poisson distribution counts events in a fixed time. Geometric and exponential distributions reverse the viewpoint and measure how long it takes until the first occurrence. For independent trials with constant success probability $p$ ($0 < p < 1$), the number of trials until the first success is discrete and geometric; in a Poisson process with constant rate, the waiting time until the next event is continuous and exponential.",
+            "zh": "二项分布计算固定次数中成功几次，泊松分布计算固定时间内发生几次。几何分布和指数分布则反过来，描述第一次发生需要多久。以恒定的成功概率 $p$（$0 < p < 1$）独立重复试验时，首次成功所需的试验次数是离散型随机变量，服从几何分布；在速率恒定的泊松过程中，到下一次事件的等待时间是连续型随机变量，服从指数分布。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "幾何分布の確率",
+          "en": "Probabilities of the geometric distribution",
+          "zh": "几何分布的概率"
+        },
+        "paragraphs": [
+          {
+            "ja": "以下では通常の場合として $0 < p < 1$ とし、初めて成功するまでの試行回数を、成功した回も含めて数えたものを $X$ とします。$X = k$ は「1回目から $k - 1$ 回目まですべて失敗し、$k$ 回目に成功する」という事象です。各試行は独立なので、失敗の確率 $1 - p$ を $k - 1$ 回、成功の確率 $p$ を1回掛けます。$X$ がとる値は $1, 2, 3, \\dots$ です。",
+            "en": "Below we take the usual case $0 < p < 1$, and let $X$ be the number of trials until the first success, counting the successful trial itself. The event $X = k$ means that trials 1 through $k - 1$ all fail and trial $k$ succeeds. Since the trials are independent, multiply the failure probability $1 - p$ a total of $k - 1$ times and the success probability $p$ once. $X$ takes the values $1, 2, 3, \\dots$.",
+            "zh": "下面考虑通常情形 $0 < p < 1$，并设 $X$ 为首次成功所需的试验次数，包括成功的那一次。事件 $X = k$ 表示第 1 次到第 $k - 1$ 次全部失败、第 $k$ 次成功。由于各次试验独立，把失败概率 $1 - p$ 乘 $k - 1$ 次，再乘一次成功概率 $p$。$X$ 的取值为 $1, 2, 3, \\dots$。"
+          },
+          {
+            "ja": "$p = 1$ のときは1回目で必ず成功するので、$X = 1$ が確率1で起こる特別な場合です。$p = 0$ では成功が起こらないため、初めて成功するまでの回数は有限の値になりません。",
+            "en": "When $p = 1$, the first trial always succeeds, so $X = 1$ with probability 1; this is a special case. When $p = 0$, no success ever occurs, so the number of trials until the first success is not finite.",
+            "zh": "当 $p = 1$ 时第 1 次必定成功，$X = 1$ 以概率 1 发生，这是特殊情形。当 $p = 0$ 时永远不会成功，首次成功所需的次数不是有限值。"
+          }
+        ],
+        "formulas": [
+          "P(X = k) = (1 - p)^{k - 1}\\, p \\quad (k = 1, 2, 3, \\dots)",
+          "P(X > k) = (1 - p)^{k} \\quad (k = 0, 1, 2, \\dots)"
+        ],
+        "after": [
+          {
+            "ja": "たとえば $p = 0.2$ のとき、ちょうど3回目に初めて成功する確率は、失敗2回と成功1回で $0.8^2 \\times 0.2 = 0.128$ です。また0以上の整数 $k$ について、$X > k$ は「最初の $k$ 回がすべて失敗」と同じなので、確率は $(1 - p)^k$ になります。",
+            "en": "For example, with $p = 0.2$, the first success occurring on exactly the 3rd trial is the event that the first 2 trials fail and the 3rd trial succeeds. Since the trials are independent, multiply the probabilities of each trial: $0.8^2 \\times 0.2 = 0.128$. Also, for each integer $k \\ge 0$, $X > k$ means the first $k$ trials all fail, so its probability is $(1 - p)^k$.",
+            "zh": "例如 $p = 0.2$ 时，恰好第 3 次首次成功是“前 2 次失败、第 3 次成功”这一事件。由于各次试验独立，把每次的概率相乘，得 $0.8^2 \\times 0.2 = 0.128$。另外，对非负整数 $k$，$X > k$ 等价于前 $k$ 次全部失败，所以概率为 $(1 - p)^k$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "幾何分布の平均と分散",
+          "en": "Mean and variance of the geometric distribution",
+          "zh": "几何分布的均值与方差"
+        },
+        "paragraphs": [
+          {
+            "ja": "$q = 1 - p$ とおくと $0 < q < 1$ で、$E(X) = \\sum_{k=1}^{\\infty} k q^{k-1} p$ です。べき級数 $\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}$ の収束半径は1で、収束半径の内側では項別に微分できます。$q$ で微分すると $\\sum_{k=1}^{\\infty} k q^{k-1} = \\frac{1}{(1 - q)^2} = \\frac{1}{p^2}$ なので、$E(X) = \\frac{1}{p}$ です。",
+            "en": "Let $q = 1 - p$, so $0 < q < 1$ and $E(X) = \\sum_{k=1}^{\\infty} k q^{k-1} p$. The power series $\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}$ has radius of convergence 1, and inside it a power series can be differentiated term by term. This gives $\\sum_{k=1}^{\\infty} k q^{k-1} = \\frac{1}{(1 - q)^2} = \\frac{1}{p^2}$, so $E(X) = \\frac{1}{p}$.",
+            "zh": "令 $q = 1 - p$，则 $0 < q < 1$，$E(X) = \\sum_{k=1}^{\\infty} k q^{k-1} p$。幂级数 $\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}$ 的收敛半径为 1，在收敛半径内可以逐项求导。对 $q$ 求导得 $\\sum_{k=1}^{\\infty} k q^{k-1} = \\frac{1}{(1 - q)^2} = \\frac{1}{p^2}$，所以 $E(X) = \\frac{1}{p}$。"
+          },
+          {
+            "ja": "もう一度項別に微分すると $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-2} = \\frac{2}{(1 - q)^3} = \\frac{2}{p^3}$ です。両辺に $pq$ を掛けると、左辺は $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-1} p$ となり、$k = 1$ の項は0なので $E(X(X - 1))$ に等しく、$E(X(X - 1)) = \\frac{2q}{p^2}$ が得られます。",
+            "en": "Differentiating term by term once more gives $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-2} = \\frac{2}{(1 - q)^3} = \\frac{2}{p^3}$. Multiplying both sides by $pq$ turns the left side into $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-1} p$, which equals $E(X(X - 1))$ since the $k = 1$ term is 0. Hence $E(X(X - 1)) = \\frac{2q}{p^2}$.",
+            "zh": "再逐项求导一次得 $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-2} = \\frac{2}{(1 - q)^3} = \\frac{2}{p^3}$。两边乘以 $pq$，左边变为 $\\sum_{k=2}^{\\infty} k(k - 1) q^{k-1} p$，由于 $k = 1$ 的项为 0，它等于 $E(X(X - 1))$，于是 $E(X(X - 1)) = \\frac{2q}{p^2}$。"
+          },
+          {
+            "ja": "$X^2 = X(X - 1) + X$ より $E(X^2) = E(X(X - 1)) + E(X)$ です。よって $V(X) = E(X^2) - E(X)^2 = \\frac{2q}{p^2} + \\frac{1}{p} - \\frac{1}{p^2} = \\frac{2q + p - 1}{p^2} = \\frac{q}{p^2}$ となります。",
+            "en": "Since $X^2 = X(X - 1) + X$, we have $E(X^2) = E(X(X - 1)) + E(X)$. Therefore $V(X) = E(X^2) - E(X)^2 = \\frac{2q}{p^2} + \\frac{1}{p} - \\frac{1}{p^2} = \\frac{2q + p - 1}{p^2} = \\frac{q}{p^2}$.",
+            "zh": "由 $X^2 = X(X - 1) + X$ 得 $E(X^2) = E(X(X - 1)) + E(X)$。因此 $V(X) = E(X^2) - E(X)^2 = \\frac{2q}{p^2} + \\frac{1}{p} - \\frac{1}{p^2} = \\frac{2q + p - 1}{p^2} = \\frac{q}{p^2}$。"
+          }
+        ],
+        "formulas": [
+          "E(X) = \\frac{1}{p}, \\quad V(X) = \\frac{1 - p}{p^2}"
+        ],
+        "after": [
+          {
+            "ja": "平均 $\\frac{1}{p}$ は「成功確率が $\\frac{1}{5}$ なら平均5回」という直観と一致します。ただし、これは $X$ を「成功した回も含めた回数」と定めた場合の式です。「成功までの失敗の回数」$X - 1$ を数えるなら各値も平均も1ずつ小さくなり、平均は $\\frac{1 - p}{p}$ になります。各値の平均からの差とその二乗は変わらないので、分散は $\\frac{1 - p}{p^2}$ のままです。",
+            "en": "The mean $\\frac{1}{p}$ matches the intuition that a success probability of $\\frac{1}{5}$ takes 5 trials on average. These formulas assume $X$ includes the successful trial. If you count only the failures before the success, $X - 1$, every value and the mean are both 1 less, so the mean becomes $\\frac{1 - p}{p}$. Each value's deviation from the mean, and its square, stay the same, so the variance remains $\\frac{1 - p}{p^2}$.",
+            "zh": "均值 $\\frac{1}{p}$ 符合“成功概率为 $\\frac{1}{5}$ 则平均需要 5 次”的直观。但这是把 $X$ 定义为包含成功那一次的次数时的公式。若只数成功前的失败次数 $X - 1$，每个值和均值都小 1，均值变为 $\\frac{1 - p}{p}$。各值与均值之差及其平方都不变，所以方差仍为 $\\frac{1 - p}{p^2}$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "指数分布とは",
+          "en": "The exponential distribution",
+          "zh": "指数分布"
+        },
+        "paragraphs": [
+          {
+            "ja": "出来事の起こり方を一定の率 $\\lambda > 0$ のポアソン過程とみなすと、長さ $t$ の時間に起こる回数は平均 $\\lambda t$ のポアソン分布にしたがいます。$t > 0$ のとき、次の出来事までの待ち時間 $X$ が $t$ を超えるのはその間の回数が0のときなので、$P(X > t) = \\frac{(\\lambda t)^0}{0!} e^{-\\lambda t} = e^{-\\lambda t}$ です。$t = 0$ では待ち時間が正である確率は1なので、$P(X > 0) = 1 = e^{0}$ となり同じ式が成り立ちます。",
+            "en": "If events are modeled as a Poisson process with constant rate $\\lambda > 0$, the number of events in an interval of length $t$ follows a Poisson distribution with mean $\\lambda t$. For $t > 0$, the waiting time $X$ exceeds $t$ exactly when that count is 0, so $P(X > t) = \\frac{(\\lambda t)^0}{0!} e^{-\\lambda t} = e^{-\\lambda t}$. At $t = 0$, the wait is positive with probability 1, so $P(X > 0) = 1 = e^{0}$, the same formula.",
+            "zh": "若把事件的发生看作速率恒定为 $\\lambda > 0$ 的泊松过程，则长度为 $t$ 的时间内的发生次数服从均值为 $\\lambda t$ 的泊松分布。当 $t > 0$ 时，等待时间 $X$ 超过 $t$ 恰好是这段时间内发生次数为 0，所以 $P(X > t) = \\frac{(\\lambda t)^0}{0!} e^{-\\lambda t} = e^{-\\lambda t}$。当 $t = 0$ 时，等待时间为正的概率为 1，即 $P(X > 0) = 1 = e^{0}$，同一公式仍成立。"
+          },
+          {
+            "ja": "よって $t \\ge 0$ で $P(X \\le t) = 1 - e^{-\\lambda t}$ です。待ち時間は負にならないので、$t < 0$ では $P(X \\le t) = 0$、$P(X > t) = 1$ です。$x > 0$ で微分すると密度は $\\lambda e^{-\\lambda x}$、$x < 0$ では0です。累積分布関数は $x = 0$ で微分できませんが、1点での密度の値は積分で求める確率に影響しないので、$f(0) = \\lambda$ と定めます。",
+            "en": "Hence $P(X \\le t) = 1 - e^{-\\lambda t}$ for $t \\ge 0$. A waiting time is never negative, so for $t < 0$, $P(X \\le t) = 0$ and $P(X > t) = 1$. Differentiating for $x > 0$ gives the density $\\lambda e^{-\\lambda x}$; it is 0 for $x < 0$. The distribution function is not differentiable at $x = 0$, but the density's value at a single point does not affect probabilities found by integration, so we set $f(0) = \\lambda$.",
+            "zh": "因此 $t \\ge 0$ 时 $P(X \\le t) = 1 - e^{-\\lambda t}$。等待时间不会为负，所以 $t < 0$ 时 $P(X \\le t) = 0$，$P(X > t) = 1$。在 $x > 0$ 处求导得密度 $\\lambda e^{-\\lambda x}$，$x < 0$ 时为 0。分布函数在 $x = 0$ 处不可导，但密度在单独一点的取值不影响由积分求出的概率，因此规定 $f(0) = \\lambda$。"
+          },
+          {
+            "ja": "部分積分で $E(X) = \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\left[-x e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} e^{-\\lambda x}\\,dx = \\frac{1}{\\lambda}$ です。密度に $x^2$ を掛けて積分すると $E(X^2) = \\left[-x^2 e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} 2x e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} E(X) = \\frac{2}{\\lambda^2}$ です。$x e^{-\\lambda x}$ と $x^2 e^{-\\lambda x}$ は $x \\to \\infty$ で0に近づき $x = 0$ でも0なので、境界項は消えます。分散は $\\frac{2}{\\lambda^2} - \\frac{1}{\\lambda^2} = \\frac{1}{\\lambda^2}$ です。",
+            "en": "Integration by parts gives $E(X) = \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\left[-x e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} e^{-\\lambda x}\\,dx = \\frac{1}{\\lambda}$. Multiplying the density by $x^2$ and integrating, $E(X^2) = \\left[-x^2 e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} 2x e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} E(X) = \\frac{2}{\\lambda^2}$. The boundary terms vanish because $x e^{-\\lambda x}$ and $x^2 e^{-\\lambda x}$ tend to 0 as $x \\to \\infty$ and are 0 at $x = 0$. The variance is $\\frac{2}{\\lambda^2} - \\frac{1}{\\lambda^2} = \\frac{1}{\\lambda^2}$.",
+            "zh": "用分部积分得 $E(X) = \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\left[-x e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} e^{-\\lambda x}\\,dx = \\frac{1}{\\lambda}$。把密度乘以 $x^2$ 再积分，得 $E(X^2) = \\left[-x^2 e^{-\\lambda x}\\right]_0^{\\infty} + \\int_0^{\\infty} 2x e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} \\int_0^{\\infty} x \\lambda e^{-\\lambda x}\\,dx = \\frac{2}{\\lambda} E(X) = \\frac{2}{\\lambda^2}$。由于 $x e^{-\\lambda x}$ 和 $x^2 e^{-\\lambda x}$ 在 $x \\to \\infty$ 时趋于 0，在 $x = 0$ 处也为 0，边界项消失。方差为 $\\frac{2}{\\lambda^2} - \\frac{1}{\\lambda^2} = \\frac{1}{\\lambda^2}$。"
+          }
+        ],
+        "formulas": [
+          "f(x) = \\lambda e^{-\\lambda x} \\quad (x \\ge 0), \\qquad f(x) = 0 \\quad (x < 0)",
+          "P(X \\le t) = 1 - e^{-\\lambda t}, \\quad P(X > t) = e^{-\\lambda t} \\quad (t \\ge 0)",
+          "E(X) = \\frac{1}{\\lambda}, \\quad V(X) = \\frac{1}{\\lambda^2}"
+        ],
+        "after": [
+          {
+            "ja": "問題で「平均 $m$ 分」と与えられたら、$\\lambda = \\frac{1}{m}$ で、分散は $m^2$ です。また $s, t \\ge 0$ について $P(X > s + t \\mid X > s) = \\frac{e^{-\\lambda(s + t)}}{e^{-\\lambda s}} = e^{-\\lambda t}$ なので、すでに待った時間はその後の待ち時間に影響しません。これを無記憶性といいます。",
+            "en": "If a problem gives a mean of $m$ minutes, then $\\lambda = \\frac{1}{m}$ and the variance is $m^2$. Also, for $s, t \\ge 0$, $P(X > s + t \\mid X > s) = \\frac{e^{-\\lambda(s + t)}}{e^{-\\lambda s}} = e^{-\\lambda t}$, so time already waited does not affect the remaining wait. This is the memoryless property.",
+            "zh": "若题目给出“平均 $m$ 分钟”，则 $\\lambda = \\frac{1}{m}$，方差为 $m^2$。另外，对 $s, t \\ge 0$，$P(X > s + t \\mid X > s) = \\frac{e^{-\\lambda(s + t)}}{e^{-\\lambda s}} = e^{-\\lambda t}$，已等待的时间不影响此后的等待时间。这叫无记忆性。"
+          },
+          {
+            "ja": "幾何分布（$0 < p < 1$）も同じ性質をもちます。0以上の整数 $m, n$ について、最初の $m$ 回にすべて失敗したという条件の下でさらに $n$ 回すべて失敗する確率は $P(X > m + n \\mid X > m) = \\frac{(1 - p)^{m+n}}{(1 - p)^m} = (1 - p)^n$ で、最初から $n$ 回続けて失敗する確率 $P(X > n)$ と等しくなります。",
+            "en": "The geometric distribution ($0 < p < 1$) has the same property. For integers $m, n \\ge 0$, the probability that the next $n$ trials all fail, given that the first $m$ all failed, is $P(X > m + n \\mid X > m) = \\frac{(1 - p)^{m+n}}{(1 - p)^m} = (1 - p)^n$, which equals $P(X > n)$, the probability of $n$ failures from the start.",
+            "zh": "几何分布（$0 < p < 1$）也有同样的性质。对非负整数 $m, n$，在前 $m$ 次全部失败的条件下，接下来 $n$ 次也全部失败的概率为 $P(X > m + n \\mid X > m) = \\frac{(1 - p)^{m+n}}{(1 - p)^m} = (1 - p)^n$，与从头开始连续失败 $n$ 次的概率 $P(X > n)$ 相等。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある製品は1個ごとに独立に確率 $\\frac{1}{5}$ で不良品になる。製品を1個ずつ検査するとき、ちょうど4個目で初めて不良品が見つかる確率を求めなさい。",
+          "en": "Each item is defective independently with probability $\\frac{1}{5}$. Items are inspected one at a time. Find the probability that the first defective item is exactly the 4th.",
+          "zh": "某产品每件独立地以概率 $\\frac{1}{5}$ 为次品。逐件检验时，求恰好第 4 件首次发现次品的概率。"
+        },
+        "question": "(4/5)^3 * (1/5)",
+        "steps": [
+          "(4/5)^3 * (1/5) = (64/125) * (1/5) = 64/625"
+        ],
+        "note": {
+          "ja": "初めて不良品が見つかるまでの検査個数 $X$ は $p = \\frac{1}{5}$ の幾何分布にしたがいます。$X = 4$ は1〜3個目が良品で4個目が不良品という事象なので、$\\frac{4}{5}$ を3回掛け、最後に $\\frac{1}{5}$ を掛けます。",
+          "en": "The number $X$ of items inspected until the first defective follows a geometric distribution with $p = \\frac{1}{5}$. $X = 4$ specifies that items 1 to 3 are good and item 4 is defective, so multiply $\\frac{4}{5}$ three times and then $\\frac{1}{5}$.",
+          "zh": "首次发现次品时检验的件数 $X$ 服从 $p = \\frac{1}{5}$ 的几何分布。$X = 4$ 指定第 1 至 3 件合格、第 4 件为次品，所以把 $\\frac{4}{5}$ 乘 3 次，最后乘 $\\frac{1}{5}$。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある製品は1個ごとに独立に確率 $\\frac{1}{5}$ で不良品になる。製品を1個ずつ検査するとき、3個目までに不良品が1つも見つからない確率を求めなさい。",
+          "en": "Each item is defective independently with probability $\\frac{1}{5}$. Items are inspected one at a time. Find the probability that none of the first 3 items is defective.",
+          "zh": "某产品每件独立地以概率 $\\frac{1}{5}$ 为次品。逐件检验时，求前 3 件中没有次品的概率。"
+        },
+        "question": "(4/5)^3",
+        "steps": [
+          "(4/5)^3 = 4^3/5^3 = 64/125"
+        ],
+        "note": {
+          "ja": "初めて不良品が見つかるまでの検査個数を、その不良品も含めて $X$ とします。最初の3個がすべて良品という事象は $X > 3$ と同じで、4個目以降の製品の状態は指定しません。そのため不良品の確率 $\\frac{1}{5}$ は掛けず、$\\left(\\frac{4}{5}\\right)^3$ になります。",
+          "en": "Let $X$ be the number of items inspected until the first defective, including that defective item. All of the first 3 being good is the event $X > 3$; it says nothing about the 4th item onward. So the defect probability $\\frac{1}{5}$ is not multiplied, giving $\\left(\\frac{4}{5}\\right)^3$.",
+          "zh": "设 $X$ 为首次发现次品时检验的件数，包括该次品。前 3 件全部合格等价于事件 $X > 3$，不指定第 4 件以后产品的状态。所以不乘次品概率 $\\frac{1}{5}$，结果为 $\\left(\\frac{4}{5}\\right)^3$。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "公平なさいころを、6の目が出るまで各回独立に振る。振る回数 $X$ の平均を求めなさい。",
+          "en": "A fair die is rolled, independently each time, until a 6 appears. Find the mean of the number of rolls $X$.",
+          "zh": "独立地重复掷一枚均匀的骰子，直到出现 6 点为止。求掷的次数 $X$ 的均值。"
+        },
+        "question": "1/(1/6)",
+        "steps": [
+          "1/(1/6) = 6"
+        ],
+        "note": {
+          "ja": "$X$ は $p = \\frac{1}{6}$ の幾何分布にしたがうので、$E(X) = \\frac{1}{p} = 6$ 回です。",
+          "en": "$X$ follows a geometric distribution with $p = \\frac{1}{6}$, so $E(X) = \\frac{1}{p} = 6$ rolls.",
+          "zh": "$X$ 服从 $p = \\frac{1}{6}$ 的几何分布，所以 $E(X) = \\frac{1}{p} = 6$ 次。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "公平なさいころを、6の目が出るまで各回独立に振る。振る回数 $X$ の分散を求めなさい。",
+          "en": "A fair die is rolled, independently each time, until a 6 appears. Find the variance of the number of rolls $X$.",
+          "zh": "独立地重复掷一枚均匀的骰子，直到出现 6 点为止。求掷的次数 $X$ 的方差。"
+        },
+        "question": "(1 - 1/6)/(1/6)^2",
+        "steps": [
+          "(1 - 1/6)/(1/6)^2 = (5/6)/(1/36) = (5/6)*36 = 30"
+        ],
+        "note": {
+          "ja": "$V(X) = \\frac{1 - p}{p^2}$ で、$\\frac{5}{6}$ を $\\frac{1}{36}$ で割るので36を掛けます。この例では標準偏差が $\\sqrt{30} \\approx 5.48$ 回で、平均の6回に近い大きさです。",
+          "en": "$V(X) = \\frac{1 - p}{p^2}$; dividing $\\frac{5}{6}$ by $\\frac{1}{36}$ means multiplying by 36. In this example the standard deviation is $\\sqrt{30} \\approx 5.48$ rolls, close to the mean of 6 rolls.",
+          "zh": "$V(X) = \\frac{1 - p}{p^2}$，$\\frac{5}{6}$ 除以 $\\frac{1}{36}$ 即乘以 36。本例中标准差为 $\\sqrt{30} \\approx 5.48$ 次，与均值 6 次接近。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "公平なさいころを、6の目が出るまで各回独立に振る。12回振っても6の目が1度も出ない確率を求めなさい。また、この問題では確率5%以下の出来事を「めったに起こらない」とするとき、このことがめったに起こらないと言えるか判断しなさい。",
+          "en": "A fair die is rolled, independently each time, until a 6 appears. Find the probability that no 6 appears in 12 rolls. In this problem, an event with probability 5% or less is called rare; decide whether this event is rare.",
+          "zh": "独立地重复掷一枚均匀的骰子，直到出现 6 点为止。求掷 12 次仍未出现 6 点的概率。本题规定概率不超过 5% 的事件为“很少发生”，判断这件事是否很少发生。"
+        },
+        "question": "(5/6)^12",
+        "steps": [
+          "(5/6)^12 = 5^12/6^12 = 244140625/2176782336"
+        ],
+        "note": {
+          "ja": "初めて6が出るまでの、6が出た回も含めた試行回数を $X$ とします。12回振っても6が出ない事象は $X > 12$ なので、確率は $\\left(\\frac{5}{6}\\right)^{12} \\approx 0.112$、つまり約11.2%です。基準の5%より大きいので、めったに起こらないとは言えません。",
+          "en": "Let $X$ be the number of rolls until the first 6, including the roll that shows 6. No 6 in 12 rolls is the event $X > 12$, so the probability is $\\left(\\frac{5}{6}\\right)^{12} \\approx 0.112$, about 11.2%. This exceeds the 5% threshold, so it is not rare.",
+          "zh": "设 $X$ 为首次出现 6 点所需的投掷次数，包括出现 6 点的那一次。掷 12 次仍未出现 6 点即事件 $X > 12$，概率为 $\\left(\\frac{5}{6}\\right)^{12} \\approx 0.112$，约 11.2%。大于规定的 5%，所以不能说很少发生。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "あるバス停でバスが来るまでの待ち時間 $X$（分）は、平均10分の指数分布にしたがう。$X$ の分散を求めなさい。",
+          "en": "The waiting time $X$ (minutes) for a bus follows an exponential distribution with mean 10 minutes. Find the variance of $X$.",
+          "zh": "某车站等公交车的时间 $X$（分钟）服从均值为 10 分钟的指数分布。求 $X$ 的方差。"
+        },
+        "question": "1/(1/10)^2",
+        "steps": [
+          "1/(1/10)^2 = 1/(1/100) = 100"
+        ],
+        "note": {
+          "ja": "平均 $\\frac{1}{\\lambda} = 10$ より $\\lambda = \\frac{1}{10}$（1分あたり）で、分散は $\\frac{1}{\\lambda^2} = 100$ です。平均の10ではありません。",
+          "en": "From the mean $\\frac{1}{\\lambda} = 10$, $\\lambda = \\frac{1}{10}$ per minute, and the variance is $\\frac{1}{\\lambda^2} = 100$, not the mean 10.",
+          "zh": "由均值 $\\frac{1}{\\lambda} = 10$ 得 $\\lambda = \\frac{1}{10}$（每分钟），方差为 $\\frac{1}{\\lambda^2} = 100$，而不是均值 10。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "あるバス停でバスが来るまでの待ち時間 $X$（分）は、平均10分の指数分布にしたがう。20分より長く待つ確率を求めなさい。",
+          "en": "The waiting time $X$ (minutes) for a bus follows an exponential distribution with mean 10 minutes. Find the probability of waiting longer than 20 minutes.",
+          "zh": "某车站等公交车的时间 $X$（分钟）服从均值为 10 分钟的指数分布。求等待超过 20 分钟的概率。"
+        },
+        "question": "exp(-(1/10)*20)",
+        "steps": [
+          "exp(-(1/10)*20) = exp(-2)"
+        ],
+        "note": {
+          "ja": "指数分布の平均は $\\frac{1}{\\lambda}$ なので、平均10分から $\\lambda = \\frac{1}{10}$（1分あたり）です。20分より長く待つことは、最初の20分間にバスが1台も来ないことと同じなので、$P(X > 20) = e^{-\\frac{1}{10} \\times 20} = e^{-2} \\approx 0.135$ となり、20分を超えて待つ確率は約13.5%です。",
+          "en": "The mean of an exponential distribution is $\\frac{1}{\\lambda}$, so a mean of 10 minutes gives $\\lambda = \\frac{1}{10}$ per minute. Waiting longer than 20 minutes means no bus arrives during the first 20 minutes, so $P(X > 20) = e^{-\\frac{1}{10} \\times 20} = e^{-2} \\approx 0.135$. The probability of waiting more than 20 minutes is about 13.5%.",
+          "zh": "指数分布的均值为 $\\frac{1}{\\lambda}$，所以由均值 10 分钟得 $\\lambda = \\frac{1}{10}$（每分钟）。等待超过 20 分钟就是最初 20 分钟内一辆公交车也没来，所以 $P(X > 20) = e^{-\\frac{1}{10} \\times 20} = e^{-2} \\approx 0.135$，等待超过 20 分钟的概率约为 13.5%。"
+        }
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "あるバス停でバスが来るまでの待ち時間 $X$（分）は、平均10分の指数分布にしたがう。すでに10分待ったとき、そこからさらに10分より長く待つ確率を求めなさい。",
+          "en": "The waiting time $X$ (minutes) for a bus follows an exponential distribution with mean 10 minutes. Given that you have already waited 10 minutes, find the probability of waiting more than 10 additional minutes.",
+          "zh": "某车站等公交车的时间 $X$（分钟）服从均值为 10 分钟的指数分布。已经等了 10 分钟时，求还要再等超过 10 分钟的概率。"
+        },
+        "question": "exp(-2)/exp(-1)",
+        "steps": [
+          "exp(-2)/exp(-1) = exp(-2 + 1) = exp(-1)"
+        ],
+        "note": {
+          "ja": "求めるのは $P(X > 20 \\mid X > 10)$ です。20分を超えて待つ場合は必ず10分を超えているので、$P(X > 20)$ を $P(X > 10)$ で割って $e^{-1} \\approx 0.368$ となり、最初から10分より長く待つ確率と等しくなります。",
+          "en": "We need $P(X > 20 \\mid X > 10)$. Waiting more than 20 minutes always means waiting more than 10, so divide $P(X > 20)$ by $P(X > 10)$ to get $e^{-1} \\approx 0.368$, the same as the probability of waiting more than 10 minutes from the start.",
+          "zh": "所求为 $P(X > 20 \\mid X > 10)$。等待超过 20 分钟必然已超过 10 分钟，所以用 $P(X > 20)$ 除以 $P(X > 10)$，得 $e^{-1} \\approx 0.368$，与从头开始等待超过 10 分钟的概率相等。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "prob-models/sum-clt": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "確率変数の和を調べる理由",
+          "en": "Why study sums of random variables",
+          "zh": "研究随机变量之和的意义"
+        },
+        "paragraphs": [
+          {
+            "ja": "得点の合計、製品100個の重さの合計、何日分かの売上など、実際に知りたい量の多くは、いくつかの確率変数の和や1次式で表されます。和の分布を毎回すべて書き出すのは大変です。",
+            "en": "Many quantities we care about, such as a total score, the total weight of 100 products, or sales over several days, are sums or linear combinations of random variables. Writing out the full distribution of a sum every time is impractical.",
+            "zh": "总得分、100件产品的总重量、若干天的销售额等，许多实际关心的量都可以表示为若干随机变量的和或一次式。每次都把和的分布全部列出来是很费事的。"
+          },
+          {
+            "ja": "そこで、各確率変数の期待値から和の期待値を求める規則と、独立な場合に各確率変数の分散を足して和の分散を求める規則を導きます。さらに、同じ分布にしたがう独立な確率変数の共通の分散が有限で正のとき、標準化した和の分布が $n$ を大きくすると標準正規分布に近づくこと（中心極限定理）を使い、和や標本平均の確率を近似して求めます。",
+            "en": "So we derive a rule giving the mean of a sum from the means of the variables, and, for independent variables, a rule giving the variance of a sum by adding their variances. Then we use the central limit theorem: for independent variables with the same distribution and a finite positive common variance, the standardized sum approaches the standard normal distribution as $n$ grows. This lets us approximate probabilities for sums and sample means.",
+            "zh": "因此，我们推导由各随机变量的期望求出和的期望的法则，以及在独立时把各随机变量的方差相加求出和的方差的法则。再利用中心极限定理：服从同一分布的独立随机变量的共同方差有限且为正时，标准化后的和的分布随 $n$ 增大而趋近于标准正态分布，从而近似求出和或样本均值的概率。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "期待値は和に分けられる",
+          "en": "Expectation splits over sums",
+          "zh": "期望可以按和拆开"
+        },
+        "paragraphs": [
+          {
+            "ja": "$X$ と $Y$ の期待値は有限とし、離散型の場合で理由を確かめます。$X = x$、$Y = y$ となる同時確率を $p(x, y)$ とすると、$E(X + Y)$ はすべての組 $(x, y)$ についての $(x + y)p(x, y)$ の総和で、$xp(x, y)$ の総和と $yp(x, y)$ の総和に分けられます。",
+            "en": "Assume $X$ and $Y$ have finite expectations, and check the reason in the discrete case. Let $p(x, y)$ be the joint probability that $X = x$ and $Y = y$. Then $E(X + Y)$ is the sum of $(x + y)p(x, y)$ over all pairs $(x, y)$, which splits into the sum of $xp(x, y)$ and the sum of $yp(x, y)$.",
+            "zh": "设 $X$ 与 $Y$ 的期望有限，下面在离散型的情形下说明理由。设 $X = x$、$Y = y$ 的联合概率为 $p(x, y)$，则 $E(X + Y)$ 是对所有 $(x, y)$ 求 $(x + y)p(x, y)$ 的总和，可以拆成 $xp(x, y)$ 的总和与 $yp(x, y)$ 的总和。"
+          },
+          {
+            "ja": "$xp(x, y)$ の総和で、各 $x$ について先に $y$ にわたって足すと、$p(x, y)$ の和は $P(X = x)$ になり、$xP(X = x)$ の総和つまり $E(X)$ が残ります。同様に $yp(x, y)$ の総和は $E(Y)$ です。この計算は $X$ と $Y$ の関係を使っていないので、独立でなくても成り立ちます。",
+            "en": "In the sum of $xp(x, y)$, add over $y$ first for each fixed $x$: the probabilities $p(x, y)$ add up to $P(X = x)$, leaving the sum of $xP(X = x)$, which is $E(X)$. Likewise the sum of $yp(x, y)$ is $E(Y)$. This never uses how $X$ and $Y$ are related, so it holds even without independence.",
+            "zh": "在 $xp(x, y)$ 的总和中，对每个 $x$ 先关于 $y$ 求和，$p(x, y)$ 之和等于 $P(X = x)$，于是剩下 $xP(X = x)$ 的总和，即 $E(X)$。同理，$yp(x, y)$ 的总和为 $E(Y)$。这个计算没有用到 $X$ 与 $Y$ 之间的关系，所以即使不独立也成立。"
+          },
+          {
+            "ja": "ここで $a, b, c$ は定数とします。$ax\\,p(x, y)$ の総和では定数 $a$ が各項に共通なので総和の外に出せて $aE(X)$ になり、同様に $by\\,p(x, y)$ の総和は定数 $b$ を外に出して $bE(Y)$ になります。加えた定数 $c$ の寄与は $c\\,p(x, y)$ の総和で、同時確率の総和は1なので $c$ になります。よって次の式が得られます。",
+            "en": "Here $a, b, c$ are constants. In the sum of $ax\\,p(x, y)$, the constant $a$ is common to every term, so it comes outside the sum, giving $aE(X)$; likewise the constant $b$ comes outside the sum of $by\\,p(x, y)$, giving $bE(Y)$. An added constant $c$ contributes the sum of $c\\,p(x, y)$, and since the joint probabilities sum to 1, this is $c$. This gives:",
+            "zh": "这里 $a, b, c$ 为常数。在 $ax\\,p(x, y)$ 的总和中，常数 $a$ 是各项共有的因子，可以提到总和之外，得到 $aE(X)$；同理，在 $by\\,p(x, y)$ 的总和中把常数 $b$ 提出，得到 $bE(Y)$。加上的常数 $c$ 贡献的是 $c\\,p(x, y)$ 的总和，由于联合概率的总和为 1，这部分等于 $c$。于是得到："
+          }
+        ],
+        "formulas": [
+          "E(aX + bY + c) = aE(X) + bE(Y) + c"
+        ],
+        "after": [
+          {
+            "ja": "たとえば、公平なさいころを1回振って出た目を $X$（期待値 3.5）とし、公平な硬貨1枚を1回投げて表なら $Y = 1$、裏なら $Y = 0$（期待値 0.5）とすると、$E(X + Y) = 3.5 + 0.5 = 4$ です。",
+            "en": "For example, let $X$ be the result of rolling a fair die once (mean 3.5), and toss one fair coin once, with $Y = 1$ for heads and $Y = 0$ for tails (mean 0.5). Then $E(X + Y) = 3.5 + 0.5 = 4$.",
+            "zh": "例如，把一颗均匀骰子掷1次，掷出的点数记为 $X$（期望 3.5）；把一枚均匀硬币抛1次，正面时 $Y = 1$、反面时 $Y = 0$（期望 0.5），则 $E(X + Y) = 3.5 + 0.5 = 4$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "独立なときの分散の和",
+          "en": "Adding variances under independence",
+          "zh": "独立时方差相加"
+        },
+        "paragraphs": [
+          {
+            "ja": "$X$ と $Y$ の分散は有限とします。分散は期待値からのずれの2乗の期待値です。$X + Y$ のずれは $X$ のずれと $Y$ のずれの和なので、2乗を展開すると次のようになります。",
+            "en": "Assume $X$ and $Y$ have finite variances. Variance is the expected squared deviation from the mean. The deviation of $X + Y$ is the sum of the deviations of $X$ and $Y$, so squaring and expanding gives:",
+            "zh": "设 $X$ 与 $Y$ 的方差有限。方差是与期望之差的平方的期望。$X + Y$ 的偏差等于 $X$ 的偏差与 $Y$ 的偏差之和，把平方展开得到："
+          }
+        ],
+        "formulas": [
+          "V(X + Y) = V(X) + V(Y) + 2\\,\\mathrm{Cov}(X, Y),\\quad \\mathrm{Cov}(X, Y) = E\\big((X - E(X))(Y - E(Y))\\big)"
+        ],
+        "after": [
+          {
+            "ja": "交差項に現れる、ずれどうしの積の期待値 $\\mathrm{Cov}(X, Y)$ を $X$ と $Y$ の共分散といいます。$aX + bY$ のずれは $a(X - E(X)) + b(Y - E(Y))$ なので、2乗して期待値をとると $V(aX + bY) = a^2 V(X) + b^2 V(Y) + 2ab\\,\\mathrm{Cov}(X, Y)$ です。$X$ と $Y$ が独立なら積の期待値は期待値の積なので、$\\mathrm{Cov}(X, Y) = E(X - E(X)) \\cdot E(Y - E(Y)) = 0 \\cdot 0 = 0$ です。",
+            "en": "The expectation of the product of deviations in the cross term, $\\mathrm{Cov}(X, Y)$, is called the covariance of $X$ and $Y$. The deviation of $aX + bY$ is $a(X - E(X)) + b(Y - E(Y))$, so squaring and taking expectations gives $V(aX + bY) = a^2 V(X) + b^2 V(Y) + 2ab\\,\\mathrm{Cov}(X, Y)$. If $X$ and $Y$ are independent, the expectation of a product is the product of expectations, so $\\mathrm{Cov}(X, Y) = E(X - E(X)) \\cdot E(Y - E(Y)) = 0 \\cdot 0 = 0$.",
+            "zh": "交叉项中偏差之积的期望 $\\mathrm{Cov}(X, Y)$ 称为 $X$ 与 $Y$ 的协方差。$aX + bY$ 的偏差为 $a(X - E(X)) + b(Y - E(Y))$，平方后取期望得 $V(aX + bY) = a^2 V(X) + b^2 V(Y) + 2ab\\,\\mathrm{Cov}(X, Y)$。若 $X$ 与 $Y$ 独立，乘积的期望等于期望的乘积，所以 $\\mathrm{Cov}(X, Y) = E(X - E(X)) \\cdot E(Y - E(Y)) = 0 \\cdot 0 = 0$。"
+          },
+          {
+            "ja": "よって独立なとき、また独立でなくても $\\mathrm{Cov}(X, Y) = 0$ なら、$V(aX + bY) = a^2 V(X) + b^2 V(Y)$ が成り立ちます。差 $X - Y$ は $a = 1$、$b = -1$ の場合で、交差項は $-2\\,\\mathrm{Cov}(X, Y)$ になりますが、共分散が0なら消えるので、分散は $V(X) + V(Y)$ と足し算になります。共分散が0でないときは、この項を残して計算します。",
+            "en": "So when $X$ and $Y$ are independent, or more generally whenever $\\mathrm{Cov}(X, Y) = 0$, we have $V(aX + bY) = a^2 V(X) + b^2 V(Y)$. The difference $X - Y$ is the case $a = 1$, $b = -1$; its cross term is $-2\\,\\mathrm{Cov}(X, Y)$, which vanishes when the covariance is 0, so the variance is $V(X) + V(Y)$. If the covariance is not 0, this term must be kept.",
+            "zh": "因此，当 $X$ 与 $Y$ 独立时，或者即使不独立但 $\\mathrm{Cov}(X, Y) = 0$ 时，都有 $V(aX + bY) = a^2 V(X) + b^2 V(Y)$。差 $X - Y$ 对应 $a = 1$、$b = -1$ 的情形，交叉项为 $-2\\,\\mathrm{Cov}(X, Y)$，协方差为 0 时该项消失，方差为 $V(X) + V(Y)$，是相加。协方差不为 0 时，必须保留这一项计算。"
+          },
+          {
+            "ja": "確認として、公平な硬貨2枚をそれぞれ独立に1回ずつ投げ、$X$ は1枚目が表なら1、裏なら0、$Y$ は2枚目が表なら1、裏なら0とします（各分散 $\\frac{1}{4}$）。表裏の4通りの組はどれも確率 $\\frac{1}{4}$ なので、$X + Y$ は 0, 1, 2 を確率 $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ でとり分散は $\\frac{1}{2}$、$X - Y$ は $-1, 0, 1$ をそれぞれ確率 $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ でとり分散は $\\frac{1}{2}$ で、どちらも $\\frac{1}{4} + \\frac{1}{4}$ に一致します。",
+            "en": "Check: toss two fair coins once each, independently, and let $X$ be 1 if the first shows heads and 0 if tails, and $Y$ likewise for the second (variance $\\frac{1}{4}$ each). Each of the 4 heads/tails pairs has probability $\\frac{1}{4}$, so $X + Y$ takes 0, 1, 2 with probabilities $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$, variance $\\frac{1}{2}$; $X - Y$ takes $-1, 0, 1$ with probabilities $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ respectively, variance $\\frac{1}{2}$. Both equal $\\frac{1}{4} + \\frac{1}{4}$.",
+            "zh": "验证：把两枚均匀硬币各自独立地抛1次，第1枚正面时 $X = 1$、反面时 $X = 0$，第2枚正面时 $Y = 1$、反面时 $Y = 0$（方差各为 $\\frac{1}{4}$）。正反的4种组合概率都是 $\\frac{1}{4}$，所以 $X + Y$ 以概率 $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ 取 0, 1, 2，方差为 $\\frac{1}{2}$；$X - Y$ 分别以概率 $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$ 取 $-1, 0, 1$，方差也是 $\\frac{1}{2}$，都等于 $\\frac{1}{4} + \\frac{1}{4}$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "中心極限定理と標準化",
+          "en": "The central limit theorem and standardization",
+          "zh": "中心极限定理与标准化"
+        },
+        "paragraphs": [
+          {
+            "ja": "$X_1, X_2, \\ldots, X_n$ が独立で、どれも期待値 $\\mu$、分散 $\\sigma^2$（$0 < \\sigma^2 < \\infty$）の同じ分布にしたがうとします。和 $S$ の期待値と分散は前の節の規則から $n\\mu$ と $n\\sigma^2$ で、標準偏差は $\\sigma\\sqrt{n}$ です。標本平均 $\\overline{X} = \\frac{S}{n}$ の期待値は $\\mu$、分散は $\\frac{\\sigma^2}{n}$ です。",
+            "en": "Let $X_1, X_2, \\ldots, X_n$ be independent with the same distribution, mean $\\mu$ and variance $\\sigma^2$ ($0 < \\sigma^2 < \\infty$). By the rules above, the sum $S$ has mean $n\\mu$, variance $n\\sigma^2$, and standard deviation $\\sigma\\sqrt{n}$. The sample mean $\\overline{X} = \\frac{S}{n}$ has mean $\\mu$ and variance $\\frac{\\sigma^2}{n}$.",
+            "zh": "设 $X_1, X_2, \\ldots, X_n$ 相互独立，且服从期望为 $\\mu$、方差为 $\\sigma^2$（$0 < \\sigma^2 < \\infty$）的同一分布。由上一节的法则，和 $S$ 的期望为 $n\\mu$，方差为 $n\\sigma^2$，标准差为 $\\sigma\\sqrt{n}$。样本均值 $\\overline{X} = \\frac{S}{n}$ 的期望为 $\\mu$，方差为 $\\frac{\\sigma^2}{n}$。"
+          },
+          {
+            "ja": "中心極限定理は、次の式で定義する $Z$ の分布が、もとの分布が正規分布でなくても、$n$ を大きくすると標準正規分布に近づくという定理です。$S$ から期待値 $n\\mu$ を引くと平均が0になり、標準偏差 $\\sigma\\sqrt{n}$ で割ると分散が1になります。そこで $n$ が大きいときは、$Z$ がある範囲に入る確率を、標準正規分布にしたがう $G$ が同じ範囲に入る確率で近似し、その値を表で求めます。",
+            "en": "The central limit theorem says that the distribution of $Z$ defined below approaches the standard normal distribution as $n$ grows, even if the original distribution is not normal. Subtracting the mean $n\\mu$ from $S$ makes the mean 0, and dividing by $\\sigma\\sqrt{n}$ makes the variance 1. So for large $n$, the probability that $Z$ lies in a range is approximated by the probability that a standard normal $G$ lies in the same range, found from the table.",
+            "zh": "中心极限定理指出：即使原分布不是正态分布，由下式定义的 $Z$ 的分布在 $n$ 增大时也趋近于标准正态分布。从 $S$ 中减去期望 $n\\mu$ 使均值为 0，再除以标准差 $\\sigma\\sqrt{n}$ 使方差为 1。因此当 $n$ 较大时，用服从标准正态分布的 $G$ 落在同一范围内的概率来近似 $Z$ 落在某范围内的概率，并查表求出该值。"
+          }
+        ],
+        "formulas": [
+          "Z = \\frac{S - n\\mu}{\\sigma\\sqrt{n}} = \\frac{\\overline{X} - \\mu}{\\sigma / \\sqrt{n}}"
+        ],
+        "after": [
+          {
+            "ja": "例として、100 個の製品の重さが独立で、どれも平均 20 g、分散 16 の同じ分布にしたがうとします。合計の期待値は 2000 g、分散は $100 \\times 16 = 1600$、標準偏差は 40 g で、2060 g の標準化の値 $\\frac{2060 - 2000}{40} = 1.5$ は近似なしに求まります。合計が 2060 g を超える確率は $P(Z > 1.5)$ です。",
+            "en": "For example, let the weights of 100 products be independent, each following the same distribution with mean 20 g and variance 16. The total has mean 2000 g, variance $100 \\times 16 = 1600$, and standard deviation 40 g; standardizing 2060 g gives exactly $\\frac{2060 - 2000}{40} = 1.5$. The probability that the total exceeds 2060 g is $P(Z > 1.5)$.",
+            "zh": "例如，设 100 件产品的重量相互独立，且都服从均值为 20 g、方差为 16 的同一分布。总重量的期望为 2000 g，方差为 $100 \\times 16 = 1600$，标准差为 40 g，2060 g 的标准化值 $\\frac{2060 - 2000}{40} = 1.5$ 无需近似即可求出。总重量超过 2060 g 的概率为 $P(Z > 1.5)$。"
+          },
+          {
+            "ja": "中心極限定理により、これを標準正規分布にしたがう $G$ の $P(G > 1.5)$ で近似します。標準正規分布の表から $P(G \\le 1.5) \\approx 0.9332$ と読むと、上側の確率は $1 - 0.9332 = 0.0668$ です。よって合計が 2060 g を超える確率は、正規近似で約 6.68% です。ただし $n = 100$ での近似の精度は、もとの分布の形によって変わります。",
+            "en": "By the central limit theorem, we approximate this by $P(G > 1.5)$ for a standard normal $G$. Reading $P(G \\le 1.5) \\approx 0.9332$ from the standard normal table, the upper-tail probability is $1 - 0.9332 = 0.0668$. So the normal approximation gives about 6.68% for the total exceeding 2060 g. How accurate this is at $n = 100$ depends on the shape of the original distribution.",
+            "zh": "由中心极限定理，用服从标准正态分布的 $G$ 的 $P(G > 1.5)$ 来近似。查标准正态分布表得 $P(G \\le 1.5) \\approx 0.9332$，所以上侧概率为 $1 - 0.9332 = 0.0668$。因此，按正态近似，总重量超过 2060 g 的概率约为 6.68%。不过 $n = 100$ 时近似的精度取决于原分布的形状。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある検定試験では、正解1問につき4点を加え、不正解1問につき1点を引き、全員に基本点10点を与えます。ある受験者の正解数 $X$ の期待値は 15、不正解数 $Y$ の期待値は 5 です。$X$ と $Y$ は独立ではありません。得点 $4X - Y + 10$ の期待値を求めなさい。",
+          "en": "In an exam, each correct answer earns 4 points, each wrong answer loses 1 point, and everyone gets a base of 10 points. For one examinee, the number of correct answers $X$ has mean 15 and the number of wrong answers $Y$ has mean 5. $X$ and $Y$ are not independent. Find the expected score $4X - Y + 10$.",
+          "zh": "某考试中，每答对1题得4分，每答错1题扣1分，每人另得基础分10分。某考生答对题数 $X$ 的期望为 15，答错题数 $Y$ 的期望为 5。$X$ 与 $Y$ 不独立。求得分 $4X - Y + 10$ 的期望。"
+        },
+        "note": {
+          "ja": "$E(aX + bY + c) = aE(X) + bE(Y) + c$ に $a = 4$、$b = -1$、$c = 10$ を使います。この得点のような1次式の期待値には期待値の線形性を使えるので、$X$ と $Y$ の独立性は必要なく、得点の期待値は 65 点です。",
+          "en": "Use $E(aX + bY + c) = aE(X) + bE(Y) + c$ with $a = 4$, $b = -1$, $c = 10$. For a linear expression like this score, linearity of expectation applies, so independence of $X$ and $Y$ is not needed; the expected score is 65 points.",
+          "zh": "对 $E(aX + bY + c) = aE(X) + bE(Y) + c$ 取 $a = 4$、$b = -1$、$c = 10$。像这个得分这样的一次式，其期望可以使用期望的线性性，所以不需要 $X$ 与 $Y$ 独立，得分的期望为 65 分。"
+        },
+        "question": "4*15 - 5 + 10",
+        "steps": [
+          "4*15 - 5 + 10 = 60 - 5 + 10 = 65"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "2台の機械が部品を作り、機械Aの1日の生産数 $X$ と機械Bの1日の生産数 $Y$ は独立です。$X$ の分散は 16、$Y$ の分散は 9 です。Aの生産数からBの生産数の3倍を引いた量 $X - 3Y$ の分散と標準偏差を求めなさい。",
+          "en": "Two machines make parts; machine A's daily output $X$ and machine B's daily output $Y$ are independent. $X$ has variance 16 and $Y$ has variance 9. Find the variance and standard deviation of $X - 3Y$, A's output minus three times B's output.",
+          "zh": "两台机器生产零件，机器A每天的产量 $X$ 与机器B每天的产量 $Y$ 相互独立。$X$ 的方差为 16，$Y$ 的方差为 9。求A的产量减去B的产量的3倍所得的量 $X - 3Y$ 的方差和标准差。"
+        },
+        "note": {
+          "ja": "この例では $X$ と $Y$ が独立なので、$V(aX + bY) = a^2 V(X) + b^2 V(Y)$ を $a = 1$、$b = -3$ で使って分散を足せます。係数を2乗するので分散は $16 + 81 = 97$ で、標準偏差はその平方根 $\\sqrt{97}$ です。標準偏差どうしを足してはいけません。",
+          "en": "Here $X$ and $Y$ are independent, so we can add variances using $V(aX + bY) = a^2 V(X) + b^2 V(Y)$ with $a = 1$, $b = -3$. Squaring the coefficients gives variance $16 + 81 = 97$, and the standard deviation is its square root $\\sqrt{97}$. Do not add standard deviations directly.",
+          "zh": "本例中 $X$ 与 $Y$ 独立，所以可以用 $V(aX + bY) = a^2 V(X) + b^2 V(Y)$（$a = 1$、$b = -3$）把方差相加。系数取平方，方差为 $16 + 81 = 97$，标准差为其平方根 $\\sqrt{97}$。不能把标准差直接相加。"
+        },
+        "question": "sqrt(1^2*16 + (-3)^2*9)",
+        "steps": [
+          "sqrt(1^2*16 + (-3)^2*9) = sqrt(16 + 81) = sqrt(97)"
+        ]
+      },
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "ある窓口で客1人の対応時間は、平均 4 分、標準偏差 2 分の、右に長く裾を引く分布にしたがいます。1日に対応する 100 人の対応時間は独立で、どれもこの同じ分布にしたがいます。合計時間 $S$ が 440 分を超える確率を中心極限定理による正規近似で概算し、その概算が 5% 以下なら 440 分の勤務時間で足りると判断する基準で、足りるか判断しなさい。標準正規分布にしたがう $G$ について、表から読んだ近似値 $P(0 \\le G \\le 2) \\approx 0.4772$ を使いなさい。",
+          "en": "At a service desk, each customer's service time follows a right-skewed distribution with mean 4 minutes and standard deviation 2 minutes. The service times of the 100 customers in a day are independent and all follow this same distribution. Estimate, by the normal approximation from the central limit theorem, the probability that the total time $S$ exceeds 440 minutes. Using the rule that a 440-minute shift is enough if this estimate is at most 5%, judge whether it is enough. For a standard normal variable $G$, use the rounded table value $P(0 \\le G \\le 2) \\approx 0.4772$.",
+          "zh": "某窗口接待每位顾客的时间服从均值为 4 分钟、标准差为 2 分钟、向右拖尾的分布。一天接待的 100 人的接待时间相互独立，且都服从这一相同分布。用中心极限定理的正态近似估计总时间 $S$ 超过 440 分钟的概率，并以“该估计值不超过 5% 则认为 440 分钟的工作时间够用”为标准，判断是否够用。对服从标准正态分布的 $G$，使用查表得到的近似值 $P(0 \\le G \\le 2) \\approx 0.4772$。"
+        },
+        "note": {
+          "ja": "$S$ の期待値は 400 分、標準偏差は $\\sqrt{100 \\times 2^2} = 20$ 分なので、440 分を標準化した境界は $\\frac{440 - 400}{20} = 2$ です。1人の対応時間は正規分布ではありませんが独立で同じ分布にしたがうので、中心極限定理により $P(S > 440) = P(Z > 2)$ を $P(G > 2) = 0.5 - P(0 \\le G \\le 2) \\approx 0.5 - 0.4772 = 0.0228$ で近似します。2.28% は基準の 5% 以下なので、440 分で足りると判断します。ただし $n = 100$ での精度は保証されない概算です。",
+          "en": "$S$ has mean 400 minutes and standard deviation $\\sqrt{100 \\times 2^2} = 20$ minutes, so standardizing 440 gives the boundary $\\frac{440 - 400}{20} = 2$. A single time is not normal, but the times are independent with the same distribution, so by the central limit theorem $P(S > 440) = P(Z > 2)$ is approximated by $P(G > 2) = 0.5 - P(0 \\le G \\le 2) \\approx 0.5 - 0.4772 = 0.0228$. Since 2.28% is at most the 5% criterion, a 440-minute shift is judged enough. At $n = 100$ this is an estimate without guaranteed accuracy.",
+          "zh": "$S$ 的期望为 400 分钟，标准差为 $\\sqrt{100 \\times 2^2} = 20$ 分钟，所以把 440 标准化后的边界值为 $\\frac{440 - 400}{20} = 2$。单个接待时间不服从正态分布，但各时间独立且服从同一分布，由中心极限定理，用 $P(G > 2) = 0.5 - P(0 \\le G \\le 2) \\approx 0.5 - 0.4772 = 0.0228$ 近似 $P(S > 440) = P(Z > 2)$。2.28% 不超过标准 5%，因此判断 440 分钟够用。不过 $n = 100$ 时这是精度没有保证的估计。"
+        },
+        "question": "0.5 - 0.4772",
+        "steps": [
+          "0.5 - 0.4772 = 0.0228"
+        ]
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "linear-models/anova": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "分散分析とは",
+          "en": "What analysis of variance does",
+          "zh": "什么是方差分析"
+        },
+        "paragraphs": [
+          {
+            "ja": "3種類の肥料で収量の平均に差があるかを調べたいとします。2群なら、観測の独立性や対応の有無など、データに合った $t$ 検定の条件を満たせば平均の差の $t$ 検定を使えます。しかし3群以上で各ペアを同じ有意水準のまま調整せずに検定すると、全群の母平均が等しくても、少なくとも1組に差があると誤って判断する確率が、各検定の有意水準を上回り得ます。",
+            "en": "Suppose we want to know whether three fertilizers give different mean yields. With two groups, a $t$ test on the difference of means can be used if the data meet the conditions of the appropriate $t$ test, such as independent observations or a paired design. But if every pair among three or more groups is tested at the same level without adjustment, then even when all population means are equal, the probability of wrongly declaring at least one pair different can exceed that level.",
+            "zh": "假设要调查3种肥料的平均产量是否有差异。两组时，若数据满足相应 $t$ 检验的适用条件（如观测是否独立、是否配对），可以用均值差的 $t$ 检验；但若对3组以上的各对不加调整、都用同一显著性水平进行检验，即使所有组的总体均值相等，至少把一对误判为“有差异”的概率也可能超过各次检验的显著性水平。"
+          },
+          {
+            "ja": "ここで扱うのは、肥料の種類のような1つの要因で群を分け、その群どうしを比べる一元配置の分散分析です。一元配置の分散分析は、全データのばらつきを「群の平均どうしの違いによる部分」と「各群の中で、観測値がその群の平均のまわりにどれだけばらつくかを表す部分」に分け、両者を比べることで、帰無仮説「すべての群の母平均が等しい」を1回の検定で調べる方法です。",
+            "en": "Here we treat one-way analysis of variance, which compares groups formed by a single factor, such as the type of fertilizer. One-way ANOVA splits the total variation of the data into a part due to differences between group means and a part describing how much the observations in each group spread around that group's mean. Comparing the two lets a single test examine the null hypothesis that all group population means are equal.",
+            "zh": "这里讨论的是单因素方差分析，即按肥料种类这样的一个因素把数据分组，再比较各组。单因素方差分析把全部数据的波动分为“组均值之间的差异所造成的部分”和“各组内观测值围绕该组均值的分散程度所表示的部分”，通过比较两者，用一次检验来检验零假设“所有组的总体均值相等”。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "ばらつきを2つに分ける",
+          "en": "Splitting the variation into two parts",
+          "zh": "把波动分成两部分"
+        },
+        "paragraphs": [
+          {
+            "ja": "$k$ 個の群があり、第 $j$ 群に $n_j$ 個のデータ $x_{ij}$ があるとします。全体の個数を $N$、全体の平均を $\\bar{x}$、第 $j$ 群の平均を $\\bar{x}_j$ とします。全体のばらつきを表す総平方和 $S_T$ は、次のように分かれます。",
+            "en": "Let there be $k$ groups, with $n_j$ observations $x_{ij}$ in group $j$. Let $N$ be the total count, $\\bar{x}$ the overall mean, and $\\bar{x}_j$ the mean of group $j$. The total sum of squares $S_T$ splits as follows.",
+            "zh": "设有 $k$ 个组，第 $j$ 组有 $n_j$ 个数据 $x_{ij}$。总个数为 $N$，总平均为 $\\bar{x}$，第 $j$ 组的平均为 $\\bar{x}_j$。衡量全部观测值相对于总均值的变异程度的总平方和 $S_T$ 可以分解如下。"
+          }
+        ],
+        "formulas": [
+          "S_T = \\sum_{j=1}^{k}\\sum_{i=1}^{n_j}(x_{ij} - \\bar{x})^2 = S_B + S_W",
+          "S_B = \\sum_{j=1}^{k} n_j(\\bar{x}_j - \\bar{x})^2, \\quad S_W = \\sum_{j=1}^{k}\\sum_{i=1}^{n_j}(x_{ij} - \\bar{x}_j)^2"
+        ],
+        "after": [
+          {
+            "ja": "$S_B$ を群間平方和、$S_W$ を群内平方和といいます。偏差を $x_{ij} - \\bar{x} = (x_{ij} - \\bar{x}_j) + (\\bar{x}_j - \\bar{x})$ と分けて2乗し和をとると、群の中の偏差の和は0なので交差項が消え、$S_T = S_B + S_W$ が成り立ちます。",
+            "en": "$S_B$ is the between-group sum of squares and $S_W$ the within-group sum of squares. Write $x_{ij} - \\bar{x} = (x_{ij} - \\bar{x}_j) + (\\bar{x}_j - \\bar{x})$, square, and sum. Deviations within each group sum to 0, so the cross term vanishes and $S_T = S_B + S_W$.",
+            "zh": "$S_B$ 称为组间平方和，$S_W$ 称为组内平方和。把偏差写成 $x_{ij} - \\bar{x} = (x_{ij} - \\bar{x}_j) + (\\bar{x}_j - \\bar{x})$，平方后求和，由于组内偏差之和为0，交叉项消失，所以 $S_T = S_B + S_W$。"
+          },
+          {
+            "ja": "例として A 群 4, 6、B 群 7, 9、C 群 10, 12 を考えます。群平均は 5, 8, 11、全体平均は 8 です。$S_B = 2(9 + 0 + 9) = 36$、$S_W = 2 + 2 + 2 = 6$、$S_T = 16 + 4 + 1 + 1 + 4 + 16 = 42$ で、$42 = 36 + 6$ となります。",
+            "en": "For example, take group A: 4, 6; B: 7, 9; C: 10, 12. The group means are 5, 8, 11 and the overall mean is 8. Then $S_B = 2(9 + 0 + 9) = 36$, $S_W = 2 + 2 + 2 = 6$, and $S_T = 16 + 4 + 1 + 1 + 4 + 16 = 42$, so $42 = 36 + 6$.",
+            "zh": "例如，A组为 4, 6，B组为 7, 9，C组为 10, 12。各组平均为 5, 8, 11，总平均为 8。$S_B = 2(9 + 0 + 9) = 36$，$S_W = 2 + 2 + 2 = 6$，$S_T = 16 + 4 + 1 + 1 + 4 + 16 = 42$，确实 $42 = 36 + 6$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "自由度と平均平方",
+          "en": "Degrees of freedom and mean squares",
+          "zh": "自由度与均方"
+        },
+        "paragraphs": [
+          {
+            "ja": "群間平方和も観測ごとに展開すれば群内平方和と同じ $N$ 項の和ですが、各項は群平均や全体平均を通じた制約を受けるため、項数では大きさの尺度が決まりません。全観測が互いに独立で、各群が共通の母分散 $\\sigma^2$ をもち、全群の母平均が等しいとき、両者の期待値はそれぞれの自由度に比例します。その元になるのが、同じ母平均と母分散 $\\sigma^2$ をもつ独立な $m$ 個の観測では、標本平均からの偏差平方和の期待値が $(m - 1)\\sigma^2$ になることです。",
+            "en": "Expanded observation by observation, the between-group sum of squares also has $N$ terms, like the within-group one, but the terms are constrained through the group and overall means, so the term count does not set the scale. If all observations are independent, all groups share a population variance $\\sigma^2$, and all population means are equal, each expected sum of squares is proportional to its degrees of freedom. This rests on a fact: for $m$ independent observations with the same mean and variance $\\sigma^2$, the expected sum of squared deviations from their sample mean is $(m - 1)\\sigma^2$.",
+            "zh": "若按每个观测展开，组间平方和与组内平方和一样都是 $N$ 项之和，但各项通过组均值和总均值受到约束，所以不能用项数来确定大小的尺度。假设所有观测相互独立、各组总体有共同的总体方差 $\\sigma^2$，且所有组的总体均值相等，则两者的期望分别与各自的自由度成正比。其依据是：对于总体均值和总体方差 $\\sigma^2$ 都相同的 $m$ 个独立观测，离样本均值的偏差平方和的期望为 $(m - 1)\\sigma^2$。"
+          },
+          {
+            "ja": "これを第 $j$ 群の $n_j$ 個に使うと、群ごとの期待値は $(n_j - 1)\\sigma^2$ で、合計して $E(S_W) = (N - k)\\sigma^2$ です。全群の母平均が等しいときは $N$ 個全体にも使えて $E(S_T) = (N - 1)\\sigma^2$、よって $E(S_B) = (k - 1)\\sigma^2$ です。期待値が自由度と $\\sigma^2$ の積なので、自由度で割った2つの平均平方は同じ $\\sigma^2$ を基準に比べられます。",
+            "en": "Applied to the $n_j$ observations of group $j$, this gives $(n_j - 1)\\sigma^2$ per group, so $E(S_W) = (N - k)\\sigma^2$. When all population means are equal, it also applies to all $N$ observations: $E(S_T) = (N - 1)\\sigma^2$, hence $E(S_B) = (k - 1)\\sigma^2$. Each expectation is its degrees of freedom times $\\sigma^2$, so dividing by degrees of freedom puts both mean squares on the same $\\sigma^2$ scale.",
+            "zh": "把它用于第 $j$ 组的 $n_j$ 个观测，每组的期望为 $(n_j - 1)\\sigma^2$，合计得 $E(S_W) = (N - k)\\sigma^2$。当所有组的总体均值相等时，也可用于全部 $N$ 个观测，得 $E(S_T) = (N - 1)\\sigma^2$，因此 $E(S_B) = (k - 1)\\sigma^2$。期望都是自由度与 $\\sigma^2$ 的乘积，所以除以自由度后，两个均方可以以同一个 $\\sigma^2$ 为基准进行比较。"
+          },
+          {
+            "ja": "自由度は自由に動ける偏差の個数です。群平均の偏差 $\\bar{x}_j - \\bar{x}$ は $k$ 個ありますが、重み付きの和が0という制約が1つあるので、群間の自由度は $k - 1$ です。",
+            "en": "Degrees of freedom count the deviations free to vary. There are $k$ deviations $\\bar{x}_j - \\bar{x}$, but their weighted sum must be 0, so the between-group degrees of freedom are $k - 1$.",
+            "zh": "自由度是可以自由变化的偏差个数。组均值的偏差 $\\bar{x}_j - \\bar{x}$ 有 $k$ 个，但加权和必须为0，所以组间自由度为 $k - 1$。"
+          },
+          {
+            "ja": "群内では、第 $j$ 群の $n_j$ 個の偏差の和が0という制約が群ごとに1つずつあるので、自由度は $N - k$ です。全体の自由度は $N - 1 = (k - 1) + (N - k)$ となり、平方和と同じく分かれます。",
+            "en": "Within groups, each group's $n_j$ deviations must sum to 0, one constraint per group, so the within-group degrees of freedom are $N - k$. The total degrees of freedom $N - 1 = (k - 1) + (N - k)$ split in the same way as the sums of squares.",
+            "zh": "组内方面，每组的 $n_j$ 个偏差之和为0，每组各有一个约束，所以自由度为 $N - k$。总自由度 $N - 1 = (k - 1) + (N - k)$，与平方和一样可以分解。"
+          }
+        ],
+        "formulas": [
+          "V_B = \\frac{S_B}{k - 1}, \\quad V_W = \\frac{S_W}{N - k} \\quad (k \\ge 2,\\ N > k)",
+          "F = \\frac{V_B}{V_W} \\quad (V_W > 0)"
+        ],
+        "after": [
+          {
+            "ja": "$V_B$ を群間の平均平方、$V_W$ を群内の平均平方といい、その比が $F$ 値です。平均平方の計算には $k \\ge 2$ かつ $N > k$ が必要で、各群に1個ずつしかないと群内の自由度は0になります。また、どの群も群内の値がすべて同じなら $V_W = 0$ となるので、この比で有限の $F$ 値を求めるには $V_W > 0$ が必要です。",
+            "en": "$V_B$ is the between-group mean square, $V_W$ the within-group mean square, and their ratio is the $F$ value. Computing the mean squares requires $k \\ge 2$ and $N > k$; with only one observation per group, the within-group degrees of freedom are 0. If every group's values are all identical, $V_W = 0$, so a finite $F$ from this ratio requires $V_W > 0$.",
+            "zh": "$V_B$ 称为组间均方，$V_W$ 称为组内均方，二者之比就是 $F$ 值。计算均方需要 $k \\ge 2$ 且 $N > k$；若每组只有1个数据，组内自由度为0。另外，若每组内的数值全都相同，则 $V_W = 0$，因此要用此比值求出有限的 $F$ 值，需要 $V_W > 0$。"
+          },
+          {
+            "ja": "前の例では $k = 3$、$N = 6$ なので、$V_B = 36 \\div 2 = 18$、$V_W = 6 \\div 3 = 2$、$F = 18 \\div 2 = 9$ です。",
+            "en": "In the example above, $k = 3$ and $N = 6$, so $V_B = 36 \\div 2 = 18$, $V_W = 6 \\div 3 = 2$, and $F = 18 \\div 2 = 9$.",
+            "zh": "在上面的例子中 $k = 3$、$N = 6$，所以 $V_B = 36 \\div 2 = 18$，$V_W = 6 \\div 3 = 2$，$F = 18 \\div 2 = 9$。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "F値による判断",
+          "en": "Judging with the F value",
+          "zh": "用 F 值进行判断"
+        },
+        "paragraphs": [
+          {
+            "ja": "全観測が互いに独立で、第 $j$ 群の各観測が母平均 $\\mu_j$、共通の母分散 $\\sigma^2$ の正規分布に従うと仮定し、各観測を $x_{ij} = \\mu_j + \\varepsilon_{ij}$（$\\varepsilon_{ij}$ は母平均からのずれ）と書きます。$\\varepsilon_{ij}$ を固定して $\\mu_j$ だけを $c$ 変えると、第 $j$ 群の値も群平均 $\\bar{x}_j$ も $c$ だけ平行移動するので、群内偏差 $x_{ij} - \\bar{x}_j$ も $V_W$ も変わりません。",
+            "en": "Assume all observations are mutually independent and that, within each group, observations follow a normal distribution with common variance $\\sigma^2$. Write each observation as $x_{ij} = \\mu_j + \\varepsilon_{ij}$, where $\\mu_j$ is the population mean of group $j$ and $\\varepsilon_{ij}$ the deviation from it. If $\\mu_j$ alone changes by $c$ with the $\\varepsilon_{ij}$ fixed, group $j$'s values and its mean $\\bar{x}_j$ all shift by $c$, so the within-group deviations $x_{ij} - \\bar{x}_j$ and $V_W$ do not change.",
+            "zh": "假设所有观测相互独立，第 $j$ 组的每个观测都服从总体均值为 $\\mu_j$、共同总体方差为 $\\sigma^2$ 的正态分布，把每个观测写成 $x_{ij} = \\mu_j + \\varepsilon_{ij}$（$\\varepsilon_{ij}$ 为偏离总体均值的量）。固定 $\\varepsilon_{ij}$、只把 $\\mu_j$ 改变 $c$ 时，第 $j$ 组的数值与组平均 $\\bar{x}_j$ 都平移 $c$，所以组内偏差 $x_{ij} - \\bar{x}_j$ 和 $V_W$ 都不变。"
+          },
+          {
+            "ja": "帰無仮説のもとでは $E(V_B) = E(V_W) = \\sigma^2$ です。$\\bar{\\mu}$ を $n_j$ で重み付けた母平均の平均、$\\bar{\\varepsilon}_j$ を第 $j$ 群の誤差の平均、$\\bar{\\varepsilon}$ を全誤差の平均とすると、標本の群平均は $\\bar{x}_j = \\mu_j + \\bar{\\varepsilon}_j$ と母平均と標本誤差の和に分かれ、$\\bar{x}_j - \\bar{x} = (\\mu_j - \\bar{\\mu}) + (\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$ です。これを $S_B$ に代入して展開すると、交差項 $2\\sum_j n_j(\\mu_j - \\bar{\\mu})(\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$ は、$\\mu_j - \\bar{\\mu}$ が定数で誤差の期待値が0なので期待値が0になり、誤差だけの項の期待値は帰無仮説のときと同じ $(k - 1)\\sigma^2$ です。よって $E(V_B) = \\sigma^2 + \\frac{1}{k - 1}\\sum_j n_j(\\mu_j - \\bar{\\mu})^2$ で、少なくとも2つの母平均が異なれば $E(V_B)$ は $\\sigma^2$ より大きくなります。一方 $E(V_W) = \\sigma^2$ のままです。これは期待値についての結論で、個々の標本で必ず $F$ が増えるという意味ではありません。数値例として、前の例で A 群を 3, 5、C 群を 11, 13 に変え B 群はそのままにします。群内偏差は $-1, 1$ のまま固定され、標本の群平均だけが 4, 8, 12 とさらに離れたので、$V_W = 2$ のまま分子だけが増え、$S_B$ は 36 から 64 に、$V_B$ は 18 から 32 に、$F$ は 9 から 16 になります。このように群間の差は $F$ を大きくする方向に働くので、差の証拠は $F$ の上側で探します。",
+            "en": "Under the null hypothesis, $E(V_B) = E(V_W) = \\sigma^2$. Let $\\bar{\\mu}$ be the $n_j$-weighted mean of the $\\mu_j$, $\\bar{\\varepsilon}_j$ the mean error in group $j$, and $\\bar{\\varepsilon}$ the mean of all errors. Each sample group mean splits into population mean plus sampling error, $\\bar{x}_j = \\mu_j + \\bar{\\varepsilon}_j$, so $\\bar{x}_j - \\bar{x} = (\\mu_j - \\bar{\\mu}) + (\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$. Substituting into $S_B$ and expanding, the cross term $2\\sum_j n_j(\\mu_j - \\bar{\\mu})(\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$ has expectation 0, because $\\mu_j - \\bar{\\mu}$ is constant and the errors have expectation 0; the error-only term has expectation $(k - 1)\\sigma^2$, as under the null. Hence $E(V_B) = \\sigma^2 + \\frac{1}{k - 1}\\sum_j n_j(\\mu_j - \\bar{\\mu})^2$, which exceeds $\\sigma^2$ whenever at least two population means differ, while $E(V_W) = \\sigma^2$ still. This is a statement about expectations, not a guarantee that $F$ grows in every sample. As a numerical illustration, change group A in the earlier example to 3, 5 and group C to 11, 13, keeping B. The within-group deviations stay fixed at $-1, 1$ and only the sample group means move further apart, to 4, 8, 12, so only the numerator grows: $V_W$ stays 2, while $S_B$ rises from 36 to 64, $V_B$ from 18 to 32, and $F$ from 9 to 16. Since differences between groups push $F$ upward, we look for evidence in the upper tail of $F$.",
+            "zh": "在零假设下，$E(V_B) = E(V_W) = \\sigma^2$。设 $\\bar{\\mu}$ 为以 $n_j$ 加权的总体均值的平均，$\\bar{\\varepsilon}_j$ 为第 $j$ 组误差的平均，$\\bar{\\varepsilon}$ 为全部误差的平均，则样本组平均可分为总体均值与样本误差之和 $\\bar{x}_j = \\mu_j + \\bar{\\varepsilon}_j$，于是 $\\bar{x}_j - \\bar{x} = (\\mu_j - \\bar{\\mu}) + (\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$。代入 $S_B$ 展开后，由于 $\\mu_j - \\bar{\\mu}$ 是常数而误差的期望为0，交叉项 $2\\sum_j n_j(\\mu_j - \\bar{\\mu})(\\bar{\\varepsilon}_j - \\bar{\\varepsilon})$ 的期望为0；只含误差的项的期望与零假设时相同，为 $(k - 1)\\sigma^2$。因此 $E(V_B) = \\sigma^2 + \\frac{1}{k - 1}\\sum_j n_j(\\mu_j - \\bar{\\mu})^2$，只要至少有两个总体均值不同，$E(V_B)$ 就大于 $\\sigma^2$，而 $E(V_W)$ 仍为 $\\sigma^2$。这是关于期望的结论，并不表示每个样本中 $F$ 都一定变大。作为数值例，在前面的例子中把A组改为 3, 5、C组改为 11, 13，B组不变。组内偏差固定为 $-1, 1$ 不变，只有样本组平均进一步拉开为 4, 8, 12，所以 $V_W$ 仍为 2，只有分子变大：$S_B$ 由 36 增至 64，$V_B$ 由 18 增至 32，$F$ 由 9 增至 16。组间差异使 $F$ 向变大的方向变化，因此要在 $F$ 的上侧寻找有差异的证据。"
+          },
+          {
+            "ja": "帰無仮説のもとで $F$ は自由度 $(k - 1, N - k)$ の $F$ 分布に従います。上側5%点は、帰無仮説のもとで $F$ がそれを上回る確率が5%になる境界値です。有意水準5%では、観測された $F$ が境界値を上回れば帰無仮説を棄却し、少なくとも2群の母平均が異なると判断します。3群以上では、帰無仮説を棄却しても、どの組の母平均に差があるかはこの検定だけでは特定できません。境界値以下なら棄却せず、差があるとはいえないだけで、母平均が等しいと示したことにはなりません。",
+            "en": "Under the null hypothesis, $F$ follows the $F$ distribution with $(k - 1, N - k)$ degrees of freedom. Its upper 5% point is the boundary value that $F$ exceeds with probability 5% under the null hypothesis. At the 5% level, if the observed $F$ exceeds it, reject the null hypothesis and conclude that at least two population means differ; with three or more groups, this test alone cannot tell which pairs differ. If $F$ is at most the boundary, do not reject: we only lack evidence of a difference, and equality has not been shown.",
+            "zh": "在零假设下，$F$ 服从自由度为 $(k - 1, N - k)$ 的 $F$ 分布。上侧5%分位点是在零假设下 $F$ 超过它的概率为5%的临界值。在显著性水平5%下，若观测到的 $F$ 大于临界值，则拒绝零假设，判断至少有两组的总体均值不同；但在3组以上时，仅凭此检验不能确定哪几组的总体均值之间有差异。若 $F$ 小于或等于临界值，则不拒绝零假设，只能说不能认为有差异，并不表示总体均值相等。"
+          },
+          {
+            "ja": "これらの値は分散分析表にまとめます。行は上から要因（群間）・誤差（群内）・全体、列は左から平方和・自由度・平均平方・$F$ 値です。平方和と自由度は3行すべてに記入し、平均平方は群間と群内の行だけ、$F$ 値は群間の行だけに記入して、残りの欄は空欄にします。次の表は、A 群が 4, 6、B 群が 7, 9、C 群が 10, 12 の変更前のデータに対応します（変更後のデータでは $S_B = 64$、$F = 16$ になります）。",
+            "en": "These values are summarized in an ANOVA table. The rows are, from the top, factor (between groups), error (within groups), and total; the columns are sum of squares, degrees of freedom, mean square, and $F$. Sums of squares and degrees of freedom go in all three rows, mean squares only in the between and within rows, and $F$ only in the between row; other cells stay blank. The table below is for the original data before the change, with group A: 4, 6; B: 7, 9; C: 10, 12 (for the changed data, $S_B = 64$ and $F = 16$):",
+            "zh": "这些数值整理成方差分析表。行自上而下为因素（组间）、误差（组内）、总计，列自左而右为平方和、自由度、均方、$F$ 值。平方和与自由度填入全部三行，均方只填入组间和组内两行，$F$ 值只填入组间一行，其余栏留空。下表对应修改前的数据，即A组为 4, 6，B组为 7, 9，C组为 10, 12（修改后的数据则为 $S_B = 64$、$F = 16$）。"
+          }
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c} \\hline S_B = 36 & k - 1 = 2 & V_B = 18 & F = 9 \\\\ \\hline S_W = 6 & N - k = 3 & V_W = 2 & \\\\ \\hline S_T = 42 & N - 1 = 5 & & \\\\ \\hline \\end{array}"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "value",
+        "prompt": {
+          "ja": "5品種のトマトを各4区画（全部で20区画）で育て、収量について一元配置の分散分析を行いました。群間平方和は48、群内平方和は60でした。群間・群内の平均平方と $F$ 値を求めなさい。",
+          "en": "Five tomato varieties were each grown on 4 plots (20 in total), and a one-way ANOVA was performed on the yields. The between-group sum of squares was 48 and the within-group sum of squares was 60. Find the between-group and within-group mean squares and the $F$ value.",
+          "zh": "将5个番茄品种各种植在4块地（共20块），对产量进行单因素方差分析。组间平方和为48，组内平方和为60。求组间均方、组内均方和 $F$ 值。"
+        },
+        "question": "(48/(5 - 1))/(60/(20 - 5))",
+        "steps": [
+          "(48/(5 - 1))/(60/(20 - 5)) = (48/4)/(60/15)",
+          "(48/4)/(60/15) = 12/4 = 3"
+        ],
+        "note": {
+          "ja": "群間の自由度は $5 - 1 = 4$、群内の自由度は $20 - 5 = 15$ なので、平均平方は $V_B = 48 \\div 4 = 12$、$V_W = 60 \\div 15 = 4$ で、$F = 12 \\div 4 = 3$ です。",
+          "en": "The between-group degrees of freedom are $5 - 1 = 4$ and the within-group degrees of freedom are $20 - 5 = 15$, so the mean squares are $V_B = 48 \\div 4 = 12$ and $V_W = 60 \\div 15 = 4$, and $F = 12 \\div 4 = 3$.",
+          "zh": "组间自由度为 $5 - 1 = 4$，组内自由度为 $20 - 5 = 15$，所以均方为 $V_B = 48 \\div 4 = 12$，$V_W = 60 \\div 15 = 4$，$F = 12 \\div 4 = 3$。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "3種類の肥料を各5区画（全部で15区画）に使い、収量について一元配置の分散分析を行いました。群間平方和は48、群内平方和は72でした。全観測は互いに独立で、各肥料の収量の母集団は共通の分散をもつ正規分布に従うと仮定します。$F$ 値を求め、有意水準5%で肥料別の平均収量（母平均）に差があるか判断しなさい。自由度 $(2, 12)$ の $F$ 分布の上側5%点は 3.89 とします。",
+          "en": "Three fertilizers were each applied to 5 plots (15 in total), and a one-way ANOVA was performed on the yields. The between-group sum of squares was 48 and the within-group sum of squares was 72. Assume all observations are independent and each fertilizer's yields are normally distributed with a common variance. Find $F$ and decide at the 5% level whether the population mean yields differ by fertilizer. The upper 5% point of the $F$ distribution with $(2, 12)$ degrees of freedom is 3.89.",
+          "zh": "将3种肥料各用于5块地（共15块），对产量进行单因素方差分析。组间平方和为48，组内平方和为72。假设所有观测相互独立，各肥料的产量总体服从方差相同的正态分布。求 $F$ 值，并在显著性水平5%下判断不同肥料的平均产量（总体均值）是否有差异。自由度为 $(2, 12)$ 的 $F$ 分布上侧5%分位点为 3.89。"
+        },
+        "reasoning": [
+          {
+            "ja": "群の数は $k = 3$、全体の個数は $N = 15$ なので、群間の自由度は $3 - 1 = 2$、群内の自由度は $15 - 3 = 12$ です。",
+            "en": "There are $k = 3$ groups and $N = 15$ observations, so the between-group degrees of freedom are $3 - 1 = 2$ and the within-group degrees of freedom are $15 - 3 = 12$.",
+            "zh": "组数 $k = 3$，总个数 $N = 15$，所以组间自由度为 $3 - 1 = 2$，组内自由度为 $15 - 3 = 12$。"
+          },
+          {
+            "ja": "平均平方は $V_B = 48 \\div 2 = 24$、$V_W = 72 \\div 12 = 6$ です。",
+            "en": "The mean squares are $V_B = 48 \\div 2 = 24$ and $V_W = 72 \\div 12 = 6$.",
+            "zh": "均方为 $V_B = 48 \\div 2 = 24$，$V_W = 72 \\div 12 = 6$。"
+          },
+          {
+            "ja": "$F = 24 \\div 6 = 4$ で、上側5%点 3.89 より大きいので、帰無仮説を棄却します。",
+            "en": "$F = 24 \\div 6 = 4$, which exceeds the upper 5% point 3.89, so the null hypothesis is rejected.",
+            "zh": "$F = 24 \\div 6 = 4$，大于上侧5%分位点 3.89，因此拒绝零假设。"
+          }
+        ],
+        "note": {
+          "ja": "$F = 4$ です。有意水準5%で、肥料によって平均収量に差があると判断できます。",
+          "en": "$F = 4$. At the 5% level, we conclude that mean yield differs among the fertilizers.",
+          "zh": "$F = 4$。在显著性水平5%下，可以判断不同肥料的平均产量有差异。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "4つの指導法で各6人（全部で24人）がテストを受け、一元配置の分散分析を行いました。群間平方和は30、群内平方和は120でした。全観測は互いに独立で、各指導法の得点の母集団は共通の分散をもつ正規分布に従うと仮定します。$F$ 値を求め、有意水準5%で指導法別の平均点（母平均）に差があるか判断しなさい。自由度 $(3, 20)$ の $F$ 分布の上側5%点は 3.10 とします。",
+          "en": "Six students were taught by each of 4 methods (24 in total) and took a test; a one-way ANOVA was performed. The between-group sum of squares was 30 and the within-group sum of squares was 120. Assume all observations are independent and each method's scores are normally distributed with a common variance. Find $F$ and decide at the 5% level whether the population mean scores differ by method. The upper 5% point of the $F$ distribution with $(3, 20)$ degrees of freedom is 3.10.",
+          "zh": "4种教学方法各有6人（共24人）参加测试，进行了单因素方差分析。组间平方和为30，组内平方和为120。假设所有观测相互独立，各教学方法的得分总体服从方差相同的正态分布。求 $F$ 值，并在显著性水平5%下判断不同教学方法的平均分（总体均值）是否有差异。自由度为 $(3, 20)$ 的 $F$ 分布上侧5%分位点为 3.10。"
+        },
+        "reasoning": [
+          {
+            "ja": "群間の自由度は $4 - 1 = 3$ です。群の数4で割るのではありません。群内の自由度は $24 - 4 = 20$ で、$N - 1 = 23$ ではありません。",
+            "en": "The between-group degrees of freedom are $4 - 1 = 3$, not the number of groups 4. The within-group degrees of freedom are $24 - 4 = 20$, not $N - 1 = 23$.",
+            "zh": "组间自由度为 $4 - 1 = 3$，不是组数4。组内自由度为 $24 - 4 = 20$，不是 $N - 1 = 23$。"
+          },
+          {
+            "ja": "$V_B = 30 \\div 3 = 10$、$V_W = 120 \\div 20 = 6$ なので、$F = 10 \\div 6 = \\frac{5}{3} \\approx 1.67$ です。",
+            "en": "$V_B = 30 \\div 3 = 10$ and $V_W = 120 \\div 20 = 6$, so $F = 10 \\div 6 = \\frac{5}{3} \\approx 1.67$.",
+            "zh": "$V_B = 30 \\div 3 = 10$，$V_W = 120 \\div 20 = 6$，所以 $F = 10 \\div 6 = \\frac{5}{3} \\approx 1.67$。"
+          },
+          {
+            "ja": "1.67 は上側5%点 3.10 より小さいので、帰無仮説は棄却できません。",
+            "en": "1.67 is less than the upper 5% point 3.10, so the null hypothesis is not rejected.",
+            "zh": "1.67 小于上侧5%分位点 3.10，因此不能拒绝零假设。"
+          }
+        ],
+        "note": {
+          "ja": "$F = \\frac{5}{3}$ です。指導法によって平均点に差があるとはいえませんが、差がないと示されたわけではありません。",
+          "en": "$F = \\frac{5}{3}$. We cannot conclude that the mean scores differ by method, but this does not show that they are equal.",
+          "zh": "$F = \\frac{5}{3}$。不能认为不同教学方法的平均分有差异，但这并不说明它们相等。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "3つの工場から部品をそれぞれ6個、8個、6個（全部で20個）取り出し、重さについて一元配置の分散分析を行いました。総平方和は138、群間平方和は36でした。全観測は互いに独立で、各工場の部品の重さの母集団は共通の分散をもつ正規分布に従うと仮定します。分散分析表の群内平方和・自由度・平均平方・$F$ 値を求め、有意水準5%で工場別の部品の平均重量（母平均）に差があるか判断しなさい。自由度 $(2, 17)$ の $F$ 分布の上側5%点は 3.59 とします。",
+          "en": "Parts were sampled from 3 factories: 6, 8, and 6 parts (20 in total), and a one-way ANOVA was performed on their weights. The total sum of squares was 138 and the between-group sum of squares was 36. Assume all observations are independent and each factory's part weights are normally distributed with a common variance. Find the within-group sum of squares, degrees of freedom, mean squares, and $F$ for the ANOVA table, and decide at the 5% level whether the population mean part weights differ by factory. The upper 5% point of the $F$ distribution with $(2, 17)$ degrees of freedom is 3.59.",
+          "zh": "从3家工厂分别抽取6个、8个、6个零件（共20个），对重量进行单因素方差分析。总平方和为138，组间平方和为36。假设所有观测相互独立，各工厂零件重量的总体服从方差相同的正态分布。求方差分析表中的组内平方和、自由度、均方和 $F$ 值，并在显著性水平5%下判断不同工厂零件的平均重量（总体均值）是否有差异。自由度为 $(2, 17)$ 的 $F$ 分布上侧5%分位点为 3.59。"
+        },
+        "reasoning": [
+          {
+            "ja": "$S_T = S_B + S_W$ より、群内平方和は $138 - 36 = 102$ です。",
+            "en": "Since $S_T = S_B + S_W$, the within-group sum of squares is $138 - 36 = 102$.",
+            "zh": "由 $S_T = S_B + S_W$，组内平方和为 $138 - 36 = 102$。"
+          },
+          {
+            "ja": "群ごとの観測数が異なっても、群間・群内・全体の自由度はそれぞれ $k - 1$、$N - k$、$N - 1$ で求めます。$k = 3$、$N = 20$ なので、群間は $3 - 1 = 2$、群内は $20 - 3 = 17$、全体は $20 - 1 = 19$ です。",
+            "en": "Even with unequal group sizes, the between-group, within-group, and total degrees of freedom are $k - 1$, $N - k$, and $N - 1$. With $k = 3$ and $N = 20$: between groups $3 - 1 = 2$, within groups $20 - 3 = 17$, total $20 - 1 = 19$.",
+            "zh": "即使各组观测数不同，组间、组内、总计的自由度也分别按 $k - 1$、$N - k$、$N - 1$ 求出。由于 $k = 3$、$N = 20$，组间为 $3 - 1 = 2$，组内为 $20 - 3 = 17$，总计为 $20 - 1 = 19$。"
+          },
+          {
+            "ja": "$V_B = 36 \\div 2 = 18$、$V_W = 102 \\div 17 = 6$、$F = 18 \\div 6 = 3$ です。3 は 3.59 より小さいので、帰無仮説は棄却できません。",
+            "en": "$V_B = 36 \\div 2 = 18$, $V_W = 102 \\div 17 = 6$, and $F = 18 \\div 6 = 3$. Since 3 is less than 3.59, the null hypothesis is not rejected.",
+            "zh": "$V_B = 36 \\div 2 = 18$，$V_W = 102 \\div 17 = 6$，$F = 18 \\div 6 = 3$。3 小于 3.59，因此不能拒绝零假设。"
+          }
+        ],
+        "note": {
+          "ja": "群内平方和は 102、自由度は群間 2、群内 17、全体 19、平均平方は群間 18、群内 6、$F = 3$ です。有意水準5%では、工場別の部品の平均重量（母平均）に差があるとはいえません。",
+          "en": "The within-group sum of squares is 102; the degrees of freedom are 2 (between groups), 17 (within groups), and 19 (total); the mean squares are 18 (between) and 6 (within); and $F = 3$. At the 5% level we cannot conclude that the population mean part weights differ by factory.",
+          "zh": "组内平方和为 102，自由度为组间 2、组内 17、总计 19，均方为组间 18、组内 6，$F = 3$。在显著性水平5%下，不能认为不同工厂零件的平均重量（总体均值）有差异。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
+  },
+  "linear-models/study-design": {
+    "sections": [
+      {
+        "heading": {
+          "ja": "母集団と標本",
+          "en": "Population and sample",
+          "zh": "总体与样本"
+        },
+        "paragraphs": [
+          {
+            "ja": "回帰分析や分散分析では、集めたデータから集団全体の傾向や処理の効果を推し量ります。調べたい集団全体を母集団、実際に調べる一部を標本といいます。調べる値が大きい人や小さい人ほど選ばれやすいと、標本平均は母集団平均から系統的にずれることがあり、計算を正確にしても選び方に起因するこのずれは解消されません。",
+            "en": "Regression and analysis of variance use collected data to infer trends or treatment effects in a whole group. The whole group of interest is the population, and the part actually measured is the sample. If people with large or small values are more likely to be chosen, the sample mean can shift systematically from the population mean, and accurate calculation cannot remove this shift.",
+            "zh": "回归分析和方差分析根据收集到的数据推断整个群体的趋势或处理的效果。想要研究的整个群体叫作总体，实际调查的一部分叫作样本。如果所调查的值较大或较小的人更容易被选中，样本平均数就可能系统地偏离总体平均数，即使计算再精确，也无法消除这种由选取方式造成的偏离。"
+          },
+          {
+            "ja": "たとえば高校生の学習時間を調べたいときに、平日の昼ごろに駅前で通行人にたずねると、授業中の高校生は抽出の対象にほとんど入りません。この項目では、選び方による偏りを抑えるために用いる標本抽出法と、因果関係を調べるための実験の組み立て方を学びます。",
+            "en": "For example, if we want to know high school students' study time and ask passers-by at a station around midday on a weekday, high school students, who are in class, are almost never among those who can be sampled. This topic covers sampling methods used to reduce bias from the way units are chosen, and how to design experiments that investigate cause and effect.",
+            "zh": "例如，想调查高中生的学习时间时，若在工作日中午前后到车站前询问路人，正在上课的高中生几乎不在可被抽取的范围内。本节学习为抑制选取方式造成的偏差而使用的抽样方法，以及为研究因果关系而设计实验的方法。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "無作為に選ぶ抽出法",
+          "en": "Selecting at random",
+          "zh": "随机选取的抽样方法"
+        },
+        "paragraphs": [
+          {
+            "ja": "単純無作為抽出は、母集団から $n$ 人を選ぶどの組み合わせも同じ確率で選ばれるようにする方法です。名簿など、各対象を漏れなく選べる仕組み（抽出枠）が必要です。大きさ $N$ の母集団で各人の値を $y_i$ とすると、各人が選ばれる確率は $\\frac{n}{N}$ で、選ばれれば標本平均に $\\frac{y_i}{n}$、選ばれなければ0を寄与します。期待寄与は $\\frac{n}{N} \\times \\frac{y_i}{n} = \\frac{y_i}{N}$ なので、全員について足すと標本平均の期待値は母集団平均に等しくなります。",
+            "en": "Simple random sampling makes every possible set of $n$ people equally likely to be chosen. It needs a sampling frame, such as a list of names, from which every member can be selected. In a population of size $N$, let person $i$ have value $y_i$. Each person is chosen with probability $\\frac{n}{N}$ and contributes $\\frac{y_i}{n}$ to the sample mean if chosen, 0 otherwise. The expected contribution is $\\frac{n}{N} \\times \\frac{y_i}{n} = \\frac{y_i}{N}$, so summing over everyone, the expected sample mean equals the population mean.",
+            "zh": "简单随机抽样是使从总体中选出 $n$ 人的每一种组合被选中的概率都相同的方法。需要名单等能无遗漏地选取每个对象的机制（抽样框）。在容量为 $N$ 的总体中，设每人的值为 $y_i$，每人被选中的概率为 $\\frac{n}{N}$，被选中时对样本平均数贡献 $\\frac{y_i}{n}$，未被选中时贡献0。期望贡献为 $\\frac{n}{N} \\times \\frac{y_i}{n} = \\frac{y_i}{N}$，对所有人求和，样本平均数的期望就等于总体平均数。"
+          },
+          {
+            "ja": "系統抽出は、無作為に開始位置を決め、そこから名簿に沿って一定の間隔で対象を選ぶ方法です。ここでは母集団の人数 $N$ が標本の人数 $n$ の $k$ 倍（$N = kn$、$k$ は正の整数）の場合の手順を扱います。名簿の先頭の $k$ 人から開始位置を等確率で1人選び、番号を $k$ ずつ増やして選びます。1200人から120人を選ぶなら $k = 1200 \\div 120 = 10$ で、7番から始めれば7、17、27、…、1197番の120人になります。",
+            "en": "Systematic sampling picks a starting position at random and then selects units at a fixed interval along the list. Here we treat the case where the population size $N$ is $k$ times the sample size $n$ ($N = kn$, $k$ a positive integer). The start is picked with equal probability from the first $k$ people, and the list number is increased by $k$ each time. To choose 120 from 1200, $k = 1200 \\div 120 = 10$; starting at 7 gives numbers 7, 17, 27, …, 1197.",
+            "zh": "系统抽样是随机确定起始位置，再沿名单按固定间隔选取对象的方法。这里讨论总体人数 $N$ 为样本人数 $n$ 的 $k$ 倍（$N = kn$，$k$ 为正整数）时的步骤。从名单前 $k$ 人中以相等概率选定起始位置，之后每次把编号增加 $k$ 进行抽取。从1200人中抽120人时，$k = 1200 \\div 120 = 10$，若从第7号开始，就抽到第7、17、27、…、1197号共120人。"
+          },
+          {
+            "ja": "系統抽出は手間が少ない一方、名簿の並びに調べる特性に関わる周期があり、それが抽出間隔と重なると、開始位置によって推定値が大きく異なることがあります。たとえば班長が10番、20番、…、1200番の人だけなら、開始位置が10番のとき標本は全員が班長で、それ以外では班長は選ばれません。開始位置全体で平均すれば母集団の10%と一致し偏りはありませんが、1回ごとの推定値のばらつきが大きくなります。",
+            "en": "Systematic sampling takes little effort, but if the list has a cycle related to the characteristic being studied and it matches the interval, the estimate can differ greatly with the start. If, say, the group leaders are exactly the people numbered 10, 20, …, 1200, starting at 10 makes everyone in the sample a leader, and any other start selects no leaders. Averaged over all starts it equals the population's 10%, so there is no bias, but each estimate varies widely.",
+            "zh": "系统抽样省事，但如果名单的排列存在与所调查特性有关的周期，且与抽样间隔重合，估计值就可能随起始位置大幅不同。例如组长只有第10、20、…、1200号的人时，起始位置为第10号则样本全是组长，其他起始位置则一个组长也抽不到。对所有起始位置取平均则与总体的10%一致，没有偏差，但每次估计值的波动很大。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "母集団の構造を利用する抽出法",
+          "en": "Using the structure of the population",
+          "zh": "利用总体结构的抽样方法"
+        },
+        "paragraphs": [
+          {
+            "ja": "層化抽出は、母集団を重なりのない層に分け、すべての層からそれぞれ無作為に選ぶ方法です。調べる値が同じ層の中で似るように層を選び、各層に適切な人数を配分すると、同じ人数の単純無作為抽出より推定の精度が上がることがあります。学習時間が学年で大きく違うなら、学年を層にします。第 $h$ 層から選ぶ人数を $n_h$ とし、層の大きさに比例させる比例配分では、次の式が人数の目安になります。",
+            "en": "Stratified sampling divides the population into non-overlapping strata and samples at random from every stratum. If strata are chosen so that values are similar within each stratum and the sample is suitably allocated among strata, precision can be higher than with a simple random sample of the same size. If study time differs greatly by grade, the grades serve as strata. Let $n_h$ be the number chosen from stratum $h$; with proportional allocation, the formula below gives a guide.",
+            "zh": "分层抽样是把总体分成互不重叠的层，并从每一层中分别随机抽取的方法。若选择分层方式，使同一层内所调查的值彼此相近，并给各层分配适当的人数，估计精度有时能高于同样人数的简单随机抽样。如果学习时间因年级差异很大，就以年级为层。设从第 $h$ 层抽取的人数为 $n_h$，按层的大小比例分配时，下式给出人数的参考值。"
+          }
+        ],
+        "formulas": [
+          "n \\times \\frac{N_h}{N} = \\frac{nN_h}{N}"
+        ],
+        "after": [
+          {
+            "ja": "$N$ は母集団、$N_h$ は第 $h$ 層、$n$ は標本全体の大きさで、$n$ は層の数以上にします。この値 $\\frac{nN_h}{N}$ は調整前の配分目標で、実際に選ぶ人数 $n_h$ は整数です。全層で目標が整数なら $n_h$ をその値とし、構成比は母集団と一致します。端数が出るときは各層に1人以上を配分し、合計が $n$ 人になるよう $n_h$ を整数に調整するので、構成比は母集団と異なることがあり、特に標本が小さいと差が大きくなり得ます。",
+            "en": "Here $N$, $N_h$ and $n$ are the sizes of the population, stratum $h$ and the whole sample; $n$ is at least the number of strata. The value $\\frac{nN_h}{N}$ is the allocation target before adjustment; the actual number $n_h$ is a whole number. If every target is whole, $n_h$ equals it and the composition matches the population. Otherwise each stratum gets at least one and the $n_h$ are adjusted to total $n$, so the composition can differ, greatly so for small samples.",
+            "zh": "$N$、$N_h$、$n$ 分别是总体、第 $h$ 层和样本整体的容量，$n$ 要不少于层数。值 $\\frac{nN_h}{N}$ 是调整前的分配目标，实际抽取的人数 $n_h$ 是整数。所有层的目标都是整数时，$n_h$ 取该值，构成比与总体一致。出现小数时，先给每层至少分配1人，再把 $n_h$ 调整为合计 $n$ 人的整数，因此构成比可能与总体不同，样本较小时差异尤其可能变大。"
+          },
+          {
+            "ja": "全体の平均は、各層の標本平均を母集団での各層の割合 $\\frac{N_h}{N}$ で重み付けして合計し推定します。各層の標本平均が必要なので、この方法では各層から少なくとも1人を抽出します。重みが固定されるため、学年によって平均が異なる場合などには、同じ人数の単純無作為抽出と比べて、学年構成の偶然の変動による推定値のばらつきを抑えられます。",
+            "en": "The overall mean is estimated by weighting each stratum's sample mean by its share $\\frac{N_h}{N}$ of the population and adding. Since every stratum mean is needed, at least one person must be drawn from each stratum. Because the weights are fixed, when means differ by grade, for example, this suppresses the variation that a simple random sample of the same size gets from chance changes in the grade mix.",
+            "zh": "总体平均数的估计方法是：用各层在总体中的比例 $\\frac{N_h}{N}$ 对各层样本平均数加权后求和。由于需要各层的样本平均数，此方法要求每层至少抽取1人。权重固定，因此在各年级平均数不同等情况下，与同样人数的简单随机抽样相比，可抑制年级构成偶然变动造成的估计波动。"
+          },
+          {
+            "ja": "クラスター抽出は、学校や地区のようなまとまりを無作為に選び、選んだまとまりの全員を調べる方法です。個人の名簿がなくても実施でき、学校間を移動する手間も減ります。ただし標本は少数の学校にまとまって入るので、回答が高めの学校が選ばれると、その学校の多くの回答が標本平均を同じ方向に動かします。そのため同じ学校の生徒の回答が似ている場合には、同じ人数の単純無作為抽出より精度が下がりやすくなります。",
+            "en": "Cluster sampling chooses groups such as schools at random and surveys everyone in them. It needs no list of individuals and less travel between schools. But the sample is packed into a few schools: if a school with high answers is chosen, its many answers all push the sample mean the same way. So when answers within a school are alike, it is usually less precise than a simple random sample of the same size.",
+            "zh": "整群抽样是随机选取学校、地区等群体，并调查所选群体全体成员的方法。没有个人名单也能实施，还能减少在学校之间往返的工作量。但样本集中在少数学校，若选中回答偏高的学校，该校的大量回答会把样本平均数推向同一方向。因此同一学校回答相似时，精度往往低于同样人数的简单随机抽样。"
+          },
+          {
+            "ja": "多段抽出は、まとまりを無作為に選んだあと、その中からさらに無作為に選ぶ段階を重ねる方法です。市町村、学校、生徒の順に選び、各校の全員ではなく一部の生徒を選べば、同じ調査人数でより多くの学校や市町村を選ぶ設計ができます。同じ学校の回答が似ている場合、こうして標本を分散させると精度の低下を抑えられることがあります。",
+            "en": "Multistage sampling chooses groups at random and then samples again at random inside them, over several stages. Choosing municipalities, then schools, then only some students in each school allows more schools and municipalities for the same number surveyed. When answers within a school are alike, spreading the sample this way can limit the loss of precision.",
+            "zh": "多阶段抽样是在随机选出群体后，再在其中随机抽取，分几个阶段进行的方法。按市町村、学校、学生的顺序抽取，并在各校只选部分学生而非全体，就能在相同调查人数下选取更多学校和市町村。同一学校回答相似时，这样分散样本有时能减轻精度的下降。"
+          }
+        ]
+      },
+      {
+        "heading": {
+          "ja": "観察研究と実験の計画",
+          "en": "Observational studies and experimental design",
+          "zh": "观察研究与实验设计"
+        },
+        "paragraphs": [
+          {
+            "ja": "観察研究は、研究者が処理や曝露を割り当てず、対象の状態と結果をそのまま観察する研究です。たとえば年齢が高い人ほど運動習慣が少なく、年齢自体も健康に影響するなら、運動する群としない群の年齢構成の違いが、観察された健康状態の差に影響し得ます。このような要因を交絡要因といい、この例ではその差だけでは運動の効果と年齢の影響を区別できません。",
+            "en": "An observational study observes subjects' conditions and outcomes without the researcher assigning any treatment or exposure. If older people exercise less and age itself affects health, the different age makeup of exercisers and non-exercisers can affect the observed difference in health. Such a factor is a confounder; here the difference alone cannot separate the effect of exercise from the effect of age.",
+            "zh": "观察研究是研究者不分配处理或暴露，直接观察对象的状态和结果的研究。例如年龄越大的人越少运动，而年龄本身也影响健康，那么运动组与不运动组年龄构成的差异就可能影响观察到的健康状况之差。这类因素叫作混杂因素，在此例中仅凭这一差异无法区分运动的效果和年龄的影响。"
+          },
+          {
+            "ja": "実験では、研究者が処理を割り当てます。処理を行う群を処理群、行わない群や従来の方法の群を対照群といい、対照群は比較の基準になります。以下では、割り当てどおりに処理を行い、ある単位への処理がほかの単位の結果に影響せず、両群の結果を同じ方法で測ることを前提とします。全実験単位から決まった人数を等確率で処理群に割り当てれば、群平均の差で処理効果を推定できます。ブロック化する場合は、各ブロック内で両群の人数をあらかじめ1以上に定め、そのブロックの全単位を、各単位が処理群になる確率がブロック内で等しくなるよう無作為に割り当てます。各ブロック内の群平均の差を、全実験単位に占めるそのブロックの割合で重み付けして足し合わせた値が、全実験単位の平均処理効果の推定値です。",
+            "en": "In an experiment, the researcher assigns the treatment. The treated group is the treatment group; the group without it, or with the usual method, is the control group, the baseline. We assume treatment is given as assigned, no unit's treatment affects others' outcomes, and both groups' outcomes are measured the same way. If a fixed number of all units is assigned to treatment with equal probability, the difference in group means estimates the effect. With blocking, the size of each group in each block is fixed in advance at one or more, and all units in the block are randomly assigned so that each has the same treatment probability within the block. The sum of within-block differences in group means, each weighted by the block's share of all units, is an estimate of the average treatment effect over all units.",
+            "zh": "在实验中，由研究者分配处理。接受处理的组叫作处理组，不接受处理或采用原有方法的组叫作对照组，对照组是比较的基准。以下假定按分配实施处理、某单元的处理不影响其他单元的结果、并用相同方法测量两组的结果。若从全部试验单元中以相等概率把固定人数分到处理组，则组平均之差可估计处理效果。进行区组化时，在每个区组内预先把两组人数都定为1以上，并把该区组的全部单元随机分配，使区组内每个单元成为处理组的概率相等。把各区组内的组平均之差按该区组占全部试验单元的比例加权后相加，所得的值是全部试验单元平均处理效果的估计值。"
+          },
+          {
+            "ja": "偶然のばらつきも扱うための指針がフィッシャーの3原則で、反復・無作為化・局所管理からなります。反復は、同じ処理を複数の実験単位に行い、偶然のばらつき（誤差）の大きさを見積もれるようにします。無作為化は、くじなどで割り当てを決め、単位の特徴で割り当て先が系統的に決まることを避けます。それでも1回の割り当てでは群の特徴が偶然そろわないことがあるので、反復で得たデータを使い、実験計画に沿って処理効果の推定値の不確かさを見積もります。",
+            "en": "Fisher's three principles, which also address chance variation, are replication, randomization and local control. Replication applies each treatment to several units so the size of chance variation (error) can be estimated. Randomization assigns by lot so units' characteristics cannot systematically determine assignment. A single assignment may still leave groups unbalanced by chance, so the replicated data are used, following the design, to estimate the uncertainty of the effect estimate.",
+            "zh": "同时考虑偶然波动的指导原则是费希尔三原则，即重复、随机化和局部控制。重复是把同一处理施加于多个试验单元，从而能估计偶然波动（误差）的大小。随机化是用抽签等方式决定分配，避免单元的特征系统地决定分配去向。但一次分配中各组的特征仍可能偶然不一致，因此要利用重复得到的数据，按照实验设计估计处理效果估计值的不确定性。"
+          },
+          {
+            "ja": "局所管理（ブロック化）は、条件がなるべく似た実験単位をまとめて比較する工夫です。畑なら日当たりの似た区画を1つのブロックとし、各ブロックに全処理を割り当てる設計があります。同じブロック内で処理間の差をとると、日当たりのようにそのブロックの各処理に等しく加わる影響は差し引きで消えます。分析法の前提が満たされれば、ブロックを考慮した分散分析で処理の効果を検定できます。",
+            "en": "Local control (blocking) groups experimental units with conditions as similar as possible and compares within groups. In a field, plots with similar sunlight form a block, and one design assigns every treatment within each block. In differences between treatments in the same block, an influence such as sunlight that adds equally to every treatment in that block cancels out. If the method's assumptions hold, ANOVA accounting for blocks can test treatment effects.",
+            "zh": "局部控制（区组化）是把条件尽量相似的试验单元归在一起比较的方法。在田地中，可把日照相近的小区作为一个区组，例如在每个区组内分配全部处理。在同一区组内求处理间的差，像日照这样对该区组各处理同等施加的影响就在相减中消去。若满足分析方法的前提，可用考虑区组的方差分析检验处理效果。"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "ある高校の生徒1200人（1年500人、2年400人、3年300人）から120人を選び、全校生徒の平均睡眠時間を推定します。学年ごとの平均睡眠時間は異なることが分かっています。適した抽出法と、各学年から選ぶ人数を答えなさい。",
+          "en": "From the 1200 students of a high school (500 first-year, 400 second-year, 300 third-year), 120 are to be chosen to estimate the mean sleep time of all students. The mean sleep time is known to differ by grade. State a suitable sampling method and how many students to choose from each grade.",
+          "zh": "从某高中的1200名学生（一年级500人、二年级400人、三年级300人）中选出120人，估计全校学生的平均睡眠时间。已知各年级的平均睡眠时间不同。回答合适的抽样方法以及各年级应抽取的人数。"
+        },
+        "reasoning": [
+          {
+            "ja": "学年ごとの平均睡眠時間が異なるので、学年を層とする層化抽出が適しています。単純無作為抽出では標本の学年構成が偶然変わります。学年別の抽出人数が決まったとき、全体の標本平均の期待値は、各学年の母集団平均を標本での学年の割合で重み付けした値になります。平均の短い学年から長い学年へ割合が移ると、この期待値は上がります。",
+            "en": "Since mean sleep time differs by grade, stratified sampling with grades as strata is suitable. With simple random sampling the grade mix varies by chance. Given the numbers drawn from each grade, the expected overall sample mean is found by multiplying each grade's population mean by that grade's share in the sample and adding over all grades. If share shifts from a grade with shorter mean sleep to one with longer, this expected value rises.",
+            "zh": "各年级平均睡眠时间不同，所以适合以年级为层的分层抽样。若用简单随机抽样，样本的年级构成会偶然变化。在各年级抽取人数确定时，整体样本平均数的期望等于用各年级在样本中的比例对各年级总体平均数加权的值。若比例从平均睡眠时间短的年级转向长的年级，这个期望值就会升高。"
+          },
+          {
+            "ja": "比例割り当てでは、1年は $120 \\times \\frac{500}{1200} = 50$ 人、2年は $120 \\times \\frac{400}{1200} = 40$ 人、3年は $120 \\times \\frac{300}{1200} = 30$ 人です。合計は 120 人になります。",
+            "en": "With proportional allocation, first-year: $120 \\times \\frac{500}{1200} = 50$, second-year: $120 \\times \\frac{400}{1200} = 40$, third-year: $120 \\times \\frac{300}{1200} = 30$. The total is 120.",
+            "zh": "按比例分配，一年级为 $120 \\times \\frac{500}{1200} = 50$ 人，二年级为 $120 \\times \\frac{400}{1200} = 40$ 人，三年级为 $120 \\times \\frac{300}{1200} = 30$ 人，合计 120 人。"
+          },
+          {
+            "ja": "各学年の名簿から、それぞれの人数を単純無作為抽出で選びます。標本の学年構成は母集団と同じ $5 : 4 : 3$ に保たれます。",
+            "en": "Within each grade's list, the allotted number is chosen by simple random sampling. The grade composition of the sample stays at $5 : 4 : 3$, the same as the population.",
+            "zh": "在各年级名单中，用简单随机抽样抽取相应人数。样本的年级构成保持与总体相同的 $5 : 4 : 3$。"
+          }
+        ],
+        "note": {
+          "ja": "学年を層とする層化抽出で、1年50人、2年40人、3年30人を選びます。学年構成が母集団と同じに固定されるので、学年構成の偶然の変動による推定値のぶれを抑えられます。",
+          "en": "Use stratified sampling by grade: 50 first-year, 40 second-year and 30 third-year students. The grade mix is fixed to match the population, which suppresses fluctuation in the estimate from chance variation in the grade mix.",
+          "zh": "采用以年级为层的分层抽样，抽取一年级50人、二年级40人、三年级30人。年级构成固定为与总体相同，可抑制年级构成偶然变动造成的估计波动。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "全国の小学生の平均通学時間を推定したいと考えています。全児童の名簿は手に入りませんが、市町村の一覧、各市町村の小学校の一覧、選ばれた学校の児童名簿、全国の児童総数は入手できます。費用を抑えつつ全国平均を偏りなく推定するには、どのように標本を選び、どう計算すればよいか答えなさい。",
+          "en": "We want to estimate the mean commuting time of elementary school students nationwide. A list of all students is unavailable, but we can obtain a list of municipalities, a list of elementary schools in each municipality, the rosters of chosen schools, and the national total number of students. Explain how to choose the sample and compute an estimate that keeps costs down and is unbiased for the national mean.",
+          "zh": "想估计全国小学生从家到学校所需的时间的平均值。无法得到全体学生的名单，但可以得到市町村名单、各市町村的小学名单、被选中学校的学生名单以及全国学生总数。回答应如何抽取样本、如何计算，才能在控制费用的同时无偏地估计全国平均值。"
+        },
+        "reasoning": [
+          {
+            "ja": "個人の名簿がないので、単純無作為抽出や系統抽出はそのままでは使えません。まとまりの一覧を使う方法を考えます。",
+            "en": "Without a list of individuals, simple random or systematic sampling cannot be used directly. We need a method that uses lists of groups.",
+            "zh": "没有个人名单，简单随机抽样和系统抽样无法直接使用。需要考虑利用群体名单的方法。"
+          },
+          {
+            "ja": "学校を選んで全児童を調べるクラスター抽出も可能です。ただし同じ学校の児童が近い地域から通い、通学時間も似ている場合には、少数の学校に調査対象が集中すると、同じ人数の単純無作為抽出より推定の精度が下がりやすくなります。",
+            "en": "Cluster sampling of whole schools is possible. But if children in the same school come from nearby areas and have similar commuting times, concentrating the sample in a few schools tends to give lower precision than a simple random sample of the same size.",
+            "zh": "也可以采用选学校并调查全体学生的整群抽样。但如果同一学校的学生来自相近的地区、到校所需时间也相似，那么调查对象集中在少数学校时，估计精度往往低于同样人数的简单随机抽样。"
+          },
+          {
+            "ja": "そこで多段抽出を使います。対象児童のいる市町村と学校を漏れなく抽出枠に含め、市町村の一覧から予定数の市町村を、選ばれた各市町村で予定数の学校を、選ばれた各学校の名簿から予定数の児童を、それぞれ単純無作為抽出します。候補が予定数未満の段階では全数を選びます。名簿は選ばれた学校の分だけで足ります。ただし規模によって児童ごとの抽出確率は異なり得るので、単純な標本平均は偏ることがあります。",
+            "en": "So we use multistage sampling. All municipalities and schools with target children are included in the frame. We draw a planned number of municipalities, then of schools in each chosen municipality, then of children from each chosen school's roster, each by simple random sampling; if a stage has fewer candidates than planned, all are taken. Only chosen schools' rosters are needed. Selection probabilities may differ by size, so the plain sample mean can be biased.",
+            "zh": "因此采用多阶段抽样。把有目标学生的市町村和学校无遗漏地纳入抽样框，从市町村名单中抽取预定数量的市町村，在每个被选中的市町村中抽取预定数量的学校，再从每所被选中学校的名单中抽取预定数量的学生，各阶段都用简单随机抽样；候选数少于预定数时全部选取。只需被选中学校的名单。但因规模不同，各学生的被选中概率可能不同，简单的样本平均数可能有偏差。"
+          },
+          {
+            "ja": "児童 $j$ の抽出確率 $\\pi_j$ は、市町村・学校・児童の各段階で実際に選んだ数をその段階の候補数で割った値の積です。抽出枠に漏れがなく各段階で1つ以上選ぶので $\\pi_j > 0$ です。選ばれた全児童の通学時間 $y_j$ を測定できれば、$\\frac{y_j}{\\pi_j}$ を合計して児童総数 $N$ で割ります。児童 $j$ の寄与は選ばれれば $\\frac{y_j}{\\pi_j}$、選ばれなければ0なので期待値は $y_j$ で、推定値の期待値は全国平均に一致し、不偏に推定できます。",
+            "en": "Child $j$'s selection probability $\\pi_j$ is the product, over the municipality, school and child stages, of the number actually drawn divided by the number of candidates. With a complete frame and at least one drawn per stage, $\\pi_j > 0$. If every chosen child's time $y_j$ is measured, sum $\\frac{y_j}{\\pi_j}$ and divide by the national total $N$. Child $j$ contributes $\\frac{y_j}{\\pi_j}$ if chosen and 0 otherwise, so the expected contribution is $y_j$ and the estimate is unbiased for the national mean.",
+            "zh": "学生 $j$ 的被选中概率 $\\pi_j$ 是市町村、学校、学生各阶段实际抽取数除以该阶段候选数所得之值的乘积。抽样框无遗漏且各阶段至少抽取1个，所以 $\\pi_j > 0$。若能测得所有被选中学生的所需时间 $y_j$，就把 $\\frac{y_j}{\\pi_j}$ 求和，再除以全国学生总数 $N$。学生 $j$ 的贡献在被选中时为 $\\frac{y_j}{\\pi_j}$，否则为0，期望为 $y_j$，因此估计值的期望等于全国平均值，是无偏估计。"
+          },
+          {
+            "ja": "費用については、現地で調査する場合なら、訪問を選ばれた市町村の学校に絞ることで移動費を抑えられます。そのうえで予算内で、訪問する学校数と各校の調査人数を決めます。学校内で通学時間が似ている場合は、同じ調査人数をより多くの学校に分けると精度を改善できることがあります。",
+            "en": "As for cost, if the survey is done on site, limiting visits to schools in the chosen municipalities keeps travel costs down. Within the budget, we then decide how many schools to visit and how many children to survey at each. If commuting times within a school are similar, spreading the same number of children over more schools can improve precision.",
+            "zh": "关于费用，若进行实地调查，把访问限定在被选中市町村的学校，可以控制交通费。在此基础上，在预算范围内决定访问的学校数和每校调查的人数。若同一学校内到校所需时间相似，把相同的调查人数分散到更多学校，有时能提高精度。"
+          }
+        ],
+        "note": {
+          "ja": "市町村→学校→児童と各段階で単純無作為抽出を行う多段抽出を使い、選ばれた児童の通学時間をそれぞれの抽出確率で割って合計し、全国の児童総数で割って全国平均を偏りなく推定します。名簿は選ばれた学校の分だけで済み、現地調査なら訪問先を選ばれた市町村に絞って費用を抑えられます。学校内で通学時間が似ている場合は、調査人数を多くの学校に分けると精度を改善できることがあります。",
+          "en": "Use multistage sampling with simple random sampling at each stage (municipalities, schools, children); divide each chosen child's commuting time by its selection probability, sum, and divide by the national total to estimate the national mean without bias. Only chosen schools' rosters are needed, and on-site visits can be limited to chosen municipalities to save cost. If times within a school are similar, spreading the sample over more schools can improve precision.",
+          "zh": "采用按市町村→学校→学生在各阶段进行简单随机抽样的多阶段抽样，把被选中学生的所需时间分别除以其被选中概率后求和，再除以全国学生总数，无偏地估计全国平均值。只需被选中学校的名单，实地调查时可把访问限定在被选中的市町村以控制费用。若同一学校内所需时间相似，把调查人数分散到更多学校有时能提高精度。"
+        }
+      },
+      {
+        "kind": "reason",
+        "prompt": {
+          "ja": "新しい学習プログラムが試験の点数を上げるかを調べます。案1では、研究者は参加を割り当てず、生徒が希望に従って参加するかどうかを自分で決め、実際に参加した生徒と参加しなかった生徒の点数を比べます。案2は、4クラス（各20人）の各クラスで、くじにより10人をプログラムに、残り10人を従来の学習に割り当てて点数を比べます。プログラムの平均効果を推定するのに適しているのはどちらの案か、理由とともに答えなさい。",
+          "en": "We want to know whether a new study program raises test scores. In Plan 1, the researcher does not assign participation; students decide for themselves according to their wishes, and the scores of those who actually took part are compared with those who did not. Plan 2 uses 4 classes of 20 students; in each class, a lottery assigns 10 students to the program and 10 to the usual study, and scores are compared. Which plan is suitable for estimating the program's average effect, and why?",
+          "zh": "要调查一个新的学习项目能否提高考试分数。方案1中，研究者不分配是否参加，由学生按自己的意愿决定是否参加，比较实际参加的学生与未参加的学生的分数。方案2在4个班（各20人）中，每班用抽签把10人分到项目、其余10人分到原有学习方式，再比较分数。哪个方案适合估计项目的平均效果？请说明理由。"
+        },
+        "reasoning": [
+          {
+            "ja": "案1は、研究者が参加を割り当てず、生徒が自分で参加を決める観察研究です。たとえば参加を決める前からの学習意欲が、参加するかどうかと試験の点数の両方に影響する場合、この意欲は交絡要因になります。意欲の高い生徒ほど参加しやすければ、プログラムに効果がなくても参加群の点数が高くなり得るので、群の点数差だけではプログラムの効果を切り分けられません。",
+            "en": "Plan 1 is an observational study: the researcher does not assign participation, and students decide for themselves. If motivation that existed before the decision influences both whether a student joins and the test score, it is a confounder. If more motivated students tend to join, the participants' scores can be higher even with no program effect, so the score difference alone cannot isolate the program's effect.",
+            "zh": "方案1中研究者不分配参加与否，由学生自己决定，是观察研究。例如，若决定参加之前就已存在的学习积极性同时影响是否参加和考试分数，这种积极性就是混杂因素。若积极性高的学生更容易参加，即使项目没有效果，参加组的分数也可能更高，因此仅凭两组的分数差无法分离出项目的效果。"
+          },
+          {
+            "ja": "案2はくじで割り当てる実験です。同じクラスの各生徒が等しい確率でプログラムに割り付けられるので、本人の意欲が割り付け先を系統的に左右しなくなります。プログラムの群が処理群、従来の学習の群が対照群です。",
+            "en": "Plan 2 is an experiment with assignment by lottery. Each student in a class has the same probability of being assigned to the program, so a student's motivation no longer systematically determines the assignment. The program group is the treatment group and the usual-study group is the control group.",
+            "zh": "方案2是用抽签分配的实验。同一班的每个学生被分到项目的概率相等，所以学生本人的积极性不再系统地左右分配去向。项目组是处理组，原有学习方式组是对照组。"
+          },
+          {
+            "ja": "各群が40人いることは反復に当たり、偶然の差の大きさを見積もれます。また、各クラスで処理群の平均点から対照群の平均点を引いて差を求めます。担任や進度が同じクラスの両群の平均点を同じだけ上下させる場合、その分はこの差から消えます。これが局所管理です。各クラスは同じ20人で、実験に参加する80人のうち各クラスが占める割合は4分の1なので、4つの差の単純平均でこの80人についての平均効果を推定します。",
+            "en": "Having 40 students in each group is replication, so the size of chance differences can be estimated. In each class, we subtract the control group's mean score from the treatment group's mean score. If the teacher or pace raises or lowers both groups' means in a class by the same amount, that amount cancels out of this difference. This is local control. Each class has the same 20 students, so each is one quarter of the 80 participants, and the simple mean of the 4 differences estimates the average effect for these 80 students.",
+            "zh": "每组有40人相当于重复，可以估计偶然差异的大小。另外，在每个班内用处理组的平均分减去对照组的平均分求差。若班主任、进度使同一班两组的平均分升高或降低相同的量，这部分就从该差中消去。这就是局部控制。各班都是20人，在参加实验的80人中各占四分之一，因此用4个差的简单平均来估计这80人的平均效果。"
+          }
+        ],
+        "note": {
+          "ja": "平均効果の推定に適しているのは案2です。生徒が割り当てどおりに学習し、ほかの生徒への割り当てが本人の点数に影響せず、同じ方法で採点する場合、各クラスで処理群の平均点から対照群の平均点を引いた4つの差の単純平均で、実験に参加する80人についてのプログラムの平均効果を推定できます。効果があるかどうかの判断には、観測された差と偶然のばらつきの両方を用います。",
+          "en": "Plan 2 is suitable for estimating the average effect. If students study as assigned, other students' assignments do not affect a student's score, and scoring uses the same method, the simple mean of the 4 class differences (treatment-group mean minus control-group mean) estimates the program's average effect for the 80 participating students. Judging whether there is an effect uses both the observed difference and chance variation.",
+          "zh": "适合估计平均效果的是方案2。若学生按分配进行学习、其他学生的分配不影响本人的分数、并用相同方法评分，就可以用各班处理组平均分减去对照组平均分所得4个差的简单平均，估计项目对参加实验的80人的平均效果。判断是否有效果时，要同时使用观测到的差和偶然波动。"
+        }
+      }
+    ],
+    "mistakes": [],
+    "reviewedAt": "2026-12-07"
   },
   "sets/operations": {
     "sections": [
