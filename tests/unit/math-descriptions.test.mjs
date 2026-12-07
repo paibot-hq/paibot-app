@@ -12,6 +12,8 @@ for (const unit of MATH_CATALOG) for (const item of unit.items) {
     const entry = units[unit.id]?.items?.[item.id];
     assert.ok(entry?.summary?.trim(), `${locale}: ${unit.id}/${item.id} needs a summary`);
     assert.ok(entry?.description?.trim(), `${locale}: ${unit.id}/${item.id} needs a description`);
+    // Braces are ICU arguments to use-intl: e^{−λ} would make the page print the message key instead.
+    for (const text of [entry.summary, entry.description]) assert.ok(!/[{}]/.test(text ?? ''), `${locale}: ${unit.id}/${item.id} has a brace, which use-intl reads as an argument`);
     assert.ok(entry.summary.length <= 90, `${locale}: ${unit.id}/${item.id} summary is a single line (${entry.summary.length} characters)`);
     assert.ok(entry.description.length >= 10 && entry.description.length <= 600, `${locale}: ${unit.id}/${item.id} description length`);
   }
