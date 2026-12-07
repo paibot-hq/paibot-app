@@ -280,6 +280,161 @@
       ],
       "choices": ["1", "2", "3", "4"],
       "answerIndex": 1
+    },
+    {
+      "id": "inference-016",
+      "item": "sample-mean",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "18/sqrt(36)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある工場で作るボルトの重さは、母標準偏差 σ = 18 g の母集団とみなせます。この母集団から大きさ 36 の標本を無作為に取り出すとき、標本平均の標準偏差を求めなさい。",
+          "unit": "g"
+        },
+        "en": {
+          "prompt": "The weights of bolts made in a factory form a population with standard deviation σ = 18 g. A random sample of size 36 is taken from this population. Find the standard deviation of the sample mean.",
+          "unit": "g"
+        },
+        "zh": {
+          "prompt": "某工厂生产的螺栓重量可视为总体标准差 σ = 18 g 的总体。从该总体中随机抽取容量为 36 的样本，求样本平均数的标准差。",
+          "unit": "g"
+        }
+      },
+      "steps": [
+        "18/sqrt(36) = 18/6 = 3"
+      ],
+      "choices": ["3", "0.5", "9", "108"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-017",
+      "item": "sample-mean",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "25/sqrt(100)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある試験の得点は、母標準偏差 σ = 25 点の母集団とみなせます。この母集団から100人を無作為に選ぶとき（受験者は十分多く、独立に選ぶとみなす）、その100人の平均点（標本平均）の標準偏差を求めなさい。",
+          "unit": "点"
+        },
+        "en": {
+          "prompt": "The scores on a test form a population with standard deviation σ = 25 points. If 100 people are chosen at random from this population (large enough that the choices can be treated as independent), find the standard deviation of their mean score (the sample mean).",
+          "unit": "points"
+        },
+        "zh": {
+          "prompt": "某次考试的分数可视为总体标准差 σ = 25 分的总体。从该总体中随机选出 100 人（考生足够多，可视为独立抽取），求这 100 人平均分（样本平均数）的标准差。",
+          "unit": "分"
+        }
+      },
+      "steps": [
+        "25/sqrt(100) = 25/10 = 2.5"
+      ],
+      "choices": ["0.25", "6.25", "2.5", "250"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-018",
+      "item": "sample-mean",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "20^2/16",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "母標準偏差 σ = 20 の母集団から、大きさ 16 の標本を無作為に取り出します。標本平均の分散を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A random sample of size 16 is taken from a population with standard deviation σ = 20. Find the variance of the sample mean.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "从总体标准差 σ = 20 的总体中随机抽取容量为 16 的样本。求样本平均数的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "20^2/16 = 400/16 = 25"
+      ],
+      "choices": ["5", "25", "100", "6400"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-019",
+      "item": "sample-mean",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "sqrt(0.1*0.9/900)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある製品は、1個ずつ独立に 0.1 の確率で不良品になります（不良品の割合 p = 0.1）。この製品を900個無作為に取り出すとき、不良品の標本比率の標準偏差を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Each item of a product is defective with probability 0.1, independently of the others (p = 0.1). If 900 items are chosen at random, find the standard deviation of the sample proportion of defective items.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某产品每件相互独立地以 0.1 的概率为次品（次品率 p = 0.1）。随机抽取该产品 900 件，求次品的样本比率的标准差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "sqrt(0.1*0.9/900) = sqrt(0.09/900) = sqrt(0.0001) = 0.01"
+      ],
+      "choices": ["0.0001", "0.3", "9", "0.01"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-020",
+      "item": "sample-mean",
+      "setId": "1",
+      "position": 5,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "170",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある地域の成人の身長は、母平均 μ = 170 cm、母標準偏差 σ = 6 cm の母集団とみなせます。この母集団から36人を無作為に選ぶとき、標本平均の平均（期待値）を求めなさい。",
+          "unit": "cm"
+        },
+        "en": {
+          "prompt": "The heights of adults in a region form a population with mean μ = 170 cm and standard deviation σ = 6 cm. If 36 people are chosen at random from this population, find the mean (expected value) of the sample mean.",
+          "unit": "cm"
+        },
+        "zh": {
+          "prompt": "某地区成年人的身高可视为总体平均数 μ = 170 cm、总体标准差 σ = 6 cm 的总体。从该总体中随机选出 36 人，求样本平均数的平均数（期望值）。",
+          "unit": "cm"
+        }
+      },
+      "steps": [
+        "170 = 170"
+      ],
+      "choices": ["1", "6", "170", "6120"],
+      "answerIndex": 2
     }
   ]
 }

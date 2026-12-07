@@ -238,6 +238,9 @@
 | データと確率 | 分散と相関 / 分散・標準偏差 | ✅ | `statistics/variance` |
 | データと確率 | 分散と相関 / 相関係数 | ✅ | `statistics/correlation` |
 | データと確率 | 分散と相関 / 仮説検定の考え方 | ✅ | `statistics/hypothesis` |
+| データと確率 | 分散と相関 / 偏差値・変動係数 | ✅ | `statistics/standard-score` |
+| データと確率 | 分散と相関 / 回帰直線 | ✅ | `statistics/regression` |
+| データと確率 | 分散と相関 / 散布図と相関・因果 | ✅ | `statistics/causation` |
 | 集合と論理 | 集合 / 和集合・共通部分・補集合 | ✅ | `sets/operations` |
 | 集合と論理 | 集合 / ベン図と要素の個数 | ✅ | `sets/venn` |
 | 集合と論理 | 命題と論理 / 否定と対偶 | ✅ | `logic/negation` |
@@ -310,6 +313,8 @@
 | データと確率 | 確率分布 / 確率変数と期待値・分散 | ✅ | `distributions/random-variables` |
 | データと確率 | 確率分布 / 二項分布 | ✅ | `distributions/binomial` |
 | データと確率 | 確率分布 / 正規分布 | ✅ | `distributions/normal` |
+| データと確率 | 確率分布 / 二項分布の正規近似 | ✅ | `distributions/normal-approx` |
+| データと確率 | 統計的推定と検定 / 標本平均の分布 | ✅ | `inference/sample-mean` |
 | データと確率 | 統計的推定と検定 / 推定 | ✅ | `inference/estimation` |
 | データと確率 | 統計的推定と検定 / 検定 | ✅ | `inference/testing` |
 

@@ -7523,6 +7523,11 @@
               "title": "Normal distribution",
               "summary": "Learn properties and uses of the normal distribution.",
               "description": "This topic introduces the bell-shaped normal distribution, teaching standardization techniques and how to calculate probabilities using distribution tables. It is fundamental to statistical inference, standard scores, and experimental error analysis across sciences. Prior knowledge of continuous random variables, mean, and variance is essential."
+            },
+            "normal-approx": {
+              "title": "The normal approximation to the binomial",
+              "summary": "Approximate a binomial distribution by a normal one and standardize a value.",
+              "description": "When the number of trials n is large, the binomial distribution B(n, p) is close to the normal distribution with mean np and variance np(1 − p). Standardizing the result of many dice rolls or coin tosses this way shows how unusual it is, using a normal table. Binomial distributions and standardizing come first."
             }
           }
         },
@@ -8094,6 +8099,21 @@
               "title": "The idea of hypothesis testing",
               "summary": "Learn the logic and principles of hypothesis testing.",
               "description": "Learn hypothesis testing by evaluating the probability of observing results as extreme as or more extreme than the actual outcome under a null hypothesis. Unlike strict mathematical contradiction, probabilistic decisions inherently carry a risk of error. This statistical framework is widely applied in clinical trials and quality management."
+            },
+            "standard-score": {
+              "title": "Standard scores and the coefficient of variation",
+              "summary": "Find deviation values and the coefficient of variation from a mean and standard deviation.",
+              "description": "A deviation value rescales how many standard deviations a score lies from the mean onto a scale with mean 50 and standard deviation 10. The coefficient of variation, the standard deviation divided by the mean, compares the spread of groups measured in different units or sizes. It helps to know how to find a variance and standard deviation first."
+            },
+            "regression": {
+              "title": "The regression line",
+              "summary": "Find the slope of a regression line and a predicted value from covariance and variance.",
+              "description": "The regression line is the line that fits the points of a scatter plot best by least squares: its slope is the covariance divided by the variance of x, and it passes through the point of the means. It is used to predict a score from study time, or sales from temperature. Variance, covariance and the correlation coefficient come first."
+            },
+            "causation": {
+              "title": "Scatter plots, correlation and causation",
+              "summary": "Read correlation from a scatter plot and tell correlation from causation.",
+              "description": "Tell positive, negative and no correlation from how the points of a scatter plot lie, and match them with values of the correlation coefficient. Two quantities can be correlated only because a third, such as temperature, affects both (a spurious correlation), so correlation does not mean causation. An outlier can also change the coefficient a lot."
             }
           }
         },
@@ -8115,6 +8135,11 @@
               "title": "Hypothesis testing",
               "summary": "Learn hypothesis testing and significance levels.",
               "description": "You will learn how to set null and alternative hypotheses, calculate test statistics, and determine rejection using significance levels. This method is widely used in comparing product performance and determining scientific significance. Familiarity with the normal distribution and interval estimation will help you master this topic."
+            },
+            "sample-mean": {
+              "title": "The distribution of the sample mean",
+              "summary": "Find the mean and standard deviation of a sample mean and a sample proportion.",
+              "description": "For a sample of size n from a population with mean μ and standard deviation σ, the sample mean has mean μ and standard deviation σ/√n, so it gathers closer to μ as n grows. The standard deviation of a sample proportion, √(p(1 − p)/n), is found the same way. This is the ground for interval estimates and hypothesis tests."
             }
           }
         },
@@ -8289,7 +8314,9 @@
         "kenteiTitle": "Suken {level} range test",
         "count": "{count} problems",
         "setLabel": "{count} problems, easiest first",
-        "retry": "Try other problems"
+        "retry": "Try other problems",
+        "byToukei": "By Toukei Kentei grade",
+        "toukeiTitle": "Toukei Kentei {level} range test"
       },
       "placement": {
         "title": "Placement test",
@@ -8329,7 +8356,8 @@
         "empty": "No units match these filters.",
         "best": "Best {best}/{total}",
         "grade": "Filter by Japanese school year",
-        "kentei": "Filter by Suken grade"
+        "kentei": "Filter by Suken grade",
+        "toukei": "Filter by Toukei Kentei grade"
       },
       "formulaQuiz": {
         "calc": "Calculate.",
@@ -8657,6 +8685,14 @@
         },
         "note": "The grade ranges follow the association's guide and are approximate; as on each level's page, they include the school years below. This site is not affiliated with the Mathematics Certification Institute of Japan.",
         "official": "Official ranges"
+      },
+      "toukei": {
+        "levels": {
+          "3": "Grade 3",
+          "4": "Grade 4"
+        },
+        "note": "The grade ranges follow the official syllabus as a guide; grade 3 includes grade 4. Some topics (kinds and scales of data, experiments, time series) have no problems yet. This site is not affiliated with the Japan Statistical Society.",
+        "official": "Official syllabus"
       },
       "tiers": {
         "1": "Basic",

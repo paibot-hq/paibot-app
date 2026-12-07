@@ -270,6 +270,161 @@
       ],
       "choices": ["-2", "2", "1/2", "-1/2"],
       "answerIndex": 1
+    },
+    {
+      "id": "distributions-016",
+      "item": "normal-approx",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "400*(1/5)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "5つの選択肢のうち正解が1つだけの問題が400問あります。すべての問題ででたらめに1つを選ぶとき、正解する問題の数 X は二項分布にしたがいます。これを正規分布で近似するとき、その平均を求めなさい。",
+          "unit": "問"
+        },
+        "en": {
+          "prompt": "A test has 400 questions, each with 5 choices of which exactly one is correct. If you choose one answer at random for every question, the number of correct answers X follows a binomial distribution. When it is approximated by a normal distribution, find its mean.",
+          "unit": "questions"
+        },
+        "zh": {
+          "prompt": "一份试卷有400道题，每题有5个选项且只有1个正确。如果每道题都随机选一个答案，答对的题数 X 服从二项分布。用正态分布近似时，求其平均值。",
+          "unit": "道"
+        }
+      },
+      "steps": [
+        "400*(1/5) = 400/5 = 80"
+      ],
+      "choices": ["80", "64", "8", "320"],
+      "answerIndex": 0
+    },
+    {
+      "id": "distributions-017",
+      "item": "normal-approx",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "sqrt(900*(1/10)*(9/10))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "当たる確率が 1/10 のくじを、もとにもどしながら900回引きます。当たりが出る回数 X を正規分布で近似するとき、その標準偏差を求めなさい。",
+          "unit": "回"
+        },
+        "en": {
+          "prompt": "You draw a ticket from a lottery 900 times in all, putting the ticket back after each draw. Each draw wins with probability 1/10. When the number of wins X is approximated by a normal distribution, find its standard deviation.",
+          "unit": "times"
+        },
+        "zh": {
+          "prompt": "每次抽签中奖的概率为 1/10，每次抽完后放回，共抽900次。用正态分布近似中奖次数 X 时，求其标准差。",
+          "unit": "次"
+        }
+      },
+      "steps": [
+        "sqrt(900*(1/10)*(9/10)) = sqrt(81) = 9"
+      ],
+      "choices": ["81", "0.01", "9", "90"],
+      "answerIndex": 2
+    },
+    {
+      "id": "distributions-018",
+      "item": "normal-approx",
+      "setId": "1",
+      "position": 3,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(92 - 400*(1/5))/sqrt(400*(1/5)*(4/5))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "赤玉1個と白玉4個が入った袋から玉を1個取り出し、色を見てもとにもどすことを400回くり返したところ、赤玉が92回出ました。赤玉が出る回数を正規分布で近似するとき、92回を標準化した値 Z を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A bag contains 1 red ball and 4 white balls. You draw one ball, check its color, and put it back, repeating this 400 times. A red ball was drawn 92 times. Approximating the number of times a red ball is drawn by a normal distribution, find the standardized value Z of 92.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "袋中有1个红球和4个白球。从中取出1个球，看颜色后放回，重复400次，结果取出红球92次。用正态分布近似取出红球的次数时，求将92标准化后的值 Z。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(92 - 400*(1/5))/sqrt(400*(1/5)*(4/5)) = (92 - 80)/sqrt(64) = 12/8 = 1.5"
+      ],
+      "choices": ["3/16", "-28.5", "0.03", "1.5"],
+      "answerIndex": 3
+    },
+    {
+      "id": "distributions-019",
+      "item": "normal-approx",
+      "setId": "1",
+      "position": 4,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(23 - 180*(1/6))/sqrt(180*(1/6)*(5/6))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "正しく作られたさいころを180回投げたところ、6の目が23回出ました。6の目が出る回数を正規分布で近似するとき、23回を標準化した値 Z を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A fair die was rolled 180 times, and a 6 came up 23 times. Approximating the number of 6s by a normal distribution, find the standardized value Z of 23.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "将一枚均匀的骰子掷180次，出现6点23次。用正态分布近似出现6点的次数时，求将23标准化后的值 Z。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(23 - 180*(1/6))/sqrt(180*(1/6)*(5/6)) = (23 - 30)/sqrt(25) = -7/5 = -1.4"
+      ],
+      "choices": ["-7/25", "-25.4", "-1.4", "-7/180"],
+      "answerIndex": 2
+    },
+    {
+      "id": "distributions-020",
+      "item": "normal-approx",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(108 - 900*(1/10))/sqrt(900*(1/10)*(9/10))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある工場で作られる部品は、どの1個も、ほかとは独立に 1/10 の確率で不良品になります。900個の部品を調べたところ、不良品が108個ありました。不良品の個数を正規分布で近似するとき、108個を標準化した値 Z を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Each part made at a factory is defective with probability 1/10, independently of the others. Among 900 parts inspected, 108 were defective. Approximating the number of defective parts by a normal distribution, find the standardized value Z of 108.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某工厂生产的零件，每个零件是次品的概率为 1/10，且各零件相互独立。检查900个零件，发现次品108个。用正态分布近似次品个数时，求将108标准化后的值 Z。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(108 - 900*(1/10))/sqrt(900*(1/10)*(9/10)) = (108 - 90)/sqrt(81) = 18/9 = 2"
+      ],
+      "choices": ["2/9", "2", "-78", "1/50"],
+      "answerIndex": 1
     }
   ]
 }

@@ -6,7 +6,8 @@ import type { DynamicT } from '../lib/apps';
 import { MATH_STAGES } from '../lib/math-catalog';
 import { stageOfGrade } from '../lib/math-curriculum-jp';
 import { KENTEI_LOCALES, KENTEI_OFFICIAL_URL } from '../lib/math-kentei';
-import { getGradeCounts } from '../lib/math-problems.server';
+import { TOUKEI_LOCALES, TOUKEI_OFFICIAL_URL } from '../lib/math-toukei';
+import { getGradeCounts, getItemCounts } from '../lib/math-problems.server';
 import { PLACEMENT_SIZE } from '../lib/math-placement';
 import { MATH_TESTS, testSize, type TestDef } from '../lib/math-test';
 import styles from './math-tests.module.css';
@@ -16,8 +17,12 @@ import type { Route } from './+types/math-tests';
 // has enough published problems are offered.
 export const handle = { noindex: true };
 export async function loader() {
-  const counts = await getGradeCounts();
-  const offered = (test: TestDef) => test.parts.every(part => part.grades.reduce((sum, grade) => sum + (counts[grade]?.problems ?? 0), 0) >= part.size);
+  const [counts, itemCounts] = await Promise.all([getGradeCounts(), getItemCounts()]);
+  // A Suken level's extra items are a few beside its years, so only the years are counted; a 統計検定 level is items only.
+  const available = (part: TestDef['parts'][number]) => part.grades.length
+    ? part.grades.reduce((sum, grade) => sum + (counts[grade]?.problems ?? 0), 0)
+    : (part.extra ?? []).reduce((sum, item) => sum + (itemCounts[item] ?? 0), 0);
+  const offered = (test: TestDef) => test.parts.every(part => available(part) >= part.size);
   return { tests: MATH_TESTS.filter(offered).map(test => test.id) };
 }
 
@@ -29,6 +34,7 @@ export default function MathTests({ loaderData: { tests } }: Route.ComponentProp
   const offered = MATH_TESTS.filter(test => tests.includes(test.id));
   const grades = offered.filter(test => test.kind === 'grade');
   const levels = (KENTEI_LOCALES as readonly string[]).includes(locale) ? offered.filter(test => test.kind === 'kentei').reverse() : [];
+  const toukei = (TOUKEI_LOCALES as readonly string[]).includes(locale) ? offered.filter(test => test.kind === 'toukei').reverse() : [];
   const summaries = offered.filter(test => test.kind === 'summary');
   const chip = (test: TestDef, label: string) => <li key={test.id}><Link href={`/math/test/${test.id}`} className={styles.chip}>{label}</Link></li>;
   return <>
@@ -54,6 +60,11 @@ export default function MathTests({ loaderData: { tests } }: Route.ComponentProp
         <h2 id="math-test-kentei" className={styles.groupName}>{tt('byKentei')}</h2>
         <ul className={styles.chips}>{levels.map(test => chip(test, t(`kentei.levels.${test.key}`).replace(/（.*）/, '')))}</ul>
         <p className={styles.note}>{t('kentei.note')} <a href={KENTEI_OFFICIAL_URL} rel="noopener noreferrer" target="_blank">{t('kentei.official')}</a></p>
+      </section>}
+      {toukei.length > 0 && <section className={styles.group} aria-labelledby="math-test-toukei">
+        <h2 id="math-test-toukei" className={styles.groupName}>{tt('byToukei')}</h2>
+        <ul className={styles.chips}>{toukei.map(test => chip(test, t(`toukei.levels.${test.key}`)))}</ul>
+        <p className={styles.note}>{t('toukei.note')} <a href={TOUKEI_OFFICIAL_URL} rel="noopener noreferrer" target="_blank">{t('toukei.official')}</a></p>
       </section>}
       {summaries.length > 0 && <section className={styles.group} aria-labelledby="math-test-summaries">
         <h2 id="math-test-summaries" className={styles.groupName}>{tt('summary')}</h2>
