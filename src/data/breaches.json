@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-06",
+ "asOf": "2026-12-07",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
   {
@@ -134,6 +134,32 @@
    "origin": "attack"
   },
   {
+   "id": "iij-mailsaas",
+   "date": "2026-11-30",
+   "name": "IIJ(「ISP向けMailSaaSソリューション」、最大13事業者)",
+   "type": "leak",
+   "count": 309342,
+   "countNote": "最大309,342件(メールアドレスおよびメールパスワード情報、最大13事業者分。実際に取得された範囲と件数は調査中)",
+   "data": "メールアドレスおよびメールパスワード情報。IIJセキュアMXサービス等の法人向け、IIJmio等の個人向けでは被害は確認されていないとされる",
+   "cause": "11月19日に事業者から不審な利用記録の相談があり、11月26日に構成サーバ1台への不正アクセスの痕跡を確認、情報が外部から参照されたことを確認した(手口・原因は記載なし)",
+   "note": "公式ページに原因の記載はない。対象事業者がエンドユーザへパスワード変更を案内している。",
+   "verification": "official",
+   "checkedAt": "2026-12-07",
+   "sources": [
+    {
+     "name": "IIJ(プレスリリース 11月30日)",
+     "url": "https://www.iij.ad.jp/news/pressrelease/2026/1130.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月7日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/07/56982.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "nhk-culture-center-site",
    "date": "2026-11-29",
    "name": "NHK文化センター(ホームページ・受講者情報)",
@@ -216,6 +242,84 @@
     {
      "name": "ScanNetSecurity(12月4日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56974.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "gdo-credential-stuffing",
+   "date": "2026-11-25",
+   "name": "ゴルフダイジェスト・オンライン(会員サイトへのリスト型攻撃)",
+   "type": "leak",
+   "count": 1001,
+   "countNote": "1,001件(閲覧された可能性があるアカウント。調査で変更があれば再度知らせるとしている)",
+   "data": "メールアドレス・ログインID・氏名・ふりがな・性別・生年月日・住所・電話番号・携帯電話番号・世帯年収、「通常使うカード」の設定者はカード番号の先頭4桁と末尾4桁・有効期限・名義人",
+   "cause": "11月21日午前7時ごろに不正ログインを確認。リスト型アカウントハッキング(リスト型攻撃)の可能性が高いとされる",
+   "note": "10月16日公表の不正アクセス(golfdigest-online)とは別の事案。会員情報の変更履歴や不正な購入・予約は確認されていない。",
+   "verification": "official",
+   "checkedAt": "2026-12-07",
+   "sources": [
+    {
+     "name": "ゴルフダイジェスト・オンライン(お知らせ 11月25日)",
+     "url": "https://company.golfdigest.co.jp/brand/news/2026112501.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月7日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/07/56979.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "yamato-chatplus",
+   "date": "2026-11-25",
+   "name": "ヤマトホールディングス(委託先チャットプラスのチャットサービス)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数は未公表(外国語での各種依頼チャットの利用者の氏名・住所・電話番号が漏えいした可能性)",
+   "data": "「外国語での各種ご依頼を受け付けるチャット」の利用者の氏名・住所・電話番号。クレジットカード情報とパスワードはこのチャットでは取得・保有していないとされる",
+   "cause": "11月13日にチャットプラス社のチャットサービスの一部サーバーが第三者の不正アクセスを受けたことが判明(11月17日にチャットプラスから連絡があり、同日4種類のチャットの受付を停止)",
+   "note": "件数は公式ページに記載がなく、専門機関と連携して調査中。チャットの停止中は問い合わせフォームか電話で対応。2026年9月の「クロネコ代金後払いサービス」の件(yamato)とは別の事案。",
+   "verification": "official",
+   "checkedAt": "2026-12-07",
+   "sources": [
+    {
+     "name": "ヤマトホールディングス(お知らせ 11月25日)",
+     "url": "https://www.yamato-hd.co.jp/important/info_261125_1.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月7日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/07/56980.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mjs-mmap-firewall",
+   "date": "2026-11-24",
+   "name": "MJS M&Aパートナーズ(ミロク情報サービスの子会社、社内ネットワーク)",
+   "type": "leak",
+   "count": null,
+   "countNote": "M&Aの取引先情報が最大数千社(クライアント)分漏えいした可能性(件数は調査中)",
+   "data": "M&Aの検討・支援のために預かった取引先の情報(一部に個人情報)、顧客・取引先担当者の氏名・連絡先、従業員などの個人情報、役職員の認証情報の一部。要配慮個人情報・クレジットカード情報・口座パスワードは保有していないとされる",
+   "cause": "11月6日にファイアウォール機器に第三者が作成したとみられる不審な管理者アカウント等の設定を発見。侵入経路は調査中",
+   "note": "一部期間の記録が残っておらず、漏えいの可能性を否定できないとしている。11月12日に個人情報保護委員会へ速報。MJSグループの他社への影響は確認されていない。公式は mmap のページ(https://mmap.co.jp/news/news_20261124/)も同内容だが、読んだ時点で502だったため出典はMJSのページのみ。",
+   "verification": "official",
+   "checkedAt": "2026-12-07",
+   "sources": [
+    {
+     "name": "ミロク情報サービス(お知らせ 11月24日)",
+     "url": "https://www.mjs.co.jp/news/news_2026/2026112400/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月7日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/07/56983.html",
      "kind": "press"
     }
    ],
@@ -2496,7 +2600,7 @@
    "cause": "システムの管理者用アカウントの認証情報を不正に取得され、閲覧された(2026年1月29日〜9月17日)",
    "note": "新規アカウントの発行とアプリのダウンロードを制限した。",
    "verification": "reported",
-   "checkedAt": "2026-10-09",
+   "checkedAt": "2026-12-07",
    "sources": [
     {
      "name": "INTERNET Watch",
@@ -2504,8 +2608,8 @@
      "kind": "press"
     },
     {
-     "name": "coki",
-     "url": "https://coki.jp/article/column/94625/",
+     "name": "@IT(10月8日)",
+     "url": "https://atmarkit.itmedia.co.jp/ait/spv/2610/08/news033.html",
      "kind": "press"
     }
    ],
@@ -5292,11 +5396,6 @@
     {
      "name": "東洋経済オンライン",
      "url": "https://toyokeizai.net/articles/-/942211",
-     "kind": "press"
-    },
-    {
-     "name": "FPtrendy",
-     "url": "https://fptrendy.com/2026/04/24/toyota-insurers-secondment-info-management/",
      "kind": "press"
     }
    ],
