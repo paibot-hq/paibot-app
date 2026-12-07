@@ -4,7 +4,7 @@ import { createServer } from 'node:net';
 import { createServer as createHttpServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { overridePreviewVars } from './lib/preview-vars.mjs';
 
 // `wrangler dev`'s local routing simulates the Worker's configured custom
@@ -89,7 +89,7 @@ let output = '';
 worker.stdout.on('data', data => { output = (output + data).slice(-4000); });
 worker.stderr.on('data', data => { output = (output + data).slice(-4000); });
 
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 try {
   let ready = false;
   for (let n = 0; n < 60; n++) {

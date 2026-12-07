@@ -1,6 +1,6 @@
 // Needs: a running preview.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { bank } from '../../scripts/validate-quiz.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 
@@ -25,7 +25,7 @@ async function load(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => document.documentElement.dataset.theme);
 }
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 try {
   const page = await browser.newPage();
   await configureAccess(page, base);

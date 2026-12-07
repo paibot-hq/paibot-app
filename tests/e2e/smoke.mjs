@@ -1,6 +1,6 @@
 // Needs: a running preview.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 import { locales } from '../../src/i18n/routing.ts';
 import { pathLocales, publicPaths } from '../../src/lib/seo.ts';
@@ -18,7 +18,7 @@ const indexable = process.env.CHECK_SITE_INDEXABLE === 'true';
 const authMode = process.env.CHECK_AUTH_MODE ?? (base === 'https://paibot.app' ? 'google-only' : 'email');
 assert.ok(['google-only', 'email'].includes(authMode), 'CHECK_AUTH_MODE must be google-only or email');
 const authPaths = ['sign-in', 'sign-up', 'diary', 'profile', 'legal/commerce'];
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 try {
   // Parse the actual server response, without allowing hydration to repair it.
   const parser = await browser.newPage();

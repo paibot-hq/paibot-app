@@ -1,7 +1,7 @@
 // Needs: a Playwright browser (no server).
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 
 process.env.CF_ACCESS_CLIENT_ID = 'test-client-id';
@@ -34,7 +34,7 @@ try {
   await assert.rejects(appFetch(flaky.origin, '/', { method: 'POST' }), /fetch failed/, 'a POST is not repeated');
   await assert.rejects(appFetch(own.origin, '/start'), /outside its origin/);
   assert.equal(externalRequests.length, 0, 'Node fetch must stop before external hop');
-  browser = await chromium.launch();
+  browser = await launchBrowser();
   const page = await browser.newPage();
   await configureAccess(page, own.origin);
   await page.goto(`${own.origin}/start`);

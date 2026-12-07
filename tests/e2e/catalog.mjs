@@ -4,7 +4,7 @@
 // title, renders no untranslated message key, throws no uncaught error and fits
 // a phone screen. Tool-specific flows are in tools.mjs.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { configureAccess } from '../../scripts/lib/access.mjs';
 import { selectedTools } from './lib/selected-tools.mjs';
 
@@ -14,7 +14,7 @@ const tools = selectedTools();
 // A few tools are checked at the same time, each worker on a page of its own (3 by default, as in tools.mjs: the runners of a private repository
 // have two cores); CHECK_CONCURRENCY=1 checks them one by one.
 const concurrency = Math.max(1, Number(process.env.CHECK_CONCURRENCY ?? 3));
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 const errors = [];
 const timings = [];
 
