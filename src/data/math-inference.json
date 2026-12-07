@@ -435,6 +435,861 @@
       ],
       "choices": ["1", "6", "170", "6120"],
       "answerIndex": 2
+    },
+    {
+      "id": "inference-021",
+      "item": "chi-square-test",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "((8 - 10)^2 + (12 - 10)^2 + (9 - 10)^2 + (11 - 10)^2 + (14 - 10)^2 + (6 - 10)^2)/10",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "さいころを60回投げたところ、1から6の目がそれぞれ8回、12回、9回、11回、14回、6回出ました。どの目も同じ確率で出るとして適合度検定を行います。各目の期待度数を10回とするとき、χ²の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A die was rolled 60 times, and the faces 1 to 6 came up 8, 12, 9, 11, 14, and 6 times, respectively. We perform a goodness-of-fit test assuming every face is equally likely. With an expected frequency of 10 for each face, find the value of χ².",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "将一枚骰子掷了60次，1到6点分别出现了8次、12次、9次、11次、14次、6次。假设每个点数出现的概率相同，进行拟合优度检验。设每个点数的期望频数为10次，求χ²的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "((8 - 10)^2 + (12 - 10)^2 + (9 - 10)^2 + (11 - 10)^2 + (14 - 10)^2 + (6 - 10)^2)/10 = (4 + 4 + 1 + 1 + 16 + 16)/10 = 42/10 = 4.2"
+      ],
+      "choices": ["4.2", "1.4", "42", "7"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-022",
+      "item": "chi-square-test",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(99 - 90)^2/90 + (24 - 30)^2/30 + (27 - 30)^2/30 + (10 - 10)^2/10",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある植物の種を160個育てたところ、形質A、B、C、Dを示した株がそれぞれ99株、24株、27株、10株でした。理論上の比は 9 : 3 : 3 : 1 なので、期待度数はそれぞれ90株、30株、30株、10株です。適合度検定のχ²の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "When 160 seeds of a plant were grown, four traits A, B, C, and D appeared in 99, 24, 27, and 10 plants, respectively. The theoretical ratio is 9 : 3 : 3 : 1, so the expected frequencies are 90, 30, 30, and 10. Find the value of χ² for the goodness-of-fit test.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "培育了某种植物的160粒种子，表现出A、B、C、D四种性状的植株分别为99株、24株、27株、10株。理论比为 9 : 3 : 3 : 1，因此期望频数分别为90株、30株、30株、10株。求拟合优度检验的χ²的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(99 - 90)^2/90 + (24 - 30)^2/30 + (27 - 30)^2/30 + (10 - 10)^2/10 = 81/90 + 36/30 + 9/30 + 0/10 = 0.9 + 1.2 + 0.3 + 0 = 2.4"
+      ],
+      "choices": ["0.4", "3.6", "2.4", "1.2"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-023",
+      "item": "chi-square-test",
+      "setId": "1",
+      "position": 3,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "180 * 120 / 300",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "300人に新しい制度への賛否を調査し、2×2の分割表にまとめました。賛成した人は全体で180人、A地区に住む人は全体で120人でした。独立性の検定を行うとき、「A地区に住み、賛成した人」のセルの期待度数を求めなさい。",
+          "unit": "人"
+        },
+        "en": {
+          "prompt": "300 people were surveyed about whether they support a new policy, and the results were summarized in a 2×2 contingency table. In total, 180 people supported it, and 120 people lived in District A. For a test of independence, find the expected frequency of the cell \"lives in District A and supports the policy\".",
+          "unit": "people"
+        },
+        "zh": {
+          "prompt": "对300人调查了是否赞成一项新制度，并将结果整理成2×2列联表。赞成的人共有180人，住在A区的人共有120人。进行独立性检验时，求“住在A区且赞成”这一格的期望频数。",
+          "unit": "人"
+        }
+      },
+      "steps": [
+        "180 * 120 / 300 = 21600/300 = 72"
+      ],
+      "choices": ["60", "72", "108", "90"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-024",
+      "item": "chi-square-test",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(66 - 60)^2/60 + (34 - 40)^2/40 + (54 - 60)^2/60 + (46 - 40)^2/40",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "中学生100人と高校生100人を対象に、ある部活動に入っているかを調べました。入っている人は中学生66人、高校生54人で、入っていない人は中学生34人、高校生46人でした。期待度数は「入っている」が各60人、「入っていない」が各40人です。独立性の検定のχ²の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "100 junior high students and 100 high school students were asked whether they belong to a certain club. 66 junior high students and 54 high school students belong, while 34 junior high students and 46 high school students do not. The expected frequencies are 60 each for \"belong\" and 40 each for \"do not belong\". Find the value of χ² for the test of independence.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "调查了初中生100人和高中生100人是否参加某个社团。参加的有初中生66人、高中生54人，不参加的有初中生34人、高中生46人。“参加”的期望频数各为60人，“不参加”的期望频数各为40人。求独立性检验的χ²的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(66 - 60)^2/60 + (34 - 40)^2/40 + (54 - 60)^2/60 + (46 - 40)^2/40 = 36/60 + 36/40 + 36/60 + 36/40 = 0.6 + 0.9 + 0.6 + 0.9 = 3"
+      ],
+      "choices": ["0.5", "1.5", "6", "3"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-025",
+      "item": "chi-square-test",
+      "setId": "1",
+      "position": 5,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(3 - 1) * (5 - 1)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "年代（3つの区分）と5つの選択肢のうち最も好きなもの（5つの区分）の関係を調べるため、3行5列の分割表を作り、独立性の検定を行います。χ²分布の自由度を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To study the relationship between age group (3 categories) and a favorite choice among 5 options (5 categories), a contingency table with 3 rows and 5 columns is made and a test of independence is performed. Find the degrees of freedom of the χ² distribution.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了研究年龄段（3个类别）与5个选项中最喜欢的选项（5个类别）之间的关系，制作了3行5列的列联表并进行独立性检验。求χ²分布的自由度。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(3 - 1) * (5 - 1) = 2 * 4 = 8"
+      ],
+      "choices": ["14", "15", "8", "7"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-026",
+      "item": "test-errors",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "あるコインが表の出やすいコインかどうかを調べるため、コインを100回投げたところ、表が60回出た。帰無仮説を「表の出る確率は0.5である」、対立仮説を「表の出る確率は0.5より大きい」として片側検定を行うと、p 値は約0.03であった。\nこの p 値 0.03 の意味として正しいものを選びなさい。",
+          "options": [
+            "帰無仮説「表の出る確率は0.5である」が正しい確率が0.03である。",
+            "対立仮説「表の出る確率は0.5より大きい」が正しい確率が0.97である。",
+            "帰無仮説が正しいと仮定したとき、表が60回以上出る確率が約0.03である。",
+            "表が60回出たという結果が偶然によって生じた確率が0.03であり、コインは表が出やすいと証明された。"
+          ],
+          "explanation": "p 値は、帰無仮説が正しいと仮定したときに、観測された値と同じかそれ以上に極端な値が出る確率である。帰無仮説や対立仮説そのものが正しい確率ではなく、また仮説を証明するものでもない。"
+        },
+        "en": {
+          "prompt": "To check whether a coin tends to land heads, it was tossed 100 times and landed heads 60 times. A one-sided test was carried out with the null hypothesis \"the probability of heads is 0.5\" and the alternative hypothesis \"the probability of heads is greater than 0.5\". The p-value was about 0.03.\nChoose the correct interpretation of this p-value of 0.03.",
+          "options": [
+            "The probability that the null hypothesis \"the probability of heads is 0.5\" is true is 0.03.",
+            "The probability that the alternative hypothesis \"the probability of heads is greater than 0.5\" is true is 0.97.",
+            "Assuming the null hypothesis is true, the probability of getting 60 or more heads is about 0.03.",
+            "The probability that the result of 60 heads occurred by chance is 0.03, so it is proven that the coin tends to land heads."
+          ],
+          "explanation": "The p-value is the probability, assuming the null hypothesis is true, of obtaining a value as extreme as or more extreme than the observed value. It is not the probability that the null or alternative hypothesis is true, and it does not prove a hypothesis."
+        },
+        "zh": {
+          "prompt": "为了调查一枚硬币是否容易出现正面，将硬币抛掷100次，出现正面60次。以原假设\"出现正面的概率为0.5\"、备择假设\"出现正面的概率大于0.5\"进行单侧检验，得到 p 值约为0.03。\n请选出对这个 p 值 0.03 的正确解释。",
+          "options": [
+            "原假设\"出现正面的概率为0.5\"为真的概率是0.03。",
+            "备择假设\"出现正面的概率大于0.5\"为真的概率是0.97。",
+            "在原假设成立的条件下，正面出现至少60次的概率约为0.03。",
+            "出现60次正面这一结果由偶然产生的概率是0.03，因此证明了这枚硬币容易出现正面。"
+          ],
+          "explanation": "p 值是在假设原假设为真的条件下，得到与观测值同样极端或更极端的值的概率。它不是原假设或备择假设为真的概率，也不能证明某个假设。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-027",
+      "item": "test-errors",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "これまでの薬を使った患者の最高血圧の平均は140であることがわかっている。新しい薬を使うと最高血圧の平均 μ が140より下がるかどうかを調べたい。\nこのときの帰無仮説と対立仮説の立て方として最も適切なものを選びなさい。",
+          "options": [
+            "帰無仮説 μ = 140、対立仮説 μ < 140",
+            "帰無仮説 μ < 140、対立仮説 μ = 140",
+            "帰無仮説 μ = 140、対立仮説 μ > 140",
+            "帰無仮説 μ ≠ 140、対立仮説 μ = 140"
+          ],
+          "explanation": "帰無仮説には「効果がない（μ = 140）」という否定したい仮説を、対立仮説には示したい「平均が下がる（μ < 140）」を置く。下がる方向だけを調べたいので、左側の片側検定になる。"
+        },
+        "en": {
+          "prompt": "It is known that the mean systolic blood pressure of patients using the previous drug is 140. We want to investigate whether the mean systolic blood pressure μ falls below 140 when a new drug is used.\nChoose the most appropriate null hypothesis and alternative hypothesis.",
+          "options": [
+            "Null hypothesis μ = 140, alternative hypothesis μ < 140",
+            "Null hypothesis μ < 140, alternative hypothesis μ = 140",
+            "Null hypothesis μ = 140, alternative hypothesis μ > 140",
+            "Null hypothesis μ ≠ 140, alternative hypothesis μ = 140"
+          ],
+          "explanation": "The null hypothesis is the claim we want to reject, \"no effect (μ = 140)\", and the alternative hypothesis is what we want to show, \"the mean decreases (μ < 140)\". Since only the decreasing direction matters, this is a left-tailed one-sided test."
+        },
+        "zh": {
+          "prompt": "已知使用以往药物的患者收缩压的平均值为140。现在想调查使用新药后收缩压的平均值 μ 是否低于140。\n请选出最恰当的原假设与备择假设。",
+          "options": [
+            "原假设 μ = 140，备择假设 μ < 140",
+            "原假设 μ < 140，备择假设 μ = 140",
+            "原假设 μ = 140，备择假设 μ > 140",
+            "原假设 μ ≠ 140，备择假设 μ = 140"
+          ],
+          "explanation": "原假设应设为想要否定的\"没有效果（μ = 140）\"，备择假设设为想要说明的\"平均值下降（μ < 140）\"。由于只关心下降的方向，所以是左侧单侧检验。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-028",
+      "item": "test-errors",
+      "setId": "1",
+      "position": 3,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "ある工場で、製品の不良率 p について、帰無仮説「p = 0.05」、対立仮説「p > 0.05」として、有意水準5%で仮説検定を行う。\n第2種の過誤について述べた文として正しいものを選びなさい。",
+          "options": [
+            "実際には不良率が0.05であるのに、帰無仮説を棄却してしまう誤りである。",
+            "第2種の過誤が起こる確率は、有意水準と同じ0.05である。",
+            "第2種の過誤が起こる確率は、検出力と同じ値である。",
+            "実際には不良率が0.05より大きいのに、帰無仮説を棄却しない誤りである。"
+          ],
+          "explanation": "第2種の過誤は、帰無仮説が誤っているのに棄却しない誤りである。正しい帰無仮説を棄却するのは第1種の過誤で、その確率が有意水準にあたり、検出力は1 −（第2種の過誤の確率）である。"
+        },
+        "en": {
+          "prompt": "At a factory, a hypothesis test about the defect rate p of a product is carried out at the 5% significance level, with the null hypothesis \"p = 0.05\" and the alternative hypothesis \"p > 0.05\".\nChoose the correct statement about a Type II error.",
+          "options": [
+            "It is the error of rejecting the null hypothesis when the defect rate is actually 0.05.",
+            "The probability of a Type II error is 0.05, the same as the significance level.",
+            "The probability of a Type II error is equal to the power.",
+            "It is the error of not rejecting the null hypothesis when the defect rate is actually greater than 0.05."
+          ],
+          "explanation": "A Type II error is failing to reject a null hypothesis that is false. Rejecting a true null hypothesis is a Type I error, whose probability is the significance level, and the power equals 1 − (probability of a Type II error)."
+        },
+        "zh": {
+          "prompt": "某工厂对产品的次品率 p 进行假设检验，原假设为\"p = 0.05\"，备择假设为\"p > 0.05\"，显著性水平为5%。\n请选出关于第二类错误的正确说法。",
+          "options": [
+            "实际次品率是0.05，却拒绝了原假设的错误。",
+            "犯第二类错误的概率与显著性水平相同，为0.05。",
+            "犯第二类错误的概率与检验功效的值相同。",
+            "实际次品率大于0.05，却没有拒绝原假设的错误。"
+          ],
+          "explanation": "第二类错误是原假设错误时却没有拒绝它的错误。拒绝正确的原假设属于第一类错误，其概率对应显著性水平；检验功效等于1 −（犯第二类错误的概率）。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-029",
+      "item": "test-errors",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "ある学習法によってテストの平均点が上がるかどうかを調べるため、帰無仮説「平均点は変わらない」、対立仮説「平均点が上がる」として、有意水準5%で仮説検定を行った。その結果、p 値は0.12であった。\nこの結果の解釈として正しいものを選びなさい。",
+          "options": [
+            "p 値が有意水準より大きいので、帰無仮説を棄却し、平均点が上がったと判断する。",
+            "帰無仮説は棄却できないが、それは平均点が変わらないことが証明されたという意味ではない。",
+            "帰無仮説を棄却できないので、平均点が変わらないことが証明された。",
+            "帰無仮説が正しい確率は1 − 0.12 = 0.88 なので、平均点はほぼ変わらないといえる。"
+          ],
+          "explanation": "p 値0.12は有意水準0.05より大きいので、帰無仮説は棄却できない。しかし「棄却できない」は帰無仮説を否定する十分な証拠がないというだけで、帰無仮説が正しいと証明されたわけではない。"
+        },
+        "en": {
+          "prompt": "To investigate whether a study method raises the mean test score, a hypothesis test was carried out at the 5% significance level, with the null hypothesis \"the mean score does not change\" and the alternative hypothesis \"the mean score increases\". The resulting p-value was 0.12.\nChoose the correct interpretation of this result.",
+          "options": [
+            "Since the p-value is greater than the significance level, we reject the null hypothesis and conclude that the mean score increased.",
+            "The null hypothesis cannot be rejected, but this does not mean it has been proven that the mean score does not change.",
+            "Since the null hypothesis cannot be rejected, it has been proven that the mean score does not change.",
+            "The probability that the null hypothesis is true is 1 − 0.12 = 0.88, so we can say the mean score hardly changes."
+          ],
+          "explanation": "Since the p-value 0.12 is greater than the significance level 0.05, the null hypothesis cannot be rejected. However, \"cannot be rejected\" only means there is not enough evidence against the null hypothesis; it does not prove that the null hypothesis is true."
+        },
+        "zh": {
+          "prompt": "为了调查某种学习方法能否提高测验的平均分，以原假设\"平均分不变\"、备择假设\"平均分提高\"，在显著性水平5%下进行了假设检验，得到 p 值为0.12。\n请选出对这一结果的正确解释。",
+          "options": [
+            "因为 p 值大于显著性水平，所以拒绝原假设，判断平均分提高了。",
+            "不能拒绝原假设，但这并不意味着证明了平均分不变。",
+            "因为不能拒绝原假设，所以证明了平均分不变。",
+            "原假设为真的概率是1 − 0.12 = 0.88，所以可以说平均分几乎不变。"
+          ],
+          "explanation": "p 值0.12大于显著性水平0.05，所以不能拒绝原假设。但\"不能拒绝\"只表示没有足够的证据否定原假设，并不表示证明了原假设为真。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-030",
+      "item": "test-errors",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "母平均 μ について、帰無仮説「μ = 50」、対立仮説「μ > 50」として、分散既知の正規母集団からの標本平均を用いた片側z検定を行う。実際には μ = 52 であるとする。\n検出力（対立仮説が正しいときに帰無仮説を棄却する確率）について述べた文として正しいものを選びなさい。",
+          "options": [
+            "有意水準を5%のままにして標本の大きさを大きくすると、第1種の過誤の確率が大きくなる。",
+            "標本の大きさを変えずに有意水準を5%から1%に下げると、検出力は大きくなる。",
+            "有意水準を5%のままにして標本の大きさを大きくすると、検出力は大きくなる。",
+            "検出力は、1 −（有意水準）で求められる。"
+          ],
+          "explanation": "有意水準を固定したまま標本の大きさを大きくすると、標本平均のばらつきが小さくなり、μ = 52 のときに帰無仮説を棄却しやすくなるので検出力は大きくなる。第1種の過誤の確率は有意水準のまま変わらず、有意水準を下げると検出力は小さくなり、検出力は1 −（第2種の過誤の確率）である。"
+        },
+        "en": {
+          "prompt": "For a population mean μ, a one-sided z-test using the sample mean from a normal population with known variance is carried out with the null hypothesis \"μ = 50\" and the alternative hypothesis \"μ > 50\". Suppose that actually μ = 52.\nChoose the correct statement about the power (the probability of rejecting the null hypothesis when the alternative hypothesis is true).",
+          "options": [
+            "If the sample size is increased while the significance level stays at 5%, the probability of a Type I error increases.",
+            "If the significance level is lowered from 5% to 1% without changing the sample size, the power increases.",
+            "If the sample size is increased while the significance level stays at 5%, the power increases.",
+            "The power is equal to 1 minus the significance level."
+          ],
+          "explanation": "If the sample size is increased with the significance level fixed, the spread of the sample mean becomes smaller, so the null hypothesis is more easily rejected when μ = 52, and the power increases. The probability of a Type I error stays equal to the significance level, lowering the significance level decreases the power, and the power is 1 − (probability of a Type II error)."
+        },
+        "zh": {
+          "prompt": "关于总体均值 μ，以原假设\"μ = 50\"、备择假设\"μ > 50\"，用来自方差已知的正态总体的样本均值进行单侧z检验。假设实际上 μ = 52。\n请选出关于检验功效（备择假设为真时拒绝原假设的概率）的正确说法。",
+          "options": [
+            "显著性水平保持5%不变而增大样本容量，犯第一类错误的概率会变大。",
+            "样本容量不变而把显著性水平从5%降到1%，检验功效会变大。",
+            "显著性水平保持5%不变而增大样本容量，检验功效会变大。",
+            "检验功效可以用1 −（显著性水平）求得。"
+          ],
+          "explanation": "在显著性水平固定的情况下增大样本容量，样本均值的波动变小，当 μ = 52 时更容易拒绝原假设，所以检验功效变大。犯第一类错误的概率仍等于显著性水平不变，降低显著性水平会使检验功效变小，而检验功效等于1 −（犯第二类错误的概率）。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-031",
+      "item": "t-test",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(53 - 50)/(8/sqrt(16))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある部品の長さの母平均は50 mmとされている。新しい機械で作った部品16個を無作為に選んで測ると、標本平均は53 mm、標本標準偏差（不偏分散の平方根）は8 mmであった。母集団は正規分布に従うとする。帰無仮説「母平均は50 mm」のもとで、検定統計量 t の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The population mean length of a part is said to be 50 mm. A random sample of 16 parts made by a new machine has a sample mean of 53 mm and a sample standard deviation (square root of the unbiased variance) of 8 mm. Assume a normal population. Under the null hypothesis that the population mean is 50 mm, find the value of the test statistic t.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某零件长度的总体均值据称为50 mm。从新机器生产的零件中随机抽取16个，样本均值为53 mm，样本标准差（无偏方差的平方根）为8 mm。设总体服从正态分布。在原假设“总体均值为50 mm”下，求检验统计量 t 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(53 - 50)/(8/sqrt(16)) = 3/(8/4) = 3/2 = 1.5"
+      ],
+      "choices": ["1.5", "6", "0.375", "0.75"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-032",
+      "item": "t-test",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(118 - 120)/(5/sqrt(25))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある飲料は1本あたり120 mLと表示されている。無作為に25本を選んで測ると、標本平均は118 mL、標本標準偏差（不偏分散の平方根）は5 mLであった。母集団は正規分布に従うとする。帰無仮説「実際の内容量の母平均は120 mL」のもとで、検定統計量 t の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A drink is labeled as containing 120 mL per bottle. A random sample of 25 bottles has a sample mean of 118 mL and a sample standard deviation (square root of the unbiased variance) of 5 mL. Assume a normal population. Under the null hypothesis that the population mean of the actual volume is 120 mL, find the value of the test statistic t.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某饮料标示每瓶容量为120 mL。随机抽取25瓶测量，样本均值为118 mL，样本标准差（无偏方差的平方根）为5 mL。设总体服从正态分布。在原假设“实际容量的总体均值为120 mL”下，求检验统计量 t 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(118 - 120)/(5/sqrt(25)) = -2/(5/5) = -2/1 = -2"
+      ],
+      "choices": ["-10", "-2", "2", "-0.4"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-033",
+      "item": "t-test",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(72.4 - 70)/(9/sqrt(36))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるテストの得点の母平均はこれまで70点であった。新しい教材で学んだ生徒36人を無作為に選ぶと、得点の標本平均は72.4点、標本標準偏差（不偏分散の平方根）は9点であった。母集団は正規分布に従うとする。帰無仮説「母平均は70点」のもとで、検定統計量 t の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The population mean score on a test has been 70 points. A random sample of 36 students who used new materials has a sample mean of 72.4 points and a sample standard deviation (square root of the unbiased variance) of 9 points. Assume a normal population. Under the null hypothesis that the population mean is 70, find the value of the test statistic t.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某考试成绩的总体均值以往为70分。随机抽取36名使用新教材的学生，成绩样本均值为72.4分，样本标准差（无偏方差的平方根）为9分。设总体服从正态分布。在原假设“总体均值为70分”下，求检验统计量 t 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(72.4 - 70)/(9/sqrt(36)) = 2.4/(9/6) = 2.4/1.5 = 1.6"
+      ],
+      "choices": ["9.6", "0.4", "-1.6", "1.6"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-034",
+      "item": "t-test",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "50 - 2.131*8/sqrt(16)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "鶏卵を無作為に16個選んで重さを量ると、標本平均は50 g、標本標準偏差（不偏分散の平方根）は8 gであった。母集団は正規分布に従うとする。母平均の95%信頼区間の下限を求めなさい。自由度15の t 分布の上側2.5%点は2.131、自由度16では2.120とする。",
+          "unit": "g"
+        },
+        "en": {
+          "prompt": "A random sample of 16 hen eggs has a sample mean weight of 50 g and a sample standard deviation (square root of the unbiased variance) of 8 g. Assume a normal population. Find the lower limit of the 95% confidence interval for the population mean. The upper 2.5% point of the t distribution is 2.131 for 15 degrees of freedom and 2.120 for 16.",
+          "unit": "g"
+        },
+        "zh": {
+          "prompt": "随机抽取16个鸡蛋称重，样本均值为50 g，样本标准差（无偏方差的平方根）为8 g。设总体服从正态分布。求总体均值的95%置信区间的下限。自由度为15的 t 分布上侧2.5%点为2.131，自由度为16时为2.120。",
+          "unit": "g"
+        }
+      },
+      "steps": [
+        "50 - 2.131*8/sqrt(16) = 50 - 2.131*2 = 50 - 4.262 = 45.738"
+      ],
+      "choices": ["46.08", "45.76", "45.738", "48.9345"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-035",
+      "item": "t-test",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "30.5 + 2.064*10/sqrt(25)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある駅で電車を待つ利用者25人を無作為に選んで電車の待ち時間を調べると、標本平均は30.5秒、標本標準偏差（不偏分散の平方根）は10秒であった。母集団は正規分布に従うとする。母平均の95%信頼区間の上限を求めなさい。自由度24の t 分布の上側2.5%点は2.064、自由度25では2.060とする。",
+          "unit": "秒"
+        },
+        "en": {
+          "prompt": "For 25 random people waiting for a train at a station, the wait has a sample mean of 30.5 s and a sample SD (square root of the unbiased variance) of 10 s. Assume a normal population. Find the upper limit of the 95% confidence interval for the population mean. The upper 2.5% point of the t distribution is 2.064 for 24 degrees of freedom and 2.060 for 25.",
+          "unit": "seconds"
+        },
+        "zh": {
+          "prompt": "随机抽取某车站候车的25名利用者调查等车时间，样本均值为30.5秒，样本标准差（无偏方差的平方根）为10秒。设总体服从正态分布。求总体均值的95%置信区间的上限。自由度为24的 t 分布上侧2.5%点为2.064，自由度为25时为2.060。",
+          "unit": "秒"
+        }
+      },
+      "steps": [
+        "30.5 + 2.064*10/sqrt(25) = 30.5 + 2.064*2 = 30.5 + 4.128 = 34.628"
+      ],
+      "choices": ["34.42", "34.628", "31.3256", "34.62"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-036",
+      "item": "variance-test",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(10 - 1) * 16 / 12",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある部品の長さは正規分布に従い、母分散は12とされている。大きさ10の標本をとると、不偏分散は16であった。帰無仮説「母分散は12」を検定するときの検定統計量 χ² の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The length of a part is normally distributed with a claimed population variance of 12. A sample of size 10 has unbiased variance 16. Find the value of the test statistic χ² for testing the null hypothesis that the population variance is 12.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某零件的长度服从正态分布，总体方差被认为是12。抽取容量为10的样本，无偏方差为16。检验原假设“总体方差为12”时，求检验统计量 χ² 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(10 - 1) * 16 / 12 = 9 * 16 / 12 = 144/12 = 12"
+      ],
+      "choices": ["12", "40/3", "3", "27/4"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-037",
+      "item": "variance-test",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(16 - 1) * 25 / 20",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある製品の重さは正規分布に従い、母分散は20とされている。大きさ16の標本をとると、不偏分散は25であった。帰無仮説「母分散は20」を検定するときの検定統計量 χ² の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The weight of a product is normally distributed with a claimed population variance of 20. A sample of size 16 has unbiased variance 25. Find the value of the test statistic χ² for testing the null hypothesis that the population variance is 20.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某产品的重量服从正态分布，总体方差被认为是20。抽取容量为16的样本，无偏方差为25。检验原假设“总体方差为20”时，求检验统计量 χ² 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(16 - 1) * 25 / 20 = 15 * 25 / 20 = 375/20 = 18.75"
+      ],
+      "choices": ["20", "3.75", "18.75", "12"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-038",
+      "item": "variance-test",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(21 - 1) * 6 / 2^2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある機械で作る部品の内径は正規分布に従い、母標準偏差は2とされている。大きさ21の標本をとると、不偏分散は6であった。帰無仮説「母標準偏差は2」を検定するときの検定統計量 χ² の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The inner diameter of parts made by a machine is normally distributed with a claimed population standard deviation of 2. A sample of size 21 has unbiased variance 6. Find the value of the test statistic χ² for testing the null hypothesis that the population standard deviation is 2.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某机器生产的零件内径服从正态分布，总体标准差被认为是2。抽取容量为21的样本，无偏方差为6。检验原假设“总体标准差为2”时，求检验统计量 χ² 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(21 - 1) * 6 / 2^2 = 20 * 6 / 4 = 120/4 = 30"
+      ],
+      "choices": ["31.5", "40/3", "60", "30"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-039",
+      "item": "variance-test",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(10 - 1) * 6.34 / 19.02",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "正規母集団から大きさ10の標本をとると、不偏分散は6.34であった。自由度9の χ² 分布の上側2.5%点は19.02、下側2.5%点は2.70である。母分散の95%信頼区間の下限を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A sample of size 10 from a normal population has unbiased variance 6.34. For the χ² distribution with 9 degrees of freedom, the upper 2.5% point is 19.02 and the lower 2.5% point is 2.70. Find the lower limit of the 95% confidence interval for the population variance.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "从正态总体中抽取容量为10的样本，无偏方差为6.34。自由度为9的 χ² 分布的上侧2.5%点为19.02，下侧2.5%点为2.70。求总体方差的95%置信区间的下限。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(10 - 1) * 6.34 / 19.02 = 57.06/19.02 = 3"
+      ],
+      "choices": ["10/3", "3", "317/15", "1/3"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-040",
+      "item": "variance-test",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(16 - 1) * 12.52 / 6.26",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "正規母集団から大きさ16の標本をとると、不偏分散は12.52であった。自由度15の χ² 分布の上側2.5%点は27.49、下側2.5%点は6.26である。母分散の95%信頼区間の上限を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A sample of size 16 from a normal population has unbiased variance 12.52. For the χ² distribution with 15 degrees of freedom, the upper 2.5% point is 27.49 and the lower 2.5% point is 6.26. Find the upper limit of the 95% confidence interval for the population variance.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "从正态总体中抽取容量为16的样本，无偏方差为12.52。自由度为15的 χ² 分布的上侧2.5%点为27.49，下侧2.5%点为6.26。求总体方差的95%置信区间的上限。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(16 - 1) * 12.52 / 6.26 = 187.8/6.26 = 30"
+      ],
+      "choices": ["32", "18780/2749", "30", "2"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-041",
+      "item": "two-sample",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(52.5 - 51)/sqrt(68/400 + 32/400)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "工場Aと工場Bで作る部品の長さを比べる。Aから400個を取り出すと平均52.5mm、Bから400個を取り出すと平均51mmであった（2つの標本は独立）。母分散はAが68、Bが32とわかっている。母平均に差がないという帰無仮説のもとで、検定統計量 z の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Part lengths from factories A and B are compared. A sample of 400 parts from A has mean 52.5 mm, and a sample of 400 from B has mean 51 mm (the samples are independent). The population variances are known: 68 for A and 32 for B. Under the null hypothesis of equal population means, find the test statistic z.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "比较工厂A和工厂B生产的零件长度。从A抽取400个，平均值为52.5mm；从B抽取400个，平均值为51mm（两个样本相互独立）。已知总体方差A为68，B为32。在总体均值无差异的原假设下，求检验统计量 z 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(52.5 - 51)/sqrt(68/400 + 32/400) = 1.5/sqrt(0.25) = 1.5/0.5 = 3"
+      ],
+      "choices": ["5", "3", "6", "0.75"],
+      "answerIndex": 1
+    },
+    {
+      "id": "inference-042",
+      "item": "two-sample",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(71.2 - 70)/sqrt(82/400 + 9/200)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "2つの地区で同じテストを行った。X地区の400人の平均点は71.2点、Y地区の200人の平均点は70点であった（2つの標本は独立）。母分散はX地区が82、Y地区が9とわかっている。母平均に差がないという帰無仮説のもとで、検定統計量 z の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The same test was given in two districts. In district X, 400 students averaged 71.2 points; in district Y, 200 students averaged 70 points (the samples are independent). The population variances are known: 82 for X and 9 for Y. Under the null hypothesis of equal population means, find the test statistic z.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "在两个地区进行了同一测验。X地区400人的平均分为71.2分，Y地区200人的平均分为70分（两个样本相互独立）。已知总体方差X地区为82，Y地区为9。在总体均值无差异的原假设下，求检验统计量 z 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(71.2 - 70)/sqrt(82/400 + 9/200) = 1.2/sqrt(0.205 + 0.045) = 1.2/sqrt(0.25) = 1.2/0.5 = 2.4"
+      ],
+      "choices": ["3", "4.8", "1.2", "2.4"],
+      "answerIndex": 3
+    },
+    {
+      "id": "inference-043",
+      "item": "two-sample",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(50/200 - 30/200)/sqrt(80/400*(1 - 80/400)*(1/200 + 1/200))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "重なりのない2つの集団のうち、新しい広告を見た200人のうち50人、従来の広告を見た200人のうち30人が商品を購入した。購入する母比率に差がないという帰無仮説のもとで、2つの標本をあわせた比率を用いて検定統計量 z の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "In two separate groups of people, of 200 who saw a new ad, 50 bought the product; of 200 who saw the old ad, 30 bought it. Under the null hypothesis that the population purchase rates are equal, use the pooled proportion of both samples to find the test statistic z.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "在互不重叠的两组人中，看过新广告的200人中有50人购买了商品，看过旧广告的200人中有30人购买。在两组总体购买率相等的原假设下，使用两个样本合并后的比率，求检验统计量 z 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(50/200 - 30/200)/sqrt(80/400*(1 - 80/400)*(1/200 + 1/200)) = 0.1/sqrt(0.2*0.8*0.01) = 0.1/sqrt(0.0016) = 0.1/0.04 = 2.5"
+      ],
+      "choices": ["2.5", "5", "1.25", "62.5"],
+      "answerIndex": 0
+    },
+    {
+      "id": "inference-044",
+      "item": "two-sample",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "((6 - 1)*20 + (11 - 1)*14)/(6 + 11 - 2)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "2種類の肥料で育てた苗の高さを調べた。肥料Pで育てた6本の高さの不偏分散は20、肥料Qで育てた11本の高さの不偏分散は14であった。2つの母分散が等しいと仮定して t 検定を行うとき、プールした分散 s^2 の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Seedling heights were measured under two fertilizers. The unbiased variance of the heights of 6 seedlings grown with fertilizer P was 20, and that of 11 seedlings grown with fertilizer Q was 14. Assuming equal population variances for a t-test, find the pooled variance s^2.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "调查了用两种肥料培育的幼苗高度。施用肥料P的6株幼苗高度的无偏方差为20，施用肥料Q的11株幼苗高度的无偏方差为14。假设两个总体方差相等进行 t 检验时，求合并方差 s^2 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "((6 - 1)*20 + (11 - 1)*14)/(6 + 11 - 2) = (100 + 140)/15 = 240/15 = 16"
+      ],
+      "choices": ["17", "15", "16", "14"],
+      "answerIndex": 2
+    },
+    {
+      "id": "inference-045",
+      "item": "two-sample",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(58.6 - 54)/sqrt(((6 - 1)*27 + (12 - 1)*11)/(6 + 12 - 2)*(1/6 + 1/12))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "2つの方法で作業時間を比べた（別々の作業者による独立な標本）。方法Aの6回は平均58.6分、不偏分散27、方法Bの12回は平均54分、不偏分散11であった。母分散が等しいと仮定し、母平均に差がないという帰無仮説のもとで検定統計量 t の値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Work times for two methods were compared (independent samples from different workers). Method A: 6 trials, mean 58.6 min, unbiased variance 27. Method B: 12 trials, mean 54 min, unbiased variance 11. Assuming equal population variances, find the test statistic t under the null hypothesis of equal population means.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "比较两种方法的作业时间（由不同作业者得到的独立样本）。方法A进行6次，平均58.6分钟，无偏方差27；方法B进行12次，平均54分钟，无偏方差11。假设总体方差相等，在总体均值无差异的原假设下，求检验统计量 t 的值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(58.6 - 54)/sqrt(((6 - 1)*27 + (12 - 1)*11)/(6 + 12 - 2)*(1/6 + 1/12)) = 4.6/sqrt(256/16*(1/4)) = 4.6/sqrt(4) = 4.6/2 = 2.3"
+      ],
+      "choices": ["1.15", "2.3", "4.6", "0.575"],
+      "answerIndex": 1
     }
   ]
 }

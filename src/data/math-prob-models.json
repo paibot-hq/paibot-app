@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "problems": [
+    {
+      "id": "prob-models-001",
+      "item": "poisson",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "3 * 2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるコールセンターには、1時間あたり平均 3 件の問い合わせがあり、どの長さの時間の件数もポアソン分布にしたがうとします。2時間に受ける問い合わせの件数を X とするとき、X の分散を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A call center receives an average of 3 inquiries per hour, and the number of inquiries in any period follows a Poisson distribution. Let X be the number of inquiries received in 2 hours. Find the variance of X.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某呼叫中心每小时平均接到 3 次咨询，任意时段内的咨询次数都服从泊松分布。设 2 小时内接到的咨询次数为 X，求 X 的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "3 * 2 = 6"
+      ],
+      "choices": ["sqrt(6)", "9", "6", "36"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-002",
+      "item": "poisson",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "exp(-3)*3^0/1",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある交差点では、1日あたり平均 3 回の交通違反が記録され、その回数はポアソン分布にしたがうとします。ある1日に交通違反が1回も記録されない確率を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "At an intersection, an average of 3 traffic violations are recorded per day, and the number follows a Poisson distribution. Find the probability that no traffic violations are recorded on a given day.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某路口每天平均记录 3 次交通违章，违章次数服从泊松分布。求某一天一次交通违章也没有记录的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "exp(-3)*3^0/1 = exp(-3)*1/1 = exp(-3)"
+      ],
+      "choices": ["exp(-3)", "1", "3*exp(-3)", "1 - exp(-3)"],
+      "answerIndex": 0
+    },
+    {
+      "id": "prob-models-003",
+      "item": "poisson",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "exp(-3)*3^2/2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるウェブサイトでは、1分あたり平均 3 件のアクセスがあり、アクセス数はポアソン分布にしたがうとします。ある1分間のアクセスがちょうど 2 件である確率を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A website receives an average of 3 visits per minute, and the number of visits follows a Poisson distribution. Find the probability that there are exactly 2 visits in a given minute.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某网站每分钟平均有 3 次访问，访问次数服从泊松分布。求某一分钟内恰好有 2 次访问的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "exp(-3)*3^2/2 = exp(-3)*9/2 = 9*exp(-3)/2"
+      ],
+      "choices": ["9/2", "9*exp(-3)/2", "9*exp(-3)", "3*exp(-3)/2"],
+      "answerIndex": 1
+    },
+    {
+      "id": "prob-models-004",
+      "item": "poisson",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "exp(-2)*2^4/24",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある工場の機械は、1週間あたり平均 2 回故障し、故障の回数はポアソン分布にしたがうとします。ある1週間に故障がちょうど 4 回起こる確率を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A machine in a factory breaks down an average of 2 times per week, and the number of breakdowns follows a Poisson distribution. Find the probability that it breaks down exactly 4 times in a given week.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某工厂的机器每周平均发生 2 次故障，故障次数服从泊松分布。求某一周内恰好发生 4 次故障的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "exp(-2)*2^4/24 = exp(-2)*16/24 = 2*exp(-2)/3"
+      ],
+      "choices": ["2/3", "16*exp(-2)", "4*exp(-2)/3", "2*exp(-2)/3"],
+      "answerIndex": 3
+    },
+    {
+      "id": "prob-models-005",
+      "item": "poisson",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "exp(-1000*0.002)*(1000*0.002)^1/1",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある製品は 1 個あたり 0.002 の確率で不良品になります。この製品 1000 個の中の不良品の個数 X は二項分布 B(1000, 0.002) にしたがいます。これを平均が等しいポアソン分布で近似して、不良品がちょうど 1 個である確率を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Each unit of a product is defective with probability 0.002. The number X of defective units among 1000 units follows the binomial distribution B(1000, 0.002). Approximate it by a Poisson distribution with the same mean, and find the probability that there is exactly 1 defective unit.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某产品每件为次品的概率是 0.002。1000 件产品中的次品数 X 服从二项分布 B(1000, 0.002)。用均值相同的泊松分布近似，求恰好有 1 件次品的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "exp(-1000*0.002)*(1000*0.002)^1/1 = exp(-2)*2^1/1 = 2*exp(-2)"
+      ],
+      "choices": ["2", "exp(-2)", "2*exp(-2)", "1 - exp(-2)"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-006",
+      "item": "geometric-exponential",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "1 / (2/5)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある検査で1回の試行で合格する確率は 2/5 で、各試行は独立である。初めて合格するまでの試行回数を X とするとき、X の期待値を求めなさい。",
+          "unit": "回"
+        },
+        "en": {
+          "prompt": "In a certain test, the probability of passing on each attempt is 2/5, and attempts are independent. Let X be the number of attempts until the first pass. Find the expected value of X.",
+          "unit": "attempts"
+        },
+        "zh": {
+          "prompt": "某项测试每次尝试通过的概率为 2/5，各次尝试相互独立。设 X 为首次通过所需的尝试次数，求 X 的期望值。",
+          "unit": "次"
+        }
+      },
+      "steps": [
+        "1 / (2/5) = 1 * 5/2 = 5/2"
+      ],
+      "choices": ["5/2", "2/5", "15/4", "3/5"],
+      "answerIndex": 0
+    },
+    {
+      "id": "prob-models-007",
+      "item": "geometric-exponential",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(1 - 1/3)^(3 - 1) * (1/3)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "1回で当たりが出る確率が 1/3 のくじを、当たりが出るまで独立にくり返し引く。ちょうど3回目に初めて当たりが出る確率を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A lottery ticket wins with probability 1/3, and tickets are drawn independently until the first win. Find the probability that the first win occurs on exactly the 3rd draw.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某种彩票每次抽取时的中奖概率为 1/3，独立地重复抽取直到中奖为止。求恰好在第3次首次中奖的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(1 - 1/3)^(3 - 1) * (1/3) = (2/3)^2 * (1/3) = 4/9 * 1/3 = 4/27"
+      ],
+      "choices": ["8/81", "2/27", "4/27", "8/27"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-008",
+      "item": "geometric-exponential",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(1 - 1/4) / (1/4)^2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるゲームで1回のプレイで勝つ確率は 1/4 で、各プレイは独立である。初めて勝つまでのプレイ回数を X とするとき、X の分散を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "In a game, the probability of winning each play is 1/4, and plays are independent. Let X be the number of plays until the first win. Find the variance of X.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "在某游戏中，每局获胜的概率为 1/4，各局相互独立。设 X 为首次获胜所需的局数，求 X 的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(1 - 1/4) / (1/4)^2 = (3/4) / (1/16) = 3/4 * 16 = 12"
+      ],
+      "choices": ["2*sqrt(3)", "12", "4", "3"],
+      "answerIndex": 1
+    },
+    {
+      "id": "prob-models-009",
+      "item": "geometric-exponential",
+      "setId": "1",
+      "position": 4,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "1 / (1/5)^2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある窓口で客が到着する時間間隔 X（分）は、平均 5 分の指数分布にしたがう。X の分散を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The time X (in minutes) between customer arrivals at a counter follows an exponential distribution with mean 5 minutes. Find the variance of X.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某窗口顾客到达的时间间隔 X（分钟）服从均值为 5 分钟的指数分布。求 X 的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "1 / (1/5)^2 = 1 / (1/25) = 25"
+      ],
+      "choices": ["5", "1/25", "10", "25"],
+      "answerIndex": 3
+    },
+    {
+      "id": "prob-models-010",
+      "item": "geometric-exponential",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "exp(-(1/4) * 6)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある電子部品の寿命 X（時間）は、平均 4 時間の指数分布にしたがう。この部品が 6 時間をこえて動き続ける確率 P(X > 6) を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The lifetime X (in hours) of an electronic component follows an exponential distribution with mean 4 hours. Find the probability P(X > 6) that the component keeps working for more than 6 hours.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某电子元件的寿命 X（小时）服从均值为 4 小时的指数分布。求该元件工作超过 6 小时的概率 P(X > 6)。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "exp(-(1/4) * 6) = exp(-6/4) = exp(-3/2)"
+      ],
+      "choices": ["1 - exp(-3/2)", "exp(-24)", "exp(-3/2)", "exp(-2/3)"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-011",
+      "item": "hypergeometric",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "C(5, 2)*C(7, 1)/C(12, 3)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "赤玉5個と白玉7個、合わせて12個の玉が入った袋から、もとに戻さずに3個を同時に取り出す。取り出した赤玉がちょうど2個である確率を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A bag contains 12 balls: 5 red and 7 white. You draw 3 balls at once without replacement. Find the probability that exactly 2 of the balls drawn are red.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "袋中共有12个球，其中红球5个、白球7个。不放回地同时取出3个球。求取出的红球恰好为2个的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "C(5, 2)*C(7, 1)/C(12, 3) = 10*7/220 = 70/220 = 7/22"
+      ],
+      "choices": ["175/576", "7/22", "7/132", "1/22"],
+      "answerIndex": 1
+    },
+    {
+      "id": "prob-models-012",
+      "item": "hypergeometric",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "C(6, 1)*C(9, 3)/C(15, 4)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "女性6人、男性9人の計15人の中から、くじで4人の委員を選ぶ。選ばれた4人のうち女性がちょうど1人である確率を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A group of 15 people consists of 6 women and 9 men. A committee of 4 is chosen by lottery. Find the probability that exactly 1 member of the committee is a woman.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "一个小组共有15人，其中女性6人、男性9人。通过抽签选出4名委员。求选出的4人中恰好有1名女性的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "C(6, 1)*C(9, 3)/C(15, 4) = 6*84/1365 = 504/1365 = 24/65"
+      ],
+      "choices": ["216/625", "4/65", "1/65", "24/65"],
+      "answerIndex": 3
+    },
+    {
+      "id": "prob-models-013",
+      "item": "hypergeometric",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "C(3, 2)*C(5, 2)/C(8, 4)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "8個の製品のうち3個が不良品である。この中から、もとに戻さずに無作為に4個を取り出して検査する。取り出した中に不良品がちょうど2個ふくまれる確率を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "Among 8 products, 3 are defective. You pick 4 of them at random without replacement for inspection. Find the probability that exactly 2 of the products picked are defective.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "8件产品中有3件次品。从中不放回地随机取出4件进行检验。求取出的产品中恰好有2件次品的概率。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "C(3, 2)*C(5, 2)/C(8, 4) = 3*10/70 = 30/70 = 3/7"
+      ],
+      "choices": ["3/7", "675/2048", "15/28", "3/70"],
+      "answerIndex": 0
+    },
+    {
+      "id": "prob-models-014",
+      "item": "hypergeometric",
+      "setId": "1",
+      "position": 4,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "4*10/25",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "25本のくじのうち10本が当たりである。この中から、もとに戻さずに4本を引く。引いた中の当たりの本数を X とするとき、X の平均（期待値）を求めよ。",
+          "unit": "本"
+        },
+        "en": {
+          "prompt": "There are 25 lottery tickets, 10 of which are winners. You draw 4 tickets without replacement. Let X be the number of winning tickets drawn. Find the mean (expected value) of X.",
+          "unit": "tickets"
+        },
+        "zh": {
+          "prompt": "25张彩票中有10张中奖。从中不放回地抽取4张。设抽到的中奖彩票张数为 X，求 X 的平均值（期望）。",
+          "unit": "张"
+        }
+      },
+      "steps": [
+        "4*10/25 = 40/25 = 8/5"
+      ],
+      "choices": ["2/5", "10", "8/5", "24/25"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-015",
+      "item": "hypergeometric",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "3*4/12 - 3*(4/12)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "当たり4枚をふくむ12枚のカードから3枚を引く。もとに戻さずに引くときの当たりの枚数の平均から、1枚ずつ戻しながら引く（二項分布）ときの当たりの枚数の平均を引いた差を求めよ。",
+          "unit": "枚"
+        },
+        "en": {
+          "prompt": "From 12 cards, 4 of which are winners, you draw 3 cards. Find the mean number of winners when drawing without replacement minus the mean number of winners when drawing with replacement (binomial distribution).",
+          "unit": "cards"
+        },
+        "zh": {
+          "prompt": "从含有4张中奖卡的12张卡片中抽取3张。求不放回抽取时中奖卡张数的平均值，减去有放回抽取（二项分布）时中奖卡张数的平均值所得的差。",
+          "unit": "张"
+        }
+      },
+      "steps": [
+        "3*4/12 - 3*(4/12) = 1 - 1 = 0"
+      ],
+      "choices": ["4/33", "0", "1", "1/3"],
+      "answerIndex": 1
+    },
+    {
+      "id": "prob-models-016",
+      "item": "sum-clt",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "3*4 - 2*6 + 5",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるクイズ大会では、正解1問につき3点が加わり、不正解1問につき2点が引かれ、さらに参加点として5点がもらえる。ある参加者の正解数 X の期待値は4、不正解数 Y の期待値は6である。この参加者の得点 3X − 2Y + 5 の期待値を求めよ。",
+          "unit": "点"
+        },
+        "en": {
+          "prompt": "In a quiz contest, each correct answer adds 3 points, each wrong answer subtracts 2 points, and every participant gets 5 bonus points. For one participant, the number of correct answers X has expected value 4 and the number of wrong answers Y has expected value 6. Find the expected value of the score 3X − 2Y + 5.",
+          "unit": "points"
+        },
+        "zh": {
+          "prompt": "在某知识竞赛中，每答对1题加3分，每答错1题扣2分，每位参赛者另获5分作为参赛奖励。某参赛者答对题数 X 的期望为4，答错题数 Y 的期望为6。求该参赛者得分 3X − 2Y + 5 的期望。",
+          "unit": "分"
+        }
+      },
+      "steps": [
+        "3*4 - 2*6 + 5 = 12 - 12 + 5 = 5"
+      ],
+      "choices": ["29", "17", "5", "0"],
+      "answerIndex": 2
+    },
+    {
+      "id": "prob-models-017",
+      "item": "sum-clt",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "2^2*3^2 + 2^2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある店の1日の売上（千円）は、商品Aの販売数 X の2倍と商品Bの販売数 Y の和 2X + Y で表される。X の標準偏差は3、Y の標準偏差は2で、X と Y は独立である。1日の売上 2X + Y の分散を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A shop's daily sales (in thousands of yen) are 2X + Y, where X is the number of units of item A sold and Y is the number of units of item B sold. The standard deviation of X is 3, that of Y is 2, and X and Y are independent. Find the variance of the daily sales 2X + Y.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某商店一天的销售额（千日元）为 2X + Y，其中 X 是商品A的销量，Y 是商品B的销量。X 的标准差为3，Y 的标准差为2，且 X 与 Y 相互独立。求一天销售额 2X + Y 的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "2^2*3^2 + 2^2 = 4*9 + 4 = 36 + 4 = 40"
+      ],
+      "choices": ["40", "22", "64", "13"],
+      "answerIndex": 0
+    },
+    {
+      "id": "prob-models-018",
+      "item": "sum-clt",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "9 + 2^2*4",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "あるゲームで、Aの得点 X の分散は9、Bの得点 Y の分散は4であり、X と Y は独立である。Bの得点を2倍にして比べるルールで、得点差 X − 2Y を考える。X − 2Y の分散を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "In a game, player A's score X has variance 9 and player B's score Y has variance 4, and X and Y are independent. Under a rule where B's score is doubled for comparison, consider the score difference X − 2Y. Find the variance of X − 2Y.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "在某游戏中，A的得分 X 的方差为9，B的得分 Y 的方差为4，且 X 与 Y 相互独立。按照将B的得分加倍后进行比较的规则，考虑得分差 X − 2Y。求 X − 2Y 的方差。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "9 + 2^2*4 = 9 + 16 = 25"
+      ],
+      "choices": ["-7", "17", "1", "25"],
+      "answerIndex": 3
+    },
+    {
+      "id": "prob-models-019",
+      "item": "sum-clt",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(2060 - 100*20)/sqrt(100*16)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある工場の製品1個の重さは平均20 g、分散16の分布にしたがい、各製品の重さは独立である。無作為に選んだ100個の重さの合計が2060 gであった。この合計を、合計の平均と標準偏差で標準化した値 Z を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "At a factory, the weight of each product follows a distribution with mean 20 g and variance 16, and the weights are independent. The total weight of 100 randomly chosen products was 2060 g. Find the standardized value Z of this total, using the mean and standard deviation of the total.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某工厂每件产品的重量服从均值为20 g、方差为16的分布，且各件重量相互独立。随机抽取100件产品，其总重量为2060 g。用总重量的均值和标准差，求该总重量标准化后的值 Z。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(2060 - 100*20)/sqrt(100*16) = 60/sqrt(1600) = 60/40 = 3/2"
+      ],
+      "choices": ["3/20", "3/2", "15", "3/80"],
+      "answerIndex": 1
+    },
+    {
+      "id": "prob-models-020",
+      "item": "sum-clt",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(54 - 50)/(10/sqrt(25))",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある機械の1回の作業時間（秒）は平均50、分散100の分布にしたがい、各回は独立である。無作為に25回の作業時間を測ったところ、標本平均は54秒であった。中心極限定理を用いて、この標本平均を標準化した値 Z を求めよ。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The time (in seconds) a machine takes per task follows a distribution with mean 50 and variance 100, independently for each task. For 25 randomly chosen tasks, the sample mean was 54 seconds. Using the central limit theorem, find the standardized value Z of this sample mean.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某机器每次作业的时间（秒）服从均值为50、方差为100的分布，且各次相互独立。随机测量25次作业时间，样本均值为54秒。利用中心极限定理，求该样本均值标准化后的值 Z。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(54 - 50)/(10/sqrt(25)) = 4/(10/5) = 4/2 = 2"
+      ],
+      "choices": ["10", "2/5", "2", "1"],
+      "answerIndex": 2
+    }
+  ]
+}

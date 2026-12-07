@@ -31,7 +31,7 @@ export const NEEDS = {
   matrix: 'B', 'linear-system': 'B', 'vector-space': 'B', 'linear-map': 'B', eigen: 'B', 'inner-product': 'B',
   angles: 'D', congruence: 'D', 'circle-solid': 'D', similarity: 'D', transformations: 'D', 'geometric-reasoning': 'C',
   'triangle-trig': 'B', 'triangle-properties': 'D', quartiles: 'D', sampling: 'C', frequency: 'D', statistics: 'B', 'statistics/hypothesis': 'C',
-  inference: 'C', sets: 'C', logic: 'C', mapping: 'C', series: 'B', 'improper-integral': 'B', multivariable: 'B', ode: 'B',
+  inference: 'C', 'prob-models': 'C', 'linear-models': 'C', sets: 'C', logic: 'C', mapping: 'C', series: 'B', 'improper-integral': 'B', multivariable: 'B', ode: 'B',
   'univ-calculus': 'C',
 };
 

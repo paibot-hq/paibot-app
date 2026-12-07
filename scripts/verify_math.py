@@ -1954,6 +1954,8 @@ UNITS = {
     'coordinate-geometry': ('math-coordinate-geometry.json', formula),
     'distributions': ('math-distributions.json', formula),
     'inference': ('math-inference.json', formula),
+    'prob-models': ('math-prob-models.json', formula),
+    'linear-models': ('math-linear-models.json', formula),
     'inequality': ('math-inequality.json', formula),
     'triangle-trig': ('math-triangle-trig.json', formula),
     'statistics': ('math-statistics.json', formula),

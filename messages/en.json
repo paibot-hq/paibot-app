@@ -8140,6 +8140,31 @@
               "title": "The distribution of the sample mean",
               "summary": "Find the mean and standard deviation of a sample mean and a sample proportion.",
               "description": "For a sample of size n from a population with mean μ and standard deviation σ, the sample mean has mean μ and standard deviation σ/√n, so it gathers closer to μ as n grows. The standard deviation of a sample proportion, √(p(1 − p)/n), is found the same way. This is the ground for interval estimates and hypothesis tests."
+            },
+            "t-test": {
+              "title": "Estimates and tests with the t distribution",
+              "summary": "Estimate and test a mean with the t distribution when the variance is unknown.",
+              "description": "When the population standard deviation is unknown, t = (x̄ − μ0)/(s/√n), using the sample standard deviation s, follows the t distribution with n − 1 degrees of freedom. With values from a t table, you build confidence intervals for the mean and test hypotheses about it. Estimates and tests with the normal distribution come first."
+            },
+            "variance-test": {
+              "title": "Estimates and tests for a variance",
+              "summary": "Intervals and tests for a population variance with the chi-squared distribution.",
+              "description": "For the unbiased variance s² of a sample from a normal population, (n − 1)s²/σ² follows the chi-squared distribution with n − 1 degrees of freedom. It is used to test whether a product varies as specified and to find confidence intervals for the population variance. It is easier after estimates and tests with the t distribution."
+            },
+            "two-sample": {
+              "title": "Two-sample tests",
+              "summary": "Test a difference between the means or proportions of two groups.",
+              "description": "These are the tests for comparing two groups, such as the mean scores of two classes or the approval ratings in two regions. You find the statistics for a difference of means with known variances, a difference of proportions, and the t test assuming equal variances (with the pooled variance). One-sample tests come first."
+            },
+            "chi-square-test": {
+              "title": "Goodness-of-fit and independence tests",
+              "summary": "Test with the chi-squared value from observed and expected counts.",
+              "description": "Whether a die lands evenly (goodness of fit) or whether two traits are related (independence) is checked with the chi-squared value, the sum of the squared gaps between observed and expected counts divided by the expected counts. You also find expected counts and degrees of freedom from a contingency table."
+            },
+            "test-errors": {
+              "title": "p-values and the two kinds of error",
+              "summary": "Learn what a p-value means, type I and type II errors, and power.",
+              "description": "A p-value is the probability of a result at least as extreme as the one observed if the null hypothesis is true, not the probability that the null hypothesis is true. You sort out type I errors (rejecting a true hypothesis), type II errors (keeping a false one) and power, and why failing to reject does not prove a hypothesis."
             }
           }
         },
@@ -8273,6 +8298,53 @@
               "title": "Division with remainders",
               "summary": "Learn division with remainders.",
               "description": "Students learn how to calculate quotients and remainders when numbers do not divide evenly, recognizing that remainders must be smaller than divisors. This applies to everyday situations like packing items into equal bags. Prior knowledge of basic division using multiplication tables and simple subtraction is helpful."
+            }
+          }
+        },
+        "prob-models": {
+          "title": "More probability distributions",
+          "summary": "Poisson, geometric, exponential and hypergeometric distributions, and the central limit theorem.",
+          "items": {
+            "poisson": {
+              "title": "The Poisson distribution",
+              "summary": "Probabilities, mean and variance of the Poisson distribution of rare events.",
+              "description": "The number of rare events that happen λ times on average in a fixed time follows the Poisson distribution P(X = k) = e^{−λ}λ^k/k!, whose mean and variance are both λ. It models calls per hour or defects, and approximates a binomial distribution with large n and small p."
+            },
+            "geometric-exponential": {
+              "title": "Geometric and exponential distributions",
+              "summary": "Distributions of the trials until a first success and of waiting times.",
+              "description": "The number of trials until the first success, with success probability p, follows the geometric distribution (mean 1/p); the waiting time until the next event follows the exponential distribution (mean 1/λ, P(X > t) = e^{−λt}). Both describe waiting; you find their means, variances and probabilities."
+            },
+            "hypergeometric": {
+              "title": "The hypergeometric distribution",
+              "summary": "Learn the distribution of hits when drawing without replacement.",
+              "description": "Drawing n of N items, M of them hits, without replacement, the number of hits follows the hypergeometric distribution: its probabilities are ratios of combinations and its mean is nM/N. You compare it with the binomial distribution of drawing with replacement."
+            },
+            "sum-clt": {
+              "title": "Sums of random variables and the central limit theorem",
+              "summary": "The mean and variance of a sum of random variables, and the central limit theorem.",
+              "description": "The mean of a sum is the sum of the means, and for independent variables the variances add too (even for a difference). The central limit theorem says that a sum of many independent variables is close to normal whatever their distribution, so sums and sample means can be standardized to find probabilities."
+            }
+          }
+        },
+        "linear-models": {
+          "title": "Regression and experimental design",
+          "summary": "Regression analysis, analysis of variance, and how data are collected.",
+          "items": {
+            "regression-analysis": {
+              "title": "Regression analysis and R²",
+              "summary": "How well a regression line fits: R², residuals and t values of coefficients.",
+              "description": "The coefficient of determination R² is the share of the total variation explained by the regression line; in simple regression it equals the square of the correlation coefficient. Residuals (observed minus predicted) and the t value of a coefficient (its estimate over its standard error) show how well the line fits and whether the coefficient matters."
+            },
+            "anova": {
+              "title": "Analysis of variance",
+              "summary": "Test differences among the means of three or more groups with the F value.",
+              "description": "To compare three or more fertilizers or teaching methods, the F value is used: the ratio of the mean squares between groups and within groups, each a sum of squares divided by its degrees of freedom. You fill in the degrees of freedom, mean squares and F value of a one-way ANOVA table."
+            },
+            "study-design": {
+              "title": "Sampling methods and experimental design",
+              "summary": "Learn ways of sampling, such as stratified sampling, and Fisher's three principles.",
+              "description": "Tell simple random, systematic, stratified, cluster and multistage sampling apart and which survey each suits. For experiments, learn how they differ from observational studies, treatment and control groups, and Fisher's three principles (replication, randomization and local control), to collect data without bias."
             }
           }
         }
@@ -8688,10 +8760,11 @@
       },
       "toukei": {
         "levels": {
+          "2": "Grade 2",
           "3": "Grade 3",
           "4": "Grade 4"
         },
-        "note": "The grade ranges follow the official syllabus as a guide; grade 3 includes grade 4. Some topics (kinds and scales of data, experiments, time series) have no problems yet. This site is not affiliated with the Japan Statistical Society.",
+        "note": "The grade ranges follow the official syllabus as a guide; each grade includes the grades below. Some topics (kinds and scales of data, time series, skewness and kurtosis, multiple regression) have no problems yet. This site is not affiliated with the Japan Statistical Society.",
         "official": "Official syllabus"
       },
       "tiers": {
