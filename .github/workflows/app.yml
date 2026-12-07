@@ -195,9 +195,9 @@ jobs:
           npm run math:import:dev
           # Only when dev has no list yet: the daily update (breaches-update.yml) keeps it current, not the copy in git.
           npm run breaches:import:dev -- --if-empty
-      # Void builds the Worker itself (with Workers AI), puts the Clerk keys on it, and checks the new version through
-      # Access before it gets traffic (scripts/deploy.mjs).
-      - name: Sync runtime Clerk keys and deploy dev
+      # Void builds the Worker itself (with Workers AI) and checks the new version through Access before it gets traffic;
+      # the Clerk keys are put only when the Worker lacks one (scripts/deploy.mjs).
+      - name: Deploy dev
         if: steps.latest.outputs.latest == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -220,13 +220,19 @@ jobs:
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/wait-for-deploy.mjs
   # Once dev has a commit, production gets it too: with no one asked, or, when scripts/release-check.mjs finds a change
-  # held for approval (migrations, the Worker config, the deploy, dependencies, a pull request labelled hold-release),
-  # after a reviewer approves it on the production-approval environment. docs/plans/production-deploy.md.
+  # held for approval (a migration, a pull request labelled hold-release), after a reviewer approves it on the
+  # production-approval environment. docs/plans/production-deploy.md.
   release-check:
     needs: deploy-dev
     if: needs.deploy-dev.outputs.deployed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # In the production deploy's queue, so it looks at production only once the release before it is out (or was
+    # rejected): a change that release carried is then no longer in this one. A newer check waiting replaces this one,
+    # and the newer commit holds this one's changes.
+    concurrency:
+      group: app-production-deploy
+      cancel-in-progress: false
     permissions:
       contents: read
       # Reads the pull requests' labels.

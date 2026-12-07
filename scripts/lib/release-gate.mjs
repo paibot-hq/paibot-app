@@ -3,19 +3,12 @@
 // The change is everything between what production serves now and this commit, not this commit alone: a change held for
 // approval stays in every later release until production has it.
 
-// Changes that can break production in ways the checks on dev do not prove safe, or that cannot be taken back by
-// releasing an older commit: the database schema (migrations are forward-only), the Worker's bindings and routes, the
-// workflows that check and deploy the app (not the others, such as the incident list update) and the dependencies.
+// Changes that cannot be taken back by releasing an older commit: the database schema (migrations are forward-only).
+// The Worker config, the workflows, the deploy and the dependencies used to wait too (December 2026); they pass the
+// same checks on dev and an older commit undoes them, so they are released like any change. A pull request that should
+// still wait carries HOLD_LABEL.
 export const HELD_PATHS = [
   'db/migrations/',
-  'void.config.ts',
-  '.github/workflows/app.yml',
-  '.github/workflows/app-production.yml',
-  '.github/actions/',
-  'scripts/deploy.mjs',
-  'package.json',
-  'package-lock.json',
-  '.tool-versions',
 ];
 export const HOLD_LABEL = 'hold-release';
 

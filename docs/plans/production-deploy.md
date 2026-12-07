@@ -1,6 +1,6 @@
 > **2026年10月: `paibot.dev`への移行は取りやめ、サイトは`paibot.app`のまま、サブドメインなしの1サイトにした。** 経緯は`docs/plans/domain.md`。
 
-> **2026年12月: マージで本番まで自動で出すようにした。** 危ない変更だけ承認待ちにする。下の「自動リリース(2026年12月)」を参照。手で動かす方法(新規リリース・ロールバック)はそのまま残っている。
+> **2026年12月: マージで本番まで自動で出すようにした。** マイグレーションだけ承認待ちにする。下の「自動リリース(2026年12月)」を参照。手で動かす方法(新規リリース・ロールバック)はそのまま残っている。
 
 # 本番デプロイの設計(2026年9月実装)
 
@@ -164,7 +164,7 @@ echo "<production publishable key>" | npx wrangler secret put NEXT_PUBLIC_CLERK_
 
 **`.env.local`ステップは無意味というわけではない**: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`はNext.js/Viteの規約上、ビルド時にクライアントバンドルへ静的にインライン化される(ブラウザ側で使われるため、サーバー側の実行時バインディングとは別に必要)。なので、CIの`.env.local`ステップはクライアントバンドル用に必要だが、**サーバー側で使う`CLERK_SECRET_KEY`にとっては何の役にも立っておらず**、`wrangler secret put`による実行時Secretだけが効いている。
 
-その後、`app.yml`(dev)・`app-production.yml`(production)双方に「Set Worker secrets」ステップを追加し、デプロイのたびにGitHub Secretsから`wrangler secret put`で流し込むようにした。冪等なので毎回実行しても無害で、これで「手動で一度設定したっきり、どこにも記録が無い」状態は解消された。Terraform管理(`cloudflare_workers_secret`等)は採用しなかった。Terraform stateには`sensitive`指定でも値が平文で残るため、秘密情報をstateに持ち込むアンチパターンを避けた。
+その後、`app.yml`(dev)・`app-production.yml`(production)双方に「Set Worker secrets」ステップを追加し、デプロイのたびにGitHub Secretsから`wrangler secret put`で流し込むようにした。冪等なので毎回実行しても無害で、これで「手動で一度設定したっきり、どこにも記録が無い」状態は解消された。(2026-12-07 追記: Void に移ってからは毎回入れ直すと無害ではなくなったので、鍵がないときと手動で頼んだときだけにした。下の「本番デプロイが止まった件」を参照。)Terraform管理(`cloudflare_workers_secret`等)は採用しなかった。Terraform stateには`sensitive`指定でも値が平文で残るため、秘密情報をstateに持ち込むアンチパターンを避けた。
 
 ### 続編: `SITE_INDEXABLE`/`SITE_URL`も同じ罠を踏んでいた(2026年9月)
 
@@ -214,7 +214,7 @@ devのトークンを同様に絞り直すかは別途検討(未実施)。
 
 ## 自動リリース(2026年12月)
 
-リポジトリをPublicにした(2026-11-26)ことで、Freeプランでも環境の「承認者必須」(Required reviewers)が使えるようになった。上の「なぜタグpushトリガー+承認ゲートをやめたか」の前提が変わったので、マージだけで本番まで出し、危ない変更だけ承認を待つ形にした。
+リポジトリをPublicにした(2026-11-26)ことで、Freeプランでも環境の「承認者必須」(Required reviewers)が使えるようになった。上の「なぜタグpushトリガー+承認ゲートをやめたか」の前提が変わったので、マージだけで本番まで出し、危ない変更(今はマイグレーションだけ)だけ承認を待つ形にした。
 
 ```text
 main にマージ
@@ -222,17 +222,53 @@ main にマージ
                        browser は横で走るだけで待たない
   → release-check(scripts/release-check.mjs)
        本番が今出している版(paibot.app の X-App-Version)から、このコミットまでの差を見る
-       ├ 危ない変更なし → App (production) を environment: production で(承認なし)
-       ├ 危ない変更あり → App (production) を environment: production-approval で(承認待ち)
+       前のリリースが出るまで待ってから見る(本番と同じ並び)
+       ├ マイグレーションなし → App (production) を environment: production で(承認なし)
+       ├ マイグレーションあり・hold-release → App (production) を environment: production-approval で(承認待ち)
        └ 本番がすでにこのコミットかそれより新しい版 → 何もしない
   → App (production): ビルド → 本番マイグレーション → デプロイ → 反映待ち → smoke → タグ
 ```
 
-- **危ない変更**(`scripts/lib/release-gate.mjs` の `HELD_PATHS`): `db/migrations/`、`void.config.ts`、`.github/workflows/app.yml`・`app-production.yml`、`.github/actions/`、`scripts/deploy.mjs`、`package.json`・`package-lock.json`、`.tool-versions`。マイグレーションは前にしか進まず、古いコミットを出し直しても戻らない。Workerの設定・デプロイ・依存は、devで通っても本番で同じに動くとは限らない。
+- **危ない変更**(`scripts/lib/release-gate.mjs` の `HELD_PATHS`): `db/migrations/` だけ。マイグレーションは前にしか進まず、古いコミットを出し直しても戻らない。
+  - 2026-12-07 に絞った。それまでは Workerの設定(`void.config.ts`)、アプリのworkflow、`.github/actions/`、`scripts/deploy.mjs`、依存(`package.json`・`package-lock.json`・`.tool-versions`)も承認待ちにしていた。どれも dev で同じチェックを通り、古いコミットを出し直せば戻せる。一方で承認待ちのあいだは後のリリースが全部止まり、react-router の更新(#280)の後ろで問題データだけのリリース(#282)が半日止まった。慎重に出したい変更には `hold-release` を付ける。
 - **`hold-release` ラベル**: 差に含まれるPRのどれかに付いていれば承認待ちにする。上の決まりに当たらないが慎重に出したい変更に使う。
 - **差は本番の版から取る**: 直前のコミットとの差ではない。承認待ちのまま残っている危ない変更は、本番に出るまで後のリリースにも含まれ、後のリリースも承認待ちになる。本番の版が読めない・履歴にないときも承認待ちにする。
+- **判定は前のリリースが終わってから**: release-check も本番と同じ並び(`app-production-deploy`)に入る。承認待ちのリリースがあると、後の release-check はそれが出る(か却下される)まで待ち、出たあとの本番の版から差を取る。前のリリースが持っていた危ない変更で、後のリリースまで承認待ちになることはない(2026-12-07 まではあった。判定を先にしていたため)。待っている release-check は新しいものに置き換わり、新しいコミットが古いものの変更も含めて出る。
 - **承認環境がないときは出さない**: `production-approval` に承認者がいない(環境がない、設定が消えた)と、承認なしで出てしまう。そのため release-check が失敗して止まる。
 - **順番**: mainの実行は全体では並ばない(承認待ちが後のdevデプロイを止めないように)。deploy-devはジョブごとの並び(`app-dev-deploy`)で、mainの最新コミットでなければ出さない。本番もジョブごとの並び(`app-production-deploy`)で、途中で取り消さない。待っている古いリリースは新しいものに置き換わる。承認待ちのリリースは、承認か却下まで後のリリースを止める。
 - **手で出す**: Actions→`App (production)`→`Run workflow`は今まで通り使える。`ref`なしはmainの最新を出す(そのコミットのdeploy-devが通っていること。実行全体の成否は見ない)。`ref`ありはロールバック。承認を却下した変更を後で出すときもこれを使う。
 - **GitHub側の設定**: 環境 `production-approval` を作り、承認者を設定する。デプロイできるブランチは `production` と同じく `main` だけにする。
+
+## 本番デプロイが止まった件(2026-12-07)
+
+#282 の本番デプロイが失敗し、そのあと本番へのデプロイが全部止まった。
+
+### 何が起きたか
+
+1. `deploy.mjs` が Clerk の鍵2つを `secret put` した(そのたびに中身が同じ版ができ、100% で出る)。
+2. Void が新しい版 `2c9f4790` をアップロードし、「前の版 100% ／ 新しい版 0%」のデプロイを作った(10:05:23 UTC)。
+3. Void は `paibot.app/__void/ready` を、新しい版を指名するヘッダー(`cloudflare-workers-version-overrides`)付きで呼んだ。CI(米国)から届いた IAD のデータセンターには 0% の設定がまだ届いておらず、指名は効かずに古い版が6回答えた。Void は約10秒で諦め、前の版 100% に戻した。#280 のときは同じ設定が 0.7 秒で届いていた(PDX)。新しい版のコードは一度も呼ばれていない。
+4. Cloudflare には新しい版 `2c9f4790` が「最新だがデプロイされていない」まま残った。この状態だと Cloudflare は鍵の変更を拒む(code 10215)。`deploy.mjs` は毎回まず鍵を入れ直していたので、再実行は鍵のところで止まり、その後のデプロイもすべて同じところで止まる状態になった。
+
+原因の特定には Worker のログを使った。`cf o11y telemetry query` で `$metadata.service` が `paibot-app` の events を時刻で絞ると、どの版がどのデータセンターで答えたか(`$workers.scriptVersion.id`、`$workers.event.request.cf.colo`)と、指名ヘッダーが見える。
+
+### 直したこと
+
+- `scripts/deploy.mjs`: 鍵は Worker にないときと `PAIBOT_SYNC_SECRETS=1` のときだけ入れる(名前だけを `wrangler secret list` で確かめ、値は読まない)。鍵を変えたときは App (production) を手で動かし、`sync_secrets` を付ける。
+- `scripts/deploy.mjs`: Void の出力に起動確認の失敗(`did not pass /__void/ready`)があれば、30秒待って1回だけデプロイし直す。前の版はそのまま動いているので、やり直しで利用者に影響は出ない。
+
+### 同じ状態になったときの戻し方
+
+最新の版がデプロイされていない(Cloudflare の画面の Deployments で、一番上の版が Active でない)なら:
+
+```bash
+# 新しい版を 0% で加える(利用者は前の版のまま)
+node scripts/wrangler.mjs production versions deploy <前の版>@100% <新しい版>@0% --message "..." --yes
+# 新しい版を指名して呼ぶ: versionId が新しい版なら起動している
+curl -s -H 'cloudflare-workers-version-overrides: paibot-app="<新しい版>"' https://paibot.app/__void/ready
+# 問題なければ 100% に
+node scripts/wrangler.mjs production versions deploy <新しい版>@100% --message "..." --yes
+```
+
+このとき CI の実行は失敗のまま残り、タグ付けと smoke は走らない。新しい版がおかしければ 0% のまま置き、直したコミットを普通に出す(次のデプロイで新しい版が最新になる)。
 
