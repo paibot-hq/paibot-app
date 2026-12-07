@@ -1,5 +1,6 @@
 import { JP_GRADES, type JpGrade } from './math-curriculum-jp';
 import { KENTEI_LEVELS } from './math-kentei';
+import { TOUKEI_LEVELS, toukeiItems } from './math-toukei';
 import type { TestPart } from './math-test-draw';
 
 export { drawTest, pickTest, type TestCandidate } from './math-test-draw';
@@ -8,7 +9,7 @@ export { drawTest, pickTest, type TestCandidate } from './math-test-draw';
 // where there are enough, aiming at 40% basic, 40% standard and 20% advanced (the tiers that are short are made up from the others),
 // easiest first. A test is made of parts, each drawn from its own years: a Suken level's test is mostly its own years and some of the
 // years below, as the exam is.
-export interface TestDef { id: string; kind: 'grade' | 'kentei' | 'summary'; key: string; parts: readonly (TestPart & { grades: readonly JpGrade[] })[]; inOrder?: boolean }
+export interface TestDef { id: string; kind: 'grade' | 'kentei' | 'toukei' | 'summary'; key: string; parts: readonly (TestPart & { grades: readonly JpGrade[] })[]; inOrder?: boolean }
 
 const SUMMARIES: readonly { key: string; grades: readonly JpGrade[] }[] = [
   { key: 'elementary', grades: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'] },
@@ -22,6 +23,13 @@ export const MATH_TESTS: readonly TestDef[] = [
   ...KENTEI_LEVELS.map(level => ({
     id: `kentei-${level.id}`, kind: 'kentei' as const, key: level.id,
     parts: level.below.length ? [{ grades: level.grades, extra: level.extra, size: 7 }, { grades: level.below, size: 3 }] : [{ grades: level.grades, extra: level.extra, size: 10 }],
+  })),
+  // A 統計検定 level's test is drawn from its items (not school years): level 3's mostly from its own, some from level 4's.
+  ...TOUKEI_LEVELS.map(level => ({
+    id: `toukei-${level.id}`, kind: 'toukei' as const, key: level.id,
+    parts: level.below.length
+      ? [{ grades: [], extra: level.items, size: 7 }, { grades: [], extra: level.below.flatMap(toukeiItems), size: 3 }]
+      : [{ grades: [], extra: level.items, size: 10 }],
   })),
   // Everything, elementary school to university: four from each stage, so that high school (most of the problems) does not crowd out the
   // rest, in order.

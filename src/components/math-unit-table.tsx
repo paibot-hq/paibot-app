@@ -6,12 +6,14 @@ import { MATH_CATALOG, MATH_DOMAINS, MATH_STAGES } from '../lib/math-catalog';
 import { JP_GRADES, jpGrade, type JpGrade } from '../lib/math-curriculum-jp';
 import { KENTEI_LEVELS, KENTEI_LOCALES, KENTEI_OFFICIAL_URL } from '../lib/math-kentei';
 import { useDoneSets } from '../lib/math-local-done';
+import { TOUKEI_LEVELS, TOUKEI_LOCALES, TOUKEI_OFFICIAL_URL, toukeiItems } from '../lib/math-toukei';
 import styles from './math-unit-table.module.css';
 
 // The practice side of /math: every unit, folded by area of mathematics; each unit links to its page, which lists its learning items.
 // A search or a filter shows the matching learning items of every unit instead. `playable` lists "unit/item/set" of the sets with
 // published problems: a unit or item with any is highlighted. The filters are client-side; the server renders every unit's link (in
-// the folded areas). Grades are Japan's school years (math-curriculum-jp.ts); the Suken filter, derived from them, is shown in Japanese only.
+// the folded areas). Grades are Japan's school years (math-curriculum-jp.ts); the Suken filter, derived from them, and the 統計検定 filter, a list of
+// items per level (math-toukei.ts), are shown in Japanese only.
 const OPENED_KEY = 'math-list-open:v1';
 
 export default function MathUnitTable({ playable, done: finished }: { playable: readonly string[]; done: readonly string[] }) {
@@ -22,11 +24,14 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
   const [grade, setGrade] = useState<JpGrade | ''>('');
   const [kentei, setKentei] = useState('');
   const showKentei = (KENTEI_LOCALES as readonly string[]).includes(locale);
+  const showToukei = (TOUKEI_LOCALES as readonly string[]).includes(locale);
   const level = KENTEI_LEVELS.find(entry => entry.id === kentei);
+  const [toukei, setToukei] = useState('');
   const gradeFits = (unitId: string, itemId: string) => {
     const itemGrade = jpGrade(unitId, itemId);
     const inLevel = !level || (!!itemGrade && (level.grades.includes(itemGrade) || level.below.includes(itemGrade))) || !!level.extra?.includes(`${unitId}/${itemId}`);
-    return (!grade || itemGrade === grade) && inLevel;
+    const inToukei = !toukei || toukeiItems(toukei).includes(`${unitId}/${itemId}`);
+    return (!grade || itemGrade === grade) && inLevel && inToukei;
   };
   const [playableOnly, setPlayableOnly] = useState(false);
   const [query, setQuery] = useState('');
@@ -35,7 +40,7 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
 
   // The areas are folded at first, so that the page starts as a short list of them; the ones a visitor opened are remembered in this browser. While a
   // filter or a search is on, every area with a match is open.
-  const filtering = Boolean(grade || kentei || playableOnly || q);
+  const filtering = Boolean(grade || kentei || toukei || playableOnly || q);
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     try { setOpened(new Set(JSON.parse(window.localStorage.getItem(OPENED_KEY) ?? '[]'))); } catch { /* storage blocked */ }
@@ -53,7 +58,7 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
 
   // On a phone only the search shows at first; the other filters are behind "Filters" (always shown on a wider screen, by the CSS).
   const [moreFilters, setMoreFilters] = useState(false);
-  const activeFilters = [grade, kentei, playableOnly].filter(Boolean).length;
+  const activeFilters = [grade, kentei, toukei, playableOnly].filter(Boolean).length;
 
   const sections = MATH_DOMAINS.map(domain => {
     const rows = MATH_STAGES.flatMap(s => MATH_CATALOG.filter(unit => unit.domain === domain && unit.stage === s))
@@ -103,6 +108,10 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
           <option value="">{t('unitList.kentei')}</option>
           {[...KENTEI_LEVELS].reverse().map(level => <option key={level.id} value={level.id}>{td(`kentei.levels.${level.id}`)}</option>)}
         </select>}
+        {showToukei && <select className={styles.select} value={toukei} onChange={event => setToukei(event.target.value)} aria-label={t('unitList.toukei')}>
+          <option value="">{t('unitList.toukei')}</option>
+          {[...TOUKEI_LEVELS].reverse().map(entry => <option key={entry.id} value={entry.id}>{td(`toukei.levels.${entry.id}`)}</option>)}
+        </select>}
         <label className={styles.check}>
           <input type="checkbox" checked={playableOnly} onChange={event => setPlayableOnly(event.target.checked)} />
           {t('unitList.playableOnly')}
@@ -112,6 +121,9 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
     {filtering && <h2 className={styles.resultsHeading}>{t('unitList.results')}</h2>}
     {level && <p className={styles.note}>
       {t('kentei.note')} <a href={KENTEI_OFFICIAL_URL} rel="noopener noreferrer" target="_blank">{t('kentei.official')}</a>
+    </p>}
+    {toukei && <p className={styles.note}>
+      {t('toukei.note')} <a href={TOUKEI_OFFICIAL_URL} rel="noopener noreferrer" target="_blank">{t('toukei.official')}</a>
     </p>}
     {filtering && sections.length === 0 && <p className={styles.note}>{t('unitList.empty')}</p>}
     {sections.map(({ domain, rows }) => {

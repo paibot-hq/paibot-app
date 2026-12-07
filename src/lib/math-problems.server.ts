@@ -51,7 +51,16 @@ export async function getWorkedExample(unit: string, item: string): Promise<{ id
 export async function getTestCandidates(grades: readonly string[], extra: readonly string[] = []): Promise<{ id: string; unit: string; item: string; tier: number; grade: string }[]> {
   const t = mathProblems;
   const items = extra.map(entry => entry.split('/')).map(([unit, item]) => and(eq(t.unit, unit), eq(t.item, item)));
-  return getDb().select({ id: t.id, unit: t.unit, item: t.item, tier: t.tier, grade: t.grade }).from(t).where(and(eq(t.published, true), or(inArray(t.grade, [...grades]), ...items)));
+  // A 統計検定 level names items only (no years).
+  const years = grades.length ? [inArray(t.grade, [...grades])] : [];
+  return getDb().select({ id: t.id, unit: t.unit, item: t.item, tier: t.tier, grade: t.grade }).from(t).where(and(eq(t.published, true), or(...years, ...items)));
+}
+
+// How many published problems each learning item ("unit/item") has, for the tests drawn from items (統計検定).
+export async function getItemCounts(): Promise<Record<string, number>> {
+  const t = mathProblems;
+  const rows = await getDb().select({ unit: t.unit, item: t.item, problems: count() }).from(t).where(eq(t.published, true)).groupBy(t.unit, t.item);
+  return Object.fromEntries(rows.map(row => [`${row.unit}/${row.item}`, row.problems]));
 }
 
 // The drawn problems with their payloads, in the order given.

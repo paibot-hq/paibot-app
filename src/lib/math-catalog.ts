@@ -289,6 +289,7 @@ export const MATH_CATALOG: readonly MathCatalogUnit[] = [
     { id: 'random-variables', sets: [{ id: '1', rule: 'random-variables-a' }] },
     { id: 'binomial', sets: [{ id: '1', rule: 'binomial-dist-a' }] },
     { id: 'normal', sets: [{ id: '1', rule: 'normal-a' }] },
+    { id: 'normal-approx', sets: [{ id: '1', rule: 'normal-approx-a' }] },
   ] },
   { id: 'limit', domain: 'calculus', stage: 'high', status: 'published', kind: 'formula', items: [
     { id: 'sequence', sets: [{ id: '1', rule: 'lim-seq-a' }] },
@@ -423,9 +424,13 @@ export const MATH_CATALOG: readonly MathCatalogUnit[] = [
     { id: 'variance', sets: [{ id: '1', rule: 'variance-a' }] },
     { id: 'correlation', sets: [{ id: '1', rule: 'correlation-a' }] },
     { id: 'hypothesis', sets: [{ id: '1', rule: 'hypothesis-a' }] },
+    { id: 'standard-score', sets: [{ id: '1', rule: 'standard-score-a' }] },
+    { id: 'regression', sets: [{ id: '1', rule: 'regression-a' }] },
+    { id: 'causation', sets: [{ id: '1', rule: 'text-correlation-causation' }] },
   ] },
   { id: 'inference', domain: 'data', stage: 'university', status: 'published', kind: 'formula', items: [
     { id: 'random-variables', sets: [{ id: '1', rule: 'random-variables-a' }] },
+    { id: 'sample-mean', sets: [{ id: '1', rule: 'sample-mean-a' }] },
     { id: 'estimation', sets: [{ id: '1', rule: 'estimation-a' }] },
     { id: 'testing', sets: [{ id: '1', rule: 'testing-a' }] },
   ] },
