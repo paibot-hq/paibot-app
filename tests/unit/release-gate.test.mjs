@@ -9,17 +9,19 @@ test('an ordinary change is released with no approval', () => {
   assert.deepEqual(releaseGate({ head, deployed, files: ['src/tools/json/route.tsx', 'messages/ja.json', 'docs/x.md'], held: [] }), { gate: 'auto', reasons: [] });
 });
 
-test('migrations, the Worker config, CI, the deploy and dependencies wait for approval', () => {
-  for (const file of ['db/migrations/0042_x.sql', 'void.config.ts', '.github/workflows/app.yml', '.github/workflows/app-production.yml', '.github/actions/verify-setup/action.yml', 'scripts/deploy.mjs', 'package.json', 'package-lock.json', '.tool-versions']) {
-    const { gate, reasons } = releaseGate({ head, deployed, files: ['src/root.tsx', file], held: [] });
-    assert.equal(gate, 'approval', file);
-    assert.match(reasons[0], new RegExp(file.replaceAll('.', '\\.')));
-  }
+test('a migration waits for approval', () => {
+  const { gate, reasons } = releaseGate({ head, deployed, files: ['src/root.tsx', 'db/migrations/0042_x.sql'], held: [] });
+  assert.equal(gate, 'approval');
+  assert.match(reasons[0], /db\/migrations\/0042_x\.sql/);
+});
+
+test('the Worker config, CI, the deploy and dependencies are released with no approval', () => {
+  for (const file of ['void.config.ts', '.github/workflows/app.yml', '.github/workflows/app-production.yml', '.github/actions/verify-setup/action.yml', 'scripts/deploy.mjs', 'package.json', 'package-lock.json', '.tool-versions'])
+    assert.equal(releaseGate({ head, deployed, files: ['src/root.tsx', file], held: [] }).gate, 'auto', file);
 });
 
 test('only whole paths count, not names that start alike', () => {
-  assert.deepEqual(heldFiles(['db/migrations-notes.txt', 'src/void.config.ts', 'tests/package.json', 'db/schema.ts']), []);
-  assert.deepEqual(heldFiles(['.github/workflows/breaches-update.yml', '.github/prompts/breaches-update.md']), []);
+  assert.deepEqual(heldFiles(['db/migrations-notes.txt', 'src/db/migrations/x.sql', 'db/schema.ts']), []);
 });
 
 test('a pull request labelled hold-release waits for approval', () => {

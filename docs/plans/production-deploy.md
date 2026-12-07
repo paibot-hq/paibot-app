@@ -1,6 +1,6 @@
 > **2026年10月: `paibot.dev`への移行は取りやめ、サイトは`paibot.app`のまま、サブドメインなしの1サイトにした。** 経緯は`docs/plans/domain.md`。
 
-> **2026年12月: マージで本番まで自動で出すようにした。** 危ない変更だけ承認待ちにする。下の「自動リリース(2026年12月)」を参照。手で動かす方法(新規リリース・ロールバック)はそのまま残っている。
+> **2026年12月: マージで本番まで自動で出すようにした。** マイグレーションだけ承認待ちにする。下の「自動リリース(2026年12月)」を参照。手で動かす方法(新規リリース・ロールバック)はそのまま残っている。
 
 # 本番デプロイの設計(2026年9月実装)
 
@@ -214,7 +214,7 @@ devのトークンを同様に絞り直すかは別途検討(未実施)。
 
 ## 自動リリース(2026年12月)
 
-リポジトリをPublicにした(2026-11-26)ことで、Freeプランでも環境の「承認者必須」(Required reviewers)が使えるようになった。上の「なぜタグpushトリガー+承認ゲートをやめたか」の前提が変わったので、マージだけで本番まで出し、危ない変更だけ承認を待つ形にした。
+リポジトリをPublicにした(2026-11-26)ことで、Freeプランでも環境の「承認者必須」(Required reviewers)が使えるようになった。上の「なぜタグpushトリガー+承認ゲートをやめたか」の前提が変わったので、マージだけで本番まで出し、危ない変更(今はマイグレーションだけ)だけ承認を待つ形にした。
 
 ```text
 main にマージ
@@ -222,15 +222,18 @@ main にマージ
                        browser は横で走るだけで待たない
   → release-check(scripts/release-check.mjs)
        本番が今出している版(paibot.app の X-App-Version)から、このコミットまでの差を見る
-       ├ 危ない変更なし → App (production) を environment: production で(承認なし)
-       ├ 危ない変更あり → App (production) を environment: production-approval で(承認待ち)
+       前のリリースが出るまで待ってから見る(本番と同じ並び)
+       ├ マイグレーションなし → App (production) を environment: production で(承認なし)
+       ├ マイグレーションあり・hold-release → App (production) を environment: production-approval で(承認待ち)
        └ 本番がすでにこのコミットかそれより新しい版 → 何もしない
   → App (production): ビルド → 本番マイグレーション → デプロイ → 反映待ち → smoke → タグ
 ```
 
-- **危ない変更**(`scripts/lib/release-gate.mjs` の `HELD_PATHS`): `db/migrations/`、`void.config.ts`、`.github/workflows/app.yml`・`app-production.yml`、`.github/actions/`、`scripts/deploy.mjs`、`package.json`・`package-lock.json`、`.tool-versions`。マイグレーションは前にしか進まず、古いコミットを出し直しても戻らない。Workerの設定・デプロイ・依存は、devで通っても本番で同じに動くとは限らない。
+- **危ない変更**(`scripts/lib/release-gate.mjs` の `HELD_PATHS`): `db/migrations/` だけ。マイグレーションは前にしか進まず、古いコミットを出し直しても戻らない。
+  - 2026-12-07 に絞った。それまでは Workerの設定(`void.config.ts`)、アプリのworkflow、`.github/actions/`、`scripts/deploy.mjs`、依存(`package.json`・`package-lock.json`・`.tool-versions`)も承認待ちにしていた。どれも dev で同じチェックを通り、古いコミットを出し直せば戻せる。一方で承認待ちのあいだは後のリリースが全部止まり、react-router の更新(#280)の後ろで問題データだけのリリース(#282)が半日止まった。慎重に出したい変更には `hold-release` を付ける。
 - **`hold-release` ラベル**: 差に含まれるPRのどれかに付いていれば承認待ちにする。上の決まりに当たらないが慎重に出したい変更に使う。
 - **差は本番の版から取る**: 直前のコミットとの差ではない。承認待ちのまま残っている危ない変更は、本番に出るまで後のリリースにも含まれ、後のリリースも承認待ちになる。本番の版が読めない・履歴にないときも承認待ちにする。
+- **判定は前のリリースが終わってから**: release-check も本番と同じ並び(`app-production-deploy`)に入る。承認待ちのリリースがあると、後の release-check はそれが出る(か却下される)まで待ち、出たあとの本番の版から差を取る。前のリリースが持っていた危ない変更で、後のリリースまで承認待ちになることはない(2026-12-07 まではあった。判定を先にしていたため)。待っている release-check は新しいものに置き換わり、新しいコミットが古いものの変更も含めて出る。
 - **承認環境がないときは出さない**: `production-approval` に承認者がいない(環境がない、設定が消えた)と、承認なしで出てしまう。そのため release-check が失敗して止まる。
 - **順番**: mainの実行は全体では並ばない(承認待ちが後のdevデプロイを止めないように)。deploy-devはジョブごとの並び(`app-dev-deploy`)で、mainの最新コミットでなければ出さない。本番もジョブごとの並び(`app-production-deploy`)で、途中で取り消さない。待っている古いリリースは新しいものに置き換わる。承認待ちのリリースは、承認か却下まで後のリリースを止める。
 - **手で出す**: Actions→`App (production)`→`Run workflow`は今まで通り使える。`ref`なしはmainの最新を出す(そのコミットのdeploy-devが通っていること。実行全体の成否は見ない)。`ref`ありはロールバック。承認を却下した変更を後で出すときもこれを使う。
