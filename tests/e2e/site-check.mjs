@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { overridePreviewVars } from './lib/preview-vars.mjs';
 
 // Real requests from the Worker to a fake site on 127.0.0.1. Loopback is
@@ -39,7 +39,7 @@ let output = '';
 worker.stdout.on('data', data => { output = (output + data).slice(-4000); });
 worker.stderr.on('data', data => { output = (output + data).slice(-4000); });
 
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 try {
   let ready = false;
   for (let n = 0; n < 60; n++) {

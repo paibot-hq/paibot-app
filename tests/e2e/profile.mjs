@@ -1,7 +1,7 @@
 // Needs: a running preview and Clerk test keys.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { clerkSetup, setupClerkTestingToken, clerk } from '@clerk/testing/playwright';
 import { createClerkClient } from '@clerk/backend';
 
@@ -13,7 +13,7 @@ const backend = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 const emails = [];
 const errors = [];
 await clerkSetup();
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 
 async function signup() {
   const email = `paibot-profile-${randomUUID()}+clerk_test@example.com`;

@@ -5,13 +5,13 @@
 // or subset (CHECK_TOOLS). Checks every tool shares are in catalog.mjs.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { configureAccess } from '../../scripts/lib/access.mjs';
 import { flowFile, runsAlone, selectedTools } from './lib/selected-tools.mjs';
 
 const base = new URL(process.env.CHECK_BROWSER_BASE_URL ?? 'http://localhost:3002').origin;
 const tools = selectedTools();
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 const ran = [];
 // How long each flow took, so that the slow ones can be seen (and cut) when the run gets long.
 const timings = [];

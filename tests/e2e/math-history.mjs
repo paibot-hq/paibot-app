@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { clerkSetup, setupClerkTestingToken, clerk } from '@clerk/testing/playwright';
 import { createClerkClient } from '@clerk/backend';
 
@@ -20,7 +20,7 @@ const problems = JSON.parse(readFileSync(new URL('../../src/data/math-arith.json
 const email = `paibot-e2e-${randomUUID()}+clerk_test@example.com`;
 const backend = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 await clerkSetup();
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 let userId;
 
 // Answers the first `correct` problems right and the rest wrong, then returns

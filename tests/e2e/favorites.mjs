@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { clerkSetup, setupClerkTestingToken, clerk } from '@clerk/testing/playwright';
 import { createClerkClient } from '@clerk/backend';
 
@@ -16,7 +16,7 @@ assert.ok(process.env.CLERK_SECRET_KEY?.startsWith('sk_test_'), 'Development sec
 const email = `paibot-e2e-${randomUUID()}+clerk_test@example.com`;
 const backend = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 await clerkSetup();
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 let userId;
 try {
   const page = await browser.newPage();
