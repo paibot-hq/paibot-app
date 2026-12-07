@@ -433,6 +433,22 @@ export const MATH_CATALOG: readonly MathCatalogUnit[] = [
     { id: 'sample-mean', sets: [{ id: '1', rule: 'sample-mean-a' }] },
     { id: 'estimation', sets: [{ id: '1', rule: 'estimation-a' }] },
     { id: 'testing', sets: [{ id: '1', rule: 'testing-a' }] },
+    { id: 't-test', sets: [{ id: '1', rule: 't-test-a' }] },
+    { id: 'variance-test', sets: [{ id: '1', rule: 'variance-test-a' }] },
+    { id: 'two-sample', sets: [{ id: '1', rule: 'two-sample-a' }] },
+    { id: 'chi-square-test', sets: [{ id: '1', rule: 'chi-square-test-a' }] },
+    { id: 'test-errors', sets: [{ id: '1', rule: 'text-test-errors' }] },
+  ] },
+  { id: 'prob-models', domain: 'data', stage: 'university', status: 'published', kind: 'formula', items: [
+    { id: 'poisson', sets: [{ id: '1', rule: 'poisson-a' }] },
+    { id: 'geometric-exponential', sets: [{ id: '1', rule: 'geometric-exponential-a' }] },
+    { id: 'hypergeometric', sets: [{ id: '1', rule: 'hypergeometric-a' }] },
+    { id: 'sum-clt', sets: [{ id: '1', rule: 'sum-clt-a' }] },
+  ] },
+  { id: 'linear-models', domain: 'data', stage: 'university', status: 'published', kind: 'formula', items: [
+    { id: 'regression-analysis', sets: [{ id: '1', rule: 'regression-analysis-a' }] },
+    { id: 'anova', sets: [{ id: '1', rule: 'anova-a' }] },
+    { id: 'study-design', sets: [{ id: '1', rule: 'text-study-design' }] },
   ] },
   { id: 'sets', domain: 'logic', stage: 'high', status: 'published', kind: 'formula', items: [
     { id: 'operations', sets: [{ id: '1', rule: 'sets-a' }] },

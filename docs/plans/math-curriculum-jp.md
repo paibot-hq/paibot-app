@@ -352,6 +352,16 @@
 | 領域 | 学習項目 | 状態 | キー |
 | --- | --- | --- | --- |
 | データと確率 | 統計的推定と検定 / 確率変数と確率分布 | ✅ | `inference/random-variables` |
+| データと確率 | 統計的推定と検定 / t分布による推定と検定 | ✅ | `inference/t-test` |
+| データと確率 | 統計的推定と検定 / 母分散の推定と検定 | ✅ | `inference/variance-test` |
+| データと確率 | 統計的推定と検定 / 2標本の検定 | ✅ | `inference/two-sample` |
+| データと確率 | 統計的推定と検定 / 適合度検定・独立性の検定 | ✅ | `inference/chi-square-test` |
+| データと確率 | 統計的推定と検定 / p値と2種類の過誤 | ✅ | `inference/test-errors` |
+| データと確率 | いろいろな確率分布 / ポアソン分布 | ✅ | `prob-models/poisson` |
+| データと確率 | いろいろな確率分布 / 幾何分布・指数分布 | ✅ | `prob-models/geometric-exponential` |
+| データと確率 | いろいろな確率分布 / 超幾何分布 | ✅ | `prob-models/hypergeometric` |
+| データと確率 | いろいろな確率分布 / 確率変数の和と中心極限定理 | ✅ | `prob-models/sum-clt` |
+| データと確率 | 回帰分析と実験計画 / 標本抽出法と実験計画 | ✅ | `linear-models/study-design` |
 | 集合と論理 | 命題と論理 / 真理値表 | ✅ | `logic/truth-table` |
 | 集合と論理 | 写像と関係 / 単射・全射 | ✅ | `mapping/injective` |
 | 集合と論理 | 写像と関係 / 同値関係 | ✅ | `mapping/equivalence` |
@@ -379,6 +389,8 @@
 
 | 領域 | 学習項目 | 状態 | キー |
 | --- | --- | --- | --- |
+| データと確率 | 回帰分析と実験計画 / 回帰分析と決定係数 | ✅ | `linear-models/regression-analysis` |
+| データと確率 | 回帰分析と実験計画 / 分散分析 | ✅ | `linear-models/anova` |
 | 線形代数 | 線形写像 / 表現行列 | ✅ | `linear-map/matrix-rep` |
 | 線形代数 | 線形写像 / 核と像 | ✅ | `linear-map/kernel-image` |
 | 線形代数 | 内積と直交化 / 直交と正規直交基底 | ✅ | `inner-product/orthogonal` |

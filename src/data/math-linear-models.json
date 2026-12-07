@@ -1,0 +1,550 @@
+{
+  "version": 1,
+  "problems": [
+    {
+      "id": "linear-models-001",
+      "item": "regression-analysis",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "1 - 60/250",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある単回帰分析で、目的変数の全変動（総平方和）が 250、残差変動（残差平方和）が 60 であった。この回帰の決定係数 R^2 を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "In a simple linear regression, the total variation (total sum of squares) of the response variable is 250 and the residual variation (residual sum of squares) is 60. Find the coefficient of determination R^2 of this regression.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "在某个一元线性回归分析中，因变量的总变动（总平方和）为 250，残差变动（残差平方和）为 60。求该回归的决定系数 R^2。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "1 - 60/250 = 1 - 0.24 = 0.76"
+      ],
+      "choices": ["0.76", "0.24", "0.58", "0.32"],
+      "answerIndex": 0
+    },
+    {
+      "id": "linear-models-002",
+      "item": "regression-analysis",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "1 - 136/400",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "広告費 x と売上 y のデータに単回帰直線をあてはめたところ、y の全変動は 400、残差変動は 136 であった。決定係数 R^2 を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "A simple regression line was fitted to data on advertising cost x and sales y. The total variation of y was 400 and the residual variation was 136. Find the coefficient of determination R^2.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "对广告费 x 与销售额 y 的数据拟合一元回归直线，y 的总变动为 400，残差变动为 136。求决定系数 R^2。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "1 - 136/400 = 1 - 0.34 = 0.66"
+      ],
+      "choices": ["0.34", "0.4356", "0.66", "0.75"],
+      "answerIndex": 2
+    },
+    {
+      "id": "linear-models-003",
+      "item": "regression-analysis",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(-0.7)^2",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "ある商品の価格 x と販売数 y の相関係数は r = -0.7 であった。y を x で単回帰したときの決定係数 R^2 を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "The correlation coefficient between the price x of a product and the number sold y is r = -0.7. Find the coefficient of determination R^2 when y is regressed on x by simple linear regression.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "某商品的价格 x 与销售数量 y 的相关系数为 r = -0.7。用 x 对 y 作一元线性回归时，求决定系数 R^2。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(-0.7)^2 = 0.49"
+      ],
+      "choices": ["-0.49", "0.49", "0.7", "-0.7"],
+      "answerIndex": 1
+    },
+    {
+      "id": "linear-models-004",
+      "item": "regression-analysis",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "31 - (12 + 3*8)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "勉強時間 x（時間）とテストの点数 y について、回帰直線 y = 12 + 3x が得られた。勉強時間が 8 時間の生徒の実際の点数は 31 点であった。この生徒の残差（観測値 − 予測値）を求めなさい。",
+          "unit": "点"
+        },
+        "en": {
+          "prompt": "For study time x (hours) and test score y, the regression line y = 12 + 3x was obtained. A student who studied for 8 hours actually scored 31 points. Find the residual (observed value − predicted value) for this student.",
+          "unit": "points"
+        },
+        "zh": {
+          "prompt": "关于学习时间 x（小时）与考试分数 y，得到回归直线 y = 12 + 3x。某学生学习了 8 小时，实际得分为 31 分。求该学生的残差（观测值 − 预测值）。",
+          "unit": "分"
+        }
+      },
+      "steps": [
+        "31 - (12 + 3*8) = 31 - 36 = -5"
+      ],
+      "choices": ["5", "36", "-36", "-5"],
+      "answerIndex": 3
+    },
+    {
+      "id": "linear-models-005",
+      "item": "regression-analysis",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "2.4 / 0.32",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "単回帰分析の結果、回帰係数（傾き）の推定値は 2.4、その標準誤差は 0.32 であった。この回帰係数の t 値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "In a simple regression analysis, the estimated regression coefficient (slope) is 2.4 and its standard error is 0.32. Find the t-value of this regression coefficient.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "一元回归分析的结果中，回归系数（斜率）的估计值为 2.4，其标准误差为 0.32。求该回归系数的 t 值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "2.4 / 0.32 = 240/32 = 7.5"
+      ],
+      "choices": ["2/15", "0.768", "7.5", "2.08"],
+      "answerIndex": 2
+    },
+    {
+      "id": "linear-models-006",
+      "item": "anova",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(40/2)/(60/12)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "3種類の肥料の効果を比べるため、各肥料を5区画ずつ（全部で15区画）に使い、収量を測って一元配置の分散分析を行いました。群間平方和は40、群内平方和は60でした。F 値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To compare 3 types of fertilizer, each fertilizer was applied to 5 plots (15 plots in total), and a one-way analysis of variance was performed on the yields. The between-group sum of squares was 40 and the within-group sum of squares was 60. Find the F value.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了比较3种肥料的效果，每种肥料各用于5块地（共15块），测量产量后进行了单因素方差分析。组间平方和为40，组内平方和为60。求 F 值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(40/2)/(60/12) = 20/5 = 4"
+      ],
+      "choices": ["2/3", "4", "1/4", "10/3"],
+      "answerIndex": 1
+    },
+    {
+      "id": "linear-models-007",
+      "item": "anova",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(54/3)/(100/20)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "4つの指導法を比べるため、各指導法で6人ずつ（全部で24人）がテストを受け、一元配置の分散分析を行いました。群間平方和は54、群内平方和は100でした。F 値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To compare 4 teaching methods, 6 students were taught by each method (24 students in total) and took a test, and a one-way analysis of variance was performed. The between-group sum of squares was 54 and the within-group sum of squares was 100. Find the F value.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了比较4种教学方法，每种方法各有6名学生（共24名）参加测试，并进行了单因素方差分析。组间平方和为54，组内平方和为100。求 F 值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(54/3)/(100/20) = 18/5"
+      ],
+      "choices": ["27/50", "5/18", "81/25", "18/5"],
+      "answerIndex": 3
+    },
+    {
+      "id": "linear-models-008",
+      "item": "anova",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "(36/2)/(72/18)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "3つの工場で作られた部品の重さを比べるため、各工場から7個ずつ（全部で21個）を取り出し、一元配置の分散分析を行いました。群間平方和は36、群内平方和は72でした。F 値を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To compare the weights of parts made at 3 factories, 7 parts were taken from each factory (21 parts in total), and a one-way analysis of variance was performed. The between-group sum of squares was 36 and the within-group sum of squares was 72. Find the F value.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了比较3家工厂生产的零件重量，从每家工厂各抽取7个（共21个），进行了单因素方差分析。组间平方和为36，组内平方和为72。求 F 值。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "(36/2)/(72/18) = 18/4 = 9/2"
+      ],
+      "choices": ["9/2", "1/2", "2/9", "7/2"],
+      "answerIndex": 0
+    },
+    {
+      "id": "linear-models-009",
+      "item": "anova",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "45/(4 - 1)",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "4種類の飼料で育てたニワトリの体重を比べるため、各飼料5羽ずつ（全部で20羽）について一元配置の分散分析を行いました。群間平方和は45でした。群間の平均平方を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To compare the weights of chickens raised on 4 types of feed, a one-way analysis of variance was performed on 5 chickens per feed (20 chickens in total). The between-group sum of squares was 45. Find the between-group mean square.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了比较用4种饲料喂养的鸡的体重，每种饲料各有5只鸡（共20只）进行了单因素方差分析。组间平方和为45。求组间均方。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "45/(4 - 1) = 45/3 = 15"
+      ],
+      "choices": ["45/4", "45", "15", "45/16"],
+      "answerIndex": 2
+    },
+    {
+      "id": "linear-models-010",
+      "item": "anova",
+      "setId": "1",
+      "position": 5,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "calc",
+      "question": "5*6 - 5",
+      "given": null,
+      "word": {
+        "ja": {
+          "prompt": "5種類の洗剤の洗浄力を比べるため、各洗剤で6回ずつ実験し、一元配置の分散分析を行います。群内平方和の自由度を求めなさい。",
+          "unit": ""
+        },
+        "en": {
+          "prompt": "To compare the cleaning power of 5 types of detergent, 6 trials were run with each detergent, and a one-way analysis of variance will be performed. Find the degrees of freedom of the within-group sum of squares.",
+          "unit": ""
+        },
+        "zh": {
+          "prompt": "为了比较5种洗涤剂的去污能力，每种洗涤剂各做6次实验，并进行单因素方差分析。求组内平方和的自由度。",
+          "unit": ""
+        }
+      },
+      "steps": [
+        "5*6 - 5 = 30 - 5 = 25"
+      ],
+      "choices": ["30", "4", "29", "25"],
+      "answerIndex": 3
+    },
+    {
+      "id": "linear-models-011",
+      "item": "study-design",
+      "setId": "1",
+      "position": 1,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "全国の高校生から2000人を選び、1日の学習時間を調べたい。学習時間は学年によって大きく異なることが分かっている。そこで、全国の高校生を1年・2年・3年の学年ごとに分け、各学年の生徒数の比に合わせて人数を割り当て、各学年の中から無作為に生徒を選ぶことにした。\nこの標本抽出法の名前と、その利点の組み合わせとして正しいものを選びなさい。",
+          "options": [
+            "クラスター抽出。学年ごとにまとめて調べるので、調査の手間と費用が最も少なくなる。",
+            "層化抽出。学年の構成比が標本でも保たれ、学年間の差による推定のばらつきを小さくできる。",
+            "系統抽出。名簿の順に一定間隔で選ぶので、偏りが必ずなくなる。",
+            "多段抽出。まず学年を無作為に選び、その学年の生徒だけを調べるので効率がよい。"
+          ],
+          "explanation": "母集団を性質の似た層（学年）に分け、各層から無作為に抽出するのは層化抽出です。層の間の差が大きいとき、各層の割合を標本に反映できるため、単純無作為抽出より推定の精度が高くなります。"
+        },
+        "en": {
+          "prompt": "We want to select 2000 high school students nationwide and survey their daily study time. Study time is known to differ greatly by grade. So we divide all high school students into first-, second- and third-year students, allocate the sample size to each grade in proportion to its number of students, and randomly select students within each grade.\nChoose the correct combination of the name of this sampling method and its advantage.",
+          "options": [
+            "Cluster sampling. Surveying each grade as a group minimizes the effort and cost of the survey.",
+            "Stratified sampling. The grade composition is kept in the sample, reducing estimate variability due to grade differences.",
+            "Systematic sampling. Choosing at fixed intervals from a list always removes any bias.",
+            "Multistage sampling. A grade is chosen at random first and only that grade is surveyed, which is efficient."
+          ],
+          "explanation": "Dividing the population into similar groups (strata, here grades) and sampling randomly within each is stratified sampling. When strata differ greatly, it reflects each stratum's proportion in the sample, giving more precise estimates than simple random sampling."
+        },
+        "zh": {
+          "prompt": "想从全国高中生中选出2000人，调查每天的学习时间。已知学习时间因年级不同而差异很大。于是把全国高中生按一、二、三年级分开，按各年级学生人数的比例分配样本人数，再在各年级内随机抽取学生。\n选出这种抽样方法的名称与其优点的正确组合。",
+          "options": [
+            "整群抽样。按年级整体调查，调查的工作量和费用最少。",
+            "分层抽样。样本保持了年级构成比，可减小因年级差异带来的估计波动。",
+            "系统抽样。按名单顺序等间隔抽取，因此一定没有偏差。",
+            "多阶段抽样。先随机选一个年级，只调查该年级，所以效率高。"
+          ],
+          "explanation": "把总体分成性质相近的层（年级），再在各层内随机抽取，这是分层抽样。各层之间差异大时，它能在样本中反映各层的比例，因此估计精度比简单随机抽样高。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 1
+    },
+    {
+      "id": "linear-models-012",
+      "item": "study-design",
+      "setId": "1",
+      "position": 2,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "ある町で成人5000人に毎日の運動習慣をたずね、5年後の健康状態を追跡した。その結果、毎日運動している人のほうが、運動していない人より病気になった割合が低かった。\nこの研究とその結論について述べた文として正しいものを選びなさい。",
+          "options": [
+            "対象者が5000人と多いので、運動が病気を防ぐという因果関係が証明された。",
+            "5年間追跡しているので実験研究であり、運動の効果を因果関係として結論できる。",
+            "運動した人と運動しなかった人を比べているので、処理群と対照群を無作為に割り付けた実験になっている。",
+            "観察研究であり、年齢や食生活などの交絡要因の影響が考えられるため、因果関係までは結論できない。"
+          ],
+          "explanation": "運動するかどうかを研究者が割り付けておらず、本人の習慣を観察しただけなので観察研究です。運動する人は食生活なども異なる可能性があり、交絡要因を排除できないため、関連は言えても因果関係は結論できません。"
+        },
+        "en": {
+          "prompt": "In a town, 5000 adults were asked about their daily exercise habits, and their health was checked 5 years later. People who exercised daily had a lower rate of illness than those who did not exercise.\nChoose the correct statement about this study and its conclusion.",
+          "options": [
+            "Since there were as many as 5000 subjects, a causal link that exercise prevents illness has been proven.",
+            "Since subjects were followed for 5 years, it is an experimental study and a causal effect of exercise can be concluded.",
+            "Since exercisers are compared with non-exercisers, it is an experiment with random assignment to treatment and control groups.",
+            "It is an observational study; confounders such as age or diet may affect results, so causation cannot be concluded."
+          ],
+          "explanation": "The researchers did not assign who exercised; they only observed people's habits, so it is an observational study. Exercisers may also differ in diet and other factors, and confounding cannot be ruled out, so an association can be stated but not causation."
+        },
+        "zh": {
+          "prompt": "某镇询问了5000名成年人每天的运动习惯，并追踪了他们5年后的健康状况。结果显示，每天运动的人比不运动的人患病比例更低。\n选出关于该研究及其结论的正确叙述。",
+          "options": [
+            "调查对象多达5000人，因此证明了运动能预防疾病的因果关系。",
+            "追踪了5年，因此是实验研究，可以得出运动效果的因果关系。",
+            "比较了运动者与不运动者，因此是把处理组和对照组随机分配的实验。",
+            "这是观察研究，可能受年龄、饮食等混杂因素影响，因此不能得出因果关系。"
+          ],
+          "explanation": "是否运动不是由研究者分配的，只是观察了本人的习惯，所以是观察研究。运动的人在饮食等方面也可能不同，无法排除混杂因素，因此只能说存在关联，不能得出因果关系。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 3
+    },
+    {
+      "id": "linear-models-013",
+      "item": "study-design",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "3種類の肥料A, B, Cの効果を比べる実験をする。畑は、日当たりと土の肥えぐあいが場所によって異なる。そこで、畑を、区画の中では日当たりと土の肥えぐあいがなるべくそろうように4つの区画に分け、各区画をさらに3つの小区画に分けた。各区画の中で、肥料A, B, Cをどの小区画に使うかをくじで決めた。\nこの実験で「中の条件がそろった区画に分け、その中で比べる」ことは、フィッシャーの3原則のどれに当たるか。",
+          "options": [
+            "局所管理（ブロック化）",
+            "反復",
+            "無作為化",
+            "二重盲検法"
+          ],
+          "explanation": "条件の似た区画（ブロック）をつくり、その中で処理を比べることで、区画間の条件の差を処理の差と分けて扱えるようにするのが局所管理です。くじで割り付けた部分は無作為化、各肥料を4区画で繰り返す部分は反復に当たります。"
+        },
+        "en": {
+          "prompt": "An experiment compares the effects of three fertilizers A, B and C. Sunlight and soil fertility vary across the field. So the field is divided into 4 plots, each as uniform as possible inside in sunlight and soil, and each plot into 3 subplots. Within each plot, a lottery decides which subplot gets A, B or C.\nWhich of Fisher's three principles corresponds to \"dividing into internally uniform plots and comparing within them\"?",
+          "options": [
+            "Local control (blocking)",
+            "Replication",
+            "Randomization",
+            "Double-blind method"
+          ],
+          "explanation": "Forming plots (blocks) with similar conditions and comparing treatments within them, so that differences between plots are separated from treatment differences, is local control. The lottery is randomization, and repeating each fertilizer in 4 plots is replication."
+        },
+        "zh": {
+          "prompt": "进行比较A、B、C三种肥料效果的实验。田地各处的日照和土壤肥力不同。于是把田地分成4个区块，使每个区块内部的日照和土壤肥力尽量一致，再把每个区块分成3个小区。在每个区块内，用抽签决定A、B、C分别用于哪个小区。\n该实验中\"分成内部条件一致的区块并在区块内比较\"相当于费希尔三原则中的哪一个？",
+          "options": [
+            "局部控制（区组化）",
+            "重复",
+            "随机化",
+            "双盲法"
+          ],
+          "explanation": "建立条件相近的区块（区组），在其中比较处理，使区块间条件的差异与处理的差异分开，这是局部控制。抽签分配的部分是随机化，每种肥料在4个区块中重复的部分是重复。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 0
+    },
+    {
+      "id": "linear-models-014",
+      "item": "study-design",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "ある県の中学生全員の名簿は手に入らないが、県内の中学校の一覧は手に入る。そこで、県内の全中学校から20校を無作為に選び、選ばれた学校の全生徒にアンケートを行った。\nこの標本抽出法について正しく述べたものを選びなさい。",
+          "options": [
+            "層化抽出であり、学校ごとの特徴の違いが大きいほど、推定の精度が高くなる。",
+            "単純無作為抽出であり、県内のどの生徒も互いに独立に選ばれている。",
+            "クラスター抽出であり、調査が効率的な一方、同じ学校の生徒の回答が似ていると、同じ人数の単純無作為抽出より推定の精度が下がりやすい。",
+            "系統抽出であり、学校の一覧に周期性があっても偏りは生じない。"
+          ],
+          "explanation": "学校という集団（クラスター）を無作為に選び、その中の全員を調べるのはクラスター（集落）抽出です。名簿がなくても実施でき効率的ですが、同じ学校の生徒は似た傾向をもちやすいため、同じ人数の単純無作為抽出より精度が下がりやすくなります。"
+        },
+        "en": {
+          "prompt": "A list of all junior high school students in a prefecture is not available, but a list of its junior high schools is. So 20 schools are randomly selected from all schools in the prefecture, and every student in the selected schools is surveyed.\nChoose the correct statement about this sampling method.",
+          "options": [
+            "It is stratified sampling; the more schools differ in character, the more precise the estimate becomes.",
+            "It is simple random sampling; students in the prefecture are selected independently of one another.",
+            "It is cluster sampling; it is efficient, but if answers within a school are similar, it is less precise than a simple random sample of the same size.",
+            "It is systematic sampling; no bias arises even if the list of schools has a periodic pattern."
+          ],
+          "explanation": "Randomly selecting groups (clusters), here schools, and surveying everyone in them is cluster sampling. It works without a student list and is efficient, but students in the same school tend to be alike, so precision tends to be lower than a simple random sample of the same size."
+        },
+        "zh": {
+          "prompt": "无法得到某县全体初中生的名单，但可以得到县内初中学校的名单。于是从县内全部初中随机选出20所学校，对所选学校的全体学生进行问卷调查。\n选出关于这种抽样方法的正确叙述。",
+          "options": [
+            "这是分层抽样，学校之间特征差异越大，估计精度越高。",
+            "这是简单随机抽样，县内每个学生都是相互独立地被抽取的。",
+            "这是整群抽样，调查效率高，但如果同一学校学生的回答相似，估计精度容易低于同样人数的简单随机抽样。",
+            "这是系统抽样，即使学校名单有周期性也不会产生偏差。"
+          ],
+          "explanation": "随机选出学校这样的群体（群），并调查其中全部成员，这是整群抽样。没有学生名单也能实施且效率高，但同一学校的学生往往相似，因此与同样人数的简单随机抽样相比精度容易下降。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 2
+    },
+    {
+      "id": "linear-models-015",
+      "item": "study-design",
+      "setId": "1",
+      "position": 5,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-07",
+      "kind": "statement",
+      "question": "0",
+      "given": null,
+      "statement": {
+        "ja": {
+          "prompt": "ある市が、市民の公共交通への満足度を調べるため、市のウェブサイトにアンケートを掲載し、回答したい人に自由に答えてもらった。回答者は3000人に達した。\nこの調査の問題点として最も適切なものを選びなさい。",
+          "options": [
+            "回答者が3000人と多いので問題はなく、市民全体の満足度を正しく推定できる。",
+            "回答者が自分で回答するかを決めるので偏りが生じうる。同じ集め方で回答者を増やしても、偏りは解消されるとは限らない。",
+            "主な問題は標本誤差であり、回答者を10000人に増やせば偏りもなくなる。",
+            "ウェブ調査なので、回答者は自動的に市民全体からの単純無作為抽出になっている。"
+          ],
+          "explanation": "自分から回答する人だけを集める方法では、関心の強い人やウェブを使う人が多くなる選択バイアスが生じます。標本の大きさを増やすと標本誤差は小さくなりますが、偏り（バイアス）は小さくなりません。"
+        },
+        "en": {
+          "prompt": "To survey citizens' satisfaction with public transport, a city posted a questionnaire on its website and let anyone who wished answer it. The number of respondents reached 3000.\nChoose the most appropriate description of a problem with this survey.",
+          "options": [
+            "With as many as 3000 respondents there is no problem, and citizens' overall satisfaction can be estimated correctly.",
+            "Respondents chose themselves, so the sample may be biased; more respondents gathered the same way need not remove it.",
+            "The main problem is sampling error, and increasing respondents to 10000 would also remove the bias.",
+            "Because it is a web survey, the respondents automatically form a simple random sample of all citizens."
+          ],
+          "explanation": "Collecting only volunteers causes selection bias, overrepresenting strongly interested people and web users. Increasing the sample size reduces sampling error but does not reduce bias."
+        },
+        "zh": {
+          "prompt": "某市为了调查市民对公共交通的满意度，在市政府网站上刊登问卷，让愿意回答的人自由作答。回答者达到3000人。\n选出对该调查问题最恰当的叙述。",
+          "options": [
+            "回答者多达3000人，所以没有问题，可以正确估计全体市民的满意度。",
+            "回答者自行决定是否回答，可能产生偏差；用同样方式增加回答者，偏差也不一定消除。",
+            "主要问题是抽样误差，把回答者增加到10000人，偏差也会消失。",
+            "因为是网络调查，回答者自动成为全体市民的简单随机样本。"
+          ],
+          "explanation": "只收集自愿回答者的方法，会使关心度高的人和使用网络的人偏多，产生选择偏差。增大样本量能减小抽样误差，但不能减小偏差。"
+        }
+      },
+      "steps": [],
+      "choices": ["1", "2", "3", "4"],
+      "answerIndex": 1
+    }
+  ]
+}
