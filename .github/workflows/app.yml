@@ -195,9 +195,9 @@ jobs:
           npm run math:import:dev
           # Only when dev has no list yet: the daily update (breaches-update.yml) keeps it current, not the copy in git.
           npm run breaches:import:dev -- --if-empty
-      # Void builds the Worker itself (with Workers AI), puts the Clerk keys on it, and checks the new version through
-      # Access before it gets traffic (scripts/deploy.mjs).
-      - name: Sync runtime Clerk keys and deploy dev
+      # Void builds the Worker itself (with Workers AI) and checks the new version through Access before it gets traffic;
+      # the Clerk keys are put only when the Worker lacks one (scripts/deploy.mjs).
+      - name: Deploy dev
         if: steps.latest.outputs.latest == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
