@@ -1,7 +1,75 @@
 {
- "asOf": "2026-12-07",
+ "asOf": "2026-12-08",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "mitsubishi-motors-tour",
+   "date": "2026-12-04",
+   "name": "三菱自動車(工場見学の予約システム)",
+   "type": "leak",
+   "count": 2062,
+   "countNote": "2,062件",
+   "data": "氏名・電話番号・メールアドレス(予約者情報)",
+   "cause": "見学予約関連システムへの侵害(11月23日に確認。原因・範囲は調査中)",
+   "note": "公式ページは見つけられず、内容はSecurity NEXT(12月4日)の記載による。公式の発表日は確認できていない。",
+   "verification": "single",
+   "checkedAt": "2026-12-05",
+   "sources": [
+    {
+     "name": "Security NEXT",
+     "url": "https://www.security-next.com/193636",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "viewcard-member-site",
+   "date": "2026-12-04",
+   "name": "ビューカード(JR東日本グループ、会員サイト)",
+   "type": "leak",
+   "count": 4838,
+   "countNote": "4,838件",
+   "data": "氏名・住所・電話番号・生年月日・性別(クレジットカード番号は含まれない)",
+   "cause": "不正アクセス(11月30日に侵入、12月1日に発覚。原因は調査中)",
+   "note": "公式ページは見つけられず、内容はSecurity NEXT(12月4日)の記載による。公式の発表日は確認できていない。",
+   "verification": "single",
+   "checkedAt": "2026-12-05",
+   "sources": [
+    {
+     "name": "Security NEXT",
+     "url": "https://www.security-next.com/193707",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "autobacs-autostyle",
+   "date": "2026-12-04",
+   "name": "オートバックスセブン(通販サイト「オートスタイル」)",
+   "type": "leak",
+   "count": 38510,
+   "countNote": "最大3万8510件(会員情報。漏えいのおそれ)。配送先情報はのべ11万7170件、不正メールの送信先は約3万2700件(Security NEXT)",
+   "data": "会員の氏名・メールアドレス・住所・電話番号。配送先情報(氏名・住所・電話番号など)。クレジットカード情報・銀行口座番号は保有していないとされる",
+   "cause": "11月28日〜30日に第三者がサイトの脆弱性を悪用して不正アクセス。メール送信機能が悪用され、「パスワードの再設定のご案内」などの偽の通知メールが会員に送られた",
+   "note": "会社自身の発表ページは開けず(日付は NHK・Security NEXT による)。サーバーの外部接続を遮断しサイトを停止。公式を読めたら official に上げる。11月18日の KARTE 経由の件(autobacs-karte)とは別。",
+   "verification": "reported",
+   "checkedAt": "2026-12-08",
+   "sources": [
+    {
+     "name": "NHKニュース(12月4日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261204de86388",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月7日)",
+     "url": "https://www.security-next.com/193813",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "mizuno-biz-manager",
    "date": "2026-12-03",
@@ -71,48 +139,6 @@
    "origin": "attack"
   },
   {
-   "id": "mitsubishi-motors-tour",
-   "date": "2026-12-04",
-   "name": "三菱自動車(工場見学の予約システム)",
-   "type": "leak",
-   "count": 2062,
-   "countNote": "2,062件",
-   "data": "氏名・電話番号・メールアドレス(予約者情報)",
-   "cause": "見学予約関連システムへの侵害(11月23日に確認。原因・範囲は調査中)",
-   "note": "公式ページは見つけられず、内容はSecurity NEXT(12月4日)の記載による。公式の発表日は確認できていない。",
-   "verification": "single",
-   "checkedAt": "2026-12-05",
-   "sources": [
-    {
-     "name": "Security NEXT",
-     "url": "https://www.security-next.com/193636",
-     "kind": "press"
-    }
-   ],
-   "origin": "attack"
-  },
-  {
-   "id": "viewcard-member-site",
-   "date": "2026-12-04",
-   "name": "ビューカード(JR東日本グループ、会員サイト)",
-   "type": "leak",
-   "count": 4838,
-   "countNote": "4,838件",
-   "data": "氏名・住所・電話番号・生年月日・性別(クレジットカード番号は含まれない)",
-   "cause": "不正アクセス(11月30日に侵入、12月1日に発覚。原因は調査中)",
-   "note": "公式ページは見つけられず、内容はSecurity NEXT(12月4日)の記載による。公式の発表日は確認できていない。",
-   "verification": "single",
-   "checkedAt": "2026-12-05",
-   "sources": [
-    {
-     "name": "Security NEXT",
-     "url": "https://www.security-next.com/193707",
-     "kind": "press"
-    }
-   ],
-   "origin": "attack"
-  },
-  {
    "id": "iid-marble-asp",
    "date": "2026-12-03",
    "name": "イード(EC システム「marble ASP」)",
@@ -128,6 +154,32 @@
     {
      "name": "ScanNetSecurity(12月4日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56975.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mhlw-kyoiku-project",
+   "date": "2026-12-03",
+   "name": "厚生労働省(共働き・共育て推進事業「共育プロジェクト」サイト、委託先博報堂・再委託先コクーンエイト)",
+   "type": "leak",
+   "count": 6508,
+   "countNote": "合計6,508名分(漏えいのおそれ)",
+   "data": "イベント申込者や投稿型コンテンツの利用者のメールアドレス・電話番号、一部企業の担当者の氏名・連絡先など",
+   "cause": "再委託先が運営するウェブサイトへの第三者による不正アクセス。不正アクセス元IPアドレスの遮断、不正プログラムの除去、一部機能の改修を実施。原因は委託事業者等と検証中",
+   "note": "データの改ざん・削除の形跡は確認されていない。発覚日は公式ページに記載がない。Security NEXT(12月7日)も同件数を報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-08",
+   "sources": [
+    {
+     "name": "厚生労働省(報道発表、12月3日)",
+     "url": "https://www.mhlw.go.jp/stf/newpage_77767.html",
+     "kind": "official"
+    },
+    {
+     "name": "Security NEXT(12月7日)",
+     "url": "https://www.security-next.com/193759",
      "kind": "press"
     }
    ],
@@ -681,6 +733,27 @@
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/11/25/56895.html",
      "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "autobacs-karte",
+   "date": "2026-11-18",
+   "name": "オートバックスセブン(会員情報、委託先プレイド「KARTE」)",
+   "type": "leak",
+   "count": 1370000,
+   "countNote": "約137万件(12月2日の調査完了時点。うち約4千件は11月18日以降に新たに確認された会員番号のみのデータ)",
+   "data": "オートバックス会員の会員番号、IPアドレス。氏名・生年月日・住所・電話番号・メールアドレス・購買履歴・パスワード・クレジットカード情報の流出は確認されていないとされる",
+   "cause": "同社が利用するプレイドのサービス「KARTE」への第三者による不正アクセス(11月13日にプレイドが検知しKARTEの全サービスを停止)。同社のシステムへの直接の不正アクセスは確認されていない",
+   "note": "最初の公表は11月18日、12月2日に調査結果を更新(詳細データをプレイドから受領し調査完了、対象者へアプリで順次案内)。",
+   "verification": "official",
+   "checkedAt": "2026-12-08",
+   "sources": [
+    {
+     "name": "オートバックスセブン(お知らせ、11月18日、12月2日更新)",
+     "url": "https://www.autobacs.co.jp/ja/information/info-20261118.html",
+     "kind": "official"
     }
    ],
    "origin": "attack"
