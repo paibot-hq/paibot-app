@@ -12,7 +12,7 @@ const toolRoutes = APP_CATALOG
   .map(app => route(app.href!.slice(1), `tools/${app.slug}/route.tsx`));
 export default [
   index('routes/redirect.ts'),
-  ...[...publicPaths.filter(path => path !== '').map(path => path.slice(1)), 'diary', 'profile', 'legal/commerce', 'sign-in/*', 'sign-up/*']
+  ...[...publicPaths.filter(path => path !== '').map(path => path.slice(1)), 'articles', 'diary', 'profile', 'legal/commerce', 'sign-in/*', 'sign-up/*']
     .map(path => route(path, 'routes/redirect.ts', { id: `locale-redirect/${path}` })),
   route('api/quiz', 'routes/api.quiz.ts'),
   route('api/govfaq/embed', 'routes/api.govfaq.embed.ts'),
@@ -24,6 +24,8 @@ export default [
   route(':locale', 'routes/locale.tsx', [
     index('routes/home.tsx'),
     ...HOME_SECTIONS.map(section => route(section, 'routes/section-directory.tsx', { id: `sections/${section}` })),
+    route('articles/search.json', 'routes/article-search.ts'),
+    route('articles/*', 'routes/articles.tsx'),
     route('diary', 'routes/diary.tsx'),
     route('profile', 'routes/profile.tsx'),
     route('math', 'routes/math.tsx'),

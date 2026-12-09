@@ -1,5 +1,6 @@
 import { publicPaths, localizedUrl, languageAlternates, pathLocales } from '../lib/seo';
 import { siteOrigin } from '../lib/seo.server';
+import { indexableArticlePaths } from '../articles/content.server';
 
 // Set by vite.config.ts at build time.
 declare const __BUILD_DATE__: string;
@@ -10,7 +11,7 @@ function escapeXml(value: string) {
 }
 
 export function loader() {
-  const entries = publicPaths.flatMap(path => pathLocales(path).map(locale => {
+  const entries = [...publicPaths, ...indexableArticlePaths].flatMap(path => pathLocales(path).map(locale => {
     const alternates = languageAlternates(siteOrigin, path);
     const links = Object.entries(alternates)
       .map(([hreflang, href]) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(href)}" />`)
