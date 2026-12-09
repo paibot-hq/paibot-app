@@ -34,6 +34,36 @@ used; production keeps its Workers secret only so a pre-migration tag can be rol
 (development keys, used by CI and the e2e checks) and `PROD_CLERK_PUBLISHABLE_KEY` / `PROD_CLERK_SECRET_KEY`. `.env.local` is no longer the app's
 local Clerk configuration. Never use production keys in local auth tests.
 
+## Technical articles and AdSense
+
+Articles are paired Markdown files in `src/articles/content/ja` and
+`src/articles/content/en`. Use a quoted `publishedOn` date in YYYY-MM-DD format.
+Lists and categories display the newest date first. Learning guides define
+their own reading order. The Vite build renders article Markdown, diagrams,
+code and math. The public article route uses the app layout and existing
+AdSense setting.
+
+The server omits the AdSense loader for a signed-in Clerk user whose session
+contains a future `ad_free_until` timestamp (Unix seconds). Add this claim in
+the Clerk test instance before testing a grant, then configure production
+when ready to grant the benefit.
+
+```json
+{
+  "ad_free_until": "{{user.public_metadata.adFreeUntil}}"
+}
+```
+
+A trusted backend or Clerk Dashboard operator can set the user's
+`publicMetadata.adFreeUntil` to a numeric Unix timestamp. Test an active grant
+and its expiry with a dedicated dev user. The Clerk token refresh or a fresh
+sign-in is required to observe an updated grant. Stripe checkout and automatic
+grant updates are separate release work.
+
+Deploy and verify the new article routes, sitemap and AdSense behavior before
+merging the redirect Worker in the `paibot-dev` repo. Its main branch deploys
+automatically through Cloudflare Workers Builds.
+
 ## Database changes
 
 D1 queries use Drizzle ORM. Define tables in `src/db/schema.ts`; server loaders

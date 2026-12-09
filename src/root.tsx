@@ -1,5 +1,5 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useParams, useRouteLoaderData, useLocation, useMatches, useRouteError } from 'react-router';
-import { clerkMiddleware, rootAuthLoader } from '@clerk/react-router/server';
+import { clerkMiddleware, getAuth, rootAuthLoader } from '@clerk/react-router/server';
 import { env } from 'cloudflare:workers';
 import { IntlProvider } from 'use-intl';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -15,6 +15,7 @@ import { responseHeadersMiddleware } from './lib/response-headers.server';
 import { isComingSoonMathPath } from './lib/math-catalog';
 import { isUnpublishedAiDsPath } from './tools/ai-ds/catalog';
 import { isUnpublishedCsPath } from './tools/cs/catalog';
+import { hasAdFreeAccess } from './lib/ad-free';
 import './styles/theme.css';
 import './styles/shared-controls.css';
 import './styles/shell.css';
@@ -40,7 +41,9 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async (args: Route.LoaderArgs) => {
   const segment = new URL(args.request.url).pathname.split('/')[1];
   await loadMessages(isLocale(segment) ? segment : 'ja');
-  return rootAuthLoader(args, () => ({ siteOrigin, isIndexable }));
+  const { userId, sessionClaims } = await getAuth(args);
+  const adFree = hasAdFreeAccess(userId, sessionClaims?.ad_free_until);
+  return rootAuthLoader(args, () => ({ siteOrigin, isIndexable, adFree }));
 };
 export function useSiteMeta() {
   const data = useRouteLoaderData<typeof loader>('root');
@@ -69,6 +72,7 @@ function useAdFreeNavigation(adPage: boolean) {
 export function Layout({ children }: { children: ReactNode }) {
   const { locale } = useParams();
   const { isIndexable } = useSiteMeta();
+  const adFree = useRouteLoaderData<typeof loader>('root')?.adFree === true;
   const { pathname } = useLocation();
   const nonce = useNonce();
   const matches = useMatches();
@@ -76,13 +80,14 @@ export function Layout({ children }: { children: ReactNode }) {
   const excluded = matches.some(match => (match.handle as { noindex?: boolean } | undefined)?.noindex
     || (match.loaderData as { pageIndexable?: boolean } | undefined)?.pageIndexable === false);
   const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedAiDsPath(pathname) && !isUnpublishedCsPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
-  useAdFreeNavigation(indexPage);
+  const showAds = indexPage && !adFree;
+  useAdFreeNavigation(showAds);
   return <html lang={isLocale(locale) ? locale : 'ja'}><head>
     {isIndexable && <>
       <script async nonce={nonce} src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');` }} />
       <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
-      {indexPage && <script async nonce={nonce} crossOrigin="anonymous" src={ADSENSE_SRC} />}
+      {showAds && <script async nonce={nonce} crossOrigin="anonymous" src={ADSENSE_SRC} />}
     </>}
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content={indexPage ? 'index, follow' : 'noindex, nofollow'} />

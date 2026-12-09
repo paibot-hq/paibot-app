@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { reactRouter } from '@react-router/dev/vite';
 import { voidPlugin } from 'void';
+import { articleContent } from './scripts/article-content.mjs';
 
 // Python in the browser (src/tools/code-runner): Pyodide's own files, served from this site at /pyodide/<version>/ rather than a CDN.
 // The page's worker loads them at run time, so they are copied as they are, not bundled.
@@ -56,6 +57,7 @@ export default defineConfig({
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)), __PYODIDE_VERSION__: JSON.stringify(pyodideVersion) },
   plugins: [
     ...pyodideFiles,
+    articleContent(),
     // Builds the Worker, runs it locally and deploys it (void.config.ts). Before the framework plugin, as Void requires.
     // Local data stays in .wrangler/state, where the tests and the import scripts (wrangler d1 ... --local) find it.
     voidPlugin({ persistTo: '.wrangler/state' }),

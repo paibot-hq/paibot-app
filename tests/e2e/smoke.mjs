@@ -1,5 +1,6 @@
 // Needs: a running preview.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { launchBrowser } from './lib/browser.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 import { locales } from '../../src/i18n/routing.ts';
@@ -194,12 +195,38 @@ try {
       alternates: [...url.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')].map(el => [el.getAttribute('hreflang'), el.getAttribute('href')]),
     }));
   }, sitemap);
-  assert.deepEqual(entries, publicPaths.flatMap(path => pathLocales(path).map(locale => ({
+  const isArticleUrl = entry => /^\/(ja|en)\/articles\//.test(new URL(entry.loc).pathname);
+  assert.deepEqual(entries.filter(entry => !isArticleUrl(entry)), publicPaths.flatMap(path => pathLocales(path).map(locale => ({
     loc: `${siteOrigin}/${locale}${path}`,
     alternates: alternatesOf(path),
   }))));
+  const articlePaths = [
+    '/articles/', '/articles/guides/', '/articles/about/',
+    ...['frontend', 'backend', 'infra', 'practice', 'cs', 'ai'].map(id => `/articles/category/${id}/`),
+    ...readdirSync(new URL('../../src/articles/content/ja/', import.meta.url))
+      .filter(file => file.endsWith('.md')).map(file => `/articles/${file.slice(0, -3)}/`),
+  ];
+  const articleEntries = articlePaths.flatMap(path => ['ja', 'en'].map(locale => ({
+    loc: `${siteOrigin}/${locale}${path}`,
+    alternates: ['ja', 'en', 'x-default'].map(lang => [lang, `${siteOrigin}/${lang === 'x-default' ? 'ja' : lang}${path}`]),
+  })));
+  const byLocation = (a, b) => a.loc.localeCompare(b.loc);
+  assert.deepEqual(entries.filter(isArticleUrl).sort(byLocation), articleEntries.sort(byLocation));
+  for (const pathname of ['/ja/articles/', '/en/articles/llm-how-it-works/']) {
+    const res = await request(pathname, { redirect: 'manual' });
+    assert.equal(res.status, 200, pathname);
+    const head = await readHead(await res.text());
+    checkReviewHead(head, pathname, true);
+    assert.deepEqual(head.canonical, [siteOrigin + pathname]);
+  }
+  const saved = await request('/ja/articles/saved/');
+  assert.equal(saved.status, 200);
+  checkReviewHead(await readHead(await saved.text()), '/ja/articles/saved/');
+  const tools = await request('/ja/articles/tools/?ref=old', { redirect: 'manual' });
+  assert.equal(tools.status, 301);
+  assert.equal(tools.headers.get('location'), '/ja/tools?ref=old');
   await parser.close();
-  console.log('PASS: locale redirects preserve queries and follow the language cookie and Accept-Language; 404s, robots and sitemap');
+  console.log('PASS: locale redirects, robots, sitemap, and article SEO and advertising');
 
   if (process.env.CHECK_SSR_ONLY === 'true') process.exitCode = 0;
   else {

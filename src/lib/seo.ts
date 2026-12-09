@@ -2,6 +2,7 @@ import { locales, defaultLocale, isLocale, type Locale } from "../i18n/routing.t
 import { APP_CATALOG, type AppData } from "./app-catalog.ts";
 import { HOME_SECTIONS } from "./home-sections.ts";
 import { MATH_CATALOG } from "./math-catalog.ts";
+import { articleLocales } from "../articles/types.ts";
 
 // Pure helpers only — no env access here. This module is reachable from
 // client-rendered components (via PublicHead), so it must bundle safely for
@@ -27,12 +28,9 @@ export function localizedUrl(origin: string, locale: Locale, path: string) {
   return `${origin}/${locale}${path}`;
 }
 
-// Pages that exist only in some locales (the rest 404); none at the moment.
-const localeOnlyPaths: Record<string, readonly Locale[]> = {};
-
 // The locales a public path is served in, for hreflang and the sitemap.
 export function pathLocales(path: string): readonly Locale[] {
-  return localeOnlyPaths[path] ?? locales;
+  return path.startsWith("/articles/") ? articleLocales : locales;
 }
 
 // x-default is the locale-less URL (e.g. https://paibot.app/), which

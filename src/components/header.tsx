@@ -11,6 +11,7 @@ import { useTranslations, useLocale } from "use-intl";
 import { usePathname } from "../i18n/navigation";
 import { HOME_SECTIONS } from "../lib/home-sections";
 import { usePreferences } from "./providers";
+import { articleLocales, isArticleLocale } from "../articles/types";
 
 const languageNames: Record<Locale, string> = { ja: "日本語", en: "English", zh: "简体中文" };
 
@@ -21,6 +22,7 @@ export default function Header() {
   const { resolvedTheme, toggleTheme } = usePreferences();
   const { signedIn } = useProfileData();
   const saveLanguage = useFetcher();
+  const inArticles = /^\/articles(?:\/|$)/.test(pathname);
   // The switch itself is the setting, so remember it: a cookie for the
   // locale-less redirect (routes/redirect.ts), and the profile when signed
   // in. The page navigates immediately either way; this just rides along.
@@ -61,6 +63,9 @@ export default function Header() {
         {HOME_SECTIONS.map(section => <Link key={section} href={`/${section}`} aria-current={pathname === `/${section}` ? "page" : undefined}>
           {t(`search.shelves.${section}`)}
         </Link>)}
+        <Link href="/articles/" locale={isArticleLocale(language) ? language : "ja"} aria-current={inArticles ? "page" : undefined}>
+          Articles
+        </Link>
       </nav>
       <div className="toolbar">
         <Show when="signed-out">
@@ -87,7 +92,7 @@ export default function Header() {
             </svg>
           </button>
           <div className="language-options" id="language-options" role="menu" hidden={!menuOpen}>
-            {(["ja", "en", "zh"] as const).map(value =>
+            {(inArticles ? articleLocales : (["ja", "en", "zh"] as const)).map(value =>
               <Link key={value} href={pathname} locale={value} role="menuitem" aria-current={language === value ? "page" : undefined}
                 onClick={() => { setMenuOpen(false); chooseLanguage(value); }}>{languageNames[value]}</Link>)}
           </div>
