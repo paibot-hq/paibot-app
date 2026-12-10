@@ -1,7 +1,54 @@
 {
- "asOf": "2026-12-08",
+ "asOf": "2026-12-10",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "nikkan-sports-production-system",
+   "date": "2026-12-08",
+   "name": "日刊スポーツ新聞社(日刊スポーツ新聞東京本社の新聞制作システム)",
+   "type": "ransomware",
+   "count": null,
+   "countNote": "件数の公表なし",
+   "data": "個人情報の漏えいは未公表。新聞の組版システム・テレビ/ラジオ番組表の作成システムが使えず、紙面制作や番組表作成を受託している他の新聞社の発行にも影響",
+   "cause": "第三者による不正アクセス、ランサムウェア被害の疑い(確定はしていない。原因と影響範囲は調査中)",
+   "note": "公式ページは見つけられず、内容は ScanNetSecurity(12月10日)の記載による(日刊スポーツホールディングスが12月8日に公表したと記載)。復旧の見通しは立っていない。",
+   "verification": "single",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(日刊スポーツ新聞制作システムに障害 ランサムウェア被害の疑い)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57010.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "daiso-store-special-order",
+   "date": "2026-12-04",
+   "name": "大創産業(ダイソー、店舗別注(取り寄せ)システム)",
+   "type": "leak",
+   "count": 266080,
+   "countNote": "26万6080件",
+   "data": "氏名・電話番号・注文内容(商品名・数量・受取店舗名)、メールアドレス(任意登録の一部の客のみ)。住所・クレジットカード情報・口座情報・生年月日・パスワードは保有しておらず、漏えいしていないとされる",
+   "cause": "第三者が店舗商品取り寄せ受付システムの管理者権限を取得して不正アクセス(Security NEXT)。対象は2021年2月18日〜2026年11月30日に店舗で別注を申し込んだ客",
+   "note": "NHK(12月4日)と Security NEXT(12月9日)で確認。大創産業のお知らせ(「店舗別注システムへの不正アクセスによる個人情報流出のお詫びとお知らせ」、12月4日付、https://www.daiso-sangyo.co.jp/wp-content/uploads/2026/12/cebb524ac5ae51e506d5a38c002c45b7.pdf)は一覧で題名と日付を確認したが、PDF本文を読み出せなかったため official には上げていない。全店で新規の別注受付を停止中。2025年のGoogleグループの件(別件)とは別。",
+   "verification": "reported",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "NHK(ダイソー 店舗取り寄せ管理システムに不正アクセス 26万件余漏えい)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261204de86374",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(商品取寄システムに不正アクセス、個人情報が流出 - ダイソー)",
+     "url": "https://www.security-next.com/193808",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "mitsubishi-motors-tour",
    "date": "2026-12-04",
@@ -186,6 +233,32 @@
    "origin": "attack"
   },
   {
+   "id": "fukoku-life-mypage",
+   "date": "2026-12-02",
+   "name": "富国生命保険(「フコク生命お客さまマイページ」)",
+   "type": "leak",
+   "count": 520000,
+   "countNote": "最大約52万人分(漏えいのおそれ。確定数ではない)",
+   "data": "契約者・被保険者の氏名・住所・電話番号・生年月日・性別・証券番号・口座情報(Security NEXT)。NHKは氏名・住所・口座番号などと報じた。マイページを利用していない契約者も対象になる可能性",
+   "cause": "12月1日に通常と異なる大量のアクセスを検知して調査し、不正アクセスによる漏えいが判明(侵入の手口は調査中)。マイページは停止",
+   "note": "NHK(12月2日)と Security NEXT(12月8日)で確認。同社のお知らせ「不正アクセス検知にともなう「お客さまマイページ」の一時停止について」(12月1日付、https://www.fukoku-life.co.jp/about/information/upload/2026120103.pdf)は一覧で題名と日付を確認したが、PDF本文を読み出せなかったため official には上げていない。不正利用は確認されていないとされる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "NHK(富国生命 最大52万人分の顧客情報流出か)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261202de85174",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(顧客向けページに大量アクセス、個人情報が流出 - 富国生命)",
+     "url": "https://www.security-next.com/193892",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "iij-mailsaas",
    "date": "2026-11-30",
    "name": "IIJ(「ISP向けMailSaaSソリューション」、最大13事業者)",
@@ -206,6 +279,37 @@
     {
      "name": "ScanNetSecurity(12月7日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/07/56982.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "runnet-community",
+   "date": "2026-11-29",
+   "name": "アールビーズ(スポーツエントリー「RUNNET」のコミュニティ機能)",
+   "type": "leak",
+   "count": 14097,
+   "countNote": "最大1万4,097名",
+   "data": "メールアドレス・氏名・電話番号・生年月日・性別・都道府県、コミュニティ機能(ダイアリー・友達機能)での活動情報",
+   "cause": "第三者による不正アクセス(11月26日21時〜27日8時55分に、コミュニティ機能のデータベースから個人データが取得された痕跡。原因・範囲は外部専門家と調査中)",
+   "note": "アールビーズのお知らせ(11月29日、第一報)は開いて確認したが、件数・項目はPDF(読み出せず)にあり、件数と項目は ScanNetSecurity(12月10日)の記載による。港区のページ(12月1日)が11月30日にアールビーズから報告を受けたことと不正アクセスを確認している。",
+   "verification": "official",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "アールビーズ(RUNNET お詫びとお知らせ・第一報、11月29日)",
+     "url": "https://runners.co.jp/newsrelease/2360/",
+     "kind": "official"
+    },
+    {
+     "name": "港区(RUNNETへの不正アクセスによる個人情報の漏えいについて)",
+     "url": "https://www.city.minato.tokyo.jp/supotsukikaku/marathon/20261201fuseiaccess.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(「RUNNET」に不正アクセス、最大1万4,097名の会員情報が漏えい)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57006.html",
      "kind": "press"
     }
    ],
@@ -237,6 +341,32 @@
     {
      "name": "テクノエッジ(11月30日)",
      "url": "https://www.techno-edge.net/article/2026/11/30/5850.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "minkabu-asset-planner",
+   "date": "2026-11-27",
+   "name": "ミンカブ・ジ・インフォノイド(「みんかぶ」「みんかぶアセットプランナー」)",
+   "type": "leak",
+   "count": 153000,
+   "countNote": "メールアドレス約15万3000件、口座連携先・金額とみられる情報約1万9000件(いずれも漏えいの可能性。重複を含む可能性)",
+   "data": "メールアドレス、「みんかぶアセットプランナー」の口座連携先と金額とみられる情報。金融機関のIDやパスワードは保有していないとされる",
+   "cause": "第三者による不正アクセス(11月25日に「みんかぶ」で不正な利用を確認、11月26日にアセプラの該当機能を停止。認証基盤を調査中)",
+   "note": "sbbit(11月29日)と ScanNetSecurity(12月10日)で確認。会社の適時開示(TDnet)のPDFは読み出せなかった。第2報(12月4日)が出ているが、s.minkabu.jp は403で読めていない。11月6日の委託先(アララ)経由の別件とは別。",
+   "verification": "reported",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "sbbit(みんかぶ 情報漏えい)",
+     "url": "https://www.sbbit.jp/article/fj/188860",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(資産形成情報メディア「MINKABU」への不正アクセス)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57008.html",
      "kind": "press"
     }
    ],
@@ -294,6 +424,32 @@
     {
      "name": "ScanNetSecurity(12月4日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/04/56974.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "monogatari-forms",
+   "date": "2026-11-26",
+   "name": "物語コーポレーション(各ブランドサイトの問い合わせフォームなど、委託先運用のシステム)",
+   "type": "leak",
+   "count": 79799,
+   "countNote": "合計79,799件(ブランドサイトの問い合わせフォーム76,507件、SNS撮影の問い合わせフォーム302件、社内コンテスト応募フォーム2,990件。合計は3区分の単純合計で、発表文に合計の記載はない)",
+   "data": "氏名・電話番号・メールアドレス・問い合わせ内容・IPアドレス・利用店舗など(任意で年齢・会員番号・レシート画像)。社内コンテストは従業員・内定者の氏名・メールアドレス・従業員番号・所属など",
+   "cause": "委託先が運用管理するシステムの複数のフォームへの第三者による不正アクセス(11月11日に確認、通信遮断)",
+   "note": "物語コーポレーションの発表(11月26日)を読んで確認。ScanNetSecurity(12月10日)も同じ内容を報じている。10月の焼肉きんぐのアプリ会員の件(yakiniku-king)とは別。",
+   "verification": "official",
+   "checkedAt": "2026-12-10",
+   "sources": [
+    {
+     "name": "物語コーポレーション(個人情報漏えいのお知らせ、11月26日)",
+     "url": "https://www.monogatari.co.jp/news/261126_news/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(物語コーポレーションのシステムに不正アクセス)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57005.html",
      "kind": "press"
     }
    ],
