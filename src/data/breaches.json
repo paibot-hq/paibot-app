@@ -1,7 +1,64 @@
 {
- "asOf": "2026-12-11",
+ "asOf": "2026-12-12",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "zenginkyo-pcic-online",
+   "date": "2026-12-10",
+   "name": "全国銀行協会(全国銀行個人信用情報センターのインターネット本人申告・本人開示システム)",
+   "type": "leak",
+   "count": 124000,
+   "countNote": "約12万4000人(本人申告 約11万2000人、本人開示 約1万2000人。うち約8000人は借入情報などを記した開示報告書も対象)",
+   "data": "氏名・住所・生年月日・電話番号・メールアドレス、入力した人は勤務先名・勤務先電話番号。本人開示では本人確認書類の画像(件数は確認中)と、約8千人分の開示報告書(借入情報など)",
+   "cause": "本人申告・本人開示のインターネット受付システム(センター本体のシステムとは別)への不正アクセス。12月9日に検知し、同日サービスを休止して遮断。手口・期間は未公表",
+   "note": "2026年9月14日以降の申込者が対象。漏えいは「可能性」で確定ではない。本人確認書類の画像の対象人数は調査中。Security NEXT(12月11日)・ビジネスネットワーク(sbbit、12月11日)も同件数を報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-12",
+   "sources": [
+    {
+     "name": "全国銀行協会(12月10日発表)",
+     "url": "https://www.zenginkyo.or.jp/news/2026/n121001/",
+     "kind": "official"
+    },
+    {
+     "name": "Security NEXT(信用情報センターで個人情報流出の可能性)",
+     "url": "https://www.security-next.com/194095",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit)",
+     "url": "https://www.sbbit.jp/article/fj/189198",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "tv-asahi-business-systems",
+   "date": "2026-12-10",
+   "name": "テレビ朝日(社内の業務システム)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数の公表なし",
+   "data": "保有する個人情報を含む情報の一部が漏えいした恐れ(種類・件数は未公表)",
+   "cause": "第三者による業務システムへの不正アクセス(12月8日に確認、外部との通信を遮断し関係システムを停止。手口は未公表。外部専門機関と調査中)",
+   "note": "12月10日時点で放送への影響は確認されていない。個人情報保護委員会などへ報告済み。同社の公式ページは読めておらず、Security NEXT(12月11日)とsbbit(12月10日)の報道による。2026年7月のテレビ朝日メディアプレックスの件とは別事案。",
+   "verification": "reported",
+   "checkedAt": "2026-12-12",
+   "sources": [
+    {
+     "name": "Security NEXT(業務システムで情報流出か、放送への影響は確認されず)",
+     "url": "https://www.security-next.com/194064",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit)",
+     "url": "https://www.sbbit.jp/article/cont1/189192",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "nikkan-sports-production-system",
    "date": "2026-12-08",
@@ -44,6 +101,32 @@
     {
      "name": "Impress Watch(モンベルに不正アクセス、個人情報が漏えい 対象は延べ約439万件)",
      "url": "https://watch.impress.co.jp/docs/news/2163319.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "mhlw-clinical-research-systems",
+   "date": "2026-12-07",
+   "name": "厚生労働省(認定臨床研究審査委員会申請・情報公開システムほか、運用保守の委託事業者からの報告)",
+   "type": "leak",
+   "count": 5700,
+   "countNote": "PDFファイル約5,700個が漏えいしたおそれ(うち約2,500個は非公開で個人情報を含む、約3,200個は公開済み)",
+   "data": "非公開ファイルは審査委員会の委員の略歴(経歴・資格)や設置法人の登記事項証明書など。ほか公開済みの運営規程・議事概要",
+   "cause": "特定のIPアドレスから多数回の不正アクセス。委託事業者が12月4日に報告し、同日システムを停止。原因は調査中で、同種のプログラムの脆弱性が疑われる",
+   "note": "臨床研究等提出・公開システムでも不正アクセスを確認したが漏えいは未確認。研究倫理審査委員会報告システム、利益相反管理データベース、e-再生医療は予防的に停止。影響人数は未公表。Security NEXT(12月8日)も報じている。",
+   "verification": "official",
+   "checkedAt": "2026-12-12",
+   "sources": [
+    {
+     "name": "厚生労働省(報道発表、12月7日)",
+     "url": "https://www.mhlw.go.jp/stf/newpage_77887.html",
+     "kind": "official"
+    },
+    {
+     "name": "Security NEXT(複数の臨床研究関連システムで侵害、個人情報流出の可能性)",
+     "url": "https://www.security-next.com/193894",
      "kind": "press"
     }
    ],
