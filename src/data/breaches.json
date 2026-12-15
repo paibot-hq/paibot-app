@@ -1,7 +1,33 @@
 {
- "asOf": "2026-12-13",
+ "asOf": "2026-12-16",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "kakaku-tabelog-dev-environment",
+   "date": "2026-12-10",
+   "name": "カカクコム(食べログの開発・検証環境)",
+   "type": "leak",
+   "count": 85000,
+   "countNote": "約8.5万件(ユーザー関連 約6.1万件、飲食店関連 約0.9万件、従業員関連 約1.5万件。氏名・メールアドレス・電話番号のいずれかを含む)。ほかに内部識別番号と公開情報のデータ 約33万件、内部識別番号のみのデータ 約88万件",
+   "data": "氏名・メールアドレス・電話番号のいずれか。ほかは内部識別番号と、マイページの題名などの公開情報。クレジットカード番号などの決済情報は含まれない",
+   "cause": "外部の開発パートナー向けに公開していた接続口(ゲートウェイ)から、IPアドレス制限を回避して侵入され、不正なプログラムを設置されて開発環境のデータベースと検証環境の社内向けAPIに接続された。10月15日に侵入の可能性を把握。本番環境は対象外",
+   "note": "件数はデータ上の登録数で、実在人数とは限らないと説明されている。カカクコムの公式ページ(https://corporate.kakaku.com/news/20261210)は本文を読み出せず、ScanNetSecurity(12月15日)とテクノエッジ(12月11日)の報道による。公式を読めたら official に上げる。",
+   "verification": "reported",
+   "checkedAt": "2026-12-16",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月15日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/15/57048.html",
+     "kind": "press"
+    },
+    {
+     "name": "テクノエッジ(12月11日)",
+     "url": "https://www.techno-edge.net/article/2026/12/11/5977.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "zenginkyo-pcic-online",
    "date": "2026-12-10",
@@ -585,6 +611,32 @@
     {
      "name": "ScanNetSecurity(「ロリポップ!レンタルサーバー」への不正アクセス)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/08/56989.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "newbalance-japan-karte",
+   "date": "2026-11-26",
+   "name": "ニューバランス ジャパン(公式オンラインストア、委託先プレイド「KARTE」)",
+   "type": "leak",
+   "count": 3740000,
+   "countNote": "最大約374万件(ほかにメールアドレス約12万件)",
+   "data": "顧客番号、性別、生年月日、直近に購入した商品名。メールアドレス約12万件は元に戻せない形式に変換されている。氏名・電話番号・カード情報・ログインパスワードは含まれない",
+   "cause": "外部サービス「KARTE」(プレイド)への第三者による不正アクセス",
+   "note": "同社の公式ページ(https://shop.newbalance.jp/information-20261126.html)は403で読めず、ScanNetSecurity(12月8日)とsbbit(11月26日)の報道による。公式を読めたら official に上げる。件数は最大値で、確定した漏えい数ではない。",
+   "verification": "reported",
+   "checkedAt": "2026-12-16",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月8日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/08/56987.html",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit、11月26日)",
+     "url": "https://www.sbbit.jp/article/cont1/188785",
      "kind": "press"
     }
    ],
