@@ -394,6 +394,58 @@
    "origin": "attack"
   },
   {
+   "id": "kyotobank-nttdata-loan-platform",
+   "date": "2026-12-02",
+   "name": "京都銀行(NTTデータ「ローンデジタルプラットフォーム」)",
+   "type": "leak",
+   "count": 10638,
+   "countNote": "申し込み内容等 10,638名、本人確認書類の画像データ等 26名(両者の重複は公表されていない)",
+   "data": "申し込み内容等: 氏名、住所、電話番号、申し込みに関する情報。画像データ等: 運転免許証、マイナンバーカード、健康保険資格確認書の画像",
+   "cause": "NTTデータが提供する個人ローン申込みサイトで、11月30日に不審なアクセスを検知。同日外部からのアクセスを遮断しサービスを一時停止。原因と詳細な経緯は調査中",
+   "note": "同じプラットフォームを使う他の金融機関も一時停止しているが、それらでの漏えいは確認されていないとしている。京都銀行の公式PDFは読み出せず、NTTデータの発表と報道による。",
+   "verification": "official",
+   "checkedAt": "2026-12-16",
+   "sources": [
+    {
+     "name": "NTTデータ(報道発表、12月2日)",
+     "url": "https://www.nttdata.com/global/ja/news/release/2026/120200/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月16日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57067.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "perfectpitch-freestyleonline",
+   "date": "2026-12-01",
+   "name": "有限会社パーフェクトピッチ(レコード通販ショップ「FreestyleOnline」)",
+   "type": "leak",
+   "count": 2530,
+   "countNote": "会員(退会者を含む)約2,310名、会員登録せずに購入した方 約220名(合計約2,530名)",
+   "data": "会員: 名前、フリガナ、住所、電話番号、メールアドレス、生年月日、注文履歴、ログイン用パスワード(ハッシュ化)。ゲスト購入者: 名前、フリガナ、住所、電話番号、メールアドレス、注文履歴。クレジットカード番号は含まれない",
+   "cause": "ブログページの脆弱性を突かれて会員情報が読み出され、メールマガジン配信用プログラムの脆弱性を突かれて不正なプログラムが設置された。11月30日0時48分ごろから5時ごろまで",
+   "note": "12月4日にゲスト購入者向けの追記あり。現時点で悪用の報告はないとしている。",
+   "verification": "official",
+   "checkedAt": "2026-12-16",
+   "sources": [
+    {
+     "name": "FreestyleOnline(お知らせ、12月1日)",
+     "url": "https://freestyleonline.net/blog_article.php?ITEM_ID=348",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月16日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57071.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "iij-mailsaas",
    "date": "2026-11-30",
    "name": "IIJ(「ISP向けMailSaaSソリューション」、最大13事業者)",
@@ -418,6 +470,36 @@
     }
    ],
    "origin": "attack"
+  },
+  {
+   "id": "lts-link-assignnavi",
+   "date": "2026-11-30",
+   "name": "株式会社エル・ティー・エス リンク(「アサインナビ」)",
+   "type": "leak",
+   "count": 49983,
+   "countNote": "事象1(人材の一覧・検索ページ)最大49,983人(フリーランス4,188人、会員企業が登録した人材45,795件)。事象2(メッセージルーム)の当事者 10,537人",
+   "data": "事象1: 氏名、生年月日、性別、国籍、最寄り駅・地域、レジュメの自由記述欄、会員企業の社内メモ。事象2: メッセージ本文、会社名・氏名、添付ファイル、選考状況。パスワード・クレジットカード情報は含まれない",
+   "cause": "閲覧者の権限を確認せずにページデータを送信する実装(事象1)と、メッセージルームの当事者かを確認せず情報を送信する実装(事象2)。ソースコードの解析中に発見、10月28日に修正",
+   "note": "事象1は2022年11月頃から、事象2は2018年4月頃から2026年10月28日まで。実際に取得された方は特定できていない。2つの事象の件数は別で合算していない。",
+   "verification": "official",
+   "checkedAt": "2026-12-16",
+   "sources": [
+    {
+     "name": "エル・ティー・エス リンク(お知らせ、11月30日)",
+     "url": "https://lts-link.com/news/2026/11/30/post-4377/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月10日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/10/57007.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "mistake",
+   "originBasis": "プログラムの実装の不備で、外部からの攻撃ではない",
+   "originProof": [
+    "不具合"
+   ]
   },
   {
    "id": "runnet-community",
@@ -885,14 +967,19 @@
    "countNote": "個人情報 約1,100万件(ログイン情報10,214,652件、会員情報2,784,514件、配送先情報776,953件)",
    "data": "メールアドレス、会員ID、パスワードのハッシュ値、氏名、住所、電話番号、生年月日など",
    "cause": "ECサイト「タワーレコードオンライン」への外部からの不正アクセス",
-   "note": "クレジットカード情報は含まれないとしている。公式サイト(tower.jp)が確認時に応答せず(503)、公式発表・報道を直接確認できていないため、まとめサイト1件のみを出典とする。",
+   "note": "クレジットカード情報は含まれないとしている。不正アクセスは11月19日17時10分ごろに確認(ScanNetSecurity 12月16日)。公式サイト(tower.jp)は403で読めず、公式発表を直接確認できていない。まとめサイトとScanNetSecurityの2件だが、まとめサイトは集約であり独立した報道は1つのため single とする。",
    "verification": "single",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-16",
    "sources": [
     {
      "name": "セキュリコ",
      "url": "https://incidents.seory.co.jp/incidents/20261121-25a13c/",
      "kind": "aggregator"
+    },
+    {
+     "name": "ScanNetSecurity(12月16日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57070.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
@@ -1075,11 +1162,11 @@
    "cause": "第三者の不正アクセスによる決済画面のプログラムの改ざん(入力情報が外部へ送られる状態。2026年10月21日21時〜11月18日11時)",
    "note": "11月20日にカード不正利用1件を確認(第2報、11月21日)。判明後ただちにサイトを停止した。",
    "verification": "official",
-   "checkedAt": "2026-11-30",
+   "checkedAt": "2026-12-16",
    "sources": [
     {
-     "name": "六花亭(第2報、11月21日)",
-     "url": "https://www.rokkatei.co.jp/news/info/20261121-25796/",
+     "name": "六花亭(第2報、11月21日発表)",
+     "url": "https://www.rokkatei.co.jp/news/info/20261123-25827/",
      "kind": "official"
     },
     {
@@ -3443,11 +3530,6 @@
      "kind": "official"
     },
     {
-     "name": "Eコマースの知識(ecnomikata)",
-     "url": "https://ecnomikata.com/ecnews/51852/",
-     "kind": "press"
-    },
-    {
      "name": "INTERNET Watch",
      "url": "https://internet.watch.impress.co.jp/docs/news/2145343.html",
      "kind": "press"
@@ -3590,11 +3672,6 @@
      "name": "ヤマトホールディングス(【第4報】調査結果のお知らせ)",
      "url": "https://www.yamato-hd.co.jp/important/info_260929_1.html",
      "kind": "official"
-    },
-    {
-     "name": "Eコマースの知識(ecnomikata)",
-     "url": "https://ecnomikata.com/ecnews/51854/",
-     "kind": "press"
     },
     {
      "name": "ScanNetSecurity",
@@ -5504,13 +5581,13 @@
    "date": "2026-06-30",
    "name": "武蔵野大学",
    "type": "ransomware",
-   "count": null,
-   "countNote": "6月30日の発表時点ではデータ流出は確認されていない",
-   "data": "",
-   "cause": "6月15日、学校法人が管理するサーバーが第三者の不正アクセスを受けランサムウェアに感染",
-   "note": "バックアップから復旧済みで運営への支障はなく、金銭の支払いもないとしている(6月30日)。9月7日の第二報で共有フォルダ内の複数のファイル(一部に氏名・住所)の流出が明らかになったとの二次情報があるが、その公式ページ(旧URLは404)を読めず、大学のニュース一覧にも見当たらないため、ここには書かない。",
+   "count": 8242,
+   "countNote": "合計8,242人(学生・生徒・園児関係6,204人、教職員関係1,546人、取引先企業等の業務関連492人。非在籍者を含む。11月30日の第三報)",
+   "data": "氏名、住所、連絡先、学籍番号・教職員番号、成績・評価に関する情報、口座・勤務に関する情報など(ScanNetSecurityの要約による)",
+   "cause": "6月15日、学校法人が管理するサーバーが第三者の不正アクセスを受けランサムウェアに感染。第三報では、VPNシステムの脆弱性およびフィッシング等で不正に取得された認証情報が悪用された可能性が高いとされる",
+   "note": "6月30日の第一報時点ではデータ流出は確認されていなかった(流出なしとしていた)。9月7日の第二報で共有フォルダ内ファイルの流出が明らかになったとの二次情報があるが、その公式ページは読めていない。11月30日の第三報で件数が8,242人と公表された(大学の公式ページを確認)。バックアップから復旧済みで、金銭の支払いはないとしている(6月30日)。",
    "verification": "official",
-   "checkedAt": "2026-11-27",
+   "checkedAt": "2026-12-16",
    "sources": [
     {
      "name": "武蔵野大学(重要なお知らせ、6月30日)",
@@ -5518,8 +5595,18 @@
      "kind": "official"
     },
     {
+     "name": "武蔵野大学(第三報、11月30日)",
+     "url": "https://ef.musashino-u.ac.jp/news/20261130-9041.html",
+     "kind": "official"
+    },
+    {
      "name": "ScanNetSecurity",
      "url": "https://scan.netsecurity.ne.jp/article/2026/07/07/55646.html",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月15日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/15/57053.html",
      "kind": "press"
     }
    ],
