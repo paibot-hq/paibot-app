@@ -90,8 +90,14 @@ then solves the set without the answers, and what it gets wrong or flags goes ba
 pass are published. Knowledge problems have no check and rest on that blind review. Antigravity (agy) is not called from scripts.
 An item page (`item.tsx`) is laid out as math's (`routes/math-item.tsx`, whose CSS module it uses): what you learn (the topics),
 links within the page, the lesson, the practice sets, the previous and next items. Lessons are in Japanese in
-`src/tools/ai-ds/lessons.json` (`sections` of prose with $...$ TeX and display formulas, then 2-3 worked `examples`: a situation,
-steps, an answer and, for a number, a `check` that `verify_ds.py` recomputes and finds in the answer). `npm run ai-ds:lessons --
+`src/tools/ai-ds/lessons.json`, in two layers drawn by `src/components/practice/lesson.tsx`: つかむ (a `hook`, then 3-7 `steps` of
+short paragraphs, each with a `quick` check, choices or a typed number judged by `src/lib/practice-answer.ts`, and at most one
+`demo`) and きっちり (`formal` sections of exact definitions with display formulas, derivations and extras folded with `fold`,
+then 2-3 worked `examples` revealed a step at a time, and a three-line `summary`). Text is plain with $...$ TeX; an example's
+`check` is recomputed by `verify_ds.py`, which also checks the shape and wording, and `lessons.test.mjs` renders all TeX with
+KaTeX. A step's demo id is `site:<unit>/<item>` (the item's demo from `demos/*.tsx`, via `item-demos.tsx`) or
+`<unit>/<item>:<name>`, exported as `demos[name]` from `lesson-demos/<unit>/<item>.tsx` and loaded lazily by
+`lesson-demos/index.tsx`; one not written yet draws nothing. The list of demos still to write is kept outside the repo. `npm run ai-ds:lessons --
 <unit|unit/item> ...` has Claude write one for each item with published problems, checks it, then Codex reviews it and what it
 finds goes back to Claude, three rounds at most; only a lesson that passes is saved (with `reviewedAt`), the rest stay in
 `.ai-ds-work/lesson-drafts.json`. The models are called through `scripts/lib/ai-ds-models.mjs`.

@@ -56,7 +56,7 @@ test('every lesson belongs to an item and is shown only once reviewed', () => {
     const [unit, item] = key.split('/');
     assert.ok(findAiDsItem(unit, item), `${key}: no such item`);
     assert.match(lesson.reviewedAt ?? '', /^\d{4}-\d{2}-\d{2}$/, `${key}: only reviewed lessons are kept`);
-    assert.ok(lesson.sections.length >= 2 && lesson.examples.length >= 2, `${key}: sections and examples`);
+    assert.ok(lesson.hook && lesson.steps.length >= 3 && lesson.formal.length >= 2 && lesson.examples.length >= 2 && lesson.summary.length === 3, `${key}: hook, steps, formal sections, examples and summary`);
   }
 });
 

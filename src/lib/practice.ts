@@ -34,10 +34,28 @@ export interface PracticeProblem {
 }
 export interface PracticeQuestion { id: string; tier: number; question: string; choices: string[]; answerIndex: number; explanation: string }
 
-// The textbook text of an item page, in Japanese. A lesson without reviewedAt has not passed review and is not shown.
-export interface PracticeLessonSection { heading: string; paragraphs: string[]; formulas?: string[]; after?: string[] }
+// The textbook text of an item page, in Japanese, in two layers. つかむ: a hook (a concrete question), then 3-7 steps of one idea
+// each, each with a quick check and at most one demo. きっちり: the precise definitions, conditions and formulas, a section per
+// topic (heavy derivations and what goes beyond the scope folded away), then 2-3 worked examples and a three-line summary. Text
+// is plain with $...$ TeX; display formulas are TeX without $. A lesson without reviewedAt has not passed review and is not shown.
+export interface PracticeLessonHook { title: string; lead: string[] }
+// A quick check: choices to tap (the answer is one of them), or null for a short typed answer (a number).
+export interface PracticeLessonQuick { q: string; choices: string[] | null; answer: string; why: string }
+// A demo: "site:<unit>/<item>" names the book's existing demo of that item, "<unit>/<item>:<name>" one of the lesson's own
+// (see the book's lesson demos). `spec` says what it shows, for whoever implements it; the page does not need it.
+export interface PracticeLessonDemo { id: string; spec?: string }
+export interface PracticeLessonStep { heading: string; paragraphs: string[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick }
+export type PracticeLessonFold = 'derivation' | 'advanced';
+export interface PracticeLessonFormal { heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; after?: string[] }
 export interface PracticeLessonExample { prompt: string; steps: string[]; answer: string; check?: { expr: string; value: number; tol?: number } }
-export interface PracticeLesson { sections: PracticeLessonSection[]; examples: PracticeLessonExample[]; reviewedAt?: string }
+export interface PracticeLesson {
+  hook: PracticeLessonHook;
+  steps: PracticeLessonStep[];
+  formal: PracticeLessonFormal[];
+  examples: PracticeLessonExample[];
+  summary: string[];
+  reviewedAt?: string;
+}
 
 export const findPracticeItem = <E extends string>(catalog: readonly PracticeUnit<E>[], unit?: string, item?: string) =>
   catalog.find(entry => entry.id === unit)?.items.find(entry => entry.id === item);
@@ -69,9 +87,15 @@ export function practiceBanks(banks: Record<string, { problems: PracticeProblem[
   };
 }
 
+// A reviewed lesson as the page shows it: without the demos' specs and the examples' checks, which only the checks read.
 export function practiceLesson(lessons: Record<string, PracticeLesson>, unit: string, item: string): PracticeLesson | null {
   const lesson = lessons[`${unit}/${item}`];
-  return lesson?.reviewedAt ? lesson : null;
+  if (!lesson?.reviewedAt) return null;
+  return {
+    ...lesson,
+    steps: lesson.steps.map(step => ({ ...step, demo: step.demo && { id: step.demo.id } })),
+    examples: lesson.examples.map(({ prompt, steps, answer }) => ({ prompt, steps, answer })),
+  };
 }
 
 // The loaders of the three pages, the same for every book.

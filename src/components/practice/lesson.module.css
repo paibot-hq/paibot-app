@@ -1,0 +1,83 @@
+/* The lesson of an item page (lesson.tsx): one reading column, as wide as math's lesson, phone first (360px). */
+.lesson { width: min(100%, 720px); margin: 1.4rem auto 0; line-height: 1.8; overflow-wrap: anywhere; }
+.lesson p { margin: .6rem 0 0; }
+.lesson h2 { font-size: 1.2rem; line-height: 1.5; margin: 0; }
+.lesson h3 { font-size: 1.05rem; line-height: 1.55; margin: 0; }
+/* Inline math is the size of the words around it (KaTeX draws it at 1.21em by default). */
+.lesson :global(.katex) { font-size: 1.05em; }
+.lesson :global(.katex-display) { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.lesson details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .5rem; color: var(--accent); font-weight: 600; }
+.lesson details > summary:focus-visible, .lesson button:focus-visible, .lesson input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lesson [hidden] { display: none; }
+
+/* The two layers are named once each, small, above their first heading. */
+.layer { margin: 0 0 .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+.hook { scroll-margin-top: 1.5rem; }
+.hookTitle { font-size: 1.3rem; }
+.hook > p:not(.layer) { font-size: 1.02rem; }
+
+/* つかむ: numbered steps, each a short block that ends with its quick check. */
+.steps { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1.6rem; }
+.step { border-top: 1px solid var(--line); padding-top: 1rem; scroll-margin-top: 1.5rem; }
+.stepHeading { display: flex; align-items: baseline; gap: .55rem; }
+.stepNumber { flex: 0 0 auto; min-width: 1.6rem; height: 1.6rem; display: inline-grid; place-items: center; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-size: .82rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; transform: translateY(-.1rem); }
+/* A demo sits in the text right after the step's first paragraph, as wide as the column; a demo not made yet leaves nothing. */
+.demo > * { width: 100%; margin: 1rem 0 0; }
+.demo:empty { display: none; }
+
+/* The quick check. Buttons and the answer box are 44px high at least, 16px text (no zoom on focus on a phone). */
+.quick { margin: 1rem 0 0; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.lesson .quickQ { margin: 0 0 .6rem; }
+.quickLabel { display: inline-block; margin-right: .5rem; font-size: .8rem; font-weight: 700; color: var(--accent); }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choice { min-height: 44px; min-width: 44px; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+  color: var(--text); font: inherit; font-size: 1rem; line-height: 1.5; text-align: left; cursor: pointer; }
+.choice:hover { border-color: var(--accent); }
+.choice[data-state='right'] { border-color: var(--success); color: var(--success); font-weight: 700; }
+.choice[data-state='wrong'] { border-color: var(--error); color: var(--error); }
+.answerForm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.answerForm input { width: 8em; min-height: 44px; box-sizing: border-box; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 16px; }
+.lesson .verdict { margin: .4rem 0 0; font-weight: 700; }
+.verdict:empty { display: none; }
+.verdict[data-state='right'] { color: var(--success); }
+.verdict[data-state='wrong'], .verdict[data-state='not-a-number'] { color: var(--error); }
+.quickAnswer > summary { color: var(--muted); font-weight: 400; font-size: .92rem; }
+.quickAnswer p { margin: .1rem 0 .2rem; }
+
+/* きっちり: a double rule opens it, each section is a card; the first sentence (back to the つかむ layer) has an accent rule,
+   "取り違えやすい点" a red one. */
+.formalHead { margin-top: 2.6rem; padding-top: 1rem; border-top: 3px double var(--line); scroll-margin-top: 1.5rem; }
+.formalHead h2 { font-size: 1.3rem; }
+.formal, .formalFolded { margin: 1rem 0 0; padding: .7rem 1rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.formalFolded > summary { color: var(--text); font-size: 1.02rem; }
+.formalFolded[open] > summary { margin-bottom: .2rem; }
+.foldLabel { flex: 0 0 auto; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.back { border-left: 3px solid var(--accent); padding: .1rem 0 .1rem .75rem; }
+.trap { border-left: 3px solid var(--error); padding: .1rem 0 .1rem .75rem; }
+.trapLabel { display: block; font-size: .85rem; font-weight: 700; color: var(--error); }
+.more { margin: .6rem 0 0; border-top: 1px solid var(--line); }
+.more p { font-size: .96rem; }
+.formula { margin: .6rem 0 0; padding: .3rem .6rem; overflow-x: auto; overflow-y: hidden; text-align: center; }
+
+/* Worked examples: the steps come one tap at a time. */
+.examples { margin-top: 2.2rem; scroll-margin-top: 1.5rem; }
+.example { margin: 1rem 0 0; padding: .7rem 1rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.example h3 { font-size: .85rem; color: var(--accent); }
+.lesson .exampleHeading { margin: .6rem 0 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.exampleSteps { margin: .2rem 0 0; padding-left: 1.4rem; }
+.exampleSteps li { margin-top: .2rem; }
+.exampleButtons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.lesson .exampleAnswer { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); font-weight: 600; }
+.answerLabel { margin-right: .4rem; color: var(--text); }
+
+.summary { margin-top: 2.2rem; }
+.summary ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+.summary li { margin-top: .4rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson *, .lesson *::before, .lesson *::after { transition: none !important; animation: none !important; }
+}

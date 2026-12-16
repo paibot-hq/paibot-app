@@ -1,4 +1,4 @@
-// Writes, checks and reviews the AI and data science lessons (src/tools/ai-ds/lessons.json, the textbook text of an item page;
+// Writes, checks and reviews the AI and data science lessons (src/tools/ai-ds/lessons.json, the two-layer text of an item page;
 // the same way as math's lessons, scripts/math-lessons.mjs). Claude writes one in Japanese; scripts/verify_ds.py checks its
 // shape and recomputes every worked example that has a check (what fails goes back to Claude); then Codex reviews it and
 // lists what must be fixed, which goes back too, three rounds at most. Only a lesson Codex passes is saved, with reviewedAt;
@@ -34,16 +34,25 @@ function update(file, change) {
   return saving;
 }
 
-// A lesson's own parts, in a fixed order, without what the model may add.
+// A lesson's own parts (two layers: the hook and steps, then the formal sections, examples and summary), in a fixed order,
+// without what the model may add.
+const list = x => (Array.isArray(x) ? x : []);
 const body = lesson => ({
-  sections: (lesson.sections ?? []).map(s => ({
-    heading: s.heading, paragraphs: s.paragraphs,
+  hook: { title: lesson.hook?.title, lead: list(lesson.hook?.lead) },
+  steps: list(lesson.steps).map(s => ({
+    heading: s.heading, paragraphs: list(s.paragraphs),
+    demo: s.demo?.id ? { id: s.demo.id, spec: s.demo.spec } : null,
+    quick: { q: s.quick?.q, choices: Array.isArray(s.quick?.choices) ? s.quick.choices : null, answer: s.quick?.answer, why: s.quick?.why },
+  })),
+  formal: list(lesson.formal).map(s => ({
+    heading: s.heading, fold: s.fold ?? null, paragraphs: list(s.paragraphs),
     ...(s.formulas?.length ? { formulas: s.formulas } : {}), ...(s.after?.length ? { after: s.after } : {}),
   })),
-  examples: (lesson.examples ?? []).map(e => ({
+  examples: list(lesson.examples).map(e => ({
     prompt: e.prompt, steps: e.steps, answer: e.answer,
     ...(e.check?.expr ? { check: { expr: e.check.expr, value: e.check.value, ...(e.check.tol ? { tol: e.check.tol } : {}) } } : {}),
   })),
+  summary: list(lesson.summary),
 });
 
 function parse(text) {
@@ -55,7 +64,7 @@ function parse(text) {
 
 function rules(unit, item) {
   const names = messages.units[unit.id].items[item.id];
-  const problems = bank(unit.id).filter(p => p.item === item.id && p.published).slice(0, 4);
+  const problems = bank(unit.id).filter(p => p.item === item.id && p.published).slice(0, 5);
   return prompt('_lesson')
     .replaceAll('{{title}}', names.title).replaceAll('{{unit}}', messages.units[unit.id].title).replaceAll('{{topics}}', names.topics)
     .replaceAll('{{exams}}', item.exams.map(exam => messages.exams[exam]).join('・'))
