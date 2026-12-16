@@ -30,11 +30,12 @@ export const AI_DS_CATALOG: readonly AiDsUnit[] = [
     item('estimation', ['g', 'e'], 'calc'),
     item('time-series', ['ds', 'g'], 'calc'),
   ] },
+  // E資格's syllabus (E2026#2 on) lists only 確率・統計 and 情報理論 as mathematics: linear algebra is not one of its topics.
   { id: 'linalg', items: [
-    item('matrices', ['ds', 'e'], 'calc'),
-    item('eigen', ['g', 'e'], 'calc'),
-    item('gradients', ['ds', 'g', 'e'], 'calc'),
-    item('distances', ['g', 'e'], 'calc'),
+    item('matrices', ['ds'], 'calc'),
+    item('eigen', ['g'], 'calc'),
+    item('gradients', ['ds', 'g'], 'calc'),
+    item('distances', ['g'], 'calc'),
   ] },
   { id: 'info', items: [
     item('entropy', ['e'], 'calc'),
