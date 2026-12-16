@@ -1,4 +1,6 @@
 import { Suspense, lazy, type ComponentType } from 'react';
+import { useLocale } from 'use-intl';
+import { DemoLangContext, type DemoLang } from '../../tools/ai-ds/demos/shared';
 import { mathLessonDemoId } from './ids';
 import styles from './index.module.css';
 
@@ -26,9 +28,11 @@ function lazyDemo(id: string, file: string, name: string) {
 }
 
 export default function MathLessonDemo({ id }: { id: string }) {
+  const locale = useLocale() as DemoLang;
   const at = mathLessonDemoId(id);
   if (at?.kind === 'ai-ds') return <div className={styles.borrowed} lang="ja"><Suspense fallback={null}><AiDsLessonDemo id={at.id} /></Suspense></div>;
   if (at?.kind !== 'math' || !files[at.file]) return null;
   const Demo = lazyDemo(id, at.file, at.name);
-  return <Suspense fallback={null}><Demo id={id} /></Suspense>;
+  // Math's own demos speak the page's language, the shared card and stepper included.
+  return <DemoLangContext.Provider value={locale}><Suspense fallback={null}><Demo id={id} /></Suspense></DemoLangContext.Provider>;
 }
