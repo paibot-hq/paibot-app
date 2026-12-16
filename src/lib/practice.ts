@@ -34,7 +34,7 @@ export interface PracticeProblem {
 }
 export interface PracticeQuestion { id: string; tier: number; question: string; choices: string[]; answerIndex: number; explanation: string }
 
-// The textbook text of an item page, in Japanese, in two layers. つかむ: a hook (a concrete question), then 3-7 steps of one idea
+// The textbook text of an item page, in two layers (Japanese for the books; math has it in ja, en and zh). つかむ: a hook (a concrete question), then 3-7 steps of one idea
 // each, each with a quick check and at most one demo. きっちり: the precise definitions, conditions and formulas, a section per
 // topic (heavy derivations and what goes beyond the scope folded away), then 2-3 worked examples and a three-line summary. Text
 // is plain with $...$ TeX; display formulas are TeX without $. A lesson without reviewedAt has not passed review and is not shown.
@@ -44,10 +44,38 @@ export interface PracticeLessonQuick { q: string; choices: string[] | null; answ
 // A demo: "site:<unit>/<item>" names the book's existing demo of that item, "<unit>/<item>:<name>" one of the lesson's own
 // (see the book's lesson demos). `spec` says what it shows, for whoever implements it; the page does not need it.
 export interface PracticeLessonDemo { id: string; spec?: string }
-export interface PracticeLessonStep { heading: string; paragraphs: string[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick }
+// A static figure, for a book that has them (math: lib/math-lessons.ts LessonFigure, a shape or a graph, with its caption in
+// the lesson's language). The shared page only places it, and the book's renderFigure draws it: in a step after the first
+// paragraph (before the demo), in a formal section after the formulas, in an example under the question.
+export type PracticeLessonFigure = { caption: string } & Record<string, unknown>;
+export interface PracticeLessonStep {
+  heading: string; paragraphs: string[]; figures?: PracticeLessonFigure[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick;
+}
 export type PracticeLessonFold = 'derivation' | 'advanced';
-export interface PracticeLessonFormal { heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; after?: string[] }
-export interface PracticeLessonExample { prompt: string; steps: string[]; answer: string; check?: { expr: string; value: number; tol?: number } }
+// `back` marks a section whose first paragraph ties it to the つかむ layer ("さっきの…は、正確には…"). A lesson in Japanese can
+// leave it out (the page sees "さっき"); a translated one carries it, since the words differ.
+export interface PracticeLessonFormal {
+  heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; after?: string[];
+  figures?: PracticeLessonFigure[]; back?: boolean;
+}
+export interface PracticeLessonExample {
+  prompt: string; steps: string[]; answer: string; figure?: PracticeLessonFigure; check?: { expr: string; value: number; tol?: number };
+}
+// The marks a paragraph of the きっちり layer can start with, in each language a lesson is written in: a common mistake (set off
+// as such), and, in `after`, a derivation or what goes further (folded away). The page shows its own labels for them.
+export type PracticeLessonMarker = 'trap' | PracticeLessonFold;
+const MARKERS: [RegExp, PracticeLessonMarker][] = [
+  [/^(?:取り違えやすい点|Common mistake|易错点)\s*[：:]\s*/, 'trap'],
+  [/^(?:導出を見る|Derivation|推导)\s*[：:]\s*/, 'derivation'],
+  [/^(?:発展|Going further|拓展)\s*[：:]\s*/, 'advanced'],
+];
+export function lessonMarker(text: string): { kind: PracticeLessonMarker; rest: string } | null {
+  for (const [pattern, kind] of MARKERS) {
+    const match = pattern.exec(text);
+    if (match) return { kind, rest: text.slice(match[0].length) };
+  }
+  return null;
+}
 export interface PracticeLesson {
   hook: PracticeLessonHook;
   steps: PracticeLessonStep[];
@@ -94,7 +122,7 @@ export function practiceLesson(lessons: Record<string, PracticeLesson>, unit: st
   return {
     ...lesson,
     steps: lesson.steps.map(step => ({ ...step, demo: step.demo && { id: step.demo.id } })),
-    examples: lesson.examples.map(({ prompt, steps, answer }) => ({ prompt, steps, answer })),
+    examples: lesson.examples.map(({ prompt, steps, answer, figure }) => figure ? { prompt, steps, answer, figure } : { prompt, steps, answer }),
   };
 }
 

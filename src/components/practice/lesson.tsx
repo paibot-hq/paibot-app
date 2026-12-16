@@ -3,20 +3,24 @@ import { useTranslations } from 'use-intl';
 import MathText from '../math-text';
 import { MathTex } from '../math-tex';
 import { judgeAnswer } from '../../lib/practice-answer';
-import type { PracticeLesson, PracticeLessonExample, PracticeLessonFormal, PracticeLessonQuick } from '../../lib/practice';
+import { lessonMarker, type PracticeLesson, type PracticeLessonExample, type PracticeLessonFigure, type PracticeLessonFormal, type PracticeLessonQuick } from '../../lib/practice';
 import styles from './lesson.module.css';
 
 // The lesson of an item page (lib/practice.ts, PracticeLesson), in two layers. つかむ: the hook, then numbered steps, each with
-// its demo (after the first paragraph, drawn by the book's renderDemo) and a quick check. きっちり: the precise definitions,
-// derivations and what goes further folded away, then the worked examples (one step at a time) and the summary. The text is
-// Japanese; the labels around it come from App.practice.lesson.
-export default function PracticeLessonView({ lesson, renderDemo }: {
+// its figures and demo (after the first paragraph, drawn by the book's renderFigure and renderDemo) and a quick check.
+// きっちり: the precise definitions, derivations and what goes further folded away, then the worked examples (one step at a
+// time) and the summary. The text is in `lang` (the books' lessons are Japanese, math's are in the page's language); the
+// labels around it come from App.practice.lesson.
+export default function PracticeLessonView({ lesson, lang = 'ja', renderDemo, renderFigure }: {
   lesson: PracticeLesson;
+  lang?: string;
   renderDemo?: (id: string) => ReactNode;
+  renderFigure?: (figure: PracticeLessonFigure) => ReactNode;
 }) {
   const t = useTranslations('App.practice.lesson');
   const ti = useTranslations('App.practice.itemPage');
-  return <div className={styles.lesson} lang="ja">
+  const figures = (list?: PracticeLessonFigure[]) => renderFigure && list?.map((figure, at) => <div key={at} className={styles.figure}>{renderFigure(figure)}</div>);
+  return <div className={styles.lesson} lang={lang}>
     <section id="explanation" className={styles.hook}>
       <p className={styles.layer}>{t('grasp')}</p>
       <h2 className={styles.hookTitle}><MathText text={lesson.hook.title} /></h2>
@@ -30,6 +34,7 @@ export default function PracticeLessonView({ lesson, renderDemo }: {
         </h3>
         {step.paragraphs.map((paragraph, at) => <div key={at} className={styles.paragraph}>
           <p><MathText text={paragraph} /></p>
+          {at === 0 && figures(step.figures)}
           {at === 0 && step.demo && renderDemo && <div className={styles.demo}>{renderDemo(step.demo.id)}</div>}
         </div>)}
         <QuickCheck quick={step.quick} />
@@ -40,10 +45,11 @@ export default function PracticeLessonView({ lesson, renderDemo }: {
       <h2>{t('formalTitle')}</h2>
       <p>{t('formalIntro')}</p>
     </section>
-    {lesson.formal.map((section, index) => <FormalSection key={index} section={section} />)}
+    {lesson.formal.map((section, index) => <FormalSection key={index} section={section} figures={figures(section.figures)} />)}
     {lesson.examples.length > 0 && <section id="examples" className={styles.examples}>
       <h2>{ti('examples')}</h2>
-      {lesson.examples.map((example, index) => <Example key={index} number={index + 1} example={example} />)}
+      {lesson.examples.map((example, index) => <Example key={index} number={index + 1} example={example}
+        figure={example.figure && figures([example.figure])} />)}
     </section>}
     <section className={styles.summary}>
       <h2>{t('summary')}</h2>
@@ -52,25 +58,25 @@ export default function PracticeLessonView({ lesson, renderDemo }: {
   </div>;
 }
 
-// A paragraph of the きっちり layer. One that starts "取り違えやすい点：" is set off as such; in `after`, one that starts "発展：" or
-// "導出を見る：" is folded away under that word.
-const TRAP = /^(取り違えやすい点)[：:]\s*/;
-const FOLDED = /^(発展|導出を見る)[：:]\s*/;
-
+// A paragraph of the きっちり layer. One that starts with the mark of a common mistake ("取り違えやすい点：", "Common mistake:",
+// "易错点：", lib/practice.ts lessonMarker) is set off as such; in `after`, one marked as a derivation ("導出を見る：") or as
+// going further ("発展：") is folded away. The labels shown are the messages'.
 function FormalParagraph({ text, back, fold }: { text: string; back?: boolean; fold?: boolean }) {
-  const trap = TRAP.exec(text);
-  if (trap) return <p className={styles.trap}><span className={styles.trapLabel}>{trap[1]}</span><MathText text={text.slice(trap[0].length)} /></p>;
-  const folded = fold ? FOLDED.exec(text) : null;
-  if (folded) return <details className={styles.more}><summary>{folded[1]}</summary><p><MathText text={text.slice(folded[0].length)} /></p></details>;
+  const t = useTranslations('App.practice.lesson');
+  const marker = lessonMarker(text);
+  if (marker?.kind === 'trap') return <p className={styles.trap}><span className={styles.trapLabel}>{t('trap')}</span><MathText text={marker.rest} /></p>;
+  if (marker && fold) return <details className={styles.more}><summary>{t(marker.kind)}</summary><p><MathText text={marker.rest} /></p></details>;
   return <p className={back ? styles.back : undefined}><MathText text={text} /></p>;
 }
 
-function FormalSection({ section }: { section: PracticeLessonFormal }) {
+function FormalSection({ section, figures }: { section: PracticeLessonFormal; figures?: ReactNode }) {
   const t = useTranslations('App.practice.lesson');
   const body = <>
-    {/* The first sentence ties the section to the つかむ layer ("さっきの…は、正確には…"). */}
-    {section.paragraphs.map((paragraph, at) => <FormalParagraph key={at} text={paragraph} back={at === 0 && paragraph.startsWith('さっき')} />)}
+    {/* The first sentence ties the section to the つかむ layer ("さっきの…は、正確には…"); a translated lesson marks it `back`. */}
+    {section.paragraphs.map((paragraph, at) => <FormalParagraph key={at} text={paragraph}
+      back={at === 0 && (section.back ?? paragraph.startsWith('さっき'))} />)}
     {section.formulas?.map(formula => <div key={formula} className={styles.formula}><MathTex tex={formula} block /></div>)}
+    {figures}
     {section.after?.map((paragraph, at) => <FormalParagraph key={at} text={paragraph} fold />)}
   </>;
   if (section.fold) return <details className={styles.formalFolded}>
@@ -132,7 +138,7 @@ function QuickCheck({ quick }: { quick: PracticeLessonQuick }) {
 
 // A worked example: the question, then its steps one at a time (or all at once), the answer after the last. Every step is in
 // the page from the start, hidden until shown.
-function Example({ number, example }: { number: number; example: PracticeLessonExample }) {
+function Example({ number, example, figure }: { number: number; example: PracticeLessonExample; figure?: ReactNode }) {
   const t = useTranslations('App.practice.lesson');
   const ti = useTranslations('App.practice.itemPage');
   const [shown, setShown] = useState(0);
@@ -140,6 +146,7 @@ function Example({ number, example }: { number: number; example: PracticeLessonE
   return <div className={styles.example}>
     <h3>{ti('exampleNumber', { number })}</h3>
     <p><MathText text={example.prompt} /></p>
+    {figure}
     <p className={styles.exampleHeading}>{ti('steps')}</p>
     <ol className={styles.exampleSteps}>
       {example.steps.map((step, at) => <li key={at} hidden={at >= shown}><MathText text={step} /></li>)}

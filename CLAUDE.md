@@ -133,7 +133,13 @@ Math is organized unit → learning item → practice set, all in
 - `/math/<unit>` (`routes/math-unit.tsx`): the unit and its learning items, each with a one-line summary.
 - `/math/<unit>/<item>` (`routes/math-item.tsx`): the item and its practice sets
   (練習1, 2, ...) with a signed-in user's latest and best score, and the crumbs
-  back to the unit. Top to bottom: what you learn (`description`), the lesson if the item has one
+  back to the unit. Top to bottom: what you learn (`description`), the two-layer lesson in the page's language when there
+  is one (`src/data/lessons-v2/<locale>/<unit>.json`, loaded lazily per locale and unit by `src/lib/math-lessons-v2.server.ts`
+  and drawn by the practice books' `components/practice/lesson.tsx` with math's figures (`renderFigure`) and demos
+  (`components/math-lesson-demos/`: `<unit>/<item>:<name>` from `<unit>/<item>.tsx`, one not written yet draws nothing;
+  `ai-ds:<id>` borrows an ai-ds demo, Japanese only); built by `node scripts/math-lessons-v2.mjs <ja> <en> <zh>` from the
+  writers' merged files, which checks the translations' shape and puts the きっちり marks in one form per language;
+  `tests/unit/math-lessons-v2.test.mjs` checks the output), otherwise the first lesson if the item has one
   (`src/data/item-lessons.json` via `src/lib/math-lessons.ts`: textbook sections of ja/en/zh prose with $...$ TeX and
   display formulas, then after the key points 2-3 worked examples (`value`, `factor` or `solve`) and common mistakes in
   the formula grammar, which `scripts/verify_lessons.py` checks with SymPy in `test:sympy`; an item with a lesson shows

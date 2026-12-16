@@ -32,6 +32,37 @@ export function withReadings(lesson) {
   return copy;
 }
 
+// A figure's drawing as the page draws it: a shape's numbers are numbers MathShape can draw, a graph's curves, points and
+// region are inside its window. Throws what is wrong. Used for the two-layer lessons too (lessons-v2, captions per file).
+export function drawingCheck(fig) {
+  if (typeof fig?.shape === 'string') {
+    const numbers = splitTop(fig.numbers ?? '', ',').map(part => evalExpression(part));
+    if (!numbers.length || numbers.some(number => !Number.isFinite(number))) throw new Error(`numbers must be a list of numbers, "${fig.numbers}"`);
+    const reading = figureReading({ which: fig.shape, question: fig.numbers });
+    if (/NaN|undefined/.test(reading)) throw new Error(`${fig.shape} needs other numbers than "${fig.numbers}": ${reading}`);
+    return;
+  }
+  if (!fig?.graph) throw new Error('a figure has a shape (with numbers) or a graph');
+  {
+    const { graph } = fig, [xMin, xMax] = graph.view?.x ?? [-6, 6], [yMin, yMax] = graph.view?.y ?? [-6, 6];
+    if (!(xMin < xMax && yMin < yMax)) throw new Error('view needs x and y ranges, smaller first');
+    const curves = graph.curves ?? [], points = graph.points ?? [];
+    if (curves.length > 4 || points.length > 8) throw new Error('at most 4 curves and 8 points');
+    if (!curves.length && !points.length && !graph.region) throw new Error('a graph needs a curve, a point or a region');
+    curves.forEach((curve, index) => {
+      if ([curve.y, curve.x, curve.implicit].filter(value => value !== undefined).length !== 1) throw new Error(`curves[${index}] is one of y, x or implicit`);
+      if (curve.implicit !== undefined) implicitParts(curve.implicit);
+    });
+    const laid = layoutGraph(graph);
+    laid.curves.forEach((curve, index) => { if (!curve.d) throw new Error(`curves[${index}] is not in the window`); });
+    if (graph.region && !laid.region) throw new Error('the region is empty in the window');
+    points.forEach((point, index) => {
+      if (!(point.x >= xMin && point.x <= xMax && point.y >= yMin && point.y <= yMax)) throw new Error(`points[${index}] is outside the window`);
+      for (const on of point.on ?? []) if (!curves[on]) throw new Error(`points[${index}].on: no curve ${on}`);
+    });
+  }
+}
+
 export function lessonProblems(key, lesson) {
   const problems = [];
   const check = (where, action) => { try { action(); } catch (error) { problems.push(`${key} ${where}: ${error.message}`); } };
@@ -47,30 +78,7 @@ export function lessonProblems(key, lesson) {
   };
   const figure = (where, fig) => {
     prose(`${where}.caption`, fig?.caption);
-    if (typeof fig?.shape === 'string') check(where, () => {
-      const numbers = splitTop(fig.numbers ?? '', ',').map(part => evalExpression(part));
-      if (!numbers.length || numbers.some(number => !Number.isFinite(number))) throw new Error(`numbers must be a list of numbers, "${fig.numbers}"`);
-      const reading = figureReading({ which: fig.shape, question: fig.numbers });
-      if (/NaN|undefined/.test(reading)) throw new Error(`${fig.shape} needs other numbers than "${fig.numbers}": ${reading}`);
-    });
-    else if (fig?.graph) check(where, () => {
-      const { graph } = fig, [xMin, xMax] = graph.view?.x ?? [-6, 6], [yMin, yMax] = graph.view?.y ?? [-6, 6];
-      if (!(xMin < xMax && yMin < yMax)) throw new Error('view needs x and y ranges, smaller first');
-      const curves = graph.curves ?? [], points = graph.points ?? [];
-      if (curves.length > 4 || points.length > 8) throw new Error('at most 4 curves and 8 points');
-      if (!curves.length && !points.length && !graph.region) throw new Error('a graph needs a curve, a point or a region');
-      curves.forEach((curve, index) => {
-        if ([curve.y, curve.x, curve.implicit].filter(value => value !== undefined).length !== 1) throw new Error(`curves[${index}] is one of y, x or implicit`);
-        if (curve.implicit !== undefined) implicitParts(curve.implicit);
-      });
-      const laid = layoutGraph(graph);
-      laid.curves.forEach((curve, index) => { if (!curve.d) throw new Error(`curves[${index}] is not in the window`); });
-      if (graph.region && !laid.region) throw new Error('the region is empty in the window');
-      points.forEach((point, index) => {
-        if (!(point.x >= xMin && point.x <= xMax && point.y >= yMin && point.y <= yMax)) throw new Error(`points[${index}] is outside the window`);
-        for (const on of point.on ?? []) if (!curves[on]) throw new Error(`points[${index}].on: no curve ${on}`);
-      });
-    });
+    if (typeof fig?.shape === 'string' || fig?.graph) check(where, () => drawingCheck(fig));
     else problems.push(`${key} ${where}: a figure has a shape (with numbers) or a graph`);
   };
   const line = (where, text, style) => check(where, () => { for (const row of stepRows(text, style)) for (const piece of row) render(`{}${piece}`); });
