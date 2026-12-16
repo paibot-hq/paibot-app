@@ -1,0 +1,291 @@
+{
+  "rounding/rounding": {
+    "hook": {
+      "title": "Is 347 people \"about 350\" or \"about 300\"?",
+      "lead": [
+        "When you want to say \"347 visitors\" more briefly, you can say \"about 350 people\" or \"about 300 people.\" Both are correct; the difference is \"which place you rounded to.\" Rounded to the nearest ten, it's about 350; rounded to the nearest hundred, it's about 300.",
+        "A number like this, made approximate up to a certain place, is called a rounded number (an approximate number). On this page, we'll go from seeing a rounded number as \"the closer one\" on a number line to the rule for rounding, how to decide which place to look at, rounding up and rounding down, and rounding decimals."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A rounded number is the closer of two \"round\" numbers",
+        "paragraphs": [
+          "To round 347 to the nearest ten, look at the numbers that can be written using only the tens place and above (numbers whose ones digit is 0, like 340 and 350), and choose the one closer to 347. On a number line, 347 is near 350, so the rounded number is 350.",
+          "In this figure, move the number and switch between \"nearest ten\" and \"nearest hundred.\" To the nearest hundred, 347 becomes 300, the closer of 300 and 400. When a number is exactly in the middle (345 for the nearest ten, 350 for the nearest hundred), the rule is to choose the greater one."
+        ],
+        "demo": {
+          "id": "rounding/rounding:number-line"
+        },
+        "quick": {
+          "q": "What is 234 rounded to the nearest ten? (Answer with a number.)",
+          "choices": null,
+          "answer": "230",
+          "why": "Of 230 and 240, 234 is closer to 230, so the answer is 230. This is the same as looking at the ones digit, 4, and rounding down."
+        }
+      },
+      {
+        "heading": "Rounding: look only at the digit in the place just below",
+        "paragraphs": [
+          "You don't have to draw a number line every time; one digit, the one in the place just below, tells you which is closer. If the digit in the place just below the place you keep is 0, 1, 2, 3, or 4, round down; if it's 5, 6, 7, 8, or 9, round up. This method is called rounding (round half up).",
+          "For example, to round 52,381 to the nearest thousand, look at the 3 in the hundreds place, just below. 3 is 4 or less, so round down: change every place below the thousands place to 0, giving 52,000. For 52,617, the hundreds digit is 6, so add 1 to the thousands place, giving 53,000."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is 35,500 rounded to the nearest thousand?",
+          "choices": [
+            "35000",
+            "36000",
+            "40000"
+          ],
+          "answer": "36000",
+          "why": "The hundreds digit, just below the thousands place, is 5, so round up: the 5 in the thousands place becomes 6, giving 36,000."
+        }
+      },
+      {
+        "heading": "Which digit to look at",
+        "paragraphs": [
+          "\"Round to the nearest thousand\" keeps the thousands place, so you look at the hundreds place, one place below. \"Round off at the hundreds place,\" a way of saying it you may also see, means you look at the hundreds digit itself and deal with it, so the result is also rounded to the nearest thousand. The wording is different, but you look at the same place.",
+          "\"Round to the first 2 digits\" keeps everything from the highest place down to the second place, so you look at the digit in the third place from the left. For 63,870, the third digit from the left is 8, so round up: the second digit, 3, becomes 4, giving 64,000."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is 28,416 rounded to its first 2 digits? (Answer with a number.)",
+          "choices": null,
+          "answer": "28000",
+          "why": "The third place from the left (the hundreds place) has a 4, so round down: 28,000."
+        }
+      },
+      {
+        "heading": "When regrouping carries on, and with decimals",
+        "paragraphs": [
+          "To round 2,981 to the nearest hundred, look at the 8 in the tens place and round up. Adding 1 to the 9 in the hundreds place makes 10, so regroup into the thousands place: 3,000. Check that your answer is close to the original number so you don't leave it at 2,900.",
+          "Decimals work the same way. The place just to the right of the decimal point is the tenths place (the $\\frac{1}{10}$ place), and the place to its right is the hundredths place (the $\\frac{1}{100}$ place). To round 2.43 to one decimal place, look at the 3 in the hundredths place, just below, and round down to get 2.4. Unlike whole numbers, you don't write 0s in the places you drop; you just remove them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is 5.271 rounded to two decimal places? (Answer with a number.)",
+          "choices": null,
+          "answer": "5.27",
+          "why": "The digit in the thousandths place, just below the hundredths place, is 1, so round down: 5.27."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rule for rounding",
+        "fold": null,
+        "paragraphs": [
+          "\"Choosing the closer one\" from above is, precisely, the following rule. To round to a certain place, look at the digit in the place one below it: if it's 0 to 4, drop that place and every place below it (round down); if it's 5 to 9, add 1 to the digit in the place you keep (round up) and drop the places below. For whole numbers, write 0 in the dropped places; for decimals, don't write the dropped places."
+        ],
+        "formulas": [
+          "\\begin{array}{|c|c|}\\hline \\text{digit in the place just below} & \\text{what to do} \\\\ \\hline 0,\\ 1,\\ 2,\\ 3,\\ 4 & \\text{round down} \\\\ \\hline 5,\\ 6,\\ 7,\\ 8,\\ 9 & \\text{round up} \\\\ \\hline \\end{array}"
+        ],
+        "after": [
+          "You look only at the one digit in the place just below. To round 1,499 to the nearest thousand, look at the 4 in the hundreds place: 1,000. It doesn't matter that the tens and ones digits below it are 9s.",
+          "Common mistake: looking at the digit in the place you keep. To round 28,617 to the nearest thousand, don't look at the 8 in the thousands place; look at the 6 in the hundreds place and round up: 29,000.",
+          "Common mistake: stopping the regrouping. When rounding 2,981 to the nearest hundred, leaving the 9 in the hundreds place as it is and writing 2,900 is wrong. Add 1 to the 9, regroup into the thousands place, and get 3,000."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rounding up, rounding down, and the range of a rounded number",
+        "fold": null,
+        "paragraphs": [
+          "Besides the rounding above, the following two methods are also used, depending on the purpose. Rounding down changes every place below a certain place to 0 without looking at it (2,981 rounded down to the hundreds place is 2,900). Rounding up adds 1 to that place if anything below it is not 0, even a little (2,301 rounded up to the hundreds place is 2,400; 2,300 stays 2,300).",
+          "From a rounded number, you can also tell the range of the original number. The whole numbers that round to 600 when rounded to the nearest hundred are 550 through 649, and we describe this as \"at least 550 and less than 650.\""
+        ],
+        "after": [
+          "\"At least\" and \"at most\" include the number itself, and \"less than\" does not include it. 650 rounds to 700, so we say \"less than 650,\" not \"at most 650.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rounding decimals",
+        "fold": null,
+        "paragraphs": [
+          "Like 2.43 above, with decimals you also decide by the digit in the place just below the place you keep. To round to one decimal place, look at the hundredths place; to round to two decimal places, look at the thousandths place."
+        ],
+        "after": [
+          "Common mistake: writing 0 in the dropped place. 2.43 rounded to one decimal place is 2.4; don't write 2.40.",
+          "Common mistake: rounding down when the digit is 5. To round 6.25 to one decimal place, look at the 5 in the hundredths place and round up: 6.3."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Round 63,470 to the nearest thousand.",
+        "steps": [
+          "You're rounding to the nearest thousand, so look at the digit in the hundreds place, just below. The hundreds digit is 4.",
+          "4 is in 0 to 4, so round down. Leave the 3 in the thousands place as it is, and change the places below it to 0."
+        ],
+        "answer": "63000"
+      },
+      {
+        "prompt": "Round 2,981 to the nearest hundred.",
+        "steps": [
+          "The digit in the tens place, just below, is 8, so round up.",
+          "Adding 1 to the 9 in the hundreds place makes 10, so regroup into the thousands place. The thousands digit becomes $2+1=3$, and the hundreds place and below are 0.",
+          "Check: of 3,000 and 2,900, the one closer to 2,981 is 3,000."
+        ],
+        "answer": "3000"
+      },
+      {
+        "prompt": "Round 0.846 to two decimal places.",
+        "steps": [
+          "You're rounding to two decimal places, so look at the digit in the thousandths place, just below: 6.",
+          "6 is in 5 to 9, so round up: the 4 in the hundredths place becomes 5. Don't write the thousandths place."
+        ],
+        "answer": "0.85"
+      }
+    ],
+    "summary": [
+      "A rounded number is the closer number, made approximate up to a certain place. When rounding, if the digit in the place just below the place you keep is 0 to 4, round down; if it's 5 to 9, round up.",
+      "\"Round to the nearest thousand\" and \"round off at the hundreds place\" both look at the hundreds place. \"Round to the first 2 digits\" looks at the third place from the left. When regrouping carries on, fix the higher places too.",
+      "Use rounding up or rounding down depending on the purpose. With decimals, the dropped places are removed, not written as 0."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "rounding/estimate": {
+    "hook": {
+      "title": "Before you get to the register, how can you tell whether the total goes over 1,000 yen?",
+      "lead": [
+        "When you want to buy three things that cost 198 yen, 263 yen, and 315 yen, you can tell whether 1,000 yen is enough without adding exactly. Rounding each price up to the hundreds place gives 200 yen, 300 yen, and 400 yen, which add up to 900 yen, so the real total is at most 900 yen, and 1,000 yen is enough.",
+        "Calculating with approximate numbers like this to get a sense of how big the answer is, is called estimating. On this page, we'll sort out how to estimate by rounding each number to its greatest place, how to use estimates with addition, subtraction, and multiplication, and when to round up or round down depending on the purpose."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Rounding to the greatest place",
+        "paragraphs": [
+          "To estimate, first round each number to its greatest place. Keep only the highest place, look at the digit in the second place from the left, round, and change every place below to 0.",
+          "634 has a 3 in the second place, so round down to 600; 6,820 has an 8, so round up to 7,000. 9,600 has a 6 in the second place, so adding 1 to the 9 in the highest place makes 10, and the result is 10,000. The number of digits can go up by one."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is 4,750 rounded to its greatest place?",
+          "choices": [
+            "4000",
+            "4800",
+            "5000"
+          ],
+          "answer": "5000",
+          "why": "The second place from the left (the hundreds place) has a 7, so round up: the 4 in the thousands place becomes 5, giving 5,000."
+        }
+      },
+      {
+        "heading": "Estimating sums and differences",
+        "paragraphs": [
+          "For $623+358$, think of 623 as 600 and 358 as 400, and estimate $600+400=1000$. The real answer is 981, so \"about 1,000\" is a good ballpark.",
+          "Subtraction works the same way. Estimate $731-384$ as $700-400=300$; compared with the real answer, 347, it's not far off. After rounding, do the calculation exactly, lining up the places."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Estimate $352+471$ by rounding each number to its greatest place. What is the estimate? (Answer with a number.)",
+          "choices": null,
+          "answer": "900",
+          "why": "Think of 352 as 400 and 471 as 500: $400+500=900$ (the real answer is 823)."
+        }
+      },
+      {
+        "heading": "Estimating products: watch the number of 0s",
+        "paragraphs": [
+          "For $312\\times47$, think of 312 as 300 and 47 as 50, and estimate $300\\times50$. First calculate the nonzero parts, $3\\times5=15$, then write all three 0s after it: 15,000.",
+          "The real answer is 14,664, which is close to the estimate of 15,000. If your calculated answer had one digit fewer, like 1,466, you'd notice right away that a place slipped somewhere."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Estimate $715\\times38$ by rounding each number to its greatest place. What is the estimate? (Answer with a number.)",
+          "choices": null,
+          "answer": "28000",
+          "why": "Think of 715 as 700 and 38 as 40. $7\\times4=28$, then write three 0s after it: $700\\times40=28000$."
+        }
+      },
+      {
+        "heading": "Estimating high or low, depending on the purpose",
+        "paragraphs": [
+          "In the shopping example at the start, we wanted to check whether the money was enough, so we rounded the prices up to the hundreds place and estimated high. If the high estimate is 1,000 yen or less, the real total is definitely 1,000 yen or less too.",
+          "On the other hand, when you want to check \"whether the total reaches 1,000 yen or more,\" round down and estimate low. If the low estimate is 1,000 yen or more, the real total is 1,000 yen or more too."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you want to check whether 2,000 yen of allowance is enough, which way of estimating the prices makes the check sure?",
+          "choices": [
+            "Round down",
+            "Round up",
+            "Round to the nearest"
+          ],
+          "answer": "Round up",
+          "why": "If the total estimated high is 2,000 yen or less, you know the real total is also 2,000 yen or less. With rounding to the nearest, some prices may end up lower than they really are."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How to estimate",
+        "fold": null,
+        "paragraphs": [
+          "\"Calculating with approximate numbers\" from above is, precisely, the following procedure. Round each number used in the calculation to its greatest place (rounding at the highest place), and calculate with those rounded numbers. The result is not the exact answer, so write it with \"about,\" as in \"about 1,000.\""
+        ],
+        "formulas": [
+          "623+358\\ \\rightarrow\\ 600+400=1000",
+          "312\\times47\\ \\rightarrow\\ 300\\times50=15000"
+        ],
+        "after": [
+          "For multiplication, multiply the nonzero parts, then write all the 0s from both numbers. Division can be estimated the same way ($4120\\div48$ is about $4000\\div50=80$).",
+          "Common mistake: connecting the original expression and the estimate with \"=\". $623+358$ is 981, which is not equal to $600+400$. Write the estimate as \"about 1,000.\"",
+          "Common mistake: dropping 0s. Writing only two 0s after $3\\times5=15$ for $300\\times50$ and getting 1,500 is wrong. 300 has two 0s and 50 has one, so write three in all: 15,000."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating to fit the purpose",
+        "fold": null,
+        "paragraphs": [
+          "\"Estimating high or low\" from above means estimating with rounding up or rounding down instead of rounding to the nearest. If you round every number up, the estimate is at least the real total; if you round every number down, it is at most the real total. An estimate made by rounding to the nearest can be either greater or less than the real answer.",
+          "For addition and subtraction, you may also be told which place to round to, as in \"round to the hundreds place and estimate.\" When a problem tells you the place, round to that place."
+        ],
+        "after": [
+          "Estimates are for getting a ballpark answer or for checking a calculated answer. When you need an exact amount of money or an exact count, calculate exactly after estimating."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Estimate $768-412$ by rounding each number to its greatest place.",
+        "steps": [
+          "768 has a 6 in the second place, so it becomes 800; 412 has a 1, so it becomes 400.",
+          "$800-400=400$.",
+          "Check: the real answer is $768-412=356$, which is not far from about 400."
+        ],
+        "answer": "About 400"
+      },
+      {
+        "prompt": "Estimate $276\\times42$ by rounding each number to its greatest place.",
+        "steps": [
+          "276 has a 7 in the second place, so it becomes 300; 42 has a 2, so it becomes 40.",
+          "The nonzero parts give $3\\times4=12$, and there are three 0s: two from 300 and one from 40.",
+          "$300\\times40=12000$ (the real answer is 11,592)."
+        ],
+        "answer": "About 12000"
+      },
+      {
+        "prompt": "Estimate $5280+1940$ by rounding each number to its greatest place.",
+        "steps": [
+          "5,280 has a 2 in the second place, so it becomes 5,000.",
+          "1,940 has a 9 in the second place, so round up to 2,000.",
+          "$5000+2000=7000$ (the real answer is 7,220)."
+        ],
+        "answer": "About 7000"
+      }
+    ],
+    "summary": [
+      "Estimating means rounding the numbers first and then calculating, to get a sense of how big the answer is. Write \"about\" with the result.",
+      "To round to the greatest place, look at the digit in the second place from the left. For multiplication, multiply the nonzero parts, then write all the 0s.",
+      "To check whether you have enough, round up and estimate high; to check whether a total goes over, round down and estimate low."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

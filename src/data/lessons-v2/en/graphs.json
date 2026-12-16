@@ -1,0 +1,1017 @@
+{
+  "graphs/tables": {
+    "hook": {
+      "title": "A survey of favorite fruits: how can we organize it so it's clear at a glance?",
+      "lead": [
+        "If you ask your class about their favorite fruits and read everyone's answers aloud in order, \"apple, mandarin orange, strawberry, apple, grapes...,\" you can't tell right away which is the most popular. That's because the answers are all mixed up.",
+        "If you count the answers by kind, organize them in a table, and make a graph by stacking ○'s, you can see at a glance which are more and which are fewer. On this page, you'll learn tricks for counting without missing any, how to read tables and graphs, how to find the total, and how to use the total to check."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Count each kind, making a mark as you go",
+        "paragraphs": [
+          "When counting mixed-up answers, each time you count one, also put a mark on that answer. This keeps you from counting the same answer twice or forgetting to count one.",
+          "When you jot down the count, tally marks are handy. Draw one line for each person you count; the 5th line goes across the first four, so one bundle is 5 people. Two bundles and 1 single line make $5+5+1$, or 11 people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The tally shows two bundles of five and 2 single lines. How many people is that? (A bundle is four lines with a fifth line drawn across them.)",
+          "choices": null,
+          "answer": "12",
+          "why": "Two bundles make 10 people, and the 2 single lines are 2 people, so together it is $5+5+2=12$ people."
+        }
+      },
+      {
+        "heading": "Organize the counts in a table",
+        "paragraphs": [
+          "Write the results of your counting in a table that lists each kind and its number of people. A table shows each number of people exactly.",
+          "For example, if you write apple 9 people, mandarin orange 6, strawberry 8, and grapes 3 in a table, you can see right away that apple has the most and grapes the fewest. Finally, make a \"Total\" column that adds up the number of people for all of them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Apple has 9 people, mandarin orange 6, strawberry 8, and grapes 3. Which fruit has the second most?",
+          "choices": [
+            "Apple",
+            "Mandarin orange",
+            "Strawberry"
+          ],
+          "answer": "Strawberry",
+          "why": "From most to fewest: apple 9, strawberry 8, mandarin orange 6, grapes 3. The second is strawberry."
+        }
+      },
+      {
+        "heading": "Make a graph by stacking ○'s",
+        "paragraphs": [
+          "If you draw the numbers of people from the table by stacking one ○ for each person, from the bottom up for each kind, you can compare which are more and which are fewer by the height of the ○'s. The rule is to make the ○'s the same size and the same distance apart, and to stack them up from the bottom line.",
+          "In the graph, the difference in the heights of the ○'s is exactly the difference in the numbers of people. With strawberry at 8 people and mandarin orange at 6, the strawberry column is 2 ○'s taller, so you can see right away that it has 2 more people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a ○ graph, pear has 7 ○'s and peach has 11 ○'s. How many more people chose peach than pear?",
+          "choices": null,
+          "answer": "4",
+          "why": "Count the difference in the number of ○'s: $11-7=4$ people."
+        }
+      },
+      {
+        "heading": "Find the total and check for missed counts",
+        "paragraphs": [
+          "The total is found by adding up all the numbers in the table. When there are many numbers, it's easier to first make pairs that add up to 10 or 20.",
+          "The numbers in the table in this figure are 13, 7, 9, 11, 6, and 4. Pairing them as $13+7=20$, $9+11=20$, and $6+4=10$ gives a total of $20+20+10=50$. If the total doesn't match the number of people surveyed, you know you missed a count or counted an answer twice. Even if it matches, it's safer to compare the number for each kind once more between the table and the ○ graph."
+        ],
+        "figures": [
+          {
+            "caption": "A table with 2 rows and 3 columns. Row 1 is 13, 7, 9, row 2 is 11, 6, 4, and the total is 50.",
+            "shape": "table-total",
+            "numbers": "13, 7, 9, 11, 6, 4"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the numbers in a table are 6, 14, 3, 17, 9, and 2, what is the total?",
+          "choices": null,
+          "answer": "51",
+          "why": "Pair them as $6+14=20$, $3+17=20$, and $9+2=11$, then $20+20+11=51$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How a table is built",
+        "fold": null,
+        "paragraphs": [
+          "\"A table that lists each kind and its number of people\" from above is, precisely, made as follows. Write the kinds (categories) in row 1 and their numbers of people in row 2, and put a total column at the far right."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c|c|c} \\text{Fruit} & \\text{Apple} & \\text{Mandarin} & \\text{Strawberry} & \\text{Grapes} & \\text{Total} \\\\ \\hline \\text{People} & 9 & 6 & 8 & 3 & 26 \\end{array}"
+        ],
+        "after": [
+          "The total, 26, is found by $9+6+8+3=26$. If the class surveyed has 26 people, the total matches. If it doesn't match, you missed a count or counted an answer twice, so count again.",
+          "Common mistake: leaving one of the numbers in the table out of the total. Also count how many numbers you added, and check that it is the same as how many numbers are in the table."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Smart ways to add for the total",
+        "fold": null,
+        "paragraphs": [
+          "\"Make pairs and add\" from above is, precisely, using the rule that in addition, changing the order you add in gives the same answer."
+        ],
+        "formulas": [
+          "13+7+9+11+6+4=(13+7)+(9+11)+(6+4)=20+20+10=50"
+        ],
+        "after": [
+          "When pairs are hard to make, add from left to right in order, writing down the answers along the way.",
+          "Common mistake: don't forget to carry. For $27+15$, forgetting to carry from the ones place, $7+5=12$, and getting 32 is wrong; the correct answer is 42."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When to use a table and when to use a graph",
+        "fold": null,
+        "paragraphs": [
+          "The table and the ○ graph above show the same numbers in different forms. This figure shows apple 9 people, mandarin orange 6, strawberry 8, and grapes 3 as a ○ graph. A table is good when you want to know exactly how many each one is. A graph is good when you want to compare at a glance which is more and by how much they differ."
+        ],
+        "formulas": [
+          "\\begin{array}{cccc} \\bigcirc &  &  &  \\\\ \\bigcirc &  & \\bigcirc &  \\\\ \\bigcirc &  & \\bigcirc &  \\\\ \\bigcirc & \\bigcirc & \\bigcirc &  \\\\ \\bigcirc & \\bigcirc & \\bigcirc &  \\\\ \\bigcirc & \\bigcirc & \\bigcirc &  \\\\ \\bigcirc & \\bigcirc & \\bigcirc & \\bigcirc \\\\ \\bigcirc & \\bigcirc & \\bigcirc & \\bigcirc \\\\ \\bigcirc & \\bigcirc & \\bigcirc & \\bigcirc \\\\ \\hline \\text{Apple} & \\text{Mandarin} & \\text{Strawberry} & \\text{Grapes} \\end{array}"
+        ],
+        "after": [
+          "When you make a graph, check for each kind that the number in the table and the number of ○'s are the same."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the total of the numbers in this table.",
+        "steps": [
+          "The numbers in the table are the 6 numbers 16, 9, 4, 11, 14, and 6.",
+          "Make pairs: $16+4=20$, $9+11=20$, $14+6=20$.",
+          "$20+20+20=60$."
+        ],
+        "answer": "60",
+        "figure": {
+          "caption": "A table with 2 rows and 3 columns. Row 1 is 16, 9, 4, and row 2 is 11, 14, 6.",
+          "shape": "table-total",
+          "numbers": "16, 9, 4, 11, 14, 6"
+        }
+      },
+      {
+        "prompt": "In a table with 2 rows and 3 columns, row 1 is 23, 18, 9, and row 2 is 7, 25, 12. Find the total.",
+        "steps": [
+          "Look at the ones digits and make pairs: $23+7=30$, $18+12=30$.",
+          "What's left is $9+25=34$.",
+          "$30+30+34=94$. There is carrying, so it's safer to write down the answers along the way."
+        ],
+        "answer": "94"
+      },
+      {
+        "prompt": "A class was asked about their favorite season and counted with tally marks: spring was 2 bundles of five and 1 single line, summer was 1 bundle and 2 single lines, fall was 2 bundles, and winter was 1 bundle. What is the total number of people? The class surveyed has 33 people.",
+        "steps": [
+          "Spring is 11 people, summer is 7, fall is 10, and winter is 5.",
+          "The total is $11+7+10+5=33$ people.",
+          "It matches the class's 33 people. If it didn't match, there would be a missed count or an answer counted twice."
+        ],
+        "answer": "33 people"
+      }
+    ],
+    "summary": [
+      "For mixed-up answers, make a mark each time you count one and use tally marks (a bundle of 5 lines is 5), and you can count without missing any.",
+      "A table is good for knowing each number exactly, and a graph of stacked ○'s is good for comparing at a glance which are more and which are fewer.",
+      "Find the total by adding up all the numbers in the table; making pairs that add to 10 or 20 makes it easier. Check for missed counts by whether the total equals the number of people surveyed."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "graphs/bar-graph": {
+    "hook": {
+      "title": "The bars are the same length, so why do they show different numbers?",
+      "lead": [
+        "Two bar graphs can both have a bar whose top is at the 6th mark from the bottom, yet one shows 6 people and the other shows 30 people. If you look only at the length of the bars, you'll read them wrong.",
+        "A bar graph is a graph that decides how much each mark on the scale is worth and shows numbers by the lengths of bars. On this page, you'll learn how to read the value of one mark, how to find differences between bars and totals, and the rules for drawing bar graphs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Show numbers by the lengths of bars",
+        "paragraphs": [
+          "A graph that shows the numbers organized in a table by the lengths of bars is a bar graph. The larger the number, the longer the bar, so you can see at a glance which is the most and which ones are about the same.",
+          "This figure is a bar graph showing the numbers for 5 categories, A to E. Reading across from the top of each bar to the numbers written along the vertical line (the scale), A is 40 and B is 70."
+        ],
+        "figures": [
+          {
+            "caption": "A bar graph with 5 bars. The scale goes up by 10, and the values of the bars from the left are A 40, B 70, C 30, D 60, E 50.",
+            "shape": "bar-total",
+            "numbers": "40, 70, 30, 60, 50"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the bar graph in this figure, which bar shows the second largest number?",
+          "choices": [
+            "B",
+            "E",
+            "D"
+          ],
+          "answer": "D",
+          "why": "From largest: B 70, D 60, E 50, A 40, C 30. The second is D."
+        }
+      },
+      {
+        "heading": "First read \"how much one mark is worth\"",
+        "paragraphs": [
+          "When you read a bar graph, first check how much one mark on the scale is worth. If 0 to 50 is divided into 5 parts, $50\\div5=10$, so one mark is 10. If 0 to 20 is divided into 10 parts, one mark is 2.",
+          "On a graph where one mark is 2, if the top of a bar is at the 7th mark, the number is $2\\times7=14$. In the two graphs from the beginning, one mark was 1 person and 5 people, so 6 marks showed 6 people and 30 people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On the vertical line, 0 to 20 is divided into 4 marks. How much is one mark worth?",
+          "choices": null,
+          "answer": "5",
+          "why": "$20\\div4=5$, so one mark is 5."
+        }
+      },
+      {
+        "heading": "Differences between bars, and the total of all of them",
+        "paragraphs": [
+          "To find how much two bars differ, read each number and subtract the smaller from the larger. It's the same for bars that are not next to each other.",
+          "The total of all of them is found by adding the numbers of all the bars. For this figure, it is $40+70+30+60+50=250$. When two bars have the same length, add both of them."
+        ],
+        "figures": [
+          {
+            "caption": "A bar graph with 5 bars. The scale goes up by 10, and the values of the bars from the left are A 40, B 70, C 30, D 60, E 50.",
+            "shape": "bar-total",
+            "numbers": "40, 70, 30, 60, 50"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the bar graph in this figure, what is the difference between B and E?",
+          "choices": null,
+          "answer": "20",
+          "why": "B is 70 and E is 50, so $70-50=20$."
+        }
+      },
+      {
+        "heading": "Rules for drawing a bar graph",
+        "paragraphs": [
+          "When drawing one, decide how much one mark is worth so the largest number fits, and mark the scale at equal intervals starting from 0. Also write a title and the unit of the scale (people, pieces, and so on).",
+          "Make the bars the same width and the same distance apart, and usually arrange them from the largest number. \"Other\" goes last even if its number is large. Things that have an order, like days of the week or months, are arranged in that order."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a bar graph where one mark is 2 people, how many marks long should the bar for 16 people be?",
+          "choices": null,
+          "answer": "8",
+          "why": "One mark is 2 people, so it is $16\\div2=8$ marks."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The value of one mark, and how to read the number of a bar",
+        "fold": null,
+        "paragraphs": [
+          "\"How much one mark is worth\" from above is read precisely with the following two formulas. The marks are spaced at equal intervals, so once you know the value of one mark, you can read every bar by the same rule."
+        ],
+        "formulas": [
+          "\\text{value of 1 mark}=\\text{span of the scale numbers}\\div\\text{number of divisions}",
+          "\\text{number shown by a bar}=\\text{value of 1 mark}\\times\\text{number of marks}"
+        ],
+        "after": [
+          "For example, if 0 to 100 is divided into 10 parts, one mark is 10, and if the top of a bar is at the 8th mark, it is 80. If the top of a bar is exactly halfway between two marks, add half the value of one mark when you read it.",
+          "Common mistake: assuming one mark is always 1. Just counting the marks gives the correct number only when one mark is 1."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find differences and totals",
+        "fold": null,
+        "paragraphs": [
+          "The differences and totals from above are found precisely as follows. The difference is \"the larger number − the smaller number,\" and the total is \"the numbers of all the bars added together.\""
+        ],
+        "after": [
+          "You can also find a difference by multiplying the difference in the number of marks at the tops of the two bars by the value of one mark. If one mark is 10 and they differ by 3 marks, the difference is 30.",
+          "Common mistake: don't add to find a difference. The difference between 70 and 50 is $70-50=20$, not the sum, 120. Also, for a total, don't count bars with the same number as just one bar. The total of 40, 30, 40, 20, 50 is 180, adding 40 twice."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for drawing, and the zigzag line",
+        "fold": null,
+        "paragraphs": [
+          "To the rules for drawing from above, we add one more convention: a zigzag line that leaves out part of the scale."
+        ],
+        "after": [
+          "When every bar has a large number and the differences are small, part of the scale from 0 up to some point is sometimes left out with a zigzag (wavy) line so the scale can be spread out wider. When part is left out, the differences in the lengths of the bars look larger than the actual differences in the numbers. On a graph with a zigzag line, compare by reading the scale, not by the lengths of the bars."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In the bar graph in this figure, what is the total of all the bars?",
+        "steps": [
+          "The scale goes up by 10. Reading the numbers of the bars from the left, they are 60, 30, 50, 80, 20.",
+          "Add them in order from the left: $60+30=90$, $90+50=140$, $140+80=220$, $220+20=240$."
+        ],
+        "answer": "240",
+        "figure": {
+          "caption": "A bar graph with 5 bars. The scale goes up by 10, and the values of the bars from the left are 60, 30, 50, 80, 20.",
+          "shape": "bar-total",
+          "numbers": "60, 30, 50, 80, 20"
+        }
+      },
+      {
+        "prompt": "In the bar graph in this figure, what is the difference between the number for A and the number for B?",
+        "steps": [
+          "A is the 4th bar from the left, 50, and B is the 3rd bar from the left, 20.",
+          "The difference is the larger minus the smaller: $50-20=30$."
+        ],
+        "answer": "30",
+        "figure": {
+          "caption": "A bar graph with 4 bars. The values of the bars from the left are 70, 40, 20, 50; A is the 4th bar from the left and B is the 3rd.",
+          "shape": "bar-diff",
+          "numbers": "70, 40, 20, 50, 4, 3"
+        }
+      },
+      {
+        "prompt": "On a bar graph where one mark is 2 people, the top of bar X is at the 9th mark and the top of bar Y is at the 6th mark. How many more people does X show than Y?",
+        "steps": [
+          "X is $2\\times9=18$ people and Y is $2\\times6=12$ people.",
+          "The difference is $18-12=6$.",
+          "Multiplying the difference in marks, $9-6=3$ marks, by 2 people per mark also gives $3\\times2=6$ people."
+        ],
+        "answer": "6 people"
+      }
+    ],
+    "summary": [
+      "A bar graph shows numbers by the lengths of bars. When reading one, first check the value of one mark (span of the scale ÷ number of divisions).",
+      "For the difference between two bars, subtract the smaller from the larger; for the total, add the numbers of all the bars. Add bars of the same length one by one too.",
+      "When drawing one, write the title and unit, mark the scale at equal intervals from 0, and arrange the bars from largest (with \"Other\" last). On a graph with part left out by a zigzag line, compare by reading the scale."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "graphs/line-graph": {
+    "hook": {
+      "title": "From what time to what time did the temperature rise most sharply?",
+      "lead": [
+        "One day, the temperature was measured every 2 hours starting at 6 a.m., and it was 12°C, 15°C, 20°C, 24°C, 25°C, and 21°C. Just lining up the numbers, you can't immediately grasp when it suddenly got warmer or when it started to fall.",
+        "If you plot the measured values as points and connect neighboring points with straight lines to make a line graph, you can see at a glance how it changes from the steepness of the lines. On this page, you'll learn how to read a line graph, how to find the size of a change, and what to watch out for when drawing one."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Connect the points with lines to show how something changes",
+        "paragraphs": [
+          "A line graph puts time order, such as the time of day, along the horizontal direction and an amount, such as the temperature, along the vertical direction; it plots the measured values as points and connects neighboring points with straight lines. It is used to show how an amount changes over time.",
+          "This figure is a line graph of the temperatures from the beginning. The 1 to 6 along the bottom are the times every 2 hours from 6 a.m. to 4 p.m.. The scale goes by 10 degrees, so detailed values are hard to read, but the 5th point (2 p.m., 25°C) is the highest."
+        ],
+        "figures": [
+          {
+            "caption": "A line graph of temperature. From the left, the values of the points are 12, 15, 20, 24, 25, 21 (°C); it rises up to the 5th point and falls at the end.",
+            "shape": "line-change",
+            "numbers": "12, 15, 20, 24, 25, 21"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this figure, from which point to which point is the temperature falling?",
+          "choices": [
+            "From the 1st to the 2nd",
+            "From the 4th to the 5th",
+            "From the 5th to the 6th"
+          ],
+          "answer": "From the 5th to the 6th",
+          "why": "From the 5th point, 25°C, to the 6th, 21°C, the line slopes down to the right. The other intervals slope up to the right."
+        }
+      },
+      {
+        "heading": "Read increases and decreases from the steepness of the lines",
+        "paragraphs": [
+          "In an interval where the line slopes up to the right, the amount is increasing; where it slopes down to the right, the amount is decreasing. In a horizontal interval, it isn't changing.",
+          "On a graph with the same scale, if the time between measurements is also the same, the steeper the line, the more the amount changed in that interval. In this figure, the line from the 2nd to the 3rd point (8 a.m. to 10 a.m.) is the steepest."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a line graph, what does the line look like in an interval where the amount isn't changing?",
+          "choices": [
+            "A horizontal line",
+            "A line sloping up to the right",
+            "A line sloping down to the right"
+          ],
+          "answer": "A horizontal line",
+          "why": "If the amount is the same, the two points are at the same height, so the line joining them is horizontal."
+        }
+      },
+      {
+        "heading": "Find the size of a change from the difference between neighboring points",
+        "paragraphs": [
+          "The difference between the values of two neighboring points is the size of the change in that interval. For the temperatures from the beginning, the differences are, in order, 3, 5, 4, 1, and 4 degrees, and the biggest change was the 5 degrees from 8 a.m. to 10 a.m..",
+          "In an interval where it fell, too, find the difference by subtracting the smaller from the larger. From 2 p.m. to 4 p.m., $25-21=4$, so it fell 4 degrees. When looking for the interval with the biggest change, compare all the differences, whether it rose or fell."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a line graph whose point values from the left are 20, 35, 30, 50, what is the largest difference between neighboring points?",
+          "choices": null,
+          "answer": "20",
+          "why": "The differences are, in order, $35-20=15$, $35-30=5$, and $50-30=20$. The largest is 20."
+        }
+      },
+      {
+        "heading": "How you set the scale changes how steep the lines look",
+        "paragraphs": [
+          "For an amount that changes far from 0, like temperature, part of the scale from 0 up to some point is sometimes left out with a zigzag line, making each mark worth less. This makes the changes easier to see, but the same change makes the line look steeper.",
+          "In this figure, try switching how the vertical scale is set. Even though the steepness looks different, the differences between neighboring points (how many degrees it changed) stay the same. To compare graphs with different scales, read the scales instead of going by how steep the lines look."
+        ],
+        "demo": {
+          "id": "graphs/line-graph:stretch"
+        },
+        "quick": {
+          "q": "For two line graphs, when is it OK to compare the size of the changes just by the steepness of the lines?",
+          "choices": [
+            "When the graphs have the same title and the same number of points",
+            "When the vertical and horizontal scales are the same",
+            "When the lines are the same color and thickness"
+          ],
+          "answer": "When the vertical and horizontal scales are the same",
+          "why": "If the scales are set differently, the same change looks like a different steepness. Only when both the vertical and horizontal scales are the same can you compare by steepness."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Line graphs and bar graphs",
+        "fold": null,
+        "paragraphs": [
+          "\"A graph that connects points with lines\" from above is, precisely, a graph that puts time order on the horizontal axis and an amount on the vertical axis, shows the amount at each time as a point, and connects neighboring points in order with straight lines."
+        ],
+        "after": [
+          "A line graph is good for showing how one thing changes over time (temperature, body weight, population, and so on). For comparing the sizes of different things (such as the numbers of people who like each fruit), a bar graph is better.",
+          "The lines between points are not actually measured values. They are drawn assuming the amount changed at the same steady pace in between, so use them as a guide for reading rough values at times that weren't measured."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the size of a change",
+        "fold": null,
+        "paragraphs": [
+          "\"The difference between neighboring points\" from above is found precisely with the following formula. For both intervals that increased and intervals that decreased, subtract the smaller value from the larger value."
+        ],
+        "formulas": [
+          "\\text{size of the change}=\\text{larger value}-\\text{smaller value}"
+        ],
+        "after": [
+          "When looking for the interval with the biggest change, find the difference for every pair of neighboring points and choose the largest difference.",
+          "Common mistake: giving the value of the highest point as the answer. When the point values are 20, 30, 60, 70, 80, the highest point is 80, but the biggest change is in the interval from 30 to 60, and the size of the change is 30. Adding the two values for the answer is also wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to draw one, and the zigzag line",
+        "fold": null,
+        "paragraphs": [
+          "Here is a precise summary of how to draw one, including how to set the scale from above. Write a title, put the time (time order) on the horizontal axis and the amount and its unit on the vertical axis, mark the scales, plot the values from the table as points, and connect neighboring points with straight lines."
+        ],
+        "after": [
+          "Set the vertical scale so the largest value fits. When the values are gathered far from 0, it is allowed to leave out part of the scale from 0 up to some point with a zigzag line.",
+          "Common mistake: comparing graphs whose vertical or horizontal scales are different just by how steep the lines look."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In the line graph in this figure, what was the size of the biggest change between two neighboring points?",
+        "steps": [
+          "The values of the points from the left are 30, 40, 70, 60, 20.",
+          "The differences between neighboring points are, in order, $40-30=10$, $70-40=30$, $70-60=10$, and $60-20=40$.",
+          "The largest is 40, from the 4th to the 5th point. This interval is falling, but we compare by the size of the difference."
+        ],
+        "answer": "40",
+        "figure": {
+          "caption": "A line graph. From the left, the values of the points are 30, 40, 70, 60, 20.",
+          "shape": "line-change",
+          "numbers": "30, 40, 70, 60, 20"
+        }
+      },
+      {
+        "prompt": "Water was heated and its temperature was measured every minute: 20°C, 32°C, 41°C, 48°C, and 53°C. If you make a line graph, in which interval does it rise most sharply, and by how many degrees did it rise?",
+        "steps": [
+          "The differences between neighboring values are, in order, 12, 9, 7, and 5 degrees.",
+          "The largest is the first interval: $32-20=12$ degrees.",
+          "The differences get smaller and smaller, so the line gets less and less steep."
+        ],
+        "answer": "In the first minute (from 20°C to 32°C), it rose 12 degrees."
+      },
+      {
+        "prompt": "On a line graph where one mark is 2 degrees, the line in one interval rises 4 marks. How many degrees did it rise in this interval?",
+        "steps": [
+          "One mark is 2 degrees, so 4 marks is $2\\times4=8$ degrees."
+        ],
+        "answer": "8 degrees"
+      }
+    ],
+    "summary": [
+      "A line graph plots amounts as points in time order and connects neighboring points with straight lines; it is good for showing how one thing changes.",
+      "Sloping up to the right means increasing, sloping down to the right means decreasing, and horizontal means no change. The size of a change is found by subtracting the smaller value of neighboring points from the larger value.",
+      "Choose the interval with the biggest change by comparing all the differences. How you set the scale changes how steep the lines look, so compare by reading the scales."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "graphs/two-way-table": {
+    "hook": {
+      "title": "How many girls like dogs? Putting two kinds of information into one table",
+      "lead": [
+        "Suppose your class asked \"Which do you like better, dogs or cats?\" and summed up the results in two tables: \"dogs 15, cats 17\" and \"boys 16, girls 16.\" No matter how long you stare at these two tables, you can't tell how many girls like dogs.",
+        "To organize two things at the same time, we use a two-way table, which has headings on both its rows and its columns. On this page, you'll learn how to read a two-way table, what the total cells mean, and how to find a missing cell."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sort by two things at once",
+        "paragraphs": [
+          "We asked the 32 students in a class, \"Which do you like better, dogs or cats?\" To find out whether boys and girls have different tastes, we sort them by two things at once: \"boy or girl\" and \"dog or cat.\" A table that lists one of these along the horizontal lines (rows) and the other along the vertical lines (columns) is called a two-way table.",
+          "$\\begin{array}{c|c|c|c} & \\text{Dog} & \\text{Cat} & \\text{Total} \\\\ \\hline \\text{Boys} & 9 & 7 & 16 \\\\ \\text{Girls} & 6 & 10 & 16 \\\\ \\hline \\text{Total} & 15 & 17 & 32 \\end{array}$",
+          "In the cell where a row and a column meet, we write the number of people who fit both conditions. For example, the 9 in the cell where the \"Boys\" row meets the \"Dog\" column is the number of boys who like dogs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this table, how many girls like cats?",
+          "choices": null,
+          "answer": "10",
+          "why": "Read the cell where the \"Girls\" row meets the \"Cat\" column. It's 10 people."
+        }
+      },
+      {
+        "heading": "The total cell is the same whichever way you add",
+        "paragraphs": [
+          "At the right end of the table, write the total of each row; along the bottom, write the total of each column. In the bottom-right corner cell, write the number of people overall (the grand total).",
+          "Adding 16 boys and 16 girls gives $16+16=32$, and adding 15 for dogs and 17 for cats also gives $15+17=32$. Either way we're counting the same 32 people; the only difference is whether we split them into boys and girls or into dogs and cats. So the two totals are always the same. If they don't match, you've made a mistake somewhere."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a two-way table, the row totals are 14 and 19, and one of the column totals is 21. What is the other column total?",
+          "choices": null,
+          "answer": "12",
+          "why": "Adding the row totals gives the grand total, $14+19=33$. Adding the column totals also gives 33, so the answer is $33-21=12$."
+        }
+      },
+      {
+        "heading": "Find a missing cell by subtracting from the total",
+        "paragraphs": [
+          "When a table has just one missing cell □, look at the row or column that contains □. The total is the sum of the cells in that row (or column), so subtracting the known numbers from the total gives □. In a table without headings, like the one in this figure, the rightmost column is the total of each row.",
+          "In the table in this figure, the total of row 2 is 31 and the known cell is 19. So □ is $31-19=12$. To check, add $19+12=31$, and you get back to the total."
+        ],
+        "figures": [
+          {
+            "caption": "A table with 2 rows and 2 columns, plus the row totals. Row 1 is 15 and 13 (total 28), and row 2 is 19 and □ (total 31).",
+            "shape": "twoway-missing",
+            "numbers": "15, 13, 19, 31"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A table has 13 and 8 in row 1 and 17 and □ in row 2, and the total of row 2 is 26. What is □?",
+          "choices": null,
+          "answer": "9",
+          "why": "□ is in row 2, so subtract the known number from the row 2 total: $26-17=9$. You don't use the numbers in row 1."
+        }
+      },
+      {
+        "heading": "To make a table, mark one person at a time",
+        "paragraphs": [
+          "To make a two-way table from survey answers, read the answers one person at a time and make a tally mark in the matching cell. If you cross out each answer as you read it, you won't miss anyone or count the same answer twice.",
+          "Once you've turned all the tally marks into numbers, write the row totals, the column totals, and the grand total. If the grand total doesn't match the number of people who answered, you've miscounted somewhere."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "After making a table, the grand total came out 1 more than the number of people who answered. Which of these is a possible cause?",
+          "choices": [
+            "Forgot to count one person's answer",
+            "Swapped the row and column headings",
+            "Counted the same person's answer twice"
+          ],
+          "answer": "Counted the same person's answer twice",
+          "why": "The grand total is more than the number of people, so someone was counted extra. If an answer had been forgotten, the grand total would be less than the number of people."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How a two-way table is built",
+        "fold": null,
+        "paragraphs": [
+          "The \"table sorted by two things at once\" from earlier is, precisely, built like this. Choosing one row heading and one column heading picks out exactly one cell, and that cell holds the number of items that fit both."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c} & \\text{Column 1} & \\text{Column 2} & \\text{Total} \\\\ \\hline \\text{Row 1} & \\text{a} & \\text{b} & \\text{a}+\\text{b} \\\\ \\text{Row 2} & \\text{c} & \\text{d} & \\text{c}+\\text{d} \\\\ \\hline \\text{Total} & \\text{a}+\\text{c} & \\text{b}+\\text{d} & \\text{Grand total} \\end{array}"
+        ],
+        "after": [
+          "Whether you add up the row totals or the column totals, you get the grand total, the sum of all four numbers a, b, c, and d. That's because in addition, changing the order of the numbers doesn't change the answer.",
+          "Common mistake: The grand total is not the sum of all the row totals and all the column totals. In the earlier table, $16+16+15+17=64$ would count each of the 32 people twice. For the grand total, add only the row totals, or only the column totals."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find a missing cell",
+        "fold": null,
+        "paragraphs": [
+          "The \"subtract from the total\" idea from earlier can be written precisely as the formula below. It uses the total of the row (or column) that contains the missing cell and the known numbers in that row (column)."
+        ],
+        "formulas": [
+          "\\text{missing cell}=\\text{total of its row (column)}-\\text{known numbers}"
+        ],
+        "after": [
+          "When two or more cells are missing, first find one in a row or column that has only one missing cell, then use the number you found to find the rest (Example 2).",
+          "Common mistake: Don't add the total and the known number. If the total is 24 and the known number is 15, □ is $24-15=9$, not $24+15=39$. The number in a cell can never be larger than the total of the row that contains it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for making a table, and checking it",
+        "fold": null,
+        "paragraphs": [
+          "The \"mark one person at a time\" method from earlier goes in this order."
+        ],
+        "after": [
+          "① Decide the row and column headings and draw an empty table. ② Read the answers one person at a time, make a tally mark in the matching cell, and cross out each answer you've read. ③ Turn the tally marks into numbers and write the row totals, the column totals, and the grand total. ④ Check that the sum of the row totals equals the sum of the column totals, and that the grand total equals the number of people who answered.",
+          "Common mistake: Even if the grand total matches the number of people, that doesn't guarantee there are no mistakes. If you forget to count one person and count another person twice, the grand total still matches. That's why it's important to cross out each answer as you count."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "This table shows whether students in Class 1 and Class 2 ate bread or rice for breakfast. Find □, the number of students in Class 2 who ate rice.",
+        "steps": [
+          "□ is in the Class 2 row. The Class 2 total is 27, and the known number is bread, 11.",
+          "$27-11=16$.",
+          "Check: $11+16=27$, which gets back to the Class 2 total."
+        ],
+        "answer": "16 students",
+        "figure": {
+          "caption": "Row 1 (Class 1) is bread 14 and rice 12 (total 26), and row 2 (Class 2) is bread 11 and rice □ (total 27).",
+          "shape": "twoway-missing",
+          "numbers": "14, 12, 11, 27"
+        }
+      },
+      {
+        "prompt": "This table shows how 4th and 5th graders answered \"Which do you like better, sunny days or rainy days?\" Find the missing cells and work out the grand total. $\\begin{array}{c|c|c|c} & \\text{Sunny} & \\text{Rainy} & \\text{Total} \\\\ \\hline \\text{Grade 4} & 18 & & 25 \\\\ \\text{Grade 5} & & 9 & \\\\ \\hline \\text{Total} & 30 & & \\end{array}$",
+        "steps": [
+          "The Sunny column has a total of 30, and Grade 4 has 18, so Sunny for Grade 5 is $30-18=12$ students.",
+          "The total of the Grade 5 row is $12+9=21$ students.",
+          "Adding the row totals, the grand total is $25+21=46$ students.",
+          "Check: Rainy for Grade 4 is $25-18=7$ students, the Rainy column total is $7+9=16$ students, and $30+16=46$ students, the same."
+        ],
+        "answer": "46 students"
+      },
+      {
+        "prompt": "A two-way table has 23 and 17 in row 1 and 14 and 26 in row 2. Find the grand total in two ways: from the row totals and from the column totals.",
+        "steps": [
+          "The row totals are $23+17=40$ and $14+26=40$, so the grand total is $40+40=80$.",
+          "The column totals are $23+14=37$ and $17+26=43$, so the grand total is $37+43=80$.",
+          "Both ways give the same grand total, 80, so the calculation is correct."
+        ],
+        "answer": "80"
+      }
+    ],
+    "summary": [
+      "A two-way table puts one of two categories along the rows and the other along the columns, and in each cell where they meet it records the number of items that fit both.",
+      "Adding the row totals and adding the column totals both give the grand total in the bottom-right corner. Checking that the two totals match lets you check your calculation.",
+      "Find a missing cell by subtracting the known numbers from the total of the row or column that contains it. When many cells are missing, start with a row or column that has only one missing cell."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "graphs/pie-band": {
+    "hook": {
+      "title": "\"25% in favor\" on a news pie chart: how many people is that?",
+      "lead": [
+        "In the news and in reports, you often see pie charts and percent bar graphs that divide a whole into parts, like \"25% in favor, 40% against.\" Even if you see a quarter of a pie chart, you can't tell how many people that is unless you know how many people there are in all.",
+        "Percent bar graphs and pie charts show not the amounts themselves but the ratio of each part to the whole. On this page, you'll learn how to read and draw these two graphs, how to find an amount from a ratio, and what to watch out for when comparing graphs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Treat the whole as 100% and divide the bar",
+        "paragraphs": [
+          "When 80 fifth graders were asked their favorite season, 28 said spring, 24 summer, 16 fall, and 12 winter. To find what percent of the whole each one is, take the whole, 80 people, as the base amount and compute compared amount ÷ base amount. For spring, $28\\div80=0.35$, so it's 35%.",
+          "A percent bar graph treats a long horizontal rectangle (the bar) as the whole, 100%, and divides it according to the ratio of each item. Draw the sections from the left in order from largest ratio to smallest, and if there is an \"Other\" item, put it last."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What percent of the whole 80 people are the 24 who chose summer?",
+          "choices": null,
+          "answer": "30",
+          "why": "$24\\div80=0.3$, and the ratio 0.3 is 30% as a percent."
+        }
+      },
+      {
+        "heading": "A pie chart divides a circle by ratio",
+        "paragraphs": [
+          "A pie chart treats the whole circle as 100% and divides it with radii according to the ratios. Mark the edge of the circle with 100 equal divisions, then draw the sections clockwise starting from the top, in order from largest ratio to smallest.",
+          "Both percent bar graphs and pie charts are for seeing \"how much of the whole each part takes up\" (the breakdown). To compare sizes of amounts, a bar graph is better; to see how something changes over time, a line graph is better. In this figure, where you can change the numbers of people, check that the sections of the percent bar graph and the pie chart change by the same ratios."
+        ],
+        "figures": [
+          {
+            "caption": "A pie chart of favorite seasons (80 people in all). A (spring) 35%, B (summer) 30%, C (fall) 20%, D (winter) 15%, for a total of 100%.",
+            "shape": "pie-count",
+            "numbers": "80, 35, 30, 20, 15"
+          }
+        ],
+        "demo": {
+          "id": "graphs/pie-band:band-pie"
+        },
+        "quick": {
+          "q": "If the largest part of a pie chart is 35%, what percent are all the other parts put together?",
+          "choices": null,
+          "answer": "65",
+          "why": "All the parts together make 100%, so it's $100-35=65$, or 65%."
+        }
+      },
+      {
+        "heading": "Find an amount from a ratio",
+        "paragraphs": [
+          "If the graph gives the amount for the whole, you can find the amount for each item too. Since compared amount = base amount × ratio, multiply the whole amount by the ratio. In this figure, C (fall) is 20% of the 80 people in all, so it's $80\\times0.2=16$ people.",
+          "For a percent, divide by 100 to change it into a decimal ratio before multiplying. 20% is 0.2, and 5% is 0.05."
+        ],
+        "figures": [
+          {
+            "caption": "A pie chart of favorite seasons (80 people in all). A (spring) 35%, B (summer) 30%, C (fall) 20%, D (winter) 15%, for a total of 100%.",
+            "shape": "pie-count",
+            "numbers": "80, 35, 30, 20, 15"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a pie chart of 150 people in all, one item was 40%. How many people are in this item?",
+          "choices": null,
+          "answer": "60",
+          "why": "40% is 0.4, so $150\\times0.4=60$, which is 60 people."
+        }
+      },
+      {
+        "heading": "A smaller ratio doesn't always mean a smaller amount",
+        "paragraphs": [
+          "Among the books checked out of the school library, the ratio of stories was 40% last year and 32% this year, so the story section of the percent bar graph got shorter. However, the total number of books checked out was 160 last year and 250 this year.",
+          "The number of story books was $160\\times0.4=64$ last year and $250\\times0.32=80$ this year, so this year actually had more. When two graphs have different whole amounts, a bigger ratio doesn't necessarily mean a bigger amount."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "An item is 30% of Class A, which has 120 people in all, and 50% of Class B, which has 60 people in all. Which class has more people in this item?",
+          "choices": [
+            "Class B",
+            "Class A",
+            "The same"
+          ],
+          "answer": "Class A",
+          "why": "Class A has $120\\times0.3=36$ people and Class B has $60\\times0.5=30$ people. Even though Class B's ratio is larger, Class A has more people."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Percent bar graphs, pie charts, and percents",
+        "fold": null,
+        "paragraphs": [
+          "The \"treat the whole as 100% and divide\" idea from earlier means, precisely, finding the percent of each item with the formula below and drawing it. The whole (the base amount) is an amount that is not 0."
+        ],
+        "formulas": [
+          "\\text{percent}(\\%)=\\text{amount of the item}\\div\\text{amount of the whole}\\times100"
+        ],
+        "after": [
+          "The percents of all the items add up to 100%. You can use this to check your graph after drawing it.",
+          "When a percent doesn't come out evenly, you usually round it to a whole number. Then the total can come out to 99% or 101%; in that case, adjust the largest item (or \"Other\") to make the total 100%. For example, if 30 people split into three groups of 10, each is 33.3…%, and rounding gives three 33%s, for a total of 99%.",
+          "Rules for drawing: Divide in order from largest ratio to smallest, from the left for a percent bar graph and clockwise from the top for a pie chart. Draw \"Other\" last, even if its ratio is large."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding an amount from a ratio",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply the whole amount by the ratio\" idea from earlier is, precisely, the formula below. Divide a percent by 100 to change it into a ratio before using it."
+        ],
+        "formulas": [
+          "\\text{amount of the item}=\\text{amount of the whole}\\times\\text{ratio}",
+          "\\text{ratio}=\\text{percent}\\div100"
+        ],
+        "after": [
+          "Common mistake: Don't give the percent number as the amount. 15% of 80 people in all is not 15 people but $80\\times0.15=12$ people.",
+          "Common mistake: When graphs have different whole amounts, don't decide which amount is larger just by looking at which ratio is larger. As with the story books earlier, an amount can go up even when its ratio goes down."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Central angles when drawing with a protractor",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we drew using the marks around the edge of the circle, but when there are no marks, measure the angles with a protractor. One full turn around the circle is $360^\\circ$, which matches 100%, so the angle of an item's section (the central angle) is found by multiplying $360^\\circ$ by the ratio."
+        ],
+        "formulas": [
+          "\\text{central angle}=360^\\circ\\times\\text{ratio}"
+        ],
+        "after": [
+          "1% matches $360^\\circ\\div100=3.6^\\circ$. For example, the central angle for 20% is $360^\\circ\\times0.2=72^\\circ$.",
+          "Common mistake: Don't make the central angle the same number as the percent. The angle for a 25% section is not $25^\\circ$ but $360^\\circ\\times0.25=90^\\circ$ (a right angle)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "This pie chart shows 120 people in all. Find the number of people in A.",
+        "steps": [
+          "A is 40%, which is 0.4 as a ratio.",
+          "Multiply the whole amount by the ratio: $120\\times0.4=48$."
+        ],
+        "answer": "48 people",
+        "figure": {
+          "caption": "A pie chart of 120 people in all. A 40%, B 30%, C 20%, D 10%, for a total of 100%.",
+          "shape": "pie-count",
+          "numbers": "120, 40, 30, 20, 10"
+        }
+      },
+      {
+        "prompt": "Of the 45 students in a class, 18 come to school by bicycle. In a percent bar graph of how students get to school, what percent of the whole is the bicycle section?",
+        "steps": [
+          "The whole, 45 people, is the base amount.",
+          "$18\\div45=0.4$.",
+          "Multiply the ratio 0.4 by 100 to get 40%."
+        ],
+        "answer": "40%"
+      },
+      {
+        "prompt": "You'll draw a 35% section of a pie chart using a protractor. What is its central angle in degrees?",
+        "steps": [
+          "35% as a ratio is 0.35.",
+          "$360^\\circ\\times0.35=126^\\circ$.",
+          "Check: 1% is $3.6^\\circ$, so $3.6^\\circ\\times35=126^\\circ$ gives the same result."
+        ],
+        "answer": "$126^\\circ$"
+      }
+    ],
+    "summary": [
+      "Percent bar graphs and pie charts treat the whole as 100% and divide it by the ratio of each item (the breakdown). Draw the items in order from largest ratio to smallest, and put \"Other\" last.",
+      "A percent is \"amount of the item ÷ amount of the whole × 100,\" and all the percents add up to 100%. Find the amount of an item with \"amount of the whole × ratio,\" and don't use the percent number itself as the amount.",
+      "When graphs have different whole amounts, a smaller ratio can still mean a larger amount. When you draw a pie chart with a protractor, the central angle is $360^\\circ$ × ratio."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "graphs/histogram": {
+    "hook": {
+      "title": "Records for 24 people: where do they cluster?",
+      "lead": [
+        "We have softball throw records for 24 people. Even if you line up the numbers one person at a time, 12, 14, 15, 17, …, it's hard to see \"about how many meters most people threw\" or \"how far the records spread out.\"",
+        "If you split the data into several intervals, count the people in each, and show the counts as the heights of bars, you can see at a glance how the data cluster and how they spread out. On this page, you'll learn how to make and read frequency tables and histograms."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Split into intervals and count the people",
+        "paragraphs": [
+          "Split the 24 records into intervals 5 m wide, such as \"from 10 m to less than 15 m\" and \"from 15 m to less than 20 m,\" and count the people in each. These intervals are called classes, the width of an interval is called the class width, and the number of people in each class is called its frequency.",
+          "$\\begin{array}{l|c} \\text{Class (m)} & \\text{Frequency (people)} \\\\ \\hline 10\\text{ to less than }15\\text{} & 2 \\\\ 15\\text{ to less than }20\\text{} & 5 \\\\ 20\\text{ to less than }25\\text{} & 8 \\\\ 25\\text{ to less than }30\\text{} & 6 \\\\ 30\\text{ to less than }35\\text{} & 3 \\\\ \\hline \\text{Total} & 24 \\end{array}$",
+          "\"From\" (or \"at least\") includes that number, and \"less than\" does not. So a record of exactly 20 m goes in \"from 20 m to less than 25 m,\" not in \"from 15 m to less than 20 m.\" A table like this that summarizes the frequency of each class is called a frequency table (frequency distribution table)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which class does a record of exactly 25 m go in?",
+          "choices": [
+            "20 m to less than 25 m",
+            "25 m to less than 30 m"
+          ],
+          "answer": "25 m to less than 30 m",
+          "why": "\"Less than 25 m\" does not include 25 m, and \"from 25 m\" includes 25 m. So 25 m goes in the class from 25 m to less than 30 m."
+        }
+      },
+      {
+        "heading": "In a histogram, the bars touch each other",
+        "paragraphs": [
+          "A graph with the classes on the horizontal axis and the frequency on the vertical axis, showing each frequency as the height of a bar, is called a histogram. This figure is the histogram of the 24 records from earlier. From left to right, the bars are the five classes of the table, and the mark A is on the third class, from 20 m to less than 25 m.",
+          "A bar graph compares amounts for separate items, so it leaves gaps between the bars. In a histogram, the classes continue without a break, so the bars are drawn with no gaps between them. From the heights of the bars, you can read that the records cluster around the class from 20 m to less than 25 m and get fewer on both sides of it."
+        ],
+        "figures": [
+          {
+            "caption": "A histogram of the softball throws of 24 people. From left, the classes are 10–15, 15–20, 20–25, 25–30, and 30–35 m, with frequencies of 2, 5, 8, 6, and 3 people. A is the third class.",
+            "shape": "hist-above",
+            "numbers": "2, 5, 8, 6, 3, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What fraction of the 24 people in all is the number of people in the class with the highest frequency? Answer with a fraction in simplest form.",
+          "choices": null,
+          "answer": "1/3",
+          "why": "The highest is the class from 20 m to less than 25 m, with 8 people. $\\frac{8}{24}=\\frac{1}{3}$."
+        }
+      },
+      {
+        "heading": "For \"○ m or more,\" add up that class and everything to its right",
+        "paragraphs": [
+          "To find the number of \"people who threw 20 m or more,\" add the frequency of the class from 20 m to less than 25 m (A in this figure) and the frequencies of all the classes to its right. $8+6+3=17$, so it's 17 people.",
+          "Be careful to include A's own class. On the other hand, the number of people with \"less than 20 m\" is the sum of the frequencies of the classes to the left of A, $2+5=7$ people, and $17+7=24$ gets back to the total number of people."
+        ],
+        "figures": [
+          {
+            "caption": "The same histogram as before, with frequencies of 2, 5, 8, 6, and 3 people from left. A is the third class, from 20 m to less than 25 m.",
+            "shape": "hist-above",
+            "numbers": "2, 5, 8, 6, 3, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of these 24 people, how many threw 25 m or more?",
+          "choices": null,
+          "answer": "9",
+          "why": "Add the frequency of the class from 25 m to less than 30 m and the class to its right: $6+3=9$ people."
+        }
+      },
+      {
+        "heading": "How the data spread, and the class width",
+        "paragraphs": [
+          "A histogram doesn't show each person's record, but it shows at a glance where the data cluster and how far they extend (how the data are spread). In this figure, change the class width to 2 m, 5 m, and 10 m, and see how the shape of the graph for the same 24 people changes.",
+          "A wider class width means fewer bars and a rougher picture; a narrower width means more bars, and small ups and downs stand out. Usually, you choose a width that shows the overall shape well."
+        ],
+        "demo": {
+          "id": "graphs/histogram:bin-width"
+        },
+        "quick": {
+          "q": "Can you tell the record of the person who threw the farthest from the histogram?",
+          "choices": [
+            "No",
+            "Yes"
+          ],
+          "answer": "No",
+          "why": "From the histogram, you can only tell that the record is in the class of the rightmost bar (from 30 m to less than 35 m). For the record itself, look at the original data."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Frequency tables and histograms",
+        "fold": null,
+        "paragraphs": [
+          "The \"table made by splitting into intervals and counting\" from earlier, and its graph, are defined precisely as follows. Split the range of the data values into intervals (classes) that don't overlap and leave no gaps. A table that summarizes the number of data values in each class (the frequency) is a frequency table, and a graph that shows each frequency as the height of a bar is a histogram."
+        ],
+        "after": [
+          "A class is written as \"from ○ to less than △,\" and the difference between △ and ○ is the class width. Usually, all the classes have the same width. Adding all the frequencies gives the number of data values (the total number of people).",
+          "Common mistake: Which class a boundary value goes in. \"From 20 to less than 25\" includes 20 but not 25, so a value of exactly 25 goes in the next class, \"from 25 to less than 30.\" Also, unlike a bar graph, the bars of a histogram are drawn with no gaps."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the number \"or more\" and \"less than\"",
+        "fold": null,
+        "paragraphs": [
+          "The \"add up that class and everything to its right\" idea from earlier is, precisely, the formula below. In a histogram, the farther left a class is, the smaller its values, and the farther right, the larger."
+        ],
+        "formulas": [
+          "\\text{number in A's class or above}=\\text{frequency of A}+\\text{sum of frequencies of classes right of A}",
+          "\\text{number below A's class}=\\text{sum of frequencies of classes left of A}"
+        ],
+        "after": [
+          "The number \"or more\" and the number \"less than\" add up to the total number, so you can also find one from the other using the total number.",
+          "Common mistake: Forgetting to include the frequency of A for \"or more.\" If the frequencies are 4, 7, 10, 5, 2 from left and A is the third class, the number in A's class or above is not $5+2=7$ but $10+5+2=17$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: class midpoints and relative frequency",
+        "fold": "advanced",
+        "paragraphs": [
+          "From here on is material you'll learn in junior high. As the value that represents a class, we use the value in the middle of the class. This is called the class midpoint, and you find it by adding the values at the two ends of the class and dividing by 2. The ratio of a class's frequency to the total is called its relative frequency."
+        ],
+        "formulas": [
+          "\\text{class midpoint}=(\\text{lower end}+\\text{upper end})\\div2",
+          "\\text{relative frequency}=\\text{frequency of the class}\\div\\text{total frequency}"
+        ],
+        "after": [
+          "The class midpoint of \"from 20 to less than 25\" is $(20+25)\\div2=22.5$. The relative frequency of the class from 25 m to less than 30 m from earlier is $6\\div24=0.25$, and the relative frequencies of all the classes add up to 1. This is covered in detail in the Junior high 1 topic \"Frequency distributions and relative frequency.\"",
+          "Common mistake: The class midpoint is not the sum of the two end values but half of it. For relative frequency, divide the frequency by the total number, not the total number by the frequency."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In the histogram, how many data values are in A's class or above (including A's class)?",
+        "steps": [
+          "A is third from the left, so add the frequencies of the third, fourth, and fifth classes.",
+          "$11+7+4=22$."
+        ],
+        "answer": "22",
+        "figure": {
+          "caption": "The frequencies of the five classes are 5, 8, 11, 7, and 4 from left. A's class is third from the left.",
+          "shape": "hist-above",
+          "numbers": "5, 8, 11, 7, 4, 3"
+        }
+      },
+      {
+        "prompt": "The grip strengths (kg) of 12 people were 14, 22, 18, 25, 19, 16, 21, 28, 17, 20, 23, and 15. Make a frequency table with a class width of 5 kg, and find the number of people with 20 kg or more.",
+        "steps": [
+          "From 10 kg to less than 15 kg: 1 person, 14.",
+          "From 15 kg to less than 20 kg: 5 people, 18, 19, 16, 17, and 15 (15 is \"from 15,\" so it goes here).",
+          "From 20 kg to less than 25 kg: 4 people, 22, 21, 20, and 23. From 25 kg to less than 30 kg: 2 people, 25 and 28.",
+          "The total frequency is $1+5+4+2=12$ people, which matches the total number of people.",
+          "20 kg or more: $4+2=6$ people."
+        ],
+        "answer": "6 people"
+      },
+      {
+        "prompt": "In a histogram of the softball throws of 25 people, the frequency of the class from 30 m to less than 35 m is 3 people, the frequency of the class from 35 m to less than 40 m is 2 people, and there are no bars to the right of these. What percent of all the people threw 30 m or more?",
+        "steps": [
+          "The number of people who threw 30 m or more is the sum of the frequencies of the two classes: $3+2=5$ people.",
+          "Taking the whole, 25 people, as the base amount: $5\\div25=0.2$.",
+          "The ratio 0.2 as a percent is 20%."
+        ],
+        "answer": "20%"
+      }
+    ],
+    "summary": [
+      "A frequency table splits data into classes of the form \"from ○ to less than △\" and summarizes the frequency of each class. A histogram shows the frequencies as the heights of bars, placed side by side with no gaps.",
+      "To find the number in \"A's class or above,\" add up the frequencies of A's class and every class to its right. A boundary value goes in the class on the \"from\" side.",
+      "A histogram shows where the data cluster and how far they spread, but not the individual values. Changing the class width changes how the graph looks, too."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "divisors/divisors": {
+    "hook": {
+      "title": "How many ways can 24 people be split into groups of the same size?",
+      "lead": [
+        "In a class of 24, we make groups with the same number of people and no one left over. If you try groups of 2, groups of 3, groups of 4, and so on, some group sizes work and some do not.",
+        "On this page, we learn about factors, the numbers that divide a number evenly, and multiples, the numbers you get by multiplying a number by something. With a trick for finding factors without missing any, you can quickly tell how many ways there are to split up the 24 people."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Numbers that divide evenly are factors",
+        "paragraphs": [
+          "$24\\div4=6$ divides evenly, so you can make 6 groups of 4. $24\\div5=4$ remainder 4 leaves a remainder, so you cannot make groups of 5.",
+          "A whole number that divides another whole number evenly is called a factor of that number. “Divides evenly” means the remainder is 0 when you divide. 4 is a factor of 24, and 5 is not a factor of 24. 1 and the number itself are also factors."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is not a factor of 18?",
+          "choices": [
+            "6",
+            "9",
+            "4"
+          ],
+          "answer": "4",
+          "why": "$18\\div4=4$ remainder 2 does not divide evenly, so 4 is not a factor of 18. 6 and 9 divide 18 evenly."
+        }
+      },
+      {
+        "heading": "Find factors in pairs",
+        "paragraphs": [
+          "If you look for numbers that divide 24 evenly in order from smallest, 1, 2, 3, and 4 all divide 24 evenly. As in $24=1\\times24=2\\times12=3\\times8=4\\times6$, each divisor pairs up with its quotient, so you find 2 factors at a time. In this diagram, the ways to arrange 24 tiles in a rectangle are the factor pairs.",
+          "5 does not divide 24 evenly. The next number, 6, is already paired with 4, so you can stop looking here: the factors of 24 are 1, 2, 3, 4, 6, 8, 12, and 24, which makes 8. So there are 8 ways to split up the 24 people, counting groups of 1 and one group of 24."
+        ],
+        "demo": {
+          "id": "divisors/divisors:rectangles"
+        },
+        "quick": {
+          "q": "How many factors does 20 have in all?",
+          "choices": null,
+          "answer": "6",
+          "why": "There are 3 pairs, $20=1\\times20=2\\times10=4\\times5$, so there are 6. 3 does not divide 20 evenly, and the next number, 5, is paired with 4."
+        }
+      },
+      {
+        "heading": "A pair of the same number counts only once",
+        "paragraphs": [
+          "If you look for the factors of 16 in pairs, you get $16=1\\times16=2\\times8=4\\times4$. The last pair is 4 and 4, the same number, so count 4 only once.",
+          "The factors of 16 are 1, 2, 4, 8, and 16, which makes 5. Like this, a number made by multiplying a number by itself (such as 9 or 16) has an odd number of factors."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many factors does 25 have in all?",
+          "choices": null,
+          "answer": "3",
+          "why": "$25=1\\times25=5\\times5$, and 5 counts only once, so there are 3: 1, 5, and 25."
+        }
+      },
+      {
+        "heading": "Multiples are numbers times something",
+        "paragraphs": [
+          "The numbers 6, 12, 18, 24, … that you get by multiplying 6 by 1, 2, 3, … are called multiples of 6. The 4th multiple of 6 is $6\\times4=24$.",
+          "Multiples go on forever, so there is no greatest multiple. Also, the 1st multiple is 1 times the number, that is, the number itself."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you list the multiples of 9 from smallest, what is the 5th number?",
+          "choices": null,
+          "answer": "45",
+          "why": "The 5th is 5 times 9, so it is $9\\times5=45$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The definition of factors and how to find them",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about “numbers that divide evenly.” Precisely, it is defined like this. A whole number that divides another whole number evenly is called a factor of that number (here we consider whole numbers 1 or greater).",
+          "Find factors as pairs of two numbers that multiply to make the number. Check the smaller number in order starting from 1, and stop when its partner in the pair (the quotient) becomes equal to or less than the number you are checking. If you keep going without finding pairs, stop when the number you are checking multiplied by itself is greater than the original number (for 53, $8\\times8=64$ is greater than 53, so checking up to 7 is enough)."
+        ],
+        "formulas": [
+          "24=1\\times24=2\\times12=3\\times8=4\\times6"
+        ],
+        "after": [
+          "A factor is never greater than the number itself, and a number has a limited number of factors.",
+          "Common mistake: do not forget to include 1 and the number itself as factors. Also, a pair of the same number, like $4\\times4$, counts only once.",
+          "Common mistake: check each pair with multiplication. $3\\times8=24$, so 3 and 8 are a pair, but $3\\times7=21$, so 3 and 7 are not a pair. 7 does not divide 24 evenly and is not a factor of 24."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The definition of multiples",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about “numbers times something.” Precisely, it is defined like this. The numbers you get by multiplying a whole number 1 or greater by 1, 2, 3, … are called multiples of that number (0 is not counted as a multiple).",
+          "When multiples are listed from smallest, the □th multiple is found by “the number × □.”",
+          "You can check whether a number is a multiple of 6 by checking whether 6 divides it evenly. $84\\div6=14$ divides evenly, so 84 is a multiple of 6 (the 14th)."
+        ],
+        "formulas": [
+          "6\\times1,\\ 6\\times2,\\ 6\\times3,\\ \\ldots"
+        ],
+        "after": [
+          "Common mistake: the 1st multiple is the number itself (1 times). Do not miscount and write the 4th multiple of 6 as $6\\times5=30$.",
+          "Factors and multiples are related in opposite directions. If 4 is a factor of 24, then 24 is a multiple of 4. Factors and multiples shared by two or more numbers (common factors and common multiples) are covered in the lesson “Greatest common factor and least common multiple.”"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "List all the factors of 42 and find how many there are.",
+        "steps": [
+          "Look for pairs starting from small numbers: $42=1\\times42=2\\times21=3\\times14=6\\times7$.",
+          "4 and 5 do not divide 42 evenly. The next number, 7, is paired with 6, so you stop here.",
+          "The factors are 1, 2, 3, 6, 7, 14, 21, and 42. There are 4 pairs, so there are $4\\times2=8$."
+        ],
+        "answer": "8"
+      },
+      {
+        "prompt": "How many factors does 64 have in all?",
+        "steps": [
+          "$64=1\\times64=2\\times32=4\\times16=8\\times8$.",
+          "3, 5, 6, and 7 do not divide 64 evenly. 8 pairs with 8, the same number, so you stop here.",
+          "In the pair of the same number, $8\\times8$, count 8 only once.",
+          "The factors are 1, 2, 4, 8, 16, 32, and 64, which makes 7."
+        ],
+        "answer": "7"
+      },
+      {
+        "prompt": "What is the 8th multiple of 12? Also, how many multiples of 12 are less than 100?",
+        "steps": [
+          "The 8th is 8 times 12, so it is $12\\times8=96$.",
+          "The 9th is $12\\times9=108$, which is more than 100.",
+          "So the multiples of 12 less than 100 are the 1st through the 8th, which makes 8."
+        ],
+        "answer": "The 8th is 96, and 8 of them are less than 100"
+      }
+    ],
+    "summary": [
+      "A whole number that divides another whole number evenly is called a factor. 1 and the number itself are also factors, and a number has a limited number of factors.",
+      "Find factors as pairs that multiply to make the number, starting from the smaller one, and stop when the partner in the pair becomes equal to or less than the number you are checking. A pair of the same number counts only once.",
+      "The numbers you get by multiplying a whole number by 1, 2, 3, … are called multiples, and the □th multiple is “the number × □.” There is no greatest multiple."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "divisors/gcd-lcm": {
+    "hook": {
+      "title": "Buses leave every 6 minutes and every 8 minutes. How many minutes until they leave together again?",
+      "lead": [
+        "From the station, bus A leaves every 6 minutes and bus B leaves every 8 minutes. Right now, both just left at the same time. How many minutes until they next leave at the same time? You might want to multiply 6 and 8 and say 48 minutes, but it actually comes sooner.",
+        "On this page, we learn about factors shared by two or more numbers (common factors) and multiples shared by them (common multiples), and learn how to find the greatest common factor and the least common multiple."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Common factors and the greatest common factor",
+        "paragraphs": [
+          "We want to cover a sheet of paper 12 cm tall and 18 cm wide with squares of the same size, with nothing left over. The side of the square must be a length that divides both 12 and 18 evenly. The factors of 12 are 1, 2, 3, 4, 6, and 12, and the factors of 18 are 1, 2, 3, 6, 9, and 18, so the ones they share are 1, 2, 3, and 6.",
+          "A factor shared by two or more numbers is called a common factor, and the greatest of them is called the greatest common factor. The greatest common factor of 12 and 18 is 6, so a square with 6 cm sides is the biggest, and $2\\times3=6$ of them cover the sheet. Try changing the size of the square in this diagram."
+        ],
+        "demo": {
+          "id": "divisors/gcd-lcm:tiles"
+        },
+        "quick": {
+          "q": "What is the greatest common factor of 27 and 36?",
+          "choices": null,
+          "answer": "9",
+          "why": "The factors of 27 are 1, 3, 9, and 27, and the factors of 36 are 1, 2, 3, 4, 6, 9, 12, 18, and 36. They share 1, 3, and 9, and the greatest is 9."
+        }
+      },
+      {
+        "heading": "Common multiples and the least common multiple",
+        "paragraphs": [
+          "Back to the bus problem. Bus A leaves after 6, 12, 18, 24, 30, … minutes, and bus B leaves after 8, 16, 24, 32, … minutes. The first number in both lists is 24, so they next leave at the same time after 24 minutes.",
+          "A multiple shared by two or more numbers is called a common multiple, and the least of them is called the least common multiple. The common multiples of 6 and 8 are 24, 48, 72, …, which are the multiples of the least common multiple, 24."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the least common multiple of 4 and 10?",
+          "choices": null,
+          "answer": "20",
+          "why": "Of the multiples of the larger number, 10, which are 10, 20, …, the first one that 4 divides evenly is 20."
+        }
+      },
+      {
+        "heading": "Finding both at once with the ladder method",
+        "paragraphs": [
+          "When the numbers are big, the “ladder method,” where you divide both numbers at the same time by a number that divides them both evenly, is handy. For 30 and 45, divide by 3 to get 10 and 15, then divide by 5 to get 2 and 3; the only number that divides both 2 and 3 evenly is 1, so you stop.",
+          "The product of the divisors lined up on the left, $3\\times5=15$, is the greatest common factor. The product of all the divisors and the numbers left at the bottom, $3\\times5\\times2\\times3=90$, is the least common multiple."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using the ladder method on 16 and 40, you divide by 2, 2, and 2 in that order, and 2 and 5 are left. What is the least common multiple?",
+          "choices": null,
+          "answer": "80",
+          "why": "Multiply all the divisors and the numbers left: $2\\times2\\times2\\times2\\times5=80$. The greatest common factor is the product of just the divisors, $2\\times2\\times2=8$."
+        }
+      },
+      {
+        "heading": "With three numbers",
+        "paragraphs": [
+          "For the greatest common factor of three numbers, look for numbers that divide all three evenly. For 12, 18, and 30, all three can be divided by 2 to get 6, 9, and 15, then by 3 to get 2, 3, and 5, so the greatest common factor is $2\\times3=6$.",
+          "For the least common multiple of three numbers, check the multiples of the largest number in order, and look for the first one that the other two also divide evenly. For 4, 6, and 9, of the multiples of 9, which are 9, 18, 27, 36, …, the first one that both 4 and 6 divide evenly is 36, so that is the least common multiple."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the greatest common factor of 10, 15, and 25?",
+          "choices": null,
+          "answer": "5",
+          "why": "The only number other than 1 that divides all three evenly is 5 (dividing by 5 gives 2, 3, and 5, which have no more common divisors)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The definitions of common factors and common multiples",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about paper and buses. Precisely, it is defined like this. A factor shared by two or more whole numbers is called a common factor, and the greatest of them is called the greatest common factor. A multiple shared by two or more whole numbers is called a common multiple, and the least of them is called the least common multiple (as with multiples, 0 is not included).",
+          "Every common factor is a factor of the greatest common factor (the common factors of 12 and 18, which are 1, 2, 3, and 6, are the factors of 6). Every common multiple is a multiple of the least common multiple, and they go on forever, so there is no greatest common multiple."
+        ],
+        "after": [
+          "Common mistake: the least common multiple is not always the product of the two numbers. The product of 6 and 8 is 48, but the least common multiple is 24. It equals the product only when the only common factor of the two numbers is 1 (for 4 and 9, it is 36).",
+          "Common mistake: do not mix up the greatest common factor and the least common multiple. The greatest common factor is never greater than the original numbers. The least common multiple is never less than the original numbers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps of the ladder method",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we used the ladder method. Precisely, it follows these steps. ① Divide all the numbers by the same number other than 1. ② Write the divisor on the left and the quotients below. ③ Repeat until no number other than 1 divides all the numbers evenly."
+        ],
+        "formulas": [
+          "\\begin{array}{r|rr} 3 & 30 & 45 \\\\ \\hline 5 & 10 & 15 \\\\ \\hline & 2 & 3 \\end{array}"
+        ],
+        "after": [
+          "The greatest common factor is “the product of all the divisors,” and the least common multiple is “the product of all the divisors and the numbers left at the end.” This is because the product of the divisors divides both numbers evenly, and the numbers left at the end have no common factor other than 1.",
+          "With three numbers, if you keep dividing by numbers that divide all three evenly, the product of the divisors is the greatest common factor. For the least common multiple of three numbers, checking the multiples of the largest number in order is a sure way.",
+          "Common mistake: when finding the greatest common factor, do not multiply in the numbers left at the end. For 30 and 45, $3\\times5\\times2\\times3=90$ is the least common multiple; the greatest common factor is $3\\times5=15$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The connection with the product of the two numbers",
+        "fold": "advanced",
+        "paragraphs": [
+          "For two whole numbers, the product of the two numbers equals the product of their greatest common factor and least common multiple. For 30 and 45, $30\\times45=1350$ and $15\\times90=1350$."
+        ],
+        "formulas": [
+          "(\\text{product of the two numbers})=(\\text{greatest common factor})\\times(\\text{least common multiple})"
+        ],
+        "after": [
+          "So once you know the greatest common factor, you can find the least common multiple by dividing the product of the two numbers by the greatest common factor ($1350\\div15=90$).",
+          "Common mistake: this relationship holds only for two numbers. The product of 4, 6, and 9 is 216, but the product of their greatest common factor 1 and least common multiple 36 is 36."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Use the ladder method to find the greatest common factor and the least common multiple of 36 and 54.",
+        "steps": [
+          "Divide by 2 to get 18 and 27.",
+          "Divide by 3 to get 6 and 9.",
+          "Divide by 3 again to get 2 and 3. The only number that divides both 2 and 3 evenly is 1, so stop.",
+          "The greatest common factor is $2\\times3\\times3=18$, and the least common multiple is $2\\times3\\times3\\times2\\times3=108$."
+        ],
+        "answer": "Greatest common factor 18, least common multiple 108"
+      },
+      {
+        "prompt": "Find the least common multiple of 12 and 16 by listing multiples.",
+        "steps": [
+          "List the multiples of the larger number, 16, in order: 16, 32, 48, ….",
+          "16 and 32 cannot be divided evenly by 12. 48 can: $48\\div12=4$.",
+          "The least common multiple is 48."
+        ],
+        "answer": "48"
+      },
+      {
+        "prompt": "A rectangular board is 24 cm tall and 40 cm wide. You cover it with square tiles of the same size, leaving no gaps. What is the side length of the biggest tile you can use, in cm, and how many tiles do you need?",
+        "steps": [
+          "The side of the tile is a common factor of 24 and 40, and the biggest one is the greatest common factor.",
+          "Of the factors of 24, which are 1, 2, 3, 4, 6, 8, 12, and 24, the ones that divide 40 evenly are 1, 2, 4, and 8, so the greatest common factor is 8.",
+          "There are $24\\div8=3$ tiles down and $40\\div8=5$ tiles across, so you need $3\\times5=15$ tiles."
+        ],
+        "answer": "15 tiles with 8 cm sides"
+      }
+    ],
+    "summary": [
+      "A factor shared by two or more numbers is a common factor, and the greatest of them is the greatest common factor. A multiple they share is a common multiple, and the least of them is the least common multiple.",
+      "In the ladder method, the product of the divisors is the greatest common factor, and the product of all the divisors and the numbers left is the least common multiple. You can also check by listing.",
+      "Find the greatest common factor of three numbers with numbers that divide all three evenly, and find the least common multiple by checking the multiples of the largest number in order. The least common multiple is not always the product of the two numbers."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,2091 @@
+{
+  "inference/random-variables": {
+    "hook": {
+      "title": "A lottery ticket costs 300 yen. If you buy lots of them, how much do you get back per ticket?",
+      "lead": [
+        "A lottery sells tickets for 300 yen each. One in 10 tickets wins 1000 yen, three in 10 win 500 yen, and the rest lose. If you buy just one ticket, you might get 0 yen or 1000 yen, but if you kept buying hundreds of tickets, how much would you get back per ticket on average?",
+        "If we treat \"a number whose value depends on the outcome\" as a random variable, we can compute this average (the expected value), and we can also put a number on how wildly the results swing (the variance and standard deviation). The expected value and variance are the foundation for everything that follows: the distribution of the sample mean, estimation, and hypothesis testing."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A random variable assigns a number to each outcome",
+        "paragraphs": [
+          "A variable whose value is determined by the outcome of a trial, with a fixed probability for each value, like the number rolled on a die or the prize from a lottery ticket, is called a random variable. We write a random variable with a capital letter such as $X$, and write the probability that $X$ takes the value $x$ as $P(X=x)$.",
+          "The correspondence between the values and the probabilities of taking them is called the probability distribution, and we summarize it in a table. If $X$ yen is the prize from the opening lottery, the probability distribution is $\\begin{array}{c|ccc} X & 0 & 500 & 1000 \\\\ \\hline P & 0.6 & 0.3 & 0.1 \\end{array}$. Every probability is at least 0, and they always add up to 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A random variable $X$ takes the values 1, 2, 3 with probabilities 0.2, 0.5, $a$, in that order. What is $a$?",
+          "choices": null,
+          "answer": "0.3",
+          "why": "The probabilities add up to 1, so $a=1-0.2-0.5=0.3$."
+        }
+      },
+      {
+        "heading": "The expected value is an average weighted by probability",
+        "paragraphs": [
+          "Multiply each value of a random variable by the probability of that value and add them up; the result is called the expected value (mean), written $E(X)$. For the lottery, $E(X)=0\\times0.6+500\\times0.3+1000\\times0.1=250$, so a 300-yen ticket loses 50 yen per ticket on average.",
+          "The expected value is the value that \"the average per trial, when the same trial is repeated many times,\" gets closer and closer to. Roll the die many times in this figure and check that the average of the numbers rolled approaches the expected value 3.5."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "$X$ takes the values 2 and 6 with probabilities $\\frac{3}{4}$ and $\\frac{1}{4}$. What is $E(X)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$2\\times\\frac{3}{4}+6\\times\\frac{1}{4}=\\frac{3}{2}+\\frac{3}{2}=3$. It is not 4, the midpoint of 2 and 6."
+        }
+      },
+      {
+        "heading": "Measure spread with the square of the \"deviation from the expected value\"",
+        "paragraphs": [
+          "Even with the same expected value, values can be spread out differently. Getting 250 yen for sure every time and getting 250 yen on average from a lottery are completely different in how much the results swing.",
+          "So we square the deviation $X-\\mu$ from the expected value $\\mu=E(X)$ and take the expected value of that; this is called the variance $V(X)$. We square so that positive and negative deviations don't cancel each other out. The positive square root of the variance, $\\sigma(X)=\\sqrt{V(X)}$, is called the standard deviation, and it expresses the spread in the same units as the original values.",
+          "For example, if $X$ takes the values 0 and 2 with probability $\\frac{1}{2}$ each, then $E(X)=1$, the deviations are $-1$ and $1$, and $V(X)=(-1)^2\\times\\frac{1}{2}+1^2\\times\\frac{1}{2}=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$X$ takes the values 1 and 5 with probability $\\frac{1}{2}$ each. What is $V(X)$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$E(X)=3$ and the deviations are $-2$ and $2$, so $V(X)=4\\times\\frac{1}{2}+4\\times\\frac{1}{2}=4$."
+        }
+      },
+      {
+        "heading": "It is faster to compute \"the expected value of the square − the square of the expected value\"",
+        "paragraphs": [
+          "The variance can also be found by subtracting the square of the expected value from the expected value of $X^2$: $V(X)=E(X^2)-\\{E(X)\\}^2$. You don't have to compute each deviation, so this is handy when the values or probabilities are fractions or decimals.",
+          "If $Y$ is the lottery prize in units of 100 yen, then $Y$ takes the values 0, 5, 10 with probabilities 0.6, 0.3, 0.1, and $E(Y)=2.5$. Since $E(Y^2)=0^2\\times0.6+5^2\\times0.3+10^2\\times0.1=17.5$, $V(Y)=17.5-2.5^2=11.25$. What you subtract is not $E(Y)=2.5$ but its square, $6.25$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $E(X)=2$ and $E(X^2)=7$, what is $V(X)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$V(X)=E(X^2)-\\{E(X)\\}^2=7-2^2=3$."
+        }
+      },
+      {
+        "heading": "Changing units: the expected value and variance of aX+b",
+        "paragraphs": [
+          "For $aX+b$, which multiplies $X$ by $a$ and adds $b$, the expected value is $E(aX+b)=aE(X)+b$ and the variance is $V(aX+b)=a^2V(X)$. Adding $b$ only shifts everything and doesn't change the spread; multiplying by $a$ also multiplies the deviations by $a$, so the variance, which squares them, is multiplied by $a^2$.",
+          "Converting $Y$ in units of 100 yen to yen gives $X=100Y$, so $E(X)=100\\times2.5=250$ yen, $V(X)=100^2\\times11.25=112500$, and the standard deviation is $\\sqrt{112500}\\approx335$ yen. Compared with the expected value of 250 yen, this lottery has quite a large spread."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $V(X)=2$, what is $V(3X+5)$?",
+          "choices": null,
+          "answer": "18",
+          "why": "$V(3X+5)=3^2V(X)=9\\times2=18$. The added 5 has no effect on the variance."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Random variables and probability distributions",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"assigning a number to each outcome\" from earlier is defined as follows. A variable whose value is determined by the outcome of a trial, with a definite probability for each value, is called a random variable. Here we deal with discrete random variables that take finitely many values, such as $x_1,\\ x_2,\\ \\ldots,\\ x_n$.",
+          "When $p_i$ is the probability that $X$ takes $x_i$, the correspondence between values and probabilities is called the probability distribution of $X$, and we say that $X$ follows this distribution. A probability distribution satisfies the following two conditions."
+        ],
+        "formulas": [
+          "P(X=x_i)=p_i\\quad(i=1,\\,2,\\,\\ldots,\\,n),\\qquad p_i\\ge0,\\qquad \\sum_{i=1}^{n}p_i=1"
+        ],
+        "after": [
+          "The probability that $X$ falls in some range is found by adding the probabilities of the values in that range. For the lottery, $P(X\\ge500)=0.3+0.1=0.4$.",
+          "Common mistake: After reading a table, first check that the probabilities add up to 1. If they don't, either the table was misread or some value is missing."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the average weighted by probability\" from earlier is the following expected value (mean). It is the sum of the products of each value and its probability, written $E(X)$ or $\\mu$."
+        ],
+        "formulas": [
+          "E(X)=\\sum_{i=1}^{n}x_ip_i=x_1p_1+x_2p_2+\\cdots+x_np_n"
+        ],
+        "after": [
+          "If independent trials with the same probability distribution are repeated, the average of the values obtained gets closer to the expected value as the number of trials grows (the law of large numbers). The expected value is not \"a value that is sure to come up in one trial\"; it is the average in the long run.",
+          "Even if the values include negative numbers or 0, multiply them by their probabilities and add as they are. If $X$ takes $-3,\\ 0,\\ 2$ with probabilities $0.2,\\ 0.3,\\ 0.5$, then $E(X)=-0.6+0+1=0.4$.",
+          "Common mistake: When the probabilities are not equal, don't just average the values. The simple average of the prizes 0, 500, 1000 is 500 yen, but the expected value is 250 yen."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Variance and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the square of the deviation from the expected value\" from earlier is the following variance. With $\\mu=E(X)$, the expected value of the square of the deviation $X-\\mu$ is written $V(X)$, and its positive square root is called the standard deviation $\\sigma(X)$."
+        ],
+        "formulas": [
+          "V(X)=E\\left((X-\\mu)^2\\right)=\\sum_{i=1}^{n}(x_i-\\mu)^2p_i",
+          "V(X)=E(X^2)-\\{E(X)\\}^2,\\qquad \\sigma(X)=\\sqrt{V(X)}"
+        ],
+        "after": [
+          "Derivation: $\\sum(x_i-\\mu)^2p_i=\\sum x_i^2p_i-2\\mu\\sum x_ip_i+\\mu^2\\sum p_i=E(X^2)-2\\mu^2+\\mu^2=E(X^2)-\\mu^2$. This uses $\\sum x_ip_i=\\mu$ and $\\sum p_i=1$.",
+          "The unit of the variance is the square of the original unit (yen² for yen), so when you want to see the spread in the original unit, use the standard deviation. The variance is at least 0, and it is 0 only when $X$ takes the same value with probability 1.",
+          "Common mistake: In $E(X^2)-\\{E(X)\\}^2$, you square the expected value before subtracting. If $E(X)=0.5$ and $E(X^2)=1$, then $V(X)=1-0.25=0.75$, not $1-0.5=0.5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The expected value and variance of aX+b",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"changing units\" from earlier is the following property. With constants $a,\\ b$, $aX+b$ is also a random variable, and its expected value, variance, and standard deviation are as follows."
+        ],
+        "formulas": [
+          "E(aX+b)=aE(X)+b,\\qquad V(aX+b)=a^2V(X),\\qquad \\sigma(aX+b)=|a|\\,\\sigma(X)"
+        ],
+        "after": [
+          "Derivation: $E(aX+b)=\\sum(ax_i+b)p_i=a\\sum x_ip_i+b\\sum p_i=a\\mu+b$. The deviation is $(ax_i+b)-(a\\mu+b)=a(x_i-\\mu)$, so $V(aX+b)=\\sum a^2(x_i-\\mu)^2p_i=a^2V(X)$.",
+          "Common mistake: $V(2X+1)$ is $4V(X)$, not $2V(X)+1$ or $2V(X)$. The standard deviation is multiplied by the absolute value of $a$, so it never becomes negative, even when $a$ is negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of random variables and independence",
+        "fold": null,
+        "paragraphs": [
+          "For two random variables $X,\\ Y$, if $P(X=x,\\ Y=y)=P(X=x)\\,P(Y=y)$ holds for all values $x,\\ y$, we say that $X$ and $Y$ are independent. This is the case when the result of one has no effect on the other, like the numbers rolled on two dice.",
+          "The expected value of a sum is the sum of the expected values, whether or not the variables are independent. The variance of a sum is the sum of the variances when $X$ and $Y$ are independent."
+        ],
+        "formulas": [
+          "E(X+Y)=E(X)+E(Y)",
+          "X,\\ Y\\ \\text{independent:}\\quad E(XY)=E(X)E(Y),\\qquad V(X+Y)=V(X)+V(Y)"
+        ],
+        "after": [
+          "For example, the number rolled on one die has expected value $\\frac{7}{2}$ and variance $\\frac{35}{12}$, so the sum of the numbers on two dice has expected value 7 and variance $\\frac{35}{12}\\times2=\\frac{35}{6}$. The variance $np(1-p)$ of the binomial distribution and the variance of the sample mean are also derived from this property (covered in detail in the topic \"Distribution of the sample mean\").",
+          "Derivation: In a trial with success probability $p$, the variable $X_i$ that is 1 for a success and 0 for a failure has $E(X_i)=1\\times p+0\\times(1-p)=p$ and $E(X_i^2)=p$, so $V(X_i)=p-p^2=p(1-p)$. The number of successes in $n$ independent trials, $X_1+X_2+\\cdots+X_n$, has expected value $np$ and variance $np(1-p)$, which matches the formulas for the binomial distribution.",
+          "Common mistake: If $X,\\ Y$ are independent, then $V(X-Y)=V(X)+V(Y)$. The variance of $-Y$ is $(-1)^2V(Y)=V(Y)$, so even for a difference, the variances add."
+        ]
+      },
+      {
+        "heading": "Continuous random variables",
+        "fold": "advanced",
+        "paragraphs": [
+          "Up to now, the random variables took separate (discrete) values. For a random variable that takes continuous values, such as height or waiting time, the probability of taking any single value is 0, and we consider probabilities over intervals. Using a function $f(x)$ with $f(x)\\ge0$ whose total area with the $x$-axis is 1 (a probability density function), we define them as follows."
+        ],
+        "formulas": [
+          "P(a\\le X\\le b)=\\int_a^b f(x)\\,dx",
+          "E(X)=\\int_{-\\infty}^{\\infty}x f(x)\\,dx",
+          "V(X)=\\int_{-\\infty}^{\\infty}(x-\\mu)^2 f(x)\\,dx"
+        ],
+        "after": [
+          "For example, for the uniform distribution with $f(x)=1$ for x from 0 to 1 inclusive and $f(x)=0$ otherwise, $E(X)=\\frac{1}{2}$ and $V(X)=\\frac{1}{12}$. The properties of the expected value and variance ($aX+b$, sums and independence) hold in the same way for continuous random variables. The normal distribution is the leading example of this continuous type."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "There are 10 cards with the numbers 1 to 4 on them: 4, 3, 2, and 1 cards, respectively. Let $X$ be the number on one card drawn. Find the expected value of $X$.",
+        "steps": [
+          "Every card is equally likely to be drawn, so the probability distribution of $X$ is $\\begin{array}{c|cccc} X & 1 & 2 & 3 & 4 \\\\ \\hline P & 0.4 & 0.3 & 0.2 & 0.1 \\end{array}$ (total 1).",
+          "$E(X)=1\\times0.4+2\\times0.3+3\\times0.2+4\\times0.1=0.4+0.6+0.6+0.4=2$."
+        ],
+        "answer": "$E(X)=2$."
+      },
+      {
+        "prompt": "Toss a coin 3 times and let $X$ be the number of heads. Find the variance of $X$ using $V(X)=E(X^2)-\\{E(X)\\}^2$.",
+        "steps": [
+          "The probabilities of getting 0, 1, 2, 3 heads are $\\frac{1}{8},\\ \\frac{3}{8},\\ \\frac{3}{8},\\ \\frac{1}{8}$, in that order.",
+          "$E(X)=\\frac{0\\times1+1\\times3+2\\times3+3\\times1}{8}=\\frac{12}{8}=1.5$.",
+          "$E(X^2)=\\frac{0^2\\times1+1^2\\times3+2^2\\times3+3^2\\times1}{8}=\\frac{24}{8}=3$.",
+          "$V(X)=3-1.5^2=3-2.25=0.75$."
+        ],
+        "answer": "$V(X)=0.75$."
+      },
+      {
+        "prompt": "With the cards from Example 1, you get a score of $Y=5X-3$ for the number $X$ you draw. Find the expected value, variance, and standard deviation of $Y$.",
+        "steps": [
+          "We found $E(X)=2$. Since $E(X^2)=1^2\\times0.4+2^2\\times0.3+3^2\\times0.2+4^2\\times0.1=5$, $V(X)=5-2^2=1$.",
+          "$E(Y)=5E(X)-3=5\\times2-3=7$.",
+          "$V(Y)=5^2V(X)=25\\times1=25$, and $\\sigma(Y)=\\sqrt{25}=5$."
+        ],
+        "answer": "The expected value is 7, the variance is 25, and the standard deviation is 5."
+      }
+    ],
+    "summary": [
+      "The probability distribution of a random variable $X$ is the correspondence between values $x_i$ and probabilities $p_i$ ($p_i\\ge0$, total 1), and the expected value is $E(X)=\\sum x_ip_i$ (the average weighted by probability).",
+      "The variance is $V(X)=E\\left((X-\\mu)^2\\right)=E(X^2)-\\{E(X)\\}^2$ and the standard deviation is $\\sigma(X)=\\sqrt{V(X)}$; what you subtract is the square of the expected value.",
+      "$E(aX+b)=aE(X)+b$ and $V(aX+b)=a^2V(X)$. The expected value of a sum is always the sum of the expected values, and the variance of a sum is the sum of the variances when $X,\\ Y$ are independent."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/sample-mean": {
+    "hook": {
+      "title": "One apple weighed on its own, or the average of 25 apples: which is closer to the overall average?",
+      "lead": [
+        "The apples at a certain orchard vary in weight from one apple to the next. If you want to know the average weight of all the apples at the orchard, which is more likely to give a value close to the overall average: weighing just one apple, or taking the average of 25 apples chosen at random?",
+        "Intuition says the average of 25, but \"how much\" closer does it get? If the 25 apples chosen change, the average changes too, so we treat the sample mean itself as a random variable and find its mean and standard deviation. The answer comes down to the expression $\\sigma/\\sqrt{n}$, and this is the foundation of estimation and hypothesis testing."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A sample is what you choose at random from a population",
+        "paragraphs": [
+          "The whole group you want to study is called the population, and the part you choose from it and actually examine is called the sample; the number of items $n$ in the sample is called the sample size. Choosing so that every item has the same probability of being picked is called random sampling.",
+          "The mean of the population is called the population mean $\\mu$, and its standard deviation is called the population standard deviation $\\sigma$. With the sample values $X_1,\\ X_2,\\ \\ldots,\\ X_n$, their average $\\overline{X}=\\frac{X_1+X_2+\\cdots+X_n}{n}$ is called the sample mean. $\\mu$ is a fixed value, but $\\overline{X}$ is a random variable whose value changes depending on which sample is chosen."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Three apples chosen as a sample weigh 290 g, 310 g, and 318 g. What is the sample mean, in grams?",
+          "choices": null,
+          "answer": "306",
+          "why": "$\\frac{290+310+318}{3}=\\frac{918}{3}=306$ g."
+        }
+      },
+      {
+        "heading": "The expected value of the sample mean equals the population mean",
+        "paragraphs": [
+          "The weight $X_1$ of one apple chosen at random is a random variable that follows the population distribution, and its expected value is the population mean $\\mu$. The same goes for $X_2,\\ \\ldots,\\ X_n$, so the expected value of their average $\\overline{X}$ is also $E(\\overline{X})=\\mu$.",
+          "In other words, on average the sample mean sits at the population mean, whatever the sample size. For an orchard with a population mean of 300 g, the expected value of the sample mean is 300 g whether the sample has 4 apples or 100."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From a population with population mean $\\mu=300$ g, you take a sample of size 4 and a sample of size 100. Which statement about the expected value of the sample mean is correct?",
+          "choices": [
+            "It is larger for size 100",
+            "Both are 300 g",
+            "It is larger for size 4"
+          ],
+          "answer": "Both are 300 g",
+          "why": "$E(\\overline{X})=\\mu$ does not depend on the sample size. What changes with $n$ is the spread, which we look at next."
+        }
+      },
+      {
+        "heading": "The standard deviation of the sample mean is σ/√n",
+        "paragraphs": [
+          "The spread of the sample mean gets smaller as $n$ gets larger. Because it is the average of $n$ mutually independent values, the variance is $V(\\overline{X})=\\frac{\\sigma^2}{n}$ and the standard deviation is $\\sigma(\\overline{X})=\\frac{\\sigma}{\\sqrt{n}}$.",
+          "If the population standard deviation of the apples is $\\sigma=40$ g, the standard deviation of the average of 25 apples is $\\frac{40}{\\sqrt{25}}=8$ g, and for 100 apples it is $\\frac{40}{10}=4$ g. Because we divide by $\\sqrt{n}$, to cut the spread in half you need 4 times the sample, not 2 times. The spread of individual weights, $\\sigma=40$ g, doesn't change no matter how much you enlarge the sample.",
+          "The answer to the opening question: the average of 25 apples has one fifth the spread of a single apple, so it is more likely to land near the population mean."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You take a sample of size 49 from a population with population standard deviation $\\sigma=14$. What is the standard deviation of the sample mean?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{14}{\\sqrt{49}}=\\frac{14}{7}=2$."
+        }
+      },
+      {
+        "heading": "When n is large, the sample mean approaches a normal distribution",
+        "paragraphs": [
+          "Even if the population distribution is not bell-shaped, when $n$ is large, the distribution of the sample mean $\\overline{X}$ approaches the normal distribution $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$. This is called the central limit theorem. In this figure, start from the flat distribution of die rolls or the right-skewed waiting times, and check that as you increase $n$, the histogram of the sample mean becomes bell-shaped and narrower.",
+          "For 25 apples, $\\overline{X}$ approximately follows $N(300,\\ 8^2)$, so the probability that $\\overline{X}\\ge316$ g is found by standardizing: from $Z=\\frac{316-300}{8}=2$, it is about $0.5-0.4772=0.0228$."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:clt-sampler"
+        },
+        "quick": {
+          "q": "For the sample mean of 25 apples ($\\mu=300$, standard deviation 8), at how many grams is the standardized value $Z=1.5$?",
+          "choices": null,
+          "answer": "312",
+          "why": "$\\overline{X}=\\mu+Z\\times8=300+1.5\\times8=312$ g."
+        }
+      },
+      {
+        "heading": "Proportions work the same way: the standard deviation of the sample proportion",
+        "paragraphs": [
+          "If you choose $n$ people at random from a population in which the proportion who answer \"yes\" is $p$, the proportion $\\hat{p}$ of people in the sample who answered \"yes\" (the sample proportion) is also a random variable. Its expected value is $p$ and its standard deviation is $\\sqrt{\\frac{p(1-p)}{n}}$.",
+          "If $p=0.5$ and $n=625$, the standard deviation of the sample proportion is $\\sqrt{\\frac{0.5\\times0.5}{625}}=\\sqrt{0.0004}=0.02$. When $n$ is large, $\\hat{p}$ can also be approximated by the normal distribution $N\\left(p,\\ \\frac{p(1-p)}{n}\\right)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you take $n=100$ from a population with population proportion $p=0.2$, what is the standard deviation of the sample proportion?",
+          "choices": null,
+          "answer": "0.04",
+          "why": "$\\sqrt{\\frac{0.2\\times0.8}{100}}=\\sqrt{0.0016}=0.04$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Population, sample, and parameters",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the whole\" and \"a part\" from earlier are the population and the sample. In contrast to a census, which examines the entire population, a sample survey examines only a sample to infer things about the population. Values that describe properties of the population, such as the population mean $\\mu$, the population variance $\\sigma^2$, and the population standard deviation $\\sigma$, are called parameters.",
+          "In sampling with replacement, where each item is put back after it is drawn, $X_1,\\ \\ldots,\\ X_n$ are mutually independent, and each follows the distribution of the population (the population distribution). Even in sampling without replacement, if the population is large enough compared with the sample, we treat the values as independent and use the same formulas."
+        ],
+        "after": [
+          "The formulas apply when the sample is chosen at random. With a biased method, such as choosing the largest apples first, $E(\\overline{X})=\\mu$ does not hold no matter how large $n$ is, and the sample mean stays off from the population mean.",
+          "Common mistake: The sample size $n$ is the number of items in one sample. It is not the number of times you take a sample."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value, variance, and standard deviation of the sample mean",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the mean and spread of the sample mean\" from earlier are as follows. When a sample of size $n$ is drawn by random sampling (each value independent) from a population with population mean $\\mu$ and population standard deviation $\\sigma$, the following hold for the sample mean $\\overline{X}$."
+        ],
+        "formulas": [
+          "E(\\overline{X})=\\mu,\\qquad V(\\overline{X})=\\frac{\\sigma^2}{n},\\qquad \\sigma(\\overline{X})=\\frac{\\sigma}{\\sqrt{n}}"
+        ],
+        "after": [
+          "Derivation: $\\overline{X}=\\frac{1}{n}(X_1+\\cdots+X_n)$, with $E(X_i)=\\mu$ and $V(X_i)=\\sigma^2$. The expected value of a sum is the sum of the expected values, so $E(\\overline{X})=\\frac{1}{n}\\times n\\mu=\\mu$. Since the $X_i$ are independent, the variance of the sum is $n\\sigma^2$; multiplying by $\\frac{1}{n}$ multiplies the variance by $\\frac{1}{n^2}$, so $V(\\overline{X})=\\frac{n\\sigma^2}{n^2}=\\frac{\\sigma^2}{n}$.",
+          "The standard deviation of the sample mean, $\\frac{\\sigma}{\\sqrt{n}}$, is also called the standard error of the sample mean. The name distinguishes the spread of individual values (the standard deviation $\\sigma$) from the spread of an estimate (the standard error).",
+          "Common mistake: \"The variance of the sample mean\" and \"the standard deviation of the sample mean\" are different things. If $\\sigma=30$ and $n=9$, the variance is $\\frac{900}{9}=100$ and the standard deviation is $\\frac{30}{3}=10$. Check which one the question asks for."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The distribution of the sample mean",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"approaches a normal distribution\" from earlier means the following. If the population distribution is the normal distribution $N(\\mu,\\,\\sigma^2)$, then $\\overline{X}$ follows exactly $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$, whatever the size of $n$. Even if the population distribution is not normal, as long as its mean and variance are finite, $\\overline{X}$ approximately follows $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$ when $n$ is large (the central limit theorem)."
+        ],
+        "formulas": [
+          "Z=\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}"
+        ],
+        "after": [
+          "This $Z$ approximately follows (exactly, if the population is normal) the standard normal distribution $N(0,\\,1)$. To find a probability about the sample mean, convert to this $Z$ and use the normal distribution table.",
+          "Common mistake: When standardizing the sample mean, divide by $\\frac{\\sigma}{\\sqrt{n}}$, not by the population standard deviation $\\sigma$. Dividing by $\\sigma$ badly misjudges how unusual a result is.",
+          "How large $n$ must be for the approximation to be good enough depends on the shape of the population distribution. The more skewed the distribution, the larger the $n$ needed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The distribution of the sample proportion",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"proportions work the same way\" from earlier is as follows. From a population in which the proportion of items with a certain property (the population proportion) is $p$, draw a random sample of size $n$, and let $X$ be the number of items with that property. The following hold for the sample proportion $\\hat{p}=\\frac{X}{n}$."
+        ],
+        "formulas": [
+          "E(\\hat{p})=p,\\qquad V(\\hat{p})=\\frac{p(1-p)}{n},\\qquad \\sigma(\\hat{p})=\\sqrt{\\frac{p(1-p)}{n}}"
+        ],
+        "after": [
+          "Derivation: $X$ follows the binomial distribution $B(n,\\,p)$, so $E(X)=np$ and $V(X)=np(1-p)$. Since $\\hat{p}=\\frac{1}{n}X$, $E(\\hat{p})=p$ and $V(\\hat{p})=\\frac{1}{n^2}\\times np(1-p)=\\frac{p(1-p)}{n}$.",
+          "When $n$ is large (as a guide, $np$ and $n(1-p)$ both at least 5), $\\hat{p}$ approximately follows the normal distribution $N\\left(p,\\ \\frac{p(1-p)}{n}\\right)$. Compute proportions as decimals, not percentages (0.2 for 20%).",
+          "Common mistake: For the standard deviation of the sample proportion, divide by $n$ inside the square root. If you divide outside the root, as in $\\frac{\\sqrt{p(1-p)}}{n}$, then with $n=625$ and $p=0.5$ you get 0.0008, far smaller than the correct 0.02."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The law of large numbers",
+        "fold": null,
+        "paragraphs": [
+          "Pushing \"increasing $n$ shrinks the spread\" from earlier all the way leads to the following law of large numbers. For the sample mean $\\overline{X}$ of a random sample from a population with population mean $\\mu$, as $n$ gets larger, the probability that it takes a value close to $\\mu$ approaches 1."
+        ],
+        "after": [
+          "The reason is that the standard deviation $\\frac{\\sigma}{\\sqrt{n}}$ approaches 0 as $n$ grows. But it approaches slowly: to cut the spread to one tenth, you need a sample 100 times as large.",
+          "For example, at an orchard with $\\sigma=40$ g, the probability that the sample mean is off from the population mean by 8 g or more is $P(|Z|\\ge1)=1-2\\times0.3413=0.3174$ for $n=25$ and $P(|Z|\\ge2)=1-2\\times0.4772=0.0456$ for $n=100$ (approximating with the normal distribution).",
+          "Common mistake: The law of large numbers does not mean \"enlarging the sample makes the population spread $\\sigma$ smaller.\" Only the spread of the sample mean gets smaller."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finite population correction",
+        "fold": "advanced",
+        "paragraphs": [
+          "The $\\frac{\\sigma}{\\sqrt{n}}$ from earlier is the formula for when the values are independent. If you choose $n$ items without replacement from a population of size $N$, the values are not independent. If the population variance is $\\sigma^2=\\frac{1}{N}\\sum_{i=1}^{N}(x_i-\\mu)^2$, the standard deviation of the sample mean is given by the following formula."
+        ],
+        "formulas": [
+          "\\sigma(\\overline{X})=\\frac{\\sigma}{\\sqrt{n}}\\sqrt{\\frac{N-n}{N-1}}"
+        ],
+        "after": [
+          "The factor at the end is called the finite population correction. If $N=1000$ and $n=100$, it is $\\sqrt{\\frac{900}{999}}\\approx0.949$, making the value about 5% smaller. If $\\frac{n}{N}$ is small enough, this factor is nearly 1, so we ignore it."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The weights of a certain snack can be regarded as a population with population mean 50 g and population standard deviation 4 g. When you choose 64 of them at random from this population, find the expected value and standard deviation of the sample mean $\\overline{X}$.",
+        "steps": [
+          "The expected value equals the population mean: $E(\\overline{X})=50$ g.",
+          "The standard deviation is $\\frac{\\sigma}{\\sqrt{n}}=\\frac{4}{\\sqrt{64}}=\\frac{4}{8}=0.5$ g."
+        ],
+        "answer": "The expected value is 50 g and the standard deviation is 0.5 g."
+      },
+      {
+        "prompt": "In Example 1, approximate with a normal distribution to find the probability that the sample mean is at least 49 g and at most 51 g. For the standard normal distribution, use $P(0\\le Z\\le2)=0.4772$.",
+        "steps": [
+          "$n=64$ is large, so $\\overline{X}$ approximately follows $N(50,\\ 0.5^2)$.",
+          "Standardizing 49 and 51 gives $\\frac{49-50}{0.5}=-2$ and $\\frac{51-50}{0.5}=2$.",
+          "$P(-2\\le Z\\le2)=2\\times0.4772=0.9544$."
+        ],
+        "answer": "About 0.9544."
+      },
+      {
+        "prompt": "Suppose the rating of a TV program (the population proportion) is $p=0.3$. When 525 households are chosen at random, find the standard deviation of the sample proportion $\\hat{p}$, and approximate with a normal distribution to find the probability that $\\hat{p}$ is at least 0.27 and at most 0.33. For the standard normal distribution, use $P(0\\le Z\\le1.5)=0.4332$.",
+        "steps": [
+          "The standard deviation is $\\sqrt{\\frac{0.3\\times0.7}{525}}=\\sqrt{\\frac{0.21}{525}}=\\sqrt{0.0004}=0.02$.",
+          "Standardizing 0.27 and 0.33 gives $\\frac{0.27-0.3}{0.02}=-1.5$ and $\\frac{0.33-0.3}{0.02}=1.5$.",
+          "$P(-1.5\\le Z\\le1.5)=2\\times0.4332=0.8664$."
+        ],
+        "answer": "The standard deviation is 0.02, and the probability is about 0.8664."
+      }
+    ],
+    "summary": [
+      "For the sample mean of a random sample of size $n$ from a population with population mean $\\mu$ and population standard deviation $\\sigma$, $E(\\overline{X})=\\mu$, $V(\\overline{X})=\\frac{\\sigma^2}{n}$, and $\\sigma(\\overline{X})=\\frac{\\sigma}{\\sqrt{n}}$.",
+      "When $n$ is large, $\\overline{X}$ approximately follows $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$ (the central limit theorem), and to standardize you divide by $\\frac{\\sigma}{\\sqrt{n}}$. To cut the spread in half, make the sample 4 times as large.",
+      "The sample proportion $\\hat{p}$ has $E(\\hat{p})=p$ and standard deviation $\\sqrt{\\frac{p(1-p)}{n}}$, and when $n$ is large it can be approximated by $N\\left(p,\\ \\frac{p(1-p)}{n}\\right)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/estimation": {
+    "hook": {
+      "title": "The average of 64 bottles is 501.2 mL. Where does the factory's overall average lie?",
+      "lead": [
+        "From a factory's output of juice labeled 500 mL, 64 bottles are chosen at random and measured, and their average is 501.2 mL. Can we say for sure that the average of all the juice the factory makes (the population mean) is also 501.2 mL? If a different 64 bottles were chosen, the average could be 500.5 mL or 502 mL.",
+        "So instead of a single value, we answer for the population mean with a range: \"it lies in this interval.\" Combining the spread of the sample mean, $\\frac{\\sigma}{\\sqrt{n}}$, with the 95% range of the normal distribution tells us how wide to make it. We get the answer for these 64 bottles in the third step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Answer with a range instead of a single value",
+        "paragraphs": [
+          "Estimating a parameter such as a population mean or population proportion from a sample is called estimation. Using the sample mean of 501.2 mL as it is for the estimate of the population mean is called point estimation.",
+          "But sample means scatter around the population mean from one sample to the next. So we use interval estimation, which answers with a range: \"the population mean is at least ○ and at most △.\" The standard for deciding the width is the confidence level, such as 95% or 99%."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you call estimation that answers with a single value, like \"the population mean is about 501.2 mL\"?",
+          "choices": [
+            "Point estimation",
+            "Interval estimation"
+          ],
+          "answer": "Point estimation",
+          "why": "Answering with a single value is point estimation; answering with a range is interval estimation."
+        }
+      },
+      {
+        "heading": "The sample mean falls in μ ± 1.96σ/√n with probability 95%",
+        "paragraphs": [
+          "When a sample of size $n$ is drawn at random from a population with population standard deviation $\\sigma$, the sample mean $\\overline{X}$ follows the normal distribution $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$ (exactly if the population is normal, and approximately otherwise when $n$ is large). For the standard normal distribution, the probability that $-1.96\\le Z\\le1.96$ is 0.95.",
+          "So the probability that $\\overline{X}$ falls between $\\mu-1.96\\frac{\\sigma}{\\sqrt{n}}$ and $\\mu+1.96\\frac{\\sigma}{\\sqrt{n}}$, inclusive, is 0.95. If the population standard deviation of the juice volume is $\\sigma=8$ mL, then $\\frac{\\sigma}{\\sqrt{n}}=\\frac{8}{\\sqrt{64}}=1$, so the sample mean falls in the range $\\mu\\pm1.96$ mL with probability 95%."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\sigma=12$ and $n=36$, what is $1.96\\times\\frac{\\sigma}{\\sqrt{n}}$?",
+          "choices": null,
+          "answer": "3.92",
+          "why": "$\\frac{12}{\\sqrt{36}}=2$, so $1.96\\times2=3.92$."
+        }
+      },
+      {
+        "heading": "Solving the inequality for μ gives the confidence interval",
+        "paragraphs": [
+          "\"The difference between $\\overline{X}$ and $\\mu$ is at most $1.96\\frac{\\sigma}{\\sqrt{n}}$\" can be seen the other way around as \"$\\mu$ is within $1.96\\frac{\\sigma}{\\sqrt{n}}$ of $\\overline{X}$.\" So, using the observed sample mean $\\overline{x}$, $\\overline{x}-1.96\\frac{\\sigma}{\\sqrt{n}}\\le\\mu\\le\\overline{x}+1.96\\frac{\\sigma}{\\sqrt{n}}$ is called the confidence interval for the population mean at the 95% confidence level (the 95% confidence interval).",
+          "For the opening juice, $501.2-1.96=499.24$ and $501.2+1.96=503.16$, so the 95% confidence interval is $499.24\\le\\mu\\le503.16$ (mL). This interval is sometimes written $\\left[499.24,\\ 503.16\\right]$. The labeled 500 mL is inside this interval."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\overline{x}=40$, $\\sigma=10$, and $n=25$, what is the 95% confidence interval for the population mean?",
+          "choices": [
+            "$39.22\\le\\mu\\le40.78$",
+            "$36.08\\le\\mu\\le43.92$",
+            "$20.4\\le\\mu\\le59.6$"
+          ],
+          "answer": "$36.08\\le\\mu\\le43.92$",
+          "why": "$1.96\\times\\frac{10}{\\sqrt{25}}=1.96\\times2=3.92$, so it is $40\\pm3.92$."
+        }
+      },
+      {
+        "heading": "\"95%\" is the hit rate when the same method is repeated",
+        "paragraphs": [
+          "The population mean $\\mu$ is a single fixed value, even if we don't know it. What moves is the sample: each time you take a new sample, the interval shifts, and some intervals contain $\\mu$ while others miss it.",
+          "95% means \"if you repeatedly take samples and build intervals by the same method, about 95% of those intervals contain $\\mu$.\" Build many intervals in this figure and count roughly what percent of them miss $\\mu$."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/sampling:ci-rain"
+        },
+        "quick": {
+          "q": "If you build a 99% confidence interval 300 times by the same method, about how many intervals do not contain the population mean?",
+          "choices": null,
+          "answer": "3",
+          "why": "About 1% of the intervals miss, so roughly $300\\times0.01=3$ intervals."
+        }
+      },
+      {
+        "heading": "The width of the interval depends on the confidence level and the sample size",
+        "paragraphs": [
+          "Raising the confidence level to 99% uses the range $-2.58\\le Z\\le2.58$, which holds 99% of the standard normal distribution, so the interval gets wider. For the juice, it is $501.2\\pm2.58$, so $498.62\\le\\mu\\le503.78$. The more certainty you want, the wider the interval.",
+          "The width of the interval, $2\\times1.96\\frac{\\sigma}{\\sqrt{n}}$, is inversely proportional to $\\sqrt{n}$. To cut the width in half, make the sample size 4 times as large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Keeping the confidence level at 95%, by what factor must the sample size be multiplied to make the confidence interval one third as wide?",
+          "choices": null,
+          "answer": "9",
+          "why": "The width is proportional to $\\frac{1}{\\sqrt{n}}$, so multiply $\\sqrt{n}$ by 3, that is, multiply $n$ by $3^2=9$."
+        }
+      },
+      {
+        "heading": "The confidence interval for a proportion is p̂ ± 1.96√(p̂(1−p̂)/n)",
+        "paragraphs": [
+          "A population proportion $p$, such as an approval rating, is estimated with the same idea. The standard deviation of the sample proportion $\\hat{p}$ is $\\sqrt{\\frac{p(1-p)}{n}}$, but $p$ is unknown, so when $n$ is large we replace $p$ with $\\hat{p}$ and take $\\hat{p}\\pm1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$ as the 95% confidence interval.",
+          "If 324 out of 900 people asked are in favor, then $\\hat{p}=0.36$, $\\sqrt{\\frac{0.36\\times0.64}{900}}=0.016$, and $1.96\\times0.016=0.03136$. The 95% confidence interval is $0.32864\\le p\\le0.39136$, roughly 32.9% to 39.1%."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\hat{p}=0.5$ and $n=100$, what is the half-width of the 95% confidence interval, $1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$?",
+          "choices": null,
+          "answer": "0.098",
+          "why": "$\\sqrt{\\frac{0.25}{100}}=0.05$, so $1.96\\times0.05=0.098$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Point estimation and interval estimation",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"a single value\" and \"a range\" from earlier are distinguished as follows. Inferring a parameter from a sample is called estimation, and giving a parameter as a single value, as when giving the population mean as the value of the sample mean, is called point estimation.",
+          "For a parameter $\\theta$, an interval $L\\le\\theta\\le U$ built from two values $L,\\ U$ computed from the sample so that $P(L\\le\\theta\\le U)=0.95$ is called a confidence interval for $\\theta$ at the 95% confidence level. Confidence levels (confidence coefficients) of 90%, 95%, and 99% are common, and finding a confidence interval is called interval estimation."
+        ],
+        "after": [
+          "The probability 0.95 is a probability about $L,\\ U$ (random variables) before the sample is taken. An interval computed from an actual sample is just a range determined by two numbers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval for the population mean",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"$\\overline{x}\\pm1.96\\frac{\\sigma}{\\sqrt{n}}$\" from earlier is the following interval. The assumptions are that the sample is a random sample (each value independent), that the population standard deviation $\\sigma$ is known, and that either the population follows a normal distribution or $n$ is large enough."
+        ],
+        "formulas": [
+          "\\overline{x}-1.96\\frac{\\sigma}{\\sqrt{n}}\\le\\mu\\le\\overline{x}+1.96\\frac{\\sigma}{\\sqrt{n}}"
+        ],
+        "after": [
+          "Derivation: $Z=\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}$ follows $N(0,\\,1)$ (approximately), so $P(-1.96\\le Z\\le1.96)=0.95$. Multiplying each part of the inequality $-1.96\\le\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}\\le1.96$ by $\\frac{\\sigma}{\\sqrt{n}}$ and solving for $\\mu$ gives $\\overline{X}-1.96\\frac{\\sigma}{\\sqrt{n}}\\le\\mu\\le\\overline{X}+1.96\\frac{\\sigma}{\\sqrt{n}}$.",
+          "Even when $\\sigma$ is unknown, if $n$ is large, use the sample standard deviation $s$ in place of $\\sigma$ and find the interval approximately with the same formula. When $n$ is small and $\\sigma$ is also unknown, assume a normal population and use the $t$-distribution (covered in detail in the topic \"Estimation and testing with the t-distribution\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence level and coefficient",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"2.58 for 99%\" from earlier means choosing the two-sided point of the standard normal distribution according to the confidence level. For confidence level $100(1-\\alpha)$%, the coefficient is the point $z_{\\alpha/2}$ with upper-tail probability $\\frac{\\alpha}{2}$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccc} \\text{Confidence level} & 90\\% & 95\\% & 99\\% \\\\ \\hline \\text{Coefficient} & 1.645 & 1.96 & 2.58 \\end{array}",
+          "\\text{Width of interval}=2\\,z_{\\alpha/2}\\,\\frac{\\sigma}{\\sqrt{n}}"
+        ],
+        "after": [
+          "More precisely, the coefficient for 99% is 2.576. Use the value given in the problem (such as 2.58).",
+          "Common mistake: Don't use 1.96 for a 99% confidence interval, and don't forget to divide by the $\\sqrt{n}$ in $\\frac{\\sigma}{\\sqrt{n}}$. If $\\sigma=30$ and $n=100$, the 95% half-width is $1.96\\times\\frac{30}{10}=5.88$, not $1.96\\times30=58.8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "What a confidence interval means",
+        "fold": null,
+        "paragraphs": [
+          "\"The hit rate when the same method is repeated\" from earlier is the precise meaning of the confidence level. If you repeat the sampling and the interval calculation by the same method, about 95% of the intervals you build contain the population mean $\\mu$."
+        ],
+        "after": [
+          "Common mistake: For one interval already computed, such as $499.24\\le\\mu\\le503.16$, we do not say \"the probability that $\\mu$ is in it is 95%.\" Since $\\mu$ is a fixed constant, this interval either contains $\\mu$ or doesn't. The 95% describes how reliable the method of building intervals is.",
+          "Common mistake: A 95% confidence interval is also not \"the range that holds 95% of individual bottles of juice.\" Individual values have spread $\\sigma=8$ mL and scatter much more widely than the width of the interval."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval for the population proportion",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the confidence interval for a proportion\" from earlier is the following interval. The assumptions are that the sample is a random sample, that $n$ is large (as a guide, $n\\hat{p}$ and $n(1-\\hat{p})$ both at least 5), and that the sample proportion can be approximated by a normal distribution. The unknown $p$ inside the standard deviation of the sample proportion has been replaced with $\\hat{p}$."
+        ],
+        "formulas": [
+          "\\hat{p}-1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}\\le p\\le\\hat{p}+1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}"
+        ],
+        "after": [
+          "Because two approximations are used (the normal approximation, and replacing $p$ with $\\hat{p}$), the 95% confidence level is approximate. When $\\hat{p}$ is close to 0 or 1, the interval can even stick out of the range from 0 to 1.",
+          "Common mistake: Enter $\\hat{p}$ as a decimal, not a percentage (0.36 for 36%). Also, be careful not to shift the decimal point when computing inside the square root: $\\sqrt{\\frac{0.36\\times0.64}{900}}=\\sqrt{0.000256}=0.016$, not 0.16."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sample size you need",
+        "fold": "advanced",
+        "paragraphs": [
+          "Using \"the width is inversely proportional to $\\sqrt{n}$\" from earlier, you can decide the sample size you need before a survey. If you want the half-width of the 95% confidence interval to be at most $E$, choose $n$ satisfying the following inequality, rounding up if it is not an integer."
+        ],
+        "formulas": [
+          "1.96\\frac{\\sigma}{\\sqrt{n}}\\le E\\iff n\\ge\\left(\\frac{1.96\\,\\sigma}{E}\\right)^2,\\qquad 1.96\\sqrt{\\frac{p(1-p)}{n}}\\le E\\iff n\\ge\\left(\\frac{1.96}{E}\\right)^2p(1-p)"
+        ],
+        "after": [
+          "For a proportion, if you have no idea what $p$ is, use $p=0.5$, where $p(1-p)$ is largest. If you want a half-width of $E=0.03$, then $\\left(\\frac{1.96}{0.03}\\right)^2\\times0.25\\approx1067.1$, so you need at least 1068 people."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The lifetimes of a certain battery can be regarded as a population with population standard deviation 30 hours. The mean lifetime of 100 batteries chosen at random was 480 hours. Find the 95% confidence interval for the population mean.",
+        "steps": [
+          "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{30}{\\sqrt{100}}=3$ hours.",
+          "The half-width is $1.96\\times3=5.88$ hours.",
+          "$480-5.88=474.12$ and $480+5.88=485.88$."
+        ],
+        "answer": "The 95% confidence interval is from 474.12 hours to 485.88 hours, inclusive."
+      },
+      {
+        "prompt": "The lengths of parts made at a certain factory can be regarded as following a normal distribution with population standard deviation 8 mm. The mean length of 64 parts chosen at random was 72.0 mm. Using the coefficient 2.58, find the 99% confidence interval for the population mean.",
+        "steps": [
+          "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{8}{\\sqrt{64}}=1$ mm.",
+          "For 99%, the coefficient is 2.58, so the half-width is $2.58\\times1=2.58$ mm.",
+          "$72.0-2.58=69.42$ and $72.0+2.58=74.58$."
+        ],
+        "answer": "The 99% confidence interval is from 69.42 mm to 74.58 mm, inclusive."
+      },
+      {
+        "prompt": "Of 1200 people chosen at random in a certain city, 300 said they have used a new service. Find the 95% confidence interval for the proportion of people in this city who have used the service (the population proportion).",
+        "steps": [
+          "The sample proportion is $\\hat{p}=\\frac{300}{1200}=0.25$.",
+          "$\\sqrt{\\frac{0.25\\times0.75}{1200}}=\\sqrt{0.00015625}=0.0125$.",
+          "The half-width is $1.96\\times0.0125=0.0245$, so $0.25-0.0245=0.2255$ and $0.25+0.0245=0.2745$."
+        ],
+        "answer": "The 95% confidence interval is from 0.2255 to 0.2745, inclusive (roughly 22.6% to 27.5%)."
+      }
+    ],
+    "summary": [
+      "Interval estimation answers for a parameter with a range. When $\\sigma$ is known, the 95% confidence interval for the population mean is $\\overline{x}-1.96\\frac{\\sigma}{\\sqrt{n}}\\le\\mu\\le\\overline{x}+1.96\\frac{\\sigma}{\\sqrt{n}}$; for 99%, change the coefficient to 2.58.",
+      "95% means \"about 95% of the intervals built by the same method contain $\\mu$\"; it does not mean that $\\mu$ lies in an interval already computed with probability 95%.",
+      "The 95% confidence interval for a population proportion is $\\hat{p}\\pm1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$. In both cases the width is inversely proportional to $\\sqrt{n}$, and to cut the width in half, make the sample 4 times as large."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/testing": {
+    "hook": {
+      "title": "The bags say \"Net weight 200 g,\" and 36 bags average 197 g. Are they being shortchanged?",
+      "lead": [
+        "You choose 36 bags of snacks labeled \"Net weight 200 g\" at random and weigh them, and the average is 197 g. That's a difference of only 3 g. The weight varies from bag to bag to begin with, so even if the true average is 200 g, maybe you just happened to get a bunch of light bags.",
+        "Hypothesis testing is the procedure for judging, with probability, \"whether this difference can be explained by chance.\" First we check two-sided \"whether it differs from 200 g,\" and later we look at the one-sided test that checks only \"whether it is less.\" In both, we start by assuming \"the mean is 200 g\" and measure how unusual the data we have would be under that assumption. We reach the conclusion for these bags in the third step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Assume \"there is no difference\" and measure how unusual the data are",
+        "paragraphs": [
+          "In hypothesis testing, we first set up a hypothesis stating that there is no difference, such as \"the population mean is 200 g, as standard.\" This is called the null hypothesis and is written $H_0:\\mu=200$. In contrast, \"it is not 200 g,\" which we want to show, is called the alternative hypothesis and is written $H_1:\\mu\\ne200$.",
+          "Next, we check how unlikely the data we have would be if $H_0$ were true. If they are so unusual that it would rarely happen, we doubt $H_0$ and throw it out (reject it). This resembles proof by contradiction, but because we judge by probability, there is still a chance of throwing it out by mistake."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the snack bag example, which is the null hypothesis $H_0$?",
+          "choices": [
+            "$\\mu\\ne200$",
+            "$\\mu=200$",
+            "$\\overline{x}=197$"
+          ],
+          "answer": "$\\mu=200$",
+          "why": "The null hypothesis is the \"no difference\" hypothesis about the population mean. $\\mu\\ne200$ is the alternative hypothesis, and $\\overline{x}=197$ is a value observed in the sample, so it is not a hypothesis."
+        }
+      },
+      {
+        "heading": "The test statistic Z: how many standard deviations is the difference?",
+        "paragraphs": [
+          "Suppose we know the population standard deviation of the bag weights is $\\sigma=9$ g. If $H_0$ is true, the sample mean $\\overline{X}$ of 36 bags follows a normal distribution with mean 200 g and standard deviation $\\frac{9}{\\sqrt{36}}=1.5$ g (approximately, since $n$ is large).",
+          "So we use $Z=\\frac{\\overline{X}-\\mu_0}{\\sigma/\\sqrt{n}}$, the difference between the sample mean and the standard divided by the standard deviation of the sample mean. $\\mu_0$ is the value in the null hypothesis (here, 200), and under $H_0$, $Z$ follows the standard normal distribution. The value used for the decision is called the test statistic; in the bag example, $Z=\\frac{197-200}{1.5}=-2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\overline{x}=80.6$, $\\mu_0=80$, $\\sigma=6$, and $n=144$, what is the test statistic $Z$?",
+          "choices": null,
+          "answer": "1.2",
+          "why": "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{6}{12}=0.5$, so $Z=\\frac{80.6-80}{0.5}=1.2$."
+        }
+      },
+      {
+        "heading": "Significance level 5%: reject if |Z| ≥ 1.96",
+        "paragraphs": [
+          "We decide the standard for \"rarely happens\" in advance, as a probability. This is called the significance level, and 5% (0.05) and 1% (0.01) are common. Under $H_0$, the probability that $|Z|\\ge1.96$ is 5%, so at the 5% significance level the rejection region is $|Z|\\ge1.96$.",
+          "In the bag example, $|Z|=2\\ge1.96$ falls in the rejection region, so we reject $H_0$ at the 5% significance level and conclude \"the population mean differs from 200 g (there is a significant difference).\" However, it does not fall in the rejection region $|Z|\\ge2.58$ for the 1% significance level, so at 1% we do not reject. State the conclusion together with the significance level."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a two-sided test at the 5% significance level, $Z=-1.8$. What about the null hypothesis?",
+          "choices": [
+            "Do not reject it",
+            "Reject it"
+          ],
+          "answer": "Do not reject it",
+          "why": "$|Z|=1.8<1.96$, so it is not in the rejection region."
+        }
+      },
+      {
+        "heading": "The p-value: the probability of a result at least as extreme as this one",
+        "paragraphs": [
+          "Instead of comparing with the rejection region, you can also find the probability, under $H_0$, of getting \"a value as extreme as the current $Z$ or more extreme.\" This is called the $p$-value. For a two-sided test, add both the left and right tails. Using $P(0\\le Z\\le2)=0.4772$ from the standard normal table, the bag example gives $2\\times(0.5-0.4772)=0.0456$ (because the table value is rounded; more precisely, it is 0.0455).",
+          "If the $p$-value is smaller than the significance level, reject; since 0.0456 < 0.05, the conclusion is the same. Move $z$ in this figure and watch how the tail area (the $p$-value) changes. The $p$-value is not \"the probability that $H_0$ is true.\""
+        ],
+        "demo": {
+          "id": "ai-ds:stats/testing:null-tail"
+        },
+        "quick": {
+          "q": "In a two-sided test, what is the $p$-value when $Z=1.5$? (Use $P(0\\le Z\\le1.5)=0.4332$.)",
+          "choices": null,
+          "answer": "0.1336",
+          "why": "One tail is $0.5-0.4332=0.0668$; since the test is two-sided, double it to get $0.1336$."
+        }
+      },
+      {
+        "heading": "One-sided test: when you suspect only \"less\"",
+        "paragraphs": [
+          "If you want to check only \"whether the amount has been reduced,\" use a one-sided test with the alternative hypothesis $H_1:\\mu<200$. The rejection region is on the left side only; at the 5% significance level it is $Z\\le-1.645$ ($P(Z\\le-1.645)=0.05$).",
+          "In the bag example, $Z=-2\\le-1.645$, so we reject in the one-sided test as well. \"One-sided\" in the figure in the fourth step shades only the right tail ($H_1:\\mu>\\mu_0$), so to check the bag example in the figure, enter $z=2$ with the sign reversed (by symmetry, $P(Z\\le-2)=P(Z\\ge2)$). Decide whether to use a one-sided or two-sided test from what you want to find out, before looking at the data. Picking whichever side is convenient after seeing the data destroys the meaning of the significance level."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you do a one-sided test with alternative hypothesis $H_1:\\mu>\\mu_0$ at the 5% significance level, what is the boundary value of the rejection region?",
+          "choices": [
+            "$2.58$",
+            "$1.96$",
+            "$1.645$"
+          ],
+          "answer": "$1.645$",
+          "why": "To put 5% in the right tail alone, use 1.645, where $P(Z\\ge1.645)=0.05$; the rejection region is $Z\\ge1.645$."
+        }
+      },
+      {
+        "heading": "Not rejecting does not prove it is true",
+        "paragraphs": [
+          "When $Z$ does not fall in the rejection region, we conclude \"do not reject $H_0$.\" This does not mean \"it has been proved that there is no difference\"; it means \"we cannot say there is a difference (we withhold judgment).\"",
+          "With a small sample, even when there really is a difference, $Z$ often comes out small and we cannot reject. Conversely, even when $H_0$ is true, the probability of landing in the rejection region by chance is 5%, the same as the significance level."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the null hypothesis $\\mu=200$ is not rejected at the 5% significance level, which is the correct way to state it?",
+          "choices": [
+            "It has been proved that the population mean is 200 g",
+            "We cannot say the population mean differs from 200 g",
+            "The probability that the population mean is 200 g is 95%"
+          ],
+          "answer": "We cannot say the population mean differs from 200 g",
+          "why": "Not rejecting only means \"we cannot say there is a difference\"; it is neither a proof nor the probability that the hypothesis is true."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Null hypothesis and alternative hypothesis",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"assume there is no difference\" from earlier is the following procedure. Judging a hypothesis about a population by probability, based on a sample, is called hypothesis testing. The hypothesis used as the basis of the test is called the null hypothesis $H_0$, and the hypothesis that denies it is called the alternative hypothesis $H_1$.",
+          "In a test of the population mean, we take $H_0:\\mu=\\mu_0$; if $H_1:\\mu\\ne\\mu_0$, it is a two-sided test, and if $H_1:\\mu>\\mu_0$ or $H_1:\\mu<\\mu_0$, it is a one-sided test. Rejecting $H_0$ is also described as the result being \"significant.\""
+        ],
+        "after": [
+          "Common mistake: A hypothesis is a claim about a parameter (such as $\\mu$). The sample mean $\\overline{x}$ is an observed value, so it doesn't go in a hypothesis."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The test statistic for the population mean",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"how many standard deviations is the difference\" from earlier is the following test statistic $Z$. The assumptions are that the sample is a random sample (each value independent), that the population standard deviation $\\sigma$ is known, and that either the population follows a normal distribution or $n$ is large enough. Then, under $H_0:\\mu=\\mu_0$, $Z$ follows the standard normal distribution $N(0,\\,1)$ (approximately)."
+        ],
+        "formulas": [
+          "Z=\\frac{\\overline{X}-\\mu_0}{\\sigma/\\sqrt{n}}"
+        ],
+        "after": [
+          "The $\\frac{\\sigma}{\\sqrt{n}}$ in the denominator is the standard deviation of the sample mean. Even for the same 3 g difference, the larger $n$ is, the smaller the denominator, and the larger (more unusual) $|Z|$ becomes.",
+          "Even when $\\sigma$ is unknown, if $n$ is large, use the sample standard deviation $s$ in place of $\\sigma$ and test approximately in the same way. When $n$ is small and $\\sigma$ is also unknown, use the $t$-distribution (covered in detail in the topic \"Estimation and testing with the t-distribution\").",
+          "Common mistake: In the numerator, subtract in the order \"sample mean − standard.\" If $\\overline{x}=46$, $\\mu_0=50$, and $\\frac{\\sigma}{\\sqrt{n}}=2$, then $Z=-2$; don't drop the sign and write $2$. In a one-sided test, this sign changes the decision."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Significance level and rejection region",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"reject if $|Z|\\ge1.96$\" from earlier is decided as follows. Choose a significance level $\\alpha$, and set the rejection region so that, under $H_0$, the probability of the test statistic falling in it is $\\alpha$. The boundary value of the rejection region is called the critical value."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & \\alpha=0.05 & \\alpha=0.01 \\\\ \\hline \\text{Two-sided}\\ (H_1:\\mu\\ne\\mu_0) & |Z|\\ge1.96 & |Z|\\ge2.58 \\\\ \\text{One-sided}\\ (H_1:\\mu>\\mu_0) & Z\\ge1.645 & Z\\ge2.33 \\\\ \\text{One-sided}\\ (H_1:\\mu<\\mu_0) & Z\\le-1.645 & Z\\le-2.33 \\end{array}"
+        ],
+        "after": [
+          "A two-sided test assigns $\\frac{\\alpha}{2}$ to each of the left and right tails, while a one-sided test puts all of $\\alpha$ in one tail. That is why the one-sided 5% critical value, 1.645, is smaller than the two-sided 5% value, 1.96.",
+          "Common mistake: In a two-sided test, compare the absolute value of $Z$ with the critical value. If $Z=-2.5$, then $|Z|=2.5\\ge1.96$, so reject. Don't keep it negative, write $-2.5<1.96$, and conclude \"do not reject.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The p-value",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the probability of a result at least as extreme as this one\" from earlier is the following $p$-value. It is the probability, assuming $H_0$ is true, that the test statistic takes a value equal to the observed value $z$ or more extreme in the direction of the alternative hypothesis. Using $p(u)=P(0\\le Z\\le u)$ from the standard normal table, it is found as follows."
+        ],
+        "formulas": [
+          "\\text{Two-sided}:\\ p\\ \\text{value}=2\\left(0.5-p(|z|)\\right),\\qquad \\text{One-sided}\\ (H_1:\\mu>\\mu_0):\\ p\\ \\text{value}=0.5-p(z)\\quad(z\\ge0)"
+        ],
+        "after": [
+          "In a one-sided test with $H_1:\\mu<\\mu_0$, when $z\\le0$ the $p$-value is $0.5-p(|z|)$. For $z=-2$ in the bag example, it is $0.5-0.4772=0.0228$.",
+          "If $p<\\alpha$, reject $H_0$; if $p\\ge\\alpha$, do not reject. This is the same decision as \"whether $z$ falls in the rejection region.\" Besides the conclusion, the $p$-value also conveys \"how unusual\" the result is.",
+          "Common mistake: The $p$-value is neither \"the probability that $H_0$ is true\" nor \"the probability that the result is due to chance.\" It is how unusual the data are, assuming $H_0$ is true (covered in detail in the topic \"p-values and the two types of error\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing a population proportion",
+        "fold": null,
+        "paragraphs": [
+          "A population proportion $p$, such as an approval rating or the probability of heads, is tested with the same idea. Under $H_0:p=p_0$, the sample proportion $\\hat{p}$ has mean $p_0$ and standard deviation $\\sqrt{\\frac{p_0(1-p_0)}{n}}$, and if $n$ is large it can be approximated by a normal distribution (as a guide, $np_0$ and $n(1-p_0)$ both at least 5)."
+        ],
+        "formulas": [
+          "Z=\\frac{\\hat{p}-p_0}{\\sqrt{\\dfrac{p_0(1-p_0)}{n}}}"
+        ],
+        "after": [
+          "For example, if a coin tossed 400 times lands heads 216 times, then $\\hat{p}=0.54$, $\\sqrt{\\frac{0.5\\times0.5}{400}}=0.025$, and $Z=\\frac{0.54-0.5}{0.025}=1.6$. Since $|Z|<1.96$, a two-sided test at the 5% significance level cannot say \"the probability of heads differs from $\\frac{1}{2}$.\"",
+          "Common mistake: In the denominator of the test, use the null hypothesis value $p_0$. Don't put in $\\hat{p}$ as you would for a confidence interval."
+        ]
+      },
+      {
+        "heading": "The steps of a test and how to state the conclusion",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the flow of the decision from earlier is the following procedure. (1) Set up the null and alternative hypotheses, and decide whether the test is two-sided or one-sided. (2) Choose the significance level. (3) Compute the test statistic from the sample. (4) Check whether it falls in the rejection region (or whether $p<\\alpha$), and state the conclusion."
+        ],
+        "after": [
+          "State the conclusion together with the significance level, as in \"reject $H_0$ at the 5% significance level (conclude that the population mean differs from 200 g)\" or \"do not reject $H_0$ at the 5% significance level (we cannot say it differs).\"",
+          "The error of rejecting $H_0$ even though it is true is called a Type I error, and its probability is the significance level $\\alpha$. Making the significance level smaller reduces Type I errors, but it also makes it harder to reject when there really is a difference.",
+          "Common mistake: \"There is a significant difference\" does not mean the difference is large in practical terms. If $n$ is very large, even a tiny difference becomes significant."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Scores on a certain exam can be regarded as having a population standard deviation of 10 points. To check whether the population mean is 60 points, the mean score of 100 people chosen at random was found to be 61.8 points. Do a two-sided test at the 5% significance level.",
+        "steps": [
+          "Let $H_0:\\mu=60$ and $H_1:\\mu\\ne60$.",
+          "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{10}{\\sqrt{100}}=1$, so $Z=\\frac{61.8-60}{1}=1.8$.",
+          "$|Z|=1.8<1.96$, so it is not in the rejection region."
+        ],
+        "answer": "$Z=1.8$, so we do not reject $H_0$ at the 5% significance level (we cannot say the population mean differs from 60 points)."
+      },
+      {
+        "prompt": "The yield of a certain crop per plot followed a normal distribution with population mean 50 kg and population standard deviation 8 kg. With a new fertilizer, the mean of 16 plots was 53.6 kg. Assuming the population standard deviation is unchanged, use a one-sided test at the 5% significance level to check whether we can say \"the yield increased.\"",
+        "steps": [
+          "We are checking whether it increased, so this is a one-sided test with $H_0:\\mu=50$ and $H_1:\\mu>50$.",
+          "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{8}{\\sqrt{16}}=2$, so $Z=\\frac{53.6-50}{2}=1.8$.",
+          "The one-sided 5% rejection region is $Z\\ge1.645$, and $1.8\\ge1.645$, so we reject.",
+          "With the same $Z=1.8$, we did not reject in the two-sided test of Example 1 (boundary 1.96). Decide between one-sided and two-sided before looking at the data."
+        ],
+        "answer": "$Z=1.8$, so we reject $H_0$ at the 5% significance level and conclude that the yield increased."
+      },
+      {
+        "prompt": "Among buyers of a certain product, the proportion who sign up as members has been 20%. Of 1600 buyers chosen at random, 296 signed up. Use a two-sided test at the 5% significance level to check whether the sign-up proportion differs from 20%.",
+        "steps": [
+          "Let $H_0:p=0.2$ and $H_1:p\\ne0.2$. The sample proportion is $\\hat{p}=\\frac{296}{1600}=0.185$.",
+          "The denominator is $\\sqrt{\\frac{0.2\\times0.8}{1600}}=\\sqrt{0.0001}=0.01$.",
+          "$Z=\\frac{0.185-0.2}{0.01}=-1.5$, and $|Z|=1.5<1.96$, so it is not in the rejection region."
+        ],
+        "answer": "$Z=-1.5$, so we do not reject $H_0$ at the 5% significance level (we cannot say it differs from 20%)."
+      }
+    ],
+    "summary": [
+      "In hypothesis testing, we assume the null hypothesis $H_0:\\mu=\\mu_0$ and use the standard normal distribution to judge how unusual the test statistic $Z=\\frac{\\overline{X}-\\mu_0}{\\sigma/\\sqrt{n}}$ is under $H_0$.",
+      "In a two-sided test at the 5% significance level, reject when $|Z|\\ge1.96$ (for one-sided, $Z\\ge1.645$ or $Z\\le-1.645$). This is the same as the $p$-value being smaller than the significance level, and the $p$-value is not the probability that $H_0$ is true.",
+      "Not rejecting is not a proof that $H_0$ is true; it is the judgment that \"we cannot say there is a difference.\" A test of a population proportion uses $Z=\\frac{\\hat{p}-p_0}{\\sqrt{p_0(1-p_0)/n}}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/t-test": {
+    "hook": {
+      "title": "A new battery tested on only 9 units. When σ is unknown, what range is the average lifetime in?",
+      "lead": [
+        "Only 9 prototypes of a new battery are made and their lifetimes measured: the mean is 24.0 hours and the standard deviation (the square root of the unbiased variance) is 3.0 hours. We want a confidence interval for the population mean, but the method so far assumed that the population standard deviation $\\sigma$ is known. Nobody knows $\\sigma$ for a new product.",
+        "If we use $s$ computed from the sample in place of $\\sigma$, the standardized value follows not a normal distribution but a $t$-distribution with heavier tails. Using a table of the $t$-distribution, we can estimate and test the population mean even with a small sample. We get the 95% confidence interval for the battery in the fourth step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Compute s from the sample in place of σ",
+        "paragraphs": [
+          "When the population standard deviation $\\sigma$ is unknown, we estimate it from the sample. $s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\overline{x})^2$, the sum of the squared deviations $x_i-\\overline{x}$ divided by $n-1$, is called the unbiased variance, and its positive square root $s$ is called the sample standard deviation (the square root of the unbiased variance).",
+          "We divide by $n-1$ instead of $n$ because when deviations are measured from the sample mean rather than the population mean, the sum of squares comes out a bit small on average. Dividing by $n-1$ makes the expected value of $s^2$ exactly the population variance $\\sigma^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the unbiased variance $s^2$ of the three data values 4, 6, 8?",
+          "choices": null,
+          "answer": "4",
+          "why": "The mean is 6, and the sum of squared deviations is $4+0+4=8$; dividing by $n-1=2$ gives $s^2=4$."
+        }
+      },
+      {
+        "heading": "Standardizing with s gives the t-distribution, which has heavier tails",
+        "paragraphs": [
+          "When the population follows the normal distribution $N(\\mu,\\,\\sigma^2)$, $T=\\frac{\\overline{X}-\\mu}{s/\\sqrt{n}}$, with $\\sigma$ replaced by $s$, follows the $t$-distribution with $n-1$ degrees of freedom. The $t$-distribution is a bell shape symmetric about 0, but its tails are heavier than those of the standard normal distribution.",
+          "This is because $s$ also varies from sample to sample, so when the denominator happens to be small, $T$ is more likely to land far out. In this figure, check that the tails of the $t$-distribution with 3 degrees of freedom are heavier than those of the normal distribution."
+        ],
+        "figures": [
+          {
+            "caption": "The standard normal distribution $N(0,\\,1)$ (solid line) and the $t$-distribution with 3 degrees of freedom (dotted line). The $t$-distribution has a lower peak (0.368 versus 0.399), and its tails on both sides are heavier to make up for it.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  0,
+                  0.45
+                ]
+              },
+              "curves": [
+                {
+                  "y": "exp(-x^2/2)/sqrt(2*pi)",
+                  "label": "N(0, 1)",
+                  "labelAt": 1.3
+                },
+                {
+                  "y": "6*sqrt(3)/(pi*(3 + x^2)^2)",
+                  "label": "t (df = 3)",
+                  "labelAt": 2.6,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0.398942280401,
+                  "label": "0.399",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0.367552596948,
+                  "label": "0.368",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you compute $T$ from a sample of size 12, how many degrees of freedom does the $t$-distribution have?",
+          "choices": null,
+          "answer": "11",
+          "why": "The degrees of freedom are $n-1=12-1=11$."
+        }
+      },
+      {
+        "heading": "Read the t table for each number of degrees of freedom",
+        "paragraphs": [
+          "The shape of the $t$-distribution changes with the degrees of freedom, so the table gives values for each number of degrees of freedom. Writing the point with upper-tail probability 2.5% as $t_{0.025}(k)$, we have $t_{0.025}(4)=2.776$, $t_{0.025}(8)=2.306$, and $t_{0.025}(19)=2.093$, all larger than the normal distribution's 1.96.",
+          "The larger the degrees of freedom, the less $s$ varies, and the closer the $t$-distribution gets to the standard normal distribution. $t_{0.025}(k)$ also approaches 1.96 as $k$ gets larger."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "As the degrees of freedom $k$ get larger, what happens to $t_{0.025}(k)$?",
+          "choices": [
+            "It grows without bound",
+            "It approaches 1.96",
+            "It approaches 0"
+          ],
+          "answer": "It approaches 1.96",
+          "why": "The $t$-distribution approaches the standard normal distribution, so its upper 2.5% point also approaches the normal distribution's 1.96."
+        }
+      },
+      {
+        "heading": "The confidence interval is x̄ ± t·s/√n",
+        "paragraphs": [
+          "Replacing the 1.96 and $\\sigma$ in the interval for known $\\sigma$ with $t_{0.025}(n-1)$ and $s$ gives the 95% confidence interval for the population mean, $\\overline{x}-t_{0.025}(n-1)\\frac{s}{\\sqrt{n}}\\le\\mu\\le\\overline{x}+t_{0.025}(n-1)\\frac{s}{\\sqrt{n}}$. The assumption is that the population follows a normal distribution.",
+          "For the battery, $n=9$, so there are 8 degrees of freedom: $t_{0.025}(8)=2.306$ and $\\frac{s}{\\sqrt{n}}=\\frac{3}{3}=1$. The 95% confidence interval is $24.0\\pm2.306$, that is, $21.694\\le\\mu\\le26.306$ (hours). It is wider than with 1.96, an interval that is more cautious to make up for not knowing $\\sigma$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A sample with $n=4$ from a normal population gives $\\overline{x}=10$ and $s=2$. Using $t_{0.025}(3)=3.182$, what is the upper limit of the 95% confidence interval?",
+          "choices": null,
+          "answer": "13.182",
+          "why": "$\\frac{s}{\\sqrt{n}}=\\frac{2}{2}=1$, so the upper limit is $10+3.182\\times1=13.182$."
+        }
+      },
+      {
+        "heading": "The t-test: reject if |t| is at least the table value",
+        "paragraphs": [
+          "Tests use the same substitution. Under $H_0:\\mu=\\mu_0$, compute $t=\\frac{\\overline{x}-\\mu_0}{s/\\sqrt{n}}$; for a two-sided test at the 5% significance level, reject $H_0$ when $|t|\\ge t_{0.025}(n-1)$.",
+          "Checking whether the population mean of the battery is 27 hours gives $t=\\frac{24.0-27}{3/\\sqrt{9}}=-3$, and $|t|=3\\ge2.306$, so we reject. We can conclude \"the population mean differs from 27 hours.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A sample with $n=9$ from a normal population gives $t=2.1$. With $t_{0.025}(8)=2.306$, what is the conclusion of a two-sided test at the 5% significance level?",
+          "choices": [
+            "Reject",
+            "Do not reject",
+            "Not enough degrees of freedom to test"
+          ],
+          "answer": "Do not reject",
+          "why": "$|t|=2.1<2.306$, so do not reject. If you had compared with 1.96, you would have rejected by mistake."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Unbiased variance and sample standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"$s$ computed from the sample\" from earlier is the positive square root of the following unbiased variance. Divide the sum of the squared deviations of the sample $x_1,\\ \\ldots,\\ x_n$ ($n\\ge2$) by $n-1$."
+        ],
+        "formulas": [
+          "s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\overline{x})^2,\\qquad s=\\sqrt{s^2}"
+        ],
+        "after": [
+          "For a random sample from a population with population variance $\\sigma^2$, $E(s^2)=\\sigma^2$ holds (unbiasedness). The sum of squares divided by $n$ (the variance of the data) has expected value $\\frac{n-1}{n}\\sigma^2$, which is smaller than the population variance. In this lesson we call the one divided by $n$ the variance and the one divided by $n-1$ the unbiased variance. The \"Data analysis\" topic in Math I writes the variance divided by $n$ as $s^2$, so the symbol is the same but the meaning is different.",
+          "Common mistake: If a problem gives \"the sample standard deviation (the square root of the unbiased variance) is 8,\" that 8 is already $s$. Don't divide by $n-1$ again or use it while still squared."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The t-distribution",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the distribution of the value standardized with $s$\" from earlier is the following. When $X_1,\\ \\ldots,\\ X_n$ independently follow the normal distribution $N(\\mu,\\,\\sigma^2)$, the following $T$ follows the $t$-distribution $t(n-1)$ with $n-1$ degrees of freedom. This distribution does not depend on the value of $\\sigma$, so we can compute probabilities without knowing $\\sigma$."
+        ],
+        "formulas": [
+          "T=\\frac{\\overline{X}-\\mu}{s/\\sqrt{n}}\\ \\sim\\ t(n-1)"
+        ],
+        "after": [
+          "The $t$-distribution is symmetric about 0, has heavier tails than the standard normal distribution, and approaches the standard normal distribution as the degrees of freedom increase.",
+          "Common mistake: This result assumes that the population follows a normal distribution. When the population is far from normal and $n$ is small, $T$ does not necessarily follow the $t$-distribution. If $n$ is large, it can be used approximately thanks to the central limit theorem."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Upper percentage points of the t-distribution and degrees of freedom",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the table value\" from earlier is an upper percentage point. For $T$ following the $t$-distribution with $k$ degrees of freedom, the value with $P(T\\ge t_\\alpha(k))=\\alpha$ is written $t_\\alpha(k)$. By symmetry, $P(|T|\\ge t_{0.025}(k))=0.05$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccccc} k & 3 & 4 & 8 & 9 & 19 & 29 & \\infty \\\\ \\hline t_{0.025}(k) & 3.182 & 2.776 & 2.306 & 2.262 & 2.093 & 2.045 & 1.960 \\\\ t_{0.05}(k) & 2.353 & 2.132 & 1.860 & 1.833 & 1.729 & 1.699 & 1.645 \\end{array}"
+        ],
+        "after": [
+          "The column for $k=\\infty$ gives the values of the standard normal distribution. For degrees of freedom not in the table, use the value given in the problem. Some books write the upper 2.5% point in terms of the lower probability as $t_{0.975,\\,k}$ (it is the same value).",
+          "Common mistake: The degrees of freedom used for estimating and testing a population mean are $n-1$, not the sample size $n$. For $n=9$, use $t_{0.025}(8)=2.306$, not $t_{0.025}(9)=2.262$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval for the population mean (σ unknown)",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"$\\overline{x}\\pm t\\cdot\\frac{s}{\\sqrt{n}}$\" from earlier is the following interval. The assumptions are that the sample is a random sample from a normal population (each value independent) and that the population standard deviation is unknown."
+        ],
+        "formulas": [
+          "\\overline{x}-t_{0.025}(n-1)\\frac{s}{\\sqrt{n}}\\le\\mu\\le\\overline{x}+t_{0.025}(n-1)\\frac{s}{\\sqrt{n}}"
+        ],
+        "after": [
+          "Derivation: $T$ follows $t(n-1)$, so $P\\left(-t_{0.025}(n-1)\\le T\\le t_{0.025}(n-1)\\right)=0.95$. Multiplying each part of the inequality by $\\frac{s}{\\sqrt{n}}$ and solving for $\\mu$ gives the interval above. The meaning of the confidence level is the same as when $\\sigma$ is known.",
+          "For a 99% confidence interval, use $t_{0.005}(n-1)$. The part $\\frac{s}{\\sqrt{n}}$ is the estimate of the standard error of the sample mean."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The t-test for a population mean",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"compare $|t|$ with the table value\" from earlier is the following test. For a normal population with unknown population standard deviation, under $H_0:\\mu=\\mu_0$ the test statistic $t$ follows the $t$-distribution with $n-1$ degrees of freedom."
+        ],
+        "formulas": [
+          "t=\\frac{\\overline{x}-\\mu_0}{s/\\sqrt{n}}",
+          "\\text{Two-sided}\\ (H_1:\\mu\\ne\\mu_0):\\ |t|\\ge t_{0.025}(n-1),\\qquad \\text{One-sided}\\ (H_1:\\mu>\\mu_0):\\ t\\ge t_{0.05}(n-1)"
+        ],
+        "after": [
+          "Both are rejection regions at the 5% significance level. For a one-sided test with $H_1:\\mu<\\mu_0$, it is $t\\le-t_{0.05}(n-1)$. If you use a $p$-value, take the tail area of the $t$-distribution as the $p$-value and reject if $p<\\alpha$.",
+          "For example, $t=-3$ in the battery example has a two-sided $p$-value of about 0.017 under the $t$-distribution with 8 degrees of freedom. The same value under the standard normal distribution gives about 0.0027; the heavier tails make the $p$-value larger.",
+          "Common mistake: If $\\sigma$ is unknown and you compare with the standard normal distribution's 1.96, the rejection region is too wide, and the probability of rejecting by mistake, which you meant to be 5%, exceeds 5%. The smaller $n$ is, the bigger this gap."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When to use z and when to use t",
+        "fold": null,
+        "paragraphs": [
+          "The method in this lesson and the normal-distribution method from before are used as follows. When $\\sigma$ is known (with a normal population, or with large $n$), compare $\\frac{\\overline{x}-\\mu_0}{\\sigma/\\sqrt{n}}$ with the standard normal distribution. When $\\sigma$ is unknown and the population is normal, compare $\\frac{\\overline{x}-\\mu_0}{s/\\sqrt{n}}$ with $t(n-1)$. When $\\sigma$ is unknown and $n$ is large, $t(n-1)$ and the standard normal distribution give nearly the same result."
+        ],
+        "after": [
+          "When $n$ is large, $t_{0.025}(n-1)$ is nearly 1.96, so computing with $s$ and the normal distribution hardly changes the result. For example, at $n=30$, $t_{0.025}(29)=2.045$, about 4% different from 1.96. The smaller $n$ is, the more it matters to use the $t$-distribution."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Five items chosen at random from a population that follows a normal distribution measure 48, 52, 50, 47, 53. Find the 95% confidence interval for the population mean. Use $t_{0.025}(4)=2.776$.",
+        "steps": [
+          "The sample mean is $\\frac{48+52+50+47+53}{5}=50$.",
+          "The deviations are $-2,\\ 2,\\ 0,\\ -3,\\ 3$, and the sum of their squares is $4+4+0+9+9=26$. The unbiased variance is $s^2=\\frac{26}{5-1}=6.5$.",
+          "$\\frac{s}{\\sqrt{n}}=\\sqrt{\\frac{6.5}{5}}=\\sqrt{1.3}\\approx1.140$, and the half-width is $2.776\\times1.140\\approx3.165$.",
+          "$50-3.165=46.835$ and $50+3.165=53.165$."
+        ],
+        "answer": "The 95% confidence interval is from about 46.83 to 53.17, inclusive."
+      },
+      {
+        "prompt": "Nine bottles of an energy drink labeled \"100 mL\" are chosen at random and measured: the mean is 98.4 mL and the sample standard deviation (the square root of the unbiased variance) is 1.8 mL. Assume the volume follows a normal distribution. Use a two-sided test at the 5% significance level to check whether the population mean differs from 100 mL. Use $t_{0.025}(8)=2.306$.",
+        "steps": [
+          "Let $H_0:\\mu=100$ and $H_1:\\mu\\ne100$. The degrees of freedom are $9-1=8$.",
+          "$\\frac{s}{\\sqrt{n}}=\\frac{1.8}{3}=0.6$, so $t=\\frac{98.4-100}{0.6}=-\\frac{8}{3}\\approx-2.67$.",
+          "$|t|\\approx2.67\\ge2.306$, so it falls in the rejection region."
+        ],
+        "answer": "$t\\approx-2.67$, so we reject $H_0$ at the 5% significance level and conclude that the population mean differs from 100 mL."
+      },
+      {
+        "prompt": "Four people try a new training method, and the improvement in their records (later record − earlier record) has mean 2.4 and sample standard deviation (the square root of the unbiased variance) 2. Assume the improvement follows a normal distribution. Use a one-sided test at the 5% significance level to check whether we can say the population mean of the improvement is positive (the method is effective). Use $t_{0.05}(3)=2.353$ and $t_{0.025}(3)=3.182$.",
+        "steps": [
+          "We are checking whether it is effective (whether the improvement is positive), so this is a one-sided test with $H_0:\\mu=0$ and $H_1:\\mu>0$. The degrees of freedom are $4-1=3$.",
+          "$\\frac{s}{\\sqrt{n}}=\\frac{2}{2}=1$, so $t=\\frac{2.4-0}{1}=2.4$.",
+          "The one-sided 5% rejection region is $t\\ge2.353$, and $2.4\\ge2.353$, so we reject.",
+          "For a two-sided test, the boundary would be 3.182 and we would not reject. Decide which to use before looking at the data."
+        ],
+        "answer": "$t=2.4$, so we reject $H_0$ in the one-sided test at the 5% significance level and conclude that the population mean of the improvement is positive."
+      }
+    ],
+    "summary": [
+      "For a normal population with unknown population standard deviation, $T=\\frac{\\overline{X}-\\mu}{s/\\sqrt{n}}$, using the square root $s$ of the unbiased variance, follows the $t$-distribution with $n-1$ degrees of freedom. The $t$-distribution has heavier tails than the standard normal distribution and approaches it when the degrees of freedom are large.",
+      "The 95% confidence interval for the population mean is $\\overline{x}\\pm t_{0.025}(n-1)\\frac{s}{\\sqrt{n}}$, and the degrees of freedom are $n-1$, not $n$.",
+      "In a $t$-test, compute $t=\\frac{\\overline{x}-\\mu_0}{s/\\sqrt{n}}$ and reject when $|t|\\ge t_{0.025}(n-1)$ for two-sided 5%, or when $t\\ge t_{0.05}(n-1)$ for one-sided 5%."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/variance-test": {
+    "hook": {
+      "title": "The mean meets the spec. But has the variation in the parts grown?",
+      "lead": [
+        "Whether a part's inner diameter stays within the spec range is not decided by the mean alone. Even if the mean is exactly in the middle of the spec, if the variation grows, more parts stick out beyond the spec. In quality control, variation (variance) matters as much as the mean.",
+        "Eight parts are chosen from a machine whose standard for the population standard deviation of the inner diameter is 0.5 mm, and the unbiased variance is 0.64 mm² (0.8 mm as a standard deviation). Can we say the variation has become larger than the standard? To study a population variance, we use neither the normal distribution nor the $t$-distribution but the $\\chi^2$ (chi-square) distribution."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Check the variation, not just the mean",
+        "paragraphs": [
+          "The estimation and testing so far were about population means and population proportions. Here we estimate and test the population variance $\\sigma^2$ of a population that follows a normal distribution (a normal population), using the unbiased variance of the sample, $s^2=\\frac{1}{n-1}\\sum(x_i-\\overline{x})^2$.",
+          "When the standard is given as a population standard deviation $\\sigma_0$, square it to convert it to a population variance $\\sigma_0^2$ before using it. For the inner-diameter standard of 0.5 mm, the standard for the population variance is $0.5^2=0.25$ mm²."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the standard for the population standard deviation is 3, what is the population-variance standard to compare with in the test?",
+          "choices": null,
+          "answer": "9",
+          "why": "The variance is the square of the standard deviation, so it is $3^2=9$."
+        }
+      },
+      {
+        "heading": "(n−1)s²/σ² follows the χ² distribution",
+        "paragraphs": [
+          "For a sample of size $n$ drawn at random from a normal population, $\\frac{(n-1)s^2}{\\sigma^2}$ follows the $\\chi^2$ distribution with $n-1$ degrees of freedom. This distribution does not depend on the value of $\\sigma^2$, so it can be used to estimate and test a population variance.",
+          "Values of the $\\chi^2$ distribution are at least 0, its mean equals the degrees of freedom, and it has a long right tail. If $s^2$ is close to $\\sigma^2$, then $\\frac{(n-1)s^2}{\\sigma^2}$ takes a value near its mean, $n-1$. In this figure, check that the distribution with 4 degrees of freedom is not symmetric."
+        ],
+        "figures": [
+          {
+            "caption": "The probability density of the $\\chi^2$ distribution with 4 degrees of freedom. Its values are at least 0, it has a long right tail, and it is not symmetric. The lower 2.5% point 0.484 and the upper 2.5% point 11.143 are at very different distances from the mean 4.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  16
+                ],
+                "y": [
+                  0,
+                  0.2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x*exp(-x/2)/4",
+                  "label": "df = 4",
+                  "labelAt": 6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.484,
+                  "y": 0.094991797484,
+                  "label": "0.484",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 11.143,
+                  "y": 0.010599135232,
+                  "label": "11.143",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the mean of the $\\chi^2$ distribution followed by $\\frac{(n-1)s^2}{\\sigma^2}$ built from a sample of size 7?",
+          "choices": null,
+          "answer": "6",
+          "why": "The degrees of freedom are $n-1=6$, and the mean of a $\\chi^2$ distribution equals its degrees of freedom, so it is 6."
+        }
+      },
+      {
+        "heading": "Testing: compare the χ² value with a lower point and an upper point",
+        "paragraphs": [
+          "Under the null hypothesis $H_0:\\sigma^2=\\sigma_0^2$, $\\chi^2=\\frac{(n-1)s^2}{\\sigma_0^2}$ follows the $\\chi^2$ distribution with $n-1$ degrees of freedom. In a two-sided test at the 5% significance level, reject when it is smaller than the lower 2.5% point or larger than the upper 2.5% point. The distribution is not symmetric, so read the two points from the table separately.",
+          "For the inner-diameter example, $\\chi^2=\\frac{7\\times0.64}{0.25}=17.92$. With 7 degrees of freedom, the lower 2.5% point is 1.690 and the upper 2.5% point is 16.013; since $17.92>16.013$, we reject at the 5% significance level and conclude \"the variation differs from the standard.\" It went past the upper point, so the variation is off in the direction of being larger than the standard."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $n=6$, the unbiased variance is $s^2=10$, and $H_0:\\sigma^2=5$, what is the test statistic $\\chi^2$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\chi^2=\\frac{(6-1)\\times10}{5}=10$."
+        }
+      },
+      {
+        "heading": "One-sided test: look only at whether the variation increased",
+        "paragraphs": [
+          "In quality control, often the only concern is that the variation has \"increased.\" In that case, take the alternative hypothesis $H_1:\\sigma^2>\\sigma_0^2$ and use a one-sided test that rejects when the value exceeds the upper 5% point.",
+          "With 7 degrees of freedom, the upper 5% point is 14.067, and the inner-diameter example's $17.92$ exceeds it, so at the 5% significance level we conclude \"the variation has increased.\" Decide between one-sided and two-sided before looking at the data."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When checking \"whether the variation has increased\" with a one-sided test at the 5% significance level, which point do you compare with?",
+          "choices": [
+            "The lower 5% point",
+            "The upper 5% point",
+            "The upper 2.5% point"
+          ],
+          "answer": "The upper 5% point",
+          "why": "We look only at the side where $\\chi^2$ gets large when the variation increases, so compare with the upper 5% point, which puts all 5% in the right tail."
+        }
+      },
+      {
+        "heading": "Confidence interval: dividing by the larger point gives the lower limit",
+        "paragraphs": [
+          "With probability 0.95, \"lower 2.5% point $\\le\\frac{(n-1)s^2}{\\sigma^2}\\le$ upper 2.5% point\" holds, so solving this for $\\sigma^2$ gives the 95% confidence interval for the population variance. Taking reciprocals reverses the inequalities, so dividing by the upper point gives the lower limit, and dividing by the lower point gives the upper limit.",
+          "In the inner-diameter example, $(n-1)s^2=7\\times0.64=4.48$, so $\\frac{4.48}{16.013}\\approx0.280$ and $\\frac{4.48}{1.690}\\approx2.651$. The 95% confidence interval for the population variance is about $0.280\\le\\sigma^2\\le2.651$ (mm²), which is not symmetric about $s^2=0.64$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The lower limit of the 95% confidence interval for the population variance is $(n-1)s^2$ divided by which point?",
+          "choices": [
+            "Divided by the upper 2.5% point",
+            "Divided by the lower 2.5% point"
+          ],
+          "answer": "Divided by the upper 2.5% point",
+          "why": "Dividing by a larger number gives a smaller value, so dividing by the larger one, the upper 2.5% point, gives the lower limit."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The χ² distribution",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"a distribution with values at least 0 and a long right tail\" from earlier is defined as follows. When $Z_1,\\ \\ldots,\\ Z_k$ independently follow the standard normal distribution, the distribution of the sum of squares $Z_1^2+\\cdots+Z_k^2$ is called the $\\chi^2$ distribution with $k$ degrees of freedom, written $\\chi^2(k)$. Its mean is $k$ and its variance is $2k$.",
+          "For the $\\chi^2$ distribution with $k$ degrees of freedom, the point with upper-tail probability $\\alpha$ is written $\\chi^2_\\alpha(k)$. The lower 2.5% point is the upper 97.5% point, so it is $\\chi^2_{0.975}(k)$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cccc} k & 4 & 5 & 7 & 10 \\\\ \\hline \\chi^2_{0.975}(k)\\ (\\text{lower }2.5\\%) & 0.484 & 0.831 & 1.690 & 3.247 \\\\ \\chi^2_{0.025}(k)\\ (\\text{upper }2.5\\%) & 11.143 & 12.833 & 16.013 & 20.483 \\\\ \\chi^2_{0.05}(k)\\ (\\text{upper }5\\%) & 9.488 & 11.070 & 14.067 & 18.307 \\end{array}"
+        ],
+        "after": [
+          "The table values are rounded to three decimal places. For degrees of freedom not in the table, use the value given in the problem.",
+          "As the degrees of freedom increase, the $\\chi^2$ distribution shifts to the right and its shape approaches symmetry. With 10 degrees of freedom, the upper 2.5% point 20.483 is about 10.5 above the mean 10, while the lower 2.5% point 3.247 is about 6.8 below it, so it is still not symmetric."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The unbiased variance and the χ² distribution",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"$\\frac{(n-1)s^2}{\\sigma^2}$ follows the $\\chi^2$ distribution\" from earlier is the following theorem. For a random sample of size $n\\ge2$ taken independently from a normal population $N(\\mu,\\,\\sigma^2)$ with $\\sigma^2>0$, the following holds."
+        ],
+        "formulas": [
+          "\\frac{(n-1)s^2}{\\sigma^2}=\\frac{1}{\\sigma^2}\\sum_{i=1}^{n}(X_i-\\overline{X})^2\\ \\sim\\ \\chi^2(n-1)"
+        ],
+        "after": [
+          "If $\\mu$ is known, $\\frac{1}{\\sigma^2}\\sum(X_i-\\mu)^2$ is the sum of squares of $n$ independent standard normal variables, so it has $n$ degrees of freedom. Using $\\overline{X}$ in place of $\\mu$ adds one constraint, that the deviations always sum to 0, which reduces the degrees of freedom by one. This is only an intuitive explanation, though; the distribution itself comes from the theorem above.",
+          "Derivation: For $n=2$, $\\overline{X}=\\frac{X_1+X_2}{2}$, so the sum of squared deviations divided by $\\sigma^2$ is $\\left(\\frac{X_1-X_2}{\\sqrt{2}\\,\\sigma}\\right)^2$. Since $X_1-X_2$ follows $N(0,\\,2\\sigma^2)$, this is the square of a single standard normal variable, which has the $\\chi^2$ distribution with 1 degree of freedom.",
+          "Common mistake: This result requires the population to be normal. When the population departs from normality, this test is affected more than the $t$-test for a population mean, and the probability no longer matches the significance level."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing a population variance",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"compare with a lower point and an upper point\" from earlier is the following test. For a normal population, under $H_0:\\sigma^2=\\sigma_0^2$, the following test statistic follows the $\\chi^2$ distribution with $n-1$ degrees of freedom. If $\\frac{s^2}{\\sigma_0^2}$ is close to 1, it takes a value near $n-1$; the smaller it is, the further toward the lower side, and the larger, the further toward the upper side."
+        ],
+        "formulas": [
+          "\\chi^2=\\frac{(n-1)s^2}{\\sigma_0^2}",
+          "\\text{Two-sided 5\\%}:\\ \\chi^2<\\chi^2_{0.975}(n-1)\\ \\text{or}\\ \\chi^2>\\chi^2_{0.025}(n-1),\\qquad \\text{One-sided 5\\%}\\ (H_1:\\sigma^2>\\sigma_0^2):\\ \\chi^2>\\chi^2_{0.05}(n-1)"
+        ],
+        "after": [
+          "The two points of a two-sided test are chosen so that each tail has probability exactly 2.5%, so they are not equally far from the mean $n-1$. With 7 degrees of freedom, it is about 5.31 from the mean 7 down to the lower point 1.690, and about 9.01 up to the upper point 16.013.",
+          "Common mistake: If the standard is given as a population standard deviation $\\sigma_0$, put $\\sigma_0^2$ in the denominator. If $\\sigma_0=0.5$ and you divide by 0.5, $\\chi^2$ becomes half as large, 8.96, and you reach the wrong conclusion."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval for a population variance",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"dividing by the larger point gives the lower limit\" from earlier is the following interval. The assumption is that it is a random sample from a normal population. With $a=\\chi^2_{0.975}(n-1)$ and $b=\\chi^2_{0.025}(n-1)$, solving $P\\left(a\\le\\frac{(n-1)s^2}{\\sigma^2}\\le b\\right)=0.95$ for $\\sigma^2$ gives the following 95% confidence interval for the population variance."
+        ],
+        "formulas": [
+          "\\frac{(n-1)s^2}{b}\\le\\sigma^2\\le\\frac{(n-1)s^2}{a}"
+        ],
+        "after": [
+          "Derivation: Every part of $a\\le\\frac{(n-1)s^2}{\\sigma^2}\\le b$ is positive, so taking reciprocals gives $\\frac{1}{b}\\le\\frac{\\sigma^2}{(n-1)s^2}\\le\\frac{1}{a}$, and multiplying each part by $(n-1)s^2$ gives the interval above.",
+          "The confidence interval for the population standard deviation is found by taking the square roots of both ends. In the inner-diameter example, $\\sqrt{0.280}\\approx0.529$ and $\\sqrt{2.651}\\approx1.628$, so it is about 0.529 mm to 1.628 mm. The meaning of the confidence level is the same as for a confidence interval for a population mean.",
+          "Common mistake: Unlike a confidence interval for a population mean, it does not take the form \"$s^2\\pm$ width.\" Also, if you use the value divided by the lower 2.5% point as the lower limit, the lower limit ends up larger than the upper limit. Once you have both ends, check that the lower limit is less than the upper limit and that $s^2$ lies in the interval."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why divide by n−1",
+        "fold": "derivation",
+        "paragraphs": [
+          "The reason the unbiased variance from earlier divides by $n-1$ does not depend on normality. For a sample whose values are independent with mean $\\mu$ and (finite) variance $\\sigma^2$, the following identity holds."
+        ],
+        "formulas": [
+          "\\sum_{i=1}^{n}(X_i-\\mu)^2-n(\\overline{X}-\\mu)^2=\\sum_{i=1}^{n}(X_i-\\overline{X})^2"
+        ],
+        "after": [
+          "The expected values of the two terms on the left side are $n\\sigma^2$ and $n\\times\\frac{\\sigma^2}{n}=\\sigma^2$, so the expected value of the sum of squared deviations is $(n-1)\\sigma^2$. Dividing it by $n-1$ gives $E(s^2)=\\sigma^2$ (unbiasedness). On the other hand, following the $\\chi^2$ distribution does require normality."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The lengths of a certain part follow a normal distribution, and the population variance is said to be 9. Choosing 11 at random gives an unbiased variance of 4.5. Use a two-sided test at the 5% significance level to check whether the population variance differs from 9. With 10 degrees of freedom, use 3.247 for the lower 2.5% point and 20.483 for the upper 2.5% point.",
+        "steps": [
+          "Let $H_0:\\sigma^2=9$ and $H_1:\\sigma^2\\ne9$. The degrees of freedom are $11-1=10$.",
+          "$\\chi^2=\\frac{10\\times4.5}{9}=5$.",
+          "$3.247\\le5\\le20.483$, so it is not in the rejection region."
+        ],
+        "answer": "$\\chi^2=5$, so we do not reject $H_0$ at the 5% significance level (we cannot say the population variance differs from 9)."
+      },
+      {
+        "prompt": "The weights of parts made by a certain machine follow a normal distribution, and the population standard deviation is said to be 1.5 g. Choosing 6 at random gives an unbiased variance of 6.3. Use a two-sided test at the 5% significance level to check whether the variation differs from the standard. With 5 degrees of freedom, use 0.831 for the lower 2.5% point and 12.833 for the upper 2.5% point.",
+        "steps": [
+          "The standard is a standard deviation, so take $\\sigma_0^2=1.5^2=2.25$, with $H_0:\\sigma^2=2.25$ and $H_1:\\sigma^2\\ne2.25$. The degrees of freedom are $6-1=5$.",
+          "$\\chi^2=\\frac{5\\times6.3}{2.25}=\\frac{31.5}{2.25}=14$.",
+          "$14>12.833$, so it falls in the upper rejection region."
+        ],
+        "answer": "$\\chi^2=14$, so we reject $H_0$ at the 5% significance level and conclude that the variation differs from the standard."
+      },
+      {
+        "prompt": "Choosing 5 items at random from a normal population gives an unbiased variance of 5.5715. Find the 95% confidence interval for the population variance. With 4 degrees of freedom, use 0.484 for the lower 2.5% point and 11.143 for the upper 2.5% point.",
+        "steps": [
+          "$(n-1)s^2=4\\times5.5715=22.286$.",
+          "For the lower limit, divide by the larger point: $\\frac{22.286}{11.143}=2$.",
+          "For the upper limit, divide by the smaller point: $\\frac{22.286}{0.484}\\approx46.05$.",
+          "$s^2=5.5715$ lies in this interval. With only 5 items in the sample, the interval is very wide."
+        ],
+        "answer": "The 95% confidence interval is from about 2 to 46.05, inclusive."
+      }
+    ],
+    "summary": [
+      "For the unbiased variance $s^2$ of a random sample from a normal population, $\\frac{(n-1)s^2}{\\sigma^2}$ follows the $\\chi^2$ distribution with $n-1$ degrees of freedom. The $\\chi^2$ distribution takes values at least 0, has a long right tail, and its mean is the degrees of freedom.",
+      "To test a population variance, compare $\\chi^2=\\frac{(n-1)s^2}{\\sigma_0^2}$ with the lower and upper 2.5% points for a two-sided test, or with the upper 5% point when checking only for an increase in variation. If the standard is a standard deviation, square it before using it.",
+      "The 95% confidence interval for the population variance is $\\frac{(n-1)s^2}{b}\\le\\sigma^2\\le\\frac{(n-1)s^2}{a}$ ($b$ is the upper and $a$ the lower 2.5% point); dividing by the larger point gives the lower limit."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/two-sample": {
+    "hook": {
+      "title": "Is the 1.8 g difference between two factories' averages a real difference?",
+      "lead": [
+        "Products were taken from Factory A and Factory B, which make the same product, and weighed. A had 64 items with a mean of 101.8 g, and B had 36 items with a mean of 100.0 g. There is a 1.8 g difference, but the means change when the samples change, so we can't yet tell whether this difference is within the range of chance.",
+        "When comparing two groups, we take \"the two population means (population proportions) are equal\" as the null hypothesis and check how unusual the difference in the samples is. It is the same idea as a test on one population; the key is finding the standard deviation of the difference correctly."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Find the mean and variance of the difference",
+        "paragraphs": [
+          "Let the population for Factory A have mean $\\mu_1$ and variance $\\sigma_1^2$, and the population for Factory B have mean $\\mu_2$ and variance $\\sigma_2^2$, and take samples of sizes $n_1$ and $n_2$ independently of each other. The mean of the difference of the sample means, $\\overline{X}-\\overline{Y}$, is $\\mu_1-\\mu_2$.",
+          "Since the variance of a difference of independent random variables is the sum of the variances, the variance is $V(\\overline{X}-\\overline{Y})=\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}$. The important point is that even though we subtract, the variances add. For example, if A's population variance is 16 and B's is 27, then $\\frac{16}{64}+\\frac{27}{36}=0.25+0.75=1$, and the standard deviation of the difference is 1 g."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\frac{\\sigma_1^2}{n_1}=\\frac{50}{100}$ and $\\frac{\\sigma_2^2}{n_2}=\\frac{40}{80}$, what is the standard deviation of $\\overline{X}-\\overline{Y}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The variance is $0.5+0.5=1$, so the standard deviation is $\\sqrt{1}=1$."
+        }
+      },
+      {
+        "heading": "The z-test when the population variances are known",
+        "paragraphs": [
+          "Under $H_0:\\mu_1=\\mu_2$, $\\overline{X}-\\overline{Y}$ has mean 0. If the two populations follow normal distributions, or if $n_1$ and $n_2$ are large, $Z=\\frac{\\overline{X}-\\overline{Y}}{\\sqrt{\\sigma_1^2/n_1+\\sigma_2^2/n_2}}$ approximately follows the standard normal distribution.",
+          "In the factory example, $Z=\\frac{101.8-100.0}{1}=1.8$. A two-sided test at the 5% significance level rejects when $|Z|\\ge1.96$, and $1.8<1.96$, so we do not reject. We judge that a 1.8 g difference is a size that can happen by chance.",
+          "Not rejecting does not mean we have shown there is no difference. Even the same 1.8 g difference may be rejected if larger samples make the standard deviation of the difference smaller."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\sqrt{\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}}=\\sqrt{0.36+0.28}$ and the difference of the sample means is 2, what is $Z$?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "The denominator is $\\sqrt{0.64}=0.8$, so $Z=\\frac{2}{0.8}=2.5$."
+        }
+      },
+      {
+        "heading": "For a difference of proportions, build the standard deviation from the combined proportion",
+        "paragraphs": [
+          "Of 150 people who saw a new ad, 87 knew the product, and of 300 people who saw an old ad, 138 did. The sample proportions are 0.58 and 0.46. Under $H_0:p_1=p_2$ the two population proportions are the same, so we estimate that common value with the proportion from both samples combined, $\\hat{p}=\\frac{87+138}{450}=0.5$.",
+          "The standard deviation is $\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}=\\sqrt{0.25\\times\\left(\\frac{1}{150}+\\frac{1}{300}\\right)}=\\sqrt{0.25\\times0.01}=0.05$, and $Z=\\frac{0.58-0.46}{0.05}=2.4$. Since $2.4\\ge1.96$, we conclude at the 5% significance level that \"there is a difference in awareness rates.\"",
+          "We use the common proportion because we are considering the distribution of $Z$ in a world where $H_0$ is assumed to be true. It is the same reason we used $p_0$ in the standard deviation when testing a single population proportion."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With data of 30 out of 100 people and 50 out of 150 people, what is the combined proportion $\\hat{p}$?",
+          "choices": null,
+          "answer": "0.32",
+          "why": "$\\hat{p}=\\frac{30+50}{100+150}=\\frac{80}{250}=0.32$."
+        }
+      },
+      {
+        "heading": "With unknown population variances and small samples, use a t-test with the pooled variance",
+        "paragraphs": [
+          "When the population variances are unknown and the samples are small, assume the two normal populations have equal variances and use the pooled variance, the unbiased variances weighted by their degrees of freedom (some books simply write it $s^2$): $s_p^2=\\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$.",
+          "If $n_1=n_2=6$, $s_1^2=14$, and $s_2^2=10$, then $s_p^2=\\frac{5\\times14+5\\times10}{10}=12$, and the standard error of the difference is $\\sqrt{12\\left(\\frac{1}{6}+\\frac{1}{6}\\right)}=2$. If the difference of the means is 5.2, then $t=2.6$, which is at least $t_{0.025}=2.228$ for $6+6-2=10$ degrees of freedom, so a two-sided test at the 5% significance level rejects.",
+          "The pooled variance estimates the common value of the two population variances, under the assumption that they are equal, using all the information in both samples. When the two unbiased variances are very different, this assumption is hard to justify."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $n_1=4$, $s_1^2=9$, $n_2=6$, and $s_2^2=5$, what is the pooled variance $s_p^2$?",
+          "choices": null,
+          "answer": "6.5",
+          "why": "$s_p^2=\\frac{3\\times9+5\\times5}{8}=\\frac{52}{8}=6.5$."
+        }
+      },
+      {
+        "heading": "If the same people are measured twice, take the differences and make one sample",
+        "paragraphs": [
+          "When comparing the records of the same 5 people before and after practice, the two samples are not independent. The before and after records are linked: someone who was good to begin with scores high on both.",
+          "For paired data like this, compute the difference \"after − before\" for each person, treat those differences as one sample, and use a one-sample $t$-test to check whether the population mean of the differences is 0. If you use the formula for two independent samples, you can't estimate the standard error correctly because of the link."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the \"after − before\" differences for 3 people are 3, 5, and 4, what is the sample mean of the differences?",
+          "choices": null,
+          "answer": "4",
+          "why": "$\\frac{3+5+4}{3}=4$. Compare this value with the population mean of the differences, 0."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The distribution of the difference of sample means",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the variance of the difference is a sum\" from earlier means the following. For the means $\\overline{X}$ and $\\overline{Y}$ of random samples drawn independently from two populations, the following hold. If the populations are normal, the difference also follows a normal distribution; even if not, it approximately follows a normal distribution when $n_1$ and $n_2$ are large."
+        ],
+        "formulas": [
+          "E(\\overline{X}-\\overline{Y})=\\mu_1-\\mu_2,\\qquad V(\\overline{X}-\\overline{Y})=\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}"
+        ],
+        "after": [
+          "Derivation: $\\overline{X}$ and $\\overline{Y}$ are independent, so $V(\\overline{X}-\\overline{Y})=V(\\overline{X})+(-1)^2V(\\overline{Y})=\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}$.",
+          "Common mistake: Don't add the standard deviations to get $\\frac{\\sigma_1}{\\sqrt{n_1}}+\\frac{\\sigma_2}{\\sqrt{n_2}}$. In the factory example this gives $0.5+\\sqrt{0.75}\\approx1.37$, larger than the correct value 1. It is the variances that you add."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing the difference of two population means (z-test)",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the factory test from earlier is the following procedure. The assumptions are that the two samples are random samples independent of each other, that the population variances are known, and that the populations are normal or the samples are large."
+        ],
+        "formulas": [
+          "Z=\\frac{\\overline{X}-\\overline{Y}}{\\sqrt{\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}}}",
+          "\\text{Two-sided 5\\%}:\\ |Z|\\ge1.96,\\qquad \\text{One-sided 5\\%}\\ (H_1:\\mu_1>\\mu_2):\\ Z\\ge1.645"
+        ],
+        "after": [
+          "Even if the population variances are unknown, if $n_1$ and $n_2$ are large enough, you can do approximately the same test using the unbiased variances $s_1^2$ and $s_2^2$ in place of $\\sigma_1^2$ and $\\sigma_2^2$.",
+          "From the same formula you can also build the 95% confidence interval for the difference $\\mu_1-\\mu_2$: $(\\overline{X}-\\overline{Y})\\pm1.96\\sqrt{\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}}$. In the factory example it is $1.8\\pm1.96$, about $-0.16$ to $3.76$. The interval containing 0 corresponds to not rejecting in the two-sided 5% test.",
+          "Common mistake: This formula can be used only when the two samples are independent. If you use it on paired data, such as the same people's before and after records, the variance of the difference is not estimated correctly, and the test may reach the wrong conclusion."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing the difference of two population proportions",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the ad example from earlier is the following test. The assumptions are that the two samples are independent and that $n_1$ and $n_2$ are large enough (as a guide, at least 5 successes and at least 5 failures in each sample). Let $x_1$ and $x_2$ be the numbers of successes."
+        ],
+        "formulas": [
+          "\\hat{p}=\\frac{x_1+x_2}{n_1+n_2},\\qquad Z=\\frac{\\hat{p}_1-\\hat{p}_2}{\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}}"
+        ],
+        "after": [
+          "If $H_0:p_1=p_2$ is true, the population proportion is common to both, so the standard deviation uses the combined $\\hat{p}$. $\\hat{p}$ is not necessarily the simple average $\\frac{\\hat{p}_1+\\hat{p}_2}{2}$; it is weighted by the numbers of people.",
+          "Common mistake: For 30 out of 100 and 90 out of 300, both are 0.3, so $\\hat{p}=0.3$; but for 20 out of 100 and 120 out of 300, $\\hat{p}=\\frac{140}{400}=0.35$, which is not the simple average 0.3.",
+          "When estimating the difference of two population proportions, we do not assume $H_0$, so the standard deviation uses $\\sqrt{\\frac{\\hat{p}_1(1-\\hat{p}_1)}{n_1}+\\frac{\\hat{p}_2(1-\\hat{p}_2)}{n_2}}$. Note that the denominator differs slightly between testing and estimation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The two-sample t-test assuming equal variances",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the test using the pooled variance from earlier is as follows. The assumptions are that both populations follow normal distributions, that the population variances are equal ($\\sigma_1^2=\\sigma_2^2$), and that the samples are independent of each other. Under $H_0:\\mu_1=\\mu_2$, the following $t$ follows the $t$-distribution with $n_1+n_2-2$ degrees of freedom."
+        ],
+        "formulas": [
+          "s_p^2=\\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2},\\qquad t=\\frac{\\overline{X}-\\overline{Y}}{\\sqrt{s_p^2\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}}"
+        ],
+        "after": [
+          "The degrees of freedom are the sum of the two samples' degrees of freedom, $n_1-1$ and $n_2-1$. The pooled variance is the average of the two unbiased variances, weighted by their degrees of freedom.",
+          "Common mistake: The degrees of freedom are $n_1+n_2-2$, not $n_1+n_2-1$. If $n_1=n_2=6$, there are 10 degrees of freedom, so use $t_{0.025}=2.228$, not 1.96. If the population variances cannot be considered equal, the assumption behind this method breaks down.",
+          "Under the same assumptions, the 95% confidence interval for the difference $\\mu_1-\\mu_2$ is $(\\overline{X}-\\overline{Y})\\pm t_{0.025}(n_1+n_2-2)\\sqrt{s_p^2\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}$. In the earlier example it is $5.2\\pm2.228\\times2$, about 0.744 to 9.656, which does not contain 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Welch's test and the paired t-test",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the equal-variance assumption from earlier is doubtful, use Welch's $t$-test, which uses a statistic divided by $\\sqrt{\\frac{s_1^2}{n_1}+\\frac{s_2^2}{n_2}}$ and finds the degrees of freedom by approximation. Some statistical software uses this as the default."
+        ],
+        "formulas": [
+          "t=\\frac{\\overline{d}}{s_d/\\sqrt{n}}\\qquad(\\text{paired data, degrees of freedom}\\ n-1)"
+        ],
+        "after": [
+          "The paired $t$-test uses the mean $\\overline{d}$ of the $n$ pairwise differences $d_i$ and the square root $s_d$ of their unbiased variance, and assumes the differences follow a normal distribution. If the differences are 3, 5, 4, then $\\overline{d}=4$, $s_d=1$, and $t=\\frac{4}{1/\\sqrt{3}}\\approx6.93$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "We compare the weights of the fruit of two varieties. Choosing 100 fruits of variety A and 150 of variety B at random, the difference of the means (A − B) is 2.1 g. Take the population variances to be 64 and 54, respectively. Use a two-sided test at the 5% significance level to check whether the population means differ.",
+        "steps": [
+          "Let $H_0:\\mu_1=\\mu_2$ and $H_1:\\mu_1\\ne\\mu_2$.",
+          "The standard deviation of the difference is $\\sqrt{\\frac{64}{100}+\\frac{54}{150}}=\\sqrt{0.64+0.36}=1$.",
+          "$Z=\\frac{2.1}{1}=2.1$, and $2.1\\ge1.96$, so we reject."
+        ],
+        "answer": "$Z=2.1$, so we reject $H_0$ at the 5% significance level and conclude that the population means differ."
+      },
+      {
+        "prompt": "Of 300 people who attended an information session, 129 signed up, and of 300 who did not attend, 111 signed up. Use a two-sided test at the 5% significance level to check whether the sign-up rates differ.",
+        "steps": [
+          "The sample proportions are $\\frac{129}{300}=0.43$ and $\\frac{111}{300}=0.37$.",
+          "The combined proportion is $\\hat{p}=\\frac{129+111}{600}=0.4$.",
+          "The standard deviation is $\\sqrt{0.4\\times0.6\\times\\left(\\frac{1}{300}+\\frac{1}{300}\\right)}=\\sqrt{0.0016}=0.04$.",
+          "$Z=\\frac{0.43-0.37}{0.04}=1.5$, and $1.5<1.96$, so we do not reject."
+        ],
+        "answer": "$Z=1.5$, so we do not reject $H_0$ at the 5% significance level (we cannot say there is a difference)."
+      },
+      {
+        "prompt": "Assume two normal populations have equal variances. Sample 1 has size 3 and unbiased variance 13, sample 2 has size 6 and unbiased variance 6, and the difference of the sample means is 4.2. Use a two-sided test at the 5% significance level to check whether the population means differ. With 7 degrees of freedom, $t_{0.025}$ is 2.365.",
+        "steps": [
+          "$s_p^2=\\frac{2\\times13+5\\times6}{3+6-2}=\\frac{56}{7}=8$.",
+          "The standard error is $\\sqrt{8\\left(\\frac{1}{3}+\\frac{1}{6}\\right)}=\\sqrt{4}=2$.",
+          "The degrees of freedom are $3+6-2=7$, so the value to compare with is $t_{0.025}=2.365$.",
+          "$t=\\frac{4.2}{2}=2.1$, and $2.1<2.365$, so we do not reject."
+        ],
+        "answer": "$t=2.1$, so we do not reject $H_0$ at the 5% significance level."
+      }
+    ],
+    "summary": [
+      "For two independent samples, $V(\\overline{X}-\\overline{Y})=\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}$, and the test of the difference uses $Z=\\frac{\\overline{X}-\\overline{Y}}{\\sqrt{\\sigma_1^2/n_1+\\sigma_2^2/n_2}}$. Add the variances, not the standard deviations.",
+      "To test a difference of population proportions, estimate the common proportion under $H_0$ by the combined $\\hat{p}$ and divide by $\\sqrt{\\hat{p}(1-\\hat{p})(1/n_1+1/n_2)}$.",
+      "With small samples and unknown population variances, assume normality and equal variances, use the pooled variance $s_p^2$, and compare with the $t$-distribution with $n_1+n_2-2$ degrees of freedom. For data measuring the same people twice, take the differences and do a one-sample $t$-test."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/chi-square-test": {
+    "hook": {
+      "title": "Are the correct answers on a 4-choice test spread evenly over all positions?",
+      "lead": [
+        "Counting the positions of the correct answers on 80 four-choice questions gives A: 26, B: 18, C: 22, D: 14. If they were even, each would be 20. Is having many A's and few D's a habit of the question writer, or within the range of chance?",
+        "Checking whether counts (frequencies) split into several categories fit the proportions in some hypothesis, like this, is the job of the $\\chi^2$ (chi-square) test. We combine the gaps between the observed frequencies and the frequencies calculated from the hypothesis into a single number and judge from that."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Observed frequencies and expected frequencies",
+        "paragraphs": [
+          "The frequency actually counted is called the observed frequency $O$, and the frequency expected if the null hypothesis were true is called the expected frequency $E$. The expected frequency is found as \"total count × probability under the hypothesis.\"",
+          "In the answer-position example, the null hypothesis is \"each of the 4 positions has probability $\\frac{1}{4}$,\" and every expected frequency is $80\\times\\frac{1}{4}=20$. A test like this, which checks whether the frequencies of one classification fit the proportions in a hypothesis, is called a goodness-of-fit test. When the hypothesis is given as a ratio, convert it to probabilities by dividing by the sum of the ratio. The expected frequencies always add up to 80, the total of the observed frequencies, and they need not be integers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Under the hypothesis that 120 items are divided into 3 categories with probabilities in the ratio 1 : 2 : 3, what is the expected frequency of the third category?",
+          "choices": null,
+          "answer": "60",
+          "why": "The probability of the third category is $\\frac{3}{6}=\\frac{1}{2}$, so it is $120\\times\\frac{1}{2}=60$."
+        }
+      },
+      {
+        "heading": "Combine the gaps into a single number",
+        "paragraphs": [
+          "Computing $\\frac{(O-E)^2}{E}$ for each category and adding them up gives the $\\chi^2$ statistic. Because we square, gaps that are too many and gaps that are too few both count as positive amounts. We divide by the expected frequency because the same gap of 6 carries different weight against an expected frequency of 20 than against one of 1000.",
+          "In the answer-position example, $\\chi^2=\\frac{6^2}{20}+\\frac{(-2)^2}{20}+\\frac{2^2}{20}+\\frac{(-6)^2}{20}=\\frac{80}{20}=4$. If the observations matched the expectations exactly, it would be 0; the bigger the gaps, the larger it gets."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With two categories whose observed frequencies are 15 and 25 and whose expected frequencies are both 20, what is $\\chi^2$?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "$\\frac{(-5)^2}{20}+\\frac{5^2}{20}=1.25+1.25=2.5$."
+        }
+      },
+      {
+        "heading": "Degrees of freedom and the rejection region: look only at the upper side",
+        "paragraphs": [
+          "When the null hypothesis is true and the expected frequencies are large enough, the $\\chi^2$ statistic approximately follows the $\\chi^2$ distribution with \"number of categories − 1\" degrees of freedom. The total of the frequencies is fixed, so the last one is determined by the others, and one fewer can vary freely.",
+          "The bigger the gaps, the larger $\\chi^2$ gets, so the rejection region is taken on the upper side only. The answer-position example has 3 degrees of freedom, and the upper 5% point is 7.815. As this figure shows, $4<7.815$, so we do not reject the null hypothesis at the 5% significance level. The conclusion is that we cannot say there is a bias.",
+          "To put how unusual $\\chi^2=4$ is as a probability: for the $\\chi^2$ distribution with 3 degrees of freedom, the probability of 4 or more (the $p$-value) is about 0.26. Even with unbiased question writing, a gap this size happens about once in 4 times."
+        ],
+        "figures": [
+          {
+            "caption": "The probability density of the $\\chi^2$ distribution with 3 degrees of freedom. The answer-position example's $\\chi^2=4$ lies to the left of the upper 5% point 7.815 and is not in the rejection region (to the right of 7.815).",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  12
+                ],
+                "y": [
+                  0,
+                  0.3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "sqrt(x)*exp(-x/2)/sqrt(2*pi)",
+                  "label": "df = 3",
+                  "labelAt": 2.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 4,
+                  "y": 0.107981933026,
+                  "label": "4",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 7.815,
+                  "y": 0.02240623409,
+                  "label": "7.815",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you use a goodness-of-fit test to check whether the six faces of a die come up with equal probability, how many degrees of freedom are there?",
+          "choices": null,
+          "answer": "5",
+          "why": "There are 6 categories, so the degrees of freedom are $6-1=5$."
+        }
+      },
+      {
+        "heading": "The test of independence: expected frequencies in a table",
+        "paragraphs": [
+          "Checking whether two classifications (such as age group and payment method) are related is the test of independence. The null hypothesis is \"the two classifications are independent\"; under independence, a joint probability is the product of the marginal probabilities, so the expected frequency of each cell is $\\frac{\\text{row total}\\times\\text{column total}}{\\text{grand total}}$.",
+          "With this demo's initial values (smartphone & bought 15, smartphone & did not buy 35, PC & bought 5, PC & did not buy 45), the smartphone row total is 50, the bought column total is 20, and the grand total is 100, so the expected frequency for smartphone & bought is $\\frac{50\\times20}{100}=10$. You can see the observed 15 is more than under independence. Change the numbers of people in the cells and check the gap from the independent case."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:joint-table"
+        },
+        "quick": {
+          "q": "For a cell with observed frequency 16 and expected frequency 10, what is $\\frac{(O-E)^2}{E}$?",
+          "choices": null,
+          "answer": "3.6",
+          "why": "$\\frac{(16-10)^2}{10}=\\frac{36}{10}=3.6$."
+        }
+      },
+      {
+        "heading": "Carry out a test of independence all the way through",
+        "paragraphs": [
+          "We asked 120 people in their 20s and 80 people in their 50s about their main payment method. In their 20s: cashless 84, cash 36; in their 50s: cashless 36, cash 44. The column totals are cashless 120 and cash 80, with a grand total of 200, so the expected frequencies are 72 and 48 for the 20s, and 48 and 32 for the 50s.",
+          "Every cell has a gap of 12, so $\\chi^2=\\frac{144}{72}+\\frac{144}{48}+\\frac{144}{48}+\\frac{144}{32}=2+3+3+4.5=12.5$. The degrees of freedom are $(2-1)\\times(2-1)=1$, and the value exceeds the upper 5% point 3.841, so we conclude \"age group and payment method are not independent (they are related).\"",
+          "Knowing they are not independent doesn't tell you which is the cause. Also, the size of $\\chi^2$ is not the strength of the relationship itself; even with the same proportions, it gets larger with more people. Look at which cells are above expectations (cashless in their 20s, 84 > 72) to describe the direction of the relationship."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a test of independence on a contingency table with 2 rows and 4 columns, how many degrees of freedom are there?",
+          "choices": null,
+          "answer": "3",
+          "why": "$(2-1)\\times(4-1)=3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The χ² statistic and when it can be used",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"combine the gaps into a single number\" from earlier is the following statistic. Let $O_i$ be the observed frequencies of $k$ categories (or cells of a table) and $E_i$ the expected frequencies under the null hypothesis."
+        ],
+        "formulas": [
+          "\\chi^2=\\sum_{i}\\frac{(O_i-E_i)^2}{E_i}"
+        ],
+        "after": [
+          "It can be approximated by the $\\chi^2$ distribution when the frequencies count individuals obtained randomly and independently, and when the expected frequencies are large enough. As a guide, all expected frequencies should be at least 5 (judge by the expected frequencies, not the observed ones). Combine a category with a small expected frequency with a neighboring category.",
+          "For example, with a total of 40 and four categories with probabilities 0.5, 0.3, 0.1, 0.1, the expected frequencies are 20, 12, 4, 4. The last two are below 5, so combine them into one category with expected frequency 8 and test with three categories (2 degrees of freedom).",
+          "Common mistake: Don't compute with proportions (percentages). $\\chi^2$ is computed with frequencies (counts). Even with the same proportions, if the number of people becomes 10 times as large, $\\chi^2$ also becomes 10 times as large."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The goodness-of-fit test",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the answer-position test from earlier is as follows. Let the null hypothesis $H_0$ be \"the probabilities of the categories are $p_1,\\ \\ldots,\\ p_k$,\" and find $E_i=Np_i$ from the total $N$. Under $H_0$, $\\chi^2$ approximately follows the $\\chi^2$ distribution with $k-1$ degrees of freedom; at significance level $\\alpha$, reject if $\\chi^2\\ge\\chi^2_\\alpha(k-1)$."
+        ],
+        "formulas": [
+          "E_i=Np_i,\\qquad \\text{degrees of freedom}=k-1"
+        ],
+        "after": [
+          "The rejection region is on the upper side only because a departure from $H_0$ in any direction makes $\\chi^2$ larger. The rejection region is on one side of the distribution, but it looks at gaps of both kinds, \"too many\" and \"too few,\" at the same time.",
+          "Common mistake: Not rejecting is not a proof that things are as hypothesized. Even in the answer-position example, all we can say is \"we cannot say there is a bias.\"",
+          "If some of the hypothesized probabilities were determined by estimating from the data, reduce the degrees of freedom further by the number of estimated parameters. For example, if you fit a Poisson distribution whose mean is estimated from the sample, the degrees of freedom are \"number of categories − 1 − 1.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The test of independence",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the test of age group and payment method from earlier is as follows. In a contingency table with $r$ rows and $c$ columns, let $R_i$ be the row totals, $C_j$ the column totals, and $N$ the grand total. The null hypothesis $H_0$ is \"the row classification and the column classification are independent.\""
+        ],
+        "formulas": [
+          "E_{ij}=\\frac{R_iC_j}{N},\\qquad \\text{degrees of freedom}=(r-1)(c-1)"
+        ],
+        "after": [
+          "Derivation: Under independence, $P(\\text{row}\\ i\\ \\text{and column}\\ j)=P(\\text{row}\\ i)P(\\text{column}\\ j)$, and estimating the marginal probabilities by $\\frac{R_i}{N}$ and $\\frac{C_j}{N}$ gives $E_{ij}=N\\times\\frac{R_i}{N}\\times\\frac{C_j}{N}=\\frac{R_iC_j}{N}$.",
+          "The degrees of freedom are the number of cells you can choose freely when the row and column totals are fixed. In a 2×2 table, once one cell is chosen the rest are determined by the totals, so there is 1 degree of freedom.",
+          "Common mistake: Don't take the degrees of freedom to be \"number of cells − 1.\" A table with 2 rows and 3 columns has 6 cells, but the degrees of freedom are $(2-1)(3-1)=2$, not 5. The upper 5% point to compare with becomes 5.991, not 11.070."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Upper points of the χ² distribution",
+        "fold": null,
+        "paragraphs": [
+          "The 7.815 and 3.841 from earlier are upper points of the $\\chi^2$ distribution read from a table. Here are the upper 5% and upper 1% points for commonly used degrees of freedom (rounded to three decimal places)."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cccccc} \\text{Degrees of freedom} & 1 & 2 & 3 & 4 & 5 & 6 \\\\ \\hline \\chi^2_{0.05} & 3.841 & 5.991 & 7.815 & 9.488 & 11.070 & 12.592 \\\\ \\chi^2_{0.01} & 6.635 & 9.210 & 11.345 & 13.277 & 15.086 & 16.812 \\end{array}"
+        ],
+        "after": [
+          "The age-group example's $\\chi^2=12.5$ also exceeds the upper 1% point for 1 degree of freedom, 6.635, so we reject at the 1% significance level as well. The upper 5% point for 1 degree of freedom, 3.841, is nearly equal to $1.96^2\\approx3.842$; it is the square of the two-sided 5% point of the standard normal distribution.",
+          "You can also decide using the $p$-value. The answer-position example's $p$-value is about 0.26, larger than 0.05, and the age-group example's $p$-value is about 0.0004, smaller than 0.01, so these match the conclusions from comparing with the table's points."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula for a 2×2 table and the test of a difference of proportions",
+        "fold": "advanced",
+        "paragraphs": [
+          "The 2×2 table from earlier can also be computed with the following formula, where the cells are $a,\\ b,\\ c,\\ d$ (the first row is $a,\\ b$). In the age-group example, it is $\\frac{200\\times(84\\times44-36\\times36)^2}{120\\times80\\times120\\times80}=12.5$."
+        ],
+        "formulas": [
+          "\\chi^2=\\frac{N(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}"
+        ],
+        "after": [
+          "The $\\chi^2$ of a 2×2 test of independence equals the square of the $Z$ found in the test of the difference of two population proportions. In the age-group example, from the cashless proportions 0.7 and 0.45 and the combined proportion 0.6, $Z=\\frac{0.25}{\\sqrt{0.24\\times(1/120+1/80)}}\\approx3.54$, and $Z^2=12.5$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Of 200 cars passing through an intersection, 116 went straight, 38 turned right, and 46 turned left. Test the hypothesis that the three proportions are 2 : 1 : 1 at the 5% significance level. With 2 degrees of freedom, the upper 5% point is 5.991.",
+        "steps": [
+          "The expected frequencies are $200\\times\\frac{2}{4}=100$, $200\\times\\frac{1}{4}=50$, and 50.",
+          "$\\chi^2=\\frac{16^2}{100}+\\frac{(-12)^2}{50}+\\frac{(-4)^2}{50}=2.56+2.88+0.32=5.76$.",
+          "The degrees of freedom are $3-1=2$, and $5.76<5.991$, so we do not reject.",
+          "The largest contribution is the 2.88 from right turns, but the overall gap is not large enough to go beyond the range of chance."
+        ],
+        "answer": "$\\chi^2=5.76$, so we do not reject the hypothesis at the 5% significance level (we cannot say the proportions differ from 2 : 1 : 1)."
+      },
+      {
+        "prompt": "We asked 150 men and 150 women which of three plans, A, B, and C, they prefer. Men: A 72, B 40, C 38; women: A 48, B 50, C 52. Test at the 5% significance level whether gender and preference are independent. With 2 degrees of freedom, the upper 5% point is 5.991.",
+        "steps": [
+          "The column totals are A 120, B 90, C 90, with a grand total of 300, so the expected frequencies for both men and women are A $\\frac{150\\times120}{300}=60$, B 45, and C 45.",
+          "The men's row gives $\\frac{12^2}{60}+\\frac{(-5)^2}{45}+\\frac{(-7)^2}{45}=2.4+\\frac{74}{45}$, and the women's row gives the same value.",
+          "$\\chi^2=2\\times\\left(2.4+\\frac{74}{45}\\right)\\approx8.09$, and the degrees of freedom are $(2-1)(3-1)=2$.",
+          "$8.09\\ge5.991$, so we reject.",
+          "The cells above expectations are men's A (72 > 60) and women's B and C; the tendency of men to choose A creates the difference."
+        ],
+        "answer": "$\\chi^2\\approx8.09$, so at the 5% significance level we conclude that they are not independent (gender and preference are related)."
+      }
+    ],
+    "summary": [
+      "The $\\chi^2$ test combines the gaps between the observed frequencies $O$ and the expected frequencies $E$ found from the null hypothesis into $\\chi^2=\\sum\\frac{(O-E)^2}{E}$, and compares it with an upper point of the $\\chi^2$ distribution. Compute with frequencies; as a guide, expected frequencies should be at least 5.",
+      "For the goodness-of-fit test, $E_i=Np_i$, and the degrees of freedom are the number of categories − 1. Not rejecting is not a proof that things are as hypothesized.",
+      "For the test of independence, $E_{ij}=\\frac{\\text{row total}\\times\\text{column total}}{\\text{grand total}}$, and the degrees of freedom are $(r-1)(c-1)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inference/test-errors": {
+    "hook": {
+      "title": "Does \"p-value 0.023\" mean \"a 2.3% chance that the new battery doesn't last longer\"?",
+      "lead": [
+        "Batteries so far have had a mean life of 100 hours. A new battery is advertised as longer-lasting; testing 16 of them gives a mean of 104 hours, and the test result is \"$p$-value 0.023, significant at the 5% significance level.\" It is tempting to read this $p$-value as \"the probability that the new battery doesn't last longer is 2.3%,\" but that is wrong.",
+        "Using this battery example, we'll check step by step what probability the $p$-value really is, what two kinds of errors a test decision can make, and how likely we are to detect a difference when one really exists (power)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The p-value is \"the probability, under H0, of a result at least as extreme as the one observed\"",
+        "paragraphs": [
+          "The null hypothesis is $H_0:\\mu=100$ (the new battery also averages 100 hours), and the alternative hypothesis we want to show is $H_1:\\mu>100$. Assume battery life follows a normal distribution and the population standard deviation is known to be $\\sigma=8$ hours. If $H_0$ is true, the sample mean $\\overline{X}$ of 16 batteries follows a normal distribution with mean 100 and standard deviation $\\frac{8}{\\sqrt{16}}=2$.",
+          "Standardizing the observed 104 hours gives $z=\\frac{104-100}{2}=2$. The $p$-value is the probability, under $H_0$, of \"a result the same as or more extreme than this one,\" that is, of $Z\\ge2$: $P(Z\\ge2)=0.5-0.4772=0.0228$. The figure starts out showing a two-sided test (0.0455, the sum of the left and right tails). Switch to \"one-sided\" and check that only the right tail remains, with an area of 0.0228."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/testing:null-tail"
+        },
+        "quick": {
+          "q": "In the same test, what is the $p$-value if the sample mean is 105 hours? (Use $P(0\\le Z\\le2.5)=0.4938$.)",
+          "choices": null,
+          "answer": "0.0062",
+          "why": "Since $z=\\frac{105-100}{2}=2.5$, we get $P(Z\\ge2.5)=0.5-0.4938=0.0062$. The larger the sample mean, the smaller the $p$-value."
+        }
+      },
+      {
+        "heading": "The p-value is not \"the probability that H0 is true\"",
+        "paragraphs": [
+          "The $p$-value measures how unusual the data are, calculated by assuming $H_0$ is true. It is \"the probability of data like this under $H_0$,\" not \"the probability that $H_0$ is true given this data.\" Swapping the condition and the outcome gives a different probability.",
+          "For example, \"the probability the road is wet if it rains\" is almost 1, but \"the probability it is raining when the road is wet\" is not necessarily 1, since someone might be watering. In the same way, $p=0.0228$ is neither \"the probability that the new battery doesn't last longer\" nor \"the probability that the difference arose by chance.\" And $1-p=0.9772$ is not \"the probability that $H_1$ is true.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which correctly describes $p=0.0228$ in the battery example?",
+          "choices": [
+            "The probability that the new battery doesn't last longer",
+            "The probability of getting 104 hours or more even if the mean is 100 hours",
+            "The probability that 104 hours is a chance result"
+          ],
+          "answer": "The probability of getting 104 hours or more even if the mean is 100 hours",
+          "why": "The $p$-value is the probability that the sample mean is 104 hours or more, calculated by assuming $H_0$ (a mean of 100 hours). It is not the probability that a hypothesis is true, or that the result is due to chance."
+        }
+      },
+      {
+        "heading": "Reject if smaller than α. Not rejecting does not mean \"true\"",
+        "paragraphs": [
+          "Compare with the significance level $\\alpha$ chosen in advance: if $p<\\alpha$, reject $H_0$; if $p\\ge\\alpha$, do not reject it. In the battery example with $\\alpha=0.05$, $0.0228<0.05$, so we reject and conclude that \"the mean life is longer than 100 hours.\" With $\\alpha=0.01$, $0.0228\\ge0.01$, so we do not reject.",
+          "If a different 16 batteries had a sample mean of 103 hours, then $z=1.5$ and $p=0.5-0.4332=0.0668$, so we would not reject even at $\\alpha=0.05$. All we can say then is \"we cannot say it lasts longer.\" Even for a battery whose true mean is 104 hours, a sample mean like this is not unusual with only 16 batteries, so we cannot say \"a mean of 100 hours has been proven.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If a result has $p=0.04$, what is the decision at the 1% significance level?",
+          "choices": [
+            "Reject $H_0$",
+            "Do not reject $H_0$"
+          ],
+          "answer": "Do not reject $H_0$",
+          "why": "Since $0.04\\ge0.01$, we do not reject. At the 5% significance level we would reject, so always state the conclusion together with the significance level."
+        }
+      },
+      {
+        "heading": "There are two kinds of wrong decisions",
+        "paragraphs": [
+          "A test decides based on probability, so errors can never be reduced to zero. Rejecting $H_0$ when it is true is called a Type I error, and failing to reject $H_0$ when $H_1$ is true is called a Type II error (they are also called errors of the first and second kind).",
+          "Compare it to a fire alarm: going off when there is no fire is a Type I error, and staying silent when there is a fire is a Type II error. In a test, the probability of a Type I error is kept at the significance level $\\alpha$, and the probability of a Type II error is written $\\beta$. For the battery, concluding \"longer-lasting\" when the true mean is really 100 hours is Type I, and ending with \"we cannot say it lasts longer\" when it really does last longer is Type II."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a test of $H_0$: \"this drug has no effect,\" concluding that a drug that really has no effect \"works\" is which?",
+          "choices": [
+            "Type I error",
+            "Type II error"
+          ],
+          "answer": "Type I error",
+          "why": "$H_0$ is true but was rejected, so this is a Type I error. Concluding that a drug that works \"cannot be said to work\" is a Type II error."
+        }
+      },
+      {
+        "heading": "Power: the probability of detecting a difference that really exists",
+        "paragraphs": [
+          "When $H_1$ is true, the probability $1-\\beta$ of correctly rejecting $H_0$ is called the power. In the battery example, a one-sided test with $\\alpha=0.05$ has the rejection region $z\\ge1.645$, that is, a sample mean of $100+1.645\\times2=103.29$ hours or more.",
+          "If the true mean is 104 hours, the sample mean follows a normal distribution with mean 104 and standard deviation 2, so the probability it is 103.29 or more is $P\\left(Z\\ge\\frac{103.29-104}{2}\\right)=P(Z\\ge-0.355)\\approx0.639$. This is the power, and $\\beta\\approx0.361$. In this figure, look at how the $H_0$ curve and the $H_1$ curve overlap."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/testing:alpha-beta"
+        },
+        "quick": {
+          "q": "Still with 16 batteries, if the true mean were 106 hours instead of 104, how would the power compare with 0.639?",
+          "choices": [
+            "It gets smaller",
+            "It stays the same",
+            "It gets larger"
+          ],
+          "answer": "It gets larger",
+          "why": "The center of the $H_1$ curve moves to $z=\\frac{106-100}{2}=3$, so more of it lies to the right of the cutoff 1.645, and the power gets larger (about 0.912)."
+        }
+      },
+      {
+        "heading": "Lowering α raises β. To lower both, increase n",
+        "paragraphs": [
+          "If we keep the same 16 batteries and lower the significance level from 5% to 1%, the rejection cutoff moves right to $z=2.33$. Type I errors become rarer, but rejecting becomes harder, so $\\beta$ grows, and the power in the battery example drops to about 0.37. $\\alpha$ and $\\beta$ are related so that lowering one raises the other. In the figure from the previous step, set the α button to 0.01 and you can see the cutoff move right and the power drop to about 0.37.",
+          "To make both smaller, use a larger sample. Increasing $n$ from 16 to 64 shrinks the standard deviation of the sample mean to $\\frac{8}{\\sqrt{64}}=1$, the center of the curve for a true mean of 104 hours moves out to $z=4$, and the power rises to about 0.991. The power is not $1-\\alpha$; it depends on the true value and on $n$. In the figure, set α back to 0.05, change n to 64, and check."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a one-sided test with $n=64$ at the 5% significance level, what is the cutoff for the sample mean, in hours, at which we reject?",
+          "choices": null,
+          "answer": "101.645",
+          "why": "The standard deviation of the sample mean is 1, so it is $100+1.645\\times1=101.645$ hours. The larger $n$ is, the closer the cutoff gets to 100, so even a small difference can be rejected."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Setting up hypotheses; one-sided and two-sided",
+        "fold": null,
+        "paragraphs": [
+          "The $H_0:\\mu=100$ and $H_1:\\mu>100$ from earlier follow, precisely, these rules. The null hypothesis $H_0$ says \"there is no difference\" or \"there is no effect\"; it fixes the parameter at a single value and is written with an equals sign. The alternative hypothesis $H_1$ is the claim we want to show with the data.",
+          "If what we want to show is \"it got longer / went up,\" we use a one-sided test with $H_1:\\mu>\\mu_0$; if \"it got shorter / went down,\" a one-sided test with $H_1:\\mu<\\mu_0$; if \"it changed,\" a two-sided test with $H_1:\\mu\\neq\\mu_0$. Which one to use is decided from what we want to investigate, before looking at the data."
+        ],
+        "formulas": [
+          "H_0:\\mu=\\mu_0\\quad\\text{versus}\\quad H_1:\\mu>\\mu_0,\\quad H_1:\\mu<\\mu_0,\\quad H_1:\\mu\\neq\\mu_0"
+        ],
+        "after": [
+          "For example, to investigate whether a new delivery method has made the mean delivery time $\\mu$ (minutes) shorter than the previous 30 minutes, use $H_0:\\mu=30$, $H_1:\\mu<30$. Some books write the null hypothesis of a one-sided test as $\\mu\\ge30$, but the rejection region is set by the distribution at the boundary value $\\mu=30$, so the procedure is the same.",
+          "Common mistake: do not put the claim you want to show in $H_0$. The logic runs in the order \"if we can reject $H_0$, we support $H_1$.\" Making the equality $\\mu=30$ the $H_1$ is also backward."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition of the p-value",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the probability, under $H_0$, of a result at least as extreme as the one observed\" is precisely the following. Let $T$ be the test statistic and $t$ its observed value. The $p$-value is the probability, calculated assuming $H_0$ is true, that $T$ takes a value equal to or more extreme than $t$ in the direction of the alternative hypothesis."
+        ],
+        "formulas": [
+          "p=P_{H_0}(T\\ge t)\\ \\ (\\text{right-tailed}),\\qquad p=P_{H_0}(T\\le t)\\ \\ (\\text{left-tailed}),\\qquad p=P_{H_0}(|T|\\ge|t|)\\ \\ (\\text{two-sided})"
+        ],
+        "after": [
+          "The two-sided formula applies when the distribution of $T$ is symmetric about 0 (as with the standard normal distribution or the $t$-distribution). For a two-sided z-test, $p=2P(Z\\ge|z|)$.",
+          "The rule is to include the equality (\"equal to\"), and this matters for discrete distributions such as the binomial distribution. Suppose a die suspected of landing on 1 too often is rolled 12 times and shows 1 five times. In the one-sided test with $H_0$: the probability of a 1 is $\\frac{1}{6}$, and $H_1$: it is greater than $\\frac{1}{6}$, the number of 1s $X$ follows the binomial distribution $B\\left(12,\\ \\frac{1}{6}\\right)$ under $H_0$, and $p=P(X\\ge5)\\approx0.036$. If you forget to include the probability of exactly 5 (about 0.028) and use $P(X\\ge6)\\approx0.008$, you greatly overstate how unusual the result is.",
+          "Common mistake: the $p$-value is neither the probability that $H_0$ is true nor the probability that the result is due to chance. Nor is $1-p$ the probability that $H_1$ is true. The $p$-value is a probability under the condition \"if $H_0$ is true\"; the probability that $H_0$ itself is true is not calculated in this framework."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Significance level and how to state the decision",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"decide by comparing with $\\alpha$\" is precisely the following rule. The significance level $\\alpha$ is a standard set before looking at the data; 0.05 and 0.01 are common choices."
+        ],
+        "formulas": [
+          "p<\\alpha\\ \\Longrightarrow\\ \\text{reject}\\ H_0,\\qquad p\\ge\\alpha\\ \\Longrightarrow\\ \\text{do not reject}\\ H_0"
+        ],
+        "after": [
+          "$p<\\alpha$ is the same decision as the test statistic falling in the rejection region. In the battery example (one-sided, 5%), the rejection region is $z\\ge1.645$, and $z=2$ falls in it. If the rejection region is written with an equals sign, a result exactly on the boundary ($p=\\alpha$) is also rejected, but for a continuous distribution the probability of landing exactly on the boundary is 0, so the conclusion usually doesn't differ from $p<\\alpha$.",
+          "When we reject, we state it with the significance level: \"at the 5% significance level, we conclude that the mean life is longer than 100 hours.\" When we don't reject: \"we cannot say it is longer than 100 hours.\"",
+          "Common mistake: not rejecting does not prove that $H_0$ is true. If the difference is small or the sample is small, it often happens that we cannot reject even though a real difference exists. Also, \"significant\" does not mean the difference is large: when $n$ is very large, even a tiny difference with no practical meaning becomes significant."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Type I and Type II errors",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the \"two kinds of errors\" can be organized precisely as in the following table. Both $\\alpha$ and $\\beta$ are conditional probabilities, given which hypothesis is true. Some books call them \"errors of the first kind\" and \"errors of the second kind.\""
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & H_0\\ \\text{true} & H_1\\ \\text{true}\\\\ \\hline \\text{reject}\\ H_0 & \\text{Type I error (}\\alpha\\text{)} & \\text{correct decision (}1-\\beta\\text{)}\\\\ \\text{do not reject}\\ H_0 & \\text{correct decision (}1-\\alpha\\text{)} & \\text{Type II error (}\\beta\\text{)}\\end{array}",
+          "\\alpha=P(\\text{reject}\\ H_0\\mid H_0\\ \\text{true}),\\qquad \\beta=P(\\text{do not reject}\\ H_0\\mid H_1\\ \\text{true})"
+        ],
+        "after": [
+          "$\\alpha$ is a value you choose yourself as the significance level, but $\\beta$ is not a single number. $H_1:\\mu>100$ includes both $\\mu=101$ and $\\mu=110$, and $\\beta$ differs for each true value. In the battery example, $\\beta\\approx0.361$ if the true mean is 104 hours, and about 0.088 if it is 106 hours.",
+          "Even when we take the $H_0$ of a one-sided test to be $\\mu\\le\\mu_0$, the probability of a Type I error is largest at the boundary $\\mu=\\mu_0$, where it is exactly $\\alpha$.",
+          "Common mistake: $\\beta$ is not the same value as the significance level, nor is it $1-\\alpha$. The power $1-\\beta$ is also different from $1-\\alpha$. $1-\\alpha$ is the probability of not rejecting when $H_0$ is true and sits in the left column of the table; the power sits in the right column."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the power (one-sided z-test)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the area of the $H_1$ curve to the right of the cutoff\" is precisely the following formula. Suppose the population is normal with known $\\sigma$, we test $H_1:\\mu>\\mu_0$ at significance level $\\alpha$, and the true mean is $\\mu_1\\ (>\\mu_0)$. Let the rejection cutoff be $z_\\alpha$ (the upper $\\alpha$ point of the standard normal distribution; 1.645 for 5%), and let the cumulative distribution function of the standard normal distribution be $\\Phi(u)=P(Z\\le u)$. $\\Phi$ and the normal table value $p(u)=P(0\\le Z\\le u)$ are related by $\\Phi(u)=0.5+p(u)$ (for $u\\ge0$) and $\\Phi(-u)=1-\\Phi(u)$ (this $p(u)$ is a table value, not the $p$-value). For example, $\\Phi(2)=0.5+0.4772=0.9772$."
+        ],
+        "formulas": [
+          "\\delta=\\frac{\\mu_1-\\mu_0}{\\sigma/\\sqrt{n}},\\qquad 1-\\beta=1-\\Phi(z_\\alpha-\\delta)"
+        ],
+        "after": [
+          "In the battery example, $\\delta=\\frac{104-100}{2}=2$, so $1-\\beta=1-\\Phi(1.645-2)=\\Phi(0.355)\\approx0.639$.",
+          "Derivation: under $H_1$, $\\overline{X}$ follows a normal distribution with mean $\\mu_1$ and standard deviation $\\frac{\\sigma}{\\sqrt{n}}$. Then $Z=\\frac{\\overline{X}-\\mu_0}{\\sigma/\\sqrt{n}}=\\frac{\\overline{X}-\\mu_1}{\\sigma/\\sqrt{n}}+\\delta$, and the first term on the right follows the standard normal distribution, so $P(Z\\ge z_\\alpha)=P(Z-\\delta\\ge z_\\alpha-\\delta)=1-\\Phi(z_\\alpha-\\delta)$.",
+          "$\\delta$ is proportional to the difference $\\mu_1-\\mu_0$ and to $\\sqrt{n}$, and inversely proportional to $\\sigma$. The larger $\\delta$ is, the closer the power gets to 1; when $\\mu_1=\\mu_0$ ($\\delta=0$), the power equals $\\alpha$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How α, β, and n are related",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"lowering $\\alpha$ raises $\\beta$\" and \"increasing $n$ lets us lower both\" can be read from the formula in the previous section. For the battery with a true mean of 104 hours, the power values are as follows."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & n=16\\ (\\delta=2) & n=64\\ (\\delta=4)\\\\ \\hline \\alpha=0.05\\ (z_\\alpha=1.645) & 0.639 & 0.991\\\\ \\alpha=0.01\\ (z_\\alpha=2.326) & 0.372 & 0.953\\end{array}"
+        ],
+        "after": [
+          "Lowering the significance level makes $z_\\alpha$ larger, so for the same $\\delta$ the power goes down (compare down a column). Increasing $n$ without changing the significance level makes $\\delta$ larger, so the power goes up (compare across a row).",
+          "Common mistake: increasing $n$ does not increase Type I errors. The probability of a Type I error is fixed at $\\alpha$ by how the cutoff $z_\\alpha$ is chosen, and does not depend on $n$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Required sample size, and repeated testing",
+        "fold": "advanced",
+        "paragraphs": [
+          "If we want the power to be at least $1-\\beta$, we need $\\Phi(z_\\alpha-\\delta)\\le\\beta$, that is, $\\delta\\ge z_\\alpha+z_\\beta$ (where $z_\\beta$ is the upper $\\beta$ point). Substituting $\\delta=\\frac{(\\mu_1-\\mu_0)\\sqrt{n}}{\\sigma}$ gives the following formula."
+        ],
+        "formulas": [
+          "n\\ \\ge\\ \\left(\\frac{(z_\\alpha+z_\\beta)\\,\\sigma}{\\mu_1-\\mu_0}\\right)^2"
+        ],
+        "after": [
+          "In the battery example, if we want to detect a true mean of 104 hours with power at least 0.8, then from $z_{0.05}=1.645$ and $z_{0.2}\\approx0.842$ we get $n\\ge\\left(\\frac{2.487\\times8}{4}\\right)^2\\approx24.7$, so at least 25 batteries are needed.",
+          "Also, if you run many tests while changing the measure or the time period, it becomes likely that one of them turns out significant by chance. If you run $m$ independent tests, each at significance level $\\alpha$, with every $H_0$ true, the probability of making at least one Type I error is $1-(1-\\alpha)^m$, which grows with $m$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The volume of a certain drink follows a normal distribution with population standard deviation 6 mL. To check whether it is less than the labeled 500 mL, 36 randomly chosen bottles are measured and their mean is 498.2 mL. Find the $p$-value of a one-sided test, and make the decision at the 5% and 1% significance levels. Use $P(0\\le Z\\le1.8)=0.4641$.",
+        "steps": [
+          "We are checking whether it is \"less,\" so this is a one-sided (left-tailed) test with $H_0:\\mu=500$, $H_1:\\mu<500$.",
+          "Since $\\frac{\\sigma}{\\sqrt{n}}=\\frac{6}{\\sqrt{36}}=1$, $z=\\frac{498.2-500}{1}=-1.8$.",
+          "It is a left-tailed test, so $p=P(Z\\le-1.8)=0.5-0.4641=0.0359$.",
+          "Since $0.0359<0.05$, we reject at 5%; since $0.0359\\ge0.01$, we do not reject at 1%."
+        ],
+        "answer": "$p=0.0359$. At the 5% significance level, reject $H_0$ (conclude it is less than 500 mL); at 1%, do not reject (we cannot say it is less)."
+      },
+      {
+        "prompt": "To test whether the length of a part has become longer than a mean of 80 mm, we assume a normal distribution with population standard deviation 3 mm and run a one-sided test on the sample mean of 9 parts (5% significance level, $H_0:\\mu=80$, $H_1:\\mu>80$). If the true mean is 82.5 mm, find the power and the probability $\\beta$ of a Type II error. Use $\\Phi(0.855)\\approx0.804$.",
+        "steps": [
+          "The standard deviation of the sample mean is $\\frac{3}{\\sqrt{9}}=1$, so $\\delta=\\frac{82.5-80}{1}=2.5$.",
+          "The power is $1-\\Phi(1.645-2.5)=1-\\Phi(-0.855)=\\Phi(0.855)\\approx0.804$.",
+          "$\\beta=1-0.804=0.196$. Even though the parts really have gotten longer, about 20% of the time the test ends with \"we cannot say they are longer.\""
+        ],
+        "answer": "The power is about 0.804, and $\\beta$ is about 0.196."
+      }
+    ],
+    "summary": [
+      "The $p$-value is \"the probability, assuming $H_0$ is true, of a result equal to or more extreme than the observed value.\" It is neither the probability that $H_0$ is true nor the probability that the result is due to chance.",
+      "If $p<\\alpha$, reject $H_0$; if $p\\ge\\alpha$, do not reject it. Not rejecting is not proof that $H_0$ is true; it is the judgment that \"we cannot say there is a difference.\"",
+      "Rejecting $H_0$ when it is true is a Type I error (probability $\\alpha$); not rejecting when $H_1$ is true is a Type II error (probability $\\beta$); the power is $1-\\beta$. Lowering $\\alpha$ raises $\\beta$, and increasing $n$ raises the power while keeping $\\alpha$ the same."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

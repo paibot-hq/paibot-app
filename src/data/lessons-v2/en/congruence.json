@@ -1,0 +1,883 @@
+{
+  "congruence/conditions": {
+    "hook": {
+      "title": "Ordering a triangular shelf board by phone: what do you need to say to get the same shape?",
+      "lead": [
+        "Suppose you order a triangular shelf board by phone. If you give the lengths of the three sides, it seems you will get the same board. But what about \"the lengths of two sides and one angle\"? Depending on where the angle is, you might get a board of a different shape.",
+        "The ways of describing a triangle that fix its shape and size in exactly one way are the congruence conditions for triangles. In this lesson, we check the three congruence conditions by thinking about actually drawing triangles with a compass and a protractor, and go on to how to write proofs based on the congruence conditions."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Congruent means \"fits exactly on top\"",
+        "paragraphs": [
+          "When one of two figures can be slid, turned, or flipped over to fit exactly on top of the other, the two figures are said to be congruent. Vertices, sides, and angles that land on each other are called corresponding vertices, sides, and angles.",
+          "When △ABC and △DEF are congruent with A corresponding to D, B to E, and C to F, we write △ABC ≡ △DEF. Corresponding vertices are written in the same order, so from the notation you can tell that side BC corresponds to side EF. In congruent figures, the lengths of corresponding sides and the sizes of corresponding angles are all equal."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If △ABC ≡ △PQR, which side corresponds to side CA?",
+          "choices": [
+            "PQ",
+            "QR",
+            "RP"
+          ],
+          "answer": "RP",
+          "why": "C corresponds to R and A corresponds to P, so side CA corresponds to side RP."
+        }
+      },
+      {
+        "heading": "Once three sides are fixed, the triangle is fixed",
+        "paragraphs": [
+          "Draw side BC = 6 cm, then draw a circle of radius 5 cm centered at B and a circle of radius 4 cm centered at C; the two circles meet at two points, one above BC and one below. Whichever point you take as A, the two triangles you get fit on top of each other when you flip one over along BC as a fold line, so they are congruent.",
+          "In other words, once the lengths of the three sides are fixed, the shape and size of the triangle are fixed in exactly one way. So if two triangles have all three pairs of sides equal, we can say they are congruent without measuring any angles."
+        ],
+        "figures": [
+          {
+            "caption": "A triangle with sides 6 cm, 5 cm, and 4 cm. Once the lengths of the three sides are fixed, the shape and size are fixed as this one triangle.",
+            "shape": "triangle-type",
+            "numbers": "6, 5, 4"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In △ABC and △DEF, AB = DE, BC = EF, and CA = FD. Which angle is equal to ∠B?",
+          "choices": [
+            "∠D",
+            "∠E",
+            "∠F"
+          ],
+          "answer": "∠E",
+          "why": "All three pairs of sides are equal, so the triangles are congruent, and B corresponds to E. Corresponding angles are equal, so ∠B = ∠E."
+        }
+      },
+      {
+        "heading": "Two sides and the angle between them",
+        "paragraphs": [
+          "Draw an angle ∠C = $50^\\circ$, and mark CB = 6 cm and CA = 5 cm on its two sides. Joining A and B makes a triangle, and the length of the remaining side AB and the remaining two angles are fixed in exactly one way.",
+          "So if two pairs of sides and the angle enclosed by those two sides (the included angle) are equal, the triangles are congruent. It matters that the angle lies \"between\" the two sides; with an angle in any other place, the triangle may not be fixed as one (we check this in a later step)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In △PQR and △STU, PQ = ST and ∠Q = ∠T. Which other equality would let us say they are congruent by \"two pairs of sides and the included angle\"?",
+          "choices": [
+            "QR = TU",
+            "PR = SU",
+            "∠R = ∠U"
+          ],
+          "answer": "QR = TU",
+          "why": "The two sides that enclose ∠Q are PQ and QR. If QR = TU in addition to PQ = ST, then ∠Q (= ∠T) is the angle between them."
+        }
+      },
+      {
+        "heading": "One side and the angles at both ends",
+        "paragraphs": [
+          "Draw side AB = 6 cm, and draw an angle of $40^\\circ$ at A and an angle of $70^\\circ$ at B; the two lines meet at one point, which is C. Once the length of a side and the angles at both ends are fixed, the triangle is fixed in exactly one way.",
+          "So if one pair of sides and the angles at both ends of it are equal, the triangles are congruent. If you know two angles of a triangle, the angle sum tells you the third angle as well. Even when you are given an angle that is not at an end of the side, you can use this condition by finding the third angle first."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In △PQR and △STU, QR = TU and ∠Q = ∠T. Which other equality would let us say they are congruent by \"one pair of sides and the angles at both ends\"?",
+          "choices": [
+            "PQ = ST",
+            "∠P = ∠S",
+            "∠R = ∠U"
+          ],
+          "answer": "∠R = ∠U",
+          "why": "The ends of side QR are Q and R. If ∠R = ∠U in addition to ∠Q = ∠T, you have the side and the angles at both of its ends."
+        }
+      },
+      {
+        "heading": "Three pieces of information that do not show congruence",
+        "paragraphs": [
+          "Having two pairs of sides and an angle that is not between them equal is not enough to say the triangles are congruent. With CA = 8, ∠A = $30^\\circ$, and BC = 5, the line drawn from A in the $30^\\circ$ direction and the circle of radius 5 centered at C meet at two points, giving two different triangles.",
+          "Having all three pairs of angles equal is not enough to say the triangles are congruent either, because there are triangles with the same shape but a different size (enlarged triangles). In this figure, change the length of BC and compare the cases where two triangles are formed and where the triangle is fixed as one."
+        ],
+        "demo": {
+          "id": "congruence/conditions:ssa"
+        },
+        "quick": {
+          "q": "Two triangles have two pairs of sides and one pair of angles equal. Can we say they are congruent?",
+          "choices": [
+            "Yes, wherever the angle is",
+            "Yes, if the angle is between the two sides",
+            "No, even if the angle is between the two sides"
+          ],
+          "answer": "Yes, if the angle is between the two sides",
+          "why": "If the equal angle is between the two sides, they are congruent by \"two pairs of sides and the included angle.\" If the angle is not between them, there may be two possible triangles."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Congruence and correspondence",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"fits exactly on top\" means that one figure can be placed on the other by a combination of translations, rotations, and reflections. In congruent figures, the lengths of corresponding segments are equal and the sizes of corresponding angles are equal."
+        ],
+        "formulas": [
+          "\\triangle\\mathrm{ABC}\\equiv\\triangle\\mathrm{DEF}\\ \\Longrightarrow\\ \\mathrm{AB}=\\mathrm{DE},\\ \\mathrm{BC}=\\mathrm{EF},\\ \\mathrm{CA}=\\mathrm{FD}",
+          "\\angle\\mathrm{A}=\\angle\\mathrm{D},\\ \\angle\\mathrm{B}=\\angle\\mathrm{E},\\ \\angle\\mathrm{C}=\\angle\\mathrm{F}"
+        ],
+        "after": [
+          "When you use the congruence symbol ≡, write corresponding vertices in the same order. Even for the same two triangles, writing △ABC ≡ △EFD would mean that A corresponds to E."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Congruence conditions for triangles",
+        "fold": null,
+        "paragraphs": [
+          "The three ways a triangle gets fixed that we saw earlier are, precisely, the following congruence conditions for triangles. Two triangles are congruent if any one of the following holds."
+        ],
+        "formulas": [
+          "\\text{(1) All three pairs of sides are equal}",
+          "\\text{(2) Two pairs of sides and the included angle are equal}",
+          "\\text{(3) One pair of sides and the angles at both ends are equal}"
+        ],
+        "after": [
+          "Written for △ABC and △DEF, (2) is, for example, BC = EF, CA = FD, ∠C = ∠F, and (3) is, for example, AB = DE, ∠A = ∠D, ∠B = ∠E. The angle in (2) is the angle at the vertex shared by the two equal sides, and the angles in (3) are the angles at both ends of the equal side.",
+          "When two pairs of angles and one pair of sides not between them are equal (for example, CA = FD, ∠B = ∠E, ∠C = ∠F), the angle sum also gives ∠A = ∠D, so you can use (3) with CA and the angles at both of its ends.",
+          "Common mistake: the angle in (2) must be the angle enclosed by the two equal sides. Even if BC = EF and CA = FD come with ∠A = ∠D, ∠A is not the angle between BC and CA, so (2) cannot be used."
+        ],
+        "figures": [
+          {
+            "caption": "Two triangles with equal marks on side BC, side CA, and the angle between them, ∠C. They fit condition (2), so they are congruent.",
+            "shape": "congruence-condition",
+            "numbers": "0, 1, 1, 0, 0, 1"
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "When congruence cannot be concluded",
+        "fold": null,
+        "paragraphs": [
+          "As in the earlier example, two pairs of sides with an angle not between them, or three pairs of angles alone, do not fix a triangle in one way."
+        ],
+        "after": [
+          "The two triangles have the same lengths CA and BC and the same size of ∠A, but the lengths of AB differ, about 9.9 and about 3.9, so they are not congruent.",
+          "Going further: using square roots, which you learn in Junior high 3, these two lengths can be written exactly as $4\\sqrt{3}+3$ and $4\\sqrt{3}-3$.",
+          "Triangles with all three pairs of angles equal may have the same shape but different sizes. Even if both are equilateral triangles, one with side 3 cm and one with side 5 cm are not congruent.",
+          "Common mistake: when you hear that two pairs of sides and one pair of angles are equal, always check whether the angle is between the two sides. If it is not, you cannot say the triangles are congruent."
+        ],
+        "figures": [
+          {
+            "caption": "Triangles with CA = 8, ∠A = $30^\\circ$, and BC = 5. The line from A in the $30^\\circ$ direction and the circle of radius 5 centered at C (dotted) meet at two points B and B′, giving two triangles, △ABC and △AB′C. The lines are drawn as extensions of the sides (the grid marks only show approximate positions).",
+            "graph": {
+              "view": {
+                "x": [
+                  0.5,
+                  11
+                ],
+                "y": [
+                  0.3,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "1"
+                },
+                {
+                  "y": "1 + (x - 1)/sqrt(3)"
+                },
+                {
+                  "implicit": "(x - 9)^2 + (y - 1)^2 = 25",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "A",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 9,
+                  "y": 1,
+                  "label": "C",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 9.598076211353316,
+                  "y": 5.964101615137754,
+                  "label": "B",
+                  "on": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "x": 4.401923788646684,
+                  "y": 2.9641016151377544,
+                  "label": "B′",
+                  "on": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proofs using the congruence conditions",
+        "fold": null,
+        "paragraphs": [
+          "The congruence conditions serve as reasons for proving properties of figures. In \"if ○○, then △△,\" the ○○ part is called the hypothesis and the △△ part the conclusion; a proof starts from the hypothesis and derives the conclusion, using facts already known to be true (vertical angles are equal, alternate interior angles of parallel lines are equal, and so on) as reasons.",
+          "When you want to show that sides or angles are equal, find two triangles that contain them, show the triangles are congruent with a congruence condition, and use \"corresponding sides (angles) of congruent figures are equal\" as the reason."
+        ],
+        "after": [
+          "The order to write it in is: (1) state which two triangles you are comparing, (2) list three equal sides or angles, each with its reason, (3) state the congruence condition you used and conclude that the triangles are congruent, and (4) state that the corresponding sides or angles are equal. Example 2 follows this form."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In △ABC and △DEF, CA = FD, ∠A = ∠D, and ∠C = ∠F. Can we say the two triangles are congruent? If so, give the congruence condition.",
+        "steps": [
+          "What is equal is one pair of sides, CA = FD, and two pairs of angles.",
+          "The ends of side CA are C and A, and the angles known to be equal, ∠C and ∠A, are exactly the angles at both ends.",
+          "Therefore, one pair of sides and the angles at both ends of it are equal."
+        ],
+        "answer": "Yes, they are congruent (one pair of sides and the angles at both ends are equal). △ABC ≡ △DEF"
+      },
+      {
+        "prompt": "Segments AB and CD cross at point O, with OA = OB and OC = OD. Prove that AC = BD.",
+        "steps": [
+          "Consider △OAC and △OBD.",
+          "By the hypothesis, OA = OB …(1) and OC = OD …(2).",
+          "Vertical angles are equal, so ∠AOC = ∠BOD …(3).",
+          "By (1), (2), and (3), two pairs of sides and the included angle are equal, so △OAC ≡ △OBD.",
+          "Corresponding sides of congruent figures are equal, so AC = BD."
+        ],
+        "answer": "△OAC ≡ △OBD (two pairs of sides and the included angle), so AC = BD.",
+        "figure": {
+          "caption": "Segments AB and CD crossing at O, the midpoint of each. Lines AC and BD are also drawn (the grid marks only show approximate positions).",
+          "graph": {
+            "view": {
+              "x": [
+                0.5,
+                9.5
+              ],
+              "y": [
+                0.5,
+                7.5
+              ]
+            },
+            "curves": [
+              {
+                "y": "4 + (x - 5)/2"
+              },
+              {
+                "y": "4 - 1.5*(x - 5)"
+              },
+              {
+                "y": "2 + 2.5*(x - 1)"
+              },
+              {
+                "y": "6 + 2.5*(x - 9)"
+              }
+            ],
+            "points": [
+              {
+                "x": 1,
+                "y": 2,
+                "label": "A",
+                "on": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "x": 9,
+                "y": 6,
+                "label": "B",
+                "on": [
+                  0,
+                  3
+                ]
+              },
+              {
+                "x": 3,
+                "y": 7,
+                "label": "C",
+                "on": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "x": 7,
+                "y": 1,
+                "label": "D",
+                "on": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "x": 5,
+                "y": 4,
+                "label": "O",
+                "on": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "In △ABC and △DEF, AB = DE, ∠A = ∠D, and ∠C = ∠F. Can we say the two triangles are congruent?",
+        "steps": [
+          "The ends of side AB are A and B, but the angles known to be equal are ∠A and ∠C, so as it stands this is not in the form of (3).",
+          "The interior angles of a triangle add up to $180^\\circ$, so ∠B = $180^\\circ$ − ∠A − ∠C and ∠E = $180^\\circ$ − ∠D − ∠F, which gives ∠B = ∠E.",
+          "Now we have AB = DE and the angles at both of its ends, ∠A = ∠D and ∠B = ∠E, so one pair of sides and the angles at both ends are equal."
+        ],
+        "answer": "Yes, they are congruent (once ∠B = ∠E is derived, one pair of sides and the angles at both ends are equal)."
+      }
+    ],
+    "summary": [
+      "Congruent figures have all corresponding sides and angles equal, and with the symbol ≡, corresponding vertices are written in the same order.",
+      "The congruence conditions for triangles are these three: all three pairs of sides are equal; two pairs of sides and the included angle are equal; one pair of sides and the angles at both ends are equal.",
+      "Two sides and an angle not between them, or three angles alone, do not show congruence. In a proof, write the triangles being compared, three equalities with their reasons, the congruence condition, and the conclusion, in that order."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "congruence/triangles": {
+    "hook": {
+      "title": "Do the left and right legs of a stepladder make the same angle with the floor?",
+      "lead": [
+        "When you open a stepladder and stand it on the floor, the left and right legs are the same length, so seen from the side they form a triangle with two equal sides (an isosceles triangle). The angles the left and right legs make with the floor are then always equal.",
+        "\"If two sides are equal, the two angles at the bottom are also equal.\" We prove this seemingly obvious property with the congruence conditions for triangles. We then go on to the converse, \"if two angles are equal, the two sides are also equal,\" and to congruence conditions that apply only to right triangles."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Names of the parts of an isosceles triangle",
+        "paragraphs": [
+          "A triangle with two equal sides is called an isosceles triangle. In isosceles triangle ABC with AB = AC, ∠A, which is enclosed by the two equal sides, is called the vertex angle, the remaining side BC is called the base, and the angles at both ends of the base, ∠B and ∠C, are called the base angles.",
+          "A base angle does not mean \"an angle at the bottom\"; it means an angle at an end of the base. Even if the figure is turned, look at which two sides are equal to decide the vertex angle and the base angles."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In isosceles triangle PQR with PQ = PR, which two angles are the base angles?",
+          "choices": [
+            "∠P and ∠Q",
+            "∠Q and ∠R",
+            "∠P and ∠R"
+          ],
+          "answer": "∠Q and ∠R",
+          "why": "∠P, enclosed by the two equal sides PQ and PR, is the vertex angle, and ∠Q and ∠R, at both ends of the base QR, are the base angles."
+        }
+      },
+      {
+        "heading": "Showing the base angles are equal with congruence",
+        "paragraphs": [
+          "In isosceles triangle ABC with AB = AC, draw the bisector of ∠A and let D be where it meets BC. In △ABD and △ACD, AB = AC (hypothesis), ∠BAD = ∠CAD (because AD is the bisector), and AD is shared.",
+          "Two pairs of sides and the included angle are equal, so △ABD ≡ △ACD, and corresponding angles are equal, so ∠B = ∠C. Among statements shown to be true by proof in this way, the important ones are called theorems."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which congruence condition was used in this proof?",
+          "choices": [
+            "Two pairs of sides and the included angle are equal",
+            "All three pairs of sides are equal",
+            "One pair of sides and the angles at both ends are equal"
+          ],
+          "answer": "Two pairs of sides and the included angle are equal",
+          "why": "AB = AC, AD is shared, and the angles between them, ∠BAD = ∠CAD, are equal, so it is two pairs of sides and the included angle."
+        }
+      },
+      {
+        "heading": "Calculating the vertex angle and the base angles",
+        "paragraphs": [
+          "The interior angles of a triangle add up to $180^\\circ$, and the two base angles of an isosceles triangle are equal, so if the vertex angle is $a$ and each base angle is $x$, then $a+2x=180^\\circ$.",
+          "If the vertex angle is $52^\\circ$, each base angle is $(180^\\circ-52^\\circ)\\div2=64^\\circ$. If each base angle is $72^\\circ$, the vertex angle is $180^\\circ-72^\\circ\\times2=36^\\circ$. In either calculation, remember that there are two base angles."
+        ],
+        "figures": [
+          {
+            "caption": "An isosceles triangle with AB = AC and a vertex angle of $52^\\circ$. Each base angle $x$ is $(180^\\circ-52^\\circ)\\div2=64^\\circ$.",
+            "shape": "isosceles-base",
+            "numbers": "52"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "An isosceles triangle has a vertex angle of $96^\\circ$. How many degrees is each base angle?",
+          "choices": null,
+          "answer": "42",
+          "why": "$(180^\\circ-96^\\circ)\\div2=84^\\circ\\div2=42^\\circ$."
+        }
+      },
+      {
+        "heading": "If two angles are equal, it is an isosceles triangle",
+        "paragraphs": [
+          "The reverse also holds. In △ABC, let ∠B = ∠C, and let D be where the bisector of ∠A meets BC. In △ABD and △ACD, ∠BAD = ∠CAD and ∠B = ∠C, so the angle sum of a triangle gives ∠ADB = ∠ADC.",
+          "AD is shared, so one pair of sides, AD, and the angles at both ends are equal, giving △ABD ≡ △ACD, and therefore AB = AC. A triangle with two equal angles is an isosceles triangle in which the sides opposite those two angles are equal."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In △ABC, ∠B = ∠C = $58^\\circ$. Which two sides are equal in length?",
+          "choices": [
+            "AB and BC",
+            "BC and CA",
+            "AB and AC"
+          ],
+          "answer": "AB and AC",
+          "why": "The side opposite ∠B is AC, and the side opposite ∠C is AB, so AB = AC."
+        }
+      },
+      {
+        "heading": "Right triangles have two more congruence conditions",
+        "paragraphs": [
+          "In a right triangle, the side opposite the right angle is called the hypotenuse. Two right triangles are congruent when their hypotenuses and one acute angle are equal, or when their hypotenuses and one other side are equal.",
+          "In both cases, we already know the right angles are equal, so two more pieces of information fix the shape. However, the condition requires that the equal side be the hypotenuse. We prove why in section 4 of the precise layer, using a property of isosceles triangles."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In right triangles ABC and DEF with ∠C = ∠F = 90°, AB = DE and BC = EF. Which congruence condition can be used?",
+          "choices": [
+            "The hypotenuse and one acute angle are equal",
+            "The hypotenuse and one other side are equal",
+            "Two pairs of sides and the included angle are equal"
+          ],
+          "answer": "The hypotenuse and one other side are equal",
+          "why": "AB and DE are the hypotenuses opposite the right angles, and BC = EF is the other side. The only equal angles are the right angles, and they are not the angle between AB and BC."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions and theorems: properties of isosceles triangles",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"a triangle with two equal sides\" is the definition of an isosceles triangle. A definition states clearly what a word means. An important statement derived by proof from definitions and facts already known to be true is called a theorem.",
+          "The following two theorems hold for isosceles triangles."
+        ],
+        "formulas": [
+          "\\mathrm{AB}=\\mathrm{AC}\\ \\Longrightarrow\\ \\angle\\mathrm{B}=\\angle\\mathrm{C}",
+          "\\text{The bisector of the vertex angle is the perpendicular bisector of the base}"
+        ],
+        "after": [
+          "Derivation: from △ABD ≡ △ACD earlier, corresponding sides give BD = CD, and corresponding angles give ∠ADB = ∠ADC. ∠ADB + ∠ADC = $180^\\circ$ (a straight line), so both are $90^\\circ$, and AD ⊥ BC.",
+          "A triangle whose three sides are all equal is called an equilateral triangle. Any two sides of an equilateral triangle make it an isosceles triangle, so its three angles are all equal, each $180^\\circ\\div3=60^\\circ$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for an isosceles triangle, and converses",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"if two angles are equal, it is an isosceles triangle\" is the converse of the base angle theorem. The statement obtained by swapping the hypothesis and the conclusion of \"if ○○, then △△\" is called the converse of the original statement."
+        ],
+        "formulas": [
+          "\\angle\\mathrm{B}=\\angle\\mathrm{C}\\ \\Longrightarrow\\ \\mathrm{AB}=\\mathrm{AC}"
+        ],
+        "after": [
+          "For isosceles triangles, both the base angle theorem and its converse hold, so \"two sides are equal\" and \"two angles are equal\" are two ways of saying the same thing. In the same way, a triangle with three equal angles is an equilateral triangle.",
+          "Common mistake: even if a statement is true, its converse is not necessarily true. \"If two triangles are congruent, their areas are equal\" is true, but the converse, \"if their areas are equal, they are congruent,\" is not. A right triangle whose two sides forming the right angle are 3 cm and 4 cm and one whose sides are 2 cm and 6 cm both have an area of 6 cm², but the sides forming the right angle have different lengths, so they are not congruent.",
+          "Common mistake: what ∠B = ∠C makes equal are AC and AB, the sides opposite those angles. It does not make them equal to BC."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Calculating angles",
+        "fold": null,
+        "paragraphs": [
+          "The earlier calculations combine the angle sum of a triangle with the base angle theorem. If the vertex angle is ∠A and the base angles are ∠B = ∠C, we get the following."
+        ],
+        "formulas": [
+          "\\angle\\mathrm{A}+2\\angle\\mathrm{B}=180^\\circ",
+          "\\angle\\mathrm{B}=\\frac{180^\\circ-\\angle\\mathrm{A}}{2},\\qquad \\angle\\mathrm{A}=180^\\circ-2\\angle\\mathrm{B}"
+        ],
+        "after": [
+          "Whether the vertex angle is obtuse or right, the two base angles add up to less than $180^\\circ$, so each base angle is always an acute angle less than $90^\\circ$.",
+          "Common mistake: do not stop at $180^\\circ-54^\\circ=126^\\circ$ from a vertex angle of $54^\\circ$ and call that the base angle. $126^\\circ$ is the sum of the two base angles; each base angle is $63^\\circ$.",
+          "Common mistake: when finding the vertex angle from a base angle of $64^\\circ$, do not subtract only one, as in $180^\\circ-64^\\circ=116^\\circ$. There are two base angles, so the vertex angle is $180^\\circ-128^\\circ=52^\\circ$."
+        ],
+        "figures": [
+          {
+            "caption": "An isosceles triangle with AB = AC and base angles of $72^\\circ$. The vertex angle $x$ is $180^\\circ-72^\\circ\\times2=36^\\circ$.",
+            "shape": "isosceles-apex",
+            "numbers": "72"
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Congruence conditions for right triangles",
+        "fold": null,
+        "paragraphs": [
+          "The two conditions from earlier are, precisely, as follows. Two right triangles are congruent if either of the following holds."
+        ],
+        "formulas": [
+          "\\text{(1) The hypotenuses and one acute angle are equal}",
+          "\\text{(2) The hypotenuses and one other side are equal}"
+        ],
+        "after": [
+          "Derivation: (1) Let ∠C = ∠F = $90^\\circ$, AB = DE, and ∠A = ∠D. Since ∠B = $90^\\circ$ − ∠A and ∠E = $90^\\circ$ − ∠D, ∠B = ∠E, so the hypotenuses AB = DE and the angles at both ends are equal, and △ABC ≡ △DEF.",
+          "Derivation: (2) Let ∠C = ∠F = $90^\\circ$, AB = DE, and AC = DF. Since AC = DF, you can flip △DEF over and place side DF on side AC (D on A, F on C) so that E lands on the opposite side from B. Call the point where E lands E′. ∠ACB + ∠ACE′ = $90^\\circ+90^\\circ=180^\\circ$, so B, C, E′ lie on a straight line, and AE′ = DE = AB, so △ABE′ is an isosceles triangle with AB = AE′. By the base angle theorem, ∠B = ∠E′, and the hypotenuses and one acute angle are equal, so by (1) △ABC ≡ △AE′C, that is, △ABC ≡ △DEF.",
+          "Common mistake: in the congruence conditions for right triangles, the equal side must be the hypotenuse. When the two sides forming the right angle are equal, use two pairs of sides and the included angle (the right angle) instead of this condition to show congruence."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In isosceles triangle ABC with AB = AC, the vertex angle ∠A is $46^\\circ$. Find each base angle $x$.",
+        "steps": [
+          "The two base angles are equal, so the angle sum gives $2x+46=180$.",
+          "$2x=134$.",
+          "$x=67$."
+        ],
+        "answer": "$x=67^\\circ$",
+        "figure": {
+          "caption": "An isosceles triangle with AB = AC and a vertex angle of $46^\\circ$. Let each base angle be $x$.",
+          "shape": "isosceles-base",
+          "numbers": "46"
+        }
+      },
+      {
+        "prompt": "In isosceles triangle ABC with AB = AC, take points D and E on the base BC so that BD = CE. Prove that AD = AE.",
+        "steps": [
+          "Consider △ABD and △ACE.",
+          "By the hypothesis, AB = AC …(1) and BD = CE …(2).",
+          "The base angles of an isosceles triangle are equal, so ∠ABD = ∠ACE …(3).",
+          "By (1), (2), and (3), two pairs of sides and the included angle are equal, so △ABD ≡ △ACE.",
+          "Corresponding sides of congruent figures are equal, so AD = AE."
+        ],
+        "answer": "△ABD ≡ △ACE (two pairs of sides and the included angle), so AD = AE.",
+        "figure": {
+          "caption": "Isosceles triangle ABC with AB = AC, and points D and E on the base BC with BD = CE. Sides and segments are drawn extended as lines (the grid marks only show approximate positions).",
+          "graph": {
+            "view": {
+              "x": [
+                0.5,
+                9.5
+              ],
+              "y": [
+                0.5,
+                6.5
+              ]
+            },
+            "curves": [
+              {
+                "y": "1"
+              },
+              {
+                "implicit": "(y - 1 - 5/4*(x - 1))*(y - 1 + 5/4*(x - 9)) = 0"
+              },
+              {
+                "implicit": "(y - 1 - 5/2*(x - 3))*(y - 1 + 5/2*(x - 7)) = 0"
+              }
+            ],
+            "points": [
+              {
+                "x": 5,
+                "y": 6,
+                "label": "A",
+                "on": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "x": 1,
+                "y": 1,
+                "label": "B",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 9,
+                "y": 1,
+                "label": "C",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 3,
+                "y": 1,
+                "label": "D",
+                "on": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "x": 7,
+                "y": 1,
+                "label": "E",
+                "on": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "From a point P on the bisector of ∠XOY, draw perpendiculars PA and PB to the sides OX and OY. Prove that PA = PB.",
+        "steps": [
+          "Consider △POA and △POB.",
+          "∠PAO = ∠PBO = $90^\\circ$, so both are right triangles, and the hypotenuse OP is shared …(1).",
+          "OP is the bisector of ∠XOY, so ∠POA = ∠POB …(2).",
+          "By (1) and (2), the hypotenuses and one acute angle of the right triangles are equal, so △POA ≡ △POB.",
+          "Corresponding sides of congruent figures are equal, so PA = PB."
+        ],
+        "answer": "△POA ≡ △POB (hypotenuse and one acute angle of right triangles), so PA = PB."
+      }
+    ],
+    "summary": [
+      "The base angles of an isosceles triangle are equal (a theorem), and conversely, a triangle with two equal angles is an isosceles triangle. The bisector of the vertex angle is the perpendicular bisector of the base.",
+      "If the vertex angle is $a$ and each base angle is $x$, then $a+2x=180^\\circ$, so each base angle is $(180^\\circ-a)\\div2$ and the vertex angle is $180^\\circ-2x$.",
+      "Right triangles are congruent if their hypotenuses and one acute angle are equal, or their hypotenuses and one other side are equal. Check that the equal side is the hypotenuse."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "congruence/parallelogram": {
+    "hook": {
+      "title": "Why do the bars stay parallel when you join bars of matching lengths?",
+      "lead": [
+        "Take two 30 cm bars and two 50 cm bars and join them with hinges that let the angles move freely, so that opposite bars have the same length. Even if you push the frame out of shape, the opposite bars always stay parallel, as long as it does not collapse into a straight line. Folding gates and expandable clothes racks also use this mechanism.",
+        "Why does \"opposite sides are equal\" alone guarantee that they are \"parallel\"? We check the properties of parallelograms and the conditions for a quadrilateral to be a parallelogram one by one, using congruent triangles."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Parallelograms, and opposite sides and angles",
+        "paragraphs": [
+          "A quadrilateral with both pairs of opposite sides parallel is called a parallelogram. Quadrilateral ABCD is read by going around the vertices in the order A, B, C, D.",
+          "Sides facing each other are called opposite sides, and angles facing each other are called opposite angles. In quadrilateral ABCD, the opposite sides are AB and DC, and AD and BC; the opposite angles are ∠A and ∠C, and ∠B and ∠D."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In quadrilateral ABCD, which side is opposite side AD?",
+          "choices": [
+            "AB",
+            "BC",
+            "CD"
+          ],
+          "answer": "BC",
+          "why": "We go around A → B → C → D, so the side facing AD is BC. AB and CD are the sides next to AD."
+        }
+      },
+      {
+        "heading": "Split it in two with a diagonal and find congruent triangles",
+        "paragraphs": [
+          "Draw diagonal AC in parallelogram ABCD to split it into △ABC and △CDA. From AB ∥ DC, alternate interior angles give ∠BAC = ∠DCA; from AD ∥ BC, alternate interior angles give ∠BCA = ∠DAC; and AC is shared.",
+          "One pair of sides and the angles at both ends are equal, so △ABC ≡ △CDA. This tells us AB = CD, BC = DA, and ∠B = ∠D. Splitting it with diagonal BD shows ∠A = ∠C in the same way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In parallelogram ABCD, AB = 9 cm. How many cm is CD?",
+          "choices": null,
+          "answer": "9",
+          "why": "Both pairs of opposite sides of a parallelogram are equal, so CD = AB = 9 cm."
+        }
+      },
+      {
+        "heading": "Neighboring angles add up to 180°",
+        "paragraphs": [
+          "AD ∥ BC, and side AB is a line crossing these two parallel lines. ∠A and ∠B are angles between the two parallel lines on the same side of AB (same-side interior angles), so they add up to $180^\\circ$.",
+          "If ∠A = $64^\\circ$, the neighboring ∠B is $180^\\circ-64^\\circ=116^\\circ$, and the opposite ∠C equals ∠A, $64^\\circ$. Once you know one angle, all four angles are fixed."
+        ],
+        "figures": [
+          {
+            "caption": "In parallelogram ABCD, ∠A = $64^\\circ$. If the neighboring ∠B is $x$, then $x=180^\\circ-64^\\circ=116^\\circ$.",
+            "shape": "parallelogram-angle",
+            "numbers": "64"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In parallelogram ABCD, ∠B = $123^\\circ$. How many degrees is ∠A?",
+          "choices": null,
+          "answer": "57",
+          "why": "∠A and ∠B are neighboring angles, so ∠A = $180^\\circ-123^\\circ=57^\\circ$."
+        }
+      },
+      {
+        "heading": "The diagonals cross at each other's middle",
+        "paragraphs": [
+          "Let O be where diagonals AC and BD cross. In △OAB and △OCD, AB = CD (opposite sides), and ∠OAB = ∠OCD and ∠OBA = ∠ODC (both alternate interior angles with AB ∥ DC), so one pair of sides and the angles at both ends are equal, and △OAB ≡ △OCD.",
+          "Therefore AO = CO and BO = DO, and the two diagonals cross at their midpoints. If diagonal AC is 14 cm, AO is half of it, 7 cm."
+        ],
+        "figures": [
+          {
+            "caption": "Let O be where the diagonals of parallelogram ABCD cross. The number is the whole length of diagonal AC, 14 cm; if AO is $x$, then $x=14\\div2=7$ cm.",
+            "shape": "parallelogram-half",
+            "numbers": "14"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Let O be where the diagonals of parallelogram ABCD cross. If BD = 10 cm, how many cm is OB?",
+          "choices": null,
+          "answer": "5",
+          "why": "The diagonals cross at each other's midpoints, so OB = BD ÷ 2 = 5 cm."
+        }
+      },
+      {
+        "heading": "Conditions for a quadrilateral to be a parallelogram",
+        "paragraphs": [
+          "Going the other way from what we have done so far, when you want to decide \"is this quadrilateral a parallelogram?\", there are 5 conditions you can use instead of checking for parallel sides directly. The bar frame at the start satisfies one of them, \"both pairs of opposite sides are equal,\" so however you push it out of shape, it is a parallelogram, as long as it does not collapse into a straight line or have bars cross each other.",
+          "However, part of a condition alone does not decide it. For example, quadrilaterals with \"one pair of opposite sides parallel and the other pair of opposite sides equal\" include isosceles trapezoids, which are not parallelograms."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In quadrilateral ABCD, which of the following does not guarantee that it is a parallelogram?",
+          "choices": [
+            "AB = DC, AD = BC",
+            "AB ∥ DC, AD = BC",
+            "AB ∥ DC, AB = DC"
+          ],
+          "answer": "AB ∥ DC, AD = BC",
+          "why": "The parallel sides and the equal sides are different pairs, so an isosceles trapezoid also satisfies this condition. The first one is the condition that both pairs of opposite sides are equal, and the third is the condition that one pair of opposite sides is parallel and equal in length."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and properties",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"both pairs of opposite sides are parallel\" is, precisely, the definition of a parallelogram. For parallelogram ABCD, the following three properties (theorems) hold. Let O be where the diagonals cross."
+        ],
+        "formulas": [
+          "\\mathrm{AB}=\\mathrm{DC},\\quad \\mathrm{AD}=\\mathrm{BC}",
+          "\\angle\\mathrm{A}=\\angle\\mathrm{C},\\quad \\angle\\mathrm{B}=\\angle\\mathrm{D}",
+          "\\mathrm{AO}=\\mathrm{CO},\\quad \\mathrm{BO}=\\mathrm{DO}"
+        ],
+        "after": [
+          "The first is the property that both pairs of opposite sides are equal, the second that both pairs of opposite angles are equal, and the third that the diagonals cross at their midpoints.",
+          "Derivation: ∠A = ∠C can be shown by adding the angles split by diagonal AC. From the corresponding angles of △ABC ≡ △CDA, ∠BAC = ∠DCA and ∠DAC = ∠BCA, so ∠A = ∠BAC + ∠DAC = ∠DCA + ∠BCA = ∠C.",
+          "Common mistake: the fact that the diagonals bisect each other does not mean that the two diagonals AC and BD have equal lengths. The diagonals are equal in length only in special cases such as a rectangle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for a quadrilateral to be a parallelogram",
+        "fold": null,
+        "paragraphs": [
+          "The five conditions from earlier are, precisely, as follows. A quadrilateral is a parallelogram if any one of the following holds. (1) is the definition itself, and (2) to (4) are the converses of the properties."
+        ],
+        "formulas": [
+          "\\text{(1) Both pairs of opposite sides are parallel}",
+          "\\text{(2) Both pairs of opposite sides are equal}",
+          "\\text{(3) Both pairs of opposite angles are equal}",
+          "\\text{(4) The diagonals cross at their midpoints}",
+          "\\text{(5) One pair of opposite sides is parallel and equal in length}"
+        ],
+        "after": [
+          "Common mistake: in (5), the parallel sides and the sides of equal length must be the same pair. A quadrilateral with AD ∥ BC and AB = DC may be an isosceles trapezoid, so it is not necessarily a parallelogram.",
+          "Common mistake: \"one pair of opposite sides is equal\" alone, or \"one pair of opposite angles is equal\" alone, does not decide it. Every condition needs both pairs, or, as in (5), parallel and equal length for the same pair."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proving the conditions are correct",
+        "fold": "derivation",
+        "paragraphs": [
+          "Conditions (2) to (5) from earlier are each proved by forming congruent triangles and deriving parallel sides from equal alternate interior angles or corresponding angles. Let O be where the diagonals of quadrilateral ABCD cross."
+        ],
+        "formulas": [
+          "\\angle\\mathrm{BAC}=\\angle\\mathrm{DCA}\\ (\\text{alternate interior angles})\\ \\Longrightarrow\\ \\mathrm{AB}\\parallel\\mathrm{DC}"
+        ],
+        "after": [
+          "Proof of (2): when AB = CD and BC = DA, △ABC and △CDA share AC, so all three pairs of sides are equal and the triangles are congruent. Therefore ∠BAC = ∠DCA, and since alternate interior angles are equal, AB ∥ DC; from ∠BCA = ∠DAC, AD ∥ BC.",
+          "Proof of (3): when ∠A = ∠C and ∠B = ∠D, the angle sum of a quadrilateral, $360^\\circ$, gives ∠A + ∠B = $180^\\circ$. Let E be a point on side AB extended beyond B; then ∠CBE = $180^\\circ$ − ∠B = ∠A, and since corresponding angles are equal, AD ∥ BC. From ∠A + ∠D = $180^\\circ$, AB ∥ DC in the same way.",
+          "Proof of (4): when AO = CO and BO = DO, the vertical angles ∠AOB = ∠COD, so two pairs of sides and the included angle are equal, and △OAB ≡ △OCD. Therefore ∠OAB = ∠OCD, and since alternate interior angles are equal, AB ∥ DC. From △OAD ≡ △OCB, AD ∥ BC in the same way.",
+          "Proof of (5): when AD ∥ BC and AD = BC, in △ABC and △CDA, BC = DA, the alternate interior angles ∠BCA = ∠DAC, and AC is shared, so two pairs of sides and the included angle are equal and the triangles are congruent. Therefore ∠BAC = ∠DCA, and since alternate interior angles are equal, AB ∥ DC."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Calculating sides, angles, and diagonals",
+        "fold": null,
+        "paragraphs": [
+          "The earlier calculations combine the properties with the fact that interior angles on the same side between parallel lines add up to $180^\\circ$. Let the two neighboring sides be $a$ and $b$, and let O be where the diagonals cross."
+        ],
+        "formulas": [
+          "\\angle\\mathrm{A}+\\angle\\mathrm{B}=180^\\circ",
+          "\\text{perimeter}=2(a+b)",
+          "\\mathrm{AO}=\\frac{\\mathrm{AC}}{2}"
+        ],
+        "after": [
+          "Common mistake: when ∠A = $58^\\circ$, the neighboring ∠B is $180^\\circ-58^\\circ=122^\\circ$, not $58^\\circ$. The angle that is equal is the opposite ∠C.",
+          "Common mistake: if the two neighboring sides are 7 cm and 9 cm, the perimeter is 2 × (7 + 9) = 32 cm. 7 × 9 = 63 is not the area either (the area needs the height), and it has nothing to do with the perimeter."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rectangles, rhombuses, and squares",
+        "fold": "advanced",
+        "paragraphs": [
+          "A quadrilateral whose four angles are all equal is called a rectangle, one whose four sides are all equal is called a rhombus, and one whose four angles and four sides are all equal is called a square. Each has both pairs of opposite angles equal or both pairs of opposite sides equal, so each is a special case of a parallelogram."
+        ],
+        "after": [
+          "The diagonals of a rectangle are equal in length, and the diagonals of a rhombus cross at right angles. The diagonals of a square are equal in length and also cross at right angles. All of these are parallelograms, so their diagonals still cross at their midpoints."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In parallelogram ABCD, ∠A is twice as large as ∠B. Find the sizes of ∠B and ∠A.",
+        "steps": [
+          "If ∠B = $x^\\circ$, then ∠A = $2x^\\circ$, and neighboring angles add up to $180^\\circ$, so $2x+x=180$.",
+          "From $3x=180$, $x=60$.",
+          "∠A = $2\\times60^\\circ=120^\\circ$."
+        ],
+        "answer": "∠B = $60^\\circ$, ∠A = $120^\\circ$"
+      },
+      {
+        "prompt": "In parallelogram ABCD, diagonal AC = 16 cm, diagonal BD = 10 cm, and side AB = 7 cm. If O is where the diagonals cross, find the perimeter of △OAB.",
+        "steps": [
+          "The diagonals cross at their midpoints, so OA = 16 ÷ 2 = 8 cm.",
+          "In the same way, OB = 10 ÷ 2 = 5 cm.",
+          "The perimeter is OA + OB + AB = 8 + 5 + 7 = 20 cm."
+        ],
+        "answer": "20 cm",
+        "figure": {
+          "caption": "Parallelogram ABCD. The number is the whole length of diagonal AC, 16 cm. OA is half of it, 8 cm.",
+          "shape": "parallelogram-half",
+          "numbers": "16"
+        }
+      },
+      {
+        "prompt": "Let O be where the diagonals of parallelogram ABCD cross. On diagonal BD, take point E between B and O and point F between O and D so that BE = DF. Prove that quadrilateral AECF is a parallelogram.",
+        "steps": [
+          "The diagonals of a parallelogram cross at their midpoints, so AO = CO …(1) and BO = DO …(2).",
+          "By the hypothesis, BE = DF …(3).",
+          "By (2) and (3), EO = BO − BE = DO − DF = FO …(4).",
+          "The diagonals of quadrilateral AECF are AC and EF, and by (1) and (4) they cross at O, the midpoint of each.",
+          "The diagonals cross at their midpoints, so quadrilateral AECF is a parallelogram."
+        ],
+        "answer": "Since AO = CO and EO = FO, the diagonals AC and EF cross at their midpoints, so quadrilateral AECF is a parallelogram."
+      }
+    ],
+    "summary": [
+      "In a parallelogram (both pairs of opposite sides parallel), both pairs of opposite sides and both pairs of opposite angles are equal, and the diagonals cross at their midpoints.",
+      "Neighboring angles add up to $180^\\circ$, the perimeter is $2(a+b)$, and the distance from a vertex to where the diagonals cross is half the diagonal.",
+      "There are five conditions for a quadrilateral to be a parallelogram; (5), \"one pair of opposite sides is parallel and equal in length,\" requires parallel and equal length for the same pair."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

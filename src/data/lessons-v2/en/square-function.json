@@ -1,0 +1,791 @@
+{
+  "square-function/graph": {
+    "hook": {
+      "title": "When you drop a ball, how many times as far has it fallen after 2 seconds as after 1 second?",
+      "lead": [
+        "If we ignore air resistance, the distance $y$ m that a ball falls in $x$ seconds after it is dropped is given approximately by $y=4.9x^2$. After 1 second it is 4.9 m, after 2 seconds it is 19.6 m, and after 3 seconds it is 44.1 m.",
+        "When the time doubles, the distance becomes 4 times as far, and when the time triples, it becomes 9 times as far, so it increases differently from direct proportion. On this page, we'll look at the features of the table and graph of the function $y=ax^2$, what the sign and size of $a$ mean, and how to read the equation from a graph."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "y is proportional to the square of x",
+        "paragraphs": [
+          "For $y=4.9x^2$, when $x$ doubles from 1 to 2, $x^2$ goes from 1 to 4, so $y$ also becomes 4 times as large. If $x$ triples, $x^2$ becomes 9 times as large, so $y$ also becomes 9 times as large.",
+          "When it can be written in the form $y=ax^2$ ($a$ is a nonzero constant), we say that $y$ is proportional to the square of $x$, and we call $a$ the constant of proportionality. For every pair with $x\\neq0$, $\\frac{y}{x^2}$ equals $a$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=3x^2$, when the value of $x$ becomes 4 times as large, how many times as large does the value of $y$ become?",
+          "choices": null,
+          "answer": "16",
+          "why": "When $x$ becomes 4 times as large, $x^2$ becomes $4^2=16$ times as large, so $y$ also becomes 16 times as large."
+        }
+      },
+      {
+        "heading": "The graph is a parabola, symmetric about the y-axis",
+        "paragraphs": [
+          "If you make a table for $y=3x^2$, then $y=12,\\,3,\\,0,\\,3,\\,12$ when $x=-2,\\,-1,\\,0,\\,1,\\,2$. Since $(-x)^2=x^2$, 2 points whose $x$-values differ only in sign are at the same height.",
+          "If you plot the points and connect them smoothly, you get a curve like the one in this figure. This curve is called a parabola, and it is symmetric about the $y$-axis. The line of symmetry is called the axis of the parabola, and the point where the axis meets the parabola is called the vertex. The vertex of $y=ax^2$ is the origin."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=3x^2$ (a parabola). The points $(-1,\\,3)$ and $(1,\\,3)$, and $(-2,\\,12)$ and $(2,\\,12)$, are at the same height, and the graph is symmetric about the $y$-axis. The vertex is the origin.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -1,
+                  14
+                ]
+              },
+              "curves": [
+                {
+                  "y": "3*x^2",
+                  "label": "y = 3x²",
+                  "labelAt": 1.6
+                }
+              ],
+              "points": [
+                {
+                  "x": -2,
+                  "y": 12,
+                  "label": "(−2, 12)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 3,
+                  "label": "(−1, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": "(1, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 12,
+                  "label": "(2, 12)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=3x^2$, what is the value of $y$ when $x=-3$?",
+          "choices": null,
+          "answer": "27",
+          "why": "$(-3)^2=9$, so $y=3\\times9=27$. It is the same value as when $x=3$."
+        }
+      },
+      {
+        "heading": "If a > 0 it opens upward, and if a < 0 it opens downward",
+        "paragraphs": [
+          "$x^2$ is 0 or greater, so if $a>0$, then $y=ax^2\\ge0$, and the graph opens upward from the origin. If $a<0$, then $y\\le0$, and it opens downward.",
+          "$y=3x^2$ and $y=-3x^2$ differ only in the sign of $y$ for the same $x$, so their graphs are symmetric about the $x$-axis. When $a>0$, $y$ decreases as $x$ increases in the range $x<0$, and increases in the range $x>0$ (if $a<0$, it is the other way around)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which statement about the value of $y$ for $y=-3x^2$ is correct?",
+          "choices": [
+            "It is always 0 or greater",
+            "It is always 0 or less",
+            "It can be positive or negative"
+          ],
+          "answer": "It is always 0 or less",
+          "why": "$x^2\\ge0$ is multiplied by the negative number $-3$, so $y\\le0$. The graph opens downward."
+        }
+      },
+      {
+        "heading": "The larger the absolute value of a, the narrower it opens",
+        "paragraphs": [
+          "When $x=1$, $y=3$ for $y=3x^2$, and $y=\\frac{1}{3}$ for $y=\\frac{1}{3}x^2$. The larger the absolute value of $y$ for the same $x$, the closer the graph hugs the $y$-axis, making a parabola that opens more narrowly.",
+          "In other words, the larger the absolute value of $a$, the narrower it opens, and the smaller it is, the wider it opens. In this figure, move $a$, and also check that the height of the point at $x=1$ is exactly $a$."
+        ],
+        "demo": {
+          "id": "square-function/graph:a-slider"
+        },
+        "quick": {
+          "q": "Which parabola opens the widest?",
+          "choices": [
+            "$y=3x^2$",
+            "$y=-4.9x^2$",
+            "$y=\\frac{1}{3}x^2$"
+          ],
+          "answer": "$y=\\frac{1}{3}x^2$",
+          "why": "The absolute values of $a$ are 3, 4.9, and $\\frac{1}{3}$, and the graph with the smallest one, $\\frac{1}{3}$, opens the widest."
+        }
+      },
+      {
+        "heading": "Reading the equation from the graph",
+        "paragraphs": [
+          "If a parabola has its vertex at the origin and is symmetric about the $y$-axis, it has the form $y=ax^2$. Choose one point other than the origin whose coordinates are easy to read, and find the constant of proportionality with $a=\\frac{y}{x^2}$.",
+          "If there is a point with $x=1$, its $y$-coordinate is $a$ itself. For example, if the graph passes through the point $(1,\\,-3)$, it is $y=-3x^2$, and if it passes through the point $(3,\\,3)$, then $a=\\frac{3}{9}=\\frac{1}{3}$, so it is $y=\\frac{1}{3}x^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The parabola $y=ax^2$ with its vertex at the origin passes through the point $(2,\\,6)$. What is the value of $a$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$6=a\\times2^2=4a$, so $a=\\frac{6}{4}=1.5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The function y = ax²",
+        "fold": null,
+        "paragraphs": [
+          "The falling distance above is precisely the following function. When $y$ is proportional to the square of $x$, we write it as follows, with $a$ a nonzero constant. Choosing a value of $x$ determines exactly one value of $y$, so this is also a function."
+        ],
+        "formulas": [
+          "y=ax^2\\quad(a\\neq0)",
+          "\\frac{y}{x^2}=a\\quad(x\\neq0)"
+        ],
+        "after": [
+          "When the value of $x$ becomes $k$ times as large, the value of $y$ becomes $k^2$ times as large ($k\\neq0$).",
+          "Common mistake: only $x$ is squared. For $y=3x^2$ with $x=-2$, $y=3\\times(-2)^2=3\\times4=12$, not $\\{3\\times(-2)\\}^2=36$. Also, $(-2)^2=4$, not $-4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of the graph",
+        "fold": null,
+        "paragraphs": [
+          "The symmetric curve above is precisely a parabola with the following properties.",
+          "It passes through the origin, and the origin is its vertex. It is symmetric about the $y$-axis, and the $y$-axis is its axis. This is because the following equation holds for every $x$."
+        ],
+        "formulas": [
+          "a(-x)^2=ax^2"
+        ],
+        "after": [
+          "If $a>0$, it opens upward, and the smallest value of $y$ is 0 (when $x=0$). If $a<0$, it opens downward, and the largest value of $y$ is 0.",
+          "The larger the absolute value of $a$, the narrower it opens. The graphs of $y=ax^2$ and $y=-ax^2$ are symmetric about the $x$-axis."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The domain of x and the range of y",
+        "fold": null,
+        "paragraphs": [
+          "We use \"if $a>0$ then $y\\ge0$, and if $a<0$ then $y\\le0$\" from above when the range of $x$ (its domain) is fixed. Using the graph, you can find the range of $y$ for a given domain of $x$. For $y=ax^2$, pay attention to whether the domain of $x$ includes 0."
+        ],
+        "after": [
+          "For $y=3x^2$ with $-1\\le x\\le2$, the domain includes $x=0$, so the smallest value of $y$ is 0, and the largest value is 12, at $x=2$, giving $0\\le y\\le12$. Don't look only at the $y$-values at the ends, 3 and 12, and write $3\\le y\\le12$.",
+          "Common mistake: if $a<0$, which is larger and which is smaller is reversed. For $y=-3x^2$ with $-1\\le x\\le2$, $-12\\le y\\le0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the equation from the graph",
+        "fold": null,
+        "paragraphs": [
+          "\"The $y$-coordinate of the point at $x=1$ is $a$\" from above comes from the fact that substituting $x=1$ into $y=ax^2$ gives $y=a\\times1^2=a$. In general, when the graph passes through a point $(p,\\,q)$ other than the origin, find it as follows."
+        ],
+        "formulas": [
+          "q=ap^2\\ \\Longrightarrow\\ a=\\frac{q}{p^2}\\quad(p\\neq0)"
+        ],
+        "after": [
+          "Choose a point to read where both the $x$-coordinate and the $y$-coordinate are integers. If the graph passes through the point $(2,\\,q)$, then $a=\\frac{q}{4}$.",
+          "If the $y$-coordinate is positive, $a>0$; if it is negative, $a<0$. Also check that the sign of the $a$ you found matches the direction the graph opens (upward or downward)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Telling from a table whether it is y = ax²",
+        "fold": null,
+        "paragraphs": [
+          "\"$\\frac{y}{x^2}$ is always $a$\" from above can also be used to decide from a table whether it is $y=ax^2$. If $\\frac{y}{x^2}$ has the same value for every pair with $x\\neq0$, then $y$ is proportional to the square of $x$.",
+          "For example, if $y=5,\\,20,\\,45$ when $x=1,\\,2,\\,3$, then $\\frac{5}{1}=\\frac{20}{4}=\\frac{45}{9}=5$, so it is $y=5x^2$. For direct proportion $y=ax$, doubling $x$ doubles $y$, but for $y=ax^2$, it becomes 4 times as large."
+        ],
+        "after": [
+          "Common mistake: for $y=5x^2+1$, $y=6,\\,21$ at $x=1,\\,2$, and $\\frac{y}{x^2}=6,\\ \\frac{21}{4}$ changes, so it is not of the form $y=ax^2$. Its graph also has its vertex at $(0,\\,1)$ and does not pass through the origin."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For $y=-3x^2$, find the value of $y$ when $x=-2$ and when $x=\\frac{1}{3}$.",
+        "steps": [
+          "$(-2)^2=4$, so $y=-3\\times4=-12$.",
+          "$\\left(\\frac{1}{3}\\right)^2=\\frac{1}{9}$, so $y=-3\\times\\frac{1}{9}=-\\frac{1}{3}$."
+        ],
+        "answer": "When $x=-2$, $y=-12$; when $x=\\frac{1}{3}$, $y=-\\frac{1}{3}$"
+      },
+      {
+        "prompt": "The graph of $y=ax^2$ passes through the point $(-3,\\,-6)$. Find the value of $a$.",
+        "steps": [
+          "Substitute $x=-3,\\ y=-6$: $-6=a\\times(-3)^2=9a$.",
+          "$a=-\\frac{6}{9}=-\\frac{2}{3}$.",
+          "The $y$-coordinate is negative, so $a<0$, and the graph is a parabola that opens downward."
+        ],
+        "answer": "$a=-\\frac{2}{3}$"
+      },
+      {
+        "prompt": "For $y=\\frac{1}{3}x^2$, find the range of $y$ when the domain of $x$ is $-3\\le x\\le6$.",
+        "steps": [
+          "$a=\\frac{1}{3}>0$, so it opens upward, and the domain of $x$ includes 0, so the smallest value of $y$ is 0, at $x=0$.",
+          "At the ends, $y=\\frac{1}{3}\\times9=3$ at $x=-3$, and $y=\\frac{1}{3}\\times36=12$ at $x=6$, so the largest value is 12."
+        ],
+        "answer": "$0\\le y\\le12$"
+      }
+    ],
+    "summary": [
+      "For $y=ax^2$ ($a\\neq0$), $y$ is proportional to the square of $x$, and when $x$ becomes $k$ times as large, $y$ becomes $k^2$ times as large.",
+      "The graph is a parabola with its vertex at the origin, symmetric about the $y$-axis. If $a>0$ it opens upward, if $a<0$ it opens downward, and the larger the absolute value of $a$, the narrower it opens.",
+      "To read the equation from a graph, choose a point $(p,\\,q)$ other than the origin and calculate $a=\\frac{q}{p^2}$. For the point at $x=1$, its $y$-coordinate is $a$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "square-function/rate-of-change": {
+    "hook": {
+      "title": "How does the speed of a falling ball change each second?",
+      "lead": [
+        "If we ignore air resistance, the distance $y$ m that a ball falls in $x$ seconds after it is dropped is approximately $y=4.9x^2$. After 1 second it is 4.9 m, and after 3 seconds it is 44.1 m, so in the 2 seconds from 1 second to 3 seconds it falls 39.2 m, and its average speed is 19.6 m per second.",
+        "If you change the interval, the average speed also changes. On this page, we'll look at how to find the rate of change of the function $y=ax^2$, the shortcut $a(p+q)$, what it means on the graph, and how it connects to average speed."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The increase is not constant",
+        "paragraphs": [
+          "For $y=x^2$, when $x$ increases from 1 to 2, $y$ goes from 1 to 4, an increase of 3. When $x$ increases from 2 to 3, $y$ goes from 4 to 9, an increase of 5.",
+          "Even if you increase $x$ by the same 1, how much $y$ increases depends on the interval. For linear functions the increase was always the same, but for $y=ax^2$ it is not."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=x^2$, when $x$ increases from 3 to 4, how much does $y$ increase?",
+          "choices": null,
+          "answer": "7",
+          "why": "At $x=3$, $y=9$, and at $x=4$, $y=16$, so it increases by $16-9=7$."
+        }
+      },
+      {
+        "heading": "Rate of change = change in y ÷ change in x",
+        "paragraphs": [
+          "The ratio of the change in $y$ to the change in $x$ is called the rate of change. For $y=x^2$, when $x$ increases from 1 to 3, the change in $y$ is $9-1=8$ and the change in $x$ is $3-1=2$, so the rate of change is $\\frac{8}{2}=4$.",
+          "This value is the same as the slope of the line connecting the 2 points $(1,\\,1)$ and $(3,\\,9)$ on the graph. In the interactive figure, move the 2 points and see how the changes and the rate of change vary."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2$ and the line $y=4x-3$ through the 2 points $(1,\\,1)$ and $(3,\\,9)$. The slope of this line, 4, is the rate of change as $x$ goes from 1 to 3.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  4
+                ],
+                "y": [
+                  -2,
+                  10
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": -0.8
+                },
+                {
+                  "y": "4*x-3",
+                  "label": "y = 4x − 3",
+                  "labelAt": 2.4
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 9,
+                  "label": "(3, 9)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "square-function/rate-of-change:secant"
+        },
+        "quick": {
+          "q": "For $y=x^2$, what is the rate of change when $x$ increases from $-1$ to 2?",
+          "choices": null,
+          "answer": "1",
+          "why": "$y$ increases from 1 to 4, so its change is 3, and the change in $x$ is $2-(-1)=3$. The rate of change is $\\frac{3}{3}=1$."
+        }
+      },
+      {
+        "heading": "Shortcut: a × (p + q)",
+        "paragraphs": [
+          "For $y=ax^2$, when $x$ increases from $p$ to $q$, the change in $y$ is $aq^2-ap^2=a(q+p)(q-p)$. Dividing this by the change in $x$, $q-p$, gives a rate of change of $a(p+q)$.",
+          "For $y=x^2$ from 1 to 3, it is $1\\times(1+3)=4$, the same value as before. You can find it just by adding the $x$-values at the two ends and multiplying by $a$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=\\frac{1}{2}x^2$, what is the rate of change when $x$ increases from $-4$ to 2?",
+          "choices": null,
+          "answer": "-1",
+          "why": "$\\frac{1}{2}\\times(-4+2)=\\frac{1}{2}\\times(-2)=-1$. $y$ decreases from 8 to 2, which matches $\\frac{2-8}{6}=-1$."
+        }
+      },
+      {
+        "heading": "The sign of the rate of change",
+        "paragraphs": [
+          "For $y=-\\frac{1}{2}x^2$, when $x$ increases from $-6$ to $-2$, the rate of change is $-\\frac{1}{2}\\times(-6-2)=4$, which is positive. $y$ increases from $-18$ to $-2$.",
+          "The sign of $a(p+q)$ is determined by the sign of $a$ and the sign of $p+q$. Even for a parabola that opens downward, $y$ increases on an interval where $x<0$, so the rate of change is positive."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=-\\frac{1}{2}x^2$, is the rate of change when $x$ increases from 1 to 5 positive, negative, or 0?",
+          "choices": [
+            "Positive",
+            "0",
+            "Negative"
+          ],
+          "answer": "Negative",
+          "why": "$-\\frac{1}{2}\\times(1+5)=-3$, which is negative. On an interval where $x>0$, $y$ decreases as $x$ increases."
+        }
+      },
+      {
+        "heading": "Reading it as average speed",
+        "paragraphs": [
+          "The rate of change of $y=4.9x^2$ is the change in distance fallen ÷ the time taken, so it is the average speed (per second) over that interval. From 1 second to 3 seconds, it is $4.9\\times(1+3)=19.6$, which is 19.6 m per second.",
+          "From 2 seconds to 3 seconds, it is $4.9\\times(2+3)=24.5$, which is 24.5 m per second. The later the interval, the larger the average speed, so you can see the ball is getting faster and faster."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=4.9x^2$, what is the average speed, in m per second, from 0 seconds to 2 seconds?",
+          "choices": null,
+          "answer": "9.8",
+          "why": "$4.9\\times(0+2)=9.8$. The distance increases from 0 m to 19.6 m, which matches $\\frac{19.6}{2}=9.8$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the rate of change",
+        "fold": null,
+        "paragraphs": [
+          "\"Change in $y$ ÷ change in $x$\" from above is defined precisely as follows. The definition is the same for every function: for a linear function $y=ax+b$ it is always $a$, but for $y=ax^2$ it changes depending on the interval."
+        ],
+        "formulas": [
+          "(\\text{rate of change})=\\frac{(\\text{change in }y)}{(\\text{change in }x)}"
+        ],
+        "after": [
+          "Common mistake: don't give the change in $y$ itself as the answer. For $y=x^2$ from 1 to 3, the change in $y$ is 8, but the rate of change is $\\frac{8}{2}=4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The rate of change of y = ax²",
+        "fold": null,
+        "paragraphs": [
+          "The shortcut above is precisely the following formula. It holds when $x$ increases from $p$ to $q$ ($p\\neq q$)."
+        ],
+        "formulas": [
+          "\\frac{aq^2-ap^2}{q-p}=\\frac{a(q+p)(q-p)}{q-p}=a(p+q)"
+        ],
+        "after": [
+          "Since $q-p\\neq0$, you can cancel it. When $p=q$, the change in $x$ is 0, and we don't consider the rate of change.",
+          "On an interval where $p+q=0$, for example $y=x^2$ from $-2$ to 2, the $y$-values at both ends are 4, so the rate of change is 0.",
+          "Common mistake: for $y=5x^2$ with $x$ from 1 to 2, the rate of change is $5\\times(1+2)=15$. Don't multiply by the change in $x$ and get $5\\times(2-1)=5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "What it means on the graph",
+        "fold": null,
+        "paragraphs": [
+          "The slope of the line above can be stated precisely as follows. The rate of change when $x$ increases from $p$ to $q$ equals the slope of the line through the 2 points $(p,\\,ap^2)$ and $(q,\\,aq^2)$ on the graph."
+        ],
+        "after": [
+          "For $y=x^2$ from $-3$ to 1, the line connecting the 2 points $(-3,\\,9)$ and $(1,\\,1)$ slopes down to the right, and its slope is $\\frac{1-9}{1-(-3)}=\\frac{-8}{4}=-2$. This matches $1\\times(-3+1)=-2$.",
+          "Common mistake: the change in $x$ is \"the later value − the earlier value.\" Here it is $1-(-3)=4$, not $1-3$ or $-3-1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Making the interval narrower and narrower",
+        "fold": "advanced",
+        "paragraphs": [
+          "For the average speed above, let's see what happens as we make the interval narrower and narrower. For $y=4.9x^2$, the rate of change when $x$ increases from 1 to $1+h$ is $4.9\\times(2+h)$."
+        ],
+        "after": [
+          "Going further: for $h=0.1$ it is 10.29, for $h=0.01$ it is 9.849, and as $h$ gets close to 0, it gets close to 9.8. We think of this value as the instantaneous speed at 1 second. In high school Math II, you study this as the derivative."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For $y=\\frac{1}{2}x^2$, find the rate of change when $x$ increases from 2 to 6.",
+        "steps": [
+          "At $x=2$, $y=2$, and at $x=6$, $y=18$, so the change in $y$ is 16 and the change in $x$ is 4.",
+          "The rate of change is $\\frac{16}{4}=4$.",
+          "Check with the shortcut: $\\frac{1}{2}\\times(2+6)=4$."
+        ],
+        "answer": "4"
+      },
+      {
+        "prompt": "For $y=4x^2$, find the rate of change when $x$ increases from $-3$ to 1.",
+        "steps": [
+          "At $x=-3$, $y=36$, and at $x=1$, $y=4$.",
+          "The change in $y$ is $4-36=-32$, and the change in $x$ is $1-(-3)=4$.",
+          "The rate of change is $\\frac{-32}{4}=-8$. The shortcut also gives $4\\times(-3+1)=-8$."
+        ],
+        "answer": "-8"
+      },
+      {
+        "prompt": "Let the distance a ball falls in $x$ seconds after it is dropped be $y=4.9x^2$ (m). Find the average speed from 2 seconds to 4 seconds.",
+        "steps": [
+          "At $x=2$, $y=19.6$, and at $x=4$, $y=78.4$, so the distance fallen is $78.4-19.6=58.8$ m.",
+          "The time taken is 2 seconds, so $\\frac{58.8}{2}=29.4$.",
+          "Check with the shortcut: $4.9\\times(2+4)=29.4$."
+        ],
+        "answer": "29.4 m per second"
+      }
+    ],
+    "summary": [
+      "The rate of change is the change in $y$ ÷ the change in $x$. For $y=ax^2$, its value depends on the interval.",
+      "The rate of change of $y=ax^2$ when $x$ increases from $p$ to $q$ is $a(p+q)$, which equals the slope of the line connecting the 2 points on the graph.",
+      "For a function of time and distance, the rate of change is the average speed over that interval. As the interval gets narrower, it gets closer to the instantaneous speed."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "square-function/intersection": {
+    "hook": {
+      "title": "Where do a parabola and a line meet?",
+      "lead": [
+        "If you draw the parabola $y=x^2$ and the line $y=x+2$, they cross in two places. From the picture you can tell that \"the right-hand intersection is somewhere around $x=2$,\" but pinning down the exact coordinates by eye is hard.",
+        "A point where they cross is a point that satisfies both equations. So if you solve the system of equations, you get the exact coordinates without drawing a graph at all. We'll also move the line and watch the number of crossing points change from two to one to zero."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "An intersection point satisfies both equations at once",
+        "paragraphs": [
+          "A point where a parabola and a line cross is called a point of intersection. It lies on the parabola and on the line, so its coordinates fit both $y=x^2$ and $y=x+2$.",
+          "For example, the point $(2,\\,4)$ is on the parabola because $2^2=4$, and it is also on the line because $2+2=4$. So $(2,\\,4)$ is a point of intersection. A point that fits only one of the equations is not a point of intersection."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the point $(1,\\,1)$ a point of intersection of $y=x^2$ and $y=x+2$?",
+          "choices": [
+            "It is a point of intersection",
+            "It is only on the parabola",
+            "It is only on the line"
+          ],
+          "answer": "It is only on the parabola",
+          "why": "Since $1^2=1$, it is on the parabola, but $1+2=3$, not $1$, so it is not on the line. It is not a point of intersection."
+        }
+      },
+      {
+        "heading": "Eliminate y and you get a quadratic equation in x",
+        "paragraphs": [
+          "At a point of intersection, the parabola's $y$ and the line's $y$ have the same value. So set the right-hand sides of the two equations equal, and you get $x^2=x+2$, an equation in $x$ alone.",
+          "Move the right side to the left to get $x^2-x-2=0$, and factor to get $(x-2)(x+1)=0$. So $x=2$ or $x=-1$, and these are the $x$-coordinates of the intersection points. It's the same idea as finding where two linear functions' lines cross by solving a system of equations."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the $x$-coordinates of the intersection points of $y=x^2$ and $y=3x$, what is the one that is not $0$?",
+          "choices": null,
+          "answer": "3",
+          "why": "From $x^2=3x$ we get $x^2-3x=0$ and $x(x-3)=0$, so $x=0,\\ 3$. Dividing both sides by $x$ would lose the solution $x=0$, so move everything to one side and factor instead."
+        }
+      },
+      {
+        "heading": "For the y-coordinate, substitute into either equation",
+        "paragraphs": [
+          "Once you know the $x$-coordinates, substitute them into either $y=x^2$ or $y=x+2$ to get the $y$-coordinates. For $x=2$, $y=4$; for $x=-1$, $y=(-1)^2=1$. So the intersection points are $(-1,\\,1)$ and $(2,\\,4)$.",
+          "Substituting into the other equation as well gives $-1+2=1$ and $2+2=4$, the same values. This check helps you catch calculation mistakes."
+        ],
+        "figures": [
+          {
+            "caption": "The parabola $y=x^2$ and the line $y=x+2$ intersect at the two points $(-1,\\,1)$ and $(2,\\,4)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  4
+                ],
+                "y": [
+                  -1,
+                  10
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": -2.6
+                },
+                {
+                  "y": "x + 2",
+                  "label": "y = x + 2",
+                  "labelAt": 3.4
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 1,
+                  "label": "(−1, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 4,
+                  "label": "(2, 4)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the intersection points of $y=x^2$ and $y=-x+12$, what is the $y$-coordinate of the one with $x=3$?",
+          "choices": null,
+          "answer": "9",
+          "why": "Substituting into $y=x^2$ gives $3^2=9$. The line's equation agrees: $-3+12=9$. (The other intersection point is $(-4,\\,16)$, at $x=-4$.)"
+        }
+      },
+      {
+        "heading": "With coefficients or signs, simplify first, then solve",
+        "paragraphs": [
+          "When the parabola has a negative coefficient, as in $y=-x^2$, the steps are the same. For $y=-x^2$ and $y=x-2$, move the right side of $-x^2=x-2$ over to get $-x^2-x+2=0$, then multiply both sides by $-1$ to get $x^2+x-2=0$.",
+          "From $(x+2)(x-1)=0$ we get $x=-2,\\ 1$, and the intersection points are $(-2,\\,-4)$ and $(1,\\,-1)$. When the coefficient of $x^2$ is $2$ or $3$, it's easier to divide every term by that number first and then factor."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the $x$-coordinates of the intersection points of $y=2x^2$ and $y=6x-4$?",
+          "choices": [
+            "$x=-1,\\ -2$",
+            "$x=1,\\ 2$",
+            "$x=2,\\ 4$"
+          ],
+          "answer": "$x=1,\\ 2$",
+          "why": "From $2x^2=6x-4$ we get $2x^2-6x+4=0$. Dividing both sides by $2$ gives $x^2-3x+2=0$, so $(x-1)(x-2)=0$."
+        }
+      },
+      {
+        "heading": "The number of intersection points: two, one, or zero",
+        "paragraphs": [
+          "Changing the slope or the intercept of the line changes the number of intersection points. Move the line in this diagram and watch the intersection points go from two to one to zero.",
+          "For $y=x^2$ and $y=2x-1$, the equation $x^2-2x+1=0$ becomes $(x-1)^2=0$, and the only solution is $x=1$. The line is tangent to the parabola at the point $(1,\\,1)$. For $y=x^2$ and $y=x-1$, we get $x^2-x+1=0$; the expression under the square root in the quadratic formula is $1-4=-3$, which is negative, so there is no solution and no intersection point."
+        ],
+        "demo": {
+          "id": "square-function/intersection:line-slide"
+        },
+        "quick": {
+          "q": "How many intersection points do $y=x^2$ and $y=4x-4$ have?",
+          "choices": null,
+          "answer": "1",
+          "why": "$x^2-4x+4=0$ is $(x-2)^2=0$, so the only solution is $x=2$. The line is tangent to the parabola at the point $(2,\\,4)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Coordinates of intersection points and systems of equations",
+        "fold": null,
+        "paragraphs": [
+          "The \"point that satisfies both equations at once\" from before is, precisely, a solution $(x,\\,y)$ of the system $y=ax^2,\\ y=mx+n$ ($a\\neq0$). Eliminating $y$ gives the quadratic equation satisfied by the $x$-coordinates of the intersection points."
+        ],
+        "formulas": [
+          "ax^2=mx+n\\quad\\Longleftrightarrow\\quad ax^2-mx-n=0"
+        ],
+        "after": [
+          "Substituting a solution $x$ of this quadratic equation into $y=ax^2$ or $y=mx+n$ gives the $y$-coordinate of the intersection point. If there are two solutions, there are two intersection points, and you compute $y$ for each $x$.",
+          "Common mistake: moving a term to the other side changes its sign. $x^2=4x+5$ becomes $x^2-4x-5=0$, so $(x-5)(x+1)=0$ and $x=5,\\ -1$. If you write $x^2+4x-5=0$ instead, you get a different answer, $x=-5,\\ 1$.",
+          "Common mistake: when $a$ is negative and you multiply both sides by $-1$, change the sign of every term. You must not turn $-x^2=x-2$ into $x^2=x-2$. The correct result is $x^2=-x+2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solving quadratic equations, and the coefficients",
+        "fold": null,
+        "paragraphs": [
+          "\"Simplify first, then solve\" from before means, precisely, the following. Multiplying both sides of an equation by the same nonzero number, or dividing both sides by the same nonzero number, does not change its solutions. So divide by the coefficient of $x^2$, then solve by factoring or with the quadratic formula."
+        ],
+        "formulas": [
+          "ax^2+bx+c=0\\ (a\\neq0)\\quad\\Longrightarrow\\quad x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+        ],
+        "after": [
+          "When the equation can't be factored, use the quadratic formula. For $y=x^2$ and $y=x+1$, we get $x^2-x-1=0$, so $x=\\frac{1\\pm\\sqrt{5}}{2}$. The coordinates of the intersection points contain square roots, but this is still an exact answer.",
+          "Common mistake: you may divide both sides of the equation $3x^2-3x-6=0$ by $3$ to get $x^2-x-2=0$, but when you factor the expression $3x^2-3x-6$, the result is $3(x-2)(x+1)$, and you can't drop the factor $3$. Dividing is allowed only for an equation of the form \"$=0$\".",
+          "Common mistake: dividing both sides of $x^2=3x$ by $x$ loses the solution $x=0$. Since $x$ might be $0$, don't divide by a variable; move the terms over and write $x(x-3)=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of intersection points",
+        "fold": null,
+        "paragraphs": [
+          "The \"two, one, or zero\" from before is the same as the number of solutions of the quadratic equation $ax^2-mx-n=0$. Two solutions mean the graphs cross at two points, one solution means they share one point, and no solution means they share no point."
+        ],
+        "after": [
+          "There is exactly one solution when the equation takes the form $a(x-p)^2=0$. Then the line and the parabola share only one point, $(p,\\,ap^2)$. In this case we say the line is tangent to the parabola, and this point is called the point of tangency.",
+          "When $b^2-4ac$, the expression under the square root in the quadratic formula, is negative, the equation has no solution, and the line has no point in common with the parabola.",
+          "Going further: in high school, $b^2-4ac$ is called the discriminant, and its sign (positive, 0, or negative) tells you the number of common points."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the equation of a line from two intersection points",
+        "fold": null,
+        "paragraphs": [
+          "Using the intersection idea in reverse, you can quickly find the equation of the line through two points on a parabola. If two points $\\mathrm{A},\\ \\mathrm{B}$ on the parabola $y=ax^2$ have $x$-coordinates $\\alpha,\\ \\beta$ ($\\alpha\\neq\\beta$), and the line $\\mathrm{AB}$ is $y=mx+n$, then the following holds."
+        ],
+        "formulas": [
+          "m=a(\\alpha+\\beta),\\qquad n=-a\\alpha\\beta"
+        ],
+        "after": [
+          "The slope is the same as the $a(p+q)$ we saw in the lesson on rate of change; here the two points' $x$-coordinates are written $\\alpha,\\ \\beta$. The slope is the rate of change between the two points $(\\alpha,\\,a\\alpha^2),\\ (\\beta,\\,a\\beta^2)$: $\\frac{a\\beta^2-a\\alpha^2}{\\beta-\\alpha}=\\frac{a(\\beta-\\alpha)(\\beta+\\alpha)}{\\beta-\\alpha}=a(\\alpha+\\beta)$. Since the line passes through the point $(\\alpha,\\,a\\alpha^2)$, the intercept is $n=a\\alpha^2-a(\\alpha+\\beta)\\alpha=-a\\alpha\\beta$.",
+          "For example, for the two points on $y=x^2$ at $x=-1,\\ 2$, we get $m=1\\times(-1+2)=1$ and $n=-1\\times(-1)\\times2=2$, so the line is $y=x+2$. We're back to the line we started with."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The triangle formed by the origin and the two intersection points",
+        "fold": "advanced",
+        "paragraphs": [
+          "A common question using intersection points is the area of the triangle with vertices at the origin $\\mathrm{O}$ and the two intersection points $\\mathrm{A},\\ \\mathrm{B}$. If you split the triangle into left and right parts at $(0,\\,n)$, where the line meets the $y$-axis, each part is a triangle whose base is the segment of length $n$ on the $y$-axis."
+        ],
+        "formulas": [
+          "\\triangle\\mathrm{OAB}=\\frac{1}{2}\\times n\\times(\\beta-\\alpha)\\qquad(\\alpha<0<\\beta,\\ n>0)"
+        ],
+        "after": [
+          "The heights of the two triangles are $|\\alpha|=-\\alpha$ and $\\beta$, which add up to $\\beta-\\alpha$. For $y=x^2$ and $y=x+2$, the area is $\\frac{1}{2}\\times2\\times\\{2-(-1)\\}=3$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the coordinates of the intersection points of the parabola $y=x^2$ and the line $y=3x+10$.",
+        "steps": [
+          "Eliminate $y$: $x^2=3x+10$.",
+          "Move the terms over: $x^2-3x-10=0$. Factor: $(x-5)(x+2)=0$.",
+          "$x=5,\\ -2$. Substituting into $y=x^2$: when $x=5$, $y=25$; when $x=-2$, $y=4$.",
+          "Check with the line's equation: $3\\times5+10=25$, $3\\times(-2)+10=4$."
+        ],
+        "answer": "$(-2,\\,4)$ and $(5,\\,25)$"
+      },
+      {
+        "prompt": "Find the coordinates of the intersection points of the parabola $y=-2x^2$ and the line $y=2x-12$.",
+        "steps": [
+          "Move the right side of $-2x^2=2x-12$ over: $-2x^2-2x+12=0$.",
+          "Divide both sides by $-2$: $x^2+x-6=0$. Factor: $(x+3)(x-2)=0$.",
+          "$x=-3,\\ 2$. Substituting into $y=-2x^2$ gives $(-3,\\,-18)$ and $(2,\\,-8)$.",
+          "Check: $2\\times(-3)-12=-18$, $2\\times2-12=-8$."
+        ],
+        "answer": "$(-3,\\,-18)$ and $(2,\\,-8)$"
+      },
+      {
+        "prompt": "On the parabola $y=\\frac{1}{2}x^2$ there are two points $\\mathrm{A}$ and $\\mathrm{B}$, whose $x$-coordinates are $-2$ and $4$, respectively. Find the equation of the line $\\mathrm{AB}$.",
+        "steps": [
+          "Since $\\frac{1}{2}\\times(-2)^2=2$ and $\\frac{1}{2}\\times4^2=8$, we have $\\mathrm{A}(-2,\\,2)$ and $\\mathrm{B}(4,\\,8)$.",
+          "The slope is $\\frac{8-2}{4-(-2)}=\\frac{6}{6}=1$.",
+          "Substitute $\\mathrm{A}$ into $y=x+n$: $2=-2+n$, so $n=4$.",
+          "The formula agrees: $m=\\frac{1}{2}\\times(-2+4)=1$ and $n=-\\frac{1}{2}\\times(-2)\\times4=4$."
+        ],
+        "answer": "$y=x+4$",
+        "figure": {
+          "caption": "The line through the two points $\\mathrm{A}(-2,\\,2)$ and $\\mathrm{B}(4,\\,8)$ on the parabola $y=\\frac{1}{2}x^2$ is $y=x+4$.",
+          "graph": {
+            "view": {
+              "x": [
+                -3,
+                5
+              ],
+              "y": [
+                -1,
+                10
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^2/2",
+                "label": "y = x²/2",
+                "labelAt": 3.6
+              },
+              {
+                "y": "x + 4",
+                "label": "y = x + 4",
+                "labelAt": -2.5
+              }
+            ],
+            "points": [
+              {
+                "x": -2,
+                "y": 2,
+                "label": "A(−2, 2)",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 4,
+                "y": 8,
+                "label": "B(4, 8)",
+                "on": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "The intersection points of a parabola and a line are the solutions of a system of equations: solving the quadratic equation $ax^2-mx-n=0$ obtained by eliminating $y$ gives the $x$-coordinates, and substituting into either equation gives the $y$-coordinates.",
+      "When moving terms, change their signs; adjust the coefficient of $x^2$ by dividing both sides of the equation, then solve by factoring or with the quadratic formula. Never divide by the variable $x$.",
+      "If the quadratic equation has two solutions, the graphs cross at two points; if one, the line is tangent; if none, they have no common point. If the two intersection points have $x$-coordinates $\\alpha,\\ \\beta$, the line is $y=a(\\alpha+\\beta)x-a\\alpha\\beta$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

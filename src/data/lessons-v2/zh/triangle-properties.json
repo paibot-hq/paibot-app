@@ -1,0 +1,1489 @@
+{
+  "triangle-properties/centers": {
+    "hook": {
+      "title": "用一根手指把三角形木板水平托住，该托在哪里？",
+      "lead": [
+        "厚度均匀的三角形木板，从下面托住某一个点，就能不倾斜地保持平衡。这个点是连接各顶点与对边中点的三条线的交点，叫做重心。在坐标平面上，只要把三个顶点的坐标相加再除以 3 就能求出。",
+        "三角形还有别的特殊点，也是三条线交于一点：到三个顶点距离相等的外心，到三条边距离相等的内心，高线的交点垂心，以及在三角形外部的旁心。我们也来确认一下，为什么三条线恰好交于一点。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "外心：到三个顶点距离相等的点",
+        "paragraphs": [
+          "线段 $AB$ 的垂直平分线，是到 $A$ 和 $B$ 距离相等的点的集合。设边 $AB$ 与边 $BC$ 的垂直平分线的交点为 $O$，则 $OA=OB$ 且 $OB=OC$，所以 $OA=OB=OC$。",
+          "因为 $OC=OA$，所以 $O$ 也在边 $CA$ 的垂直平分线上。也就是说，三边的垂直平分线交于一点 $O$，以 $O$ 为圆心、$OA$ 为半径的圆经过三个顶点。这个 $O$ 叫做外心，这个圆叫做外接圆。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "直角三角形的外心在哪里？",
+          "choices": [
+            "直角顶点",
+            "斜边的中点",
+            "与重心是同一点"
+          ],
+          "answer": "斜边的中点",
+          "why": "设直角顶点为 $C$，以斜边 $AB$ 为直径的圆经过 $\\angle ACB=90^\\circ$ 的点 $C$。这个圆的圆心，也就是斜边的中点，到三个顶点的距离相等。"
+        }
+      },
+      {
+        "heading": "内心：到三条边距离相等的点",
+        "paragraphs": [
+          "角平分线上的点到这个角的两边距离相等。设 $\\angle B$ 与 $\\angle C$ 的平分线的交点为 $I$，则 $I$ 到边 $BA$，$BC$ 的距离相等，到边 $CB$，$CA$ 的距离也相等，所以到三边的距离全都相等。",
+          "因此 $I$ 也在 $\\angle A$ 的平分线上，三个角的平分线交于一点 $I$。$I$ 叫做内心，以 $I$ 为圆心、与三边相切的圆叫做内切圆。例如 $\\angle A=50^\\circ$ 时，$\\angle IBC+\\angle ICB=\\frac{1}{2}(180^\\circ-50^\\circ)=65^\\circ$，所以 $\\angle BIC=115^\\circ$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "设 $\\angle A=70^\\circ$ 的三角形 $ABC$ 的内心为 $I$。$\\angle BIC$ 是多少度？",
+          "choices": null,
+          "answer": "125",
+          "why": "$\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-70^\\circ)=55^\\circ$，所以 $\\angle BIC=180^\\circ-55^\\circ=125^\\circ$。"
+        }
+      },
+      {
+        "heading": "重心：把中线分成 2:1 的点",
+        "paragraphs": [
+          "连接顶点与对边中点的线段叫做中线。三条中线交于一点 $G$，这个点叫做重心。重心把每条中线从顶点一侧起分成 $2:1$。",
+          "理由是三角形中位线定理。设 $BC$ 的中点为 $M$，$CA$ 的中点为 $N$，则 $MN\\parallel AB$，$MN=\\frac{1}{2}AB$。设中线 $AM$ 与 $BN$ 的交点为 $G$，则 $\\triangle GAB\\backsim\\triangle GMN$，相似比为 $2:1$，所以 $AG:GM=2:1$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "中线 $AM$ 的长为 9 时，到重心 $G$ 的长度 $AG$ 是多少？",
+          "choices": null,
+          "answer": "6",
+          "why": "因为 $AG:GM=2:1$，所以 $AG=9\\times\\frac{2}{3}=6$。"
+        }
+      },
+      {
+        "heading": "重心的坐标是三个顶点坐标的平均",
+        "paragraphs": [
+          "在坐标平面上，若 $A(x_1,\\,y_1)$，$B(x_2,\\,y_2)$，$C(x_3,\\,y_3)$，则重心为 $G\\left(\\frac{x_1+x_2+x_3}{3},\\,\\frac{y_1+y_2+y_3}{3}\\right)$。$x$ 坐标和 $y$ 坐标分开，各把三个相加再除以 3。",
+          "例如 $A(1,\\,5)$，$B(-4,\\,2)$，$C(6,\\,-1)$ 时，$x$ 坐标为 $\\frac{1+(-4)+6}{3}=1$，$y$ 坐标为 $\\frac{5+2+(-1)}{3}=2$，所以 $G(1,\\,2)$。负的坐标要连同符号一起加。"
+        ],
+        "figures": [
+          {
+            "caption": "$A(1,\\,5)$，$B(-4,\\,2)$，$C(6,\\,-1)$ 的三角形。把三个顶点的 $x$ 坐标和 $y$ 坐标分别相加再除以 3，就得到重心 $G(1,\\,2)$。",
+            "shape": "centroid",
+            "numbers": "1, 5, -4, 2, 6, -1"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$A(2,\\,-1)$，$B(7,\\,3)$，$C(-3,\\,4)$ 的三角形，重心的 $x$ 坐标是多少？",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{2+7+(-3)}{3}=\\frac{6}{3}=2$。$y$ 坐标是 $\\frac{-1+3+4}{3}=2$。"
+        }
+      },
+      {
+        "heading": "垂心：三条高线的交点",
+        "paragraphs": [
+          "从各顶点向对边（或其延长线）所作的三条垂线，也交于一点。这个点叫做垂心，这里记作 $H$。",
+          "换成外心来看，就能看出理由。过 $A$，$B$，$C$ 分别作对边的平行线，得到一个大三角形，$A$，$B$，$C$ 是它各边的中点。原三角形的高线就是大三角形各边的垂直平分线，所以交于大三角形的外心。"
+        ],
+        "demo": {
+          "id": "triangle-properties/centers:drag"
+        },
+        "quick": {
+          "q": "直角三角形的垂心在哪里？",
+          "choices": [
+            "直角顶点",
+            "斜边的中点",
+            "从直角顶点向斜边所作垂线的垂足"
+          ],
+          "answer": "直角顶点",
+          "why": "夹直角的两边互相垂直，所以它们各自就是从另一个顶点所作的垂线。这两条线交于直角顶点，所以那里就是垂心。"
+        }
+      },
+      {
+        "heading": "旁心：在三角形外部的三个心",
+        "paragraphs": [
+          "$\\angle A$ 的平分线与 $B$，$C$ 处外角的平分线交于一点。这个点叫做旁心。旁心到三边延长所得的三条直线距离相等，所以可以以旁心为圆心作与这三条直线相切的圆（旁切圆）。",
+          "旁心在三角形的外部，按使用哪个内角的平分线，共有 3 个。它们与外心、内心、重心、垂心合起来，叫做三角形的五心。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "一个三角形有几个旁心？",
+          "choices": null,
+          "answer": "3",
+          "why": "所用的内角平分线取 $\\angle A$，$\\angle B$，$\\angle C$ 中的哪一个，就各确定一个旁心，所以有 3 个。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "五心的定义与位置",
+        "fold": null,
+        "paragraphs": [
+          "前面的五个点，准确地说定义如下。每一个都是先证明“三条直线交于一点”，再给这个交点起名字。"
+        ],
+        "formulas": [
+          "\\begin{array}{ll}\\text{外心}\\ O & \\text{三边垂直平分线的交点}\\ (OA=OB=OC)\\\\ \\text{内心}\\ I & \\text{三个内角平分线的交点}\\\\ \\text{重心}\\ G & \\text{三条中线的交点}\\ (AG:GM=2:1)\\\\ \\text{垂心}\\ H & \\text{三条高线的交点}\\\\ \\text{旁心} & \\text{一个内角与两个外角的平分线的交点}\\end{array}"
+        ],
+        "after": [
+          "外心在锐角三角形的内部，在直角三角形斜边的中点，在钝角三角形的外部。垂心在锐角三角形的内部，在直角三角形的直角顶点，在钝角三角形的外部。内心和重心总在三角形的内部。",
+          "在正三角形中，外心、内心、重心、垂心全是同一点。因为对任何一个顶点，垂直平分线、角平分线、中线、高线都是同一条直线。",
+          "易错点：外心是到“三个顶点”距离相等的点，内心是到“三条边”距离相等的点。外接圆半径是外心到顶点的距离，内切圆半径是从内心向边所作垂线的长。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "外心与内心处三条线交于一点的理由",
+        "fold": null,
+        "paragraphs": [
+          "前面对外心、内心的说明，准确地说是证明“两条线的交点也在第三条线上”的形式。对外心，由 $O$ 在边 $AB$，$BC$ 的垂直平分线上得 $OA=OB$，$OB=OC$，于是 $OA=OC$，所以 $O$ 在边 $CA$ 的垂直平分线上。",
+          "对内心，由 $I$ 在 $\\angle B$，$\\angle C$ 的平分线上，得 $I$ 到三边的距离相等。$I$ 在 $\\angle A$ 的内部，且到 $\\angle A$ 的两边距离相等，所以在 $\\angle A$ 的平分线上。"
+        ],
+        "formulas": [
+          "\\angle BIC=90^\\circ+\\frac{1}{2}\\angle A,\\qquad \\angle BOC=2\\angle A\\quad(\\angle A\\ \\text{为锐角时})"
+        ],
+        "after": [
+          "第一个式子由 $\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-\\angle A)$ 得到。第二个式子由弧 $BC$ 所对的圆心角是圆周角的 2 倍得到。$\\angle A$ 为钝角时，$O$ 在直线 $BC$ 的与 $A$ 相反的一侧，$\\angle BOC=360^\\circ-2\\angle A$。$\\angle A=90^\\circ$ 时，$O$ 是边 $BC$ 的中点，$B$，$O$，$C$ 在一条直线上。",
+          "易错点：不要把外心和内心的式子弄混。$\\angle A=40^\\circ$ 时，$\\angle BOC=80^\\circ$，$\\angle BIC=110^\\circ$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "重心与中位线定理、重心的坐标",
+        "fold": null,
+        "paragraphs": [
+          "前面的 $2:1$，准确地说如下证明。设中线 $AM$ 与中线 $BN$ 的交点为 $G$，由三角形中位线定理，$MN\\parallel AB$，$MN=\\frac{1}{2}AB$。由平行线的内错角得 $\\angle GAB=\\angle GMN$，$\\angle GBA=\\angle GNM$，所以 $\\triangle GAB\\backsim\\triangle GMN$，相似比为 $AB:MN=2:1$，因此 $AG:GM=2:1$。",
+          "中线 $CL$（$L$ 是边 $AB$ 的中点）与 $AM$ 的交点，由同样的理由也把 $AM$ 分成 $2:1$。把 $AM$ 分成 $2:1$ 的点只有一个，所以三条中线交于一点。"
+        ],
+        "formulas": [
+          "AG:GM=2:1,\\qquad G\\left(\\frac{x_1+x_2+x_3}{3},\\ \\frac{y_1+y_2+y_3}{3}\\right)"
+        ],
+        "after": [
+          "推导：$M$ 是 $BC$ 的中点，所以 $M$ 的 $x$ 坐标是 $\\frac{x_2+x_3}{2}$。$G$ 是从 $A$ 向 $M$ 前进 $\\frac{2}{3}$ 的点，所以 $x$ 坐标是 $x_1+\\frac{2}{3}\\left(\\frac{x_2+x_3}{2}-x_1\\right)=\\frac{x_1+x_2+x_3}{3}$。$y$ 坐标也一样。",
+          "易错点：把三个坐标相加后，别忘了除以 3。$A(7,\\,1)$，$B(-4,\\,0)$，$C(3,\\,5)$ 的重心的 $x$ 坐标是 $\\frac{7+(-4)+3}{3}=2$，而不是和 $6$。",
+          "易错点：负的坐标要连同符号一起加。$y$ 坐标为 $5$，$-3$，$4$ 时，和为 $5+(-3)+4=6$，重心的 $y$ 坐标是 $2$。把 $-3$ 当作 $3$ 来加，就会得到 $4$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "垂心处三条线交于一点的理由",
+        "fold": "derivation",
+        "paragraphs": [
+          "把前面“大三角形的外心”的说明准确地写出来。过 $A$ 作 $BC$ 的平行线，过 $B$ 作 $CA$ 的平行线，过 $C$ 作 $AB$ 的平行线。设过 $A$ 的直线与过 $C$ 的直线的交点为 $B'$，过 $A$ 的直线与过 $B$ 的直线的交点为 $C'$，过 $B$ 的直线与过 $C$ 的直线的交点为 $A'$。",
+          "四边形 $ABCB'$ 的两组对边分别平行，所以是平行四边形，$AB'=BC$。同样，四边形 $AC'BC$ 也是平行四边形，$AC'=BC$。$B'$ 和 $C'$ 在过 $A$ 且平行于 $BC$ 的直线上，分别位于 $A$ 的两侧（$B'$ 在 $C$ 一侧，$C'$ 在 $B$ 一侧），所以 $A$ 是 $B'C'$ 的中点。从 $A$ 作的垂线垂直于 $BC$，而 $BC\\parallel B'C'$，所以也垂直于 $B'C'$，也就是 $B'C'$ 的垂直平分线。"
+        ],
+        "formulas": [
+          "AB'=BC=AC'"
+        ],
+        "after": [
+          "同样，从 $B$，$C$ 作的垂线分别是 $C'A'$，$A'B'$ 的垂直平分线。三边的垂直平分线交于一点，即外心，所以三条垂线也交于三角形 $A'B'C'$ 的外心。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "旁心与旁切圆",
+        "fold": null,
+        "paragraphs": [
+          "前面的旁心，准确地说如下。设 $\\angle B$，$\\angle C$ 的外角平分线的交点为 $I_A$，则 $I_A$ 到直线 $AB$，$BC$，$CA$ 的距离相等，且在 $\\angle A$ 的内部，所以也在 $\\angle A$ 的平分线上。"
+        ],
+        "after": [
+          "以 $I_A$ 为圆心，与边 $BC$ 以及边 $AB$，$AC$ 的延长线相切的圆叫做旁切圆。同样也能确定 $I_B$，$I_C$，所以旁心有 3 个。",
+          "同一个顶点处的内角平分线与外角平分线互相垂直（$\\frac{1}{2}\\angle B+\\frac{1}{2}(180^\\circ-\\angle B)=90^\\circ$）。因此对内心 $I$ 和旁心 $I_A$，有 $\\angle IBI_A=90^\\circ$。",
+          "易错点：旁心不是“三个外角平分线的交点”。用到的外角平分线是两条，剩下的一条是内角平分线。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "中线定理与角平分线定理",
+        "fold": "advanced",
+        "paragraphs": [
+          "关于中线和角平分线，还有关于长度和比的定理。设边 $BC$ 的中点为 $M$，则中线定理成立；设 $\\angle A$ 的平分线与边 $BC$ 的交点为 $D$，则角平分线定理成立。"
+        ],
+        "formulas": [
+          "AB^2+AC^2=2(AM^2+BM^2),\\qquad BD:DC=AB:AC"
+        ],
+        "after": [
+          "中线定理可以从 $A$ 向直线 $BC$ 作垂线 $AH$，再用勾股定理来证明。在直线 $BC$ 上建立以 $M$ 为原点的数轴，设 $B$ 为 $-m$，$C$ 为 $m$，$H$ 为 $x$，则 $AB^2=AH^2+(x+m)^2$，$AC^2=AH^2+(m-x)^2$，相加得 $2(AH^2+x^2)+2m^2=2(AM^2+BM^2)$。",
+          "角平分线定理可以由 $D$ 到 $\\angle A$ 两边的距离都等于 $h$ 来证明。$\\triangle ABD:\\triangle ACD=\\frac{1}{2}AB\\times h:\\frac{1}{2}AC\\times h=AB:AC$，而这两个三角形从 $A$ 出发的高相同，所以面积之比也等于 $BD:DC$。",
+          "另外，外心 $O$、重心 $G$、垂心 $H$ 总在一条直线上，且 $OG:GH=1:2$（这条直线叫做欧拉线）。只要不是正三角形，这三点就是不同的点，可以用演示中的“连接 O、G、H”来确认。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求以 $A(-5,\\,3)$，$B(4,\\,8)$，$C(7,\\,-2)$ 为顶点的三角形 $ABC$ 的重心 $G$ 的坐标。",
+        "steps": [
+          "$x$ 坐标为 $\\frac{-5+4+7}{3}=\\frac{6}{3}=2$。",
+          "$y$ 坐标为 $\\frac{3+8+(-2)}{3}=\\frac{9}{3}=3$。",
+          "检验：$BC$ 的中点是 $M\\left(\\frac{11}{2},\\,3\\right)$。从 $A$ 向 $M$ 前进 $\\frac{2}{3}$ 的点，$x$ 坐标为 $-5+\\frac{2}{3}\\times\\frac{21}{2}=2$，$y$ 坐标为 $3$，与重心一致。"
+        ],
+        "answer": "$G(2,\\,3)$",
+        "figure": {
+          "caption": "$A(-5,\\,3)$，$B(4,\\,8)$，$C(7,\\,-2)$ 的三角形。重心 $G(2,\\,3)$ 位于三个顶点坐标的平均处。",
+          "shape": "centroid",
+          "numbers": "-5, 3, 4, 8, 7, -2"
+        }
+      },
+      {
+        "prompt": "设 $\\angle A=64^\\circ$ 的三角形 $ABC$ 的外心为 $O$，内心为 $I$。求 $\\angle BOC$ 和 $\\angle BIC$。",
+        "steps": [
+          "$\\angle A$ 是锐角，所以 $\\angle BOC$ 是弧 $BC$ 所对的圆心角，是圆周角 $\\angle A$ 的 2 倍。$\\angle BOC=2\\times64^\\circ=128^\\circ$。",
+          "$I$ 在 $\\angle B$，$\\angle C$ 的平分线上，所以 $\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-64^\\circ)=58^\\circ$。",
+          "所以 $\\angle BIC=180^\\circ-58^\\circ=122^\\circ$。"
+        ],
+        "answer": "$\\angle BOC=128^\\circ$，$\\angle BIC=122^\\circ$"
+      },
+      {
+        "prompt": "对于两条直角边长为 6 和 8 的直角三角形，求外接圆半径 $R$、内切圆半径 $r$，以及重心到斜边中点的距离。",
+        "steps": [
+          "斜边为 $\\sqrt{6^2+8^2}=10$。直角三角形的外心是斜边的中点，所以 $R=\\frac{10}{2}=5$。",
+          "把内心与三个顶点相连，就分成高都是 $r$ 的三个三角形。面积是 $\\frac{1}{2}\\times6\\times8=24$，所以由 $24=\\frac{1}{2}r(6+8+10)=12r$ 得 $r=2$。",
+          "连接直角顶点与斜边中点的中线长，与外接圆半径相同，为 $5$。重心把这条中线从顶点一侧起分成 $2:1$，所以重心到斜边中点的距离是 $5\\times\\frac{1}{3}=\\frac{5}{3}$。"
+        ],
+        "answer": "$R=5$，$r=2$，重心到斜边中点的距离为 $\\frac{5}{3}$（约 $1.67$）"
+      }
+    ],
+    "summary": [
+      "外心是三边垂直平分线的交点，到三个顶点距离相等（外接圆的圆心）；内心是三个角平分线的交点，到三边距离相等（内切圆的圆心）。",
+      "重心是三条中线的交点，把中线从顶点一侧起分成 $2:1$，坐标为 $\\left(\\frac{x_1+x_2+x_3}{3},\\,\\frac{y_1+y_2+y_3}{3}\\right)$。",
+      "垂心是三条高线的交点，旁心是一个内角与两个外角的平分线的交点（有 3 个），这五个合起来叫做三角形的五心。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/power": {
+    "hook": {
+      "title": "从摔碎的盘子碎片，能知道原来盘子有多大吗？",
+      "lead": [
+        "一个圆盘子摔碎了，只剩下边缘的一部分。如果连接边缘上两点的弦长 8 cm，从弦的中点到边缘的高是 2 cm，就能算出原来盘子的半径是 5 cm。",
+        "用到的是圆幂定理。与圆相交的两条直线交于点 $P$ 时，从 $P$ 到与圆的交点的长度之积相等。我们用相似和勾股定理来确认三种情况：弦在圆内相交，直线在圆外相交，以及有切线的情况。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "在圆内相交的两条弦",
+        "paragraphs": [
+          "圆的两条弦 $AB$，$CD$ 交于圆内的点 $P$ 时，$PA\\times PB=PC\\times PD$ 成立。这个定理是说，从 $P$ 到一条弦两端的长度之积，等于到另一条弦两端的长度之积（相交弦定理）。",
+          "例如 $PA=5$，$PB=6$，$PC=3$ 时，由 $5\\times6=3\\times PD$ 得 $PD=10$。像这个图一样，被 $P$ 分成的 4 条线段中知道 3 条，就能求出剩下的一条。"
+        ],
+        "figures": [
+          {
+            "caption": "圆的两条弦 $AB$，$CD$ 交于内部的点 $P$ 的图。$PA=5$，$PB=6$，$PC=3$，$PD$ 是 $5\\times6\\div3=10$。",
+            "shape": "power-chord",
+            "numbers": "5, 6, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "弦 $AB$，$CD$ 交于圆内的点 $P$，$PA=2$，$PB=10$，$PC=4$。$PD$ 是多少？",
+          "choices": null,
+          "answer": "5",
+          "why": "由 $2\\times10=4\\times PD$ 得 $PD=5$。"
+        }
+      },
+      {
+        "heading": "理由是由圆周角得到的相似",
+        "paragraphs": [
+          "比较 $\\triangle PAD$ 和 $\\triangle PCB$。$\\angle APD=\\angle CPB$（对顶角）。另外，$A$ 和 $C$ 在弦 $BD$ 的同侧，所以 $\\angle PAD=\\angle BAD$ 与 $\\angle PCB=\\angle BCD$ 都是弧 $BD$ 所对的圆周角，因而相等。",
+          "两组角分别相等，所以 $\\triangle PAD\\backsim\\triangle PCB$，由对应边之比得 $PA:PC=PD:PB$。外项与外项相乘、内项与内项相乘，就得到 $PA\\times PB=PC\\times PD$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在这个证明中，$\\angle PAD=\\angle PCB$ 的依据是哪一个？",
+          "choices": [
+            "对顶角",
+            "弧 $BD$ 所对的圆周角",
+            "平行线的内错角"
+          ],
+          "answer": "弧 $BD$ 所对的圆周角",
+          "why": "$\\angle BAD$ 和 $\\angle BCD$ 是两边都分别经过 $B$ 和 $D$ 的、弧 $BD$ 所对的圆周角。对顶角用于 $\\angle APD=\\angle CPB$。"
+        }
+      },
+      {
+        "heading": "在圆外相交的两条直线",
+        "paragraphs": [
+          "从圆外的点 $P$ 引两条直线，一条与圆交于 $A$，$B$，另一条交于 $C$，$D$（$A$，$C$ 在靠近 $P$ 的一侧）。这时也有 $PA\\times PB=PC\\times PD$（割线定理）。",
+          "$\\angle P$ 是公共角，$\\angle PDA=\\angle CDA$ 与 $\\angle PBC=\\angle ABC$ 都是弧 $AC$ 所对的圆周角，所以 $\\triangle PAD\\backsim\\triangle PCB$。例如 $PA=4$，$PB=10$，$PC=5$ 时，由 $4\\times10=5\\times PD$ 得 $PD=8$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "从圆外的点 $P$ 引的直线与圆交于 $A$，$B$（$A$ 靠近 $P$），$PA=3$，$AB=9$。另一条直线与圆交于 $C$，$D$，$PC=4$ 时，$PD$ 是多少？",
+          "choices": null,
+          "answer": "9",
+          "why": "$PB=PA+AB=12$。由 $3\\times12=4\\times PD$ 得 $PD=9$。不要把 $AB$ 的 9 直接当作 $PB$ 来用。"
+        }
+      },
+      {
+        "heading": "如果一条是切线，就成了长度的平方",
+        "paragraphs": [
+          "从圆外的点 $P$ 引一条与圆交于 $A$，$B$ 的直线，以及在点 $T$ 处与圆相切的切线。切线可以看作两个交点重合在 $T$，于是 $PA\\times PB=PT^2$ 成立（切割线定理）。",
+          "例如 $PA=3$，$PB=12$ 时 $PT^2=36$，$PT$ 是长度，所以取正的 $6$。请用这个演示确认：转动直线，积也不变。理由后面会用圆心和勾股定理来证明。"
+        ],
+        "demo": {
+          "id": "triangle-properties/power:rotate"
+        },
+        "quick": {
+          "q": "从圆外的点 $P$ 引的直线与圆交于 $A$，$B$，$PA=4$，$PB=25$。从 $P$ 引的切线长 $PT$ 是多少？",
+          "choices": null,
+          "answer": "10",
+          "why": "$PT^2=4\\times25=100$，因为 $PT>0$，所以 $PT=10$。"
+        }
+      },
+      {
+        "heading": "求摔碎的盘子的半径",
+        "paragraphs": [
+          "对于开头的盘子，设剩下边缘的弦为 $AB$（长 8 cm），其中点为 $M$。过 $M$ 且垂直于 $AB$ 的直线经过圆心，设这条直线与圆的交点中边缘一侧的为 $C$（$MC=2$ cm），另一侧的为 $D$，则 $CD$ 是直径。",
+          "弦 $AB$ 与弦 $CD$ 交于 $M$，所以由 $MA\\times MB=MC\\times MD$ 得 $4\\times4=2\\times MD$，$MD=8$ cm。直径 $CD=2+8=10$ cm，半径是 5 cm。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "同样，如果剩下边缘的弦长 16 cm，从弦的中点到边缘的高是 4 cm，盘子的半径是多少 cm？",
+          "choices": null,
+          "answer": "10",
+          "why": "弦的一半是 8 cm，所以由 $8\\times8=4\\times MD$ 得 $MD=16$ cm。直径是 $4+16=20$ cm，半径是 10 cm。"
+        }
+      },
+      {
+        "heading": "积相等，四点就在同一个圆上",
+        "paragraphs": [
+          "反过来，在不同直线上的两条线段 $AB$，$CD$ 交于点 $P$，若 $PA\\times PB=PC\\times PD$，则四点 $A$，$B$，$C$，$D$ 在同一个圆上。$P$ 在两条线段的延长线上时，也是一样。",
+          "例如线段 $AB$ 与线段 $CD$ 交于 $P$，$PA=2$，$PB=6$，$PC=3$，$PD=4$，那么 $2\\times6=3\\times4$，所以四点在同一个圆上。不用考察角，只凭长度就能证明四点共圆。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "线段 $AB$ 与线段 $CD$ 交于点 $P$，$PA=3$，$PB=8$，$PC=4$。$PD$ 为多少时，四点 $A$，$B$，$C$，$D$ 在同一个圆上？",
+          "choices": null,
+          "answer": "6",
+          "why": "是使 $3\\times8=4\\times PD$ 的 $PD=6$ 时。由圆幂定理的逆定理，四点在同一个圆上。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "圆幂定理",
+        "fold": null,
+        "paragraphs": [
+          "前面的三种情况，准确地说可以归纳为下面一个定理。设点 $P$ 不在圆上，过 $P$ 的两条直线分别与圆交于 $A$，$B$ 和 $C$，$D$ 时，下式成立。一条直线在点 $T$ 处与圆相切时，就把这条直线的两个交点看作都重合在 $T$。"
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD,\\qquad PA\\cdot PB=PT^2"
+        ],
+        "after": [
+          "$P$ 在圆内时是两条弦相交的情况，在圆外时是两条割线（与圆交于两点的直线）或切线的情况。无论哪种情况，用的都是从 $P$ 到与圆的交点的长度，而不是弦或割线的全长。",
+          "由此可知，过 $P$ 无论引哪条直线，到它与圆的两个交点的长度之积 $PA\\cdot PB$ 都是同一个值。这个定值有时叫做点 $P$ 关于这个圆的幂。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "弦、割线情况的证明",
+        "fold": null,
+        "paragraphs": [
+          "前面用相似所作的说明，准确地说如下。两种情况都比较 $\\triangle PAD$ 与 $\\triangle PCB$，并利用 $P$，$A$，$B$ 和 $P$，$C$，$D$ 分别在一条直线上。",
+          "$P$ 在圆内时：$\\angle APD=\\angle CPB$（对顶角）。$P$ 在 $A$ 与 $B$ 之间，而 $B$ 在直线 $BD$ 上，所以 $A$ 与 $P$ 在直线 $BD$ 的同侧。$C$ 与 $P$ 也是这样，所以 $A$ 与 $C$ 在直线 $BD$ 的同侧，$\\angle BAD=\\angle BCD$（弧 $BD$ 所对的圆周角）。",
+          "$P$ 在圆外时：$\\angle APD=\\angle CPB$（公共角）。$A$ 在 $P$ 与 $B$ 之间，所以 $P$ 与 $B$ 在直线 $AC$ 的两侧。$D$ 也是这样，所以 $B$ 与 $D$ 在直线 $AC$ 的同侧，$\\angle ADC=\\angle ABC$（弧 $AC$ 所对的圆周角），即 $\\angle PDA=\\angle PBC$。"
+        ],
+        "formulas": [
+          "\\triangle PAD\\backsim\\triangle PCB\\ \\Longrightarrow\\ PA:PC=PD:PB\\ \\Longrightarrow\\ PA\\cdot PB=PC\\cdot PD"
+        ],
+        "after": [
+          "圆内的情况是 $\\angle PAD=\\angle PCB$，圆外的情况是 $\\angle PDA=\\angle PBC$，相等的角位置不同，但都是两组角分别相等，所以相似。",
+          "易错点：要把相似的对应关系对齐。与 $\\triangle PAD$ 的 $A$，$D$ 对应的是 $\\triangle PCB$ 的 $C$，$B$，所以比是 $PA:PC=PD:PB$。像 $PA:PB=PC:PD$ 这样排列的式子，一般不成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "切线的情况，以及用圆心的证明",
+        "fold": null,
+        "paragraphs": [
+          "前面的 $PA\\cdot PB=PT^2$，用圆心 $O$ 和半径 $r$ 可以把三种情况一起证明。从 $O$ 向直线 $AB$ 作垂线 $OM$，因为 $OA=OB$，所以 $M$ 是弦 $AB$ 的中点（直线经过 $O$ 时 $M=O$）。",
+          "$P$ 在圆外时，$PA=PM-MA$，$PB=PM+MA$，所以 $PA\\cdot PB=PM^2-MA^2$。由勾股定理 $PM^2=PO^2-OM^2$，$MA^2=r^2-OM^2$，所以 $PA\\cdot PB=PO^2-r^2$，与直线的方向无关。"
+        ],
+        "formulas": [
+          "PA\\cdot PB=PO^2-r^2=PT^2\\quad(P\\ \\text{在圆外}),\\qquad PA\\cdot PB=r^2-PO^2\\quad(P\\ \\text{在圆内})"
+        ],
+        "after": [
+          "对于切线，半径 $OT$ 与切线 $PT$ 垂直，所以由勾股定理 $PT^2=PO^2-r^2$。因此 $PA\\cdot PB=PT^2$。",
+          "$P$ 在圆内，且 $P$ 在 $M$ 与 $A$ 之间时，$PA=MA-PM$，$PB=MA+PM$，所以 $PA\\cdot PB=MA^2-PM^2=r^2-PO^2$（$P$ 在 $M$ 与 $B$ 之间时，积也相同）。",
+          "拓展：利用弦切角定理（圆的切线与过切点的弦所成的角，等于这个角内部的弧所对的圆周角），由 $\\angle PTA=\\angle PBT$ 和公共角 $\\angle P$ 得 $\\triangle PTA\\backsim\\triangle PBT$，也可以由 $PA:PT=PT:PB$ 来证明。",
+          "易错点：由 $PT^2=36$ 不要写成 $PT=\\pm6$，因为是长度，只答 $PT=6$。"
+        ],
+        "figures": [
+          {
+            "caption": "半径为 3 的圆，以及与圆心 $O$ 相距 5 的点 $P$。对于过 $P$ 的直线 $AB$，$PA\\cdot PB=2\\times8=16$，切线长 $PT=\\sqrt{5^2-3^2}=4$，$PT^2=16$，一致。虚线是半径 $OT$，与切线垂直。",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  6
+                ],
+                "y": [
+                  -3.5,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 9"
+                },
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "-3/4*(x - 5)"
+                },
+                {
+                  "y": "4/3*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1,
+                    3
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "P",
+                  "on": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": -3,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1.8,
+                  "y": 2.4,
+                  "label": "T",
+                  "on": [
+                    0,
+                    2,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "求长度的步骤",
+        "fold": null,
+        "paragraphs": [
+          "前面的计算，准确地说是下面的步骤。(1) 找出两条直线的交点 $P$，(2) 确认 $P$ 在圆内还是圆外，(3) 对每条直线写出“从 $P$ 到较近交点”和“从 $P$ 到较远交点”的长度，(4) 用等号连接两个积，解方程。"
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD\\ \\Longrightarrow\\ PD=\\frac{PA\\cdot PB}{PC}"
+        ],
+        "after": [
+          "易错点：不要把已知的三个数全乘起来。$PA=5$，$PB=8$，$PC=4$ 时，$4\\times PD=40$，$PD=10$。不是 $5\\times8\\times4=160$。",
+          "易错点：求出积以后，别忘了除以系数。$7\\times6=2\\times PD$ 时 $PD=21$，不要停留在积 $42$。",
+          "易错点：在圆外相交时，不要用弦 $AB$ 的长代替 $PB$。$PB=PA+AB$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "圆幂定理的逆定理",
+        "fold": null,
+        "paragraphs": [
+          "前面的逆命题，准确地说如下。两条直线 $AB$，$CD$ 交于点 $P$，且 $P$ 同在线段 $AB$，$CD$ 的内部，或同在两者的延长线上。这时若 $PA\\cdot PB=PC\\cdot PD$，则四点 $A$，$B$，$C$，$D$ 在同一个圆上。"
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD\\ \\Longrightarrow\\ A,\\ B,\\ C,\\ D\\ \\text{四点共圆}"
+        ],
+        "after": [
+          "推导：由 $PA:PC=PD:PB$ 和 $\\angle APD=\\angle CPB$（在内部时是对顶角，在延长线上时是公共角），两组边的比及其夹角分别相等，所以 $\\triangle PAD\\backsim\\triangle PCB$。$P$ 在内部时 $\\angle BAD=\\angle BCD$，而 $A$，$C$ 在直线 $BD$ 的同侧，所以由圆周角定理的逆定理，四点在同一个圆上。在延长线上时，把靠近 $P$ 的点命名为 $A$，$C$，则 $\\angle PDA=\\angle PBC$，即 $\\angle ADC=\\angle ABC$，而 $B$，$D$ 在直线 $AC$ 的同侧（都在与 $P$ 相反的一侧），所以同样可以由圆周角定理的逆定理证明。",
+          "易错点：$P$ 在一条线段的内部、另一条线段的延长线上时，即使积相等，四点也不在同一个圆上。因为过圆内一点的直线，在这个点的两侧与圆相交。",
+          "对于切线，逆命题也成立。$P$ 在线段 $AB$ 的延长线上，点 $T$ 不在直线 $AB$ 上时，若 $PA\\cdot PB=PT^2$，则直线 $PT$ 与过 $A$，$B$，$T$ 三点的圆在 $T$ 处相切。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "点的幂与两个圆",
+        "fold": "advanced",
+        "paragraphs": [
+          "前面的 $PO^2-r^2$ 是只由点 $P$ 和圆决定的数。两个圆交于两点 $A$，$B$ 时，对于直线 $AB$ 上、线段 $AB$ 外的点 $P$，关于哪个圆的幂都是 $PA\\cdot PB$，所以向两个圆引的切线长相等。"
+        ],
+        "formulas": [
+          "PT_1^{\\,2}=PA\\cdot PB=PT_2^{\\,2}"
+        ],
+        "after": [
+          "例如在与半径为 5 的圆的圆心相距 13 的点 $P$，幂是 $13^2-5^2=144$，切线长是 $12$。在过圆心的直线上 $PA=13-5=8$，$PB=13+5=18$，可以验证 $8\\times18=144$。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "过长为 10 的弦 $AB$ 上的点 $P$ 有另一条弦 $CD$，$PC=4$，$PD=6$。求 $PA$ 和 $PB$ 的长。",
+        "steps": [
+          "设 $PA=x$，则 $PB=10-x$。",
+          "由圆幂定理，$x(10-x)=4\\times6=24$。",
+          "由 $x^2-10x+24=0$，$(x-4)(x-6)=0$，得 $x=4,\\ 6$。",
+          "$PA=4$ 时 $PB=6$，$PA=6$ 时 $PB=4$，两者都表示 $P$ 把弦 $AB$ 分成长 4 和 6 的两段。"
+        ],
+        "answer": "$PA=4$，$PB=6$ 或 $PA=6$，$PB=4$"
+      },
+      {
+        "prompt": "从圆外的点 $P$ 引的两条直线，分别与圆交于 $A$，$B$ 和 $C$，$D$（$A$，$C$ 在靠近 $P$ 的一侧）。$PA=4$，$AB=5$，$PC=3$ 时，求弦 $CD$ 的长。",
+        "steps": [
+          "$PB=PA+AB=4+5=9$。",
+          "设 $CD=x$，则 $PD=3+x$，由圆幂定理 $4\\times9=3(3+x)$。",
+          "由 $36=9+3x$ 得 $x=9$（$PD=12$）。"
+        ],
+        "answer": "$CD=9$"
+      },
+      {
+        "prompt": "过与半径为 7 的圆的圆心 $O$ 相距 3 的点 $P$ 的弦 $AB$ 中，$PA=5$。求 $PB$ 的长。",
+        "steps": [
+          "$P$ 在圆内，所以对任何弦都有 $PA\\cdot PB=r^2-PO^2$。",
+          "用过 $O$ 和 $P$ 的直径来验证，从 $P$ 到圆的长度是 $7-3=4$ 和 $7+3=10$，积为 $40$。这与 $7^2-3^2=40$ 一致。",
+          "由圆幂定理 $5\\times PB=40$，$PB=8$。"
+        ],
+        "answer": "$PB=8$"
+      }
+    ],
+    "summary": [
+      "圆的两条弦交于内部的点 $P$ 时，以及从圆外的点 $P$ 引两条割线时，都有 $PA\\cdot PB=PC\\cdot PD$（圆幂定理）。",
+      "一条是切线时 $PA\\cdot PB=PT^2$。无论哪种情况都用从 $P$ 到与圆的交点的长度，这个积与直线的方向无关，$P$ 在圆外时是 $PO^2-r^2$，在圆内时是 $r^2-PO^2$。",
+      "反过来，$P$ 同在两条线段的内部或同在两者的延长线上，且 $PA\\cdot PB=PC\\cdot PD$，则四点在同一个圆上。理由都是相似和圆周角。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/ceva-menelaus": {
+    "hook": {
+      "title": "重心把中线分成 2:1，能不添辅助线就验证吗？",
+      "lead": [
+        "三角形的重心把中线从顶点一侧起分成 $2:1$。这可以用三角形中位线定理证明，但用“三个比相乘等于 1”的梅涅劳斯定理，不添辅助线，只靠计算就能验证。",
+        "求线段的比时，基本做法是找出相似三角形并添辅助线。用塞瓦定理和梅涅劳斯定理，只要绕三角形一圈把比乘起来，就能求出剩下的比。两者都可以由面积之比，或平行线与比的性质推出。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "塞瓦定理：三条线交于一点时",
+        "paragraphs": [
+          "在 $\\triangle ABC$ 的边 $BC$，$CA$，$AB$ 上分别取点 $D$，$E$，$F$，设三条直线 $AD$，$BE$，$CF$ 交于一点 $O$。这时 $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$ 成立。这叫做塞瓦定理。",
+          "例如 $AF:FB=2:3$，$BD:DC=1:2$ 时，由 $\\frac{2}{3}\\times\\frac{1}{2}\\times\\frac{CE}{EA}=1$ 得 $\\frac{CE}{EA}=3$，即 $CE:EA=3:1$。"
+        ],
+        "figures": [
+          {
+            "caption": "$AD$，$BE$，$CF$ 交于一点的图。$AF:FB=2:3$，$BD:DC=1:2$，由塞瓦定理得 $CE:EA=3:1$。",
+            "shape": "ceva-ratio",
+            "numbers": "2, 3, 1, 2"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "三条直线 $AD$，$BE$，$CF$ 交于一点，$AF:FB=2:1$，$BD:DC=3:4$。$\\frac{CE}{EA}$ 是多少？",
+          "choices": null,
+          "answer": "2/3",
+          "why": "由 $\\frac{2}{1}\\times\\frac{3}{4}\\times\\frac{CE}{EA}=1$ 得 $\\frac{3}{2}\\times\\frac{CE}{EA}=1$，所以 $\\frac{CE}{EA}=\\frac{2}{3}$。"
+        }
+      },
+      {
+        "heading": "理由是面积之比",
+        "paragraphs": [
+          "$\\triangle ABD$ 与 $\\triangle ADC$ 在底边 $BD$，$DC$ 上的高相同，所以面积之比为 $BD:DC$。$\\triangle OBD$ 与 $\\triangle ODC$ 的高也相同，面积之比为 $BD:DC$。",
+          "从大三角形中减去小三角形，还能得到 $\\triangle ABO:\\triangle ACO=BD:DC$。同样 $\\frac{CE}{EA}=\\frac{\\triangle BCO}{\\triangle BAO}$，$\\frac{AF}{FB}=\\frac{\\triangle CAO}{\\triangle CBO}$，所以三个相乘，面积互相约去，得到 1。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在这个说明中，与 $\\triangle ABO:\\triangle ACO$ 相等的比是哪一个？",
+          "choices": [
+            "$AF:FB$",
+            "$CE:EA$",
+            "$BD:DC$"
+          ],
+          "answer": "$BD:DC$",
+          "why": "$\\triangle ABD$ 与 $\\triangle ADC$、$\\triangle OBD$ 与 $\\triangle ODC$ 的面积之比都是 $BD:DC$，所以两者之差 $\\triangle ABO$ 与 $\\triangle ACO$ 的比也是 $BD:DC$。"
+        }
+      },
+      {
+        "heading": "梅涅劳斯定理：一条直线横穿时",
+        "paragraphs": [
+          "设一条直线与 $\\triangle ABC$ 的边 $AB$ 交于点 $F$，与边 $CA$ 交于点 $E$，与边 $BC$ 的延长线交于点 $D$。这时也有 $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$。这叫做梅涅劳斯定理。",
+          "式子的形状与塞瓦定理相同，但 $D$ 在边 $BC$ 的延长线上，$BD$，$DC$ 是从 $B$，$C$ 到 $D$ 的长度。例如 $AF:FB=1:2$，$BD:DC=3:1$ 时，由 $\\frac{1}{2}\\times\\frac{3}{1}\\times\\frac{CE}{EA}=1$ 得 $CE:EA=2:3$。"
+        ],
+        "figures": [
+          {
+            "caption": "直线经过边 $AB$ 上的 $F$、边 $CA$ 上的 $E$、边 $BC$ 延长线上的 $D$ 的图。$AF:FB=1:2$，$BD:DC=3:1$，由梅涅劳斯定理得 $CE:EA=2:3$。",
+            "shape": "menelaus-ratio",
+            "numbers": "1, 2, 3, 1"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "一条直线与边 $AB$，$CA$ 交于点 $F$，$E$，与边 $BC$ 的延长线交于点 $D$，$AF:FB=4:1$，$CE:EA=1:2$。$\\frac{BD}{DC}$ 是多少？",
+          "choices": null,
+          "answer": "1/2",
+          "why": "由 $\\frac{4}{1}\\times\\frac{BD}{DC}\\times\\frac{1}{2}=1$ 得 $\\frac{BD}{DC}=\\frac{1}{2}$。因为 $BD<DC$，所以 $D$ 在边 $BC$ 向 $B$ 一侧延长的直线上。"
+        }
+      },
+      {
+        "heading": "比要按“顶点→分点→顶点”绕一圈来找",
+        "paragraphs": [
+          "两个定理都是从 $A$ 出发，按 $A\\to F\\to B\\to D\\to C\\to E\\to A$ 交替经过顶点和分点，把经过的长度按分子、分母、分子……排列。这样就像 $\\frac{AF}{FB}$，$\\frac{BD}{DC}$，$\\frac{CE}{EA}$ 那样，分子和分母交替出现。",
+          "梅涅劳斯定理中即使 $D$ 在延长线上，找法也一样。$B\\to D\\to C$ 读作“从 $B$ 走到 $D$，再从 $D$ 回到 $C$”。长度按正数处理，不加负号。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\square=1$ 的 □ 里应填哪个比？",
+          "choices": [
+            "$\\frac{CE}{EA}$",
+            "$\\frac{EA}{CE}$",
+            "$\\frac{CA}{EA}$"
+          ],
+          "answer": "$\\frac{CE}{EA}$",
+          "why": "$C$ 的下一个是分点 $E$，再下一个回到顶点 $A$，所以是 $\\frac{CE}{EA}$。"
+        }
+      },
+      {
+        "heading": "用梅涅劳斯定理证明重心的 2:1",
+        "paragraphs": [
+          "设 $BC$，$CA$ 的中点为 $M$，$N$，中线 $AM$，$BN$ 的交点为 $G$。考虑 $\\triangle AMC$ 和直线 $BN$，直线 $BN$ 与边 $AM$ 交于 $G$，与边 $CA$ 交于 $N$，与边 $MC$ 的延长线交于 $B$。",
+          "由梅涅劳斯定理 $\\frac{AG}{GM}\\times\\frac{MB}{BC}\\times\\frac{CN}{NA}=1$。因为 $MB:BC=1:2$，$CN:NA=1:1$，由 $\\frac{AG}{GM}\\times\\frac{1}{2}\\times1=1$ 得 $AG:GM=2:1$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\triangle ABC$ 中，$F$，$D$ 分别是边 $AB$，$BC$ 的中点。从 $B$ 引一条经过 $AD$，$CF$ 交点的直线，与边 $CA$ 交于 $E$，$\\frac{CE}{EA}$ 是多少？",
+          "choices": null,
+          "answer": "1",
+          "why": "由塞瓦定理 $1\\times1\\times\\frac{CE}{EA}=1$，所以 $\\frac{CE}{EA}=1$。$E$ 也是中点，可知三条中线交于一点。"
+        }
+      },
+      {
+        "heading": "逆定理也成立：交于一点、在一条直线上",
+        "paragraphs": [
+          "反过来，对于边 $BC$，$CA$，$AB$ 上的点 $D$，$E$，$F$，若 $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$，则三条直线 $AD$，$BE$，$CF$ 交于一点（塞瓦定理的逆定理）。",
+          "另外，若 $D$，$E$，$F$ 中有 1 个或 3 个在边的延长线上，且积为 1，则三点 $D$，$E$，$F$ 在一条直线上（梅涅劳斯定理的逆定理）。三条线交于一点、三点在一条直线上，都可以只靠比的计算来证明。"
+        ],
+        "demo": {
+          "id": "triangle-properties/ceva-menelaus:product"
+        },
+        "quick": {
+          "q": "边 $BC$，$CA$，$AB$ 上的点 $D$，$E$，$F$ 满足 $AF:FB=1:2$，$BD:DC=4:1$，$CE:EA=1:2$。三条直线 $AD$，$BE$，$CF$ 交于一点吗？",
+          "choices": [
+            "不交于一点",
+            "交于一点",
+            "仅凭这些比无法确定"
+          ],
+          "answer": "交于一点",
+          "why": "$\\frac{1}{2}\\times\\frac{4}{1}\\times\\frac{1}{2}=1$，且三点都在边上，所以由塞瓦定理的逆定理，交于一点。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "塞瓦定理",
+        "fold": null,
+        "paragraphs": [
+          "前面“三条线交于一点时的比”，准确地说是下面的定理。在 $\\triangle ABC$ 的边 $BC$，$CA$，$AB$ 上取不同于顶点的点 $D$，$E$，$F$，当三条直线 $AD$，$BE$，$CF$ 交于一点 $O$ 时，下式成立。"
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1"
+        ],
+        "after": [
+          "推导：$\\triangle ABD:\\triangle ADC=BD:DC$，$\\triangle OBD:\\triangle ODC=BD:DC$（都是高相同）。设 $k=\\frac{BD}{DC}$，则可写成 $\\triangle ABD=k\\,\\triangle ADC$，$\\triangle OBD=k\\,\\triangle ODC$，相减得 $\\triangle ABO=k\\,\\triangle ACO$，即 $\\frac{BD}{DC}=\\frac{\\triangle ABO}{\\triangle ACO}$。",
+          "同样 $\\frac{CE}{EA}=\\frac{\\triangle BCO}{\\triangle BAO}$，$\\frac{AF}{FB}=\\frac{\\triangle CAO}{\\triangle CBO}$，三个之积为 $\\frac{\\triangle CAO\\cdot\\triangle ABO\\cdot\\triangle BCO}{\\triangle CBO\\cdot\\triangle ACO\\cdot\\triangle BAO}=1$。",
+          "拓展：交点 $O$ 在三角形外部，$D$，$E$，$F$ 中有两个在边的延长线上时，关于长度之比同样的式子也成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "梅涅劳斯定理",
+        "fold": null,
+        "paragraphs": [
+          "前面“一条直线横穿时的比”，准确地说是下面的定理。不经过 $\\triangle ABC$ 的顶点、也不与任何一边平行的直线 $\\ell$，与直线 $BC$，$CA$，$AB$ 分别交于点 $D$，$E$，$F$ 时，下式成立。",
+          "这样的直线，要么与两条边相交、与剩下一条边的延长线相交，要么只与三条边的延长线相交。不会与三条边都在内部相交。"
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1"
+        ],
+        "after": [
+          "推导：过 $C$ 作 $\\ell$ 的平行线，设它与直线 $AB$ 的交点为 $G$。因为 $FD\\parallel GC$，由平行线分线段成比例得 $\\frac{BD}{DC}=\\frac{BF}{FG}$。因为 $FE\\parallel GC$，所以 $\\frac{CE}{EA}=\\frac{GF}{FA}$。因此 $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=\\frac{AF}{FB}\\cdot\\frac{BF}{FG}\\cdot\\frac{GF}{FA}=1$。",
+          "易错点：即使是边的延长线上的点，比也用长度（正数）。不会把 $\\frac{BD}{DC}$ 取成负数而使 $\\frac{CE}{EA}$ 变成负的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "两个定理的区分，以及比的找法",
+        "fold": null,
+        "paragraphs": [
+          "前面“绕一圈来找”，准确地说是下面的意思。三条直线交于一点的图用塞瓦定理，一条直线横穿三角形三边或其延长线的图用梅涅劳斯定理，两者都按 $A\\to F\\to B\\to D\\to C\\to E\\to A$ 的顺序排列长度。",
+          "用梅涅劳斯定理时，先决定把“哪个三角形”和“哪条直线”配成一组。在重心的例子里，把三角形 $AMC$ 与直线 $BN$ 配成一组，要求的比 $AG:GM$ 就在三角形的边上，已知的比在其余的边上。"
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1\\ \\Longrightarrow\\ \\frac{CE}{EA}=\\frac{FB}{AF}\\cdot\\frac{DC}{BD}"
+        ],
+        "after": [
+          "易错点：不要把相乘得到的系数直接当作答案。$\\frac{5}{2}\\times\\frac{1}{4}\\times x=1$ 即 $\\frac{5}{8}x=1$，所以 $x=\\frac{8}{5}$，而不是 $\\frac{5}{8}$。",
+          "易错点：不要把比的方向弄反。把 $CE:EA=2:3$ 当作 $\\frac{2}{3}$ 放在 $\\frac{EA}{CE}$ 的位置，就会得到答案的倒数。列出式子后，要确认是否从 $A$ 出发绕了一圈。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "塞瓦定理的逆定理、梅涅劳斯定理的逆定理",
+        "fold": null,
+        "paragraphs": [
+          "前面的逆定理，准确地说如下。塞瓦定理的逆定理：对于边 $BC$，$CA$，$AB$ 上（不含顶点）的点 $D$，$E$，$F$，若积为 1，则三条直线 $AD$，$BE$，$CF$ 交于一点。",
+          "梅涅劳斯定理的逆定理：直线 $BC$，$CA$，$AB$ 上的点 $D$，$E$，$F$（不含顶点）中，有 1 个或 3 个在边的延长线上，且积为 1，则三点 $D$，$E$，$F$ 在一条直线上。"
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1\\ \\Longrightarrow\\ \\begin{cases}AD,\\ BE,\\ CF\\ \\text{交于一点} & (\\text{塞瓦定理的逆定理})\\\\ D,\\ E,\\ F\\ \\text{三点共线} & (\\text{梅涅劳斯定理的逆定理})\\end{cases}"
+        ],
+        "after": [
+          "推导（塞瓦定理的逆定理）：设 $AD$ 与 $BE$ 的交点为 $O$，直线 $CO$ 与边 $AB$ 的交点为 $F'$。由塞瓦定理 $\\frac{AF'}{F'B}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$，所以 $\\frac{AF'}{F'B}=\\frac{AF}{FB}$，而按这个比内分边 $AB$ 的点只有一个，所以 $F'=F$。梅涅劳斯定理的逆定理，也可以设直线 $DE$ 与直线 $AB$ 的交点为 $F'$，同样证明。“在延长线上的点有 1 个或 3 个”这个条件，是用来保证 $DE$ 不与 $AB$ 平行，并且 $F$ 与 $F'$ 同在边上或同在延长线上（使按同一比分割的点只有一个）。",
+          "易错点：在梅涅劳斯定理的逆定理中，不能漏掉延长线上的点的个数这个条件。三点都在边的内部时，即使积为 1，也不在一条直线上（这时由塞瓦定理的逆定理，三条直线 $AD$，$BE$，$CF$ 交于一点）。",
+          "拓展：除了重心，用塞瓦定理的逆定理也能确认内心处三条线交于一点。由角平分线定理 $\\frac{AF}{FB}=\\frac{CA}{BC}$，$\\frac{BD}{DC}=\\frac{AB}{CA}$，$\\frac{CE}{EA}=\\frac{BC}{AB}$，积为 1。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "对于 $\\triangle ABC$ 的边 $AB$，$BC$，$CA$ 上的点 $F$，$D$，$E$，三条直线 $AD$，$BE$，$CF$ 交于一点。$AF:FB=3:5$，$BD:DC=2:3$ 时，求 $CE:EA$。",
+        "steps": [
+          "三条直线交于一点，所以用塞瓦定理 $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$。",
+          "设 $\\frac{CE}{EA}=x$，则 $\\frac{3}{5}\\times\\frac{2}{3}\\times x=1$。",
+          "由 $\\frac{2}{5}x=1$ 得 $x=\\frac{5}{2}$。"
+        ],
+        "answer": "$CE:EA=5:2$（$\\frac{CE}{EA}=\\frac{5}{2}=2.5$）"
+      },
+      {
+        "prompt": "一条直线与 $\\triangle ABC$ 的边 $AB$ 交于点 $F$，与边 $CA$ 交于点 $E$，与边 $BC$ 的延长线交于点 $D$。$AF:FB=2:3$，$CE:EA=1:2$ 时，求 $BD:DC$。",
+        "steps": [
+          "一条直线横穿三边（或其延长线），所以用梅涅劳斯定理。",
+          "设 $\\frac{BD}{DC}=x$，则 $\\frac{2}{3}\\times x\\times\\frac{1}{2}=1$。",
+          "由 $\\frac{1}{3}x=1$ 得 $x=3$。",
+          "$BD:DC=3:1$，$BD>DC$，所以 $D$ 在边 $BC$ 向 $C$ 一侧延长的直线上，$BC:CD=2:1$。"
+        ],
+        "answer": "$BD:DC=3:1$"
+      },
+      {
+        "prompt": "在 $\\triangle ABC$ 的边 $AB$ 上取使 $AF:FB=2:1$ 的点 $F$，在边 $BC$ 上取使 $BD:DC=3:2$ 的点 $D$，设 $AD$ 与 $CF$ 的交点为 $O$。求 $AO:OD$。",
+        "steps": [
+          "考虑 $\\triangle ABD$ 和直线 $FC$。直线 $FC$ 与边 $AB$ 交于 $F$，与边 $AD$ 交于 $O$，与边 $BD$ 的延长线交于 $C$。",
+          "按 $A\\to F\\to B\\to C\\to D\\to O\\to A$ 来找，由梅涅劳斯定理 $\\frac{AF}{FB}\\cdot\\frac{BC}{CD}\\cdot\\frac{DO}{OA}=1$。",
+          "$BC:CD=(3+2):2=5:2$，所以 $\\frac{2}{1}\\times\\frac{5}{2}\\times\\frac{DO}{OA}=1$，$5\\times\\frac{DO}{OA}=1$。",
+          "所以 $\\frac{DO}{OA}=\\frac{1}{5}$，$AO:OD=5:1$。"
+        ],
+        "answer": "$AO:OD=5:1$（$\\frac{DO}{OA}=\\frac{1}{5}$）"
+      }
+    ],
+    "summary": [
+      "三条直线 $AD$，$BE$，$CF$ 交于一点时（塞瓦定理），以及一条直线与三边或其延长线交于 $D$，$E$，$F$ 时（梅涅劳斯定理），都有 $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$。",
+      "比要交替经过顶点和分点绕一圈来找，即使是延长线上的点，长度也按正数处理。塞瓦定理由面积之比推出，梅涅劳斯定理由平行线与线段之比推出。",
+      "逆定理也成立：边上的三点使积为 1，则三条直线交于一点；三点中有 1 个或 3 个在延长线上且积为 1，则三点在一条直线上。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/polyhedra": {
+    "hook": {
+      "title": "足球上有多少条缝线？",
+      "lead": [
+        "常见的足球，是以用 12 块正五边形和 20 块正六边形的皮革缝合而成的形状为基础的。一条一条地数缝线（棱）很费事，但只要把各个面的边数相加再除以 2，马上就知道有 $\\frac{12\\times5+20\\times6}{2}=90$ 条。",
+        "每个角（顶点）处都汇集了 3 个面，所以角有 $\\frac{60+120}{3}=60$ 个。把顶点、棱、面的个数记为 $v$，$e$，$f$，就有 $60-90+32=2$。这个“2”不只是足球，凡是没有凹陷的多面体都一样。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "数顶点、棱、面",
+        "paragraphs": [
+          "只由平面多边形围成的立体叫做多面体。每一个多边形叫做面，两个面相接的线段叫做棱，棱汇集的点叫做顶点，它们的个数用 $v$（顶点）、$e$（棱）、$f$（面）表示。",
+          "例如三棱柱 $v=6$，$e=9$，$f=5$，四棱锥 $v=5$，$e=8$，$f=5$。$n$ 棱柱 $v=2n$，$e=3n$，$f=n+2$，$n$ 棱锥 $v=n+1$，$e=2n$，$f=n+1$，都可以从底面的多边形数出来。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "六棱锥有几条棱？",
+          "choices": null,
+          "answer": "12",
+          "why": "底面六边形的棱有 6 条，从底面顶点伸向上方顶点的棱有 6 条，$e=2\\times6=12$。"
+        }
+      },
+      {
+        "heading": "v − e + f 总是 2",
+        "paragraphs": [
+          "用数出的结果计算 $v-e+f$，三棱柱是 $6-9+5=2$，四棱锥是 $5-8+5=2$。$n$ 棱柱也是 $2n-3n+(n+2)=2$，$n$ 棱锥也是 $(n+1)-2n+(n+1)=2$。",
+          "没有凹陷的多面体（凸多面体）总有 $v-e+f=2$ 成立。这叫做欧拉多面体定理。三个数中知道两个，就能求出剩下的一个。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "凸多面体的顶点数是 10，棱数是 17。面数是多少？",
+          "choices": null,
+          "answer": "9",
+          "why": "由 $10-17+f=2$ 得 $f=2-10+17=9$。"
+        }
+      },
+      {
+        "heading": "棱数可以从面来数，再除以 2",
+        "paragraphs": [
+          "把各个面的边数全部相加，每条棱都被它两侧的两个面各数一次，共数了两次。所以“各面边数之和 $=2e$”。",
+          "对顶点也一样，把汇集到各顶点的棱数相加，每条棱都在两端的两个顶点处被数到，所以总和是 $2e$。对于正十二面体（12 块正五边形。每个顶点汇集 3 个面，在顶点周围面和棱交替排列，所以也汇集 3 条棱），由 $2e=12\\times5$ 得 $e=30$，由 $3v=2e=60$ 得 $v=20$，$20-30+12=2$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "正八面体由 8 个正三角形组成。它有几条棱？",
+          "choices": null,
+          "answer": "12",
+          "why": "各面边数之和是 $8\\times3=24$，这就是 $2e$，所以 $e=12$。"
+        }
+      },
+      {
+        "heading": "正多面体只有 5 种",
+        "paragraphs": [
+          "所有的面都是全等的正多边形、且每个顶点汇集的面数相同的凸多面体，叫做正多面体。一个顶点至少汇集 3 个面，汇集在那里的角之和必须小于 $360^\\circ$（正好 $360^\\circ$ 就成了平面）。",
+          "正三角形（$60^\\circ$）可以汇集 3 个、4 个、5 个，正方形（$90^\\circ$）可以汇集 3 个，正五边形（$108^\\circ$）可以汇集 3 个。正六边形（$120^\\circ$）3 个就成了 $360^\\circ$，所以不能用。这样，正多面体只有正四面体、正八面体、正二十面体、正六面体（立方体）、正十二面体这 5 种。"
+        ],
+        "demo": {
+          "id": "lab:polyhedra"
+        },
+        "quick": {
+          "q": "把 3 个正六边形汇集在一个顶点处，汇集在这个顶点的角之和是多少度？",
+          "choices": null,
+          "answer": "360",
+          "why": "正六边形的一个角是 $120^\\circ$，所以 $3\\times120^\\circ=360^\\circ$。它成了平面，不能成为立体的顶点。"
+        }
+      },
+      {
+        "heading": "通过计算求正多面体的 v、e、f",
+        "paragraphs": [
+          "面是正 $n$ 边形、每个顶点汇集 $k$ 个面的正多面体中，$2e=nf$，$2e=kv$。把它们代入欧拉多面体定理，就得到只含 $f$ 的式子。",
+          "例如正二十面体（$n=3$，$k=5$）$f=20$，所以由 $2e=60$ 得 $e=30$，由 $5v=60$ 得 $v=12$。$12-30+20=2$，确实成立。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "正八面体的每个顶点汇集 4 个面。它有几个顶点？",
+          "choices": [
+            "4",
+            "6",
+            "8",
+            "12"
+          ],
+          "answer": "6",
+          "why": "各面边数之和是 $8\\times3=24=2e$。每个顶点汇集的棱也是 4 条，所以由 $4v=24$ 得 $v=6$。"
+        }
+      },
+      {
+        "heading": "有洞的多面体不等于 2",
+        "paragraphs": [
+          "欧拉多面体定理有“没有凹陷（凸）”这个条件。例如，考虑像方形画框那样中间有一个洞的多面体。把上面和下面各分成 4 个梯形，则 $v=16$，$e=32$，$f=16$。",
+          "这时 $v-e+f=16-32+16=0$，不等于 2。即使有凹陷，只要没有洞的多面体就等于 2，但有一个洞就是 0，有两个洞就变成 $-2$。",
+          "这个定理是去掉一个面，把剩下的部分展平在平面上来证明的（详细内容后面再看）。有洞的多面体去掉哪个面都无法展平在平面上，所以这种证法用不上。题目中的“凸多面体”就表示满足这个条件。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "欧拉多面体定理 $v-e+f=2$ 总能使用的是哪一个？",
+          "choices": [
+            "有一个洞的多面体",
+            "凸多面体",
+            "任何多面体"
+          ],
+          "answer": "凸多面体",
+          "why": "像画框那样有洞时 $v-e+f=0$，所以不能说任何多面体都成立。凸多面体一定是 2。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "多面体与凸多面体",
+        "fold": null,
+        "paragraphs": [
+          "前面“由多边形围成的立体”，准确地说是由有限个平面多边形围成的立体，叫做多面体。面是多边形，棱是两个面公共的线段，顶点是 3 条或更多棱汇集的点。",
+          "多面体中任意两点连成的线段都不超出多面体时，叫做凸多面体。这与“对于每一个面，整个多面体都在包含这个面的平面的同一侧”是一样的。"
+        ],
+        "after": [
+          "易错点：棱柱侧面的长方形也各是一个面。不要只数两个底面而得 $f=2$，$n$ 棱柱要加上 $n$ 个侧面，$f=n+2$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "棱柱、棱锥的顶点、棱、面",
+        "fold": null,
+        "paragraphs": [
+          "前面“从底面的多边形数出来”，准确地说如下。$n$ 棱柱（$n\\ge3$）由两个全等的 $n$ 边形底面和 $n$ 个长方形（或平行四边形）侧面组成。$n$ 棱锥由一个 $n$ 边形底面和汇集于一点的 $n$ 个三角形侧面组成。",
+          "两者都由底面的顶点数 $n$ 决定其余的数。棱柱的顶点上下各 $n$ 个，棱在上底面、下底面和侧面竖直方向各 $n$ 条。棱锥的顶点是底面的 $n$ 个加上顶端的 1 个，棱是底面的 $n$ 条加上侧面的 $n$ 条。"
+        ],
+        "formulas": [
+          "n\\text{ 棱柱}:\\ v=2n,\\ e=3n,\\ f=n+2\\qquad n\\text{ 棱锥}:\\ v=n+1,\\ e=2n,\\ f=n+1"
+        ],
+        "after": [
+          "易错点：棱锥顶端的点也是顶点。如果只数底面的 $n$ 个而得 $v=n$，$v-e+f$ 就不等于 2。五棱锥 $v=6$，$e=10$，$f=6$，$6-10+6=2$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "欧拉多面体定理",
+        "fold": null,
+        "paragraphs": [
+          "前面“$v-e+f$ 总是 2”，准确地说是下面的定理。设凸多面体的顶点数为 $v$，棱数为 $e$，面数为 $f$，则下式成立。"
+        ],
+        "formulas": [
+          "v-e+f=2"
+        ],
+        "after": [
+          "推导：这里给出思路。去掉一个面，把剩下的部分展平在平面上，就得到一个被点和线分割的图形。这时 $v$，$e$ 不变，面有 $f-1$ 个，所以只要证明 $v-e+(f-1)=1$ 即可。",
+          "在各个面里画对角线分成三角形，棱和面各增加一个，所以值不变。从外侧按照不使剩余部分断开的顺序一个一个地去掉三角形，减少的是“1 条棱和 1 个面”或“2 条棱、1 个顶点和 1 个面”，值都不变。最后剩下一个三角形时，$3-3+1=1$。",
+          "易错点：对 $f$ 求解得 $f=2-v+e$。$v=9$，$e=16$ 时 $f=2-9+16=9$，不要把符号弄错写成 $2-9-16=-23$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "棱与面、顶点的关系",
+        "fold": null,
+        "paragraphs": [
+          "前面“从面来数，再除以 2”，准确地说是下面的关系。每条棱恰好被 2 个面公共，两端各有一个顶点，所以各面边数之和、汇集到各顶点的棱数之和，都等于 $2e$。",
+          "特别地，所有的面都是 $n$ 边形、每个顶点都汇集 $k$ 条棱时，有下面的关系。"
+        ],
+        "formulas": [
+          "\\sum_{\\text{面}}(\\text{面的边数})=2e=\\sum_{\\text{顶点}}(\\text{汇集到顶点的棱数})",
+          "nf=2e=kv"
+        ],
+        "after": [
+          "易错点：不要把各面边数之和直接当作 $e$。正六面体的 $6\\times4=24$ 是 $2e$，棱数是 $12$。",
+          "易错点：汇集到一个顶点的面数与棱数相等（因为在顶点周围面和棱交替排列）。所以“每个顶点 $k$ 个面”与“每个顶点 $k$ 条棱”可以当作同一个意思来用。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正多面体",
+        "fold": null,
+        "paragraphs": [
+          "前面的“正多面体”，准确地说是所有的面都是全等的正多边形、且每个顶点汇集的面数相同的凸多面体。由汇集在一个顶点的角之和小于 $360^\\circ$，它只限于下面 5 种。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c|c|c}\\text{名称}&\\text{面的形状}&k&v&e&f\\\\ \\hline \\text{正四面体}&\\text{正三角形}&3&4&6&4\\\\ \\text{正六面体}&\\text{正方形}&3&8&12&6\\\\ \\text{正八面体}&\\text{正三角形}&4&6&12&8\\\\ \\text{正十二面体}&\\text{正五边形}&3&20&30&12\\\\ \\text{正二十面体}&\\text{正三角形}&5&12&30&20\\end{array}"
+        ],
+        "after": [
+          "推导：把 $v=\\frac{nf}{k}$，$e=\\frac{nf}{2}$ 代入 $v-e+f=2$，得 $f\\left(\\frac{n}{k}-\\frac{n}{2}+1\\right)=2$，即 $f=\\frac{4k}{2n+2k-nk}$。代入 $(n,k)=(3,3),(4,3),(3,4),(5,3),(3,5)$，得 $f=4,6,8,12,20$。",
+          "推导：正 $n$ 边形的一个角是 $\\frac{180^\\circ(n-2)}{n}$。把 $k$ 个角之和小于 $360^\\circ$ 的条件 $k\\cdot\\frac{180^\\circ(n-2)}{n}<360^\\circ$ 整理，得 $(n-2)(k-2)<4$。在 $n\\ge3$，$k\\ge3$ 时满足它的组只有 $(3,3)$，$(3,4)$，$(3,5)$，$(4,3)$，$(5,3)$ 这 5 组。",
+          "易错点：即使所有的面都是全等的正三角形，也不一定是正多面体。把两个正四面体粘在一起的形状（面是 6 个正三角形），既有汇集 3 个面的顶点，也有汇集 4 个面的顶点，所以不是正多面体。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "有洞的多面体与对偶",
+        "fold": "advanced",
+        "paragraphs": [
+          "像前面画框的例子那样，有洞的多面体 $v-e+f=2$ 不成立。有 $g$ 个洞的（可定向的、普通的）多面体，$v-e+f=2-2g$。这个值是连续改变多面体的形状也不会变的量，叫做欧拉示性数。",
+          "把正多面体各面的中心连起来，又得到一个正多面体。正六面体得到正八面体，正十二面体得到正二十面体（反过来也一样），正四面体得到正四面体。这时 $v$ 与 $f$ 互换，$e$ 不变。"
+        ],
+        "formulas": [
+          "v-e+f=2-2g"
+        ],
+        "after": [
+          "拓展：足球的形状（截角二十面体）是把正二十面体的 12 个顶点各切掉一块的形状。切口成为 12 个正五边形，原来的面成为 20 个正六边形，$v=60$，$e=90$，$f=32$。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "凸多面体的顶点数是 12，棱数是 18。求面数。",
+        "steps": [
+          "把 $v=12$，$e=18$ 代入欧拉多面体定理 $v-e+f=2$。",
+          "由 $12-18+f=2$ 得 $f=2-12+18=8$。",
+          "例如六棱柱（$v=12$，$e=18$，$f=8$）就是这样的多面体。"
+        ],
+        "answer": "$f=8$"
+      },
+      {
+        "prompt": "有一个由 8 个正三角形和 6 个正方形组成的凸多面体，每个顶点都汇集 4 个面。求棱数和顶点数，并验证欧拉多面体定理成立。",
+        "steps": [
+          "各面边数之和是 $8\\times3+6\\times4=48$，这就是 $2e$，所以 $e=24$。",
+          "每个顶点汇集 4 条棱，所以 $4v=2e=48$，因此 $v=12$。",
+          "面数是 $f=8+6=14$。",
+          "$v-e+f=12-24+14=2$，成立。"
+        ],
+        "answer": "$e=24$，$v=12$（$12-24+14=2$）"
+      },
+      {
+        "prompt": "用 $nf=2e$ 验证正十二面体与正二十面体的棱数相等。",
+        "steps": [
+          "正十二面体是 12 个正五边形，所以 $2e=5\\times12=60$，$e=30$。",
+          "正二十面体是 20 个正三角形，所以 $2e=3\\times20=60$，$e=30$。",
+          "两者都是 $e=30$，相等。正十二面体的 $v=20$，$f=12$ 与正二十面体的 $v=12$，$f=20$ 正好互换。"
+        ],
+        "answer": "两者都是 $e=30$"
+      }
+    ],
+    "summary": [
+      "对于凸多面体的顶点、棱、面的个数 $v$，$e$，$f$，总有 $v-e+f=2$ 成立（欧拉多面体定理）。有洞的多面体不成立。",
+      "每条棱都被两个面和两个顶点数到，所以各面边数之和、汇集到各顶点的棱数之和都是 $2e$。",
+      "由汇集在一个顶点的角之和小于 $360^\\circ$，正多面体只有正四面体、正六面体、正八面体、正十二面体、正二十面体这 5 种。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/construction": {
+    "hook": {
+      "title": "用没有刻度的直尺，能画出长为 √2 的线段吗？",
+      "lead": [
+        "只用没有刻度的直尺和圆规，能由长为 1 的线段画出长为 $\\sqrt{2}$ 的线段吗？画一个边长为 1 的正方形，再画出对角线，由勾股定理，它的长就是 $\\sqrt{2}$。",
+        "那么 $\\sqrt{3}$ 或 $\\sqrt{5}$ 呢？利用圆和相似，对任何正数 $a$，都能由长为 1 和 $a$ 的线段画出长为 $\\sqrt{a}$ 的线段。作图，就是把图形的性质重新组织成“步骤”的工作。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "作图可用的工具与基本作图",
+        "paragraphs": [
+          "作图只用没有刻度的直尺和圆规。直尺能做的是“画经过两点的直线”，圆规能做的是“确定圆心和半径画圆”，以及截取长度。",
+          "初中学过的垂直平分线、角平分线、垂线、平行线的作图，都是这两种操作的组合。在高中，以它们为零件，画出把线段按给定比分割的点，或给定长度的线段。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对于线段 $AB$ 的垂直平分线上的点 $P$，总成立的是哪一个？",
+          "choices": [
+            "$PA=AB$",
+            "$PA=PB$",
+            "$\\angle APB=90^\\circ$"
+          ],
+          "answer": "$PA=PB$",
+          "why": "垂直平分线是到 $A$ 和 $B$ 距离相等的点的集合。正因为如此，才用以 $A$，$B$ 为圆心、半径相同的两个圆的两个交点连线来画它。"
+        }
+      },
+      {
+        "heading": "把线段内分为 m:n 的点",
+        "paragraphs": [
+          "画出把线段 $AB$ 内分为 $2:3$ 的点 $P$。从 $A$ 出发向不同于 $AB$ 的方向画一条射线，用圆规在上面截取等距离的 5 个点 $X_1$，$X_2$，…，$X_5$。",
+          "连接 $X_5$ 和 $B$，过 $X_2$ 作它的平行线，与 $AB$ 的交点就是 $P$。由平行线分线段成比例，$AP:PB=AX_2:X_2X_5=2:3$。"
+        ],
+        "figures": [
+          {
+            "caption": "把线段 $AB$ 内分为 $2:3$ 的作图。从 $X_2$ 作 $X_5B$ 的平行线，与 $AB$ 的交点 $P$ 满足 $AP:PB=2:3$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  5.5
+                ],
+                "y": [
+                  -0.6,
+                  3.4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "0.75*x"
+                },
+                {
+                  "y": "-3*x + 15"
+                },
+                {
+                  "y": "-3*x + 6",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "A"
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B"
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "P"
+                },
+                {
+                  "x": 0.8,
+                  "y": 0.6,
+                  "label": "X1"
+                },
+                {
+                  "x": 1.6,
+                  "y": 1.2,
+                  "label": "X2"
+                },
+                {
+                  "x": 2.4,
+                  "y": 1.8
+                },
+                {
+                  "x": 3.2,
+                  "y": 2.4
+                },
+                {
+                  "x": 4,
+                  "y": 3,
+                  "label": "X5"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "用同样的方法画出把线段 $AB$ 内分为 $3:4$ 的点。等距离截取的点 $X_1$，$X_2$，… 中，与 $B$ 相连的是第几个点？",
+          "choices": null,
+          "answer": "7",
+          "why": "截取 $3+4=7$ 个点，把最后一个 $X_7$ 与 $B$ 相连。然后过 $X_3$ 作平行线。"
+        }
+      },
+      {
+        "heading": "把线段外分为 m:n 的点",
+        "paragraphs": [
+          "画出把线段 $AB$ 外分为 $5:2$ 的点 $Q$。在从 $A$ 出发的射线上等距离截取 $X_1$，…，$X_5$，把第 $5-2=3$ 个点 $X_3$ 与 $B$ 相连。",
+          "过 $X_5$ 作 $X_3B$ 的平行线，与直线 $AB$ 在 $B$ 一侧延长线的交点就是 $Q$。因为 $AQ:AB=AX_5:AX_3=5:3$，设 $AB$ 的长为 3，则 $AQ=5$，$QB=AQ-AB=2$，所以 $AQ:QB=5:2$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "用同样的方法画出把线段 $AB$ 外分为 $4:1$ 的点。与 $B$ 相连的是第几个点？",
+          "choices": null,
+          "answer": "3",
+          "why": "把第 $4-1=3$ 个点 $X_3$ 与 $B$ 相连，过 $X_4$ 作平行线。因为 $AQ:AB=4:3$，所以 $AQ:QB=4:1$。"
+        }
+      },
+      {
+        "heading": "长为 ab 或 a/b 的线段",
+        "paragraphs": [
+          "有长为 1，$a$，$b$ 的线段时，就能画出长为 $ab$ 的线段。从点 $O$ 引两条射线，在一条上取 $OA=1$，$OB=a$ 的点，在另一条上取 $OC=b$ 的点。连接 $A$ 和 $C$，过 $B$ 作它的平行线，设与另一条射线的交点为 $D$。",
+          "由平行线分线段成比例，$OA:OB=OC:OD$，即 $1:a=b:OD$，所以 $OD=ab$。把取的点互换，在一条射线上取 $OA=1$，$OB=b$，另一条上取 $OC=a$，连接 $B$ 和 $C$，再过 $A$ 作平行线，由 $OD:OC=OA:OB$ 得 $OD=\\frac{a}{b}$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在一条射线上取 $OA=1$，$OB=b$，另一条上取 $OC=a$，设过 $A$ 且平行于 $BC$ 的直线与 $OC$ 一侧射线的交点为 $D$。$OD$ 是哪一个？",
+          "choices": [
+            "$ab$",
+            "$\\frac{b}{a}$",
+            "$\\frac{a}{b}$",
+            "$a+b$"
+          ],
+          "answer": "$\\frac{a}{b}$",
+          "why": "因为 $AD\\parallel BC$，所以 $OD:OC=OA:OB=1:b$。因此 $OD=\\frac{a}{b}$。"
+        }
+      },
+      {
+        "heading": "长为 √(AB·BC) 的线段",
+        "paragraphs": [
+          "在直线上按顺序取三点 $A$，$B$，$C$，使 $AB=1$，$BC=4$，画以 $AC$ 为直径的半圆。在 $B$ 处作 $AC$ 的垂线，设与半圆的交点为 $P$，则 $BP=2$。",
+          "$AC$ 是直径，所以 $\\angle APC=90^\\circ$。$\\triangle ABP$ 与 $\\triangle PBC$ 都在 $B$ 处是直角，且 $\\angle PAB=90^\\circ-\\angle APB=\\angle CPB$，所以相似。因此 $AB:BP=BP:BC$，$BP^2=AB\\cdot BC$，取 $AB=1$，$BC=a$，就有 $BP=\\sqrt{a}$。"
+        ],
+        "figures": [
+          {
+            "caption": "$AB=1$，$BC=4$ 时。以 $AC$ 为直径的半圆与 $B$ 处垂线的交点 $P$ 满足 $BP=\\sqrt{1\\times4}=2$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  4.5
+                ],
+                "y": [
+                  -0.6,
+                  3.2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "sqrt(6.25 - (x - 1.5)^2)"
+                },
+                {
+                  "x": "0",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "A"
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "B"
+                },
+                {
+                  "x": 4,
+                  "y": 0,
+                  "label": "C"
+                },
+                {
+                  "x": 0,
+                  "y": 2,
+                  "label": "P"
+                },
+                {
+                  "x": 1.5,
+                  "y": 0,
+                  "hollow": true
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在同样的作图中取 $AB=2$，$BC=8$，$BP$ 的长是多少？",
+          "choices": null,
+          "answer": "4",
+          "why": "$BP^2=AB\\cdot BC=2\\times8=16$，所以 $BP=4$。"
+        }
+      },
+      {
+        "heading": "从圆外一点引切线，外接圆与内切圆",
+        "paragraphs": [
+          "要从圆 $O$ 外的点 $P$ 引切线，先取线段 $OP$ 的中点 $M$，以 $M$ 为圆心画经过 $O$ 和 $P$ 的圆。设这个圆与原来的圆的交点为 $T$，因为 $OP$ 是直径，所以 $\\angle OTP=90^\\circ$，半径 $OT$ 与直线 $PT$ 垂直，即 $PT$ 是切线。",
+          "三角形的外接圆，以两边垂直平分线的交点（外心）为圆心，以到顶点的距离为半径来画。内切圆，以两个角的平分线的交点（内心）为圆心，以从圆心向一边所作垂线的长为半径来画。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在切线的作图中，能说 $\\angle OTP=90^\\circ$ 的理由是哪一个？",
+          "choices": [
+            "因为弦切角定理成立",
+            "因为平行线的同位角相等",
+            "因为它是以 $OP$ 为直径的圆的圆周角"
+          ],
+          "answer": "因为它是以 $OP$ 为直径的圆的圆周角",
+          "why": "$T$ 在以 $OP$ 为直径的圆上，所以直径所对的圆周角 $\\angle OTP$ 是 $90^\\circ$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "作图的规定与基本作图",
+        "fold": null,
+        "paragraphs": [
+          "前面“只用直尺和圆规”，准确地说是下面的规定。直尺只用来画经过已有两点的直线，不用来量长度。圆规用来以已有的点为圆心、以已有两点间的距离为半径画圆。新的点只能作为这样画出的直线和圆彼此的交点得到。",
+          "垂直平分线是“到两点距离相等的点的集合”，角平分线是“到角的两边距离相等的点的集合”，由此可以作出它们。平行线可以通过截取同位角（或内错角），或者作菱形、平行四边形来画。"
+        ],
+        "after": [
+          "易错点：作图不能用刻度，比如“量取 3 cm”。要用圆规截取给定的长度（例如长为 1 的线段），再把它排上若干倍。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内分点、外分点的作图",
+        "fold": null,
+        "paragraphs": [
+          "前面“等距离的点与平行线”，准确地说是利用平行线分线段成比例定理的作图。在从 $A$ 出发的射线上等距离截取点 $X_1$，$X_2$，…。内分 $m:n$ 时连接 $X_{m+n}$ 与 $B$，过 $X_m$ 作平行线；外分 $m:n$（$m>n$）时连接 $X_{m-n}$ 与 $B$，过 $X_m$ 作平行线。",
+          "这时，对内分点 $P$、外分点 $Q$，下式成立。"
+        ],
+        "formulas": [
+          "AP=\\frac{m}{m+n}AB,\\qquad AQ=\\frac{m}{m-n}AB\\quad(m>n)"
+        ],
+        "after": [
+          "推导：外分时 $X_mQ\\parallel X_{m-n}B$，所以 $AQ:AB=AX_m:AX_{m-n}=m:(m-n)$。因此 $QB=AQ-AB=\\frac{n}{m-n}AB$，$AQ:QB=m:n$。",
+          "易错点：外分时与 $B$ 相连的不是 $X_m$，而是 $X_{m-n}$。如果连接 $X_m$ 与 $B$，再想过 $X_m$ 作平行线，得到的就是同一条直线。",
+          "易错点：$m<n$ 的外分点在 $A$ 一侧的延长线上。这时把 $B$ 与 $A$ 的角色互换，把线段 $BA$ 外分为 $n:m$ 即可，$AQ=\\frac{m}{n-m}AB$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "积、商、平方根长度的作图",
+        "fold": null,
+        "paragraphs": [
+          "前面“长为 $ab$，$\\frac{a}{b}$，$\\sqrt{a}$”，准确地说是使用长为 1 的线段（单位长度）的作图。没有单位长度，“$ab$”的长度就确定不了（因为换了单位，值就会变）。",
+          "积和商由平行线分线段成比例证明，平方根由直角三角形的相似证明。在平方根的作图中，$P$ 在以 $AC$ 为直径的圆上，对延长 $PB$ 所得的弦使用圆幂定理，也能得到 $BP^2=AB\\cdot BC$。"
+        ],
+        "formulas": [
+          "OA:OB=OC:OD\\ \\Rightarrow\\ OD=\\frac{OB\\cdot OC}{OA}",
+          "BP^2=AB\\cdot BC\\ \\Rightarrow\\ BP=\\sqrt{AB\\cdot BC}"
+        ],
+        "after": [
+          "推导：在 $\\triangle ABP$ 与 $\\triangle PBC$ 中，$\\angle ABP=\\angle PBC=90^\\circ$。由 $\\angle APC=90^\\circ$ 得 $\\angle APB+\\angle BPC=90^\\circ$，又 $\\angle PAB+\\angle APB=90^\\circ$，所以 $\\angle PAB=\\angle BPC$。两组角相等，所以相似，$\\frac{BP}{AB}=\\frac{BC}{BP}$。",
+          "易错点：在平方根的作图中，作垂线的位置不是直径的中点，而是长 1 与 $a$ 的分界点 $B$。如果在中点作垂线，它的长就是半径 $\\frac{1+a}{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "切线、外接圆、内切圆的作图",
+        "fold": null,
+        "paragraphs": [
+          "前面切线的作图，准确地说用到了“圆的切线垂直于经过切点的半径”和“直径所对的圆周角是直角”这两点。对与半径为 $r$ 的圆的圆心 $O$ 相距 $d$（$d>r$）的点 $P$ 作图，会得到两个切点，$PT=\\sqrt{d^2-r^2}$。",
+          "外接圆的圆心是外心（三边垂直平分线的交点），内切圆的圆心是内心（三个角平分线的交点）。作图时画出两条就确定了交点，第三条也经过这个点。"
+        ],
+        "formulas": [
+          "PT=\\sqrt{OP^2-r^2}"
+        ],
+        "after": [
+          "易错点：内切圆的半径是内心 $I$ 到边的距离，即从 $I$ 向边所作垂线的长。不是 $I$ 与顶点连线的长，也不是 $I$ 与边的中点连线的长。",
+          "易错点：切线作图中所画的圆，半径不是 $OP$，而是 $\\frac{OP}{2}$（$M$ 到 $O$ 的长）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "能作出的长度，不能完成的作图",
+        "fold": "advanced",
+        "paragraphs": [
+          "把前面的作图组合起来，从长度 1 出发，经有限次加、减、乘、除和开平方表示的长度，全都能作出。例如 $\\frac{1+\\sqrt{5}}{2}$ 能作出，所以正五边形也能作出。",
+          "反过来，用直尺和圆规能作出的长度只限于这种形式，这已用代数证明了。由此可知，三等分一般的角、画出体积为 2 倍的立方体的棱长 $\\sqrt[3]{2}$、画出与圆面积相等的正方形，都是不能完成的作图。"
+        ],
+        "after": [
+          "拓展：“不能”不是说还没找到方法，而是说已经证明了用任何步骤都做不到。像 $90^\\circ$ 这样特殊的角是可以三等分的（$30^\\circ$ 可以由正三角形画出）。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "说明用长为 1 的线段作出长为 $\\sqrt{5}$ 的线段的方法。",
+        "steps": [
+          "在直线上按顺序取三点 $A$，$B$，$C$，使 $AB=1$，$BC=5$（把长度 1 截取 5 次得到 $BC$）。",
+          "用垂直平分线取 $AC$ 的中点 $M$，画以 $M$ 为圆心、半径为 $MA=3$ 的圆。",
+          "在 $B$ 处作 $AC$ 的垂线，设与圆的交点为 $P$。",
+          "由 $\\triangle ABP\\backsim\\triangle PBC$ 得 $BP^2=AB\\cdot BC=5$，所以 $BP=\\sqrt{5}$。用坐标以 $B$ 为原点，$P(0,\\sqrt{5})$ 满足 $(x-2)^2+y^2=9$。"
+        ],
+        "answer": "取 $AB=1$，$BC=5$，画以 $AC$ 为直径的圆，设与在 $B$ 处所作垂线的交点为 $P$，则 $BP=\\sqrt{5}$（约 2.24）",
+        "figure": {
+          "caption": "$A(-1,0)$，$B(0,0)$，$C(5,0)$。以 $AC$ 为直径的圆 $(x-2)^2+y^2=9$ 与 $B$ 处垂线 $x=0$ 的交点是 $P(0,\\sqrt{5})$。",
+          "graph": {
+            "view": {
+              "x": [
+                -1.5,
+                5.5
+              ],
+              "y": [
+                -0.6,
+                3.4
+              ]
+            },
+            "curves": [
+              {
+                "y": "0"
+              },
+              {
+                "y": "sqrt(9 - (x - 2)^2)"
+              },
+              {
+                "x": "0",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": -1,
+                "y": 0,
+                "label": "A"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "label": "B"
+              },
+              {
+                "x": 5,
+                "y": 0,
+                "label": "C"
+              },
+              {
+                "x": 2,
+                "y": 0,
+                "label": "M"
+              },
+              {
+                "x": 0,
+                "y": 2.2360679775,
+                "label": "P"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "对长为 7 的线段 $AB$，设把它内分为 $3:4$ 的点为 $P$，外分为 $3:4$ 的点为 $Q$，求 $AP$ 和 $AQ$。另外，$Q$ 在直线 $AB$ 的哪一侧？",
+        "steps": [
+          "内分点 $AP=\\frac{3}{3+4}\\times7=3$。",
+          "外分且 $3<4$，所以 $Q$ 在 $A$ 一侧的延长线上。看作把线段 $BA$ 外分为 $4:3$，则 $BQ=\\frac{4}{4-3}\\times7=28$。",
+          "所以 $AQ=BQ-AB=28-7=21$，$AQ:QB=21:28=3:4$，确实是 $3:4$ 的外分点。",
+          "作图时，在从 $B$ 出发的射线上等距离截取 $X_1$～$X_4$，连接 $X_1$ 与 $A$，过 $X_4$ 作平行线，与直线 $AB$ 的交点就是 $Q$。"
+        ],
+        "answer": "$AP=3$，$AQ=21$（$Q$ 在 $A$ 一侧的延长线上）"
+      },
+      {
+        "prompt": "有半径为 6 的圆 $O$ 和 $OP=10$ 的点 $P$。求从 $P$ 引切线的作图中所画圆的半径，以及切线长 $PT$。",
+        "steps": [
+          "以 $OP$ 的中点 $M$ 为圆心，画经过 $O$ 和 $P$ 的圆，所以它的半径是 $\\frac{10}{2}=5$。",
+          "设两圆的交点为 $T$，则 $\\angle OTP=90^\\circ$，由勾股定理 $PT^2=OP^2-OT^2=100-36=64$。",
+          "由 $PT>0$ 得 $PT=8$。用坐标取 $O(0,0)$，$P(10,0)$，则 $T(3.6,\\ 4.8)$，$T$ 在两个圆上。"
+        ],
+        "answer": "所画圆的半径为 5，$PT=8$",
+        "figure": {
+          "caption": "半径为 6 的圆，以及以 $OP$ 为直径的圆（虚线）。连接交点 $T(3.6,\\ 4.8)$ 与 $P(10,0)$ 的直线就是切线，$PT=8$。",
+          "graph": {
+            "view": {
+              "x": [
+                -7,
+                11
+              ],
+              "y": [
+                -7,
+                7
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "x^2 + y^2 = 36"
+              },
+              {
+                "implicit": "(x - 5)^2 + y^2 = 25",
+                "dashed": true
+              },
+              {
+                "y": "-0.75*x + 7.5"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": 0,
+                "label": "O"
+              },
+              {
+                "x": 10,
+                "y": 0,
+                "label": "P"
+              },
+              {
+                "x": 5,
+                "y": 0,
+                "label": "M"
+              },
+              {
+                "x": 3.6,
+                "y": 4.8,
+                "label": "T"
+              },
+              {
+                "x": 3.6,
+                "y": -4.8
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "作图是只用经过两点的直线、以及确定了圆心和半径的圆来得到点的方法。垂直平分线、角平分线、垂线、平行线是基本零件。",
+      "内分点、外分点用等距离的点与平行线，长 $ab$，$\\frac{a}{b}$ 用平行线分线段成比例，长 $\\sqrt{a}$ 用直径所对的圆周角与相似（$BP^2=AB\\cdot BC$）来作出。",
+      "从圆外一点引的切线利用与以 $OP$ 为直径的圆的交点，外接圆、内切圆以外心、内心为圆心来画。内切圆的半径是从内心向边所作垂线的长。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

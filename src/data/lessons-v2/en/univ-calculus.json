@@ -1,0 +1,302 @@
+{
+  "univ-calculus/mean-value": {
+    "hook": {
+      "title": "If your average speed is 120 km/h, did the speedometer read 120 at some point?",
+      "lead": [
+        "On a highway, a car passes two points 30 km apart in 15 minutes. Its average speed over this stretch is 120 km/h. Even if it sped up and slowed down along the way, there must have been at least one moment when the speedometer read exactly 120.",
+        "Restating this in the language of functions gives the mean value theorem. It claims that there is a point where \"the average rate of change\" and \"the instantaneous rate of change\" agree, and L'Hôpital's rule, used to compute limits, is also derived from it."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The average slope and the slope at one instant",
+        "paragraphs": [
+          "The average rate of change of the function $f(x)=\\sqrt{x}$ on the interval $0\\le x\\le4$ is $\\frac{f(4)-f(0)}{4-0}=\\frac{2}{4}=\\frac{1}{2}$. On the graph, this is the slope of the line (the secant) joining the endpoints $(0,\\,0)$ and $(4,\\,2)$.",
+          "Let us look for a point where the slope of the tangent line is $\\frac{1}{2}$. Since $f'(x)=\\frac{1}{2\\sqrt{x}}$, $\\frac{1}{2\\sqrt{c}}=\\frac{1}{2}$ gives $c=1$. The tangent at $(1,\\,1)$ is parallel to the secant, and $c=1$ lies inside the interval, $0<c<4$.",
+          "In this demo, you can move the point $c$ within the interval and compare the slope of the tangent with the slope of the secant. You will find a point inside the interval where the slopes are equal."
+        ],
+        "figures": [
+          {
+            "caption": "The curve $y=\\sqrt{x}$ (thick curve), the secant $y=\\frac{x}{2}$ joining the endpoints $(0,\\,0)$ and $(4,\\,2)$, and the tangent $y=\\frac{x}{2}+\\frac{1}{2}$ at the point $(1,\\,1)$. The tangent and the secant are parallel.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  5
+                ],
+                "y": [
+                  -0.5,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "sqrt(x)"
+                },
+                {
+                  "y": "x/2",
+                  "label": "y = x/2",
+                  "labelAt": 4.8
+                },
+                {
+                  "y": "x/2 + 1/2",
+                  "label": "y = x/2 + 1/2",
+                  "labelAt": 3.8
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 2,
+                  "label": "(4, 2)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "univ-calculus/mean-value:secant"
+        },
+        "quick": {
+          "q": "For the function $f(x)=\\frac{1}{x}$ on the interval $1\\le x\\le4$, what is the $c$ that satisfies $\\frac{f(4)-f(1)}{4-1}=f'(c)$ with $1<c<4$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The left side is $\\frac{\\frac{1}{4}-1}{3}=-\\frac{1}{4}$, and $f'(c)=-\\frac{1}{c^2}$, so $c^2=4$; from $1<c<4$, $c=2$."
+        }
+      },
+      {
+        "heading": "The conditions: no breaks, and smooth",
+        "paragraphs": [
+          "The mean value theorem has conditions: $f(x)$ must be continuous on the closed interval $a\\le x\\le b$ (the graph has no breaks) and differentiable on the open interval $a<x<b$ (no sharp corners).",
+          "For $f(x)=|x|$ on the interval $-1\\le x\\le2$, the slope of the secant is $\\frac{2-1}{3}=\\frac{1}{3}$. But $f'(x)$ is $-1$ for $x<0$ and $1$ for $x>0$, and it is not differentiable at $x=0$. There is no point at all where the slope is $\\frac{1}{3}$.",
+          "The same goes when there is a break. For the function that is $0$ for $x<1$ and $1$ for $x\\ge1$, on the interval $0\\le x\\le2$ the slope of the secant is $\\frac{1}{2}$. But at $x=1$ it is neither continuous nor differentiable, and at every other point $f'(x)=0$, so there is no point where the slope is $\\frac{1}{2}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On the interval $-1\\le x\\le1$, which function does not satisfy the conditions of the mean value theorem?",
+          "choices": [
+            "$e^x$",
+            "$\\cos x$",
+            "$|x|$"
+          ],
+          "answer": "$|x|$",
+          "why": "$|x|$ is not differentiable at $x=0$. In fact, the slope of the secant is 0, but $f'(x)$ takes only the values $\\pm1$, and there is no point where it is 0."
+        }
+      },
+      {
+        "heading": "Estimating the size of a change",
+        "paragraphs": [
+          "If you write the mean value theorem as $f(b)-f(a)=f'(c)(b-a)$, you can estimate the change in a function's value from the size of its derivative. You do not need to know where $c$ is; knowing the range of $f'$ is enough.",
+          "For example, let us estimate $\\sqrt{4.1}$. Applying the theorem to $f(x)=\\sqrt{x}$ on the interval $4\\le x\\le4.1$ gives $\\sqrt{4.1}-2=\\frac{0.1}{2\\sqrt{c}}$ ($4<c<4.1$). Since $\\sqrt{c}>2$, the right side is less than $\\frac{0.1}{4}=0.025$, so $2<\\sqrt{4.1}<2.025$ (the actual value is about 2.0248).",
+          "In particular, if $f'(x)=0$ everywhere on the interval, then $f(b)-f(a)=0$ for any two points, so $f$ is constant. This is where the property of indefinite integrals, that two functions with equal derivatives differ by a constant, comes from."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For all $x$, $0\\le f'(x)\\le3$, and $f(0)=1$. What is the largest possible value of $f(2)$?",
+          "choices": null,
+          "answer": "7",
+          "why": "$f(2)-f(0)=2f'(c)$ with $0\\le f'(c)\\le3$, so $f(2)-1\\le6$ and $f(2)\\le7$. When $f(x)=3x+1$, it is exactly 7."
+        }
+      },
+      {
+        "heading": "L'Hôpital's rule: limits of the form 0/0",
+        "paragraphs": [
+          "$\\lim_{x\\to1}\\frac{\\log x}{x-1}$ ($\\log$ is the natural logarithm; it is also written $\\ln x$, and they mean the same thing) has the form $\\frac{0}{0}$, with both the numerator and the denominator approaching 0. In such a case, examine the limit of the ratio of the derivatives of the numerator and the denominator.",
+          "Since $\\frac{(\\log x)'}{(x-1)'}=\\frac{\\frac{1}{x}}{1}\\to1$, the original limit is also 1. This is called L'Hôpital's rule. Note that you differentiate the numerator and the denominator separately, not the fraction $\\left(\\frac{f}{g}\\right)'$. The same works for trigonometric functions: $\\lim_{x\\to0}\\frac{\\sin3x}{x}$, of the form $\\frac{0}{0}$, becomes $\\frac{3\\cos3x}{1}\\to3$ after differentiating the numerator and the denominator.",
+          "You can see why this works by thinking of $\\log x$ and $x-1$ as both well approximated near $x=1$ by the line $x-1$ (both have tangent slope 1). A rigorous proof comes from an extension of the mean value theorem to two functions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\lim_{x\\to2}\\frac{x^4-16}{x-2}$?",
+          "choices": [
+            "$8$",
+            "$32$",
+            "$16$"
+          ],
+          "answer": "$32$",
+          "why": "It has the form $\\frac{0}{0}$, so differentiate the numerator and the denominator to get $\\frac{4x^3}{1}$; as $x\\to2$, this is $4\\times8=32$."
+        }
+      },
+      {
+        "heading": "Use it repeatedly, and for ∞/∞ too",
+        "paragraphs": [
+          "If it is still $\\frac{0}{0}$ after differentiating once, use it again. For $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$, differentiating gives $\\frac{e^x-1}{2x}$ (still $\\frac{0}{0}$), and differentiating again gives $\\frac{e^x}{2}\\to\\frac{1}{2}$.",
+          "It also works for the form $\\frac{\\infty}{\\infty}$, where both the numerator and the denominator diverge to $\\infty$. For $\\lim_{x\\to\\infty}\\frac{x^2}{e^x}$, differentiating gives $\\frac{2x}{e^x}$, then $\\frac{2}{e^x}$, so the limit is 0. This shows that $e^x$ grows faster than any polynomial."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to\\infty}\\frac{\\log x}{\\sqrt{x}}$?",
+          "choices": null,
+          "answer": "0",
+          "why": "It has the form $\\frac{\\infty}{\\infty}$, and differentiating gives $\\frac{\\frac{1}{x}}{\\frac{1}{2\\sqrt{x}}}=\\frac{2}{\\sqrt{x}}\\to0$. $\\log x$ grows more slowly than any positive power $x^p$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The mean value theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"There is a tangent whose slope equals the average slope\" from before is, precisely, the following theorem. Suppose $f(x)$ is continuous on the closed interval $[a,\\,b]$ and differentiable on the open interval $(a,\\,b)$. Then there is at least one $c$ satisfying the following."
+        ],
+        "formulas": [
+          "\\frac{f(b)-f(a)}{b-a}=f'(c),\\qquad a<c<b",
+          "f(a+h)=f(a)+hf'(a+\\theta h),\\qquad 0<\\theta<1"
+        ],
+        "after": [
+          "The second formula writes $b=a+h$ and $c=a+\\theta h$. It also holds when $h<0$, in the sense that $c$ lies between $a+h$ and $a$.",
+          "$c$ lies inside the interval, not at an endpoint, and there may be more than one. The theorem only says that such a point \"exists\"; the value of $c$ is found by calculation in each case.",
+          "Common mistake: $c$ is not always the midpoint of the interval. For $\\sqrt{x}$ on $[0,\\,4]$, $c=1$, not the midpoint 2. It is the midpoint for quadratic functions: if $f(x)=px^2+qx+r$, then $\\frac{f(b)-f(a)}{b-a}=p(a+b)+q=f'\\!\\left(\\frac{a+b}{2}\\right)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rolle's theorem and the proof of the mean value theorem",
+        "fold": "derivation",
+        "paragraphs": [
+          "The mean value theorem is derived from the special case where the values at the two endpoints are equal. If $f(x)$ is continuous on $[a,\\,b]$, differentiable on $(a,\\,b)$, and $f(a)=f(b)$, then there is a $c$ with $f'(c)=0$ and $a<c<b$. This is called Rolle's theorem."
+        ],
+        "formulas": [
+          "g(x)=f(x)-f(a)-\\frac{f(b)-f(a)}{b-a}(x-a)"
+        ],
+        "after": [
+          "Derivation: In Rolle's theorem, if $f$ is constant, then $f'=0$ everywhere on the interval. If not, a function continuous on a closed interval attains a maximum and a minimum (the extreme value theorem), so it attains a maximum or minimum different from $f(a)$ at some point $c$ inside the interval. There, comparing the signs of the difference quotients from the left and the right gives $f'(c)=0$.",
+          "Derivation: For the mean value theorem, apply Rolle's theorem to $g(x)$ above ($f$ minus the secant line). Since $g(a)=g(b)=0$, there is a $c$ with $g'(c)=0$, and $g'(c)=f'(c)-\\frac{f(b)-f(a)}{b-a}$ gives the theorem."
+        ]
+      },
+      {
+        "heading": "What the conditions mean, and the sign of the derivative",
+        "fold": null,
+        "paragraphs": [
+          "As with $|x|$ and the function with a break from before, if even one condition is missing, the conclusion does not hold. Conversely, when the conditions are satisfied, the mean value theorem gives the following. Let $I$ be an interval in one piece (with no gaps)."
+        ],
+        "formulas": [
+          "I\\ \\text{:}\\ f'(x)=0\\ \\Rightarrow\\ f\\ \\text{is constant},\\qquad I\\ \\text{:}\\ f'(x)>0\\ \\Rightarrow\\ f\\ \\text{is increasing}"
+        ],
+        "after": [
+          "The second holds because if $x_1<x_2$, then $f(x_2)-f(x_1)=f'(c)(x_2-x_1)>0$. The basis for \"increasing on an interval where $f'>0$,\" used in the unit on derivatives, is the mean value theorem.",
+          "Common mistake: It does not hold on a set that is not in one piece. The function equal to $1$ for $x>0$ and $-1$ for $x<0$ has $f'(x)=0$ at every $x$ where it is defined, but it is not constant. This is because its domain is split in two at $x=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proving inequalities with the mean value theorem",
+        "fold": null,
+        "paragraphs": [
+          "With the same idea as the estimate of $\\sqrt{4.1}$ from before, you can prove inequalities. The trick is to bound $f'(c)$ from both sides, using the fact that the $c$ in $f'(c)$ lies inside the interval."
+        ],
+        "formulas": [
+          "\\frac{x}{1+x}<\\log(1+x)<x\\qquad(x>0)"
+        ],
+        "after": [
+          "Applying the mean value theorem to $f(t)=\\log(1+t)$ on the interval $[0,\\,x]$ gives $\\log(1+x)-\\log1=\\frac{x}{1+c}$ ($0<c<x$). Since $1<1+c<1+x$, we get $\\frac{x}{1+x}<\\frac{x}{1+c}<x$, which is the inequality.",
+          "For example, at $x=0.1$, $0.0909\\cdots<\\log1.1<0.1$ (the actual value is about 0.0953).",
+          "Common mistake: $c$ is not an endpoint, so the inequalities are strict. If you write the range of $c$ as $0\\le c\\le x$, the conclusion weakens to $\\le$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "L'Hôpital's rule",
+        "fold": null,
+        "paragraphs": [
+          "L'Hôpital's rule from before is, precisely, as follows. Suppose $f(x)$ and $g(x)$ are differentiable near $a$ (possibly excluding $a$), with $g'(x)\\ne0$ there (then $g(x)\\ne0$ near $a$, so $\\frac{f(x)}{g(x)}$ is defined). Suppose further that $\\lim_{x\\to a}f(x)=\\lim_{x\\to a}g(x)=0$."
+        ],
+        "formulas": [
+          "\\lim_{x\\to a}\\frac{f'(x)}{g'(x)}=L\\ \\ \\Rightarrow\\ \\ \\lim_{x\\to a}\\frac{f(x)}{g(x)}=L"
+        ],
+        "after": [
+          "$L$ may also be $\\pm\\infty$. The same holds when $f$ and $g$ both diverge to $\\pm\\infty$, when $x\\to\\pm\\infty$, and for one-sided limits (such as $x\\to a+0$).",
+          "Common mistake: Using it on a form that is not $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$ gives a wrong value. $\\lim_{x\\to0}\\frac{x+1}{x+2}=\\frac{1}{2}$, but differentiating the numerator and the denominator gives $\\frac{1}{1}=1$. Always check the form of the limit before using it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cauchy's mean value theorem and the proof of L'Hôpital's rule",
+        "fold": "advanced",
+        "paragraphs": [
+          "If $f$ and $g$ are continuous on $[a,\\,b]$, differentiable on $(a,\\,b)$, and $g'(x)\\ne0$, then there is a $c$ ($a<c<b$) satisfying the following. Taking $g(x)=x$ gives the ordinary mean value theorem."
+        ],
+        "formulas": [
+          "\\frac{f(b)-f(a)}{g(b)-g(a)}=\\frac{f'(c)}{g'(c)}"
+        ],
+        "after": [
+          "The proof applies Rolle's theorem to $h(x)=\\{f(b)-f(a)\\}g(x)-\\{g(b)-g(a)\\}f(x)$. L'Hôpital's rule follows by taking $f(a)=g(a)=0$ and applying this theorem on the interval $[a,\\,x]$: $\\frac{f(x)}{g(x)}=\\frac{f'(c)}{g'(c)}$, and $c\\to a$ as $x\\to a$.",
+          "The converse of L'Hôpital's rule does not hold. $\\lim_{x\\to\\infty}\\frac{x+\\sin x}{x}=1$, but the differentiated $\\frac{1+\\cos x}{1}$ oscillates and has no limit. When the limit of $\\frac{f'}{g'}$ does not exist, investigate by another method."
+        ]
+      },
+      {
+        "heading": "Other indeterminate forms",
+        "fold": "advanced",
+        "paragraphs": [
+          "Forms such as $0\\times\\infty$, $\\infty-\\infty$, $0^0$, and $1^\\infty$ can also be handled with L'Hôpital's rule once they are rewritten as $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$. For a product, move one factor to the denominator; for a power, take the logarithm."
+        ],
+        "formulas": [
+          "x\\log x=\\frac{\\log x}{\\frac{1}{x}},\\qquad x^x=e^{x\\log x}"
+        ],
+        "after": [
+          "For example, as $x\\to+0$, using $x\\log x\\to0$, which we find in an example, gives $x^x=e^{x\\log x}\\to e^0=1$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For the function $f(x)=x^3-3x$ on the interval $-2\\le x\\le2$, find all values of $c$ in the mean value theorem.",
+        "steps": [
+          "$f(x)$ is a polynomial, so it is continuous and differentiable on the interval and satisfies the conditions.",
+          "The slope of the secant is $\\frac{f(2)-f(-2)}{2-(-2)}=\\frac{2-(-2)}{4}=1$.",
+          "From $f'(c)=3c^2-3=1$, $c^2=\\frac{4}{3}$, so $c=\\pm\\frac{2}{\\sqrt{3}}=\\pm\\frac{2\\sqrt{3}}{3}$.",
+          "$\\frac{2\\sqrt{3}}{3}$ is about 1.155, and both values satisfy $-2<c<2$."
+        ],
+        "answer": "$c=\\pm\\frac{2\\sqrt{3}}{3}$ (about $\\pm1.155$)"
+      },
+      {
+        "prompt": "Find $\\lim_{x\\to0}\\frac{\\log(1+x)-x}{x^2}$.",
+        "steps": [
+          "As $x\\to0$, the numerator becomes $\\log1-0=0$ and the denominator also becomes 0, so it has the form $\\frac{0}{0}$.",
+          "Differentiating gives $\\frac{\\frac{1}{1+x}-1}{2x}$; as $x\\to0$, both the numerator and the denominator go to 0, so it is still $\\frac{0}{0}$.",
+          "Differentiating again gives $\\frac{-\\frac{1}{(1+x)^2}}{2}$.",
+          "As $x\\to0$, this approaches $-\\frac{1}{2}$."
+        ],
+        "answer": "$-\\frac{1}{2}$"
+      },
+      {
+        "prompt": "Find $\\lim_{x\\to+0}x\\log x$.",
+        "steps": [
+          "As $x\\to+0$, $x\\to0$ and $\\log x\\to-\\infty$, so it has the form $0\\times\\infty$.",
+          "Rewriting as $x\\log x=\\frac{\\log x}{\\frac{1}{x}}$ gives the form $\\frac{-\\infty}{\\infty}$.",
+          "Differentiating the numerator and the denominator gives $\\frac{\\frac{1}{x}}{-\\frac{1}{x^2}}=-x$.",
+          "As $x\\to+0$, $-x\\to0$, so the limit is 0."
+        ],
+        "answer": "0"
+      }
+    ],
+    "summary": [
+      "The mean value theorem: if $f$ is continuous on $[a,\\,b]$ and differentiable on $(a,\\,b)$, then there is a $c$ with $a<c<b$ such that $\\frac{f(b)-f(a)}{b-a}=f'(c)$. If a condition is missing, it does not hold.",
+      "In the form $f(b)-f(a)=f'(c)(b-a)$, you can estimate a change in value from the range of the derivative. This theorem is also the basis for \"$f'=0$ means constant\" and \"$f'>0$ means increasing.\"",
+      "L'Hôpital's rule: for the form $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$, the limit of the ratio of the separately differentiated numerator and denominator equals the original limit. Check the form before using it."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

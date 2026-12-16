@@ -1,0 +1,433 @@
+{
+  "inner-product/orthogonal": {
+    "hook": {
+      "title": "「直角に交わる軸」があると、座標は内積1回で求まる",
+      "lead": [
+        "斜めの基底で点の座標を求めるには、連立方程式を解く必要がありました。ところが、基底のベクトルが互いに直角で長さが 1 なら、座標は「点と基底ベクトルの内積」を1回計算するだけで求まります。",
+        "このページでは、平面や空間で使ってきた内積と長さを $\\mathbb R^n$ に広げ、直交、正規直交基底、そしてこの「係数 = 内積」の仕組みを扱います。データ分析で使うコサイン類似度や主成分分析も、この考え方の上に成り立っています。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "内積と長さを n 次元で",
+        "paragraphs": [
+          "$\\mathbb R^n$ のベクトル $\\mathbf u=(u_1,\\,\\dots,\\,u_n)$、$\\mathbf v=(v_1,\\,\\dots,\\,v_n)$ の内積を $\\mathbf u\\cdot\\mathbf v=u_1v_1+\\cdots+u_nv_n$ と定めます。成分ごとにかけて足すだけで、2次元・3次元と同じ計算です。",
+          "ベクトルの長さ（ノルム）は $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$ です。たとえば $(1,\\,1,\\,1,\\,1)$ の長さは $\\sqrt{4}=2$ です。4次元の図は描けませんが、内積と長さは式で計算できます。",
+          "2点の距離も、差のベクトルの長さ $\\|\\mathbf u-\\mathbf v\\|$ として同じように測れます。$(1,\\,2,\\,3,\\,4)$ と $(1,\\,0,\\,3,\\,5)$ の距離は $\\|(0,\\,2,\\,0,\\,-1)\\|=\\sqrt5$ です。縦ベクトルで書くと、内積は行列の積 $\\mathbf u^{\\top}\\mathbf v$ とも書けます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,\\,0,\\,2,\\,-1)\\cdot(3,\\,1,\\,-1,\\,2)$ はいくつですか？",
+          "choices": null,
+          "answer": "-1",
+          "why": "$1\\cdot3+0\\cdot1+2\\cdot(-1)+(-1)\\cdot2=3+0-2-2=-1$ です。"
+        }
+      },
+      {
+        "heading": "内積が 0 なら直交",
+        "paragraphs": [
+          "2次元では $\\mathbf u\\cdot\\mathbf v=\\|\\mathbf u\\|\\|\\mathbf v\\|\\cos\\theta$ なので、なす角 $\\theta$ が $90^\\circ$ のとき、ちょうど内積が 0 になります。そこで $\\mathbb R^n$ でも、$\\mathbf u\\cdot\\mathbf v=0$ のとき $\\mathbf u$ と $\\mathbf v$ は直交するといいます。",
+          "たとえば $(1,\\,2,\\,0,\\,-1)$ と $(0,\\,1,\\,1,\\,2)$ は、内積が $0+2+0-2=0$ なので直交します。この図で角度を $90^\\circ$ にすると、コサイン類似度（$\\cos\\theta$）が 0 になることを確かめてください。"
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/distances"
+        },
+        "quick": {
+          "q": "$(1,\\,2,\\,-1)$ と直交するベクトルはどれですか？",
+          "choices": [
+            "$(2,\\,1,\\,1)$",
+            "$(1,\\,-1,\\,1)$",
+            "$(3,\\,-1,\\,1)$"
+          ],
+          "answer": "$(3,\\,-1,\\,1)$",
+          "why": "内積は順に $2+2-1=3$、$1-2-1=-2$、$3-2-1=0$ で、0 になるのは $(3,\\,-1,\\,1)$ だけです。"
+        }
+      },
+      {
+        "heading": "直交していれば、1次独立",
+        "paragraphs": [
+          "0 でないベクトルが互いに直交していれば、それらは必ず1次独立です。$c_1\\mathbf u_1+c_2\\mathbf u_2+c_3\\mathbf u_3=\\mathbf 0$ と $\\mathbf u_1$ の内積をとると、直交するので $c_1\\|\\mathbf u_1\\|^2=0$、つまり $c_1=0$ です。ほかの係数も同じように 0 になります。",
+          "だから、$\\mathbb R^n$ で 0 でない $n$ 本のベクトルが互いに直交していれば、行列式を計算しなくても基底だとわかります。ただし、零ベクトル $\\mathbf 0$ はどのベクトルとも直交する（内積が 0）ので、「0 でない」という条件が欠かせません。",
+          "たとえば $(1,\\,1,\\,0)$、$(1,\\,-1,\\,0)$、$(0,\\,0,\\,1)$ はどの2本の内積も 0 なので、$\\mathbb R^3$ の基底です。行列式を計算すると $-2\\neq0$ で、たしかに1次独立です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^3$ の 0 でない3本のベクトルが、どの2本も直交しています。この3本は $\\mathbb R^3$ の基底になりますか？",
+          "choices": [
+            "基底になるとは限らない",
+            "必ず基底になる"
+          ],
+          "answer": "必ず基底になる",
+          "why": "0 でない互いに直交するベクトルは1次独立で、$\\mathbb R^3$ の1次独立な3本は基底です。"
+        }
+      },
+      {
+        "heading": "長さを 1 にそろえる：正規直交基底",
+        "paragraphs": [
+          "0 でないベクトル $\\mathbf v$ を、その長さで割った $\\mathbf v/\\|\\mathbf v\\|$ は、向きが同じで長さ 1 のベクトル（単位ベクトル）になります。これを正規化といいます。",
+          "互いに直交し、どれも長さ 1 のベクトルでできた基底を正規直交基底といいます。標準基底 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ はその代表です。$(1,\\,1)$ と $(1,\\,-1)$ は直交しますが長さ $\\sqrt2$ なので、$\\sqrt2$ で割った $\\tfrac1{\\sqrt2}(1,\\,1)$、$\\tfrac1{\\sqrt2}(1,\\,-1)$ が正規直交基底です。",
+          "「直交」と「正規直交」は別の言葉です。直交基底は互いに直交するだけ、正規直交基底はそれに加えて長さが 1 です。直交基底のベクトルをそれぞれ正規化すると、正規直交基底が得られます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(2,\\,-1,\\,2)$ を正規化した単位ベクトルの第1成分はいくつですか？",
+          "choices": null,
+          "answer": "2/3",
+          "why": "$\\|(2,\\,-1,\\,2)\\|=\\sqrt{4+1+4}=3$ なので、単位ベクトルは $\\tfrac13(2,\\,-1,\\,2)$ で、第1成分は $\\tfrac23$ です。"
+        }
+      },
+      {
+        "heading": "正規直交基底なら、係数は内積",
+        "paragraphs": [
+          "$\\mathbf e_1,\\,\\mathbf e_2$ が正規直交基底で $\\mathbf x=c_1\\mathbf e_1+c_2\\mathbf e_2$ なら、$\\mathbf e_1$ との内積をとると $\\mathbf x\\cdot\\mathbf e_1=c_1\\cdot1+c_2\\cdot0=c_1$ です。つまり $c_1=\\mathbf x\\cdot\\mathbf e_1$、$c_2=\\mathbf x\\cdot\\mathbf e_2$ で、連立方程式を解かずに座標が求まります。",
+          "しかも長さは $\\|\\mathbf x\\|^2=c_1^2+c_2^2$ と、ふつうの座標と同じ形で計算できます。この図で軸を回し、点 $\\mathbf x$ から軸に下ろした垂線の足までの長さが、ちょうど内積になっていることを確かめてください。",
+          "斜めの基底では、座標を求めるのに連立方程式を解く必要がありました。正規直交基底では、各係数が他の基底ベクトルと無関係に内積1回で決まり、3次元でも $n$ 次元でも同じです。"
+        ],
+        "demo": {
+          "id": "inner-product/orthogonal:onb-coords"
+        },
+        "quick": {
+          "q": "正規直交基底 $\\mathbf e_1=(\\tfrac35,\\,\\tfrac45)$、$\\mathbf e_2=(-\\tfrac45,\\,\\tfrac35)$ で $\\mathbf x=(5,\\,10)=c_1\\mathbf e_1+c_2\\mathbf e_2$ と書くとき、$c_1$ はいくつですか？",
+          "choices": null,
+          "answer": "11",
+          "why": "$c_1=\\mathbf x\\cdot\\mathbf e_1=5\\cdot\\tfrac35+10\\cdot\\tfrac45=3+8=11$ です。同じように $c_2=-4+6=2$ で、$11^2+2^2=125=\\|\\mathbf x\\|^2$ です。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "内積とノルム",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「内積と長さを $n$ 次元で」は、正確には次の定義です。$\\mathbf u,\\,\\mathbf v,\\,\\mathbf w\\in\\mathbb R^n$、$c$ を実数とします。"
+        ],
+        "formulas": [
+          "\\mathbf u\\cdot\\mathbf v=\\sum_{i=1}^nu_iv_i=\\mathbf u^{\\top}\\mathbf v,\\qquad\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}",
+          "\\mathbf u\\cdot\\mathbf v=\\mathbf v\\cdot\\mathbf u,\\quad(\\mathbf u+\\mathbf w)\\cdot\\mathbf v=\\mathbf u\\cdot\\mathbf v+\\mathbf w\\cdot\\mathbf v,\\quad(c\\mathbf u)\\cdot\\mathbf v=c(\\mathbf u\\cdot\\mathbf v),\\quad\\mathbf v\\cdot\\mathbf v\\ge0"
+        ],
+        "after": [
+          "$\\mathbf v\\cdot\\mathbf v=0$ となるのは $\\mathbf v=\\mathbf 0$ のときだけです。長さについては $\\|c\\mathbf v\\|=|c|\\|\\mathbf v\\|$ が成り立ちます。",
+          "コーシー・シュワルツの不等式 $|\\mathbf u\\cdot\\mathbf v|\\le\\|\\mathbf u\\|\\|\\mathbf v\\|$ により、0 でない $\\mathbf u,\\,\\mathbf v$ について $\\cos\\theta=\\dfrac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf u\\|\\|\\mathbf v\\|}$ が $-1$ 以上 1 以下になり、$\\mathbb R^n$ でもなす角が定められます。この $\\cos\\theta$ がコサイン類似度です。",
+          "取り違えやすい点：$\\|\\mathbf v\\|$ は成分の和でも、成分の2乗の和でもなく、2乗の和の平方根です。$\\|(1,\\,-2,\\,2)\\|$ は $1$ でも $9$ でもなく $3$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "直交と1次独立",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「内積が 0 なら直交」「直交していれば1次独立」は、正確には次のとおりです。"
+        ],
+        "formulas": [
+          "\\mathbf u\\perp\\mathbf v\\iff\\mathbf u\\cdot\\mathbf v=0",
+          "\\mathbf u_1,\\dots,\\mathbf u_k\\neq\\mathbf 0,\\ \\ \\mathbf u_i\\cdot\\mathbf u_j=0\\ (i\\neq j)\\ \\Longrightarrow\\ \\mathbf u_1,\\dots,\\mathbf u_k\\ \\text{は1次独立}"
+        ],
+        "after": [
+          "導出を見る：$c_1\\mathbf u_1+\\cdots+c_k\\mathbf u_k=\\mathbf 0$ と $\\mathbf u_j$ の内積をとると、$i\\neq j$ の項は消えて $c_j\\|\\mathbf u_j\\|^2=0$ が残ります。$\\mathbf u_j\\neq\\mathbf 0$ なので $\\|\\mathbf u_j\\|^2>0$、よって $c_j=0$ です。",
+          "直交する $\\mathbf u,\\,\\mathbf v$ では $\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+2\\,\\mathbf u\\cdot\\mathbf v+\\|\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2$ で、三平方の定理が $\\mathbb R^n$ でも成り立ちます。",
+          "取り違えやすい点：逆は成り立ちません。$(1,\\,0)$ と $(1,\\,1)$ は1次独立ですが直交していません。また、$\\mathbf 0$ はすべてのベクトルと直交しますが、$\\mathbf 0$ を含む組は1次独立ではありません。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正規直交基底と係数",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「係数は内積」は、正確には次のとおりです。$\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ を $\\mathbb R^n$ の正規直交基底とします。"
+        ],
+        "formulas": [
+          "\\mathbf e_i\\cdot\\mathbf e_j=\\begin{cases}1&(i=j)\\\\0&(i\\neq j)\\end{cases}",
+          "\\mathbf x=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x\\|^2=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)^2"
+        ],
+        "after": [
+          "導出を見る：$\\mathbf x=\\sum c_i\\mathbf e_i$ と $\\mathbf e_j$ の内積をとると、$\\mathbf e_i\\cdot\\mathbf e_j$ は $i=j$ のときだけ 1 なので $\\mathbf x\\cdot\\mathbf e_j=c_j$ です。長さの式は $\\mathbf x\\cdot\\mathbf x=\\sum_i\\sum_jc_ic_j\\,\\mathbf e_i\\cdot\\mathbf e_j=\\sum_ic_i^2$ から出ます。",
+          "取り違えやすい点：直交しているだけで長さが 1 でない基底 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_n$ では、係数は $c_i=\\dfrac{\\mathbf x\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}$ で、$\\|\\mathbf u_i\\|^2$ で割る必要があります。$\\mathbf u_1=(1,\\,1)$、$\\mathbf u_2=(1,\\,-1)$、$\\mathbf x=(3,\\,1)$ なら、$c_1=\\tfrac42=2$、$c_2=\\tfrac22=1$ で、$2(1,\\,1)+(1,\\,-1)=(3,\\,1)$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "直交行列",
+        "fold": null,
+        "paragraphs": [
+          "正規直交基底を列に並べた正方行列 $Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_n)$ を直交行列といいます。$Q^{\\top}Q$ の $(i,\\,j)$ 成分は $\\mathbf e_i\\cdot\\mathbf e_j$ なので、次が成り立ちます。"
+        ],
+        "formulas": [
+          "Q^{\\top}Q=I,\\qquad Q^{-1}=Q^{\\top},\\qquad(Q\\mathbf x)\\cdot(Q\\mathbf y)=\\mathbf x\\cdot\\mathbf y,\\qquad\\|Q\\mathbf x\\|=\\|\\mathbf x\\|"
+        ],
+        "after": [
+          "直交行列による変換は、長さと角度を変えません。平面では回転 $\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}$ と、原点を通る直線に関する折り返しが直交行列です。また $\\det Q=\\pm1$ です。",
+          "たとえば $Q=\\tfrac15\\begin{pmatrix}3&-4\\\\4&3\\end{pmatrix}$ は列が正規直交なので直交行列で、$Q(5,\\,0)=(3,\\,4)$ の長さは $5$ のまま変わりません。",
+          "取り違えやすい点：列が直交しているだけで長さが 1 でない行列は、直交行列ではありません。$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ は $Q^{\\top}Q=2I$ で、$\\tfrac1{\\sqrt2}$ 倍してはじめて直交行列になります。"
+        ]
+      },
+      {
+        "heading": "関数の内積",
+        "fold": "advanced",
+        "paragraphs": [
+          "区間 $[-\\pi,\\,\\pi]$ 上の関数に、内積を $\\langle f,\\,g\\rangle=\\displaystyle\\int_{-\\pi}^{\\pi}f(x)g(x)\\,dx$ と定めることができます。成分の積の和を、関数の値の積の積分に置きかえたものです。"
+        ],
+        "formulas": [
+          "\\int_{-\\pi}^{\\pi}\\sin x\\cos x\\,dx=0,\\qquad\\int_{-\\pi}^{\\pi}\\sin^2x\\,dx=\\pi"
+        ],
+        "after": [
+          "この内積で $\\sin x$ と $\\cos x$ は直交し、$\\sin mx,\\ \\cos nx$ も互いに直交します。関数をこれらの組み合わせで表すのがフーリエ級数で、係数を内積で求める考え方は、正規直交基底の係数の式と同じです。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\mathbf u=(1,\\,2,\\,0,\\,-1)$、$\\mathbf v=(2,\\,-1,\\,3,\\,0)$ が直交することを確かめ、$\\|\\mathbf u\\|$、$\\|\\mathbf v\\|$、$\\|\\mathbf u+\\mathbf v\\|^2$ を求めてください。",
+        "steps": [
+          "$\\mathbf u\\cdot\\mathbf v=2-2+0+0=0$ なので直交します。",
+          "$\\|\\mathbf u\\|=\\sqrt{1+4+0+1}=\\sqrt6$、$\\|\\mathbf v\\|=\\sqrt{4+1+9+0}=\\sqrt{14}$ です。",
+          "直交するので三平方の定理から $\\|\\mathbf u+\\mathbf v\\|^2=6+14=20$ です。",
+          "なす角は $\\cos\\theta=\\dfrac{0}{\\sqrt6\\sqrt{14}}=0$ から $90^\\circ$ です。",
+          "確かめ：$\\mathbf u+\\mathbf v=(3,\\,1,\\,3,\\,-1)$ で、$9+1+9+1=20$。"
+        ],
+        "answer": "内積 0 で直交、$\\|\\mathbf u\\|=\\sqrt6$、$\\|\\mathbf v\\|=\\sqrt{14}$、$\\|\\mathbf u+\\mathbf v\\|^2=20$"
+      },
+      {
+        "prompt": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$、$\\mathbf e_2=\\tfrac13(2,\\,1,\\,-2)$、$\\mathbf e_3=\\tfrac13(2,\\,-2,\\,1)$ は正規直交基底です。$\\mathbf x=(3,\\,0,\\,3)$ をこの基底で表してください。",
+        "steps": [
+          "念のため確かめると、$\\mathbf e_1\\cdot\\mathbf e_2=\\tfrac19(2+2-4)=0$ などどの2本も直交し、$\\|\\mathbf e_1\\|^2=\\tfrac19(1+4+4)=1$ などどれも長さ 1 です。",
+          "$c_1=\\mathbf x\\cdot\\mathbf e_1=\\tfrac13(3+0+6)=3$、$c_2=\\mathbf x\\cdot\\mathbf e_2=\\tfrac13(6+0-6)=0$、$c_3=\\mathbf x\\cdot\\mathbf e_3=\\tfrac13(6+0+3)=3$ です。",
+          "よって $\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$ です。",
+          "正規直交基底でなければ、3元の連立方程式を解く必要があるところです。",
+          "確かめ：$3\\mathbf e_1+3\\mathbf e_3=(1,\\,2,\\,2)+(2,\\,-2,\\,1)=(3,\\,0,\\,3)$。長さも $3^2+0^2+3^2=18=\\|\\mathbf x\\|^2$。"
+        ],
+        "answer": "$\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$"
+      },
+      {
+        "prompt": "$(1,\\,1,\\,0)$ と $(0,\\,1,\\,1)$ の両方に直交するベクトルを求め、長さ 1 にしてください。",
+        "steps": [
+          "求めるベクトルを $(x,\\,y,\\,z)$ とすると、$x+y=0$、$y+z=0$ です。",
+          "$y=-1$ とおくと $x=1$、$z=1$ で、$(1,\\,-1,\\,1)$ の 0 でない定数倍が答えです。",
+          "$\\|(1,\\,-1,\\,1)\\|=\\sqrt{1+1+1}=\\sqrt3$ なので、長さ 1 にすると $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$ です（$-1$ 倍したものも正解）。",
+          "別のおき方でも同じ向きになります。$x=1$ とおくと $y=-1$、$z=1$ で、やはり $(1,\\,-1,\\,1)$ です。条件が2本、未知数が3個なので、答えは1つの向き（原点を通る直線）に決まります。この方法は何次元でも使えます。",
+          "確かめ：$(1,\\,-1,\\,1)\\cdot(1,\\,1,\\,0)=1-1+0=0$、$(1,\\,-1,\\,1)\\cdot(0,\\,1,\\,1)=0-1+1=0$。"
+        ],
+        "answer": "$(1,\\,-1,\\,1)$ の 0 でない定数倍。長さ 1 なら $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$（$\\|(1,\\,-1,\\,1)\\|^2=3$）"
+      }
+    ],
+    "summary": [
+      "$\\mathbb R^n$ の内積は $\\mathbf u\\cdot\\mathbf v=\\sum u_iv_i$、長さは $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$ で、$\\mathbf u\\cdot\\mathbf v=0$ のとき直交するといいます。",
+      "0 でない互いに直交するベクトルは1次独立で、互いに直交し長さ 1 のベクトルでできた基底を正規直交基底といいます。直交するだけの組と、さらに長さ 1 にそろえた組を区別します。",
+      "正規直交基底では係数が $c_i=\\mathbf x\\cdot\\mathbf e_i$、長さが $\\|\\mathbf x\\|^2=\\sum c_i^2$ で求まります。正規直交基底を並べた直交行列は $Q^{-1}=Q^{\\top}$ を満たし、長さと角度を変えません。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inner-product/gram-schmidt": {
+    "hook": {
+      "title": "斜めの基底を、直角の基底に作りかえる",
+      "lead": [
+        "正規直交基底があれば、座標は内積1回で求まり、長さも成分の2乗和で計算できます。けれども、問題に最初から与えられる基底は、たいてい斜めに交わっています。",
+        "グラム・シュミットの直交化は、斜めの基底から、同じ空間を張る正規直交基底を作る手順です。やることは「すでに作った向きの成分を引き、残りを長さ 1 にする」のくり返しだけです。このページでは、その部品である正射影から始めて、手順とそれが正しく働く理由、最短距離への応用までを扱います。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "正射影：ある向きの成分を取り出す",
+        "paragraphs": [
+          "$\\mathbf v$ の、0 でないベクトル $\\mathbf u$ の向きの成分を、$\\mathbf v$ の $\\mathbf u$ への正射影といい、$\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u$ と書きます。$\\mathbf v$ の先端から $\\mathbf u$ の直線に下ろした垂線の足が、この点です。",
+          "$\\mathbf v=(1,\\,3)$、$\\mathbf u=(2,\\,1)$ なら、$\\mathbf v\\cdot\\mathbf u=2+3=5$、$\\|\\mathbf u\\|^2=5$ なので、$\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac55(2,\\,1)=(2,\\,1)$ です。",
+          "正射影の長さは $\\dfrac{|\\mathbf v\\cdot\\mathbf u|}{\\|\\mathbf u\\|}=\\|\\mathbf v\\||\\cos\\theta|$ で、$\\mathbf v$ の「$\\mathbf u$ 方向の影」の長さです。係数 $\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$ が負なら、正射影は $\\mathbf u$ と逆向きになります。$\\mathbf u$ を 0 でない何倍にしても、正射影そのものは変わりません。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbf v=(4,\\,1)$、$\\mathbf u=(1,\\,1)$ のとき、$\\operatorname{proj}_{\\mathbf u}\\mathbf v=k\\mathbf u$ の係数 $k$ はいくつですか？",
+          "choices": null,
+          "answer": "5/2",
+          "why": "$k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac{4+1}{1+1}=\\dfrac52$ です。$\\|\\mathbf u\\|=\\sqrt2$ ではなく、$\\|\\mathbf u\\|^2=2$ で割ります。"
+        }
+      },
+      {
+        "heading": "引いた残りは、u と直交する",
+        "paragraphs": [
+          "$\\mathbf v$ から正射影を引いた $\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ は、$\\mathbf u$ と直交します。さっきの例では $(1,\\,3)-(2,\\,1)=(-1,\\,2)$ で、$(-1,\\,2)\\cdot(2,\\,1)=-2+2=0$ です。",
+          "こうして $\\mathbf v$ は、$\\mathbf u$ の向きの成分と、$\\mathbf u$ に直交する成分に分けられます。この図で $\\mathbf u$ と $\\mathbf v$ の先端を動かし、引いた残り（赤）がいつも $\\mathbf u$ と直角になることを確かめてください。",
+          "引く前の $\\mathbf v$ と引いた残りでは、$\\mathbf u$ と一緒に張る空間は変わりません。$\\mathbf u,\\ \\mathbf v$ が1次独立なら、$\\mathbf u$ と $\\operatorname{orth}_{\\mathbf u}\\mathbf v$ は同じ平面を張る直交基底です。グラム・シュミットの直交化は、この1回の引き算のくり返しです。"
+        ],
+        "demo": {
+          "id": "inner-product/gram-schmidt:subtract"
+        },
+        "quick": {
+          "q": "$\\mathbf v=(5,\\,0)$、$\\mathbf u=(1,\\,2)$ のとき、$\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ はどれですか？",
+          "choices": [
+            "$(4,\\,-2)$",
+            "$(6,\\,2)$",
+            "$(-1,\\,-2)$"
+          ],
+          "answer": "$(4,\\,-2)$",
+          "why": "$\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac55=1$ なので正射影は $(1,\\,2)$、残りは $(5,\\,0)-(1,\\,2)=(4,\\,-2)$ です。$(4,\\,-2)\\cdot(1,\\,2)=0$ で直交しています。"
+        }
+      },
+      {
+        "heading": "2本の基底を直交化する",
+        "paragraphs": [
+          "$\\mathbf v_1=(1,\\,1,\\,0)$、$\\mathbf v_2=(1,\\,0,\\,1)$ が張る平面の正規直交基底を作ります。まず $\\mathbf u_1=\\mathbf v_1$ とし、$\\mathbf v_2$ から $\\mathbf u_1$ の向きの成分を引きます。$\\mathbf v_2\\cdot\\mathbf u_1=1$、$\\|\\mathbf u_1\\|^2=2$ なので、$\\mathbf u_2=(1,\\,0,\\,1)-\\tfrac12(1,\\,1,\\,0)=(\\tfrac12,\\,-\\tfrac12,\\,1)$ です。",
+          "分数を避けるため2倍して $(1,\\,-1,\\,2)$ としてもかまいません。最後に長さで割ると、$\\mathbf e_1=\\tfrac1{\\sqrt2}(1,\\,1,\\,0)$、$\\mathbf e_2=\\tfrac1{\\sqrt6}(1,\\,-1,\\,2)$ が正規直交基底です。$(1,\\,1,\\,0)\\cdot(1,\\,-1,\\,2)=0$ で直交も確かめられます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "途中で得た $\\mathbf u_2=(\\tfrac12,\\,-\\tfrac12,\\,1)$ を2倍して $(1,\\,-1,\\,2)$ に置きかえて、次の計算に進んでよいですか？",
+          "choices": [
+            "定数倍してはいけない",
+            "定数倍してよい"
+          ],
+          "answer": "定数倍してよい",
+          "why": "0 でない定数倍しても向きは変わらず、$\\mathbf u_1$ との直交も張る空間も変わりません。最後に長さで割れば同じ $\\mathbf e_2$ になります。"
+        }
+      },
+      {
+        "heading": "3本目は、2つの向きの成分を引く",
+        "paragraphs": [
+          "3本目 $\\mathbf v_3=(0,\\,1,\\,1)$ を加えると、$\\mathbf u_1$ と $\\mathbf u_2$ の両方の向きの成分を引きます。$\\mathbf u_2=(1,\\,-1,\\,2)$ として、$\\mathbf v_3\\cdot\\mathbf u_1=1$、$\\mathbf v_3\\cdot\\mathbf u_2=-1+2=1$、$\\|\\mathbf u_2\\|^2=6$ です。",
+          "$\\mathbf u_3=(0,\\,1,\\,1)-\\tfrac12(1,\\,1,\\,0)-\\tfrac16(1,\\,-1,\\,2)=(-\\tfrac23,\\,\\tfrac23,\\,\\tfrac23)$ で、$(-1,\\,1,\\,1)$ の向きです。$\\mathbf e_3=\\tfrac1{\\sqrt3}(-1,\\,1,\\,1)$ を加えて、$\\mathbb R^3$ の正規直交基底 $\\mathbf e_1,\\,\\mathbf e_2,\\,\\mathbf e_3$ ができます。",
+          "引く成分は、元の $\\mathbf v_1,\\,\\mathbf v_2$ の向きではなく、すでに直交化した $\\mathbf u_1,\\,\\mathbf u_2$ の向きです。$\\mathbf v_1,\\,\\mathbf v_2$ は直交していないので、その向きの成分を引いても直交になりません。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^4$ で4本目のベクトル $\\mathbf v_4$ を直交化するとき、正射影をいくつ引きますか？",
+          "choices": null,
+          "answer": "3",
+          "why": "すでに作った $\\mathbf u_1,\\,\\mathbf u_2,\\,\\mathbf u_3$ の3つの向きの成分を引きます。$k$ 本目では $k-1$ 個の正射影を引きます。"
+        }
+      },
+      {
+        "heading": "張る空間は変わらず、従属なら 0 が出る",
+        "paragraphs": [
+          "$\\mathbf u_k$ は $\\mathbf v_k$ から $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{k-1}$ の定数倍を引いたものなので、$\\mathbf u_1,\\,\\dots,\\,\\mathbf u_k$ が張る空間は $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ が張る空間と同じです。直交化しても、扱っている空間は変わりません。",
+          "もし $\\mathbf v_k$ が前のベクトルの1次結合なら、引いた残りは $\\mathbf 0$ になります。$\\mathbf 0$ は長さで割れないので、そのベクトルは捨てて次に進みます。だからこの手順は、1次独立かどうかの判定にもなります。",
+          "たとえば $\\mathbf v_1=(1,\\,1,\\,0)$、$\\mathbf v_2=(1,\\,0,\\,1)$、$\\mathbf v_3=(2,\\,1,\\,1)=\\mathbf v_1+\\mathbf v_2$ なら、3本目の残りは $\\mathbf 0$ になり、張る空間は2本目までで決まる平面です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbf v_2=3\\mathbf v_1$ のとき、$\\mathbf u_1=\\mathbf v_1$ として $\\mathbf u_2=\\mathbf v_2-\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2$ を計算すると、何になりますか？",
+          "choices": [
+            "$\\mathbf u_1$ と直交する 0 でないベクトル",
+            "零ベクトル",
+            "$\\mathbf v_2$ そのもの"
+          ],
+          "answer": "零ベクトル",
+          "why": "$\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2=\\dfrac{3\\|\\mathbf v_1\\|^2}{\\|\\mathbf v_1\\|^2}\\mathbf v_1=3\\mathbf v_1=\\mathbf v_2$ なので、残りは $\\mathbf 0$ です。$\\mathbf v_1,\\,\\mathbf v_2$ が1次従属だからです。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "正射影",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「ある向きの成分を取り出す」は、正確には次のとおりです。$\\mathbf u\\neq\\mathbf 0$ とします。"
+        ],
+        "formulas": [
+          "\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\frac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u,\\qquad\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v,\\qquad(\\operatorname{orth}_{\\mathbf u}\\mathbf v)\\cdot\\mathbf u=0"
+        ],
+        "after": [
+          "導出を見る：$\\mathbf v-k\\mathbf u$ が $\\mathbf u$ と直交する $k$ を求めると、$(\\mathbf v-k\\mathbf u)\\cdot\\mathbf u=\\mathbf v\\cdot\\mathbf u-k\\|\\mathbf u\\|^2=0$ から $k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$ です。$\\mathbf v$ をこのように「$\\mathbf u$ の定数倍 + $\\mathbf u$ に直交するベクトル」に分ける方法は、ただ1通りです。",
+          "$\\mathbf u$ が単位ベクトル $\\mathbf e$ なら、分母が 1 なので $\\operatorname{proj}_{\\mathbf e}\\mathbf v=(\\mathbf v\\cdot\\mathbf e)\\,\\mathbf e$ です。また、$\\mathbf u$ を 0 でない定数倍しても正射影は変わりません（分子と分母がどちらも定数の2乗倍になるためです）。",
+          "取り違えやすい点：分母は $\\|\\mathbf u\\|$ ではなく $\\|\\mathbf u\\|^2$ です。また $\\operatorname{proj}_{\\mathbf u}\\mathbf v$ と $\\operatorname{proj}_{\\mathbf v}\\mathbf u$ は別物で、前者は $\\mathbf u$ の向き、後者は $\\mathbf v$ の向きのベクトルです。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "グラム・シュミットの直交化",
+        "fold": null,
+        "paragraphs": [
+          "さっきの手順は、正確には次のとおりです。$\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ を1次独立なベクトルとします。"
+        ],
+        "formulas": [
+          "\\mathbf u_1=\\mathbf v_1,\\qquad\\mathbf u_j=\\mathbf v_j-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,\\mathbf u_i\\quad(j=2,\\dots,k)",
+          "\\mathbf e_j=\\frac{\\mathbf u_j}{\\|\\mathbf u_j\\|}\\quad(j=1,\\dots,k)"
+        ],
+        "after": [
+          "得られる $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ は正規直交で、どの $j$ についても $\\operatorname{span}\\{\\mathbf e_1,\\dots,\\mathbf e_j\\}=\\operatorname{span}\\{\\mathbf v_1,\\dots,\\mathbf v_j\\}$ です。途中で正規化してから引く形 $\\mathbf u_j=\\mathbf v_j-\\sum_{i<j}(\\mathbf v_j\\cdot\\mathbf e_i)\\,\\mathbf e_i$ でも、同じ $\\mathbf e_j$ が得られます。",
+          "取り違えやすい点：引くのは $\\mathbf v_j$ の、すでに直交化した $\\mathbf u_i$（または $\\mathbf e_i$）への正射影です。元の $\\mathbf v_i$ への正射影を引いても、一般には直交しません。また、ベクトルの順番を変えると、得られる正規直交基底も変わります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "なぜ直交するのか",
+        "fold": "derivation",
+        "paragraphs": [
+          "さっきの「引いた残りは直交する」を、3本以上の場合に確かめます。$\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ がすでに互いに直交しているとします。"
+        ],
+        "formulas": [
+          "\\mathbf u_j\\cdot\\mathbf u_m=\\mathbf v_j\\cdot\\mathbf u_m-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,(\\mathbf u_i\\cdot\\mathbf u_m)=\\mathbf v_j\\cdot\\mathbf u_m-\\frac{\\mathbf v_j\\cdot\\mathbf u_m}{\\|\\mathbf u_m\\|^2}\\|\\mathbf u_m\\|^2=0\\quad(m<j)"
+        ],
+        "after": [
+          "和の中で $\\mathbf u_i\\cdot\\mathbf u_m$ が 0 でないのは $i=m$ のときだけなので、1項だけが残って打ち消し合います。これを $j=2,\\,3,\\,\\dots$ と順に使えば、すべての $\\mathbf u_j$ が互いに直交します。",
+          "また、$\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ が1次独立なら $\\mathbf u_j\\neq\\mathbf 0$ です。$\\mathbf u_j=\\mathbf 0$ なら $\\mathbf v_j$ が $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$、つまり $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_{j-1}$ の1次結合になってしまうからです。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "部分空間への正射影と最短距離",
+        "fold": null,
+        "paragraphs": [
+          "正射影は、直線だけでなく部分空間 $W$ にも広げられます。$\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ を $W$ の正規直交基底とします。"
+        ],
+        "formulas": [
+          "\\operatorname{proj}_W\\mathbf x=\\sum_{i=1}^k(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|\\le\\|\\mathbf x-\\mathbf w\\|\\quad(\\mathbf w\\in W)"
+        ],
+        "after": [
+          "$\\mathbf x-\\operatorname{proj}_W\\mathbf x$ は $W$ のどのベクトルとも直交し、$\\operatorname{proj}_W\\mathbf x$ は $W$ の中で $\\mathbf x$ に最も近い点です。$\\mathbf w\\in W$ なら、三平方の定理から $\\|\\mathbf x-\\mathbf w\\|^2=\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|^2+\\|\\operatorname{proj}_W\\mathbf x-\\mathbf w\\|^2$ となるからです。",
+          "だから、点から直線や平面までの距離は $\\|\\operatorname{orth}\\|$、つまり引いた残りの長さで求まります。最小二乗法も、この「最も近い点」を求める問題です。",
+          "取り違えやすい点：$W$ の基底が正規直交でないときに、各基底ベクトルへの正射影を足しても $\\operatorname{proj}_W\\mathbf x$ にはなりません。先にグラム・シュミットで正規直交基底にしてから足します。"
+        ]
+      },
+      {
+        "heading": "QR 分解",
+        "fold": "advanced",
+        "paragraphs": [
+          "1次独立な列をもつ行列 $A=(\\mathbf v_1\\ \\cdots\\ \\mathbf v_k)$ にグラム・シュミットを使うと、$\\mathbf v_j$ は $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_j$ だけの1次結合で書けます。これを行列で表したものが QR 分解です。"
+        ],
+        "formulas": [
+          "A=QR,\\qquad Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_k),\\qquad R=\\begin{pmatrix}\\mathbf v_1\\cdot\\mathbf e_1&\\mathbf v_2\\cdot\\mathbf e_1&\\cdots\\\\0&\\mathbf v_2\\cdot\\mathbf e_2&\\cdots\\\\\\vdots&&\\ddots\\end{pmatrix}"
+        ],
+        "after": [
+          "$Q$ の列は正規直交、$R$ は上三角行列です。最小二乗法の計算や、固有値を数値的に求める QR 法に使われます。実際の数値計算では、丸め誤差に強い変形版（修正グラム・シュミット法やハウスホルダー変換）が使われます。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\mathbf v=(1,\\,4)$ から $\\mathbf u=(3,\\,1)$ の向きの成分を引いた、$\\mathbf u$ に直交する成分 $\\operatorname{orth}_{\\mathbf u}\\mathbf v$ を求めてください。",
+        "steps": [
+          "$\\mathbf v\\cdot\\mathbf u=3+4=7$、$\\|\\mathbf u\\|^2=9+1=10$ です。",
+          "$\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac7{10}(3,\\,1)=(\\tfrac{21}{10},\\,\\tfrac7{10})$ です。",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf v=(1,\\,4)-(\\tfrac{21}{10},\\,\\tfrac7{10})=(-\\tfrac{11}{10},\\,\\tfrac{33}{10})$ です。",
+          "確かめ：$(-\\tfrac{11}{10})\\cdot3+\\tfrac{33}{10}\\cdot1=0$ で、$\\mathbf u$ と直交しています。足し戻すと $\\operatorname{proj}+\\operatorname{orth}=(1,\\,4)$ です。"
+        ],
+        "answer": "$(-\\tfrac{11}{10},\\,\\tfrac{33}{10})=(-1.1,\\,3.3)$"
+      },
+      {
+        "prompt": "$\\mathbf v_1=(1,\\,2,\\,2)$、$\\mathbf v_2=(3,\\,0,\\,3)$ をグラム・シュミットの方法で正規直交化してください。",
+        "steps": [
+          "$\\mathbf u_1=\\mathbf v_1=(1,\\,2,\\,2)$、$\\|\\mathbf u_1\\|^2=9$ です。",
+          "$\\mathbf v_2\\cdot\\mathbf u_1=3+0+6=9$ なので、$\\mathbf u_2=(3,\\,0,\\,3)-\\tfrac99(1,\\,2,\\,2)=(2,\\,-2,\\,1)$ です。",
+          "確かめ：$\\mathbf u_1\\cdot\\mathbf u_2=2-4+2=0$。",
+          "$\\mathbf u_2$ は $\\mathbf v_1,\\,\\mathbf v_2$ が張る平面の中にあり、$\\mathbf u_2=\\mathbf v_2-\\mathbf v_1$ と1次結合で書けます。",
+          "$\\|\\mathbf u_1\\|=3$、$\\|\\mathbf u_2\\|=\\sqrt{4+4+1}=3$ なので、$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$、$\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$ です。"
+        ],
+        "answer": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$、$\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$（どちらも長さ $\\sqrt9=3$ で割った）"
+      },
+      {
+        "prompt": "点 $\\mathbf x=(2,\\,1,\\,3)$ から、原点を通り向き $\\mathbf u=(1,\\,-1,\\,1)$ の直線までの距離を求めてください。",
+        "steps": [
+          "$\\mathbf x\\cdot\\mathbf u=2-1+3=4$、$\\|\\mathbf u\\|^2=3$ なので、$\\operatorname{proj}_{\\mathbf u}\\mathbf x=\\tfrac43(1,\\,-1,\\,1)$ です。これが直線上で $\\mathbf x$ に最も近い点です。",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf x=(2,\\,1,\\,3)-(\\tfrac43,\\,-\\tfrac43,\\,\\tfrac43)=(\\tfrac23,\\,\\tfrac73,\\,\\tfrac53)$ です。確かめ：$\\tfrac23-\\tfrac73+\\tfrac53=0$。",
+          "距離は $\\|\\operatorname{orth}_{\\mathbf u}\\mathbf x\\|=\\tfrac13\\sqrt{4+49+25}=\\tfrac{\\sqrt{78}}3$ です。",
+          "三平方の定理でも確かめると、$\\|\\mathbf x\\|^2=14$、$\\|\\operatorname{proj}_{\\mathbf u}\\mathbf x\\|^2=\\tfrac{16}9\\cdot3=\\tfrac{16}3$ で、$14-\\tfrac{16}3=\\tfrac{26}3=\\tfrac{78}9$ です。"
+        ],
+        "answer": "$\\dfrac{\\sqrt{78}}3\\approx2.944$"
+      }
+    ],
+    "summary": [
+      "$\\mathbf u\\neq\\mathbf 0$ への正射影は $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\mathbf u$ で、引いた残り $\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ は $\\mathbf u$ と直交します。分母は $\\|\\mathbf u\\|^2$ です。",
+      "グラム・シュミットの直交化では、$\\mathbf v_j$ から、すでに作った $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ への正射影をすべて引いて $\\mathbf u_j$ とし、最後に長さで割ります。張る空間は変わらず、1次従属なベクトルからは $\\mathbf 0$ が出ます。",
+      "正規直交基底を使えば部分空間への正射影が内積で書け、それが部分空間の中で最も近い点です。点と直線・平面の距離は、引いた残りの長さです。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

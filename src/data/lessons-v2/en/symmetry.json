@@ -1,0 +1,357 @@
+{
+  "symmetry/symmetry": {
+    "hook": {
+      "title": "\"Shapes that match when folded\" and \"shapes that match when turned\"",
+      "lead": [
+        "A butterfly's wings and the letter \"A\" match exactly when you fold them in half down the middle. The letters \"S\" and \"N\" don't match when folded, but if you spin them half a turn, they look the same as before.",
+        "On this page, we tell these two kinds of \"symmetry\" apart as line symmetry and point symmetry, and look at what rules there are for the positions of corresponding points. Once you know the rules, you can accurately draw the rest of a figure when only half of it is drawn."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Shapes that match when folded: line symmetry",
+        "paragraphs": [
+          "A figure that, when folded in two along a straight line, has both parts match exactly is called a line-symmetric figure. The straight line of the fold is called the line of symmetry.",
+          "In an isosceles triangle, the line through the vertex of the angle between the 2 equal sides and the midpoint of the opposite side is the line of symmetry. Rectangles and rhombuses each have 2 lines of symmetry (a square has 4; we count them later in the part about regular polygons). Depending on the figure, there may be no line of symmetry, 1 line, or many lines."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is a parallelogram that is neither a rectangle nor a rhombus a line-symmetric figure?",
+          "choices": [
+            "It is not line-symmetric",
+            "It is line-symmetric, with 2 lines of symmetry"
+          ],
+          "answer": "It is not line-symmetric",
+          "why": "Whatever line you fold it along, the two sides don't match exactly. A parallelogram is a point-symmetric figure, which we look at next."
+        }
+      },
+      {
+        "heading": "Line symmetry: corresponding points are the same distance from the line of symmetry",
+        "paragraphs": [
+          "When you fold a line-symmetric figure, the points that land on each other are called corresponding points. The straight line connecting two corresponding points meets the line of symmetry at a right angle. And the distances from the point where it meets the line of symmetry to the two points are equal.",
+          "For example, if point B corresponds to point F, and line BF meets the line of symmetry at point G, then BG and FG have equal lengths. In this figure, tap a vertex to check its corresponding point and the point where their connecting line meets the line of symmetry."
+        ],
+        "demo": {
+          "id": "symmetry/symmetry:fold-turn"
+        },
+        "quick": {
+          "q": "In a line-symmetric figure, point B corresponds to point F, and line BF meets the line of symmetry at point G. If BG is 3.5 cm, how many cm is BF? (Answer with a number.)",
+          "choices": null,
+          "answer": "7",
+          "why": "FG is also 3.5 cm, the same as BG, so BF is $3.5\\times2=7$, or 7 cm."
+        }
+      },
+      {
+        "heading": "Shapes that match after half a turn: point symmetry",
+        "paragraphs": [
+          "A figure that matches its original shape exactly when rotated $180^\\circ$ around one point is called a point-symmetric figure. The center point is called the center of symmetry. A parallelogram is a point-symmetric figure whose center is the point where its two diagonals cross.",
+          "In a point-symmetric figure, the straight line connecting two corresponding points passes through the center of symmetry, and the distances from the center to the two points are equal. In this figure, rotate the shape half a turn and check that corresponding points end up on opposite sides of the center."
+        ],
+        "demo": {
+          "id": "symmetry/symmetry:fold-turn:point"
+        },
+        "quick": {
+          "q": "In a point-symmetric figure, point P corresponds to point S, and line PS is 10 cm long. How many cm is it from the center of symmetry O to point P? (Answer with a number.)",
+          "choices": null,
+          "answer": "5",
+          "why": "Line PS passes through the center of symmetry O, and OP and OS have equal lengths, so $10\\div2=5$, and it is 5 cm."
+        }
+      },
+      {
+        "heading": "Lines of symmetry of regular polygons",
+        "paragraphs": [
+          "A polygon whose sides all have the same length and whose angles all have the same size is called a regular polygon. Every regular polygon is line-symmetric, and its number of lines of symmetry is the same as its number of vertices.",
+          "When the number of vertices is odd, the lines of symmetry are the lines connecting each vertex with the midpoint of the opposite side; a regular heptagon has 1 for each vertex, 7 in all. When it is even, there are equal numbers of lines connecting opposite vertices and lines connecting the midpoints of opposite sides; a regular decagon has $5+5=10$. A regular polygon with an even number of vertices is also point-symmetric, but one with an odd number is not."
+        ],
+        "figures": [
+          {
+            "caption": "A regular heptagon (the lines of symmetry are not drawn). If you imagine the line connecting one vertex with the midpoint of the opposite side, that is a line of symmetry, and there is 1 for each vertex.",
+            "shape": "lines-of-symmetry",
+            "numbers": "7"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is a regular nonagon a point-symmetric figure?",
+          "choices": [
+            "It is point-symmetric",
+            "It is not point-symmetric",
+            "It is neither line-symmetric nor point-symmetric"
+          ],
+          "answer": "It is not point-symmetric",
+          "why": "The number of vertices, 9, is odd. If you rotate it half a turn, the midpoint of a side lands where a vertex was, so it doesn't match exactly. But because it is a regular polygon, it is line-symmetric."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Line-symmetric figures",
+        "fold": null,
+        "paragraphs": [
+          "\"Matching when folded\" from earlier is defined precisely as follows. A figure that, when folded along a straight line, has both parts match exactly is called a line-symmetric figure, and that line is called the line of symmetry. Points, sides, and angles that land on each other are called corresponding points, sides, and angles.",
+          "In a line-symmetric figure, corresponding sides have equal lengths and corresponding angles have equal sizes. The straight line connecting two corresponding points B and F meets the line of symmetry at a right angle, and the distances from that meeting point G to the two points are equal."
+        ],
+        "formulas": [
+          "BG=FG"
+        ],
+        "after": [
+          "To draw a line-symmetric figure, from each vertex not on the line of symmetry draw a line perpendicular to the line of symmetry, and mark the same distance on the other side as the distance to the line of symmetry, to find the corresponding point.",
+          "Common mistake: corresponding points are marked on a line perpendicular to the line of symmetry. If you mark them at a slant, they won't match when folded, even if they are the same distance from the line of symmetry."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Point-symmetric figures",
+        "fold": null,
+        "paragraphs": [
+          "\"Matching after half a turn\" from earlier is defined precisely as follows. A figure that matches the original figure exactly when rotated $180^\\circ$ around one point is called a point-symmetric figure, and that point is called the center of symmetry.",
+          "In a point-symmetric figure too, corresponding sides have equal lengths and corresponding angles have equal sizes. The straight line connecting two corresponding points P and S passes through the center of symmetry O, and the distances from O to the two points are equal."
+        ],
+        "formulas": [
+          "PO=SO"
+        ],
+        "after": [
+          "To draw a point-symmetric figure, from each vertex draw a line through the center of symmetry O, and mark the same distance on the other side of O as the distance to O, to find the corresponding point. To find the center of symmetry, connect each of two pairs of corresponding points and find where the lines cross.",
+          "Common mistake: the rotation is $180^\\circ$ (half a turn). Whether a figure is point-symmetric is not decided by whether it matches after a $90^\\circ$ turn."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Symmetry of quadrilaterals and regular polygons",
+        "fold": null,
+        "paragraphs": [
+          "Here is a summary of whether the quadrilaterals and regular polygons from earlier are line-symmetric or point-symmetric. Quadrilaterals are shown in the table below; a square, as one of the regular polygons, can be checked with the rule below the table."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c}\\text{quadrilateral}&\\text{line-symmetric}&\\text{number of lines}&\\text{point-symmetric}\\\\\\hline\\text{ordinary parallelogram}&\\times&0&\\bigcirc\\\\\\text{rhombus}&\\bigcirc&2&\\bigcirc\\\\\\text{rectangle}&\\bigcirc&2&\\bigcirc\\end{array}"
+        ],
+        "after": [
+          "The parallelogram in the table is one that is neither a rectangle nor a rhombus.",
+          "Every regular polygon is line-symmetric, and its number of lines of symmetry is the same as its number of vertices. A regular polygon with an even number of vertices is point-symmetric, and its center of symmetry is the point where the lines connecting opposite vertices cross.",
+          "Common mistake: for a regular polygon with an odd number of vertices, don't count 2 lines of symmetry for each vertex. One line of symmetry passes through one vertex and the midpoint of the opposite side, so there is 1 line per vertex."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "How many lines of symmetry does a regular dodecagon (12-sided polygon) have? Also, is a regular dodecagon a point-symmetric figure?",
+        "steps": [
+          "The number of vertices, 12, is even.",
+          "There are 6 lines of symmetry connecting opposite vertices and 6 connecting the midpoints of opposite sides.",
+          "There are $6+6=12$ lines of symmetry, the same as the number of vertices. The number of vertices is even, so it is also point-symmetric."
+        ],
+        "answer": "It has 12 lines of symmetry, and it is a point-symmetric figure",
+        "figure": {
+          "caption": "A regular dodecagon.",
+          "shape": "lines-of-symmetry",
+          "numbers": "12"
+        }
+      },
+      {
+        "prompt": "Half of a line-symmetric figure is drawn. Vertex B is 2.5 cm from the line of symmetry. Mark point H, which corresponds to B, and give the length of BH.",
+        "steps": [
+          "From point B, draw a line perpendicular to the line of symmetry.",
+          "From the point where it meets the line of symmetry, mark point H 2.5 cm away on the other side.",
+          "BH is the two lengths on both sides of the line of symmetry put together: $2.5\\times2=5$, so it is 5 cm."
+        ],
+        "answer": "5 cm"
+      },
+      {
+        "prompt": "Parallelogram ABCD is a point-symmetric figure whose center of symmetry is the point O where its diagonals cross. If diagonal AC is 12 cm long, how many cm long is AO? Also, which point corresponds to point B?",
+        "steps": [
+          "The point corresponding to point A is point C, on the other side of the line through O.",
+          "AO and CO have equal lengths, so $12\\div2=6$, and AO is 6 cm.",
+          "The point corresponding to point B is point D, on the opposite side of O."
+        ],
+        "answer": "AO is 6 cm, and the point corresponding to point B is point D"
+      }
+    ],
+    "summary": [
+      "A line-symmetric figure matches exactly when folded along its line of symmetry. The straight line connecting two corresponding points meets the line of symmetry at a right angle, and the distances from the line of symmetry to the two points are equal.",
+      "A point-symmetric figure matches exactly when turned $180^\\circ$ around its center of symmetry. The straight line connecting two corresponding points passes through the center, and the distances from the center to the two points are equal.",
+      "The number of lines of symmetry of a regular polygon is the same as its number of vertices. A regular polygon with an even number of vertices is also point-symmetric."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "symmetry/scale": {
+    "hook": {
+      "title": "How many meters is 3 cm on a map, really?",
+      "lead": [
+        "When you choose \"200%\" on a copy machine, the picture gets bigger but its shape doesn't get distorted. A map is a drawing of a town made smaller without distorting its shape. Both are based on the same idea: \"change only the size, without changing the shape.\"",
+        "On this page, we check the properties of figures made bigger or smaller without changing their shape, and then look at how to draw them and how to find actual lengths from the scale of a map."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Figures made bigger or smaller without changing the shape",
+        "paragraphs": [
+          "A figure with the same shape as the original but made bigger is called an enlargement, and one made smaller is called a reduction. An enlargement whose side lengths are doubled is called a 2-times enlargement, and a reduction whose side lengths are made $\\frac{1}{2}$ is called a $\\frac{1}{2}$ reduction.",
+          "\"The same shape\" means that all the side lengths change by the same factor and the angle sizes don't change. If you stretch only the length or only the width, the shape changes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A rectangle is 3 cm long and 4 cm wide. A new rectangle has only its length changed to 6 cm (the width stays 4 cm). What is the new rectangle in relation to the original?",
+          "choices": [
+            "a 2-times enlargement",
+            "not an enlargement",
+            "an enlargement with only the length doubled"
+          ],
+          "answer": "not an enlargement",
+          "why": "The length is doubled but the width is 1 times, so the side lengths don't change by the same factor. The shape has changed, so it is not an enlargement."
+        }
+      },
+      {
+        "heading": "Corresponding sides change by the same factor; corresponding angles stay the same",
+        "paragraphs": [
+          "In an enlargement or reduction, the vertices, sides, and angles in the same positions as in the original figure are called corresponding vertices, sides, and angles. The lengths of corresponding sides all change by the same factor. The sizes of corresponding angles each stay equal.",
+          "In this figure, triangle DEF is an enlargement of triangle ABC. Side AB is 4 cm and the corresponding side DE is 6 cm, so $6\\div4=1.5$, and it is a 1.5-times enlargement. So side EF, which corresponds to the 3 cm side BC, is $3\\times1.5=4.5$, or 4.5 cm."
+        ],
+        "figures": [
+          {
+            "caption": "Triangle ABC and its enlargement, triangle DEF. Side AB is 4 cm, side DE is 6 cm, side BC is 3 cm, and x is the length of side EF.",
+            "shape": "similar-side",
+            "numbers": "4, 6, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a $\\frac{1}{3}$ reduction, how many cm is the side that corresponds to a 12 cm side of the original figure? (Answer with a number.)",
+          "choices": null,
+          "answer": "4",
+          "why": "Side lengths become $\\frac{1}{3}$, so $12\\div3=4$, and it is 4 cm."
+        }
+      },
+      {
+        "heading": "How to draw enlargements and reductions",
+        "paragraphs": [
+          "With grid paper, you can draw one simply by multiplying the numbers of squares across and up by the same factor to mark the vertices. Without a grid, multiply the lengths of corresponding sides by the same factor and keep the angle sizes as they are. These are the same steps as drawing a congruent triangle.",
+          "Another method uses one point O as the center. Draw lines from point O through each vertex, and make the new vertices the points whose distances from O are all multiplied by the same factor. In this figure, change the factor and check that corresponding sides are parallel and the angles don't change."
+        ],
+        "demo": {
+          "id": "symmetry/scale:center"
+        },
+        "quick": {
+          "q": "You draw a 3-times enlargement of triangle ABC with point O as the center. If it is 2.5 cm from O to vertex A, how many cm from O do you mark vertex D, which corresponds to A? (Answer with a number.)",
+          "choices": null,
+          "answer": "7.5",
+          "why": "All distances from O are multiplied by 3, so $2.5\\times3=7.5$, and it is 7.5 cm."
+        }
+      },
+      {
+        "heading": "Scale: how much the actual length is shrunk",
+        "paragraphs": [
+          "In a drawing such as a map or a blueprint, where actual lengths are drawn shrunk, how much they are shrunk is called the scale. If an actual 2,000 cm is drawn as 1 cm, the scale is written as $1:2000$ or $\\frac{1}{2000}$. It may also be shown with a line that stands for a length (a scale bar).",
+          "The map in this figure has a scale of $1:20000$, and the length on the map is 3 cm. The actual length is $3\\times20000=60000$, or 60,000 cm, and since 100 cm is 1 m, $60000\\div100=600$, so it is 600 m."
+        ],
+        "figures": [
+          {
+            "caption": "A map with a scale of $1:20000$. The distance between the two places is 3 cm on the map.",
+            "shape": "scale-actual",
+            "numbers": "20000, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a map with a scale of $\\frac{1}{2000}$, how many meters is a length of 4 cm in reality? (Answer with a number.)",
+          "choices": null,
+          "answer": "80",
+          "why": "$4\\times2000=8000$, so it is 8,000 cm. Converting to meters, $8000\\div100=80$, so it is 80 m."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Enlargements and reductions",
+        "fold": null,
+        "paragraphs": [
+          "\"Change only the size, without changing the shape\" from earlier is defined precisely as follows. A figure in which the ratios of the lengths of corresponding sides are all equal and corresponding angles are each equal in size is called an enlargement (when it is bigger) or a reduction (when it is smaller) of the original figure.",
+          "When triangle DEF is an enlargement or reduction of triangle ABC, and A corresponds to D, B to E, and C to F, the following is true."
+        ],
+        "formulas": [
+          "AB:DE=BC:EF=CA:FD",
+          "\\text{angle }A=\\text{angle }D,\\quad\\text{angle }B=\\text{angle }E,\\quad\\text{angle }C=\\text{angle }F"
+        ],
+        "after": [
+          "In a 2-times enlargement $AB:DE=1:2$, and in a $\\frac{1}{2}$ reduction $AB:DE=2:1$. To find how many times an enlargement is, divide the length of a corresponding side by the length of the original side. Congruent figures have the same shape and the same size, so they are the case where the side lengths are 1 times.",
+          "Common mistake: angle sizes are not multiplied. Even in a 2-times enlargement, a $40^\\circ$ angle stays $40^\\circ$.",
+          "Common mistake: having all corresponding angles equal is not always enough to call figures enlargements or reductions. A square and a rectangle that is not a square both have all angles $90^\\circ$, but the ratios of their side lengths are different, so they don't have the same shape."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Scale and actual length",
+        "fold": null,
+        "paragraphs": [
+          "The map calculation from earlier is, precisely, as follows. If the scale is $1:2000$ ($\\frac{1}{2000}$), the actual length is 2,000 times the length on the map, and the length on the map is $\\frac{1}{2000}$ of the actual length."
+        ],
+        "formulas": [
+          "\\text{actual length}=\\text{length on the map}\\times2000",
+          "\\text{length on the map}=\\text{actual length}\\div2000"
+        ],
+        "after": [
+          "When calculating, make the units match. Since $1\\,\\text{m}=100\\,\\text{cm}$ and $1\\,\\text{km}=1000\\,\\text{m}$, to convert a length found in cm to meters, divide by 100, and to convert it to kilometers, divide by 1,000 more.",
+          "Common mistake: the answer to the multiplication is still in cm. With a scale of $1:20000$ and 3 cm, $3\\times20000=60000$ is 60,000 cm, not 60,000 m. In meters it is 600 m."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for drawing enlargements and reductions",
+        "fold": null,
+        "paragraphs": [
+          "All three ways of drawing from earlier use the fact that \"the lengths of corresponding sides are multiplied by the same factor, and the angle sizes don't change.\"",
+          "In the method that uses one point O as the center, all distances from O to the vertices are multiplied by the same factor. In the figure made this way, corresponding sides are parallel to the original sides, and corresponding angles are equal in size. For a $\\frac{1}{2}$ reduction, make all distances from O $\\frac{1}{2}$."
+        ],
+        "after": [
+          "With a reduction, you can find lengths you can't measure directly. You measure the height of a tree or the width of a river on the reduction, and turn it back into the actual length using how much it was shrunk.",
+          "Common mistake: don't confuse distances from the center point O with side lengths. If you multiply the distances from O to the vertices by the same factor, the side lengths are multiplied by the same factor on their own."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "On a map with a scale of $1:25000$, the distance from the station to the park is 6 cm. How many meters is the actual distance?",
+        "steps": [
+          "The actual length is 25,000 times the length on the map.",
+          "$6\\times25000=150000$, so it is 150,000 cm.",
+          "Since 100 cm is 1 m, $150000\\div100=1500$, so it is 1,500 m (1.5 km)."
+        ],
+        "answer": "1,500 m (1.5 km)",
+        "figure": {
+          "caption": "A map with a scale of $1:25000$. From the station to the park is 6 cm on the map.",
+          "shape": "scale-actual",
+          "numbers": "25000, 6"
+        }
+      },
+      {
+        "prompt": "Triangle DEF is an enlargement of triangle ABC. If side AB is 4 cm, side DE is 10 cm, and side BC is 8 cm, find the length of side EF.",
+        "steps": [
+          "Find the factor from the corresponding sides AB and DE: $10\\div4=2.5$, so it is 2.5 times.",
+          "Side EF corresponds to side BC, so $8\\times2.5=20$."
+        ],
+        "answer": "20 cm",
+        "figure": {
+          "caption": "Triangle ABC and its enlargement, triangle DEF. Side AB is 4 cm, side DE is 10 cm, side BC is 8 cm, and x is the length of side EF. To make it easier to see, the figure is drawn smaller than an actual 2.5 times.",
+          "shape": "similar-side",
+          "numbers": "4, 10, 8"
+        }
+      },
+      {
+        "prompt": "To find the height of a tree, you drew a $\\frac{1}{200}$ reduction. On the reduction, the length from eye level to the top of the tree was 4.5 cm. If your eye level is 1.5 m, how many meters tall is the tree?",
+        "steps": [
+          "The 4.5 cm on the reduction is actually $4.5\\times200=900$, or 900 cm, that is, 9 m.",
+          "This is the length from eye level to the top of the tree, so add the eye level of 1.5 m.",
+          "$9+1.5=10.5$, so it is 10.5 m."
+        ],
+        "answer": "10.5 m"
+      }
+    ],
+    "summary": [
+      "Enlargements and reductions are figures in which the ratios of the lengths of corresponding sides are all equal and corresponding angles are each equal in size. Angle sizes are not multiplied.",
+      "To draw one, multiply by the same factor either the numbers of grid squares, the side lengths, or the distances from one point. If you find the factor from one pair of corresponding sides, you can find the other sides too.",
+      "The scale is how much the actual length is shrunk; at $1:2000$, the actual length is 2,000 times the length on the map. If you found it in cm, don't forget to convert it to meters or kilometers."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

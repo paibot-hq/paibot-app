@@ -1,0 +1,1912 @@
+{
+  "trig/values": {
+    "hook": {
+      "title": "摩天轮的轿厢比中心低多少 m？",
+      "lead": [
+        "在半径为 $50$ m 的摩天轮上，轿厢从与中心等高的正侧方（右边）逆时针转过了 $210^\\circ$。轿厢比中心的高度高或低多少 m？",
+        "对于超过 $90^\\circ$ 的角，用直角三角形定义的三角比不能直接使用。于是我们利用在圆上转动的点的坐标，把 $\\sin$、$\\cos$、$\\tan$ 推广到任意角。",
+        "答案是 $50\\sin210^\\circ=-25$，即比中心低 $25$ m 的位置。我们用单位圆来看这个计算的原理。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "单位圆上点的坐标就是 cos 和 sin",
+        "paragraphs": [
+          "以原点为圆心、半径为 $1$ 的圆叫作单位圆。设从 $x$ 轴的正方向逆时针转过角 $\\theta$ 所到达的单位圆上的点为 $\\mathrm{P}$，规定 $\\mathrm{P}$ 的 $x$ 坐标为 $\\cos\\theta$，$y$ 坐标为 $\\sin\\theta$。",
+          "本项中角用弧度制书写。$\\pi$ 相当于 $180^\\circ$，$\\frac{\\pi}{6}=30^\\circ$，$\\frac{\\pi}{4}=45^\\circ$，$\\frac{\\pi}{3}=60^\\circ$，$\\frac{\\pi}{2}=90^\\circ$，$2\\pi=360^\\circ$（详见“弧度制”一项）。例如 $\\theta=\\frac{\\pi}{3}$ 时为 $\\mathrm{P}\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$，所以 $\\cos\\frac{\\pi}{3}=\\frac{1}{2}$，$\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$。在 $0<\\theta<\\frac{\\pi}{2}$ 时，与用直角三角形定义的值相同。",
+          "在这个图中移动点 $\\mathrm{P}$，可以看到即使角超过 $\\frac{\\pi}{2}$，或是负角、超过 $2\\pi$ 的角，$\\sin\\theta$ 和 $\\cos\\theta$ 也作为坐标确定下来。"
+        ],
+        "demo": {
+          "id": "trig/values:unit-circle"
+        },
+        "quick": {
+          "q": "$\\sin\\frac{\\pi}{2}$ 的值是多少？",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\theta=\\frac{\\pi}{2}$ 的点是单位圆最上面的 $(0,\\,1)$，所以 $\\sin\\frac{\\pi}{2}=1$，$\\cos\\frac{\\pi}{2}=0$。"
+        }
+      },
+      {
+        "heading": "象限决定符号",
+        "paragraphs": [
+          "$\\cos\\theta$ 是点的 $x$ 坐标，$\\sin\\theta$ 是 $y$ 坐标，所以符号由点 $\\mathrm{P}$ 在哪个象限决定。在第一象限两者都为正，在第二象限 $\\cos\\theta<0$，$\\sin\\theta>0$。",
+          "在第三象限两者都为负，在第四象限 $\\cos\\theta>0$，$\\sin\\theta<0$。例如 $\\frac{2\\pi}{3}$ 是第二象限的角，所以如图所示，$\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$ 为负。",
+          "在象限分界处的角（$0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2}$），点在坐标轴上，所以 $\\sin$ 或 $\\cos$ 中有一个为 $0$。"
+        ],
+        "figures": [
+          {
+            "caption": "在单位圆上，角 $\\frac{\\pi}{3}$ 的点是 $\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$，角 $\\frac{2\\pi}{3}$ 的点是 $\\left(-\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$。两点关于 $y$ 轴对称。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.5,
+                  "y": 0.8660254037844386,
+                  "label": "π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "2π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\frac{4\\pi}{5}$ 的符号是？",
+          "choices": [
+            "负",
+            "正",
+            "$0$"
+          ],
+          "answer": "负",
+          "why": "因为 $\\frac{\\pi}{2}<\\frac{4\\pi}{5}<\\pi$，所以是第二象限的角，$x$ 坐标为负。"
+        }
+      },
+      {
+        "heading": "用基准角求值",
+        "paragraphs": [
+          "$\\frac{7\\pi}{6}$ 的点，在把 $\\frac{\\pi}{6}$ 的点关于原点对称移动后的位置。它的坐标是把 $\\frac{\\pi}{6}$ 的点 $\\left(\\frac{\\sqrt{3}}{2},\\,\\frac{1}{2}\\right)$ 的两个符号都改变得到的。",
+          "像这样，值的大小由连接原点 $\\mathrm{O}$ 与角 $\\theta$ 的点 $\\mathrm{P}$ 的线段 $\\mathrm{OP}$ 和 $x$ 轴所成的锐角（这里是 $\\frac{\\pi}{6}$）决定，符号由象限决定。这里把这个锐角叫作基准角。$\\frac{7\\pi}{6}$ 在第三象限，所以 $\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$。",
+          "摩天轮的 $210^\\circ$ 是 $180^\\circ+30^\\circ$，即 $\\pi+\\frac{\\pi}{6}=\\frac{7\\pi}{6}$，高度是 $50\\sin\\frac{7\\pi}{6}$。在半径为 $50$ 的圆上，坐标是单位圆上值的 $50$ 倍。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\sin\\frac{7\\pi}{6}$ 的值是？",
+          "choices": [
+            "$\\frac{1}{2}$",
+            "$-\\frac{1}{2}$",
+            "$-\\frac{\\sqrt{3}}{2}$"
+          ],
+          "answer": "$-\\frac{1}{2}$",
+          "why": "大小与 $\\sin\\frac{\\pi}{6}=\\frac{1}{2}$ 相同，在第三象限，所以 $y$ 坐标为负。"
+        }
+      },
+      {
+        "heading": "转一圈，回到相同的值",
+        "paragraphs": [
+          "角增加 $2\\pi$（一圈），点 $\\mathrm{P}$ 回到同一位置。所以 $\\frac{13\\pi}{6}=2\\pi+\\frac{\\pi}{6}$ 的 $\\sin$ 和 $\\cos$ 与 $\\frac{\\pi}{6}$ 时的值相同。",
+          "负角是顺时针转的角。$-\\frac{\\pi}{3}$ 的点在把 $\\frac{\\pi}{3}$ 的点关于 $x$ 轴对称移动后的位置，所以 $\\cos\\left(-\\frac{\\pi}{3}\\right)=\\frac{1}{2}$，$\\sin\\left(-\\frac{\\pi}{3}\\right)=-\\frac{\\sqrt{3}}{2}$。",
+          "对于大角或负角，先加减 $2\\pi$ 的倍数，化成 $0$ 到 $2\\pi$ 之间的角，再考虑象限和基准角。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\frac{9\\pi}{4}$ 的值是？",
+          "choices": [
+            "$-\\frac{\\sqrt{2}}{2}$",
+            "$\\frac{1}{2}$",
+            "$\\frac{\\sqrt{2}}{2}$"
+          ],
+          "answer": "$\\frac{\\sqrt{2}}{2}$",
+          "why": "因为 $\\frac{9\\pi}{4}=2\\pi+\\frac{\\pi}{4}$，所以与 $\\cos\\frac{\\pi}{4}=\\frac{\\sqrt{2}}{2}$ 相同。"
+        }
+      },
+      {
+        "heading": "tan 是 OP 的斜率",
+        "paragraphs": [
+          "规定 $\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$。这就是连接原点 $\\mathrm{O}$ 与点 $\\mathrm{P}$ 的直线的斜率 $\\frac{y}{x}$。",
+          "对于 $\\frac{2\\pi}{3}$，$\\tan\\frac{2\\pi}{3}=\\frac{\\sqrt{3}/2}{-1/2}=-\\sqrt{3}$。直线 $\\mathrm{OP}$ 向右下倾斜，所以斜率为负。",
+          "在 $\\cos\\theta=0$ 的角（如 $\\frac{\\pi}{2}$），分母为 $0$，$\\tan\\theta$ 没有定义。这时直线 $\\mathrm{OP}$ 与 $y$ 轴重合，没有斜率。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\tan\\frac{7\\pi}{6}$ 的值是？",
+          "choices": [
+            "$-\\frac{\\sqrt{3}}{3}$",
+            "$\\frac{\\sqrt{3}}{3}$",
+            "$\\sqrt{3}$"
+          ],
+          "answer": "$\\frac{\\sqrt{3}}{3}$",
+          "why": "$\\sin$ 和 $\\cos$ 都为负，所以比值为正。$\\frac{-1/2}{-\\sqrt{3}/2}=\\frac{1}{\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "任意角",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“负角”和“超过 $2\\pi$ 的角”，准确地说叫作任意角。考虑从 $x$ 轴的正半轴（始边）开始旋转的射线（终边），规定逆时针为正方向，顺时针为负方向（下式表示这些角的终边全都相同）。"
+        ],
+        "formulas": [
+          "\\theta+2n\\pi\\quad(n\\in\\mathbf{Z})"
+        ],
+        "after": [
+          "终边位置相同的角，相差 $2\\pi$ 的整数倍。例如 $\\frac{13\\pi}{6}$ 与 $-\\frac{11\\pi}{6}$ 都与 $\\frac{\\pi}{6}$ 的终边相同。",
+          "用角度表示角时，相差 $360^\\circ$ 的整数倍。弧度制在“弧度制”一项中详细讲。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角函数的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“单位圆上点的坐标”，在半径为 $r$ 的圆上也可以用同样的比来定义。设以原点为圆心、半径为 $r$ 的圆与角 $\\theta$ 的终边的交点为 $\\mathrm{P}(x,\\,y)$。"
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{y}{r},\\qquad\\cos\\theta=\\frac{x}{r},\\qquad\\tan\\theta=\\frac{y}{x}\\ (x\\neq0)"
+        ],
+        "after": [
+          "因为是比，所以值与 $r$ 的大小无关。令 $r=1$，则 $\\cos\\theta=x$，$\\sin\\theta=y$，就是单位圆上的坐标。",
+          "$\\sin\\theta$ 和 $\\cos\\theta$ 的取值范围是大于或等于 $-1$ 且小于或等于 $1$，$\\tan\\theta$ 可以取所有实数值。",
+          "易错点：$\\cos\\theta$ 是 $x$ 坐标，$\\sin\\theta$ 是 $y$ 坐标。记反了，就会出现 $\\frac{2\\pi}{3}$ 时 $\\cos\\frac{2\\pi}{3}=\\frac{\\sqrt{3}}{2}$ 这样的错误。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "求值方法与符号",
+        "fold": null,
+        "paragraphs": [
+          "把前面用“基准角”的方法归纳一下，特殊角的值可以由下表和各象限的符号求出（表中“—”表示不存在；第二个表的表头 I～IV 依次表示第一～第四象限）。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccc}\\theta&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}\\\\\\hline\\sin\\theta&0&\\frac{1}{2}&\\frac{\\sqrt{2}}{2}&\\frac{\\sqrt{3}}{2}&1\\\\\\cos\\theta&1&\\frac{\\sqrt{3}}{2}&\\frac{\\sqrt{2}}{2}&\\frac{1}{2}&0\\\\\\tan\\theta&0&\\frac{\\sqrt{3}}{3}&1&\\sqrt{3}&\\text{—}\\end{array}",
+          "\\begin{array}{c|cccc}&\\text{I}&\\text{II}&\\text{III}&\\text{IV}\\\\\\hline\\sin\\theta&+&+&-&-\\\\\\cos\\theta&+&-&-&+\\\\\\tan\\theta&+&-&+&-\\end{array}"
+        ],
+        "after": [
+          "步骤有三步：(1) 加减 $2\\pi$ 的倍数，化成 $0\\le\\theta<2\\pi$；(2) 由象限确定符号；(3) 由终边与 $x$ 轴所成的锐角确定大小。",
+          "对化成 $0\\le\\theta<2\\pi$ 的角 $\\theta$，基准角在第一象限时是 $\\theta$ 本身，在第二象限时是 $\\pi-\\theta$，在第三象限时是 $\\theta-\\pi$，在第四象限时是 $2\\pi-\\theta$。例如 $\\frac{2\\pi}{3}$ 在第二象限，基准角是 $\\pi-\\frac{2\\pi}{3}=\\frac{\\pi}{3}$。",
+          "易错点：$\\frac{11\\pi}{6}$ 的基准角是 $2\\pi-\\frac{11\\pi}{6}=\\frac{\\pi}{6}$。$\\frac{11\\pi}{6}$ 在第四象限，所以 $\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$，$\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "角变化时的关系",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“对称移动后的位置”，准确地说就是下面的公式。它们都可以由单位圆上点的对称移动推出。"
+        ],
+        "formulas": [
+          "\\sin(\\theta+2n\\pi)=\\sin\\theta,\\qquad\\cos(\\theta+2n\\pi)=\\cos\\theta",
+          "\\sin(-\\theta)=-\\sin\\theta,\\qquad\\cos(-\\theta)=\\cos\\theta,\\qquad\\tan(-\\theta)=-\\tan\\theta",
+          "\\sin(\\pi-\\theta)=\\sin\\theta,\\qquad\\cos(\\pi-\\theta)=-\\cos\\theta",
+          "\\sin(\\pi+\\theta)=-\\sin\\theta,\\qquad\\cos(\\pi+\\theta)=-\\cos\\theta,\\qquad\\tan(\\pi+\\theta)=\\tan\\theta"
+        ],
+        "after": [
+          "$-\\theta$ 是关于 $x$ 轴对称的点，$\\pi-\\theta$ 是关于 $y$ 轴对称的点，$\\pi+\\theta$ 是关于原点对称的点。由 $\\tan(\\pi+\\theta)=\\tan\\theta$ 还可以知道，$\\tan$ 每隔 $\\pi$ 重复同样的值。",
+          "即使不记得公式，画出单位圆、考虑点的位置，也能确认符号。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "同角三角函数的基本关系",
+        "fold": null,
+        "paragraphs": [
+          "由于是前面说的“单位圆上的点”，$\\sin$ 与 $\\cos$ 之间有下面的关系。第一个对任何角 $\\theta$ 都成立，第二个和第三个在 $\\cos\\theta\\neq0$ 时（$\\tan\\theta$ 有定义时）成立。"
+        ],
+        "formulas": [
+          "\\sin^2\\theta+\\cos^2\\theta=1,\\qquad\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta},\\qquad1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}"
+        ],
+        "after": [
+          "第一个正是点 $(\\cos\\theta,\\,\\sin\\theta)$ 在单位圆 $x^2+y^2=1$ 上这件事本身。第三个由第一个的两边同除以 $\\cos^2\\theta$ 得到。",
+          "若 $\\sin\\theta=\\frac{3}{5}$，且 $\\theta$ 是第二象限的角，则 $\\cos^2\\theta=1-\\frac{9}{25}=\\frac{16}{25}$，在第二象限 $\\cos\\theta<0$，所以 $\\cos\\theta=-\\frac{4}{5}$，$\\tan\\theta=-\\frac{3}{4}$。",
+          "易错点：由 $\\cos^2\\theta=\\frac{16}{25}$ 得到 $\\cos\\theta=\\pm\\frac{4}{5}$ 两个值。用象限的条件确定其中一个；没有条件时，两个都要答。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $\\sin\\frac{11\\pi}{6}+\\cos\\frac{2\\pi}{3}$ 的值。",
+        "steps": [
+          "$\\frac{11\\pi}{6}$ 在第四象限，基准角为 $\\frac{\\pi}{6}$，所以 $\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$。",
+          "$\\frac{2\\pi}{3}$ 在第二象限，基准角为 $\\frac{\\pi}{3}$，所以 $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$。",
+          "和为 $-\\frac{1}{2}-\\frac{1}{2}$。"
+        ],
+        "answer": "$-1$"
+      },
+      {
+        "prompt": "求 $\\cos\\frac{7\\pi}{6}\\times\\tan\\frac{2\\pi}{3}$ 的值。",
+        "steps": [
+          "$\\frac{7\\pi}{6}$ 在第三象限，基准角为 $\\frac{\\pi}{6}$，$\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$。",
+          "$\\frac{2\\pi}{3}$ 在第二象限，$\\tan$ 为负，基准角为 $\\frac{\\pi}{3}$，所以 $\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$。",
+          "积为 $\\left(-\\frac{\\sqrt{3}}{2}\\right)\\times(-\\sqrt{3})=\\frac{3}{2}$。"
+        ],
+        "answer": "$\\frac{3}{2}$"
+      },
+      {
+        "prompt": "求 $\\sin\\left(-\\frac{2\\pi}{3}\\right)+\\cos\\frac{19\\pi}{6}$ 的值。",
+        "steps": [
+          "由 $\\sin(-\\theta)=-\\sin\\theta$ 得 $\\sin\\left(-\\frac{2\\pi}{3}\\right)=-\\sin\\frac{2\\pi}{3}=-\\frac{\\sqrt{3}}{2}$。",
+          "因为 $\\frac{19\\pi}{6}=2\\pi+\\frac{7\\pi}{6}$，所以 $\\cos\\frac{19\\pi}{6}=\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$。",
+          "和为 $-\\frac{\\sqrt{3}}{2}-\\frac{\\sqrt{3}}{2}=-\\sqrt{3}$。"
+        ],
+        "answer": "$-\\sqrt{3}$（约 $-1.732$）"
+      }
+    ],
+    "summary": [
+      "设角 $\\theta$ 的终边与单位圆的交点为 $\\mathrm{P}$，则 $\\cos\\theta$ 是 $\\mathrm{P}$ 的 $x$ 坐标，$\\sin\\theta$ 是 $y$ 坐标，$\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$ 是直线 $\\mathrm{OP}$ 的斜率；$\\cos\\theta=0$ 时 $\\tan\\theta$ 没有定义。",
+      "求值时，去掉 $2\\pi$ 的倍数化成 $0\\le\\theta<2\\pi$，由象限确定符号，由与 $x$ 轴所成的锐角确定大小。",
+      "由 $\\sin^2\\theta+\\cos^2\\theta=1$ 求其中一个时会得到 $\\pm$ 两个值，所以要用象限的条件确定符号。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/radian": {
+    "hook": {
+      "title": "用“长度”来度量角是什么意思？",
+      "lead": [
+        "角的大小通常用把一圈定为 $360^\\circ$ 的角度制来度量。$360$ 这个数是人规定的，与圆的大小、长度没有直接关系。",
+        "于是我们考虑用“圆弧的长是半径的几倍”来度量角的方法。这就是弧度制，单位是弧度（rad）。",
+        "用弧度制，扇形的弧长和面积公式会变简单，三角函数也更便于用图像和式子来处理。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "弧长等于半径的角是 1 弧度",
+        "paragraphs": [
+          "在半径为 $r$ 的圆中，长为 $r$ 的弧所对的圆心角的大小叫作 $1$ 弧度。在这个图中改变角的大小，弧上会排出与半径等长的刻度，可以读出弧长是半径的几倍。",
+          "圆心角为 $\\theta$ 弧度时，弧长是半径的 $\\theta$ 倍。所以由弧长 $l$ 和半径 $r$，角可以用 $\\theta=\\frac{l}{r}$ 求出。",
+          "这个比与圆的大小无关，所以即使改变半径，同一个角的弧度数也相同。$1$ 弧度约为 $57.3^\\circ$。"
+        ],
+        "demo": {
+          "id": "trig/radian:arc"
+        },
+        "quick": {
+          "q": "在半径为 $4$ 的圆中，长为 $6$ 的弧所对的圆心角是多少弧度？",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\theta=\\frac{l}{r}=\\frac{6}{4}=1.5$ 弧度。"
+        }
+      },
+      {
+        "heading": "一圈是 2π 弧度",
+        "paragraphs": [
+          "一圈的弧就是整个圆周，长为 $2\\pi r$。它是半径的 $2\\pi$ 倍，所以一圈是 $2\\pi$ 弧度。",
+          "因此 $360^\\circ=2\\pi$ 弧度，半圈 $180^\\circ=\\pi$ 弧度。这个关系是角度与弧度互相换算的基准。",
+          "在弧度制中，通常省略单位“弧度”，像 $\\pi$、$\\frac{\\pi}{3}$ 这样只写数。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "一圈是多少弧度？",
+          "choices": [
+            "$\\pi$",
+            "$2\\pi$",
+            "$360$"
+          ],
+          "answer": "$2\\pi$",
+          "why": "圆周长 $2\\pi r$ 是半径 $r$ 的 $2\\pi$ 倍，所以一圈是 $2\\pi$ 弧度。"
+        }
+      },
+      {
+        "heading": "从角度到弧度",
+        "paragraphs": [
+          "因为 $180^\\circ=\\pi$，所以 $1^\\circ=\\frac{\\pi}{180}$。度数乘以 $\\frac{\\pi}{180}$，就得到弧度。",
+          "例如 $150^\\circ=150\\times\\frac{\\pi}{180}=\\frac{5\\pi}{6}$，$225^\\circ=225\\times\\frac{\\pi}{180}=\\frac{5\\pi}{4}$。分数要约分，用保留 $\\pi$ 的形式作答。",
+          "以 $30^\\circ$ 或 $45^\\circ$ 为基准会更快。$150^\\circ$ 是 $5$ 个 $30^\\circ$，所以是 $5$ 个 $\\frac{\\pi}{6}$；$225^\\circ$ 是 $5$ 个 $45^\\circ$，所以是 $5$ 个 $\\frac{\\pi}{4}$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$135^\\circ$ 用弧度表示是？",
+          "choices": [
+            "$\\frac{5\\pi}{4}$",
+            "$\\frac{3\\pi}{2}$",
+            "$\\frac{3\\pi}{4}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}$",
+          "why": "$135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$。看作 $3$ 个 $45^\\circ$ 也一样。"
+        }
+      },
+      {
+        "heading": "从弧度到角度",
+        "paragraphs": [
+          "反过来，弧度数乘以 $\\frac{180}{\\pi}$ 就得到度数。如果是含 $\\pi$ 的形式，把 $\\pi$ 换成 $180^\\circ$ 来计算最简单。",
+          "例如 $\\frac{5\\pi}{3}=\\frac{5\\times180^\\circ}{3}=300^\\circ$，$\\frac{7\\pi}{12}=\\frac{7\\times180^\\circ}{12}=105^\\circ$。",
+          "不含 $\\pi$ 的角，例如 $2$ 弧度，是 $2\\times\\frac{180^\\circ}{\\pi}$，约 $114.6^\\circ$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\frac{3\\pi}{2}$ 是多少度（只答数）？",
+          "choices": null,
+          "answer": "270",
+          "why": "$\\frac{3\\times180^\\circ}{2}=270^\\circ$。"
+        }
+      },
+      {
+        "heading": "扇形的弧与面积",
+        "paragraphs": [
+          "圆心角为 $\\theta$ 弧度时，弧长是半径的 $\\theta$ 倍，所以 $l=r\\theta$。扇形的面积是圆面积 $\\pi r^2$ 的 $\\frac{\\theta}{2\\pi}$，所以 $S=\\frac{1}{2}r^2\\theta$。",
+          "例如半径为 $6$、圆心角为 $\\frac{\\pi}{3}$ 的扇形，$l=6\\times\\frac{\\pi}{3}=2\\pi$，$S=\\frac{1}{2}\\times36\\times\\frac{\\pi}{3}=6\\pi$。",
+          "用角度制时，会像 $l=2\\pi r\\times\\frac{x}{360}$ 这样出现除以 $360$ 的计算；用弧度制，式子就少了这一部分，变得更短。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "半径为 $4$、圆心角为 $\\frac{3\\pi}{4}$ 的扇形的弧长是？",
+          "choices": [
+            "$3\\pi$",
+            "$6\\pi$",
+            "$\\frac{3\\pi}{16}$"
+          ],
+          "answer": "$3\\pi$",
+          "why": "$l=r\\theta=4\\times\\frac{3\\pi}{4}=3\\pi$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "弧度制的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“弧长是半径的几倍”，准确地说是下面的定义。在半径为 $r$ 的圆中，把长为 $l$ 的弧所对的圆心角规定为 $\\frac{l}{r}$ 弧度。"
+        ],
+        "formulas": [
+          "\\theta=\\frac{l}{r}\\ (\\mathrm{rad}),\\qquad1\\ \\mathrm{rad}=\\frac{180^\\circ}{\\pi}\\approx57.3^\\circ"
+        ],
+        "after": [
+          "圆心角相同的扇形，不论半径扩大多少倍，形状都相同（相似），弧长也按同样的倍数变化。所以 $\\frac{l}{r}$ 与半径无关，只由角决定。",
+          "弧度是“长度 ÷ 长度”，所以可以作为没有单位的数来处理。这就是弧度制中可以省略单位的原因。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "角度与弧度的换算",
+        "fold": null,
+        "paragraphs": [
+          "前面的换算全都来自 $180^\\circ=\\pi$。"
+        ],
+        "formulas": [
+          "x^\\circ=\\frac{\\pi}{180}x\\ \\mathrm{rad},\\qquad\\theta\\ \\mathrm{rad}=\\left(\\frac{180}{\\pi}\\theta\\right)^\\circ",
+          "\\begin{array}{c|ccccccccc}\\theta\\ (^\\circ)&0^\\circ&30^\\circ&45^\\circ&60^\\circ&90^\\circ&135^\\circ&150^\\circ&180^\\circ&360^\\circ\\\\\\hline\\theta\\ (\\mathrm{rad})&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}&\\frac{3\\pi}{4}&\\frac{5\\pi}{6}&\\pi&2\\pi\\end{array}"
+        ],
+        "after": [
+          "易错点：$\\pi$ 不是 $180$ 这个数。$\\pi$ 约为 $3.14$，意思是“$\\pi$ 弧度这个角”等于 $180^\\circ$。",
+          "易错点：$90^\\circ$ 是 $\\frac{\\pi}{2}$。它容易与 $60^\\circ$ 的 $\\frac{\\pi}{3}$ 混淆，所以要看是把 $180^\\circ$ 几等分来确认（$90^\\circ$ 是2等分，$60^\\circ$ 是3等分）。",
+          "超过 $180^\\circ$ 的角，要看是否大于 $\\pi$ 来估计。$225^\\circ$ 是 $180^\\circ+45^\\circ$，所以是 $\\pi+\\frac{\\pi}{4}=\\frac{5\\pi}{4}$；$300^\\circ$ 是 $360^\\circ-60^\\circ$，所以是 $2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$。要确认换算的答案大于 $\\pi$（约 $3.14$）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "扇形的弧长与面积",
+        "fold": null,
+        "paragraphs": [
+          "前面的扇形公式，是圆心角 $\\theta$ 用弧度表示时成立的下列式子。"
+        ],
+        "formulas": [
+          "l=r\\theta,\\qquad S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr"
+        ],
+        "after": [
+          "推导：扇形的弧与面积和圆心角成正比，圆心角为 $2\\pi$ 时弧长是 $2\\pi r$，面积是 $\\pi r^2$。所以 $l=2\\pi r\\times\\frac{\\theta}{2\\pi}=r\\theta$，$S=\\pi r^2\\times\\frac{\\theta}{2\\pi}=\\frac{1}{2}r^2\\theta$，再用 $r\\theta=l$ 得 $S=\\frac{1}{2}lr$。",
+          "$S=\\frac{1}{2}lr$ 与三角形面积“底 × 高 ÷ 2”形式相同，相当于把弧看作底、半径看作高。",
+          "易错点：公式中要代入弧度，而不是度数。半径为 $3$、圆心角为 $60^\\circ$ 的弧长算成 $3\\times60$ 是错误的，应为 $3\\times\\frac{\\pi}{3}=\\pi$。",
+          "易错点：别忘了面积公式中的 $\\frac{1}{2}$。半径为 $3$、圆心角为 $\\frac{\\pi}{3}$ 的面积是 $\\frac{1}{2}\\times9\\times\\frac{\\pi}{3}=\\frac{3\\pi}{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "任意角与弧度制",
+        "fold": null,
+        "paragraphs": [
+          "前面的换算，对超过 $2\\pi$ 的角和负角同样适用。终边位置相同的角，相差 $2\\pi$ 的整数倍。"
+        ],
+        "formulas": [
+          "\\theta+2n\\pi\\quad(n\\in\\mathbf{Z})"
+        ],
+        "after": [
+          "例如 $\\frac{7\\pi}{3}=2\\pi+\\frac{\\pi}{3}$ 是 $420^\\circ$，$-\\frac{5\\pi}{3}=-2\\pi+\\frac{\\pi}{3}$ 是 $-300^\\circ$，都与 $\\frac{\\pi}{3}$（$60^\\circ$）的终边相同。",
+          "求三角函数的值时，先像这样化成大于或等于 $0$ 且小于 $2\\pi$ 的角（见“三角函数的值”一项）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "为什么要用弧度制",
+        "fold": "advanced",
+        "paragraphs": [
+          "与前面扇形公式变短的道理相同，用弧度制，三角函数的性质会呈现简洁的形式（下式：θ 很小时 sin θ 约等于 θ）。"
+        ],
+        "formulas": [
+          "\\theta\\approx0\\quad\\Longrightarrow\\quad\\sin\\theta\\approx\\theta"
+        ],
+        "after": [
+          "这是因为角很小时，单位圆上的弧长 $\\theta$ 与弧端点的高度 $\\sin\\theta$ 几乎相同。例如 $\\sin0.1=0.0998\\ldots$。由于这个性质，在数学III中学习的求导公式 $(\\sin x)'=\\cos x$，只有在 $x$ 用弧度表示时才成立。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "把 $72^\\circ$ 用弧度制表示。",
+        "steps": [
+          "$72^\\circ=72\\times\\frac{\\pi}{180}$。",
+          "$\\frac{72}{180}$ 约分得 $\\frac{2}{5}$，所以是 $\\frac{2\\pi}{5}$。"
+        ],
+        "answer": "$\\frac{2\\pi}{5}$（约 $1.257$）"
+      },
+      {
+        "prompt": "把 $\\frac{5\\pi}{12}$ 用角度制表示。",
+        "steps": [
+          "把 $\\pi$ 换成 $180^\\circ$，得 $\\frac{5\\times180^\\circ}{12}$。",
+          "因为 $\\frac{180}{12}=15$，所以是 $5\\times15^\\circ$。"
+        ],
+        "answer": "$75^\\circ$"
+      },
+      {
+        "prompt": "求半径为 $10$、圆心角为 $\\frac{2\\pi}{5}$ 的扇形的弧长和面积。",
+        "steps": [
+          "弧长 $l=r\\theta=10\\times\\frac{2\\pi}{5}=4\\pi$。",
+          "面积 $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}\\times100\\times\\frac{2\\pi}{5}=20\\pi$。",
+          "检验：用 $S=\\frac{1}{2}lr=\\frac{1}{2}\\times4\\pi\\times10=20\\pi$ 也相同。"
+        ],
+        "answer": "弧长 $4\\pi$，面积 $20\\pi$（约 $62.83$）"
+      }
+    ],
+    "summary": [
+      "在半径为 $r$ 的圆中，把长为 $l$ 的弧所对的圆心角定为 $\\frac{l}{r}$ 弧度，这就是弧度制；一圈是 $2\\pi$，$180^\\circ=\\pi$。",
+      "度数乘以 $\\frac{\\pi}{180}$ 得到弧度，弧度乘以 $\\frac{180}{\\pi}$（把 $\\pi$ 换成 $180^\\circ$）得到度数。",
+      "圆心角为 $\\theta$（弧度）的扇形，弧长 $l=r\\theta$，面积 $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr$。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/addition": {
+    "hook": {
+      "title": "15° 的坡，水平前进 100 m 会升高多少 m？",
+      "lead": [
+        "在倾斜角为 $15^\\circ$ 的坡上水平前进 $100$ m，会升高多少 m？升高的高度是 $100\\tan15^\\circ$，但 $15^\\circ$ 不是表中的特殊角。",
+        "$15^\\circ=45^\\circ-30^\\circ$，可以用已知角的差来表示。用各个角的三角函数来表示两角和与差的三角函数的公式，就是两角和与差的公式（和差角公式）。",
+        "用和差角公式得 $\\tan15^\\circ=2-\\sqrt{3}$，升高的高度是 $100(2-\\sqrt{3})$，约 $26.8$ m。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin(α+β) 不等于 sinα+sinβ",
+        "paragraphs": [
+          "设 $\\alpha=\\frac{\\pi}{3}$，$\\beta=\\frac{\\pi}{6}$，则 $\\alpha+\\beta=\\frac{\\pi}{2}$，$\\sin\\frac{\\pi}{2}=1$。另一方面，$\\sin\\frac{\\pi}{3}+\\sin\\frac{\\pi}{6}=\\frac{\\sqrt{3}+1}{2}$ 约为 $1.37$，不等于 $1$。",
+          "即使括号里是和，也不能把 $\\sin$ 拆成两个再相加。要用 $\\alpha,\\ \\beta$ 的三角函数表示 $\\sin(\\alpha+\\beta)$，需要另外的公式。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$ 的值是多少？",
+          "choices": null,
+          "answer": "0",
+          "why": "因为 $\\frac{\\pi}{3}+\\frac{\\pi}{6}=\\frac{\\pi}{2}$，所以是 $\\cos\\frac{\\pi}{2}=0$。与 $\\cos\\frac{\\pi}{3}+\\cos\\frac{\\pi}{6}=\\frac{1+\\sqrt{3}}{2}$ 不同。"
+        }
+      },
+      {
+        "heading": "cos(α−β) 由两点间的距离得出",
+        "paragraphs": [
+          "在单位圆上取角 $\\alpha$ 的点 $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$ 和角 $\\beta$ 的点 $\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$。这个图是 $\\alpha=\\frac{2\\pi}{3}$，$\\beta=\\frac{\\pi}{6}$ 的情形。",
+          "把三角形 $\\mathrm{OPQ}$ 绕原点旋转 $-\\beta$，$\\mathrm{Q}$ 移到 $\\mathrm{A}(1,\\,0)$，$\\mathrm{P}$ 移到角 $\\alpha-\\beta$ 的点 $\\mathrm{R}$。旋转不改变长度，所以 $\\mathrm{PQ}=\\mathrm{RA}$。",
+          "用坐标计算这个等式的两边并平方，就得到 $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$。在图中的情形，左边是 $\\cos\\frac{\\pi}{2}=0$，右边是 $-\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}+\\frac{\\sqrt{3}}{2}\\times\\frac{1}{2}=0$，两者一致。"
+        ],
+        "figures": [
+          {
+            "caption": "单位圆上的 $\\mathrm{P}$（角 $\\frac{2\\pi}{3}$）和 $\\mathrm{Q}$（角 $\\frac{\\pi}{6}$）。把整体旋转 $-\\frac{\\pi}{6}$，$\\mathrm{Q}$ 移到 $\\mathrm{A}(1,\\,0)$，$\\mathrm{P}$ 移到 $\\mathrm{R}(0,\\,1)$。连接 $\\mathrm{P}$ 与 $\\mathrm{Q}$ 的线段，和连接 $\\mathrm{R}$ 与 $\\mathrm{A}$ 的线段，都是圆心角为 $\\frac{\\pi}{2}$ 的弦，所以长度相同（这个图中没有画出线段）。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "P",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.8660254037844386,
+                  "y": 0.5,
+                  "label": "Q",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "R",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$ 中令 $\\beta=\\alpha$，左边的值是多少？",
+          "choices": null,
+          "answer": "1",
+          "why": "左边是 $\\cos0=1$。右边是 $\\cos^2\\alpha+\\sin^2\\alpha$，也等于 $1$，与同角三角函数的基本关系相符。"
+        }
+      },
+      {
+        "heading": "另外三个公式，用代换得出",
+        "paragraphs": [
+          "把 $\\cos(\\alpha-\\beta)$ 公式中的 $\\beta$ 换成 $-\\beta$，由 $\\cos(-\\beta)=\\cos\\beta$，$\\sin(-\\beta)=-\\sin\\beta$ 得 $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$。",
+          "$\\sin$ 的公式可以利用 $\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$ 由 $\\cos$ 的公式推出。结果是 $\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$。",
+          "例如 $\\cos\\frac{11\\pi}{12}=\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)=-\\frac{1}{2}\\times\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{3}}{2}\\times\\frac{\\sqrt{2}}{2}=-\\frac{\\sqrt{2}+\\sqrt{6}}{4}$。$\\frac{11\\pi}{12}$ 是第二象限的角，这也与 $\\cos$ 为负相符。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "表示 $\\sin(\\alpha-\\beta)$ 的式子是？",
+          "choices": [
+            "$\\sin\\alpha\\sin\\beta-\\cos\\alpha\\cos\\beta$",
+            "$\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$",
+            "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$"
+          ],
+          "answer": "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$",
+          "why": "$\\sin$ 的和差角公式是“$\\sin\\cos$”与“$\\cos\\sin$”的组合，差的时候中间的符号是 $-$。"
+        }
+      },
+      {
+        "heading": "拆成已知角的和或差",
+        "paragraphs": [
+          "用和差角公式求值时，把角拆成 $\\frac{\\pi}{6},\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{3}$ 或与它们相关的角（$\\frac{2\\pi}{3}$、$\\frac{3\\pi}{4}$ 等）的和或差。分母为 $12$ 的角，可以用分母为 $3$ 和 $4$ 的角组合出来。",
+          "例如 $\\frac{17\\pi}{12}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$。拆法不一定只有一种，但用哪一种答案都相同。",
+          "最后，确认求出的值的符号与原来的角所在的象限相符。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $\\frac{17\\pi}{12}$ 表示成特殊角之和的是？",
+          "choices": [
+            "$\\frac{\\pi}{3}+\\frac{\\pi}{4}$",
+            "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+            "$\\frac{\\pi}{2}+\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+          "why": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{17\\pi}{12}$。另外两个的和都小于 $\\pi$，不可能等于 $\\frac{17\\pi}{12}$。"
+        }
+      },
+      {
+        "heading": "tan 的和差角公式",
+        "paragraphs": [
+          "把 $\\sin$ 和 $\\cos$ 的和差角公式代入 $\\tan(\\alpha+\\beta)=\\frac{\\sin(\\alpha+\\beta)}{\\cos(\\alpha+\\beta)}$，分子分母同除以 $\\cos\\alpha\\cos\\beta$，得 $\\tan(\\alpha+\\beta)=\\frac{\\tan\\alpha+\\tan\\beta}{1-\\tan\\alpha\\tan\\beta}$。",
+          "差的时候符号互换，$\\tan(\\alpha-\\beta)=\\frac{\\tan\\alpha-\\tan\\beta}{1+\\tan\\alpha\\tan\\beta}$。坡的例子中，$\\tan\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)=\\frac{1-\\frac{\\sqrt{3}}{3}}{1+\\frac{\\sqrt{3}}{3}}=\\frac{3-\\sqrt{3}}{3+\\sqrt{3}}=2-\\sqrt{3}$。",
+          "分母为 $0$ 的时候，就是 $\\tan(\\alpha\\pm\\beta)$ 没有定义（角为 $\\frac{\\pi}{2}$ 等）的时候。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\tan\\alpha=\\frac{1}{2}$，$\\tan\\beta=\\frac{1}{3}$ 时，$\\tan(\\alpha+\\beta)$ 是多少？",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{2}\\times\\frac{1}{3}}=\\frac{\\frac{5}{6}}{\\frac{5}{6}}=1$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "两角和与差的公式",
+        "fold": null,
+        "paragraphs": [
+          "把前面的四个公式归纳起来，就是两角和与差的正弦、余弦公式。按上下符号对应（上面的符号与上面的符号组合，下面的符号与下面的符号组合）来读。"
+        ],
+        "formulas": [
+          "\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta",
+          "\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta"
+        ],
+        "after": [
+          "$\\sin$ 的公式中符号不变，$\\cos$ 的公式中符号相反（对应 $\\pm$ 的是 $\\mp$）。",
+          "易错点：$\\cos(\\alpha+\\beta)$ 中间的符号是 $-$。如果写成 $+$，例如 $\\cos\\left(\\frac{\\pi}{4}+\\frac{\\pi}{6}\\right)$ 就会与 $\\cos\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$ 的值相同。",
+          "易错点：$\\sin(\\alpha+\\beta)=\\sin\\alpha+\\sin\\beta$ 并不成立。若 $\\alpha=\\beta=\\frac{\\pi}{4}$，左边是 $\\sin\\frac{\\pi}{2}=1$，右边是 $\\sqrt{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "cos(α−β) 公式的证明",
+        "fold": "derivation",
+        "paragraphs": [
+          "把前面用“两点间的距离”进行的推导写成式子。对于单位圆上的 $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$、$\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$、$\\mathrm{R}(\\cos(\\alpha-\\beta),\\,\\sin(\\alpha-\\beta))$、$\\mathrm{A}(1,\\,0)$，有 $\\mathrm{PQ}^2=\\mathrm{RA}^2$。"
+        ],
+        "formulas": [
+          "\\mathrm{PQ}^2=(\\cos\\alpha-\\cos\\beta)^2+(\\sin\\alpha-\\sin\\beta)^2=2-2(\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta)",
+          "\\mathrm{RA}^2=\\{\\cos(\\alpha-\\beta)-1\\}^2+\\sin^2(\\alpha-\\beta)=2-2\\cos(\\alpha-\\beta)"
+        ],
+        "after": [
+          "展开时用到了 $\\sin^2\\theta+\\cos^2\\theta=1$。令两个式子相等，就得到 $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$。",
+          "这个证明只用到点的位置，所以对任何角 $\\alpha,\\ \\beta$ 都成立。",
+          "推导：$\\sin$ 的公式要用到 $\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$ 和 $\\cos\\theta=\\sin\\left(\\frac{\\pi}{2}-\\theta\\right)$。前者在 $\\cos(\\alpha-\\beta)$ 的公式中令 $\\alpha=\\frac{\\pi}{2}$ 得到，后者把前者的 $\\theta$ 换成 $\\frac{\\pi}{2}-\\theta$ 得到。$\\sin(\\alpha+\\beta)=\\cos\\left\\{\\left(\\frac{\\pi}{2}-\\alpha\\right)-\\beta\\right\\}=\\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)\\cos\\beta+\\sin\\left(\\frac{\\pi}{2}-\\alpha\\right)\\sin\\beta=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$。把 $\\beta$ 换成 $-\\beta$，就得到 $\\sin(\\alpha-\\beta)$ 的公式。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "两角和与差的正切公式",
+        "fold": null,
+        "paragraphs": [
+          "前面 $\\tan$ 的公式可以写成下面的形式（上下符号对应）。当 $\\tan\\alpha,\\ \\tan\\beta,\\ \\tan(\\alpha\\pm\\beta)$ 都有定义时成立。"
+        ],
+        "formulas": [
+          "\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}"
+        ],
+        "after": [
+          "分子中符号不变，分母中符号相反。分母 $1\\mp\\tan\\alpha\\tan\\beta$ 为 $0$ 时，$\\cos(\\alpha\\pm\\beta)=0$，$\\tan(\\alpha\\pm\\beta)$ 没有定义。",
+          "易错点：$\\tan\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$ 的分母是 $1-\\sqrt{3}\\times\\frac{\\sqrt{3}}{3}=0$，没有定义（角为 $\\frac{\\pi}{2}$）。如果把分母写成 $1+\\tan\\alpha\\tan\\beta$，就会得出 $\\frac{2\\sqrt{3}}{3}$ 这个错误的值。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "求值的步骤",
+        "fold": null,
+        "paragraphs": [
+          "把前面的例子归纳一下，用和差角公式求三角函数值的步骤如下。"
+        ],
+        "after": [
+          "(1) 把角拆成两个已知其值的角的和或差。(2) 代入和差角公式计算。(3) 分母中有根号就有理化，并确认符号与原来的角所在的象限相符。",
+          "只给出 $\\sin\\alpha$ 时，先用同角三角函数的基本关系求出 $\\cos\\alpha$，再用和差角公式。这时由角的范围（象限）确定 $\\cos\\alpha$ 的符号。",
+          "易错点：$\\alpha$ 是第二象限的角时 $\\cos\\alpha<0$。如果由 $\\cos^2\\alpha$ 只取正值，连和差角公式结果的符号都会改变。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "两条直线的夹角",
+        "fold": null,
+        "paragraphs": [
+          "前面 $\\tan$ 的差的公式，可以用于两条直线的夹角。设直线 $y=m_1x$ 和 $y=m_2x$ 与 $x$ 轴正方向所成的角为 $\\alpha,\\ \\beta$，则 $m_1=\\tan\\alpha$，$m_2=\\tan\\beta$。"
+        ],
+        "formulas": [
+          "\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|\\qquad\\left(0<\\theta<\\frac{\\pi}{2},\\ 1+m_1m_2\\neq0\\right)"
+        ],
+        "after": [
+          "两条直线的夹角，是 $\\alpha-\\beta$ 的大小，或者用 $\\pi$ 减去它所得的角。设其中的锐角为 $\\theta$，则 $\\tan\\theta$ 等于 $\\tan(\\alpha-\\beta)$ 的绝对值。例如对于 $y=2x$ 和 $y=3x$，$\\tan\\theta=\\left|\\frac{3-2}{1+6}\\right|=\\frac{1}{7}$。",
+          "$1+m_1m_2=0$，即 $m_1m_2=-1$ 时，两条直线垂直，夹角为 $\\frac{\\pi}{2}$。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $\\tan\\frac{11\\pi}{12}$ 的值。",
+        "steps": [
+          "$\\frac{11\\pi}{12}=\\frac{2\\pi}{3}+\\frac{\\pi}{4}$，$\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$，$\\tan\\frac{\\pi}{4}=1$。",
+          "$\\tan\\frac{11\\pi}{12}=\\frac{-\\sqrt{3}+1}{1-(-\\sqrt{3})\\times1}=\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}$。",
+          "分子分母同乘 $1-\\sqrt{3}$，得 $\\frac{(1-\\sqrt{3})^2}{1-3}=\\frac{4-2\\sqrt{3}}{-2}=-2+\\sqrt{3}$。",
+          "$\\frac{11\\pi}{12}$ 是第二象限的角，所以 $\\tan$ 为负；$-2+\\sqrt{3}$（约 $-0.268$）为负，相符。"
+        ],
+        "answer": "$-2+\\sqrt{3}$（约 $-0.268$）"
+      },
+      {
+        "prompt": "已知 $\\frac{\\pi}{2}<\\alpha<\\pi$，$0<\\beta<\\frac{\\pi}{2}$，$\\sin\\alpha=\\frac{4}{5}$，$\\cos\\beta=\\frac{12}{13}$，求 $\\sin(\\alpha+\\beta)$ 和 $\\cos(\\alpha+\\beta)$。",
+        "steps": [
+          "$\\alpha$ 在第二象限，所以 $\\cos\\alpha<0$，$\\cos\\alpha=-\\sqrt{1-\\frac{16}{25}}=-\\frac{3}{5}$。",
+          "$\\beta$ 在第一象限，所以 $\\sin\\beta>0$，$\\sin\\beta=\\sqrt{1-\\frac{144}{169}}=\\frac{5}{13}$。",
+          "$\\sin(\\alpha+\\beta)=\\frac{4}{5}\\times\\frac{12}{13}+\\left(-\\frac{3}{5}\\right)\\times\\frac{5}{13}=\\frac{48-15}{65}=\\frac{33}{65}$。",
+          "$\\cos(\\alpha+\\beta)=\\left(-\\frac{3}{5}\\right)\\times\\frac{12}{13}-\\frac{4}{5}\\times\\frac{5}{13}=\\frac{-36-20}{65}=-\\frac{56}{65}$。"
+        ],
+        "answer": "$\\sin(\\alpha+\\beta)=\\frac{33}{65}$，$\\cos(\\alpha+\\beta)=-\\frac{56}{65}$"
+      },
+      {
+        "prompt": "求两条直线 $y=3x$ 与 $y=-2x$ 的夹角 $\\theta$（$0<\\theta<\\frac{\\pi}{2}$）。",
+        "steps": [
+          "$m_1=3$，$m_2=-2$，$1+m_1m_2=1-6=-5\\neq0$，所以不垂直。",
+          "$\\tan\\theta=\\left|\\frac{3-(-2)}{1+3\\times(-2)}\\right|=\\left|\\frac{5}{-5}\\right|=1$。",
+          "在 $0<\\theta<\\frac{\\pi}{2}$ 中使 $\\tan\\theta=1$ 的是 $\\theta=\\frac{\\pi}{4}$。"
+        ],
+        "answer": "$\\theta=\\frac{\\pi}{4}$（$45^\\circ$）"
+      }
+    ],
+    "summary": [
+      "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$，$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$（上下符号对应）；$\\sin(\\alpha+\\beta)$ 不等于 $\\sin\\alpha+\\sin\\beta$。",
+      "$\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$，分母为 $0$ 时没有定义。",
+      "求值时拆成特殊角的和或差；用同角三角函数的基本关系求 $\\cos\\alpha$ 等时，由象限确定符号，最后确认结果的符号。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/double-angle": {
+    "hook": {
+      "title": "想把球扔得最远，该用多大的角度？",
+      "lead": [
+        "不计空气阻力时，从地面以速度 $v$、角度 $\\theta$ 抛出的球，落地前前进的距离是 $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$（$g$ 是重力加速度）。角度变大时，$\\sin\\theta$ 增大，但 $\\cos\\theta$ 减小。角度为多少时球飞得最远呢？",
+        "用二倍角公式，$2\\sin\\theta\\cos\\theta$ 可以合成一个 $\\sin$，即 $\\sin2\\theta$。$\\sin2\\theta$ 取最大值 $1$ 是在 $2\\theta=90^\\circ$，也就是 $\\theta=45^\\circ$ 的时候。还可以看出，以 $30^\\circ$ 和 $60^\\circ$ 抛出时，$2\\theta$ 分别是 $60^\\circ$ 和 $120^\\circ$，由于 $\\sin60^\\circ=\\sin120^\\circ$，球会落在同一个地方。",
+        "这节课我们由两角和公式得到二倍角公式，再把它反过来推出半角公式。最后还会看到把平方式化成一次式的“降幂”用法。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin 2θ 不等于 2sin θ",
+        "paragraphs": [
+          "当 $\\theta=\\frac{\\pi}{6}$ 时，$\\sin2\\theta=\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$（约 $0.87$），而 $2\\sin\\theta=2\\times\\frac{1}{2}=1$。角变成 2 倍，$\\sin$ 的值并不变成 2 倍。",
+          "在两角和公式 $\\sin(\\alpha+\\beta)=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$ 中令 $\\alpha=\\beta=\\theta$，得 $\\sin2\\theta=\\sin\\theta\\cos\\theta+\\cos\\theta\\sin\\theta=2\\sin\\theta\\cos\\theta$。若 $\\theta=\\frac{\\pi}{6}$，则 $2\\times\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}=\\frac{\\sqrt{3}}{2}$，确实与 $\\sin\\frac{\\pi}{3}$ 相等。",
+          "反过来读，像 $\\sin\\theta\\cos\\theta$ 这样的积可以合成一个 $\\sin$，即 $\\frac{1}{2}\\sin2\\theta$。开头球的距离 $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$ 变成 $\\frac{v^2\\sin2\\theta}{g}$，用的就是这种方法。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$2\\sin\\frac{5\\pi}{12}\\cos\\frac{5\\pi}{12}$ 的值是多少？",
+          "choices": [
+            "$\\frac{\\sqrt{3}}{2}$",
+            "$\\frac{1}{2}$",
+            "$1$"
+          ],
+          "answer": "$\\frac{1}{2}$",
+          "why": "因为 $2\\sin\\theta\\cos\\theta=\\sin2\\theta$，所以值为 $\\sin\\left(2\\times\\frac{5\\pi}{12}\\right)=\\sin\\frac{5\\pi}{6}=\\frac{1}{2}$。$\\frac{5\\pi}{6}$ 是第二象限角，$\\sin$ 为正。"
+        }
+      },
+      {
+        "heading": "cos 2θ 有三种形式",
+        "paragraphs": [
+          "在 $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$ 中令 $\\alpha=\\beta=\\theta$，得 $\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta$。",
+          "这里利用 $\\sin^2\\theta+\\cos^2\\theta=1$，把 $\\sin^2\\theta$ 换成 $1-\\cos^2\\theta$ 得 $\\cos2\\theta=2\\cos^2\\theta-1$，把 $\\cos^2\\theta$ 换成 $1-\\sin^2\\theta$ 得 $\\cos2\\theta=1-2\\sin^2\\theta$。这三个式子只是同一个量的不同写法。",
+          "只知道 $\\cos\\theta$ 时用 $2\\cos^2\\theta-1$，只知道 $\\sin\\theta$ 时用 $1-2\\sin^2\\theta$，就不必再求另一个。例如 $\\sin\\theta=\\frac{1}{3}$ 时，$\\cos2\\theta=1-2\\times\\frac{1}{9}=\\frac{7}{9}$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "当 $\\cos\\theta=\\frac{1}{4}$ 时，$\\cos2\\theta$ 的值是多少？",
+          "choices": null,
+          "answer": "-7/8",
+          "why": "$\\cos2\\theta=2\\cos^2\\theta-1=2\\times\\frac{1}{16}-1=\\frac{1}{8}-1=-\\frac{7}{8}$。"
+        }
+      },
+      {
+        "heading": "把平方化成角为 2 倍的一次式",
+        "paragraphs": [
+          "把 $\\cos2\\theta=1-2\\sin^2\\theta$ 对 $\\sin^2\\theta$ 解出，得 $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$；把 $\\cos2\\theta=2\\cos^2\\theta-1$ 对 $\\cos^2\\theta$ 解出，得 $\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$。平方式变成了角为 2 倍的 $\\cos$ 的一次式。",
+          "用 $\\theta=\\frac{\\pi}{6}$ 验证：$\\sin^2\\frac{\\pi}{6}=\\frac{1}{4}$，$\\frac{1-\\cos\\frac{\\pi}{3}}{2}=\\frac{1-\\frac{1}{2}}{2}=\\frac{1}{4}$，两者相等。这种变形叫作“降幂”，在研究含平方的式子的取值范围或图像时使用。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $\\cos^2\\frac{\\pi}{12}$ 写成 $\\frac{1+\\cos\\square}{2}$ 的形式时，□ 里填什么角？",
+          "choices": [
+            "$\\frac{\\pi}{24}$",
+            "$\\frac{\\pi}{3}$",
+            "$\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{\\pi}{6}$",
+          "why": "$\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$ 中，右边的角是左边的角的 2 倍，所以是 $2\\times\\frac{\\pi}{12}=\\frac{\\pi}{6}$。"
+        }
+      },
+      {
+        "heading": "把角减半来读，就是半角公式",
+        "paragraphs": [
+          "把 $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$ 中的 $\\theta$ 换成 $\\frac{\\theta}{2}$，得 $\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$。同样有 $\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$，这些叫作半角公式。对于已知其值的角的一半，可以求出 $\\sin$ 和 $\\cos$ 的值。",
+          "例如 $\\sin^2\\frac{\\pi}{12}=\\frac{1-\\cos\\frac{\\pi}{6}}{2}=\\frac{2-\\sqrt{3}}{4}$。左边是平方，所以 $\\sin\\frac{\\pi}{12}$ 要开平方求出。$\\frac{\\pi}{12}$ 是第一象限角，$\\sin$ 为正，所以 $\\sin\\frac{\\pi}{12}=\\frac{\\sqrt{2-\\sqrt{3}}}{2}$。",
+          "用两角和公式按 $\\sin\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$ 计算得 $\\frac{\\sqrt{6}-\\sqrt{2}}{4}$，平方后是 $\\frac{8-2\\sqrt{12}}{16}=\\frac{2-\\sqrt{3}}{4}$，两者都约为 $0.259$，是同一个值。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "当 $\\pi<\\theta<2\\pi$ 时，$\\cos\\frac{\\theta}{2}$ 的符号是什么？",
+          "choices": [
+            "负",
+            "正",
+            "可正可负"
+          ],
+          "answer": "负",
+          "why": "若 $\\pi<\\theta<2\\pi$，则 $\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$，$\\frac{\\theta}{2}$ 是第二象限角。在第二象限，$\\cos$ 为负。"
+        }
+      },
+      {
+        "heading": "用哪种形式，由想统一成的函数决定",
+        "paragraphs": [
+          "$\\cos2x$ 与 $\\cos x$ 混在一起的式子，用 $\\cos2x=2\\cos^2x-1$ 就化成只含 $\\cos x$ 的式子。如果是和 $\\sin x$ 混在一起，就用 $1-2\\sin^2x$。",
+          "例如 $\\cos2x+\\sin x$ 等于 $1-2\\sin^2x+\\sin x$，令 $t=\\sin x$，就是 $t$ 的二次式 $-2t^2+t+1$。$-2t^2+t+1=-2\\left(t-\\frac{1}{4}\\right)^2+\\frac{9}{8}$，$t$ 在 $-1\\le t\\le1$ 内变化，所以最大值是 $t=\\frac{1}{4}$ 时的 $\\frac{9}{8}$，最小值是 $t=-1$ 时的 $-2$。",
+          "含有积 $\\sin x\\cos x$ 的式子，化成 $\\frac{1}{2}\\sin2x$ 就成为角为 $2x$ 的一个 $\\sin$。化成哪种形式，要看式子中其他项和 $\\sin x$、$\\cos x$、$\\sin2x$ 中的哪一个是同类。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $\\cos2x-4\\cos x$ 化成只含 $\\cos x$ 的式子时，$\\cos2x$ 应化成哪种形式？",
+          "choices": [
+            "$\\cos^2x-\\sin^2x$",
+            "$1-2\\sin^2x$",
+            "$2\\cos^2x-1$"
+          ],
+          "answer": "$2\\cos^2x-1$",
+          "why": "因为想化成只含 $\\cos x$ 的式子，所以用 $\\cos2x=2\\cos^2x-1$，得 $2\\cos^2x-4\\cos x-1$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "二倍角公式",
+        "fold": null,
+        "paragraphs": [
+          "前面 $\\sin2\\theta$ 和 $\\cos2\\theta$ 的式子，准确地说是在两角和公式中令 $\\alpha=\\beta=\\theta$ 得到的，对任意角 $\\theta$ 都成立。对 $\\tan$ 也可以由正切的两角和公式同样推出。"
+        ],
+        "formulas": [
+          "\\sin2\\theta=2\\sin\\theta\\cos\\theta",
+          "\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta",
+          "\\tan2\\theta=\\frac{2\\tan\\theta}{1-\\tan^2\\theta}"
+        ],
+        "after": [
+          "$\\tan2\\theta$ 的公式在 $\\tan\\theta$ 和 $\\tan2\\theta$ 都有定义时使用。$\\tan\\theta=\\pm1$ 时分母为 $0$，此时 $2\\theta=\\frac{\\pi}{2}+n\\pi$（$n$ 为整数），$\\tan2\\theta$ 无定义。",
+          "例如 $\\tan\\theta=\\frac{1}{2}$ 时，$\\tan2\\theta=\\frac{2\\times\\frac{1}{2}}{1-\\frac{1}{4}}=\\frac{1}{\\frac{3}{4}}=\\frac{4}{3}$。",
+          "易错点：$\\sin2\\theta=2\\sin\\theta$ 是错的。由两角和公式，应是乘上 $\\cos\\theta$ 的 $2\\sin\\theta\\cos\\theta$。",
+          "易错点：只用 $\\cos\\theta$ 表示 $\\cos2\\theta$ 时是 $2\\cos^2\\theta-1$。写成 $1-2\\cos^2\\theta$ 符号就反了。代入 $\\theta=0$，对于 $\\cos0=1$，$2-1=1$ 相符，$1-2=-1$ 则不符。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "二倍角的值与符号",
+        "fold": null,
+        "paragraphs": [
+          "正如前面所见，$\\cos2\\theta$ 只由 $\\cos\\theta$ 或 $\\sin\\theta$ 中一个的值就能确定。而 $\\sin2\\theta$ 需要 $\\sin\\theta$ 和 $\\cos\\theta$ 两者，所以缺的那个要由平方关系 $\\sin^2\\theta+\\cos^2\\theta=1$ 求出。这时为了确定符号，需要知道 $\\theta$ 的范围（象限）。",
+          "已知角本身时，有时先算出 $2\\theta$ 再求该角的值，比用公式更快。例如 $\\theta=\\frac{5\\pi}{6}$ 时 $2\\theta=\\frac{5\\pi}{3}$，是第四象限角，所以 $\\sin2\\theta=\\sin\\frac{5\\pi}{3}=-\\frac{\\sqrt{3}}{2}$。"
+        ],
+        "after": [
+          "用公式计算也得 $2\\sin\\frac{5\\pi}{6}\\cos\\frac{5\\pi}{6}=2\\times\\frac{1}{2}\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\frac{\\sqrt{3}}{2}$，值相同。",
+          "易错点：$\\theta$ 在第二象限，$2\\theta$ 不一定在第二象限。若 $\\frac{\\pi}{2}<\\theta<\\pi$，则 $\\pi<2\\theta<2\\pi$，$2\\theta$ 是第三或第四象限角（或 $\\frac{3\\pi}{2}$）。答案的符号要按 $2\\theta$ 的位置来确认。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "半角公式",
+        "fold": null,
+        "paragraphs": [
+          "前面“把角减半来读”的式子，准确地说是下面三个。$\\tan$ 的式子是 $\\sin^2$ 的式子除以 $\\cos^2$ 的式子。"
+        ],
+        "formulas": [
+          "\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2},\\qquad \\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}",
+          "\\tan^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{1+\\cos\\theta}\\qquad(\\cos\\theta\\neq-1)"
+        ],
+        "after": [
+          "它们的左边都是平方的形式。要求 $\\sin\\frac{\\theta}{2}$ 等本身时，要开平方，并根据 $\\frac{\\theta}{2}$ 是哪个象限的角来选取 $+$ 或 $-$。",
+          "例如 $\\tan^2\\frac{\\pi}{8}=\\frac{1-\\cos\\frac{\\pi}{4}}{1+\\cos\\frac{\\pi}{4}}=\\frac{2-\\sqrt{2}}{2+\\sqrt{2}}=3-2\\sqrt{2}=(\\sqrt{2}-1)^2$，$\\frac{\\pi}{8}$ 是第一象限角，所以 $\\tan\\frac{\\pi}{8}=\\sqrt{2}-1$。",
+          "当 $\\cos\\theta=-1$（$\\theta=\\pi+2n\\pi$）时，$\\frac{\\theta}{2}=\\frac{\\pi}{2}+n\\pi$，$\\cos\\frac{\\theta}{2}=0$，$\\tan\\frac{\\theta}{2}$ 无定义。",
+          "易错点：$\\cos$ 的半角公式分子是 $1+\\cos\\theta$，$\\sin$ 的是 $1-\\cos\\theta$。代入 $\\theta=0$，对于 $\\cos^20=1$，$\\frac{1+1}{2}=1$ 相符，由此可以确认哪个是哪个。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "降幂公式",
+        "fold": null,
+        "paragraphs": [
+          "前面“把平方化成一次”的式子，就是用角 $\\theta$ 和 $2\\theta$ 写出的半角公式。积 $\\sin\\theta\\cos\\theta$ 也可以由二倍角公式化成一次式。"
+        ],
+        "formulas": [
+          "\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2},\\qquad \\cos^2\\theta=\\frac{1+\\cos2\\theta}{2},\\qquad \\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta"
+        ],
+        "after": [
+          "如图所示，$y=\\cos^2x$ 是把 $y=\\cos2x$ 的图像纵向变为原来的 $\\frac{1}{2}$，再向上平移 $\\frac{1}{2}$ 得到的。保持平方形式时不易看出的周期和取值范围，降幂后就能读出。",
+          "由 $\\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta$ 也立刻可知，$\\sin\\theta\\cos\\theta$ 的最大值是 $\\frac{1}{2}$，最小值是 $-\\frac{1}{2}$。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\cos^2x$ 的图像（实线）。它与 $\\frac{1+\\cos2x}{2}$ 相同，所以值在 $0$ 到 $1$ 之间变化，周期为 $\\pi$。虚线是 $y=\\cos x$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.4,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)^2",
+                  "label": "y = cos(x)²"
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.5707963267948966,
+                  "y": 0,
+                  "label": "(π/2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 1,
+                  "label": "(π, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "含二倍角的方程",
+        "fold": null,
+        "paragraphs": [
+          "前面“按想统一成的函数选形式”在解方程时也会用到。角 $x$ 与 $2x$ 混在一起的方程，用二倍角公式把角统一成 $x$，再因式分解成 $\\sin x=\\square$ 或 $\\cos x=\\square$ 的形式。"
+        ],
+        "after": [
+          "例如在 $0\\le x<2\\pi$ 内解 $\\sin2x=\\sin x$，得 $2\\sin x\\cos x-\\sin x=0$，$\\sin x(2\\cos x-1)=0$。由 $\\sin x=0$ 得 $x=0,\\ \\pi$，由 $\\cos x=\\frac{1}{2}$ 得 $x=\\frac{\\pi}{3},\\ \\frac{5\\pi}{3}$，共 4 个解。",
+          "易错点：把 $2\\sin x\\cos x=\\sin x$ 两边除以 $\\sin x$ 得 $2\\cos x=1$，就会漏掉使 $\\sin x=0$ 的解 $x=0,\\ \\pi$。不要相除，而要提取公因式来因式分解。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三倍角公式",
+        "fold": "advanced",
+        "paragraphs": [
+          "把角看成 $3\\theta=2\\theta+\\theta$，利用两角和公式和二倍角公式，$\\sin3\\theta$ 和 $\\cos3\\theta$ 也能用 $\\theta$ 的式子表示。"
+        ],
+        "formulas": [
+          "\\sin3\\theta=3\\sin\\theta-4\\sin^3\\theta,\\qquad \\cos3\\theta=4\\cos^3\\theta-3\\cos\\theta"
+        ],
+        "after": [
+          "对于 $\\sin$，$\\sin3\\theta=\\sin2\\theta\\cos\\theta+\\cos2\\theta\\sin\\theta=2\\sin\\theta\\cos^2\\theta+(1-2\\sin^2\\theta)\\sin\\theta$，代入 $\\cos^2\\theta=1-\\sin^2\\theta$ 整理即得。",
+          "用 $\\theta=\\frac{\\pi}{6}$ 验证：左边是 $\\sin\\frac{\\pi}{2}=1$，右边是 $3\\times\\frac{1}{2}-4\\times\\frac{1}{8}=1$，两者相等。"
+        ]
+      },
+      {
+        "heading": "用 tan(θ/2) 表示 sin θ 和 cos θ",
+        "fold": "advanced",
+        "paragraphs": [
+          "令 $t=\\tan\\frac{\\theta}{2}$，$\\sin\\theta$ 和 $\\cos\\theta$ 都可以用 $t$ 的分式表示（$\\cos\\frac{\\theta}{2}\\neq0$ 时）。"
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{2t}{1+t^2},\\qquad \\cos\\theta=\\frac{1-t^2}{1+t^2}"
+        ],
+        "after": [
+          "$\\sin\\theta=2\\sin\\frac{\\theta}{2}\\cos\\frac{\\theta}{2}=2\\tan\\frac{\\theta}{2}\\cos^2\\frac{\\theta}{2}$，再利用 $\\cos^2\\frac{\\theta}{2}=\\frac{1}{1+\\tan^2\\frac{\\theta}{2}}$ 就得到第一个式子。第二个式子也可以由 $\\cos\\theta=\\cos^2\\frac{\\theta}{2}-\\sin^2\\frac{\\theta}{2}$ 同样推出。",
+          "用 $\\theta=\\frac{\\pi}{2}$ 验证：$t=\\tan\\frac{\\pi}{4}=1$，得 $\\sin\\theta=\\frac{2}{2}=1$，$\\cos\\theta=\\frac{0}{2}=0$，相符。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "已知 $\\frac{\\pi}{2}<\\alpha<\\pi$，$\\sin\\alpha=\\frac{3}{5}$，求 $\\sin2\\alpha$ 和 $\\cos2\\alpha$ 的值。",
+        "steps": [
+          "$\\alpha$ 是第二象限角，所以 $\\cos\\alpha<0$，$\\cos\\alpha=-\\sqrt{1-\\frac{9}{25}}=-\\frac{4}{5}$。",
+          "$\\sin2\\alpha=2\\sin\\alpha\\cos\\alpha=2\\times\\frac{3}{5}\\times\\left(-\\frac{4}{5}\\right)=-\\frac{24}{25}$。",
+          "$\\cos2\\alpha=1-2\\sin^2\\alpha=1-2\\times\\frac{9}{25}=\\frac{7}{25}$。",
+          "$\\pi<2\\alpha<2\\pi$，且 $\\sin2\\alpha<0$，$\\cos2\\alpha>0$，所以 $2\\alpha$ 是第四象限角。符号的组合是对的。"
+        ],
+        "answer": "$\\sin2\\alpha=-\\frac{24}{25}$，$\\cos2\\alpha=\\frac{7}{25}$"
+      },
+      {
+        "prompt": "用半角公式求 $\\cos\\frac{11\\pi}{12}$ 的值。",
+        "steps": [
+          "$\\frac{11\\pi}{12}$ 是 $\\frac{11\\pi}{6}$ 的一半，所以 $\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\cos\\frac{11\\pi}{6}}{2}$。",
+          "$\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$（第四象限），所以 $\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\frac{\\sqrt{3}}{2}}{2}=\\frac{2+\\sqrt{3}}{4}$。",
+          "$\\frac{11\\pi}{12}$ 是第二象限角，$\\cos$ 为负，所以 $\\cos\\frac{11\\pi}{12}=-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$。",
+          "这与用两角和公式按 $\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)$ 求得的 $-\\frac{\\sqrt{6}+\\sqrt{2}}{4}$ 是同一个值，两者都约为 $-0.966$。"
+        ],
+        "answer": "$-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$（约 $-0.966$）"
+      },
+      {
+        "prompt": "当 $0\\le x<2\\pi$ 时，解方程 $\\cos2x=\\cos x$。",
+        "steps": [
+          "为了统一成 $\\cos x$，用 $\\cos2x=2\\cos^2x-1$，得 $2\\cos^2x-1=\\cos x$。",
+          "整理得 $2\\cos^2x-\\cos x-1=0$，因式分解得 $(2\\cos x+1)(\\cos x-1)=0$。",
+          "由 $\\cos x=1$ 得 $x=0$，由 $\\cos x=-\\frac{1}{2}$ 得 $x=\\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$。",
+          "例如 $x=\\frac{2\\pi}{3}$ 时，左边 $\\cos\\frac{4\\pi}{3}=-\\frac{1}{2}$，右边 $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$，等式成立。"
+        ],
+        "answer": "$x=0,\\ \\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$"
+      }
+    ],
+    "summary": [
+      "二倍角公式是 $\\sin2\\theta=2\\sin\\theta\\cos\\theta$，$\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta$，由两角和公式令 $\\alpha=\\beta=\\theta$ 得到。",
+      "半角公式 $\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$，$\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$ 是平方的形式，开平方时由 $\\frac{\\theta}{2}$ 所在象限确定符号。",
+      "用 $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$，$\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$ 降幂；$\\cos2\\theta$ 则按想统一成的函数，从三种形式中选取。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/synthesis": {
+    "hook": {
+      "title": "sin x 加上 cos x，波的高度会变成 2 吗？",
+      "lead": [
+        "$y=\\sin x$ 和 $y=\\cos x$ 都是高度（最大值）为 $1$ 的波。两者相加得到的 $y=\\sin x+\\cos x$，最大值似乎应该是 $1+1=2$，但实际上只有约 $1.41$。",
+        "这是因为 $\\sin x$ 在 $x=\\frac{\\pi}{2}$ 处取最大值，$\\cos x$ 在 $x=0$ 处取最大值，波峰的位置错开了。其实 $\\sin x+\\cos x$ 可以合成高度为 $\\sqrt{2}$ 的一个 $\\sin$ 波，即 $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$。",
+        "像这样把 $a\\sin x+b\\cos x$ 合成一个 $\\sin$ 的式子，叫作三角函数的合成（辅助角公式）。把两个周期相同的 $\\sin$ 型波叠加，（除恰好互相抵消的情形外）会得到一个周期相同的 $\\sin$ 型波，这一点也可以用这个计算来说明。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "相加得到的波，也是一个 sin 波",
+        "paragraphs": [
+          "在 $x=0,\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{4},\\ \\pi$ 处计算 $y=\\sin x+\\cos x$ 的值，得 $1,\\ \\sqrt{2},\\ 1,\\ 0,\\ -1$。如图所示，它的图像是与 $\\sin x$ 周期相同（$2\\pi$）的波，高度为 $\\sqrt{2}$，波峰在 $x=\\frac{\\pi}{4}$ 处。",
+          "把它看成 $y=\\sqrt{2}\\sin x$ 的图像向左平移 $\\frac{\\pi}{4}$ 得到的波，就可以写成 $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$。代入 $x=0$ 得 $\\sqrt{2}\\sin\\frac{\\pi}{4}=\\sqrt{2}\\times\\frac{\\sqrt{2}}{2}=1$，与表中的值相符。"
+        ],
+        "figures": [
+          {
+            "caption": "细虚线是 $y=\\sin x$ 和 $y=\\cos x$，粗实线是它们的和 $y=\\sin x+\\cos x$。和的波峰在 $x=\\frac{\\pi}{4}$ 处，高度为 $\\sqrt{2}$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.6,
+                  6.8
+                ],
+                "y": [
+                  -1.8,
+                  1.9
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "sin(x) + cos(x)",
+                  "label": "y = sin(x) + cos(x)",
+                  "labelAt": 5.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1.4142135623730951,
+                  "label": "(π/4, √2)",
+                  "on": [
+                    2
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\sin x+\\cos x$ 的最大值是多少？",
+          "choices": [
+            "$2$",
+            "$\\sqrt{2}$",
+            "$1$"
+          ],
+          "answer": "$\\sqrt{2}$",
+          "why": "$\\sin x+\\cos x=\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$，而 $\\sin$ 的最大值是 $1$，所以最大值是 $\\sqrt{2}$（当 $x=\\frac{\\pi}{4}$ 时）。"
+        }
+      },
+      {
+        "heading": "把两角和公式反过来用",
+        "paragraphs": [
+          "用两角和公式展开 $R\\sin(x+\\alpha)$，得 $R\\sin x\\cos\\alpha+R\\cos x\\sin\\alpha=(R\\cos\\alpha)\\sin x+(R\\sin\\alpha)\\cos x$。要使它与 $a\\sin x+b\\cos x$ 是同一个式子，只要 $a=R\\cos\\alpha$，$b=R\\sin\\alpha$ 即可。",
+          "也就是说，只要选取 $R$ 和 $\\alpha$，使“$\\sin x$ 的系数是 $R\\cos\\alpha$，$\\cos x$ 的系数是 $R\\sin\\alpha$”，就能完成合成。$\\sin x$ 的系数对应 $\\cos\\alpha$，$\\cos x$ 的系数对应 $\\sin\\alpha$，这是容易弄混的地方。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "展开 $R\\sin(x+\\alpha)$ 时，$\\cos x$ 的系数是什么？",
+          "choices": [
+            "$R\\sin\\alpha$",
+            "$R\\cos\\alpha$",
+            "$\\sin\\alpha$"
+          ],
+          "answer": "$R\\sin\\alpha$",
+          "why": "$R\\sin(x+\\alpha)=R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$，所以 $\\cos x$ 的系数是 $R\\sin\\alpha$。"
+        }
+      },
+      {
+        "heading": "R 是到点 (a, b) 的距离",
+        "paragraphs": [
+          "$a=R\\cos\\alpha$，$b=R\\sin\\alpha$ 的意思是：与原点距离为 $R$、方向角为 $\\alpha$ 的点是 $(a,\\,b)$。所以 $R$ 是原点到点 $(a,\\,b)$ 的距离，$R=\\sqrt{a^2+b^2}$。",
+          "在这个演示中移动点 $(a,\\,b)$，$a\\sin x+b\\cos x$ 的波（粗线）始终是高度为 $R$ 的 $\\sin$ 波，而这个 $R$ 和 $\\alpha$ 可以读作箭头的长度和方向。",
+          "例如 $\\sqrt{3}\\sin x+\\cos x$ 对应点 $(\\sqrt{3},\\,1)$，$R=\\sqrt{3+1}=2$。"
+        ],
+        "demo": {
+          "id": "trig/synthesis:phasor"
+        },
+        "quick": {
+          "q": "把 $5\\sin x+12\\cos x$ 合成为 $R\\sin(x+\\alpha)$ 的形式时，$R$ 是多少？",
+          "choices": null,
+          "answer": "13",
+          "why": "$R=\\sqrt{5^2+12^2}=\\sqrt{169}=13$。"
+        }
+      },
+      {
+        "heading": "α 是点 (a, b) 的方向",
+        "paragraphs": [
+          "$\\alpha$ 是从 $x$ 轴正方向转到点 $(a,\\,b)$ 方向的角，满足 $\\cos\\alpha=\\frac{a}{R}$，$\\sin\\alpha=\\frac{b}{R}$。对于 $\\sqrt{3}\\sin x+\\cos x$，$\\cos\\alpha=\\frac{\\sqrt{3}}{2}$，$\\sin\\alpha=\\frac{1}{2}$，所以 $\\alpha=\\frac{\\pi}{6}$，即 $2\\sin\\left(x+\\frac{\\pi}{6}\\right)$。",
+          "系数为负时，$\\alpha$ 由点 $(a,\\,b)$ 所在的象限决定。$-\\sin x+\\cos x$ 对应点 $(-1,\\,1)$，在第二象限，所以 $\\alpha=\\frac{3\\pi}{4}$，得 $\\sqrt{2}\\sin\\left(x+\\frac{3\\pi}{4}\\right)$。",
+          "$\\alpha$ 加上 $2\\pi$ 仍指向同一方向，所以 $\\alpha$ 通常在 $-\\pi<\\alpha\\le\\pi$（或 $0\\le\\alpha<2\\pi$）的范围内取一个。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "若 $-\\sin x-\\sqrt{3}\\cos x=2\\sin(x+\\alpha)$，则 $\\alpha$（$-\\pi<\\alpha\\le\\pi$）是多少？",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$-\\frac{5\\pi}{6}$",
+            "$-\\frac{2\\pi}{3}$"
+          ],
+          "answer": "$-\\frac{2\\pi}{3}$",
+          "why": "点 $(-1,\\,-\\sqrt{3})$ 在第三象限，$\\cos\\alpha=-\\frac{1}{2}$，$\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$，所以 $\\alpha=-\\frac{2\\pi}{3}$。"
+        }
+      },
+      {
+        "heading": "合成后，最大值和最小值一目了然",
+        "paragraphs": [
+          "$a\\sin x+b\\cos x=R\\sin(x+\\alpha)$，而 $\\sin(x+\\alpha)$ 取 $-1$ 到 $1$ 之间的值，所以当 $x$ 取遍全体实数时，最大值是 $R$，最小值是 $-R$。对于 $3\\sin x+4\\cos x$，$R=5$，最大值为 $5$，最小值为 $-5$（$\\alpha$ 是满足 $\\cos\\alpha=\\frac{3}{5}$，$\\sin\\alpha=\\frac{4}{5}$ 的角，不是特殊角）。",
+          "$x$ 的范围有限制时，先求出 $x+\\alpha$ 的变化范围。$\\sqrt{3}\\sin x+\\cos x=2\\sin\\left(x+\\frac{\\pi}{6}\\right)$，若 $0\\le x\\le\\frac{\\pi}{2}$，则 $\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{2\\pi}{3}$。在这个范围内 $\\sin$ 从 $\\frac{1}{2}$ 变到 $1$，所以最大值为 $2$（$x=\\frac{\\pi}{3}$），最小值为 $1$（$x=0$）。",
+          "有时在范围的端点处取得最大值或最小值，所以 $x+\\alpha$ 范围两端的值一定要计算。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\sqrt{3}\\sin x+\\cos x$（$0\\le x\\le\\pi$）的最小值是多少？",
+          "choices": null,
+          "answer": "-1",
+          "why": "它等于 $2\\sin\\left(x+\\frac{\\pi}{6}\\right)$，且 $\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{7\\pi}{6}$。在这个范围内 $\\sin$ 的最小值是 $\\sin\\frac{7\\pi}{6}=-\\frac{1}{2}$（当 $x=\\pi$ 时），所以最小值是 $-1$。"
+        }
+      },
+      {
+        "heading": "只要角相同，2x 也能合成",
+        "paragraphs": [
+          "只要 $\\sin$ 和 $\\cos$ 里面的角相同，即使不是 $x$，合成公式也能用。对于 $\\sin2x+\\cos2x$，把 $2x$ 看成一个整体，得 $\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)$。振幅为 $\\sqrt{2}$，周期是 $2x$ 前进 $2\\pi$ 所需的宽度 $\\pi$。",
+          "另一方面，像 $\\sin x+\\cos2x$ 这样角不同的和，不能用这个公式合成。因为周期不同的波叠加，不会成为一个 $\\sin$ 波。这时要考虑用二倍角公式统一角等其他方法。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "下列哪一个能合成为 $R\\sin(x+\\alpha)$ 的形式？",
+          "choices": [
+            "$\\sin x+\\cos2x$",
+            "$\\sin2x-\\cos x$",
+            "$3\\sin x-\\cos x$"
+          ],
+          "answer": "$3\\sin x-\\cos x$",
+          "why": "$3\\sin x-\\cos x$ 中 $\\sin x$ 和 $\\cos x$ 的角相同，所以可以合成，$R=\\sqrt{10}$。另外两个的角分别是 $x$ 和 $2x$，不相同。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "三角函数的合成",
+        "fold": null,
+        "paragraphs": [
+          "前面“合成一个 $\\sin$”的操作，准确地说是下面的式子。设 $a,\\ b$ 是实数，且不是 $a=b=0$（若 $a=b=0$，式子为 $0$，不成为波）。第二行括号内是角所满足的条件。"
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\sin(x+\\alpha)",
+          "\\left(\\cos\\alpha=\\frac{a}{\\sqrt{a^2+b^2}},\\qquad \\sin\\alpha=\\frac{b}{\\sqrt{a^2+b^2}}\\right)"
+        ],
+        "after": [
+          "$R=\\sqrt{a^2+b^2}>0$ 是合成后的波的振幅。$\\alpha$ 在相差 $2n\\pi$（$n$ 为整数）的意义下唯一确定，通常在 $-\\pi<\\alpha\\le\\pi$ 或 $0\\le\\alpha<2\\pi$ 的范围内作答。",
+          "这个式子表示：把周期同为 $2\\pi$ 的波 $a\\sin x$ 和 $b\\cos x$ 叠加，得到周期相同、振幅为 $R$ 的一个波，波峰的位置错开 $\\alpha$。",
+          "推导：用两角和公式展开右边，得 $R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$，若 $R\\cos\\alpha=a$，$R\\sin\\alpha=b$，就与原式相同。把这两式平方后相加，得 $R^2(\\cos^2\\alpha+\\sin^2\\alpha)=a^2+b^2$，即 $R^2=a^2+b^2$，由 $R>0$ 得 $R=\\sqrt{a^2+b^2}$。",
+          "易错点：$R$ 不是系数之和。$2\\sin x+2\\cos x$ 的 $R=\\sqrt{4+4}=2\\sqrt{2}$，应为 $2\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$。把系数 $2$ 直接提到前面写成 $2\\sin\\left(x+\\frac{\\pi}{4}\\right)$ 是错误的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "α 的确定方法",
+        "fold": null,
+        "paragraphs": [
+          "前面所说的“点 $(a,\\,b)$ 的方向”，准确地说就是由 $\\cos\\alpha$ 和 $\\sin\\alpha$ 两者的符号来确定 $\\alpha$。点 $(a,\\,b)$ 的位置与 $\\alpha$（$-\\pi<\\alpha\\le\\pi$ 时）的对应关系如下（表中 I～IV 表示点所在的第一～第四象限，中间一列是这两个三角函数值的符号）。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c}(a,\\,b)&\\cos\\alpha,\\ \\sin\\alpha&\\alpha\\\\\\hline \\mathrm{I}&+,\\ +&0<\\alpha<\\frac{\\pi}{2}\\\\ \\mathrm{II}&-,\\ +&\\frac{\\pi}{2}<\\alpha<\\pi\\\\ \\mathrm{III}&-,\\ -&-\\pi<\\alpha<-\\frac{\\pi}{2}\\\\ \\mathrm{IV}&+,\\ -&-\\frac{\\pi}{2}<\\alpha<0\\end{array}"
+        ],
+        "after": [
+          "点在坐标轴上时，$\\alpha$ 是 $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ -\\frac{\\pi}{2}$ 中的某一个。例如 $-3\\sin x$ 对应点 $(-3,\\,0)$，$R=3$，$\\alpha=\\pi$，所以可以写成 $3\\sin(x+\\pi)$（与 $\\sin(x+\\pi)=-\\sin x$ 相符）。",
+          "易错点：只用 $\\tan\\alpha=\\frac{b}{a}$ 确定 $\\alpha$，会弄错象限。$-3\\sin x-\\sqrt{3}\\cos x$ 的 $\\tan\\alpha=\\frac{\\sqrt{3}}{3}$，但点 $(-3,\\,-\\sqrt{3})$ 在第三象限，所以不是 $\\alpha=\\frac{\\pi}{6}$，而是 $\\alpha=-\\frac{5\\pi}{6}$（$R=\\sqrt{12}=2\\sqrt{3}$）。",
+          "易错点：不要把 $a$ 和 $b$ 弄反。$\\sin x+\\sqrt{3}\\cos x$ 对应点 $(1,\\,\\sqrt{3})$，所以 $\\alpha=\\frac{\\pi}{3}$，得 $2\\sin\\left(x+\\frac{\\pi}{3}\\right)$。若取 $\\alpha=\\frac{\\pi}{6}$，就成了 $\\sqrt{3}\\sin x+\\cos x$ 的合成。",
+          "易错点：$a$ 不是式子开头的系数，而是 $\\sin x$ 的系数。像 $2\\cos x-\\sin x$ 这样先写 $\\cos x$ 项的式子，要先把 $\\sin x$ 的项调到前面，写成 $-\\sin x+2\\cos x$，再按点 $(-1,\\,2)$ 来读。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "最大值与最小值",
+        "fold": null,
+        "paragraphs": [
+          "前面读最大值、最小值的方法，准确地说就是下面的不等式。等号在使 $\\sin(x+\\alpha)=1$ 或 $-1$ 的 $x$ 处成立。"
+        ],
+        "formulas": [
+          "-\\sqrt{a^2+b^2}\\le a\\sin x+b\\cos x\\le\\sqrt{a^2+b^2}"
+        ],
+        "after": [
+          "$x$ 的范围有限制时，令 $t=x+\\alpha$，求出 $t$ 的范围，再借助单位圆读出该范围内 $\\sin t$ 的最大值和最小值。要确认范围两端的值，以及范围内是否含有 $t=\\frac{\\pi}{2}$ 或 $t=\\frac{3\\pi}{2}$（以及它们加上 $2\\pi$ 的整数倍的角）。",
+          "易错点：最大值不是 $a+b$。$3\\sin x+4\\cos x$ 的最大值不是 $7$ 而是 $5$。因为不存在使 $\\sin x$ 和 $\\cos x$ 同时为 $1$ 的 $x$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "在方程中的用法",
+        "fold": null,
+        "paragraphs": [
+          "形如 $a\\sin x+b\\cos x=k$ 的方程，也可以合成后化为 $\\sin(x+\\alpha)=\\frac{k}{R}$ 来解。由 $x$ 的范围求出 $x+\\alpha$ 的范围，在这个范围内找解。"
+        ],
+        "after": [
+          "若 $\\left|\\frac{k}{R}\\right|>1$，则无解。例如 $\\sin x+\\cos x=2$ 化为 $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=2$，得 $\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\sqrt{2}>1$，所以无解。",
+          "易错点：不求 $x+\\alpha$ 的范围而在 $0\\le x+\\alpha<2\\pi$ 内求解，会漏掉端点附近的解，或者混入范围外的解。要在错开 $\\alpha$ 后的范围内考虑。",
+          "例如在 $0\\le x<2\\pi$ 内解 $\\sin x+\\sqrt{3}\\cos x=1$，化为 $2\\sin\\left(x+\\frac{\\pi}{3}\\right)=1$，在 $\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}<\\frac{7\\pi}{3}$ 的范围内得 $x+\\frac{\\pi}{3}=\\frac{5\\pi}{6},\\ \\frac{13\\pi}{6}$。所以 $x=\\frac{\\pi}{2},\\ \\frac{11\\pi}{6}$。"
+        ]
+      },
+      {
+        "heading": "与二倍角公式结合",
+        "fold": null,
+        "paragraphs": [
+          "前面的“统一角”在含平方项的式子中也能用。$\\sin^2x$、$\\sin x\\cos x$、$\\cos^2x$ 混在一起的式子，先用降幂公式化成角为 $2x$ 的一次式，再合成。"
+        ],
+        "formulas": [
+          "\\sin^2x=\\frac{1-\\cos2x}{2},\\qquad \\sin x\\cos x=\\frac{\\sin2x}{2},\\qquad \\cos^2x=\\frac{1+\\cos2x}{2}"
+        ],
+        "after": [
+          "例如 $y=\\sin^2x+2\\sin x\\cos x+3\\cos^2x$，由于 $\\sin^2x+3\\cos^2x=1+2\\cos^2x=2+\\cos2x$，$2\\sin x\\cos x=\\sin2x$，所以 $y=\\sin2x+\\cos2x+2=\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)+2$。",
+          "由此可以读出最大值 $2+\\sqrt{2}$，最小值 $2-\\sqrt{2}$。当 $x=\\frac{\\pi}{8}$ 时 $2x+\\frac{\\pi}{4}=\\frac{\\pi}{2}$，取得最大值。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "合成为 cos 的形式",
+        "fold": "advanced",
+        "paragraphs": [
+          "也可以合成为 $\\cos$ 的形式。在下面的式子中，$\\beta$ 是点 $(b,\\,a)$ 的方向角。"
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\cos(x-\\beta),\\qquad \\cos\\beta=\\frac{b}{\\sqrt{a^2+b^2}},\\quad \\sin\\beta=\\frac{a}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "展开右边得 $R\\cos x\\cos\\beta+R\\sin x\\sin\\beta$，与 $R\\sin\\beta=a$，$R\\cos\\beta=b$ 比较即可验证。对于 $\\sin x+\\cos x$，$\\beta=\\frac{\\pi}{4}$，得 $\\sqrt{2}\\cos\\left(x-\\frac{\\pi}{4}\\right)$。",
+          "它与合成为 $\\sin$ 时的 $\\alpha$ 有关系 $\\alpha=\\frac{\\pi}{2}-\\beta$，无论合成为哪一种，振幅 $R$ 都相同。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "把 $\\sin x-\\sqrt{3}\\cos x$ 化成 $R\\sin(x+\\alpha)$（$R>0$，$-\\pi<\\alpha\\le\\pi$）的形式。",
+        "steps": [
+          "$a=1$，$b=-\\sqrt{3}$，所以 $R=\\sqrt{1+3}=2$。",
+          "$\\cos\\alpha=\\frac{1}{2}$，$\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$，点 $(1,\\,-\\sqrt{3})$ 在第四象限，所以 $\\alpha=-\\frac{\\pi}{3}$。",
+          "展开验证：$2\\left(\\sin x\\cos\\frac{\\pi}{3}-\\cos x\\sin\\frac{\\pi}{3}\\right)=\\sin x-\\sqrt{3}\\cos x$。"
+        ],
+        "answer": "$2\\sin\\left(x-\\frac{\\pi}{3}\\right)$"
+      },
+      {
+        "prompt": "求函数 $y=\\sin x+\\sqrt{3}\\cos x$（$0\\le x\\le\\pi$）的最大值和最小值。",
+        "steps": [
+          "$R=\\sqrt{1+3}=2$，点 $(1,\\,\\sqrt{3})$ 的方向是 $\\frac{\\pi}{3}$，所以 $y=2\\sin\\left(x+\\frac{\\pi}{3}\\right)$。",
+          "由 $0\\le x\\le\\pi$ 得 $\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}\\le\\frac{4\\pi}{3}$。",
+          "在这个范围内，$\\sin$ 在 $x+\\frac{\\pi}{3}=\\frac{\\pi}{2}$ 处取最大值 $1$，在 $x+\\frac{\\pi}{3}=\\frac{4\\pi}{3}$ 处取最小值 $-\\frac{\\sqrt{3}}{2}$。",
+          "所以 $x=\\frac{\\pi}{6}$ 时取最大值 $2$，$x=\\pi$ 时取最小值 $2\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\sqrt{3}$。"
+        ],
+        "answer": "$x=\\frac{\\pi}{6}$ 时取最大值 $2$，$x=\\pi$ 时取最小值 $-\\sqrt{3}$（约 $-1.73$）",
+        "figure": {
+          "caption": "在 $0\\le x\\le\\pi$（彩色带）上考察 $y=\\sin x+\\sqrt{3}\\cos x$ 的图。在 $\\left(\\frac{\\pi}{6},\\,2\\right)$ 处取最大值，在右端点 $(\\pi,\\,-\\sqrt{3})$ 处取最小值。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.6,
+                4.4
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "sin(x) + sqrt(3)*cos(x)",
+                "label": "y = sin(x) + √3cos(x)",
+                "labelAt": 3.9
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 2,
+                "label": "(π/6, 2)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 3.141592653589793,
+                "y": -1.7320508075688772,
+                "label": "(π, −√3)",
+                "on": [
+                  0
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "x*(x - pi)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "当 $0\\le x<2\\pi$ 时，解方程 $\\sin x+\\cos x=1$。",
+        "steps": [
+          "把左边合成，得 $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=1$，即 $\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\frac{\\sqrt{2}}{2}$。",
+          "由 $0\\le x<2\\pi$ 得 $\\frac{\\pi}{4}\\le x+\\frac{\\pi}{4}<\\frac{9\\pi}{4}$。",
+          "在这个范围内使 $\\sin$ 等于 $\\frac{\\sqrt{2}}{2}$ 的，是 $x+\\frac{\\pi}{4}=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$ 这两个（$\\frac{9\\pi}{4}$ 不在范围内）。",
+          "所以 $x=0,\\ \\frac{\\pi}{2}$。$x=\\frac{\\pi}{2}$ 时，$\\sin\\frac{\\pi}{2}+\\cos\\frac{\\pi}{2}=1+0=1$，等式成立。"
+        ],
+        "answer": "$x=0,\\ \\frac{\\pi}{2}$"
+      }
+    ],
+    "summary": [
+      "$a\\sin x+b\\cos x=R\\sin(x+\\alpha)$，其中 $R=\\sqrt{a^2+b^2}$ 是原点到点 $(a,\\,b)$ 的距离，$\\alpha$ 是点 $(a,\\,b)$ 的方向角（除去 $a=b=0$）。",
+      "$\\alpha$ 要由 $\\cos\\alpha=\\frac{a}{R}$ 和 $\\sin\\alpha=\\frac{b}{R}$ 两者的符号确定象限后选取，通常在 $-\\pi<\\alpha\\le\\pi$ 的范围内作答。",
+      "合成后可以读出最大值 $R$、最小值 $-R$；$x$ 有范围限制时或解方程时，先求出 $x+\\alpha$ 的范围再考虑。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/graph": {
+    "hook": {
+      "title": "波的“高度”和“间隔”由式子的哪里决定？",
+      "lead": [
+        "秋千的摆动、挂在弹簧上的重物的上下运动、传播声音的空气振动，都可以表示成不断重复同一形状的波。它的基本形状就是 $y=\\sin x$ 的图像。",
+        "把波变高、把间隔变密、或者左右上下平移，式子会怎样变化呢？这节课的目标是：只看 $y=3\\sin2x$ 这样的式子，就能读出波的高度和重复一次的宽度。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "把单位圆上的高度横向排开，就是 sin 的图像",
+        "paragraphs": [
+          "角为 $x$ 的点 $\\mathrm{P}$ 在单位圆上转动时，$\\sin x$ 就是 $\\mathrm{P}$ 的高度（$y$ 坐标）。以角 $x$（弧度制）为横轴、$\\sin x$ 为纵轴描点，就得到这个图中的波。",
+          "$x$ 从 $0$ 增加到 $\\frac{\\pi}{2}$ 时，$\\sin x$ 从 $0$ 增加到 $1$，在 $\\pi$ 处回到 $0$，在 $\\frac{3\\pi}{2}$ 处为 $-1$，在 $2\\pi$ 处又为 $0$。角增加 $2\\pi$，点 $\\mathrm{P}$ 回到同一位置，所以图像每隔 $2\\pi$ 的宽度重复同一形状。这个宽度叫作周期。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\sin x$ 的图像。在 $x=\\frac{\\pi}{2}$ 处取最大值 $1$，在 $x=\\frac{3\\pi}{2}$ 处取最小值 $-1$，每隔 $2\\pi$ 的宽度重复同一形状。",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "label": "y = sin(x)",
+                  "labelAt": -5.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1.5707963267948966,
+                  "y": 1,
+                  "label": "(π/2, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4.71238898038469,
+                  "y": -1,
+                  "label": "(3π/2, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $0\\le x\\le2\\pi$ 内，$y=\\sin x$ 的图像与 $x$ 轴有几个交点？",
+          "choices": null,
+          "answer": "3",
+          "why": "使 $\\sin x=0$ 的是 $x=0,\\ \\pi,\\ 2\\pi$ 这 3 个。"
+        }
+      },
+      {
+        "heading": "cos 的图像是把 sin 向左平移 π/2",
+        "paragraphs": [
+          "$\\cos x$ 是点 $\\mathrm{P}$ 的 $x$ 坐标，在 $x=0$ 处取最大值 $1$。它的图像是与 $\\sin x$ 形状相同的波，由于 $\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$，它是把 $y=\\sin x$ 的图像沿 $x$ 轴方向平移 $-\\frac{\\pi}{2}$ 得到的。",
+          "由于 $\\cos(-x)=\\cos x$，$y=\\cos x$ 的图像关于 $y$ 轴对称；由于 $\\sin(-x)=-\\sin x$，$y=\\sin x$ 的图像关于原点对称。"
+        ],
+        "figures": [
+          {
+            "caption": "实线是 $y=\\cos x$，虚线是 $y=\\sin x$。$y=\\cos x$ 关于 $y$ 轴对称，把 $y=\\sin x$ 向左平移 $\\frac{\\pi}{2}$ 就与它重合。",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)",
+                  "label": "y = cos(x)",
+                  "labelAt": -5.6
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $0\\le x<2\\pi$ 内，$y=\\cos x$ 在 $x$ 为何值时取最小值 $-1$？",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$",
+            "$\\frac{3\\pi}{2}$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\cos x$ 是点 $\\mathrm{P}$ 的 $x$ 坐标，所以在 $\\mathrm{P}$ 位于 $(-1,\\,0)$ 的 $x=\\pi$ 处取最小值 $-1$。"
+        }
+      },
+      {
+        "heading": "tan 的图像断开，每隔 π 重复",
+        "paragraphs": [
+          "$\\tan x=\\frac{\\sin x}{\\cos x}$ 在使 $\\cos x=0$ 的 $x=\\frac{\\pi}{2}+n\\pi$（$n$ 为整数）处没有定义。$x$ 从左侧趋近 $\\frac{\\pi}{2}$ 时，$\\tan x$ 无限增大；从右侧趋近时，向负方向无限增大（如 $-10,\\ -100,\\ \\cdots$）。",
+          "如图所示，图像无限接近虚线所示的直线，但不与它们相交。这样的直线叫作渐近线。由于 $\\tan(x+\\pi)=\\tan x$，$\\tan x$ 的周期不是 $2\\pi$ 而是 $\\pi$。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\tan x$ 的图像。它无限接近虚线 $x=-\\frac{\\pi}{2},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{2}$，每隔 $\\pi$ 的宽度重复同一形状。",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.2,
+                  5.2
+                ],
+                "y": [
+                  -4,
+                  4
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "tan(x)"
+                },
+                {
+                  "x": "-pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "3*pi/2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1,
+                  "label": "(π/4, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 0,
+                  "label": "(π, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\tan x$ 的周期是多少？",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$2\\pi$",
+            "$\\pi$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\tan(x+\\pi)=\\tan x$ 对所有 $x$ 成立，而比 $\\pi$ 小的正数都不满足这一点，所以周期是 $\\pi$。"
+        }
+      },
+      {
+        "heading": "前面乘的数 A 决定波的高度",
+        "paragraphs": [
+          "对任何 $x$，$y=3\\sin x$ 的值都是 $\\sin x$ 的 3 倍。它的图像是把 $y=\\sin x$ 纵向伸长为原来 3 倍的波，最大值为 $3$，最小值为 $-3$。这个波峰的高度 $3$ 叫作振幅。",
+          "$A$ 为负时，上下颠倒。$y=-\\frac{1}{2}\\sin x$ 是把 $y=\\sin x$ 纵向变为原来的 $\\frac{1}{2}$，再关于 $x$ 轴翻折得到的，振幅是 $\\left|-\\frac{1}{2}\\right|=\\frac{1}{2}$。在 $x=\\frac{\\pi}{2}$ 处，它取的不是最大值而是最小值。"
+        ],
+        "demo": {
+          "id": "trig/graph:wave"
+        },
+        "quick": {
+          "q": "$y=-4\\sin x$ 的最大值是多少？",
+          "choices": null,
+          "answer": "4",
+          "why": "当 $\\sin x$ 取最小值 $-1$ 时，$y=-4\\times(-1)=4$ 是最大值（如 $x=\\frac{3\\pi}{2}$）。振幅是 $|-4|=4$。"
+        }
+      },
+      {
+        "heading": "x 的系数 B 决定波的间隔",
+        "paragraphs": [
+          "对于 $y=\\sin3x$，$x$ 前进 $\\frac{2\\pi}{3}$ 时 $3x$ 前进 $2\\pi$，$\\sin$ 走完一圈。所以周期是 $2\\pi$ 的 $\\frac{1}{3}$，即 $\\frac{2\\pi}{3}$，如图所示，它是把 $y=\\sin x$ 横向缩短为原来 $\\frac{1}{3}$ 的波。",
+          "一般地，$y=\\sin Bx$（$B>0$）的周期是 $\\frac{2\\pi}{B}$。$B$ 越大波越密；若 $0<B<1$，则是横向拉长、舒缓的波。"
+        ],
+        "figures": [
+          {
+            "caption": "实线是 $y=\\sin3x$，虚线是 $y=\\sin x$。$y=\\sin3x$ 在 $0\\le x\\le\\frac{2\\pi}{3}$ 内走完一个周期，重复的密度是虚线的 3 倍。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.5,
+                  1.5
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(3*x)",
+                  "label": "y = sin(3x)",
+                  "labelAt": 0.52
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2.0943951023931953,
+                  "y": 0,
+                  "label": "(2π/3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.5235987755982988,
+                  "y": 1,
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\cos\\frac{x}{3}$ 的周期是多少？",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$6\\pi$",
+            "$3\\pi$"
+          ],
+          "answer": "$6\\pi$",
+          "why": "$B=\\frac{1}{3}$，所以周期是 $\\frac{2\\pi}{B}=2\\pi\\times3=6\\pi$。$x$ 前进 $6\\pi$ 时，$\\frac{x}{3}$ 恰好前进 $2\\pi$。"
+        }
+      },
+      {
+        "heading": "在括号里减就向右移，在括号外加就向上移",
+        "paragraphs": [
+          "$y=\\sin\\left(x-\\frac{\\pi}{3}\\right)$ 在 $x=\\frac{\\pi}{3}$ 处等于 $\\sin0=0$，$y=\\sin x$ 在 $x=0$ 处的样子推迟了 $\\frac{\\pi}{3}$ 才出现。它的图像是把 $y=\\sin x$ 沿 $x$ 轴方向平移 $\\frac{\\pi}{3}$ 得到的。另一方面，$y=\\sin x+q$ 是给所有的值加上 $q$，所以是沿 $y$ 轴方向平移 $q$ 得到的。",
+          "与 $B$ 组合时要注意。由于 $y=\\sin\\left(2x-\\frac{\\pi}{3}\\right)=\\sin2\\left(x-\\frac{\\pi}{6}\\right)$，它是把 $y=\\sin2x$ 的图像向右平移 $\\frac{\\pi}{6}$，而不是 $\\frac{\\pi}{3}$ 得到的。要先提出 $x$ 的系数 $B$，再读平移量。"
+        ],
+        "demo": {
+          "id": "trig/graph:wave:shift"
+        },
+        "quick": {
+          "q": "$y=\\sin\\left(2x-\\frac{\\pi}{2}\\right)$ 的图像是把 $y=\\sin2x$ 的图像沿 $x$ 轴方向平移多少得到的？",
+          "choices": [
+            "$\\frac{\\pi}{4}$",
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$"
+          ],
+          "answer": "$\\frac{\\pi}{4}$",
+          "why": "由于 $\\sin\\left(2x-\\frac{\\pi}{2}\\right)=\\sin2\\left(x-\\frac{\\pi}{4}\\right)$，是沿 $x$ 轴方向平移 $\\frac{\\pi}{4}$。平移 $\\frac{\\pi}{2}$ 得到的是 $\\sin(2x-\\pi)$，是另一个图像。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "周期函数与 sin、cos 的图像",
+        "fold": null,
+        "paragraphs": [
+          "前面所说的“重复同一形状的宽度”，准确的定义如下。对于函数 $f(x)$，如果存在不为 $0$ 的常数 $T$，使 $f(x+T)=f(x)$ 对所有 $x$ 都成立，那么 $f(x)$ 叫作周期函数，这样的 $T$ 中最小的正数叫作它的（最小正）周期。"
+        ],
+        "formulas": [
+          "\\sin(x+2\\pi)=\\sin x,\\qquad \\cos(x+2\\pi)=\\cos x,\\qquad \\tan(x+\\pi)=\\tan x",
+          "-1\\le\\sin x\\le1,\\qquad -1\\le\\cos x\\le1"
+        ],
+        "after": [
+          "$\\sin x,\\ \\cos x$ 的周期是 $2\\pi$，$\\tan x$ 的周期是 $\\pi$。$\\sin x,\\ \\cos x$ 的值域是 $-1\\le y\\le1$，$\\tan x$ 的值域是全体实数。",
+          "像 $\\sin(-x)=-\\sin x$ 这样满足 $f(-x)=-f(x)$ 的函数叫作奇函数（图像关于原点对称），像 $\\cos(-x)=\\cos x$ 这样满足 $f(-x)=f(x)$ 的函数叫作偶函数（图像关于 $y$ 轴对称）。$\\tan x$ 也是奇函数。",
+          "易错点：$\\cos\\left(-\\frac{\\pi}{3}\\right)=-\\cos\\frac{\\pi}{3}$ 是错的。改变符号的是 $\\sin$ 和 $\\tan$，$\\cos\\left(-\\frac{\\pi}{3}\\right)=\\cos\\frac{\\pi}{3}=\\frac{1}{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "tan 的图像与渐近线",
+        "fold": null,
+        "paragraphs": [
+          "前面那种“断开后重复”的图像，准确地说是定义域为 $x\\neq\\frac{\\pi}{2}+n\\pi$（$n$ 为整数）的函数的图像。曲线无限接近的直线叫作渐近线，$y=\\tan x$ 的渐近线是直线 $x=\\frac{\\pi}{2}+n\\pi$。"
+        ],
+        "after": [
+          "在 $-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ 内，$x$ 增大时，$\\tan x$ 也不间断地一直增大。$\\tan x$ 是连接原点与单位圆上点 $\\mathrm{P}$ 的直线的斜率，所以 $x$ 趋近 $\\frac{\\pi}{2}$ 时，直线趋于竖直，斜率无限增大。",
+          "$y=\\tan Bx$（$B>0$）的周期是 $\\frac{\\pi}{B}$。不要与 $\\sin$、$\\cos$ 的 $\\frac{2\\pi}{B}$ 弄混。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "振幅、周期与平移",
+        "fold": null,
+        "paragraphs": [
+          "把前面的 $A,\\ B,\\ p,\\ q$ 归纳起来，下面这种形式的函数的图像，是把 $y=\\sin x$ 的图像依次变换得到的（$A\\neq0$，$B>0$）。$\\cos$ 也一样；对 $\\tan$，周期变为 $\\frac{\\pi}{B}$，不考虑振幅。下面第二行依次是振幅、周期和值域。"
+        ],
+        "formulas": [
+          "y=A\\sin B(x-p)+q",
+          "|A|,\\qquad \\frac{2\\pi}{B},\\qquad q-|A|\\le y\\le q+|A|"
+        ],
+        "after": [
+          "这个图像是把 $y=\\sin x$ (1) 纵向变为原来的 $|A|$ 倍（若 $A<0$ 则关于 $x$ 轴翻折），(2) 横向变为原来的 $\\frac{1}{B}$ 倍，(3) 沿 $x$ 轴方向平移 $p$、沿 $y$ 轴方向平移 $q$ 得到的。直线 $y=q$ 是波的中心线。",
+          "$x$ 的系数为负时，像 $\\sin(-3x)=-\\sin3x$、$\\cos(-3x)=\\cos3x$ 这样先把系数变为正，再来读。",
+          "易错点：$p$ 要在把括号里提出 $B$ 之后再读。由于 $\\sin(Bx-c)=\\sin B\\left(x-\\frac{c}{B}\\right)$，平移量不是 $c$ 而是 $\\frac{c}{B}$。",
+          "另外，平移一个周期后图像会与原来重合，所以平移量不是唯一的。通常直接回答提取系数后读出的 $p$。",
+          "易错点：不能把 $\\sin\\left(x+\\frac{\\pi}{2}\\right)$ 拆成 $\\sin x+\\sin\\frac{\\pi}{2}$。$y=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ 是向左平移 $\\frac{\\pi}{2}$，与 $\\cos x$ 相同，和 $y=\\sin x+q$ 形式的上下平移是两回事。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由图像读出式子",
+        "fold": null,
+        "paragraphs": [
+          "与前面相反，由图像确定式子时，按下面的顺序来读。(1) 由最大值 $M$ 和最小值 $m$ 得到中心线 $q=\\frac{M+m}{2}$ 和振幅 $\\frac{M-m}{2}$。(2) 由相邻两个波峰之间的宽度得到周期 $T$，进而得 $B=\\frac{2\\pi}{T}$。(3) 由 $x=0$ 处的值以及从那里开始是增还是减，确定是 $\\sin$ 还是 $\\cos$，以及符号和平移量。"
+        ],
+        "after": [
+          "若在 $x=0$ 处位于中心线的高度且正在上升，则为 $A\\sin Bx+q$（$A>0$）；若正在下降，则 $A<0$。若在 $x=0$ 处取最大值，则为 $A\\cos Bx+q$（$A>0$）；若取最小值，则 $A<0$。",
+          "表示同一图像的式子不止一个。像 $-\\sin x=\\sin(x+\\pi)$、$\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ 这样，不同的式子也可以得到同一图像。从选项中选择时，代入几个波峰、波谷和中心线上的点来验证。",
+          "易错点：$-\\sin\\frac{\\pi}{2}=1$ 是错的。系数为负时上下颠倒，$y=-\\sin x$ 在 $x=\\frac{\\pi}{2}$ 处取最小值 $-1$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "画图像的步骤",
+        "fold": null,
+        "paragraphs": [
+          "由式子画图像时，求出使 $B(x-p)$ 等于 $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$ 的 5 个 $x$，描出这些点处的 $y$，再用光滑曲线连接。对 $A>0$ 的 $\\sin$，5 个点的高度依次是中心、最大、中心、最小、中心（五点法）。这样就画出一个周期，之后每隔一个周期重复即可。"
+        ],
+        "after": [
+          "例如 $y=3\\sin\\frac{x}{3}$，在使 $\\frac{x}{3}$ 等于 $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$ 的 $x=0,\\ \\frac{3\\pi}{2},\\ 3\\pi,\\ \\frac{9\\pi}{2},\\ 6\\pi$ 处，$y=0,\\ 3,\\ 0,\\ -3,\\ 0$。周期是 $6\\pi$，振幅是 $3$。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$ 的振幅和周期，并说明它是由 $y=\\sin x$ 的图像怎样变换得到的。",
+        "steps": [
+          "提出 $x$ 的系数 $2$：$2x-\\frac{\\pi}{3}=2\\left(x-\\frac{\\pi}{6}\\right)$。",
+          "振幅是 $|2|=2$，周期是 $\\frac{2\\pi}{2}=\\pi$。",
+          "它是把 $y=\\sin x$ 纵向变为原来的 2 倍、横向变为原来的 $\\frac{1}{2}$，再沿 $x$ 轴方向平移 $\\frac{\\pi}{6}$ 得到的。",
+          "取最大值 $2$ 是在 $2\\left(x-\\frac{\\pi}{6}\\right)=\\frac{\\pi}{2}$，即 $x=\\frac{5\\pi}{12}$ 时（之后每隔周期 $\\pi$ 一次）。"
+        ],
+        "answer": "振幅 $2$，周期 $\\pi$（约 $3.14$）。纵向变为 2 倍、横向变为 $\\frac{1}{2}$，再沿 $x$ 轴方向平移 $\\frac{\\pi}{6}$。",
+        "figure": {
+          "caption": "实线是 $y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$，虚线是 $y=\\sin x$。实线在 $x=\\frac{\\pi}{6}$ 处向上穿过中心线，在 $x=\\frac{5\\pi}{12}$ 处取最大值 $2$。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                6.8
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(2*x - pi/3)",
+                "label": "y = 2sin(2x − π/3)",
+                "labelAt": 3.9
+              },
+              {
+                "y": "sin(x)",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 0,
+                "label": "(π/6, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.3089969389957472,
+                "y": 2,
+                "label": "(5π/12, 2)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "这个图中的图像是形如 $y=A\\sin Bx+q$（$A>0$，$B>0$）的函数的图像。求 $A,\\ B,\\ q$。",
+        "steps": [
+          "最大值是 $1$，最小值是 $-3$，所以中心线 $q=\\frac{1+(-3)}{2}=-1$，振幅 $A=\\frac{1-(-3)}{2}=2$。",
+          "在 $x=0$ 处位于中心线的高度 $-1$，从那里上升，在 $x=\\frac{\\pi}{6}$ 处取最大值，所以是 $\\sin$ 的形式且 $A>0$。",
+          "从中心到最大是 $\\frac{1}{4}$ 个周期，所以周期是 $4\\times\\frac{\\pi}{6}=\\frac{2\\pi}{3}$，$B=2\\pi\\div\\frac{2\\pi}{3}=3$。",
+          "把 $x=\\frac{\\pi}{2}$ 代入 $y=2\\sin3x-1$，得 $2\\sin\\frac{3\\pi}{2}-1=-3$，与最低点也相符。"
+        ],
+        "answer": "$A=2$，$B=3$，$q=-1$（$y=2\\sin3x-1$）",
+        "figure": {
+          "caption": "形如 $y=A\\sin Bx+q$ 的图像。从 $(0,\\,-1)$ 上升，在 $\\left(\\frac{\\pi}{6},\\,1\\right)$ 处取最大值，在 $\\left(\\frac{\\pi}{2},\\,-3\\right)$ 处取最小值，在 $\\left(\\frac{2\\pi}{3},\\,-1\\right)$ 处回到中心线。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                4.4
+              ],
+              "y": [
+                -3.6,
+                1.8
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(3*x) - 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": -1,
+                "label": "(0, −1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0.5235987755982988,
+                "y": 1,
+                "label": "(π/6, 1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.5707963267948966,
+                "y": -3,
+                "label": "(π/2, −3)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2.0943951023931953,
+                "y": -1,
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "求 $y=\\tan2x$ 的周期，以及在 $0<x<\\pi$ 范围内的渐近线。",
+        "steps": [
+          "$\\tan$ 的周期是 $\\pi$，所以 $2x$ 前进 $\\pi$ 时 $x$ 的宽度 $\\frac{\\pi}{2}$ 就是 $y=\\tan2x$ 的周期。",
+          "当 $2x=\\frac{\\pi}{2}+n\\pi$（$n$ 为整数）时没有定义，所以渐近线是 $x=\\frac{\\pi}{4}+\\frac{n\\pi}{2}$。",
+          "在 $0<x<\\pi$ 范围内，是 $n=0,\\ 1$ 时的 $x=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$。"
+        ],
+        "answer": "周期 $\\frac{\\pi}{2}$（约 $1.57$），渐近线是 $x=\\frac{\\pi}{4}$ 和 $x=\\frac{3\\pi}{4}$"
+      }
+    ],
+    "summary": [
+      "$y=\\sin x,\\ y=\\cos x$ 是周期为 $2\\pi$、值域为 $-1\\le y\\le1$ 的波，$\\cos x$ 是把 $\\sin x$ 向左平移 $\\frac{\\pi}{2}$ 得到的。$y=\\tan x$ 的周期是 $\\pi$，它趋近渐近线 $x=\\frac{\\pi}{2}+n\\pi$。",
+      "$y=A\\sin B(x-p)+q$（$B>0$）是振幅为 $|A|$、周期为 $\\frac{2\\pi}{B}$，并沿 $x$ 轴方向平移 $p$、沿 $y$ 轴方向平移 $q$ 的波。",
+      "平移量要在提出 $x$ 的系数后再读；由图像读式子时，按中心线、振幅、周期、$x=0$ 处的情况的顺序确定。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

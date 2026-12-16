@@ -1,0 +1,825 @@
+{
+  "linear-models/regression-analysis": {
+    "hook": {
+      "title": "A regression line for fertilizer and growth. How much of the data does this line explain?",
+      "lead": [
+        "For 5 pots, the amount of fertilizer given $x$ (g) and the growth in one month $y$ (cm) were measured: $(1,\\ 3)$, $(2,\\ 2)$, $(3,\\ 6)$, $(4,\\ 10)$, $(5,\\ 9)$. Fitting a regression line by the method of least squares gives $\\hat{y}=2x$.",
+        "We have a line, but the points are scattered around it. How much of the variation in growth does this line explain? Is a slope of 2 a value that could come up just from random scatter? Using residuals, the decomposition of variation, the coefficient of determination, and the $t$-value of the slope, we'll put numbers on how well the regression line fits and how reliable it is."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The gap from the prediction is the residual",
+        "paragraphs": [
+          "The value on the regression line, $\\hat{y}=a+bx$, is called the predicted value, and the difference from the actual value, $e=y-\\hat{y}$, is called the residual. In the fertilizer example the predicted values are 2, 4, 6, 8, 10, so the residuals are $3-2=1$, $2-4=-2$, $0$, $2$, $-1$.",
+          "For a line fitted by least squares (with an intercept), the residuals always add up to 0. This is because the line passes through the point of means $(\\bar{x},\\ \\bar{y})=(3,\\ 6)$, so the positive and negative gaps exactly cancel."
+        ],
+        "figures": [
+          {
+            "caption": "Scatter plot of fertilizer amount $x$ and growth $y$, with the regression line $\\hat{y}=2x$. Point M$(3,\\ 6)$ is the point of means and coincides with the third data point (residual 0). The vertical gap between each point and the line is its residual.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  6
+                ],
+                "y": [
+                  0,
+                  12
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2*x",
+                  "label": "y = 2x",
+                  "labelAt": 5.3
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 2,
+                  "y": 2
+                },
+                {
+                  "x": 4,
+                  "y": 10
+                },
+                {
+                  "x": 5,
+                  "y": 9
+                },
+                {
+                  "x": 3,
+                  "y": 6,
+                  "label": "M(3, 6)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the regression line is $\\hat{y}=5+2x$, what is the residual for a data point with $x=3$ and actual value 9?",
+          "choices": null,
+          "answer": "-2",
+          "why": "The predicted value is $5+2\\times3=11$, so the residual is $9-11=-2$. Subtract the predicted value from the actual value."
+        }
+      },
+      {
+        "heading": "Split the variation into \"the part explained\" and \"the part left over\"",
+        "paragraphs": [
+          "The mean growth $y$ is 6. The sum of squared deviations from the mean, $S_T=9+16+0+16+9=50$, is called the total variation of $y$. The sum of squared deviations of the predicted values from the mean, $S_R=16+4+0+4+16=40$, is the variation explained by the regression, and the sum of squared residuals, $S_E=1+4+0+4+1=10$, is the variation left unexplained.",
+          "Then $S_T=S_R+S_E$, that is, $50=40+10$. An important property of least squares is that the total variation splits cleanly into the part explained by the line and the residual part.",
+          "All three quantities are sums of squares, so they are 0 or greater. $S_E$ depends on how the line is drawn, and the least squares line is the one that makes it as small as possible. For other lines, $S_T=S_R+S_E$ usually does not hold."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a simple regression, the total variation is $S_T=80$ and the residual variation is $S_E=20$. What is the variation $S_R$ explained by the regression?",
+          "choices": null,
+          "answer": "60",
+          "why": "Since $S_T=S_R+S_E$, $S_R=80-20=60$."
+        }
+      },
+      {
+        "heading": "The coefficient of determination is \"the proportion explained\"",
+        "paragraphs": [
+          "The proportion of the total variation explained by the regression, $R^2=\\frac{S_R}{S_T}$, is called the coefficient of determination. In the fertilizer example it is $\\frac{40}{50}=0.8$, which we read as \"80% of the variation in growth is explained by the amount of fertilizer.\"",
+          "Since $S_T=S_R+S_E$, we can also write $R^2=1-\\frac{S_E}{S_T}$. $R^2$ is between 0 and 1: it is 1 if all residuals are 0, and 0 if the line is no different from the horizontal line at the mean."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $S_T=120$ and $S_R=90$, what is the coefficient of determination $R^2$?",
+          "choices": null,
+          "answer": "0.75",
+          "why": "$R^2=\\frac{S_R}{S_T}=\\frac{90}{120}=0.75$."
+        }
+      },
+      {
+        "heading": "In simple regression, the coefficient of determination is the square of the correlation coefficient",
+        "paragraphs": [
+          "The correlation coefficient in the fertilizer example is the sum of products of deviations, 20, divided by $\\sqrt{10\\times50}$: $r=\\frac{20}{\\sqrt{500}}\\approx0.894$ (10 is the sum of squared deviations of $x$). Squaring gives $r^2=\\frac{400}{500}=0.8$, which matches the coefficient of determination.",
+          "In simple regression, with one explanatory variable, $R^2=r^2$ always. Conversely, when finding $r$ from $R^2$, decide the sign from the direction of the regression line's slope. $R^2$ alone doesn't tell you whether the relationship is increasing or decreasing."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a simple regression, the coefficient of determination is 0.64 and the slope of the regression line is negative. What is the correlation coefficient $r$?",
+          "choices": [
+            "0.8",
+            "-0.64",
+            "-0.8",
+            "0.64"
+          ],
+          "answer": "-0.8",
+          "why": "From $r^2=0.64$, $|r|=0.8$, and the slope is negative, so $r=-0.8$."
+        }
+      },
+      {
+        "heading": "Can the slope be explained by chance? The t-value",
+        "paragraphs": [
+          "Even if fertilizer really has nothing to do with growth, a slope of 2 could come up by chance. So we assume the data are generated as \"the line $\\beta_0+\\beta_1x$ + independent normally distributed error\" and investigate whether the true slope $\\beta_1$ is 0. First, we estimate the error variance from the residuals as $\\hat{\\sigma}^2=\\frac{S_E}{n-2}=\\frac{10}{3}$.",
+          "The standard error of the slope is $\\sqrt{\\frac{\\hat{\\sigma}^2}{\\sum(x_i-\\bar{x})^2}}=\\sqrt{\\frac{10/3}{10}}\\approx0.577$, and the slope divided by this, $t=\\frac{2}{\\sqrt{1/3}}=2\\sqrt{3}\\approx3.46$, is the $t$-value. If $H_0:\\beta_1=0$ is true, $t$ follows the $t$-distribution with $n-2=3$ degrees of freedom, and the two-sided 5% cutoff is 3.182. Since $3.46>3.182$, a two-sided test at the 5% significance level rejects $H_0$, and we conclude the slope is not 0.",
+          "The numerator of the $t$-value is the slope itself, and the denominator is the size of the slope's variability. The more data there are, and the more widely $x$ is spread out, the smaller the denominator, so the same slope gives a larger $t$-value."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a simple regression on $n=12$ data points, the $t$-value of the slope is 2.5. What is the result of a two-sided test of $H_0:\\beta_1=0$ at the 5% significance level? (The upper 2.5% point of the $t$-distribution with 10 degrees of freedom is 2.228.)",
+          "choices": [
+            "Reject H0",
+            "Do not reject H0"
+          ],
+          "answer": "Reject H0",
+          "why": "There are $12-2=10$ degrees of freedom, and $|t|=2.5>2.228$, so we reject."
+        }
+      },
+      {
+        "heading": "Check from the pattern of residuals whether a line is appropriate",
+        "paragraphs": [
+          "$R^2$ and the $t$-value are numbers that assume the data are scattered randomly around a line. So we check by drawing a residual plot, with $x$ (or the predicted value) on the horizontal axis and the residuals on the vertical axis.",
+          "If the residuals are scattered around 0 with no pattern, the straight-line model seems to have no major problem. If the residuals line up in a U shape or an arch, that is a sign that a line is being fitted to a curved relationship. If the spread of the residuals widens as $x$ gets larger, the assumption that the error variance is constant has broken down.",
+          "The residuals in the fertilizer example, $1,\\ -2,\\ 0,\\ 2,\\ -1$, mix positive and negative values and show no particular shape. However, there are only 5 points, so we should be cautious in judging whether there is a pattern."
+        ],
+        "figures": [
+          {
+            "caption": "An example of a residual plot. The horizontal axis is $x$ and the vertical axis is the residual. The residuals form a U shape, positive at both ends and negative in the middle, a sign that a line is being fitted to a curved relationship.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  7
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0",
+                  "label": "y = 0",
+                  "labelAt": 6.5
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 2,
+                  "y": -0.4
+                },
+                {
+                  "x": 3,
+                  "y": -1.6
+                },
+                {
+                  "x": 4,
+                  "y": -1.6
+                },
+                {
+                  "x": 5,
+                  "y": -0.4
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Arranged in order of $x$, the residuals from a regression line form a U shape, positive at both ends and negative in the middle. What can you conclude?",
+          "choices": [
+            "The relationship is curved, and a line doesn't fit",
+            "The coefficient of determination must be 1",
+            "The t-value of the slope must be 0"
+          ],
+          "answer": "The relationship is curved, and a line doesn't fit",
+          "why": "A regular pattern in the residuals is a sign that some curvature remains that a line can't explain. Consider adding an $x^2$ term, transforming a variable, and so on."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Regression line and residuals",
+        "fold": null,
+        "paragraphs": [
+          "The predicted values and residuals from earlier are precisely the following. To the data $(x_i,\\ y_i)$ ($i=1,\\ \\ldots,\\ n$, with $x$ variance $s_x^2>0$), fit the line $\\hat{y}=a+bx$ that minimizes the sum of squared residuals. $s_{xy}$ is the covariance, and $s_x^2$ is the variance of $x$ computed by dividing by $n$."
+        ],
+        "formulas": [
+          "b=\\frac{s_{xy}}{s_x^2},\\quad a=\\bar{y}-b\\bar{x}",
+          "\\hat{y}_i=a+bx_i,\\quad e_i=y_i-\\hat{y}_i",
+          "\\sum_{i=1}^{n}e_i=0,\\quad \\sum_{i=1}^{n}x_ie_i=0"
+        ],
+        "after": [
+          "The two formulas at the bottom are exactly the conditions obtained by differentiating the sum of squared residuals with respect to $a$ and $b$ and setting the results to 0 (the normal equations).",
+          "Common mistake: the residual is \"actual value − predicted value.\" Subtracting the other way flips the sign, which reverses your reading of whether the actual value was above or below the prediction."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Decomposition of variation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the part explained and the part left over\" are precisely the following three sums of squares. For a line with an intercept found by least squares, $S_T=S_R+S_E$ holds."
+        ],
+        "formulas": [
+          "S_T=\\sum_{i=1}^{n}(y_i-\\bar{y})^2,\\quad S_R=\\sum_{i=1}^{n}(\\hat{y}_i-\\bar{y})^2,\\quad S_E=\\sum_{i=1}^{n}e_i^2",
+          "S_T=S_R+S_E"
+        ],
+        "after": [
+          "Derivation: squaring $y_i-\\bar{y}=(\\hat{y}_i-\\bar{y})+e_i$ and adding, the cross term is $2\\sum(\\hat{y}_i-\\bar{y})e_i=2\\sum(a-\\bar{y}+bx_i)e_i=2(a-\\bar{y})\\sum e_i+2b\\sum x_ie_i=0$. So $S_T=S_R+S_E$.",
+          "The names differ from book to book: $S_T$ may be called the total sum of squares, $S_R$ the regression sum of squares, and $S_E$ the residual sum of squares, or they may be written SST, SSR, and SSE."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Coefficient of determination",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the proportion explained\" is precisely the following coefficient of determination ($S_T>0$). In simple regression it equals the square of the correlation coefficient $r$."
+        ],
+        "formulas": [
+          "R^2=\\frac{S_R}{S_T}=1-\\frac{S_E}{S_T}\\quad(0\\le R^2\\le1)",
+          "R^2=r^2\\quad(\\text{simple regression})"
+        ],
+        "after": [
+          "Derivation: since $\\hat{y}_i-\\bar{y}=b(x_i-\\bar{x})$, $S_R=b^2\\sum(x_i-\\bar{x})^2=\\frac{\\left(\\sum(x_i-\\bar{x})(y_i-\\bar{y})\\right)^2}{\\sum(x_i-\\bar{x})^2}$. Dividing this by $S_T$ gives the square of the correlation coefficient.",
+          "Common mistake: even a large $R^2$ doesn't show that $x$ causes $y$. Also, $R^2$ doesn't guarantee that predictions are accurate outside the range of $x$ in the data."
+        ],
+        "back": true
+      },
+      {
+        "heading": "t-test for the regression coefficient",
+        "fold": null,
+        "paragraphs": [
+          "The $t$-value from earlier is, precisely, a test statistic under the following model: $y_i=\\beta_0+\\beta_1x_i+\\varepsilon_i$, where the errors $\\varepsilon_i$ are independent and follow $N(0,\\ \\sigma^2)$, and the $x_i$ are treated as fixed values. $\\sigma^2$ is estimated from the residuals, and $n\\ge3$."
+        ],
+        "formulas": [
+          "\\hat{\\sigma}^2=\\frac{S_E}{n-2},\\quad \\mathrm{SE}(b)=\\frac{\\hat{\\sigma}}{\\sqrt{\\sum_{i=1}^{n}(x_i-\\bar{x})^2}}",
+          "t=\\frac{b}{\\mathrm{SE}(b)}"
+        ],
+        "after": [
+          "When $H_0:\\beta_1=0$ is true, $t$ follows the $t$-distribution with $n-2$ degrees of freedom. In a two-sided test with $H_1:\\beta_1\\ne0$, reject $H_0$ when $|t|>t_{\\alpha/2}(n-2)$, that is, when $p<\\alpha$ ($t_{\\alpha/2}(n-2)$ is the upper $\\frac{\\alpha}{2}$ point of the $t$-distribution with $n-2$ degrees of freedom). The degrees of freedom are $n-2$ because two quantities, the intercept and the slope, were estimated.",
+          "Common mistake: \"significant\" means the slope is probably not 0; it does not mean the slope is large or the fit is good. Also, not rejecting does not show that $\\beta_1=0$.",
+          "These assumptions (a linear relationship, independent errors, constant variance, a normal distribution) are checked with tools such as residual plots. If the assumptions break down badly, the $p$-value of the $t$-value can't be trusted."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Adjusted coefficient of determination and the F-test",
+        "fold": "advanced",
+        "paragraphs": [
+          "Going further: adding explanatory variables never increases $S_E$, even when the variables are useless, so $R^2$ never goes down. So we use the adjusted coefficient of determination, which adjusts for the number of explanatory variables $p$. Also, in simple regression, the square of the slope's $t$-value equals the analysis-of-variance $F$-value $\\frac{S_R/1}{S_E/(n-2)}$."
+        ],
+        "formulas": [
+          "\\bar{R}^2=1-\\frac{S_E/(n-p-1)}{S_T/(n-1)}",
+          "t^2=F=\\frac{S_R}{S_E/(n-2)}\\quad(\\text{simple regression})"
+        ],
+        "after": [
+          "In the fertilizer example ($n=5$, $p=1$), $\\bar{R}^2=1-\\frac{10/3}{50/4}\\approx0.733$, which is smaller than $R^2=0.8$. Also, $F=\\frac{40}{10/3}=12$, which equals the square of $t=2\\sqrt{3}$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For the 4 data pairs $(1,\\ 5)$, $(2,\\ 10)$, $(3,\\ 11)$, $(4,\\ 18)$, find the regression line and the coefficient of determination $R^2$.",
+        "steps": [
+          "$\\bar{x}=2.5$ and $\\bar{y}=11$. Since $\\sum(x_i-\\bar{x})^2=5$ and $\\sum(x_i-\\bar{x})(y_i-\\bar{y})=20$, the slope is $b=\\frac{20}{5}=4$ and the intercept is $a=11-4\\times2.5=1$.",
+          "The predicted values are 5, 9, 13, 17, the residuals are $0,\\ 1,\\ -2,\\ 1$, and $S_E=6$.",
+          "$S_T=36+1+0+49=86$, so $S_R=86-6=80$.",
+          "$R^2=\\frac{80}{86}=\\frac{40}{43}\\approx0.930$."
+        ],
+        "answer": "The regression line is $\\hat{y}=1+4x$, and the coefficient of determination is $\\frac{40}{43}\\approx0.930$."
+      },
+      {
+        "prompt": "Fitting the regression line $\\hat{y}=1+4x$ to the 4 data pairs $(1,\\ 5)$, $(2,\\ 10)$, $(3,\\ 11)$, $(4,\\ 18)$ gives a sum of squared residuals $S_E=6$, and $\\sum(x_i-\\bar{x})^2=5$. Consider the model $y_i=\\beta_0+\\beta_1x_i+\\varepsilon_i$ (errors independent and $N(0,\\ \\sigma^2)$). Test $H_0:\\beta_1=0$ against $H_1:\\beta_1\\ne0$ at the 5% significance level. (The upper 2.5% point of the $t$-distribution with 2 degrees of freedom is 4.303.)",
+        "steps": [
+          "$\\hat{\\sigma}^2=\\frac{S_E}{n-2}=\\frac{6}{2}=3$.",
+          "$\\mathrm{SE}(b)=\\sqrt{\\frac{3}{5}}\\approx0.775$, so $t=\\frac{4}{\\sqrt{3/5}}\\approx5.164$.",
+          "In a two-sided test, $|t|\\approx5.164>4.303$, so we reject $H_0$ and conclude that the slope is not 0."
+        ],
+        "answer": "$t\\approx5.164$, so a two-sided test at the 5% significance level rejects $H_0:\\beta_1=0$."
+      },
+      {
+        "prompt": "In a simple regression, the correlation coefficient of $x$ and $y$ is $r=-0.6$, and the total variation of $y$ is $S_T=200$. Find the coefficient of determination and the residual variation $S_E$.",
+        "steps": [
+          "It is a simple regression, so $R^2=r^2=(-0.6)^2=0.36$.",
+          "$S_R=R^2S_T=0.36\\times200=72$.",
+          "$S_E=S_T-S_R=200-72=128$."
+        ],
+        "answer": "$R^2=0.36$ and $S_E=128$."
+      }
+    ],
+    "summary": [
+      "The residual is $e_i=y_i-\\hat{y}_i$, and for a regression line found by least squares, the total variation splits as $S_T=S_R+S_E$ (explained variation + residual variation).",
+      "The coefficient of determination $R^2=\\frac{S_R}{S_T}=1-\\frac{S_E}{S_T}$ is the proportion of the variation in $y$ explained by the regression; in simple regression it equals the square of the correlation coefficient.",
+      "When the errors are independent and follow $N(0,\\ \\sigma^2)$, the $t$-value of the slope, $\\frac{b}{\\mathrm{SE}(b)}$, follows the $t$-distribution with $n-2$ degrees of freedom under $H_0:\\beta_1=0$; in a two-sided test, reject when $|t|$ exceeds the cutoff (when $p<\\alpha$)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-models/anova": {
+    "hook": {
+      "title": "Seedlings grown under 3 kinds of LED. Is the difference in growth due to chance?",
+      "lead": [
+        "Seedlings were grown under 3 kinds of LED light, A, B, and C, 3 seedlings each, and their growth in one week (mm) was measured: A was 4, 5, 6; B was 4, 8, 9; C was 10, 12, 14. The means are 5, 7, and 12 mm, so C seems to grow well.",
+        "But even seedlings under the same light vary in growth. Are the differences in the means just the size that this variation could produce by chance? The method for comparing the means of 3 or more groups all at once is one-way analysis of variance. It splits the total variation into \"between groups\" and \"within groups\" and decides using their ratio $F$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Why we don't repeat t-tests on 2 groups at a time",
+        "paragraphs": [
+          "Comparing 3 groups two at a time means 3 tests: A and B, A and C, B and C. Even if each test uses a 5% significance level, the probability of rejecting at least once when there is really no difference anywhere is larger than 5%.",
+          "If we assume the 3 tests are independent, it is $1-0.95^3\\approx0.143$, or about 14% (the actual tests are not independent of each other, so this is a rough guide). So analysis of variance tests the single null hypothesis \"all the group means are equal\" in one test.",
+          "The condition we want to compare (here, the kind of light) is called a factor, and A, B, and C within it are called levels. There is one factor, so it is \"one-way.\" With two factors, such as fertilizer and light, it would be two-way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Comparing every pair among 4 groups, how many tests are there?",
+          "choices": null,
+          "answer": "6",
+          "why": "It is the number of ways to choose 2 groups from 4, so ${}_{4}\\mathrm{C}_{2}=6$ tests."
+        }
+      },
+      {
+        "heading": "Split the total variation into \"between groups\" and \"within groups\"",
+        "paragraphs": [
+          "The mean of all 9 seedlings is 8 mm. The sum of squared deviations from the overall mean, $S_T=16+9+4+16+0+1+4+16+36=102$, is the total variation.",
+          "Adding up how far each group mean is from the overall mean, weighted by group size, gives the between-group sum of squares $S_B=3\\times(5-8)^2+3\\times(7-8)^2+3\\times(12-8)^2=78$. Adding up how far each data value is from its own group mean gives the within-group sum of squares, $S_W=2+14+8=24$.",
+          "Then $S_T=S_B+S_W$, that is, $102=78+24$. The larger the differences between groups, the larger $S_B$; the larger the variation within each group, the larger $S_W$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In an analysis of variance, the total sum of squares is $S_T=75$ and the between-group sum of squares is $S_B=27$. What is the within-group sum of squares $S_W$?",
+          "choices": null,
+          "answer": "48",
+          "why": "Since $S_T=S_B+S_W$, $S_W=75-27=48$."
+        }
+      },
+      {
+        "heading": "Divide by the degrees of freedom to get mean squares",
+        "paragraphs": [
+          "Sums of squares grow as more data are added, so they can't be compared as is. So we divide by the degrees of freedom. With $k$ groups and $N$ data values in all, the between-group degrees of freedom are $k-1=2$, and the within-group degrees of freedom are $N-k=9-3=6$.",
+          "The between-group mean square is $V_B=\\frac{78}{2}=39$, and the within-group mean square is $V_W=\\frac{24}{6}=4$. $V_W$ is an estimate of the error variance $\\sigma^2$ from the variation within each group.",
+          "The within-group degrees of freedom are 6 because the 9 deviations are subject to 3 conditions, one per group: \"the deviations add up to 0.\" Between groups, the deviations of the 3 group means are subject to one condition, \"the weighted sum is 0,\" giving 2. Together $2+6=8=N-1$, matching the total degrees of freedom."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If 3 groups have sizes 5, 6, and 7, what are the degrees of freedom of the within-group sum of squares?",
+          "choices": null,
+          "answer": "15",
+          "why": "$N=5+6+7=18$ and $k=3$, so $N-k=18-3=15$."
+        }
+      },
+      {
+        "heading": "The F-value is the ratio of \"between groups\" to \"within groups\"",
+        "paragraphs": [
+          "$F=\\frac{V_B}{V_W}=\\frac{39}{4}=9.75$ is called the $F$-value. If all the groups have equal population means, $V_B$ and $V_W$ both estimate the same $\\sigma^2$, so $F$ should tend to be near 1.",
+          "If the population means of the groups differ, the group means spread apart and only $V_B$ grows, so $F$ becomes larger than 1. $F=9.75$ means the variation between groups is about 10 times the variation within groups. The reason a method for comparing population means is called analysis of \"variance\" is that it decides using a ratio of two measures of variation (mean squares) like this.",
+          "For comparison, consider the case where the spread within each group stays the same but the group means are close together: 7.5, 8, and 8.5. Then $S_B=3\\times(0.25+0+0.25)=1.5$ and $V_B=0.75$, so $F=\\frac{0.75}{4}\\approx0.19$, much smaller than 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the between-group mean square is $V_B=21$ and the within-group mean square is $V_W=6$, what is the $F$-value?",
+          "choices": null,
+          "answer": "3.5",
+          "why": "$F=\\frac{21}{6}=3.5$."
+        }
+      },
+      {
+        "heading": "Decide using the upper cutoff of the F-distribution",
+        "paragraphs": [
+          "When the null hypothesis $H_0$, \"the 3 groups all have equal population means,\" is true, $F$ follows the $F$-distribution with $(2,\\ 6)$ degrees of freedom. A larger $F$ indicates a difference, so the rejection region is taken on the right side only. The $F$-distribution takes only values 0 or greater, has a long right tail, and its shape is determined by its two degrees of freedom.",
+          "The upper 5% point of the $F$-distribution with $(2,\\ 6)$ degrees of freedom is about 5.14. Since $F=9.75\\ge5.14$, we reject $H_0$ at the 5% significance level and conclude that \"some group has a different population mean.\" The upper 1% point is about 10.92, so we cannot reject at the 1% significance level (the $p$-value is about 0.013)."
+        ],
+        "figures": [
+          {
+            "caption": "Probability density of the $F$-distribution with $(2,\\ 6)$ degrees of freedom. The region to the right of the dotted line (the upper 5% point, 5.14) is the rejection region, with area 0.05. The seedling example's $F=9.75$ lies inside it.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  12
+                ],
+                "y": [
+                  0,
+                  1.05
+                ]
+              },
+              "curves": [
+                {
+                  "y": "(1 + x/3)^(-4)",
+                  "label": "F(2, 6)",
+                  "labelAt": 1.2
+                },
+                {
+                  "x": "5.143",
+                  "dashed": true,
+                  "label": "x = 5.143"
+                }
+              ],
+              "points": [
+                {
+                  "x": 9.75,
+                  "y": 0.003065097,
+                  "label": "F = 9.75",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the same $(2,\\ 6)$ degrees of freedom, if $F=4.2$, what happens to $H_0$ at the 5% significance level? (The upper 5% point is 5.14.)",
+          "choices": [
+            "Reject",
+            "Do not reject"
+          ],
+          "answer": "Do not reject",
+          "why": "Since $4.2<5.14$, it is not in the rejection region. This doesn't show there is no difference; the conclusion is that we cannot say there is a difference."
+        }
+      },
+      {
+        "heading": "Which groups differ needs a separate procedure",
+        "paragraphs": [
+          "All that rejecting in an analysis of variance tells us is that \"at least one pair of groups has different population means.\" This test alone doesn't tell us whether only C differs or all 3 groups differ.",
+          "To find which pairs differ, we use multiple comparisons. In the simplest, the Bonferroni method, when comparing 3 pairs, each pair is tested at a lowered significance level of $\\frac{0.05}{3}$, keeping the overall probability of a wrong rejection at 5% or less. However, because the standard for each pair is stricter, the ability to detect differences that really exist (power) goes down."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using the Bonferroni method, all 6 pairs among 4 groups are compared while keeping the overall significance level at 5%. What is the significance level for each pair?",
+          "choices": [
+            "$\\frac{0.05}{4}$",
+            "$\\frac{0.05}{6}$",
+            "$0.05\\times6$"
+          ],
+          "answer": "$\\frac{0.05}{6}$",
+          "why": "Divide by the number of pairs compared, 6: $\\frac{0.05}{6}\\approx0.0083$. You do not divide by the number of groups, 4."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The one-way model and hypotheses",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"comparing group means all at once\" is precisely a test under the following model. Let $y_{ij}$ ($i=1,\\ \\ldots,\\ n_j$) be the $i$-th data value in group $j$ ($j=1,\\ \\ldots,\\ k$, $k\\ge2$), and let $N=n_1+\\cdots+n_k$."
+        ],
+        "formulas": [
+          "y_{ij}=\\mu_j+\\varepsilon_{ij},\\quad \\varepsilon_{ij}\\ \\text{independent and}\\ N(0,\\ \\sigma^2)",
+          "H_0:\\mu_1=\\mu_2=\\cdots=\\mu_k,\\quad H_1:\\text{at least one pair of}\\ \\mu_j\\ \\text{differ}"
+        ],
+        "after": [
+          "There are three assumptions: the data are independent of each other, the data in each group follow a normal distribution, and every group has the same variance $\\sigma^2$ (equal variances). If equal variances break down badly, especially when the group sizes are unequal, the test results become unreliable.",
+          "Common mistake: the alternative hypothesis is not \"all the groups differ from each other\" but \"at least one pair differs.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Decomposition of the sum of squares",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"between groups\" and \"within groups\" are precisely the following sums of squares. Let $\\bar{y}_j$ be the mean of group $j$ and $\\bar{y}$ the overall mean."
+        ],
+        "formulas": [
+          "S_T=\\sum_{j=1}^{k}\\sum_{i=1}^{n_j}(y_{ij}-\\bar{y})^2,\\quad S_B=\\sum_{j=1}^{k}n_j(\\bar{y}_j-\\bar{y})^2,\\quad S_W=\\sum_{j=1}^{k}\\sum_{i=1}^{n_j}(y_{ij}-\\bar{y}_j)^2",
+          "S_T=S_B+S_W"
+        ],
+        "after": [
+          "Derivation: square $y_{ij}-\\bar{y}=(\\bar{y}_j-\\bar{y})+(y_{ij}-\\bar{y}_j)$ and add. The cross term is $2\\sum_{j}(\\bar{y}_j-\\bar{y})\\sum_{i}(y_{ij}-\\bar{y}_j)$, and the sum of deviations from the group mean, $\\sum_{i}(y_{ij}-\\bar{y}_j)$, is 0, so it vanishes.",
+          "Common mistake: in $S_B$, multiply each squared deviation of a group mean by the group size $n_j$. Just adding the squared deviations of the group means would not match $S_T$, which is a sum over individual data values."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Degrees of freedom, mean squares, and the F-test",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"divide by the degrees of freedom and take the ratio\" is precisely the following ($N>k$, $S_W>0$). When $H_0$ is true and the assumptions are met, $F$ follows the $F$-distribution with $(k-1,\\ N-k)$ degrees of freedom."
+        ],
+        "formulas": [
+          "V_B=\\frac{S_B}{k-1},\\quad V_W=\\frac{S_W}{N-k},\\quad F=\\frac{V_B}{V_W}",
+          "\\text{reject}\\ H_0\\ \\text{when}\\ F\\ge F_{\\alpha}(k-1,\\ N-k)"
+        ],
+        "after": [
+          "$F_{\\alpha}(k-1,\\ N-k)$ is the upper $100\\alpha$% point of the $F$-distribution. The rejection region is one-sided, on the upper side only; equivalently, reject when the $p$-value (the probability under $H_0$ of an $F$ at least as large as the observed one) is smaller than $\\alpha$ (the probability that $F$ lands exactly on the cutoff is 0, so whether the rejection region includes the equality doesn't change the conclusion).",
+          "The results are summarized in an analysis of variance table, which lists the sum of squares, degrees of freedom, mean square, and $F$-value in rows for the factor (between groups), the error (within groups), and the total. In the seedling example, between groups is 78, 2, 39, 9.75; within groups is 24, 6, 4; and the total is 102, 8."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why a large F means there is a difference",
+        "fold": "derivation",
+        "paragraphs": [
+          "Under the assumptions, the expected values of the two mean squares are as follows. $\\bar{\\mu}=\\frac{1}{N}\\sum_{j}n_j\\mu_j$ is the mean of the population means weighted by group size."
+        ],
+        "formulas": [
+          "E(V_W)=\\sigma^2,\\quad E(V_B)=\\sigma^2+\\frac{1}{k-1}\\sum_{j=1}^{k}n_j(\\mu_j-\\bar{\\mu})^2"
+        ],
+        "after": [
+          "If $H_0$ is true, the sum on the right side is 0, and both estimate $\\sigma^2$. Only when the population means differ does the expected value of $V_B$ get larger, so only the large side of $F$ is used as the rejection region."
+        ]
+      },
+      {
+        "heading": "Relationship to the t-test for 2 groups, and multiple comparisons",
+        "fold": "advanced",
+        "paragraphs": [
+          "Going further: when there are two groups ($k=2$), the $F$-value of the analysis of variance equals the square of the $t$-value of the two-sample $t$-test that assumes equal variances. The upper 5% point of the $F$-distribution with $(1,\\ N-2)$ degrees of freedom is the square of the upper 2.5% point of the $t$-distribution with $N-2$ degrees of freedom, so the decision is the same as a two-sided $t$-test."
+        ],
+        "formulas": [
+          "F=t^2\\quad(k=2)"
+        ],
+        "after": [
+          "For multiple comparisons, used after rejecting in an analysis of variance to find which pairs differ, besides the Bonferroni method there are others such as Tukey's method, which compares all pairs. Every method is a device to keep the overall probability of an error from growing because a test is repeated many times."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Five kinds of study materials are each used by 4 students (20 students in all), and their test scores are compared. The between-group sum of squares is 48 and the within-group sum of squares is 60. Decide at the 5% significance level whether there is a difference in mean scores between the materials. (The upper 5% point of the $F$-distribution with $(4,\\ 15)$ degrees of freedom is 3.06.)",
+        "steps": [
+          "The degrees of freedom are $5-1=4$ between groups and $20-5=15$ within groups.",
+          "$V_B=\\frac{48}{4}=12$ and $V_W=\\frac{60}{15}=4$, so $F=\\frac{12}{4}=3$.",
+          "Since $F=3<3.06$, $H_0$ (the 5 population means are all equal) cannot be rejected at the 5% significance level. We cannot say there is a difference."
+        ],
+        "answer": "$F=3$, which is smaller than the upper 5% point 3.06, so we cannot say there is a difference."
+      },
+      {
+        "prompt": "Customer waiting times were measured at 3 stores. There are 6, 8, and 6 data values (20 in all), the total sum of squares is 146, and the between-group sum of squares is 44. Find the $F$-value and decide at the 5% significance level. (The upper 5% point of the $F$-distribution with $(2,\\ 17)$ degrees of freedom is 3.59.)",
+        "steps": [
+          "$S_W=S_T-S_B=146-44=102$.",
+          "The degrees of freedom are $3-1=2$ between groups and $20-3=17$ within groups, so $V_B=\\frac{44}{2}=22$ and $V_W=\\frac{102}{17}=6$.",
+          "$F=\\frac{22}{6}=\\frac{11}{3}\\approx3.667$, and since $3.667\\ge3.59$, we reject $H_0$ and conclude that some store has a different mean waiting time."
+        ],
+        "answer": "$F=\\frac{11}{3}\\approx3.667$, so we reject $H_0$ at the 5% significance level."
+      },
+      {
+        "prompt": "In a one-way analysis of variance with 7 data values in each of 4 groups, the within-group mean square is $V_W=5$ and the $F$-value is 4.2. Find the between-group sum of squares, the within-group sum of squares, and the total sum of squares.",
+        "steps": [
+          "$V_B=F\\times V_W=4.2\\times5=21$.",
+          "The between-group degrees of freedom are $4-1=3$, so $S_B=21\\times3=63$.",
+          "There are 28 data values in all, and the within-group degrees of freedom are $28-4=24$, so $S_W=5\\times24=120$.",
+          "$S_T=S_B+S_W=63+120=183$."
+        ],
+        "answer": "$S_B=63$, $S_W=120$, $S_T=183$."
+      }
+    ],
+    "summary": [
+      "One-way analysis of variance assumes independence, normal distributions, and equal variances; it tests $H_0$, \"all the groups have equal population means,\" in a single test, splitting the total sum of squares as $S_T=S_B+S_W$ (between groups + within groups).",
+      "The ratio $F=\\frac{V_B}{V_W}$ of $V_B=\\frac{S_B}{k-1}$ and $V_W=\\frac{S_W}{N-k}$ follows the $F$-distribution with $(k-1,\\ N-k)$ degrees of freedom under $H_0$; reject if it is at or above the upper $100\\alpha$% point (one-sided, upper side only).",
+      "Rejecting only tells us that \"at least one pair of groups differs\"; which pairs differ is investigated with multiple comparisons."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-models/study-design": {
+    "hook": {
+      "title": "A prediction from 2.4 million responses was wrong, and a survey of tens of thousands was right",
+      "lead": [
+        "In the 1936 U.S. presidential election, a magazine mailed ballots to its own readers and to lists of telephone and car owners, and from about 2.4 million responses predicted that \"the incumbent, Roosevelt, will lose.\" In fact Roosevelt won in a landslide, and an opinion poll that selected and surveyed far fewer people called the winner correctly.",
+        "At the time, people who owned telephones or cars were relatively well-off, and whether to send a response back was up to each person. How you choose and how you compare matter more to the conclusion than the amount of data. In this lesson we learn how to choose samples that avoid bias (random sampling, systematic sampling, stratified sampling, cluster sampling, multistage sampling) and how to design experiments that test cause and effect (Fisher's three principles)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Bias from how you choose doesn't disappear with more people",
+        "paragraphs": [
+          "The whole group you want to study is called the population, and the part you actually study is called the sample. If the way of choosing is biased, for example because some people aren't on the list or because people decide for themselves whether to respond, the sample mean is shifted away from the population mean in a consistent direction. This shift is called bias.",
+          "Random variation (sampling error) gets smaller as you increase the number of people. But bias comes from the way of choosing itself, so increasing the number of people with the same way of choosing doesn't make it smaller. The 2.4 million responses only gave a precise picture of a biased population."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you make the sample 10 times as large with the same way of choosing, what happens to the bias from the way of choosing?",
+          "choices": [
+            "It becomes one-tenth",
+            "It stays the same",
+            "It becomes about one-third"
+          ],
+          "answer": "It stays the same",
+          "why": "What gets smaller with more people is the random variation (sampling error); the standard error becomes about $\\frac{1}{\\sqrt{10}}$ times as large. The bias from the way of choosing remains."
+        }
+      },
+      {
+        "heading": "Choosing by lottery: simple random sampling and systematic sampling",
+        "paragraphs": [
+          "The basic way to avoid bias is to make every combination of $n$ people from the population equally likely to be chosen; this is called simple random sampling. Every person has the same probability $\\frac{n}{N}$ of being chosen, so the expected value of the sample mean equals the population mean. To do this, you need a list of everyone (a sampling frame).",
+          "If the number of people on the list, $N$, is $k$ times $n$, another method is to choose a starting position from the first $k$ people by lottery and then select every $k$-th number from there. This is called systematic sampling, and $k$ is called the sampling interval. It takes little effort, but if the list has a cycle every $k$ people (for example, choosing with a sampling interval of 10 from a list where a group leader appears every 10 people), then depending on the starting position you may get a sample of all group leaders or one with no group leaders at all."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 30 people from a list of 600 by systematic sampling. What is the sampling interval $k$?",
+          "choices": null,
+          "answer": "20",
+          "why": "$k=\\frac{600}{30}=20$: choose the starting position from numbers 1 to 20 by lottery, then select every 20th number."
+        }
+      },
+      {
+        "heading": "Split into groups and choose in proportion to their size: stratified sampling",
+        "paragraphs": [
+          "When you know that the value being studied differs a lot between groups, you divide the population into those groups (strata) and choose randomly from every stratum. This is called stratified sampling. With proportional allocation, which assigns the sample in proportion to stratum size, the number chosen from stratum $h$ is $n\\times\\frac{N_h}{N}$.",
+          "With simple random sampling, you might by chance choose mostly first-year students, and the estimate varies accordingly. With stratified sampling, the proportions of each grade are preserved in the sample, so the variation due to differences between grades disappears. In this figure, repeatedly choose 60 people from a population of 1,200 whose mean sleep time differs by grade, and compare how spread out the estimates from the two methods are."
+        ],
+        "demo": {
+          "id": "linear-models/study-design:strata-vs-srs"
+        },
+        "quick": {
+          "q": "A school has 2,000 students, 500 of them first-year students. You choose 80 students by stratified sampling with proportional allocation. How many first-year students do you choose?",
+          "choices": null,
+          "answer": "20",
+          "why": "$80\\times\\frac{500}{2000}=20$ students."
+        }
+      },
+      {
+        "heading": "Choosing by groups: cluster sampling and multistage sampling",
+        "paragraphs": [
+          "Even without a list of everyone, a list of groups such as schools or districts may be available. Choosing groups at random and studying everyone in the chosen groups is called cluster sampling. It saves the effort of making a list and of traveling, but students at the same school tend to give similar answers, so the estimate tends to be less precise than simple random sampling of the same number of people.",
+          "Choosing at random in successive stages, such as choosing municipalities, then schools within them, then students within those, is called multistage sampling. Studying some rather than all of the students at each chosen school spreads the same number of people over more schools, which limits the loss of precision of cluster sampling."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Municipalities are chosen at random from across the country, schools are chosen at random within them, and then students are chosen at random within those schools. What is this sampling method?",
+          "choices": [
+            "Stratified sampling",
+            "Cluster sampling",
+            "Multistage sampling"
+          ],
+          "answer": "Multistage sampling",
+          "why": "It chooses at random in successive stages, so it is multistage sampling. It doesn't study everyone at the final stage, so it isn't cluster sampling."
+        }
+      },
+      {
+        "heading": "Observation alone can't separate cause from effect",
+        "paragraphs": [
+          "A study in which the researcher assigns nothing and studies things as they are is called an observational study. For example, even if we find that \"students who eat breakfast every day get better grades,\" other factors, such as a regular lifestyle or a supportive home environment, may be related to both breakfast and grades. A factor like this, related to both the supposed cause and the outcome and producing an apparent relationship, is called a confounding factor.",
+          "To test a cause, we run an experiment in which the researcher assigns subjects to a group that receives a treatment (such as guidance on eating breakfast), the treatment group, and a group that does not, the control group. If the assignment is decided by lottery, confounding factors such as daily routines and home environment are, on average, spread equally across both groups."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "An observational study found that people who drink more coffee have more lung cancer. Smokers tend to drink more coffee, and smoking causes lung cancer. What is a factor like smoking called?",
+          "choices": [
+            "A confounding factor",
+            "A control group",
+            "Sampling error"
+          ],
+          "answer": "A confounding factor",
+          "why": "Smoking is related to both coffee and lung cancer, which produces an apparent relationship between coffee and lung cancer. This is a confounding factor."
+        }
+      },
+      {
+        "heading": "How to design an experiment: Fisher's three principles",
+        "paragraphs": [
+          "For planning experiments there are guidelines called Fisher's three principles. Replication means applying the same treatment to several experimental units (pots or people) so that the size of random variation (error) can be estimated. Randomization means deciding which unit gets which treatment by lottery or similar means, so that the assignment isn't skewed by the units' characteristics.",
+          "Local control (blocking) means dividing the units into groups of similar units according to conditions likely to affect the results, such as sunlight, and comparing the treatments within each group. This removes the variation due to differences in conditions from the comparison.",
+          "A technique often used alongside them is the double-blind method, in which neither the people receiving the treatment nor the people measuring know who received which treatment. It is an important technique for preventing effects of expectations, but it is not one of the three principles."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In an experiment where fertilizer A and fertilizer B are each used on only 1 pot, which of the three principles is missing?",
+          "choices": [
+            "Randomization",
+            "Replication",
+            "Local control"
+          ],
+          "answer": "Replication",
+          "why": "With 1 pot each, you can't tell whether a difference in growth is due to the fertilizer or to chance variation between pots. You need replication, applying the same treatment to several pots."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Population, sample, and bias",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"bias from how you choose\" is distinguished precisely as follows. When a value such as the population mean is estimated by a value calculated from the sample (an estimator), the difference between the expected value of the estimator and the true value is called the bias. An estimator with bias 0 is called unbiased.",
+          "Estimation error includes sampling error, which comes from studying only part of the population, and nonsampling error, which comes from other causes. Some people being missing from the list (coverage), nonrespondents differing from respondents (nonresponse), and answers changing with how a question is asked (measurement) are nonsampling errors, and they don't decrease with a larger sample."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simple random sampling and systematic sampling",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"choosing by lottery\" is precisely the following. When choosing $n$ people without replacement from a population of size $N$, simple random sampling is the method in which each of the ${}_{N}\\mathrm{C}_{n}$ combinations is chosen with the same probability $\\frac{1}{{}_{N}\\mathrm{C}_{n}}$. Each person's probability of being in the sample is $\\frac{n}{N}$, and the sample mean is an unbiased estimator of the population mean.",
+          "Systematic sampling, when $N=kn$ ($k$ a positive integer), chooses a starting position $r$ from numbers 1 to $k$ with equal probability and then selects the people with the following numbers."
+        ],
+        "formulas": [
+          "r,\\ r+k,\\ r+2k,\\ \\ldots,\\ r+(n-1)k"
+        ],
+        "after": [
+          "Common mistake: in systematic sampling only the starting position is chosen by lottery; everything after it is determined automatically. If the order of the list has a cycle that lines up with the sampling interval $k$, then depending on the starting position the sample may consist entirely of group leaders or include none. Averaged over all lottery outcomes for the starting position there is no bias, but the estimate varies a great deal from one sample to the next."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Stratified sampling and proportional allocation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"assigning in proportion to stratum size\" is precisely the following proportional allocation. Divide the population into non-overlapping strata $h=1,\\ \\ldots,\\ H$; let $N_h$ be the size of stratum $h$, $n_h$ the number chosen at random from stratum $h$, and $\\bar{x}_h$ the sample mean of stratum $h$."
+        ],
+        "formulas": [
+          "n_h=n\\times\\frac{N_h}{N}",
+          "\\hat{\\mu}=\\sum_{h=1}^{H}\\frac{N_h}{N}\\,\\bar{x}_h"
+        ],
+        "after": [
+          "The population mean is estimated by the second formula, which weights each stratum's sample mean by the stratum's share of the population, $\\frac{N_h}{N}$. With proportional allocation, this equals the simple mean of the whole sample. When $n\\times\\frac{N_h}{N}$ is not an integer, give each stratum at least 1 person and adjust to integers so that the total is $n$.",
+          "The more the strata are formed so that values are similar within a stratum and differ greatly between strata, the less variable the estimate is compared with simple random sampling of the same number of people."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cluster sampling and multistage sampling",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"choosing by groups\" is precisely the following. Cluster sampling divides the population into non-overlapping groups (clusters), chooses clusters at random, and studies everyone in the chosen clusters. Multistage sampling, after choosing clusters, adds further stages of random selection within them."
+        ],
+        "after": [
+          "Common mistake: stratified sampling chooses some members from every stratum, while cluster sampling chooses some of the clusters and studies everyone in them. The relationship is reversed: strata give better precision the more similar their members are, and clusters give better precision the more varied their members are (the closer they are to a miniature of the population)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Observational studies, experiments, and confounding",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"observation alone can't separate them\" is organized precisely as follows. A study in which the researcher does not assign the treatment is an observational study; one in which the researcher assigns the treatment is an experiment. A factor that is related to both the treatment and the outcome and distorts how the treatment's effect appears is called a confounding factor.",
+          "In an experiment, if experimental units are randomly assigned to the treatment group and the control group, confounding factors are unbalanced between the groups only to the extent chance allows, so the difference in group means is an unbiased estimate of the treatment's average effect. However, this assumes that the treatment is carried out as assigned, that one unit's treatment doesn't affect another unit's outcome, and that the outcomes of both groups are measured the same way."
+        ],
+        "after": [
+          "Common mistake: increasing the number of people in an observational study does not remove confounding. There are techniques that compare people matched on confounding factors such as age, but factors that weren't measured can't be adjusted for."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Fisher's three principles",
+        "fold": null,
+        "paragraphs": [
+          "The three principles from earlier are precisely the following: replication (applying the same treatment to several experimental units so the size of the error can be estimated), randomization (deciding the assignment of treatments by chance, such as a lottery, to avoid systematic bias), and local control (dividing the units into groups under matched conditions, called blocks, comparing treatments within each block, and removing differences between blocks from the error)."
+        ],
+        "after": [
+          "Data collected following the three principles let us evaluate a treatment's effect with tests such as analysis of variance. Double-blinding and having a control group are important techniques, but they are not the three principles themselves."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Precision of cluster sampling: the design effect",
+        "fold": "advanced",
+        "paragraphs": [
+          "Going further: in cluster sampling that chooses clusters of size $m$ and studies everyone in them, if the similarity of values within the same cluster is expressed by the intraclass correlation $\\rho$, the variance of the sample mean is about the following multiple of that for simple random sampling of the same number of people. This is called the design effect."
+        ],
+        "formulas": [
+          "\\mathrm{deff}\\approx1+(m-1)\\rho"
+        ],
+        "after": [
+          "For example, if 20 schools of 30 students each are chosen and 600 students are studied, with $\\rho=0.05$, then $\\mathrm{deff}\\approx1+29\\times0.05=2.45$. The variance is about 2.45 times as large, and the precision is only that of simple random sampling of about $\\frac{600}{2.45}\\approx245$ people."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A company has 800 employees (320 in sales, 280 in development, 200 in administration), and overtime hours are known to differ a lot between departments. To estimate the company-wide mean overtime by choosing 60 people, give a suitable sampling method and the number to choose from each department.",
+        "steps": [
+          "Values differ a lot by department, so stratified sampling with departments as strata is suitable.",
+          "With proportional allocation: sales $60\\times\\frac{320}{800}=24$ people, development $60\\times\\frac{280}{800}=21$ people, administration $60\\times\\frac{200}{800}=15$ people (60 in total).",
+          "Within each department, choose at random from the list."
+        ],
+        "answer": "Stratified sampling (proportional allocation) with departments as strata: 24 from sales, 21 from development, and 15 from administration."
+      },
+      {
+        "prompt": "You choose 50 people from a list of 1,500 by systematic sampling. The starting position chosen by lottery is number 7. What is the number of the last person chosen?",
+        "steps": [
+          "The sampling interval is $k=\\frac{1500}{50}=30$.",
+          "The numbers chosen are 7, 37, 67, …, and the 50th person is number $7+(50-1)\\times30$.",
+          "$7+49\\times30=1477$."
+        ],
+        "answer": "Number 1477."
+      },
+      {
+        "prompt": "We want to find out whether a new sleep app increases sleep time. Plan 1 lets people who want to use the app use it and compares them with people who didn't. Plan 2 divides participants by 4 age groups and, within each age group, assigns half by lottery to a group that uses the app and the rest to a group that doesn't, then compares them. Which plan is suitable for studying the app's effect, and why?",
+        "steps": [
+          "Plan 1 is an observational study in which the researcher assigns nothing. People who want to use the app may differ in traits related to sleep time, such as already being very interested in sleep, so confounding remains.",
+          "Plan 2 assigns by lottery (randomization), so confounding factors are spread equally across both groups.",
+          "In addition, it divides by age group and compares within each (local control), so differences in sleep time due to age can be removed from the comparison. Each group has several people, so there is replication too."
+        ],
+        "answer": "Plan 2. It avoids confounding through randomization and has both local control, comparing within age-group blocks, and replication across several people."
+      }
+    ],
+    "summary": [
+      "Bias from how you choose doesn't disappear with more people, so samples are chosen using a lottery, as in simple random sampling, systematic sampling, stratified sampling (proportional allocation $n_h=n\\times\\frac{N_h}{N}$), cluster sampling, and multistage sampling.",
+      "Stratified sampling raises precision by removing variation due to differences between strata; cluster sampling saves effort, but tends to lose precision when members of a cluster are similar.",
+      "In observational studies, confounding factors make it hard to conclude cause and effect; experiments that assign treatments are planned following Fisher's three principles (replication, randomization, local control)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

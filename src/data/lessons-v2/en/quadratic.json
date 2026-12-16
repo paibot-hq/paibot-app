@@ -1,0 +1,677 @@
+{
+  "quadratic/factoring": {
+    "hook": {
+      "title": "A flower bed is 3 m longer than it is wide and has an area of 40 m². How wide is it?",
+      "lead": [
+        "If the width is $x$ m, the length is $(x+3)$ m, and the area equation is $x(x+3)=40$. Plugging in $x=5$ gives $5\\times8=40$, so 5 m looks like the answer.",
+        "But guessing can't tell you whether there are other answers. $x(x+3)=40$ is a quadratic equation that can be written $x^2+3x-40=0$, and factoring the left side lets you find every answer. On this page, we'll walk through the steps for solving quadratic equations using the property \"if a product is 0, one of the factors is 0.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If a product is 0, one of the factors is 0",
+        "paragraphs": [
+          "Multiplying two numbers $A,\\ B$ gives 0 only when at least one of $A$ and $B$ is 0. Multiplying two numbers that are both nonzero never gives 0.",
+          "So if $(x-2)(x+5)=0$, then $x-2=0$ or $x+5=0$, and the solutions are $x=2$ and $x=-5$. Plugging either into the original makes the product 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of the equation $(x+1)(x-6)=0$?",
+          "choices": [
+            "$x=1,\\ x=-6$",
+            "$x=-1,\\ x=6$",
+            "$x=1,\\ x=6$"
+          ],
+          "answer": "$x=-1,\\ x=6$",
+          "why": "$x+1=0$ gives $x=-1$, and $x-6=0$ gives $x=6$. The sign of each solution is opposite to the sign of the number in the parentheses."
+        }
+      },
+      {
+        "heading": "Make the right side 0, then factor",
+        "paragraphs": [
+          "As it stands, $x^2=x+12$ is not in product form. Move the terms on the right side to the left to get $x^2-x-12=0$, then factor it as $(x+3)(x-4)=0$ using 3 and $-4$, the two numbers with sum $-1$ and product $-12$.",
+          "Since $x+3=0$ or $x-4=0$, the solutions are $x=-3$ and $x=4$. Go in this order: \"make the right side 0 → factor → set each factor equal to 0.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of the equation $x^2-9x+20=0$?",
+          "choices": [
+            "$x=-4,\\ x=-5$",
+            "$x=-4,\\ x=5$",
+            "$x=4,\\ x=5$"
+          ],
+          "answer": "$x=4,\\ x=5$",
+          "why": "The two numbers with sum $-9$ and product 20 are $-4$ and $-5$, so $(x-4)(x-5)=0$. The solutions are $x=4,\\ x=5$."
+        }
+      },
+      {
+        "heading": "Don't divide by x; factor x out",
+        "paragraphs": [
+          "For $2x^2+6x=0$, factor out the common factor $2x$ to get $2x(x+3)=0$. Since $2x=0$ or $x+3=0$, the solutions are $x=0$ and $x=-3$.",
+          "If you divide both sides by $x$ here to get $2x+6=0$, only $x=-3$ is left. When $x=0$, you would be \"dividing by 0,\" so dividing by a variable makes you lose a solution."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of the equation $x^2=7x$?",
+          "choices": [
+            "$x=7$",
+            "$x=0,\\ x=-7$",
+            "$x=0,\\ x=7$"
+          ],
+          "answer": "$x=0,\\ x=7$",
+          "why": "Moving terms gives $x^2-7x=0$, so $x(x-7)=0$ and $x=0,\\ x=7$. Dividing both sides by $x$ drops $x=0$."
+        }
+      },
+      {
+        "heading": "When there is only one solution",
+        "paragraphs": [
+          "$x^2-14x+49=0$ is a perfect square trinomial, so it is $(x-7)^2=0$. It holds only when $x-7$ inside the parentheses is 0, so there is just one solution, $x=7$.",
+          "When the two factors are the same, there is one solution. Even if you think of it as $(x-7)(x-7)=0$, both factors give the same $x=7$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Solve the equation $x^2+10x+25=0$. $x=$ ?",
+          "choices": null,
+          "answer": "-5",
+          "why": "$x^2+10x+25=(x+5)^2$, so $(x+5)^2=0$, and $x+5=0$ gives just one solution, $x=-5$."
+        }
+      },
+      {
+        "heading": "In word problems, check whether the answer fits the problem",
+        "paragraphs": [
+          "The flower bed from the start gives $x^2+3x-40=0$. Using 8 and $-5$, the two numbers with sum 3 and product $-40$, we get $(x+8)(x-5)=0$, so the solutions are $x=-8$ and $x=5$.",
+          "A width must be positive, so $x=-8$ doesn't fit the problem. The answer is a width of 5 m (and a length of 8 m). The solutions of the equation are not always the answer as they stand, so check them against the conditions of the problem."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The product of two consecutive positive integers is 56. What is the smaller number?",
+          "choices": null,
+          "answer": "7",
+          "why": "If the smaller number is $x$, then $x(x+1)=56$, $x^2+x-56=0$, and $(x+8)(x-7)=0$. $x$ is a positive integer, so $x=-8$ doesn't fit, and $x=7$ (the numbers are 7 and 8)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Quadratic equations and their solutions",
+        "fold": null,
+        "paragraphs": [
+          "An equation like $x^2+3x-40=0$ from earlier, which after moving terms and simplifying takes the form $ax^2+bx+c=0$ ($a,\\ b,\\ c$ constants, $a\\neq0$), is called a quadratic equation in $x$.",
+          "A value of $x$ that makes an equation true is called a solution of the equation, and finding all the solutions is called solving the equation. A quadratic equation can have two solutions, one solution, or none."
+        ],
+        "formulas": [
+          "ax^2+bx+c=0\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "If $a=0$, the $x^2$ term disappears and it becomes a linear equation, so a quadratic equation assumes $a\\neq0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The zero product property",
+        "fold": null,
+        "paragraphs": [
+          "\"If a product is 0, one of the factors is 0\" from earlier is, precisely, the following property. Conversely, if either of $A,\\ B$ is 0, the product $AB$ is 0."
+        ],
+        "formulas": [
+          "AB=0\\ \\Longrightarrow\\ A=0\\ \\text{or}\\ B=0",
+          "(x-p)(x-q)=0\\ \\Longrightarrow\\ x=p\\ \\text{or}\\ x=q"
+        ],
+        "after": [
+          "\"Or\" means at least one of them holds, which includes the case where both are 0. If $p=q$, there is one solution.",
+          "Common mistake: this property can only be used when the right side is 0. Turning $(x-3)(x+1)=5$ into \"$x-3=5$ or $x+1=5$\" is wrong. Expanding gives $x^2-2x-3=5$, moving terms gives $x^2-2x-8=0$, and $(x+2)(x-4)=0$, so the solutions are $x=-2,\\ x=4$.",
+          "Common mistake: giving the solutions of $(x+6)(x-1)=0$ as $x=6,\\ x=-1$ mixes up the signs. $x+6=0$ gives $x=-6$, so the solutions are $x=-6,\\ x=1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for solving by factoring",
+        "fold": null,
+        "paragraphs": [
+          "To sum up the process from earlier: (1) move all terms to the left side so the right side is 0; (2) factor the left side; (3) set each factor equal to 0 and solve. If there is a common factor, factor it out first in step (2).",
+          "The factoring you use is factoring out a common factor, $x^2+(a+b)x+ab=(x+a)(x+b)$, the perfect square trinomial $(x\\pm a)^2$, and the difference of squares $(x+a)(x-a)$."
+        ],
+        "after": [
+          "For $x^2-9=0$, $(x+3)(x-3)=0$, so $x=\\pm3$ (shorthand for $x=3$ and $x=-3$). This is the same result as solving $x^2=9$ by thinking \"which numbers squared give 9.\"",
+          "Common mistake: don't divide both sides by an expression containing $x$. Dividing $3x^2=12x$ by $x$ gives $3x=12$ and only $x=4$, but rewriting it as $3x^2-12x=0$, $3x(x-4)=0$ shows that $x=0$ is also a solution.",
+          "Once you have the solutions, plug them into the original equation to check. For $x^2=x+12$ with $x=-3$, the left side is 9 and the right side is $-3+12=9$, so it holds.",
+          "An equation for which no two integers meet the sum and product conditions (for example, $x^2+x-3=0$) can't be solved this way. In that case, use the method from the topic \"The quadratic formula.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Word problems and checking solutions",
+        "fold": null,
+        "paragraphs": [
+          "As with the flower bed from earlier, in a word problem you (1) let $x$ be what you're looking for, (2) set up a quadratic equation, (3) solve it, and (4) check whether the solutions fit the problem.",
+          "The problem itself sets conditions: lengths, counts, and ages are positive, and numbers of people or objects are integers. Only the solutions of the equation that meet those conditions count as answers."
+        ],
+        "after": [
+          "You are not throwing out a solution that doesn't fit because it was a calculation mistake. It is a correct solution of the equation; it just doesn't apply to the situation in the problem."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the quadratic equation $x^2-3x-28=0$.",
+        "steps": [
+          "The two numbers with sum $-3$ and product $-28$ are 4 and $-7$.",
+          "Factor it as $(x+4)(x-7)=0$.",
+          "$x+4=0$ or $x-7=0$."
+        ],
+        "answer": "$x=-4,\\ x=7$"
+      },
+      {
+        "prompt": "Solve the quadratic equation $x^2+4x=21$.",
+        "steps": [
+          "Move the right side over to get $x^2+4x-21=0$.",
+          "The two numbers with sum 4 and product $-21$ are 7 and $-3$, so $(x+7)(x-3)=0$.",
+          "$x=-7$ or $x=3$. Plugging in $x=3$ gives a left side of $9+12=21$, so it holds."
+        ],
+        "answer": "$x=-7,\\ x=3$"
+      },
+      {
+        "prompt": "Solve the quadratic equation $3x^2+15x=0$.",
+        "steps": [
+          "Factor out the common factor $3x$: $3x(x+5)=0$.",
+          "Since $3x=0$ or $x+5=0$, $x=0$ or $x=-5$.",
+          "Dividing both sides by $x$ would drop $x=0$, so factor it out instead of dividing."
+        ],
+        "answer": "$x=0,\\ x=-5$"
+      }
+    ],
+    "summary": [
+      "If $AB=0$, then $A=0$ or $B=0$. To solve a quadratic equation, make the right side 0, factor the left side, and set each factor equal to 0.",
+      "Dividing both sides by an expression containing $x$ loses the solution $x=0$, so factor it out as a common factor instead. If the equation has the form $(x-p)^2=0$, there is just one solution, $x=p$.",
+      "This property can only be used when the right side is 0. In word problems, check that each solution meets conditions like \"lengths are positive\" and \"counts are integers\" before giving the answer."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "quadratic/formula": {
+    "hook": {
+      "title": "A rectangle that keeps its shape after you cut off a square. How many times its height is its width?",
+      "lead": [
+        "Cut a square with side 1 off a rectangle with height 1 and width $x$ ($x>1$), and a rectangle with height 1 and width $x-1$ is left. Taking the long side of the remaining rectangle to be 1 and the short side $x-1$, it has the same shape as the original (is similar to it) when the ratios of long side to short side are equal: $x:1=1:(x-1)$.",
+        "From this proportion we get $x(x-1)=1$, that is, the quadratic equation $x^2-x-1=0$. But there are no two integers whose sum is $-1$ and whose product is $-1$, so it can't be solved by factoring. On this page, we'll derive the quadratic formula, which solves any quadratic equation once you plug in the coefficients, from the square-root method, and then put it to use. The answer is $x=\\frac{1+\\sqrt5}{2}$ (about 1.618), a ratio known as the golden ratio."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "In the form (  )² = number, square roots solve it",
+        "paragraphs": [
+          "$x^2=7$ asks for \"the numbers whose square is 7,\" so $x=\\sqrt7$ and $x=-\\sqrt7$, written together as $x=\\pm\\sqrt7$.",
+          "$(x+2)^2=5$ works the same way if you treat $x+2$ inside the parentheses as one chunk. Since $x+2=\\pm\\sqrt5$, moving the 2 over gives $x=-2\\pm\\sqrt5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of the equation $(x-1)^2=3$?",
+          "choices": [
+            "$x=-1\\pm\\sqrt3$",
+            "$x=1\\pm\\sqrt3$",
+            "$x=1\\pm3$"
+          ],
+          "answer": "$x=1\\pm\\sqrt3$",
+          "why": "Since $x-1=\\pm\\sqrt3$, moving the $-1$ over gives $x=1\\pm\\sqrt3$."
+        }
+      },
+      {
+        "heading": "Add a constant to turn the left side into a square",
+        "paragraphs": [
+          "As it stands, $x^2+6x+2=0$ is not in squared form. Move the constant term to get $x^2+6x=-2$, then add the square of half the $x$ coefficient, $\\left(\\frac{6}{2}\\right)^2=9$, to both sides: $x^2+6x+9=7$.",
+          "The left side is a perfect square trinomial, so $(x+3)^2=7$, which gives $x+3=\\pm\\sqrt7$ and $x=-3\\pm\\sqrt7$. Building the form $(x+p)^2=q$ like this is called completing the square."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To write $x^2+8x=1$ in the form $(x+p)^2=q$, what number do you add to both sides?",
+          "choices": null,
+          "answer": "16",
+          "why": "It's the square of half the $x$ coefficient 8: $4^2=16$. This gives $(x+4)^2=17$, so $x=-4\\pm\\sqrt{17}$."
+        }
+      },
+      {
+        "heading": "Completing the square in general gives the quadratic formula",
+        "paragraphs": [
+          "Doing the same steps with letter coefficients, on $ax^2+bx+c=0$ ($a\\neq0$), produces an expression that works for any quadratic equation. That is the quadratic formula, $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$ (the derivation is in the precise layer).",
+          "To use it, put the equation in the form $ax^2+bx+c=0$, read off $a,\\ b,\\ c$, and plug them into the formula. Computing $b^2-4ac$ under the radical first cuts down on mistakes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $2x^2+7x+3=0$, what is $b^2-4ac$ under the radical?",
+          "choices": null,
+          "answer": "25",
+          "why": "$a=2,\\ b=7,\\ c=3$, so $7^2-4\\times2\\times3=49-24=25$."
+        }
+      },
+      {
+        "heading": "Read a, b, c with their signs, and plug them in with parentheses",
+        "paragraphs": [
+          "For $x^2+7x+4=0$, $a=1,\\ b=7,\\ c=4$, so $b^2-4ac=49-16=33$ and the solutions are $x=\\frac{-7\\pm\\sqrt{33}}{2}$.",
+          "For $2x^2-3x-4=0$, read $b=-3,\\ c=-4$ with their signs. $-b=3$, $b^2=(-3)^2=9$, and $-4ac=-4\\times2\\times(-4)=+32$, so the number under the radical is 41 and $x=\\frac{3\\pm\\sqrt{41}}{4}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of the equation $x^2-x-4=0$?",
+          "choices": [
+            "$x=\\frac{-1\\pm\\sqrt{17}}{2}$",
+            "$x=\\frac{1\\pm\\sqrt{15}}{2}$",
+            "$x=\\frac{1\\pm\\sqrt{17}}{2}$"
+          ],
+          "answer": "$x=\\frac{1\\pm\\sqrt{17}}{2}$",
+          "why": "$b=-1$, so the numerator has $-b=1$, and the number under the radical is $(-1)^2-4\\times1\\times(-4)=1+16=17$."
+        }
+      },
+      {
+        "heading": "Simplify the radical, then reduce",
+        "paragraphs": [
+          "Solving $x^2-2x-4=0$ with the formula gives $x=\\frac{2\\pm\\sqrt{20}}{2}$. Since $\\sqrt{20}=\\sqrt{4\\times5}=2\\sqrt5$, this becomes $x=\\frac{2\\pm2\\sqrt5}{2}$.",
+          "Every term in the numerator is divisible by 2, so reducing gives $x=1\\pm\\sqrt5$. When you reduce, divide every term in the numerator by the same number."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\frac{6\\pm2\\sqrt3}{4}$ reduced?",
+          "choices": [
+            "$\\frac{3\\pm\\sqrt3}{2}$",
+            "$\\frac{3\\pm2\\sqrt3}{2}$",
+            "$\\frac{6\\pm\\sqrt3}{2}$"
+          ],
+          "answer": "$\\frac{3\\pm\\sqrt3}{2}$",
+          "why": "Divide 6 and $2\\sqrt3$ in the numerator and 4 in the denominator all by 2 to get $\\frac{3\\pm\\sqrt3}{2}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Solving with square roots",
+        "fold": null,
+        "paragraphs": [
+          "\"In the form ( )² = number, square roots solve it\" from earlier means, precisely, the following. When $k\\ge0$, the solutions of $x^2=k$ are $x=\\pm\\sqrt k$ (if $k=0$, there is one solution, $x=0$).",
+          "Treating $x+p$ as one chunk, $(x+p)^2=q$ ($q\\ge0$) is solved the same way. When $q<0$, there are no solutions, because no number has a negative square."
+        ],
+        "formulas": [
+          "x^2=k\\ (k\\ge0)\\ \\Longrightarrow\\ x=\\pm\\sqrt k,\\qquad (x+p)^2=q\\ (q\\ge0)\\ \\Longrightarrow\\ x=-p\\pm\\sqrt q"
+        ],
+        "after": [
+          "Common mistake: dropping the $\\pm$ and answering only $x=\\sqrt k$. Since $(-\\sqrt7)^2=7$, $x^2=7$ has two solutions, $\\sqrt7$ and $-\\sqrt7$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The quadratic formula",
+        "fold": null,
+        "paragraphs": [
+          "\"The result of completing the square in general\" from earlier is the following formula. For the quadratic equation $ax^2+bx+c=0$ ($a\\neq0$) with $b^2-4ac\\ge0$, the solutions are given by this expression."
+        ],
+        "formulas": [
+          "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+        ],
+        "after": [
+          "Derivation: divide both sides by $a$ to get $x^2+\\frac{b}{a}x=-\\frac{c}{a}$, then add $\\left(\\frac{b}{2a}\\right)^2$ to both sides: $\\left(x+\\frac{b}{2a}\\right)^2=\\frac{b^2}{4a^2}-\\frac{c}{a}=\\frac{b^2-4ac}{4a^2}$. If $b^2-4ac\\ge0$, take square roots to get $x+\\frac{b}{2a}=\\pm\\frac{\\sqrt{b^2-4ac}}{2a}$ (the sign of the denominator is absorbed into the $\\pm$), then move $\\frac{b}{2a}$ over to get the formula.",
+          "The formula also works on equations that can be factored. A handy rule: when factoring solves it right away, that's faster; use the formula when no two integers can be found."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Plugging in, and tidying up the answer",
+        "fold": null,
+        "paragraphs": [
+          "To sum up the steps from earlier: (1) move terms so the right side is 0, and read $a,\\ b,\\ c$ with their signs; (2) compute $b^2-4ac$; (3) plug into the formula (put negative numbers in parentheses); (4) make the number under the radical as small a natural number as possible, then reduce."
+        ],
+        "after": [
+          "Common mistake: the sign of $-b$ in the numerator. In $x^2-7x+5=0$, $b=-7$, so $-b=7$ and the solutions are $x=\\frac{7\\pm\\sqrt{29}}{2}$, not $\\frac{-7\\pm\\sqrt{29}}{2}$.",
+          "Common mistake: $-4ac$ when $c$ is negative. In $2x^2-3x-1=0$, $-4\\times2\\times(-1)=+8$, so the number under the radical is $9+8=17$, not $9-8$, and the solutions are $x=\\frac{3\\pm\\sqrt{17}}{4}$.",
+          "Common mistake: when reducing, divide every term in the numerator. The solutions of $x^2+6x+4=0$, $x=\\frac{-6\\pm2\\sqrt5}{2}$, are $x=-3\\pm\\sqrt5$; leaving the $-6$ as is to get $-6\\pm\\sqrt5$ is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number under the radical and the number of solutions",
+        "fold": null,
+        "paragraphs": [
+          "If $b^2-4ac$ under the radical is positive, the $\\pm$ gives two different solutions. If it is 0, then $\\sqrt0=0$ and there is just one solution, $x=-\\frac{b}{2a}$. If it is negative, there are no solutions, because no number has a negative square.",
+          "For example, $9x^2-12x+4=0$ gives $144-144=0$, so the only solution is $x=\\frac{12}{18}=\\frac{2}{3}$ (it can also be written $(3x-2)^2=0$). $x^2+x+1=0$ gives $1-4=-3$, so there are no solutions."
+        ],
+        "after": [
+          "When $a,\\ b,\\ c$ are integers and $b^2-4ac$ is the square of an integer (a perfect square $0,\\ 1,\\ 4,\\ 9,\\ \\dots$), the solutions are numbers without radicals, and the equation can also be solved by factoring. Using the value of $b^2-4ac$ to find the number of solutions is covered in detail in the high school topic \"The discriminant.\""
+        ]
+      },
+      {
+        "heading": "The formula when the x coefficient is even",
+        "fold": "advanced",
+        "paragraphs": [
+          "When $b$ is even and can be written $b=2b'$, $b^2-4ac=4(b'^2-ac)$, so you can take the 2 out of the radical, reduce the numerator and denominator by 2, and use the following form. You don't have to use it in junior high, but it shortens the calculation."
+        ],
+        "formulas": [
+          "ax^2+2b'x+c=0\\ \\Longrightarrow\\ x=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}"
+        ],
+        "after": [
+          "For example, in $3x^2-8x+2=0$, $b'=-4$, so $x=\\frac{4\\pm\\sqrt{16-6}}{3}=\\frac{4\\pm\\sqrt{10}}{3}$. Reducing $\\frac{8\\pm\\sqrt{40}}{6}=\\frac{8\\pm2\\sqrt{10}}{6}$ from the original formula gives the same answer."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the equation from the start, $x^2-x-1=0$, and find the width of the rectangle ($x>1$).",
+        "steps": [
+          "$a=1,\\ b=-1,\\ c=-1$, so $b^2-4ac=1+4=5$.",
+          "$x=\\frac{-(-1)\\pm\\sqrt5}{2\\times1}=\\frac{1\\pm\\sqrt5}{2}$.",
+          "$\\sqrt5$ is about 2.236, so $\\frac{1+\\sqrt5}{2}$ is about 1.618 and $\\frac{1-\\sqrt5}{2}$ is about $-0.618$. The one that fits $x>1$ is the first."
+        ],
+        "answer": "$x=\\frac{1\\pm\\sqrt5}{2}$. The width is $\\frac{1+\\sqrt5}{2}$ (about 1.618)."
+      },
+      {
+        "prompt": "Solve the quadratic equation $3x^2-4x-2=0$.",
+        "steps": [
+          "$a=3,\\ b=-4,\\ c=-2$, so $b^2-4ac=16-4\\times3\\times(-2)=16+24=40$.",
+          "$x=\\frac{4\\pm\\sqrt{40}}{6}$, and $\\sqrt{40}=2\\sqrt{10}$.",
+          "Divide the numerator and denominator of $x=\\frac{4\\pm2\\sqrt{10}}{6}$ by 2 to get $\\frac{2\\pm\\sqrt{10}}{3}$ (about 1.72 and about $-0.39$)."
+        ],
+        "answer": "$x=\\frac{2\\pm\\sqrt{10}}{3}$ (about 1.72 and about $-0.39$)"
+      },
+      {
+        "prompt": "Solve the quadratic equation $2x^2+x-6=0$ using the quadratic formula.",
+        "steps": [
+          "$a=2,\\ b=1,\\ c=-6$, so $b^2-4ac=1+48=49=7^2$.",
+          "$x=\\frac{-1\\pm7}{4}$: with $+$ it is $\\frac{6}{4}=\\frac{3}{2}$, and with $-$ it is $\\frac{-8}{4}=-2$.",
+          "The number under the radical is a perfect square, so factoring as $(2x-3)(x+2)=0$ gives the same solutions."
+        ],
+        "answer": "$x=\\frac{3}{2},\\ x=-2$"
+      }
+    ],
+    "summary": [
+      "An equation in the form $(x+p)^2=q$ ($q\\ge0$) is solved with square roots as $x=-p\\pm\\sqrt q$, and adding a constant to get this form is called completing the square.",
+      "Completing the square on $ax^2+bx+c=0$ ($a\\neq0$) gives the quadratic formula $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$, which solves even equations that can't be factored.",
+      "Read $a,\\ b,\\ c$ with their signs, simplify the radical, then reduce using every term in the numerator. If the number under the radical is negative there are no solutions; if it is 0 there is one solution."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "quadratic/discriminant": {
+    "hook": {
+      "title": "Will a ball thrown straight up reach a height of 20 m? How to tell without solving the equation",
+      "lead": [
+        "If you throw a ball straight up at 20 m per second, ignoring air resistance and taking the acceleration due to gravity as about 10 m/s², its height after $t$ seconds is about $20t-5t^2$ m. Whether it reaches heights of 15 m, 20 m, or 25 m depends on whether quadratic equations like $20t-5t^2=15$ have real solutions.",
+        "Even without solving all the way with the quadratic formula, just looking at the sign of $b^2-4ac$ under the radical tells you whether there are two solutions, one, or none. This $b^2-4ac$ is called the discriminant. On this page, we'll see how to use the discriminant to find the number of real solutions, how it relates to the points where a parabola meets the $x$-axis, and how to find conditions when a coefficient contains a letter."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Look only at what's under the radical in the quadratic formula",
+        "paragraphs": [
+          "The solutions of $ax^2+bx+c=0$ ($a\\neq0$) are $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$. For $3x^2+x-1=0$, the number under the radical is $1^2-4\\times3\\times(-1)=13$, which is positive, so there are two real solutions, $x=\\frac{-1\\pm\\sqrt{13}}{6}$.",
+          "For $x^2+2x+5=0$, the number under the radical is $4-20=-16$, which is negative. No real number squared gives $-16$, so $\\sqrt{-16}$ is not a real number, and this equation has no solutions among the real numbers. The number of solutions is decided by the sign of what's under the radical alone."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $2x^2-x+3=0$, what is $b^2-4ac$ under the radical?",
+          "choices": null,
+          "answer": "-23",
+          "why": "$a=2,\\ b=-1,\\ c=3$, so $(-1)^2-4\\times2\\times3=1-24=-23$. It is negative, so there are no real solutions."
+        }
+      },
+      {
+        "heading": "Positive: two; 0: one (a double root); negative: none",
+        "paragraphs": [
+          "Let $D=b^2-4ac$. If $D>0$, the two choices $\\pm\\sqrt D$ give two different real solutions; if $D<0$, there are no real solutions.",
+          "If $D=0$, $\\pm\\sqrt0$ are both 0, so there is just one solution, $x=-\\frac{b}{2a}$. For example, $9x^2-6x+1=0$ has $D=36-36=0$, and its solution is $x=\\frac{6}{18}=\\frac{1}{3}$. We think of this as two solutions that coincide, as in $(3x-1)^2=0$, and call it a double root."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many real solutions does the equation $4x^2+4x+1=0$ have?",
+          "choices": [
+            "0",
+            "1",
+            "2"
+          ],
+          "answer": "1",
+          "why": "$D=4^2-4\\times4\\times1=16-16=0$, so it is a double root, and there is 1 real solution, $x=-\\frac{4}{8}=-\\frac{1}{2}$."
+        }
+      },
+      {
+        "heading": "Real solutions are where the parabola meets the x-axis",
+        "paragraphs": [
+          "The real solutions of $ax^2+bx+c=0$ are the $x$-coordinates of the points where the parabola $y=ax^2+bx+c$ meets the $x$-axis ($y=0$). If $D>0$ it crosses at two points, if $D=0$ it touches at one point, and if $D<0$ there are no common points.",
+          "For the ball from the start, the times when it reaches a height of $H$ m are the solutions of $t^2-4t+\\frac{H}{5}=0$, obtained by dividing $20t-5t^2=H$ by 5 and moving terms. If you read $k$ in this figure as $\\frac{H}{5}$, then $k=3,\\ 4,\\ 5$ correspond to $H=15,\\ 20,\\ 25$."
+        ],
+        "demo": {
+          "id": "inequality/quadratic:shift:discriminant"
+        },
+        "quick": {
+          "q": "How many points does the graph of $y=x^2+6x+10$ share with the $x$-axis?",
+          "choices": [
+            "0",
+            "1",
+            "2"
+          ],
+          "answer": "0",
+          "why": "$D=36-40=-4<0$, so $x^2+6x+10=0$ has no real solutions, and the graph has no points in common with the $x$-axis (it lies above the $x$-axis)."
+        }
+      },
+      {
+        "heading": "If the x coefficient is even, D/4 makes the calculation lighter",
+        "paragraphs": [
+          "When you can write $b=2b'$, $D=4b'^2-4ac=4(b'^2-ac)$, so compute $\\frac{D}{4}=b'^2-ac$. Dividing by 4 doesn't change the sign, so you can use it as is to decide the number of solutions.",
+          "For $x^2-10x+20=0$, $b'=-5$, and $\\frac{D}{4}=25-20=5>0$, so it has two different real solutions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $3x^2-8x+6=0$, what is $\\frac{D}{4}$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "$b'=-4$, so $\\frac{D}{4}=(-4)^2-3\\times6=16-18=-2$. It is negative, so there are no real solutions."
+        }
+      },
+      {
+        "heading": "If a coefficient has a letter, solve the condition on D",
+        "paragraphs": [
+          "The range of $k$ for which $x^2+2x-k=0$ has two different real solutions is found by solving $\\frac{D}{4}=1^2-1\\times(-k)=1+k>0$: $k>-1$.",
+          "$x^2+6x+2k-1=0$ has a double root when $\\frac{D}{4}=9-(2k-1)=10-2k=0$, that is, when $k=5$, and the double root is $x=-\\frac{6}{2}=-3$ ($x^2+6x+9=(x+3)^2=0$). Depending on the number of solutions asked about, decide whether to use $D>0$, $D=0$, $D<0$, or $D\\ge0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $x^2+10x+3k-2=0$ has a double root, what is $k$?",
+          "choices": null,
+          "answer": "9",
+          "why": "$\\frac{D}{4}=5^2-(3k-2)=27-3k=0$ gives $k=9$. Then $x^2+10x+25=(x+5)^2=0$, and the double root is $x=-5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The discriminant",
+        "fold": null,
+        "paragraphs": [
+          "\"What's under the radical\" from earlier is, precisely, the following expression. For a quadratic equation $ax^2+bx+c=0$ with real $a,\\ b,\\ c$ and $a\\neq0$, $b^2-4ac$ is called its discriminant and is written $D$.",
+          "A solution of an equation that is a real number is called a real solution. The discriminant is an expression for deciding how many real solutions there are without solving the equation."
+        ],
+        "formulas": [
+          "D=b^2-4ac"
+        ],
+        "after": [
+          "When $a=0$, it is no longer a quadratic equation, so the discriminant is not used. When a coefficient contains a letter, also check that the $x^2$ coefficient doesn't become 0 (section 5 of the precise layer on this page).",
+          "Common mistake: read $a,\\ b,\\ c$ only after rearranging so the right side is 0. Looking at $x^2+3=2x$ as is and taking $b=0,\\ c=3$ is wrong; move terms to get $x^2-2x+3=0$, then decide using $\\frac{D}{4}=1-3=-2<0$ (no real solutions)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sign of D and the number of real solutions",
+        "fold": null,
+        "paragraphs": [
+          "The three cases from earlier are, precisely, as follows. When $D\\ge0$, the solutions are given by the quadratic formula $x=\\frac{-b\\pm\\sqrt D}{2a}$, and when $D=0$ this is the double root $x=-\\frac{b}{2a}$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c} D>0 & \\text{two different real solutions}\\\\ \\hline D=0 & \\text{double root}\\ x=-\\dfrac{b}{2a}\\ \\text{(one real solution)}\\\\ \\hline D<0 & \\text{no real solutions}\\end{array}"
+        ],
+        "after": [
+          "\"Has real solutions\" means \"two or one, either is fine,\" so the condition is $D\\ge0$. Writing $D>0$ leaves out the double-root case.",
+          "When $a,\\ b,\\ c$ are integers and $D$ is a perfect square ($0,\\ 1,\\ 4,\\ 9,\\ \\dots$), $\\sqrt D$ is an integer and the solutions can be written as fractions. Such an equation can also be solved by factoring it into a product of linear expressions with integer coefficients.",
+          "Common mistake: $b^2$ when $b$ is negative. In $x^2-5x+7=0$, $b^2=(-5)^2=25$, so $D=25-28=-3$. Taking $b^2$ as $-25$ gives $D=-53$, the wrong value. For an expression like $x^2-5x+1=0$, where actually $D=25-4=21>0$, you would get $-25-4=-29<0$ and even misjudge the number of real solutions.",
+          "Common mistake: $-4ac$ when $c$ is negative. In $2x^2+3x-4=0$, $-4\\times2\\times(-4)=+32$, so $D=9+32=41$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common points of the graph and the x-axis",
+        "fold": null,
+        "paragraphs": [
+          "As the figure earlier showed, the real solutions of the quadratic equation $ax^2+bx+c=0$ are the $x$-coordinates of the points where the parabola $y=ax^2+bx+c$ meets the $x$-axis. So the number of common points is also decided by the sign of $D$.",
+          "Completing the square makes the reason clear. $y=ax^2+bx+c$ can be written in the following form, so the $y$-coordinate of the vertex is $-\\frac{D}{4a}$. If $a>0$ (opening upward), the vertex is below the $x$-axis when $D>0$, exactly on the $x$-axis when $D=0$, and above the $x$-axis when $D<0$, which decides the number of common points accordingly."
+        ],
+        "formulas": [
+          "y=ax^2+bx+c=a\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2-4ac}{4a}=a\\left(x+\\frac{b}{2a}\\right)^2-\\frac{D}{4a}",
+          "D>0\\iff\\text{crosses at two points},\\qquad D=0\\iff\\text{touches at one point},\\qquad D<0\\iff\\text{no common points}"
+        ],
+        "after": [
+          "The same holds when $a<0$ (opening downward). Even if you multiply both sides of the equation by $-1$ to get $-ax^2-bx-c=0$, the discriminant is $(-b)^2-4(-a)(-c)=b^2-4ac$, unchanged.",
+          "If $a>0$ and $D<0$, the graph always lies above the $x$-axis, so $ax^2+bx+c>0$ for every $x$. This viewpoint is used in the topic \"Quadratic inequalities.\""
+        ],
+        "figures": [
+          {
+            "caption": "$y=x^2-2x-3$ has $D=16>0$ and crosses the $x$-axis at two points, $(-1,\\,0)$ and $(3,\\,0)$; $y=x^2-2x+1$ has $D=0$ and touches it at the point $(1,\\,0)$; $y=x^2-2x+3$ has $D=-8<0$ and has no common points.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  4
+                ],
+                "y": [
+                  -5,
+                  12
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 2*x - 3",
+                  "label": "y = x² − 2x − 3"
+                },
+                {
+                  "y": "x^2 - 2*x + 1",
+                  "label": "y = x² − 2x + 1"
+                },
+                {
+                  "y": "x^2 - 2*x + 3",
+                  "label": "y = x² − 2x + 3"
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "(−1, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "(3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the x coefficient is even (D/4)",
+        "fold": null,
+        "paragraphs": [
+          "The $\\frac{D}{4}$ from earlier can be computed as follows when $b=2b'$. $\\frac{D}{4}$ and $D$ have the same sign, so you can use it in place of $D$ to decide."
+        ],
+        "formulas": [
+          "b=2b'\\ \\Longrightarrow\\ \\frac{D}{4}=\\frac{(2b')^2-4ac}{4}=b'^2-ac"
+        ],
+        "after": [
+          "The double root can also be written with $b'$: $x=-\\frac{b}{2a}=-\\frac{b'}{a}$.",
+          "Common mistake: leaving the 4 in, as in $\\frac{D}{4}=b'^2-4ac$. For $x^2-10x+20=0$, getting $25-80=-55$ leads you to decide there are \"no\" real solutions when there are actually two. The correct value is $25-20=5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When a coefficient contains a letter",
+        "fold": null,
+        "paragraphs": [
+          "\"Solve the condition on D\" from earlier follows these steps: (1) write $D$ (or $\\frac{D}{4}$) as an expression in the letter; (2) write the condition that matches the number of solutions asked about, as an inequality or equation; (3) solve it. The conditions are as follows."
+        ],
+        "formulas": [
+          "\\text{two different real solutions}:\\ D>0,\\qquad \\text{double root}:\\ D=0,\\qquad \\text{has real solutions}:\\ D\\ge0,\\qquad \\text{no real solutions}:\\ D<0"
+        ],
+        "after": [
+          "For example, the condition for $x^2-2x+k-3=0$ to have real solutions is $\\frac{D}{4}=1-(k-3)=4-k\\ge0$, so $k\\le4$. When $k=4$, there is a double root, $x=1$.",
+          "Common mistake: using $D\\ge0$ for the condition \"two different real solutions\" also lets in the double-root case ($D=0$). For $x^2+2x-k=0$ from earlier, the answer is $k>-1$, not $k\\ge-1$. At $k=-1$, $(x+1)^2=0$, and there is one solution. If you first find the value of $k$ that makes $D=0$, that value is not the answer. Check whether $D>0$ happens when $k$ is greater or less than that value, and answer with an inequality.",
+          "Common mistake: when the $x^2$ coefficient contains a letter. For $kx^2-6x+3=0$ to have two different real solutions, you need not only $\\frac{D}{4}=9-3k>0$ but also $k\\neq0$, so that it is a quadratic equation; the answer is $k<3$ and $k\\neq0$ (if $k=0$, it becomes $-6x+3=0$, with one solution)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Word problem: deciding \"does it reach?\" without solving the equation",
+        "fold": null,
+        "paragraphs": [
+          "For the ball from the start, the times it reaches a height of $H$ m are the solutions of $t^2-4t+\\frac{H}{5}=0$, and $\\frac{D}{4}=4-\\frac{H}{5}$. If $H=15$, $\\frac{D}{4}=1>0$, so it reaches that height twice, once going up and once coming down ($t=1$ and $t=3$).",
+          "If $H=20$, $\\frac{D}{4}=0$, so it reaches it only once, at $t=2$: it just gets there and immediately starts to fall. If $H=25$, $\\frac{D}{4}=-1<0$, so it never reaches it. Solving $\\frac{D}{4}\\ge0$ gives $H\\le20$, so the ball's highest point is 20 m."
+        ],
+        "after": [
+          "The expression $20t-5t^2$ only makes sense for $0\\le t\\le4$, from the throw until the ball hits the ground. The two solutions for $H=15$, $t=1,\\ 3$, are both in this range.",
+          "Solving with the quadratic formula, the times it reaches $H\\le20$ are $t=2\\pm\\sqrt{4-\\frac{H}{5}}$, and at $H=20$ the two coincide at $t=2$."
+        ]
+      },
+      {
+        "heading": "When there are no real solutions, and common points of a parabola and a line",
+        "fold": "advanced",
+        "paragraphs": [
+          "When $D<0$, a quadratic equation has no solutions among the real numbers, but among the complex numbers, which you study in Math II, it has two imaginary solutions. These are covered in detail in the topic \"Imaginary solutions of quadratic equations.\"",
+          "The discriminant can also be used to study the common points of a parabola and a line. The $x$-coordinates of the common points of $y=x^2$ and $y=2x+k$ are the real solutions of $x^2-2x-k=0$, obtained by eliminating $y$, so the number of points is decided by the sign of $\\frac{D}{4}=1+k$."
+        ],
+        "formulas": [
+          "k>-1:\\ \\text{crosses at two points},\\qquad k=-1:\\ \\text{touches at one point}\\ (x=1),\\qquad k<-1:\\ \\text{no common points}"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Use the discriminant to find the number of real solutions of the quadratic equation $2x^2-7x+3=0$.",
+        "steps": [
+          "$a=2,\\ b=-7,\\ c=3$.",
+          "$D=(-7)^2-4\\times2\\times3=49-24=25$.",
+          "$D>0$, so it has two different real solutions (in fact, $(2x-1)(x-3)=0$, so $x=\\frac{1}{2},\\ 3$)."
+        ],
+        "answer": "$D=25>0$, so there are 2 real solutions"
+      },
+      {
+        "prompt": "Find the number of real solutions of the quadratic equation $4x^2-12x+9=0$, and find the solutions.",
+        "steps": [
+          "$b=-12=2\\times(-6)$, so $b'=-6$.",
+          "$\\frac{D}{4}=(-6)^2-4\\times9=36-36=0$, so it is a double root.",
+          "The double root is $x=-\\frac{b'}{a}=\\frac{6}{4}=\\frac{3}{2}$. You can also confirm this from $(2x-3)^2=0$."
+        ],
+        "answer": "Double root $x=\\frac{3}{2}$ (1 real solution)"
+      },
+      {
+        "prompt": "Find the range of values of the constant $k$ for which the quadratic equation $x^2+5x+2k=0$ has no real solutions.",
+        "steps": [
+          "The $x$ coefficient 5 is odd, so use $D$: $D=5^2-4\\times1\\times2k=25-8k$.",
+          "The condition for no real solutions is $D<0$, so $25-8k<0$.",
+          "$8k>25$, so $k>\\frac{25}{8}$."
+        ],
+        "answer": "$k>\\frac{25}{8}$"
+      }
+    ],
+    "summary": [
+      "The discriminant of the quadratic equation $ax^2+bx+c=0$ ($a\\neq0$) is $D=b^2-4ac$. If $D>0$ there are two different real solutions, if $D=0$ there is a double root $x=-\\frac{b}{2a}$, and if $D<0$ there are no real solutions.",
+      "The real solutions are the $x$-coordinates of the common points of the parabola $y=ax^2+bx+c$ and the $x$-axis, so the sign of $D$ decides whether it crosses, touches, or has no common points. If $b=2b'$, you can decide using $\\frac{D}{4}=b'^2-ac$.",
+      "When a coefficient contains a letter, solve the condition $D>0$, $D=0$, $D\\ge0$, or $D<0$ that matches the number of solutions asked about. If the $x^2$ coefficient contains a letter, don't forget to add the condition $a\\neq0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

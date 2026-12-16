@@ -1,0 +1,435 @@
+{
+  "transformations/moves": {
+    "hook": {
+      "title": "How do you make a gap-free pattern from a single shape?",
+      "lead": [
+        "Look closely at floor tiles or the pattern on wrapping paper, and you see the same shape repeated over and over. These patterns are made by copying the original shape again and again with three kinds of moves: \"slide,\" \"turn,\" and \"flip.\"",
+        "In this lesson, we use coordinates to describe precisely how each of the three moves changes a shape's position and orientation. None of the moves changes the shape or the size."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Moving a figure doesn't change its shape or size",
+        "paragraphs": [
+          "Moving a figure to another position without changing its shape or size is called a transformation (a rigid motion) of the figure. There are three kinds: a translation, which slides; a rotation, which turns; and a reflection, which flips.",
+          "Every one of these moves keeps side lengths and angle measures the same, so the figure before the move and the figure after the move are congruent. The point that a point $A$ of the original figure moves to is called the point corresponding to $A$, and we write it like $A'$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which statement correctly describes the relationship between a figure before and after it is moved?",
+          "choices": [
+            "They are congruent",
+            "The shape is the same but the size changes",
+            "The shape can change"
+          ],
+          "answer": "They are congruent",
+          "why": "In a translation, a rotation, or a reflection, side lengths and angle measures do not change, so the two figures are congruent."
+        }
+      },
+      {
+        "heading": "Translation: every point moves the same distance in the same direction",
+        "paragraphs": [
+          "A translation slides every point of a figure the same distance in the same direction. The segments $AA'$, $BB'$ joining corresponding points are all parallel and equal in length.",
+          "On the coordinate plane, sliding $a$ to the right and $b$ up moves the point $(x,\\,y)$ to $(x+a,\\,y+b)$. To slide left, make $a$ negative; to slide down, make $b$ negative. This figure shows point $Q(1,\\,-3)$ translated 4 to the right and 2 down to $Q'(5,\\,-5)$."
+        ],
+        "figures": [
+          {
+            "caption": "Translating point $Q(1,\\,-3)$ 4 to the right and 2 down moves it to $Q'(1+4,\\,-3-2)=(5,\\,-5)$. The dotted line shows the direction from $Q$ to $Q'$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  7
+                ],
+                "y": [
+                  -7,
+                  2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-x/2 - 5/2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": -3,
+                  "label": "Q(1, −3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": -5,
+                  "label": "Q'(5, −5)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which point do you get by translating the point $(-3,\\,2)$ 1 to the left and 4 down?",
+          "choices": [
+            "$(-2,\\,6)$",
+            "$(-4,\\,-2)$",
+            "$(-2,\\,-2)$",
+            "$(-4,\\,6)$"
+          ],
+          "answer": "$(-4,\\,-2)$",
+          "why": "1 to the left gives $x=-3-1=-4$, and 4 down gives $y=2-4=-2$."
+        }
+      },
+      {
+        "heading": "Reflection: flip over a line used as the fold",
+        "paragraphs": [
+          "A reflection flips a figure over a line used as a fold, and the fold line is called the line of reflection (axis of symmetry). The segment $PP'$ joining corresponding points meets the line of reflection at a right angle and is bisected at that intersection.",
+          "On the coordinate plane, a reflection in the $x$-axis keeps left and right the same and reverses up and down, so $(x,\\,y)$ moves to $(x,\\,-y)$. A reflection in the $y$-axis keeps up and down the same and reverses left and right, so $(x,\\,y)$ moves to $(-x,\\,y)$. The point $R(3,\\,2)$ in this figure moves to $(3,\\,-2)$ under a reflection in the $x$-axis and to $(-3,\\,2)$ under a reflection in the $y$-axis."
+        ],
+        "figures": [
+          {
+            "caption": "Reflecting point $R(3,\\,2)$ in the $x$-axis gives $(3,\\,-2)$, and reflecting it in the $y$-axis gives $(-3,\\,2)$. Each segment joining corresponding points meets its axis at a right angle.",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  5
+                ],
+                "y": [
+                  -4,
+                  4
+                ]
+              },
+              "points": [
+                {
+                  "x": 3,
+                  "y": 2,
+                  "label": "R(3, 2)"
+                },
+                {
+                  "x": 3,
+                  "y": -2,
+                  "label": "(3, −2)"
+                },
+                {
+                  "x": -3,
+                  "y": 2,
+                  "label": "(−3, 2)"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which point do you get by reflecting the point $(-2,\\,6)$ in the $y$-axis?",
+          "choices": [
+            "$(-2,\\,-6)$",
+            "$(2,\\,-6)$",
+            "$(2,\\,6)$"
+          ],
+          "answer": "$(2,\\,6)$",
+          "why": "In a reflection in the $y$-axis, the $y$-coordinate stays the same and only the sign of the $x$-coordinate changes."
+        }
+      },
+      {
+        "heading": "Rotation: turn around one point",
+        "paragraphs": [
+          "A rotation turns a figure through a fixed angle around one point $O$, and $O$ is called the center of rotation. Corresponding points are the same distance from the center ($OP=OP'$), and $\\angle POP'$ equals the angle of rotation for every point.",
+          "In particular, a rotation of $180^\\circ$ is called a point reflection (point symmetry). Turning $180^\\circ$ around the origin moves a point to the opposite side of the origin, at the same distance from the origin, so $(x,\\,y)$ becomes $(-x,\\,-y)$. The point $S(2,\\,3)$ in this figure moves to $S'(-2,\\,-3)$."
+        ],
+        "figures": [
+          {
+            "caption": "Rotating point $S(2,\\,3)$ $180^\\circ$ around the origin moves it to $S'(-2,\\,-3)$. $S$, the origin, and $S'$ lie on one straight line, and the origin is the midpoint of $SS'$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -4,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "3*x/2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 3,
+                  "label": "S(2, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -2,
+                  "y": -3,
+                  "label": "S'(−2, −3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which point do you get by rotating the point $(3,\\,-1)$ $180^\\circ$ around the origin?",
+          "choices": [
+            "$(-3,\\,1)$",
+            "$(1,\\,3)$",
+            "$(3,\\,1)$",
+            "$(-1,\\,-3)$"
+          ],
+          "answer": "$(-3,\\,1)$",
+          "why": "A $180^\\circ$ rotation moves $(x,\\,y)$ to $(-x,\\,-y)$, so the signs of both the $x$-coordinate and the $y$-coordinate change."
+        }
+      },
+      {
+        "heading": "A 90° rotation swaps the coordinates and attaches a sign",
+        "paragraphs": [
+          "Turning $90^\\circ$ counterclockwise around the origin moves the point $(x,\\,y)$ to $(-y,\\,x)$. Let's check with point $T(3,\\,1)$. $T$ is 3 to the right of the origin and 1 up.",
+          "After a $90^\\circ$ turn, the direction \"3 to the right\" becomes \"3 up,\" and the direction \"1 up\" becomes \"1 to the left.\" So $T$ moves to $T'(-1,\\,3)$, 1 to the left and 3 up, which is $(-y,\\,x)$ with $x=3$ and $y=1$. When turning $90^\\circ$ clockwise, $(x,\\,y)$ moves to $(y,\\,-x)$.",
+          "In the demo, move the point and switch between kinds of transformations to check how the coordinates change."
+        ],
+        "figures": [
+          {
+            "caption": "Rotating point $T(3,\\,1)$ $90^\\circ$ counterclockwise around the origin moves it to $T'(-1,\\,3)$. The two dotted lines meet at a right angle at the origin, and $OT=OT'$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -2,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x/3",
+                  "dashed": true
+                },
+                {
+                  "y": "-3*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 3,
+                  "y": 1,
+                  "label": "T(3, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 3,
+                  "label": "T'(−1, 3)",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "transformations/moves:play"
+        },
+        "quick": {
+          "q": "Which point do you get by rotating the point $(2,\\,5)$ $90^\\circ$ counterclockwise around the origin?",
+          "choices": [
+            "$(5,\\,-2)$",
+            "$(-2,\\,5)$",
+            "$(5,\\,2)$",
+            "$(-5,\\,2)$"
+          ],
+          "answer": "$(-5,\\,2)$",
+          "why": "Putting $x=2$ and $y=5$ into $(x,\\,y)\\to(-y,\\,x)$ gives $(-5,\\,2)$. $(5,\\,-2)$ is the point you get by turning $90^\\circ$ clockwise."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Transformations of figures",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"move without changing shape or size\" means, precisely, sending every point of a figure to a point according to a fixed rule (it is fine for some points not to move, such as the center of rotation or points on the line of reflection). In a translation, a rotation, or a reflection, the distance between any two points does not change, so the moved figure is congruent to the original.",
+          "You can also move a figure that has already been moved. Even when several transformations are combined, the resulting figure is congruent to the original."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Translation",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"same distance in the same direction\" is, precisely, the following property. In a translation, the segments joining corresponding points are all parallel and equal in length. On the coordinate plane, a translation by $a$ in the $x$-direction and $b$ in the $y$-direction changes the coordinates of a point as follows."
+        ],
+        "formulas": [
+          "(x,\\ y)\\ \\longrightarrow\\ (x+a,\\ y+b)",
+          "AA'\\parallel BB',\\quad AA'=BB'"
+        ],
+        "after": [
+          "Common mistake: To move right, add to the $x$-coordinate; to move left, subtract. If you move the point $(-6,\\,4)$ 5 to the right by computing $-6-5=-11$, you have moved it left. The correct answer is $(-1,\\,4)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rotation",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"turn around one point\" is, precisely, the following property. When a rotation with center $O$ moves point $P$ to $P'$, $OP=OP'$ and $\\angle POP'$ equals the angle of rotation. A $180^\\circ$ rotation is a point reflection. For rotations around the origin, the coordinates change as follows."
+        ],
+        "formulas": [
+          "\\text{counterclockwise}\\ 90^\\circ:\\ (x,\\ y)\\ \\longrightarrow\\ (-y,\\ x)",
+          "\\text{clockwise}\\ 90^\\circ:\\ (x,\\ y)\\ \\longrightarrow\\ (y,\\ -x)",
+          "180^\\circ:\\ (x,\\ y)\\ \\longrightarrow\\ (-x,\\ -y)"
+        ],
+        "after": [
+          "Derivation: Take the right triangle $OHP$ formed by point $P(x,\\,y)$, the foot $H(x,\\,0)$ of the perpendicular from $P$ to the $x$-axis, and the origin $O$, and turn the whole triangle $90^\\circ$ counterclockwise. $OH$, which was horizontal, becomes vertical, so the $y$-coordinate of $P'$ is $x$; $HP$, which was vertical, becomes horizontal pointing left, so the $x$-coordinate of $P'$ is $-y$. So the image is $P'(-y,\\,x)$. Doing a $90^\\circ$ rotation twice gives $(-y,\\,x)\\to(-x,\\,-y)$, which agrees with the formula for a $180^\\circ$ rotation.",
+          "Common mistake: If you mix up counterclockwise and clockwise, the signs in the answer come out reversed. Draw a figure to check that the point you found is where the original point ends up after turning in the given direction."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reflection",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"flip over the fold\" is, precisely, the following property. When a reflection in line $\\ell$ moves point $P$ to $P'$, $\\ell$ is the perpendicular bisector of segment $PP'$. Points on the line do not move. For reflections in the coordinate axes, the coordinates change as follows."
+        ],
+        "formulas": [
+          "x\\ \\text{axis}:\\ (x,\\ y)\\ \\longrightarrow\\ (x,\\ -y)",
+          "y\\ \\text{axis}:\\ (x,\\ y)\\ \\longrightarrow\\ (-x,\\ y)"
+        ],
+        "after": [
+          "Common mistake: In a reflection in the $x$-axis, only the $y$-coordinate changes. If you think \"it's the $x$-axis, so change the sign of the $x$-coordinate,\" you end up with a reflection in the $y$-axis."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Combining transformations",
+        "fold": "advanced",
+        "paragraphs": [
+          "Doing two reflections in a row gives a single transformation of a different kind. Reflecting in the $y$-axis and then in the $x$-axis gives $(x,\\,y)\\to(-x,\\,y)\\to(-x,\\,-y)$, which is the same as a $180^\\circ$ rotation around the origin (a point reflection).",
+          "In general, when the two lines meet at a point $O$, the result is a rotation with center $O$ (the angle of rotation is twice the angle between the two lines). When the two lines are parallel, the result is a translation (the shift is twice the distance between the lines). For example, reflecting in the $y$-axis and then in the line $x=2$ gives $(x,\\,y)\\to(-x,\\,y)\\to(x+4,\\,y)$, a translation 4 to the right."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the coordinates of the vertices of $\\triangle A'B'C'$, obtained by translating $\\triangle ABC$ ($A(1,\\,1)$, $B(4,\\,1)$, $C(1,\\,3)$) 5 to the left and 2 up.",
+        "steps": [
+          "5 to the left means $-5$ on the $x$-coordinate, and 2 up means $+2$ on the $y$-coordinate.",
+          "$A'(1-5,\\,1+2)=(-4,\\,3)$, $B'(4-5,\\,1+2)=(-1,\\,3)$, $C'(1-5,\\,3+2)=(-4,\\,5)$.",
+          "The side lengths do not change; for example, $AB=A'B'=3$."
+        ],
+        "answer": "$A'(-4,\\,3)$, $B'(-1,\\,3)$, $C'(-4,\\,5)$",
+        "figure": {
+          "caption": "The vertices $A(1,\\,1)$, $B(4,\\,1)$, $C(1,\\,3)$ of $\\triangle ABC$, and $A'(-4,\\,3)$, $B'(-1,\\,3)$, $C'(-4,\\,5)$ after translating 5 to the left and 2 up.",
+          "graph": {
+            "view": {
+              "x": [
+                -5,
+                5
+              ],
+              "y": [
+                -1,
+                6
+              ]
+            },
+            "points": [
+              {
+                "x": 1,
+                "y": 1,
+                "label": "A"
+              },
+              {
+                "x": 4,
+                "y": 1,
+                "label": "B"
+              },
+              {
+                "x": 1,
+                "y": 3,
+                "label": "C"
+              },
+              {
+                "x": -4,
+                "y": 3,
+                "label": "A'"
+              },
+              {
+                "x": -1,
+                "y": 3,
+                "label": "B'"
+              },
+              {
+                "x": -4,
+                "y": 5,
+                "label": "C'"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Find the point you get by rotating point $A(5,\\,2)$ $90^\\circ$ counterclockwise around the origin, and the point you get by rotating it $90^\\circ$ clockwise.",
+        "steps": [
+          "A $90^\\circ$ counterclockwise rotation is $(x,\\,y)\\to(-y,\\,x)$, so the point is $(-2,\\,5)$.",
+          "A $90^\\circ$ clockwise rotation is $(x,\\,y)\\to(y,\\,-x)$, so the point is $(2,\\,-5)$.",
+          "The two points are symmetric about the origin ($180^\\circ$ apart)."
+        ],
+        "answer": "Counterclockwise $(-2,\\,5)$, clockwise $(2,\\,-5)$"
+      },
+      {
+        "prompt": "Reflect point $A(2,\\,-3)$ in the $y$-axis, then reflect that point in the $x$-axis. Find the resulting point. Also, what single transformation of $A$ is this the same as?",
+        "steps": [
+          "Reflecting in the $y$-axis gives $(2,\\,-3)\\to(-2,\\,-3)$.",
+          "Then reflecting in the $x$-axis gives $(-2,\\,-3)\\to(-2,\\,3)$.",
+          "$(2,\\,-3)\\to(-2,\\,3)$ has the form $(x,\\,y)\\to(-x,\\,-y)$, so it is the same as a $180^\\circ$ rotation around the origin."
+        ],
+        "answer": "$(-2,\\,3)$. It is the same as a $180^\\circ$ rotation around the origin (a point reflection)."
+      }
+    ],
+    "summary": [
+      "In a translation, a rotation, or a reflection, the shape and size do not change, and the moved figure is congruent to the original.",
+      "In a translation, the segments joining corresponding points are parallel and equal; in a rotation, $OP=OP'$; in a reflection, the line of reflection is the perpendicular bisector of $PP'$.",
+      "In coordinates: a translation gives $(x+a,\\,y+b)$; a reflection in the $x$-axis gives $(x,\\,-y)$; in the $y$-axis, $(-x,\\,y)$; a $90^\\circ$ counterclockwise rotation around the origin gives $(-y,\\,x)$; and a $180^\\circ$ rotation gives $(-x,\\,-y)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

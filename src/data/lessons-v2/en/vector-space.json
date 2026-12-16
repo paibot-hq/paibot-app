@@ -1,0 +1,673 @@
+{
+  "vector-space/independence": {
+    "hook": {
+      "title": "Even with three vectors, there may be only two directions' worth",
+      "lead": [
+        "With three vectors in space, it seems you could reach anywhere in space. But if the third is \"2 times the first plus the second,\" the third adds no new direction at all, and all three together can only reach points within a single plane.",
+        "The situation in which no vector can be built from a combination of the others is called linear independence. On this page, we decide whether vectors are linearly independent in three ways: by the definition, by rank, and by the determinant."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Combining vectors: linear combinations",
+        "paragraphs": [
+          "Multiplying vectors $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ by real numbers and adding, $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k$, gives a linear combination of $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$. For example, taking both coefficients of $(2,\\,1)$ and $(1,\\,3)$ to be 1 gives $(3,\\,4)$.",
+          "Moving the coefficients $c_1,\\,c_2$ in this figure shows that linear combinations of two non-parallel vectors reach every point of the plane. If you make $\\mathbf v_2$ parallel to $\\mathbf v_1$, they reach only points on a single line."
+        ],
+        "demo": {
+          "id": "vector-space/independence:span"
+        },
+        "quick": {
+          "q": "What is $a$ if $(4,\\,7)=a(1,\\,2)+b(1,\\,1)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Comparing components gives $a+b=4,\\ 2a+b=7$. Subtracting gives $a=3$, and then $b=1$."
+        }
+      },
+      {
+        "heading": "Linear independence and linear dependence",
+        "paragraphs": [
+          "When the only coefficients with $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k=\\mathbf 0$ are \"all 0,\" we say $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ are linearly independent. When $\\mathbf 0$ can be made with coefficients that are not all 0, we say they are linearly dependent.",
+          "For example, $(1,\\,2)$ and $(2,\\,4)$ are linearly dependent, since $2(1,\\,2)-(2,\\,4)=\\mathbf 0$. For $(1,\\,0)$ and $(0,\\,1)$, $c_1(1,\\,0)+c_2(0,\\,1)=(c_1,\\,c_2)$ is $\\mathbf 0$ only when $c_1=c_2=0$, so they are linearly independent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Are $\\mathbf v_1=(2,\\,-1,\\,3)$ and $\\mathbf v_2=(-6,\\,3,\\,-9)$ linearly independent or linearly dependent?",
+          "choices": [
+            "Linearly independent",
+            "Linearly dependent"
+          ],
+          "answer": "Linearly dependent",
+          "why": "$\\mathbf v_2=-3\\mathbf v_1$, so $3\\mathbf v_1+\\mathbf v_2=\\mathbf 0$. The coefficients $3,\\,1$ are both nonzero, so they are linearly dependent."
+        }
+      },
+      {
+        "heading": "Line them up as columns and check the rank",
+        "paragraphs": [
+          "If you form the matrix $A=(\\mathbf v_1\\ \\cdots\\ \\mathbf v_k)$ with the vectors as columns, $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k=\\mathbf 0$ becomes the homogeneous system of linear equations $A\\mathbf c=\\mathbf 0$. The number of rows that are not all 0 when a matrix is put in row echelon form by elementary row operations is called its rank, written $\\operatorname{rank}A$ (see the topic \"Number of solutions\" for details). $A\\mathbf c=\\mathbf 0$ has no solution other than $\\mathbf c=\\mathbf 0$ exactly when $\\operatorname{rank}A=k$, so if \"rank = number of vectors,\" they are linearly independent.",
+          "For example, lining up $(1,\\,0,\\,1),\\,(2,\\,1,\\,3),\\,(0,\\,1,\\,1)$ as columns and row-reducing leaves 2 nonzero rows, so the rank is 2. That's fewer than 3, so they are linearly dependent; indeed, $(2,\\,1,\\,3)=2(1,\\,0,\\,1)+(0,\\,1,\\,1)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the rank of the row echelon form $\\begin{pmatrix}1&2&0\\\\0&0&3\\\\0&0&0\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The rows that are not all 0 are rows 1 and 2, so there are 2 (the pivots are in columns 1 and 3). Row 3 is all 0s, so it doesn't count."
+        }
+      },
+      {
+        "heading": "If the number of vectors equals the dimension, the determinant decides",
+        "paragraphs": [
+          "The set of all vectors whose components are $n$ real numbers is written $\\mathbb R^n$ (plane vectors form $\\mathbb R^2$ and space vectors form $\\mathbb R^3$; this $n$ is called the dimension). If there are exactly $n$ vectors in $\\mathbb R^n$, the matrix with them as columns is square. In that case, \"linearly independent\" is the same as \"$\\det A\\neq0$.\" For three space vectors, this amounts to checking whether the volume of the parallelepiped they form is 0.",
+          "For example, $(2,\\,1),\\,(1,\\,3)$ have $\\det=2\\cdot3-1\\cdot1=5\\neq0$, so they are linearly independent. $(2,\\,-1),\\,(-4,\\,2)$ have $\\det=2\\cdot2-(-4)(-1)=0$, so they are linearly dependent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For what value of $k$ are $(1,\\,3)$ and $(2,\\,k)$ linearly dependent?",
+          "choices": null,
+          "answer": "6",
+          "why": "The determinant of the matrix with them as columns is $1\\cdot k-2\\cdot3=k-6$. This is 0 when $k=6$, and then $(2,\\,6)=2(1,\\,3)$."
+        }
+      },
+      {
+        "heading": "More vectors than the dimension means always linearly dependent",
+        "paragraphs": [
+          "If you line up more than $n$ vectors from $\\mathbb R^n$, the matrix has $n$ rows, so its rank is at most $n$ and can't reach the number of vectors. So they are always linearly dependent. For example, in $\\mathbb R^2$, $(1,\\,0),\\,(0,\\,1),\\,(2,\\,3)$ satisfy $(2,\\,3)=2(1,\\,0)+3(0,\\,1)$.",
+          "A set that contains even one zero vector $\\mathbf 0$ is also always linearly dependent. That's because setting the coefficient of $\\mathbf 0$ to 1 and the others to 0 makes $\\mathbf 0$ with coefficients that are not all 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is a set of 4 vectors in $\\mathbb R^3$ linearly independent?",
+          "choices": [
+            "Always linearly dependent",
+            "Always linearly independent",
+            "It depends on the vectors"
+          ],
+          "answer": "Always linearly dependent",
+          "why": "The matrix with the 4 vectors as columns has 3 rows, so its rank is at most 3 and can't reach 4, the number of vectors."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of linear combination and linear independence",
+        "fold": null,
+        "paragraphs": [
+          "\"$\\mathbf 0$ can be made only with all-0 coefficients\" from earlier is precisely the following definition. Vectors $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ are called linearly independent when the following holds, and linearly dependent when it does not."
+        ],
+        "formulas": [
+          "c_1\\mathbf v_1+c_2\\mathbf v_2+\\cdots+c_k\\mathbf v_k=\\mathbf 0\\ \\Longrightarrow\\ c_1=c_2=\\cdots=c_k=0"
+        ],
+        "after": [
+          "With all-0 coefficients, any vectors can make $\\mathbf 0$. Linear independence means there is no other way to make it.",
+          "For a single vector, $\\mathbf v_1$ is linearly independent when $\\mathbf v_1\\neq\\mathbf 0$. For two vectors, they are linearly dependent when one is a real multiple of the other (they are parallel, or one of them is $\\mathbf 0$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Another way to say linearly dependent",
+        "fold": null,
+        "paragraphs": [
+          "\"Can be built from a combination of the other vectors\" from earlier can be stated precisely as follows. When $k\\ge2$, $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ being linearly dependent is the same as some one of them being expressible as a linear combination of the other $k-1$."
+        ],
+        "formulas": [
+          "\\text{linearly dependent}\\iff\\text{some }\\mathbf v_j\\text{ can be written as }\\mathbf v_j=\\sum_{i\\neq j}d_i\\mathbf v_i\\text{}"
+        ],
+        "after": [
+          "Derivation: if they are linearly dependent, there is at least one nonzero coefficient $c_j$. Solving $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k=\\mathbf 0$ for $\\mathbf v_j$ by dividing both sides by $c_j$ expresses $\\mathbf v_j$ as a linear combination of the others. Conversely, if $\\mathbf v_j=\\sum d_i\\mathbf v_i$, then moving everything to one side gives an equation in which the coefficient of $\\mathbf v_j$ is 1, so it contains a nonzero coefficient.",
+          "Common mistake: it's \"some one of them,\" not \"every one of them.\" $(1,\\,0),\\,(2,\\,0),\\,(0,\\,1)$ are linearly dependent, but $(0,\\,1)$ can't be written as a linear combination of the other two."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding by rank",
+        "fold": null,
+        "paragraphs": [
+          "\"Line them up as columns and check the rank\" from earlier is precisely the following test. Let $A$ be the $n\\times k$ matrix whose columns are the vectors $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ of $\\mathbb R^n$."
+        ],
+        "formulas": [
+          "A=\\begin{pmatrix}\\mathbf v_1&\\mathbf v_2&\\cdots&\\mathbf v_k\\end{pmatrix},\\qquad\\mathbf v_1,\\dots,\\mathbf v_k\\text{ are linearly independent}\\iff\\operatorname{rank}A=k"
+        ],
+        "after": [
+          "Elementary row operations don't change the linear relations among the columns, because the solutions of $A\\mathbf c=\\mathbf 0$ don't change. So a column with no pivot in row echelon form can be expressed as a linear combination of the pivot columns, and its coefficients can be read from the reduced row echelon form.",
+          "Common mistake: what you compare with is the number of vectors $k$ (the number of columns), not the number of components $n$ (the number of rows). Also, lining up the vectors as rows gives the same rank, but to read off linear relations, use the form with the vectors as columns."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding by the determinant",
+        "fold": null,
+        "paragraphs": [
+          "\"If the number of vectors equals the dimension, use the determinant\" from earlier is precisely the following equivalence. When there are exactly $n$ vectors in $\\mathbb R^n$, the matrix $A$ with them as columns is a square matrix of order $n$."
+        ],
+        "formulas": [
+          "\\mathbf v_1,\\dots,\\mathbf v_n\\text{ are linearly independent}\\iff\\operatorname{rank}A=n\\iff\\det A\\neq0\\iff A\\text{ is invertible}"
+        ],
+        "after": [
+          "The determinant was the (signed) area of the parallelogram or volume of the parallelepiped spanned by the vectors. If they are linearly dependent, everything collapses into a plane or a line, so the area or volume is 0.",
+          "Common mistake: if the number of vectors differs from the dimension, the matrix isn't square, so the determinant can't be used. In that case, decide by rank."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Number of vectors, dimension, and bases",
+        "fold": "advanced",
+        "paragraphs": [
+          "In $\\mathbb R^n$, there are at most $n$ linearly independent vectors. A set of $n$ linearly independent vectors is called a basis of $\\mathbb R^n$, and every vector in $\\mathbb R^n$ can be written in exactly one way as a linear combination of them."
+        ],
+        "formulas": [
+          "k>n\\ \\Longrightarrow\\ \\mathbf v_1,\\dots,\\mathbf v_k\\ (\\in\\mathbb R^n)\\text{ are linearly dependent}"
+        ],
+        "after": [
+          "The rank of a matrix equals both the maximum number of linearly independent columns and the maximum number of linearly independent rows. The number of vectors in a basis of a subspace is called the dimension of that subspace; for example, a plane through the origin in $\\mathbb R^3$ is 2-dimensional."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Are $(1,\\,1,\\,2),\\ (2,\\,-1,\\,1),\\ (0,\\,3,\\,1)$ linearly independent?",
+        "steps": [
+          "All three are vectors in $\\mathbb R^3$, so decide using the determinant of the square matrix of order 3 with them as columns.",
+          "Expand $\\det\\begin{pmatrix}1&2&0\\\\1&-1&3\\\\2&1&1\\end{pmatrix}$ along row 1: $1\\cdot((-1)\\cdot1-3\\cdot1)-2\\cdot(1\\cdot1-3\\cdot2)+0=-4+10=6$.",
+          "$6\\neq0$, so they are linearly independent."
+        ],
+        "answer": "$\\det=6\\neq0$, so they are linearly independent"
+      },
+      {
+        "prompt": "Among $\\mathbf v_1=(1,\\,3,\\,1),\\ \\mathbf v_2=(0,\\,1,\\,-1),\\ \\mathbf v_3=(1,\\,4,\\,0),\\ \\mathbf v_4=(1,\\,0,\\,2)$, what is the largest number of linearly independent vectors you can choose? Also, express $\\mathbf v_3$ in terms of $\\mathbf v_1,\\,\\mathbf v_2$.",
+        "steps": [
+          "In $A=\\begin{pmatrix}1&0&1&1\\\\3&1&4&0\\\\1&-1&0&2\\end{pmatrix}$, with the vectors as columns, subtract 3 times row 1 from row 2 and row 1 from row 3: row 2 is $(0,\\,1,\\,1,\\,-3)$, row 3 is $(0,\\,-1,\\,-1,\\,1)$.",
+          "Add row 2 to row 3: row 3 is $(0,\\,0,\\,0,\\,-2)$. The pivots are in columns 1, 2, and 4, and $\\operatorname{rank}A=3$.",
+          "4 vectors is more than 3, so they are linearly dependent, and at most 3 can be chosen to be linearly independent (for example, $\\mathbf v_1,\\,\\mathbf v_2,\\,\\mathbf v_4$).",
+          "Column 3, $(1,\\,1,\\,0)$, has the form of the sum of columns 1 and 2, so $\\mathbf v_3=\\mathbf v_1+\\mathbf v_2$. Check: $(1,\\,3,\\,1)+(0,\\,1,\\,-1)=(1,\\,4,\\,0)$."
+        ],
+        "answer": "At most 3, $\\mathbf v_3=\\mathbf v_1+\\mathbf v_2$"
+      },
+      {
+        "prompt": "Find the value of $k$ for which $(1,\\,2,\\,0),\\ (0,\\,1,\\,1),\\ (2,\\,k,\\,1)$ are linearly dependent, and for that value express the third vector in terms of the other two.",
+        "steps": [
+          "Expand the determinant of $\\begin{pmatrix}1&0&2\\\\2&1&k\\\\0&1&1\\end{pmatrix}$, with the vectors as columns, along row 1: $1\\cdot(1\\cdot1-k\\cdot1)-0+2\\cdot(2\\cdot1-1\\cdot0)=5-k$.",
+          "Linearly dependent $\\iff$ determinant $=0$, so $k=5$.",
+          "Setting $(2,\\,5,\\,1)=a(1,\\,2,\\,0)+b(0,\\,1,\\,1)$, the first component gives $a=2$ and the third gives $b=1$. The second component also checks out: $4+1=5$."
+        ],
+        "answer": "$k=5$, $(2,\\,5,\\,1)=2(1,\\,2,\\,0)+(0,\\,1,\\,1)$"
+      }
+    ],
+    "summary": [
+      "If the only coefficients with $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k=\\mathbf 0$ are all 0, the vectors are linearly independent; otherwise they are linearly dependent, and then some one of them can be expressed as a linear combination of the others.",
+      "For the matrix $A$ with the vectors as columns, if $\\operatorname{rank}A$ equals the number of vectors, they are linearly independent. For $n$ vectors in $\\mathbb R^n$, this is the same as $\\det A\\neq0$.",
+      "In $\\mathbb R^n$, a set of more than $n$ vectors, or a set containing the zero vector, is always linearly dependent."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector-space/basis": {
+    "hook": {
+      "title": "Why does it take exactly two numbers to describe a point in the plane?",
+      "lead": [
+        "On a map, saying \"300 m east and 400 m north\" pins down a single spot. If two main streets cross at a slant and you say \"so many blocks along street A and so many blocks along street B,\" two numbers still pin down the spot. But with only one measuring arrow you can't reach the whole plane, and with three arrows the same spot can be described in several different ways.",
+        "A set of arrows that reaches everything with nothing wasted is called a basis, and the number of arrows is called the dimension. On this page, we sort out the two conditions for a basis, how to find coordinates, and how to count dimension, together with the rank of a matrix."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "\"Span\": reaching everything by combining",
+        "paragraphs": [
+          "The set of all linear combinations $c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k$ of vectors $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ is called the span of $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ and is written $\\operatorname{span}\\{\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k\\}$. When it equals the whole space $V$, we say that $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ span $V$.",
+          "For example, $(1,\\,1)$ and $(1,\\,-1)$ span $\\mathbb R^2$, because any $(x,\\,y)$ can be written as $\\frac{x+y}{2}(1,\\,1)+\\frac{x-y}{2}(1,\\,-1)$. On the other hand, $(1,\\,2)$ and $(2,\\,4)$ lie on the same line, so all they span is that line $y=2x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Do the three vectors $(1,\\,0),\\ (0,\\,1),\\ (1,\\,1)$ span $\\mathbb R^2$?",
+          "choices": [
+            "Yes, they span it",
+            "No, they don't"
+          ],
+          "answer": "Yes, they span it",
+          "why": "$(1,\\,0)$ and $(0,\\,1)$ alone give $(x,\\,y)=x(1,\\,0)+y(0,\\,1)$, so the three still span it even with the third one. The third vector is just extra."
+        }
+      },
+      {
+        "heading": "Basis: reaches everything, with nothing wasted",
+        "paragraphs": [
+          "A set of vectors that spans $V$ and is also linearly independent is called a basis of $V$. (Some books shorten \"linearly independent\" to just \"independent.\") The vectors $(1,\\,0),\\,(0,\\,1),\\,(1,\\,1)$ from before span the plane, but $(1,\\,1)=(1,\\,0)+(0,\\,1)$, so they are linearly dependent and are not a basis.",
+          "With a basis $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$, every vector $\\mathbf v$ in $V$ can be written as $\\mathbf v=c_1\\mathbf b_1+\\cdots+c_n\\mathbf b_n$ in exactly one way. This list of coefficients $(c_1,\\,\\dots,\\,c_n)$ is called the coordinates of $\\mathbf v$ with respect to that basis. Move the two basis vectors in this figure and watch how the coordinates of the same point change."
+        ],
+        "demo": {
+          "id": "vector-space/basis:coords"
+        },
+        "quick": {
+          "q": "Let $(a,\\,b)$ be the coordinates of $(7,\\,1)$ with respect to the basis $(1,\\,1),\\ (1,\\,-1)$. What is $a$?",
+          "choices": null,
+          "answer": "4",
+          "why": "From $a(1,\\,1)+b(1,\\,-1)=(7,\\,1)$ we get $a+b=7,\\ a-b=1$. Adding gives $2a=8$, so $a=4$, and then $b=3$."
+        }
+      },
+      {
+        "heading": "Dimension: a basis always has the same number of vectors",
+        "paragraphs": [
+          "A space has many different bases, but every basis has the same number of vectors. This number is called the dimension of $V$ and is written $\\dim V$. A basis of $\\mathbb R^2$ has two vectors, whether it is $(1,\\,0),\\,(0,\\,1)$ or $(1,\\,1),\\,(1,\\,-1)$, so $\\dim\\mathbb R^2=2$, and in general $\\dim\\mathbb R^n=n$.",
+          "We count the dimension of a subspace (a subset that contains $\\mathbf 0$ and is closed under addition and scalar multiplication, such as a line or plane through the origin) the same way. In $\\mathbb R^3$, a plane through the origin is 2-dimensional, a line through the origin is 1-dimensional, and the set $\\{\\mathbf 0\\}$ containing only $\\mathbf 0$ is 0-dimensional.",
+          "For example, a point on the plane $x+y-2z=0$ has $x=-y+2z$, so it can be written as $(-y+2z,\\,y,\\,z)=y(-1,\\,1,\\,0)+z(2,\\,0,\\,1)$. These two vectors are linearly independent, so they form a basis of the plane, and its dimension is 2."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the dimension of the subspace $\\{(x,\\,y,\\,z,\\,w)\\mid x+y+z+w=0\\}$ of $\\mathbb R^4$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Since $x=-y-z-w$, a point can be written as $y(-1,\\,1,\\,0,\\,0)+z(-1,\\,0,\\,1,\\,0)+w(-1,\\,0,\\,0,\\,1)$. These three vectors are linearly independent (look at the 2nd to 4th components), so the dimension is 3."
+        }
+      },
+      {
+        "heading": "Choosing a basis from a spanning set: use the rank",
+        "paragraphs": [
+          "To build a basis of $W=\\operatorname{span}\\{\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k\\}$, we remove the extra vectors (those that are linear combinations of the others). Recall that when we put the vectors as columns of a matrix $A$ and reduce it to row echelon form with elementary row operations, the number of nonzero rows (the number of pivots) is called the rank of $A$ and is written $\\operatorname{rank}A$ (see the lesson on the number of solutions). The original vectors that correspond to the pivot columns form a basis of $W$, and $\\dim W=\\operatorname{rank}A$.",
+          "For example, if we put $\\mathbf v_1=(1,\\,0,\\,2),\\ \\mathbf v_2=(0,\\,1,\\,1),\\ \\mathbf v_3=(1,\\,1,\\,3),\\ \\mathbf v_4=(2,\\,-1,\\,3)$ as columns and row-reduce, the only pivots are in columns 1 and 2, and the rank is 2. In fact $\\mathbf v_3=\\mathbf v_1+\\mathbf v_2$ and $\\mathbf v_4=2\\mathbf v_1-\\mathbf v_2$, so what the four vectors span is a 2-dimensional plane with basis $\\mathbf v_1,\\,\\mathbf v_2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You put $\\mathbf v_1,\\,\\mathbf v_2,\\,\\mathbf v_3$ as the columns of a matrix and reduced it to row echelon form, and the pivots were in columns 1 and 3. Which can you choose as a basis of $\\operatorname{span}\\{\\mathbf v_1,\\,\\mathbf v_2,\\,\\mathbf v_3\\}$?",
+          "choices": [
+            "$\\mathbf v_1,\\ \\mathbf v_2$",
+            "$\\mathbf v_1,\\ \\mathbf v_3$",
+            "Columns 1 and 3 of the echelon form"
+          ],
+          "answer": "$\\mathbf v_1,\\ \\mathbf v_3$",
+          "why": "Choose the original vectors $\\mathbf v_1,\\,\\mathbf v_3$ that correspond to the pivot columns. $\\mathbf v_2$ is a multiple of $\\mathbf v_1$, so it is an extra vector. The columns of the echelon form have been changed by the row reduction, so they are not necessarily a basis of the original space."
+        }
+      },
+      {
+        "heading": "With exactly n vectors, you only need to check one condition",
+        "paragraphs": [
+          "In a space with $\\dim V=n$, more than $n$ vectors are always linearly dependent, and fewer than $n$ vectors cannot span $V$. So only a set of exactly $n$ vectors can be a basis.",
+          "What's more, with exactly $n$ vectors, if you check one of \"linearly independent\" and \"spans $V$,\" the other holds automatically. For $n$ vectors in $\\mathbb R^n$, it is enough to check that the determinant of the square matrix with these vectors as columns is not 0. For example, $(1,\\,0,\\,1),\\,(1,\\,1,\\,0),\\,(0,\\,1,\\,2)$ have determinant 3, so they form a basis of $\\mathbb R^3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Are two linearly independent vectors in $\\mathbb R^3$ a basis of $\\mathbb R^3$?",
+          "choices": [
+            "Yes, a basis",
+            "No, not a basis"
+          ],
+          "answer": "No, not a basis",
+          "why": "Linear combinations of two vectors only reach a plane through the origin, so they cannot span all of $\\mathbb R^3$. Since $\\dim\\mathbb R^3=3$, a basis has exactly three vectors."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Spans and subspaces",
+        "fold": null,
+        "paragraphs": [
+          "\"Reaching everything by combining\" from before means, precisely, that the following set equals $V$. The set of all linear combinations of vectors $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ in $V$ is called the span of $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ (the subspace they generate)."
+        ],
+        "formulas": [
+          "\\operatorname{span}\\{\\mathbf v_1,\\dots,\\mathbf v_k\\}=\\{c_1\\mathbf v_1+\\cdots+c_k\\mathbf v_k\\mid c_1,\\dots,c_k\\in\\mathbb R\\}"
+        ],
+        "after": [
+          "If a subset $W$ of $V$ satisfies $\\mathbf 0\\in W$, and whenever $\\mathbf u,\\,\\mathbf w\\in W$ we have $\\mathbf u+\\mathbf w\\in W$ and $c\\mathbf u\\in W$ for every real number $c$, we call $W$ a subspace of $V$. A span is always a subspace, because a sum or scalar multiple of linear combinations is again a linear combination.",
+          "Common mistake: the plane $x+y-2z=1$, which does not pass through the origin, is not a subspace. It does not contain $\\mathbf 0$, and for example doubling $(1,\\,0,\\,0)$ gives $(2,\\,0,\\,0)$, which is not on the plane.",
+          "Common mistake: \"spanning\" has no upper limit on the number of vectors. A set can span even if it contains extra vectors. What distinguishes a basis is that nothing is wasted (linear independence)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bases and coordinates",
+        "fold": null,
+        "paragraphs": [
+          "\"Reaches everything, with nothing wasted\" from before means, precisely, the following two conditions. A basis is fixed together with its order, and we list it as $(\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n)$."
+        ],
+        "formulas": [
+          "\\mathbf b_1,\\dots,\\mathbf b_n\\ \\text{is a basis of}\\ V\\iff V=\\operatorname{span}\\{\\mathbf b_1,\\dots,\\mathbf b_n\\}\\ \\text{and}\\ \\mathbf b_1,\\dots,\\mathbf b_n\\ \\text{are linearly independent}",
+          "\\mathbf v=c_1\\mathbf b_1+\\cdots+c_n\\mathbf b_n\\quad\\Longrightarrow\\quad(c_1,\\dots,c_n)\\ \\text{are the coordinates of}\\ \\mathbf v\\ \\text{with respect to the basis}"
+        ],
+        "after": [
+          "The vectors $\\mathbf e_1=(1,\\,0,\\,\\dots,\\,0),\\,\\dots,\\,\\mathbf e_n=(0,\\,\\dots,\\,0,\\,1)$ of $\\mathbb R^n$ are called the standard basis. The coordinates with respect to the standard basis are just the components of the vector.",
+          "Derivation: the coordinates are unique because of linear independence. Suppose $\\mathbf v=\\sum c_i\\mathbf b_i=\\sum d_i\\mathbf b_i$ can be written in two ways. Subtracting gives $\\sum(c_i-d_i)\\mathbf b_i=\\mathbf 0$. By linear independence $c_i-d_i=0$, that is, $c_i=d_i$ for every $i$.",
+          "Common mistake: coordinates are numbers that are determined only once a basis is chosen. For the same point $(3,\\,3)$, the coordinates are $(3,\\,3)$ with respect to the standard basis but $(2,\\,1)$ with respect to the basis $(2,\\,1),\\,(-1,\\,1)$. If you swap the order of the basis vectors, the order of the coordinates is swapped too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dimension",
+        "fold": null,
+        "paragraphs": [
+          "\"A basis always has the same number of vectors\" from before is the following theorem. It lets us define dimension as the number of vectors in a basis."
+        ],
+        "formulas": [
+          "\\text{If one basis of}\\ V\\ \\text{has}\\ n\\ \\text{vectors, then every basis of}\\ V\\ \\text{has}\\ n\\ \\text{vectors}\\qquad(\\dim V=n)",
+          "\\dim\\mathbb R^n=n,\\qquad\\dim\\{\\mathbf 0\\}=0"
+        ],
+        "after": [
+          "The reason is the fact that \"in a space spanned by $m$ vectors, more than $m$ vectors are always linearly dependent\" (in $\\mathbb R^m$, this follows because a matrix with $m$ rows has rank at most $m$). If there were bases with $n$ and $n'$ vectors, neither can have more than the other, so $n=n'$.",
+          "When $\\dim V=n$: more than $n$ vectors are linearly dependent, fewer than $n$ vectors do not span $V$, and for exactly $n$ vectors, \"linearly independent\" and \"spans $V$\" are equivalent. For $n$ vectors in $\\mathbb R^n$, both are equivalent to \"the determinant of the matrix with these vectors as columns is not 0.\"",
+          "If $W$ is a subspace of $V$ and $\\dim V=n$, then $\\dim W\\le n$, and if $\\dim W=n$, then $W=V$.",
+          "Common mistake: dimension is not the number of components. A plane in $\\mathbb R^3$ is 2-dimensional, even though its vectors have three components."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dimension and rank",
+        "fold": null,
+        "paragraphs": [
+          "\"Choosing the pivot columns\" from before rests, precisely, on the following fact. Let $A$ be the matrix with the vectors as columns; the space spanned by the columns of $A$ is called the column space."
+        ],
+        "formulas": [
+          "\\dim\\operatorname{span}\\{\\mathbf v_1,\\dots,\\mathbf v_k\\}=\\operatorname{rank}\\begin{pmatrix}\\mathbf v_1&\\cdots&\\mathbf v_k\\end{pmatrix}"
+        ],
+        "after": [
+          "Elementary row operations do not change the linear relations among the columns (because the solutions of $A\\mathbf c=\\mathbf 0$ do not change). In the echelon form, each non-pivot column is a linear combination of the pivot columns, and the pivot columns are linearly independent. So the columns of the original matrix in the pivot positions form a basis of the column space.",
+          "Common mistake: what you choose as a basis are the columns of the original matrix, not the columns of the echelon form, because row reduction changes the columns themselves (for example, the lower entries all become 0). On the other hand, the space spanned by the rows (the row space) does not change under elementary row operations, so for a basis of the row space you can use the nonzero rows of the echelon form as they are.",
+          "The dimension of the row space and the dimension of the column space are both equal to $\\operatorname{rank}A$. So the rank is the same whether you count nonzero rows or pivot columns. For example, even for a matrix with more rows than columns, you can find the rank by row-reducing until rows of all 0s appear and then counting.",
+          "Common mistake: just because you can't see a row of all 0s does not mean the rank equals the number of rows. If one row is a sum or a constant multiple of other rows, it becomes 0 when you row-reduce. If every row is a constant multiple of one row, the rank is 1."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dimension of a sum of subspaces",
+        "fold": "advanced",
+        "paragraphs": [
+          "For two subspaces $W_1,\\,W_2$, the sum $W_1+W_2=\\{\\mathbf w_1+\\mathbf w_2\\mid\\mathbf w_1\\in W_1,\\ \\mathbf w_2\\in W_2\\}$ and the intersection $W_1\\cap W_2$ are also subspaces. If both are finite-dimensional, their dimensions satisfy the following relation."
+        ],
+        "formulas": [
+          "\\dim(W_1+W_2)=\\dim W_1+\\dim W_2-\\dim(W_1\\cap W_2)"
+        ],
+        "after": [
+          "If you extend a basis of the intersection to a basis of $W_1$ and to a basis of $W_2$ and count, you end up subtracting what was counted twice in the intersection. For example, two different planes through the origin in $\\mathbb R^3$ meet in a line, so the dimension of their sum is $2+2-1=3$, which is all of $\\mathbb R^3$.",
+          "A space that cannot be spanned by any finite number of vectors, like the space of all polynomials, is called infinite-dimensional. In infinite dimensions, a subspace can have the same dimension as the whole space (both infinite) without being the whole space, so \"if $\\dim W=\\dim V$, then $W=V$\" holds only in finite dimensions."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Check that $\\mathbf b_1=(2,\\,1),\\ \\mathbf b_2=(1,\\,-1)$ form a basis of $\\mathbb R^2$, and find the coordinates of $(4,\\,5)$ with respect to this basis.",
+        "steps": [
+          "The determinant of the matrix with these vectors as columns is $2\\times(-1)-1\\times1=-3\\neq0$, so the two vectors are linearly independent, and since there are exactly two of them, they form a basis.",
+          "Writing $a\\mathbf b_1+b\\mathbf b_2=(4,\\,5)$ in components gives $2a+b=4,\\ a-b=5$.",
+          "Adding gives $3a=9$, so $a=3$, and then $b=a-5=-2$.",
+          "Check: $3(2,\\,1)-2(1,\\,-1)=(6-2,\\,3+2)=(4,\\,5)$."
+        ],
+        "answer": "The coordinates are $(3,\\,-2)$"
+      },
+      {
+        "prompt": "Find the dimension of $W=\\operatorname{span}\\{(1,\\,0,\\,1,\\,2),\\ (2,\\,1,\\,3,\\,3),\\ (0,\\,1,\\,1,\\,-1)\\}$ (a subspace of $\\mathbb R^4$) and one basis of it.",
+        "steps": [
+          "Row-reduce the $4\\times3$ matrix $\\begin{pmatrix}1&2&0\\\\0&1&1\\\\1&3&1\\\\2&3&-1\\end{pmatrix}$ that has the three vectors as columns.",
+          "Subtracting row 1 from row 3 and twice row 1 from row 4 makes row 3 $(0,\\,1,\\,1)$ and row 4 $(0,\\,-1,\\,-1)$.",
+          "Subtracting row 2 from row 3 and adding row 2 to row 4 turns both into rows of all 0s. The pivots are in columns 1 and 2, and the rank is 2.",
+          "So $\\dim W=2$, and the original vectors in the pivot columns, $(1,\\,0,\\,1,\\,2),\\ (2,\\,1,\\,3,\\,3)$, form a basis. Indeed, the third vector is $(2,\\,1,\\,3,\\,3)-2(1,\\,0,\\,1,\\,2)=(0,\\,1,\\,1,\\,-1)$."
+        ],
+        "answer": "$\\dim W=2$; a basis is $(1,\\,0,\\,1,\\,2),\\ (2,\\,1,\\,3,\\,3)$"
+      },
+      {
+        "prompt": "Find a basis and the dimension of the subspace $W=\\{(x,\\,y,\\,z,\\,w)\\mid x+y-z=0,\\ y+w=0\\}$ of $\\mathbb R^4$.",
+        "steps": [
+          "The coefficient matrix $\\begin{pmatrix}1&1&-1&0\\\\0&1&0&1\\end{pmatrix}$ is already in row echelon form, and the pivots are in the columns of $x,\\,y$. $z,\\,w$ can be chosen freely.",
+          "The second equation gives $y=-w$, and the first gives $x=-y+z=z+w$.",
+          "So a point of $W$ can be written as $(z+w,\\,-w,\\,z,\\,w)=z(1,\\,0,\\,1,\\,0)+w(1,\\,-1,\\,0,\\,1)$.",
+          "The 3rd and 4th components of these two vectors are $(1,\\,0)$ and $(0,\\,1)$, so they are linearly independent, and they span $W$. So they form a basis, and $\\dim W=2$ (the 4 unknowns minus the rank 2)."
+        ],
+        "answer": "Basis $(1,\\,0,\\,1,\\,0),\\ (1,\\,-1,\\,0,\\,1)$; $\\dim W=2$"
+      }
+    ],
+    "summary": [
+      "A set of vectors that spans $V$ (reaches everything by linear combinations) and is linearly independent is a basis. With a basis, every vector can be written in exactly one way by its coordinates $(c_1,\\,\\dots,\\,c_n)$. The coordinates change when you change the basis (or its order).",
+      "Every basis has the same number of vectors, and that number is the dimension $\\dim V$. If $\\dim V=n$, a set of exactly $n$ vectors is a basis as soon as you check one of \"linearly independent\" and \"spans.\"",
+      "If you put vectors as the columns of a matrix and row-reduce, $\\dim\\operatorname{span}\\{\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k\\}=\\operatorname{rank}A$, and the original vectors in the pivot columns form a basis."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector-space/rank": {
+    "hook": {
+      "title": "However many columns a table has, how many columns' worth of content is really there?",
+      "lead": [
+        "Suppose we put three students' test scores into a table with three columns: Japanese, math, and total. The total column is just Japanese plus math, so looking at it tells us nothing new. The table has three columns, but its content is only two columns' worth.",
+        "The number of truly independent columns in a matrix is called the rank of the matrix. Surprisingly, counting rows gives the same number. On this page, we sort out three ways of looking at rank (independent columns, independent rows, and the dimension of what can be reached), how to find it by row reduction, and how it relates to systems of linear equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Rank is \"the number of truly independent columns\"",
+        "paragraphs": [
+          "As a matrix, the table above is $A=\\begin{pmatrix}60&70&130\\\\80&50&130\\\\70&90&160\\end{pmatrix}$, and column 3 is the sum of columns 1 and 2. Columns 1 and 2 are linearly independent, since neither is a constant multiple of the other, but adding column 3 makes the set linearly dependent.",
+          "In this way, the largest number of linearly independent columns that can be chosen from the column vectors of a matrix is called the rank of the matrix and is written $\\operatorname{rank}A$. For this table, $\\operatorname{rank}A=2$. Columns that are linear combinations of other columns are not counted."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the rank of $\\begin{pmatrix}2&6&-4\\\\1&3&-2\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "Column 2 is 3 times column 1, and column 3 is $-2$ times column 1. Every column is a constant multiple of column 1, $(2,\\,1)$, so only one column can be chosen to be linearly independent."
+        }
+      },
+      {
+        "heading": "Row-reduce and count the nonzero rows",
+        "paragraphs": [
+          "Looking for relations among the columns by eye is hard for a large matrix. So, just as with systems of linear equations, we reduce the matrix to row echelon form with elementary row operations and count the rows that are not all 0 (the number of pivots). Elementary row operations do not change the linear relations among the columns, so this number is the rank.",
+          "For example, in $\\begin{pmatrix}1&3&2\\\\2&6&5\\\\1&3&3\\end{pmatrix}$, subtracting twice row 1 from row 2 and row 1 from row 3 makes both rows 2 and 3 equal to $(0,\\,0,\\,1)$. Subtracting row 2 from row 3 gives a row of all 0s, and the remaining pivots are in columns 1 and 3, two of them, so the rank is 2. Indeed, column 2 is 3 times column 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the rank of $\\begin{pmatrix}1&2&0\\\\0&1&1\\\\2&1&1\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Subtracting twice row 1 from row 3 gives $(0,\\,-3,\\,1)$, and adding 3 times row 2 gives $(0,\\,0,\\,4)$. No row of all 0s appears, so there are 3 pivots and the rank is 3."
+        }
+      },
+      {
+        "heading": "Counting rows or counting columns gives the same number",
+        "paragraphs": [
+          "The rank also equals the largest number of linearly independent rows. In the test table above there are three rows, one per student, but at most two of them can be chosen to be linearly independent. When the columns carry only two columns' worth of information, the rows are dragged along and also carry only two rows' worth.",
+          "Let's check with a small example. The two rows of $\\begin{pmatrix}1&2&3\\\\2&4&7\\end{pmatrix}$ are not constant multiples of each other, so counting rows gives 2. Looking at the columns, column 2, $(2,\\,4)$, is twice column 1, $(1,\\,2)$, but column 3, $(3,\\,7)$, is not a constant multiple of column 1, so there are also 2 independent columns.",
+          "From this, the rank of an $m\\times n$ matrix exceeds neither the number of rows $m$ nor the number of columns $n$. For example, the rank of a $2\\times5$ matrix is at most 2, and at least three of its five columns are linear combinations of the other columns."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which value is impossible for the rank of a $3\\times5$ matrix?",
+          "choices": [
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": "4",
+          "why": "The rank does not exceed the smaller of the number of rows, 3, and the number of columns, 5, that is, 3. Ranks of 2 or 3 are possible."
+        }
+      },
+      {
+        "heading": "Rank is the dimension of \"what can be reached\"",
+        "paragraphs": [
+          "Multiplying a vector by a matrix $A$ gives $A\\mathbf x=x_1\\mathbf a_1+\\cdots+x_n\\mathbf a_n$ (where $\\mathbf a_j$ are the columns of $A$), so the output vector is a linear combination of the columns. The set of all outputs (the image of $A$, $\\operatorname{Im}A$) is the space spanned by the columns, and its dimension is $\\operatorname{rank}A$.",
+          "For example, the columns $(1,\\,2),\\,(2,\\,4)$ of $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$ lie on the same line $y=2x$, so this matrix sends the whole plane onto this line. The image is 1-dimensional, and the rank is 1.",
+          "Multiplying by two matrices in a row cannot widen what can be reached. So $\\operatorname{rank}(AB)$ exceeds neither $\\operatorname{rank}A$ nor $\\operatorname{rank}B$."
+        ],
+        "figures": [
+          {
+            "caption": "The matrix $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$ sends $\\mathbf e_1=(1,\\,0)$ to $(1,\\,2)$ and $\\mathbf e_2=(0,\\,1)$ to $(2,\\,4)$. Both lie on the line $y=2x$, and every point of the plane is sent onto this line.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  4
+                ],
+                "y": [
+                  -3,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2*x",
+                  "label": "y = 2x",
+                  "labelAt": -1.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2,
+                  "label": "Ae₁",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 4,
+                  "label": "Ae₂",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If a $2\\times2$ matrix of rank 1 is applied to the whole plane, what is the image?",
+          "choices": [
+            "A single point",
+            "A line through the origin",
+            "The whole plane"
+          ],
+          "answer": "A line through the origin",
+          "why": "The image is the space spanned by the columns, and its dimension is the rank, 1, so it is a single line through the origin. With rank 0 (the zero matrix), it is the single point at the origin, and with rank 2 (nonzero determinant), it is the whole plane."
+        }
+      },
+      {
+        "heading": "The number of free unknowns is \"number of columns − rank\"",
+        "paragraphs": [
+          "$A\\mathbf x=\\mathbf b$ has a solution exactly when $\\mathbf b$ is in the image, that is, when $\\mathbf b$ can be made as a linear combination of the columns. This is the same as $\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]$ (adding the right-hand side does not increase the rank).",
+          "The dimension of the set of all solutions of the homogeneous system $A\\mathbf x=\\mathbf 0$ (the kernel $\\ker A$) is the number of unknowns that can be chosen freely, which is the number of columns $n$ minus the rank: $n-\\operatorname{rank}A$. For the test table, $n=3$ and the rank is 2, so the solutions form a 1-dimensional set, $\\mathbf x=t(1,\\,1,\\,-1)$. The relation among the columns, \"Japanese + math − total = 0,\" is exactly the solution."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If a $4\\times6$ matrix $A$ has rank 4, what is $\\dim\\ker A$?",
+          "choices": null,
+          "answer": "2",
+          "why": "There are 6 unknowns (columns) and the rank is 4, so $6-4=2$ unknowns can be chosen freely. Subtract from the number of columns, 6, not the number of rows, 4."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of rank and how to find it",
+        "fold": null,
+        "paragraphs": [
+          "\"The number of truly independent columns\" from before is, precisely, the following number. Let $A$ be an $m\\times n$ matrix. In the lesson on the number of solutions, we defined the rank as the number of rows of the echelon form that are not all 0. This equals each of the following three numbers, and any one of them can be used as the definition of rank."
+        ],
+        "formulas": [
+          "\\operatorname{rank}A=(\\text{max number of linearly independent columns})=(\\text{max number of linearly independent rows})=(\\text{number of nonzero rows in echelon form})"
+        ],
+        "after": [
+          "To find it, reduce the matrix to row echelon form with elementary row operations and count the nonzero rows. The rank comes out the same regardless of the order or method of the operations. The zero matrix has rank 0.",
+          "Common mistake: even if no row of all 0s is visible at first, if a row is a constant multiple or a sum of other rows, it becomes 0 when you row-reduce. If every row is a constant multiple of one row, the rank is 1. Count after reducing to echelon form.",
+          "Common mistake: if you drop a sign while row-reducing, a row that should become 0 remains, and you overcount the rank. For example, to eliminate the row $(-6,\\,2,\\,-4)$ using the row $(3,\\,-1,\\,2)$, add 2 times $(3,\\,-1,\\,2)$ to $(-6,\\,2,\\,-4)$ (don't subtract)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the row count equals the column count",
+        "fold": "derivation",
+        "paragraphs": [
+          "\"Counting rows or counting columns gives the same number\" from before is expressed by the following equation. The columns of the transpose $A^{\\top}$ are the rows of $A$, so this says that the number of independent rows equals the number of independent columns."
+        ],
+        "formulas": [
+          "\\operatorname{rank}A^{\\top}=\\operatorname{rank}A"
+        ],
+        "after": [
+          "Elementary row operations do not change the space spanned by the rows (the row space), because the new rows are linear combinations of the old rows and the operations can be reversed. The nonzero rows of the echelon form are linearly independent, so the largest number of independent rows is \"the number of nonzero rows.\"",
+          "On the other hand, elementary row operations also do not change the linear relations among the columns (because the solutions of $A\\mathbf c=\\mathbf 0$ do not change). In the echelon form, the largest number of linearly independent columns is the number of pivot columns, which is also \"the number of nonzero rows.\" The two are the same number, so the row count and the column count agree."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of rank",
+        "fold": null,
+        "paragraphs": [
+          "\"Exceeds neither the rows nor the columns\" and \"multiplying in a row cannot widen it\" from before are, precisely, the following properties. Let $A$ be an $m\\times n$ matrix and $B$ an $n\\times l$ matrix."
+        ],
+        "formulas": [
+          "0\\le\\operatorname{rank}A\\le\\min(m,\\,n)",
+          "\\operatorname{rank}(AB)\\le\\min(\\operatorname{rank}A,\\ \\operatorname{rank}B)",
+          "P,\\ Q\\ \\text{invertible}\\quad\\Longrightarrow\\quad\\operatorname{rank}(PAQ)=\\operatorname{rank}A",
+          "A\\ \\text{a square matrix of order}\\ n\\text{:}\\quad\\operatorname{rank}A=n\\iff\\det A\\neq0\\iff A\\ \\text{is invertible}"
+        ],
+        "after": [
+          "Multiplying by an invertible matrix is the same as performing several elementary row or column operations in a row, so it does not change the rank. For a square matrix, the rank falling short of $n$ is the same as the columns being linearly dependent and the determinant being 0.",
+          "A matrix of rank 1 can always be written as a product $\\mathbf u\\mathbf v^{\\top}$ of a column vector $\\mathbf u$ and a row vector $\\mathbf v^{\\top}$. Every column is a constant multiple of one column $\\mathbf u$, and $\\mathbf v^{\\top}$ lists those multipliers. For example, $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}=\\begin{pmatrix}1\\\\2\\end{pmatrix}\\begin{pmatrix}1&2\\end{pmatrix}$. In data analysis, a large matrix is often approximated by a sum of such rank-1 matrices (low-rank approximation).",
+          "Common mistake: for sums, $\\operatorname{rank}(A+B)=\\operatorname{rank}A+\\operatorname{rank}B$ does not hold in general; all we can say is $\\operatorname{rank}(A+B)\\le\\operatorname{rank}A+\\operatorname{rank}B$. For example, if $B=-A$, then $A+B$ is the zero matrix, with rank 0. Also, for a nonzero number $c$, $\\operatorname{rank}(cA)=\\operatorname{rank}A$; the rank is not multiplied by $c$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rank and systems of linear equations",
+        "fold": null,
+        "paragraphs": [
+          "\"Whether there is a solution\" and \"number of columns − rank\" from before are, precisely, as follows. Let $A$ be an $m\\times n$ matrix ($n$ unknowns); $\\operatorname{Im}A=\\{A\\mathbf x\\mid\\mathbf x\\in\\mathbb R^n\\}$ is called the image of $A$, and $\\ker A=\\{\\mathbf x\\mid A\\mathbf x=\\mathbf 0\\}$ is called the kernel of $A$."
+        ],
+        "formulas": [
+          "A\\mathbf x=\\mathbf b\\ \\text{has a solution}\\iff\\mathbf b\\in\\operatorname{Im}A\\iff\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]",
+          "\\dim\\operatorname{Im}A=\\operatorname{rank}A,\\qquad\\dim\\ker A=n-\\operatorname{rank}A"
+        ],
+        "after": [
+          "$\\dim\\ker A$ is the number of degrees of freedom of the solutions, that is, the number of columns without pivots (free variables) in the reduced row echelon form. Adding the two equations gives $\\dim\\ker A+\\dim\\operatorname{Im}A=n$, the matrix version of the rank–nullity theorem that we treat in the lesson on kernel and image.",
+          "For example, if a $3\\times3$ matrix has rank 2, then $\\dim\\ker A=3-2=1$, and the solutions of $A\\mathbf x=\\mathbf 0$ form a line through the origin. If the rank is 3, then $\\dim\\ker A=0$, and the only solution is $\\mathbf x=\\mathbf 0$.",
+          "Common mistake: $n$ is the number of columns (the number of unknowns), not the number of rows (the number of equations). For a $2\\times4$ matrix of rank 2, $\\dim\\ker A=4-2=2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rank through minors",
+        "fold": "advanced",
+        "paragraphs": [
+          "The determinant of a square matrix formed by choosing some rows and columns of a matrix is called a minor. The rank also equals the largest order of a nonzero minor."
+        ],
+        "formulas": [
+          "\\operatorname{rank}A=r\\iff\\text{some minor of order}\\ r\\ \\text{is nonzero, and every minor of order}\\ r+1\\ \\text{is 0}"
+        ],
+        "after": [
+          "For example, in $\\begin{pmatrix}1&2&3\\\\2&4&6\\end{pmatrix}$, whichever two columns you choose, the minors of order 2 are $1\\times4-2\\times2=0$, $1\\times6-3\\times2=0$, and $2\\times6-3\\times4=0$. Some minors of order 1 (entries) are nonzero, so the rank is 1.",
+          "Checking every minor of a large matrix is a lot of work, so we usually find the rank by row reduction. For a square matrix, whether the determinant itself is nonzero tells you right away whether \"the rank is $n$.\""
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the rank of $A=\\begin{pmatrix}1&2&-1\\\\2&3&1\\\\3&5&0\\end{pmatrix}$, and find one linear relation among its columns.",
+        "steps": [
+          "Subtracting twice row 1 from row 2 gives $(0,\\,-1,\\,3)$, and subtracting 3 times row 1 from row 3 gives $(0,\\,-1,\\,3)$.",
+          "Subtracting row 2 from row 3 gives a row of all 0s, and we get the echelon form $\\begin{pmatrix}1&2&-1\\\\0&-1&3\\\\0&0&0\\end{pmatrix}$. There are 2 pivots, so $\\operatorname{rank}A=2$.",
+          "Solving $A\\mathbf c=\\mathbf 0$ with the echelon form gives $c_2=3c_3$ and $c_1=-2c_2+c_3=-5c_3$; taking $c_3=1$ gives $\\mathbf c=(-5,\\,3,\\,1)$.",
+          "So $-5\\mathbf a_1+3\\mathbf a_2+\\mathbf a_3=\\mathbf 0$ (where $\\mathbf a_j$ is column $j$). Check: $-5(1,\\,2,\\,3)+3(2,\\,3,\\,5)+(-1,\\,1,\\,0)=(0,\\,0,\\,0)$."
+        ],
+        "answer": "$\\operatorname{rank}A=2$, $-5\\mathbf a_1+3\\mathbf a_2+\\mathbf a_3=\\mathbf 0$"
+      },
+      {
+        "prompt": "Find the rank of $A=\\begin{pmatrix}1&1&2\\\\1&2&3\\\\2&3&k\\end{pmatrix}$, splitting into cases by the value of the constant $k$.",
+        "steps": [
+          "Subtracting row 1 from row 2 gives $(0,\\,1,\\,1)$, and subtracting twice row 1 from row 3 gives $(0,\\,1,\\,k-4)$.",
+          "Subtracting row 2 from row 3 gives $(0,\\,0,\\,k-5)$.",
+          "If $k-5\\neq0$, that is, $k\\neq5$, there are 3 pivots and the rank is 3; if $k=5$, row 3 becomes all 0s and the rank is 2.",
+          "Check: when $k=5$, row 3, $(2,\\,3,\\,5)$, is the sum of rows 1 and 2."
+        ],
+        "answer": "$\\operatorname{rank}A=3$ when $k\\neq5$, and $\\operatorname{rank}A=2$ when $k=5$"
+      },
+      {
+        "prompt": "For $A=\\begin{pmatrix}1&-1&0&2\\\\2&-2&1&3\\\\-1&1&1&-3\\end{pmatrix}$, find $\\dim\\ker A$, and decide whether $A\\mathbf x=(1,\\,3,\\,0)$ has a solution.",
+        "steps": [
+          "Row-reduce the augmented matrix $[A\\mid\\mathbf b]$. Subtracting twice row 1 from row 2 gives $(0,\\,0,\\,1,\\,-1\\mid1)$, and adding row 1 to row 3 gives $(0,\\,0,\\,1,\\,-1\\mid1)$.",
+          "Subtracting row 2 from row 3 gives $(0,\\,0,\\,0,\\,0\\mid0)$. There are 2 pivots, in columns 1 and 3, so $\\operatorname{rank}A=2$.",
+          "$\\dim\\ker A=4-2=2$ (there are 4 columns).",
+          "There is no pivot in the right-hand-side column, and $\\operatorname{rank}[A\\mid\\mathbf b]=2=\\operatorname{rank}A$, so a solution exists. There are 2 free variables, so there are infinitely many solutions."
+        ],
+        "answer": "$\\dim\\ker A=2$. Since $\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]=2$, a solution exists (infinitely many)"
+      }
+    ],
+    "summary": [
+      "The rank $\\operatorname{rank}A$ of a matrix is the largest number of linearly independent columns, and it also equals the largest number of linearly independent rows and the number of nonzero rows in the echelon form.",
+      "The rank is the dimension of the image (the space spanned by the columns). For an $m\\times n$ matrix it is at most $\\min(m,\\,n)$; it does not increase when you take a product, and it does not change when you multiply by an invertible matrix.",
+      "$A\\mathbf x=\\mathbf b$ has a solution exactly when $\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]$, and $\\dim\\ker A=n-\\operatorname{rank}A$ ($n$ is the number of columns)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

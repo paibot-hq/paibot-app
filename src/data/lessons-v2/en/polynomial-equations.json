@@ -1,0 +1,540 @@
+{
+  "polynomial-equations/remainder": {
+    "hook": {
+      "title": "What is the remainder when $x^{100}$ is divided by $x-1$? How to answer without dividing",
+      "lead": [
+        "If you do long division of $x^{100}$ by $x-1$, the quotient is $x^{99}+x^{98}+\\cdots+x+1$, with 100 terms, far too many to write out. But if you only want the remainder, just substitute $x=1$: $1^{100}=1$ is the answer.",
+        "From a single division equation, we'll derive why substitution gives the remainder and what we can say when the remainder is 0 (the factor theorem). These are the most important tools for solving higher-degree equations and factoring cubic polynomials."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Polynomial division can be written as one equation",
+        "paragraphs": [
+          "Dividing $x^2+3x+5$ by $x-1$ gives the quotient $x+4$ and the remainder 9. Just as with the number division $17=5\\times3+2$, you can write $x^2+3x+5=(x-1)(x+4)+9$. Expanding the right side gives $x^2+3x-4+9$, which indeed returns the left side.",
+          "If the divisor is a linear expression like $x-1$, the remainder is a constant with no $x$ in it. You keep dividing until the degree of the remainder is lower than the degree of the divisor, so when you divide by a linear expression, no $x$ is left in the remainder. However long the quotient is, this form doesn't change."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Dividing $x^2+x+4$ by $x-2$ gives the quotient $x+3$. What is the remainder?",
+          "choices": null,
+          "answer": "10",
+          "why": "$(x-2)(x+3)=x^2+x-6$, so the difference from $x^2+x+4$, which is 10, is the remainder."
+        }
+      },
+      {
+        "heading": "Substitute the value that makes the divisor 0, and only the remainder is left",
+        "paragraphs": [
+          "If you substitute $x=1$ into $x^2+3x+5=(x-1)(x+4)+9$, $(x-1)$ becomes 0, so the product part vanishes no matter what the quotient $x+4$ is. What remains is $1+3+5=9$, the same as the remainder.",
+          "In general, if dividing a polynomial $P(x)$ by $x-\\alpha$ gives the quotient $Q(x)$ and the remainder $R$, then $P(x)=(x-\\alpha)Q(x)+R$. Substituting $x=\\alpha$ gives $P(\\alpha)=R$, so you can find the remainder by substitution alone. This figure shows that the height of the graph of $P(x)$ at $x=1$ is the remainder, 9."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2+3x+5$. Its height at $x=1$, which is 9, is the remainder when $x^2+3x+5$ is divided by $x-1$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  3
+                ],
+                "y": [
+                  -1,
+                  14
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + 3*x + 5",
+                  "label": "y = x² + 3x + 5",
+                  "labelAt": -4.4
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 9,
+                  "label": "(1, 9)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $x^3+2x-1$ is divided by $x-1$?",
+          "choices": null,
+          "answer": "2",
+          "why": "Substitute $x=1$: $1+2-1=2$."
+        }
+      },
+      {
+        "heading": "To divide by x + 2, substitute x = −2",
+        "paragraphs": [
+          "What you substitute is \"the value that makes the divisor 0.\" To divide by $x-3$, use $x=3$; to divide by $x+2=x-(-2)$, use $x=-2$.",
+          "For example, the remainder when $x^3+x^2-5$ is divided by $x+2$ is $(-2)^3+(-2)^2-5=-8+4-5=-9$. Remember that the cube of a negative number is negative and its square is positive, and compute one term at a time."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $x^2-3x+1$ is divided by $x+1$?",
+          "choices": [
+            "$-1$",
+            "$5$",
+            "$3$"
+          ],
+          "answer": "$5$",
+          "why": "Substitute $x=-1$: $1+3+1=5$. $-1$ is the value you get by mistakenly substituting $x=1$."
+        }
+      },
+      {
+        "heading": "If the remainder is 0, you've found a linear factor",
+        "paragraphs": [
+          "If $P(\\alpha)=0$, the remainder when dividing by $x-\\alpha$ is 0, so you can factor $P(x)=(x-\\alpha)Q(x)$. This is called the factor theorem.",
+          "Substituting $x=1$ into $x^3-7x+6$ gives $1-7+6=0$, so $x-1$ is a factor. Dividing by $x-1$ gives the quotient $x^2+x-6$, and $x^3-7x+6=(x-1)(x^2+x-6)=(x-1)(x-2)(x+3)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is a factor of $x^3+2x^2-5x-6$?",
+          "choices": [
+            "$x-1$",
+            "$x+2$",
+            "$x+1$"
+          ],
+          "answer": "$x+1$",
+          "why": "Substituting $x=-1$ gives $-1+2+5-6=0$, so $x+1$ is a factor. At $x=1$ you get $-8$ and at $x=-2$ you get $4$, neither of which is 0."
+        }
+      },
+      {
+        "heading": "The same works for a divisor like 2x − 1",
+        "paragraphs": [
+          "When the divisor is $ax+b$ ($a\\neq0$), the remainder is also a constant, and you can find it by substituting $x=-\\frac{b}{a}$, which makes the divisor 0. That's because substituting $x=-\\frac{b}{a}$ into $P(x)=(ax+b)Q(x)+R$ makes the product part 0.",
+          "The remainder when $4x^2+2x-1$ is divided by $2x-1$ is found by substituting $x=\\frac{1}{2}$: $1+1-1=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $2x^2+x+3$ is divided by $2x+1$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Substitute $x=-\\frac{1}{2}$, which makes $2x+1=0$: $\\frac{1}{2}-\\frac{1}{2}+3=3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Polynomial division and the degree of the remainder",
+        "fold": null,
+        "paragraphs": [
+          "The \"division equation\" from before is, precisely, as follows. For a polynomial $P(x)$ and a nonzero polynomial $B(x)$, there is exactly one pair of polynomials $Q(x)$ (the quotient) and $R(x)$ (the remainder) satisfying the equation below. Here $R(x)$ is either 0 or a polynomial of lower degree than $B(x)$."
+        ],
+        "formulas": [
+          "P(x)=B(x)\\,Q(x)+R(x)\\qquad(R(x)=0\\ \\text{or}\\ \\text{degree of}\\ R<\\text{degree of}\\ B)"
+        ],
+        "after": [
+          "If $B(x)$ is linear, the remainder has degree 0 or less, that is, it is a constant. If $B(x)$ is quadratic, the remainder has degree 1 or less and can be written in the form $px+q$.",
+          "When $R(x)=0$, we say $P(x)$ is divisible by $B(x)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The remainder theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"Substitute, and only the remainder is left\" from before is called the remainder theorem. The remainder when a polynomial $P(x)$ is divided by the linear expression $x-\\alpha$ is $P(\\alpha)$. The remainder when it is divided by the linear expression $ax+b$ ($a\\neq0$) is $P\\left(-\\frac{b}{a}\\right)$."
+        ],
+        "formulas": [
+          "P(x)=(x-\\alpha)Q(x)+P(\\alpha)",
+          "P(x)=(ax+b)Q(x)+P\\left(-\\frac{b}{a}\\right)\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "For $x^{100}$ from the opening, the remainder on division by $x-1$ is $1^{100}=1$, and on division by $x+1$ it is $(-1)^{100}=1$. The strength of this theorem is that it gives just the remainder without finding the quotient.",
+          "Common mistake: the sign of powers of negative numbers. The remainder when $3x^3+x^2-4$ is divided by $x+2$ is $3\\times(-8)+4-4=-24$; taking $(-2)^3$ as $8$ and getting $24$ is wrong.",
+          "Common mistake: the remainder theorem is about dividing by a linear expression. The remainder on division by a quadratic is not necessarily a constant and can't be found with a single substitution (see the \"Going further\" section below)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The factor theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"If the remainder is 0, it's a factor\" from before is the case $P(\\alpha)=0$ of the remainder theorem. Conversely, if $P(x)=(x-\\alpha)Q(x)$, then substituting $x=\\alpha$ gives $P(\\alpha)=0$. Both directions hold, so we have the following equivalence."
+        ],
+        "formulas": [
+          "P(\\alpha)=0\\iff P(x)\\ \\text{has}\\ x-\\alpha\\ \\text{as a factor}"
+        ],
+        "after": [
+          "For a polynomial with integer coefficients, leading coefficient 1, and nonzero constant term, it is enough to look for integers $\\alpha$ with $P(\\alpha)=0$ among the divisors (positive and negative) of the constant term. For $x^3-7x+6$, the candidates are $\\pm1,\\ \\pm2,\\ \\pm3,\\ \\pm6$. If the constant term is 0, factor out $x$ first.",
+          "Common mistake: substituting $x=-2$ into $x^3+2x^2-x-2$ gives $-8+8+2-2=0$, so the factor is $x+2$. Writing $x-2$, keeping the sign of the value that gave 0, is wrong; at $x=2$ you get $12$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding coefficients from conditions on the remainder",
+        "fold": null,
+        "paragraphs": [
+          "Using the remainder theorem in reverse, you can determine the value of a letter in the expression from a condition on the remainder. \"The remainder on division by $x-\\alpha$ is $r$\" becomes the equation $P(\\alpha)=r$, and \"divisible by $x-\\alpha$\" becomes $P(\\alpha)=0$, equations in that letter.",
+          "For example, if the remainder when $P(x)=x^3+kx^2-4x+3$ is divided by $x-1$ is 5, then $P(1)=1+k-4+3=k$, so $k=5$. If $Q(x)=x^3-3x^2+kx+6$ is divisible by $x+1$, then $Q(-1)=-1-3-k+6=2-k=0$ gives $k=2$."
+        ],
+        "after": [
+          "With two letters, you need two conditions. If $x^3+ax+b$ is divisible by both $x-1$ and $x-2$, solving $1+a+b=0$ and $8+2a+b=0$ together gives $a=-7,\\ b=6$, which is the $x^3-7x+6$ from before.",
+          "Common mistake: don't read \"divisible\" as something like \"the remainder is 1.\" Divisible means the remainder is 0."
+        ]
+      },
+      {
+        "heading": "Finding the quotient quickly: synthetic division",
+        "fold": null,
+        "paragraphs": [
+          "In the factoring from before, after finding a factor $x-\\alpha$, we needed the quotient $Q(x)$. When dividing by $x-\\alpha$, synthetic division, which lines up only the coefficients, is handy.",
+          "To divide $x^3-7x+6$ by $x-1$, line up the coefficients $1,\\ 0,\\ -7,\\ 6$ (write 0 for the missing $x^2$ term too). Bring down the leading 1, then repeatedly multiply by $\\alpha=1$ and add to the next coefficient."
+        ],
+        "formulas": [
+          "\\begin{array}{r|rrrr} 1 & 1 & 0 & -7 & 6\\\\ & & 1 & 1 & -6\\\\ \\hline & 1 & 1 & -6 & 0 \\end{array}"
+        ],
+        "after": [
+          "In the last row, $1,\\ 1,\\ -6$ are the coefficients of the quotient $x^2+x-6$, and the 0 at the right end is the remainder. The number at the right end always equals $P(\\alpha)$, so it also checks the remainder theorem.",
+          "Common mistake: if you skip the 0 coefficient of a missing degree, every place shifts. $x^3-7x+6$ has no $x^2$ term, so write 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Remainders on division by a quadratic",
+        "fold": "advanced",
+        "paragraphs": [
+          "The remainder on division by the quadratic $(x-\\alpha)(x-\\beta)$ ($\\alpha\\neq\\beta$) has degree 1 or less, so you can set it as $px+q$. Substituting $x=\\alpha,\\ \\beta$ into $P(x)=(x-\\alpha)(x-\\beta)Q(x)+px+q$ gives a system of equations in $p,\\ q$."
+        ],
+        "formulas": [
+          "P(\\alpha)=p\\alpha+q,\\qquad P(\\beta)=p\\beta+q"
+        ],
+        "after": [
+          "For example, if $P(x)$ leaves remainder 3 on division by $x-1$ and remainder 5 on division by $x-2$, then $p+q=3,\\ 2p+q=5$ gives $p=2,\\ q=1$, so the remainder on division by $(x-1)(x-2)$ is $2x+1$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the remainder when $x^3+2x^2-5x+7$ is divided by $x-2$.",
+        "steps": [
+          "The value that makes the divisor $x-2$ equal to 0 is $x=2$, so by the remainder theorem the remainder is $P(2)$.",
+          "$P(2)=2^3+2\\times2^2-5\\times2+7=8+8-10+7=13$."
+        ],
+        "answer": "The remainder is $13$"
+      },
+      {
+        "prompt": "Find the remainder when $2x^3-x^2+4$ is divided by $x+1$.",
+        "steps": [
+          "The value that makes the divisor $x+1$ equal to 0 is $x=-1$.",
+          "$P(-1)=2\\times(-1)^3-(-1)^2+4=-2-1+4=1$. $(-1)^2=1$ has a minus sign in front of it, so it gives $-1$."
+        ],
+        "answer": "The remainder is $1$"
+      },
+      {
+        "prompt": "Factor $x^3-2x^2-5x+6$.",
+        "steps": [
+          "Try substituting the divisors of the constant term 6: $\\pm1,\\ \\pm2,\\ \\pm3,\\ \\pm6$. $P(1)=1-2-5+6=0$, so by the factor theorem $x-1$ is a factor.",
+          "Dividing by $x-1$ with synthetic division, from the coefficients $1,\\ -2,\\ -5,\\ 6$ the quotient is $x^2-x-6$ and the remainder is 0.",
+          "$x^2-x-6=(x-3)(x+2)$."
+        ],
+        "answer": "$(x-1)(x-3)(x+2)$ ($x-1$ is a factor because $P(1)=0$)"
+      }
+    ],
+    "summary": [
+      "Dividing a polynomial $P(x)$ by $x-\\alpha$ can be written as $P(x)=(x-\\alpha)Q(x)+R$, and the remainder $R$ is a constant. Substituting $x=\\alpha$ shows that the remainder is $P(\\alpha)$ (the remainder theorem).",
+      "Substitute the value that makes the divisor 0: for $x+2$ it is $x=-2$, and for $ax+b$ it is $x=-\\frac{b}{a}$. Watch the signs of powers of negative numbers.",
+      "$P(\\alpha)=0$ is equivalent to $P(x)$ having $x-\\alpha$ as a factor (the factor theorem). Once you find a factor, use synthetic division to find the quotient and factor the rest."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "polynomial-equations/higher-degree": {
+    "hook": {
+      "title": "A box whose length, width, and height differ by 1 cm each. What dimensions give a volume of 60 cm³?",
+      "lead": [
+        "We want to make a box $x$ cm long, $(x+1)$ cm wide, and $(x+2)$ cm high with a volume of 60 cm³. The volume equation is $x(x+1)(x+2)=60$, which expands to $x^3+3x^2+2x-60=0$, a cubic equation in $x$.",
+        "Quadratic equations have the quadratic formula, but for degree 3 and higher, the basic method is to find one solution first and then lower the degree by factoring. From $3\\times4\\times5=60$ you quickly find $x=3$, but are there no other solutions? \"Solving the equation\" includes checking that."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If a product is 0, one of the factors is 0",
+        "paragraphs": [
+          "An equation of degree 3 or higher is called a higher-degree equation. If the left side is a product of linear expressions, like $(x-1)(x+2)(x-4)$, the product is 0 exactly when one of the factors is 0.",
+          "So $(x-1)(x+2)(x-4)=0$ has three solutions: $x=1,\\ -2,\\ 4$. In the end, the way to solve a higher-degree equation is \"factor the left side into this form.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the solutions of $(x+3)(x-1)(2x-5)=0$, which is the largest?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "From $2x-5=0$, $x=\\frac{5}{2}=2.5$. The other solutions are $x=-3,\\ 1$."
+        }
+      },
+      {
+        "heading": "Find one value that makes it 0 when substituted",
+        "paragraphs": [
+          "The key to factoring the left side is the factor theorem. If you find an $\\alpha$ with $P(\\alpha)=0$ for $P(x)=x^3+3x^2+2x-60$, then $P(x)$ has $x-\\alpha$ as a factor.",
+          "$P(3)=27+27+6-60=0$, so $x-3$ is a factor. Look for integer candidates among the divisors (positive and negative) of the constant term $-60$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which integer is a solution of $x^3-x^2-x-2=0$?",
+          "choices": [
+            "$x=1$",
+            "$x=-1$",
+            "$x=2$"
+          ],
+          "answer": "$x=2$",
+          "why": "Substituting $x=2$ gives $8-4-2-2=0$. Both $x=1$ and $x=-1$ give $-3$."
+        }
+      },
+      {
+        "heading": "Divide to reduce to a quadratic equation, then examine the remaining solutions",
+        "paragraphs": [
+          "Dividing $P(x)$ by $x-3$ gives the quotient $x^2+6x+20$, so $P(x)=(x-3)(x^2+6x+20)$. The remaining solutions are those of the quadratic equation $x^2+6x+20=0$; its discriminant is $D=36-80=-44<0$, so it has no real solutions.",
+          "As this figure shows, the graph of $y=P(x)$ crosses the $x$-axis only once. So the only real solution is $x=3$, and the box must be 3 cm long, 4 cm wide, and 5 cm high. Over the complex numbers, $x=-3\\pm\\sqrt{11}\\,i$ are also solutions."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^3+3x^2+2x-60$. It meets the $x$-axis only at the single point $(3,\\,0)$, so the only real solution is $x=3$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -90,
+                  70
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^3 + 3*x^2 + 2*x - 60",
+                  "label": "y = x³ + 3x² + 2x − 60",
+                  "labelAt": -3.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "(3, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many distinct real solutions does $(x-1)(x^2-2x+1)=0$ have?",
+          "choices": null,
+          "answer": "1",
+          "why": "$x^2-2x+1=(x-1)^2$, so the equation is $(x-1)^3=0$, and the only solution is $x=1$ (a triple root)."
+        }
+      },
+      {
+        "heading": "If the leading coefficient isn't 1, fractions become candidates too",
+        "paragraphs": [
+          "For an equation with integer coefficients whose leading coefficient isn't 1, there can be fractional solutions. Rational solutions must have the form $\\pm\\frac{p}{q}$ ($p$ is a divisor of the constant term, $q$ is a divisor of the leading coefficient).",
+          "For example, the candidates for $3x^3-2x^2-7x-2=0$ are $\\pm1,\\ \\pm2,\\ \\pm\\frac{1}{3},\\ \\pm\\frac{2}{3}$. Substitute the integers first, and if none works, try the fractions too."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is NOT a candidate for a rational solution of $2x^3+x^2+4x+3=0$?",
+          "choices": [
+            "$\\frac{3}{2}$",
+            "$\\frac{2}{3}$",
+            "$-1$"
+          ],
+          "answer": "$\\frac{2}{3}$",
+          "why": "The candidates are $\\pm\\frac{p}{q}$, where $p$ is a divisor of the constant term 3 and $q$ is a divisor of the leading coefficient 2. $\\frac{2}{3}$ has denominator 3, so it isn't a candidate."
+        }
+      },
+      {
+        "heading": "With only x⁴ and x², treat x² as a single chunk",
+        "paragraphs": [
+          "An expression with only $x^4$, $x^2$, and a constant, like $x^4+x^2-12=0$, is called a biquadratic. Setting $X=x^2$ gives $X^2+X-12=0$, which you can solve as the quadratic equation $(X+4)(X-3)=0$.",
+          "Going back to $x$, $x^2=3$ gives $x=\\pm\\sqrt3$, and $x^2=-4$ gives $x=\\pm2i$. Since $x^2$ is never negative for real $x$, a solution with $X<0$ gives no real $x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many real solutions does $x^4-x^2-6=0$ have?",
+          "choices": null,
+          "answer": "2",
+          "why": "$(x^2-3)(x^2+2)=0$, and $x^2=3$ gives two: $x=\\pm\\sqrt3$. $x^2=-2$ gives no real solutions."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Higher-degree equations and the number of solutions",
+        "fold": null,
+        "paragraphs": [
+          "\"An equation of degree 3 or higher\" from before is, precisely, the equation $P(x)=0$ where $P(x)$ is a polynomial of degree $n$ ($n\\ge3$); it is called an equation of degree $n$. You find the solutions by factoring the left side and setting each linear or quadratic factor equal to 0.",
+          "Over the complex numbers, an equation of degree $n$ has exactly $n$ solutions, counting repeated roots as many times as they repeat. If the coefficients are real, the number of real solutions is between 0 and $n$, and if $n$ is odd there is at least one."
+        ],
+        "formulas": [
+          "P(x)=a(x-\\alpha_1)(x-\\alpha_2)\\cdots(x-\\alpha_n)\\quad(\\text{over the complex numbers})"
+        ],
+        "after": [
+          "$(x-1)^3=0$ is counted as having the solution $x=1$ three times over (a triple root). Distinguish whether you're asked for \"the number of distinct solutions\" or \"the number counted with multiplicity.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for lowering the degree with the factor theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"Find one and divide\" from before is this procedure: (1) find an $\\alpha$ with $P(\\alpha)=0$ among the candidates, (2) divide $P(x)$ by $x-\\alpha$ to get $P(x)=(x-\\alpha)Q(x)$ (synthetic division is fast), (3) solve $Q(x)=0$, whose degree is one lower.",
+          "If $Q(x)$ has degree 3 or higher, repeat (1)–(3) for $Q(x)$. For a degree 4 equation, find two factors to reduce it to a quadratic equation."
+        ],
+        "formulas": [
+          "P(\\alpha)=0\\implies P(x)=(x-\\alpha)Q(x),\\qquad P(x)=0\\iff x=\\alpha\\ \\text{or}\\ Q(x)=0"
+        ],
+        "after": [
+          "Common mistake: don't stop once you've found one solution. For $x^3-6x^2+11x-6=0$, even after finding $x=1$, the quotient $x^2-5x+6=0$ gives the solutions $x=2,\\ 3$ too. The answer is $x=1,\\ 2,\\ 3$.",
+          "Common mistake: when $P(\\alpha)=0$, the factor is $x-\\alpha$. For $x^3-3x^2+4x-4$, $P(2)=0$, so split it as $(x-2)(x^2-x+2)$. If you try to divide by $x+2$, it won't divide evenly."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Candidates for rational solutions",
+        "fold": null,
+        "paragraphs": [
+          "\"Fractions become candidates too\" from before is the following property. If an equation with integer coefficients $a_nx^n+\\cdots+a_1x+a_0=0$ ($a_n\\neq0,\\ a_0\\neq0$) has a rational solution, it has the form $\\pm\\frac{p}{q}$, where $p$ is a positive divisor of $a_0$ and $q$ is a positive divisor of $a_n$."
+        ],
+        "formulas": [
+          "x=\\pm\\frac{p}{q}\\qquad(p\\ \\text{divides}\\ |a_0|,\\ q\\ \\text{divides}\\ |a_n|)"
+        ],
+        "after": [
+          "Derivation: if the fraction in lowest terms $\\frac{p}{q}$ is a solution, substituting and multiplying by $q^n$ gives $a_np^n+a_{n-1}p^{n-1}q+\\cdots+a_0q^n=0$. Every term other than $a_0q^n$ is a multiple of $p$, so $a_0q^n$ is also a multiple of $p$; since $p$ and $q$ are relatively prime, $p$ divides $a_0$. In the same way, $q$ divides $a_n$.",
+          "Sometimes none of these candidates is a solution. Then there is no rational solution, and this method won't find a factor."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Substitution and biquadratics",
+        "fold": null,
+        "paragraphs": [
+          "\"Treat $x^2$ as a single chunk\" from before means setting $X=x^2$ in $x^4+ax^2+b=0$. Solve $X^2+aX+b=0$ to find $X$, then find $x$ from $x^2=X$."
+        ],
+        "formulas": [
+          "x^4+ax^2+b=0\\iff X^2+aX+b=0\\quad(X=x^2)"
+        ],
+        "after": [
+          "For $x^2=X$: if $X>0$, there are two real solutions $x=\\pm\\sqrt X$; if $X=0$, $x=0$; if $X<0$, there are no real solutions (over the complex numbers, $x=\\pm\\sqrt{-X}\\,i$).",
+          "Common mistake: from $x^2=4$, don't write only $x=2$. There are two: $x=\\pm2$. A biquadratic gives two real solutions for each positive $X$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "In word problems, check that the solutions meet the conditions",
+        "fold": null,
+        "paragraphs": [
+          "As with the box from before, in word problems $x$ stands for a length or a count, so there are conditions: it must be real, and also positive, and so on. After finding all solutions of the equation, give only those that meet the conditions as the answer.",
+          "In the box problem, of the solutions of $x^3+3x^2+2x-60=(x-3)(x^2+6x+20)=0$, the only real one is $x=3$, and it also satisfies $x>0$. The imaginary solutions $-3\\pm\\sqrt{11}\\,i$ can't be lengths."
+        ],
+        "after": [
+          "Common mistake: before discarding solutions that don't meet the conditions, find all the solutions first. If you search for \"only positive integers\" from the start, you'll miss any other positive solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relationship between the roots and coefficients of a cubic equation",
+        "fold": "advanced",
+        "paragraphs": [
+          "If the three solutions of $ax^3+bx^2+cx+d=0$ ($a\\neq0$) are $\\alpha,\\ \\beta,\\ \\gamma$, then $ax^3+bx^2+cx+d=a(x-\\alpha)(x-\\beta)(x-\\gamma)$. Expanding the right side and comparing coefficients gives the following relationships."
+        ],
+        "formulas": [
+          "\\alpha+\\beta+\\gamma=-\\frac{b}{a},\\qquad \\alpha\\beta+\\beta\\gamma+\\gamma\\alpha=\\frac{c}{a},\\qquad \\alpha\\beta\\gamma=-\\frac{d}{a}"
+        ],
+        "after": [
+          "For the box equation, the sum of the three solutions is $3+(-3+\\sqrt{11}\\,i)+(-3-\\sqrt{11}\\,i)=-3$, which matches $-\\frac{3}{1}$. The product is $3\\times(9+11)=60$, which matches $-\\frac{-60}{1}=60$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve $x^3-3x^2-6x+8=0$.",
+        "steps": [
+          "Substitute divisors of the constant term 8. $P(1)=1-3-6+8=0$, so $x-1$ is a factor.",
+          "Dividing by $x-1$ gives the quotient $x^2-2x-8$, so $(x-1)(x^2-2x-8)=0$.",
+          "$x^2-2x-8=(x-4)(x+2)$, so $(x-1)(x-4)(x+2)=0$."
+        ],
+        "answer": "$x=-2,\\ 1,\\ 4$",
+        "figure": {
+          "caption": "The graph of $y=x^3-3x^2-6x+8$. It crosses the $x$-axis at the three points $x=-2,\\ 1,\\ 4$, corresponding to the three real solutions.",
+          "graph": {
+            "view": {
+              "x": [
+                -2.6,
+                4.6
+              ],
+              "y": [
+                -16,
+                16
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^3 - 3*x^2 - 6*x + 8"
+              }
+            ],
+            "points": [
+              {
+                "x": -2,
+                "y": 0,
+                "label": "−2",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1,
+                "y": 0,
+                "label": "1",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 4,
+                "y": 0,
+                "label": "4",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Solve $3x^3-2x^2-7x-2=0$.",
+        "steps": [
+          "The candidates are $\\pm1,\\ \\pm2,\\ \\pm\\frac{1}{3},\\ \\pm\\frac{2}{3}$. $P(-1)=-3-2+7-2=0$, so $x+1$ is a factor.",
+          "Dividing by $x+1$ with synthetic division, from the coefficients $3,\\ -2,\\ -7,\\ -2$ the quotient is $3x^2-5x-2$.",
+          "$3x^2-5x-2=(3x+1)(x-2)$, so $(x+1)(3x+1)(x-2)=0$."
+        ],
+        "answer": "$x=-1,\\ -\\frac{1}{3},\\ 2$"
+      },
+      {
+        "prompt": "Solve $x^4-5x^3+20x-16=0$.",
+        "steps": [
+          "$P(1)=1-5+20-16=0$, so $x-1$ is a factor. Using synthetic division on the coefficients $1,\\ -5,\\ 0,\\ 20,\\ -16$ (write 0 for the $x^2$ coefficient too), the quotient is $x^3-4x^2-4x+16$.",
+          "The quotient is also cubic, so search again. $x^3-4x^2-4x+16=x^2(x-4)-4(x-4)=(x-4)(x^2-4)$.",
+          "$(x-1)(x-4)(x-2)(x+2)=0$."
+        ],
+        "answer": "$x=-2,\\ 1,\\ 2,\\ 4$"
+      }
+    ],
+    "summary": [
+      "To solve a higher-degree equation, split the left side into a product of linear and quadratic factors and set each equal to 0. Over the complex numbers, an equation of degree $n$ has $n$ solutions, counting repeated roots.",
+      "Use the factor theorem to find an $\\alpha$ with $P(\\alpha)=0$ (the candidates are $\\pm\\frac{\\text{divisor of the constant term}}{\\text{divisor of the leading coefficient}}$), then divide by $x-\\alpha$ to lower the degree. Even after finding one, find all the remaining solutions.",
+      "Solve $x^4+ax^2+b=0$ by setting $X=x^2$, and go back to $x$ paying attention to whether the right side of $x^2=X$ is positive or negative. In word problems, find all the solutions first, then choose those that meet the conditions."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

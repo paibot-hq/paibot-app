@@ -1,0 +1,875 @@
+{
+  "prob-models/poisson": {
+    "hook": {
+      "title": "An average of 4 inquiries an hour. How often is there an hour with no inquiries at all?",
+      "lead": [
+        "A help desk receives an average of 4 inquiries per hour. It isn't exactly 4 every hour; some hours have 2 and some have 7. So how often does \"an hour with not a single inquiry\" happen?",
+        "The number of events like inquiries, where many people each rarely cause one, can sometimes be described by the Poisson distribution, which is determined by its mean alone. We'll look in turn at the probability formula, its connection to the binomial distribution, its mean and variance, and how it relates to the length of the interval. The first step answers the opening question."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A distribution of counts determined by the mean λ alone",
+        "paragraphs": [
+          "When the number $X$ of events occurring in a fixed time or region can be written using only its mean $\\lambda$ as $P(X=k)=e^{-\\lambda}\\frac{\\lambda^k}{k!}$, we say $X$ follows a Poisson distribution. Here $e\\approx2.718$ is the base of the natural logarithm. $X$ takes the values $0,\\,1,\\,2,\\,\\dots$, with no upper limit.",
+          "The help desk example has $\\lambda=4$. Since $4^0=1$ and $0!=1$, the probability of no inquiries is $P(X=0)=e^{-4}\\approx0.018$, or about once every 55 hours. The probability of exactly 1 is $4e^{-4}\\approx0.073$, and of exactly 2 is $\\frac{16}{2}e^{-4}=8e^{-4}\\approx0.147$.",
+          "The figure first shows the \"binomial\" tab (the binomial distribution we use in the next step), so switch to the \"Poisson\" tab. A bar graph for $\\lambda=4$ appears; tap the bar at 0 to check 0.0183, then move $\\lambda$ and watch how the shape of the bars changes."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:binom-poisson"
+        },
+        "quick": {
+          "q": "An average of 5 orders are canceled per day, and the number of cancellations follows a Poisson distribution. What is the probability of exactly 1 cancellation?",
+          "choices": [
+            "$5e^{-5}$",
+            "$e^{-5}$",
+            "$\\frac{25}{2}e^{-5}$"
+          ],
+          "answer": "$5e^{-5}$",
+          "why": "Substituting $\\lambda=5$ and $k=1$ gives $e^{-5}\\frac{5^1}{1!}=5e^{-5}$. $e^{-5}$ is the probability of 0 cancellations, and $\\frac{25}{2}e^{-5}$ is the probability of 2."
+        }
+      },
+      {
+        "heading": "What the binomial distribution approaches when n is large and p is small",
+        "paragraphs": [
+          "The Poisson distribution arises as the limit of the binomial distribution $B(n,\\ p)$ when $n$ is made large and $p$ small while the mean $np=\\lambda$ is kept fixed. If 200 people might make an inquiry, and each independently does so in an hour with probability 0.02, the number of inquiries follows $B(200,\\ 0.02)$, with mean $200\\times0.02=4$.",
+          "For this binomial distribution, the probability of 0 inquiries is $0.98^{200}\\approx0.0176$, almost the same as $e^{-4}\\approx0.0183$ for the Poisson distribution with $\\lambda=4$. In this figure, overlay the Poisson distribution on the binomial bars and check that the larger $n$ and the smaller $p$, the better they match."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:binom-poisson:overlay"
+        },
+        "quick": {
+          "q": "What is $\\lambda$ for the Poisson distribution that approximates the binomial distribution $B(500,\\ 0.003)$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "We make the means equal, so $\\lambda=np=500\\times0.003=1.5$."
+        }
+      },
+      {
+        "heading": "Both the mean and the variance are λ",
+        "paragraphs": [
+          "The mean and the variance of a Poisson distribution are both $\\lambda$. The binomial distribution has mean $np$ and variance $np(1-p)$; if we let $p$ approach 0 while keeping $np=\\lambda$, then $1-p$ approaches 1, so the variance also becomes $\\lambda$.",
+          "In the help desk example, the mean is 4 inquiries, the variance is 4, and the standard deviation is $\\sqrt{4}=2$ inquiries. The larger the mean, the more spread out the counts, but the ratio of the standard deviation to the mean, $\\frac{\\sqrt{\\lambda}}{\\lambda}=\\frac{1}{\\sqrt{\\lambda}}$, gets smaller."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The number of accidents on a certain road in a month follows a Poisson distribution with mean 9. What is the standard deviation of the number of accidents?",
+          "choices": null,
+          "answer": "3",
+          "why": "The variance equals the mean, 9, so the standard deviation is $\\sqrt{9}=3$ accidents."
+        }
+      },
+      {
+        "heading": "Choose λ to match the length of the interval",
+        "paragraphs": [
+          "$\\lambda$ is \"the mean number of events in the interval we are considering.\" If the mean is 4 per hour, the mean number in 30 minutes is 2, and in 3 hours it is 12. If events occur at a steady rate, counts in non-overlapping time periods are independent of each other, and two events never happen at exactly the same moment, then the count in an interval of any length follows a Poisson distribution, and $\\lambda$ is proportional to the length of the interval.",
+          "So the probability of no inquiries in 30 minutes is $e^{-2}\\approx0.135$, and the variance of the count in 3 hours is 12. Don't compute a 30-minute probability with the one-hour $\\lambda=4$; first adjust $\\lambda$ to fit the interval."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A site gets an average of 0.5 visits per minute, and the number of visits in a time period of any length follows a Poisson distribution. What is the variance of the number of visits in 10 minutes?",
+          "choices": null,
+          "answer": "5",
+          "why": "The mean for 10 minutes is $0.5\\times10=5$ visits, so $\\lambda=5$, and the variance is also 5."
+        }
+      },
+      {
+        "heading": "Use the complement for \"k or more\"",
+        "paragraphs": [
+          "A Poisson distribution has no upper limit, so we cannot finish adding up the probability of \"2 or more\" as $P(X=2)+P(X=3)+\\cdots$. Instead we use the complement and compute $P(X\\ge2)=1-P(X=0)-P(X=1)$. When there is an upper cutoff, as in \"3 or fewer,\" adding finitely many terms is enough.",
+          "For one hour at the help desk ($\\lambda=4$), $P(X\\ge2)=1-e^{-4}-4e^{-4}=1-5e^{-4}\\approx0.908$. \"At least 1\" is $1-e^{-\\lambda}$, so the probability of at least 1 inquiry in an hour is $1-e^{-4}\\approx0.982$. \"3 or fewer\" is $e^{-4}\\left(1+4+8+\\frac{32}{3}\\right)\\approx0.433$, and the remaining 0.567 or so is the probability of \"4 or more.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a Poisson distribution with $\\lambda=6$, what is $P(X\\ge1)$?",
+          "choices": [
+            "$e^{-6}$",
+            "$1-6e^{-6}$",
+            "$1-e^{-6}$"
+          ],
+          "answer": "$1-e^{-6}$",
+          "why": "The complement is just $X=0$, so it is $1-P(X=0)=1-e^{-6}$. $1-6e^{-6}$ is what you get by subtracting $P(X=1)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the Poisson distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"a distribution of counts determined by the mean $\\lambda$ alone\" is precisely the following probability distribution. Let $\\lambda>0$ be a constant. When $X$ takes the values $0,\\,1,\\,2,\\,\\dots$ and satisfies the following formula, we say $X$ follows the Poisson distribution with mean $\\lambda$."
+        ],
+        "formulas": [
+          "P(X=k)=e^{-\\lambda}\\frac{\\lambda^k}{k!}\\qquad(k=0,\\,1,\\,2,\\,\\dots)"
+        ],
+        "after": [
+          "Since $e^{\\lambda}=\\sum_{k=0}^{\\infty}\\frac{\\lambda^k}{k!}$, the probabilities add up to $e^{-\\lambda}e^{\\lambda}=1$. The case $\\lambda=0$ is regarded as $X$ being 0 with probability 1.",
+          "The ratio of neighboring terms is $\\frac{P(X=k)}{P(X=k-1)}=\\frac{\\lambda}{k}$, so the probabilities increase while $k<\\lambda$ and decrease once $k>\\lambda$. For $\\lambda=4$, the maximum is $P(X=3)=P(X=4)=\\frac{32}{3}e^{-4}\\approx0.195$.",
+          "Common mistake: when $k=0$, $\\lambda^0=1$ and $0!=1$, so $P(X=0)=e^{-\\lambda}$. Don't drop the $k!$ in the denominator and write $e^{-\\lambda}\\lambda^k$. For $k=3$, divide by $3!=6$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving it as a limit of the binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"what the binomial distribution approaches\" is precisely the following calculation. Fix $\\lambda>0$ and a nonnegative integer $k$, set $p=\\frac{\\lambda}{n}$ (with $n>\\lambda$ and $n\\ge k$), split the probability that $X=k$ under $B(n,\\ p)$ into four factors, and let $n\\to\\infty$."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_k\\left(\\frac{\\lambda}{n}\\right)^k\\left(1-\\frac{\\lambda}{n}\\right)^{n-k}=\\frac{\\lambda^k}{k!}\\cdot\\frac{n(n-1)\\cdots(n-k+1)}{n^k}\\cdot\\left(1-\\frac{\\lambda}{n}\\right)^{n}\\cdot\\left(1-\\frac{\\lambda}{n}\\right)^{-k}",
+          "\\longrightarrow\\ \\frac{\\lambda^k}{k!}\\cdot1\\cdot e^{-\\lambda}\\cdot1=e^{-\\lambda}\\frac{\\lambda^k}{k!}\\qquad(n\\to\\infty)"
+        ],
+        "after": [
+          "The second factor is the product of the $k$ numbers $\\frac{n-j}{n}$ ($j=0,\\,1,\\,\\dots,\\,k-1$) and approaches 1; the fourth also approaches 1. The third is the case $a=-\\lambda$ of $\\left(1+\\frac{a}{n}\\right)^n\\to e^{a}$, so it approaches $e^{-\\lambda}$.",
+          "Conversely, probabilities for a binomial distribution $B(n,\\ p)$ with large $n$ and small $p$ can be approximated by the Poisson distribution with $\\lambda=np$. The advantage is avoiding calculations with huge numbers like ${}_n\\mathrm{C}_k$. The probabilities of $B(100,\\ 0.04)$ and of the Poisson distribution with $\\lambda=4$ differ by at most about 0.004, but $B(10,\\ 0.4)$, with the same mean 4, differs by about 0.055: when $p$ is large, the approximation is rough."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean and variance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"both the mean and the variance are $\\lambda$\" is precisely the following. $\\sigma(X)$ is the standard deviation."
+        ],
+        "formulas": [
+          "E(X)=\\lambda,\\qquad V(X)=\\lambda,\\qquad \\sigma(X)=\\sqrt{\\lambda}"
+        ],
+        "after": [
+          "Derivation: the $k=0$ term is 0, so $E(X)=\\sum_{k=1}^{\\infty}ke^{-\\lambda}\\frac{\\lambda^k}{k!}=\\lambda\\sum_{k=1}^{\\infty}e^{-\\lambda}\\frac{\\lambda^{k-1}}{(k-1)!}=\\lambda$ (the remaining sum is the total probability, 1). In the same way, $E(X(X-1))=\\lambda^2\\sum_{k=2}^{\\infty}e^{-\\lambda}\\frac{\\lambda^{k-2}}{(k-2)!}=\\lambda^2$, and since $X^2=X(X-1)+X$, $V(X)=E(X^2)-\\{E(X)\\}^2=\\lambda^2+\\lambda-\\lambda^2=\\lambda$.",
+          "Common mistake: don't mix up the variance and the standard deviation. If the mean is 9, the variance is 9 and the standard deviation is 3. Also, the variance of the count over two combined intervals, each with mean 4, is $4+4=8$, not $2^2\\times4=16$, which is what you get by doubling the count for a single interval."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Assumptions for using the Poisson distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"if events occur at a steady rate and counts in non-overlapping time periods are independent\" is precisely the following three conditions. (1) Counts in non-overlapping intervals are independent of each other. (2) The probability that an event occurs in a short interval of length $h$ does not depend on where the interval is, and when divided by $h$ it approaches a constant rate $\\mu$ as $h\\to0$. (3) The probability of two or more events in an interval of length $h$, even when divided by $h$, approaches 0 as $h\\to0$.",
+          "Then the count in an interval of length $t$ follows the Poisson distribution with mean $\\lambda=\\mu t$."
+        ],
+        "formulas": [
+          "\\lambda=\\mu t\\qquad(\\mu:\\ \\text{mean number per unit time},\\ \\ t:\\ \\text{length of the interval})"
+        ],
+        "after": [
+          "Here we write the rate as $\\mu$ and the mean count for the interval as $\\lambda$, to keep them apart. In the next topic, \"Geometric and exponential distributions,\" we follow convention and write the rate as $\\lambda$, so the mean count in an interval of length $t$ becomes $\\lambda t$.",
+          "A sum of independent Poisson random variables also follows a Poisson distribution. If $X$ and $Y$ are independent and follow Poisson distributions with means $a$ and $b$, then $X+Y$ follows the Poisson distribution with mean $a+b$. That the full hour, made of a first 30 minutes (mean 2) and a second 30 minutes (mean 2), has mean 4 is an example of this.",
+          "Derivation: $P(X+Y=k)=\\sum_{j=0}^{k}e^{-a}\\frac{a^j}{j!}\\cdot e^{-b}\\frac{b^{k-j}}{(k-j)!}=\\frac{e^{-(a+b)}}{k!}\\sum_{j=0}^{k}{}_k\\mathrm{C}_ja^jb^{k-j}=e^{-(a+b)}\\frac{(a+b)^k}{k!}$, where the last equality is the binomial theorem.",
+          "Common mistake: being rare is not enough. If events come in clumps or affect one another, as when customers arrive in groups or one breakdown triggers the next, the variance of the count tends to be larger than the mean, and the Poisson distribution doesn't fit. When the rate changes a lot with the time of day, treat each time period with its own $\\lambda$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the Poisson distribution from the rate",
+        "fold": "advanced",
+        "paragraphs": [
+          "From the three conditions in the previous section, we check that the count follows a Poisson distribution. Divide an interval of length $t$ into $n$ equal parts, and for each small interval of length $h=\\frac{t}{n}$ look at whether \"at least one event occurred.\" By conditions (1) and (2), each small interval independently \"has an event\" with the same probability $q_n$, so the number $M_n$ of small intervals with an event follows $B(n,\\ q_n)$, and from conditions (2) and (3) the following holds."
+        ],
+        "formulas": [
+          "nq_n=t\\cdot\\frac{q_n}{h}\\ \\longrightarrow\\ \\mu t\\qquad(n\\to\\infty)"
+        ],
+        "after": [
+          "By condition (3), the probability that even one small interval has two or more events approaches 0, even after multiplying by $n$. So the probability that the count $N$ for the whole interval equals $M_n$ approaches 1. Since $M_n$ is binomial with mean $nq_n\\to\\mu t$, the same calculation as in the section \"Deriving it as a limit of the binomial distribution\" shows that $N$ follows the Poisson distribution with mean $\\mu t$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A website receives an average of 2.5 bug reports a day, and the number follows a Poisson distribution. Find the probability that exactly 2 arrive on a given day.",
+        "steps": [
+          "The interval is one day, so $\\lambda=2.5$ and $k=2$.",
+          "$P(X=2)=e^{-2.5}\\frac{2.5^2}{2!}=\\frac{6.25}{2}e^{-2.5}=3.125e^{-2.5}$.",
+          "Since $e^{-2.5}\\approx0.08208$, this is about 0.2565."
+        ],
+        "answer": "$3.125e^{-2.5}\\approx0.2565$ (about 26%)."
+      },
+      {
+        "prompt": "A help line receives an average of 9 calls per hour, and the number of calls in a time period of any length follows a Poisson distribution. Find the probability of 2 or more calls in 10 minutes.",
+        "steps": [
+          "10 minutes is $\\frac{1}{6}$ hour, so $\\lambda=9\\times\\frac{1}{6}=1.5$.",
+          "Use the complement: $P(X\\ge2)=1-P(X=0)-P(X=1)=1-e^{-1.5}-1.5e^{-1.5}=1-2.5e^{-1.5}$.",
+          "Since $e^{-1.5}\\approx0.22313$, this is $1-2.5\\times0.22313\\approx0.4422$."
+        ],
+        "answer": "$1-2.5e^{-1.5}\\approx0.4422$ (about 44%)."
+      },
+      {
+        "prompt": "Each part of a certain kind is defective with probability 0.25%, independently. For a box of 1,600 parts, find the probability that there is at most 1 defective part, using a Poisson distribution with the same mean as an approximation.",
+        "steps": [
+          "The number of defective parts follows $B(1600,\\ 0.0025)$ with mean $1600\\times0.0025=4$, so we approximate it with the Poisson distribution with $\\lambda=4$.",
+          "$P(X\\le1)\\approx e^{-4}+4e^{-4}=5e^{-4}$.",
+          "Since $e^{-4}\\approx0.01832$, this is about 0.0916. The exact binomial calculation gives about 0.0913, so the approximation matches well."
+        ],
+        "answer": "$5e^{-4}\\approx0.0916$ (about 9%)."
+      }
+    ],
+    "summary": [
+      "When the number of events in a fixed interval follows the Poisson distribution with mean $\\lambda$, $P(X=k)=e^{-\\lambda}\\frac{\\lambda^k}{k!}$ ($k=0,\\,1,\\,2,\\,\\dots$), and $P(X=0)=e^{-\\lambda}$.",
+      "Both the mean and the variance are $\\lambda$, and the standard deviation is $\\sqrt{\\lambda}$. $\\lambda$ is the mean count for the interval under consideration, chosen in proportion to the interval's length. Find \"$k$ or more\" using the complement.",
+      "A binomial distribution $B(n,\\ p)$ with large $n$ and small $p$ can be approximated by the Poisson distribution with $\\lambda=np$. The assumptions are independence across non-overlapping intervals, a constant rate, and no two events at the same moment."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "prob-models/geometric-exponential": {
+    "hook": {
+      "title": "On average, how many rolls until a 6? How many more minutes until the bus comes?",
+      "lead": [
+        "If you keep rolling a die until you get a 6, sometimes it takes one roll and sometimes nearly 20. How many rolls does it take on average? When you wait at a bus stop, the waiting time is different every time too.",
+        "Both are amounts of \"waiting until something happens for the first time\": counting trials gives the geometric distribution, and continuous time gives the exponential distribution. We'll check the probability formulas, the mean and variance, and the property that \"I've already waited 10 minutes, so it should come soon\" does not hold (memorylessness)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Number of trials until the first success: the geometric distribution",
+        "paragraphs": [
+          "Repeat independent trials with success probability $p$ ($0<p<1$), and let $X$ be the number of trials until the first success. Here we count the successful trial too, so $X$ takes the values $1,\\,2,\\,3,\\,\\dots$. $X=k$ means \"$k-1$ failures in a row, then a success on trial $k$,\" so $P(X=k)=(1-p)^{k-1}p$. This distribution is called the geometric distribution.",
+          "Waiting for a 6 on a die, $p=\\frac{1}{6}$: the probability of getting it on the 1st roll is $\\frac{1}{6}$, on exactly the 2nd roll $\\frac{5}{6}\\times\\frac{1}{6}=\\frac{5}{36}$, and on exactly the 3rd roll $\\left(\\frac{5}{6}\\right)^2\\times\\frac{1}{6}=\\frac{25}{216}$. Each extra roll multiplies the probability by $\\frac{5}{6}$, so the probabilities form a geometric sequence with common ratio $1-p$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Repeating independent trials with success probability 0.3, what is the probability that the first success comes on exactly the 2nd trial?",
+          "choices": null,
+          "answer": "0.21",
+          "why": "The 1st trial fails (0.7) and the 2nd succeeds (0.3), so it is $0.7\\times0.3=0.21$."
+        }
+      },
+      {
+        "heading": "The probability of \"no success through trial k\" is $(1-p)^k$",
+        "paragraphs": [
+          "\"No 6 in $k$ rolls\" is the event $X>k$, that is, the first $k$ trials all fail. Anything can happen from trial $k+1$ on, so we don't multiply by the success probability $p$: $P(X>k)=(1-p)^k$.",
+          "The probability of no 6 in 12 rolls of a die is $\\left(\\frac{5}{6}\\right)^{12}\\approx0.112$, which happens to about 1 person in 9. Conversely, the probability of \"succeeding within $k$ trials\" is $P(X\\le k)=1-(1-p)^k$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You toss a fair coin until it lands heads. What is the probability of no heads in 3 tosses?",
+          "choices": null,
+          "answer": "0.125",
+          "why": "The first 3 tosses are all tails, so it is $\\left(\\frac{1}{2}\\right)^3=0.125$."
+        }
+      },
+      {
+        "heading": "The mean is 1/p trials; the variance is (1 − p)/p²",
+        "paragraphs": [
+          "The mean of the geometric distribution is $E(X)=\\frac{1}{p}$. If the success probability is $\\frac{1}{6}$, the mean is 6 trials, which matches the intuition \"if it happens once in 6 tries, you wait 6 tries on average.\" The variance is $V(X)=\\frac{1-p}{p^2}$.",
+          "For the die, $V(X)=\\frac{5}{6}\\div\\frac{1}{36}=30$, and the standard deviation is $\\sqrt{30}\\approx5.5$ rolls, about the same size as the mean of 6 rolls. The number of trials you wait is widely spread out around the mean."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For trials with success probability $\\frac{1}{10}$, what is the variance of the number of trials until the first success?",
+          "choices": null,
+          "answer": "90",
+          "why": "$V(X)=\\frac{1-p}{p^2}=\\frac{9}{10}\\div\\frac{1}{100}=90$."
+        }
+      },
+      {
+        "heading": "Continuous waiting time: the exponential distribution",
+        "paragraphs": [
+          "Suppose you are waiting for a bus that has no timetable and arrives at random times. If buses arrive at a constant rate $\\lambda$ (an average of $\\lambda$ buses per minute) and the number arriving in $t$ minutes follows a Poisson distribution with mean $\\lambda t$, then the probability that no bus comes in $t$ minutes is $e^{-\\lambda t}$. That is exactly when the waiting time $X$ exceeds $t$ minutes, so $P(X>t)=e^{-\\lambda t}$.",
+          "The distribution of this waiting time is called the exponential distribution, and its density is $f(x)=\\lambda e^{-\\lambda x}$ ($x\\ge0$). If buses come at a rate of one every 10 minutes on average, $\\lambda=\\frac{1}{10}$, and the probability of waiting more than 20 minutes is $e^{-2}\\approx0.135$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the same bus ($\\lambda=\\frac{1}{10}$), what is the probability of waiting more than 10 minutes?",
+          "choices": [
+            "$1-e^{-1}$",
+            "$e^{-1}$",
+            "$e^{-10}$"
+          ],
+          "answer": "$e^{-1}$",
+          "why": "$P(X>10)=e^{-\\frac{1}{10}\\times10}=e^{-1}\\approx0.368$. $1-e^{-1}$ is the probability that the bus comes within 10 minutes."
+        }
+      },
+      {
+        "heading": "Mean 1/λ, variance 1/λ²",
+        "paragraphs": [
+          "The mean of the exponential distribution is $E(X)=\\frac{1}{\\lambda}$, and the variance is $V(X)=\\frac{1}{\\lambda^2}$. If you are told \"an exponential distribution with mean $m$ minutes,\" then $\\lambda=\\frac{1}{m}$, the variance is $m^2$, and the standard deviation is $m$, the same as the mean.",
+          "For a bus with a mean wait of 10 minutes, the variance is 100 and the standard deviation is 10 minutes. $\\lambda$ is a rate, \"how many buses come per minute,\" and the mean waiting time is its reciprocal. Don't mix up $\\lambda$ and the mean."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "At a service counter, the time until the next customer arrives follows an exponential distribution with mean 3 minutes. What is the standard deviation of this time, in minutes?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\lambda=\\frac{1}{3}$, so the standard deviation is $\\frac{1}{\\lambda}=3$ minutes (the variance is 9)."
+        }
+      },
+      {
+        "heading": "Time already waited doesn't change the wait still to come",
+        "paragraphs": [
+          "After waiting 10 minutes for a bus that comes at random, the probability of waiting more than another 10 minutes is $P(X>20\\mid X>10)=\\frac{e^{-2}}{e^{-1}}=e^{-1}$, the same as the probability of waiting more than 10 minutes from the start. The time you have already waited has no effect on the wait still to come. This is called memorylessness.",
+          "The geometric distribution is the same: even if a die has failed to show a 6 five times in a row, the probability of a 6 on the next roll is still $\\frac{1}{6}$. Thinking \"a 6 is due soon\" is a mistake. However, things that break down more easily as they get older, like a machine that wears out, are not memoryless, and the exponential distribution doesn't fit them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The waiting time follows an exponential distribution with mean 10 minutes, and you have already waited 15 minutes. What is the probability it comes within the next 5 minutes?",
+          "choices": [
+            "$1-e^{-0.5}$",
+            "$e^{-0.5}$",
+            "$1-e^{-2}$"
+          ],
+          "answer": "$1-e^{-0.5}$",
+          "why": "By memorylessness, the 15 minutes already waited don't matter; it is the same as the probability of arriving within 5 minutes from the start, $1-e^{-\\frac{5}{10}}=1-e^{-0.5}\\approx0.393$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the geometric distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the number of trials until the first success\" is precisely the following distribution. When each trial has the same success probability $p$ ($0<p<1$) and the trials are independent, the number of trials $X$ until the first success (including the successful trial) follows the geometric distribution."
+        ],
+        "formulas": [
+          "P(X=k)=(1-p)^{k-1}p\\qquad(k=1,\\,2,\\,3,\\,\\dots)",
+          "P(X>k)=(1-p)^{k},\\qquad P(X\\le k)=1-(1-p)^{k}\\qquad(k=0,\\,1,\\,2,\\,\\dots)"
+        ],
+        "after": [
+          "The total probability is a geometric series with first term $p$ and common ratio $1-p$, so it is $\\frac{p}{1-(1-p)}=1$. If $p=1$, the first trial always succeeds ($X=1$); if $p=0$, there is never a success, so the number of trials is not a finite value.",
+          "Common mistake: another convention defines the geometric distribution by \"the number of failures before the first success,\" $Y=X-1$ (values $0,\\,1,\\,2,\\,\\dots$); then $P(Y=k)=(1-p)^kp$ and the mean is $\\frac{1-p}{p}$ (the variance is the same, $\\frac{1-p}{p^2}$). In this lesson we count the successful trial too, so $X$ starts at 1. In a problem, check which way it is counting.",
+          "Common mistake: \"first success on exactly trial $k$\" is $(1-p)^{k-1}p$, and \"no success through trial $k$\" is $(1-p)^k$. Pay attention to whether you multiply by the success probability $p$ and whether the exponent is $k-1$ or $k$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean and variance of the geometric distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"mean $\\frac{1}{p}$ trials, variance $\\frac{1-p}{p^2}$\" is precisely the following."
+        ],
+        "formulas": [
+          "E(X)=\\frac{1}{p},\\qquad V(X)=\\frac{1-p}{p^2}"
+        ],
+        "after": [
+          "Derivation: let $q=1-p$ ($0<q<1$); then $E(X)=\\sum_{k=1}^{\\infty}kq^{k-1}p$. Differentiating $\\sum_{k=0}^{\\infty}q^k=\\frac{1}{1-q}$ term by term with respect to $q$ gives $\\sum_{k=1}^{\\infty}kq^{k-1}=\\frac{1}{(1-q)^2}=\\frac{1}{p^2}$, so $E(X)=\\frac{1}{p}$. Differentiating once more gives $\\sum_{k=2}^{\\infty}k(k-1)q^{k-2}=\\frac{2}{p^3}$, and multiplying both sides by $pq$ gives $E(X(X-1))=\\frac{2q}{p^2}$. Then $V(X)=E(X(X-1))+E(X)-\\{E(X)\\}^2=\\frac{2q}{p^2}+\\frac{1}{p}-\\frac{1}{p^2}=\\frac{q}{p^2}$.",
+          "Common mistake: the variance is neither $\\frac{1}{p^2}$ nor $\\frac{1-p}{p}$; it is $\\frac{1-p}{p^2}$. For $p=\\frac{1}{6}$, it is $\\frac{5}{6}\\times36=30$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition of the exponential distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the waiting time for a bus that comes at random\" is precisely the following continuous distribution. When events occur at a constant rate $\\lambda>0$ (mean number per unit time) and the number in a time of length $t$ follows a Poisson distribution with mean $\\lambda t$, the waiting time $X$ until the next event follows the exponential distribution with rate $\\lambda$. In the topic \"Poisson distribution\" we wrote the mean count for an interval as $\\lambda$ and the rate as $\\mu$, but for the exponential distribution it is usual to write the rate as $\\lambda$, so we follow that here (the conditions for a Poisson distribution are covered in the topic \"Poisson distribution\")."
+        ],
+        "formulas": [
+          "f(x)=\\lambda e^{-\\lambda x}\\ \\ (x\\ge0),\\qquad f(x)=0\\ \\ (x<0)",
+          "P(X\\le t)=1-e^{-\\lambda t},\\qquad P(X>t)=e^{-\\lambda t}\\qquad(t\\ge0)"
+        ],
+        "after": [
+          "For $t>0$, $X>t$ happens exactly when the count up to time $t$ is 0, so $P(X>t)=e^{-\\lambda t}$. Differentiating $P(X\\le t)=1-e^{-\\lambda t}$ with respect to $t$ gives the density $\\lambda e^{-\\lambda t}$, and the probability of an interval is $P(a\\le X\\le b)=\\int_a^b\\lambda e^{-\\lambda x}\\,dx=e^{-\\lambda a}-e^{-\\lambda b}$ ($0\\le a\\le b$). A waiting time is never negative, so for $t<0$, $P(X>t)=1$.",
+          "Common mistake: since it is continuous, the probability of exactly $X=t$ is 0, so $P(X>t)$ and $P(X\\ge t)$ have the same value. Also, $\\lambda$ is a rate (number per unit time), not the mean waiting time."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean and variance of the exponential distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"mean $\\frac{1}{\\lambda}$, variance $\\frac{1}{\\lambda^2}$\" is precisely the following."
+        ],
+        "formulas": [
+          "E(X)=\\frac{1}{\\lambda},\\qquad V(X)=\\frac{1}{\\lambda^2},\\qquad \\sigma(X)=\\frac{1}{\\lambda}"
+        ],
+        "after": [
+          "Derivation: by integration by parts, $E(X)=\\int_0^{\\infty}x\\lambda e^{-\\lambda x}\\,dx=\\left[-xe^{-\\lambda x}\\right]_0^{\\infty}+\\int_0^{\\infty}e^{-\\lambda x}\\,dx=\\frac{1}{\\lambda}$. In the same way, $E(X^2)=\\left[-x^2e^{-\\lambda x}\\right]_0^{\\infty}+\\int_0^{\\infty}2xe^{-\\lambda x}\\,dx=\\frac{2}{\\lambda}E(X)=\\frac{2}{\\lambda^2}$, so $V(X)=\\frac{2}{\\lambda^2}-\\frac{1}{\\lambda^2}=\\frac{1}{\\lambda^2}$. The boundary terms vanish because $xe^{-\\lambda x}\\to0$ and $x^2e^{-\\lambda x}\\to0$ as $x\\to\\infty$.",
+          "If you are given \"mean $m$,\" set $\\lambda=\\frac{1}{m}$; then $P(X>t)=e^{-\\frac{t}{m}}$ and the variance is $m^2$.",
+          "Common mistake: the variance is $m^2$, not $m$ like the mean. If the mean is 10 minutes, the variance is 100 (in units of minutes²)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Memorylessness",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"time already waited doesn't change the wait still to come\" is precisely the following property. The following formulas hold for $s,\\ t\\ge0$ for the exponential distribution, and for nonnegative integers $m,\\ n$ for the geometric distribution."
+        ],
+        "formulas": [
+          "P(X>s+t\\mid X>s)=\\frac{e^{-\\lambda(s+t)}}{e^{-\\lambda s}}=e^{-\\lambda t}=P(X>t)",
+          "P(X>m+n\\mid X>m)=\\frac{(1-p)^{m+n}}{(1-p)^m}=(1-p)^n=P(X>n)"
+        ],
+        "after": [
+          "If $X>s+t$, then certainly $X>s$, so the numerator of the conditional probability is just $P(X>s+t)$. Among continuous distributions taking values 0 or greater, only the exponential distribution has this property, and among discrete distributions with values $1,\\,2,\\,3,\\,\\dots$, only the geometric distribution does.",
+          "Common mistake: memorylessness denies \"the longer you wait, the more likely it is to come.\" Using the exponential distribution for the lifetime of a part is limited to cases where failures happen by chance rather than through wear (the tendency to fail stays constant)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "From the geometric distribution to the exponential distribution",
+        "fold": "advanced",
+        "paragraphs": [
+          "Divide time into small intervals of length $h$, and suppose an event occurs in each small interval independently with probability $\\lambda h$ ($0<\\lambda h<1$). The number $N$ of small intervals until the first event follows the geometric distribution with $p=\\lambda h$, and the waiting time is about $Nh$."
+        ],
+        "formulas": [
+          "P(Nh>t)=(1-\\lambda h)^{\\lfloor t/h\\rfloor}\\ \\longrightarrow\\ e^{-\\lambda t}\\qquad(h\\to0)"
+        ],
+        "after": [
+          "$\\lfloor t/h\\rfloor$ is the largest integer less than or equal to $\\frac{t}{h}$. The mean is also $E(Nh)=\\frac{h}{\\lambda h}=\\frac{1}{\\lambda}$, matching the mean of the exponential distribution. The geometric distribution describes the same kind of waiting \"trial by trial,\" and the exponential distribution in \"continuous time\"; the exponential distribution is the limit as the divisions get finer."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Each item of a certain product is defective with probability $\\frac{1}{5}$, independently. When the items are inspected one at a time, find the probability that the first defective item is found on exactly the 4th item.",
+        "steps": [
+          "The number of items $X$ inspected until the first defective one is found follows the geometric distribution with $p=\\frac{1}{5}$.",
+          "$X=4$ means items 1 to 3 are good and item 4 is defective, so multiply $\\frac{4}{5}$ three times, then multiply by $\\frac{1}{5}$ at the end.",
+          "$\\left(\\frac{4}{5}\\right)^3\\times\\frac{1}{5}=\\frac{64}{125}\\times\\frac{1}{5}=\\frac{64}{625}$."
+        ],
+        "answer": "$\\frac{64}{625}=0.1024$."
+      },
+      {
+        "prompt": "At a taxi stand, the time $X$ (minutes) until an empty taxi arrives follows an exponential distribution with mean 8 minutes. Find the variance of $X$ and the probability that an empty taxi arrives within 16 minutes.",
+        "steps": [
+          "The mean is 8 minutes, so $\\lambda=\\frac{1}{8}$, and the variance is $\\frac{1}{\\lambda^2}=8^2=64$.",
+          "The probability that it arrives within 16 minutes is $P(X\\le16)=1-e^{-\\frac{1}{8}\\times16}=1-e^{-2}$.",
+          "Since $e^{-2}\\approx0.1353$, this is about 0.8647."
+        ],
+        "answer": "The variance is 64, and the probability that a taxi arrives within 16 minutes is $1-e^{-2}\\approx0.8647$."
+      },
+      {
+        "prompt": "A certain electronic part stops because of chance failures, not wear, and its lifetime follows an exponential distribution with mean 2,000 hours. This part has already run for 1,000 hours. Find the probability that it keeps running for more than another 1,000 hours.",
+        "steps": [
+          "$\\lambda=\\frac{1}{2000}$, and the probability we want is $P(X>2000\\mid X>1000)$.",
+          "If $X>2000$, then $X>1000$, so it is $\\frac{P(X>2000)}{P(X>1000)}=\\frac{e^{-1}}{e^{-0.5}}=e^{-0.5}$.",
+          "This is the same as the probability $P(X>1000)=e^{-0.5}$ that a new part lasts more than 1,000 hours, an example of memorylessness. $e^{-0.5}\\approx0.6065$."
+        ],
+        "answer": "$e^{-0.5}\\approx0.6065$."
+      }
+    ],
+    "summary": [
+      "In independent trials with success probability $p$, the number of trials until the first success (including the successful trial) follows the geometric distribution $P(X=k)=(1-p)^{k-1}p$ ($k=1,\\,2,\\,\\dots$), with $P(X>k)=(1-p)^k$, mean $\\frac{1}{p}$, and variance $\\frac{1-p}{p^2}$.",
+      "The waiting time for events that occur at a constant rate $\\lambda$ follows the exponential distribution, with $P(X>t)=e^{-\\lambda t}$, mean $\\frac{1}{\\lambda}$, and variance $\\frac{1}{\\lambda^2}$. For \"mean $m$,\" $\\lambda=\\frac{1}{m}$ and the variance is $m^2$.",
+      "Both are memoryless: the time already waited has no effect on the wait still to come. Under the convention that counts failures (a geometric distribution starting at 0), the mean is $\\frac{1-p}{p}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "prob-models/hypergeometric": {
+    "hook": {
+      "title": "3 of 10 chocolates are dark. If you take 4, how many dark ones will you get?",
+      "lead": [
+        "A box holds 10 chocolates: 3 dark and 7 milk. If you take out 4 with your eyes closed, what is the probability of getting exactly 1 dark chocolate? And how many dark ones do you get on average?",
+        "The chocolates you take out are not put back, so the proportions in the box change each time you take one. The distribution of the number of \"hits\" when drawing without replacement like this is called the hypergeometric distribution. We'll check how to count probabilities with combinations, the mean and variance, and how it differs from drawing with replacement (the binomial distribution)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Getting probabilities as ratios of combinations",
+        "paragraphs": [
+          "There are ${}_{10}\\mathrm{C}_{4}=210$ ways in all to choose 4 of the 10, and each is equally likely. Exactly 1 dark chocolate means choosing 1 of the 3 dark and 3 of the 7 milk, which can be done in ${}_{3}\\mathrm{C}_{1}\\times{}_{7}\\mathrm{C}_{3}=3\\times35=105$ ways.",
+          "So the probability is $\\frac{105}{210}=\\frac{1}{2}$. The basic pattern is: count \"how many from the hits\" and \"how many from the misses\" with combinations, multiply, and divide by the total number of ways to choose.",
+          "Thinking of taking them one at a time in order gives the same answer. The probability that the 1st is dark and the other 3 are milk is $\\frac{3}{10}\\times\\frac{7}{9}\\times\\frac{6}{8}\\times\\frac{5}{7}=\\frac{1}{8}$, and it is the same $\\frac{1}{8}$ whichever position the dark one is in. There are 4 possible positions for the dark one, so the probability is $4\\times\\frac{1}{8}=\\frac{1}{2}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Taking 4 from the same box, what is the probability of getting exactly 2 dark chocolates?",
+          "choices": null,
+          "answer": "3/10",
+          "why": "There are ${}_{3}\\mathrm{C}_{2}\\times{}_{7}\\mathrm{C}_{2}=3\\times21=63$ ways, so it is $\\frac{63}{210}=\\frac{3}{10}$."
+        }
+      },
+      {
+        "heading": "The list of probabilities for each count is the hypergeometric distribution",
+        "paragraphs": [
+          "The number of dark chocolates $X$ takes the values 0, 1, 2, 3, and counting the same way gives $P(X=0)=\\frac{35}{210}=\\frac{1}{6}$, $P(X=1)=\\frac{1}{2}$, $P(X=2)=\\frac{3}{10}$, $P(X=3)=\\frac{7}{210}=\\frac{1}{30}$. They add up to $\\frac{35+105+63+7}{210}=1$.",
+          "In general, when $M$ of $N$ items are hits and $n$ items are drawn without replacement, the distribution of the number of hits $X$ is called the hypergeometric distribution. $X$ can exceed neither the number of hits $M$ nor the number drawn $n$, and if there aren't enough misses, some hits are certain to be drawn, so the possible values have both an upper and a lower limit."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From a bag with 2 red balls and 3 white balls, 4 balls are drawn without replacement. What is the smallest possible number of red balls?",
+          "choices": null,
+          "answer": "1",
+          "why": "There are only 3 white balls, so drawing 4 means at least 1 is red (the largest possible number is 2)."
+        }
+      },
+      {
+        "heading": "The mean is \"number drawn × proportion of hits\"",
+        "paragraphs": [
+          "From the list, the mean number of dark chocolates is $0\\times\\frac{1}{6}+1\\times\\frac{1}{2}+2\\times\\frac{3}{10}+3\\times\\frac{1}{30}=1.2$. This is the same as \"number drawn, 4, × proportion of dark, $\\frac{3}{10}$.\"",
+          "Think of taking the 4 one at a time: whichever position a chocolate is taken in, the probability that it is dark is $\\frac{3}{10}$. The probability for the 2nd one does change depending on the 1st, but if you don't know what the 1st was, each of the 10 chocolates is equally likely to be the 2nd. Expected values can be added, so the mean is $\\frac{3}{10}$ added 4 times, which is 1.2."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a class of 30 students, 6 are left-handed, and 5 students are chosen by lottery. What is the mean number of left-handed students among those chosen?",
+          "choices": null,
+          "answer": "1",
+          "why": "$5\\times\\frac{6}{30}=1$ student."
+        }
+      },
+      {
+        "heading": "With or without replacement: comparing with the binomial distribution",
+        "paragraphs": [
+          "If you put each chocolate back in the box before taking the next, the probability of dark stays $\\frac{3}{10}$ every time, and the number of dark chocolates follows the binomial distribution $B\\left(4,\\ \\frac{3}{10}\\right)$. The mean is $4\\times\\frac{3}{10}=1.2$, the same as without replacement.",
+          "What differs is the spread. The probability of 0 dark is $0.7^4=0.2401$ with replacement and $\\frac{1}{6}\\approx0.167$ without. The variance is $4\\times0.3\\times0.7=0.84$ with replacement and 0.56 without, so it is smaller without replacement. The more dark ones you take, the fewer remain, so extreme counts are less likely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Drawing 2 or more items from a box that contains both hits and misses, in which case is the variance of the number of hits smaller?",
+          "choices": [
+            "Drawing with replacement",
+            "Drawing without replacement",
+            "They are the same"
+          ],
+          "answer": "Drawing without replacement",
+          "why": "The means are the same, but without replacement, the more hits you draw, the fewer hits remain, so the spread is smaller."
+        }
+      },
+      {
+        "heading": "If the box is large, it is nearly binomial",
+        "paragraphs": [
+          "The variance without replacement is the binomial variance multiplied by $\\frac{N-n}{N-1}$. For the chocolates, $0.84\\times\\frac{10-4}{10-1}=0.84\\times\\frac{2}{3}=0.56$. This $\\frac{N-n}{N-1}$ is called the finite population correction.",
+          "When $N$ is very large compared with $n$, this value is almost 1. Taking 4 from a big box of 1,000 chocolates with 300 dark gives $\\frac{996}{999}\\approx0.997$, so whether or not you replace them hardly matters, and the binomial distribution is a good approximation. At the other extreme, if you take them all ($n=N$), the value is 0, and the number of dark ones is always $M$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When drawing 10 items from 100 without replacement, what is the finite population correction $\\frac{N-n}{N-1}$? (As a fraction in simplest form.)",
+          "choices": null,
+          "answer": "10/11",
+          "why": "$\\frac{100-10}{100-1}=\\frac{90}{99}=\\frac{10}{11}\\approx0.909$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the hypergeometric distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the number of hits when drawing without replacement\" is precisely the following distribution. Suppose $M$ of $N$ items are hits ($0\\le M\\le N$), and $n$ items ($1\\le n\\le N$) are drawn without replacement so that every combination is equally likely to be chosen. Then the number of hits $X$ follows the formula below. This is called the hypergeometric distribution."
+        ],
+        "formulas": [
+          "P(X=k)=\\frac{{}_{M}\\mathrm{C}_{k}\\cdot{}_{N-M}\\mathrm{C}_{n-k}}{{}_{N}\\mathrm{C}_{n}}",
+          "\\max(0,\\ n-(N-M))\\ \\le\\ k\\ \\le\\ \\min(n,\\ M)"
+        ],
+        "after": [
+          "Whether the $n$ items are drawn all at once or one at a time without replacement, the distribution of the number of hits is the same. Drawing one at a time counts orderings too, but the same $n!$ multiplies both the numerator and the denominator, so the ratio doesn't change. When $k$ is outside the range, there are 0 ways to choose, so the probability is 0.",
+          "The letters differ from book to book; the total, the number of hits, and the number drawn are sometimes written $N,\\ K,\\ n$, for example. Before using the formula, check which letter means what.",
+          "Common mistake: the denominator is ${}_{N}\\mathrm{C}_{n}$, the number of ways to choose $n$ items from all $N$. In the numerator, the ways to choose the misses are the ways to choose $n-k$ items from the $N-M$ misses, not ${}_{N}\\mathrm{C}_{n-k}$, choosing from all $N$ items."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the probabilities add up to 1",
+        "fold": "derivation",
+        "paragraphs": [
+          "Counting the ways to choose $n$ items from $N$, split by the number $k$ of hits among those chosen, gives the following identity. Both sides count the same thing, so they are equal; dividing both sides by ${}_{N}\\mathrm{C}_{n}$ shows that the probabilities add up to 1."
+        ],
+        "formulas": [
+          "\\sum_{k}{}_{M}\\mathrm{C}_{k}\\cdot{}_{N-M}\\mathrm{C}_{n-k}={}_{N}\\mathrm{C}_{n}"
+        ],
+        "after": [
+          "In the chocolate example, $35+105+63+7=210={}_{10}\\mathrm{C}_{4}$. This identity is called Vandermonde's identity."
+        ]
+      },
+      {
+        "heading": "Mean",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"number drawn × proportion of hits\" is precisely the following formula."
+        ],
+        "formulas": [
+          "E(X)=n\\cdot\\frac{M}{N}"
+        ],
+        "after": [
+          "Derivation: draw one at a time without replacement, and let $I_i=1$ if the $i$-th item drawn is a hit and $I_i=0$ if it is a miss. Every item is equally likely to be the $i$-th one drawn, so $P(I_i=1)=\\frac{M}{N}$ and $E(I_i)=\\frac{M}{N}$. From $X=I_1+I_2+\\cdots+I_n$ and the linearity of expectation, $E(X)=n\\cdot\\frac{M}{N}$. The $I_i$ are not independent of each other, but the formula for the expected value of a sum doesn't need independence.",
+          "Common mistake: what goes into the mean formula is the number drawn, $n$, and the proportion of hits, $\\frac{M}{N}$. Drawing 10 tickets from a lottery of 40 with 8 winners gives $10\\times\\frac{8}{40}=2$ winners; writing $8\\times\\frac{10}{40}$ gives the same value, but don't swap things around as in $40\\times\\frac{8}{10}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Variance and the finite population correction",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"multiply the binomial variance by $\\frac{N-n}{N-1}$\" is precisely the following formula ($N\\ge2$)."
+        ],
+        "formulas": [
+          "V(X)=n\\cdot\\frac{M}{N}\\left(1-\\frac{M}{N}\\right)\\cdot\\frac{N-n}{N-1}"
+        ],
+        "after": [
+          "Derivation: $V(X)=\\sum_{i}V(I_i)+2\\sum_{i<j}\\mathrm{Cov}(I_i,\\ I_j)$. $V(I_i)=\\frac{M}{N}\\left(1-\\frac{M}{N}\\right)$, and the probability that two given draws are both hits is $\\frac{M(M-1)}{N(N-1)}$, so $\\mathrm{Cov}(I_i,\\ I_j)=\\frac{M(M-1)}{N(N-1)}-\\left(\\frac{M}{N}\\right)^2=-\\frac{M(N-M)}{N^2(N-1)}$. There are $\\frac{n(n-1)}{2}$ pairs, so $V(X)=\\frac{nM(N-M)}{N^2}\\left(1-\\frac{n-1}{N-1}\\right)=\\frac{nM(N-M)}{N^2}\\cdot\\frac{N-n}{N-1}$.",
+          "The covariance is negative because when one draw is a hit, the others are less likely to be hits, and this makes the variance smaller. For $n=1$ the correction is 1 and the result matches the variance of a Bernoulli distribution; for $n=N$ the correction is 0 and $X=M$ for certain.",
+          "Common mistake: the denominator of the correction is $N-1$, not $N$. Don't write $\\frac{N-n}{N}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relationship to the binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"with or without replacement\" is precisely the following. If each item is put back after it is drawn (sampling with replacement), the draws are independent and the probability of a hit is always $p=\\frac{M}{N}$, so the number of hits follows the binomial distribution $B(n,\\ p)$. Without replacement (sampling without replacement), it follows the hypergeometric distribution."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & \\text{with replacement (binomial)} & \\text{without replacement (hypergeometric)}\\\\ \\hline \\text{mean} & np & np\\\\ \\text{variance} & np(1-p) & np(1-p)\\cdot\\frac{N-n}{N-1}\\end{array}\\qquad\\left(p=\\frac{M}{N}\\right)"
+        ],
+        "after": [
+          "The means are the same, so the difference in means is 0. The variance is smaller without replacement when $n\\ge2$ and there are both hits and misses ($0<M<N$). If $N\\to\\infty$ while $\\frac{M}{N}=p$ is kept fixed, the hypergeometric probabilities approach those of $B(n,\\ p)$, so when the number drawn $n$ is small enough compared with $N$, the binomial distribution is a good approximation.",
+          "Common mistake: a survey that picks 1,000 people from the whole country samples without replacement, but $N$ is so large that it is fine to calculate with the binomial distribution (independent draws). Conversely, if you take many items from a small box or class and calculate with the binomial distribution, you greatly overestimate the spread."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating a population size with the hypergeometric distribution",
+        "fold": "advanced",
+        "paragraphs": [
+          "To find the number $N$ of fish in a pond, first catch $M$ fish, mark them, and return them to the pond. After they have mixed well, catch $n$ fish; the number $X$ of marked fish follows a hypergeometric distribution with $E(X)=n\\cdot\\frac{M}{N}$. Putting the observed number $x$ in place of the mean gives the following estimate."
+        ],
+        "formulas": [
+          "\\frac{x}{n}\\approx\\frac{M}{N}\\quad\\Longrightarrow\\quad \\hat{N}=\\frac{Mn}{x}"
+        ],
+        "after": [
+          "If 50 fish are marked and 8 of 40 fish caught later are marked, then $\\hat{N}=\\frac{50\\times40}{8}=250$ fish. This assumes marked and unmarked fish are equally likely to be caught and that the number of fish doesn't change in between."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Five cards are dealt from a well-shuffled deck of 52 playing cards (13 of them hearts). Find the probability of getting exactly 2 hearts.",
+        "steps": [
+          "$N=52$, hits (hearts) $M=13$, number drawn $n=5$, and $k=2$.",
+          "We choose 2 of the 13 hearts and 3 of the other 39 cards, so the numerator is ${}_{13}\\mathrm{C}_{2}\\times{}_{39}\\mathrm{C}_{3}=78\\times9139=712842$.",
+          "The denominator is ${}_{52}\\mathrm{C}_{5}=2598960$, so the probability is $\\frac{712842}{2598960}=\\frac{9139}{33320}\\approx0.2743$."
+        ],
+        "answer": "$\\frac{9139}{33320}\\approx0.2743$."
+      },
+      {
+        "prompt": "A box of 20 items contains 2 defective ones. Five items are chosen at random and inspected, and the box passes if none of them is defective. Find the probability that this box passes, and compare it with inspecting 5 items with replacement.",
+        "steps": [
+          "No defective items means choosing 5 of the 18 good items, so the probability is $\\frac{{}_{18}\\mathrm{C}_{5}}{{}_{20}\\mathrm{C}_{5}}=\\frac{8568}{15504}=\\frac{21}{38}$.",
+          "$\\frac{21}{38}\\approx0.5526$.",
+          "Inspecting with replacement, the probability of a good item is 0.9 each time, so it is $0.9^5\\approx0.5905$; the box is less likely to pass without replacement."
+        ],
+        "answer": "$\\frac{21}{38}\\approx0.5526$ (about 0.5905 with replacement)."
+      },
+      {
+        "prompt": "Of the 50 members of a club, 20 support a new proposal. If 10 members are chosen by lottery, find the mean and variance of the number $X$ of supporters among those chosen.",
+        "steps": [
+          "This is a hypergeometric distribution with $N=50$, $M=20$, $n=10$, so the mean is $10\\times\\frac{20}{50}=4$ people.",
+          "The variance is $10\\times\\frac{20}{50}\\times\\frac{30}{50}\\times\\frac{50-10}{50-1}=2.4\\times\\frac{40}{49}=\\frac{96}{49}$.",
+          "$\\frac{96}{49}\\approx1.959$, which is smaller than the variance 2.4 when choosing with replacement (binomial distribution)."
+        ],
+        "answer": "Mean 4 people, variance $\\frac{96}{49}\\approx1.959$."
+      }
+    ],
+    "summary": [
+      "When $n$ items are drawn without replacement from $N$ items of which $M$ are hits, the number of hits follows the hypergeometric distribution, with $P(X=k)=\\frac{{}_{M}\\mathrm{C}_{k}\\cdot{}_{N-M}\\mathrm{C}_{n-k}}{{}_{N}\\mathrm{C}_{n}}$.",
+      "The mean is $n\\cdot\\frac{M}{N}$, the same as the mean of the binomial distribution $B\\left(n,\\ \\frac{M}{N}\\right)$ for drawing with replacement.",
+      "The variance is the binomial variance multiplied by the finite population correction $\\frac{N-n}{N-1}$, so it is smaller without replacement. If $N$ is large enough compared with $n$, the binomial distribution is a good approximation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "prob-models/sum-clt": {
+    "hook": {
+      "title": "16 people in an elevator rated for 1,000 kg. What is the chance it's overloaded?",
+      "lead": [
+        "Suppose adults weigh 60 kg on average, with a standard deviation of 10 kg. The total weight of 16 people who happen to ride together averages 960 kg, but how often does it go over 1,000 kg?",
+        "The answer needs two things: how spread out the total is (its standard deviation), and what shape its distribution has. In this lesson we check the rules for the expected value and variance of sums and linear expressions of random variables, and use the central limit theorem, which says that the distribution of a sum or mean of many values approaches a normal distribution, to estimate probabilities for totals and means."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Expected values can simply be added",
+        "paragraphs": [
+          "Let $X$ be the number of coffees (400 yen each) a café sells in a day and $Y$ the number of cakes (450 yen each), with means $E(X)=50$ and $E(Y)=30$. The expected value of the sales $400X+450Y$ is $400\\times50+450\\times30=33500$ yen.",
+          "In this way, $E(aX+bY+c)=aE(X)+bE(Y)+c$ holds. Coffee and cake may tend to sell together, but how $X$ and $Y$ are related has nothing to do with adding expected values. The strength of expected values is that this works even without independence."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $E(X)=5$ and $E(Y)=4$, what is $E(2X-Y+3)$?",
+          "choices": null,
+          "answer": "9",
+          "why": "$2\\times5-4+3=9$. Whether $X$ and $Y$ are independent doesn't matter."
+        }
+      },
+      {
+        "heading": "Variance gets \"the coefficient squared,\" and constants disappear",
+        "paragraphs": [
+          "Variance is the mean of the squared deviations from the mean, so multiplying $X$ by $a$ multiplies the deviations by $a$ and the variance by $a^2$. Adding a constant $b$ just shifts everything and doesn't change the deviations, so $V(aX+b)=a^2V(X)$. The standard deviation is multiplied by $|a|$.",
+          "When adding independent $X$ and $Y$, $V(X+Y)=V(X)+V(Y)$. The variance of the number on one die is $\\frac{35}{12}$, so the variance of the sum of two independently rolled dice is $\\frac{35}{12}+\\frac{35}{12}=\\frac{35}{6}\\approx5.83$. It is the variances that add; standard deviations cannot simply be added."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $V(X)=4$, what is $V(-3X+7)$?",
+          "choices": null,
+          "answer": "36",
+          "why": "$(-3)^2\\times4=36$. The sign disappears when squared, and the constant 7 doesn't affect the variance."
+        }
+      },
+      {
+        "heading": "The variance of a difference also adds, if independent",
+        "paragraphs": [
+          "$X-Y$ is $X+(-1)Y$, so if they are independent, $V(X-Y)=V(X)+(-1)^2V(Y)=V(X)+V(Y)$. Even in a subtraction the spreads don't cancel; the two sources of variation combine and get bigger. With coefficients, combine this with the rule from the previous step: if independent, $V(2X-3Y)=2^2V(X)+(-3)^2V(Y)=4V(X)+9V(Y)$. If you are given standard deviations, first square them to get variances, then add.",
+          "When they are not independent, a covariance term $\\mathrm{Cov}(X,\\ Y)$ remains: $V(X+Y)=V(X)+V(Y)+2\\mathrm{Cov}(X,\\ Y)$. As an extreme example, if $Y=X$, then $X+Y=2X$, and the variance is $4V(X)$, not $V(X)+V(X)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$X$ and $Y$ are independent with $V(X)=4$ and $V(Y)=1$. What is $V(X-Y)$?",
+          "choices": [
+            "3",
+            "5",
+            "15"
+          ],
+          "answer": "5",
+          "why": "If independent, $V(X-Y)=V(X)+V(Y)=4+1=5$. Even though it is a difference, you don't subtract the variances."
+        }
+      },
+      {
+        "heading": "A sum of n values has mean nμ and standard deviation σ√n",
+        "paragraphs": [
+          "Suppose $X_1,\\ X_2,\\ \\ldots,\\ X_n$ are independent and all follow the same distribution with mean $\\mu$ and standard deviation $\\sigma$. The sum $S$ has mean $n\\mu$, variance $n\\sigma^2$, and standard deviation $\\sigma\\sqrt{n}$.",
+          "For the 16 people in the elevator, the total has mean $16\\times60=960$ kg and standard deviation $10\\times\\sqrt{16}=40$ kg. The standard deviation is not $16\\times10=160$ kg, because heavier and lighter people mix and the deviations partly cancel out.",
+          "The mean $\\overline{X}=\\frac{S}{n}$ keeps the mean $\\mu$, but its standard deviation shrinks to $\\frac{\\sigma}{\\sqrt{n}}$. The standard deviation of the mean weight of 16 people is $\\frac{10}{4}=2.5$ kg."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You add 36 independent random variables, each with standard deviation 5. What is the standard deviation of the sum?",
+          "choices": null,
+          "answer": "30",
+          "why": "The variance is $36\\times5^2=900$, so the standard deviation is $5\\times\\sqrt{36}=30$."
+        }
+      },
+      {
+        "heading": "Add many, and you approach a normal distribution: the central limit theorem",
+        "paragraphs": [
+          "Even if the original distribution is not normal, when you add many independent random variables that follow the same distribution, the distribution of the sum or the mean approaches a normal distribution. This is called the central limit theorem. In this figure, set the original distribution to \"waiting time\" (a distribution with a long right tail), increase $n$ through 1, 2, 5, 30, and watch the histogram of the sample mean approach a bell shape.",
+          "If we approximate the elevator total with a normal distribution with mean 960 and standard deviation 40, 1,000 kg corresponds to $z=\\frac{1000-960}{40}=1$. Since $P(Z>1)=0.5-0.3413=0.1587$, the probability of being overloaded is about 16%. However, this approximation assumes the riders' weights are independent of each other. 16 people is not many, but the distribution of weight is close to symmetric, so the approximation is not far off."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:clt-sampler"
+        },
+        "quick": {
+          "q": "For the same elevator, if the limit were 1,060 kg, what would be the approximate probability of exceeding it? (Use $P(0\\le Z\\le2.5)=0.4938$.)",
+          "choices": null,
+          "answer": "0.0062",
+          "why": "$z=\\frac{1060-960}{40}=2.5$, so $P(Z>2.5)=0.5-0.4938=0.0062$."
+        }
+      },
+      {
+        "heading": "Standardize the mean and read off the probability",
+        "paragraphs": [
+          "The sample mean $\\overline{X}$ can be approximated by a normal distribution with mean $\\mu$ and standard deviation $\\frac{\\sigma}{\\sqrt{n}}$. So if we standardize it as $Z=\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}$, we can read probabilities from the standard normal table.",
+          "Whether you work with the sum or the mean, the standardized value is the same, because dividing the numerator and denominator of $\\frac{S-n\\mu}{\\sigma\\sqrt{n}}$ by $n$ gives $\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}$.",
+          "In the elevator, the total of 16 people exceeding 1,000 kg is the same event as their mean weight exceeding $\\frac{1000}{16}=62.5$ kg. Standardizing the mean also gives $z=\\frac{62.5-60}{2.5}=1$, matching the value found from the total."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From a population with mean 40 and standard deviation 14, a sample of 49 has a sample mean of 43. What is the standardized value $z$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\frac{\\sigma}{\\sqrt{n}}=\\frac{14}{7}=2$, so $z=\\frac{43-40}{2}=1.5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Linearity of expectation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"expected values can simply be added\" is precisely the following formula. If the expected values of $X$ and $Y$ exist and $a,\\ b,\\ c$ are constants, it holds whether or not $X$ and $Y$ are independent."
+        ],
+        "formulas": [
+          "E(aX+bY+c)=aE(X)+bE(Y)+c",
+          "E(X_1+X_2+\\cdots+X_n)=E(X_1)+E(X_2)+\\cdots+E(X_n)"
+        ],
+        "after": [
+          "Derivation: in the discrete case, with joint probability $p(x,\\ y)$, $E(aX+bY+c)=\\sum_{x,y}(ax+by+c)p(x,\\ y)$. Since $\\sum_{y}p(x,\\ y)=P(X=x)$, we get $\\sum_{x,y}ax\\,p(x,\\ y)=aE(X)$; similarly we get $bE(Y)$, and $\\sum_{x,y}c\\,p(x,\\ y)=c$. Nowhere did we use any relationship between $X$ and $Y$.",
+          "Common mistake: the expected value of a product, $E(XY)=E(X)E(Y)$, holds when they are independent. Unlike the expected value of a sum, it cannot always be used."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Variance and covariance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"multiply by the coefficient squared\" and \"add if independent\" are precisely the following formulas. Assume $X$ and $Y$ have finite variances, and define the covariance as $\\mathrm{Cov}(X,\\ Y)=E\\big((X-E(X))(Y-E(Y))\\big)$."
+        ],
+        "formulas": [
+          "V(aX+b)=a^2V(X)",
+          "V(aX+bY)=a^2V(X)+b^2V(Y)+2ab\\,\\mathrm{Cov}(X,\\ Y)"
+        ],
+        "after": [
+          "If $X$ and $Y$ are independent, $\\mathrm{Cov}(X,\\ Y)=0$, so $V(aX+bY)=a^2V(X)+b^2V(Y)$. In particular, both $V(X+Y)$ and $V(X-Y)$ equal $V(X)+V(Y)$.",
+          "Derivation: the deviation of $aX+bY$ from its mean is $a(X-E(X))+b(Y-E(Y))$. Squaring and taking the expected value gives $a^2V(X)+b^2V(Y)+2ab\\,\\mathrm{Cov}(X,\\ Y)$. If independent, the expected value of the product of the deviations is $E(X-E(X))\\cdot E(Y-E(Y))=0\\cdot0=0$.",
+          "Common mistake: $\\mathrm{Cov}(X,\\ Y)=0$ does not necessarily mean independence. Also, standard deviations cannot be added; if independent, the standard deviation of the sum is $\\sqrt{V(X)+V(Y)}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sum and mean of independent variables with the same distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"a sum of $n$ values has mean $n\\mu$ and standard deviation $\\sigma\\sqrt{n}$\" is precisely the following. When $X_1,\\ \\ldots,\\ X_n$ are independent and all follow the same distribution with mean $\\mu$ and variance $\\sigma^2$, the following hold for $S=X_1+\\cdots+X_n$ and $\\overline{X}=\\frac{S}{n}$."
+        ],
+        "formulas": [
+          "E(S)=n\\mu,\\quad V(S)=n\\sigma^2",
+          "E(\\overline{X})=\\mu,\\quad V(\\overline{X})=\\frac{\\sigma^2}{n}"
+        ],
+        "after": [
+          "The formulas for the expected value don't need independence, but the variance formulas use independence (or at least that every pair has covariance 0).",
+          "The standard deviation $\\frac{\\sigma}{\\sqrt{n}}$ of $\\overline{X}$ is also called the standard error of the sample mean. To cut it in half, you need to multiply $n$ by 4."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The central limit theorem",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"add many, and you approach a normal distribution\" is precisely the following theorem. Suppose $X_1,\\ X_2,\\ \\ldots$ are independent and all follow the same distribution with mean $\\mu$ and variance $\\sigma^2$ ($0<\\sigma^2<\\infty$). Then for the $Z_n$ below, the formula below holds as $n\\to\\infty$ for any $a<b$."
+        ],
+        "formulas": [
+          "Z_n=\\frac{S-n\\mu}{\\sigma\\sqrt{n}}=\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}",
+          "P(a\\le Z_n\\le b)\\ \\to\\ P(a\\le Z\\le b)\\quad(Z\\sim N(0,\\ 1))"
+        ],
+        "after": [
+          "In actual calculations, when $n$ is large enough, we approximate $S$ by $N(n\\mu,\\ n\\sigma^2)$ and $\\overline{X}$ by $N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)$. How large $n$ must be depends on the shape of the original distribution: if it is close to symmetric, even a small $n$ works well, and the more skewed it is, the larger $n$ must be.",
+          "If the original distribution is normal, a sum of independent normal random variables is exactly normal for any $n$, so the calculation is exact rather than approximate.",
+          "Common mistake: what the central limit theorem says approaches a normal distribution is the distribution of the sum or mean; the distribution of the individual data does not become normal. Also, it cannot be applied as is when the values are not independent (for example, when the riders are all from the same family)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The normal approximation to the binomial distribution is one example of the central limit theorem",
+        "fold": "advanced",
+        "paragraphs": [
+          "Going further: carry out $n$ independent trials with success probability $p$, and let $X_i=1$ if trial $i$ succeeds and $X_i=0$ if it fails. The number of successes $S=X_1+\\cdots+X_n$ follows the binomial distribution $B(n,\\ p)$, and each $X_i$ has mean $p$ and variance $p(1-p)$."
+        ],
+        "formulas": [
+          "\\frac{S-np}{\\sqrt{np(1-p)}}\\ \\text{is approximately }N(0,\\ 1)\\text{ when }n\\text{ is large}"
+        ],
+        "after": [
+          "For example, if you toss a fair coin 100 times, the number of heads can be approximated by a normal distribution with mean 50 and standard deviation $\\sqrt{100\\times0.5\\times0.5}=5$. When $p$ is close to 0 or 1 the distribution is skewed, so a rule of thumb is that $np$ and $n(1-p)$ should both be large enough."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "On a certain certification exam, 4 points are added for each correct answer, 1 point is subtracted for each incorrect answer, and everyone gets 10 base points. For one test taker, the expected number of correct answers $X$ is 15 and the expected number of incorrect answers $Y$ is 5. Find the expected value of the score $4X-Y+10$.",
+        "steps": [
+          "By linearity of expectation, $E(4X-Y+10)=4E(X)-E(Y)+10$.",
+          "$4\\times15-5+10=65$.",
+          "The numbers of correct and incorrect answers are related, but calculating expected values doesn't require independence."
+        ],
+        "answer": "65 points."
+      },
+      {
+        "prompt": "The walking time $X$ from home to the station follows a normal distribution with mean 12 minutes and standard deviation 3 minutes, the train ride time $Y$ follows a normal distribution with mean 20 minutes and standard deviation 4 minutes, and $X$ and $Y$ are independent. Find the probability that the total $X+Y$ exceeds 42 minutes.",
+        "steps": [
+          "The total has mean $12+20=32$ minutes and variance $3^2+4^2=25$, so its standard deviation is 5 minutes (not 7 minutes, the sum of the standard deviations).",
+          "A sum of independent normal random variables is normal, so $X+Y$ follows $N(32,\\ 5^2)$.",
+          "$z=\\frac{42-32}{5}=2$, and $P(Z>2)=0.5-0.4772=0.0228$."
+        ],
+        "answer": "About 0.0228 (about 2.3%)."
+      },
+      {
+        "prompt": "At a certain store, the amount each customer spends has mean 4 thousand yen and standard deviation 2 thousand yen, independently from customer to customer. Use the central limit theorem to find the probability that the total spent by 64 customers exceeds 276 thousand yen. ($P(0\\le Z\\le1.25)=0.3944$)",
+        "steps": [
+          "The total $S$ has mean $64\\times4=256$ thousand yen and standard deviation $2\\times\\sqrt{64}=16$ thousand yen.",
+          "By the central limit theorem, $S$ approximately follows $N(256,\\ 16^2)$.",
+          "$z=\\frac{276-256}{16}=1.25$, so $P(Z>1.25)=0.5-0.3944=0.1056$."
+        ],
+        "answer": "About 0.1056 (about 11%)."
+      }
+    ],
+    "summary": [
+      "Expected values add as $E(aX+bY+c)=aE(X)+bE(Y)+c$ whether or not the variables are independent; the variance satisfies $V(aX+b)=a^2V(X)$, and if independent, $V(aX+bY)=a^2V(X)+b^2V(Y)$ (variances add even for a difference).",
+      "For $n$ independent variables with the same distribution with mean $\\mu$ and variance $\\sigma^2$, the sum has mean $n\\mu$ and variance $n\\sigma^2$, and the sample mean has mean $\\mu$ and variance $\\frac{\\sigma^2}{n}$.",
+      "By the central limit theorem, when $n$ is large, the standardized sum or mean $\\frac{\\overline{X}-\\mu}{\\sigma/\\sqrt{n}}$ approximately follows the standard normal distribution, so probabilities can be read from the table."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

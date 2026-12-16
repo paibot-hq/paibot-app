@@ -1,0 +1,1138 @@
+{
+  "sqrt/rational-irrational": {
+    "hook": {
+      "title": "Do the digits of $\\sqrt{2}=1.41421356\\cdots$ ever repeat?",
+      "lead": [
+        "If you calculate $\\sqrt{2}$ on a calculator, it shows 1.41421356…, and the digits keep going until the screen runs out of room. Some numbers, like $\\frac{1}{7}=0.142857142857\\cdots$, repeat the same block of digits, but the digits of $\\sqrt{2}$ never repeat, however far you go.",
+        "This difference comes down to whether the number can be written as a ratio of integers (a fraction). On this page, we look at how to tell rational numbers, which can be written as fractions, from irrational numbers, which cannot, how they relate to decimals, and how to tell which kind a number with a square root sign is."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Numbers that can be written as fractions are called rational numbers",
+        "paragraphs": [
+          "A number that can be written in the form $\\frac{a}{b}$ using an integer $a$ and a nonzero integer $b$ is called a rational number. $\\frac{3}{8}$ and $-\\frac{5}{2}$ are rational, of course, and integers are rational too, since they can be written as $7=\\frac{7}{1}$ and $-4=\\frac{-4}{1}$.",
+          "A decimal that ends (a terminating decimal) can also be turned into a fraction. $0.125=\\frac{125}{1000}=\\frac{1}{8}$ and $2.5=\\frac{25}{10}=\\frac{5}{2}$, so both are rational numbers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is 1.2 written as a fraction? (in simplest form)",
+          "choices": null,
+          "answer": "6/5",
+          "why": "$1.2=\\frac{12}{10}=\\frac{6}{5}$. It can be written as a ratio of integers, so 1.2 is a rational number."
+        }
+      },
+      {
+        "heading": "A fraction as a decimal either ends or repeats",
+        "paragraphs": [
+          "When you turn a fraction into a decimal, it either ends, as in $\\frac{3}{8}=0.375$, or repeats the same block of digits, as in $\\frac{1}{7}=0.142857142857\\cdots$. A decimal that repeats is called a repeating decimal, and we write it as $0.\\dot{1}4285\\dot{7}$, with dots over the first and last digits of the repeating block.",
+          "The reason it repeats lies in the remainders of the division. When dividing by 7, there are only 6 possible remainders, 1 to 6, so as you keep dividing, sooner or later you get a remainder you had before, and from there on the same calculation repeats."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of $\\frac{1}{3}$, $\\frac{1}{4}$, and $\\frac{1}{6}$, which becomes a terminating decimal?",
+          "choices": [
+            "$\\frac{1}{3}$",
+            "$\\frac{1}{4}$",
+            "$\\frac{1}{6}$"
+          ],
+          "answer": "$\\frac{1}{4}$",
+          "why": "$\\frac{1}{4}=0.25$, which ends. $\\frac{1}{3}=0.333\\cdots$ and $\\frac{1}{6}=0.1666\\cdots$ are repeating decimals."
+        }
+      },
+      {
+        "heading": "A repeating decimal can be turned back into a fraction",
+        "paragraphs": [
+          "Let $x=0.272727\\cdots$. The repeating block has 2 digits, so multiplying by 100 gives $100x=27.272727\\cdots$, whose decimal part is the same as that of $x$. Calculating $100x-x$ makes the decimal part disappear, giving $99x=27$, so $x=\\frac{27}{99}=\\frac{3}{11}$.",
+          "In this way, a repeating decimal can always be written as a fraction, so it is a rational number. Terminating decimals and repeating decimals are both what rational numbers look like when written as decimals."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $0.555\\cdots$ (the 5 repeats) written as a fraction?",
+          "choices": null,
+          "answer": "5/9",
+          "why": "If $x=0.555\\cdots$, then $10x=5.555\\cdots$, so $10x-x=5$, $9x=5$, and $x=\\frac{5}{9}$."
+        }
+      },
+      {
+        "heading": "A decimal that neither repeats nor ends is irrational",
+        "paragraphs": [
+          "$\\sqrt{2}$ is the positive number whose square is 2. Since $1.4^2=1.96$ and $1.5^2=2.25$, it lies between 1.4 and 1.5, and a closer look shows it continues as $1.41421356\\cdots$, never ending and never repeating. In this diagram, the $x$-coordinate of the point where the graph of $y=x^2$ reaches height 2 is $\\sqrt{2}$.",
+          "A number that cannot be written as a fraction is called an irrational number; $\\sqrt{2}$ and pi, $\\pi=3.14159\\cdots$, are irrational. Rational numbers and irrational numbers together are called real numbers. 3.14 and $\\frac{355}{113}$, used as values close to $\\pi$, are a terminating decimal and a fraction, so they are rational numbers, not $\\pi$ itself."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2$ and the line $y=2$. The $x$-coordinate of the point where they meet is $\\sqrt{2}=1.41421356\\cdots$; it is at height 2, between $1^2=1$ and $2^2=4$, so $\\sqrt{2}$ is a number between 1 and 2.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  2.5
+                ],
+                "y": [
+                  -0.5,
+                  4.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": 1.85
+                },
+                {
+                  "y": "2",
+                  "label": "y = 2",
+                  "dashed": true,
+                  "labelAt": 0.3
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.4142135623730951,
+                  "y": 2,
+                  "label": "(√2, 2)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 4,
+                  "label": "(2, 4)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is 3.14 a rational number or an irrational number?",
+          "choices": [
+            "Rational number",
+            "Irrational number"
+          ],
+          "answer": "Rational number",
+          "why": "It can be written as a fraction, $3.14=\\frac{314}{100}=\\frac{157}{50}$, so it is a rational number. It is close to $\\pi$, but it is a different number from $\\pi$."
+        }
+      },
+      {
+        "heading": "Tell them apart by whether the square root sign goes away",
+        "paragraphs": [
+          "For a number with a square root sign, check whether what is inside is \"the square of a rational number.\" If the square root sign goes away, as in $\\sqrt{49}=\\sqrt{7^2}=7$, $\\sqrt{0.36}=\\sqrt{0.6^2}=0.6$, and $\\sqrt{\\frac{4}{25}}=\\frac{2}{5}$, the number is rational.",
+          "When the number inside the square root sign is a natural number that is not a perfect square (a number that is the square of a natural number, such as $6^2=36$ and $7^2=49$), the square root sign does not go away, and the number is irrational. $\\sqrt{11}$ and $\\sqrt{15}$ are irrational."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is $-\\sqrt{64}$ a rational number or an irrational number?",
+          "choices": [
+            "Irrational number",
+            "Rational number"
+          ],
+          "answer": "Rational number",
+          "why": "$64=8^2$, so $-\\sqrt{64}=-8$, an integer. The − in front of the square root sign has nothing to do with whether the number is rational."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Rational numbers, irrational numbers, and real numbers",
+        "fold": null,
+        "paragraphs": [
+          "The \"numbers that can be written as fractions\" from earlier are defined precisely as follows. A number that can be written as $\\frac{a}{b}$ using an integer $a$ and a nonzero integer $b$ is called a rational number, and a real number that cannot be written that way is called an irrational number. Rational numbers and irrational numbers together are called real numbers."
+        ],
+        "formulas": [
+          "\\frac{a}{b}\\qquad(a,\\ b\\ \\text{integers},\\ b\\neq0)",
+          "\\text{real numbers}\\begin{cases}\\text{rational numbers}\\begin{cases}\\text{integers}\\\\ \\text{rational numbers that are not integers (terminating or repeating decimals)}\\end{cases}\\\\ \\text{irrational numbers (non-repeating infinite decimals)}\\end{cases}"
+        ],
+        "after": [
+          "$b\\neq0$ is the condition that rules out dividing by 0.",
+          "Common mistake: something in the form of a fraction is not necessarily rational. In $\\frac{\\sqrt{2}}{2}$, the numerator is not an integer, so this form does not show it is rational, and in fact it is irrational (if it were rational, twice it, $\\sqrt{2}$, would also be rational)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rational numbers and decimals",
+        "fold": null,
+        "paragraphs": [
+          "The \"it either ends or repeats\" from earlier is, precisely, the following correspondence."
+        ],
+        "formulas": [
+          "\\text{rational number}\\ \\Longleftrightarrow\\ \\text{terminating or repeating decimal}",
+          "\\text{irrational number}\\ \\Longleftrightarrow\\ \\text{non-repeating infinite decimal}",
+          "0.\\dot{a}=\\frac{a}{9},\\qquad 0.\\dot{a}\\dot{b}=\\frac{10a+b}{99}"
+        ],
+        "after": [
+          "In the division that turns a fraction $\\frac{a}{b}$ ($b$ a natural number) into a decimal, if a remainder becomes 0, you get a terminating decimal. If it never becomes 0, there are only $b-1$ possible remainders, from 1 to $b-1$, so as you keep dividing you are sure to get a remainder you had before, and from there it repeats.",
+          "To turn a repeating decimal into a fraction, multiply it by 10 or 100 (according to the number of digits in the repeating block), subtract the original number, and make the repeating part disappear. The third formula covers repeating blocks of 1 digit and 2 digits ($a$ and $b$ are digits from 0 to 9).",
+          "Common mistake: the numerator $10a+b$ for $0.\\dot{a}\\dot{b}$ means the 2-digit number, not $a\\times b$. $0.\\dot{1}\\dot{8}=\\frac{18}{99}=\\frac{2}{11}$, not $\\frac{1\\times8}{99}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Square roots, rational numbers, and irrational numbers",
+        "fold": null,
+        "paragraphs": [
+          "The \"whether the square root sign goes away\" from earlier is, precisely, the following. For a positive number $a$, a number whose square is $a$ is called a square root of $a$; the positive one is written $\\sqrt{a}$, and the negative one $-\\sqrt{a}$."
+        ],
+        "formulas": [
+          "(\\sqrt{a})^2=a,\\qquad \\sqrt{a}>0\\qquad(a>0)",
+          "\\sqrt{r^2}=r\\qquad(r\\ge0)"
+        ],
+        "after": [
+          "The only square root of 0 is 0, and $\\sqrt{0}=0$. No real number has a negative square, so negative numbers have no square roots among the real numbers.",
+          "For a natural number $n$, $\\sqrt{n}$ is a natural number if $n$ is a perfect square, and irrational if it is not. $\\sqrt{12}$ and $\\sqrt{50}$ are also irrational (how to rewrite them in simpler form is covered in the lesson \"Simplifying square roots\").",
+          "For square roots of decimals and fractions, check whether the number is the square of a rational number. $\\sqrt{1.44}=1.2$ and $\\sqrt{\\frac{25}{36}}=\\frac{5}{6}$ are rational.",
+          "Common mistake: do not write $\\sqrt{0.09}$ as 0.03. $0.03^2=0.0009$. Since $0.3^2=0.09$, $\\sqrt{0.09}=0.3$.",
+          "Common mistake: do not write $\\sqrt{\\frac{9}{16}}$ as $\\frac{9}{4}$. Take the square root of the denominator and of the numerator each, to get $\\frac{3}{4}$ ($\\left(\\frac{3}{4}\\right)^2=\\frac{9}{16}$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why √2 cannot be written as a fraction",
+        "fold": "derivation",
+        "paragraphs": [
+          "Earlier we said that the decimal digits of $\\sqrt{2}$ do not repeat; that follows from the fact that $\\sqrt{2}$ cannot be written as a fraction. Suppose we could write $\\sqrt{2}=\\frac{p}{q}$ ($p$ and $q$ natural numbers, in simplest form), and derive a contradiction."
+        ],
+        "formulas": [
+          "\\sqrt{2}=\\frac{p}{q}\\ \\Longrightarrow\\ p^2=2q^2"
+        ],
+        "after": [
+          "Since $p^2=2q^2$, $p^2$ is even. The square of an odd number is odd, so $p$ is also even, and we can write $p=2r$ ($r$ a natural number).",
+          "Substituting gives $4r^2=2q^2$, that is, $q^2=2r^2$, and for the same reason $q$ is also even. If both $p$ and $q$ are even, the fraction can be reduced by 2, which contradicts \"in simplest form.\" Therefore $\\sqrt{2}$ cannot be written as a fraction, and it is irrational.",
+          "A method of proof like this, which assumes something is true and derives a contradiction, is called proof by contradiction (you learn it in high school math)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The four operations and the number systems",
+        "fold": null,
+        "paragraphs": [
+          "The \"rational numbers and irrational numbers together are the real numbers\" from earlier can also be organized from the side of calculation. Adding, subtracting, multiplying, or dividing two rational numbers (except dividing by 0) always gives a rational number."
+        ],
+        "after": [
+          "Subtracting two natural numbers does not always give a natural number ($2-5=-3$), and dividing two integers does not always give an integer ($2\\div5=\\frac{2}{5}$). If we widen the numbers we use to the rational numbers, the four operations can always be done within them, except for dividing by 0.",
+          "Calculating with two irrational numbers does not always give an irrational number. $\\sqrt{2}\\times\\sqrt{2}=2$ and $\\sqrt{2}+(-\\sqrt{2})=0$ are rational.",
+          "The sum of a rational number and an irrational number is always irrational. For example, if $1+\\sqrt{2}$ were a rational number $r$, then $\\sqrt{2}=r-1$ would also be rational."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Write $1.2333\\cdots$ (the 3 repeats) as a fraction.",
+        "steps": [
+          "Let $x=1.2333\\cdots$. The repetition starts at the second decimal place, so consider $10x=12.333\\cdots$ and $100x=123.333\\cdots$.",
+          "In $100x-10x$, the decimal parts cancel, giving $90x=123-12=111$.",
+          "$x=\\frac{111}{90}=\\frac{37}{30}$."
+        ],
+        "answer": "$\\frac{37}{30}$"
+      },
+      {
+        "prompt": "Is $-\\sqrt{\\frac{49}{4}}$ a rational number or an irrational number?",
+        "steps": [
+          "$\\frac{49}{4}=\\left(\\frac{7}{2}\\right)^2$, so $\\sqrt{\\frac{49}{4}}=\\frac{7}{2}$.",
+          "The − in front of the square root sign stays as it is, so $-\\sqrt{\\frac{49}{4}}=-\\frac{7}{2}$.",
+          "$-\\frac{7}{2}=-3.5$ can be written as a ratio of integers, so it is rational."
+        ],
+        "answer": "Rational number ($-\\frac{7}{2}=-3.5$)"
+      },
+      {
+        "prompt": "Sort the following numbers into rational and irrational: $\\sqrt{1.21}$, $\\sqrt{13}$, $0.\\dot{6}$, $\\frac{\\pi}{2}$, $\\sqrt{\\frac{1}{4}}$.",
+        "steps": [
+          "$\\sqrt{1.21}=\\sqrt{1.1^2}=1.1$ and $\\sqrt{\\frac{1}{4}}=\\sqrt{\\left(\\frac{1}{2}\\right)^2}=\\frac{1}{2}$; the square root sign goes away, so they are rational.",
+          "$0.\\dot{6}$ is a repeating decimal, equal to $\\frac{6}{9}=\\frac{2}{3}$, so it is rational.",
+          "$\\sqrt{13}$ is irrational, since 13 is not a perfect square.",
+          "If $\\frac{\\pi}{2}$ were a rational number $r$, then $\\pi=2r$ would also be rational, so $\\frac{\\pi}{2}$ is irrational."
+        ],
+        "answer": "Rational: $\\sqrt{1.21}=1.1$, $0.\\dot{6}$, $\\sqrt{\\frac{1}{4}}$. Irrational: $\\sqrt{13}$, $\\frac{\\pi}{2}$."
+      }
+    ],
+    "summary": [
+      "A number that can be written as $\\frac{a}{b}$ with an integer $a$ and a nonzero integer $b$ is rational, and one that cannot is irrational; together they are called the real numbers.",
+      "A rational number written as a decimal is either a terminating or a repeating decimal, and a repeating decimal can be turned back into a fraction by multiplying by 10 or 100 and subtracting. An irrational number is a decimal that neither ends nor repeats.",
+      "A number with a square root sign is rational if what is inside is the square of a rational number, since the sign goes away; it is irrational if what is inside is a natural number that is not a perfect square ($\\sqrt{2}$, $\\sqrt{11}$, and so on). $\\pi$ is also irrational, while 3.14 is rational."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sqrt/simplify": {
+    "hook": {
+      "title": "A square with side $\\sqrt{8}$ cm and one with side $2\\sqrt{2}$ cm: which is bigger?",
+      "lead": [
+        "A square with side $\\sqrt{8}$ cm has area $(\\sqrt{8})^2=8$ cm². A square with side $2\\sqrt{2}$ cm has area $(2\\sqrt{2})^2=2^2\\times(\\sqrt{2})^2=4\\times2=8$ cm², so they are the same. Squares with the same area have the same side, so $\\sqrt{8}=2\\sqrt{2}$.",
+        "In this way, by taking a square factor out from under the square root sign, you can make the number inside smaller. On this page, we look at multiplying and dividing square roots, the steps for simplifying a square root, and what to do when there is a square root in the denominator."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "To multiply square roots, multiply the numbers inside",
+        "paragraphs": [
+          "Squaring $\\sqrt{2}\\times\\sqrt{3}$ gives $(\\sqrt{2}\\times\\sqrt{3})^2=(\\sqrt{2})^2\\times(\\sqrt{3})^2=2\\times3=6$. $\\sqrt{2}\\times\\sqrt{3}$ is a positive number, so it is the positive square root of 6, that is, $\\sqrt{6}$.",
+          "In general, when $a>0$ and $b>0$, $\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}$. Numbers in front of the square root sign are handled just like ordinary multiplication: $3\\sqrt{2}\\times2\\sqrt{5}=3\\times2\\times\\sqrt{2\\times5}=6\\sqrt{10}$. $\\sqrt{a}\\times\\sqrt{b}$ is also written $\\sqrt{a}\\sqrt{b}$, leaving out the ×."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $\\sqrt{5}\\times\\sqrt{7}=\\sqrt{\\square}$?",
+          "choices": null,
+          "answer": "35",
+          "why": "Multiply the numbers inside the square roots: $\\sqrt{5\\times7}=\\sqrt{35}$."
+        }
+      },
+      {
+        "heading": "A square factor inside can be taken outside",
+        "paragraphs": [
+          "$\\sqrt{8}$ is $\\sqrt{4\\times2}=\\sqrt{4}\\times\\sqrt{2}=2\\times\\sqrt{2}$, so it can be written $2\\sqrt{2}$. The step $\\sqrt{4\\times2}=\\sqrt{4}\\times\\sqrt{2}$ uses the multiplication rule from before, read from right to left. The 4 inside the square root is $2^2$, so the 2, with the square removed, comes outside.",
+          "What comes outside is not 4 but 2, the positive square root of 4. In the same way, $\\sqrt{50}=\\sqrt{25\\times2}=5\\sqrt{2}$ and $\\sqrt{20}=\\sqrt{4\\times5}=2\\sqrt{5}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{28}$ written in the form $a\\sqrt{b}$?",
+          "choices": [
+            "$4\\sqrt{7}$",
+            "$7\\sqrt{2}$",
+            "$2\\sqrt{7}$"
+          ],
+          "answer": "$2\\sqrt{7}$",
+          "why": "$28=4\\times7$ and $4=2^2$, so $\\sqrt{28}=2\\sqrt{7}$. What comes outside is 2, not 4."
+        }
+      },
+      {
+        "heading": "Use prime factorization to find pairs",
+        "paragraphs": [
+          "When the number inside the square root is large, find its prime factorization and pair up equal primes two at a time. $180=2\\times2\\times3\\times3\\times5$, so $2\\times2$ and $3\\times3$ form pairs, and $\\sqrt{180}=\\sqrt{2^2\\times3^2\\times5}=2\\times3\\times\\sqrt{5}=6\\sqrt{5}$.",
+          "Only the primes left without a partner stay inside the square root. If the same prime appears 3 times, 2 of them make a pair and 1 stays inside ($\\sqrt{2^3}=\\sqrt{2^2\\times2}=2\\sqrt{2}$). The form in which you have taken factors out until the number inside is the smallest possible natural number is called the simplified form (simplest radical form)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\sqrt{75}=a\\sqrt{3}$, what is $a$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$75=3\\times5\\times5$, and $5\\times5$ forms a pair, so $\\sqrt{75}=5\\sqrt{3}$."
+        }
+      },
+      {
+        "heading": "Simplify after multiplying, too",
+        "paragraphs": [
+          "$\\sqrt{6}\\times\\sqrt{21}$ is $\\sqrt{126}$, but $126=3^2\\times14$, so simplify it to $3\\sqrt{14}$. If you split into prime factors before multiplying and look at it as $\\sqrt{2\\times3}\\times\\sqrt{3\\times7}=\\sqrt{2\\times3^2\\times7}$, you spot the pair of 3s right away.",
+          "Going the other way, you can also move a number outside the square root to the inside. $3\\sqrt{2}=\\sqrt{3^2\\times2}=\\sqrt{18}$. When comparing sizes, moving numbers inside so the forms match makes comparing easier ($3\\sqrt{2}=\\sqrt{18}$ and $2\\sqrt{5}=\\sqrt{20}$, so $2\\sqrt{5}$ is larger)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{10}\\times\\sqrt{15}$ simplified?",
+          "choices": [
+            "$6\\sqrt{5}$",
+            "$5\\sqrt{6}$",
+            "$25\\sqrt{6}$"
+          ],
+          "answer": "$5\\sqrt{6}$",
+          "why": "$\\sqrt{10}\\times\\sqrt{15}=\\sqrt{2\\times5\\times3\\times5}=\\sqrt{5^2\\times6}=5\\sqrt{6}$. What comes outside is 5, not 25."
+        }
+      },
+      {
+        "heading": "Division, and square roots in the denominator",
+        "paragraphs": [
+          "For division, too, you can divide the numbers inside the square roots. $\\sqrt{126}\\div\\sqrt{7}=\\sqrt{\\frac{126}{7}}=\\sqrt{18}=3\\sqrt{2}$.",
+          "When there is a square root in the denominator, as in $\\frac{10}{\\sqrt{5}}$, multiply the numerator and the denominator by the same $\\sqrt{5}$ to make the denominator a number without a square root. $\\frac{10}{\\sqrt{5}}=\\frac{10\\times\\sqrt{5}}{\\sqrt{5}\\times\\sqrt{5}}=\\frac{10\\sqrt{5}}{5}=2\\sqrt{5}$. This change is called rationalizing the denominator, and it is covered in detail in the lesson \"Rationalizing the denominator.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\frac{15}{\\sqrt{5}}$ written in the form $a\\sqrt{b}$?",
+          "choices": [
+            "$3\\sqrt{5}$",
+            "$5\\sqrt{3}$",
+            "$15\\sqrt{5}$"
+          ],
+          "answer": "$3\\sqrt{5}$",
+          "why": "Multiplying the numerator and the denominator by $\\sqrt{5}$ gives $\\frac{15\\sqrt{5}}{5}=3\\sqrt{5}$. Multiplying only the numerator gives $15\\sqrt{5}$, which is 5 times the original number."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Square roots and properties of the square root sign",
+        "fold": null,
+        "paragraphs": [
+          "As with \"$\\sqrt{8}$ is the positive number whose square is 8\" from earlier, precisely: when $a>0$, $\\sqrt{a}$ is the positive number whose square is $a$."
+        ],
+        "formulas": [
+          "(\\sqrt{a})^2=a,\\qquad \\sqrt{a}>0\\qquad(a>0)",
+          "\\sqrt{a^2}=a\\quad(a\\ge0),\\qquad \\sqrt{a^2}=-a\\quad(a<0)"
+        ],
+        "after": [
+          "The second formula says that $\\sqrt{a^2}$ is the absolute value of $a$. $\\sqrt{(-3)^2}=\\sqrt{9}=3$, not $-3$.",
+          "To see that a positive number $x$ equals $\\sqrt{a}$, check that $x^2=a$. All the formulas that follow can be checked this way.",
+          "Common mistake: do not write $(3\\sqrt{2})^2$ as $3\\times2=6$. The number in front of the square root is squared too, so $(3\\sqrt{2})^2=3^2\\times(\\sqrt{2})^2=9\\times2=18$. This is why $3\\sqrt{2}=\\sqrt{18}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Product and quotient formulas",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply or divide the numbers inside\" from earlier is, precisely, the following formulas."
+        ],
+        "formulas": [
+          "\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}\\qquad(a>0,\\ b>0)",
+          "\\frac{\\sqrt{a}}{\\sqrt{b}}=\\sqrt{\\frac{a}{b}}\\qquad(a>0,\\ b>0)"
+        ],
+        "after": [
+          "Derivation: $(\\sqrt{a}\\times\\sqrt{b})^2=(\\sqrt{a})^2\\times(\\sqrt{b})^2=ab$, and $\\sqrt{a}\\times\\sqrt{b}>0$, so $\\sqrt{a}\\times\\sqrt{b}$ is $\\sqrt{ab}$, the positive square root of $ab$. The quotient can be checked the same way, from $\\left(\\frac{\\sqrt{a}}{\\sqrt{b}}\\right)^2=\\frac{a}{b}$.",
+          "Common mistake: there are no such formulas for sums or differences. $\\sqrt{9+16}=\\sqrt{25}=5$, but $\\sqrt{9}+\\sqrt{16}=3+4=7$, so they are not equal. Calculate a sum inside a square root first."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simplifying square roots",
+        "fold": null,
+        "paragraphs": [
+          "The \"take the square factor outside\" from earlier is, precisely, the following formula."
+        ],
+        "formulas": [
+          "\\sqrt{a^2b}=a\\sqrt{b}\\qquad(a>0,\\ b>0)"
+        ],
+        "after": [
+          "Squaring the right side gives $(a\\sqrt{b})^2=a^2b$, and $a\\sqrt{b}>0$, so it equals the left side.",
+          "The steps are: (1) find the prime factorization of the number inside the square root, (2) pair up equal primes two at a time, (3) take one from each pair outside the square root and leave the rest inside. Give the answer in a form with no square factor left inside the square root.",
+          "Another way is to check whether the number inside is divisible by a large perfect square ($4,\\ 9,\\ 16,\\ 25,\\ 36,\\ 49,\\ 64,\\ 81,\\ 100,\\ \\ldots$). $\\sqrt{98}=\\sqrt{49\\times2}=7\\sqrt{2}$. However, unless you divide by the largest perfect square at once, it is easy to stop partway.",
+          "Common mistake: do not write $\\sqrt{50}$ as $25\\sqrt{2}$. What comes outside is not 25 but 5, the positive square root of 25, so $\\sqrt{50}=5\\sqrt{2}$.",
+          "Common mistake: do not stop at $\\sqrt{200}=\\sqrt{4\\times50}=2\\sqrt{50}$. $50=25\\times2$ still has a square factor, so continue to $2\\sqrt{50}=2\\times5\\sqrt{2}=10\\sqrt{2}$. If you start from the prime factorization $200=2^3\\times5^2$, you get $\\sqrt{2^2\\times5^2\\times2}=10\\sqrt{2}$ in one go."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Numbers with a square root in the denominator",
+        "fold": null,
+        "paragraphs": [
+          "The $\\frac{10}{\\sqrt{5}}=2\\sqrt{5}$ from earlier uses the fact that multiplying the numerator and the denominator by the same nonzero number does not change the value. When $a>0$, you can rewrite as follows."
+        ],
+        "formulas": [
+          "\\frac{c}{\\sqrt{a}}=\\frac{c\\sqrt{a}}{\\sqrt{a}\\sqrt{a}}=\\frac{c\\sqrt{a}}{a}\\qquad(a>0)",
+          "\\sqrt{\\frac{b}{a^2}}=\\frac{\\sqrt{b}}{a}\\qquad(a>0,\\ b>0)"
+        ],
+        "after": [
+          "Finally, if the numerator and the denominator can be reduced, reduce them. If $c$ is a multiple of $a$, $\\frac{c}{\\sqrt{a}}$ becomes $\\frac{c}{a}\\sqrt{a}$.",
+          "Common mistake: do not write $\\frac{10}{\\sqrt{5}}$ as $10\\sqrt{5}$. Multiplying only the numerator by $\\sqrt{5}$ changes the value. Multiply the denominator too, to get $\\frac{10\\sqrt{5}}{5}=2\\sqrt{5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simplifying lets you estimate the value",
+        "fold": null,
+        "paragraphs": [
+          "As with \"comparing sizes\" from earlier, simplifying a square root also makes it easier to estimate its value. It is handy to remember $\\sqrt{2}\\approx1.414$, $\\sqrt{3}\\approx1.732$, and $\\sqrt{5}\\approx2.236$."
+        ],
+        "formulas": [
+          "\\sqrt{20000}=\\sqrt{100^2\\times2}=100\\sqrt{2}\\approx141.4"
+        ],
+        "after": [
+          "As in $\\sqrt{180}=6\\sqrt{5}\\approx6\\times2.236=13.416$, you can find the value from the simplified form by multiplication.",
+          "For a decimal like $\\sqrt{0.02}$, think of it as $\\sqrt{\\frac{2}{100}}=\\frac{\\sqrt{2}}{10}\\approx0.1414$, making the denominator a perfect square."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Simplify $\\sqrt{252}$.",
+        "steps": [
+          "Find the prime factorization: $252=2\\times2\\times3\\times3\\times7=2^2\\times3^2\\times7$.",
+          "Take the pair of 2s and the pair of 3s outside: $\\sqrt{2^2\\times3^2\\times7}=2\\times3\\times\\sqrt{7}$.",
+          "$2\\times3\\times\\sqrt{7}=6\\sqrt{7}$."
+        ],
+        "answer": "$6\\sqrt{7}$ (about 15.87)"
+      },
+      {
+        "prompt": "Calculate $\\sqrt{10}\\times\\sqrt{35}$.",
+        "steps": [
+          "Split each into prime factors: $\\sqrt{2\\times5}\\times\\sqrt{5\\times7}$.",
+          "Multiplying the numbers inside gives $\\sqrt{2\\times5^2\\times7}$, and you find a pair of 5s.",
+          "$5\\sqrt{2\\times7}=5\\sqrt{14}$."
+        ],
+        "answer": "$5\\sqrt{14}$ (about 18.71)"
+      },
+      {
+        "prompt": "Calculate $2\\sqrt{6}\\times\\sqrt{10}\\div\\sqrt{3}$.",
+        "steps": [
+          "Leave the 2 in front of the square root as it is, and combine the numbers inside: $2\\sqrt{\\frac{6\\times10}{3}}=2\\sqrt{20}$.",
+          "$20=2^2\\times5$, so $\\sqrt{20}=2\\sqrt{5}$.",
+          "$2\\times2\\sqrt{5}=4\\sqrt{5}$."
+        ],
+        "answer": "$4\\sqrt{5}$ (about 8.94)"
+      }
+    ],
+    "summary": [
+      "When $a>0$ and $b>0$, $\\sqrt{a}\\times\\sqrt{b}=\\sqrt{ab}$ and $\\frac{\\sqrt{a}}{\\sqrt{b}}=\\sqrt{\\frac{a}{b}}$. For sums and differences, you cannot combine the numbers inside the square roots.",
+      "Find the prime factorization of the number inside the square root and take the pairs outside to get the form $\\sqrt{a^2b}=a\\sqrt{b}$. What comes outside is not the square factor itself but its positive square root.",
+      "When there is $\\sqrt{a}$ in the denominator, multiply the numerator and the denominator by $\\sqrt{a}$ to make the denominator $a$, then reduce at the end."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sqrt/add-sub": {
+    "hook": {
+      "title": "Put squares of area 11 cm² and 44 cm² side by side: how wide is that?",
+      "lead": [
+        "Place two squares with areas 11 cm² and 44 cm² side by side so they touch. Their sides are $\\sqrt{11}$ cm and $\\sqrt{44}$ cm, so the total width is $(\\sqrt{11}+\\sqrt{44})$ cm. It is tempting to call this $\\sqrt{55}$ cm, but that is not correct.",
+        "Rewriting $\\sqrt{44}=2\\sqrt{11}$ gives $\\sqrt{11}+2\\sqrt{11}=3\\sqrt{11}$, so the width is $3\\sqrt{11}$ cm (about 9.95 cm). $\\sqrt{55}$ is about 7.42, which is completely different. On this page, we look at adding and subtracting numbers with square roots, using the same idea as combining like terms in algebra."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Combine matching square roots the way you combine like terms",
+        "paragraphs": [
+          "$3\\sqrt{2}+5\\sqrt{2}$ is 3 of $\\sqrt{2}$ plus 5 more, 8 in all, so it is $8\\sqrt{2}$. It is the same as combining $3x+5x=8x$ in algebra: treat $\\sqrt{2}$ like a single variable.",
+          "Subtraction works the same way: $6\\sqrt{7}-2\\sqrt{7}=4\\sqrt{7}$. Calculate only the numbers in front of the square roots (the coefficients), and do not change what is inside. $\\sqrt{7}$ is $1\\times\\sqrt{7}$, so its coefficient is 1, and $\\sqrt{7}+3\\sqrt{7}=4\\sqrt{7}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is the result of $2\\sqrt{5}-6\\sqrt{5}+\\sqrt{5}$?",
+          "choices": [
+            "$-3\\sqrt{5}$",
+            "$-4\\sqrt{5}$",
+            "$3\\sqrt{5}$"
+          ],
+          "answer": "$-3\\sqrt{5}$",
+          "why": "Calculate only the coefficients: $2-6+1=-3$, so it is $-3\\sqrt{5}$. If you forget the coefficient 1 of the last $\\sqrt{5}$, you get $-4\\sqrt{5}$."
+        }
+      },
+      {
+        "heading": "You cannot add the numbers inside the square roots",
+        "paragraphs": [
+          "$\\sqrt{9}+\\sqrt{16}$ is $3+4=7$, but $\\sqrt{9+16}=\\sqrt{25}=5$. So you cannot turn $\\sqrt{a}+\\sqrt{b}$ into $\\sqrt{a+b}$.",
+          "$\\sqrt{2}+\\sqrt{3}$, with different numbers inside, cannot be combined any further, so it stays as the answer. Its value is about $1.414+1.732=3.146$, a different number from $\\sqrt{5}\\approx2.236$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which describes combining $\\sqrt{2}+\\sqrt{7}$?",
+          "choices": [
+            "It combines into $\\sqrt{9}$",
+            "It combines into $\\sqrt{14}$",
+            "It cannot be combined any further"
+          ],
+          "answer": "It cannot be combined any further",
+          "why": "The numbers inside are different, and simplifying does not make them the same square root, so it stays $\\sqrt{2}+\\sqrt{7}$. $\\sqrt{2}+\\sqrt{7}\\approx1.414+2.646=4.060$, which is different from $\\sqrt{9}=3$."
+        }
+      },
+      {
+        "heading": "Simplifying reveals matching square roots",
+        "paragraphs": [
+          "Even if the numbers inside look different, they may become the same after simplifying. For $\\sqrt{75}-\\sqrt{48}$, rewriting $\\sqrt{75}=5\\sqrt{3}$ and $\\sqrt{48}=4\\sqrt{3}$ gives $5\\sqrt{3}-4\\sqrt{3}=\\sqrt{3}$.",
+          "Before adding or subtracting, first rewrite each term in the form \"with the smallest possible number inside the square root.\" Then calculate the coefficients of the terms that have the same number inside."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is the result of $\\sqrt{28}+\\sqrt{7}$?",
+          "choices": [
+            "$\\sqrt{35}$",
+            "$3\\sqrt{7}$",
+            "$2\\sqrt{7}$"
+          ],
+          "answer": "$3\\sqrt{7}$",
+          "why": "$\\sqrt{28}=\\sqrt{4\\times7}=2\\sqrt{7}$, so $2\\sqrt{7}+\\sqrt{7}=3\\sqrt{7}$."
+        }
+      },
+      {
+        "heading": "Rationalize terms with a square root in the denominator first",
+        "paragraphs": [
+          "For a term with a square root in the denominator, as in $\\frac{12}{\\sqrt{3}}-\\sqrt{75}$, multiply the numerator and the denominator by $\\sqrt{3}$ to rewrite it as $\\frac{12\\sqrt{3}}{3}=4\\sqrt{3}$ before calculating. $\\sqrt{75}=5\\sqrt{3}$, so $4\\sqrt{3}-5\\sqrt{3}=-\\sqrt{3}$. The answer can be negative; calculating the coefficients is the same as calculating with positive and negative numbers.",
+          "$2\\sqrt{3}+5-\\sqrt{3}+1$, which mixes square root terms and ordinary numbers, becomes $\\sqrt{3}+6$ by combining the square root terms with each other and the numbers with each other. $\\sqrt{3}$ and 6 cannot be combined any further."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is the result of $\\frac{10}{\\sqrt{2}}+\\sqrt{2}$?",
+          "choices": [
+            "$6\\sqrt{2}$",
+            "$5\\sqrt{2}$",
+            "$11\\sqrt{2}$"
+          ],
+          "answer": "$6\\sqrt{2}$",
+          "why": "$\\frac{10}{\\sqrt{2}}=\\frac{10\\sqrt{2}}{2}=5\\sqrt{2}$, so $5\\sqrt{2}+\\sqrt{2}=6\\sqrt{2}$."
+        }
+      },
+      {
+        "heading": "You can check answers with approximate values",
+        "paragraphs": [
+          "You can check an answer by plugging in approximate values such as $\\sqrt{2}\\approx1.414$ and $\\sqrt{3}\\approx1.732$. For $\\sqrt{75}-\\sqrt{48}=\\sqrt{3}$ from before, the left side is about $8.660-6.928=1.732$, which matches the right side, $\\sqrt{3}\\approx1.732$.",
+          "In the square example at the start, too, $\\sqrt{11}+\\sqrt{44}\\approx3.317+6.633=9.950$ matches $3\\sqrt{11}\\approx9.950$ and is far from $\\sqrt{55}\\approx7.416$. Approximate values can be slightly off in the last digit, so use them as a guide to see whether the answer is roughly right."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using $\\sqrt{2}\\approx1.414$, what is the approximate value of $5\\sqrt{2}$ to two decimal places?",
+          "choices": null,
+          "answer": "7.07",
+          "why": "$5\\times1.414=7.070$, so it is about 7.07. You can estimate just by multiplying by the number in front of the square root."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Adding and subtracting the same square roots",
+        "fold": null,
+        "paragraphs": [
+          "The \"combine them the way you combine like terms\" from earlier is, precisely, the distributive property. When $a>0$, the following holds."
+        ],
+        "formulas": [
+          "m\\sqrt{a}+n\\sqrt{a}=(m+n)\\sqrt{a}",
+          "m\\sqrt{a}-n\\sqrt{a}=(m-n)\\sqrt{a}"
+        ],
+        "after": [
+          "This is the form with $\\sqrt{a}$ factored out as a common factor. The coefficients $m$ and $n$ may be integers or fractions ($\\frac{1}{2}\\sqrt{2}+\\frac{3}{2}\\sqrt{2}=2\\sqrt{2}$).",
+          "Derivation: when $a>0$ and $b>0$, $(\\sqrt{a}+\\sqrt{b})^2=a+2\\sqrt{ab}+b$, which is $2\\sqrt{ab}$ larger than $(\\sqrt{a+b})^2=a+b$. Both are positive, so $\\sqrt{a}+\\sqrt{b}>\\sqrt{a+b}$, and the two are not equal.",
+          "Common mistake: do not write $\\sqrt{2}+\\sqrt{3}$ as $\\sqrt{5}$. You cannot add the numbers inside the square roots, and $\\sqrt{2}+\\sqrt{3}$ is the answer as it is.",
+          "Common mistake: do not write $\\sqrt{3}+\\sqrt{3}$ as $\\sqrt{6}$. There are 2 of the same square root, so it is $2\\sqrt{3}$. $\\sqrt{6}\\approx2.449$, while $2\\sqrt{3}\\approx3.464$, so the values are different too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for calculating",
+        "fold": null,
+        "paragraphs": [
+          "The \"simplify first\" and \"rationalize first\" from earlier can be summed up in the following steps."
+        ],
+        "formulas": [
+          "\\sqrt{75}-\\sqrt{48}=5\\sqrt{3}-4\\sqrt{3}=\\sqrt{3}"
+        ],
+        "after": [
+          "(1) Rewrite each term in the form $a\\sqrt{b}$ with the smallest possible number inside the square root. For a term with a coefficient, simplify the square root first, then multiply by the coefficient ($3\\sqrt{28}=3\\times2\\sqrt{7}=6\\sqrt{7}$).",
+          "(2) For a term with a square root in the denominator, rationalize the denominator. (3) Calculate the coefficients of the terms with the same number inside the square root. (4) Write terms with different numbers inside, and numbers without square roots, side by side as they are for the answer.",
+          "Common mistake: do not write $\\sqrt{147}-\\sqrt{75}$ as $\\sqrt{147-75}=\\sqrt{72}$. $\\sqrt{147}=7\\sqrt{3}$ and $\\sqrt{75}=5\\sqrt{3}$, so $7\\sqrt{3}-5\\sqrt{3}=2\\sqrt{3}$ ($\\sqrt{72}=6\\sqrt{2}$, a different value)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expressions mixing square roots, numbers, and different square roots",
+        "fold": null,
+        "paragraphs": [
+          "As in $2\\sqrt{3}+5-\\sqrt{3}+1$ from earlier, combine the terms with the same number inside the square root with each other, and the numbers without square roots with each other."
+        ],
+        "formulas": [
+          "2\\sqrt{3}+5-\\sqrt{3}+1=\\sqrt{3}+6",
+          "3\\sqrt{2}+2\\sqrt{3}-\\sqrt{2}=2\\sqrt{2}+2\\sqrt{3}"
+        ],
+        "after": [
+          "Tidy up the answer so it is easy to read. You may also write $2\\sqrt{2}+2\\sqrt{3}$ as $2(\\sqrt{2}+\\sqrt{3})$.",
+          "For terms with fractional coefficients, find a common denominator before combining. $\\frac{\\sqrt{3}}{2}+\\frac{\\sqrt{3}}{3}=\\frac{3\\sqrt{3}}{6}+\\frac{2\\sqrt{3}}{6}=\\frac{5\\sqrt{3}}{6}$. $\\frac{\\sqrt{3}}{2}$ is the same as $\\frac{1}{2}\\sqrt{3}$, so you can also think of it as adding the coefficients $\\frac{1}{2}$ and $\\frac{1}{3}$.",
+          "Common mistake: do not write $\\sqrt{3}+6$ as $7\\sqrt{3}$. 6 is not \"6 of $\\sqrt{3}$,\" so it cannot be added as a coefficient."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expressions with parentheses",
+        "fold": null,
+        "paragraphs": [
+          "The distributive property from earlier is also used to remove parentheses. In expressions with square roots, too, remove the parentheses first, then combine the same square roots."
+        ],
+        "formulas": [
+          "\\sqrt{7}(\\sqrt{14}-\\sqrt{2})=\\sqrt{98}-\\sqrt{14}=7\\sqrt{2}-\\sqrt{14}"
+        ],
+        "after": [
+          "After removing the parentheses, simplify the square root in each term before comparing. Sometimes the square roots disappear, as in $\\sqrt{3}(\\sqrt{3}+2)-2\\sqrt{3}=3+2\\sqrt{3}-2\\sqrt{3}=3$.",
+          "When there is subtraction in front of the parentheses, change every sign inside as you remove them. $4\\sqrt{7}-(\\sqrt{7}-\\sqrt{3})=4\\sqrt{7}-\\sqrt{7}+\\sqrt{3}=3\\sqrt{7}+\\sqrt{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to compare sizes",
+        "fold": null,
+        "paragraphs": [
+          "Besides the approximate values from earlier, you can compare sizes without approximate values by moving the numbers outside the square roots to the inside so the forms match. When $a>0$ and $b>0$, if $a<b$ then $\\sqrt{a}<\\sqrt{b}$."
+        ],
+        "formulas": [
+          "6\\sqrt{2}=\\sqrt{6^2\\times2}=\\sqrt{72},\\qquad 5\\sqrt{3}=\\sqrt{5^2\\times3}=\\sqrt{75}\\qquad\\Longrightarrow\\qquad 6\\sqrt{2}<5\\sqrt{3}"
+        ],
+        "after": [
+          "You can also use this method to check whether the result of an addition or subtraction is positive or negative. For example, $6\\sqrt{3}-\\sqrt{2}$ is positive, because $6\\sqrt{3}=\\sqrt{108}$ is larger than $\\sqrt{2}$.",
+          "Common mistake: when moving a number outside to the inside, square it first. Do not write $5\\sqrt{3}$ as $\\sqrt{15}$ ($\\sqrt{15}\\approx3.87$, which is different from $5\\sqrt{3}\\approx8.66$)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate $\\sqrt{108}+\\sqrt{3}-\\sqrt{75}$.",
+        "steps": [
+          "Simplify each term: $\\sqrt{108}=\\sqrt{36\\times3}=6\\sqrt{3}$ and $\\sqrt{75}=\\sqrt{25\\times3}=5\\sqrt{3}$.",
+          "In $6\\sqrt{3}+\\sqrt{3}-5\\sqrt{3}$, the coefficients give $6+1-5=2$.",
+          "$2\\sqrt{3}$."
+        ],
+        "answer": "$2\\sqrt{3}$ (about 3.46)"
+      },
+      {
+        "prompt": "Calculate $\\frac{14}{\\sqrt{7}}+\\sqrt{63}$.",
+        "steps": [
+          "Rationalize the denominator: $\\frac{14}{\\sqrt{7}}=\\frac{14\\sqrt{7}}{7}=2\\sqrt{7}$.",
+          "$\\sqrt{63}=\\sqrt{9\\times7}=3\\sqrt{7}$.",
+          "$2\\sqrt{7}+3\\sqrt{7}=5\\sqrt{7}$."
+        ],
+        "answer": "$5\\sqrt{7}$ (about 13.23)"
+      },
+      {
+        "prompt": "Calculate $\\sqrt{72}+\\sqrt{75}-\\sqrt{98}+\\sqrt{3}$.",
+        "steps": [
+          "Simplify each term: $\\sqrt{72}=6\\sqrt{2}$, $\\sqrt{75}=5\\sqrt{3}$, and $\\sqrt{98}=7\\sqrt{2}$.",
+          "The $\\sqrt{2}$ terms: $6\\sqrt{2}-7\\sqrt{2}=-\\sqrt{2}$.",
+          "The $\\sqrt{3}$ terms: $5\\sqrt{3}+\\sqrt{3}=6\\sqrt{3}$.",
+          "$\\sqrt{2}$ and $\\sqrt{3}$ cannot be combined, so the result is $6\\sqrt{3}-\\sqrt{2}$."
+        ],
+        "answer": "$6\\sqrt{3}-\\sqrt{2}$ (about 8.98)"
+      }
+    ],
+    "summary": [
+      "Terms with the same number inside the square root are combined by calculating only the coefficients, just as with like terms ($m\\sqrt{a}+n\\sqrt{a}=(m+n)\\sqrt{a}$).",
+      "$\\sqrt{a}+\\sqrt{b}$ is not $\\sqrt{a+b}$. Terms with different numbers inside, and numbers without square roots, are not combined; write them side by side as they are.",
+      "Before calculating, simplify the square root in each term, and rationalize any term with a square root in the denominator; then you can find the same square roots and combine them."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sqrt/rationalize": {
+    "hook": {
+      "title": "How do you turn $\\frac{1}{\\sqrt{10}}$ into a decimal by hand?",
+      "lead": [
+        "$\\sqrt{10}\\approx3.162$. So what is $\\frac{1}{\\sqrt{10}}$? Calculating it as it is means doing $1\\div3.162$, a division by a decimal, which is hard to do by hand.",
+        "But if you rewrite it as $\\frac{1}{\\sqrt{10}}=\\frac{\\sqrt{10}}{10}$, you get $3.162\\div10=0.3162$ right away. A change like this that removes the square root from the denominator is called rationalizing the denominator. On this page, we look at the steps, and at tips for combining it with reducing fractions and simplifying square roots."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiply the numerator and the denominator by the same square root",
+        "paragraphs": [
+          "Multiplying the numerator and the denominator of a fraction by the same nonzero number does not change its value. Multiplying the numerator and the denominator of $\\frac{1}{\\sqrt{10}}$ by $\\sqrt{10}$ makes the denominator $\\sqrt{10}\\times\\sqrt{10}=10$, giving $\\frac{\\sqrt{10}}{10}$.",
+          "We choose $\\sqrt{10}$ to multiply by because $(\\sqrt{a})^2=a$: squaring makes the square root disappear. If the denominator is $\\sqrt{a}$, multiplying by the same $\\sqrt{a}$ makes the denominator $a$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\frac{5}{\\sqrt{10}}$ with its denominator rationalized?",
+          "choices": [
+            "$\\frac{\\sqrt{10}}{10}$",
+            "$\\frac{\\sqrt{10}}{2}$",
+            "$5\\sqrt{10}$"
+          ],
+          "answer": "$\\frac{\\sqrt{10}}{2}$",
+          "why": "Multiply the numerator and the denominator by $\\sqrt{10}$ to get $\\frac{5\\sqrt{10}}{10}$, then reduce 5 and 10 to get $\\frac{\\sqrt{10}}{2}$."
+        }
+      },
+      {
+        "heading": "Reduce at the end",
+        "paragraphs": [
+          "Multiplying the numerator and the denominator of $\\frac{21}{\\sqrt{7}}$ by $\\sqrt{7}$ gives $\\frac{21\\sqrt{7}}{7}$. Reducing the 21 in the numerator and the 7 in the denominator gives $3\\sqrt{7}$.",
+          "What you reduce here are numbers outside the square roots. A number outside a square root and a number inside one cannot be reduced against each other, so in $\\frac{6\\sqrt{7}}{7}$ you must not cancel the 7 in the denominator with the 7 inside the square root to get 6. The 6 in the numerator and the 7 in the denominator cannot be reduced either, so $\\frac{6\\sqrt{7}}{7}$ is the answer as it is. The answer is the form with no square root in the denominator that cannot be reduced any further."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\frac{20}{\\sqrt{10}}$ with its denominator rationalized?",
+          "choices": [
+            "$20\\sqrt{10}$",
+            "$\\frac{\\sqrt{10}}{2}$",
+            "$2\\sqrt{10}$"
+          ],
+          "answer": "$2\\sqrt{10}$",
+          "why": "Multiply the numerator and the denominator by $\\sqrt{10}$ to get $\\frac{20\\sqrt{10}}{10}$, then reduce 20 and 10 to get $2\\sqrt{10}$."
+        }
+      },
+      {
+        "heading": "The same goes when there is a square root in the numerator",
+        "paragraphs": [
+          "For $\\frac{\\sqrt{3}}{\\sqrt{7}}$, multiply the numerator and the denominator by $\\sqrt{7}$ to get $\\frac{\\sqrt{3}\\times\\sqrt{7}}{7}=\\frac{\\sqrt{21}}{7}$. You only need to remove the square root from the denominator, so it is fine if a square root remains in the numerator.",
+          "A form with a fraction left inside the square root, such as $\\sqrt{\\frac{3}{7}}$, is also rewritten as $\\frac{\\sqrt{21}}{7}$ for the answer. When the fraction inside the square root can be reduced, reducing it first makes things easier ($\\frac{\\sqrt{10}}{\\sqrt{35}}=\\sqrt{\\frac{2}{7}}=\\frac{\\sqrt{2}}{\\sqrt{7}}=\\frac{\\sqrt{14}}{7}$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\frac{\\sqrt{2}}{\\sqrt{7}}$ with its denominator rationalized?",
+          "choices": [
+            "$\\frac{\\sqrt{14}}{7}$",
+            "$\\frac{\\sqrt{2}}{7}$",
+            "$\\frac{\\sqrt{14}}{2}$"
+          ],
+          "answer": "$\\frac{\\sqrt{14}}{7}$",
+          "why": "Multiplying the numerator and the denominator by $\\sqrt{7}$ makes the numerator $\\sqrt{2}\\times\\sqrt{7}=\\sqrt{14}$ and the denominator 7."
+        }
+      },
+      {
+        "heading": "Simplify the square root in the denominator first",
+        "paragraphs": [
+          "If you multiply the numerator and the denominator of $\\frac{\\sqrt{7}}{\\sqrt{27}}$ by $\\sqrt{27}$, you get $\\frac{\\sqrt{189}}{27}=\\frac{3\\sqrt{21}}{27}=\\frac{\\sqrt{21}}{9}$, a calculation with large numbers. If you first simplify $\\sqrt{27}=3\\sqrt{3}$, you only need to multiply the numerator and the denominator of $\\frac{\\sqrt{7}}{3\\sqrt{3}}$ by $\\sqrt{3}$, giving $\\frac{\\sqrt{21}}{3\\times3}=\\frac{\\sqrt{21}}{9}$.",
+          "When the denominator has the form \"number × square root,\" like $3\\sqrt{3}$, multiplying by just the square root part, $\\sqrt{3}$, is enough. The denominator becomes $3\\times3=9$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\frac{6}{\\sqrt{27}}$ with its denominator rationalized?",
+          "choices": [
+            "$\\frac{2\\sqrt{3}}{9}$",
+            "$2\\sqrt{3}$",
+            "$\\frac{2\\sqrt{3}}{3}$"
+          ],
+          "answer": "$\\frac{2\\sqrt{3}}{3}$",
+          "why": "$\\sqrt{27}=3\\sqrt{3}$, so $\\frac{6}{3\\sqrt{3}}=\\frac{2}{\\sqrt{3}}$; multiply the numerator and the denominator by $\\sqrt{3}$ to get $\\frac{2\\sqrt{3}}{3}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Rationalizing the denominator",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply by the same square root\" from earlier is, precisely, the following change. $a$ is a positive number ($\\sqrt{a}$ for $a<0$ is not considered in junior high, and for $a=0$ the denominator would be 0)."
+        ],
+        "formulas": [
+          "\\frac{c}{\\sqrt{a}}=\\frac{c\\times\\sqrt{a}}{\\sqrt{a}\\times\\sqrt{a}}=\\frac{c\\sqrt{a}}{a}\\qquad(a>0)"
+        ],
+        "after": [
+          "The numerator and the denominator are multiplied by the same nonzero number $\\sqrt{a}$, so the value does not change. If $a$ is rational, the denominator becomes rational. The numerator $c$ may contain square roots.",
+          "Common mistake: do not write the denominator $\\sqrt{7}\\times\\sqrt{7}$ as 49 or $2\\sqrt{7}$. $(\\sqrt{7})^2=7$, so the denominator is 7.",
+          "Common mistake: do not write $\\frac{1}{\\sqrt{7}}$ as $\\sqrt{7}$. Multiplying only the numerator by $\\sqrt{7}$ makes the value 7 times as large. Multiply the denominator too, to get $\\frac{\\sqrt{7}}{7}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the denominator has the form \"number × square root\"",
+        "fold": null,
+        "paragraphs": [
+          "The \"simplify first\" from earlier is, precisely, the following form. Let $k$ be a nonzero number and $a>0$."
+        ],
+        "formulas": [
+          "\\frac{c}{k\\sqrt{a}}=\\frac{c\\times\\sqrt{a}}{k\\sqrt{a}\\times\\sqrt{a}}=\\frac{c\\sqrt{a}}{ka}"
+        ],
+        "after": [
+          "The steps are: (1) simplify the square root in the denominator to get the form $k\\sqrt{a}$, (2) multiply the numerator and the denominator by $\\sqrt{a}$, (3) simplify the square root in the numerator and reduce. Before writing the answer, check that no square root is left in the denominator.",
+          "Before rationalizing, also see whether you can divide the square roots in the numerator and the denominator. If it divides evenly, as in $\\frac{\\sqrt{30}}{\\sqrt{6}}=\\sqrt{\\frac{30}{6}}=\\sqrt{5}$, the square root in the denominator simply disappears. For $\\frac{\\sqrt{15}}{\\sqrt{21}}$, reduce the numbers inside the square roots by 3 to get $\\frac{\\sqrt{5}}{\\sqrt{7}}$, then rationalize to get $\\frac{\\sqrt{35}}{7}$.",
+          "Common mistake: do not write $\\frac{10}{\\sqrt{5}}$ as 2. $\\sqrt{5}$ is not 5, so 10 and $\\sqrt{5}$ cannot be reduced. Rationalize to get $\\frac{10\\sqrt{5}}{5}=2\\sqrt{5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rationalizing makes calculating and comparing easier",
+        "fold": null,
+        "paragraphs": [
+          "As with $\\frac{1}{\\sqrt{10}}\\approx0.3162$ from earlier, rationalizing makes approximate values easier to find. Since the forms all have no square root in the denominator, adding, subtracting, and comparing sizes also become easier."
+        ],
+        "formulas": [
+          "\\frac{1}{\\sqrt{7}}+\\sqrt{7}=\\frac{\\sqrt{7}}{7}+\\frac{7\\sqrt{7}}{7}=\\frac{8\\sqrt{7}}{7}"
+        ],
+        "after": [
+          "The $\\frac{\\sqrt{7}}{\\sqrt{27}}=\\frac{\\sqrt{21}}{9}$ from earlier can also be estimated as about 0.509 by dividing $\\sqrt{21}\\approx4.583$ by 9. Without rationalizing, you would have to do $\\sqrt{7}\\div\\sqrt{27}\\approx2.646\\div5.196$, a division where the divisor is also a decimal.",
+          "An example of comparing sizes: for $\\frac{3}{\\sqrt{7}}=\\frac{3\\sqrt{7}}{7}$ and $\\frac{\\sqrt{7}}{2}$, you only need to compare how many times $\\sqrt{7}$ each one is; $\\frac{3}{7}<\\frac{1}{2}$, so $\\frac{3}{\\sqrt{7}}<\\frac{\\sqrt{7}}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the denominator has the form √a + √b",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the denominator is $\\sqrt{a}+\\sqrt{b}$ ($a>0$, $b>0$, $a\\neq b$), multiply the numerator and the denominator by $\\sqrt{a}-\\sqrt{b}$. By the product formula $(x+y)(x-y)=x^2-y^2$, the square roots disappear from the denominator. This change is covered in high school Math I."
+        ],
+        "formulas": [
+          "\\frac{1}{\\sqrt{a}+\\sqrt{b}}=\\frac{\\sqrt{a}-\\sqrt{b}}{(\\sqrt{a}+\\sqrt{b})(\\sqrt{a}-\\sqrt{b})}=\\frac{\\sqrt{a}-\\sqrt{b}}{a-b}"
+        ],
+        "after": [
+          "For example, $\\frac{1}{\\sqrt{5}+\\sqrt{3}}=\\frac{\\sqrt{5}-\\sqrt{3}}{5-3}=\\frac{\\sqrt{5}-\\sqrt{3}}{2}$. $a\\neq b$ is the condition that keeps the denominator $a-b$ from being 0."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Rationalize the denominator of $\\frac{4}{\\sqrt{14}}$.",
+        "steps": [
+          "Multiply the numerator and the denominator by $\\sqrt{14}$: $\\frac{4\\sqrt{14}}{\\sqrt{14}\\times\\sqrt{14}}=\\frac{4\\sqrt{14}}{14}$.",
+          "Reduce the 4 and 14 outside the square roots by 2 to get $\\frac{2\\sqrt{14}}{7}$."
+        ],
+        "answer": "$\\frac{2\\sqrt{14}}{7}$ (about 1.069)"
+      },
+      {
+        "prompt": "Rationalize the denominator of $\\frac{5}{2\\sqrt{15}}$.",
+        "steps": [
+          "The denominator is $2\\sqrt{15}$, so multiplying by just $\\sqrt{15}$ is enough: $\\frac{5\\sqrt{15}}{2\\sqrt{15}\\times\\sqrt{15}}=\\frac{5\\sqrt{15}}{30}$.",
+          "Reduce 5 and 30 by 5 to get $\\frac{\\sqrt{15}}{6}$."
+        ],
+        "answer": "$\\frac{\\sqrt{15}}{6}$ (about 0.645)"
+      },
+      {
+        "prompt": "Rewrite $\\frac{\\sqrt{21}}{\\sqrt{28}}$ in a form with no square root in the denominator.",
+        "steps": [
+          "Reduce the numbers inside the square roots first: $\\frac{\\sqrt{21}}{\\sqrt{28}}=\\sqrt{\\frac{21}{28}}=\\sqrt{\\frac{3}{4}}$.",
+          "The 4 in the denominator is $2^2$, so $\\sqrt{\\frac{3}{4}}=\\frac{\\sqrt{3}}{\\sqrt{4}}=\\frac{\\sqrt{3}}{2}$.",
+          "There is no square root in the denominator, so this is the answer."
+        ],
+        "answer": "$\\frac{\\sqrt{3}}{2}$ (about 0.866)"
+      }
+    ],
+    "summary": [
+      "When there is $\\sqrt{a}$ ($a>0$) in the denominator, multiply the numerator and the denominator by $\\sqrt{a}$ to make the denominator $a$. The value does not change, and it is fine if a square root remains in the numerator.",
+      "Simplify the square root in the denominator first to get the form $k\\sqrt{a}$, and multiply by just $\\sqrt{a}$. At the end, reduce the numbers outside the square roots.",
+      "Rationalizing makes it easier to calculate approximate values, add and subtract, and compare sizes. $\\sqrt{a}$ is not $a$, so you must not simply cancel $\\sqrt{a}$ in the denominator against a number in the numerator."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sqrt/double-radical": {
+    "hook": {
+      "title": "A calculator gives $\\sqrt{4+2\\sqrt{3}}$ as 2.732…. What is this number really?",
+      "lead": [
+        "Since $\\sqrt{3}\\approx1.732$, $4+2\\sqrt{3}\\approx7.464$, and its square root is about 2.732. Look closely, and 2.732 looks like $1+1.732$, that is, $\\sqrt{3}+1$. In fact, $(\\sqrt{3}+1)^2=3+2\\sqrt{3}+1=4+2\\sqrt{3}$, so $\\sqrt{4+2\\sqrt{3}}=\\sqrt{3}+1$.",
+        "An expression with a square root inside another square root is called a nested radical (a double radical). On this page, we look at how to denest a nested radical by running the expansion formula backward, which way to subtract in the minus case, what to do when the inner coefficient is not 2, and how to tell when it cannot be denested."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Look for a number that squares back to what is inside the square root",
+        "paragraphs": [
+          "When $a\\ge0$ and $b\\ge0$, expanding $(\\sqrt{a}+\\sqrt{b})^2$ gives $a+2\\sqrt{a}\\sqrt{b}+b=(a+b)+2\\sqrt{ab}$. Inside the square root, you get \"the sum of two numbers\" next to \"twice the square root of their product.\"",
+          "Running this backward, $\\sqrt{(a+b)+2\\sqrt{ab}}$ is $\\sqrt{(\\sqrt{a}+\\sqrt{b})^2}$, and since $\\sqrt{a}+\\sqrt{b}$ is 0 or greater, the outer square root can simply be removed. The $4+2\\sqrt{3}$ at the start is the case $a=3$, $b=1$ ($\\sqrt{1}=1$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is the expansion of $(\\sqrt{6}+1)^2$?",
+          "choices": [
+            "$7+\\sqrt{6}$",
+            "$7+2\\sqrt{6}$",
+            "$6+2\\sqrt{6}$"
+          ],
+          "answer": "$7+2\\sqrt{6}$",
+          "why": "$(\\sqrt{6})^2+2\\times\\sqrt{6}\\times1+1^2=6+2\\sqrt{6}+1=7+2\\sqrt{6}$. Do not forget the 2 in the middle term or the $1^2$ at the end."
+        }
+      },
+      {
+        "heading": "Find the two numbers from their sum and product",
+        "paragraphs": [
+          "To denest $\\sqrt{p+2\\sqrt{q}}$, look for two positive numbers $a$ and $b$ whose sum is $p$ and whose product is $q$. For $\\sqrt{11+2\\sqrt{30}}$, the two numbers with sum 11 and product 30 are 6 and 5, so $\\sqrt{11+2\\sqrt{30}}=\\sqrt{6}+\\sqrt{5}$.",
+          "Once you find them, check by squaring. $(\\sqrt{6}+\\sqrt{5})^2=6+2\\sqrt{30}+5=11+2\\sqrt{30}$, which is indeed what was inside the original square root. It is easier to find them if you first list the factor pairs of the product (for 30: $1\\times30$, $2\\times15$, $3\\times10$, $5\\times6$) and pick the one with the right sum."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{6+2\\sqrt{8}}$ denested?",
+          "choices": [
+            "$\\sqrt{6}+\\sqrt{8}$",
+            "$\\sqrt{3}+\\sqrt{3}$",
+            "$2+\\sqrt{2}$"
+          ],
+          "answer": "$2+\\sqrt{2}$",
+          "why": "The two numbers with sum 6 and product 8 are 4 and 2, so it is $\\sqrt{4}+\\sqrt{2}=2+\\sqrt{2}$. Rewrite $\\sqrt{4}$ as 2."
+        }
+      },
+      {
+        "heading": "For subtraction, subtract the smaller from the larger",
+        "paragraphs": [
+          "When $a\\ge0$ and $b\\ge0$, $(\\sqrt{a}-\\sqrt{b})^2=(a+b)-2\\sqrt{ab}$, so the minus form can be denested the same way. For $\\sqrt{11-2\\sqrt{30}}$, use 6 and 5, whose sum is 11 and product is 30.",
+          "However, $(\\sqrt{5}-\\sqrt{6})^2$ is also $11-2\\sqrt{30}$. The value of a square root is 0 or greater, so the answer is the positive one, $\\sqrt{6}-\\sqrt{5}$. $\\sqrt{5}-\\sqrt{6}$ is negative, so it cannot be the value of the square root."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{13-2\\sqrt{42}}$ denested?",
+          "choices": [
+            "$\\sqrt{6}-\\sqrt{7}$",
+            "$\\sqrt{7}-\\sqrt{6}$",
+            "$\\sqrt{13}-\\sqrt{42}$"
+          ],
+          "answer": "$\\sqrt{7}-\\sqrt{6}$",
+          "why": "The two numbers with sum 13 and product 42 are 7 and 6. Subtract from the larger to get $\\sqrt{7}-\\sqrt{6}$. $\\sqrt{6}-\\sqrt{7}$ is negative, so it is wrong."
+        }
+      },
+      {
+        "heading": "When the inner coefficient is not 2, make a 2",
+        "paragraphs": [
+          "When the number in front of the inner square root is not 2, as in $\\sqrt{8+4\\sqrt{3}}$, rewrite it with a coefficient of 2: $4\\sqrt{3}=2\\times2\\sqrt{3}=2\\sqrt{12}$. The key is to move the remaining $2\\sqrt{3}$ inside the square root as $\\sqrt{12}$.",
+          "$\\sqrt{8+2\\sqrt{12}}$ uses 6 and 2, whose sum is 8 and product is 12, to give $\\sqrt{6}+\\sqrt{2}$. In the same way, for $\\sqrt{11+6\\sqrt{2}}$, $6\\sqrt{2}=2\\sqrt{18}$, and 9 and 2, with sum 11 and product 18, give $\\sqrt{9}+\\sqrt{2}=3+\\sqrt{2}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{9-4\\sqrt{5}}$ denested?",
+          "choices": [
+            "$\\sqrt{5}-2$",
+            "$2-\\sqrt{5}$",
+            "$\\sqrt{5}+2$"
+          ],
+          "answer": "$\\sqrt{5}-2$",
+          "why": "Rewriting $4\\sqrt{5}=2\\sqrt{20}$, the two numbers with sum 9 and product 20 are 5 and 4. Subtract from the larger to get $\\sqrt{5}-\\sqrt{4}=\\sqrt{5}-2$ (positive, since $\\sqrt{5}\\approx2.236$)."
+        }
+      },
+      {
+        "heading": "When the inner coefficient is 1, make a 2 using the denominator",
+        "paragraphs": [
+          "In $\\sqrt{2+\\sqrt{3}}$, the number in front of the inner square root is 1, so as it is, it does not have the form $2\\sqrt{\\quad}$. Multiply the numerator and the denominator inside the square root by 2 to get $\\sqrt{2+\\sqrt{3}}=\\sqrt{\\frac{4+2\\sqrt{3}}{2}}$.",
+          "The numerator $4+2\\sqrt{3}$ is the expression from the start, and $\\sqrt{4+2\\sqrt{3}}=\\sqrt{3}+1$. So $\\sqrt{2+\\sqrt{3}}=\\frac{\\sqrt{3}+1}{\\sqrt{2}}$, and rationalizing the denominator gives $\\frac{\\sqrt{6}+\\sqrt{2}}{2}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is $\\sqrt{3-\\sqrt{5}}$ denested?",
+          "choices": [
+            "$\\frac{\\sqrt{10}-\\sqrt{2}}{2}$",
+            "$\\frac{\\sqrt{10}+\\sqrt{2}}{2}$",
+            "$\\frac{\\sqrt{5}-1}{2}$"
+          ],
+          "answer": "$\\frac{\\sqrt{10}-\\sqrt{2}}{2}$",
+          "why": "$\\sqrt{3-\\sqrt{5}}=\\sqrt{\\frac{6-2\\sqrt{5}}{2}}$, and 5 and 1, with sum 6 and product 5, make the numerator $\\sqrt{5}-1$. Rationalizing $\\frac{\\sqrt{5}-1}{\\sqrt{2}}$ gives $\\frac{\\sqrt{10}-\\sqrt{2}}{2}$. $\\frac{\\sqrt{10}+\\sqrt{2}}{2}$ is the answer for the plus form, $\\sqrt{3+\\sqrt{5}}$."
+        }
+      },
+      {
+        "heading": "After denesting, find the integer part",
+        "paragraphs": [
+          "As a nested radical, the size of the number is hard to see, but once you denest it, you can estimate it right away. $\\sqrt{6+2\\sqrt{5}}$ is $\\sqrt{5}+1$, from 5 and 1, with sum 6 and product 5. Since $2<\\sqrt{5}<3$, $3<\\sqrt{5}+1<4$.",
+          "The greatest integer not exceeding a number like this is called its integer part, and what is left after subtracting the integer part from the original number is called its fractional part. The integer part of $\\sqrt{5}+1$ is 3, and the fractional part is $(\\sqrt{5}+1)-3=\\sqrt{5}-2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the integer part of $\\sqrt{11+4\\sqrt{7}}$? Answer with a number.",
+          "choices": null,
+          "answer": "4",
+          "why": "$4\\sqrt{7}=2\\sqrt{28}$, and the two numbers with sum 11 and product 28 are 7 and 4, so it is $\\sqrt{7}+2$. From $2<\\sqrt{7}<3$, $4<\\sqrt{7}+2<5$, so the integer part is 4."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Nested radicals",
+        "fold": null,
+        "paragraphs": [
+          "An \"expression with a square root inside another square root,\" as described earlier, is called a nested radical. Rewriting $\\sqrt{p+2\\sqrt{q}}$ or $\\sqrt{p-2\\sqrt{q}}$ as a sum or difference of square roots, such as $\\sqrt{a}+\\sqrt{b}$ or $\\sqrt{a}-\\sqrt{b}$, is called denesting the radical."
+        ],
+        "formulas": [
+          "\\sqrt{4+2\\sqrt{3}}=\\sqrt{3}+1\\approx2.732"
+        ],
+        "after": [
+          "Once denested, the value is easier to estimate, and you can add or subtract it with other square roots and rationalize denominators."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formulas for denesting",
+        "fold": null,
+        "paragraphs": [
+          "The \"sum and product\" and \"from the larger\" from earlier are, precisely, the following formulas."
+        ],
+        "formulas": [
+          "\\sqrt{(a+b)+2\\sqrt{ab}}=\\sqrt{a}+\\sqrt{b}\\qquad(a\\ge0,\\ b\\ge0)",
+          "\\sqrt{(a+b)-2\\sqrt{ab}}=\\sqrt{a}-\\sqrt{b}\\qquad(a\\ge b\\ge0)"
+        ],
+        "after": [
+          "Derivation: $(\\sqrt{a}\\pm\\sqrt{b})^2=a\\pm2\\sqrt{ab}+b$. For a real number $x$, $\\sqrt{x^2}=|x|$, so $\\sqrt{(a+b)-2\\sqrt{ab}}=|\\sqrt{a}-\\sqrt{b}|$, which can be written $\\sqrt{a}-\\sqrt{b}$ only when $a\\ge b$. For the $+$ case, $\\sqrt{a}+\\sqrt{b}\\ge0$, so the absolute value bars can always be removed.",
+          "Common mistake: do not write $\\sqrt{11+2\\sqrt{30}}$ as $\\sqrt{11}+\\sqrt{30}$. Do not just split the 11 and 30 inside the square root; use 6 and 5, whose sum is 11 and product is 30. $(\\sqrt{11}+\\sqrt{30})^2=41+2\\sqrt{330}$, which does not get you back to the original.",
+          "Common mistake: do not write $\\sqrt{15-2\\sqrt{56}}$ as $\\sqrt{7}-\\sqrt{8}$. Use 8 and 7, whose sum is 15 and product is 56, and subtract from the larger: $\\sqrt{8}-\\sqrt{7}=2\\sqrt{2}-\\sqrt{7}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the two numbers, and when you cannot denest",
+        "fold": null,
+        "paragraphs": [
+          "The \"two numbers with sum $p$ and product $q$\" from earlier are the two solutions of the quadratic equation $t^2-pt+q=0$. That is because $(t-a)(t-b)=t^2-(a+b)t+ab$."
+        ],
+        "formulas": [
+          "t^2-pt+q=0\\quad\\Longleftrightarrow\\quad t=\\frac{p\\pm\\sqrt{p^2-4q}}{2}"
+        ],
+        "after": [
+          "$a$ and $b$ are rational exactly when $p^2-4q$ is the square of a rational number. For $\\sqrt{11+2\\sqrt{30}}$, $p^2-4q=121-120=1=1^2$, and $t=\\frac{11\\pm1}{2}$ gives 6 and 5.",
+          "For $\\sqrt{5+2\\sqrt{3}}$, $p^2-4q=25-12=13$ is not the square of a rational number, so there are no rational numbers with sum 5 and product 3. In this case, it cannot be denested into the form $\\sqrt{a}+\\sqrt{b}$ with rational $a$ and $b$, so leave it as it is.",
+          "When $p^2-4q<0$, there are no real numbers at all with sum $p$ and product $q$. For example, $\\sqrt{3+2\\sqrt{5}}$ has $9-20<0$, so it cannot be denested."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rewriting to fix the inner coefficient",
+        "fold": null,
+        "paragraphs": [
+          "The $4\\sqrt{3}=2\\sqrt{12}$ and $\\sqrt{2+\\sqrt{3}}=\\sqrt{\\frac{4+2\\sqrt{3}}{2}}$ from earlier are, precisely, the following two rewrites."
+        ],
+        "formulas": [
+          "k\\sqrt{c}=2\\sqrt{\\frac{k^2c}{4}}\\qquad(k>0,\\ c>0)",
+          "\\sqrt{p+\\sqrt{q}}=\\sqrt{\\frac{2p+2\\sqrt{q}}{2}}=\\frac{\\sqrt{2p+2\\sqrt{q}}}{\\sqrt{2}}\\qquad(p>0,\\ q>0)"
+        ],
+        "after": [
+          "The first makes the inner coefficient 2; if $k$ is even, the number inside the square root stays an integer ($6\\sqrt{2}=2\\sqrt{18}$).",
+          "The second is used when the inner coefficient is 1 or odd. Multiplying the numerator and the denominator inside the square root by 2 makes the inner coefficient in the numerator even. After denesting, rationalize the $\\sqrt{2}$ in the denominator.",
+          "When the coefficient is 1, you can also look for the two numbers with the given sum and product among fractions. Seeing $\\sqrt{2+\\sqrt{3}}=\\sqrt{2+2\\sqrt{\\frac{3}{4}}}$, the two numbers with sum 2 and product $\\frac{3}{4}$ are $\\frac{3}{2}$ and $\\frac{1}{2}$, and $\\sqrt{\\frac{3}{2}}+\\sqrt{\\frac{1}{2}}=\\frac{\\sqrt{6}}{2}+\\frac{\\sqrt{2}}{2}$, the same answer.",
+          "Common mistake: for $\\sqrt{8+4\\sqrt{3}}$, do not look for two numbers with sum 8 and product 3. First rewrite the inner part as $2\\sqrt{12}$, then look for two numbers with product 12 (6 and 2)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Checking after denesting",
+        "fold": null,
+        "paragraphs": [
+          "The \"check by squaring\" from earlier should be done every time you get an answer. Check that squaring gets you back to what was inside the original square root, and that the answer is 0 or greater (the direction of the subtraction)."
+        ],
+        "formulas": [
+          "(\\sqrt{6}+\\sqrt{2})^2=6+2\\sqrt{12}+2=8+4\\sqrt{3}"
+        ],
+        "after": [
+          "You can also check with approximate values. $\\sqrt{8+4\\sqrt{3}}\\approx\\sqrt{14.928}\\approx3.864$ and $\\sqrt{6}+\\sqrt{2}\\approx2.449+1.414=3.863$, which nearly match.",
+          "Common mistake: squaring alone does not catch a mistake in the direction of the subtraction, because $(2-\\sqrt{5})^2$ is also $9-4\\sqrt{5}$. $2-\\sqrt{5}\\approx-0.236$ is negative, so it cannot be the value of $\\sqrt{9-4\\sqrt{5}}$; the correct answer is $\\sqrt{5}-2\\approx0.236$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Integer part and fractional part",
+        "fold": null,
+        "paragraphs": [
+          "The \"integer part\" from earlier is, for a real number $x$, the integer $n$ satisfying $n\\le x<n+1$. The fractional part is $x-n$, which is at least $0$ and less than $1$."
+        ],
+        "formulas": [
+          "n\\le x<n+1\\quad\\Longrightarrow\\quad(\\text{integer part})=n,\\quad(\\text{fractional part})=x-n"
+        ],
+        "after": [
+          "For a nested radical, first denest it into the form $\\sqrt{a}+\\sqrt{b}$, then trap each square root between integers. $\\sqrt{7+4\\sqrt{3}}=\\sqrt{7+2\\sqrt{12}}=2+\\sqrt{3}$, and from $1<\\sqrt{3}<2$, $3<2+\\sqrt{3}<4$. The integer part is 3, and the fractional part is $\\sqrt{3}-1$.",
+          "Common mistake: do not give the fractional part as a decimal such as \"0.732…\". Write it as an exact value using a square root, such as $\\sqrt{3}-1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Nested radicals with variables",
+        "fold": "advanced",
+        "paragraphs": [
+          "When there are variables, you can denest with the same idea. However, in the minus form, the answer depends on which number is larger, so you need to split into cases. Here we assume $x\\ge1$."
+        ],
+        "formulas": [
+          "\\sqrt{x+2\\sqrt{x-1}}=\\sqrt{x-1}+1",
+          "\\sqrt{x-2\\sqrt{x-1}}=|\\sqrt{x-1}-1|=\\begin{cases}\\sqrt{x-1}-1&(x\\ge2)\\\\ 1-\\sqrt{x-1}&(1\\le x<2)\\end{cases}"
+        ],
+        "after": [
+          "Both use $x-1$ and 1, the two numbers with sum $x$ and product $x-1$. Which of $x-1$ and 1 is larger switches at $x=2$, so in the minus form we split into $x\\ge2$ and $1\\le x<2$. For $x=5$, $\\sqrt{5-2\\sqrt{4}}=\\sqrt{1}=1$, which matches $\\sqrt{4}-1=1$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Denest $\\sqrt{12+2\\sqrt{35}}$.",
+        "steps": [
+          "Look for two numbers with sum 12 and product 35. Splitting 35 into a product of two numbers gives $1\\times35$ and $5\\times7$; the pair with sum 12 is 7 and 5.",
+          "$\\sqrt{12+2\\sqrt{35}}=\\sqrt{(\\sqrt{7}+\\sqrt{5})^2}=\\sqrt{7}+\\sqrt{5}$.",
+          "Check: $(\\sqrt{7}+\\sqrt{5})^2=7+2\\sqrt{35}+5=12+2\\sqrt{35}$."
+        ],
+        "answer": "$\\sqrt{7}+\\sqrt{5}$ (about 4.882)"
+      },
+      {
+        "prompt": "Denest $\\sqrt{7-4\\sqrt{3}}$.",
+        "steps": [
+          "Make the inner coefficient 2: $4\\sqrt{3}=2\\sqrt{12}$, so it is $\\sqrt{7-2\\sqrt{12}}$.",
+          "The two numbers with sum 7 and product 12 are 4 and 3.",
+          "It is a subtraction, so subtract from the larger: $\\sqrt{4}-\\sqrt{3}=2-\\sqrt{3}$.",
+          "Check: $2-\\sqrt{3}\\approx0.268$ is positive, and $(2-\\sqrt{3})^2=4-4\\sqrt{3}+3=7-4\\sqrt{3}$."
+        ],
+        "answer": "$2-\\sqrt{3}$ (about 0.268)"
+      },
+      {
+        "prompt": "Denest $\\sqrt{4+\\sqrt{7}}$.",
+        "steps": [
+          "The inner coefficient is 1, so multiply the numerator and the denominator inside the square root by 2: $\\sqrt{4+\\sqrt{7}}=\\sqrt{\\frac{8+2\\sqrt{7}}{2}}=\\frac{\\sqrt{8+2\\sqrt{7}}}{\\sqrt{2}}$.",
+          "The two numbers with sum 8 and product 7 are 7 and 1, so $\\sqrt{8+2\\sqrt{7}}=\\sqrt{7}+1$.",
+          "Multiply the numerator and the denominator of $\\frac{\\sqrt{7}+1}{\\sqrt{2}}$ by $\\sqrt{2}$ to get $\\frac{\\sqrt{14}+\\sqrt{2}}{2}$."
+        ],
+        "answer": "$\\frac{\\sqrt{14}+\\sqrt{2}}{2}$ (about 2.578)"
+      }
+    ],
+    "summary": [
+      "$\\sqrt{(a+b)+2\\sqrt{ab}}=\\sqrt{a}+\\sqrt{b}$ ($a\\ge0$, $b\\ge0$). Put what is inside the square root in the form $p+2\\sqrt{q}$, and look for two numbers with sum $p$ and product $q$.",
+      "In the minus form, the value of a square root is 0 or greater, so subtract from the larger: $\\sqrt{(a+b)-2\\sqrt{ab}}=\\sqrt{a}-\\sqrt{b}$ ($a\\ge b\\ge0$).",
+      "If the inner coefficient is not 2, rewrite it as $k\\sqrt{c}=2\\sqrt{\\frac{k^2c}{4}}$, or multiply the numerator and the denominator inside the square root by 2. If no rational pair with the right sum and product can be found, the radical cannot be denested."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

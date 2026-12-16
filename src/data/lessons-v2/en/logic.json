@@ -1,0 +1,741 @@
+{
+  "logic/negation": {
+    "hook": {
+      "title": "\"Everyone agreed\" is false. So did \"everyone disagree\"?",
+      "lead": [
+        "To say that \"the whole class agreed\" is false, you don't need everyone to disagree. It's enough if even one person didn't agree. A negated sentence means something completely different depending on how you change the \"everyone,\" \"and,\" and \"or\" of the original.",
+        "When \"If it rains, the game is canceled\" is true, \"If the game isn't canceled, it didn't rain\" is also true. On the other hand, \"If the game was canceled, it rained\" doesn't follow (it might be canceled for another reason). We'll organize, in the language of mathematics, how to negate a condition correctly (negation) and a rewording that always keeps truth (the contrapositive)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A proposition is a sentence that is definitely true or false",
+        "paragraphs": [
+          "A sentence or expression that is clearly either correct or not, like \"Multiples of 4 are multiples of 2,\" is called a proposition. When it's correct we say it is true, and when it isn't we say it is false.",
+          "\"If $x^2=1$, then $x=1$\" is false, because $x=-1$ satisfies $x^2=1$ but is not $x=1$. An example that satisfies the hypothesis but not the conclusion is called a counterexample, and one is enough to show the proposition is false."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is a counterexample showing that the proposition \"If $x^2>1$, then $x>1$\" is false?",
+          "choices": [
+            "$x=2$",
+            "$x=-2$",
+            "$x=0$"
+          ],
+          "answer": "$x=-2$",
+          "why": "$x=-2$ satisfies $x^2=4>1$, but it is not $x>1$. $x=0$ doesn't satisfy the hypothesis $x^2>1$, so it isn't a counterexample."
+        }
+      },
+      {
+        "heading": "The negation of a condition is the range where the condition fails",
+        "paragraphs": [
+          "A sentence containing $x$, like \"$x>3$,\" is called a condition. For a condition $p$, \"not $p$\" is called the negation of $p$ and is written $\\overline{p}$.",
+          "For a real number $x$, the negation of \"$x>3$\" is \"$x\\le3$.\" Exactly 3 doesn't satisfy \"$x>3$,\" so it belongs to the negation. It's not just that the inequality sign flips; which side gets the equality also switches."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For an integer $x$, what is the largest integer satisfying the negation of the condition \"$x\\ge5$\"?",
+          "choices": null,
+          "answer": "4",
+          "why": "The negation is \"$x<5$,\" so the largest integer is 4. 5 belongs to the original condition."
+        }
+      },
+      {
+        "heading": "The negation of \"and\" is \"or,\" and the negation of \"or\" is \"and\"",
+        "paragraphs": [
+          "\"$x=1$ and $y=2$\" fails when $x\\neq1$, when $y\\neq2$, or when both happen. So its negation is \"$x\\neq1$ or $y\\neq2$.\"",
+          "Conversely, for integers $m,\\ n$, the negation of \"$m$ or $n$ is even\" (at least one is even) is \"neither $m$ nor $n$ is even,\" that is, \"$m$ is odd and $n$ is odd.\" Taking a negation swaps \"and\" and \"or.\" It's the same mechanism as De Morgan's laws for sets. \"And\" is sometimes written $\\land$ and \"or\" $\\lor$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the negation of the condition \"$x=1$ and $y=2$\"?",
+          "choices": [
+            "$x\\neq1$ and $y\\neq2$",
+            "$x\\neq1$ or $y\\neq2$",
+            "$x=1$ or $y=2$"
+          ],
+          "answer": "$x\\neq1$ or $y\\neq2$",
+          "why": "Cases where only one part fails (for example, $x=1,\\ y=5$) also belong to the negation, so it's \"or.\""
+        }
+      },
+      {
+        "heading": "The negation of \"all\" is \"some ... not\"",
+        "paragraphs": [
+          "\"For every real number $x$, $x^2>0$\" is false, because at $x=0$, $x^2=0$. The negation of this proposition is \"For some real number $x$, $x^2\\le0$,\" and that one is true.",
+          "The negation of \"for every ..., $p$\" is \"for some ..., not $p$.\" It's the same as how the negation of \"everyone agreed\" from the opening is \"at least one person didn't agree.\" Conversely, the negation of \"for some ..., $p$\" is \"for every ..., not $p$.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the negation of the proposition \"For every natural number $n$, $n^2\\ge n$\"?",
+          "choices": [
+            "For some natural number $n$, $n^2<n$",
+            "For every natural number $n$, $n^2<n$",
+            "For some natural number $n$, $n^2\\ge n$"
+          ],
+          "answer": "For some natural number $n$, $n^2<n$",
+          "why": "Change \"every\" to \"some,\" and negate $n^2\\ge n$ to get $n^2<n$. The original proposition is true, so its negation is false."
+        }
+      },
+      {
+        "heading": "Converse, inverse, and contrapositive",
+        "paragraphs": [
+          "The proposition \"if $p$, then $q$\" is written $p\\Rightarrow q$. $q\\Rightarrow p$ is called the converse, $\\overline{p}\\Rightarrow\\overline{q}$ the inverse, and $\\overline{q}\\Rightarrow\\overline{p}$ the contrapositive.",
+          "\"If $x=2$, then $x^2=4$\" is true. The converse \"If $x^2=4$, then $x=2$\" and the inverse \"If $x\\neq2$, then $x^2\\neq4$\" are both false, with $x=-2$ as a counterexample. The contrapositive \"If $x^2\\neq4$, then $x\\neq2$\" is true, so it has the same truth value as the original proposition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the contrapositive of the proposition $p\\Rightarrow q$?",
+          "choices": [
+            "$q\\Rightarrow p$",
+            "$\\overline{p}\\Rightarrow\\overline{q}$",
+            "$\\overline{q}\\Rightarrow\\overline{p}$"
+          ],
+          "answer": "$\\overline{q}\\Rightarrow\\overline{p}$",
+          "why": "The contrapositive puts the negated conclusion first and the negated hypothesis second. $q\\Rightarrow p$ is the converse, and $\\overline{p}\\Rightarrow\\overline{q}$ is the inverse."
+        }
+      },
+      {
+        "heading": "When it's hard to prove directly, prove the contrapositive",
+        "paragraphs": [
+          "A proposition and its contrapositive always have the same truth value. So when the original proposition is hard to prove directly, proving the contrapositive proves it.",
+          "\"For an integer $n$, if $n^2$ is even, then $n$ is even\" is hard to prove directly because it goes from $n^2$ to $n$. The contrapositive \"If $n$ is odd, then $n^2$ is odd\" can be proved just by setting $n=2k+1$ ($k$ an integer) and computing $n^2=2(2k^2+2k)+1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To prove \"For an integer $n$, if $n^2$ is odd, then $n$ is odd\" by its contrapositive, what do you assume first?",
+          "choices": [
+            "$n$ is even",
+            "$n^2$ is even",
+            "$n$ is odd"
+          ],
+          "answer": "$n$ is even",
+          "why": "The contrapositive is \"If $n$ is even, then $n^2$ is even.\" So assume $n$ is even ($n=2k$) and derive that $n^2=4k^2$ is even."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Propositions, conditions, and truth sets",
+        "fold": null,
+        "paragraphs": [
+          "\"A sentence that is definitely true or false\" from before is, precisely, as follows. A sentence or expression whose truth or falsity is determined is called a proposition. A sentence or expression containing a variable $x$ whose truth is determined once the value of $x$ is fixed is called a condition on $x$.",
+          "The set $P$ of all elements of the universal set $U$ that satisfy the condition $p$ is called the truth set of $p$. The proposition $p\\Rightarrow q$ being true is the same as $P\\subset Q$ holding for the truth sets."
+        ],
+        "formulas": [
+          "p\\Rightarrow q\\ \\text{is true}\\iff P\\subset Q"
+        ],
+        "after": [
+          "To show that $p\\Rightarrow q$ is false, give one element that is in $P$ but not in $Q$, that is, a counterexample. A value that doesn't satisfy the hypothesis $p$ is not a counterexample.",
+          "For propositions involving conditions, decide what range the variable moves over (all real numbers, integers, and so on). The same sentence can be true or false depending on the range."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Negating a condition",
+        "fold": null,
+        "paragraphs": [
+          "\"The range where the condition fails\" from before is as follows. The truth set of the negation $\\overline{p}$ of a condition $p$ (also written $\\neg p$) is the complement $\\overline{P}$ of $P$. Negating a negation returns the original: $\\overline{\\overline{p}}$ is the same as $p$."
+        ],
+        "formulas": [
+          "\\text{the negation of}\\ x>a\\ \\text{is}\\ x\\le a,\\qquad \\text{the negation of}\\ x\\ge a\\ \\text{is}\\ x<a,\\qquad \\text{the negation of}\\ x=a\\ \\text{is}\\ x\\neq a"
+        ],
+        "after": [
+          "Common mistake: if you take the negation of \"$x>3$\" to be \"$x<3$,\" exactly 3 belongs to neither. A condition together with its negation should cover all the possible values of the variable (here, all real numbers) with no gaps and no overlap.",
+          "When working with integers, the negation of \"$n$ is even\" is \"$n$ is odd.\" For real numbers, even and odd aren't defined, so specifying the range matters."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Negating \"and\" and \"or\" (De Morgan's laws)",
+        "fold": null,
+        "paragraphs": [
+          "The swapping of \"and\" and \"or\" from before is the following pair of laws. In terms of truth sets, they correspond to De Morgan's laws for sets, $\\overline{P\\cap Q}=\\overline{P}\\cup\\overline{Q}$ and $\\overline{P\\cup Q}=\\overline{P}\\cap\\overline{Q}$. \"And\" is sometimes written $\\land$ and \"or\" $\\lor$."
+        ],
+        "formulas": [
+          "\\overline{p\\ \\text{and}\\ q}\\iff\\overline{p}\\ \\text{or}\\ \\overline{q},\\qquad \\overline{p\\ \\text{or}\\ q}\\iff\\overline{p}\\ \\text{and}\\ \\overline{q}"
+        ],
+        "after": [
+          "The interval condition $-3\\le x<4$ means \"$x\\ge-3$ and $x<4$,\" so its negation is \"$x<-3$ or $x\\ge4$.\" On the number line, it's the two parts outside the original interval put together.",
+          "The negation of the condition \"$x\\le0$ or $x>3$\" is \"$x>0$ and $x\\le3$,\" that is, $0<x\\le3$. The negation of a range split into two parts is the single range in the gap between them.",
+          "Common mistake: don't just negate each part of an \"and\" condition and leave it as \"and.\" If you take the negation of \"$x\\ge-3$ and $x<4$\" to be \"$x<-3$ and $x\\ge4$,\" you get a condition that no $x$ satisfies."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Negating \"all\" and \"some\"",
+        "fold": null,
+        "paragraphs": [
+          "The negation of \"all\" from before is as follows. The negation of \"for every $x$, $p(x)$\" is \"for some $x$, $\\overline{p(x)}$,\" and the negation of \"for some $x$, $p(x)$\" is \"for every $x$, $\\overline{p(x)}$.\""
+        ],
+        "formulas": [
+          "\\overline{\\text{for every}\\ x,\\ p(x)}\\iff\\text{for some}\\ x,\\ \\overline{p(x)}",
+          "\\overline{\\text{for some}\\ x,\\ p(x)}\\iff\\text{for every}\\ x,\\ \\overline{p(x)}"
+        ],
+        "after": [
+          "To show that \"for every $x$, $p(x)$\" is false, it's enough to give one $x$ (a counterexample) for which $p(x)$ fails. This is the same as showing that the negation, \"for some $x$, $\\overline{p(x)}$,\" is true.",
+          "Common mistake: don't take the negation of \"for every $x$, $x^2>0$\" to be \"for every $x$, $x^2\\le0$.\" That one is false because it fails at $x=1$, while the correct negation, \"for some $x$, $x^2\\le0$,\" is true because it holds at $x=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Converse, inverse, contrapositive, and truth",
+        "fold": null,
+        "paragraphs": [
+          "The three rewordings from before are defined for a proposition $p\\Rightarrow q$ as follows. The contrapositive $\\overline{q}\\Rightarrow\\overline{p}$ always has the same truth value as the original proposition, because for truth sets, $P\\subset Q$ and $\\overline{Q}\\subset\\overline{P}$ mean the same thing."
+        ],
+        "formulas": [
+          "\\text{converse}:\\ q\\Rightarrow p,\\qquad \\text{inverse}:\\ \\overline{p}\\Rightarrow\\overline{q},\\qquad \\text{contrapositive}:\\ \\overline{q}\\Rightarrow\\overline{p}",
+          "(p\\Rightarrow q)\\ \\text{and}\\ (\\overline{q}\\Rightarrow\\overline{p})\\ \\text{have the same truth value}"
+        ],
+        "after": [
+          "The inverse is the contrapositive of the converse, so the converse and the inverse also have the same truth value. On the other hand, even if the original proposition is true, the converse (and the inverse) may be either true or false.",
+          "When the hypothesis is joined by \"and,\" negate the whole hypothesis and then put it second in the contrapositive. The contrapositive of \"If $x\\ge1$ and $y\\ge1$, then $xy\\ge1$\" is \"If $xy<1$, then $x<1$ or $y<1$.\"",
+          "Common mistake: don't take the contrapositive of \"$p\\Rightarrow q$\" to be \"$q\\Rightarrow p$.\" That's the converse, and its truth value need not match. For the contrapositive, swap them and negate both."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof using the contrapositive",
+        "fold": null,
+        "paragraphs": [
+          "In the method \"prove the contrapositive\" from before, you (1) write the contrapositive $\\overline{q}\\Rightarrow\\overline{p}$, (2) assume $\\overline{q}$ and derive $\\overline{p}$, and (3) conclude that since the contrapositive is true, the original proposition is true as well. It is especially effective when the conclusion $q$ has a form like \"not ...\" or \"at least one of ....\""
+        ],
+        "formulas": [
+          "n=2k+1\\ \\Longrightarrow\\ n^2=4k^2+4k+1=2(2k^2+2k)+1\\quad(k\\ \\text{is an integer})"
+        ],
+        "after": [
+          "This is the proof of \"If $n$ is odd, then $n^2$ is odd\" from before. $2k^2+2k$ is an integer, so $n^2$ is \"a multiple of 2 plus 1,\" which is odd. This also proves \"If $n^2$ is even, then $n$ is even.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof by contradiction",
+        "fold": "advanced",
+        "paragraphs": [
+          "Alongside the contrapositive, another indirect proof is proof by contradiction. Assume the proposition you want to prove is false, derive a contradiction, and conclude the proposition is true. \"$\\sqrt2$ is irrational\" is a classic example proved by contradiction."
+        ],
+        "after": [
+          "Assume $\\sqrt2$ is rational and write $\\sqrt2=\\frac{m}{n}$ ($m,\\ n$ relatively prime natural numbers). Then $m^2=2n^2$, so $m^2$ is even. By what we proved with the contrapositive, $m$ is even; setting $m=2k$ gives $n^2=2k^2$, so $n$ is even too. This contradicts $m,\\ n$ being relatively prime, so $\\sqrt2$ is irrational."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For real numbers $x,\\ y$, find the negation of the condition \"$x\\ge0$ and $y\\ge0$.\" Also, say which part of the coordinate plane it corresponds to.",
+        "steps": [
+          "The condition has the form \"$p$ and $q$,\" where $p$ is $x\\ge0$ and $q$ is $y\\ge0$. Its negation is \"$\\overline{p}$ or $\\overline{q}$.\"",
+          "The negation of $x\\ge0$ is $x<0$, and the negation of $y\\ge0$ is $y<0$.",
+          "The original condition is the first quadrant together with the positive parts of the $x$-axis and $y$-axis and the origin. The negation is all other points."
+        ],
+        "answer": "\"$x<0$ or $y<0$.\" It is the coordinate plane with the part where $x\\ge0$ and $y\\ge0$ (the first quadrant, the positive parts of the axes, and the origin) removed."
+      },
+      {
+        "prompt": "For real numbers $x,\\ y$, write the contrapositive of the proposition \"If $x+y>2$, then $x>1$ or $y>1$,\" and determine whether it is true.",
+        "steps": [
+          "The negation of the conclusion \"$x>1$ or $y>1$\" is \"$x\\le1$ and $y\\le1$,\" and the negation of the hypothesis $x+y>2$ is $x+y\\le2$.",
+          "The contrapositive is \"If $x\\le1$ and $y\\le1$, then $x+y\\le2$.\"",
+          "Adding $x\\le1$ and $y\\le1$ side by side gives $x+y\\le2$, so the contrapositive is true.",
+          "The contrapositive is true, so the original proposition is true as well."
+        ],
+        "answer": "The contrapositive is \"If $x\\le1$ and $y\\le1$, then $x+y\\le2$,\" which is true. The original proposition is also true."
+      },
+      {
+        "prompt": "For integers $m,\\ n$, use the contrapositive to prove \"If $mn$ is odd, then $m$ and $n$ are both odd.\"",
+        "steps": [
+          "The conclusion \"both $m$ and $n$ are odd\" means \"$m$ is odd and $n$ is odd,\" so its negation is \"$m$ is even or $n$ is even.\" The contrapositive is \"If $m$ or $n$ is even, then $mn$ is even.\"",
+          "When $m$ is even, set $m=2k$ ($k$ an integer). Then $mn=2kn$, and $kn$ is an integer, so $mn$ is even.",
+          "When $n$ is even, $mn$ is even in the same way.",
+          "The contrapositive is true, so the original proposition is true as well."
+        ],
+        "answer": "The contrapositive \"If $m$ or $n$ is even, then $mn$ is even\" holds, so the original proposition is true (end of proof)."
+      }
+    ],
+    "summary": [
+      "A proposition is a sentence whose truth value is determined, and one counterexample shows that $p\\Rightarrow q$ is false. The negation of a condition corresponds to the complement of its truth set; as in the negation of $x>a$ being $x\\le a$, where the equality goes changes too.",
+      "Taking a negation swaps \"and\" and \"or,\" and \"for every ..., $p$\" becomes \"for some ..., not $p$.\"",
+      "The contrapositive $\\overline{q}\\Rightarrow\\overline{p}$ of $p\\Rightarrow q$ has the same truth value as the original proposition, but the converse $q\\Rightarrow p$ and the inverse need not. For a proposition that's hard to prove directly, prove its contrapositive."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "logic/conditions": {
+    "hook": {
+      "title": "Buying a lottery ticket doesn't mean you'll win. Then what is \"buying\" for winning?",
+      "lead": [
+        "Everyone who won the lottery definitely bought that lottery ticket. So \"buying\" is essential for \"winning.\" But not everyone who buys wins.",
+        "In mathematics, we say that here \"buying\" is a necessary condition for \"winning,\" but not a sufficient condition. The relationship between \"is a square\" and \"is a rectangle,\" and relationships between solutions of equations, can be organized with the same words. You'll learn how to judge necessary and sufficient precisely by checking in which direction an \"if ..., then\" holds."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The start of the \"if-then\" arrow is sufficient; the end is necessary",
+        "paragraphs": [
+          "When the proposition $p\\Rightarrow q$ is true, $p$ is called a sufficient condition for $q$, and $q$ is called a necessary condition for $p$. If $p$ holds, $q$ always holds, so $p$ is \"sufficient\" for $q$.",
+          "Looking at it from the other side, if $q$ doesn't hold, $p$ doesn't hold either. $q$ is \"necessary\" for $p$. In the opening, \"won $\\Rightarrow$ bought\" is true, so \"buying\" is a necessary condition for \"winning.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"If a quadrilateral is a square, then it is a rhombus\" is true. What is \"is a rhombus\" for \"is a square\"?",
+          "choices": [
+            "a necessary condition",
+            "a sufficient condition"
+          ],
+          "answer": "a necessary condition",
+          "why": "\"Is a rhombus\" is at the end of the arrow, so it is a necessary condition for being a square. \"Is a square\" is the sufficient condition for being a rhombus."
+        }
+      },
+      {
+        "heading": "In terms of truth sets, the smaller one is sufficient",
+        "paragraphs": [
+          "Let $P,\\ Q$ be the sets of everything satisfying the conditions $p,\\ q$ (the truth sets). $p\\Rightarrow q$ being true means $P\\subset Q$, that is, $P$ fits entirely inside $Q$.",
+          "So the condition with the narrower (smaller) set is the sufficient condition, and the one with the wider (larger) set is the necessary condition. The set of squares lies inside the set of rectangles, so \"is a square\" is the sufficient condition and \"is a rectangle\" is the necessary condition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $P\\subset Q$ holds for the truth sets, what is $p$ for $q$?",
+          "choices": [
+            "a necessary condition",
+            "a sufficient condition"
+          ],
+          "answer": "a sufficient condition",
+          "why": "$P\\subset Q$ is the same as $p\\Rightarrow q$ being true, so $p$ is a sufficient condition."
+        }
+      },
+      {
+        "heading": "Check both directions and sort into 4 cases",
+        "paragraphs": [
+          "To decide, check the truth of $p\\Rightarrow q$ and $q\\Rightarrow p$ separately. If both are true, it's a necessary and sufficient condition; if only $p\\Rightarrow q$ is true, it's sufficient but not necessary; if only $q\\Rightarrow p$ is true, it's necessary but not sufficient; if both are false, it's neither.",
+          "For an integer $n$, let $p$: \"$n$ is a multiple of 6\" and $q$: \"$n$ is a multiple of 3.\" $p\\Rightarrow q$ is true, and $q\\Rightarrow p$ is false with $n=3$ as a counterexample, so $p$ is a sufficient condition for $q$ but not a necessary condition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For an integer $n$, let $p$: \"$n$ is a multiple of 4\" and $q$: \"$n$ is even.\" What is $p$ for $q$?",
+          "choices": [
+            "a necessary and sufficient condition",
+            "sufficient but not necessary",
+            "necessary but not sufficient",
+            "neither sufficient nor necessary"
+          ],
+          "answer": "sufficient but not necessary",
+          "why": "Multiples of 4 are even, so $p\\Rightarrow q$ is true. $q\\Rightarrow p$ is false, with $n=2$ as a counterexample."
+        }
+      },
+      {
+        "heading": "For intervals of numbers, check inclusion on a number line",
+        "paragraphs": [
+          "For conditions on a real number $x$, drawing the truth sets on a number line makes the decision easier. If $p$: \"$-1<x<2$\" and $q$: \"$x<3$,\" then $P$ lies inside $Q$, so $p\\Rightarrow q$ is true; $x=-2$ satisfies $q$ but not $p$, so $q\\Rightarrow p$ is false.",
+          "Move the endpoints of the two intervals in this demo, and you'll see which one lies inside which and, if one doesn't, where a counterexample is. Sometimes the conclusion changes depending on whether an endpoint is included."
+        ],
+        "demo": {
+          "id": "logic/conditions:intervals"
+        },
+        "quick": {
+          "q": "If $p$: \"$0<x<5$\" and $q$: \"$x>1$,\" which value is a counterexample to $p\\Rightarrow q$?",
+          "choices": [
+            "$x=3$",
+            "$x=6$",
+            "$x=0.5$"
+          ],
+          "answer": "$x=0.5$",
+          "why": "A counterexample is a value that satisfies $p$ but not $q$. $x=0.5$ is in $0<x<5$ but not in $x>1$. $x=6$ doesn't satisfy $p$, so it isn't a counterexample."
+        }
+      },
+      {
+        "heading": "Necessary and sufficient conditions can be used interchangeably",
+        "paragraphs": [
+          "In triangle ABC, if \"AB = AC,\" then \"$\\angle\\mathrm{B}=\\angle\\mathrm{C}$,\" and conversely, if \"$\\angle\\mathrm{B}=\\angle\\mathrm{C}$,\" then \"AB = AC\" (the property of isosceles triangles and its converse). Both directions are true, so each condition is a necessary and sufficient condition for the other.",
+          "Necessary and sufficient conditions are satisfied by exactly the same things (the same truth set), so you may restate one as the other when thinking. A theorem phrased \"A necessary and sufficient condition for ... is ...\" guarantees this restatement."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a real number $x$, what is $p$: \"$x+3>5$\" for $q$: \"$x>2$\"?",
+          "choices": [
+            "a necessary and sufficient condition",
+            "sufficient but not necessary",
+            "necessary but not sufficient",
+            "neither sufficient nor necessary"
+          ],
+          "answer": "a necessary and sufficient condition",
+          "why": "Rearranging $x+3>5$ gives $x>2$, and conversely, if $x>2$ then $x+3>5$. The truth sets are the same, so it is a necessary and sufficient condition."
+        }
+      },
+      {
+        "heading": "For conditions given by equations, write out all the solutions",
+        "paragraphs": [
+          "For real numbers $x,\\ y$, consider $p$: \"$x^2+y^2=0$\" and $q$: \"$xy=0$.\" $x^2+y^2=0$ holds only when $x=0$ and $y=0$, so $p\\Rightarrow q$ is true.",
+          "On the other hand, $x=1,\\ y=0$ satisfies $xy=0$, but $x^2+y^2=1$. So $q\\Rightarrow p$ is false, and $p$ is a sufficient condition for $q$ but not a necessary condition. If you write out every value that satisfies a condition, you won't miss a counterexample."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For real numbers $x,\\ y$, what is \"$xy=0$\" for \"$x^2+y^2=0$\"?",
+          "choices": [
+            "a necessary and sufficient condition",
+            "sufficient but not necessary",
+            "necessary but not sufficient",
+            "neither sufficient nor necessary"
+          ],
+          "answer": "necessary but not sufficient",
+          "why": "This time the direction is reversed. \"$x^2+y^2=0\\Rightarrow xy=0$\" is true, so $xy=0$ is a necessary condition. $x=1,\\ y=0$ is a counterexample, so it is not sufficient."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Necessary conditions and sufficient conditions",
+        "fold": null,
+        "paragraphs": [
+          "\"The start and end of the arrow\" from before is, precisely, the following definition. For two conditions $p,\\ q$, when the proposition $p\\Rightarrow q$ is true, we say $p$ is a sufficient condition for $q$, and $q$ is a necessary condition for $p$.",
+          "\"$p$ is a sufficient condition for $q$\" and \"$q$ is a necessary condition for $p$\" state one and the same fact ($p\\Rightarrow q$ is true) with the subject swapped. Note that some books and problems write the conditions themselves with capital letters, as \"condition $P$, condition $Q$.\" In this lesson, conditions are written with lowercase $p,\\ q$ and their truth sets with uppercase $P,\\ Q$. A numerical condition whose variable range isn't stated is treated as a condition on a real number $x$."
+        ],
+        "formulas": [
+          "p\\Rightarrow q\\ \\text{is true}\\iff p\\ \\text{is a sufficient condition for}\\ q\\iff q\\ \\text{is a necessary condition for}\\ p"
+        ],
+        "after": [
+          "This definition tells you nothing about whether the reverse direction $q\\Rightarrow p$ is true. Always check it separately.",
+          "Common mistake: \"$p$ is necessary for $q$\" means $q\\Rightarrow p$. Read the form of the sentence to tell whether the condition after \"for\" (here $q$) is the start or the end of the arrow."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Necessary and sufficient conditions and equivalence",
+        "fold": null,
+        "paragraphs": [
+          "This is the case \"both true\" from before. When $p\\Rightarrow q$ and $q\\Rightarrow p$ are both true, we say $p$ is a necessary and sufficient condition for $q$ ($q$ is also a necessary and sufficient condition for $p$). In this case $p$ and $q$ are said to be equivalent, written $p\\iff q$."
+        ],
+        "formulas": [
+          "p\\iff q\\quad\\text{means}\\quad(p\\Rightarrow q)\\ \\text{and}\\ (q\\Rightarrow p)"
+        ],
+        "after": [
+          "For an integer $n$, \"$n$ is a multiple of 6\" and \"$n$ is a multiple of 2 and a multiple of 3\" are equivalent (Example 2). Equivalent conditions have exactly the same truth set."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The deciding procedure and counterexamples",
+        "fold": null,
+        "paragraphs": [
+          "The 4 cases from before are summarized in the following table. To show that $p\\Rightarrow q$ is false, give one value that satisfies $p$ but not $q$ (a counterexample). To show that it is true, give a reason it holds in every case."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|l} p\\Rightarrow q & q\\Rightarrow p & p\\ \\text{for}\\ q\\ \\text{is}\\\\ \\hline \\text{true} & \\text{true} & \\text{a necessary and sufficient condition}\\\\ \\text{true} & \\text{false} & \\text{sufficient but not necessary}\\\\ \\text{false} & \\text{true} & \\text{necessary but not sufficient}\\\\ \\text{false} & \\text{false} & \\text{neither sufficient nor necessary} \\end{array}"
+        ],
+        "after": [
+          "Common mistake: a counterexample is a value that \"satisfies the hypothesis and doesn't satisfy the conclusion.\" When looking for a counterexample to $p\\Rightarrow q$, a value that doesn't satisfy $p$ is not a counterexample.",
+          "Common mistake: if you drop a solution of an equation, you'll miss a counterexample. The solutions of $(x-1)^2=4$ are the two values $x=3,\\ -1$, from $x-1=\\pm2$; if you think only $x=3$ works, you'll wrongly judge \"$(x-1)^2=4\\Rightarrow x=3$\" to be true ($x=-1$ is a counterexample)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding by inclusion of truth sets",
+        "fold": null,
+        "paragraphs": [
+          "\"The smaller one is sufficient\" from before can be stated with the truth sets $P,\\ Q$ as follows. If $P\\subset Q$, $p$ is a sufficient condition; if $Q\\subset P$, $p$ is a necessary condition; if $P=Q$, it is a necessary and sufficient condition. If neither inclusion holds, it is neither."
+        ],
+        "formulas": [
+          "P\\subset Q\\iff(p\\Rightarrow q),\\qquad P=Q\\iff(p\\iff q)"
+        ],
+        "after": [
+          "If $P$ is properly contained in $Q$ ($P\\subset Q$ and $P\\neq Q$), then $p$ is a sufficient condition but not a necessary condition. An element in $Q$ but not in $P$ is a counterexample to $q\\Rightarrow p$.",
+          "For interval conditions, inclusion changes depending on whether the endpoints are included. With $p$: \"$0<x\\le2$\" and $q$: \"$0<x<2$,\" $x=2$ is in $P$ but not in $Q$, so $p\\Rightarrow q$ is false, and $p$ is a necessary condition for $q$ but not a sufficient condition.",
+          "Here is an example where neither inclusion holds. For an integer $n$, with $p$: \"$n$ is a multiple of 2\" and $q$: \"$n$ is a multiple of 3,\" $n=2$ is in $P$ but not in $Q$, so $p\\Rightarrow q$ is false, and $n=3$ is in $Q$ but not in $P$, so $q\\Rightarrow p$ is false too. So $p$ is neither a sufficient nor a necessary condition for $q$. The same goes when interval sets $P$ and $Q$ overlap only partly (\"neither\" in the demo); you need one counterexample for each direction."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Negation and necessary and sufficient conditions",
+        "fold": null,
+        "paragraphs": [
+          "A proposition and its contrapositive have the same truth value, so if $p\\Rightarrow q$ is true, then $\\overline{q}\\Rightarrow\\overline{p}$ is also true. So if $p$ is a sufficient condition for $q$, then $\\overline{q}$ is a sufficient condition for $\\overline{p}$.",
+          "For the lottery in the opening, the contrapositive of \"won $\\Rightarrow$ bought\" is \"didn't buy $\\Rightarrow$ doesn't win.\" Saying \"if a necessary condition isn't met, the other condition doesn't hold either\" refers to this contrapositive."
+        ],
+        "formulas": [
+          "(p\\Rightarrow q)\\iff(\\overline{q}\\Rightarrow\\overline{p})"
+        ],
+        "after": [
+          "Checking a necessary condition is sometimes easier with the contrapositive. If you show \"anything that isn't $q$ isn't $p$,\" you know that $q$ is a necessary condition for $p$."
+        ]
+      },
+      {
+        "heading": "Rewriting equations and necessary conditions",
+        "fold": "advanced",
+        "paragraphs": [
+          "Some steps in solving equations hold only in the $\\Rightarrow$ direction. For squaring both sides, $a=b\\Rightarrow a^2=b^2$ is true, but the converse is false ($a=1,\\ b=-1$ is a counterexample). From $a^2=b^2$ you only know \"$a=b$ or $a=-b$,\" so the squared equation is merely a necessary condition for the original."
+        ],
+        "after": [
+          "Squaring both sides of $x-1=2x+1$ gives $(x-1)^2=(2x+1)^2$, whose solutions are $x=-2,\\ 0$, but only $x=-2$ satisfies the original equation. Check candidates that came from a necessary condition by substituting them into the original equation (checking sufficiency)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Let $p$: \"$x^2-3x+2=0$\" and $q$: \"$x=1$.\" What kind of condition is $p$ for $q$?",
+        "steps": [
+          "Solving $p$: $(x-1)(x-2)=0$ gives $x=1,\\ 2$.",
+          "$q\\Rightarrow p$: $x=1$ satisfies $p$, so it is true.",
+          "$p\\Rightarrow q$: $x=2$ satisfies $p$ but not $q$, so it is false (counterexample $x=2$)."
+        ],
+        "answer": "The solutions of $p$ are $x=1,\\ 2$. $p$ is a necessary condition for $q$ but not a sufficient condition (counterexample $x=2$)."
+      },
+      {
+        "prompt": "For an integer $n$, let $p$: \"$n$ is a multiple of 6\" and $q$: \"$n$ is a multiple of 2 and a multiple of 3.\" What kind of condition is $p$ for $q$?",
+        "steps": [
+          "$p\\Rightarrow q$: if $n=6k$ ($k$ an integer), then $n=2\\times3k=3\\times2k$, a multiple of 2 and a multiple of 3. True.",
+          "$q\\Rightarrow p$: if $n$ is a multiple of 2 and a multiple of 3, then $n$ is a multiple of 6, the least common multiple of 2 and 3. True.",
+          "Both directions are true, so $p$ and $q$ are equivalent."
+        ],
+        "answer": "A necessary and sufficient condition ($p$ and $q$ are equivalent)"
+      },
+      {
+        "prompt": "For a real number $x$, let $p$: \"$x^2<4$\" and $q$: \"$x<2$.\" What kind of condition is $p$ for $q$?",
+        "steps": [
+          "Solving $x^2<4$ gives $-2<x<2$, so $P=\\{x\\mid-2<x<2\\}$ and $Q=\\{x\\mid x<2\\}$.",
+          "$P$ is contained in $Q$, so $p\\Rightarrow q$ is true.",
+          "$x=-3$ satisfies $x<2$, but $x^2=9$, so it doesn't satisfy $p$; hence $q\\Rightarrow p$ is false."
+        ],
+        "answer": "Sufficient but not necessary (counterexample to $q\\Rightarrow p$: $x=-3$)."
+      }
+    ],
+    "summary": [
+      "When $p\\Rightarrow q$ is true, $p$ is a sufficient condition for $q$, and $q$ is a necessary condition for $p$. For truth sets, $P\\subset Q$: the smaller one is sufficient and the larger one is necessary.",
+      "To decide, check $p\\Rightarrow q$ and $q\\Rightarrow p$ separately; if both are true, it is a necessary and sufficient condition (equivalent). Falsity is shown by one counterexample that satisfies the hypothesis and not the conclusion.",
+      "Writing out the solutions of equations and the endpoints of intervals precisely keeps you from missing counterexamples. An equation obtained by a step like squaring is only a necessary condition, so check with the original equation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "logic/truth-table": {
+    "hook": {
+      "title": "\"If you score 80 or more, I'll buy you a game.\" If they buy it after a score of 70, is that breaking the promise?",
+      "lead": [
+        "Suppose a parent promises, \"If you score 80 or more on the test, I'll buy you a game.\" If you score 80 or more and they don't buy it, that's breaking the promise. But what if you score 70 and they buy it anyway? The promise only talks about \"when you score 80 or more,\" so it isn't broken.",
+        "In logic, \"if $p$, then $q$\" is read the same way as this promise. A truth table lists, for every case, the truth value of propositions joined by \"and,\" \"or,\" \"not,\" and \"if-then.\" Whether the program conditions not (a and b) and (not a) and (not b) are the same can also be settled in a few lines by making a table."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Give each proposition T or F, and tabulate \"not,\" \"and,\" and \"or\"",
+        "paragraphs": [
+          "A proposition takes exactly one of the values true (T) or false (F) (its truth value). The negation $\\neg p$ of $p$ reverses the truth value; $p\\land q$ ($p$ and $q$) is T only when both are T; and $p\\lor q$ ($p$ or $q$) is T if at least one is T.",
+          "For two propositions $p,\\ q$ there are 4 combinations of truth values, (T, T), (T, F), (F, T), (F, F), and writing out the values row by row gives $\\begin{array}{cccc}p & q & p\\land q & p\\lor q\\\\ \\hline \\mathrm{T} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{T} & \\mathrm{F} & \\mathrm{F} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{T} & \\mathrm{F} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F}\\end{array}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $p$ is T and $q$ is F, what is the truth value of $p\\lor q$?",
+          "choices": [
+            "T",
+            "F"
+          ],
+          "answer": "T",
+          "why": "\"Or\" is T if at least one is T. $p$ is T, so $p\\lor q$ is T."
+        }
+      },
+      {
+        "heading": "Each additional variable doubles the number of rows",
+        "paragraphs": [
+          "A truth table lists every combination of truth values of the propositional variables, one per row. Adding one variable splits each existing row into two, \"the row where the new variable is T\" and \"the row where it is F,\" so the number of rows doubles.",
+          "So with $n$ variables, there are $2^n$ rows. If you fix the order, with the first variable T in the top half and F in the bottom half, and the next variable split in half within each of those, and so on, nothing is missed or repeated."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many rows does a truth table with 3 propositional variables have?",
+          "choices": null,
+          "answer": "8",
+          "why": "$2^3=8$ rows. Each of the 4 rows for 2 variables splits into T and F for the third variable."
+        }
+      },
+      {
+        "heading": "\"If-then\" is false only for T then F",
+        "paragraphs": [
+          "$p\\Rightarrow q$ is F only when $p$ is T and $q$ is F; in the other three rows it is T. In the opening promise, the only case of breaking it was \"scored 80 or more (T) but didn't buy (F).\"",
+          "In the rows where $p$ is F (below 80), the promise isn't broken whether $q$ is T or F, so it is T. Remember it as \"when the hypothesis doesn't hold, there's nothing to complain about,\" and you'll recall this convention."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $p$ is F and $q$ is T, what is the truth value of $p\\Rightarrow q$?",
+          "choices": [
+            "F",
+            "T"
+          ],
+          "answer": "T",
+          "why": "$p\\Rightarrow q$ is F only in the row where $p$ is T and $q$ is F. If $p$ is F, it is T regardless of $q$."
+        }
+      },
+      {
+        "heading": "Build the columns for subexpressions from the inside out",
+        "paragraphs": [
+          "For a compound proposition like $\\neg p\\lor q$, build columns starting with the inner subexpressions. First the column for $\\neg p$, then the column for its \"or\" with $q$.",
+          "As a table this gives $\\begin{array}{ccccc}p & q & \\neg p & \\neg p\\lor q & p\\Rightarrow q\\\\ \\hline \\mathrm{T} & \\mathrm{T} & \\mathrm{F} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{T} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F}\\\\ \\mathrm{F} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{F} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\end{array}$, and the column for $\\neg p\\lor q$ matches the column for $p\\Rightarrow q$ in all 4 rows. In this way, adding one column at a time determines the truth of any expression, however long, mechanically."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Listing the truth values of $\\neg p\\land q$ in the order $(p,\\ q)=$ (T, T), (T, F), (F, T), (F, F), what do you get?",
+          "choices": [
+            "F, F, T, F",
+            "F, T, F, F",
+            "T, F, F, F"
+          ],
+          "answer": "F, F, T, F",
+          "why": "The column for $\\neg p$ is F, F, T, T. Its \"and\" with the column for $q$, T, F, T, F, is T only in the third row, where both are T."
+        }
+      },
+      {
+        "heading": "If the columns match in every row, they are equivalent",
+        "paragraphs": [
+          "When the columns of two compound propositions match in every row, the two are called logically equivalent, written with $\\equiv$. From the table above, $p\\Rightarrow q\\equiv\\neg p\\lor q$.",
+          "Making tables the same way, $p\\Rightarrow q$ and its contrapositive $\\neg q\\Rightarrow\\neg p$ are equivalent, but with the converse $q\\Rightarrow p$ there are rows that don't match. not (a and b) and (not a) and (not b) from the opening also split into T and F in the (T, F) row, so they are not the same condition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is logically equivalent to $p\\Rightarrow q$?",
+          "choices": [
+            "$q\\Rightarrow p$",
+            "$\\neg q\\Rightarrow\\neg p$",
+            "$p\\land q$"
+          ],
+          "answer": "$\\neg q\\Rightarrow\\neg p$",
+          "why": "The contrapositive $\\neg q\\Rightarrow\\neg p$ is F only in the row where $q$ is F and $p$ is T, that is, the (T, F) row, so its column is the same as that of $p\\Rightarrow q$."
+        }
+      },
+      {
+        "heading": "An expression that is T in every row is always correct",
+        "paragraphs": [
+          "$p\\lor\\neg p$ is T whether $p$ is T or F. A compound proposition like this that is always T regardless of the truth values of its variables is called a tautology. Conversely, one that is always F, like $p\\land\\neg p$, is called a contradiction.",
+          "The validity of reasoning can be checked as a tautology. The reasoning \"$p$, and $p\\Rightarrow q$. Therefore $q$\" is guaranteed by $(p\\land(p\\Rightarrow q))\\Rightarrow q$ being a tautology."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is a tautology (T in every row)?",
+          "choices": [
+            "$p\\land\\neg p$",
+            "$p\\lor q$",
+            "$p\\Rightarrow(p\\lor q)$"
+          ],
+          "answer": "$p\\Rightarrow(p\\lor q)$",
+          "why": "If $p$ is T, then $p\\lor q$ is T too, so there is no T-then-F row. $p\\lor q$ is F in the (F, F) row."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of the logical operations",
+        "fold": null,
+        "paragraphs": [
+          "The tables from before are, precisely, the following definitions. From the truth values of propositions $p,\\ q$, the truth values of the negation $\\neg p$, the conjunction $p\\land q$, the disjunction $p\\lor q$, the implication $p\\Rightarrow q$, and the biconditional $p\\Leftrightarrow q$ are defined by the following table. The biconditional is T in the rows where $p$ and $q$ have the same truth value."
+        ],
+        "formulas": [
+          "\\begin{array}{cc|c|cc|c|c} p & q & \\neg p & p\\land q & p\\lor q & p\\Rightarrow q & p\\Leftrightarrow q\\\\ \\hline \\mathrm{T}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{T}&\\mathrm{T}\\\\ \\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{F}\\\\ \\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}\\\\ \\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T} \\end{array}"
+        ],
+        "after": [
+          "The disjunction $p\\lor q$ is an \"or\" that includes \"both T.\" Everyday \"either A or B but not both\" (exclusive or) is expressed as $(p\\lor q)\\land\\neg(p\\land q)$, which is F in the (T, T) row.",
+          "Common mistake: $p\\Rightarrow q$ does not mean \"$p$ causes $q$.\" It is an operation determined by truth values alone, and in rows where $p$ is F it is always T."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to make a truth table",
+        "fold": null,
+        "paragraphs": [
+          "The procedure from before is as follows. (1) List the $2^n$ combinations of truth values of the $n$ propositional variables in a fixed order (for 2 variables, (T, T), (T, F), (F, T), (F, F)). (2) Find the subexpressions one column at a time, from the inside out. (3) The last column gives the truth values of the compound proposition you want.",
+          "By convention, $\\neg$ binds most tightly, then $\\land$, then $\\lor$, and finally $\\Rightarrow$ and $\\Leftrightarrow$. For example, $\\neg p\\land q$ means $(\\neg p)\\land q$, not $\\neg(p\\land q)$. When in doubt, write the parentheses."
+        ],
+        "formulas": [
+          "N=2^n\\qquad(n\\ \\text{is the number of propositional variables, and}\\ N\\ \\text{is the number of rows})"
+        ],
+        "after": [
+          "By the binding convention, $p\\land q\\Rightarrow r$ is read as $(p\\land q)\\Rightarrow r$. For the table, make the column for $p\\land q$, then use it as the hypothesis with the rule for $\\Rightarrow$; only the rows where $p,\\ q$ are both T and $r$ is F are F.",
+          "Common mistake: don't take $2^n$ to be $2n$. With 4 variables there are $2^4=16$ rows, not 8. Even with 0 variables there is $2^0=1$ row."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to read implication",
+        "fold": null,
+        "paragraphs": [
+          "\"False only for T then F\" from before agrees with the following two viewpoints. One is $p\\Rightarrow q\\equiv\\neg p\\lor q$, which reads \"not $p$, or $q$.\" The other is about sets: $A\\subset B$ means that \"$x\\in A\\Rightarrow x\\in B$\" is true for every $x$."
+        ],
+        "after": [
+          "When $A\\subset B$, for an $x$ not in $A$, \"$x\\in A\\Rightarrow x\\in B$\" is T because its hypothesis is F. If we decided this row were F, then merely having elements outside $A$ would make $A\\subset B$ fail, and inclusion couldn't be defined.",
+          "So the convention that rows with a false hypothesis are T was chosen to match the meaning of \"if-then\" as it is used in mathematics.",
+          "It's also because of this convention that, when proving \"if $p$, then $q$,\" you only need to consider the case where $p$ holds and derive $q$. When $p$ doesn't hold, it is T without your doing anything."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Logical equivalence and the main equivalence laws",
+        "fold": null,
+        "paragraphs": [
+          "We make \"the columns match\" from before into a definition. Compound propositions $A,\\ B$ are logically equivalent ($A\\equiv B$) when $A$ and $B$ have the same truth value in every row of the truth table. This is the same as the biconditional $A\\Leftrightarrow B$ being T in every row, that is, being a tautology."
+        ],
+        "formulas": [
+          "\\neg\\neg p\\equiv p,\\qquad \\neg(p\\land q)\\equiv\\neg p\\lor\\neg q",
+          "p\\Rightarrow q\\equiv\\neg p\\lor q\\equiv\\neg q\\Rightarrow\\neg p,\\qquad p\\land(q\\lor r)\\equiv(p\\land q)\\lor(p\\land r)"
+        ],
+        "after": [
+          "The second equation is De Morgan's law. The form with $\\land$ and $\\lor$ swapped (the negation of \"or\" is the \"and\" of the negations) also holds and can be checked with a 4-row table in the same way.",
+          "Common mistake: $\\Leftrightarrow$ is an operation that makes one proposition, which can be T or F row by row. $\\equiv$ is a claim about two expressions: that \"they match in every row.\" Don't mix them up.",
+          "Common mistake: the converse $q\\Rightarrow p$ of $p\\Rightarrow q$ and the inverse (the \"if-then\" made by negating each of $p$ and $q$) are not equivalent to $p\\Rightarrow q$. The converse and the inverse are equivalent to each other (the inverse is the contrapositive of the converse), but there are rows where their truth values don't match those of $p\\Rightarrow q$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Tautologies and reasoning",
+        "fold": null,
+        "paragraphs": [
+          "Using the tautologies from before, you can decide with a table whether a form of reasoning is correct. If the expression (all premises joined by \"and\") $\\Rightarrow$ (conclusion) is a tautology, the form of reasoning is said to be correct (valid)."
+        ],
+        "formulas": [
+          "(p\\land(p\\Rightarrow q))\\Rightarrow q,\\qquad ((p\\Rightarrow q)\\land(q\\Rightarrow r))\\Rightarrow(p\\Rightarrow r)"
+        ],
+        "after": [
+          "The second one (the syllogism) has 3 variables, so check it with an 8-row table. It is T in every row.",
+          "On the other hand, $(q\\land(p\\Rightarrow q))\\Rightarrow p$ is F in the row where $p$ is F and $q$ is T, so it is not a tautology. Reasoning \"the conclusion holds, so the hypothesis holds too\" is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Correspondence with sets and logic circuits",
+        "fold": "advanced",
+        "paragraphs": [
+          "Considering the propositions \"$x\\in A$\" and \"$x\\in B$\" for an element $x$, $x\\in A\\cap B$ corresponds to $\\land$, $x\\in A\\cup B$ to $\\lor$, and $x\\in\\overline{A}$ to $\\neg$. De Morgan's law for sets, $\\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}$, is the logical $\\neg(p\\land q)\\equiv\\neg p\\lor\\neg q$ applied element by element.",
+          "In logic circuits, T is 1 and F is 0, and AND, OR, and NOT gates implement $\\land,\\ \\lor,\\ \\neg$. Any truth table can be expressed by making, for each row that is T, \"an $\\land$ expression that is T only in that row,\" and joining them with $\\lor$ (disjunctive normal form; a table with no T rows at all can be expressed as $p\\land\\neg p$). So $\\neg,\\ \\land,\\ \\lor$ alone can build every logical operation."
+        ],
+        "after": [
+          "For example, from its T rows (T, T), (F, T), (F, F), $p\\Rightarrow q$ can be written $(p\\land q)\\lor(\\neg p\\land q)\\lor(\\neg p\\land\\neg q)$, which simplifies to $\\neg p\\lor q$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Make a truth table to check that $\\neg(p\\land q)$ and $\\neg p\\lor\\neg q$ are logically equivalent.",
+        "steps": [
+          "The column for $p\\land q$ is T, F, F, F, so $\\neg(p\\land q)$ is F, T, T, T.",
+          "$\\neg p$ is F, F, T, T and $\\neg q$ is F, T, F, T, and their \"or,\" $\\neg p\\lor\\neg q$, is F, T, T, T.",
+          "Put together in a table, $\\begin{array}{cc|ccc|cccc} p & q & p\\land q & \\neg(p\\land q) & & \\neg p & \\neg q & \\neg p\\lor\\neg q\\\\ \\hline \\mathrm{T}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}& &\\mathrm{F}&\\mathrm{F}&\\mathrm{F}\\\\ \\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{F}&\\mathrm{T}&\\mathrm{T}\\\\ \\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{T}&\\mathrm{F}&\\mathrm{T}\\\\ \\mathrm{F}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{T}&\\mathrm{T}&\\mathrm{T} \\end{array}$, and they match in all 4 rows."
+        ],
+        "answer": "Both columns are F, T, T, T and match, so $\\neg(p\\land q)\\equiv\\neg p\\lor\\neg q$ (De Morgan's law)."
+      },
+      {
+        "prompt": "How many rows does the truth table of $(p\\lor q)\\land\\neg r$ have, and in how many of them is it T?",
+        "steps": [
+          "There are 3 propositional variables, $p,\\ q,\\ r$, so the number of rows is $2^3=8$.",
+          "The pairs $(p,\\ q)$ that make $p\\lor q$ T are the 3 other than (F, F).",
+          "$\\neg r$ must be T, that is, $r$ must be F, so the T rows are, for each of the 3 pairs, the row where $r$ is F: 3 rows in all."
+        ],
+        "answer": "8 rows in all, of which 3 are T ($(p,\\ q,\\ r)=$ (T, T, F), (T, F, F), (F, T, F))."
+      },
+      {
+        "prompt": "Use a truth table to check that $(p\\land(p\\Rightarrow q))\\Rightarrow q$ is a tautology.",
+        "steps": [
+          "The column for $p\\Rightarrow q$ is T, F, T, T.",
+          "$p\\land(p\\Rightarrow q)$ is T only in rows where $p$ is T and $p\\Rightarrow q$ is T, so it is T, F, F, F.",
+          "For the final $\\Rightarrow q$: in the row where the hypothesis column is T (row 1), $q$ is also T, so it is T. In rows 2–4, where the hypothesis column is F, it is T regardless of $q$."
+        ],
+        "answer": "The column is T, T, T, T: T in every row. So it is a tautology (the reasoning \"$p$, $p\\Rightarrow q$, therefore $q$\" is valid)."
+      }
+    ],
+    "summary": [
+      "A truth table lists the truth value of a compound proposition for each combination of truth values of its propositional variables ($2^n$ rows for $n$ variables). Build the columns for subexpressions from the inside out.",
+      "$\\neg$ reverses; $\\land$ is T only when both are T; $\\lor$ is T if at least one is T; $p\\Rightarrow q$ is F only in the row where $p$ is T and $q$ is F. $\\neg p\\land q$ is read as $(\\neg p)\\land q$.",
+      "Expressions whose columns match in every row are logically equivalent; this lets you check $p\\Rightarrow q\\equiv\\neg p\\lor q\\equiv\\neg q\\Rightarrow\\neg p$ and De Morgan's laws. An expression that is always T is a tautology."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

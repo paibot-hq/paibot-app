@@ -1,0 +1,555 @@
+{
+  "arith/order-of-operations": {
+    "hook": {
+      "title": "You shop with 100 yen and get 150 yen in change?",
+      "lead": [
+        "You hand over a 100-yen coin and buy 1 stick of gum for 30 yen and 3 candies for 20 yen each. Written as one expression, the change is $100 - 30 - 20 \\times 3$. If you compute this from left to right, you get $100 - 30 = 70$, $70 - 20 = 50$, $50 \\times 3 = 150$: an impossible answer of 150 yen in change.",
+        "Expressions come with an agreed order of operations, so that everyone who calculates them gets the same answer. This page looks at that agreement (multiplication and division first, parentheses before everything, operations of the same kind from left to right) and the reasons behind it."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiplication and division come before addition and subtraction",
+        "paragraphs": [
+          "$20 \\times 3$ means \"the cost of 3 candies,\" a single chunk. So first find $20 \\times 3 = 60$, then $100 - 30 - 60 = 10$: the change is 10 yen.",
+          "Multiplication and division in an expression often stand for a single chunk like this, such as a cost of \"amount in one group × number of groups\" or \"the share for one person.\" That is why the agreement is to calculate them before addition and subtraction."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $5 + 6 \\times 4$?",
+          "choices": null,
+          "answer": "29",
+          "why": "Do the multiplication first: $6 \\times 4 = 24$, and $5 + 24 = 29$. Computing from left to right to get 44 is wrong."
+        }
+      },
+      {
+        "heading": "Parentheses come first of all",
+        "paragraphs": [
+          "If you buy a set of one 30-yen gum and one 20-yen candy for each of 4 people, the cost is \"price of one set × 4.\" You want to find the price of one set first, so use parentheses and write $(30 + 20) \\times 4 = 50 \\times 4 = 200$.",
+          "Parentheses are a sign that says \"calculate this part first.\" $3 + 4 \\times 5 = 23$, but adding parentheses changes the answer: $(3 + 4) \\times 5 = 35$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(9 - 3) \\times 7$?",
+          "choices": null,
+          "answer": "42",
+          "why": "Calculate inside the parentheses first: $9 - 3 = 6$, then $6 \\times 7 = 42$."
+        }
+      },
+      {
+        "heading": "Operations of the same kind go from left to right",
+        "paragraphs": [
+          "When only addition and subtraction, or only multiplication and division, appear in a row, calculate from left to right. $18 - 5 + 2$ is $13 + 2 = 15$; doing $5 + 2$ first to get 11 is wrong.",
+          "Multiplication and division work the same way: $24 \\div 4 \\times 2$ is $6 \\times 2 = 12$. If you do $4 \\times 2$ first, you end up with $24 \\div 8 = 3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the answer to $36 \\div 6 \\times 2$?",
+          "choices": [
+            "12",
+            "3"
+          ],
+          "answer": "12",
+          "why": "From left to right, $36 \\div 6 = 6$ and $6 \\times 2 = 12$. Doing $6 \\times 2$ first to get 3 is wrong."
+        }
+      },
+      {
+        "heading": "Rewrite a long expression one step at a time",
+        "paragraphs": [
+          "In a long expression, do only one calculation at a time, rewriting the expression as you go. For $6 \\times (8 - 3) + 12 \\div 4$, calculate inside the parentheses to get $6 \\times 5 + 12 \\div 4$, do the multiplication and division to get $30 + 3$, and finally add to get 33.",
+          "The trick is to copy every part you haven't calculated yet unchanged each time you rewrite. If you try to do two or more calculations at once, it is easy to skip a step in the order."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $40 - 3 \\times (2 + 5)$?",
+          "choices": null,
+          "answer": "19",
+          "why": "Inside the parentheses is 7; $3 \\times 7 = 21$, and $40 - 21 = 19$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Rules for the order of operations",
+        "fold": null,
+        "paragraphs": [
+          "Stated precisely, the agreement from before is these three rules. In an expression with parentheses, calculate inside the parentheses first. Calculate multiplication and division before addition and subtraction. When operations of the same kind follow one another, calculate from left to right."
+        ],
+        "formulas": [
+          "6 \\times (8 - 3) + 12 \\div 4 = 6 \\times 5 + 12 \\div 4 = 30 + 3 = 33"
+        ],
+        "after": [
+          "When multiplication and addition are mixed inside parentheses, use the same rules inside the parentheses. For $(2 + 3 \\times 4) \\times 2$, the inside of the parentheses is $2 + 12 = 14$, and the answer is 28.",
+          "Common mistake: when a subtraction is written first, it is tempting to calculate from left to right. Don't turn $15 - 3 \\times 4$ into $12 \\times 4 = 48$; do the multiplication first to get $15 - 12 = 3$.",
+          "Common mistake: there is no rule that multiplication comes before division or the other way around; they go from left to right. $30 \\div 5 \\times 3$ is $6 \\times 3 = 18$; doing $5 \\times 3$ first to get 2 is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing a situation as one expression",
+        "fold": null,
+        "paragraphs": [
+          "When writing a word problem as one expression, put parentheses around the chunk you want to find first. \"4 people's worth of a 50-yen set\" is $(30 + 20) \\times 4$, and \"subtract the total cost from 100 yen\" can be written with parentheses around the total cost, as in $100 - (30 + 20 \\times 3)$."
+        ],
+        "formulas": [
+          "100 - (30 + 20 \\times 3) = 100 - (30 + 60) = 100 - 90 = 10"
+        ],
+        "after": [
+          "$100 - 30 - 20 \\times 3$ and $100 - (30 + 20 \\times 3)$ both equal 10. That is because subtracting two amounts one after the other is the same as subtracting their sum all at once.",
+          "Common mistake: simply erasing the parentheses changes the meaning. Erasing the parentheses in $100 - (30 + 20 \\times 3)$ gives $100 - 30 + 20 \\times 3$, which is $70 + 60 = 130$, and no longer subtracts the total cost."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $7 + 3 \\times 6 - 10 \\div 5$.",
+        "steps": [
+          "Calculate the multiplication and division first. $3 \\times 6 = 18$ and $10 \\div 5 = 2$, giving $7 + 18 - 2$.",
+          "Calculate the addition and subtraction from left to right: $7 + 18 = 25$, $25 - 2 = 23$."
+        ],
+        "answer": "23"
+      },
+      {
+        "prompt": "Compute $(17 + 3) \\div (9 - 5)$.",
+        "steps": [
+          "Calculate inside the parentheses first. $17 + 3 = 20$ and $9 - 5 = 4$.",
+          "$20 \\div 4 = 5$."
+        ],
+        "answer": "5"
+      },
+      {
+        "prompt": "You buy 4 pencils at 80 yen each and a 300-yen pencil case, and pay with 1,000 yen. How much change do you get? Write it as one expression and solve.",
+        "steps": [
+          "The total cost is $80 \\times 4 + 300$, so the expression is $1000 - (80 \\times 4 + 300)$.",
+          "Inside the parentheses, do the multiplication first: $320 + 300 = 620$.",
+          "$1000 - 620 = 380$."
+        ],
+        "answer": "380 yen"
+      }
+    ],
+    "summary": [
+      "Calculate an expression in this order: inside parentheses → multiplication and division → addition and subtraction.",
+      "When operations of the same kind follow one another, calculate from left to right. There is no rule that one of multiplication and division, or of addition and subtraction, comes first.",
+      "Calculate a long expression one step at a time, rewriting as you go; in word problems, put parentheses around the chunk you want to find first and write the situation as one expression."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arith/rules": {
+    "hook": {
+      "title": "What goes on in the head of someone who can do $25 \\times 36$ mentally?",
+      "lead": [
+        "Working out $25 \\times 36$ in the column method takes a bit of effort, but people who are good at mental math get the answer in a flash: \"36 is $4 \\times 9$. $25 \\times 4$ is 100, and $100 \\times 9$ is 900.\"",
+        "What they are using are \"properties of operations,\" which let you change the form of an expression without changing the answer. This page looks at three of them, the property of switching order, the property of grouping, and the property of removing parentheses, along with where they don't work for subtraction and division."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "In addition and multiplication, you may switch the order",
+        "paragraphs": [
+          "For $38 + 75 + 62$, switching the order to $38 + 62 + 75$ gives $38 + 62 = 100$ right away, and $100 + 75 = 175$. In addition, switching the order of the numbers doesn't change the answer.",
+          "Multiplication works the same way: rearranging $2 \\times 13 \\times 50$ as $2 \\times 50 \\times 13$ gives $100 \\times 13 = 1300$. The trick is to look for pairs that add up to 100, or that multiply to 100 or 1,000."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $47 + 86 + 53$?",
+          "choices": null,
+          "answer": "186",
+          "why": "Switch the order and do $47 + 53 = 100$ first; then $100 + 86 = 186$."
+        }
+      },
+      {
+        "heading": "You may calculate any part first",
+        "paragraphs": [
+          "When adding or multiplying three numbers, you get the same answer whichever two you calculate first. The opening $25 \\times 36$ can be done by seeing 36 as $4 \\times 9$, making it $25 \\times (4 \\times 9)$, calculating $25 \\times 4 = 100$ first, and then $100 \\times 9 = 900$.",
+          "Moving the parentheses doesn't change the answer, so you can group the easy-to-calculate numbers first. Seeing a number split into a multiplication can help you find numbers that group nicely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $25 \\times 24$?",
+          "choices": null,
+          "answer": "600",
+          "why": "Seeing 24 as $4 \\times 6$, $25 \\times 4 = 100$ and $100 \\times 6 = 600$."
+        }
+      },
+      {
+        "heading": "Removing parentheses to split apart and to combine",
+        "paragraphs": [
+          "$102 \\times 8$ can be calculated by splitting 102 into $100 + 2$: $100 \\times 8 + 2 \\times 8 = 800 + 16 = 816$. Try moving the line that splits the rectangle of ● into two parts in this figure. Wherever you split it, the total number of ● in the two parts is the same as the whole.",
+          "It also works in the opposite direction. $13 \\times 6 + 13 \\times 4$ combines the common 13 into $13 \\times (6 + 4) = 13 \\times 10 = 130$. When you can't see what to combine with, as in $47 + 47 \\times 99$, see the first 47 as $47 \\times 1$, and you can combine it as $47 \\times (1 + 99) = 4700$."
+        ],
+        "demo": {
+          "id": "arith/rules:array-split"
+        },
+        "quick": {
+          "q": "What is $98 \\times 5$?",
+          "choices": null,
+          "answer": "490",
+          "why": "Seeing 98 as $100 - 2$, $100 \\times 5 - 2 \\times 5 = 500 - 10 = 490$."
+        }
+      },
+      {
+        "heading": "In subtraction and division, be careful about switching and grouping",
+        "paragraphs": [
+          "In subtraction, switching the order or moving the parentheses can change the answer. $(20 - 8) - 3 = 9$, but $20 - (8 - 3) = 15$.",
+          "Subtracting one number after another is the same as subtracting their sum all at once. As in $60 - 24 - 16$ being $60 - (24 + 16) = 60 - 40 = 20$, the inside of the parentheses becomes an addition. In division too, $24 \\div 4 \\div 2$ is 3, but $24 \\div (4 \\div 2)$ is 12, so they are not the same."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which expression has the same answer as $50 - 17 - 13$?",
+          "choices": [
+            "$50 - (17 - 13)$",
+            "$50 - (17 + 13)$"
+          ],
+          "answer": "$50 - (17 + 13)$",
+          "why": "Subtracting one after another is the same as subtracting their sum, so $50 - (17 + 13) = 20$. $50 - (17 - 13)$ gives 46."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The commutative and associative properties",
+        "fold": null,
+        "paragraphs": [
+          "\"You may switch the order\" and \"you may calculate any part first\" from before are the following rules, which hold whatever numbers you put in □, ○, and △. The first is called the commutative property, and the second and third are called the associative property."
+        ],
+        "formulas": [
+          "\\square + \\bigcirc = \\bigcirc + \\square,\\quad \\square \\times \\bigcirc = \\bigcirc \\times \\square",
+          "(\\square + \\bigcirc) + \\triangle = \\square + (\\bigcirc + \\triangle)",
+          "(\\square \\times \\bigcirc) \\times \\triangle = \\square \\times (\\bigcirc \\times \\triangle)"
+        ],
+        "after": [
+          "If you remember pairs that multiply to 100 or 1,000 ($25 \\times 4 = 100$, $5 \\times 20 = 100$, $125 \\times 8 = 1000$), these rules become very handy.",
+          "Common mistake: these rules don't work for subtraction and division. $(20 - 8) - 3 = 9$ and $20 - (8 - 3) = 15$ are different. You also can't switch $12 - 5$ to $5 - 12$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The distributive property",
+        "fold": null,
+        "paragraphs": [
+          "\"Removing parentheses to split apart and to combine\" from before is the following rule, called the distributive property. The number outside the parentheses multiplies every number inside the parentheses."
+        ],
+        "formulas": [
+          "(\\square + \\bigcirc) \\times \\triangle = \\square \\times \\triangle + \\bigcirc \\times \\triangle",
+          "(\\square - \\bigcirc) \\times \\triangle = \\square \\times \\triangle - \\bigcirc \\times \\triangle"
+        ],
+        "after": [
+          "Since you may switch the order of a multiplication, it also works with the multiplying number in front, as in $\\triangle \\times (\\square + \\bigcirc) = \\triangle \\times \\square + \\triangle \\times \\bigcirc$. In the second equation, □ is a number equal to or greater than ○.",
+          "Common mistake: multiplying the number outside the parentheses by only one of the numbers inside. Don't turn $6 \\times (10 + 3)$ into $60 + 3 = 63$; it is $60 + 18 = 78$. Turning $98 \\times 5$ into $500 - 2$ is the same mistake; what you subtract is $2 \\times 5 = 10$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $5 \\times 43 \\times 20$ using a shortcut.",
+        "steps": [
+          "You may switch the order of a multiplication, so rearrange it as $5 \\times 20 \\times 43$.",
+          "$5 \\times 20 = 100$ and $100 \\times 43 = 4300$."
+        ],
+        "answer": "4,300"
+      },
+      {
+        "prompt": "Compute $15 \\times 112 - 15 \\times 12$ using a shortcut.",
+        "steps": [
+          "Combining the common 15 gives $15 \\times (112 - 12)$.",
+          "Since $112 - 12 = 100$, $15 \\times 100 = 1500$."
+        ],
+        "answer": "1,500"
+      },
+      {
+        "prompt": "Compute $999 \\times 4$ using a shortcut.",
+        "steps": [
+          "See 999 as $1000 - 1$.",
+          "$(1000 - 1) \\times 4 = 1000 \\times 4 - 1 \\times 4 = 4000 - 4 = 3996$."
+        ],
+        "answer": "3,996"
+      }
+    ],
+    "summary": [
+      "In addition and multiplication, switching the order or calculating any part first gives the same answer (the commutative and associative properties). The trick is to calculate pairs that make 100 or 1,000 first.",
+      "Using $(\\square + \\bigcirc) \\times \\triangle = \\square \\times \\triangle + \\bigcirc \\times \\triangle$ (the distributive property), you can split a multiplication by a number close to 100, or combine a common number.",
+      "In subtraction and division, you can't switch the order or move the parentheses. Subtracting one number after another is the same as subtracting their sum."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arith/simple-word-problems": {
+    "hook": {
+      "title": "It says \"in all,\" so why isn't it addition?",
+      "lead": [
+        "\"Each bag has 3 candies, and there are 5 bags. How many candies are there in all?\" On a problem like this, children sometimes answer $3+5=8$. It's a mistake that happens when you've memorized \"in all\" as the signal for addition.",
+        "What matters in a word problem is picturing \"what kind of situation this is,\" not hunting for signal words. On this page, we'll sort out how to choose addition, subtraction, multiplication, or division from the situation, and how to work through problems that need two calculations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "First, read \"what is being asked\"",
+        "paragraphs": [
+          "In a word problem, the last sentence tells you what is being asked. \"How many in all\" asks for the whole amount, \"how many are left\" asks for what remains, and \"how many more\" asks for the difference between two numbers. Decide this first, and then pick out the numbers in the problem.",
+          "Putting together or adding on is addition; taking away or comparing two amounts is subtraction. For example, \"You have 42 stickers. You give 15 to your little brother. How many are left?\" is a taking-away situation, so it's $42-15=27$, and the answer is 27 stickers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"There are 13 red flowers and 8 white flowers. Which color has more, and by how many?\" Which expression finds this?",
+          "choices": [
+            "$13+8$",
+            "$13-8$"
+          ],
+          "answer": "$13-8$",
+          "why": "This situation compares two numbers to find the difference, so it's subtraction. There are $13-8=5$ more red flowers."
+        }
+      },
+      {
+        "heading": "\"Groups of the same number\" means multiplication",
+        "paragraphs": [
+          "When there are several groups with the same number in each, like \"3 in each bag, 5 bags,\" you use multiplication. The expression is \"number in one group × number of groups,\" so it's $3\\times5=15$ candies.",
+          "The $3+5$ at the start adds two different kinds of numbers: \"3 candies\" and \"5 bags.\" There are five 3s, and $3\\times5$ is a short way to write $3+3+3+3+3$. Even when a problem says \"in all,\" it's multiplication if there are equal groups."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 7 boats, and 4 people ride in each boat. How many people are there in all? (Answer with a number.)",
+          "choices": null,
+          "answer": "28",
+          "why": "There are 4 people in each boat and 7 boats, so it's $4\\times7=28$ people."
+        }
+      },
+      {
+        "heading": "\"Sharing equally\" means division",
+        "paragraphs": [
+          "\"If 4 people share 20 candies equally, how many does each person get?\" is a situation where the whole is split into equal shares. This calculation is called division, and we write it $20\\div4$. Division is taught in grade 3, but you can explain the idea with the times tables.",
+          "Let □ be the number for one person. Four people with □ each makes 20, so $□\\times4=20$. From the 4 times table, □ is 5, so $20\\div4=5$, and each person gets 5. A problem that asks \"if you give 5 to each person, how many people can you give to?\" is also solved with division, like $20\\div5=4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 28 sheets of colored paper. If you give 7 sheets to each person, how many people can you give them to? (Answer with a number.)",
+          "choices": null,
+          "answer": "4",
+          "why": "Giving 7 sheets each to □ people uses 28 sheets, so $7\\times□=28$, and □ is 4. The expression is $28\\div7=4$."
+        }
+      },
+      {
+        "heading": "For two-step problems, find what you can, in order",
+        "paragraphs": [
+          "\"You have 50 yen and buy 6 candies that cost 7 yen each. How much change do you get?\" You can't find the change right away. First, you can find the cost of the candies: $7\\times6=42$ yen.",
+          "Next, use that 42 yen to find the change: $50-42=8$ yen. Like this, you use the answer to the first calculation in the second one. \"Got\" or \"increased\" means addition, \"used\" or \"gave away\" means subtraction; turn each part of the situation into an expression, one at a time."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"There were 26 people on a bus. At a bus stop, 12 people got off and 9 people got on.\" How many people are on the bus now? (Answer with a number.)",
+          "choices": null,
+          "answer": "23",
+          "why": "People got off, so subtract: $26-12=14$ people. People got on, so add: $14+9=23$ people."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The four operations and their situations",
+        "fold": null,
+        "paragraphs": [
+          "The \"putting together, taking away, equal groups, sharing equally\" from above are, more precisely, the following situations. Addition finds the total of two numbers put together, or the amount after an increase. Subtraction finds what is left after taking away, or the difference between two numbers.",
+          "Multiplication and division are about the relationship among three quantities: \"number in one group,\" \"number of groups,\" and \"total.\" Which one is being asked decides which operation you use."
+        ],
+        "formulas": [
+          "(\\text{number in one group})\\times(\\text{number of groups})=(\\text{total})",
+          "(\\text{total})\\div(\\text{number of groups})=(\\text{number in one group})",
+          "(\\text{total})\\div(\\text{number in one group})=(\\text{number of groups})"
+        ],
+        "after": [
+          "In Japanese textbooks, a multiplication expression is written in the order \"number in one group × number of groups.\" With 4 people in each of 7 boats, it's $4\\times7$ (if you calculate $7\\times4$, the answer is still 28). In division, we never divide by 0.",
+          "Common mistake: deciding the operation from the words in the problem alone. For \"Each box has 8 snacks, and there are 3 boxes. How many in all?\" don't write $8+3=11$; there are 3 groups of 8, so it's $8\\times3=24$ snacks."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Two-step calculations and how to write the answer",
+        "fold": null,
+        "paragraphs": [
+          "The \"find what you can, in order\" from above means turning the situation into expressions one at a time, in the order things happen or the order you can figure them out. You use the number found in the first calculation in the second calculation.",
+          "Attach a unit to your answer, such as \"pencils,\" \"sheets,\" or \"yen.\" At the end, reread the problem and check that you answered what was asked (what is left, the starting number, and so on)."
+        ],
+        "after": [
+          "Common mistake: stopping at the answer to the first calculation. In \"You give 6 sheets to each of 3 people, and 2 sheets are left. How many sheets were there at first?\" $6\\times3=18$ sheets is only the part you gave away. Add the 2 left over: at first there were $18+2=20$ sheets.",
+          "Common mistake: adding the number you \"used.\" If you \"had 45 sheets, got 12, and used 20,\" then $45+12=57$ and $57-20=37$ sheets. If you add the 20, you get 77 sheets, which is more than you had, so you can tell something is wrong.",
+          "You can also combine two expressions into one, like $50-7\\times6$. There's a rule that multiplication is done first; we cover it in detail in the \"order of operations\" lesson."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Each bag has 7 candies, and there are 3 bags. How many candies are there in all?",
+        "steps": [
+          "There are 3 groups of the same number (7 candies), so it's multiplication.",
+          "The expression is \"number in one group × number of groups\": $7\\times3=21$."
+        ],
+        "answer": "21 candies"
+      },
+      {
+        "prompt": "You buy 6 pieces of gum that cost 8 yen each and pay with a 100-yen coin. How much change do you get?",
+        "steps": [
+          "First, find what you can. The gum costs 6 times 8 yen: $8\\times6=48$ yen.",
+          "Next, subtract the cost from the 100 yen you paid: $100-48=52$ yen.",
+          "Check: the change plus the cost is $52+48=100$ yen, which is the amount you paid."
+        ],
+        "answer": "52 yen"
+      },
+      {
+        "prompt": "There are 30 cookies. If 5 people share them equally, how many cookies does each person get?",
+        "steps": [
+          "The whole is split into equal shares and we want the number in one share, so it's division.",
+          "Let □ be the number for one person. Then $□\\times5=30$, and from the 5 times table, □ is 6.",
+          "The expression is $30\\div5=6$."
+        ],
+        "answer": "6 cookies"
+      }
+    ],
+    "summary": [
+      "In a word problem, first decide what the last sentence is asking, then choose the operation that fits the situation.",
+      "Equal groups means multiplication (number in one group × number of groups), and sharing equally means division. Even when a problem says \"in all,\" it can be multiplication.",
+      "For problems that need two calculations, find what you can in order and use the first answer in the second calculation. Attach a unit to your answer."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arith/word-problems": {
+    "hook": {
+      "title": "Where do you start on a word problem that needs three calculations?",
+      "lead": [
+        "Plenty of children can multiply and divide but freeze when a word problem gets long. With four or five numbers in the problem, they can't see which ones to calculate first.",
+        "A long word problem is really a chain of small problems, each solved with one calculation. On this page, we'll sort out how to follow the situation step by step to find \"what you can figure out first,\" and how to use parentheses when you combine everything into one expression."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Follow the situation in the order things happen",
+        "paragraphs": [
+          "Think about this: \"You picked 64 cherry tomatoes. You ate 8 and shared the rest equally among 7 people. How many does each person get?\" You can't find each person's share right away, so follow the situation in the order things happen.",
+          "After eating, $64-8=56$ are left. Those are shared among 7 people, so each person gets $56\\div7=8$. A number found along the way, like \"56 left,\" becomes the material for the next calculation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"There are 40 mandarin oranges. You eat 5 and share the rest equally among 7 people.\" How many does each person get? (Answer with a number.)",
+          "choices": null,
+          "answer": "5",
+          "why": "There are $40-5=35$ left, and sharing them among 7 people gives $35\\div7=5$ each."
+        }
+      },
+      {
+        "heading": "Look for \"what you can figure out first\"",
+        "paragraphs": [
+          "\"You buy 3 rolls at 120 yen each and one 150-yen carton of milk, and pay with a 1,000-yen bill. How much change do you get?\" Before the change, you need the total cost. And before the total cost, you need the price of 3 rolls: $120\\times3=360$ yen.",
+          "Like this, if you work backward from what is asked, \"what do I need for that?\", you find the first calculation. Then go forward in order: total cost $360+150=510$ yen, change $1000-510=490$ yen. When there are many numbers, write down each number you find with a name, like \"rolls\" or \"total cost,\" so you don't get lost."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this problem, which calculation do you do first?",
+          "choices": [
+            "$360+150$",
+            "$120\\times3$",
+            "$150\\times3$"
+          ],
+          "answer": "$120\\times3$",
+          "why": "To find the total cost, you first need the price of 3 rolls: $120\\times3=360$ yen."
+        }
+      },
+      {
+        "heading": "Use parentheses to combine into one expression",
+        "paragraphs": [
+          "Written as one expression, the cherry tomato problem is $(64-8)\\div7$. Parentheses are a mark that says \"calculate this part first.\" Without them, the rule says division comes first, so $64-8\\div7$ is a different calculation: \"divide 8 by 7, then subtract that from 64.\"",
+          "The rolls problem is $1000-(120\\times3+150)$. Inside the parentheses, the multiplication $120\\times3$ comes before the addition, so you calculate $1000-(360+150)=1000-510=490$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"From 72 sheets of paper, you use 12 and share the rest equally among 5 people.\" Which is this written as one expression?",
+          "choices": [
+            "$72-12\\div5$",
+            "$(72\\div5)-12$",
+            "$(72-12)\\div5$"
+          ],
+          "answer": "$(72-12)\\div5$",
+          "why": "You first find the $72-12=60$ sheets left and then share them among 5 people, so the subtraction goes in parentheses. Each person gets $60\\div5=12$ sheets."
+        }
+      },
+      {
+        "heading": "Put the answer back into the situation to check it",
+        "paragraphs": [
+          "Once you have an answer, see whether it fits the situation. If one person's share is more than the whole, or the change is more than the money you paid, you mixed up the order of calculations somewhere.",
+          "You can also check by working backward. For the cherry tomatoes, 8 each for 7 people is $8\\times7=56$, and adding the 8 you ate gives $56+8=64$, which is the starting number."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "\"When □ sheets of colored paper are shared equally among 4 people, each gets 9 sheets and 3 are left over.\" What number goes in □? (Answer with a number.)",
+          "choices": null,
+          "answer": "39",
+          "why": "Working backward, the sheets handed out are $9\\times4=36$, and adding the 3 left over gives $36+3=39$ sheets."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rules for the order of operations",
+        "fold": null,
+        "paragraphs": [
+          "The \"parentheses first\" and \"division first\" from above are, more precisely, these rules. Within one expression, calculate inside parentheses first. Do multiplication and division before addition and subtraction. Otherwise, calculate from left to right."
+        ],
+        "formulas": [
+          "1000-(120\\times3+150)=1000-(360+150)=1000-510=490",
+          "(64-8)\\div7=56\\div7=8"
+        ],
+        "after": [
+          "Common mistake: dropping the parentheses. \"Take 6 away from 90, then put the rest equally into 4 boxes\" is $(90-6)\\div4=84\\div4=21$ per box. If you drop the parentheses and write $90-6\\div4$, it becomes a different calculation: divide 6 by 4, then subtract from 90.",
+          "Common mistake: subtracting before multiplying. For $200-15\\times4$, first find $15\\times4=60$, then $200-60=140$. Finding $200-15=185$ first and then $185\\times4$ is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to organize a problem",
+        "fold": null,
+        "paragraphs": [
+          "The \"what you can figure out first\" from above means connecting each number in the problem to what it counts (the whole, the amount used, the number of shares, one share, and so on). If you write out the numbers, give them names, and draw a tape diagram or a bar model, the relationship between the whole and its parts is easier to see.",
+          "There are two ways to solve: follow the situation in the order things happen, or work backward from what is asked to \"what you need for it.\" Either way, each calculation finds one number, which you use in the next calculation."
+        ],
+        "after": [
+          "Whether you write the steps as separate expressions or combine them into one, the answer is the same. When you combine them into one expression, put parentheses around the part you want to calculate first.",
+          "Common mistake: forgetting the last step. If \"you split the rest into 6 bags, then ate 2 from one bag,\" the answer is one bag's share minus 2 more."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You buy 4 notebooks at 85 yen each and one pair of scissors for 240 yen, and pay with a 1,000-yen bill. How much change do you get?",
+        "steps": [
+          "Notebooks: $85\\times4=340$ yen.",
+          "Total cost: $340+240=580$ yen.",
+          "Change: $1000-580=420$ yen. As one expression, it's $1000-(85\\times4+240)$."
+        ],
+        "answer": "420 yen"
+      },
+      {
+        "prompt": "A grade has 3 classes with 32, 31, and 33 students. If the whole grade is split into groups of 8, how many groups are there?",
+        "steps": [
+          "Students in the whole grade: $32+31+33=96$.",
+          "We want how many groups of 8 there are, so it's division: $96\\div8=12$.",
+          "As one expression, it's $(32+31+33)\\div8$. Check: $8\\times12=96$ students, which is the whole grade."
+        ],
+        "answer": "12 groups"
+      },
+      {
+        "prompt": "You buy 4 packs of eggs with 6 eggs in each and use 9 eggs for cooking. If you use the rest equally over 3 days, how many eggs can you use each day?",
+        "steps": [
+          "Eggs bought: $6\\times4=24$.",
+          "Eggs left: $24-9=15$.",
+          "Per day: $15\\div3=5$. As one expression, it's $(6\\times4-9)\\div3$."
+        ],
+        "answer": "5 eggs"
+      }
+    ],
+    "summary": [
+      "A long word problem is a chain of small problems, each solved in one step. Follow the situation in order, or work backward from what is asked, to find the first calculation.",
+      "When you combine everything into one expression, calculate inside parentheses first, then multiplication and division, then addition and subtraction. Put parentheses around any calculation you want done first.",
+      "Check that the answer fits the situation, and that working backward gets you to the starting number. Don't forget the last calculation."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

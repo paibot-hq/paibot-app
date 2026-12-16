@@ -1,0 +1,462 @@
+{
+  "rational-expression/simplify": {
+    "hook": {
+      "title": "Are $\\frac{x^2-1}{x-1}$ and $x+1$ really the same expression?",
+      "lead": [
+        "Plug in $x=3$: $\\frac{x^2-1}{x-1}$ gives $\\frac{8}{2}=4$, and $x+1$ also gives $4$. With $x=5$ you get $\\frac{24}{4}=6$ and $6$, so they seem to agree for every value. But plug in $x=1$, and the left expression becomes $\\frac{0}{0}$, which has no value.",
+        "If you factor the numerator as $(x+1)(x-1)$ and cancel $x-1$, you get $x+1$, but only under the condition \"when $x\\neq1$.\" Here you'll practice simplifying, multiplying, and dividing rational expressions with the same steps as numerical fractions, while carrying along to the very end which values must be excluded."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A rational expression excludes the values that make the denominator 0",
+        "paragraphs": [
+          "An expression with a variable in the denominator, like $\\frac{3}{x-2}$ or $\\frac{x+1}{x^2+x}$, is called a rational expression. Just as with numerical fractions, the expression has no value when the denominator is 0.",
+          "For $\\frac{3}{x-2}$ we exclude $x=2$, and for $\\frac{x+1}{x^2+x}=\\frac{x+1}{x(x+1)}$ we exclude $x=0$ and $x=-1$. Once you factor the denominator, you can read off the excluded values right away."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\frac{x+1}{x+4}$, which value must not be substituted for $x$?",
+          "choices": null,
+          "answer": "-4",
+          "why": "The denominator $x+4$ is 0 when $x=-4$. It's fine to substitute $x=-1$, which makes the numerator 0 (the value of the expression is just 0)."
+        }
+      },
+      {
+        "heading": "To simplify, first write the numerator and denominator as products",
+        "paragraphs": [
+          "Just as you simplified $\\frac{6}{8}=\\frac{2\\times3}{2\\times4}=\\frac{3}{4}$ with numbers, if the numerator and denominator of a rational expression have a common factor, you can divide both by it. To see it, first factor the numerator and the denominator so each is written as a product.",
+          "For example, $\\frac{3x+6}{x^2+2x}=\\frac{3(x+2)}{x(x+2)}=\\frac{3}{x}$. We divided by the common factor $x+2$. The original denominator is $x(x+2)$, so this equation holds only for $x\\neq0,\\ -2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $\\frac{x^2-3x}{2x-6}$?",
+          "choices": [
+            "$\\frac{x-3}{2}$",
+            "$\\frac{x}{2}$",
+            "$\\frac{x^2}{2x}$"
+          ],
+          "answer": "$\\frac{x}{2}$",
+          "why": "Write it as the product form $\\frac{x(x-3)}{2(x-3)}$ and divide by the common factor $x-3$. With the condition $x\\neq3$, the result is $\\frac{x}{2}$."
+        }
+      },
+      {
+        "heading": "You can't cancel part of a sum",
+        "paragraphs": [
+          "Canceling the $x^2$ terms in $\\frac{x^2+4x+3}{x^2+6x+5}$ to get $\\frac{4x+3}{6x+5}$ is wrong. Plug in $x=1$: the original expression is $\\frac{8}{12}=\\frac{2}{3}$, but the \"canceled\" one is $\\frac{7}{11}$, a different value.",
+          "Simplifying means \"dividing the whole numerator and the whole denominator by the same expression,\" so you can cancel only factors that multiply the whole thing. The correct way is $\\frac{(x+1)(x+3)}{(x+1)(x+5)}=\\frac{x+3}{x+5}$, and at $x=1$ it gives $\\frac{4}{6}=\\frac{2}{3}$, matching the original."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is simplified correctly? (Values that make a denominator 0 are excluded.)",
+          "choices": [
+            "$\\frac{3x}{5x}=\\frac{3}{5}$",
+            "$\\frac{x+3}{x+5}=\\frac{3}{5}$",
+            "$\\frac{x^2+3}{x^2+5}=\\frac{3}{5}$"
+          ],
+          "answer": "$\\frac{3x}{5x}=\\frac{3}{5}$",
+          "why": "$3x=3\\times x$ and $5x=5\\times x$ are products, so you can divide by the common factor $x$ ($x\\neq0$). The other two cancel part of a sum."
+        }
+      },
+      {
+        "heading": "Excluded values stay excluded after simplifying",
+        "paragraphs": [
+          "The opening expression $\\frac{x^2-1}{x-1}$ simplifies to $x+1$. As the figure shows, its graph is the same as the line $y=x+1$, except that the single point $(1,\\,2)$ at $x=1$ is missing.",
+          "Simplifying is a rewrite that makes an expression simpler; it is not a way to make values usable where the original expression was undefined. So in your answer, keep the values excluded from the original expression, as in \"$x\\neq1$.\""
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{x^2-1}{x-1}$. It has the same shape as the line $y=x+1$, but the expression has no value at $x=1$, so the point $(1,\\,2)$ is an open circle (a missing point).",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  4
+                ],
+                "y": [
+                  -2,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x + 1",
+                  "label": "y = (x² − 1)/(x − 1)",
+                  "labelAt": -2.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2,
+                  "label": "(1, 2) excluded",
+                  "on": [
+                    0
+                  ],
+                  "hollow": true
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\frac{x^2-4x}{x-4}$ simplifies to $x$. What is the value of the original expression at $x=4$?",
+          "choices": [
+            "4",
+            "0",
+            "undefined"
+          ],
+          "answer": "undefined",
+          "why": "At $x=4$ the original expression's denominator is 0, so it has no value. The value 4 you get by substituting 4 into the simplified $x$ is not a value of the original expression."
+        }
+      },
+      {
+        "heading": "Multiply or divide: factor first, then simplify all at once",
+        "paragraphs": [
+          "To multiply rational expressions, multiply numerators together and denominators together. To divide, change it to multiplication by the divisor with its numerator and denominator swapped (the reciprocal). In both cases, don't expand first; keep everything factored and cancel common factors.",
+          "With division, watch out: more values get excluded. $\\frac{A}{B}\\div\\frac{C}{D}$ makes sense only when $B$ and $D$ are not 0 and, in addition, the divisor $\\frac{C}{D}$ is not 0, that is, $C$ is not 0 either."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "List all values of $x$ for which $\\frac{x}{x+1}\\div\\frac{x-2}{x+1}$ is undefined.",
+          "choices": [
+            "only $x=-1$",
+            "$x=-1$ and $x=2$",
+            "$x=-1,\\ 0,\\ 2$"
+          ],
+          "answer": "$x=-1$ and $x=2$",
+          "why": "They are $x=-1$, where the denominator $x+1$ is 0, and $x=2$, where the divisor's numerator $x-2$ is 0. The value $x=0$, where the dividend's numerator is 0, only makes the value 0, so it is not excluded."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Rational expressions and where they are defined",
+        "fold": null,
+        "paragraphs": [
+          "The \"expressions with a variable in the denominator\" from before are defined precisely as follows. An expression written as $\\frac{A}{B}$ with two polynomials $A,\\ B$ ($B$ not the zero polynomial), where the denominator $B$ contains a variable, is called a rational expression (fractional expression). Polynomials and fractional expressions together are called rational expressions in the broad sense.",
+          "A rational expression $\\frac{A}{B}$ is undefined at any $x$ where the value of $B$ is 0. Unless stated otherwise, equations and results involving rational expressions are about the values of $x$ for which none of the denominators appearing in them is 0."
+        ],
+        "formulas": [
+          "\\frac{A}{B}\\ \\text{is defined for}\\ x\\ \\text{with}\\ B\\neq0"
+        ],
+        "after": [
+          "Two rational expressions are considered equal when $AD=BC$ holds identically as polynomials. $\\frac{x^2-1}{x-1}$ and $\\frac{x+1}{1}$ are equal rational expressions because $(x^2-1)\\times1=(x+1)(x-1)$, but the values where each expression is defined are written separately.",
+          "Common mistake: $\\frac{x}{x}=1$ is an equation that holds except at $x=0$. Don't treat it as 1 at $x=0$ too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simplifying and simplest form",
+        "fold": null,
+        "paragraphs": [
+          "\"Write as products, then simplify\" from before rests on the following property: when $C$ is not 0, multiplying or dividing the numerator and denominator by the same $C$ doesn't change the value of the rational expression.",
+          "The steps for simplifying are: (1) factor the numerator and the denominator; (2) divide both by their common factors; (3) check that no common factor remains. A rational expression that can't be simplified any further is said to be in simplest form, and answers are written in this form."
+        ],
+        "formulas": [
+          "\\frac{AC}{BC}=\\frac{A}{B}\\qquad(C\\neq0)"
+        ],
+        "after": [
+          "Common mistake: when the same factor appears twice in the denominator, simplifying removes only one of them. $\\frac{x^2+x-12}{x^2-6x+9}=\\frac{(x+4)(x-3)}{(x-3)^2}=\\frac{x+4}{x-3}$, and one $x-3$ remains in the denominator ($x\\neq3$).",
+          "Common mistake: if the entire numerator cancels, the numerator is 1. $\\frac{x+2}{x^2+2x}=\\frac{1}{x}$, not 0 ($x\\neq0,\\ -2$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multiplying and dividing rational expressions",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiplying and dividing\" from before follows the same rules as numerical fractions, below. In division, the divisor $\\frac{C}{D}$ must not be 0, so $C\\neq0$ is also required.",
+          "The steps are: (1) change division to multiplication by the reciprocal; (2) factor every numerator and denominator; (3) combine into one rational expression and cancel common factors. Don't expand until the end (and only if needed)."
+        ],
+        "formulas": [
+          "\\frac{A}{B}\\times\\frac{C}{D}=\\frac{AC}{BD}\\qquad(B\\neq0,\\ D\\neq0)",
+          "\\frac{A}{B}\\div\\frac{C}{D}=\\frac{A}{B}\\times\\frac{D}{C}=\\frac{AD}{BC}\\qquad(B\\neq0,\\ C\\neq0,\\ D\\neq0)"
+        ],
+        "after": [
+          "For example, $\\frac{x+1}{x-3}\\times\\frac{x^2-9}{x^2+x}=\\frac{(x+1)(x+3)(x-3)}{(x-3)\\,x\\,(x+1)}=\\frac{x+3}{x}$. From the original denominators, $x\\neq3,\\ 0,\\ -1$.",
+          "Common mistake: in division, swap the numerator and denominator of the divisor only. Leave the dividend $\\frac{A}{B}$ as it is.",
+          "Common mistake: in the answer to a division, also exclude the values that make the divisor's numerator 0. An easy way to remember: when you rewrite it as multiplication by the reciprocal, that numerator moves to the denominator, so the values that make it 0 are excluded too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Factoring out a sign, and checking with values",
+        "fold": null,
+        "paragraphs": [
+          "So far we only simplified expressions whose common factors are easy to see. Factors that differ only in sign, like $a-b$ and $b-a$, can be canceled after rewriting $b-a=-(a-b)$.",
+          "For example, $\\frac{4-x^2}{x^2+3x-10}=\\frac{-(x-2)(x+2)}{(x+5)(x-2)}=-\\frac{x+2}{x+5}$ ($x\\neq2,\\ -5$). A minus sign in front of a rational expression can be moved to the numerator or the denominator."
+        ],
+        "formulas": [
+          "\\frac{a-b}{b-a}=-1\\quad(a\\neq b),\\qquad -\\frac{A}{B}=\\frac{-A}{B}=\\frac{A}{-B}"
+        ],
+        "after": [
+          "You can check a simplified result by substituting a number other than the excluded values. With $x=0$ here, the original expression is $\\frac{4}{-10}=-\\frac{2}{5}$, and the answer is also $-\\frac{2}{5}$. If the values don't match, there is a mistake somewhere in the factoring or the canceling.",
+          "However, agreeing at one value doesn't mean the expressions are identically equal. Checking is a way to catch mistakes; correctness is shown by the steps of factoring and simplifying."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rational expressions containing fractions (complex fractions)",
+        "fold": "advanced",
+        "paragraphs": [
+          "An expression with rational expressions in its numerator or denominator is called a complex fraction. Multiply the numerator and the denominator by the same expression to turn it into an ordinary rational expression."
+        ],
+        "formulas": [
+          "\\frac{1-\\frac{1}{x}}{1-\\frac{1}{x^2}}=\\frac{\\left(1-\\frac{1}{x}\\right)x^2}{\\left(1-\\frac{1}{x^2}\\right)x^2}=\\frac{x^2-x}{x^2-1}=\\frac{x(x-1)}{(x+1)(x-1)}=\\frac{x}{x+1}"
+        ],
+        "after": [
+          "The excluded values are those that make the intermediate denominators $x$ and $x^2$ or the overall denominator $1-\\frac{1}{x^2}$ equal to 0. So $x\\neq0,\\ 1,\\ -1$; if you look only at the denominator of the final $\\frac{x}{x+1}$ and write $x\\neq-1$, you miss $x=0$ and $x=1$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Simplify $\\frac{2x^2-8}{x^2+x-6}$.",
+        "steps": [
+          "Factor the numerator: $2x^2-8=2(x^2-4)=2(x+2)(x-2)$.",
+          "Factor the denominator: $x^2+x-6=(x+3)(x-2)$. The original expression is defined for $x\\neq-3,\\ 2$.",
+          "Divide by the common factor $x-2$ to get $\\frac{2(x+2)}{x+3}$.",
+          "Check: at $x=1$, the original expression is $\\frac{-6}{-4}=1.5$, and the answer is $\\frac{6}{4}=1.5$."
+        ],
+        "answer": "$\\frac{2(x+2)}{x+3}$ ($x\\neq-3,\\ 2$). At $x=1$ both equal $1.5$."
+      },
+      {
+        "prompt": "Compute $\\frac{x^2-2x}{x^2+4x+3}\\times\\frac{x+3}{x^2-4}$.",
+        "steps": [
+          "Factor each part: $x^2-2x=x(x-2)$, $x^2+4x+3=(x+1)(x+3)$, $x^2-4=(x+2)(x-2)$.",
+          "Combine into one: $\\frac{x(x-2)(x+3)}{(x+1)(x+3)(x+2)(x-2)}$.",
+          "Divide by the common factors $x-2$ and $x+3$ to get $\\frac{x}{(x+1)(x+2)}$. From the original denominators, $x\\neq-1,\\ -3,\\ \\pm2$.",
+          "Check: at $x=1$, the original expression is $\\frac{-1}{8}\\times\\frac{4}{-3}=\\frac{1}{6}$, and the answer is $\\frac{1}{2\\times3}=\\frac{1}{6}$."
+        ],
+        "answer": "$\\frac{x}{(x+1)(x+2)}$ ($x\\neq-1,\\ -3,\\ \\pm2$). At $x=1$ both equal $\\frac{1}{6}$."
+      },
+      {
+        "prompt": "Compute $\\frac{x^2+x-2}{x^2-9}\\div\\frac{x+2}{x-3}$.",
+        "steps": [
+          "Change to multiplication by the reciprocal: $\\frac{x^2+x-2}{x^2-9}\\times\\frac{x-3}{x+2}$.",
+          "Factor: $x^2+x-2=(x+2)(x-1)$, $x^2-9=(x+3)(x-3)$.",
+          "From $\\frac{(x+2)(x-1)(x-3)}{(x+3)(x-3)(x+2)}$, divide by the common factors $x+2$ and $x-3$ to get $\\frac{x-1}{x+3}$.",
+          "Excluded values: $x=\\pm3$ from the denominators, and $x=-2$, which makes the divisor's numerator 0. Check: at $x=2$, the original expression is $\\frac{4}{-5}\\div\\frac{4}{-1}=0.2$, and the answer is $\\frac{1}{5}=0.2$."
+        ],
+        "answer": "$\\frac{x-1}{x+3}$ ($x\\neq\\pm3,\\ -2$). At $x=2$ both equal $0.2$."
+      }
+    ],
+    "summary": [
+      "A rational expression $\\frac{A}{B}$ excludes the values that make the denominator $B$ equal to 0. Even after simplifying, the values excluded from the original expression stay excluded.",
+      "To simplify, factor the numerator and the denominator into products and divide by their common factors. You can't cancel part of a sum.",
+      "To multiply, multiply numerators together and denominators together; to divide, change to multiplication by the reciprocal, then simplify. In division, also exclude the values that make the divisor's numerator 0."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "rational-expression/add-sub": {
+    "hook": {
+      "title": "Out at 60 km/h, back at 40 km/h. Is the average speed 50 km/h?",
+      "lead": [
+        "If you drive a 120 km road out at 60 km/h and back at 40 km/h, the trip takes $2+3=5$ hours. You covered the 240 km round trip in 5 hours, so the average speed is 48 km/h, not 50 km/h. Because you spend more time on the slower return, the average leans toward the slower speed.",
+        "Let the one-way distance be $d$ km and the speeds out and back be $a,\\ b$. Then the total time is $\\frac{d}{a}+\\frac{d}{b}$. Combining this sum of rational expressions into a single rational expression shows that the average speed is $\\frac{2ab}{a+b}$. You'll learn to find common denominators and add and subtract expressions with variables in the denominator, using the same steps as with numerical fractions."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If the denominators are the same, combine the numerators",
+        "paragraphs": [
+          "Just as you compute $\\frac{2}{7}+\\frac{3}{7}=\\frac{5}{7}$ with numbers, rational expressions with the same denominator are added or subtracted by keeping the denominator and combining the numerators.",
+          "For example, $\\frac{2x}{x+3}+\\frac{6}{x+3}=\\frac{2x+6}{x+3}=\\frac{2(x+3)}{x+3}=2$. It simplified at the end, so the answer is 2. However, the original expression is undefined at $x=-3$, so this holds with the condition $x\\neq-3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Compute $\\frac{x}{x-5}-\\frac{5}{x-5}$ and simplify. What do you get? ($x\\neq5$)",
+          "choices": null,
+          "answer": "1",
+          "why": "The numerator is $x-5$, so $\\frac{x-5}{x-5}=1$. At $x=5$, the original expression is undefined."
+        }
+      },
+      {
+        "heading": "If the denominators differ, find a common denominator",
+        "paragraphs": [
+          "As in $\\frac{1}{2}+\\frac{1}{3}=\\frac{3}{6}+\\frac{2}{6}$, when the denominators differ, you multiply the numerator and denominator by the same number to make the denominators match (finding a common denominator). Rational expressions work the same way: multiply the numerator and denominator of each expression by the other expression's denominator.",
+          "$\\frac{2}{x}+\\frac{1}{x-3}=\\frac{2(x-3)}{x(x-3)}+\\frac{x}{x(x-3)}=\\frac{3x-6}{x(x-3)}=\\frac{3(x-2)}{x(x-3)}$. If you don't expand the denominator and leave it as a product, it's easier to see at the end whether anything cancels."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\frac{3}{x}-\\frac{1}{x+1}$?",
+          "choices": [
+            "$\\frac{2x+3}{x(x+1)}$",
+            "$\\frac{2}{x(x+1)}$",
+            "$\\frac{4x+3}{x(x+1)}$"
+          ],
+          "answer": "$\\frac{2x+3}{x(x+1)}$",
+          "why": "With a common denominator, the numerator is $3(x+1)-x=2x+3$. Leave the denominator as $x(x+1)$."
+        }
+      },
+      {
+        "heading": "When subtracting, put parentheses around the whole numerator being subtracted",
+        "paragraphs": [
+          "The numerator of $\\frac{x}{x-4}-\\frac{x+4}{x-4}$ is $x-(x+4)=-4$. If you skip the parentheses and write $x-x+4=4$, the sign comes out reversed.",
+          "The numerator being subtracted is \"a single chunk,\" so always put it in parentheses before expanding. Also, when you multiply by the other denominator to get a common denominator, put the product in parentheses before subtracting."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\frac{x+3}{x+2}-\\frac{x-1}{x+2}$?",
+          "choices": [
+            "$\\frac{4}{x+2}$",
+            "$\\frac{2x+2}{x+2}$",
+            "$\\frac{2}{x+2}$"
+          ],
+          "answer": "$\\frac{4}{x+2}$",
+          "why": "The numerator is $(x+3)-(x-1)=x+3-x+1=4$. $\\frac{2}{x+2}$ is the answer you get if you forget to change the sign of $-1$."
+        }
+      },
+      {
+        "heading": "Factoring the denominators makes finding a common denominator easier",
+        "paragraphs": [
+          "In $\\frac{2}{x^2+x}+\\frac{1}{x+1}$, multiplying the denominators as they are gives $(x^2+x)(x+1)$, which makes the expression large. If you first factor $x^2+x=x(x+1)$, you can see that the only factors in the two denominators are $x$ and $x+1$.",
+          "$x(x+1)$ is enough as the common denominator; you only need to multiply the numerator and denominator of the right-hand expression by $x$. $\\frac{2}{x(x+1)}+\\frac{x}{x(x+1)}=\\frac{x+2}{x(x+1)}$. In this way, use the simplest expression that every denominator divides (the least common multiple) as the common denominator."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To rewrite $\\frac{1}{x^2-x}$ and $\\frac{1}{x}$ with a common denominator, what is the simplest common denominator?",
+          "choices": [
+            "$x^2(x-1)$",
+            "$x(x-1)$",
+            "$x(x^2-x)$"
+          ],
+          "answer": "$x(x-1)$",
+          "why": "$x^2-x=x(x-1)$, and the other denominator $x$ is already contained in it. So $x(x-1)$ makes both denominators match."
+        }
+      },
+      {
+        "heading": "Finally, check for simplifying and for excluded values",
+        "paragraphs": [
+          "When you compute $\\frac{1}{x-3}-\\frac{6}{x^2-9}$, the numerator is $(x+3)-6=x-3$, and it simplifies as $\\frac{x-3}{(x-3)(x+3)}=\\frac{1}{x+3}$. After simplifying the numerator, factor it again and check whether it shares a factor with the denominator.",
+          "Even though $x-3$ disappears when you simplify, the original expression is undefined at $x=3$. Write the answer with the values that make the original denominators 0 excluded, as in \"$\\frac{1}{x+3}$ ($x\\neq\\pm3$).\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For which $x$ can the answer $\\frac{1}{x+3}$ be used as the value of the original expression?",
+          "choices": [
+            "$x\\neq-3$",
+            "all real numbers",
+            "$x\\neq3,\\ -3$"
+          ],
+          "answer": "$x\\neq3,\\ -3$",
+          "why": "Exclude $x=3,\\ -3$, which make the original denominators $x-3$ and $x^2-9$ equal to 0. $x=3$, which became invisible after simplifying, stays excluded too."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Adding and subtracting rational expressions with the same denominator",
+        "fold": null,
+        "paragraphs": [
+          "\"Combine the numerators\" from before is, precisely, the following rule. $C$ is a nonzero polynomial, and the equations hold for values where $C\\neq0$."
+        ],
+        "formulas": [
+          "\\frac{A}{C}+\\frac{B}{C}=\\frac{A+B}{C},\\qquad \\frac{A}{C}-\\frac{B}{C}=\\frac{A-B}{C}\\qquad(C\\neq0)"
+        ],
+        "after": [
+          "In the subtraction $A-B$, you subtract all of $B$. When $B$ has two or more terms, put it in parentheses before expanding.",
+          "Common mistake: the numerator of the result may share a factor with the denominator. As with $\\frac{2x+6}{x+3}=2$, factoring the numerator and simplifying is part of the same calculation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common denominators and the least common multiple of the denominators",
+        "fold": null,
+        "paragraphs": [
+          "\"Finding a common denominator\" from before uses the fact that multiplying the numerator and denominator by the same nonzero expression doesn't change the value of a rational expression. When the denominators are $B,\\ D$, the simplest choice is to make both $BD$.",
+          "When the denominators share a factor, factor each denominator and collect each factor that appears once, with its highest power (the least common multiple); use that as the common denominator. For $(x-2)^2$ and $x^2-2x=x(x-2)$, the common denominator is $x(x-2)^2$."
+        ],
+        "formulas": [
+          "\\frac{A}{B}+\\frac{C}{D}=\\frac{AD}{BD}+\\frac{BC}{BD}=\\frac{AD+BC}{BD}\\qquad(B\\neq0,\\ D\\neq0)"
+        ],
+        "after": [
+          "For $(x-2)^2$ and $x(x-2)$, use the factor $x-2$ squared, as in $(x-2)^2$. Multiply the numerator and denominator of the expression with $x(x-2)$ by $x-2$, and those of the one with $(x-2)^2$ by $x$. For example, $\\frac{1}{(x-2)^2}+\\frac{1}{x(x-2)}=\\frac{x}{x(x-2)^2}+\\frac{x-2}{x(x-2)^2}=\\frac{2x-2}{x(x-2)^2}=\\frac{2(x-1)}{x(x-2)^2}$ ($x\\neq0,\\ 2$).",
+          "Common mistake: using $BD$ instead of the least common multiple still gives a correct calculation, but extra factors get into the numerator and denominator, so if you forget to simplify at the end, the answer won't be in simplest form."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps of the calculation",
+        "fold": null,
+        "paragraphs": [
+          "The five steps from before come down to this procedure: (1) factor each denominator, (2) rewrite with the least common multiple as the common denominator, (3) expand only the numerators and combine like terms, (4) factor the numerator and check whether it cancels with the denominator, (5) write the values excluded in the original expression.",
+          "Carry the denominator to the end in the factored form from (1), without expanding it. If you expand it, you can't see the common factors in (4)."
+        ],
+        "after": [
+          "Common mistake: you can't add numerators to numerators and denominators to denominators. If you write $\\frac{1}{x-1}+\\frac{1}{x+4}$ as $\\frac{2}{2x+3}$, then at $x=0$ the left side is $-1+\\frac{1}{4}=-\\frac{3}{4}$ and the right side is $\\frac{2}{3}$, which don't match. The correct result is $\\frac{2x+3}{(x-1)(x+4)}$.",
+          "Common mistake: when you multiply by the other denominator to get a common denominator, put the whole product in parentheses for the numerator being subtracted. The numerator of $\\frac{3}{x+1}-\\frac{2}{x-4}$ is $3(x-4)-2(x+1)=3x-12-2x-2=x-14$. Writing $3x-12-2x+2=x-10$ without parentheses is the mistake of forgetting to change the sign of $+1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Calculating quantities written with variables",
+        "fold": null,
+        "paragraphs": [
+          "The average speed from the opening can be combined with a sum of rational expressions. If you go a one-way distance of $d$ km at $a$ km/h and come back at $b$ km/h, the total time is $\\frac{d}{a}+\\frac{d}{b}$ hours ($a,\\ b,\\ d$ are positive numbers)."
+        ],
+        "formulas": [
+          "\\frac{d}{a}+\\frac{d}{b}=\\frac{db}{ab}+\\frac{da}{ab}=\\frac{d(a+b)}{ab},\\qquad \\text{average speed}=2d\\div\\frac{d(a+b)}{ab}=\\frac{2ab}{a+b}"
+        ],
+        "after": [
+          "With $a=60,\\ b=40$, this gives $\\frac{2\\times60\\times40}{100}=48$, matching the 48 km/h from the opening. The one-way distance $d$ cancels out, so the average speed doesn't depend on the distance.",
+          "So when you calculate with the variables and combine everything into one rational expression, you can see, before substituting any numbers, even \"what it doesn't depend on.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Split into partial fractions, then add",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the denominator is a product of consecutive expressions, splitting it into a difference first, as in $\\frac{1}{x(x+1)}=\\frac{1}{x}-\\frac{1}{x+1}$ ($x\\neq0,\\ -1$), can make middle terms cancel and lighten the calculation (how to split them is covered in the topic \"Identities\")."
+        ],
+        "formulas": [
+          "\\frac{1}{(x-1)x}+\\frac{1}{x(x+1)}=\\left(\\frac{1}{x-1}-\\frac{1}{x}\\right)+\\left(\\frac{1}{x}-\\frac{1}{x+1}\\right)=\\frac{2}{(x-1)(x+1)}"
+        ],
+        "after": [
+          "The $\\frac{1}{x}$ terms cancel, leaving $\\frac{1}{x-1}-\\frac{1}{x+1}=\\frac{(x+1)-(x-1)}{(x-1)(x+1)}$. From the original denominators, the excluded values are $x\\neq0,\\ \\pm1$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $\\frac{3}{x+2}+\\frac{1}{x-4}$.",
+        "steps": [
+          "The common denominator is $(x+2)(x-4)$.",
+          "The numerator is $3(x-4)+(x+2)=3x-12+x+2=4x-10$.",
+          "$\\frac{4x-10}{(x+2)(x-4)}=\\frac{2(2x-5)}{(x+2)(x-4)}$. There's no factor in common with the denominator, so this is in simplest form.",
+          "Check: at $x=0$, the original expression is $\\frac{3}{2}-\\frac{1}{4}=1.25$, and the answer is $\\frac{-10}{-8}=1.25$."
+        ],
+        "answer": "$\\frac{2(2x-5)}{(x+2)(x-4)}$ ($x\\neq-2,\\ 4$). At $x=0$ both are $1.25$."
+      },
+      {
+        "prompt": "Compute $\\frac{x+1}{x-3}-\\frac{x-1}{x+2}$.",
+        "steps": [
+          "The common denominator is $(x-3)(x+2)$.",
+          "The numerator is $(x+1)(x+2)-(x-1)(x-3)$. Expand the part being subtracted together with its parentheses.",
+          "$(x^2+3x+2)-(x^2-4x+3)=7x-1$.",
+          "Check: at $x=1$, the original expression is $\\frac{2}{-2}-0=-1$, and the answer is $\\frac{6}{(-2)\\times3}=-1$."
+        ],
+        "answer": "$\\frac{7x-1}{(x-3)(x+2)}$ ($x\\neq3,\\ -2$). At $x=1$ both are $-1$."
+      },
+      {
+        "prompt": "Compute $\\frac{3}{x^2+x-2}-\\frac{1}{x^2-x}$.",
+        "steps": [
+          "Factor the denominators: $x^2+x-2=(x+2)(x-1)$ and $x^2-x=x(x-1)$.",
+          "The common denominator is $x(x-1)(x+2)$. Multiply the numerator and denominator of the left expression by $x$, and those of the right by $x+2$.",
+          "The numerator is $3x-(x+2)=2x-2=2(x-1)$, which cancels with $x-1$ in the denominator to give $\\frac{2}{x(x+2)}$.",
+          "From the original denominators, the excluded values are $x\\neq0,\\ 1,\\ -2$. Check: at $x=2$, the original expression is $\\frac{3}{4}-\\frac{1}{2}=0.25$, and the answer is $\\frac{2}{8}=0.25$."
+        ],
+        "answer": "$\\frac{2}{x(x+2)}$ ($x\\neq0,\\ 1,\\ -2$). At $x=2$ both are $0.25$."
+      }
+    ],
+    "summary": [
+      "For rational expressions with the same denominator, combine the numerators; if the denominators differ, factor each denominator and rewrite using their least common multiple as the common denominator.",
+      "Subtract the numerator being subtracted together with its parentheses. Keep the denominator in factored form, and after simplifying the numerator, check whether it cancels with the denominator.",
+      "Attach to the answer the condition that excludes the values making the original denominators 0. Values that make a factor canceled during simplifying equal 0 stay excluded too."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,824 @@
+{
+  "vector/components": {
+    "hook": {
+      "title": "向东行驶的船被水流推向北方，1小时后它在哪里？",
+      "lead": [
+        "假设一艘船在静水中以每小时 4 km 的速度向东行驶，同时又被每小时 3 km、向北流的水流带着走。1小时后，船位于向东偏离 4 km、向北偏离 3 km 的地方，由勾股定理，它到出发点的直线距离是 $\\sqrt{4^2+3^2}=5$ km。",
+        "像这样用“横向多少、纵向多少”两个数来表示箭头，就是向量的坐标。用了坐标，有方向和大小的量的加法和长度计算，就都变成了普通的数的计算。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "用“横向多少、纵向多少”表示箭头",
+        "paragraphs": [
+          "只由方向和大小决定、放在哪里都看作同一个的箭头叫作向量，写成 $\\vec a$ 这样。把起点放在原点 O 时，如果终点是点 $(a_1,\\,a_2)$，就写作 $\\vec a=(a_1,\\,a_2)$，并把 $a_1$ 叫作 $x$ 坐标，$a_2$ 叫作 $y$ 坐标（也叫分量）。",
+          "开头那艘船1小时的移动是 $(4,\\,3)$。坐标有时也竖着排，写成 $\\begin{pmatrix}4\\\\3\\end{pmatrix}$，两种写法表示同一个向量。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "向右 2、向下 5 的箭头，对应向量的坐标是多少？",
+          "choices": [
+            "$(2,\\,5)$",
+            "$(-5,\\,2)$",
+            "$(2,\\,-5)$"
+          ],
+          "answer": "$(2,\\,-5)$",
+          "why": "向右时 $x$ 坐标为正，向下时 $y$ 坐标为负。所以是 $(2,\\,-5)$。"
+        }
+      },
+      {
+        "heading": "连接两点的箭头是“终点 − 起点”",
+        "paragraphs": [
+          "从点 A 指向点 B 的向量写作 $\\overrightarrow{\\mathrm{AB}}$。它的坐标就是用终点 B 的坐标减去起点 A 的坐标，$x$ 和 $y$ 分别相减。",
+          "例如 $\\mathrm A(-2,\\,1)$、$\\mathrm B(3,\\,4)$ 时，$\\overrightarrow{\\mathrm{AB}}=(3-(-2),\\,4-1)=(5,\\,3)$。箭头平移后坐标的差不变，所以箭头无论在哪里，坐标都相同。反方向的 $\\overrightarrow{\\mathrm{BA}}$ 是 $(-5,\\,-3)$，符号全部相反。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathrm A(1,\\,4)$、$\\mathrm B(6,\\,2)$ 时，$\\overrightarrow{\\mathrm{AB}}$ 的 $y$ 坐标是多少？",
+          "choices": null,
+          "answer": "-2",
+          "why": "终点 − 起点，所以 $y$ 坐标是 $2-4=-2$（$x$ 坐标是 $6-1=5$）。"
+        }
+      },
+      {
+        "heading": "大小用勾股定理求",
+        "paragraphs": [
+          "向量的大小（模）就是箭头的长度，写作 $|\\vec a|$。$\\vec a=(a_1,\\,a_2)$ 的箭头是横向 $|a_1|$、纵向 $|a_2|$ 的直角三角形的斜边，所以 $|\\vec a|=\\sqrt{a_1^2+a_2^2}$。",
+          "坐标是负数，平方后也是正数，所以计算时不用担心符号。例如 $(-6,\\,8)$ 的大小是 $\\sqrt{36+64}=\\sqrt{100}=10$。重要的是先算根号里的和，不要拆成 $\\sqrt{36}+\\sqrt{64}=14$ 这样。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\vec a=(5,\\,12)$ 的大小 $|\\vec a|$ 是多少？",
+          "choices": null,
+          "answer": "13",
+          "why": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$。"
+        }
+      },
+      {
+        "heading": "加法、减法、数乘，都按坐标分别算",
+        "paragraphs": [
+          "在 $\\vec a$ 的末端接上 $\\vec b$ 得到的箭头就是和 $\\vec a+\\vec b$。用坐标来算，只要把两者的 $x$ 坐标相加、$y$ 坐标相加，得到 $(a_1+b_1,\\,a_2+b_2)$。",
+          "在这个图里拖动两个箭头的末端，看看和与差的坐标是怎样确定的。$\\vec a-\\vec b$ 是在 $\\vec a$ 上接上反方向的 $-\\vec b$ 得到的，把坐标分别相减就能求出。",
+          "数乘 $k\\vec a=(ka_1,\\,ka_2)$：$k>0$ 时是方向相同、长度为 $k$ 倍的箭头，$k<0$ 时是方向相反、长度为 $|k|$ 倍的箭头。像 $2\\vec a-3\\vec b$ 这样的式子，也是先把各坐标乘好，再相加减。"
+        ],
+        "demo": {
+          "id": "vector/components:add-scale"
+        },
+        "quick": {
+          "q": "$\\vec a=(4,\\,1)$、$\\vec b=(-1,\\,2)$ 时，$\\vec a-2\\vec b$ 是多少？",
+          "choices": [
+            "$(2,\\,5)$",
+            "$(6,\\,-3)$",
+            "$(6,\\,5)$",
+            "$(5,\\,-1)$"
+          ],
+          "answer": "$(6,\\,-3)$",
+          "why": "$2\\vec b=(-2,\\,4)$，所以 $\\vec a-2\\vec b=(4-(-2),\\,1-4)=(6,\\,-3)$。"
+        }
+      },
+      {
+        "heading": "在空间中，只是多了一个坐标",
+        "paragraphs": [
+          "在空间中，加上与 $x$ 轴、$y$ 轴都垂直的 $z$ 轴，用三个坐标 $(a_1,\\,a_2,\\,a_3)$ 表示向量。和、差、数乘与平面一样，按坐标分别计算。",
+          "大小也是用两次勾股定理，得到 $\\sqrt{a_1^2+a_2^2+a_3^2}$（理由见下面的严谨层）。例如 $(1,\\,2,\\,-2)$ 的大小是 $\\sqrt{1+4+4}=3$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\vec a=(2,\\,6,\\,-9)$ 的大小 $|\\vec a|$ 是多少？",
+          "choices": null,
+          "answer": "11",
+          "why": "$\\sqrt{2^2+6^2+(-9)^2}=\\sqrt{4+36+81}=\\sqrt{121}=11$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "向量的坐标表示",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“横向多少、纵向多少”，准确地说是这样的：把平面向量 $\\vec a$ 的起点放在原点 O 时，设终点的坐标为 $(a_1,\\,a_2)$，写作 $\\vec a=(a_1,\\,a_2)$，这叫作 $\\vec a$ 的坐标表示。"
+        ],
+        "formulas": [
+          "\\vec a=(a_1,\\ a_2)=\\begin{pmatrix}a_1\\\\ a_2\\end{pmatrix}",
+          "\\vec a=\\vec b\\iff a_1=b_1\\ \\text{且}\\ a_2=b_2"
+        ],
+        "after": [
+          "两个向量相等，就是对应的坐标分别相等（方向和大小相同的话，放在哪里都可以）。坐标全为 0 的向量叫作零向量，写作 $\\vec 0=(0,\\,0)$。零向量的大小为 0，不考虑它的方向。",
+          "$\\vec e_1=(1,\\,0)$、$\\vec e_2=(0,\\,1)$ 叫作基本单位向量，任何向量都能唯一地表示成 $\\vec a=a_1\\vec e_1+a_2\\vec e_2$。坐标就是表示各基本单位向量分别取了几倍相加的数。",
+          "易错点：点的坐标和向量的坐标是不同的东西。$\\mathrm A(2,\\,3)$ 表示位置，$\\overrightarrow{\\mathrm{AB}}$ 的坐标表示从 A 到 B 的移动。只有从原点指向点 A 的向量 $\\overrightarrow{\\mathrm{OA}}$（A 的位置向量）的坐标，才与 A 的坐标一致。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由两点确定的向量",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“终点 − 起点”，准确地说是下面的式子。对于 $\\mathrm A(x_1,\\,y_1)$、$\\mathrm B(x_2,\\,y_2)$，"
+        ],
+        "formulas": [
+          "\\overrightarrow{\\mathrm{AB}}=\\overrightarrow{\\mathrm{OB}}-\\overrightarrow{\\mathrm{OA}}=(x_2-x_1,\\ y_2-y_1)",
+          "|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}"
+        ],
+        "after": [
+          "第二个式子与两点 A、B 间的距离公式相同。另外 $\\overrightarrow{\\mathrm{BA}}=-\\overrightarrow{\\mathrm{AB}}$，方向反过来，坐标的符号就全部改变。",
+          "易错点：如果按起点 − 终点的顺序相减，得到的是符号相反的向量 $\\overrightarrow{\\mathrm{BA}}$。由于大小相同，只求距离的话答案照样对，所以这个错误不容易察觉。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "向量的大小",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“用勾股定理求的长度”，准确地说是下面这个量。"
+        ],
+        "formulas": [
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2}",
+          "|\\vec a|\\ge 0,\\qquad |\\vec a|=0\\iff\\vec a=\\vec 0,\\qquad |k\\vec a|=|k|\\,|\\vec a|"
+        ],
+        "after": [
+          "大小有时也写作 $\\|\\vec a\\|$，在这种写法下也叫作范数。$|k\\vec a|=|k||\\vec a|$ 的意思是：乘以 $k$ 后长度变为 $|k|$ 倍（方向即使相反，长度也是正的）。",
+          "大小为 1 的向量叫作单位向量。$\\vec a\\neq\\vec 0$ 时，把 $\\vec a$ 除以它自己的大小得到的 $\\frac{\\vec a}{|\\vec a|}$，是与 $\\vec a$ 同方向的单位向量。例如 $(-6,\\,8)$ 除以它的大小 10，得到 $\\left(-\\frac{3}{5},\\,\\frac{4}{5}\\right)$。",
+          "根号里如果有平方数的因数，要移到根号外再作答。例如 $(6,\\,3)$ 的大小是 $\\sqrt{36+9}=\\sqrt{45}=\\sqrt{9\\times5}=3\\sqrt5$。",
+          "易错点：$\\sqrt{a_1^2+a_2^2}$ 不能变成 $|a_1|+|a_2|$。$(3,\\,4)$ 的大小不是 $3+4=7$，而是 $\\sqrt{9+16}=5$。另外 $(-3)^2=9$，不是 $-9$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "和、差、数乘",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“按坐标分别计算”，准确地说是下面的式子。设 $\\vec a=(a_1,\\,a_2)$、$\\vec b=(b_1,\\,b_2)$，$k$ 为实数。"
+        ],
+        "formulas": [
+          "\\vec a\\pm\\vec b=(a_1\\pm b_1,\\ a_2\\pm b_2),\\qquad k\\vec a=(ka_1,\\ ka_2)"
+        ],
+        "after": [
+          "与数的计算相同的运算律成立：$\\vec a+\\vec b=\\vec b+\\vec a$，$(\\vec a+\\vec b)+\\vec c=\\vec a+(\\vec b+\\vec c)$，$k(\\vec a+\\vec b)=k\\vec a+k\\vec b$，$(k+l)\\vec a=k\\vec a+l\\vec a$。",
+          "$\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$ 时，如果存在实数 $k$ 使 $\\vec b=k\\vec a$，就说 $\\vec a$ 与 $\\vec b$ 平行（$k<0$ 时是方向相反的平行）。用坐标可以这样判定：$\\vec a\\parallel\\vec b\\iff a_1b_2-a_2b_1=0$。例如 $(3,\\,-1)$ 与 $(-6,\\,2)$，$3\\times2-(-1)\\times(-6)=0$，所以平行（$-2$ 倍）。",
+          "易错点：减去负坐标时的符号。$(5,\\,1)-(2,\\,-4)=(5-2,\\,1-(-4))=(3,\\,5)$，$y$ 坐标是 $1+4$，不是 $1-4$。像 $-3\\vec b$ 这样乘负数时，先把乘了 $-3$ 的坐标写出来，就不容易出错。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "空间向量的坐标与大小",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只是多了一个坐标”，准确地说是这样的：坐标空间中的向量用三个坐标表示为 $\\vec a=(a_1,\\,a_2,\\,a_3)$，和、差、数乘与平面一样，按坐标分别计算。"
+        ],
+        "formulas": [
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}"
+        ],
+        "after": [
+          "推导：从原点 O 走向点 $\\mathrm P(a_1,\\,a_2,\\,a_3)$，先在 $xy$ 平面上走到 $\\mathrm H(a_1,\\,a_2,\\,0)$，则 $\\mathrm{OH}^2=a_1^2+a_2^2$。$\\mathrm{HP}$ 与 $z$ 轴平行，长度为 $|a_3|$，且与 $\\mathrm{OH}$ 垂直，所以 $\\mathrm{OP}^2=\\mathrm{OH}^2+a_3^2=a_1^2+a_2^2+a_3^2$。",
+          "连接两点 A、B 的 $\\overrightarrow{\\mathrm{AB}}$，也和平面一样，用终点 − 起点按三个坐标计算。空间中的内积和球面方程在“空间向量”一节中学习。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "已知 $\\mathrm A(-1,\\,2)$、$\\mathrm B(3,\\,-1)$，求 $\\overrightarrow{\\mathrm{AB}}$ 的坐标和大小。",
+        "steps": [
+          "终点 − 起点：$\\overrightarrow{\\mathrm{AB}}=(3-(-1),\\,-1-2)=(4,\\,-3)$。",
+          "大小：$|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{4^2+(-3)^2}=\\sqrt{16+9}=\\sqrt{25}=5$。",
+          "这也是两点 A、B 间的距离。"
+        ],
+        "answer": "$\\overrightarrow{\\mathrm{AB}}=(4,\\,-3)$，$|\\overrightarrow{\\mathrm{AB}}|=5$"
+      },
+      {
+        "prompt": "已知 $\\vec a=(3,\\,-2)$、$\\vec b=(-1,\\,4)$，求 $3\\vec a+2\\vec b$ 的坐标和大小。",
+        "steps": [
+          "先做数乘：$3\\vec a=(9,\\,-6)$，$2\\vec b=(-2,\\,8)$。",
+          "按坐标相加，$3\\vec a+2\\vec b=(9+(-2),\\,-6+8)=(7,\\,2)$。",
+          "大小是 $\\sqrt{7^2+2^2}=\\sqrt{53}\\approx7.28$（$\\sqrt{53}$ 不能再化简）。"
+        ],
+        "answer": "$(7,\\,2)$，大小 $\\sqrt{53}\\approx7.28$"
+      },
+      {
+        "prompt": "对于空间向量 $\\vec a=(2,\\,2,\\,3)$、$\\vec b=(3,\\,-1,\\,-2)$，求 $\\vec a-2\\vec b$ 的坐标和大小。",
+        "steps": [
+          "$2\\vec b=(6,\\,-2,\\,-4)$。",
+          "$\\vec a-2\\vec b=(2-6,\\,2-(-2),\\,3-(-4))=(-4,\\,4,\\,7)$。",
+          "大小是 $\\sqrt{(-4)^2+4^2+7^2}=\\sqrt{16+16+49}=\\sqrt{81}=9$。"
+        ],
+        "answer": "$(-4,\\,4,\\,7)$，大小 $9$"
+      }
+    ],
+    "summary": [
+      "向量用坐标表示为 $\\vec a=(a_1,\\,a_2)$（空间中是三个坐标），连接两点的 $\\overrightarrow{\\mathrm{AB}}$ 的坐标用“终点 − 起点”求。",
+      "大小用勾股定理求：$|\\vec a|=\\sqrt{a_1^2+a_2^2}$（空间中是 $\\sqrt{a_1^2+a_2^2+a_3^2}$），要先算根号里的和。",
+      "和、差、数乘按坐标分别计算；$k\\vec a$ 在 $k<0$ 时方向相反，长度是 $|k|$ 倍。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/dot-product": {
+    "hook": {
+      "title": "斜着拉东西时，力有多少真正用在“向前走”上？",
+      "lead": [
+        "斜向上拉推车的绳子时，力的一部分用在把推车往上提的方向，真正帮推车向前走的只有剩下的部分。在物理中，用力 $\\vec F$ 使物体移动 $\\vec s$ 时所做的功，用 $|\\vec F||\\vec s|\\cos\\theta$（$\\theta$ 是两个箭头之间的角）来计算。",
+        "这个“两个箭头的大小，再乘上方向一致程度”的数，就是内积。只要知道坐标，不用量角度，只需“对应位置相乘再相加”就能求出，还可以直接用来判断是否垂直。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "内积是“大小 × 大小 × cos”",
+        "paragraphs": [
+          "把两个向量 $\\vec a$、$\\vec b$ 的起点放在一起时，设它们之间的角为 $\\theta$（$0^\\circ\\le\\theta\\le180^\\circ$）。$|\\vec a||\\vec b|\\cos\\theta$ 叫作 $\\vec a$ 与 $\\vec b$ 的内积（也叫数量积），写作 $\\vec a\\cdot\\vec b$。",
+          "为什么要乘 $\\cos\\theta$，用开头的推车来想就明白了。斜着拉的力 $\\vec F$ 可以分成沿前进方向的部分（长度 $|\\vec F|\\cos\\theta$）和与之垂直的部分（长度 $|\\vec F|\\sin\\theta$），让推车向前走的只有前者。所以功就是沿前进方向的部分 $|\\vec F|\\cos\\theta$ 乘以移动的距离 $|\\vec s|$。",
+          "例如 $|\\vec a|=2$、$|\\vec b|=5$、$\\theta=60^\\circ$ 时，$\\vec a\\cdot\\vec b=2\\times5\\times\\frac{1}{2}=5$。内积不是向量，而是一个数。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$|\\vec a|=3$、$|\\vec b|=4$，夹角 $\\theta=120^\\circ$ 时，$\\vec a\\cdot\\vec b$ 是多少？",
+          "choices": null,
+          "answer": "-6",
+          "why": "$\\cos120^\\circ=-\\frac{1}{2}$，所以是 $3\\times4\\times\\left(-\\frac{1}{2}\\right)=-6$。"
+        }
+      },
+      {
+        "heading": "看符号，就知道角是锐角还是钝角",
+        "paragraphs": [
+          "$|\\vec b|\\cos\\theta$ 是把 $\\vec b$ 垂直投到 $\\vec a$ 方向的直线上得到的“影子”的长度，再带上表示方向的符号。内积可以看成这个影子的长度乘以 $|\\vec a|$ 的数。",
+          "所以 $\\theta$ 是锐角时内积为正，是直角时影子消失、内积为 0，是钝角时影子反向、内积为负。拿开头的功来说，正侧向拉时功为 0，向后拉时功为负。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "非零向量 $\\vec a$、$\\vec b$ 的内积为负时，夹角 $\\theta$ 怎样？",
+          "choices": [
+            "小于 $90^\\circ$",
+            "恰好是 $90^\\circ$",
+            "大于 $90^\\circ$"
+          ],
+          "answer": "大于 $90^\\circ$",
+          "why": "大小是正的，所以内积的符号与 $\\cos\\theta$ 的符号相同。$\\cos\\theta<0$ 是在 $90^\\circ<\\theta\\le180^\\circ$ 时，除了钝角，也包括方向正好相反的 $180^\\circ$。"
+        }
+      },
+      {
+        "heading": "用坐标算，就是“对应位置相乘再相加”",
+        "paragraphs": [
+          "知道坐标时，对于 $\\vec a=(a_1,\\,a_2)$、$\\vec b=(b_1,\\,b_2)$，可以用 $\\vec a\\cdot\\vec b=a_1b_1+a_2b_2$ 计算。例如 $(2,\\,1)\\cdot(3,\\,-1)=6-1=5$。实际上，这两个向量的大小是 $\\sqrt5$ 和 $\\sqrt{10}$，夹角是 $45^\\circ$，按定义计算也得到 $\\sqrt5\\times\\sqrt{10}\\times\\frac{\\sqrt2}{2}=\\frac{\\sqrt{100}}{2}=5$。",
+          "用这个滑块改变坐标，看看内积怎样变化。符号相同的坐标相乘会使内积增大，符号相反的相乘会使内积减小。把 $\\vec b$ 设为 $(1,\\,-2)$，它就与 $\\vec a=(2,\\,1)$ 垂直，内积为 0。这个式子为什么和最初的定义得到相同的值，可以由余弦定理推出（见下面的严谨层）。"
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/matrices"
+        },
+        "quick": {
+          "q": "$(-1,\\,3)\\cdot(4,\\,2)$ 是多少？",
+          "choices": null,
+          "answer": "2",
+          "why": "$(-1)\\times4+3\\times2=-4+6=2$。"
+        }
+      },
+      {
+        "heading": "内积为 0，就是垂直的标志",
+        "paragraphs": [
+          "对于两个非零向量，$\\vec a\\cdot\\vec b=0$ 与 $\\vec a$、$\\vec b$ 垂直是同一个意思。因为使 $\\cos\\theta=0$ 的角只有 $90^\\circ$。",
+          "利用这一点，可以由垂直的条件求出未知的坐标。例如 $(2,\\,5)$ 与 $(x,\\,-4)$ 垂直，则由 $2x-20=0$ 得 $x=10$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "使 $(6,\\,-2)$ 与 $(1,\\,k)$ 垂直的 $k$ 是多少？",
+          "choices": null,
+          "answer": "3",
+          "why": "内积为 0，所以 $6\\times1+(-2)\\times k=0$，由 $6-2k=0$ 得 $k=3$。"
+        }
+      },
+      {
+        "heading": "空间向量也一样",
+        "paragraphs": [
+          "对于空间向量 $\\vec a=(a_1,\\,a_2,\\,a_3)$、$\\vec b=(b_1,\\,b_2,\\,b_3)$，定义同样是 $|\\vec a||\\vec b|\\cos\\theta$，用坐标就是把三个乘积全部相加：$a_1b_1+a_2b_2+a_3b_3$。",
+          "例如 $(2,\\,1,\\,-1)\\cdot(1,\\,0,\\,3)=2+0-3=-1$。注意不要忘了加上第三个坐标的乘积，还要注意负数相乘的符号。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,\\,0,\\,-2)\\cdot(3,\\,5,\\,1)$ 是多少？",
+          "choices": null,
+          "answer": "1",
+          "why": "$1\\times3+0\\times5+(-2)\\times1=3+0-2=1$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "内积的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“大小 × 大小 × cos”，准确地说是下面的定义。$\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$ 时，以一点 O 为起点，设 $\\vec a=\\overrightarrow{\\mathrm{OA}}$、$\\vec b=\\overrightarrow{\\mathrm{OB}}$，把 $\\theta=\\angle\\mathrm{AOB}$（$0^\\circ\\le\\theta\\le180^\\circ$）叫作 $\\vec a$ 与 $\\vec b$ 的夹角。"
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta"
+        ],
+        "after": [
+          "$\\vec a=\\vec 0$ 或 $\\vec b=\\vec 0$ 时，规定 $\\vec a\\cdot\\vec b=0$。内积的值是实数（标量），记号“$\\cdot$”不能省略。",
+          "易错点：夹角要把起点放在一起来量。在正三角形 ABC 中，$\\overrightarrow{\\mathrm{AB}}$ 与 $\\overrightarrow{\\mathrm{BC}}$ 的夹角不是顶点 B 处的内角 $60^\\circ$，而是把 $\\overrightarrow{\\mathrm{AB}}$ 平移到 B 后量得的 $120^\\circ$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "用坐标表示的内积",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“对应位置相乘再相加”，准确地说是下面的公式。在平面中设 $\\vec a=(a_1,\\,a_2)$、$\\vec b=(b_1,\\,b_2)$，在空间中用三个坐标。"
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=a_1b_1+a_2b_2",
+          "\\vec a\\cdot\\vec b=a_1b_1+a_2b_2+a_3b_3"
+        ],
+        "after": [
+          "把坐标竖着写成 $\\begin{pmatrix}a_1\\\\a_2\\end{pmatrix}\\cdot\\begin{pmatrix}b_1\\\\b_2\\end{pmatrix}$，计算也一样。",
+          "推导：$\\vec a$、$\\vec b$ 不是零向量时，对 $\\triangle\\mathrm{OAB}$ 用余弦定理得 $|\\vec b-\\vec a|^2=|\\vec a|^2+|\\vec b|^2-2|\\vec a||\\vec b|\\cos\\theta$。所以 $\\vec a\\cdot\\vec b=\\frac{1}{2}\\left(|\\vec a|^2+|\\vec b|^2-|\\vec b-\\vec a|^2\\right)$，代入坐标得 $\\frac{1}{2}\\{(a_1^2+a_2^2)+(b_1^2+b_2^2)-(b_1-a_1)^2-(b_2-a_2)^2\\}=a_1b_1+a_2b_2$（$\\theta=0^\\circ,\\,180^\\circ$ 时三角形退化，这个等式依然成立）。如果其中一个是零向量，两边都是 0。",
+          "易错点：负坐标相乘的符号。$(3,\\,-2)\\cdot(1,\\,6)=3+(-12)=-9$，如果把 $(-2)\\times6$ 算成 $+12$，就会得到 $15$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内积的性质",
+        "fold": null,
+        "paragraphs": [
+          "前面的计算遵循下面这些和数的乘法相似的运算律。每一条都可以代入坐标的式子来验证。"
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=\\vec b\\cdot\\vec a,\\qquad \\vec a\\cdot(\\vec b+\\vec c)=\\vec a\\cdot\\vec b+\\vec a\\cdot\\vec c,\\qquad (k\\vec a)\\cdot\\vec b=k(\\vec a\\cdot\\vec b)",
+          "\\vec a\\cdot\\vec a=|\\vec a|^2,\\qquad |\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2"
+        ],
+        "after": [
+          "$\\vec a\\cdot\\vec a=|\\vec a|^2$ 来自同一向量与自身的夹角是 $0^\\circ$（$\\cos0^\\circ=1$）。第二个式子用于不知道坐标、只凭大小和内积求 $|\\vec a+\\vec b|$ 的情形。",
+          "拓展：因为 $|\\cos\\theta|\\le1$，所以 $|\\vec a\\cdot\\vec b|\\le|\\vec a||\\vec b|$ 总成立（柯西–施瓦茨不等式）。等号只在 $\\vec a$ 与 $\\vec b$ 平行或其中一个为零向量时成立。",
+          "易错点：$\\vec a\\cdot\\vec a$ 是大小的平方。$\\vec a=(6,\\,8)$ 时，$\\vec a\\cdot\\vec a=36+64=100$，大小 $|\\vec a|=10$ 是它的平方根。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "垂直的条件",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“内积为 0 是垂直的标志”，准确地说是下面的等价关系。$\\vec a\\perp\\vec b$ 表示 $\\vec a$ 与 $\\vec b$ 垂直（夹角为 $90^\\circ$）。"
+        ],
+        "formulas": [
+          "\\vec a\\perp\\vec b\\iff\\vec a\\cdot\\vec b=0\\qquad(\\vec a\\neq\\vec 0,\\ \\vec b\\neq\\vec 0)",
+          "(a_1,\\ a_2)\\perp(b_1,\\ b_2)\\iff a_1b_1+a_2b_2=0"
+        ],
+        "after": [
+          "易错点：与零向量的内积总是 0，但零向量没有方向，所以不说它“垂直”。条件 $\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$ 不能省略。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内积的几何意义（投影）",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“影子的长度”，准确地说就是投影。$\\vec a\\neq\\vec 0$ 时，从 $\\vec b$ 的终点向 $\\vec a$ 方向的直线作垂线所得到的带符号的长度 $|\\vec b|\\cos\\theta$，叫作 $\\vec b$ 在 $\\vec a$ 上的投影的长度。"
+        ],
+        "formulas": [
+          "|\\vec b|\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a|}"
+        ],
+        "after": [
+          "功 $W=\\vec F\\cdot\\vec s$ 是力 $\\vec F$ 中沿移动方向的部分（投影）乘以移动的长度。例如用力 $\\vec F=(3,\\,4)$（单位 N）使物体移动 $\\vec s=(5,\\,0)$（单位 m），则 $W=3\\times5+4\\times0=15$ J，在前进方向上起作用的力是 $3$ N。",
+          "由内积的值求出角本身的方法，在“夹角”一节中学习。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $\\vec a=(5,\\,-2)$ 与 $\\vec b=(3,\\,4)$ 的内积，并判断夹角是锐角、直角还是钝角。",
+        "steps": [
+          "$\\vec a\\cdot\\vec b=5\\times3+(-2)\\times4$。",
+          "$(-2)\\times4=-8$，所以 $15-8=7$。",
+          "内积为正，所以 $\\theta<90^\\circ$。而且 $5\\times4-(-2)\\times3=26\\neq0$，不平行（也不是 $0^\\circ$），所以夹角是锐角。"
+        ],
+        "answer": "$\\vec a\\cdot\\vec b=7$，锐角"
+      },
+      {
+        "prompt": "$|\\vec a|=2$、$|\\vec b|=3$、$\\vec a\\cdot\\vec b=-1$ 时，求 $|\\vec a+\\vec b|$。",
+        "steps": [
+          "利用 $|\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2$。",
+          "$|\\vec a+\\vec b|^2=4+2\\times(-1)+9=11$。",
+          "因为 $|\\vec a+\\vec b|\\ge0$，所以 $|\\vec a+\\vec b|=\\sqrt{11}\\approx3.32$。"
+        ],
+        "answer": "$\\sqrt{11}\\approx3.32$"
+      },
+      {
+        "prompt": "求使 $\\vec a=(4,\\,-3)$ 与 $\\vec b=(x,\\,8)$ 垂直的 $x$。",
+        "steps": [
+          "两个都不是零向量，所以垂直 $\\iff\\vec a\\cdot\\vec b=0$。",
+          "$4x+(-3)\\times8=0$，即 $4x-24=0$。",
+          "$x=6$。验证：$(4,\\,-3)\\cdot(6,\\,8)=24-24=0$。"
+        ],
+        "answer": "$x=6$"
+      }
+    ],
+    "summary": [
+      "内积是由 $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$（$\\theta$ 是起点放在一起量得的夹角）确定的数，用坐标表示是 $a_1b_1+a_2b_2$（空间中还要 $+a_3b_3$）。",
+      "对于非零向量，内积为正时夹角小于 $90^\\circ$，为 0 时垂直，为负时夹角大于 $90^\\circ$。由垂直条件 $\\vec a\\cdot\\vec b=0$ 可以求出未知的坐标。",
+      "$\\vec a\\cdot\\vec a=|\\vec a|^2$，内积也能像 $|\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2$ 这样用于计算大小。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/angle": {
+    "hook": {
+      "title": "怎样用角度来衡量两个箭头有多“同向”？",
+      "lead": [
+        "在地图上，从车站看学校的方向和公园的方向张开了多少度，用量角器一量就知道。可是如果方向是用 $(-1,\\,2)$ 和 $(1,\\,3)$ 这样的数给出的呢？不用画图，只靠计算就能求出 $45^\\circ$。",
+        "要用的是内积。把内积 $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ 对 $\\cos\\theta$ 解出来，就能由坐标得到角的余弦，再从中读出角。数据分析中衡量“两组数据方向有多相似”的余弦相似度，也正是这个值。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "夹角在 0° 到 180° 之间",
+        "paragraphs": [
+          "把两个向量 $\\vec a$、$\\vec b$ 的起点放在一起画出箭头时，两个箭头之间的角叫作 $\\vec a$ 与 $\\vec b$ 的夹角。量的是张开较小的那一边，所以 $0^\\circ\\le\\theta\\le180^\\circ$（用弧度制是 $0\\le\\theta\\le\\pi$）。",
+          "方向相同时是 $0^\\circ$，垂直时是 $90^\\circ$，方向正好相反时是 $180^\\circ$。其中一个是零向量时，因为没有方向，不考虑夹角。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\vec a=(2,\\,0)$ 与 $\\vec b=(-3,\\,0)$ 的夹角是多少？",
+          "choices": [
+            "$0^\\circ$",
+            "$90^\\circ$",
+            "$180^\\circ$"
+          ],
+          "answer": "$180^\\circ$",
+          "why": "$\\vec a$ 向右，$\\vec b$ 向左，方向正好相反。即使长度不同，夹角也只由方向决定。"
+        }
+      },
+      {
+        "heading": "把内积的式子对 cos 解出来",
+        "paragraphs": [
+          "把内积的定义 $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ 两边同除以 $|\\vec a||\\vec b|$，得到 $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$。只有两个都不是零向量、$|\\vec a||\\vec b|>0$ 时才能这样除。",
+          "知道了 $\\cos\\theta$，在 $0^\\circ$ 到 $180^\\circ$ 的范围内取这个值的角只有一个，所以角就确定了。例如 $|\\vec a|=4$、$|\\vec b|=1$、$\\vec a\\cdot\\vec b=-2$ 时，$\\cos\\theta=-\\frac{2}{4}=-\\frac{1}{2}$，$\\theta=120^\\circ$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$|\\vec a|=2$、$|\\vec b|=5$、$\\vec a\\cdot\\vec b=5$ 时，夹角 $\\theta$ 是多少度？",
+          "choices": null,
+          "answer": "60",
+          "why": "$\\cos\\theta=\\frac{5}{2\\times5}=\\frac{1}{2}$，所以 $\\theta=60^\\circ$。"
+        }
+      },
+      {
+        "heading": "代入坐标，最后分母有理化再读角",
+        "paragraphs": [
+          "开头的 $(-1,\\,2)$ 和 $(1,\\,3)$，内积是 $-1+6=5$，大小是 $\\sqrt5$ 和 $\\sqrt{10}$。所以 $\\cos\\theta=\\frac{5}{\\sqrt5\\times\\sqrt{10}}=\\frac{5}{\\sqrt{50}}=\\frac{5}{5\\sqrt2}=\\frac{1}{\\sqrt2}$。",
+          "分母有理化后 $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$，这是 $\\cos45^\\circ$ 的值，所以 $\\theta=45^\\circ$。先化成便于和常用余弦值（$\\frac{1}{2}$、$\\frac{\\sqrt2}{2}$、$\\frac{\\sqrt3}{2}$ 以及它们的相反数）比较的形式，再读出角。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\vec a=(1,\\,0)$、$\\vec b=(-1,\\,\\sqrt3)$ 的夹角是多少度？",
+          "choices": null,
+          "answer": "120",
+          "why": "$\\vec a\\cdot\\vec b=-1$，$|\\vec a|=1$，$|\\vec b|=\\sqrt{1+3}=2$，所以 $\\cos\\theta=-\\frac{1}{2}$，$\\theta=120^\\circ$。"
+        }
+      },
+      {
+        "heading": "看内积的符号，先知道是否大于 $90^\\circ$",
+        "paragraphs": [
+          "$\\cos\\theta$ 的分母 $|\\vec a||\\vec b|$ 总是正的，所以 $\\cos\\theta$ 的符号与内积的符号相同。内积为正时夹角小于 $90^\\circ$，为 0 时是直角，为负时大于 $90^\\circ$，所以在计算大小之前就能心中有数。",
+          "用这个滑块改变角度和长度的倍数，看看余弦相似度一栏（$\\cos\\theta$ 的值）。让角大于 $90^\\circ$ 时值变为负，改变箭头的长度，值不变。"
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/distances"
+        },
+        "quick": {
+          "q": "$\\vec a=(3,\\,-4)$ 与 $\\vec b=(1,\\,1)$ 的夹角是？",
+          "choices": [
+            "钝角",
+            "锐角",
+            "直角"
+          ],
+          "answer": "钝角",
+          "why": "$\\vec a\\cdot\\vec b=3-4=-1<0$，所以 $\\cos\\theta<0$，$\\theta$ 大于 $90^\\circ$。两个向量也不是方向相反（平行），所以是钝角。"
+        }
+      },
+      {
+        "heading": "空间中步骤也一样",
+        "paragraphs": [
+          "对于空间向量，也用三个坐标计算内积和大小，再代入同一个公式。例如 $(1,\\,0,\\,1)$ 与 $(0,\\,1,\\,1)$，内积是 $0+0+1=1$，大小都是 $\\sqrt2$，所以 $\\cos\\theta=\\frac{1}{2}$，$\\theta=60^\\circ$。",
+          "在空间中很难画图量角，所以能用计算求出来就更有用了。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,\\,2,\\,2)$ 与 $(2,\\,-2,\\,1)$ 的夹角是多少度？",
+          "choices": null,
+          "answer": "90",
+          "why": "内积是 $2-4+2=0$，所以 $\\cos\\theta=0$，$\\theta=90^\\circ$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "夹角的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“张开较小的那一边的角”，准确地说是下面这个角。对于 $\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$，以一点 O 为起点表示成 $\\vec a=\\overrightarrow{\\mathrm{OA}}$、$\\vec b=\\overrightarrow{\\mathrm{OB}}$ 时，把 $\\theta=\\angle\\mathrm{AOB}$ 叫作 $\\vec a$ 与 $\\vec b$ 的夹角。"
+        ],
+        "formulas": [
+          "0^\\circ\\le\\theta\\le180^\\circ\\qquad(0\\le\\theta\\le\\pi)"
+        ],
+        "after": [
+          "$\\vec a$ 与 $\\vec b$ 方向相同时 $\\theta=0^\\circ$，方向相反时 $\\theta=180^\\circ$。含有零向量的一组向量，不定义夹角。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "夹角的余弦",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把内积的式子对 cos 解出来”，准确地说是下面的公式。$\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$ 时，"
+        ],
+        "formulas": [
+          "\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}",
+          "\\cos\\theta=\\frac{a_1b_1+a_2b_2}{\\sqrt{a_1^2+a_2^2}\\,\\sqrt{b_1^2+b_2^2}},\\qquad \\cos\\theta=\\frac{a_1b_1+a_2b_2+a_3b_3}{\\sqrt{a_1^2+a_2^2+a_3^2}\\,\\sqrt{b_1^2+b_2^2+b_3^2}}"
+        ],
+        "after": [
+          "第二个式子用平面坐标写出，第三个用空间坐标写出。把大小写作 $\\|\\vec a\\|$ 时也是同样的式子。$\\cos\\theta$ 的值一定在 $-1$ 以上、$1$ 以下，在数据分析中这个值叫作余弦相似度。",
+          "易错点：根号相乘，是把根号里的数相乘。$\\sqrt2\\times\\sqrt8=\\sqrt{16}=4$，不能把里面相加得 $\\sqrt{10}$。另外，分母是两个大小的积，不是大小的和。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由余弦值读出角",
+        "fold": null,
+        "paragraphs": [
+          "这是前面“与常用余弦值比较”时用的表。在 $0^\\circ\\le\\theta\\le180^\\circ$ 中，由 $\\cos\\theta$ 的值可以唯一确定角。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccccccc}\\theta&0^\\circ&30^\\circ&45^\\circ&60^\\circ&90^\\circ&120^\\circ&135^\\circ&150^\\circ&180^\\circ\\\\ \\hline \\cos\\theta&1&\\frac{\\sqrt3}{2}&\\frac{\\sqrt2}{2}&\\frac12&0&-\\frac12&-\\frac{\\sqrt2}{2}&-\\frac{\\sqrt3}{2}&-1\\end{array}"
+        ],
+        "after": [
+          "像 $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$、$\\frac{3}{2\\sqrt3}=\\frac{\\sqrt3}{2}$ 这样，先把分母有理化，再和表比较。值不在表中时（例如 $\\cos\\theta=\\frac{3}{5}$），通常就用 $\\cos\\theta$ 的值来作答。",
+          "易错点：$\\cos\\theta$ 为负时，角大于 $90^\\circ$。$\\cos\\theta=-\\frac{\\sqrt2}{2}$ 对应 $135^\\circ$，不是 $45^\\circ$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "锐角、直角、钝角的判定",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“看内积的符号先知道”，准确地说是下面的内容（$\\vec a\\neq\\vec 0$，$\\vec b\\neq\\vec 0$）。"
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b>0\\iff0^\\circ\\le\\theta<90^\\circ,\\qquad \\vec a\\cdot\\vec b=0\\iff\\theta=90^\\circ,\\qquad \\vec a\\cdot\\vec b<0\\iff90^\\circ<\\theta\\le180^\\circ"
+        ],
+        "after": [
+          "内积为正时也包括 $\\theta=0^\\circ$（同向），为负时也包括 $\\theta=180^\\circ$（反向）。严格地说“锐角”是 $0^\\circ<\\theta<90^\\circ$，所以是否同向要用平行的条件另外确认。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角形的面积",
+        "fold": "advanced",
+        "paragraphs": [
+          "知道了夹角，也能求出两个向量构成的三角形的面积。设 $\\vec a=\\overrightarrow{\\mathrm{OA}}$、$\\vec b=\\overrightarrow{\\mathrm{OB}}$，则 $\\triangle\\mathrm{OAB}$ 的面积 $S$ 是 $\\frac{1}{2}|\\vec a||\\vec b|\\sin\\theta$，利用 $\\sin\\theta=\\sqrt{1-\\cos^2\\theta}$ 可以化成下面的形式。"
+        ],
+        "formulas": [
+          "S=\\frac12\\sqrt{|\\vec a|^2|\\vec b|^2-(\\vec a\\cdot\\vec b)^2}=\\frac12|a_1b_2-a_2b_1|"
+        ],
+        "after": [
+          "右边的形式是用平面坐标写的，$a_1b_2-a_2b_1$ 是把两个向量排在一起所成矩阵的行列式（在大学学习的“2×2 行列式”一节中，作为平行四边形的面积来讨论）。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $\\vec a=(0,\\,2)$、$\\vec b=(3,\\,-3)$ 的夹角 $\\theta$。",
+        "steps": [
+          "内积：$\\vec a\\cdot\\vec b=0\\times3+2\\times(-3)=-6$（为负，可知大于 $90^\\circ$）。",
+          "大小：$|\\vec a|=2$，$|\\vec b|=\\sqrt{9+9}=\\sqrt{18}=3\\sqrt2$。",
+          "$\\cos\\theta=\\frac{-6}{2\\times3\\sqrt2}=-\\frac{1}{\\sqrt2}=-\\frac{\\sqrt2}{2}$。",
+          "在 $0^\\circ\\le\\theta\\le180^\\circ$ 中，使 $\\cos\\theta=-\\frac{\\sqrt2}{2}$ 的是 $\\theta=135^\\circ$。"
+        ],
+        "answer": "$\\theta=135^\\circ$"
+      },
+      {
+        "prompt": "对于三点 $\\mathrm A(1,\\,1)$、$\\mathrm B(4,\\,5)$、$\\mathrm C(8,\\,2)$，求 $\\angle\\mathrm{BAC}$。",
+        "steps": [
+          "$\\angle\\mathrm{BAC}$ 是以 A 为起点的 $\\overrightarrow{\\mathrm{AB}}$ 与 $\\overrightarrow{\\mathrm{AC}}$ 的夹角。",
+          "$\\overrightarrow{\\mathrm{AB}}=(3,\\,4)$，$\\overrightarrow{\\mathrm{AC}}=(7,\\,1)$，内积是 $21+4=25$。",
+          "大小是 $5$ 和 $\\sqrt{50}=5\\sqrt2$，所以 $\\cos\\angle\\mathrm{BAC}=\\frac{25}{5\\times5\\sqrt2}=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$。",
+          "所以 $\\angle\\mathrm{BAC}=45^\\circ$。"
+        ],
+        "answer": "$\\angle\\mathrm{BAC}=45^\\circ$"
+      },
+      {
+        "prompt": "求空间向量 $\\vec a=(-2,\\,-1,\\,1)$、$\\vec b=(1,\\,1,\\,0)$ 的夹角 $\\theta$。",
+        "steps": [
+          "内积：$(-2)\\times1+(-1)\\times1+1\\times0=-3$。",
+          "大小：$|\\vec a|=\\sqrt{4+1+1}=\\sqrt6$，$|\\vec b|=\\sqrt{1+1+0}=\\sqrt2$。",
+          "$\\cos\\theta=\\frac{-3}{\\sqrt6\\times\\sqrt2}=\\frac{-3}{\\sqrt{12}}=\\frac{-3}{2\\sqrt3}=-\\frac{\\sqrt3}{2}$。",
+          "所以 $\\theta=150^\\circ$。"
+        ],
+        "answer": "$\\theta=150^\\circ$"
+      }
+    ],
+    "summary": [
+      "夹角 $\\theta$（$0^\\circ\\le\\theta\\le180^\\circ$）是把两个非零向量的起点放在一起来量的，用 $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$ 求出。",
+      "用坐标计算内积和大小，把分母有理化后，与 $\\frac{1}{2}$、$\\frac{\\sqrt2}{2}$、$\\frac{\\sqrt3}{2}$ 等值比较来读出角。空间中步骤也一样。",
+      "$\\cos\\theta$ 的符号与内积的符号相同：为正时小于 $90^\\circ$（锐角或同向），为 0 时是直角，为负时大于 $90^\\circ$（钝角或反向）。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/space": {
+    "hook": {
+      "title": "要说清无人机的位置，需要几个数？",
+      "lead": [
+        "地图上的地点，用“向东多少、向北多少”两个数就能说清，可在空中飞的无人机还需要“高度”。空间中的点用三个数组成的数组表示，移动也就成了有“东、北、上”三个坐标的向量。",
+        "好消息是，在平面上学过的计算几乎可以原样使用。加法、大小、内积，都只是多了一个坐标。这一页我们确认第三个坐标的处理方法，并一直学到空间特有的“球面方程”。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "三条轴和三个坐标",
+        "paragraphs": [
+          "取在原点 O 处两两垂直相交的 $x$ 轴、$y$ 轴、$z$ 轴，空间中的点 P 就能用坐标 $(x,\\,y,\\,z)$ 表示。空间向量也用起点放在原点时终点的坐标表示为 $\\vec a=(a_1,\\,a_2,\\,a_3)$。",
+          "连接两点的向量和平面一样，是“终点 − 起点”。例如从 $\\mathrm A(2,\\,0,\\,1)$ 到 $\\mathrm B(5,\\,-1,\\,3)$，$\\overrightarrow{\\mathrm{AB}}=(3,\\,-1,\\,2)$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathrm A(1,\\,0,\\,2)$、$\\mathrm B(3,\\,-1,\\,5)$ 时，$\\overrightarrow{\\mathrm{AB}}$ 是多少？",
+          "choices": [
+            "$(4,\\,-1,\\,7)$",
+            "$(2,\\,-1,\\,3)$",
+            "$(-2,\\,1,\\,-3)$",
+            "$(2,\\,1,\\,3)$"
+          ],
+          "answer": "$(2,\\,-1,\\,3)$",
+          "why": "终点 − 起点，得 $(3-1,\\,-1-0,\\,5-2)=(2,\\,-1,\\,3)$。"
+        }
+      },
+      {
+        "heading": "加法、减法、数乘，按三个坐标分别算",
+        "paragraphs": [
+          "和、差、数乘与平面一样，按坐标分别计算。$(a_1,\\,a_2,\\,a_3)+(b_1,\\,b_2,\\,b_3)=(a_1+b_1,\\,a_2+b_2,\\,a_3+b_3)$，$k(a_1,\\,a_2,\\,a_3)=(ka_1,\\,ka_2,\\,ka_3)$。",
+          "像 $2\\vec a-3\\vec b$ 这样的式子，先写出 $2\\vec a$ 和 $3\\vec b$ 再相减，第三个坐标的符号就不容易出错。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,\\,2,\\,0)+2(0,\\,-1,\\,3)$ 是多少？",
+          "choices": [
+            "$(1,\\,1,\\,3)$",
+            "$(2,\\,0,\\,6)$",
+            "$(1,\\,0,\\,6)$",
+            "$(1,\\,4,\\,6)$"
+          ],
+          "answer": "$(1,\\,0,\\,6)$",
+          "why": "$2(0,\\,-1,\\,3)=(0,\\,-2,\\,6)$，所以和是 $(1+0,\\,2-2,\\,0+6)=(1,\\,0,\\,6)$。"
+        }
+      },
+      {
+        "heading": "大小：用两次勾股定理",
+        "paragraphs": [
+          "$\\vec a=(a_1,\\,a_2,\\,a_3)$ 的大小，就是这个图中长方体对角线的长度。先算底面的对角线 $\\sqrt{a_1^2+a_2^2}$，它与高 $|a_3|$ 夹成直角，再用一次勾股定理，得到 $|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}$。",
+          "图中的长方体（长 4、宽 1、高 8），底面的对角线是 $\\sqrt{17}$，整体的对角线是 $\\sqrt{17+64}=\\sqrt{81}=9$。"
+        ],
+        "figures": [
+          {
+            "caption": "长 4、宽 1、高 8 的长方体。从顶点 A 到离它最远的顶点 G 的对角线，对应向量 (4, 1, 8) 的大小 9。",
+            "shape": "space-diagonal",
+            "numbers": "4, 1, 8"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\vec a=(2,\\,-1,\\,2)$ 的大小 $|\\vec a|$ 是多少？",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\sqrt{2^2+(-1)^2+2^2}=\\sqrt{4+1+4}=\\sqrt9=3$。"
+        }
+      },
+      {
+        "heading": "内积和夹角，也只是在同一个式子里加上第三项",
+        "paragraphs": [
+          "空间向量的内积与平面一样，定义为 $|\\vec a||\\vec b|\\cos\\theta$，用坐标表示是 $a_1b_1+a_2b_2+a_3b_3$。夹角用 $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$（非零向量时）求。",
+          "例如 $(1,\\,1,\\,0)$ 与 $(0,\\,1,\\,1)$，内积为 1，大小都是 $\\sqrt2$，所以 $\\cos\\theta=\\frac12$，$\\theta=60^\\circ$。内积为 0 就是垂直，与平面不同的是，在空间中与一个向量垂直的方向有无数个。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(2,\\,0,\\,-1)\\cdot(1,\\,5,\\,4)$ 是多少？",
+          "choices": null,
+          "answer": "-2",
+          "why": "$2\\times1+0\\times5+(-1)\\times4=2+0-4=-2$。"
+        }
+      },
+      {
+        "heading": "到定点距离一定的点的集合，就是球面",
+        "paragraphs": [
+          "两点 A、B 间的距离是 $|\\overrightarrow{\\mathrm{AB}}|$，即坐标之差的平方和的算术平方根。例如 $\\mathrm A(1,\\,2,\\,3)$ 与 $\\mathrm B(3,\\,1,\\,1)$ 的距离是 $\\sqrt{4+1+4}=3$。",
+          "到球心 $\\mathrm C(a,\\,b,\\,c)$ 的距离恰好为 $r$ 的点 $\\mathrm P(x,\\,y,\\,z)$ 的集合，就是半径为 $r$ 的球面。把 $\\mathrm{CP}=r$ 两边平方，得到方程 $(x-a)^2+(y-b)^2+(z-c)^2=r^2$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "球面 $(x-1)^2+(y+2)^2+z^2=9$ 的球心是？",
+          "choices": [
+            "$(-1,\\,2,\\,0)$",
+            "$(1,\\,-2,\\,0)$",
+            "$(1,\\,2,\\,0)$"
+          ],
+          "answer": "$(1,\\,-2,\\,0)$",
+          "why": "$(y+2)^2=(y-(-2))^2$，$z^2=(z-0)^2$，所以球心是 $(1,\\,-2,\\,0)$，半径是 $\\sqrt9=3$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "空间直角坐标系与空间向量的坐标",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“三条轴和三个坐标”，准确地说是这样的：确定了在原点 O 处两两垂直的三条数轴（$x$ 轴、$y$ 轴、$z$ 轴）的空间叫作坐标空间，把空间向量 $\\vec a$ 的起点放在 O 时终点的坐标 $(a_1,\\,a_2,\\,a_3)$，叫作 $\\vec a$ 的坐标。"
+        ],
+        "formulas": [
+          "\\vec a=(a_1,\\ a_2,\\ a_3)=a_1\\vec e_1+a_2\\vec e_2+a_3\\vec e_3",
+          "\\overrightarrow{\\mathrm{AB}}=\\overrightarrow{\\mathrm{OB}}-\\overrightarrow{\\mathrm{OA}}=(b_1-a_1,\\ b_2-a_2,\\ b_3-a_3)"
+        ],
+        "after": [
+          "$\\vec e_1=(1,\\,0,\\,0)$、$\\vec e_2=(0,\\,1,\\,0)$、$\\vec e_3=(0,\\,0,\\,1)$ 是空间的基本单位向量。两个向量的三个坐标全部相等时，它们相等；零向量是 $\\vec 0=(0,\\,0,\\,0)$。坐标有时也竖着排写。",
+          "第二个式子中，对于 $\\mathrm A(a_1,\\,a_2,\\,a_3)$、$\\mathrm B(b_1,\\,b_2,\\,b_3)$ 的 $\\overrightarrow{\\mathrm{OA}}$、$\\overrightarrow{\\mathrm{OB}}$，叫作 A、B 的位置向量。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "运算与大小",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“按坐标分别计算”和“用两次勾股定理”，准确地说是下面的式子。"
+        ],
+        "formulas": [
+          "\\vec a\\pm\\vec b=(a_1\\pm b_1,\\ a_2\\pm b_2,\\ a_3\\pm b_3),\\qquad k\\vec a=(ka_1,\\ ka_2,\\ ka_3)",
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}"
+        ],
+        "after": [
+          "推导：设从 $\\mathrm P(a_1,\\,a_2,\\,a_3)$ 向 $xy$ 平面作垂线的垂足为 $\\mathrm H(a_1,\\,a_2,\\,0)$，则 $\\mathrm{OH}^2=a_1^2+a_2^2$，$\\mathrm{HP}=|a_3|$，且 $\\angle\\mathrm{OHP}=90^\\circ$。所以 $\\mathrm{OP}^2=a_1^2+a_2^2+a_3^2$。",
+          "大小也写作 $\\|\\vec a\\|$（范数）。$|\\vec a|\\ge0$，只有 $\\vec a=\\vec 0$ 时才为 0。",
+          "易错点：大小不是坐标的和。$(1,\\,-2,\\,2)$ 的大小不是 $1+(-2)+2=1$，而是 $\\sqrt{1+4+4}=3$。另外，像 $(2,\\,2,\\,-2)$ 的大小 $\\sqrt{12}=2\\sqrt3$ 那样，要把根号里的平方数提出来作答。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内积与夹角",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只是加上第三项”，准确地说是下面的公式。夹角 $\\theta$ 的定义（$\\vec a\\neq\\vec 0$、$\\vec b\\neq\\vec 0$，起点放在一起，$0^\\circ\\le\\theta\\le180^\\circ$）与平面相同。"
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta=a_1b_1+a_2b_2+a_3b_3",
+          "\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|},\\qquad \\vec a\\perp\\vec b\\iff\\vec a\\cdot\\vec b=0\\quad(\\vec a\\neq\\vec 0,\\ \\vec b\\neq\\vec 0)"
+        ],
+        "after": [
+          "坐标的式子与平面一样，把三个坐标的大小代入余弦定理 $|\\vec b-\\vec a|^2=|\\vec a|^2+|\\vec b|^2-2\\,\\vec a\\cdot\\vec b$ 就能推出。零向量没有夹角，所以不能用 $\\cos\\theta$ 的式子。",
+          "易错点：忘记加上第三个坐标的乘积，以及两个负数相乘的符号。$(-3)\\times(-2)=6$，不是 $-6$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "两点间的距离与球面方程",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“到定点距离一定的点的集合”，准确地说用下面的式子表示。对于两点 $\\mathrm A(a_1,\\,a_2,\\,a_3)$、$\\mathrm B(b_1,\\,b_2,\\,b_3)$，以及球心为 $\\mathrm C(a,\\,b,\\,c)$、半径为 $r$（$r>0$）的球面，"
+        ],
+        "formulas": [
+          "\\mathrm{AB}=|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{(b_1-a_1)^2+(b_2-a_2)^2+(b_3-a_3)^2}",
+          "(x-a)^2+(y-b)^2+(z-c)^2=r^2"
+        ],
+        "after": [
+          "球心是原点时，方程为 $x^2+y^2+z^2=r^2$。像 $x^2+y^2+z^2-2x+4y-4=0$ 这样展开的式子，对 $x$、$y$、$z$ 分别配方，化成 $(x-1)^2+(y+2)^2+z^2=9$，就能读出球心 $(1,\\,-2,\\,0)$、半径 3。",
+          "易错点：球心的坐标是括号里被减去的数。$(y+2)^2$ 对应的 $y$ 坐标是 $-2$。另外右边是 $r^2$，所以半径是右边的算术平方根。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "已知 $\\mathrm A(2,\\,-1,\\,3)$、$\\mathrm B(4,\\,1,\\,2)$，求 $\\overrightarrow{\\mathrm{AB}}$ 的坐标以及两点 A、B 间的距离。",
+        "steps": [
+          "终点 − 起点：$\\overrightarrow{\\mathrm{AB}}=(4-2,\\,1-(-1),\\,2-3)=(2,\\,2,\\,-1)$。",
+          "距离就是大小：$\\sqrt{2^2+2^2+(-1)^2}=\\sqrt{4+4+1}=\\sqrt9=3$。"
+        ],
+        "answer": "$\\overrightarrow{\\mathrm{AB}}=(2,\\,2,\\,-1)$，距离 $3$"
+      },
+      {
+        "prompt": "求 $\\vec a=(1,\\,0,\\,-1)$、$\\vec b=(0,\\,1,\\,1)$ 的夹角 $\\theta$。",
+        "steps": [
+          "内积：$1\\times0+0\\times1+(-1)\\times1=-1$。",
+          "大小：$|\\vec a|=\\sqrt{1+0+1}=\\sqrt2$，$|\\vec b|=\\sqrt{0+1+1}=\\sqrt2$。",
+          "$\\cos\\theta=\\frac{-1}{\\sqrt2\\times\\sqrt2}=-\\frac12$，所以 $\\theta=120^\\circ$。"
+        ],
+        "answer": "$\\theta=120^\\circ$"
+      },
+      {
+        "prompt": "求球心为 $\\mathrm C(2,\\,-1,\\,3)$、经过点 $\\mathrm P(3,\\,1,\\,1)$ 的球面方程。",
+        "steps": [
+          "半径是 $\\mathrm{CP}$：$\\mathrm{CP}^2=(3-2)^2+(1-(-1))^2+(1-3)^2=1+4+4=9$。",
+          "$r^2=9$（$r=3$），所以 $(x-2)^2+(y+1)^2+(z-3)^2=9$。",
+          "验证：代入 P 得 $1+4+4=9$，P 确实在球面上。"
+        ],
+        "answer": "$(x-2)^2+(y+1)^2+(z-3)^2=9$（半径 $3$）"
+      }
+    ],
+    "summary": [
+      "空间向量用三个坐标 $(a_1,\\,a_2,\\,a_3)$ 表示，$\\overrightarrow{\\mathrm{AB}}$ 是终点 − 起点，和、差、数乘按坐标分别计算。",
+      "大小是用两次勾股定理得到的 $\\sqrt{a_1^2+a_2^2+a_3^2}$，内积是 $a_1b_1+a_2b_2+a_3b_3$，夹角由 $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$ 求出。",
+      "球心为 $(a,\\,b,\\,c)$、半径为 $r$ 的球面是 $(x-a)^2+(y-b)^2+(z-c)^2=r^2$，球心的坐标是括号里被减去的数。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

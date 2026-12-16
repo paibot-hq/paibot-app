@@ -1,0 +1,741 @@
+{
+  "logic/negation": {
+    "hook": {
+      "title": "“全员赞成”是假话。那么是“全员反对”吗？",
+      "lead": [
+        "要说“全班都赞成”不对，并不需要全员反对。只要有一个人没有赞成就够了。否定的句子，根据对原句中的“全员”“且”“或”怎样改变，意思会完全不同。",
+        "当“如果下雨，比赛就取消”正确时，“如果比赛没有取消，就没有下雨”也是正确的。另一方面，“如果比赛取消了，就是下雨了”却不能这样说（可能是因为别的原因取消的）。我们用数学的语言来整理如何正确地否定条件（否定），以及一定能保持正确性的改写（逆否命题）。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "命题是能判断正确与否的句子",
+        "paragraphs": [
+          "像“4 的倍数是 2 的倍数”这样，能明确判断正确与否的句子或式子叫做命题。正确时称为真，不正确时称为假。",
+          "“若 $x^2=1$，则 $x=1$”是假命题。因为 $x=-1$ 满足 $x^2=1$，但不是 $x=1$。满足条件却不满足结论的例子叫做反例，只要举出一个就能说明命题是假的。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "下面哪一个是说明命题“若 $x^2>1$，则 $x>1$”为假的反例？",
+          "choices": [
+            "$x=2$",
+            "$x=-2$",
+            "$x=0$"
+          ],
+          "answer": "$x=-2$",
+          "why": "$x=-2$ 满足 $x^2=4>1$，但不满足 $x>1$。$x=0$ 不满足条件 $x^2>1$，所以不是反例。"
+        }
+      },
+      {
+        "heading": "条件的否定，就是该条件不成立的范围",
+        "paragraphs": [
+          "像“$x>3$”这样含有 $x$ 的句子叫做条件。对于条件 $p$，“不是 $p$”叫做 $p$ 的否定，记作 $\\overline{p}$。",
+          "对于实数 $x$，“$x>3$”的否定是“$x\\le3$”。3 本身不满足“$x>3$”，所以属于否定的一方。不仅不等号方向相反，等号归属于哪一边也要互换。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对于整数 $x$，满足条件“$x\\ge5$”的否定的最大整数是？",
+          "choices": null,
+          "answer": "4",
+          "why": "否定是“$x<5$”，所以最大的整数是 4。5 属于原来的条件。"
+        }
+      },
+      {
+        "heading": "“且”的否定是“或”，“或”的否定是“且”",
+        "paragraphs": [
+          "“$x=1$ 且 $y=2$”不成立，是在 $x\\neq1$ 时、$y\\neq2$ 时，以及两者同时出现时。所以它的否定是“$x\\neq1$ 或 $y\\neq2$”。",
+          "反过来，对于整数 $m,\\ n$，“$m$ 或 $n$ 是偶数”（至少一个是偶数）的否定是“$m$ 和 $n$ 都不是偶数”，也就是“$m$ 是奇数且 $n$ 是奇数”。取否定后，“且”和“或”互换。这和集合的德·摩根定律是同样的道理。有时也把“且”记作 $\\land$，“或”记作 $\\lor$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "条件“$x=1$ 且 $y=2$”的否定是哪一个？",
+          "choices": [
+            "$x\\neq1$ 且 $y\\neq2$",
+            "$x\\neq1$ 或 $y\\neq2$",
+            "$x=1$ 或 $y=2$"
+          ],
+          "answer": "$x\\neq1$ 或 $y\\neq2$",
+          "why": "只有一个不成立的情形（例如 $x=1,\\ y=5$）也属于否定，所以是“或”。"
+        }
+      },
+      {
+        "heading": "“所有”的否定是“存在……不”",
+        "paragraphs": [
+          "“对所有实数 $x$，$x^2>0$”是假命题。因为 $x=0$ 时 $x^2=0$。这个命题的否定是“存在实数 $x$，使 $x^2\\le0$”，它是真命题。",
+          "“对所有……，$p$”的否定是“存在……，不是 $p$”。这和开头的“全员赞成”的否定是“至少有一人没有赞成”是一样的。反过来，“存在……，$p$”的否定是“对所有……，都不是 $p$”。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "命题“对所有自然数 $n$，$n^2\\ge n$”的否定是哪一个？",
+          "choices": [
+            "存在自然数 $n$，使 $n^2<n$",
+            "对所有自然数 $n$，$n^2<n$",
+            "存在自然数 $n$，使 $n^2\\ge n$"
+          ],
+          "answer": "存在自然数 $n$，使 $n^2<n$",
+          "why": "把“所有”改为“存在”，把 $n^2\\ge n$ 否定为 $n^2<n$。原命题是真命题，所以它的否定是假命题。"
+        }
+      },
+      {
+        "heading": "逆命题、否命题、逆否命题",
+        "paragraphs": [
+          "命题“若 $p$，则 $q$”记作 $p\\Rightarrow q$。$q\\Rightarrow p$ 叫做逆命题，$\\overline{p}\\Rightarrow\\overline{q}$ 叫做否命题，$\\overline{q}\\Rightarrow\\overline{p}$ 叫做逆否命题。",
+          "“若 $x=2$，则 $x^2=4$”是真命题。逆命题“若 $x^2=4$，则 $x=2$”和否命题“若 $x\\neq2$，则 $x^2\\neq4$”都以 $x=-2$ 为反例，是假命题。逆否命题“若 $x^2\\neq4$，则 $x\\neq2$”是真命题，与原命题的真假一致。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "命题 $p\\Rightarrow q$ 的逆否命题是哪一个？",
+          "choices": [
+            "$q\\Rightarrow p$",
+            "$\\overline{p}\\Rightarrow\\overline{q}$",
+            "$\\overline{q}\\Rightarrow\\overline{p}$"
+          ],
+          "answer": "$\\overline{q}\\Rightarrow\\overline{p}$",
+          "why": "逆否命题是把否定后的结论放在前面，把否定后的条件放在后面。$q\\Rightarrow p$ 是逆命题，$\\overline{p}\\Rightarrow\\overline{q}$ 是否命题。"
+        }
+      },
+      {
+        "heading": "难以直接证明时，就证明逆否命题",
+        "paragraphs": [
+          "命题与它的逆否命题，真假总是一致的。所以原命题难以直接证明时，证明逆否命题就可以了。",
+          "“对于整数 $n$，若 $n^2$ 是偶数，则 $n$ 是偶数”要从 $n^2$ 去研究 $n$，所以难以直接证明。如果是逆否命题“若 $n$ 是奇数，则 $n^2$ 是奇数”，只要设 $n=2k+1$（$k$ 是整数），计算出 $n^2=2(2k^2+2k)+1$ 就能证明。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "用逆否命题证明“对于整数 $n$，若 $n^2$ 是奇数，则 $n$ 是奇数”时，首先要假设什么？",
+          "choices": [
+            "$n$ 是偶数",
+            "$n^2$ 是偶数",
+            "$n$ 是奇数"
+          ],
+          "answer": "$n$ 是偶数",
+          "why": "逆否命题是“若 $n$ 是偶数，则 $n^2$ 是偶数”。所以假设 $n$ 是偶数（$n=2k$），推出 $n^2=4k^2$ 是偶数。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "命题、条件与真值集合",
+        "fold": null,
+        "paragraphs": [
+          "前面的“能判断正确与否的句子”，准确地说如下。能判断真假的句子或式子叫做命题。含有变量 $x$、确定 $x$ 的值后就能判断真假的句子或式子，叫做关于 $x$ 的条件。",
+          "全集 $U$ 中满足条件 $p$ 的所有元素组成的集合 $P$，叫做 $p$ 的真值集合。命题 $p\\Rightarrow q$ 为真，与真值集合之间 $P\\subset Q$ 成立是一回事。"
+        ],
+        "formulas": [
+          "p\\Rightarrow q\\ \\text{为真}\\iff P\\subset Q"
+        ],
+        "after": [
+          "要说明 $p\\Rightarrow q$ 是假命题，只要举出一个属于 $P$ 但不属于 $Q$ 的元素，也就是反例。不满足条件 $p$ 的值不是反例。",
+          "对于含有条件的命题，要先确定变量在什么范围内取值（全体实数，还是整数）。同样的句子，范围不同，真假也可能不同。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "条件的否定",
+        "fold": null,
+        "paragraphs": [
+          "前面的“条件不成立的范围”如下。条件 $p$ 的否定 $\\overline{p}$（也写作 $\\neg p$）的真值集合是 $P$ 的补集 $\\overline{P}$。否定的否定回到原来，$\\overline{\\overline{p}}$ 与 $p$ 相同。"
+        ],
+        "formulas": [
+          "x>a\\ \\text{的否定是}\\ x\\le a,\\qquad x\\ge a\\ \\text{的否定是}\\ x<a,\\qquad x=a\\ \\text{的否定是}\\ x\\neq a"
+        ],
+        "after": [
+          "易错点：如果把“$x>3$”的否定写成“$x<3$”，3 本身就哪边都不属于了。条件和它的否定合起来，应该不遗漏、不重叠地覆盖变量可能取的所有值（这里是全体实数）。",
+          "在整数范围内考虑时，“$n$ 是偶数”的否定是“$n$ 是奇数”。在实数范围内无所谓偶数、奇数，所以指定范围很重要。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "“且”“或”的否定（德·摩根定律）",
+        "fold": null,
+        "paragraphs": [
+          "前面“且”与“或”的互换，就是下面两条定律。从真值集合来看，相当于集合的德·摩根定律 $\\overline{P\\cap Q}=\\overline{P}\\cup\\overline{Q}$、$\\overline{P\\cup Q}=\\overline{P}\\cap\\overline{Q}$。有时也把“且”记作 $\\land$，“或”记作 $\\lor$。"
+        ],
+        "formulas": [
+          "\\overline{p\\ \\text{且}\\ q}\\iff\\overline{p}\\ \\text{或}\\ \\overline{q},\\qquad \\overline{p\\ \\text{或}\\ q}\\iff\\overline{p}\\ \\text{且}\\ \\overline{q}"
+        ],
+        "after": [
+          "范围的条件 $-3\\le x<4$ 就是“$x\\ge-3$ 且 $x<4$”，所以它的否定是“$x<-3$ 或 $x\\ge4$”。在数轴上，是把原来范围外侧的两部分合起来。",
+          "条件“$x\\le0$ 或 $x>3$”的否定是“$x>0$ 且 $x\\le3$”，即 $0<x\\le3$。分成两部分的范围的否定，是它们之间空隙处的一个范围。",
+          "易错点：不要只把“且”连接的各个条件分别否定，而仍然保留“且”。如果把“$x\\ge-3$ 且 $x<4$”的否定写成“$x<-3$ 且 $x\\ge4$”，就成了没有任何 $x$ 满足的条件。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "“所有”“存在”的否定",
+        "fold": null,
+        "paragraphs": [
+          "前面“所有”的否定如下。“对所有 $x$，$p(x)$”的否定是“存在 $x$，$\\overline{p(x)}$”；“存在 $x$，$p(x)$”的否定是“对所有 $x$，$\\overline{p(x)}$”。"
+        ],
+        "formulas": [
+          "\\overline{\\text{对所有}\\ x\\text{，}p(x)}\\iff\\text{存在}\\ x\\text{，}\\overline{p(x)}",
+          "\\overline{\\text{存在}\\ x\\text{，}p(x)}\\iff\\text{对所有}\\ x\\text{，}\\overline{p(x)}"
+        ],
+        "after": [
+          "要说明“对所有 $x$，$p(x)$”是假命题，只要举出一个使 $p(x)$ 不成立的 $x$（反例）就够了。这和说明它的否定“存在 $x$，$\\overline{p(x)}$”为真是一样的。",
+          "易错点：不要把“对所有 $x$，$x^2>0$”的否定写成“对所有 $x$，$x^2\\le0$”。后者在 $x=1$ 时不成立，是假命题；而正确的否定“存在 $x$，使 $x^2\\le0$”在 $x=0$ 时成立，是真命题。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "逆命题、否命题、逆否命题与真假",
+        "fold": null,
+        "paragraphs": [
+          "前面的三种改写，对于命题 $p\\Rightarrow q$ 规定如下。逆否命题 $\\overline{q}\\Rightarrow\\overline{p}$ 与原命题的真假一定一致。因为在真值集合中，$P\\subset Q$ 与 $\\overline{Q}\\subset\\overline{P}$ 是一回事。"
+        ],
+        "formulas": [
+          "\\text{逆命题}:\\ q\\Rightarrow p,\\qquad \\text{否命题}:\\ \\overline{p}\\Rightarrow\\overline{q},\\qquad \\text{逆否命题}:\\ \\overline{q}\\Rightarrow\\overline{p}",
+          "(p\\Rightarrow q)\\ \\text{与}\\ (\\overline{q}\\Rightarrow\\overline{p})\\ \\text{的真假一致}"
+        ],
+        "after": [
+          "否命题是逆命题的逆否命题，所以逆命题与否命题的真假也一致。另一方面，即使原命题为真，逆命题（和否命题）也不一定为真或为假。",
+          "条件用“且”连接时，要把整个条件否定后放在逆否命题的后面。“若 $x\\ge1$ 且 $y\\ge1$，则 $xy\\ge1$”的逆否命题是“若 $xy<1$，则 $x<1$ 或 $y<1$”。",
+          "易错点：不要把“$p\\Rightarrow q$”的逆否命题写成“$q\\Rightarrow p$”。那是逆命题，真假不一定一致。逆否命题要在交换之后把两者都否定。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "利用逆否命题的证明",
+        "fold": null,
+        "paragraphs": [
+          "前面“证明逆否命题”的方法是：(1) 写出逆否命题 $\\overline{q}\\Rightarrow\\overline{p}$，(2) 假设 $\\overline{q}$，推出 $\\overline{p}$，(3) 由于逆否命题为真，所以原命题也为真。当结论 $q$ 是“不是……”“至少一个……”这样的形式时，这种方法特别有效。"
+        ],
+        "formulas": [
+          "n=2k+1\\ \\Longrightarrow\\ n^2=4k^2+4k+1=2(2k^2+2k)+1\\quad(k\\ \\text{是整数})"
+        ],
+        "after": [
+          "这个式子就是前面“若 $n$ 是奇数，则 $n^2$ 是奇数”的证明。$2k^2+2k$ 是整数，所以 $n^2$ 是“2 的倍数加 1”，是奇数。这样“若 $n^2$ 是偶数，则 $n$ 是偶数”也得到了证明。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "反证法",
+        "fold": "advanced",
+        "paragraphs": [
+          "与逆否命题并列的另一种间接证明是反证法。假设要证明的命题不成立，推出矛盾，从而得出命题成立的结论。“$\\sqrt2$ 是无理数”是用反证法证明的典型例子。"
+        ],
+        "after": [
+          "假设 $\\sqrt2$ 是有理数，设 $\\sqrt2=\\frac{m}{n}$（$m,\\ n$ 是互素的自然数），则 $m^2=2n^2$，$m^2$ 是偶数。由前面用逆否命题证明的结论，$m$ 是偶数，设 $m=2k$，则 $n^2=2k^2$，$n$ 也是偶数。这与 $m,\\ n$ 互素矛盾，所以 $\\sqrt2$ 是无理数。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "对于实数 $x,\\ y$，求条件“$x\\ge0$ 且 $y\\ge0$”的否定。并说明它对应坐标平面的哪一部分。",
+        "steps": [
+          "条件是“$p$ 且 $q$”的形式，$p$ 是 $x\\ge0$，$q$ 是 $y\\ge0$。否定是“$\\overline{p}$ 或 $\\overline{q}$”。",
+          "$x\\ge0$ 的否定是 $x<0$，$y\\ge0$ 的否定是 $y<0$。",
+          "原条件是第一象限加上 $x$ 轴、$y$ 轴的正半轴和原点。否定是除此之外的所有点。"
+        ],
+        "answer": "“$x<0$ 或 $y<0$”。是从坐标平面中去掉 $x\\ge0$ 且 $y\\ge0$ 的部分（第一象限、坐标轴的正半轴和原点）后剩下的部分。"
+      },
+      {
+        "prompt": "对于实数 $x,\\ y$，写出命题“若 $x+y>2$，则 $x>1$ 或 $y>1$”的逆否命题，并判断其真假。",
+        "steps": [
+          "结论“$x>1$ 或 $y>1$”的否定是“$x\\le1$ 且 $y\\le1$”，条件 $x+y>2$ 的否定是 $x+y\\le2$。",
+          "逆否命题是“若 $x\\le1$ 且 $y\\le1$，则 $x+y\\le2$”。",
+          "把 $x\\le1$ 和 $y\\le1$ 两边分别相加，得 $x+y\\le2$，所以逆否命题为真。",
+          "逆否命题为真，所以原命题也为真。"
+        ],
+        "answer": "逆否命题是“若 $x\\le1$ 且 $y\\le1$，则 $x+y\\le2$”，为真。原命题也为真。"
+      },
+      {
+        "prompt": "对于整数 $m,\\ n$，用逆否命题证明“若 $mn$ 是奇数，则 $m$ 和 $n$ 都是奇数”。",
+        "steps": [
+          "结论“$m$ 和 $n$ 都是奇数”就是“$m$ 是奇数且 $n$ 是奇数”，所以它的否定是“$m$ 是偶数或 $n$ 是偶数”。逆否命题是“若 $m$ 或 $n$ 是偶数，则 $mn$ 是偶数”。",
+          "$m$ 是偶数时，设 $m=2k$（$k$ 是整数），则 $mn=2kn$，$kn$ 是整数，所以 $mn$ 是偶数。",
+          "$n$ 是偶数时，同样 $mn$ 是偶数。",
+          "逆否命题为真，所以原命题也为真。"
+        ],
+        "answer": "逆否命题“若 $m$ 或 $n$ 是偶数，则 $mn$ 是偶数”成立，所以原命题为真（证毕）。"
+      }
+    ],
+    "summary": [
+      "命题是能判断真假的句子，$p\\Rightarrow q$ 为假只要一个反例就能说明。条件的否定对应真值集合的补集，像 $x>a$ 的否定是 $x\\le a$ 那样，等号的归属也会改变。",
+      "取否定后“且”与“或”互换，“对所有……，$p$”变成“存在……，不是 $p$”。",
+      "$p\\Rightarrow q$ 的逆否命题 $\\overline{q}\\Rightarrow\\overline{p}$ 与原命题的真假一致，但逆命题 $q\\Rightarrow p$ 和否命题不一定一致。难以直接证明的命题，就证明它的逆否命题。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "logic/conditions": {
+    "hook": {
+      "title": "买了彩票不一定中奖。那么“买彩票”是中奖的什么条件？",
+      "lead": [
+        "中了彩票的人，一定买过那张彩票。所以“中奖”离不开“买彩票”。可是，买了彩票的人并不都会中奖。",
+        "在数学中，这时称“买彩票”是“中奖”的必要条件，但不是充分条件。“是正方形”和“是长方形”的关系、方程的解之间的关系，也都能用同样的语言来整理。下面学习通过研究从哪一个能推出哪一个，来准确判断必要、充分的方法。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "“若……则……”的箭头，起点是充分，终点是必要",
+        "paragraphs": [
+          "当命题 $p\\Rightarrow q$ 为真时，称 $p$ 是 $q$ 的充分条件，$q$ 是 $p$ 的必要条件。只要 $p$ 成立，$q$ 就一定成立，所以对 $q$ 来说有 $p$ 就“足够”了。",
+          "反过来看，如果 $q$ 不成立，$p$ 也不成立。对 $p$ 来说 $q$ 是“必需”的。开头的例子中，“中奖 $\\Rightarrow$ 买了彩票”为真，所以“买彩票”是“中奖”的必要条件。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "“如果四边形是正方形，那么它是菱形”为真。“是菱形”是“是正方形”的什么条件？",
+          "choices": [
+            "必要条件",
+            "充分条件"
+          ],
+          "answer": "必要条件",
+          "why": "“是菱形”位于箭头的终点，所以是“是正方形”的必要条件。“是正方形”才是“是菱形”的充分条件。"
+        }
+      },
+      {
+        "heading": "从真值集合来看，小的一方是充分条件",
+        "paragraphs": [
+          "设满足条件 $p,\\ q$ 的所有对象组成的集合（真值集合）为 $P,\\ Q$。$p\\Rightarrow q$ 为真，就是 $P\\subset Q$，即 $P$ 完全包含在 $Q$ 之中。",
+          "所以范围窄（集合小）的一方是充分条件，范围宽（集合大）的一方是必要条件。正方形的集合包含在长方形的集合之中，所以“是正方形”是充分条件，“是长方形”是必要条件。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "真值集合满足 $P\\subset Q$ 时，$p$ 是 $q$ 的什么条件？",
+          "choices": [
+            "必要条件",
+            "充分条件"
+          ],
+          "answer": "充分条件",
+          "why": "$P\\subset Q$ 与 $p\\Rightarrow q$ 为真是一回事，所以 $p$ 是充分条件。"
+        }
+      },
+      {
+        "heading": "研究两个方向，分成 4 种情况",
+        "paragraphs": [
+          "判断时，要分别研究 $p\\Rightarrow q$ 和 $q\\Rightarrow p$ 的真假。两者都真是充要条件；只有 $p\\Rightarrow q$ 为真是充分不必要条件；只有 $q\\Rightarrow p$ 为真是必要不充分条件；两者都假则既不充分也不必要。",
+          "对于整数 $n$，设 $p$：“$n$ 是 6 的倍数”，$q$：“$n$ 是 3 的倍数”。$p\\Rightarrow q$ 为真，$q\\Rightarrow p$ 以 $n=3$ 为反例是假的，所以 $p$ 是 $q$ 的充分条件，但不是必要条件。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对于整数 $n$，$p$：“$n$ 是 4 的倍数”，$q$：“$n$ 是偶数”。$p$ 是 $q$ 的什么条件？",
+          "choices": [
+            "充要条件",
+            "充分不必要条件",
+            "必要不充分条件",
+            "既不充分也不必要条件"
+          ],
+          "answer": "充分不必要条件",
+          "why": "4 的倍数是偶数，所以 $p\\Rightarrow q$ 为真。$q\\Rightarrow p$ 以 $n=2$ 为反例，是假的。"
+        }
+      },
+      {
+        "heading": "数的范围，就在数轴上看包含关系",
+        "paragraphs": [
+          "关于实数 $x$ 的条件，把真值集合画在数轴上就容易判断了。若 $p$：“$-1<x<2$”，$q$：“$x<3$”，则 $P$ 包含在 $Q$ 中，所以 $p\\Rightarrow q$ 为真；$x=-2$ 满足 $q$ 而不满足 $p$，所以 $q\\Rightarrow p$ 为假。",
+          "在这个演示中移动两个范围的端点，就能看到哪个包含在哪个之中，如果不包含，反例又在哪里。有时端点包含与否会改变结论。"
+        ],
+        "demo": {
+          "id": "logic/conditions:intervals"
+        },
+        "quick": {
+          "q": "当 $p$：“$0<x<5$”，$q$：“$x>1$”时，下面哪个值是 $p\\Rightarrow q$ 的反例？",
+          "choices": [
+            "$x=3$",
+            "$x=6$",
+            "$x=0.5$"
+          ],
+          "answer": "$x=0.5$",
+          "why": "反例是满足 $p$ 却不满足 $q$ 的值。$x=0.5$ 在 $0<x<5$ 中，而不在 $x>1$ 中。$x=6$ 不满足 $p$，所以不是反例。"
+        }
+      },
+      {
+        "heading": "充要条件，就是可以互相替换的关系",
+        "paragraphs": [
+          "在三角形 ABC 中，若“AB = AC”，则“$\\angle\\mathrm{B}=\\angle\\mathrm{C}$”；反过来，若“$\\angle\\mathrm{B}=\\angle\\mathrm{C}$”，则“AB = AC”（等腰三角形的性质及其逆命题）。两个方向都为真，所以每个条件都是另一个的充要条件。",
+          "互为充要条件的两个条件，满足它们的对象的全体（真值集合）完全相同，所以思考时可以把一个换成另一个。定理中“……的充要条件是……”的说法，保证了这种替换。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对于实数 $x$，$p$：“$x+3>5$”是 $q$：“$x>2$”的什么条件？",
+          "choices": [
+            "充要条件",
+            "充分不必要条件",
+            "必要不充分条件",
+            "既不充分也不必要条件"
+          ],
+          "answer": "充要条件",
+          "why": "把 $x+3>5$ 变形得 $x>2$，反过来若 $x>2$，则 $x+3>5$。真值集合相同，所以是充要条件。"
+        }
+      },
+      {
+        "heading": "对于式子给出的条件，要写出所有的解",
+        "paragraphs": [
+          "对于实数 $x,\\ y$，考虑 $p$：“$x^2+y^2=0$”，$q$：“$xy=0$”。$x^2+y^2=0$ 只在 $x=0$ 且 $y=0$ 时成立，所以 $p\\Rightarrow q$ 为真。",
+          "另一方面，$x=1,\\ y=0$ 满足 $xy=0$，但 $x^2+y^2=1$。所以 $q\\Rightarrow p$ 为假，$p$ 是 $q$ 的充分条件，但不是必要条件。把满足条件的值无遗漏地写出来，就不会漏掉反例。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对于实数 $x,\\ y$，“$xy=0$”是“$x^2+y^2=0$”的什么条件？",
+          "choices": [
+            "充要条件",
+            "充分不必要条件",
+            "必要不充分条件",
+            "既不充分也不必要条件"
+          ],
+          "answer": "必要不充分条件",
+          "why": "这次方向相反。“$x^2+y^2=0\\Rightarrow xy=0$”为真，所以 $xy=0$ 是必要条件。$x=1,\\ y=0$ 是反例，所以不是充分条件。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "必要条件与充分条件",
+        "fold": null,
+        "paragraphs": [
+          "前面的“箭头的起点和终点”，准确地说是下面的定义。对于两个条件 $p,\\ q$，当命题 $p\\Rightarrow q$ 为真时，称 $p$ 是 $q$ 的充分条件，$q$ 是 $p$ 的必要条件。",
+          "“$p$ 是 $q$ 的充分条件”和“$q$ 是 $p$ 的必要条件”，是把主语互换来说同一个事实（$p\\Rightarrow q$ 为真）。另外，也有书或题目用大写字母把条件本身写成“条件 $P$、条件 $Q$”。在本课中，条件用小写的 $p,\\ q$，它们的真值集合用大写的 $P,\\ Q$ 来区分。没有写明变量范围的数的条件，都看作关于实数 $x$ 的条件。"
+        ],
+        "formulas": [
+          "p\\Rightarrow q\\ \\text{为真}\\iff p\\ \\text{是}\\ q\\ \\text{的充分条件}\\iff q\\ \\text{是}\\ p\\ \\text{的必要条件}"
+        ],
+        "after": [
+          "从这个定义中，得不到反方向的 $q\\Rightarrow p$ 是否为真的任何信息。一定要另外研究。",
+          "易错点：“要使 $q$ 成立，$p$ 是必需的”指的是 $q\\Rightarrow p$。要从句子的形式读出“要使……成立”中的条件（这里是 $q$）是箭头的起点还是终点。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "充要条件与等价",
+        "fold": null,
+        "paragraphs": [
+          "这就是前面“两者都真”的情形。当 $p\\Rightarrow q$ 与 $q\\Rightarrow p$ 都为真时，称 $p$ 是 $q$ 的充要条件（$q$ 也是 $p$ 的充要条件）。这时称 $p$ 与 $q$ 等价，记作 $p\\iff q$。"
+        ],
+        "formulas": [
+          "p\\iff q\\quad\\text{是指}\\quad(p\\Rightarrow q)\\ \\text{且}\\ (q\\Rightarrow p)"
+        ],
+        "after": [
+          "对于整数 $n$，“$n$ 是 6 的倍数”与“$n$ 是 2 的倍数且是 3 的倍数”等价（例题 2）。等价的条件，真值集合完全相同。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "判断的步骤与反例",
+        "fold": null,
+        "paragraphs": [
+          "前面的 4 种情况可以归纳成下面的表。说明 $p\\Rightarrow q$ 为假，要举出一个满足 $p$ 但不满足 $q$ 的值（反例）。说明为真，要给出在所有情况下都成立的理由。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|l} p\\Rightarrow q & q\\Rightarrow p & p\\ \\text{是}\\ q\\ \\text{的}\\\\ \\hline \\text{真} & \\text{真} & \\text{充要条件}\\\\ \\text{真} & \\text{假} & \\text{充分不必要条件}\\\\ \\text{假} & \\text{真} & \\text{必要不充分条件}\\\\ \\text{假} & \\text{假} & \\text{既不充分也不必要条件} \\end{array}"
+        ],
+        "after": [
+          "易错点：反例是“满足条件、不满足结论”的值。寻找 $p\\Rightarrow q$ 的反例时，举出不满足 $p$ 的值并不是反例。",
+          "易错点：漏掉方程的解，就会漏掉反例。$(x-1)^2=4$ 的解由 $x-1=\\pm2$ 得 $x=3,\\ -1$ 两个，如果以为只有 $x=3$，就会错误地判断“$(x-1)^2=4\\Rightarrow x=3$”为真（$x=-1$ 是反例）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "用真值集合的包含关系来判断",
+        "fold": null,
+        "paragraphs": [
+          "前面的“小的一方是充分条件”，用真值集合 $P,\\ Q$ 可以这样说：若 $P\\subset Q$，则 $p$ 是充分条件；若 $Q\\subset P$，则 $p$ 是必要条件；若 $P=Q$，则是充要条件。两个包含关系都不成立时，既不充分也不必要。"
+        ],
+        "formulas": [
+          "P\\subset Q\\iff(p\\Rightarrow q),\\qquad P=Q\\iff(p\\iff q)"
+        ],
+        "after": [
+          "若 $P$ 真包含于 $Q$（$P\\subset Q$ 且 $P\\neq Q$），则 $p$ 是充分条件，但不是必要条件。在 $Q$ 中而不在 $P$ 中的元素，就是 $q\\Rightarrow p$ 的反例。",
+          "对于数的范围的条件，端点是否包含会改变包含关系。对于 $p$：“$0<x\\le2$”，$q$：“$0<x<2$”，$x=2$ 在 $P$ 中而不在 $Q$ 中，所以 $p\\Rightarrow q$ 为假，$p$ 是 $q$ 的必要条件，但不是充分条件。",
+          "这是两个包含关系都不成立的例子。对于整数 $n$，$p$：“$n$ 是 2 的倍数”，$q$：“$n$ 是 3 的倍数”，$n=2$ 在 $P$ 中而不在 $Q$ 中，所以 $p\\Rightarrow q$ 为假；$n=3$ 在 $Q$ 中而不在 $P$ 中，所以 $q\\Rightarrow p$ 也为假。因此 $p$ 既不是 $q$ 的充分条件，也不是必要条件。在数的范围中 $P$ 与 $Q$ 只有部分重叠时（演示中的“既不充分也不必要”）也一样，每个方向各需要一个反例。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "否定与必要条件、充分条件",
+        "fold": null,
+        "paragraphs": [
+          "命题与它的逆否命题真假一致，所以若 $p\\Rightarrow q$ 为真，则 $\\overline{q}\\Rightarrow\\overline{p}$ 也为真。因此，若 $p$ 是 $q$ 的充分条件，则 $\\overline{q}$ 是 $\\overline{p}$ 的充分条件。",
+          "在开头的彩票例子中，“中奖 $\\Rightarrow$ 买了彩票”的逆否命题是“没买彩票 $\\Rightarrow$ 不会中奖”。“不满足必要条件，另一个条件也不成立”这种说法，指的就是这个逆否命题。"
+        ],
+        "formulas": [
+          "(p\\Rightarrow q)\\iff(\\overline{q}\\Rightarrow\\overline{p})"
+        ],
+        "after": [
+          "检验必要条件，有时用逆否命题更容易。只要证明“不是 $q$ 的就不是 $p$”，就知道 $q$ 是 $p$ 的必要条件。"
+        ]
+      },
+      {
+        "heading": "式子变形与必要条件",
+        "fold": "advanced",
+        "paragraphs": [
+          "解方程时的变形中，有些只在 $\\Rightarrow$ 的方向上成立。两边平方的变形，$a=b\\Rightarrow a^2=b^2$ 为真，但反过来是假的（$a=1,\\ b=-1$ 是反例）。由 $a^2=b^2$ 只能知道“$a=b$ 或 $a=-b$”，所以平方后的式子只不过是原式的必要条件。"
+        ],
+        "after": [
+          "把 $x-1=2x+1$ 两边平方得到的 $(x-1)^2=(2x+1)^2$ 的解是 $x=-2,\\ 0$，但满足原式的只有 $x=-2$。由必要条件得出的候选值，要代入原式检验（检验充分性）。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "设 $p$：“$x^2-3x+2=0$”，$q$：“$x=1$”。$p$ 是 $q$ 的什么条件？",
+        "steps": [
+          "解 $p$，由 $(x-1)(x-2)=0$ 得 $x=1,\\ 2$。",
+          "$q\\Rightarrow p$：$x=1$ 满足 $p$，所以为真。",
+          "$p\\Rightarrow q$：$x=2$ 满足 $p$ 但不满足 $q$，所以为假（反例 $x=2$）。"
+        ],
+        "answer": "$p$ 的解是 $x=1,\\ 2$。$p$ 是 $q$ 的必要条件，但不是充分条件（反例 $x=2$）。"
+      },
+      {
+        "prompt": "对于整数 $n$，设 $p$：“$n$ 是 6 的倍数”，$q$：“$n$ 是 2 的倍数且是 3 的倍数”。$p$ 是 $q$ 的什么条件？",
+        "steps": [
+          "$p\\Rightarrow q$：若 $n=6k$（$k$ 是整数），则 $n=2\\times3k=3\\times2k$，是 2 的倍数且是 3 的倍数。为真。",
+          "$q\\Rightarrow p$：若 $n$ 是 2 的倍数且是 3 的倍数，则 $n$ 是 2 和 3 的最小公倍数 6 的倍数。为真。",
+          "两个方向都为真，所以 $p$ 与 $q$ 等价。"
+        ],
+        "answer": "充要条件（$p$ 与 $q$ 等价）"
+      },
+      {
+        "prompt": "对于实数 $x$，设 $p$：“$x^2<4$”，$q$：“$x<2$”。$p$ 是 $q$ 的什么条件？",
+        "steps": [
+          "解 $x^2<4$ 得 $-2<x<2$，所以 $P=\\{x\\mid-2<x<2\\}$，$Q=\\{x\\mid x<2\\}$。",
+          "$P$ 包含于 $Q$，所以 $p\\Rightarrow q$ 为真。",
+          "$x=-3$ 满足 $x<2$，但 $x^2=9$，不满足 $p$，所以 $q\\Rightarrow p$ 为假。"
+        ],
+        "answer": "充分不必要条件（$q\\Rightarrow p$ 的反例 $x=-3$）。"
+      }
+    ],
+    "summary": [
+      "当 $p\\Rightarrow q$ 为真时，$p$ 是 $q$ 的充分条件，$q$ 是 $p$ 的必要条件。用真值集合表示就是 $P\\subset Q$，小的一方是充分条件，大的一方是必要条件。",
+      "判断时分别研究 $p\\Rightarrow q$ 和 $q\\Rightarrow p$，两者都真就是充要条件（等价）。为假只需用一个满足条件、不满足结论的反例来说明。",
+      "准确地写出方程的解和数的范围的端点，就不会漏掉反例。平方等变形得到的式子只不过是必要条件，所以要用原式检验。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "logic/truth-table": {
+    "hook": {
+      "title": "“考 80 分以上就买游戏。”考了 70 分也给买了，算违约吗？",
+      "lead": [
+        "假设家长约定：“考试考 80 分以上，就给你买游戏。”考了 80 分以上却不买，就是违约。那么只考了 70 分却给买了呢？约定只说了“考 80 分以上时”的情况，所以不算违约。",
+        "逻辑学中的“若 $p$ 则 $q$”，也和这个约定一样理解。把用“且”“或”“非”“若……则……”连接的命题的真假，对所有情况列成表，就是真值表。程序的条件分支 not (a and b) 和 (not a) and (not b) 是否相同，列个表几行就能解决。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "给命题赋值 T 或 F，把“非”“且”“或”列成表",
+        "paragraphs": [
+          "命题取真（T）或假（F）中的一个值（真值）。$p$ 的否定 $\\neg p$ 使真值相反，$p\\land q$（$p$ 且 $q$）只在两者都为 T 时为 T，$p\\lor q$（$p$ 或 $q$）只要至少一个为 T 就为 T。",
+          "两个命题 $p,\\ q$ 的真值组合有 (T, T)、(T, F)、(F, T)、(F, F) 4 种，按行写出各个值，得到 $\\begin{array}{cccc}p & q & p\\land q & p\\lor q\\\\ \\hline \\mathrm{T} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{T} & \\mathrm{F} & \\mathrm{F} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{T} & \\mathrm{F} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F}\\end{array}$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$p$ 为 T、$q$ 为 F 时，$p\\lor q$ 的真值是？",
+          "choices": [
+            "T",
+            "F"
+          ],
+          "answer": "T",
+          "why": "“或”只要至少一个为 T 就为 T。$p$ 为 T，所以 $p\\lor q$ 为 T。"
+        }
+      },
+      {
+        "heading": "每增加一个变量，行数就翻倍",
+        "paragraphs": [
+          "真值表把命题变量的所有真值组合各列一行。增加一个变量，原来的每一行都分成“新变量为 T 的行”和“为 F 的行”两行，所以行数翻倍。",
+          "所以有 $n$ 个变量时，行数是 $2^n$。如果规定排列方法：第一个变量上半部分为 T、下半部分为 F，下一个变量在其中再各分一半，就既不会遗漏也不会重复。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "有 3 个命题变量的真值表有几行？",
+          "choices": null,
+          "answer": "8",
+          "why": "$2^3=8$ 行。2 个变量的 4 行中，每一行都按第 3 个变量的 T 和 F 分成两行。"
+        }
+      },
+      {
+        "heading": "“若……则……”只在“T 则 F”时为假",
+        "paragraphs": [
+          "$p\\Rightarrow q$ 只在 $p$ 为 T、$q$ 为 F 时为 F，其余 3 行都为 T。在开头的约定中，违约的只有“考了 80 分以上（T）却不买（F）”这一种情况。",
+          "在 $p$ 为 F 的行（不到 80 分），不论 $q$ 是 T 还是 F，约定都没有被违反，所以为 T。记住“条件不成立时，无可指责”，就能想起这个规定。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$p$ 为 F、$q$ 为 T 时，$p\\Rightarrow q$ 的真值是？",
+          "choices": [
+            "F",
+            "T"
+          ],
+          "answer": "T",
+          "why": "$p\\Rightarrow q$ 只在 $p$ 为 T、$q$ 为 F 的行为 F。$p$ 为 F 时，不论 $q$ 如何都为 T。"
+        }
+      },
+      {
+        "heading": "从里到外依次写出子式的列",
+        "paragraphs": [
+          "像 $\\neg p\\lor q$ 这样的复合命题，要从里面的子式开始写列。先写 $\\neg p$ 的列，再写它与 $q$ 的“或”的列。",
+          "列成表就是 $\\begin{array}{ccccc}p & q & \\neg p & \\neg p\\lor q & p\\Rightarrow q\\\\ \\hline \\mathrm{T} & \\mathrm{T} & \\mathrm{F} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{T} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F} & \\mathrm{F}\\\\ \\mathrm{F} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\\\ \\mathrm{F} & \\mathrm{F} & \\mathrm{T} & \\mathrm{T} & \\mathrm{T}\\end{array}$，$\\neg p\\lor q$ 的列与 $p\\Rightarrow q$ 的列在 4 行中全部一致。像这样一列一列地增加，无论多长的式子，都能机械地确定真假。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $\\neg p\\land q$ 的真值按 $(p,\\ q)=$ (T, T)、(T, F)、(F, T)、(F, F) 的顺序排列，结果是？",
+          "choices": [
+            "F, F, T, F",
+            "F, T, F, F",
+            "T, F, F, F"
+          ],
+          "answer": "F, F, T, F",
+          "why": "$\\neg p$ 的列是 F, F, T, T。它与 $q$ 的列 T, F, T, F 的“且”，只有两者都为 T 的第 3 行为 T。"
+        }
+      },
+      {
+        "heading": "每一行的列都一致，就是等价",
+        "paragraphs": [
+          "两个复合命题的列在所有行都一致时，称这两个命题逻辑等价，用 $\\equiv$ 表示。由前面的表可知 $p\\Rightarrow q\\equiv\\neg p\\lor q$。",
+          "同样列表可知，$p\\Rightarrow q$ 与它的逆否命题 $\\neg q\\Rightarrow\\neg p$ 等价，但与逆命题 $q\\Rightarrow p$ 有不一致的行。开头的 not (a and b) 和 (not a) and (not b)，在 (T, F) 这一行分别为 T 和 F，所以不是相同的条件。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "与 $p\\Rightarrow q$ 逻辑等价的是哪一个？",
+          "choices": [
+            "$q\\Rightarrow p$",
+            "$\\neg q\\Rightarrow\\neg p$",
+            "$p\\land q$"
+          ],
+          "answer": "$\\neg q\\Rightarrow\\neg p$",
+          "why": "逆否命题 $\\neg q\\Rightarrow\\neg p$ 只在 $q$ 为 F 且 $p$ 为 T 的行，即 (T, F) 行为 F，与 $p\\Rightarrow q$ 的列相同。"
+        }
+      },
+      {
+        "heading": "每一行都为 T 的式子，永远正确",
+        "paragraphs": [
+          "$p\\lor\\neg p$ 不论 $p$ 是 T 还是 F 都为 T。像这样不论变量取什么真值都总为 T 的复合命题，叫做永真式（重言式）。相反，像 $p\\land\\neg p$ 这样总为 F 的，叫做矛盾式。",
+          "推理是否正确，可以作为永真式来检验。“$p$ 成立，且 $p\\Rightarrow q$ 成立，所以 $q$”这一推理，由 $(p\\land(p\\Rightarrow q))\\Rightarrow q$ 是永真式来保证。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "下面哪一个是永真式（每一行都为 T）？",
+          "choices": [
+            "$p\\land\\neg p$",
+            "$p\\lor q$",
+            "$p\\Rightarrow(p\\lor q)$"
+          ],
+          "answer": "$p\\Rightarrow(p\\lor q)$",
+          "why": "若 $p$ 为 T，则 $p\\lor q$ 也为 T，所以没有“T 则 F”的行。$p\\lor q$ 在 (F, F) 行为 F。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "逻辑运算的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面的表，准确地说是下面的定义。由命题 $p,\\ q$ 的真值，按下表规定否定 $\\neg p$、合取 $p\\land q$、析取 $p\\lor q$、蕴含 $p\\Rightarrow q$、双条件 $p\\Leftrightarrow q$ 的真值。双条件在 $p$ 与 $q$ 的真值相等的行为 T。"
+        ],
+        "formulas": [
+          "\\begin{array}{cc|c|cc|c|c} p & q & \\neg p & p\\land q & p\\lor q & p\\Rightarrow q & p\\Leftrightarrow q\\\\ \\hline \\mathrm{T}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{T}&\\mathrm{T}\\\\ \\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{F}\\\\ \\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}\\\\ \\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}&\\mathrm{T} \\end{array}"
+        ],
+        "after": [
+          "析取 $p\\lor q$ 是也包括“两者都为 T”的“或”。日常语言中“A 和 B 只取其一”（异或）表示为 $(p\\lor q)\\land\\neg(p\\land q)$，在 (T, T) 行为 F。",
+          "易错点：$p\\Rightarrow q$ 并不是“由于 $p$ 而发生 $q$”的意思。它是只由真值决定的运算，在 $p$ 为 F 的行总为 T。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "真值表的做法",
+        "fold": null,
+        "paragraphs": [
+          "前面的步骤如下。(1) 把 $n$ 个命题变量的 $2^n$ 种真值组合按固定的顺序排列（2 个变量时为 (T, T)、(T, F)、(F, T)、(F, F)）。(2) 从里到外依次一列一列地求出子式。(3) 最后一列就是所求复合命题的真值。",
+          "运算的结合顺序，通常规定 $\\neg$ 最强，其次是 $\\land$、$\\lor$，最后是 $\\Rightarrow$、$\\Leftrightarrow$。例如 $\\neg p\\land q$ 是 $(\\neg p)\\land q$，而不是 $\\neg(p\\land q)$。拿不准时就加上括号。"
+        ],
+        "formulas": [
+          "N=2^n\\qquad(n\\ \\text{是命题变量的个数，}N\\ \\text{是行数})"
+        ],
+        "after": [
+          "按照结合顺序的规定，$p\\land q\\Rightarrow r$ 读作 $(p\\land q)\\Rightarrow r$。列表时先写出 $p\\land q$ 的列，再把这一列作为条件使用 $\\Rightarrow$ 的规则，只有 $p,\\ q$ 都为 T 且 $r$ 为 F 的行为 F。",
+          "易错点：不要把 $2^n$ 当成 $2n$。变量有 4 个时是 $2^4=16$ 行，而不是 8 行。即使变量有 0 个，也有 $2^0=1$ 行。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "蕴含的理解方法",
+        "fold": null,
+        "paragraphs": [
+          "前面的“只在 T 则 F 时为假”，与下面两种看法一致。一种是 $p\\Rightarrow q\\equiv\\neg p\\lor q$，可以读作“非 $p$，或者 $q$”。另一种是集合的看法：对所有 $x$，“$x\\in A\\Rightarrow x\\in B$”为真，就是 $A\\subset B$。"
+        ],
+        "after": [
+          "当 $A\\subset B$ 时，对于不属于 $A$ 的 $x$，“$x\\in A\\Rightarrow x\\in B$”的条件为 F，所以为 T。如果把这一行规定为 F，那么只要有 $A$ 以外的元素，$A\\subset B$ 就不成立，包含关系就无法定义了。",
+          "像这样，把条件为 F 的行规定为 T，是为了与数学中使用“若……则……”时的含义相符而选择的。",
+          "证明“若 $p$ 则 $q$”时，只考虑 $p$ 成立的情况推出 $q$ 就可以了，这也是由于这个规定。因为 $p$ 不成立时，什么都不用做就为 T。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "逻辑等价与主要的等价律",
+        "fold": null,
+        "paragraphs": [
+          "把前面的“列一致”作为定义。复合命题 $A,\\ B$ 逻辑等价（$A\\equiv B$），是指在真值表的所有行中 $A$ 与 $B$ 的真值都一致。这与双条件 $A\\Leftrightarrow B$ 在所有行都为 T，即为永真式是一回事。"
+        ],
+        "formulas": [
+          "\\neg\\neg p\\equiv p,\\qquad \\neg(p\\land q)\\equiv\\neg p\\lor\\neg q",
+          "p\\Rightarrow q\\equiv\\neg p\\lor q\\equiv\\neg q\\Rightarrow\\neg p,\\qquad p\\land(q\\lor r)\\equiv(p\\land q)\\lor(p\\land r)"
+        ],
+        "after": [
+          "第二个式子是德·摩根定律。把 $\\land$ 与 $\\lor$ 互换的形式（“或”的否定是各自否定的“且”）也成立，同样可以用 4 行的表来检验。",
+          "易错点：$\\Leftrightarrow$ 是构成一个命题的运算，每一行可以为 T 也可以为 F。$\\equiv$ 是关于两个式子的论断，是指“所有行都一致”。不要混用。",
+          "易错点：$p\\Rightarrow q$ 的逆命题 $q\\Rightarrow p$ 和否命题（把 $p$ 和 $q$ 分别否定后构成的“若……则……”）都与 $p\\Rightarrow q$ 不等价。逆命题与否命题彼此等价（否命题是逆命题的逆否命题），但与 $p\\Rightarrow q$ 有真值不一致的行。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "永真式与推理",
+        "fold": null,
+        "paragraphs": [
+          "利用前面的永真式，可以用表判断推理的形式是否正确。如果“把所有前提用‘且’连接的式子 $\\Rightarrow$ 结论”是永真式，就称这个推理形式是正确的（有效的）。"
+        ],
+        "formulas": [
+          "(p\\land(p\\Rightarrow q))\\Rightarrow q,\\qquad ((p\\Rightarrow q)\\land(q\\Rightarrow r))\\Rightarrow(p\\Rightarrow r)"
+        ],
+        "after": [
+          "第二个（三段论）有 3 个变量，所以用 8 行的表来检验。每一行都为 T。",
+          "另一方面，$(q\\land(p\\Rightarrow q))\\Rightarrow p$ 在 $p$ 为 F、$q$ 为 T 的行为 F，不是永真式。“因为结论成立，所以条件也成立”的推理是错误的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "与集合、逻辑电路的对应",
+        "fold": "advanced",
+        "paragraphs": [
+          "对元素 $x$ 考虑命题“$x\\in A$”“$x\\in B$”，则 $x\\in A\\cap B$ 对应 $\\land$，$x\\in A\\cup B$ 对应 $\\lor$，$x\\in\\overline{A}$ 对应 $\\neg$。集合的德·摩根定律 $\\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}$，就是把逻辑的 $\\neg(p\\land q)\\equiv\\neg p\\lor\\neg q$ 用于每一个元素。",
+          "在逻辑电路中，把 T 记为 1、F 记为 0，用与门、或门、非门实现 $\\land,\\ \\lor,\\ \\neg$。任何真值表，都可以对每个为 T 的行作出“只在这一行为 T 的 $\\land$ 的式子”，再用 $\\lor$ 把它们连接起来表示（析取范式。一个为 T 的行都没有的表可以用 $p\\land\\neg p$ 表示）。所以只用 $\\neg,\\ \\land,\\ \\lor$ 这三种，就能构成所有的逻辑运算。"
+        ],
+        "after": [
+          "例如 $p\\Rightarrow q$，由为 T 的行 (T, T)、(F, T)、(F, F) 可以写成 $(p\\land q)\\lor(\\neg p\\land q)\\lor(\\neg p\\land\\neg q)$，整理后就是 $\\neg p\\lor q$。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "列出真值表，检验 $\\neg(p\\land q)$ 与 $\\neg p\\lor\\neg q$ 逻辑等价。",
+        "steps": [
+          "$p\\land q$ 的列是 T, F, F, F，所以 $\\neg(p\\land q)$ 是 F, T, T, T。",
+          "$\\neg p$ 是 F, F, T, T，$\\neg q$ 是 F, T, F, T，它们的“或”$\\neg p\\lor\\neg q$ 是 F, T, T, T。",
+          "整理成表就是 $\\begin{array}{cc|ccc|cccc} p & q & p\\land q & \\neg(p\\land q) & & \\neg p & \\neg q & \\neg p\\lor\\neg q\\\\ \\hline \\mathrm{T}&\\mathrm{T}&\\mathrm{T}&\\mathrm{F}& &\\mathrm{F}&\\mathrm{F}&\\mathrm{F}\\\\ \\mathrm{T}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{F}&\\mathrm{T}&\\mathrm{T}\\\\ \\mathrm{F}&\\mathrm{T}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{T}&\\mathrm{F}&\\mathrm{T}\\\\ \\mathrm{F}&\\mathrm{F}&\\mathrm{F}&\\mathrm{T}& &\\mathrm{T}&\\mathrm{T}&\\mathrm{T} \\end{array}$，4 行全部一致。"
+        ],
+        "answer": "两列都是 F, T, T, T，一致，所以 $\\neg(p\\land q)\\equiv\\neg p\\lor\\neg q$（德·摩根定律）。"
+      },
+      {
+        "prompt": "$(p\\lor q)\\land\\neg r$ 的真值表有几行？其中为 T 的有几行？",
+        "steps": [
+          "命题变量有 $p,\\ q,\\ r$ 3 个，所以行数是 $2^3=8$ 行。",
+          "使 $p\\lor q$ 为 T 的 $(p,\\ q)$ 组合，是 (F, F) 以外的 3 种。",
+          "$\\neg r$ 必须为 T，即 $r$ 必须为 F，所以为 T 的是这 3 种组合中各自 $r$ 为 F 的行，合计 3 行。"
+        ],
+        "answer": "共 8 行，其中为 T 的有 3 行（$(p,\\ q,\\ r)=$ (T, T, F)、(T, F, F)、(F, T, F)）。"
+      },
+      {
+        "prompt": "用真值表检验 $(p\\land(p\\Rightarrow q))\\Rightarrow q$ 是永真式。",
+        "steps": [
+          "$p\\Rightarrow q$ 的列是 T, F, T, T。",
+          "$p\\land(p\\Rightarrow q)$ 只在 $p$ 为 T 且 $p\\Rightarrow q$ 为 T 的行为 T，所以是 T, F, F, F。",
+          "最后的 $\\Rightarrow q$，在条件列为 T 的行（第 1 行）$q$ 也为 T，所以为 T。条件列为 F 的第 2〜4 行，不论 $q$ 如何都为 T。"
+        ],
+        "answer": "这一列是 T, T, T, T，每一行都为 T。所以是永真式（“$p$，$p\\Rightarrow q$，所以 $q$”的推理是有效的）。"
+      }
+    ],
+    "summary": [
+      "真值表是对命题变量的每一种真值组合（$n$ 个变量时 $2^n$ 行）列出复合命题真值的表。从里到外依次写出子式的列。",
+      "$\\neg$ 使真值相反，$\\land$ 只在两者都为 T 时为 T，$\\lor$ 只要至少一个为 T 就为 T，$p\\Rightarrow q$ 只在 $p$ 为 T、$q$ 为 F 的行为 F。$\\neg p\\land q$ 读作 $(\\neg p)\\land q$。",
+      "所有行的列都一致的式子逻辑等价，由此可以检验 $p\\Rightarrow q\\equiv\\neg p\\lor q\\equiv\\neg q\\Rightarrow\\neg p$ 以及德·摩根定律。总为 T 的式子是永真式。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

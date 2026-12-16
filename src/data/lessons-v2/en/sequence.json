@@ -1,0 +1,1253 @@
+{
+  "sequence/arithmetic": {
+    "hook": {
+      "title": "How many seats does the theater have in all?",
+      "lead": [
+        "A theater has 18 seats in the front row, and each row going back has 2 more seats than the one before; there are 15 rows in all. How many seats are in row 15, and how many seats does the whole theater have?",
+        "You could count each row and add them up, but with 100 rows that would be a lot of work. A list of numbers that goes up (or down) by the same amount each time, like the seats per row $18,\\ 20,\\ 22,\\ \\ldots$, is called an arithmetic sequence.",
+        "For an arithmetic sequence, you can find any term, or the sum of any number of terms, with a single calculation. Let's look at those formulas and why they work."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A sequence where the difference between neighbors is always the same",
+        "paragraphs": [
+          "Numbers lined up in a row form a sequence, and each number in it is called a term. The first term is called the first term, and the term in position $n$ is called the $n$th term, written $a_n$. The whole sequence is written $\\{a_n\\}$.",
+          "In $3,\\ 8,\\ 13,\\ 18,\\ \\ldots$, each term is the previous term plus $5$. A sequence like this, where the difference between neighboring terms is constant, is called an arithmetic sequence, and that constant difference is called the common difference, usually written $d$.",
+          "The difference is calculated as \"later term − earlier term,\" so a decreasing sequence has a negative common difference. The theater's seat counts have common difference $2$, and $10,\\ 7,\\ 4,\\ \\ldots$ has common difference $-3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the common difference of the arithmetic sequence $-4,\\ 1,\\ 6,\\ 11,\\ \\ldots$?",
+          "choices": null,
+          "answer": "5",
+          "why": "Subtract the earlier term from the later one: $1-(-4)=5$. You get the same from $6-1=5$ and $11-6=5$."
+        }
+      },
+      {
+        "heading": "The nth term is the first term plus the common difference added n−1 times",
+        "paragraphs": [
+          "In the theater, row 1 has $18$ seats, row 2 has $18+2$, and row 3 has $18+2\\times2$. Getting to row $n$ means adding the common difference $n-1$ times, so row $n$ has $18+2(n-1)$ seats.",
+          "\"$n-1$ times\" is the same idea as counting the gaps between trees planted in a row. Between row 1 and row 15 there are $14$ boundaries between rows, and the number of seats goes up by $2$ at each one.",
+          "In general, the $n$th term of an arithmetic sequence with first term $a$ and common difference $d$ is $a_n=a+(n-1)d$. The $n$th term written as an expression in $n$ is called the general term. Row 15 has $18+2\\times14=46$ seats."
+        ],
+        "figures": [
+          {
+            "caption": "If you plot the number of seats in row $n$ as the point $(n,\\,a_n)$, the points lie evenly spaced on the line $y=2x+16$, whose slope is $2$ (the common difference).",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  6
+                ],
+                "y": [
+                  14,
+                  28
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2*x + 16",
+                  "label": "y = 2x + 16",
+                  "labelAt": 5.2,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 18,
+                  "label": "(1, 18)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 20,
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 22,
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 24,
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 26,
+                  "label": "(5, 26)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $20$th term of the arithmetic sequence with first term $7$ and common difference $4$?",
+          "choices": null,
+          "answer": "83",
+          "why": "$a_{20}=7+(20-1)\\times4=7+76=83$. Note that you add $19$ times, not $20$."
+        }
+      },
+      {
+        "heading": "If the general term is linear in n, the sequence is arithmetic",
+        "paragraphs": [
+          "Simplifying $a_n=18+2(n-1)$ gives $a_n=2n+16$, which is linear in $n$. As in the figure in the previous step, the points $(n,\\,a_n)$ of an arithmetic sequence lie on a single line, and its slope is the common difference.",
+          "Conversely, a sequence whose general term has the form $a_n=pn+q$ always satisfies $a_{n+1}-a_n=p$, so it is an arithmetic sequence with common difference $p$. For example, $a_n=3n-1$ is an arithmetic sequence with first term $a_1=2$ and common difference $3$.",
+          "The formula for the general term also shows that knowing two terms determines the whole sequence. If the $3$rd term is $11$ and the $8$th term is $26$, then between them the common difference was added $5$ times for an increase of $15$, so $d=3$, and the first term is $11-2\\times3=5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is true of the sequence with general term $a_n=-2n+9$?",
+          "choices": [
+            "An arithmetic sequence with common difference $9$",
+            "An arithmetic sequence with common difference $-2$",
+            "Not an arithmetic sequence"
+          ],
+          "answer": "An arithmetic sequence with common difference $-2$",
+          "why": "$a_{n+1}-a_n=\\{-2(n+1)+9\\}-(-2n+9)=-2$, so the difference is always $-2$. The first term is $a_1=7$."
+        }
+      },
+      {
+        "heading": "For the sum, write it in reverse order and add",
+        "paragraphs": [
+          "To find $1+2+3+\\cdots+100$, write the same sum in reverse order underneath and add vertically: every pair is $1+100=101$. There are $100$ pairs of $101$, so twice the sum is $10100$, and the sum is $5050$.",
+          "Every pair is the same because counting from the front the terms go up by $1$, and counting from the back they go down by $1$, so the sum of each pair doesn't change. The same thing happens whether the common difference is $2$ or $-3$.",
+          "So this method always works for an arithmetic sequence. The sum of the first term $a$ and the last term $l$ appears in every pair, so the sum of $n$ terms is $S_n=\\frac{n(a+l)}{2}$. For the theater, that's $\\frac{15\\times(18+46)}{2}=480$ seats."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $1+3+5+\\cdots+19$ (the odd numbers from $1$ to $19$)?",
+          "choices": null,
+          "answer": "100",
+          "why": "There are $10$ terms, so it is $\\frac{10\\times(1+19)}{2}=100$."
+        }
+      },
+      {
+        "heading": "A sum formula for when you don't know the last term",
+        "paragraphs": [
+          "The last term $l$ is $a+(n-1)d$, so substituting into the sum formula gives $S_n=\\frac{n\\{2a+(n-1)d\\}}{2}$. If you know the first term, the common difference, and the number of terms, you can find the sum without finding the last term.",
+          "For example, the sum of $3,\\ 7,\\ 11,\\ \\ldots$ from the first term to the $n$th term is $\\frac{n\\{6+4(n-1)\\}}{2}=2n^2+n$. For $n=3$, it is $18+3=21$, which agrees with $3+7+11=21$.",
+          "Choose the formula to fit what you know: $\\frac{n(a+l)}{2}$ when you know the last term, and $\\frac{n\\{2a+(n-1)d\\}}{2}$ when you know the common difference."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the sum from the first term to the $10$th term of the arithmetic sequence with first term $2$ and common difference $3$?",
+          "choices": null,
+          "answer": "155",
+          "why": "$\\frac{10\\times\\{2\\times2+9\\times3\\}}{2}=\\frac{10\\times31}{2}=155$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of an arithmetic sequence",
+        "fold": null,
+        "paragraphs": [
+          "\"The difference between neighbors is always the same\" above means, precisely, that the following relation (a recurrence relation) holds for every natural number $n$. Choosing the first term $a$ and the common difference $d$ determines the sequence uniquely."
+        ],
+        "formulas": [
+          "a_{n+1}=a_n+d\\qquad(n=1,\\,2,\\,3,\\,\\ldots)"
+        ],
+        "after": [
+          "The common difference is found as $d=a_{n+1}-a_n$. If $d>0$, the terms keep increasing; if $d<0$, they keep decreasing; and if $d=0$, all the terms are the same number.",
+          "To show that a sequence is arithmetic, compute $a_{n+1}-a_n$ and show that it is a constant that does not depend on $n$. Having the same difference among the first few terms is not enough to show it.",
+          "Common mistake: the common difference of $20,\\ 17,\\ 14,\\ \\ldots$ is $17-20=-3$, not $3$. Subtracting in the reverse order changes the sign."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general term",
+        "fold": null,
+        "paragraphs": [
+          "Writing \"add the common difference $n-1$ times\" above as a formula gives the general term of an arithmetic sequence."
+        ],
+        "formulas": [
+          "a_n=a+(n-1)d"
+        ],
+        "after": [
+          "By this formula, knowing two terms determines the first term and the common difference. For example, if $a_1=1$ and $a_4=3$, then $1+3d=3$, so $d=\\frac{2}{3}$ and $a_7=1+6\\times\\frac{2}{3}=5$.",
+          "To find which term a given number is, set $a_n$ equal to that number and solve for $n$. The general term of $3,\\ 7,\\ 11,\\ \\ldots$ is $4n-1$, so $4n-1=199$ gives $n=50$, and $199$ is the $50$th term. With $4n-1=200$, $n$ is not a natural number, so $200$ is not a term of this sequence.",
+          "Common mistake: the $20$th term of $4,\\ 1,\\ -2,\\ \\ldots$ is $4+19\\times(-3)=-53$. If you write $4+20\\times(-3)=-56$, you get the next one, the $21$st term.",
+          "Common mistake: when the common difference is negative, watch the signs when you remove the parentheses. $9+(n-1)\\times(-2)$ is $9-2n+2=-2n+11$, not $9+2n-2$. You can check by putting in $n=1$ and seeing whether you get back the first term $9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sum formula",
+        "fold": null,
+        "paragraphs": [
+          "From \"write it in reverse order and add\" above, we get the following two formulas for the sum $S_n$ of an arithmetic sequence from the first term to the $n$th term."
+        ],
+        "formulas": [
+          "S_n=\\frac{n(a+l)}{2}\\qquad(l\\ \\text{is the last term}\\ a_n)",
+          "S_n=\\frac{n\\{2a+(n-1)d\\}}{2}"
+        ],
+        "after": [
+          "Derivation: adding $S_n=a+(a+d)+\\cdots+l$ term by term to the reversed $S_n=l+(l-d)+\\cdots+a$, every pair is $a+l$, and there are $n$ pairs. So $2S_n=n(a+l)$.",
+          "If you don't know the number of terms, first use the general term to find which term the last term is. With first term $a$, last term $l$, and common difference $d$, the number of terms is $\\frac{l-a}{d}+1$.",
+          "Common mistake: don't forget to divide by $2$ at the end. The sum with first term $-6$, last term $30$, and $10$ terms is $\\frac{10\\times24}{2}=120$, not $240$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Looking at the sum as an expression in n",
+        "fold": null,
+        "paragraphs": [
+          "As with $2n^2+n$ above, expanding the sum $S_n$ of an arithmetic sequence gives an expression in $n$ of degree 2 or less with no constant term."
+        ],
+        "formulas": [
+          "S_n=\\frac{d}{2}n^2+\\left(a-\\frac{d}{2}\\right)n"
+        ],
+        "after": [
+          "The coefficient of $n^2$ is half the common difference. For a sequence with a negative common difference, the sum increases while you are adding positive terms and decreases once you start adding negative terms. For example, in $30,\\ 26,\\ 22,\\ \\ldots$ (general term $34-4n$), the $8$th term is $2$ and the $9$th term is $-2$, so the sum is largest up to the $8$th term: $\\frac{8\\times(30+2)}{2}=128$.",
+          "Conversely, when you know the sum $S_n$, you can find the general term from $a_n=S_n-S_{n-1}$ for $n\\ge2$ and $a_1=S_1$ for $n=1$. If $S_n=2n^2+n$, then for $n\\ge2$, $a_n=(2n^2+n)-\\{2(n-1)^2+(n-1)\\}=4n-1$, and $a_1=S_1=3$ also fits this formula."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The arithmetic mean of three terms",
+        "fold": null,
+        "paragraphs": [
+          "Applying \"the difference is always the same\" above to three numbers gives the following relation. When three numbers $a,\\ b,\\ c$ form an arithmetic sequence in this order, $b$ is called the arithmetic mean."
+        ],
+        "formulas": [
+          "2b=a+c"
+        ],
+        "after": [
+          "This comes from rearranging $b-a=c-b$. Since $b=\\frac{a+c}{2}$, $b$ is the average of $a$ and $c$. For example, if $5,\\ x,\\ 17$ form an arithmetic sequence in this order, then $x=\\frac{5+17}{2}=11$.",
+          "When three numbers form an arithmetic sequence, calling the middle one $b$ and the common difference $d$ and writing them as $b-d,\\ b,\\ b+d$ makes the calculation easier. If their sum is $15$ and their product is $80$, the sum gives $3b=15$, so $b=5$, and the product gives $(5-d)\\times5\\times(5+d)=80$, $25-d^2=16$, $d=\\pm3$, so the three numbers are $2,\\ 5,\\ 8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of multiples, and common terms",
+        "fold": "advanced",
+        "paragraphs": [
+          "The sum formula above works directly for \"adding up all the multiples of a number.\" The multiples of $7$ from $1$ to $100$ are $7,\\ 14,\\ \\ldots,\\ 98$, an arithmetic sequence with first term $7$ and common difference $7$."
+        ],
+        "after": [
+          "Since $98=7\\times14$, there are $14$ terms, and the sum is $\\frac{14\\times(7+98)}{2}=735$. Numbers with a remainder, such as \"numbers that leave a remainder of $3$ when divided by $7$,\" also form an arithmetic sequence: $3,\\ 10,\\ 17,\\ \\ldots$.",
+          "The terms common to two arithmetic sequences also form an arithmetic sequence. For $3,\\ 7,\\ 11,\\ \\ldots$ (increasing by $4$) and $2,\\ 7,\\ 12,\\ \\ldots$ (increasing by $5$), the first common term is $7$, and from there they increase by $20$, the least common multiple of $4$ and $5$: $7,\\ 27,\\ 47,\\ \\ldots$, with general term $20n-13$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the $25$th term of the arithmetic sequence $-8,\\ -5,\\ -2,\\ \\ldots$.",
+        "steps": [
+          "The first term is $-8$, and the common difference is $-5-(-8)=3$.",
+          "Up to the $25$th term, the common difference is added $24$ times, so $a_{25}=-8+(25-1)\\times3=-8+72$."
+        ],
+        "answer": "$64$"
+      },
+      {
+        "prompt": "Find the general term of the arithmetic sequence $20,\\ 14,\\ 8,\\ \\ldots$.",
+        "steps": [
+          "The first term is $20$, and the common difference is $14-20=-6$.",
+          "$a_n=20+(n-1)\\times(-6)=20-6n+6$.",
+          "$a_n=-6n+26$. Check: for $n=3$, $-18+26=8$, and for $n=4$, $-24+26=2$, which is $6$ less than $8$."
+        ],
+        "answer": "$a_n=-6n+26$ (the $4$th term is $2$)"
+      },
+      {
+        "prompt": "Find the sum $5+8+11+\\cdots+62$.",
+        "steps": [
+          "This is an arithmetic sequence with first term $5$ and common difference $3$. The sum formula needs the number of terms, so find which term the last term $62$ is.",
+          "From $5+(n-1)\\times3=62$, $3n+2=62$, so $n=20$.",
+          "$S_{20}=\\frac{20\\times(5+62)}{2}=10\\times67$."
+        ],
+        "answer": "$670$"
+      }
+    ],
+    "summary": [
+      "A sequence in which the difference between neighbors is constant is an arithmetic sequence, and that difference is the common difference $d=a_{n+1}-a_n$. The general term is $a_n=a+(n-1)d$; the common difference is added $n-1$ times.",
+      "The sum from the first term to the $n$th term is $S_n=\\frac{n(a+l)}{2}=\\frac{n\\{2a+(n-1)d\\}}{2}$, which you can derive by writing the terms in reverse order and adding.",
+      "If the general term is linear in $n$, the sequence is arithmetic, and the coefficient of $n$ is the common difference. Three numbers form an arithmetic sequence exactly when $2b=a+c$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sequence/geometric": {
+    "hook": {
+      "title": "How many folds until a sheet of paper is more than 1 m thick?",
+      "lead": [
+        "Each time you fold a sheet of paper $0.1$ mm thick in half, its thickness doubles. After 1 fold it is $0.2$ mm, and after 2 folds $0.4$ mm. After how many folds is it more than $1$ m ($1000$ mm) thick? (Real paper can't be folded more than a few times, but we'll think about it on paper, as a calculation.)",
+        "If each fold only added $0.1$ mm, even 14 folds would give only $1.5$ mm. A sequence like $0.1,\\ 0.2,\\ 0.4,\\ \\ldots$, which advances by multiplying by the same number each time, is called a geometric sequence.",
+        "Compared with an arithmetic sequence, which advances by adding, it grows in a completely different way; we'll see this through the formulas for the general term and the sum."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A sequence where the ratio between neighbors is always the same",
+        "paragraphs": [
+          "In $0.1,\\ 0.2,\\ 0.4,\\ 0.8,\\ \\ldots$, each term is twice the previous term. A sequence like this, in which multiplying each term by a fixed number $r$ gives the next term, is called a geometric sequence, and $r$ is called the common ratio.",
+          "The common ratio is found as \"later term ÷ earlier term.\" A sequence whose signs alternate, like $2,\\ -10,\\ 50,\\ \\ldots$, is a geometric sequence with a negative common ratio. When the first term or the common ratio is $0$, the sequence is usually not treated as a geometric sequence.",
+          "In an arithmetic sequence the \"difference\" is constant; in a geometric sequence the \"ratio\" is constant. $2,\\ 4,\\ 8,\\ 16$ is not arithmetic, since its differences change ($2,\\ 4,\\ 8$), but its ratios are all $2$, so it is geometric."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the common ratio of the geometric sequence $81,\\ 27,\\ 9,\\ \\ldots$?",
+          "choices": [
+            "$3$",
+            "$-\\frac{1}{3}$",
+            "$\\frac{1}{3}$"
+          ],
+          "answer": "$\\frac{1}{3}$",
+          "why": "$27\\div81=\\frac{1}{3}$. The terms are getting smaller, so the common ratio is a positive number less than $1$."
+        }
+      },
+      {
+        "heading": "The nth term is the first term multiplied by the common ratio n−1 times",
+        "paragraphs": [
+          "A geometric sequence with first term $a$ and common ratio $r$ goes $a,\\ ar,\\ ar^2,\\ \\ldots$. Getting to the $n$th term means multiplying $n-1$ times, so the general term is $a_n=ar^{n-1}$.",
+          "The paper's thickness is a geometric sequence with common ratio $2$ whose first term is the unfolded $0.1$ mm. The thickness after $n$ folds is term number $n+1$, where the common ratio has been multiplied $n$ times, so it is $0.1\\times2^n$ mm. Since $2^{13}=8192$, 13 folds give $819.2$ mm, and since $2^{14}=16384$, 14 folds give $1638.4$ mm, so it passes $1$ m at 14 folds.",
+          "You can also find the first term and common ratio from two terms. If the $2$nd term is $6$ and the $5$th term is $162$, the common ratio was multiplied 3 times between them, so $r^3=27$, $r=3$, and the first term is $6\\div3=2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $5$th term of the geometric sequence with first term $3$ and common ratio $2$?",
+          "choices": null,
+          "answer": "48",
+          "why": "$a_5=3\\times2^{5-1}=3\\times16=48$."
+        }
+      },
+      {
+        "heading": "When the common ratio is negative, watch the signs",
+        "paragraphs": [
+          "$2,\\ -6,\\ 18,\\ \\ldots$ is a geometric sequence with first term $2$ and common ratio $-3$, so $a_n=2\\times(-3)^{n-1}$. $a_6=2\\times(-3)^5=2\\times(-243)=-486$; the even-numbered terms are negative.",
+          "If the common ratio is between $0$ and $1$, the terms get smaller and smaller. The $7$th term of $64,\\ 32,\\ 16,\\ \\ldots$ is $64\\times\\left(\\frac{1}{2}\\right)^6=1$.",
+          "To sum up: when the first term is positive, if the common ratio is greater than $1$ the terms keep increasing, and if it is between $0$ and $1$ they approach $0$. If the common ratio is negative, the signs alternate, and if it is between $-1$ and $0$, the terms approach $0$ while changing sign."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $4$th term of the geometric sequence with first term $5$ and common ratio $-2$?",
+          "choices": null,
+          "answer": "-40",
+          "why": "$5\\times(-2)^3=5\\times(-8)=-40$."
+        }
+      },
+      {
+        "heading": "For the sum, multiply by r, shift, and subtract",
+        "paragraphs": [
+          "Doubling both sides of $S=1+2+4+\\cdots+512$ gives $2S=2+4+\\cdots+512+1024$. Subtracting the two equations, all the terms in between cancel, leaving $2S-S=1024-1$, so $S=1023$.",
+          "Multiplying by the common ratio shifts each term exactly one place back, so in the subtraction the terms in between all cancel. All that remains is the last term of $2S$, $1024$, and the first term of $S$, $1$.",
+          "In general, the sum from the first term to the $n$th term of a geometric sequence with first term $a$ and common ratio $r$ ($r\\neq1$) is $S_n=\\frac{a(r^n-1)}{r-1}$. For example, the sum of $1,\\ 5,\\ 25,\\ \\ldots$ is $S_n=\\frac{5^n-1}{4}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $2+6+18+54+162$?",
+          "choices": null,
+          "answer": "242",
+          "why": "The first term is $2$, the common ratio $3$, and there are $5$ terms, so it is $\\frac{2(3^5-1)}{3-1}=243-1=242$."
+        }
+      },
+      {
+        "heading": "When the common ratio is 1, treat it separately",
+        "paragraphs": [
+          "The sum formula divides by $r-1$, so it can't be used when $r=1$. When $r=1$, every term equals the first term $a$, so the sum is $S_n=na$.",
+          "When the common ratio is a variable, give the answer in two cases, $r=1$ and $r\\neq1$. For example, $1+x+x^2+\\cdots+x^{n-1}$ is $\\frac{x^n-1}{x-1}$ when $x\\neq1$, and $n$ when $x=1$. This is an important check so you don't overlook the case where the denominator is $0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the sum from the first term to the $10$th term of the geometric sequence with first term $4$ and common ratio $1$?",
+          "choices": null,
+          "answer": "40",
+          "why": "Every term is $4$, so it is $4\\times10=40$. Putting $r=1$ into the formula makes the denominator $0$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of a geometric sequence",
+        "fold": null,
+        "paragraphs": [
+          "\"The ratio between neighbors is always the same\" above means, precisely, that the following relation holds for every natural number $n$. Here the first term is $a\\neq0$ and the common ratio is $r\\neq0$."
+        ],
+        "formulas": [
+          "a_{n+1}=ra_n\\qquad(n=1,\\,2,\\,3,\\,\\ldots)"
+        ],
+        "after": [
+          "If $a\\neq0,\\ r\\neq0$, no term is $0$, so the common ratio can be found as $r=\\frac{a_{n+1}}{a_n}$. To show that a sequence is geometric, show that this ratio is a constant that does not depend on $n$.",
+          "Common mistake: the common ratio of $54,\\ 18,\\ 6,\\ \\ldots$ is $18\\div54=\\frac{1}{3}$, not $3$. Dividing in the reverse order gives the reciprocal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general term",
+        "fold": null,
+        "paragraphs": [
+          "Writing \"multiply by the common ratio $n-1$ times\" above as a formula gives the general term of a geometric sequence. This figure shows the points $(n,\\,a_n)$ of the sequence with first term $1$ and common ratio $2$."
+        ],
+        "formulas": [
+          "a_n=ar^{n-1}"
+        ],
+        "after": [
+          "If $r>1$, unlike the points of an arithmetic sequence, which lie on a line, the points rise along a steep curve.",
+          "To find which term a given number is, set $a_n$ equal to it and solve. For $3,\\ 6,\\ 12,\\ \\ldots$, if $3\\times2^{n-1}=384$, then $2^{n-1}=128=2^7$, so $384$ is the $8$th term.",
+          "Common mistake: $4\\times3^4$ is $4\\times81=324$, not $(4\\times3)^4$. The power applies only to the common ratio.",
+          "Common mistake: $(-3)^4=81$, but $-3^4=-81$. When the common ratio is negative, write it with parentheses: $(-3)^{n-1}$."
+        ],
+        "figures": [
+          {
+            "caption": "The points $(n,\\,2^{n-1})$ of the geometric sequence with first term $1$ and common ratio $2$. The points lie on the curve $y=2^{x-1}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  6
+                ],
+                "y": [
+                  -2,
+                  18
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2^(x - 1)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 2,
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 4,
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 8,
+                  "label": "(4, 8)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 16,
+                  "label": "(5, 16)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sum formula",
+        "fold": null,
+        "paragraphs": [
+          "From \"multiply by $r$, shift, and subtract\" above, we get the following formula for the sum of a geometric sequence from the first term to the $n$th term."
+        ],
+        "formulas": [
+          "S_n=\\frac{a(1-r^n)}{1-r}=\\frac{a(r^n-1)}{r-1}\\qquad(r\\neq1)",
+          "S_n=na\\qquad(r=1)"
+        ],
+        "after": [
+          "Derivation: subtracting $rS_n=ar+ar^2+\\cdots+ar^n$ from $S_n=a+ar+\\cdots+ar^{n-1}$ gives $(1-r)S_n=a-ar^n$. If $r\\neq1$, you can divide both sides by $1-r$.",
+          "The two forms differ by multiplying both numerator and denominator by $-1$, so they have the same value. Using the left form when $r<1$ and the right form when $r>1$ keeps the denominator positive and cuts down on sign errors.",
+          "Common mistake: the exponent in the numerator is $n$. The sum of $3,\\ 6,\\ 12,\\ \\ldots$ from the first term to the $5$th term is $\\frac{3(2^5-1)}{2-1}=93$; using $2^4$ to get $45$ is wrong.",
+          "To find the number of terms at which the sum first exceeds some number, set up an inequality using the sum formula. The sum of $1+2+4+\\cdots$ is $2^n-1$, so looking for the smallest $n$ with $2^n-1>1000$, from $2^9=512$ and $2^{10}=1024$ we get $n=10$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the general term from the sum",
+        "fold": null,
+        "paragraphs": [
+          "Tracing the sum formula above backward, you can find the general term of a sequence whose sum $S_n$ is known. The $n$th term is the sum of the first $n$ terms minus the sum of the first $n-1$ terms."
+        ],
+        "formulas": [
+          "a_1=S_1,\\qquad a_n=S_n-S_{n-1}\\quad(n\\ge2)"
+        ],
+        "after": [
+          "For example, if $S_n=4^n-1$, then $a_1=S_1=3$. For $n\\ge2$, $a_n=(4^n-1)-(4^{n-1}-1)=4^n-4^{n-1}=3\\cdot4^{n-1}$, and putting in $n=1$ gives $3$, which also matches $a_1$, so $a_n=3\\cdot4^{n-1}$ for all $n$. This is the geometric sequence with first term $3$ and common ratio $4$.",
+          "Common mistake: $a_n=S_n-S_{n-1}$ can be used only for $n\\ge2$. $S_0$ is not defined as a sum, so find $n=1$ separately as $a_1=S_1$, and check whether it fits the formula."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The geometric mean of three terms",
+        "fold": null,
+        "paragraphs": [
+          "Applying \"the ratio is always the same\" above to three numbers gives the following relation. When three nonzero numbers $a,\\ b,\\ c$ form a geometric sequence in this order, $b$ is called the geometric mean."
+        ],
+        "formulas": [
+          "b^2=ac"
+        ],
+        "after": [
+          "This is $\\frac{b}{a}=\\frac{c}{b}$ with the denominators cleared. For example, if $4,\\ b,\\ 9$ form a geometric sequence in this order, then $b^2=36$, so $b=\\pm6$: there are two answers. If $b=6$, the common ratio is $\\frac{3}{2}$; if $b=-6$, it is $-\\frac{3}{2}$.",
+          "Common mistake: $b^2=ac$ can also hold when $0$ is involved (for example $0,\\ 0,\\ 5$). For a geometric sequence, all three numbers must also be different from $0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Compound interest",
+        "fold": "advanced",
+        "paragraphs": [
+          "\"Multiply by the same number each time\" above is exactly how compound interest works. If you deposit $100000$ yen at $2\\%$ annual interest compounded yearly, the amount is multiplied by $1.02$ every year."
+        ],
+        "formulas": [
+          "100000\\times1.02^{n}"
+        ],
+        "after": [
+          "After 5 years it is $100000\\times1.02^5=110408.0\\ldots$, about $110408$ yen. With simple interest, where you receive $2000$ yen each year without adding the interest to the principal, it would be $110000$ yen, and that is an arithmetic sequence.",
+          "If you deposit $10000$ yen at the start of each year, then at the end of year 5 the first $10000$ yen has been multiplied by $1.02^5$, and the last $10000$ yen by $1.02$. The total is $10000(1.02+1.02^2+\\cdots+1.02^5)=\\frac{10000\\times1.02\\times(1.02^5-1)}{1.02-1}$, about $53081$ yen.",
+          "The formula for the sum of a geometric sequence is the foundation of calculations like these for savings plans and loans."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of the form arithmetic × geometric",
+        "fold": "advanced",
+        "paragraphs": [
+          "The method \"multiply by $r$, shift, and subtract\" above also works for sums of products of terms of an arithmetic sequence and a geometric sequence. Consider $S=1\\cdot1+2\\cdot2+3\\cdot2^2+\\cdots+n\\cdot2^{n-1}$."
+        ],
+        "formulas": [
+          "S-2S=1+2+2^2+\\cdots+2^{n-1}-n\\cdot2^n"
+        ],
+        "after": [
+          "Shifting $2S$ and subtracting, the right side becomes the geometric sum $2^n-1$ and a final $-n\\cdot2^n$. From $-S=2^n-1-n\\cdot2^n$, $S=(n-1)2^n+1$. For $n=3$, $1+4+12=17$, and the formula also gives $2\\times8+1=17$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the $6$th term of the geometric sequence $7,\\ 21,\\ 63,\\ \\ldots$.",
+        "steps": [
+          "The first term is $7$, and the common ratio is $21\\div7=3$.",
+          "Up to the $6$th term, the common ratio is multiplied $5$ times, so $a_6=7\\times3^5=7\\times243$."
+        ],
+        "answer": "$1701$"
+      },
+      {
+        "prompt": "Find the general term and the $6$th term of the geometric sequence with first term $96$ and common ratio $-\\frac{1}{2}$.",
+        "steps": [
+          "$a_n=96\\times\\left(-\\frac{1}{2}\\right)^{n-1}$. The common ratio is negative, so write it with parentheses.",
+          "$a_6=96\\times\\left(-\\frac{1}{2}\\right)^5=96\\times\\left(-\\frac{1}{32}\\right)$. The exponent $5$ is odd, so the value is negative."
+        ],
+        "answer": "$a_n=96\\left(-\\frac{1}{2}\\right)^{n-1}$, $a_6=-3$"
+      },
+      {
+        "prompt": "Find the sum from the first term to the $6$th term of the geometric sequence $2,\\ -6,\\ 18,\\ \\ldots$.",
+        "steps": [
+          "The first term is $2$ and the common ratio is $-3$; since $r\\neq1$, the formula can be used. Since $r<1$, use the form $\\frac{a(1-r^n)}{1-r}$.",
+          "$S_6=\\frac{2\\{1-(-3)^6\\}}{1-(-3)}=\\frac{2\\times(1-729)}{4}$.",
+          "$=\\frac{-1456}{4}=-364$. Check: $2-6+18-54+162-486=-364$."
+        ],
+        "answer": "$-364$"
+      }
+    ],
+    "summary": [
+      "A sequence in which the ratio between neighbors is constant is a geometric sequence, and that ratio is the common ratio $r=\\frac{a_{n+1}}{a_n}$. The general term is $a_n=ar^{n-1}$; the common ratio is multiplied $n-1$ times.",
+      "The sum from the first term to the $n$th term is $S_n=\\frac{a(1-r^n)}{1-r}=\\frac{a(r^n-1)}{r-1}$ when $r\\neq1$, and $S_n=na$ when $r=1$.",
+      "When the common ratio is negative, use parentheses as in $(-3)^{n-1}$; and with the condition $b^2=ac$ for three numbers to form a geometric sequence, consider both signs of $b$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sequence/sigma": {
+    "hook": {
+      "title": "How many balls are in a pyramid of balls?",
+      "lead": [
+        "We stack balls in square layers. The top layer has $1$ ball, the 2nd layer $2\\times2=4$ balls, and the 3rd layer $9$ balls. With 20 layers, how many balls are there in all?",
+        "The answer is $1^2+2^2+\\cdots+20^2$. Neither the differences nor the ratios of these numbers are constant, so the sum formulas for arithmetic or geometric sequences don't apply.",
+        "Let's look at the symbol $\\Sigma$ (sigma), which writes long sums like this compactly, and at formulas that compute such sums in one go."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Σ is shorthand for a sum that follows a rule",
+        "paragraphs": [
+          "$\\sum_{k=1}^{4}(2k+1)$ means \"put $1,\\ 2,\\ 3,\\ 4$ into $k$ in turn and add up all the values of $2k+1$.\" It equals $3+5+7+9=24$.",
+          "Below the $\\Sigma$ you write the variable and the starting number, and above it the ending number. You can also start from a number other than $1$, as in $\\sum_{k=2}^{4}k^2=4+9+16=29$.",
+          "Going the other way, to write a sum with $\\Sigma$, express the $k$th term in terms of $k$. In $2+5+8+\\cdots+29$, the $k$th term is $3k-1$, and $3k-1=29$ gives $k=10$, so it can be written $\\sum_{k=1}^{10}(3k-1)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=2}^{5}k$?",
+          "choices": null,
+          "answer": "14",
+          "why": "$2+3+4+5=14$. $k=1$ is not included."
+        }
+      },
+      {
+        "heading": "The formula for Σk",
+        "paragraphs": [
+          "$\\sum_{k=1}^{n}k=1+2+\\cdots+n$ is the sum of an arithmetic sequence with first term $1$, last term $n$, and $n$ terms, so it is $\\frac{n(n+1)}{2}$.",
+          "In symbols, $\\sum_{k=1}^{n}k=\\frac{1}{2}n(n+1)$. For example, $\\sum_{k=1}^{10}k=55$. Putting in $n=1$ gives $\\frac{1}{2}\\times1\\times2=1$, which confirms that the formula matches the first term."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^{30}k$?",
+          "choices": null,
+          "answer": "465",
+          "why": "$\\frac{30\\times31}{2}=465$."
+        }
+      },
+      {
+        "heading": "Σ can be split across addition",
+        "paragraphs": [
+          "$\\sum_{k=1}^{10}(7-k)$ can be computed by splitting each term into \"the $7$ part\" and \"the $k$ part\": $\\sum_{k=1}^{10}7-\\sum_{k=1}^{10}k$. This works because changing the order of addition doesn't change the sum.",
+          "$\\sum_{k=1}^{10}7$ adds $7$ $10$ times, so it is $70$, and the answer is $70-55=15$. A sum of a constant is \"constant × number of terms.\"",
+          "Doing the same calculation with $n$ left as is gives $\\sum_{k=1}^{n}(7-k)=7n-\\frac{n(n+1)}{2}=\\frac{n(13-n)}{2}$. Putting in $n=10$ gives $\\frac{10\\times3}{2}=15$, which agrees with the result above."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^{7}4$?",
+          "choices": null,
+          "answer": "28",
+          "why": "You add the $4$, which doesn't depend on $k$, $7$ times, for $k=1$ through $7$, so it is $28$."
+        }
+      },
+      {
+        "heading": "The formulas for Σk² and Σk³",
+        "paragraphs": [
+          "The sum of squares and the sum of cubes have the following formulas: $\\sum_{k=1}^{n}k^2=\\frac{1}{6}n(n+1)(2n+1)$ and $\\sum_{k=1}^{n}k^3=\\left\\{\\frac{1}{2}n(n+1)\\right\\}^2$.",
+          "The pyramid has $\\sum_{k=1}^{20}k^2=\\frac{20\\times21\\times41}{6}=2870$ balls. The sum of cubes is exactly the square of $\\sum_{k=1}^{n}k$.",
+          "You can check the formulas with small $n$. For $n=3$, the formula for $\\sum k^2$ gives $\\frac{3\\times4\\times7}{6}=14$, which agrees with $1+4+9=14$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^{5}k^3$?",
+          "choices": null,
+          "answer": "225",
+          "why": "$\\left(\\frac{5\\times6}{2}\\right)^2=15^2=225$. You can also check it with $1+8+27+64+125=225$."
+        }
+      },
+      {
+        "heading": "Products and squares: expand first, then split",
+        "paragraphs": [
+          "For $\\sum_{k=1}^{n}(2k-1)^2$, first expand $(2k-1)^2=4k^2-4k+1$, then split it into $4\\sum k^2-4\\sum k+\\sum1$.",
+          "Simplifying $4\\times\\frac{n(n+1)(2n+1)}{6}-4\\times\\frac{n(n+1)}{2}+n$ gives $\\frac{n(2n-1)(2n+1)}{3}$. For $n=3$, it is $\\frac{3\\times5\\times7}{3}=35$, which agrees with $1+9+25=35$.",
+          "When simplifying, factoring out a common factor such as $\\frac{n}{3}$ cuts down on work with fractions. It's reassuring to check at the end that putting in $n=1$ gives $\\frac{1\\times1\\times3}{3}=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^{3}(k+2)^2$?",
+          "choices": null,
+          "answer": "50",
+          "why": "For $k=1,\\ 2,\\ 3$, it is $9+16+25=50$."
+        }
+      },
+      {
+        "heading": "Sums of geometric sequences can be written with Σ too",
+        "paragraphs": [
+          "$\\sum_{k=1}^{4}2\\cdot3^{k-1}=2+6+18+54$ is the sum of a geometric sequence with first term $2$, common ratio $3$, and $4$ terms. By the sum formula for geometric sequences, it is $\\frac{2(3^4-1)}{3-1}=80$.",
+          "For a sum with $k$ in the exponent, there is no formula like the one for $\\Sigma k^2$; use the sum formula for geometric sequences. The first term is the value with $k=1$ put in, and the number of terms is how many values $k$ takes.",
+          "For example, $\\sum_{k=1}^{n}3^k$ has first term $3^1=3$ and common ratio $3$, so it is $\\frac{3(3^n-1)}{2}$. It's easy to mistake the first term for $1$, so check by putting in $k=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^{4}10^{k-1}$?",
+          "choices": null,
+          "answer": "1111",
+          "why": "$1+10+100+1000=1111$. The formula gives the same: $\\frac{10^4-1}{10-1}=\\frac{9999}{9}=1111$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "What the Σ symbol means",
+        "fold": null,
+        "paragraphs": [
+          "\"Shorthand for a sum that follows a rule\" above means, precisely, the following. It denotes the sum of $a_k$ as $k$ runs through the integers from $m$ to $n$ ($m\\le n$) in steps of $1$."
+        ],
+        "formulas": [
+          "\\sum_{k=m}^{n}a_k=a_m+a_{m+1}+\\cdots+a_n"
+        ],
+        "after": [
+          "The number of terms is $n-m+1$. Using $i$ or $j$ instead of $k$ gives the same sum; $k$ is a letter used only inside the sum.",
+          "Sums whose upper number is $n-1$ are also common. For example, $\\sum_{k=1}^{n-1}k$ is $\\frac{1}{2}(n-1)n$, obtained by replacing $n$ with $n-1$ in the formula for $\\sum k$ ($n\\ge2$).",
+          "Common mistake: $\\sum_{k=3}^{8}1$ adds $1$ $8-3+1=6$ times, so it is $6$, not $8$ or $5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of Σ",
+        "fold": null,
+        "paragraphs": [
+          "\"Σ can be split across addition\" above is, precisely, the following two properties ($c$ is a constant that does not depend on $k$)."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^{n}(a_k+b_k)=\\sum_{k=1}^{n}a_k+\\sum_{k=1}^{n}b_k",
+          "\\sum_{k=1}^{n}ca_k=c\\sum_{k=1}^{n}a_k,\\qquad\\sum_{k=1}^{n}c=nc"
+        ],
+        "after": [
+          "Both just rearrange the order of addition or factor out a common number. Subtraction can be split the same way.",
+          "Common mistake: products cannot be split. $\\sum_{k=1}^{3}k\\cdot k=1+4+9=14$, but $\\sum_{k=1}^{3}k\\times\\sum_{k=1}^{3}k=6\\times6=36$. Expand a product into a sum first, then split.",
+          "Common mistake: $\\sum_{k=1}^{n}5$ is $5n$, not $5$. A term without $k$ is still added once for every term."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sum formulas",
+        "fold": null,
+        "paragraphs": [
+          "Here are the three formulas above together. $\\Sigma k$ can be derived from the sum of an arithmetic sequence."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^{n}k=\\frac{1}{2}n(n+1)",
+          "\\sum_{k=1}^{n}k^2=\\frac{1}{6}n(n+1)(2n+1)",
+          "\\sum_{k=1}^{n}k^3=\\left\\{\\frac{1}{2}n(n+1)\\right\\}^2"
+        ],
+        "after": [
+          "Derivation: adding the identity $(k+1)^3-k^3=3k^2+3k+1$ from $k=1$ to $n$, the terms on the left cancel in the middle, leaving $(n+1)^3-1$. The right side is $3\\sum k^2+3\\times\\frac{n(n+1)}{2}+n$, and solving for $\\sum k^2$ gives $\\frac{1}{6}n(n+1)(2n+1)$.",
+          "$\\sum k^3$ can be derived the same way, by adding up the identity $(k+1)^4-k^4=4k^3+6k^2+4k+1$.",
+          "Common mistake: $\\sum_{k=1}^{4}k^2=1+4+9+16=30$, not the $10$ you get from the formula for $\\sum k$. When choosing a formula, check the form of the term ($k$, $k^2$, $k^3$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of geometric sequences and Σ",
+        "fold": null,
+        "paragraphs": [
+          "\"A sum with $k$ in the exponent\" above is computed with the sum formula for geometric sequences. When $r\\neq1$, it is as follows."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^{n}ar^{k-1}=\\frac{a(r^n-1)}{r-1}"
+        ],
+        "after": [
+          "When the exponent is $k$, as in $\\sum_{k=1}^{n}r^k$, note that the first term is $r$ (the value with $k=1$ put in). This sum is $\\frac{r(r^n-1)}{r-1}$.",
+          "When $r=1$, every term is $a$, so the sum is $na$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for computing with Σ",
+        "fold": null,
+        "paragraphs": [
+          "Summing up the examples above, a computation with $\\Sigma$ goes in the following steps."
+        ],
+        "after": [
+          "(1) Expand what is inside the $\\Sigma$ and split it into terms in $k^3,\\ k^2,\\ k$, constants, and $r^k$. (2) Use the properties to bring the coefficients outside the $\\Sigma$. (3) Substitute the formulas, factor out common factors, and simplify.",
+          "Check the simplified expression by putting in $n=1$ or $n=2$ and seeing whether it agrees with the first few terms added directly.",
+          "Common mistake: $\\sum_{k=1}^{3}(k+1)^2=4+9+16=29$. If you expand $(k+1)^2$ as $k^2+1$, you get $\\sum(k^2+1)=14+3=17$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Find the general term first, then use Σ",
+        "fold": null,
+        "paragraphs": [
+          "The steps above assume that each term of the sum is written as an expression in $k$. For a sum like $1+(1+2)+(1+2+3)+\\cdots$, first express the $k$th term in terms of $k$."
+        ],
+        "formulas": [
+          "k\\text{th term}=1+2+\\cdots+k=\\frac{1}{2}k(k+1)"
+        ],
+        "after": [
+          "Once you know the $k$th term is $\\frac{1}{2}k^2+\\frac{1}{2}k$, the sum up to the $n$th term is $\\frac{1}{2}\\sum k^2+\\frac{1}{2}\\sum k$. Simplifying gives $\\frac{1}{6}n(n+1)(n+2)$; for $n=3$, $1+3+6=10$, and the formula also gives $\\frac{3\\times4\\times5}{6}=10$.",
+          "Common mistake: what goes inside the $\\Sigma$ is the expression for the $k$th term, $\\frac{1}{2}k(k+1)$. If you use the $n$th term $\\frac{1}{2}n(n+1)$ there instead, you add the same number $n$ times; for $n=3$ that gives $6+6+6=18$, which doesn't match the correct $1+3+6=10$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\sum_{k=1}^{8}(k^3-6k)$.",
+        "steps": [
+          "Split using the properties: $\\sum_{k=1}^{8}k^3-6\\sum_{k=1}^{8}k$.",
+          "$\\sum_{k=1}^{8}k=\\frac{8\\times9}{2}=36$, $\\sum_{k=1}^{8}k^3=36^2=1296$.",
+          "$1296-6\\times36=1296-216$."
+        ],
+        "answer": "$1080$"
+      },
+      {
+        "prompt": "Express $\\sum_{k=1}^{n}k(k+1)(k+2)$ in terms of $n$.",
+        "steps": [
+          "Products can't be split, so expand: $k(k+1)(k+2)=k^3+3k^2+2k$.",
+          "$\\left\\{\\frac{n(n+1)}{2}\\right\\}^2+3\\times\\frac{n(n+1)(2n+1)}{6}+2\\times\\frac{n(n+1)}{2}$.",
+          "Factoring out $\\frac{n(n+1)}{4}$: $\\frac{n(n+1)}{4}\\{n(n+1)+2(2n+1)+4\\}=\\frac{n(n+1)}{4}(n^2+5n+6)$.",
+          "$=\\frac{1}{4}n(n+1)(n+2)(n+3)$. Check: for $n=2$, $1\\times2\\times3+2\\times3\\times4=30$, and the formula also gives $\\frac{2\\times3\\times4\\times5}{4}=30$."
+        ],
+        "answer": "$\\frac{1}{4}n(n+1)(n+2)(n+3)$ ($30$ when $n=2$)"
+      },
+      {
+        "prompt": "Find $\\sum_{k=1}^{6}(3^{k-1}+2k)$.",
+        "steps": [
+          "Split it into $\\sum_{k=1}^{6}3^{k-1}+2\\sum_{k=1}^{6}k$.",
+          "The first sum is the sum of a geometric sequence with first term $3^0=1$, common ratio $3$, and $6$ terms: $\\frac{3^6-1}{3-1}=\\frac{728}{2}=364$.",
+          "The second sum is $2\\times21=42$, so the total is $364+42$."
+        ],
+        "answer": "$406$"
+      }
+    ],
+    "summary": [
+      "$\\sum_{k=m}^{n}a_k$ is the sum of the $n-m+1$ terms from $a_m$ to $a_n$. Sums and constant multiples can be split outside the $\\Sigma$, but products cannot.",
+      "$\\sum k=\\frac{1}{2}n(n+1)$, $\\sum k^2=\\frac{1}{6}n(n+1)(2n+1)$, $\\sum k^3=\\left\\{\\frac{1}{2}n(n+1)\\right\\}^2$, and $\\sum c=nc$; expand products and squares before using the formulas.",
+      "For a sum with $k$ in the exponent, use the sum formula for geometric sequences, after checking the first term (the value at $k=1$) and the number of terms."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sequence/recurrence": {
+    "hook": {
+      "title": "How far will the fish in the pond increase?",
+      "lead": [
+        "A pond now has 600 fish. Each year, $20\\%$ of the fish leave the pond, and then 200 fish are released into it. Next year there will be $600\\times0.8+200=680$ fish, and the year after, $680\\times0.8+200=744$ fish.",
+        "A rule like this, \"next year's number is determined by the previous year's number,\" written as an equation, is called a recurrence relation. If $a_n$ is the number in year $n$, then $a_{n+1}=0.8a_n+200$.",
+        "Using only repetitions of the rule, can we find the number 10 years or 100 years from now in one step? We'll also read from the equation what number the fish population approaches."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A recurrence relation is a rule that determines the next term",
+        "paragraphs": [
+          "An equation that determines a sequence $\\{a_n\\}$ by its first term and \"the relation between neighboring terms\" is called a recurrence relation. For example, with $a_1=2$ and $a_{n+1}=4a_n-5$, putting in $n=1$ gives $a_2=4\\times2-5=3$, and putting in $n=2$ gives $a_3=4\\times3-5=7$.",
+          "Continuing in the same way, the terms are determined one at a time in order: $2,\\ 3,\\ 7,\\ 23,\\ 87,\\ \\ldots$. Without the first term, the sequence is not determined, even with the rule.",
+          "However, finding the $100$th term this way takes 99 calculations. So we look for a way to find the general term (an expression in $n$) from the recurrence relation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $a_1=1$ and $a_{n+1}=5a_n-2$, what is $a_3$?",
+          "choices": null,
+          "answer": "13",
+          "why": "$a_2=5\\times1-2=3$ and $a_3=5\\times3-2=13$. Compute one term at a time, in order."
+        }
+      },
+      {
+        "heading": "For the arithmetic and geometric types, the general term is immediate",
+        "paragraphs": [
+          "$a_{n+1}=a_n+5$ means \"the next term is $5$ more than the previous term,\" so it is an arithmetic sequence with common difference $5$. If $a_1=2$, then $a_n=2+5(n-1)=5n-3$.",
+          "$a_{n+1}=\\frac{1}{3}a_n$ means \"the next term is $\\frac{1}{3}$ times the previous term,\" so it is a geometric sequence with common ratio $\\frac{1}{3}$. If $a_1=81$, then $a_n=81\\left(\\frac{1}{3}\\right)^{n-1}$.",
+          "When you see a recurrence relation, first read whether it is \"adding,\" \"multiplying,\" or \"both.\" From the next step on, we deal with the form that mixes both."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the general term for $a_1=10$, $a_{n+1}=a_n-3$?",
+          "choices": [
+            "$a_n=-3n+13$",
+            "$a_n=10-3n$",
+            "$a_n=10\\cdot(-3)^{n-1}$"
+          ],
+          "answer": "$a_n=-3n+13$",
+          "why": "It is an arithmetic sequence with common difference $-3$, so $a_n=10+(n-1)\\times(-3)=-3n+13$. You can also check that it gives $a_1=10$."
+        }
+      },
+      {
+        "heading": "Look for the value α that doesn't move",
+        "paragraphs": [
+          "In the fish recurrence $a_{n+1}=0.8a_n+200$, if there were $1000$ fish, the next year there would again be $1000\\times0.8+200=1000$, with no change. If we call such a value, which doesn't change when put into the recurrence relation, $\\alpha$, then $\\alpha=0.8\\alpha+200$ gives $\\alpha=1000$.",
+          "In this figure, switch among the three examples and watch how the terms approach $\\alpha$, or move away from it. The column \"$a_n-\\alpha$\" in the table changes as if it were multiplied by the same number each time.",
+          "In the fish example, $a_n-1000$ goes $-400,\\ -320,\\ -256,\\ \\ldots$, multiplied by $0.8$ each year. This is the clue for finding the general term."
+        ],
+        "demo": {
+          "id": "sequence/recurrence:steps"
+        },
+        "quick": {
+          "q": "For $a_{n+1}=3a_n-8$, what is the value $\\alpha$ that doesn't change when put into the recurrence relation?",
+          "choices": null,
+          "answer": "4",
+          "why": "Solving $\\alpha=3\\alpha-8$ gives $\\alpha=4$. Putting in $4$ gives $3\\times4-8=4$, so it really doesn't change."
+        }
+      },
+      {
+        "heading": "a(n) − α forms a geometric sequence",
+        "paragraphs": [
+          "Subtracting $1000=0.8\\times1000+200$ from $a_{n+1}=0.8a_n+200$ gives $a_{n+1}-1000=0.8(a_n-1000)$. Setting $b_n=a_n-1000$, we have $b_{n+1}=0.8b_n$, so $\\{b_n\\}$ is a geometric sequence with common ratio $0.8$.",
+          "Since $b_1=600-1000=-400$, $b_n=-400\\times0.8^{n-1}$, and converting back, $a_n=1000-400\\times0.8^{n-1}$. For $n=2$, this is $1000-320=680$, which agrees with the first calculation.",
+          "By the same method, if $a_1=5$ and $a_{n+1}=2a_n-3$, then $\\alpha=3$, and $a_n-3$ is a geometric sequence with first term $2$ and common ratio $2$, so $a_n-3=2^n$ and $a_n=2^n+3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $a_1=10$ and $a_{n+1}=\\frac{1}{2}a_n+1$, what is $a_4$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\alpha=2$, and $a_n-2=8\\left(\\frac{1}{2}\\right)^{n-1}$. $a_4=2+8\\times\\frac{1}{8}=3$, which agrees with computing in order: $10,\\ 6,\\ 4,\\ 3$."
+        }
+      },
+      {
+        "heading": "When the amount added changes with n, use the sequence of differences",
+        "paragraphs": [
+          "In $a_1=1$, $a_{n+1}=a_n+(2n+1)$, the amount added changes: $3,\\ 5,\\ 7,\\ \\ldots$. The sequence formed by the differences between neighboring terms, $b_n=a_{n+1}-a_n$, is called the sequence of differences (difference sequence); here $b_n=2n+1$.",
+          "$a_n$ is the first term plus $n-1$ of the differences. $a_n=1+\\sum_{k=1}^{n-1}(2k+1)=1+(n-1)n+(n-1)=n^2$, giving $1,\\ 4,\\ 9,\\ 16,\\ \\ldots$.",
+          "The upper number of the $\\Sigma$ is $n-1$ because there are $n-1$ \"differences between neighbors\" up to the $n$th term. This formula was derived for $n\\ge2$, so finally check whether it also holds for $n=1$ (it does: $1^2=1$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $a_1=2$ and $a_{n+1}=a_n+2^n$, what is $a_4$?",
+          "choices": null,
+          "answer": "16",
+          "why": "$a_2=2+2=4$, $a_3=4+4=8$, $a_4=8+8=16$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Recurrence relations and sequences",
+        "fold": null,
+        "paragraphs": [
+          "\"A rule that determines the next term\" above is, precisely, a pair consisting of the first term $a_1$ and an equation expressing $a_{n+1}$ in terms of $a_n$ (and $n$) for every natural number $n$. These two together determine every term of the sequence uniquely."
+        ],
+        "after": [
+          "Finding the general term from a recurrence relation is called solving the recurrence relation. Check the general term you found by putting in $n=1,\\ 2$ and seeing whether it agrees with the values computed in order from the recurrence relation.",
+          "Common mistake: with $a_1=3$ and $a_{n+1}=4a_n+1$, $a_2=13$ and $a_3=4\\times13+1=53$. Using $a_1$ to find $a_3$ as $4\\times3+1$ is wrong; always use the term just before."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The three basic types",
+        "fold": null,
+        "paragraphs": [
+          "The arithmetic type, the geometric type, and the difference form above can be summarized as follows ($d,\\ r$ are constants)."
+        ],
+        "formulas": [
+          "a_{n+1}=a_n+d\\ \\Longrightarrow\\ a_n=a_1+(n-1)d",
+          "a_{n+1}=ra_n\\ \\Longrightarrow\\ a_n=a_1r^{n-1}",
+          "a_{n+1}=a_n+f(n)\\ \\Longrightarrow\\ a_n=a_1+\\sum_{k=1}^{n-1}f(k)\\quad(n\\ge2)"
+        ],
+        "after": [
+          "Each of them reads the meaning of the recurrence relation (adding or multiplying) and connects it to what you know about arithmetic sequences, geometric sequences, and $\\Sigma$.",
+          "Common mistake: the general term for $a_1=1$, $a_{n+1}=a_n+6$ is $1+6(n-1)=6n-5$. If you write $6n+1$, then $n=1$ gives $7$, which doesn't match the first term."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to solve a(n+1) = p a(n) + q",
+        "fold": null,
+        "paragraphs": [
+          "\"The value $\\alpha$ that doesn't move\" above is, precisely, the solution of the equation $\\alpha=p\\alpha+q$. When $p\\neq1$, $\\alpha=\\frac{q}{1-p}$, and the recurrence relation can be rewritten as follows."
+        ],
+        "formulas": [
+          "a_{n+1}=pa_n+q,\\quad \\alpha=p\\alpha+q\\ \\Longrightarrow\\ a_{n+1}-\\alpha=p(a_n-\\alpha)",
+          "a_n=\\alpha+(a_1-\\alpha)p^{n-1}"
+        ],
+        "after": [
+          "Derivation: subtracting the two equations $a_{n+1}=pa_n+q$ and $\\alpha=p\\alpha+q$ side by side cancels $q$ and gives $a_{n+1}-\\alpha=p(a_n-\\alpha)$. $\\{a_n-\\alpha\\}$ is a geometric sequence with first term $a_1-\\alpha$ and common ratio $p$, which gives the general term above.",
+          "The steps are the same even when $\\alpha$ is a fraction. If $a_1=4$ and $a_{n+1}=5a_n-6$, then $\\alpha=5\\alpha-6$ gives $\\alpha=\\frac{3}{2}$, and $a_n-\\frac{3}{2}$ is a geometric sequence with first term $\\frac{5}{2}$ and common ratio $5$. Since $\\frac{5}{2}\\cdot5^{n-1}=\\frac{5^n}{2}$, $a_n=\\frac{5^n+3}{2}$ (for $n=2$ it gives $14$, and the recurrence also gives $5\\times4-6=14$).",
+          "The equation $\\alpha=p\\alpha+q$ used to find $\\alpha$ is sometimes called the characteristic equation. When $p=1$, it is $a_{n+1}=a_n+q$, which you solve as an arithmetic sequence.",
+          "Common mistake: for $a_{n+1}=2a_n+5$, the value $\\alpha$ comes from $\\alpha=2\\alpha+5$, so $\\alpha=-5$. If you flip the sign and use $5$, then $a_{n+1}-5=2(a_n-5)$ does not hold.",
+          "Common mistake: once you find the general term of $\\{a_n-\\alpha\\}$, add $\\alpha$ back at the end. Don't give the expression for $a_n-\\alpha$ as your answer for $a_n$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Points to watch when using the sequence of differences",
+        "fold": null,
+        "paragraphs": [
+          "The difference formula above is, precisely, a formula that holds for $n\\ge2$. That's because the $1$st term has no \"difference from the previous term.\""
+        ],
+        "formulas": [
+          "a_n=a_1+\\sum_{k=1}^{n-1}b_k\\quad(n\\ge2),\\qquad b_k=a_{k+1}-a_k"
+        ],
+        "after": [
+          "In computing $\\sum_{k=1}^{n-1}$, replace $n$ with $n-1$ in the $\\Sigma$ formulas. For example, $\\sum_{k=1}^{n-1}k=\\frac{1}{2}(n-1)n$.",
+          "If putting $n=1$ into the formula you found gives $a_1$, you can say it holds \"for every natural number $n$.\" If not, give $a_1$ and the formula for $n\\ge2$ as separate answers.",
+          "Common mistake: if you make the upper number of the $\\Sigma$ $n$, you add one difference too many and end up finding term number $n+1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the terms approach α",
+        "fold": "advanced",
+        "paragraphs": [
+          "As you saw in the demo above, the behavior of $a_n-\\alpha=(a_1-\\alpha)p^{n-1}$ is determined by the common ratio $p$."
+        ],
+        "formulas": [
+          "|p|<1\\ \\Longrightarrow\\ a_n\\to\\alpha\\quad(n\\to\\infty)"
+        ],
+        "after": [
+          "If $|p|<1$, $p^{n-1}$ approaches $0$, so $a_n$ approaches $\\alpha$. The number of fish approaches $1000$ and never exceeds $1000$. If $|p|>1$ and $a_1\\neq\\alpha$, the difference keeps growing, and if $p<0$, the terms swing alternately above and below $\\alpha$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Setting up a recurrence relation",
+        "fold": null,
+        "paragraphs": [
+          "As in the fish example above, when \"the next state is determined by the state just before,\" setting up a recurrence relation makes things easier to think about. For example, consider into how many regions $n$ lines divide the plane, where no two are parallel and no three meet at one point."
+        ],
+        "formulas": [
+          "a_1=2,\\qquad a_{n+1}=a_n+(n+1)"
+        ],
+        "after": [
+          "When you draw line number $n+1$ on top of $n$ lines, the new line meets the original $n$ lines at $n$ points and is divided into $n+1$ pieces. Each piece adds one region, so the number of regions increases by $n+1$.",
+          "The sequence of differences is $n+1$, so for $n\\ge2$, $a_n=2+\\sum_{k=1}^{n-1}(k+1)=2+\\frac{(n-1)n}{2}+(n-1)=\\frac{n^2+n+2}{2}$. For $n=1$ it also gives $2$, and for $n=3$ there are $7$ regions.",
+          "To set up a recurrence relation, think about just one step: \"going from $n$ to $n+1$, what is added (or by how much is it multiplied)?\" Not having to count the whole thing at once is the strength of recurrence relations."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the general term of the sequence defined by $a_1=2$, $a_{n+1}=4a_n-3$, and find $a_5$.",
+        "steps": [
+          "Solving $\\alpha=4\\alpha-3$ gives $\\alpha=1$.",
+          "$a_{n+1}-1=4(a_n-1)$, so $\\{a_n-1\\}$ is a geometric sequence with first term $a_1-1=1$ and common ratio $4$.",
+          "From $a_n-1=4^{n-1}$, $a_n=4^{n-1}+1$.",
+          "$a_5=4^4+1=257$. Check: in order, $2,\\ 5,\\ 17,\\ 65,\\ 257$."
+        ],
+        "answer": "$a_n=4^{n-1}+1$, $a_5=257$"
+      },
+      {
+        "prompt": "Find the general term of the sequence defined by $a_1=6$, $a_{n+1}=-\\frac{1}{2}a_n+3$, and find $a_4$.",
+        "steps": [
+          "Solving $\\alpha=-\\frac{1}{2}\\alpha+3$: $\\frac{3}{2}\\alpha=3$, $\\alpha=2$.",
+          "$\\{a_n-2\\}$ is a geometric sequence with first term $6-2=4$ and common ratio $-\\frac{1}{2}$, so $a_n=2+4\\left(-\\frac{1}{2}\\right)^{n-1}$.",
+          "$a_4=2+4\\times\\left(-\\frac{1}{8}\\right)=2-\\frac{1}{2}$. Check: in order, $6,\\ 0,\\ 3,\\ \\frac{3}{2}$, approaching $2$ while swinging alternately above and below it."
+        ],
+        "answer": "$a_n=2+4\\left(-\\frac{1}{2}\\right)^{n-1}$, $a_4=\\frac{3}{2}$"
+      },
+      {
+        "prompt": "Find the general term of the sequence defined by $a_1=3$, $a_{n+1}=a_n+4n$.",
+        "steps": [
+          "The sequence of differences is $b_n=4n$, so for $n\\ge2$, $a_n=3+\\sum_{k=1}^{n-1}4k$.",
+          "$\\sum_{k=1}^{n-1}4k=4\\times\\frac{(n-1)n}{2}=2n^2-2n$, so $a_n=2n^2-2n+3$.",
+          "Putting in $n=1$ gives $2-2+3=3$, which agrees with $a_1$, so this formula also holds for $n=1$. Check: $a_2=3+4=7$, and the formula also gives $8-4+3=7$."
+        ],
+        "answer": "$a_n=2n^2-2n+3$ ($a_2=7$)"
+      }
+    ],
+    "summary": [
+      "A recurrence relation determines a sequence by its first term and \"a rule that determines the next term.\" $a_{n+1}=a_n+d$ is an arithmetic sequence, and $a_{n+1}=ra_n$ is a geometric sequence.",
+      "For $a_{n+1}=pa_n+q$ ($p\\neq1$), use the solution $\\alpha$ of $\\alpha=p\\alpha+q$ to rewrite it as $a_{n+1}-\\alpha=p(a_n-\\alpha)$, and get $a_n=\\alpha+(a_1-\\alpha)p^{n-1}$.",
+      "For $a_{n+1}=a_n+f(n)$, use the sequence of differences to get $a_n=a_1+\\sum_{k=1}^{n-1}f(k)$ ($n\\ge2$), and check whether it also holds for $n=1$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sequence/induction": {
+    "hook": {
+      "title": "Right 39 times in a row, and still not a proof?",
+      "lead": [
+        "Putting $n=1,\\ 2,\\ 3,\\ 4$ into the expression $n^2+n+41$ gives the primes $43,\\ 47,\\ 53,\\ 61$. In fact, every number it produces up to $n=39$ is prime.",
+        "So can we say \"it is prime for every natural number $n$\"? Putting in $n=40$ shows that we can't.",
+        "There are infinitely many natural numbers, so checking them one at a time never ends. Mathematical induction is a way to prove a claim that goes on forever with a finite procedure."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "No matter how many cases you check, you can't say \"all\"",
+        "paragraphs": [
+          "When $n=40$, $n^2+n+41=1600+40+41=1681$, which is $41\\times41$, so it is not prime. Even though all $39$ examples were right, it failed at the 40th.",
+          "To say that a claim about a natural number $n$ is \"true for every $n$,\" you need to show a reason that applies to every $n$, rather than collecting examples."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $n=41$, is $n^2+n+41$ prime?",
+          "choices": [
+            "It is prime",
+            "It is not prime"
+          ],
+          "answer": "It is not prime",
+          "why": "$41^2+41+41=41\\times(41+1+1)=41\\times43$, so $41$ factors out. Without calculating, it's enough to notice that every term is a multiple of $41$."
+        }
+      },
+      {
+        "heading": "Show the first case and the link to the next",
+        "paragraphs": [
+          "In mathematical induction, you show the following two things. [1] It holds when $n=1$. [2] If you assume it holds when $n=k$, then it also holds when $n=k+1$.",
+          "Think of a row of dominoes: the first domino falls ([1]), and whenever any domino falls, the next one falls ([2]). With both of these, it holds for $n=1$, then $2,\\ 3,\\ 4,\\ \\ldots$ one after another, so it holds for every natural number $n$.",
+          "In [2], you may use \"it holds when $n=k$\" as an assumption; this assumption is called the induction hypothesis. What [2] shows is the \"link\"; it does not show that the statement holds for $n=k$ itself."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To say it holds for every natural number $n$, what do you need to show?",
+          "choices": [
+            "Only [1]",
+            "Only [2]",
+            "Both [1] and [2]"
+          ],
+          "answer": "Both [1] and [2]",
+          "why": "Without [1], the first one doesn't fall; without [2], nothing links to the next. With only one of them, you can't say \"every $n$.\""
+        }
+      },
+      {
+        "heading": "For [1], put n = 1 into both sides and compare",
+        "paragraphs": [
+          "Let's prove the equation $\\sum_{i=1}^{n}i(i+1)=\\frac{1}{3}n(n+1)(n+2)$. In [1], put $n=1$ into the left side and the right side separately and check that they give the same value.",
+          "The left side is a sum with only $i=1$, so it is $1\\times2=2$, and the right side is $\\frac{1}{3}\\times1\\times2\\times3=2$, so they agree. Computing the left and right sides separately and comparing them is how you write [1]."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In [1] ($n=1$) for this equation, what is the value of the left side?",
+          "choices": null,
+          "answer": "2",
+          "why": "It is a sum with only $i=1$, so it is $1\\times(1+1)=2$. The right side is also $\\frac{1}{3}\\times1\\times2\\times3=2$."
+        }
+      },
+      {
+        "heading": "In [2], first write the one term that is added",
+        "paragraphs": [
+          "In [2], assume that $\\sum_{i=1}^{k}i(i+1)=\\frac{1}{3}k(k+1)(k+2)$ holds when $n=k$. The left side for $n=k+1$ is the left side for $n=k$ plus term number $k+1$.",
+          "Term number $k+1$ is $(k+1)(k+2)$, obtained by replacing $i$ in $i(i+1)$ with $k+1$. Using the assumption, the left side for $n=k+1$ can be written $\\frac{1}{3}k(k+1)(k+2)+(k+1)(k+2)$. In some problems the letter inside the sum is also $k$ (as in $\\sum_{k=1}^{n}(2k-1)$). Even then, the added term is the expression inside the sum with its letter replaced by $k+1$: $2(k+1)-1=2k+1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is term number $k+1$, added to the left side for $n=k$?",
+          "choices": [
+            "$(k+1)(k+2)$",
+            "$k(k+1)+1$",
+            "$(k+1)(k+1)$"
+          ],
+          "answer": "$(k+1)(k+2)$",
+          "why": "Replace $i$ in $i(i+1)$ entirely with $k+1$, so it is $(k+1)\\{(k+1)+1\\}=(k+1)(k+2)$."
+        }
+      },
+      {
+        "heading": "Write the goal first, then transform",
+        "paragraphs": [
+          "What you want to show for $n=k+1$ is the right side with $n$ replaced by $k+1$: $\\frac{1}{3}(k+1)(k+2)(k+3)$. Writing this goal down first tells you which direction to transform in.",
+          "Factoring $(k+1)(k+2)$ out of the left side gives $\\frac{1}{3}(k+1)(k+2)(k+3)$, which matches the goal. By [1] and [2], this equation holds for every natural number $n$.",
+          "The proof includes this final sentence. You finish by stating in words that the conclusion follows because [1] and [2] have been shown."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When proving $\\sum_{i=1}^{n}i^2=\\frac{1}{6}n(n+1)(2n+1)$ by induction, what right side do you aim for at $n=k+1$?",
+          "choices": [
+            "$\\frac{1}{6}k(k+1)(2k+1)+1$",
+            "$\\frac{1}{6}(k+1)(k+2)(2k+3)$",
+            "$\\frac{1}{6}(k+1)(k+2)(2k+1)$"
+          ],
+          "answer": "$\\frac{1}{6}(k+1)(k+2)(2k+3)$",
+          "why": "Replace every $n$ on the right side with $k+1$. $2n+1$ becomes $2(k+1)+1=2k+3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The principle of mathematical induction",
+        "fold": null,
+        "paragraphs": [
+          "\"The first case and the link to the next\" above is, precisely, the following principle. For a statement $P(n)$ about a natural number $n$, you show two things."
+        ],
+        "formulas": [
+          "[1]\\ P(1)\\ \\text{holds}",
+          "[2]\\ \\text{if}\\ P(k)\\ \\text{holds, then}\\ P(k+1)\\ \\text{also holds}\\quad(k\\ge1)"
+        ],
+        "after": [
+          "Once these two are shown, $P(n)$ holds for every natural number $n$. That's because [2] can be used again and again: from $k=1$ to $2$, from $2$ to $3$, and so on.",
+          "For a claim \"for every integer $n\\ge m$,\" show [1] at $n=m$ and show [2] for $k\\ge m$. The starting value isn't necessarily $1$.",
+          "Going further: for example, $2^n>n^2$ fails for $n=2,\\ 3,\\ 4$ ($4=4$, $8<9$, $16=16$) and holds for $n\\ge5$. In this case, show [1] at $n=5$ ($32>25$), and in [2] use $k\\ge5$ to show $2^{k+1}>2k^2\\ge(k+1)^2$. Since $2k^2-(k+1)^2=(k-1)^2-2$ is positive when $k\\ge3$, [2] uses the fact that \"$k$ is large enough,\" so choosing the starting value matters."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to write the proof",
+        "fold": null,
+        "paragraphs": [
+          "Writing the steps above for the proof of $\\sum_{i=1}^{n}(2i-1)=n^2$ looks like this."
+        ],
+        "after": [
+          "[1] When $n=1$, left side $=1$ and right side $=1^2=1$, so it holds. [2] Assume it holds when $n=k$, that is, $\\sum_{i=1}^{k}(2i-1)=k^2$. When $n=k+1$, left side $=k^2+\\{2(k+1)-1\\}=k^2+2k+1=(k+1)^2$, so it also holds when $n=k+1$. By [1] and [2], it holds for every natural number $n$.",
+          "Common mistake: you must not skip [1]. For example, even the false formula $\\sum_{i=1}^{n}(2i-1)=n^2+1$ passes [2]: $k^2+1+2k+1=(k+1)^2+1$. At $n=1$ the left side is $1$ and the right side is $2$, which don't match, so this formula does not hold.",
+          "Common mistake: in [2], you must not use the equation for $n=k+1$, which you want to show, as if it were already true. The only assumption you may use is the equation for $n=k$; the equation for $n=k+1$ is the goal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to build the expressions for n = k+1",
+        "fold": null,
+        "paragraphs": [
+          "\"The one added term\" and \"the goal\" above are both built by replacing $n$ with $k+1$. For $\\sum_{i=1}^{n}i(i+2)=\\frac{1}{6}n(n+1)(2n+7)$, they are as follows."
+        ],
+        "formulas": [
+          "\\text{added term}:\\ (k+1)(k+3),\\qquad\\text{goal}:\\ \\frac{1}{6}(k+1)(k+2)(2k+9)"
+        ],
+        "after": [
+          "The added term is $i(i+2)$ with $i$ replaced by $k+1$, and the goal is the right side with $n$ replaced by $k+1$. $2n+7$ becomes $2(k+1)+7=2k+9$.",
+          "In the transformation, factoring out the factor common to the right side of the assumption and the added term (here $k+1$), then simplifying what remains in the parentheses, makes it easier to reach the form of the goal.",
+          "Common mistake: don't write the added term as $(k+1)(k+2)$ or $k(k+2)+1$. You replace $i$ entirely with $k+1$, so it is $(k+1)\\{(k+1)+2\\}=(k+1)(k+3)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of fractions",
+        "fold": null,
+        "paragraphs": [
+          "The steps above are the same for sums of fractions. For $\\sum_{i=1}^{n}\\frac{1}{(i+1)(i+2)}=\\frac{n}{2(n+2)}$, the calculation in [2] requires a common denominator."
+        ],
+        "formulas": [
+          "\\frac{k}{2(k+2)}+\\frac{1}{(k+2)(k+3)}=\\frac{k(k+3)+2}{2(k+2)(k+3)}=\\frac{(k+1)(k+2)}{2(k+2)(k+3)}=\\frac{k+1}{2(k+3)}"
+        ],
+        "after": [
+          "[1] holds: the left side is $\\frac{1}{2\\times3}=\\frac{1}{6}$ and the right side is $\\frac{1}{2\\times3}=\\frac{1}{6}$. The goal in [2] is the right side with $n$ replaced by $k+1$, $\\frac{k+1}{2(k+3)}$, and the calculation above matches it.",
+          "Factoring the numerator $k^2+3k+2$ brings out the factor $k+2$, which it shares with the denominator, so you can cancel. Looking at the goal's denominator tells you which factor should remain."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proving inequalities",
+        "fold": "advanced",
+        "paragraphs": [
+          "The steps above work not only for equations but also for proving inequalities and divisibility. For example, $2^n>n$ for every natural number $n$."
+        ],
+        "after": [
+          "[1] When $n=1$, $2>1$, so it holds. [2] Assuming $2^k>k$, we have $2^{k+1}=2\\times2^k>2k=k+k\\ge k+1$, so $2^{k+1}>k+1$ also holds.",
+          "With inequalities, after using the assumption, link the size relations all the way to the goal, as in \"since $k\\ge1$, $k+k\\ge k+1$.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Prove that $\\sum_{i=1}^{n}2^{i-1}=2^n-1$ holds for every natural number $n$.",
+        "steps": [
+          "[1] When $n=1$, left side $=2^0=1$ and right side $=2^1-1=1$, so it holds.",
+          "[2] Assume $\\sum_{i=1}^{k}2^{i-1}=2^k-1$ when $n=k$. When $n=k+1$, the added term is $2^{(k+1)-1}=2^k$, and the goal is $2^{k+1}-1$.",
+          "Left side $=2^k-1+2^k=2\\times2^k-1=2^{k+1}-1$, so it also holds when $n=k+1$.",
+          "By [1] and [2], it holds for every natural number $n$. Check: for $n=5$, $1+2+4+8+16=31=2^5-1$."
+        ],
+        "answer": "End of proof (example: $31$ for $n=5$)"
+      },
+      {
+        "prompt": "Prove that $\\sum_{i=1}^{n}i^3=\\left\\{\\frac{1}{2}n(n+1)\\right\\}^2$ holds for every natural number $n$.",
+        "steps": [
+          "[1] When $n=1$, left side $=1$ and right side $=\\left(\\frac{1}{2}\\times1\\times2\\right)^2=1$, so it holds.",
+          "[2] Assume it holds when $n=k$. The goal is $\\left\\{\\frac{1}{2}(k+1)(k+2)\\right\\}^2$.",
+          "Left side $=\\frac{1}{4}k^2(k+1)^2+(k+1)^3=\\frac{1}{4}(k+1)^2\\{k^2+4(k+1)\\}=\\frac{1}{4}(k+1)^2(k+2)^2$, which matches the goal.",
+          "By [1] and [2], it holds for every natural number $n$. Check: for $n=3$, $1+8+27=36=6^2$."
+        ],
+        "answer": "End of proof (example: $36$ for $n=3$)"
+      },
+      {
+        "prompt": "Prove that $4^n-1$ is a multiple of $3$ for every natural number $n$.",
+        "steps": [
+          "[1] When $n=1$, $4-1=3$, which is a multiple of $3$.",
+          "[2] Assume $4^k-1=3m$ ($m$ an integer) when $n=k$. Since $4^k=3m+1$, $4^{k+1}-1=4(3m+1)-1=12m+3=3(4m+1)$.",
+          "$4m+1$ is an integer, so it is also a multiple of $3$ when $n=k+1$. By [1] and [2], it holds for every natural number $n$.",
+          "Check: for $n=3$, $4^3-1=63=3\\times21$."
+        ],
+        "answer": "End of proof (example: $63=3\\times21$ for $n=3$)"
+      }
+    ],
+    "summary": [
+      "Mathematical induction is a method of concluding that a statement holds for every natural number $n$ by showing [1] that it holds for $n=1$, and [2] that if it is assumed to hold for $n=k$, then it also holds for $n=k+1$.",
+      "For [1], put $n=1$ into each side separately and compare; for [2], first write the added term and the goal (the right side with $n$ replaced by $k+1$), then transform using the assumption.",
+      "If you skip [1], even a false formula can pass [2]; and you must not use the equation for $n=k+1$ as an assumption."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

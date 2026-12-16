@@ -1,0 +1,298 @@
+{
+  "data/average": {
+    "hook": {
+      "title": "\"An average of 2.4 books a day\": is there such a thing as 0.4 of a book?",
+      "lead": [
+        "Suppose the school library lent out 3, 1, 4, 2, and 2 books over 5 days. A child who hears \"an average of 2.4 books were borrowed per day\" may ask, \"What's 0.4 of a book?\" Nobody actually borrows just 0.4 of a book.",
+        "The average (mean) isn't the actual number on any one day; it is the size you get when you even everything out to the same size without changing the total. On this page, we'll start from the idea of \"evening out\" to see how to find the mean, and go on to using the mean to find a total."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The mean is \"the evened-out size\"",
+        "paragraphs": [
+          "Five cups hold 4 dL, 2 dL, 7 dL, 3 dL, and 4 dL of water. Think about pouring water from the fuller cups into the emptier ones until they all hold the same amount.",
+          "In this figure, press \"Even out,\" and water moves from the 7 dL cup into the 2 dL and 3 dL cups until all of them hold 4 dL. This evened-out amount, 4 dL, is the mean of the amounts of water in the 5 cups. Moving water around doesn't change the total amount, 20 dL."
+        ],
+        "demo": {
+          "id": "data/average:level-bars"
+        },
+        "quick": {
+          "q": "Three boxes hold 5, 9, and 7 mandarin oranges. If you even them out, how many are in each box?",
+          "choices": null,
+          "answer": "7",
+          "why": "The total is $5+9+7=21$, and sharing them equally among 3 boxes gives $21\\div3=7$."
+        }
+      },
+      {
+        "heading": "Mean = total ÷ number of values",
+        "paragraphs": [
+          "The evened-out size is the total of everything added together, shared equally by the number of values. So the mean can be found by total ÷ number of values.",
+          "In the library example, the total is $3+1+4+2+2=12$ books and the number of days is 5, so it is $12\\div5=2.4$ books. It's fine for the mean to be a value like 2.4 that doesn't actually occur. If there is a day when 0 books were lent, that day still counts as 1 day in the number of values."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Over 4 days, 2, 5, 0, and 3 books were borrowed. What is the mean number of books per day?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "Counting the 0-book day too, there are 4 days. Divide the total, $2+5+0+3=10$ books, by 4: $10\\div4=2.5$ books."
+        }
+      },
+      {
+        "heading": "Finding a total from the mean",
+        "paragraphs": [
+          "Once you know the mean, you can estimate a total. If 10 normal steps cover 6.2 m, the mean step length is $6.2\\div10=0.62$ m.",
+          "If it takes 500 steps from home to the park, the distance is about $0.62\\times500=310$ m. Using total = mean × number of values, you can find the size of the whole without measuring all of it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A person whose mean step length is 0.7 m walked 300 steps. About how many m did they go?",
+          "choices": null,
+          "answer": "210",
+          "why": "Total = mean × number of values, so $0.7\\times300=210$, or about 210 m."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How to find the mean",
+        "fold": null,
+        "paragraphs": [
+          "\"The evened-out size\" from above is found precisely with the formula below. Several quantities evened out to equal sizes without changing the total is called the mean."
+        ],
+        "formulas": [
+          "\\text{mean}=\\text{total}\\div\\text{number of values}"
+        ],
+        "after": [
+          "The number of values is not 0 (if there are no quantities at all, we don't consider a mean). Values that are 0 also count as one value each.",
+          "The formula for the mean is sometimes written as a fraction. For example, the mean of 3, 5, and 10 is written $\\frac{3+5+10}{3}$; above the fraction bar is the total, and below it is the number of values. The fraction bar means division, so it is the same calculation as $(3+5+10)\\div3=18\\div3=6$.",
+          "The mean lies between the smallest value and the largest value (if all the values are the same, it equals that value). If the mean you calculated is not in this range, check your calculation again.",
+          "Common mistake: don't leave 0 out of the number of values. The mean of 6, 0, and 9 is $15\\div3=5$. Not counting the 0 and getting $15\\div2=7.5$ is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How the mean, the total, and the number of values are related",
+        "fold": null,
+        "paragraphs": [
+          "\"Finding a total from the mean\" from above is, precisely, the formula for the mean rewritten as multiplication."
+        ],
+        "formulas": [
+          "\\text{total}=\\text{mean}\\times\\text{number of values}"
+        ],
+        "after": [
+          "If the mean of 4 tests is 75 points and three of the scores are 70, 80, and 72 points, the total of the 4 tests is $75\\times4=300$ points. Subtracting the total of the 3 known scores, $70+80+72=222$ points, the remaining test is 78 points.",
+          "Common mistake: don't just take the mean of the means of groups with different numbers of people. If a class of 20 has a mean of 60 points and a class of 30 has a mean of 70 points, the total for everyone is $60\\times20+70\\times30=3300$ points, and the overall mean is $3300\\div50=66$ points. It is not $(60+70)\\div2=65$ points."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the mean using differences from a reference number",
+        "fold": null,
+        "paragraphs": [
+          "Finding the total exactly as in the formula above can mean adding large numbers. In that case, choose a reference number that is not larger than any of the values (the smallest value, or a round number smaller than it); adding the mean of the differences from the reference number to the reference number also gives the mean."
+        ],
+        "formulas": [
+          "\\text{mean}=\\text{reference}+(\\text{total of differences from the reference})\\div\\text{number of values}"
+        ],
+        "after": [
+          "For example, for the mean of 248, 252, 247, and 253, if the reference is 240, the differences are 8, 12, 7, and 13, and their total is 40. Add $40\\div4=10$ to the reference, and the mean is $240+10=250$. Computing directly also gives $1000\\div4=250$, the same result.",
+          "Each value is larger than the reference by its difference, so the total is \"reference × number of values + total of the differences.\" Dividing this by the number of values gives the reference plus the mean of the differences."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The numbers of rope jumps that 5 people did in 1 minute were 47, 52, 38, 55, and 43. What is the mean?",
+        "steps": [
+          "The total is $47+52+38+55+43=235$ jumps.",
+          "There are 5 people, so $235\\div5=47$.",
+          "Check: 47 is between the smallest, 38, and the largest, 55."
+        ],
+        "answer": "47 jumps",
+        "figure": {
+          "caption": "A figure showing the 5 people's numbers of rope jumps as the heights of bars. From the left, the 5 people A to E did 47, 52, 38, 55, and 43 jumps.",
+          "shape": "bar-total",
+          "numbers": "47, 52, 38, 55, 43"
+        }
+      },
+      {
+        "prompt": "Over 6 days, the numbers of eggs a killifish laid were 4, 0, 3, 5, 0, and 6. What is the mean number of eggs per day?",
+        "steps": [
+          "Days with 0 eggs also count as 1 day each, so the number of values is 6 days.",
+          "The total is $4+0+3+5+0+6=18$ eggs.",
+          "$18\\div6=3$."
+        ],
+        "answer": "A mean of 3 eggs per day"
+      },
+      {
+        "prompt": "The mean of 4 arithmetic tests came out to 82 points. The 1st through 3rd tests were 78, 85, and 80 points. How many points was the 4th test?",
+        "steps": [
+          "The total of the 4 tests is mean × number of values: $82\\times4=328$ points.",
+          "The total of the 3 known tests is $78+85+80=243$ points.",
+          "The 4th test is $328-243=85$."
+        ],
+        "answer": "85 points"
+      }
+    ],
+    "summary": [
+      "The mean is the size you get when you even everything out to the same size without changing the total, and it is found by \"total ÷ number of values.\" It's fine for it to be a value like 2.4 books that doesn't actually occur.",
+      "Values of 0 also count in the number of values. The mean lies between the smallest value and the largest value.",
+      "Using \"total = mean × number of values,\" you can find the size of the whole, or one unknown value, from the mean."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "data/median-range": {
+    "hook": {
+      "title": "Can the class's \"typical amount of reading\" be described by the mean?",
+      "lead": [
+        "Suppose 5 people read 2, 3, 3, 4, and 28 books in a month. The mean is $40\\div5=8$ books, but only 1 person read 8 books or more, and the other 4 read 4 books or fewer. The mean of 8 books is hard to call \"typical\" for these 5 people.",
+        "The mean gets pulled by a single value that stands out far from the rest. A value that describes a feature of the data with a single number is called a measure of center, and the mean isn't the only one. On this page, you'll learn two more measures of center, the median and the mode, along with the range, which describes how spread out the data are."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The median: line the values up from smallest and take the middle one",
+        "paragraphs": [
+          "When the data are arranged in order from smallest to largest, the value that falls exactly in the middle is called the median. The numbers of books read, 2, 3, 3, 4, 28, are 5 values, so the middle is the 3rd one, 3 books.",
+          "Even if 28 books changed to 100 books, the 3rd value in the middle would still be 3 books. The median is a measure of center that is hardly affected by values that stand out. In this figure, make the 5th person's number of books larger, and see that only the mean moves a lot."
+        ],
+        "demo": {
+          "id": "data/median-range:pull-mean"
+        },
+        "quick": {
+          "q": "What is the median of 7, 15, 9, 4, 12?",
+          "choices": null,
+          "answer": "9",
+          "why": "In order from smallest, they are 4, 7, 9, 12, 15. There are 5 values, so the 3rd one in the middle, 9, is the median."
+        }
+      },
+      {
+        "heading": "With an even number of values, take the mean of the middle two",
+        "paragraphs": [
+          "When the number of data values is even, two values sit in the middle. In this case, the mean of those two values is the median.",
+          "If 6 people's commute times to school are 5, 8, 10, 14, 17, and 21 minutes, the middle values are the 3rd, 10, and the 4th, 14. The median is $(10+14)\\div2=12$ minutes. Even though nobody takes 12 minutes, this is the median."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the median of 11, 4, 16, 9?",
+          "choices": null,
+          "answer": "10",
+          "why": "In order from smallest, they are 4, 9, 11, 16, so the middle two are 9 and 11. $(9+11)\\div2=10$."
+        }
+      },
+      {
+        "heading": "The mode: the value that appears most often",
+        "paragraphs": [
+          "The value that appears most often in the data is called the mode. In the numbers of books read, 2, 3, 3, 4, 28, the value 3 appears twice, so the mode is 3 books.",
+          "When a shoe store decides which sizes to stock the most of, for example, the mode is more useful than the mean or the median. If you draw a figure that stacks a dot for each data value above a number line (a dot plot), the value with the tallest stack is the mode."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the mode of 21, 23, 22, 23, 24, 22, 23?",
+          "choices": null,
+          "answer": "23",
+          "why": "23 appears 3 times, 22 appears twice, and 21 and 24 appear once each, so the mode is 23."
+        }
+      },
+      {
+        "heading": "The range: largest value − smallest value",
+        "paragraphs": [
+          "A measure of center tells \"about how much,\" but it doesn't tell how spread out the data are. One number that describes the spread is the range, found by subtracting the minimum from the maximum.",
+          "The range of the numbers of books read, 2, 3, 3, 4, 28, is $28-2=26$ books. The larger the range, the more widely spread out the data are."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A is 12, 15, 18, 14, and B is 9, 20, 16, 13. Which has the larger range?",
+          "choices": [
+            "A",
+            "B",
+            "Same"
+          ],
+          "answer": "B",
+          "why": "The range of A is $18-12=6$ and the range of B is $20-9=11$, so B is more spread out."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Measures of center: the mean, the median, and the mode",
+        "fold": null,
+        "paragraphs": [
+          "The measures of center from the beginning (values that describe a feature of the data with a single number) are, precisely, these three: the mean (also called the average), the median, and the mode. Let the number of data values be $n$."
+        ],
+        "formulas": [
+          "\\text{mean}=\\text{total}\\div\\text{number of values}"
+        ],
+        "after": [
+          "The median is the middle value when the data are arranged in order from smallest to largest. If $n$ is odd, it is the $\\frac{n+1}{2}$th value; if $n$ is even, it is the mean of the two values in the $\\frac{n}{2}$th and $\\frac{n}{2}+1$th positions (for 7 values, the 4th; for 6 values, the mean of the 3rd and 4th).",
+          "The mode is the value that appears most often in the data. When two or more values tie for appearing most often, the mode is not a single value. For data in which every value appears only once, the mode is not useful as a measure of center.",
+          "Common mistake: put the values in order before taking the middle one for the median. In the order written, the middle of 13, 8, 21, 5, 17 is 21, but arranged from smallest as 5, 8, 13, 17, 21, the median is 13."
+        ]
+      },
+      {
+        "heading": "The range",
+        "fold": null,
+        "paragraphs": [
+          "The measure of spread from above is defined precisely by the following formula."
+        ],
+        "formulas": [
+          "\\text{range}=\\text{maximum}-\\text{minimum}"
+        ],
+        "after": [
+          "The range has nothing to do with the order of the data; it is decided by just two values, the maximum and the minimum. Even without rearranging, you can find it by finding the largest value and the smallest value.",
+          "Common mistake: don't subtract the first and last values in the order written. The range of 14, 31, 9, 26, 18 is not the first and last, $18-14=4$, but the maximum and minimum, $31-9=22$. Giving the maximum itself as the range is also wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choosing a measure of center",
+        "fold": null,
+        "paragraphs": [
+          "As in the reading example above, the \"typical\" value changes depending on which measure of center you use. The mean uses every value, so it reflects the whole picture, but it gets pulled by values that stand out. The median is decided by the value in the middle position, so it is a measure of center that is hardly affected by values that stand out."
+        ],
+        "after": [
+          "The mode suits cases where you want to know what is most common (such as the best-selling size). Look at what the data are like, and choose the measure of center that fits your purpose.",
+          "The range is also decided by just the maximum and the minimum, so a single value that stands out is enough to make it large. When the range is large, check whether there is a value that stands out."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "8 people's commute times to school (minutes) were 12, 7, 25, 10, 8, 15, 9, 30. Find the median.",
+        "steps": [
+          "Arrange them in order from smallest: 7, 8, 9, 10, 12, 15, 25, 30.",
+          "There are 8 values, so the middle ones are the 4th, 10, and the 5th, 12.",
+          "The median is $(10+12)\\div2=11$."
+        ],
+        "answer": "11 minutes"
+      },
+      {
+        "prompt": "The scores on 10 quizzes were 6, 8, 7, 10, 8, 5, 9, 8, 7, 4 points. Find the mode and the range.",
+        "steps": [
+          "Counting how many times each appears, 8 appears 3 times, 7 appears twice, and the others appear once each. The mode is 8 points.",
+          "The maximum is 10 points and the minimum is 4 points.",
+          "The range is $10-4=6$."
+        ],
+        "answer": "The mode is 8 points and the range is 6 points"
+      },
+      {
+        "prompt": "5 people's video game time in a week (hours) was 3, 5, 6, 6, 40. Find the mean and the median, and think about which one describes what is \"typical\" for these 5 people.",
+        "steps": [
+          "The mean is the total, $3+5+6+6+40=60$, divided by 5, which is 12 hours.",
+          "The 5 values are already in order from smallest, so the median is the 3rd one, 6 hours.",
+          "Only 1 person has 12 hours or more, and the mean is being pulled by the 40 hours. The median of 6 hours is what describes the typical value."
+        ],
+        "answer": "The mean is 12 hours and the median is 6 hours; the median describes the typical value better."
+      }
+    ],
+    "summary": [
+      "The median is the middle value when the values are in order from smallest, and with an even number of values it is the mean of the middle two. It is a measure of center that is hardly affected by values that stand out.",
+      "The mode is the value that appears most often. The mean, the median, and the mode together are called measures of center, and you choose one to fit your purpose.",
+      "The range is \"maximum − minimum\" and describes how spread out the data are. It has nothing to do with the order of the values or with the first and last values written."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

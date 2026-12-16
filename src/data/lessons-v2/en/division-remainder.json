@@ -1,0 +1,141 @@
+{
+  "division-remainder/remainder": {
+    "hook": {
+      "title": "26 people sit on benches that seat 4 each. How many benches are needed?",
+      "lead": [
+        "Computing $26 \\div 4$, 4 people at a time fill 6 benches, and 2 people are left without a seat. Is the answer 6 benches or 7?",
+        "What appears when a division doesn't come out evenly is the \"remainder.\" This page looks at how to find the quotient and the remainder, the rule that the remainder is always less than the divisor, how to check the answer, and how to use the remainder in word problems."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "When a division doesn't come out evenly, there is a remainder",
+        "paragraphs": [
+          "If you put 14 candies into bags, 3 per bag, you get 4 bags with 2 candies left over. This is written $14 \\div 3 = 4 \\text{ R } 2$; 4 is called the quotient and 2 the remainder. Try increasing the dividend by 1 at a time in this figure.",
+          "With 12 candies you get exactly 4 bags with nothing left over; such a division is said to \"divide evenly,\" and one that leaves a remainder, like 14, is said to \"not divide evenly.\" The remainder is the part that wasn't enough to make another bag."
+        ],
+        "demo": {
+          "id": "division-remainder/remainder:groups"
+        },
+        "quick": {
+          "q": "If you put 17 candies into bags, 6 per bag, how many are left over?",
+          "choices": null,
+          "answer": "5",
+          "why": "2 bags of 6 use 12 candies, leaving $17 - 12 = 5$. So $17 \\div 6 = 2 \\text{ R } 5$."
+        }
+      },
+      {
+        "heading": "The quotient comes from the largest times-table answer that doesn't go over the dividend",
+        "paragraphs": [
+          "For $23 \\div 4$, say the 4s table and look for the largest answer that doesn't go over 23. $4 \\times 5 = 20$ is 23 or less, and $4 \\times 6 = 24$ goes over 23, so the quotient is 5.",
+          "The remainder is the dividend minus \"divisor × quotient\": $23 - 20 = 3$. The answer is $23 \\div 4 = 5 \\text{ R } 3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the quotient of $31 \\div 4$?",
+          "choices": null,
+          "answer": "7",
+          "why": "In the 4s table, the largest answer that doesn't go over 31 is $4 \\times 7 = 28$, so the quotient is 7 and the remainder is $31 - 28 = 3$."
+        }
+      },
+      {
+        "heading": "The remainder is less than the divisor",
+        "paragraphs": [
+          "If you say $23 \\div 4$ is \"4 remainder 7,\" you can make one more bag of 4 out of the 7 left over. When the remainder is equal to or greater than the divisor, the quotient is too small.",
+          "That is why the remainder is always less than the divisor. When you divide by 4, the remainder is 0, 1, 2, or 3; it is never 4 or more."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the correct answer to $29 \\div 6$?",
+          "choices": [
+            "3 remainder 11",
+            "5 remainder 1",
+            "4 remainder 5"
+          ],
+          "answer": "4 remainder 5",
+          "why": "$6 \\times 4 = 24$ and $29 - 24 = 5$; 5 is less than 6, so this is the correct answer. In 3 remainder 11, the remainder is greater than the divisor, and 5 remainder 1 gives $6 \\times 5 + 1 = 31$, not 29."
+        }
+      },
+      {
+        "heading": "Checking, and how to use the remainder",
+        "paragraphs": [
+          "Check the answer with \"divisor × quotient + remainder = dividend.\" If $23 \\div 4 = 5 \\text{ R } 3$, then $4 \\times 5 + 3 = 23$, so it is correct.",
+          "In word problems, the situation decides what to do with the remainder. For the opening benches, $26 \\div 4 = 6 \\text{ R } 2$, and the 2 people left over also need to sit, so $6 + 1 = 7$ benches are needed. On the other hand, for \"how many 8-yen candies can you buy with 50 yen?\", $50 \\div 8 = 6 \\text{ R } 2$, and the leftover 2 yen can't buy one, so the answer is 6."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You put 30 balls into boxes, 4 per box. How many boxes do you need to fit them all?",
+          "choices": null,
+          "answer": "8",
+          "why": "$30 \\div 4 = 7 \\text{ R } 2$. You need one more box for the 2 balls left over, so $7 + 1 = 8$ boxes."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How the quotient and the remainder are related",
+        "fold": null,
+        "paragraphs": [
+          "Stated precisely, \"making groups, with what isn't enough left over\" from before can be written as the following two relations. The divisor is a number that isn't 0, and the remainder is either 0 or a number greater than 0."
+        ],
+        "formulas": [
+          "\\text{dividend} = \\text{divisor} \\times \\text{quotient} + \\text{remainder}",
+          "\\text{remainder} < \\text{divisor}"
+        ],
+        "after": [
+          "When the remainder is 0, the division divides evenly. The answer to a division with a remainder is written like \"$23 \\div 4 = 5 \\text{ R } 3$.\" Some books write it with three dots in place of \"R,\" as \"5…3,\" where the number before the dots is the quotient and the number after is the remainder.",
+          "Common mistake: swapping the quotient and the remainder. If you say $23 \\div 4$ is \"3 remainder 5,\" then $4 \\times 3 + 5 = 17$, not 23. You can also tell something is wrong because the remainder 5 is greater than the divisor 4."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Using the remainder in word problems",
+        "fold": null,
+        "paragraphs": [
+          "Even when a division gives a quotient and a remainder, the answer to the question isn't always just the quotient. When the leftover part also needs a group (everyone sits, everything is packed), add 1 to the quotient; when the leftover part can't make one whole (how many you can buy, how many you can make), keep the quotient as it is."
+        ],
+        "formulas": [
+          "26 \\div 4 = 6 \\text{ R } 2 \\quad\\longrightarrow\\quad 6 + 1 = 7 \\text{ (benches)}"
+        ],
+        "after": [
+          "Common mistake: turning the calculated answer \"6 remainder 2\" directly into \"6 benches.\" At the end, go back to the situation in the question and think about \"what happens to the 2 people left over.\""
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the quotient and the remainder of $47 \\div 6$.",
+        "steps": [
+          "In the 6s table, the largest answer that doesn't go over 47 is $6 \\times 7 = 42$ ($6 \\times 8 = 48$ goes over). The quotient is 7.",
+          "The remainder is $47 - 42 = 5$, which is less than 6.",
+          "Check: $6 \\times 7 + 5 = 47$."
+        ],
+        "answer": "7 remainder 5"
+      },
+      {
+        "prompt": "Find the quotient and the remainder of $44 \\div 9$.",
+        "steps": [
+          "In the 9s table, the largest answer that doesn't go over 44 is $9 \\times 4 = 36$, so the quotient is 4.",
+          "The remainder is $44 - 36 = 8$. Since 8 is less than 9, this is fine.",
+          "Check: $9 \\times 4 + 8 = 44$."
+        ],
+        "answer": "4 remainder 8"
+      },
+      {
+        "prompt": "34 children ride in cars, 6 to a car. How many cars are needed for everyone to ride?",
+        "steps": [
+          "The number sentence is $34 \\div 6$. Since $6 \\times 5 = 30$, $34 \\div 6 = 5 \\text{ R } 4$.",
+          "The 4 children left over also need to ride, so one more car is needed.",
+          "$5 + 1 = 6$."
+        ],
+        "answer": "6 cars"
+      }
+    ],
+    "summary": [
+      "For a division that doesn't come out evenly, find the quotient and the remainder. The quotient is set by the largest answer in the divisor's times table that doesn't go over the dividend.",
+      "The remainder is always less than the divisor, and when the remainder is 0 the division divides evenly. Check with divisor × quotient + remainder = dividend.",
+      "In word problems, if the leftover part also needs a group, add 1 to the quotient; if not, keep the quotient as it is."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

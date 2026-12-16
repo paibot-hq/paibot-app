@@ -1,0 +1,1774 @@
+{
+  "integral/indefinite": {
+    "hook": {
+      "title": "Can you tell where a car is from its speedometer record alone?",
+      "lead": [
+        "Suppose a car's velocity was recorded as a formula in time $t$ (seconds): $v=2t+3$ (m/s). Since differentiating position gives velocity, it seems we could find the position formula by looking for \"a function whose derivative is $2t+3$.\"",
+        "But $t^2+3t$ and $t^2+3t+10$ both have the same derivative, $2t+3$. Velocity alone does not tell us the starting point, so the formula is not determined uniquely. This \"reverse of differentiation\" is the indefinite integral, and the part that stays undetermined is represented by the constant of integration $C$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Running differentiation backward: antiderivatives",
+        "paragraphs": [
+          "A function $F(x)$ whose derivative is $f(x)$, that is, an $F(x)$ with $F'(x)=f(x)$, is called an antiderivative of $f(x)$. For example, $(x^2)'=2x$, so $x^2$ is an antiderivative of $2x$.",
+          "Since $(x^3)'=3x^2$, $x^3$ is an antiderivative of $3x^2$; since $(5x)'=5$, $5x$ is an antiderivative of $5$. Once you find an antiderivative, differentiate it to see whether you get back the original function, and you will know right away whether your answer is correct."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which function has derivative $4x^3$?",
+          "choices": [
+            "$12x^2$",
+            "$x^4-6$",
+            "$4x^4$"
+          ],
+          "answer": "$x^4-6$",
+          "why": "$(x^4-6)'=4x^3-0=4x^3$. $12x^2$ is what you get by differentiating $4x^3$, which goes the wrong way. Differentiating $4x^4$ gives $16x^3$."
+        }
+      },
+      {
+        "heading": "There is more than one answer: the constant of integration C",
+        "paragraphs": [
+          "The derivative of a constant is 0, so $x^2+2$ and $x^2-1$, which are $x^2$ plus a constant, also have derivative $2x$. As the figure shows, their graphs are $y=x^2$ shifted up or down, and their tangent lines have the same slope at the same $x$.",
+          "Conversely, the functions whose derivative is $2x$ are exactly those of the form $x^2+C$ ($C$ a constant). So we write all the antiderivatives of $2x$ together as $\\int2x\\,dx=x^2+C$, call this the indefinite integral of $2x$, and call $C$ the constant of integration.",
+          "For the car at the start, the position is $t^2+3t+C$, and knowing the position at time 0 determines $C$. If the car was 5 m from the reference point at time 0, then $C=5$."
+        ],
+        "figures": [
+          {
+            "caption": "Graphs of $y=x^2-1$, $y=x^2$, and $y=x^2+2$. They are only shifted up or down, and each has a tangent slope of $2$ at $x=1$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.5,
+                  2.5
+                ],
+                "y": [
+                  -2,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + 2",
+                  "label": "y = x² + 2",
+                  "labelAt": -1.9
+                },
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": 2.2
+                },
+                {
+                  "y": "x^2 - 1",
+                  "label": "y = x² − 1",
+                  "labelAt": 1.7
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": "(1, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $F'(x)=2x$ and $F(1)=5$, what is $C$ in $F(x)=x^2+C$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$F(1)=1^2+C=1+C$ equals $5$, so $C=4$. In terms of the graph, you have picked the one curve that passes through the point $(1,\\,5)$."
+        }
+      },
+      {
+        "heading": "For x to the n, \"raise the exponent by 1 and divide by the new exponent\"",
+        "paragraphs": [
+          "Differentiating $x^3$ gives $3x^2$. The coefficient 3 is extra, so if you divide by 3, the derivative of $\\frac{1}{3}x^3$ is exactly $x^2$. That is why $\\int x^2\\,dx=\\frac{1}{3}x^3+C$.",
+          "In the same way, the indefinite integral of $x^n$ is $x^{n+1}$, with the exponent raised by 1, divided by the new exponent $n+1$: $\\frac{1}{n+1}x^{n+1}+C$. For $n=0$ (the constant 1), $\\int1\\,dx=x+C$, which is also written $\\int dx$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\int x^4\\,dx$?",
+          "choices": [
+            "$4x^3+C$",
+            "$\\frac{1}{5}x^5+C$",
+            "$\\frac{1}{4}x^5+C$"
+          ],
+          "answer": "$\\frac{1}{5}x^5+C$",
+          "why": "Raise the exponent to 5 and divide by 5. $\\left(\\frac{1}{5}x^5\\right)'=x^4$ takes you back. $4x^3$ is the result of differentiating, and $\\frac{1}{4}x^5$ is the mistake of dividing by the original exponent 4."
+        }
+      },
+      {
+        "heading": "Keep the coefficients and integrate term by term",
+        "paragraphs": [
+          "A constant multiple can be pulled out, and sums and differences can be integrated term by term. For example, $\\int(12x^3+6x^2-10x+1)\\,dx$ is $12\\times\\frac{1}{4}x^4+6\\times\\frac{1}{3}x^3-10\\times\\frac{1}{2}x^2+x+C=3x^4+2x^3-5x^2+x+C$.",
+          "Each term produces its own constant of integration, but a sum of constants is again a constant, so we write just one $C$ at the end. You can check the answer by differentiating it and getting back $12x^3+6x^2-10x+1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\int(4x+3)\\,dx$?",
+          "choices": [
+            "$2x^2+3x+C$",
+            "$4x^2+3x+C$",
+            "$2x^2+C$"
+          ],
+          "answer": "$2x^2+3x+C$",
+          "why": "$4\\times\\frac{1}{2}x^2+3x+C=2x^2+3x+C$. The integral of the constant 3 is $3x$; it does not disappear."
+        }
+      },
+      {
+        "heading": "Expand a product before integrating",
+        "paragraphs": [
+          "A product such as $\\int(x+3)^2\\,dx$ is expanded first: $\\int(x^2+6x+9)\\,dx=\\frac{1}{3}x^3+3x^2+9x+C$. A square, too, cannot be handled by the formula until it is expanded.",
+          "Integrating each factor and multiplying the results is a mistake. The indefinite integral of $x\\times x=x^2$ is $\\frac{1}{3}x^3+C$, but multiplying the indefinite integrals of $x$ gives $\\frac{1}{2}x^2\\times\\frac{1}{2}x^2=\\frac{1}{4}x^4$, and differentiating that does not give back $x^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\int x(x-4)\\,dx$?",
+          "choices": [
+            "$\\frac{1}{2}x^2\\left(\\frac{1}{2}x^2-4x\\right)+C$",
+            "$x^3-4x^2+C$",
+            "$\\frac{1}{3}x^3-2x^2+C$"
+          ],
+          "answer": "$\\frac{1}{3}x^3-2x^2+C$",
+          "why": "Expand first as $x(x-4)=x^2-4x$, then you get $\\frac{1}{3}x^3-4\\times\\frac{1}{2}x^2+C$. The first choice is the mistake of integrating each factor and multiplying."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Indefinite integrals and antiderivatives",
+        "fold": null,
+        "paragraphs": [
+          "The \"reverse of differentiation\" from before is defined precisely as follows. For a function $f(x)$, a function $F(x)$ with $F'(x)=f(x)$ is called an antiderivative of $f(x)$, and the set of all antiderivatives, written $\\int f(x)\\,dx$, is called the indefinite integral of $f(x)$. $f(x)$ is called the integrand, and $x$ the variable of integration.",
+          "If $F(x)$ is one antiderivative of $f(x)$, then every antiderivative has the form $F(x)+C$ ($C$ a constant). Using the constant of integration $C$, we write this as follows."
+        ],
+        "formulas": [
+          "\\int f(x)\\,dx=F(x)+C\\qquad(F'(x)=f(x),\\ C\\ \\text{is the constant of integration})",
+          "\\frac{d}{dx}\\int f(x)\\,dx=f(x)"
+        ],
+        "after": [
+          "For two antiderivatives $F(x)$ and $G(x)$, the derivative of the difference $G(x)-F(x)$ is $f(x)-f(x)=0$. A function whose derivative is always 0 is constant, so $G(x)=F(x)+C$ (this can be proved from the mean value theorem; it is covered in detail in the lesson \"Mean Value Theorem and L'Hôpital's Rule\").",
+          "Any letter can be used for the variable of integration. For a function of $t$, like the car at the start, we write $\\int(2t+3)\\,dt=t^2+3t+C$, with $dt$.",
+          "Common mistake: If you forget to write $+C$, you have given only one of the antiderivatives. Only when told to \"omit the constant of integration,\" as in the practice problems, do you answer with the expression without $C$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The indefinite integral of $x^n$",
+        "fold": null,
+        "paragraphs": [
+          "The rule \"raise the exponent by 1 and divide by the new exponent\" from before is, precisely, the following formula. In Math II, $n$ is taken to be an integer greater than or equal to 0 (we take $x^0=1$)."
+        ],
+        "formulas": [
+          "\\int x^n\\,dx=\\frac{1}{n+1}x^{n+1}+C\\qquad(n=0,\\ 1,\\ 2,\\ \\ldots)",
+          "\\int k\\,dx=kx+C\\qquad(k\\ \\text{is a constant})"
+        ],
+        "after": [
+          "Derivation: $\\left(\\frac{1}{n+1}x^{n+1}\\right)'=\\frac{1}{n+1}\\times(n+1)x^n=x^n$, so $\\frac{1}{n+1}x^{n+1}$ is an antiderivative of $x^n$. Since $n+1$ is at least 1, we can always divide by it.",
+          "Common mistake: If you write $\\int x^2\\,dx$ as $x^3+C$, differentiating gives $3x^2$, not $x^2$. Besides raising the exponent, you divide by the new exponent 3. You do not divide by the original exponent 2, so $\\frac{1}{2}x^3$ is also wrong (its derivative is $\\frac{3}{2}x^2$).",
+          "Going further: The same formula for negative or fractional $n$ (with $n\\neq-1$), and $\\int\\frac{1}{x}\\,dx$ for $n=-1$, belong to Math III. They are covered in detail in the lesson \"Integration by Substitution.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constant multiples, sums, and differences",
+        "fold": null,
+        "paragraphs": [
+          "\"Keep the coefficients and integrate term by term\" from before consists of the following two properties. $k$ is a constant."
+        ],
+        "formulas": [
+          "\\int kf(x)\\,dx=k\\int f(x)\\,dx",
+          "\\int\\{f(x)\\pm g(x)\\}\\,dx=\\int f(x)\\,dx\\pm\\int g(x)\\,dx"
+        ],
+        "after": [
+          "Both can be checked by differentiating the right side and getting back the integrand on the left. Putting them together, for constants $k,\\ l$, $\\int\\{kf(x)+lg(x)\\}\\,dx=k\\int f(x)\\,dx+l\\int g(x)\\,dx$, so a polynomial can be integrated term by term and the results added.",
+          "Common mistake: The same thing does not hold for products. $\\int f(x)g(x)\\,dx$ is not $\\int f(x)\\,dx\\times\\int g(x)\\,dx$, so a product of polynomials is expanded before integrating. For example, $\\int2x\\times x\\,dx=\\int2x^2\\,dx=\\frac{2}{3}x^3+C$, not $x^2\\times\\frac{1}{2}x^2=\\frac{1}{2}x^4$ (whose derivative would be $2x^3$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Determining the constant of integration from a condition",
+        "fold": null,
+        "paragraphs": [
+          "As with the car's position from before, if we know the value $F(a)=b$ at some $x=a$, the constant of integration is determined uniquely. Write the indefinite integral as $F(x)=G(x)+C$, substitute $x=a$ to get $G(a)+C=b$, and solve for $C$.",
+          "For example, if $F'(x)=3x^2+2x-5$ and $F(1)=4$, then $F(x)=x^3+x^2-5x+C$. From $F(1)=1+1-5+C=-3+C=4$, $C=7$, so $F(x)=x^3+x^2-5x+7$."
+        ],
+        "after": [
+          "In the language of graphs, this is the condition \"the graph of $y=F(x)$ passes through the point $(a,\\,b)$.\" It corresponds to choosing, from the curves shifted up and down in the earlier figure, the one that passes through that point.",
+          "Common mistake: Substitute $x=a$ into the expression that includes $C$. If you leave out $C$ and answer $x^3+x^2-5x$, then $F(1)=-3$, which does not satisfy the condition $F(1)=4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Integrating a power of a linear expression",
+        "fold": "advanced",
+        "paragraphs": [
+          "Some forms can be integrated without expanding. When $a\\neq0$, the derivative of $(ax+b)^{n+1}$ is $(n+1)a(ax+b)^n$ by the chain rule (Math III), so the following formula holds."
+        ],
+        "formulas": [
+          "\\int(ax+b)^n\\,dx=\\frac{1}{a(n+1)}(ax+b)^{n+1}+C\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "For example, $\\int(3x+2)^2\\,dx=\\frac{1}{9}(3x+2)^3+C$. If you expand and then integrate, you get $3x^3+6x^2+4x+C$, and it differs from $\\frac{1}{9}(3x+2)^3=3x^3+6x^2+4x+\\frac{8}{9}$ only by the constant $\\frac{8}{9}$.",
+          "In this way, answers to an indefinite integral can look different by a constant, depending on how you calculate. If each one differentiates back to the same integrand, both are correct answers."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\int(x^3-6x^2+2)\\,dx$, and check your answer by differentiating.",
+        "steps": [
+          "Integrate term by term: $\\int x^3\\,dx=\\frac{1}{4}x^4$, $\\int6x^2\\,dx=6\\times\\frac{1}{3}x^3=2x^3$, $\\int2\\,dx=2x$.",
+          "Put them together with a single constant of integration: $\\frac{1}{4}x^4-2x^3+2x+C$.",
+          "Differentiating gives back $x^3-6x^2+2$. For example, at $x=1$, both the derivative of the answer and the original expression equal $1-6+2=-3$."
+        ],
+        "answer": "$\\frac{1}{4}x^4-2x^3+2x+C$ (check at $x=1$: both are $-3$)"
+      },
+      {
+        "prompt": "Find $\\int(2x-3)(x+4)\\,dx$.",
+        "steps": [
+          "Expand first: $(2x-3)(x+4)=2x^2+8x-3x-12=2x^2+5x-12$.",
+          "Integrate term by term: $2\\times\\frac{1}{3}x^3+5\\times\\frac{1}{2}x^2-12x+C=\\frac{2}{3}x^3+\\frac{5}{2}x^2-12x+C$.",
+          "Differentiating gives back $2x^2+5x-12$. At $x=2$ this is $8+10-12=6$, which matches the original expression $(2\\times2-3)(2+4)=6$."
+        ],
+        "answer": "$\\frac{2}{3}x^3+\\frac{5}{2}x^2-12x+C$ (the check value at $x=2$ is $6$)"
+      },
+      {
+        "prompt": "A point moving along a line has velocity $v=4t-3$ (m/s, $t$ in seconds), and its position at time $t=0$ was $5$ m. Express the position $x$ in terms of $t$, and find the position at $t=3$.",
+        "steps": [
+          "Differentiating position gives velocity, so $x=\\int(4t-3)\\,dt=2t^2-3t+C$.",
+          "When $t=0$, $x=C$, and this is $5$, so $C=5$ and $x=2t^2-3t+5$.",
+          "Substitute $t=3$: $2\\times9-9+5=14$."
+        ],
+        "answer": "$x=2t^2-3t+5$; the position at $t=3$ is $14$ m."
+      }
+    ],
+    "summary": [
+      "A function whose derivative is $f(x)$ is an antiderivative, and the set of all of them, written $\\int f(x)\\,dx=F(x)+C$, is called the indefinite integral. The constant of integration $C$ comes from the fact that the derivative of a constant is 0.",
+      "With $\\int x^n\\,dx=\\frac{1}{n+1}x^{n+1}+C$ (raise the exponent by 1 and divide by the new exponent) and the properties of constant multiples, sums, and differences, polynomials can be integrated term by term. Expand products first.",
+      "You can check an answer by differentiating it and seeing whether you get back the original. A condition such as $F(a)=b$ determines $C$ uniquely."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integral/definite": {
+    "hook": {
+      "title": "How far does a speeding-up car travel in 10 seconds?",
+      "lead": [
+        "If you drive at a constant speed of 20 m/s for 10 seconds, the distance traveled is $20\\times10=200$ m. Now take a car that starts from rest and speeds up so that its speed after $t$ seconds is $v=0.3t^2$ (m/s). How many meters does it travel in 10 seconds?",
+        "Because the speed keeps changing, \"speed × time\" cannot be done with a single multiplication. This problem is the same as finding the area under the speed graph, and computing that area as a difference of antiderivatives is the definite integral."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Distance is the area under the speed graph",
+        "paragraphs": [
+          "If the speed is constant, the distance is \"speed × time,\" which is the area of a rectangle on the speed graph. When the speed changes, cut time into small pieces. Within a short time the speed can be treated as nearly constant, so adding up the areas of thin rectangles gives an approximation of the distance.",
+          "As you increase the number of pieces in this figure, the sum of the rectangle areas approaches the area between the graph and the horizontal axis. Where this goes as the pieces become infinitely fine is the idea behind the definite integral."
+        ],
+        "demo": {
+          "id": "integral/definite:riemann"
+        },
+        "quick": {
+          "q": "If the speed is $v=2t$ (m/s), how many meters are traveled from $t=0$ to $t=5$? (The graph is a straight line, so you can use the area of a triangle.)",
+          "choices": null,
+          "answer": "25",
+          "why": "At $t=5$, $v=10$, so it is the area of a triangle with base 5 and height 10: $\\frac{1}{2}\\times5\\times10=25$ m."
+        }
+      },
+      {
+        "heading": "Area can be computed as a \"difference of antiderivatives\"",
+        "paragraphs": [
+          "Let $x(t)$ be the car's position. Differentiating position gives velocity $v(t)$, so position is an antiderivative of velocity. This car only moves forward ($v(t)\\ge0$), so its velocity equals its speed, and the distance traveled from $t=a$ to $t=b$ is the difference in position, $x(b)-x(a)$.",
+          "So if you find one antiderivative $F(t)$ of the speed, the distance can be computed as $F(b)-F(a)$. For the car at the start, an antiderivative of $v=0.3t^2$ is $0.1t^3$, giving $0.1\\times10^3-0.1\\times0^3=100$ m.",
+          "This value is written $\\int_0^{10}0.3t^2\\,dt$ and called a definite integral. Even if you add a constant of integration $C$ to the antiderivative, $C$ cancels when you take the difference, so every antiderivative gives the same value."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_1^2 2x\\,dx$?",
+          "choices": null,
+          "answer": "3",
+          "why": "An antiderivative of $2x$ is $x^2$, so the value is $2^2-1^2=4-1=3$."
+        }
+      },
+      {
+        "heading": "Substitute the upper limit, then subtract the value at the lower limit",
+        "paragraphs": [
+          "To compute the definite integral $\\int_a^bf(x)\\,dx$: (1) find an antiderivative $F(x)$, (2) substitute the upper limit $b$ and the lower limit $a$, and (3) compute $F(b)-F(a)$. The intermediate step is written $\\left[F(x)\\right]_a^b$.",
+          "For example, $\\int_{-1}^2(x^2+x)\\,dx=\\left[\\frac{x^3}{3}+\\frac{x^2}{2}\\right]_{-1}^2$. At the upper limit the value is $\\frac{8}{3}+2=\\frac{14}{3}$, and at the lower limit it is $-\\frac{1}{3}+\\frac{1}{2}=\\frac{1}{6}$, so the result is $\\frac{14}{3}-\\frac{1}{6}=\\frac{9}{2}$.",
+          "When substituting a negative number, use parentheses and check the signs, as in $(-1)^3=-1$ and $(-1)^2=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_{-1}^{1}3x^2\\,dx$?",
+          "choices": null,
+          "answer": "2",
+          "why": "An antiderivative is $x^3$, so the value is $1^3-(-1)^3=1-(-1)=2$."
+        }
+      },
+      {
+        "heading": "Parts below the x-axis count as negative",
+        "paragraphs": [
+          "$\\int_0^2(x-2)\\,dx=\\left[\\frac{x^2}{2}-2x\\right]_0^2=2-4=-2$. As the figure shows, for $0\\le x\\le2$ the line $y=x-2$ lies below the $x$-axis, and the triangle there has area 2, so the definite integral is that area with a negative sign.",
+          "If you widen the interval to $0\\le x\\le4$, a triangle of area 2 also appears above the $x$-axis, and $\\int_0^4(x-2)\\,dx=0$. A definite integral is \"the area above minus the area below.\" On a graph of velocity with direction (forward positive, backward negative), it represents the change in position, with the backward movement subtracted."
+        ],
+        "figures": [
+          {
+            "caption": "The part between the graph of $y=x-2$ and the $x$-axis for $0\\le x\\le4$ (shaded). For $0\\le x\\le2$ there is a triangle of area 2 below the $x$-axis, and for $2\\le x\\le4$ one above it; in the definite integral they cancel.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  5
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x - 2",
+                  "label": "y = x − 2",
+                  "labelAt": 4.3
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": -2,
+                  "label": "(0, −2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 2,
+                  "label": "(4, 2)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs(x*(x - 4)) + x*(x - 4) + abs(y*(y - x + 2)) + y*(y - x + 2)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the value of $\\int_0^1(x-2)\\,dx$?",
+          "choices": [
+            "$\\frac{3}{2}$",
+            "$-\\frac{3}{2}$",
+            "$-\\frac{1}{2}$"
+          ],
+          "answer": "$-\\frac{3}{2}$",
+          "why": "$\\left[\\frac{x^2}{2}-2x\\right]_0^1=\\frac{1}{2}-2=-\\frac{3}{2}$. On this interval the graph is below the $x$-axis, so the value is negative."
+        }
+      },
+      {
+        "heading": "Make the upper limit x, and differentiating takes you back",
+        "paragraphs": [
+          "With the upper limit replaced by the variable $x$, $\\int_a^xf(t)\\,dt$ is a function of $x$. If $F(t)$ is an antiderivative of $f(t)$, its value is $F(x)-F(a)$, and since $F(a)$ is a constant, differentiating with respect to $x$ gives $F'(x)=f(x)$.",
+          "For example, $\\int_1^x(t^2+4t)\\,dt=\\frac{x^3}{3}+2x^2-\\frac{7}{3}$, and its derivative is $x^2+4x$. The fact that \"integrating and then differentiating takes you back to the original function\" is what links differentiation and integration."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\frac{d}{dx}\\int_2^x(3t^2-1)\\,dt$?",
+          "choices": [
+            "$3x^2-1$",
+            "$x^3-x-6$",
+            "$6x$"
+          ],
+          "answer": "$3x^2-1$",
+          "why": "Differentiating $\\int_a^xf(t)\\,dt$ with respect to $x$ gives $f(x)$. Differentiating the integrated result $x^3-x-6$ again gives back $3x^2-1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and notation of the definite integral",
+        "fold": null,
+        "paragraphs": [
+          "The \"difference of antiderivatives\" from before is, precisely, the following definition. If $F(x)$ is one antiderivative of $f(x)$, then $F(b)-F(a)$ is called the definite integral of $f(x)$ from $a$ to $b$, written $\\int_a^bf(x)\\,dx$. $a$ is called the lower limit and $b$ the upper limit."
+        ],
+        "formulas": [
+          "\\int_a^bf(x)\\,dx=\\Big[F(x)\\Big]_a^b=F(b)-F(a)"
+        ],
+        "after": [
+          "Using another antiderivative $F(x)+C$ gives $\\{F(b)+C\\}-\\{F(a)+C\\}=F(b)-F(a)$, so the value does not depend on which antiderivative you choose. With definite integrals we calculate without writing the constant of integration. Any letter may be used for the variable of integration: $\\int_a^bf(t)\\,dt$ has the same value as $\\int_a^bf(x)\\,dx$.",
+          "Common mistake: Do not stop after computing the value at the upper limit. For $\\int_{-2}^1(2x+3)\\,dx$, with $F(x)=x^2+3x$, subtract $F(-2)=4-6=-2$ from $F(1)=4$ to get $4-(-2)=6$. Stopping at $4$, or treating $-(-2)$ as $-2$, is a mistake."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of definite integrals",
+        "fold": null,
+        "paragraphs": [
+          "Definite integrals have the following properties. Each can be checked from the form $F(b)-F(a)$. $k,\\ l$ are constants, and $a,\\ b,\\ c$ may be in any order."
+        ],
+        "formulas": [
+          "\\int_a^b\\{kf(x)+lg(x)\\}\\,dx=k\\int_a^bf(x)\\,dx+l\\int_a^bg(x)\\,dx",
+          "\\int_a^af(x)\\,dx=0,\\qquad \\int_b^af(x)\\,dx=-\\int_a^bf(x)\\,dx",
+          "\\int_a^cf(x)\\,dx+\\int_c^bf(x)\\,dx=\\int_a^bf(x)\\,dx"
+        ],
+        "after": [
+          "For example, the second is $F(a)-F(b)=-\\{F(b)-F(a)\\}$, and the third is $\\{F(c)-F(a)\\}+\\{F(b)-F(c)\\}=F(b)-F(a)$. Swapping the upper and lower limits changes the sign, so you can also compute a definite integral whose lower limit is greater than its upper limit.",
+          "By the first property, you may compute term by term, as in $\\int_0^1(6x^2+2x)\\,dx=6\\int_0^1x^2\\,dx+2\\int_0^1x\\,dx=6\\times\\frac{1}{3}+2\\times\\frac{1}{2}=3$."
+        ]
+      },
+      {
+        "heading": "Definite integrals and area",
+        "fold": null,
+        "paragraphs": [
+          "\"The area under the graph\" and \"count as negative\" from before are, precisely, as follows. Let $a<b$. If $f(x)\\ge0$ throughout the interval $a\\le x\\le b$, then $\\int_a^bf(x)\\,dx$ equals the area of the region bounded by the curve $y=f(x)$, the $x$-axis, and the lines $x=a$ and $x=b$.",
+          "If $f(x)\\le0$ throughout, the definite integral is that area with a negative sign. If the sign changes partway through the interval, the definite integral is \"the area of the part above the $x$-axis\" minus \"the area of the part below.\""
+        ],
+        "after": [
+          "Derivation: When $f(x)\\ge0$, let $S(x)$ be the area from $a$ to $x$. The added area $S(x+h)-S(x)$ when $x$ increases by $h$ is a thin strip of width $h$ and height nearly $f(x)$, so $\\frac{S(x+h)-S(x)}{h}$ approaches $f(x)$ as $h\\to0$, and $S'(x)=f(x)$. Since $S(x)$ is an antiderivative of $f(x)$, we can write $S(x)=F(x)+C$; from $S(a)=0$, $C=-F(a)$, so the area is $S(b)=F(b)-F(a)$.",
+          "Common mistake: The value of a definite integral and an area are not always the same. $\\int_0^1(x^2-1)\\,dx=\\frac{1}{3}-1=-\\frac{2}{3}$ is negative, while the area of the part between the curve and the $x$-axis on this interval is $\\frac{2}{3}$. How to find areas is covered in detail in the lesson \"Area.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The relationship between differentiation and integration",
+        "fold": null,
+        "paragraphs": [
+          "\"Make the upper limit $x$, and differentiating takes you back\" from before is the following formula. $a$ is a constant."
+        ],
+        "formulas": [
+          "\\frac{d}{dx}\\int_a^xf(t)\\,dt=f(x)"
+        ],
+        "after": [
+          "Derivation: If $F(t)$ is an antiderivative of $f(t)$, then $\\int_a^xf(t)\\,dt=F(x)-F(a)$. Since $F(a)$ is a constant, differentiating gives $F'(x)=f(x)$.",
+          "With this formula, you can find the original function from a function expressed as a definite integral. If $\\int_a^xf(t)\\,dt=g(x)$, differentiating both sides gives $f(x)=g'(x)$, and substituting $x=a$ into both sides gives $0=g(a)$, which determines $a$ (Example 3).",
+          "Common mistake: The result of differentiating is $f(x)$, not $f(t)$ or $F(x)$. The variable of integration $t$ is a letter used only inside the calculation; the result is a function of the upper limit $x$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Even and odd functions on symmetric intervals",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the lower and upper limits are symmetric about the origin, like $-a$ and $a$, you can cut the work in half. Terms with odd powers of $x$ give 0, because equal areas above and below the $x$-axis cancel, and terms with even powers (including constants) give twice the integral from $0$ to $a$."
+        ],
+        "formulas": [
+          "\\int_{-a}^{a}x^{n}\\,dx=\\begin{cases}0&(n\\ \\text{odd})\\\\ 2\\int_0^ax^n\\,dx&(n\\ \\text{even})\\end{cases}"
+        ],
+        "after": [
+          "For example, $\\int_{-2}^2(x^3+3x^2-x+1)\\,dx=2\\int_0^2(3x^2+1)\\,dx=2\\Big[x^3+x\\Big]_0^2=2\\times10=20$. You know the $x^3$ and $-x$ terms give 0 without computing them."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\int_{-1}^3(x^2-2x)\\,dx$.",
+        "steps": [
+          "An antiderivative is $F(x)=\\frac{x^3}{3}-x^2$.",
+          "Upper limit: $F(3)=\\frac{27}{3}-9=9-9=0$.",
+          "Lower limit: $F(-1)=\\frac{(-1)^3}{3}-(-1)^2=-\\frac{1}{3}-1=-\\frac{4}{3}$.",
+          "$F(3)-F(-1)=0-\\left(-\\frac{4}{3}\\right)=\\frac{4}{3}$."
+        ],
+        "answer": "$\\frac{4}{3}$ (about 1.333)"
+      },
+      {
+        "prompt": "Find $\\int_1^2(4x^3-6x+1)\\,dx$.",
+        "steps": [
+          "An antiderivative is $F(x)=x^4-3x^2+x$.",
+          "$F(2)=16-12+2=6$, $F(1)=1-3+1=-1$.",
+          "$F(2)-F(1)=6-(-1)=7$."
+        ],
+        "answer": "$7$"
+      },
+      {
+        "prompt": "Find the function $f(x)$ and the constant $a$ that satisfy $\\int_a^xf(t)\\,dt=x^2+x-6$.",
+        "steps": [
+          "Differentiating both sides with respect to $x$, the left side gives $f(x)$ and the right side gives $2x+1$, so $f(x)=2x+1$.",
+          "Substituting $x=a$ into both sides, the left side is $\\int_a^af(t)\\,dt=0$, so $a^2+a-6=0$.",
+          "From $(a-2)(a+3)=0$, $a=2$ or $a=-3$. $a=-3$ also satisfies it: $9-3-6=0$."
+        ],
+        "answer": "$f(x)=2x+1$, and $a=2$ or $a=-3$."
+      }
+    ],
+    "summary": [
+      "The definite integral $\\int_a^bf(x)\\,dx$ is computed as $F(b)-F(a)$ using an antiderivative $F(x)$. The constant of integration cancels in the difference, so we do not write it.",
+      "On an interval where $f(x)\\ge0$, the definite integral is the area between the graph and the $x$-axis; parts below the $x$-axis count as negative. The definite integral of velocity with direction is the change in position, and the definite integral of speed (the magnitude of velocity) is the distance traveled.",
+      "Swapping the upper and lower limits changes the sign, and adjacent intervals can be joined and added. Differentiating $\\int_a^xf(t)\\,dt$, whose upper limit is $x$, gives back $f(x)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integral/area": {
+    "hook": {
+      "title": "How many times the inner triangle is the region between a parabola and a line?",
+      "lead": [
+        "The parabola $y=x^2$ and the line $y=x+6$ intersect at two points, and between them they form a bow-shaped region. If you connect the two intersection points with the point on the parabola whose tangent line is parallel to the line, you get a triangle that fits inside this region.",
+        "How many times the area of this triangle is the area of the bow-shaped region? In fact, no matter which parabola and line you choose, the answer is always the same number. We will learn to find areas of regions bounded by curves with definite integrals, and then check this number."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Above the x-axis, the definite integral is the area itself",
+        "paragraphs": [
+          "Consider the region bounded by the curve $y=x^2+1$, the $x$-axis, and the lines $x=-1$ and $x=2$. As the figure shows, on this interval the curve is always above the $x$-axis.",
+          "On an interval where $f(x)\\ge0$, the definite integral is the area itself. $\\int_{-1}^2(x^2+1)\\,dx=\\left[\\frac{x^3}{3}+x\\right]_{-1}^2=\\left(\\frac{8}{3}+2\\right)-\\left(-\\frac{1}{3}-1\\right)=\\frac{14}{3}+\\frac{4}{3}=6$, so the area is 6."
+        ],
+        "figures": [
+          {
+            "caption": "The region bounded by the curve $y=x^2+1$, the $x$-axis, and the lines $x=-1$ and $x=2$ (shaded). On this interval the curve is above the $x$-axis, and the area is $\\int_{-1}^2(x^2+1)\\,dx=6$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  3
+                ],
+                "y": [
+                  -1,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + 1",
+                  "label": "y = x² + 1",
+                  "labelAt": -1.7
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 2,
+                  "label": "(−1, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 5,
+                  "label": "(2, 5)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs((x - (-1))*(x - (2))) + (x - (-1))*(x - (2)) + abs(y*(y - x^2 - 1)) + y*(y - x^2 - 1)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the area of the region bounded by the line $y=2x+1$, the $x$-axis, and the lines $x=1$ and $x=3$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\int_1^3(2x+1)\\,dx=\\Big[x^2+x\\Big]_1^3=12-2=10$. This matches the area of a trapezoid with bases 3 and 7 and height 2: $\\frac{(3+7)\\times2}{2}=10$."
+        }
+      },
+      {
+        "heading": "Below the x-axis, change the sign",
+        "paragraphs": [
+          "The region bounded by the curve $y=x^2-4$, the $x$-axis, and the lines $x=0$ and $x=1$ lies below the $x$-axis, as the figure shows. The definite integral is negative, $\\int_0^1(x^2-4)\\,dx=\\frac{1}{3}-4=-\\frac{11}{3}$, but area is a positive quantity.",
+          "In a part below the $x$-axis, the vertical length is the upper $x$-axis $y=0$ minus the lower curve: $0-(x^2-4)=4-x^2$. $\\int_0^1(4-x^2)\\,dx=\\frac{11}{3}$, so the area is $\\frac{11}{3}$. This is the value of the definite integral with a negative sign attached."
+        ],
+        "figures": [
+          {
+            "caption": "The region bounded by the curve $y=x^2-4$, the $x$-axis, and the lines $x=0$ and $x=1$ (shaded) lies below the $x$-axis. The vertical length is $0-(x^2-4)=4-x^2$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -5,
+                  2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 4",
+                  "label": "y = x² − 4",
+                  "labelAt": 2.4
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": -4,
+                  "label": "(0, −4)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": -3,
+                  "label": "(1, −3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs((x - (0))*(x - (1))) + (x - (0))*(x - (1)) + abs(y*(y - x^2 + 4)) + y*(y - x^2 + 4)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On some interval, $f(x)\\le0$ throughout, and the definite integral over that interval was $-5$. What is the area of the part between the curve and the $x$-axis on that interval?",
+          "choices": null,
+          "answer": "5",
+          "why": "For a part below the $x$-axis, the area is the definite integral with a negative sign attached, so it is $-(-5)=5$."
+        }
+      },
+      {
+        "heading": "When the curve crosses the x-axis, split at the crossing point",
+        "paragraphs": [
+          "Consider the region bounded by the curve $y=x^2-1$, the $x$-axis, and the lines $x=0$ and $x=2$. From $x^2-1=0$, the curve crosses the $x$-axis at $x=1$; it is below the axis for $0\\le x\\le1$ and above it for $1\\le x\\le2$.",
+          "Integrating straight through gives $\\int_0^2(x^2-1)\\,dx=\\frac{8}{3}-2=\\frac{2}{3}$, which subtracts the lower part. Split at the crossing point and add the lower part, $\\int_0^1(1-x^2)\\,dx=\\frac{2}{3}$, and the upper part, $\\int_1^2(x^2-1)\\,dx=\\frac{4}{3}$; the area is 2.",
+          "Move the ends of the interval in this figure, and check that once the interval crosses the intersection point, the definite integral and the area no longer agree."
+        ],
+        "demo": {
+          "id": "integral/area:signed"
+        },
+        "quick": {
+          "q": "Which is the area of the region bounded by the line $y=x-1$, the $x$-axis, and the lines $x=0$ and $x=3$?",
+          "choices": [
+            "$\\frac{3}{2}$",
+            "$\\frac{5}{2}$",
+            "$2$"
+          ],
+          "answer": "$\\frac{5}{2}$",
+          "why": "Split at $x=1$. The part $0\\le x\\le1$ is below the $x$-axis with area $\\frac{1}{2}$, and the part $1\\le x\\le3$ is above it with area $2$, so the total is $\\frac{5}{2}$. $\\frac{3}{2}$ is the value of integrating straight through."
+        }
+      },
+      {
+        "heading": "Between two curves, use \"top − bottom\"",
+        "paragraphs": [
+          "Consider the region bounded by the curve $y=x^2+1$, the line $y=x$, and the lines $x=0$ and $x=3$. Since $x^2+1-x=\\left(x-\\frac{1}{2}\\right)^2+\\frac{3}{4}>0$, the curve is always on top on this interval.",
+          "The vertical length at each $x$ is \"top curve − bottom curve\" $=(x^2+1)-x$, so the area is $\\int_0^3(x^2-x+1)\\,dx=9-\\frac{9}{2}+3=\\frac{15}{2}$. Moving both graphs up or down by the same amount does not change the difference, so you do not need to worry about where they sit relative to the $x$-axis."
+        ],
+        "figures": [
+          {
+            "caption": "The region bounded by the curve $y=x^2+1$, the line $y=x$, and the lines $x=0$ and $x=3$ (shaded). The vertical length at each $x$ is $(x^2+1)-x$, and the area is $\\frac{15}{2}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  4
+                ],
+                "y": [
+                  -1,
+                  11
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + 1",
+                  "label": "y = x² + 1",
+                  "labelAt": 2.6
+                },
+                {
+                  "y": "x",
+                  "label": "y = x",
+                  "labelAt": 3.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 10,
+                  "label": "(3, 10)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 3,
+                  "label": "(3, 3)",
+                  "on": [
+                    1
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs((x - (0))*(x - (3))) + (x - (0))*(x - (3)) + abs((y - x^2 - 1)*(y - x)) + (y - x^2 - 1)*(y - x)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the region bounded by the line $y=x$ and the curve $y=x^3$, which is the area of the part with $0\\le x\\le1$?",
+          "choices": [
+            "$\\frac{1}{2}$",
+            "$\\frac{1}{12}$",
+            "$\\frac{1}{4}$"
+          ],
+          "answer": "$\\frac{1}{4}$",
+          "why": "For $0\\le x\\le1$, $x\\ge x^3$, so the area is $\\int_0^1(x-x^3)\\,dx=\\frac{1}{2}-\\frac{1}{4}=\\frac{1}{4}$."
+        }
+      },
+      {
+        "heading": "Regions bounded between intersection points, and the one-sixth formula",
+        "paragraphs": [
+          "For $y=x^2$ and $y=x+6$ from the start, $x^2=x+6$, that is, $(x+2)(x-3)=0$, so the $x$-coordinates of the intersection points are $-2$ and $3$. Between them the line is on top, so the area is $\\int_{-2}^3(x+6-x^2)\\,dx=\\frac{125}{6}$.",
+          "The integrand is $-(x+2)(x-3)$, and for integrals of the form $(x-\\alpha)(x-\\beta)$ there is the formula $\\int_\\alpha^\\beta(x-\\alpha)(x-\\beta)\\,dx=-\\frac{1}{6}(\\beta-\\alpha)^3$. With it, you can compute the area right away: $\\frac{1}{6}\\times5^3=\\frac{125}{6}$.",
+          "The triangle in this figure has area $\\frac{125}{8}$, and the bow-shaped region is $\\frac{125}{6}\\div\\frac{125}{8}=\\frac{4}{3}$ times that. Why the answer $\\frac{4}{3}$ to the opening question is the same for every parabola and line is shown in the precise layer."
+        ],
+        "figures": [
+          {
+            "caption": "The bow-shaped region bounded by the parabola $y=x^2$ and the line $y=x+6$ (shaded). The triangle joining the intersection points $(-2,\\,4)$ and $(3,\\,9)$ and the point $\\left(\\frac{1}{2},\\,\\frac{1}{4}\\right)$, where the tangent is parallel to the line, has area $\\frac{125}{8}$, and the bow-shaped region has area $\\frac{125}{6}$. The dashed lines extend the other two sides of the triangle.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  5
+                ],
+                "y": [
+                  -1,
+                  12
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": -3.2
+                },
+                {
+                  "y": "x + 6",
+                  "label": "y = x + 6",
+                  "labelAt": 4.2
+                },
+                {
+                  "y": "-1.5*x + 1",
+                  "dashed": true
+                },
+                {
+                  "y": "3.5*x - 1.5",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": -2,
+                  "y": 4,
+                  "label": "(−2, 4)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 9,
+                  "label": "(3, 9)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.25,
+                  "label": "(1/2, 1/4)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs((x - (-2))*(x - (3))) + (x - (-2))*(x - (3)) + abs((y - x^2)*(y - x - 6)) + (y - x^2)*(y - x - 6)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the area of the region bounded by the curve $y=3x^2$ and the line $y=12$?",
+          "choices": null,
+          "answer": "32",
+          "why": "The intersection points come from $3x^2=12$: $x=\\pm2$. Since $12-3x^2=-3(x+2)(x-2)$, the area is $3\\times\\frac{1}{6}\\times4^3=32$. Do not forget to multiply by the coefficient 3."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The area between a curve and the x-axis",
+        "fold": null,
+        "paragraphs": [
+          "The three cases from before can be summarized precisely as follows. Let $a<b$, and let $S$ be the area of the region bounded by the curve $y=f(x)$, the $x$-axis, and the lines $x=a$ and $x=b$."
+        ],
+        "formulas": [
+          "S=\\int_a^b|f(x)|\\,dx=\\begin{cases}\\displaystyle\\int_a^bf(x)\\,dx&(a\\le x\\le b\\ \\text{implies}\\ f(x)\\ge0)\\\\[2mm] \\displaystyle-\\int_a^bf(x)\\,dx&(a\\le x\\le b\\ \\text{implies}\\ f(x)\\le0)\\end{cases}"
+        ],
+        "after": [
+          "$|f(x)|$ is $f(x)$ if $f(x)\\ge0$ and $-f(x)$ if $f(x)<0$. In actual calculations, you do not integrate the absolute value as is; instead, split the interval at the values of $x$ where $f(x)=0$, integrate $f(x)$ or $-f(x)$ on each piece, and add.",
+          "Common mistake: If you compute $\\int_a^bf(x)\\,dx$ without checking where $f(x)=0$, the parts above and below the $x$-axis cancel. For $y=x^2-1$ on $0\\le x\\le2$, the definite integral is $\\frac{2}{3}$, but the area is $2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The area between two curves",
+        "fold": null,
+        "paragraphs": [
+          "\"Top − bottom\" from before is, precisely, the following formula. If $f(x)\\ge g(x)$ throughout the interval $a\\le x\\le b$, then the area of the region bounded by the two curves $y=f(x)$ and $y=g(x)$ and the lines $x=a$ and $x=b$ is"
+        ],
+        "formulas": [
+          "S=\\int_a^b\\{f(x)-g(x)\\}\\,dx\\qquad(a\\le x\\le b\\ \\text{implies}\\ f(x)\\ge g(x))"
+        ],
+        "after": [
+          "The area with the $x$-axis is the special case $g(x)=0$ (the $x$-axis). Since $f(x)-g(x)$ is the vertical length, the same formula works whether the two curves are above the $x$-axis, below it, or crossing it.",
+          "If the two curves intersect partway through the interval and switch places, split the interval at the intersection points, integrate \"top − bottom\" on each piece, and add (taken together, this is $\\int_a^b|f(x)-g(x)|\\,dx$). To tell which is on top, check the sign of $f(x)-g(x)$ at one point inside the interval.",
+          "Common mistake: When subtracting the bottom expression, subtract all of it in parentheses. $(2x+3)-(x^2-1)$ is $-x^2+2x+4$, not $-x^2+2x+2$. The $-$ in front of the parentheses applies to every term inside."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The one-sixth formula",
+        "fold": null,
+        "paragraphs": [
+          "The formula from before is as follows. For a region bounded by a parabola and a line, or by two parabolas, \"top − bottom\" often takes the form $-a(x-\\alpha)(x-\\beta)$, using the $x$-coordinates $\\alpha,\\ \\beta$ ($\\alpha<\\beta$) of the two intersection points."
+        ],
+        "formulas": [
+          "\\int_\\alpha^\\beta(x-\\alpha)(x-\\beta)\\,dx=-\\frac{1}{6}(\\beta-\\alpha)^3",
+          "\\text{top}-\\text{bottom}=-a(x-\\alpha)(x-\\beta)\\ (a>0)\\ \\Longrightarrow\\ S=\\frac{a}{6}(\\beta-\\alpha)^3"
+        ],
+        "after": [
+          "Derivation: Treat $x-\\alpha$ as a single unit. $(x-\\alpha)(x-\\beta)=(x-\\alpha)\\{(x-\\alpha)-(\\beta-\\alpha)\\}=(x-\\alpha)^2-(\\beta-\\alpha)(x-\\alpha)$, and $\\int_\\alpha^\\beta(x-\\alpha)^2\\,dx=\\frac{(\\beta-\\alpha)^3}{3}$, $\\int_\\alpha^\\beta(x-\\alpha)\\,dx=\\frac{(\\beta-\\alpha)^2}{2}$, so the integral is $\\frac{(\\beta-\\alpha)^3}{3}-\\frac{(\\beta-\\alpha)^3}{2}=-\\frac{(\\beta-\\alpha)^3}{6}$ (you can check by differentiating that an antiderivative of $(x-\\alpha)^2$ is $\\frac{(x-\\alpha)^3}{3}$).",
+          "The left side is negative because $(x-\\alpha)(x-\\beta)<0$ for $\\alpha<x<\\beta$, that is, the graph is below the $x$-axis. When finding an area, take the absolute value to make it positive.",
+          "Common mistake: When the coefficient of $x^2$ is not 1, multiply by that coefficient (its absolute value). If $12-3x^2=-3(x+2)(x-2)$, the area is not $\\frac{1}{6}\\times4^3$ but 3 times that, 32."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for finding an area",
+        "fold": null,
+        "paragraphs": [
+          "Area problems are handled reliably in this order: (1) Find the intersection points and sketch the graphs. (2) On each interval, determine which is on top. (3) Write \"top − bottom\" as an expression on each interval. (4) Compute the definite integrals and add them."
+        ],
+        "after": [
+          "When solving the equation in (1), find all the solutions. For example, $x^2=9$ has the solution $x=-3$ as well as $x=3$; dropping one means missing half of the interval.",
+          "When the problem specifies the interval, as in \"the region bounded by the lines $x=a$ and $x=b$,\" integrate over that interval. When no interval is given and it says \"the region bounded by the two curves,\" the $x$-coordinates of the intersection points are the limits of integration.",
+          "Finally, check that the area you found is positive and roughly matches the size in the figure. If the area comes out negative or 0, you have mixed up top and bottom or forgotten to split."
+        ]
+      },
+      {
+        "heading": "A parabolic segment is 4/3 of the triangle",
+        "fold": "advanced",
+        "paragraphs": [
+          "Let us check the opening question in the general case. When the parabola $y=x^2$ and a line intersect at $x=\\alpha,\\ \\beta$ ($\\alpha<\\beta$), \"line − parabola\" $=-(x-\\alpha)(x-\\beta)$, so the area of the bow-shaped region is $\\frac{(\\beta-\\alpha)^3}{6}$.",
+          "The point P on the parabola whose tangent is parallel to the line is the point with $x=\\frac{\\alpha+\\beta}{2}$. If Q is the point where the vertical segment through P meets the line, then $\\text{PQ}=-\\left(\\frac{\\alpha+\\beta}{2}-\\alpha\\right)\\left(\\frac{\\alpha+\\beta}{2}-\\beta\\right)=\\frac{(\\beta-\\alpha)^2}{4}$."
+        ],
+        "formulas": [
+          "\\text{area of the triangle}=\\frac{1}{2}\\times\\text{PQ}\\times(\\beta-\\alpha)=\\frac{(\\beta-\\alpha)^3}{8},\\qquad \\frac{(\\beta-\\alpha)^3}{6}\\div\\frac{(\\beta-\\alpha)^3}{8}=\\frac{4}{3}"
+        ],
+        "after": [
+          "We found the area of the triangle by splitting it along the vertical segment PQ into a left and a right triangle, each with base PQ, whose heights (horizontal widths) add up to $\\beta-\\alpha$. The ratio is $\\frac{4}{3}$ regardless of $\\alpha,\\ \\beta$. For $y=ax^2$ ($a>0$), both the bow-shaped region and the triangle are just multiplied by $a$, so the ratio does not change."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the area of the region bounded by the curve $y=x^2-4x+3$, the $x$-axis, and the lines $x=0$ and $x=4$.",
+        "steps": [
+          "Since $x^2-4x+3=(x-1)(x-3)$, the curve crosses the $x$-axis at $x=1,\\ 3$; it is below the axis for $1<x<3$ and above it elsewhere.",
+          "For the antiderivative $F(x)=\\frac{x^3}{3}-2x^2+3x$, $F(0)=0$, $F(1)=\\frac{4}{3}$, $F(3)=0$, and $F(4)=\\frac{4}{3}$.",
+          "Parts above: $F(1)-F(0)=\\frac{4}{3}$ and $F(4)-F(3)=\\frac{4}{3}$. Part below: $-\\{F(3)-F(1)\\}=\\frac{4}{3}$.",
+          "The total is $\\frac{4}{3}\\times3=4$."
+        ],
+        "answer": "The area is $4$."
+      },
+      {
+        "prompt": "Find the area of the region bounded by the two parabolas $y=x^2-2x-1$ and $y=-x^2+2x+5$.",
+        "steps": [
+          "The intersection points: $x^2-2x-1=-x^2+2x+5$, $2x^2-4x-6=0$, $(x+1)(x-3)=0$, so $x=-1,\\ 3$.",
+          "Comparing at $x=0$ gives $-1<5$, so for $-1<x<3$, $y=-x^2+2x+5$ is on top.",
+          "Top − bottom $=(-x^2+2x+5)-(x^2-2x-1)=-2x^2+4x+6=-2(x+1)(x-3)$.",
+          "By the one-sixth formula, the area is $\\frac{2}{6}\\times\\{3-(-1)\\}^3=\\frac{1}{3}\\times64=\\frac{64}{3}$."
+        ],
+        "answer": "The area is $\\frac{64}{3}$ (about 21.33)."
+      },
+      {
+        "prompt": "Find the area of the region bounded by the parabola $y=x^2$, its tangent line at the point $(1,\\,1)$, and the $y$-axis.",
+        "steps": [
+          "From $y'=2x$, the slope of the tangent at $(1,\\,1)$ is 2, so the tangent line is $y=2(x-1)+1=2x-1$.",
+          "Since $x^2-(2x-1)=(x-1)^2\\ge0$, the parabola is always above the tangent line (they touch at $x=1$).",
+          "The $y$-axis is $x=0$, so the area is $\\int_0^1(x-1)^2\\,dx=\\int_0^1(x^2-2x+1)\\,dx=\\frac{1}{3}-1+1=\\frac{1}{3}$."
+        ],
+        "answer": "The area is $\\frac{1}{3}$ (about 0.333).",
+        "figure": {
+          "caption": "The region bounded by the parabola $y=x^2$, the tangent line $y=2x-1$ at $(1,\\,1)$, and the $y$-axis (shaded). The parabola is above the tangent line, and the two touch at the point $(1,\\,1)$.",
+          "graph": {
+            "view": {
+              "x": [
+                -1,
+                2.5
+              ],
+              "y": [
+                -2,
+                4
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^2",
+                "label": "y = x²",
+                "labelAt": -0.8
+              },
+              {
+                "y": "2*x - 1",
+                "label": "y = 2x − 1",
+                "labelAt": 2.2
+              }
+            ],
+            "points": [
+              {
+                "x": 1,
+                "y": 1,
+                "label": "(1, 1)",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 0,
+                "y": -1,
+                "label": "(0, −1)",
+                "on": [
+                  1
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "abs((x - (0))*(x - (1))) + (x - (0))*(x - (1)) + abs((y - x^2)*(y - 2*x + 1)) + (y - x^2)*(y - 2*x + 1)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      }
+    ],
+    "summary": [
+      "The area between a curve and the $x$-axis is $\\int_a^b|f(x)|\\,dx$. Change the sign for parts below the $x$-axis, and when the curve crosses the $x$-axis, split the interval at the crossing points and add.",
+      "The area between two curves is the definite integral of \"top − bottom,\" $\\int_a^b\\{f(x)-g(x)\\}\\,dx$; split the interval where top and bottom switch.",
+      "If top − bottom $=-a(x-\\alpha)(x-\\beta)$, the area is $\\frac{a}{6}(\\beta-\\alpha)^3$. From this one-sixth formula, we see that a parabolic segment is exactly $\\frac{4}{3}$ times the triangle inside it."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integral/substitution": {
+    "hook": {
+      "title": "Can you run \"multiply by the derivative of the inside\" backward?",
+      "lead": [
+        "With the chain rule, as in $\\{\\sin(x^2)\\}'=\\cos(x^2)\\times2x$, we differentiated the outside and then multiplied by the derivative of the inside, $2x$. That means, going backward, $\\int2x\\cos(x^2)\\,dx=\\sin(x^2)+C$.",
+        "If the integrand contains both \"some expression\" and \"the derivative of that expression,\" you can replace the expression with a single letter and turn the integral into a familiar form. This is integration by substitution. For definite integrals, you replace not only the integrand but also the limits of integration."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Reading the chain rule backward",
+        "paragraphs": [
+          "If we let $u$ stand for $x^2$, then $\\sin(x^2)=\\sin u$. Differentiating $\\sin u$ with respect to $u$ gives $\\cos u$, and differentiating $u=x^2$ with respect to $x$ gives $2x$, so differentiating with respect to $x$ gives $\\cos(x^2)\\times2x$.",
+          "Integration is the reverse of this. If the integrand is a product of \"an outer function with the inside plugged in\" and \"the derivative of the inside,\" you can integrate by treating the inside as a single unit. For example, $(e^{\\sin x})'=e^{\\sin x}\\cos x$, so $\\int e^{\\sin x}\\cos x\\,dx$ can be found at a glance."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\int e^{\\sin x}\\cos x\\,dx$?",
+          "choices": [
+            "$e^{\\sin x}+C$",
+            "$e^{\\cos x}+C$",
+            "$e^{\\sin x}\\sin x+C$"
+          ],
+          "answer": "$e^{\\sin x}+C$",
+          "why": "$(e^{\\sin x})'=e^{\\sin x}\\times\\cos x$, so $e^{\\sin x}$ is an antiderivative. The derivative of the inside $\\sin x$, which is $\\cos x$, is multiplied in exactly."
+        }
+      },
+      {
+        "heading": "Let u stand for the inside, and change dx into du too",
+        "paragraphs": [
+          "Consider $\\int x^2(x^3-2)^4\\,dx$. If we let the inside be $u=x^3-2$, then $\\frac{du}{dx}=3x^2$. We write this as $du=3x^2\\,dx$ and read it as $x^2\\,dx=\\frac{1}{3}\\,du$.",
+          "Then $\\int x^2(x^3-2)^4\\,dx=\\int u^4\\times\\frac{1}{3}\\,du=\\frac{1}{3}\\times\\frac{u^5}{5}+C=\\frac{(x^3-2)^5}{15}+C$. At the end, put $x^3-2$ back in for $u$.",
+          "Checking by differentiating gives $\\frac{5(x^3-2)^4\\times3x^2}{15}=x^2(x^3-2)^4$, the original integrand. The key point of substitution is to change not only the letter but also $dx$ into $du$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $u=x^3-2$, then $x^2\\,dx$ is how many times $du$?",
+          "choices": null,
+          "answer": "1/3",
+          "why": "$du=3x^2\\,dx$, so $x^2\\,dx=\\frac{1}{3}\\,du$. You divide by 3, not multiply by 3."
+        }
+      },
+      {
+        "heading": "Choose the \"inside\" as u, with its derivative alongside",
+        "paragraphs": [
+          "For $\\int x\\sqrt{9-x^2}\\,dx$, let the expression under the radical be $u=9-x^2$. Then $du=-2x\\,dx$, so $x\\,dx=-\\frac{1}{2}\\,du$, and the integral is $-\\frac{1}{2}\\int u^{\\frac{1}{2}}\\,du=-\\frac{1}{2}\\times\\frac{2}{3}u^{\\frac{3}{2}}+C=-\\frac{1}{3}(9-x^2)^{\\frac{3}{2}}+C$. The derivative of the inside is negative, so watch the sign.",
+          "For $\\int\\frac{e^{\\sqrt{x}}}{\\sqrt{x}}\\,dx$, let $u=\\sqrt{x}$; then $du=\\frac{1}{2\\sqrt{x}}\\,dx$, and the integral is $2\\int e^u\\,du=2e^{\\sqrt{x}}+C$. With trigonometric functions, you can use $du=\\cos x\\,dx$ for $u=\\sin x$, and $du=-\\sin x\\,dx$ for $u=\\cos x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To integrate $\\int(2x+1)\\sqrt{x^2+x}\\,dx$ by substitution, which is a good choice for $u$?",
+          "choices": [
+            "$2x+1$",
+            "$x^2+x$",
+            "$\\sqrt{x}$"
+          ],
+          "answer": "$x^2+x$",
+          "why": "If you let $u$ be $x^2+x$, the expression under the radical, then $du=(2x+1)\\,dx$ is multiplied in exactly, and the integral becomes $\\int\\sqrt{u}\\,du$."
+        }
+      },
+      {
+        "heading": "For definite integrals, change the limits to values of u",
+        "paragraphs": [
+          "For $\\int_0^{\\frac{\\pi}{3}}\\frac{\\sin x}{\\cos^2x}\\,dx$, let $u=\\cos x$; then $du=-\\sin x\\,dx$. As $x$ goes from $0$ to $\\frac{\\pi}{3}$, $u=\\cos x$ goes from $1$ to $\\frac{1}{2}$, so we also change the limits of integration to values of $u$.",
+          "$\\int_1^{\\frac{1}{2}}\\left(-\\frac{1}{u^2}\\right)du=\\int_{\\frac{1}{2}}^1\\frac{1}{u^2}\\,du=\\left[-\\frac{1}{u}\\right]_{\\frac{1}{2}}^1=-1+2=1$. We used the fact that swapping the upper and lower limits changes the sign.",
+          "Since the limits are now values of $u$, there is no need to go back to $x$ at the end."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you substitute $u=3x+1$ in $\\int_0^1\\sqrt{3x+1}\\,dx$, what are the limits for $u$?",
+          "choices": [
+            "from $0$ to $1$",
+            "from $1$ to $3$",
+            "from $1$ to $4$"
+          ],
+          "answer": "from $1$ to $4$",
+          "why": "When $x=0$, $u=1$; when $x=1$, $u=4$. Using the $x$ limits $0$ to $1$ as they are is a mistake."
+        }
+      },
+      {
+        "heading": "When the numerator is the derivative of the denominator, you get a logarithm",
+        "paragraphs": [
+          "In this lesson, the natural logarithm (the logarithm with base $e$) is written $\\log x$ (it is also written $\\ln x$; they mean the same thing). For $x\\neq0$, $(\\log|x|)'=\\frac{1}{x}$, so $\\int\\frac{1}{x}\\,dx=\\log|x|+C$.",
+          "For $\\int\\frac{f'(x)}{f(x)}\\,dx$, where the numerator is the derivative of the denominator, letting $u=f(x)$ gives $\\int\\frac{1}{u}\\,du$, which is $\\log|f(x)|+C$. For example, $\\int\\frac{\\cos x}{\\sin x+3}\\,dx=\\log(\\sin x+3)+C$; since $\\sin x+3>0$, the absolute value can be dropped.",
+          "If the numerator is a constant multiple of the derivative of the denominator, adjust by that number. Since $(x^3+8)'=3x^2$, $\\int\\frac{x^2}{x^3+8}\\,dx=\\frac{1}{3}\\log|x^3+8|+C$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\int\\frac{2x+3}{x^2+3x+5}\\,dx$?",
+          "choices": [
+            "$\\log(x^2+3x+5)+C$",
+            "$(2x+3)\\log(x^2+3x+5)+C$",
+            "$\\frac{1}{x^2+3x+5}+C$"
+          ],
+          "answer": "$\\log(x^2+3x+5)+C$",
+          "why": "The numerator is $(x^2+3x+5)'=2x+3$, so the answer is $\\log|x^2+3x+5|+C$. Since $x^2+3x+5=\\left(x+\\frac{3}{2}\\right)^2+\\frac{11}{4}>0$, the absolute value can be dropped."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The substitution formula",
+        "fold": null,
+        "paragraphs": [
+          "\"Let $u$ stand for the inside, and change $dx$ too\" from before is, precisely, the following formula. Assume $g(x)$ is differentiable with $g'(x)$ continuous, and $f(u)$ is continuous on the range of values taken by $u=g(x)$."
+        ],
+        "formulas": [
+          "\\int f(g(x))\\,g'(x)\\,dx=\\int f(u)\\,du\\qquad(u=g(x))"
+        ],
+        "after": [
+          "Derivation: Let $F(u)$ be an antiderivative of $f(u)$. By the chain rule, $\\{F(g(x))\\}'=F'(g(x))\\,g'(x)=f(g(x))\\,g'(x)$. So the left side is $F(g(x))+C$, which is the right side $F(u)+C$ with $u=g(x)$ plugged in.",
+          "The procedure: (1) let the inner expression be $u=g(x)$; (2) form $du=g'(x)\\,dx$ and write the integrand using only $u$ and $du$; (3) integrate with respect to $u$; (4) put $g(x)$ back in for $u$ and add $C$. If $x$ still remains in step (2) no matter what, rethink your choice of $u$.",
+          "Common mistake: To get $x^2\\,dx$ from $du=3x^2\\,dx$, divide by 3. If you turn $\\int x^2(x^3-2)^4\\,dx$ into $3\\int u^4\\,du$, your answer is 9 times the correct value."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Basic indefinite integrals to use after substituting",
+        "fold": null,
+        "paragraphs": [
+          "As with $\\int u^4\\,du$, $\\int u^{\\frac{1}{2}}\\,du$, $\\int e^u\\,du$, and $\\int\\frac{1}{u}\\,du$ from before, after substituting you bring the integral into one of the following basic forms. Each can be checked by differentiating the right side and getting back the integrand."
+        ],
+        "formulas": [
+          "\\int x^\\alpha\\,dx=\\frac{x^{\\alpha+1}}{\\alpha+1}+C\\quad(\\alpha\\neq-1),\\qquad \\int\\frac{1}{x}\\,dx=\\log|x|+C",
+          "\\int e^x\\,dx=e^x+C,\\qquad \\int\\sin x\\,dx=-\\cos x+C,\\qquad \\int\\cos x\\,dx=\\sin x+C,\\qquad \\int\\frac{1}{\\cos^2x}\\,dx=\\tan x+C"
+        ],
+        "after": [
+          "When $\\alpha=-1$, we cannot divide by $\\alpha+1=0$, so $\\frac{1}{x}$ alone gives a logarithm. For $x<0$, $\\log|x|=\\log(-x)$, whose derivative is $\\frac{-1}{-x}=\\frac{1}{x}$, so with the absolute value the formula holds for both $x>0$ and $x<0$.",
+          "Common mistake: $\\int\\sin x\\,dx$ is $-\\cos x+C$. Since $(\\cos x)'=-\\sin x$, if you drop the sign and write $\\cos x+C$, differentiating gives $-\\sin x$, not the original."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Substitution in definite integrals",
+        "fold": null,
+        "paragraphs": [
+          "\"Change the limits to values of $u$ too\" from before is the following formula. Assume $g(x)$ is differentiable on the interval $a\\le x\\le b$ with $g'(x)$ continuous, and $f(u)$ is continuous on the range of values taken by $g(x)$ as $x$ moves over this interval."
+        ],
+        "formulas": [
+          "\\int_a^bf(g(x))\\,g'(x)\\,dx=\\int_{g(a)}^{g(b)}f(u)\\,du"
+        ],
+        "after": [
+          "If $F(u)$ is an antiderivative of $f(u)$, the left side is $F(g(b))-F(g(a))$ and the right side is also $F(g(b))-F(g(a))$, so they are equal. Once the limits are changed to values of $u$, you just substitute them into the antiderivative in $u$; there is no need to go back to $x$.",
+          "Even if the limits come out in reverse order, as when $g(a)>g(b)$, you may compute as is. This is because we define $\\int_\\beta^\\alpha f(u)\\,du=-\\int_\\alpha^\\beta f(u)\\,du$.",
+          "Common mistake: If you forget to change the limits, the value generally changes. $\\int_0^1\\sqrt{3x+1}\\,dx$ is $\\frac{1}{3}\\int_1^4u^{\\frac{1}{2}}\\,du=\\frac{2}{9}(8-1)=\\frac{14}{9}$, but keeping the $x$ limits, as in $\\frac{1}{3}\\int_0^1u^{\\frac{1}{2}}\\,du$, gives $\\frac{2}{9}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Integrals where the numerator is the derivative of the denominator",
+        "fold": null,
+        "paragraphs": [
+          "The form from before that \"gives a logarithm\" is the following formula. It holds on any interval where $f(x)\\neq0$."
+        ],
+        "formulas": [
+          "\\int\\frac{f'(x)}{f(x)}\\,dx=\\log|f(x)|+C"
+        ],
+        "after": [
+          "It follows by letting $u=f(x)$: then $du=f'(x)\\,dx$, and $\\int\\frac{1}{u}\\,du=\\log|u|+C$. If $f(x)>0$ always holds, you can drop the absolute value and write $\\log f(x)$.",
+          "For example, in $\\tan x=\\frac{\\sin x}{\\cos x}$, the numerator is $-1$ times $-\\sin x$, the derivative of the denominator $\\cos x$, so $\\int\\tan x\\,dx=-\\log|\\cos x|+C$ (on an interval where $\\cos x\\neq0$).",
+          "Common mistake: When the denominator can be either positive or negative, keep the absolute value. Also, when the numerator is a constant multiple of the derivative of the denominator, do not forget to divide by that constant."
+        ],
+        "back": true
+      },
+      {
+        "heading": "A shortcut when the inside is linear",
+        "fold": null,
+        "paragraphs": [
+          "In the substitution from before, when the inside is a linear expression $ax+b$, you can integrate even without its derivative multiplied alongside: let $u=ax+b$, so $dx=\\frac{1}{a}du$. The result takes the following form. $F$ is an antiderivative of $f$, and $a\\ne0$."
+        ],
+        "formulas": [
+          "\\int f(ax+b)\\,dx=\\frac{1}{a}F(ax+b)+C"
+        ],
+        "after": [
+          "For example, $\\int(3x-2)^4\\,dx=\\frac{1}{3}\\times\\frac{(3x-2)^5}{5}+C=\\frac{(3x-2)^5}{15}+C$, $\\int e^{2x+1}\\,dx=\\frac{1}{2}e^{2x+1}+C$, and $\\int\\cos3x\\,dx=\\frac{1}{3}\\sin3x+C$.",
+          "Common mistake: forgetting the $\\frac{1}{a}$. If you write $\\int\\cos3x\\,dx=\\sin3x+C$, differentiating gives $3\\cos3x$, three times the original. When the inside is not linear (as in $\\cos x^2$), this form cannot be used."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Substitutions that set x equal to an expression in another letter",
+        "fold": "advanced",
+        "paragraphs": [
+          "In the opposite direction from before, there are also substitutions that set $x$ equal to an expression in a new letter, $x=g(t)$. Assume $g(t)$ is differentiable with $g'(t)$ continuous, and $f(x)$ is continuous on the range of values taken by $g(t)$; with $dx=g'(t)\\,dt$, $a=g(\\alpha)$, and $b=g(\\beta)$, we rewrite the integral as follows."
+        ],
+        "formulas": [
+          "\\int_a^bf(x)\\,dx=\\int_\\alpha^\\beta f(g(t))\\,g'(t)\\,dt"
+        ],
+        "after": [
+          "For example, $\\int_0^1\\sqrt{1-x^2}\\,dx$ is $\\frac{1}{4}$ of the area of a circle of radius 1. Let $x=\\sin\\theta$; then $dx=\\cos\\theta\\,d\\theta$, and as $x$ goes from $0$ to $1$, $\\theta$ goes from $0$ to $\\frac{\\pi}{2}$. In this range $\\cos\\theta\\ge0$, so $\\sqrt{1-\\sin^2\\theta}=\\cos\\theta$, and $\\int_0^{\\frac{\\pi}{2}}\\cos^2\\theta\\,d\\theta=\\int_0^{\\frac{\\pi}{2}}\\frac{1+\\cos2\\theta}{2}\\,d\\theta=\\frac{\\pi}{4}$, which matches $\\frac{1}{4}$ of the circle's area $\\pi\\times1^2$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\int_0^2(2x-1)(x^2-x+3)^3\\,dx$.",
+        "steps": [
+          "Let $u=x^2-x+3$; then $du=(2x-1)\\,dx$.",
+          "When $x=0$, $u=3$; when $x=2$, $u=4-2+3=5$.",
+          "$\\int_3^5u^3\\,du=\\left[\\frac{u^4}{4}\\right]_3^5=\\frac{625-81}{4}=\\frac{544}{4}=136$."
+        ],
+        "answer": "$136$"
+      },
+      {
+        "prompt": "Find $\\int_1^e\\frac{\\log x}{x}\\,dx$.",
+        "steps": [
+          "Let $u=\\log x$; then $du=\\frac{1}{x}\\,dx$.",
+          "When $x=1$, $u=0$; when $x=e$, $u=1$.",
+          "$\\int_0^1u\\,du=\\left[\\frac{u^2}{2}\\right]_0^1=\\frac{1}{2}$."
+        ],
+        "answer": "$\\frac{1}{2}$ (0.5)"
+      },
+      {
+        "prompt": "Find $\\int_0^{\\frac{\\pi}{3}}\\tan x\\,dx$.",
+        "steps": [
+          "$\\tan x=\\frac{\\sin x}{\\cos x}$; let $u=\\cos x$, so $du=-\\sin x\\,dx$.",
+          "When $x=0$, $u=1$; when $x=\\frac{\\pi}{3}$, $u=\\frac{1}{2}$.",
+          "$\\int_1^{\\frac{1}{2}}\\left(-\\frac{1}{u}\\right)du=\\int_{\\frac{1}{2}}^1\\frac{1}{u}\\,du=\\Big[\\log u\\Big]_{\\frac{1}{2}}^1=0-\\log\\frac{1}{2}=\\log2$."
+        ],
+        "answer": "$\\log2$ (about 0.693)"
+      }
+    ],
+    "summary": [
+      "For $\\int f(g(x))\\,g'(x)\\,dx$, substitute $u=g(x)$ and $du=g'(x)\\,dx$ to get $\\int f(u)\\,du$. If the derivative of the inside is off by a constant factor, divide by that number to adjust.",
+      "For definite integrals, also change the limits to the values of $u$, from $g(a)$ to $g(b)$, and do not go back to $x$. Even if the limits come out in reverse order, you can compute as is.",
+      "If the numerator is the derivative of the denominator, $\\int\\frac{f'(x)}{f(x)}\\,dx=\\log|f(x)|+C$ ($\\log$ is the natural logarithm, the same as $\\ln$); this holds on any interval where $f(x)\\neq0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integral/by-parts": {
+    "hook": {
+      "title": "Can you work out the integral of the product x sin x from the product rule?",
+      "lead": [
+        "Substitution worked when the integrand had \"the derivative of the inside\" multiplied in. But in $\\int x\\sin x\\,dx$, there is no such pairing to be found. Integrating $x$ and $\\sin x$ separately and multiplying does not give the right answer either.",
+        "What we use instead is integration by parts, which reads the product rule $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$ backward. You differentiate one factor and integrate the other, replacing the integral with one that is easier to compute."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Reading the product rule backward",
+        "paragraphs": [
+          "By the product rule, $(x\\cos x)'=1\\times\\cos x+x\\times(-\\sin x)=\\cos x-x\\sin x$. Rearranging, we can write $x\\sin x=\\cos x-(x\\cos x)'$.",
+          "Integrating both sides gives $\\int x\\sin x\\,dx=\\int\\cos x\\,dx-x\\cos x=\\sin x-x\\cos x+C$. Differentiating gives $\\cos x-(\\cos x-x\\sin x)=x\\sin x$, so we do get back the original.",
+          "Take out \"the term where only one factor is differentiated\" from the product rule, and the integral of a product turns into a different integral: that is the idea of integration by parts."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $(x^2\\cos x)'$?",
+          "choices": [
+            "$2x\\cos x-x^2\\sin x$",
+            "$-2x\\sin x$",
+            "$2x\\cos x+x^2\\sin x$"
+          ],
+          "answer": "$2x\\cos x-x^2\\sin x$",
+          "why": "By the product rule, $(x^2)'\\cos x+x^2(\\cos x)'=2x\\cos x+x^2\\times(-\\sin x)$. $-2x\\sin x$ is the mistake of multiplying the two derivatives."
+        }
+      },
+      {
+        "heading": "The formula: differentiate one factor, integrate the other",
+        "paragraphs": [
+          "In general, $\\int f(x)g'(x)\\,dx=f(x)g(x)-\\int f'(x)g(x)\\,dx$. This is called the integration by parts formula. $f$ is the factor you differentiate, and $g'$ is the factor you integrate ($g$ is its antiderivative).",
+          "For $\\int x\\sin x\\,dx$ from before, take $f=x$ and $g'=\\sin x$; then $g=-\\cos x$, and the integral is $-x\\cos x-\\int1\\times(-\\cos x)\\,dx=-x\\cos x+\\sin x+C$.",
+          "The trick to choosing is to take as $f$ something that gets simpler when differentiated (a polynomial drops in degree), and as $g'$ something easy to integrate (an exponential function, $\\sin x$, $\\cos x$, and so on). For example, for $\\int(2x+1)e^{-x}\\,dx$, take $f=2x+1$ and $g'=e^{-x}$; then $g=-e^{-x}$, and the integral is $-(2x+1)e^{-x}+\\int2e^{-x}\\,dx=-(2x+3)e^{-x}+C$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When integrating $\\int(x+2)\\sin x\\,dx$ by parts, which should you choose as $f$, the factor to differentiate?",
+          "choices": [
+            "$\\sin x$",
+            "$x+2$",
+            "Either one works the same"
+          ],
+          "answer": "$x+2$",
+          "why": "$x+2$ becomes the simpler 1 when differentiated, and $\\sin x$ integrates to $-\\cos x$, which is no harder. If you choose the other way, you integrate $x+2$ and its degree goes up."
+        }
+      },
+      {
+        "heading": "If the degree is high, repeat",
+        "paragraphs": [
+          "For $\\int x^2\\cos x\\,dx$, take $f=x^2$ and $g'=\\cos x$ to get $x^2\\sin x-\\int2x\\sin x\\,dx$. Integrating the remaining $\\int2x\\sin x\\,dx$ by parts as well gives $2(-x\\cos x+\\sin x)$.",
+          "Putting it together, $\\int x^2\\cos x\\,dx=x^2\\sin x+2x\\cos x-2\\sin x+C$. Each round of integration by parts lowers the degree of the polynomial by 1, so if $x^n$ is multiplied in, the integration finishes in $n$ rounds. The same goes for exponential functions: in $\\int(x^2+x)e^{-x}\\,dx$, the first round gives $-(x^2+x)e^{-x}+\\int(2x+1)e^{-x}\\,dx$, and the rest is the integral we computed earlier, so the result is $-(x^2+3x+3)e^{-x}+C$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $\\int x^3\\sin x\\,dx$, with the polynomial as the factor to differentiate, how many rounds of integration by parts does it take until the remaining integral contains only $\\sin x$ or $\\cos x$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Each round lowers the degree, $x^3\\to3x^2\\to6x\\to6$, so after 3 rounds the polynomial is a constant, and what is left is a basic integral."
+        }
+      },
+      {
+        "heading": "When log appears, make log the factor to differentiate",
+        "paragraphs": [
+          "In $\\int(2x+1)\\log x\\,dx$ ($x>0$; $\\log$ is the natural logarithm, the same as $\\ln$), the antiderivative of $\\log x$ is not immediately clear, but its derivative is the simple $\\frac{1}{x}$. So take $f=\\log x$ and $g'=2x+1$, and choose the antiderivative $g=x^2+x$.",
+          "The integral is $(x^2+x)\\log x-\\int(x^2+x)\\times\\frac{1}{x}\\,dx=(x^2+x)\\log x-\\int(x+1)\\,dx=(x^2+x)\\log x-\\frac{x^2}{2}-x+C$. The $\\frac{1}{x}$ cancels with the polynomial, leaving an integral of a polynomial.",
+          "The integral of $\\log x$ alone can be handled the same way by viewing it as $\\log x=1\\times\\log x$. Take $f=\\log x$ and $g'=1$; then $g=x$, and the remaining integrand becomes the simple $f'(x)g(x)=\\frac{1}{x}\\times x=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When integrating $\\int(3x^2+1)\\log x\\,dx$ by parts, which should you choose as $f$, the factor to differentiate?",
+          "choices": [
+            "$\\log x$",
+            "$3x^2+1$",
+            "$(3x^2+1)\\log x$"
+          ],
+          "answer": "$\\log x$",
+          "why": "$\\log x$ differentiates to $\\frac{1}{x}$, which cancels with $x^3+x$, the integral of $3x^2+1$. If you take $3x^2+1$ as $f$, you have to integrate $\\log x$, and you get nowhere."
+        }
+      },
+      {
+        "heading": "Integrals that return to their original form after two rounds",
+        "paragraphs": [
+          "Let $I=\\int e^x\\sin x\\,dx$. Taking $f=\\sin x$ and $g'=e^x$ gives $I=e^x\\sin x-\\int e^x\\cos x\\,dx$. For the rest, taking $f=\\cos x$ and $g'=e^x$ gives $\\int e^x\\cos x\\,dx=e^x\\cos x+\\int e^x\\sin x\\,dx=e^x\\cos x+I$.",
+          "Combining them, $I=e^x\\sin x-e^x\\cos x-I$: the original $I$ has come back on the right side. Solving this as an equation in $I$, $2I=e^x(\\sin x-\\cos x)$, so $I=\\frac{1}{2}e^x(\\sin x-\\cos x)+C$. The constant of integration is added once at the end."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For some integral $I$, the relation $I=A-I$ holds ($A$ is some expression). Which is $I$?",
+          "choices": [
+            "$2A$",
+            "$\\frac{A}{2}$",
+            "$\\frac{3A}{2}$"
+          ],
+          "answer": "$\\frac{A}{2}$",
+          "why": "Collecting $I$ on the left side gives $2I=A$, so $I=\\frac{A}{2}$ (for an indefinite integral, add $C$ at the end)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The integration by parts formula",
+        "fold": null,
+        "paragraphs": [
+          "\"Reading the product rule backward\" from before is, precisely, the following formula. Assume $f(x)$ and $g(x)$ are differentiable with $f'(x)$ and $g'(x)$ continuous."
+        ],
+        "formulas": [
+          "\\int f(x)g'(x)\\,dx=f(x)g(x)-\\int f'(x)g(x)\\,dx"
+        ],
+        "after": [
+          "Derivation: Integrating both sides of the product rule $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$ gives $f(x)g(x)=\\int f'(x)g(x)\\,dx+\\int f(x)g'(x)\\,dx$. Moving the first term on the right to the other side gives the formula.",
+          "The important thing is to choose $f$ and $g'$ so that $\\int f'(x)g(x)\\,dx$ on the right is simpler than the left side. Any antiderivative of $g'$ may be chosen as $g$; usually the constant of integration is taken to be 0 (choose one that is easy to compute with, like $x^2+x$ from before).",
+          "Common mistake: The sign on the right side is a minus. If you write $\\int x\\sin x\\,dx$ as $-x\\cos x-\\sin x+C$, differentiating gives $-\\cos x+x\\sin x-\\cos x$, not the original. The correct answer is $-x\\cos x+\\sin x+C$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Integration by parts for definite integrals",
+        "fold": null,
+        "paragraphs": [
+          "For definite integrals, substitute the upper and lower limits into the $f(x)g(x)$ part as well."
+        ],
+        "formulas": [
+          "\\int_a^bf(x)g'(x)\\,dx=\\Big[f(x)g(x)\\Big]_a^b-\\int_a^bf'(x)g(x)\\,dx"
+        ],
+        "after": [
+          "You get the same result if you first find the indefinite integral and then substitute the upper and lower limits all at once at the end. When there are many terms, this approach means fewer substitutions and is easier to check.",
+          "Common mistake: Do not forget to subtract the value at the lower limit in $\\Big[f(x)g(x)\\Big]_a^b$. $\\int_{\\frac{\\pi}{2}}^{\\pi}x\\sin x\\,dx=\\Big[-x\\cos x+\\sin x\\Big]_{\\frac{\\pi}{2}}^{\\pi}=(\\pi+0)-(0+1)=\\pi-1$; if you forget to subtract the lower-limit value 1, you get $\\pi$."
+        ]
+      },
+      {
+        "heading": "Choosing which factor to differentiate and which to integrate",
+        "fold": null,
+        "paragraphs": [
+          "The tips for choosing from before can be summarized as follows. Let $P(x)$ be a polynomial."
+        ],
+        "formulas": [
+          "\\int P(x)e^x\\,dx,\\ \\int P(x)\\sin x\\,dx,\\ \\int P(x)\\cos x\\,dx:\\quad f=P(x)",
+          "\\int P(x)\\log x\\,dx:\\quad f=\\log x,\\qquad \\int\\log x\\,dx:\\quad f=\\log x,\\ g'=1"
+        ],
+        "after": [
+          "For a product of a polynomial with $e^x$, $\\sin x$, or $\\cos x$, differentiate the polynomial to lower its degree. This uses the fact that $e^x$ stays $e^x$ when integrated, and $\\sin x$ and $\\cos x$ just turn into each other with a sign change, so they never get harder no matter how many times you integrate. For a product involving $\\log x$, use the fact that differentiating $\\log x$ gives $\\frac{1}{x}$, which cancels with the polynomial.",
+          "For $\\log x$ alone, view it as $\\log x=1\\times\\log x$ and take $f=\\log x$, $g'=1$, $g=x$.",
+          "Common mistake: If you choose the other way around, the integral on the right gets harder instead. In $\\int x\\sin x\\,dx$, taking $f=\\sin x$ and $g'=x$ gives $\\frac{x^2}{2}\\sin x-\\int\\frac{x^2}{2}\\cos x\\,dx$, and the degree goes up."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Repeated integration by parts",
+        "fold": null,
+        "paragraphs": [
+          "As with $x^2\\cos x$ from before, if the polynomial has degree $n$, repeating integration by parts $n$ times turns the polynomial into a constant, leaving only a basic integral. When the original integral reappears after two rounds, as with $e^x\\sin x$, treat it as an unknown and solve the equation."
+        ],
+        "formulas": [
+          "\\int e^x\\sin x\\,dx=\\frac{1}{2}e^x(\\sin x-\\cos x)+C,\\qquad \\int e^x\\cos x\\,dx=\\frac{1}{2}e^x(\\sin x+\\cos x)+C"
+        ],
+        "after": [
+          "The second formula is derived the same way. Both can be checked by differentiating the right side and getting back the integrand. For example, $\\left\\{\\frac{1}{2}e^x(\\sin x+\\cos x)\\right\\}'=\\frac{1}{2}e^x(\\sin x+\\cos x)+\\frac{1}{2}e^x(\\cos x-\\sin x)=e^x\\cos x$.",
+          "Common mistake: In the second round, use the same factor as $g'$ as in the first round (here, $e^x$). If you swap $f$ and $g'$ in the second round, you just retrace the first round backward and end up with $I=I$, which says nothing."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definite integrals of powers of sin and a recurrence relation",
+        "fold": "advanced",
+        "paragraphs": [
+          "Repeated integration by parts also works for integrals involving a variable $n$. Let $I_n=\\int_0^{\\frac{\\pi}{2}}\\sin^nx\\,dx$ ($n$ an integer greater than or equal to 0); then for $n\\ge2$, the following recurrence relation holds."
+        ],
+        "formulas": [
+          "I_n=\\frac{n-1}{n}I_{n-2}\\qquad(n\\ge2),\\qquad I_0=\\frac{\\pi}{2},\\quad I_1=1"
+        ],
+        "after": [
+          "Derivation: Write $\\sin^nx=\\sin^{n-1}x\\times\\sin x$ and integrate by parts with $f=\\sin^{n-1}x$, $g'=\\sin x$. The boundary term is $0$, and $I_n=(n-1)\\int_0^{\\frac{\\pi}{2}}\\sin^{n-2}x\\cos^2x\\,dx=(n-1)(I_{n-2}-I_n)$, so solving for $I_n$ gives the recurrence relation.",
+          "For example, $I_2=\\frac{1}{2}\\times\\frac{\\pi}{2}=\\frac{\\pi}{4}$, $I_3=\\frac{2}{3}\\times1=\\frac{2}{3}$, and $I_4=\\frac{3}{4}\\times\\frac{\\pi}{4}=\\frac{3\\pi}{16}$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\int_0^\\pi x^2\\sin x\\,dx$.",
+        "steps": [
+          "Take $f=x^2$ and $g'=\\sin x$; then $g=-\\cos x$, and $\\int x^2\\sin x\\,dx=-x^2\\cos x+\\int2x\\cos x\\,dx$.",
+          "For the rest, take $f=2x$ and $g'=\\cos x$: $\\int2x\\cos x\\,dx=2x\\sin x-\\int2\\sin x\\,dx=2x\\sin x+2\\cos x$.",
+          "The indefinite integral is $-x^2\\cos x+2x\\sin x+2\\cos x$. At the upper limit $\\pi$ it is $\\pi^2+0-2$, and at the lower limit 0 it is $0+0+2$.",
+          "The difference is $\\pi^2-2-2=\\pi^2-4$."
+        ],
+        "answer": "$\\pi^2-4$ (about 5.870)"
+      },
+      {
+        "prompt": "Find $\\int_1^e(3x^2+2x)\\log x\\,dx$.",
+        "steps": [
+          "Take $f=\\log x$ and $g'=3x^2+2x$; then $g=x^3+x^2$.",
+          "$\\int(3x^2+2x)\\log x\\,dx=(x^3+x^2)\\log x-\\int(x^2+x)\\,dx=(x^3+x^2)\\log x-\\frac{x^3}{3}-\\frac{x^2}{2}$.",
+          "Upper limit: since $\\log e=1$, the value is $e^3+e^2-\\frac{e^3}{3}-\\frac{e^2}{2}=\\frac{2e^3}{3}+\\frac{e^2}{2}$. Lower limit: since $\\log1=0$, the value is $-\\frac{1}{3}-\\frac{1}{2}=-\\frac{5}{6}$.",
+          "The difference is $\\frac{2e^3}{3}+\\frac{e^2}{2}+\\frac{5}{6}$."
+        ],
+        "answer": "$\\frac{2e^3}{3}+\\frac{e^2}{2}+\\frac{5}{6}$ (about 17.918)"
+      },
+      {
+        "prompt": "Find $\\int_0^{\\frac{\\pi}{2}}e^x\\cos x\\,dx$.",
+        "steps": [
+          "Let $J=\\int e^x\\cos x\\,dx$. Taking $f=\\cos x$ and $g'=e^x$ gives $J=e^x\\cos x+\\int e^x\\sin x\\,dx$.",
+          "For the rest, taking $f=\\sin x$ and $g'=e^x$ gives $\\int e^x\\sin x\\,dx=e^x\\sin x-J$, so $J=e^x\\cos x+e^x\\sin x-J$, and $J=\\frac{1}{2}e^x(\\sin x+\\cos x)+C$.",
+          "At the upper limit $\\frac{\\pi}{2}$ the value is $\\frac{1}{2}e^{\\frac{\\pi}{2}}(1+0)$, and at the lower limit 0 it is $\\frac{1}{2}e^0(0+1)=\\frac{1}{2}$.",
+          "The difference is $\\frac{e^{\\frac{\\pi}{2}}-1}{2}$."
+        ],
+        "answer": "$\\frac{e^{\\frac{\\pi}{2}}-1}{2}$ (about 1.905)"
+      }
+    ],
+    "summary": [
+      "The integration by parts formula $\\int f(x)g'(x)\\,dx=f(x)g(x)-\\int f'(x)g(x)\\,dx$ comes from integrating the product rule and rearranging.",
+      "For a product of a polynomial with $e^x$, $\\sin x$, or $\\cos x$, differentiate the polynomial; for a product of a polynomial with $\\log x$, differentiate $\\log x$. For $\\log x$ alone, view it as $1\\times\\log x$. If the degree is $n$, repeat $n$ times.",
+      "For definite integrals, also subtract the lower-limit value of $\\Big[f(x)g(x)\\Big]_a^b$. If the original integral reappears after two rounds, solve it as an equation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integral/volume": {
+    "hook": {
+      "title": "Where does the sphere volume 4/3πr³ come from?",
+      "lead": [
+        "The volume of a sphere of radius $r$ is $\\frac{4}{3}\\pi r^3$. In junior high you used it as a formula, but you never checked by calculation why the factor is $\\frac{4}{3}$.",
+        "If you slice a sphere into thin slabs, each slab is almost a cylinder. Add up the cylinder volumes and make the slabs infinitely thin, and you get a definite integral. Integrating cross-sectional area gives volume, and integrating short line segments gives the length of a curve."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Slice thin and add up the cross-sectional areas",
+        "paragraphs": [
+          "Let $S(x)$ be the cross-sectional area when a solid is cut by a plane perpendicular to the $x$-axis. The volume of the thin slab from $x$ to $x+\\Delta x$ is about $S(x)\\Delta x$. The volume is the limit of adding up the slabs as their thickness becomes infinitely thin, which can be written $V=\\int_a^bS(x)\\,dx$.",
+          "For example, consider a square pyramid whose base is a square with side $s$ and whose height is $h$. Put the apex at the origin and take the $x$-axis in the direction of the height. Cutting at distance $x$ from the apex gives a square cross section with side $\\frac{sx}{h}$, so $S(x)=\\frac{s^2x^2}{h^2}$.",
+          "$V=\\int_0^h\\frac{s^2x^2}{h^2}\\,dx=\\frac{s^2}{h^2}\\times\\frac{h^3}{3}=\\frac{1}{3}s^2h$. The $\\frac{1}{3}$ in the formula \"volume of a pyramid = base area × height ÷ 3\" came out of the integral of $x^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a solid is cut by planes perpendicular to the $x$-axis over the range $0\\le x\\le3$, the cross-sectional area is always $S(x)=2x$. What is the volume of this solid?",
+          "choices": null,
+          "answer": "9",
+          "why": "$V=\\int_0^32x\\,dx=\\Big[x^2\\Big]_0^3=9$. Even without knowing the shape of the cross sections, you can find the volume as long as you know the cross-sectional area."
+        }
+      },
+      {
+        "heading": "Rotating about the x-axis",
+        "paragraphs": [
+          "The solid obtained by rotating the region between the curve $y=f(x)$ ($a\\le x\\le b$) and the $x$-axis one full turn about the $x$-axis is called a solid of revolution. Even when a problem says \"the solid formed by rotating the curve about the $x$-axis,\" it means rotating this region. The cross section at position $x$ is a circle of radius $|f(x)|$, so the cross-sectional area is $\\pi\\{f(x)\\}^2$, and $V=\\pi\\int_a^b\\{f(x)\\}^2\\,dx$.",
+          "A sphere of radius $r$ is obtained by rotating the semicircle $y=\\sqrt{r^2-x^2}$ ($-r\\le x\\le r$). The cross-sectional area is $\\pi(r^2-x^2)$, so $V=\\pi\\int_{-r}^r(r^2-x^2)\\,dx=\\pi\\Big[r^2x-\\frac{x^3}{3}\\Big]_{-r}^r=\\pi\\left(2r^3-\\frac{2r^3}{3}\\right)=\\frac{4}{3}\\pi r^3$.",
+          "In this demo, the solid of revolution is approximated by disks (thin cylinders) of equal thickness. As you increase the number of disks, the sum of their volumes approaches the exact volume."
+        ],
+        "demo": {
+          "id": "integral/volume:disks"
+        },
+        "quick": {
+          "q": "Which is the volume of the solid obtained by rotating the region between the line $y=2$ ($0\\le x\\le3$) and the $x$-axis one full turn about the $x$-axis?",
+          "choices": [
+            "$36\\pi$",
+            "$12\\pi$",
+            "$6\\pi$"
+          ],
+          "answer": "$12\\pi$",
+          "why": "$\\pi\\int_0^32^2\\,dx=12\\pi$, which matches the volume of a cylinder with radius 2 and height 3, $\\pi\\times2^2\\times3$. $6\\pi$ is the value if you forget to square the radius, and $36\\pi$ is the value if you multiply the radius by the length and then square."
+        }
+      },
+      {
+        "heading": "Solids of revolution with a hole",
+        "paragraphs": [
+          "If you rotate the region between two curves $y=f(x)$ and $y=g(x)$ ($0\\le g(x)\\le f(x)$) about the $x$-axis, the cross section is a ring (a washer shape) with outer radius $f(x)$ and inner radius $g(x)$. Its area is the large circle minus the small circle: $\\pi\\{f(x)\\}^2-\\pi\\{g(x)\\}^2$.",
+          "For example, rotating the region between the lines $y=3$ and $y=1$ ($0\\le x\\le2$) gives a cylinder of radius 3 with a cylinder of radius 1 hollowed out, and $V=\\pi\\int_0^2(3^2-1^2)\\,dx=16\\pi$.",
+          "Do not write $\\pi\\int_0^2(3-1)^2\\,dx=8\\pi$. $\\pi\\{f(x)-g(x)\\}^2$ is the area of a solid circle of radius $f(x)-g(x)$ with no hole, which is not the area of the ring. Square each one first, then subtract."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $0\\le g(x)\\le f(x)$, which is the cross-sectional area at position $x$ of the solid obtained by rotating the region between the two curves $y=f(x)$ and $y=g(x)$ about the $x$-axis?",
+          "choices": [
+            "$\\pi\\{f(x)-g(x)\\}^2$",
+            "$\\pi\\{f(x)^2+g(x)^2\\}$",
+            "$\\pi\\{f(x)^2-g(x)^2\\}$"
+          ],
+          "answer": "$\\pi\\{f(x)^2-g(x)^2\\}$",
+          "why": "The cross section is a ring: a circle of radius $f(x)$ with a circle of radius $g(x)$ removed, so the area is $\\pi\\{f(x)\\}^2-\\pi\\{g(x)\\}^2$. The hole is subtracted, not added."
+        }
+      },
+      {
+        "heading": "Rotating about the y-axis",
+        "paragraphs": [
+          "When rotating about the $y$-axis, cut with planes perpendicular to the $y$-axis. If the curve is written as $x=g(y)$, the cross section at height $y$ is a circle of radius $|g(y)|$, so $V=\\pi\\int_c^d\\{g(y)\\}^2\\,dy$. Both the variable of integration and the limits of integration are in terms of $y$.",
+          "For example, rotate the region bounded by the parabola $y=4-x^2$ and the $x$-axis about the $y$-axis. The region is symmetric about the $y$-axis, so the solid is the same as rotating the right half. $y$ ranges from 0 to 4, and $x^2=4-y$.",
+          "$V=\\pi\\int_0^4(4-y)\\,dy=\\pi\\Big[4y-\\frac{y^2}{2}\\Big]_0^4=8\\pi$. What you need is $x^2$, so there is no need to find $x=\\sqrt{4-y}$ and then square it."
+        ],
+        "figures": [
+          {
+            "caption": "The region bounded by the parabola $y=4-x^2$ and the $x$-axis (shaded). When it is rotated about the $y$-axis, the cross section at height $y$ is a circle of radius $\\sqrt{4-y}$, with area $\\pi(4-y)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -1,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "4 - x^2",
+                  "label": "y = 4 − x²",
+                  "labelAt": 2.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 4,
+                  "label": "(0, 4)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -2,
+                  "y": 0,
+                  "label": "(−2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "abs((x + 2)*(x - 2)) + (x + 2)*(x - 2) + abs(y*(y - 4 + x^2)) + y*(y - 4 + x^2)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the volume of the solid obtained by rotating the region bounded by the parabola $y=1-x^2$ and the $x$-axis one full turn about the $y$-axis?",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$",
+            "$\\frac{4\\pi}{3}$"
+          ],
+          "answer": "$\\frac{\\pi}{2}$",
+          "why": "$x^2=1-y$ ($0\\le y\\le1$), so the volume is $\\pi\\int_0^1(1-y)\\,dy=\\pi\\Big[y-\\frac{y^2}{2}\\Big]_0^1=\\frac{\\pi}{2}$."
+        }
+      },
+      {
+        "heading": "Arc length",
+        "paragraphs": [
+          "Divide the curve into small line segments. If $y$ changes by $\\Delta y$ while $x$ advances by $\\Delta x$, the length of the segment is, by the Pythagorean theorem, $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}=\\sqrt{1+\\left(\\frac{\\Delta y}{\\Delta x}\\right)^2}\\,\\Delta x$. Adding them up and letting $\\Delta x\\to0$, the length of the curve is $L=\\int_a^b\\sqrt{1+\\{f'(x)\\}^2}\\,dx$.",
+          "For the line $y=2x$ ($0\\le x\\le3$), $f'(x)=2$, and $L=\\int_0^3\\sqrt{5}\\,dx=3\\sqrt{5}$. This matches the distance between the endpoints $(0,\\,0)$ and $(3,\\,6)$, $\\sqrt{9+36}=3\\sqrt{5}$. When a linear expression remains under the radical, compute it as an integral of a $\\frac{1}{2}$ power, as in $\\int\\sqrt{2x+1}\\,dx=\\frac{1}{3}(2x+1)^{\\frac{3}{2}}+C$ (differentiating gives back $\\sqrt{2x+1}$; this is covered in detail in the lesson \"Integration by Substitution\").",
+          "For the curve $y=\\frac{e^x+e^{-x}}{2}$ ($0\\le x\\le1$), $f'(x)=\\frac{e^x-e^{-x}}{2}$, and $1+\\{f'(x)\\}^2=\\left(\\frac{e^x+e^{-x}}{2}\\right)^2$ becomes a perfect square. $L=\\int_0^1\\frac{e^x+e^{-x}}{2}\\,dx=\\frac{e-e^{-1}}{2}$ (about 1.175). This curve is called a catenary; it is the shape a rope makes when you hold both ends and let it hang."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the length of the part of the line $y=\\frac{3}{4}x$ with $0\\le x\\le4$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$\\sqrt{1+\\frac{9}{16}}=\\frac{5}{4}$, so $L=\\int_0^4\\frac{5}{4}\\,dx=5$. This also matches the distance between the endpoints $(0,\\,0)$ and $(4,\\,3)$."
+        }
+      },
+      {
+        "heading": "Parametric curves and distance traveled",
+        "paragraphs": [
+          "When a point is at $(x(t),\\,y(t))$ at time $t$, its movement during $\\Delta t$ is about $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$. Adding these up, the length of the curve is $L=\\int_\\alpha^\\beta\\sqrt{\\{x'(t)\\}^2+\\{y'(t)\\}^2}\\,dt$. The expression under the radical is the square of the magnitude of the velocity (the speed), so this means \"integrating speed over time gives distance traveled.\"",
+          "For the circle of radius $r$, $x=r\\cos t$, $y=r\\sin t$ ($0\\le t\\le2\\pi$), $\\{x'(t)\\}^2+\\{y'(t)\\}^2=r^2\\sin^2t+r^2\\cos^2t=r^2$. $L=\\int_0^{2\\pi}r\\,dt=2\\pi r$, which is the formula for the circumference of a circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the length of the curve given by $x=3\\cos t$, $y=3\\sin t$ ($0\\le t\\le\\pi$)?",
+          "choices": [
+            "$6\\pi$",
+            "$3\\pi$",
+            "$9\\pi$"
+          ],
+          "answer": "$3\\pi$",
+          "why": "The speed is always 3, so the length is $\\int_0^\\pi3\\,dt=3\\pi$. It is the length of a semicircle of radius 3."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Cross-sectional area and volume",
+        "fold": null,
+        "paragraphs": [
+          "\"Slice thin and add up the cross-sectional areas\" from before is, precisely, as follows. Let $S(x)$ be the cross-sectional area of a solid cut by a plane perpendicular to the $x$-axis, and assume $S(x)$ is continuous on $a\\le x\\le b$."
+        ],
+        "formulas": [
+          "V=\\int_a^bS(x)\\,dx"
+        ],
+        "after": [
+          "Derivation: Let $V(x)$ be the volume of the part from $a$ to $x$. The volume of the part from $x$ to $x+h$ is nearly $S(x)h$ when $h$ is small, so $\\frac{V(x+h)-V(x)}{h}\\to S(x)$. Hence $V'(x)=S(x)$, and since $V(a)=0$, $V(b)=\\int_a^bS(x)\\,dx$.",
+          "Common mistake: What you integrate is the area of the cross section, not the length of one side of it. For the square pyramid from before, integrating the side length $\\frac{sx}{h}$ as is gives $\\frac{sh}{2}$ (the area of a triangle), not the volume."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solids of revolution about the x-axis",
+        "fold": null,
+        "paragraphs": [
+          "The cross sections of the solid of revolution and the ring from before give the following formulas. Assume $f(x)$ and $g(x)$ are continuous on $a\\le x\\le b$."
+        ],
+        "formulas": [
+          "V=\\pi\\int_a^b\\{f(x)\\}^2\\,dx",
+          "V=\\pi\\int_a^b\\left[\\{f(x)\\}^2-\\{g(x)\\}^2\\right]dx\\qquad(0\\le g(x)\\le f(x))"
+        ],
+        "after": [
+          "The first formula can be used as is even if $f(x)$ is negative on part of the interval. This is because the cross section is a circle of radius $|f(x)|$, and $|f(x)|^2=\\{f(x)\\}^2$.",
+          "The second formula is for when the region between the two curves lies on one side of the $x$-axis. When rotating a region that straddles the $x$-axis, fold the lower part onto the upper part across the $x$-axis, and rethink the problem with the outer curve as $f$ and the inner curve as $g$.",
+          "Common mistake: forgetting $\\pi$, and integrating first and then squaring, as in $\\left\\{\\int_a^bf(x)\\,dx\\right\\}^2$. What you square is the radius of each cross section, before integrating."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solids of revolution about the y-axis",
+        "fold": null,
+        "paragraphs": [
+          "The solid of revolution about the $y$-axis from before is found with the following formula, writing the curve as $x=g(y)$ ($c\\le y\\le d$)."
+        ],
+        "formulas": [
+          "V=\\pi\\int_c^d\\{g(y)\\}^2\\,dy=\\pi\\int_c^dx^2\\,dy"
+        ],
+        "after": [
+          "The procedure: 1) rewrite the curve's equation in the form $x^2=(\\,y$ expression$)$; 2) read the range of $y$, $c\\le y\\le d$, from the figure; 3) integrate with respect to $y$.",
+          "Common mistake: using the range of $x$ as the limits of integration in $\\pi\\int x^2\\,dy$. For $y=4-x^2$ from before, using the $x$ range $0\\le x\\le2$ to write $\\pi\\int_0^2(4-y)\\,dy$ gives $6\\pi$, which does not match the correct $8\\pi$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arc length",
+        "fold": null,
+        "paragraphs": [
+          "Here are the formulas for arc length from before, stated precisely. Assume $f'(x)$, $x'(t)$, and $y'(t)$ are continuous."
+        ],
+        "formulas": [
+          "L=\\int_a^b\\sqrt{1+\\{f'(x)\\}^2}\\,dx",
+          "L=\\int_\\alpha^\\beta\\sqrt{\\{x'(t)\\}^2+\\{y'(t)\\}^2}\\,dt"
+        ],
+        "after": [
+          "The second formula gives the length of the curve when the curve does not pass over the same place twice (the point moves forward as $t$ increases). When it passes over the same place more than once, the second formula gives the distance traveled.",
+          "Not many functions make the expression under the radical a perfect square. Examples where $\\sqrt{1+\\{f'(x)\\}^2}$ simplifies nicely, such as the catenary and curves like the one in the next example, are often used.",
+          "Common mistake: $\\sqrt{1+a^2}$ is not $1+a$. If you write $\\sqrt{1+\\{f'(x)\\}^2}=1+f'(x)$, the length of the line $y=2x$ ($0\\le x\\le3$) comes out as $\\int_0^33\\,dx=9$, longer than the correct $3\\sqrt{5}$ (about 6.71)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Change in position and distance traveled",
+        "fold": null,
+        "paragraphs": [
+          "\"Integrating speed gives distance traveled\" from before holds for a point moving on a number line too. If the velocity is $v(t)$, the change in position and the distance traveled are as follows."
+        ],
+        "formulas": [
+          "x(\\beta)-x(\\alpha)=\\int_\\alpha^\\beta v(t)\\,dt,\\qquad (\\text{distance traveled})=\\int_\\alpha^\\beta|v(t)|\\,dt"
+        ],
+        "after": [
+          "For example, with $v(t)=t-2$ ($0\\le t\\le3$), the change in position is $\\int_0^3(t-2)\\,dt=-\\frac{3}{2}$, and the distance traveled, found by splitting the interval by the sign of $v(t)$, is $2+\\frac{1}{2}=\\frac{5}{2}$. The meaning of signed definite integrals was covered in the lesson \"Definite Integrals.\"",
+          "Common mistake: When the direction changes partway, $\\int v(t)\\,dt$ cancels the going and coming back, so it is smaller than the distance traveled. For distance traveled, use the absolute value."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding volume by stacking cylindrical shells",
+        "fold": "advanced",
+        "paragraphs": [
+          "A solid of revolution about the $y$-axis can also be found, instead of cutting at each $y$, by stacking thin cylindrical shells centered on the $y$-axis (like the layers of a Baumkuchen cake). When $f(x)\\ge0$ and $0\\le a<b$, the volume of the solid obtained by rotating the region between the curve $y=f(x)$ and the $x$-axis ($a\\le x\\le b$) about the $y$-axis is as follows."
+        ],
+        "formulas": [
+          "V=2\\pi\\int_a^bxf(x)\\,dx"
+        ],
+        "after": [
+          "This is because a shell of radius $x$, thickness $\\Delta x$, and height $f(x)$, cut open, becomes nearly a slab $f(x)$ tall, $2\\pi x$ wide, and $\\Delta x$ thick, with volume about $2\\pi xf(x)\\Delta x$.",
+          "For $y=4-x^2$ from before, $2\\pi\\int_0^2x(4-x^2)\\,dx=2\\pi\\Big[2x^2-\\frac{x^4}{4}\\Big]_0^2=2\\pi\\times4=8\\pi$, which matches the result of cutting at each $y$. For curves that are hard to solve as $x=g(y)$, this method is convenient."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the volume of the solid obtained by rotating the region bounded by the curve $y=\\sin x$ ($0\\le x\\le\\pi$) and the $x$-axis one full turn about the $x$-axis.",
+        "steps": [
+          "$V=\\pi\\int_0^\\pi\\sin^2x\\,dx$.",
+          "By the half-angle formula, rewrite $\\sin^2x=\\frac{1-\\cos2x}{2}$.",
+          "$\\int_0^\\pi\\frac{1-\\cos2x}{2}\\,dx=\\Big[\\frac{x}{2}-\\frac{\\sin2x}{4}\\Big]_0^\\pi=\\frac{\\pi}{2}$.",
+          "$V=\\pi\\times\\frac{\\pi}{2}=\\frac{\\pi^2}{2}$."
+        ],
+        "answer": "$\\frac{\\pi^2}{2}$ (about 4.935)"
+      },
+      {
+        "prompt": "Find the length of the curve $y=\\frac{x^2}{8}-\\log x$ ($1\\le x\\le e$; $\\log$ is the natural logarithm, also written $\\ln$).",
+        "steps": [
+          "$f'(x)=\\frac{x}{4}-\\frac{1}{x}$.",
+          "$1+\\{f'(x)\\}^2=1+\\frac{x^2}{16}-\\frac{1}{2}+\\frac{1}{x^2}=\\frac{x^2}{16}+\\frac{1}{2}+\\frac{1}{x^2}=\\left(\\frac{x}{4}+\\frac{1}{x}\\right)^2$.",
+          "For $x>0$, $\\frac{x}{4}+\\frac{1}{x}>0$, so $\\sqrt{1+\\{f'(x)\\}^2}=\\frac{x}{4}+\\frac{1}{x}$.",
+          "$L=\\int_1^e\\left(\\frac{x}{4}+\\frac{1}{x}\\right)dx=\\Big[\\frac{x^2}{8}+\\log x\\Big]_1^e=\\frac{e^2}{8}+1-\\frac{1}{8}$."
+        ],
+        "answer": "$\\frac{e^2-1}{8}+1$ (about 1.799)"
+      },
+      {
+        "prompt": "Find the volume of the solid obtained by rotating the region bounded by the curve $y=\\log x$, the $y$-axis, the $x$-axis, and the line $y=1$ one full turn about the $y$-axis.",
+        "steps": [
+          "Solving $y=\\log x$ for $x$ gives $x=e^y$. The region is $0\\le x\\le e^y$ for $0\\le y\\le1$.",
+          "$V=\\pi\\int_0^1(e^y)^2\\,dy=\\pi\\int_0^1e^{2y}\\,dy$.",
+          "$\\int_0^1e^{2y}\\,dy=\\Big[\\frac{e^{2y}}{2}\\Big]_0^1=\\frac{e^2-1}{2}$.",
+          "$V=\\frac{\\pi(e^2-1)}{2}$."
+        ],
+        "answer": "$\\frac{\\pi(e^2-1)}{2}$ (about 10.036)"
+      }
+    ],
+    "summary": [
+      "Volume is the definite integral of cross-sectional area, $V=\\int_a^bS(x)\\,dx$. For a solid of revolution about the $x$-axis, $S(x)=\\pi\\{f(x)\\}^2$, and with a hole, $\\pi\\{f(x)^2-g(x)^2\\}$.",
+      "When rotating about the $y$-axis, express $x^2$ in terms of $y$ and compute $V=\\pi\\int_c^dx^2\\,dy$ over the range of $y$.",
+      "Arc length is $\\int_a^b\\sqrt{1+\\{f'(x)\\}^2}\\,dx$, or $\\int_\\alpha^\\beta\\sqrt{\\{x'(t)\\}^2+\\{y'(t)\\}^2}\\,dt$ for a parametric curve; integrating speed gives distance traveled."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

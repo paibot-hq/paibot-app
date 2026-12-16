@@ -1,0 +1,859 @@
+{
+  "matrix/operations": {
+    "hook": {
+      "title": "怎样一次算出两家店按两种价格的销售额？",
+      "lead": [
+        "假设店 A 卖出苹果 3 个、面包 2 个，店 B 卖出苹果 1 个、面包 4 个。如果苹果 100 日元、面包 150 日元，销售额就是店 A $3\\times100+2\\times150=600$ 日元，店 B $1\\times100+4\\times150=700$ 日元。",
+        "有了排列个数的表和排列价格的表，就能把这种“横着乘再相加”的计算合成一个式子。这就是矩阵的乘法。如果把促销价也排进去，2 家店 × 2 种价格的销售额就能一次算出来。这一页我们来整理矩阵的加法、数乘和乘法的规则。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "矩阵是把数排成长方形的表",
+        "paragraphs": [
+          "把数排成长方形、再用括号括起来，就叫作矩阵。横的一排叫作行，竖的一列叫作列，$m$ 行 $n$ 列的矩阵叫作 $m\\times n$ 矩阵。开头的个数表是 $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}$，是行表示店、列表示商品的 $2\\times2$ 矩阵。",
+          "位于从上数第 $i$ 行、从左数第 $j$ 列的数叫作 $(i,\\,j)$ 元素，矩阵 $A$ 的 $(i,\\,j)$ 元素写作 $a_{ij}$。行在前，列在后。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$A=\\begin{pmatrix}4&0&-2\\\\1&5&3\\end{pmatrix}$ 的 $(1,\\,3)$ 元素是多少？",
+          "choices": null,
+          "answer": "-2",
+          "why": "是第 1 行从左数第 3 个数，所以是 $-2$（$A$ 是 $2\\times3$ 矩阵）。"
+        }
+      },
+      {
+        "heading": "加法和数乘，同一位置对应计算",
+        "paragraphs": [
+          "型（行数和列数）相同的两个矩阵，把同一位置的元素相加就得到和。数乘 $kA$ 是把所有元素都乘以 $k$。",
+          "例如把两天的个数表相加，就得到两天合计的表。型不同的矩阵（如 $2\\times2$ 与 $2\\times3$）没有对应的位置，所以不能相加。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}1&0\\\\2&-1\\end{pmatrix}+3\\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}$ 是多少？",
+          "choices": [
+            "$\\begin{pmatrix}1&1\\\\3&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}3&3\\\\9&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&3\\\\5&2\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&3\\\\5&2\\end{pmatrix}$",
+          "why": "先算出 $3\\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}=\\begin{pmatrix}0&3\\\\3&3\\end{pmatrix}$，再把同一位置的元素相加。$(2,\\,2)$ 元素是 $-1+3=2$。"
+        }
+      },
+      {
+        "heading": "矩阵 × 向量是“行与列向量相乘再相加”",
+        "paragraphs": [
+          "把价格竖着排成的 $\\begin{pmatrix}100\\\\150\\end{pmatrix}$ 左乘个数矩阵，得 $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}\\begin{pmatrix}100\\\\150\\end{pmatrix}=\\begin{pmatrix}3\\times100+2\\times150\\\\1\\times100+4\\times150\\end{pmatrix}=\\begin{pmatrix}600\\\\700\\end{pmatrix}$。",
+          "把每一行的数与列向量的数从左往右逐个相乘再相加。这就是行与列向量的内积，结果的第 $i$ 个数正是第 $i$ 家店的销售额。只有矩阵的列数与向量的坐标个数相等时，才能计算。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}3&1\\\\0&2\\end{pmatrix}\\begin{pmatrix}2\\\\-1\\end{pmatrix}$ 是多少？",
+          "choices": [
+            "$\\begin{pmatrix}6\\\\-2\\end{pmatrix}$",
+            "$\\begin{pmatrix}5\\\\-2\\end{pmatrix}$",
+            "$\\begin{pmatrix}7\\\\-1\\end{pmatrix}$",
+            "$\\begin{pmatrix}6\\\\-1\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}5\\\\-2\\end{pmatrix}$",
+          "why": "第 1 行是 $3\\times2+1\\times(-1)=5$，第 2 行是 $0\\times2+2\\times(-1)=-2$。"
+        }
+      },
+      {
+        "heading": "矩阵 × 矩阵：把列向量横着排起来一次算",
+        "paragraphs": [
+          "把促销价（苹果 80 日元、面包 120 日元）也排成第 2 列，用 $B=\\begin{pmatrix}100&80\\\\150&120\\end{pmatrix}$，则 $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}B=\\begin{pmatrix}600&480\\\\700&560\\end{pmatrix}$，两种销售额一次就算出来了。",
+          "一般地，积 $AB$ 的 $(i,\\,j)$ 元素，是把 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列从左往右（从上往下）依次相乘再相加得到的数。点击这个图中的格子，确认它是由哪一行和哪一列算出来的。"
+        ],
+        "demo": {
+          "id": "ai-ds:linalg/matrices:shape-checker"
+        },
+        "quick": {
+          "q": "$A=\\begin{pmatrix}1&3\\\\2&-1\\end{pmatrix}$、$B=\\begin{pmatrix}4&0\\\\1&2\\end{pmatrix}$ 时，$AB$ 的 $(1,\\,2)$ 元素是多少？",
+          "choices": null,
+          "answer": "6",
+          "why": "由 $A$ 的第 1 行 $(1,\\,3)$ 和 $B$ 的第 2 列 $(0,\\,2)$，得 $1\\times0+3\\times2=6$。"
+        }
+      },
+      {
+        "heading": "型不匹配就不能乘，顺序也不能交换",
+        "paragraphs": [
+          "只有像 $A$ 是 $m\\times k$、$B$ 是 $k\\times n$ 这样，$A$ 的列数等于 $B$ 的行数时，才能计算 $AB$，结果是 $m\\times n$ 矩阵。可以记成：内侧的 $k$ 对齐后消去，留下外侧的 $m$ 和 $n$。",
+          "与数的乘法不同，$AB$ 和 $BA$ 一般不相等。有时型不同，根本只能算出其中一个；即使是方阵之间，值通常也不同（例题 2）。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$A$ 是 $2\\times3$ 矩阵、$B$ 是 $3\\times2$ 矩阵时，$AB$ 和 $BA$ 的型是？",
+          "choices": [
+            "都是 $2\\times2$",
+            "$AB$ 是 $2\\times2$，$BA$ 是 $3\\times3$",
+            "$AB$ 是 $3\\times3$，$BA$ 是 $2\\times2$",
+            "$BA$ 不能计算"
+          ],
+          "answer": "$AB$ 是 $2\\times2$，$BA$ 是 $3\\times3$",
+          "why": "$(2\\times3)(3\\times2)$ 留下外侧，得 $2\\times2$；$(3\\times2)(2\\times3)$ 得 $3\\times3$。两者内侧都对齐，所以都能计算。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "矩阵的定义与记号",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把数排成长方形的表”，准确地说是下面的东西。把 $mn$ 个数 $a_{ij}$（$1\\le i\\le m$，$1\\le j\\le n$）排成 $m$ 行 $n$ 列，叫作 $m\\times n$ 矩阵，写作 $A=(a_{ij})$。$a_{ij}$ 叫作 $(i,\\,j)$ 元素。"
+        ],
+        "formulas": [
+          "A=\\begin{pmatrix}a_{11}&a_{12}&\\cdots&a_{1n}\\\\ a_{21}&a_{22}&\\cdots&a_{2n}\\\\ \\vdots&\\vdots&&\\vdots\\\\ a_{m1}&a_{m2}&\\cdots&a_{mn}\\end{pmatrix}"
+        ],
+        "after": [
+          "$m=n$ 的矩阵叫作 $n$ 阶方阵，$m\\times1$ 矩阵叫作列向量，$1\\times n$ 矩阵叫作行向量。两个矩阵型相同、所有元素都相等时，称它们相等。",
+          "所有元素都是 0 的矩阵叫作零矩阵 $O$，对角线上（$a_{11},\\,a_{22},\\,\\dots$）全是 1、其余是 0 的方阵叫作单位矩阵 $I$（也有教科书写作 $E$）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "和、差、数乘",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“同一位置对应计算”，准确地说是下面的定义。$A=(a_{ij})$、$B=(b_{ij})$ 型相同，$k$ 为实数时，"
+        ],
+        "formulas": [
+          "(A\\pm B)_{ij}=a_{ij}\\pm b_{ij},\\qquad (kA)_{ij}=k\\,a_{ij}"
+        ],
+        "after": [
+          "与数相同的运算律成立：$A+B=B+A$，$(A+B)+C=A+(B+C)$，$A+O=A$，$k(A+B)=kA+kB$，$(k+l)A=kA+lA$。",
+          "易错点：负元素的减法。如果 $A$ 的 $(1,\\,1)$ 元素是 $-1$，$B$ 的 $(1,\\,1)$ 元素是 $-3$，那么 $2A-B$ 的 $(1,\\,1)$ 元素是 $2\\times(-1)-(-3)=-2+3=1$，不是 $-5$。先写出 $2A$ 再相减比较稳妥。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "矩阵的乘法",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“行与列相乘再相加”，准确地说是下面的定义。只有当 $A$ 是 $m\\times k$ 矩阵、$B$ 是 $k\\times n$ 矩阵时（$A$ 的列数等于 $B$ 的行数时），才把积 $AB$ 定义为 $m\\times n$ 矩阵。"
+        ],
+        "formulas": [
+          "(AB)_{ij}=\\sum_{l=1}^{k}a_{il}b_{lj}=a_{i1}b_{1j}+a_{i2}b_{2j}+\\cdots+a_{ik}b_{kj}"
+        ],
+        "after": [
+          "$(AB)_{ij}$ 是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积。设 $B$ 的列为 $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$，则 $AB$ 的第 $j$ 列是 $A\\mathbf b_j$，可以看成把矩阵 × 向量横着排起来。",
+          "易错点：把同一位置的元素相乘得到的矩阵，不是积 $AB$。$\\begin{pmatrix}1&2\\\\3&1\\end{pmatrix}\\begin{pmatrix}2&0\\\\1&3\\end{pmatrix}$ 按行与列相乘再相加，得 $\\begin{pmatrix}1\\times2+2\\times1&1\\times0+2\\times3\\\\3\\times2+1\\times1&3\\times0+1\\times3\\end{pmatrix}=\\begin{pmatrix}4&6\\\\7&3\\end{pmatrix}$，而不是同一位置相乘得到的 $\\begin{pmatrix}2&0\\\\3&3\\end{pmatrix}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "乘法的运算律",
+        "fold": null,
+        "paragraphs": [
+          "除了前面说的“顺序不能交换”以外，成立与数的乘法很相似的运算律。在型匹配、可以计算时，"
+        ],
+        "formulas": [
+          "(AB)C=A(BC),\\qquad A(B+C)=AB+AC,\\qquad (A+B)C=AC+BC",
+          "(kA)B=k(AB)=A(kB),\\qquad AI=IA=A,\\qquad AO=OA=O"
+        ],
+        "after": [
+          "因为有结合律，$ABC$ 从哪里开始算结果都一样。但是排列顺序 $A,\\,B,\\,C$ 不能改变。",
+          "易错点：交换律 $AB=BA$ 一般不成立。所以 $(A+B)^2=A^2+AB+BA+B^2$，不能合并成 $A^2+2AB+B^2$。",
+          "易错点：即使 $AB=O$，也不一定 $A=O$ 或 $B=O$。例如 $A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ 满足 $A\\neq O$，但 $A^2=AA=O$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "乘法的意义（变换的复合）与转置",
+        "fold": "advanced",
+        "paragraphs": [
+          "先用矩阵 $B$ 乘向量，再乘 $A$，与一次乘上积 $AB$ 相同（$A(B\\mathbf x)=(AB)\\mathbf x$）。乘法之所以用“行与列的内积”来定义，就是为了让这个性质成立。"
+        ],
+        "formulas": [
+          "A(B\\mathbf x)=(AB)\\mathbf x,\\qquad (AB)^{\\top}=B^{\\top}A^{\\top}"
+        ],
+        "after": [
+          "$A^{\\top}$ 是把行和列互换得到的矩阵（转置矩阵），积的转置要把顺序反过来。用 2×2 矩阵来变换平面图形的观点，在“2×2 行列式”一节中学习。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$A=\\begin{pmatrix}1&-2\\\\0&3\\end{pmatrix}$、$B=\\begin{pmatrix}2&-1\\\\-1&4\\end{pmatrix}$ 时，求 $3A-2B$。",
+        "steps": [
+          "$3A=\\begin{pmatrix}3&-6\\\\0&9\\end{pmatrix}$，$2B=\\begin{pmatrix}4&-2\\\\-2&8\\end{pmatrix}$。",
+          "同一位置的元素相减。$(1,\\,2)$ 元素是 $-6-(-2)=-4$，$(2,\\,1)$ 元素是 $0-(-2)=2$。",
+          "$3A-2B=\\begin{pmatrix}3-4&-6+2\\\\0+2&9-8\\end{pmatrix}=\\begin{pmatrix}-1&-4\\\\2&1\\end{pmatrix}$。"
+        ],
+        "answer": "$\\begin{pmatrix}-1&-4\\\\2&1\\end{pmatrix}$"
+      },
+      {
+        "prompt": "$A=\\begin{pmatrix}1&2\\\\-1&0\\end{pmatrix}$、$B=\\begin{pmatrix}3&1\\\\2&-2\\end{pmatrix}$ 时，求 $AB$ 和 $BA$。",
+        "steps": [
+          "$AB$ 的第 1 行：$1\\times3+2\\times2=7$，$1\\times1+2\\times(-2)=-3$。第 2 行：$(-1)\\times3+0\\times2=-3$，$(-1)\\times1+0\\times(-2)=-1$。",
+          "$AB=\\begin{pmatrix}7&-3\\\\-3&-1\\end{pmatrix}$。",
+          "$BA$ 的第 1 行：$3\\times1+1\\times(-1)=2$，$3\\times2+1\\times0=6$。第 2 行：$2\\times1+(-2)\\times(-1)=4$，$2\\times2+(-2)\\times0=4$。",
+          "$BA=\\begin{pmatrix}2&6\\\\4&4\\end{pmatrix}$，$AB\\neq BA$。"
+        ],
+        "answer": "$AB=\\begin{pmatrix}7&-3\\\\-3&-1\\end{pmatrix}$，$BA=\\begin{pmatrix}2&6\\\\4&4\\end{pmatrix}$"
+      },
+      {
+        "prompt": "$A=\\begin{pmatrix}1&0&2\\\\-1&3&1\\end{pmatrix}$、$B=\\begin{pmatrix}2&1\\\\0&-1\\\\1&3\\end{pmatrix}$ 时，求 $AB$，并写出 $BA$ 的型。",
+        "steps": [
+          "$A$ 是 $2\\times3$，$B$ 是 $3\\times2$，所以 $AB$ 是 $2\\times2$。",
+          "第 1 行：$1\\times2+0\\times0+2\\times1=4$，$1\\times1+0\\times(-1)+2\\times3=7$。",
+          "第 2 行：$(-1)\\times2+3\\times0+1\\times1=-1$，$(-1)\\times1+3\\times(-1)+1\\times3=-1$。",
+          "$BA$ 是 $(3\\times2)(2\\times3)$，为 $3\\times3$ 矩阵。"
+        ],
+        "answer": "$AB=\\begin{pmatrix}4&7\\\\-1&-1\\end{pmatrix}$，$BA$ 是 $3\\times3$"
+      }
+    ],
+    "summary": [
+      "$m\\times n$ 矩阵是把数排成 $m$ 行 $n$ 列的表，$(i,\\,j)$ 元素是第 $i$ 行、第 $j$ 列的数。和、差、数乘在型相同的矩阵之间，按同一位置的元素计算。",
+      "积 $AB$ 只在 $A$ 的列数等于 $B$ 的行数时有定义，$(m\\times k)(k\\times n)$ 得 $m\\times n$，$(i,\\,j)$ 元素是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积。",
+      "结合律、分配律成立，但 $AB=BA$ 一般不成立，即使 $AB=O$，也不一定 $A=O$ 或 $B=O$。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/general-determinant": {
+    "hook": {
+      "title": "三个箭头构成的箱子，体积怎么算？",
+      "lead": [
+        "2×2 行列式 $ad-bc$，是两个列向量构成的平行四边形的面积再带上表示方向的符号。同样地，3×3 矩阵的行列式，是三个列向量构成的斜箱子（平行六面体）的体积再带上方向的符号。",
+        "那么该怎么计算呢？答案是“把大的行列式拆成小一阶的行列式的组合”的按行（列）展开。反复这样做，即使是 4×4 也能降到 2×2。这一页我们学习展开的步骤、先造出 0 让计算变轻松的技巧，一直到用行列式写出方程组的解的克拉默法则。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "3×3 行列式是“体积的倍率”",
+        "paragraphs": [
+          "用 3×3 矩阵 $A$ 变换空间时，棱长为 1 的正方体变成由三个列向量构成的平行六面体。它的体积就是 $|\\det A|$，如果变换中包含翻转（镜面反射），$\\det A$ 为负。",
+          "例如 $\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$ 是把长、宽、高分别变为 2 倍、3 倍、4 倍的变换，所以 $\\det A=2\\times3\\times4=24$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}2&0&0\\\\0&-1&0\\\\0&0&5\\end{pmatrix}$ 的行列式是多少？",
+          "choices": null,
+          "answer": "-10",
+          "why": "是对角线上各数的积 $2\\times(-1)\\times5=-10$。体积变为 10 倍，又有一个方向翻转，所以为负。"
+        }
+      },
+      {
+        "heading": "按第 1 行展开，降到 2×2",
+        "paragraphs": [
+          "把第 1 行的每个元素，乘上划去该元素所在行和列后剩下的 2×2 行列式，再带上符号 $+,\\,-,\\,+$ 相加。这叫作按第 1 行展开（代数余子式展开）。",
+          "例如 $\\begin{vmatrix}2&1&-1\\\\3&0&2\\\\1&4&1\\end{vmatrix}=2\\begin{vmatrix}0&2\\\\4&1\\end{vmatrix}-1\\begin{vmatrix}3&2\\\\1&1\\end{vmatrix}+(-1)\\begin{vmatrix}3&0\\\\1&4\\end{vmatrix}$。计算得 $2\\times(-8)-1\\times1+(-1)\\times12=-29$。最关键的是不要忘了中间一项带 $-$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{vmatrix}2&0&1\\\\1&3&0\\\\0&1&4\\end{vmatrix}$ 是多少？",
+          "choices": null,
+          "answer": "25",
+          "why": "按第 1 行展开，得 $2\\times(3\\times4-0\\times1)-0+1\\times(1\\times1-3\\times0)=24+1=25$。"
+        }
+      },
+      {
+        "heading": "按哪一行、哪一列展开都可以，选 0 多的",
+        "paragraphs": [
+          "无论按哪一行还是哪一列展开，结果都相同。元素 $(i,\\,j)$ 所带的符号是 $(-1)^{i+j}$，以左上角为 $+$，$+,\\,-$ 像棋盘一样交错排列。",
+          "所以按 0 多的行或列展开，含 0 的项就消失了，计算更轻松。$\\begin{vmatrix}3&0&2\\\\1&0&4\\\\-1&2&5\\end{vmatrix}$ 的第 2 列是 $(0,\\,0,\\,2)$，所以只剩下 $(3,\\,2)$ 元素 2 这一项，得 $2\\times(-1)^{3+2}\\times\\begin{vmatrix}3&2\\\\1&4\\end{vmatrix}=-2\\times10=-20$。即使是 4×4，按 0 多的行或列展开，有时只需算一个 3×3 就够了。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "3×3 矩阵中，$(2,\\,3)$ 元素所带的符号是？",
+          "choices": [
+            "$+$",
+            "$-$"
+          ],
+          "answer": "$-$",
+          "why": "$(-1)^{2+3}=(-1)^5=-1$，所以是 $-$。从棋盘状的排列看，第 2 行也是 $-,\\,+,\\,-$。"
+        }
+      },
+      {
+        "heading": "先用行变换造出 0，再展开",
+        "paragraphs": [
+          "把某一行加上另一行的常数倍，行列式不变。交换两行，符号相反；把一行乘以 $k$，行列式也变为 $k$ 倍。",
+          "用这些把第 1 列下方变成 0，展开就只剩一项了。对角线以下全是 0 的矩阵（上三角矩阵），行列式等于对角元素的积。例如 $\\begin{vmatrix}1&2&3\\\\2&5&7\\\\1&3&5\\end{vmatrix}$，第 2 行减去第 1 行的 2 倍，第 3 行减去第 1 行，再用第 3 行减去第 2 行，就得到对角线为 $1,\\,1,\\,1$ 的上三角矩阵，所以值为 1。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{vmatrix}2&5&-1\\\\0&3&4\\\\0&0&-1\\end{vmatrix}$ 是多少？",
+          "choices": null,
+          "answer": "-6",
+          "why": "是上三角矩阵，所以等于对角元素的积 $2\\times3\\times(-1)=-6$。"
+        }
+      },
+      {
+        "heading": "方程组的解，也能写成行列式之比",
+        "paragraphs": [
+          "对于有 $n$ 个未知数、$n$ 个方程的线性方程组 $A\\mathbf x=\\mathbf b$，如果 $\\det A\\neq0$，解只有一组。这时，$x_i$ 可以用把 $A$ 的第 $i$ 列换成右边 $\\mathbf b$ 得到的矩阵 $A_i$ 写成 $x_i=\\frac{\\det A_i}{\\det A}$。这叫作克拉默法则。",
+          "$\\det A=0$ 时分母为 0，不能用这个法则（这时要么无解，要么有无数个解）。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "三个未知数 $x,\\,y,\\,z$ 的方程组中，$\\det A=4$，换掉第 2 列得 $\\det A_2=-8$，$y$ 是多少？",
+          "choices": null,
+          "answer": "-2",
+          "why": "$y$ 是第 2 个未知数，所以 $y=\\frac{\\det A_2}{\\det A}=\\frac{-8}{4}=-2$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "余子式、代数余子式与按行（列）展开",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“划去元素所在的行和列，给剩下的行列式带上符号”，准确地说是下面的定义。从 $n$ 阶方阵 $A=(a_{ij})$ 中去掉第 $i$ 行和第 $j$ 列得到的 $(n-1)$ 阶行列式叫作余子式 $M_{ij}$，给它带上符号的 $C_{ij}=(-1)^{i+j}M_{ij}$ 叫作 $(i,\\,j)$ 元素的代数余子式。"
+        ],
+        "formulas": [
+          "\\det A=\\sum_{j=1}^{n}a_{ij}C_{ij}=\\sum_{j=1}^{n}(-1)^{i+j}a_{ij}M_{ij}\\qquad(\\text{按第 }i\\text{ 行展开})",
+          "\\det A=\\sum_{i=1}^{n}a_{ij}C_{ij}\\qquad(\\text{按第 }j\\text{ 列展开})",
+          "\\begin{pmatrix}+&-&+\\\\-&+&-\\\\+&-&+\\end{pmatrix}\\qquad\\begin{pmatrix}+&-&+&-\\\\-&+&-&+\\\\+&-&+&-\\\\-&+&-&+\\end{pmatrix}"
+        ],
+        "after": [
+          "把符号 $(-1)^{i+j}$ 按位置排出来，就是这样的棋盘状（左边是 3 阶，右边是 4 阶）。左上角总是 $+$。",
+          "无论选哪个 $i$（哪个 $j$），结果都相同。1 阶行列式规定为 $\\det(a)=a$，反复使用这个展开，2 阶就得到 $ad-bc$。行列式也写作 $|A|$ 或用竖线括起来，竖线不是绝对值。",
+          "易错点：符号与元素的正负无关，由位置 $(i,\\,j)$ 决定。按第 1 行展开是 $+,\\,-,\\,+$，如果中间的元素是负的，$-a_{12}M_{12}$ 就成了加法。另外，余子式是把该元素所在的行和列都划去后剩下的部分。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "3 阶行列式的公式（对角线法则）",
+        "fold": null,
+        "paragraphs": [
+          "把前面按第 1 行的展开对 3 阶全部写出来，就是下面 6 项。"
+        ],
+        "formulas": [
+          "\\begin{vmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{vmatrix}=a_{11}a_{22}a_{33}+a_{12}a_{23}a_{31}+a_{13}a_{21}a_{32}-a_{13}a_{22}a_{31}-a_{11}a_{23}a_{32}-a_{12}a_{21}a_{33}"
+        ],
+        "after": [
+          "把“向右下的 3 条斜线上的积相加，向右上的 3 条斜线上的积相减”这样来记的方法，叫作对角线法则（萨吕斯法则）。",
+          "易错点：对角线法则只是 3 阶的公式。4 阶及以上，把斜线上的积相加减得不到行列式，要用按行（列）展开或行变换。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "行列式的性质",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“用行变换造出 0”，依据的是下面的性质。这里都按行来写，但因为 $\\det A^{\\top}=\\det A$，对列也成立。"
+        ],
+        "formulas": [
+          "\\text{交换两行}\\to-\\det A,\\qquad \\text{一行乘以 }k\\to k\\det A,\\qquad \\text{某一行加上另一行的常数倍}\\to\\det A",
+          "\\det\\begin{pmatrix}a_{11}&\\ast&\\cdots&\\ast\\\\0&a_{22}&\\cdots&\\ast\\\\ \\vdots&&\\ddots&\\vdots\\\\0&0&\\cdots&a_{nn}\\end{pmatrix}=a_{11}a_{22}\\cdots a_{nn}",
+          "\\det(AB)=\\det A\\,\\det B,\\qquad \\det(kA)=k^n\\det A\\quad(A\\text{ 为 }n\\text{ 阶})"
+        ],
+        "after": [
+          "两行相等的矩阵，行列式为 0（因为交换这两行矩阵不变，符号却要改变）。一行是另一行的 $k$ 倍时，提出 $k$ 后就成了相等的两行，所以也是 0。有全为 0 的行或列时，也是 0。",
+          "易错点：把整个矩阵乘以 $k$，$n$ 行全都乘了 $k$，所以行列式变为 $k^n$ 倍。3 阶时 $\\det(2A)=8\\det A$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "克拉默法则",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“解是行列式之比”，准确地说是下面的公式。设 $A$ 是 $n$ 阶方阵，$A_i$ 是把 $A$ 的第 $i$ 列换成 $\\mathbf b$ 得到的矩阵。"
+        ],
+        "formulas": [
+          "A\\mathbf x=\\mathbf b,\\ \\det A\\neq0\\ \\Longrightarrow\\ x_i=\\frac{\\det A_i}{\\det A}\\qquad(i=1,\\,\\dots,\\,n)"
+        ],
+        "after": [
+          "推导：设 $A$ 的列为 $\\mathbf a_1,\\,\\dots,\\,\\mathbf a_n$，则 $A\\mathbf x=\\mathbf b$ 就是 $\\mathbf b=x_1\\mathbf a_1+\\cdots+x_n\\mathbf a_n$。把它代入 $A_i$ 的第 $i$ 列，用关于一列的加法与常数倍的性质拆开，含 $\\mathbf a_j$（$j\\neq i$）的项都是有两列相同的行列式，为 0，只剩下 $\\det A_i=x_i\\det A$。",
+          "易错点：分子的行列式本身不是解。$\\det A_3=21$、$\\det A=7$ 时，$z=3$。另外 $\\det A=0$ 时不能用，解的有无要用高斯消元法来判断（在“解的个数”一节中学习）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "用排列定义行列式",
+        "fold": "advanced",
+        "paragraphs": [
+          "把按行（列）展开一直做到底，就得到：从每一行各取一个、列不重复的元素相乘，带上符号后全部相加。这就是行列式原本的定义。"
+        ],
+        "formulas": [
+          "\\det A=\\sum_{\\sigma\\in S_n}\\operatorname{sgn}(\\sigma)\\,a_{1\\sigma(1)}a_{2\\sigma(2)}\\cdots a_{n\\sigma(n)}"
+        ],
+        "after": [
+          "$S_n$ 是 $1,\\,\\dots,\\,n$ 的所有排列（置换）组成的集合，共 $n!$ 个。$\\operatorname{sgn}(\\sigma)$：如果 $\\sigma$ 要经过偶数次两两对换得到，就是 $+1$；奇数次就是 $-1$。3 阶时有 $3!=6$ 项，与对角线法则的 6 项一致。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "按第 2 列展开，求 $\\begin{vmatrix}2&1&-1\\\\3&0&2\\\\1&4&1\\end{vmatrix}$（前面的步骤中是按第 1 行展开的）。",
+        "steps": [
+          "第 2 列是 $(1,\\,0,\\,4)$，符号从上往下是 $-,\\,+,\\,-$。含 0 的项消失。",
+          "$(1,\\,2)$ 元素：$-1\\times\\begin{vmatrix}3&2\\\\1&1\\end{vmatrix}=-1\\times(3-2)=-1$。",
+          "$(3,\\,2)$ 元素：$-4\\times\\begin{vmatrix}2&-1\\\\3&2\\end{vmatrix}=-4\\times(4+3)=-28$。",
+          "合计 $-1-28=-29$，与按第 1 行展开时的值相同。"
+        ],
+        "answer": "$-29$"
+      },
+      {
+        "prompt": "求 $\\begin{vmatrix}1&2&0&3\\\\0&-1&0&1\\\\2&0&3&1\\\\0&1&0&2\\end{vmatrix}$。",
+        "steps": [
+          "第 3 列是 $(0,\\,0,\\,3,\\,0)$，所以按第 3 列展开，只剩 $(3,\\,3)$ 元素这一项。符号是 $(-1)^{3+3}=+$。",
+          "得 $3\\times\\begin{vmatrix}1&2&3\\\\0&-1&1\\\\0&1&2\\end{vmatrix}$（划去第 3 行和第 3 列后剩下的部分）。",
+          "这个 3×3 的第 1 列是 $(1,\\,0,\\,0)$，所以等于 $1\\times\\begin{vmatrix}-1&1\\\\1&2\\end{vmatrix}=-2-1=-3$。",
+          "所以整个行列式是 $3\\times(-3)=-9$。"
+        ],
+        "answer": "$-9$"
+      },
+      {
+        "prompt": "用克拉默法则解方程组：$x+y+z=2,\\ x-y+2z=6,\\ 2x+y-z=-1$。",
+        "steps": [
+          "系数矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&-1&2\\\\2&1&-1\\end{pmatrix}$ 的行列式，按第 1 行展开得 $1\\times(1-2)-1\\times(-1-4)+1\\times(1+2)=-1+5+3=7$。不为 0，所以解只有一组。",
+          "把第 1 列换成右边 $(2,\\,6,\\,-1)$ 得 $\\det A_1=7$，换第 2 列得 $\\det A_2=-7$，换第 3 列得 $\\det A_3=14$。",
+          "$x=\\frac{7}{7}=1$，$y=\\frac{-7}{7}=-1$，$z=\\frac{14}{7}=2$。",
+          "验证：$1-1+2=2$，$1+1+4=6$，$2-1-2=-1$。"
+        ],
+        "answer": "$x=1,\\ y=-1,\\ z=2$"
+      }
+    ],
+    "summary": [
+      "$n$ 阶行列式可以用按行（列）展开 $\\det A=\\sum_j(-1)^{i+j}a_{ij}M_{ij}$ 逐阶降低来计算，按哪一行、哪一列展开结果都相同。符号呈棋盘状，选 0 多的行或列会更轻松。",
+      "某一行加上另一行的常数倍，值不变；交换两行，符号改变。造出 0 化成上三角形，值就是对角元素的积。",
+      "$\\det A\\neq0$ 时，$A\\mathbf x=\\mathbf b$ 的解只有一组，可以用克拉默法则写成 $x_i=\\frac{\\det A_i}{\\det A}$。$\\det A=0$ 时不能用。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/inverse": {
+    "hook": {
+      "title": "用矩阵加密的数，还原的钥匙是什么？",
+      "lead": [
+        "把一组两个数 $\\begin{pmatrix}x\\\\y\\end{pmatrix}$ 乘上矩阵 $A=\\begin{pmatrix}3&1\\\\5&2\\end{pmatrix}$ 再发送，$(2,\\,-1)$ 就变成 $(5,\\,8)$，原来的数就看不出来了。收到的人要还原，需要一个能抵消“乘以 $A$”的矩阵。",
+        "对于数，乘了 3 的，再乘 $\\frac{1}{3}$ 就还原了。在矩阵中相当于这个 $\\frac{1}{3}$ 的，就是逆矩阵 $A^{-1}$。不过就像 0 没有倒数一样，也有没有逆矩阵的矩阵。这一页我们来整理逆矩阵存在的条件、2×2 的公式，以及用初等行变换求 3×3 逆矩阵的方法。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "逆矩阵是“相乘后得到单位矩阵”的矩阵",
+        "paragraphs": [
+          "对角线上是 1、其余是 0 的单位矩阵 $I$，乘了也什么都不改变，相当于数中的 1。对于方阵 $A$，满足 $AX=XA=I$ 的矩阵 $X$ 叫作 $A$ 的逆矩阵，写作 $A^{-1}$。",
+          "例如 $\\begin{pmatrix}2&0\\\\0&3\\end{pmatrix}$ 是把横向变为 2 倍、纵向变为 3 倍的变换，所以逆矩阵是把横向变为 $\\frac{1}{2}$ 倍、纵向变为 $\\frac{1}{3}$ 倍的 $\\begin{pmatrix}\\frac12&0\\\\0&\\frac13\\end{pmatrix}$。矩阵的乘法顺序不同结果会变，所以条件是从左边乘、从右边乘都得到 $I$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}4&0\\\\0&-2\\end{pmatrix}$ 的逆矩阵是？",
+          "choices": [
+            "$\\begin{pmatrix}-4&0\\\\0&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}\\frac14&0\\\\0&-\\frac12\\end{pmatrix}$",
+            "$\\begin{pmatrix}\\frac14&0\\\\0&\\frac12\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}\\frac14&0\\\\0&-\\frac12\\end{pmatrix}$",
+          "why": "把对角元素分别换成倒数，相乘就得到 $\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$。$-2$ 的倒数是 $-\\frac12$。"
+        }
+      },
+      {
+        "heading": "2×2 用公式一步到位：互换、变号、除以行列式",
+        "paragraphs": [
+          "$A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$，若 $ad-bc\\neq0$，则 $A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。把 $a$ 和 $d$ 互换，$b$ 和 $c$ 位置不变只改变符号，最后除以行列式 $ad-bc$。",
+          "开头的 $A=\\begin{pmatrix}3&1\\\\5&2\\end{pmatrix}$，$ad-bc=6-5=1$，所以 $A^{-1}=\\begin{pmatrix}2&-1\\\\-5&3\\end{pmatrix}$。验证一下，$AA^{-1}=\\begin{pmatrix}6-5&-3+3\\\\10-10&-5+6\\end{pmatrix}=I$，确实能还原。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}5&2\\\\2&1\\end{pmatrix}$ 的逆矩阵是？",
+          "choices": [
+            "$\\begin{pmatrix}1&-2\\\\-2&5\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&2\\\\2&5\\end{pmatrix}$",
+            "$\\begin{pmatrix}-1&2\\\\2&-5\\end{pmatrix}$",
+            "$\\begin{pmatrix}5&-2\\\\-2&1\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&-2\\\\-2&5\\end{pmatrix}$",
+          "why": "$ad-bc=5-4=1$。把 $5$ 和 $1$ 互换，改变 $2$ 和 $2$ 的符号，再除以 1。"
+        }
+      },
+      {
+        "heading": "行列式为 0，就没有逆矩阵",
+        "paragraphs": [
+          "$ad-bc=0$ 时，公式的分母为 0。这不是计算上的问题，而是逆矩阵真的不存在。如果有满足 $AX=I$ 的 $X$，应该有 $\\det A\\cdot\\det X=\\det I=1$，但 $\\det A=0$ 时这不可能成立。",
+          "从图形上说，行列式为 0 的矩阵会把平面压扁成一条直线或一个点，压扁了的东西无法还原。有逆矩阵的矩阵叫作可逆矩阵（非奇异矩阵），方阵 $A$ 可逆与 $\\det A\\neq0$ 是一回事。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "使 $\\begin{pmatrix}k&6\\\\2&3\\end{pmatrix}$ 没有逆矩阵的 $k$ 是多少？",
+          "choices": null,
+          "answer": "4",
+          "why": "由行列式 $3k-12=0$ 得 $k=4$。这时第 2 行乘 2 就是第 1 行。"
+        }
+      },
+      {
+        "heading": "3×3 用初等行变换：把 $[A\\mid I]$ 化成 $[I\\mid A^{-1}]$",
+        "paragraphs": [
+          "3×3 及以上，在 $A$ 的右边并排写上单位矩阵 $I$，作成 $[A\\mid I]$，用初等行变换（交换两行、一行乘以不为 0 的数、某一行加上另一行的常数倍）把左边化成 $I$。经过同样变换的右边就是 $A^{-1}$。",
+          "如果左边出现全为 0 的行、化不成 $I$，$A$ 就不可逆，没有逆矩阵。具体步骤在例题 2 中看。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对 $[A\\mid I]$ 做行变换时，左边的第 3 行变成了 $(0,\\,0,\\,0)$。正确的是？",
+          "choices": [
+            "把右边的第 3 行变成 0 就是逆矩阵",
+            "没有逆矩阵",
+            "交换行后一定能继续"
+          ],
+          "answer": "没有逆矩阵",
+          "why": "左边出现全为 0 的行后，用初等行变换无法化成 $I$，且 $\\det A=0$。这时 $A$ 不可逆。"
+        }
+      },
+      {
+        "heading": "用逆矩阵解方程。积的逆矩阵顺序相反",
+        "paragraphs": [
+          "$A\\mathbf x=\\mathbf b$ 中，如果 $A$ 可逆，两边左乘 $A^{-1}$，得 $\\mathbf x=A^{-1}\\mathbf b$。开头的密文 $(5,\\,8)$ 也能还原：$A^{-1}\\begin{pmatrix}5\\\\8\\end{pmatrix}=\\begin{pmatrix}10-8\\\\-25+24\\end{pmatrix}=\\begin{pmatrix}2\\\\-1\\end{pmatrix}$。",
+          "要还原先用 $B$ 变换、再用 $A$ 变换的 $AB$，要先还原 $A$，再还原 $B$。所以 $(AB)^{-1}=B^{-1}A^{-1}$，顺序相反。这和先穿袜子再穿鞋，脱的时候要先脱鞋是一样的。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$A$、$B$ 是同型的可逆矩阵时，$(AB)^{-1}$ 是？",
+          "choices": [
+            "$A^{-1}B^{-1}$",
+            "$B^{-1}A^{-1}$",
+            "$\\frac{1}{AB}$"
+          ],
+          "answer": "$B^{-1}A^{-1}$",
+          "why": "$(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$，反序的积就是逆矩阵。不使用 $\\frac{1}{AB}$ 这样除以矩阵的记号。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "逆矩阵与可逆矩阵",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“相乘后得到单位矩阵的矩阵”，准确地说是下面的定义。对于 $n$ 阶方阵 $A$，满足 $AX=XA=I$ 的 $n$ 阶方阵 $X$ 叫作 $A$ 的逆矩阵，写作 $A^{-1}$。有逆矩阵的矩阵叫作可逆矩阵（非奇异矩阵）。"
+        ],
+        "formulas": [
+          "AA^{-1}=A^{-1}A=I"
+        ],
+        "after": [
+          "逆矩阵如果存在，就是唯一的。因为如果 $X$ 和 $Y$ 都是逆矩阵，则 $X=XI=X(AY)=(XA)Y=IY=Y$。不是方阵的矩阵不考虑逆矩阵。",
+          "已知对于方阵，$AX=I$ 与 $XA=I$ 只要有一个成立，另一个也自动成立。验算时只算其中一个积就够了。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "存在条件与 2×2 的公式",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“行列式为 0 就没有逆矩阵”，准确地说是下面的等价关系。2×2 时，逆矩阵可以用公式写出。"
+        ],
+        "formulas": [
+          "A\\text{ 可逆}\\iff\\det A\\neq0",
+          "A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix},\\ ad-bc\\neq0\\ \\Longrightarrow\\ A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}"
+        ],
+        "after": [
+          "由 $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}=\\begin{pmatrix}ad-bc&0\\\\0&ad-bc\\end{pmatrix}$ 除以 $ad-bc$ 就得到 $I$，可以验证这个公式。按相反顺序相乘也一样。",
+          "易错点：要乘的是行列式的倒数 $\\frac{1}{ad-bc}$。行列式为 $-2$ 时，所有元素都乘 $-\\frac12$（不是乘 $-2$）。另外，互换的只有 $a$ 和 $d$，$b$ 和 $c$ 位置不变，只改变符号。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "用初等行变换求逆矩阵",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把 $[A\\mid I]$ 化成 $[I\\mid A^{-1}]$”，准确地说是这样的：如果 $A$ 可逆，反复进行初等行变换，可以把 $[A\\mid I]$ 的左边化成 $I$，这时右边就成为 $A^{-1}$。"
+        ],
+        "formulas": [
+          "[\\,A\\mid I\\,]\\ \\xrightarrow{\\ \\text{初等行变换}\\ }\\ [\\,I\\mid A^{-1}\\,]"
+        ],
+        "after": [
+          "推导：每一种初等行变换，都相当于左乘某个可逆矩阵（初等矩阵）。设把左边化成 $I$ 的这些变换合起来相当于乘以 $P$，则 $PA=I$，所以 $P=A^{-1}$，右边就成为 $PI=P=A^{-1}$。",
+          "左边化不成 $I$（出现全为 0 的行）时，$\\det A=0$，没有逆矩阵。最后验证 $AA^{-1}=I$，就能发现计算中的错误。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "逆矩阵的性质与矩阵方程",
+        "fold": null,
+        "paragraphs": [
+          "包括前面说的“顺序相反”在内，$A$、$B$ 是同型的可逆矩阵时，下面各式成立。"
+        ],
+        "formulas": [
+          "(A^{-1})^{-1}=A,\\qquad (AB)^{-1}=B^{-1}A^{-1},\\qquad (A^{\\top})^{-1}=(A^{-1})^{\\top},\\qquad \\det(A^{-1})=\\frac{1}{\\det A}",
+          "AX=B\\iff X=A^{-1}B,\\qquad XA=B\\iff X=BA^{-1}"
+        ],
+        "after": [
+          "易错点：解 $AX=B$ 时要左乘 $A^{-1}$，得 $X=A^{-1}B$。它与 $BA^{-1}$ 一般不同，所以要注意乘在同一侧。另外，不写 $\\frac{B}{A}$ 这样“除以矩阵”的式子。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "用伴随矩阵表示的公式",
+        "fold": "advanced",
+        "paragraphs": [
+          "2×2 的公式可以按下面的形式推广到 $n$ 阶矩阵。$C_{ij}$ 是 $(i,\\,j)$ 元素的代数余子式，详细内容在“n 阶行列式”一节中学习。"
+        ],
+        "formulas": [
+          "A^{-1}=\\frac{1}{\\det A}\\,\\widetilde A,\\qquad \\widetilde A=\\begin{pmatrix}C_{11}&C_{21}&\\cdots&C_{n1}\\\\ \\vdots&\\vdots&&\\vdots\\\\ C_{1n}&C_{2n}&\\cdots&C_{nn}\\end{pmatrix}\\qquad(\\det A\\neq0)"
+        ],
+        "after": [
+          "$\\widetilde A$（伴随矩阵）是把代数余子式排成的矩阵再转置，$(i,\\,j)$ 元素是 $C_{ji}$。2×2 时 $C_{11}=d$，$C_{12}=-c$，$C_{21}=-b$，$C_{22}=a$，与 2×2 的公式一致。3×3 及以上用手算时，通常初等行变换更快。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $A=\\begin{pmatrix}4&3\\\\2&2\\end{pmatrix}$ 的逆矩阵。",
+        "steps": [
+          "行列式：$4\\times2-3\\times2=2\\neq0$，所以有逆矩阵。",
+          "把 $4$ 和 $2$ 互换，改变 $3$ 和 $2$ 的符号，得 $\\begin{pmatrix}2&-3\\\\-2&4\\end{pmatrix}$。",
+          "乘以 $\\frac{1}{2}$，得 $A^{-1}=\\begin{pmatrix}1&-\\frac{3}{2}\\\\-1&2\\end{pmatrix}$。",
+          "验证：$AA^{-1}=\\begin{pmatrix}4-3&-6+6\\\\2-2&-3+4\\end{pmatrix}=I$。"
+        ],
+        "answer": "$A^{-1}=\\begin{pmatrix}1&-\\frac{3}{2}\\\\-1&2\\end{pmatrix}$"
+      },
+      {
+        "prompt": "用初等行变换求 $A=\\begin{pmatrix}1&2&1\\\\0&1&1\\\\1&2&2\\end{pmatrix}$ 的逆矩阵。",
+        "steps": [
+          "从 $\\left[\\begin{array}{ccc|ccc}1&2&1&1&0&0\\\\0&1&1&0&1&0\\\\1&2&2&0&0&1\\end{array}\\right]$ 开始。",
+          "第 3 行减去第 1 行：第 3 行变为 $(0,\\,0,\\,1\\mid-1,\\,0,\\,1)$。",
+          "第 2 行减去第 3 行：第 2 行变为 $(0,\\,1,\\,0\\mid1,\\,1,\\,-1)$。",
+          "第 1 行减去第 2 行的 2 倍和第 3 行：第 1 行变为 $(1,\\,0,\\,0\\mid0,\\,-2,\\,1)$。",
+          "左边已化成 $I$，所以右边就是逆矩阵。验证：$A$ 的第 1 行 $(1,\\,2,\\,1)$ 与 $A^{-1}$ 的第 1 列 $(0,\\,1,\\,-1)$ 的积是 $0+2-1=1$ 等，得 $AA^{-1}=I$。"
+        ],
+        "answer": "$A^{-1}=\\begin{pmatrix}0&-2&1\\\\1&1&-1\\\\-1&0&1\\end{pmatrix}$"
+      },
+      {
+        "prompt": "用逆矩阵解方程组：$2x+y=4,\\ x+3y=7$。",
+        "steps": [
+          "设 $A=\\begin{pmatrix}2&1\\\\1&3\\end{pmatrix}$，$\\mathbf b=\\begin{pmatrix}4\\\\7\\end{pmatrix}$，则方程组为 $A\\mathbf x=\\mathbf b$。",
+          "$\\det A=6-1=5\\neq0$，所以 $A^{-1}=\\frac{1}{5}\\begin{pmatrix}3&-1\\\\-1&2\\end{pmatrix}$。",
+          "$\\mathbf x=A^{-1}\\mathbf b=\\frac{1}{5}\\begin{pmatrix}3\\times4-1\\times7\\\\-1\\times4+2\\times7\\end{pmatrix}=\\frac{1}{5}\\begin{pmatrix}5\\\\10\\end{pmatrix}=\\begin{pmatrix}1\\\\2\\end{pmatrix}$。",
+          "验证：$2\\times1+2=4$，$1+3\\times2=7$。"
+        ],
+        "answer": "$x=1,\\ y=2$"
+      }
+    ],
+    "summary": [
+      "方阵 $A$ 的逆矩阵 $A^{-1}$ 是满足 $AA^{-1}=A^{-1}A=I$ 的矩阵，只在 $\\det A\\neq0$（可逆）时存在。",
+      "2×2 用 $A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$，3×3 及以上用初等行变换把 $[A\\mid I]$ 化成 $[I\\mid A^{-1}]$ 来求，最后验证 $AA^{-1}=I$。",
+      "$A\\mathbf x=\\mathbf b$ 用 $\\mathbf x=A^{-1}\\mathbf b$ 求解，积的逆矩阵是 $(AB)^{-1}=B^{-1}A^{-1}$，顺序相反。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/determinant": {
+    "hook": {
+      "title": "用矩阵让图形变形，面积会变成几倍？",
+      "lead": [
+        "把图像倾斜或拉伸的变换，可以用 2×2 矩阵表示。正方形会变成平行四边形，而面积变成了几倍，只要用矩阵的 4 个数算一次 $ad-bc$ 就知道。这就是行列式。",
+        "如果行列式是 0，平面就会被压扁，再也还原不了。这一页先拖动平行四边形，体会“面积的倍数”和“方向（符号）”，然后再准确地整理它与逆矩阵、矩阵乘积的关系。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "矩阵就是两支箭头的去向",
+        "paragraphs": [
+          "用矩阵 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ 乘向量 $\\begin{pmatrix}x\\\\y\\end{pmatrix}$，它就变成 $\\begin{pmatrix}ax+by\\\\cx+dy\\end{pmatrix}$。特别地，$\\begin{pmatrix}1\\\\0\\end{pmatrix}$ 变成第 1 列 $\\begin{pmatrix}a\\\\c\\end{pmatrix}$，$\\begin{pmatrix}0\\\\1\\end{pmatrix}$ 变成第 2 列 $\\begin{pmatrix}b\\\\d\\end{pmatrix}$。",
+          "所以，这两支箭头构成的边长为 1 的正方形，会变成两列构成的平行四边形。请在这个图里拖动两支箭头的箭头端，看看平行四边形的面积怎样变化。"
+        ],
+        "demo": {
+          "id": "matrix/determinant:parallelogram"
+        },
+        "quick": {
+          "q": "用 $\\begin{pmatrix}2&0\\\\0&3\\end{pmatrix}$ 变换后，边长为 1 的正方形的面积变成几倍？",
+          "choices": null,
+          "answer": "6",
+          "why": "正方形变成宽 2、高 3 的长方形，所以面积变成 $2\\times3=6$ 倍。"
+        }
+      },
+      {
+        "heading": "算一算面积，就出现了 ad − bc",
+        "paragraphs": [
+          "考虑 $a,b,c,d$ 都是正数，且第 2 支箭头在第 1 支的逆时针一侧的情况。如这个图所示，从围住平行四边形的宽 $a+b$、高 $c+d$ 的长方形中，减去周围的 4 个直角三角形和 2 个长方形。",
+          "三角形两两全等，面积合计分别是 $ac$ 和 $bd$，2 个长方形合起来是 $2bc$。剩下的是 $(a+b)(c+d)-ac-bd-2bc=ad-bc$。这个数 $ad-bc$ 叫作矩阵 $A$ 的行列式，记作 $\\det A$。"
+        ],
+        "demo": {
+          "id": "matrix/determinant:parallelogram:proof"
+        },
+        "quick": {
+          "q": "$\\begin{pmatrix}4&1\\\\2&5\\end{pmatrix}$ 的行列式是多少？",
+          "choices": null,
+          "answer": "18",
+          "why": "$ad-bc=4\\times5-1\\times2=18$。正方形的面积变成 18 倍。"
+        }
+      },
+      {
+        "heading": "符号表示“有没有翻过来”",
+        "paragraphs": [
+          "把第 2 支箭头移到第 1 支的顺时针一侧，$ad-bc$ 就变成负数。这时正方形不仅面积变成 $|ad-bc|$ 倍，而且像照镜子一样翻了过来。",
+          "例如，交换两列得到的 $\\begin{pmatrix}b&a\\\\d&c\\end{pmatrix}$，行列式是 $bc-ad$，只有符号相反。行列式就是给“面积的倍数”加上“方向（翻过来就是负号）”的数。",
+          "反过来，也有形状虽然变了、面积和方向却都不变的变换。$\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 把正方形变成向旁边错开的平行四边形（剪切），但底和高都还是 1，行列式是 $1\\times1-1\\times0=1$。在最开始的平行四边形图里按“剪切”就能确认。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$（关于 $x$ 轴的翻折）的行列式是？",
+          "choices": [
+            "$1$",
+            "$-1$",
+            "$0$"
+          ],
+          "answer": "$-1$",
+          "why": "$1\\times(-1)-0\\times0=-1$。面积不变（倍数为 1），因为翻了过来，所以符号是负的。"
+        }
+      },
+      {
+        "heading": "平面被压扁时，行列式为 0",
+        "paragraphs": [
+          "如果两列在同一条直线上（一个是另一个的若干倍），平行四边形就会被压扁，面积为 0，即 $ad-bc=0$。这时整个平面被压成一条直线（或一个点）。",
+          "被压扁的平面无法还原，所以这个矩阵没有逆矩阵（把变换还原的矩阵）。反过来，如果 $ad-bc\\neq0$，就有逆矩阵。方程组 $ax+by=p,\\ cx+dy=q$ 是否有唯一一组解，也由这个数决定。",
+          "例如 $x+2y=3,\\ 2x+4y=6$，系数矩阵 $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$ 的行列式是 $1\\times4-2\\times2=0$。第 2 个方程是第 1 个的 2 倍，表示同一条直线，有无数组解。只改右边得到 $x+2y=3,\\ 2x+4y=5$，两条直线平行，一组解也没有。行列式为 0 时，就是这两种情况之一。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}3&6\\\\1&2\\end{pmatrix}$ 的行列式是多少？",
+          "choices": null,
+          "answer": "0",
+          "why": "$3\\times2-6\\times1=0$。第 2 列 $(6,\\,2)$ 是第 1 列 $(3,\\,1)$ 的 2 倍，在同一条直线上。"
+        }
+      },
+      {
+        "heading": "连续变换时，倍数相乘",
+        "paragraphs": [
+          "先用矩阵 $B$ 变换、再用 $A$ 变换，和用乘积 $AB$ 一次变换是一样的。面积（和方向）先乘 $\\det B$，再乘 $\\det A$，所以整体的倍数是它们的积。",
+          "也就是说，$\\det(AB)=\\det A\\cdot\\det B$ 成立。另一方面，和 $A+B$ 的行列式并不等于行列式之和。",
+          "例如，旋转角 $\\theta$ 的旋转 $R=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}$，$\\det R=\\cos^2\\theta+\\sin^2\\theta=1$，形状、面积、方向都不改变。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\det A=2,\\ \\det B=-3$ 时，$\\det(AB)$ 是多少？",
+          "choices": null,
+          "answer": "-6",
+          "why": "$\\det(AB)=\\det A\\cdot\\det B=2\\times(-3)=-6$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "2×2 矩阵行列式的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“给面积的倍数加上方向的数”，准确地说就是由下面的式子定义的数。",
+          "对 2×2 矩阵 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$，把 $ad-bc$ 叫作 $A$ 的行列式，记作 $\\det A$ 或 $|A|$。"
+        ],
+        "formulas": [
+          "\\det A=\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc"
+        ],
+        "after": [
+          "用左上与右下的积 $ad$，减去右上与左下的积 $bc$。行列式只对行数和列数相同的方阵定义（2×3 矩阵等没有行列式）。",
+          "易错点：记号 $|A|$ 和 $\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}$ 中的竖线不是绝对值。行列式也可以是负数。",
+          "易错点：元素为负数时的符号。像 $\\begin{vmatrix}2&-5\\\\3&1\\end{vmatrix}=2\\times1-(-5)\\times3=2+15=17$ 这样，$bc$ 为负数时，$-bc$ 变成加法。不要把 $-(-15)$ 写成 $-15$，也不要不减 $bc$ 反而加上它。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "行列式与面积、方向",
+        "fold": null,
+        "paragraphs": [
+          "前面关于平行四边形的内容，准确地说是这样的。设 $A$ 的列向量为 $\\mathbf a_1=\\begin{pmatrix}a\\\\c\\end{pmatrix},\\ \\mathbf a_2=\\begin{pmatrix}b\\\\d\\end{pmatrix}$，则 $\\mathbf a_1,\\ \\mathbf a_2$ 构成的平行四边形的面积 $S$ 等于 $|\\det A|$。"
+        ],
+        "formulas": [
+          "S=|\\det A|=|ad-bc|"
+        ],
+        "after": [
+          "符号表示方向。从 $\\mathbf a_1$ 逆时针转小于 $180^\\circ$ 的角能到 $\\mathbf a_2$ 时 $\\det A>0$，顺时针时 $\\det A<0$，两者在同一条直线上时 $\\det A=0$。",
+          "用 $A$ 变换平面时，任何有面积的图形，面积都恰好变成 $|\\det A|$ 倍（把图形用小正方形铺满来想，每个小正方形都变成 $|\\det A|$ 倍的平行四边形）。例如，用 $\\begin{pmatrix}3&0\\\\0&2\\end{pmatrix}$ 变换半径为 1 的圆（面积 $\\pi$），得到横向半径 3、纵向半径 2 的椭圆，面积是 $|\\det A|\\,\\pi=6\\pi$。",
+          "推导：设 $\\mathbf a_1,\\ \\mathbf a_2$ 的夹角为 $\\theta$，则 $S=|\\mathbf a_1||\\mathbf a_2|\\sin\\theta$，所以 $S^2=|\\mathbf a_1|^2|\\mathbf a_2|^2-(\\mathbf a_1\\cdot\\mathbf a_2)^2=(a^2+c^2)(b^2+d^2)-(ab+cd)^2=(ad-bc)^2$。因为 $S\\ge0$，所以 $S=|ad-bc|$，与 $a,b,c,d$ 的符号无关都成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "行列式的性质",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“交换两列，符号相反”，是下面的性质之一。每一条都可以代入 $ad-bc$ 来验证。"
+        ],
+        "formulas": [
+          "\\begin{vmatrix}b&a\\\\d&c\\end{vmatrix}=-\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{交换两列})",
+          "\\begin{vmatrix}ka&b\\\\kc&d\\end{vmatrix}=k\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{某一列乘 }k\\text{})",
+          "\\begin{vmatrix}a&b+ka\\\\c&d+kc\\end{vmatrix}=\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{加上另一列的常数倍})",
+          "\\det A^{\\top}=\\det A,\\qquad \\det I=1"
+        ],
+        "after": [
+          "第 3 条是说，把平行四边形沿第 1 支箭头的方向错开（剪切），底和高不变，所以面积相同。对行也有和列相同的性质（因为 $\\det A^{\\top}=\\det A$）。",
+          "易错点：整个矩阵乘 $k$，两列都乘了 $k$，所以 2×2 时 $\\det(kA)=k^2\\det A$，而不是 $k\\det A$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "可逆与逆矩阵",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“被压扁就无法还原”，准确地说是下面的等价关系。满足 $AX=XA=I$（$I$ 是单位矩阵）的矩阵 $X$ 叫作 $A$ 的逆矩阵，记作 $A^{-1}$；有逆矩阵的矩阵叫作可逆矩阵（非奇异矩阵）。"
+        ],
+        "formulas": [
+          "A\\ \\text{可逆}\\iff\\det A\\neq0",
+          "A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}\\qquad(ad-bc\\neq0)"
+        ],
+        "after": [
+          "$\\det A\\neq0$ 与两个列向量线性无关（哪一个都不是另一个的常数倍。零向量是任何向量的 0 倍，所以列中有零向量时，列向量不是线性无关的）是一回事。",
+          "线性方程组 $A\\mathbf x=\\mathbf p$，若 $\\det A\\neq0$，则有唯一一组解 $\\mathbf x=A^{-1}\\mathbf p$。若 $\\det A=0$，则要么无解，要么有无数组解。",
+          "易错点：逆矩阵的公式中，交换 $a$ 和 $d$，$b$ 和 $c$ 位置不动、只改变符号。最后验证一下 $AA^{-1}=I$ 更放心（逆矩阵的求法和计算例在“逆矩阵”一节中讲解）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "乘积的行列式",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“连续变换时倍数相乘”，准确地说就是下面的公式。2×2 时，把两边按元素展开就能验证。"
+        ],
+        "formulas": [
+          "\\det(AB)=\\det A\\,\\det B",
+          "\\det(A^{-1})=\\frac{1}{\\det A}"
+        ],
+        "after": [
+          "第 2 个公式，可以对 $AA^{-1}=I$ 两边取行列式，得到 $\\det A\\cdot\\det(A^{-1})=\\det I=1$ 而知。另外，在前面的旋转 $R$ 之后再把横竖都放大 2 倍的 $(2I)R$，有 $\\det(2I)\\det R=4\\times1=4$，面积变成 4 倍；把乘的顺序反过来的 $R(2I)$，行列式也同样是 $4$。",
+          "易错点：对于和，$\\det(A+B)=\\det A+\\det B$ 一般不成立。例如 $A=B=I$ 时，$\\det(A+B)=\\det(2I)=4$，但 $\\det A+\\det B=2$。",
+          "拓展：3×3 行列式是 3 个列向量构成的平行六面体的体积加上方向。计算方法在“n 阶行列式”一节中讲解。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "线性方程组的解（克拉默法则）",
+        "fold": "advanced",
+        "paragraphs": [
+          "前面说的“是否有唯一一组解也由这个数决定”，还可以进一步说到：解本身也能用行列式写出。对 $ax+by=p,\\ cx+dy=q$，当 $\\det A=ad-bc\\neq0$ 时，解如下。详细内容在“n 阶行列式”一节中讲解。"
+        ],
+        "formulas": [
+          "x=\\frac{\\begin{vmatrix}p&b\\\\q&d\\end{vmatrix}}{\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}}=\\frac{pd-bq}{ad-bc},\\qquad y=\\frac{\\begin{vmatrix}a&p\\\\c&q\\end{vmatrix}}{\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}}=\\frac{aq-pc}{ad-bc}"
+        ],
+        "after": [
+          "两个分母都是 $\\det A$。$x$ 的分子是把 $A$ 的第 1 列（$x$ 的系数列）换成右边 $\\begin{pmatrix}p\\\\q\\end{pmatrix}$ 所得矩阵的行列式，$y$ 的分子是换掉第 2 列所得矩阵的行列式。",
+          "例如 $2x+y=5,\\ x+3y=5$，$\\det A=2\\times3-1\\times1=5$，$x=\\frac{5\\times3-1\\times5}{5}=2$，$y=\\frac{2\\times5-5\\times1}{5}=1$。代入得 $2\\times2+1=5$，$2+3\\times1=5$，确实是解。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $A=\\begin{pmatrix}4&-1\\\\3&2\\end{pmatrix}$ 的行列式，并回答用 $A$ 变换边长为 1 的正方形所得图形的面积，以及是否翻了过来。",
+        "steps": [
+          "$\\det A=ad-bc=4\\times2-(-1)\\times3$。",
+          "$(-1)\\times3=-3$，所以 $8-(-3)=8+3=11$。",
+          "变换后的图形是平行四边形，面积是 $|\\det A|=11$。",
+          "$\\det A=11>0$，所以没有翻过来（从第 1 列 $(4,\\,3)$ 到第 2 列 $(-1,\\,2)$ 是逆时针）。"
+        ],
+        "answer": "$\\det A=11$。面积是 $11$，没有翻过来。"
+      },
+      {
+        "prompt": "求使 $A=\\begin{pmatrix}k&2\\\\3&k-1\\end{pmatrix}$ 没有逆矩阵的常数 $k$ 的值。",
+        "steps": [
+          "没有逆矩阵是在 $\\det A=0$ 的时候。",
+          "$\\det A=k(k-1)-2\\times3=k^2-k-6$。",
+          "把 $k^2-k-6=0$ 因式分解得 $(k-3)(k+2)=0$，所以 $k=3,\\ -2$。",
+          "检验：$k=3$ 时是 $\\begin{pmatrix}3&2\\\\3&2\\end{pmatrix}$，第 2 列 $(2,\\,2)$ 是第 1 列 $(3,\\,3)$ 的 $\\frac{2}{3}$ 倍。$k=-2$ 时是 $\\begin{pmatrix}-2&2\\\\3&-3\\end{pmatrix}$，第 2 列是第 1 列的 $-1$ 倍。"
+        ],
+        "answer": "$k=3$ 或 $k=-2$"
+      },
+      {
+        "prompt": "用行列式求以 3 点 $\\mathrm A(1,\\,1),\\ \\mathrm B(6,\\,2),\\ \\mathrm C(3,\\,4)$ 为顶点的三角形的面积。",
+        "steps": [
+          "考虑以 $\\overrightarrow{\\mathrm{AB}}=(5,\\,1)$、$\\overrightarrow{\\mathrm{AC}}=(2,\\,3)$ 为两列的矩阵。",
+          "$\\begin{vmatrix}5&2\\\\1&3\\end{vmatrix}=5\\times3-2\\times1=13$，两个向量构成的平行四边形的面积是 $13$。",
+          "三角形恰好是这个平行四边形的一半，所以面积是 $\\frac{1}{2}|13|=\\frac{13}{2}=6.5$。把两列按相反顺序排列，行列式就变成 $-13$，所以求面积要用绝对值。"
+        ],
+        "answer": "$\\frac{13}{2}=6.5$"
+      }
+    ],
+    "summary": [
+      "2×2 矩阵的行列式是 $\\det A=ad-bc$，是给列向量构成的平行四边形的面积加上方向（翻过来就是负号）的数。用 $A$ 变换后，任何图形的面积都变成 $|\\det A|$ 倍。",
+      "$\\det A\\neq0$、$A$ 可逆（有逆矩阵）、列向量线性无关，三者等价；逆矩阵是 $\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。",
+      "$\\det(AB)=\\det A\\det B$ 成立，但 $\\det(A+B)=\\det A+\\det B$ 一般不成立；2×2 时 $\\det(kA)=k^2\\det A$。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

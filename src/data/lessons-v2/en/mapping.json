@@ -1,0 +1,484 @@
+{
+  "mapping/injective": {
+    "hook": {
+      "title": "Why can you tell who someone is from a membership number, but not from a family name?",
+      "lead": [
+        "If you give each member their own number, the number determines exactly one member. But with family names, there are many people named \"Sato,\" so the family name doesn't determine the person. Both are systems that \"assign one thing to each person,\" but they differ in whether you can trace them backward.",
+        "We'll organize ways of assigning by two properties: whether different people never collide at the same destination (injective), and whether nothing on the destination side is left out (surjective). When both hold, you can build the reverse assignment (the inverse map)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A map gives each element exactly one destination",
+        "paragraphs": [
+          "A rule $f$ that assigns to each element $x$ of a set $X$ exactly one element of a set $Y$ is called a map from $X$ to $Y$, written $f:X\\to Y$. The element assigned to $x$ is written $f(x)$; $X$ is called the domain and $Y$ the codomain.",
+          "If some $x$ has no destination, or some $x$ has two destinations, it isn't a map. On the other hand, on the $Y$ side it's fine to have elements no arrow reaches, or elements that two or more arrows reach. The set of elements that are actually reached, $f(X)=\\{f(x)\\mid x\\in X\\}$, is called the image of $f$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f:\\{1,\\ 2,\\ 3\\}\\to\\{1,\\ 2,\\ 3,\\ 4\\}$ with $f(1)=2$, $f(2)=4$, $f(3)=2$, how many elements does the image $f(X)$ have?",
+          "choices": null,
+          "answer": "2",
+          "why": "The elements reached are 2 and 4, so $f(X)=\\{2,\\ 4\\}$, which has 2 elements. It is different from the codomain $\\{1,\\ 2,\\ 3,\\ 4\\}$."
+        }
+      },
+      {
+        "heading": "Injective: different elements go to different destinations",
+        "paragraphs": [
+          "When different elements of $X$ always go to different elements, $f$ is called injective. A membership number is injective, because different people never get the same number.",
+          "A map between finite sets can be written as a table with $x$ and $f(x)$ in two rows: $\\begin{array}{c|ccc}x & 1 & 2 & 3\\\\ \\hline f(x) & b & a & b\\end{array}$. If no value appears twice in the $f(x)$ row, it is injective; in this example $b$ appears twice, so it is not injective. This demo starts with the same map. Reassign the arrows and check that when two arrows collide at the same destination (turning red), the map is no longer injective."
+        ],
+        "demo": {
+          "id": "mapping/injective:arrows"
+        },
+        "quick": {
+          "q": "Let $f:\\{1,\\ 2,\\ 3\\}\\to\\{1,\\ 2,\\ 3,\\ 4\\}$ with $f(1)=3$, $f(2)=1$, $f(3)=4$. Is $f$ injective?",
+          "choices": [
+            "It is injective",
+            "It is not injective"
+          ],
+          "answer": "It is injective",
+          "why": "The destinations 3, 1, 4 are all different, so it is injective. No element goes to 2, but that has nothing to do with whether it's injective."
+        }
+      },
+      {
+        "heading": "Surjective: nothing left out on the destination side",
+        "paragraphs": [
+          "When every element $y$ of $Y$ has at least one $x\\in X$ with $f(x)=y$, $f$ is called surjective. Equivalently, the image $f(X)$ equals the whole codomain $Y$.",
+          "For finite sets, it is surjective if every element of $Y$ appears at least once in the $f(x)$ row of the table. Any number of arrows may come to the same destination."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Let $f:\\{1,\\ 2,\\ 3,\\ 4\\}\\to\\{a,\\ b\\}$ with $f(1)=a$, $f(2)=a$, $f(3)=a$, $f(4)=b$. Is $f$ surjective?",
+          "choices": [
+            "It is not surjective",
+            "It is surjective"
+          ],
+          "answer": "It is surjective",
+          "why": "Arrows reach both $a$ and $b$, so it is surjective. Three arrows gather at $a$, so it is not injective."
+        }
+      },
+      {
+        "heading": "With a bijection, you can trace the arrows backward",
+        "paragraphs": [
+          "A map that is both injective and surjective is called a bijection. For a bijection, every $y$ in $Y$ has exactly one $x$ with $f(x)=y$.",
+          "So you can build a map $f^{-1}:Y\\to X$ that assigns that $x$ to $y$. This is called the inverse map. With a table, you just read it with the two rows swapped."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f:\\{1,\\ 2,\\ 3\\}\\to\\{1,\\ 2,\\ 3\\}$ with $f(1)=2$, $f(2)=3$, $f(3)=1$, what is $f^{-1}(1)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$f(3)=1$, so tracing 1 backward gives 3. $f^{-1}(1)$ is not $\\frac{1}{f(1)}$."
+        }
+      },
+      {
+        "heading": "Even with the same formula, the answer depends on the domain and codomain",
+        "paragraphs": [
+          "Viewing $f(x)=x^2$ as a map from all real numbers $\\mathbb{R}$ to $\\mathbb{R}$, it is not injective since $f(1)=f(-1)=1$, and not surjective either since no $x$ gives $-1$.",
+          "Narrowing the domain to $x\\ge0$ removes the collisions, so it becomes injective. If you also make the codomain $y\\ge0$, it becomes surjective too, and the inverse map is $f^{-1}(y)=\\sqrt y$. Injective and surjective depend not only on the formula but on \"from where to where the map goes.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Viewing $f(x)=x^2$ as a map from $\\mathbb{R}$ to $\\{y\\mid y\\ge0\\}$, what is it?",
+          "choices": [
+            "Injective but not surjective",
+            "Surjective but not injective",
+            "A bijection (injective and surjective)",
+            "Neither injective nor surjective"
+          ],
+          "answer": "Surjective but not injective",
+          "why": "Every $y$ that is 0 or more has $x=\\sqrt y$, so it is surjective. $f(2)=f(-2)$, so it is not injective."
+        }
+      },
+      {
+        "heading": "The number of elements alone tells you what a map can't be",
+        "paragraphs": [
+          "For finite sets, if $X$ has more elements than $Y$, two arrows must collide at the same destination somewhere, so the map can't be injective (the pigeonhole principle). If you match 367 people to the 366 possible birthdays, there are always two people with the same birthday.",
+          "Conversely, if $X$ has fewer elements than $Y$, there aren't enough arrows, so the map can't be surjective. When the numbers of elements are equal, injective implies surjective and surjective implies injective, so checking either one shows it is a bijection."
+        ],
+        "demo": {
+          "id": "mapping/injective:arrows:counts"
+        },
+        "quick": {
+          "q": "If $X$ has 5 elements and $Y$ has 4, can $f:X\\to Y$ be injective?",
+          "choices": [
+            "Yes, it can",
+            "No, it can't",
+            "It depends on $f$"
+          ],
+          "answer": "No, it can't",
+          "why": "If you point 5 arrows at 4 destinations, two of them collide at the same destination somewhere, so no $f$ can be injective."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Maps, domain, codomain, and image",
+        "fold": null,
+        "paragraphs": [
+          "\"A rule that gives exactly one destination\" from before is, precisely, as follows. For sets $X,\\ Y$, a rule $f$ that assigns to each element $x$ of $X$ exactly one element $f(x)$ of $Y$ is called a map from $X$ to $Y$, written $f:X\\to Y$. $X$ is called the domain and $Y$ the codomain.",
+          "$f(x)$ is called the image of $x$, and $f(X)=\\{f(x)\\mid x\\in X\\}$ is called the image (range) of $f$. The image is always a subset of the codomain, $f(X)\\subset Y$, but they need not be equal."
+        ],
+        "formulas": [
+          "f:X\\to Y,\\qquad f(X)=\\{f(x)\\mid x\\in X\\}\\subset Y"
+        ],
+        "after": [
+          "Two maps are equal when they have the same domain and codomain and the same value at every $x$. Even with the same formula $x^2$, different domains or codomains make different maps.",
+          "Common mistake: don't confuse the codomain $Y$ with the image $f(X)$. Surjective means these two are equal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Injective maps",
+        "fold": null,
+        "paragraphs": [
+          "\"Different elements go to different destinations\" from before is the following definition. To prove it, assume $f(x_1)=f(x_2)$ and derive $x_1=x_2$ (the contrapositive form). To show a map is not injective, give one pair with $x_1\\neq x_2$ and $f(x_1)=f(x_2)$."
+        ],
+        "formulas": [
+          "f\\ \\text{is injective}\\iff(x_1\\neq x_2\\Rightarrow f(x_1)\\neq f(x_2))\\iff(f(x_1)=f(x_2)\\Rightarrow x_1=x_2)"
+        ],
+        "after": [
+          "$f:\\mathbb{R}\\to\\mathbb{R}$, $f(x)=2x+1$ is injective, since $2x_1+1=2x_2+1$ gives $x_1=x_2$. $g(x)=x^2$ is not injective, since $g(1)=g(-1)$.",
+          "Common mistake: \"if $x_1=x_2$, then $f(x_1)=f(x_2)$\" holds for every map (because each has exactly one destination), so it doesn't prove injectivity. The direction is backward."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Surjective maps",
+        "fold": null,
+        "paragraphs": [
+          "\"Nothing left out\" from before is the following definition. To prove it, solve the equation $f(x)=y$ for an arbitrary $y\\in Y$ and check that the solution $x$ lies in the domain $X$. To show a map is not surjective, give one $y\\in Y$ that no $x$ reaches."
+        ],
+        "formulas": [
+          "f\\ \\text{is surjective}\\iff\\text{for every}\\ y\\in Y\\ \\text{there is an}\\ x\\in X\\ \\text{with}\\ f(x)=y\\iff f(X)=Y"
+        ],
+        "after": [
+          "$f:\\mathbb{R}\\to\\mathbb{R}$, $f(x)=2x+1$ is surjective, since every $y$ has $x=\\frac{y-1}{2}\\in\\mathbb{R}$. But if you view the same formula as a map from the integers $\\mathbb{Z}$ to $\\mathbb{Z}$, $f(n)=2n+1$ is always odd, and no $n$ reaches an even $y$, so it is not surjective.",
+          "Common mistake: check all the way to whether the $x$ you get from solving $f(x)=y$ is in the domain. In the $\\mathbb{Z}$ example with $y=4$, $x=\\frac{3}{2}$, which is not an integer."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bijections and inverse maps",
+        "fold": null,
+        "paragraphs": [
+          "\"Tracing backward\" from before is as follows. A map that is both injective and surjective is called a bijection. If $f:X\\to Y$ is a bijection, then the map $f^{-1}:Y\\to X$ that assigns to each $y\\in Y$ the unique $x$ with $f(x)=y$ is determined, and it is called the inverse map of $f$."
+        ],
+        "formulas": [
+          "f^{-1}(y)=x\\iff f(x)=y",
+          "f^{-1}\\circ f=\\mathrm{id}_X,\\qquad f\\circ f^{-1}=\\mathrm{id}_Y"
+        ],
+        "after": [
+          "$\\mathrm{id}_X$ is the identity map, which sends each element of $X$ to itself. Conversely, if there is a map $g:Y\\to X$ satisfying $g\\circ f=\\mathrm{id}_X$ and $f\\circ g=\\mathrm{id}_Y$, then $f$ is a bijection and $g=f^{-1}$. Having an inverse map is equivalent to being a bijection.",
+          "For a bijection given by a formula, find the inverse map by solving $y=f(x)$ for $x$. For $f(x)=2x+1$, $f^{-1}(y)=\\frac{y-1}{2}$.",
+          "Common mistake: $f^{-1}(y)$ is a value of the inverse map, not $\\frac{1}{f(y)}$ (a reciprocal)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding for finite sets",
+        "fold": null,
+        "paragraphs": [
+          "The table and the counting of elements from before come together as follows. Let $X,\\ Y$ be finite sets with $|X|,\\ |Y|$ elements. If no value appears two or more times in the $f(x)$ row of the table, the map is injective; if every element of $Y$ appears, it is surjective."
+        ],
+        "formulas": [
+          "f\\ \\text{injective}\\Rightarrow|X|\\le|Y|,\\qquad f\\ \\text{surjective}\\Rightarrow|X|\\ge|Y|",
+          "|X|=|Y|\\ \\text{implies}\\quad f\\ \\text{injective}\\iff f\\ \\text{surjective}\\iff f\\ \\text{bijective}"
+        ],
+        "after": [
+          "If the map is injective, the image $f(X)$ has exactly $|X|$ elements, so $|X|=|f(X)|\\le|Y|$. If it is surjective, $|Y|=|f(X)|\\le|X|$. If $|X|=|Y|$ and it is injective, then $|f(X)|=|Y|$ gives $f(X)=Y$, so it is surjective.",
+          "Deciding procedure: check separately (1) whether the $f(x)$ row has repeats (injective) and (2) whether every element of the codomain appears (surjective), then answer with one of the 4 cases, such as \"injective but not surjective.\" The inequalities on counts let you rule out impossible cases right away."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Composite maps and injective and surjective maps",
+        "fold": "advanced",
+        "paragraphs": [
+          "For $f:X\\to Y$ and $g:Y\\to Z$, the composite $g\\circ f:X\\to Z$ is defined by $(g\\circ f)(x)=g(f(x))$. If $f,\\ g$ are both injective, $g\\circ f$ is injective; if both are surjective, $g\\circ f$ is surjective."
+        ],
+        "formulas": [
+          "g\\circ f\\ \\text{injective}\\Rightarrow f\\ \\text{injective},\\qquad g\\circ f\\ \\text{surjective}\\Rightarrow g\\ \\text{surjective},\\qquad (g\\circ f)^{-1}=f^{-1}\\circ g^{-1}"
+        ],
+        "after": [
+          "The last formula is the inverse map when $f,\\ g$ are both bijections. Just as when you put on socks and then shoes, you take the shoes off first, the order is reversed."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Define $f:\\{1,\\ 2,\\ 3,\\ 4,\\ 5\\}\\to\\{1,\\ 2,\\ 3,\\ 4,\\ 5\\}$ by $f(1)=2$, $f(2)=5$, $f(3)=3$, $f(4)=1$, $f(5)=4$. Check that $f$ is a bijection, and make the table for the inverse map $f^{-1}$.",
+        "steps": [
+          "The values of $f(x)$, 2, 5, 3, 1, 4, have no repeats, so it is injective.",
+          "All of 1, 2, 3, 4, 5 in the codomain appear, so it is surjective (since $|X|=|Y|=5$, once injective is checked, surjective follows too).",
+          "For the inverse map, read $f(x)=y$ as $y\\mapsto x$: $f^{-1}(1)=4$, $f^{-1}(2)=1$, $f^{-1}(3)=3$, $f^{-1}(4)=5$, $f^{-1}(5)=2$."
+        ],
+        "answer": "A bijection. $f^{-1}$ is $1\\mapsto4,\\ 2\\mapsto1,\\ 3\\mapsto3,\\ 4\\mapsto5,\\ 5\\mapsto2$."
+      },
+      {
+        "prompt": "Show that $f:\\mathbb{R}\\to\\mathbb{R}$, $f(x)=3x-2$ is a bijection, and find its inverse map. Also find the value of $f^{-1}(7)$.",
+        "steps": [
+          "Injective: if $3x_1-2=3x_2-2$, adding 2 to both sides and dividing by 3 gives $x_1=x_2$.",
+          "Surjective: for any real number $y$, solving $3x-2=y$ gives $x=\\frac{y+2}{3}$, which is a real number, so it lies in the domain.",
+          "The inverse map is $f^{-1}(y)=\\frac{y+2}{3}$, and $f^{-1}(7)=\\frac{9}{3}=3$. Check: $f(3)=9-2=7$."
+        ],
+        "answer": "A bijection, with $f^{-1}(y)=\\frac{y+2}{3}$. $f^{-1}(7)=3$."
+      },
+      {
+        "prompt": "Is $f:\\mathbb{R}\\to\\mathbb{R}$, $f(x)=x^2-2x$ injective? Surjective? Also, narrow the domain and codomain so that it becomes a bijection.",
+        "steps": [
+          "Completing the square gives $f(x)=(x-1)^2-1$, with minimum value $-1$.",
+          "$f(0)=0=f(2)$, so it is not injective.",
+          "$f(x)\\ge-1$, so, for example, no $x$ gives $y=-2$; it is not surjective.",
+          "If the domain is $\\{x\\mid x\\ge1\\}$ and the codomain is $\\{y\\mid y\\ge-1\\}$, then $x=1+\\sqrt{y+1}$ is uniquely determined, so it is a bijection."
+        ],
+        "answer": "Neither injective nor surjective (the minimum value of $f(x)$ is $-1$). With $f:\\{x\\mid x\\ge1\\}\\to\\{y\\mid y\\ge-1\\}$, it is a bijection."
+      }
+    ],
+    "summary": [
+      "A map $f:X\\to Y$ assigns to each element of the domain $X$ exactly one element of the codomain $Y$. The image $f(X)$ is a subset of $Y$ and need not equal $Y$.",
+      "Injective means \"$f(x_1)=f(x_2)\\Rightarrow x_1=x_2$\" (no collisions), and surjective means \"every $y\\in Y$ has an $x\\in X$ with $f(x)=y$\" (nothing left out). Both change with the choice of domain and codomain.",
+      "A bijection has an inverse map $f^{-1}$, with $f^{-1}\\circ f=\\mathrm{id}_X$ and $f\\circ f^{-1}=\\mathrm{id}_Y$. For finite sets, check the table for repeats and for elements that don't appear; if $|X|=|Y|$, injective and surjective are equivalent."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "mapping/equivalence": {
+    "hook": {
+      "title": "If today is Wednesday, what day of the week is it 100 days from now?",
+      "lead": [
+        "You can find the answer without flipping through 100 days of the calendar. The same day of the week comes around every 7 days, so you move ahead only by 2, the remainder when 100 is divided by 7: Friday.",
+        "Here the dates are split into 7 groups by the relation \"falls on the same day of the week.\" The conditions for a relation to split things into groups this neatly are the three laws of an equivalence relation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A relation either holds or doesn't between two elements",
+        "paragraphs": [
+          "A condition that is determined to hold or not hold for any two elements $a,\\ b$ of a set $A$ is called a relation on $A$. We write $a\\sim b$ when it holds. \"Falls on the same day of the week,\" \"$a\\le b$,\" and \"$a-b$ is even\" are all relations.",
+          "For a finite set, a relation can be represented by the set $R$ listing all the pairs $(a,\\ b)$ for which it holds. $(a,\\ b)$ and $(b,\\ a)$ are counted as different pairs (ordered pairs)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On $A=\\{1,\\ 2,\\ 3,\\ 4\\}$, consider the relation \"$a+b$ is even.\" How many ordered pairs $(a,\\ b)$ with $a\\sim b$ are there in all?",
+          "choices": null,
+          "answer": "8",
+          "why": "$a+b$ is even when $a,\\ b$ are both odd (1, 3) or both even (2, 4). There are $2\\times2=4$ pairs of odd numbers and 4 pairs of even numbers, 8 in all."
+        }
+      },
+      {
+        "heading": "Three conditions for a relation that can be used to group things",
+        "paragraphs": [
+          "A relation that can be used to sort things into groups, like \"falls on the same day of the week,\" satisfies the following three. Reflexive law: every $a$ has $a\\sim a$. Symmetric law: if $a\\sim b$, then $b\\sim a$. Transitive law: if $a\\sim b$ and $b\\sim c$, then $a\\sim c$.",
+          "A relation that satisfies all three is called an equivalence relation. If even one is missing, elements that should be in the same group may not be, or the relation may go only one way, and the groups aren't well determined."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the order relation \"$a\\le b$\" on real numbers, which law fails?",
+          "choices": [
+            "Reflexive law",
+            "Symmetric law",
+            "Transitive law"
+          ],
+          "answer": "Symmetric law",
+          "why": "$a\\le a$ holds, and from $a\\le b$ and $b\\le c$ you can also say $a\\le c$. But $1\\le2$ while $2\\le1$ is not true, so the symmetric law fails."
+        }
+      },
+      {
+        "heading": "For a finite set, check one by one with a grid",
+        "paragraphs": [
+          "A relation on a finite set is easier to check when drawn as a grid of cells. The reflexive law means all the cells on the diagonal are filled in, and the symmetric law means the grid is symmetric about the diagonal.",
+          "To show a law fails, one counterexample is enough. Fill in and erase cells in this demo, and see which law breaks with which counterexample."
+        ],
+        "demo": {
+          "id": "mapping/equivalence:relation"
+        },
+        "quick": {
+          "q": "For $A=\\{1,\\ 2,\\ 3\\}$ and $R=\\{(1,\\ 1),\\ (2,\\ 2),\\ (3,\\ 3),\\ (1,\\ 3)\\}$, which law fails?",
+          "choices": [
+            "Reflexive law",
+            "Transitive law",
+            "Symmetric law"
+          ],
+          "answer": "Symmetric law",
+          "why": "All three diagonal pairs are present, so the reflexive law holds. $(1,\\ 3)$ is there but $(3,\\ 1)$ is not, so the symmetric law fails. The transitive law holds, because chaining pairs never requires a new pair."
+        }
+      },
+      {
+        "heading": "For the transitive law, check every two pairs that chain together",
+        "paragraphs": [
+          "The transitive law is easy to overlook. Every time you find two pairs that chain through a shared element, like $(a,\\ b)$ and $(b,\\ c)$, where the second element of the first equals the first element of the second, check whether $(a,\\ c)$ is there.",
+          "For example, take $A=\\{1,\\ 2,\\ 3\\}$ and $R=\\{(1,\\ 1),\\ (2,\\ 2),\\ (3,\\ 3),\\ (1,\\ 2),\\ (2,\\ 1),\\ (1,\\ 3),\\ (3,\\ 1)\\}$. $(2,\\ 1)$ and $(1,\\ 3)$ chain together, but $(2,\\ 3)$ is missing, so the transitive law fails."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "We want to add ordered pairs to this $R$ to make it an equivalence relation. At least how many must be added?",
+          "choices": null,
+          "answer": "2",
+          "why": "The transitive law needs $(2,\\ 3)$, and keeping the symmetric law requires $(3,\\ 2)$ too. Adding these 2 completes all the pairs of $A$, giving an equivalence relation."
+        }
+      },
+      {
+        "heading": "Equivalence classes: groups of mutually equivalent elements",
+        "paragraphs": [
+          "Given an equivalence relation $\\sim$, the set of all elements equivalent to $a$ is called the equivalence class of $a$ and is written $[a]$. Splitting the integers by \"having the same remainder when divided by 3\" gives three equivalence classes: $[0],\\ [1],\\ [2]$.",
+          "Any element of the same class can be chosen as its representative: $[1]=[4]=[-2]$. Two equivalence classes are either exactly the same or completely separate, with no elements in common.",
+          "The day-of-the-week problem from the opening works the same way. Splitting dates by \"the difference in days is a multiple of 7\" gives 7 equivalence classes, and $n$ days from today falls in the class reached by moving ahead by the remainder when $n$ is divided by 7. For 100 days, $100=7\\times14+2$, so moving 2 ahead from Wednesday gives Friday."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On all integers, consider the equivalence relation \"$a-b$ is a multiple of 4.\" How many equivalence classes are there?",
+          "choices": null,
+          "answer": "4",
+          "why": "There are 4 possible remainders on division by 4: 0, 1, 2, 3, and having equal remainders is the same as $a-b$ being a multiple of 4. So there are 4 equivalence classes: $[0],\\ [1],\\ [2],\\ [3]$."
+        }
+      },
+      {
+        "heading": "A grouping determines an equivalence relation",
+        "paragraphs": [
+          "The equivalence classes split $A$ with no overlaps and nothing left out. Such a way of splitting is called a partition. Conversely, if you fix a partition first and take \"is in the same group\" as the relation, it is an equivalence relation.",
+          "In other words, equivalence relations and partitions are two views of the same thing. For a finite set, squaring the number of elements in each group and adding gives the number of ordered pairs in $R$."
+        ],
+        "demo": {
+          "id": "mapping/equivalence:relation:partition"
+        },
+        "quick": {
+          "q": "If you split $A=\\{1,\\ 2,\\ 3,\\ 4,\\ 5\\}$ into the groups $\\{1,\\ 4\\},\\ \\{2,\\ 5\\},\\ \\{3\\}$ and make the equivalence relation from them, how many ordered pairs does it have?",
+          "choices": null,
+          "answer": "9",
+          "why": "Within each group, any two elements (including an element with itself) are equivalent. Adding the squares of the group sizes gives $2^2+2^2+1^2=9$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Relations and equivalence relations",
+        "fold": null,
+        "paragraphs": [
+          "\"The set listing the pairs for which it holds\" from before is, precisely, as follows. A (binary) relation on a set $A$ is a subset $R$ of the Cartesian product $A\\times A=\\{(a,\\ b)\\mid a,\\ b\\in A\\}$, and $(a,\\ b)\\in R$ is written $a\\sim b$.",
+          "When a relation $\\sim$ satisfies all three of the following, it is called an equivalence relation."
+        ],
+        "formulas": [
+          "\\text{Reflexive law: for every}\\ a\\in A,\\ a\\sim a",
+          "\\text{Symmetric law: }a\\sim b\\Rightarrow b\\sim a",
+          "\\text{Transitive law: }a\\sim b\\ \\text{and}\\ b\\sim c\\Rightarrow a\\sim c"
+        ],
+        "after": [
+          "Examples of equivalence relations: on $\\mathbb{Z}$, \"$a-b$ is a multiple of $n$\" ($n$ a positive integer; written $a\\equiv b\\pmod n$); \"congruent\" and \"similar\" for triangles; \"parallel or identical\" for lines. Examples that are not equivalence relations: \"$a\\le b$\" (the symmetric law fails) and \"$a\\neq b$\" (the reflexive law fails).",
+          "Common mistake: the reflexive law must hold \"for every $a$.\" Having just a few pairs $(a,\\ a)$ in $R$ isn't enough."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to check the three laws, and counterexamples",
+        "fold": null,
+        "paragraphs": [
+          "What you checked with the grid before can be summed up as a procedure. For a finite set $A$ and $R\\subset A\\times A$, check (1) whether $(a,\\ a)\\in R$ for every $a$, (2) whether $(b,\\ a)\\in R$ whenever $(a,\\ b)\\in R$, and (3) whether $(a,\\ c)\\in R$ whenever $(a,\\ b),\\ (b,\\ c)\\in R$."
+        ],
+        "formulas": [
+          "\\text{Negations: there is an}\\ a\\ \\text{with}\\ (a,\\ a)\\notin R\\quad/\\quad(a,\\ b)\\in R,\\ (b,\\ a)\\notin R\\quad/\\quad(a,\\ b),\\ (b,\\ c)\\in R,\\ (a,\\ c)\\notin R"
+        ],
+        "after": [
+          "To show a law holds, check every case; to show it fails, give one counterexample. This is the same as the negation of \"for every ...\" being \"for some ..., it fails.\"",
+          "For the transitive law, the cases $a=b$ and $b=c$ are also to be checked, but then $(a,\\ c)$ is one of the original pairs itself, so it holds automatically. It is enough to check chains that pass through a different element.",
+          "Common mistake: \"if $(a,\\ b)$ and $(b,\\ a)$ are present, the transitive law requires $(a,\\ a)$.\" It may look as if the reflexive law follows from the symmetric and transitive laws, but if some $a$ is related to no element at all, the reflexive law doesn't follow."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equivalence classes and quotient sets",
+        "fold": null,
+        "paragraphs": [
+          "The groups from before are the following equivalence classes. For an equivalence relation $\\sim$, the equivalence class of $a$ and the set of all equivalence classes (the quotient set) are defined as follows."
+        ],
+        "formulas": [
+          "[a]=\\{x\\in A\\mid x\\sim a\\}",
+          "A/\\!\\sim\\ =\\{[a]\\mid a\\in A\\}",
+          "a\\sim b\\iff[a]=[b]"
+        ],
+        "after": [
+          "By the reflexive law, $a\\in[a]$, so an equivalence class is never empty. An element chosen from an equivalence class is called a representative.",
+          "Whichever element you choose as the representative, the equivalence class is the same, so when writing the elements of a quotient set, we usually use representatives chosen in a fixed way, such as the smallest number that is 0 or more.",
+          "For $a\\equiv b\\pmod 3$ on $\\mathbb{Z}$, $[0]=\\{\\ldots,\\ -3,\\ 0,\\ 3,\\ 6,\\ \\ldots\\}$, $[1]=\\{\\ldots,\\ -2,\\ 1,\\ 4,\\ \\ldots\\}$, $[2]=\\{\\ldots,\\ -1,\\ 2,\\ 5,\\ \\ldots\\}$, and $\\mathbb{Z}/\\!\\sim$ consists of 3 elements.",
+          "Common mistake: the elements of the quotient set $A/\\!\\sim$ are not elements of $A$ but equivalence classes (subsets of $A$). $[1]$ and $[4]$ are one and the same element."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equivalence classes are either equal or disjoint",
+        "fold": "derivation",
+        "paragraphs": [
+          "Suppose $[a]$ and $[b]$ have a common element $c$. From $c\\sim a$ and $c\\sim b$, the symmetric law gives $a\\sim c$, and the transitive law gives $a\\sim b$.",
+          "Then if $x\\in[a]$, from $x\\sim a$ and $a\\sim b$ we get $x\\sim b$, so $x\\in[b]$. In the same way $[b]\\subset[a]$, so $[a]=[b]$. What we used here are the symmetric and transitive laws. The reflexive law is used for $a\\in[a]$, that is, for every element belonging to some equivalence class (nothing left out). Only with all three laws together do you get a partition."
+        ],
+        "formulas": [
+          "[a]\\cap[b]\\neq\\varnothing\\Rightarrow[a]=[b]"
+        ]
+      },
+      {
+        "heading": "The correspondence between equivalence relations and partitions",
+        "fold": null,
+        "paragraphs": [
+          "\"A grouping determines an equivalence relation\" from before is the following theorem. When a family of subsets of a set $A$ consists of nonempty, pairwise disjoint sets whose union is all of $A$, it is called a partition of $A$."
+        ],
+        "formulas": [
+          "\\text{equivalence relation}\\ \\sim\\ \\longmapsto\\ \\text{partition}\\ A/\\!\\sim",
+          "\\text{partition}\\ \\longmapsto\\ a\\sim b\\iff a,\\ b\\ \\text{belong to the same subset}"
+        ],
+        "after": [
+          "The set of all equivalence classes is a partition (the result of the previous section), and conversely, the relation made from a partition is an equivalence relation. These two correspondences are inverse to each other, so equivalence relations and partitions correspond one-to-one.",
+          "For a finite set whose equivalence classes have $k_1,\\ k_2,\\ \\ldots,\\ k_m$ elements, $R$ has $k_1^2+k_2^2+\\cdots+k_m^2$ elements. That's because within each equivalence class, every ordered pair is in $R$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Fractions are built as equivalence classes",
+        "fold": "advanced",
+        "paragraphs": [
+          "For pairs of integers $(a,\\ b)$ ($b\\neq0$), defining a relation by $(a,\\ b)\\sim(c,\\ d)\\iff ad=bc$ gives an equivalence relation. The transitive law can be shown like this: from $ad=bc$ and $cf=de$ we get $adf=bcf=bde$, and dividing by $d\\neq0$ gives $af=be$.",
+          "The equivalence class $[(a,\\ b)]$ is the fraction $\\frac{a}{b}$. $\\frac{1}{2}=\\frac{2}{4}$ means that $(1,\\ 2)$ and $(2,\\ 4)$ are in the same equivalence class."
+        ],
+        "formulas": [
+          "\\frac{a}{b}=\\frac{c}{d}\\iff ad=bc\\qquad(b\\neq0,\\ d\\neq0)"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "On the integers $\\mathbb{Z}$, define $a\\sim b\\iff a-b$ is a multiple of 5. Show that this is an equivalence relation, and say how many equivalence classes there are.",
+        "steps": [
+          "Reflexive law: $a-a=0=5\\times0$, so $a\\sim a$.",
+          "Symmetric law: if $a-b=5k$, then $b-a=5\\times(-k)$, so $b\\sim a$.",
+          "Transitive law: if $a-b=5k$ and $b-c=5l$, then $a-c=5(k+l)$, so $a\\sim c$.",
+          "$a\\sim b$ is the same as \"having the same remainder on division by 5,\" so according to the remainders 0, 1, 2, 3, 4, there are 5 equivalence classes: $[0],\\ [1],\\ [2],\\ [3],\\ [4]$."
+        ],
+        "answer": "It is an equivalence relation. There are 5 equivalence classes: $[0],\\ [1],\\ [2],\\ [3],\\ [4]$."
+      },
+      {
+        "prompt": "On $A=\\{1,\\ 2,\\ \\ldots,\\ 10\\}$, define $a\\sim b\\iff a$ and $b$ have the same remainder when divided by 3. Write out the equivalence classes and find the number of ordered pairs $(a,\\ b)$ with $a\\sim b$.",
+        "steps": [
+          "Remainder 1: $[1]=\\{1,\\ 4,\\ 7,\\ 10\\}$; remainder 2: $[2]=\\{2,\\ 5,\\ 8\\}$; remainder 0: $[3]=\\{3,\\ 6,\\ 9\\}$.",
+          "Together the three contain each of 1 through 10 exactly once, so they form a partition.",
+          "Every ordered pair within each equivalence class is included, so there are $4^2+3^2+3^2=16+9+9=34$."
+        ],
+        "answer": "Three classes: $\\{1,\\ 4,\\ 7,\\ 10\\},\\ \\{2,\\ 5,\\ 8\\},\\ \\{3,\\ 6,\\ 9\\}$. There are 34 ordered pairs."
+      },
+      {
+        "prompt": "On all real numbers, define $a\\sim b\\iff|a-b|\\le1$ (\"close\": the difference is at most 1). Is this an equivalence relation?",
+        "steps": [
+          "Reflexive law: $|a-a|=0\\le1$, so it holds.",
+          "Symmetric law: $|b-a|=|a-b|$, so it holds.",
+          "Transitive law: take $a=0,\\ b=0.8,\\ c=1.6$. Then $|0-0.8|=0.8\\le1$ and $|0.8-1.6|=0.8\\le1$, but $|0-1.6|=1.6>1$.",
+          "The transitive law has a counterexample, so it is not an equivalence relation. Chaining \"close\" together lets you reach far away."
+        ],
+        "answer": "It is not an equivalence relation (the reflexive and symmetric laws hold, but the transitive law fails; counterexample: $0\\sim0.8$ and $0.8\\sim1.6$, but $|0-1.6|=1.6>1$)."
+      }
+    ],
+    "summary": [
+      "An equivalence relation is a relation that satisfies all three of the reflexive law ($a\\sim a$), the symmetric law ($a\\sim b\\Rightarrow b\\sim a$), and the transitive law ($a\\sim b,\\ b\\sim c\\Rightarrow a\\sim c$).",
+      "For a finite set, check the diagonal pairs, the reversed pairs, and the pair at the ends of each two chained pairs one by one; when a law fails, give one counterexample. Watch out for overlooking the transitive law.",
+      "Equivalence classes $[a]$ are either equal or disjoint, and they partition $A$. Equivalence relations and partitions correspond one-to-one, and the set of all equivalence classes is the quotient set $A/\\!\\sim$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

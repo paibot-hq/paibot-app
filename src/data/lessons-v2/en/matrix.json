@@ -1,0 +1,859 @@
+{
+  "matrix/operations": {
+    "hook": {
+      "title": "How can you compute two stores' sales at two different sets of prices all at once?",
+      "lead": [
+        "Suppose store A sold 3 apples and 2 loaves of bread, and store B sold 1 apple and 4 loaves of bread. If an apple costs 100 yen and a loaf of bread costs 150 yen, store A's sales are $3\\times100+2\\times150=600$ yen and store B's are $1\\times100+4\\times150=700$ yen.",
+        "With a table of quantities and a table of prices, this \"multiply across and add\" calculation can be written as a single expression. That is matrix multiplication. If you also list the sale prices, you get the sales for 2 stores × 2 sets of prices in one go. On this page, we sort out the rules for matrix addition, scalar multiplication, and multiplication."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A matrix is a table of numbers arranged in a rectangle",
+        "paragraphs": [
+          "Numbers arranged in a rectangle and enclosed in parentheses form a matrix. The horizontal lines are rows and the vertical lines are columns, and a matrix with $m$ rows and $n$ columns is called an $m\\times n$ matrix. The table of quantities from the opening is $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}$, a $2\\times2$ matrix whose rows are the stores and whose columns are the items.",
+          "The number in the $i$th row from the top and the $j$th column from the left is called the $(i,\\,j)$ entry, and the $(i,\\,j)$ entry of a matrix $A$ is written $a_{ij}$. The row comes first and the column second."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $(1,\\,3)$ entry of $A=\\begin{pmatrix}4&0&-2\\\\1&5&3\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "It's the third number from the left in row 1, so it is $-2$ ($A$ is a $2\\times3$ matrix)."
+        }
+      },
+      {
+        "heading": "Addition and scalar multiplication go position by position",
+        "paragraphs": [
+          "Two matrices of the same size (same numbers of rows and columns) are added by adding the entries in the same positions. The scalar multiple $kA$ multiplies every entry by $k$.",
+          "For example, adding the quantity tables for two days gives the table of totals for the two days. Matrices of different sizes ($2\\times2$ and $2\\times3$, for example) can't be added, because there are no matching positions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\begin{pmatrix}1&0\\\\2&-1\\end{pmatrix}+3\\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}$?",
+          "choices": [
+            "$\\begin{pmatrix}1&1\\\\3&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}3&3\\\\9&0\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&3\\\\5&2\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&3\\\\5&2\\end{pmatrix}$",
+          "why": "First form $3\\begin{pmatrix}0&1\\\\1&1\\end{pmatrix}=\\begin{pmatrix}0&3\\\\3&3\\end{pmatrix}$, then add entries in the same positions. The $(2,\\,2)$ entry is $-1+3=2$."
+        }
+      },
+      {
+        "heading": "Matrix × vector is \"multiply a row by the column vector and add\"",
+        "paragraphs": [
+          "Multiplying the column of prices $\\begin{pmatrix}100\\\\150\\end{pmatrix}$ on the left by the quantity matrix gives $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}\\begin{pmatrix}100\\\\150\\end{pmatrix}=\\begin{pmatrix}3\\times100+2\\times150\\\\1\\times100+4\\times150\\end{pmatrix}=\\begin{pmatrix}600\\\\700\\end{pmatrix}$.",
+          "Multiply the numbers in each row by the numbers in the column vector one by one, from left to right, and add. This is the dot product of a row with the column vector, and the $i$th entry of the result is the sales of the $i$th store. It can be computed only when the number of columns of the matrix equals the number of components of the vector."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\begin{pmatrix}3&1\\\\0&2\\end{pmatrix}\\begin{pmatrix}2\\\\-1\\end{pmatrix}$?",
+          "choices": [
+            "$\\begin{pmatrix}6\\\\-2\\end{pmatrix}$",
+            "$\\begin{pmatrix}5\\\\-2\\end{pmatrix}$",
+            "$\\begin{pmatrix}7\\\\-1\\end{pmatrix}$",
+            "$\\begin{pmatrix}6\\\\-1\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}5\\\\-2\\end{pmatrix}$",
+          "why": "Row 1 gives $3\\times2+1\\times(-1)=5$, and row 2 gives $0\\times2+2\\times(-1)=-2$."
+        }
+      },
+      {
+        "heading": "Matrix × matrix: line up column vectors side by side and do them all at once",
+        "paragraphs": [
+          "If you use $B=\\begin{pmatrix}100&80\\\\150&120\\end{pmatrix}$, with the sale prices (apples 80 yen, bread 120 yen) as the second column, then $\\begin{pmatrix}3&2\\\\1&4\\end{pmatrix}B=\\begin{pmatrix}600&480\\\\700&560\\end{pmatrix}$, giving both sets of sales at once.",
+          "In general, the $(i,\\,j)$ entry of the product $AB$ is the number obtained by multiplying row $i$ of $A$ and column $j$ of $B$ term by term, left to right (top to bottom), and adding. Tap a cell in this figure to see which row and which column it is computed from."
+        ],
+        "demo": {
+          "id": "ai-ds:linalg/matrices:shape-checker"
+        },
+        "quick": {
+          "q": "If $A=\\begin{pmatrix}1&3\\\\2&-1\\end{pmatrix}$ and $B=\\begin{pmatrix}4&0\\\\1&2\\end{pmatrix}$, what is the $(1,\\,2)$ entry of $AB$?",
+          "choices": null,
+          "answer": "6",
+          "why": "From row 1 of $A$, $(1,\\,3)$, and column 2 of $B$, $(0,\\,2)$: $1\\times0+3\\times2=6$."
+        }
+      },
+      {
+        "heading": "If the sizes don't match, you can't multiply, and you can't switch the order",
+        "paragraphs": [
+          "$AB$ can be computed only when the number of columns of $A$ equals the number of rows of $B$, as when $A$ is $m\\times k$ and $B$ is $k\\times n$; the result is an $m\\times n$ matrix. Remember it as: the inner $k$'s match and cancel, and the outer $m$ and $n$ remain.",
+          "Unlike multiplying numbers, $AB$ and $BA$ are generally not equal. Sometimes the sizes differ so that only one of them can even be computed, and even for square matrices the values usually differ (Example 2)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $A$ is a $2\\times3$ matrix and $B$ is a $3\\times2$ matrix, what are the sizes of $AB$ and $BA$?",
+          "choices": [
+            "Both are $2\\times2$",
+            "$AB$ is $2\\times2$, $BA$ is $3\\times3$",
+            "$AB$ is $3\\times3$, $BA$ is $2\\times2$",
+            "$BA$ cannot be computed"
+          ],
+          "answer": "$AB$ is $2\\times2$, $BA$ is $3\\times3$",
+          "why": "For $(2\\times3)(3\\times2)$ the outer numbers remain, giving $2\\times2$, and $(3\\times2)(2\\times3)$ gives $3\\times3$. In both cases the inner numbers match, so both can be computed."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and notation of matrices",
+        "fold": null,
+        "paragraphs": [
+          "\"A table of numbers arranged in a rectangle\" from earlier is precisely the following. An arrangement of $mn$ numbers $a_{ij}$ ($1\\le i\\le m$, $1\\le j\\le n$) in $m$ rows and $n$ columns is called an $m\\times n$ matrix, written $A=(a_{ij})$. $a_{ij}$ is called the $(i,\\,j)$ entry."
+        ],
+        "formulas": [
+          "A=\\begin{pmatrix}a_{11}&a_{12}&\\cdots&a_{1n}\\\\ a_{21}&a_{22}&\\cdots&a_{2n}\\\\ \\vdots&\\vdots&&\\vdots\\\\ a_{m1}&a_{m2}&\\cdots&a_{mn}\\end{pmatrix}"
+        ],
+        "after": [
+          "A matrix with $m=n$ is called a square matrix of order $n$, an $m\\times1$ matrix a column vector, and a $1\\times n$ matrix a row vector. Two matrices are said to be equal when they have the same size and all their entries are equal.",
+          "The matrix whose entries are all 0 is called the zero matrix $O$, and the square matrix with all 1s on the diagonal ($a_{11},\\,a_{22},\\,\\dots$) and 0s elsewhere is called the identity matrix $I$ (some textbooks write $E$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sum, difference, and scalar multiple",
+        "fold": null,
+        "paragraphs": [
+          "\"Position by position\" from earlier is precisely the following definition. When $A=(a_{ij})$ and $B=(b_{ij})$ have the same size and $k$ is a real number,"
+        ],
+        "formulas": [
+          "(A\\pm B)_{ij}=a_{ij}\\pm b_{ij},\\qquad (kA)_{ij}=k\\,a_{ij}"
+        ],
+        "after": [
+          "The same laws as for numbers hold: $A+B=B+A$, $(A+B)+C=A+(B+C)$, $A+O=A$, $k(A+B)=kA+kB$, $(k+l)A=kA+lA$.",
+          "Common mistake: subtracting negative entries. If the $(1,\\,1)$ entry of $A$ is $-1$ and the $(1,\\,1)$ entry of $B$ is $-3$, then the $(1,\\,1)$ entry of $2A-B$ is $2\\times(-1)-(-3)=-2+3=1$, not $-5$. It's safer to write out $2A$ first and then subtract."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Matrix multiplication",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiply rows by columns and add\" from earlier is precisely the following definition. Only when $A$ is an $m\\times k$ matrix and $B$ is a $k\\times n$ matrix (when the number of columns of $A$ equals the number of rows of $B$) is the product $AB$ defined, as an $m\\times n$ matrix."
+        ],
+        "formulas": [
+          "(AB)_{ij}=\\sum_{l=1}^{k}a_{il}b_{lj}=a_{i1}b_{1j}+a_{i2}b_{2j}+\\cdots+a_{ik}b_{kj}"
+        ],
+        "after": [
+          "$(AB)_{ij}$ is the dot product of row $i$ of $A$ and column $j$ of $B$. If the columns of $B$ are $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$, then column $j$ of $AB$ is $A\\mathbf b_j$, so the product can be seen as matrix × vector products lined up side by side.",
+          "Common mistake: the matrix you get by multiplying entries in the same positions is not the product $AB$. Multiplying rows by columns and adding, $\\begin{pmatrix}1&2\\\\3&1\\end{pmatrix}\\begin{pmatrix}2&0\\\\1&3\\end{pmatrix}$ is $\\begin{pmatrix}1\\times2+2\\times1&1\\times0+2\\times3\\\\3\\times2+1\\times1&3\\times0+1\\times3\\end{pmatrix}=\\begin{pmatrix}4&6\\\\7&3\\end{pmatrix}$, not $\\begin{pmatrix}2&0\\\\3&3\\end{pmatrix}$, which comes from multiplying same-position entries."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Laws for multiplication",
+        "fold": null,
+        "paragraphs": [
+          "Apart from \"you can't switch the order\" from earlier, laws much like those for multiplying numbers hold. Whenever the sizes match so that the products can be computed,"
+        ],
+        "formulas": [
+          "(AB)C=A(BC),\\qquad A(B+C)=AB+AC,\\qquad (A+B)C=AC+BC",
+          "(kA)B=k(AB)=A(kB),\\qquad AI=IA=A,\\qquad AO=OA=O"
+        ],
+        "after": [
+          "Because of the associative law, $ABC$ gives the same result whichever product you compute first. However, the order $A,\\,B,\\,C$ cannot be changed.",
+          "Common mistake: the commutative law $AB=BA$ does not hold in general. So $(A+B)^2=A^2+AB+BA+B^2$, which cannot be combined into $A^2+2AB+B^2$.",
+          "Common mistake: even if $AB=O$, it doesn't follow that $A=O$ or $B=O$. For example, $A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ has $A\\neq O$, but $A^2=AA=O$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "What the product means (composition of transformations) and the transpose",
+        "fold": "advanced",
+        "paragraphs": [
+          "Multiplying a vector by the matrix $B$ and then by $A$ is the same as multiplying once by the product $AB$ ($A(B\\mathbf x)=(AB)\\mathbf x$). The product is defined as \"dot products of rows and columns\" precisely so that this property holds."
+        ],
+        "formulas": [
+          "A(B\\mathbf x)=(AB)\\mathbf x,\\qquad (AB)^{\\top}=B^{\\top}A^{\\top}"
+        ],
+        "after": [
+          "$A^{\\top}$ is the matrix with rows and columns swapped (the transpose), and the transpose of a product reverses the order. Viewing a 2×2 matrix as moving figures in the plane is covered in the topic \"2×2 determinants.\""
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "If $A=\\begin{pmatrix}1&-2\\\\0&3\\end{pmatrix}$ and $B=\\begin{pmatrix}2&-1\\\\-1&4\\end{pmatrix}$, find $3A-2B$.",
+        "steps": [
+          "$3A=\\begin{pmatrix}3&-6\\\\0&9\\end{pmatrix}$, $2B=\\begin{pmatrix}4&-2\\\\-2&8\\end{pmatrix}$.",
+          "Subtract entries in the same positions. The $(1,\\,2)$ entry is $-6-(-2)=-4$, and the $(2,\\,1)$ entry is $0-(-2)=2$.",
+          "$3A-2B=\\begin{pmatrix}3-4&-6+2\\\\0+2&9-8\\end{pmatrix}=\\begin{pmatrix}-1&-4\\\\2&1\\end{pmatrix}$."
+        ],
+        "answer": "$\\begin{pmatrix}-1&-4\\\\2&1\\end{pmatrix}$"
+      },
+      {
+        "prompt": "If $A=\\begin{pmatrix}1&2\\\\-1&0\\end{pmatrix}$ and $B=\\begin{pmatrix}3&1\\\\2&-2\\end{pmatrix}$, find $AB$ and $BA$.",
+        "steps": [
+          "Row 1 of $AB$: $1\\times3+2\\times2=7$, $1\\times1+2\\times(-2)=-3$. Row 2: $(-1)\\times3+0\\times2=-3$, $(-1)\\times1+0\\times(-2)=-1$.",
+          "$AB=\\begin{pmatrix}7&-3\\\\-3&-1\\end{pmatrix}$.",
+          "Row 1 of $BA$: $3\\times1+1\\times(-1)=2$, $3\\times2+1\\times0=6$. Row 2: $2\\times1+(-2)\\times(-1)=4$, $2\\times2+(-2)\\times0=4$.",
+          "$BA=\\begin{pmatrix}2&6\\\\4&4\\end{pmatrix}$, so $AB\\neq BA$."
+        ],
+        "answer": "$AB=\\begin{pmatrix}7&-3\\\\-3&-1\\end{pmatrix}$, $BA=\\begin{pmatrix}2&6\\\\4&4\\end{pmatrix}$"
+      },
+      {
+        "prompt": "If $A=\\begin{pmatrix}1&0&2\\\\-1&3&1\\end{pmatrix}$ and $B=\\begin{pmatrix}2&1\\\\0&-1\\\\1&3\\end{pmatrix}$, find $AB$ and give the size of $BA$.",
+        "steps": [
+          "$A$ is $2\\times3$ and $B$ is $3\\times2$, so $AB$ is $2\\times2$.",
+          "Row 1: $1\\times2+0\\times0+2\\times1=4$, $1\\times1+0\\times(-1)+2\\times3=7$.",
+          "Row 2: $(-1)\\times2+3\\times0+1\\times1=-1$, $(-1)\\times1+3\\times(-1)+1\\times3=-1$.",
+          "$BA$ is $(3\\times2)(2\\times3)$, a $3\\times3$ matrix."
+        ],
+        "answer": "$AB=\\begin{pmatrix}4&7\\\\-1&-1\\end{pmatrix}$, $BA$ is $3\\times3$"
+      }
+    ],
+    "summary": [
+      "An $m\\times n$ matrix is a table of numbers in $m$ rows and $n$ columns, and the $(i,\\,j)$ entry is the number in row $i$, column $j$. Sums, differences, and scalar multiples are computed entry by entry in the same positions, for matrices of the same size.",
+      "The product $AB$ is defined only when the number of columns of $A$ equals the number of rows of $B$; $(m\\times k)(k\\times n)$ is $m\\times n$, and the $(i,\\,j)$ entry is the dot product of row $i$ of $A$ and column $j$ of $B$.",
+      "The associative and distributive laws hold, but $AB=BA$ does not hold in general, and even if $AB=O$, it doesn't follow that $A=O$ or $B=O$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/general-determinant": {
+    "hook": {
+      "title": "How do you calculate the volume of the box formed by three arrows?",
+      "lead": [
+        "The 2×2 determinant $ad-bc$ was the area of the parallelogram formed by the two column vectors, with a sign for orientation. In the same way, the determinant of a 3×3 matrix is the volume of the slanted box (parallelepiped) formed by the three column vectors, with a sign for orientation.",
+        "So how do you calculate it? The answer is cofactor expansion, which \"breaks a large determinant into a combination of determinants one size smaller.\" Repeating it brings even a 4×4 down to 2×2. On this page, we go through the steps of the expansion, the trick of creating 0s to make the work easier, and on to Cramer's rule, which writes the solution of a system of equations with determinants."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A 3×3 determinant is a \"volume scale factor\"",
+        "paragraphs": [
+          "When a 3×3 matrix $A$ transforms space, a cube with side 1 is mapped to the parallelepiped formed by the three column vectors. Its volume is $|\\det A|$, and if the transformation includes a flip (a mirror reflection), $\\det A$ is negative.",
+          "For example, $\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$ stretches length, width, and height by 2, 3, and 4 times, so $\\det A=2\\times3\\times4=24$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the determinant of $\\begin{pmatrix}2&0&0\\\\0&-1&0\\\\0&0&5\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "-10",
+          "why": "It is the product of the numbers on the diagonal: $2\\times(-1)\\times5=-10$. The volume is scaled by 10, and one direction is flipped, so it is negative."
+        }
+      },
+      {
+        "heading": "Expand along row 1 to bring it down to 2×2",
+        "paragraphs": [
+          "Multiply each entry of row 1 by the 2×2 determinant left after deleting that entry's row and column, attach the signs $+,\\,-,\\,+$, and add. This is called cofactor expansion along row 1.",
+          "For example, $\\begin{vmatrix}2&1&-1\\\\3&0&2\\\\1&4&1\\end{vmatrix}=2\\begin{vmatrix}0&2\\\\4&1\\end{vmatrix}-1\\begin{vmatrix}3&2\\\\1&1\\end{vmatrix}+(-1)\\begin{vmatrix}3&0\\\\1&4\\end{vmatrix}$. Calculating gives $2\\times(-8)-1\\times1+(-1)\\times12=-29$. The most important point is not to forget the $-$ on the middle term."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\begin{vmatrix}2&0&1\\\\1&3&0\\\\0&1&4\\end{vmatrix}$?",
+          "choices": null,
+          "answer": "25",
+          "why": "Expanding along row 1 gives $2\\times(3\\times4-0\\times1)-0+1\\times(1\\times1-3\\times0)=24+1=25$."
+        }
+      },
+      {
+        "heading": "You can expand along any row or column, so pick one with lots of 0s",
+        "paragraphs": [
+          "The expansion gives the same value along any row or any column. The sign attached to entry $(i,\\,j)$ is $(-1)^{i+j}$, and with $+$ in the upper left, the signs $+,\\,-$ alternate in a checkerboard pattern.",
+          "So expanding along a row or column with many 0s makes the 0 terms vanish and the work easier. In $\\begin{vmatrix}3&0&2\\\\1&0&4\\\\-1&2&5\\end{vmatrix}$, column 2 is $(0,\\,0,\\,2)$, so only the $(3,\\,2)$ entry 2 remains, giving $2\\times(-1)^{3+2}\\times\\begin{vmatrix}3&2\\\\1&4\\end{vmatrix}=-2\\times10=-20$. Even for a 4×4, expanding along a row or column with many 0s can leave you with just one 3×3 to calculate."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a 3×3 matrix, what sign goes with the $(2,\\,3)$ entry?",
+          "choices": [
+            "$+$",
+            "$-$"
+          ],
+          "answer": "$-$",
+          "why": "$(-1)^{2+3}=(-1)^5=-1$, so it is $-$. In the checkerboard pattern too, row 2 reads $-,\\,+,\\,-$."
+        }
+      },
+      {
+        "heading": "Use row operations to create 0s, then expand",
+        "paragraphs": [
+          "Adding a constant multiple of one row to another row does not change the determinant. Swapping two rows reverses the sign, and multiplying one row by $k$ multiplies the determinant by $k$.",
+          "If you use this to make the entries below the top of column 1 into 0, the expansion has just one term. For a matrix whose entries below the diagonal are all 0 (an upper triangular matrix), the determinant is the product of the diagonal entries. For example, for $\\begin{vmatrix}1&2&3\\\\2&5&7\\\\1&3&5\\end{vmatrix}$, subtracting 2 times row 1 from row 2, subtracting row 1 from row 3, and then subtracting row 2 from row 3 gives an upper triangular matrix with diagonal $1,\\,1,\\,1$, so the value is 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\begin{vmatrix}2&5&-1\\\\0&3&4\\\\0&0&-1\\end{vmatrix}$?",
+          "choices": null,
+          "answer": "-6",
+          "why": "It's upper triangular, so it is the product of the diagonal entries, $2\\times3\\times(-1)=-6$."
+        }
+      },
+      {
+        "heading": "The solution of a system can also be written as ratios of determinants",
+        "paragraphs": [
+          "For a system of linear equations $A\\mathbf x=\\mathbf b$ with $n$ unknowns and $n$ equations, if $\\det A\\neq0$, there is exactly one solution. Then $x_i$ can be written as $x_i=\\frac{\\det A_i}{\\det A}$, using the matrix $A_i$ obtained by replacing column $i$ of $A$ with the right-hand side $\\mathbf b$. This is called Cramer's rule.",
+          "When $\\det A=0$, the denominator is 0 and this rule cannot be used (there is either no solution or infinitely many)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a system with three unknowns $x,\\,y,\\,z$, $\\det A=4$, and replacing column 2 gives $\\det A_2=-8$. What is $y$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "$y$ is the second unknown, so $y=\\frac{\\det A_2}{\\det A}=\\frac{-8}{4}=-2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Minors, cofactors, and cofactor expansion",
+        "fold": null,
+        "paragraphs": [
+          "\"Attach a sign to the determinant left after deleting the entry's row and column\" from earlier is precisely the following definition. For a square matrix of order $n$, $A=(a_{ij})$, the determinant of order $(n-1)$ obtained by removing row $i$ and column $j$ is called the minor $M_{ij}$, and $C_{ij}=(-1)^{i+j}M_{ij}$, the minor with a sign attached, is called the $(i,\\,j)$ cofactor."
+        ],
+        "formulas": [
+          "\\det A=\\sum_{j=1}^{n}a_{ij}C_{ij}=\\sum_{j=1}^{n}(-1)^{i+j}a_{ij}M_{ij}\\qquad(\\text{expansion along row }i)",
+          "\\det A=\\sum_{i=1}^{n}a_{ij}C_{ij}\\qquad(\\text{expansion along column }j)",
+          "\\begin{pmatrix}+&-&+\\\\-&+&-\\\\+&-&+\\end{pmatrix}\\qquad\\begin{pmatrix}+&-&+&-\\\\-&+&-&+\\\\+&-&+&-\\\\-&+&-&+\\end{pmatrix}"
+        ],
+        "after": [
+          "Arranging the signs $(-1)^{i+j}$ by position gives this checkerboard pattern (order 3 on the left, order 4 on the right). The upper left is always $+$.",
+          "Whichever $i$ (whichever $j$) you choose, the value is the same. The determinant of order 1 is defined as $\\det(a)=a$, and repeating this expansion gives $ad-bc$ for order 2. A determinant is also written $|A|$ or between vertical bars, and the vertical bars are not absolute value.",
+          "Common mistake: the sign is determined by the position $(i,\\,j)$, separately from whether the entry is positive or negative. Expansion along row 1 uses $+,\\,-,\\,+$, and if the middle entry is negative, $-a_{12}M_{12}$ becomes an addition. Also, a minor is what remains after deleting both the row and the column of that entry."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formula for a determinant of order 3 (the rule of Sarrus)",
+        "fold": null,
+        "paragraphs": [
+          "Writing out the expansion along row 1 from earlier completely for order 3 gives the following six terms."
+        ],
+        "formulas": [
+          "\\begin{vmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{vmatrix}=a_{11}a_{22}a_{33}+a_{12}a_{23}a_{31}+a_{13}a_{21}a_{32}-a_{13}a_{22}a_{31}-a_{11}a_{23}a_{32}-a_{12}a_{21}a_{33}"
+        ],
+        "after": [
+          "The way of remembering it as \"add the products along the three diagonals going down to the right, and subtract the products along the three going up to the right\" is called the rule of Sarrus.",
+          "Common mistake: the rule of Sarrus is a formula for order 3 only. For order 4 or higher, adding and subtracting diagonal products does not give the determinant, so use cofactor expansion or row operations."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of determinants",
+        "fold": null,
+        "paragraphs": [
+          "\"Use row operations to create 0s\" from earlier is based on the following properties. They are all written for rows, but since $\\det A^{\\top}=\\det A$, they also hold for columns."
+        ],
+        "formulas": [
+          "\\text{swap two rows}\\to-\\det A,\\qquad \\text{multiply one row by }k\\to k\\det A,\\qquad \\text{add a constant multiple of one row to another}\\to\\det A",
+          "\\det\\begin{pmatrix}a_{11}&\\ast&\\cdots&\\ast\\\\0&a_{22}&\\cdots&\\ast\\\\ \\vdots&&\\ddots&\\vdots\\\\0&0&\\cdots&a_{nn}\\end{pmatrix}=a_{11}a_{22}\\cdots a_{nn}",
+          "\\det(AB)=\\det A\\,\\det B,\\qquad \\det(kA)=k^n\\det A\\quad(A\\text{ of order }n)"
+        ],
+        "after": [
+          "The determinant of a matrix with two equal rows is 0 (because swapping them gives the same matrix, yet the sign changes). When one row is $k$ times another, factoring out $k$ gives two equal rows, so it is also 0. If there is a row or column of all 0s, it is also 0.",
+          "Common mistake: multiplying the whole matrix by $k$ multiplies all $n$ rows by $k$, so the determinant is multiplied by $k^n$. For order 3, $\\det(2A)=8\\det A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cramer's rule",
+        "fold": null,
+        "paragraphs": [
+          "\"The solution is a ratio of determinants\" from earlier is precisely the following formula. Let $A$ be a square matrix of order $n$, and let $A_i$ be the matrix obtained by replacing column $i$ of $A$ with $\\mathbf b$."
+        ],
+        "formulas": [
+          "A\\mathbf x=\\mathbf b,\\ \\det A\\neq0\\ \\Longrightarrow\\ x_i=\\frac{\\det A_i}{\\det A}\\qquad(i=1,\\,\\dots,\\,n)"
+        ],
+        "after": [
+          "Derivation: if the columns of $A$ are $\\mathbf a_1,\\,\\dots,\\,\\mathbf a_n$, then $A\\mathbf x=\\mathbf b$ means $\\mathbf b=x_1\\mathbf a_1+\\cdots+x_n\\mathbf a_n$. Putting this into column $i$ of $A_i$ and splitting it using the properties of sums and constant multiples in a single column, each term containing $\\mathbf a_j$ ($j\\neq i$) is a determinant with two identical columns and so is 0, leaving only $\\det A_i=x_i\\det A$.",
+          "Common mistake: the determinant in the numerator is not itself the solution. If $\\det A_3=21$ and $\\det A=7$, then $z=3$. Also, the rule cannot be used when $\\det A=0$; in that case, use row reduction to check whether solutions exist (covered in the topic \"Number of solutions\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition by permutations",
+        "fold": "advanced",
+        "paragraphs": [
+          "If you keep repeating cofactor expansion all the way down, you get the sum of all products formed by choosing one entry from each row with no two in the same column, each with a sign attached. This is the original definition of the determinant."
+        ],
+        "formulas": [
+          "\\det A=\\sum_{\\sigma\\in S_n}\\operatorname{sgn}(\\sigma)\\,a_{1\\sigma(1)}a_{2\\sigma(2)}\\cdots a_{n\\sigma(n)}"
+        ],
+        "after": [
+          "$S_n$ is the set of all rearrangements (permutations) of $1,\\,\\dots,\\,n$, and there are $n!$ of them. $\\operatorname{sgn}(\\sigma)$ is $+1$ if $\\sigma$ is obtained by an even number of swaps of two elements and $-1$ if by an odd number. For order 3 there are $3!=6$ terms, matching the six terms of the rule of Sarrus."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\begin{vmatrix}2&1&-1\\\\3&0&2\\\\1&4&1\\end{vmatrix}$ by expanding along column 2 (in the steps above, we expanded along row 1).",
+        "steps": [
+          "Column 2 is $(1,\\,0,\\,4)$, and the signs from the top are $-,\\,+,\\,-$. The term with 0 drops out.",
+          "$(1,\\,2)$ entry: $-1\\times\\begin{vmatrix}3&2\\\\1&1\\end{vmatrix}=-1\\times(3-2)=-1$.",
+          "$(3,\\,2)$ entry: $-4\\times\\begin{vmatrix}2&-1\\\\3&2\\end{vmatrix}=-4\\times(4+3)=-28$.",
+          "The total is $-1-28=-29$, the same value as when we expanded along row 1."
+        ],
+        "answer": "$-29$"
+      },
+      {
+        "prompt": "Find $\\begin{vmatrix}1&2&0&3\\\\0&-1&0&1\\\\2&0&3&1\\\\0&1&0&2\\end{vmatrix}$.",
+        "steps": [
+          "Column 3 is $(0,\\,0,\\,3,\\,0)$, so expanding along column 3 leaves only the term for the $(3,\\,3)$ entry. The sign is $(-1)^{3+3}=+$.",
+          "It is $3\\times\\begin{vmatrix}1&2&3\\\\0&-1&1\\\\0&1&2\\end{vmatrix}$ (what remains after deleting row 3 and column 3).",
+          "Column 1 of this 3×3 is $(1,\\,0,\\,0)$, so it equals $1\\times\\begin{vmatrix}-1&1\\\\1&2\\end{vmatrix}=-2-1=-3$.",
+          "So the whole determinant is $3\\times(-3)=-9$."
+        ],
+        "answer": "$-9$"
+      },
+      {
+        "prompt": "Solve using Cramer's rule: $x+y+z=2,\\ x-y+2z=6,\\ 2x+y-z=-1$.",
+        "steps": [
+          "Expanding along row 1, the determinant of the coefficient matrix $A=\\begin{pmatrix}1&1&1\\\\1&-1&2\\\\2&1&-1\\end{pmatrix}$ is $1\\times(1-2)-1\\times(-1-4)+1\\times(1+2)=-1+5+3=7$. It is not 0, so there is exactly one solution.",
+          "Replacing column 1 with the right-hand side $(2,\\,6,\\,-1)$ gives $\\det A_1=7$, replacing column 2 gives $\\det A_2=-7$, and replacing column 3 gives $\\det A_3=14$.",
+          "$x=\\frac{7}{7}=1$, $y=\\frac{-7}{7}=-1$, $z=\\frac{14}{7}=2$.",
+          "Check: $1-1+2=2$, $1+1+4=6$, $2-1-2=-1$."
+        ],
+        "answer": "$x=1,\\ y=-1,\\ z=2$"
+      }
+    ],
+    "summary": [
+      "A determinant of order $n$ can be calculated by stepping down one order at a time with cofactor expansion, $\\det A=\\sum_j(-1)^{i+j}a_{ij}M_{ij}$, and expanding along any row or column gives the same value. The signs form a checkerboard pattern, and choosing a row or column with many 0s makes it easier.",
+      "Adding a constant multiple of one row to another doesn't change the value, and swapping rows changes the sign. If you create 0s to make it upper triangular, the value is the product of the diagonal entries.",
+      "If $\\det A\\neq0$, then $A\\mathbf x=\\mathbf b$ has exactly one solution, which can be written by Cramer's rule as $x_i=\\frac{\\det A_i}{\\det A}$. It cannot be used when $\\det A=0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/inverse": {
+    "hook": {
+      "title": "What's the key for decoding numbers that were encrypted with a matrix?",
+      "lead": [
+        "If you multiply a pair of numbers $\\begin{pmatrix}x\\\\y\\end{pmatrix}$ by the matrix $A=\\begin{pmatrix}3&1\\\\5&2\\end{pmatrix}$ before sending it, $(2,\\,-1)$ becomes $(5,\\,8)$, and the original numbers can no longer be seen. To get them back, the receiver needs a matrix that undoes \"multiplying by $A$.\"",
+        "With numbers, something multiplied by 3 goes back if you multiply by $\\frac{1}{3}$. For matrices, the counterpart of this $\\frac{1}{3}$ is the inverse matrix $A^{-1}$. But just as 0 has no reciprocal, some matrices have no inverse. On this page, we sort out when an inverse exists, the formula for 2×2, and how to find a 3×3 inverse by row reduction."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The inverse is the matrix that \"gives the identity matrix when multiplied\"",
+        "paragraphs": [
+          "The identity matrix $I$, with 1s on the diagonal and 0s elsewhere, changes nothing when you multiply by it; it plays the role of the number 1. For a square matrix $A$, a matrix $X$ with $AX=XA=I$ is called the inverse of $A$, written $A^{-1}$.",
+          "For example, $\\begin{pmatrix}2&0\\\\0&3\\end{pmatrix}$ stretches horizontally by 2 and vertically by 3, so its inverse is $\\begin{pmatrix}\\frac12&0\\\\0&\\frac13\\end{pmatrix}$, which scales horizontally by $\\frac{1}{2}$ and vertically by $\\frac{1}{3}$. Since the result of a matrix product depends on the order, the condition is that multiplying from either side gives $I$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the inverse of $\\begin{pmatrix}4&0\\\\0&-2\\end{pmatrix}$?",
+          "choices": [
+            "$\\begin{pmatrix}-4&0\\\\0&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}\\frac14&0\\\\0&-\\frac12\\end{pmatrix}$",
+            "$\\begin{pmatrix}\\frac14&0\\\\0&\\frac12\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}\\frac14&0\\\\0&-\\frac12\\end{pmatrix}$",
+          "why": "Taking the reciprocal of each diagonal entry gives a matrix whose product with the original is $\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$. The reciprocal of $-2$ is $-\\frac12$."
+        }
+      },
+      {
+        "heading": "For 2×2, one formula does it: swap, change signs, divide by the determinant",
+        "paragraphs": [
+          "If $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ and $ad-bc\\neq0$, then $A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$. Swap $a$ and $d$, keep $b$ and $c$ in place but change their signs, and finally divide by the determinant $ad-bc$.",
+          "For $A=\\begin{pmatrix}3&1\\\\5&2\\end{pmatrix}$ from the opening, $ad-bc=6-5=1$, so $A^{-1}=\\begin{pmatrix}2&-1\\\\-5&3\\end{pmatrix}$. Checking, $AA^{-1}=\\begin{pmatrix}6-5&-3+3\\\\10-10&-5+6\\end{pmatrix}=I$, so it really does reverse the encoding."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the inverse of $\\begin{pmatrix}5&2\\\\2&1\\end{pmatrix}$?",
+          "choices": [
+            "$\\begin{pmatrix}1&-2\\\\-2&5\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&2\\\\2&5\\end{pmatrix}$",
+            "$\\begin{pmatrix}-1&2\\\\2&-5\\end{pmatrix}$",
+            "$\\begin{pmatrix}5&-2\\\\-2&1\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&-2\\\\-2&5\\end{pmatrix}$",
+          "why": "$ad-bc=5-4=1$. Swap $5$ and $1$, change the signs of $2$ and $2$, and divide by 1."
+        }
+      },
+      {
+        "heading": "If the determinant is 0, there is no inverse",
+        "paragraphs": [
+          "When $ad-bc=0$, the denominator of the formula is 0. This isn't just a problem with the calculation; the inverse really doesn't exist. If there were an $X$ with $AX=I$, we would need $\\det A\\cdot\\det X=\\det I=1$, but that's impossible when $\\det A=0$.",
+          "Geometrically, a matrix with determinant 0 squashes the plane onto a line or a point, and something squashed can't be restored. A matrix that has an inverse is called invertible (nonsingular), and a square matrix $A$ being invertible is the same as $\\det A\\neq0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For what value of $k$ does $\\begin{pmatrix}k&6\\\\2&3\\end{pmatrix}$ have no inverse?",
+          "choices": null,
+          "answer": "4",
+          "why": "From the determinant, $3k-12=0$, so $k=4$. In that case, doubling row 2 gives row 1."
+        }
+      },
+      {
+        "heading": "For 3×3, use row reduction: turn $[A\\mid I]$ into $[I\\mid A^{-1}]$",
+        "paragraphs": [
+          "For 3×3 and larger, form $[A\\mid I]$ by placing the identity matrix $I$ to the right of $A$, and use elementary row operations (swapping two rows, multiplying a row by a nonzero number, adding a constant multiple of one row to another) to turn the left side into $I$. The right side, having undergone the same operations, is $A^{-1}$.",
+          "If a row of all 0s appears on the left side and it can't be turned into $I$, then $A$ is not invertible and has no inverse. We'll see the concrete steps in Example 2."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "While row-reducing $[A\\mid I]$, row 3 of the left side became $(0,\\,0,\\,0)$. Which statement is correct?",
+          "choices": [
+            "Make row 3 of the right side 0 and you have the inverse",
+            "There is no inverse",
+            "Swapping rows always lets you continue"
+          ],
+          "answer": "There is no inverse",
+          "why": "Once a row of all 0s appears on the left side, elementary row operations can't turn it into $I$, and $\\det A=0$. In that case $A$ is not invertible."
+        }
+      },
+      {
+        "heading": "Solve equations with the inverse; the inverse of a product reverses the order",
+        "paragraphs": [
+          "If $A\\mathbf x=\\mathbf b$ and $A$ is invertible, multiplying both sides on the left by $A^{-1}$ gives $\\mathbf x=A^{-1}\\mathbf b$. The code $(5,\\,8)$ from the opening also goes back: $A^{-1}\\begin{pmatrix}5\\\\8\\end{pmatrix}=\\begin{pmatrix}10-8\\\\-25+24\\end{pmatrix}=\\begin{pmatrix}2\\\\-1\\end{pmatrix}$.",
+          "To undo $AB$, which transforms by $B$ and then by $A$, you first undo $A$ and then undo $B$. So $(AB)^{-1}=B^{-1}A^{-1}$, with the order reversed. It's like putting on socks and then shoes: when you take them off, the shoes come off first."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $A$ and $B$ are invertible matrices of the same size, what is $(AB)^{-1}$?",
+          "choices": [
+            "$A^{-1}B^{-1}$",
+            "$B^{-1}A^{-1}$",
+            "$\\frac{1}{AB}$"
+          ],
+          "answer": "$B^{-1}A^{-1}$",
+          "why": "$(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$, so the product in reverse order is the inverse. We don't use a symbol for dividing by a matrix, such as $\\frac{1}{AB}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Inverse matrices and invertible matrices",
+        "fold": null,
+        "paragraphs": [
+          "\"The matrix that gives the identity matrix when multiplied\" from earlier is precisely the following definition. For a square matrix $A$ of order $n$, a square matrix $X$ of order $n$ satisfying $AX=XA=I$ is called the inverse of $A$, written $A^{-1}$. A matrix that has an inverse is called an invertible (nonsingular) matrix."
+        ],
+        "formulas": [
+          "AA^{-1}=A^{-1}A=I"
+        ],
+        "after": [
+          "If an inverse exists, it is unique. That's because if $X$ and $Y$ are both inverses, then $X=XI=X(AY)=(XA)Y=IY=Y$. We don't consider inverses of non-square matrices.",
+          "For square matrices, it is known that if one of $AX=I$ or $XA=I$ holds, the other holds automatically. So to check a calculation, one of the two products is enough."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Condition for existence and the 2×2 formula",
+        "fold": null,
+        "paragraphs": [
+          "\"If the determinant is 0, there is no inverse\" from earlier is precisely the following equivalence. For 2×2, the inverse can be written with a formula."
+        ],
+        "formulas": [
+          "A\\text{ is invertible}\\iff\\det A\\neq0",
+          "A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix},\\ ad-bc\\neq0\\ \\Longrightarrow\\ A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}"
+        ],
+        "after": [
+          "The formula can be checked from the fact that $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}=\\begin{pmatrix}ad-bc&0\\\\0&ad-bc\\end{pmatrix}$ becomes $I$ when divided by $ad-bc$. Multiplying in the reverse order gives the same.",
+          "Common mistake: what you multiply by is the reciprocal of the determinant, $\\frac{1}{ad-bc}$. If the determinant is $-2$, multiply every entry by $-\\frac12$ (not by $-2$). Also, only $a$ and $d$ are swapped; $b$ and $c$ stay in place and only change sign."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the inverse by row reduction",
+        "fold": null,
+        "paragraphs": [
+          "\"Turn $[A\\mid I]$ into $[I\\mid A^{-1}]$\" from earlier means precisely the following. If $A$ is invertible, repeated elementary row operations can turn the left side of $[A\\mid I]$ into $I$, and then the right side becomes $A^{-1}$."
+        ],
+        "formulas": [
+          "[\\,A\\mid I\\,]\\ \\xrightarrow{\\ \\text{elementary row operations}\\ }\\ [\\,I\\mid A^{-1}\\,]"
+        ],
+        "after": [
+          "Derivation: each elementary row operation amounts to multiplying on the left by a certain invertible matrix (an elementary matrix). If the operations that turned the left side into $I$ together amount to multiplying by $P$, then $PA=I$, so $P=A^{-1}$, and the right side becomes $PI=P=A^{-1}$.",
+          "If the left side can't be turned into $I$ (a row of all 0s appears), then $\\det A=0$ and there is no inverse. Checking $AA^{-1}=I$ at the end lets you catch calculation errors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of inverses and matrix equations",
+        "fold": null,
+        "paragraphs": [
+          "Including \"the order is reversed\" from earlier, the following hold when $A$ and $B$ are invertible matrices of the same size."
+        ],
+        "formulas": [
+          "(A^{-1})^{-1}=A,\\qquad (AB)^{-1}=B^{-1}A^{-1},\\qquad (A^{\\top})^{-1}=(A^{-1})^{\\top},\\qquad \\det(A^{-1})=\\frac{1}{\\det A}",
+          "AX=B\\iff X=A^{-1}B,\\qquad XA=B\\iff X=BA^{-1}"
+        ],
+        "after": [
+          "Common mistake: to solve $AX=B$, multiply on the left by $A^{-1}$ to get $X=A^{-1}B$. This is generally different from $BA^{-1}$, so multiply on the same side. Also, we don't write \"division by a matrix\" like $\\frac{B}{A}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formula using the adjugate matrix",
+        "fold": "advanced",
+        "paragraphs": [
+          "The 2×2 formula extends to matrices of order $n$ in the following form. $C_{ij}$ is the $(i,\\,j)$ cofactor; this is covered in detail in the topic \"Determinants of order n.\""
+        ],
+        "formulas": [
+          "A^{-1}=\\frac{1}{\\det A}\\,\\widetilde A,\\qquad \\widetilde A=\\begin{pmatrix}C_{11}&C_{21}&\\cdots&C_{n1}\\\\ \\vdots&\\vdots&&\\vdots\\\\ C_{1n}&C_{2n}&\\cdots&C_{nn}\\end{pmatrix}\\qquad(\\det A\\neq0)"
+        ],
+        "after": [
+          "$\\widetilde A$ (the adjugate matrix) is the transpose of the matrix of cofactors, with $(i,\\,j)$ entry $C_{ji}$. For 2×2, $C_{11}=d$, $C_{12}=-c$, $C_{21}=-b$, and $C_{22}=a$, which agrees with the 2×2 formula. For hand calculation with 3×3 or larger, row reduction is usually faster."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the inverse of $A=\\begin{pmatrix}4&3\\\\2&2\\end{pmatrix}$.",
+        "steps": [
+          "Determinant: $4\\times2-3\\times2=2\\neq0$, so the inverse exists.",
+          "Swap $4$ and $2$, and change the signs of $3$ and $2$: $\\begin{pmatrix}2&-3\\\\-2&4\\end{pmatrix}$.",
+          "Multiply by $\\frac{1}{2}$: $A^{-1}=\\begin{pmatrix}1&-\\frac{3}{2}\\\\-1&2\\end{pmatrix}$.",
+          "Check: $AA^{-1}=\\begin{pmatrix}4-3&-6+6\\\\2-2&-3+4\\end{pmatrix}=I$."
+        ],
+        "answer": "$A^{-1}=\\begin{pmatrix}1&-\\frac{3}{2}\\\\-1&2\\end{pmatrix}$"
+      },
+      {
+        "prompt": "Find the inverse of $A=\\begin{pmatrix}1&2&1\\\\0&1&1\\\\1&2&2\\end{pmatrix}$ by row reduction.",
+        "steps": [
+          "Start from $\\left[\\begin{array}{ccc|ccc}1&2&1&1&0&0\\\\0&1&1&0&1&0\\\\1&2&2&0&0&1\\end{array}\\right]$.",
+          "Subtract row 1 from row 3: row 3 becomes $(0,\\,0,\\,1\\mid-1,\\,0,\\,1)$.",
+          "Subtract row 3 from row 2: row 2 becomes $(0,\\,1,\\,0\\mid1,\\,1,\\,-1)$.",
+          "Subtract 2 times row 2 and row 3 from row 1: row 1 becomes $(1,\\,0,\\,0\\mid0,\\,-2,\\,1)$.",
+          "The left side is now $I$, so the right side is the inverse. Check: the product of row 1 of $A$, $(1,\\,2,\\,1)$, and column 1 of $A^{-1}$, $(0,\\,1,\\,-1)$, is $0+2-1=1$, and so on, giving $AA^{-1}=I$."
+        ],
+        "answer": "$A^{-1}=\\begin{pmatrix}0&-2&1\\\\1&1&-1\\\\-1&0&1\\end{pmatrix}$"
+      },
+      {
+        "prompt": "Solve using the inverse: $2x+y=4,\\ x+3y=7$.",
+        "steps": [
+          "With $A=\\begin{pmatrix}2&1\\\\1&3\\end{pmatrix}$ and $\\mathbf b=\\begin{pmatrix}4\\\\7\\end{pmatrix}$, the system is $A\\mathbf x=\\mathbf b$.",
+          "$\\det A=6-1=5\\neq0$, so $A^{-1}=\\frac{1}{5}\\begin{pmatrix}3&-1\\\\-1&2\\end{pmatrix}$.",
+          "$\\mathbf x=A^{-1}\\mathbf b=\\frac{1}{5}\\begin{pmatrix}3\\times4-1\\times7\\\\-1\\times4+2\\times7\\end{pmatrix}=\\frac{1}{5}\\begin{pmatrix}5\\\\10\\end{pmatrix}=\\begin{pmatrix}1\\\\2\\end{pmatrix}$.",
+          "Check: $2\\times1+2=4$, $1+3\\times2=7$."
+        ],
+        "answer": "$x=1,\\ y=2$"
+      }
+    ],
+    "summary": [
+      "The inverse $A^{-1}$ of a square matrix $A$ is the matrix satisfying $AA^{-1}=A^{-1}A=I$, and it exists only when $\\det A\\neq0$ (invertible).",
+      "For 2×2, $A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$; for 3×3 and larger, find it by turning $[A\\mid I]$ into $[I\\mid A^{-1}]$ with elementary row operations, and check $AA^{-1}=I$ at the end.",
+      "$A\\mathbf x=\\mathbf b$ is solved by $\\mathbf x=A^{-1}\\mathbf b$, and the inverse of a product reverses the order: $(AB)^{-1}=B^{-1}A^{-1}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "matrix/determinant": {
+    "hook": {
+      "title": "When a matrix distorts a shape, by what factor does the area change?",
+      "lead": [
+        "Transformations that tilt or stretch an image can be represented by 2×2 matrices. A square gets distorted into a parallelogram, but you can tell by what factor its area changed with a single calculation from the matrix's 4 numbers, $ad-bc$. This is the determinant.",
+        "If the determinant is 0, the plane gets squashed flat and cannot be restored. On this page you will move a parallelogram around to get a feel for the \"area scale factor\" and the \"orientation (sign),\" and then we will organize precisely how this relates to inverse matrices and products."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A matrix tells you where two arrows go",
+        "paragraphs": [
+          "Multiplying the vector $\\begin{pmatrix}x\\\\y\\end{pmatrix}$ by the matrix $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ sends it to $\\begin{pmatrix}ax+by\\\\cx+dy\\end{pmatrix}$. In particular, $\\begin{pmatrix}1\\\\0\\end{pmatrix}$ goes to the first column $\\begin{pmatrix}a\\\\c\\end{pmatrix}$, and $\\begin{pmatrix}0\\\\1\\end{pmatrix}$ goes to the second column $\\begin{pmatrix}b\\\\d\\end{pmatrix}$.",
+          "So the square with side 1 formed by these two arrows goes to the parallelogram formed by the two columns. Drag the tips of the two arrows in this figure and watch how the area of the parallelogram changes."
+        ],
+        "demo": {
+          "id": "matrix/determinant:parallelogram"
+        },
+        "quick": {
+          "q": "If you transform by $\\begin{pmatrix}2&0\\\\0&3\\end{pmatrix}$, by what factor does the area of a square with side 1 change?",
+          "choices": null,
+          "answer": "6",
+          "why": "The square goes to a rectangle 2 wide and 3 tall, so the area becomes $2\\times3=6$ times as large."
+        }
+      },
+      {
+        "heading": "Computing the area gives ad − bc",
+        "paragraphs": [
+          "Consider the case where $a,b,c,d$ are all positive and the second arrow is on the counterclockwise side of the first. As in this figure, start with the rectangle of width $a+b$ and height $c+d$ that surrounds the parallelogram, and subtract the 4 right triangles and 2 rectangles around it.",
+          "The triangles come in matching pairs, with total areas $ac$ and $bd$, and the 2 rectangles together have area $2bc$. What remains is $(a+b)(c+d)-ac-bd-2bc=ad-bc$. This number $ad-bc$ is called the determinant of the matrix $A$, written $\\det A$."
+        ],
+        "demo": {
+          "id": "matrix/determinant:parallelogram:proof"
+        },
+        "quick": {
+          "q": "What is the determinant of $\\begin{pmatrix}4&1\\\\2&5\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "18",
+          "why": "$ad-bc=4\\times5-1\\times2=18$. The area of the square becomes 18 times as large."
+        }
+      },
+      {
+        "heading": "The sign tells you \"whether it got flipped over\"",
+        "paragraphs": [
+          "If you move the second arrow to the clockwise side of the first, $ad-bc$ becomes negative. In this case, the square's area is multiplied by $|ad-bc|$, and on top of that it is flipped over like a mirror image.",
+          "For example, swapping the two columns gives $\\begin{pmatrix}b&a\\\\d&c\\end{pmatrix}$, whose determinant is $bc-ad$: only the sign is reversed. The determinant is the \"area scale factor\" with an \"orientation (negative if flipped)\" attached.",
+          "On the other hand, some transformations distort the shape but change neither the area nor the orientation. $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ sends the square to a parallelogram slid sideways (a shear), but the base and height both stay 1, and the determinant is $1\\times1-1\\times0=1$. You can check this by pressing \"Shear\" in the first parallelogram figure."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the determinant of $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ (the reflection across the $x$-axis)?",
+          "choices": [
+            "$1$",
+            "$-1$",
+            "$0$"
+          ],
+          "answer": "$-1$",
+          "why": "$1\\times(-1)-0\\times0=-1$. The area doesn't change (scale factor 1), and the shape is flipped over, so the sign is negative."
+        }
+      },
+      {
+        "heading": "It is 0 when the plane gets squashed",
+        "paragraphs": [
+          "If the two columns lie on the same line (one is a multiple of the other), the parallelogram collapses and its area is 0, so $ad-bc=0$. In this case, the whole plane is squashed onto a single line (or a single point).",
+          "A squashed plane cannot be restored, so this matrix has no inverse matrix (a matrix that undoes the transformation). Conversely, if $ad-bc\\neq0$, there is an inverse matrix. Whether the system of equations $ax+by=p,\\ cx+dy=q$ has exactly one solution is also decided by this number.",
+          "For example, for $x+2y=3,\\ 2x+4y=6$, the coefficient matrix $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$ has determinant $1\\times4-2\\times2=0$. The second equation is 2 times the first, so they represent the same line, and there are infinitely many solutions. If you change only the right-hand side, $x+2y=3,\\ 2x+4y=5$, the two lines are parallel and there is no solution at all. When the determinant is 0, it is one of these two."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the determinant of $\\begin{pmatrix}3&6\\\\1&2\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "0",
+          "why": "$3\\times2-6\\times1=0$. The second column $(6,\\,2)$ is 2 times the first column $(3,\\,1)$, so they lie on the same line."
+        }
+      },
+      {
+        "heading": "Transform twice, and the scale factors multiply",
+        "paragraphs": [
+          "Transforming by the matrix $B$ and then by $A$ is the same as transforming once by the product $AB$. The area (and orientation) is first multiplied by $\\det B$ and then by $\\det A$, so overall the scale factor is their product.",
+          "In other words, $\\det(AB)=\\det A\\cdot\\det B$ holds. On the other hand, the determinant of the sum $A+B$ is not the sum of the determinants.",
+          "For example, the rotation by angle $\\theta$, $R=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}$, has $\\det R=\\cos^2\\theta+\\sin^2\\theta=1$, and changes neither shape, area, nor orientation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\det A=2,\\ \\det B=-3$, what is $\\det(AB)$?",
+          "choices": null,
+          "answer": "-6",
+          "why": "$\\det(AB)=\\det A\\cdot\\det B=2\\times(-3)=-6$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the determinant of a 2×2 matrix",
+        "fold": null,
+        "paragraphs": [
+          "\"The area scale factor with an orientation attached\" from earlier is, precisely, the number defined by the following formula.",
+          "For a 2×2 matrix $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, $ad-bc$ is called the determinant of $A$, written $\\det A$ or $|A|$."
+        ],
+        "formulas": [
+          "\\det A=\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc"
+        ],
+        "after": [
+          "From the product $ad$ of the upper-left and lower-right entries, subtract the product $bc$ of the upper-right and lower-left entries. The determinant is defined only for square matrices, which have the same number of rows and columns (a 2×3 matrix, for example, has no determinant).",
+          "Common mistake: the vertical bars in the notation $|A|$ and $\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}$ do not mean absolute value. A determinant can be negative.",
+          "Common mistake: watch the signs when entries are negative. As in $\\begin{vmatrix}2&-5\\\\3&1\\end{vmatrix}=2\\times1-(-5)\\times3=2+15=17$, if $bc$ is negative, $-bc$ becomes an addition. Don't turn $-(-15)$ into $-15$, and don't add $bc$ instead of subtracting it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The determinant, area, and orientation",
+        "fold": null,
+        "paragraphs": [
+          "The parallelogram story from earlier says, precisely, the following. If the column vectors of $A$ are $\\mathbf a_1=\\begin{pmatrix}a\\\\c\\end{pmatrix},\\ \\mathbf a_2=\\begin{pmatrix}b\\\\d\\end{pmatrix}$, then the area $S$ of the parallelogram formed by $\\mathbf a_1,\\ \\mathbf a_2$ is $|\\det A|$."
+        ],
+        "formulas": [
+          "S=|\\det A|=|ad-bc|"
+        ],
+        "after": [
+          "The sign represents orientation. If you can turn counterclockwise from $\\mathbf a_1$ to $\\mathbf a_2$ by less than $180^\\circ$, then $\\det A>0$; if clockwise, $\\det A<0$; if the two lie on the same line, $\\det A=0$.",
+          "When $A$ transforms the plane, the area of any figure that has area becomes exactly $|\\det A|$ times as large (think of filling the figure with small squares: every square goes to a parallelogram $|\\det A|$ times as large). For example, transforming the circle of radius 1 (area $\\pi$) by $\\begin{pmatrix}3&0\\\\0&2\\end{pmatrix}$ gives an ellipse with horizontal radius 3 and vertical radius 2, whose area is $|\\det A|\\,\\pi=6\\pi$.",
+          "Derivation: if $\\theta$ is the angle between $\\mathbf a_1,\\ \\mathbf a_2$, then $S=|\\mathbf a_1||\\mathbf a_2|\\sin\\theta$, so $S^2=|\\mathbf a_1|^2|\\mathbf a_2|^2-(\\mathbf a_1\\cdot\\mathbf a_2)^2=(a^2+c^2)(b^2+d^2)-(ab+cd)^2=(ad-bc)^2$. Since $S\\ge0$, $S=|ad-bc|$, which holds whatever the signs of $a,b,c,d$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of the determinant",
+        "fold": null,
+        "paragraphs": [
+          "\"Swapping the columns reverses the sign\" from earlier is one of the following properties. You can check each one by substituting into $ad-bc$."
+        ],
+        "formulas": [
+          "\\begin{vmatrix}b&a\\\\d&c\\end{vmatrix}=-\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{swapping columns})",
+          "\\begin{vmatrix}ka&b\\\\kc&d\\end{vmatrix}=k\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{multiplying one column by }k\\text{})",
+          "\\begin{vmatrix}a&b+ka\\\\c&d+kc\\end{vmatrix}=\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\\qquad(\\text{adding a multiple of the other column})",
+          "\\det A^{\\top}=\\det A,\\qquad \\det I=1"
+        ],
+        "after": [
+          "The third one says that sliding the parallelogram in the direction of the first arrow (a shear) keeps the base and height the same, so the area is the same. The same properties hold for rows as for columns (because $\\det A^{\\top}=\\det A$).",
+          "Common mistake: multiplying the whole matrix by $k$ multiplies both columns by $k$, so for 2×2 matrices $\\det(kA)=k^2\\det A$. It is not $k\\det A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Invertibility and the inverse matrix",
+        "fold": null,
+        "paragraphs": [
+          "\"Once squashed, it can't be restored\" from earlier is, precisely, the following equivalence. A matrix $X$ satisfying $AX=XA=I$ ($I$ is the identity matrix) is called the inverse matrix of $A$, written $A^{-1}$, and a matrix that has an inverse is called invertible (nonsingular)."
+        ],
+        "formulas": [
+          "A\\ \\text{is invertible}\\iff\\det A\\neq0",
+          "A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}\\qquad(ad-bc\\neq0)"
+        ],
+        "after": [
+          "$\\det A\\neq0$ is the same as saying that the two column vectors are linearly independent (neither is a constant multiple of the other; the zero vector is 0 times any vector, so if a column is the zero vector, the columns are not linearly independent).",
+          "The system of linear equations $A\\mathbf x=\\mathbf p$ has exactly one solution, $\\mathbf x=A^{-1}\\mathbf p$, if $\\det A\\neq0$. If $\\det A=0$, it has either no solution or infinitely many.",
+          "Common mistake: in the formula for the inverse matrix, swap $a$ and $d$, and keep $b$ and $c$ in place but change only their signs. Checking $AA^{-1}=I$ at the end gives peace of mind (how to find inverse matrices, with worked examples, is covered in the topic \"Inverse matrices\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The determinant of a product",
+        "fold": null,
+        "paragraphs": [
+          "\"Transform twice, and the scale factors multiply\" from earlier is, precisely, the following formula. For 2×2 matrices, you can check it by expanding both sides in terms of the entries."
+        ],
+        "formulas": [
+          "\\det(AB)=\\det A\\,\\det B",
+          "\\det(A^{-1})=\\frac{1}{\\det A}"
+        ],
+        "after": [
+          "The second one follows by taking the determinant of both sides of $AA^{-1}=I$: $\\det A\\cdot\\det(A^{-1})=\\det I=1$. Also, doing the rotation $R$ from earlier and then doubling width and height, $(2I)R$, gives $\\det(2I)\\det R=4\\times1=4$, so the area becomes 4 times as large; in the reverse order, $R(2I)$, the determinant is the same, $4$.",
+          "Common mistake: for sums, $\\det(A+B)=\\det A+\\det B$ does not hold in general. For example, if $A=B=I$, then $\\det(A+B)=\\det(2I)=4$, but $\\det A+\\det B=2$.",
+          "Going further: a 3×3 determinant is the volume of the parallelepiped formed by the 3 column vectors, with an orientation attached. How to compute it is covered in the topic \"Determinants of order n.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solutions of a system of linear equations (Cramer's rule)",
+        "fold": "advanced",
+        "paragraphs": [
+          "\"Whether it has exactly one solution is also decided by this number\" from earlier goes further: the solution itself can be written with determinants. For $ax+by=p,\\ cx+dy=q$ with $\\det A=ad-bc\\neq0$, the solution is as follows. This is covered in detail in the topic \"Determinants of order n.\""
+        ],
+        "formulas": [
+          "x=\\frac{\\begin{vmatrix}p&b\\\\q&d\\end{vmatrix}}{\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}}=\\frac{pd-bq}{ad-bc},\\qquad y=\\frac{\\begin{vmatrix}a&p\\\\c&q\\end{vmatrix}}{\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}}=\\frac{aq-pc}{ad-bc}"
+        ],
+        "after": [
+          "Both denominators are $\\det A$. The numerator for $x$ is the determinant of the matrix obtained by replacing the first column of $A$ (the column of $x$-coefficients) with the right-hand side $\\begin{pmatrix}p\\\\q\\end{pmatrix}$, and the numerator for $y$ is the determinant of the matrix obtained by replacing the second column.",
+          "For example, for $2x+y=5,\\ x+3y=5$, $\\det A=2\\times3-1\\times1=5$, so $x=\\frac{5\\times3-1\\times5}{5}=2$ and $y=\\frac{2\\times5-5\\times1}{5}=1$. Substituting gives $2\\times2+1=5$ and $2+3\\times1=5$, so it really is the solution."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the determinant of $A=\\begin{pmatrix}4&-1\\\\3&2\\end{pmatrix}$, and give the area of the figure that $A$ makes from a square with side 1 and whether it is flipped over.",
+        "steps": [
+          "$\\det A=ad-bc=4\\times2-(-1)\\times3$.",
+          "$(-1)\\times3=-3$, so $8-(-3)=8+3=11$.",
+          "The transformed figure is a parallelogram with area $|\\det A|=11$.",
+          "$\\det A=11>0$, so it is not flipped over (going from the first column $(4,\\,3)$ to the second column $(-1,\\,2)$ is counterclockwise)."
+        ],
+        "answer": "$\\det A=11$. The area is $11$, and it is not flipped over."
+      },
+      {
+        "prompt": "Find the values of the constant $k$ for which $A=\\begin{pmatrix}k&2\\\\3&k-1\\end{pmatrix}$ has no inverse matrix.",
+        "steps": [
+          "There is no inverse matrix exactly when $\\det A=0$.",
+          "$\\det A=k(k-1)-2\\times3=k^2-k-6$.",
+          "Factor $k^2-k-6=0$ to get $(k-3)(k+2)=0$, so $k=3,\\ -2$.",
+          "Check: if $k=3$, the matrix is $\\begin{pmatrix}3&2\\\\3&2\\end{pmatrix}$, and the second column $(2,\\,2)$ is $\\frac{2}{3}$ times the first column $(3,\\,3)$. If $k=-2$, it is $\\begin{pmatrix}-2&2\\\\3&-3\\end{pmatrix}$, and the second column is $-1$ times the first."
+        ],
+        "answer": "$k=3$ or $k=-2$"
+      },
+      {
+        "prompt": "Use a determinant to find the area of the triangle with vertices at the 3 points $\\mathrm A(1,\\,1),\\ \\mathrm B(6,\\,2),\\ \\mathrm C(3,\\,4)$.",
+        "steps": [
+          "Consider the matrix whose two columns are $\\overrightarrow{\\mathrm{AB}}=(5,\\,1)$ and $\\overrightarrow{\\mathrm{AC}}=(2,\\,3)$.",
+          "$\\begin{vmatrix}5&2\\\\1&3\\end{vmatrix}=5\\times3-2\\times1=13$, so the parallelogram formed by the two vectors has area $13$.",
+          "The triangle is exactly half of that parallelogram, so its area is $\\frac{1}{2}|13|=\\frac{13}{2}=6.5$. If you put the two columns in the reverse order, the determinant becomes $-13$, so use the absolute value for the area."
+        ],
+        "answer": "$\\frac{13}{2}=6.5$"
+      }
+    ],
+    "summary": [
+      "The determinant of a 2×2 matrix is $\\det A=ad-bc$: the area of the parallelogram formed by the column vectors, with an orientation (negative if flipped) attached. Transforming by $A$ makes the area of any figure $|\\det A|$ times as large.",
+      "$\\det A\\neq0$, $A$ being invertible (having an inverse matrix), and the column vectors being linearly independent are all equivalent, and the inverse matrix is $\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$.",
+      "$\\det(AB)=\\det A\\det B$ holds, but $\\det(A+B)=\\det A+\\det B$ does not hold in general, and for 2×2 matrices $\\det(kA)=k^2\\det A$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

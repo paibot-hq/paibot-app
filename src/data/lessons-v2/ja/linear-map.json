@@ -1,0 +1,437 @@
+{
+  "linear-map/matrix-rep": {
+    "hook": {
+      "title": "同じ変形なのに、表す行列が変わる？",
+      "lead": [
+        "平面を直線 $y=x$ について折り返す変形は、ふつうの座標では行列 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ で表せます。ところが物差しを、鏡に沿った向き $(1,\\,1)$ と鏡に垂直な向き $(1,\\,-1)$ に取りかえると、同じ変形が $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ という、片方の向きを裏返すだけの行列になります。",
+        "線形写像を数の表で表したものを表現行列といい、どの基底を使うかで形が変わります。このページでは、表現行列の作り方（基底の行き先を列に並べる）と、基底を取りかえたときの変わり方 $P^{-1}AP$ を整理します。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "線形写像は、基底の行き先で決まる",
+        "paragraphs": [
+          "$\\mathbb R^n$ から $\\mathbb R^m$ への写像 $f$ が、$f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v)$ と $f(c\\mathbf u)=cf(\\mathbf u)$（$c$ は実数）を満たすとき、$f$ を線形写像といいます。平面なら $(x,\\,y)=x\\mathbf e_1+y\\mathbf e_2$（$\\mathbf e_1=(1,\\,0),\\ \\mathbf e_2=(0,\\,1)$）なので、$f(x,\\,y)=xf(\\mathbf e_1)+yf(\\mathbf e_2)$ です。",
+          "つまり $\\mathbf e_1$ と $\\mathbf e_2$ の行き先さえわかれば、すべての点の行き先が決まります。$y=x$ についての折り返しでは $f(\\mathbf e_1)=(0,\\,1)$、$f(\\mathbf e_2)=(1,\\,0)$ なので、$f(x,\\,y)=x(0,\\,1)+y(1,\\,0)=(y,\\,x)$ です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "線形写像 $f$ で $f(\\mathbf e_1)=(2,\\,1)$、$f(\\mathbf e_2)=(-1,\\,3)$ のとき、$f(2,\\,1)$ の第2成分はいくつですか？",
+          "choices": null,
+          "answer": "5",
+          "why": "$f(2,\\,1)=2f(\\mathbf e_1)+1f(\\mathbf e_2)=(4,\\,2)+(-1,\\,3)=(3,\\,5)$ なので、第2成分は 5 です。"
+        }
+      },
+      {
+        "heading": "行き先を列に並べると、表現行列",
+        "paragraphs": [
+          "$f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$ を列に並べた行列を $A$ とすると、$f(\\mathbf x)=A\\mathbf x$ が成り立ちます。この $A$ を、標準基底に関する $f$ の表現行列といいます。",
+          "式で与えられた写像なら、$f(x,\\,y)=(x+2y,\\ 3x-y)$ のとき1列目は $f(1,\\,0)=(1,\\,3)$、2列目は $f(0,\\,1)=(2,\\,-1)$ で、$A=\\begin{pmatrix}1&2\\\\3&-1\\end{pmatrix}$ です。結果として、各成分の式の係数が、そのまま行に並びます。式に現れない変数の係数は 0 と書きます。",
+          "変数が3つでも同じです。$f(x,\\,y,\\,z)=(x+z,\\ 2x-y,\\ 3y+z)$ なら、行ごとに $x,\\,y,\\,z$ の係数を並べて $\\begin{pmatrix}1&0&1\\\\2&-1&0\\\\0&3&1\\end{pmatrix}$ です。$-y$ の係数は $-1$ で、符号ごと書き写します。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$f(x,\\,y)=(4x-y,\\ 2y)$ の、標準基底に関する表現行列はどれですか？",
+          "choices": [
+            "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&0\\\\-1&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&-1\\\\2&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+          "why": "1列目は $f(1,\\,0)=(4,\\,0)$、2列目は $f(0,\\,1)=(-1,\\,2)$ です。2つ目の式 $2y$ には $x$ がないので、2行目は $(0,\\,2)$ です。2つ目の選択肢は行と列を取り違えた転置です。"
+        }
+      },
+      {
+        "heading": "基底を変えると、表現行列も変わる",
+        "paragraphs": [
+          "基底 $\\mathbf b_1,\\,\\mathbf b_2$ を使うときは、$f(\\mathbf b_j)$ をその基底で表した座標を $j$ 列目に並べます。これが基底 $\\mathbf b_1,\\,\\mathbf b_2$ に関する $f$ の表現行列です。",
+          "折り返しで $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(1,\\,-1)$ を使うと、$f(\\mathbf b_1)=(1,\\,1)=1\\mathbf b_1+0\\mathbf b_2$、$f(\\mathbf b_2)=(-1,\\,1)=0\\mathbf b_1-1\\mathbf b_2$ です。だから表現行列は $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ になります。この図で写像と基底を選び、同じ写像の行列が基底でどう変わるかを見てください。"
+        ],
+        "demo": {
+          "id": "linear-map/matrix-rep:basis-view"
+        },
+        "quick": {
+          "q": "$f(x,\\,y)=(3x,\\ y)$ の、基底 $\\mathbf b_1=(0,\\,1),\\ \\mathbf b_2=(1,\\,0)$（この順番）に関する表現行列はどれですか？",
+          "choices": [
+            "$\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+            "$\\begin{pmatrix}0&1\\\\3&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+          "why": "$f(\\mathbf b_1)=(0,\\,1)=1\\mathbf b_1+0\\mathbf b_2$、$f(\\mathbf b_2)=(3,\\,0)=0\\mathbf b_1+3\\mathbf b_2$ なので、列は $(1,\\,0)$ と $(0,\\,3)$ です。基底の順番を入れかえると、対角に並ぶ数の順番も入れかわります。"
+        }
+      },
+      {
+        "heading": "基底の取りかえは P⁻¹AP",
+        "paragraphs": [
+          "新しい基底を列に並べた $P=(\\mathbf b_1\\ \\mathbf b_2)$ は、新しい座標を普通の座標に直す行列です（$\\mathbf x=c_1\\mathbf b_1+c_2\\mathbf b_2=P\\begin{pmatrix}c_1\\\\c_2\\end{pmatrix}$）。だから、新しい座標で表された点に $P$ を掛けて普通の座標に直し、$A$ で移し、$P^{-1}$ で新しい座標に戻せば、新しい基底での表現行列は $P^{-1}AP$ です。",
+          "折り返しで確かめると、$P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$、$P^{-1}=\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ で、$AP=\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix}$、$P^{-1}AP=\\frac{1}{2}\\begin{pmatrix}2&0\\\\0&-2\\end{pmatrix}=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ です。さっき基底の行き先から作った行列と一致します。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "標準基底での表現行列が $A$、新しい基底を列に並べた行列が $P$ のとき、新しい基底での表現行列はどれですか？",
+          "choices": [
+            "$PAP^{-1}$",
+            "$AP$",
+            "$P^{-1}AP$"
+          ],
+          "answer": "$P^{-1}AP$",
+          "why": "右から順に、$P$ で普通の座標に直し、$A$ で移し、$P^{-1}$ で新しい座標に戻すので $P^{-1}AP$ です。$PAP^{-1}$ は順番が逆で、別の行列になります。"
+        }
+      },
+      {
+        "heading": "次元が違っても、ベクトルが数の並びでなくても",
+        "paragraphs": [
+          "$\\mathbb R^3$ から $\\mathbb R^2$ への線形写像なら、3本の基底の行き先（それぞれ2成分）を列に並べるので、表現行列は $2\\times3$ 行列です。たとえば $f(x,\\,y,\\,z)=(x+y,\\ y-z)$ の表現行列は $\\begin{pmatrix}1&1&0\\\\0&1&-1\\end{pmatrix}$ です。",
+          "基底を決めれば、矢印でないものも数の並びとして扱えます。2次以下の多項式 $a+bx+cx^2$ は、基底 $1,\\,x,\\,x^2$ に関する座標 $(a,\\,b,\\,c)$ と同じように計算でき、微分のような線形写像も行列で表せます（例題3）。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^3$ から $\\mathbb R^2$ への線形写像の表現行列は、どの型ですか？",
+          "choices": [
+            "$2\\times3$",
+            "$3\\times2$"
+          ],
+          "answer": "$2\\times3$",
+          "why": "列の数は元の空間の次元 3（基底の本数）、行の数は行き先の空間の次元 2 です。$A\\mathbf x$ で3成分のベクトルが2成分になる型、と覚えても同じです。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "線形写像と表現行列",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「基底の行き先で決まる」「行き先を列に並べる」は、正確には次のことです。$f:\\mathbb R^n\\to\\mathbb R^m$ が線形写像なら、$m\\times n$ 行列 $A$ がただ1つあって、すべての $\\mathbf x$ で $f(\\mathbf x)=A\\mathbf x$ となります。"
+        ],
+        "formulas": [
+          "f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v),\\qquad f(c\\mathbf u)=cf(\\mathbf u)",
+          "A=\\begin{pmatrix}f(\\mathbf e_1)&f(\\mathbf e_2)&\\cdots&f(\\mathbf e_n)\\end{pmatrix},\\qquad f(\\mathbf x)=A\\mathbf x"
+        ],
+        "after": [
+          "逆に、どんな行列 $A$ についても $\\mathbf x\\mapsto A\\mathbf x$ は線形写像です。線形写像では必ず $f(\\mathbf 0)=\\mathbf 0$ です（$f(\\mathbf 0)=f(0\\mathbf 0)=0f(\\mathbf 0)$ のため）。",
+          "取り違えやすい点：$f(x,\\,y)=(x+1,\\ y)$ のような平行移動を含む写像は、$f(\\mathbf 0)=(1,\\,0)\\neq\\mathbf 0$ なので線形写像ではなく、表現行列（$A\\mathbf x$ の形）はありません。",
+          "取り違えやすい点：列に並べるのは行き先 $f(\\mathbf e_j)$ です。式の係数を見て作るときは、1つ目の式の係数が1行目に並びます。$f(x,\\,y)=(x+2y,\\ 3x-y)$ を $\\begin{pmatrix}1&3\\\\2&-1\\end{pmatrix}$ とすると、転置した行列（別の写像）になります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "一般の基底に関する表現行列",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「基底の行き先の座標を列に並べる」は、一般には次のように定義します。$V$ の基底を $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$、$W$ の基底を $\\mathbf w_1,\\,\\dots,\\,\\mathbf w_m$ とし、$f:V\\to W$ を線形写像とします。"
+        ],
+        "formulas": [
+          "f(\\mathbf v_j)=a_{1j}\\mathbf w_1+a_{2j}\\mathbf w_2+\\cdots+a_{mj}\\mathbf w_m\\quad(j=1,\\dots,n)",
+          "A=(a_{ij}),\\qquad[f(\\mathbf x)]_W=A\\,[\\mathbf x]_V"
+        ],
+        "after": [
+          "$[\\mathbf x]_V$ は基底 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$ に関する $\\mathbf x$ の座標（縦に並べたもの）です。$A$ の $j$ 列目は、$f(\\mathbf v_j)$ の $W$ の基底に関する座標です。",
+          "導出を見る：$\\mathbf x=\\sum_j x_j\\mathbf v_j$ なら、線形性から $f(\\mathbf x)=\\sum_j x_jf(\\mathbf v_j)=\\sum_j x_j\\sum_i a_{ij}\\mathbf w_i=\\sum_i\\bigl(\\sum_j a_{ij}x_j\\bigr)\\mathbf w_i$ です。$\\mathbf w_i$ の係数 $\\sum_j a_{ij}x_j$ は、ちょうど $A[\\mathbf x]_V$ の $i$ 成分です。",
+          "取り違えやすい点：表現行列は、写像だけでなく基底（とその順番）を決めて初めて決まります。「$f$ の表現行列」と言うときは、どの基底に関するものかをいつも添えます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "基底の取りかえ",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $P^{-1}AP$ は、正確には次の公式です。$\\mathbb R^n$ の線形写像 $f$ の、標準基底での表現行列を $A$ とし、新しい基底 $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$ を列に並べた行列を $P$ とします（基底なので $P$ は正則）。"
+        ],
+        "formulas": [
+          "B=P^{-1}AP\\qquad(\\text{新しい基底での表現行列})",
+          "B=Q^{-1}AP\\qquad(f:\\mathbb R^n\\to\\mathbb R^m,\\ \\text{行き先の基底を並べた行列が}\\ Q)"
+        ],
+        "after": [
+          "導出を見る：新しい座標 $\\mathbf c$ の点は普通の座標で $P\\mathbf c$ です。$A$ で移すと $AP\\mathbf c$ で、これを新しい座標に直すと $P^{-1}AP\\mathbf c$ です。どの $\\mathbf c$ でも成り立つので、新しい座標どうしをつなぐ行列は $P^{-1}AP$ です。",
+          "$B=P^{-1}AP$ となる正則な $P$ があるとき、$A$ と $B$ は相似であるといいます。相似な行列は、同じ線形写像を別の基底で表したものです。",
+          "取り違えやすい点：$P$ の列は「新しい基底を古い座標で書いたもの」です。$P$ と $P^{-1}$、$P^{-1}AP$ と $PAP^{-1}$ を取り違えると、別の行列になります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "基底を変えても変わらないもの",
+        "fold": null,
+        "paragraphs": [
+          "さっきの折り返しの2つの行列 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ と $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ は、成分は違いますが、行列式はどちらも $-1$、対角成分の和（トレース $\\operatorname{tr}$）はどちらも 0 です。これは偶然ではありません。"
+        ],
+        "formulas": [
+          "\\det(P^{-1}AP)=\\det A,\\qquad\\operatorname{tr}(P^{-1}AP)=\\operatorname{tr}A,\\qquad\\operatorname{rank}(P^{-1}AP)=\\operatorname{rank}A"
+        ],
+        "after": [
+          "行列式は $\\det(P^{-1})\\det A\\det P=\\det A$ から、トレースは $\\operatorname{tr}(XY)=\\operatorname{tr}(YX)$ から言えます。行列式は面積の倍率（と向き）、階数は像の次元で、どちらも基底によらない写像そのものの性質だからです。",
+          "だから、行列式やトレースが違う2つの行列は、同じ線形写像を表すことはありません。固有値も基底によらない量で、「固有値と固有ベクトル」の項目で扱います。",
+          "取り違えやすい点：逆は成り立ちません。単位行列 $I$ とせん断 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ は、行列式もトレースも同じ（1 と 2）ですが、どんな $P$ でも $P^{-1}IP=I$ なので、せん断を表すことはありません。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "合成と逆写像",
+        "fold": "advanced",
+        "paragraphs": [
+          "$f$ の表現行列が $A$、$g$ の表現行列が $B$（基底は共通に決めておく）なら、$f$ のあとに $g$ をする合成 $g\\circ f$ の表現行列は積 $BA$ です。$f$ に逆写像があれば、その表現行列は $A^{-1}$ です。"
+        ],
+        "formulas": [
+          "[g\\circ f]=BA,\\qquad[f^{-1}]=A^{-1}"
+        ],
+        "after": [
+          "$g(f(\\mathbf x))=B(A\\mathbf x)=(BA)\\mathbf x$ だからです。積の順番は「あとからする写像が左」で、一般に $BA\\neq AB$ です。たとえば折り返し $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ を2回続けると、積は単位行列で、元に戻ります。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "線形写像 $f(x,\\,y,\\,z)=(x-z,\\ 2y+z)$ の、標準基底に関する表現行列を求め、それを使って $f(1,\\,1,\\,1)$ を計算してください。",
+        "steps": [
+          "$f(\\mathbf e_1)=f(1,\\,0,\\,0)=(1,\\,0)$、$f(\\mathbf e_2)=(0,\\,2)$、$f(\\mathbf e_3)=(-1,\\,1)$ です。",
+          "これを列に並べて $A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$（$2\\times3$ 行列）です。1つ目の式 $x-z$ には $y$ がないので、1行目の2つ目は 0 です。",
+          "$A\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}=\\begin{pmatrix}1+0-1\\\\0+2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$。",
+          "式に直接入れても $f(1,\\,1,\\,1)=(1-1,\\ 2+1)=(0,\\,3)$ で一致します。"
+        ],
+        "answer": "$A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$、$f(1,\\,1,\\,1)=(0,\\,3)$"
+      },
+      {
+        "prompt": "標準基底での表現行列が $A=\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$ の線形写像 $f$ について、基底 $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(0,\\,1)$ に関する表現行列 $B$ を求めてください。",
+        "steps": [
+          "行き先を計算します：$f(\\mathbf b_1)=A\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}3\\\\3\\end{pmatrix}=3\\mathbf b_1+0\\mathbf b_2$、$f(\\mathbf b_2)=A\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}2\\\\3\\end{pmatrix}=2\\mathbf b_1+1\\mathbf b_2$。",
+          "座標を列に並べて $B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$ です。",
+          "$P^{-1}AP$ でも確かめます。$P=\\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$、$P^{-1}=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}$ で、$AP=\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}$、$P^{-1}AP=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$。",
+          "行列式は $\\det A=3$、$\\det B=3\\times1-2\\times0=3$ で同じです。"
+        ],
+        "answer": "$B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$（行列式はどちらも 3）"
+      },
+      {
+        "prompt": "2次以下の多項式を微分する写像 $D(a+bx+cx^2)=b+2cx$ について、基底 $1,\\,x,\\,x^2$ と、1次以下の多項式の基底 $1,\\,x$ に関する表現行列を求め、$D(3-x+4x^2)$ を行列で計算してください。",
+        "steps": [
+          "基底の行き先：$D(1)=0=0\\cdot1+0\\cdot x$、$D(x)=1=1\\cdot1+0\\cdot x$、$D(x^2)=2x=0\\cdot1+2\\cdot x$。",
+          "座標を列に並べて、表現行列は $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$（$2\\times3$）です。",
+          "$3-x+4x^2$ の座標は $(3,\\,-1,\\,4)$ なので、$\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}\\begin{pmatrix}3\\\\-1\\\\4\\end{pmatrix}=\\begin{pmatrix}-1\\\\8\\end{pmatrix}$。",
+          "座標 $(-1,\\,8)$ は多項式 $-1+8x$ です。直接微分しても $(3-x+4x^2)'=-1+8x$ で一致します。"
+        ],
+        "answer": "表現行列は $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$、$D(3-x+4x^2)=-1+8x$"
+      }
+    ],
+    "summary": [
+      "線形写像は基底の行き先で決まり、標準基底なら $f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$ を列に並べた行列 $A$ で $f(\\mathbf x)=A\\mathbf x$ と書けます（式の係数は行に並びます）。",
+      "一般の基底では、$f(\\mathbf v_j)$ を行き先の基底で表した座標を $j$ 列目に並べ、$[f(\\mathbf x)]_W=A[\\mathbf x]_V$ です。表現行列は基底とその順番を決めて初めて決まります。",
+      "新しい基底を列に並べた正則行列 $P$ を使うと、新しい表現行列は $P^{-1}AP$ で、成分は変わっても行列式・トレース・階数は変わりません。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-map/kernel-image": {
+    "hook": {
+      "title": "立体の影を見ても、元の形がわからないのはなぜ？",
+      "lead": [
+        "真上から光を当てると、空間の点 $(x,\\,y,\\,z)$ の影は床の点 $(x,\\,y)$ になります。この「影を落とす」写像は線形写像で、高さ $z$ の情報はすっかり消えてしまいます。真上から見て重なる点は、高さが違っても同じ影になるので、影から元の高さはわかりません。",
+        "線形写像で $\\mathbf 0$ に移ってしまうベクトルの集まりを核、出てくるベクトルの集まりを像といいます。影の例では、消えた次元 1 と残った次元 2 を足すと、元の次元 3 になります。このページでは、核と像の定義と求め方、この足し算（次元定理）、単射・全射との関係を整理します。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "核：0 に移るベクトル全体",
+        "paragraphs": [
+          "線形写像 $f:V\\to W$ で $f(\\mathbf x)=\\mathbf 0$ となる $\\mathbf x$ をすべて集めた集合を $f$ の核といい、$\\ker f$ と書きます。影の写像では $(0,\\,0,\\,z)$ がすべて $\\mathbf 0$ に移るので、核は $z$ 軸です。",
+          "核に入るベクトル $\\mathbf k$ を足しても、行き先は変わりません。$f(\\mathbf x+\\mathbf k)=f(\\mathbf x)+f(\\mathbf k)=f(\\mathbf x)$ だからです。平面の写像 $f(x,\\,y)=(x-y,\\ 2x-2y)$ では $x=y$ のとき $\\mathbf 0$ に移るので、核は直線 $\\{t(1,\\,1)\\}$ です。この図で点を動かし、核の向きにずらしても行き先が変わらないことを確かめてください。"
+        ],
+        "demo": {
+          "id": "linear-map/kernel-image:squash"
+        },
+        "quick": {
+          "q": "$f(x,\\,y)=(2x+y,\\ 4x+2y)$ の核に入るベクトルはどれですか？",
+          "choices": [
+            "$(1,\\,2)$",
+            "$(1,\\,-2)$",
+            "$(-2,\\,-1)$"
+          ],
+          "answer": "$(1,\\,-2)$",
+          "why": "$f(1,\\,-2)=(2-2,\\ 4-4)=(0,\\,0)$ です。核は $2x+y=0$ を満たす点全体、つまり直線 $\\{t(1,\\,-2)\\}$ です。"
+        }
+      },
+      {
+        "heading": "像：出てくるベクトル全体",
+        "paragraphs": [
+          "$f$ の出力 $f(\\mathbf x)$ をすべて集めた集合を $f$ の像といい、$\\operatorname{Im}f$ と書きます。影の写像では、床のどの点にも真上の点があるので、像は床全体 $\\mathbb R^2$ です。",
+          "行列 $A$ で表される写像では、$A\\mathbf x$ は $A$ の列の1次結合なので、像は列が張る空間です。$f(x,\\,y)=(x-y,\\ 2x-2y)=(x-y)(1,\\,2)$ の像は、$(1,\\,2)$ の定数倍全体、つまり直線 $y=2x$ です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$A=\\begin{pmatrix}1&-2\\\\3&-6\\end{pmatrix}$ の像に入るベクトルはどれですか？",
+          "choices": [
+            "$(3,\\,1)$",
+            "$(1,\\,2)$",
+            "$(2,\\,6)$"
+          ],
+          "answer": "$(2,\\,6)$",
+          "why": "2列目 $(-2,\\,-6)$ は1列目 $(1,\\,3)$ の $-2$ 倍なので、像は $(1,\\,3)$ の定数倍全体です。$(2,\\,6)=2(1,\\,3)$ は入り、ほかの2つは入りません。"
+        }
+      },
+      {
+        "heading": "次元定理：消えた分 + 残った分 = 元の次元",
+        "paragraphs": [
+          "核の次元と像の次元を足すと、元の空間の次元になります。影の写像では $\\dim\\ker f=1$（$z$ 軸）、$\\dim\\operatorname{Im}f=2$（床）で、$1+2=3=\\dim\\mathbb R^3$ です。平面の写像 $f(x,\\,y)=(x-y,\\ 2x-2y)$ では、核も像も直線なので $1+1=2$ です。",
+          "元の空間の $n$ 個の向きのうち、核の向きはつぶれて消え、残りの向きが像として生き残る、と考えるとわかりやすいでしょう。この関係を次元定理といいます。",
+          "次元定理を使うと、核と像の片方だけを求めれば、もう片方の次元がわかります。たとえば $\\mathbb R^4$ から $\\mathbb R^2$ への写像 $f(x,\\,y,\\,z,\\,w)=(x+z,\\ y-w)$ は $(1,\\,0)$ と $(0,\\,1)$ の両方に届くので像は2次元で、核は $4-2=2$ 次元です。実際、核は $z=-x$、$w=y$ を満たす点全体で、$x$ と $y$ を自由に選べます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^6$ から $\\mathbb R^4$ への線形写像で、像が4次元のとき、核の次元はいくつですか？",
+          "choices": null,
+          "answer": "2",
+          "why": "次元定理から $\\dim\\ker f=6-\\dim\\operatorname{Im}f=6-4=2$ です。引くのは元の空間の次元 6 で、行き先の次元 4 ではありません。"
+        }
+      },
+      {
+        "heading": "行列なら、掃き出しで両方わかる",
+        "paragraphs": [
+          "$A$ の核は、同次連立1次方程式 $A\\mathbf x=\\mathbf 0$ の解全体です。掃き出して自由変数を文字でおくと、自由変数1つにつき1本ずつ核の基底が出てきます。像の基底は、階段形で主成分のある列に対応する、元の行列の列です。",
+          "たとえば簡約階段形の $A=\\begin{pmatrix}1&2&0&-1\\\\0&0&1&3\\end{pmatrix}$ では、$x_1=-2x_2+x_4$、$x_3=-3x_4$ なので、核は $x_2(-2,\\,1,\\,0,\\,0)+x_4(1,\\,0,\\,-3,\\,1)$ 全体で2次元です。主成分は1列目と3列目なので、像の基底は $(1,\\,0),\\,(0,\\,1)$ で、像は $\\mathbb R^2$ 全体です。$2+2=4$ で次元定理も成り立ちます。",
+          "行基本変形は $A\\mathbf x=\\mathbf 0$ の解を変えないので、元の行列と階段形の核は同じです。一方、像（列が張る空間）は行基本変形で変わることがあります。たとえば $\\begin{pmatrix}1\\\\1\\end{pmatrix}$ を掃き出すと $\\begin{pmatrix}1\\\\0\\end{pmatrix}$ になり、像は直線 $y=x$ から $x$ 軸に変わります。だから像の基底は、元の行列の列から選びます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$3\\times5$ 行列 $A$ を階段形にしたら、主成分が2個でした。$\\dim\\ker A$ はいくつですか？",
+          "choices": null,
+          "answer": "3",
+          "why": "主成分のない列（自由変数）は $5-2=3$ 個なので、$\\dim\\ker A=3$ です。$\\dim\\operatorname{Im}A=2$ で、$3+2=5$ です。"
+        }
+      },
+      {
+        "heading": "単射・全射は、核と像でわかる",
+        "paragraphs": [
+          "異なる点を必ず異なる点に移す写像を単射、行き先の空間全体に届く写像を全射といいます。線形写像が単射であることは $\\ker f=\\{\\mathbf 0\\}$ と同じで、全射であることは $\\operatorname{Im}f=W$ と同じです。",
+          "次元定理から、$\\mathbb R^n$ から $\\mathbb R^m$ への線形写像で $n>m$ なら核は少なくとも $n-m$ 次元あるので単射になりえず、$n<m$ なら像は $n$ 次元以下なので全射になりえません。$n=m$（正方行列）なら、単射・全射・$\\det A\\neq0$ はすべて同じことです。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^3$ から $\\mathbb R^2$ への線形写像は、単射になりえますか？",
+          "choices": [
+            "なりえない",
+            "なりうる場合もある"
+          ],
+          "answer": "なりえない",
+          "why": "像は $\\mathbb R^2$ の中なので2次元以下で、次元定理から核は $3-2=1$ 次元以上あります。0 でないベクトルが $\\mathbf 0$ に移るので、単射にはなりません。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "核と像の定義",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「0 に移るベクトル全体」「出てくるベクトル全体」は、正確には次の集合です。$f:V\\to W$ を線形写像とします。"
+        ],
+        "formulas": [
+          "\\ker f=\\{\\mathbf x\\in V\\mid f(\\mathbf x)=\\mathbf 0\\},\\qquad\\operatorname{Im}f=\\{f(\\mathbf x)\\mid\\mathbf x\\in V\\}"
+        ],
+        "after": [
+          "核は $V$ の部分空間、像は $W$ の部分空間です。核について：$f(\\mathbf 0)=\\mathbf 0$ なので $\\mathbf 0\\in\\ker f$、$f(\\mathbf x)=f(\\mathbf y)=\\mathbf 0$ なら $f(\\mathbf x+\\mathbf y)=\\mathbf 0$、$f(c\\mathbf x)=cf(\\mathbf x)=\\mathbf 0$ です。像についても、$f(\\mathbf x)+f(\\mathbf y)=f(\\mathbf x+\\mathbf y)$、$cf(\\mathbf x)=f(c\\mathbf x)$ から同じように言えます。",
+          "取り違えやすい点：核は入力側 $V$ の部分空間、像は出力側 $W$ の部分空間です。$m\\times n$ 行列 $A$ なら、$\\ker A$ は $\\mathbb R^n$ の中、$\\operatorname{Im}A$ は $\\mathbb R^m$ の中にあります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "行列での求め方",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「掃き出しで両方わかる」は、正確には次のとおりです。$A=(\\mathbf a_1\\ \\cdots\\ \\mathbf a_n)$ を $m\\times n$ 行列とします。"
+        ],
+        "formulas": [
+          "\\ker A=\\{\\mathbf x\\in\\mathbb R^n\\mid A\\mathbf x=\\mathbf 0\\},\\qquad\\dim\\ker A=n-\\operatorname{rank}A",
+          "\\operatorname{Im}A=\\operatorname{span}\\{\\mathbf a_1,\\dots,\\mathbf a_n\\},\\qquad\\dim\\operatorname{Im}A=\\operatorname{rank}A"
+        ],
+        "after": [
+          "核の基底は、簡約階段形で自由変数の1つを 1、ほかの自由変数を 0 とおいた解を、自由変数の数だけ並べたものです。像の基底は、主成分のある列に対応する元の列 $\\mathbf a_j$ です。",
+          "$\\mathbf b\\in\\operatorname{Im}A$ であることは、$A\\mathbf x=\\mathbf b$ が解をもつことと同じです。像を式で表したいときは、右辺を文字のまま $[A\\mid\\mathbf b]$ を掃き出し、0 だけになった行の右辺が 0 になる条件を読みます（例題2）。",
+          "核は連立方程式の解の形も決めます。$A\\mathbf x=\\mathbf b$ の解の1つを $\\mathbf x_0$ とすると、解全体は $\\mathbf x_0+\\ker A=\\{\\mathbf x_0+\\mathbf k\\mid\\mathbf k\\in\\ker A\\}$ です。$A\\mathbf x=\\mathbf b$ なら $A(\\mathbf x-\\mathbf x_0)=\\mathbf 0$ だからです。解がちょうど1つになるのは、$\\ker A=\\{\\mathbf 0\\}$ のときに限ります。",
+          "取り違えやすい点：像の基底に使うのは元の行列の列で、階段形の列ではありません。階段形の列は下の成分が 0 にそろっていて、元の像とは別の空間を張ることがあります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "次元定理",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「消えた分 + 残った分 = 元の次元」は、正確には次の定理です。$V$ は有限次元とします。"
+        ],
+        "formulas": [
+          "\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V",
+          "(\\text{行列なら})\\quad\\dim\\ker A+\\operatorname{rank}A=n\\quad(n\\ \\text{は}\\ A\\ \\text{の列の数})"
+        ],
+        "after": [
+          "導出を見る：行列なら、$n$ 個の未知数は主成分のある列の未知数（$\\operatorname{rank}A$ 個）と自由変数（$\\dim\\ker A$ 個）に分かれるので、足すと $n$ です。一般の $f$ では、$\\ker f$ の基底 $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r$ を $V$ の基底 $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r,\\,\\mathbf u_1,\\,\\dots,\\,\\mathbf u_s$ に延ばすと、$f(\\mathbf u_1),\\,\\dots,\\,f(\\mathbf u_s)$ が $\\operatorname{Im}f$ の基底になり、$r+s=\\dim V$ です。",
+          "取り違えやすい点：右辺は元の空間（入力側）の次元 $n$ で、行き先の空間の次元 $m$ ではありません。行列なら列の数です。",
+          "影の写像では $\\dim\\ker f=1$、$\\dim\\operatorname{Im}f=2$ で $1+2=3$、恒等写像では $0+n=n$、零写像では $n+0=n$ と、両端の場合にも成り立ちます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "単射・全射と核・像",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「単射・全射は核と像でわかる」は、正確には次の同値です。$f:V\\to W$ を線形写像とし、$V,\\,W$ は有限次元とします。"
+        ],
+        "formulas": [
+          "f\\ \\text{が単射}\\iff\\ker f=\\{\\mathbf 0\\}\\iff\\dim\\operatorname{Im}f=\\dim V",
+          "f\\ \\text{が全射}\\iff\\operatorname{Im}f=W\\iff\\dim\\operatorname{Im}f=\\dim W"
+        ],
+        "after": [
+          "導出を見る：単射なら $\\mathbf 0$ に移るのは $\\mathbf 0$ だけです。逆に $\\ker f=\\{\\mathbf 0\\}$ で $f(\\mathbf x)=f(\\mathbf y)$ なら、$f(\\mathbf x-\\mathbf y)=\\mathbf 0$ から $\\mathbf x-\\mathbf y=\\mathbf 0$ です。",
+          "$\\dim V=\\dim W$ なら、次元定理から「単射 $\\iff$ 全射」です。$n$ 次正方行列 $A$ では、どちらも $\\operatorname{rank}A=n$、$\\det A\\neq0$、$A$ が正則であることと同じです。",
+          "取り違えやすい点：$\\dim V>\\dim W$ の写像は単射になりえず、$\\dim V<\\dim W$ の写像は全射になりえません。ただし $\\dim V\\le\\dim W$ だからといって単射とは限りません（たとえば $\\mathbb R^2$ から $\\mathbb R^3$ への零写像は、単射でも全射でもありません）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "微分の核と像",
+        "fold": "advanced",
+        "paragraphs": [
+          "2次以下の多項式を微分する写像 $D:a+bx+cx^2\\mapsto b+2cx$ を、1次以下の多項式への写像と見ます。核は微分して 0 になる多項式、つまり定数全体で1次元です。像は1次以下の多項式全体で2次元です。"
+        ],
+        "formulas": [
+          "\\dim\\ker D+\\dim\\operatorname{Im}D=1+2=3=\\dim\\{a+bx+cx^2\\}"
+        ],
+        "after": [
+          "同じ $D$ を2次以下の多項式への写像と見ると、像（1次以下の多項式）は行き先全体（2次以下）より小さいので全射ではなく、核が定数を含むので単射でもありません。元と行き先の次元が同じなので、どちらか一方だけが成り立つことはありません。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$A=\\begin{pmatrix}1&-3&2\\\\2&-6&1\\\\1&-3&-1\\end{pmatrix}$ の核と像の基底を求め、次元定理を確かめてください。",
+        "steps": [
+          "2行目から1行目の2倍、3行目から1行目を引くと、2行目・3行目とも $(0,\\,0,\\,-3)$ です。3行目から2行目を引いて、階段形 $\\begin{pmatrix}1&-3&2\\\\0&0&-3\\\\0&0&0\\end{pmatrix}$ を得ます。主成分は1列目と3列目で、$\\operatorname{rank}A=2$ です。",
+          "核：$-3z=0$ から $z=0$、$x-3y+2z=0$ から $x=3y$ です。$y=t$ とおくと $\\mathbf x=t(3,\\,1,\\,0)$ で、基底は $(3,\\,1,\\,0)$、$\\dim\\ker A=1$ です。",
+          "像：主成分のある1列目と3列目の元の列 $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$ が基底で、$\\dim\\operatorname{Im}A=2$ です。",
+          "$1+2=3$ で、列の数 3 と一致します。確かめ：$A(3,\\,1,\\,0)=(3-3,\\ 6-6,\\ 3-3)=(0,\\,0,\\,0)$。"
+        ],
+        "answer": "核の基底 $(3,\\,1,\\,0)$（$\\dim\\ker A=1$）、像の基底 $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$（$\\dim\\operatorname{Im}A=2$）"
+      },
+      {
+        "prompt": "$A=\\begin{pmatrix}1&0&2\\\\1&1&3\\\\0&1&1\\end{pmatrix}$ の像を1本の式で表し、$(1,\\,3,\\,2)$ と $(1,\\,0,\\,0)$ が像に入るか判定してください。",
+        "steps": [
+          "右辺を文字にした $[A\\mid\\mathbf b]$（$\\mathbf b=(b_1,\\,b_2,\\,b_3)$）を掃き出します。2行目から1行目を引くと $(0,\\,1,\\,1\\mid b_2-b_1)$ です。",
+          "3行目から新しい2行目を引くと $(0,\\,0,\\,0\\mid b_3-b_2+b_1)$ です。解をもつ条件はこの右辺が 0 になること、つまり像は平面 $b_1-b_2+b_3=0$ です。",
+          "$(1,\\,3,\\,2)$ は $1-3+2=0$ なので像に入ります。実際 $A(1,\\,2,\\,0)=(1,\\,3,\\,2)$ です。",
+          "$(1,\\,0,\\,0)$ は $1-0+0=1\\neq0$ なので像に入りません。"
+        ],
+        "answer": "像は平面 $x-y+z=0$。$(1,\\,3,\\,2)$ は $1-3+2=0$ で入り、$(1,\\,0,\\,0)$ は入らない"
+      },
+      {
+        "prompt": "$3\\times5$ 行列 $A$ について、$A\\mathbf x=\\mathbf 0$ の解全体が2次元でした。$\\mathbf x\\mapsto A\\mathbf x$ は単射ですか、全射ですか。",
+        "steps": [
+          "$A$ は $\\mathbb R^5$ から $\\mathbb R^3$ への写像で、$\\dim\\ker A=2$ です。",
+          "次元定理から $\\dim\\operatorname{Im}A=5-2=3$ です。",
+          "像は $\\mathbb R^3$ の3次元の部分空間なので $\\mathbb R^3$ 全体で、全射です。",
+          "核が $\\{\\mathbf 0\\}$ ではない（2次元）ので、単射ではありません。"
+        ],
+        "answer": "$\\dim\\operatorname{Im}A=3$ なので全射、$\\dim\\ker A=2$ なので単射ではない"
+      }
+    ],
+    "summary": [
+      "線形写像 $f:V\\to W$ の核 $\\ker f$ は $\\mathbf 0$ に移る $V$ のベクトル全体、像 $\\operatorname{Im}f$ は出てくる $W$ のベクトル全体で、どちらも部分空間です。行列なら核は $A\\mathbf x=\\mathbf 0$ の解全体、像は列が張る空間です。",
+      "次元定理 $\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V$ が成り立ち、行列なら $\\dim\\ker A=n-\\operatorname{rank}A$（$n$ は列の数）、$\\dim\\operatorname{Im}A=\\operatorname{rank}A$ です。",
+      "単射 $\\iff\\ker f=\\{\\mathbf 0\\}$、全射 $\\iff\\operatorname{Im}f=W$ で、正方行列ならどちらも $\\det A\\neq0$ と同じです。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "sampling/population-sample": {
+    "hook": {
+      "title": "A whole pot of miso soup. Why is one sip enough to taste it?",
+      "lead": [
+        "Nobody drinks the whole pot to check how miso soup tastes. If you stir it well and then scoop up one sip, you can assume that sip tastes almost the same as the whole pot. But if you skim only from the top without stirring, you might end up tasting only the weak part.",
+        "Statistical surveys do the same thing. Instead of examining everything, they choose a part, examine it, and estimate what the whole is like from the results. In this lesson we look, in order, at censuses and sample surveys, populations and samples, a way of choosing without bias (random sampling), and how to estimate a count in the whole from a proportion in the sample."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Examine all of it, or just part of it?",
+        "paragraphs": [
+          "Examining every member of what you want to study is called a census (a complete survey); examining only part of it and inferring what the whole is like is called a sample survey. A school health checkup is a census, because each student's own results are needed.",
+          "On the other hand, checking what's inside canned food can't be done for every can, because once a can is opened it can't be sold. Some surveys, like the sleep time of every junior high student in the country, involve so many people that examining them all would take too much time and money. In cases like these we use a sample survey."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of these is best done with a sample survey?",
+          "choices": [
+            "A school health checkup",
+            "A quality check of what's inside canned food",
+            "Taking attendance for the whole class"
+          ],
+          "answer": "A quality check of what's inside canned food",
+          "why": "Once a can is opened it can't be sold, so not every can can be checked. Health checkups and attendance need each person's own result, so they are censuses."
+        }
+      },
+      {
+        "heading": "Population and sample",
+        "paragraphs": [
+          "In a sample survey, the entire group you want to study is called the population, and the part taken from the population and actually examined is called the sample. The number of individuals in the sample is called the sample size.",
+          "Suppose you want to know the sleep time of all 600 students in a school, and you ask 50 of them. The population is all 600 students, the sample is the 50 you asked, and the sample size is 50. The important point is that what you want to know about is not the 50 people but the whole group of 600."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From the 3200 junior high students in a city, 160 were chosen and their commute times were surveyed. What is the sample size?",
+          "choices": null,
+          "answer": "160",
+          "why": "The sample size is the number of people actually surveyed. The size of the population is 3200."
+        }
+      },
+      {
+        "heading": "Choosing without bias: random sampling",
+        "paragraphs": [
+          "If you survey reading time by asking only people who are in the library, you'll get too many people who read books. When the way a sample is chosen is biased like this, it doesn't correctly represent the population. Increasing the number of people doesn't make a biased choice go away.",
+          "So we draw the sample in such a way that every individual in the population is equally likely to be chosen. This is called selecting at random, and we use drawing lots, random-number dice, random number tables, computer-generated random numbers, and so on. For example, give every student in the school a number from 1 to 600, choose 50 numbers using random numbers, and ask the people with those numbers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which way of choosing 50 students from the whole school is random sampling?",
+          "choices": [
+            "Choose 50 roster numbers using random numbers",
+            "Choose the first 50 students to arrive in the morning",
+            "Choose 50 students who want to take part in the survey"
+          ],
+          "answer": "Choose 50 roster numbers using random numbers",
+          "why": "People who arrive early or who want to take part may share certain traits, which brings in bias. If you choose numbers using random numbers, everyone is equally likely to be chosen."
+        }
+      },
+      {
+        "heading": "Estimating a count in the whole from the sample's proportion",
+        "paragraphs": [
+          "Of 50 students chosen at random from the school's 600, 18 slept less than 7 hours. The proportion in the sample is $\\frac{18}{50}$, and if the sample was chosen at random, we assume the proportion is about the same in the whole. For the whole school that is $600\\times\\frac{18}{50}=216$, so we can estimate about 216 students.",
+          "In this figure, beads are drawn at random from a box holding 1000 red and white beads in all, and the proportion of red is checked. If you draw many times, the estimate differs a little each time, and the more beads you draw, the more closely the estimates gather around the actual number. Also check that if you scoop from the top without mixing, the estimate is off in the same direction no matter how many times you repeat it."
+        ],
+        "demo": {
+          "id": "sampling/population-sample:bead-box"
+        },
+        "quick": {
+          "q": "A factory took 100 parts at random from 2000 parts and inspected them, and 3 were defective. About how many of all 2000 parts would you expect to be defective?",
+          "choices": null,
+          "answer": "60",
+          "why": "The proportion of defective parts in the sample is $\\frac{3}{100}$, so it is $2000\\times\\frac{3}{100}=60$ parts."
+        }
+      },
+      {
+        "heading": "When you don't know the total: mark and count",
+        "paragraphs": [
+          "Sometimes, like the number of fish in a pond, you don't even know the size of the population itself. Then you first catch some, mark them, and put them back in the pond. For example, suppose you mark 50 fish and put them back, and after they have mixed in well you catch 60, of which 4 are marked.",
+          "In the sample, 4 of the 60 fish are marked, and we assume the proportion of marked fish in the whole pond is about the same. If the whole pond has $x$ fish, then $\\frac{50}{x}=\\frac{4}{60}$, so $x=50\\times60\\div4=750$. We can estimate that there are about 750 fish in the pond."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a pond, 40 fish were marked and put back, and a few days later 35 fish were caught, 2 of them marked. About how many fish would you expect are in the pond?",
+          "choices": null,
+          "answer": "700",
+          "why": "If the whole pond has $x$ fish, then $\\frac{40}{x}=\\frac{2}{35}$, so $x=40\\times35\\div2=700$ fish."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Census and sample survey",
+        "fold": null,
+        "paragraphs": [
+          "The \"examine all of it, or just part of it\" from before is, precisely, the distinction between a census and a sample survey. A census examines every member of what is being studied; a sample survey examines part of it and infers the overall tendency from the results.",
+          "A census gives exact values for the whole, but takes time, money, and effort. A sample survey takes less effort, but its results are inferences, and there may be a difference (error) from the actual values."
+        ],
+        "after": [
+          "Sample surveys are used mainly in these cases: examining destroys the product (the life of a light bulb, what's inside canned food); there are too many or the area is too large (national public opinion, the water quality of a river); or the total number isn't known in the first place (fish in a pond).",
+          "Common mistake: Even a census can have errors, such as mistakes in filling out forms or people who don't answer. A census only has no \"error from how the sample is chosen\"; that doesn't mean it is always free of mistakes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Population, sample, and random sampling",
+        "fold": null,
+        "paragraphs": [
+          "The \"whole you want to study\" and the \"part actually examined\" from before are, precisely, the population and the sample. The number of individuals in the sample is called the sample size, and the number of individuals in the population is called the population size.",
+          "Drawing a sample so that every individual in the population is equally likely to be chosen is called selecting at random (random sampling). We use drawing lots, random-number dice, random number tables, computer-generated random numbers, and so on, so that the chooser's opinions or convenience don't come into it."
+        ],
+        "after": [
+          "Even with random sampling, which sample gets chosen is a matter of chance, so the proportion in the sample won't be exactly the same as the proportion in the population. The larger the sample size, the more likely the sample's proportion is to be close to the population's.",
+          "Common mistake: Making the sample size larger only reduces variation due to chance. Bias in the way the sample is chosen, such as asking only library users, remains no matter how many times you multiply the number of people."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating a count in the whole from the sample's proportion",
+        "fold": null,
+        "paragraphs": [
+          "The \"estimate a count in the whole from the sample's proportion\" from before is, precisely, the following idea. Let the population size be $N$ and the number in it that meet a condition be $A$, and let the number that meet the condition in a sample of size $n$ be $a$. For a randomly drawn sample, we treat the proportions in the population and in the sample as approximately equal."
+        ],
+        "formulas": [
+          "\\frac{A}{N}\\approx\\frac{a}{n}\\qquad\\Longrightarrow\\qquad A\\approx N\\times\\frac{a}{n}"
+        ],
+        "after": [
+          "For example, with 600 students in the school and 18 out of a sample of 50, $A\\approx600\\times\\frac{18}{50}=216$. Since the answer is an estimate, we say something like \"about 216 students.\"",
+          "Common mistake: The sample's proportion is \"number meeting the condition ÷ sample size,\" which is $\\frac{18}{50}$. If you multiply by the reverse, $\\frac{50}{18}$, you get $600\\times\\frac{50}{18}\\approx1667$ students, which is more than the whole school. If an estimated number exceeds the population size, recheck which way round the proportion goes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating the population size by marking",
+        "fold": null,
+        "paragraphs": [
+          "The pond-fish method from before estimates the population size $N$ itself. Let $M$ be the number marked and put back, $n$ the size of the sample caught later, and $m$ the number of marked ones in it. Treating the proportion of marked individuals in the population and in the sample as approximately equal, we estimate with the formula below (when $m>0$)."
+        ],
+        "formulas": [
+          "\\frac{M}{N}\\approx\\frac{m}{n}\\qquad\\Longrightarrow\\qquad N\\approx\\frac{M\\times n}{m}"
+        ],
+        "after": [
+          "This estimate requires that the marked individuals are well mixed in, that individuals are just as likely to be caught whether or not they are marked, and that the number of individuals doesn't change much in the meantime. If none of those caught are marked ($m=0$), this formula can't give an estimate.",
+          "Common mistake: The same formula is used when you put red beads into a bag of white beads and mix them, but the $N$ you get is the total number, including the red beads you added. If you're asked for the original number of white beads, subtract the number added, $M$, from $N$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "From all 840 students in a school, 60 were chosen at random and surveyed, and 21 of them wear glasses. About how many students in the whole school would you expect wear glasses?",
+        "steps": [
+          "The proportion in the sample is $\\frac{21}{60}=\\frac{7}{20}$.",
+          "Treating the proportion in the whole school as the same, $840\\times\\frac{7}{20}=294$."
+        ],
+        "answer": "About $294$ students"
+      },
+      {
+        "prompt": "At a lake, 120 fish were caught, marked, and put back in the lake. A few days later, 80 fish were caught, and 6 of them were marked. About how many fish would you expect are in the lake?",
+        "steps": [
+          "If the lake has $x$ fish, then for the proportion of marked fish, $\\frac{120}{x}=\\frac{6}{80}$.",
+          "Since $6x=120\\times80=9600$, $x=1600$."
+        ],
+        "answer": "About $1600$ fish"
+      },
+      {
+        "prompt": "Into a bag holding many white beads, 70 red beads were added and mixed in well. When 75 beads were drawn at random, 6 of them were red. About how many beads in total are in the bag, and about how many white beads were there originally?",
+        "steps": [
+          "If the bag has $x$ beads in total, then $\\frac{70}{x}=\\frac{6}{75}$, so $x=70\\times75\\div6=875$.",
+          "These 875 beads include the 70 red beads that were added.",
+          "The original number of white beads is $875-70=805$."
+        ],
+        "answer": "About $875$ in total, and about $805$ white beads"
+      }
+    ],
+    "summary": [
+      "Unlike a census, which examines the whole, a sample survey examines a part (the sample) to infer about the whole (the population); the number of individuals in the sample is called the sample size.",
+      "Draw the sample at random so that every individual is equally likely to be chosen, and keep in mind that bias in how it is chosen doesn't go away even if you increase the number of people.",
+      "For a random sample, treat the proportions in the population and the sample as approximately equal; estimate a count in the whole as \"whole × sample proportion,\" and the total in the marking method as $\\frac{M\\times n}{m}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sampling/estimate": {
+    "hook": {
+      "title": "A 1500-page dictionary. How can you estimate the number of entries without counting them all?",
+      "lead": [
+        "Counting the entries in a thick dictionary one page at a time would take days. So instead you count just 5 pages chosen at random, and get 48, 55, 51, 46, 50 entries. That's an average of 50 entries per page, so for the whole dictionary you can estimate about $1500\\times50=75000$ entries.",
+        "Estimating a count or proportion for the population like this, from the results of examining a sample, is called estimation. In this lesson we look, in order, at estimating with proportions and proportion equations, estimating when the total isn't known, estimating with the mean, and how to read an estimate."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Estimating the whole with the sample mean",
+        "paragraphs": [
+          "In the opening dictionary example, the pages were chosen at random, so the mean of the 5 chosen pages, 50 entries, should be close to the mean over all the pages. If the mean over all pages is about 50 entries, the total number of entries is \"mean × number of pages,\" about 75000.",
+          "Here the population is all 1500 pages of the dictionary, and the sample is the 5 pages chosen. Using a value calculated from the sample (the sample mean or proportion) to estimate a value for the population is estimation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The numbers of entries on 4 pages chosen at random were 38, 42, 45, 39. What is the mean number of entries per page?",
+          "choices": null,
+          "answer": "41",
+          "why": "The sum is $38+42+45+39=164$, and $164\\div4=41$ entries."
+        }
+      },
+      {
+        "heading": "Estimating with proportions, and proportion equations",
+        "paragraphs": [
+          "When 200 screws were taken at random from 4000 screws, 7 did not meet the specification. If $x$ screws in the whole batch don't meet it, then treating the proportions in the whole and in the sample as approximately equal gives $x:4000=7:200$.",
+          "In a proportion $a:b=c:d$, $ad=bc$ holds, so $200x=4000\\times7=28000$ and $x=140$. Multiplying by the proportion directly, $4000\\times\\frac{7}{200}=140$, gives the same answer. We can estimate about 140 screws in the whole batch."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of 1500 badges, 60 were checked at random, and 4 had uneven color. About how many of all 1500 badges have uneven color?",
+          "choices": null,
+          "answer": "100",
+          "why": "If the whole batch has $x$ such badges, then $x:1500=4:60$, so $60x=6000$ and $x=100$ badges."
+        }
+      },
+      {
+        "heading": "Estimating the total number itself",
+        "paragraphs": [
+          "To find out how many grains of rice are in a full bag, you put in 200 grains dyed red and mix well. You take out one scoop, and it has 400 grains, 16 of them red.",
+          "If the whole bag has $x$ grains, then for the proportion of red rice, $200:x=16:400$. From $16x=200\\times400=80000$, $x=5000$, so the bag holds about 5000 grains, including the red ones. We can estimate the original rice as $5000-200=4800$ grains."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a pond, 30 fish were marked and put back, and a few days later 50 fish were caught, 3 of them marked. About how many fish are in the pond?",
+          "choices": null,
+          "answer": "500",
+          "why": "If the pond has $x$ fish, then $30:x=3:50$, so $3x=1500$ and $x=500$ fish."
+        }
+      },
+      {
+        "heading": "Estimates vary from sample to sample",
+        "paragraphs": [
+          "Even with random selection, which individuals get chosen is a matter of chance, so if you repeat the same method, the estimate comes out a little different each time. In this figure, 100 red beads are put into a box holding many white beads, and the total number of beads in the box is estimated from the number of red beads among those drawn.",
+          "As you draw more beads, the estimates tend to gather near the actual number. If you reduce the number drawn to 20 and repeat a few times, some draws contain no red beads at all. Then no estimate can be made at all. Read an estimate as a value with some leeway, like \"about 5,000 beads.\""
+        ],
+        "demo": {
+          "id": "sampling/population-sample:bead-box:count"
+        },
+        "quick": {
+          "q": "If you estimate many times from the same population with a larger sample size, what generally happens to the spread of the estimates?",
+          "choices": [
+            "It tends to get larger",
+            "It tends to get smaller",
+            "It doesn't change at all"
+          ],
+          "answer": "It tends to get smaller",
+          "why": "The larger the sample, the smaller the chance variation in the proportion, so the estimates tend to gather near the actual value."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The idea of estimation, and estimating a count",
+        "fold": null,
+        "paragraphs": [
+          "The \"estimate a value for the population from a sample\" from before is, precisely, estimation. For a sample drawn at random from the population, we find the mean, proportion, and so on, and use them as estimates of the population's mean, proportion, and so on.",
+          "Let the population size be $N$, the number in it meeting a condition be $A$, and the number meeting the condition in a sample of size $n$ be $a$. Then we treat them as follows. The screw calculation from before is this formula solved for $A$."
+        ],
+        "formulas": [
+          "\\frac{A}{N}\\approx\\frac{a}{n}\\qquad\\Longrightarrow\\qquad A\\approx N\\times\\frac{a}{n}"
+        ],
+        "after": [
+          "This formula can be used when the sample is drawn at random. If the way of choosing is biased, the sample's proportion may be far off from the population's.",
+          "It's the same if you write the proportion $A:N=a:n$ and use the property of proportions $a:b=c:d\\ \\Rightarrow\\ ad=bc$. For the screws, $A\\approx4000\\times\\frac{7}{200}=140$. The estimated $A$ should be a number between 0 and $N$ inclusive.",
+          "Common mistake: Don't flip the sample proportion and multiply by $\\frac{n}{a}$. For the screws, $4000\\times\\frac{200}{7}$ is about 114286 screws, far more than the 4000 in the whole batch."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating the population size",
+        "fold": null,
+        "paragraphs": [
+          "The red-rice method from before estimates the population size $N$, and when used to count animals it is called the mark-and-recapture method. Let $M$ be the number marked (or added), $n$ the size of the sample taken later, and $m$ the number of marked ones in it. From $M:N\\approx m:n$, when $m>0$ we estimate with the formula below."
+        ],
+        "formulas": [
+          "N\\approx\\frac{M\\times n}{m}\\qquad(m>0)"
+        ],
+        "after": [
+          "For this estimate to hold, the marked individuals must be well mixed into the whole, individuals must be just as likely to be taken whether or not they are marked, and the population size must not change much in the meantime (through births, deaths, moving in or out, and so on). When $m=0$, this formula can't give an estimate.",
+          "Common mistake: In the proportion $M:N=m:n$, multiply the outer terms together and the inner terms together to get $Mn=Nm$. If you pair them wrongly, as in $200\\times16\\div400=8$ for the rice, you get an impossible answer smaller than the number taken out.",
+          "Common mistake: The number of marked individuals added later, $M$, is included in the estimated $N$. In the rice example $N\\approx5000$, and the original rice is $5000-200=4800$ grains."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating the mean",
+        "fold": null,
+        "paragraphs": [
+          "The dictionary example from before, precisely, estimates the population's mean (the population mean) with the sample's mean (the sample mean), and then multiplies by the population size to estimate the total."
+        ],
+        "formulas": [
+          "(\\text{population mean})\\approx(\\text{sample mean}),\\qquad (\\text{total})\\approx(\\text{sample mean})\\times N"
+        ],
+        "after": [
+          "For the dictionary, the sample mean is $\\frac{48+55+51+46+50}{5}=50$ entries, and the total is about $1500\\times50=75000$ entries."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Points to keep in mind when reading an estimate",
+        "fold": null,
+        "paragraphs": [
+          "As we saw in the figure, an estimate changes from sample to sample and isn't necessarily equal to the actual value. Generally, the larger the sample size, the smaller the spread of the estimates.",
+          "An estimate is an \"about\" number, so if a calculation gives an awkward number like 1666.6…, you may round it and answer something like about 1700. How far to round is decided by the problem's instructions and the sample size."
+        ],
+        "after": [
+          "Common mistake: Making the sample larger doesn't reduce error caused by bias in how it was chosen. Whether you can trust an estimate depends first of all on whether the sample was chosen at random."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a town with 4500 households, 150 households were chosen at random and surveyed, and 48 of them had pets. About how many households in the whole town would you expect have pets?",
+        "steps": [
+          "If $x$ households in the whole town have pets, then $x:4500=48:150$.",
+          "Since $150x=4500\\times48=216000$, $x=1440$."
+        ],
+        "answer": "About $1440$ households"
+      },
+      {
+        "prompt": "In a pond, 150 fish were caught, marked, and put back in the pond. A few days later, 100 fish were caught, and 12 of them were marked. About how many fish would you expect are in the pond?",
+        "steps": [
+          "If the pond has $x$ fish, then $150:x=12:100$.",
+          "Since $12x=150\\times100=15000$, $x=1250$."
+        ],
+        "answer": "About $1250$ fish"
+      },
+      {
+        "prompt": "From 1200 harvested mandarin oranges, 8 were chosen at random and weighed: 102, 96, 110, 98, 105, 93, 100, 104 g. About how many grams would you expect all 1200 oranges weigh together?",
+        "steps": [
+          "The 8 oranges total 808 g, so the sample mean is $808\\div8=101$ g.",
+          "Treating the overall mean as about 101 g too, $101\\times1200=121200$ g."
+        ],
+        "answer": "About $121200$ g (about 121 kg)"
+      }
+    ],
+    "summary": [
+      "For a sample drawn at random, treat the proportions in the population and the sample as approximately equal, and estimate a count in the whole with $N\\times\\frac{a}{n}$ or the proportion $x:N=a:n$.",
+      "The total number itself is estimated from $M$ marked individuals and the sample's $m:n$ as $N\\approx\\frac{M\\times n}{m}$ ($m>0$); keep in mind that the marked ones added are also included in $N$.",
+      "Multiplying the sample mean by the number of items estimates the total too; an estimate is an \"approximate value\" that varies from sample to sample, and its spread tends to shrink as the sample gets larger."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

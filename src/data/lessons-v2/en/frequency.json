@@ -1,0 +1,188 @@
+{
+  "frequency/frequency": {
+    "hook": {
+      "title": "Commuting under 10 minutes: 9 people in Class 1, 36 in the whole grade. Which has \"more\"?",
+      "lead": [
+        "We asked the 20 students in first-year Class 1 and all 100 students in the grade how long it takes them to get from home to school. Those who take under 10 minutes: 9 in Class 1 and 36 in the whole grade. By headcount, the grade has more, but Class 1 still feels like \"the class where more people live nearby.\"",
+        "When groups differ in size, we compare not headcounts but \"what fraction of the whole.\" In this lesson we look, in order, at the frequency distribution table, which sorts a scattered list of numbers into intervals and counts them; the histogram, which shows the shape; relative frequency, which compares by proportion; and cumulative frequency, which tells \"how many up to here.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sort into intervals and count: the frequency distribution table",
+        "paragraphs": [
+          "The commute times (in minutes) of the 20 students in Class 1 were 12, 5, 8, 21, 15, 4, 9, 10, 18, 7, 2, 14, 6, 19, 12, 8, 24, 11, 16, 4. Just staring at the list, it's hard to tell where most people fall.",
+          "So we split the times into 5-minute intervals, such as 0 minutes to under 5 minutes, 5 minutes to under 10 minutes, and so on, and count how many people fall in each. Each interval is called a class, the width of an interval is the class width, the number of values in each class is its frequency, and the table that collects them is a frequency distribution table. Note that someone at exactly 5 minutes goes in \"5 minutes to under 10 minutes.\"",
+          "$\\begin{array}{c|c} \\text{Commute time (min)} & \\text{Frequency (people)}\\\\ \\hline 0\\text{ to under }5\\text{} & 3\\\\ 5\\text{ to under }10\\text{} & 6\\\\ 10\\text{ to under }15\\text{} & 5\\\\ 15\\text{ to under }20\\text{} & 4\\\\ 20\\text{ to under }25\\text{} & 2\\\\ \\hline \\text{Total} & 20 \\end{array}$"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the classes in this table, which class does a commute time of exactly 15 minutes go in?",
+          "choices": [
+            "10 minutes to under 15 minutes",
+            "15 minutes to under 20 minutes",
+            "Either one is fine"
+          ],
+          "answer": "15 minutes to under 20 minutes",
+          "why": "\"Under 15 minutes\" does not include 15 minutes; \"15 minutes or more\" does. The rule is that a boundary value goes in the upper class."
+        }
+      },
+      {
+        "heading": "Line up bars to see the shape: the histogram",
+        "paragraphs": [
+          "A graph with the classes along the horizontal axis and the frequencies as bar heights, with the bars placed side by side with no gaps, is called a histogram. In this one, the bar for 5 minutes to under 10 minutes is the tallest, and the bars get shorter as you move right. You can see where people cluster, and that a few people come from far away, faster than from the table.",
+          "The middle value of each class is called the class midpoint. The class midpoint of 5 minutes to under 10 minutes is $\\frac{5+10}{2}=7.5$ minutes, and it is used as a single value representing all the data in that class. Changing the class width changes the shape of the bars too. Use the interactive figure below the histogram to switch the width between 2, 5, and 10 minutes and see for yourself."
+        ],
+        "figures": [
+          {
+            "caption": "Histogram of the commute times of the 20 students in Class 1. From the left, the classes are 0–5 minutes, 5–10 minutes, …, 20–25 minutes, with frequencies 3, 6, 5, 4, 2 people. The mark A is on the class with the most people, 5 minutes to under 10 minutes.",
+            "shape": "hist-above",
+            "numbers": "3, 6, 5, 4, 2, 2"
+          }
+        ],
+        "demo": {
+          "id": "frequency/frequency:bin-width"
+        },
+        "quick": {
+          "q": "What is the class midpoint, in minutes, of the class 15 minutes to under 20 minutes?",
+          "choices": null,
+          "answer": "17.5",
+          "why": "The class midpoint is the middle value of the class, so it is $\\frac{15+20}{2}=17.5$ minutes."
+        }
+      },
+      {
+        "heading": "What fraction of the whole: relative frequency",
+        "paragraphs": [
+          "The frequency of a class divided by the total of all frequencies (the total count) is called the relative frequency. In Class 1, the class 5 minutes to under 10 minutes has a frequency of 6 people out of a total of 20, so its relative frequency is $6\\div20=0.3$. It means that, taking the whole as 1, that class makes up 0.3, or 30%.",
+          "In the whole grade, 27 out of 100 people are in the same class, so the relative frequency is $27\\div100=0.27$. Even though the grade has more people, by proportion Class 1 has slightly more. When comparing groups of different sizes, compare relative frequencies, not frequencies.",
+          "Finding the relative frequency of every class in Class 1 gives 0.15, 0.3, 0.25, 0.2, 0.1, and they add up to 1. That's because every person falls in exactly one class."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In Class 1, give the relative frequency of the class 10 minutes to under 15 minutes (frequency 5 people) as a decimal.",
+          "choices": null,
+          "answer": "0.25",
+          "why": "The total is 20 people, so it is $5\\div20=0.25$."
+        }
+      },
+      {
+        "heading": "How many up to here: cumulative frequency",
+        "paragraphs": [
+          "The sum of the frequencies from the first class up through a given class is called the cumulative frequency. For Class 1 it is 3, 9, 14, 18, 20, so you can read, for example, \"9 people take under 10 minutes.\" The cumulative frequency of the last class is always the total, 20.",
+          "The cumulative frequency divided by the total (the same as adding the relative frequencies from the first class on) is called the cumulative relative frequency. For under 10 minutes, Class 1 has $9\\div20=0.45$ and the whole grade has $36\\div100=0.36$. So the answer to the opening question is: \"the grade has more people, but Class 1 has the larger proportion.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In Class 1, give the cumulative relative frequency of people who take under 15 minutes as a decimal.",
+          "choices": null,
+          "answer": "0.7",
+          "why": "The cumulative frequency for under 15 minutes is $3+6+5=14$ people, so it is $14\\div20=0.7$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The vocabulary of frequency distribution tables",
+        "fold": null,
+        "paragraphs": [
+          "The \"5-minute intervals\" from before are, precisely, classes, and the width of an interval is the class width. The number of data values that fall in each class is its frequency, and a table organizing the frequency of each class is a frequency distribution table. The frequencies add up to the total number of data values, $N$.",
+          "The class midpoint $x$ of the class \"at least $a$ and less than $b$\" is the mean of its two endpoints."
+        ],
+        "formulas": [
+          "x=\\frac{a+b}{2}"
+        ],
+        "after": [
+          "For example, the class midpoint of the class 20 to under 25 is $\\frac{20+25}{2}=22.5$. Usually all classes are given the same width. If the width is too fine, the frequencies are mostly 0 or 1; if it is too coarse, the shape gets flattened out; so choose it by looking at how many data values there are and how spread out they are.",
+          "Common mistake: Which class a boundary value goes in is decided by the \"at least / less than\" wording. For \"at least 5 and less than 10,\" 10 is not included and goes in the next class. If you count the same value in two classes, or in none, the frequencies will no longer add up to the total."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Histograms and frequency polygons",
+        "fold": null,
+        "paragraphs": [
+          "The bar graph from before is, precisely, a histogram (a bar chart of a distribution). Put the classes on the horizontal axis and the frequencies on the vertical axis, and place rectangles side by side with no gaps, each with the class width as its width and the frequency as its height.",
+          "Connecting the midpoints of the top sides of the histogram's rectangles in order, and at both ends drawing down to the horizontal axis as if there were a class with frequency 0, gives a broken line called a frequency polygon."
+        ],
+        "after": [
+          "To compare two groups of different sizes in one figure, overlay frequency polygons with relative frequency on the vertical axis; you can then read off differences in where the peaks are and how spread out they are.",
+          "Common mistake: The look of a histogram changes with the class width and with the value where the classes start. Before comparing two histograms, first check that their classes line up."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relative frequency",
+        "fold": null,
+        "paragraphs": [
+          "The \"fraction of the whole\" from before is, precisely, the relative frequency. If the frequency of class $i$ is $f_i$ and the total is $N$, the relative frequency $r_i$ is found by the formula below. When there are $k$ classes, the relative frequencies before rounding add up to 1."
+        ],
+        "formulas": [
+          "r_i=\\frac{f_i}{N}",
+          "r_1+r_2+\\cdots+r_k=\\frac{f_1+f_2+\\cdots+f_k}{N}=\\frac{N}{N}=1"
+        ],
+        "after": [
+          "To express it as a percent, multiply by 100. A relative frequency of 0.3 is 30%. If it doesn't divide evenly, round to the place you are told.",
+          "Common mistake: The denominator is the total of the frequencies, not the number of classes. If you take the relative frequency of A in this figure's table to be $\\frac{9}{5}$, it comes out greater than 1. A relative frequency is between 0 and 1 inclusive, so if you get more than 1, recheck the denominator.",
+          "Common mistake: Rounded relative frequencies may add up to slightly more or less than 1. If the frequencies are 1, 1, 1, each relative frequency is $\\frac{1}{3}=0.333\\cdots$, and rounding to two decimal places gives a sum of 0.99. Also, writing $\\frac{3}{8}=0.375$ as 0.38 is an approximation to two decimal places, not the exact value."
+        ],
+        "figures": [
+          {
+            "caption": "A frequency distribution table with 5 classes. The frequencies are 2, 6, 9, 8, 5, and A is the third class. The total is 30, so the relative frequency of A is $\\frac{9}{30}=0.3$.",
+            "shape": "relative-frequency",
+            "numbers": "2, 6, 9, 8, 5, 3"
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cumulative frequency and cumulative relative frequency",
+        "fold": null,
+        "paragraphs": [
+          "The \"how many up to here\" from before is, precisely, the cumulative frequency: the sum of the frequencies from the first class up through that class. The cumulative frequency divided by the total is the cumulative relative frequency, which equals the sum of the relative frequencies from the first class up through that class."
+        ],
+        "formulas": [
+          "(\\text{cumulative relative frequency})=\\frac{(\\text{cumulative frequency})}{N}"
+        ],
+        "after": [
+          "The cumulative frequency keeps increasing (staying the same at a class with frequency 0) and reaches the total $N$ at the last class. The cumulative relative frequency is 1 at the last class. A question like \"what fraction of the whole is under some value?\" is answered with the cumulative relative frequency.",
+          "Common mistake: The cumulative relative frequency is not the relative frequency of that class alone. For Class 1's class 10 minutes to under 15 minutes, the relative frequency is 0.25 and the cumulative relative frequency is 0.7."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A frequency distribution table has 5 classes with frequencies 6, 9, 15, 7, 3, in order. Find the relative frequency of the third class.",
+        "steps": [
+          "The total is $6+9+15+7+3=40$.",
+          "Divide the third class's frequency, 15, by the total, 40: $\\frac{15}{40}=\\frac{3}{8}=0.375$."
+        ],
+        "answer": "$0.375$"
+      },
+      {
+        "prompt": "A frequency distribution table has 5 classes with frequencies 4, 10, 12, 8, 6, in order. Find the cumulative relative frequency up through the third class.",
+        "steps": [
+          "The total is $4+10+12+8+6=40$.",
+          "The cumulative frequency up through the third class is $4+10+12=26$.",
+          "The cumulative relative frequency is $\\frac{26}{40}=0.65$."
+        ],
+        "answer": "$0.65$"
+      },
+      {
+        "prompt": "The number of people who read 30 minutes or more a day was 9 in Class A (30 people) and 16 in Class B (50 people). Which class has the larger proportion of people who read 30 minutes or more?",
+        "steps": [
+          "The classes have different numbers of people, so compare relative frequencies.",
+          "Class A has $\\frac{9}{30}=0.3$ and Class B has $\\frac{16}{50}=0.32$.",
+          "Since $0.3<0.32$, Class B has the larger proportion."
+        ],
+        "answer": "Class B (Class A $0.3$, Class B $0.32$)"
+      }
+    ],
+    "summary": [
+      "A table that sorts data into classes and counts the frequencies is a frequency distribution table, and the graph that shows them as bars is a histogram; by the \"at least / less than\" rule, a boundary value goes in the upper class.",
+      "Relative frequency is \"frequency ÷ total\"; before rounding, the relative frequencies add up to 1, and they let you compare groups of different sizes by proportion.",
+      "Cumulative frequency is the sum of the frequencies from the first class, and cumulative relative frequency is that divided by the total; they tell you \"how many, or what fraction, are under some value.\""
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

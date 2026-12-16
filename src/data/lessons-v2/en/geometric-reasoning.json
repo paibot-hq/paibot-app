@@ -1,0 +1,910 @@
+{
+  "geometric-reasoning/construction": {
+    "hook": {
+      "title": "How can you cut a segment exactly in half without using the ruler's markings?",
+      "lead": [
+        "If you measure a length with the markings on a ruler and take half, misreading the markings and small errors creep in. But there is a way to cut a segment exactly in half without the markings, using only a straightedge to draw lines and a compass to draw circles.",
+        "Drawing figures using only a straightedge and a compass like this is called construction. In this lesson, we look at three basic constructions, the perpendicular bisector, the angle bisector, and the perpendicular, and check why each procedure works."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A compass is a tool for copying \"the same distance\"",
+        "paragraphs": [
+          "The only tools used in constructions are a straightedge and a compass. The straightedge is used only to draw the line through two points, never to measure lengths with markings. The compass is used to draw circles and to copy the same length to another place.",
+          "Every point on the circle with center $A$ and radius $r$ is at distance $r$ from $A$. So an intersection point of a circle centered at $A$ and a circle centered at $B$ satisfies both a condition on the distance from $A$ and a condition on the distance from $B$. Construction is a repetition of this: \"find the points that meet the conditions as intersection points.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a construction, which is a correct way to use the straightedge?",
+          "choices": [
+            "Measure lengths with its markings",
+            "Draw the line through two points",
+            "Measure the size of an angle"
+          ],
+          "answer": "Draw the line through two points",
+          "why": "In a construction, the straightedge is used only to draw lines. Copying lengths is the compass's job."
+        }
+      },
+      {
+        "heading": "Perpendicular bisector: equal distance from two points",
+        "paragraphs": [
+          "The line through the midpoint of segment $AB$ and perpendicular to $AB$ is called the perpendicular bisector of segment $AB$. Points on the perpendicular bisector are the same distance from $A$ and $B$, and conversely, every point that is the same distance from $A$ and $B$ is on the perpendicular bisector.",
+          "To construct it, just draw circles with the same radius centered at $A$ and at $B$, and draw the line through their two intersection points $P$ and $Q$. Since $PA=PB$ and $QA=QB$, both $P$ and $Q$ are on the perpendicular bisector, and line $PQ$ is the perpendicular bisector.",
+          "However, the two circles meet at two points only when the radius is greater than half of $AB$. In the demo, change the radius and see how the number of intersection points changes."
+        ],
+        "demo": {
+          "id": "geometric-reasoning/construction:radius"
+        },
+        "quick": {
+          "q": "For a segment $AB$ of length $9$ cm, you draw circles of radius $4$ cm centered at $A$ and at $B$. What happens to the two circles?",
+          "choices": [
+            "They meet at two points",
+            "They touch at one point",
+            "They don't meet"
+          ],
+          "answer": "They don't meet",
+          "why": "Half of $AB$ is $4.5$ cm, and the radius $4$ cm is smaller than that, so the two circles don't meet."
+        }
+      },
+      {
+        "heading": "Angle bisector: equal distance from the two sides",
+        "paragraphs": [
+          "The bisector of $\\angle XOY$ is constructed with these steps. (1) Draw a circle centered at $O$, and call its intersections with sides $OX$ and $OY$ $A$ and $B$. (2) Draw circles with the same radius centered at $A$ and at $B$, and call their intersection inside the angle $P$ (choose a point different from $O$). (3) Draw ray $OP$.",
+          "Since $OA=OB$, $O$ is on the perpendicular bisector of segment $AB$, and since $AP=BP$, $P$ is on it too. In other words, line $OP$ is the perpendicular bisector of segment $AB$, and folding along $OP$ puts $A$ on top of $B$. So $\\angle AOP=\\angle BOP$, and $OP$ cuts the angle in half. If the two circles in (2) do not have equal radii, $P$ does not land on the perpendicular bisector.",
+          "The distances (lengths of the perpendiculars) from a point on the angle bisector to the two sides of the angle are equal. Conversely, a point inside the angle that is the same distance from the two sides is on the angle bisector."
+        ],
+        "demo": {
+          "id": "geometric-reasoning/construction:steps"
+        },
+        "quick": {
+          "q": "If you construct the bisector of $\\angle XOY=128^\\circ$, how many degrees is each of the two angles formed?",
+          "choices": null,
+          "answer": "64",
+          "why": "The bisector cuts the angle in half, so each is $128^\\circ\\div2=64^\\circ$."
+        }
+      },
+      {
+        "heading": "Perpendicular: in both cases, turn it into a perpendicular bisector",
+        "paragraphs": [
+          "The line through point $P$ perpendicular to line $\\ell$ (the perpendicular) can be constructed with the same idea whether or not $P$ is on $\\ell$. First draw a circle centered at $P$, and call its intersections with $\\ell$ $A$ and $B$. Then $PA=PB$.",
+          "Next, draw circles centered at $A$ and at $B$ with the same radius, greater than half of $AB$, and call their intersection that is different from $P$ $Q$. Since $QA=QB$, both $P$ and $Q$ are on the perpendicular bisector of segment $AB$, and line $PQ$ is the perpendicular to $\\ell$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you draw the perpendicular to line $\\ell$ from a point $P$ not on $\\ell$, where is the center of the first circle you draw?",
+          "choices": [
+            "Any point on line $\\ell$",
+            "Point $P$",
+            "A point on $\\ell$ far from $P$"
+          ],
+          "answer": "Point $P$",
+          "why": "If $A$ and $B$ are the intersections of the circle centered at $P$ with $\\ell$, then $PA=PB$, so $P$ lies on the perpendicular bisector of segment $AB$."
+        }
+      },
+      {
+        "heading": "Tangent lines, and points that satisfy two conditions",
+        "paragraphs": [
+          "The tangent line through a point $P$ on circle $O$ is perpendicular to the radius $OP$. So you can draw the tangent at $P$ by drawing ray $OP$ and constructing the perpendicular through the point $P$ on it.",
+          "A point that satisfies two conditions is constructed as the intersection of the sets of points (lines) that satisfy each condition. For \"equal distance from two points\" use the perpendicular bisector, for \"equal distance from the two sides of an angle\" use the angle bisector, and for \"a fixed distance from one point\" use a circle, then find where they intersect."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many degrees is the angle between the tangent line at a point $P$ on circle $O$ and the radius $OP$?",
+          "choices": null,
+          "answer": "90",
+          "why": "A tangent to a circle is perpendicular to the radius through the point of tangency, so the angle is $90^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rules of construction",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"only a straightedge and a compass\" means, precisely, the following rules. The straightedge is used only to draw the line through two points, and the compass only to draw a circle with a given point as center and a given length as radius; lengths and angles are never measured. Constructions use the following two facts again and again."
+        ],
+        "formulas": [
+          "\\text{a point}\\ P\\ \\text{on the circle with center}\\ A\\ \\text{and radius}\\ r\\ \\Longrightarrow\\ AP=r",
+          "\\text{an intersection of two circles}\\ \\Longrightarrow\\ \\text{it satisfies the conditions of both circles}"
+        ],
+        "back": true
+      },
+      {
+        "heading": "The perpendicular bisector",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the set of points at equal distance from two points\" is, precisely, the following property. Let $\\ell$ be the perpendicular bisector of segment $AB$. Then point $P$ being on $\\ell$ is the same as $PA=PB$."
+        ],
+        "formulas": [
+          "P\\ \\text{is on the perpendicular bisector of segment}\\ AB\\iff PA=PB"
+        ],
+        "after": [
+          "In the construction, the two circles of radius $r$ centered at $A$ and $B$ meet at two points if $r>\\frac{1}{2}AB$, touch at just one point, the midpoint of $AB$, if $r=\\frac{1}{2}AB$, and do not meet if $r<\\frac{1}{2}AB$. The radius does not have to equal $AB$.",
+          "Because the two circles have equal radii, quadrilateral $APBQ$ is a rhombus with four equal sides. A rhombus is symmetric about its diagonal $PQ$, so $PQ$ meets $AB$ at a right angle and cuts $AB$ in half.",
+          "Common mistake: If the radius is exactly half of $AB$, the two circles only touch at one point, and a single line is not determined. If $AB=7$ cm, make the radius greater than $3.5$ cm."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The angle bisector",
+        "fold": null,
+        "paragraphs": [
+          "In the earlier procedure, $OP$ cuts the angle in half because $OA=OB$ and $AP=BP$. Both $O$ and $P$ are on the perpendicular bisector of segment $AB$, so quadrilateral $OAPB$ is symmetric about line $OP$, and the following holds."
+        ],
+        "formulas": [
+          "OA=OB,\\quad AP=BP\\ \\Longrightarrow\\ \\angle AOP=\\angle BOP"
+        ],
+        "after": [
+          "The perpendiculars drawn from a point on the angle bisector to the two sides of the angle are equal in length, and a point inside the angle that is the same distance from the two sides is on the angle bisector.",
+          "Going further: Using the triangle congruence conditions you learn in Junior high 2, in $\\triangle AOP$ and $\\triangle BOP$ we have $OA=OB$, $AP=BP$, and $OP$ is common, so all three pairs of sides are equal and the triangles are congruent; this proves $\\angle AOP=\\angle BOP$.",
+          "Common mistake: If the two circles centered at $A$ and $B$ in (2) have different radii, the intersection $P$ does not land on the angle bisector. Also, make the radius greater than half of $AB$ so that the two circles meet."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The perpendicular",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"in both cases, turn it into a perpendicular bisector\" is, precisely, the following. If $A$ and $B$ are the intersections of a circle centered at point $P$ with line $\\ell$, then $PA=PB$. If $Q$ is the intersection, different from $P$, of circles centered at $A$ and $B$ with the same radius (greater than $\\frac{1}{2}AB$), then $QA=QB$."
+        ],
+        "formulas": [
+          "PA=PB,\\quad QA=QB\\ \\Longrightarrow\\ PQ\\ \\text{is the perpendicular bisector of segment}\\ AB,\\ PQ\\perp\\ell"
+        ],
+        "after": [
+          "When $P$ is on $\\ell$, $P$ is the midpoint of segment $AB$. When $P$ is not on $\\ell$, the first circle does not meet $\\ell$ unless its radius is greater than the distance from $P$ to $\\ell$.",
+          "When the perpendicular from a point $P$ not on line $\\ell$ to $\\ell$ meets $\\ell$ at $H$, the length of segment $PH$ is called the distance between point $P$ and line $\\ell$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constructing tangents, and constructions that combine conditions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier construction of a tangent uses, precisely, the property that \"a tangent to a circle is perpendicular to the radius through the point of tangency.\" The tangent at point $P$ is constructed by drawing ray $OP$ and then the perpendicular to $OP$ through $P$ (the perpendicular through a point on a line).",
+          "To construct a point that satisfies two conditions, represent the set of points satisfying each condition by a line like the ones below, and find their intersection."
+        ],
+        "formulas": [
+          "\\text{equal distance from two points}\\ A,\\ B\\ \\longrightarrow\\ \\text{the perpendicular bisector of segment}\\ AB",
+          "\\text{equal distance from the two sides of an angle}\\ \\longrightarrow\\ \\text{the angle bisector}",
+          "\\text{distance}\\ r\\ \\text{from point}\\ O\\ \\longrightarrow\\ \\text{the circle with center}\\ O\\ \\text{and radius}\\ r"
+        ],
+        "after": [
+          "For example, a point on line $\\ell$ that is the same distance from two points $A$ and $B$ is the intersection of the perpendicular bisector of segment $AB$ with $\\ell$.",
+          "Going further: Angle sizes can be constructed too. Constructing an equilateral triangle gives a $60^\\circ$ angle, and the perpendicular through a point on a line gives a $90^\\circ$ angle; bisecting these gives $30^\\circ$ and $45^\\circ$ angles."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You construct the perpendicular bisector of a segment $AB$ of length $11$ cm. The radius of the circles centered at $A$ and $B$ should be greater than how many cm?",
+        "steps": [
+          "For the two circles to meet at two points, the radius must be greater than half of $AB$.",
+          "$11\\div2=5.5$, so the radius must be greater than $5.5$ cm (for example, $7$ cm).",
+          "If the radius is exactly $5.5$ cm, the two circles only touch at the midpoint of $AB$, and you cannot draw the line."
+        ],
+        "answer": "Greater than $5.5$ cm"
+      },
+      {
+        "prompt": "Work out a procedure for constructing a $30^\\circ$ angle.",
+        "steps": [
+          "Draw segment $OA$. Draw circles of radius $OA$ centered at $O$ and at $A$, and call one of their intersection points $B$.",
+          "Since $OA=OB=AB$, $\\triangle OAB$ is equilateral, and $\\angle AOB=60^\\circ$.",
+          "Constructing the bisector of $\\angle AOB$ gives an angle of $60^\\circ\\div2=30^\\circ$."
+        ],
+        "answer": "Make a $60^\\circ$ angle with an equilateral triangle, then make a $30^\\circ$ angle with its bisector"
+      },
+      {
+        "prompt": "Explain a procedure for constructing a point $O$ that is the same distance from all three vertices of $\\triangle ABC$ and drawing the circle through the three vertices.",
+        "steps": [
+          "Points that are the same distance from $A$ and $B$ lie on the perpendicular bisector of side $AB$.",
+          "Points that are the same distance from $B$ and $C$ lie on the perpendicular bisector of side $BC$.",
+          "Let $O$ be the intersection of the two perpendicular bisectors. Then $OA=OB$ and $OB=OC$, so $OA=OB=OC$.",
+          "The circle with center $O$ and radius $OA$ passes through all three vertices."
+        ],
+        "answer": "$O$ is the intersection of the perpendicular bisectors of sides $AB$ and $BC$; draw the circle with center $O$ and radius $OA$"
+      }
+    ],
+    "summary": [
+      "In constructions, the straightedge is used only to draw lines, and the compass only to draw circles and mark off equal lengths; points that meet conditions are found as intersections of circles.",
+      "Points on the perpendicular bisector are the same distance from two points, and points on the angle bisector are the same distance from the two sides of the angle. A perpendicular is constructed by turning it into a perpendicular bisector construction.",
+      "So that two circles meet at two points, make the radius greater than half of the segment joining the two centers. A tangent to a circle is perpendicular to the radius through the point of tangency, and a point that satisfies two conditions is found as the intersection of two lines."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "geometric-reasoning/congruence-proof": {
+    "hook": {
+      "title": "How can you measure the distance between two trees across a pond without going into the pond?",
+      "lead": [
+        "Suppose there are trees $A$ and $B$ on opposite sides of a pond, and you want to know the distance between them. Choose a point $O$ outside the pond. Walk from $A$ to $O$, then go the same distance beyond $O$ and mark point $C$; walk from $B$ to $O$, then go the same distance beyond $O$ and mark point $D$. Then the distance between $C$ and $D$ is exactly equal to the distance between $A$ and $B$.",
+        "But \"it looks that way when I draw it\" might just be a coincidence. In this lesson, we learn how to write congruence proofs, which use the triangle congruence conditions as reasons to show that things are \"equal\" in a way that convinces everyone."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Separate the hypothesis from the conclusion",
+        "paragraphs": [
+          "In a statement of the form \"if ○○, then △△,\" the ○○ part is called the hypothesis and the △△ part is called the conclusion. A proof starts from the hypothesis and shows, step by step, that the conclusion holds, using properties already known to be true as reasons.",
+          "In the pond story at the start, the hypothesis is \"$A$, $O$, $C$ lie on one line and $B$, $O$, $D$ lie on one line, with $OA=OC$ and $OB=OD$,\" and the conclusion is \"$AB=CD$.\" You must not use the conclusion as a reason partway through the proof."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the hypothesis of \"In $\\triangle ABC$, if $AB=AC$, then $\\angle B=\\angle C$\"?",
+          "choices": [
+            "$\\angle B=\\angle C$",
+            "$AB=AC$",
+            "$\\triangle ABC$ is equilateral"
+          ],
+          "answer": "$AB=AC$",
+          "why": "$AB=AC$, before \"then,\" is the hypothesis, and $\\angle B=\\angle C$, after it, is the conclusion."
+        }
+      },
+      {
+        "heading": "There are three triangle congruence conditions",
+        "paragraphs": [
+          "Two triangles are congruent if any one of these holds: (1) all three pairs of sides are equal, (2) two pairs of sides and the included angles are equal, (3) one pair of sides and the angles at both ends of it are equal.",
+          "The angle in (2) must be the angle included between the two equal pairs of sides. The angles in (3) are the angles at the two ends of the equal pair of sides. Having three pairs of equal angles is not enough, because you can draw triangles of different sizes, so you cannot say they are congruent."
+        ],
+        "figures": [
+          {
+            "caption": "In two triangles $ABC$ and $DEF$, side $AB$, side $BC$, and the included angle $B$ each have marks showing they are equal. Two pairs of sides and the included angles are equal, so the triangles are congruent.",
+            "shape": "congruence-condition",
+            "numbers": "1, 1, 0, 0, 1, 0"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $AB=DE$, $BC=EF$, and $\\angle A=\\angle D$, which statement about $\\triangle ABC$ and $\\triangle DEF$ is correct?",
+          "choices": [
+            "Congruent by two sides and the included angle",
+            "No congruence condition applies",
+            "Congruent because three pairs of sides are equal"
+          ],
+          "answer": "No congruence condition applies",
+          "why": "The angle included between $AB$ and $BC$ is $\\angle B$, not $\\angle A$. The three equal parts do not fit the form of any congruence condition."
+        }
+      },
+      {
+        "heading": "Gather the properties that serve as reasons",
+        "paragraphs": [
+          "To write \"equal\" in a proof, you always need a reason. Common reasons are: the hypothesis; vertical angles are equal; corresponding angles and alternate interior angles formed by parallel lines are equal; a common side or angle (two triangles sharing the same side or angle); and definitions such as those of an isosceles triangle, a square, a midpoint, or an angle bisector.",
+          "In the pond figure, $\\angle AOB$ and $\\angle COD$ are vertical angles formed where the two lines $AC$ and $BD$ cross, so they are equal. Alternate interior angles are a pair of angles formed when a line crosses two parallel lines, lying on opposite sides of that line and between the two parallel lines. If, in the pond story, you knew $OB=OD$ and $AB\\parallel DC$, you could say $\\angle OBA=\\angle ODC$ as alternate interior angles formed by line $BD$ crossing the parallel lines, and together with the vertical angles you could use \"one pair of sides and the angles at both ends.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Segments $AB$ and $CD$ cross at point $O$. Which angle is always equal to $\\angle AOC$?",
+          "choices": [
+            "$\\angle AOD$",
+            "$\\angle BOC$",
+            "$\\angle BOD$"
+          ],
+          "answer": "$\\angle BOD$",
+          "why": "$\\angle AOC$ and $\\angle BOD$ are opposite angles formed by two crossing lines (vertical angles), so they are equal."
+        }
+      },
+      {
+        "heading": "Write a proof in a set order",
+        "paragraphs": [
+          "Write a congruence proof in this order. (1) Name the two triangles you are comparing: \"In $\\triangle OAB$ and $\\triangle OCD$.\" (2) List the equal sides and angles one per line, each with its reason, and number them ①, ②, ③. (3) Write the congruence condition, as in \"By ①, ②, ③, since ○○ are equal,\" and conclude $\\triangle OAB\\equiv\\triangle OCD$.",
+          "In the pond example: by the hypothesis, $OA=OC$ …① and $OB=OD$ …②; vertical angles are equal, so $\\angle AOB=\\angle COD$ …③. By ①, ②, ③, two pairs of sides and the included angles are equal, so $\\triangle OAB\\equiv\\triangle OCD$, and corresponding sides of congruent figures are equal, so $AB=CD$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you use the symbol $\\equiv$ to write that two triangles are congruent, what do you need to be careful about?",
+          "choices": [
+            "List corresponding vertices in the same order",
+            "List the vertices in alphabetical order",
+            "Write the one that looks bigger first"
+          ],
+          "answer": "List corresponding vertices in the same order",
+          "why": "If $\\triangle OAB\\equiv\\triangle OCD$, then $O$ corresponds to $O$, $A$ to $C$, and $B$ to $D$. If the order is off, you mix up corresponding sides and angles."
+        }
+      },
+      {
+        "heading": "Right triangles have two more congruence conditions",
+        "paragraphs": [
+          "In a right triangle, the side opposite the right angle is called the hypotenuse. Two right triangles are congruent if either of these holds: (1) the hypotenuses and one acute angle are equal, (2) the hypotenuses and one other side are equal.",
+          "In (1), the remaining angles are also equal, since each is $90^\\circ$ minus the equal acute angle, so it can be turned into \"one pair of sides and the angles at both ends.\" In (2), for ordinary triangles this would be \"two pairs of sides and an angle that is not between them,\" which does not guarantee congruence, but when that angle is a right angle, the triangles are congruent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\angle C=\\angle F=90^\\circ$, $AB=DE$, and $AC=DF$, which congruence condition can you use?",
+          "choices": [
+            "The hypotenuses and one acute angle are equal",
+            "Two pairs of sides and the included angles are equal",
+            "The hypotenuses and one other side are equal"
+          ],
+          "answer": "The hypotenuses and one other side are equal",
+          "why": "$AB$ and $DE$, opposite the right angles, are the hypotenuses, and one other side, $AC=DF$, is also equal. The angle included between $AB$ and $AC$ is $\\angle A$, so the second condition cannot be used."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Proofs and the reasons you can use",
+        "fold": null,
+        "paragraphs": [
+          "The earlier hypothesis, conclusion, and reasons are, precisely, as follows. In \"if $p$, then $q$,\" $p$ is called the hypothesis and $q$ the conclusion. A proof uses only the hypothesis and facts already accepted as true (definitions and theorems) as reasons.",
+          "A statement that fixes the meaning of a word is called a definition (for example, \"a triangle with two equal sides is called an isosceles triangle\"), and an important true fact that has been proved is called a theorem."
+        ],
+        "after": [
+          "Reasons often used in this unit: Vertical angles are equal. Corresponding angles and alternate interior angles formed by parallel lines are equal. The angles of a triangle add up to $180^\\circ$. Corresponding sides and angles of congruent figures are equal.",
+          "Common mistake: Even if two lengths look the same in the figure, you cannot write that they are equal without a reason. Also, if you use the very conclusion you want to show as a reason along the way, it is not a proof."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Triangle congruence conditions",
+        "fold": null,
+        "paragraphs": [
+          "The three earlier conditions are, precisely, as follows. When $\\triangle ABC$ and $\\triangle DEF$ satisfy any one of the following, the two triangles are congruent, and we write $\\triangle ABC\\equiv\\triangle DEF$."
+        ],
+        "formulas": [
+          "AB=DE,\\ BC=EF,\\ CA=FD\\quad(\\text{three pairs of sides are equal})",
+          "AB=DE,\\ BC=EF,\\ \\angle B=\\angle E\\quad(\\text{two pairs of sides and the included angles are equal})",
+          "BC=EF,\\ \\angle B=\\angle E,\\ \\angle C=\\angle F\\quad(\\text{one pair of sides and the angles at both ends are equal})"
+        ],
+        "after": [
+          "On both sides of the symbol $\\equiv$, write corresponding vertices in the same order. If $\\triangle ABC\\equiv\\triangle DEF$, then $A$ corresponds to $D$, $B$ to $E$, and $C$ to $F$.",
+          "If one pair of sides and two pairs of angles are equal but the side is not between the two angles, first use the angle sum of a triangle to show that the remaining angles are also equal, turn it into \"one pair of sides and the angles at both ends,\" and then use that.",
+          "Common mistake: If two pairs of sides and an angle that is not between them are equal, the triangles are not necessarily congruent. For example, fix $AB=6$ and $\\angle B=30^\\circ$, then draw a circle of radius $4$ centered at $A$; it meets the ray from $B$ at two points. Whichever one you take as $C$, $AC=4$, so you can draw two different triangles with different lengths of $BC$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Right triangle congruence conditions",
+        "fold": null,
+        "paragraphs": [
+          "The two earlier conditions for right triangles are, precisely, as follows. For right triangles $ABC$ and $DEF$ with $\\angle C=\\angle F=90^\\circ$ (hypotenuses $AB$ and $DE$), if either of the following holds, they are congruent."
+        ],
+        "formulas": [
+          "AB=DE,\\ \\angle A=\\angle D\\quad(\\text{the hypotenuses and one acute angle are equal})",
+          "AB=DE,\\ AC=DF\\quad(\\text{the hypotenuses and one other side are equal})"
+        ],
+        "after": [
+          "Derivation: When the hypotenuses and one acute angle are equal, $\\angle B=90^\\circ-\\angle A=90^\\circ-\\angle D=\\angle E$, so one pair of sides, $AB=DE$, and the angles at both ends are equal. When the hypotenuses and one other side are equal, flip $\\triangle DEF$ over, place the equal side $DF$ on $AC$, and put $E$ on the opposite side of line $AC$ from $B$. Since $\\angle C+\\angle F=180^\\circ$, $B$, $C$, $E$ line up in a straight line. Since $AB=AE$, $\\triangle ABE$ is isosceles, and the base angles of an isosceles triangle are equal, so $\\angle B=\\angle E$, which brings us back to the case of the hypotenuse and one acute angle.",
+          "Common mistake: These two conditions can be used only when there is a right angle. State that the angles are right angles, with a reason, before you use them."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to write a proof",
+        "fold": null,
+        "paragraphs": [
+          "The earlier order of writing is the standard form of a proof that uses congruence to show that sides or angles are equal. When the conclusion is \"sides (or angles) are equal,\" look for two triangles containing those sides (angles), show that they are congruent, and then connect to the conclusion with \"corresponding sides (angles) of congruent figures are equal.\""
+        ],
+        "formulas": [
+          "\\text{hypothesis}\\ \\longrightarrow\\ \\text{equal sides and angles (with reasons)}\\ \\longrightarrow\\ \\text{congruence condition}\\ \\longrightarrow\\ \\text{congruent}\\ \\longrightarrow\\ \\text{conclusion}"
+        ],
+        "after": [
+          "Before listing the equal sides and angles, mark the hypothesis on the figure and line up the corresponding vertices of the two triangles; it becomes easier to see which congruence condition is likely to work.",
+          "Common mistake: Writing only the name of the congruence condition without showing which three pairs are equal is not enough. Write all three equations the condition needs, each with its reason, as ①, ②, ③."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In quadrilateral $ABCD$, $AB=DC$ and $\\angle ABC=\\angle DCB$. Prove that $AC=DB$.",
+        "steps": [
+          "In $\\triangle ABC$ and $\\triangle DCB$, by the hypothesis, $AB=DC$ …① and $\\angle ABC=\\angle DCB$ …②.",
+          "$BC$ is common, so $BC=CB$ …③.",
+          "By ①, ②, ③, two pairs of sides and the included angles are equal, so $\\triangle ABC\\equiv\\triangle DCB$.",
+          "Corresponding sides of congruent figures are equal, so $AC=DB$."
+        ],
+        "answer": "$\\triangle ABC\\equiv\\triangle DCB$ (two sides and the included angle), so $AC=DB$"
+      },
+      {
+        "prompt": "In quadrilateral $ABCD$ with $AB=AD$ and $CB=CD$, prove that $\\angle ABC=\\angle ADC$.",
+        "steps": [
+          "Draw diagonal $AC$. In $\\triangle ABC$ and $\\triangle ADC$, by the hypothesis, $AB=AD$ …① and $CB=CD$ …②.",
+          "$AC$ is common, so $AC=AC$ …③.",
+          "By ①, ②, ③, all three pairs of sides are equal, so $\\triangle ABC\\equiv\\triangle ADC$.",
+          "Corresponding angles of congruent figures are equal, so $\\angle ABC=\\angle ADC$."
+        ],
+        "answer": "$\\triangle ABC\\equiv\\triangle ADC$ (three sides), so $\\angle ABC=\\angle ADC$"
+      },
+      {
+        "prompt": "Let $M$ be the midpoint of side $BC$ of $\\triangle ABC$. Perpendiculars $MD$ and $ME$ are drawn from $M$ to sides $AB$ and $AC$, and $MD=ME$. Prove that $\\angle B=\\angle C$.",
+        "steps": [
+          "In $\\triangle DBM$ and $\\triangle ECM$, since $MD\\perp AB$ and $ME\\perp AC$, $\\angle BDM=\\angle CEM=90^\\circ$ …①.",
+          "$M$ is the midpoint of $BC$, so $BM=CM$ …② (both are hypotenuses), and by the hypothesis, $MD=ME$ …③.",
+          "By ①, ②, ③, the hypotenuses and one other side of the right triangles are equal, so $\\triangle DBM\\equiv\\triangle ECM$.",
+          "Corresponding angles of congruent figures are equal, so $\\angle DBM=\\angle ECM$, that is, $\\angle B=\\angle C$."
+        ],
+        "answer": "$\\triangle DBM\\equiv\\triangle ECM$ (hypotenuse and one other side), so $\\angle B=\\angle C$"
+      }
+    ],
+    "summary": [
+      "A proof is a piece of writing that starts from the hypothesis and derives the conclusion, using definitions and theorems as reasons. You must not use the conclusion as a reason along the way.",
+      "The triangle congruence conditions are three pairs of sides, two pairs of sides and the included angle, and one pair of sides and the angles at both ends; for right triangles you can also use the hypotenuse and one acute angle, and the hypotenuse and one other side.",
+      "Begin with \"In △ and △,\" list the three equal pairs with reasons as ①②③, state the congruence condition to conclude congruence, and connect that to corresponding sides or angles being equal."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "geometric-reasoning/similarity-proof": {
+    "hook": {
+      "title": "Why can you find an object's height from the image made by light through a pinhole?",
+      "lead": [
+        "A device in which you make a small hole in one face of a box and look at the image that appears on the opposite face is called a pinhole camera. If a person 180 cm tall stands 600 cm from the hole and the screen is 10 cm from the hole, the image on the screen is 3 cm tall.",
+        "Light from the person's head and feet crosses at the hole, forming two triangles, one with the person as a side and one with the image as a side. If you can prove that these two triangles are similar, you can use ratios of lengths to find the size of the image, or, the other way around, the height of the object from the image. In this lesson, we learn how to write similarity proofs and how to use a similarity once it is proved."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Write similarity proofs in the same form as congruence proofs",
+        "paragraphs": [
+          "A similarity proof is written in the same form as a congruence proof. Name the two triangles you are comparing, list the equal angles or equal ratios of sides with their reasons, state the similarity condition, and conclude $\\triangle ABC\\backsim\\triangle DEF$.",
+          "The differences from congruence are that you use \"the ratios of sides are equal\" in place of \"the sides are equal,\" and that the symbol is $\\backsim$ rather than $\\equiv$. On both sides of the symbol, list corresponding vertices in the same order."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\triangle ABC\\backsim\\triangle DEF$, which angle is equal to $\\angle B$?",
+          "choices": [
+            "$\\angle D$",
+            "$\\angle F$",
+            "$\\angle E$"
+          ],
+          "answer": "$\\angle E$",
+          "why": "The vertices written second on each side of the symbol, $B$ and $E$, correspond, so $\\angle B=\\angle E$."
+        }
+      },
+      {
+        "heading": "There are three triangle similarity conditions",
+        "paragraphs": [
+          "Two triangles are similar if any one of these holds: (1) all three pairs of sides are in the same ratio, (2) two pairs of sides are in the same ratio and the included angles are equal, (3) two pairs of angles are equal.",
+          "The one used most often in proofs is (3), because it is easy to show that angles are equal from vertical angles, parallel lines, common angles, and so on. The angle in (2) must be the angle included between the two pairs of sides whose ratios were taken."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $AB:DE=BC:EF$ and $\\angle A=\\angle D$, which statement about $\\triangle ABC$ and $\\triangle DEF$ is correct?",
+          "choices": [
+            "Similar by two pairs of sides in the same ratio and the included angle",
+            "Similar by two pairs of angles",
+            "As it stands, you can't say they are similar"
+          ],
+          "answer": "As it stands, you can't say they are similar",
+          "why": "The angle included between $AB$ and $BC$ is $\\angle B$. $\\angle A$ is not the included angle, so condition (2) cannot be used."
+        }
+      },
+      {
+        "heading": "Look for reasons that angles are equal",
+        "paragraphs": [
+          "In the pinhole camera at the start, call the person's head $A$, the feet $B$, the hole $O$, the head of the image $A'$, and the feet of the image $B'$; this gives $\\triangle OAB$ and $\\triangle OA'B'$. $\\angle AOB=\\angle A'OB'$ are vertical angles. The person and the screen are parallel ($AB\\parallel A'B'$), so $\\angle OAB=\\angle OA'B'$ are alternate interior angles and are equal.",
+          "Two pairs of angles are equal, so $\\triangle OAB\\backsim\\triangle OA'B'$. The distance of 600 cm from the hole to the person and the distance of 10 cm from the hole to the screen are the lengths of the perpendiculars from $O$ to $AB$ and $A'B'$ (the corresponding heights of the two triangles), and in similar figures the ratio of corresponding heights equals the ratio of sides. So the similarity ratio is $600:10=60:1$, and the image is $180\\div60=3$ cm tall."
+        ],
+        "figures": [
+          {
+            "caption": "A schematic diagram of a pinhole camera (the ratios of lengths differ from real life). The person $AB$ and the image $A'B'$ are parallel, and the light paths $AA'$ and $BB'$ cross at the hole $O$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  3
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-x/2",
+                  "dashed": true
+                },
+                {
+                  "y": "x/2",
+                  "dashed": true
+                },
+                {
+                  "x": "-4"
+                },
+                {
+                  "x": "2"
+                }
+              ],
+              "points": [
+                {
+                  "x": -4,
+                  "y": 2,
+                  "label": "A",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": -4,
+                  "y": -2,
+                  "label": "B",
+                  "on": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": -1,
+                  "label": "A'",
+                  "on": [
+                    0,
+                    3
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "B'",
+                  "on": [
+                    1,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\triangle ABC$ with $\\angle A=90^\\circ$, the perpendicular $AD$ is drawn from $A$ to side $BC$. Which statement correctly expresses a similarity using the common angle $\\angle B$?",
+          "choices": [
+            "$\\triangle ABC\\backsim\\triangle ABD$",
+            "$\\triangle ABC\\backsim\\triangle DBA$",
+            "$\\triangle ABC\\backsim\\triangle DAB$"
+          ],
+          "answer": "$\\triangle ABC\\backsim\\triangle DBA$",
+          "why": "$\\angle BAC=\\angle BDA=90^\\circ$ and $\\angle B$ is common, so $A$ corresponds to $D$, $B$ to $B$, and $C$ to $A$."
+        }
+      },
+      {
+        "heading": "Show the similarity first, then find lengths",
+        "paragraphs": [
+          "Once you have proved a similarity, you can find unknown lengths using the fact that the ratios of corresponding sides are equal. Set up the proportion with corresponding sides listed in the same order.",
+          "For similarity made by parallel lines, $DE\\parallel BC$ gives $\\triangle ADE\\backsim\\triangle ABC$, so $AD:AB=DE:BC$. $AB$ is the sum of $AD$ and $DB$, so check that you are using $AB$, not $DB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\triangle ABC\\backsim\\triangle DEF$, the similarity ratio is $3:5$ and $BC=9$. How long is $EF$?",
+          "choices": null,
+          "answer": "15",
+          "why": "From $3:5=9:EF$, $3\\times EF=45$, so $EF=15$."
+        }
+      },
+      {
+        "heading": "The ratio of areas is the square of the similarity ratio",
+        "paragraphs": [
+          "For two similar triangles with similarity ratio $m:n$, the ratio of their areas is $m^2:n^2$. This is because both the base and the height change by the same factor.",
+          "To find an area, first square the similarity ratio to get the ratio of areas, then set up the proportion. If you set up the proportion with the similarity ratio as is, the answer will be wrong."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Two triangles have similarity ratio $4:5$. If the smaller one has an area of $32$ cm², what is the area of the larger one in cm²?",
+          "choices": null,
+          "answer": "50",
+          "why": "The ratio of areas is $4^2:5^2=16:25$. From $16:25=32:S$, $16S=800$, so $S=50$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Building a similarity proof",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"same form as congruence\" is, precisely, the following procedure. (1) Write the two triangles you are comparing with corresponding vertices in the same order. (2) From the hypothesis and properties of the figure, list the equal angles (or equal ratios of sides) with their reasons. (3) State the similarity condition and conclude.",
+          "After showing the similarity, use the properties of similar figures to derive that angles are equal, or to find side lengths and ratios."
+        ],
+        "formulas": [
+          "\\triangle ABC\\backsim\\triangle DEF\\ \\Longrightarrow\\ \\angle A=\\angle D,\\ \\angle B=\\angle E,\\ \\angle C=\\angle F,\\quad AB:DE=BC:EF=CA:FD"
+        ],
+        "after": [
+          "Reasons that angles are equal include vertical angles, corresponding and alternate interior angles formed by parallel lines, common angles, both being right angles, the angle sum of a triangle, and the inscribed angle theorem.",
+          "Common mistake: Don't mix up the congruence conditions and the similarity conditions. A condition like \"two pairs of angles and the side between them are equal\" is not a similarity condition. In similarity the side lengths themselves need not be equal, so if you use only angles, two pairs are enough."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for similar triangles",
+        "fold": null,
+        "paragraphs": [
+          "The three earlier conditions are, precisely, as follows. Let the sides of $\\triangle ABC$ and $\\triangle A'B'C'$ be $a=BC$, $b=CA$, $c=AB$, $a'=B'C'$, $b'=C'A'$, $c'=A'B'$. If any one of the following holds, the two triangles are similar."
+        ],
+        "formulas": [
+          "a:a'=b:b'=c:c'\\quad(\\text{all three pairs of sides are in the same ratio})",
+          "a:a'=c:c',\\ \\angle B=\\angle B'\\quad(\\text{two pairs of sides in the same ratio and the included angles equal})",
+          "\\angle B=\\angle B',\\ \\angle C=\\angle C'\\quad(\\text{two pairs of angles equal})"
+        ],
+        "after": [
+          "To check the first one, list the sides of each triangle from shortest to longest, and compare shortest with shortest, middle with middle, and longest with longest. If all three ratios are the same, the triangles are similar, and the paired sides are corresponding sides.",
+          "Common mistake: In the second one, if the equal angle is not included between the two pairs of sides whose ratios were taken, this condition cannot be used."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The similarity ratio and finding lengths",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"show the similarity first, then find lengths\" uses, precisely, the fact that the ratios of corresponding segments in similar figures are all equal to the similarity ratio. Not only corresponding sides, but also the ratios of corresponding heights and of perimeters are equal to the similarity ratio."
+        ],
+        "formulas": [
+          "AB:DE=BC:EF\\ \\Longrightarrow\\ AB\\times EF=DE\\times BC"
+        ],
+        "after": [
+          "For points $D$ and $E$ on sides $AB$ and $AC$ of a triangle with $DE\\parallel BC$, both $AD:AB=AE:AC=DE:BC$ and $AD:DB=AE:EC$ hold.",
+          "Common mistake: Solve a proportion $a:b=c:d$ using the fact that the product of the extremes equals the product of the means ($ad=bc$). If $3:2=9:x$, then $3x=18$ and $x=6$. Multiplying only one pair and getting $x=\\frac{27}{2}$ is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Ratio of areas of similar triangles",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the ratio of areas is the square of the similarity ratio\" is, precisely, as follows. If $\\triangle ABC\\backsim\\triangle DEF$ with similarity ratio $m:n$ and their areas are $S$ and $S'$, then the following holds."
+        ],
+        "formulas": [
+          "S:S'=m^2:n^2",
+          "\\frac{S}{S'}=\\left(\\frac{AB}{DE}\\right)^2"
+        ],
+        "after": [
+          "Derivation: The ratio of corresponding bases and the ratio of corresponding heights are both $m:n$, so the ratio of the areas $\\frac{1}{2}\\times(\\text{base})\\times(\\text{height})$ is $m\\times m:n\\times n=m^2:n^2$.",
+          "Common mistake: The area of the part left when a smaller similar triangle is removed from a triangle (a trapezoid, for example) is not in the ratio of the squares of the similarity ratio. First find the area of the large triangle, then subtract."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In $\\triangle ABC$ with $AB=8$, $AC=6$, and $BC=7$, take point $D$ on side $AB$ with $AD=3$ and point $E$ on side $AC$ with $AE=4$. Prove that $\\triangle ADE\\backsim\\triangle ACB$, and find the length of $DE$.",
+        "steps": [
+          "In $\\triangle ADE$ and $\\triangle ACB$, $AD:AC=3:6=1:2$ …① and $AE:AB=4:8=1:2$ …②.",
+          "$\\angle DAE=\\angle CAB$ (common angle) …③.",
+          "By ①, ②, ③, two pairs of sides are in the same ratio and the included angles are equal, so $\\triangle ADE\\backsim\\triangle ACB$ ($D$ corresponds to $C$, and $E$ to $B$).",
+          "The similarity ratio is $1:2$, so from $DE:CB=1:2$, $DE=7\\div2=3.5$."
+        ],
+        "answer": "$DE=3.5$"
+      },
+      {
+        "prompt": "In $\\triangle ABC$, point $D$ is on side $AB$, and $\\angle ACD=\\angle ABC$. If $AC=6$ and $AD=4$, find the length of $AB$.",
+        "steps": [
+          "In $\\triangle ACD$ and $\\triangle ABC$, $\\angle CAD=\\angle BAC$ (common angle) …①, and by the hypothesis, $\\angle ACD=\\angle ABC$ …②.",
+          "By ① and ②, two pairs of angles are equal, so $\\triangle ACD\\backsim\\triangle ABC$ ($C$ corresponds to $B$, and $D$ to $C$).",
+          "From the ratios of corresponding sides, $AD:AC=AC:AB$, that is, $4:6=6:AB$.",
+          "From $4\\times AB=36$, $AB=9$."
+        ],
+        "answer": "$AB=9$"
+      },
+      {
+        "prompt": "In $\\triangle ABC$, point $D$ is on side $AB$ and point $E$ is on side $AC$, with $DE\\parallel BC$ and $AD:DB=2:3$. If the area of $\\triangle ADE$ is $8$ cm², find the area of quadrilateral $DBCE$.",
+        "steps": [
+          "Since $DE\\parallel BC$, corresponding angles are equal, so $\\triangle ADE\\backsim\\triangle ABC$.",
+          "The similarity ratio is $AD:AB=2:(2+3)=2:5$, so the ratio of areas is $4:25$.",
+          "Let the area of $\\triangle ABC$ be $S$. From $8:S=4:25$, $4S=200$, so $S=50$.",
+          "The area of quadrilateral $DBCE$ is $50-8=42$ cm²."
+        ],
+        "answer": "$42$ cm² ($\\triangle ABC$ is $50$ cm²)"
+      }
+    ],
+    "summary": [
+      "In a similarity proof, write the two triangles you are comparing in the order of corresponding vertices, list the equal angles or ratios of sides with reasons, state the similarity condition, and conclude with $\\backsim$.",
+      "The similarity conditions are: all three pairs of sides in the same ratio, two pairs of sides in the same ratio with the included angles equal, and two pairs of angles equal. Reasons for equal angles include vertical angles, parallel lines, and common angles.",
+      "After showing the similarity, find lengths from the fact that ratios of corresponding sides equal the similarity ratio, and areas from the square of the similarity ratio."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "geometric-reasoning/circle-proof": {
+    "hook": {
+      "title": "Why can you be sure four points lie on the same circle without drawing the circle?",
+      "lead": [
+        "Even if you draw a circle with a compass to check whether four points lie on one circle, you can't tell if they are off by a tiny amount. But if you can just show that two angles are equal, you can say for certain that \"the four points lie on one circle\" without drawing it.",
+        "The inscribed angle theorem and its converse are tools that link angles in far-apart places as \"equal.\" In this lesson, we learn how to combine them with congruence and similarity proofs, and how to write proofs and constructions that use the properties of tangent lines."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Find \"equal angles\" inside a circle",
+        "paragraphs": [
+          "In proofs involving circles, first look for equal angles using the inscribed angle theorem. Inscribed angles that intercept the same arc are equal, a central angle is twice the inscribed angle, and an inscribed angle that intercepts a semicircle (a diameter) is $90^\\circ$.",
+          "To tell which arc an angle intercepts, look at the two points where the sides of the angle meet the circle. The sides of $\\angle ACB$ and of $\\angle ADB$ both pass through $A$ and $B$, so if $C$ and $D$ are on the same side of arc $AB$, they are equal as inscribed angles that intercept arc $AB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For four points $A$, $B$, $C$, $D$ on a circle, $C$ and $D$ are on the same side of arc $AB$. Which angle is always equal to $\\angle ACB$?",
+          "choices": [
+            "$\\angle CAD$",
+            "$\\angle ADB$",
+            "$\\angle ABD$"
+          ],
+          "answer": "$\\angle ADB$",
+          "why": "$\\angle ACB$ and $\\angle ADB$ are both inscribed angles that intercept arc $AB$, so they are equal."
+        }
+      },
+      {
+        "heading": "Use inscribed angles to line up the \"two pairs of angles\" for similarity",
+        "paragraphs": [
+          "From a point $P$ outside a circle, draw two lines, one meeting the circle at $A$ and $B$ and the other at $C$ and $D$ ($A$ and $C$ are the points closer to $P$). In $\\triangle PAD$ and $\\triangle PCB$, $\\angle APD=\\angle CPB$ (common angle).",
+          "Also, $\\angle PDA$ and $\\angle PBC$ are the same angles as $\\angle CDA$ and $\\angle ABC$. $A$ is between $P$ and $B$, and $C$ is between $P$ and $D$, so $B$ and $D$ are both on the opposite side of line $AC$ from $P$. So $\\angle CDA$ and $\\angle ABC$ are equal as inscribed angles that intercept arc $AC$ on the side near $P$. Two pairs of angles are equal, so $\\triangle PAD\\backsim\\triangle PCB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this proof, what is the reason that $\\angle PDA=\\angle PBC$?",
+          "choices": [
+            "Inscribed angles that intercept arc $AC$",
+            "Vertical angles",
+            "Alternate interior angles of parallel lines (when $AC\\parallel BD$)"
+          ],
+          "answer": "Inscribed angles that intercept arc $AC$",
+          "why": "$\\angle CDA$ and $\\angle ABC$ both have sides passing through $A$ and $C$; they are inscribed angles that intercept arc $AC$."
+        }
+      },
+      {
+        "heading": "A diameter gives you a right angle",
+        "paragraphs": [
+          "If $AB$ is a diameter, then $\\angle ACB=90^\\circ$ for any point $C$ on the circle other than $A$ and $B$ (an inscribed angle that intercepts a semicircle). In proofs, this right angle is used as one of the \"two pairs of angles\" for similarity, or in the right triangle congruence conditions.",
+          "For example, if points $C$ and $D$ are on the circle with diameter $AB$ and $AC=AD$, then in $\\triangle ABC$ and $\\triangle ABD$, $\\angle ACB=\\angle ADB=90^\\circ$, the hypotenuse $AB$ is common, and $AC=AD$. The hypotenuses and one other side of the right triangles are equal, so they are congruent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$AB$ is a diameter of a circle, and $C$ is a point on the circle. If $\\angle CAB=36^\\circ$, how many degrees is $\\angle ABC$?",
+          "choices": null,
+          "answer": "54",
+          "why": "It is an inscribed angle that intercepts a semicircle, so $\\angle ACB=90^\\circ$, and $\\angle ABC=180^\\circ-90^\\circ-36^\\circ=54^\\circ$."
+        }
+      },
+      {
+        "heading": "Show four points are on one circle from equal angles",
+        "paragraphs": [
+          "With the converse of the inscribed angle theorem, you can show from two equal angles that four points lie on one circle. If two points $P$ and $Q$ are on the same side of line $AB$ and $\\angle APB=\\angle AQB$, then $A$, $B$, $P$, $Q$ lie on one circle.",
+          "Once you know the four points lie on a circle, you can consider inscribed angles that intercept other arcs of that circle and draw out new equal angles. This is a two-stage proof: \"make the circle with the converse, then move angles with the inscribed angle theorem.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Two points $P$ and $Q$ are on opposite sides of line $AB$, and $\\angle APB=\\angle AQB$. Which statement about the converse of the inscribed angle theorem is correct?",
+          "choices": [
+            "It can be used, and the four points lie on one circle",
+            "They are not on the same side, so it can't be used as is",
+            "It can always be used, regardless of the angle sizes or positions of the points"
+          ],
+          "answer": "They are not on the same side, so it can't be used as is",
+          "why": "The converse of the inscribed angle theorem requires that $P$ and $Q$ be on the same side of line $AB$."
+        }
+      },
+      {
+        "heading": "Use the properties of tangent lines",
+        "paragraphs": [
+          "A tangent to a circle is perpendicular to the radius through the point of tangency. Draw two tangents from a point $P$ outside circle $O$, with points of tangency $A$ and $B$. In $\\triangle OAP$ and $\\triangle OBP$, $\\angle OAP=\\angle OBP=90^\\circ$, $OA=OB$ (radii), and $OP$ is a common hypotenuse. The hypotenuses and one other side of the right triangles are equal, so they are congruent.",
+          "So $PA=PB$: the two tangent segments drawn to a circle from one point outside it are equal in length. This property is used to prove relationships among the side lengths of polygons whose sides are tangent to a circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From a point $P$ outside a circle, two tangents are drawn to the circle, with points of tangency $A$ and $B$. If $PA=7$ cm, how many cm is $PB$?",
+          "choices": null,
+          "answer": "7",
+          "why": "The two tangent segments drawn to a circle from one point outside it are equal in length, so $PB=PA=7$ cm."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Reasons used in proofs about circles",
+        "fold": null,
+        "paragraphs": [
+          "Here is a summary of the facts about circles you can use as reasons when you \"find equal angles\" as above. Each can be written in a proof by name, as in \"because ○○.\""
+        ],
+        "formulas": [
+          "\\angle APB=\\frac{1}{2}\\angle AOB,\\qquad \\angle APB=\\angle AQB\\quad(\\text{inscribed angles intercepting the same arc})",
+          "AB\\ \\text{is a diameter}\\ \\Longrightarrow\\ \\angle APB=90^\\circ\\quad(\\text{inscribed angle intercepting a semicircle})",
+          "OA\\perp\\ell\\quad(\\ell\\ \\text{is the tangent at point}\\ A\\text{, }O\\ \\text{is the center})"
+        ],
+        "after": [
+          "In one circle, inscribed angles that intercept equal arcs are equal, and the arcs intercepted by equal inscribed angles are equal.",
+          "Common mistake: You can say \"inscribed angles that intercept the same arc\" only when the vertices of the two angles are on the circle on the same side of that arc. Inscribed angles on opposite sides are not equal in general."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The converse of the inscribed angle theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"if the angles are equal, the four points are on a circle\" is, precisely, the following theorem. For four points $A$, $B$, $P$, $Q$, if $P$ and $Q$ are on the same side of line $AB$ and $\\angle APB=\\angle AQB$, then the four points lie on one circle.",
+          "Also, if $\\angle APB=90^\\circ$, then point $P$ lies on the circle with diameter $AB$."
+        ],
+        "formulas": [
+          "\\angle APB=\\angle AQB\\ \\Longrightarrow\\ A,\\ B,\\ P,\\ Q\\ \\text{lie on one circle}"
+        ],
+        "after": [
+          "Derivation: Draw the circle through $A$, $B$, $P$. On the same side of line $AB$ as $P$, the angle subtended by $AB$ at a point inside the circle is larger than $\\angle APB$, and at a point outside it is smaller. So a point $Q$ at which the subtended angle equals $\\angle APB$ is on the circle.",
+          "Common mistake: In a proof, write \"they are on the same side\" as one of the conditions too. Once you have shown that four points lie on one circle, go on to move angles in that circle, as in \"inscribed angles that intercept arc ○○ are equal, so.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Types of proofs involving circles",
+        "fold": null,
+        "paragraphs": [
+          "As in the earlier examples, most proofs involving circles are of one of these types. (1) Line up two pairs of equal angles with inscribed angles and show similarity. (2) Use the right angle from a diameter, or equal radii, and show congruence. (3) Use the converse of the inscribed angle theorem to show that four points lie on one circle, and derive new equal angles in that circle."
+        ],
+        "after": [
+          "In the two triangles formed where chords or lines cross inside or outside a circle, often one pair of equal angles is vertical angles or a common angle, and the other pair is inscribed angles intercepting the same arc, giving the form \"two pairs of angles are equal, so they are similar.\"",
+          "Once you have shown similarity, you can derive relationships among lengths from the ratios of corresponding sides. In the example of two lines from a point $P$ outside the circle, $\\triangle PAD\\backsim\\triangle PCB$ gives $PA:PC=PD:PB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Lengths of tangents, and constructing tangents",
+        "fold": null,
+        "paragraphs": [
+          "The earlier properties of tangents are, precisely, as follows. A tangent to a circle is perpendicular to the radius through the point of tangency, and the two tangent segments drawn to a circle from one point outside it are equal in length.",
+          "The tangents from a point $P$ outside circle $O$ are constructed as follows. (1) Construct the perpendicular bisector of segment $OP$ to find the midpoint $M$ of $OP$. (2) Draw the circle with center $M$ and radius $MO$, and call its intersections with circle $O$ $A$ and $B$. (3) Draw lines $PA$ and $PB$."
+        ],
+        "formulas": [
+          "PA=PB\\quad(\\text{lengths of the two tangents from one point outside the circle})"
+        ],
+        "after": [
+          "In the construction, $PA$ is a tangent because $OP$ is a diameter of the circle centered at $M$, so $\\angle OAP=90^\\circ$ as an inscribed angle that intercepts a semicircle, and $PA$ is perpendicular to the radius $OA$.",
+          "Common mistake: The radius of the circle in (2) is $MO$ ($=MP$), not the radius $OA$ of circle $O$. Drawing the circle with diameter $OP$ is the key to making the right angle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Quadrilaterals inscribed in a circle, and the angle between a tangent and a chord",
+        "fold": "advanced",
+        "paragraphs": [
+          "When all four vertices of a quadrilateral lie on one circle, the quadrilateral is said to be inscribed in the circle. In a quadrilateral $ABCD$ inscribed in a circle, opposite angles add up to $180^\\circ$. This is because $\\angle A$ and $\\angle C$ are inscribed angles intercepting the two arcs $BCD$ and $BAD$, which together make up the whole circle, so the sum of the corresponding central angles is $360^\\circ$."
+        ],
+        "formulas": [
+          "\\angle A+\\angle C=180^\\circ,\\qquad \\angle B+\\angle D=180^\\circ"
+        ],
+        "after": [
+          "From this, an exterior angle of a quadrilateral inscribed in a circle is equal to the interior angle opposite the adjacent interior angle. Note that opposite angles are not equal; they add up to $180^\\circ$.",
+          "The angle formed by a tangent to a circle and a chord through the point of tangency equals the inscribed angle that intercepts the arc inside that angle (the tangent-chord angle theorem). For a point $T$ on the tangent at point $A$ and a chord $AB$, if you take point $C$ on the circle on the opposite side of line $AB$ from $T$, then $\\angle BAT=\\angle BCA$. These are treated in detail in high school Math A."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Two lines drawn from a point $P$ outside a circle meet the circle at $A$, $B$ and at $C$, $D$ ($A$ and $C$ are the points closer to $P$). If $PA=3$, $PB=8$, and $PC=4$, find the length of $PD$.",
+        "steps": [
+          "In $\\triangle PAD$ and $\\triangle PCB$, $\\angle APD=\\angle CPB$ (common angle) …①.",
+          "$\\angle PDA$ and $\\angle PBC$ are inscribed angles that intercept arc $AC$, so they are equal ($B$ and $D$ are on the same side of line $AC$) …②.",
+          "By ① and ②, two pairs of angles are equal, so $\\triangle PAD\\backsim\\triangle PCB$ ($A$ corresponds to $C$, and $D$ to $B$).",
+          "From the ratios of corresponding sides, $PA:PC=PD:PB$, that is, $3:4=PD:8$, so $4\\times PD=24$ and $PD=6$."
+        ],
+        "answer": "$PD=6$"
+      },
+      {
+        "prompt": "In acute triangle $ABC$, draw the perpendicular $BD$ from $B$ to side $AC$ and the perpendicular $CE$ from $C$ to side $AB$. Show that the four points $B$, $C$, $D$, $E$ lie on one circle, and find $\\angle EDB$ when $\\angle ABC=70^\\circ$.",
+        "steps": [
+          "$\\angle BEC=\\angle BDC=90^\\circ$, and $D$ and $E$ are on the same side of line $BC$, so by the converse of the inscribed angle theorem, the four points $B$, $C$, $D$, $E$ lie on one circle (the circle with diameter $BC$).",
+          "In that circle, $\\angle EDB$ and $\\angle ECB$ are inscribed angles that intercept arc $EB$ ($C$ and $D$ are on the same side of line $EB$), so $\\angle EDB=\\angle ECB$.",
+          "In right triangle $EBC$, $\\angle ECB=90^\\circ-70^\\circ=20^\\circ$.",
+          "So $\\angle EDB=20^\\circ$."
+        ],
+        "answer": "$\\angle EDB=20^\\circ$"
+      },
+      {
+        "prompt": "Two tangents $PA$ and $PB$ are drawn from a point $P$ outside circle $O$, and $\\angle APB=50^\\circ$. Find $\\angle AOB$, and $\\angle ACB$ for a point $C$ on the circle not on the minor arc $AB$.",
+        "steps": [
+          "A tangent is perpendicular to the radius through the point of tangency, so $\\angle OAP=\\angle OBP=90^\\circ$.",
+          "The interior angles of quadrilateral $OAPB$ add up to $360^\\circ$, so $\\angle AOB=360^\\circ-90^\\circ-90^\\circ-50^\\circ=130^\\circ$.",
+          "$\\angle ACB$ is an inscribed angle that intercepts arc $AB$, so it is $130^\\circ\\div2=65^\\circ$."
+        ],
+        "answer": "$\\angle AOB=130^\\circ$, $\\angle ACB=65^\\circ$"
+      }
+    ],
+    "summary": [
+      "In proofs about circles, make equal angles using these reasons: inscribed angles that intercept the same arc are equal, a central angle is twice the inscribed angle, an inscribed angle that intercepts a diameter is $90^\\circ$, and a tangent is perpendicular to the radius through the point of tangency.",
+      "If $P$ and $Q$ are on the same side of line $AB$ and $\\angle APB=\\angle AQB$, the four points lie on one circle (the converse of the inscribed angle theorem), and you can move angles further in that circle.",
+      "The two tangent segments drawn from one point outside a circle are equal in length, and by drawing the circle with diameter $OP$ you can construct the tangents from point $P$ to circle $O$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

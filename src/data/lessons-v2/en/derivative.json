@@ -1,0 +1,2002 @@
+{
+  "derivative/polynomial": {
+    "hook": {
+      "title": "A falling ball. How fast is it going at exactly 2 seconds?",
+      "lead": [
+        "If you simply let a ball drop, the distance it falls in the first $x$ seconds is about $4.9x^2$ m. It falls 19.6 m in 2 seconds and 44.1 m in 3 seconds, so its average speed over the one second from 2 seconds to 3 seconds is 24.5 m per second. So what is its speed \"at the very instant of 2 seconds\"?",
+        "We find the instantaneous speed as where the average speed heads as we shrink the interval more and more. This is differentiation. In this lesson you'll make sure you understand what the derivative at a point and the derivative function mean, and master the rules for differentiating a polynomial term by term in one go."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Shrink the interval and you get the instantaneous speed",
+        "paragraphs": [
+          "Let $f(x)=4.9x^2$ and compute the average speed from 2 seconds to $2+h$ seconds ($h\\neq0$). $\\frac{f(2+h)-f(2)}{h}=\\frac{4.9(4+4h+h^2)-19.6}{h}=\\frac{19.6h+4.9h^2}{h}=19.6+4.9h$.",
+          "If $h=0.1$ it is 20.09, if $h=0.01$ it is 19.649, and if $h=-0.01$ it is 19.551: as $h$ approaches 0, it approaches 19.6. This value is called the derivative at $x=2$ and is written $f'(2)=19.6$. The speed at exactly 2 seconds is 19.6 m per second."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f(x)=x^2$, what value does the average rate of change $\\frac{(3+h)^2-3^2}{h}$, as $x$ goes from 3 to $3+h$, approach as $h$ approaches 0?",
+          "choices": null,
+          "answer": "6",
+          "why": "Since $(3+h)^2-9=6h+h^2$, the average rate of change is $6+h$, which approaches 6 as $h\\to0$. This is $f'(3)$."
+        }
+      },
+      {
+        "heading": "A function that collects the slope at every point: the derivative",
+        "paragraphs": [
+          "You can do the same calculation at any time, not just at 2 seconds. For $f(x)=x^2$, $\\frac{(x+h)^2-x^2}{h}=\\frac{2xh+h^2}{h}=2x+h$, and as $h$ approaches 0 this becomes $2x$.",
+          "A function like this, giving the derivative at each $x$, is called the derivative (or derived function) and is written $f'(x)=2x$. It is also written $y'$ or $\\frac{dy}{dx}$. Substituting $x=a$ into the derivative gives the derivative at that point, $f'(a)$.",
+          "For the falling ball, the derivative of $f(x)=4.9x^2$ is $9.8x$, and at 2 seconds this is $9.8\\times2=19.6$, matching the value we found earlier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the falling ball, what is its speed, in m per second, at exactly 3 seconds?",
+          "choices": null,
+          "answer": "29.4",
+          "why": "Substitute $x=3$ into the derivative $9.8x$: $9.8\\times3=29.4$."
+        }
+      },
+      {
+        "heading": "For $x^n$, bring the exponent to the front and lower it by 1",
+        "paragraphs": [
+          "Do the same calculation for $x^3$. Since $(x+h)^3=x^3+3x^2h+3xh^2+h^3$, we get $\\frac{(x+h)^3-x^3}{h}=3x^2+3xh+h^2$; as $h$ approaches 0, the terms containing $h$ vanish and $3x^2$ remains.",
+          "Lined up, the derivative of $x$ is 1, of $x^2$ is $2x$, and of $x^3$ is $3x^2$, and you can see the rule: \"bring the exponent to the front as a coefficient, and lower the exponent by 1.\" This is $(x^n)'=nx^{n-1}$. A constant doesn't change, so its derivative is 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the derivative of $x^6$?",
+          "choices": [
+            "$x^5$",
+            "$6x^5$",
+            "$6x^6$",
+            "$5x^6$"
+          ],
+          "answer": "$6x^5$",
+          "why": "Bring the exponent 6 to the front and lower the exponent by 1: $6x^5$."
+        }
+      },
+      {
+        "heading": "Keep the coefficient; differentiate a sum term by term",
+        "paragraphs": [
+          "For a term with a coefficient, keep the coefficient as it is and differentiate only the $x^n$ part. For sums and differences, differentiate each term, then add or subtract. For example, if $y=2x^3-5x+4$, then $y'=2\\times3x^2-5\\times1+0=6x^2-5$.",
+          "It's the same when the coefficient is a fraction: multiply by the exponent, then simplify. For $\\frac{2}{3}x^3$, you get $\\frac{2}{3}\\times3x^2=2x^2$. The constant term disappears, and the degree of each remaining term goes down by exactly 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $y=4x^3-x^2+9$?",
+          "choices": [
+            "$12x^2-2x+9$",
+            "$4x^2-x$",
+            "$12x^2-2x$"
+          ],
+          "answer": "$12x^2-2x$",
+          "why": "$4\\times3x^2-2x+0=12x^2-2x$. The derivative of the constant term 9 is 0."
+        }
+      },
+      {
+        "heading": "Same with letters other than $x$: a circle's area and circumference",
+        "paragraphs": [
+          "The area of a circle with radius $r$ is $S=\\pi r^2$. Differentiating this with respect to $r$ gives $\\frac{dS}{dr}=2\\pi r$, since $\\pi$ is a constant, and out comes the circumference.",
+          "If you increase the radius by a tiny amount $h$, the area grows by a thin ring along the circumference, whose area is about \"circumference × width,\" $2\\pi r\\times h$. That's why the rate at which the area grows (the rate of change) is the circumference."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate the volume of a sphere, $V=\\frac{4}{3}\\pi r^3$, with respect to $r$?",
+          "choices": [
+            "$\\frac{4}{3}\\pi r^2$",
+            "$4\\pi r^2$",
+            "$4\\pi r^3$"
+          ],
+          "answer": "$4\\pi r^2$",
+          "why": "$\\frac{4}{3}\\pi\\times3r^2=4\\pi r^2$. This is the surface area of the sphere: the same thing is happening as with a circle's area and circumference."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Average rate of change and the derivative at a point",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"speed you reach by shrinking the interval\" is, precisely, the derivative at a point. For a function $f(x)$, the average rate of change as $x$ goes from $a$ to $b$ is $\\frac{f(b)-f(a)}{b-a}$.",
+          "Set $b=a+h$ ($h\\neq0$). If the average rate of change approaches a fixed value as $h$ approaches 0 without bound, that value is called the derivative at $x=a$ and is written $f'(a)$."
+        ],
+        "formulas": [
+          "\\frac{f(b)-f(a)}{b-a}=\\frac{f(a+h)-f(a)}{h}",
+          "f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}"
+        ],
+        "after": [
+          "$\\lim_{h\\to0}$ is a symbol meaning \"where it heads as $h$ approaches 0 without bound while staying nonzero,\" and that destination is called the limit (covered in detail in the topic \"Limits of functions\" in Math III).",
+          "Common mistake: if you substitute $h=0$ directly, you get $\\frac{0}{0}$, which can't be computed. First simplify with $h\\neq0$ into a form like $19.6+4.9h$, then let $h$ approach 0.",
+          "The derivative $f'(a)$ is the slope of the tangent line to the graph at the point $(a,\\,f(a))$ (covered in detail in the topic \"The derivative and tangent lines\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The derivative and its notation",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"function that collects the slope at every point\" is, precisely, the derivative. The function $f'(x)$ that assigns to each $x$ the derivative at that point is called the derivative of $f(x)$, and finding the derivative is called differentiating $f(x)$ with respect to $x$."
+        ],
+        "formulas": [
+          "f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}",
+          "\\text{Derivative of}\\ y=f(x):\\qquad y',\\quad f'(x),\\quad \\frac{dy}{dx},\\quad \\frac{d}{dx}f(x)"
+        ],
+        "after": [
+          "$\\frac{dy}{dx}$ looks like a fraction, but the whole thing is one symbol, read as \"the derivative of $y$ with respect to $x$.\" Substituting $x=a$ into the derivative $f'(x)$ gives the derivative at that point, $f'(a)$.",
+          "You can also find it from the definition. For example, for $f(x)=x^2-3x$, $\\frac{f(x+h)-f(x)}{h}=\\frac{2xh+h^2-3h}{h}=2x-3+h$, so $f'(x)=2x-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivatives of $x^n$ and of constants",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"bring the exponent to the front and lower it by 1\" is, precisely, the following formula. $n$ is a positive integer and $c$ is a constant."
+        ],
+        "formulas": [
+          "(x^n)'=nx^{n-1}\\qquad(n=1,\\,2,\\,3,\\,\\ldots)",
+          "(x)'=1,\\qquad (c)'=0"
+        ],
+        "after": [
+          "Derivation: by the binomial theorem, we can write $(x+h)^n=x^n+nx^{n-1}h+h^2A$ ($A$ is a polynomial in $x$ and $h$), so $\\frac{(x+h)^n-x^n}{h}=nx^{n-1}+hA$. As $h$ approaches 0, $hA$ approaches 0, leaving $nx^{n-1}$. For a constant $c$, $\\frac{c-c}{h}=0$, so the derivative is 0.",
+          "Common mistake: don't just lower the exponent by 1; also multiply by the original exponent as a coefficient. The derivative of $x^3$ is $3x^2$, not $x^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for constant multiples, sums, and differences",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"keep the coefficient; differentiate a sum term by term\" is the following set of rules. $k$ is a constant."
+        ],
+        "formulas": [
+          "\\{kf(x)\\}'=kf'(x)",
+          "\\{f(x)+g(x)\\}'=f'(x)+g'(x),\\qquad \\{f(x)-g(x)\\}'=f'(x)-g'(x)"
+        ],
+        "after": [
+          "Derivation: for a sum, $\\frac{\\{f(x+h)+g(x+h)\\}-\\{f(x)+g(x)\\}}{h}=\\frac{f(x+h)-f(x)}{h}+\\frac{g(x+h)-g(x)}{h}$, and the two parts on the right approach $f'(x)$ and $g'(x)$. A constant multiple works the same way once you factor out $k$.",
+          "Combining these with $(x^n)'=nx^{n-1}$, you can differentiate any polynomial just by \"multiplying by the exponent and lowering the exponent by 1\" term by term. At the end, check that the degree of each term went down by exactly 1 and that the constant term disappeared.",
+          "Common mistake: a constant term becomes 0 when differentiated. The derivative of $3x^2+5$ is $6x$, not $6x+5$.",
+          "Common mistake: keep the sign of the coefficient. The derivative of $-4x^3$ is $-4\\times3x^2=-12x^2$, not $12x^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Functions written with letters other than $x$",
+        "fold": null,
+        "paragraphs": [
+          "As with the circle's area earlier, you differentiate the same way when the variable is a letter other than $x$. The derivative of $S=\\pi r^2$ with respect to $r$ is written $\\frac{dS}{dr}$, and $\\frac{dS}{dr}=2\\pi r$. Here $\\pi$ is a constant, so it stays as a coefficient."
+        ],
+        "formulas": [
+          "\\frac{d}{dr}(\\pi r^2)=2\\pi r,\\qquad \\frac{d}{dt}(at^2+bt+c)=2at+b"
+        ],
+        "after": [
+          "Which letters you treat as constants depends on which letter you differentiate with respect to. When differentiating $at^2+bt+c$ with respect to $t$, treat $a,\\ b,\\ c$ as constants.",
+          "For example, if the height of an object thrown straight up is $y=20t-5t^2$ (in m, with $t$ in seconds), then $\\frac{dy}{dt}=20-10t$, which is the velocity at time $t$ (upward is positive). At $t=2$, $\\frac{dy}{dt}=0$: at that instant the object is momentarily at rest at its highest point."
+        ],
+        "back": true
+      },
+      {
+        "heading": "For a product, expand before differentiating",
+        "fold": null,
+        "paragraphs": [
+          "For a product such as $(x+2)(x^2-3)$, within the scope of Math II you expand it into a polynomial and then differentiate term by term. Expanding gives $x^3+2x^2-3x-6$, so the derivative is $3x^2+4x-3$."
+        ],
+        "after": [
+          "Common mistake: don't differentiate each factor and multiply the results. $(x+2)'\\times(x^2-3)'=1\\times2x=2x$ differs from the correct derivative $3x^2+4x-3$.",
+          "Going further: in Math III you'll learn the product rule $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$, which lets you differentiate without expanding (covered in the topic \"Differentiating composite functions, products, and quotients\"). In this example, too, $1\\times(x^2-3)+(x+2)\\times2x=3x^2+4x-3$: indeed the same result."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Differentiate $y=-x^4+2x^3-6x+1$, and find the derivative at $x=1$.",
+        "steps": [
+          "Use $(x^n)'=nx^{n-1}$ on each term: $-x^4$ gives $-4x^3$, $2x^3$ gives $2\\times3x^2=6x^2$, $-6x$ gives $-6$, and the constant 1 gives 0.",
+          "Putting these together, $y'=-4x^3+6x^2-6$.",
+          "Substitute $x=1$: $-4+6-6=-4$."
+        ],
+        "answer": "$y'=-4x^3+6x^2-6$; the derivative at $x=1$ is $-4$."
+      },
+      {
+        "prompt": "Differentiate $y=\\frac{1}{6}x^3+\\frac{3}{4}x^2-2x+7$, and find the derivative at $x=2$.",
+        "steps": [
+          "$\\frac{1}{6}x^3$ gives $\\frac{1}{6}\\times3x^2=\\frac{1}{2}x^2$.",
+          "$\\frac{3}{4}x^2$ gives $\\frac{3}{4}\\times2x=\\frac{3}{2}x$, $-2x$ gives $-2$, and the constant 7 gives 0.",
+          "Putting these together, $y'=\\frac{1}{2}x^2+\\frac{3}{2}x-2$. Substituting $x=2$ gives $2+3-2=3$."
+        ],
+        "answer": "$y'=\\frac{1}{2}x^2+\\frac{3}{2}x-2$; the derivative at $x=2$ is $3$."
+      },
+      {
+        "prompt": "Differentiate $y=(2x+1)(x^2-3)$, and find the derivative at $x=-1$.",
+        "steps": [
+          "Expand: $(2x+1)(x^2-3)=2x^3+x^2-6x-3$.",
+          "Differentiating term by term, $y'=6x^2+2x-6$.",
+          "Substitute $x=-1$: $6-2-6=-2$."
+        ],
+        "answer": "$y'=6x^2+2x-6$; the derivative at $x=-1$ is $-2$."
+      }
+    ],
+    "summary": [
+      "The derivative at $x=a$, $f'(a)$, is where the average rate of change $\\frac{f(a+h)-f(a)}{h}$ heads as $h$ approaches 0; it represents the instantaneous rate of change. The function giving the derivative at each $x$ is the derivative $f'(x)$.",
+      "$(x^n)'=nx^{n-1}$, and the derivative of a constant is 0; keep coefficients as they are, and differentiate sums and differences term by term. For fractional coefficients, multiply by the exponent, then simplify.",
+      "Functions of letters other than $x$ are differentiated the same way ($\\frac{dS}{dr}$ and so on), and products are expanded before differentiating."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/tangent": {
+    "hook": {
+      "title": "Zoom in on a curve and does it look straight?",
+      "lead": [
+        "The Earth is round, yet the ground at your feet looks flat. Graphs are the same: if you keep zooming in around one point of a smooth curve, the curve starts to look almost like a single straight line. That line is the tangent line at that point.",
+        "The slope of the tangent line is exactly the derivative you learned in the previous topic. In this lesson you'll capture the tangent line by bringing a line through two points closer together, and learn the equations of tangent and normal lines and how to find a tangent line when you don't know the point of tangency."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Bring two points together and the secant line becomes the tangent line",
+        "paragraphs": [
+          "The slope of the line (secant line) through the point $\\mathrm{P}(1,\\,1)$ on the parabola $y=x^2$ and another point $\\mathrm{Q}(1+h,\\,(1+h)^2)$ is $\\frac{(1+h)^2-1}{h}=\\frac{2h+h^2}{h}=2+h$ ($h\\neq0$).",
+          "As $h$ approaches 0, Q approaches P, and the secant line approaches a single line that touches the curve at P. That line is the tangent line at P, and its slope is 2, where $2+h$ heads, which is the derivative $f'(1)$. Move $h$ in this figure and watch the secant line come to lie on the tangent line."
+        ],
+        "demo": {
+          "id": "derivative/tangent:secant"
+        },
+        "quick": {
+          "q": "For $y=x^2$, what is the slope of the line through $\\mathrm{P}(1,\\,1)$ and $\\mathrm{Q}(1.1,\\,1.21)$?",
+          "choices": null,
+          "answer": "2.1",
+          "why": "$\\frac{1.21-1}{1.1-1}=\\frac{0.21}{0.1}=2.1$. It's the same as the value of $2+h$ with $h=0.1$."
+        }
+      },
+      {
+        "heading": "The slope of the tangent line is the derivative",
+        "paragraphs": [
+          "The slope of the tangent line at the point $(a,\\,f(a))$ on the curve $y=f(x)$ is the derivative $f'(a)$. Instead of computing with $h$ every time, you can find the derivative $f'(x)$ and then substitute $x=a$.",
+          "For example, if $f(x)=x^3-x^2-2x$, then $f'(x)=3x^2-2x-2$, so the slope of the tangent line at $x=1$ is $f'(1)=3-2-2=-1$. The slope is negative, so at this point the curve slopes down to the right."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the slope of the tangent line to the graph of $f(x)=x^3-x^2-2x$ at $x=2$?",
+          "choices": null,
+          "answer": "6",
+          "why": "Substitute $x=2$ into $f'(x)=3x^2-2x-2$: $12-4-2=6$."
+        }
+      },
+      {
+        "heading": "A point and a slope determine the tangent line's equation",
+        "paragraphs": [
+          "The tangent line is the line through the point of tangency $(a,\\,f(a))$ with slope $f'(a)$. Plugging into the point-slope form of a line, $y-y_1=m(x-x_1)$, gives $y-f(a)=f'(a)(x-a)$.",
+          "For $f(x)=x^3-x^2-2x$ at $x=1$, $f(1)=1-1-2=-2$ and $f'(1)=-1$, so $y-(-2)=-(x-1)$, which simplifies to $y=-x-1$. As this figure shows, this tangent line meets the curve again at the point $(-1,\\,0)$. A tangent line is not necessarily \"a line that meets the curve at only one point.\""
+        ],
+        "figures": [
+          {
+            "caption": "$y=x^3-x^2-2x$ and the tangent line $y=-x-1$ at the point $(1,\\,-2)$. The tangent line touches the curve at $(1,\\,-2)$ and crosses the curve at the distant point $(-1,\\,0)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  3
+                ],
+                "y": [
+                  -4,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^3 - x^2 - 2*x",
+                  "label": "y = x³ − x² − 2x",
+                  "labelAt": 2.3
+                },
+                {
+                  "y": "-x - 1",
+                  "label": "y = −x − 1",
+                  "labelAt": -1.8
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": -2,
+                  "label": "(1, −2)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "(−1, 0)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the equation of the tangent line to $y=x^3-x^2-2x$ at $x=0$?",
+          "choices": [
+            "$y=2x$",
+            "$y=-2x-2$",
+            "$y=-2x$"
+          ],
+          "answer": "$y=-2x$",
+          "why": "The point of tangency is $(0,\\,0)$ and the slope is $f'(0)=-2$, so $y-0=-2(x-0)$, that is, $y=-2x$."
+        }
+      },
+      {
+        "heading": "The line perpendicular to the tangent: the normal line",
+        "paragraphs": [
+          "The line through the point of tangency and perpendicular to the tangent line is called the normal line. The product of the slopes of two perpendicular lines is $-1$, so when $f'(a)\\neq0$, the slope of the normal line is $-\\frac{1}{f'(a)}$.",
+          "At the point $(1,\\,-2)$ on $f(x)=x^3-x^2-2x$, the tangent slope is $-1$, so the normal slope is 1, and the normal line is $y-(-2)=1\\times(x-1)$, that is, $y=x-3$. When $f'(a)=0$, the tangent line is parallel to the $x$-axis, so the normal line is the line $x=a$, parallel to the $y$-axis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the slope of the tangent line at a point is 3, what is the slope of the normal line at that point?",
+          "choices": [
+            "$-3$",
+            "$-\\frac{1}{3}$",
+            "$\\frac{1}{3}$"
+          ],
+          "answer": "$-\\frac{1}{3}$",
+          "why": "If the normal slope is $m$, then $3m=-1$, so $m=-\\frac{1}{3}$."
+        }
+      },
+      {
+        "heading": "If you don't know the point of tangency, give it a letter",
+        "paragraphs": [
+          "Let's find the tangent lines to the parabola $y=x^2$ that pass through the point $(1,\\,-3)$. This point is not on the parabola, so let the point of tangency be $(t,\\,t^2)$. Since $y'=2x$, the tangent line is $y-t^2=2t(x-t)$, that is, $y=2tx-t^2$.",
+          "It passes through $(1,\\,-3)$, so $-3=2t-t^2$, which simplifies to $t^2-2t-3=0$, $(t-3)(t+1)=0$, so $t=3,\\ -1$. There are two tangent lines: $y=6x-9$ and $y=-2x-1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Among the tangent lines to the parabola $y=x^2$, what is the $x$-coordinate of the point of tangency for the one with slope 4?",
+          "choices": null,
+          "answer": "2",
+          "why": "If the point of tangency is $(t,\\,t^2)$, the slope is $2t$, so $2t=4$ gives $t=2$ (the tangent line is $y=4x-4$)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The derivative and the slope of the tangent line",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"line that the secant line approaches\" is defined precisely as follows. The slope of the line through the point $\\mathrm{P}(a,\\,f(a))$ on the curve $y=f(x)$ and the point $\\mathrm{Q}(a+h,\\,f(a+h))$ on the curve is the average rate of change $\\frac{f(a+h)-f(a)}{h}$.",
+          "As $h\\to0$, this slope approaches the derivative $f'(a)$. So the line through P with slope $f'(a)$ is called the tangent line to the curve at P, and P is called the point of tangency."
+        ],
+        "formulas": [
+          "f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}=(\\text{slope of the tangent line at the point}\\ (a,\\,f(a)))"
+        ],
+        "after": [
+          "Common mistake: a tangent line is not \"a line that meets the curve at only one point.\" Like $y=-x-1$ earlier, it can cross the curve away from the point of tangency. Conversely, the parabola $y=x^2$ and the line $x=1$ meet at only one point, but that line is not a tangent line.",
+          "The tangent line is the line that follows the curve most closely near the point of tangency. \"Zoom in and it looks straight\" from the opening means that the more you zoom in, the less you can see any difference between the curve and the tangent line."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The equation of the tangent line",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"a point and a slope determine it\" is the following equation. The equation of the tangent line at the point $(a,\\,f(a))$ on the curve $y=f(x)$ is"
+        ],
+        "formulas": [
+          "y-f(a)=f'(a)(x-a)"
+        ],
+        "after": [
+          "The steps are: (1) compute the $y$-coordinate of the point of tangency, $f(a)$; (2) find the derivative $f'(x)$ and compute the slope $f'(a)$; (3) substitute into the equation and simplify to the form $y=mx+n$. $f(a)$ and $f'(a)$ are different things, so write them out separately to avoid mixing them up.",
+          "Common mistake: it's easy to get the constant term wrong when expanding the parentheses. If $y-2=5(x-3)$, then $y=5x-15+2=5x-13$, not $5x-1$.",
+          "Common mistake: when you set $y=mx+n$ and substitute a point, $n=y_1-mx_1$. For the point $(2,\\,1)$ and slope 4, $n=1-4\\times2=-7$, not $+7$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The equation of the normal line",
+        "fold": null,
+        "paragraphs": [
+          "The normal line from earlier is, precisely, \"the line through the point of tangency that is perpendicular to the tangent line at that point.\" When $f'(a)\\neq0$, its equation is as follows."
+        ],
+        "formulas": [
+          "y-f(a)=-\\frac{1}{f'(a)}(x-a)\\qquad(f'(a)\\neq0)"
+        ],
+        "after": [
+          "When $f'(a)=0$, the tangent line is $y=f(a)$ (parallel to the $x$-axis), and the normal line is the line $x=a$ (parallel to the $y$-axis). In this case $-\\frac{1}{f'(a)}$ can't be computed, so don't plug into the formula; write the line directly."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding a tangent line when the point of tangency is unknown",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"give the point of tangency a letter\" is a method common to tangent-line problems. If the point of tangency is $(t,\\,f(t))$, the tangent line can be written in terms of $t$ as $y-f(t)=f'(t)(x-t)$. Then turn the problem's condition into an equation in $t$ and solve it."
+        ],
+        "formulas": [
+          "\\text{Slope}\\ m:\\ \\ f'(t)=m,\\qquad \\text{Passes through}\\ (p,\\,q):\\ \\ q-f(t)=f'(t)(p-t)"
+        ],
+        "after": [
+          "The number of real solutions of the equation in $t$ is the number of points of tangency that meet the condition. For the parabola $y=x^2$, two tangent lines can be drawn from a point below the parabola; for the graph of a cubic function, from a point not on the graph, one to three tangent lines can be drawn depending on where the point is.",
+          "Common mistake: don't treat a point $(p,\\,q)$ that is not on the curve as the point of tangency and use $f'(p)$ as the slope. $f'(p)$ is the slope at the point $(p,\\,f(p))$, which is different from the slope of a tangent line through $(p,\\,q)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The condition for two curves to be tangent",
+        "fold": "advanced",
+        "paragraphs": [
+          "Giving the point of tangency a letter also works for the condition that two curves $y=f(x)$ and $y=g(x)$ are tangent to each other (share a point and have a common tangent line there). If the $x$-coordinate of the point of tangency is $t$, both the $y$-coordinates and the slopes are equal at that point, so the following two equations hold at the same time."
+        ],
+        "formulas": [
+          "f(t)=g(t),\\qquad f'(t)=g'(t)"
+        ],
+        "after": [
+          "For example, if the parabola $y=x^2+k$ is tangent to the line $y=2x$, then $t^2+k=2t$ and $2t=2$ give $t=1$ and $k=1$, and the point of tangency is $(1,\\,2)$. This agrees with $k=1$, the condition that the discriminant of the quadratic equation $x^2+k=2x$ is 0.",
+          "The discriminant only works for quadratic equations, but this method also works for functions of degree 3 or higher. For example, $y=x^3$ and $y=3x-2$ are tangent at $t=1$, which satisfies both $t^3=3t-2$ and $3t^2=3$ ($t=-1$ does not satisfy the first equation)."
+        ]
+      },
+      {
+        "heading": "Estimating nearby values with the tangent line",
+        "fold": "advanced",
+        "paragraphs": [
+          "Putting \"zoom in and it looks like a line\" from the opening into a formula: near $x=a$, $f(x)$ can be approximated by the tangent line's equation. With $x=a+h$, the following approximation holds when $h$ is small."
+        ],
+        "formulas": [
+          "f(a+h)\\approx f(a)+f'(a)h"
+        ],
+        "after": [
+          "For example, with $f(x)=x^3$, $a=1$, and $h=0.01$, since $f(1)=1$ and $f'(1)=3$, we get $1.01^3\\approx1+3\\times0.01=1.03$. The exact value is $1.030301$, and the error, $0.000301$, is about the size of $h^2=0.0001$.",
+          "That the error becomes much smaller than $h$ (it still approaches 0 even after dividing by $h$) is the reason this line is the \"tangent\" line. This is treated in detail in Math III and at university as linear approximation and Taylor expansion."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the equation of the tangent line to the curve $y=2x^3-x^2+3$ at $x=-1$.",
+        "steps": [
+          "The $y$-coordinate of the point of tangency: $f(-1)=-2-1+3=0$, so the point of tangency is $(-1,\\,0)$.",
+          "The derivative is $f'(x)=6x^2-2x$, and the slope is $f'(-1)=6+2=8$.",
+          "Simplifying $y-0=8\\{x-(-1)\\}$ gives $y=8x+8$."
+        ],
+        "answer": "$y=8x+8$"
+      },
+      {
+        "prompt": "Find the equations of the tangent line and the normal line to the curve $y=x^3+x^2-5x$ at $x=1$.",
+        "steps": [
+          "$f(1)=1+1-5=-3$, so the point of tangency is $(1,\\,-3)$.",
+          "$f'(x)=3x^2+2x-5$, and the slope is $f'(1)=3+2-5=0$.",
+          "The tangent line is $y-(-3)=0\\times(x-1)$, so $y=-3$ (parallel to the $x$-axis).",
+          "Since $f'(1)=0$, the normal line is parallel to the $y$-axis: it is $x=1$, through the point of tangency."
+        ],
+        "answer": "The tangent slope is $0$; the tangent line is $y=-3$ and the normal line is $x=1$."
+      },
+      {
+        "prompt": "Find the equations of the tangent lines to the curve $y=x^2-2x$ that pass through the point $(2,\\,-1)$.",
+        "steps": [
+          "$f(2)=0\\neq-1$, so the point $(2,\\,-1)$ is not on the curve. Let the point of tangency be $(t,\\,t^2-2t)$.",
+          "Since $f'(x)=2x-2$, the tangent line is $y-(t^2-2t)=(2t-2)(x-t)$, which simplifies to $y=(2t-2)x-t^2$.",
+          "It passes through $(2,\\,-1)$, so $-1=2(2t-2)-t^2$, which simplifies to $t^2-4t+3=0$, $(t-1)(t-3)=0$, so $t=1,\\ 3$.",
+          "When $t=1$ the line is $y=-1$; when $t=3$ it is $y=4x-9$."
+        ],
+        "answer": "Two lines: $y=-1$ and $y=4x-9$.",
+        "figure": {
+          "caption": "$y=x^2-2x$ and the two tangent lines through the point $(2,\\,-1)$. The points of tangency are $(1,\\,-1)$ and $(3,\\,3)$.",
+          "graph": {
+            "view": {
+              "x": [
+                -1,
+                4.5
+              ],
+              "y": [
+                -2.5,
+                6
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^2 - 2*x",
+                "label": "y = x² − 2x",
+                "labelAt": -0.6
+              },
+              {
+                "y": "-1",
+                "label": "y = −1",
+                "labelAt": 3.8
+              },
+              {
+                "y": "4*x - 9",
+                "label": "y = 4x − 9",
+                "labelAt": 3.6
+              }
+            ],
+            "points": [
+              {
+                "x": 2,
+                "y": -1,
+                "label": "(2, −1)",
+                "on": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "x": 1,
+                "y": -1,
+                "label": "(1, −1)",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 3,
+                "y": 3,
+                "label": "(3, 3)",
+                "on": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "The slope of the tangent line at the point $(a,\\,f(a))$ on the curve $y=f(x)$ is the derivative $f'(a)$: where the secant slope $\\frac{f(a+h)-f(a)}{h}$ heads as $h\\to0$.",
+      "The tangent line is $y-f(a)=f'(a)(x-a)$; the normal line is $y-f(a)=-\\frac{1}{f'(a)}(x-a)$ if $f'(a)\\neq0$, and $x=a$ if $f'(a)=0$.",
+      "If you don't know the point of tangency, let it be $(t,\\,f(t))$, turn the conditions on the slope or a point the line passes through into an equation in $t$, and solve."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/extrema": {
+    "hook": {
+      "title": "An open box made from cardboard. How should you cut it to get the biggest volume?",
+      "lead": [
+        "From the four corners of a square piece of cardboard 12 cm on a side, cut out squares of the same size, then fold up the sides to make an open box with no lid. If the squares you cut are too small, the box is shallow; if they are too big, the bottom is narrow. How many cm should you cut to make the volume as large as possible?",
+        "Written as a formula, the volume is a cubic function, and unlike a quadratic function you can't find its maximum by completing the square. This is where the derivative comes in handy. In this lesson you'll use the sign of the derivative to see where a function increases and decreases, find local maxima and minima from a sign chart, and go on to maximum and minimum values when the range is restricted."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The sign of the slope tells you increasing or decreasing",
+        "paragraphs": [
+          "Where the slope of the tangent line to the graph is positive, $y$ increases as $x$ increases; where it is negative, $y$ decreases. The derivative $f'(x)$ is the slope of the tangent line, so $f(x)$ is increasing on intervals where $f'(x)>0$ and decreasing on intervals where $f'(x)<0$.",
+          "For $f(x)=x^3-9x^2+24x-15$, $f'(x)=3x^2-18x+24=3(x-2)(x-4)$. $f'(x)>0$ for $x<2$ and $x>4$, and $f'(x)<0$ for $2<x<4$, so the function goes increasing → decreasing → increasing. Move the point in this figure and compare the sign of the tangent's slope with the uphill and downhill stretches of the graph."
+        ],
+        "demo": {
+          "id": "derivative/extrema:slope-sign"
+        },
+        "quick": {
+          "q": "If $f'(x)=3(x-2)(x-4)$, what is $f(x)$ doing near $x=3$?",
+          "choices": [
+            "Decreasing",
+            "Increasing"
+          ],
+          "answer": "Decreasing",
+          "why": "$f'(3)=3\\times1\\times(-1)=-3<0$, so $f(x)$ is decreasing near $x=3$."
+        }
+      },
+      {
+        "heading": "Hilltops and valley floors: local maxima and minima",
+        "paragraphs": [
+          "At $x=2$, where the function switches from increasing to decreasing, the graph is at a hilltop, and around there $f(2)=5$ is the largest value. We say the function has a local maximum at $x=2$, and 5 is called the local maximum value. At $x=4$, where it switches from decreasing to increasing, there is a valley floor, and $f(4)=1$ is called the local minimum value. Local maximum and minimum values together are called local extreme values (local extrema).",
+          "A local maximum value is only the largest value \"around that point.\" The function in this figure has $f(6)=21$ at $x=6$, which is larger than the local maximum value 5."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^3-9x^2+24x-15$. It has a local maximum value of 5 at $x=2$ and a local minimum value of 1 at $x=4$, but at $x=6$ its value is 21, larger than the local maximum value.",
+            "graph": {
+              "view": {
+                "x": [
+                  0.5,
+                  6.5
+                ],
+                "y": [
+                  -3,
+                  23
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^3 - 9*x^2 + 24*x - 15",
+                  "label": "y = x³ − 9x² + 24x − 15",
+                  "labelAt": 5.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 5,
+                  "label": "Local max (2, 5)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 1,
+                  "label": "Local min (4, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 6,
+                  "y": 21,
+                  "label": "(6, 21)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is a local maximum value the same as the maximum value of the whole function?",
+          "choices": [
+            "Always the same",
+            "Not necessarily the same"
+          ],
+          "answer": "Not necessarily the same",
+          "why": "A local maximum value is the largest only around that point. The function above has $f(6)=21$, larger than the local maximum value 5, and in fact the values grow without bound as $x$ gets larger."
+        }
+      },
+      {
+        "heading": "Summarize it in a sign chart",
+        "paragraphs": [
+          "A table that shows the sign of $f'(x)$ and whether $f(x)$ increases or decreases is called a sign chart (table of increase and decrease). List the values of $x$ where $f'(x)=0$, and for each interval between them, fill in the sign of $f'(x)$ ($+$ or $-$) and whether $f(x)$ is increasing ($\\nearrow$) or decreasing ($\\searrow$).",
+          "For the function above, you get $\\begin{array}{c|ccccc}x&\\cdots&2&\\cdots&4&\\cdots\\\\ \\hline f'(x)&+&0&-&0&+\\\\ f(x)&\\nearrow&5&\\searrow&1&\\nearrow\\end{array}$, and you can read off a local maximum value of 5 at $x=2$ and a local minimum value of 1 at $x=4$.",
+          "You can check the signs by picking one number from each interval and substituting it into $f'(x)$: $f'(1)=9>0$, $f'(3)=-3<0$, $f'(5)=9>0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $f'(x)=-3(x-1)(x-4)$, what is the sign of $f'(x)$ for $x<1$?",
+          "choices": [
+            "$-$",
+            "$+$"
+          ],
+          "answer": "$-$",
+          "why": "For $x<1$, both $(x-1)$ and $(x-4)$ are negative, so their product is positive. That is multiplied by $-3$, so $f'(x)$ is negative."
+        }
+      },
+      {
+        "heading": "Even if $f'(a)=0$, it isn't necessarily an extremum",
+        "paragraphs": [
+          "For $f(x)=x^3$, $f'(x)=3x^2$, and $f'(0)=0$. But $f'(x)>0$ on both sides of $x=0$, so the graph keeps increasing, and $x=0$ is neither a hilltop nor a valley floor.",
+          "Whether it is an extremum depends on whether the sign changes around the point where $f'(x)=0$: from $+$ to $-$ (local maximum) or from $-$ to $+$ (local minimum). $f'(x)=0$ is the condition for finding candidates for extrema."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the extrema of $f(x)=x^3+3x$?",
+          "choices": [
+            "A local minimum at $x=0$",
+            "There are no extrema",
+            "A local maximum at $x=-1$"
+          ],
+          "answer": "There are no extrema",
+          "why": "$f'(x)=3x^2+3$ is always positive, so $f(x)$ keeps increasing and has no extrema."
+        }
+      },
+      {
+        "heading": "If the interval is fixed, compare the endpoints too",
+        "paragraphs": [
+          "Consider the maximum and minimum values when $x$ is restricted to $3\\le x\\le6$. Comparing the extreme value inside the interval, $f(4)=1$, with the values at the endpoints, $f(3)=3$ and $f(6)=21$, the maximum value is 21 at $x=6$ and the minimum value is 1 at $x=4$.",
+          "So the candidates for the maximum and minimum values are \"the extreme values inside the interval\" and \"the values at the endpoints.\" Endpoint values can only be compared on one side, so they aren't called extreme values, but they can be the maximum or minimum value."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f(x)=x^3-9x^2+24x-15$ on the interval $0\\le x\\le3$, what is the minimum value?",
+          "choices": null,
+          "answer": "-15",
+          "why": "The candidates are the endpoint values $f(0)=-15$ and $f(3)=3$ and the local maximum value inside the interval, $f(2)=5$. The smallest is $-15$, at $x=0$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Increasing, decreasing, and the sign of the derivative",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the sign of the slope tells you increasing or decreasing\" means, precisely, the following. If $f'(x)>0$ everywhere on an interval, $f(x)$ is increasing on that interval; if $f'(x)<0$ everywhere, it is decreasing. If $f'(x)=0$ everywhere, $f(x)$ is constant on that interval."
+        ],
+        "formulas": [
+          "f'(x)>0\\ \\text{everywhere on an interval}\\ \\Longrightarrow\\ f(x)\\ \\text{is increasing on that interval}",
+          "f'(x)<0\\ \\text{everywhere on an interval}\\ \\Longrightarrow\\ f(x)\\ \\text{is decreasing on that interval}"
+        ],
+        "after": [
+          "Here \"increasing\" means that $f(x_1)<f(x_2)$ for any $x_1<x_2$ in the interval. Even when the interval contains isolated points where $f'(x)=0$ and $f'(x)>0$ elsewhere, as with $f(x)=x^3$, the function is increasing.",
+          "Going further: proving this fact uses the mean value theorem (there is a $c$ between $a$ and $b$ with $f(b)-f(a)=f'(c)(b-a)$). It is covered in Math III."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definitions of local maximum and local minimum",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the largest value around that point\" is defined precisely as follows. If, on some sufficiently small interval containing $x=a$ in its interior, $f(x)<f(a)$ whenever $x\\neq a$, we say $f(x)$ has a local maximum at $x=a$, and call $f(a)$ the local maximum value. With the inequality reversed, $f(x)>f(a)$, we say it has a local minimum, and call $f(a)$ the local minimum value."
+        ],
+        "formulas": [
+          "x\\ \\text{near}\\ a,\\ x\\neq a\\ \\Longrightarrow\\ f(x)<f(a)\\quad\\text{then}\\ f(a)\\ \\text{is a local maximum value}",
+          "x\\ \\text{near}\\ a,\\ x\\neq a\\ \\Longrightarrow\\ f(x)>f(a)\\quad\\text{then}\\ f(a)\\ \\text{is a local minimum value}"
+        ],
+        "after": [
+          "An extreme value is a local maximum or minimum, looking only at the surroundings, and is different from the maximum or minimum value of the whole function.",
+          "Common mistake: an extreme value is a value of $f(x)$. Just because $f'(4)=0$ doesn't mean the local minimum value is 0; the local minimum value is what you get by substituting into the original function, $f(4)=64-144+96-15=1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for an extremum",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"$f'(a)=0$ is the condition for finding candidates\" can be summed up in the following two statements. Assume $f(x)$ is differentiable everywhere (a polynomial function, for example)."
+        ],
+        "formulas": [
+          "f(x)\\ \\text{has an extremum at}\\ x=a\\ \\Longrightarrow\\ f'(a)=0",
+          "f'(a)=0\\ \\text{and the sign of}\\ f'(x)\\ \\text{around}\\ x=a\\ \\text{goes}\\ +\\to-\\ \\text{: local max;}\\ -\\to+\\ \\text{: local min}"
+        ],
+        "after": [
+          "The converse of the first statement is false. $f(x)=x^3$ has $f'(0)=0$, but has no extremum at $x=0$.",
+          "Derivation: if there is a local maximum at $x=a$, then near $a$, $f(a+h)-f(a)<0$ ($h\\neq0$). If $h>0$, then $\\frac{f(a+h)-f(a)}{h}<0$, and if $h<0$, it is $>0$; so $f'(a)$, where it heads as $h\\to0$, is both at most 0 and at least 0, and $f'(a)=0$. The same goes for a local minimum.",
+          "Going further: $f(x)=|x|$ has a local minimum value of 0 at $x=0$, but it is not differentiable at $x=0$ (the slopes on the left and right split into $-1$ and $1$), so $f'(0)=0$ does not hold. Math II deals with polynomial functions, which are differentiable everywhere."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to make a sign chart",
+        "fold": null,
+        "paragraphs": [
+          "The sign chart above is made by these steps. (1) Find $f'(x)$ and factor it. (2) Solve $f'(x)=0$. (3) Check the sign of $f'(x)$ on each interval divided by those solutions. (4) Write increasing or decreasing from the signs, and compute $f(x)$ at the points where the sign changes."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccc}x&\\cdots&2&\\cdots&4&\\cdots\\\\ \\hline f'(x)&+&0&-&0&+\\\\ f(x)&\\nearrow&\\text{local max}\\ 5&\\searrow&\\text{local min}\\ 1&\\nearrow\\end{array}"
+        ],
+        "after": [
+          "Looking at whether each factor is positive or negative in the factored form tells you the sign quickly. For $3(x-2)(x-4)$: when $x>4$ every factor is positive; when $2<x<4$ only $(x-4)$ is negative; when $x<2$ two factors are negative, and the product is positive.",
+          "For a cubic function with a negative leading coefficient, the pattern is reversed (decreasing → increasing → decreasing): the local minimum comes first and the local maximum after.",
+          "Common mistake: check the signs in your factoring by expanding. $x^2-x-6=(x-3)(x+2)$, not $(x+3)(x-2)$ (expanding that gives a coefficient of $+1$ for $x$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When a cubic function has extrema",
+        "fold": null,
+        "paragraphs": [
+          "Some cubic functions have no extrema, like $x^3+3x$ earlier. The derivative of $f(x)=ax^3+bx^2+cx+d$ ($a\\neq0$) is the quadratic function $f'(x)=3ax^2+2bx+c$, and $f(x)$ has extrema exactly when $f'(x)=0$ has two distinct real solutions and the sign changes around them."
+        ],
+        "formulas": [
+          "f(x)=ax^3+bx^2+cx+d\\ \\text{has extrema}\\iff \\frac{D}{4}=b^2-3ac>0"
+        ],
+        "after": [
+          "If $\\frac{D}{4}=0$, then $f'(x)=0$ has a double root, the sign of $f'(x)$ doesn't change (if $a>0$ it stays at least 0), and $f(x)$ keeps increasing. If $\\frac{D}{4}<0$, the sign of $f'(x)$ is always the same, and again there are no extrema.",
+          "For example, $x^3+3x$ has $a=1,\\ b=0,\\ c=3$, so $\\frac{D}{4}=0-9<0$, and there are no extrema. $x^3-9x^2+24x-15$ has $\\frac{D}{4}=81-72=9>0$, so it has two extrema."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Maximum and minimum values on an interval",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"compare the endpoints too\" is, precisely, as follows. When $f(x)$ is a polynomial function, the maximum and minimum values on $a\\le x\\le b$ always exist, and they are found among the extreme values inside the interval and the endpoint values $f(a)$ and $f(b)$."
+        ],
+        "formulas": [
+          "\\text{Candidates for max and min}:\\quad f(a),\\quad f(b),\\quad \\text{extreme values in}\\ a<x<b"
+        ],
+        "after": [
+          "Common mistake: don't forget to compare the endpoint values. On $3\\le x\\le6$ earlier, the maximum value was not an extreme value but the endpoint value $f(6)=21$.",
+          "On an interval that doesn't include its endpoints (for example, $0<x<6$), the endpoint values can't be taken, so there may be no maximum or minimum value.",
+          "In word problems, read the possible range of $x$ (the domain) from the problem, and make the sign chart on that range. The box problem from the opening is of this type."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the extreme values of $f(x)=-x^3+3x+2$.",
+        "steps": [
+          "$f'(x)=-3x^2+3=-3(x+1)(x-1)$.",
+          "Solving $f'(x)=0$ gives $x=-1,\\ 1$.",
+          "$f'(x)<0$ for $x<-1$, $f'(x)>0$ for $-1<x<1$, and $f'(x)<0$ for $x>1$, so it goes decreasing → increasing → decreasing.",
+          "At $x=-1$, the local minimum value is $f(-1)=1-3+2=0$; at $x=1$, the local maximum value is $f(1)=-1+3+2=4$."
+        ],
+        "answer": "Local maximum value $4$ at $x=1$; local minimum value $0$ at $x=-1$."
+      },
+      {
+        "prompt": "Find the extreme values of $f(x)=x^4-2x^2$.",
+        "steps": [
+          "$f'(x)=4x^3-4x=4x(x+1)(x-1)$, and solving $f'(x)=0$ gives $x=-1,\\ 0,\\ 1$.",
+          "The sign is $-$ for $x<-1$, $+$ for $-1<x<0$, $-$ for $0<x<1$, and $+$ for $x>1$.",
+          "At $x=\\pm1$, the local minimum value is $f(\\pm1)=1-2=-1$; at $x=0$, the local maximum value is $f(0)=0$."
+        ],
+        "answer": "Local maximum value $0$ at $x=0$; local minimum value $-1$ at $x=\\pm1$.",
+        "figure": {
+          "caption": "The graph of $y=x^4-2x^2$. It is W-shaped, with a local maximum value of 0 at $x=0$ and a local minimum value of $-1$ at $x=-1$ and $x=1$.",
+          "graph": {
+            "view": {
+              "x": [
+                -2,
+                2
+              ],
+              "y": [
+                -1.5,
+                2.5
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^4 - 2*x^2"
+              }
+            ],
+            "points": [
+              {
+                "x": -1,
+                "y": -1,
+                "label": "(−1, −1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "label": "(0, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1,
+                "y": -1,
+                "label": "(1, −1)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "From the four corners of a square piece of cardboard 12 cm on a side, cut out squares $x$ cm on a side, and make an open box with no lid. Find the $x$ that makes the volume as large as possible, and the volume at that time.",
+        "steps": [
+          "The base is a square $12-2x$ cm on a side and the height is $x$ cm, so the volume is $V=x(12-2x)^2=4x^3-48x^2+144x$ (cm³). Side lengths are positive, so $0<x<6$.",
+          "$V'=12x^2-96x+144=12(x-2)(x-6)$. On $0<x<6$, the only place where $V'=0$ is $x=2$.",
+          "$V'>0$ for $0<x<2$ and $V'<0$ for $2<x<6$, so $V$ has a local maximum at $x=2$, and this is the maximum on $0<x<6$.",
+          "The maximum volume is $V=2\\times(12-4)^2=2\\times64=128$ cm³."
+        ],
+        "answer": "When $x=2$, the volume is at its maximum, $128$ cm³."
+      }
+    ],
+    "summary": [
+      "If $f'(x)>0$ everywhere on an interval, $f(x)$ is increasing; if $f'(x)<0$, it is decreasing. If the sign goes $+\\to-$ around a point where $f'(x)=0$, it is a local maximum; if $-\\to+$, a local minimum; if the sign doesn't change, it is not an extremum.",
+      "To find extreme values, solve $f'(x)=0$, check the signs with a sign chart, and substitute into the original $f(x)$. A cubic function has extrema only when $f'(x)=0$ has two distinct real solutions.",
+      "When the interval is fixed, find the maximum and minimum values by comparing the extreme values inside the interval with the values at the endpoints."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/transcendental": {
+    "hook": {
+      "title": "Is there a function that keeps its shape when you differentiate it?",
+      "lead": [
+        "Differentiate $x^3$ and you get $3x^2$; differentiate again and you get $6x$. A polynomial changes shape each time you differentiate it, and eventually becomes 0. But there is a function that stays itself no matter how many times you differentiate it: the exponential function $e^x$, whose base is the number $e=2.718\\ldots$. And $\\sin x$ returns to the original $\\sin x$ after you differentiate it four times.",
+        "In this lesson you'll derive the derivatives of the trigonometric functions $\\sin x$ and $\\cos x$, the exponential function $e^x$, and the logarithmic function $\\log x$ ($\\log$ is the natural logarithm, also written $\\ln$) from the formulas you learned for limits of functions. You'll also learn how to differentiate products of these functions."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Trace the slope of $\\sin x$ and you get $\\cos x$",
+        "paragraphs": [
+          "Let's read off the slope of the tangent line along the graph of $y=\\sin x$ ($x$ in radians). At $x=0$ it climbs with slope 1, at the hilltop $x=\\frac{\\pi}{2}$ the slope is 0, and at $x=\\pi$ it descends with slope $-1$.",
+          "If you plot the slopes on the vertical axis, you get $1,\\ 0,\\ -1,\\ 0,\\ 1$, which makes exactly the graph of $\\cos x$. Move the point in this figure to collect the slope points, and check that they form the shape of $\\cos x$."
+        ],
+        "demo": {
+          "id": "derivative/transcendental:slope-trace"
+        },
+        "quick": {
+          "q": "What is the slope of the tangent line to $y=\\sin x$ at $x=\\frac{\\pi}{3}$?",
+          "choices": null,
+          "answer": "0.5",
+          "why": "The slope is the value of $\\cos x$, so it is $\\cos\\frac{\\pi}{3}=\\frac{1}{2}=0.5$."
+        }
+      },
+      {
+        "heading": "Why do we get $\\cos x$?",
+        "paragraphs": [
+          "Using the addition formula, rewrite $\\sin(x+h)-\\sin x=\\sin x(\\cos h-1)+\\cos x\\sin h$, and divide by $h$. As $h\\to0$, $\\frac{\\sin h}{h}\\to1$ and $\\frac{\\cos h-1}{h}\\to0$, so $\\frac{\\sin(x+h)-\\sin x}{h}$ approaches $\\sin x\\times0+\\cos x\\times1=\\cos x$.",
+          "Computing $\\cos x$ the same way, a negative sign appears along the way, and you get $(\\cos x)'=-\\sin x$. $\\frac{\\sin h}{h}\\to1$ is a formula for angles measured in radians, so these two formulas also hold in radians."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $y=4\\cos x$?",
+          "choices": [
+            "$4\\sin x$",
+            "$-4\\sin x$",
+            "$-4\\cos x$"
+          ],
+          "answer": "$-4\\sin x$",
+          "why": "The coefficient 4 stays, and $(\\cos x)'=-\\sin x$, so it is $4\\times(-\\sin x)=-4\\sin x$."
+        }
+      },
+      {
+        "heading": "$e^x$, which doesn't change when differentiated",
+        "paragraphs": [
+          "Since $e^{x+h}-e^x=e^x(e^h-1)$, we have $\\frac{e^{x+h}-e^x}{h}=e^x\\cdot\\frac{e^h-1}{h}$. From $\\frac{e^h-1}{h}\\to1$, which you learned for limits of functions, $(e^x)'=e^x$.",
+          "This doesn't work unless the base is $e$. For example, for $2^x$, $\\frac{2^h-1}{h}$ approaches about 0.693, so $(2^x)'$ is about 0.693 times $2^x$. You could say $e$ is the base for which the slope at $x=0$ is exactly 1.",
+          "As this figure shows, the tangent line to the graph of $y=e^x$ at the point $(0,\\,1)$ is the line $y=x+1$, with slope 1. At every point on the graph, the slope of the tangent line equals the height at that point, $e^x$."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=e^x$ (solid) and the tangent line $y=x+1$ at the point $(0,\\,1)$ (dashed). At the point $(1,\\,e)$ the height is $e$, and the slope of the tangent line is also $e$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  2.2
+                ],
+                "y": [
+                  -1,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "exp(x)"
+                },
+                {
+                  "y": "x + 1",
+                  "label": "y = x + 1",
+                  "labelAt": -2.4,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 2.718281828459045,
+                  "label": "(1, e)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $y=3e^x+x^2$?",
+          "choices": [
+            "$3e^x+2x$",
+            "$3xe^{x-1}+2x$",
+            "$e^x+2x$"
+          ],
+          "answer": "$3e^x+2x$",
+          "why": "Since $(e^x)'=e^x$, $3e^x$ stays as it is, and $x^2$ becomes $2x$, giving $3e^x+2x$."
+        }
+      },
+      {
+        "heading": "The derivative of $\\log x$ is $\\frac{1}{x}$",
+        "paragraphs": [
+          "In this lesson, the natural logarithm (the logarithm with base $e$) is written $\\log x$ (it is also written $\\ln x$; they're the same thing). The argument of a logarithm is positive, so we consider $x>0$.",
+          "$\\frac{\\log(x+h)-\\log x}{h}=\\frac{1}{h}\\log\\left(1+\\frac{h}{x}\\right)$, and setting $t=\\frac{h}{x}$ gives $\\frac{1}{x}\\cdot\\frac{\\log(1+t)}{t}$. As $h\\to0$, $t\\to0$ and $\\frac{\\log(1+t)}{t}\\to1$, so $(\\log x)'=\\frac{1}{x}$.",
+          "As this figure shows, the graph of $y=\\log x$ gets less steep the farther right you go: at $x=1$ the slope is 1, and at $x=4$ the slope is $\\frac{1}{4}$. This fits with the slope being $\\frac{1}{x}$, which gets smaller as $x$ gets larger."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\log x$ (solid) and the tangent line $y=x-1$ at the point $(1,\\,0)$ (dashed). The larger $x$ gets, the smaller the graph's slope $\\frac{1}{x}$ becomes.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  6
+                ],
+                "y": [
+                  -3,
+                  2.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "ln(x)"
+                },
+                {
+                  "y": "x - 1",
+                  "label": "y = x − 1",
+                  "labelAt": 3.2,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the derivative of $y=5\\log x$ at $x=2$?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "$y'=\\frac{5}{x}$, so at $x=2$ it is $\\frac{5}{2}=2.5$."
+        }
+      },
+      {
+        "heading": "For a product, differentiate one factor at a time and add",
+        "paragraphs": [
+          "To differentiate a product of two functions $f(x)g(x)$, add two pieces: \"differentiate only $f$, leave $g$ as it is\" and \"leave $f$ as it is, differentiate only $g$.\" $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$, and this is called the product rule.",
+          "For example, for $e^x\\sin x$, you get $(e^x)'\\sin x+e^x(\\sin x)'=e^x\\sin x+e^x\\cos x=e^x(\\sin x+\\cos x)$. We derive why this rule holds in the precise layer, and how to use it in detail is covered in the topic \"Differentiating composite functions, products, and quotients.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $y=e^x\\cos x$?",
+          "choices": [
+            "$-e^x\\sin x$",
+            "$e^x(\\cos x+\\sin x)$",
+            "$e^x(\\cos x-\\sin x)$"
+          ],
+          "answer": "$e^x(\\cos x-\\sin x)$",
+          "why": "$(e^x)'\\cos x+e^x(\\cos x)'=e^x\\cos x-e^x\\sin x=e^x(\\cos x-\\sin x)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The four limits used in the derivations",
+        "fold": null,
+        "paragraphs": [
+          "The derivations above used the following four limits from limits of functions. Angles are in radians, and logarithms are natural logarithms."
+        ],
+        "formulas": [
+          "\\lim_{h\\to0}\\frac{\\sin h}{h}=1,\\qquad \\lim_{h\\to0}\\frac{\\cos h-1}{h}=0",
+          "\\lim_{h\\to0}\\frac{e^h-1}{h}=1,\\qquad \\lim_{h\\to0}\\frac{\\log(1+h)}{h}=1"
+        ],
+        "after": [
+          "Derivation: $\\frac{\\cos h-1}{h}=\\frac{(\\cos h-1)(\\cos h+1)}{h(\\cos h+1)}=-\\frac{\\sin h}{h}\\cdot\\frac{\\sin h}{\\cos h+1}$, which approaches $-1\\times\\frac{0}{2}=0$ as $h\\to0$.",
+          "The base of the natural logarithm, $e$, is the number $2.71828\\ldots$ determined by $\\lim_{h\\to0}(1+h)^{\\frac{1}{h}}=e$. Taking $e$ as the base makes the limits of $\\frac{e^h-1}{h}$ and $\\frac{\\log(1+h)}{h}$ exactly 1, which keeps the differentiation formulas simple."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivatives of trigonometric functions",
+        "fold": null,
+        "paragraphs": [
+          "The derivatives of $\\sin x$ and $\\cos x$ above are the following formulas. The formula for $\\tan x$ can be derived by applying the quotient rule (covered in the topic \"Differentiating composite functions, products, and quotients\") to $\\tan x=\\frac{\\sin x}{\\cos x}$."
+        ],
+        "formulas": [
+          "(\\sin x)'=\\cos x,\\qquad (\\cos x)'=-\\sin x",
+          "(\\tan x)'=\\frac{1}{\\cos^2x}\\qquad(\\cos x\\neq0)"
+        ],
+        "after": [
+          "Derivation: $\\frac{\\cos(x+h)-\\cos x}{h}=\\cos x\\cdot\\frac{\\cos h-1}{h}-\\sin x\\cdot\\frac{\\sin h}{h}$, which becomes $\\cos x\\times0-\\sin x\\times1=-\\sin x$ as $h\\to0$. For $\\tan x$, $\\frac{(\\sin x)'\\cos x-\\sin x(\\cos x)'}{\\cos^2x}=\\frac{\\cos^2x+\\sin^2x}{\\cos^2x}=\\frac{1}{\\cos^2x}$.",
+          "$\\sin x\\to\\cos x\\to-\\sin x\\to-\\cos x\\to\\sin x$: after four differentiations, you're back where you started.",
+          "Common mistake: watch out for the negative sign in the derivative of $\\cos x$. The derivative of $-5\\cos x$ is $-5\\times(-\\sin x)=5\\sin x$, not $-5\\sin x$.",
+          "Going further: if angles are measured in degrees, $x^\\circ$ is $\\frac{\\pi}{180}x$ radians, so by the chain rule $\\frac{d}{dx}\\sin x^\\circ=\\frac{\\pi}{180}\\cos x^\\circ$, with an extra coefficient $\\frac{\\pi}{180}=0.01745\\ldots$. We measure angles in radians whenever we use derivatives because the formulas are then simplest."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivatives of exponential functions",
+        "fold": null,
+        "paragraphs": [
+          "$e^x$ from earlier is the case $a=e$ of the second formula below. $a$ is a constant with $a>0$ and $a\\neq1$, and $\\log a$ is the natural logarithm."
+        ],
+        "formulas": [
+          "(e^x)'=e^x",
+          "(a^x)'=a^x\\log a"
+        ],
+        "after": [
+          "Derivation: $\\frac{a^{x+h}-a^x}{h}=a^x\\cdot\\frac{a^h-1}{h}$. Since $a^h=e^{h\\log a}$, setting $k=\\log a$ ($k\\neq0$ because $a\\neq1$) gives $\\frac{a^h-1}{h}=k\\cdot\\frac{e^{kh}-1}{kh}\\to k\\times1=\\log a$. If $a=2$, then $\\log2=0.693\\ldots$, matching the value above.",
+          "Common mistake: $(x^n)'=nx^{n-1}$ is the formula for when the base is $x$ and the exponent is a constant. In $e^x$, the $x$ is in the exponent, so don't write $(e^x)'$ as $xe^{x-1}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivatives of logarithmic functions",
+        "fold": null,
+        "paragraphs": [
+          "The derivative of $\\log x$ above is the first formula below. For $\\log_a x$ ($a>0$, $a\\neq1$), use the change-of-base formula to rewrite it as $\\frac{\\log x}{\\log a}$ in natural logarithms, then differentiate."
+        ],
+        "formulas": [
+          "(\\log x)'=\\frac{1}{x}\\qquad(x>0)",
+          "(\\log_a x)'=\\frac{1}{x\\log a}\\qquad(x>0)",
+          "(\\log|x|)'=\\frac{1}{x}\\qquad(x\\neq0)"
+        ],
+        "after": [
+          "The third formula comes from differentiating $\\log|x|=\\log(-x)$ for $x<0$ with the chain rule: $\\frac{1}{-x}\\times(-1)=\\frac{1}{x}$ (covered in the topic \"Differentiating composite functions, products, and quotients\").",
+          "Common mistake: a coefficient is simply multiplied as it is. The derivative of $4\\log x$ is $\\frac{4}{x}$, not $4x$.",
+          "Common mistake: $\\log x$ is not defined for $x\\le0$. When you use $(\\log x)'=\\frac{1}{x}$, check that the point you're considering is in $x>0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The product rule",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"differentiate one factor at a time and add\" is the following formula. $f(x)$ and $g(x)$ are both differentiable functions."
+        ],
+        "formulas": [
+          "\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)"
+        ],
+        "after": [
+          "Common mistake: the derivative of a product is not the product of the derivatives. $(x\\cdot x)'=(x^2)'=2x$, but $(x)'\\times(x)'=1$.",
+          "The derivation, and how to use it together with the quotient and chain rules, are covered in the topic \"Differentiating composite functions, products, and quotients.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Differentiating repeatedly: the second derivative",
+        "fold": null,
+        "paragraphs": [
+          "\"Doesn't change however many times you differentiate\" and \"back to the start after four times\" from the opening are about differentiating a derivative again. Differentiating $f'(x)$ once more gives the second derivative, written $f''(x)$, $y''$, or $\\frac{d^2y}{dx^2}$. Differentiating $n$ times gives the $n$th derivative, written $f^{(n)}(x)$."
+        ],
+        "formulas": [
+          "(e^x)''=e^x,\\qquad (\\sin x)''=-\\sin x,\\qquad (\\cos x)''=-\\cos x",
+          "(\\log x)''=\\left(\\frac{1}{x}\\right)'=-\\frac{1}{x^2}\\qquad(x>0)"
+        ],
+        "after": [
+          "$\\left(\\frac{1}{x}\\right)'=-\\frac{1}{x^2}$ is what you get by applying $(x^n)'=nx^{n-1}$ with $n=-1$ to $\\frac{1}{x}=x^{-1}$. That this formula also holds for negative exponents is checked in the topic \"Differentiating composite functions, products, and quotients.\"",
+          "$y=e^x$ satisfies $y'=y$, and $y=\\sin x$ and $y=\\cos x$ satisfy $y''=-y$. An equation like these that involves derivatives is called a differential equation. $y'=y$ describes change where \"the rate of growth is proportional to the current amount\" (a model for how a population or the interest on savings grows), and $y''=-y$ describes the oscillation of a spring."
+        ]
+      },
+      {
+        "heading": "Tangent lines and the inequality $e^x\\ge1+x$",
+        "fold": "advanced",
+        "paragraphs": [
+          "The tangent line $y=x+1$ that we saw in the figure of $y=e^x$ in the first part lies below the graph of $y=e^x$. This shows that $e^x\\ge1+x$ holds for every real number $x$ (with equality only when $x=0$)."
+        ],
+        "formulas": [
+          "e^x\\ge1+x,\\qquad \\log x\\le x-1\\quad(x>0)"
+        ],
+        "after": [
+          "Derivation: let $g(x)=e^x-1-x$. Then $g'(x)=e^x-1$, so $g'(x)<0$ for $x<0$ and $g'(x)>0$ for $x>0$. $g$ takes its minimum value $g(0)=0$ at $x=0$, so $g(x)\\ge0$.",
+          "The second follows by letting $h(x)=x-1-\\log x$ for $x>0$: then $h'(x)=1-\\frac{1}{x}$, and it takes its minimum value $h(1)=0$ at $x=1$. Both are examples of proving an inequality by using the derivative to study increase and decrease."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Differentiate $y=2\\sin x+e^x$, and find the derivative at $x=0$.",
+        "steps": [
+          "Since $(\\sin x)'=\\cos x$ and $(e^x)'=e^x$, $y'=2\\cos x+e^x$.",
+          "Substituting $x=0$ gives $2\\cos0+e^0=2\\times1+1=3$."
+        ],
+        "answer": "$y'=2\\cos x+e^x$; the derivative at $x=0$ is $3$."
+      },
+      {
+        "prompt": "Differentiate $y=6\\log x-\\cos x$ ($x>0$), and find the derivative at $x=\\frac{\\pi}{2}$.",
+        "steps": [
+          "Since $(\\log x)'=\\frac{1}{x}$ and $(\\cos x)'=-\\sin x$, $y'=\\frac{6}{x}-(-\\sin x)=\\frac{6}{x}+\\sin x$.",
+          "Substituting $x=\\frac{\\pi}{2}$ gives $\\frac{6}{\\frac{\\pi}{2}}+\\sin\\frac{\\pi}{2}=\\frac{12}{\\pi}+1$.",
+          "Since $\\frac{12}{\\pi}=3.8197\\ldots$, this is about 4.820."
+        ],
+        "answer": "$y'=\\frac{6}{x}+\\sin x$; the derivative at $x=\\frac{\\pi}{2}$ is $\\frac{12}{\\pi}+1$ (about 4.820)."
+      },
+      {
+        "prompt": "Differentiate $y=\\sin x\\cos x$, and find the derivative at $x=\\frac{\\pi}{6}$.",
+        "steps": [
+          "By the product rule, $y'=(\\sin x)'\\cos x+\\sin x(\\cos x)'=\\cos x\\cos x+\\sin x(-\\sin x)$.",
+          "Simplifying gives $\\cos^2x-\\sin^2x$, which is $\\cos2x$ by the double-angle formula.",
+          "At $x=\\frac{\\pi}{6}$, this is $\\cos\\frac{\\pi}{3}=\\frac{1}{2}$."
+        ],
+        "answer": "$y'=\\cos^2x-\\sin^2x=\\cos2x$; the derivative at $x=\\frac{\\pi}{6}$ is $\\frac{1}{2}$ (0.5)."
+      }
+    ],
+    "summary": [
+      "With angles in radians, $(\\sin x)'=\\cos x$, $(\\cos x)'=-\\sin x$, and $(\\tan x)'=\\frac{1}{\\cos^2x}$; these are derived from limits such as $\\frac{\\sin h}{h}\\to1$.",
+      "$(e^x)'=e^x$, $(a^x)'=a^x\\log a$, $(\\log x)'=\\frac{1}{x}$ ($x>0$), and $(\\log|x|)'=\\frac{1}{x}$ ($x\\neq0$), where $\\log$ is the natural logarithm (also written $\\ln$).",
+      "For a product, $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$: differentiate one factor at a time and add."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/chain-rule": {
+    "hook": {
+      "title": "Exchange rates chain together by multiplication. Do derivatives too?",
+      "lead": [
+        "If 1 euro is 1.1 dollars and 1 dollar is 150 yen, then 1 euro is $1.1\\times150=165$ yen. Multiply the \"euros to dollars\" rate by the \"dollars to yen\" rate and you get the \"euros to yen\" rate.",
+        "Differentiation works the same way. If $y$ is a function of $u$ and $u$ is a function of $x$, then the rate of change of $y$ with respect to $x$ is the product of the two rates of change. In this lesson you'll learn this rule for differentiating composite functions (the chain rule) and the product and quotient rules, so that you can differentiate expressions built from several functions combined."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Products: differentiate one factor at a time and add",
+        "paragraphs": [
+          "Take a rectangle with width $f(x)$ and height $g(x)$, and suppose that when $x$ increases a little, the width grows by $\\Delta f$ and the height by $\\Delta g$. The increase in area is the two thin rectangles $\\Delta f\\times g$ and $f\\times\\Delta g$, plus the small corner rectangle $\\Delta f\\times\\Delta g$. The corner piece is a product of two small quantities, so it disappears when you consider the rate of change.",
+          "This gives $\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)$. For example, for $(x^2-3)(2x^3+x)$, you get $2x(2x^3+x)+(x^2-3)(6x^2+1)=10x^4-15x^2-3$. Differentiating the expanded form $2x^5-5x^3-3x$ gives the same result."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $x^3\\cdot x^2$ using the product rule?",
+          "choices": [
+            "$6x^3$",
+            "$5x^4$",
+            "$x^4$"
+          ],
+          "answer": "$5x^4$",
+          "why": "$3x^2\\cdot x^2+x^3\\cdot2x=3x^4+2x^4=5x^4$, which matches $5x^4$, the result of differentiating $x^5$ directly."
+        }
+      },
+      {
+        "heading": "Quotients: the numerator is \"derivative of numerator × denominator − numerator × derivative of denominator\"",
+        "paragraphs": [
+          "Differentiate a fraction $\\frac{f(x)}{g(x)}$ ($g(x)\\neq0$) with $\\left\\{\\frac{f(x)}{g(x)}\\right\\}'=\\frac{f'(x)g(x)-f(x)g'(x)}{\\{g(x)\\}^2}$. The numerator is a subtraction, so reversing the order flips the sign.",
+          "For example, for $\\frac{x-1}{x+2}$, you get $\\frac{1\\times(x+2)-(x-1)\\times1}{(x+2)^2}=\\frac{3}{(x+2)^2}$. When the numerator is 1, $\\left\\{\\frac{1}{g(x)}\\right\\}'=-\\frac{g'(x)}{\\{g(x)\\}^2}$; for example, $\\left(\\frac{1}{x}\\right)'=-\\frac{1}{x^2}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\left(\\frac{1}{2x+5}\\right)'$?",
+          "choices": [
+            "$\\frac{2}{(2x+5)^2}$",
+            "$-\\frac{2x}{(2x+5)^2}$",
+            "$-\\frac{2}{(2x+5)^2}$"
+          ],
+          "answer": "$-\\frac{2}{(2x+5)^2}$",
+          "why": "$g(x)=2x+5$ and $g'(x)=2$, so it is $-\\frac{g'(x)}{\\{g(x)\\}^2}=-\\frac{2}{(2x+5)^2}$."
+        }
+      },
+      {
+        "heading": "Composite functions: derivative of the outside × derivative of the inside",
+        "paragraphs": [
+          "If you set $u=3x-1$, then $y=(3x-1)^4$ becomes $y=u^4$. When $x$ moves a little, $u$ moves 3 times as much; when $u$ moves a little, $y$ moves $4u^3$ times as much; so $y$ moves $4u^3\\times3$ times as much as $x$.",
+          "As a formula, $\\frac{dy}{dx}=\\frac{dy}{du}\\cdot\\frac{du}{dx}=4u^3\\times3=12(3x-1)^3$. This is called differentiating a composite function (the chain rule). It has the same form as multiplying the exchange rates in the opening."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you differentiate $y=\\cos5x$?",
+          "choices": [
+            "$-5\\sin5x$",
+            "$-\\sin5x$",
+            "$5\\sin5x$"
+          ],
+          "answer": "$-5\\sin5x$",
+          "why": "Take the derivative of the outside $\\cos u$, which is $-\\sin u$, put $u=5x$ back in, and multiply by the derivative of the inside, 5: $-5\\sin5x$."
+        }
+      },
+      {
+        "heading": "Tell the outside from the inside",
+        "paragraphs": [
+          "To differentiate a composite function, first tell apart \"the outermost function\" and \"the expression inside it.\" For $e^{-x^2}$, the outside is $e^u$ and the inside is $u=-x^2$. Put the inside back into $(e^u)'=e^u$ and multiply by the derivative of the inside, $-2x$: $-2xe^{-x^2}$.",
+          "For $\\log(x^2+4)$ ($\\log$ is the natural logarithm, also written $\\ln$), the outside is $\\log u$ and the inside is $x^2+4$, so you get $\\frac{1}{x^2+4}\\times2x=\\frac{2x}{x^2+4}$. For $\\sqrt{2x+3}=(2x+3)^{\\frac{1}{2}}$, you get $\\frac{1}{2}(2x+3)^{-\\frac{1}{2}}\\times2=\\frac{1}{\\sqrt{2x+3}}$ (we check the formula for fractional exponents in the precise layer)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the derivative of $y=e^{3x+2}$?",
+          "choices": [
+            "$e^{3x+2}$",
+            "$3e^{3x+2}$",
+            "$(3x+2)e^{3x+1}$"
+          ],
+          "answer": "$3e^{3x+2}$",
+          "why": "The derivative of the outside $e^u$ stays $e^u$; multiply by the derivative of the inside $3x+2$, which is 3: $3e^{3x+2}$."
+        }
+      },
+      {
+        "heading": "For combined expressions, work from the outside in",
+        "paragraphs": [
+          "For an expression where several rules overlap, decide based on the outermost form. $e^{2x}\\sin x$ is a product as a whole, so use the product rule, and use the chain rule for the $e^{2x}$ inside it: $2e^{2x}\\sin x+e^{2x}\\cos x=e^{2x}(2\\sin x+\\cos x)$.",
+          "$\\sin^2x=(\\sin x)^2$ is a composite function whose outside is squaring and whose inside is $\\sin x$, so you get $2\\sin x\\times\\cos x=2\\sin x\\cos x$. To tell which rule to use, look at \"the last operation you would do\" when evaluating the expression."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the derivative of $y=\\cos^2x$?",
+          "choices": [
+            "$2\\cos x$",
+            "$-2\\sin x\\cos^2x$",
+            "$-2\\sin x\\cos x$"
+          ],
+          "answer": "$-2\\sin x\\cos x$",
+          "why": "Multiply the derivative of the outer squaring, $2\\cos x$, by the derivative of the inside $\\cos x$, which is $-\\sin x$: $-2\\sin x\\cos x$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The product rule",
+        "fold": null,
+        "paragraphs": [
+          "The rectangle picture above is, precisely, the following formula. $f(x)$ and $g(x)$ are both differentiable functions."
+        ],
+        "formulas": [
+          "\\{f(x)g(x)\\}'=f'(x)g(x)+f(x)g'(x)"
+        ],
+        "after": [
+          "Derivation: split $f(x+h)g(x+h)-f(x)g(x)=\\{f(x+h)-f(x)\\}g(x+h)+f(x)\\{g(x+h)-g(x)\\}$ and divide by $h$. As $h\\to0$, $g(x+h)\\to g(x)$ (a differentiable function is continuous), so the right side approaches $f'(x)g(x)+f(x)g'(x)$.",
+          "For a product of three, $\\{fgh\\}'=f'gh+fg'h+fgh'$: add the three terms in which one factor at a time is differentiated.",
+          "Common mistake: the derivative of a product is not the product of the derivatives. $(x\\cdot x)'=2x$, but $(x)'\\times(x)'=1$. Add the two terms in which only one factor is differentiated."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The quotient rule",
+        "fold": null,
+        "paragraphs": [
+          "The quotient rule above is as follows. It holds for $x$ where $g(x)\\neq0$."
+        ],
+        "formulas": [
+          "\\left\\{\\frac{f(x)}{g(x)}\\right\\}'=\\frac{f'(x)g(x)-f(x)g'(x)}{\\{g(x)\\}^2}",
+          "\\left\\{\\frac{1}{g(x)}\\right\\}'=-\\frac{g'(x)}{\\{g(x)\\}^2}"
+        ],
+        "after": [
+          "Derivation: $\\frac{1}{h}\\left\\{\\frac{1}{g(x+h)}-\\frac{1}{g(x)}\\right\\}=-\\frac{g(x+h)-g(x)}{h}\\cdot\\frac{1}{g(x+h)g(x)}$, which approaches $-\\frac{g'(x)}{\\{g(x)\\}^2}$ as $h\\to0$. Applying the product rule to $\\frac{f}{g}=f\\cdot\\frac{1}{g}$ gives $\\frac{f'}{g}-\\frac{fg'}{g^2}=\\frac{f'g-fg'}{g^2}$.",
+          "Common mistake: the order of the subtraction in the numerator. For $\\frac{x-1}{x+2}$, if you reverse it to $(x-1)\\times1-1\\times(x+2)$, the numerator becomes $-3$, and the sign is opposite to the correct $\\frac{3}{(x+2)^2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Differentiating composite functions (the chain rule)",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"derivative of the outside × derivative of the inside\" is, precisely, the following formula. If $y=f(u)$ and $u=g(x)$ are both differentiable, then the composite function $y=f(g(x))$ is also differentiable, and"
+        ],
+        "formulas": [
+          "\\frac{dy}{dx}=\\frac{dy}{du}\\cdot\\frac{du}{dx}",
+          "\\{f(g(x))\\}'=f'(g(x))\\,g'(x)"
+        ],
+        "after": [
+          "Derivation: let $\\Delta u$ and $\\Delta y$ be the changes in $u$ and $y$ for a change $\\Delta x$ in $x$. When $\\Delta u\\neq0$, $\\frac{\\Delta y}{\\Delta x}=\\frac{\\Delta y}{\\Delta u}\\cdot\\frac{\\Delta u}{\\Delta x}$. As $\\Delta x\\to0$, $\\Delta u\\to0$, so the right side approaches $\\frac{dy}{du}\\cdot\\frac{du}{dx}$. A rigorous proof that also covers the case $\\Delta u=0$ is given at university.",
+          "The steps are, in order: (1) differentiate the outer function, (2) put the inner expression back in as it is, (3) multiply by the derivative of the inside.",
+          "Common mistake: don't forget to multiply by the derivative of the inside. $(\\cos5x)'$ is $-5\\sin5x$, not $-\\sin5x$. Also, don't write $\\{(3x-1)^4\\}'$ as something like $4x^3\\times3$ without putting the inside back."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The derivative of $x^r$",
+        "fold": null,
+        "paragraphs": [
+          "The rule used for $\\sqrt{2x+3}$ above, \"even when the exponent is a fraction, bring it to the front and lower it by 1,\" is, precisely, the following formula."
+        ],
+        "formulas": [
+          "(x^n)'=nx^{n-1}\\qquad(n\\ \\text{an integer},\\ x\\neq0)",
+          "(x^r)'=rx^{r-1}\\qquad(r\\ \\text{a real number},\\ x>0),\\qquad (\\sqrt{x})'=\\frac{1}{2\\sqrt{x}}\\quad(x>0)"
+        ],
+        "after": [
+          "Derivation: if $n$ is a negative integer, write $n=-m$ ($m$ a positive integer) and apply the quotient rule to $x^{-m}=\\frac{1}{x^m}$: $-\\frac{mx^{m-1}}{x^{2m}}=-mx^{-m-1}$. If $r$ is a real number and $x>0$, apply the chain rule to $x^r=e^{r\\log x}$: $e^{r\\log x}\\times\\frac{r}{x}=x^r\\cdot\\frac{r}{x}=rx^{r-1}$.",
+          "Common mistake: the derivative of $\\frac{1}{x^2}=x^{-2}$ is $-2x^{-3}=-\\frac{2}{x^3}$. Don't differentiate just the denominator and write $\\frac{1}{2x}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Frequently used forms",
+        "fold": null,
+        "paragraphs": [
+          "Here are the forms the chain rule takes when the outside is a particular function. $a,\\ b$ are constants ($a\\neq0$), $n$ is an integer ($f(x)\\neq0$ when $n$ is 0 or less), and $f(x)$ is a differentiable function."
+        ],
+        "formulas": [
+          "\\{f(ax+b)\\}'=af'(ax+b),\\qquad \\{\\{f(x)\\}^n\\}'=n\\{f(x)\\}^{n-1}f'(x)",
+          "\\{e^{f(x)}\\}'=f'(x)e^{f(x)},\\qquad \\{\\log|f(x)|\\}'=\\frac{f'(x)}{f(x)}\\quad(f(x)\\neq0)"
+        ],
+        "after": [
+          "For example, $\\{\\sin(ax+b)\\}'=a\\cos(ax+b)$ and $\\{(ax+b)^n\\}'=na(ax+b)^{n-1}$. If the inside is linear, the derivative of the inside is just the coefficient of $x$, $a$.",
+          "$\\{\\log|x|\\}'=\\frac{1}{x}$ ($x\\neq0$) can also be checked: for $x<0$, apply the chain rule to $\\log|x|=\\log(-x)$ to get $\\frac{1}{-x}\\times(-1)=\\frac{1}{x}$."
+        ]
+      },
+      {
+        "heading": "Logarithmic differentiation",
+        "fold": null,
+        "paragraphs": [
+          "For an expression with many products, quotients, and powers stacked together, it can be easier to take the logarithm of the absolute value of both sides before differentiating. This is called logarithmic differentiation. Consider $\\log|y|$ for $x$ where $y\\neq0$, and use $\\{\\log|y|\\}'=\\frac{y'}{y}$, which follows from the chain rule.",
+          "For example, if $y=\\frac{(x+1)^2}{(x+2)^3}$ ($x\\neq-1,\\ -2$), then $\\log|y|=2\\log|x+1|-3\\log|x+2|$. Differentiating both sides gives $\\frac{y'}{y}=\\frac{2}{x+1}-\\frac{3}{x+2}=\\frac{1-x}{(x+1)(x+2)}$."
+        ],
+        "formulas": [
+          "y'=y\\times\\frac{1-x}{(x+1)(x+2)}=\\frac{(x+1)(1-x)}{(x+2)^4}"
+        ],
+        "after": [
+          "This expression also gives $0$ at $x=-1$, matching the result of computing directly with the quotient rule. We assumed $y\\neq0$ to take the logarithm, but you can check with the quotient rule that the final expression holds for every $x$ with $x\\neq-2$.",
+          "Going further: for a function with $x$ in both the base and the exponent, such as $y=x^{\\sin x}$ ($x>0$), neither the $x^r$ formula nor the $a^x$ formula applies. Take logarithms to get $\\log y=\\sin x\\log x$, and differentiate both sides to find it."
+        ]
+      },
+      {
+        "heading": "Derivatives of inverse functions",
+        "fold": "advanced",
+        "paragraphs": [
+          "The chain rule also gives a formula for differentiating inverse functions. Let $x=g(y)$ be what you get by solving $y=f(x)$ for $x$. Differentiating both sides with respect to $x$, the right side becomes $\\frac{dx}{dy}\\cdot\\frac{dy}{dx}$ by the chain rule, so $1=\\frac{dx}{dy}\\cdot\\frac{dy}{dx}$, and the following holds."
+        ],
+        "formulas": [
+          "\\frac{dy}{dx}=\\frac{1}{\\frac{dx}{dy}}\\qquad\\left(\\frac{dx}{dy}\\neq0\\right)"
+        ],
+        "after": [
+          "For example, $y=\\sqrt[3]{x}$ can be written $x=y^3$, so $\\frac{dx}{dy}=3y^2$ and $\\frac{dy}{dx}=\\frac{1}{3y^2}=\\frac{1}{3\\sqrt[3]{x^2}}$ ($x\\neq0$). This agrees with the case $r=\\frac{1}{3}$ of $(x^r)'=rx^{r-1}$ ($x>0$)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Differentiate $y=\\frac{x^2}{x-1}$ ($x\\neq1$), and find the derivative at $x=3$.",
+        "steps": [
+          "By the quotient rule, $y'=\\frac{(x^2)'(x-1)-x^2(x-1)'}{(x-1)^2}=\\frac{2x(x-1)-x^2\\times1}{(x-1)^2}$.",
+          "Simplifying the numerator gives $2x^2-2x-x^2=x^2-2x$, so $y'=\\frac{x^2-2x}{(x-1)^2}$.",
+          "Substitute $x=3$: $\\frac{9-6}{4}=\\frac{3}{4}$."
+        ],
+        "answer": "$y'=\\frac{x^2-2x}{(x-1)^2}$; the derivative at $x=3$ is $\\frac{3}{4}$ (0.75)."
+      },
+      {
+        "prompt": "Differentiate $y=e^{-\\frac{x^2}{2}}$, and find the derivative at $x=1$.",
+        "steps": [
+          "The outside is $e^u$ and the inside is $u=-\\frac{x^2}{2}$; the derivative of the inside is $-\\frac{2x}{2}=-x$.",
+          "$y'=e^{-\\frac{x^2}{2}}\\times(-x)=-xe^{-\\frac{x^2}{2}}$.",
+          "Substituting $x=1$ gives $-e^{-\\frac{1}{2}}=-\\frac{1}{\\sqrt{e}}$, which is about $-0.607$."
+        ],
+        "answer": "$y'=-xe^{-\\frac{x^2}{2}}$; the derivative at $x=1$ is $-\\frac{1}{\\sqrt{e}}$ (about $-0.607$)."
+      },
+      {
+        "prompt": "Differentiate $y=x\\sqrt{1-x^2}$ ($-1<x<1$), and find the derivative at $x=0.6$.",
+        "steps": [
+          "The whole thing is a product, so $y'=(x)'\\sqrt{1-x^2}+x(\\sqrt{1-x^2})'$.",
+          "$\\sqrt{1-x^2}$ is a composite function: $(\\sqrt{1-x^2})'=\\frac{1}{2\\sqrt{1-x^2}}\\times(-2x)=-\\frac{x}{\\sqrt{1-x^2}}$.",
+          "$y'=\\sqrt{1-x^2}-\\frac{x^2}{\\sqrt{1-x^2}}=\\frac{(1-x^2)-x^2}{\\sqrt{1-x^2}}=\\frac{1-2x^2}{\\sqrt{1-x^2}}$.",
+          "At $x=0.6$, $\\sqrt{1-0.36}=0.8$, so the value is $\\frac{1-0.72}{0.8}=0.35$."
+        ],
+        "answer": "$y'=\\frac{1-2x^2}{\\sqrt{1-x^2}}$; the derivative at $x=0.6$ is $0.35$."
+      }
+    ],
+    "summary": [
+      "For products, $\\{fg\\}'=f'g+fg'$; for quotients, $\\left\\{\\frac{f}{g}\\right\\}'=\\frac{f'g-fg'}{g^2}$ ($g\\neq0$). Watch the order of the subtraction in the quotient's numerator.",
+      "For composite functions, $\\frac{dy}{dx}=\\frac{dy}{du}\\cdot\\frac{du}{dx}$: \"differentiate the outside, put the inside back, and multiply by the derivative of the inside.\" $(x^r)'=rx^{r-1}$ ($x>0$) also follows from this.",
+      "For combined expressions, decide the outer form from the last operation performed, and apply the product, quotient, and chain rules from the outside in."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/parametric": {
+    "hook": {
+      "title": "Which way is the Ferris wheel gondola moving?",
+      "lead": [
+        "Put the origin at the center of a Ferris wheel of radius 50 m. Then a gondola is at the position $x=50\\cos t$, $y=50\\sin t$, where $t$ is the angle it has turned through. If you write $x$ and $y$ each as an expression in $t$, you can handle curves like circles directly, even though it's hard to write $y$ as a single expression in $x$.",
+        "So how do we find the direction the gondola is moving at a given instant, that is, the slope of the curve's tangent line? In this lesson you'll learn how to differentiate $x$ and $y$ with respect to $t$ and find $\\frac{dy}{dx}$ from their ratio, and then use that to find tangent lines and second derivatives."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Describe a point's position with another letter, t",
+        "paragraphs": [
+          "If $x=\\cos t$ and $y=\\sin t$, then as $t$ goes from $0$ to $2\\pi$, the point $(x,\\,y)$ goes once around the circle of radius 1 centered at the origin. That's because $x^2+y^2=\\cos^2t+\\sin^2t=1$.",
+          "Writing the coordinates of points on a curve as $x=f(t)$, $y=g(t)$ like this is called a parametric representation, and $t$ is called the parameter. It helps to think of $t$, like a time or an angle, as a \"dial\" that moves the point."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What curve does $x=3\\cos t$, $y=3\\sin t$ ($0\\le t<2\\pi$) represent?",
+          "choices": [
+            "A circle of radius 9 centered at the origin",
+            "A circle of radius 3 centered at the origin",
+            "A line through the origin"
+          ],
+          "answer": "A circle of radius 3 centered at the origin",
+          "why": "$x^2+y^2=9\\cos^2t+9\\sin^2t=9$, so the radius is $\\sqrt{9}=3$."
+        }
+      },
+      {
+        "heading": "The slope is \"derivative of y ÷ derivative of x\"",
+        "paragraphs": [
+          "Consider $x=2t-1$, $y=t^2-4t$. When $t$ increases a little, $x$ changes by $\\frac{dx}{dt}=2$ times that amount and $y$ by $\\frac{dy}{dt}=2t-4$ times that amount. How much $y$ increases per unit increase in $x$ is the ratio of these two.",
+          "That is, $\\frac{dy}{dx}=\\frac{2t-4}{2}=t-2$. If you substitute $t=\\frac{x+1}{2}$ to get $y=\\frac{x^2-6x-7}{4}$ and differentiate with respect to $x$, you get $\\frac{x-3}{2}$, which also becomes $t-2$ when written back in terms of $t$: they agree."
+        ],
+        "figures": [
+          {
+            "caption": "The parabola traced by $x=2t-1$, $y=t^2-4t$, and the points for $t=0,\\ 1,\\ 2,\\ 3$. At the point $(3,\\,-4)$ where $t=2$, the slope $t-2$ is 0.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.5,
+                  6.5
+                ],
+                "y": [
+                  -5,
+                  2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2/4 - 3*x/2 - 7/4"
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "t = 0",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": -3,
+                  "label": "t = 1",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": -4,
+                  "label": "t = 2",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": -3,
+                  "label": "t = 3",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $x=3t$ and $y=t^2$, what is $\\frac{dy}{dx}$?",
+          "choices": [
+            "$\\frac{2t}{3}$",
+            "$\\frac{3}{2t}$",
+            "$6t$"
+          ],
+          "answer": "$\\frac{2t}{3}$",
+          "why": "$\\frac{dx}{dt}=3$ and $\\frac{dy}{dt}=2t$, so dividing the derivative of $y$ by the derivative of $x$ gives $\\frac{2t}{3}$."
+        }
+      },
+      {
+        "heading": "The slope of a tangent line to an ellipse",
+        "paragraphs": [
+          "$x=3\\cos t$, $y=2\\sin t$ represents the ellipse $\\frac{x^2}{9}+\\frac{y^2}{4}=1$. Since $\\frac{dx}{dt}=-3\\sin t$ and $\\frac{dy}{dt}=2\\cos t$, when $\\sin t\\neq0$, $\\frac{dy}{dx}=-\\frac{2\\cos t}{3\\sin t}$.",
+          "At $t=\\frac{\\pi}{4}$, this is $-\\frac{2}{3}$. Move $t$ in this figure and check that the point's velocity arrow $\\left(\\frac{dx}{dt},\\ \\frac{dy}{dt}\\right)$ always points along the tangent line. The gondola from the opening also moves in the direction of its velocity $\\left(\\frac{dx}{dt},\\ \\frac{dy}{dt}\\right)=(-50\\sin t,\\ 50\\cos t)$, that is, along the tangent to the circle."
+        ],
+        "demo": {
+          "id": "derivative/parametric:velocity"
+        },
+        "quick": {
+          "q": "For this ellipse, what is the slope of the tangent line $\\frac{dy}{dx}$ at $t=\\frac{\\pi}{2}$?",
+          "choices": null,
+          "answer": "0",
+          "why": "$\\cos\\frac{\\pi}{2}=0$ and $\\sin\\frac{\\pi}{2}=1$, so it is $-\\frac{2\\times0}{3\\times1}=0$. The point $(0,\\,2)$ is the top of the ellipse."
+        }
+      },
+      {
+        "heading": "Where dx/dt = 0, the tangent line can be vertical",
+        "paragraphs": [
+          "At a $t$ where $\\frac{dx}{dt}=0$, you can't divide, so you can't find $\\frac{dy}{dx}$. If $\\frac{dy}{dt}\\neq0$ there, the point is moving only straight up or straight down at that instant, and the tangent line is parallel to the $y$-axis.",
+          "For example, for the ellipse $x=3\\cos t$, $y=2\\sin t$ at $t=0$, $\\frac{dx}{dt}=0$ and $\\frac{dy}{dt}=2$, and the tangent line at the point $(3,\\,0)$ is the line $x=3$. A point where $\\frac{dx}{dt}$ and $\\frac{dy}{dt}$ are both 0 at the same time may be a sharp point (cusp), so it is examined separately."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the ellipse $x=3\\cos t$, $y=2\\sin t$, where in $0<t<2\\pi$, other than $t=0$, is the tangent line parallel to the $y$-axis?",
+          "choices": [
+            "$t=\\frac{\\pi}{2}$",
+            "$t=\\frac{3\\pi}{2}$",
+            "$t=\\pi$"
+          ],
+          "answer": "$t=\\pi$",
+          "why": "$\\frac{dx}{dt}=-3\\sin t=0$ at $t=\\pi$, and there $\\frac{dy}{dt}=2\\cos\\pi=-2\\neq0$. The tangent line at the point $(-3,\\,0)$ is $x=-3$."
+        }
+      },
+      {
+        "heading": "For the second derivative, divide by dx/dt once more",
+        "paragraphs": [
+          "Differentiating $\\frac{dy}{dx}$ again with respect to $x$ gives $\\frac{d^2y}{dx^2}$. Since $\\frac{dy}{dx}$ is an expression in $t$, first differentiate it with respect to $t$, then divide once more by $\\frac{dx}{dt}$.",
+          "For $x=2t-1$, $y=t^2-4t$, differentiating $\\frac{dy}{dx}=t-2$ with respect to $t$ gives 1, and dividing by $\\frac{dx}{dt}=2$ gives $\\frac{d^2y}{dx^2}=\\frac{1}{2}$. This matches $\\frac{2}{4}=\\frac{1}{2}$, which you get by differentiating $y=\\frac{x^2-6x-7}{4}$ twice."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $x=2t$ and $y=t^3$, what is $\\frac{d^2y}{dx^2}$?",
+          "choices": [
+            "$3t$",
+            "$6t$",
+            "$\\frac{3t}{2}$",
+            "$\\frac{3t^2}{2}$"
+          ],
+          "answer": "$\\frac{3t}{2}$",
+          "why": "Differentiating $\\frac{dy}{dx}=\\frac{3t^2}{2}$ with respect to $t$ gives $3t$, and dividing by $\\frac{dx}{dt}=2$ gives $\\frac{3t}{2}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Parametric representation",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"move the point with the dial $t$\" means, precisely, the following. If we set $x=f(t)$, $y=g(t)$ for $t$ in some range, the point $(f(t),\\,g(t))$ traces a curve in the plane. This is called a parametric representation of the curve."
+        ],
+        "formulas": [
+          "x=r\\cos\\theta,\\ y=r\\sin\\theta\\quad(\\text{circle } x^2+y^2=r^2),\\qquad x=a\\cos t,\\ y=b\\sin t\\quad\\left(\\text{ellipse } \\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1\\right)"
+        ],
+        "after": [
+          "The same curve can be represented parametrically in more than one way. For example, the parabola $x=2t-1$, $y=t^2-4t$ can also be written $x=s$, $y=\\frac{s^2-6s-7}{4}$. Changing the range of $t$ also lets you represent just part of a curve.",
+          "When a circle rolls along a straight line without slipping, the curve traced by a point on the circle is called a cycloid. With the angle rolled through as the parameter, the point's position can be written with simple expressions involving $\\sin t$ and $\\cos t$, but writing $y$ as an expression in $x$ is hard, so it's a classic example of where a parametric representation helps."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula for dy/dx",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"derivative of $y$ ÷ derivative of $x$\" is, precisely, the following formula. Assume $f(t)$ and $g(t)$ are differentiable and that $\\frac{dx}{dt}\\neq0$ over the range of $t$ being considered."
+        ],
+        "formulas": [
+          "\\frac{dy}{dx}=\\frac{\\frac{dy}{dt}}{\\frac{dx}{dt}}=\\frac{g'(t)}{f'(t)}\\qquad\\left(\\frac{dx}{dt}\\neq0\\right)"
+        ],
+        "after": [
+          "Derivation: on a range where $\\frac{dx}{dt}\\neq0$, $x=f(t)$ is either always increasing or always decreasing, so we can regard $t$ as a function of $x$, and $y$ also becomes a function of $x$. Differentiating $y=g(t)$ with respect to $x$, the chain rule gives $\\frac{dy}{dx}=\\frac{dy}{dt}\\cdot\\frac{dt}{dx}$, and the derivative of an inverse function gives $\\frac{dt}{dx}=\\frac{1}{\\frac{dx}{dt}}$, so we get the formula.",
+          "To compute $\\frac{dx}{dt}$ and $\\frac{dy}{dt}$, use the formulas you already know as they are. For example, $(t^n)'=nt^{n-1}$, $(\\sin t)'=\\cos t$, $(\\cos t)'=-\\sin t$, $(e^{kt})'=ke^{kt}$ ($k$ a constant), and $(\\log t)'=\\frac{1}{t}$ ($t>0$; $\\log$ is the natural logarithm, also written $\\ln$).",
+          "Common mistake: don't swap the numerator and denominator. For $x=3t$, $y=t^2$, writing $\\frac{3}{2t}$ means you found $\\frac{dx}{dy}$. The derivative of $y$ goes in the numerator."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Tangent and normal lines",
+        "fold": null,
+        "paragraphs": [
+          "The tangent line to the ellipse above is found precisely as follows. Let $(x_0,\\,y_0)$ be the point corresponding to $t=t_0$. If $f'(t_0)\\neq0$, the tangent line is the line through $(x_0,\\,y_0)$ with slope $\\frac{g'(t_0)}{f'(t_0)}$. Clearing the denominator lets you write it in a form that also covers the case $f'(t_0)=0$."
+        ],
+        "formulas": [
+          "\\text{Tangent line: }\\ g'(t_0)(x-x_0)-f'(t_0)(y-y_0)=0",
+          "\\text{Normal line: }\\ f'(t_0)(x-x_0)+g'(t_0)(y-y_0)=0"
+        ],
+        "after": [
+          "Both equations are for when $f'(t_0)$ and $g'(t_0)$ are not both 0. The vector $(f'(t_0),\\ g'(t_0))$ gives the direction of the tangent line, and it is the velocity vector when the point moves with time $t$.",
+          "For example, for the ellipse $x=3\\cos t$, $y=2\\sin t$ at $t=0$, $f'(0)=0$ and $g'(0)=2$, so the tangent line's equation is $2(x-3)=0$, that is, $x=3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Points where dx/dt and dy/dt are 0",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"vertical tangent line\" is, precisely, split into cases as follows. At $t=t_0$:"
+        ],
+        "formulas": [
+          "f'(t_0)\\neq0,\\ g'(t_0)=0\\ \\Rightarrow\\ \\text{tangent line is parallel to the } x \\text{-axis},\\qquad f'(t_0)=0,\\ g'(t_0)\\neq0\\ \\Rightarrow\\ \\text{tangent line is parallel to the } y \\text{-axis}"
+        ],
+        "after": [
+          "When $f'(t_0)=g'(t_0)=0$, these rules decide nothing. For $x=t^2$, $y=t^3$, both are 0 at $t=0$, and the curve has a sharp point (cusp) at $(0,\\,0)$ (it is where $y=x^{\\frac{3}{2}}$ and $y=-x^{\\frac{3}{2}}$ join). On the other hand, $x=t^3$, $y=t^3$ also has both equal to 0 at $t=0$, but it is the line $y=x$, which has no sharp point.",
+          "Common mistake: don't decide \"the tangent line is vertical\" from $\\frac{dx}{dt}=0$ alone. Also check that $\\frac{dy}{dt}\\neq0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The second derivative",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"divide by $\\frac{dx}{dt}$ once more\" is, precisely, the following formula. Assume $\\frac{dx}{dt}\\neq0$, regard $\\frac{dy}{dx}$ as a function of $t$, and use the chain rule."
+        ],
+        "formulas": [
+          "\\frac{d^2y}{dx^2}=\\frac{d}{dx}\\left(\\frac{dy}{dx}\\right)=\\frac{\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)}{\\frac{dx}{dt}}"
+        ],
+        "after": [
+          "Common mistake: $\\frac{d^2y}{dx^2}$ is not $\\frac{d^2y}{dt^2}$ divided by $\\frac{d^2x}{dt^2}$. For $x=2t-1$, $y=t^2-4t$, $\\frac{d^2x}{dt^2}=0$, so that division isn't even possible, but the correct value is $\\frac{1}{2}$.",
+          "Going further: the sign of $\\frac{d^2y}{dx^2}$ tells you which way the curve bends when regarded as a function of $x$. If it is positive, the curve is concave up; if negative, concave down."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the equation of the tangent line to the ellipse $x=3\\cos t$, $y=2\\sin t$ at the point corresponding to $t=\\frac{\\pi}{3}$.",
+        "steps": [
+          "The coordinates of the point are $x=3\\times\\frac{1}{2}=\\frac{3}{2}$ and $y=2\\times\\frac{\\sqrt{3}}{2}=\\sqrt{3}$.",
+          "Substituting $t=\\frac{\\pi}{3}$ into $\\frac{dy}{dx}=-\\frac{2\\cos t}{3\\sin t}$ gives $-\\frac{2\\times\\frac{1}{2}}{3\\times\\frac{\\sqrt{3}}{2}}=-\\frac{2}{3\\sqrt{3}}=-\\frac{2\\sqrt{3}}{9}$.",
+          "The tangent line is $y-\\sqrt{3}=-\\frac{2\\sqrt{3}}{9}\\left(x-\\frac{3}{2}\\right)$, which simplifies to $y=-\\frac{2\\sqrt{3}}{9}x+\\frac{\\sqrt{3}}{3}+\\sqrt{3}=-\\frac{2\\sqrt{3}}{9}x+\\frac{4\\sqrt{3}}{3}$."
+        ],
+        "answer": "$y=-\\frac{2\\sqrt{3}}{9}x+\\frac{4\\sqrt{3}}{3}$ (the slope is about $-0.385$)."
+      },
+      {
+        "prompt": "For the curve given by $x=3t-t^3$, $y=3t^2$, find $\\frac{dy}{dx}$, and find the points where the tangent line is parallel to the $x$-axis and where it is parallel to the $y$-axis.",
+        "steps": [
+          "$\\frac{dx}{dt}=3-3t^2=3(1-t)(1+t)$ and $\\frac{dy}{dt}=6t$. When $t\\neq\\pm1$, $\\frac{dy}{dx}=\\frac{6t}{3-3t^2}=\\frac{2t}{1-t^2}$.",
+          "Parallel to the $x$-axis: $\\frac{dy}{dt}=0$ and $\\frac{dx}{dt}\\neq0$, which gives $t=0$ (where $\\frac{dx}{dt}=3$). The point is $(0,\\,0)$.",
+          "Parallel to the $y$-axis: $\\frac{dx}{dt}=0$ and $\\frac{dy}{dt}\\neq0$, which gives $t=1$ ($\\frac{dy}{dt}=6$) and $t=-1$ ($\\frac{dy}{dt}=-6$). The points are $(2,\\,3)$ and $(-2,\\,3)$.",
+          "There is no $t$ where $\\frac{dx}{dt}$ and $\\frac{dy}{dt}$ are both 0, so these are all the cases."
+        ],
+        "answer": "$\\frac{dy}{dx}=\\frac{2t}{1-t^2}$ ($t\\neq\\pm1$). The point where the tangent is parallel to the $x$-axis is $(0,\\,0)$; the points where it is parallel to the $y$-axis are $(2,\\,3)$ and $(-2,\\,3)$."
+      },
+      {
+        "prompt": "For the upper half of the unit circle, $x=\\cos t$, $y=\\sin t$ ($0<t<\\pi$), express $\\frac{d^2y}{dx^2}$ in terms of $t$, and find its value at $t=\\frac{\\pi}{3}$.",
+        "steps": [
+          "$\\frac{dx}{dt}=-\\sin t\\neq0$ ($0<t<\\pi$), so $\\frac{dy}{dx}=\\frac{\\cos t}{-\\sin t}=-\\frac{\\cos t}{\\sin t}$.",
+          "Differentiating this with respect to $t$ using the quotient rule gives $-\\frac{-\\sin t\\cdot\\sin t-\\cos t\\cdot\\cos t}{\\sin^2t}=\\frac{1}{\\sin^2t}$.",
+          "Dividing by $\\frac{dx}{dt}=-\\sin t$ gives $\\frac{d^2y}{dx^2}=-\\frac{1}{\\sin^3t}$.",
+          "At $t=\\frac{\\pi}{3}$, $\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$, so the value is $-\\frac{1}{\\frac{3\\sqrt{3}}{8}}=-\\frac{8}{3\\sqrt{3}}=-\\frac{8\\sqrt{3}}{9}$."
+        ],
+        "answer": "$\\frac{d^2y}{dx^2}=-\\frac{1}{\\sin^3t}$; at $t=\\frac{\\pi}{3}$, it is $-\\frac{8\\sqrt{3}}{9}$ (about $-1.540$). The upper semicircle is concave down, so the value is negative."
+      }
+    ],
+    "summary": [
+      "For $x=f(t)$, $y=g(t)$, if $\\frac{dx}{dt}\\neq0$, then $\\frac{dy}{dx}=\\frac{\\frac{dy}{dt}}{\\frac{dx}{dt}}$: the derivative of $y$ goes in the numerator.",
+      "At a point where $\\frac{dx}{dt}=0$ and $\\frac{dy}{dt}\\neq0$, the tangent line is parallel to the $y$-axis; points where both are 0 are examined separately. Writing the tangent line as $g'(t_0)(x-x_0)-f'(t_0)(y-y_0)=0$ also covers the vertical case.",
+      "To find $\\frac{d^2y}{dx^2}$, differentiate $\\frac{dy}{dx}$ with respect to $t$, then divide once more by $\\frac{dx}{dt}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "derivative/motion": {
+    "hook": {
+      "title": "What does a speedometer show?",
+      "lead": [
+        "Even if a car travels 60 km in 1 hour, it wasn't necessarily going 60 km per hour the whole time. What the speedometer shows is not the average over some stretch but the speed at that instant.",
+        "The instantaneous speed is where the average velocity (change in position divided by time) heads as the time interval approaches 0. That is exactly a derivative. In this lesson you'll differentiate position with respect to time to get velocity, differentiate velocity to get acceleration, and read off which way an object is moving and whether it is speeding up."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Differentiate position to get velocity",
+        "paragraphs": [
+          "Suppose a point moving along a number line is at position $x=t^3-9t^2+24t$ at time $t$. Its average velocity from $t=0$ to $t=1$ is $\\frac{x(1)-x(0)}{1-0}=\\frac{16-0}{1}=16$, but that's the average over one second.",
+          "The instantaneous velocity, with the time interval shrunk toward 0, is the derivative of $x$ with respect to $t$: $v=\\frac{dx}{dt}=3t^2-18t+24=3(t-2)(t-4)$. For example, the velocity at the instant $t=0$ is $v=24$: it starts out moving faster than the average of 16."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is this point's velocity $v$ at $t=7$?",
+          "choices": null,
+          "answer": "45",
+          "why": "Put $t=7$ into $v=3(t-2)(t-4)$: $3\\times5\\times3=45$."
+        }
+      },
+      {
+        "heading": "The sign of the velocity is the direction of travel",
+        "paragraphs": [
+          "If $v>0$, the point moves in the positive direction (to the right on the number line); if $v<0$, in the negative direction. $v=3(t-2)(t-4)$ is positive for $0\\le t<2$ and $t>4$, and negative for $2<t<4$.",
+          "So the point moves to $x=20$ and stops at $t=2$, turns around and comes back to $x=16$ at $t=4$, then moves right again. Move $t$ in this figure and compare the point's motion with the sign of $v$."
+        ],
+        "demo": {
+          "id": "derivative/motion:number-line"
+        },
+        "quick": {
+          "q": "At $t=3$, which way is this point moving?",
+          "choices": [
+            "In the positive direction",
+            "In the negative direction",
+            "It is stopped"
+          ],
+          "answer": "In the negative direction",
+          "why": "$v=3\\times1\\times(-1)=-3<0$, so it is moving in the negative direction."
+        }
+      },
+      {
+        "heading": "Differentiate velocity to get acceleration",
+        "paragraphs": [
+          "The rate at which velocity changes over time is acceleration: $a=\\frac{dv}{dt}$. For this point, $a=6t-18$, and at $t=3$, $a=0$; but the velocity at that time is $-3$, so the point isn't stopped.",
+          "If $v$ and $a$ have the same sign, the point speeds up; if they have opposite signs, it slows down. At $t=1$, $v=9$ and $a=-12$, so it is slowing down while moving right, and eventually stops at $t=2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is this point's acceleration $a$ at $t=4$?",
+          "choices": null,
+          "answer": "6",
+          "why": "Put $t=4$ into $a=6t-18$: $24-18=6$. At this time $v=0$, but the acceleration is not 0."
+        }
+      },
+      {
+        "heading": "Oscillation described by trigonometric functions",
+        "paragraphs": [
+          "Back-and-forth motion, like a weight attached to a spring, is described by trigonometric functions such as $x=5\\sin4t$. By the chain rule, $v=5\\cos4t\\times4=20\\cos4t$ and $a=-20\\sin4t\\times4=-80\\sin4t$.",
+          "$a=-80\\sin4t$ is $-16$ times $x=5\\sin4t$. The acceleration always points opposite to the position and is proportional to it, so the weight keeps getting pulled back toward the center $x=0$. This motion is called simple harmonic motion.",
+          "$\\sin4t$ returns to the same value every time $t$ increases by $\\frac{2\\pi}{4}=\\frac{\\pi}{2}$, so every $\\frac{\\pi}{2}$ the weight returns to the same position with the same velocity. This time is called the period."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $x=3\\sin5t$, the acceleration $a$ is how many times $x$?",
+          "choices": [
+            "$-25$ times",
+            "$-5$ times",
+            "$25$ times"
+          ],
+          "answer": "$-25$ times",
+          "why": "$v=15\\cos5t$ and $a=-75\\sin5t$, which is $-25$ times $x=3\\sin5t$. You can remember it as $-5^2=-25$."
+        }
+      },
+      {
+        "heading": "Motion in a plane: velocity is a vector too",
+        "paragraphs": [
+          "Suppose a ball thrown at an angle is at position $x=6t$, $y=8t-5t^2$. Differentiating $x$ and $y$ each with respect to $t$ gives the velocity vector $\\vec{v}=(6,\\ 8-10t)$, and the speed is its magnitude, $\\sqrt{6^2+(8-10t)^2}$.",
+          "The highest point is at $t=0.8$, where $\\frac{dy}{dt}=0$, and the speed there is $\\sqrt{36+0}=6$. Even at its highest point the ball doesn't stop; it is moving sideways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the ball's speed at $t=0$ (the instant it is thrown)?",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\vec{v}=(6,\\ 8)$, so the speed is $\\sqrt{36+64}=\\sqrt{100}=10$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Position, velocity, and speed",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"differentiate position to get velocity\" is, precisely, the following definition. If a point moving along a number line is at position $x=f(t)$ at time $t$, its velocity $v$ and speed at time $t$ are defined as follows."
+        ],
+        "formulas": [
+          "v=\\frac{dx}{dt}=f'(t)=\\lim_{h\\to0}\\frac{f(t+h)-f(t)}{h},\\qquad \\text{speed}=|v|"
+        ],
+        "after": [
+          "Velocity is a quantity that includes direction: if $v>0$ the point is moving in the positive direction, and if $v<0$ in the negative direction. Speed is the size without the direction, so it is at least 0.",
+          "Common mistake: the velocity at $t=3$ is $-3$, but the speed is $|-3|=3$. When asked to \"find the speed,\" don't answer with a negative value."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Acceleration",
+        "fold": null,
+        "paragraphs": [
+          "The acceleration from earlier is, precisely, the derivative of velocity, that is, the second derivative of position."
+        ],
+        "formulas": [
+          "a=\\frac{dv}{dt}=\\frac{d^2x}{dt^2}=f''(t)"
+        ],
+        "after": [
+          "Whether the speed is increasing or decreasing is determined by the signs of $v$ and $a$. Since $\\frac{d}{dt}(v^2)=2va$, when $va>0$, $v^2$ increases (speeding up), and when $va<0$, $v^2$ decreases (slowing down).",
+          "Common mistake: $a=0$ does not mean \"stopped\"; it means \"the velocity is not changing at that instant.\" Conversely, even if $v=0$, if $a\\neq0$ the point immediately starts moving. $v=0$, $a=6$ at $t=4$ is an example."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Times when the direction changes, and distance traveled",
+        "fold": null,
+        "paragraphs": [
+          "The point above changed direction at $t=2$ and $t=4$, where the sign of $v$ changes. Just reaching $v=0$ isn't enough; the sign has to change. For example, $x=t^3$ has $v=3t^2=0$ at $t=0$, but $v>0$ on both sides, so the direction doesn't change."
+        ],
+        "formulas": [
+          "x(0)=0,\\quad x(2)=20,\\quad x(4)=16,\\quad x(5)=20"
+        ],
+        "after": [
+          "The change in position from $t=0$ to $t=5$ is $x(5)-x(0)=20$, but the distance actually traveled, split at the times when the direction changes, is $20+|16-20|+|20-16|=20+4+4=28$.",
+          "Common mistake: if you find the distance as $x(5)-x(0)$, you subtract out the part where the point went back. Split at the times where the sign of $v$ changes, then add up the size of the movement on each interval."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading an x-t graph",
+        "fold": null,
+        "paragraphs": [
+          "On a graph with time $t$ on the horizontal axis and position $x$ on the vertical axis, the velocity $v=\\frac{dx}{dt}$ is the slope of the tangent line at that point. On intervals where the graph slopes up to the right, the point is moving in the positive direction; where it slopes down to the right, in the negative direction.",
+          "The acceleration $a$ describes how the slope changes. On intervals where $a>0$ the graph is concave up, and where $a<0$ it is concave down. For the point above, $a=0$ at $t=3$, and the concavity switches there. At that point the slope (velocity) is at its smallest, $-3$."
+        ],
+        "after": [
+          "In this figure, the points at $t=2$ and $t=4$ are, in terms of the sign chart, the local maximum and local minimum. Studying the local maxima and minima of position is the same as finding the times and positions where the point changes direction."
+        ],
+        "figures": [
+          {
+            "caption": "The x-t graph of $x=t^3-9t^2+24t$ (horizontal axis $t$, vertical axis $x$). At $t=2$ and $t=4$ the tangent line is horizontal, and the point changes direction.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.3,
+                  5.3
+                ],
+                "y": [
+                  -2,
+                  22
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^3 - 9*x^2 + 24*x"
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 20,
+                  "label": "(2, 20)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 16,
+                  "label": "(4, 16)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 20,
+                  "label": "(5, 20)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Simple harmonic motion",
+        "fold": null,
+        "paragraphs": [
+          "The oscillation above is, precisely, described as follows. With constants $A>0$, $\\omega>0$, and $\\alpha$, motion described by $x=A\\sin(\\omega t+\\alpha)$ is called simple harmonic motion. By the chain rule,"
+        ],
+        "formulas": [
+          "v=A\\omega\\cos(\\omega t+\\alpha),\\qquad a=-A\\omega^2\\sin(\\omega t+\\alpha)=-\\omega^2x"
+        ],
+        "after": [
+          "The period is $\\frac{2\\pi}{\\omega}$. The speed reaches its maximum, $A\\omega$, when passing through the center $x=0$, and $a=0$ at that moment. At the ends $x=\\pm A$, $v=0$ and $|a|$ is at its maximum, $A\\omega^2$.",
+          "It's the same if it is written $x=A\\cos(\\omega t+\\alpha)$: $v=-A\\omega\\sin(\\omega t+\\alpha)$ and $a=-A\\omega^2\\cos(\\omega t+\\alpha)=-\\omega^2x$. Whether written with $\\sin$ or $\\cos$, each differentiation multiplies by one more $\\omega$.",
+          "Common mistake: don't forget the derivative of the inside, $\\omega$. The velocity for $x=5\\sin4t$ is $20\\cos4t$, not $5\\cos4t$. For acceleration, $\\omega$ is multiplied twice, giving a factor of $\\omega^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Motion in a plane",
+        "fold": null,
+        "paragraphs": [
+          "The ball's velocity vector from earlier is, precisely, the following definition. If a point moving in a plane is at position $x=f(t)$, $y=g(t)$, then"
+        ],
+        "formulas": [
+          "\\vec{v}=\\left(\\frac{dx}{dt},\\ \\frac{dy}{dt}\\right),\\quad |\\vec{v}|=\\sqrt{\\left(\\frac{dx}{dt}\\right)^2+\\left(\\frac{dy}{dt}\\right)^2},\\quad \\vec{a}=\\left(\\frac{d^2x}{dt^2},\\ \\frac{d^2y}{dt^2}\\right)"
+        ],
+        "after": [
+          "The velocity vector points along the tangent to the curve the point traces. This is the same fact as $(f'(t),\\ g'(t))$ giving the tangent direction for a parametrically defined curve.",
+          "For uniform circular motion $x=r\\cos\\omega t$, $y=r\\sin\\omega t$ ($r>0$, $\\omega>0$), $|\\vec{v}|=r\\omega$ is constant and $\\vec{a}=-\\omega^2(x,\\ y)$: the acceleration always points toward the center of the circle, with magnitude $r\\omega^2$.",
+          "Common mistake: the speed is not $\\left|\\frac{dx}{dt}\\right|+\\left|\\frac{dy}{dt}\\right|$. The speed of the ball at the instant it is thrown is not $6+8=14$ but $\\sqrt{6^2+8^2}=10$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A point moves along a number line with position $x=t^3-4t^2+4t$ ($t\\ge0$). Find its velocity and acceleration at $t=1$, and say whether the point is speeding up or slowing down then. Also find the times when the point stops.",
+        "steps": [
+          "$v=3t^2-8t+4=(3t-2)(t-2)$ and $a=6t-8$.",
+          "At $t=1$, $v=3-8+4=-1$ and $a=6-8=-2$.",
+          "$v$ and $a$ are both negative, the same sign, so the point is speeding up while moving in the negative direction.",
+          "It stops where $v=0$: at $t=\\frac{2}{3}$ and $t=2$. The sign of $v$ changes around both, so the point changes direction there."
+        ],
+        "answer": "At $t=1$, the velocity is $-1$ and the acceleration is $-2$; it is speeding up. It stops at $t=\\frac{2}{3}$ and $t=2$."
+      },
+      {
+        "prompt": "For motion with position $x=\\sin t+\\sqrt{3}\\cos t$, find the position, velocity, and acceleration at $t=\\frac{\\pi}{6}$.",
+        "steps": [
+          "$v=\\cos t-\\sqrt{3}\\sin t$ and $a=-\\sin t-\\sqrt{3}\\cos t=-x$.",
+          "At $t=\\frac{\\pi}{6}$, $x=\\frac{1}{2}+\\sqrt{3}\\times\\frac{\\sqrt{3}}{2}=\\frac{1}{2}+\\frac{3}{2}=2$.",
+          "$v=\\frac{\\sqrt{3}}{2}-\\sqrt{3}\\times\\frac{1}{2}=0$ and $a=-x=-2$.",
+          "Since it can be combined into $x=2\\sin\\left(t+\\frac{\\pi}{3}\\right)$, this is simple harmonic motion with amplitude 2, and $t=\\frac{\\pi}{6}$ is exactly the instant it reaches the end $x=2$ and turns back."
+        ],
+        "answer": "Position $2$, velocity $0$, acceleration $-2$. It stops for an instant at the end of its oscillation and is about to be pulled back toward the center."
+      },
+      {
+        "prompt": "A point in the plane is at position $x=4\\cos\\pi t$, $y=4\\sin\\pi t$. Find its speed and the magnitude of its acceleration.",
+        "steps": [
+          "$\\vec{v}=(-4\\pi\\sin\\pi t,\\ 4\\pi\\cos\\pi t)$, so $|\\vec{v}|=\\sqrt{16\\pi^2(\\sin^2\\pi t+\\cos^2\\pi t)}=4\\pi$.",
+          "$\\vec{a}=(-4\\pi^2\\cos\\pi t,\\ -4\\pi^2\\sin\\pi t)=-\\pi^2(x,\\ y)$, so $|\\vec{a}|=4\\pi^2$.",
+          "This is uniform circular motion with radius $r=4$ and $\\omega=\\pi$, which agrees with $r\\omega=4\\pi$ and $r\\omega^2=4\\pi^2$."
+        ],
+        "answer": "The speed is constant at $4\\pi$ (about 12.57), the magnitude of the acceleration is $4\\pi^2$ (about 39.48), and the acceleration always points toward the origin."
+      }
+    ],
+    "summary": [
+      "Differentiating position $x$ with respect to $t$ gives velocity $v$, and differentiating again gives acceleration $a$. The sign of $v$ is the direction and $|v|$ is the speed; if $va>0$ the point speeds up, and if $va<0$ it slows down.",
+      "The direction changes at times when the sign of $v$ changes; for distance traveled, split there and add. For simple harmonic motion $x=A\\sin(\\omega t+\\alpha)$, $a=-\\omega^2x$.",
+      "In a plane, differentiate $x$ and $y$ separately to form the velocity vector; the speed is its magnitude, $\\sqrt{\\left(\\frac{dx}{dt}\\right)^2+\\left(\\frac{dy}{dt}\\right)^2}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

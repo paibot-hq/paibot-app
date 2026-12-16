@@ -1,0 +1,1315 @@
+{
+  "triangle-trig/ratios": {
+    "hook": {
+      "title": "How can you measure a building's height without climbing it?",
+      "lead": [
+        "Standing 40 m from a building, measured horizontally, you look up at the roof from an eye height of 1.5 m, and the angle you look up through is $35^\\circ$. Without climbing to the roof, you can find from these two numbers that the building is about 29.5 m tall.",
+        "The key is the fact that in a right triangle, once the size of an angle is fixed, the ratios of the sides are fixed. These ratios, given names, are the trigonometric ratios (sine, cosine, and tangent)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Right triangles with the same angle have the same side ratios",
+        "paragraphs": [
+          "In a right triangle with $\\angle C=90^\\circ$, fixing the size of $\\angle A$ fixes the shape of the triangle. Right triangles with equal $\\angle A$ have two pairs of equal angles, so they are similar even if their sizes differ.",
+          "In similar figures, the ratios of corresponding sides are equal. In a right triangle with $AC=5$ and $BC=2$, and in a right triangle with the same $\\angle A$ and $AC=10$, $BC=4$, we have $\\frac{BC}{AC}=0.4$. A ratio of sides is a number determined only by the size of $\\angle A$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a right triangle with $\\angle C=90^\\circ$, the hypotenuse is $AB=5$ and $BC=2$. In a right triangle with the same $\\angle A$ and a hypotenuse of 15, how long is the side opposite $\\angle A$?",
+          "choices": null,
+          "answer": "6",
+          "why": "The two right triangles are similar, with similarity ratio $5:15=1:3$. The opposite side is also tripled, so it is $2\\times3=6$."
+        }
+      },
+      {
+        "heading": "Sine, cosine, and tangent",
+        "paragraphs": [
+          "In right triangle $ABC$ with $\\angle C=90^\\circ$, the side $BC$ opposite $\\angle A$ is called the opposite side, the side $AC$ that forms $\\angle A$ and is not the hypotenuse is called the adjacent side, and $AB$ is the hypotenuse. We define $\\sin A=\\frac{BC}{AB}$ (opposite ÷ hypotenuse), $\\cos A=\\frac{AC}{AB}$ (adjacent ÷ hypotenuse), and $\\tan A=\\frac{BC}{AC}$ (opposite ÷ adjacent), called the sine, cosine, and tangent.",
+          "For example, if $BC=20$, $AC=21$, and $AB=29$, then $\\sin A=\\frac{20}{29}$, $\\cos A=\\frac{21}{29}$, and $\\tan A=\\frac{20}{21}$. Each ratio depends on which side it is as seen from $\\angle A$, so first check where the angle is."
+        ],
+        "figures": [
+          {
+            "caption": "Right triangle $ABC$ with $\\angle C=90^\\circ$. The three lines are extensions of sides $AC$, $BC$, and $AB$; seen from $\\angle A$, $BC$ is the opposite side, $AC$ the adjacent side, and $AB$ the hypotenuse.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  6
+                ],
+                "y": [
+                  -1,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "x": "5"
+                },
+                {
+                  "y": "2*x/5"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 2,
+                  "label": "B",
+                  "on": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In right triangle $ABC$ with $\\angle C=90^\\circ$, $BC=9$, $AC=40$, and $AB=41$. Which is $\\cos A$?",
+          "choices": [
+            "$\\frac{9}{41}$",
+            "$\\frac{40}{41}$",
+            "$\\frac{41}{40}$"
+          ],
+          "answer": "$\\frac{40}{41}$",
+          "why": "$\\cos A$ is adjacent ÷ hypotenuse; the side adjacent to $\\angle A$ is $AC=40$ and the hypotenuse is $AB=41$."
+        }
+      },
+      {
+        "heading": "Trigonometric ratios of 30°, 45°, and 60°",
+        "paragraphs": [
+          "The three sides of an isosceles right triangle are in the ratio $1:1:\\sqrt{2}$, and the three sides of the right triangle made by cutting an equilateral triangle in half are in the ratio $1:\\sqrt{3}:2$. From these, the trigonometric ratios of $45^\\circ$, $30^\\circ$, and $60^\\circ$ can be found as exact values.",
+          "For a $30^\\circ$ angle, the opposite side is 1, the adjacent side is $\\sqrt{3}$, and the hypotenuse is 2, so $\\sin30^\\circ=\\frac{1}{2}$, $\\cos30^\\circ=\\frac{\\sqrt{3}}{2}$, and $\\tan30^\\circ=\\frac{1}{\\sqrt{3}}$. For $45^\\circ$, $\\sin45^\\circ=\\cos45^\\circ=\\frac{1}{\\sqrt{2}}$ and $\\tan45^\\circ=1$. For other angles, use approximate values from a table of trigonometric ratios or a calculator."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\tan60^\\circ$?",
+          "choices": [
+            "$\\frac{\\sqrt{3}}{2}$",
+            "$\\frac{1}{\\sqrt{3}}$",
+            "$\\sqrt{3}$"
+          ],
+          "answer": "$\\sqrt{3}$",
+          "why": "For a $60^\\circ$ angle, the opposite side is $\\sqrt{3}$ and the adjacent side is 1, so $\\tan60^\\circ=\\frac{\\sqrt{3}}{1}=\\sqrt{3}$."
+        }
+      },
+      {
+        "heading": "Finding lengths with trigonometric ratios",
+        "paragraphs": [
+          "Rearranging the definitions gives $BC=AB\\sin A$, $AC=AB\\cos A$, and $BC=AC\\tan A$. If you know the length of one side and one acute angle, you can find the remaining sides.",
+          "For the building at the start, the angle of looking up was $35^\\circ$ and the horizontal distance to the building was 40 m. Since $\\tan35^\\circ\\approx0.7002$, the part above eye height is $40\\times0.7002\\approx28.0$ m. Adding the eye height of 1.5 m, the building is about 29.5 m tall.",
+          "Looking down works the same way. If the angle of looking down from the top of a 20 m cliff to a ship at sea is $30^\\circ$, the horizontal distance from the foot of the cliff to the ship is $\\frac{20}{\\tan30^\\circ}=20\\sqrt{3}\\approx34.6$ m."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a right triangle with $\\angle C=90^\\circ$, the hypotenuse is $AB=8$ and $\\angle A=30^\\circ$. How long is $BC$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$BC=AB\\sin A=8\\times\\sin30^\\circ=8\\times\\frac{1}{2}=4$."
+        }
+      },
+      {
+        "heading": "How the three trigonometric ratios are related",
+        "paragraphs": [
+          "With $\\angle C=90^\\circ$ and $BC=a$, $CA=b$, $AB=c$, dividing both sides of the Pythagorean theorem $a^2+b^2=c^2$ by $c^2$ gives $\\sin^2A+\\cos^2A=1$. Also, $\\frac{\\sin A}{\\cos A}=\\frac{a}{c}\\div\\frac{b}{c}=\\frac{a}{b}$, so $\\tan A=\\frac{\\sin A}{\\cos A}$.",
+          "With these relationships, you can find the other two ratios from one trigonometric ratio. If $\\sin A=\\frac{3}{7}$ for an acute angle A, then $\\cos^2A=1-\\frac{9}{49}=\\frac{40}{49}$, and since $\\cos A>0$, $\\cos A=\\frac{2\\sqrt{10}}{7}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\theta$ is an acute angle and $\\sin\\theta=\\frac{2}{3}$. Which is $\\cos\\theta$?",
+          "choices": [
+            "$\\frac{1}{3}$",
+            "$\\frac{\\sqrt{5}}{3}$",
+            "$\\frac{\\sqrt{13}}{3}$"
+          ],
+          "answer": "$\\frac{\\sqrt{5}}{3}$",
+          "why": "$\\cos^2\\theta=1-\\frac{4}{9}=\\frac{5}{9}$, and $\\cos\\theta>0$ for an acute angle, so $\\cos\\theta=\\frac{\\sqrt{5}}{3}$."
+        }
+      },
+      {
+        "heading": "Extending from 0° to 180°",
+        "paragraphs": [
+          "Take a point $P(x,\\ y)$ on the semicircle of radius r centered at the origin O, and let θ be the angle between the positive direction of the x-axis and the radius OP. If we define $\\sin\\theta=\\frac{y}{r}$, $\\cos\\theta=\\frac{x}{r}$, and $\\tan\\theta=\\frac{y}{x}$, these agree with the right-triangle definitions when θ is acute, and they also work for angles greater than $90^\\circ$.",
+          "For example, for $120^\\circ$ the point on the semicircle of radius 2 is $P(-1,\\ \\sqrt{3})$, so $\\sin120^\\circ=\\frac{\\sqrt{3}}{2}$, $\\cos120^\\circ=-\\frac{1}{2}$, and $\\tan120^\\circ=-\\sqrt{3}$. When θ is obtuse, x is negative, so cos and tan are negative.",
+          "When θ is $90^\\circ$, P is on the y-axis and $x=0$, so $\\tan90^\\circ$ is not determined. As θ moves from $0^\\circ$ to $180^\\circ$, $\\sin\\theta$ increases from 0 to 1 and goes back to 0, while $\\cos\\theta$ keeps decreasing from 1 to $-1$."
+        ],
+        "figures": [
+          {
+            "caption": "The circle of radius 2 centered at the origin O, and the point $P(-1,\\ \\sqrt{3})$ at the $120^\\circ$ position. The dashed line is line OP; we use the semicircle above the x-axis.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -1,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 4"
+                },
+                {
+                  "y": "-sqrt(3)*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 1.7320508075688772,
+                  "label": "P",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "triangle-trig/ratios:semicircle"
+        },
+        "quick": {
+          "q": "What is the value of $\\cos135^\\circ$?",
+          "choices": [
+            "$-\\frac{1}{\\sqrt{2}}$",
+            "$\\frac{1}{\\sqrt{2}}$",
+            "$-1$"
+          ],
+          "answer": "$-\\frac{1}{\\sqrt{2}}$",
+          "why": "On the semicircle of radius $\\sqrt{2}$, the point at the $135^\\circ$ position is $(-1,\\ 1)$. So $\\cos135^\\circ=\\frac{-1}{\\sqrt{2}}=-\\frac{1}{\\sqrt{2}}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the trigonometric ratios in a right triangle",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"ratios of sides are determined by the angle alone\" is, precisely, as follows. In right triangle $ABC$ with $\\angle C=90^\\circ$, let $BC=a$, $CA=b$, $AB=c$. The sine, cosine, and tangent of the acute angle A are defined as follows."
+        ],
+        "formulas": [
+          "\\sin A=\\frac{a}{c},\\qquad \\cos A=\\frac{b}{c},\\qquad \\tan A=\\frac{a}{b}"
+        ],
+        "after": [
+          "All right triangles with equal $\\angle A$ are similar, so these values do not depend on the size of the triangle; they are determined only by the size of $\\angle A$.",
+          "Common mistake: The opposite side and the adjacent side switch depending on which angle you look from. In the same triangle, seen from $\\angle B$, the opposite side is $CA$ and the adjacent side is $BC$, so $\\sin B=\\frac{b}{c}$, which equals $\\cos A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Values for 30°, 45°, 60° and the table of trigonometric ratios",
+        "fold": null,
+        "paragraphs": [
+          "The earlier trigonometric ratios of special angles are, precisely, the following values. For other angles, read approximate values from a table of trigonometric ratios (a table of values for every $1^\\circ$, to four decimal places)."
+        ],
+        "formulas": [
+          "\\sin30^\\circ=\\frac{1}{2},\\quad \\cos30^\\circ=\\frac{\\sqrt{3}}{2},\\quad \\tan30^\\circ=\\frac{1}{\\sqrt{3}}",
+          "\\sin45^\\circ=\\frac{1}{\\sqrt{2}},\\quad \\cos45^\\circ=\\frac{1}{\\sqrt{2}},\\quad \\tan45^\\circ=1",
+          "\\sin60^\\circ=\\frac{\\sqrt{3}}{2},\\quad \\cos60^\\circ=\\frac{1}{2},\\quad \\tan60^\\circ=\\sqrt{3}"
+        ],
+        "after": [
+          "Examples of values from the table: $\\sin35^\\circ\\approx0.5736$, $\\cos35^\\circ\\approx0.8192$, $\\tan35^\\circ\\approx0.7002$.",
+          "Common mistake: $\\sin30^\\circ$ and $\\sin60^\\circ$ are easy to mix up, so check that \"a smaller angle has a shorter opposite side.\" The side opposite $30^\\circ$ is the shortest of the three sides, so $\\sin30^\\circ$ is the smaller value, $\\frac{1}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formulas for side lengths, and angles of elevation and depression",
+        "fold": null,
+        "paragraphs": [
+          "The earlier way of finding lengths is, precisely, the following three formulas obtained by rearranging the definitions. The angle between your line of sight and the horizontal when looking up is called the angle of elevation, and the angle between your line of sight and the horizontal when looking down is called the angle of depression."
+        ],
+        "formulas": [
+          "a=c\\sin A,\\qquad b=c\\cos A,\\qquad a=b\\tan A"
+        ],
+        "after": [
+          "In the building example, we found the height from the angle of elevation $35^\\circ$ and the horizontal distance 40 m using $a=b\\tan A$.",
+          "The same formulas are used for an angle of depression. The angle between the downward line of sight and the horizontal is the angle of depression, so if you consider the right triangle with the height as the opposite side and the horizontal distance as the adjacent side, height ÷ horizontal distance is the tangent of the angle of depression.",
+          "Common mistake: To find the hypotenuse, divide. If $a=5$ and $\\angle A=30^\\circ$, then $c=\\frac{a}{\\sin A}=5\\div\\frac{1}{2}=10$, not $5\\times\\frac{1}{2}=2.5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relationships among the trigonometric ratios",
+        "fold": null,
+        "paragraphs": [
+          "The earlier relationships among the three trigonometric ratios are, precisely, the following three formulas."
+        ],
+        "formulas": [
+          "\\sin^2\\theta+\\cos^2\\theta=1",
+          "\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}",
+          "1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}"
+        ],
+        "after": [
+          "Derivation: The third formula is obtained by dividing both sides of the first by $\\cos^2\\theta$. Also, the other acute angle of the right triangle is $90^\\circ-\\theta$, so $\\sin(90^\\circ-\\theta)=\\cos\\theta$, $\\cos(90^\\circ-\\theta)=\\sin\\theta$, and $\\tan(90^\\circ-\\theta)=\\frac{1}{\\tan\\theta}$ also hold.",
+          "Common mistake: $\\sin^2\\theta$ means $(\\sin\\theta)^2$, not $\\sin(\\theta^2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Trigonometric ratios from 0° to 180°",
+        "fold": null,
+        "paragraphs": [
+          "The earlier definition using a semicircle is, precisely, as follows. On the semicircle of radius r centered at the origin, take the point $P(x,\\ y)$ such that the angle with the positive direction of the x-axis is θ ($0^\\circ\\le\\theta\\le180^\\circ$)."
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{y}{r},\\qquad \\cos\\theta=\\frac{x}{r},\\qquad \\tan\\theta=\\frac{y}{x}"
+        ],
+        "after": [
+          "When $\\theta=90^\\circ$, $x=0$, so $\\tan90^\\circ$ is not defined. At the end angles, $\\sin0^\\circ=0$, $\\cos0^\\circ=1$, $\\sin90^\\circ=1$, $\\cos90^\\circ=0$, $\\sin180^\\circ=0$, and $\\cos180^\\circ=-1$.",
+          "The ranges of values are $0\\le\\sin\\theta\\le1$ and $-1\\le\\cos\\theta\\le1$, and when θ is obtuse, $\\cos\\theta<0$ and $\\tan\\theta<0$. The three relationship formulas hold as they are in this range too (the second and third, which contain $\\tan\\theta$, when $\\theta\\ne90^\\circ$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Trigonometric ratios of 180° − θ, and finding an angle from a trigonometric ratio",
+        "fold": null,
+        "paragraphs": [
+          "The earlier values for $120^\\circ$ can, precisely, be found from the values for $60^\\circ$ with the following formulas. This is because the point $(-x,\\ y)$, symmetric to the point $P(x,\\ y)$ at angle θ about the y-axis, is at angle $180^\\circ-\\theta$."
+        ],
+        "formulas": [
+          "\\sin(180^\\circ-\\theta)=\\sin\\theta,\\quad \\cos(180^\\circ-\\theta)=-\\cos\\theta,\\quad \\tan(180^\\circ-\\theta)=-\\tan\\theta"
+        ],
+        "after": [
+          "For example, $\\cos150^\\circ=-\\cos30^\\circ=-\\frac{\\sqrt{3}}{2}$ and $\\tan150^\\circ=-\\tan30^\\circ=-\\frac{1}{\\sqrt{3}}$.",
+          "Common mistake: For $0^\\circ\\le\\theta\\le180^\\circ$, there are two values of θ with $\\sin\\theta=\\frac{1}{2}$: $30^\\circ$ and $150^\\circ$. A value of cos determines θ uniquely, but when you find cos from a value of sin and θ might be obtuse, consider both signs of $\\cos\\theta=\\pm\\sqrt{1-\\sin^2\\theta}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How trigonometric ratios change, and the slope of a line",
+        "fold": "advanced",
+        "paragraphs": [
+          "As θ increases from $0^\\circ$ to $90^\\circ$, $\\sin\\theta$ increases from 0 to 1, $\\cos\\theta$ decreases from 1 to 0, and $\\tan\\theta$ increases from 0 without bound. From $90^\\circ$ to $180^\\circ$, $\\sin\\theta$ decreases from 1 to 0, and $\\cos\\theta$ decreases from 0 to $-1$. $\\tan\\theta$ takes negative values: just past $90^\\circ$ its absolute value is very large, and it increases until it reaches 0 at $180^\\circ$.",
+          "If θ ($0^\\circ\\le\\theta<180^\\circ$, $\\theta\\ne90^\\circ$) is the angle between the line $y=mx$ through the origin and the positive direction of the x-axis, then considering the point $(1,\\ m)$ on the line gives $m=\\tan\\theta$. The slope of a line equals the tangent of the angle it makes with the x-axis."
+        ],
+        "formulas": [
+          "m=\\tan\\theta"
+        ],
+        "after": [
+          "For example, the line $y=\\sqrt{3}x$ makes a $60^\\circ$ angle with the positive direction of the x-axis, and the line $y=-x$ makes a $135^\\circ$ angle. A line with a negative slope makes an obtuse angle with the x-axis."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In right triangle $ABC$ with $\\angle C=90^\\circ$, $BC=12$ and $AC=35$. Find $\\sin A$, $\\cos A$, and $\\tan A$.",
+        "steps": [
+          "By the Pythagorean theorem, $AB^2=12^2+35^2=144+1225=1369$, so $AB=37$.",
+          "Seen from $\\angle A$, the opposite side is $BC=12$, the adjacent side is $AC=35$, and the hypotenuse is $AB=37$.",
+          "$\\sin A=\\frac{12}{37}$, $\\cos A=\\frac{35}{37}$, $\\tan A=\\frac{12}{35}$."
+        ],
+        "answer": "$\\sin A=\\frac{12}{37}$, $\\cos A=\\frac{35}{37}$, $\\tan A=\\frac{12}{35}$"
+      },
+      {
+        "prompt": "For $0^\\circ\\le\\theta\\le180^\\circ$ with $\\tan\\theta=2$, find $\\cos\\theta$ and $\\sin\\theta$.",
+        "steps": [
+          "Since $\\tan\\theta>0$, θ is acute, so $\\cos\\theta>0$.",
+          "Substituting into $1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}$ gives $1+4=\\frac{1}{\\cos^2\\theta}$, so $\\cos^2\\theta=\\frac{1}{5}$.",
+          "Since $\\cos\\theta>0$, $\\cos\\theta=\\frac{1}{\\sqrt{5}}=\\frac{\\sqrt{5}}{5}$.",
+          "$\\sin\\theta=\\tan\\theta\\cos\\theta=2\\times\\frac{\\sqrt{5}}{5}=\\frac{2\\sqrt{5}}{5}$."
+        ],
+        "answer": "$\\cos\\theta=\\frac{\\sqrt{5}}{5}$ (about $0.447$), $\\sin\\theta=\\frac{2\\sqrt{5}}{5}$"
+      },
+      {
+        "prompt": "A 6 m ladder is leaned against a wall so that it makes a $75^\\circ$ angle with the ground. About how many meters above the ground is the top end of the ladder? Use $\\sin75^\\circ\\approx0.9659$ and give the answer to one decimal place.",
+        "steps": [
+          "Consider the right triangle in which the ladder is the hypotenuse and the height is the side opposite the $75^\\circ$ angle.",
+          "The height is $6\\sin75^\\circ\\approx6\\times0.9659=5.7954$.",
+          "Rounding to one decimal place gives about 5.8 m.",
+          "In the same way, the distance from the bottom end of the ladder to the wall is found as $6\\cos75^\\circ$."
+        ],
+        "answer": "About 5.8 m"
+      }
+    ],
+    "summary": [
+      "In a right triangle with $\\angle C=90^\\circ$, $\\sin A$ is opposite ÷ hypotenuse, $\\cos A$ is adjacent ÷ hypotenuse, and $\\tan A$ is opposite ÷ adjacent; each is determined only by the size of $\\angle A$.",
+      "The values for $30^\\circ$, $45^\\circ$, and $60^\\circ$ come from the $1:\\sqrt{3}:2$ and $1:1:\\sqrt{2}$ triangles, and relationships such as $\\sin^2\\theta+\\cos^2\\theta=1$ let you find the other ratios from one trigonometric ratio.",
+      "Defined by the coordinates of a point on a semicircle, the trigonometric ratios extend from $0^\\circ$ to $180^\\circ$; for obtuse angles cos and tan are negative, and $\\sin(180^\\circ-\\theta)=\\sin\\theta$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/sine-law": {
+    "hook": {
+      "title": "How can you measure the distance to the far bank of a river without crossing it?",
+      "lead": [
+        "On this side of a river, take two points A and B 100 m apart, and look at a tree C on the far bank. If you can measure $\\angle CAB=50^\\circ$ and $\\angle CBA=70^\\circ$, you can calculate that the distance from A to the tree is about 108.5 m.",
+        "What we use here is the law of sines. Even when a triangle is not a right triangle, the ratio of a side length to the sine of the angle opposite that side is constant. That constant value is the diameter of the circumscribed circle."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Pair each side with the angle opposite it",
+        "paragraphs": [
+          "In triangle $ABC$, we write the sizes of the angles at vertices A, B, C as $A$, $B$, $C$, and the lengths of the sides opposite them as $a=BC$, $b=CA$, $c=AB$. The law of sines is a theorem about these pairs of \"opposite side and angle.\"",
+          "In a triangle, the larger the angle, the longer the side opposite it. For example, in a triangle with sides 5, 7, 8, the angle opposite the longest side, 8, is the largest angle. If you get the pairs of angles and sides wrong, even the relative sizes in your answer come out wrong."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$, the length of side $CA$ is written $b$. Which angle is paired with (opposite) $b$?",
+          "choices": [
+            "$A$",
+            "$B$",
+            "$C$"
+          ],
+          "answer": "$B$",
+          "why": "Side $CA$ is opposite vertex B, so the paired angle is $B$."
+        }
+      },
+      {
+        "heading": "Express a side using the diameter of the circumscribed circle",
+        "paragraphs": [
+          "Let O be the center and R the radius of the circumscribed circle of triangle $ABC$. Draw the diameter $BA'$ through B. Then $\\angle BA'C$ and $\\angle BAC$ are inscribed angles that intercept the same arc $BC$, so they are equal (when A is acute), and $\\angle BCA'=90^\\circ$.",
+          "In right triangle $A'BC$, the hypotenuse is $BA'=2R$, so $BC=2R\\sin A'$, that is, $a=2R\\sin A$. In the same way, $b=2R\\sin B$ and $c=2R\\sin C$."
+        ],
+        "figures": [
+          {
+            "caption": "The circumscribed circle of radius 2 and the vertices of triangle $ABC$ ($A=60^\\circ$). The dashed line extends the diameter $BA'$ through $B$; $\\angle BA'C=\\angle BAC$ and $\\angle BCA'=90^\\circ$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 4"
+                },
+                {
+                  "y": "x/sqrt(3)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 2,
+                  "label": "A",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1.7320508075688772,
+                  "y": -1,
+                  "label": "B",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1.7320508075688772,
+                  "y": -1,
+                  "label": "C",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.7320508075688772,
+                  "y": 1,
+                  "label": "A'",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$ with circumradius $R=5$ and $A=30^\\circ$, how long is side $a$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$a=2R\\sin A=2\\times5\\times\\frac{1}{2}=5$."
+        }
+      },
+      {
+        "heading": "Find sides with the law of sines",
+        "paragraphs": [
+          "Rearranging $a=2R\\sin A$ and the others gives $\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R$. This is the law of sines. If you know one side and two angles, you can find the third angle by subtracting from $180^\\circ$, and then find the remaining sides.",
+          "In the river example at the start, $C=180^\\circ-50^\\circ-70^\\circ=60^\\circ$. Since $\\frac{b}{\\sin70^\\circ}=\\frac{100}{\\sin60^\\circ}$, $b=\\frac{100\\sin70^\\circ}{\\sin60^\\circ}\\approx\\frac{100\\times0.9397}{0.8660}\\approx108.5$ m."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$, $a=10$, $A=30^\\circ$, and $B=60^\\circ$. Which is $b$?",
+          "choices": [
+            "$10\\sqrt{3}$",
+            "$\\frac{10\\sqrt{3}}{3}$",
+            "$5\\sqrt{3}$"
+          ],
+          "answer": "$10\\sqrt{3}$",
+          "why": "$b=\\frac{a\\sin B}{\\sin A}=10\\times\\frac{\\sqrt{3}}{2}\\div\\frac{1}{2}=10\\sqrt{3}$. This triangle is a right triangle with $C=90^\\circ$, which also agrees with $\\tan60^\\circ=\\sqrt{3}$."
+        }
+      },
+      {
+        "heading": "The same formula works even with an obtuse angle",
+        "paragraphs": [
+          "When A is obtuse, A and $A'$ are on opposite sides of chord $BC$, so $\\angle BA'C=180^\\circ-A$. Even so, $\\sin(180^\\circ-A)=\\sin A$, so $a=2R\\sin A$ still holds. If A is a right angle, $a$ is the diameter itself, and $\\sin90^\\circ=1$.",
+          "In other words, the law of sines holds whether the angle is acute, right, or obtuse. The sine of an obtuse angle is also positive, so when you substitute, use the value of the sine of $180^\\circ-\\theta$, as in $\\sin135^\\circ=\\frac{1}{\\sqrt{2}}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$, $a=6$ and $A=150^\\circ$. What is the circumradius R?",
+          "choices": null,
+          "answer": "6",
+          "why": "$\\frac{a}{\\sin A}=2R$ and $\\sin150^\\circ=\\frac{1}{2}$, so $2R=6\\div\\frac{1}{2}=12$ and $R=6$."
+        }
+      },
+      {
+        "heading": "Find an angle from two sides and a non-included angle",
+        "paragraphs": [
+          "When you know two sides and an angle not between them, such as $a=\\sqrt{6}$, $b=2$, $B=45^\\circ$, the law of sines gives $\\sin A=\\frac{a\\sin B}{b}=\\frac{\\sqrt{6}\\times\\frac{\\sqrt{2}}{2}}{2}=\\frac{\\sqrt{3}}{2}$.",
+          "For $0^\\circ<A<180^\\circ$, there are two values of A with $\\sin A=\\frac{\\sqrt{3}}{2}$: $60^\\circ$ and $120^\\circ$. Both give $A+B<180^\\circ$, so there are two triangles, one with $C=75^\\circ$ and one with $C=15^\\circ$.",
+          "On the other hand, if $a=\\sqrt{2}$, $b=2$, $B=45^\\circ$, then $\\sin A=\\frac{1}{2}$, and the candidates are $30^\\circ$ and $150^\\circ$, but $150^\\circ+45^\\circ>180^\\circ$, so only $A=30^\\circ$ works. Write out both candidates and check them with the angle sum."
+        ],
+        "demo": {
+          "id": "triangle-trig/sine-law:ssa"
+        },
+        "quick": {
+          "q": "For $0^\\circ<A<180^\\circ$, which values of A give $\\sin A=\\frac{\\sqrt{3}}{2}$?",
+          "choices": [
+            "Only $60^\\circ$",
+            "$60^\\circ$ and $120^\\circ$",
+            "$30^\\circ$ and $150^\\circ$"
+          ],
+          "answer": "$60^\\circ$ and $120^\\circ$",
+          "why": "$\\sin(180^\\circ-60^\\circ)=\\sin60^\\circ$, so there are two: $60^\\circ$ and $120^\\circ$. Whether a triangle is formed is checked with the sum with the remaining angle."
+        }
+      },
+      {
+        "heading": "Find a height by looking up from two points",
+        "paragraphs": [
+          "From two points A and B in a straight line toward the point Q directly below a tower ($AB=20$ m, B closer to the tower), you look up at the top P of the tower. The angle of looking up is $30^\\circ$ from A and $60^\\circ$ from B. In triangle $PAB$, $\\angle PAB=30^\\circ$ and $\\angle PBA=180^\\circ-60^\\circ=120^\\circ$, so $\\angle APB=30^\\circ$.",
+          "By the law of sines, $\\frac{PB}{\\sin30^\\circ}=\\frac{20}{\\sin30^\\circ}$, so $PB=20$ m. In right triangle $PBQ$, the height of the tower is $PQ=PB\\sin60^\\circ=10\\sqrt{3}\\approx17.3$ m (eye height is ignored).",
+          "Even if you can't get to the base Q of the tower, by measuring angles at two points on a line toward Q, you can find the slanted distance $PB$ with the law of sines and convert it to a height with trigonometric ratios."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "At two points lined up the same way, the angle of looking up is $30^\\circ$ from A and $45^\\circ$ from B. How many degrees is $\\angle APB$?",
+          "choices": null,
+          "answer": "15",
+          "why": "In triangle $PAB$, $\\angle PBA=180^\\circ-45^\\circ=135^\\circ$, so $\\angle APB=180^\\circ-30^\\circ-135^\\circ=15^\\circ$. The $45^\\circ$ angle at B is an exterior angle of triangle $PAB$, so you can also get it as $45^\\circ-30^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The law of sines",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"a side ÷ the sine of the opposite angle is constant\" is, precisely, the following theorem. If R is the radius of the circumscribed circle of triangle $ABC$, then the following hold."
+        ],
+        "formulas": [
+          "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R",
+          "a:b:c=\\sin A:\\sin B:\\sin C"
+        ],
+        "after": [
+          "The second formula is obtained by dividing each of $a=2R\\sin A$, $b=2R\\sin B$, $c=2R\\sin C$ by $2R$. The ratio of the sides equals the ratio of the sines of the angles, not the ratio of the angles themselves.",
+          "Also, $2R$ is a single number determined by each triangle, so you may set any two of the three fractions equal. Choose the pair you know and the pair that contains what you want to find.",
+          "Common mistake: The angle in the denominator is the angle opposite the side in the numerator. If you mismatch the pairs, as in $\\frac{a}{\\sin B}$, the equation does not hold."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof of the law of sines",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier explanation using the circumscribed circle is shown precisely by splitting into three cases: A acute, right, or obtuse. In every case, let $BA'$ be the diameter through B ($BA'=2R$).",
+          "When A is acute: A and $A'$ are on the same side of chord $BC$, so $\\angle BA'C=A$. It is an inscribed angle that intercepts a semicircle, so $\\angle BCA'=90^\\circ$ and $a=BC=2R\\sin A$. When A is a right angle: $BC$ is a diameter, so $a=2R=2R\\sin90^\\circ$.",
+          "When A is obtuse: $\\angle BAC$ is the inscribed angle that intercepts arc $BC$ on the side not containing A, so the central angle of that arc is $2A$. $A'$ is on this arc not containing A, so $\\angle BA'C$ is the inscribed angle that intercepts arc $BC$ on the side containing A. The central angle of the arc containing A is $360^\\circ-2A$, so $\\angle BA'C=180^\\circ-A$. $\\angle BCA'=90^\\circ$ holds in this case too, so $a=2R\\sin(180^\\circ-A)=2R\\sin A$."
+        ],
+        "formulas": [
+          "a=2R\\sin A"
+        ],
+        "after": [
+          "In the same way, $b=2R\\sin B$ and $c=2R\\sin C$ can be shown for B and C, so the law of sines holds."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When to use the law of sines",
+        "fold": null,
+        "paragraphs": [
+          "The earlier way of finding sides is, precisely, the method for when you know \"one side and the angles at both ends\" or \"one side and two angles.\" Find the third angle from $A+B+C=180^\\circ$, and find a side in the following form. The circumradius can be found from one pair of a side and its opposite angle."
+        ],
+        "formulas": [
+          "b=\\frac{a\\sin B}{\\sin A},\\qquad R=\\frac{a}{2\\sin A}"
+        ],
+        "after": [
+          "You can check whether an answer is reasonable with \"the larger the angle, the longer the opposite side.\" If $B>A$ but you get $b<a$, you have mismatched a pair somewhere.",
+          "Common mistake: Watch out for the mistake of multiplying by $\\sin A$ when you should divide by $\\sin A$. Multiplying both sides of $\\frac{b}{\\sin B}=\\frac{a}{\\sin A}$ by $\\sin B$ gives $b=\\frac{a\\sin B}{\\sin A}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When two sides and a non-included angle are given",
+        "fold": null,
+        "paragraphs": [
+          "The earlier case with \"two possibilities\" is, precisely, examined as follows. When $a$, $b$, and $B$ are known, find $\\sin A$ from the law of sines."
+        ],
+        "formulas": [
+          "\\sin A=\\frac{a\\sin B}{b}"
+        ],
+        "after": [
+          "If the right side is greater than 1, no triangle exists. If it equals 1, the only candidate is $A=90^\\circ$, and there is one triangle when $A+B<180^\\circ$ (when B is acute). If it is less than 1, there are two candidates, an acute $A_1$ and an obtuse $180^\\circ-A_1$, and only those that satisfy $A+B<180^\\circ$ are answers.",
+          "Common mistake: A frequent error is writing only the acute candidate and dropping the obtuse candidate without checking it. On the other hand, you must not keep a candidate for which $A+B$ is $180^\\circ$ or more.",
+          "Going further: When B is acute, there are 0 triangles if $b<a\\sin B$, 1 if $b=a\\sin B$, 2 if $a\\sin B<b<a$, and 1 if $b\\ge a$. You can see this by considering how many times the circle of radius b centered at C meets the ray from B.",
+          "Checking with the earlier examples: for $a=\\sqrt{6}$, $b=2$, $B=45^\\circ$, $a\\sin B=\\sqrt{3}$ and $\\sqrt{3}<2<\\sqrt{6}$, so there are two triangles. For $a=\\sqrt{2}$, $b=2$, $b\\ge a$, so there is one, and both agree with the results found with the law of sines."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Ratios of sides and angles",
+        "fold": null,
+        "paragraphs": [
+          "Using the earlier $a:b:c=\\sin A:\\sin B:\\sin C$, you can get the ratio of the sides from the sizes of the angles. For example, if $A:B:C=1:1:4$, then $A=B=30^\\circ$ and $C=120^\\circ$, so $a:b:c=\\frac{1}{2}:\\frac{1}{2}:\\frac{\\sqrt{3}}{2}=1:1:\\sqrt{3}$."
+        ],
+        "formulas": [
+          "A:B:C=1:1:4\\ \\Longrightarrow\\ a:b:c=1:1:\\sqrt{3}"
+        ],
+        "after": [
+          "Common mistake: Even if the ratio of the angles is $1:1:4$, the ratio of the sides is not $1:1:4$. To move to the ratio of the sides, always find the angles first and then take their sines."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choosing between the law of sines and the law of cosines",
+        "fold": null,
+        "paragraphs": [
+          "As in the earlier tower example, which theorem to use depends on which combination of sides and angles you know. Of the six parts of a triangle (three sides and three angles), if you know one side and two angles, two sides and the included angle, or three sides, the triangle is determined uniquely and you can find the rest. With two sides and a non-included angle, as we saw, there may be two triangles, or no triangle at all.",
+          "When you know one side and two angles, or when you want the circumradius, use the law of sines. When you know two sides and the included angle, or three sides, use the law of cosines $a^2=b^2+c^2-2bc\\cos A$. With two sides and a non-included angle, either find an angle with the law of sines, or set up a quadratic equation in a side with the law of cosines."
+        ],
+        "formulas": [
+          "\\text{one side and two angles}\\ \\to\\ \\text{law of sines},\\qquad \\text{two sides and included angle, or three sides}\\ \\to\\ \\text{law of cosines}"
+        ],
+        "after": [
+          "Common mistake: If you know two sides and the included angle and try to use the law of sines, every equation still has two unknowns and you can't solve it. To use the law of sines, you need to know at least one pair of a side and its opposite angle."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In triangle $ABC$, $a=6$, $A=30^\\circ$, and $C=135^\\circ$. Find the length of side $c$.",
+        "steps": [
+          "The angle paired with $c$ is $C$, so set $\\frac{c}{\\sin C}=\\frac{a}{\\sin A}$.",
+          "$c=\\frac{a\\sin C}{\\sin A}=\\frac{6\\sin135^\\circ}{\\sin30^\\circ}$.",
+          "Substituting $\\sin135^\\circ=\\frac{1}{\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$ and $\\sin30^\\circ=\\frac{1}{2}$ gives $c=6\\times\\frac{\\sqrt{2}}{2}\\div\\frac{1}{2}=6\\sqrt{2}$.",
+          "$c$, opposite the largest angle C, is the longest side, which agrees with the estimate."
+        ],
+        "answer": "$c=6\\sqrt{2}$ (about $8.49$)"
+      },
+      {
+        "prompt": "In triangle $ABC$, $b=6$ and $B=120^\\circ$. Find the circumradius R.",
+        "steps": [
+          "By the law of sines, $\\frac{b}{\\sin B}=2R$.",
+          "$\\sin120^\\circ=\\frac{\\sqrt{3}}{2}$, so $2R=6\\div\\frac{\\sqrt{3}}{2}=\\frac{12}{\\sqrt{3}}=4\\sqrt{3}$.",
+          "So $R=2\\sqrt{3}$.",
+          "Since $\\sin120^\\circ=\\sin60^\\circ$, a triangle with B equal to $60^\\circ$ and $b=6$ also has the same circumradius, $2\\sqrt{3}$."
+        ],
+        "answer": "$R=2\\sqrt{3}$ (about $3.46$)"
+      },
+      {
+        "prompt": "In triangle $ABC$, $b=\\sqrt{2}$, $c=2$, and $B=30^\\circ$. Find the sizes of C and A.",
+        "steps": [
+          "By the law of sines, $\\frac{\\sqrt{2}}{\\sin30^\\circ}=\\frac{2}{\\sin C}$, so $\\sin C=\\frac{2\\sin30^\\circ}{\\sqrt{2}}=\\frac{1}{\\sqrt{2}}$.",
+          "For $0^\\circ<C<180^\\circ$, the values of C with $\\sin C=\\frac{1}{\\sqrt{2}}$ are $45^\\circ$ and $135^\\circ$.",
+          "When $C=45^\\circ$, $B+C=75^\\circ<180^\\circ$, so a triangle is formed, and $A=105^\\circ$.",
+          "When $C=135^\\circ$, $B+C=165^\\circ<180^\\circ$, so a triangle is formed, and $A=15^\\circ$.",
+          "Both are answers."
+        ],
+        "answer": "$C=45^\\circ$, $A=105^\\circ$, or $C=135^\\circ$, $A=15^\\circ$"
+      }
+    ],
+    "summary": [
+      "In triangle $ABC$, the ratio of a side to the sine of the angle opposite it is constant: $\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R$ (R is the circumradius).",
+      "If you know one side and two angles, you can find the remaining sides, and from one pair of a side and its opposite angle you can find the circumradius. Even for an obtuse angle, $\\sin(180^\\circ-A)=\\sin A$, so the same formula works.",
+      "When you find an angle from two sides and a non-included angle, there may be two candidates, one acute and one obtuse; every candidate for which the angle sum is less than $180^\\circ$ is an answer."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/cosine-law": {
+    "hook": {
+      "title": "How many meters apart are two towns on opposite sides of a mountain?",
+      "lead": [
+        "There is a plan to dig a tunnel between town A on the far side of a mountain and town B on this side. Measuring from point C, which has a good view, gives $CA=800$ m, $CB=1500$ m, and $\\angle ACB=60^\\circ$.",
+        "The mountain is in the way, so the distance between A and B can't be measured directly, but from these three numbers we can find $AB=1300$ m. What we use is the law of cosines, which extends the Pythagorean theorem to triangles that are not right triangles."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The Pythagorean theorem works only for a right angle",
+        "paragraphs": [
+          "In triangle $ABC$, if $\\angle C=90^\\circ$, then $c^2=a^2+b^2$ ($a=BC$, $b=CA$, $c=AB$). But if you open $\\angle C$ wider while keeping the lengths of the two sides $a$ and $b$ the same, the opposite side $c$ gets longer.",
+          "That is, when $\\angle C$ is less than $90^\\circ$, $c^2$ is less than $a^2+b^2$, and when the angle is greater than $90^\\circ$, it is greater than $a^2+b^2$. The law of cosines expresses this difference using $\\cos C$.",
+          "For example, with $a=3$ and $b=4$, $c^2=25$ if $\\angle C=90^\\circ$, but $c^2=13$ if $\\angle C=60^\\circ$ and $c^2=37$ if $\\angle C=120^\\circ$. These differences, $-12$ and $+12$, are the values of $-2ab\\cos C$, which appears later."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$, when $\\angle C$ is acute, which is correct?",
+          "choices": [
+            "$c^2<a^2+b^2$",
+            "$c^2=a^2+b^2$",
+            "$c^2>a^2+b^2$"
+          ],
+          "answer": "$c^2<a^2+b^2$",
+          "why": "If $\\angle C$ is closed smaller than $90^\\circ$, the opposite side $c$ becomes shorter than when the angle is a right angle."
+        }
+      },
+      {
+        "heading": "Find the opposite side with the law of cosines",
+        "paragraphs": [
+          "In triangle $ABC$, $c^2=a^2+b^2-2ab\\cos C$ holds. This is the law of cosines; if you know two sides and the included angle, you can find the remaining side. If $\\angle C=90^\\circ$, then $\\cos C=0$, and it agrees with the Pythagorean theorem.",
+          "For the tunnel at the start, $AB^2=800^2+1500^2-2\\times800\\times1500\\times\\cos60^\\circ=640000+2250000-1200000=1690000$, so $AB=1300$ m.",
+          "The law of sines could not be used unless you knew one pair of a side and its opposite angle. With the law of cosines, you can find the remaining side even from two sides and the included angle, a condition that contains no opposite pair at all."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$, $a=3$, $b=7$, and $C=60^\\circ$. What is the value of $c^2$?",
+          "choices": null,
+          "answer": "37",
+          "why": "$c^2=9+49-2\\times3\\times7\\times\\frac{1}{2}=58-21=37$."
+        }
+      },
+      {
+        "heading": "Using coordinates, the law of cosines comes out",
+        "paragraphs": [
+          "Put C at the origin and B at $(a,\\ 0)$. A is at distance $b$ from C, in the direction making angle C with the positive direction of the x-axis, so $A(b\\cos C,\\ b\\sin C)$. This holds even when C is obtuse.",
+          "From the distance between two points, $c^2=(b\\cos C-a)^2+(b\\sin C)^2=b^2(\\cos^2C+\\sin^2C)-2ab\\cos C+a^2$. Using $\\sin^2C+\\cos^2C=1$ gives $c^2=a^2+b^2-2ab\\cos C$.",
+          "If C is a right angle, A is $(0,\\ b)$ and $c^2=a^2+b^2$. If C is obtuse, $b\\cos C<0$ and A lies to the left of the y-axis, but the coordinate formula is the same, so the law of cosines can be shown without splitting into cases."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $C=120^\\circ$, what happens to the $-2ab\\cos C$ part of the law of cosines?",
+          "choices": [
+            "It is negative",
+            "It is 0",
+            "It is positive"
+          ],
+          "answer": "It is positive",
+          "why": "$\\cos120^\\circ=-\\frac{1}{2}$ is negative, so $-2ab\\cos C=ab$ is positive, and $c^2$ is greater than $a^2+b^2$."
+        }
+      },
+      {
+        "heading": "Find angles from three sides",
+        "paragraphs": [
+          "Solving the law of cosines for $\\cos C$ gives $\\cos C=\\frac{a^2+b^2-c^2}{2ab}$. If you know the lengths of the three sides, you can find the cosine of any angle.",
+          "For example, if $a=3$, $b=8$, and $c=7$, then $\\cos C=\\frac{9+64-49}{2\\times3\\times8}=\\frac{24}{48}=\\frac{1}{2}$, so $C=60^\\circ$. For $0^\\circ<C<180^\\circ$, the value of cos determines the angle uniquely.",
+          "If the three numbers are not the sides of a triangle, the value from this formula does not fall in the range greater than $-1$ and less than $1$. For example, with 2, 3, 6, $\\frac{4+9-36}{2\\times2\\times3}=-\\frac{23}{12}<-1$, and indeed $2+3<6$, so no triangle can be formed."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a triangle with sides $a=2$, $b=3$, $c=4$, what is the value of $\\cos C$?",
+          "choices": null,
+          "answer": "-1/4",
+          "why": "$\\cos C=\\frac{4+9-16}{2\\times2\\times3}=\\frac{-3}{12}=-\\frac{1}{4}$."
+        }
+      },
+      {
+        "heading": "Tell acute, right, and obtuse apart",
+        "paragraphs": [
+          "The denominator $2ab$ of $\\cos C$ is positive, so the sign of $\\cos C$ is the same as the sign of $a^2+b^2-c^2$. If $c^2<a^2+b^2$, C is acute; if $c^2=a^2+b^2$, it is a right angle; if $c^2>a^2+b^2$, it is obtuse.",
+          "The largest angle of a triangle is the angle opposite the longest side. So just by comparing the square of the longest side with the sum of the squares of the other two sides, you can tell whether the triangle is acute, right, or obtuse."
+        ],
+        "demo": {
+          "id": "triangle-trig/cosine-law:angle"
+        },
+        "quick": {
+          "q": "What kind of triangle has sides 4, 5, 7?",
+          "choices": [
+            "Right triangle",
+            "Obtuse triangle",
+            "Acute triangle"
+          ],
+          "answer": "Obtuse triangle",
+          "why": "The longest side is 7, with $7^2=49$ and $4^2+5^2=41$. Since $49>41$, the angle opposite 7 is obtuse."
+        }
+      },
+      {
+        "heading": "Find the diagonals of a parallelogram",
+        "paragraphs": [
+          "Consider the diagonals of parallelogram $ABCD$ with $AB=3$, $AD=4$, and $\\angle A=60^\\circ$. For diagonal $BD$, in triangle $ABD$ we know the two sides forming $\\angle A$, so $BD^2=9+16-2\\times3\\times4\\times\\cos60^\\circ=13$, and $BD=\\sqrt{13}$.",
+          "The other diagonal $AC$ is found in triangle $ABC$. Adjacent angles of a parallelogram add up to $180^\\circ$, so $\\angle B=120^\\circ$, and $BC=AD=4$. $AC^2=9+16-2\\times3\\times4\\times\\cos120^\\circ=25+12=37$, so $AC=\\sqrt{37}$.",
+          "The sum of the squares of the two diagonals is $13+37=50=2\\times(3^2+4^2)$. $\\cos60^\\circ$ and $\\cos120^\\circ$ differ only in sign, so the cosine terms cancel each other out."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In parallelogram $ABCD$ with $AB=1$, $AD=2$, and $\\angle A=60^\\circ$, what is the square of the length of the longer diagonal $AC$?",
+          "choices": null,
+          "answer": "7",
+          "why": "$\\angle B=120^\\circ$ and $BC=2$, so $AC^2=1+4-2\\times1\\times2\\times\\left(-\\frac{1}{2}\\right)=5+2=7$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The law of cosines",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"Pythagorean theorem corrected with $\\cos$\" is, precisely, the following theorem. In triangle $ABC$, the following three formulas hold."
+        ],
+        "formulas": [
+          "a^2=b^2+c^2-2bc\\cos A",
+          "b^2=c^2+a^2-2ca\\cos B",
+          "c^2=a^2+b^2-2ab\\cos C"
+        ],
+        "after": [
+          "In each formula, the side on the left and the angle in the cosine on the right are an opposite pair. The two sides on the right are the two sides that form that angle.",
+          "When $A=90^\\circ$, $\\cos A=0$, so the first formula becomes $a^2=b^2+c^2$, the Pythagorean theorem. The law of cosines is a broader theorem that includes the Pythagorean theorem.",
+          "Common mistake: Be careful not to drop the $2$ in $-2ab\\cos C$, and when taking the square root of both sides of $c^2=a^2+b^2-2ab\\cos C$, not to take the square root of each term, as in $c=a+b-\\cdots$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof of the law of cosines",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier explanation using coordinates is, precisely, as follows. Let C be the origin and B be $(a,\\ 0)$, and take A above the x-axis. From the definition using the coordinates of a point on a circle of radius b, whether C is acute, right, or obtuse, the coordinates of A are $(b\\cos C,\\ b\\sin C)$.",
+          "By the distance formula, $c^2=(b\\cos C-a)^2+(b\\sin C)^2$. Expanding gives $b^2\\cos^2C-2ab\\cos C+a^2+b^2\\sin^2C$, and since $\\sin^2C+\\cos^2C=1$, $c^2=a^2+b^2-2ab\\cos C$."
+        ],
+        "formulas": [
+          "c^2=(b\\cos C-a)^2+(b\\sin C)^2=a^2+b^2-2ab\\cos C"
+        ],
+        "after": [
+          "It can also be shown by drawing the perpendicular from A to line $BC$ and using the Pythagorean theorem in the two right triangles. With that method, the case where the foot of the perpendicular falls outside side $BC$ (when C is obtuse) must be considered separately."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding a side from two sides and the included angle",
+        "fold": null,
+        "paragraphs": [
+          "The earlier tunnel calculation is, precisely, the method of finding the remaining side from \"two sides and the included angle.\" The commonly used cosines of obtuse angles, from the $180^\\circ-\\theta$ formula, are as follows."
+        ],
+        "formulas": [
+          "\\cos120^\\circ=-\\frac{1}{2},\\qquad \\cos135^\\circ=-\\frac{1}{\\sqrt{2}},\\qquad \\cos150^\\circ=-\\frac{\\sqrt{3}}{2}"
+        ],
+        "after": [
+          "When the angle is obtuse, $\\cos$ is negative, so $-2ab\\cos C$ means adding a positive number. If you overlook the sign, the side opposite the obtuse angle comes out short.",
+          "Common mistake: After finding $c^2$, take only the positive square root, since a side length is positive. Also, whether $c^2$ is greater or less than $a^2+b^2$ lets you check that it fits with the angle being obtuse or acute.",
+          "For example, if $a=1$, $b=2$, and $C=150^\\circ$, then $c^2=1+4-2\\times1\\times2\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=5+2\\sqrt{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding angles from three sides",
+        "fold": null,
+        "paragraphs": [
+          "The earlier way of finding angles is, precisely, the following formulas, obtained by solving the law of cosines for the cosine."
+        ],
+        "formulas": [
+          "\\cos A=\\frac{b^2+c^2-a^2}{2bc},\\qquad \\cos B=\\frac{c^2+a^2-b^2}{2ca},\\qquad \\cos C=\\frac{a^2+b^2-c^2}{2ab}"
+        ],
+        "after": [
+          "For $0^\\circ<\\theta<180^\\circ$, once the value of $\\cos\\theta$ is fixed, θ is determined uniquely. Finding an angle with the law of sines can give two candidates, one acute and one obtuse, but with the law of cosines there is no such worry.",
+          "Common mistake: What you subtract in the numerator is the square of the side opposite the angle you want. The denominator is twice the product of the two sides that form that angle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding acute, right, or obtuse",
+        "fold": null,
+        "paragraphs": [
+          "The earlier way of telling them apart is, precisely, as follows. In triangle $ABC$, the sign of $\\cos C$ matches the sign of $a^2+b^2-c^2$, so the following holds."
+        ],
+        "formulas": [
+          "C<90^\\circ\\iff c^2<a^2+b^2,\\qquad C=90^\\circ\\iff c^2=a^2+b^2,\\qquad C>90^\\circ\\iff c^2>a^2+b^2"
+        ],
+        "after": [
+          "To check the shape of the whole triangle, it is enough to check only the angle opposite the longest side. Since the angles of a triangle add up to $180^\\circ$, there can be at most one right or obtuse angle, and if there is one, it is the largest angle.",
+          "For example, with sides 5, 6, 8, for the longest side 8, $8^2=64$ and $5^2+6^2=61$; since $64>61$, it is an obtuse triangle. With sides 6, 7, 8, $64<36+49=85$, so it is an acute triangle.",
+          "Common mistake: Even if checking a side that is not the longest gives \"acute,\" the triangle is not necessarily an acute triangle. Always choose the longest side."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for solving a triangle",
+        "fold": null,
+        "paragraphs": [
+          "In the earlier parallelogram, we found the lengths of the diagonals with the law of cosines. Finding all the remaining sides and angles from the known sides and angles like this is called \"solving a triangle.\" When you know two sides and the included angle, first find the third side with the law of cosines, then find one of the remaining angles with the law of cosines (angle from three sides), and finally subtract from $180^\\circ$ for the last angle.",
+          "For example, if $a=4$, $b=6$, and $C=60^\\circ$, then $c=2\\sqrt{7}$, and from $\\cos A=\\frac{36+28-16}{2\\times6\\times2\\sqrt{7}}=\\frac{2}{\\sqrt{7}}$, $A\\approx40.9^\\circ$ and $B\\approx79.1^\\circ$."
+        ],
+        "formulas": [
+          "\\cos A=\\frac{b^2+c^2-a^2}{2bc}=\\frac{2}{\\sqrt{7}}\\approx0.756"
+        ],
+        "after": [
+          "You can also find the remaining angles with the law of sines, but a value of $\\sin$ gives two candidates, one acute and one obtuse. It is safer either to use it after confirming that the angles other than the one opposite the longest side are acute, or to use the law of cosines."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding a side from two sides and a non-included angle",
+        "fold": "advanced",
+        "paragraphs": [
+          "Even when you know two sides and an angle not between them, such as $b=2$, $c=\\sqrt{6}$, $B=45^\\circ$, the law of cosines gives a quadratic equation in the remaining side $a$. Substituting into $b^2=c^2+a^2-2ca\\cos B$ gives $4=6+a^2-2\\sqrt{6}\\,a\\times\\frac{\\sqrt{2}}{2}$."
+        ],
+        "formulas": [
+          "a^2-2\\sqrt{3}\\,a+2=0\\ \\Longrightarrow\\ a=\\sqrt{3}\\pm1"
+        ],
+        "after": [
+          "Both $\\sqrt{3}+1$ and $\\sqrt{3}-1$ are positive, so there are two triangles that meet the conditions. This is the same thing as the two candidates that appear when examining the angle with the law of sines, seen from the side of the sides.",
+          "When only one solution is positive, there is one triangle; when there is no positive solution, no triangle can be formed."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In triangle $ABC$, $a=4$, $b=6$, and $C=60^\\circ$. Find the length of side $c$.",
+        "steps": [
+          "The angle opposite $c$ is C, and the two sides forming C are $a$ and $b$, so use $c^2=a^2+b^2-2ab\\cos C$.",
+          "$c^2=16+36-2\\times4\\times6\\times\\frac{1}{2}=52-24=28$.",
+          "Since $c>0$, $c=\\sqrt{28}=2\\sqrt{7}$."
+        ],
+        "answer": "$c^2=28$, so $c=2\\sqrt{7}$"
+      },
+      {
+        "prompt": "In triangle $ABC$, $a=\\sqrt{2}$, $b=3$, and $C=135^\\circ$. Find the length of side $c$.",
+        "steps": [
+          "$\\cos135^\\circ=-\\frac{1}{\\sqrt{2}}$.",
+          "$c^2=2+9-2\\times\\sqrt{2}\\times3\\times\\left(-\\frac{1}{\\sqrt{2}}\\right)=11+6=17$.",
+          "Since $c>0$, $c=\\sqrt{17}$.",
+          "C is obtuse, and $c^2=17>a^2+b^2=11$, which agrees with the estimate."
+        ],
+        "answer": "$c^2=17$, so $c=\\sqrt{17}$"
+      },
+      {
+        "prompt": "In a triangle with sides 7, 8, 13, find the size of the largest angle.",
+        "steps": [
+          "The largest angle is the angle opposite the longest side, 13. Call that angle C, and let $a=7$, $b=8$, $c=13$.",
+          "$\\cos C=\\frac{49+64-169}{2\\times7\\times8}=\\frac{-56}{112}=-\\frac{1}{2}$.",
+          "For $0^\\circ<C<180^\\circ$ with $\\cos C=-\\frac{1}{2}$, $C=120^\\circ$.",
+          "The other two angles are smaller than 120° and add up to $60^\\circ$, so both are acute."
+        ],
+        "answer": "$\\cos C=-\\frac{1}{2}$, so $C=120^\\circ$"
+      }
+    ],
+    "summary": [
+      "In triangle $ABC$, $c^2=a^2+b^2-2ab\\cos C$ (the law of cosines) holds, and when $C=90^\\circ$ it becomes the Pythagorean theorem.",
+      "From two sides and the included angle you can find the remaining side, and from three sides you can find an angle with $\\cos C=\\frac{a^2+b^2-c^2}{2ab}$; be careful that $\\cos$ is negative for an obtuse angle.",
+      "For the longest side c, comparing $c^2$ with $a^2+b^2$ tells you whether the triangle is acute, right, or obtuse."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/area": {
+    "hook": {
+      "title": "A triangular plot whose height you can't measure. How do you find its area?",
+      "lead": [
+        "Sometimes you want the area of a triangular plot of land, but a pond or a building gets in the way, so you can't draw a perpendicular from a vertex to the opposite side. Even so, if you measure the two sides that leave one vertex, 30 m and 40 m, and the angle $45^\\circ$ between them, you can calculate the area: about 424.3 m².",
+        "What we use here is a formula that gives the area from two sides and the sine (sin) of the angle between them. Heron's formula, which finds the area from the three side lengths alone, and the link between the area and the radius of the inscribed circle, are tied together by the same idea."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The height can be written as \"side × sin\"",
+        "paragraphs": [
+          "In triangle $ABC$, take side $BC=a$ as the base and draw the perpendicular $AH$ from vertex $A$ to line $BC$. If $C$ is acute, the hypotenuse of right triangle $AHC$ is $AC=b$, so the height is $AH=b\\sin C$.",
+          "So the area is $S=\\frac{1}{2}\\times a\\times b\\sin C=\\frac{1}{2}ab\\sin C$. For the plot at the start, $S=\\frac{1}{2}\\times30\\times40\\times\\sin45^\\circ=600\\times\\frac{\\sqrt{2}}{2}=300\\sqrt{2}\\approx424.3$ m²."
+        ],
+        "figures": [
+          {
+            "caption": "A triangle with $C=60^\\circ$, $CB=a=5$, $CA=b=4$. The three lines are the three sides extended, and the dotted line $AH$ is the height. Since $AH=4\\sin60^\\circ=2\\sqrt{3}$, the area is $\\frac{1}{2}\\times5\\times2\\sqrt{3}=5\\sqrt{3}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  6
+                ],
+                "y": [
+                  -1,
+                  4.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "sqrt(3)*x"
+                },
+                {
+                  "y": "-2*sqrt(3)/3*(x - 5)"
+                },
+                {
+                  "x": "2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 3.4641016151377544,
+                  "label": "A",
+                  "on": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "H",
+                  "on": [
+                    0,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the area of triangle $ABC$ with $a=5$, $b=6$, $C=30^\\circ$?",
+          "choices": null,
+          "answer": "7.5",
+          "why": "$S=\\frac{1}{2}\\times5\\times6\\times\\sin30^\\circ=15\\times\\frac{1}{2}=7.5$."
+        }
+      },
+      {
+        "heading": "The same formula for obtuse and right angles",
+        "paragraphs": [
+          "When $C$ is obtuse, the foot of the perpendicular $H$ lands on the extension of side $BC$. The angle of right triangle $AHC$ at $C$ is $180^\\circ-C$, so the height is $AH=b\\sin(180^\\circ-C)$. Since $\\sin(180^\\circ-C)=\\sin C$, we again get $AH=b\\sin C$.",
+          "If $C=90^\\circ$, then $\\sin C=1$, and we're back to $S=\\frac{1}{2}ab$, the area of a right triangle. In other words, $S=\\frac{1}{2}ab\\sin C$ works whether $C$ is acute, right, or obtuse. For example, if $a=5$, $b=4$, $C=135^\\circ$, then $S=\\frac{1}{2}\\times5\\times4\\times\\frac{\\sqrt{2}}{2}=5\\sqrt{2}$."
+        ],
+        "figures": [
+          {
+            "caption": "A triangle with $C=135^\\circ$, $CB=a=5$, $CA=b=4$. The foot of the perpendicular $H$ lies on side $BC$ extended past $C$, and $\\angle ACH=45^\\circ$, so $AH=4\\sin45^\\circ=2\\sqrt{2}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  6
+                ],
+                "y": [
+                  -1,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "-x"
+                },
+                {
+                  "y": "2*sqrt(2)/(-2*sqrt(2) - 5)*(x - 5)"
+                },
+                {
+                  "x": "-2*sqrt(2)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": -2.8284271247461903,
+                  "y": 2.8284271247461903,
+                  "label": "A",
+                  "on": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                {
+                  "x": -2.8284271247461903,
+                  "y": 0,
+                  "label": "H",
+                  "on": [
+                    0,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "triangle-trig/area:angle"
+        },
+        "quick": {
+          "q": "What is the area of triangle $ABC$ with $a=8$, $b=3$, $C=150^\\circ$?",
+          "choices": null,
+          "answer": "6",
+          "why": "Since $\\sin150^\\circ=\\sin30^\\circ=\\frac{1}{2}$, $S=\\frac{1}{2}\\times8\\times3\\times\\frac{1}{2}=6$."
+        }
+      },
+      {
+        "heading": "With only three sides, get an angle from the law of cosines",
+        "paragraphs": [
+          "When you know the three sides $a=5$, $b=8$, $c=7$ but not the angles, first use the law of cosines to find the cosine of one angle. $\\cos C=\\frac{a^2+b^2-c^2}{2ab}=\\frac{25+64-49}{80}=\\frac{1}{2}$, so $C=60^\\circ$.",
+          "Now we have two sides and the angle between them, so $S=\\frac{1}{2}\\times5\\times8\\times\\sin60^\\circ=10\\sqrt{3}$. Even if the angle isn't a nice value, you can find the sine with $\\sin C=\\sqrt{1-\\cos^2C}$ and compute the same way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In triangle $ABC$ with sides $a=2$, $b=3$, $c=4$, what is $\\cos C$?",
+          "choices": null,
+          "answer": "-1/4",
+          "why": "$\\cos C=\\frac{2^2+3^2-4^2}{2\\times2\\times3}=\\frac{-3}{12}=-\\frac{1}{4}$. It is negative, so $C$ is obtuse, but $\\sin C$ is positive."
+        }
+      },
+      {
+        "heading": "Heron's formula: straight from the three sides",
+        "paragraphs": [
+          "If you let $s=\\frac{a+b+c}{2}$, half the sum of the three sides, then $S=\\sqrt{s(s-a)(s-b)(s-c)}$. This is called Heron's formula. For the 5, 8, 7 triangle from before, $s=10$, and $S=\\sqrt{10\\times5\\times2\\times3}=\\sqrt{300}=10\\sqrt{3}$, which matches the answer we got through the law of cosines.",
+          "Even when the three sides are integers, the area isn't always an integer. The 13, 14, 15 triangle has $s=21$ and $S=\\sqrt{21\\times8\\times7\\times6}=\\sqrt{7056}=84$, an example where it happens to be an integer."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using Heron's formula, what is the area of the triangle with sides 5, 5, 6?",
+          "choices": null,
+          "answer": "12",
+          "why": "$s=8$, and $S=\\sqrt{8\\times3\\times3\\times2}=\\sqrt{144}=12$. The isosceles triangle with base 6 has height 4, so $\\frac{1}{2}\\times6\\times4=12$ agrees too."
+        }
+      },
+      {
+        "heading": "The inradius: split the area into three",
+        "paragraphs": [
+          "Connect the center $I$ of the inscribed circle to the three vertices, and the triangle splits into $\\triangle IBC$, $\\triangle ICA$, $\\triangle IAB$. Their bases are $a$, $b$, $c$, and each height is the radius $r$ of the inscribed circle.",
+          "Adding them up gives $S=\\frac{1}{2}r(a+b+c)$. For the 13, 14, 15 triangle, $84=\\frac{1}{2}\\times r\\times42$ gives $r=4$, the radius of the inscribed circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the radius of the inscribed circle of the right triangle with sides 6, 8, 10?",
+          "choices": null,
+          "answer": "2",
+          "why": "$S=\\frac{1}{2}\\times6\\times8=24$ and $a+b+c=24$, so $24=\\frac{1}{2}\\times r\\times24$ gives $r=2$."
+        }
+      },
+      {
+        "heading": "A parallelogram is two triangles",
+        "paragraphs": [
+          "A parallelogram with adjacent sides $a$, $b$ and angle $\\theta$ between them splits along a diagonal into two congruent triangles. So its area is twice $\\frac{1}{2}ab\\sin\\theta$, which is $ab\\sin\\theta$.",
+          "For a figure that can be split into triangles, like a quadrilateral, find \"two sides and the angle between them\" in each triangle and add up the areas. Check on the figure which two sides go with which angle before you write the formula."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the area of a parallelogram with adjacent sides 4 and 5 and an angle of $30^\\circ$ between them?",
+          "choices": null,
+          "answer": "10",
+          "why": "$4\\times5\\times\\sin30^\\circ=20\\times\\frac{1}{2}=10$. It is twice $5$, the area of one triangle."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Area from two sides and the included angle",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the idea from earlier of \"writing the height as side × sin\" is the following formula. If $S$ is the area of triangle $ABC$, you get the same value whichever two sides and included angle you use."
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}bc\\sin A=\\frac{1}{2}ca\\sin B=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "Here the angle is the one between the two sides you use. The $C$ in $\\frac{1}{2}ab\\sin C$ is the angle at vertex $C$, where side $a=BC$ and side $b=CA$ meet. An angle of a triangle is greater than $0^\\circ$ and less than $180^\\circ$, so the value of $\\sin$ is positive and the area is positive too.",
+          "Common mistake: if you drop the coefficient $\\frac{1}{2}$, the area doubles. For $a=8$, $b=5$, $C=30^\\circ$, $S=\\frac{1}{2}\\times8\\times5\\times\\frac{1}{2}=10$, not $20$.",
+          "Common mistake: don't make the sine of an obtuse angle negative. $\\sin135^\\circ=\\frac{\\sqrt{2}}{2}$; it is $\\cos135^\\circ$ that equals $-\\frac{\\sqrt{2}}{2}$.",
+          "Common mistake: an angle that isn't between the two sides doesn't give the area. When you know $a$, $b$ and $A$, $\\frac{1}{2}ab\\sin A$ is not the area."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the formula (three cases by the size of the angle)",
+        "fold": "derivation",
+        "paragraphs": [
+          "Precisely, the earlier explanation of the height is shown by splitting into three cases by the size of $C$. Let $H$ be the foot of the perpendicular from $A$ to line $BC$.",
+          "When $C$ is acute: $H$ lies on ray $CB$, and in right triangle $AHC$, $AH=AC\\sin C=b\\sin C$. When $C=90^\\circ$: $H$ coincides with $C$, and $AH=b=b\\sin90^\\circ$. When $C$ is obtuse: $H$ lies on side $BC$ extended past $C$, and $\\angle ACH=180^\\circ-C$, so $AH=b\\sin(180^\\circ-C)=b\\sin C$."
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}\\cdot BC\\cdot AH=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "In every case the height is $b\\sin C$, so the formula holds no matter how large $C$ is. By renaming the sides, you can show $\\frac{1}{2}bc\\sin A$ and $\\frac{1}{2}ca\\sin B$ in the same way."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Area from three sides (through the law of cosines)",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the calculation for the 5, 8, 7 triangle from earlier follows these steps. Find the cosine of one angle with the law of cosines, convert it to the sine, then substitute into the area formula."
+        ],
+        "formulas": [
+          "\\cos C=\\frac{a^2+b^2-c^2}{2ab},\\qquad \\sin C=\\sqrt{1-\\cos^2C},\\qquad S=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "For $0^\\circ<C<180^\\circ$, $\\sin C>0$, so from $\\sin^2C+\\cos^2C=1$ we take only the positive square root. Even if $\\cos C$ is negative ($C$ is obtuse), $\\sin C$ is positive.",
+          "For three lengths to form a triangle, each side must be shorter than the sum of the other two. A set like 2, 3, 6, where $6>2+3$, makes no triangle, and putting it into the law of cosines gives a value less than $-1$, such as $\\cos C=-\\frac{23}{12}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Heron's formula",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, Heron's formula from earlier is as follows. When three lengths $a$, $b$, $c$ form a triangle, it holds with $s=\\frac{a+b+c}{2}$."
+        ],
+        "formulas": [
+          "S=\\sqrt{s(s-a)(s-b)(s-c)}\\qquad\\left(s=\\frac{a+b+c}{2}\\right)"
+        ],
+        "after": [
+          "Derivation: squaring both sides of $S=\\frac{1}{2}ab\\sin C$ and multiplying by 16 gives $16S^2=4a^2b^2(1-\\cos^2C)=(2ab)^2-(2ab\\cos C)^2$. By the law of cosines, $2ab\\cos C=a^2+b^2-c^2$, so $16S^2=(2ab)^2-(a^2+b^2-c^2)^2=\\{(a+b)^2-c^2\\}\\{c^2-(a-b)^2\\}$.",
+          "Factoring further gives $(a+b+c)(a+b-c)(c+a-b)(c-a+b)$, and the four factors are $2s$, $2(s-c)$, $2(s-b)$, $2(s-a)$. So $16S^2=16s(s-a)(s-b)(s-c)$, and since $S>0$ we get the formula.",
+          "If the three sides form a triangle, $s-a=\\frac{b+c-a}{2}$ and the others are all positive, so the expression under the square root is positive.",
+          "Common mistake: don't forget the final square root. The 5, 6, 7 triangle has $s=9$ and $s(s-a)(s-b)(s-c)=9\\times4\\times3\\times2=216$, but the area is not $216$; it is $\\sqrt{216}=6\\sqrt{6}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The inradius and the circumradius",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the \"split into three\" idea from earlier is the following formula. If $r$ is the radius of the inscribed circle, the distance from its center to each of the three sides is $r$, so the area can be written as the sum of three triangles."
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}r(a+b+c),\\qquad r=\\frac{2S}{a+b+c}"
+        ],
+        "after": [
+          "To find the inradius from three sides, first get $S$ with Heron's formula or another method, then substitute into $r=\\frac{2S}{a+b+c}$.",
+          "Going further: from the law of sines $\\frac{c}{\\sin C}=2R$ ($R$ is the radius of the circumscribed circle), $\\sin C=\\frac{c}{2R}$, so $S=\\frac{1}{2}ab\\times\\frac{c}{2R}=\\frac{abc}{4R}$. For the 5, 8, 7 triangle, $R=\\frac{7}{2\\sin60^\\circ}=\\frac{7}{\\sqrt{3}}$, and $\\frac{abc}{4R}=280\\div\\frac{28}{\\sqrt{3}}=10\\sqrt{3}$, which agrees with the other methods."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Areas of parallelograms and quadrilaterals",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the area of the parallelogram from earlier is as follows. A parallelogram with adjacent sides $a$, $b$ and angle $\\theta$ between them ($0^\\circ<\\theta<180^\\circ$) has area $ab\\sin\\theta$. Also, if the two diagonals of a convex quadrilateral have lengths $p$, $q$ and meet at angle $\\theta$, its area is $\\frac{1}{2}pq\\sin\\theta$."
+        ],
+        "formulas": [
+          "S_{\\text{parallelogram}}=ab\\sin\\theta,\\qquad S_{\\text{quadrilateral}}=\\frac{1}{2}pq\\sin\\theta"
+        ],
+        "after": [
+          "The second formula can be shown by splitting the quadrilateral into four triangles at the intersection of the diagonals. When the diagonals split as $p=p_1+p_2$, $q=q_1+q_2$, the four areas are $\\frac{1}{2}p_1q_1\\sin\\theta$, $\\frac{1}{2}p_2q_1\\sin(180^\\circ-\\theta)$ and so on, and adding them using $\\sin(180^\\circ-\\theta)=\\sin\\theta$ gives $\\frac{1}{2}(p_1+p_2)(q_1+q_2)\\sin\\theta=\\frac{1}{2}pq\\sin\\theta$.",
+          "Common mistake: a parallelogram is two triangles, so $ab\\sin\\theta$ gets no $\\frac{1}{2}$. The $\\frac{1}{2}$ belongs to the triangle formula and to the quadrilateral formula written with diagonals."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the area of triangle $ABC$ with $AB=10$, $AC=6$, $\\angle A=45^\\circ$.",
+        "steps": [
+          "$\\angle A$ is the angle between side $AB$ and side $AC$, so we can use $S=\\frac{1}{2}\\times AB\\times AC\\times\\sin A$.",
+          "$S=\\frac{1}{2}\\times10\\times6\\times\\sin45^\\circ=30\\times\\frac{\\sqrt{2}}{2}=15\\sqrt{2}$."
+        ],
+        "answer": "$15\\sqrt{2}$ (about $21.21$)"
+      },
+      {
+        "prompt": "For triangle $ABC$ with sides $a=4$, $b=5$, $c=6$, find the area $S$ and the radius $r$ of the inscribed circle.",
+        "steps": [
+          "$s=\\frac{4+5+6}{2}=\\frac{15}{2}$, and $s-a=\\frac{7}{2}$, $s-b=\\frac{5}{2}$, $s-c=\\frac{3}{2}$.",
+          "By Heron's formula, $S=\\sqrt{\\frac{15}{2}\\times\\frac{7}{2}\\times\\frac{5}{2}\\times\\frac{3}{2}}=\\sqrt{\\frac{1575}{16}}$, and since $1575=15^2\\times7$, $S=\\frac{15\\sqrt{7}}{4}$.",
+          "$r=\\frac{2S}{a+b+c}=\\frac{2}{15}\\times\\frac{15\\sqrt{7}}{4}=\\frac{\\sqrt{7}}{2}$.",
+          "Check: by the law of cosines, $\\cos C=\\frac{16+25-36}{40}=\\frac{1}{8}$ and $\\sin C=\\sqrt{1-\\frac{1}{64}}=\\frac{3\\sqrt{7}}{8}$, and $\\frac{1}{2}\\times4\\times5\\times\\frac{3\\sqrt{7}}{8}=\\frac{15\\sqrt{7}}{4}$ agrees."
+        ],
+        "answer": "$S=\\frac{15\\sqrt{7}}{4}$ (about $9.92$), $r=\\frac{\\sqrt{7}}{2}$ (about $1.32$)"
+      },
+      {
+        "prompt": "Find the area of parallelogram $ABCD$ with adjacent sides $AB=5$, $AD=8$ and $\\angle A=120^\\circ$.",
+        "steps": [
+          "Diagonal $BD$ splits it into congruent triangles $ABD$ and $CDB$.",
+          "$\\triangle ABD=\\frac{1}{2}\\times5\\times8\\times\\sin120^\\circ=20\\times\\frac{\\sqrt{3}}{2}=10\\sqrt{3}$.",
+          "The parallelogram is twice that, $20\\sqrt{3}$. Computing $ab\\sin\\theta=5\\times8\\times\\frac{\\sqrt{3}}{2}$ in one go gives the same."
+        ],
+        "answer": "$20\\sqrt{3}$ (about $34.64$)"
+      }
+    ],
+    "summary": [
+      "If you know two sides and the angle between them, $S=\\frac{1}{2}ab\\sin C$ gives the area. Even for an obtuse angle, $\\sin C>0$, so the same formula works.",
+      "When you know only the three sides, get $\\sin C$ from $\\cos C$ by the law of cosines, or use Heron's formula $S=\\sqrt{s(s-a)(s-b)(s-c)}$ ($s=\\frac{a+b+c}{2}$).",
+      "The inradius $r$ satisfies $S=\\frac{1}{2}r(a+b+c)$, and the area of a parallelogram is $ab\\sin\\theta$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

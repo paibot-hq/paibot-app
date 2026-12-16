@@ -1,0 +1,933 @@
+{
+  "multivariable/partial": {
+    "hook": {
+      "title": "To make a can bigger, should you stretch the radius or the height?",
+      "lead": [
+        "There is a cylindrical can with radius 3 cm and height 10 cm. Its volume is $V=\\pi r^2h=90\\pi$ cm³. Which increases the volume more: lengthening the radius by 1 mm, or lengthening the height by 1 mm?",
+        "The volume is a function determined by two variables, the radius $r$ and the height $h$. The rate of change when you hold one fixed and move only the other is called a partial derivative. In this lesson, we learn what partial derivatives mean and how to compute them, the gradient formed by lining up the partial derivatives, and partial derivatives taken twice."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Move just one variable and measure the rate of change",
+        "paragraphs": [
+          "If we hold the height fixed at $h=10$, then $V=10\\pi r^2$ is a function of $r$ alone. Differentiating with respect to $r$ gives $20\\pi r$, which is $60\\pi$ (about 188) at $r=3$. Lengthening the radius by 0.1 cm increases the volume by about $60\\pi\\times0.1=6\\pi$ (about 18.8 cm³).",
+          "Now hold the radius fixed at $r=3$: $V=9\\pi h$, and the rate of change with respect to $h$ is $9\\pi$ (about 28.3). Lengthening the height by 0.1 cm increases the volume by only about $0.9\\pi$ (about 2.8 cm³). For this can, lengthening the radius is more than 6 times as effective.",
+          "Differentiating with respect to one variable while holding the other variables fixed, like this, is called partial differentiation, and the results are written $\\frac{\\partial V}{\\partial r}$ and $\\frac{\\partial V}{\\partial h}$. The symbol $\\partial$ is used to distinguish it from the $d$ of one-variable differentiation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f(x,y)=x^2+xy$, what is $\\frac{\\partial f}{\\partial x}$ at the point $(1,\\,5)$?",
+          "choices": null,
+          "answer": "7",
+          "why": "Treating $y$ as a constant and differentiating with respect to $x$ gives $\\frac{\\partial f}{\\partial x}=2x+y$. Substituting $x=1,\\ y=5$ gives $2+5=7$."
+        }
+      },
+      {
+        "heading": "On the graph, it is the slope of the tangent line to a cross-section curve",
+        "paragraphs": [
+          "The graph of a function of two variables $z=f(x,y)$ is a surface in space. Holding $y=b$ fixed corresponds to cutting this surface with the plane $y=b$, and the cut shows one curve $z=f(x,b)$. $\\frac{\\partial f}{\\partial x}$ is the slope of the tangent line to this cross-section curve.",
+          "For example, cutting $f(x,y)=x^2y$ at $y=3$ gives the cross-section $z=3x^2$, whose slope at $x=2$ is $6x=12$. This is $\\frac{\\partial f}{\\partial x}$ at the point $(2,\\,3)$. In this figure, move the point and switch which variable is held fixed, and see how the slope of the cross-section changes."
+        ],
+        "demo": {
+          "id": "multivariable/partial:slice"
+        },
+        "quick": {
+          "q": "$f_y(a,\\,b)$ (the value at the point $(a,\\,b)$ of the partial derivative with respect to $y$) is the slope of the tangent line to which curve?",
+          "choices": [
+            "The slope of the curve $z=f(x,\\,b)$ at $x=a$",
+            "The slope of the curve $z=f(a,\\,y)$ at $y=b$",
+            "The slope of the curve $z=f(x,\\,x)$ at $x=a$"
+          ],
+          "answer": "The slope of the curve $z=f(a,\\,y)$ at $y=b$",
+          "why": "When taking the partial derivative with respect to $y$, we hold $x$ fixed, so it is the slope of the cross-section $z=f(a,\\,y)$, cut by the plane $x=a$, viewed as a function of $y$."
+        }
+      },
+      {
+        "heading": "Treat the other letters as constants and differentiate as usual",
+        "paragraphs": [
+          "In calculations, treat the variable you hold fixed as just a number, and differentiate with the same formulas as in one variable. Taking the partial derivative of $f(x,y)=x^4+3x^2y-y^2$ with respect to $x$: the $3y$ in $3x^2y$ is a coefficient and $-y^2$ is a constant, so $\\frac{\\partial f}{\\partial x}=4x^3+6xy$.",
+          "When taking the partial derivative with respect to $y$, treat $x$ as a constant: $x^4$ gives 0, and $3x^2y$ is a linear expression with coefficient $3x^2$, so $\\frac{\\partial f}{\\partial y}=3x^2-2y$. We also write $\\frac{\\partial f}{\\partial x}$ as $f_x$ and $\\frac{\\partial f}{\\partial y}$ as $f_y$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f(x,y)=x^3y^2$, what is $\\frac{\\partial f}{\\partial y}$?",
+          "choices": [
+            "$3x^2y^2$",
+            "$6x^2y$",
+            "$2x^3y$"
+          ],
+          "answer": "$2x^3y$",
+          "why": "Treat $x^3$ as a coefficient and differentiate $y^2$, giving $x^3\\times2y=2x^3y$. $3x^2y^2$ is the partial derivative with respect to $x$."
+        }
+      },
+      {
+        "heading": "The product, quotient, and chain rules work just the same",
+        "paragraphs": [
+          "Every differentiation formula from one variable works as is. For composite functions, $\\frac{\\partial}{\\partial x}e^{xy}=ye^{xy}$ (multiply by $y$, the derivative of the exponent $xy$ with respect to $x$), and $\\frac{\\partial}{\\partial y}\\sin(xy^2)=2xy\\cos(xy^2)$.",
+          "For a quotient, treat $y$ as a constant and use the quotient rule: $\\frac{\\partial}{\\partial x}\\frac{x}{x^2+y^2}=\\frac{1\\cdot(x^2+y^2)-x\\cdot2x}{(x^2+y^2)^2}=\\frac{y^2-x^2}{(x^2+y^2)^2}$. If the denominator has no $x$ and is an expression in $y$ alone, it is the same as dividing by a constant, so you don't need the quotient rule."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $f(x,y)=\\frac{xy}{x+1}$, what is $\\frac{\\partial f}{\\partial x}$ at the point $(1,\\,4)$?",
+          "choices": null,
+          "answer": "1",
+          "why": "Treating $y$ as a constant, $\\frac{\\partial f}{\\partial x}=y\\cdot\\frac{(x+1)-x}{(x+1)^2}=\\frac{y}{(x+1)^2}$. At $x=1,\\ y=4$, this is $\\frac{4}{4}=1$."
+        }
+      },
+      {
+        "heading": "Line up the partial derivatives, and you get the direction of steepest ascent",
+        "paragraphs": [
+          "The vector $\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\ \\frac{\\partial f}{\\partial y}\\right)$ formed by lining up the two partial derivatives is called the gradient of $f$. The gradient points in the direction in which $f$ increases most steeply from that point, and its length tells how steep the slope is.",
+          "For example, for $f(x,y)=(x-3)^2+2(y+1)^2$, $\\nabla f=(2(x-3),\\ 4(y+1))$, which is $(2,\\,8)$ at the point $(4,\\,1)$ and $(0,\\,0)$ at the minimum point $(3,\\,-1)$. Move the point with these sliders and check the value of the gradient (read the sliders' $w_1,\\ w_2$ as $x,\\ y$)."
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/gradients"
+        },
+        "quick": {
+          "q": "For $f(x,y)=(x-3)^2+2(y+1)^2$, what is the gradient at the point $(3,\\,0.25)$?",
+          "choices": [
+            "$(0,\\,5)$",
+            "$(5,\\,0)$",
+            "$(0,\\,2.5)$"
+          ],
+          "answer": "$(0,\\,5)$",
+          "why": "$\\frac{\\partial f}{\\partial x}=2(3-3)=0$ and $\\frac{\\partial f}{\\partial y}=4(0.25+1)=5$, so it is $(0,\\,5)$. From this point, the positive $y$ direction is the steepest way uphill."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the partial derivative",
+        "fold": null,
+        "paragraphs": [
+          "The \"rate of change when only one variable moves\" from before is, precisely, the following limit. Let $f(x,y)$ be a function defined near the point $(a,\\,b)$."
+        ],
+        "formulas": [
+          "\\frac{\\partial f}{\\partial x}(a,b)=\\lim_{h\\to0}\\frac{f(a+h,\\,b)-f(a,\\,b)}{h},\\qquad \\frac{\\partial f}{\\partial y}(a,b)=\\lim_{h\\to0}\\frac{f(a,\\,b+h)-f(a,\\,b)}{h}"
+        ],
+        "after": [
+          "When the limit exists, we say $f$ is partially differentiable with respect to $x$ at the point $(a,\\,b)$, and its value is called the partial derivative (partial differential coefficient) there. The functions $f_x(x,y)$ and $f_y(x,y)$ that assign the partial derivative to each point are called partial derivative functions, also written $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$.",
+          "If we consider the one-variable function $g(x)=f(x,b)$ with $y$ held at $b$, then $f_x(a,b)=g'(a)$. So partial derivatives can be found with one-variable differentiation formulas. The same goes for functions of three or more variables: hold every variable fixed except the one you are focusing on, and differentiate."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules of calculation and finding values at a point",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea \"the other letters are constants\" can be summarized in the following rules. Here $m$ is a positive integer, $n$ is an integer greater than or equal to 0, and $g(y)$ is an expression in $y$ alone."
+        ],
+        "formulas": [
+          "\\frac{\\partial}{\\partial x}\\bigl(x^my^n\\bigr)=mx^{m-1}y^n,\\qquad \\frac{\\partial}{\\partial x}\\frac{u(x,y)}{g(y)}=\\frac{1}{g(y)}\\cdot\\frac{\\partial u}{\\partial x}\\quad(g(y)\\neq0)"
+        ],
+        "after": [
+          "The rules for sums, differences, constant multiples, products, quotients, and composite functions are the same as in one variable, as long as you treat the fixed variable as a constant. For example, if the denominator is an expression in $y$ alone, differentiate only the numerator, as in $\\frac{\\partial}{\\partial x}\\frac{\\sin x}{y^2+1}=\\frac{\\cos x}{y^2+1}$.",
+          "To find the value at a point, find the partial derivative first, then substitute. If you plug a number in for $x$ first, $x$ disappears from the expression, and differentiating with respect to $x$ gives 0 (for the fixed variable $y$, substituting first gives the same result).",
+          "Common mistake: $\\frac{\\partial}{\\partial x}(5xy^2)$ is $5y^2$. Since $y^2$ is a constant, it is not $10xy$ (the form you get by differentiating with respect to $y$) or $0$.",
+          "Common mistake: forgetting to multiply by the coefficient when substituting. Putting $y=3$ into $5y^2$ gives $5\\times9=45$; do not drop the coefficient 5 and write $9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gradient, tangent plane, and linear approximation",
+        "fold": null,
+        "paragraphs": [
+          "The earlier gradient and the calculation at the beginning of \"about how much the volume increases\" can be summarized in the following formulas. Assume $f_x,\\ f_y$ are continuous near the point (then $f$ is totally differentiable, and the surface has a tangent plane)."
+        ],
+        "formulas": [
+          "\\nabla f(a,b)=\\bigl(f_x(a,b),\\ f_y(a,b)\\bigr)",
+          "z=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)\\qquad(\\text{tangent plane})",
+          "\\Delta f\\approx f_x(a,b)\\,\\Delta x+f_y(a,b)\\,\\Delta y"
+        ],
+        "after": [
+          "The rate of change when moving in a direction $\\mathbf u$ of length 1 (the directional derivative) is $\\nabla f\\cdot\\mathbf u$. If $\\theta$ is the angle between $\\nabla f$ and $\\mathbf u$, this equals $|\\nabla f|\\cos\\theta$, so when $\\nabla f\\neq\\mathbf 0$, it is largest, $|\\nabla f|$, when $\\mathbf u$ points the same way as the gradient, and it is the steepest descent in the opposite direction. At a point where $\\nabla f\\neq\\mathbf 0$, the gradient is perpendicular to the contour line through that point.",
+          "The third formula approximates the surface by its tangent plane. For the can, $\\Delta V\\approx60\\pi\\,\\Delta r+9\\pi\\,\\Delta h$, and it is more accurate the smaller $\\Delta r,\\ \\Delta h$ are.",
+          "Common mistake: a point where the gradient is $(0,\\,0)$ (a stationary point) is not necessarily a minimum. At the origin of $f(x,y)=x^2-y^2$, the gradient is $(0,\\,0)$, but it is a saddle point, going uphill in the $x$ direction and downhill in the $y$ direction."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Taking partial derivatives twice: second-order partial derivatives",
+        "fold": null,
+        "paragraphs": [
+          "Taking the partial derivative of a partial derivative once more gives a second-order partial derivative. The result of taking the partial derivative with respect to $x$ and then with respect to $y$ is written as follows."
+        ],
+        "formulas": [
+          "f_{xy}=\\frac{\\partial^2f}{\\partial y\\,\\partial x}=\\frac{\\partial}{\\partial y}\\left(\\frac{\\partial f}{\\partial x}\\right),\\qquad f_{xx}=\\frac{\\partial^2f}{\\partial x^2},\\quad f_{yy}=\\frac{\\partial^2f}{\\partial y^2}",
+          "f_{xy}=f_{yx}\\qquad(f_{xy},\\ f_{yx}\\ \\text{continuous near the point})"
+        ],
+        "after": [
+          "The second formula is Schwarz's theorem (also called Clairaut's theorem): under this condition, changing the order of differentiation gives the same result. For example, for $f=x^3y^2+e^{xy}$, taking the partial derivative of $f_x=3x^2y^2+ye^{xy}$ with respect to $y$, or of $f_y=2x^3y+xe^{xy}$ with respect to $x$, both give $6x^2y+(1+xy)e^{xy}$.",
+          "Common mistake: the order of the notation. $f_{xy}$ means take partial derivatives with respect to $x$ then $y$, reading left to right, but $\\frac{\\partial^2f}{\\partial y\\,\\partial x}$ means take the partial derivative on the right first (the $\\partial x$ on the right side of the denominator). Both stand for the same thing."
+        ]
+      },
+      {
+        "heading": "The chain rule",
+        "fold": null,
+        "paragraphs": [
+          "When $x,\\ y$ both move as functions of $t$, the rate of change of $z=f(x(t),\\,y(t))$ with respect to $t$ is the sum of the part that goes through $x$ and the part that goes through $y$. Assume $f_x,\\ f_y$ are continuous and $x(t),\\ y(t)$ are differentiable."
+        ],
+        "formulas": [
+          "\\frac{dz}{dt}=\\frac{\\partial f}{\\partial x}\\frac{dx}{dt}+\\frac{\\partial f}{\\partial y}\\frac{dy}{dt}"
+        ],
+        "after": [
+          "For example, if $f=x^2y$, $x=\\cos t$, $y=\\sin t$, then $\\frac{dz}{dt}=2xy\\cdot(-\\sin t)+x^2\\cos t$, which is $1$ at $t=0$ ($x=1,\\ y=0$). Differentiating $z=\\cos^2t\\sin t$ directly also gives $1$ at $t=0$.",
+          "Backpropagation in machine learning is a calculation that repeats this chain rule through many layers to find the partial derivatives with respect to many variables all at once."
+        ]
+      },
+      {
+        "heading": "Partially differentiable does not mean continuous",
+        "fold": "advanced",
+        "paragraphs": [
+          "In one variable, \"differentiable implies continuous,\" but in two variables, being partially differentiable alone does not guarantee continuity. An example is $f(x,y)=\\frac{xy}{x^2+y^2}$ ($(x,y)\\neq(0,0)$), $f(0,0)=0$."
+        ],
+        "after": [
+          "On the $x$-axis, $f(x,0)=0$, so $f_x(0,0)=0$; likewise $f_y(0,0)=0$, so it is partially differentiable at the origin. But on the line $y=x$, $f(x,x)=\\frac{1}{2}$, so as you approach the origin, $f$ does not approach $f(0,0)=0$, and it is not continuous at the origin.",
+          "This is because partial derivatives look in only two directions, along the $x$-axis and the $y$-axis. The tangent plane and linear approximation can be used when the function is totally differentiable (for example, when $f_x,\\ f_y$ are continuous)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For $f(x,y)=x^2y^3+5xy$, find $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$ at the point $(-1,\\,2)$.",
+        "steps": [
+          "Treating $y$ as a constant, $\\frac{\\partial f}{\\partial x}=2xy^3+5y$; treating $x$ as a constant, $\\frac{\\partial f}{\\partial y}=3x^2y^2+5x$.",
+          "Substitute $x=-1,\\ y=2$: $\\frac{\\partial f}{\\partial x}=2\\times(-1)\\times8+5\\times2=-16+10=-6$.",
+          "$\\frac{\\partial f}{\\partial y}=3\\times1\\times4+5\\times(-1)=12-5=7$."
+        ],
+        "answer": "$\\frac{\\partial f}{\\partial x}=-6$, $\\frac{\\partial f}{\\partial y}=7$"
+      },
+      {
+        "prompt": "For $f(x,y)=xe^{xy}$, find $\\frac{\\partial f}{\\partial x}$ at the point $\\left(2,\\,\\frac{1}{2}\\right)$.",
+        "steps": [
+          "It is a product of $x$ and $e^{xy}$, so use the product rule. $\\frac{\\partial}{\\partial x}e^{xy}=ye^{xy}$.",
+          "$\\frac{\\partial f}{\\partial x}=1\\cdot e^{xy}+x\\cdot ye^{xy}=(1+xy)e^{xy}$.",
+          "At $x=2,\\ y=\\frac{1}{2}$, $xy=1$, so the value is $(1+1)e^1=2e$."
+        ],
+        "answer": "$2e$ (about 5.437)"
+      },
+      {
+        "prompt": "For a cylindrical can with radius 3 cm and height 10 cm, both the radius and the height are lengthened by 0.1 cm. Use the linear approximation with partial derivatives to find how much the volume $V=\\pi r^2h$ increases.",
+        "steps": [
+          "$\\frac{\\partial V}{\\partial r}=2\\pi rh=60\\pi$ and $\\frac{\\partial V}{\\partial h}=\\pi r^2=9\\pi$ ($r=3,\\ h=10$).",
+          "$\\Delta V\\approx60\\pi\\times0.1+9\\pi\\times0.1=6\\pi+0.9\\pi=6.9\\pi$.",
+          "$6.9\\pi=21.676\\ldots$. The actual increase is $\\pi(3.1^2\\times10.1-90)=7.061\\pi$ (about 22.18), which is close."
+        ],
+        "answer": "About $6.9\\pi$ cm³ (about 21.68 cm³)"
+      }
+    ],
+    "summary": [
+      "The partial derivative $\\frac{\\partial f}{\\partial x}$ is the rate of change when the other variables are held fixed and only $x$ moves; on the graph, it is the slope of the tangent line to a cross-section curve. Treat the fixed variables as constants and compute with one-variable formulas; to get the value at a point, find the partial derivative first, then substitute.",
+      "The gradient $\\nabla f=(f_x,\\ f_y)$ points in the direction of steepest increase, and the linear approximation is $\\Delta f\\approx f_x\\Delta x+f_y\\Delta y$. The change in $z=f(x(t),y(t))$ is $f_x\\frac{dx}{dt}+f_y\\frac{dy}{dt}$ (the chain rule).",
+      "If $f_{xy},\\ f_{yx}$ are continuous, the second-order partial derivatives are equal regardless of order (Schwarz's theorem). Being partially differentiable alone does not guarantee continuity."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "multivariable/double-integral": {
+    "hook": {
+      "title": "Snow of different depths in different places. How many m³ piled up in the whole yard?",
+      "lead": [
+        "Snow depth varies from place to place, for example near a fence or in a snowdrift. If we know the depth $f(x,y)$ at each point $(x,\\,y)$ of the yard, how can we find the volume of snow in the whole yard? If the depth were constant, it would be \"area × depth,\" but when it changes from place to place, a simple multiplication won't do.",
+        "For a definite integral in one variable, we added up the areas of thin rectangles to find the area under a curve. For a function of two variables, we divide the base region into small pieces and add up the volumes of thin columns. This is called a double integral, and in practice it is computed as an iterated integral, which repeats a one-variable definite integral twice. We will also learn about the order of integration and how to handle regions that are not rectangles."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Find the volume by adding up the areas of thin slices",
+        "paragraphs": [
+          "Consider the solid whose base is the rectangle $0\\le x\\le2,\\ 0\\le y\\le3$ and whose height is $z=1+xy$. If we fix one value of $x$ and cut the solid, the cross-section is a shape with $y$ from 0 to 3, and its area is $A(x)=\\int_0^3(1+xy)\\,dy=\\left[y+\\frac{x}{2}y^2\\right]_0^3=3+\\frac{9}{2}x$.",
+          "The solid is made of thin slabs $A(x)\\,dx$ of thickness $dx$ lined up from $x=0$ to $2$, so its volume is $\\int_0^2\\left(3+\\frac{9}{2}x\\right)dx=6+9=15$. It's the same idea as slicing a loaf of bread thinly and adding up the volume of each slice.",
+          "In this figure, make the divisions finer and check that the total volume of the columns or slabs approaches 15. Even if you change the direction of slicing, it still approaches the same 15."
+        ],
+        "demo": {
+          "id": "multivariable/double-integral:slices"
+        },
+        "quick": {
+          "q": "What is the area $A(1)$ of the cross-section when the same solid is cut at $x=1$?",
+          "choices": null,
+          "answer": "7.5",
+          "why": "$A(x)=3+\\frac{9}{2}x$, so $A(1)=3+4.5=7.5$. Computing directly as $\\int_0^3(1+y)\\,dy=3+\\frac{9}{2}$ gives the same thing."
+        }
+      },
+      {
+        "heading": "Compute from the inner integral outward",
+        "paragraphs": [
+          "Written as one expression, the calculation above is $\\int_0^2\\int_0^3(1+xy)\\,dy\\,dx$. Compute the inner $\\int_0^3\\cdots dy$ first, then integrate the result with the outer $\\int_0^2\\cdots dx$. The limits 0, 3 on the inner integral sign are the range of the inner $dy$.",
+          "While integrating with respect to $y$ on the inside, treat $x$ as just a number. The $x$ in $1+xy$ is the coefficient of $y$, so $\\int xy\\,dy=\\frac{x}{2}y^2$. This way of computing by splitting into two definite integrals is called an iterated integral."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the inner integral $\\int_0^1(x+3y^2)\\,dy$?",
+          "choices": [
+            "$x+1$",
+            "$x+3$",
+            "$1$"
+          ],
+          "answer": "$x+1$",
+          "why": "$x$ is a constant, so $\\int_0^1x\\,dy=x$ and $\\int_0^13y^2\\,dy=1$, and the sum is $x+1$. If you drop the $x$ term, you end up with $1$."
+        }
+      },
+      {
+        "heading": "On a rectangle, switching the order gives the same result",
+        "paragraphs": [
+          "If we cut the same solid by fixing $y$, the cross-sectional area is $B(y)=\\int_0^2(1+xy)\\,dx=2+2y$, and $\\int_0^3(2+2y)\\,dy=6+9=15$ gives the same volume. If the function is continuous on a rectangular region, integrating in either order gives the same value.",
+          "If the function is a product of an expression in $x$ alone and an expression in $y$ alone, it's even easier. For example, $\\int_0^2\\int_1^4 x\\sqrt y\\,dy\\,dx$ is the product of $\\int_0^2x\\,dx=2$ and $\\int_1^4\\sqrt y\\,dy=\\frac{14}{3}$, which is $\\frac{28}{3}$. For a function that is a sum, this splitting does not work."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_0^\\pi\\int_0^1 y\\sin x\\,dy\\,dx$?",
+          "choices": null,
+          "answer": "1",
+          "why": "It is a product of $\\sin x$, an expression in $x$ alone, and $y$, an expression in $y$ alone, so it is the product of $\\int_0^\\pi\\sin x\\,dx=2$ and $\\int_0^1y\\,dy=\\frac{1}{2}$, which is $1$."
+        }
+      },
+      {
+        "heading": "On regions that are not rectangles, the inner limits are expressions",
+        "paragraphs": [
+          "When the region lies between two curves, the limits of the inner integral are expressions in $x$. For example, the region bounded by the curve $y=x^2$ and the line $y=x$ is $0\\le x\\le1$, with $x^2\\le y\\le x$ for each $x$.",
+          "The double integral of height 1 is the area of this region: $\\int_0^1\\int_{x^2}^{x}1\\,dy\\,dx=\\int_0^1(x-x^2)\\,dx=\\frac{1}{2}-\\frac{1}{3}=\\frac{1}{6}$. In the shaded part of this figure, each vertical segment has its lower end on $y=x^2$ and its upper end on $y=x$.",
+          "The outer limits are always numbers, and the inner limits are expressions in the outer variable. If you put the expression limits on the outside, a letter is left over at the end."
+        ],
+        "figures": [
+          {
+            "caption": "The region bounded by the curve $y=x^2$ and the line $y=x$ (shaded). For each $x$ with $0\\le x\\le1$, $y$ runs from $x^2$ to $x$. The two meet at the points $(0,\\,0)$ and $(1,\\,1)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  1.6
+                ],
+                "y": [
+                  -0.3,
+                  1.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2",
+                  "label": "y = x²",
+                  "labelAt": 1.15
+                },
+                {
+                  "y": "x",
+                  "label": "y = x",
+                  "labelAt": 1.35
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "(y - x)*(y - x^2) + x*(x - 1) + abs((y - x)*(y - x^2) - x*(x - 1))",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_0^2\\int_0^x y\\,dy\\,dx$?",
+          "choices": null,
+          "answer": "4/3",
+          "why": "The inner integral is $\\int_0^x y\\,dy=\\frac{x^2}{2}$, and the outer is $\\int_0^2\\frac{x^2}{2}\\,dx=\\frac{8}{6}=\\frac{4}{3}$."
+        }
+      },
+      {
+        "heading": "Switching the order can make an integral computable",
+        "paragraphs": [
+          "$\\int_0^1\\int_x^1e^{y^2}\\,dy\\,dx$ cannot be computed as it stands, because the antiderivative of the inner $\\int e^{y^2}\\,dy$ cannot be written in terms of elementary functions. So we redraw the region. $0\\le x\\le1,\\ x\\le y\\le1$ is the triangle with vertices $(0,\\,0),\\ (0,\\,1),\\ (1,\\,1)$.",
+          "Looking at the same triangle by fixing $y$ first, it is $0\\le y\\le1$, with $0\\le x\\le y$ for each $y$. So we can compute $\\int_0^1\\int_0^y e^{y^2}\\,dx\\,dy=\\int_0^1ye^{y^2}\\,dy=\\left[\\frac{1}{2}e^{y^2}\\right]_0^1=\\frac{e-1}{2}$. As in this figure, always reread the limit expressions from a picture of the region."
+        ],
+        "figures": [
+          {
+            "caption": "The region $0\\le x\\le1,\\ x\\le y\\le1$ (shaded). It is the triangle with vertices $(0,\\,0),\\ (0,\\,1),\\ (1,\\,1)$; if you fix $y$ first, $x$ runs from 0 to $y$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  1.6
+                ],
+                "y": [
+                  -0.3,
+                  1.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x",
+                  "label": "y = x",
+                  "labelAt": 1.3
+                },
+                {
+                  "y": "1",
+                  "label": "y = 1",
+                  "labelAt": 1.3
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "(y - x)*(y - 1) + x*(x - 1) + abs((y - x)*(y - 1) - x*(x - 1))",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How do you rewrite the region $0\\le y\\le1,\\ y\\le x\\le1$ with $x$ on the outside?",
+          "choices": [
+            "$0\\le x\\le1,\\ x\\le y\\le1$",
+            "$0\\le x\\le y,\\ 0\\le y\\le1$",
+            "$0\\le x\\le1,\\ 0\\le y\\le x$"
+          ],
+          "answer": "$0\\le x\\le1,\\ 0\\le y\\le x$",
+          "why": "It is the triangle with vertices $(0,\\,0),\\ (1,\\,0),\\ (1,\\,1)$. Fixing $x$ between 0 and 1, $y$ runs from the bottom side $y=0$ to the slanted side $y=x$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the double integral",
+        "fold": null,
+        "paragraphs": [
+          "The idea \"add up the volumes of thin columns\" is, precisely, the following limit. Let $D$ be a bounded closed region in the plane with a well-defined area, and let $f(x,y)$ be a function defined on $D$. Divide $D$ into small pieces $D_1,\\dots,D_n$, let $\\Delta S_k$ be the area of each $D_k$, and let $(x_k,\\,y_k)$ be a point in $D_k$."
+        ],
+        "formulas": [
+          "\\iint_D f(x,y)\\,dx\\,dy=\\lim_{\\delta\\to0}\\sum_{k=1}^n f(x_k,\\,y_k)\\,\\Delta S_k\\qquad(\\delta\\ \\text{is the largest of the}\\ D_k\\ \\text{diameters})"
+        ],
+        "after": [
+          "When the limit is determined regardless of how the region is divided and how the points are chosen, we say $f$ is integrable on $D$, and the value is called the double integral. If $f$ is continuous on $D$, it is integrable. Instead of $dx\\,dy$, we sometimes write $dS$ or $dA$.",
+          "If $f\\ge0$, the double integral is the volume of the solid with base $D$ and top surface $z=f(x,y)$. Where $f$ is negative, the volume of the part below the $xy$-plane is subtracted (a signed volume).",
+          "Relation to the definite integral in one variable: when $f(x,y)=g(x)$ does not depend on $y$, $\\int_a^b\\int_c^d g(x)\\,dy\\,dx=(d-c)\\int_a^b g(x)\\,dx$, the volume of a prism-like solid with cross-sectional area $(d-c)g(x)$. The double integral extends the one-variable \"area\" to \"volume.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Iterated integrals and Fubini's theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"from the inside out\" and \"switching gives the same result\" are expressed for a rectangular region by the following formula. Let $f$ be continuous on the rectangle $a\\le x\\le b,\\ c\\le y\\le d$."
+        ],
+        "formulas": [
+          "\\iint_D f(x,y)\\,dx\\,dy=\\int_a^b\\left(\\int_c^d f(x,y)\\,dy\\right)dx=\\int_c^d\\left(\\int_a^b f(x,y)\\,dx\\right)dy"
+        ],
+        "after": [
+          "When we omit the parentheses and write $\\int_a^b\\int_c^d f(x,y)\\,dy\\,dx$, the inner integral sign pairs with the inner $dy$, and the limits $c,\\ d$ are the range of $y$. Read which variable each range belongs to from the order $dy\\,dx$.",
+          "Common mistake: In the inner integral, do not drop the terms that involve only the other variable. The $x$ in $\\int_0^1(x+3y^2)\\,dy$ is a constant with respect to $y$, so $x\\times(1-0)=x$ remains.",
+          "Common mistake: In the outer integral too, subtract the value at the lower limit. Do not compute $\\int_2^4(x+3)\\,dx$ as $8+12=20$ using only the upper limit. Subtract the lower-limit value $2+6=8$ to get $12$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Functions of product form and properties of double integrals",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"for a product of an expression in $x$ alone and an expression in $y$ alone, take the product of the individual integrals\" is the following formula. The region is a rectangle, and $g,\\ h$ are continuous."
+        ],
+        "formulas": [
+          "\\int_a^b\\int_c^d g(x)h(y)\\,dy\\,dx=\\left(\\int_a^b g(x)\\,dx\\right)\\left(\\int_c^d h(y)\\,dy\\right)",
+          "\\iint_D\\bigl(\\alpha f+\\beta g\\bigr)\\,dx\\,dy=\\alpha\\iint_D f\\,dx\\,dy+\\beta\\iint_D g\\,dx\\,dy"
+        ],
+        "after": [
+          "The first formula follows because $g(x)$ comes out of the inner integral as a constant. The second is linearity, which holds for constants $\\alpha,\\ \\beta$. Also, if $f\\le g$ on $D$, then $\\iint_D f\\le\\iint_D g$.",
+          "The comparison property also lets you estimate the answer. If $m\\le f\\le M$ on $D$ and $S$ is the area of $D$, then $mS\\le\\iint_D f\\,dx\\,dy\\le MS$. For the first solid, $1\\le1+xy\\le7$ and $S=6$, so the volume should be at least 6 and at most 42, and 15 lies in that range.",
+          "Common mistake: For a product form you get a product of integrals, but when you compute a sum form $g(x)+h(y)$ as a \"sum of integrals,\" each term is multiplied by the length of the other variable's interval. $\\int_0^1\\int_0^2\\left(e^x+y\\right)dy\\,dx=2\\int_0^1e^x\\,dx+1\\times\\int_0^2y\\,dy=2(e-1)+2=2e$, not $(e-1)+2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Iterated integrals over general regions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the inner limits are expressions\" applies to regions of the following two types. $g_1(x)\\le g_2(x)$ and $h_1(y)\\le h_2(y)$ are all continuous, and $f$ is continuous on $D$."
+        ],
+        "formulas": [
+          "D=\\{a\\le x\\le b,\\ g_1(x)\\le y\\le g_2(x)\\}\\ \\Longrightarrow\\ \\iint_D f\\,dx\\,dy=\\int_a^b\\int_{g_1(x)}^{g_2(x)}f(x,y)\\,dy\\,dx",
+          "D=\\{c\\le y\\le d,\\ h_1(y)\\le x\\le h_2(y)\\}\\ \\Longrightarrow\\ \\iint_D f\\,dx\\,dy=\\int_c^d\\int_{h_1(y)}^{h_2(y)}f(x,y)\\,dx\\,dy"
+        ],
+        "after": [
+          "The first type is called a vertically simple region (fixing $x$ gives a vertical segment), and the second a horizontally simple region. When the same region can be written in both forms, you can choose whichever is easier to compute. When switching the order, do not just swap the limit expressions; reread the limits from a picture of the region.",
+          "Common mistake: It is wrong to switch $\\int_0^1\\int_x^1\\cdots dy\\,dx$ into $\\int_x^1\\int_0^1\\cdots dx\\,dy$. An $x$ is left in the outer limits, and the value is not a number. The correct form is $\\int_0^1\\int_0^y\\cdots dx\\,dy$.",
+          "For regions that are disks or sectors, the limits become expressions like $\\sqrt{r^2-x^2}$ and the calculation gets heavy. In that case, use the method from the lesson on changing to polar coordinates."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Area and average value",
+        "fold": null,
+        "paragraphs": [
+          "The earlier area $\\frac{1}{6}$ was a double integral with height 1. From double integrals we can find the area of a region and the average value of a function."
+        ],
+        "formulas": [
+          "S=\\iint_D1\\,dx\\,dy,\\qquad \\bar f=\\frac{1}{S}\\iint_D f(x,y)\\,dx\\,dy"
+        ],
+        "after": [
+          "$\\bar f$ is the average value of $f$ over $D$: the height at which the volume stays the same when $f$ is leveled out to a constant height $\\bar f$. For the first solid, the base area is 6 and the volume is 15, so the average height is $\\frac{15}{6}=2.5$.",
+          "For the snow at the beginning, suppose the yard is $0\\le x\\le4,\\ 0\\le y\\le5$ (m) and the depth is $f(x,y)=0.2+0.01xy$ (m). Then the volume is $\\int_0^4\\int_0^5(0.2+0.01xy)\\,dy\\,dx=0.2\\times20+0.01\\times8\\times12.5=4+1=5$ m³. Dividing by the yard's area of 20 m² gives $0.25$ m, the average depth when the snow is leveled out."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Splitting the region to compute",
+        "fold": "advanced",
+        "paragraphs": [
+          "Some regions cannot be written with a single expression as a vertically simple region. If you write the triangle with vertices $(0,\\,0),\\ (2,\\,0),\\ (1,\\,1)$ with $x$ on the outside, the top side bends at $x=1$, so you have to split it into two parts."
+        ],
+        "formulas": [
+          "\\iint_D f\\,dx\\,dy=\\int_0^1\\int_0^{x}f\\,dy\\,dx+\\int_1^2\\int_0^{2-x}f\\,dy\\,dx=\\int_0^1\\int_y^{2-y}f\\,dx\\,dy"
+        ],
+        "after": [
+          "Looking at the same triangle with $y$ on the outside, it can be written with a single expression: $0\\le y\\le1$ and $y\\le x\\le2-y$. With $f=1$, the left formula gives $\\frac{1}{2}+\\frac{1}{2}$ and the right gives $\\int_0^1(2-2y)\\,dy=1$; both give the area 1.",
+          "As you can see, the number of expressions depends on which order you write it in. Choose the order by looking at both how easy the integral is to compute and how easy the region is to describe."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $\\int_1^3\\int_0^1(x+4y^3)\\,dy\\,dx$.",
+        "steps": [
+          "Inner: treating $x$ as a constant, $\\int_0^1(x+4y^3)\\,dy=\\left[xy+y^4\\right]_0^1=x+1$.",
+          "Outer: $\\int_1^3(x+1)\\,dx=\\left[\\frac{x^2}{2}+x\\right]_1^3$.",
+          "$\\left(\\frac{9}{2}+3\\right)-\\left(\\frac{1}{2}+1\\right)=\\frac{15}{2}-\\frac{3}{2}=6$."
+        ],
+        "answer": "$6$"
+      },
+      {
+        "prompt": "Let $D$ be the triangle with vertices $(0,\\,0),\\ (2,\\,0),\\ (2,\\,2)$. Compute $\\iint_D xy\\,dx\\,dy$ in both orders.",
+        "steps": [
+          "With $x$ on the outside, $0\\le x\\le2,\\ 0\\le y\\le x$. The inner integral is $\\int_0^x xy\\,dy=\\frac{x^3}{2}$, and the outer is $\\int_0^2\\frac{x^3}{2}\\,dx=\\frac{16}{8}=2$.",
+          "With $y$ on the outside, $0\\le y\\le2,\\ y\\le x\\le2$. The inner integral is $\\int_y^2xy\\,dx=\\frac{y(4-y^2)}{2}=2y-\\frac{y^3}{2}$.",
+          "The outer integral is $\\int_0^2\\left(2y-\\frac{y^3}{2}\\right)dy=4-2=2$, the same value."
+        ],
+        "answer": "$2$ ($2$ in either order)",
+        "figure": {
+          "caption": "The triangular region $D$ (shaded). Fixing $x$, $y$ runs from 0 to $x$; fixing $y$, $x$ runs from $y$ to 2.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.5,
+                3
+              ],
+              "y": [
+                -0.5,
+                2.6
+              ]
+            },
+            "curves": [
+              {
+                "y": "x",
+                "label": "y = x",
+                "labelAt": 0.8
+              },
+              {
+                "x": "2"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": 0,
+                "label": "(0, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2,
+                "y": 0,
+                "label": "(2, 0)",
+                "on": [
+                  1
+                ]
+              },
+              {
+                "x": 2,
+                "y": 2,
+                "label": "(2, 2)",
+                "on": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "y*(y - x) + x*(x - 2) + abs(y*(y - x) - x*(x - 2))",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Let $D$ be the region bounded by the curve $y=x^2$ and the line $y=2x$. Find $\\iint_D y\\,dx\\,dy$.",
+        "steps": [
+          "From $x^2=2x$, the two meet at $x=0$ and $x=2$, and between them $x^2\\le2x$. So $D$ is $0\\le x\\le2,\\ x^2\\le y\\le2x$.",
+          "Inner: $\\int_{x^2}^{2x}y\\,dy=\\frac{(2x)^2-(x^2)^2}{2}=2x^2-\\frac{x^4}{2}$.",
+          "Outer: $\\int_0^2\\left(2x^2-\\frac{x^4}{2}\\right)dx=\\frac{16}{3}-\\frac{16}{5}=\\frac{32}{15}$."
+        ],
+        "answer": "$\\frac{32}{15}$ (about 2.133)"
+      }
+    ],
+    "summary": [
+      "The double integral $\\iint_D f\\,dx\\,dy$ is the limit of the sum of the volumes of columns over a fine division of the region $D$; if $f\\ge0$, it is the volume under the surface, and if $f=1$, it is the area of $D$.",
+      "It is computed as an iterated integral: treat everything except the inner variable as a constant and integrate from the inside out. On a rectangle with a continuous function, switching the order gives the same result, and for the form $g(x)h(y)$, it is the product of two integrals.",
+      "On regions that are not rectangles, the inner limits are expressions in the outer variable, and when switching the order, reread the limits from a picture of the region."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "multivariable/polar": {
+    "hook": {
+      "title": "How many m³ of water fit in a round, bowl-shaped pond?",
+      "lead": [
+        "There is a round pond with radius 3 m. It is 2 m deep at the center and gets shallower in a straight line toward the edge, reaching 0 at the edge. The amount of water can be found by taking the double integral of the \"depth\" over the disk you see when looking at the pond from directly above. But if you compute in $x,\\ y$, the limits of integration involve $\\sqrt{9-x^2}$, which is very tedious.",
+        "For regions like disks and sectors, if you switch to polar coordinates, which describe a point by its distance $r$ from the center and its angle $\\theta$, the region can be treated like a rectangle. However, if you forget to multiply by the area element $r$ when doing so, the answer comes out completely wrong. We will learn how to compute double integrals in polar coordinates while checking with pictures why the $r$ appears."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Written with distance and angle, a disk becomes a rectangle",
+        "paragraphs": [
+          "Polar coordinates describe a point in the plane by its distance $r$ ($r\\ge0$) from the origin and the angle $\\theta$ measured counterclockwise from the positive direction of the $x$-axis. They are related to rectangular coordinates by $x=r\\cos\\theta,\\ y=r\\sin\\theta$, and $x^2+y^2=r^2$.",
+          "The interior of the circle of radius 3, $x^2+y^2\\le9$, can only be written in $x,\\ y$ as \"$-3\\le x\\le3$ and $-\\sqrt{9-x^2}\\le y\\le\\sqrt{9-x^2}$.\" In polar coordinates it is $0\\le r\\le3,\\ 0\\le\\theta\\le2\\pi$, a rectangular shape in which the ranges of $r$ and $\\theta$ do not depend on each other."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How do you write the point $(-1,\\,1)$ in polar coordinates $(r,\\,\\theta)$? ($0\\le\\theta<2\\pi$)",
+          "choices": [
+            "$\\left(\\sqrt2,\\ \\frac{3\\pi}{4}\\right)$",
+            "$\\left(\\sqrt2,\\ \\frac{\\pi}{4}\\right)$",
+            "$\\left(2,\\ \\frac{3\\pi}{4}\\right)$"
+          ],
+          "answer": "$\\left(\\sqrt2,\\ \\frac{3\\pi}{4}\\right)$",
+          "why": "$r=\\sqrt{(-1)^2+1^2}=\\sqrt2$. The point is in the upper left (the second quadrant), and $\\cos\\theta=-\\frac{1}{\\sqrt2},\\ \\sin\\theta=\\frac{1}{\\sqrt2}$, so $\\theta=\\frac{3\\pi}{4}$."
+        }
+      },
+      {
+        "heading": "The area of a small cell is about $r\\,\\Delta r\\,\\Delta\\theta$",
+        "paragraphs": [
+          "If we divide $r$ into steps of $\\Delta r$ and $\\theta$ into steps of $\\Delta\\theta$, the disk is split into small cells cut from ring-shaped bands. Each cell is nearly a rectangle, with width $\\Delta r$ in the radial direction and width equal to the arc length $r\\,\\Delta\\theta$ in the circular direction.",
+          "So the area of a cell is about $r\\,\\Delta r\\,\\Delta\\theta$, and even with the same $\\Delta r,\\ \\Delta\\theta$, cells farther from the center are larger. In this figure, the inner radius of each cell is used for $r$. Change how the disk is divided and check that the outer cells have larger areas. Also check that the finer the radial divisions, the closer $r\\,\\Delta r\\,\\Delta\\theta$ gets to the true area (the number of angular divisions does not change this ratio)."
+        ],
+        "demo": {
+          "id": "multivariable/polar:cells"
+        },
+        "quick": {
+          "q": "At $r=2$, about how large is a cell divided with $\\Delta r=0.1,\\ \\Delta\\theta=0.05$?",
+          "choices": null,
+          "answer": "0.01",
+          "why": "About $r\\,\\Delta r\\,\\Delta\\theta=2\\times0.1\\times0.05=0.01$. With the same $\\Delta r,\\ \\Delta\\theta$, at $r=1$ it would be half as large, 0.005."
+        }
+      },
+      {
+        "heading": "Replace $dx\\,dy$ with $r\\,dr\\,d\\theta$",
+        "paragraphs": [
+          "A double integral is the limit of sums of \"function value × area of a small cell,\" so in polar coordinates we use the cell area $r\\,dr\\,d\\theta$. Put $r\\cos\\theta,\\ r\\sin\\theta$ in for $x,\\ y$ in the function, and replace $dx\\,dy$ with $r\\,dr\\,d\\theta$.",
+          "For example, the volume of a hemisphere of radius $R$ (under the surface $z=\\sqrt{R^2-x^2-y^2}$) is $\\int_0^{2\\pi}\\int_0^R\\sqrt{R^2-r^2}\\,r\\,dr\\,d\\theta=2\\pi\\left[-\\frac{1}{3}\\left(R^2-r^2\\right)^{\\frac{3}{2}}\\right]_0^R=\\frac{2}{3}\\pi R^3$, exactly half the volume of a sphere, $\\frac{4}{3}\\pi R^3$. If you forget the $r$, you get $2\\pi\\int_0^R\\sqrt{R^2-r^2}\\,dr=\\frac{\\pi^2R^2}{2}$, which doesn't even have the units of volume."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\iint\\left(x^2+y^2\\right)^2\\,dx\\,dy$ is written in polar coordinates, what is the integrand?",
+          "choices": [
+            "$r^4\\,dr\\,d\\theta$",
+            "$r^5\\,dr\\,d\\theta$",
+            "$r^2\\,dr\\,d\\theta$"
+          ],
+          "answer": "$r^5\\,dr\\,d\\theta$",
+          "why": "$\\left(x^2+y^2\\right)^2=\\left(r^2\\right)^2=r^4$ is multiplied by the area element $r$, so it is $r^4\\times r=r^5$."
+        }
+      },
+      {
+        "heading": "Computing the amount of water in the pond",
+        "paragraphs": [
+          "In the pond from the beginning, the depth at a point $r$ m from the center is $2-\\frac{2}{3}r$ m (2 at $r=0$, 0 at $r=3$). The depth does not depend on $\\theta$, so the amount of water is $\\int_0^{2\\pi}\\int_0^3\\left(2-\\frac{2}{3}r\\right)r\\,dr\\,d\\theta$.",
+          "The inner integral is $\\int_0^3\\left(2r-\\frac{2}{3}r^2\\right)dr=\\left[r^2-\\frac{2}{9}r^3\\right]_0^3=9-6=3$, and integrating in $\\theta$ from 0 to $2\\pi$ on the outside gives $2\\pi\\times3=6\\pi$ (about 18.85 m³). The pond is shaped like an upside-down cone, and this agrees with the cone volume $\\frac{1}{3}\\times\\pi\\times3^2\\times2=6\\pi$.",
+          "If you do the same calculation in $x,\\ y$, the depth is $2-\\frac{2}{3}\\sqrt{x^2+y^2}$ and the inner limits are $\\pm\\sqrt{9-x^2}$, so you have to integrate an expression with a square root between limits with square roots. Polar coordinates are most useful when the region is a disk and the function depends only on the distance from the center."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\iint_{x^2+y^2\\le1}e^{x^2+y^2}\\,dx\\,dy$?",
+          "choices": [
+            "$2\\pi(e-1)$",
+            "$\\pi e$",
+            "$\\pi(e-1)$"
+          ],
+          "answer": "$\\pi(e-1)$",
+          "why": "$\\int_0^{2\\pi}\\int_0^1e^{r^2}r\\,dr\\,d\\theta=2\\pi\\left[\\frac{1}{2}e^{r^2}\\right]_0^1=2\\pi\\times\\frac{e-1}{2}=\\pi(e-1)$. Because of the factor $r$, $e^{r^2}$ can be integrated."
+        }
+      },
+      {
+        "heading": "Half disks, sectors, and annuli are described by choosing the ranges",
+        "paragraphs": [
+          "Part of a disk is cut out by the range of $\\theta$. The upper half $y\\ge0$ is $0\\le\\theta\\le\\pi$, the quarter in the first quadrant is $0\\le\\theta\\le\\frac{\\pi}{2}$, and the sector with central angle from $\\alpha$ to $\\beta$ is $\\alpha\\le\\theta\\le\\beta$.",
+          "The ring-shaped region (annulus) between two circles, $a^2\\le x^2+y^2\\le b^2$ ($0<a<b$), is $a\\le r\\le b$. For $1\\le x^2+y^2\\le4$ in this figure, it is $1\\le r\\le2,\\ 0\\le\\theta\\le2\\pi$: the limits of $r$ are the radii of the two circles, and the angle goes all the way around.",
+          "When reading the ranges, first determine the range of angles at which a ray from the origin passes through the region, and then read where $r$ runs from and to along that ray. For an annulus, the ray enters at the inner circle and leaves at the outer circle, so $a\\le r\\le b$; for a sector, it starts at the origin and leaves at the circle, so $0\\le r\\le R$."
+        ],
+        "figures": [
+          {
+            "caption": "The ring-shaped region (shaded) between the two circles $x^2+y^2=1$ and $x^2+y^2=4$. In polar coordinates it is $1\\le r\\le2,\\ 0\\le\\theta\\le2\\pi$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.6,
+                  2.6
+                ],
+                "y": [
+                  -2.6,
+                  2.6
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                },
+                {
+                  "implicit": "x^2 + y^2 = 4"
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    1
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "(x^2 + y^2 - 1)*(x^2 + y^2 - 4)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the part of the circle of radius 4 centered at the origin that lies in the second quadrant ($x\\le0,\\ y\\ge0$), what is the range of $\\theta$ in polar coordinates?",
+          "choices": [
+            "$\\frac{\\pi}{2}\\le\\theta\\le\\pi$",
+            "$0\\le\\theta\\le\\frac{\\pi}{2}$",
+            "$\\pi\\le\\theta\\le\\frac{3\\pi}{2}$"
+          ],
+          "answer": "$\\frac{\\pi}{2}\\le\\theta\\le\\pi$",
+          "why": "The second quadrant runs from the positive direction of the $y$-axis ($\\theta=\\frac{\\pi}{2}$) to the negative direction of the $x$-axis ($\\theta=\\pi$). The range of $r$ is $0\\le r\\le4$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Polar coordinates",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"distance and angle\" is, precisely, the following correspondence. Let $r\\ge0$, and measure the angle $\\theta$ in radians from the positive direction of the $x$-axis, with counterclockwise as positive."
+        ],
+        "formulas": [
+          "x=r\\cos\\theta,\\quad y=r\\sin\\theta,\\qquad r=\\sqrt{x^2+y^2}"
+        ],
+        "after": [
+          "If $(x,y)\\neq(0,0)$, there is exactly one $\\theta$ in $0\\le\\theta<2\\pi$ satisfying $\\cos\\theta=\\frac{x}{r},\\ \\sin\\theta=\\frac{y}{r}$. At the origin, $r=0$ and $\\theta$ is not determined (every $\\theta$ represents the origin).",
+          "Common mistake: Do not determine $\\theta$ from $\\tan\\theta=\\frac{y}{x}$ alone. $(-1,\\,1)$ and $(1,\\,-1)$ both have $\\frac{y}{x}=-1$, but their angles differ: $\\frac{3\\pi}{4}$ and $\\frac{7\\pi}{4}$. Decide by which quadrant the point is in.",
+          "Besides $\\theta$, the letters $t$ or $\\varphi$ are sometimes used for the angle. If you see something like $\\int_0^{2\\pi}\\int_0^1\\cdots dr\\,dt$, then $t$ is the angle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Changing a double integral to polar coordinates",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"replace $dx\\,dy$ with $r\\,dr\\,d\\theta$\" is the following formula. Let $f$ be continuous on $D$, and suppose $D$ can be written in polar coordinates as $D'=\\{\\alpha\\le\\theta\\le\\beta,\\ g_1(\\theta)\\le r\\le g_2(\\theta)\\}$ ($0\\le g_1\\le g_2$, $\\beta-\\alpha\\le2\\pi$)."
+        ],
+        "formulas": [
+          "\\iint_D f(x,y)\\,dx\\,dy=\\iint_{D'}f(r\\cos\\theta,\\ r\\sin\\theta)\\,r\\,dr\\,d\\theta=\\int_\\alpha^\\beta\\int_{g_1(\\theta)}^{g_2(\\theta)}f(r\\cos\\theta,\\ r\\sin\\theta)\\,r\\,dr\\,d\\theta"
+        ],
+        "after": [
+          "In particular, if $D'$ is the rectangle $a\\le r\\le b,\\ \\alpha\\le\\theta\\le\\beta$ and the function has the form $g(r)h(\\theta)$, the integral is a product of two integrals, $\\left(\\int_\\alpha^\\beta h(\\theta)\\,d\\theta\\right)\\left(\\int_a^b g(r)\\,r\\,dr\\right)$. For a function that does not depend on $\\theta$, just multiply the $r$-integral by the angular width $\\beta-\\alpha$.",
+          "Polar coordinates are well suited when the region is a disk, sector, or annulus and the function involves $x^2+y^2$. On the other hand, on a rectangular region the limits become expressions like $\\frac{a}{\\cos\\theta}$, which makes the calculation heavier instead. Look at both the region and the function to choose coordinates.",
+          "Common mistake: forgetting to multiply by the area element $r$. Even if $f$ already contains $r$ (for example, $f=e^{\\sqrt{x^2+y^2}}=e^r$), you still multiply by one more $r$, separately, and integrate $re^r$.",
+          "Common mistake: The whole disk is $0\\le\\theta\\le2\\pi$. With $0\\le\\theta\\le\\pi$ you get only the upper half, and the value is halved (or, depending on the function, some other value)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the r appears: the Jacobian",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier cell area $r\\,\\Delta r\\,\\Delta\\theta$ can be derived from the area scaling factor of a change of variables. The determinant formed from the partial derivatives of the transformation $x=r\\cos\\theta,\\ y=r\\sin\\theta$ from $(r,\\,\\theta)$ to $(x,\\,y)$ is called the Jacobian."
+        ],
+        "formulas": [
+          "\\frac{\\partial(x,y)}{\\partial(r,\\theta)}=\\begin{vmatrix}\\dfrac{\\partial x}{\\partial r}&\\dfrac{\\partial x}{\\partial\\theta}\\\\[6pt]\\dfrac{\\partial y}{\\partial r}&\\dfrac{\\partial y}{\\partial\\theta}\\end{vmatrix}=\\begin{vmatrix}\\cos\\theta&-r\\sin\\theta\\\\ \\sin\\theta&r\\cos\\theta\\end{vmatrix}=r\\cos^2\\theta+r\\sin^2\\theta=r"
+        ],
+        "after": [
+          "Under the transformation, a small rectangle $\\Delta r\\times\\Delta\\theta$ maps to an approximate parallelogram spanned by the two vectors $\\left(\\frac{\\partial x}{\\partial r},\\frac{\\partial y}{\\partial r}\\right)\\Delta r$ and $\\left(\\frac{\\partial x}{\\partial\\theta},\\frac{\\partial y}{\\partial\\theta}\\right)\\Delta\\theta$. Its area is the absolute value of the determinant, $|r|\\,\\Delta r\\,\\Delta\\theta=r\\,\\Delta r\\,\\Delta\\theta$ (this is the area scaling factor from the \"Determinants\" lesson).",
+          "In general, when the transformation $x=x(u,v),\\ y=y(u,v)$ maps a region $E$ one-to-one onto $D$, $\\iint_D f\\,dx\\,dy=\\iint_E f\\left|\\frac{\\partial(x,y)}{\\partial(u,v)}\\right|du\\,dv$. If the points where the Jacobian is 0 (the origin, in polar coordinates) lie only on the boundary, this formula can be used as is.",
+          "The true area of the cell $r_1\\le r\\le r_2$ with angular width $\\Delta\\theta$ is a difference of sector areas: $\\frac{1}{2}\\left(r_2^2-r_1^2\\right)\\Delta\\theta=\\frac{r_1+r_2}{2}\\,\\Delta r\\,\\Delta\\theta$. If you use the middle radius $\\frac{r_1+r_2}{2}$ for $r$, then $r\\,\\Delta r\\,\\Delta\\theta$ matches this area exactly.",
+          "In space, cylindrical coordinates $(r,\\,\\theta,\\,z)$, which change only $x,\\ y$ to polar coordinates and leave $z$ as is, are often used, and for the same reason the volume element is $dx\\,dy\\,dz=r\\,dr\\,d\\theta\\,dz$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Describing various regions",
+        "fold": null,
+        "paragraphs": [
+          "Besides the half disks and sectors above, a circle through the origin is also easy to write in polar coordinates. For $a>0$, the disk $(x-a)^2+y^2\\le a^2$ is $x^2+y^2\\le2ax$, so from $r^2\\le2ar\\cos\\theta$ we get the following."
+        ],
+        "formulas": [
+          "x^2+y^2\\le2ax\\iff -\\frac{\\pi}{2}\\le\\theta\\le\\frac{\\pi}{2},\\quad 0\\le r\\le2a\\cos\\theta"
+        ],
+        "after": [
+          "When the inner limit is an expression in $\\theta$ like this, pay attention to the order of the iterated integral: integrate $r$ first (inside) and $\\theta$ afterward (outside). For example, $\\iint x\\,dx\\,dy$ is $\\int_{-\\pi/2}^{\\pi/2}\\int_0^{2a\\cos\\theta}r\\cos\\theta\\cdot r\\,dr\\,d\\theta=\\int_{-\\pi/2}^{\\pi/2}\\frac{8a^3}{3}\\cos^4\\theta\\,d\\theta=\\pi a^3$ ($\\int_{-\\pi/2}^{\\pi/2}\\cos^4\\theta\\,d\\theta=\\frac{3\\pi}{8}$).",
+          "Common mistake: For this disk, do not let $\\theta$ range over $0\\le\\theta\\le2\\pi$. For $\\frac{\\pi}{2}<\\theta<\\frac{3\\pi}{2}$, $\\cos\\theta<0$, and no $r$ satisfies $0\\le r\\le2a\\cos\\theta$ (the disk lies only to the right of the $y$-axis). Keeping $r\\ge0$, read from the picture the range of angles where the points actually are.",
+          "Thanks to the $r$, even a function that becomes infinite at the origin can sometimes be integrated. $\\iint_{x^2+y^2\\le R^2}\\frac{dx\\,dy}{\\sqrt{x^2+y^2}}$ is an improper double integral, but in polar coordinates it is finite: $\\int_0^{2\\pi}\\int_0^R\\frac{1}{r}\\cdot r\\,dr\\,d\\theta=2\\pi R$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The Gaussian integral",
+        "fold": "advanced",
+        "paragraphs": [
+          "The one-variable integral $I=\\int_{-\\infty}^{\\infty}e^{-x^2}\\,dx$ cannot be found directly, because the antiderivative of $e^{-x^2}$ cannot be written in terms of elementary functions. It can be found by squaring it, turning it into a double integral, and using polar coordinates."
+        ],
+        "formulas": [
+          "I^2=\\int_{-\\infty}^{\\infty}e^{-x^2}dx\\int_{-\\infty}^{\\infty}e^{-y^2}dy=\\iint_{\\mathbb R^2}e^{-(x^2+y^2)}\\,dx\\,dy=\\int_0^{2\\pi}\\int_0^\\infty e^{-r^2}r\\,dr\\,d\\theta=2\\pi\\times\\frac{1}{2}=\\pi"
+        ],
+        "after": [
+          "Since $I>0$, $I=\\sqrt\\pi$. This is the basis for the fact that the total area under the probability density of the normal distribution is 1.",
+          "The integral over the whole plane is an improper double integral. Since the integrand is positive, the limit as $R\\to\\infty$ is the same whether we approach it with disks of radius $R$ or with squares of side $2R$, which justifies this calculation. On the disk, $\\int_0^{2\\pi}\\int_0^Re^{-r^2}r\\,dr\\,d\\theta=\\pi\\left(1-e^{-R^2}\\right)\\to\\pi$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Let $D$ be $1\\le x^2+y^2\\le4$. Find $\\iint_D\\frac{1}{x^2+y^2}\\,dx\\,dy$.",
+        "steps": [
+          "In polar coordinates, $D$ is $1\\le r\\le2,\\ 0\\le\\theta\\le2\\pi$, and the function is $\\frac{1}{r^2}$.",
+          "Multiplying by the area element $r$: $\\int_0^{2\\pi}\\int_1^2\\frac{1}{r^2}\\cdot r\\,dr\\,d\\theta=\\int_0^{2\\pi}\\int_1^2\\frac{1}{r}\\,dr\\,d\\theta$.",
+          "The inner integral is $\\left[\\log r\\right]_1^2=\\log2$ (here $\\log$ is the natural logarithm, also written $\\ln$; they mean the same thing), and multiplying by $2\\pi$ on the outside gives $2\\pi\\log2$."
+        ],
+        "answer": "$2\\pi\\log2$ (about 4.355)"
+      },
+      {
+        "prompt": "Let $D$ be the part of the disk of radius 1 centered at the origin that lies in the first quadrant, $x^2+y^2\\le1,\\ x\\ge0,\\ y\\ge0$. Find $\\iint_D xy\\,dx\\,dy$.",
+        "steps": [
+          "$D$ is $0\\le r\\le1,\\ 0\\le\\theta\\le\\frac{\\pi}{2}$, and the function is $xy=r^2\\cos\\theta\\sin\\theta$.",
+          "Multiplying by $r$: $\\int_0^{\\pi/2}\\int_0^1r^3\\cos\\theta\\sin\\theta\\,dr\\,d\\theta=\\left(\\int_0^1r^3\\,dr\\right)\\left(\\int_0^{\\pi/2}\\cos\\theta\\sin\\theta\\,d\\theta\\right)$.",
+          "$\\int_0^1r^3\\,dr=\\frac{1}{4}$ and $\\int_0^{\\pi/2}\\cos\\theta\\sin\\theta\\,d\\theta=\\left[\\frac{1}{2}\\sin^2\\theta\\right]_0^{\\pi/2}=\\frac{1}{2}$, so the answer is $\\frac{1}{4}\\times\\frac{1}{2}=\\frac{1}{8}$."
+        ],
+        "answer": "$\\frac{1}{8}$ (0.125)",
+        "figure": {
+          "caption": "The part of the disk of radius 1 centered at the origin that lies in the first quadrant (shaded). In polar coordinates it is $0\\le r\\le1,\\ 0\\le\\theta\\le\\frac{\\pi}{2}$.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.6,
+                1.5
+              ],
+              "y": [
+                -0.6,
+                1.5
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "x^2 + y^2 = 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 1,
+                "y": 0,
+                "label": "(1, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0,
+                "y": 1,
+                "label": "(0, 1)",
+                "on": [
+                  0
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "x^2 + y^2 - 1 + (-x - y + abs(x - y))/2 + abs(x^2 + y^2 - 1 - (-x - y + abs(x - y))/2)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Let $D$ be the upper half disk $x^2+y^2\\le9,\\ y\\ge0$. Find $\\iint_D y\\,dx\\,dy$.",
+        "steps": [
+          "$D$ is $0\\le r\\le3,\\ 0\\le\\theta\\le\\pi$, and the function is $y=r\\sin\\theta$.",
+          "$\\int_0^\\pi\\int_0^3r\\sin\\theta\\cdot r\\,dr\\,d\\theta=\\left(\\int_0^3r^2\\,dr\\right)\\left(\\int_0^\\pi\\sin\\theta\\,d\\theta\\right)$.",
+          "$\\int_0^3r^2\\,dr=9$ and $\\int_0^\\pi\\sin\\theta\\,d\\theta=2$, so the answer is $18$."
+        ],
+        "answer": "$18$"
+      }
+    ],
+    "summary": [
+      "In polar coordinates $x=r\\cos\\theta,\\ y=r\\sin\\theta$ ($r\\ge0$), disks, sectors, and annuli are easy to describe by ranges of $r$ and $\\theta$, and the whole disk is $0\\le\\theta\\le2\\pi$.",
+      "$\\iint_D f\\,dx\\,dy=\\iint_{D'}f(r\\cos\\theta,\\ r\\sin\\theta)\\,r\\,dr\\,d\\theta$, where the $r$ comes from the area of a small cell, $r\\,\\Delta r\\,\\Delta\\theta$ (the Jacobian). Even if the function already contains $r$, multiply by it separately.",
+      "If the function is $g(r)h(\\theta)$ and the ranges form a rectangle, the integral is a product of two integrals; for a function that does not depend on $\\theta$, just multiply the $r$-integral by the angular width."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}
