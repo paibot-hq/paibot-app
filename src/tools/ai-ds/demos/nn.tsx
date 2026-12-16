@@ -36,7 +36,9 @@ function PerceptronDemo() {
 function ActivationsDemo() {
   const [x, setX] = useState(1.0);
   const relu = Math.max(0, x);
-  const dRelu = x > 0 ? 1 : 0;
+  // At x = 0 ReLU has no derivative; by convention it is taken as 0 (the slider's 0 may be off by a rounding error).
+  const atZero = Math.abs(x) < 1e-9;
+  const dRelu = x > 0 && !atZero ? 1 : 0;
   const sig = 1 / (1 + Math.exp(-x));
   const dSig = sig * (1 - sig);
   const tanhVal = Math.tanh(x);
@@ -51,12 +53,12 @@ function ActivationsDemo() {
       </div>
       <DemoSlider label="入力 x" valueText={x.toFixed(1)} min={-6} max={6} step={0.2} value={x} onChange={setX} />
       <DemoMetrics items={[
-        { label: 'ReLU(x) / 微分', value: `${relu.toFixed(2)} / ${dRelu.toFixed(2)}`, accent: dRelu === 1 },
+        { label: 'ReLU(x) / 微分', value: `${relu.toFixed(2)} / ${atZero ? '0（規約）' : dRelu.toFixed(2)}`, accent: dRelu === 1 },
         { label: 'Sigmoid(x) / 微分', value: `${sig.toFixed(2)} / ${dSig.toFixed(3)}` },
         { label: 'tanh(x) / 微分', value: `${tanhVal.toFixed(2)} / ${dTanh.toFixed(3)}` },
       ]} />
       <p className={styles.hint}>
-        x = ±4 付近で Sigmoid と tanh の微分はほぼ 0 になり勾配消失が起きます。一方 ReLU は x &gt; 0 で微分が常に 1 のまま保たれます（ただし x &lt; 0 では 0 になる Dying ReLU に注意）。
+        x = ±4 ではシグモイドの微分は約 0.018、tanh は約 0.001 まで小さくなります。層を重ねるとこの小さな値が掛け合わされ、勾配消失が起きます。一方 ReLU は x &gt; 0 で微分が常に 1 のまま保たれます（ただし x &lt; 0 では 0 になる Dying ReLU に注意）。
       </p>
     </DemoCard>
   );
@@ -70,13 +72,13 @@ function LossesDemo() {
   const huber = mae <= delta ? 0.5 * err * err : delta * (mae - 0.5 * delta);
 
   return (
-    <DemoCard title="予測誤差 e = y − t が大きくなると、MSE・MAE・Huber はどう増える？">
+    <DemoCard title="予測誤差 e = y − ŷ が大きくなると、MSE・MAE・Huber はどう増える？">
       <div className={styles.presets}>
         <button type="button" onClick={() => setErr(0.5)}>小さな誤差 (0.5)</button>
         <button type="button" onClick={() => setErr(2.0)}>中くらいの誤差 (2.0)</button>
         <button type="button" onClick={() => setErr(5.0)}>外れ値 (5.0)</button>
       </div>
-      <DemoSlider label="誤差 |y − t|" valueText={err.toFixed(1)} min={0} max={6} step={0.1} value={err} onChange={setErr} />
+      <DemoSlider label="誤差 |y − ŷ|" valueText={err.toFixed(1)} min={0} max={6} step={0.1} value={err} onChange={setErr} />
       <DemoMetrics items={[
         { label: 'MSE (e²)', value: mse.toFixed(2), accent: err >= 3 },
         { label: 'MAE (|e|)', value: mae.toFixed(2) },
@@ -110,7 +112,9 @@ function BackpropDemo() {
       ]} />
       <p className={styles.hint}>
         勾配 ∂L/∂w = ({dLdy.toFixed(2)}) × ({dydw}) = <strong>{dLdw.toFixed(2)}</strong>。
-        学習率 0.1 で 1 歩更新すると w は {w.toFixed(2)} → <strong>{nextW.toFixed(2)}</strong> と正解（3.00）へ近づきます。
+        {Math.abs(dLdw) < 1e-9
+          ? '勾配が 0 なので、w はこれ以上動きません。'
+          : <>学習率 0.1 で 1 歩更新すると w は {w.toFixed(2)} → <strong>{nextW.toFixed(2)}</strong> と正解（3.00）へ近づきます。</>}
       </p>
     </DemoCard>
   );
@@ -132,14 +136,14 @@ function OptimizersDemo() {
         <DemoSlider label="学習率 η" valueText={lr.toFixed(2)} min={0.01} max={0.3} step={0.01} value={lr} onChange={setLr} />
         <DemoSlider label="勾配 g" valueText={grad.toFixed(1)} min={0.1} max={5} step={0.1} value={grad} onChange={setGrad} />
       </div>
-      <DemoSlider label="Momentum 係数 β" valueText={beta.toFixed(2)} min={0} max={0.95} step={0.05} value={beta} onChange={setBeta} />
+      <DemoSlider label="モメンタム係数 α" valueText={beta.toFixed(2)} min={0} max={0.95} step={0.05} value={beta} onChange={setBeta} />
       <DemoMetrics items={[
         { label: 'SGD の更新幅', value: sgdStep.toFixed(3) },
         { label: 'Momentum（定常時）', value: momStep.toFixed(3) },
         { label: 'Adam（勾配正規化後）', value: adamStep.toFixed(3), accent: true },
       ]} />
       <p className={styles.hint}>
-        Momentum は同じ向きの勾配が続くほど勢いがつき（最大 1/(1−β) 倍）、Adam は勾配の二乗移動平均で割るため勾配の大きさが変わっても 1 歩がほぼ ±η に安定します。
+        Momentum は同じ向きの勾配が続くほど勢いがつきます（最大 1/(1−α) 倍）。同じ向きの勾配が続くとき、Adam の1歩は勾配の大きさによらずほぼ η になります。
       </p>
     </DemoCard>
   );
@@ -158,8 +162,8 @@ function InitializationDemo() {
   return (
     <DemoCard title="ReLU ネットワークを深くしたとき、初期値の選び方で信号の大きさはどうなる？">
       <div className={styles.presets}>
-        <button type="button" aria-pressed={scheme === 'small'} onClick={() => setScheme('small')}>小さい定数 (σ=0.01)</button>
-        <button type="button" aria-pressed={scheme === 'xavier'} onClick={() => setScheme('xavier')}>Xavier (1/n)</button>
+        <button type="button" aria-pressed={scheme === 'small'} onClick={() => setScheme('small')}>小さい乱数 (σ=0.01)</button>
+        <button type="button" aria-pressed={scheme === 'xavier'} onClick={() => setScheme('xavier')}>Xavier (2/(n+n)=1/n)</button>
         <button type="button" aria-pressed={scheme === 'he'} onClick={() => setScheme('he')}>He 初期化 (2/n)</button>
       </div>
       <DemoSlider label="層数 L" valueText={`${depth} 層`} min={1} max={30} value={depth} onChange={setDepth} />
@@ -194,7 +198,7 @@ function RegularizationDemo() {
         { label: 'Inverted Dropout 倍率', value: `${scale.toFixed(2)} 倍` },
       ]} />
       <p className={styles.hint}>
-        L1 は λ が大きいと重みをちょうど 0 にして不要な特徴を削り（スパース化）、L2 は 0 にはせず全体を滑らかに縮めます。Dropout では学習時に出力を 1/(1−p) 倍して推論時と期待値を揃えます。
+        元の損失を ½(w − 1.2)² としたとき、罰則を足した目的関数を最小にする重みを表示しています。L1 は λ が大きいと重みをちょうど 0 にして不要な特徴を削り（スパース化）、L2 は 0 にはせず全体を滑らかに縮めます。Dropout では学習時に出力を 1/(1−p) 倍して推論時と期待値を揃えます。
       </p>
     </DemoCard>
   );
@@ -255,15 +259,15 @@ function HyperparametersDemo() {
         { label: '合計更新回数', value: `${totalSteps.toLocaleString()} step`, accent: true },
       ]} />
       <p className={styles.hint}>
-        バッチサイズを大きくすると 1 エポックあたりの更新回数が減り、GPU 並列効率は上がりますが、汎化性能を保つには学習率の調整（Linear Scaling など）が必要になります。
+        バッチサイズを大きくすると1エポックあたりの更新回数が減ります。割り切れないときは、端数のミニバッチも1回と数えています（切り上げ）。
       </p>
     </DemoCard>
   );
 }
 
 function HardwareDemo() {
-  const [paramsB, setParamsB] = useState(7);
-  const [bits, setBits] = useState<32 | 16 | 8 | 4>(16);
+  const [paramsB, setParamsB] = useState(3);
+  const [bits, setBits] = useState<32 | 16 | 8 | 4>(32);
   const bytesPerParam = bits / 8;
   const weightsGb = paramsB * bytesPerParam;
   const pct24 = Math.min(100, (weightsGb / 24) * 100);
@@ -279,7 +283,7 @@ function HardwareDemo() {
       <DemoSlider label="パラメータ数" valueText={`${paramsB}B（${paramsB * 10}億）`} min={1} max={70} value={paramsB} onChange={setParamsB} />
       <DemoBar label="RTX 4090 (VRAM 24GB) に対する重みの占有率" pct={pct24} detail={`${weightsGb.toFixed(1)} GB / 24 GB`} />
       <p className={styles.hint}>
-        推論時の重みだけで {weightsGb.toFixed(1)} GB 必要です（学習時は勾配や Adam の状態でさらに 3〜4 倍かかります）。精度を半分の bit にすると VRAM 使用量も半分になります。
+        推論時の重みだけで {weightsGb.toFixed(1)} GB 必要です（学習時は勾配や最適化手法の状態の分が加わり、さらに増えます）。1パラメータあたりのビット数を半分にすると、重みのメモリも半分になります。
       </p>
     </DemoCard>
   );
