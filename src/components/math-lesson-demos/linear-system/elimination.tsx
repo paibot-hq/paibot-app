@@ -11,7 +11,7 @@ import { C_CHOICES, K_CHOICES, START, WALK, apply, isRref, opText, qNum, qText, 
 const W = {
   title: { ja: '行基本変形をしても、交点は動かない', en: 'Row operations move the lines, not their intersection', zh: '做初等行变换，交点不动' },
   fig: { ja: '2本の式が表す直線と交点', en: 'The lines of the two equations and their intersection', zh: '两个方程表示的直线与交点' },
-  row: { ja: '対象の行', en: 'Row', zh: '对象行' },
+  row: { ja: '対象の行', en: 'Row', zh: '要变换的行' },
   kind: { ja: '操作', en: 'Operation', zh: '操作' },
   swap: { ja: '入れかえ', en: 'Swap', zh: '交换' },
   scale: { ja: 'k 倍', en: 'Multiply by k', zh: '乘 k' },
@@ -22,7 +22,7 @@ const W = {
   walk: { ja: '掃き出しを1手ずつ', en: 'Eliminate step by step', zh: '逐步消元' },
   last: { ja: '直前の操作', en: 'Last operation', zh: '上一步操作' },
   stays: { ja: '交点は (3, −1) のまま', en: 'The intersection stays at (3, −1)', zh: '交点仍是 (3, −1)' },
-  rref: { ja: '簡約階段形：x = 3, y = −1', en: 'Reduced row echelon form: x = 3, y = −1', zh: '简化阶梯形：x = 3, y = −1' },
+  rref: { ja: '簡約階段形：x = 3, y = −1', en: 'Reduced row echelon form: x = 3, y = −1', zh: '行最简形，x = 3, y = −1' },
   big: { ja: '数が大きくなりすぎるので、1つ戻してください', en: 'The numbers would get too big; undo a step', zh: '数会变得太大，请撤销一步' },
 } satisfies Record<string, T3>;
 type Kind = 'swap' | 'scale' | 'add';

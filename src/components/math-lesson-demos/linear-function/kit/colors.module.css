@@ -1,0 +1,19 @@
+/* The orange and purple of the G3 math lesson demos' figures (./plane.tsx, C.orange and C.purple). They follow the theme
+   the way src/styles/theme.css does (dark by default, light by the page's data-theme or the system's setting), with plain
+   colours only, so that no browser is left without them (light-dark() is not known before Safari 17.5 and Chrome 123). */
+.vars {
+  --g3-orange: #e0a05a;
+  --g3-purple: #b99ad8;
+}
+
+:global(html[data-theme="light"]) .vars {
+  --g3-orange: #b5661b;
+  --g3-purple: #7b4fa6;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-theme="dark"])) .vars {
+    --g3-orange: #b5661b;
+    --g3-purple: #7b4fa6;
+  }
+}

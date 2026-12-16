@@ -84,10 +84,12 @@ function BasisView() {
           {dotted(fb1, C.blue)}
           {groups.map(g => {
             const zero = g.p[0] === 0 && g.p[1] === 0, left = g.p[0] < 0;
-            return <Label key={g.names.join()} x={X(g.p[0]) + (left ? -9 : 9)} anchor={left ? 'end' : 'start'} y={Y(g.p[1]) + (g.p[1] >= 0 ? -9 : 18) + (zero ? 18 : 0)} color={g.color} weight={700}>{g.names.join(' = ')}{zero ? ' = 0' : ''}</Label>;
+            return <Label key={g.names.join()} x={X(g.p[0]) + (left ? -9 : 9)} anchor={left ? 'end' : 'start'} y={Y(g.p[1]) + (g.p[1] >= 0 ? -9 : 18) + (zero ? 18 : 0)} color={g.color} weight={700} px={X(g.p[0])} py={Y(g.p[1])}>{g.names.join(' = ')}{zero ? ' = 0' : ''}</Label>;
           })}
-          <Grip id="b1" cx={X(b1[0])} cy={Y(b1[1])} r={16} label={t('grip').replace('{v}', 'b₁')} onNudge={(dx, dy) => put('b1', b1[0] + dx, b1[1] + dy)} />
-          <Grip id="b2" cx={X(b2[0]) + (same ? 14 : 0)} cy={Y(b2[1]) + (same ? 14 : 0)} r={16} label={t('grip').replace('{v}', 'b₂')} onNudge={(dx, dy) => put('b2', b2[0] + dx, b2[1] + dy)} />
+          <Grip id="b1" cx={X(b1[0])} cy={Y(b1[1])} r={16} label={t('grip').replace('{v}', 'b₁')} onNudge={(dx, dy) => put('b1', b1[0] + dx, b1[1] + dy)}
+            value={{ now: b1[0], min: -3, max: 3, text: `b₁ = ${vec(b1)}` }} />
+          <Grip id="b2" cx={X(b2[0]) + (same ? 14 : 0)} cy={Y(b2[1]) + (same ? 14 : 0)} r={16} label={t('grip').replace('{v}', 'b₂')} onNudge={(dx, dy) => put('b2', b2[0] + dx, b2[1] + dy)}
+            value={{ now: b2[0], min: -3, max: 3, text: `b₂ = ${vec(b2)}` }} />
           {same && <circle cx={X(b2[0]) + 14} cy={Y(b2[1]) + 14} r={6} style={{ fill: C.bg, stroke: C.orange }} strokeWidth={2.5} />}
         </Plane>
       </div>

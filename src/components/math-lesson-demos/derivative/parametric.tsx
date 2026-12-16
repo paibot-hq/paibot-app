@@ -1,6 +1,6 @@
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useId, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { CURVES, K_MAX, slopeAt, tOf } from './parametric-math';
 import { piText } from './transcendental-math';
@@ -19,6 +19,7 @@ const T = {
     vertical: 'dx/dt = 0 なので傾きは求められません。dy/dt ≠ 0 なので接線は y 軸に平行です。',
     slope: (s: string) => `接線の傾き dy/dx = ${s}`,
     arrow: '矢印は速度 (dx/dt, dy/dt) の 0.5 倍。', hint: '図を横になぞっても t を動かせます。',
+    less: 't を π/24 減らす', more: 't を π/24 増やす',
   },
   en: {
     title: 'The velocity arrow always points along the tangent line',
@@ -26,6 +27,7 @@ const T = {
     vertical: 'dx/dt = 0, so the slope cannot be found. dy/dt ≠ 0, so the tangent line is parallel to the y-axis.',
     slope: (s: string) => `Slope of the tangent line dy/dx = ${s}`,
     arrow: 'The arrow is 0.5 times the velocity (dx/dt, dy/dt). ', hint: 'You can also slide sideways across the figure to change t.',
+    less: 'Decrease t by π/24', more: 'Increase t by π/24',
   },
   zh: {
     title: '速度箭头总是指向切线的方向',
@@ -33,10 +35,28 @@ const T = {
     vertical: 'dx/dt = 0，所以求不出斜率。dy/dt ≠ 0，所以切线平行于 y 轴。',
     slope: (s: string) => `切线的斜率 dy/dx = ${s}`,
     arrow: '箭头是速度 (dx/dt, dy/dt) 的 0.5 倍。', hint: '在图上横向滑动也能改变 t。',
+    less: '将 t 减少 π/24', more: '将 t 增加 π/24',
   },
 };
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+// A halo in the page's background colour, so a label stays legible where a line crosses it.
+const HALO = { paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 4, strokeLinejoin: 'round' } as const;
+
+// The shared stepper, but its buttons say "by π/24" (t moves in steps of π/24, kept as the integer k).
+function PiStepper({ label, valueText, k, onChange, less, more }: {
+  label: ReactNode; valueText: string; k: number; onChange: (k: number) => void; less: string; more: string;
+}) {
+  const id = useId();
+  return (
+    <div className={f.stepper}>
+      <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
+      <button type="button" className={f.button} aria-label={less} disabled={k <= 0} onClick={() => onChange(k - 1)}>−</button>
+      <input id={id} type="range" min={0} max={K_MAX} step={1} value={k} aria-valuetext={`t = ${valueText}`} onChange={e => onChange(Number(e.target.value))} />
+      <button type="button" className={f.button} aria-label={more} disabled={k >= K_MAX} onClick={() => onChange(k + 1)}>+</button>
+    </div>
+  );
+}
 
 function Velocity() {
   const t = T[useLang()];
@@ -77,13 +97,15 @@ function Velocity() {
     setK(clamp(d.k0 + Math.round((event.clientX - d.x) / 7), 0, K_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
   const pick = (i: number) => { setWhich(i); setK(CURVES[i].k0); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, k0: k }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, tText, state)}>
           <defs>
             <clipPath id={`${ids}c`}><rect x={pad} y={pad} width={w - 2 * pad} height={h - 2 * pad} /></clipPath>
@@ -93,16 +115,16 @@ function Velocity() {
           </defs>
           <line x1={X(x0)} x2={X(x1)} y1={Y(0)} y2={Y(0)} className={f.sMuted} />
           <line x1={X(0)} x2={X(0)} y1={Y(y0)} y2={Y(y1)} className={f.sMuted} />
-          <text x={X(x1) - 3} y={Y(0) - 5} textAnchor="end" className={f.tMuted}>x</text>
-          <text x={X(0) + 5} y={Y(y1) + 12} className={f.tMuted}>y</text>
           <path d={path} className={f.sMuted} strokeWidth={1.5} />
           <path d={tangent} clipPath={`url(#${ids}c)`} className={f.sAccent} strokeWidth={3} />
+          <text x={X(x1) - 3} y={Y(0) + 15} textAnchor="end" className={f.tMuted} style={HALO}>x</text>
+          <text x={X(0) + 6} y={Y(y1) + 12} className={f.tMuted} style={HALO}>y</text>
           <line x1={X(px)} y1={Y(py)} x2={ax} y2={ay} style={{ stroke: 'var(--error)', strokeWidth: 2.5 }} markerEnd={`url(#${ids}a)`} />
           <circle cx={X(px)} cy={Y(py)} r={6} className={f.fText} />
-          <text x={X(px) + (px >= 0 ? -10 : 10)} y={Y(py) + (py >= 0 ? 18 : -10)} textAnchor={px >= 0 ? 'end' : 'start'} className={f.tText}>P</text>
+          <text x={X(px) + (px >= 0 ? -10 : 10)} y={Y(py) + (py >= 0 ? 18 : -10)} textAnchor={px >= 0 ? 'end' : 'start'} className={f.tText} style={HALO}>P</text>
         </svg>
       </div>
-      <DemoStepper label="t" valueText={piText(k)} min={0} max={K_MAX} step={1} value={k} onChange={v => setK(clamp(v, 0, K_MAX))} />
+      <PiStepper label="t" valueText={piText(k)} k={k} onChange={v => setK(clamp(v, 0, K_MAX))} less={t.less} more={t.more} />
       <div className={f.row} role="group" aria-label="x(t), y(t)">
         {CURVES.map((c, i) => <button key={c.key} type="button" className={f.button} aria-pressed={which === i} onClick={() => pick(i)}>{c.label}</button>)}
       </div>

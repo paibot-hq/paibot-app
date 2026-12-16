@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { dec, exact } from '../linear-function/kit/format';
+import { dec, exact, poly } from '../linear-function/kit/format';
 import { C, Card, Choice, Clipped, Label, Mat, Plane, Stepper, f, frame, lineAcross, useLoc, type Frame, type T3 } from '../linear-function/kit/plane';
 import { solve } from './solutions-math';
 
@@ -18,7 +18,7 @@ const W = {
   unknowns: { ja: '未知数の数', en: 'Unknowns', zh: '未知数个数' },
   one: { ja: 'ただ1組', en: 'Exactly one', zh: '只有一组' },
   none: { ja: '解なし（平行）', en: 'No solution (parallel)', zh: '无解（平行）' },
-  many: { ja: '無数：x = 3 − 2t, y = t', en: 'Infinitely many: x = 3 − 2t, y = t', zh: '无数组：x = 3 − 2t, y = t' },
+  many: { ja: '無数：x = 3 − 2t, y = t', en: 'Infinitely many: x = 3 − 2t, y = t', zh: '无数组，x = 3 − 2t, y = t' },
   both: { ja: '①と②が重なる', en: '① and ② coincide', zh: '①与②重合' },
   outside: { ja: '交点は図の外です', en: 'The intersection is outside the figure', zh: '交点在图外' },
 } satisfies Record<string, T3>;
@@ -49,12 +49,11 @@ function TwoLines() {
   const preset = PRESETS.findIndex(([pk, pc]) => pk === k && pc === c);
   const num = (x: number) => (exact(x, 2) ? '=' : '≈');
   const point = s.kind === 'one' ? `(x, y) ${num(s.x) === '=' && num(s.y) === '=' ? '=' : '≈'} (${dec(s.x)}, ${dec(s.y)})` : '';
-  const kText = k < 0 ? `(${dec(k)})` : dec(k);
   return (
     <Card title={t('title')}>
       <p className={f.readout}>
         <span className={f.line} style={{ color: C.blue }}>① x + 2y = 3</span>
-        <span className={f.line} style={{ color: C.orange }}>② 2x + {kText}y = {dec(c)}</span>
+        <span className={f.line} style={{ color: C.orange }}>② {poly([[2, 'x'], [k, 'y']])} = {dec(c)}</span>
         <span className={f.line}>[A | b] = <Mat rows={[['1', '2', '3'], ['2', dec(k), dec(c)]]} bar={2} /></span>
       </p>
       <div ref={wrapRef} className={f.svgWrap}>

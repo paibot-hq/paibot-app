@@ -207,6 +207,10 @@ test('inequality/quadratic:shift: discriminant, roots, solutions', () => {
   assert.equal(quad.num(r1.lo), '0.27');
   assert.equal(quad.num(r1.hi), '3.73');
   assert.equal(quad.roots(5), null);
+  // Trailing zeros dropped: the vertex at k = 3.5 is (2, −0.5).
+  assert.equal(quad.num(3.5 - 4), '−0.5');
+  assert.equal(quad.num(1.5), '1.5');
+  assert.equal(quad.num(-2), '−2');
 });
 
 test('linear-equation/basic:balance', () => {
@@ -217,6 +221,13 @@ test('linear-equation/basic:balance', () => {
   assert.equal(bal.equation({ la: 1, lb: 0, ra: 0, rb: 0 }), 'x = 0');
   assert.deepEqual(bal.divisible({ la: 4, lb: 0, ra: 0, rb: 160 }), { k: 4, m: 160, boxesLeft: true });
   assert.equal(bal.divisible({ la: 4, lb: 40, ra: 0, rb: 200 }), null);
+  // 3x + 50 = 7x + 10 ends with the boxes on the right: "10 = x", read again as "x = 10".
+  const p3 = bal.PRESETS[2];
+  assert.equal(bal.equation(p3), '3x + 50 = 7x + 10');
+  const end = { la: 0, lb: 40 / 4, ra: 1, rb: 0 };
+  assert.equal(bal.equation(end), '10 = x');
+  assert.equal(bal.flipped(end), 'x = 10');
+  assert.equal(bal.flipped({ la: 1, lb: 0, ra: 0, rb: 40 }), null);
 });
 
 test('logic/conditions:intervals: inclusion, counterexamples, verdicts', () => {
@@ -257,6 +268,29 @@ test('logic/conditions:intervals: inclusion, counterexamples, verdicts', () => {
       assert.ok(res.x >= -6 && res.x <= 6);
     }
   }
+});
+
+test('logic/conditions:intervals: an end set to "none" does not hold the other end back', () => {
+  const iv = (lo, loK, hi, hiK) => ({ lo: { at: lo, kind: loK }, hi: { at: hi, kind: hiK } });
+  // The default Q is x < 3 with its left end hidden at −3: its right end now goes left past −2 (it used to stop there).
+  const Q = logic.PRESETS.sufficient.Q;
+  assert.equal(logic.moveEnd(Q, 'hi', -4.5).hi.at, -4.5);
+  assert.equal(logic.moveEnd(Q, 'hi', -9).hi.at, -5, 'kept in −5..5');
+  // With both ends shown, the gap of 1 still holds.
+  assert.equal(logic.moveEnd(iv(-1, 'out', 2, 'out'), 'hi', -3).hi.at, 0);
+  assert.equal(logic.moveEnd(iv(-1, 'out', 2, 'out'), 'lo', 4).lo.at, 1);
+  // Tapping cycles in → out → none → in.
+  let I = iv(0, 'in', 4, 'in');
+  I = logic.cycleEnd(I, 'lo'); assert.equal(I.lo.kind, 'out');
+  I = logic.cycleEnd(I, 'lo'); assert.equal(I.lo.kind, 'inf');
+  // Back from "none": the hidden place (0) is put back where it fits the other end.
+  const moved = logic.moveEnd(I, 'hi', -3);
+  const back = logic.cycleEnd(moved, 'lo');
+  assert.deepEqual(back, iv(-4, 'in', -3, 'in'));
+  assert.deepEqual(logic.cycleEnd(logic.cycleEnd(logic.cycleEnd(iv(0, 'in', 4, 'in'), 'lo'), 'lo'), 'lo'), iv(0, 'in', 4, 'in'), 'old place kept when it fits');
+  // No room left of −5: the other end moves in.
+  assert.deepEqual(logic.cycleEnd(iv(2, 'inf', -5, 'out'), 'lo'), iv(-5, 'in', -4, 'out'));
+  assert.deepEqual(logic.cycleEnd(iv(5, 'in', 0, 'inf'), 'hi'), iv(4, 'in', 5, 'in'));
 });
 
 test('mapping/injective:arrows', () => {
@@ -398,4 +432,62 @@ test('unknowns/box:tape', () => {
   assert.equal(tape.valid('mul', 9, 81), true);
   assert.deepEqual(tape.backward('add', 15, 42), [42, '−', 15]);
   assert.equal(42 - 15, 27);
+});
+
+test('unknowns/box:tape: holding a button keeps stepping by 5 from the latest value', () => {
+  // A held button calls the step again and again, each time from the value the last tick left (the review's must: it used
+  // to recompute 25 + 5 from the value at pointerdown and stay at 30).
+  let v = { a: 25, b: 60 };
+  const seen = [];
+  for (let i = 0; i < 3; i++) { v = tape.stepAB('add', v.a, v.b, 'a', 1, true); seen.push(v.a); }
+  assert.deepEqual(seen, [30, 35, 40]);
+  // The hold stops where the next step cannot be shown (□ = 60 − a must stay 5 or more).
+  let w = { a: 50, b: 60 }, n = 0;
+  for (let next; (next = tape.stepAB('add', w.a, w.b, 'a', 1, true)); n++) w = next;
+  assert.deepEqual([w.a, n], [55, 1]);
+  assert.deepEqual(tape.stepAB('add', 25, 60, 'b', -1, false), { a: 25, b: 59 });
+  // × mode: a keeps □ (8) and b follows; b moves by a; a held button steps by 1.
+  assert.deepEqual(tape.stepAB('mul', 3, 24, 'a', 1, true), { a: 4, b: 32 });
+  assert.deepEqual(tape.stepAB('mul', 3, 24, 'b', 1, false), { a: 3, b: 27 });
+  assert.equal(tape.stepAB('mul', 9, 81, 'b', 1, false), null);
+});
+
+test('graphs/pie-band: small band labels go on rows without overlapping each other or crossing leaders', () => {
+  // four narrow segments side by side, labels much wider than the segments
+  const labels = [{ cx: 10, w: 60 }, { cx: 20, w: 60 }, { cx: 30, w: 60 }, { cx: 40, w: 60 }];
+  const out = pie.bandRows(labels, 320);
+  const box = (k) => {
+    const { x, anchor } = out[k], w = labels[k].w;
+    const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+    return [left, left + w];
+  };
+  for (let a = 0; a < out.length; a++) {
+    const [l, r] = box(a);
+    assert.ok(l >= 0 && r <= 320, `label ${a} inside the frame`);
+    for (let b = a + 1; b < out.length; b++) {
+      const [l2, r2] = box(b);
+      if (out[a].row === out[b].row) assert.ok(r <= l2 || r2 <= l, `labels ${a} and ${b} overlap`);
+      // a leader runs from the band down to its own row: it must not cross a label on a higher row
+      const [hi, lo] = out[a].row < out[b].row ? [a, b] : [b, a];
+      if (out[hi].row < out[lo].row) {
+        const [hl, hr] = box(hi);
+        assert.ok(labels[lo].cx < hl - 2 || labels[lo].cx > hr + 2, `leader ${lo} crosses label ${hi}`);
+      }
+    }
+  }
+});
+
+test('graphs/pie-band: spread keeps labels gap apart, in order, inside lo..hi', () => {
+  const ys = pie.spread([100, 102, 104, 50], 30, 20, 140);
+  const sorted = [ys[3], ys[0], ys[1], ys[2]];
+  for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i] - sorted[i - 1] >= 30 - 1e-9);
+  assert.ok(Math.min(...ys) >= 20 - 1e-9 && Math.max(...ys) <= 140 + 1e-9);
+  assert.deepEqual(pie.spread([10], 30, 20, 140), [20]);
+});
+
+test('quartiles: a press picks the nearest point within reach, or none', () => {
+  const pts = [{ id: 1, x: 10, y: 10 }, { id: 2, x: 30, y: 10 }, { id: 3, x: 30, y: 40 }];
+  assert.equal(quart.nearest(pts, 28, 12, 30), 2);
+  assert.equal(quart.nearest(pts, 31, 35, 30), 3);
+  assert.equal(quart.nearest(pts, 200, 200, 30), null);
 });

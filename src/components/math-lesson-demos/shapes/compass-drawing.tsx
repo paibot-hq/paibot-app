@@ -18,6 +18,7 @@ const T = {
     openB: (x: string) => `B を中心にした開き ${x} cm`,
     openC: (x: string) => `C を中心にした開き ${x} cm`,
     sides: (a: string, b: string, c: string) => `3つの辺は ${a} cm、${b} cm、${c} cm`,
+    then: '。',
     equilateral: '正三角形です。',
     isosceles: '二等辺三角形です。',
     none: '2つの円の一部が交わらないので、この長さでは三角形がかけません。',
@@ -33,6 +34,7 @@ const T = {
     openB: (x: string) => `Opening centered at B: ${x} cm`,
     openC: (x: string) => `Opening centered at C: ${x} cm`,
     sides: (a: string, b: string, c: string) => `The 3 sides are ${a} cm, ${b} cm and ${c} cm`,
+    then: '. ',
     equilateral: 'It is an equilateral triangle.',
     isosceles: 'It is an isosceles triangle.',
     none: "The 2 arcs don't cross, so you can't draw a triangle with these lengths.",
@@ -48,11 +50,12 @@ const T = {
     openB: (x: string) => `以 B 为圆心张开 ${x} cm`,
     openC: (x: string) => `以 C 为圆心张开 ${x} cm`,
     sides: (a: string, b: string, c: string) => `3 条边是 ${a} cm、${b} cm、${c} cm`,
+    then: '。',
     equilateral: '是等边三角形。',
     isosceles: '是等腰三角形。',
     none: '两段圆弧不相交，用这些长度画不出三角形。',
     line: '交点和 BC 在同一条直线上，所以不成三角形。',
-    presets: { start: '课文中的三角形（6、4.5、3.5）', equilateral: '等边三角形（5、5、5）', isosceles: '等腰三角形（a＝4、b＝6、c＝6）', none: '画不出的例子（a＝6、b＝2、c＝3）' },
+    presets: { start: '课文中的三角形（6、4.5、3.5）', equilateral: '等边三角形（5、5、5）', isosceles: '等腰三角形（a=4、b=6、c=6）', none: '画不出的例子（a=6、b=2、c=3）' },
     fig: (a: string, b: string, c: string, ok: boolean) => `边 BC ${a} cm，以 B 为圆心、半径 ${b} cm 的圆弧和以 C 为圆心、半径 ${c} cm 的圆弧。${ok ? '交点是 A。' : '画不出三角形。'}`,
   },
 };
@@ -126,7 +129,7 @@ function TriangleArcs() {
         <span className={f.line}>{ok ? t.fromB(numText(b)) : t.openB(numText(b))}</span>
         <span className={f.line}>{ok ? t.fromC(numText(c)) : t.openC(numText(c))}</span>
         {ok
-          ? <span className={f.big}>{t.sides(numText(a), numText(b), numText(c))}{triKind === 'equilateral' ? `　${t.equilateral}` : triKind === 'isosceles' ? `　${t.isosceles}` : ''}</span>
+          ? <span className={f.big}>{t.sides(numText(a), numText(b), numText(c))}{triKind === 'equilateral' ? t.then + t.equilateral : triKind === 'isosceles' ? t.then + t.isosceles : ''}</span>
           : <span className={f.warnLine} style={{ fontWeight: 700 }}>{m.kind === 'none' ? t.none : t.line}</span>}
       </p>
       <div>

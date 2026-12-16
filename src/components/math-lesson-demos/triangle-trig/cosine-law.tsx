@@ -64,13 +64,18 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
 const XL = -3.5, XR = 4.5, YB = -0.5, YT = 3.5, W = 340, U = W / (XR - XL), H = Math.round((YT - YB) * U);
 const X = (x: number) => (x - XL) * U, Y = (y: number) => H - (y - YB) * U;
 // The bar chart: 0 to 50 across.
-const BW = 340, BH = 58, PAD = 14, BX = (v: number) => PAD + (v / 50) * (BW - 2 * PAD);
+const BW = 340, BH = 76, PAD = 14, BX = (v: number) => PAD + (v / 50) * (BW - 2 * PAD);
 
 function Angle() {
   const t = TEXT[lang(useLocale())];
@@ -78,7 +83,8 @@ function Angle() {
   const change = (v: number) => setC(Math.max(MIN, Math.min(MAX, Math.round(v))));
   const pointer = useGrip(W, (_, x, y) => change(angleOf(x / U + XL, (H - y) / U + YB)));
   const onKey = (event: KeyboardEvent) => {
-    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? -1 : 0;
+    // Right and Up add 1°, as on a slider (A then moves counterclockwise).
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
     change(c + step);
@@ -86,13 +92,18 @@ function Angle() {
 
   const [ax, ay] = pointA(c), sq = c2(c), k = kind(c);
   const barClass = k === 'right' ? f.fOk : f.fAccent;
-  // The angle's number sits farther out when C is large, above the nearly flat side AB.
-  const r = 18, rad = (c * Math.PI) / 180, lr = c > 120 ? 40 : 26;
+  // The angle's number: on the bisector, 33px from C, clear of the arc (r 18). When C is large, AB passes close to C,
+  // so the number goes on the bisector just beyond AB (14px past where they meet, and never nearer C than 34px). When
+  // C is under 45°, it goes below CB beside C (inside the thin angle it would lie on CA or the arc).
+  const r = 18, rad = (c * Math.PI) / 180, small = c < 45;
+  const dx = Math.cos(rad / 2), dy = Math.sin(rad / 2), ex = ax - 4, ey = ay;
+  const toAB = (4 * ey) / (dx * ey - dy * ex) * U; // px from C to AB along the bisector
+  const lr = c > 120 ? Math.max(toAB, 20) + 14 : 33;
 
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(c)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(c)}>
           <path d={`M${X(-b)},${Y(0)} A${b * U},${b * U} 0 0 1 ${X(b)},${Y(0)}`} className={`${f.sLine} ${f.dash}`} strokeWidth={1.2} />
           <polygon points={`${X(0)},${Y(0)} ${X(4)},${Y(0)} ${X(ax)},${Y(ay)}`} className={f.fSoft} />
           <line x1={X(0)} y1={Y(0)} x2={X(4)} y2={Y(0)} className={f.sText} strokeWidth={2} />
@@ -101,10 +112,10 @@ function Angle() {
           {c === 90
             ? <path d={`M${X(0) + 12},${Y(0)} v-12 h-12`} className={f.sOk} strokeWidth={1.5} fill="none" />
             : <path d={`M${X(0) + r},${Y(0)} A${r},${r} 0 0 0 ${X(0) + r * Math.cos(rad)},${Y(0) - r * Math.sin(rad)}`} className={f.sMuted} strokeWidth={1.5} />}
-          <text x={X(0) + lr * Math.cos(rad / 2)} y={Y(0) - lr * Math.sin(rad / 2) + 4} textAnchor="middle" className={f.tMuted}>{c}°</text>
+          <text x={small ? X(0) + 22 : X(0) + lr * Math.cos(rad / 2)} y={small ? Y(0) + 16 : Y(0) - lr * Math.sin(rad / 2) + 4} textAnchor="middle" className={f.tMuted}>{c}°</text>
           <text x={X(2)} y={Y(0) + 16} textAnchor="middle" className={f.tMuted}>a = 4</text>
           <text x={X(ax / 2) - 10 * Math.sin(rad)} y={Y(ay / 2) - 10 * Math.cos(rad) + 4} textAnchor="end" className={f.tMuted}>b = 3</text>
-          <text x={X((ax + 4) / 2) + 8} y={Y(ay / 2) - 6} className={f.tAccent}>c</text>
+          <text x={X((ax + 4) / 2) + 8} y={Y(ay / 2) - 10} className={f.tAccent}>c</text>
           <text x={X(0) - 6} y={Y(0) + 16} textAnchor="end" className={f.tText} fontWeight={700}>C</text>
           <text x={X(4) + 6} y={Y(0) + 16} className={f.tText} fontWeight={700}>B</text>
           <g data-grip="a" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={c}
@@ -122,10 +133,11 @@ function Angle() {
       </p>
       <div className={f.svgWrap}>
         <svg width={BW} height={BH} viewBox={`0 0 ${BW} ${BH}`} role="img" aria-label={t.bars(fmt(sq))}>
-          <rect x={BX(0)} y={10} width={BX(50) - BX(0)} height={18} rx={3} className={f.sLine} />
-          <rect x={BX(0)} y={10} width={BX(sq) - BX(0)} height={18} rx={3} className={barClass} />
-          <line x1={BX(25)} y1={4} x2={BX(25)} y2={34} className={f.sText} strokeWidth={2} />
-          {[0, 25, 50].map(v => <text key={v} x={BX(v)} y={50} textAnchor={v === 0 ? 'start' : v === 50 ? 'end' : 'middle'} className={f.tMuted}>{v === 25 ? 'a² + b² = 25' : v}</text>)}
+          <text x={BX(0)} y={14} className={k === 'right' ? f.tOk : f.tAccent}>c² = {fmt(sq)}</text>
+          <rect x={BX(0)} y={24} width={BX(50) - BX(0)} height={18} rx={3} className={f.sLine} />
+          <rect x={BX(0)} y={24} width={BX(sq) - BX(0)} height={18} rx={3} className={barClass} />
+          <line x1={BX(25)} y1={20} x2={BX(25)} y2={48} className={f.sText} strokeWidth={2} />
+          {[0, 25, 50].map(v => <text key={v} x={BX(v)} y={66} textAnchor={v === 0 ? 'start' : v === 50 ? 'end' : 'middle'} className={f.tMuted}>{v === 25 ? 'a² + b² = 25' : v}</text>)}
         </svg>
       </div>
       <DemoStepper label={t.angle} valueText={`${c}°`} min={MIN} max={MAX} step={1} value={c} onChange={change} />

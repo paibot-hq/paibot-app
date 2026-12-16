@@ -12,7 +12,7 @@ import {
 const T = {
   ja: {
     title: 'ちょうどの時刻で区切って数える',
-    start: '始まり', end: '終わり', colon: '：',
+    start: '始まり', end: '終わり', rowLabel: (which: string) => `${which}：`,
     steps: ['−1時間', '−5分', '+5分', '+1時間'],
     stepLabel: (row: string, s: string) => `${row}を ${s.slice(1)}${s.startsWith('−') ? 'もどす' : '進める'}`,
     presets: { start: '午前7時50分〜午前8時25分', same: '午前10時5分〜午前10時40分', noon: '午前11時25分〜午後1時10分' } as Record<string, string>,
@@ -21,7 +21,7 @@ const T = {
   },
   en: {
     title: "Split at the o'clock times and count",
-    start: 'Start', end: 'End', colon: ': ',
+    start: 'Start', end: 'End', rowLabel: (which: string) => `${which}: `,
     steps: ['−1 hour', '−5 min', '+5 min', '+1 hour'],
     stepLabel: (row: string, s: string) => `${row} time ${s.startsWith('−') ? 'back' : 'forward'} ${s.slice(1)}`,
     presets: { start: '7:50 a.m. to 8:25 a.m.', same: '10:05 a.m. to 10:40 a.m.', noon: '11:25 a.m. to 1:10 p.m.' } as Record<string, string>,
@@ -30,17 +30,19 @@ const T = {
   },
   zh: {
     title: '在整时处分段来数',
-    start: '开始', end: '结束', colon: '：',
+    start: '开始', end: '结束', rowLabel: (which: string) => `${which}时刻是 `,
     steps: ['−1小时', '−5分', '+5分', '+1小时'],
     stepLabel: (row: string, s: string) => `${row}时刻${s.startsWith('−') ? '往前' : '往后'} ${s.slice(1)}`,
     presets: { start: '上午7时50分～上午8时25分', same: '上午10时5分～上午10时40分', noon: '上午11时25分～下午1时10分' } as Record<string, string>,
     more: '换成别的时刻',
-    fig: (a: string, b: string, len: string) => `时间数轴：从${a}到${b}，${len}。`,
+    fig: (a: string, b: string, len: string) => `时间数轴，从${a}到${b}，${len}。`,
   },
 };
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
 
-const W = 340, H = 116, X0 = 20, X1 = 320, LINE_Y = 70;
+const W = 340, H = 132, X0 = 20, X1 = 320, LINE_Y = 86;
+// A part narrower than this gets its length one row higher (NARROW_Y), with a short leader down to it.
+const NARROW_PX = 40, NARROW_Y = 52;
 const halo: CSSProperties = { paintOrder: 'stroke', stroke: 'var(--surface-strong)', strokeWidth: 4, strokeLinejoin: 'round' };
 const TONES = ['var(--accent)', 'var(--success)'];
 
@@ -74,7 +76,7 @@ function Timeline() {
 
   const row = (which: 'start' | 'end') => (
     <div className={f.row} style={{ alignItems: 'center' }}>
-      <span style={{ minWidth: '100%', fontSize: '.95rem' }}>{t[which]}{t.colon}<b>{clockText(lang, times[which])}</b></span>
+      <span style={{ minWidth: '100%', fontSize: '.95rem' }}>{t.rowLabel(t[which])}<b>{clockText(lang, times[which])}</b></span>
       {moves(which, times).map((v, i) => (
         <button key={i} type="button" className={f.button} disabled={v === null} aria-label={t.stepLabel(t[which], t.steps[i])}
           onClick={() => v !== null && setTimes(old => ({ ...old, [which]: v }))}>{t.steps[i]}</button>
@@ -91,9 +93,15 @@ function Timeline() {
           {ticks}
           {hasNoon && <text x={clampX(x(NOON), noonHalf)} y={LINE_Y + 40} textAnchor="middle" className={f.tAccent} style={{ fontSize: 12, fontWeight: 700 }}>{noonText(lang)}</text>}
           {timeLabel(start, 14, 'a')}{timeLabel(end, 32, 'b')}
-          {parts.map((p, i) => x(p.to) - x(p.from) >= 40 && (
-            <text key={`p${i}`} x={(x(p.from) + x(p.to)) / 2} y={LINE_Y - 18} textAnchor="middle" style={{ ...halo, fill: TONES[i % 2], fontSize: 12, fontWeight: 700 }}>{lengthText(lang, p.to - p.from)}</text>
-          ))}
+          {parts.map((p, i) => {
+            const mid = (x(p.from) + x(p.to)) / 2, text = lengthText(lang, p.to - p.from), style = { ...halo, fill: TONES[i % 2], fontSize: 12, fontWeight: 700 };
+            if (x(p.to) - x(p.from) >= NARROW_PX) return <text key={`p${i}`} x={mid} y={LINE_Y - 18} textAnchor="middle" style={style}>{text}</text>;
+            const half = (lang === 'en' ? 3.4 : 6.5) * text.length;
+            return <g key={`p${i}`}>
+              <line x1={mid} x2={mid} y1={NARROW_Y + 4} y2={LINE_Y - 14} style={{ stroke: TONES[i % 2], strokeWidth: 1.5 }} />
+              <text x={clampX(mid, half)} y={NARROW_Y} textAnchor="middle" style={style}>{text}</text>
+            </g>;
+          })}
           {marker(start, 'ma')}{marker(end, 'mb')}
         </svg>
       </div>

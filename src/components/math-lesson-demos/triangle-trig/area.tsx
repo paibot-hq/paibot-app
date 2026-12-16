@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f, fmt } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { MAX, MIN, angleOf, area, b, exact, flip, height, pointA } from './area-math';
+import { MAX, MIN, a, angleOf, area, b, exact, flip, height, pointA } from './area-math';
 
 // triangle-trig/area's demo. angle (step 2, obtuse and right angles): a = CB = 5 and b = CA = 4 fixed, A moved on the
 // upper half of the circle of radius 4 about C. The height AH = 4 sin C and the area S = 10 sin C; when C is obtuse, H is
@@ -15,17 +15,17 @@ const lang = (locale: string): Lang => (locale === 'en' || locale === 'zh' ? loc
 const TEXT = {
   ja: {
     title: '角 C を変えて、高さ AH と面積 S を見る', sep: '、', angle: '角 C', grip: '頂点 A（円の上を動く）', flip: '180° − C にする',
-    height: '高さ', area: '面積', right: '直角：S = 10 が最大', same: '同じ位置です', before: '前', after: 'いま', supp: (n: number) => `（180° − C = ${n}°）`,
+    height: '高さ', area: '面積', right: '直角：S = 10 が最大', same: '同じ位置です', before: '前', after: 'いま', colon: '：', supp: (n: number) => `（180° − C = ${n}°）`,
     figure: (c: number) => `CB = 5、CA = 4、C = ${c}° の三角形 ABC と高さ AH`,
   },
   en: {
     title: 'Change the angle C and watch the height AH and the area S', sep: ', ', angle: 'Angle C', grip: 'Vertex A (moves on the circle)', flip: 'Make it 180° − C',
-    height: 'Height', area: 'Area', right: 'Right angle: S = 10 is the largest', same: 'It is the same position', before: 'Before', after: 'Now', supp: (n: number) => ` (180° − C = ${n}°)`,
+    height: 'Height', area: 'Area', right: 'Right angle: S = 10 is the largest', same: 'It is the same position', before: 'Before', after: 'Now', colon: ': ', supp: (n: number) => ` (180° − C = ${n}°)`,
     figure: (c: number) => `Triangle ABC with CB = 5, CA = 4, C = ${c}°, and its height AH`,
   },
   zh: {
     title: '改变角 C，观察高 AH 和面积 S', sep: '，', angle: '角 C', grip: '顶点 A（在圆上移动）', flip: '变成 180° − C',
-    height: '高', area: '面积', right: '直角：S = 10 最大', same: '位置相同', before: '之前', after: '现在', supp: (n: number) => `（180° − C = ${n}°）`,
+    height: '高', area: '面积', right: '直角: S = 10 最大', same: '位置相同', before: '之前', after: '现在', colon: ': ', supp: (n: number) => `（180° − C = ${n}°）`,
     figure: (c: number) => `CB = 5、CA = 4、C = ${c}° 的三角形 ABC 和高 AH`,
   },
 } as const;
@@ -65,10 +65,15 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
-const XL = -4.6, XR = 6, YB = -0.8, YT = 4.8, W = 340, U = W / (XR - XL), H = Math.round((YT - YB) * U);
+const XL = -4.6, XR = 6, YB = -1.3, YT = 4.8, W = 340, U = W / (XR - XL), H = Math.round((YT - YB) * U);
 const X = (x: number) => (x - XL) * U, Y = (y: number) => H - (y - YB) * U;
 const ARC = 18;
 // An arc of radius ARC about C from the direction `from` to `to` (degrees, counterclockwise).
@@ -86,7 +91,8 @@ function Angle() {
   const change = (v: number) => { setBefore(null); setC(Math.max(MIN, Math.min(MAX, Math.round(v)))); };
   const pointer = useGrip(W, (_, x, y) => change(angleOf(x / U + XL, (H - y) / U + YB)));
   const onKey = (event: KeyboardEvent) => {
-    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? -1 : 0;
+    // Right and Up add 1°, as on a slider (A then moves counterclockwise).
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
     change(c + step);
@@ -96,13 +102,16 @@ function Angle() {
   const [ax, ay] = pointA(c), obtuse = c > 90, rightAngle = c === 90;
   const ex = exact(c);
   const values = (v: Values) => `C = ${v.c}°${t.sep}AH = ${fmt(v.h)}${t.sep}S = ${fmt(v.s)}`;
+  // b's label beside the middle of CA, on the side away from B; far enough out that its width clears the side.
+  const nx = -Math.sin((c * Math.PI) / 180), ny = Math.cos((c * Math.PI) / 180), off = 6 + 16 * Math.abs(nx) + 6 * Math.abs(ny);
+  const bx = X(ax / 2) + nx * off, by = Y(ay / 2) - ny * off + 4;
   // A's label outside the circle.
   const lx = X(ax) + (ax / b) * 14, ly = Y(ay) - (ay / b) * 14 + 4;
 
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(c)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(c)}>
           <path d={`M${X(-b)},${Y(0)} A${b * U},${b * U} 0 0 1 ${X(b)},${Y(0)}`} className={`${f.sLine} ${f.dash}`} strokeWidth={1.2} />
           <polygon points={`${X(0)},${Y(0)} ${X(5)},${Y(0)} ${X(ax)},${Y(ay)}`} className={f.fSoft} />
           {obtuse && <line x1={X(0)} y1={Y(0)} x2={X(ax)} y2={Y(0)} className={`${f.sMuted} ${f.dash}`} strokeWidth={1.5} />}
@@ -111,8 +120,13 @@ function Angle() {
           <polygon points={`${X(0)},${Y(0)} ${X(5)},${Y(0)} ${X(ax)},${Y(ay)}`} className={f.sText} strokeWidth={2} strokeLinejoin="round" />
           <path d={arc(0, c)} className={f.sMuted} strokeWidth={1.5} />
           {obtuse && <path d={arc(c, 180)} className={f.sOk} strokeWidth={2.5} />}
-          <circle cx={X(ax)} cy={Y(0)} r={3} className={f.fAccent} />
-          <text x={X(ax) + (obtuse ? -4 : 0)} y={Y(0) + 16} textAnchor={obtuse ? 'end' : 'middle'} className={f.tAccent}>H</text>
+          {/* At 90° H is C itself: its dot and letter would sit on C's. */}
+          {!rightAngle && <>
+            <circle cx={X(ax)} cy={Y(0)} r={3} className={f.fAccent} />
+            <text x={X(ax) + (obtuse ? -4 : 0)} y={Y(0) + 16} textAnchor={obtuse ? 'end' : 'middle'} className={f.tAccent}>H</text>
+          </>}
+          <text x={X(a / 2)} y={Y(0) + 34} textAnchor="middle" className={f.tMuted}>a = {a}</text>
+          <text x={bx} y={by} textAnchor="middle" className={f.tMuted}>b = {b}</text>
           <text x={X(0) + (obtuse ? 10 : -6)} y={Y(0) + 16} textAnchor={obtuse ? 'start' : 'end'} className={f.tText} fontWeight={700}>C</text>
           <text x={X(5) + 6} y={Y(0) + 16} className={f.tText} fontWeight={700}>B</text>
           <g data-grip="a" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={c}
@@ -128,7 +142,7 @@ function Angle() {
         <span className={f.line}>{t.height} AH = 4 sin C = <b>{fmt(height(c))}</b></span>
         <span className={f.big}>{t.area} S = ½ × 5 × 4 × sin C = {ex && ex.area !== '5' && ex.area !== '10' ? `${ex.area} ≈ ` : ''}{fmt(area(c))}</span>
         {rightAngle && <span className={f.line}><b>{t.right}</b></span>}
-        {before && <span className={f.line}>{before.c === c ? t.same : <>{t.before}: {values(before)}<br />{t.after}: {values({ c, h: height(c), s: area(c) })}</>}</span>}
+        {before && <span className={f.line}>{before.c === c ? t.same : <>{t.before}{t.colon}{values(before)}<br />{t.after}{t.colon}{values({ c, h: height(c), s: area(c) })}</>}</span>}
       </p>
       <DemoStepper label={t.angle} valueText={`${c}°`} min={MIN} max={MAX} step={1} value={c} onChange={change} />
       <div className={f.row}>

@@ -61,8 +61,8 @@ const T = {
     slant: (x: string, whole: boolean) => `斜着的边长 ${whole ? '' : '约 '}${x} cm`,
     slantSame: '斜着的边长 4 cm（和高相同）',
     sides: (l: string, lw: boolean, r: string, rw: boolean) => `左边的边 ${lw ? '' : '约 '}${l} cm，右边的边 ${rw ? '' : '约 '}${r} cm`,
-    area: '面积 6 × 4 ＝ 24 cm²',
-    areaTri: '面积 6 × 4 ÷ 2 ＝ 12 cm²',
+    area: '面积 6 × 4 = 24 cm²',
+    areaTri: '面积 6 × 4 ÷ 2 = 12 cm²',
     hint: '两个涂色的三角形形状相同。把多出来的三角形移到缺的地方，就成了虚线的长方形。',
     hintTri: '不管顶点在哪里，底都是 6 cm，高都是 4 cm。',
     toTri: '变成三角形',
@@ -116,10 +116,11 @@ function Shear() {
       d.on = true;
       try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
     }
-    const scale = W / (event.currentTarget.getBoundingClientRect().width || W);
+    const scale = W / (svgRef.current?.getBoundingClientRect().width || W);
     set(Math.round(d.start + ((event.clientX - d.x) * scale) / PX));
   };
   const stop = () => { drag.current = null; };
+  const svgRef = useRef<SVGSVGElement>(null);
 
   const toggle = () => {
     if (tri) setS(clamp(p - 3, SHIFT_MIN, SHIFT_MAX));
@@ -134,13 +135,15 @@ function Shear() {
   const pieces = tri ? null : shearTriangles(s);
   const outline: Pt[] = tri ? [[0, 0], [BASE, 0], [p, HEIGHT]] : parallelogram(s);
   const [l, r] = triSides(p);
-  const labelLeftOfHeight = !tri && s === 0;
+  // The height's label goes right of the dashed line, unless that is the rectangle's own side (s = 0) or it would run out
+  // of the frame (the apex far right).
+  const labelLeftOfHeight = (!tri && s === 0) || X(foot) + 42 > W;
 
   return (
     <DemoCard title={tri ? t.titleTri : t.title}>
       <div className={`${f.svgWrap} ${f.scrub}`}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={(tri ? t.figTri : t.fig)(t.pos(value))}>
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={(tri ? t.figTri : t.fig)(t.pos(value))}>
           {Array.from({ length: 15 }, (_, i) => <line key={`v${i}`} x1={X(i - 4)} x2={X(i - 4)} y1={Y(0)} y2={Y(HEIGHT)} className={f.sLine} />)}
           {Array.from({ length: 5 }, (_, i) => <line key={`h${i}`} x1={X(-4)} x2={X(10)} y1={Y(i)} y2={Y(i)} className={f.sLine} />)}
           {!tri && <rect x={X(0)} y={Y(HEIGHT)} width={BASE * PX} height={HEIGHT * PX} className={`${f.sMuted} ${f.dash}`} strokeWidth={1.5} />}

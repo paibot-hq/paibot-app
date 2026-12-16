@@ -72,13 +72,15 @@ function Secant() {
     setK(clamp(d.k0 + Math.round((event.clientX - d.x) / perStep), curve.kMin, curve.kMax));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
   const pick = (i: number) => { setWhich(i); setK(CURVES[i].k0); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, k0: k }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(hText, state)}>
           <defs><clipPath id={clipId}><rect x={g.l} y={g.t} width={w - g.l - g.r} height={h - g.t - g.b} /></clipPath></defs>
           <line x1={g.l} x2={w - g.r} y1={Y(0)} y2={Y(0)} className={f.sMuted} />
@@ -97,7 +99,8 @@ function Secant() {
           {slope !== null && Math.abs(hv) > 0.15 && <text x={X(qx) + 9} y={Y(qy) + (hv > 0 ? 16 : -9)} className={f.tAccent}>Q</text>}
         </svg>
       </div>
-      <DemoStepper label="h" valueText={hText} min={curve.kMin} max={curve.kMax} step={1} value={k} onChange={x => setK(clamp(x, curve.kMin, curve.kMax))} />
+      <DemoStepper label="h" valueText={hText} min={curve.kMin / 20} max={curve.kMax / 20} step={0.05} value={hv}
+        onChange={x => setK(clamp(Math.round(x * 20), curve.kMin, curve.kMax))} />
       <div className={f.row} role="group" aria-label="f(x)">
         {CURVES.map((c, i) => <button key={c.key} type="button" className={f.button} aria-pressed={which === i} onClick={() => pick(i)}>{c.label}</button>)}
       </div>

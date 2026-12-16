@@ -3,7 +3,7 @@ import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { numText } from './compass-drawing-math';
-import { BC, MAX, MIN, START, vertexA } from './congruent-drawing-math';
+import { BC, MAX, MIN, START, rule, vertexA } from './congruent-drawing-math';
 
 // shapes/congruent-drawing's demo. compass (step 0): side BC is 7 cm; arcs of radius AB about B and CA about C (1 to 8 cm).
 // Where they cross above BC is vertex A, one point only; when AB + CA is 7 cm or less there is no triangle.
@@ -20,6 +20,7 @@ const T = {
     onBC: '交わる点が辺BCの上にあります。三角形になりません',
     onExt: '交わる点が辺BCをのばした直線の上にあります。三角形になりません',
     sum: (ab: string, ca: string, s: string) => `AB ＋ CA ＝ ${ab} ＋ ${ca} ＝ ${s} cm（辺BC は 7 cm）`,
+    diff: (p: string, q: string, x: string, y: string, d: string) => `${p} − ${q} ＝ ${x} − ${y} ＝ ${d} cm（辺BC と同じ長さ）`,
     fig: (ab: string, ca: string) => `辺BC 7 cm と、点B を中心にした半径 ${ab} cm の円の一部、点C を中心にした半径 ${ca} cm の円の一部。`,
   },
   en: {
@@ -32,6 +33,7 @@ const T = {
     onBC: 'The crossing point is on side BC. It is not a triangle',
     onExt: 'The crossing point is on the line that extends side BC. It is not a triangle',
     sum: (ab: string, ca: string, s: string) => `AB + CA = ${ab} + ${ca} = ${s} cm (side BC is 7 cm)`,
+    diff: (p: string, q: string, x: string, y: string, d: string) => `${p} − ${q} = ${x} − ${y} = ${d} cm (the same length as side BC)`,
     fig: (ab: string, ca: string) => `Side BC of 7 cm, an arc of radius ${ab} cm centered at B and an arc of radius ${ca} cm centered at C.`,
   },
   zh: {
@@ -43,7 +45,8 @@ const T = {
     none: '两段弧不相交。画不出三角形',
     onBC: '交点在边 BC 上。不成三角形',
     onExt: '交点在边 BC 的延长线上。不成三角形',
-    sum: (ab: string, ca: string, s: string) => `AB ＋ CA ＝ ${ab} ＋ ${ca} ＝ ${s} cm（边 BC 是 7 cm）`,
+    sum: (ab: string, ca: string, s: string) => `AB + CA = ${ab} + ${ca} = ${s} cm（边 BC 是 7 cm）`,
+    diff: (p: string, q: string, x: string, y: string, d: string) => `${p} − ${q} = ${x} − ${y} = ${d} cm（和边 BC 一样长）`,
     fig: (ab: string, ca: string) => `边 BC 7 cm，以点 B 为圆心、半径 ${ab} cm 的弧，和以点 C 为圆心、半径 ${ca} cm 的弧。`,
   },
 };
@@ -61,6 +64,9 @@ function Compass() {
   const A = m.kind === 'none' ? null : [BX + m.x * PX, BY - m.y * PX] as const;
   const onBC = m.kind === 'line' && m.x >= 0 && m.x <= BC;
   const message = m.kind === 'point' ? null : m.kind === 'none' ? t.none : onBC ? t.onBC : t.onExt;
+  const r = rule(ab, ca);
+  const compare = r.kind === 'sum' ? t.sum(numText(ab), numText(ca), numText(r.value))
+    : r.abFirst ? t.diff('AB', 'CA', numText(ab), numText(ca), numText(r.value)) : t.diff('CA', 'AB', numText(ca), numText(ab), numText(r.value));
   // The upper half of each circle, cut to the figure.
   const half = (cx: number, r: number) => `M${cx - r * PX},${BY} A${r * PX},${r * PX} 0 0 1 ${cx + r * PX},${BY}`;
 
@@ -94,7 +100,7 @@ function Compass() {
         {message
           ? <span className={f.warnLine} style={{ fontWeight: 700 }}>{message}</span>
           : <><span className={f.big}>{t.yes(numText(ab), numText(ca))}</span><span className={f.line}>{t.one}</span></>}
-        <span className={f.line}>{t.sum(numText(ab), numText(ca), numText(ab + ca))}</span>
+        <span className={f.line}>{compare}</span>
       </p>
       <div>
         <DemoStepper label={t.ab} valueText={`${numText(ab)} cm`} min={MIN} max={MAX} step={0.5} value={ab} onChange={setAb} />

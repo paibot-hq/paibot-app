@@ -35,7 +35,7 @@ const T = {
     doubleMark: 'repeated root', re: 'Re', im: 'Im', hint: 'You can also slide sideways across the top graph to change c.',
   },
   zh: {
-    colon: '：',
+    colon: ': ',
     title: '移动阻力 c，寻找振动停止的分界',
     graph: (s: string) => `弹簧振动 y(t) 的图像。${s}`,
     plane: '在复平面上画出的特征方程的根',
@@ -55,12 +55,15 @@ function Damped() {
   const [c, setC] = useState(1);
   const [k, setK] = useState(9);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
-  const w = width, h1 = 220, h2 = 160;
+  const w = width, h1 = 220;
   const g = { l: 34, r: 10, t: 8, b: 20 };
   const X = (tt: number) => g.l + tt / 10 * (w - g.l - g.r);
   const Y = (y: number) => h1 - g.b - (y + 1.2) / 2.4 * (h1 - g.t - g.b);
-  const PX = (re: number) => g.l + (re + 10) / 11 * (w - g.l - g.r);
-  const PY = (im: number) => h2 - g.b - (im + 4.5) / 9 * (h2 - g.t - g.b);
+  // The complex plane, Re −10 … 1 and Im −4.5 … 4.5, with one scale for both (at most 200px high, centred across).
+  const ps = Math.min((w - g.l - g.r) / 11, (200 - g.t - g.b) / 9), h2 = Math.round(9 * ps + g.t + g.b);
+  const pl = g.l + (w - g.l - g.r - 11 * ps) / 2;
+  const PX = (re: number) => pl + (re + 10) * ps;
+  const PY = (im: number) => g.t + (4.5 - im) * ps;
   const r = roots(c, k), kind = damping(c, k);
   let path = '';
   for (let i = 0; i <= 400; i++) {
@@ -85,12 +88,14 @@ function Damped() {
     setC(clamp(Math.round(d.c0 * 10 + (event.clientX - d.x) / 4) / 10, 0, 10));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, c0: c }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h1} viewBox={`0 0 ${w} ${h1}`} role="img" aria-label={t.graph(t.kinds[kind])}>
           {[-1, 0, 1].map(v => <g key={v}>
             <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={v === 0 ? f.sMuted : f.sLine} />
@@ -104,11 +109,11 @@ function Damped() {
       </div>
       <div className={f.svgWrap}>
         <svg width={w} height={h2} viewBox={`0 0 ${w} ${h2}`} role="img" aria-label={`${t.plane}${t.colon}${rootsText}`}>
-          <line x1={g.l} x2={w - g.r} y1={PY(0)} y2={PY(0)} className={f.sMuted} />
-          <line x1={PX(0)} x2={PX(0)} y1={g.t} y2={h2 - g.b} className={f.sMuted} />
+          <line x1={PX(-10)} x2={PX(1)} y1={PY(0)} y2={PY(0)} className={f.sMuted} />
+          <line x1={PX(0)} x2={PX(0)} y1={PY(4.5)} y2={PY(-4.5)} className={f.sMuted} />
           {[-10, -8, -6, -4, -2, 0].map(v => <text key={v} x={PX(v)} y={h2 - 5} textAnchor="middle" className={f.tMuted}>{fmt(v, 0)}</text>)}
           {[-4, -2, 2, 4].map(v => <text key={v} x={PX(0) + 4} y={PY(v) + 4} className={f.tMuted}>{fmt(v, 0)}i</text>)}
-          <text x={g.l} y={PY(0) - 5} className={f.tMuted}>{t.re}</text>
+          <text x={PX(-10)} y={PY(0) - 5} className={f.tMuted}>{t.re}</text>
           <text x={PX(0) - 4} y={g.t + 10} textAnchor="end" className={f.tMuted}>{t.im}</text>
           {points.map(([re, im], i) => <circle key={i} cx={PX(re)} cy={PY(im)} r={5} className={f.fAccent} />)}
           {r.kind === 'double' && <>

@@ -47,3 +47,22 @@ export function form(z: C): string {
 
 // z is moved in steps of 0.5 within −2..2 on both axes.
 export const snap = (x: number) => Math.min(2, Math.max(-2, Math.round(x * 2) / 2));
+
+// Two decimal places with "−" for minus and never "−0.00".
+export const dec2 = (x: number) => (Math.abs(x) < 0.005 ? 0 : Math.round(x * 100) / 100).toFixed(2).replace('-', '−');
+const exact2 = (x: number) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-9;
+
+// |z| × |w| and |zw| with the numbers in: "=" only when every number shown is exact, "≈" when one is rounded
+// (2 + i with 2i: "2.24 × 2.00 ≈ 4.47", never "4.47 = 2.24 × 2.00").
+export function absLine(z: C, w: C): string {
+  const a = abs(z), b = abs(w), c = abs(mul(z, w));
+  return `${dec2(a)} × ${dec2(b)} ${[a, b, c].every(exact2) ? '=' : '≈'} ${dec2(c)}`;
+}
+
+// arg z + arg w, the sum first, then (when it leaves −π..π) the angle it becomes: "2.36 + 1.57 ≈ 3.93 → −2.36"; `turns`
+// as wrap()'s (−1: 2π was subtracted).
+export function argLine(az: number, aw: number): { text: string; turns: number } {
+  const s = az + aw, { angle, turns } = wrap(s);
+  const op = [az, aw, s].every(exact2) ? '=' : '≈';
+  return { text: `${dec2(az)} + ${dec2(aw)} ${op} ${dec2(s)}${turns ? ` → ${dec2(angle)}` : ''}`, turns };
+}

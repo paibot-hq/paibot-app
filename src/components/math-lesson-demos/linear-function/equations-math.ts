@@ -21,3 +21,9 @@ export function rightExit(m: number, n: number, r: number): [number, number] | n
   const x = ((yr > 0 ? r : -r) - n) / m;
   return Math.abs(x) <= r ? [x, yr > 0 ? r : -r] : null;
 }
+
+// The arrow for the vertical gap between the parallel lines y = m x + n1 (ℓ₁) and y = m x + n2 (ℓ₂), at x (the y-axis by
+// default): from ℓ₂ to ℓ₁, both ends on the lines, so that its length is |n1 − n2| wherever it is drawn.
+export function gapArrow(m: number, n1: number, n2: number, x = 0): [[number, number], [number, number]] {
+  return [[x, m * x + n2], [x, m * x + n1]];
+}

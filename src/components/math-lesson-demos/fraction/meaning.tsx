@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { mixedOf, nearestNumerator } from './meaning-math';
@@ -11,17 +11,15 @@ import { mixedOf, nearestNumerator } from './meaning-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 // A fraction drawn upright in the SVG, centred on x, its bar at y.
@@ -46,14 +44,15 @@ const fr = (n: number, d: number) => `$\\frac{${n}}{${d}}$`;
 function readLine(n: number, d: number, lang: Lang): string {
   if (n === 0) return { ja: '0 こ分なので 0', en: '0 of them, so 0', zh: '0 个，所以是 0' }[lang];
   const base = { ja: `1 を ${d} 等分した1つ分（${fr(1, d)}）の ${n} こ分`, en: `${n} of ${fr(1, d)} (one of ${d} equal parts of 1)`, zh: `把 1 平均分成 ${d} 份的一份（${fr(1, d)}）的 ${n} 个` }[lang];
-  if (n === d) return `${base}：${fr(d, d)} = 1`;
-  if (n === 2 * d) return `${base}：${fr(n, d)} = 2`;
+  const colon = lang === 'ja' ? '：' : ': ';
+  if (n === d) return `${base}${colon}${fr(d, d)} = 1`;
+  if (n === 2 * d) return `${base}${colon}${fr(n, d)} = 2`;
   return base;
 }
 
 function mixedLine(n: number, d: number, lang: Lang): string {
   const { q, r } = mixedOf(n, d);
-  if (n < d) return { ja: `真分数（1 より小さい）：${fr(1, d)} が ${n} こ分`, en: `A proper fraction (less than 1): ${n} of ${fr(1, d)}`, zh: `真分数（比 1 小）：${n} 个 ${fr(1, d)}` }[lang];
+  if (n < d) return { ja: `真分数（1 より小さい）：${fr(1, d)} が ${n} こ分`, en: `A proper fraction (less than 1): ${n} of ${fr(1, d)}`, zh: `真分数（比 1 小）: ${n} 个 ${fr(1, d)}` }[lang];
   if (n === d) return `${fr(d, d)} = 1`;
   if (r === 0) return `${fr(n, d)} = ${q}`;
   return { ja: `${n} ÷ ${d} = ${q} あまり ${r} なので、${fr(n, d)} = $${q}\\frac{${r}}{${d}}$`, en: `${n} ÷ ${d} = ${q} R ${r}, so ${fr(n, d)} = $${q}\\frac{${r}}{${d}}$`, zh: `${n} ÷ ${d} = ${q} 余 ${r}，所以 ${fr(n, d)} = $${q}\\frac{${r}}{${d}}$` }[lang];
@@ -97,11 +96,12 @@ function FractionLine({ mixed = false }: { mixed?: boolean }) {
   const aria = mixed ? `${n}/${d}${r && n > d ? ` = ${q} ${r}/${d}` : ''}` : n === 0 ? '0' : `${n}/${d}`;
   const presets = mixed ? [[9, 4], [13, 6]] : [[7, 10], [11, 8]];
   return (
-    <Card lang={lang} title={mixed ? t('titleMixed') : t('title')}>
+    <DemoCard title={mixed ? t('titleMixed') : t('title')}>
       <div className={`${f.svgWrap} ${f.scrub}`}>
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="img" aria-label={aria}
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="group" aria-label={aria}
           onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false }; }}
-          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+          onPointerLeave={() => { if (!drag.current?.on) drag.current = null; }}>
           <line x1={L} x2={W - R} y1={Y} y2={Y} className={f.sText} strokeWidth={1.5} />
           {n > 0 && <line x1={X(0)} x2={px} y1={Y} y2={Y} className={f.sAccent} strokeWidth={6} strokeLinecap="round" />}
           {Array.from({ length: nMax + 1 }, (_, i) => {
@@ -133,7 +133,7 @@ function FractionLine({ mixed = false }: { mixed?: boolean }) {
         {presets.map(([pn, pd]) => <button key={pn} type="button" className={f.button} aria-pressed={n === pn && d === pd}
           onClick={() => { setD(pd); setN(pn); }}><MathText text={fr(pn, pd)} /></button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

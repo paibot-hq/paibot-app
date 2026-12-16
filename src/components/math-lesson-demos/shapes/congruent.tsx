@@ -16,9 +16,10 @@ const T = {
     pairs: `A と ${MATCH.A}、B と ${MATCH.B}、C と ${MATCH.C} が対応しています`,
     sides: SIDES.map(([p, q]) => `辺 ${p} と辺 ${q}`).join('、') + ' が対応しています',
     needFlip: '裏返すと重なります。',
+    needFlipTurn: '裏返して、回すと重なります。',
     needTurn: '回して向きを合わせると重なります。',
     hint: '右の三角形をドラッグしてずらし、ボタンで回したり裏返したりして、左の三角形に重ねてみましょう。',
-    copy: '右の三角形 DEF',
+    copy: '右の三角形 DEF（矢印キーでずらせます）',
     fig: (fit: boolean) => `三角形ABC と、それと合同な三角形DEF。${fit ? 'ぴったり重なっています。' : ''}`,
   },
   en: {
@@ -27,9 +28,10 @@ const T = {
     pairs: `A and ${MATCH.A}, B and ${MATCH.B}, C and ${MATCH.C} correspond`,
     sides: SIDES.map(([p, q]) => `side ${p} and side ${q}`).join(', ').replace(/^s/, 'S') + ' correspond',
     needFlip: 'Flip it over and it will fit.',
+    needFlipTurn: 'Flip it over, then turn it, and it will fit.',
     needTurn: 'Turn it to match and it will fit.',
     hint: 'Drag the triangle on the right to slide it, and use the buttons to turn or flip it, until it sits on the one on the left.',
-    copy: 'Triangle DEF on the right',
+    copy: 'Triangle DEF on the right (arrow keys slide it)',
     fig: (fit: boolean) => `Triangle ABC and a congruent triangle DEF.${fit ? ' They fit exactly on each other.' : ''}`,
   },
   zh: {
@@ -38,9 +40,10 @@ const T = {
     pairs: `A 和 ${MATCH.A}、B 和 ${MATCH.B}、C 和 ${MATCH.C} 对应`,
     sides: SIDES.map(([p, q]) => `边 ${p} 和边 ${q}`).join('、') + ' 对应',
     needFlip: '翻过来就能重合。',
+    needFlipTurn: '翻过来，再旋转就能重合。',
     needTurn: '旋转对准方向就能重合。',
     hint: '拖动右边的三角形来平移，用按钮旋转或翻过来，叠到左边的三角形上试试。',
-    copy: '右边的三角形 DEF',
+    copy: '右边的三角形 DEF（用方向键平移）',
     fig: (fit: boolean) => `三角形 ABC 和与它全等的三角形 DEF。${fit ? '两个完全重合了。' : ''}`,
   },
 };
@@ -103,10 +106,10 @@ function Overlay() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(fit)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(fit)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           <polygon points={pts(left)} style={{ fill: 'var(--muted)', fillOpacity: 0.12, stroke: 'var(--text)', strokeWidth: 2, strokeLinejoin: 'round' }} />
-          <polygon points={pts(copy)} data-copy="" className={f.grip} tabIndex={0} aria-label={t.copy} onKeyDown={onKey}
+          <polygon points={pts(copy)} data-copy="" className={f.grip} tabIndex={0} role="button" aria-label={t.copy} onKeyDown={onKey}
             style={{ fill: 'var(--accent)', fillOpacity: fit ? 0.25 : 0.18, stroke: fit ? 'var(--success)' : 'var(--accent)', strokeWidth: fit ? 3 : 2.2, strokeLinejoin: 'round' }} />
           {left.map((v, i) => {
             const [x, y] = away(v, LEFT, 12);
@@ -128,7 +131,7 @@ function Overlay() {
       <p className={f.readout} aria-live="polite">
         {fit
           ? <><span className={f.big} style={{ color: 'var(--success)' }}>{t.pairs}</span><span className={f.line}><b>{t.sides}</b></span></>
-          : <span className={f.line}><b>{st === 'flip' ? t.needFlip : st === 'turn' ? t.needTurn : t.hint}</b></span>}
+          : <span className={f.line}><b>{st === 'flip' ? t.needFlip : st === 'flipTurn' ? t.needFlipTurn : st === 'turn' ? t.needTurn : t.hint}</b></span>}
       </p>
       <div className={f.row}>
         <button type="button" className={f.button} onClick={() => turnBy(-30)}>{t.left}</button>

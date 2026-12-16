@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { dec, fixed } from '../linear-function/kit/format';
+import { dec, fixed, poly } from '../linear-function/kit/format';
 import { C, Card, Clipped, Label, Plane, Stepper, curve, f, frame, lineAcross, useLoc, type T3 } from '../linear-function/kit/plane';
 import { POINTS, aThroughMean, lOnMeanLine, residuals } from './regression-math';
 
@@ -14,7 +14,7 @@ const W = {
   bars: { ja: '各点の残差の2乗', en: 'Squared residual of each point', zh: '各点残差的平方' },
   slope: { ja: '傾き b', en: 'Slope b', zh: '斜率 b' },
   icpt: { ja: '切片 a', en: 'Intercept a', zh: '截距 a' },
-  mean: { ja: '平均の点を通す', en: 'Through the mean point', zh: '过平均点' },
+  mean: { ja: '平均の点を通す', en: 'Through the mean point', zh: '过平均数所在的点' },
   best: { ja: '最小にする', en: 'Make it smallest', zh: '使之最小' },
   sum: { ja: '残差の2乗の和', en: 'Sum of squared residuals', zh: '残差平方和' },
   none: { ja: 'これより小さい L の直線はありません', en: 'No line has a smaller L', zh: '没有 L 更小的直线' },
@@ -79,7 +79,7 @@ function LeastSquares() {
         })}
       </svg>
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}>y = {dec(a)} + {b < 0 ? `(${dec(b)})` : dec(b)}x</span>
+        <span className={f.line}>y = {poly([[a, ''], [b, 'x']])}</span>
         <span className={f.big}>{t('sum')} L = {fixed(L, 2)}</span>
         {isBest && <span className={f.line}><b>{t('none')}</b></span>}
       </p>

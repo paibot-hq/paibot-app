@@ -18,7 +18,7 @@ const TEXT = {
     radiusFigure: (r: string) => `線分 AB と、A、B を中心とする半径 ${r} の2つの円`,
     two: '2点で交わる：直線 PQ が垂直二等分線', one: '1点で接する：直線が1本に決まらない', none: '交わらない（r が AB の半分より小さい）',
     count: (n: number) => `交点の数：${n}`, half: (r: string) => `AB = 6、AB の半分 = 3、r = ${r}`,
-    steps: '作図の手順を1つずつ見る', tabs: ['垂直二等分線', '角の二等分線', '垂線'], back: 'もどる', next: '次へ', step: (k: number) => `手順 ${k} / 3`,
+    steps: '作図の手順を1つずつ見る', tabGroup: '作図', tabs: ['垂直二等分線', '角の二等分線', '垂線'], back: 'もどる', next: '次へ', step: (k: number) => `手順 ${k} / 3`,
     texts: [
       ['線分 AB', 'A を中心に半径 2.5 の円をかく', 'B を中心に同じ半径の円をかき、交点 P、Q をとる', '直線 PQ を引く'],
       ['∠XOY', 'O を中心に円をかき、辺との交点 A、B をとる', 'A、B を中心に同じ半径の円をかき、角の内部の交点 P をとる', '半直線 OP を引く'],
@@ -27,22 +27,22 @@ const TEXT = {
   },
   en: {
     radius: 'Change the radius r and watch where the two circles meet', r: 'Radius r', sep: ', ',
-    radiusFigure: (r: string) => `Segment AB and two circles of radius ${r} centred at A and B`,
+    radiusFigure: (r: string) => `Segment AB and two circles of radius ${r} centered at A and B`,
     two: 'They meet at two points: line PQ is the perpendicular bisector', one: 'They touch at one point: no single line is fixed', none: 'They do not meet (r is less than half of AB)',
     count: (n: number) => `Intersection points: ${n}`, half: (r: string) => `AB = 6, half of AB = 3, r = ${r}`,
-    steps: 'Follow a construction one step at a time', tabs: ['Perpendicular bisector', 'Angle bisector', 'Perpendicular'], back: 'Back', next: 'Next', step: (k: number) => `Step ${k} / 3`,
+    steps: 'Follow a construction one step at a time', tabGroup: 'Construction', tabs: ['Perpendicular bisector', 'Angle bisector', 'Perpendicular'], back: 'Back', next: 'Next', step: (k: number) => `Step ${k} / 3`,
     texts: [
-      ['Segment AB', 'Draw a circle of radius 2.5 centred at A', 'Draw a circle with the same radius centred at B; call the intersections P and Q', 'Draw line PQ'],
-      ['∠XOY', 'Draw a circle centred at O; call its intersections with the sides A and B', 'Draw circles with the same radius centred at A and B; call their intersection inside the angle P', 'Draw ray OP'],
-      ['Line ℓ and a point P not on ℓ', 'Draw a circle centred at P; call its intersections with ℓ A and B', 'Draw circles with the same radius centred at A and B; call their intersection on the other side of ℓ from P Q', 'Draw line PQ'],
+      ['Segment AB', 'Draw a circle of radius 2.5 centered at A', 'Draw a circle with the same radius centered at B, and label its intersections P and Q', 'Draw line PQ'],
+      ['∠XOY', 'Draw a circle centered at O, and label as A and B its intersections with the sides', 'Draw circles with the same radius centered at A and B, and label as P their intersection inside the angle', 'Draw ray OP'],
+      ['Line ℓ and a point P not on ℓ', 'Draw a circle centered at P, and label as A and B its intersections with ℓ', 'Draw circles with the same radius centered at A and B, and label as Q their intersection on the other side of ℓ from P', 'Draw line PQ'],
     ],
   },
   zh: {
     radius: '改变半径 r，看两个圆的交点', r: '半径 r', sep: '，',
     radiusFigure: (r: string) => `线段 AB，以及分别以 A、B 为圆心、半径为 ${r} 的两个圆`,
-    two: '交于两点：直线 PQ 是垂直平分线', one: '相切于一点：直线不能确定为一条', none: '不相交（r 小于 AB 的一半）',
-    count: (n: number) => `交点个数：${n}`, half: (r: string) => `AB = 6，AB 的一半 = 3，r = ${r}`,
-    steps: '一步一步地看作图的步骤', tabs: ['垂直平分线', '角平分线', '垂线'], back: '上一步', next: '下一步', step: (k: number) => `步骤 ${k} / 3`,
+    two: '交于两点: 直线 PQ 是垂直平分线', one: '相切于一点: 不能确定唯一的一条直线', none: '不相交（r 小于 AB 的一半）',
+    count: (n: number) => `交点个数: ${n}`, half: (r: string) => `AB = 6，AB 的一半 = 3，r = ${r}`,
+    steps: '一步一步地看作图的步骤', tabGroup: '作图', tabs: ['垂直平分线', '角平分线', '垂线'], back: '上一步', next: '下一步', step: (k: number) => `步骤 ${k} / 3`,
     texts: [
       ['线段 AB', '以 A 为圆心画半径为 2.5 的圆', '以 B 为圆心画半径相同的圆，交点记为 P、Q', '画直线 PQ'],
       ['∠XOY', '以 O 为圆心画圆，与两边的交点记为 A、B', '分别以 A、B 为圆心画半径相同的圆，角的内部的交点记为 P', '画射线 OP'],
@@ -85,6 +85,11 @@ function useScrub(W: number, scrub: (dx: number, start: boolean) => void) {
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -136,7 +141,8 @@ function AngleMark({ v, p, a0, a1, px, double }: { v: View; p: Pt; a0: number; a
   </g>;
 }
 
-const RV = view(-9, 9, -6, 6);
+// y to ±6.6, so that at r = 6 (P, Q at y ≈ ±5.2) the labels P, Q and PA = PB = 6 stay inside the figure.
+const RV = view(-9, 9, -6.6, 6.6);
 
 function Radius() {
   const t = TEXT[lang(useLocale())];
@@ -165,7 +171,7 @@ function Radius() {
             <Ticks v={v} p={M} q={B} n={1} />
             <Dot v={v} p={hits[0]} name="P" dx={-12} dy={-12} anchor="end" />
             <Dot v={v} p={hits[1]} name="Q" dx={-12} dy={16} anchor="end" />
-            <text x={v.X(0) + 10} y={v.Y(hits[0][1]) - 8} className={f.tAccent}>PA = PB = {rText}</text>
+            <text x={v.X(0) + 10} y={v.Y(hits[0][1]) - 8} className={f.tAccent} style={{ stroke: 'var(--bg)', strokeWidth: 4, paintOrder: 'stroke' }}>PA = PB = {rText}</text>
           </>}
           {n === 1 && <Dot v={v} p={M} name="M" dy={-14} tone="accent" />}
           <Dot v={v} p={A} name="A" dy={18} />
@@ -235,8 +241,8 @@ function drawing(tab: number, k: number): ReactNode {
         <Seg v={v} p={O} q={pEnd} cls={f.sOk} width={3} />
         <AngleMark v={v} p={O} a0={0} a1={30} px={30} />
         <AngleMark v={v} p={O} a0={30} a1={60} px={36} />
-        <text x={v.X(O[0]) + 44} y={v.Y(O[1]) - 4} className={f.tAccent} fontSize={12}>30°</text>
-        <text x={v.X(O[0]) + 26} y={v.Y(O[1]) - 40} className={f.tAccent} fontSize={12}>30°</text>
+        <text x={v.X(O[0]) + 44} y={v.Y(O[1]) - 4} className={f.tAccent} style={{ fontSize: 12 }}>30°</text>
+        <text x={v.X(O[0]) + 26} y={v.Y(O[1]) - 40} className={f.tAccent} style={{ fontSize: 12 }}>30°</text>
       </>}
       <Dot v={v} p={O} name="O" dx={-10} dy={14} anchor="end" />
       <text x={v.W - 6} y={v.Y(O[1]) + 18} textAnchor="end" className={f.tMuted}>X</text>
@@ -281,7 +287,7 @@ function Steps() {
   const [k, setK] = useState(0);
   return (
     <DemoCard title={t.steps}>
-      <div className={`${f.row} ${f.strip}`} role="group">
+      <div className={`${f.row} ${f.strip}`} role="group" aria-label={t.tabGroup}>
         {t.tabs.map((label, i) => <button key={label} type="button" className={f.button} aria-pressed={tab === i} onClick={() => { setTab(i); setK(0); }}>{label}</button>)}
       </div>
       <div className={f.svgWrap}>

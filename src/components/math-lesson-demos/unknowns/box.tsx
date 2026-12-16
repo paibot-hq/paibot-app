@@ -1,36 +1,33 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { MODES, START, backward, box, parts, valid, whole, type Mode } from './box-math';
+import { MODES, START, backward, box, parts, stepAB, whole, type Mode } from './box-math';
 
 // unknowns/box's demo. tape (step 1): an equation with □ as a tape diagram, the whole above and its parts below (their
 // lengths in proportion); □ is always found by working backward from the whole and the part you know.
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
-// A − or ＋ button: a tap steps once, holding it steps by `big` every 0.25 s after 0.45 s.
+// A − or + button: a tap steps once, holding it steps by `big` every 0.25 s after 0.45 s. Each tick calls the latest
+// onStep (it closes over the latest a and b), and the hold stops when the button becomes disabled or the pointer is let go.
 function HoldButton({ label, text, disabled, onStep }: { label: string; text: string; disabled: boolean; onStep: (big: boolean) => boolean }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
+  const onStepRef = useRef(onStep);
+  onStepRef.current = onStep;
   const clear = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clear, []);
+  useEffect(() => { if (disabled) clear(); }, [disabled]);
   const start = () => {
     held.current = false;
     clear();
-    const repeat = () => { held.current = true; if (onStep(true)) timer.current = setTimeout(repeat, 250); else clear(); };
+    const repeat = () => { held.current = true; if (onStepRef.current(true)) timer.current = setTimeout(repeat, 250); else clear(); };
     timer.current = setTimeout(repeat, 450);
   };
   return <button type="button" className={f.button} aria-label={label} disabled={disabled}
-    onPointerDown={start} onPointerUp={clear} onPointerLeave={clear} onPointerCancel={clear} onContextMenu={e => e.preventDefault()}
+    onPointerDown={start} onPointerUp={clear} onPointerLeave={clear} onPointerCancel={clear} onLostPointerCapture={clear} onBlur={clear} onContextMenu={e => e.preventDefault()}
     onClick={() => { if (held.current) { held.current = false; return; } onStep(false); }}>{text}</button>;
 }
 
@@ -65,18 +62,12 @@ function Tape() {
   const setAB = (na: number, nb: number) => { setVals(v => ({ ...v, [mode]: { a: na, b: nb } })); setShown(false); };
   // One step of a or b (in × mode: a keeps □ and b moves by a); false when it cannot be made.
   const step = (key: 'a' | 'b', d: number) => (big: boolean) => {
-    const n = big && mode !== 'mul' ? 5 : 1;
-    let na = a, nb = b;
-    if (mode === 'mul') { if (key === 'a') { na = a + d; nb = na * x; } else nb = b + d * a; }
-    else if (key === 'a') na = a + d * n; else nb = b + d * n;
-    if (!valid(mode, na, nb)) return false;
-    setAB(na, nb);
+    const next = stepAB(mode, a, b, key, d, big);
+    if (!next) return false;
+    setAB(next.a, next.b);
     return true;
   };
-  const can = (key: 'a' | 'b', d: number) => {
-    if (mode === 'mul') return key === 'a' ? valid(mode, a + d, (a + d) * x) : valid(mode, a, b + d * a);
-    return key === 'a' ? valid(mode, a + d, b) : valid(mode, a, b + d);
-  };
+  const can = (key: 'a' | 'b', d: number) => stepAB(mode, a, b, key, d, false) !== null;
 
   // The tapes: 90% of the width, the parts in proportion to their numbers.
   const w = Math.max(280, width), tw = Math.round(w * 0.9), x0 = (w - tw) / 2, th = 34, y1 = 26, y2 = 84;
@@ -85,11 +76,11 @@ function Tape() {
   const scale = tw / all;
   let acc = x0;
   const segs = ps.map((v, i) => { const s = { x: acc, w: v * scale, label: labels[i] }; acc += v * scale; return s; });
-  const wholeLabel = mode === 'sub' ? '□' : String(all);
+  const wholeLabel = mode === 'sub' && !shown ? '□' : String(all);
   const h = 150;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <p className={f.readout}><span className={f.big}>{EQ[mode](a, b)}</span></p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${EQ[mode](a, b)}. □ = ${l} ${op} ${r}`}>
@@ -125,14 +116,14 @@ function Tape() {
         {(['a', 'b'] as const).map(key => <div key={key} style={{ display: 'flex', alignItems: 'center', gap: '.35rem' }}>
           <HoldButton label={`${key} −`} text="−" disabled={!can(key, -1)} onStep={step(key, -1)} />
           <b style={{ minWidth: '3.6em', textAlign: 'center' }}>{key} = {key === 'a' ? a : b}</b>
-          <HoldButton label={`${key} +`} text="＋" disabled={!can(key, 1)} onStep={step(key, 1)} />
+          <HoldButton label={`${key} +`} text={lang === 'ja' ? '＋' : '+'} disabled={!can(key, 1)} onStep={step(key, 1)} />
         </div>)}
       </div>
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={shown} onClick={() => setShown(true)}>{T.show[lang]}</button>
       </div>
       {mode !== 'mul' && <p className={f.readout}>{T.hold[lang]}</p>}
-    </Card>
+    </DemoCard>
   );
 }
 

@@ -1,22 +1,15 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { P_VALUES, dec, distribution, orders, repeated, type PKey } from './independent-math';
 
 // combinatorics/independent's demo. paths (step 3): all 2^n orders of n trials as small cards (○ happens, × not), the
-// ones with exactly r ○ coloured (there are nCr), the chance of one order p^r(1 − p)^(n − r), the chance of exactly r,
+// ones with exactly r ○ colored (there are nCr), the chance of one order p^r(1 − p)^(n − r), the chance of exactly r,
 // and the whole distribution as bars.
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sub = (k: number) => String(k).split('').map(c => SUB[Number(c)]).join('');
@@ -27,13 +20,13 @@ const T = {
   title: { ja: 'n 回のうち r 回起こる並びを数える', en: 'Count the orders with exactly r of n', zh: '数一数 n 次中恰好发生 r 次的顺序' },
   n: { ja: 'くり返す回数 n', en: 'Trials n', zh: '重复次数 n' },
   r: { ja: '起こる回数 r', en: 'Times it happens r', zh: '发生次数 r' },
-  p: { ja: '1回の確率 p', en: 'Chance each time p', zh: '每次的概率 p' },
+  p: { ja: '1回の確率 p', en: 'Probability each time p', zh: '每次的概率 p' },
   pLabels: { half: { ja: '1/2（硬貨の表）', en: '1/2 (heads)', zh: '1/2（硬币正面）' }, p03: { ja: '0.3', en: '0.3', zh: '0.3' }, p08: { ja: '0.8（成功率）', en: '0.8 (success rate)', zh: '0.8（成功率）' } } as Record<PKey, Record<Lang, string>>,
-  colored: (lang: Lang, c: number, s: string) => ({ ja: `色のついた並び：${c} 個 = ${s}`, en: `Coloured orders: ${c} = ${s}`, zh: `带颜色的顺序：${c} 种 = ${s}` })[lang],
-  one: { ja: '1つの並びの確率', en: 'Chance of one order', zh: '一种顺序的概率' },
-  exact: (lang: Lang, r: number) => ({ ja: `ちょうど ${r} 回の確率`, en: `Chance of exactly ${r}`, zh: `恰好 ${r} 次的概率` })[lang],
+  colored: (lang: Lang, c: number, s: string) => ({ ja: `色のついた並び：${c} 個 = ${s}`, en: `Colored orders: ${c} = ${s}`, zh: `带颜色的顺序: ${c} 种 = ${s}` })[lang],
+  one: { ja: '1つの並びの確率', en: 'Probability of one order', zh: '一种顺序的概率' },
+  exact: (lang: Lang, r: number) => ({ ja: `ちょうど ${r} 回の確率`, en: `Probability of exactly ${r}`, zh: `恰好 ${r} 次的概率` })[lang],
   legend: { ja: '○ は起こる、× は起こらない', en: '○ happens, × does not', zh: '○ 表示发生，× 表示不发生' },
-  bars: { ja: 'r ごとの確率', en: 'Chance for each r', zh: '每个 r 的概率' },
+  bars: { ja: 'r ごとの確率', en: 'Probability for each r', zh: '每个 r 的概率' },
 };
 
 const CW = 38, CH = 16, GAP = 4;
@@ -50,7 +43,7 @@ function Paths() {
   const gridW = cols * CW + (cols - 1) * GAP, gridH = rows * CH + (rows - 1) * GAP;
   const res = repeated(n, r, p);
   const dist = distribution(n, p);
-  const sep = lang === 'en' ? ': ' : '：';
+  const sep = lang === 'ja' ? '：' : ': ';
   const q = P_VALUES[p];
 
   // The texts of the two probability lines.
@@ -77,7 +70,7 @@ function Paths() {
   const Y = (v: number) => top + BH - v * BH;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.svgWrap}>
         <svg width="100%" viewBox={`0 0 ${gridW} ${gridH}`} style={{ maxWidth: gridW }} role="img"
           aria-label={`${T.colored(lang, res.c, nCr(n, r))}`}>
@@ -133,7 +126,7 @@ function Paths() {
         <span>{T.p[lang]}</span>
         {(['half', 'p03', 'p08'] as const).map(k => <button key={k} type="button" className={f.button} aria-pressed={p === k} onClick={() => setP(k)}>{T.pLabels[k][lang]}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

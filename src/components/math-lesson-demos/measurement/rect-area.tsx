@@ -16,7 +16,8 @@ const T = {
     less: (side: string) => `${side}を 1 cm 短くする`,
     more: (side: string) => `${side}を 1 cm 長くする`,
     rows: (yoko: number, tate: number, square: boolean) => `横に ${yoko} こずつ、たてに ${tate} 列${square ? '（正方形）' : ''}`,
-    area: (yoko: number, tate: number, a: number) => `${yoko} × ${tate} ＝ ${a} こ → 面積は ${a} cm²`,
+    // The lesson's formula in each language (ja たて × 横, en length × width, zh 长 × 宽), and the perimeter in the same order.
+    area: (tate: number, yoko: number, a: number) => `${tate} × ${yoko} ＝ ${a} こ → 面積は ${a} cm²`,
     perimeter: (tate: number, yoko: number, p: number) => `まわりの長さは（${tate} ＋ ${yoko}）× 2 ＝ ${p} cm`,
     preset: (tate: number, yoko: number) => `たて ${tate}・横 ${yoko}`,
     presets: 'まわりが 20 cm の長方形',
@@ -28,8 +29,8 @@ const T = {
     less: (side: string) => `Make the ${side.toLowerCase()} 1 cm shorter`,
     more: (side: string) => `Make the ${side.toLowerCase()} 1 cm longer`,
     rows: (yoko: number, tate: number, square: boolean) => `${yoko} in each row, ${tate} ${tate === 1 ? 'row' : 'rows'}${square ? ' (a square)' : ''}`,
-    area: (yoko: number, tate: number, a: number) => `${yoko} × ${tate} = ${a} ${a === 1 ? 'square' : 'squares'} → the area is ${a} cm²`,
-    perimeter: (tate: number, yoko: number, p: number) => `The perimeter is (${tate} + ${yoko}) × 2 = ${p} cm`,
+    area: (tate: number, yoko: number, a: number) => `${yoko} × ${tate} = ${a} ${a === 1 ? 'square' : 'squares'} → the area is ${a} cm²`,
+    perimeter: (tate: number, yoko: number, p: number) => `The perimeter is (${yoko} + ${tate}) × 2 = ${p} cm`,
     preset: (tate: number, yoko: number) => `${tate} wide, ${yoko} long`,
     presets: 'Rectangles with a perimeter of 20 cm',
     fig: (tate: number, yoko: number) => `A rectangle on a grid, ${tate} cm wide and ${yoko} cm long.`,
@@ -40,8 +41,8 @@ const T = {
     less: (side: string) => `${side}减少 1 cm`,
     more: (side: string) => `${side}增加 1 cm`,
     rows: (yoko: number, tate: number, square: boolean) => `每行 ${yoko} 个，有 ${tate} 行${square ? '（正方形）' : ''}`,
-    area: (yoko: number, tate: number, a: number) => `${yoko} × ${tate} ＝ ${a} 个 → 面积是 ${a} cm²`,
-    perimeter: (tate: number, yoko: number, p: number) => `周长是（${tate} ＋ ${yoko}）× 2 ＝ ${p} cm`,
+    area: (tate: number, yoko: number, a: number) => `${yoko} × ${tate} = ${a} 个 → 面积是 ${a} cm²`,
+    perimeter: (tate: number, yoko: number, p: number) => `周长是（${yoko} + ${tate}）× 2 = ${p} cm`,
     preset: (tate: number, yoko: number) => `宽 ${tate}、长 ${yoko}`,
     presets: '周长是 20 cm 的长方形',
     fig: (tate: number, yoko: number) => `方格上宽 ${tate} cm、长 ${yoko} cm 的长方形。`,
@@ -90,7 +91,7 @@ function Grid() {
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>{t.rows(yoko, tate, tate === yoko)}</span>
-        <span className={f.big}>{t.area(yoko, tate, area(tate, yoko))}</span>
+        <span className={f.big}>{t.area(tate, yoko, area(tate, yoko))}</span>
         <span className={f.line}><b>{t.perimeter(tate, yoko, perimeter(tate, yoko))}</b></span>
       </p>
       <div style={{ display: 'grid', gap: '.5rem' }}>

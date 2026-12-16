@@ -35,3 +35,10 @@ export function solve(b: number): Solution {
 
 // sin A = a sin B / b = √3 / b.
 export const sinA = (b: number) => SQ3 / b;
+
+// The second candidate when there is one triangle (b > √6): sin A = √3 / b also holds for 180° − A, but with B = 45° that
+// angle passes 180°, so it is rejected. Worked from A as shown (one decimal), so that A and 180° − A add to 180.0.
+export function rejected(angleA: number) {
+  const other = Math.round((180 - Number(angleA.toFixed(1))) * 10) / 10;
+  return { other, sum: Math.round((other + B_DEG) * 10) / 10 };
+}

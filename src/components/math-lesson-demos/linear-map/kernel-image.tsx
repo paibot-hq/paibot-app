@@ -16,8 +16,8 @@ const W = {
   shadow: { ja: '影（射影）', en: 'Shadow (projection)', zh: '影子（投影）' },
   rotate: { ja: '回転', en: 'Rotation', zh: '旋转' },
   zero: { ja: '零写像', en: 'Zero map', zh: '零映射' },
-  input: { ja: '入力の平面：x と核（赤）', en: 'Input plane: x and the kernel (red)', zh: '输入平面：x 与核（红）' },
-  output: { ja: '出力の平面：Ax と像（青）', en: 'Output plane: Ax and the image (blue)', zh: '输出平面：Ax 与像（蓝）' },
+  input: { ja: '入力の平面：x と核（赤）', en: 'Input plane: x and the kernel (red)', zh: '输入平面，x 与核（红）' },
+  output: { ja: '出力の平面：Ax と像（青）', en: 'Output plane: Ax and the image (blue)', zh: '输出平面，Ax 与像（蓝）' },
   shift: { ja: '核の向きにずらす t', en: 'Shift along the kernel, t', zh: '沿核的方向平移 t' },
   noShift: { ja: '核は 0 だけなので、ずらせる向きはありません', en: 'The kernel is only 0, so there is no direction to shift in', zh: '核只有 0，所以没有可以平移的方向' },
   allZero: { ja: 'どの点も 0 に移ります（核は平面全体、像は 0 だけ）', en: 'Every point goes to 0 (the kernel is the whole plane, the image is only 0)', zh: '每个点都映到 0（核是整个平面，像只有 0）' },
@@ -44,7 +44,8 @@ function Squash() {
   const side = width >= 600;
   const w = Math.min(side ? (width - 12) / 2 : width, 420);
   const inF = frame({ x: [-3, 3], y: [-3, 3] }, w, { equal: true });
-  const outF = frame({ x: [-6, 6], y: [-6, 6] }, w, { equal: true });
+  // The output's window runs a unit past ±6, so that Ax at the edge (3, 6) keeps its ring and label inside.
+  const outF = frame({ x: [-7, 7], y: [-7, 7] }, w, { equal: true });
   const put = (_: string, px: number, py: number) => setX([clamp(snap(px, 0.5), -1.5, 1.5), clamp(snap(py, 0.5), -1.5, 1.5)]);
   const svgRef = useRef<SVGSVGElement>(null);
   const handlers = useDrag(svgRef, inF, { onGrip: put });
@@ -73,20 +74,21 @@ function Squash() {
             {xs && <>
               <line x1={inF.X(x[0])} y1={inF.Y(x[1])} x2={inF.X(xs[0])} y2={inF.Y(xs[1])} style={{ stroke: C.text }} strokeWidth={1.4} strokeDasharray="3 4" />
               <circle cx={inF.X(xs[0])} cy={inF.Y(xs[1])} r={9} style={{ fill: C.bg, stroke: C.text }} strokeWidth={2.5} />
-              <Label x={inF.X(xs[0]) + 13} y={inF.Y(xs[1]) + 16}>x + tk</Label>
+              <Label x={inF.X(xs[0]) + 13} y={inF.Y(xs[1]) + 16} px={inF.X(xs[0])} py={inF.Y(xs[1])}>x + tk</Label>
             </>}
             <circle cx={inF.X(x[0])} cy={inF.Y(x[1])} r={12} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
-            <Label x={inF.X(x[0]) + 15} y={inF.Y(x[1]) - 12} weight={700}>x</Label>
-            <Grip id="x" cx={inF.X(x[0])} cy={inF.Y(x[1])} r={18} label={t('grip')} onNudge={(dx, dy) => put('x', x[0] + dx / 2, x[1] + dy / 2)} />
+            <Label x={inF.X(x[0]) + 15} y={inF.Y(x[1]) - 12} weight={700} px={inF.X(x[0])} py={inF.Y(x[1])}>x</Label>
+            <Grip id="x" cx={inF.X(x[0])} cy={inF.Y(x[1])} r={18} label={t('grip')} onNudge={(dx, dy) => put('x', x[0] + dx / 2, x[1] + dy / 2)}
+              value={{ now: x[0], min: -1.5, max: 1.5, text: `x = ${vec(x)}` }} />
           </Plane>
         ))}
         {panel(t('output'), (
           <Plane fr={outF} label={`${t('output')}: Ax ${vec(Ax)}`} grid={{ label: 2 }}>
             <SubDraw fr={outF} s={m.im} color={C.blue} />
-            <Label x={outF.X(-5.8)} y={outF.Y(5.8) + 12} color={C.blue} weight={700}>Im A</Label>
+            <Label x={outF.X(-6.8)} y={outF.Y(6.8) + 12} color={C.blue} weight={700}>Im A</Label>
             <circle cx={outF.X(Ax[0])} cy={outF.Y(Ax[1])} r={10} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
             {xs && <circle cx={outF.X(Ax[0])} cy={outF.Y(Ax[1])} r={15} style={{ fill: 'none', stroke: C.text }} strokeWidth={2.5} />}
-            <Label x={outF.X(Ax[0]) + 17} y={outF.Y(Ax[1]) - 12} weight={700}>{xs ? 'Ax = A(x + tk)' : 'Ax'}</Label>
+            <Label x={outF.X(Ax[0]) + 17} y={outF.Y(Ax[1]) - 12} weight={700} px={outF.X(Ax[0])} py={outF.Y(Ax[1])}>{xs ? 'Ax = A(x + tk)' : 'Ax'}</Label>
           </Plane>
         ))}
       </div>

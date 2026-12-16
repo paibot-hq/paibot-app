@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { PRESETS, START, mean, tenths, total } from './average-math';
 
@@ -9,13 +9,6 @@ import { PRESETS, START, mean, tenths, total } from './average-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'ならすと、平均の高さにそろう', en: 'Even out the water, and every cup is at the mean', zh: '移多补少，都变成平均数的高度' },
@@ -24,7 +17,7 @@ const T = {
   start: { ja: 'はじめの数', en: 'Start values', zh: '最初的数' },
   zero: { ja: '0 をふくむ', en: 'With a 0', zh: '含有 0' },
   one: { ja: '1つだけ多い', en: 'One much fuller', zh: '只有1个特别多' },
-  mean: { ja: '平均', en: 'mean', zh: '平均' },
+  mean: { ja: '平均', en: 'mean', zh: '平均数' },
   cup: { ja: 'コップ', en: 'Cup', zh: '杯子' },
   allZero: { ja: '全部 0 なので、ならしても 0 です', en: 'All are 0, so evening out still gives 0', zh: '全部是 0，移多补少后还是 0' },
   same: { ja: 'もうそろっています', en: 'They are already level', zh: '已经一样多了' },
@@ -32,11 +25,11 @@ const T = {
 };
 const line = (lang: Lang, v: readonly number[]) => {
   const s = total(v), m = tenths(mean(v));
-  return { ja: `合計 ${s} dL ÷ 5 = 平均 ${m} dL`, en: `Total ${s} dL ÷ 5 = mean ${m} dL`, zh: `总量 ${s} dL ÷ 5 = 平均 ${m} dL` }[lang];
+  return { ja: `合計 ${s} dL ÷ 5 = 平均 ${m} dL`, en: `Total ${s} dL ÷ 5 = mean ${m} dL`, zh: `总量 ${s} dL ÷ 5 = 平均数 ${m} dL` }[lang];
 };
 
-// The figure: 320px wide, 28px of labels, five 40px bars 14px apart, 36px on the right; 1 dL = 20px.
-const W = 320, LEFT = 28, BAR = 40, GAP = 14, TOP = 14, PX = 20, H = TOP + 10 * PX + 8;
+// The figure: 320px wide, 28px of labels, five 40px bars 10px apart, 48px on the right for the mean's label; 1 dL = 20px.
+const W = 320, LEFT = 28, BAR = 40, GAP = 10, TOP = 14, PX = 20, H = TOP + 10 * PX + 8;
 const barX = (i: number) => LEFT + 4 + i * (BAR + GAP);
 const Y = (v: number) => TOP + (10 - v) * PX;
 
@@ -72,7 +65,7 @@ function LevelBars() {
   const labelBelow = m >= 9;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{line(lang, values)}</span>
         {t === 1 && !same && <span className={f.line}>{T.levelled[lang]}</span>}
@@ -82,7 +75,7 @@ function LevelBars() {
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" style={{ display: 'block', maxWidth: '100%', height: 'auto' }}
           aria-label={`${values.map(v => `${v} dL`).join(', ')} → ${T.mean[lang]} ${tenths(m)} dL`}>
           {Array.from({ length: 11 }, (_, k) => <g key={k}>
-            <line x1={LEFT} x2={W - 36} y1={Y(k)} y2={Y(k)} className={f.sLine} strokeWidth={k % 5 ? 0.6 : 1} />
+            <line x1={LEFT} x2={barX(4) + BAR + 4} y1={Y(k)} y2={Y(k)} className={f.sLine} strokeWidth={k % 5 ? 0.6 : 1} />
             {k % 2 === 0 && <text x={LEFT - 6} y={Y(k) + 4} textAnchor="end" className={f.tMuted}>{k}</text>}
           </g>)}
           {heights.map((h, i) => <g key={i}>
@@ -96,7 +89,7 @@ function LevelBars() {
         <div style={{ position: 'relative', height: 92 }}>
           {values.map((v, i) => <div key={i} style={{ position: 'absolute', left: `${(barX(i) / W) * 100}%`, width: BAR, display: 'grid', gap: 4 }}>
             <button type="button" className={f.button} style={{ minWidth: BAR, width: BAR, padding: 0 }} disabled={v >= 10}
-              aria-label={`${T.cup[lang]} ${i + 1}: ${v} dL ＋1`} onClick={() => bump(i, 1)}>＋</button>
+              aria-label={`${T.cup[lang]} ${i + 1}: ${v} dL +1`} onClick={() => bump(i, 1)}>{lang === 'ja' ? '＋' : '+'}</button>
             <button type="button" className={f.button} style={{ minWidth: BAR, width: BAR, padding: 0 }} disabled={v <= 0}
               aria-label={`${T.cup[lang]} ${i + 1}: ${v} dL −1`} onClick={() => bump(i, -1)}>−</button>
           </div>)}
@@ -111,7 +104,7 @@ function LevelBars() {
           <button key={key} type="button" className={f.button} aria-pressed={v.every((x, i) => x === values[i])} onClick={() => load(v)}>{T[key][lang]}</button>
         ))}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

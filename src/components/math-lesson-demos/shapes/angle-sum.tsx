@@ -127,8 +127,9 @@ function DragVertex() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(shown)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(shown)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <g aria-hidden="true">
           {Array.from({ length: COLS + 1 }, (_, i) => <line key={`v${i}`} x1={X(i)} x2={X(i)} y1={Y(0)} y2={Y(ROWS)} className={f.sLine} />)}
           {Array.from({ length: ROWS + 1 }, (_, i) => <line key={`h${i}`} x1={X(0)} x2={X(COLS)} y1={Y(i)} y2={Y(i)} className={f.sLine} />)}
           <line x1={20} x2={W - 20} y1={GY} y2={GY} className={`${k === 1 ? f.sText : f.sMuted} ${f.dash}`} strokeWidth={k === 1 ? 2 : 1.2} />
@@ -150,17 +151,18 @@ function DragVertex() {
             </g>;
           })}
           {k === 1 && <text x={GX} y={GY + 13} textAnchor="middle" className={f.tText} style={halo}>180°</text>}
+          </g>
           {k === 0 && pts.map(([x, y], i) => <g key={i}>
-            <circle cx={X(x)} cy={Y(y)} r={6} style={{ fill: 'var(--surface-strong)', stroke: 'var(--text)', strokeWidth: 2.5 }} />
+            <circle cx={X(x)} cy={Y(y)} r={6} aria-hidden="true" style={{ fill: 'var(--surface-strong)', stroke: 'var(--text)', strokeWidth: 2.5 }} />
             <circle cx={X(x)} cy={Y(y)} r={22} fill="transparent" data-v={i} className={f.grip} tabIndex={0} role="slider"
-              aria-label={t.vertex(i)} aria-valuetext={`(${x}, ${y})`} aria-valuenow={x} onKeyDown={onKey(i)} />
+              aria-label={t.vertex(i)} aria-valuetext={`(${x}, ${y})`} aria-valuenow={x} aria-valuemin={0} aria-valuemax={COLS} onKeyDown={onKey(i)} />
           </g>)}
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>
-          {shown.map((a, i) => <span key={i}><span style={{ color: COLOURS[i] }}>{a}°</span>{i < 2 ? (lang === 'en' ? ' + ' : ' ＋ ') : ''}</span>)}
-          {lang === 'en' ? ' = 180°' : ' ＝ 180°'}
+          {shown.map((a, i) => <span key={i}><span style={{ color: COLOURS[i] }}>{a}°</span>{i < 2 ? (lang === 'ja' ? ' ＋ ' : ' + ') : ''}</span>)}
+          {lang === 'ja' ? ' ＝ 180°' : ' = 180°'}
         </span>
         <span className={f.line}>{k === 1 ? t.line : t.hint}</span>
       </p>

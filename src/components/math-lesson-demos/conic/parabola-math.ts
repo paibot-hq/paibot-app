@@ -16,3 +16,10 @@ export function equation(p: number): string {
   const k = 4 * p, a = Math.abs(k);
   return `y² = ${k < 0 ? '−' : ''}${a === 1 ? '' : dec(a)}x`;
 }
+
+// The p a stepper lands on: 0 (no parabola) is passed over to ±0.25 in the direction of travel (or away from the old p's
+// sign when the direction is unknown), so that the buttons and the arrow keys can carry p across 0 and turn the parabola.
+export function nextP(v: number, dir: number, old: number, step = 0.25): number {
+  if (v !== 0) return v;
+  return (dir !== 0 ? Math.sign(dir) : old < 0 ? 1 : -1) * step;
+}

@@ -10,21 +10,21 @@ import { A_RANGE, TABLE_X, skipZero, yOf, type PropMode } from './proportion-mat
 // sideways; 0 is skipped. ":inverse" starts on y = 12/x and puts the line saying where the branches are in bold.
 
 const W = {
-  title: { ja: '比例定数 a を動かす', en: 'Move the constant a', zh: '改变比例常数 a' },
-  fig: { ja: 'グラフ', en: 'Graph of', zh: '图像：' },
+  title: { ja: '比例定数 a を動かす', en: 'Move the constant of proportionality a', zh: '改变比例系数 a' },
+  fig: { ja: 'グラフ', en: 'Graph of', zh: '图象' },
   mode: { ja: '関数の種類', en: 'Kind of function', zh: '函数类型' },
   direct: { ja: '比例', en: 'Direct proportion', zh: '正比例' },
   inverse: { ja: '反比例', en: 'Inverse proportion', zh: '反比例' },
-  a: { ja: '比例定数 a', en: 'Constant a', zh: '比例常数 a' },
+  a: { ja: '比例定数 a', en: 'Constant of proportionality a', zh: '比例系数 a' },
   up: { ja: '原点を通る直線・右上がり', en: 'A line through the origin, rising to the right', zh: '过原点的直线，向右上升' },
   down: { ja: '原点を通る直線・右下がり', en: 'A line through the origin, falling to the right', zh: '过原点的直线，向右下降' },
-  q13: { ja: '双曲線・曲線は右上と左下', en: 'A hyperbola: the branches are upper right and lower left', zh: '双曲线：曲线在右上和左下' },
-  q24: { ja: '双曲線・曲線は左上と右下', en: 'A hyperbola: the branches are upper left and lower right', zh: '双曲线：曲线在左上和右下' },
+  q13: { ja: '双曲線・曲線は右上と左下', en: 'A hyperbola: the branches are upper right and lower left', zh: '双曲线，曲线在右上和左下' },
+  q24: { ja: '双曲線・曲線は左上と右下', en: 'A hyperbola: the branches are upper left and lower right', zh: '双曲线，曲线在左上和右下' },
   out2: { ja: 'x = 2 の点は図の外', en: 'The point at x = 2 is outside the figure', zh: 'x = 2 的点在图外' },
   near: { ja: '曲線は軸に近づきますが、交わりません', en: 'The curve comes close to the axes but never meets them', zh: '曲线靠近坐标轴，但不相交' },
   none: { ja: 'なし', en: 'none', zh: '无' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
-  grip: { ja: 'グラフ上の点（上下に動かすと a が変わる）', en: 'Point on the graph (move it up or down to change a)', zh: '图像上的点（上下移动改变 a）' },
+  grip: { ja: 'グラフ上の点（上下に動かすと a が変わる）', en: 'Point on the graph (move it up or down to change a)', zh: '图象上的点（上下移动改变 a）' },
 } satisfies Record<string, T3>;
 const APPROX: T3 = { ja: '≒', en: '≈', zh: '≈' };
 const VIEW = { x: [-6, 6], y: [-8, 8] } as const;
@@ -80,8 +80,9 @@ function Proportion({ start }: { start: PropMode }) {
           </Clipped>
           {pointIn && <>
             <circle cx={fr.X(px)} cy={fr.Y(py)} r={6} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
-            <Label x={fr.X(px) + 10} y={fr.Y(py) + (py > 6 ? 16 : -8)} weight={700}>({px}, {dec(py)})</Label>
-            <Grip id="p" cx={fr.X(px)} cy={fr.Y(py)} label={t('grip')} onNudge={(_, dy) => set(a + dy * rg.step, dy)} />
+            <Label x={fr.X(px) + 10} y={fr.Y(py) + (py > 6 ? 16 : -8)} weight={700} px={fr.X(px)} py={fr.Y(py)}>({px}, {dec(py)})</Label>
+            <Grip id="p" cx={fr.X(px)} cy={fr.Y(py)} label={t('grip')} onNudge={(_, dy) => set(a + dy * rg.step, dy)} axis="y"
+              value={{ now: a, min: rg.min, max: rg.max, text: formula(mode, a) }} />
           </>}
         </Plane>
       </div>

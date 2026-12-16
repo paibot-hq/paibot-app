@@ -31,9 +31,10 @@ function Area() {
   const peak = 1 / (sigma * Math.sqrt(2 * Math.PI));
   const top = fixY ? 0.22 : 1.15 * peak;
   const w = Math.min(width, 520);
-  // 84px under the axis hold its numbers and the two grips (b's 32px lower when they are close).
-  const H = Math.round(Math.min(w * 0.8, 380)), below = 84 / (H - 12 - 84);
-  const fr = frame({ x: [mu - 4 * sigma, mu + 4 * sigma], y: [-below * top, top] }, w, { equal: false, h: H });
+  // 84px under the axis hold its numbers and the two grips (b's 32px lower when they are close); 16px at each side keep an
+  // end's grip and number whole at μ ± 4σ.
+  const PAD = 16, H = Math.round(Math.min(w * 0.8, 380)), below = 84 / (H - 2 * PAD - 84);
+  const fr = frame({ x: [mu - 4 * sigma, mu + 4 * sigma], y: [-below * top, top] }, w, { equal: false, h: H, pad: PAD });
   const { X, Y } = fr;
   const xa = mu + (ka / 10) * sigma, xb = mu + (kb / 10) * sigma;
   const toK = (x: number) => Math.round(((x - mu) / sigma) * 10);
@@ -60,6 +61,7 @@ function Area() {
       <div ref={wrapRef} className={f.svgWrap}>
         <Plane fr={fr} label={`${t('fig')}: N(${mu}, ${dec(sigma)}²), ${prob} = ${fixed(p, 4)}`} svgRef={svgRef} handlers={handlers}
           grid={{ xTicks: range(-4, 4).map(j => mu + j * sigma), xLabel: () => null, yStep, yLabel: 2 * yStep }}>
+          {/* The grid stops at the axis: the strip under it is the card's colour. */}
           <rect x={0} y={Y(0)} width={fr.w} height={fr.h - Y(0)} style={{ fill: C.bg }} />
           <line x1={X(fr.x0)} y1={Y(0)} x2={X(fr.x1)} y2={Y(0)} className={f.sMuted} strokeWidth={1.2} />
           {range(-4, 4).map(j => <text key={j} x={X(mu + j * sigma)} y={Y(0) + 13} textAnchor="middle" className={f.tMuted} style={{ fontSize: 11 }}>{dec(mu + j * sigma)}</text>)}
@@ -71,7 +73,8 @@ function Area() {
               <line x1={X(x as number)} y1={Y(fn(x as number))} x2={X(x as number)} y2={gy + 8 + (dy as number)} style={{ stroke: C.blue }} strokeWidth={2} />
               <circle cx={X(x as number)} cy={gy + 14 + (dy as number)} r={14} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
               <text x={X(x as number)} y={gy + 19 + (dy as number)} textAnchor="middle" style={{ fill: C.bg, fontSize: 14, fontWeight: 700 }}>{key as string}</text>
-              <Grip id={key as string} cx={X(x as number)} cy={gy + 14 + (dy as number)} r={20} label={key === 'a' ? t('gripA') : t('gripB')}
+              <Grip id={key as string} cx={X(x as number)} cy={gy + 14 + (dy as number)} r={20} label={key === 'a' ? t('gripA') : t('gripB')} axis="x"
+                value={{ now: x as number, min: mu - 4 * sigma, max: mu + 4 * sigma, text: `${key as string} = ${dec(x as number)}` }}
                 onNudge={dx => dx && setK(([a, b]) => (key === 'a' ? [clamp(a + dx, -40, b), b] : [a, clamp(b + dx, a, 40)]))} />
             </g>
           ))}

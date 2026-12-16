@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { MAX, MIN, UNIT, X_LENGTH, distributeText } from './distribute-math';
 
@@ -9,14 +9,7 @@ import { MAX, MIN, UNIT, X_LENGTH, distributeText } from './distribute-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
-// A value with − and ＋ (no slider): a small whole number.
+// A value with − and + (no slider): a small whole number.
 function Counter({ lang, label, value, min, max, disabled, onChange }: { lang: Lang; label: string; value: number | string; min: number; max: number; disabled?: boolean; onChange: (d: number) => void }) {
   const n = typeof value === 'number' ? value : NaN;
   const down = { ja: `${label}を1減らす`, en: `Decrease ${label} by 1`, zh: `${label}减 1` }[lang];
@@ -24,7 +17,7 @@ function Counter({ lang, label, value, min, max, disabled, onChange }: { lang: L
   return <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
     <span style={{ minWidth: '3.2em', fontVariantNumeric: 'tabular-nums' }}>{label} = <b>{value}</b></span>
     <button type="button" className={f.button} aria-label={down} disabled={disabled || !(n > min)} onClick={() => onChange(-1)}>−</button>
-    <button type="button" className={f.button} aria-label={up} disabled={disabled || !(n < max)} onClick={() => onChange(1)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={disabled || !(n < max)} onClick={() => onChange(1)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -62,7 +55,7 @@ function DistributeArea() {
   const is = (na: number, nb: number | 'x', nc: number) => a === na && c === nc && (nb === 'x' ? isX : !isX && b === nb);
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{text.top}</span>
         {text.bottom && <span className={f.big}>{text.bottom}</span>}
@@ -98,7 +91,7 @@ function DistributeArea() {
         ))}
       </div>
       <p className={f.readout}>{T.negative[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

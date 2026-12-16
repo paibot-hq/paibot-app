@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { DATA, START, WIDTHS, classes, yTop } from './histogram-math';
 
@@ -9,13 +9,6 @@ import { DATA, START, WIDTHS, classes, yTop } from './histogram-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '階級の幅を変えて柱状グラフを見る', en: 'Change the class width of the histogram', zh: '改变组距看直方图' },
@@ -23,10 +16,15 @@ const T = {
   widthLabel: { ja: '階級の幅', en: 'Class width', zh: '组距' },
   people: { ja: '（人）', en: '(people)', zh: '（人）' },
   range: (lang: Lang, lo: number, hi: number) => ({ ja: `${lo} m 以上 ${hi} m 未満`, en: `from ${lo} m to less than ${hi} m`, zh: `${lo} m 以上、不满 ${hi} m` })[lang],
-  members: (lang: Lang, range: string, k: number) => ({ ja: `${range}：${k} 人`, en: `${range}: ${k} ${k === 1 ? 'person' : 'people'}`, zh: `${range}：${k} 人` })[lang],
+  members: (lang: Lang, range: string, k: number) => ({ ja: `${range}：${k} 人`, en: `${range}: ${k} ${k === 1 ? 'person' : 'people'}`, zh: `${range}: ${k} 人` })[lang],
   none: { ja: 'この階級の記録はありません', en: 'No records in this class', zh: '这一组没有成绩' },
   summary: (lang: Lang, w: number, k: number) => ({ ja: `階級の幅 ${w} m、階級の数 ${k} こ、度数の合計 24 人`, en: `Class width ${w} m, ${k} classes, 24 people in all`, zh: `组距 ${w} m，组数 ${k} 个，频数合计 24 人` })[lang],
-  tap: { ja: '柱をタップすると、その階級に入る記録が出ます。', en: 'Tap a bar to see the records in its class.', zh: '点按直条，可以看到这一组的成绩。' },
+  tap: {
+    ja: '柱をタップすると、その階級に入る記録を、もとの記録から出します（グラフからは読み取れません）。',
+    en: 'Tap a bar to see its class\'s records, taken from the original records (they cannot be read from the graph).',
+    zh: '点按直条，会从原始成绩中列出这一组的成绩（从图上读不出来）。',
+  },
+  source: { ja: 'もとの記録から（グラフからは読み取れません）', en: 'From the original records (not readable from the graph)', zh: '来自原始成绩（从图上读不出来）' },
 };
 
 const W = 360, PL = 32, PW = 320, TOP = 24, PH = 180;
@@ -47,7 +45,7 @@ function BinWidth() {
   const sel = picked !== null ? cls[picked] : null;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.row} role="group" aria-label={T.widthLabel[lang]}>
         {WIDTHS.map(w => <button key={w} type="button" className={f.button} style={{ minHeight: 44 }} aria-pressed={width === w}
           onClick={() => { setWidth(w); setPicked(null); }}>{T.widthLabel[lang]} {T.width(lang, w)}</button>)}
@@ -79,10 +77,11 @@ function BinWidth() {
         <span className={f.big} style={{ fontSize: '1rem' }}>{T.summary(lang, width, cls.length)}</span>
         {sel ? <>
           <span className={f.line}>{T.members(lang, T.range(lang, sel.lo, sel.hi), sel.count)}</span>
+          {sel.count > 0 && <span className={f.line}>{T.source[lang]}</span>}
           <span className={f.line}>{sel.count ? [...sel.members].sort((a, b) => a - b).map(v => `${v} m`).join(lang === 'en' ? ', ' : '、') : T.none[lang]}</span>
         </> : <span className={f.line}>{T.tap[lang]}</span>}
       </p>
-    </Card>
+    </DemoCard>
   );
 }
 

@@ -17,7 +17,7 @@ const W = {
   deg: { ja: '度数', en: 'In degrees', zh: '角度' },
   arc: { ja: '弧の長さ l = rθ', en: 'Arc length l = rθ', zh: '弧长 l = rθ' },
   area: { ja: '扇形の面積 S = r²θ/2', en: 'Sector area S = r²θ/2', zh: '扇形面积 S = r²θ/2' },
-  zero: { ja: 'θ = 0：扇形はなく、半径が1本だけ', en: 'θ = 0: no sector, only one radius', zh: 'θ = 0：没有扇形，只有一条半径' },
+  zero: { ja: 'θ = 0：扇形はなく、半径が1本だけ', en: 'θ = 0: no sector, only one radius', zh: 'θ = 0 时没有扇形，只有一条半径' },
   one: { ja: '1 ラジアン', en: '1 radian', zh: '1 弧度' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
   grip: { ja: '弧の端（円に沿って動かすと θ が変わる）', en: 'End of the arc (move it round the circle to change θ)', zh: '弧的端点（沿圆移动改变 θ）' },
@@ -70,7 +70,8 @@ function Arc() {
           {ticks.rest > 0.005 && theta > 0 && (() => { const [lx, ly] = px(theta - Math.min(ticks.rest, 0.5) / 2, r - 0.45); return <Label x={lx} y={ly + 4} anchor="middle" color={C.blue} size={11} weight={700}>{fixed(ticks.rest, 2)}</Label>; })()}
           <circle cx={ex} cy={ey} r={6} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
           <circle cx={X(0)} cy={Y(0)} r={3} style={{ fill: C.text }} />
-          <Grip id="end" cx={ex} cy={ey} r={20} label={t('grip')} onNudge={d => setTheta(old => Math.min(TWO_PI, Math.max(0, (Math.round(old / STEP) + d) * STEP)))} />
+          <Grip id="end" cx={ex} cy={ey} r={20} label={t('grip')} onNudge={(dx, dy) => setTheta(old => Math.min(TWO_PI, Math.max(0, (Math.round(old / STEP) + (dx || dy)) * STEP)))}
+            value={{ now: theta, min: 0, max: TWO_PI, text: `θ = ${pi ?? dec(theta)}` }} />
         </Plane>
       </div>
       <div>

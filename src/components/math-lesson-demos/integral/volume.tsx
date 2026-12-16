@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { CURVES, N_MAX, diskSum, disks } from './volume-math';
+import { CURVES, N_MAX, diskSum, disks, equalScale } from './volume-math';
 
 // integral/volume's disks demo (step 2): the solid made by turning y = √(4 − x²) (a sphere) or y = 1/x about the x-axis,
 // seen from the side, filled with n disks of equal thickness (radius f at each piece's middle). Change n with the slider or
@@ -40,11 +40,13 @@ function Disks() {
   const curve = CURVES[which];
   const [n, setN] = useState(4);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
-  const w = width, h = 220;
-  const g = { l: 26, r: 8, t: 8, b: 8 };
+  const w = width;
+  const g = { l: 8, r: 8, t: 8, b: 8 };
+  // x and y to one scale (at most 260px high), so that the sphere's side view is a circle.
+  const { height: h, X, Y } = equalScale(curve.view, w, 260, g);
   const { x: [x0, x1], y: [y0, y1] } = curve.view;
-  const X = (x: number) => g.l + (x - x0) / (x1 - x0) * (w - g.l - g.r);
-  const Y = (y: number) => h - g.b - (y - y0) / (y1 - y0) * (h - g.t - g.b);
+  // The curve's name, just above the top of its arc (x = 0 on the sphere, x = 1 on 1/x), clear of the end lines.
+  const peak = curve.key === 'sphere' ? 0 : curve.a;
   const list = disks(curve, n), sum = diskSum(curve, n);
   let upper = '', lower = '';
   for (let i = 0; i <= 160; i++) {
@@ -68,17 +70,19 @@ function Disks() {
     setN(clamp(d.n0 + Math.round((event.clientX - d.x) / 8), 1, N_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, n0: n }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, n, sumText)}>
-          <line x1={g.l} x2={w - g.r} y1={Y(0)} y2={Y(0)} className={f.sMuted} />
-          <line x1={X(0)} x2={X(0)} y1={g.t} y2={h - g.b} className={f.sMuted} />
-          <text x={w - g.r - 2} y={Y(0) - 5} textAnchor="end" className={f.tMuted}>x</text>
-          <text x={X(0) + 5} y={g.t + 11} className={f.tMuted}>y</text>
+          <line x1={X(x0)} x2={X(x1)} y1={Y(0)} y2={Y(0)} className={f.sMuted} />
+          <line x1={X(0)} x2={X(0)} y1={Y(y1)} y2={Y(y0)} className={f.sMuted} />
+          <text x={X(x1) - 2} y={Y(0) - 5} textAnchor="end" className={f.tMuted}>x</text>
+          <text x={X(0) - 5} y={Y(y1) + 11} textAnchor="end" className={f.tMuted}>y</text>
           {list.map((d, i) => {
             const left = X(d.x), right = X(d.x + d.dx), top = Y(d.r), bottom = Y(-d.r);
             return <g key={i}>
@@ -87,11 +91,11 @@ function Disks() {
               {!plain && <ellipse cx={right} cy={Y(0)} rx={Math.min(6, 0.3 * (right - left))} ry={(bottom - top) / 2} className={f.sAccent} strokeWidth={1.2} />}
             </g>;
           })}
-          <line x1={X(curve.a)} x2={X(curve.a)} y1={g.t} y2={h - g.b} className={f.sMuted} strokeWidth={0.8} />
-          <line x1={X(curve.b)} x2={X(curve.b)} y1={g.t} y2={h - g.b} className={f.sMuted} strokeWidth={0.8} />
+          <line x1={X(curve.a)} x2={X(curve.a)} y1={Y(y1)} y2={Y(y0)} className={f.sMuted} strokeWidth={0.8} />
+          <line x1={X(curve.b)} x2={X(curve.b)} y1={Y(y1)} y2={Y(y0)} className={f.sMuted} strokeWidth={0.8} />
           <path d={upper} className={f.sText} strokeWidth={2} />
           <path d={lower} className={`${f.sText} ${f.dash}`} strokeWidth={1.5} />
-          <text x={w - g.r - 2} y={g.t + 11} textAnchor="end" className={f.tText}>{curve.label}</text>
+          <text x={X(peak) + 6} y={Y(curve.f(peak)) - 8} className={f.tText}>{curve.label}</text>
         </svg>
       </div>
       <DemoStepper label={t.disks} valueText={String(n)} min={1} max={N_MAX} step={1} value={n} onChange={v => setN(clamp(v, 1, N_MAX))} />

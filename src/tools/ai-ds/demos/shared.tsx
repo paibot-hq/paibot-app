@@ -6,10 +6,10 @@ import figure from './figure.module.css';
 // default is ja; the math lessons' demos, written in ja/en/zh, set the page's locale around them.
 export type DemoLang = 'ja' | 'en' | 'zh';
 export const DemoLangContext = createContext<DemoLang>('ja');
-const DEMO_WORDS: Record<DemoLang, { badge: string; less: (label: string, by: number) => string; more: (label: string, by: number) => string }> = {
-  ja: { badge: '動かして体感', less: (label, by) => `${label}を ${by} 減らす`, more: (label, by) => `${label}を ${by} 増やす` },
-  en: { badge: 'Try it', less: (label, by) => `Decrease ${label} by ${by}`, more: (label, by) => `Increase ${label} by ${by}` },
-  zh: { badge: '动手试试', less: (label, by) => `将${label}减少 ${by}`, more: (label, by) => `将${label}增加 ${by}` },
+const DEMO_WORDS: Record<DemoLang, { badge: string; plus: string; less: (label: string, by: number) => string; more: (label: string, by: number) => string }> = {
+  ja: { badge: '動かして体感', plus: '＋', less: (label, by) => `${label}を ${by} 減らす`, more: (label, by) => `${label}を ${by} 増やす` },
+  en: { badge: 'Try it', plus: '+', less: (label, by) => `Decrease ${label} by ${by}`, more: (label, by) => `Increase ${label} by ${by}` },
+  zh: { badge: '动手试试', plus: '+', less: (label, by) => `将${label}减少 ${by}`, more: (label, by) => `将${label}增加 ${by}` },
 };
 
 export function DemoCard({
@@ -151,7 +151,7 @@ export function DemoStepper({ label, valueText, min, max, step, bump = step, wra
       <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
       <button type="button" className={figure.button} aria-label={words.less(label, bump)} onClick={() => onChange(round(value - bump), 'button')}>−</button>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value), 'range')} />
-      <button type="button" className={figure.button} aria-label={words.more(label, bump)} onClick={() => onChange(round(value + bump), 'button')}>＋</button>
+      <button type="button" className={figure.button} aria-label={words.more(label, bump)} onClick={() => onChange(round(value + bump), 'button')}>{words.plus}</button>
     </div>
   );
 }

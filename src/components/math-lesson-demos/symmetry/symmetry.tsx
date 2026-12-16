@@ -41,13 +41,13 @@ const T = {
     fig: { line: 'Line-symmetric hexagon ABCDEF with the line of symmetry down the middle.', point: 'Point-symmetric hexagon PQRSTU around the center of symmetry O.' },
   },
   zh: {
-    title: { line: '对折能重合的形状：轴对称', point: '转半圈能重合的形状：中心对称' },
+    title: { line: '对折后能重合的轴对称图形', point: '转半圈后能重合的中心对称图形' },
     modes: { line: '轴对称', point: '中心对称' },
     tap: '请点击顶点。',
     pair: (a: string, b: string) => `点 ${a} 和点 ${b} 是对应点。`,
-    lineLen: (a: string, b: string, x: number, y: number) => `${a}G ＝ ${x} 格，${b}G ＝ ${y} 格`,
+    lineLen: (a: string, b: string, x: number, y: number) => `${a}G = ${x} 格，${b}G = ${y} 格`,
     onAxis: (a: string) => `${a} 在对称轴上，所以它的对应点就是 ${a} 自己。`,
-    pointLen: (a: string, b: string, x: string, y: string) => `O${a} ＝ 约 ${x} 格，O${b} ＝ 约 ${y} 格`,
+    pointLen: (a: string, b: string, x: string, y: string) => `O${a} = 约 ${x} 格，O${b} = 约 ${y} 格`,
     fold: '对折看看', unfold: '展开', folded: '右半边和左半边完全重合了。',
     turn: '转半圈', turned: '完全重合了。', turning: (d: number) => `转了 ${d}°`,
     vertex: (a: string) => `顶点 ${a}`,
@@ -172,7 +172,8 @@ function FoldTurn({ start }: { start: Mode }) {
         {(['line', 'point'] as const).map(m => <button key={m} type="button" className={f.button} aria-pressed={mode === m} onClick={() => switchTo(m)}>{t.modes[m]}</button>)}
       </div>
       <div className={f.svgWrap}>
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig[mode]}>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig[mode]}>
+          <g aria-hidden="true">
           {mode === 'line' ? <Grid x0={AXIS} y0={LINE_BASE} /> : <Grid x0={CX} y0={CY} />}
           {mode === 'line' ? <>
             <polygon points={poly(left)} style={{ ...shapeStyle, stroke: 'none' }} />
@@ -199,13 +200,17 @@ function FoldTurn({ start }: { start: Mode }) {
               <text x={lx} y={ly} textAnchor="middle" className={lit(i) ? f.tAccent : f.tText} style={{ ...halo, fontWeight: 700 }}>{names[i]}</text>
             </g>;
           })}
+          {/* The turning copy carries one vertex (the picked one, else P) as a dot, so one sees where it lands. */}
+          {mode === 'point' && turns ? (() => { const [x, y] = turned[pick ?? 0]; return <circle cx={x} cy={y} r={6} style={{ fill: 'var(--success)', stroke: 'var(--surface-strong)', strokeWidth: 2 }} />; })() : null}
+          </g>
           {mode === 'line' && foldK > 0 && foldK < 1 ? null : P.map((v, i) => (mode === 'line' && foldK > 0 && (i === 1 || i === 2)) ? null
             : <Hit key={`h${i}`} x={v[0]} y={v[1]} label={t.vertex(names[i])} pressed={pick === i} onPick={() => setPick(i)} />)}
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         {readout}
-        {status && <span className={f.line} style={{ color: 'var(--success)', fontWeight: 700 }}>{status}</span>}
+        {/* While it turns, the angle is shown but not announced at every frame. */}
+        {status && <span className={f.line} aria-hidden={moving && mode === 'point' ? true : undefined} style={{ color: 'var(--success)', fontWeight: 700 }}>{status}</span>}
       </p>
       <div className={f.row}>
         {mode === 'line'

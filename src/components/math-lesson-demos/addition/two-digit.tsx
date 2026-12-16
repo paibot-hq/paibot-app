@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { addOk, addParts, split, subOk, subParts } from './two-digit-math';
 
@@ -11,12 +11,6 @@ import { addOk, addParts, split, subOk, subParts } from './two-digit-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '10 のまとまりどうし、ばらどうし', en: 'Groups of ten with groups, ones with ones', zh: '十和十合起来，一和一合起来' },
@@ -91,12 +85,12 @@ function Blocks() {
   let say: string;
   if (mode === 'add') {
     if (phase === 0) say = { ja: `まとまり ${P.tens} 本と ${Q.tens} 本、ばら ${P.ones} こと ${Q.ones} こ`, en: `${P.tens} and ${Q.tens} rods, ${P.ones} and ${Q.ones} ones`, zh: `${P.tens} 根和 ${Q.tens} 根，${P.ones} 个和 ${Q.ones} 个` }[lang];
-    else if (phase === 1 && A.ones >= 10) say = { ja: `まとまり ${P.tens + Q.tens} 本、ばら ${A.ones} こ：ばらが 10 こ以上あります`, en: `${P.tens + Q.tens} rods and ${A.ones} ones: 10 ones or more`, zh: `${P.tens + Q.tens} 根，${A.ones} 个：零散的有 10 个以上` }[lang];
+    else if (phase === 1 && A.ones >= 10) say = { ja: `まとまり ${P.tens + Q.tens} 本、ばら ${A.ones} こ：ばらが 10 こ以上あります`, en: `${P.tens + Q.tens} rods and ${A.ones} ones: 10 ones or more`, zh: `${P.tens + Q.tens} 根，${A.ones} 个: 零散的有 10 个以上` }[lang];
     else if (phase === 1) say = { ja: `まとまり ${A.tens} 本、ばら ${A.ones} こで ${A.sum}`, en: `${A.tens} rods and ${A.ones} ones make ${A.sum}`, zh: `${A.tens} 根和 ${A.ones} 个，是 ${A.sum}` }[lang];
-    else say = { ja: `ばら 10 こを棒 1 本にして十の位へ 1 くり上げ：まとまり ${A.tens} 本、ばら ${A.onesDigit} こで ${A.sum}`, en: `10 ones became a rod, carrying 1 to the tens: ${A.tens} rods and ${A.onesDigit} ones make ${A.sum}`, zh: `把 10 个变成一根，向十位进 1：${A.tens} 根和 ${A.onesDigit} 个，是 ${A.sum}` }[lang];
+    else say = { ja: `ばら 10 こを棒 1 本にして十の位へ 1 くり上げ：まとまり ${A.tens} 本、ばら ${A.onesDigit} こで ${A.sum}`, en: `10 ones became a rod, carrying 1 to the tens: ${A.tens} rods and ${A.onesDigit} ones make ${A.sum}`, zh: `把 10 个变成一根，向十位进 1: ${A.tens} 根和 ${A.onesDigit} 个，是 ${A.sum}` }[lang];
   } else if (finished) say = S.diff === 0 ? t('zero') : { ja: `のこりは ${S.diff}`, en: `${S.diff} are left`, zh: `剩下 ${S.diff}` }[lang];
   else if (phase === 0 && S.borrow) say = { ja: `一の位の ${P.ones} から ${Q.ones} はひけません`, en: `${Q.ones} cannot be taken from the ${P.ones} ones`, zh: `个位的 ${P.ones} 减不了 ${Q.ones}` }[lang];
-  else if (phase === 1) say = { ja: `棒を 1 本ばらして、まとまり ${S.tensLeft} 本、ばら ${S.onesLeft} こ`, en: `One rod broken into 10: ${S.tensLeft} rods and ${S.onesLeft} ones`, zh: `拆开一根：${S.tensLeft} 根，${S.onesLeft} 个` }[lang];
+  else if (phase === 1) say = { ja: `棒を 1 本ばらして、まとまり ${S.tensLeft} 本、ばら ${S.onesLeft} こ`, en: `One rod broken into 10: ${S.tensLeft} rods and ${S.onesLeft} ones`, zh: `拆开一根: ${S.tensLeft} 根，${S.onesLeft} 个` }[lang];
   else say = { ja: `一の位からそのままひけます`, en: `The ones can be taken straight away`, zh: `个位可以直接减` }[lang];
 
   // The column method.
@@ -131,11 +125,11 @@ function Blocks() {
   };
   const stepRow = (of: 'p' | 'q') => <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap', gap: '.3rem' }}>
     <b style={{ minWidth: '2.2em', fontVariantNumeric: 'tabular-nums' }}>{of === 'p' ? p : q}</b>
-    {step('−10', -10, of)}{step('−1', -1, of)}{step('＋1', 1, of)}{step('＋10', 10, of)}
+    {step('−10', -10, of)}{step('−1', -1, of)}{step('+1', 1, of)}{step('+10', 10, of)}
   </div>;
 
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={mode === 'add'} onClick={() => toMode('add')}>{t('add')}</button>
         <button type="button" className={f.button} aria-pressed={mode === 'sub'} onClick={() => toMode('sub')}>{t('sub')}</button>
@@ -166,7 +160,7 @@ function Blocks() {
         {(mode === 'add' ? [[25, 49], [66, 17]] : [[80, 35], [53, 18]]).map(([x, y]) => <button key={x} type="button" className={f.button}
           aria-pressed={p === x && q === y} onClick={() => { setP(x); setQ(y); setPhase(0); }}>{x} {mode === 'add' ? '+' : '−'} {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

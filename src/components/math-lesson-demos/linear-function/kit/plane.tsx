@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useId, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../../tools/ai-ds/demos/shared';
+import colors from './colors.module.css';
 import { dec } from './format';
+import { placeLabel, strWidth } from './layout';
 
 // The parts the G3 math lesson demos (../../<unit>/<item>.tsx) share, drawn as the approved ai-ds lesson demos are (their
 // figure classes and helpers in src/tools/ai-ds/demos/shared.tsx): a card with the badge in the page's language, a
@@ -15,56 +17,55 @@ export function useLoc(): Loc {
   return locale === 'en' || locale === 'zh' ? locale : 'ja';
 }
 
-// Figure colours by role. The theme has a blue (accent), a red (error) and a green (success); orange and purple follow the
-// theme with light-dark() (the page sets color-scheme with the theme).
+// Figure colours by role. The theme has a blue (accent), a red (error) and a green (success); orange and purple are the
+// card's own variables (./colors.module.css), which follow the theme. `bg` is the card's colour (an opaque surface), for
+// halos and hollow dots.
 export const C = {
   blue: 'var(--accent)',
   red: 'var(--error)',
   green: 'var(--success)',
-  orange: 'light-dark(#b5661b, #e0a05a)',
-  purple: 'light-dark(#7b4fa6, #b99ad8)',
+  orange: 'var(--g3-orange)',
+  purple: 'var(--g3-purple)',
   text: 'var(--text)',
   muted: 'var(--muted)',
   line: 'var(--line)',
-  bg: 'var(--bg)',
+  bg: 'var(--surface-strong)',
 } as const;
 
-const BADGE: T3 = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
+// The shared card (its badge in the page's language), with the figure colours' variables set on what it holds.
 export function Card({ title, children }: { title: string; children: ReactNode }) {
-  const loc = useLoc();
   return (
-    <section className={demoStyles.card} aria-label={title}>
-      <div className={demoStyles.head}>
-        <span className={demoStyles.badge}>{BADGE[loc]}</span>
-        <h3>{title}</h3>
-      </div>
-      {children}
-    </section>
+    <DemoCard title={title}>
+      <div className={colors.vars} style={{ display: 'contents' }}>{children}</div>
+    </DemoCard>
   );
 }
 
-// A plane: the math window `view` drawn `w` px wide (and `h` high, or to the same scale as x when `equal`).
+// A plane: the math window `view` drawn `w` px wide (and `h` high, or to the same scale as x when `equal`), with `below` px
+// left free under the window (a strip for controls; part of `h`).
 export interface Frame {
-  w: number; h: number; x0: number; x1: number; y0: number; y1: number; pad: number;
+  w: number; h: number; x0: number; x1: number; y0: number; y1: number; pad: number; below: number;
   X: (x: number) => number; Y: (y: number) => number; // math → svg
   fx: (px: number) => number; fy: (py: number) => number; // svg → math
   sx: number; sy: number; // px per unit
 }
-export function frame(view: { x: readonly [number, number]; y: readonly [number, number] }, w: number, opts: { h?: number; equal?: boolean; pad?: number; maxH?: number } = {}): Frame {
-  const pad = opts.pad ?? 6;
+export function frame(view: { x: readonly [number, number]; y: readonly [number, number] }, w: number, opts: { h?: number; equal?: boolean; pad?: number; maxH?: number; below?: number } = {}): Frame {
+  const pad = opts.pad ?? 6, below = opts.below ?? 0;
   const [x0, x1] = view.x, [y0, y1] = view.y;
   const sx = (w - 2 * pad) / (x1 - x0);
-  let h = opts.h ?? (opts.equal === false ? Math.round(w * 0.75) : Math.round(sx * (y1 - y0) + 2 * pad));
+  let h = opts.h ?? (opts.equal === false ? Math.round(w * 0.75) : Math.round(sx * (y1 - y0) + 2 * pad + below));
   if (opts.maxH && h > opts.maxH) h = opts.maxH;
-  const sy = (h - 2 * pad) / (y1 - y0);
+  const sy = (h - 2 * pad - below) / (y1 - y0), bottom = h - pad - below;
   return {
-    w, h, x0, x1, y0, y1, pad, sx, sy,
-    X: x => pad + (x - x0) * sx, Y: y => h - pad - (y - y0) * sy,
-    fx: px => x0 + (px - pad) / sx, fy: py => y0 + (h - pad - py) / sy,
+    w, h, x0, x1, y0, y1, pad, below, sx, sy,
+    X: x => pad + (x - x0) * sx, Y: y => bottom - (y - y0) * sy,
+    fx: px => x0 + (px - pad) / sx, fy: py => y0 + (bottom - py) / sy,
   };
 }
 
 const ClipContext = createContext<string | undefined>(undefined);
+// The plane's size, so that a Label can keep inside it.
+const BoxContext = createContext<{ w: number; h: number } | undefined>(undefined);
 // Children drawn inside the plane's window only (a line or curve "cut by the frame").
 export function Clipped({ children }: { children: ReactNode }) {
   const clip = useContext(ClipContext);
@@ -98,8 +99,10 @@ export function Plane({ fr, label, svgRef, grid = {}, handlers, children }: {
       lines.push(<line key={`gx${x}`} x1={X(x)} x2={X(x)} y1={Y(y1)} y2={Y(y0)} className={f.sLine} />);
       const text = grid.xLabel ? grid.xLabel(x) : lx && Math.abs(x / lx - Math.round(x / lx)) < 1e-9 && Math.abs(x) > 1e-9 ? dec(x, 3) : null;
       if (text) {
-        const ty = Math.min(Y(ax) + 14, h - 3);
-        lines.push(<text key={`tx${x}`} x={X(x)} y={ty} textAnchor="middle" className={f.tMuted} style={{ fontSize: 11 }}>{text}</text>);
+        // Centred under the tick, or held inside the frame at either end.
+        const ty = Math.min(Y(ax) + 14, h - 3), half = textWidth(text, 11) / 2;
+        const tx = Math.min(w - 2 - half, Math.max(2 + half, X(x)));
+        lines.push(<text key={`tx${x}`} x={tx} y={ty} textAnchor="middle" className={f.tMuted} style={TICK}>{text}</text>);
       }
     }
     for (let k = Math.ceil(y0 / yStep - 1e-9); k <= Math.floor(y1 / yStep + 1e-9); k++) {
@@ -107,7 +110,7 @@ export function Plane({ fr, label, svgRef, grid = {}, handlers, children }: {
       lines.push(<line key={`gy${y}`} x1={X(x0)} x2={X(x1)} y1={Y(y)} y2={Y(y)} className={f.sLine} />);
       if (ly && Math.abs(y / ly - Math.round(y / ly)) < 1e-9 && Math.abs(y) > 1e-9) {
         const left = X(ay) - 4 > 14;
-        lines.push(<text key={`ty${y}`} x={left ? X(ay) - 4 : X(ay) + 4} y={Y(y) + 4} textAnchor={left ? 'end' : 'start'} className={f.tMuted} style={{ fontSize: 11 }}>{dec(y, 3)}</text>);
+        lines.push(<text key={`ty${y}`} x={left ? X(ay) - 4 : X(ay) + 4} y={Y(y) + 4} textAnchor={left ? 'end' : 'start'} className={f.tMuted} style={TICK}>{dec(y, 3)}</text>);
       }
     }
     lines.push(<line key="ax" x1={X(x0)} x2={X(x1)} y1={Y(ax)} y2={Y(ax)} className={f.sMuted} strokeWidth={1.2} />);
@@ -117,19 +120,26 @@ export function Plane({ fr, label, svgRef, grid = {}, handlers, children }: {
       lines.push(<text key="ny" x={X(ay) + 5} y={Y(y1) + 12} className={f.tMuted}>{grid.axisNames[1]}</text>);
     }
   }
+  // A plane that holds grips is a group (role="img" would hide them from assistive technology); otherwise an image.
   return (
-    <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} {...handlers}>
-      <defs><clipPath id={id}><rect x={pad} y={pad} width={w - 2 * pad} height={h - 2 * pad} /></clipPath></defs>
+    <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role={handlers ? 'group' : 'img'} aria-label={label} {...handlers}>
+      <defs><clipPath id={id}><rect x={pad} y={pad} width={w - 2 * pad} height={h - 2 * pad - fr.below} /></clipPath></defs>
       {lines}
-      <ClipContext.Provider value={`url(#${id})`}>{children}</ClipContext.Provider>
+      <BoxContext.Provider value={{ w, h }}>
+        <ClipContext.Provider value={`url(#${id})`}>{children}</ClipContext.Provider>
+      </BoxContext.Provider>
     </svg>
   );
 }
 
+// The axes' numbers: small, with a halo in the card's colour so that a curve passing under them does not hide them.
+const TICK = { fontSize: 11, paintOrder: 'stroke', stroke: 'var(--surface-strong)', strokeWidth: 3, strokeLinejoin: 'round' } as const;
+
 export const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
-// Dragging on a plane. A press on an element with `data-grip` (a Grip) drags that grip: `onGrip(key, x, y)` gets the
-// point under the finger, in math units, less where on the grip it was pressed. Elsewhere, a move of 6px that is mostly
+// Dragging on a plane. A press on an element with `data-grip` (a Grip) drags that grip, or the grip whose centre is nearest
+// when several overlap there: `onGrip(key, x, y)` gets the point under the finger, in math units, less where on the grip
+// it was pressed. Elsewhere, a move of 6px that is mostly
 // sideways starts a scrub (`onScrub(dx px since the press, phase)`); a tap alone does nothing, and a vertical move is left
 // to the page. `at` is where the scrub was pressed, in math units.
 export function useDrag(svgRef: RefObject<SVGSVGElement | null>, fr: Frame, { onGrip, onScrub, onEnd }: {
@@ -155,8 +165,15 @@ export function useDrag(svgRef: RefObject<SVGSVGElement | null>, fr: Frame, { on
   return {
     onPointerDown(event: ReactPointerEvent<SVGSVGElement>) {
       if (event.button) return;
-      const grip = (event.target as Element).closest?.('[data-grip]');
       const [px, py] = svgPoint(event);
+      let grip = (event.target as Element).closest?.('[data-grip]');
+      if (grip) {
+        let best = Infinity;
+        for (const g of Array.from(event.currentTarget.querySelectorAll('[data-grip]'))) {
+          const d = Math.hypot(Number(g.getAttribute('cx')) - px, Number(g.getAttribute('cy')) - py);
+          if (d <= Number(g.getAttribute('r') ?? 22) && d < best) { best = d; grip = g; }
+        }
+      }
       if (grip && latest.current.onGrip) {
         event.preventDefault();
         const cx = Number(grip.getAttribute('cx') ?? px), cy = Number(grip.getAttribute('cy') ?? py);
@@ -192,24 +209,41 @@ export function useDrag(svgRef: RefObject<SVGSVGElement | null>, fr: Frame, { on
       drag.current = null;
       if (was !== 'maybe') latest.current.onEnd?.();
     },
-    onPointerCancel() { drag.current = null; latest.current.onEnd?.(); },
+    // The drag ends however the pointer goes: up, cancelled, its capture lost, or (before a scrub has begun) out of the
+    // figure.
+    onPointerCancel() { if (drag.current) { drag.current = null; latest.current.onEnd?.(); } },
+    onLostPointerCapture(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id !== event.pointerId) return;
+      drag.current = null;
+      latest.current.onEnd?.();
+    },
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && drag.current.mode === 'maybe') drag.current = null;
+    },
   };
 }
 
 // A grip: a transparent circle (44px across by default) at svg (cx, cy) that a finger can take, and that the keyboard can
-// move with the arrow keys (`onNudge(dx, dy)` in steps: right and up are +1).
-export function Grip({ id, cx, cy, r = 22, label, onNudge }: {
+// move with the arrow keys (`onNudge(dx, dy)` in steps: right and up are +1). It is a slider to assistive technology:
+// `value` is its number (for a point, its x), the range of that number and the words for it. A grip that moves along one
+// axis only (`axis`) leaves the other arrow keys to the page.
+export interface GripValue { now: number; min: number; max: number; text: string }
+export function Grip({ id, cx, cy, r = 22, label, onNudge, value, axis }: {
   id: string; cx: number; cy: number; r?: number; label: string; onNudge?: (dx: number, dy: number) => void;
+  value: GripValue; axis?: 'x' | 'y';
 }) {
   const onKeyDown = (event: KeyboardEvent<SVGCircleElement>) => {
     const step: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     const s = step[event.key];
     if (!s || !onNudge) return;
+    if ((axis === 'x' && s[1]) || (axis === 'y' && s[0])) return;
     event.preventDefault();
     onNudge(s[0], s[1]);
   };
   return <circle data-grip={id} cx={cx} cy={cy} r={r} fill="transparent" className={f.grip} tabIndex={onNudge ? 0 : undefined}
-    aria-label={label} onKeyDown={onKeyDown} style={{ outlineOffset: -4 }} />;
+    role="slider" aria-label={label} aria-valuenow={value.now} aria-valuemin={value.min} aria-valuemax={value.max} aria-valuetext={value.text}
+    aria-orientation={axis === 'y' ? 'vertical' : axis === 'x' ? 'horizontal' : undefined}
+    onKeyDown={onKeyDown} style={{ outlineOffset: -4 }} />;
 }
 
 // An arrow from (x1, y1) to (x2, y2) in svg px; its shaft stops where the head begins. Nothing when shorter than a pixel.
@@ -249,8 +283,9 @@ export function lineAcross(fr: Frame, m: number, n: number) {
 
 // A −/＋ stepper with a slider between (44px buttons), its value in the label; the aria labels in the page's language.
 // `fix(x)` may move a value off a forbidden one (a = 0 skipped, say); it gets the direction of the change.
-const LESS: T3 = { ja: 'を減らす', en: ': decrease', zh: '：减小' };
-const MORE: T3 = { ja: 'を増やす', en: ': increase', zh: '：增大' };
+// (The shared DemoStepper cannot skip a value or stop its buttons at the ends, so the kit keeps its own.)
+const LESS = { ja: (l: string) => `${l}を減らす`, en: (l: string) => `Decrease ${l}`, zh: (l: string) => `减小${l}` };
+const MORE = { ja: (l: string) => `${l}を増やす`, en: (l: string) => `Increase ${l}`, zh: (l: string) => `增大${l}` };
 export function Stepper({ label, valueText, value, min, max, step, onChange, fix, disabled }: {
   label: string; valueText: string; value: number; min: number; max: number; step: number;
   onChange: (x: number) => void; fix?: (x: number, dir: number) => number; disabled?: boolean;
@@ -265,9 +300,9 @@ export function Stepper({ label, valueText, value, min, max, step, onChange, fix
   return (
     <div className={f.stepper}>
       <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
-      <button type="button" className={f.button} aria-label={`${label}${LESS[loc]}`} disabled={disabled || value <= min} onClick={() => set(value - step, -1)}>−</button>
+      <button type="button" className={f.button} aria-label={LESS[loc](label)} disabled={disabled || value <= min} onClick={() => set(value - step, -1)}>−</button>
       <input id={id} type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={e => set(Number(e.target.value), Math.sign(Number(e.target.value) - value))} />
-      <button type="button" className={f.button} aria-label={`${label}${MORE[loc]}`} disabled={disabled || value >= max} onClick={() => set(value + step, 1)}>＋</button>
+      <button type="button" className={f.button} aria-label={MORE[loc](label)} disabled={disabled || value >= max} onClick={() => set(value + step, 1)}>{loc === 'ja' ? '＋' : '+'}</button>
     </div>
   );
 }
@@ -283,11 +318,28 @@ export function Choice<K extends string | number>({ options, value, onChange, la
   );
 }
 
-// A label on the figure with a halo in the background colour, so that it reads over lines.
-export function Label({ x, y, children, color = C.text, anchor = 'start', size = 13, weight }: {
+// The width of a label's text in px, estimated from its characters (./layout.ts).
+export function textWidth(children: ReactNode, size: number): number {
+  let text = '';
+  const walk = (c: ReactNode): void => {
+    if (c === null || c === undefined || typeof c === 'boolean') return;
+    if (typeof c === 'string' || typeof c === 'number') text += String(c);
+    else if (Array.isArray(c)) c.forEach(walk);
+    else if (typeof c === 'object' && 'props' in c) walk((c.props as { children?: ReactNode }).children);
+  };
+  walk(children);
+  return strWidth(text, size);
+}
+
+// A label on the figure with a halo in the card's colour, so that it reads over lines. It keeps inside the plane: `px`,
+// `py` are the point it hangs off, if any, to flip it across when it would leave the frame (see placeLabel).
+export function Label({ x, y, children, color = C.text, anchor = 'start', size = 13, weight, px, py }: {
   x: number; y: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end'; size?: number; weight?: number;
+  px?: number; py?: number;
 }) {
-  return <text x={x} y={y} textAnchor={anchor} style={{ fill: color, fontSize: size, fontFamily: 'inherit', fontWeight: weight, paintOrder: 'stroke', stroke: C.bg, strokeWidth: 3, strokeLinejoin: 'round' }}>{children}</text>;
+  const box = useContext(BoxContext);
+  const at = box ? placeLabel({ x, y, anchor, size, tw: textWidth(children, size) * (weight && weight >= 600 ? 1.06 : 1), px, py }, box) : { x, y, anchor };
+  return <text x={at.x} y={at.y} textAnchor={at.anchor} style={{ fill: color, fontSize: size, fontFamily: 'inherit', fontWeight: weight, paintOrder: 'stroke', stroke: C.bg, strokeWidth: 3, strokeLinejoin: 'round' }}>{children}</text>;
 }
 
 export { f };

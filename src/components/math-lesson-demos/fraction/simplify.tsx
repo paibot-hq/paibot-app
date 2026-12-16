@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { canMerge, canSplit, lowest, pushChain } from './simplify-math';
@@ -10,12 +10,6 @@ import { canMerge, canSplit, lowest, pushChain } from './simplify-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '切り方を変えても、色の長さは同じ', en: 'Changing the cuts does not change the shaded length', zh: '改变剪法，涂色的长度不变' },
@@ -45,7 +39,7 @@ function Regroup() {
   const chainTex = chain.map(([n, d]) => `\\frac{${n}}{${d}}`).join(' = ');
   const faint = (on: boolean) => ({ opacity: on ? 1 : 0.45 });
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`-4 -4 ${W + 8} ${H + 30}`} width="100%" style={{ maxWidth: 480 }} role="img" aria-label={`${a}/${b}`}>
           <rect x={0} y={0} width={edge} height={H} className={f.fSoft} style={{ fillOpacity: 0.35 }} />
@@ -75,7 +69,7 @@ function Regroup() {
         {PRESETS.map(p => <button key={p.join('/')} type="button" className={f.button} aria-pressed={chain.length === 1 && a === p[0] && b === p[1]}
           onClick={() => load(p)}><MathText text={`$\\frac{${p[0]}}{${p[1]}}$`} /></button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

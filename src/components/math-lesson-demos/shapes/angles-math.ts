@@ -11,13 +11,20 @@ export const between = (a: number, b: number) => Math.abs(a - b);
 // The side's direction on the page: degrees counter-clockwise from the right end (outer 0° points left, 180°).
 export const direction = (outer: number) => 180 - outer;
 
-// The outer mark nearest a point (dx right, dy up from the centre), in steps of 5°; below the straight edge it stays at
-// the nearer end.
-export function outerAt(dx: number, dy: number) {
+// The outer mark under a point (dx right, dy up from the centre), not rounded; below the straight edge it stays at the
+// nearer end.
+export function markAt(dx: number, dy: number) {
   let phi = (Math.atan2(dy, dx) * 180) / Math.PI;
   if (phi < 0) phi = phi > -90 ? 0 : 180;
-  return Math.min(180, Math.max(0, Math.round((180 - phi) / STEP) * STEP));
+  return 180 - phi;
 }
+// A mark rounded to the 5° steps, kept within 0°–180°.
+export const snapMark = (mark: number) => Math.min(180, Math.max(0, Math.round(mark / STEP) * STEP));
+// The outer mark nearest a point, in steps of 5°.
+export const outerAt = (dx: number, dy: number) => snapMark(markAt(dx, dy));
+// Dragging a knob keeps the offset between the finger and the side that it had when the knob was grabbed, so grabbing
+// it off-centre does not make the side jump: `grab` is the mark under the finger then, `start` the side's mark.
+export const dragMark = (start: number, grab: number, now: number) => snapMark(start + now - grab);
 
 // What the third line says: the sides on one another, a straight line, side 1 on the 0° line, or a subtraction.
 export type Reading = { kind: 'same' } | { kind: 'straight' } | { kind: 'zero'; angle: number } | { kind: 'diff'; big: number; small: number; angle: number };

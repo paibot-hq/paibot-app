@@ -9,17 +9,27 @@ export interface Surface {
   fy: (x: number, y: number) => number;
   z: [number, number]; // the cross-section graph's vertical range (f's range on the square)
   levels: readonly number[];
+  // Where the level z = 0 is made of straight lines through the origin (x²y: both axes; x² − y²: y = ±x), those lines,
+  // drawn as they are: marching squares meets corners exactly on 0 there and draws them doubled or bent.
+  zeroLines?: readonly [number, number, number, number][];
 }
 
 export const SURFACES: readonly Surface[] = [
-  { key: 'x2y', label: 'z = x²y', f: (x, y) => x * x * y, fx: (x, y) => 2 * x * y, fy: x => x * x, z: [-27, 27], levels: [-20, -12, -6, -2, 0, 2, 6, 12, 20] },
+  { key: 'x2y', label: 'z = x²y', f: (x, y) => x * x * y, fx: (x, y) => 2 * x * y, fy: x => x * x, z: [-27, 27], levels: [-20, -12, -6, -2, 0, 2, 6, 12, 20],
+    zeroLines: [[-3, 0, 3, 0], [0, -3, 0, 3]] },
   { key: 'bowl', label: 'z = 9 − x² − 2y²', f: (x, y) => 9 - x * x - 2 * y * y, fx: x => -2 * x, fy: (_x, y) => -4 * y, z: [-18, 9], levels: [-15, -10, -5, 0, 3, 6, 8] },
-  { key: 'saddle', label: 'z = x² − y²', f: (x, y) => x * x - y * y, fx: x => 2 * x, fy: (_x, y) => -2 * y, z: [-9, 9], levels: [-7, -5, -3, -1, 0, 1, 3, 5, 7] },
+  { key: 'saddle', label: 'z = x² − y²', f: (x, y) => x * x - y * y, fx: x => 2 * x, fy: (_x, y) => -2 * y, z: [-9, 9], levels: [-7, -5, -3, -1, 0, 1, 3, 5, 7],
+    zeroLines: [[-3, -3, 3, 3], [-3, 3, 3, -3]] },
 ];
 
 export const R = 3; // −3 ≤ x, y ≤ 3
 export const SNAP = 0.5;
 export const snap = (v: number) => Math.max(-R, Math.min(R, Math.round(v / SNAP) * SNAP));
+// P starts where the lesson's example is: x²y cut at y = 3, slope 12 at x = 2.
+export const P0: [number, number] = [2, 3];
+
+// The segments of each contour level: the straight zero lines where the surface has them, marching squares otherwise.
+export const levelLines = (s: Surface) => s.levels.map(level => ({ level, segs: level === 0 && s.zeroLines ? [...s.zeroLines] : contour(s.f, level) }));
 
 // The segments of the level curve f = level, on an n × n grid over the square ([x1, y1, x2, y2] in the plane).
 export function contour(f: (x: number, y: number) => number, level: number, n = 48): [number, number, number, number][] {

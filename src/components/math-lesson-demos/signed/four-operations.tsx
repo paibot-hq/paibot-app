@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { answer, equation, first, fits, moveOf, num, ruleOf, switchMode, term, type Mode } from './four-operations-math';
 
@@ -10,17 +10,15 @@ import { answer, equation, first, fits, moveOf, num, ruleOf, switchMode, term, t
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -49,12 +47,12 @@ function ruleText(a: number, m: number, mode: Mode, lang: Lang) {
     case 'same': return {
       ja: `符号が同じ：絶対値の和 ${Math.abs(a)} + ${Math.abs(m)} = ${big + small} に、共通の符号（${sign(a)}）をつけて ${num(ans)}`,
       en: `Same signs: add the absolute values, ${Math.abs(a)} + ${Math.abs(m)} = ${big + small}, and attach the common sign (${sign(a)}): ${num(ans)}`,
-      zh: `符号相同：绝对值相加 ${Math.abs(a)} + ${Math.abs(m)} = ${big + small}，写上共同的符号（${sign(a)}），得 ${num(ans)}`,
+      zh: `符号相同: 绝对值相加 ${Math.abs(a)} + ${Math.abs(m)} = ${big + small}，写上共同的符号（${sign(a)}），得 ${num(ans)}`,
     }[lang];
     default: return {
       ja: `符号がちがう：絶対値の差 ${big} − ${small} = ${big - small} に、絶対値の大きいほうの符号（${sign(ans)}）をつけて ${num(ans)}`,
       en: `Different signs: take the difference of the absolute values, ${big} − ${small} = ${big - small}, and attach the sign of the larger one (${sign(ans)}): ${num(ans)}`,
-      zh: `符号不同：绝对值相减 ${big} − ${small} = ${big - small}，写上绝对值较大的数的符号（${sign(ans)}），得 ${num(ans)}`,
+      zh: `符号不同: 绝对值相减 ${big} − ${small} = ${big - small}，写上绝对值较大的数的符号（${sign(ans)}），得 ${num(ans)}`,
     }[lang];
   }
 }
@@ -109,7 +107,7 @@ function NumberLine() {
   const ay = Y - 24, dir = Math.sign(m), x1 = X(a), x2 = X(c), head = 8;
   const eq = equation(a, b, mode);
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={mode === 'add'} onClick={() => toMode('add')}>{t('add')}</button>
         <button type="button" className={f.button} aria-pressed={mode === 'sub'} onClick={() => toMode('sub')}>{t('sub')}</button>
@@ -118,9 +116,10 @@ function NumberLine() {
         <b>{`${first(a)} − ${term(b)} = ${first(a)} + ${term(-b)}`}</b>　{{ ja: '（b をひく ＝ −b をたす）', en: '(subtracting b = adding −b)', zh: '（减去 b ＝ 加上 −b）' }[lang]}
       </p>}
       <div className={`${f.svgWrap} ${f.scrub}`}>
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="img" aria-label={eq}
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="group" aria-label={eq}
           onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false }; }}
-          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+          onPointerLeave={() => { if (!drag.current?.on) drag.current = null; }}>
           <line x1={L - 6} x2={W - R + 6} y1={Y} y2={Y} className={f.sText} strokeWidth={1.5} />
           {Array.from({ length: 21 }, (_, i) => <line key={i} x1={X(i - 10)} x2={X(i - 10)} y1={Y - (i % 5 ? 4 : 7)} y2={Y + (i % 5 ? 4 : 7)}
             className={(i - 10) % 5 ? f.sMuted : f.sText} />)}
@@ -136,7 +135,7 @@ function NumberLine() {
             <text x={x2} y={Y - 32 - 14} textAnchor="middle" className={f.tAccent} style={{ fontSize: 15 }}>{num(c)}</text>
           </>}
           <circle cx={x2} cy={ay} r={20} fill="transparent" className={f.grip} tabIndex={0} role="slider" aria-label={t('tip')}
-            aria-valuemin={-10} aria-valuemax={10} aria-valuenow={c} onKeyDown={onKey} />
+            aria-valuemin={-10} aria-valuemax={10} aria-valuenow={c} aria-valuetext={eq} onKeyDown={onKey} />
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
@@ -151,7 +150,7 @@ function NumberLine() {
         <button type="button" className={f.button} aria-pressed={mode === 'add' && a === -6 && b === 4} onClick={() => load('add', -6, 4)}>(−6) + (+4)</button>
         <button type="button" className={f.button} aria-pressed={mode === 'sub' && a === -1 && b === 7} onClick={() => load('sub', -1, 7)}>(−1) − (+7)</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

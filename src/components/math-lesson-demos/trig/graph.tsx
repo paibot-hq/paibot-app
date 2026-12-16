@@ -18,11 +18,11 @@ const W = {
   flat: { ja: 'A = 0 では波になりません（振幅 0）', en: 'With A = 0 there is no wave (amplitude 0)', zh: 'A = 0 时不是波（振幅为 0）' },
   amp: { ja: '振幅', en: 'Amplitude', zh: '振幅' },
   period: { ja: '周期', en: 'Period', zh: '周期' },
-  move: { ja: '平行移動：x 軸方向に {p}、y 軸方向に {q}', en: 'Translation: {p} along the x-axis, {q} along the y-axis', zh: '平移：沿 x 轴方向 {p}，沿 y 轴方向 {q}' },
+  move: { ja: '平行移動：x 軸方向に {p}、y 軸方向に {q}', en: 'Translation: {p} along the x-axis, {q} along the y-axis', zh: '平移，沿 x 轴方向 {p}，沿 y 轴方向 {q}' },
   max: { ja: '最大値', en: 'Maximum', zh: '最大值' },
   min: { ja: '最小値', en: 'Minimum', zh: '最小值' },
-  ref: { ja: '点線：', en: 'Dashed: ', zh: '虚线：' },
-  band: { ja: '帯：1周期（x = p から p + 2π/B まで）', en: 'Band: one period (from x = p to p + 2π/B)', zh: '色带：一个周期（从 x = p 到 p + 2π/B）' },
+  ref: { ja: '点線：', en: 'Dashed: ', zh: '虚线为 ' },
+  band: { ja: '帯：1周期（x = p から p + 2π/B まで）', en: 'Band: one period (from x = p to p + 2π/B)', zh: '色带为一个周期（从 x = p 到 p + 2π/B）' },
   xdir: { ja: 'x 軸方向に p', en: 'p along x', zh: '沿 x 轴 p' },
   ydir: { ja: 'y 軸方向に q', en: 'q along y', zh: '沿 y 轴 q' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
@@ -83,7 +83,8 @@ function Wave({ shift }: { shift?: boolean }) {
           </>}
           {A !== 0 && Math.abs(cx) <= TWO_PI && <>
             <circle cx={X(cx)} cy={Y(q + top)} r={5} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
-            <Grip id="A" cx={X(cx)} cy={Y(q + top)} r={18} label={t('grip')} onNudge={(_, dy) => put({ A: (A < 0 ? -1 : 1) * clamp(top + dy * 0.5, 0.5, 3) })} />
+            <Grip id="A" cx={X(cx)} cy={Y(q + top)} r={18} label={t('grip')} onNudge={(_, dy) => put({ A: (A < 0 ? -1 : 1) * clamp(top + dy * 0.5, 0.5, 3) })} axis="y"
+              value={{ now: A, min: -3, max: 3, text: `A = ${dec(A)}` }} />
           </>}
         </Plane>
       </div>

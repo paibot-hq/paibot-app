@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { area, tenths } from './mul-div-math';
 
@@ -9,30 +9,30 @@ import { area, tenths } from './mul-div-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '小数×小数を、面積のマスで見る', en: 'Decimal × decimal as squares in an area', zh: '用面积的小方格来看小数乘小数' },
   h: { ja: 'たて', en: 'Height', zh: '纵向' },
   w: { ja: '横', en: 'Width', zh: '横向' },
-  shorter: { ja: '1 m より短い辺をかけたので、面積はもう一方の長さの数より小さい', en: 'A side shorter than 1 m was multiplied, so the area is less than the other length\'s number', zh: '乘的是比 1 m 短的边，所以面积比另一条边的长度数小' },
+  shorter: { ja: '1 m より短い辺をかけたので、面積はもう一方の長さの数より小さい', en: 'A side shorter than 1 m was multiplied, so the number for the area is smaller than the number for the other side', zh: '乘的是比 1 m 短的边，所以面积比另一条边的长度数小' },
 };
 
-const U = 100, X0 = 4, Y0 = 4; // 1 m = 100 px (0.1 m = 10 px)
+// 1 m = 100 px (0.1 m = 10 px); room on the left and top for the 1 m marks, on the right and below for the side labels.
+const U = 100, X0 = 34, Y0 = 20, VW = X0 + 3 * U + 46, VH = Y0 + 2 * U + 20;
+// The side labels' halo, so that they stay readable over the grid lines.
+const HALO = { paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 4, strokeLinejoin: 'round' } as const;
 
 // −0.1, a slider in steps of 0.1 and +0.1 for one side (in tenths, lo..hi).
 function Side({ label, value, hi, onChange }: { label: string; value: number; hi: number; onChange: (v: number) => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 0.1 m 減らす`, en: `Decrease ${label} by 0.1 m`, zh: `将${label}减少 0.1 m` }[lang];
+  const more = { ja: `${label}を 0.1 m 増やす`, en: `Increase ${label} by 0.1 m`, zh: `将${label}增加 0.1 m` }[lang];
   return <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', alignItems: 'center', gap: '.4rem' }}>
-    <button type="button" className={f.button} aria-label={`${label} −0.1`} disabled={value <= 1} onClick={() => onChange(value - 1)}>−0.1</button>
+    <button type="button" className={f.button} aria-label={less} disabled={value <= 1} onClick={() => onChange(value - 1)}>−0.1</button>
     <label className={f.slider} style={{ minWidth: 0 }}>{label} <b>{tenths(value)} m</b>
       <input type="range" min={1} max={hi} step={1} value={value} aria-valuetext={`${tenths(value)} m`} onChange={event => onChange(Number(event.target.value))} />
     </label>
-    <button type="button" className={f.button} aria-label={`${label} +0.1`} disabled={value >= hi} onClick={() => onChange(value + 1)}>＋0.1</button>
+    <button type="button" className={f.button} aria-label={more} disabled={value >= hi} onClick={() => onChange(value + 1)}>+0.1</button>
   </div>;
 }
 
@@ -49,9 +49,9 @@ function AreaGrid() {
     ? { ja: `0.01 m² が ${N} こなので ${value} m²`, en: `${N} of 0.01 m², so ${value} m²`, zh: `${N} 个 0.01 m²，所以是 ${value} m²` }[lang]
     : { ja: `面積は ${value} m²`, en: `The area is ${value} m²`, zh: `面积是 ${value} m²` }[lang];
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
-        <svg viewBox={`0 0 ${3 * U + 2 * X0} ${2 * U + 2 * Y0}`} width="100%" style={{ maxWidth: 460 }} role="img" aria-label={`${a} m × ${b} m = ${trimmed} m²`}>
+        <svg viewBox={`0 0 ${VW} ${VH}`} width="100%" style={{ maxWidth: 480 }} role="img" aria-label={`${a} m × ${b} m = ${trimmed} m²`}>
           <rect x={X0} y={Y0} width={B * 10} height={A * 10} className={f.fSoft} style={{ fillOpacity: 0.4 }} />
           {Array.from({ length: 29 }, (_, i) => (i + 1) % 10 !== 0 && <line key={`v${i}`} x1={X0 + (i + 1) * 10} x2={X0 + (i + 1) * 10} y1={Y0} y2={Y0 + 2 * U} className={f.sLine} strokeWidth={0.6} />)}
           {Array.from({ length: 19 }, (_, i) => (i + 1) % 10 !== 0 && <line key={`h${i}`} x1={X0} x2={X0 + 3 * U} y1={Y0 + (i + 1) * 10} y2={Y0 + (i + 1) * 10} className={f.sLine} strokeWidth={0.6} />)}
@@ -59,6 +59,11 @@ function AreaGrid() {
           <line x1={X0} x2={X0 + 3 * U} y1={Y0 + U} y2={Y0 + U} className={f.sMuted} strokeWidth={1.8} />
           <rect x={X0} y={Y0} width={3 * U} height={2 * U} className={f.sMuted} strokeWidth={1.8} />
           <rect x={X0} y={Y0} width={B * 10} height={A * 10} className={f.sAccent} strokeWidth={2.5} />
+          <text x={X0} y={Y0 - 6} textAnchor="middle" className={f.tMuted}>0</text>
+          {[1, 2, 3].map(i => <text key={`x${i}`} x={X0 + i * U} y={Y0 - 6} textAnchor="middle" className={f.tMuted}>{i} m</text>)}
+          {[1, 2].map(i => <text key={`y${i}`} x={X0 - 5} y={Y0 + i * U + 4} textAnchor="end" className={f.tMuted}>{i} m</text>)}
+          <text x={X0 + B * 5} y={Y0 + A * 10 + 15} textAnchor="middle" className={f.tAccent} style={HALO}>{b} m</text>
+          <text x={X0 + B * 10 + 5} y={Y0 + A * 5 + 4} textAnchor="start" className={f.tAccent} style={HALO}>{a} m</text>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
@@ -71,9 +76,9 @@ function AreaGrid() {
       <Side label={t('w')} value={B} hi={30} onChange={setB} />
       <div className={f.row}>
         {[[5, 5], [12, 25]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={A === x && B === y}
-          onClick={() => { setA(x); setB(y); }}>{`${t('h')} ${tenths(x)}・${t('w')} ${tenths(y)}`}</button>)}
+          onClick={() => { setA(x); setB(y); }}>{`${t('h')} ${tenths(x)}${{ ja: '・', en: ', ', zh: '，' }[lang]}${t('w')} ${tenths(y)}`}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

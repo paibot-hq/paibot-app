@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { BASES, digitChar, digitsOf, maxValue, rebase, step, valueOf, weights } from './base-n-math';
@@ -11,12 +11,6 @@ import { BASES, digitChar, digitsOf, maxValue, rebase, step, valueOf, weights } 
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'n 集まると次の位へ（くり上がり）', en: 'Collect n, move to the next place (carrying)', zh: '满 n 进一位（进位）' },
@@ -63,14 +57,14 @@ function Counter() {
   const text = digits.map(digitChar).join('');
   const terms = digits.map((d, i) => `${digitChar(d)}${d >= 10 ? `(${d})` : ''}×${ws[i]}`).join(' + ');
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group" aria-label={t('base')}>
         {BASES.map(b => <button key={b} type="button" className={f.button} aria-pressed={n === b} onClick={() => setBase(b)}>{b}</button>)}
       </div>
       <div role="group" aria-label={`${text} (${n})`} style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 56px))', justifyContent: 'center', gap: 4 }}>
         {digits.map((d, i) => <div key={i} style={{ display: 'grid', gap: 4, justifyItems: 'stretch', textAlign: 'center' }}>
           <small style={{ color: 'var(--muted)', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{ws[i]}</small>
-          <button type="button" className={f.button} style={{ minWidth: 0, minHeight: 44, padding: 0 }} aria-label={placeLabel(lang, ws[i], true)} disabled={d >= n - 1} onClick={() => setDigit(i, d + 1)}>＋</button>
+          <button type="button" className={f.button} style={{ minWidth: 0, minHeight: 44, padding: 0 }} aria-label={placeLabel(lang, ws[i], true)} disabled={d >= n - 1} onClick={() => setDigit(i, d + 1)}>+</button>
           <div style={{ border: '1px solid var(--line)', borderRadius: 8, padding: '.35rem 0', fontSize: '1.6rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums',
             color: lit.includes(i) ? 'var(--accent)' : 'var(--text)', background: lit.includes(i) ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : undefined }}>{digitChar(d)}</div>
           <button type="button" className={f.button} style={{ minWidth: 0, minHeight: 44, padding: 0 }} aria-label={placeLabel(lang, ws[i], false)} disabled={d <= 0} onClick={() => setDigit(i, d - 1)}>−</button>
@@ -84,13 +78,13 @@ function Counter() {
         {note && <span className={f.warnLine}>{note}</span>}
       </p>
       <div className={f.row}>
-        <button type="button" className={f.button} disabled={v >= maxValue(n)} onClick={() => count(1)}>＋1</button>
+        <button type="button" className={f.button} disabled={v >= maxValue(n)} onClick={() => count(1)}>+1</button>
         <button type="button" className={f.button} disabled={v <= 0} onClick={() => count(-1)}>−1</button>
       </div>
       <div className={f.row}>
         {PRESETS.map(p => <button key={p.n} type="button" className={f.button} aria-pressed={n === p.n && v === p.v} onClick={() => load(p.n, p.v)}>{p.label[lang]}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

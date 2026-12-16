@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { clampSplit, distribute, type Form } from './rules-math';
 
@@ -10,17 +10,15 @@ import { clampSplit, distribute, type Form } from './rules-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -86,21 +84,23 @@ function ArraySplit() {
     { form: 'sub', rows: 5, cols: 12, split: 10, label: '(12 − 2) × 5' },
   ];
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={form === 'add'} onClick={() => setForm('add')}>{t('add')}</button>
         <button type="button" className={f.button} aria-pressed={form === 'sub'} onClick={() => setForm('sub')}>{t('sub')}</button>
       </div>
       <div className={`${f.svgWrap} ${f.scrub}`}>
-        <svg viewBox={`-4 0 ${W + 8} ${H}`} width="100%" style={{ maxWidth: 480 }} role="img" aria-label={`${l1} ${l2}`}
+        <svg viewBox={`-4 0 ${W + 8} ${H}`} width="100%" style={{ maxWidth: 480 }} role="group" aria-label={`${l1} ${l2}`}
           onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false }; }}
-          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+          onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+          onPointerLeave={() => { if (!drag.current?.on) drag.current = null; }}>
           <text x={ox + split * P / 2} y={10} textAnchor="middle" className={f.tAccent} style={{ fontSize: 12 }}>{split}</text>
           <text x={lineX + (cols - split) * P / 2} y={10} textAnchor="middle" className={form === 'add' ? f.tOk : f.tMuted} style={{ fontSize: 12 }}>{form === 'add' ? right : `−${right}`}</text>
           {dots}
           <line x1={lineX} x2={lineX} y1={TOPY - 4} y2={TOPY + rows * P} className={f.sText} strokeWidth={2.5} />
           <rect x={lineX - 22} y={TOPY - 6} width={44} height={rows * P + 8} fill="transparent" className={f.grip} tabIndex={0} role="slider"
-            aria-label={t('line')} aria-valuemin={1} aria-valuemax={cols - 1} aria-valuenow={split} onKeyDown={onKey} />
+            aria-label={t('line')} aria-valuemin={1} aria-valuemax={cols - 1} aria-valuenow={split}
+            aria-valuetext={form === 'add' ? `${split} + ${right}` : `${cols} − ${right}`} onKeyDown={onKey} />
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
@@ -118,7 +118,7 @@ function ArraySplit() {
         {presets.map(p => <button key={p.label} type="button" className={f.button} aria-pressed={form === p.form && rows === p.rows && cols === p.cols && split === p.split}
           onClick={() => { setForm(p.form); setRows(p.rows); setCols(p.cols); setSplit(p.split); }}>{p.label}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

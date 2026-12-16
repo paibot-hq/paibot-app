@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { mean, median, tenths, values } from './median-range-math';
 
@@ -9,13 +9,6 @@ import { mean, median, tenths, values } from './median-range-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '飛びぬけた値に、平均だけが引っぱられる', en: 'Only the mean is pulled by a value that stands out', zh: '只有平均数被突出的值拉走' },
@@ -74,11 +67,11 @@ function PullMean() {
 
   const mText = tenths(m);
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <p className={f.readout} aria-live="polite"><span className={f.big}>{readout(lang, mText, md)}</span></p>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${v.join(', ')} ${T.unit[lang]}: ${readout(lang, mText, md)}`}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group" aria-label={`${v.join(', ')} ${T.unit[lang]}: ${readout(lang, mText, md)}`}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           <line x1={X(0)} x2={X(30)} y1={base} y2={base} className={f.sText} strokeWidth={1.5} />
           {Array.from({ length: 31 }, (_, b) => <line key={b} x1={X(b)} x2={X(b)} y1={base - (b % 5 ? 3 : 6)} y2={base + (b % 5 ? 3 : 6)} className={b % 5 ? f.sLine : f.sMuted} />)}
           {[0, 5, 10, 15, 20, 25, 30].map(b => <text key={b} x={X(b)} y={base + 20} textAnchor="middle" className={f.tMuted}>{b}</text>)}
@@ -94,16 +87,16 @@ function PullMean() {
             return <g key={i}>
               <circle cx={X(b)} cy={cy} r={5} style={{ fill: 'var(--error)' }} />
               <circle cx={X(b)} cy={cy} r={22} fill="transparent" data-grip="" className={f.grip} style={{ cursor: 'ew-resize' }}
-                tabIndex={0} role="slider" aria-label={T.fifth[lang]} aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={fifth} onKeyDown={onKey} />
+                tabIndex={0} role="slider" aria-label={T.fifth[lang]} aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={fifth} aria-valuetext={`${fifth} ${T.unit[lang]}`} onKeyDown={onKey} />
             </g>;
           })}
         </svg>
       </div>
-      <label className={f.slider}>{T.fifth[lang]}{lang === 'en' ? ': ' : '：'}<b>{fifth} {T.unit[lang]}</b>
+      <label className={f.slider}>{T.fifth[lang]}{lang === 'ja' ? '：' : ': '}<b>{fifth} {T.unit[lang]}</b>
         <input type="range" min={MIN} max={MAX} step={1} value={fifth} onChange={e => setFifth(Number(e.target.value))} />
       </label>
       <p className={f.readout}>{T.drag[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

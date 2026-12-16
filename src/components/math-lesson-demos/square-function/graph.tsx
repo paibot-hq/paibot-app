@@ -10,8 +10,8 @@ import { C, Card, Choice, Clipped, Grip, Label, Plane, Stepper, curve, f, frame,
 
 const W = {
   title: { ja: 'a を動かして、放物線の開き方を見る', en: 'Move a and watch how wide the parabola opens', zh: '改变 a，观察抛物线的开口' },
-  fig: { ja: '放物線のグラフ', en: 'Graph of the parabola', zh: '抛物线的图像' },
-  a: { ja: '比例定数 a', en: 'Constant a', zh: '比例常数 a' },
+  fig: { ja: '放物線のグラフ', en: 'Graph of the parabola', zh: '抛物线的图象' },
+  a: { ja: '比例定数 a', en: 'Constant of proportionality a', zh: '比例系数 a' },
   up: { ja: '上に開く（y ≥ 0、原点で最小）', en: 'Opens upward (y ≥ 0, least at the origin)', zh: '开口向上（y ≥ 0，在原点取最小值）' },
   down: { ja: '下に開く（y ≤ 0、原点で最大）', en: 'Opens downward (y ≤ 0, greatest at the origin)', zh: '开口向下（y ≤ 0，在原点取最大值）' },
   at1: { ja: 'x = 1 のとき y = a = {v}', en: 'At x = 1, y = a = {v}', zh: 'x = 1 时 y = a = {v}' },
@@ -21,7 +21,7 @@ const W = {
   fall: { ja: '4.9（落下）', en: '4.9 (falling)', zh: '4.9（下落）' },
   keep: { ja: 'いまの形を残す', en: 'Keep this shape', zh: '保留当前形状' },
   clear: { ja: '消す', en: 'Clear', zh: '清除' },
-  kept: { ja: '点線：残した y = {v}', en: 'Dashed: the kept y = {v}', zh: '虚线：保留的 y = {v}' },
+  kept: { ja: '点線：残した y = {v}', en: 'Dashed: the kept y = {v}', zh: '虚线为保留的 y = {v}' },
   grip: { ja: '点 (1, a)（上下に動かすと a が変わる）', en: 'Point (1, a) (move it up or down to change a)', zh: '点 (1, a)（上下移动改变 a）' },
 } satisfies Record<string, T3>;
 const fill = (s: string, v: string) => s.replace('{v}', v);
@@ -58,8 +58,9 @@ function ASlider() {
           </Clipped>
           {[-1, 1].map(x => <circle key={x} cx={X(x)} cy={Y(a)} r={5.5} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />)}
           {in2 && [-2, 2].map(x => <circle key={x} cx={X(x)} cy={Y(4 * a)} r={4.5} style={{ fill: C.bg, stroke: C.blue }} strokeWidth={2} />)}
-          <Label x={X(1) + 10} y={Y(a) + (a > 0 ? 14 : -6)} weight={700}>(1, {dec(a, 1)})</Label>
-          <Grip id="a" cx={X(1)} cy={Y(a)} r={20} label={t('grip')} onNudge={(_, dy) => set(a + dy * 0.1)} />
+          <Label x={X(1) + 10} y={Y(a) + (a > 0 ? 14 : -6)} weight={700} px={X(1)} py={Y(a)}>(1, {dec(a, 1)})</Label>
+          <Grip id="a" cx={X(1)} cy={Y(a)} r={20} label={t('grip')} onNudge={(_, dy) => set(a + dy * 0.1)} axis="y"
+            value={{ now: a, min: -5, max: 5, text: `a = ${dec(a, 1)}` }} />
         </Plane>
       </div>
       <Stepper label={t('a')} valueText={dec(a, 1)} value={a} min={-5} max={5} step={0.1} onChange={setA} fix={(x, dir) => fixA(x, dir, a)} />

@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { MAX, MIN, judge, resizeX, resizeY, yName } from './injective-math';
 
@@ -10,13 +10,6 @@ import { MAX, MIN, judge, resizeX, resizeY, yName } from './injective-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '矢印で写像の単射・全射を確かめる', en: 'Injective and surjective maps as arrows', zh: '用箭头检验映射的单射、满射' },
@@ -43,7 +36,7 @@ const T = {
   inverse: { ja: '逆写像を見る', en: 'Show the inverse', zh: '看逆映射' },
   back: { ja: 'もとの f に戻す', en: 'Back to f', zh: '回到 f' },
   how: { ja: 'X の丸をタップして選び、Y の丸をタップすると、矢印の行き先が変わります。', en: 'Tap a circle in X to pick it, then a circle in Y to move its arrow.', zh: '先点按 X 中的圆选中，再点按 Y 中的圆，箭头的去向就会改变。' },
-  picked: (lang: Lang, x: number) => ({ ja: `${x} を選択中：行き先の Y をタップ`, en: `${x} picked: tap where in Y it goes`, zh: `已选中 ${x}：点按 Y 中的去向` })[lang],
+  picked: (lang: Lang, x: number) => ({ ja: `${x} を選択中：行き先の Y をタップ`, en: `${x} picked: tap where in Y it goes`, zh: `已选中 ${x}，点按 Y 中的去向` })[lang],
   sizeX: { ja: 'X の要素の数', en: 'Elements of X', zh: 'X 的元素个数' },
   sizeY: { ja: 'Y の要素の数', en: 'Elements of Y', zh: 'Y 的元素个数' },
   less: (lang: Lang, s: string) => ({ ja: `${s}を1減らす`, en: `Decrease ${s} by 1`, zh: `${s}减 1` })[lang],
@@ -65,7 +58,7 @@ function Arrows({ counts }: { counts: boolean }) {
   const rows = Math.max(n, ySize);
   const H = TOP + (rows - 1) * GAP + R + 20;
   const yAt = (i: number, count: number) => TOP + i * GAP + ((rows - count) * GAP) / 2;
-  const sep = lang === 'en' ? ': ' : '：';
+  const sep = lang === 'ja' ? '：' : ': ';
   const paren = (s: string) => (lang === 'en' ? ` (${s})` : `（${s}）`);
 
   const change = (next: number[], m = ySize) => { setMap(next); setYSize(m); setInverse(false); };
@@ -97,7 +90,7 @@ function Arrows({ counts }: { counts: boolean }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', fontWeight: counts ? 700 : undefined, fontSize: counts ? '1.05em' : undefined }}>
       <span style={{ minWidth: '7.5em' }}>{label} <b>{value}</b></span>
       <button type="button" className={f.button} aria-label={T.less(lang, label)} disabled={value <= MIN} onClick={() => set(value - 1)}>−</button>
-      <button type="button" className={f.button} aria-label={T.more(lang, label)} disabled={value >= MAX} onClick={() => set(value + 1)}>＋</button>
+      <button type="button" className={f.button} aria-label={T.more(lang, label)} disabled={value >= MAX} onClick={() => set(value + 1)}>{lang === 'ja' ? '＋' : '+'}</button>
     </div>
   );
   const sizes = <div className={f.row} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '.4rem' }}>
@@ -106,10 +99,10 @@ function Arrows({ counts }: { counts: boolean }) {
   </div>;
 
   return (
-    <Card lang={lang} title={counts ? T.countsTitle[lang] : T.title[lang]}>
+    <DemoCard title={counts ? T.countsTitle[lang] : T.title[lang]}>
       {counts && sizes}
       <div className={f.svgWrap}>
-        <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img" aria-label={`f: ${map.map((t, i) => `${i + 1} → ${yName(t)}`).join(', ')}`}>
+        <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="group" aria-label={`f: ${map.map((t, i) => `${i + 1} → ${yName(t)}`).join(', ')}`}>
           <text x={CX} y={18} textAnchor="middle" className={f.tText} fontWeight={700}>X</text>
           <text x={CY} y={18} textAnchor="middle" className={f.tText} fontWeight={700}>Y</text>
           <text x={(CX + CY) / 2} y={18} textAnchor="middle" className={f.tMuted}>{showInverse ? 'f⁻¹' : 'f'}</text>
@@ -155,7 +148,7 @@ function Arrows({ counts }: { counts: boolean }) {
         </tbody>
       </table>}
       {!counts && sizes}
-    </Card>
+    </DemoCard>
   );
 }
 

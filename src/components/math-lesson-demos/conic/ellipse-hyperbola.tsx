@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { dec, fixed, vec } from '../linear-function/kit/format';
+import { dec, eqText, fixed, vec } from '../linear-function/kit/format';
 import { C, Card, Choice, Clipped, Grip, Label, Plane, Stepper, f, frame, lineAcross, useDrag, useLoc, type T3 } from '../linear-function/kit/plane';
 import { LIM, atAngle, bOf, dists, nearest, type Kind } from './ellipse-hyperbola-math';
 
@@ -20,7 +20,7 @@ const W = {
   needLess: { ja: '楕円では c < a', en: 'For an ellipse, c < a', zh: '椭圆中 c < a' },
   needMore: { ja: '双曲線では c > a', en: 'For a hyperbola, c > a', zh: '双曲线中 c > a' },
   isCircle: { ja: 'c = 0 では円', en: 'With c = 0 it is a circle', zh: 'c = 0 时是圆' },
-  center: { ja: 'F = F′（中心）', en: 'F = F′ (centre)', zh: 'F = F′（中心）' },
+  center: { ja: 'F = F′（中心）', en: 'F = F′ (center)', zh: 'F = F′（中心）' },
   sum: { ja: '和', en: 'sum', zh: '和' },
   grip: { ja: '点 P（曲線にそってドラッグ、矢印キーでも動かす）', en: 'Point P (drag it along the curve, or use the arrow keys)', zh: '点 P（沿曲线拖动，或用方向键移动）' },
 } satisfies Record<string, T3>;
@@ -107,8 +107,8 @@ function Foci() {
           </>}
           {inside && <>
             <circle cx={X(P[0])} cy={Y(P[1])} r={9} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
-            <Label x={X(P[0]) + 12} y={Y(P[1]) - 12} weight={700}>P</Label>
-            <Grip id="P" cx={X(P[0])} cy={Y(P[1])} label={t('grip')} onNudge={nudge} />
+            <Label x={X(P[0]) + 12} y={Y(P[1]) - 12} weight={700} px={X(P[0])} py={Y(P[1])}>P</Label>
+            <Grip id="P" cx={X(P[0])} cy={Y(P[1])} label={t('grip')} onNudge={nudge} value={{ now: P[0], min: -LIM, max: LIM, text: `P${vec(P)}` }} />
           </>}
         </Plane>
       </div>
@@ -119,7 +119,7 @@ function Foci() {
         options={[{ key: 0, label: `${t('ellipse')} x²/9 + y²/5 = 1` }, { key: 1, label: t('circle') }, { key: 2, label: `${t('hyperbola')} x²/4 − y²/5 = 1` }]} />
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>x²/{sq(a)} {ell ? '+' : '−'} y²/{sq(b)} = 1</span>
-        <span className={f.line}>a = {dec(a)}, b = {ell ? '√(a² − c²)' : '√(c² − a²)'} {Number.isInteger(Math.round(b * 1e6) / 1e6) ? '=' : '≈'} {dec(b)}, c = {dec(c)}</span>
+        <span className={f.line}>a = {dec(a)}, b = {ell ? '√(a² − c²)' : '√(c² − a²)'} {eqText(b, 2, '≈')}, c = {dec(c)}</span>
         <span className={f.line}>{ell ? `c² = a² − b²: ${sq(c)} = ${sq(a)} − ${sq(b)}` : `c² = a² + b²: ${sq(c)} = ${sq(a)} + ${sq(b)}`}</span>
         {c === 0
           ? <span className={f.big}>PF = PF′ = a = {fixed(pf, 2)}, {t('sum')} 2a = {dec(2 * a)}</span>

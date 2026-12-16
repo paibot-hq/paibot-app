@@ -31,10 +31,10 @@ const TEXT = {
   zh: {
     title: '改变 BC 的长度，看能得到几个三角形', bc: 'BC 的长度', toIncluded: '改成夹角', toSsa: '恢复为不是夹角的角',
     figure: (bc: string) => `CA = 8、∠A = 30°、BC = ${bc} 的三角形`,
-    none: '圆碰不到射线：不能构成三角形', right: '交点有 1 个：三角形有 1 个（∠B 是直角）',
-    two: (n: string, m: string) => `交点有 2 个：AB ≈ ${n} 和 ${m}`, twoMore: 'CA、BC、∠A 都相同，三角形却有两种 → 不能说全等',
-    one: '射线上的交点有 1 个：三角形有 1 个', atA: '另一个交点与 A 重合，构不成三角形。', behind: '另一个交点在 A 的左下方，不在射线上。',
-    included: '两组边和它们的夹角：确定为一个',
+    none: '圆碰不到射线: 不能构成三角形', right: '交点有 1 个: 三角形有 1 个（∠B 是直角）',
+    two: (n: string, m: string) => `交点有 2 个: AB ≈ ${n} 和 ${m}`, twoMore: 'CA、BC、∠A 都相同，三角形却有两种 → 不能说全等',
+    one: '射线上的交点有 1 个: 三角形有 1 个', atA: '另一个交点与 A 重合，构不成三角形。', behind: '另一个交点在 A 的左下方，不在射线上。',
+    included: '两组边和它们的夹角: 确定为一个',
   },
 } as const;
 
@@ -72,6 +72,11 @@ function useScrub(W: number, scrub: (dx: number, start: boolean) => void) {
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -110,7 +115,7 @@ function Ssa() {
     status = t.included;
     ok = true;
   } else {
-    const marks: { p: [number, number]; name: string; near?: boolean }[] = [];
+    const marks: { p: [number, number]; name: string }[] = [];
     let tris = null;
     if (s.kind === 'two') {
       const B = onRay(s.far, DEG), B2 = onRay(s.near, DEG);
@@ -118,7 +123,7 @@ function Ssa() {
         <polygon points={pts(A, B, C)} style={{ fill: 'var(--accent)', fillOpacity: 0.18, stroke: 'var(--accent)', strokeWidth: 2 }} />
         <polygon points={pts(A, B2, C)} style={{ fill: 'var(--success)', fillOpacity: 0.22, stroke: 'var(--success)', strokeWidth: 2 }} />
       </>;
-      marks.push({ p: B, name: 'B' }, { p: B2, name: 'B′', near: s.near < 1 });
+      marks.push({ p: B, name: 'B' }, { p: B2, name: 'B′' });
       status = t.two(s.near.toFixed(1), s.far.toFixed(1));
       extra = t.twoMore;
     } else if (s.kind === 'right' || s.kind === 'one') {
@@ -135,9 +140,11 @@ function Ssa() {
       {tris}
       <path d={`M${X(0) + 26} ${Y(0)}A26 26 0 0 0 ${X(0) + 26 * Math.cos(DEG * Math.PI / 180)} ${Y(0) - 26 * Math.sin(DEG * Math.PI / 180)}`} className={f.sAccent} strokeWidth={2} />
       <text x={X(0) + 32} y={Y(0) - 5} className={f.tAccent}>30°</text>
-      {marks.map(({ p, name, near }) => <g key={name}>
+      {/* Labels above the ray, up and to the left of the point: clear of A's label (below left) and of the 30° (below the
+          ray), even when B′ is within 30px of A (BC = 7 or 7.5). */}
+      {marks.map(({ p, name }) => <g key={name}>
         <circle cx={X(p[0])} cy={Y(p[1])} r={4} className={f.fText} />
-        <text x={X(p[0]) + (near ? 14 : -4)} y={Y(p[1]) + (near ? 16 : -10)} textAnchor={near ? 'start' : 'end'} className={f.tText}>{name}</text>
+        <text x={X(p[0]) - 4} y={Y(p[1]) - 10} textAnchor="end" className={f.tText}>{name}</text>
       </g>)}
     </>;
   }

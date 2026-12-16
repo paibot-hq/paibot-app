@@ -36,3 +36,13 @@ export function backward(mode: Mode, a: number, b: number): [number, '−' | '+'
   if (mode === 'subFrom') return [a, '−', b];
   return [b, '÷', a];
 }
+
+// One press of a − or + button for a or b (d = −1 or 1): by 1, or by 5 while the button is held (`big`); in × mode a keeps
+// □ (b follows as a × □) and b moves by a. null when the result cannot be shown.
+export function stepAB(mode: Mode, a: number, b: number, key: 'a' | 'b', d: number, big: boolean): { a: number; b: number } | null {
+  const n = big && mode !== 'mul' ? 5 : 1;
+  let na = a, nb = b;
+  if (mode === 'mul') { if (key === 'a') { na = a + d; nb = na * box(mode, a, b); } else nb = b + d * a; }
+  else if (key === 'a') na = a + d * n; else nb = b + d * n;
+  return valid(mode, na, nb) ? { a: na, b: nb } : null;
+}

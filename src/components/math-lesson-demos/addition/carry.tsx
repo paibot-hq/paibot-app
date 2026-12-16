@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { makeTen, placesAfter, takeFromTen } from './carry-math';
 
@@ -10,17 +10,15 @@ import { makeTen, placesAfter, takeFromTen } from './carry-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -30,8 +28,8 @@ const T = {
   sub: { ja: 'ひき算', en: 'Subtraction', zh: '减法' },
   a: { ja: 'たされる数（赤）', en: 'First number (red)', zh: '第一个加数（红）' },
   b: { ja: 'たす数（青）', en: 'Number added (blue)', zh: '第二个加数（蓝）' },
-  c: { ja: '一の位（青）', en: 'Ones (blue)', zh: '个位（蓝）' },
-  d: { ja: 'ひく数', en: 'Number subtracted', zh: '减数' },
+  c: { ja: 'ひかれる数', en: 'Number you subtract from', zh: '被减数' },
+  d: { ja: 'ひく数', en: 'Number being subtracted', zh: '减数' },
   make: { ja: '10 をつくる', en: 'Make 10', zh: '凑成 10' },
   take: { ja: '10 からひく', en: 'Take from 10', zh: '从 10 里减' },
   exact: { ja: 'ちょうど 10（十の位が 1、一の位が 0）', en: 'Exactly 10 (1 in the tens place, 0 in the ones place)', zh: '正好 10（十位是 1，个位是 0）' },
@@ -80,7 +78,7 @@ function TenFrame() {
     if (pm === 'add') { setA(x); setB(y); } else { setC(x - 10); setD(y); }
   };
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={mode === 'add'} onClick={() => set(() => setMode('add'))}>{t('add')}</button>
         <button type="button" className={f.button} aria-pressed={mode === 'sub'} onClick={() => set(() => setMode('sub'))}>{t('sub')}</button>
@@ -124,7 +122,7 @@ function TenFrame() {
           <button key={label} type="button" className={f.button} aria-pressed={mode === pm && (pm === 'add' ? a === x && b === y : c === x - 10 && d === y)}
             onClick={() => preset(pm, x, y)}>{label}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

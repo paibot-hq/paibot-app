@@ -10,22 +10,25 @@ import { N_MAX, SERIES, partialSums, ticks } from './series-math';
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
 
+// A whole number as subscript digits (10 → "₁₀"), for S₁₀ in the spoken text.
+const sub = (n: number) => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
+
 const T = {
   ja: {
     title: '部分和 Sₙ の行き先を比べる',
-    aria: (s: string, n: number, v: string) => `${s} の部分和 S₁〜S${n} の点のグラフ。S_N = ${v}`,
+    aria: (s: string, n: number, v: string) => `${s} の部分和 S₁〜S${sub(n)} の点のグラフ。S${sub(n)} = ${v}`,
     terms: '項の数 N', term: '第 N 項', sum: '和', diff: '和との差', none: '和はない（発散）', from1: '（k = 1 から）',
     hint: '図を横になぞっても N を変えられます。',
   },
   en: {
     title: 'Compare where the partial sums Sₙ are heading',
-    aria: (s: string, n: number, v: string) => `Dots of the partial sums S₁ to S${n} of ${s}. S_N = ${v}`,
+    aria: (s: string, n: number, v: string) => `Dots of the partial sums S₁ to S${sub(n)} of ${s}. S${sub(n)} = ${v}`,
     terms: 'Number of terms N', term: 'Term N', sum: 'Sum', diff: 'Difference from the sum', none: 'No sum (diverges)', from1: ' (from k = 1)',
     hint: 'You can also slide sideways across the figure to change N.',
   },
   zh: {
     title: '比较部分和 Sₙ 的去向',
-    aria: (s: string, n: number, v: string) => `${s} 的部分和 S₁～S${n} 的点图。S_N = ${v}`,
+    aria: (s: string, n: number, v: string) => `${s} 的部分和 S₁～S${sub(n)} 的点图。S${sub(n)} = ${v}`,
     terms: '项数 N', term: '第 N 项', sum: '和', diff: '与和的差', none: '没有和（发散）', from1: '（从 k = 1 起）',
     hint: '在图上横向滑动也能改变 N。',
   },
@@ -61,12 +64,14 @@ function PartialSums() {
     setN(clamp(d.n0 + Math.round((event.clientX - d.x) / 4), 1, N_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, n0: n }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(series.label, n, fmt(sN, 6))}>
           {yTicks.map(v => <g key={v}>
             <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={v === 0 ? f.sMuted : f.sLine} />

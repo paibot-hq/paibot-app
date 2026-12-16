@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { congruent, divmod } from './congruence-math';
@@ -11,17 +11,15 @@ import { congruent, divmod } from './congruence-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -51,12 +49,13 @@ function Clock() {
     return [C + rad * Math.sin(th), C - rad * Math.cos(th)];
   };
   const [mx, my] = at(r, R);
-  const list = congruent(a, m, LO, HI);
+  const { list, before, after } = congruent(a, m, LO, HI);
+  const sep = lang === 'en' ? ', ' : '、';
   const eq = lang === 'en' ? `${a} = ${m} × ${q} + ${r} (0 ≤ ${r} < ${m})` : `${a} = ${m} × ${q} + ${r}（0 ≤ ${r} < ${m}）`;
-  const listHead = { ja: `${m} で割った余りが ${r} の数（${LO}〜${HI}）：`, en: `Numbers with remainder ${r} when divided by ${m} (${LO} to ${HI}): `, zh: `除以 ${m} 余 ${r} 的数（${LO}～${HI}）：` }[lang];
+  const listHead = { ja: `${m} で割った余りが ${r} の数（${LO}〜${HI}）：`, en: `Numbers with remainder ${r} when divided by ${m} (${LO} to ${HI}): `, zh: `除以 ${m} 余 ${r} 的数（${LO}～${HI}）: ` }[lang];
   const lap = laps(lang, a, m);
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox="0 0 320 320" width="100%" style={{ maxWidth: 300 }} role="img" aria-label={`${eq}. ${lap}`}>
           <circle cx={C} cy={C} r={R} fill="none" className={f.sLine} strokeWidth={2} />
@@ -64,23 +63,23 @@ function Clock() {
             const [x, y] = at(k, R), [tx, ty] = at(k, R + 18);
             return <g key={k}>
               <circle cx={x} cy={y} r={4} className={k === r ? f.fAccent : f.fMuted} />
-              <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" fontSize={14} className={k === r ? f.tAccent : f.tText}
-                fontWeight={k === r ? 700 : 400}>{k}</text>
+              <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" className={k === r ? f.tAccent : f.tText}
+                style={{ fontSize: 14, fontWeight: k === r ? 700 : 400 }}>{k}</text>
             </g>;
           })}
           <circle cx={0} cy={0} r={13} fill="none" className={f.sAccent} strokeWidth={3}
             style={{ transform: `translate(${mx}px, ${my}px)`, transition: reduced ? undefined : 'transform .3s ease' }} />
-          <text x={C} y={C - 6} textAnchor="middle" className={f.tAccent} fontSize={22} fontWeight={700}>a = {a}</text>
-          <text x={C} y={C + 18} textAnchor="middle" className={f.tMuted} fontSize={13}>mod {m}</text>
+          <text x={C} y={C - 6} textAnchor="middle" className={f.tAccent} style={{ fontSize: 22, fontWeight: 700 }}>a = {a}</text>
+          <text x={C} y={C + 18} textAnchor="middle" className={f.tMuted} style={{ fontSize: 13 }}>mod {m}</text>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>{lap}</span>
         <span className={f.big}>{eq}</span>
         <span className={f.line}><MathText text={`$${a}\\equiv ${r}\\pmod{${m}}$`} /></span>
-        <span className={f.line}>{listHead}{list.map((x, i) => <span key={x}>{i > 0 && (lang === 'en' ? ', ' : '、')}{x === a ? <b style={{ color: 'var(--accent)' }}>{x}</b> : x}</span>)}</span>
+        <span className={f.line}>{listHead}{before && `…${sep}`}{list.map((x, i) => <span key={x}>{i > 0 && sep}{x === a ? <b style={{ color: 'var(--accent)' }}>{x}</b> : x}</span>)}{after && `${sep}…`}</span>
       </p>
-      <label className={f.slider}>{t('a')}{lang === 'en' ? ': ' : '：'}<b>{a}</b>
+      <label className={f.slider}>{t('a')}{lang === 'ja' ? '：' : ': '}<b>{a}</b>
         <input type="range" min={LO} max={HI} step={1} value={a} onChange={event => setA(Number(event.target.value))} />
       </label>
       <Pm label={t('a')} text={String(a)} canDec={a > LO} canInc={a < HI} onDec={() => setA(a - 1)} onInc={() => setA(a + 1)} />
@@ -89,7 +88,7 @@ function Clock() {
         {[[12, 15], [7, 9]].map(([pm, pa]) => <button key={pm} type="button" className={f.button} aria-pressed={m === pm && a === pa}
           onClick={() => { setM(pm); setA(pa); }}>m = {pm}, a = {pa}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

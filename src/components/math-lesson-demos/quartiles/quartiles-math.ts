@@ -29,3 +29,11 @@ export function freeSpot(values: readonly number[]) {
 
 // "16", "10.5".
 export const num = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+// The point whose centre is nearest to (x, y), if one is within `reach` (the grips overlap, so the one under the finger is
+// not simply the one drawn last).
+export function nearest(points: readonly { id: number; x: number; y: number }[], x: number, y: number, reach: number) {
+  let best: number | null = null, bestD = reach;
+  for (const p of points) { const d = Math.hypot(p.x - x, p.y - y); if (d <= bestD) { bestD = d; best = p.id; } }
+  return best;
+}

@@ -44,7 +44,7 @@ export const total = (start: number, end: number) => end - start;
 const T = {
   ja: { min: (n: number) => `${n}分`, hour: (n: number) => `${n}時間`, hm: (h: number, m: number) => (m ? `${h}時間${m}分` : `${h}時間`), plus: ' ＋ ', eq: ' ＝ ' },
   en: { min: (n: number) => `${n} min`, hour: (n: number) => `${n} ${n === 1 ? 'hour' : 'hours'}`, hm: (h: number, m: number) => `${h} ${h === 1 ? 'hour' : 'hours'}${m ? ` ${m} min` : ''}`, plus: ' + ', eq: ' = ' },
-  zh: { min: (n: number) => `${n}分`, hour: (n: number) => `${n}小时`, hm: (h: number, m: number) => (m ? `${h}小时${m}分` : `${h}小时`), plus: ' ＋ ', eq: ' ＝ ' },
+  zh: { min: (n: number) => `${n}分`, hour: (n: number) => `${n}小时`, hm: (h: number, m: number) => (m ? `${h}小时${m}分` : `${h}小时`), plus: ' + ', eq: ' = ' },
 };
 export const lengthText = (lang: Lang, minutes: number) => (minutes % 60 === 0 ? T[lang].hour(minutes / 60) : minutes > 60 ? T[lang].hm(Math.floor(minutes / 60), minutes % 60) : T[lang].min(minutes));
 // "10分 ＋ 25分 ＝ 35分", "10分 ＋ 55分 ＝ 65分 ＝ 1時間5分", "25分 ＋ 2時間 ＝ 2時間25分", or "35分" alone.

@@ -7,7 +7,8 @@ import { H, LINE_A, MAX_SLIDE, MAX_SLIDE_TURNING, RULER2, STATIONS, STEP, UP, W,
 // shapes/parallel-drawing's demo. slide (step 2): line a, triangle ruler 2 (grey) held as a rail perpendicular to it, and
 // triangle ruler 1 (blue) sliding along the rail without turning; "Draw a line" leaves a line along ruler 1's long leg, and
 // the widths between neighbouring lines, measured at two places, come out the same. "What if it turns?" makes ruler 1 turn
-// 3° every 10px it slides: its lines are then not parallel (the two widths differ).
+// 3° every 10px it slides (about the end of its short leg, which stays on the rail): its lines are then not parallel (the
+// two widths differ).
 
 type Lang = 'ja' | 'en' | 'zh';
 const T = {
@@ -17,7 +18,7 @@ const T = {
     slid: (cm: string) => `1枚目を直線アから ${cm} cm すべらせました`,
     turned: (deg: number) => `（${deg}° 回ってしまっています）`,
     narrow: '線の間がせまいので、もう少しはなしてひいてください。',
-    notParallel: '向きが変わったので平行ではありません。',
+    compare: '2か所で測ったはばを比べてみましょう。',
     parallel: 'どこで測っても、はばは同じです。だから平行です。',
     hint: '1枚目（青）をドラッグするか「上へ」「下へ」でずらして、「線をひく」を押します。',
     needSlide: 'もう少し上へすべらせてから、線をひきます。',
@@ -30,7 +31,7 @@ const T = {
     slid: (cm: string) => `Ruler 1 has slid ${cm} cm from line a`,
     turned: (deg: number) => ` (it has turned ${deg}°)`,
     narrow: 'The lines are too close together. Draw them a little farther apart.',
-    notParallel: 'The direction changed, so the lines are not parallel.',
+    compare: 'Compare the widths measured at the 2 places.',
     parallel: 'The width is the same wherever you measure it. So the lines are parallel.',
     hint: 'Drag ruler 1 (blue), or use Up and Down, then press Draw a line.',
     needSlide: 'Slide it up a little more before you draw a line.',
@@ -43,7 +44,7 @@ const T = {
     slid: (cm: string) => `第一把从直线 a 滑动了 ${cm} cm`,
     turned: (deg: number) => `（已经转了 ${deg}°）`,
     narrow: '线和线之间太近了，请再隔开一点画。',
-    notParallel: '方向变了，所以不平行。',
+    compare: '比较一下在两个地方量出的宽度。',
     parallel: '在哪里量，宽度都一样。所以是平行的。',
     hint: '拖动第一把（蓝色），或者用“向上”“向下”移动，再按“画线”。',
     needSlide: '再往上滑一点，然后画线。',
@@ -112,8 +113,9 @@ function Slide() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(lines.length)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(lines.length)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <g aria-hidden="true">
           {lineA && <line x1={lineA[0][0]} y1={lineA[0][1]} x2={lineA[1][0]} y2={lineA[1][1]} className={f.sText} strokeWidth={2.5} />}
           {lineA && <text x={lineA[1][0] - 8} y={lineA[1][1] + 16} textAnchor="end" className={f.tText} style={{ ...halo, fontWeight: 700 }}>{t.a}</text>}
           {lines.map((line, i) => {
@@ -122,10 +124,12 @@ function Slide() {
           })}
           <polygon points={`${xy(RULER2.corner)} ${xy(RULER2.long)} ${xy(RULER2.short)}`} style={{ fill: 'var(--muted)', fillOpacity: 0.22, stroke: 'var(--muted)', strokeWidth: 1.5, strokeLinejoin: 'round' }} />
           <text x={(RULER2.corner[0] + RULER2.long[0] + RULER2.short[0]) / 3} y={(RULER2.corner[1] + RULER2.long[1] + RULER2.short[1]) / 3 + 4} textAnchor="middle" className={f.tMuted}>2</text>
+          </g>
           <polygon points={`${xy(r1.corner)} ${xy(r1.long)} ${xy(r1.short)}`} data-ruler="" className={f.grip} tabIndex={0} role="slider"
             aria-label={t.ruler} aria-valuemin={0} aria-valuemax={max} aria-valuenow={slide} aria-valuetext={`${cmText(slide)} cm`} onKeyDown={onKey}
             style={{ fill: 'var(--accent)', fillOpacity: 0.28, stroke: 'var(--accent)', strokeWidth: 2, strokeLinejoin: 'round' }} />
-          <text x={(r1.corner[0] + r1.long[0] + r1.short[0]) / 3} y={(r1.corner[1] + r1.long[1] + r1.short[1]) / 3 + 4} textAnchor="middle" className={f.tAccent} pointerEvents="none">1</text>
+          <text x={(r1.corner[0] + r1.long[0] + r1.short[0]) / 3} y={(r1.corner[1] + r1.long[1] + r1.short[1]) / 3 + 4} textAnchor="middle" className={f.tAccent} pointerEvents="none" aria-hidden="true">1</text>
+          <g aria-hidden="true">
           {all.map((g, i) => STATIONS.map((x, k) => {
             if (!g.labelled) return null;
             const p = pointAt(x, g.fromAt[k]), q = pointAt(x, g.fromAt[k] + g.widths[k]);
@@ -136,11 +140,13 @@ function Slide() {
                 style={{ ...halo, fontSize: 12 }}>{cmText(g.widths[k])} cm</text>
             </g>;
           }))}
+          </g>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}><b>{t.slid(cmText(slide))}{turning ? t.turned(turn) : ''}</b></span>
-        {crooked && <span className={f.warnLine} style={{ fontWeight: 700 }}>{t.notParallel}</span>}
+        {/* The widths (red when they differ) show it; the sentence that says why is the quick check's answer. */}
+        {crooked && <span className={f.line}>{t.compare}</span>}
         {narrow && <span className={f.warnLine}>{t.narrow}</span>}
         {fine && !crooked && <span className={f.line} style={{ color: 'var(--success)', fontWeight: 700 }}>{t.parallel}</span>}
         {!canDraw && <span className={f.line}>{t.needSlide}</span>}

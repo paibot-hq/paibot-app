@@ -12,9 +12,9 @@ const W = {
   title: { ja: '2点を動かして、変化の割合を求める', en: 'Move two points and find the rate of change', zh: '移动两点，求变化率' },
   fig: { ja: '放物線と2点 P、Q を通る直線', en: 'The parabola and the line through P and Q', zh: '抛物线和经过 P、Q 两点的直线' },
   fn: { ja: '関数', en: 'Function', zh: '函数' },
-  dx: { ja: 'x の増加量', en: 'Change in x:', zh: 'x 的增加量：' },
-  dy: { ja: 'y の増加量', en: 'Change in y:', zh: 'y 的增加量：' },
-  rate: { ja: '変化の割合', en: 'Rate of change:', zh: '变化率：' },
+  dx: { ja: 'x の増加量', en: 'Change in x:', zh: 'x 的增加量' },
+  dy: { ja: 'y の増加量', en: 'Change in y:', zh: 'y 的增加量' },
+  rate: { ja: '変化の割合', en: 'Rate of change:', zh: '变化率' },
   same: { ja: '2 点が重なると x の増加量が 0 になり、変化の割合は求められない', en: 'When the two points coincide the change in x is 0, so there is no rate of change', zh: '两点重合时 x 的增加量为 0，无法求变化率' },
   flat: { ja: 'p + q = 0 なので、直線は水平です', en: 'p + q = 0, so the line is horizontal', zh: 'p + q = 0，所以直线是水平的' },
   check: { ja: '近道で確かめる', en: 'Check with the shortcut', zh: '用捷径验证' },
@@ -63,11 +63,13 @@ function Secant() {
             const v = x as number;
             return <g key={name as string}>
               <circle cx={X(v)} cy={Y(fx(v))} r={6} style={{ fill: name === 'P' ? C.text : C.orange, stroke: C.bg }} strokeWidth={2} />
-              <Label x={X(v) + (name === 'P' ? -10 : 10)} y={Y(fx(v)) - 8} anchor={name === 'P' ? 'end' : 'start'} weight={700}>{name as string}</Label>
+              <Label x={X(v) + (name === 'P' ? -10 : 10)} y={Y(fx(v)) - 8} anchor={name === 'P' ? 'end' : 'start'} weight={700} px={X(v)} py={Y(fx(v))}>{name as string}</Label>
             </g>;
           })}
-          <Grip id="P" cx={X(p)} cy={Y(fx(p))} r={18} label={fill(t('grip'), { v: 'P' })} onNudge={d => change([sn(p + d * 0.5), q])} />
-          <Grip id="Q" cx={X(q)} cy={Y(fx(q))} r={18} label={fill(t('grip'), { v: 'Q' })} onNudge={d => change([p, sn(q + d * 0.5)])} />
+          <Grip id="P" cx={X(p)} cy={Y(fx(p))} r={18} label={fill(t('grip'), { v: 'P' })} onNudge={d => change([sn(p + d * 0.5), q])} axis="x"
+            value={{ now: p, min: -3, max: 3, text: `p = ${dec(p)}` }} />
+          <Grip id="Q" cx={X(q)} cy={Y(fx(q))} r={18} label={fill(t('grip'), { v: 'Q' })} onNudge={d => change([p, sn(q + d * 0.5)])} axis="x"
+            value={{ now: q, min: -3, max: 3, text: `q = ${dec(q)}` }} />
         </Plane>
       </div>
       <Choice label={t('fn')} value={fi} onChange={i => { setFi(i); setShown(false); }} options={FNS.map((fn, i) => ({ key: i, label: fn.text }))} />

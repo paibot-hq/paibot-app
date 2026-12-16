@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { START, U_MAX, abRange, regions, setCount, uMin, type Counts } from './venn-math';
 
@@ -9,13 +9,6 @@ import { START, U_MAX, abRange, regions, setCount, uMin, type Counts } from './v
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'ベン図の4つの部分の人数', en: 'The counts in the four regions of a Venn diagram', zh: '韦恩图 4 个部分的人数' },
@@ -40,12 +33,12 @@ function VennCounts() {
   const [c, setC] = useState<Counts>(START);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(320);
   const r = regions(c), range = abRange(c), union = c.a + c.b - c.ab;
-  const w = Math.min(360, Math.max(280, width)), h = 190;
+  const w = Math.min(360, Math.max(280, width)), h = 204;
   const R = 62, cy = 92, ca = w / 2 - 38, cb = w / 2 + 38;
   const note = c.ab === 0 ? T.empty[lang] : null;
   const contain = c.a >= 1 && c.b >= 1 && r.onlyA === 0 && r.onlyB === 0 ? T.equal[lang]
     : c.a >= 1 && c.b >= 1 && r.onlyA === 0 ? T.aInB[lang] : c.a >= 1 && c.b >= 1 && r.onlyB === 0 ? T.bInA[lang] : null;
-  const colon = lang === 'en' ? ': ' : '：';
+  const colon = lang === 'ja' ? '：' : ': ';
   const big = { fontSize: 24, fontWeight: 700 } as const;
 
   const slider = (key: keyof Counts, label: string, min: number, max: number) => (
@@ -57,7 +50,7 @@ function VennCounts() {
   const summary = `n(A∪B) = ${union}`;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
           aria-label={`${T.onlyA[lang]} ${r.onlyA}, ${T.both[lang]} ${r.both}, ${T.onlyB[lang]} ${r.onlyB}, ${T.neither[lang]} ${r.neither}`}>
@@ -72,8 +65,11 @@ function VennCounts() {
           <text x={ca - 32} y={cy + 9} textAnchor="middle" className={f.tText} style={big}>{r.onlyA}</text>
           <text x={w / 2} y={cy + 9} textAnchor="middle" className={f.tText} style={big}>{r.both}</text>
           <text x={cb + 32} y={cy + 9} textAnchor="middle" className={f.tText} style={big}>{r.onlyB}</text>
-          <text x={w - 18} y={h - 16} textAnchor="end" className={f.tText} style={big}>{r.neither}</text>
-          <text x={w - 18} y={h - 44} textAnchor="end" className={f.tMuted}>{T.neither[lang]}</text>
+          {/* "neither" in the bottom left corner of U, below both circles (they end at y = cy + R = 154) */}
+          <text x={14} y={h - 16}>
+            <tspan className={f.tMuted}>{T.neither[lang]}</tspan>
+            <tspan dx={8} className={f.tText} style={big}>{r.neither}</tspan>
+          </text>
         </svg>
       </div>
       <p className={f.readout}>{T.area[lang]}</p>
@@ -84,7 +80,7 @@ function VennCounts() {
         <span className={f.line}>{r.onlyA} + {r.both} + {r.onlyB} + {r.neither} = n(U) = {c.u}</span>
         {(note || contain) && <span className={f.line} style={{ color: 'var(--accent)', fontWeight: 700 }}>{[note, contain].filter(Boolean).join(lang === 'en' ? '; ' : '。')}</span>}
       </div>
-      <div style={{ display: 'grid', gap: '.3rem' }} aria-label={summary}>
+      <div style={{ display: 'grid', gap: '.3rem' }} role="group" aria-label={summary}>
         {slider('u', 'n(U)', uMin(c), U_MAX)}
         {slider('a', 'n(A)', 0, c.u)}
         {slider('b', 'n(B)', 0, c.u)}
@@ -96,7 +92,7 @@ function VennCounts() {
         <button type="button" className={f.button} aria-pressed={c.ab === range.lo} onClick={() => set(range.lo)}>{T.min[lang]}</button>
         <button type="button" className={f.button} aria-pressed={c.ab === range.hi} onClick={() => set(range.hi)}>{T.max[lang]}</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

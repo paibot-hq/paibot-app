@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { useLocale } from 'use-intl';
 import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { A_Y, C_ANGLE, H, MAX_TURN, MIN_TURN, P, START_TURN, STEP, W, X0, angleAtP, isParallel, meeting, turnAt } from './perpendicular-parallel-math';
+import { A_Y, C_ANGLE, H, MAX_TURN, MIN_TURN, P, START_TURN, STEP, W, X0, angleAt, angleAtP, dragTurn, isParallel, meeting } from './perpendicular-parallel-math';
 
 // shapes/perpendicular-parallel's demo. transversal (step 2): line a (horizontal) and line c (60° to it) are fixed; turn
 // line b about P (drag its knob, 5° steps). When b meets c at the same angle as a does (60°), a and b are parallel, and the
@@ -13,7 +13,7 @@ const T = {
   ja: {
     title: '同じ角度で交われば、2本の直線は平行',
     names: ['ア', 'イ', 'ウ'],
-    angles: (b: number) => `アとウの角：60°　イとウの角：${b}°`,
+    angles: (b: number) => [`アとウの角：60°`, `イとウの角：${b}°`],
     same: '同じ角度なので、アとイは平行です。',
     diff: '角度がちがうので、アとイは平行ではありません。',
     meet: 'この先で交わる',
@@ -25,7 +25,7 @@ const T = {
   en: {
     title: 'Lines that cross another line at the same angle are parallel',
     names: ['a', 'b', 'c'],
-    angles: (b: number) => `Angle of a and c: 60°   Angle of b and c: ${b}°`,
+    angles: (b: number) => [`Angle between a and c: 60°`, `Angle between b and c: ${b}°`],
     same: 'The angles are the same, so a and b are parallel.',
     diff: 'The angles are different, so a and b are not parallel.',
     meet: 'they meet out here',
@@ -37,7 +37,7 @@ const T = {
   zh: {
     title: '和同一条直线相交成相同的角，两条直线就平行',
     names: ['a', 'b', 'c'],
-    angles: (b: number) => `a 和 c 的角：60°　b 和 c 的角：${b}°`,
+    angles: (b: number) => [`a 和 c 所成的角是 60°`, `b 和 c 所成的角是 ${b}°`],
     same: '角度相同，所以 a 和 b 平行。',
     diff: '角度不同，所以 a 和 b 不平行。',
     meet: '在这边远处相交',
@@ -70,18 +70,23 @@ function Transversal() {
   const lang = useLang(), t = T[lang];
   const [turn, setTurn] = useState(START_TURN);
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<number | null>(null);
+  const drag = useRef<{ id: number; start: number; grab: number } | null>(null);
+  // The pointer's angle seen from P.
+  const angleUnder = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    const sx = ((event.clientX - rect.left) * W) / (rect.width || W), sy = ((event.clientY - rect.top) * H) / (rect.height || H);
+    return angleAt(sx - P[0], P[1] - sy);
+  };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!(event.target as Element).closest?.('[data-k]') || event.button) return;
     event.preventDefault();
-    drag.current = event.pointerId;
+    drag.current = { id: event.pointerId, start: turn, grab: angleUnder(event) };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (drag.current !== event.pointerId) return;
-    const rect = svgRef.current!.getBoundingClientRect();
-    const sx = ((event.clientX - rect.left) * W) / (rect.width || W), sy = ((event.clientY - rect.top) * H) / (rect.height || H);
-    setTurn(turnAt(sx - P[0], P[1] - sy));
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    setTurn(dragTurn(d.start, d.grab, angleUnder(event)));
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -107,8 +112,9 @@ function Transversal() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(atP, par)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(atP, par)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <g aria-hidden="true">
           <defs><clipPath id="g5-transversal"><rect x={0} y={0} width={W} height={H} /></clipPath></defs>
           <g clipPath="url(#g5-transversal)">
             <line x1={0} x2={W} y1={A_Y} y2={A_Y} className={f.sText} strokeWidth={2.5} />
@@ -135,13 +141,14 @@ function Transversal() {
           <text x={cTop[0] + 8} y={cTop[1] + 12} className={f.tMuted} style={{ ...halo, fontSize: 14, fontWeight: 700 }}>{t.names[2]}</text>
           <circle cx={P[0]} cy={P[1]} r={3.5} className={f.fText} />
           <text x={P[0] - 8} y={P[1] - 8} textAnchor="end" className={f.tText} style={halo}>P</text>
-          <circle cx={knob[0]} cy={knob[1]} r={8} style={{ fill: 'var(--surface-strong)', stroke: tone, strokeWidth: 3 }} />
+          </g>
+          <circle cx={knob[0]} cy={knob[1]} r={8} aria-hidden="true" style={{ fill: 'var(--surface-strong)', stroke: tone, strokeWidth: 3 }} />
           <circle cx={knob[0]} cy={knob[1]} r={22} fill="transparent" data-k="" className={f.grip} tabIndex={0} role="slider" aria-label={t.knob}
             aria-valuemin={MIN_TURN} aria-valuemax={MAX_TURN} aria-valuenow={turn} aria-valuetext={`${turn}°`} onKeyDown={onKey} />
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>{t.angles(atP)}</b></span>
+        {t.angles(atP).map(line => <span key={line} className={f.line}><b>{line}</b></span>)}
         <span className={f.big} style={{ color: par ? 'var(--success)' : undefined }}>{par ? t.same : t.diff}</span>
       </p>
       <p className={f.readout}>{t.hint}</p>

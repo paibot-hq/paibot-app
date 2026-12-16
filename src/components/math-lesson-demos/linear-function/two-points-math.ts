@@ -32,3 +32,12 @@ export function lineText([p, q]: [number, number], [r, s]: [number, number]): st
   if (r !== 0) out += ` ${r < 0 ? MINUS : '+'} ${frac(Math.abs(r), s)}`;
   return out;
 }
+
+// The slope as the rise over the run, then in lowest terms when that reads differently: slopeText(4, 6) = "4/6 = 2/3",
+// slopeText(2, 3) = "2/3", slopeText(4, -6) = "4/(−6) = −2/3", slopeText(4, 1) = "4/1 = 4". The run is bracketed when negative.
+export function slopeText(dy: number, dx: number): string {
+  const num = (n: number) => (n < 0 ? MINUS : '') + Math.abs(n);
+  const raw = `${num(dy)}/${dx < 0 ? `(${num(dx)})` : num(dx)}`;
+  const low = frac(dy, dx);
+  return raw === low ? raw : `${raw} = ${low}`;
+}

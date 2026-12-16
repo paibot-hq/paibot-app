@@ -8,7 +8,7 @@ import { Arrow, C, Card, Choice, Grip, Label, Plane, Stepper, f, frame, useDrag,
 // (−3…3); a + b or a − b (green, b or −b joined to a's tip) and k a (purple), each worked out component by component.
 
 const W = {
-  title: { ja: '成分ごとに、足す・引く・実数倍する', en: 'Add, subtract and scale, component by component', zh: '按分量相加、相减、数乘' },
+  title: { ja: '成分ごとに、足す・引く・実数倍する', en: 'Add, subtract and scale, component by component', zh: '按坐标相加、相减、数乘' },
   fig: { ja: 'ベクトル a、b と和・差・実数倍', en: 'Vectors a and b, their sum or difference, and k a', zh: '向量 a、b 及其和、差与数乘' },
   op: { ja: '計算', en: 'Operation', zh: '运算' },
   zero: { ja: '零ベクトル（大きさ 0、向きはない）', en: 'the zero vector (length 0, no direction)', zh: '零向量（长度 0，没有方向）' },
@@ -41,13 +41,13 @@ function AddScale() {
   const same = a[0] === b[0] && a[1] === b[1];
   const op = minus ? 'a − b' : 'a + b';
   const len2 = a[0] ** 2 + a[1] ** 2, len = Math.sqrt(len2);
-  // Labels at the tips, each kept 24px below one that is too close.
+  // Labels at the tips, each kept 24px below one that is too close, and turned inwards at the frame.
   const placed: { x: number; y: number }[] = [];
   const tipLabel = (key: string, v: V, text: string, color: string) => {
     let x = X(v[0]) + (v[0] >= 0 ? 8 : -8), y = Y(v[1]) + (v[1] >= 0 ? -8 : 16);
     while (placed.some(p => Math.abs(p.x - x) < 40 && Math.abs(p.y - y) < 24)) y += 24;
     placed.push({ x, y });
-    return <Label key={key} x={x} y={y} anchor={v[0] >= 0 ? 'start' : 'end'} color={color} weight={700}>{text}</Label>;
+    return <Label key={key} x={x} y={y} anchor={v[0] >= 0 ? 'start' : 'end'} color={color} weight={700} px={X(v[0])} py={Y(v[1])}>{text}</Label>;
   };
   const vecArrow = (v: V, color: string, w = 2.8, from: V = [0, 0], dash?: boolean) =>
     isZero(v) && from[0] === 0 && from[1] === 0 ? <circle cx={X(0)} cy={Y(0)} r={5} style={{ fill: color }} />
@@ -69,8 +69,10 @@ function AddScale() {
           {!same && tipLabel('b', b, isZero(b) ? 'b = 0' : 'b', C.orange)}
           {isZero(r) ? tipLabel('r', r, `${op} = ${t('zeroShort')}`, C.green) : !isZero(b) && tipLabel('r', r, op, C.green)}
           {!isZero(a) && k !== 0 && tipLabel('ka', ka, `${dec(k)}a`, C.purple)}
-          <Grip id="a" cx={X(a[0])} cy={Y(a[1])} r={16} label={t('grip').replace('{v}', 'a')} onNudge={(dx, dy) => put('a', a[0] + dx, a[1] + dy)} />
-          <Grip id="b" cx={X(b[0]) + bOff} cy={Y(b[1]) + bOff} r={16} label={t('grip').replace('{v}', 'b')} onNudge={(dx, dy) => put('b', b[0] + dx, b[1] + dy)} />
+          <Grip id="a" cx={X(a[0])} cy={Y(a[1])} r={16} label={t('grip').replace('{v}', 'a')} onNudge={(dx, dy) => put('a', a[0] + dx, a[1] + dy)}
+            value={{ now: a[0], min: -3, max: 3, text: `a = ${vec(a)}` }} />
+          <Grip id="b" cx={X(b[0]) + bOff} cy={Y(b[1]) + bOff} r={16} label={t('grip').replace('{v}', 'b')} onNudge={(dx, dy) => put('b', b[0] + dx, b[1] + dy)}
+            value={{ now: b[0], min: -3, max: 3, text: `b = ${vec(b)}` }} />
           {same && <circle cx={X(b[0]) + bOff} cy={Y(b[1]) + bOff} r={6} style={{ fill: C.bg, stroke: C.orange }} strokeWidth={2.5} />}
         </Plane>
       </div>

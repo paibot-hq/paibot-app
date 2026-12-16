@@ -120,6 +120,14 @@ test('shapes/angles: reading a protractor (10° and 75° → 65°)', () => {
   assert.equal(angles.inner(40), 140);
   assert.ok(angles.tipsMerge(40, 50));
   assert.ok(!angles.tipsMerge(40, 55));
+  // Grabbing a knob off-centre: the side keeps its mark until the finger moves, then moves by as much as the finger.
+  assert.equal(angles.dragMark(75, 78.4, 78.4), 75);
+  assert.equal(angles.dragMark(75, 78.4, 79.4), 75);
+  assert.equal(angles.dragMark(75, 78.4, 88.4), 85);
+  assert.equal(angles.dragMark(10, 12, -30), 0);
+  assert.equal(angles.dragMark(170, 168, 200), 180);
+  assert.equal(angles.outerAt(-1, 0), 0);
+  close(angles.markAt(0, 1), 90);
 });
 
 test('shapes/circles: a chord is at most the diameter, 10 cm', () => {
@@ -148,6 +156,17 @@ test('shapes/congruent-drawing: BC 7 cm, the start makes a triangle, 3 + 4 = 7 d
   assert.equal(congruentDrawing.outcome(3, 4), 'onLine');
   assert.equal(congruentDrawing.outcome(8, 1), 'onLine');
   assert.equal(congruentDrawing.outcome(2, 3), 'none');
+  // AB 8, CA 1: the sum 9 is more than 7, yet no triangle; the readout then shows the difference 8 − 1 = 7 = BC.
+  assert.deepEqual(congruentDrawing.rule(8, 1), { kind: 'diff', abFirst: true, value: 7 });
+  assert.deepEqual(congruentDrawing.rule(1, 8), { kind: 'diff', abFirst: false, value: 7 });
+  assert.deepEqual(congruentDrawing.rule(3, 4), { kind: 'sum', value: 7 });
+  assert.deepEqual(congruentDrawing.rule(congruentDrawing.START.ab, congruentDrawing.START.ca), { kind: 'sum', value: 10 });
+  for (let ab = 1; ab <= 8; ab += 0.5) for (let ca = 1; ca <= 8; ca += 0.5) {
+    const r = congruentDrawing.rule(ab, ca), out = congruentDrawing.outcome(ab, ca);
+    // A sum shown is more than 7 exactly when there is a triangle (the difference covers the other no-triangle cases).
+    if (r.kind === 'sum') assert.equal(r.value > 7, out === 'triangle', `${ab} ${ca}`);
+    else assert.notEqual(out, 'triangle');
+  }
   let top = 0;
   for (let ab = 1; ab <= 8; ab += 0.5) for (let ca = 1; ca <= 8; ca += 0.5) {
     const m = congruentDrawing.vertexA(ab, ca);
@@ -162,6 +181,17 @@ test('shapes/congruent: the copy fits only unflipped at turn 0, near the origina
   assert.equal(congruent.status(congruent.LEFT, 90, false), 'turn');
   assert.equal(congruent.status(congruent.LEFT, 0, true), 'flip');
   assert.equal(congruent.status(congruent.RIGHT, 0, false), null);
+  // "Flip it over and it will fit" only when flipping alone makes it fit: from the start pose (flipped, turned 120°),
+  // dragged onto ABC, the copy needs a flip and then a turn, and after the flip it still has to be turned.
+  assert.equal(congruent.status(congruent.LEFT, congruent.START.turn, congruent.START.flip), 'flipTurn');
+  assert.equal(congruent.status(congruent.LEFT, 357, true), 'flip');
+  for (let turn = 0; turn < 360; turn += 30) {
+    const st = congruent.status(congruent.LEFT, turn, true);
+    const after = congruent.flipped({ turn, flip: true });
+    assert.equal(st === 'flip', congruent.status(congruent.LEFT, after.turn, after.flip) === 'fit', String(turn));
+  }
+  const afterFlip = congruent.flipped(congruent.START);
+  assert.equal(congruent.status(congruent.LEFT, afterFlip.turn, afterFlip.flip), 'turn');
   const copy = congruent.placeCopy(congruent.LEFT, 0, false), orig = congruent.placeCopy(congruent.LEFT, 0, false);
   assert.deepEqual(copy, orig);
   assert.deepEqual(congruent.flipped({ turn: 120, flip: true }), { turn: 240, flip: false });
@@ -194,6 +224,17 @@ test('shapes/parallel-drawing: sliding keeps the width the same at both places; 
   assert.ok(!h.parallel);
   assert.notEqual(parallelDrawing.cmText(h.widths[0]), parallelDrawing.cmText(h.widths[1]));
   assert.equal(parallelDrawing.withLine([1, 2, 3, 4], 5).length, parallelDrawing.MAX_LINES);
+  // Turned by mistake, ruler 1 swings about the end of its short leg on the rail: it never crosses into ruler 2.
+  for (let slide = 0; slide <= parallelDrawing.MAX_SLIDE_TURNING; slide += parallelDrawing.STEP) {
+    const r1 = parallelDrawing.ruler1(slide, parallelDrawing.turnAt(slide, true));
+    for (const p of [r1.corner, r1.long, r1.short]) assert.ok(parallelDrawing.rightOfRail(p) >= -1e-9, String(slide));
+    if (slide >= 2 * parallelDrawing.STEP) {
+      const [w] = parallelDrawing.gaps([{ p: r1.corner, dir: r1.dir }]);
+      assert.ok(w.labelled && !w.parallel && w.widths[1] > w.widths[0], String(slide));
+    }
+  }
+  const { RULER2 } = parallelDrawing;
+  for (const p of [RULER2.corner, RULER2.long, RULER2.short]) assert.ok(parallelDrawing.rightOfRail(p) <= 1e-9);
 });
 
 test('shapes/perpendicular-parallel: same angle with c (60°) means parallel', () => {
@@ -209,6 +250,12 @@ test('shapes/perpendicular-parallel: same angle with c (60°) means parallel', (
   assert.equal(transversal.turnAt(10, 10), 30);
   assert.equal(transversal.turnAt(100, 1), 0);
   assert.equal(transversal.turnAt(-5, -5), -30);
+  // Grabbing the knob off-centre does not make line b jump; it turns by as much as the finger does.
+  assert.equal(transversal.dragTurn(15, 18.6, 18.6), 15);
+  assert.equal(transversal.dragTurn(15, 18.6, 26), 20);
+  assert.equal(transversal.dragTurn(15, 18.6, 90), 30);
+  assert.equal(transversal.dragTurn(-25, -20, -90), -30);
+  assert.equal(transversal.angleAt(-3, 1), 90);
 });
 
 test('shapes/quadrilaterals: names, conditions and the family', () => {
@@ -239,9 +286,13 @@ test('shapes/quadrilaterals: names, conditions and the family', () => {
 
 test('symmetry/scale: corresponding sides grow by the factor, angles stay, AB ∥ DE', () => {
   const r = k => scale.readings(k);
-  assert.deepEqual([r(2).ab, r(2).de, r(2).bc, r(2).ef], [3, 6, 2.8, 5.7]);
-  assert.deepEqual([r(3).de, r(3).ef], [9, 8.5]);
-  assert.deepEqual([r(0.5).de, r(0.5).ef], [1.5, 1.4]);
+  // Two decimals, so that the factor checks out on the numbers shown: 2.83 × 2 = 5.66, 2.83 × 3 = 8.49.
+  assert.deepEqual([r(2).ab, r(2).de, r(2).bc, r(2).ef], [3, 6, 2.83, 5.66]);
+  assert.deepEqual([r(3).de, r(3).ef], [9, 8.49]);
+  assert.deepEqual([r(0.5).de, r(0.5).ef], [1.5, 1.41]);
+  for (const k of [2, 3]) close(r(k).ef, Math.round(r(k).bc * k * 100) / 100);
+  assert.equal(scale.numText(r(2).ef), '5.66');
+  assert.equal(scale.numText(1.5), '1.5');
   for (const k of scale.FACTORS) {
     assert.equal(r(k).angleB, 45);
     assert.equal(r(k).angleE, 45);
@@ -281,7 +332,8 @@ test('time/elapsed: split at the o\'clock times and add the parts', () => {
   assert.equal(eq(470, 535), '10分 ＋ 55分 ＝ 65分 ＝ 1時間5分');
   assert.equal(eq(420, 600), '3時間');
   assert.equal(eq(470, 505, 'en'), '10 min + 25 min = 35 min');
-  assert.equal(eq(685, 790, 'zh'), '35分 ＋ 1小时 ＋ 10分 ＝ 1小时45分');
+  assert.equal(eq(685, 790, 'zh'), '35分 + 1小时 + 10分 = 1小时45分');
+  for (const lang of ['en', 'zh']) assert.ok(!/[＋＝：・]/.test(eq(470, 535, lang) + eq(455, 600, lang)), lang);
   assert.equal(elapsed.clockText('ja', 470), '午前7時50分');
   assert.equal(elapsed.clockText('ja', 730), '午後0時10分');
   assert.equal(elapsed.clockText('ja', 720), '正午');

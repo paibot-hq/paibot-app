@@ -2,11 +2,12 @@ import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f, fmt } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { C, SQ3, SQ6, sinA, solve } from './sine-law-math';
+import { C, SQ3, SQ6, rejected, sinA, solve } from './sine-law-math';
 
 // triangle-trig/sine-law's demo. ssa (step 5, two sides and an angle not between them): a = BC = √6 and B = 45° fixed,
-// and the circle of radius b about C meets the ray from B in 0, 1 or 2 points A. It starts at the lesson's b = 2, where
-// sin A = √3/2 gives A = 60° and A = 120°. Scrubbing the figure sideways changes b.
+// and the circle of radius b about C meets the ray from B in 0, 1 or 2 points A. It starts at b = 2.8 (one triangle, with
+// the second candidate 180° − A rejected); the lesson's b = 2 (A = 60° and 120°) is its quick check, so it has no preset
+// and the stepper reaches it. Scrubbing the figure sideways changes b.
 
 type Lang = 'ja' | 'en' | 'zh';
 const lang = (locale: string): Lang => (locale === 'en' || locale === 'zh' ? locale : 'ja');
@@ -15,19 +16,22 @@ const TEXT = {
   ja: {
     title: '辺 b を変えて、三角形がいくつできるかを見る', sep: '、', b: '辺 b = CA', about: (v: string) => `（約 ${v}）`,
     none: '三角形はできない（b < √3）', tangent: '円が半直線に接する：A = 90° の三角形が1つ', atB: '一方の交点が B に重なる：三角形は1つ',
-    one: '三角形は1つ', two: '三角形は2つ', solid: '実線', dashed: '破線', twoA: 'A（2つ）',
+    one: '三角形は1つ', two: '三角形は2つ', solid: '実線', dashed: '破線', colon: '：',
+    reject: (o: string, sum: string) => `180° − A = ${o}° は B = 45° との和が ${sum}° で 180° をこえる`, twoA: 'A（2つ）',
     figure: (b: string) => `BC = √6、B = 45°、CA = ${b} の三角形 ABC`,
   },
   en: {
     title: 'Change the side b and see how many triangles there are', sep: ', ', b: 'Side b = CA', about: (v: string) => ` ≈ ${v}`,
     none: 'No triangle (b < √3)', tangent: 'The circle touches the ray: one triangle, with A = 90°', atB: 'One meeting point is B itself: one triangle',
-    one: 'One triangle', two: 'Two triangles', solid: 'Solid', dashed: 'Dashed', twoA: 'A (two)',
+    one: 'One triangle', two: 'Two triangles', solid: 'Solid', dashed: 'Dashed', colon: ': ',
+    reject: (o: string, sum: string) => `180° − A = ${o}° is rejected: with B = 45° the sum is ${sum}°, more than 180°`, twoA: 'A (two)',
     figure: (b: string) => `Triangle ABC with BC = √6, B = 45°, CA = ${b}`,
   },
   zh: {
     title: '改变边 b，看能作出几个三角形', sep: '，', b: '边 b = CA', about: (v: string) => ` ≈ ${v}`,
-    none: '不能构成三角形（b < √3）', tangent: '圆与射线相切：A = 90° 的三角形 1 个', atB: '一个交点与 B 重合：三角形 1 个',
-    one: '三角形 1 个', two: '三角形 2 个', solid: '实线', dashed: '虚线', twoA: 'A（两个）',
+    none: '不能构成三角形（b < √3）', tangent: '圆与射线相切: A = 90° 的三角形 1 个', atB: '一个交点与 B 重合: 三角形 1 个',
+    one: '三角形 1 个', two: '三角形 2 个', solid: '实线', dashed: '虚线', colon: ': ',
+    reject: (o: string, sum: string) => `180° − A = ${o}° 与 B = 45° 的和为 ${sum}°，超过 180°，舍去`, twoA: 'A（两个）',
     figure: (b: string) => `BC = √6、B = 45°、CA = ${b} 的三角形 ABC`,
   },
 } as const;
@@ -66,6 +70,11 @@ function useScrub(W: number, scrub: (dx: number, start: boolean) => void) {
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -77,7 +86,7 @@ type Exact = '√3' | '√6' | null;
 function Ssa() {
   const t = TEXT[lang(useLocale())];
   const clip = `g6-ssa-${useId().replace(/:/g, '')}`;
-  const [state, setState] = useState<{ b: number; exact: Exact }>({ b: 2, exact: null });
+  const [state, setState] = useState<{ b: number; exact: Exact }>({ b: 2.8, exact: null });
   const { b, exact } = state;
   const setB = (v: number) => setState({ b: Math.max(MIN, Math.min(MAX, Math.round(v * 100) / 100)), exact: null });
   const start = useRef(b);
@@ -128,13 +137,13 @@ function Ssa() {
         <span className={f.line}>sin A = a sin B / b = √3 / b = <b>{fmt(sinA(b), 3)}</b></span>
         <span className={f.big}>{message}</span>
         {order.map((tri, i) => <span key={i} className={f.line}>
-          {s.kind === 'two' && `${i ? t.dashed : t.solid}: `}A = <b>{fmt(tri.angleA, 1)}°</b>{t.sep}C = {fmt(tri.angleC, 1)}°
+          {s.kind === 'two' && `${i ? t.dashed : t.solid}${t.colon}`}A = <b>{fmt(tri.angleA, 1)}°</b>{t.sep}C = {fmt(tri.angleC, 1)}°
         </span>)}
+        {s.kind === 'one' && (r => <span className={f.line}>{t.reject(fmt(r.other, 1), fmt(r.sum, 1))}</span>)(rejected(tris[0].angleA))}
       </p>
       <DemoStepper label={t.b} valueText={bText} min={MIN} max={MAX} step={0.01} value={b} onChange={setB} />
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={exact === '√3'} onClick={() => setState({ b: SQ3, exact: '√3' })}>b = √3</button>
-        <button type="button" className={f.button} aria-pressed={!exact && b === 2} onClick={() => setB(2)}>b = 2</button>
         <button type="button" className={f.button} aria-pressed={exact === '√6'} onClick={() => setState({ b: SQ6, exact: '√6' })}>b = √6</button>
         <button type="button" className={f.button} aria-pressed={!exact && b === 3} onClick={() => setB(3)}>b = 3</button>
       </div>

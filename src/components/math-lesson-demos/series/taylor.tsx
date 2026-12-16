@@ -65,18 +65,22 @@ function Degree() {
   const bump = curve.key === 'bump';
 
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<number | null>(null);
+  // `off`: how far (in x) the finger landed from the grip's centre, kept while it drags so that the grip does not jump.
+  const drag = useRef<{ id: number; off: number } | null>(null);
+  const xAt = (event: ReactPointerEvent) => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    return x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
+  };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!(event.target as Element).closest?.('[data-grip]') || event.button) return;
     event.preventDefault();
-    drag.current = event.pointerId;
+    drag.current = { id: event.pointerId, off: xAt(event) - xp };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (drag.current !== event.pointerId) return;
-    const rect = svgRef.current!.getBoundingClientRect();
-    const x = x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
-    setKx(clamp(Math.round(x * 20), -kxMax, kxMax));
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    setKx(clamp(Math.round((xAt(event) - d.off) * 20), -kxMax, kxMax));
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -103,8 +107,8 @@ function Degree() {
         {zeroCoefficient(curve.key, n) && <span className={f.line} style={{ fontSize: '.8rem' }}>{t.zero(n)}</span>}
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, n, fmt(xp), errText)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group" aria-label={t.aria(curve.label, n, fmt(xp), errText)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           <defs><clipPath id={ids}><rect x={g.l} y={g.t} width={w - g.l - g.r} height={h - g.t - g.b} /></clipPath></defs>
           {yTicks.map(v => <g key={v}>
             <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={f.sLine} />
@@ -136,7 +140,7 @@ function Degree() {
       <div role="group" aria-label="f(x)" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.5rem' }}>
         {CURVES.map((c, i) => <button key={c.key} type="button" className={f.button} aria-pressed={which === i} onClick={() => pick(i)}>{c.label}</button>)}
       </div>
-      <p className={f.readout}>
+      <p className={f.readout} aria-live="polite">
         <span className={f.line}>n = <b>{n}</b>　x₀ = <b>{fmt(xp)}</b>{!bump && `　${t.all}`}</span>
         <span className={f.line}>f(x₀) = <b>{fmt(fv, 6)}</b>　T<sub>{n}</sub>(x₀) = <b>{fmt(tv, 6)}</b></span>
         <span className={f.big}>{t.error} |f(x₀) − T<sub>{n}</sub>(x₀)| = {errText}</span>

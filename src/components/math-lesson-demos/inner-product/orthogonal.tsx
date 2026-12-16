@@ -24,6 +24,8 @@ const W = {
 } satisfies Record<string, T3>;
 type V = readonly [number, number];
 const two = (c: number) => `${exact(c, 2) ? '=' : '≈'} ${fixed(c, 2)}`;
+// "= (1, 0)" at 0°, 90°, 180°; "≈ (0.866, 0.5)" where a component is rounded to 3 places.
+const unit = (e: V) => `${e.every(v => exact(v, 3)) ? '=' : '≈'} ${vec(e, 3)}`;
 
 function OnbCoords() {
   const loc = useLoc(), t = (k: keyof typeof W) => W[k][loc];
@@ -65,14 +67,15 @@ function OnbCoords() {
           <circle cx={X(x[0])} cy={Y(x[1])} r={12} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
           {foot(c1, f1, C.blue)}
           {foot(c2, f2, C.orange)}
-          <Label x={X(x[0]) + 15} y={Y(x[1]) - 12} weight={700}>x</Label>
-          <Grip id="x" cx={X(x[0])} cy={Y(x[1])} r={18} label={t('grip')} onNudge={(dx, dy) => put('x', x[0] + dx / 2, x[1] + dy / 2)} />
+          <Label x={X(x[0]) + 15} y={Y(x[1]) - 12} weight={700} px={X(x[0])} py={Y(x[1])}>x</Label>
+          <Grip id="x" cx={X(x[0])} cy={Y(x[1])} r={18} label={t('grip')} onNudge={(dx, dy) => put('x', x[0] + dx / 2, x[1] + dy / 2)}
+            value={{ now: x[0], min: -4, max: 4, text: `x = ${vec(x)}` }} />
         </Plane>
       </div>
       <Stepper label={t('theta')} valueText={`${deg}°`} value={deg} min={0} max={180} step={5} onChange={setDeg} />
       <Choice label={t('presets')} value={preset} onChange={i => setDeg(i === 0 ? 0 : 45)} options={[{ key: 0, label: t('std') }, { key: 1, label: t('deg45') }]} />
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><span style={{ color: C.blue }}>e₁ = {vec(e1, 3)}</span>, <span style={{ color: C.orange }}>e₂ = {vec(e2, 3)}</span></span>
+        <span className={f.line}><span style={{ color: C.blue }}>e₁ {unit(e1)}</span>, <span style={{ color: C.orange }}>e₂ {unit(e2)}</span></span>
         <span className={f.line}>x = {vec(x)}</span>
         <span className={f.big}>c₁ = x·e₁ {two(c1)}, c₂ = x·e₂ {two(c2)}</span>
         <span className={f.line}>x = c₁e₁ + c₂e₂</span>

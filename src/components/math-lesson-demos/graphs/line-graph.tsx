@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { AXIS, BREAK, HOURS, SCALES, STEPS, TEMPS, biggest, diffs, height } from './line-graph-math';
 
@@ -9,24 +9,17 @@ import { AXIS, BREAK, HOURS, SCALES, STEPS, TEMPS, biggest, diffs, height } from
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'たての目もりを変えると、かたむきの見え方が変わる', en: 'A different vertical scale changes how steep the lines look', zh: '改变纵轴的刻度，倾斜程度看起来会变' },
   scales: [
-    { ja: '0〜30 度・1目もり 5 度', en: '0–30°, 5° a mark', zh: '0～30 度，每格 5 度' },
-    { ja: '波線で 10〜30 度・1目もり 2 度', en: 'Break, 10–30°, 2° a mark', zh: '用波浪线，10～30 度，每格 2 度' },
-    { ja: '波線で 10〜26 度・1目もり 1 度', en: 'Break, 10–26°, 1° a mark', zh: '用波浪线，10～26 度，每格 1 度' },
+    { ja: '0〜30 度・1目もり 5 度', en: '0–30°, 5° per mark', zh: '0～30 度，每格 5 度' },
+    { ja: '波線で 10〜30 度・1目もり 2 度', en: 'Zigzag line, 10–30°, 2° per mark', zh: '用波浪线，10～30 度，每格 2 度' },
+    { ja: '波線で 10〜26 度・1目もり 1 度', en: 'Zigzag line, 10–26°, 1° per mark', zh: '用波浪线，10～26 度，每格 1 度' },
   ],
   diff: (lang: Lang, d: number) => `${Math.abs(d)}${lang === 'en' ? '°' : '度'}${d > 0 ? '↑' : d < 0 ? '↓' : ''}`,
   degrees: { ja: '（度）', en: '(°C)', zh: '（度）' },
-  hours: { ja: '（時）', en: '(h)', zh: '（时）' },
+  hours: { ja: '（時）', en: "(o'clock)", zh: '（时）' },
   always: { ja: 'どの目もりでも、いちばん大きく変わったのは8時から 10 時の5度です', en: 'On every scale, the biggest change is 5 degrees, from 8:00 to 10:00', zh: '无论哪种刻度，变化最大的都是 8 时到 10 时的 5 度' },
 };
 
@@ -48,7 +41,7 @@ function Stretch() {
   const zig = `M ${PL} ${bottom} L ${PL} ${bottom - 6} L ${PL - 5} ${bottom - 9} L ${PL + 5} ${bottom - 13} L ${PL - 5} ${bottom - 17} L ${PL} ${bottom - 20} L ${PL} ${bottom - BREAK}`;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.row} role="group">
         {T.scales.map((s, i) => <button key={i} type="button" className={f.button} style={{ minHeight: 44 }} aria-pressed={k === i} onClick={() => setK(i)}>{s[lang]}</button>)}
       </div>
@@ -70,7 +63,7 @@ function Stretch() {
         </svg>
       </div>
       <p className={f.readout} aria-live="polite"><span className={f.line}>{T.always[lang]}</span></p>
-    </Card>
+    </DemoCard>
   );
 }
 

@@ -16,22 +16,22 @@ const TEXT = {
   ja: {
     title: '点 T を動かし、移動の種類を切りかえて座標の変わり方を見る', grip: '点 T', moves: '移動の種類',
     names: { translate: '平行移動', flipX: 'x 軸について対称', flipY: 'y 軸について対称', ccw: '原点のまわり 90°（反時計回り）', cw: '原点のまわり 90°（時計回り）', half: '原点のまわり 180°' },
-    figure: (move: string, from: string, to: string) => `旗 F と、${move}した像 F′。T${from} → T′${to}`,
-    rule: '規則', origin: '原点は動かない', axis: '軸の上の点は動かない', zero: 'a = b = 0 なので動かない',
+    figure: (move: string, from: string, to: string) => `旗 F と、「${move}」で移した像 F′。T${from} → T′${to}`,
+    rule: '規則', colon: '：', plus: '＋', origin: '原点は動かない', axis: '軸の上の点は動かない', zero: 'a = b = 0 なので動かない',
     less: (n: string) => `${n} を 1 減らす`, more: (n: string) => `${n} を 1 増やす`,
   },
   en: {
     title: 'Move point T and switch the move to see how the coordinates change', grip: 'Point T', moves: 'Kind of move',
     names: { translate: 'Translation', flipX: 'Reflect in the x-axis', flipY: 'Reflect in the y-axis', ccw: '90° counterclockwise about the origin', cw: '90° clockwise about the origin', half: '180° about the origin' },
     figure: (move: string, from: string, to: string) => `The flag F and its image F′ under: ${move}. T${from} → T′${to}`,
-    rule: 'Rule', origin: 'The origin does not move', axis: 'A point on the axis does not move', zero: 'With a = b = 0 nothing moves',
+    rule: 'Rule', colon: ': ', plus: '+', origin: 'The origin does not move', axis: 'A point on the axis does not move', zero: 'With a = b = 0 nothing moves',
     less: (n: string) => `Decrease ${n} by 1`, more: (n: string) => `Increase ${n} by 1`,
   },
   zh: {
     title: '移动点 T，切换移动的种类，看坐标如何变化', grip: '点 T', moves: '移动的种类',
     names: { translate: '平移', flipX: '关于 x 轴对称', flipY: '关于 y 轴对称', ccw: '绕原点逆时针旋转 90°', cw: '绕原点顺时针旋转 90°', half: '绕原点旋转 180°' },
     figure: (move: string, from: string, to: string) => `旗 F 和经过「${move}」得到的像 F′。T${from} → T′${to}`,
-    rule: '规则', origin: '原点不动', axis: '轴上的点不动', zero: 'a = b = 0，所以不动',
+    rule: '规则', colon: ': ', plus: '+', origin: '原点不动', axis: '轴上的点不动', zero: 'a = b = 0，所以不动',
     less: (n: string) => `${n} 减 1`, more: (n: string) => `${n} 加 1`,
   },
 } as const;
@@ -71,6 +71,11 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -133,14 +138,14 @@ function Helper({ move, p, q }: { move: Move; p: Pt; q: Pt }) {
   </g>;
 }
 
-// −／＋ for a or b; a press that would push the image out of the view is not offered.
+// − and + for a or b; a press that would push the image out of the view is not offered.
 function Step({ name, value, bounds, set, t }: { name: string; value: number; bounds: [number, number]; set: (v: number) => void; t: (typeof TEXT)[Lang] }) {
   return (
     <div className={f.stepper} role="group" aria-label={name}>
       <label>{name} <output>{String(value).replace('-', '−')}</output></label>
       <button type="button" className={f.button} aria-label={t.less(name)} disabled={value <= bounds[0]} onClick={() => set(value - 1)}>−</button>
       <span />
-      <button type="button" className={f.button} aria-label={t.more(name)} disabled={value >= bounds[1]} onClick={() => set(value + 1)}>＋</button>
+      <button type="button" className={f.button} aria-label={t.more(name)} disabled={value >= bounds[1]} onClick={() => set(value + 1)}>{t.plus}</button>
     </div>
   );
 }
@@ -168,7 +173,7 @@ function Play() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(t.names[move], coord(p), coord(q))}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(t.names[move], coord(p), coord(q))}>
           {Array.from({ length: HI - LO + 1 }, (_, i) => LO + i).map(v => <g key={v}>
             <line x1={X(v)} y1={0} x2={X(v)} y2={H} className={f.sLine} strokeWidth={0.6} />
             <line x1={0} y1={Y(v)} x2={W} y2={Y(v)} className={f.sLine} strokeWidth={0.6} />
@@ -187,7 +192,7 @@ function Play() {
           <polygon points={pts(G)} className={f.sAccent} strokeWidth={2} strokeLinejoin="round" />
           <circle cx={X(q[0])} cy={Y(q[1])} r={4.5} className={f.fAccent} />
           <polygon points={pts(F)} className={f.sText} strokeWidth={2} strokeLinejoin="round" />
-          <g data-grip="t" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuetext={`T${coord(p)}`} onKeyDown={onKey}>
+          <g data-grip="t" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={-P_RANGE} aria-valuemax={P_RANGE} aria-valuenow={p[0]} aria-valuetext={`T${coord(p)}`} onKeyDown={onKey}>
             <circle cx={X(p[0])} cy={Y(p[1])} r={22} fill="transparent" />
             <circle cx={X(p[0])} cy={Y(p[1])} r={6} className={f.fText} />
           </g>
@@ -197,7 +202,7 @@ function Play() {
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>T{coord(p)} → T′{coord(q)}</span>
-        <span className={f.line}>{t.rule}: <b>{rule(move, a, b)}</b></span>
+        <span className={f.line}>{t.rule}{t.colon}<b>{rule(move, a, b)}</b></span>
         {still && <span className={f.line}><b>{t[still]}</b></span>}
       </p>
       <div role="group" aria-label={t.moves} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.5rem' }}>

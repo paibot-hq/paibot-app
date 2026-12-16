@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { A_RANGE, C_RANGE, num, sign, snap } from './linear-math';
 
@@ -9,13 +9,6 @@ import { A_RANGE, C_RANGE, num, sign, snap } from './linear-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { lang: Lang; label: string; valueText: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
@@ -25,7 +18,7 @@ function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { 
     <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
     <button type="button" className={f.button} aria-label={down} disabled={value <= min} onClick={() => set(value - step)}>−</button>
     <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e => set(Number(e.target.value))} />
-    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -33,7 +26,7 @@ const T = {
   title: { ja: '両辺に同じ数 c をかけると、大小はどうなる？', en: 'Multiply both sides by the same c: what happens to the order?', zh: '两边乘同一个数 c，大小会怎样？' },
   c: { ja: 'かける数 c', en: 'Multiplier c', zh: '乘数 c' },
   flip: { ja: '負の数をかけたので向きが逆になりました', en: 'Multiplying by a negative number flipped the direction', zh: '乘了负数，方向反过来了' },
-  zero: { ja: '0 = 0：0 をかけると大小の区別が消えます（0 をかけて不等式を変形することはできません）', en: '0 = 0: multiplying by 0 erases the difference (you cannot transform an inequality by multiplying by 0)', zh: '0 = 0：乘 0 后大小的区别消失了（不能用乘 0 来变形不等式）' },
+  zero: { ja: '0 = 0：0 をかけると大小の区別が消えます（0 をかけて不等式を変形することはできません）', en: '0 = 0: multiplying by 0 erases the difference (you cannot transform an inequality by multiplying by 0)', zh: '0 = 0，乘 0 后大小的区别消失了（不能用乘 0 来变形不等式）' },
   same: { ja: '正の数をかけても、向きはそのままです', en: 'Multiplying by a positive number keeps the direction', zh: '乘正数，方向不变' },
   neg1: { ja: '−1 をかける', en: 'Multiply by −1', zh: '乘 −1' },
   half: { ja: '正の数を変える', en: 'Another positive number', zh: '换一个正数' },
@@ -93,7 +86,8 @@ function Flip() {
     (which === 'P' ? setA : setB)(v => snap(v + d));
   };
 
-  // Labels: one raised 18px when the points are less than 1 apart, one "P, Q" when they coincide.
+  // Labels above each line (its numbers are below): one raised 18px when the points are less than 1 apart, one "P, Q"
+  // when they coincide.
   const labels = (u: number, v: number, y: number, up: boolean, names: [string, string]) => {
     const dy = up ? -16 : 24;
     if (u === v) return <text x={X(u)} y={y + dy} textAnchor="middle" className={f.tText}>{names.join(', ')}</text>;
@@ -106,7 +100,7 @@ function Flip() {
   const point = (which: 'P' | 'Q', v: number) => <g key={which}>
     <circle cx={X(v)} cy={y1} r={8} className={which === 'P' ? f.fAccent : undefined} style={which === 'Q' ? Q_FILL : undefined} />
     <circle cx={X(v)} cy={y1} r={16} fill="transparent" data-grip={which} className={f.grip} style={{ cursor: 'ew-resize' }}
-      tabIndex={0} role="slider" aria-label={which === 'P' ? 'P (a)' : 'Q (b)'} aria-valuemin={-A_RANGE} aria-valuemax={A_RANGE} aria-valuenow={v} onKeyDown={key(which)} />
+      tabIndex={0} role="slider" aria-label={which === 'P' ? 'P (a)' : 'Q (b)'} aria-valuemin={-A_RANGE} aria-valuemax={A_RANGE} aria-valuenow={v} aria-valuetext={`${which === 'P' ? 'a' : 'b'} = ${num(v)}`} onKeyDown={key(which)} />
   </g>;
   const order = last === 'P' ? (['Q', 'P'] as const) : (['P', 'Q'] as const);
   const signColor = c < 0 ? 'var(--error)' : 'var(--accent)';
@@ -120,12 +114,12 @@ function Flip() {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.3rem' }}>
       <button type="button" className={f.button} aria-label={`${label} −0.5`} disabled={v <= -A_RANGE} onClick={() => { setLast(which); set(snap(v - 0.5)); }}>−</button>
       <b style={{ minWidth: '3.2em', textAlign: 'center' }}>{label} = {num(v)}</b>
-      <button type="button" className={f.button} aria-label={`${label} +0.5`} disabled={v >= A_RANGE} onClick={() => { setLast(which); set(snap(v + 0.5)); }}>＋</button>
+      <button type="button" className={f.button} aria-label={`${label} +0.5`} disabled={v >= A_RANGE} onClick={() => { setLast(which); set(snap(v + 0.5)); }}>{lang === 'ja' ? '＋' : '+'}</button>
     </span>
   );
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.readout} aria-live="polite">
         <span className={f.big}>{num(a)} <span style={{ color: 'var(--accent)' }}>{s1}</span> {num(b)}</span>
         <span className={f.big}>{num(c)}×{num(a)} = {num(ca)} <span style={{ color: s2 === '=' ? undefined : signColor }}>{s2}</span> {num(cb)} = {num(c)}×{num(b)}</span>
@@ -133,15 +127,15 @@ function Flip() {
           : a !== b && (c < 0 ? <span className={f.warnLine}>{T.flip[lang]}</span> : <span className={f.line}>{T.same[lang]}</span>)}
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group"
           aria-label={`${num(a)} ${s1} ${num(b)}; ${num(ca)} ${s2} ${num(cb)}`}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           {nl(y1)}
           {nl(y2)}
           <line x1={X(a)} x2={X(ca)} y1={y1} y2={y2} className={`${f.sAccent} ${f.dash}`} strokeWidth={1} />
           <line x1={X(b)} x2={X(cb)} y1={y1} y2={y2} className={`${f.sOk} ${f.dash}`} strokeWidth={1} />
           {labels(a, b, y1, true, ['P', 'Q'])}
-          {labels(ca, cb, y2, false, ['P′', 'Q′'])}
+          {labels(ca, cb, y2, true, ['P′', 'Q′'])}
           <circle cx={X(ca)} cy={y2} r={7} className={f.fAccent} />
           <circle cx={X(cb)} cy={y2} r={7} style={Q_FILL} fillOpacity={ca === cb ? 0.6 : 1} />
           {order.map(which => point(which, which === 'P' ? a : b))}
@@ -158,7 +152,7 @@ function Flip() {
         ))}
       </div>
       <p className={f.readout}>{T.drag[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

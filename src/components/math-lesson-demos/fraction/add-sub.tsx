@@ -1,28 +1,22 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { common, fitNumerator, less, tail, type Op } from './add-sub-math';
 
 // fraction/add-sub's demo. common-cut (step 0): a/b and c/d as strips on one scale (1 = 150px), with an answer strip
-// from 0 to 2 below. At first the parts are different sizes and the answer stays empty; "cut alike" recuts both into
+// from 0 to 2 below. At first the parts are different sizes and the answer stays empty; "cut into same-size parts" recuts both into
 // L = lcm(b, d) parts, writes a/b and c/d over L and fills the answer strip.
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '2つの分数の切り方をそろえる', en: 'Cutting the two fractions into parts of the same size', zh: '把两个分数的分法统一' },
   add: { ja: 'たす', en: 'Add', zh: '加' },
   sub: { ja: 'ひく', en: 'Subtract', zh: '减' },
-  cut: { ja: '切りそろえる', en: 'Cut alike', zh: '分法统一' },
+  cut: { ja: '切りそろえる', en: 'Cut into same-size parts', zh: '分法统一' },
   num: { ja: '分子', en: 'num.', zh: '分子' },
   den: { ja: '分母', en: 'den.', zh: '分母' },
   swapped: { ja: '大きいほうからひくように入れかえました', en: 'Swapped them so that the larger one comes first', zh: '交换了位置，用大的减小的' },
@@ -93,21 +87,24 @@ function CommonCut() {
   const row = (which: 'ab' | 'cd') => {
     const n = which === 'ab' ? a : c, den = which === 'ab' ? b : d;
     const with_ = (nn: number, dd: number): State => (which === 'ab' ? { ...s, a: nn, b: dd } : { ...s, c: nn, d: dd });
-    const btn = (label: string, next: State | null) => <button type="button" className={f.button} aria-label={label}
-      disabled={!next || !ok(next)} onClick={() => next && change(next)}>{label.endsWith('−') ? '−' : '＋'}</button>;
+    const btn = (part: 'num' | 'den', up: boolean, next: State | null) => <button type="button" className={f.button}
+      aria-label={{ ja: `${n}/${den} の${part === 'num' ? '分子' : '分母'}を 1 ${up ? '増やす' : '減らす'}`,
+        en: `${up ? 'Increase' : 'Decrease'} the ${part === 'num' ? 'numerator' : 'denominator'} of ${n}/${den} by 1`,
+        zh: `将 ${n}/${den} 的${part === 'num' ? '分子' : '分母'}${up ? '增加' : '减少'} 1` }[lang]}
+      disabled={!next || !ok(next)} onClick={() => next && change(next)}>{up ? '+' : '−'}</button>;
     return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap', gap: '.3rem' }}>
       <span style={{ minWidth: '2.4em' }}><MathText text={`$${fr(n, den)}$`} /></span>
       <span style={{ fontSize: '.85rem' }}>{t('num')}</span>
-      {btn(`${t('num')} −`, n > 1 ? with_(n - 1, den) : null)}
-      {btn(`${t('num')} ＋`, n < den - 1 ? with_(n + 1, den) : null)}
+      {btn('num', false, n > 1 ? with_(n - 1, den) : null)}
+      {btn('num', true, n < den - 1 ? with_(n + 1, den) : null)}
       <span style={{ fontSize: '.85rem' }}>{t('den')}</span>
-      {btn(`${t('den')} −`, den > 2 ? with_(fitNumerator(n, den - 1), den - 1) : null)}
-      {btn(`${t('den')} ＋`, den < 6 ? with_(n, den + 1) : null)}
+      {btn('den', false, den > 2 ? with_(fitNumerator(n, den - 1), den - 1) : null)}
+      {btn('den', true, den < 6 ? with_(n, den + 1) : null)}
     </div>;
   };
 
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 480 }} role="img"
           aria-label={`${a}/${b} ${op === 'add' ? '+' : '−'} ${c}/${d}`}>
@@ -152,7 +149,7 @@ function CommonCut() {
           onClick={() => { setS(p.s); setOp(p.op); setCut(false); setNote(''); }}>
           <MathText text={`$${fr(p.s.a, p.s.b)} ${p.op === 'add' ? '+' : '-'} ${fr(p.s.c, p.s.d)}$`} /></button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

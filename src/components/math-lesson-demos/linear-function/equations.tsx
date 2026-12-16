@@ -1,23 +1,24 @@
 import { useState } from 'react';
 import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { meet, rightExit } from './equations-math';
+import { gapArrow, meet, rightExit } from './equations-math';
 import { dec, eqText, poly } from './kit/format';
 import { Arrow, C, Card, Choice, Clipped, Label, Plane, Stepper, f, frame, lineAcross, useLoc, type T3 } from './kit/plane';
 
 // linear-function/equations, step 4 (two-lines): two lines ℓ₁ (blue) and ℓ₂ (red), each set by its slope and intercept;
-// they cross at the system's solution, never meet when parallel (the gap n₁ − n₂ shown), or are the same line.
+// they cross at the system's solution, never meet when parallel (the gap n₁ − n₂ shown on the y-axis, between the two
+// intercepts), or are the same line.
 
 const W = {
   title: { ja: '2本の直線と連立方程式の解', en: 'Two lines and the solution of the system', zh: '两条直线与方程组的解' },
-  fig: { ja: '2本の直線 ℓ₁、ℓ₂ のグラフ', en: 'The graphs of the two lines ℓ₁ and ℓ₂', zh: '两条直线 ℓ₁、ℓ₂ 的图像' },
+  fig: { ja: '2本の直線 ℓ₁、ℓ₂ のグラフ', en: 'The graphs of the two lines ℓ₁ and ℓ₂', zh: '两条直线 ℓ₁、ℓ₂ 的图象' },
   slope: { ja: '傾き', en: 'slope', zh: '斜率' },
   icpt: { ja: '切片', en: 'y-intercept', zh: '截距' },
-  one: { ja: '交点 {p}＝連立方程式の解 x {x}、y {y}', en: 'Intersection {p} = the solution of the system: x {x}, y {y}', zh: '交点 {p}＝方程组的解 x {x}，y {y}' },
+  one: { ja: '交点 {p}＝連立方程式の解 x {x}、y {y}', en: 'Intersection {p} = the solution of the system: x {x}, y {y}', zh: '交点 {p} = 方程组的解 x {x}，y {y}' },
   out: { ja: '交点は図の外 {p}（連立方程式の解 x {x}、y {y}）', en: 'The intersection is outside the figure: {p} (the solution: x {x}, y {y})', zh: '交点在图外 {p}（方程组的解 x {x}，y {y}）' },
-  parallel: { ja: '平行：交点はない（連立方程式の解はない）', en: 'Parallel: no intersection (the system has no solution)', zh: '平行：没有交点（方程组无解）' },
+  parallel: { ja: '平行：交点はない（連立方程式の解はない）', en: 'Parallel: no intersection (the system has no solution)', zh: '平行，没有交点（方程组无解）' },
   gap: { ja: '2本の縦のすき間 n₁ − n₂ = {g}', en: 'Vertical gap between them n₁ − n₂ = {g}', zh: '两条直线的竖直间距 n₁ − n₂ = {g}' },
-  same: { ja: '同じ直線：直線上のすべての点が解（解は無数）', en: 'The same line: every point on it is a solution (infinitely many)', zh: '同一条直线：直线上的每个点都是解（无数个解）' },
+  same: { ja: '同じ直線：直線上のすべての点が解（解は無数）', en: 'The same line: every point on it is a solution (infinitely many)', zh: '同一条直线，直线上的每个点都是解（无数个解）' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
   p0: { ja: '最初の2本', en: 'First pair', zh: '最初的两条' },
   p1: { ja: 'y = 1.5x − 2 と y = −x + 3', en: 'y = 1.5x − 2 and y = −x + 3', zh: 'y = 1.5x − 2 与 y = −x + 3' },
@@ -72,13 +73,18 @@ function TwoLines() {
             <line {...l2} style={{ stroke: C.red }} strokeWidth={at.kind === 'same' ? 2.5 : 2.5} strokeDasharray={at.kind === 'same' ? '7 6' : undefined} />
           </Clipped>
           {at.kind === 'parallel' && Math.abs(at.gap) > 0 && <>
-            <Arrow x1={fr.X(0.6)} y1={fr.Y(n2)} x2={fr.X(0.6)} y2={fr.Y(n1)} color={C.muted} width={2} head={9} />
-            <Arrow x1={fr.X(0.6)} y1={fr.Y(n1)} x2={fr.X(0.6)} y2={fr.Y(n2)} color={C.muted} width={2} head={9} />
-            <Label x={fr.X(0.6) + 6} y={fr.Y((n1 + n2) / 2) + 4} color={C.muted} size={12}>n₁ − n₂ = {dec(at.gap)}</Label>
+            {(() => {
+              const [[gx, g2], [, g1]] = gapArrow(m1, n1, n2);
+              return <>
+                <Arrow x1={fr.X(gx)} y1={fr.Y(g2)} x2={fr.X(gx)} y2={fr.Y(g1)} color={C.orange} width={2.5} head={9} />
+                <Arrow x1={fr.X(gx)} y1={fr.Y(g1)} x2={fr.X(gx)} y2={fr.Y(g2)} color={C.orange} width={2.5} head={9} />
+                <Label x={fr.X(gx) + 7} y={fr.Y((g1 + g2) / 2) + 4} color={C.orange} weight={700} size={12}>n₁ − n₂ = {dec(at.gap)}</Label>
+              </>;
+            })()}
           </>}
           {inside && at.kind === 'one' && <>
             <circle cx={fr.X(at.x)} cy={fr.Y(at.y)} r={5.5} style={{ fill: C.text }} />
-            <Label x={fr.X(at.x) + (at.x > 3 ? -9 : 9)} y={fr.Y(at.y) + (at.y > 4.5 ? 18 : -9)} anchor={at.x > 3 ? 'end' : 'start'} weight={700}>({dec(at.x)}, {dec(at.y)})</Label>
+            <Label x={fr.X(at.x) + (at.x > 3 ? -9 : 9)} y={fr.Y(at.y) + (at.y > 4.5 ? 18 : -9)} anchor={at.x > 3 ? 'end' : 'start'} weight={700} px={fr.X(at.x)} py={fr.Y(at.y)}>({dec(at.x)}, {dec(at.y)})</Label>
           </>}
           {a1 && <Label x={a1.x} y={a1.y} anchor="end" color={C.blue} weight={700}>{at.kind === 'same' ? `ℓ₁ = ℓ₂` : 'ℓ₁'}</Label>}
           {a2 && at.kind !== 'same' && <Label x={a2.x} y={a2.y} anchor="end" color={C.red} weight={700}>ℓ₂</Label>}

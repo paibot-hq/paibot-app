@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { W_CHOICES, abs, arg, form, isZero, mul, short, snap, wrap, type C } from './plane-math';
+import { W_CHOICES, abs, absLine, arg, argLine, form, isZero, mul, short, snap, type C } from './plane-math';
 
 // complex/plane's demo. multiply (step 3): the complex plane from −6 to 6; z (drag its dot, in steps of 0.5 within −2..2,
 // or use the buttons), w chosen from i, −1, (√3 + i)/2, 2i, 1/2, and zw. Arcs show arg z and the turn by arg w from z to
@@ -10,12 +10,6 @@ import { W_CHOICES, abs, arg, form, isZero, mul, short, snap, wrap, type C } fro
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'かけ算は回転と拡大', en: 'Multiplication is rotation and scaling', zh: '乘法是旋转和伸缩' },
@@ -115,17 +109,16 @@ function Multiply() {
     { name: 'w', v: w, a: aw as number | null, cls: 'var(--muted)' },
     { name: 'zw', v: zw, a: azw, cls: 'var(--error)' },
   ];
-  const sum = az === null ? null : wrap(az + aw);
+  const sum = az === null ? null : argLine(az, aw);
   const wrapNote = sum && sum.turns !== 0
-    ? { ja: `（${rad(az! + aw)} は −π〜π をはみ出すので、2π を${sum.turns < 0 ? '引いて' : '足して'} ${rad(sum.angle)}）`,
-      en: ` (${rad(az! + aw)} is outside −π to π, so ${sum.turns < 0 ? 'subtract' : 'add'} 2π: ${rad(sum.angle)})`,
-      zh: `（${rad(az! + aw)} 超出了 −π～π，${sum.turns < 0 ? '减去' : '加上'} 2π 得 ${rad(sum.angle)}）` }[lang] : '';
+    ? { ja: `（2π を${sum.turns < 0 ? 'ひく' : 'たす'}）`, en: ` (${sum.turns < 0 ? 'subtract' : 'add'} 2π)`, zh: `（${sum.turns < 0 ? '减去' : '加上'} 2π）` }[lang] : '';
+  const colon = lang === 'ja' ? '：' : ': ';
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} viewBox={`0 0 ${S} ${S}`} width="100%" style={{ maxWidth: 360 }} role="img" aria-label={`z = ${form(z)}, w = ${form(w)}, zw = ${form(zw)}`}
+        <svg ref={svgRef} viewBox={`0 0 ${S} ${S}`} width="100%" style={{ maxWidth: 360 }} role="group" aria-label={`z = ${form(z)}, w = ${form(w)}, zw = ${form(zw)}`}
           onPointerMove={event => { if (drag.current === event.pointerId) toZ(event); }}
-          onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+          onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
           {Array.from({ length: 13 }, (_, i) => i - 6).map(k => <g key={k}>
             <line x1={O + k * U} x2={O + k * U} y1={0} y2={S} className={f.sLine} strokeWidth={k === 0 ? 0 : 0.6} />
             <line x1={0} x2={S} y1={O - k * U} y2={O - k * U} className={f.sLine} strokeWidth={k === 0 ? 0 : 0.6} />
@@ -152,7 +145,7 @@ function Multiply() {
             : <>{tip(pz, 'z', f.tAccent)}{tip(pzw, 'zw', f.tError, close < 20)}</>}
           <circle cx={pz.x} cy={pz.y} r={6} className={f.fAccent} />
           <circle cx={pz.x} cy={pz.y} r={18} fill="transparent" className={f.grip} data-grip="" tabIndex={0} role="slider" aria-label={t('point')}
-            aria-valuetext={`z = ${form(z)}`} onKeyDown={onKey}
+            aria-valuemin={-2} aria-valuemax={2} aria-valuenow={z.re} aria-valuetext={`z = ${form(z)}`} onKeyDown={onKey}
             onPointerDown={event => { event.preventDefault(); drag.current = event.pointerId; try { svgRef.current!.setPointerCapture(event.pointerId); } catch { /* not capturable */ } }} />
         </svg>
       </div>
@@ -169,21 +162,21 @@ function Multiply() {
             <td style={{ padding: '0 .5rem', textAlign: 'right' }}>{r.a === null ? '—' : `${rad(r.a)} (${deg(r.a)})`}</td>
           </tr>)}</tbody>
         </table>
-        <span className={f.line}><b>|zw| = |z| × |w|</b>{lang === 'en' ? ': ' : '：'}{abs(zw).toFixed(2)} = {abs(z).toFixed(2)} × {abs(w).toFixed(2)}</span>
+        <span className={f.line}><b>|zw| = |z| × |w|</b>{colon}{absLine(z, w)}</span>
         {az === null
           ? <span className={f.line}>{t('zero')}</span>
-          : <span className={f.line}><b>arg zw = arg z + arg w</b>{lang === 'en' ? ': ' : '：'}{rad(sum!.angle)} = {rad(az)} + {rad(aw)}{wrapNote}</span>}
+          : <span className={f.line}><b>arg zw = arg z + arg w</b>{colon}{sum!.text}{wrapNote}</span>}
         {wKey === 'half' && <span className={f.line}>{t('half')}</span>}
       </div>
       <div className={f.row} style={{ alignItems: 'center' }}>
         <span style={{ fontSize: '.88rem' }}>{t('re')} <b>{short(z.re)}</b></span>
         <button type="button" className={f.button} aria-label={`${t('re')} −0.5`} disabled={z.re <= -2} onClick={() => setZ({ ...z, re: snap(z.re - 0.5) })}>−</button>
-        <button type="button" className={f.button} aria-label={`${t('re')} +0.5`} disabled={z.re >= 2} onClick={() => setZ({ ...z, re: snap(z.re + 0.5) })}>＋</button>
+        <button type="button" className={f.button} aria-label={`${t('re')} +0.5`} disabled={z.re >= 2} onClick={() => setZ({ ...z, re: snap(z.re + 0.5) })}>+</button>
         <span style={{ fontSize: '.88rem' }}>{t('im')} <b>{short(z.im)}</b></span>
         <button type="button" className={f.button} aria-label={`${t('im')} −0.5`} disabled={z.im <= -2} onClick={() => setZ({ ...z, im: snap(z.im - 0.5) })}>−</button>
-        <button type="button" className={f.button} aria-label={`${t('im')} +0.5`} disabled={z.im >= 2} onClick={() => setZ({ ...z, im: snap(z.im + 0.5) })}>＋</button>
+        <button type="button" className={f.button} aria-label={`${t('im')} +0.5`} disabled={z.im >= 2} onClick={() => setZ({ ...z, im: snap(z.im + 0.5) })}>+</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

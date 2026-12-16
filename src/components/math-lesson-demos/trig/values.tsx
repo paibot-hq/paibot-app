@@ -46,7 +46,7 @@ function UnitCircle() {
   const endR = 0.22 + 0.08 * Math.abs(th) / (2 * Math.PI), back = th - Math.sign(th) * 0.18;
   const backR = 0.22 + 0.08 * Math.abs(back) / (2 * Math.PI);
   const qText = typeof qd === 'number' ? t('q').replace('{n}', loc === 'en' ? ROMAN[qd] : loc === 'zh' ? ZH[qd] : String(qd)) : t('axis');
-  const sign = (text: string | null) => (text === null ? t('none') : text === '0' ? '0' : text.startsWith('−') ? '−' : '＋');
+  const sign = (text: string | null) => (text === null ? t('none') : text === '0' ? '0' : text.startsWith('−') ? '−' : loc === 'ja' ? '＋' : '+');
   const deg = k * 15;
   return (
     <Card title={t('title')}>
@@ -66,14 +66,16 @@ function UnitCircle() {
           <line x1={X(c)} y1={Y(0)} x2={X(c)} y2={Y(s)} style={{ stroke: C.red }} strokeWidth={4} opacity={0.6} />
           <circle cx={X(c)} cy={Y(s)} r={7} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
           <Label x={X(c) + 14 * c + (c < -0.3 ? -2 : 0)} y={Y(s) - 14 * s + 5} anchor="middle" weight={700}>P</Label>
-          <Grip id="P" cx={X(c)} cy={Y(s)} r={20} label={t('grip')} onNudge={(dx, dy) => setK(old => Math.min(48, Math.max(-24, old + (dx || dy))))} />
+          <Grip id="P" cx={X(c)} cy={Y(s)} r={20} label={t('grip')} onNudge={(dx, dy) => setK(old => Math.min(48, Math.max(-24, old + (dx || dy))))}
+            value={{ now: k, min: -24, max: 48, text: `θ = ${piText(k, 12)}` }} />
         </Plane>
       </div>
       <Choice label={t('presets')} value={k} onChange={setK} options={PRESETS.map(p => ({ key: p, label: p === 4 ? t('start') : piText(p, 12) }))} />
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{t('coords')} = ({v.cos}, {v.sin})</span>
         <span className={f.line}>θ = <b>{piText(k, 12)}</b> ({deg}°)</span>
-        <span className={f.line}>cos θ = <b>{v.cos}</b> · sin θ = <b>{v.sin}</b> · tan θ = <b>{v.tan ?? t('undef')}</b></span>
+        {/* cos θ and sin θ in the colours of their segments on the figure (blue across, red up). */}
+        <span className={f.line}><span style={{ color: C.blue, fontWeight: 700 }}>cos θ</span> = <b>{v.cos}</b> · <span style={{ color: C.red, fontWeight: 700 }}>sin θ</span> = <b>{v.sin}</b> · tan θ = <b>{v.tan ?? t('undef')}</b></span>
         <span className={f.line}>{qText} · {t('signs')}: sin {sign(v.sin)}, cos {sign(v.cos)}, tan {sign(v.tan)}</span>
       </p>
     </Card>

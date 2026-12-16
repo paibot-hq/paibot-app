@@ -22,3 +22,22 @@ export function angleOf(x: number, y: number) {
   if (deg < 0) deg = x >= 0 ? 0 : 180;
   return Math.max(0, Math.min(180, deg));
 }
+
+// The exact values the lesson writes (1/√2, √3/2, 1/√3, …) at the angles where they are not whole numbers, as
+// [sin, cos, tan]; null where the value is a whole number (0, 1, −1) or tan is not determined.
+export const EXACT: Record<number, [string | null, string | null, string | null]> = {
+  30: ['1/2', '√3/2', '1/√3'],
+  45: ['1/√2', '1/√2', null],
+  60: ['√3/2', '1/2', '√3'],
+  120: ['√3/2', '−1/2', '−√3'],
+  135: ['1/√2', '−1/√2', null],
+  150: ['1/2', '−√3/2', '−1/√3'],
+};
+
+// A table value: the exact form beside its decimal where there is one ("√3/2 ≈ 0.866", "−1/2 = −0.500"), the decimal alone
+// otherwise.
+export function shown(exact: string | null, v: number) {
+  if (!exact) return dec3(v);
+  const terminates = !exact.includes('√');
+  return `${exact} ${terminates ? '=' : '≈'} ${dec3(v)}`;
+}

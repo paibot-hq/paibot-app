@@ -99,10 +99,12 @@ function Parallelogram({ proof }: { proof?: boolean }) {
           {z1 ? <circle cx={X(0)} cy={Y(0)} r={z2 ? 4 : 6} style={{ fill: C.blue }} /> : <Arrow x1={X(0)} y1={Y(0)} x2={X(a)} y2={Y(c)} color={C.blue} width={3} />}
           <circle cx={X(b)} cy={Y(d)} r={7} style={{ fill: C.orange, stroke: C.bg }} strokeWidth={2} />
           <circle cx={X(a)} cy={Y(c)} r={7} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
-          <Label x={showCut ? X(a) - 12 : X(a) + (a < 0 ? -10 : 10)} anchor={showCut || a < 0 ? 'end' : 'start'} y={showCut ? Y(c) - 8 : Y(c) + (c >= d ? -10 : 18)} color={C.blue} weight={700}>a₁</Label>
-          <Label x={X(b) + (b < 0 ? -10 : 10)} anchor={b < 0 ? 'end' : 'start'} y={Y(d) + (d > c ? -10 : 18) + (a === b && c === d ? 18 : 0)} color={C.orange} weight={700}>a₂</Label>
-          <Grip id="a1" cx={X(a)} cy={Y(c)} r={16} label={t('grip').replace('{v}', 'a₁')} onNudge={(dx, dy) => put('a1', a + dx / 2, c + dy / 2)} />
-          <Grip id="a2" cx={X(b)} cy={Y(d)} r={16} label={t('grip').replace('{v}', 'a₂')} onNudge={(dx, dy) => put('a2', b + dx / 2, d + dy / 2)} />
+          <Label x={showCut ? X(a) - 12 : X(a) + (a < 0 ? -10 : 10)} anchor={showCut || a < 0 ? 'end' : 'start'} y={showCut ? Y(c) - 8 : Y(c) + (c >= d ? -10 : 18)} color={C.blue} weight={700} px={X(a)} py={Y(c)}>a₁</Label>
+          <Label x={X(b) + (b < 0 ? -10 : 10)} anchor={b < 0 ? 'end' : 'start'} y={Y(d) + (d > c ? -10 : 18) + (a === b && c === d ? 18 : 0)} color={C.orange} weight={700} px={X(b)} py={Y(d)}>a₂</Label>
+          <Grip id="a1" cx={X(a)} cy={Y(c)} r={16} label={t('grip').replace('{v}', 'a₁')} onNudge={(dx, dy) => put('a1', a + dx / 2, c + dy / 2)}
+            value={{ now: a, min: -4, max: 4, text: `a₁ = (${dec(a)}, ${dec(c)})` }} />
+          <Grip id="a2" cx={X(b)} cy={Y(d)} r={16} label={t('grip').replace('{v}', 'a₂')} onNudge={(dx, dy) => put('a2', b + dx / 2, d + dy / 2)}
+            value={{ now: b, min: -4, max: 4, text: `a₂ = (${dec(b)}, ${dec(d)})` }} />
         </Plane>
       </div>
       {proof && (
@@ -124,10 +126,10 @@ function Parallelogram({ proof }: { proof?: boolean }) {
       {!proof && <Choice label={t('presets')} value={preset} onChange={i => setM(presets[i])} options={[{ key: 0, label: t('first') }, { key: 1, label: t('swap') }, { key: 2, label: t('shear') }, { key: 3, label: t('flat') }]} />}
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>A = <Mat rows={[[dec(a), dec(b)], [dec(c), dec(d)]]} /></span>
-        <span className={f.big}>det A = ad − bc = {P(a)}·{P(d)} − {P(b)}·{P(c)} = {dec(det)}</span>
+        <span className={f.big}>det A = ad − bc = {P(a)} × {P(d)} − {P(b)} × {P(c)} = {dec(det)}</span>
         <span className={f.line}>{t('area')} = |det A| = {dec(Math.abs(det))}</span>
         {proof && cut && (pc.ok
-          ? <span className={f.line}>(a + b)(c + d) − ac − bd − 2bc = {dec(a + b)}·{dec(c + d)} − {dec(a * c)} − {dec(b * d)} − {dec(2 * b * c)} = {dec(pc.rest)} = ad − bc</span>
+          ? <span className={f.line}>(a + b)(c + d) − ac − bd − 2bc = {P(a + b)} × {P(c + d)} − {P(a * c)} − {P(b * d)} − {P(2 * b * c)} = {dec(pc.rest)} = ad − bc</span>
           : <span className={f.line}>{t('onlyWhen')}</span>)}
         {det < 0 && <span className={f.warnLine}>{t('flipped')}</span>}
         {det === 0 && <span className={f.line}><b>{z1 && z2 ? t('point') : t('zero')}</b></span>}

@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { clampN, divide } from './remainder-math';
 
@@ -10,17 +10,15 @@ import { clampN, divide } from './remainder-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -38,7 +36,7 @@ function Groups() {
   const [b, setB] = useState(3), [n, setN] = useState(14);
   const { q, r } = divide(n, b);
   const t = (k: keyof typeof T) => T[k][lang];
-  const W = LEFT + 9 * P + 12, H = (q + (r ? 1 : 0)) * ROW + (r ? 26 : 6);
+  const W = LEFT + 9 * P + 12, H = (q + (r ? 1 : 0)) * ROW + 6;
   const dots = Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / b), col = i % b, rest = row >= q;
     return <circle key={i} cx={0} cy={0} r={D / 2} className={rest ? f.fOk : f.fAccent}
@@ -48,23 +46,23 @@ function Groups() {
   const main = r === 0
     ? { ja: `${n} ÷ ${b} = ${q}（わりきれる）`, en: `${n} ÷ ${b} = ${q} (divides evenly)`, zh: `${n} ÷ ${b} = ${q}（除尽）` }[lang]
     : { ja: `${n} ÷ ${b} = ${q} あまり ${r}`, en: `${n} ÷ ${b} = ${q} R ${r}`, zh: `${n} ÷ ${b} = ${q} 余 ${r}` }[lang];
-  const check = { ja: `確かめ：${b} × ${q} + ${r} = ${n}`, en: `Check: ${b} × ${q} + ${r} = ${n}`, zh: `验算：${b} × ${q} + ${r} = ${n}` }[lang];
+  const check = { ja: `確かめ：${b} × ${q} + ${r} = ${n}`, en: `Check: ${b} × ${q} + ${r} = ${n}`, zh: `验算: ${b} × ${q} + ${r} = ${n}` }[lang];
   const setDivisor = (nb: number) => { setB(nb); setN(clampN(n, nb)); };
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 300 }} role="img" aria-label={`${main}. ${check}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 300 }} role="img" aria-label={`${main}. ${r > 0 ? `${restLabel}. ` : ''}${check}`}>
           {Array.from({ length: q }, (_, row) => <rect key={row} x={LEFT} y={3 + row * ROW + 1} width={b * P + 4} height={ROW - 2} rx={6} className={f.sAccent} strokeWidth={1.5} />)}
           {dots}
-          {r > 0 && <text x={LEFT} y={3 + (q + 1) * ROW + 16} className={f.tOk}>↑ {restLabel}</text>}
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{main}</span>
+        {r > 0 && <span className={f.line} style={{ color: 'var(--success)', fontWeight: 700 }}>{restLabel}</span>}
         <span className={f.line}>{check}</span>
       </p>
       <Pm label={t('n')} text={String(n)} canDec={n > b} canInc={n < 10 * b - 1} onDec={() => setN(n - 1)} onInc={() => setN(n + 1)} />
-      <label className={f.slider}>{t('n')}{lang === 'en' ? ': ' : '：'}<b>{n}</b>
+      <label className={f.slider}>{t('n')}{lang === 'ja' ? '：' : ': '}<b>{n}</b>
         <input type="range" min={b} max={10 * b - 1} step={1} value={n} onChange={event => setN(Number(event.target.value))} />
       </label>
       <Pm label={t('b')} text={String(b)} canDec={b > 2} canInc={b < 9} onDec={() => setDivisor(b - 1)} onInc={() => setDivisor(b + 1)} />
@@ -72,7 +70,7 @@ function Groups() {
         {[[29, 9], [35, 5]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={n === x && b === y}
           onClick={() => { setB(y); setN(x); }}>{x} ÷ {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

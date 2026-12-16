@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { ITEMS, allowed, leaves, product, type Kind } from './arrangements-math';
 
@@ -10,20 +10,12 @@ import { ITEMS, allowed, leaves, product, type Kind } from './arrangements-math'
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
-
 const T = {
   title: { ja: '樹形図で並べ方を数える', en: 'Count the arrangements with a tree diagram', zh: '用树状图数排法' },
   people: { ja: '人（A, B, C, D）', en: 'People (A, B, C, D)', zh: '人（A, B, C, D）' },
   cards: { ja: 'カード（0, 1, 2, 3）', en: 'Cards (0, 1, 2, 3)', zh: '卡片（0, 1, 2, 3）' },
-  n: { ja: 'もとの数 n', en: 'Things n', zh: '总数 n' },
-  r: { ja: '並べる個数 r', en: 'Places r', zh: '排列个数 r' },
+  n: { ja: 'もとの数 n', en: 'Items n', zh: '总数 n' },
+  r: { ja: '並べる個数 r', en: 'Arranged r', zh: '排列个数 r' },
   less: (lang: Lang, s: string) => ({ ja: `${s}を1減らす`, en: `Decrease ${s} by 1`, zh: `${s}减 1` })[lang],
   more: (lang: Lang, s: string) => ({ ja: `${s}を1増やす`, en: `Increase ${s} by 1`, zh: `${s}加 1` })[lang],
   noZero: { ja: '0 を先頭に置かない', en: 'No 0 in front', zh: '0 不放在首位' },
@@ -38,6 +30,7 @@ const T = {
   tap: { ja: '枝の先をタップすると、そこへの道すじが太くなります。', en: 'Tap the end of a branch to light up the path to it.', zh: '点按枝杈的末端，通向它的路径会变粗。' },
 };
 
+const SEP = { ja: '・', en: ', ', zh: '、' };
 const W = 360, ROW = 26, X0 = 14;
 
 function Tree() {
@@ -70,14 +63,15 @@ function Tree() {
   const nodes = new Map([...groups].map(([key, g]) => [key, { path: g.path, depth: g.depth, y: (leafY(g.first) + leafY(g.last)) / 2 }]));
   const rootY = all.length ? (leafY(0) + leafY(all.length - 1)) / 2 : H / 2;
   const on = (path: number[]) => picked !== null && all[picked].slice(0, path.length).join(',') === path.join(',');
-  const leafText = (path: number[]) => path.map(i => items[i]).join(kind === 'cards' && !zeroRule ? '・' : '');
+  // Cards without the 0 rule are a row of cards, not a number: "0・1" in ja, "0, 1" in en, "0、1" in zh.
+  const leafText = (path: number[]) => path.map(i => items[i]).join(kind === 'cards' && !zeroRule ? SEP[lang] : '');
 
   const step = (set: (v: number) => void, v: number) => { set(v); setPicked(null); };
   const counter = (label: string, value: number, canDown: boolean, canUp: boolean, down: () => void, up: () => void) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
       <span style={{ minWidth: '7em' }}>{label} = <b>{value}</b></span>
       <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.less(lang, label)} disabled={!canDown} onClick={down}>−</button>
-      <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.more(lang, label)} disabled={!canUp} onClick={up}>＋</button>
+      <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.more(lang, label)} disabled={!canUp} onClick={up}>{lang === 'ja' ? '＋' : '+'}</button>
     </div>
   );
   const nUpBlocked = n < 4 && !allowed(n + 1, r);
@@ -85,7 +79,7 @@ function Tree() {
   const key = (i: number) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPicked(i); } };
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.row} role="group">
         {(['people', 'cards'] as const).map(k => <button key={k} type="button" className={f.button} aria-pressed={kind === k}
           onClick={() => { setKind(k); setPicked(null); }}>{T[k][lang]}</button>)}
@@ -135,7 +129,7 @@ function Tree() {
       {kind === 'cards' && <label style={{ display: 'inline-flex', alignItems: 'center', gap: '.35rem', minHeight: 44, opacity: r === 1 ? 0.5 : 1 }}>
         <input type="checkbox" checked={noZero} disabled={r === 1} onChange={e => { setNoZero(e.target.checked); setPicked(null); }} /> {T.noZero[lang]}
       </label>}
-    </Card>
+    </DemoCard>
   );
 }
 

@@ -23,12 +23,16 @@ export const UP: Pt = [-Math.sin(rad(TILT)), -Math.cos(rad(TILT))];
 const add = (p: Pt, q: Pt, k = 1): Pt => [p[0] + q[0] * k, p[1] + q[1] * k];
 const turnVec = (v: Pt, deg: number): Pt => { const c = Math.cos(rad(deg)), s = Math.sin(rad(deg)); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
 
-// Ruler 1 after sliding `slide` px up the rail, turned counter-clockwise by `turn` degrees about its right-angle corner:
-// the corner, the end of the long leg (87px, along line a) and the end of the short leg (50px, along the rail).
+// Ruler 1 after sliding `slide` px up the rail, turned counter-clockwise by `turn` degrees about the end of its short leg,
+// which stays on the rail (so the corner swings away from ruler 2 and the two rulers never overlap): the corner, the end
+// of the long leg (87px, along line a when not turned) and the end of the short leg (50px, along the rail).
 export function ruler1(slide: number, turn = 0): { corner: Pt; long: Pt; short: Pt; dir: Pt } {
-  const corner = add(ORIGIN, UP, slide), dir = turnVec(ALONG, -turn), up = turnVec(UP, -turn);
-  return { corner, long: add(corner, dir, 87), short: add(corner, up, 50), dir };
+  const short = add(ORIGIN, UP, slide + 50), dir = turnVec(ALONG, -turn), up = turnVec(UP, -turn);
+  const corner = add(short, up, -50);
+  return { corner, long: add(corner, dir, 87), short, dir };
 }
+// How far a point lies to the right of the rail (the line through ORIGIN along UP), in px; negative is ruler 2's side.
+export const rightOfRail = (p: Pt) => (p[0] - ORIGIN[0]) * -UP[1] + (p[1] - ORIGIN[1]) * UP[0];
 // Ruler 2 (fixed): right angle 10px below line a on the rail, long leg 121px up the rail, short leg 70px to the left.
 export const RULER2 = (() => { const corner = add(ORIGIN, UP, -10); return { corner, long: add(corner, UP, 121), short: add(corner, ALONG, -70) }; })();
 

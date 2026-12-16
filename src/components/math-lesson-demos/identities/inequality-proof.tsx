@@ -1,6 +1,6 @@
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { AREA, X_MAX, X_MIN, am, fence, gm, num, other } from './inequality-proof-math';
 
@@ -10,13 +10,6 @@ import { AREA, X_MAX, X_MIN, am, fence, gm, num, other } from './inequality-proo
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { lang: Lang; label: string; valueText: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
@@ -26,7 +19,7 @@ function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { 
     <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
     <button type="button" className={f.button} aria-label={down} disabled={value <= min} onClick={() => set(value - step)}>−</button>
     <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e => set(Number(e.target.value))} />
-    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -39,10 +32,10 @@ const T = {
   fence: { ja: '柵の長さ', en: 'Fence', zh: '篱笆长度' },
   am: { ja: '相加平均', en: 'Arithmetic mean', zh: '算术平均数' },
   gm: { ja: '相乗平均', en: 'Geometric mean', zh: '几何平均数' },
-  equal: { ja: '等号成立：正方形のとき柵は最短の 16 m', en: 'Equality: as a square, the fence is the shortest, 16 m', zh: '等号成立：正方形时篱笆最短，为 16 m' },
+  equal: { ja: '等号成立：正方形のとき柵は最短の 16 m', en: 'Equality: as a square, the fence is the shortest, 16 m', zh: '正方形时等号成立，篱笆最短，为 16 m' },
   longer: (lang: Lang, d: string) => ({ ja: `柵は 16 m より長い（差 ${d} m）`, en: `The fence is longer than 16 m (by ${d} m)`, zh: `篱笆比 16 m 长（差 ${d} m）` })[lang],
   square: { ja: '正方形 x = 4', en: 'Square x = 4', zh: '正方形 x = 4' },
-  scrub: { ja: '図を横になぞると、花壇の形も変えられます（右へ：横長）。', en: 'Scrub sideways on the figure to change the shape too (to the right: wider).', zh: '在图上左右滑动也能改变形状（向右：变宽）。' },
+  scrub: { ja: '図を横になぞると、花壇の形も変えられます（右へ：横長）。', en: 'Scrub sideways on the figure to change the shape too (to the right: wider).', zh: '在图上左右滑动也能改变形状（向右滑动变宽）。' },
 };
 
 const U = 18, FRAME = 300, BAR_MAX = 8.5;
@@ -81,10 +74,10 @@ function Rectangle() {
   };
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, w0: other(x) }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${T.side(lang, num(x))}, ${T.across(lang, num(y))}, ${T.fence[lang]} ${num(F)} m`}>
           <rect x={x0} y={0} width={FRAME} height={FRAME} className={`${f.sLine} ${f.dash}`} />
           <rect x={x0} y={y0 - rh} width={rw} height={rh} className={f.fSoft} />
@@ -111,7 +104,7 @@ function Rectangle() {
         <button type="button" className={f.button} aria-pressed={x === 8} onClick={() => setX(8)}>x = 8</button>
       </div>
       <p className={f.readout}>{T.scrub[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

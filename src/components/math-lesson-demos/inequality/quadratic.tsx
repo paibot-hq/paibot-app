@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { disc, exact, num, roots, solve, type Op, type Solution } from './quadratic-math';
 
@@ -10,13 +10,6 @@ import { disc, exact, num, roots, solve, type Op, type Solution } from './quadra
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { lang: Lang; label: string; valueText: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
@@ -26,7 +19,7 @@ function Stepper({ lang, label, valueText, value, min, max, step, onChange }: { 
     <label htmlFor={id}>{label} <output htmlFor={id}>{valueText}</output></label>
     <button type="button" className={f.button} aria-label={down} disabled={value <= min} onClick={() => set(value - step)}>−</button>
     <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={e => set(Number(e.target.value))} />
-    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => set(value + step)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -127,10 +120,13 @@ function Parabola({ variant }: { variant: Variant }) {
   const rootsText = !r ? T.noReal[lang] : r.double ? T.double[lang]
     : r.whole ? `x = ${e![0]}, ${e![1]}` : `x = ${e![0]} ≈ ${num(r.lo)}, ${e![1]} ≈ ${num(r.hi)}`;
   const presets = (isShift ? [[3, T.presetTwo], [4, T.presetTouch], [6, T.presetNone]] : [[3, T.presetTwo], [4, T.presetTouch], [5, T.presetNone]]) as [number, Record<Lang, string>][];
-  const colon = lang === 'en' ? ': ' : '：';
+  const colon = lang === 'ja' ? '：' : ': ';
+  // The vertex's label: above it when it is on or above the axis; below it otherwise, and then under the roots' labels
+  // (y0 + 22) when it would reach them.
+  const vertexY = k < 4 ? Math.max(Y(k - 4) + 18, y0 + 40) : Y(k - 4) - 8;
 
   return (
-    <Card lang={lang} title={T.title[variant][lang]}>
+    <DemoCard title={T.title[variant][lang]}>
       <div className={f.readout} aria-live="polite">
         <span className={f.big}>y = {poly(k)}</span>
         <span className={f.line}><b>D = 16 − 4k = {num(D)} {dSign}</b>{colon}{shape[lang]}</span>
@@ -139,7 +135,7 @@ function Parabola({ variant }: { variant: Variant }) {
       </div>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, k0: k }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`y = ${poly(k)}. ${shape[lang]}. ${rootsText}`}>
           <defs><clipPath id={clipId}><rect x={padL} y={padT} width={w - padL - 8} height={h - padT - padB} /></clipPath></defs>
           {Array.from({ length: 7 }, (_, i) => i - 1).map(x => <line key={`x${x}`} x1={X(x)} x2={X(x)} y1={Y(YMAX)} y2={Y(YMIN)} className={f.sLine} strokeWidth={0.6} />)}
@@ -155,7 +151,7 @@ function Parabola({ variant }: { variant: Variant }) {
             <line x1={X(x)} x2={X(x)} y1={y0 - 6} y2={y0 + 6} className={f.sError} strokeWidth={2.5} />
             <text x={X(x) - (near && i === 0 ? 16 : 0)} y={y0 + 22} textAnchor="middle" className={f.tText}>{num(x)}</text>
           </g>)}
-          <text x={X(2)} y={k < 4 ? Y(k - 4) + 18 : Y(k - 4) - 8} textAnchor="middle" className={f.tMuted} clipPath={`url(#${clipId})`}>({'2'}, {num(k - 4)})</text>
+          <text x={X(2)} y={vertexY} textAnchor="middle" className={f.tMuted} clipPath={`url(#${clipId})`}>({'2'}, {num(k - 4)})</text>
         </svg>
       </div>
       <Stepper lang={lang} label="k" valueText={num(k)} value={k} min={kMin} max={7} step={0.5} onChange={setK} />
@@ -167,7 +163,7 @@ function Parabola({ variant }: { variant: Variant }) {
       </div>
       {!isShift && <p className={f.readout}>{T.ball(lang, k)}</p>}
       <p className={f.readout}>{T.scrub[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

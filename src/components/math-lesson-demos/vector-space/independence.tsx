@@ -5,15 +5,15 @@ import { clamp, dec, vec } from '../linear-function/kit/format';
 import { Arrow, C, Card, Choice, Clipped, Grip, Label, Plane, Stepper, f, frame, useDrag, useLoc, type T3 } from '../linear-function/kit/plane';
 
 // vector-space/independence, step 0 (span): v₁ (blue) and v₂ (orange), their tips dragged on the integer grid (−3…3), and
-// the linear combination c₁v₁ + c₂v₂ (black, the parallelogram of c₁v₁ and c₂v₂ dashed). With det[v₁ v₂] ≠ 0 the
+// the linear combination c₁v₁ + c₂v₂ (black, the parallelogram of c₁v₁ and c₂v₂ dashed). With det(v₁ v₂) ≠ 0 the
 // combinations reach every point; with det = 0 only the grey line (or the origin).
 
 const W = {
   title: { ja: '係数を動かして、1次結合で届く点を見る', en: 'Move the coefficients and see what the combinations reach', zh: '改变系数，看线性组合能到达哪些点' },
   fig: { ja: 'v₁、v₂ と1次結合 c₁v₁ + c₂v₂', en: 'v₁, v₂ and the combination c₁v₁ + c₂v₂', zh: 'v₁、v₂ 与线性组合 c₁v₁ + c₂v₂' },
-  indep: { ja: '1次独立：平面のどの点にも届く', en: 'Linearly independent: they reach every point of the plane', zh: '线性无关：能到达平面上的每个点' },
-  dep: { ja: '1次従属：届くのは直線の上だけ', en: 'Linearly dependent: they reach only the points of a line', zh: '线性相关：只能到达一条直线上的点' },
-  dep0: { ja: '1次従属：届くのは原点だけ', en: 'Linearly dependent: they reach only the origin', zh: '线性相关：只能到达原点' },
+  indep: { ja: '1次独立：平面のどの点にも届く', en: 'Linearly independent: they reach every point of the plane', zh: '线性无关，能到达平面上的每个点' },
+  dep: { ja: '1次従属：届くのは直線の上だけ', en: 'Linearly dependent: they reach only the points of a line', zh: '线性相关，只能到达一条直线上的点' },
+  dep0: { ja: '1次従属：届くのは原点だけ', en: 'Linearly dependent: they reach only the origin', zh: '线性相关，只能到达原点' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
   first: { ja: '最初', en: 'Start', zh: '最初' },
   parallel: { ja: '平行', en: 'Parallel', zh: '平行' },
@@ -21,6 +21,8 @@ const W = {
 } satisfies Record<string, T3>;
 type V = readonly [number, number];
 const PRESETS: readonly (readonly [V, V])[] = [[[2, 1], [1, 3]], [[2, 1], [-2, -1]]];
+// A factor in brackets when negative, as the lesson writes 2·(−3) and + (−1.5)(1, −3).
+const paren = (x: number) => (x < 0 ? `(${dec(x)})` : dec(x));
 
 function Span() {
   const loc = useLoc(), t = (k: keyof typeof W) => W[k][loc];
@@ -54,11 +56,14 @@ function Span() {
           {arrow(sum, C.text, 4)}
           {arrow(v2, C.orange, 2.6)}
           {arrow(v1, C.blue, 2.6)}
-          <Label x={X(v1[0]) + 8} y={Y(v1[1]) - 8} color={C.blue} weight={700}>{same ? 'v₁ = v₂' : 'v₁'}</Label>
-          {!same && <Label x={X(v2[0]) + 8} y={Y(v2[1]) + (Math.hypot(v1[0] - v2[0], v1[1] - v2[1]) < 1.5 ? 18 : -8)} color={C.orange} weight={700}>v₂</Label>}
-          <Label x={X(sum[0]) + 8} y={Y(sum[1]) + 16} weight={700}>c₁v₁ + c₂v₂</Label>
-          <Grip id="v1" cx={X(v1[0])} cy={Y(v1[1])} r={16} label={t('grip').replace('{v}', 'v₁')} onNudge={(dx, dy) => put('v1', v1[0] + dx, v1[1] + dy)} />
-          <Grip id="v2" cx={X(v2[0]) + off} cy={Y(v2[1]) + off} r={16} label={t('grip').replace('{v}', 'v₂')} onNudge={(dx, dy) => put('v2', v2[0] + dx, v2[1] + dy)} />
+          <Label x={X(v1[0]) + 8} y={Y(v1[1]) - 8} color={C.blue} weight={700} px={X(v1[0])} py={Y(v1[1])}>{same ? 'v₁ = v₂' : 'v₁'}</Label>
+          {!same && <Label x={X(v2[0]) + 8} y={Y(v2[1]) + (Math.hypot(v1[0] - v2[0], v1[1] - v2[1]) < 1.5 ? 18 : -8)} color={C.orange} weight={700} px={X(v2[0])} py={Y(v2[1])}>v₂</Label>}
+          {/* Left of the tip when the sum is in the right half, so that it stays in the frame. */}
+          <Label x={X(sum[0]) + (sum[0] > 0 ? -8 : 8)} y={Y(sum[1]) + 16} anchor={sum[0] > 0 ? 'end' : 'start'} weight={700} px={X(sum[0])} py={Y(sum[1])}>c₁v₁ + c₂v₂</Label>
+          <Grip id="v1" cx={X(v1[0])} cy={Y(v1[1])} r={16} label={t('grip').replace('{v}', 'v₁')} onNudge={(dx, dy) => put('v1', v1[0] + dx, v1[1] + dy)}
+            value={{ now: v1[0], min: -3, max: 3, text: `v₁ = ${vec(v1)}` }} />
+          <Grip id="v2" cx={X(v2[0]) + off} cy={Y(v2[1]) + off} r={16} label={t('grip').replace('{v}', 'v₂')} onNudge={(dx, dy) => put('v2', v2[0] + dx, v2[1] + dy)}
+            value={{ now: v2[0], min: -3, max: 3, text: `v₂ = ${vec(v2)}` }} />
           {same && <circle cx={X(v2[0]) + off} cy={Y(v2[1]) + off} r={6} style={{ fill: C.bg, stroke: C.orange }} strokeWidth={2.5} />}
         </Plane>
       </div>
@@ -69,8 +74,8 @@ function Span() {
       <Choice label={t('presets')} value={preset} onChange={i => { setV(PRESETS[i]); setC([1, 1]); }} options={[{ key: 0, label: t('first') }, { key: 1, label: t('parallel') }]} />
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>v₁ = {vec(v1)}, v₂ = {vec(v2)}</span>
-        <span className={f.line}>c₁v₁ + c₂v₂ = {dec(c1)}{vec(v1)} + {dec(c2)}{vec(v2)} = <b>{vec(sum)}</b></span>
-        <span className={f.line}>det[v₁ v₂] = {dec(v1[0])}·{dec(v2[1])} − {dec(v1[1])}·{dec(v2[0])} = <b>{dec(det)}</b></span>
+        <span className={f.line}>c₁v₁ + c₂v₂ = {paren(c1)}{vec(v1)} + {paren(c2)}{vec(v2)} = <b>{vec(sum)}</b></span>
+        <span className={f.line}>det(v₁ v₂) = {paren(v1[0])}·{paren(v2[1])} − {paren(v1[1])}·{paren(v2[0])} = <b>{dec(det)}</b></span>
         <span className={f.big}>{det !== 0 ? t('indep') : dir ? t('dep') : t('dep0')}</span>
       </p>
     </Card>

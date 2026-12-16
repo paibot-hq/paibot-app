@@ -31,7 +31,7 @@ const T = {
     hint: 'You can also slide sideways across the figure to change n.',
   },
   zh: {
-    c: '：',
+    c: ': ',
     title: '分割得更细，长方形面积之和会去向哪里？',
     aria: (c: string, n: number, s: string) => `${c} 的图象和 ${n} 个长方形。面积之和 ${s}`,
     pieces: '分割数 n', rule: '高的取法',
@@ -80,13 +80,15 @@ function Riemann() {
     setN(clamp(d.n0 + Math.round((event.clientX - d.x) / 6), 1, N_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
   const pick = (i: number) => { setWhich(i); setN(CURVES[i].n0); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, n0: n }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, n, sumText)}>
           {yTicks.map(v => <g key={v}>
             <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={f.sLine} />
@@ -118,7 +120,7 @@ function Riemann() {
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>n = <b>{n}</b>　{t.rule}{t.c}<b>{t.rules[rule]}</b></span>
         <span className={f.big}>{isCar ? t.carSum : t.sum} = {sumText}{unit}</span>
-        <span className={f.line}>{t.exact} ∫<sub>{curve.a}</sub><sup>{curve.b}</sup> = <b>{curve.exact}{unit}</b>　{t.diff} {fmt(sum - curve.exact, 4)}{unit}</span>
+        <span className={f.line}>{t.exact} ∫<sub>{curve.a}</sub><sup>{curve.b}</sup> {curve.integrand} = <b>{curve.exact}{unit}</b>　{t.diff} {fmt(sum - curve.exact, 4)}{unit}</span>
         <span className={f.line}>{t.hint}</span>
       </p>
     </DemoCard>

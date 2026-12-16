@@ -14,7 +14,8 @@ export function roots(k: number) {
 }
 
 const minus = (s: string) => s.replace(/-/g, '−');
-export const num = (v: number) => minus(Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(2));
+// To 2 decimals, trailing zeros dropped (−0.5, 0.27, 3).
+export const num = (v: number) => minus(Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(Number(v.toFixed(2))));
 // "√0.5", "√6": the radicand as written.
 export const surd = (s: number) => `√${s}`;
 // The two roots written exactly: "1" and "3", or "2 − √0.5" and "2 + √0.5".

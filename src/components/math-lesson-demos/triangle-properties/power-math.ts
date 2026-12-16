@@ -35,3 +35,8 @@ export function cut(p: Pt, phi: number): Cut {
   const PA = Math.abs(t1), PB = Math.abs(t2);
   return { kind: 'two', A: at(t1), B: at(t2), PA, PB, product: PA * PB };
 }
+
+// One step of φ from a key or a stepper button: to the next whole degree in the direction pressed (from the tangent's
+// 36.87°, + gives 37° and − gives 36°), kept within 0°–179°.
+export const stepPhi = (phi: number, dir: 1 | -1) =>
+  Math.max(0, Math.min(179, dir > 0 ? Math.floor(phi) + 1 : Math.ceil(phi) - 1));

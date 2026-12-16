@@ -19,7 +19,7 @@ import { commonFactors, fitSide, gcd, tiling } from '../../src/components/math-l
 import { refit } from '../../src/components/math-lesson-demos/division/basic-math.ts';
 import { clampN, divide } from '../../src/components/math-lesson-demos/division-remainder/remainder-math.ts';
 import { area } from '../../src/components/math-lesson-demos/decimal/mul-div-math.ts';
-import { arg, form, mul, W_CHOICES, wrap } from '../../src/components/math-lesson-demos/complex/plane-math.ts';
+import { absLine, arg, argLine, form, mul, W_CHOICES, wrap } from '../../src/components/math-lesson-demos/complex/plane-math.ts';
 import { digitChar, maxValue, rebase, step, valueOf } from '../../src/components/math-lesson-demos/integers/base-n-math.ts';
 import { congruent, divmod } from '../../src/components/math-lesson-demos/integers/congruence-math.ts';
 import { divisions, squares } from '../../src/components/math-lesson-demos/integers/euclid-math.ts';
@@ -213,6 +213,22 @@ test('complex/plane: multiplying turns and stretches', () => {
   assert.deepEqual(W_CHOICES.map(c => c.key), ['i', '-1', 'r3', '2i', 'half']);
 });
 
+test('complex/plane: the readout never joins rounded numbers with "="', () => {
+  const w = key => W_CHOICES.find(c => c.key === key).w;
+  // 2 + i with 2i: |z| = √5 ≈ 2.236, so 2.24 × 2.00 is not 4.47.
+  assert.equal(absLine({ re: 2, im: 1 }, w('2i')), '2.24 × 2.00 ≈ 4.47');
+  // Exact numbers keep "=": 2i (|z| = 2) with i.
+  assert.equal(absLine({ re: 0, im: 2 }, w('i')), '2.00 × 1.00 = 2.00');
+  assert.equal(absLine({ re: 2, im: 0 }, w('half')), '2.00 × 0.50 = 1.00');
+  // Angles in radians are rounded: "≈"; 0 + 0 = 0 is exact.
+  assert.deepEqual(argLine(arg({ re: 2, im: 1 }), arg(w('i'))), { text: '0.46 + 1.57 ≈ 2.03', turns: 0 });
+  assert.deepEqual(argLine(0, 0), { text: '0.00 + 0.00 = 0.00', turns: 0 });
+  // −2 + 2i with i: the sum 3.93 leaves −π..π; the sum comes first, then the angle it becomes.
+  assert.deepEqual(argLine(arg({ re: -2, im: 2 }), arg(w('i'))), { text: '2.36 + 1.57 ≈ 3.93 → −2.36', turns: -1 });
+  // −2 − 2i with −1: −2.36 + 3.14 = 0.79, no wrap.
+  assert.deepEqual(argLine(arg({ re: -2, im: -2 }), arg(w('-1'))), { text: '−2.36 + 3.14 ≈ 0.79', turns: 0 });
+});
+
 test('integers/base-n: carrying and changing the base', () => {
   assert.equal(valueOf([1, 0, 1, 1, 0], 2), 22);
   assert.equal(valueOf([0, 1, 1, 0, 1], 2), 13);
@@ -235,10 +251,19 @@ test('integers/congruence: remainders and congruent numbers', () => {
   assert.deepEqual(divmod(15, 12), { q: 1, r: 3 });
   assert.deepEqual(divmod(-3, 7), { q: -1, r: 4 });
   assert.deepEqual(divmod(-7, 5), { q: -2, r: 3 });
-  assert.deepEqual(congruent(16, 7, 0, 60), [2, 9, 16, 23, 30, 37]);
-  assert.deepEqual(congruent(58, 7, 0, 60), [2, 9, 16, 23, 30, 58]);
-  assert.deepEqual(congruent(15, 12, 0, 60), [3, 15, 27, 39, 51]);
-  assert.deepEqual(congruent(-3, 7, -20, 60), [-17, -10, -3, 4, 11, 18]);
+  // A window of 6 numbers in a row, a as near its middle as the ends allow, and where the list was cut ("…").
+  assert.deepEqual(congruent(16, 7, 0, 60), { list: [2, 9, 16, 23, 30, 37], before: false, after: true });
+  assert.deepEqual(congruent(58, 7, 0, 60), { list: [23, 30, 37, 44, 51, 58], before: true, after: false });
+  assert.deepEqual(congruent(37, 7, 0, 60), { list: [23, 30, 37, 44, 51, 58], before: true, after: false });
+  assert.deepEqual(congruent(30, 7, 0, 60), { list: [16, 23, 30, 37, 44, 51], before: true, after: true });
+  assert.deepEqual(congruent(15, 12, 0, 60), { list: [3, 15, 27, 39, 51], before: false, after: false });
+  assert.deepEqual(congruent(-3, 7, -20, 60), { list: [-17, -10, -3, 4, 11, 18], before: false, after: true });
+  // Never a jump: the numbers shown are always m apart, and a is among them.
+  for (let m = 2; m <= 12; m++) for (let a = 0; a <= 60; a++) {
+    const { list } = congruent(a, m, 0, 60);
+    assert.ok(list.includes(a), `${a} mod ${m}`);
+    for (let i = 1; i < list.length; i++) assert.equal(list[i] - list[i - 1], m, `${a} mod ${m}`);
+  }
 });
 
 test('integers/euclid: divisions and the squares they cut', () => {

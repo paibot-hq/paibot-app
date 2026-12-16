@@ -86,6 +86,8 @@ function NumberLine() {
     setK(clamp(d.k0 + Math.round((event.clientX - d.x) / ((w - g.l - g.r) / K_MAX)), 0, K_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
   const ticks = Array.from({ length: 27 }, (_, i) => i - 2);
   const arrowEnd = x + Math.sign(v) * arrow;
 
@@ -93,7 +95,7 @@ function NumberLine() {
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, k0: k }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h1} viewBox={`0 0 ${w} ${h1}`} role="img" aria-label={t.line(fmt(x), t.dir[dir])}>
           <defs>
             <marker id={marker} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -115,16 +117,17 @@ function NumberLine() {
             <text x={g.l - 5} y={GY(v2) + 4} textAnchor="end" className={f.tMuted}>{v2}</text>
           </g>)}
           {[0, 1, 2, 3, 4, 5].map(s => <text key={s} x={GX(s)} y={h2 - 6} textAnchor="middle" className={f.tMuted}>{s}</text>)}
-          <text x={w - g.r} y={h2 - 6} textAnchor="end" className={f.tMuted}>t</text>
+          <text x={w - g.r} y={GY(0) - 5} textAnchor="end" className={f.tMuted}>t</text>
           <text x={g.l + 4} y={g.t + 10} className={f.tMuted}>x</text>
           <path d={rest} className={`${f.sMuted} ${f.dash}`} strokeWidth={1.2} />
           <path d={done} className={f.sAccent} strokeWidth={3} />
           <circle cx={GX(tt)} cy={GY(x)} r={6} className={f.fText} />
         </svg>
       </div>
-      <DemoStepper label="t" valueText={fmt(tt)} min={0} max={K_MAX} step={1} value={k} onChange={v2 => { setPlaying(false); setK(clamp(v2, 0, K_MAX)); }} />
+      <DemoStepper label="t" valueText={fmt(tt)} min={0} max={K_MAX / 20} step={0.05} value={tt}
+        onChange={v2 => { setPlaying(false); setK(clamp(Math.round(v2 * 20), 0, K_MAX)); }} />
       {!reduced && <div className={f.row}>
-        <button type="button" className={f.button} aria-pressed={playing} onClick={() => {
+        <button type="button" className={f.button} onClick={() => {
           if (playing) { setPlaying(false); return; }
           if (k >= K_MAX) setK(0);
           setPlaying(true);

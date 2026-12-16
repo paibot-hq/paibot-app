@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f, fmt } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { IN, OUT, R, TANGENTS, cut, power, type Pt } from './power-math';
+import { IN, OUT, R, TANGENTS, cut, power, stepPhi, type Pt } from './power-math';
 
 // triangle-properties/power's demo. rotate (step 4, the tangent): the circle of radius 4.5 about O and the line ℓ
 // through P, turned about P by dragging it or with the stepper. P outside at (7.5, 0) gives the lesson's PA = 3,
@@ -65,6 +65,11 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -89,19 +94,23 @@ function Rotate() {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    setPhi(Math.max(0, Math.min(179, Math.round(phi) + step)));
+    setPhi(stepPhi(phi, step));
   };
   const toTangent = () => setPhi(Math.abs(phi - TANGENTS[0]) <= Math.abs(phi - TANGENTS[1]) ? TANGENTS[0] : TANGENTS[1]);
 
   const c = cut(P, phi), rad = (phi * Math.PI) / 180, u: Pt = [Math.cos(rad), Math.sin(rad)];
   const far = 30, l1: Pt = [P[0] - u[0] * far, P[1] - u[1] * far], l2: Pt = [P[0] + u[0] * far, P[1] + u[1] * far];
-  const handle: Pt = [P[0] + u[0] * 1.3, P[1] + u[1] * 1.3];
+  // The round handle 1.1 from P, so that at φ = 0° it stays inside the figure (x = 8.6 of 9).
+  const handle: Pt = [P[0] + u[0] * 1.1, P[1] + u[1] * 1.1];
   const phiText = Number.isInteger(phi) ? String(phi) : fmt(phi);
-  // Labels A and B: beside the point, away from O; when they come within 20px, on either side of ℓ.
+  // Labels A and B: beside the point, away from O; when they come within 20px, or when away from O is along ℓ, on
+  // either side of ℓ.
   const normal: Pt = [-u[1], u[0]];
   const label = (p: Pt, side: number, close: boolean): Pt => {
-    if (close) return [X(p[0]) + normal[0] * 12 * side, Y(p[1]) - normal[1] * 12 * side + 4];
     const len = Math.hypot(p[0], p[1]) || 1;
+    // Away from O, unless that is nearly along ℓ (ℓ through or near O), where the letter would sit on the line.
+    const along = Math.abs((p[0] * u[1] - p[1] * u[0]) / len) < 0.17; // within 10°
+    if (close || along) return [X(p[0]) + normal[0] * 16 * side, Y(p[1]) - normal[1] * 16 * side + 4];
     return [X(p[0]) + (p[0] / len) * 14, Y(p[1]) - (p[1] / len) * 14 + 4];
   };
   const close = c.kind === 'two' && Math.hypot(X(c.A[0]) - X(c.B[0]), Y(c.A[1]) - Y(c.B[1])) < 20;
@@ -111,16 +120,20 @@ function Rotate() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(outside ? t.out : t.in, phiText)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(outside ? t.out : t.in, phiText)}>
           <line x1={0} y1={Y(0)} x2={W} y2={Y(0)} className={f.sLine} />
           <line x1={X(0)} y1={0} x2={X(0)} y2={H} className={f.sLine} />
           <circle cx={X(0)} cy={Y(0)} r={R * U} className={f.sText} strokeWidth={2} />
           <circle cx={X(0)} cy={Y(0)} r={3.5} className={f.fText} />
           <text x={X(0) - 6} y={Y(0) + 16} textAnchor="end" className={f.tText}>O</text>
-          <g data-grip="l" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={0} aria-valuemax={179}
-            aria-valuenow={Math.round(phi)} aria-valuetext={`φ = ${phiText}°`} onKeyDown={onKey}>
+          {/* The whole line can be dragged; only the round handle takes focus (a focus ring round the 30-unit line would
+              fall far outside the figure). */}
+          <g data-grip="l" className={f.grip}>
             <line x1={X(l1[0])} y1={Y(l1[1])} x2={X(l2[0])} y2={Y(l2[1])} stroke="transparent" strokeWidth={28} />
             <line x1={X(l1[0])} y1={Y(l1[1])} x2={X(l2[0])} y2={Y(l2[1])} className={f.sMuted} strokeWidth={1.5} />
+          </g>
+          <g data-grip="l" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={0} aria-valuemax={179}
+            aria-valuenow={Math.round(phi)} aria-valuetext={`φ = ${phiText}°`} onKeyDown={onKey}>
             <circle cx={X(handle[0])} cy={Y(handle[1])} r={22} fill="transparent" />
             <circle cx={X(handle[0])} cy={Y(handle[1])} r={6} className={f.fMuted} />
           </g>
@@ -150,9 +163,10 @@ function Rotate() {
         </>}
         {c.kind === 'tangent' && <span className={f.big}>PT = {num(c.PT)}{t.sep}PT² = {sq(c.PT)}</span>}
         {c.kind === 'none' && <span className={f.big}>{t.none}</span>}
+        <span className={f.line}>r = {String(R)}{t.sep}PO = {String(Math.hypot(P[0], P[1]))}</span>
         <span className={f.line}>{compare}</span>
       </p>
-      <DemoStepper label={t.phi} valueText={`${phiText}°`} min={0} max={179} step={1} value={phi} onChange={v => setPhi(v)} />
+      <DemoStepper label={t.phi} valueText={`${phiText}°`} min={0} max={179} step={1} value={phi} onChange={(v, from) => setPhi(from === 'range' ? v : v === phi ? phi : stepPhi(phi, v > phi ? 1 : -1))} />
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={outside} onClick={() => setOutside(true)}>{t.out}</button>
         <button type="button" className={f.button} aria-pressed={!outside} onClick={() => setOutside(false)}>{t.in}</button>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { HI, LO, MAX_COUNT, MIN_COUNT, PRESETS, START, freeSpot, num, quartiles } from './quartiles-math';
+import { HI, LO, MAX_COUNT, MIN_COUNT, PRESETS, START, freeSpot, nearest, num, quartiles } from './quartiles-math';
 
 // quartiles/quartiles's demos: data points on a 0–50 line, dragged in whole steps, and their quartiles the junior-high
 // way. halves (step 0): the sorted data as chips, split into halves (the median left out when the count is odd), with
@@ -10,18 +10,11 @@ import { HI, LO, MAX_COUNT, MIN_COUNT, PRESETS, START, freeSpot, num, quartiles 
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '前半・後半の中央値で四分位数を求める', en: 'Quartiles from the medians of the two halves', zh: '用前半、后半的中位数求四分位数' },
   boxTitle: { ja: '箱ひげ図の4つの部分', en: 'The four parts of a box plot', zh: '箱线图的4个部分' },
-  iqr: { ja: '四分位範囲', en: 'IQR', zh: '四分位距' },
+  iqr: { ja: '四分位範囲', en: 'Interquartile range', zh: '四分位距' },
   range: { ja: '範囲', en: 'Range', zh: '极差' },
   lower: { ja: '前半', en: 'Lower half', zh: '前半' },
   upper: { ja: '後半', en: 'Upper half', zh: '后半' },
@@ -44,7 +37,9 @@ const T = {
 interface Pt { id: number; v: number }
 const W = 360, PL = 20, PW = 320;
 const X = (v: number) => PL + ((v - LO) / (HI - LO)) * PW;
-const STACK = 13;
+// Points of equal value stack 13px a level; room for 3 levels is kept, so the axis does not jump when a dragged point lands
+// on another's value.
+const STACK = 13, STACK_ROWS = 3;
 
 function Halves({ box }: { box: boolean }) {
   const lang = useLang();
@@ -54,7 +49,7 @@ function Halves({ box }: { box: boolean }) {
   const nextId = useRef(START.length);
   const values = pts.map(p => p.v);
   const q = quartiles(values);
-  const sep = lang === 'en' ? ': ' : '：';
+  const sep = lang === 'ja' ? '：' : ': ';
   const comma = lang === 'en' ? ', ' : '、';
 
   const load = (vs: readonly number[]) => { setPts(make(vs)); setAdded([]); nextId.current = vs.length; };
@@ -77,8 +72,8 @@ function Halves({ box }: { box: boolean }) {
   for (const p of [...pts].sort((a, b) => a.id - b.id)) { const k = seen.get(p.v) ?? 0; level.set(p.id, k); seen.set(p.v, k + 1); }
   const tallest = Math.max(...seen.values());
 
-  const labelTop = 14, top = 58;
-  const axisY = top + tallest * STACK + 10;
+  const labelTop = 14, top = 50;
+  const axisY = top + Math.max(STACK_ROWS, tallest) * STACK + 10;
   const bracketY = axisY + 34;
   const boxY = bracketY + (box ? 34 : 0), boxH = 36;
   const H = box ? boxY + boxH + 30 : bracketY + 28;
@@ -95,6 +90,7 @@ function Halves({ box }: { box: boolean }) {
     lastOnRow[r] = X(v);
   }
 
+  const pointY = (p: Pt) => axisY - 10 - (level.get(p.id) ?? 0) * STACK;
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: number; pointer: number } | null>(null);
   const toValue = (clientX: number) => {
@@ -105,7 +101,10 @@ function Halves({ box }: { box: boolean }) {
     const grip = (event.target as Element).closest?.('[data-grip]');
     if (event.button || !grip) return;
     event.preventDefault();
-    drag.current = { id: Number(grip.getAttribute('data-grip')), pointer: event.pointerId };
+    // The grips overlap: take the point nearest to the pointer, not the grip on top.
+    const rect = svgRef.current!.getBoundingClientRect(), k = W / rect.width;
+    const id = nearest(pts.map(p => ({ id: p.id, x: X(p.v), y: pointY(p) })), (event.clientX - rect.left) * k, (event.clientY - rect.top) * k, 30);
+    drag.current = { id: id ?? Number(grip.getAttribute('data-grip')), pointer: event.pointerId };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -159,11 +158,11 @@ function Halves({ box }: { box: boolean }) {
   const presetKeys = box ? (['start', 'far', 'even', 'middle'] as const) : (['start', 'even', 'odd', 'far'] as const);
 
   return (
-    <Card lang={lang} title={box ? T.boxTitle[lang] : T.title[lang]}>
+    <DemoCard title={box ? T.boxTitle[lang] : T.title[lang]}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img"
+        <svg ref={svgRef} width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="group"
           aria-label={`Q1 = ${num(q.q1)}, Q2 = ${num(q.q2)}, Q3 = ${num(q.q3)}`}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end}>
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
           {allSame
             ? <>
                 <line x1={X(q.q2)} x2={X(q.q2)} y1={labelTop + 6} y2={axisY} className={`${f.sAccent} ${f.dash}`} />
@@ -181,16 +180,16 @@ function Halves({ box }: { box: boolean }) {
           {q.q3 > q.q1
             ? <g>
                 <path d={`M ${X(q.q1)} ${bracketY - 6} V ${bracketY} H ${X(q.q3)} V ${bracketY - 6}`} fill="none" className={f.sOk} strokeWidth={1.6} />
-                <text x={(X(q.q1) + X(q.q3)) / 2} y={bracketY + 16} textAnchor="middle" className={f.tOk} style={{ fontSize: 12 }}>{T.iqr[lang]} {num(q.q3 - q.q1)}</text>
+                <text x={Math.min(Math.max((X(q.q1) + X(q.q3)) / 2, 80), W - 80)} y={bracketY + 16} textAnchor="middle" className={f.tOk} style={{ fontSize: 12 }}>{T.iqr[lang]} {num(q.q3 - q.q1)}</text>
               </g>
-            : <text x={Math.min(Math.max(X(q.q1), 60), W - 60)} y={bracketY + 10} textAnchor="middle" className={f.tOk} style={{ fontSize: 12 }}>{T.iqr[lang]} 0</text>}
+            : <text x={Math.min(Math.max(X(q.q1), 80), W - 80)} y={bracketY + 10} textAnchor="middle" className={f.tOk} style={{ fontSize: 12 }}>{T.iqr[lang]} 0</text>}
           {box && boxPlot()}
           {pts.map(p => {
-            const cy = axisY - 10 - (level.get(p.id) ?? 0) * STACK;
+            const cy = pointY(p);
             return <g key={p.id}>
               <circle cx={X(p.v)} cy={cy} r={6} className={f.fAccent} style={{ stroke: 'var(--bg)', strokeWidth: 1 }} />
               <circle cx={X(p.v)} cy={cy} r={22} fill="transparent" data-grip={p.id} className={f.grip} style={{ cursor: 'ew-resize' }}
-                tabIndex={0} role="slider" aria-label={T.point(lang, p.v)} aria-valuemin={LO} aria-valuemax={HI} aria-valuenow={p.v} onKeyDown={onKey(p)} />
+                tabIndex={0} role="slider" aria-label={T.point(lang, p.v)} aria-valuemin={LO} aria-valuemax={HI} aria-valuenow={p.v} aria-valuetext={String(p.v)} onKeyDown={onKey(p)} />
             </g>;
           })}
         </svg>
@@ -209,13 +208,13 @@ function Halves({ box }: { box: boolean }) {
       <div className={f.row}>
         <span>{T.count[lang]} <b>{pts.length}</b></span>
         <button type="button" className={f.button} aria-label={T.less[lang]} disabled={pts.length <= MIN_COUNT} onClick={remove}>−</button>
-        <button type="button" className={f.button} aria-label={T.more[lang]} disabled={pts.length >= MAX_COUNT} onClick={add}>＋</button>
+        <button type="button" className={f.button} aria-label={T.more[lang]} disabled={pts.length >= MAX_COUNT} onClick={add}>{lang === 'ja' ? '＋' : '+'}</button>
       </div>
       <div className={f.row} role="group">
         {presetKeys.map(k => <button key={k} type="button" className={f.button} onClick={() => load(k === 'start' ? START : PRESETS[k])}>{T.presets[k][lang]}</button>)}
       </div>
       <p className={f.readout}>{T.how[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

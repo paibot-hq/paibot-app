@@ -36,13 +36,14 @@ export const flipped = (state: { turn: number; flip: boolean }) => ({ turn: mod3
 
 export const clampAt = ([x, y]: Pt): Pt => [Math.min(BOUNDS.x[1], Math.max(BOUNDS.x[0], x)), Math.min(BOUNDS.y[1], Math.max(BOUNDS.y[0], y))];
 const near = (at: Pt) => Math.hypot(at[0] - LEFT[0], at[1] - LEFT[1]) <= NEAR_PX;
-// 'fit' when the copy is near ABC with the same turn (within 5°) and not flipped (it snaps on); 'flip' when near but
-// flipped; 'turn' when near, not flipped, but turned; else null.
-export function status(at: Pt, turn: number, flip: boolean): 'fit' | 'flip' | 'turn' | null {
+const upright = (turn: number) => { const d = mod360(turn); return Math.min(d, 360 - d) <= 5; };
+// 'fit' when the copy is near ABC with the same turn (within 5°) and not flipped (it snaps on); when near but flipped,
+// 'flip' if flipping alone would make it fit, else 'flipTurn' (flip, then turn); 'turn' when near, not flipped, but
+// turned; else null.
+export function status(at: Pt, turn: number, flip: boolean): 'fit' | 'flip' | 'flipTurn' | 'turn' | null {
   if (!near(at)) return null;
-  if (flip) return 'flip';
-  const d = mod360(turn);
-  return Math.min(d, 360 - d) <= 5 ? 'fit' : 'turn';
+  if (flip) return upright(flipped({ turn, flip }).turn) ? 'flip' : 'flipTurn';
+  return upright(turn) ? 'fit' : 'turn';
 }
 
 // Corresponding sides once they fit: AB↔FD, BC↔DE, CA↔EF.

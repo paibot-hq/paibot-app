@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { placeOf, refit, type Scene } from './basic-math';
 
@@ -10,17 +10,15 @@ import { placeOf, refit, type Scene } from './basic-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を減らす`, en: `Decrease ${label}`, zh: `减少${label}` }[lang];
+  const more = { ja: `${label}を増やす`, en: `Increase ${label}`, zh: `增加${label}` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -35,6 +33,17 @@ const T = {
   allTake: { ja: '全部とる', en: 'Take all', zh: '全部拿完' },
   one: { ja: '1 でわると、商はわられる数のまま', en: 'Dividing by 1 leaves the quotient equal to the dividend', zh: '除以 1，商就是被除数本身' },
 };
+
+// Before the first press "nothing handed out yet (12)"; then "handed out 2 times: 6 left".
+function progress(lang: Lang, scene: Scene, rounds: number, n: number, left: number) {
+  const times = rounds === 1 ? 'once' : rounds === 2 ? 'twice' : `${rounds} times`;
+  if (scene === 'share') return rounds === 0
+    ? { ja: `まだ配っていません（${n} こ）`, en: `Nothing handed out yet (${n} in all)`, zh: `还没有分（一共 ${n} 个）` }[lang]
+    : { ja: `${rounds} 回配りました：のこり ${left} こ`, en: `Handed out ${times}: ${left} left`, zh: `分了 ${rounds} 次，还剩 ${left} 个` }[lang];
+  return rounds === 0
+    ? { ja: `まだとっていません（${n} こ）`, en: `Nothing taken yet (${n} in all)`, zh: `还没有拿（一共 ${n} 个）` }[lang]
+    : { ja: `${rounds} 回とりました：のこり ${left} こ`, en: `Taken ${times}: ${left} left`, zh: `拿了 ${rounds} 次，还剩 ${left} 个` }[lang];
+}
 
 const DOT = 14, PITCH = 17, PER_ROW = 18, PLATE_W = 100, PLATE_GAP = 8, PLATE_H = 110, W = 3 * PLATE_W + 2 * PLATE_GAP;
 
@@ -71,13 +80,13 @@ function ShareGroup() {
 
   const say = done
     ? (scene === 'share'
-      ? { ja: [`${n} ÷ ${b} = ${k}（1 人分は ${k} こ）`, `確かめ：${k} × ${b} = ${n}`], en: [`${n} ÷ ${b} = ${k} (${k} for each person)`, `Check: ${k} × ${b} = ${n}`], zh: [`${n} ÷ ${b} = ${k}（每人 ${k} 个）`, `验算：${k} × ${b} = ${n}`] }
-      : { ja: [`${n} ÷ ${b} = ${k}（${k} 人に分けられる）`, `確かめ：${b} × ${k} = ${n}`], en: [`${n} ÷ ${b} = ${k} (enough for ${k} people)`, `Check: ${b} × ${k} = ${n}`], zh: [`${n} ÷ ${b} = ${k}（可以分给 ${k} 人）`, `验算：${b} × ${k} = ${n}`] })[lang]
-    : [{ ja: `${rounds} 回目まで：のこり ${n - rounds * b} こ`, en: `After ${rounds} round${rounds === 1 ? '' : 's'}: ${n - rounds * b} left`, zh: `第 ${rounds} 次后：还剩 ${n - rounds * b} 个` }[lang]];
+      ? { ja: [`${n} ÷ ${b} = ${k}（1 人分は ${k} こ）`, `確かめ：${k} × ${b} = ${n}`], en: [`${n} ÷ ${b} = ${k} (${k} for each person)`, `Check: ${k} × ${b} = ${n}`], zh: [`${n} ÷ ${b} = ${k}（每人 ${k} 个）`, `验算: ${k} × ${b} = ${n}`] }
+      : { ja: [`${n} ÷ ${b} = ${k}（${k} 人に分けられる）`, `確かめ：${b} × ${k} = ${n}`], en: [`${n} ÷ ${b} = ${k} (enough for ${k} people)`, `Check: ${b} × ${k} = ${n}`], zh: [`${n} ÷ ${b} = ${k}（可以分给 ${k} 人）`, `验算: ${b} × ${k} = ${n}`] })[lang]
+    : [progress(lang, scene, rounds, n, n - rounds * b)];
   const takeLabel = { ja: `${b} こずつとる`, en: `Take ${b}`, zh: `每次拿 ${b} 个` }[lang];
 
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={scene === 'share'} onClick={() => { setScene('share'); reset(); }}>{t('share')}</button>
         <button type="button" className={f.button} aria-pressed={scene === 'group'} onClick={() => { setScene('group'); reset(); }}>{t('group')}</button>
@@ -106,7 +115,7 @@ function ShareGroup() {
         {[[30, 5], [16, 8]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={n === x && b === y}
           onClick={() => { setN(x); setB(y); reset(); }}>{x} ÷ {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

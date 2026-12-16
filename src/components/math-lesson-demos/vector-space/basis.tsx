@@ -72,20 +72,23 @@ function Coords() {
           </Clipped>}
           {arrow(b2, C.orange)}
           {arrow(b1, C.blue)}
-          <Label x={X(b1[0]) + 8} y={Y(b1[1]) + (b1[1] >= 0 ? -8 : 16)} color={C.blue} weight={700}>{same ? 'b₁ = b₂' : 'b₁'}</Label>
-          {!same && <Label x={X(b2[0]) + (b2[0] < 0 ? -8 : 8)} anchor={b2[0] < 0 ? 'end' : 'start'} y={Y(b2[1]) + (b2[1] >= 0 ? -8 : 16)} color={C.orange} weight={700}>b₂</Label>}
-          <Grip id="b1" cx={X(b1[0])} cy={Y(b1[1])} r={16} label={t('grip').replace('{v}', 'b₁')} onNudge={(dx, dy) => put('b1', b1[0] + dx, b1[1] + dy)} />
-          <Grip id="b2" cx={X(b2[0])} cy={Y(b2[1])} r={16} label={t('grip').replace('{v}', 'b₂')} onNudge={(dx, dy) => put('b2', b2[0] + dx, b2[1] + dy)} />
+          <Label x={X(b1[0]) + 8} y={Y(b1[1]) + (b1[1] >= 0 ? -8 : 16)} color={C.blue} weight={700} px={X(b1[0])} py={Y(b1[1])}>{same ? 'b₁ = b₂' : 'b₁'}</Label>
+          {!same && <Label x={X(b2[0]) + (b2[0] < 0 ? -8 : 8)} anchor={b2[0] < 0 ? 'end' : 'start'} y={Y(b2[1]) + (b2[1] >= 0 ? -8 : 16)} color={C.orange} weight={700} px={X(b2[0])} py={Y(b2[1])}>b₂</Label>}
+          <Grip id="b1" cx={X(b1[0])} cy={Y(b1[1])} r={16} label={t('grip').replace('{v}', 'b₁')} onNudge={(dx, dy) => put('b1', b1[0] + dx, b1[1] + dy)}
+            value={{ now: b1[0], min: -3, max: 3, text: `b₁ = ${vec(b1)}` }} />
+          <Grip id="b2" cx={X(b2[0])} cy={Y(b2[1])} r={16} label={t('grip').replace('{v}', 'b₂')} onNudge={(dx, dy) => put('b2', b2[0] + dx, b2[1] + dy)}
+            value={{ now: b2[0], min: -3, max: 3, text: `b₂ = ${vec(b2)}` }} />
           <circle cx={X(px)} cy={Y(py)} r={12} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
-          <Label x={X(px) + 15} y={Y(py) - 12} weight={700}>P</Label>
-          <Grip id="P" cx={X(px)} cy={Y(py)} r={18} label={t('gripP')} onNudge={(dx, dy) => put('P', px + dx / 2, py + dy / 2)} />
+          <Label x={X(px) + 15} y={Y(py) - 12} weight={700} px={X(px)} py={Y(py)}>P</Label>
+          <Grip id="P" cx={X(px)} cy={Y(py)} r={18} label={t('gripP')} onNudge={(dx, dy) => put('P', px + dx / 2, py + dy / 2)}
+            value={{ now: px, min: -4, max: 4, text: `P = ${vec(P)}` }} />
         </Plane>
       </div>
       {out && <p className={f.status}>{t('outside')}</p>}
       <Choice label={t('presets')} value={preset} onChange={i => setB(BASES[i])} options={[{ key: 0, label: t('std') }, { key: 1, label: t('slant') }, { key: 2, label: t('notBasis') }]} />
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>b₁ = {vec(b1)}, b₂ = {vec(b2)}</span>
-        <span className={f.line}>det(b₁ b₂) = {dec(b1[0])}·{paren(dec(b2[1]))} − {dec(b1[1])}·{paren(dec(b2[0]))} = <b>{dec(c ? c.det : 0)}</b></span>
+        <span className={f.line}>det(b₁ b₂) = {paren(dec(b1[0]))}·{paren(dec(b2[1]))} − {paren(dec(b1[1]))}·{paren(dec(b2[0]))} = <b>{dec(c ? c.det : 0)}</b></span>
         <span className={f.line}>{t('usual')}: {vec(P)}</span>
         {c ? <>
           <span className={f.big}>{t('inBasis')}: ({c.aText}, {c.bText})</span>

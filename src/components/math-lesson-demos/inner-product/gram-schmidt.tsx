@@ -71,10 +71,12 @@ function Subtract() {
           {draw && !projZ && <Arrow x1={X(0)} y1={Y(0)} x2={X(s.proj[0])} y2={Y(s.proj[1])} color={C.green} width={4} />}
           {draw && !resZ && <Arrow x1={X(s.proj[0])} y1={Y(s.proj[1])} x2={X(v[0])} y2={Y(v[1])} color={C.red} width={3} />}
           {mark && <path d={mark} style={{ fill: 'none', stroke: C.text }} strokeWidth={1.4} />}
-          <Label x={X(u[0]) + 8} y={Y(u[1]) + (u[1] >= 0 ? -8 : 16)} color={C.blue} weight={700}>{same ? 'u = v' : 'u'}</Label>
-          {!same && <Label x={X(v[0]) + (v[0] < 0 ? -8 : 8)} anchor={v[0] < 0 ? 'end' : 'start'} y={Y(v[1]) + (v[1] >= 0 ? -8 : 16)} weight={700}>v</Label>}
-          <Grip id="u" cx={X(u[0])} cy={Y(u[1])} r={16} label={t('grip').replace('{v}', 'u')} onNudge={(dx, dy) => put('u', u[0] + dx, u[1] + dy)} />
-          <Grip id="v" cx={X(v[0]) + (same ? 14 : 0)} cy={Y(v[1]) + (same ? 14 : 0)} r={16} label={t('grip').replace('{v}', 'v')} onNudge={(dx, dy) => put('v', v[0] + dx, v[1] + dy)} />
+          <Label x={X(u[0]) + 8} y={Y(u[1]) + (u[1] >= 0 ? -8 : 16)} color={C.blue} weight={700} px={X(u[0])} py={Y(u[1])}>{same ? 'u = v' : 'u'}</Label>
+          {!same && <Label x={X(v[0]) + (v[0] < 0 ? -8 : 8)} anchor={v[0] < 0 ? 'end' : 'start'} y={Y(v[1]) + (v[1] >= 0 ? -8 : 16)} weight={700} px={X(v[0])} py={Y(v[1])}>v</Label>}
+          <Grip id="u" cx={X(u[0])} cy={Y(u[1])} r={16} label={t('grip').replace('{v}', 'u')} onNudge={(dx, dy) => put('u', u[0] + dx, u[1] + dy)}
+            value={{ now: u[0], min: -4, max: 4, text: `u = ${vec(u)}` }} />
+          <Grip id="v" cx={X(v[0]) + (same ? 14 : 0)} cy={Y(v[1]) + (same ? 14 : 0)} r={16} label={t('grip').replace('{v}', 'v')} onNudge={(dx, dy) => put('v', v[0] + dx, v[1] + dy)}
+            value={{ now: v[0], min: -4, max: 4, text: `v = ${vec(v)}` }} />
           {same && <circle cx={X(v[0]) + 14} cy={Y(v[1]) + 14} r={6} style={{ fill: C.bg, stroke: C.text }} strokeWidth={2.5} />}
         </Plane>
       </div>

@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { N, PARTITION_START, START, classes, laws, size, symmetrize, withDiagonal, type Rel } from './equivalence-math';
 
@@ -11,13 +11,6 @@ import { N, PARTITION_START, START, classes, laws, size, symmetrize, withDiagona
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '関係 R をマス目と図で見る', en: 'A relation R as a grid and a diagram', zh: '用方格和图看关系 R' },
@@ -33,11 +26,15 @@ const T = {
   equivalence: { ja: '同値関係', en: 'An equivalence relation', zh: '是等价关系' },
   notEq: { ja: '同値関係ではない', en: 'Not an equivalence relation', zh: '不是等价关系' },
   classes: { ja: '同値類', en: 'Classes', zh: '等价类' },
-  squares: (lang: Lang, sum: string, total: number) => ({
-    ja: `同値類の要素数の2乗の和 = ${sum} = ${total} = R の要素数`,
-    en: `Sum of the squares of the class sizes = ${sum} = ${total} = the number of pairs in R`,
-    zh: `各等价类元素个数的平方和 = ${sum} = ${total} = R 的元素个数`,
-  })[lang],
+  // `sum` is "9 + 4 + 1" (or "16" for one class, then not written twice).
+  squares: (lang: Lang, sum: string, total: number) => {
+    const chain = sum === String(total) ? sum : `${sum} = ${total}`;
+    return {
+      ja: `同値類の要素数の2乗の和 = ${chain} = R の要素数`,
+      en: `Sum of the squares of the class sizes = ${chain} = the number of pairs in R`,
+      zh: `各等价类元素个数的平方和 = ${chain} = R 的元素个数`,
+    }[lang];
+  },
   count: (lang: Lang, n: number) => ({ ja: `R の要素数 = ${n}`, en: `Pairs in R = ${n}`, zh: `R 的元素个数 = ${n}` })[lang],
   clear: { ja: 'すべて消す', en: 'Clear all', zh: '全部清除' },
   diag: { ja: '反射律の分を足す', en: 'Add the diagonal', zh: '补上对角线' },
@@ -57,7 +54,7 @@ function Relation({ partition }: { partition: boolean }) {
   const L = laws(rel);
   const cls = L.equivalence ? classes(rel) : null;
   const colorOf = (p: number) => (cls ? CLASS_COLORS[cls.findIndex(c => c.includes(p + 1))] : 'var(--text)');
-  const sep = lang === 'en' ? ': ' : '：';
+  const sep = lang === 'ja' ? '：' : ': ';
   const paren = (s: string) => (lang === 'en' ? ` (${s})` : `（${s}）`);
   const toggle = (a: number, b: number) => setRel(r => r.map((row, i) => row.map((v, j) => (i === a && j === b ? !v : v))));
   const keyed = (a: number, b: number) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(a, b); } };
@@ -96,7 +93,7 @@ function Relation({ partition }: { partition: boolean }) {
   const squares = cls ? cls.map(c => c.length * c.length).join(' + ') : '';
 
   return (
-    <Card lang={lang} title={partition ? T.partTitle[lang] : T.title[lang]}>
+    <DemoCard title={partition ? T.partTitle[lang] : T.title[lang]}>
       <div className={f.svgWrap}>
         <svg width={CELL * 5} height={CELL * 5} viewBox={`0 0 ${CELL * 5} ${CELL * 5}`} role="group" aria-label="R">
           <text x={CELL / 2} y={CELL / 2 + 5} textAnchor="middle" className={f.tMuted}>a\b</text>
@@ -135,7 +132,7 @@ function Relation({ partition }: { partition: boolean }) {
         <button type="button" className={f.button} onClick={() => setRel(withDiagonal)}>{T.diag[lang]}</button>
         <button type="button" className={f.button} onClick={() => setRel(symmetrize)}>{T.sym[lang]}</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

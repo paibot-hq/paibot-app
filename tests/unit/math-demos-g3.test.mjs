@@ -259,3 +259,65 @@ test('study design: the school, the samplers and the spreads', async () => {
   assert.equal(s.BINS, 60);
   assert.deepEqual([s.binOf(6.0), s.binOf(6.6), s.binOf(7.17), s.binOf(9)], [0, 0, 28, 59]);
 });
+
+// Fixes after the review of the G3 demos.
+
+test('equations: the gap arrow between parallel lines ends on both lines', async () => {
+  const eq = await load('linear-function/equations-math.ts');
+  for (const [m, n1, n2] of [[3, 5, -5], [-2.5, 1, 4], [0, 2, -1], [1, 1, 3]]) {
+    const [[x2, y2], [x1, y1]] = eq.gapArrow(m, n1, n2);
+    near(y1, m * x1 + n1); // on ℓ₁
+    near(y2, m * x2 + n2); // on ℓ₂
+    assert.equal(x1, x2); // vertical
+    near(Math.abs(y1 - y2), Math.abs(eq.meet(m, n1, m, n2).gap));
+    const [[, b2], [, b1]] = eq.gapArrow(m, n1, n2, 0.6); // anywhere along the lines, the same length
+    near(b1, 0.6 * m + n1);
+    near(b2, 0.6 * m + n2);
+  }
+  assert.deepEqual(eq.gapArrow(3, 5, -5), [[0, -5], [0, 5]]); // on the y-axis, between the intercepts
+});
+
+test('parabola: the p stepper passes over 0 and changes sign', async () => {
+  const p = await load('conic/parabola-math.ts');
+  assert.equal(p.nextP(0, -1, 0.25), -0.25); // − from 0.25 opens it to the left
+  assert.equal(p.nextP(0, 1, -0.25), 0.25); // ＋ from −0.25 opens it to the right
+  assert.equal(p.nextP(0, 0, 0.5), -0.25); // unknown direction: away from the old sign
+  assert.equal(p.nextP(0, 0, -0.5), 0.25);
+  assert.equal(p.nextP(0.75, -1, 1), 0.75); // any other value is kept
+  assert.equal(p.equation(p.nextP(0, -1, 0.25)), 'y² = −x');
+});
+
+test('two points: the slope written as rise/run, reduced only when that differs', async () => {
+  const tp = await load('linear-function/two-points-math.ts');
+  assert.equal(tp.slopeText(2, 3), '2/3');
+  assert.equal(tp.slopeText(4, 6), '4/6 = 2/3');
+  assert.equal(tp.slopeText(4, -6), '4/(−6) = −2/3');
+  assert.equal(tp.slopeText(-6, 2), '−6/2 = −3');
+  assert.equal(tp.slopeText(4, 1), '4/1 = 4');
+  const t = tp.through([-3, 0], [3, 4]); // the first preset: slope 4/6 = 2/3
+  assert.equal(tp.slopeText(t.dy, t.dx), '4/6 = 2/3');
+});
+
+test('kit: labels stay inside the frame, flipping across their point', async () => {
+  const k = await load('linear-function/kit/layout.ts');
+  const box = { w: 320, h: 320 };
+  assert.equal(k.strWidth('ab', 10), 12);
+  assert.equal(k.strWidth('最小', 12), 24);
+  // B(5, −2) on a 320px plane: its label would start at x ≈ 297 and run off; it flips to the left of the point.
+  const b = k.placeLabel({ x: 297, y: 200, anchor: 'start', size: 13, tw: 60, px: 288 }, box);
+  assert.deepEqual([b.anchor, b.x], ['end', 279]);
+  // Above a point at the top edge: it goes below the point instead.
+  const top = k.placeLabel({ x: 100, y: -3, anchor: 'start', size: 13, tw: 20, py: 6 }, box);
+  assert.ok(top.y > 6 + 9 && top.y - 0.8 * 13 >= 2, String(top.y));
+  // A centred label at the left edge is moved in; one that fits is left alone.
+  const mid = k.placeLabel({ x: 5, y: 50, anchor: 'middle', size: 11, tw: 20 }, box);
+  assert.equal(mid.x, 12);
+  assert.deepEqual(k.placeLabel({ x: 100, y: 100, anchor: 'start', size: 13, tw: 40, px: 90, py: 110 }, box), { x: 100, y: 100, anchor: 'start' });
+  // Every placed label is whole inside the frame.
+  for (const x of [-20, 0, 150, 300, 340]) for (const anchor of ['start', 'middle', 'end']) {
+    const at = k.placeLabel({ x, y: 330, anchor, size: 13, tw: 70, px: Math.max(0, Math.min(320, x)), py: 318 }, box);
+    const l = at.anchor === 'start' ? at.x : at.anchor === 'end' ? at.x - 70 : at.x - 35;
+    assert.ok(l >= 2 - 1e-9 && l + 70 <= 318 + 1e-9, `${x} ${anchor}`);
+    assert.ok(at.y - 0.8 * 13 >= 2 - 1e-9 && at.y + 0.25 * 13 <= 318 + 1e-9);
+  }
+});

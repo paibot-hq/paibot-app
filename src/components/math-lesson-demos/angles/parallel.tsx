@@ -13,7 +13,7 @@ const lang = (locale: string): Lang => (locale === 'en' || locale === 'zh' ? loc
 
 const TEXT = {
   ja: {
-    title: '直線 m を傾けて、角がそろうときを探す', tilt: 'm の傾き', dir: 'n の向き', more: 'n の向きを変える',
+    title: '直線 m を傾けて、角がそろうときを探す', tilt: 'm の傾き', pairGroup: '角の組', dir: 'n の向き', more: 'n の向きを変える',
     pairs: { corresponding: '同位角', alternate: '錯角', interior: '同側内角' },
     figure: '平行かどうかを調べる直線 ℓ、m と、交わる直線 n の図',
     values: (name: string, p: number, q: number) => `${name}：P は ${p}°、Q は ${q}°`,
@@ -23,7 +23,7 @@ const TEXT = {
     note: '傾きが正のとき m は右上がりです。',
   },
   en: {
-    title: 'Tilt line m and find when the angles match', tilt: 'Tilt of m', dir: 'Direction of n', more: 'Change the direction of n',
+    title: 'Tilt line m and find when the angles match', tilt: 'Tilt of m', pairGroup: 'Pair of angles', dir: 'Direction of n', more: 'Change the direction of n',
     pairs: { corresponding: 'Corresponding', alternate: 'Alternate interior', interior: 'Same-side interior' },
     figure: 'Lines ℓ and m, to be checked for parallel, and line n crossing them',
     values: (name: string, p: number, q: number) => `${name} angles: ${p}° at P, ${q}° at Q`,
@@ -33,10 +33,10 @@ const TEXT = {
     note: 'A positive tilt makes m rise to the right.',
   },
   zh: {
-    title: '倾斜直线 m，找出角相同的时候', tilt: 'm 的倾斜', dir: 'n 的方向', more: '改变 n 的方向',
+    title: '倾斜直线 m，找出角相同的时候', tilt: 'm 的倾斜', pairGroup: '角的组合', dir: 'n 的方向', more: '改变 n 的方向',
     pairs: { corresponding: '同位角', alternate: '内错角', interior: '同旁内角' },
     figure: '要判断是否平行的直线 ℓ、m，以及与它们相交的直线 n',
-    values: (name: string, p: number, q: number) => `${name}：P 处 ${p}°，Q 处 ${q}°`,
+    values: (name: string, p: number, q: number) => `${name}: P 处 ${p}°，Q 处 ${q}°`,
     sum: (s: number) => `和是 ${s}°`,
     equal: '相等 → ℓ ∥ m（平行）', sum180: '和是 180° → ℓ ∥ m（平行）',
     meet: (side: 'right' | 'left', interior: boolean) => `${interior ? '和不是 180°' : '不相等'} → ℓ 与 m 在${side === 'right' ? '右' : '左'}边相交（不平行）`,
@@ -78,6 +78,11 @@ function useFigurePointer(W: number, scrub: (dx: number, start: boolean) => void
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -116,7 +121,7 @@ function Tilt() {
 
   return (
     <DemoCard title={t.title}>
-      <div className={f.row} role="group">
+      <div className={f.row} role="group" aria-label={t.pairGroup}>
         {(['corresponding', 'alternate', 'interior'] as const).map(key => <button key={key} type="button" className={f.button}
           aria-pressed={pair === key} onClick={() => setPair(key)}>{t.pairs[key]}</button>)}
       </div>

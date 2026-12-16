@@ -3,10 +3,10 @@ import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { dec, fixed } from '../linear-function/kit/format';
 import { C, Card, Choice, Clipped, Grip, Label, Plane, Stepper, f, frame, useDrag, useLoc, type T3 } from '../linear-function/kit/plane';
-import { equation, point, yMax } from './parabola-math';
+import { equation, nextP, point, yMax } from './parabola-math';
 
 // conic/parabola, step 2 (focus-directrix): y² = 4px with its focus F(p, 0) and directrix x = −p (dashed); p set below
-// (0 skipped), the point P dragged along the curve; PF and the perpendicular PH to the directrix are always equal.
+// (0 passed over, with a note that p = 0 gives no parabola), the point P dragged along the curve; PF and the perpendicular PH to the directrix are always equal.
 
 const W = {
   title: { ja: 'p の符号で、開く向きが決まる', en: 'The sign of p decides which way it opens', zh: 'p 的符号决定开口方向' },
@@ -27,7 +27,8 @@ function FocusDirectrix() {
   const fr = frame({ x: [-7, 7], y: [-6, 6] }, Math.min(width, 480), { equal: true });
   const { X, Y } = fr;
   const P = point(p, y);
-  const setP = (np: number, ny = y) => { setPv(np); setY(point(np, ny).y); setZeroHit(false); };
+  // `crossed`: p went over 0 (the note that p = 0 is no parabola stays until p is set another way).
+  const setP = (np: number, ny = y, crossed = false) => { setPv(np); setY(point(np, ny).y); setZeroHit(crossed); };
   const svgRef = useRef<SVGSVGElement>(null);
   const handlers = useDrag(svgRef, fr, { onGrip: (_, __, my) => setY(point(p, my).y) });
   const m = yMax(p);
@@ -57,11 +58,12 @@ function FocusDirectrix() {
           <Label x={fx} y={fy} anchor="middle" color={C.blue}>{fixed(P.PF, 2)}</Label>
           <Label x={hx} y={hy} anchor="middle" color={C.blue}>{fixed(P.PH, 2)}</Label>
           <circle cx={X(P.x)} cy={Y(P.y)} r={9} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
-          <Label x={X(P.x) + (p > 0 ? 12 : -12)} anchor={p > 0 ? 'start' : 'end'} y={Y(P.y) - 12} weight={700}>P</Label>
-          <Grip id="P" cx={X(P.x)} cy={Y(P.y)} label={t('grip')} onNudge={(_, dy) => dy && setY(point(p, P.y + 0.25 * dy).y)} />
+          <Label x={X(P.x) + (p > 0 ? 12 : -12)} anchor={p > 0 ? 'start' : 'end'} y={Y(P.y) - 12} weight={700} px={X(P.x)} py={Y(P.y)}>P</Label>
+          <Grip id="P" cx={X(P.x)} cy={Y(P.y)} label={t('grip')} onNudge={(_, dy) => dy && setY(point(p, P.y + 0.25 * dy).y)} axis="y"
+            value={{ now: P.y, min: -m, max: m, text: `P(${dec(P.x)}, ${dec(P.y)})` }} />
         </Plane>
       </div>
-      <Stepper label="p" valueText={dec(p)} value={p} min={-6} max={6} step={0.25} onChange={v => setP(v)} fix={v => { if (v === 0) { setZeroHit(true); return p; } return v; }} />
+      <Stepper label="p" valueText={dec(p)} value={p} min={-6} max={6} step={0.25} onChange={v => setP(v, y, Math.sign(v) !== Math.sign(p))} fix={(v, dir) => nextP(v, dir, p)} />
       {zeroHit && <p className={f.warnLine}>{t('noZero')}</p>}
       <Choice label={t('presets')} value={preset} onChange={i => setP(presets[i][0], presets[i][1])} options={presets.map(([pp], i) => ({ key: i, label: equation(pp) }))} />
       <p className={f.readout} aria-live="polite">

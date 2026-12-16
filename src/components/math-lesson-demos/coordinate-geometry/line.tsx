@@ -70,11 +70,17 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
-const W = 340, H = 340, LO = -8, HI = 8, U = W / (HI - LO);
-const X = (x: number) => (x - LO) * U, Y = (y: number) => H - (y - LO) * U;
+// The lattice runs from −8 to 8; the view keeps a margin of 0.8 round it, so that P's dot and label stay inside at the edges.
+const W = 340, H = 340, LO = -8, HI = 8, VLO = -8.8, VHI = 8.8, U = W / (VHI - VLO);
+const X = (x: number) => (x - VLO) * U, Y = (y: number) => H - (y - VLO) * U;
 const minus = (s: string | number) => String(s).replace(/-/g, '−');
 const clampP = (v: number) => Math.max(LO, Math.min(HI, Math.round(v)));
 
@@ -105,7 +111,7 @@ function Distance() {
   const [c, setC] = useState(-24);
   const [p, setP] = useState<[number, number]>([1, 2]);
   const clip = `g6-dist-${useId().replace(/:/g, '')}`;
-  const pointer = useGrip(W, (_, x, y) => setP([clampP(x / U + LO), clampP((H - y) / U + LO)]));
+  const pointer = useGrip(W, (_, x, y) => setP([clampP(x / U + VLO), clampP((H - y) / U + VLO)]));
   const onKey = (event: KeyboardEvent) => {
     const d = ARROWS[event.key];
     if (!d) return;
@@ -115,10 +121,10 @@ function Distance() {
 
   const [x0, y0] = p, noLine = a === 0 && b === 0;
   const value = a * x0 + b * y0 + c, den2 = a * a + b * b;
-  const seg = noLine ? null : clipLine(a, b, c, LO, HI);
+  const seg = noLine ? null : clipLine(a, b, c, VLO, VHI);
   const [hx, hy] = noLine ? [x0, y0] : foot(a, b, c, x0, y0);
   const onIt = !noLine && value === 0;
-  const hIn = hx >= LO - 1e-9 && hx <= HI + 1e-9 && hy >= LO - 1e-9 && hy <= HI + 1e-9;
+  const hIn = hx >= VLO - 1e-9 && hx <= VHI + 1e-9 && hy >= VLO - 1e-9 && hy <= VHI + 1e-9;
   const dist = noLine ? null : distanceText(value, den2);
   const near = Math.hypot(X(hx) - X(x0), Y(hy) - Y(y0)) < 20;
   // H's label on the side away from P.
@@ -130,7 +136,7 @@ function Distance() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(eqText(a, b, c), x0, y0)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(eqText(a, b, c), x0, y0)}>
           <defs><clipPath id={clip}><rect x={0} y={0} width={W} height={H} /></clipPath></defs>
           {Array.from({ length: HI - LO + 1 }, (_, i) => LO + i).map(v => <g key={v}>
             <line x1={X(v)} y1={0} x2={X(v)} y2={H} className={f.sLine} strokeWidth={0.6} />
@@ -138,6 +144,8 @@ function Distance() {
           </g>)}
           <line x1={0} y1={Y(0)} x2={W} y2={Y(0)} className={f.sMuted} />
           <line x1={X(0)} y1={0} x2={X(0)} y2={H} className={f.sMuted} />
+          <text x={W - 4} y={Y(0) - 5} textAnchor="end" className={f.tMuted}>x</text>
+          <text x={X(0) + 5} y={11} className={f.tMuted}>y</text>
           {[-5, 5].map(v => <g key={v}>
             <text x={X(v)} y={Y(0) + 13} textAnchor="middle" className={f.tMuted}>{minus(v)}</text>
             <text x={X(0) - 4} y={Y(v) + 4} textAnchor="end" className={f.tMuted}>{minus(v)}</text>
@@ -148,11 +156,13 @@ function Distance() {
             <circle cx={X(hx)} cy={Y(hy)} r={4} className={f.fOk} />
             <text x={hl[0]} y={hl[1]} textAnchor="middle" className={f.tOk}>H</text>
           </>}
-          <g data-grip="p" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuetext={`P(${minus(x0)}, ${minus(y0)})`} onKeyDown={onKey}>
+          <g data-grip="p" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuemin={LO} aria-valuemax={HI} aria-valuenow={x0}
+            aria-valuetext={`P(${minus(x0)}, ${minus(y0)})`} onKeyDown={onKey}>
             <circle cx={X(x0)} cy={Y(y0)} r={22} fill="transparent" />
             <circle cx={X(x0)} cy={Y(y0)} r={7} className={f.fText} />
           </g>
-          <text x={X(x0) - 10} y={Y(y0) - 10} textAnchor="end" className={f.tText} fontWeight={700}>P</text>
+          {/* P's label at its upper left, moved to the right near the left edge and below near the top. */}
+          <text x={X(x0) + (x0 <= LO + 1 ? 10 : -10)} y={Y(y0) + (y0 >= HI - 1 ? 20 : -10)} textAnchor={x0 <= LO + 1 ? 'start' : 'end'} className={f.tText} fontWeight={700}>P</text>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">

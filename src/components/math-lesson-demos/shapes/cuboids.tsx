@@ -96,13 +96,21 @@ function NetFold() {
   const s = Math.min(1, (W - 16) / (box.x1 - box.x0), (H - 16) / (box.y1 - box.y0));
   const ox = (W - (box.x1 - box.x0) * s) / 2 - box.x0 * s, oy = (H + (box.y1 - box.y0) * s) / 2 + box.y0 * s;
   const shown = Math.round(pct);
+  const other = picked === null ? null : oppositeOf(net, picked);
+  const lit = (no: number) => no === picked || no === other;
   const shape = folded(net, pct * 0.9).map((corners, i) => {
     const ps = corners.map(project), c = project(centroid(corners));
     return { face: list[i], pts: ps.map(p => `${(ox + p.x * s).toFixed(1)},${(oy - p.y * s).toFixed(1)}`).join(' '), cx: ox + c.x * s, cy: oy - c.y * s, depth: c.depth };
   });
   const order = [...shape].sort((p, q) => p.depth - q.depth); // far to near
-  const other = picked === null ? null : oppositeOf(net, picked);
-  const lit = (no: number) => no === picked || no === other;
+  // Face numbers that would print over another: a lit face's number wins, then the nearer face's; the other is left out
+  // (a far face's number shows again when it lights up).
+  const hiddenNo = new Set<number>();
+  const kept: { cx: number; cy: number }[] = [];
+  for (const sh of [...shape].sort((p, q) => Number(lit(q.face.no)) - Number(lit(p.face.no)) || q.depth - p.depth)) {
+    if (kept.some(k => Math.hypot(k.cx - sh.cx, k.cy - sh.cy) < 22)) hiddenNo.add(sh.face.no);
+    else kept.push(sh);
+  }
   const pairOf = (no: number) => pairs.findIndex(p => p.includes(no));
   const pick = (no: number) => setPicked(p => (p === no ? null : no));
   const onKey = (no: number) => (event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(no); } };
@@ -114,20 +122,21 @@ function NetFold() {
           onClick={() => { setNet(key); setPct(0); setTarget(null); setPicked(null); setFound(false); }}>{t.nets[key]}</button>)}
       </div>
       <div className={f.svgWrap}>
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(shown)}>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(shown)}>
           {order.map(({ face, pts, cx, cy }, rank) => {
             const fade = 0.72 - (1 - rank / 5) * 0.42 * (pct / 100);
             const pattern = found ? PATTERNS[pairOf(face.no)] : 'none';
             return <g key={face.no} role="button" tabIndex={0} aria-label={t.face(face.no)} aria-pressed={lit(face.no)} onClick={() => pick(face.no)} onKeyDown={onKey(face.no)} style={{ cursor: 'pointer' }}>
               <polygon points={pts} style={{ fill: COLOURS[face.no - 1], fillOpacity: lit(face.no) ? 0.92 : fade, stroke: lit(face.no) ? 'var(--text)' : found ? 'var(--text)' : 'var(--surface-strong)',
                 strokeWidth: lit(face.no) ? 4 : found ? 2.2 : 1.5, strokeDasharray: lit(face.no) ? undefined : pattern === 'none' ? undefined : pattern, strokeLinejoin: 'round', strokeLinecap: 'round' }} />
-              <text x={cx} y={cy + 6} textAnchor="middle" className={f.tText} style={{ ...halo, fontSize: 17, fontWeight: 700, opacity: rank < 3 && pct > 50 && !lit(face.no) ? 0.45 : 1 }}>{NO[face.no]}</text>
+              {!hiddenNo.has(face.no) && <text aria-hidden="true" x={cx} y={cy + 6} textAnchor="middle" className={f.tText} style={{ ...halo, fontSize: 17, fontWeight: 700, opacity: rank < 3 && pct > 50 && !lit(face.no) ? 0.45 : 1 }}>{NO[face.no]}</text>}
             </g>;
           })}
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>{t.progress(shown)}</b></span>
+        {/* Only the flat net and the finished cube are announced, not every frame of the folding. */}
+        <span className={f.line} aria-hidden={shown !== 0 && shown !== 100 ? true : undefined}><b>{t.progress(shown)}</b></span>
         {picked !== null && other !== null && <span className={f.big}>{t.picked(picked, other)}</span>}
         {shown === 100 && pairs.map(([a, b]) => <span key={a} className={f.line}>{t.pair(a, b)}</span>)}
         {found && <span className={f.line}>{t.found}</span>}

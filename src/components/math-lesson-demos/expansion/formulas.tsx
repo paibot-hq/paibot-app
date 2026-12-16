@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { A_MAX, A_MIN, UNIT, X_MAX, X_MIN, expandText, factorText, mergeText, squareText, term } from './formulas-math';
 
@@ -10,20 +10,13 @@ import { A_MAX, A_MIN, UNIT, X_MAX, X_MIN, expandText, factorText, mergeText, sq
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 function Counter({ lang, label, value, min, max, onChange }: { lang: Lang; label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   const down = { ja: `${label}を1減らす`, en: `Decrease ${label} by 1`, zh: `${label}减 1` }[lang];
   const up = { ja: `${label}を1増やす`, en: `Increase ${label} by 1`, zh: `${label}加 1` }[lang];
   return <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
     <span style={{ minWidth: '3.2em', fontVariantNumeric: 'tabular-nums' }}>{label} = <b>{value}</b></span>
     <button type="button" className={f.button} aria-label={down} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => onChange(value + 1)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => onChange(value + 1)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -36,7 +29,7 @@ const T = {
   },
   merge: { ja: 'まとめる', en: 'Combine', zh: '合并' },
   xLen: { ja: 'x の見た目の長さ（目安）', en: 'How long x is drawn (a guide)', zh: 'x 画出的长度（示意）' },
-  strips: { ja: '同じ色の2本の帯は、どちらも x の項です。', en: 'The two strips of the same colour are both x terms.', zh: '颜色相同的两条长带，都是含 x 的项。' },
+  strips: { ja: '同じ色の2本の帯は、どちらも x の項です。', en: 'The two strips of the same color are both x terms.', zh: '颜色相同的两条长带，都是含 x 的项。' },
   twins: { ja: '2つの長方形はいつも同じ大きさです。', en: 'The two rectangles are always the same size.', zh: '两个长方形总是一样大。' },
   note: {
     rect: { ja: 'a、b が負の数でも、式の上では同じ公式が成り立ちます。', en: 'Even when a or b is negative, the same formula holds in the algebra.', zh: 'a、b 是负数时，在式子上同样的公式也成立。' },
@@ -49,7 +42,9 @@ const FILL = { sq: { fill: 'var(--accent)', fillOpacity: 0.22 }, strip: { fill: 
 const PRESETS: Record<Variant, readonly (readonly [number, number])[]> = {
   rect: [[4, 6], [1, 9], [9, 9]],
   square: [[2, 2], [9, 9], [1, 1]],
-  factor: [[7, 7], [9, 9], [1, 1]],
+  // The spec also asks for x² + 2x + 1 (a = 1), but its last line (x + 1)² is the next step's quick-check answer, so it
+  // is not a preset here (the a buttons still reach 1).
+  factor: [[7, 7], [9, 9]],
 };
 
 function AreaFormula({ variant }: { variant: Variant }) {
@@ -71,7 +66,7 @@ function AreaFormula({ variant }: { variant: Variant }) {
 
   const pick = (pa: number, pb: number) => { setA(pa); setB(pb); setMerged(false); };
   return (
-    <Card lang={lang} title={T.title[variant][lang]}>
+    <DemoCard title={T.title[variant][lang]}>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{lines[0]} = {lines[1]}</span>
         <span className={f.big}>= {lines[2]}</span>
@@ -122,11 +117,11 @@ function AreaFormula({ variant }: { variant: Variant }) {
           <button key={`${pa}-${pb}`} type="button" className={f.button} aria-pressed={a === pa && b === pb} onClick={() => pick(pa, pb)}>{presetLabel(pa, pb)}</button>
         ))}
       </div>
-      <label className={f.slider}>{T.xLen[lang]}{lang === 'en' ? ': ' : '：'}<b>{xLen}</b>
+      <label className={f.slider}>{T.xLen[lang]}{lang === 'ja' ? '：' : ': '}<b>{xLen}</b>
         <input type="range" min={X_MIN} max={X_MAX} step={1} value={xLen} onChange={e => setXLen(Number(e.target.value))} />
       </label>
       {T.note[variant] && <p className={f.readout}>{T.note[variant]![lang]}</p>}
-    </Card>
+    </DemoCard>
   );
 }
 

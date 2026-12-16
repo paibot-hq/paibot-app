@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { divisions, squares } from './euclid-math';
 
@@ -10,17 +10,15 @@ import { divisions, squares } from './euclid-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -33,7 +31,8 @@ const T = {
   all: { ja: '最後まで', en: 'Go to the end', zh: '直接到最后' },
 };
 const MAX = 40, W = 300, ROWS = 7;
-const FILLS = [f.fAccent, f.fOk, f.fSoft, f.fMuted];
+// The squares of each division in turn: colour and opacity, set in style (a figure class would take the outline away).
+const FILLS = [{ fill: 'var(--accent)', fillOpacity: 0.35 }, { fill: 'var(--success)', fillOpacity: 0.35 }, { fill: 'var(--accent)', fillOpacity: 0.12 }, { fill: 'var(--muted)', fillOpacity: 0.35 }];
 
 function Squares() {
   const lang = useLang();
@@ -51,7 +50,7 @@ function Squares() {
     : { ja: `最後の正方形の1辺 ${g} が最大公約数`, en: `The side of the last square, ${g}, is the greatest common divisor`, zh: `最后一个正方形的边长 ${g} 就是最大公约数` }[lang];
   const label = { ja: `横 ${a}、縦 ${b} の長方形`, en: `Rectangle ${a} wide and ${b} tall`, zh: `宽 ${a}、高 ${b} 的长方形` }[lang];
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`-2 -2 ${W + 4} ${H + 4}`} width="100%" style={{ maxWidth: W + 4 }} role="img"
           aria-label={[label, ...divs.slice(0, shown).map(line), result].filter(Boolean).join('. ')}>
@@ -59,9 +58,9 @@ function Squares() {
           {visible.map((s, i) => {
             const side = s.side * u, big = side >= 24;
             return <g key={i}>
-              <rect x={s.x * u} y={s.y * u} width={side} height={side} className={FILLS[s.step % FILLS.length]} fillOpacity={0.35}
-                stroke="var(--text)" strokeWidth={big ? 1.5 : 1} />
-              {big && <text x={s.x * u + side / 2} y={s.y * u + side / 2} textAnchor="middle" dominantBaseline="central" fontSize={12} className={f.tText}>{s.side}</text>}
+              <rect x={s.x * u} y={s.y * u} width={side} height={side}
+                style={{ ...FILLS[s.step % FILLS.length], stroke: 'var(--text)', strokeWidth: big ? 1.5 : 1 }} />
+              {big && <text x={s.x * u + side / 2} y={s.y * u + side / 2} textAnchor="middle" dominantBaseline="central" className={f.tText} style={{ fontSize: 12 }}>{s.side}</text>}
             </g>;
           })}
           {last && <rect x={last.x * u} y={last.y * u} width={last.side * u} height={last.side * u} fill="none" stroke="var(--accent)" strokeWidth={4} />}
@@ -82,7 +81,7 @@ function Squares() {
         {[[34, 21], [40, 24]].map(([pa, pb]) => <button key={pa} type="button" className={f.button} aria-pressed={a === pa && b === pb}
           onClick={() => change(pa, pb)}>{{ ja: `${pa} と ${pb}`, en: `${pa} and ${pb}`, zh: `${pa} 和 ${pb}` }[lang]}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

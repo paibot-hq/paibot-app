@@ -4,24 +4,24 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pairAngles } from '../../src/components/math-lesson-demos/angles/parallel-math.ts';
 import { exteriorAngle, interiorAngle, interiorSum, randomGaps, regularGaps, vertexAngles } from '../../src/components/math-lesson-demos/angles/polygon-math.ts';
-import { fracText, piText, sector } from '../../src/components/math-lesson-demos/circle-solid/sector-math.ts';
+import { dragAngle, fracText, piText, sector } from '../../src/components/math-lesson-demos/circle-solid/sector-math.ts';
 import { ssa } from '../../src/components/math-lesson-demos/congruence/conditions-math.ts';
 import { TANGENT_K, slide } from '../../src/components/math-lesson-demos/coordinate-geometry/circle-math.ts';
 import { distanceText, foot as lineFoot } from '../../src/components/math-lesson-demos/coordinate-geometry/line-math.ts';
 import { apollonius, pointAt, ratio as apRatio } from '../../src/components/math-lesson-demos/coordinate-geometry/locus-math.ts';
 import { argMax, maxValue, values as regionValues } from '../../src/components/math-lesson-demos/coordinate-geometry/region-math.ts';
 import { ANGLE, bisectorPoints, circleMeet } from '../../src/components/math-lesson-demos/geometric-reasoning/construction-math.ts';
-import { compare, sqrtText, triangle as pyTriangle } from '../../src/components/math-lesson-demos/pythagoras/sides-math.ts';
-import { A_AT, inscribed, measured } from '../../src/components/math-lesson-demos/similarity/inscribed-angle-math.ts';
-import { scaled } from '../../src/components/math-lesson-demos/similarity/similarity-math.ts';
+import { cText, compare, sqrtText, triangle as pyTriangle } from '../../src/components/math-lesson-demos/pythagoras/sides-math.ts';
+import { A_AT, GAP, inscribed, measured, mod, moveB } from '../../src/components/math-lesson-demos/similarity/inscribed-angle-math.ts';
+import { KMAX, VIEW, scaled } from '../../src/components/math-lesson-demos/similarity/similarity-math.ts';
 import { aBounds, apply, bBounds, coord, fits, fixTranslation, fixed, rule } from '../../src/components/math-lesson-demos/transformations/moves-math.ts';
 import { PRESETS, area as triArea, centroid, circumcenter, incenter, inside, kind as triKind, orthocenter } from '../../src/components/math-lesson-demos/triangle-properties/centers-math.ts';
-import { ceva, matchE, menelaus } from '../../src/components/math-lesson-demos/triangle-properties/ceva-menelaus-math.ts';
-import { IN, OUT, TANGENTS, cut, power } from '../../src/components/math-lesson-demos/triangle-properties/power-math.ts';
+import { EDGE, ceva, exactFor, isOne, matchE, menelaus, productText, snapCeva } from '../../src/components/math-lesson-demos/triangle-properties/ceva-menelaus-math.ts';
+import { IN, OUT, TANGENTS, cut, power, stepPhi } from '../../src/components/math-lesson-demos/triangle-properties/power-math.ts';
 import { angleOf as areaAngleOf, area as triTrigArea, exact, height, pointA } from '../../src/components/math-lesson-demos/triangle-trig/area-math.ts';
 import { c2, kind as cosKind } from '../../src/components/math-lesson-demos/triangle-trig/cosine-law-math.ts';
-import { dec3, values as ratioValues } from '../../src/components/math-lesson-demos/triangle-trig/ratios-math.ts';
-import { SQ3, SQ6, sinA, solve } from '../../src/components/math-lesson-demos/triangle-trig/sine-law-math.ts';
+import { EXACT, dec3, shown, values as ratioValues } from '../../src/components/math-lesson-demos/triangle-trig/ratios-math.ts';
+import { SQ3, SQ6, rejected, sinA, solve } from '../../src/components/math-lesson-demos/triangle-trig/sine-law-math.ts';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 const nearPt = (p, q, eps = 1e-9) => { near(p[0], q[0], eps); near(p[1], q[1], eps); };
@@ -261,4 +261,131 @@ test('triangle-trig/sine-law: a = √6, B = 45°: b = 2 gives A = 60° and 120°
   assert.equal(solve(1.73).kind, 'none');
   assert.equal(solve(1.74).kind, 'two');
   assert.equal(solve(3).kind, 'one');
+});
+
+// ---- Added with the review fixes (review/demos-G6.json) ----
+
+test('triangle-properties/ceva-menelaus: the verdict never contradicts the product shown', () => {
+  // The review's case: E at 0.335 gives 1.008, which must not say "one point".
+  const c = ceva(0.5, 2 / 3, 0.335);
+  assert.equal(productText(c.product), '1.008');
+  assert.equal(c.one, false);
+  assert.equal(c.point, null);
+  // Snapping E onto the exact position gives 1.000 and one point.
+  const e = snapCeva('E', 0.335, { F: 0.5, D: 2 / 3, E: 0.335 });
+  near(e, 1 / 3);
+  const s = ceva(0.5, 2 / 3, e);
+  assert.equal(productText(s.product), '1.000');
+  assert.equal(s.one, true);
+  // Beyond the snap distance a drag follows the finger.
+  assert.equal(snapCeva('E', 0.36, { F: 0.5, D: 2 / 3, E: 0.36 }), 0.36);
+  // exactFor gives the product 1 for each point, or null near an end.
+  for (const name of ['F', 'D', 'E']) {
+    const t = { F: 0.4, D: 0.55, E: 0.5 };
+    const v = exactFor(name, t);
+    const u = { ...t, [name]: v };
+    near(ceva(u.F, u.D, u.E).product, 1, 1e-12);
+  }
+  assert.equal(exactFor('E', { F: 0.9, D: 0.9, E: 0.5 }), null);
+  // A sweep over the positions a key can reach (steps of 0.01): "one point" exactly when the product reads 1.000.
+  let ones = 0;
+  for (let i = 5; i <= 95; i++) for (let j = 5; j <= 95; j++) for (let k = 5; k <= 95; k += 3) {
+    const r = ceva(i / 100, j / 100, k / 100);
+    assert.equal(r.one, productText(r.product) === '1.000');
+    assert.equal(r.one, isOne(r.product));
+    if (r.one) ones++;
+  }
+  assert.ok(ones > 0);
+  assert.ok(EDGE > 0);
+});
+
+test('similarity/similarity: the view holds the triangle at the largest scale factor', () => {
+  const s = scaled(KMAX);
+  assert.ok(s.B[0] < VIEW.XR - 0.5, 'B′ inside with room for its label');
+  assert.ok(s.C[1] < VIEW.YT - 0.3, 'C′ inside with room for its label');
+  assert.equal(KMAX, 3);
+});
+
+test('circle-solid/sector: π written as the lesson writes it, and the drag does not wrap', () => {
+  assert.equal(piText([8, 3]), '8π/3');
+  assert.equal(piText([1, 9]), 'π/9');
+  assert.equal(piText([1, 1]), 'π');
+  assert.equal(dragAngle(45, 47), 45);
+  assert.equal(dragAngle(45, 48), 50);
+  assert.equal(dragAngle(355, 3), 360);
+  assert.equal(dragAngle(10, 350), 5);
+  assert.equal(dragAngle(180, 2), 5);
+});
+
+test('pythagoras/sides: c written exactly, with a decimal when it is not whole', () => {
+  assert.deepEqual(cText(100), { exact: '√100 = 10', about: null });
+  assert.deepEqual(cText(8), { exact: '√8 = 2√2', about: '2.83' });
+  assert.deepEqual(cText(13), { exact: '√13', about: '3.61' });
+});
+
+test('similarity/inscribed-angle: B pushes P along instead of stopping', () => {
+  // P on arc AB, 54° from A (after "the other arc"): stepping the central angle down past it pushes P to B − 4°.
+  const p = A_AT + 54;
+  const r = moveB(110, A_AT + 56, p);
+  assert.equal(r.c, 56);
+  assert.equal(r.p, mod(A_AT + 56 - GAP));
+  const r2 = moveB(56, A_AT + 40, r.p);
+  assert.equal(r2.c, 40);
+  assert.equal(r2.p, mod(A_AT + 36));
+  // P past B: opening the angle towards it pushes it ahead.
+  const r3 = moveB(110, A_AT + 150, A_AT + 140);
+  assert.equal(r3.c, 150);
+  assert.equal(r3.p, mod(A_AT + 154));
+  // Far from P, P stays; the angle stays within 30°–180°.
+  assert.deepEqual(moveB(110, A_AT + 112, 90), { c: 112, p: 90 });
+  assert.equal(moveB(40, A_AT + 300, 90).c, 30);
+  // Whatever B does, P stays at least 4° from A and B, and keeps its side.
+  for (let c0 = 30; c0 <= 180; c0 += 2) for (let pr = 6; pr < 356; pr += 7) {
+    if (Math.abs(pr - c0) < GAP) continue;
+    for (const to of [30, 60, 100, 140, 180]) {
+      const n = moveB(c0, A_AT + to, A_AT + pr), rel = mod(n.p - A_AT);
+      assert.ok(Math.abs(rel - n.c) >= GAP - 1e-9 && rel >= GAP && rel <= 360 - GAP, `${c0} ${pr} ${to}`);
+      assert.equal(rel < n.c, pr < c0, `side kept ${c0} ${pr} ${to}`);
+    }
+  }
+  // The push keeps the inscribed angle correct.
+  near(measured(r.p, r.c), inscribed(r.p, r.c));
+});
+
+test('triangle-properties/power: a step from the tangent goes to the next whole degree', () => {
+  assert.equal(stepPhi(TANGENTS[0], 1), 37);
+  assert.equal(stepPhi(TANGENTS[0], -1), 36);
+  assert.equal(stepPhi(40, 1), 41);
+  assert.equal(stepPhi(179, 1), 179);
+  assert.equal(stepPhi(0, -1), 0);
+});
+
+test('triangle-trig/ratios: exact values as the lesson writes them', () => {
+  assert.deepEqual(EXACT[120], ['√3/2', '−1/2', '−√3']);
+  assert.equal(shown(EXACT[120][1], ratioValues(120).cos), '−1/2 = −0.500');
+  assert.equal(shown(EXACT[120][2], ratioValues(120).tan), '−√3 ≈ −1.732');
+  assert.equal(shown(EXACT[135][0], ratioValues(135).sin), '1/√2 ≈ 0.707');
+  assert.equal(shown(null, ratioValues(50).sin), '0.766');
+  // Each exact form agrees with the value.
+  const val = x => Function(`return ${x.replace('−', '-').replace(/√(\d)/g, 'Math.sqrt($1)')}`)();
+  for (const [th, row] of Object.entries(EXACT)) {
+    const v = ratioValues(Number(th));
+    [v.sin, v.cos, v.tan].forEach((x, i) => { if (row[i]) near(val(row[i]), x, 1e-12); });
+  }
+  // tan 180° is 0, not negative.
+  assert.ok(!(ratioValues(180).tan < -1e-9));
+});
+
+test('triangle-trig/sine-law: from b = 2.8 one triangle; 180° − A is rejected', () => {
+  const s = solve(2.8);
+  assert.equal(s.kind, 'one');
+  const A = s.triangles[0].angleA;
+  near(A, Math.asin(SQ3 / 2.8) * 180 / Math.PI, 1e-9);
+  assert.equal(A.toFixed(1), '38.2');
+  assert.deepEqual(rejected(A), { other: 141.8, sum: 186.8 });
+  for (let b = 2.46; b <= 3.5; b += 0.01) {
+    const t = solve(b);
+    assert.equal(t.kind, 'one');
+    assert.ok(rejected(t.triangles[0].angleA).sum > 180);
+  }
 });

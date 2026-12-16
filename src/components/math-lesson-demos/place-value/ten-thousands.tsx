@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { kanji, leadGroup, numerals, shift, withUnits, words } from './ten-thousands-math';
 
@@ -11,12 +11,6 @@ import { kanji, leadGroup, numerals, shift, withUnits, words } from './ten-thous
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '10倍・100倍・10でわると、数字が位の表を動く', en: '×10, ×100 and ÷10 move the digits in the place-value chart', zh: '乘 10、乘 100、除以 10，数字在数位顺序表里移动' },
@@ -26,19 +20,20 @@ const T = {
   d10: { ja: '10でわる', en: '÷10', zh: '除以 10' },
   reset: { ja: 'もとにもどす', en: 'Reset', zh: '还原' },
   start: { ja: 'はじめの数', en: 'Start from', zh: '开始的数' },
-  full: { ja: 'この表は千万の位までです', en: 'This chart only goes up to the ten-millions place', zh: '这个表只到千万位' },
+  full: { ja: 'この表は千万の位までです', en: 'This chart only goes up to the ten millions place', zh: '这个表只到千万位' },
   fullLarge: { ja: 'この表は千兆の位までです', en: 'This chart only goes up to the 10¹⁵ place', zh: '这个表只到千万亿位' },
   notZero: { ja: '一の位が 0 でないので、10でわると整数になりません（小数で学びます）', en: 'The ones digit is not 0, so dividing by 10 does not give a whole number (you will learn this with decimals)', zh: '个位不是 0，除以 10 得不到整数（学小数时再学）' },
   up1: { ja: 'どの数字も1つ上の位へ移り、空いた一の位に 0 が入りました', en: 'Every digit moved up one place, and a 0 filled the empty ones place', zh: '每个数字都移到高一位，空出来的个位上补 0' },
   up2: { ja: 'どの数字も2つ上の位へ移り、一の位と十の位に 0 が入りました', en: 'Every digit moved up two places, and 0s filled the ones and tens places', zh: '每个数字都移到高两位，个位和十位上补 0' },
   down1: { ja: 'どの数字も1つ下の位へ移りました', en: 'Every digit moved down one place', zh: '每个数字都移到低一位' },
 };
+// The small chart's column heads in ja and zh, the heavy line at the 万 boundary. In English both charts are headed by
+// groups of 3 places (ones, thousands, millions, as the commas split a number), each 1, 10, 100, the heavy lines at the commas.
 const SMALL_HEAD = {
   ja: ['千万', '百万', '十万', '一万', '千', '百', '十', '一'],
-  en: ['10M', '1M', '100K', '10K', '1000', '100', '10', '1'],
   zh: ['千万', '百万', '十万', '万', '千', '百', '十', '个'],
 };
-// The large chart's groups, from the ones up: 4 places each in ja and zh, 3 in English.
+// The groups, from the ones up: 4 places each in ja and zh, 3 in English.
 const GROUPS = {
   ja: { size: 4, names: ['（一）', '万', '億', '兆'], cols: ['一', '十', '百', '千'] },
   zh: { size: 4, names: ['个', '万', '亿', '万亿'], cols: ['个', '十', '百', '千'] },
@@ -91,7 +86,8 @@ function ShiftTable({ large = false }: { large?: boolean }) {
   };
 
   // The chart: one column per place, the ones on the right.
-  const colW = large ? 20 : 40, left = 0, W = cols * colW, headH = large ? 36 : 22, rowH = 34;
+  const grouped = large || lang === 'en';
+  const colW = large ? 20 : 40, left = 0, W = cols * colW, headH = grouped ? 36 : 22, rowH = 34;
   const xOf = (place: number) => left + (cols - 1 - place) * colW;
   const top = headH, H = headH + rowH + 4;
   const n = cells.length;
@@ -100,7 +96,7 @@ function ShiftTable({ large = false }: { large?: boolean }) {
   const fontSize = large ? 14 : 18;
 
   return (
-    <Card lang={lang} title={large ? t('titleLarge') : t('title')}>
+    <DemoCard title={large ? t('titleLarge') : t('title')}>
       <div className={f.row} role="group" aria-label={t('start')}>
         {presets.map(p => <button key={p} type="button" className={f.button} aria-pressed={start === p}
           onClick={() => load(p)}>{large ? withUnits(p, lang) : numerals(p, lang)}</button>)}
@@ -110,13 +106,13 @@ function ShiftTable({ large = false }: { large?: boolean }) {
           aria-label={lang === 'en' ? `${numerals(digits, lang)} (${reading})` : `${numerals(digits, lang)}（${reading}）`}>
           {Array.from({ length: cols }, (_, place) => {
             const x = xOf(place);
-            const label = large ? group.cols[place % group.size] : SMALL_HEAD[lang][cols - 1 - place];
+            const label = grouped ? group.cols[place % group.size] : SMALL_HEAD[lang as 'ja' | 'zh'][cols - 1 - place];
             return <g key={place}>
               <rect x={x} y={top} width={colW} height={rowH} className={f.sLine} />
               <text x={x + colW / 2} y={top - 5} textAnchor="middle" className={f.tMuted} style={{ fontSize: large ? 9 : 11 }}>{label}</text>
             </g>;
           })}
-          {large && Array.from({ length: Math.ceil(cols / group.size) }, (_, g) => {
+          {grouped && Array.from({ length: Math.ceil(cols / group.size) }, (_, g) => {
             const hi = Math.min(cols - 1, (g + 1) * group.size - 1), lo = g * group.size;
             const x0 = xOf(hi), x1 = xOf(lo) + colW;
             return <g key={g}>
@@ -125,7 +121,7 @@ function ShiftTable({ large = false }: { large?: boolean }) {
                 style={{ transition: reduced ? undefined : 'stroke-width .2s' }} />}
             </g>;
           })}
-          {!large && <line x1={xOf(3)} x2={xOf(3)} y1={top} y2={top + rowH} className={f.sText} strokeWidth={2} />}
+          {!grouped && <line x1={xOf(3)} x2={xOf(3)} y1={top} y2={top + rowH} className={f.sText} strokeWidth={2} />}
           {[...cells.map((c, i) => ({ c, place: n - 1 - i, out: false })), ...(leaving ? [{ c: leaving, place: -1, out: true }] : [])].map(({ c, place, out }) => {
             const zero = c.d === '0';
             return <text key={c.key} x={0} y={top + rowH / 2 + fontSize * 0.36} textAnchor="middle"
@@ -147,7 +143,7 @@ function ShiftTable({ large = false }: { large?: boolean }) {
         <button type="button" className={f.button} disabled={!canDown} onClick={() => apply(-1)}>{t('d10')}</button>
         <button type="button" className={f.button} onClick={() => load(start)}>{t('reset')}</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { c2Text, compare, outerSquare, sqrtText, triangle, type Pt } from './sides-math';
+import { c2Text, cText, compare, outerSquare, triangle, type Pt } from './sides-math';
 
 // pythagoras/sides' demo. squares (step 1): the triangle with CB = a (up), CA = b (across) and ∠C, and the square on each
 // side with its area; a² + b² against c². It starts at the lesson's park, a = 6, b = 8, ∠C = 90° (c = 10). Drag A or B to
@@ -15,19 +15,19 @@ const TEXT = {
   ja: {
     title: '2辺の長さを変えて、3つの正方形の面積をくらべる', a: 'a（CB）', b: 'b（CA）', c: '∠C', more: '∠C を変える',
     figure: (a: number, b: number, c: number) => `CB = ${a}、CA = ${b}、∠C = ${c}° の三角形と、3辺の上の正方形`, gripA: '頂点 A（b を変える）', gripB: '頂点 B（a を変える）',
-    equal: (n: number, root: string, about: string | null) => `等しい：c = √${n}${about ? `（約 ${about}）` : ` = ${root}`}`,
+    equal: (exact: string, about: string | null) => `等しい：c = ${exact}${about ? `（約 ${about}）` : ''}`,
     greater: 'a² + b² > c²（直角三角形ではない）', less: 'a² + b² < c²（直角三角形ではない）',
   },
   en: {
     title: 'Change the two sides and compare the areas of the three squares', a: 'a (CB)', b: 'b (CA)', c: '∠C', more: 'Change ∠C',
     figure: (a: number, b: number, c: number) => `A triangle with CB = ${a}, CA = ${b}, ∠C = ${c}°, and the squares on its three sides`, gripA: 'Vertex A (changes b)', gripB: 'Vertex B (changes a)',
-    equal: (n: number, root: string, about: string | null) => `Equal: c = √${n}${about ? ` (about ${about})` : ` = ${root}`}`,
+    equal: (exact: string, about: string | null) => `Equal: c = ${exact}${about ? ` (about ${about})` : ''}`,
     greater: 'a² + b² > c² (not a right triangle)', less: 'a² + b² < c² (not a right triangle)',
   },
   zh: {
     title: '改变两条边的长，比较三个正方形的面积', a: 'a（CB）', b: 'b（CA）', c: '∠C', more: '改变 ∠C',
     figure: (a: number, b: number, c: number) => `CB = ${a}、CA = ${b}、∠C = ${c}° 的三角形，以及三条边上的正方形`, gripA: '顶点 A（改变 b）', gripB: '顶点 B（改变 a）',
-    equal: (n: number, root: string, about: string | null) => `相等：c = √${n}${about ? `（约 ${about}）` : ` = ${root}`}`,
+    equal: (exact: string, about: string | null) => `相等: c = ${exact}${about ? `（约 ${about}）` : ''}`,
     greater: 'a² + b² > c²（不是直角三角形）', less: 'a² + b² < c²（不是直角三角形）',
   },
 } as const;
@@ -69,6 +69,11 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void, 
     },
     onPointerUp: release,
     onPointerCancel: release,
+    onLostPointerCapture: release,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) release(event);
+    },
   };
 }
 
@@ -116,30 +121,36 @@ function Squares() {
   };
 
   const sum = a * a + b * b, rel = compare(deg);
-  const root = sqrtText(sum), whole = Number.isInteger(Math.sqrt(sum));
-  const verdict = rel === 'equal' ? t.equal(sum, root, whole ? null : Math.sqrt(sum).toFixed(2)) : rel === 'greater' ? t.greater : t.less;
+  const ct = cText(sum);
+  const verdict = rel === 'equal' ? t.equal(ct.exact, ct.about) : rel === 'greater' ? t.greater : t.less;
+  // Each side's name (a and b with their lengths, c without: its length is what the squares are for), under the area in
+  // its square; left out when the square is too small to hold both lines.
+  const NAMES: Record<string, string> = { a: `a = ${a}`, b: `b = ${b}`, c: 'c' };
+  // The right-angle mark: 12px, or 0.4 of the shorter side when that is less (a = 1).
+  const mark = Math.min(12, Math.min(a, b) * fit.s * 0.4);
 
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(a, b, deg)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(a, b, deg)}>
           {squares.map(({ key, sq, area }) => {
             const side = Math.hypot(sq.corners[1][0] - sq.corners[0][0], sq.corners[1][1] - sq.corners[0][1]) * fit.s;
             const cx = sq.corners.reduce((s, p) => s + X(p[0]), 0) / 4, cy = sq.corners.reduce((s, p) => s + Y(p[1]), 0) / 4;
             const out = side < 28, lx = out ? cx + sq.unit[0] * (side / 2 + 16) : cx, ly = out ? cy - sq.unit[1] * (side / 2 + 16) : cy;
-            const isC = key === 'c';
+            const isC = key === 'c', named = side >= 56;
             return <g key={key}>
               <polygon points={sq.corners.map(at).join(' ')} style={{ fill: isC ? 'var(--success)' : 'var(--accent)', fillOpacity: 0.14, stroke: isC ? 'var(--success)' : 'var(--accent)', strokeWidth: 1.5 }} />
-              <text x={lx} y={ly + 5} textAnchor="middle" className={isC ? f.tOk : f.tAccent}>{area}</text>
+              <text x={lx} y={named ? ly - 2 : ly + 5} textAnchor="middle" className={isC ? f.tOk : f.tAccent}>{area}</text>
+              {named && <text x={lx} y={ly + 15} textAnchor="middle" className={f.tMuted}>{NAMES[key]}</text>}
             </g>;
           })}
           <polygon points={[A, B, C].map(at).join(' ')} className={f.sText} strokeWidth={2.5} />
           {deg === 90
-            ? <path d={`M${X(C[0]) + 12} ${Y(C[1])}L${X(C[0]) + 12} ${Y(C[1]) - 12}L${X(C[0])} ${Y(C[1]) - 12}`} className={f.sText} strokeWidth={1.5} />
-            : <text x={X(C[0]) + 14} y={Y(C[1]) - 8} className={f.tText} fontSize={12}>{deg}°</text>}
+            ? <path d={`M${X(C[0]) + mark} ${Y(C[1])}L${X(C[0]) + mark} ${Y(C[1]) - mark}L${X(C[0])} ${Y(C[1]) - mark}`} className={f.sText} strokeWidth={1.5} />
+            : <text x={X(C[0]) + 14} y={Y(C[1]) - 8} className={f.tText} style={{ fontSize: 12 }}>{deg}°</text>}
           <text x={X(C[0]) - 8} y={Y(C[1]) + 16} textAnchor="end" className={f.tText}>C</text>
           {([['A', A], ['B', B]] as const).map(([name, p]) => <g key={name} data-grip={name} className={f.grip} tabIndex={0} role="slider"
-            aria-label={name === 'A' ? t.gripA : t.gripB} aria-valuemin={1} aria-valuemax={10} aria-valuenow={name === 'A' ? b : a} onKeyDown={onKey(name)}>
+            aria-label={name === 'A' ? t.gripA : t.gripB} aria-valuemin={1} aria-valuemax={10} aria-valuenow={name === 'A' ? b : a} aria-valuetext={name === 'A' ? `b = ${b}` : `a = ${a}`} onKeyDown={onKey(name)}>
             <circle cx={X(p[0])} cy={Y(p[1])} r={22} fill="transparent" />
             <circle cx={X(p[0])} cy={Y(p[1])} r={7} className={f.fText} />
           </g>)}

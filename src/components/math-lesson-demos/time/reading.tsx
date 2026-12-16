@@ -42,10 +42,10 @@ const T = {
   },
   zh: {
     title: '分针数小格，读“几分”',
-    hour: (r: R) => (r.hour.kind === 'on' ? `时针：指着 ${r.hour.n} → ${r.h} 时` : `时针：在 ${r.hour.a} 和 ${r.hour.b} 之间 → ${r.h} 时`),
-    minute: (r: R) => (r.minute.kind === 'twelve' ? '分针：指着 12 → 0 分（整）'
-      : r.minute.kind === 'on' ? `分针：指着 ${r.minute.n} → 5 个 5 个地数，${r.m} 分`
-      : `分针：在 ${r.minute.a} 和 ${r.minute.b} 之间 → 从 ${r.minute.base} 分再走 ${r.minute.past} 小格，${r.m} 分`),
+    hour: (r: R) => (r.hour.kind === 'on' ? `时针指着 ${r.hour.n} → ${r.h} 时` : `时针在 ${r.hour.a} 和 ${r.hour.b} 之间 → ${r.h} 时`),
+    minute: (r: R) => (r.minute.kind === 'twelve' ? '分针指着 12 → 0 分（整）'
+      : r.minute.kind === 'on' ? `分针指着 ${r.minute.n} → 5 个 5 个地数，${r.m} 分`
+      : `分针在 ${r.minute.a} 和 ${r.minute.b} 之间 → 从 ${r.minute.base} 分再走 ${r.minute.past} 小格，${r.m} 分`),
     time: (r: R) => (r.m === 0 ? `${r.h}时整（${r.digital}）` : `${r.h}时${r.m}分（${r.digital}）`),
     steps: ['−5分', '−1分', '+1分', '+5分'],
     stepLabel: (s: string) => `分针${s.startsWith('−') ? '往回拨' : '往前拨'} ${s.slice(1)}`,
@@ -103,8 +103,9 @@ function ClockHands() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={t.fig(r)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="group" aria-label={t.fig(r)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <g aria-hidden="true">
           <circle cx={C} cy={C} r={R0} style={{ fill: 'var(--surface-strong)', stroke: 'var(--text)', strokeWidth: 3 }} />
           {Array.from({ length: 60 }, (_, i) => {
             const major = i % 5 === 0, p = at(i * 6, R0 - (major ? 13 : 7)), q = at(i * 6, R0 - 2);
@@ -119,6 +120,7 @@ function ClockHands() {
           <circle cx={C} cy={C} r={7} className={f.fText} />
           <circle cx={grip[0]} cy={grip[1]} r={8} style={{ fill: 'none', stroke: 'var(--accent)', strokeWidth: 3 }} />
           <line x1={C} y1={C} x2={mTip[0]} y2={mTip[1]} stroke="transparent" strokeWidth={24} data-k="" className={f.grip} />
+          </g>
           <circle cx={grip[0]} cy={grip[1]} r={24} fill="transparent" data-k="" className={f.grip} tabIndex={0} role="slider" aria-label={t.hand}
             aria-valuemin={0} aria-valuemax={59} aria-valuenow={r.m} aria-valuetext={t.time(r)} onKeyDown={onKey} />
         </svg>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { useLocale } from 'use-intl';
 import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { PRESETS, START, STEP, between, direction, inner, outerAt, reading, tipsMerge } from './angles-math';
+import { PRESETS, START, STEP, between, direction, dragMark, inner, markAt, reading, tipsMerge } from './angles-math';
 
 // shapes/angles's demo. protractor (step 1): a half-circle protractor with two rows of marks (outer from the left, inner
 // from the right) and two sides from its centre; drag a side's knob (5° steps) and read both rows. The angle between the
@@ -38,8 +38,8 @@ const T = {
   },
   zh: {
     title: '用量角器的两圈刻度读角',
-    side: (i: number, o: number) => `第 ${i} 条边：外圈 ${o}°（内圈 ${inner(o)}°）`,
-    diff: (big: number, small: number, a: number) => `两条边组成的角：${big}° − ${small}° ＝ ${a}°（在同一圈里，用大的减小的）`,
+    side: (i: number, o: number) => `第 ${i} 条边指着外圈 ${o}°（内圈 ${inner(o)}°）`,
+    diff: (big: number, small: number, a: number) => `两条边组成的角 = ${big}° − ${small}° = ${a}°（在同一圈里，用大的减小的）`,
     zero: (a: number) => `第 1 条边和 0° 刻度线重合，所以第 2 条边的刻度就是角的大小（${a}°）`,
     same: '两条边重合了（角是 0°）',
     straight: '成了一条直线（180°）',
@@ -52,12 +52,19 @@ const T = {
 };
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
 
-const W = 320, H = 172, CX = 160, CY = 156, R = 120;
+const W = 320, H = 186, CX = 160, CY = 156, R = 120;
 const COLOURS = ['var(--accent)', 'var(--success)'];
 const halo: CSSProperties = { paintOrder: 'stroke', stroke: 'var(--surface-strong)', strokeWidth: 4, strokeLinejoin: 'round' };
 const rad = (d: number) => (d * Math.PI) / 180;
 // A point at `r` px from the centre in the direction of outer mark o.
 const at = (o: number, r: number) => [CX + r * Math.cos(rad(direction(o))), CY - r * Math.sin(rad(direction(o)))] as const;
+// Where a side's tip label goes (the text's middle and baseline): 138px out, or, for a side within 12° of the straight edge
+// (where the text would run into the knob or out of the frame), under the edge below the knob, kept inside the frame.
+const tipAt = (o: number, chars: number) => {
+  const half = chars * 4.2 + 2;
+  if (o > 12 && o < 168) { const [x, y] = at(o, 138); return [Math.min(W - half, Math.max(half, x)), y + 4] as const; }
+  return [Math.min(W - half, Math.max(half, at(o, R)[0])), CY + 26] as const;
+};
 
 function Protractor() {
   const lang = useLang(), t = T[lang];
@@ -66,20 +73,25 @@ function Protractor() {
   const set = (i: number, o: number) => setSides(s => (i === 0 ? [o, s[1]] : [s[0], o]));
 
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ i: number; id: number } | null>(null);
+  const drag = useRef<{ i: number; id: number; start: number; grab: number } | null>(null);
+  // The outer mark under the pointer.
+  const markUnder = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    const sx = ((event.clientX - rect.left) * W) / (rect.width || W), sy = ((event.clientY - rect.top) * H) / (rect.height || H);
+    return markAt(sx - CX, CY - sy);
+  };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     const grip = (event.target as Element).closest?.('[data-k]');
     if (!grip || event.button) return;
     event.preventDefault();
-    drag.current = { i: Number(grip.getAttribute('data-k')), id: event.pointerId };
+    const i = Number(grip.getAttribute('data-k'));
+    drag.current = { i, id: event.pointerId, start: sides[i], grab: markUnder(event) };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     if (!d || event.pointerId !== d.id) return;
-    const rect = svgRef.current!.getBoundingClientRect();
-    const sx = ((event.clientX - rect.left) * W) / (rect.width || W), sy = ((event.clientY - rect.top) * H) / (rect.height || H);
-    set(d.i, outerAt(sx - CX, CY - sy));
+    set(d.i, dragMark(d.start, d.grab, markUnder(event)));
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -114,8 +126,9 @@ function Protractor() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.fig(a, b)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.fig(a, b)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <g aria-hidden="true">
           <path d={`M${CX - R},${CY} A${R},${R} 0 0 1 ${CX + R},${CY} Z`} style={{ fill: 'var(--accent)', fillOpacity: 0.06, stroke: 'var(--muted)', strokeWidth: 1.5 }} />
           {ticks}
           {Array.from({ length: 19 }, (_, i) => i * 10).map(o => {
@@ -135,12 +148,13 @@ function Protractor() {
             return <line key={i} x1={CX} y1={CY} x2={x} y2={y} style={{ stroke: COLOURS[i], strokeWidth: 3, strokeLinecap: 'round' }} />;
           })}
           {merged
-            ? (() => { const [x, y] = at((a + b) / 2, 138); return <text x={Math.min(W - 44, Math.max(44, x))} y={y + 4} textAnchor="middle" className={f.tText} style={{ ...halo, fontWeight: 700 }}>{a === b ? `${a}°` : t.pair(a, b)}</text>; })()
-            : sides.map((o, i) => { const [x, y] = at(o, 138); return <text key={i} x={x} y={y + 4} textAnchor="middle" style={{ ...halo, fill: COLOURS[i], fontSize: 13, fontWeight: 700 }}>{o}°</text>; })}
+            ? (() => { const text = a === b ? `${a}°` : t.pair(a, b), [x, y] = tipAt((a + b) / 2, text.length); return <text x={x} y={y} textAnchor="middle" className={f.tText} style={{ ...halo, fontWeight: 700 }}>{text}</text>; })()
+            : sides.map((o, i) => { const [x, y] = tipAt(o, `${o}°`.length); return <text key={i} x={x} y={y} textAnchor="middle" style={{ ...halo, fill: COLOURS[i], fontSize: 13, fontWeight: 700 }}>{o}°</text>; })}
+          </g>
           {sides.map((o, i) => {
             const [x, y] = at(o, R);
             return <g key={i}>
-              <circle cx={x} cy={y} r={8} style={{ fill: 'var(--surface-strong)', stroke: COLOURS[i], strokeWidth: 3 }} />
+              <circle cx={x} cy={y} r={8} aria-hidden="true" style={{ fill: 'var(--surface-strong)', stroke: COLOURS[i], strokeWidth: 3 }} />
               <circle cx={x} cy={y} r={22} fill="transparent" data-k={i} className={f.grip} tabIndex={0} role="slider"
                 aria-label={t.knob(i + 1)} aria-valuemin={0} aria-valuemax={180} aria-valuenow={o} aria-valuetext={`${o}°`} onKeyDown={onKey(i)} />
             </g>;

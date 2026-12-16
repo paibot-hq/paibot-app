@@ -66,6 +66,11 @@ function useScrub(W: number, scrub: (dx: number, start: boolean) => void) {
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -92,7 +97,7 @@ function Objective() {
   const setCoef = (na: number, nb: number) => { setA(na); setB(nb); setK(Math.min(k, maxValue(na, nb) + 2)); };
 
   const where = cut(a, b, k), vals = values(a, b), best = argMax(a, b);
-  const atMax = near(k, top), atMin = near(k, 0);
+  const atMax = near(k, top), atMin = near(k, 0), reached = k >= top - 1e-6;
   const eq = `${a === 1 ? '' : a}x + ${b === 1 ? '' : b}y = ${fmt(k, 1)}`;
   let status: string, ok = false;
   if (!where.length) status = t.none;
@@ -134,8 +139,10 @@ function Objective() {
         <span className={f.status} data-tone={ok ? 'ok' : !where.length ? 'warn' : undefined} style={{ display: 'block' }}>{status}</span>
         <span className={f.line}>{t.table(`${a === 1 ? '' : a}x + ${b === 1 ? '' : b}y`)}</span>
         <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 .8rem' }}>
-          {VERTICES.map(([x, y], i) => <span key={i} style={{ fontWeight: near(vals[i], top) ? 700 : undefined, color: near(vals[i], top) ? 'var(--success)' : undefined }}>
-            ({x}, {y}){t.sep === ', ' ? ': ' : '：'}{vals[i]}</span>)}
+          {/* The largest value is marked only once the line has been slid up to it (or past it), so the table does not give the
+              maximum away before the sliding the step is about. */}
+          {VERTICES.map(([x, y], i) => { const hit = reached && near(vals[i], top); return <span key={i} style={{ fontWeight: hit ? 700 : undefined, color: hit ? 'var(--success)' : undefined }}>
+            ({x}, {y}){t.sep === '、' ? '：' : ': '}{vals[i]}</span>; })}
         </span>
       </div>
       <DemoStepper label="k" valueText={fmt(k, 1)} min={0} max={kMax} step={0.1} value={k} onChange={setLevel} />

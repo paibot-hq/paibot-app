@@ -31,3 +31,12 @@ export function turnAt(dx: number, dy: number) {
   const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
   return Math.min(MAX_TURN, Math.max(MIN_TURN, Math.round(deg / STEP) * STEP));
 }
+// The angle of the pointer (dx right, dy up) seen from P, in degrees, not rounded; left of P it points straight up or down.
+export function angleAt(dx: number, dy: number) {
+  if (dx <= 0) return dy >= 0 ? 90 : -90;
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+}
+// Dragging the knob keeps the offset between the finger and line b that it had when the knob was grabbed (`grab` is the
+// pointer's angle then, `start` the turn), so grabbing it off-centre does not make the line jump. 5° steps, within ±30°.
+export const dragTurn = (start: number, grab: number, now: number) =>
+  Math.min(MAX_TURN, Math.max(MIN_TURN, Math.round((start + now - grab) / STEP) * STEP));

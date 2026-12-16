@@ -1,6 +1,6 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { CELLS, EVENTS, EVENT_KEYS, counts, over36, type EventKey } from './probability-math';
 
@@ -9,25 +9,18 @@ import { CELLS, EVENTS, EVENT_KEYS, counts, over36, type EventKey } from './prob
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const EVENT_NAMES: Record<EventKey, Record<Lang, string>> = {
   sum7: { ja: '和が 7', en: 'Sum is 7', zh: '和为 7' },
   sum10: { ja: '和が 10 以上', en: 'Sum is 10 or more', zh: '和为 10 以上' },
   doubles: { ja: 'ぞろ目', en: 'Doubles', zh: '点数相同' },
   six: { ja: '少なくとも一方が 6', en: 'At least one 6', zh: '至少一个是 6' },
-  bigEven: { ja: '大の目が偶数', en: 'Big die even', zh: '大骰子是偶数' },
+  bigEven: { ja: '大の目が偶数', en: 'Large die even', zh: '大骰子是偶数' },
   prod6: { ja: '目の積が 6 以下', en: 'Product 6 or less', zh: '点数之积不大于 6' },
 };
 const T = {
   title: { ja: '「A または B」を 36 マスで数える', en: 'Count "A or B" on the 36 outcomes', zh: '在 36 格中数“A 或 B”' },
-  big: { ja: '大の目', en: 'Big die', zh: '大骰子' },
+  big: { ja: '大の目', en: 'Large die', zh: '大骰子' },
   small: { ja: '小の目', en: 'Small die', zh: '小骰子' },
   exclusive: { ja: '排反なので P(A ∪ B) = P(A) + P(B)', en: 'Mutually exclusive, so P(A ∪ B) = P(A) + P(B)', zh: '互斥，所以 P(A ∪ B) = P(A) + P(B)' },
   complement: { ja: 'A の余事象', en: 'Complement of A', zh: 'A 的对立事件' },
@@ -53,7 +46,7 @@ function DiceGrid() {
 
   const complement = 36 - k.a;
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       {picker('A', a, setA)}
       <div className={f.svgWrap}>
         <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img"
@@ -98,7 +91,7 @@ function DiceGrid() {
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '.35rem', minHeight: 44 }}>
         <input type="checkbox" checked={comp} onChange={e => setComp(e.target.checked)} /> {T.complement[lang]}
       </label>
-    </Card>
+    </DemoCard>
   );
 }
 

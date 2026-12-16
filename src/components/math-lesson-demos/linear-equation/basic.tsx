@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { PRESETS, divisible, equation, type Pans } from './basic-math';
+import { PRESETS, divisible, equation, flipped, type Pans } from './basic-math';
 
 // linear-equation/basic's demo. balance (step 1): boxes of x g and weights on a level balance, ax + b = cx + d. Taking
 // the same off both pans keeps it level (each move named as a property of equality); "take from the left pan only" tips it
@@ -10,13 +10,6 @@ import { PRESETS, divisible, equation, type Pans } from './basic-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'てんびんの両方の皿から、同じものを取る', en: 'Take the same thing off both pans of the balance', zh: '从天平两边拿走同样的东西' },
@@ -101,7 +94,7 @@ function Balance() {
   const eq = equation(pans);
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.svgWrap}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${eq}. ${tipped ? T.tipped[lang] : T.level[lang]}`}>
           <polygon points={`${cx},${beamY} ${cx - 18},${H - 4} ${cx + 18},${H - 4}`} style={{ fill: 'var(--line)' }} />
@@ -116,6 +109,7 @@ function Balance() {
       </div>
       <div className={f.readout} aria-live="polite">
         <span className={f.big}>{eq}</span>
+        {!tipped && flipped(pans) && <span className={f.big}>{flipped(pans)}</span>}
         {tipped ? <span className={f.warnLine}>{T.tipped[lang]}</span>
           : logText && <span className={f.line} style={{ color: 'var(--accent)', fontWeight: 700 }}>{logText}</span>}
         {!tipped && log?.kind === 'div' && <span className={f.line}>{T.each(lang, log.m, log.k)}</span>}
@@ -129,14 +123,14 @@ function Balance() {
       <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', flexWrap: 'wrap' }}>
         <span>{T.amount[lang]} <b>{amt} g</b></span>
         <button type="button" className={f.button} aria-label={`${T.amount[lang]} −10 g`} disabled={disabled || amt <= 10} onClick={() => setAmount(amt - 10)}>−</button>
-        <button type="button" className={f.button} aria-label={`${T.amount[lang]} +10 g`} disabled={disabled || amt + 10 > most} onClick={() => setAmount(amt + 10)}>＋</button>
+        <button type="button" className={f.button} aria-label={`${T.amount[lang]} +10 g`} disabled={disabled || amt + 10 > most} onClick={() => setAmount(amt + 10)}>{lang === 'ja' ? '＋' : '+'}</button>
         {tipped && <button type="button" className={f.button} onClick={undo}>{T.undo[lang]}</button>}
         <button type="button" className={f.button} onClick={() => load(preset)}>{T.reset[lang]}</button>
       </div>
       <div className={f.row}>
         {PRESETS.map((p, i) => <button key={i} type="button" className={f.button} aria-pressed={preset === i} onClick={() => load(i)}>{equation(p)}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

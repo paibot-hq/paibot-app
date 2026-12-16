@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { repeated, turned } from './times-table-math';
 
@@ -9,17 +9,15 @@ import { repeated, turned } from './times-table-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -64,7 +62,7 @@ function DotArray() {
       en: `${a} × ${b - 1} = ${a * (b - 1)}, plus ${a}, makes ${a * b} (one more row adds ${a})`,
       zh: `${a} × ${b - 1} = ${a * (b - 1)} 再加 ${a} 得 ${a * b}（乘数增加 1，积就增加 ${a}）` }[lang] : '';
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`-4 -4 ${SIZE + 8} ${SIZE + 8}`} width="100%" style={{ maxWidth: 300 }} role="img"
           aria-label={turnedOn ? `${a} × ${b} → ${b} × ${a} = ${a * b}` : `${a} × ${b} = ${a * b}`}>{dots}</svg>
@@ -80,7 +78,7 @@ function DotArray() {
         {[[2, 8], [5, 6]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={a === x && b === y && !turnedOn}
           onClick={() => set(x, y)}>{x} × {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

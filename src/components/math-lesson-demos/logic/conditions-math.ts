@@ -76,3 +76,31 @@ export function intervalText(I: Interval) {
   return `${lo}x${hi}`;
 }
 export const num = (v: number) => String(v).replace('-', '−');
+
+const snapHalf = (v: number) => Math.round(v * 2) / 2;
+const NEXT: Record<EndKind, EndKind> = { in: 'out', out: 'inf', inf: 'in' };
+
+// Move one end to `to` (in halves), kept in END_MIN..END_MAX and, while the other end is shown, at least GAP from it (an
+// end switched to "none" keeps its old place hidden, and that place no longer holds the other end back).
+export function moveEnd(I: Interval, side: 'lo' | 'hi', to: number): Interval {
+  const other = side === 'lo' ? I.hi : I.lo;
+  const free = other.kind === 'inf';
+  const v = Math.min(Math.max(snapHalf(to), END_MIN), END_MAX);
+  const at = side === 'lo' ? (free ? v : Math.min(v, other.at - GAP)) : free ? v : Math.max(v, other.at + GAP);
+  return { ...I, [side]: { ...I[side], at } };
+}
+
+// Tap an end: included → excluded → none → included. An end that comes back from "none" is put back at its old place if
+// that is still at least GAP from the other end, otherwise GAP from it (moving the other end in when the range runs out).
+export function cycleEnd(I: Interval, side: 'lo' | 'hi'): Interval {
+  const kind = NEXT[I[side].kind];
+  const next: Interval = { ...I, [side]: { ...I[side], kind } };
+  const other = side === 'lo' ? I.hi : I.lo;
+  if (I[side].kind !== 'inf' || other.kind === 'inf') return next;
+  if (side === 'lo') {
+    if (other.at - GAP < END_MIN) return { lo: { at: END_MIN, kind }, hi: { ...other, at: END_MIN + GAP } };
+    return { ...next, lo: { at: Math.min(I.lo.at, other.at - GAP), kind } };
+  }
+  if (other.at + GAP > END_MAX) return { lo: { ...other, at: END_MAX - GAP }, hi: { at: END_MAX, kind } };
+  return { ...next, hi: { at: Math.max(I.hi.at, other.at + GAP), kind } };
+}

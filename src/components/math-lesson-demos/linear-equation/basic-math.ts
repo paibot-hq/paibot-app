@@ -24,3 +24,6 @@ export function divisible(p: Pans) {
   if (p.ra > 0 && p.rb === 0 && p.la === 0 && p.lb > 0) return { k: p.ra, m: p.lb, boxesLeft: false };
   return null;
 }
+
+// When the unknown ends alone on the right ("10 = x"), the same answer read as "x = 10"; null otherwise.
+export const flipped = (p: Pans) => (p.la === 0 && p.ra === 1 && p.rb === 0 ? `x = ${p.lb}` : null);

@@ -14,7 +14,7 @@ const W = {
   a: { ja: 'a（形）', en: 'a (shape)', zh: 'a（形状）' },
   vertex: { ja: '頂点', en: 'Vertex', zh: '顶点' },
   axis: { ja: '軸', en: 'Axis', zh: '对称轴' },
-  base: { ja: '破線：y = {v}', en: 'Dashed: y = {v}', zh: '虚线：y = {v}' },
+  base: { ja: '破線：y = {v}', en: 'Dashed: y = {v}', zh: '虚线为 y = {v}' },
   grip: { ja: '頂点（ドラッグか矢印キーで動かす）', en: 'Vertex (drag it or use the arrow keys)', zh: '顶点（拖动或用方向键移动）' },
 } satisfies Record<string, T3>;
 const AS = [-2, -1, -0.5, 0.5, 1, 2] as const;
@@ -43,8 +43,9 @@ function Shift() {
           </Clipped>
           {(p !== 0 || q !== 0) && <Arrow x1={X(0)} y1={Y(0)} x2={X(p)} y2={Y(q)} color={C.orange} width={2.2} />}
           <circle cx={X(p)} cy={Y(q)} r={7} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
-          <Label x={X(p) + 12} y={Y(q) - 12} weight={700}>({dec(p)}, {dec(q)})</Label>
-          <Grip id="v" cx={X(p)} cy={Y(q)} r={20} label={t('grip')} onNudge={(dx, dy) => setPQ([clamp(p + dx * 0.5, -3, 3), clamp(q + dy * 0.5, -4, 4)])} />
+          <Label x={X(p) + 12} y={Y(q) - 12} weight={700} px={X(p)} py={Y(q)}>({dec(p)}, {dec(q)})</Label>
+          <Grip id="v" cx={X(p)} cy={Y(q)} r={20} label={t('grip')} onNudge={(dx, dy) => setPQ([clamp(p + dx * 0.5, -3, 3), clamp(q + dy * 0.5, -4, 4)])}
+            value={{ now: p, min: -3, max: 3, text: `(${dec(p)}, ${dec(q)})` }} />
         </Plane>
       </div>
       <Choice label={t('a')} value={a} onChange={setA} options={AS.map(v => ({ key: v, label: `a = ${aLabel(v)}` }))} />

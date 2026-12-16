@@ -125,6 +125,7 @@ test('integral/definite: the car\'s midpoint sums are 100 − 25/n²; y = x − 
     assert.ok(def.riemannSum(line, n, 'left') < 0 && def.riemannSum(line, n, 'right') > 0);
   }
   near(def.riemannSum(car, 60, 'mid'), 100, 0.01);
+  assert.deepEqual(def.CURVES.map(c => c.integrand), ['v dt', '(x − 2) dx']); // "∫₀¹⁰ v dt = 100 m"
 });
 
 test('integral/area: x² − 1 on [0, 2] has integral 2/3 but area 2 (2/3 below, 4/3 above)', () => {
@@ -153,6 +154,16 @@ test('integral/volume: four disks of the sphere give 11π; more disks approach 3
   near(vol.diskSum(sphere, 40), sphere.exact, 0.02);
   near(vol.diskSum(rec, 40), rec.exact, 0.001);
   near(vol.diskSum(sphere, 1), Math.PI * 4 * 4, 1e-9); // one disk of radius 2, thickness 4
+  // One scale for both axes: the sphere's side view is a circle, a disk's radius is to scale with its thickness.
+  const m = { l: 8, r: 8, t: 8, b: 8 };
+  for (const c of vol.CURVES) for (const width of [320, 390, 600, 900]) {
+    const { X, Y, height } = vol.equalScale(c.view, width, 260, m);
+    near(X(1) - X(0), Y(0) - Y(1), 1e-9, `${c.key} ${width}`);
+    assert.ok(height <= 260 && X(c.view.x[0]) >= m.l - 1e-9 && X(c.view.x[1]) <= width - m.r + 1e-9, `${c.key} ${width}: fits`);
+    near(Y(c.view.y[1]), m.t, 1e-9); near(Y(c.view.y[0]), height - m.b, 0.5);
+  }
+  const { X, Y } = vol.equalScale(sphere.view, 320, 260, m);
+  for (const x of [-2, -1.2, 0, 0.7, 2]) near(Math.hypot(X(x) - X(0), Y(sphere.f(x)) - Y(0)), X(2) - X(0), 1e-9, `circle at x=${x}`);
 });
 
 test('univ-calculus/mean-value: √x\'s tangent is parallel to the chord at c = 1, eˣ\'s at c = 0.54; |x| never', () => {
@@ -210,9 +221,29 @@ test('improper-integral/improper: the areas the lesson quotes, and none overflow
   near(at(3), 0.632, 1e-3); near(at(6), 0.865, 1e-3); near(at(15), 0.993, 1e-3);
   near(p32.area(400), 1.98, 1e-9); near(sqrt0.area(400), 1.98, 1e-9); near(inv.area(400), Math.log(10000), 1e-9);
   for (const s of imp.STRETCHES) for (const k of range(0, imp.K_MAX)) assert.ok(s.area(k) <= s.barMax && s.area(k) >= -1e-12, `${s.key} k=${k}`);
-  near(imp.bOf(imp.K0), Math.sqrt(10), 1e-12);
   assert.deepEqual([imp.endText(imp.bOf(50)), imp.endText(imp.epsOf(50)), imp.endText(imp.bOf(400)), imp.endText(imp.epsOf(390))], ['3.16', '0.316', '10000', '0.000126']);
   assert.deepEqual(imp.interval(exp, 0), [0, 1]);
+  for (const s of imp.STRETCHES) for (const k of [0, 50, 400]) near(s.area(k), s.areaAt(s.end === 'upper' ? imp.bOf(k) : imp.epsOf(k)), 1e-12);
+});
+
+test('improper-integral/improper: b = 3, 6, 15 exactly (the start is 3), and the area never reads as its limit', () => {
+  const [exp, p32, , sqrt0] = imp.STRETCHES;
+  assert.deepEqual([...imp.PRESET_BS], [3, 6, 15]);
+  assert.equal(imp.B0, 3);
+  assert.equal(imp.K0, imp.kOfB(3));
+  assert.deepEqual(imp.PRESET_BS.map(b => imp.areaText(exp, exp.areaAt(b))), ['0.6321', '0.8647', '0.9933']); // the lesson's 0.632, 0.865, 0.993
+  assert.deepEqual(imp.intervalAt(exp, 3), [0, 3]);
+  // ① reaches 1 − 5e−5 near b ≈ 30 and is 1 in floating point from b ≈ 110; it is never written 1.0000.
+  for (const s of imp.STRETCHES) for (const k of range(0, imp.K_MAX)) {
+    const text = imp.areaText(s, s.area(k));
+    if (s.limit !== null) assert.ok(Number(text.replace('…', '')) < s.limit, `${s.key} k=${k}: ${text}`);
+  }
+  assert.equal(imp.areaText(exp, exp.area(400)), '0.9999…');
+  assert.equal(imp.areaText(exp, exp.areaAt(29)), '0.9999'); // 1 − e^(−29/3) ≈ 0.999937, rounded as usual
+  assert.equal(imp.areaText(exp, exp.areaAt(31)), '0.9999…'); // 1 − e^(−31/3) ≈ 0.999967 would round to 1.0000
+  assert.equal(imp.areaText(exp, exp.areaAt(25)), '0.9998');
+  assert.equal(imp.areaText(p32, p32.area(400)), '1.9800');
+  assert.equal(imp.areaText(sqrt0, sqrt0.area(0)), '0.0000');
 });
 
 test('multivariable/partial: x²y cut at y = 3 has slope 12 at x = 2; the contour lines lie on their levels', () => {
@@ -225,7 +256,17 @@ test('multivariable/partial: x²y cut at y = 3 has slope 12 at x = 2; the contou
     const z = s.f(x, y);
     assert.ok(z >= s.z[0] && z <= s.z[1], `${s.key} (${x}, ${y})`);
   }
+  assert.deepEqual(pd.P0, [2, 3]); // the lesson's example: slope 12
+  assert.equal(x2y.fx(...pd.P0), 12);
+  // Level 0 of x²y is both axes, of x² − y² the lines y = ±x: drawn as those lines, every point of them at z = 0.
+  for (const s of [x2y, saddle]) {
+    const zero = pd.levelLines(s).find(l => l.level === 0).segs;
+    assert.equal(zero.length, 2, s.key);
+    for (const [x1, y1, x2, y2] of zero) for (const u of [0, 0.25, 0.5, 0.9, 1]) assert.equal(Math.abs(s.f(x1 + u * (x2 - x1), y1 + u * (y2 - y1))), 0, `${s.key} ${u}`);
+  }
+  assert.ok(pd.levelLines(x2y).find(l => l.level === 0).segs.some(([x1, , x2]) => x1 === 0 && x2 === 0), 'x²y: the whole y-axis');
   for (const s of [bowl, saddle]) for (const level of s.levels) {
+    if (level === 0 && s.zeroLines) continue;
     const segs = pd.contour(s.f, level);
     assert.ok(segs.length > 0, `${s.key} level ${level}`);
     for (const [x1, y1, x2, y2] of segs) {
@@ -276,6 +317,24 @@ test('ode/separable: Runge–Kutta follows the exact solutions; y′ = y² from 
   assert.deepEqual([sep.short(1 / 3), sep.short(3), sep.short(-2.5), sep.short(-0.001)], ['0.33', '3', '−2.5', '0']);
   near(wave.particular(0), -1.6); near(wave.exact(-1.6, 7), wave.particular(7));
   assert.equal(drip.particular(3), 4);
+  // Where y′ = y² blows up, written exactly: 10/m, a decimal only when it ends within two places.
+  assert.deepEqual(sep.blowUpText(7), { exact: '10/7', approx: '1.43' });
+  assert.deepEqual(sep.blowUpText(4), { exact: '2.5', approx: null });
+  assert.deepEqual(sep.blowUpText(-20), { exact: '−0.5', approx: null });
+  assert.deepEqual(sep.blowUpText(-3), { exact: '−10/3', approx: '−3.33' });
+  assert.deepEqual(sep.blowUpText(38), { exact: '5/19', approx: '0.26' });
+  assert.equal(sep.blowUpText(0), null);
+  for (const m of [...range(-38, -1), ...range(1, 38)]) {
+    const { exact } = sep.blowUpText(m);
+    const [num, den = '1'] = exact.replace('−', '-').split('/');
+    near(Number(num) / Number(den), 10 / m, 1e-12, `m=${m}`);
+  }
+  // The coffee's start snaps to whole degrees (20, the constant solution, and 90 are presets); the others to 0.1.
+  assert.deepEqual([sep.snapStart(cooling, 19.6), sep.snapStart(cooling, 90.4), sep.snapStart(cooling, -5), sep.snapStart(cooling, 120)], [200, 900, 10, 990]);
+  assert.deepEqual([sep.snapStart(square, 0.34), sep.snapStart(square, -9), sep.snapStart(drip, 6.85)], [3, -38, 68]);
+  assert.deepEqual(cooling.presets, [20, 90]);
+  for (const v of cooling.presets) assert.ok(v >= cooling.start[0] && v <= cooling.start[1]);
+  assert.equal(cooling.exact(20, 30), 20);
   // Every grid point has a slope (none of the four is undefined in its view).
   for (const eq of Object.values(sep.EQUATIONS)) assert.equal(sep.field(eq).length, 165);
 });

@@ -64,18 +64,22 @@ function MeanValue() {
 
   // P follows the finger along the curve (snapped to the step); the rest of the figure scrolls the page.
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<number | null>(null);
+  // `off`: how far (in x) the finger landed from P's centre, kept while it drags so that P does not jump.
+  const drag = useRef<{ id: number; off: number } | null>(null);
+  const xAt = (event: ReactPointerEvent) => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    return x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
+  };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!(event.target as Element).closest?.('[data-grip]') || event.button) return;
     event.preventDefault();
-    drag.current = event.pointerId;
+    drag.current = { id: event.pointerId, off: xAt(event) - c };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (drag.current !== event.pointerId) return;
-    const rect = svgRef.current!.getBoundingClientRect();
-    const x = x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
-    setK(clamp(Math.round((x - curve.a) / curve.step), 1, curve.kMax));
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    setK(clamp(Math.round((xAt(event) - d.off - curve.a) / curve.step), 1, curve.kMax));
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -95,8 +99,8 @@ function MeanValue() {
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, cText, state)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group" aria-label={t.aria(curve.label, cText, state)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           <defs><clipPath id={ids}><rect x={g.l} y={g.t} width={w - g.l - g.r} height={h - g.t - g.b} /></clipPath></defs>
           <line x1={g.l} x2={w - g.r} y1={Y(0)} y2={Y(0)} className={f.sMuted} />
           <line x1={X(0)} x2={X(0)} y1={g.t} y2={h - g.b} className={f.sMuted} />
@@ -119,7 +123,8 @@ function MeanValue() {
           <text x={X(c) - 10} y={Y(fc) + (near ? -16 : 18)} textAnchor="end" className={f.tText}>P</text>
         </svg>
       </div>
-      <DemoStepper label="c" valueText={cText} min={1} max={curve.kMax} step={1} value={k} onChange={v => setK(clamp(v, 1, curve.kMax))} />
+      <DemoStepper label="c" valueText={cText} min={cOf(curve, 1)} max={cOf(curve, curve.kMax)} step={curve.step} value={c}
+        onChange={v => setK(clamp(Math.round((v - curve.a) / curve.step), 1, curve.kMax))} />
       <div className={f.row} role="group" aria-label="f(x)">
         {CURVES.map((cv, i) => <button key={cv.key} type="button" className={f.button} aria-pressed={which === i} onClick={() => { setWhich(i); setK(cv.k0); }}>
           {cv.label} ({fmt(cv.a, 0)} ≤ x ≤ {fmt(cv.b, 0)})</button>)}

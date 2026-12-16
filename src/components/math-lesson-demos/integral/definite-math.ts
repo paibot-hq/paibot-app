@@ -10,11 +10,12 @@ export interface RiemannCurve {
   a: number; b: number; exact: number; n0: number;
   view: { x: [number, number]; y: [number, number] };
   axes: [string, string];
+  integrand: string; // what the exact value integrates, "v dt"
 }
 
 export const CURVES: readonly RiemannCurve[] = [
-  { key: 'car', label: 'v = 0.3t²', f: x => 0.3 * x * x, a: 0, b: 10, exact: 100, n0: 5, view: { x: [-0.5, 10.5], y: [-2, 32] }, axes: ['t', 'v'] },
-  { key: 'line', label: 'y = x − 2', f: x => x - 2, a: 0, b: 4, exact: 0, n0: 4, view: { x: [-0.5, 4.5], y: [-2.5, 2.5] }, axes: ['x', 'y'] },
+  { key: 'car', label: 'v = 0.3t²', f: x => 0.3 * x * x, a: 0, b: 10, exact: 100, n0: 5, view: { x: [-0.5, 10.5], y: [-2, 32] }, axes: ['t', 'v'], integrand: 'v dt' },
+  { key: 'line', label: 'y = x − 2', f: x => x - 2, a: 0, b: 4, exact: 0, n0: 4, view: { x: [-0.5, 4.5], y: [-2.5, 2.5] }, axes: ['x', 'y'], integrand: '(x − 2) dx' },
 ];
 
 export const N_MAX = 60;

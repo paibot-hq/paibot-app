@@ -29,11 +29,11 @@ const T = {
     hint: 'Grab the circles a and b on the x-axis to move them.',
   },
   zh: {
-    c: '：',
+    c: ': ',
     title: '移动区间的端点，比较定积分与面积',
     aria: (c: string, a: string, b: string, v: string) => `${c} 的图象。区间 ${a} ≤ x ≤ ${b}。${v}`,
     end: (e: string) => `区间的端点 ${e}`, interval: '区间', integral: '定积分', above: 'x 轴上方部分的面积', below: '下方部分的面积', total: '面积之和',
-    verdict: { equal: '定积分 = 面积', negative: '定积分 = −（面积）', split: '定积分 ≠ 面积：在交点处把区间分开再相加' } satisfies Record<Verdict, string>,
+    verdict: { equal: '定积分 = 面积', negative: '定积分 = −（面积）', split: '定积分 ≠ 面积，要在交点处把区间分开再相加' } satisfies Record<Verdict, string>,
     hint: '可以抓住 x 轴上的 a、b 圆点来移动它们。',
   },
 };
@@ -76,23 +76,25 @@ function Signed() {
 
   // A grip follows the finger along the axis (snapped to 0.1) once it has moved; the rest of the figure scrolls the page.
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ end: 'a' | 'b'; id: number } | null>(null);
-  const kAt = (event: ReactPointerEvent) => {
+  // `off`: how far (in x) the finger landed from the grip's centre, kept while it drags so that the grip does not jump.
+  const drag = useRef<{ end: 'a' | 'b'; id: number; off: number } | null>(null);
+  const xAt = (event: ReactPointerEvent) => {
     const rect = svgRef.current!.getBoundingClientRect();
-    const x = x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
-    return Math.round(x * 10);
+    return x0 + ((event.clientX - rect.left) * (w / (rect.width || w)) - g.l) / (w - g.l - g.r) * (x1 - x0);
   };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     const grip = (event.target as Element).closest?.('[data-end]');
     if (!grip || event.button) return;
     event.preventDefault();
-    drag.current = { end: grip.getAttribute('data-end') as 'a' | 'b', id: event.pointerId };
+    const end = grip.getAttribute('data-end') as 'a' | 'b';
+    drag.current = { end, id: event.pointerId, off: xAt(event) - (end === 'a' ? ka : kb) / 10 };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     if (!d || event.pointerId !== d.id) return;
-    if (d.end === 'a') moveA(kAt(event)); else moveB(kAt(event));
+    const k = Math.round((xAt(event) - d.off) * 10);
+    if (d.end === 'a') moveA(k); else moveB(k);
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -122,8 +124,8 @@ function Signed() {
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(curve.label, tenth(ka), tenth(kb), t.verdict[rep.verdict])}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group" aria-label={t.aria(curve.label, tenth(ka), tenth(kb), t.verdict[rep.verdict])}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
           <defs>
             <clipPath id={`${ids}u`}><rect x={0} y={0} width={w} height={Y(0)} /></clipPath>
             <clipPath id={`${ids}d`}><rect x={0} y={Y(0)} width={w} height={h} /></clipPath>
@@ -144,8 +146,8 @@ function Signed() {
           {grip('b', kb, by)}
         </svg>
       </div>
-      <DemoStepper label="a" valueText={tenth(ka)} min={curve.kMin} max={curve.kMax} step={1} value={ka} onChange={moveA} />
-      <DemoStepper label="b" valueText={tenth(kb)} min={curve.kMin} max={curve.kMax} step={1} value={kb} onChange={moveB} />
+      <DemoStepper label="a" valueText={tenth(ka)} min={curve.kMin / 10} max={curve.kMax / 10} step={0.1} value={a} onChange={v => moveA(Math.round(v * 10))} />
+      <DemoStepper label="b" valueText={tenth(kb)} min={curve.kMin / 10} max={curve.kMax / 10} step={0.1} value={b} onChange={v => moveB(Math.round(v * 10))} />
       <div className={f.row} role="group" aria-label="f(x)">
         {CURVES.map((c, i) => <button key={c.key} type="button" className={f.button} aria-pressed={which === i} onClick={() => pick(i)}>{c.label}</button>)}
       </div>

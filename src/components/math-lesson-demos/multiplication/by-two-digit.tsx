@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { columnRows, partials } from './by-two-digit-math';
 
@@ -10,12 +10,6 @@ import { columnRows, partials } from './by-two-digit-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: 'かける数を、十の位と一の位に分ける', en: 'Split the multiplier into tens and ones', zh: '把乘数分成十位和个位' },
@@ -68,7 +62,7 @@ function Area() {
   const step = (of: 'p' | 'q', d: number) => {
     const v = (of === 'p' ? p : q) + d;
     return <button key={d} type="button" className={f.button} aria-label={`${of === 'p' ? p : q} ${d > 0 ? '+' : '−'}${Math.abs(d)}`} disabled={!ok(v)}
-      onClick={() => (of === 'p' ? setP(v) : setQ(v))}>{d > 0 ? `＋${d}` : `−${-d}`}</button>;
+      onClick={() => (of === 'p' ? setP(v) : setQ(v))}>{d > 0 ? `+${d}` : `−${-d}`}</button>;
   };
   const row = (of: 'p' | 'q') => <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap', gap: '.3rem' }}>
     <span style={{ flex: 1, fontSize: '.85rem' }}>{t(of)} <b>{of === 'p' ? p : q}</b></span>
@@ -76,7 +70,7 @@ function Area() {
   </div>;
 
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'center', gap: '.6rem' }}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 360, flex: '1 1 240px' }} role="img"
           aria-label={`${q} × ${p}: ${topLabel}, ${ones ? botLabel : ''}`}>
@@ -102,7 +96,7 @@ function Area() {
         {[[35, 42], [19, 50]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={p === x && q === y}
           onClick={() => { setP(x); setQ(y); }}>{x} × {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

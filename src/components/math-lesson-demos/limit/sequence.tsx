@@ -38,14 +38,14 @@ const T = {
     scrub: 'You can also slide sideways across the figure to change r.',
   },
   zh: {
-    c: '：',
+    c: ': ',
     title: '移动公比 r，看 rⁿ 的去处',
     aria: (r: string, d: string) => `横轴为 n、纵轴为 rⁿ 的点图。r = ${r}。${d}`,
     ratio: '公比 r',
     out: (n: number) => `从 n = ${n} 起超出显示范围（绝对值超过 3）`,
     dest: {
       'zero-all': '所有项都是 0。收敛于 0', zero: '收敛于 0', one: '收敛于 1（所有项都是 1）',
-      infinity: '发散到正无穷大', 'oscillate-pm1': '振荡（发散）：−1 与 1 反复出现', oscillate: '振荡（发散）',
+      infinity: '发散到正无穷大', 'oscillate-pm1': '振荡（发散），−1 与 1 反复出现', oscillate: '振荡（发散）',
     } satisfies Record<Destination, string>,
     goes: '去处',
     scrub: '在图上横向滑动也能改变 r。',
@@ -60,7 +60,7 @@ function Geometric() {
   const [k, setK] = useState(16);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const w = width, h = 220;
-  const g = { l: 28, r: 10, t: 12, b: 24 };
+  const g = { l: 28, r: 22, t: 12, b: 24 }; // room on the right for the axis name past the last tick
   const X = (n: number) => g.l + (n - 0.5) / N_MAX * (w - g.l - g.r);
   const Y = (v: number) => g.t + (Y_LIMIT - v) / (2 * Y_LIMIT) * (h - g.t - g.b);
   const r = ratio(k), ys = terms(k), out = firstOut(k), dest = destination(k);
@@ -81,19 +81,21 @@ function Geometric() {
     setK(clamp(d.k0 + Math.round((event.clientX - d.x) / 8), K_MIN, K_MAX));
   };
   const stop = () => { drag.current = null; };
+  // A press that left the figure and was let go outside never sends pointerup here: drop it once no button is held.
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!event.buttons) { stop(); return; } onPointerMove(event); };
 
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}
         onPointerDown={event => { if (!event.button) drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false, k0: k }; }}
-        onPointerMove={onPointerMove} onPointerUp={stop} onPointerCancel={stop}>
+        onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(rText, t.dest[dest])}>
           {[-3, -2, -1, 0, 1, 2, 3].map(v => <text key={v} x={g.l - 6} y={Y(v) + 4} textAnchor="end" className={f.tMuted}>{fmt(v, 0)}</text>)}
           <line x1={g.l} x2={w - g.r} y1={Y(0)} y2={Y(0)} className={`${f.sMuted} ${f.dash}`} strokeWidth={1} />
           <line x1={g.l} x2={w - g.r} y1={Y(1)} y2={Y(1)} className={`${f.sMuted} ${f.dash}`} strokeWidth={1} />
           <line x1={g.l} x2={g.l} y1={Y(Y_LIMIT)} y2={Y(-Y_LIMIT)} className={f.sLine} />
           {[1, 5, 10, 15, 20].map(n => <text key={n} x={X(n)} y={h - 6} textAnchor="middle" className={f.tMuted}>{n}</text>)}
-          <text x={w - g.r} y={h - 6} textAnchor="end" className={f.tMuted}>n</text>
+          <text x={w - 4} y={h - 6} textAnchor="end" className={f.tMuted}>n</text>
           {ys.map((v, i) => {
             const n = i + 1;
             if (Math.abs(v) <= Y_LIMIT) return <circle key={n} cx={X(n)} cy={Y(v)} r={4} className={f.fAccent} />;
@@ -103,7 +105,7 @@ function Geometric() {
           })}
         </svg>
       </div>
-      <DemoStepper label={t.ratio} valueText={rText} min={K_MIN} max={K_MAX} step={1} value={k} onChange={x => setK(clamp(x, K_MIN, K_MAX))} />
+      <DemoStepper label={t.ratio} valueText={rText} min={K_MIN / 20} max={K_MAX / 20} step={0.05} value={r} onChange={x => setK(clamp(Math.round(x * 20), K_MIN, K_MAX))} />
       <div className={f.row}>
         {PRESETS.map(p => <button key={p} type="button" className={f.button} aria-pressed={k === p} onClick={() => setK(p)}>r = {fmt(ratio(p), p % 20 ? 1 : 0)}</button>)}
       </div>

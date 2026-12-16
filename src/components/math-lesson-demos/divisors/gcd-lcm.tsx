@@ -1,6 +1,6 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { commonFactors, fitSide, gcd, tiling } from './gcd-lcm-math';
 
@@ -10,17 +10,15 @@ import { commonFactors, fitSide, gcd, tiling } from './gcd-lcm-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
+// − and ＋ that stop at the bounds (so a button is disabled there, which DemoStepper's are not).
 function Pm({ label, text, canDec, canInc, onDec, onInc }: { label: string; text: string; canDec: boolean; canInc: boolean; onDec: () => void; onInc: () => void }) {
+  const lang = useLang();
+  const less = { ja: `${label}を 1 減らす`, en: `Decrease ${label} by 1`, zh: `将${label}减少 1` }[lang];
+  const more = { ja: `${label}を 1 増やす`, en: `Increase ${label} by 1`, zh: `将${label}增加 1` }[lang];
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
     <span style={{ flex: 1, fontSize: '.92rem' }}>{label} <b style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</b></span>
-    <button type="button" className={f.button} aria-label={`${label} −1`} disabled={!canDec} onClick={onDec}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} +1`} disabled={!canInc} onClick={onInc}>＋</button>
+    <button type="button" className={f.button} aria-label={less} disabled={!canDec} onClick={onDec}>−</button>
+    <button type="button" className={f.button} aria-label={more} disabled={!canInc} onClick={onInc}>+</button>
   </div>;
 }
 
@@ -41,32 +39,40 @@ function Tiles() {
   const { down, across, restH, restW } = tiling(h, w, s);
   const fits = restH === 0 && restW === 0;
   const g = gcd(h, w), cf = commonFactors(h, w);
-  const k = 300 / Math.max(h, w), WW = w * k, HH = h * k;
+  // 1 cm is always 10 px and the frame is always 300 × 300 (the sheet at most 30 cm), the sheet in its middle: the figure
+  // keeps its size, so the buttons under it stay where they are.
+  const k = 10, WW = w * k, HH = h * k, ox = (300 - WW) / 2, oy = (300 - HH) / 2;
   const t = (key: keyof typeof T) => T[key][lang];
   const setHeight = (v: number) => { setH(v); setS(fitSide(s, v, w)); };
   const setWidth = (v: number) => { setW(v); setS(fitSide(s, h, v)); };
 
   let say: string;
-  if (fits) say = { ja: `たて ${h}÷${s} 枚 × 横 ${w}÷${s} 枚 ＝ ${down * across} 枚でしきつめられます`, en: `${h}÷${s} down × ${w}÷${s} across = ${down * across} squares cover it`, zh: `竖 ${h}÷${s} 块 × 横 ${w}÷${s} 块 ＝ ${down * across} 块就能铺满` }[lang];
+  if (fits) say = {
+    ja: `たて ${h} ÷ ${s} = ${down} 枚、横 ${w} ÷ ${s} = ${across} 枚、${down} × ${across} = ${down * across} 枚でしきつめられます`,
+    en: `${h} ÷ ${s} = ${down} down, ${w} ÷ ${s} = ${across} across: ${down} × ${across} = ${down * across} squares cover it`,
+    zh: `竖边 ${h} ÷ ${s} = ${down} 张，横边 ${w} ÷ ${s} = ${across} 张，${down} × ${across} = ${down * across} 张就能铺满`,
+  }[lang];
   else if (restH && restW) say = { ja: `たてに ${restH} cm、横に ${restW} cm あまります`, en: `${restH} cm is left over down the side and ${restW} cm across`, zh: `竖边剩 ${restH} cm，横边剩 ${restW} cm` }[lang];
   else if (restH) say = { ja: `たてに ${restH} cm あまります`, en: `${restH} cm is left over down the side`, zh: `竖边剩 ${restH} cm` }[lang];
   else say = { ja: `横に ${restW} cm あまります`, en: `${restW} cm is left over across`, zh: `横边剩 ${restW} cm` }[lang];
 
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
-        <svg viewBox={`-2 -2 ${WW + 4} ${HH + 4}`} width="100%" style={{ maxWidth: Math.max(160, WW + 4) }} role="img" aria-label={`${h} cm × ${w} cm, ${s} cm: ${say}`}>
+        <svg viewBox="-2 -2 304 304" width="100%" style={{ maxWidth: 304 }} role="img" aria-label={`${h} cm × ${w} cm, ${s} cm: ${say}`}>
           <defs>
             <pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} x2={0} y1={0} y2={6} className={f.sMuted} strokeWidth={1.5} />
             </pattern>
           </defs>
-          <rect x={0} y={0} width={across * s * k} height={down * s * k} className={f.fSoft} style={{ fillOpacity: 0.3 }} />
-          {Array.from({ length: down }, (_, i) => Array.from({ length: across }, (_, j) =>
-            <rect key={`${i}-${j}`} x={j * s * k} y={i * s * k} width={s * k} height={s * k} className={fits && s === g ? f.sOk : f.sAccent} strokeWidth={s * k < 12 ? 0.6 : 1.2} />))}
-          {restH > 0 && <rect x={0} y={down * s * k} width={WW} height={restH * k} fill={`url(#${hatch})`} />}
-          {restW > 0 && <rect x={across * s * k} y={0} width={restW * k} height={down * s * k} fill={`url(#${hatch})`} />}
-          <rect x={0} y={0} width={WW} height={HH} className={f.sText} strokeWidth={2} />
+          <g transform={`translate(${ox} ${oy})`}>
+            <rect x={0} y={0} width={across * s * k} height={down * s * k} className={f.fSoft} style={{ fillOpacity: 0.3 }} />
+            {Array.from({ length: down }, (_, i) => Array.from({ length: across }, (_, j) =>
+              <rect key={`${i}-${j}`} x={j * s * k} y={i * s * k} width={s * k} height={s * k} className={fits && s === g ? f.sOk : f.sAccent} strokeWidth={s * k < 12 ? 0.6 : 1.2} />))}
+            {restH > 0 && <rect x={0} y={down * s * k} width={WW} height={restH * k} fill={`url(#${hatch})`} />}
+            {restW > 0 && <rect x={across * s * k} y={0} width={restW * k} height={down * s * k} fill={`url(#${hatch})`} />}
+            <rect x={0} y={0} width={WW} height={HH} className={f.sText} strokeWidth={2} />
+          </g>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
@@ -78,13 +84,13 @@ function Tiles() {
       <Pm label={`${t('w')} (cm)`} text={String(w)} canDec={w > 2} canInc={w < 30} onDec={() => setWidth(w - 1)} onInc={() => setWidth(w + 1)} />
       <Pm label={`${t('s')} (cm)`} text={String(s)} canDec={s > 1} canInc={s < Math.min(h, w)} onDec={() => setS(s - 1)} onInc={() => setS(s + 1)} />
       <p className={f.readout}>
-        {t('common')}{lang === 'en' ? ': ' : '：'}{cf.map((c, i) => <span key={c}>{i > 0 && (lang === 'en' ? ', ' : '、')}<b style={c === s ? { color: 'var(--accent)', textDecoration: 'underline' } : { fontWeight: 400 }}>{c}</b></span>)}
+        {t('common')}{lang === 'ja' ? '：' : ': '}{cf.map((c, i) => <span key={c}>{i > 0 && (lang === 'en' ? ', ' : '、')}<b style={c === s ? { color: 'var(--accent)', textDecoration: 'underline' } : { fontWeight: 400 }}>{c}</b></span>)}
       </p>
       <div className={f.row}>
         {[[20, 30], [21, 35]].map(([x, y]) => <button key={x} type="button" className={f.button} aria-pressed={h === x && w === y}
           onClick={() => { setH(x); setW(y); setS(fitSide(s, x, y)); }}>{x} × {y}</button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

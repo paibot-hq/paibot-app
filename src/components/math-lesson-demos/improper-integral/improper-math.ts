@@ -7,34 +7,53 @@ export interface Stretch {
   label: string; // the integrand and its fixed end, the same in every language
   f: (x: number) => number;
   end: 'upper' | 'lower'; // which end moves: b to the right, or ε towards 0
-  area: (k: number) => number;
+  areaAt: (v: number) => number; // the area with the moving end at v (b or ε)
+  area: (k: number) => number; // … at b = bOf(k) or ε = epsOf(k)
   limit: number | null; // null: diverges
   barMax: number; // the bar is full at this area
   view: { x: [number, number]; y: [number, number] };
 }
 
 export const K_MAX = 400;
-export const K0 = 50;
 export const bOf = (k: number) => 10 ** (k / 100);
 export const epsOf = (k: number) => 10 ** (-k / 100);
+// The k nearest to b (the slider's place for a preset b).
+export const kOfB = (b: number) => Math.round(100 * Math.log10(b));
+// The bs the lesson quotes (areas 0.632, 0.865, 0.993 for ①), given exactly as presets; the demo starts at b = 3.
+export const PRESET_BS = [3, 6, 15] as const;
+export const B0 = 3;
+export const K0 = kOfB(B0);
 
 const far = { x: [0, 16] as [number, number], y: [0, 1.1] as [number, number] };
 const near = { x: [0, 1.2] as [number, number], y: [0, 10] as [number, number] };
 
+type Make = (key: Stretch['key'], label: string, f: (x: number) => number, areaAt: (v: number) => number, limit: number | null,
+  barMax: number, view: Stretch['view']) => Stretch;
+const upper: Make = (key, label, f, areaAt, limit, barMax, view) => ({ key, label, f, end: 'upper', areaAt, area: k => areaAt(bOf(k)), limit, barMax, view });
+const lower: Make = (key, label, f, areaAt, limit, barMax, view) => ({ key, label, f, end: 'lower', areaAt, area: k => areaAt(epsOf(k)), limit, barMax, view });
+
 export const STRETCHES: readonly Stretch[] = [
-  { key: 'exp', label: '(1/3)e^(−x/3)', f: x => Math.exp(-x / 3) / 3, end: 'upper', area: k => 1 - Math.exp(-bOf(k) / 3), limit: 1, barMax: 2.5, view: { x: [0, 16], y: [0, 0.4] } },
-  { key: 'p32', label: 'x^(−3/2)', f: x => x ** -1.5, end: 'upper', area: k => 2 - 2 / Math.sqrt(bOf(k)), limit: 2, barMax: 2.5, view: far },
-  { key: 'inv', label: '1/x', f: x => 1 / x, end: 'upper', area: k => Math.log(bOf(k)), limit: null, barMax: 10, view: far },
-  { key: 'sqrt0', label: 'x^(−1/2)', f: x => x ** -0.5, end: 'lower', area: k => 2 - 2 * Math.sqrt(epsOf(k)), limit: 2, barMax: 2.5, view: near },
-  { key: 'inv0', label: '1/x', f: x => 1 / x, end: 'lower', area: k => -Math.log(epsOf(k)), limit: null, barMax: 10, view: near },
+  upper('exp', '(1/3)e^(−x/3)', x => Math.exp(-x / 3) / 3, b => 1 - Math.exp(-b / 3), 1, 2.5, { x: [0, 16], y: [0, 0.4] }),
+  upper('p32', 'x^(−3/2)', x => x ** -1.5, b => 2 - 2 / Math.sqrt(b), 2, 2.5, far),
+  upper('inv', '1/x', x => 1 / x, b => Math.log(b), null, 10, far),
+  lower('sqrt0', 'x^(−1/2)', x => x ** -0.5, e => 2 - 2 * Math.sqrt(e), 2, 2.5, near),
+  lower('inv0', '1/x', x => 1 / x, e => -Math.log(e), null, 10, near),
 ];
 
 // The fixed end: 0 for (1/3)e^(−x/3), 1 for the others.
 export const fixedEnd = (s: Stretch) => (s.key === 'exp' ? 0 : 1);
 
-// The interval for k: [0, b], [1, b] or [ε, 1].
-export function interval(s: Stretch, k: number): [number, number] {
-  return s.end === 'upper' ? [fixedEnd(s), bOf(k)] : [epsOf(k), 1];
+// The interval with the moving end at v: [0, b], [1, b] or [ε, 1]; `interval` for k.
+export function intervalAt(s: Stretch, v: number): [number, number] {
+  return s.end === 'upper' ? [fixedEnd(s), v] : [v, 1];
+}
+export const interval = (s: Stretch, k: number) => intervalAt(s, s.end === 'upper' ? bOf(k) : epsOf(k));
+
+// The area to 4 decimals, but never the limit itself: an area within 0.00005 of it (which rounds to 1.0000 or 2.0000,
+// and from b ≈ 110 on is 1 in floating point) is "0.9999…" / "1.9999…", its true first 4 decimals.
+export function areaText(s: Stretch, area: number): string {
+  if (s.limit !== null && s.limit - area < 5e-5) return `${(s.limit - 1e-4).toFixed(4)}…`;
+  return (Math.abs(area) < 5e-5 ? 0 : area).toFixed(4);
 }
 
 // b or ε to three significant figures: 3.16, 31.6, 3160, 0.316, 0.000126.

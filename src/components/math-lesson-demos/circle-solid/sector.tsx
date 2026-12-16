@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as R
 import { useLocale } from 'use-intl';
 import { DemoCard, DemoStepper, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { fracText, piText, sector } from './sector-math';
+import { dragAngle, fracText, piText, sector } from './sector-math';
 
 // circle-solid/sector's demo. angle (step 1): a sector of a circle drawn at 120px whatever its radius (the radius only
 // relabels it), its central angle from 5° to 360°: its share of the circle, its arc and its area as fractions of π. Drag
@@ -15,7 +15,7 @@ const TEXT = {
   ja: {
     title: '中心角を変えて、円全体に対する割合を見る', angle: '中心角', radius: '半径', more: '半径を変える',
     figure: (a: number, r: number) => `半径 ${r} cm、中心角 ${a}° のおうぎ形`, grip: '弧の端（中心角）',
-    share: (s: string) => `円全体の a/360 = ${s}`,
+    share: (a: number, s: string) => `円全体の ${a}/360 = ${s}`,
     arc: (r: number, a: number, v: string) => `弧の長さ 2π × ${r} × ${a}/360 = ${v} cm`,
     area: (r: number, a: number, v: string) => `面積 π × ${r}² × ${a}/360 = ${v} cm²`,
     whole: (c: string, s: string) => `円全体：円周 ${c} cm、面積 ${s} cm²`,
@@ -24,7 +24,7 @@ const TEXT = {
   en: {
     title: 'Change the central angle and see its share of the whole circle', angle: 'Central angle', radius: 'Radius', more: 'Change the radius',
     figure: (a: number, r: number) => `A sector with radius ${r} cm and central angle ${a}°`, grip: 'End of the arc (central angle)',
-    share: (s: string) => `a/360 of the whole circle = ${s}`,
+    share: (a: number, s: string) => `${a}/360 of the whole circle = ${s}`,
     arc: (r: number, a: number, v: string) => `Arc length 2π × ${r} × ${a}/360 = ${v} cm`,
     area: (r: number, a: number, v: string) => `Area π × ${r}² × ${a}/360 = ${v} cm²`,
     whole: (c: string, s: string) => `The whole circle: circumference ${c} cm, area ${s} cm²`,
@@ -33,10 +33,10 @@ const TEXT = {
   zh: {
     title: '改变圆心角，看它占整个圆的比例', angle: '圆心角', radius: '半径', more: '改变半径',
     figure: (a: number, r: number) => `半径 ${r} cm、圆心角 ${a}° 的扇形`, grip: '弧的端点（圆心角）',
-    share: (s: string) => `整个圆的 a/360 = ${s}`,
+    share: (a: number, s: string) => `整个圆的 ${a}/360 = ${s}`,
     arc: (r: number, a: number, v: string) => `弧长 2π × ${r} × ${a}/360 = ${v} cm`,
     area: (r: number, a: number, v: string) => `面积 π × ${r}² × ${a}/360 = ${v} cm²`,
-    whole: (c: string, s: string) => `整个圆：周长 ${c} cm，面积 ${s} cm²`,
+    whole: (c: string, s: string) => `整个圆: 周长 ${c} cm，面积 ${s} cm²`,
     note: '改变半径时，图的大小不变，只有标注和数值改变。',
   },
 } as const;
@@ -91,6 +91,11 @@ function useFigurePointer(W: number, grip: (name: string, x: number, y: number) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -107,9 +112,8 @@ function SectorAngle() {
   const pointer = useFigurePointer(W, (_, x, y) => {
     let deg = Math.atan2(CY - y, x - CX) * 180 / Math.PI;
     if (deg < 0) deg += 360;
-    // Near the start (0°), the side the arc's end came from decides between 5° and 360°.
-    if (deg < 2.5) deg = a > 180 ? 360 : 5;
-    setA(clampAngle(deg));
+    // The side the arc's end came from decides near the start: it stops at 360° or 5° rather than wrapping round.
+    setA(dragAngle(a, deg));
   }, (dx, start) => {
     if (start) base.current = a;
     else setA(clampAngle(base.current + dx * 0.75));
@@ -130,7 +134,7 @@ function SectorAngle() {
   return (
     <DemoCard title={t.title}>
       <div className={`${f.svgWrap} ${f.scrub}`}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(a, r)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(a, r)}>
           <circle cx={CX} cy={CY} r={R} className={`${f.sMuted} ${f.dash}`} strokeWidth={1} />
           {full ? <circle cx={CX} cy={CY} r={R} className={f.fSoft} /> : <path d={path} className={f.fSoft} />}
           {full ? <circle cx={CX} cy={CY} r={R} className={f.sAccent} strokeWidth={3} />
@@ -149,7 +153,7 @@ function SectorAngle() {
       </div>
       <p className={f.readout} aria-live="polite">
         {full ? <span className={f.big}>{t.whole(piText(s.arc), piText(s.area))}</span> : <>
-          <span className={f.big}>{t.share(fracText(s.share))}</span>
+          <span className={f.big}>{t.share(a, fracText(s.share))}</span>
           <span className={f.line}>{t.arc(r, a, piText(s.arc))}</span>
           <span className={f.line}>{t.area(r, a, piText(s.area))}</span>
         </>}

@@ -35,7 +35,7 @@ const T = {
     factors: '倍数',
     ab: (ab: number, de: string, k: string) => `边AB ${ab} 格 → 边DE ${de} 格（${k} 倍）`,
     bc: (bc: string, ef: string) => `边BC 约 ${bc} 格 → 边EF 约 ${ef} 格`,
-    angle: (b: number, e: number) => `角B ${b}° ＝ 角E ${e}°`,
+    angle: (b: number, e: number) => `角B ${b}° = 角E ${e}°`,
     par: '边AB 和边DE 平行',
     fig: (k: string) => `以点 O 为中心，把三角形ABC 放大或缩小成 ${k} 倍的三角形DEF。`,
   },

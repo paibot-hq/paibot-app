@@ -32,15 +32,14 @@ export function moveP(prev: number, next: number, c: number) {
   return mod(next);
 }
 
-// The central angle when B is dragged to `deg`: snapped to 2°, kept within 30°–180°, and stopped 4° before P (B does not
-// jump over P).
+// The central angle when B is moved to `deg` (a drag, a key or the stepper): snapped to 2° and kept within 30°–180°. B
+// does not jump over P: if P is in B's way (or would come within 4° of it), B pushes P along, 4° ahead of it, so P stays
+// on the side of B it was on. Returns the new central angle and P.
 export function moveB(prevC: number, deg: number, p: number) {
   const r = mod(deg - A_AT);
-  let c = r > 180 ? (r > 270 ? 30 : 180) : Math.max(30, Math.round(r / 2) * 2);
+  const c = Math.max(30, Math.min(180, r > 180 ? (r > 270 ? 30 : 180) : Math.round(r / 2) * 2));
   const rel = mod(p - A_AT);
-  if (rel > 30 - GAP && rel < 180 + GAP) {
-    if (prevC < rel && c > rel - GAP) c = Math.floor((rel - GAP) / 2) * 2;
-    else if (prevC > rel && c < rel + GAP) c = Math.ceil((rel + GAP) / 2) * 2;
-  }
-  return Math.max(30, Math.min(180, c));
+  if (rel < prevC && rel > c - GAP) return { c, p: mod(A_AT + c - GAP) }; // P on arc AB, B closing in from above
+  if (rel > prevC && rel < c + GAP) return { c, p: mod(A_AT + c + GAP) }; // P past B, B opening towards it
+  return { c, p };
 }

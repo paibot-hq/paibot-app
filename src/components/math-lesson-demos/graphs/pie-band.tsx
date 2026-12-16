@@ -1,21 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { MAX, PRESETS, START, order, percents } from './pie-band-math';
+import { MAX, PRESETS, START, bandRows, order, percents, spread } from './pie-band-math';
 
-// graphs/pie-band's demo. band-pie (step 1): four counts as a band graph and a pie chart cut in the same proportions,
+// graphs/pie-band's demo. band-pie (step 1): four counts as a band graph (percent bar graph) and a pie chart cut in the same proportions,
 // the largest first and "other" last; percentages rounded, and adjusted on the largest item when they miss 100.
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const NAMES = [
   { ja: 'おにごっこ', en: 'Tag', zh: '捉人游戏' },
@@ -24,7 +17,7 @@ const NAMES = [
   { ja: 'その他', en: 'Other', zh: '其他' },
 ];
 const T = {
-  title: { ja: '帯グラフと円グラフを同じ割合で区切る', en: 'A band graph and a pie chart cut in the same proportions', zh: '百分比条形图和扇形统计图按相同比例分割' },
+  title: { ja: '帯グラフと円グラフを同じ割合で区切る', en: 'A percent bar graph and a pie chart cut in the same proportions', zh: '百分比条形图和扇形统计图按相同比例分割' },
   people: (lang: Lang, n: number) => ({ ja: `${n} 人`, en: `${n}`, zh: `${n} 人` })[lang],
   total: (lang: Lang, n: number) => ({ ja: `全体 ${n} 人`, en: `${n} people in all`, zh: `总人数 ${n} 人` })[lang],
   sum: (lang: Lang, s: number) => ({ ja: `合計 ${s}%`, en: `Total ${s}%`, zh: `合计 ${s}%` })[lang],
@@ -61,43 +54,52 @@ function BandPie() {
   };
   const set = (i: number, d: number) => setCounts(c => c.map((v, j) => (j === i ? v + d : v)));
 
-  // Band: parts left to right; a label that does not fit (or is under 8%) goes below with a short line, stepped by 16px.
+  // Band: parts left to right; a label that does not fit goes below with a short line, on rows chosen so that no label
+  // overlaps another and no leader line runs through a label (bandRows).
   let acc = 0;
   const parts = ord.map(i => { const x = BX + (acc / p.total) * BW; acc += counts[i]; return { i, x, w: (counts[i] / p.total) * BW }; });
-  let lastBelow = -Infinity, lastRow = 0;
-  const bandLabels = parts.map(({ i, x, w }) => {
-    const name = NAMES[i][lang], pct = pctText(i);
-    const fits = p.shown[i] >= SMALL && Math.max(textWidth(name, 11), textWidth(pct, 12)) <= w - 4;
-    if (single || fits) return { i, inside: true, cx: x + w / 2, row: 0 };
-    const cx = x + w / 2;
-    const row = cx - lastBelow < 70 ? (lastRow + 1) % 3 : 0;
-    lastBelow = cx; lastRow = row;
-    return { i, inside: false, cx, row };
+  const inside = parts.map(({ i, w }) => single || (p.shown[i] >= SMALL && Math.max(textWidth(NAMES[i][lang], 11), textWidth(pctText(i), 12)) <= w - 4));
+  const below = parts.filter((_, k) => !inside[k]);
+  const rows = bandRows(below.map(({ i, x, w }) => ({ cx: x + w / 2, w: textWidth(`${NAMES[i][lang]} ${pctText(i)}`, 11) })), W);
+  const bandLabels = parts.map(({ i, x, w }, k) => {
+    if (inside[k]) return { i, inside: true, cx: x + w / 2, tx: x + w / 2, row: 0, anchor: 'middle' as const };
+    const r = rows[below.findIndex(b => b.i === i)];
+    return { i, inside: false, cx: x + w / 2, tx: r.x, row: r.row, anchor: r.anchor };
   });
   const belowRows = Math.max(0, ...bandLabels.filter(l => !l.inside).map(l => l.row + 1));
   const bandTop = 10, pieTop = bandTop + BH + 16 + belowRows * 16 + (belowRows ? 18 : 0) + 30;
   const cx = W / 2, cy = pieTop + R;
 
-  // Pie: from the top, clockwise.
+  // Pie: from the top, clockwise. A label goes inside (at 0.6R) when it fits the slice's chord there; otherwise outside,
+  // in two lines beside the pie (left or right of it), the labels of each side pushed at least 30px apart.
   let start = 0;
   const pt = (a: number, r: number) => [cx + r * Math.sin(a * 2 * Math.PI), cy - r * Math.cos(a * 2 * Math.PI)];
-  let lastOut: number[] | null = null;
   const slices = ord.map(i => {
     const a0 = start, a1 = start + counts[i] / p.total; start = a1;
     const mid = (a0 + a1) / 2;
     const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
     const d = `M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${a1 - a0 > 0.5 ? 1 : 0} 1 ${x1} ${y1} Z`;
-    const small = p.shown[i] < SMALL;
-    let [lx, ly] = pt(mid, small ? R + 22 : R * 0.6);
-    if (small && lastOut && Math.hypot(lx - lastOut[0], ly - lastOut[1]) < 30) ly += 16;
-    if (small) lastOut = [lx, ly];
-    const [ex, ey] = pt(mid, R + 2), [ix, iy] = pt(mid, R + 12);
-    return { i, d, lx, ly, small, edge: [ex, ey, ix, iy] };
+    const chord = a1 - a0 >= 0.5 ? Infinity : 2 * 0.6 * R * Math.sin((a1 - a0) * Math.PI);
+    const small = Math.max(textWidth(NAMES[i][lang], 11), textWidth(pctText(i), 12)) > chord - 6;
+    const [lx, ly] = pt(mid, R * 0.6);
+    const [ex, ey] = pt(mid, R + 2), [, oy] = pt(mid, R + 14);
+    const right = Math.sin(mid * 2 * Math.PI) >= 0;
+    return { i, d, lx, ly, small, right, ex, ey, oy };
   });
+  const outside = slices.filter(s => s.small);
+  for (const right of [true, false]) {
+    const side = outside.filter(s => s.right === right);
+    const ys = spread(side.map(s => s.oy), 30, pieTop - 10, cy + R + 30);
+    side.forEach((s, k) => { s.oy = ys[k]; });
+  }
+  const outX = (s: (typeof slices)[number]) => {
+    const w = Math.max(textWidth(NAMES[s.i][lang], 11), textWidth(pctText(s.i), 11));
+    return s.right ? Math.min(cx + R + 16, W - 2 - w) : Math.max(cx - R - 16, w + 2);
+  };
   const H = cy + R + 50;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.svgWrap}>
         <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img"
           aria-label={ord.map(i => `${NAMES[i][lang]} ${pctText(i)}`).join(', ')}>
@@ -109,7 +111,7 @@ function BandPie() {
               </g>
             : <g key={l.i}>
                 <line x1={l.cx} x2={l.cx} y1={bandTop + BH} y2={bandTop + BH + 8 + l.row * 16} className={f.sMuted} />
-                <text x={Math.min(Math.max(l.cx, 50), W - 50)} y={bandTop + BH + 20 + l.row * 16} textAnchor="middle" className={f.tText} style={{ fontSize: 11 }}>{NAMES[l.i][lang]} {pctText(l.i)}</text>
+                <text x={l.tx} y={bandTop + BH + 20 + l.row * 16} textAnchor={l.anchor} className={f.tText} style={{ fontSize: 11 }}>{NAMES[l.i][lang]} {pctText(l.i)}</text>
               </g>)}
           {single
             ? <circle cx={cx} cy={cy} r={R} style={{ fill: COLORS[ord[0]], fillOpacity: 0.4, stroke: 'var(--text)', strokeWidth: 1 }} />
@@ -121,8 +123,9 @@ function BandPie() {
               </g>
             : slices.map(s => s.small
               ? <g key={s.i}>
-                  <line x1={s.edge[0]} y1={s.edge[1]} x2={s.edge[2]} y2={s.edge[3]} className={f.sMuted} />
-                  <text x={s.lx} y={s.ly + 4} textAnchor={s.lx < cx - 4 ? 'end' : s.lx > cx + 4 ? 'start' : 'middle'} className={f.tText} style={{ fontSize: 11 }}>{NAMES[s.i][lang]} {pctText(s.i)}</text>
+                  <polyline points={`${s.ex},${s.ey} ${s.right ? cx + R + 12 : cx - R - 12},${s.oy} ${s.right ? outX(s) - 3 : outX(s) + 3},${s.oy}`} fill="none" className={f.sMuted} />
+                  <text x={outX(s)} y={s.oy - 2} textAnchor={s.right ? 'start' : 'end'} className={f.tText} style={{ fontSize: 11 }}>{NAMES[s.i][lang]}</text>
+                  <text x={outX(s)} y={s.oy + 12} textAnchor={s.right ? 'start' : 'end'} className={f.tText} style={{ fontSize: 11, fontWeight: 700 }}>{pctText(s.i)}</text>
                 </g>
               : <g key={s.i}>
                   <text x={s.lx} y={s.ly - 3} textAnchor="middle" className={f.tText} style={{ fontSize: 11 }}>{NAMES[s.i][lang]}</text>
@@ -139,7 +142,7 @@ function BandPie() {
           <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: COLORS[i], opacity: 0.7, marginRight: 6 }} />{name[lang]}</span>
           <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.less(lang, name[lang])} disabled={counts[i] <= 0 || p.total <= 1} onClick={() => set(i, -1)}>−</button>
           <b style={{ minWidth: '3.5em', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{T.people(lang, counts[i])}</b>
-          <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.more(lang, name[lang])} disabled={counts[i] >= MAX} onClick={() => set(i, 1)}>＋</button>
+          <button type="button" className={f.button} style={{ minHeight: 44 }} aria-label={T.more(lang, name[lang])} disabled={counts[i] >= MAX} onClick={() => set(i, 1)}>{lang === 'ja' ? '＋' : '+'}</button>
         </div>)}
       </div>
       <div className={f.row} role="group">
@@ -147,7 +150,7 @@ function BandPie() {
         <button type="button" className={f.button} onClick={() => setCounts([...PRESETS.over])}>{T.presets.over[lang]}</button>
         <button type="button" className={f.button} onClick={() => setCounts([...PRESETS.three])}>{T.presets.three[lang]}</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

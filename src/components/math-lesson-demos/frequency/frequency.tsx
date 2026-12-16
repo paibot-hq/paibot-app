@@ -1,26 +1,19 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { DATA, WIDTHS, classes, polygon, type Width } from './frequency-math';
 
 // frequency/frequency's demo. bin-width (step 1): the 20 commute times as dots, their histogram with classes 2, 5 or 10
-// minutes wide from 0 (a value on a boundary goes up a class, and its dot takes that class's colour), counts or relative
+// minutes wide from 0 (a value on a boundary goes up a class, and its dot takes that class's color), counts or relative
 // frequencies, the frequency polygon on request, and the table.
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '階級の幅を変えてヒストグラムを見る', en: 'Change the class width of a histogram', zh: '改变组距看直方图' },
-  width: (lang: Lang, w: number) => ({ ja: `${w} 分`, en: `${w} min`, zh: `${w} 分钟` })[lang],
+  width: (lang: Lang, w: number) => ({ ja: `${w} 分`, en: `${w} min`, zh: `${w} 分` })[lang],
   widthLabel: { ja: '階級の幅', en: 'Class width', zh: '组距' },
   count: { ja: '度数', en: 'Frequency', zh: '频数' },
   rel: { ja: '相対度数', en: 'Relative frequency', zh: '频率' },
@@ -30,7 +23,7 @@ const T = {
   range: (lang: Lang, lo: number, hi: number) => ({ ja: `${lo} 以上 ${hi} 未満`, en: `at least ${lo} and less than ${hi}`, zh: `${lo} 以上、不足 ${hi}` })[lang],
   total: { ja: '計', en: 'Total', zh: '合计' },
   minutes: { ja: '（分）', en: '(min)', zh: '（分钟）' },
-  summary: (lang: Lang, w: number, k: number) => ({ ja: `階級の幅 ${w} 分、階級の数 ${k}、度数の合計 20 人`, en: `Class width ${w} min, ${k} classes, 20 people in all`, zh: `组距 ${w} 分钟，组数 ${k}，频数合计 20 人` })[lang],
+  summary: (lang: Lang, w: number, k: number) => ({ ja: `階級の幅 ${w} 分、階級の数 ${k}、度数の合計 20 人`, en: `Class width ${w} min, ${k} classes, 20 people in all`, zh: `组距 ${w} 分，组数 ${k}，频数合计 20 人` })[lang],
   dots: { ja: '下の丸は1人ひとりの通学時間です。境目の値は上の階級に入ります。', en: 'Each dot below is one person. A value on a boundary goes in the upper class.', zh: '下面的圆点是每个人的上学时间。恰好在分界处的值归入上一组。' },
 };
 
@@ -53,15 +46,19 @@ function BinWidth() {
   const H = dotY + 28;
   const fmt2 = (v: number) => v.toFixed(2);
 
-  // Dots: one per value, stacked, coloured as their class.
+  // Dots: one per value, stacked, colored as their class.
   const seen = new Map<number, number>();
   const dots = DATA.map((v, i) => { const k = seen.get(v) ?? 0; seen.set(v, k + 1); return { v, k, i }; });
   const pts = polygon(cls);
   const ticks = relative ? [0, 0.1, 0.2, 0.3, 0.4, 0.5] : [0, 2, 4, 6, 8, 10];
-  const xLabels = Array.from({ length: (x1 - x0) / 5 + 1 }, (_, i) => x0 + i * 5);
+  // No numbers below 0 minutes: the polygon's left end sits on the axis there, unlabelled.
+  const xLabels = Array.from({ length: (x1 - x0) / 5 + 1 }, (_, i) => x0 + i * 5).filter(t => t >= 0);
+  // Each bar's value above it, unless the slot is too narrow for it ("0.10" needs about 20px; the table has them all).
+  const slot = (width * PW) / (x1 - x0);
+  const barValues = relative ? slot >= 24 : slot >= 12;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div className={f.row} role="group" aria-label={T.widthLabel[lang]}>
         {WIDTHS.map(w => <button key={w} type="button" className={f.button} style={{ minHeight: 44 }} aria-pressed={width === w} onClick={() => setWidth(w)}>{T.width(lang, w)}</button>)}
       </div>
@@ -77,9 +74,9 @@ function BinWidth() {
             const x = X(c.lo), w = X(c.hi) - X(c.lo), v = val(c.count);
             return <g key={c.lo}>
               {c.count > 0 && <rect x={x} y={Y(v)} width={w} height={axisY - Y(v)} style={{ fill: COLORS[i % 2], fillOpacity: 0.35, stroke: COLORS[i % 2], strokeWidth: 1.2 }} />}
-              <text x={x + w / 2} y={Y(v) - 4} textAnchor="middle" className={f.tText} style={{ fontSize: width === 2 && relative ? 9 : 11 }}>
+              {barValues && <text x={x + w / 2} y={Y(v) - 4} textAnchor="middle" className={f.tText} style={{ fontSize: 11 }}>
                 {relative && c.count ? fmt2(v) : c.count}
-              </text>
+              </text>}
             </g>;
           })}
           {poly && <polyline points={pts.map(([x, c]) => `${X(x)},${Y(val(c))}`).join(' ')} fill="none" className={f.sError} strokeWidth={2} />}
@@ -126,7 +123,7 @@ function BinWidth() {
         </tbody>
       </table>
       <p className={f.readout}>{T.dots[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 

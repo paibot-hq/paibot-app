@@ -31,7 +31,7 @@ const TEXT = {
     presets: ['圆心角 60°', '圆心角 180°（直径）', '把 P 移到另一段弧'],
     figure: (c: number, x: number) => `圆 O，圆心角 ${c}°，圆周角 ${x}°`,
     centralLine: (c: number) => `圆心角 ∠AOB = ${c}°`, reflex: (c: number) => `不含 P 的弧所对的圆心角 = 360° − ${c}° = ${360 - c}°`,
-    inscribedLine: (x: number) => `圆周角 ∠APB = ${x}°`, diameter: 'AB 是直径：圆周角是 90°',
+    inscribedLine: (x: number) => `圆周角 ∠APB = ${x}°`, diameter: 'AB 是直径: 圆周角是 90°',
   },
 } as const;
 
@@ -70,6 +70,11 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -87,16 +92,17 @@ function DragP() {
   const t = TEXT[lang(useLocale())];
   const [c, setC] = useState(110);
   const [p, setP] = useState(90);
+  const moveBTo = (deg: number) => { const next = moveB(c, deg, p); setC(next.c); setP(next.p); };
   const pointer = useGrip(W, (name, x, y) => {
     const deg = mod(Math.atan2(CY - y, x - CX) * 180 / Math.PI);
     if (name === 'p') setP(moveP(p, Math.round(deg), c));
-    else setC(moveB(c, deg, p));
+    else moveBTo(deg);
   });
   const onKey = (name: 'p' | 'b') => (event: KeyboardEvent) => {
     const d = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 2 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -2 : 0;
     if (!d) return;
     event.preventDefault();
-    if (name === 'p') setP(moveP(p, p + d, c)); else setC(moveB(c, A_AT + c + d, p));
+    if (name === 'p') setP(moveP(p, p + d, c)); else moveBTo(A_AT + c + d);
   };
 
   const side = onArc(p, c), x = inscribed(p, c);
@@ -120,7 +126,7 @@ function DragP() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.figure(side ? 360 - c : c, shown)}>
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t.figure(side ? 360 - c : c, shown)}>
           <circle cx={CX} cy={CY} r={R} className={f.sText} strokeWidth={1.5} />
           {diameter && <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} className={f.sOk} strokeWidth={3} />}
           <line x1={CX} y1={CY} x2={A[0]} y2={A[1]} className={f.sMuted} strokeWidth={1.2} />
@@ -140,7 +146,7 @@ function DragP() {
             <circle cx={B[0]} cy={B[1]} r={7} className={f.fText} />
           </g>
           <text x={lB.x} y={lB.y} textAnchor="middle" className={f.tText}>B</text>
-          <g data-grip="p" className={f.grip} tabIndex={0} role="slider" aria-label={t.gripP} aria-valuetext={`∠APB = ${shown}°`} onKeyDown={onKey('p')}>
+          <g data-grip="p" className={f.grip} tabIndex={0} role="slider" aria-label={t.gripP} aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.round(p)} aria-valuetext={`∠APB = ${shown}°`} onKeyDown={onKey('p')}>
             <circle cx={P[0]} cy={P[1]} r={22} fill="transparent" />
             <circle cx={P[0]} cy={P[1]} r={8} className={f.fAccent} />
           </g>
@@ -153,7 +159,7 @@ function DragP() {
         <span className={f.line}>{shown} × 2 = {2 * shown}</span>
         {diameter && <span className={f.line} style={{ color: 'var(--success)', fontWeight: 700 }}>{t.diameter}</span>}
       </p>
-      <DemoStepper label={t.central} valueText={`${c}°`} min={30} max={180} step={2} value={c} onChange={v => setC(moveB(c, A_AT + v, p))} />
+      <DemoStepper label={t.central} valueText={`${c}°`} min={30} max={180} step={2} value={c} onChange={v => moveBTo(A_AT + v)} />
       <div className={`${f.row} ${f.strip}`}>
         <button type="button" className={f.button} aria-pressed={c === 60} onClick={() => setCentral(60)}>{t.presets[0]}</button>
         <button type="button" className={f.button} aria-pressed={c === 180} onClick={() => setCentral(180)}>{t.presets[1]}</button>

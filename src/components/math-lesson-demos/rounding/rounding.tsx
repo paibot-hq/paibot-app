@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { intervalFor, lookedDigit, roundCase, roundTo } from './rounding-math';
 
@@ -10,12 +10,6 @@ import { intervalFor, lookedDigit, roundCase, roundTo } from './rounding-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 
 const T = {
   title: { ja: '近いほうの区切りの数をえらぶ', en: 'Choose the closer round number', zh: '选离得近的整十、整百数' },
@@ -45,7 +39,8 @@ function sentence(n: number, unit: 10 | 100, lang: Lang) {
   return `${n} → 精确到${PLACE.zh[unit]}的近似数是 ${r}（看${DIGIT.zh[unit]}的 ${d}，${up ? '进一' : '舍去'}）`;
 }
 
-const W = 320, L = 22, R = 22, LINE_Y = 70, H = 112;
+// H leaves room under the line for N's label, which goes below when N is near an end of the line.
+const W = 320, L = 22, R = 22, LINE_Y = 70, H = 128;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 function NumberLine() {
@@ -100,15 +95,16 @@ function NumberLine() {
   const t = (k: keyof typeof T) => T[k][lang];
   const said = sentence(n, unit, lang);
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.row} role="group">
         <button type="button" className={f.button} aria-pressed={unit === 10} onClick={() => setMode(10)}>{t('tens')}</button>
         <button type="button" className={f.button} aria-pressed={unit === 100} onClick={() => setMode(100)}>{t('hundreds')}</button>
       </div>
       <div className={`${f.svgWrap} ${f.scrub}`}>
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="img" aria-label={said}
+        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="group" aria-label={said}
           onPointerDown={event => { drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false }; }}
-          onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+          onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}
+          onPointerLeave={() => { if (!drag.current?.on) drag.current = null; }}>
           <line x1={L} x2={W - R} y1={LINE_Y} y2={LINE_Y} className={f.sText} strokeWidth={2} />
           {Array.from({ length: 11 }, (_, i) => <line key={i} x1={X(a + i * tick)} x2={X(a + i * tick)} y1={LINE_Y - (i % 5 ? 5 : 8)} y2={LINE_Y + (i % 5 ? 5 : 8)}
             className={i % 10 ? f.sMuted : f.sText} strokeWidth={i % 10 ? 1 : 2} />)}
@@ -123,7 +119,7 @@ function NumberLine() {
           <line x1={X(n)} x2={X(r)} y1={LINE_Y - 22} y2={LINE_Y - 22} className={f.sAccent} strokeWidth={2} strokeDasharray="3 3" />
           <circle cx={X(n)} cy={LINE_Y} r={9} className={f.fAccent} />
           <circle cx={X(n)} cy={LINE_Y} r={22} fill="transparent" className={f.grip} tabIndex={0} role="slider" aria-label={t('number')}
-            aria-valuemin={100} aria-valuemax={999} aria-valuenow={n} onKeyDown={onKey} />
+            aria-valuemin={100} aria-valuemax={999} aria-valuenow={n} aria-valuetext={said} onKeyDown={onKey} />
           <text x={clamp(X(n), 18, W - 18)} y={nearEnd ? LINE_Y + 50 : LINE_Y - 30} textAnchor="middle" className={f.tAccent} style={{ fontSize: 16 }}>{n}</text>
         </svg>
       </div>
@@ -134,14 +130,14 @@ function NumberLine() {
       </p>
       <div className={f.row}>
         {[-10, -1, 1, 10].map(s => <button key={s} type="button" className={f.button} disabled={n + s < 100 || n + s > 999}
-          onClick={() => set(n + s)}>{s > 0 ? `＋${s}` : `−${-s}`}</button>)}
+          onClick={() => set(n + s)}>{s > 0 ? `+${s}` : `−${-s}`}</button>)}
       </div>
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={n === 345 && unit === 10} onClick={() => { setUnit(10); setN(345); setA(340); }}>
           {{ ja: '345（ちょうど真ん中）', en: '345 (exactly in the middle)', zh: '345（正好在中间）' }[lang]}</button>
         <button type="button" className={f.button} aria-pressed={n === 962} onClick={() => set(962, unit)}>962</button>
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 

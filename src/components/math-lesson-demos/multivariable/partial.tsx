@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as Reac
 import { useLocale } from 'use-intl';
 import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { R, SURFACES, contour, snap } from './partial-math';
+import { P0, R, SURFACES, levelLines, snap } from './partial-math';
 
 // multivariable/partial's slice demo (step 2): the contour map of z = x²y (or 9 − x² − 2y², or x² − y²) with a point P and
 // the line through it where one variable is held fixed; below, the cross-section curve z = f(x, b) (or f(a, y)) with its
@@ -18,6 +18,7 @@ const T = {
     section: (c: string, m: string) => `切り口の曲線 ${c} のグラフと P での接線。傾き ${m}`,
     grip: '点 P', fixY: 'y を止める', fixX: 'x を止める', slope: 'この値が接線の傾き', flat: '傾き 0（接線は水平）',
     hint: '点 P をつかんで動かせます（0.5 刻み）。',
+    shade: '色が濃いほど z が大きい', levels: '等高線', zero: '太線は z = 0',
   },
   en: {
     title: 'The slope of the tangent to the cross-section curve is the partial derivative',
@@ -25,6 +26,7 @@ const T = {
     section: (c: string, m: string) => `The cross-section curve ${c} and its tangent at P. Slope ${m}`,
     grip: 'Point P', fixY: 'Hold y fixed', fixX: 'Hold x fixed', slope: 'this is the tangent\'s slope', flat: 'Slope 0 (the tangent is horizontal)',
     hint: 'Grab the point P to move it (in steps of 0.5).',
+    shade: 'darker means larger z', levels: 'Contour lines', zero: 'the thick one is z = 0',
   },
   zh: {
     title: '截面曲线的切线斜率就是偏导数',
@@ -32,6 +34,7 @@ const T = {
     section: (c: string, m: string) => `截面曲线 ${c} 的图像及 P 处的切线。斜率 ${m}`,
     grip: '点 P', fixY: '固定 y', fixX: '固定 x', slope: '这个值就是切线的斜率', flat: '斜率为 0（切线水平）',
     hint: '可以抓住点 P 移动它（每次 0.5）。',
+    shade: '颜色越深 z 越大', levels: '等高线', zero: '粗线是 z = 0',
   },
 };
 
@@ -41,17 +44,19 @@ function Slice() {
   const t = T[useLang()];
   const [which, setWhich] = useState(0);
   const s = SURFACES[which];
-  const [p, setP] = useState<[number, number]>([1, 1]);
+  const [p, setP] = useState<[number, number]>(P0);
   const [fixed, setFixed] = useState<'y' | 'x'>('y');
   const ids = useId();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
-  const size = Math.min(width, 420), pad = 10;
-  const M = (v: number) => pad + (v + R) / (2 * R) * (size - 2 * pad); // map x
-  const N = (v: number) => size - pad - (v + R) / (2 * R) * (size - 2 * pad); // map y
+  // The map: a square `side` px across, with room on the left and below for the tick numbers (and for P's grip at the edges).
+  const mg = { l: 26, r: 16, t: 16, b: 20 };
+  const mapW = Math.min(width, 420), side = mapW - mg.l - mg.r, mapH = side + mg.t + mg.b;
+  const M = (v: number) => mg.l + (v + R) / (2 * R) * side; // map x
+  const N = (v: number) => mg.t + (R - v) / (2 * R) * side; // map y
   const [a, b] = p;
   const z = s.f(a, b), fx = s.fx(a, b), fy = s.fy(a, b);
   const slope = fixed === 'y' ? fx : fy;
-  const lines = useMemo(() => s.levels.map(level => ({ level, segs: contour(s.f, level) })), [s]);
+  const lines = useMemo(() => levelLines(s), [s]);
   const cells = useMemo(() => {
     const n = 24, out: { i: number; j: number; v: number }[] = [];
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -60,10 +65,10 @@ function Slice() {
     }
     return out;
   }, [s]);
-  const cell = (size - 2 * pad) / 24;
+  const cell = side / 24;
 
   // The cross-section: z = f(x, b) over x, or z = f(a, y) over y.
-  const h2 = 200, g = { l: 30, r: 8, t: 8, b: 20 }, w2 = width;
+  const h2 = 210, g = { l: 30, r: 22, t: 24, b: 20 }, w2 = width; // the curve's name above the plot, the axis name past the last tick
   const SX = (u: number) => g.l + (u + R) / (2 * R) * (w2 - g.l - g.r);
   const SY = (v: number) => h2 - g.b - (v - s.z[0]) / (s.z[1] - s.z[0]) * (h2 - g.t - g.b);
   const along = fixed === 'y' ? a : b;
@@ -80,19 +85,24 @@ function Slice() {
   const zTicks = s.key === 'x2y' ? [-27, 0, 27] : s.key === 'bowl' ? [-18, -9, 0, 9] : [-9, 0, 9];
 
   const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<number | null>(null);
+  // `off`: how far (in x and y) the finger landed from P's centre, kept while it drags so that P does not jump.
+  const drag = useRef<{ id: number; off: [number, number] } | null>(null);
+  const at = (event: ReactPointerEvent): [number, number] => {
+    const rect = svgRef.current!.getBoundingClientRect(), k = mapW / (rect.width || mapW);
+    return [((event.clientX - rect.left) * k - mg.l) / side * 2 * R - R, R - ((event.clientY - rect.top) * k - mg.t) / side * 2 * R];
+  };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!(event.target as Element).closest?.('[data-grip]') || event.button) return;
     event.preventDefault();
-    drag.current = event.pointerId;
+    const [x, y] = at(event);
+    drag.current = { id: event.pointerId, off: [x - a, y - b] };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
   };
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (drag.current !== event.pointerId) return;
-    const rect = svgRef.current!.getBoundingClientRect(), k = size / (rect.width || size);
-    const x = ((event.clientX - rect.left) * k - pad) / (size - 2 * pad) * 2 * R - R;
-    const y = R - ((event.clientY - rect.top) * k - pad) / (size - 2 * pad) * 2 * R;
-    setP([snap(x), snap(y)]);
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    const [x, y] = at(event);
+    setP([snap(x - d.off[0]), snap(y - d.off[1])]);
   };
   const onPointerEnd = () => { drag.current = null; };
   useEffect(() => {
@@ -116,22 +126,30 @@ function Slice() {
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t.map(s.label, `(${num(a)}, ${num(b)})`)}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
-          <defs><clipPath id={ids}><rect x={pad} y={pad} width={size - 2 * pad} height={size - 2 * pad} /></clipPath></defs>
-          {cells.map(c => <rect key={`${c.i},${c.j}`} x={pad + c.i * cell} y={size - pad - (c.j + 1) * cell} width={cell + 0.5} height={cell + 0.5}
-            style={{ fill: 'var(--accent)', fillOpacity: 0.04 + 0.4 * c.v, stroke: 'none' }} />)}
+        <svg ref={svgRef} width={mapW} height={mapH} viewBox={`0 0 ${mapW} ${mapH}`} role="group" aria-label={t.map(s.label, `(${num(a)}, ${num(b)})`)}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd}>
+          <defs><clipPath id={ids}><rect x={mg.l} y={mg.t} width={side} height={side} /></clipPath></defs>
+          {/* Cells edge to edge (no overlap, so no seams that read as a grid). */}
+          <g shapeRendering="crispEdges">
+            {cells.map(c => <rect key={`${c.i},${c.j}`} x={mg.l + c.i * cell} y={mg.t + side - (c.j + 1) * cell} width={cell} height={cell}
+              style={{ fill: 'var(--accent)', fillOpacity: 0.04 + 0.4 * c.v, stroke: 'none' }} />)}
+          </g>
+          {/* The axes under the contour lines (z = 0 runs along them on x²y). */}
+          <line x1={M(0)} x2={M(0)} y1={mg.t} y2={mg.t + side} className={f.sLine} />
+          <line x1={mg.l} x2={mg.l + side} y1={N(0)} y2={N(0)} className={f.sLine} />
           <g clipPath={`url(#${ids})`}>
             {lines.map(({ level, segs }) => <path key={level} d={segs.map(([x1, y1, x2, y2]) => `M${M(x1).toFixed(1)},${N(y1).toFixed(1)}L${M(x2).toFixed(1)},${N(y2).toFixed(1)}`).join('')}
               className={f.sMuted} strokeWidth={level === 0 ? 1.6 : 0.9} />)}
           </g>
-          <rect x={pad} y={pad} width={size - 2 * pad} height={size - 2 * pad} className={f.sLine} />
-          <line x1={M(0)} x2={M(0)} y1={pad} y2={size - pad} className={f.sLine} />
-          <line x1={pad} x2={size - pad} y1={N(0)} y2={N(0)} className={f.sLine} />
-          <text x={size - pad - 3} y={N(0) - 4} textAnchor="end" className={f.tMuted}>x</text>
-          <text x={M(0) + 4} y={pad + 12} className={f.tMuted}>y</text>
-          {fixed === 'y' ? <line x1={pad} x2={size - pad} y1={N(b)} y2={N(b)} className={f.sAccent} strokeWidth={2.5} />
-            : <line x1={M(a)} x2={M(a)} y1={pad} y2={size - pad} className={f.sAccent} strokeWidth={2.5} />}
+          <rect x={mg.l} y={mg.t} width={side} height={side} className={f.sLine} />
+          {[-3, -2, -1, 0, 1, 2, 3].map(v => <g key={v}>
+            <text x={M(v)} y={mapH - 5} textAnchor="middle" className={f.tMuted}>{fmt(v, 0)}</text>
+            <text x={mg.l - 5} y={N(v) + 4} textAnchor="end" className={f.tMuted}>{fmt(v, 0)}</text>
+          </g>)}
+          <text x={mg.l + side - 3} y={N(0) - 4} textAnchor="end" className={f.tMuted}>x</text>
+          <text x={M(0) + 4} y={mg.t + 12} className={f.tMuted}>y</text>
+          {fixed === 'y' ? <line x1={mg.l} x2={mg.l + side} y1={N(b)} y2={N(b)} className={f.sAccent} strokeWidth={2.5} />
+            : <line x1={M(a)} x2={M(a)} y1={mg.t} y2={mg.t + side} className={f.sAccent} strokeWidth={2.5} />}
           <g data-grip="" className={f.grip} tabIndex={0} role="slider" aria-label={t.grip} aria-valuetext={`P = (${num(a)}, ${num(b)})`}
             aria-valuenow={fixed === 'y' ? a : b} aria-valuemin={-R} aria-valuemax={R} onKeyDown={onKey} style={{ outline: 'none' }}>
             <circle cx={M(a)} cy={N(b)} r={22} fill="transparent" />
@@ -140,6 +158,14 @@ function Slice() {
           </g>
         </svg>
       </div>
+      <p className={f.readout}>
+        <span className={f.line}>
+          <span aria-hidden="true" style={{ display: 'inline-block', width: 56, height: 10, marginRight: 6, verticalAlign: 'middle', borderRadius: 2,
+            background: 'linear-gradient(to right, color-mix(in srgb, var(--accent) 4%, var(--bg)), color-mix(in srgb, var(--accent) 44%, var(--bg)))' }} />
+          {t.shade} (z = {fmt(s.z[0], 0)} … {fmt(s.z[1], 0)})
+        </span>
+        <span className={f.line}>{t.levels} z = {s.levels.map(v => fmt(v, 0)).join(', ')} ({t.zero})</span>
+      </p>
       <div className={f.row} role="group" aria-label={`${t.fixY} / ${t.fixX}`}>
         <button type="button" className={f.button} aria-pressed={fixed === 'y'} onClick={() => setFixed('y')}>{t.fixY}</button>
         <button type="button" className={f.button} aria-pressed={fixed === 'x'} onClick={() => setFixed('x')}>{t.fixX}</button>
@@ -152,8 +178,8 @@ function Slice() {
             <text x={g.l - 4} y={SY(v) + 4} textAnchor="end" className={f.tMuted}>{fmt(v, 0)}</text>
           </g>)}
           {[-3, -2, -1, 0, 1, 2, 3].map(u => <text key={u} x={SX(u)} y={h2 - 5} textAnchor="middle" className={f.tMuted}>{fmt(u, 0)}</text>)}
-          <text x={w2 - g.r} y={h2 - 5} textAnchor="end" className={f.tText}>{fixed === 'y' ? 'x' : 'y'}</text>
-          <text x={g.l + 4} y={g.t + 12} className={f.tText}>{curveName}</text>
+          <text x={w2 - 4} y={h2 - 5} textAnchor="end" className={f.tText}>{fixed === 'y' ? 'x' : 'y'}</text>
+          <text x={g.l + 4} y={g.t - 9} className={f.tText}>{curveName}</text>
           <path d={path} className={f.sText} strokeWidth={2} />
           <line x1={px - ux} y1={py - uy} x2={px + ux} y2={py + uy} clipPath={`url(#${ids}s)`} className={f.sAccent} strokeWidth={3} strokeLinecap="round" />
           <circle cx={px} cy={py} r={6} className={f.fText} />

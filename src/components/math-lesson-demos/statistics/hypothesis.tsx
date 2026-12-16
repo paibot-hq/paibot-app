@@ -9,14 +9,14 @@ import { choose, tail } from './hypothesis-math';
 // bars for x heads and more (orange) add up to the p-value. The comparison with a significance level is folded away.
 
 const W = {
-  title: { ja: '今回以上に偏った結果の確率が p 値', en: 'The p-value: the chance of a result at least this lopsided', zh: 'p 值：出现至少这样偏的结果的概率' },
+  title: { ja: '今回以上に偏った結果の確率が p 値', en: 'The p-value: the chance of a result at least this lopsided', zh: 'p 值是出现至少这样偏的结果的概率' },
   fig: { ja: '表の回数ごとの確率の棒グラフ', en: 'Bar chart of the chance of each number of heads', zh: '正面次数各自概率的条形图' },
   n: { ja: '投げる回数 n', en: 'Tosses n', zh: '投掷次数 n' },
   x: { ja: '観測した表の回数 x', en: 'Heads seen, x', zh: '观测到的正面次数 x' },
-  orders: { ja: '表が {x} 回以上の並び：{N} 通り（全部で 2^{n} = {T} 通り）', en: 'Orders with {x} or more heads: {N} (of 2^{n} = {T} in all)', zh: '正面 {x} 次以上的排列：{N} 种（共 2^{n} = {T} 种）' },
-  one: { ja: '{k}回：{c}通り', en: '{k} heads: {c}', zh: '{k}次：{c}种' },
+  orders: { ja: '表が {x} 回以上の並び：{N} 通り（全部で {P} = {T} 通り）', en: 'Sequences with {x} or more heads: {N} (of {P} = {T} in all)', zh: '正面 {x} 次以上的排列有 {N} 种（共 {P} = {T} 种）' },
+  one: { ja: '{k}回：{c}通り', en: '{k} heads: {c}', zh: '{k}次有{c}种' },
   sep: { ja: '、', en: ', ', zh: '，' },
-  tap: { ja: '棒をタップすると、その回数の並びの数を出します', en: 'Tap a bar to see its number of orders', zh: '点按一根条形，显示该次数的排列数' },
+  tap: { ja: '棒をタップすると、その回数の並びの数を出します', en: 'Tap a bar to see its number of sequences', zh: '点按一根条形，显示该次数的排列数' },
   pval: { ja: 'p 値', en: 'p-value', zh: 'p 值' },
   compare: { ja: '有意水準と比べる', en: 'Compare with a significance level', zh: '与显著性水平比较' },
   level: { ja: '有意水準', en: 'Significance level', zh: '显著性水平' },
@@ -25,6 +25,8 @@ const W = {
   heads: { ja: '表の回数', en: 'heads', zh: '正面次数' },
   bar: { ja: '{k}回の棒', en: 'Bar for {k} heads', zh: '{k}次的条形' },
 } satisfies Record<string, T3>;
+// 2ⁿ with the exponent raised: pow2(12) = "2¹²".
+const pow2 = (n: number) => `2${String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)])}`;
 
 function CoinTail() {
   const loc = useLoc(), t = (k: keyof typeof W) => W[k][loc];
@@ -50,7 +52,8 @@ function CoinTail() {
   return (
     <Card title={t('title')}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${t('fig')}: n = ${n}, x = ${x}`}>
+        {/* With n ≥ 9 the bars are buttons, so the figure is a group (an image would hide them). */}
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role={counts ? 'img' : 'group'} aria-label={`${t('fig')}: n = ${n}, x = ${x}`}>
           <line x1={padL} y1={BY(0)} x2={w - padR} y2={BY(0)} className={f.sMuted} strokeWidth={1.2} />
           <line x1={padL} y1={BY(Math.max(...probs))} x2={w - padR} y2={BY(Math.max(...probs))} className={f.sLine} strokeDasharray="3 4" />
           <text x={padL - 4} y={BY(0) + 4} textAnchor="end" className={f.tMuted} style={{ fontSize: 11 }}>0</text>
@@ -75,7 +78,7 @@ function CoinTail() {
       <Stepper label={t('n')} valueText={String(n)} value={n} min={1} max={12} step={1} onChange={setNn} />
       <Stepper label={t('x')} valueText={String(x)} value={x} min={0} max={n} step={1} onChange={v => { setX(v); }} />
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}>{t('orders').replace('{x}', String(x)).replace('{N}', String(N)).replace('{n}', String(n)).replace('{T}', String(total))}</span>
+        <span className={f.line}>{t('orders').replace('{x}', String(x)).replace('{N}', String(N)).replace('{P}', pow2(n)).replace('{T}', String(total))}</span>
         {!counts && shaded < 5 && <span className={f.line}>{range(x, n).map(one).join(t('sep'))}</span>}
         {!counts && sel !== null && <span className={f.line}><b>{one(sel)}</b></span>}
         {!counts && shaded >= 5 && sel === null && <span className={f.line}>{t('tap')}</span>}

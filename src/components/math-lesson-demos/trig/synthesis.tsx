@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { clamp, dec, piText, snap } from '../linear-function/kit/format';
+import { clamp, dec, eqText, piText, snap } from '../linear-function/kit/format';
 import { Arrow, C, Card, Choice, Clipped, Grip, Label, Plane, curve, f, frame, range, useDrag, useLoc, type T3 } from '../linear-function/kit/plane';
 import { alpha, alphaText, combinedText, crests, rText, sumText } from './synthesis-math';
 
@@ -66,8 +66,9 @@ function Phasor() {
           <Arrow x1={X(0)} y1={Y(0)} x2={X(a)} y2={Y(b)} color={C.text} width={2.8} />
           <Label x={lx} y={ly + 4} anchor="middle" weight={700}>R = {dec(R)}</Label>
           <circle cx={X(a)} cy={Y(b)} r={6} style={{ fill: C.blue, stroke: C.bg }} strokeWidth={2} />
-          <Label x={X(a) + (a >= 0 ? 9 : -9)} y={Y(b) + (b >= 0 ? -9 : 18)} anchor={a >= 0 ? 'start' : 'end'} color={C.blue} weight={700}>({aText}, {dec(b)})</Label>
-          <Grip id="ab" cx={X(a)} cy={Y(b)} r={20} label={t('grip')} onNudge={(dx, dy) => move(snap(a, 0.5) + dx * 0.5, b + dy * 0.5)} />
+          <Label x={X(a) + (a >= 0 ? 9 : -9)} y={Y(b) + (b >= 0 ? -9 : 18)} anchor={a >= 0 ? 'start' : 'end'} color={C.blue} weight={700} px={X(a)} py={Y(b)}>({aText}, {dec(b)})</Label>
+          <Grip id="ab" cx={X(a)} cy={Y(b)} r={20} label={t('grip')} onNudge={(dx, dy) => move(snap(a, 0.5) + dx * 0.5, b + dy * 0.5)}
+            value={{ now: a, min: -4, max: 4, text: `(${aText}, ${dec(b)})` }} />
         </Plane>
       </div>
       {blocked && <p className={f.status} data-tone="warn">{t('origin')}</p>}
@@ -82,13 +83,14 @@ function Phasor() {
           </Clipped>
           {peaks.map((x, i) => <g key={x}>
             <circle cx={gf.X(x)} cy={gf.Y(R)} r={5} style={{ fill: C.green, stroke: C.bg }} strokeWidth={2} />
-            {i === 0 && <Label x={gf.X(x) + (gf.X(x) > gf.w - 70 ? -8 : 8)} y={gf.Y(R) - 8} anchor={gf.X(x) > gf.w - 70 ? 'end' : 'start'} color={C.green} weight={700}>{t('height')} = {dec(R)}</Label>}
+            {i === 0 && <Label x={gf.X(x) + 8} y={gf.Y(R) - 8} color={C.green} weight={700} px={gf.X(x)} py={gf.Y(R)}>{t('height')} = {dec(R)}</Label>}
           </g>)}
         </Plane>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{sumText(a, b)} = {combinedText(a, b)}</span>
-        <span className={f.line}>R = √(a² + b²) = <b>{rText(a, b)}</b> ≈ {dec(R)}</span>
+        {/* The decimal only where the exact value is a root or a fraction: "= 5", "= √2 ≈ 1.41", "= 1/2 = 0.5". */}
+        <span className={f.line}>R = √(a² + b²) = <b>{rText(a, b)}</b>{rText(a, b) === dec(R) ? '' : ` ${eqText(R, 2, '≈')}`}</span>
         <span className={f.line}>α = <b>{at.text}</b>{at.special && Math.abs(al) > 1e-12 ? ` ≈ ${dec(al)} rad` : ''}</span>
         <span className={f.line}>{where}</span>
         <span className={f.line}><span style={{ color: C.blue }}>a sin x</span> · <span style={{ color: C.orange }}>b cos x</span> · <b style={{ color: C.green }}>a sin x + b cos x</b></span>

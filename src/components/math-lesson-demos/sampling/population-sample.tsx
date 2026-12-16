@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { COLS, ROWS, TOTAL, bin, box, draw, redEstimate, seeded, totalEstimate } from './population-sample-math';
 
@@ -11,18 +11,11 @@ import { COLS, ROWS, TOTAL, bin, box, draw, redEstimate, seeded, totalEstimate }
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const APPROX = { ja: '≒', en: '≈', zh: '≈' };
 const T = {
   title: { ja: '標本の割合から、箱の赤玉の数を見積もる', en: 'Estimate the red beads in the box from a sample', zh: '由样本的比例估计箱中红球的个数' },
-  countTitle: { ja: '赤玉 100 個から、箱の玉の総数を推定する', en: 'Estimate the beads in the box from 100 red ones', zh: '由 100 个红球推测箱中球的总数' },
+  countTitle: { ja: '赤玉 100 個から、箱の玉の総数を推定する', en: 'Estimate the beads in the box from 100 red ones', zh: '由 100 个红球估计箱中球的总数' },
   mixed: { ja: 'よく混ぜて取る', en: 'Mix well, then draw', zh: '充分混合后取' },
   top: { ja: '混ぜずに上から取る', en: 'Take from the top, unmixed', zh: '不混合，从上面取' },
   n: (lang: Lang, n: number) => ({ ja: `${n} 個`, en: `${n} beads`, zh: `${n} 个` })[lang],
@@ -45,21 +38,22 @@ const T = {
       zh: `红 ${red} 个 / ${n} 个 → 总数约 100 × ${n} ÷ ${red} ${eq} ${est} 个`,
     })[lang];
   },
-  zero: (lang: Lang, n: number) => ({ ja: `赤 0 個 / ${n} 個 → 赤が 0 個なので、この式では推定できません`, en: `0 red of ${n} → with no red, this formula cannot estimate`, zh: `红 0 个 / ${n} 个 → 红球为 0 个，无法用这个式子推测` })[lang],
-  failed: (lang: Lang, k: number) => ({ ja: `推定できなかった回数：${k} 回`, en: `Draws that could not estimate: ${k}`, zh: `无法推测的次数：${k} 次` })[lang],
+  zero: (lang: Lang, n: number) => ({ ja: `赤 0 個 / ${n} 個 → 赤が 0 個なので、この式では推定できません`, en: `0 red of ${n} → with no red, this formula cannot estimate`, zh: `红 0 个 / ${n} 个 → 红球为 0 个，无法用这个式子估计` })[lang],
+  failed: (lang: Lang, k: number) => ({ ja: `推定できなかった回数：${k} 回`, en: `Draws that could not estimate: ${k}`, zh: `无法估计的次数: ${k} 次` })[lang],
   actual: (lang: Lang, v: number) => ({ ja: `実際 ${v} 個`, en: `Actual ${v}`, zh: `实际 ${v} 个` })[lang],
-  boxTotal: (lang: Lang, v: string) => ({ ja: `箱の玉：赤 100 個、総数 ${v}`, en: `Box: 100 red, ${v} in all`, zh: `箱中：红球 100 个，总数 ${v}` })[lang],
-  boxRed: { ja: '箱の玉：赤 300 個、白 700 個、合わせて 1000 個', en: 'Box: 300 red, 700 white, 1000 in all', zh: '箱中：红球 300 个，白球 700 个，共 1000 个' },
+  boxTotal: (lang: Lang, v: string) => ({ ja: `箱の玉：赤 100 個、総数 ${v}`, en: `Box: 100 red, ${v} in all`, zh: `箱中: 红球 100 个，总数 ${v}` })[lang],
+  boxRed: { ja: '箱の玉：赤 300 個、白 700 個、合わせて 1000 個', en: 'Box: 300 red, 700 white, 1000 in all', zh: '箱中: 红球 300 个，白球 700 个，共 1000 个' },
   over: { ja: '3000 個より多い', en: 'over 3000', zh: '多于 3000 个' },
   plotRed: { ja: '1回ごとの見積もり（箱の赤の個数）', en: 'Each draw\'s estimate (reds in the box)', zh: '每次的估计值（箱中红球个数）' },
-  plotTotal: { ja: '1回ごとの推定値（箱の玉の総数）', en: 'Each draw\'s estimate (beads in the box)', zh: '每次的推测值（箱中球的总数）' },
+  plotTotal: { ja: '1回ごとの推定値（箱の玉の総数）', en: 'Each draw\'s estimate (beads in the box)', zh: '每次的估计值（箱中球的总数）' },
 };
 
 // The proportion as a short decimal: two places, three when it needs them (n = 200).
 const prop = (red: number, n: number) => { const v = red / n; const s = v.toFixed(3); return s.endsWith('0') ? v.toFixed(2) : s; };
 
 const W = 360, BX = 20, CELL = 8;
-const LIMIT = 200, PILE = 20, DOT = 6.5;
+// A pile shows at most PILE dots (then its count above it), under the row of the "actual" label.
+const LIMIT = 200, PILE = 16, DOT = 6.5;
 
 function BeadBox({ count }: { count: boolean }) {
   const lang = useLang();
@@ -110,13 +104,22 @@ function BeadBox({ count }: { count: boolean }) {
     {hide && <text x={W / 2} y={boxH / 2 + 18} textAnchor="middle" className={f.tMuted} style={{ fontSize: 48 }}>?</text>}
   </svg>;
 
-  // The pile of estimates: bins centred on multiples of the width, a dot per draw, a number once a bin passes 20.
+  // The pile of estimates: bins centred on multiples of the width, a dot per draw, a number once a bin passes PILE. Rows
+  // from the top: the "actual" label (y 12), the piles' counts (y 30, or y 43 when the bin to the left has one on y 30),
+  // the piles (from y 50 down to the axis at 156).
   const max = count ? 3000 : 1000, width = count ? 100 : 50, overflow = count ? 31 : 20;
-  const PX = 20, PW = count ? 292 : 320, plotH = 150, base = plotH - 24;
+  const PX = 20, PW = count ? 280 : 320, plotH = 180, base = plotH - 24;
   const X = (v: number) => PX + (v / max) * PW;
-  const binX = (i: number) => (count && i === overflow ? PX + PW + 22 : X(i * width));
+  const binX = (i: number) => (count && i === overflow ? PX + PW + 32 : X(i * width));
   const counts = new Map<number, number>();
   for (const e of estimates) { const i = bin(e, width, overflow); counts.set(i, (counts.get(i) ?? 0) + 1); }
+  // Counts over full piles: on a second row when the full pile to the left is closer than 24px.
+  const countRow = new Map<number, number>();
+  let prevX = -Infinity, prevRow = 1;
+  for (const i of [...counts.keys()].filter(i => (counts.get(i) ?? 0) > PILE).sort((a, b) => a - b)) {
+    const row = binX(i) - prevX < 24 && prevRow === 0 ? 1 : 0;
+    countRow.set(i, row); prevX = binX(i); prevRow = row;
+  }
   const actual = count ? 1000 : 300;
   const showActual = !count || revealed;
   const plot = <svg width="100%" viewBox={`0 0 ${W} ${plotH}`} style={{ maxWidth: W }} role="img" aria-label={count ? T.plotTotal[lang] : T.plotRed[lang]}>
@@ -125,14 +128,15 @@ function BeadBox({ count }: { count: boolean }) {
       <line x1={X(t)} x2={X(t)} y1={base - 3} y2={base + 3} className={f.sMuted} />
       {t % (count ? 500 : 200) === 0 && <text x={X(t)} y={base + 16} textAnchor="middle" className={f.tMuted} style={{ fontSize: 11 }}>{t}</text>}
     </g>)}
-    {count && <text x={binX(overflow)} y={base + 16} textAnchor="middle" className={f.tMuted} style={{ fontSize: 10 }}>&gt;3000</text>}
+    {count && <text x={W - 2} y={base + 16} textAnchor="end" className={f.tMuted} style={{ fontSize: 10 }}>&gt;3000</text>}
     {showActual && <g>
-      <line x1={X(actual)} x2={X(actual)} y1={12} y2={base} className={`${f.sError} ${f.dash}`} />
-      <text x={X(actual) + 4} y={10} className={f.tError} style={{ fontSize: 11 }}>{T.actual(lang, actual)}</text>
+      <line x1={X(actual)} x2={X(actual)} y1={16} y2={base} className={`${f.sError} ${f.dash}`} />
+      <text x={X(actual) + 4} y={12} className={f.tError} style={{ fontSize: 11 }}>{T.actual(lang, actual)}</text>
     </g>}
     {[...counts].map(([i, k]) => <g key={i}>
       {Array.from({ length: Math.min(k, PILE) }, (_, j) => <circle key={j} cx={binX(i)} cy={base - 5 - j * DOT} r={3} className={f.fAccent} />)}
-      {k > PILE && <text x={binX(i)} y={base - 8 - PILE * DOT} textAnchor="middle" className={f.tAccent} style={{ fontSize: 11 }}>{k}</text>}
+      {k > PILE && <text x={binX(i)} y={countRow.get(i) ? 43 : 30} textAnchor="middle" className={f.tAccent}
+        style={{ fontSize: 11, paintOrder: 'stroke', stroke: 'var(--bg)', strokeWidth: 4 }}>{k}</text>}
     </g>)}
   </svg>;
 
@@ -148,7 +152,7 @@ function BeadBox({ count }: { count: boolean }) {
   }
 
   return (
-    <Card lang={lang} title={count ? T.countTitle[lang] : T.title[lang]}>
+    <DemoCard title={count ? T.countTitle[lang] : T.title[lang]}>
       <div className={f.svgWrap}>{beadsSvg}</div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>{count ? T.boxTotal(lang, revealed ? String(TOTAL) : '?') : T.boxRed[lang]}</span>
@@ -172,10 +176,10 @@ function BeadBox({ count }: { count: boolean }) {
       <p className={f.readout}>
         <span className={f.line}>{T.runs(lang, runs)}</span>
         {count && <span className={f.line}>{T.failed(lang, failed)}</span>}
-        {count && (counts.get(overflow) ?? 0) > 0 && <span className={f.line}>&gt;3000{lang === 'en' ? ' (' : '（'}{T.over[lang]}{lang === 'en' ? '): ' : '）：'}{T.runs(lang, counts.get(overflow) ?? 0)}</span>}
+        {count && (counts.get(overflow) ?? 0) > 0 && <span className={f.line}>&gt;3000{lang === 'en' ? ' (' : '（'}{T.over[lang]}{lang === 'en' ? '): ' : lang === 'zh' ? '）: ' : '）：'}{T.runs(lang, counts.get(overflow) ?? 0)}</span>}
         {runs >= LIMIT && <span className={f.warnLine}>{T.limit[lang]}</span>}
       </p>
-    </Card>
+    </DemoCard>
   );
 }
 

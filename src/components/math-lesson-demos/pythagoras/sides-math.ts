@@ -34,3 +34,10 @@ export function sqrtText(n: number) {
   for (let p = 2; p * p <= t; p++) while (t % (p * p) === 0) { t /= p * p; s *= p; }
   return t === 1 ? String(s) : s === 1 ? `√${t}` : `${s}√${t}`;
 }
+
+// c = √(a² + b²) written out for the verdict: "10" when whole, "√8 = 2√2" when the root simplifies, "√13" otherwise; with
+// the decimal (two places) when it is not whole.
+export function cText(sum: number) {
+  const root = sqrtText(sum), whole = !root.includes('√');
+  return { exact: whole ? `√${sum} = ${root}` : root === `√${sum}` ? root : `√${sum} = ${root}`, about: whole ? null : Math.sqrt(sum).toFixed(2) };
+}

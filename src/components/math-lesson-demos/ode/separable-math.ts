@@ -10,7 +10,9 @@ export interface Equation {
   f: (x: number, y: number) => number;
   view: { x: [number, number]; y: [number, number] };
   names: [string, string]; // the axes: t and T, x and y, …
-  start: [number, number]; // the starting value's range (tenths are the snap)
+  start: [number, number]; // the starting value's range
+  snap: number; // the starting value's step: 1 °C for the coffee (so that 20 and 90 are easy to reach by touch), else 0.1
+  presets?: readonly number[]; // starting values with a button
   y0: number; // the first starting value
   exact: (y0: number, x: number) => number;
   particular?: (x: number) => number; // drawn dotted (the linear equations)
@@ -19,19 +21,19 @@ export interface Equation {
 export const EQUATIONS: Record<EqKey, Equation> = {
   cooling: {
     key: 'cooling', label: 'T′ = −0.1(T − 20)', f: (_t, T) => -0.1 * (T - 20), view: { x: [0, 40], y: [0, 100] }, names: ['t', 'T'],
-    start: [0.2, 99.8], y0: 90, exact: (T0, t) => 20 + (T0 - 20) * Math.exp(-0.1 * t),
+    start: [1, 99], snap: 1, presets: [20, 90], y0: 90, exact: (T0, t) => 20 + (T0 - 20) * Math.exp(-0.1 * t),
   },
   square: {
     key: 'square', label: 'y′ = y²', f: (_x, y) => y * y, view: { x: [-4, 4], y: [-4, 4] }, names: ['x', 'y'],
-    start: [-3.8, 3.8], y0: 1 / 3, exact: (y0, x) => (y0 === 0 ? 0 : 1 / (1 / y0 - x)),
+    start: [-3.8, 3.8], snap: 0.1, y0: 1 / 3, exact: (y0, x) => (y0 === 0 ? 0 : 1 / (1 / y0 - x)),
   },
   drip: {
     key: 'drip', label: 'y′ = 2 − 0.5y', f: (_t, y) => 2 - 0.5 * y, view: { x: [0, 16], y: [-1, 7] }, names: ['t', 'y'],
-    start: [0, 6.8], y0: 0, exact: (y0, t) => 4 + (y0 - 4) * Math.exp(-0.5 * t), particular: () => 4,
+    start: [0, 6.8], snap: 0.1, y0: 0, exact: (y0, t) => 4 + (y0 - 4) * Math.exp(-0.5 * t), particular: () => 4,
   },
   wave: {
     key: 'wave', label: 'y′ = −0.5y + 2 sin x', f: (x, y) => -0.5 * y + 2 * Math.sin(x), view: { x: [0, 12], y: [-4, 4] }, names: ['x', 'y'],
-    start: [-3.8, 3.8], y0: 3,
+    start: [-3.8, 3.8], snap: 0.1, y0: 3,
     exact: (y0, x) => 0.8 * Math.sin(x) - 1.6 * Math.cos(x) + (y0 + 1.6) * Math.exp(-0.5 * x),
     particular: x => 0.8 * Math.sin(x) - 1.6 * Math.cos(x),
   },
@@ -70,6 +72,23 @@ export function branch(eq: Equation, y0: number, dir: 1 | -1): [number, number][
 
 // y′ = y²: where the solution from y(0) = y0 blows up (x = 1/y0), or null for y0 = 0.
 export const blowUp = (y0: number) => (y0 === 0 ? null : 1 / y0);
+
+// The starting value in tenths m (an integer) for a value v: clamped to the equation's range and snapped to its step.
+export function snapStart(eq: Equation, v: number): number {
+  const [lo, hi] = eq.start;
+  return Math.round(Math.round(Math.min(hi, Math.max(lo, v)) / eq.snap) * eq.snap * 10);
+}
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+
+// y′ = y² from y(0) = m/10 blows up at x = 1/y(0) = 10/m: written exactly, as a decimal when it ends within two places
+// (10/4 → "2.5") and as a fraction otherwise (10/7 → "10/7", with `approx` "1.43"); "−" for minus. Null for m = 0.
+export function blowUpText(m: number): { exact: string; approx: string | null } | null {
+  if (m === 0) return null;
+  const d = gcd(10, m), num = 10 / d * Math.sign(m), den = Math.abs(m) / d;
+  if (100 % den === 0) return { exact: short(num / den), approx: null };
+  return { exact: `${num < 0 ? '−' : ''}${Math.abs(num)}/${den}`, approx: short(num / den) };
+}
 
 // A number for the readout: up to two decimals, no trailing zeros, "−" for minus (1/3 → "0.33", 3 → "3").
 export const short = (v: number) => {

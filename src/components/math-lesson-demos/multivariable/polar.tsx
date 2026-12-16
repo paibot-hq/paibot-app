@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useId, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { RADIUS, angleText, cell, cellRatio, totalRatio, type Cell } from './polar-math';
 
@@ -16,7 +16,7 @@ const T = {
     c: '：',
     title: '外側の区画ほど大きい：面積はおよそ r Δr Δθ',
     aria: (nr: number, nt: number) => `半径 3 の円を半径の向きに ${nr} 等分、角の向きに ${nt} 等分した区画の図。濃いほど面積が大きい。矢印キーで区画を選べます`,
-    nr: '半径の向きの区切り nᵣ', nt: '角の向きの区切り n_θ', selected: '選んだ区画', approx: '近似 r₁ΔrΔθ', area: '本当の面積',
+    nr: '半径の向きの区切り', nt: '角の向きの区切り', less: (n: string) => `${n}を 1 減らす`, more: (n: string) => `${n}を 1 増やす`, selected: '選んだ区画', approx: '近似 r₁ΔrΔθ', area: '本当の面積',
     ratio: '近似 ÷ 本当の面積', all: 'すべての区画で、近似の和 ÷ 本当の面積の和',
     zero: '区切りが粗すぎて、内側の半径 0 では近似が 0 になります。', hint: '区画をタップすると、その区画の値が出ます。',
     where: (r1: string, r2: string, p1: string, p2: string, d1: string, d2: string) => `r = ${r1}〜${r2}、θ = ${p1}〜${p2}（${d1}°〜${d2}°）`,
@@ -25,16 +25,16 @@ const T = {
     c: ': ',
     title: 'Outer cells are bigger: the area is about r Δr Δθ',
     aria: (nr: number, nt: number) => `The disk of radius 3 divided into ${nr} parts radially and ${nt} parts by angle. Darker cells have larger areas. Arrow keys choose a cell`,
-    nr: 'Radial divisions nᵣ', nt: 'Angular divisions n_θ', selected: 'Chosen cell', approx: 'Approximation r₁ΔrΔθ', area: 'True area',
+    nr: 'Radial divisions', nt: 'Angular divisions', less: (n: string) => `Decrease ${n.toLowerCase()} by 1`, more: (n: string) => `Increase ${n.toLowerCase()} by 1`, selected: 'Chosen cell', approx: 'Approximation r₁ΔrΔθ', area: 'True area',
     ratio: 'Approximation ÷ true area', all: 'Over all cells, sum of approximations ÷ sum of true areas',
     zero: 'The division is too coarse: with inner radius 0 the approximation is 0.', hint: 'Tap a cell to see its values.',
     where: (r1: string, r2: string, p1: string, p2: string, d1: string, d2: string) => `r = ${r1} to ${r2}, θ = ${p1} to ${p2} (${d1}° to ${d2}°)`,
   },
   zh: {
-    c: '：',
-    title: '越靠外的小块越大：面积约为 r Δr Δθ',
+    c: ': ',
+    title: '越靠外的小块越大，面积约为 r Δr Δθ',
     aria: (nr: number, nt: number) => `把半径为 3 的圆沿半径方向分成 ${nr} 份、沿角方向分成 ${nt} 份的小块图。颜色越深面积越大。可用方向键选择小块`,
-    nr: '半径方向的分割数 nᵣ', nt: '角方向的分割数 n_θ', selected: '选中的小块', approx: '近似值 r₁ΔrΔθ', area: '真实面积',
+    nr: '半径方向的分割数', nt: '角方向的分割数', less: (n: string) => `将${n}减少 1`, more: (n: string) => `将${n}增加 1`, selected: '选中的小块', approx: '近似值 r₁ΔrΔθ', area: '真实面积',
     ratio: '近似值 ÷ 真实面积', all: '所有小块的近似值之和 ÷ 真实面积之和',
     zero: '分割太粗，内侧半径为 0 时近似值为 0。', hint: '点按小块即可显示它的数值。',
     where: (r1: string, r2: string, p1: string, p2: string, d1: string, d2: string) => `r = ${r1}～${r2}，θ = ${p1}～${p2}（${d1}°～${d2}°）`,
@@ -42,6 +42,21 @@ const T = {
 };
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+
+// The shared stepper, with a symbol that has a real subscript (nᵣ, n with θ below) after its name.
+function CountStepper({ name, symbol, min, max, value, onChange, less, more }: {
+  name: string; symbol: ReactNode; min: number; max: number; value: number; onChange: (v: number) => void; less: string; more: string;
+}) {
+  const id = useId();
+  return (
+    <div className={f.stepper}>
+      <label htmlFor={id}>{name} {symbol} <output htmlFor={id}>{value}</output></label>
+      <button type="button" className={f.button} aria-label={less} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <input id={id} type="range" min={min} max={max} step={1} value={value} onChange={e => onChange(Number(e.target.value))} />
+      <button type="button" className={f.button} aria-label={more} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+    </div>
+  );
+}
 const VIEW = 3.3;
 
 function Cells() {
@@ -97,7 +112,7 @@ function Cells() {
   return (
     <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" tabIndex={0} aria-label={t.aria(nr, nt)} onKeyDown={onKey}
+        <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="group" tabIndex={0} aria-label={t.aria(nr, nt)} onKeyDown={onKey}
           onPointerDown={event => { if (!event.button) press.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; }}
           onPointerUp={onPointerUp} onPointerCancel={() => { press.current = null; }} style={{ cursor: 'pointer' }}>
           <line x1={0} x2={size} y1={c0} y2={c0} className={f.sLine} />
@@ -109,8 +124,8 @@ function Cells() {
           <text x={c0 + 4} y={12} className={f.tMuted}>y</text>
         </svg>
       </div>
-      <DemoStepper label={t.nr} valueText={String(nr)} min={1} max={12} step={1} value={nr} onChange={changeNr} />
-      <DemoStepper label={t.nt} valueText={String(nt)} min={4} max={36} step={1} value={nt} onChange={changeNt} />
+      <CountStepper name={t.nr} symbol={<>n<sub>r</sub></>} min={1} max={12} value={nr} onChange={changeNr} less={t.less(t.nr)} more={t.more(t.nr)} />
+      <CountStepper name={t.nt} symbol={<>n<sub>θ</sub></>} min={4} max={36} value={nt} onChange={changeNt} less={t.less(t.nt)} more={t.more(t.nt)} />
       <div className={f.readout} aria-live="polite">
         <span className={f.line}><b>{t.selected}</b>{t.c}{t.where(fmt(chosen.r1), fmt(chosen.r2), a1.pi, a2.pi, a1.deg, a2.deg)}</span>
         <span className={f.line}>{t.approx} = <b>{fmt(chosen.approx, 4)}</b>　{t.area} = <b>{fmt(chosen.area, 4)}</b></span>

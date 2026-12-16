@@ -33,12 +33,12 @@ const TEXT = {
   },
   zh: {
     turn: '改变顶点数，看三角形的个数和内角和', exterior: '把外角集中到一处，看它们的和是 360°',
-    n: '顶点数 n', distort: '打乱', regular: '恢复正多边形', gather: '集中', back: '放回',
+    n: '顶点数 n', distort: '变形', regular: '恢复正多边形', gather: '集中', back: '放回',
     figure: (n: number) => `内接于圆的 ${n} 边形`,
     split: (n: number, sum: string) => `对角线 ${n - 3} 条，三角形 ${n - 2} 个 → 内角和 180° × ${n - 2} = ${sum}°`,
-    same: '打乱之后，内角和也不变。',
+    same: '变形之后，内角和也不变。',
     extSum: (n: number, sum: number) => `外角和 = 180° × n − 内角和 = 180° × ${n} − ${sum}° = 360°`,
-    gathered: '外角和 360°：无缝地拼成了转一整圈的圆。',
+    gathered: '外角和 360°: 无缝地拼成了转一整圈的圆。',
   },
 } as const;
 
@@ -76,6 +76,11 @@ function useScrub(W: number, scrub: (dx: number, start: boolean) => void) {
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -156,7 +161,7 @@ function Polygon({ variant }: { variant: 'turn' | 'exterior' }) {
         return <g key={`e${i}`}>
           <path d={wedge(gx, gy, p > 0 ? 16 + 24 * p : 16, h0, h1)} style={{ ...FILLS[n % 2 && i === n - 1 ? 2 : i % 2], stroke: 'var(--accent)', strokeWidth: 1 }} />
           {p < 0.05 && <line x1={x} y1={y} x2={ex} y2={ey} className={`${f.sMuted} ${f.dash}`} strokeWidth={1.5}  />}
-          {p < 0.05 && <text x={lx} y={ly + 4} textAnchor="middle" className={f.tAccent} fontSize={11}>{degText(exteriorAngle(gaps, i))}°</text>}
+          {p < 0.05 && <text x={lx} y={ly + 4} textAnchor="middle" className={f.tAccent} style={{ fontSize: 11 }}>{degText(exteriorAngle(gaps, i))}°</text>}
           <circle cx={x} cy={y} r={3} className={f.fText} />
         </g>;
       })}

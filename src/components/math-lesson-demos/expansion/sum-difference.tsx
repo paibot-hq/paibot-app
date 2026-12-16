@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useReducedMotion } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
 import { A_MAX, A_MIN, clampB, cutText, unit } from './sum-difference-math';
 
@@ -11,20 +11,13 @@ import { A_MAX, A_MIN, clampB, cutText, unit } from './sum-difference-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 function Counter({ lang, label, value, min, max, onChange }: { lang: Lang; label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   const down = { ja: `${label}を1減らす`, en: `Decrease ${label} by 1`, zh: `${label}减 1` }[lang];
   const up = { ja: `${label}を1増やす`, en: `Increase ${label} by 1`, zh: `${label}加 1` }[lang];
   return <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem' }}>
     <span style={{ minWidth: '3.4em', fontVariantNumeric: 'tabular-nums' }}>{label} = <b>{value}</b></span>
     <button type="button" className={f.button} aria-label={down} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => onChange(value + 1)}>＋</button>
+    <button type="button" className={f.button} aria-label={up} disabled={value >= max} onClick={() => onChange(value + 1)}>{lang === 'ja' ? '＋' : '+'}</button>
   </div>;
 }
 
@@ -78,7 +71,7 @@ function CutSquare({ letters }: { letters: readonly [string, string] }) {
 
   const set = (na: number, nb: number) => { setA(na); setB(clampB(na, nb)); setTarget(0); setT(0); };
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{done ? text.after : text.before}</span>
         <span className={f.line}>{done ? text.before : T.same[lang]}</span>
@@ -116,7 +109,7 @@ function CutSquare({ letters }: { letters: readonly [string, string] }) {
         {PRESETS.map(([pa, pb]) => <button key={pa} type="button" className={f.button} aria-pressed={a === pa && b === pb} onClick={() => set(pa, pb)}>{`${p} = ${pa}, ${q} = ${pb}`}</button>)}
       </div>
       {letters[0] === 'a' && <p className={f.readout}>{T.note[lang]}</p>}
-    </Card>
+    </DemoCard>
   );
 }
 

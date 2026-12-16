@@ -23,7 +23,7 @@ const TEXT = {
     presets: { acute: '鋭角', right: '直角', obtuse: '鈍角', equilateral: '正三角形に近い' },
     kinds: { acute: '鋭角三角形', right: '直角三角形', obtuse: '鈍角三角形' }, kindLine: (k: string, n: string, a: string) => `${k}（最大の角 ∠${n} = ${a}°）`, twice: '（GH = 2OG）',
     outside: { O: '外心は三角形の外', H: '垂心は三角形の外' },
-    outView: (x: string, y: string) => `範囲の外（x = ${x}, y = ${y}）`,
+    outView: '範囲の外',
     thin: '三角形が細すぎる位置です', overlap: '3点が重なる',
     figure: (s: string) => `三角形 ${s} と、表示中の中心`,
   },
@@ -33,7 +33,7 @@ const TEXT = {
     presets: { acute: 'Acute', right: 'Right', obtuse: 'Obtuse', equilateral: 'Nearly equilateral' },
     kinds: { acute: 'Acute triangle', right: 'Right triangle', obtuse: 'Obtuse triangle' }, kindLine: (k: string, n: string, a: string) => `${k} (largest angle ∠${n} = ${a}°)`, twice: ' (GH = 2OG)',
     outside: { O: 'The circumcenter is outside the triangle', H: 'The orthocenter is outside the triangle' },
-    outView: (x: string, y: string) => `outside the view (x = ${x}, y = ${y})`,
+    outView: 'outside the view',
     thin: 'That position makes the triangle too thin', overlap: 'The three points coincide',
     figure: (s: string) => `Triangle ${s} and the centers shown`,
   },
@@ -43,7 +43,7 @@ const TEXT = {
     presets: { acute: '锐角', right: '直角', obtuse: '钝角', equilateral: '接近正三角形' },
     kinds: { acute: '锐角三角形', right: '直角三角形', obtuse: '钝角三角形' }, kindLine: (k: string, n: string, a: string) => `${k}（最大的角 ∠${n} = ${a}°）`, twice: '（GH = 2OG）',
     outside: { O: '外心在三角形外', H: '垂心在三角形外' },
-    outView: (x: string, y: string) => `在显示范围之外（x = ${x}, y = ${y}）`,
+    outView: '在显示范围之外',
     thin: '这个位置的三角形太扁了', overlap: '三点重合',
     figure: (s: string) => `三角形 ${s} 和显示中的心`,
   },
@@ -84,6 +84,11 @@ function useGrip(W: number, grip: (name: string, x: number, y: number) => void) 
     },
     onPointerUp: end,
     onPointerCancel: end,
+    onLostPointerCapture: end,
+    // A pointer that is not captured (a move that has not yet become a scrub, or a refused capture) ends at the edge.
+    onPointerLeave(event: ReactPointerEvent<SVGSVGElement>) {
+      if (drag.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) end(event);
+    },
   };
 }
 
@@ -163,7 +168,7 @@ function Drag() {
   return (
     <DemoCard title={t.title}>
       <div className={f.svgWrap}>
-        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img"
+        <svg {...pointer} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group"
           aria-label={t.figure(v.map((p, i) => `${NAMES[i]}(${fmt(p[0], 1)}, ${fmt(p[1], 1)})`).join(t.sep))}>
           <defs><clipPath id={clip}><rect x={0} y={0} width={W} height={H} /></clipPath></defs>
           {Array.from({ length: HI - LO + 1 }, (_, i) => LO + i).map(k => <g key={k}>
@@ -200,7 +205,11 @@ function Drag() {
           <polygon points={v.map(p => `${X(p[0])},${Y(p[1])}`).join(' ')} className={f.sText} strokeWidth={2} strokeLinejoin="round" />
           {drawn.map(c => {
             const p = points[c];
-            if (inView(p)) return <circle key={c} cx={X(p[0])} cy={Y(p[1])} r={4.5} className={CLASS[c].f} />;
+            // A centre on a vertex (H at the right angle of a right triangle) would hide under the grip's dot, so it
+            // is drawn as a ring around the grip instead.
+            if (inView(p)) return v.some(q => dist(p, q) * U < 6)
+              ? <circle key={c} cx={X(p[0])} cy={Y(p[1])} r={10} className={CLASS[c].s} strokeWidth={2.5} pointerEvents="none" />
+              : <circle key={c} cx={X(p[0])} cy={Y(p[1])} r={4.5} className={CLASS[c].f} />;
             const e = edge(p);
             return <g key={c}>
               <polygon points={e.head} className={CLASS[c].f} />
@@ -211,7 +220,7 @@ function Drag() {
           {v.map((p, i) => {
             const dx = X(p[0]) - X(g[0]), dy = Y(p[1]) - Y(g[1]), len = Math.hypot(dx, dy) || 1;
             return <g key={i}>
-              <g data-grip={i} className={f.grip} tabIndex={0} role="slider" aria-label={t.grip(NAMES[i])}
+              <g data-grip={i} className={f.grip} tabIndex={0} role="slider" aria-label={t.grip(NAMES[i])} aria-valuemin={-5} aria-valuemax={5} aria-valuenow={p[0]}
                 aria-valuetext={`${NAMES[i]}(${fmt(p[0], 1)}, ${fmt(p[1], 1)})`} onKeyDown={onKey(i)}>
                 <circle cx={X(p[0])} cy={Y(p[1])} r={22} fill="transparent" />
                 <circle cx={X(p[0])} cy={Y(p[1])} r={6} className={f.fText} />
@@ -225,7 +234,7 @@ function Drag() {
         <span className={f.big}>{t.kindLine(t.kinds[shape.kind], NAMES[shape.at], fmt(shape.max, 1))}</span>
         {drawn.map(c => {
           const p = points[c];
-          const note = !inView(p) ? t.outView(fmt(p[0]), fmt(p[1])) : (c === 'O' || c === 'H') && !inside(p, A, B, C) ? t.outside[c] : '';
+          const note = !inView(p) ? t.outView : (c === 'O' || c === 'H') && !inside(p, A, B, C) ? t.outside[c] : '';
           return <span key={c} className={f.line}><b>{c}{coords(p)}</b>{note && `${t.sep}${note}`}</span>;
         })}
         {euler && <span className={f.line}>{together ? <b>{t.overlap}</b> : <>OG = <b>{fmt(dist(O, G))}</b>{t.sep}GH = <b>{fmt(dist(G, Hc))}</b>{t.twice}</>}</span>}
@@ -243,7 +252,7 @@ function Drag() {
         </label>
       </div>
       <div className={`${f.row} ${f.strip}`}>
-        {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map(k => <button key={k} type="button" className={f.button} aria-pressed={preset === k}
+        {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).filter(k => k !== 'right').map(k => <button key={k} type="button" className={f.button} aria-pressed={preset === k}
           onClick={() => { setV(PRESETS[k]); setThin(false); }}>{t.presets[k]}</button>)}
       </div>
     </DemoCard>

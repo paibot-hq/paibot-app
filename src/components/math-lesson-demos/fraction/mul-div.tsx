@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles as ds, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f } from '../../../tools/ai-ds/demos/shared';
 import MathText from '../../math-text';
 import type { LessonDemos } from '../index';
 import { areaOf, fitNum, perOne, reduce } from './mul-div-math';
@@ -11,14 +11,10 @@ import { areaOf, fitNum, perOne, reduce } from './mul-div-math';
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={ds.card} aria-label={title}>
-    <div className={ds.head}><span className={ds.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>{children}
-  </section>;
-}
 // n/d drawn upright, centred on x with its bar at y.
+// A whole number (d = 1) is drawn as that number, at the height of the bar.
 function SvgFrac({ x, y, n, d, accent, size = 13 }: { x: number; y: number; n: number; d: number; accent?: boolean; size?: number }) {
+  if (d === 1) return <text x={x} y={y + size / 2 - 1} textAnchor="middle" className={accent ? f.tAccent : f.tText} style={{ fontSize: size + 1 }}>{n}</text>;
   const w = Math.max(String(n).length, String(d).length) * size * 0.62 + 4;
   return <g>
     <text x={x} y={y - 3} textAnchor="middle" className={accent ? f.tAccent : f.tText} style={{ fontSize: size }}>{n}</text>
@@ -27,19 +23,23 @@ function SvgFrac({ x, y, n, d, accent, size = 13 }: { x: number; y: number; n: n
   </g>;
 }
 const fr = (n: number, d: number) => `\\frac{${n}}{${d}}`;
+// A result in lowest terms: a whole number when the denominator is 1 (2, not 2/1).
+const frw = ([n, d]: [number, number]) => (d === 1 ? String(n) : fr(n, d));
 
 // One row of controls for a fraction n/d (numerators 1..d, denominators lo..6).
 function FracRow({ label, n, d, lo, onChange }: { label: string; n: number; d: number; lo: number; onChange: (n: number, d: number) => void }) {
   const lang = useLang();
   const num = { ja: '分子', en: 'num.', zh: '分子' }[lang], den = { ja: '分母', en: 'den.', zh: '分母' }[lang];
+  const part = { ja: { num: '分子', den: '分母' }, en: { num: 'numerator', den: 'denominator' }, zh: { num: '分子', den: '分母' } }[lang];
+  const by1 = (which: string, more: boolean) => ({ ja: `${label}の${which}を 1 ${more ? '増やす' : '減らす'}`, en: `${more ? 'Increase' : 'Decrease'} the ${which} of ${label} by 1`, zh: `将${label}的${which}${more ? '增加' : '减少'} 1` }[lang]);
   return <div className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap', gap: '.3rem' }}>
     <span style={{ minWidth: '3.6em', fontSize: '.88rem' }}>{label} <MathText text={`$${fr(n, d)}$`} /></span>
     <span style={{ fontSize: '.8rem' }}>{num}</span>
-    <button type="button" className={f.button} aria-label={`${label} ${num} −1`} disabled={n <= 1} onClick={() => onChange(n - 1, d)}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} ${num} +1`} disabled={n >= d} onClick={() => onChange(n + 1, d)}>＋</button>
+    <button type="button" className={f.button} aria-label={by1(part.num, false)} disabled={n <= 1} onClick={() => onChange(n - 1, d)}>−</button>
+    <button type="button" className={f.button} aria-label={by1(part.num, true)} disabled={n >= d} onClick={() => onChange(n + 1, d)}>+</button>
     <span style={{ fontSize: '.8rem' }}>{den}</span>
-    <button type="button" className={f.button} aria-label={`${label} ${den} −1`} disabled={d <= lo} onClick={() => onChange(fitNum(n, d - 1), d - 1)}>−</button>
-    <button type="button" className={f.button} aria-label={`${label} ${den} +1`} disabled={d >= 6} onClick={() => onChange(n, d + 1)}>＋</button>
+    <button type="button" className={f.button} aria-label={by1(part.den, false)} disabled={d <= lo} onClick={() => onChange(fitNum(n, d - 1), d - 1)}>−</button>
+    <button type="button" className={f.button} aria-label={by1(part.den, true)} disabled={d >= 6} onClick={() => onChange(n, d + 1)}>+</button>
   </div>;
 }
 
@@ -61,12 +61,12 @@ function AreaGrid() {
     ? { ja: '1 m² のまま（分けていません）', en: 'Still 1 m² (not cut)', zh: '还是 1 m²（没有分）' }[lang]
     : { ja: `1 m² を ${b}×${d} = ${squares} マスに分けた（1マスは $${fr(1, squares)}$ m²）`, en: `1 m² is cut into ${b}×${d} = ${squares} squares (each square is $${fr(1, squares)}$ m²)`,
       zh: `把 1 m² 分成了 ${b}×${d} = ${squares} 个小格（每格 $${fr(1, squares)}$ m²）` }[lang];
-  const line2 = { ja: `色のついたマスは ${a}×${c} = ${shaded} マス`, en: `Shaded squares: ${a}×${c} = ${shaded}`, zh: `涂色的小格：${a}×${c} = ${shaded} 个` }[lang];
+  const line2 = { ja: `色のついたマスは ${a}×${c} = ${shaded} マス`, en: `Shaded squares: ${a}×${c} = ${shaded}`, zh: `涂色的小格: ${a}×${c} = ${shaded} 个` }[lang];
   const areaTex = shaded === squares ? '1' : `${fr(shaded, squares)}${simple[1] !== squares ? ` = ${fr(simple[0], simple[1])}` : ''}`;
   const line3 = { ja: `面積は $${areaTex}$ m²`, en: `The area is $${areaTex}$ m²`, zh: `面积是 $${areaTex}$ m²` }[lang];
   const simplified = shaded !== squares && simple[1] !== squares;
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 400 }} role="img"
           aria-label={`${a}/${b} m × ${c}/${d} m: ${shaded} / ${squares}`}>
@@ -91,9 +91,9 @@ function AreaGrid() {
       <div className={f.row}>
         {[[1, 2, 1, 4], [3, 4, 5, 6]].map(([pa, pb, pc, pd]) => <button key={pb * 10 + pd} type="button" className={f.button}
           aria-pressed={a === pa && b === pb && c === pc && d === pd} onClick={() => { setH([pa, pb]); setW([pc, pd]); }}>
-          <MathText text={`${t('height')} $${fr(pa, pb)}$・${t('width')} $${fr(pc, pd)}$`} /></button>)}
+          <MathText text={`${t('height')} $${fr(pa, pb)}$${{ ja: '・', en: ', ', zh: '，' }[lang]}${t('width')} $${fr(pc, pd)}$`} /></button>)}
       </div>
-    </Card>
+    </DemoCard>
   );
 }
 
@@ -116,7 +116,9 @@ function DoubleLine() {
   const one = c === d;
   const st = one ? 0 : Math.max(stage, c === 1 ? 1 : 0);
   const { perPart, answer } = perOne(p, q, c, d);
-  const W = 330, x0 = 18, x1 = 318, top = 52, bottom = 132, H = 172;
+  // Bands from the top: the top line's title, its fractions (above it), the top line, the bottom line, its fractions (below
+  // it), the bottom line's title; the green ② segments on the other side of each line from its labels.
+  const W = 330, x0 = 18, x1 = 318, top = 62, bottom = 142, H = 206;
   const X = (v: number) => x0 + v * 0.85 * (x1 - x0);
   const t = (k: keyof typeof TD) => TD[k][lang];
   const reset = () => setStage(0);
@@ -125,17 +127,17 @@ function DoubleLine() {
   const toOne = { ja: '1 dL にする', en: 'Make it 1 dL', zh: '求 1 dL' }[lang];
   const [pr, qr] = reduce(p, q);
   const eq = c === 1
-    ? `${fr(p, q)} \\div ${fr(1, d)} = ${fr(p, q)} \\times ${d} = ${fr(answer[0], answer[1])}`
-    : `${fr(p, q)} \\div ${fr(c, d)} = ${fr(p, q)} \\div ${c} \\times ${d} = ${fr(p, q)} \\times ${fr(d, c)} = ${fr(answer[0], answer[1])}`;
-  const step1 = c === 1 ? '' : `${fr(p, q)} \\div ${c} = ${fr(p, q * c)}${perPart[1] !== q * c ? ` = ${fr(perPart[0], perPart[1])}` : ''}`;
-  const step2 = `${fr(perPart[0], perPart[1])} \\times ${d} = ${fr(answer[0], answer[1])}`;
+    ? `${fr(p, q)} \\div ${fr(1, d)} = ${fr(p, q)} \\times ${d} = ${frw(answer)}`
+    : `${fr(p, q)} \\div ${fr(c, d)} = ${fr(p, q)} \\div ${c} \\times ${d} = ${fr(p, q)} \\times ${fr(d, c)} = ${frw(answer)}`;
+  const step1 = c === 1 ? '' : `${fr(p, q)} \\div ${c} = ${fr(p, q * c)}${perPart[1] !== q * c ? ` = ${frw(perPart)}` : ''}`;
+  const step2 = `${frw(perPart)} \\times ${d} = ${frw(answer)}`;
   return (
-    <Card lang={lang} title={t('title')}>
+    <DemoCard title={t('title')}>
       <div className={f.svgWrap}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="img"
           aria-label={`${p}/${q} m² ÷ ${c}/${d} dL`}>
-          <text x={x0} y={top - 36} className={f.tMuted}>{t('area')}</text>
-          <text x={x0} y={H - 4} className={f.tMuted}>{t('paint')}</text>
+          <text x={x0} y={14} className={f.tMuted}>{t('area')}</text>
+          <text x={x0} y={H - 6} className={f.tMuted}>{t('paint')}</text>
           <line x1={x0} x2={x1} y1={top} y2={top} className={f.sText} strokeWidth={1.5} />
           <line x1={x0} x2={x1} y1={bottom} y2={bottom} className={f.sText} strokeWidth={1.5} />
           {Array.from({ length: Math.floor(d / 0.85) + 1 }, (_, i) => X(i / d) <= x1 &&
@@ -148,8 +150,8 @@ function DoubleLine() {
             <line x1={X(0)} x2={X(1 / d)} y1={top} y2={top} className={f.sAccent} strokeWidth={6} strokeLinecap="round" />
           </>}
           {st >= 2 && Array.from({ length: d }, (_, i) => <g key={i}>
-            <line x1={X(i / d) + 1.5} x2={X((i + 1) / d) - 1.5} y1={bottom + 9} y2={bottom + 9} className={f.sOk} strokeWidth={3} />
-            <line x1={X(i / d) + 1.5} x2={X((i + 1) / d) - 1.5} y1={top - 9} y2={top - 9} className={f.sOk} strokeWidth={3} />
+            <line x1={X(i / d) + 1.5} x2={X((i + 1) / d) - 1.5} y1={bottom - 10} y2={bottom - 10} className={f.sOk} strokeWidth={3} />
+            <line x1={X(i / d) + 1.5} x2={X((i + 1) / d) - 1.5} y1={top + 10} y2={top + 10} className={f.sOk} strokeWidth={3} />
           </g>)}
           <line x1={X(c / d)} x2={X(c / d)} y1={top} y2={bottom} className={`${f.sMuted} ${f.dash}`} />
           {st >= 1 && !one && c !== 1 && <line x1={X(1 / d)} x2={X(1 / d)} y1={top} y2={bottom} className={`${f.sAccent} ${f.dash}`} />}
@@ -173,7 +175,7 @@ function DoubleLine() {
         {!one && st >= 2 && <span className={f.line}><MathText text={lang === 'en' ? `② $${step2}$ m² (1 dL)` : `② $${step2}$ m²（1 dL）`} /></span>}
         {!one && st >= 2 && <span className={f.big}><MathText text={`$${eq}$`} /></span>}
         {!one && st >= 2 && <span className={f.line}>{t('bigger')}</span>}
-        {!one && st < 2 && pr !== p && <span className={f.line}><MathText text={`$${fr(p, q)} = ${fr(pr, qr)}$`} /></span>}
+        {!one && st < 2 && pr !== p && <span className={f.line}><MathText text={`$${fr(p, q)} = ${frw([pr, qr])}$`} /></span>}
       </p>
       <div className={f.row}>
         <button type="button" className={f.button} disabled={one || st >= 1} aria-pressed={st >= 1 && !one}
@@ -183,7 +185,7 @@ function DoubleLine() {
       </div>
       <FracRow label={t('painted')} n={p} d={q} lo={2} onChange={(n, dd) => { setPQ([n, dd]); reset(); }} />
       <FracRow label={t('used')} n={c} d={d} lo={2} onChange={(n, dd) => { setCD([n, dd]); reset(); }} />
-    </Card>
+    </DemoCard>
   );
 }
 

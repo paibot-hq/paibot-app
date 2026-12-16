@@ -11,15 +11,15 @@ import { count, equation, points, viewOf } from './intersection-math';
 
 const W = {
   title: { ja: '直線を動かして、交点の数を見る', en: 'Move the line and count the intersection points', zh: '移动直线，观察交点个数' },
-  fig: { ja: '放物線と直線のグラフ', en: 'Graphs of the parabola and the line', zh: '抛物线与直线的图像' },
+  fig: { ja: '放物線と直線のグラフ', en: 'Graphs of the parabola and the line', zh: '抛物线与直线的图象' },
   para: { ja: '放物線', en: 'Parabola', zh: '抛物线' },
   m: { ja: '傾き m', en: 'Slope m', zh: '斜率 m' },
-  n: { ja: '切片 n', en: 'Intercept n', zh: '截距 n' },
+  n: { ja: '切片 n', en: 'y-intercept n', zh: '截距 n' },
   two: { ja: '交点 2 個', en: '2 intersection points', zh: '交点 2 个' },
   one: { ja: '接する（交点 1 個）', en: 'Tangent (1 point)', zh: '相切（交点 1 个）' },
   none: { ja: '交点なし', en: 'No intersection points', zh: '没有交点' },
   about: { ja: '約 ', en: '≈ ', zh: '约 ' },
-  outside: { ja: '：表示範囲の外', en: ': outside the figure', zh: '：在图外' },
+  outside: { ja: '：表示範囲の外', en: ': outside the figure', zh: '，在图外' },
   presets: { ja: '例', en: 'Examples', zh: '示例' },
   p2: { ja: '2点で交わる', en: 'Meets at 2 points', zh: '交于 2 点' },
   p1: { ja: '接する', en: 'Tangent', zh: '相切' },
@@ -61,14 +61,14 @@ function LineSlide() {
           </Clipped>
           {shown.map((p, i) => {
             const below = close && i === 1;
-            const right = X(p[0]) < fr.w - 90;
             return <g key={i}>
               <circle cx={X(p[0])} cy={Y(p[1])} r={6} style={{ fill: C.text, stroke: C.bg }} strokeWidth={2} />
-              <Label x={X(p[0]) + (right ? 9 : -9)} y={Y(p[1]) + (below ? 20 : -10)} anchor={right ? 'start' : 'end'} weight={700}>{ptText(p)}</Label>
+              <Label x={X(p[0]) + 9} y={Y(p[1]) + (below ? 20 : -10)} weight={700} px={X(p[0])} py={Y(p[1])}>{ptText(p)}</Label>
             </g>;
           })}
           <circle cx={X(0)} cy={Y(n)} r={5} style={{ fill: C.bg, stroke: C.orange }} strokeWidth={2.5} />
-          <Grip id="n" cx={X(0)} cy={Y(n)} r={20} label={t('grip')} onNudge={(_, dy) => setN(n + dy * 0.5)} />
+          <Grip id="n" cx={X(0)} cy={Y(n)} r={20} label={t('grip')} onNudge={(_, dy) => setN(n + dy * 0.5)} axis="y"
+            value={{ now: n, min: -6, max: 8, text: `n = ${dec(n)}` }} />
         </Plane>
       </div>
       <Choice label={t('para')} value={a} onChange={k => setV([k, m, n])}

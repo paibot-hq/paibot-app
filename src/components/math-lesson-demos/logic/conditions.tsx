@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocale } from 'use-intl';
-import { demoStyles, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../../tools/ai-ds/demos/shared';
 import type { LessonDemos } from '../index';
-import { END_MAX, END_MIN, GAP, PRESETS, inside, intervalText, num, verdict, type EndKind, type Interval, type Verdict } from './conditions-math';
+import { END_MAX, END_MIN, PRESETS, cycleEnd, inside, intervalText, moveEnd, num, verdict, type EndKind, type Interval, type Verdict } from './conditions-math';
 
 // logic/conditions's demo. intervals (step 3): the truth sets P and Q of two conditions on x as bands over a number line;
 // drag an end (in halves), tap it to make it included ●, excluded ○ or none (the band runs on), and read whether
@@ -10,13 +10,6 @@ import { END_MAX, END_MIN, GAP, PRESETS, inside, intervalText, num, verdict, typ
 
 type Lang = 'ja' | 'en' | 'zh';
 const useLang = (): Lang => { const l = useLocale(); return l === 'en' || l === 'zh' ? l : 'ja'; };
-const BADGE = { ja: '動かして体感', en: 'Try it', zh: '动手试试' };
-function Card({ lang, title, children }: { lang: Lang; title: string; children: ReactNode }) {
-  return <section className={demoStyles.card} aria-label={title}>
-    <div className={demoStyles.head}><span className={demoStyles.badge}>{BADGE[lang]}</span><h3>{title}</h3></div>
-    {children}
-  </section>;
-}
 
 const T = {
   title: { ja: '真理集合の包含を数直線で見る', en: 'Inclusion of truth sets on a number line', zh: '在数轴上看真值集合的包含关系' },
@@ -50,8 +43,6 @@ const T = {
 
 type Row = 'P' | 'Q';
 type Side = 'lo' | 'hi';
-const NEXT: Record<EndKind, EndKind> = { in: 'out', out: 'inf', inf: 'in' };
-const snap = (v: number) => Math.round(v * 2) / 2;
 
 function Intervals() {
   const lang = useLang();
@@ -66,13 +57,8 @@ function Intervals() {
   const pq = inside(sets.P, sets.Q), qp = inside(sets.Q, sets.P);
   const v = verdict(sets.P, sets.Q);
 
-  // Move an end to v, kept in −5..5 and at least GAP from the band's other end.
-  const moveEnd = (row: Row, side: Side, to: number) => setSets(s => {
-    const I = s[row];
-    const at = side === 'lo' ? Math.min(Math.max(snap(to), END_MIN), I.hi.at - GAP) : Math.max(Math.min(snap(to), END_MAX), I.lo.at + GAP);
-    return { ...s, [row]: { ...I, [side]: { ...I[side], at } } };
-  });
-  const cycle = (row: Row, side: Side) => setSets(s => ({ ...s, [row]: { ...s[row], [side]: { ...s[row][side], kind: NEXT[s[row][side].kind] } } }));
+  const moveTo = (row: Row, side: Side, to: number) => setSets(s => ({ ...s, [row]: moveEnd(s[row], side, to) }));
+  const cycle = (row: Row, side: Side) => setSets(s => ({ ...s, [row]: cycleEnd(s[row], side) }));
 
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ row: Row; side: Side; id: number; x: number; moved: boolean } | null>(null);
@@ -94,7 +80,7 @@ function Intervals() {
     if (!d || d.id !== event.pointerId) return;
     if (!d.moved && Math.abs(event.clientX - d.x) < 6) return;
     d.moved = true;
-    if (sets[d.row][d.side].kind !== 'inf') moveEnd(d.row, d.side, toValue(event.clientX));
+    if (sets[d.row][d.side].kind !== 'inf') moveTo(d.row, d.side, toValue(event.clientX));
   };
   const onPointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
@@ -113,7 +99,7 @@ function Intervals() {
     const d = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 0.5 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -0.5 : 0;
     if (!d || sets[row][side].kind === 'inf') return;
     event.preventDefault();
-    moveEnd(row, side, sets[row][side].at + d);
+    moveTo(row, side, sets[row][side].at + d);
   };
 
   const band = (row: Row) => {
@@ -147,14 +133,14 @@ function Intervals() {
     </g>;
   };
 
-  const line = (name: string, r: ReturnType<typeof inside>) => `${name}${lang === 'en' ? ': ' : '：'}${r.holds ? T.holds[lang] : T.fails(lang, num(r.x))}`;
+  const line = (name: string, r: ReturnType<typeof inside>) => `${name}${lang === 'ja' ? '：' : ': '}${r.holds ? T.holds[lang] : T.fails(lang, num(r.x))}`;
   const setText = (row: Row) => `${row} = ${intervalText(sets[row]) ?? T.all[lang]}`;
 
   return (
-    <Card lang={lang} title={T.title[lang]}>
+    <DemoCard title={T.title[lang]}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${setText('P')}; ${setText('Q')}`}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; }}>
+        <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="group" aria-label={`${setText('P')}; ${setText('Q')}`}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
           <line x1={left - 6} x2={w - right + 6} y1={lineY} y2={lineY} className={f.sText} strokeWidth={1.5} />
           {Array.from({ length: 13 }, (_, i) => i - 6).map(t => <g key={t}>
             <line x1={X(t)} x2={X(t)} y1={lineY - 4} y2={lineY + 4} className={f.sMuted} />
@@ -178,7 +164,7 @@ function Intervals() {
           onClick={() => setSets({ P: PRESETS[k].P, Q: PRESETS[k].Q })}>{T.presets[k][lang]}</button>)}
       </div>
       <p className={f.readout}>{T.how[lang]}</p>
-    </Card>
+    </DemoCard>
   );
 }
 
