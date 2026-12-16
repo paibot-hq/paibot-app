@@ -1,0 +1,57 @@
+/* The lessons' own demos (demos/shared.tsx, ../lesson-demos/): the sample pages' figure and control styles, in the site's
+   colours. Strokes and fills by role (s* stroke only, f* fill only), text by role (t*). */
+.svgWrap { width: 100%; }
+.svgWrap svg { display: block; margin: 0 auto; max-width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sText { stroke: var(--text); fill: none; }
+.sMuted { stroke: var(--muted); fill: none; }
+.sLine { stroke: var(--line); fill: none; }
+.sAccent { stroke: var(--accent); fill: none; }
+.sOk { stroke: var(--success); fill: none; }
+.sError { stroke: var(--error); fill: none; }
+.fText { fill: var(--text); stroke: none; }
+.fMuted { fill: var(--muted); stroke: none; }
+.fAccent { fill: var(--accent); stroke: none; }
+.fOk { fill: var(--success); stroke: none; }
+.fSoft { fill: var(--accent); fill-opacity: .12; stroke: none; }
+.dash { stroke-dasharray: 4 4; }
+.tText { fill: var(--text); font-size: 13px; font-family: inherit; }
+.tMuted { fill: var(--muted); font-size: 12px; font-family: inherit; }
+.tAccent { fill: var(--accent); font-size: 13px; font-family: inherit; font-weight: 700; }
+.tOk { fill: var(--success); font-size: 13px; font-family: inherit; font-weight: 700; }
+.tError { fill: var(--error); font-size: 13px; font-family: inherit; font-weight: 700; }
+/* A grip on the figure: only it stops the page from scrolling under the finger. */
+.grip { cursor: grab; touch-action: none; }
+
+.status { margin: 0; min-height: 1.6em; font-weight: 700; font-size: .95rem; line-height: 1.6; }
+.status[data-tone='ok'] { color: var(--success); }
+.status[data-tone='warn'] { color: var(--error); }
+.readout { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.readout b { color: var(--text); font-weight: 600; }
+.big { display: block; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+.line { display: block; }
+.warnLine { display: block; color: var(--error); }
+/* A figure scrubbed sideways (the page still scrolls vertically over it). */
+.scrub { cursor: ew-resize; touch-action: pan-y; }
+.slider { display: grid; gap: .2rem; font-size: .9rem; color: var(--muted); }
+.slider b { color: var(--text); font-variant-numeric: tabular-nums; }
+.slider input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+
+.row { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* One line on a phone: what does not fit scrolls sideways. */
+.strip { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.strip .button { flex: 0 0 auto; white-space: nowrap; }
+.button { min-height: 44px; min-width: 44px; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+  color: var(--text); font: inherit; font-size: .95rem; cursor: pointer; }
+.button:hover, .button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: .45; cursor: default; }
+.button:focus-visible, .stepper input:focus-visible, .more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.stepper { display: flex; align-items: center; gap: .35rem; }
+.stepper label { flex: 0 0 auto; font-size: .9rem; }
+.stepper output { display: inline-block; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.stepper input[type='range'] { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
+.stepper .button { flex: 0 0 44px; padding: 0; font-size: 1.2rem; line-height: 1; }
+
+.more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: .92rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: .9rem; }
+@media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
