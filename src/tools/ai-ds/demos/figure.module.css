@@ -43,14 +43,15 @@
 .button { min-height: 44px; min-width: 44px; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
   color: var(--text); font: inherit; font-size: .95rem; cursor: pointer; }
 .button:hover, .button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); }
 .button:disabled { opacity: .45; cursor: default; }
 .button:focus-visible, .stepper input:focus-visible, .more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.stepper { display: flex; align-items: center; gap: .35rem; }
-.stepper label { flex: 0 0 auto; font-size: .9rem; }
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; column-gap: .35rem; }
+.stepper label { grid-column: 1 / -1; font-size: .9rem; overflow-wrap: anywhere; }
 .stepper output { display: inline-block; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
-.stepper input[type='range'] { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
-.stepper .button { flex: 0 0 44px; padding: 0; font-size: 1.2rem; line-height: 1; }
+.stepper input[type='range'] { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
+.stepper .button { width: 44px; flex-shrink: 0; padding: 0; font-size: 1.2rem; line-height: 1; }
 
 .more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: .92rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: .9rem; }

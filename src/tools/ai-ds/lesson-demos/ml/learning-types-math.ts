@@ -46,3 +46,29 @@ export function place(placement: Placement, card: number, box: Kind): Placement 
   next[card] = box;
   return next;
 }
+
+// A seeded uniform generator in [0, 1) (mulberry32): the same order on the server and in the browser.
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// The order the unsorted cards are shown in for round `round` (0 first, +1 for each "やり直す"): CARDS is listed box by box,
+// which would give the answers away, so the cards are shuffled (Fisher-Yates, seeded) and a shuffle that puts two cards of
+// the same kind side by side is skipped.
+export function cardOrder(round: number): number[] {
+  for (let seed = 1 + Math.max(0, Math.floor(round)) * 101; ; seed++) {
+    const random = mulberry32(seed), order = CARDS.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    if (order.every((c, k) => k === 0 || CARDS[c].kind !== CARDS[order[k - 1]].kind)) return order;
+  }
+}

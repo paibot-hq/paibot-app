@@ -1,12 +1,12 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { LABELS, T_FIRST, T_LAST, T_START, allSplits, bestThresholds, fractionValue, roundFraction, split, type Node } from './trees-ensembles-math';
+import { LABELS, T_FIRST, T_LAST, T_START, allSplits, bestThresholds, fractionValue, fractionText, split, type Node } from './trees-ensembles-math';
 
 // ml/trees-ensembles's demo. split-picker (step 2): twelve labelled points on a line and a threshold between two of them; the
 // two children's counts and Gini impurities, their weighted mean and the decrease ΔG, with ΔG for every threshold as bars.
 
-const r3 = roundFraction;
+const r3 = fractionText; // 3 decimals, or exact with 4 (0.4375, 0.0625)
 const clampT = (t: number) => Math.min(T_LAST, Math.max(T_FIRST, Math.round(t - 0.5) + 0.5));
 
 function counts(name: string, n: Node) {

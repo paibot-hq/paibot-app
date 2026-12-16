@@ -19,7 +19,7 @@ export function learningVerdicts(c: LearningChoice): Verdict[] {
   const out: Verdict[] = [];
   if (c.mimic) {
     out.push({ rule: 'mixed', tone: 'warn', text: '第30条の4は使えない（享受の目的が併存）',
-      ground: '文化庁の考え方：特定の作家の作品だけで追加学習し、その創作的表現をそのまま出力させる狙いがある場合は、享受の目的が併存するとされる。' });
+      ground: '文化庁の考え方：特定のクリエイターの作品だけで追加学習し、その創作的表現をそのまま出力させる狙いがある場合は、享受の目的が併存するとされる。' });
   }
   if (c.database) {
     out.push({ rule: 'harm', tone: 'warn', text: '第30条の4の対象外（著作権者の利益を不当に害する）',

@@ -42,3 +42,17 @@ test('contour-steps: the minimum, the edge, no NaN', () => {
   const r = run([START], 0, 5, 200);
   assert.ok(loss(r.path.at(-1)) < 0.001, 'η = 0.25 gets within L < 0.001');
 });
+
+test('contour-steps: with η = 0.55 the point leaves the figure before it is judged diverged', async () => {
+  const { RANGE, START, run } = await import('./lesson-demos/linalg/gradients-math.ts');
+  const one = run([START], 0, 11, 1);
+  assert.equal(one.diverged, false);
+  const w = one.path.at(-1);
+  assert.ok(w[1] < RANGE.w2[0], 'w₂ below the figure');
+  assert.equal(w[1].toFixed(2), '-5.80');
+  // below η = 0.5 a point started anywhere in the figure stays in it
+  for (const k of [1, 5, 9]) for (const from of [[-2, -5], [8, 4], [-2, 4], [8, -5]]) {
+    const r = run([from], 0, k, 30);
+    assert.ok(r.path.every(([a, b]) => a >= RANGE.w1[0] && a <= RANGE.w1[1] && b >= RANGE.w2[0] - 1e-9 && b <= RANGE.w2[1]), `k ${k} from ${from}`);
+  }
+});

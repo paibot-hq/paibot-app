@@ -68,7 +68,7 @@ function MeanCells({ grid, mean, t, cell, label }: { grid: Grid; mean: number; t
   </svg>;
 }
 
-function Stage({ title, children, text }: { title: string; children: ReactNode; text?: ReactNode }) {
+function Stage({ title, children, text }: { title: ReactNode; children: ReactNode; text?: ReactNode }) {
   return <div style={{ borderTop: '1px solid var(--line)', paddingTop: 8, display: 'grid', gap: 6 }}>
     <b style={{ fontSize: '.95rem' }}>{title}</b>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>{children}</div>
@@ -127,8 +127,8 @@ function GradCamGrid() {
             <Cells grid={map} cell={40} digits={0} shade={featureShade} label={`特徴マップ A${SUP[k]}`} />
           </div>)}
         </Stage>
-        <Stage title="① 勾配の空間平均 α_k"
-          text={<>{GRADS[cls].label}のスコアをチャネル k の特徴マップで微分した勾配（9マス）を平均して、1つの数 α_k にします。</>}>
+        <Stage title={<>① 勾配の空間平均 α<sub>k</sub></>}
+          text={<>{GRADS[cls].label}のスコアをチャネル k の特徴マップで微分した勾配（9マス）を平均して、1つの数 α<sub>k</sub> にします。</>}>
           {grads.map((g, k) => <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <MeanCells grid={g} mean={cam.alphas[k]} t={reducedMotion ? 0 : t} cell={34} label={`チャネル${k + 1}の勾配のマップ`} />
             <span className={f.readout} style={{ whiteSpace: 'nowrap' }}>→ <b>α{SUB[k]} = {trim(cam.alphas[k], 2)}</b></span>
@@ -191,20 +191,18 @@ function IgSaturation() {
   if (x10 === 0) notes.push('x = 0：入力がベースラインと同じなので帰属は 0 です。');
   else if (x10 < 10) notes.push(`x < 1 では入力での勾配も 1 で、IG と勾配×入力がどちらも ${trim(x)} で一致します。`);
   else notes.push(`入力での勾配は 0（出力が頭打ち）ですが、F は 0 から ${trim(F(x))} に変わっています。IG はこの変化を拾います。`);
-  if (m === 1) notes.push('m = 1：経路上の点が x だけなので、勾配×入力と同じです。');
 
   return (
     <DemoCard title="入力 x と分割数 m を動かして、勾配と IG を比べる">
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>入力での勾配</b> ∂F/∂x = {ig.gradient}（勾配×入力 = {ig.gradient} × {x.toFixed(1)} = {trim(ig.gradTimesInput)}）</span>
-        <span className={f.line}><b>IG の近似</b> (x − x′) × (1/m) Σ 勾配</span>
-        <span className={f.big}>= {x.toFixed(1)} × {ig.points.reduce((s, q) => s + q.grad, 0)}/{m} = {trim(ig.approx)}</span>
-        <span className={f.line}><b>正確な値</b> F(x) − F(0) = min(x, 1) = {trim(ig.exact)}　<b>差</b> = {trim(ig.diff)}</span>
-        <span className={f.line} style={{ fontSize: '.8rem' }}>|差| ≤ (x − x′)/m = {trim(ig.bound)}　（m を増やすと、上下しながら正確な値に近づきます）</span>
+        <span className={f.big}>入力での勾配 ∂F/∂x = {ig.gradient}</span>
+        <span className={f.line}>（勾配×入力 = {ig.gradient} × {x.toFixed(1)} = {trim(ig.gradTimesInput)}）</span>
+        <span className={f.big}>IG = F(x) − F(0) = {trim(ig.exact)}</span>
+        <span className={f.line}>（入力が x′ = 0 から x に変わって、出力 F が変わった分）</span>
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
-          aria-label={`F(x) = 1 − ReLU(1 − x) のグラフと、経路上の ${m} 個の点の勾配の棒`}>
+          aria-label={`F(x) = 1 − ReLU(1 − x) のグラフと、0 から x までの直線上の ${m} 個の点の勾配の棒`}>
           {[0, 0.5, 1].map(v => <g key={v}>
             <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={f.sLine} />
             <text x={g.l - 6} y={Y(v) + 4} textAnchor="end" className={f.tMuted}>{v}</text>
@@ -219,7 +217,7 @@ function IgSaturation() {
           <line x1={X(x)} x2={X(x)} y1={Y(1.15)} y2={S(0)} className={`${f.sError} ${f.dash}`} strokeWidth={1.2} />
           <circle cx={X(x)} cy={Y(F(x))} r={7} className={f.fAccent} />
           <text x={clamp(X(x) + (x > 2.4 ? -8 : 8), 0, w)} y={Y(1.15) + 4} textAnchor={x > 2.4 ? 'end' : 'start'} className={f.tAccent}>x = {x.toFixed(1)}</text>
-          <text x={g.l} y={stripTop - 8} className={f.tText}>経路上の各点の勾配（1 か 0）</text>
+          <text x={g.l} y={stripTop - 8} className={f.tText}>直線上の各点の勾配（1 か 0）</text>
           <line x1={g.l} x2={w - g.r} y1={S(0)} y2={S(0)} className={f.sMuted} />
           <line x1={g.l} x2={w - g.r} y1={S(1)} y2={S(1)} className={`${f.sLine} ${f.dash}`} />
           <text x={g.l - 6} y={S(1) + 4} textAnchor="end" className={f.tMuted}>1</text>
@@ -233,8 +231,18 @@ function IgSaturation() {
       <p className={f.readout}>{notes.map(note => <span key={note} className={f.line}>{note}</span>)}</p>
       <DemoStepper label="入力 x" valueText={x.toFixed(1)} min={0} max={X_MAX} step={0.1} value={x}
         onChange={v => setX10(clamp(Math.round(v * 10), 0, 30))} />
-      <DemoStepper label="分割数 m" valueText={String(m)} min={1} max={50} step={1} value={m}
-        onChange={v => setM(clamp(Math.round(v), 1, 50))} />
+      <details className={f.more}>
+        <summary>m 個の点で近似する</summary>
+        <p className={f.readout}>
+          <span className={f.line}>IG は、x′ = 0 から x までの直線上の勾配を平均して (x − x′) を掛けたものです。直線上の m 個の点で近似すると：</span>
+          <span className={f.line}><b>IG の近似</b> (x − x′) × (1/m) Σ 勾配 = {x.toFixed(1)} × {ig.points.reduce((s, q) => s + q.grad, 0)}/{m} = <b>{trim(ig.approx)}</b></span>
+          <span className={f.line}><b>正確な値</b> F(x) − F(0) = min(x, 1) = {trim(ig.exact)}　<b>差</b> = {trim(ig.diff)}</span>
+          {m === 1 && <span className={f.line}>m = 1：直線上の点が x だけなので、勾配×入力と同じです。</span>}
+          <span className={f.line} style={{ fontSize: '.8rem' }}>|差| ≤ (x − x′)/m = {trim(ig.bound)}　（m を増やすと、上下しながら正確な値に近づきます）</span>
+        </p>
+        <DemoStepper label="分割数 m" valueText={String(m)} min={1} max={50} step={1} value={m}
+          onChange={v => setM(clamp(Math.round(v), 1, 50))} />
+      </details>
     </DemoCard>
   );
 }

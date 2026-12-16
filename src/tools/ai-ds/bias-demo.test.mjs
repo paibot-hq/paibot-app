@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BIAS_KINDS, BIAS_SCENES, binomial, rng, shuffled, survey } from './lesson-demos/data/bias-math.ts';
+import { BIAS_FIRST_ORDER, BIAS_KINDS, BIAS_SCENES, binomial, rng, shuffled, survey } from './lesson-demos/data/bias-math.ts';
 
 test('survey-sim: the bias stays however many answer', () => {
   const first = survey(80, 1000, false, 1);
@@ -38,4 +38,8 @@ test('bias-sort: eight scenes, one of each kind', () => {
   assert.equal(BIAS_SCENES.length, 8);
   assert.deepEqual([...BIAS_SCENES.map(s => s.answer)].sort(), [...BIAS_KINDS].sort());
   assert.deepEqual([...shuffled(8, rng(4))].sort(), [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...BIAS_FIRST_ORDER].sort((x, y) => x - y), [...Array(8).keys()], 'the first round shows each scene once');
+  const answers = BIAS_FIRST_ORDER.map(i => BIAS_KINDS.indexOf(BIAS_SCENES[i].answer));
+  assert.ok(answers.every((a, k) => k === 0 || a !== answers[k - 1] + 1), 'never the button right after the last answer');
+  assert.ok(answers.some((a, k) => a !== k), 'not the buttons\' order');
 });

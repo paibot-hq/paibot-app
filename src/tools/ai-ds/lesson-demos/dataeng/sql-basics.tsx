@@ -7,7 +7,8 @@ import {
 } from './sql-basics-math';
 
 // dataeng/sql-basics' demos. query-builder (step 0): choose the table, the columns, up to three WHERE conditions, ORDER BY
-// and LIMIT; the SQL and its result change together, and the rows WHERE leaves out stay in grey with the reason.
+// and LIMIT; the SQL and its result change together, and the rows WHERE leaves out stay in grey with the reason. The controls
+// come before the SQL and the result, so that the result growing or shrinking never moves the control in hand.
 // query-builder-andor (step 2): the same, opened on "AND と OR の順番", the parentheses switch at hand.
 
 const preset = (key: string) => PRESETS.find(p => p.key === key)!.query;
@@ -79,42 +80,6 @@ function QueryBuilder({ start }: { start: 'start' | 'andor' }) {
         </div>
       </details>
 
-      <pre style={sqlBox} aria-label="組み立てた SQL">{sqlText(q)}</pre>
-
-      {q.conds.length >= 2 && q.join === 'OR' && (
-        <label style={{ ...check, fontWeight: 700 }}>
-          <input type="checkbox" checked={q.paren} onChange={e => set({ paren: e.target.checked })} style={{ width: 22, height: 22 }} />
-          条件1 OR 条件2 を括弧でまとめる
-        </label>
-      )}
-      {onAndOr && <p className={f.readout}>{parenOn
-        ? '(category = \'野菜\' OR category = \'果物\') AND price >= 500：「野菜か果物」のうち 500円以上だけが残ります。'
-        : 'AND が先に結びつくので、category = \'野菜\' OR (category = \'果物\' AND price >= 500) と読まれます。野菜は価格に関係なく残ります。'}</p>}
-
-      <p className={f.status} data-tone={kept === 0 ? 'warn' : undefined} aria-live="polite">{status}</p>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '.9rem', fontVariantNumeric: 'tabular-nums' }}>
-          <thead><tr>{cols.map(c => <th key={c} style={th}>{c}</th>)}</tr></thead>
-          <tbody>
-            {res.shown.map(r => {
-              const out = r.status !== 'in';
-              return [
-                <tr key={r.index} style={out ? { color: 'var(--muted)', opacity: .55 } : undefined}>
-                  {cols.map(c => <td key={c} style={{ ...td, borderBottom: out ? 'none' : td.borderBottom, fontStyle: r.row[c] === null ? 'italic' : undefined }}>{show(r.row[c])}</td>)}
-                </tr>,
-                out && <tr key={`${r.index}-why`} style={{ color: 'var(--muted)' }}>
-                  <td colSpan={cols.length} style={{ ...td, paddingTop: 0, fontSize: '.8rem' }}>外れた理由：{reasonText(r)}</td>
-                </tr>,
-              ];
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className={f.readout}>
-        {q.orderBy ? (res.ties ? `${q.orderBy.col} が同じ値の行どうしの順番は保証されません。` : '') : '順番は保証されません（ここでは表の順に表示）。'}
-        {q.orderBy && q.table === 'staff' && q.orderBy.col === 'branch' && res.result.some(r => r.row.branch === null) && 'NULL が先頭と末尾のどちらに来るかは製品によって異なります（ここでは先頭）。'}
-      </p>
-
       <div style={{ display: 'grid', gap: '.4rem' }}>
         <div className={f.readout}><b>SELECT</b> する列</div>
         <div className={f.row}>
@@ -167,6 +132,41 @@ function QueryBuilder({ start }: { start: 'start' | 'andor' }) {
           </select>
         </div>
       </div>
+      {q.conds.length >= 2 && q.join === 'OR' && (
+        <label style={{ ...check, fontWeight: 700 }}>
+          <input type="checkbox" checked={q.paren} onChange={e => set({ paren: e.target.checked })} style={{ width: 22, height: 22 }} />
+          条件1 OR 条件2 を括弧でまとめる
+        </label>
+      )}
+      <pre style={sqlBox} aria-label="組み立てた SQL">{sqlText(q)}</pre>
+
+      {onAndOr && <p className={f.readout}>{parenOn
+        ? '(category = \'野菜\' OR category = \'果物\') AND price >= 500：「野菜か果物」のうち 500円以上だけが残ります。'
+        : 'AND が先に結びつくので、category = \'野菜\' OR (category = \'果物\' AND price >= 500) と読まれます。野菜は価格に関係なく残ります。'}</p>}
+
+      <p className={f.status} data-tone={kept === 0 ? 'warn' : undefined} aria-live="polite">{status}</p>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '.9rem', fontVariantNumeric: 'tabular-nums' }}>
+          <thead><tr>{cols.map(c => <th key={c} style={th}>{c}</th>)}</tr></thead>
+          <tbody>
+            {res.shown.map(r => {
+              const out = r.status !== 'in';
+              return [
+                <tr key={r.index} style={out ? { color: 'var(--muted)', opacity: .55 } : undefined}>
+                  {cols.map(c => <td key={c} style={{ ...td, borderBottom: out ? 'none' : td.borderBottom, fontStyle: r.row[c] === null ? 'italic' : undefined }}>{show(r.row[c])}</td>)}
+                </tr>,
+                out && <tr key={`${r.index}-why`} style={{ color: 'var(--muted)' }}>
+                  <td colSpan={cols.length} style={{ ...td, paddingTop: 0, fontSize: '.8rem' }}>外れた理由：{reasonText(r)}</td>
+                </tr>,
+              ];
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className={f.readout}>
+        {q.orderBy ? (res.ties ? `${q.orderBy.col} が同じ値の行どうしの順番は保証されません。` : '') : '順番は保証されません（ここでは表の順に表示）。'}
+        {q.orderBy && q.table === 'staff' && q.orderBy.col === 'branch' && res.result.some(r => r.row.branch === null) && 'NULL が先頭と末尾のどちらに来るかは製品によって異なります（ここでは先頭）。'}
+      </p>
     </DemoCard>
   );
 }

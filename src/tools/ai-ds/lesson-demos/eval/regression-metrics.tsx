@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { ERR_MAX, ERR_MIN, clampErr, metrics } from './regression-metrics-math';
+import { ERR_MAX, ERR_MIN, clampErr, fifthByButton, metrics } from './regression-metrics-math';
 
 // eval/regression-metrics's demos. residuals (step 4): five errors (actual − predicted), each changed by its −1 / +1
 // buttons; each one's absolute error as a bar and its squared error as a square, at one scale, so that one big miss makes
@@ -75,7 +75,7 @@ function Residuals() {
         </div>)}
       </div>
       <DemoStepper label="5件目の誤差" valueText={signed(errors[4])} min={0} max={10} step={1} value={Math.max(0, errors[4])}
-        onChange={x => set(4, x)} />
+        onChange={(x, from) => set(4, from === 'button' ? fifthByButton(errors[4], x) : x)} />
       <div className={f.svgWrap}>
         <svg width={w} height={sh} viewBox={`0 0 ${w} ${sh}`} role="img" aria-label="各件の絶対誤差の棒と二乗誤差の正方形（同じ縮尺）">
           {errors.map((e, i) => {

@@ -42,11 +42,25 @@ export function rates(g: Group): Rates {
   };
 }
 
+// Each rate as the counts it is made of, [numerator, denominator], so that the screen can show "0.03（2/60）".
+export type Fraction = [number, number];
+export function rateFractions(g: Group): { pass: Fraction; tpr: Fraction; fpr: Fraction } {
+  return { pass: [g.p, g.n], tpr: [g.tp, g.q], fpr: [g.p - g.tp, g.n - g.q] };
+}
+
 // B's rate over A's (null when either is undefined or A's is 0).
 export const ratio = (a: number | null, b: number | null) => (a === null || b === null || a === 0 ? null : b / a);
 
 // How close a ratio is to 1, from 0 (one of the rates is 0) to 1: min(r, 1/r).
 export const closeness = (r: number) => (r <= 0 ? 0 : Math.min(r, 1 / r));
+
+// The ratio as shown (two decimals, the same rounding as fmt), and the words for it: decided from the shown value, so
+// that the same "0.80" always gets the same words (0.9 and 0.8 are the borders, both included).
+export const shownRatio = (r: number) => Number(r.toFixed(2));
+export const ratioWords = (r: number) => {
+  const c = closeness(shownRatio(r));
+  return c >= 0.9 ? 'ほぼ1（そろっている）' : c >= 0.8 ? '1からやや離れている' : '1から大きく離れている';
+};
 
 export const START: { a: Group; b: Group } = { a: { n: 100, q: 40, p: 30, tp: 24 }, b: { n: 100, q: 40, p: 15, tp: 12 } };
 export const PARITY_PRESETS: readonly { label: string; a: Group; b: Group }[] = [
@@ -72,5 +86,8 @@ export const SCENES: readonly { id: string; text: string; answer: string }[] = [
   { id: 's4', text: 'ある人のデータを入力して、確信度の高さから、その人が学習データに含まれていたかを推定する', answer: 'membership' },
   { id: 's5', text: '出力から学習データの特徴を推定する', answer: 'inversion' },
 ];
+// The order the attack names are shown in, apart from ATTACKS (whose order the summary table keeps), so that the name
+// beside each scene is not its answer.
+export const ATTACK_ORDER: readonly string[] = ['extraction', 'inversion', 'membership', 'poisoning', 'adversarial'];
 export const attackById = (id: string) => ATTACKS.find(a => a.id === id)!;
 export const isMatch = (scene: string, attack: string) => SCENES.find(s => s.id === scene)?.answer === attack;

@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  ACC_ALARM, C_RANGE, MU_RANGE, PRESETS, UPPER, accuracyAlarm, accuracyPct, density, inputAlarm, shiftedDown,
+  ACC_ALARM, C_RANGE, MU_RANGE, PRESETS, UPPER, accuracyAlarm, accuracyPct, density, inputShift, noDropNote,
 } from './operations-math';
 
 // practice/operations' drift-monitor demo (step 3): the input's distribution at training (grey, dashed) and now (blue), the
-// range where the answer is 1 (c < x < 3) and the model's boundary x = 0. Shifting mu sets off the input alarm at once;
-// moving c changes only the answers, so it shows only once the answers arrive and the accuracy is measured.
+// range where the answer is 1 (c < x < 3) and the model's boundary x = 0. Shifting mu sets off the input alarm (framed and marked ⚠)
+// at once; moving c changes only the answers, so it shows only once the answers arrive and the accuracy is measured.
 
 const X_MIN = -5, X_MAX = 5.5, Y_MAX = 0.44;
 
@@ -26,7 +26,7 @@ function DriftMonitor() {
     return d;
   };
   const acc = accuracyPct(mu, c);
-  const inAlarm = inputAlarm(mu), accAlarm = labels && accuracyAlarm(mu, c);
+  const shift = inputShift(mu), accAlarm = labels && accuracyAlarm(mu, c);
   const preset = PRESETS.find(p => p.mu === mu && p.c === c);
 
   return (
@@ -57,11 +57,15 @@ function DriftMonitor() {
       </p>
 
       <div aria-live="polite" style={{ display: 'grid', gap: '.2rem' }}>
-        <p className={f.status}>{inAlarm ? `入力の警告：入力の分布が学習時からずれています（平均 ${fmt(mu, 1)}）` : '入力の分布：学習時と同じ範囲です（警告なし）'}</p>
+        {shift === 'alarm'
+          ? <p className={f.status} data-tone="warn" style={{ border: '2px solid var(--error)', borderRadius: 8, padding: '.3rem .5rem' }}>
+            ⚠ 入力の警告：入力の分布が学習時からずれています（平均 {fmt(mu, 1)}）
+          </p>
+          : <p className={f.status}>{shift === 'small' ? `入力の分布：学習時とのずれは小さいです（平均 ${fmt(mu, 1)}、警告なし）` : '入力の分布：学習時と同じです（警告なし）'}</p>}
         <p className={f.status} data-tone={accAlarm ? 'warn' : undefined}>
           {!labels ? '精度：正解はまだ届いていません' : `精度 ${acc.toFixed(1)}%${accAlarm ? `（精度の警告：${ACC_ALARM}% 未満）` : ''}`}
         </p>
-        {shiftedDown(mu) && <p className={f.readout}>入力が変わっても、いつも精度が落ちるとは限りません。ただし学習時に少なかった範囲では保証がありません。</p>}
+        {noDropNote(mu, c) && <p className={f.readout}>入力が変わっても、いつも精度が落ちるとは限りません。ただし学習時に少なかった範囲では保証がありません。</p>}
       </div>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', minHeight: 44, fontSize: '.92rem' }}>
         <input type="checkbox" checked={labels} onChange={e => setLabels(e.target.checked)} style={{ width: 22, height: 22 }} />

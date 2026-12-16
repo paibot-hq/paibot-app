@@ -4,7 +4,8 @@ import type { LessonDemos } from '../index';
 import { CLOCK_PRESETS, FEATURES, angleDiff, circleDistance, clockPoint, leakScore, rawDiff } from './features-math';
 
 // data/features' demos. clock-encoding (step 2): two hours on a 24-hour clock (0 at the top, clockwise) and on the number line
-// 0-23, with the raw difference, the angle and the distance between the (sin, cos) points. leak-check (step 3): seven
+// 0-23 (A a filled dot labelled above the line, B a hollow ring labelled below it, so that neighbouring hours stay readable),
+// with the raw difference, the angle and the distance between the (sin, cos) points. leak-check (step 3): seven
 // candidate features of a churn model switched on and off, with the validation and production accuracies (made up).
 
 function ClockEncoding() {
@@ -13,7 +14,7 @@ function ClockEncoding() {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const w = Math.max(260, width);
   const size = Math.min(w, 300), R = size / 2 - 34, cx = w / 2, cy = size / 2;
-  const lineY = size + 34, padX = 18;
+  const lineY = size + 34, padX = 18, bottom = lineY + 58;
   const LX = (h: number) => padX + (h / 23) * (w - 2 * padX);
   const P = (h: number) => { const [s, c] = clockPoint(h); return [cx + R * s, cy - R * c] as const; };
   const [ax, ay] = P(a), [bx, by] = P(b);
@@ -30,7 +31,7 @@ function ClockEncoding() {
   return (
     <DemoCard title="2つの時刻を選んで、円の上と数直線の上の離れ方を比べる">
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={lineY + 40} viewBox={`0 0 ${w} ${lineY + 40}`} role="img" aria-label="24時間の時計の円と、0から23の数直線に置いた2つの時刻">
+        <svg width={w} height={bottom} viewBox={`0 0 ${w} ${bottom}`} role="img" aria-label="24時間の時計の円と、0から23の数直線に置いた2つの時刻">
           <circle cx={cx} cy={cy} r={R} className={f.sMuted} strokeWidth={1.2} />
           {Array.from({ length: 24 }, (_, h) => {
             const [s, c] = clockPoint(h), major = h % 6 === 0;
@@ -42,17 +43,17 @@ function ClockEncoding() {
           {!same && <path d={arc} className={f.sAccent} strokeWidth={4} strokeOpacity={0.45} />}
           {!same && <line x1={ax} y1={ay} x2={bx} y2={by} className={f.sAccent} strokeWidth={2} />}
           <circle cx={ax} cy={ay} r={7} className={f.fAccent} />
-          <circle cx={bx} cy={by} r={same ? 4 : 7} className={f.fText} />
+          <circle cx={bx} cy={by} r={same ? 4 : 6} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
           {label(a, ax, ay, 'A')}
           {!same && <text x={bx + clockPoint(b)[0] * 16} y={by - clockPoint(b)[1] * 16 + 4} textAnchor="middle" className={f.tText}>B</text>}
           <line x1={padX} x2={w - padX} y1={lineY} y2={lineY} className={f.sMuted} />
           {Array.from({ length: 24 }, (_, h) => <line key={`t${h}`} x1={LX(h)} x2={LX(h)} y1={lineY - (h % 6 === 0 ? 6 : 3)} y2={lineY + (h % 6 === 0 ? 6 : 3)} className={f.sMuted} />)}
-          {[0, 6, 12, 18, 23].map(h => <text key={`n${h}`} x={LX(h)} y={lineY + 22} textAnchor="middle" className={f.tMuted}>{h}</text>)}
+          {[0, 6, 12, 18, 23].map(h => <text key={`n${h}`} x={LX(h)} y={lineY + 44} textAnchor="middle" className={f.tMuted}>{h}</text>)}
           {!same && <line x1={LX(a)} x2={LX(b)} y1={lineY} y2={lineY} className={f.sAccent} strokeWidth={4} strokeOpacity={0.45} />}
           <circle cx={LX(a)} cy={lineY} r={7} className={f.fAccent} />
-          <circle cx={LX(b)} cy={lineY} r={same ? 4 : 7} className={f.fText} />
+          <circle cx={LX(b)} cy={lineY} r={same ? 4 : 6} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
           <text x={LX(a)} y={lineY - 12} textAnchor="middle" className={f.tAccent}>A</text>
-          {!same && <text x={LX(b)} y={lineY - 12} textAnchor="middle" className={f.tText}>B</text>}
+          {!same && <text x={LX(b)} y={lineY + 24} textAnchor="middle" className={f.tText}>B</text>}
         </svg>
       </div>
       <p className={f.status} data-tone={same ? 'ok' : undefined} aria-live="polite">
@@ -62,7 +63,7 @@ function ClockEncoding() {
         <div>数のままの差 |A−B|：<b>{rawDiff(a, b)}</b></div>
         <div>角度の差（円の上で短い側）：<b>{angleDiff(a, b)}°</b></div>
         <div>sin・cos の2列での距離 2|sin(π(A−B)/24)|：<b>{fmt(circleDistance(a, b), 3)}</b></div>
-        <div>A = (sin, cos) = ({fmt(sa)}, {fmt(ca)})　B = ({fmt(sb)}, {fmt(cb)})</div>
+        <div>A（塗りの点）= (sin, cos) = ({fmt(sa)}, {fmt(ca)})　B（白抜きの輪）= ({fmt(sb)}, {fmt(cb)})</div>
       </div>
       <div className={f.row}>
         {CLOCK_PRESETS.map(p => <button key={p.label} type="button" className={f.button} aria-pressed={a === p.a && b === p.b}

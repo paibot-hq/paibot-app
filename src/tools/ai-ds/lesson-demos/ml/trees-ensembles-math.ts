@@ -58,3 +58,10 @@ export function bestThresholds(labels: readonly string[] = LABELS) {
 }
 
 export const fractionValue = value;
+
+// A fraction as shown: exact with 4 decimals when it ends there (0.4375, 0.0625), else rounded to 3 (half up). With 3 alone
+// 0.500 − 0.438 = 0.063 would not add up as shown.
+export function fractionText(q: Fraction) {
+  if (q.den > 0 && q.num > 0 && (q.num * 10000) % q.den === 0 && (q.num * 1000) % q.den !== 0) return roundFraction(q, 4);
+  return roundFraction(q, 3);
+}

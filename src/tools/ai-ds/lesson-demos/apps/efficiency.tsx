@@ -31,7 +31,8 @@ function DistillTemperature() {
   const notes: string[] = [];
   if (same) notes.push(`3つのロジットが同じなので、どの温度でも 1/3 ずつです。エントロピーは最大の ln 3 ≈ ${fmt(LN3, 3)} です。`);
   else {
-    if (q[1] > q[2] + 1e-9) notes.push(`猫 ${q[1].toFixed(3)} ＞ 車 ${q[2].toFixed(3)}：「猫は車より犬に似ている」という、正解ラベル（犬 = 1、ほか 0）にはない情報です。`);
+    if (q[0] < Math.max(...q) - 1e-9) notes.push('いまは教師の1位が犬ではありません。正解ラベル（犬）と比べるには、犬のロジットを最大にしてください。');
+    else if (q[1] > q[2] + 1e-9) notes.push(`猫 ${q[1].toFixed(3)} ＞ 車 ${q[2].toFixed(3)}：「猫は車より犬に似ている」という、正解ラベル（犬 = 1、ほか 0）にはない情報です。`);
     else if (q[2] > q[1] + 1e-9) notes.push(`いまのロジットでは車 ${q[2].toFixed(3)} の方が猫 ${q[1].toFixed(3)} より高く、教師は「車の方が犬に似ている」と見ています。`);
     if (spread < 0.1) notes.push(`T = ${half(T)} では、どの確率も 1/3 に近づき、クラスの違いの情報が薄れています。`);
     else if (T === 1) notes.push('T を上げると、正解以外のクラスにも確率が配られます。');

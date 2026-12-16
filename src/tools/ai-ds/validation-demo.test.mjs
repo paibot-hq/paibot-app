@@ -25,3 +25,15 @@ test('test-peek: the best of 50 is about 0.86 on 200 cases and 0.82 on 2000; a r
   assert.ok(Number.isNaN(mean([])));
   assert.equal(bestOf([0.7, 0.9, 0.9], 3).index, 1, 'the first of equal ones');
 });
+
+test('test-peek: the best score and its gap are shown to 3 decimals, the gap as a size with its direction', async () => {
+  const { scoreGap } = await import('./lesson-demos/eval/validation-math.ts');
+  assert.deepEqual(scoreGap(0.795), { shown: 0.795, gap: 0.005, dir: 'lower' }, 'not "0.80" and "−0.01 lower"');
+  assert.deepEqual(scoreGap(0.86), { shown: 0.86, gap: 0.06, dir: 'higher' });
+  assert.deepEqual(scoreGap(0.8), { shown: 0.8, gap: 0, dir: 'same' });
+  assert.deepEqual(scoreGap(0.8125), { shown: 0.813, gap: 0.013, dir: 'higher' }, 'n = 400: rounded once, then compared');
+  // M = 2 on the first draw (n = 200) is the case the review found.
+  const b = bestOf(settingScores(200, 24), 2).score;
+  assert.equal(b, 0.795);
+  assert.equal(scoreGap(b).dir, 'lower');
+});

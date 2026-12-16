@@ -14,3 +14,11 @@ export function metrics(errors: readonly number[]) {
   // RMSE ≥ MAE always; a rounding error must not show as a negative gap.
   return { mean, mae, mse, rmse, gap: Math.max(0, rmse - mae) };
 }
+
+// The 5th error's slider runs 0..10 and shows a negative error at 0, so its − / ＋ buttons step the error itself by 1, like
+// the −1 / +1 buttons: − on −3 gives −4, not 0. `asked` is what the stepper asked for from the shown value max(0, e).
+export function fifthByButton(e: number, asked: number) {
+  const shown = Math.max(0, e);
+  const d = asked > shown ? 1 : asked < shown ? -1 : shown === 0 ? -1 : 1;
+  return clampErr(e + d);
+}

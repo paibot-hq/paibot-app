@@ -33,6 +33,7 @@ export interface SearchState {
   frontier: string[]; // the queue (taken from the left) or the stack (taken from the end, its top)
   parent: Record<string, string>; // who put each node in the queue or on the stack
   taken: string | null; // the node taken out by the last step
+  added: string[]; // the children the last step put in, in the order written (none if all were already in or taken out)
   found: boolean;
   path: string[] | null; // start → goal once found
 }
@@ -41,14 +42,14 @@ export interface SearchState {
 // the queue or stack run empty. A node already in the queue or stack, or already taken out, is not put in again.
 export function searchTrace(maze: Maze, kind: SearchKind): SearchState[] {
   const states: SearchState[] = [];
-  let state: SearchState = { visited: [], frontier: [maze.start], parent: {}, taken: null, found: false, path: null };
+  let state: SearchState = { visited: [], frontier: [maze.start], parent: {}, taken: null, added: [], found: false, path: null };
   states.push(state);
   while (state.frontier.length > 0 && !state.found) {
     const frontier = [...state.frontier];
     const node = kind === 'bfs' ? frontier.shift()! : frontier.pop()!;
     const visited = [...state.visited, node];
     const parent = { ...state.parent };
-    let found = false, path: string[] | null = null;
+    let found = false, path: string[] | null = null, added: string[] = [];
     if (node === maze.goal) {
       found = true;
       path = [node];
@@ -56,13 +57,30 @@ export function searchTrace(maze: Maze, kind: SearchKind): SearchState[] {
     } else {
       const fresh = (maze.children[node] ?? []).filter(c => !visited.includes(c) && !frontier.includes(c));
       for (const c of fresh) parent[c] = node;
+      added = fresh;
       // The stack gets them in reverse, so that the first-written child is on top.
       frontier.push(...(kind === 'bfs' ? fresh : [...fresh].reverse()));
     }
-    state = { visited, frontier, parent, taken: node, found, path };
+    state = { visited, frontier, parent, taken: node, added, found, path };
     states.push(state);
   }
   return states;
+}
+
+// What the last step did, in words: the node taken out, then which of its children went in and which did not (already
+// in the queue or stack, or already taken out). Before the first step and after the goal it is not used.
+export function stepText(maze: Maze, kind: SearchKind, s: SearchState): string {
+  if (!s.taken) return '';
+  const where = kind === 'bfs' ? 'キュー' : 'スタック';
+  const kids = maze.children[s.taken] ?? [];
+  let text = `${s.taken} を取り出して調べました（${s.visited.length} 番目）。`;
+  if (kids.length === 0) return text + '子はありません（行き止まり）。';
+  if (s.added.length) text += `子 ${s.added.join(', ')} を${kind === 'bfs' ? 'キューの右に入れました' : 'スタックに積みました'}。`;
+  const skipped = kids.filter(c => !s.added.includes(c));
+  const inside = skipped.filter(c => s.frontier.includes(c)), done = skipped.filter(c => !s.frontier.includes(c));
+  if (inside.length) text += `子 ${inside.join(', ')} はもう${where}に入っているので、入れません。`;
+  if (done.length) text += `子 ${done.join(', ')} はもう調べたので、入れません。`;
+  return text;
 }
 
 // --- alphabeta: Mini-Max and αβ on a root (MAX) over three MIN nodes of two leaves each ----------------------------------

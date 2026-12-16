@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { LIM, clampPt, contrastiveDiff, contrastiveSame, dist, triplet, type Pt } from './losses-math';
+import { LIM, clampPt, contrastiveDiff, contrastiveSame, dist, lossText, triplet, type Pt } from './losses-math';
 
 // nn/losses's demos. triplet-plane (step 5): the anchor a, the positive p and the negative n on the plane (drag them); round
 // a, circles of radius d(a,p) and d(a,p) + m. The triplet loss is 0 (green) once n is outside the outer circle. Also the
@@ -63,8 +63,8 @@ function TripletPlane() {
   const dan = dist(pts.a, pts.n), dap = dist(pts.a, pts.p);
   const style: Record<Key, { fill: string }> = { a: { fill: 'var(--text)' }, p: { fill: 'var(--accent)' }, n: { fill: tone } };
   const formula = squared
-    ? `max(0, ${fmt(dap * dap)} − ${fmt(dan * dan)} + ${fmt(m, 1)}) = ${fmt(t.loss)}`
-    : `max(0, ${fmt(dap)} − ${fmt(dan)} + ${fmt(m, 1)}) = ${fmt(t.loss)}`;
+    ? `max(0, ${fmt(dap * dap)} − ${fmt(dan * dan)} + ${fmt(m, 1)}) = ${lossText(t.loss)}`
+    : `max(0, ${fmt(dap)} − ${fmt(dan)} + ${fmt(m, 1)}) = ${lossText(t.loss)}`;
 
   return (
     <DemoCard title="3つの点を動かして、Triplet loss が 0 になる位置を探す">
@@ -74,7 +74,7 @@ function TripletPlane() {
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}><b>d(a, p)</b> = {fmt(dap)}　<b>d(a, n)</b> = {fmt(dan)}</span>
-        <span className={f.big}>Triplet loss = {fmt(t.loss)}</span>
+        <span className={f.big}>Triplet loss = {lossText(t.loss)}</span>
         <span className={f.line}>{squared ? '‖a−p‖² − ‖a−n‖² + m：' : 'd(a, p) − d(a, n) + m：'}{formula}</span>
       </p>
       <p className={f.status} data-tone={safe ? 'ok' : 'warn'}>

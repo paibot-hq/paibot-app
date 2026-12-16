@@ -4,7 +4,8 @@
 // vit-patches: an H×H image cut into P×P patches.
 export const VIT_SIZES = [224, 384, 96] as const;
 export const VIT_PATCHES = [8, 16, 32] as const;
-export const VIT_TAP_MAX = 24; // more patches a side than this: the cells are too small to tap
+export const VIT_TAP_MAX = 14; // more patches a side than this: the cells (about 21px at 14 on a phone) are too small to tap
+export const VIT_FINE = 24; // more patches a side than this: the grid lines are drawn thin
 
 export interface VitCounts {
   side: number; // H/P, patches a side

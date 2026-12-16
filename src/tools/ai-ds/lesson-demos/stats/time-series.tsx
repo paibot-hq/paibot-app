@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { AHEAD, PAST, PERIODS, backwardMA, centeredMA, forecast, lag, level, maxGap, sales, simulatePast, stationary, trend } from './time-series-math';
+import { AHEAD, PAST, PERIODS, backwardMA, centeredMA, forecast, gapRange, lag, level, maxGap, sales, simulatePast, stationary, trend } from './time-series-math';
 
 // stats/time-series's demos. decompose (step 0): three years of quarterly sales (trend 100 + 3t, a season, fixed noise)
 // with a backward moving average of k periods over them and the true trend dashed. decompose:centered (step 2): the same
@@ -51,6 +51,11 @@ function Decompose({ variant }: { variant: 'backward' | 'centered' }) {
     notes.push(`第3期の値：${fmt(avg[2]!)}（真のトレンド ${trend(3)}）`, `トレンドとの差：最大 ${fmt(maxGap(avg))}`);
   } else if (kk === 1) {
     status = 'k = 1 では、移動平均は元の折れ線そのものです。';
+  } else if (kk % 4 === 0 && mult) {
+    // The multiplicative season is not cancelled exactly by the plain average: the gap to the trend still swings with it.
+    const r = gapRange(avg);
+    status = clean && r ? `季節の上下は大部分ならされますが、乗法モデルでは少し残ります（トレンドとの差 ${fmt(r.hi, 1)}〜${fmt(r.lo, 1)}）。遅れ (k − 1)/2 = ${fmt(lag(kk), 1)} 期。`
+      : `季節の上下はほとんど消えます（乗法モデルでは少し残ります）。遅れ (k − 1)/2 = ${fmt(lag(kk), 1)} 期。`;
   } else if (kk % 4 === 0) {
     status = clean ? `季節の上下が消え、トレンドより ${fmt(3 * lag(kk), 1)} 低く平行にずれます（遅れ (k − 1)/2 = ${fmt(lag(kk), 1)} 期）。`
       : `季節の上下はほとんど消えます。遅れ (k − 1)/2 = ${fmt(lag(kk), 1)} 期。`;
@@ -91,7 +96,7 @@ function Decompose({ variant }: { variant: 'backward' | 'centered' }) {
           <button type="button" className={f.button} aria-pressed={k === 4} onClick={() => setK(4)}>k = 4（周期と同じ）</button>
         </div>
       </>}
-      {variant === 'centered' && <div className={`${f.row} ${f.strip}`} role="group" aria-label="移動平均の種類">
+      {variant === 'centered' && <div className={f.row} role="group" aria-label="移動平均の種類">
         <button type="button" className={f.button} aria-pressed={!centered} onClick={() => setCentered(false)}>後方移動平均（k = 4）</button>
         <button type="button" className={f.button} aria-pressed={centered} onClick={() => setCentered(true)}>中心化移動平均（2×4）</button>
       </div>}
@@ -107,10 +112,10 @@ function Decompose({ variant }: { variant: 'backward' | 'centered' }) {
 
 const AR_LO = -15, AR_HI = 15;
 const AR_PRESETS = [
-  { phi: 0.9, label: 'φ = 0.9（ゆっくり近づく）' },
-  { phi: 0.2, label: 'φ = 0.2（すぐ近づく）' },
-  { phi: -0.7, label: 'φ = −0.7（μ の上下を行き来しながら近づく）' },
-  { phi: 1, label: 'φ = 1（ランダムウォーク）' },
+  { phi: 0.9, label: 'φ = 0.9 ゆっくり', note: 'φ = 0.9：予測値は μ にゆっくり近づきます。' },
+  { phi: 0.2, label: 'φ = 0.2 すぐ', note: 'φ = 0.2：予測値は μ にすぐ近づきます。' },
+  { phi: -0.7, label: 'φ = −0.7 上下しながら', note: 'φ = −0.7：予測値は μ の上下を行き来しながら近づきます。' },
+  { phi: 1, label: 'φ = 1 ランダムウォーク', note: 'φ = 1：ランダムウォークです。' },
 ] as const;
 
 function Ar1() {
@@ -131,9 +136,13 @@ function Ar1() {
   const past = simulatePast(phi, c, xT, !noNoise);
   const ahead = forecast(phi, c, xT);
   const out = (v: number) => v < AR_LO || v > AR_HI;
-  const offChart = (past?.some(out) ?? false) || ahead.some(out);
   const muOff = mu !== null && out(mu);
-  const pastPath = past ? past.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('') : '';
+  // Without errors the path is cut where it leaves the figure (earlier values null): its own off-chart part is no warning.
+  const offChartPast = !noNoise && (past?.some(v => v !== null && out(v)) ?? false);
+  const offChart = offChartPast || ahead.some(out);
+  let pastPath = '';
+  past?.forEach((v, i) => { if (v !== null) pastPath += `${pastPath ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; });
+  const preset = AR_PRESETS.find(p => Math.abs(phi - p.phi) < 1e-9);
   let aheadPath = `M${X(PAST - 1).toFixed(1)},${Y(xT).toFixed(1)}`;
   ahead.forEach((v, i) => { aheadPath += `L${X(PAST + i).toFixed(1)},${Y(v).toFixed(1)}`; });
 
@@ -149,6 +158,7 @@ function Ar1() {
       <p className={f.readout} aria-live="polite">
         {mu !== null && <span className={f.line}><b>μ</b> = c/(1 − φ) = {fmt(c, 1)}/(1 − {phi < 0 ? `(${fmt(phi)})` : fmt(phi)}) = {fmt(mu)}{muOff && '（図の外）'}</span>}
         <span className={f.line}><b>予測値</b>：x_T = {fmt(xT)} → {ahead.slice(0, 4).map(v => fmt(v)).join(' → ')} → …</span>
+        {preset && !walk && <span className={f.line}>{preset.note}</span>}
         {walk && <span className={f.line}>{walk}</span>}
         {offChart && <span className={f.warnLine}>図の外に出ました（縦軸は −15〜15 で固定。線は端で切っています）</span>}
       </p>
@@ -175,8 +185,10 @@ function Ar1() {
           </g>
         </svg>
       </div>
-      <p className={f.readout}>大きな点が最後の観測値 x_T、青の点線が {AHEAD} 期先までの予測値{mu !== null ? '、緑の点線が μ' : ''}です。シミュレーションは μ から始め、乱数の種を固定した誤差で {PAST} 期分を作り、最後を x_T にしています。</p>
-      <div className={`${f.row} ${f.strip}`} role="group" aria-label="φ のプリセット">
+      <p className={f.readout}>大きな点が最後の観測値 x_T、青の点線が {AHEAD} 期先までの予測値{mu !== null ? '、緑の点線が μ' : ''}です。{mu === null ? ''
+        : noNoise ? '誤差なしでは、μ へ近づいていく途中で x_T に来た線です（図の外の期は描きません）。'
+          : `シミュレーションは、乱数の種を固定した誤差で、x_T で終わる ${PAST} 期分を作っています。`}</p>
+      <div className={f.row} role="group" aria-label="φ のプリセット">
         {AR_PRESETS.map(p => <button key={p.phi} type="button" className={f.button} aria-pressed={Math.abs(phi - p.phi) < 1e-9}
           onClick={() => setPhi(p.phi)}>{p.label}</button>)}
       </div>

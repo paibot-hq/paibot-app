@@ -77,6 +77,10 @@ export const BIAS_SCENES: readonly BiasScene[] = [
   { text: '画像に正解を付ける作業者によって、判定の基準が違う。', answer: 'ラベルの偏り', why: '正解を付ける人の主観や基準のずれが、ラベルに入る。' },
 ];
 
+// The first round's order: fixed (the same on the server and in the browser) and never the buttons' order, so that pressing the
+// next button does not answer. "もう一度" shuffles.
+export const BIAS_FIRST_ORDER = [3, 6, 0, 5, 1, 7, 2, 4];
+
 // The indices 0..n−1 shuffled (Fisher-Yates) with `random`.
 export function shuffled(n: number, random: () => number) {
   const order = Array.from({ length: n }, (_, i) => i);

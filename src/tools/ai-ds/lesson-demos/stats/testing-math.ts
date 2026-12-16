@@ -26,8 +26,15 @@ export const CRITICAL: Record<Sides, Record<'0.05' | '0.01', number>> = {
 };
 
 export const P_FLOOR = 0.0001;
-// A p value to four decimals, or "0.0001 未満" below that.
-export const formatP = (p: number) => p < P_FLOOR ? '0.0001 未満' : p.toFixed(4);
+// A p value to four decimals, or "0.0001 未満" below that. Given α, a p that is not α but would read the same as α at four
+// decimals (two-sided z = 1.96: 0.049996, not "0.0500") gets more decimals, until it reads apart from α.
+export function formatP(p: number, alpha?: number) {
+  if (p < P_FLOOR) return '0.0001 未満';
+  if (alpha !== undefined && p !== alpha) {
+    for (let d = 4; d <= 10; d++) if (p.toFixed(d) !== alpha.toFixed(d)) return p.toFixed(d);
+  }
+  return p.toFixed(4);
+}
 
 // z = (x̄ − μ0) / (σ/√n); σ and n are positive in the demo.
 export const zScore = (diff: number, sigma: number, n: number) => diff / (sigma / Math.sqrt(n));

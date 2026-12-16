@@ -17,6 +17,13 @@ export function triplet(a: Pt, p: Pt, n: Pt, m: number, squared = false) {
   return { dap, dan, loss, radius };
 }
 
+// A loss as shown: two decimals, but a positive loss that would read 0.00 gets three (0.003), or "0.0005 未満" below that,
+// so that a red circle never sits beside "0.00".
+export function lossText(loss: number) {
+  if (loss <= 0 || loss >= 0.005) return loss.toFixed(2).replace('-', '−');
+  return loss >= 0.0005 ? loss.toFixed(3) : '0.0005 未満（正）';
+}
+
 // Contrastive loss of one pair: ½·d² for the same class, ½·max(0, m − d)² for different classes.
 export const contrastiveSame = (d: number) => 0.5 * d * d;
 export const contrastiveDiff = (d: number, m: number) => 0.5 * Math.max(0, m - d) ** 2;

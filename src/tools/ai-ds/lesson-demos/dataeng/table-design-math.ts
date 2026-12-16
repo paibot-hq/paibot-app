@@ -56,13 +56,30 @@ export function joinBack(rels: Relation[]): Row[] {
   return project(rows, SLIP_COLUMNS).sort((a, b) => Number(a.oid) - Number(b.oid) || String(a.code).localeCompare(String(b.code)));
 }
 
-export interface Dependency { from: string[]; to: string[]; kind: 'partial' | 'transitive' | 'full'; splitAt: number }
+// The four arrows of the slip. cid → cname is itself a plain (direct) functional dependency; what is transitive is
+// oid → cid → cname, the key reaching cname through cid, which is not a key: `via` names the key it comes from.
+export interface Dependency { from: string[]; to: string[]; kind: 'partial' | 'transitive' | 'full'; splitAt: number; via?: string[] }
 export const DEPENDENCIES: Dependency[] = [
   { from: ['oid'], to: ['odate', 'cid'], kind: 'partial', splitAt: 1 },
-  { from: ['cid'], to: ['cname'], kind: 'transitive', splitAt: 2 },
+  { from: ['cid'], to: ['cname'], kind: 'transitive', splitAt: 2, via: ['oid'] },
   { from: ['code'], to: ['pname'], kind: 'partial', splitAt: 1 },
   { from: ['oid', 'code'], to: ['qty'], kind: 'full', splitAt: 0 },
 ];
+
+const cols = (c: string[]) => (c.length > 1 ? `(${c.join(', ')})` : c[0]);
+// One arrow as listed: the arrow, and what it is.
+export function dependencyText(d: Dependency) {
+  const arrow = `${cols(d.from)} → ${d.to.join(', ')}`;
+  if (d.kind === 'partial') return { arrow, what: `部分関数従属（主キー (oid, code) の一部 ${cols(d.from)} だけで決まる）` };
+  if (d.kind === 'full') return { arrow, what: '主キー全体で決まる' };
+  const chain = `${cols(d.via ?? [])} → ${cols(d.from)} → ${d.to.join(', ')}`;
+  return { arrow, what: `主キーでない ${cols(d.from)} で決まる（${chain} が推移的関数従属）` };
+}
+
+// The slip's column names in the lesson's words.
+export const COLUMN_NAMES: Record<string, string> = {
+  oid: '注文番号', odate: '注文日', cid: '顧客番号', cname: '顧客名', code: '商品コード', pname: '商品名', qty: '数量',
+};
 
 // ---- insert-tester ----
 export interface Member { id: number; email: string | null; age: number | null; plan: string | null }

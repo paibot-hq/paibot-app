@@ -44,3 +44,23 @@ test('triplet: start, zero loss, α = 0, p on a', () => {
   assert.deepEqual(clampPoint([1.7, -3.333]), [1, -1]);
   assert.deepEqual(clampPoint([0.123, 0.456]), [0.12, 0.46]);
 });
+
+test('triplet: near the circle the readout gets a third decimal, and a tiny positive loss is "almost on the circle"', async () => {
+  const { tripletDisplay } = await import('./lesson-demos/apps/learning-methods-math.ts');
+  const a = [0, 0];
+  // The review's case: p = (0.5, 0), n = (0.45, 0.53), α = 0.2 → loss ≈ 0.0047, shown as 0.00 with two decimals.
+  const t = tripletLoss(a, [0.5, 0], [0.45, 0.53], 0.2);
+  assert.ok(t.loss > 0.004 && t.loss < 0.005);
+  const d = tripletDisplay(t.dp, t.dn, 0.2, t.loss);
+  assert.deepEqual(d, { digits: 3, state: 'inside' });
+  assert.equal(t.loss.toFixed(3), '0.005');
+  assert.equal(t.dn.toFixed(3), '0.695');
+  // Far from the circle: two decimals as before.
+  const s = tripletLoss(a, [0.5, 0], [0, 0.6], 0.2);
+  assert.deepEqual(tripletDisplay(s.dp, s.dn, 0.2, s.loss), { digits: 2, state: 'inside' });
+  const o = tripletLoss(a, [0.5, 0], [0, 1], 0.2);
+  assert.deepEqual(tripletDisplay(o.dp, o.dn, 0.2, o.loss), { digits: 2, state: 'outside' });
+  const on = tripletLoss(a, [0.5, 0], [0, 0.7], 0.2);
+  assert.deepEqual(tripletDisplay(on.dp, on.dn, 0.2, on.loss), { digits: 3, state: 'on' });
+  assert.equal(tripletDisplay(0.5, 0.6998, 0.2, 0.0002).state, 'near');
+});

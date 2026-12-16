@@ -70,6 +70,23 @@ const NMS_LABEL: Record<string, { x: number; y: number; anchor: 'start' | 'end' 
   D: { x: 41, y: 18, anchor: 'start' },
   E: { x: 71, y: 22, anchor: 'start' },
 };
+// The people the boxes are drawn round (image units): person 1 in A, B and C, person 2 (standing next to them) in D,
+// person 3 in E. Drawn faintly under the boxes so that one can see which boxes are the same person.
+const PEOPLE = [
+  { name: '人1', x: 22, y: 13 },
+  { name: '人2', x: 30, y: 13 },
+  { name: '人3', x: 80, y: 18 },
+] as const;
+const PERSON_OF: Record<string, string> = { A: '人1', B: '人1', C: '人1', D: '人2', E: '人3' };
+function Person({ x, y, sc }: { x: number; y: number; sc: number }) {
+  const P = (dx: number, dy: number) => `${((x + dx) * sc).toFixed(1)},${((y + dy) * sc).toFixed(1)}`;
+  return <g className={f.sMuted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.55}>
+    <circle cx={x * sc} cy={(y + 3.5) * sc} r={3 * sc} />
+    <polyline points={`${P(0, 6.5)} ${P(0, 21)}`} />
+    <polyline points={`${P(-3.5, 16)} ${P(0, 9.5)} ${P(3.5, 16)}`} />
+    <polyline points={`${P(-3, 34)} ${P(0, 21)} ${P(3, 34)}`} />
+  </g>;
+}
 const scoreOf = (name: string) => NMS_BOXES.find(b => b.name === name)!.score;
 
 function Nms() {
@@ -108,6 +125,7 @@ function Nms() {
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`100×60 の画像に「人」の検出枠 5 つ。しきい値 ${thr.toFixed(2)}、${step === 0 ? '処理前' : done ? `残った枠 ${finalKept.join('、')}` : `${step} 手目`}`}>
           <rect x={0.5} y={0.5} width={w - 1} height={h - 1} className={f.sLine} />
+          {PEOPLE.map(p => <Person key={p.name} x={p.x} y={p.y} sc={sc} />)}
           {NMS_BOXES.map(({ name, box }) => {
             const isKept = kept.has(name), isDropped = dropped.has(name), isNew = last?.kept === name && !done;
             const cls = isKept ? f.sAccent : isDropped ? f.sMuted : f.sText;
@@ -124,12 +142,13 @@ function Nms() {
       <div className={f.readout}>
         {[...NMS_BOXES].sort((a, b) => b.score - a.score).map(({ name, score }) => {
           const k = kept.get(name), d = dropped.get(name);
-          return <span key={name} className={f.line}><b>{name}</b>（スコア {score.toFixed(2)}）：{k ? `採用（${k} 手目）`
+          return <span key={name} className={f.line}><b>{name}</b>（{PERSON_OF[name]}、スコア {score.toFixed(2)}）：{k ? `採用（${k} 手目）`
             : d ? `捨てた（${d.at} 手目）— ${d.by} との IoU ${d.iou.toFixed(3)} ≥ しきい値 ${thr.toFixed(2)}` : '未処理'}</span>;
         })}
         {done && lostD && <span className={f.warnLine}>人2（D）まで A の重複として捨てられ、見落としています。</span>}
         {done && twice && <span className={f.warnLine}>同じ人に枠が2つ以上残っています。</span>}
         {done && !lostD && !twice && <span className={f.line}>重複が消え、それぞれの人に枠が1つずつ残りました。</span>}
+        <span className={f.line}>灰色の人の形は左から人1・人2・人3 です。A・B・C は人1、D はその隣に立つ人2、E は人3 を囲んだ枠です。</span>
         <span className={f.line}>実線の枠は採用、細かい点線は捨てた枠、破線は未処理の枠です。</span>
       </div>
       <DemoStepper label="IoU しきい値" valueText={thr.toFixed(2)} min={0.1} max={0.9} step={0.05} value={thr} onChange={changeThr} />

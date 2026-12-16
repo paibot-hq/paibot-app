@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { ENTROPY_PRESETS, entropies, table, type Joint, type Preset } from './entropy-math';
+import { ENTROPY_PRESETS, cellText, cellsAddUp, chainAddsUp, compareText, entropies, table, type Joint, type Preset } from './entropy-math';
 
 // info/entropy's demos. joint-table (step 4): the 2×2 joint distribution of X (rows) and Y (columns), made from P(X=1),
 // P(Y=1 | X=0) and P(Y=1 | X=1) (sliders folded away, presets out), with H(Y | X = x) beside each row, and a band
@@ -48,7 +48,7 @@ const td: CSSProperties = { padding: '4px 6px', border: '1px solid var(--line)',
 // The table p(x, y); `rowEntropy` adds H(Y | X = x) on the right; `fractions` (while a preset is exact) under each value.
 export function JointTable({ j, fractions, rowEntropy }: { j: Joint; fractions?: [[string, string], [string, string]]; rowEntropy?: boolean }) {
   const t = table(j), e = entropies(j);
-  return <table style={{ borderCollapse: 'collapse', fontSize: '.92rem' }} aria-label="同時確率 p(x, y) の表">
+  return <><table style={{ borderCollapse: 'collapse', fontSize: '.92rem' }} aria-label="同時確率 p(x, y) の表">
     <thead><tr>
       <th style={th} />
       <th style={th} scope="col">Y = 0</th>
@@ -58,14 +58,16 @@ export function JointTable({ j, fractions, rowEntropy }: { j: Joint; fractions?:
     <tbody>{[0, 1].map(x => <tr key={x}>
       <th style={th} scope="row">X = {x}</th>
       {[0, 1].map(y => <td key={y} style={td}>
-        <b>{t[x][y].toFixed(2)}</b>
+        <b>{cellText(t[x][y])}</b>
         {fractions && <span style={{ display: 'block', fontSize: '.78rem', color: 'var(--muted)' }}>（{fractions[x][y]}）</span>}
       </td>)}
       {rowEntropy && <td style={{ ...td, fontSize: e.rowH[x] === null ? '.75rem' : undefined, maxWidth: '8.5em' }}>
         {e.rowH[x] === null ? '—（p(x) = 0 なので定義しない）' : `${fmt(e.rowH[x]!, 3)} ビット`}
       </td>}
     </tr>)}</tbody>
-  </table>;
+  </table>
+  {!cellsAddUp(j) && <p style={{ margin: '2px 0 0', fontSize: '.8rem', color: 'var(--muted)' }}>四捨五入のため、4マスの合計が 1 にならないことがあります。</p>}
+  </>;
 }
 
 export const bitsMax = 2;
@@ -92,7 +94,7 @@ export function Segments({ parts, X, y, h }: { parts: { v: number; fill: string;
 }
 
 function JointTableDemo() {
-  const state = useJoint(ENTROPY_PRESETS, 2);
+  const state = useJoint(ENTROPY_PRESETS, 0);
   const e = entropies(state.j);
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const w = width, pad = 10, X = (v: number) => pad + Math.min(v, bitsMax) / bitsMax * (w - 2 * pad);
@@ -117,8 +119,8 @@ function JointTableDemo() {
       <div className={f.readout} aria-live="polite">
         <div><span style={swatch('var(--accent)')} /><b>H(X)</b> = {fmt(e.hx, 3)}　<span style={swatch('var(--error)')} /><b>H(Y|X)</b> = {fmt(e.hyGx, 3)}</div>
         <div><b>H(X, Y)</b> = {fmt(e.hxy, 3)}　<span style={swatch('var(--muted)')} /><b>H(Y)</b> = {fmt(e.hy, 3)}（単位はビット）</div>
-        <div>H(X) + H(Y|X) = {fmt(e.hx, 3)} + {fmt(e.hyGx, 3)} = {fmt(e.hxy, 3)} = H(X, Y)</div>
-        <div>{e.hyGx < e.hy - 0.0005 ? `H(Y|X) は H(Y) より ${fmt(e.hy - e.hyGx, 3)} 小さい：X を知ると Y の迷いが減ります。` : 'H(Y|X) = H(Y)：X を知っても Y の迷いは減りません。'}</div>
+        <div>H(X) + H(Y|X) = {fmt(e.hx, 3)} + {fmt(e.hyGx, 3)} = {fmt(e.hxy, 3)} = H(X, Y){!chainAddsUp(e) && '（数字は四捨五入なので、足すと 0.001 ずれることがあります）'}</div>
+        <div>{compareText(state.j, e)}</div>
       </div>
       <JointSliders state={state} />
     </DemoCard>

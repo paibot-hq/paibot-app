@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { OPEN_INITIAL, OPEN_PRESETS, SORT_CARDS, allCorrect, countCorrect, openDataMissing } from './lesson-demos/data/data-types-math.ts';
+import { OPEN_INITIAL, OPEN_PRESETS, SORT_CARDS, SORT_FIRST_ORDER, allCorrect, countCorrect, openDataMissing } from './lesson-demos/data/data-types-math.ts';
 
 test('sort-cards: three structured, three unstructured, two semi-structured', () => {
   assert.equal(SORT_CARDS.length, 8);
@@ -13,6 +13,10 @@ test('sort-cards: three structured, three unstructured, two semi-structured', ()
   // A card in the wrong box is not counted.
   assert.deepEqual(countCorrect({ ...right, photo: 'structured' }), { structured: 3, semi: 2, unstructured: 2 });
   assert.equal(allCorrect({ ...right, photo: 'structured' }), false);
+  // Shown in a fixed mixed order: every card once, never two of one box side by side.
+  assert.deepEqual([...SORT_FIRST_ORDER].sort((x, y) => x - y), [...Array(8).keys()]);
+  const kinds = SORT_FIRST_ORDER.map(i => SORT_CARDS[i].kind);
+  assert.ok(kinds.every((k, i) => i === 0 || k !== kinds[i - 1]));
 });
 
 test('open-data-check: all three conditions are needed', () => {

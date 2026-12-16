@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  INITIAL_FACTS, RULES, backward, derivedIsa, forwardTrace, goalView, inherit,
+  INITIAL_FACTS, RULES, backward, backwardStepText, derivedIsa, forwardTrace, goalView, inherit,
 } from './lesson-demos/history/knowledge-representation-math.ts';
 
 const end = states => states[states.length - 1];
@@ -55,4 +55,20 @@ test('semantic-net: inheritance and the exception', () => {
   assert.ok(derivedIsa().some(([a, b]) => a === 'カナリア' && b === '動物'));
   assert.ok(derivedIsa().some(([a, b]) => a === '柴犬' && b === '動物'));
   assert.ok(!derivedIsa().some(([a, b]) => a === 'カナリア' && b === '鳥'), 'a direct link is not derived');
+});
+
+test('inference-chain: what each backward step says', () => {
+  const r = backward('ペンギンである', INITIAL_FACTS);
+  assert.equal(backwardStepText(r, 1), '1 手目：「ペンギンである」を R2 でさかのぼり、条件3つをサブゴールにしました。');
+  assert.equal(backwardStepText(r, 3), '3 手目：「羽毛がある」は事実にあります（成り立つ）。これで「鳥である」も成り立ちます。');
+  assert.equal(backwardStepText(r, 4), '4 手目：「泳ぐ」は事実にあります（成り立つ）。');
+  const no = backward('ペンギンである', ['羽毛がある', '飛べない']);
+  assert.equal(backwardStepText(no, 4), '4 手目：「泳ぐ」は事実にありません（不成立）。「ペンギンである」は成り立たないので、残りの条件は確かめません。');
+  const z = backward('シマウマである', ['毛がある', '縞模様がある']);
+  assert.equal(backwardStepText(z, 5), '5 手目：「ひづめがある」は事実にありません（不成立）。「シマウマである」は成り立ちません。');
+  // every step has its sentence
+  for (const g of ['ペンギンである', 'シマウマである']) for (const on of [INITIAL_FACTS, [], ['毛がある', '縞模様がある', 'ひづめがある']]) {
+    const b = backward(g, on);
+    for (let t = 1; t <= b.steps; t++) assert.match(backwardStepText(b, t), new RegExp(`^${t} 手目：`));
+  }
 });

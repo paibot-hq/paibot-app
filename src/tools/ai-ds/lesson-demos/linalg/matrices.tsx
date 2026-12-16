@@ -125,10 +125,15 @@ function TensorSketch({ t, w, ok }: { t: readonly [number, number, number]; w: r
   const W = Math.max(260, Math.min(width, 440)), H = 150, s = W / 300;
   const box = (x: number, y: number, bw: number, bh: number, depth: number, band: boolean) => {
     const dx = depth * 0.7, dy = -depth * 0.5;
+    // Fill and outline drawn apart: in one element .fSoft's "stroke: none" would win over the stroke class.
+    const top = `M${x},${y} l${dx},${dy} h${bw} l${-dx},${-dy} Z`, side = `M${x + bw},${y} l${dx},${dy} v${bh} l${-dx},${-dy} Z`;
     return <g>
-      <path d={`M${x},${y} l${dx},${dy} h${bw} l${-dx},${-dy} Z`} className={`${f.sMuted} ${f.fSoft}`} strokeWidth={1.2} />
-      <path d={`M${x + bw},${y} l${dx},${dy} v${bh} l${-dx},${-dy} Z`} className={`${f.sMuted} ${f.fSoft}`} strokeWidth={1.2} />
-      <rect x={x} y={y} width={bw} height={bh} className={`${f.sAccent} ${f.fSoft}`} strokeWidth={1.5} />
+      <path d={top} className={f.fSoft} />
+      <path d={top} className={f.sMuted} strokeWidth={1.2} />
+      <path d={side} className={f.fSoft} style={{ fillOpacity: 0.24 }} />
+      <path d={side} className={f.sMuted} strokeWidth={1.2} />
+      <rect x={x} y={y} width={bw} height={bh} className={f.fSoft} />
+      <rect x={x} y={y} width={bw} height={bh} className={f.sAccent} strokeWidth={1.5} />
       {band && <rect x={x} y={y} width={bw} height={10} style={{ fill: `url(#${hatch})` }} />}
     </g>;
   };
@@ -143,7 +148,8 @@ function TensorSketch({ t, w, ok }: { t: readonly [number, number, number]; w: r
       <text x={45 * s} y={128} textAnchor="middle" className={f.tText}>({t[0]}, {t[1]}, {t[2]})</text>
       <text x={45 * s} y={20} textAnchor="middle" className={ok ? f.tError : f.tMuted}>d = {t[2]}</text>
       <text x={100 * s} y={88} textAnchor="middle" className={f.tText}>×</text>
-      <rect x={114 * s} y={48} width={40 * s} height={62} className={`${f.sAccent} ${f.fSoft}`} strokeWidth={1.5} />
+      <rect x={114 * s} y={48} width={40 * s} height={62} className={f.fSoft} />
+      <rect x={114 * s} y={48} width={40 * s} height={62} className={f.sAccent} strokeWidth={1.5} />
       {ok && <rect x={114 * s} y={48} width={10} height={62} style={{ fill: `url(#${hatch})` }} />}
       <text x={134 * s} y={128} textAnchor="middle" className={f.tText}>({w[0]}, {w[1]})</text>
       <text x={134 * s} y={38} textAnchor="middle" className={ok ? f.tError : f.tMuted}>d′ = {w[0]}</text>

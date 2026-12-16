@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { INSERTS, SLIP, insertSql, joinBack, rowsToFix, schema, tryInsert } from './lesson-demos/dataeng/table-design-math.ts';
+import { COLUMN_NAMES, DEPENDENCIES, INSERTS, SLIP, SLIP_COLUMNS, dependencyText, insertSql, joinBack, rowsToFix, schema, tryInsert } from './lesson-demos/dataeng/table-design-math.ts';
 
 // Checked against SQLite (python3 sqlite3): SELECT DISTINCT projections, NATURAL JOIN back, and each INSERT on the DDL.
 
@@ -24,4 +24,17 @@ test('insert-tester: four refused, three in', () => {
   assert.equal(out[6].row.plan, 'free', 'DEFAULT');
   assert.equal(insertSql(INSERTS[6]), "INSERT INTO members (id, email, age) VALUES (7, 'endo@example.com', 28);");
   assert.ok(INSERTS.every(i => i.values.id !== null), 'no NULL primary key');
+});
+
+test('normalize: the arrows as listed (cid → cname is direct; oid → cid → cname is the transitive one)', () => {
+  assert.equal(DEPENDENCIES.length, 4, 'the four arrows of the spec');
+  const texts = DEPENDENCIES.map(dependencyText);
+  assert.deepEqual(texts.map(t => t.arrow), ['oid → odate, cid', 'cid → cname', 'code → pname', '(oid, code) → qty']);
+  const cname = texts[1].what;
+  assert.ok(cname.includes('oid → cid → cname が推移的関数従属'), cname);
+  assert.ok(!/^推移的関数従属/.test(cname), 'cid → cname itself is not called transitive');
+  assert.ok(texts[0].what.startsWith('部分関数従属') && texts[2].what.startsWith('部分関数従属'));
+  assert.equal(texts[3].what, '主キー全体で決まる');
+  assert.deepEqual(SLIP_COLUMNS.map(c => COLUMN_NAMES[c]), ['注文番号', '注文日', '顧客番号', '顧客名', '商品コード', '商品名', '数量']);
+  assert.ok(SLIP.every(r => String(r.odate).startsWith('2026-')), 'odate is shown as month-day: every date is in 2026');
 });

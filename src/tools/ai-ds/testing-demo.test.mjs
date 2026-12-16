@@ -49,3 +49,20 @@ test('alpha-beta: β and the power', () => {
   assert.ok(power(0.5, 64, 1.645).power > first.power, 'a larger n: more power');
   near(cdf(0), 0.5, 1e-7);
 });
+
+test('null-tail: a p that rounds to α reads apart from it', () => {
+  assert.equal(formatP(pValue(1.96, 'two'), 0.05), '0.049996', 'two-sided z = 1.96');
+  assert.equal(formatP(pValue(-1.96, 'two'), 0.05), '0.049996');
+  assert.equal(formatP(pValue(2.576, 'two'), 0.01), '0.009995');
+  assert.equal(formatP(pValue(1.645, 'one'), 0.05), '0.04998');
+  assert.equal(formatP(pValue(2, 'two'), 0.05), '0.0455', 'otherwise four decimals');
+  assert.equal(formatP(pValue(2, 'two'), 0.01), '0.0455');
+  assert.equal(formatP(pValue(9, 'two'), 0.05), '0.0001 未満');
+  assert.equal(formatP(0.05, 0.05), '0.0500', 'exactly α');
+  // whatever z the slider gives (steps of 0.01), the four decimals never read as α unless p is α
+  for (const sides of ['two', 'one']) for (const a of [0.05, 0.01]) for (let i = -400; i <= 400; i++) {
+    const p = pValue(i / 100, sides), text = formatP(p, a);
+    if (text.endsWith('未満')) continue;
+    assert.equal(Number(text) < a, p < a, `z = ${i / 100}, ${sides}, α ${a}: ${text}`);
+  }
+});

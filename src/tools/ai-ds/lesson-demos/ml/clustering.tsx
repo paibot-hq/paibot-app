@@ -100,10 +100,16 @@ function KmeansSteps() {
             <text x={g2.l - 6} y={Y2(v) + 4} textAnchor="end" className={f.tMuted}>{fmt(v, v >= 10 ? 0 : 1)}</text>
           </g>)}
           {line && <path d={line} className={f.sAccent} strokeWidth={2} />}
-          {s.history.map((x, i) => <circle key={i} cx={X2(i)} cy={Y2(x.sse)} r={4} className={x.kind === 'assign' ? f.fAccent : f.fText} />)}
+          {s.history.map((x, i) => x.kind === 'assign'
+            ? <circle key={i} cx={X2(i)} cy={Y2(x.sse)} r={4} className={f.fAccent} />
+            : <rect key={i} x={X2(i) - 4} y={Y2(x.sse) - 4} width={8} height={8} className={f.fText} />)}
           {s.history.length <= 12 && s.history.map((x, i) => <text key={`t${i}`} x={X2(i)} y={h2 - 5} textAnchor="middle" className={f.tMuted}>{i + 1}</text>)}
         </svg>
       </div>
+      <p className={f.readout}>
+        <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true" style={{ verticalAlign: -1 }}><circle cx={5} cy={5} r={4} className={f.fAccent} /></svg> 割り当ての後　
+        <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true" style={{ verticalAlign: -1 }}><rect x={1} y={1} width={8} height={8} className={f.fText} /></svg> 重心の更新の後（横軸は段階の番号）
+      </p>
     </DemoCard>
   );
 }

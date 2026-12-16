@@ -34,6 +34,31 @@ export const CARDS: readonly { text: string; answer: Side; why: string }[] = [
   { text: '前の結果を使って1歩ずつ進む計算', answer: 'cpu', why: '前の結果を待つ順番のある計算で、コアを増やしても同時にできない' },
 ];
 
-// A tap moves a card on: not sorted → CPU → GPU・TPU → not sorted.
+// Where a card is: not sorted yet, or on one side (each card has its own two buttons, CPU and GPU・TPU).
 export type Place = 'none' | Side;
-export const nextPlace = (p: Place): Place => p === 'none' ? 'cpu' : p === 'cpu' ? 'gpu' : 'none';
+
+// The order the cards are shown in: a shuffle that depends only on the round (0 at first, one more for each "やり直す"), so
+// that the server and the browser draw the same order and the answers cannot be read off the list (CARDS has the GPU cards
+// first). Fisher-Yates with a small seeded generator (mulberry32).
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function cardOrder(round: number) {
+  const random = seeded(0x9e3779b9 + (round + 2) * 7919);
+  const order = Array.from({ length: CARDS.length }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+// The cores halved or doubled: the index one step down or up the list, within it.
+export const coreStep = (index: number, by: -1 | 1, length: number) => Math.max(0, Math.min(length - 1, index + by));

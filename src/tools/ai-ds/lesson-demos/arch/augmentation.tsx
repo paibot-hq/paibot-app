@@ -72,7 +72,7 @@ function LabelCheck() {
       <div className={f.row} style={{ justifyContent: 'center', alignItems: 'center', gap: '.6rem' }}>
         <Picture task={task} transform={null} label="元の画像" />
         <span aria-hidden="true" style={{ fontSize: '1.4rem', color: 'var(--muted)' }}>→</span>
-        <Picture task={task} transform={transform} label={`${tLabel}した画像`} />
+        <Picture task={task} transform={transform} label={`変換後（${tLabel}）`} />
       </div>
       <p className={f.status} aria-live="polite" style={{ fontWeight: 400 }}>
         <b style={{ color: markTone(mark), fontSize: '1.3rem', marginRight: '.4rem' }}>{mark}</b>

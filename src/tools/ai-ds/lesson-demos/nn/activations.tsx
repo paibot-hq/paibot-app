@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { LOG_MIN, chain, logPos, sig2, slope, type Act } from './activations-math';
+import { LOG_MIN, chain, chainText, logPos, sig3, slope, type Act } from './activations-math';
 
 // nn/activations's demos. derivative-chain (step 3): n layers with the same input z; each layer's slope f'(z) as a bar and
 // their product on a log scale, which for a sigmoid shrinks as 0.25ⁿ at best (the vanishing gradient).
@@ -35,8 +35,8 @@ function DerivativeChain() {
   let status: string, tone: 'ok' | 'warn' | undefined;
   if (prod === null) { status = '原点では微分が定義されない（実装の規約で 0 か 1 を使う）'; tone = undefined; }
   else if (prod === 0) { status = '0（勾配が流れない）'; tone = 'warn'; }
-  else if (prod >= 0.5) { status = `微分の積 = ${sig2(prod)}：勾配はほとんど縮みません。`; tone = 'ok'; }
-  else { status = `微分の積 = ${sig2(prod)}${lp?.pinned ? '（10⁻⁷ より小さいので、目盛りの左端に張り付けています）' : ''}`; tone = prod < 0.01 ? 'warn' : undefined; }
+  else if (prod >= 0.5) { status = `微分の積 = ${sig3(prod)}：勾配はほとんど縮みません。`; tone = 'ok'; }
+  else { status = `微分の積 = ${sig3(prod)}${lp?.pinned ? '（10⁻⁷ より小さいので、目盛りの左端に張り付けています）' : ''}`; tone = prod < 0.01 ? 'warn' : undefined; }
 
   return (
     <DemoCard title="層の数と活性化関数を変えて、微分の積を見る">
@@ -45,7 +45,7 @@ function DerivativeChain() {
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}>{info.formula}</span>
-        <span className={f.line}><b>各層の微分 f′({fmt(z, 1)})</b> = {d === null ? '定義されない' : sig2(d)}　<b>{n} 層の積</b> = {prod === null ? '—' : d !== null && d > 0 ? `${sig2(d)}${n > 1 ? `^${n}` : ''} = ${sig2(prod)}` : '0'}</span>
+        <span className={f.line}><b>各層の微分 f′({fmt(z, 1)})</b> = {d === null ? '定義されない' : sig3(d)}　<b>{n} 層の積</b> = {prod === null || d === null ? '—' : d > 0 ? chainText(d, n) : '0'}</span>
       </p>
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
       <div ref={wrapRef} className={f.svgWrap}>
@@ -66,7 +66,7 @@ function DerivativeChain() {
         </svg>
       </div>
       <div className={f.svgWrap}>
-        <svg width={w} height={lh} viewBox={`0 0 ${w} ${lh}`} role="img" aria-label={`微分の積の対数目盛：${prod === null ? '定義されない' : sig2(prod)}`}>
+        <svg width={w} height={lh} viewBox={`0 0 ${w} ${lh}`} role="img" aria-label={`微分の積の対数目盛：${prod === null ? '定義されない' : sig3(prod)}`}>
           <rect x={lx0} y={10} width={lx1 - lx0} height={16} className={f.sLine} />
           {lp && !lp.pinned && <rect x={lx0} y={10} width={Math.max(2, LX(lp.pos) - lx0)} height={16} className={f.fAccent} />}
           {lp?.pinned && <line x1={lx0 + 1} x2={lx0 + 1} y1={6} y2={30} className={f.sAccent} strokeWidth={3} />}

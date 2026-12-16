@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PRESETS, Phi, accuracyAlarm, accuracyPct, inputAlarm, shiftedDown } from './lesson-demos/practice/operations-math.ts';
+import { PRESETS, Phi, accuracyAlarm, accuracyPct, inputAlarm, inputShift, noDropNote, shiftedDown } from './lesson-demos/practice/operations-math.ts';
 
 // Expected values from python3 (math.erf): 1 − |Φ(c−μ) − Φ(−μ)| − (1 − Φ(3−μ)).
 test('drift-monitor: the presets\' accuracies', () => {
@@ -20,4 +20,13 @@ test('drift-monitor: the input alarm at |μ| ≥ 0.5, in tenths', () => {
   assert.equal(shiftedDown(-1), true);
   assert.equal(shiftedDown(-0.4), false);
   for (let m = -20; m <= 20; m++) for (let c = -15; c <= 15; c++) assert.ok(Number.isFinite(accuracyPct(m / 10, c / 10)));
+});
+
+test('drift-monitor: a small shift is told apart, and the note only where the accuracy did not fall', () => {
+  assert.deepEqual([0, 0.1, 0.4, -0.4, 0.5, -2].map(inputShift), ['none', 'small', 'small', 'small', 'alarm', 'alarm']);
+  assert.equal(noDropNote(-1, 0), true, 'μ = −1, c = 0: 100.0%');
+  assert.equal(accuracyPct(-1, -1), 65.9);
+  assert.equal(noDropNote(-1, -1), false, 'not beside a large fall');
+  assert.equal(noDropNote(-0.4, 0), false, 'no alarm, no note');
+  for (let m = -20; m <= -5; m++) assert.equal(noDropNote(m / 10, 0), true, 'every downward shift with c = 0');
 });

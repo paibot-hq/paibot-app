@@ -1,34 +1,33 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { EMPTY, LEVELS, MAX_TOTAL, MU, SIGMA, SIZES, addIntervals, halfWidth, mulberry32, rainSummary, type RainState } from './sampling-math';
+import { EMPTY, LEVELS, MAX_SHOWN, MAX_TOTAL, MU, SIGMA, SIZES, addIntervals, halfWidth, rainSummary, type RainState } from './sampling-math';
 
 // stats/sampling's demos. ci-rain (step 4): confidence intervals x̄ ± z·σ/√n made again and again from N(50, 10²), stacked
 // newest on top; those that miss the true mean 50 are red. The counts run until a reset (or a change of level or n).
 
 const X_MIN = 15, X_MAX = 85; // fixed, so that the intervals' length changes with the level and n
-const PITCH = 4; // px per interval (a 3px line and a 1px gap)
+// px per interval: 3px lines with no gap, every other one fainter, so that the newest 100 fit in 304px with no scrolling
+// inside the figure (a box that scrolls inside would hold the page still under a finger on a phone).
+const PITCH = 3;
 const BAR = 3;
-const VIEW = 300; // px of intervals shown before the figure scrolls inside
 
 function CiRain() {
   const [level, setLevel] = useState<number>(95);
   const [n, setN] = useState<number>(25);
   const [rain, setRain] = useState<RainState>(EMPTY);
-  const rng = useRef<() => number>(null);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const w = Math.max(240, width);
   const g = { l: 12, r: 12 };
   const X = (v: number) => g.l + (Math.min(X_MAX, Math.max(X_MIN, v)) - X_MIN) / (X_MAX - X_MIN) * (w - g.l - g.r);
   const z = LEVELS.find(x => x.level === level)!.z;
 
-  const add = (count: number) => {
-    rng.current ??= mulberry32(20261216);
-    setRain(state => addIntervals(state, count, rng.current!, n, z));
-  };
+  // Intervals are made only on a press, never in the server's render, so they come from Math.random: a fixed seed would give
+  // everyone the same first 100 (91 of them hitting, four points under 95%) every time.
+  const add = (count: number) => setRain(state => addIntervals(state, count, Math.random, n, z));
   const full = rain.total >= MAX_TOTAL;
   const rows = rain.shown.length;
-  const bodyH = Math.max(rows * PITCH + 4, 40);
+  const bodyH = Math.max(Math.min(rows, MAX_SHOWN) * PITCH + 4, 40);
   const ticks = [20, 30, 40, 50, 60, 70, 80];
   const misses = rain.total - rain.hits;
 
@@ -49,17 +48,16 @@ function CiRain() {
             <text x={X(t)} y={16} textAnchor="middle" className={t === MU ? f.tText : f.tMuted}>{t === MU ? 'μ = 50' : t}</text>
           </g>)}
         </svg>
-        <div style={{ maxHeight: VIEW, overflowY: 'auto', overscrollBehavior: 'contain' }}>
-          <svg width={w} height={bodyH} viewBox={`0 0 ${w} ${bodyH}`} role="img"
-            aria-label={rows ? `信頼区間 ${rows} 本の図。新しいものが上。真の平均を外した区間は赤` : 'まだ区間がありません'}>
-            <line x1={X(MU)} x2={X(MU)} y1={0} y2={bodyH} className={f.sText} strokeWidth={1.5} />
-            {rain.shown.map((x, i) => {
-              const y = 2 + i * PITCH + BAR / 2;
-              return <line key={rain.total - i} x1={X(x.lo)} x2={X(x.hi)} y1={y} y2={y}
-                className={x.hit ? f.sAccent : f.sError} strokeWidth={BAR} />;
-            })}
-          </svg>
-        </div>
+        <svg width={w} height={bodyH} viewBox={`0 0 ${w} ${bodyH}`} role="img"
+          aria-label={rows ? `信頼区間 ${rows} 本の図。新しいものが上。真の平均を外した区間は赤` : 'まだ区間がありません'}>
+          <line x1={X(MU)} x2={X(MU)} y1={0} y2={bodyH} className={f.sText} strokeWidth={1.5} />
+          {rain.shown.map((x, i) => {
+            const y = 2 + i * PITCH + BAR / 2;
+            // Counted from the oldest, so that a line keeps its shade as newer ones push it down.
+            return <line key={rain.total - i} x1={X(x.lo)} x2={X(x.hi)} y1={y} y2={y}
+              className={x.hit ? f.sAccent : f.sError} strokeWidth={BAR} strokeOpacity={(rain.total - i) % 2 ? 1 : 0.55} />;
+          })}
+        </svg>
       </div>
       <p className={f.readout}>
         <span className={f.line}>青は真の平均 μ = 50 を含んだ区間、赤は外した区間です{rain.total > 0 && `（外した区間：累計 ${misses} 本）`}。</span>

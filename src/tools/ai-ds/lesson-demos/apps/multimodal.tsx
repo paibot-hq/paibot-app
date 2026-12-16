@@ -13,6 +13,8 @@ const trim = (x: number, digits = 3) => {
   return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
 };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+// A negative number in brackets, so that a formula never shows two minuses in a row: "0.5 − (−0.2)".
+const paren = (s: string) => s.startsWith('−') ? `(${s})` : s;
 
 // ---------- clip-zero-shot ----------
 
@@ -197,7 +199,7 @@ function CfgGuidance() {
     <DemoCard title="w を動かして、合成した予測 ε̂ がどこへ押し出されるかを見る">
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>ε̂ = ε(∅) + w (ε(c) − ε(∅)) = ({fmt(e[0])}, {fmt(e[1])})</span>
-        <span className={f.line}>x 座標だけで見ると：{trim(u[0])} + {trim(w, 1)} × ({trim(c[0])} − {trim(u[0])}) = <b>{trim(guide1(u[0], c[0], w))}</b></span>
+        <span className={f.line}>x 座標だけで見ると：{paren(trim(u[0]))} + {trim(w, 1)} × ({trim(c[0])} − {paren(trim(u[0]))}) = <b>{trim(guide1(u[0], c[0], w))}</b></span>
       </p>
       <p className={f.status} data-tone={same ? 'warn' : undefined}>
         {same ? 'ε(∅) と ε(c) が重なっているので、ε̂ も同じ点です（条件の方向がないので w は効きません）。'
@@ -221,7 +223,6 @@ function CfgGuidance() {
           {through && <line x1={X(through[0][0])} y1={Y(through[0][1])} x2={X(through[1][0])} y2={Y(through[1][1])}
             className={`${f.sMuted} ${f.dash}`} strokeWidth={1.2} />}
           <Arrow x1={X(u[0])} y1={Y(u[1])} x2={X(e[0])} y2={Y(e[1])} />
-          <circle cx={X(e[0])} cy={Y(e[1])} r={7} className={f.fAccent} />
           {place(e, eLabel, f.tAccent, true)}
           {!same && place(u, 'ε(∅) 条件なし', f.tMuted, false)}
           {!same && place(c, 'ε(c) 条件あり', f.tText, false)}
@@ -229,13 +230,16 @@ function CfgGuidance() {
             {grip(u, 'u')}
             {grip(c, 'c')}
           </g>
+          {/* ε̂ as a ring drawn over the grips, so that it shows even where it sits on ε(c) (w = 1) or ε(∅) (w = 0). */}
+          <circle cx={X(e[0])} cy={Y(e[1])} r={12} className={f.sAccent} fill="none" strokeWidth={3} pointerEvents="none" />
         </svg>
       </div>
       <p className={f.readout}>w を上げると文に忠実になりやすいが、多様性は下がる傾向があります（ここでは画像は作らず、予測の位置だけを見ます）。表示の範囲は3点が収まるように自動で変わります。</p>
       <DemoStepper label="ガイダンスの強さ w" valueText={trim(w, 1)} min={0} max={10} step={0.5} value={w} onChange={x => setW(clamp(x, 0, 10))} />
       <details className={f.more}>
         <summary>座標を数字で動かす・初期位置に戻す</summary>
-        <div className={f.pair}>
+        {/* Two columns only where each stepper keeps a usable slider (the stepper puts its label on a row of its own). */}
+        <div className={width >= 480 ? f.pair : undefined}>
           {(['u', 'c'] as const).flatMap(which => ([0, 1] as const).map(k => {
             const q = which === 'u' ? u : c;
             return <DemoStepper key={`${which}${k}`} label={`${which === 'u' ? 'ε(∅)' : 'ε(c)'} の ${k ? 'y' : 'x'}`} valueText={fmt(q[k])}

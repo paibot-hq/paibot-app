@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { ARMS, BEST_ARM, averageRuns, clampEpsilon, estimates, greedyArms, greedyChance, pullMany, pulls, start, total, type Bandit } from './reinforcement-learning-math';
+import { ARMS, BEST_ARM, FIRST_SEED, averageRuns, clampEpsilon, estimates, greedyArms, greedyChance, pullMany, pulls, start, total, type Bandit } from './reinforcement-learning-math';
 
 // ml/reinforcement-learning's demo. bandit (step 5): three arms (hit with probability 0.3, 0.5, 0.6, hidden until asked) played
 // by ε-greedy. Each arm's pulls and estimate, the total and mean reward, the share of pulls on the best arm, and the cumulative
 // reward against the ideal 0.6 × pulls; "100 回やり直した平均" compares ε = 0, 0.1 and 1 over 100 fixed runs of 200 pulls.
 
-const FIRST_SEED = 1;
 const PRESETS = [['ε = 0（活用だけ）', 0], ['ε = 0.1', 0.1], ['ε = 1（探索だけ）', 1]] as const;
 const pct = (x: number) => `${fmt(x * 100, 0)}%`;
 
@@ -58,7 +57,7 @@ function BanditDemo() {
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}><b>引いた回数</b> {n}　<b>合計報酬</b> {sum}　<b>平均報酬</b> {n ? fmt(sum / n, 3) : '—'}</span>
-        <span className={f.line}><b>いちばん良い腕（腕 {BEST_ARM + 1}）を引いた割合</b> {n ? pct(share) : '—'}</span>
+        <span className={f.line}><b>いちばん良い腕{reveal ? `（腕 ${BEST_ARM + 1}）` : ''}を引いた割合</b> {n ? pct(share) : '—'}</span>
         <span className={f.line}>{greedy.length === 1
           ? `今の推定値で最大は腕 ${greedy[0] + 1}。次にこの腕が選ばれる確率 = 1 − ε + ε/3 = ${fmt(greedyChance(epsilon), 3)}`
           : `推定値が最大の腕が ${greedy.length} 本で同点です（活用のときは、その中から等確率に選びます）。`}</span>

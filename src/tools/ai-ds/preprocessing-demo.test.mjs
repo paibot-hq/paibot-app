@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fit, quantile, scaler, stdPop, transform } from './lesson-demos/data/preprocessing-math.ts';
+import { fit, minmaxLeakChange, quantile, scaler, stdPop, transform } from './lesson-demos/data/preprocessing-math.ts';
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`);
 
@@ -32,4 +32,12 @@ test('scaler: an outlier squeezes min-max, and a leak changes the yardstick', ()
   // Every value the same: no spread, no NaN.
   assert.equal(transform(fit([5, 5, 5], 'standard'), 7), 0);
   assert.equal(stdPop([]), 0);
+});
+
+test('scaler: the leak moves min-max only for a new value outside the training range', () => {
+  assert.deepEqual(minmaxLeakChange(80, 50), { minFrom: 20, minTo: 20, maxFrom: 80, maxTo: 80, changed: false });
+  assert.deepEqual(minmaxLeakChange(80, 86), { minFrom: 20, minTo: 20, maxFrom: 80, maxTo: 86, changed: true });
+  assert.deepEqual(minmaxLeakChange(80, 5), { minFrom: 20, minTo: 5, maxFrom: 80, maxTo: 80, changed: true });
+  near(scaler(80, 50, 'minmax', true).newScaled, 0.5); // same scale as without the leak
+  near(scaler(80, 86, 'minmax', true).newScaled, 1);
 });

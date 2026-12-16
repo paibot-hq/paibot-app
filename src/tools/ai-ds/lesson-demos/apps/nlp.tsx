@@ -25,6 +25,8 @@ function Arrow({ x1, y1, x2, y2, accent }: { x1: number; y1: number; x2: number;
   </>;
 }
 
+const GRIP_R = 22; // px round a tip that grabs it
+
 function WordVectors() {
   const [vs, setVs] = useState<Vec2[]>(WORDS.map(w => w.v));
   const [sel, setSel] = useState<number[]>([0, 1]); // in the order picked; the first is the one "2倍" acts on
@@ -50,9 +52,14 @@ function WordVectors() {
   };
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (event.button) return;
-    const grip = (event.target as Element).closest?.('[data-grip]');
-    if (!grip) return;
-    drag.current = { i: Number(grip.getAttribute('data-grip')), id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    if (!(event.target as Element).closest?.('[data-grip]')) return;
+    // The tip nearest the press (within the grip's 22px), not the grip drawn last: the tips of 犬 and 猫 start 24px apart.
+    const rect = svgRef.current!.getBoundingClientRect(), k = size / rect.width;
+    const px = (event.clientX - rect.left) * k, py = (event.clientY - rect.top) * k;
+    let i = -1, best = GRIP_R;
+    drawn.forEach((v, j) => { const d = Math.hypot(X(v[0]) - px, Y(v[1]) - py); if (d <= best) { best = d; i = j; } });
+    if (i < 0) return;
+    drag.current = { i, id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
     event.preventDefault();
   };
@@ -134,7 +141,7 @@ function WordVectors() {
               className={sel.includes(i) ? f.tAccent : f.tText}>{name(i)}</text>;
           })}
           {drawn.map((v, i) => <g key={`g${i}`} data-grip={i} className={f.grip}>
-            <circle cx={X(v[0])} cy={Y(v[1])} r={22} fill="transparent" />
+            <circle cx={X(v[0])} cy={Y(v[1])} r={GRIP_R} fill="transparent" />
             <circle cx={X(v[0])} cy={Y(v[1])} r={5} className={sel.includes(i) ? f.fAccent : f.fText} fillOpacity={0.85} />
           </g>)}
         </svg>
@@ -177,7 +184,8 @@ const T_PRESETS = [['ほぼ貪欲（T = 0.1）', 0.1], ['標準（T = 1.0）', 1
 
 function NextTokenTemperature() {
   const [t, setT] = useState(1.0);
-  const [chosen, setChosen] = useState<{ index: number; how: 'sample' | 'greedy' } | null>(null);
+  // What was picked, with the T and the probability at that moment (moving T afterwards does not change them).
+  const [chosen, setChosen] = useState<{ index: number; how: 'sample' | 'greedy'; t: number; p: number } | null>(null);
   const [counts, setCounts] = useState<number[]>(TOKENS.map(() => 0));
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const p = softmaxT(LOGITS, t);
@@ -188,7 +196,7 @@ function NextTokenTemperature() {
 
   const sample = () => {
     const i = sampleIndex(p, Math.random());
-    setChosen({ index: i, how: 'sample' });
+    setChosen({ index: i, how: 'sample', t, p: p[i] });
     setCounts(old => old.map((x, j) => (j === i ? x + 1 : x)));
   };
   const reset = () => { setChosen(null); setCounts(TOKENS.map(() => 0)); };
@@ -202,7 +210,8 @@ function NextTokenTemperature() {
     <DemoCard title="温度 T を動かして、次のトークンの確率を見る">
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>今日はとても{chosen ? <span style={{ color: 'var(--accent)' }}>{TOKENS[chosen.index]}</span> : '…'}</span>
-        <span className={f.line}>{chosen ? (chosen.how === 'greedy' ? '確率が最大の語を選びました（貪欲）。' : `確率 ${pct(p[chosen.index])} の分布から引きました。`) : '次のトークンはまだ選んでいません。'}</span>
+        <span className={f.line}>{chosen ? (chosen.how === 'greedy' ? `T = ${fmt(chosen.t, 1)} の分布で確率が最大の「${TOKENS[chosen.index]}」（確率 ${pct(chosen.p)}）を選びました（貪欲）。`
+          : `T = ${fmt(chosen.t, 1)} の分布から「${TOKENS[chosen.index]}」（確率 ${pct(chosen.p)}）を引きました。`) : '次のトークンはまだ選んでいません。'}</span>
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`温度 ${fmt(t, 1)} のときの次のトークンの確率：${TOKENS.map((x, i) => `${x} ${pct(p[i])}`).join('、')}`}>
@@ -226,7 +235,7 @@ function NextTokenTemperature() {
       </div>
       <div className={f.row}>
         <button type="button" className={f.button} onClick={sample}>1つサンプリング</button>
-        <button type="button" className={f.button} onClick={() => setChosen({ index: argmax(p), how: 'greedy' })}>最大を選ぶ（貪欲）</button>
+        <button type="button" className={f.button} onClick={() => setChosen({ index: argmax(p), how: 'greedy', t, p: p[argmax(p)] })}>最大を選ぶ（貪欲）</button>
         <button type="button" className={f.button} disabled={!chosen && drawn === 0} onClick={reset}>やり直す</button>
       </div>
       {drawn > 0 && <p className={f.readout}>これまでに引いた {drawn} 回：{TOKENS.map((x, i) => `${x} ${counts[i]}`).join('・')}</p>}

@@ -26,6 +26,10 @@ export const RISK_CARDS: readonly { id: string; text: string; answer: Tier; why:
   { id: 'stock', text: '在庫数の予測', answer: 'minimal', why: '人の権利や安全への影響が小さい最小リスクで、特別な義務はない。' },
 ];
 
+// The first shuffle of the cards (CardSorter deals them in seededOrder(RISK_CARDS, seed)): the four tiers mixed, no
+// tier twice in a row, so that neither the list's order (banned → high → transparency → minimal) nor runs give them away.
+export const RISK_SEED = 0;
+
 // --- eu-timeline: when each part applies --------------------------------------------------------------------------------
 
 export interface Day { y: number; m: number; d: number }

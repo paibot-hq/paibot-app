@@ -26,6 +26,29 @@ export const CONSENT_CARDS: readonly SortCard<ConsentBox>[] = [
     why: '第三者提供：公開されている情報でも、整理してデータベースにすれば個人データ。渡すには原則として本人の同意が要る。' },
 ];
 
+// A fixed shuffle for the sorters' cards (./privacy-law.tsx CardSorter), so that the order does not give the answers
+// away and the server and the browser draw the same order: Fisher–Yates driven by mulberry32 from the seed (no
+// Math.random). "やり直す" moves to the next seed, so each try gets another order.
+export function seededOrder<T>(items: readonly T[], seed: number): T[] {
+  let a = (seed * 0x9e3779b9 + 0x6d2b79f5) >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// The first shuffle of the third-party sorter: one whose answers never come twice in a row.
+export const CONSENT_SEED = 5;
+
 // --- anonymize ----------------------------------------------------------------------------------------------------------
 
 export const AS_OF = { y: 2026, m: 12, d: 16 }; // the lesson's date: ages are counted on it
@@ -88,3 +111,17 @@ export function groupSizes(p: Processing, members: readonly Member[] = MEMBERS):
 }
 
 export const uniqueRows = (p: Processing) => groupSizes(p).filter(n => n === 1).length;
+
+// The one line under the table about the oldest members (90 and over) when the birth date is shown in decades: alone in
+// their decades, or put together by "90歳以上にまとめる". null when there is nothing to say.
+export function oldNote(p: Processing, members: readonly Member[] = MEMBERS): string | null {
+  if (p.birth !== 'decade') return null;
+  const sizes = groupSizes(p, members);
+  const old = members.map((m, i) => ({ age: ageOf(m.birth), i })).filter(x => x.age >= 90);
+  if (old.length === 0) return null;
+  const ages = old.map(x => `${x.age}歳`).join('と');
+  if (p.cap90) return old.every(x => sizes[x.i] > 1) ? `※ 90歳以上にまとめたので、${ages}の${old.length}人が同じ組になりました。` : null;
+  const alone = old.filter(x => sizes[x.i] === 1);
+  if (alone.length === 0) return null;
+  return `※ ${alone.map(x => `${x.age}歳は「${Math.floor(x.age / 10) * 10}代」`).join('、')}で、それぞれ1人だけです。「90歳以上にまとめる」で同じ組にできます。`;
+}

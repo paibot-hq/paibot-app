@@ -77,3 +77,8 @@ export function averageRuns(epsilon: number, runs = 100, times = 200, seed = AVE
   }
   return { reward: reward / runs, best: best / runs };
 }
+
+// The first run's seed. With 4, 200 pulls at ε = 0 stick to arm 1 (total 62) while ε = 0.1 finds arm 3 (182 pulls, 113) and
+// ε = 1 gets 94, as the text below says; seed 1 would show ε = 0 winning first. "別の乱数で" goes on to 5, where ε = 0 is
+// lucky (122), so the luck of one run shows too.
+export const FIRST_SEED = 4;

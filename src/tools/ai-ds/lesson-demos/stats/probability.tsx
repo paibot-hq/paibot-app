@@ -3,7 +3,7 @@ import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../demos/s
 import type { LessonDemos } from '../index';
 import {
   COLS, FACE_PROBS, INDEPENDENT_COUNTS, MAX_ROLLS, MAX_TOTAL, MIN_TOTAL, ROWS, START_COUNTS, bump, colTotal, conditional,
-  emptyRecord, expected, independent, roll, rowTotal, total, type Counts,
+  emptyRecord, expected, iconGrid, independenceDigits, independent, roll, rowTotal, total, type Counts,
 } from './probability-math';
 
 // stats/probability's demos. joint-table (step 2): 100 people as icons and as a 2×2 table; tapping a heading narrows the
@@ -12,12 +12,14 @@ import {
 
 const sameCounts = (a: Counts, b: Counts) => a.every((row, r) => row.every((x, k) => x === b[r][k]));
 
-// A person: a head and shoulders, filled (bought) or outlined (did not); accent for スマホ, text colour for PC.
+// A person: a head and shoulders, filled (bought) or outlined (did not); スマホ a round head in the accent colour, PC a
+// square head in the text colour (the shape tells them apart where the colours are close).
 function Person({ cx, cy, c, row, bought, faded }: { cx: number; cy: number; c: number; row: number; bought: boolean; faded?: boolean }) {
   const colour = row === 0 ? 'var(--accent)' : 'var(--text)';
   const paint = bought ? { fill: colour, stroke: 'none' } : { fill: 'none', stroke: colour, strokeWidth: 1.3 };
   return <g opacity={faded ? 0.16 : 1}>
-    <circle cx={cx} cy={cy - c * 0.2} r={c * 0.16} style={paint} />
+    {row === 0 ? <circle cx={cx} cy={cy - c * 0.2} r={c * 0.16} style={paint} />
+      : <rect x={cx - c * 0.15} y={cy - c * 0.35} width={c * 0.3} height={c * 0.3} style={paint} />}
     <rect x={cx - c * 0.25} y={cy + c * 0.02} width={c * 0.5} height={c * 0.3} rx={c * 0.14} style={paint} />
   </g>;
 }
@@ -27,8 +29,8 @@ function JointTable() {
   const [sel, setSel] = useState<{ r: number; k: number; given: 'row' | 'col' }>({ r: 0, k: 0, given: 'row' });
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const n = total(counts);
-  const c = Math.max(18, Math.min(26, Math.floor(Math.max(200, width) / 10)));
-  const iconW = c * 10, iconH = Math.ceil(n / 10) * c;
+  const { cols, c } = iconGrid(n, width);
+  const iconW = c * cols, iconH = Math.ceil(n / cols) * c;
   const inCondition = (r: number, k: number) => (sel.given === 'row' ? r === sel.r : k === sel.k);
 
   const icons: { r: number; k: number }[] = [];
@@ -42,6 +44,8 @@ function JointTable() {
 
   const pPhone = rowTotal(counts, 0) / n, pBuy = colTotal(counts, 0) / n, pBoth = counts[0][0] / n;
   const indep = independent(counts);
+  // Not independent, yet equal to 3 decimals: more decimals, and both as fractions over n², so that they read apart.
+  const digits = independenceDigits(counts), exact = digits > 3;
 
   const cellStyle = { padding: '.15rem', textAlign: 'center' as const, borderTop: '1px solid var(--line)' };
   const btn = { width: '100%', padding: '.2rem .3rem', lineHeight: 1.25 };
@@ -50,11 +54,19 @@ function JointTable() {
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={iconW} height={Math.max(c, iconH)} viewBox={`0 0 ${iconW} ${Math.max(c, iconH)}`} role="img"
           aria-label={`${n} 人のアイコン。条件（${sel.given === 'row' ? ROWS[sel.r] : COLS[sel.k]}）の外は薄く表示`}>
-          {icons.map((icon, i) => <Person key={i} cx={(i % 10 + 0.5) * c} cy={(Math.floor(i / 10) + 0.5) * c} c={c} row={icon.r}
+          {icons.map((icon, i) => <Person key={i} cx={(i % cols + 0.5) * c} cy={(Math.floor(i / cols) + 0.5) * c} c={c} row={icon.r}
             bought={icon.k === 0} faded={!inCondition(icon.r, icon.k)} />)}
         </svg>
       </div>
-      <p className={f.readout}>色：<b style={{ color: 'var(--accent)' }}>スマホ</b>・<b>PC</b>、塗りつぶし：購入、線だけ：購入なし</p>
+      <p className={f.readout}>丸い頭：<b style={{ color: 'var(--accent)' }}>スマホ</b>、四角い頭：<b>PC</b>、塗りつぶし：購入、線だけ：購入なし</p>
+      <p className={f.readout} aria-live="polite">
+        {main.value === null ? <span className={f.warnLine}>{name(sel.given)}：条件の人数が 0 なので定義できません</span>
+          : <span className={f.big}>{name(sel.given)} = {show(main)}</span>}
+        <span className={f.line}>
+          逆向き {name(otherGiven)} = {show(other) ?? '定義できません（条件の人数が 0）'}
+          {main.value !== null && other.value !== null && (main.den !== other.den ? `　分子は同じ ${main.num} 人、分母が違う` : `　分子は同じ ${main.num} 人、分母もこのときは同じ`)}
+        </span>
+      </p>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.88rem', fontVariantNumeric: 'tabular-nums' }}>
         <thead><tr>
           <th />
@@ -84,19 +96,6 @@ function JointTable() {
           </tr>
         </tbody>
       </table>
-      <p className={f.readout} aria-live="polite">
-        {main.value === null ? <span className={f.warnLine}>{name(sel.given)}：条件の人数が 0 なので定義できません</span>
-          : <span className={f.big}>{name(sel.given)} = {show(main)}</span>}
-        <span className={f.line}>
-          逆向き {name(otherGiven)} = {show(other) ?? '定義できません（条件の人数が 0）'}
-          {main.value !== null && other.value !== null && (main.den !== other.den ? `　分子は同じ ${main.num} 人、分母が違う` : `　分子は同じ ${main.num} 人、分母もこのときは同じ`)}
-        </span>
-      </p>
-      <div className={f.readout}>
-        <div><b>独立なら</b> P(スマホ)P(購入) = {fmt(pPhone)} × {fmt(pBuy)} = {fmt(pPhone * pBuy, 3)}</div>
-        <div><b>実際の</b> P(スマホ, 購入) = {counts[0][0]}/{n} = {fmt(pBoth, 3)}</div>
-      </div>
-      <p className={f.status} data-tone={indep ? 'ok' : undefined}>{indep ? '独立です（同時確率が積に等しい）。' : '独立ではありません（同時確率と積が違う）。'}</p>
       <div className={f.pair}>
         {ROWS.flatMap((row, r) => COLS.map((col, k) => <div key={`${r}${k}`} style={{ display: 'flex', alignItems: 'center', gap: '.35rem', margin: '.15rem 0' }}>
           <span style={{ flex: '1 1 auto', fontSize: '.9rem' }}>{row}・{col}</span>
@@ -107,6 +106,13 @@ function JointTable() {
             onClick={() => setCounts(bump(counts, r, k, 1))}>＋</button>
         </div>))}
       </div>
+      <div className={f.readout}>
+        <div><b>独立なら</b> P(スマホ)P(購入) = {exact
+          ? `${rowTotal(counts, 0)}/${n} × ${colTotal(counts, 0)}/${n} = ${rowTotal(counts, 0) * colTotal(counts, 0)}/${n * n}`
+          : `${fmt(pPhone)} × ${fmt(pBuy)}`} = {fmt(pPhone * pBuy, digits)}</div>
+        <div><b>実際の</b> P(スマホ, 購入) = {counts[0][0]}/{n} = {exact && `${counts[0][0] * n}/${n * n} = `}{fmt(pBoth, digits)}</div>
+      </div>
+      <p className={f.status} data-tone={indep ? 'ok' : undefined}>{indep ? '独立です（同時確率が積に等しい）。' : '独立ではありません（同時確率と積が違う）。'}</p>
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={sameCounts(counts, INDEPENDENT_COUNTS)} onClick={() => setCounts(INDEPENDENT_COUNTS)}>独立にする</button>
         <button type="button" className={f.button} aria-pressed={sameCounts(counts, START_COUNTS)} onClick={() => setCounts(START_COUNTS)}>最初の表に戻す</button>

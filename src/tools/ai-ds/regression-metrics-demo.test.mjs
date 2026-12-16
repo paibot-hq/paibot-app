@@ -23,3 +23,15 @@ test('residuals: RMSE ≥ MAE, and errors stay within −10 to 10', () => {
   }
   assert.equal(clampErr(11), 10); assert.equal(clampErr(-12), -10); assert.equal(clampErr(3.4), 3);
 });
+
+test('residuals: the 5th error stepper buttons step the error by 1, also when it is negative (shown at 0)', async () => {
+  const { fifthByButton } = await import('./lesson-demos/eval/regression-metrics-math.ts');
+  assert.equal(fifthByButton(-3, 0), -4, '− on −3 (shown 0, asks 0) goes down, not up to 0');
+  assert.equal(fifthByButton(-3, 1), -2, '＋ on −3 (shown 0, asks 1) goes up by 1');
+  assert.equal(fifthByButton(0, 0), -1, '− on 0');
+  assert.equal(fifthByButton(0, 1), 1);
+  assert.equal(fifthByButton(5, 4), 4);
+  assert.equal(fifthByButton(5, 6), 6);
+  assert.equal(fifthByButton(10, 10), 10, '＋ at the top stays');
+  assert.equal(fifthByButton(-10, 0), -10, '− at the bottom stays');
+});

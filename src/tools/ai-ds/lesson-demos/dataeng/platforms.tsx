@@ -6,8 +6,8 @@ import {
   type Pair, type Placement, type Store,
 } from './platforms-math';
 
-// dataeng/platforms' demos. where-to-store (step 1): eight cards to sort into OLTP, DWH, data mart and data lake (tap a card,
-// then a box, or drag it), each placement judged. mapreduce (step 3): a word count over two nodes' documents, Map, shuffle
+// dataeng/platforms' demos. where-to-store (step 1): eight cards to sort into OLTP, DWH, data mart and data lake, one card at
+// a time (tap a box, or drag the card onto it), each placement judged. mapreduce (step 3): a word count over two nodes' documents, Map, shuffle
 // and Reduce one stage at a time, with a combiner that cuts the pairs sent over the network.
 
 const chip: CSSProperties = {
@@ -16,39 +16,40 @@ const chip: CSSProperties = {
 };
 const panel: CSSProperties = { display: 'grid', gap: '.35rem', alignContent: 'start', padding: '.5rem', border: '1px solid var(--line)', borderRadius: 8, minWidth: 0 };
 
+// The cards come one at a time (the next one in CARDS' order), above the boxes, so that on a phone the card, the boxes and
+// the verdict are all in view together.
 function WhereToStore() {
   const [placed, setPlaced] = useState<Placement[]>([]);
-  const [picked, setPicked] = useState<string | null>(null);
   const [last, setLast] = useState<Placement | null>(null);
   const left = CARDS.filter(c => !placed.some(p => p.card.id === c.id));
+  const card = left[0] ?? null;
   const s = score(placed);
   const drop = (cardId: string | null, box: Store) => {
-    const card = left.find(c => c.id === cardId);
-    if (!card) return;
-    const p = place(card, box);
+    const c = left.find(x => x.id === cardId);
+    if (!c) return;
+    const p = place(c, box);
     setPlaced([...placed, p]);
     setLast(p);
-    setPicked(null);
   };
-  const reset = () => { setPlaced([]); setPicked(null); setLast(null); };
-  const pickedCard = left.find(c => c.id === picked);
+  const reset = () => { setPlaced([]); setLast(null); };
   return (
-    <DemoCard title="カードをタップしてから、合う箱をタップする">
-      <div style={{ display: 'grid', gap: '.4rem' }} aria-label="まだ置いていないカード">
-        {left.map(c => <button key={c.id} type="button" className={f.button} aria-pressed={picked === c.id} draggable
-          onDragStart={(e: DragEvent) => { e.dataTransfer.setData('text/plain', c.id); setPicked(c.id); }}
-          onClick={() => setPicked(picked === c.id ? null : c.id)} style={{ textAlign: 'left', fontSize: '.9rem' }}>{c.text}</button>)}
-        {left.length === 0 && <p className={f.readout}>すべてのカードを置きました。</p>}
-      </div>
+    <DemoCard title="カードを1枚ずつ、合う箱に置く">
+      {card
+        ? <div style={{ display: 'grid', gap: '.3rem' }}>
+          <p className={f.readout}>{placed.length + 1} / {CARDS.length} 枚目（残り {left.length} 枚）：箱をタップして置く</p>
+          <div draggable onDragStart={(e: DragEvent) => e.dataTransfer.setData('text/plain', card.id)}
+            style={{ ...panel, borderColor: 'var(--accent)', borderWidth: 2, fontSize: '.95rem', fontWeight: 700, lineHeight: 1.5 }}>{card.text}</div>
+        </div>
+        : <p className={f.readout}>すべてのカードを置きました。</p>}
       <p className={f.status} data-tone={last ? (last.correct ? 'ok' : 'warn') : undefined} aria-live="polite">
-        {last ? feedback(last).map((line, i) => <span key={i} className={f.line}>{line}</span>)
-          : pickedCard ? `「${pickedCard.text}」を置く箱を選んでください。` : 'まずカードを1枚選んでください。'}
+        {last ? feedback(last).map((line, i) => <span key={i} className={f.line}>{line}</span>) : 'このカードに合う保存場所の箱を選んでください。'}
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.5rem' }}>
-        {STORES.map(box => <div key={box.key} role="button" tabIndex={0} aria-label={`${box.name}に置く`}
-          onClick={() => drop(picked, box.key)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(picked, box.key); } }}
+        {STORES.map(box => <div key={box.key} role="button" tabIndex={card ? 0 : -1} aria-disabled={!card}
+          aria-label={card ? `「${card.text}」を${box.name}に置く` : box.name}
+          onClick={() => drop(card?.id ?? null, box.key)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(card?.id ?? null, box.key); } }}
           onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); drop(e.dataTransfer.getData('text/plain'), box.key); }}
-          style={{ ...panel, minHeight: 88, cursor: picked ? 'pointer' : 'default', borderColor: picked ? 'var(--accent)' : 'var(--line)', borderWidth: picked ? 2 : 1 }}>
+          style={{ ...panel, minHeight: 88, cursor: card ? 'pointer' : 'default', borderColor: card ? 'var(--accent)' : 'var(--line)' }}>
           <b style={{ fontSize: '.9rem' }}>{box.name}</b>
           {placed.filter(p => p.box === box.key).map(p => <div key={p.card.id} style={{ fontSize: '.78rem', lineHeight: 1.45, color: p.correct ? 'var(--success)' : 'var(--error)' }}>
             {p.correct ? '○ ' : '× '}{p.card.text}

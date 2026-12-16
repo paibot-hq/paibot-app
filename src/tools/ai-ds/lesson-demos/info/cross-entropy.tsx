@@ -226,7 +226,7 @@ function ForecastBars({ mode }: { mode: Mode }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
         {cell('平均の罰 H(p,q)', natText(H))}{cell('消せない分 H(p)', natText(Hp))}{cell('腕の差 KL(p‖q)', natText(K), true)}
       </div>
-      <span className={f.line}><span style={swatch({ background: 'var(--muted)', opacity: 0.55 })} />H(p)　<span style={swatch({ background: 'var(--error)' })} />KL　（帯の目盛りはナット。3 を超えた分は省略）</span>
+      <span className={f.line}><span style={swatch({ background: 'var(--muted)', opacity: 0.55 })} />H(p)　<span style={swatch({ background: 'var(--error)' })} />KL　（帯の目盛りはナット。3 を超えた分は省略。数字は四捨五入なので、足すと 0.01 ずれることがあります）</span>
       {K === Infinity && <span className={f.warnLine}>本当は起きうる出来事に q = 0 を付けたので、KL も H(p,q) も無限大です。</span>}
     </div>;
   } else {

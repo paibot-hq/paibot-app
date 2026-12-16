@@ -2,8 +2,8 @@ import { useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  ATTACKS, GROUP_KEYS, KEY_NAME, PARITY_PRESETS, SCENES, START, attackById, closeness, isMatch, range, rates, ratio, setCount,
-  type Group, type GroupKey,
+  ATTACKS, ATTACK_ORDER, GROUP_KEYS, KEY_NAME, PARITY_PRESETS, SCENES, START, attackById, closeness, isMatch, range, rateFractions, rates,
+  ratio, ratioWords, setCount, type Fraction, type Group, type GroupKey,
 } from './fairness-safety-math';
 
 // ethics/fairness-safety's demos. parity-ratio (step 2): two groups' counts → pass rates (demographic parity), true
@@ -16,21 +16,21 @@ const ratioColor = (r: number) => {
   const green = Math.round(Math.min(1, Math.max(0, (closeness(r) - 0.5) / 0.5)) * 100);
   return `color-mix(in srgb, var(--success) ${green}%, var(--error))`;
 };
-const ratioWords = (r: number) => (closeness(r) >= 0.9 ? 'ほぼ1（そろっている）' : closeness(r) >= 0.8 ? '1からやや離れている' : '1から大きく離れている');
 
-function RateRow({ title, a, b, note, big }: { title: string; a: number | null; b: number | null; note: string; big?: boolean }) {
+function RateRow({ title, a, b, fa, fb, note, big }: { title: string; a: number | null; b: number | null; fa: Fraction; fb: Fraction; note: string; big?: boolean }) {
   const r = ratio(a, b);
   const color = r === null ? 'var(--muted)' : ratioColor(r);
-  const bar = (name: string, v: number | null) => <div style={{ display: 'grid', gridTemplateColumns: '1.4em 1fr 3.4em', gap: '.4rem', alignItems: 'center' }}>
+  // the rate with the counts it comes from, so that the ratio can be checked from the people: "0.03（2/60）"
+  const bar = (name: string, v: number | null, [num, den]: Fraction) => <div style={{ display: 'grid', gridTemplateColumns: '1.4em 1fr auto', gap: '.4rem', alignItems: 'center' }}>
     <b>{name}</b>
     <div style={{ height: 14, background: 'color-mix(in srgb, var(--line) 50%, transparent)', borderRadius: 4, overflow: 'hidden' }}>
       {v !== null && <div style={{ width: `${v * 100}%`, height: '100%', background: color }} />}
     </div>
-    <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{v === null ? '—' : fmt(v)}</span>
+    <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{v === null ? '—' : <>{fmt(v)}<small style={{ color: 'var(--muted)' }}>（{num}/{den}）</small></>}</span>
   </div>;
   return <div style={{ borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--line)', borderRadius: 8, padding: '.45rem .6rem', display: 'grid', gap: '.25rem' }}>
     <div style={{ fontSize: '.9rem' }}><b>{title}</b> <small style={{ color: 'var(--muted)' }}>{note}</small></div>
-    {bar('A', a)}{bar('B', b)}
+    {bar('A', a, fa)}{bar('B', b, fb)}
     {(a === null || b === null) && <small style={{ color: 'var(--error)' }}>{a === null ? 'A' : 'B'} の率は{UNDEFINED}</small>}
     <div style={{ fontSize: big ? '1.15rem' : '.95rem', fontWeight: 700 }}>
       比（B ÷ A）＝ <span style={{ color }}>{r === null ? UNDEFINED : fmt(r)}</span>
@@ -47,6 +47,8 @@ function ParityRatio() {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const wide = width >= 560;
   const ra = rates(groups.a), rb = rates(groups.b);
+  const fa = rateFractions(groups.a), fb = rateFractions(groups.b);
+  const ratioText = (x: number | null, y: number | null) => { const r = ratio(x, y); return r === null ? '定義できない' : fmt(r); };
 
   const change = (side: 'a' | 'b', key: GroupKey, value: number) => {
     const { group, cut } = setCount(groups[side], key, value);
@@ -72,15 +74,19 @@ function ParityRatio() {
   return (
     <DemoCard title="2つのグループの人数を動かして、率と比を見る">
       <div ref={wrapRef} style={{ display: 'grid', gap: '.45rem' }} aria-live="polite">
-        <RateRow title="通過率" note="通過者 ÷ 応募者（人口統計的パリティ）" a={ra.pass} b={rb.pass} big />
-        <RateRow title="真陽性率" note="適した人のうちの通過者 ÷ 適した人数（機会均等）" a={ra.tpr} b={rb.tpr} />
-        <RateRow title="偽陽性率" note="（通過者 − 適した人のうちの通過者）÷（応募者 − 適した人数）" a={ra.fpr} b={rb.fpr} />
+        <RateRow title="通過率" note="通過者 ÷ 応募者（人口統計的パリティ）" a={ra.pass} b={rb.pass} fa={fa.pass} fb={fb.pass} big />
+        <RateRow title="真陽性率" note="適した人のうちの通過者 ÷ 適した人数（機会均等）" a={ra.tpr} b={rb.tpr} fa={fa.tpr} fb={fb.tpr} />
+        <RateRow title="偽陽性率" note="（通過者 − 適した人のうちの通過者）÷（応募者 − 適した人数）" a={ra.fpr} b={rb.fpr} fa={fa.fpr} fb={fb.fpr} />
       </div>
       <p className={f.readout}>比の算出式：比 ＝ B の率 ÷ A の率（1 に近いほど、そろっている）</p>
-      {notice && <p className={f.status} data-tone="warn" aria-live="polite">{notice}</p>}
       <div className={`${f.row} ${f.strip}`} role="group" aria-label="プリセット">
         {PARITY_PRESETS.map(p => <button key={p.label} type="button" className={f.button} aria-pressed={samePreset(p)} onClick={() => { setGroups({ a: p.a, b: p.b }); setNotice(''); }}>{p.label}</button>)}
       </div>
+      {/* the three ratios again, right over the sliders, so that they stay in view while the counts move */}
+      <p className={f.readout} style={{ fontWeight: 700 }}>
+        比（B ÷ A）：通過率 {ratioText(ra.pass, rb.pass)}／真陽性率 {ratioText(ra.tpr, rb.tpr)}／偽陽性率 {ratioText(ra.fpr, rb.fpr)}
+      </p>
+      {notice && <p className={f.status} data-tone="warn" aria-live="polite">{notice}</p>}
       {wide ? <div className={f.pair}>{sliders('a')}{sliders('b')}</div> : <>
         <div className={f.row} role="tablist" aria-label="グループ">
           {(['a', 'b'] as const).map(s => <button key={s} type="button" role="tab" aria-selected={tab === s} className={f.button} aria-pressed={tab === s} onClick={() => setTab(s)}>{s.toUpperCase()}</button>)}
@@ -128,7 +134,7 @@ function AttackMatch() {
         </div>
         <div style={{ display: 'grid', gap: '.35rem', alignContent: 'start' }}>
           <small style={{ color: 'var(--muted)' }}>攻撃名</small>
-          {ATTACKS.map(a => <button key={a.id} type="button" disabled={used.has(a.id) || !scene} onClick={() => tryAttack(a.id)}
+          {ATTACK_ORDER.map(attackById).map(a => <button key={a.id} type="button" disabled={used.has(a.id) || !scene} onClick={() => tryAttack(a.id)}
             style={{ ...pick, opacity: used.has(a.id) ? 0.45 : 1, cursor: used.has(a.id) || !scene ? 'default' : 'pointer' }}>{a.name}</button>)}
         </div>
       </div>

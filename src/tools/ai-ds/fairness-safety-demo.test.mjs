@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  ATTACKS, PARITY_PRESETS, SCENES, START, closeness, isMatch, isValid, range, rates, ratio, setCount,
+  ATTACKS, ATTACK_ORDER, PARITY_PRESETS, rateFractions, ratioWords, shownRatio, SCENES, START, closeness, isMatch, isValid, range, rates, ratio, setCount,
 } from './lesson-demos/ethics/fairness-safety-math.ts';
 
 const r2 = x => Math.round(x * 100) / 100;
@@ -53,4 +53,33 @@ test('attack-match: one attack for each scene', () => {
   assert.ok(isMatch('s1', 'adversarial'));
   assert.ok(!isMatch('s1', 'poisoning'));
   assert.deepEqual(ATTACKS.filter(a => a.stage === '学習時').map(a => a.id), ['poisoning']);
+});
+
+test('parity-ratio: fractions beside the rates, and words from the shown ratio', () => {
+  const [, sameRate] = PARITY_PRESETS;
+  const fa = rateFractions(sameRate.a), fb = rateFractions(sameRate.b);
+  assert.deepEqual([fa.fpr, fb.fpr], [[2, 60], [16, 60]]);
+  assert.deepEqual([fa.pass, fa.tpr], [[30, 100], [28, 40]]);
+  // the fractions are the rates
+  for (const p of PARITY_PRESETS) for (const g of [p.a, p.b]) {
+    const r = rates(g), fr = rateFractions(g);
+    for (const k of ['pass', 'tpr', 'fpr']) if (r[k] !== null) assert.equal(r[k], fr[k][0] / fr[k][1]);
+  }
+  // 16/60 over 2/60 is 8 exactly, which the fractions show (0.27 / 0.03 would be 9)
+  assert.equal(ratio(rates(sameRate.a).fpr, rates(sameRate.b).fpr), 8);
+  // the same shown "0.80" gets the same words: 35/44 = 0.795… and 40/50 = 0.8
+  const r1 = ratio(44 / 100, 35 / 100), r2_ = ratio(50 / 100, 40 / 100);
+  assert.equal(shownRatio(r1), 0.8);
+  assert.equal(shownRatio(r2_), 0.8);
+  assert.equal(ratioWords(r1), '1からやや離れている');
+  assert.equal(ratioWords(r2_), '1からやや離れている');
+  assert.equal(ratioWords(0.895), 'ほぼ1（そろっている）'); // shown as 0.90, so its words are those of 0.90
+  assert.equal(ratioWords(1.25), '1からやや離れている');
+  assert.equal(ratioWords(0.5), '1から大きく離れている');
+  assert.equal(ratioWords(1), 'ほぼ1（そろっている）');
+});
+
+test('attack-match: the names are not shown in the scenes\' order', () => {
+  assert.deepEqual([...ATTACK_ORDER].sort(), ATTACKS.map(a => a.id).sort());
+  SCENES.forEach((s, i) => assert.notEqual(ATTACK_ORDER[i], s.answer, `${s.id}: the name beside it is not its answer`));
 });

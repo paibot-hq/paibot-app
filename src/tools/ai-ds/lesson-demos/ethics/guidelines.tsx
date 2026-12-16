@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  ANNEX3_NOTE, ANNEX3_ORIGINAL, FIRST_MONTH, LESSON_DAY, MILESTONES, MONTH_COUNT, RISK_CARDS, TIERS, applied, appliedText,
+  ANNEX3_NOTE, ANNEX3_ORIGINAL, FIRST_MONTH, LESSON_DAY, MILESTONES, MONTH_COUNT, RISK_CARDS, RISK_SEED, TIERS, applied, appliedText,
   dateText, dayNumber, monthDay, monthIndex, type Day, type Tier,
 } from './guidelines-math';
 import { CardSorter } from './privacy-law';
@@ -12,7 +12,7 @@ import { CardSorter } from './privacy-law';
 
 function EuRiskSort() {
   const notes = Object.fromEntries(TIERS.map(t => [t.id, `主な扱い：${t.duty}`])) as Record<Tier, string>;
-  return <CardSorter title="AI の利用例を、EU の AI 法の4区分に振り分ける" boxes={TIERS} cards={RISK_CARDS} notes={notes} />;
+  return <CardSorter title="AI の利用例を、EU の AI 法の4区分に振り分ける" boxes={TIERS} cards={RISK_CARDS} notes={notes} seed={RISK_SEED} />;
 }
 
 const AXIS_END: Day = { y: 2029, m: 1, d: 1 };

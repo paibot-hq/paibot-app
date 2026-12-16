@@ -59,12 +59,14 @@ function Simpson() {
         <button type="button" className={f.button} aria-pressed={isInitial} onClick={() => { setA(SIMPSON_INITIAL.a); setB(SIMPSON_INITIAL.b); }}>逆転する例</button>
         <button type="button" className={f.button} aria-pressed={sameMix} onClick={() => { setA({ ...a, pcPct: 50 }); setB({ ...b, pcPct: 50 }); }}>構成が同じ</button>
       </div>
-      <DemoStepper label="A 案の PC の割合" valueText={`${a.pcPct}%`} min={0} max={100} step={5} value={a.pcPct} onChange={v => setA({ ...a, pcPct: v })} />
-      <DemoStepper label="B 案の PC の割合" valueText={`${b.pcPct}%`} min={0} max={100} step={5} value={b.pcPct} onChange={v => setB({ ...b, pcPct: v })} />
+      <p className={f.readout}><b>PC の割合</b>（各案 4,000 人のうち）</p>
+      <DemoStepper label="A 案" valueText={`${a.pcPct}%`} min={0} max={100} step={5} value={a.pcPct} onChange={v => setA({ ...a, pcPct: v })} />
+      <DemoStepper label="B 案" valueText={`${b.pcPct}%`} min={0} max={100} step={5} value={b.pcPct} onChange={v => setB({ ...b, pcPct: v })} />
       <details className={f.more}>
         <summary>CVR も変える</summary>
-        {([['A 案 PC', a, setA, 'cvrPc'], ['A 案 スマホ', a, setA, 'cvrSp'], ['B 案 PC', b, setB, 'cvrPc'], ['B 案 スマホ', b, setB, 'cvrSp']] as const)
-          .map(([label, arm, set, key]) => <DemoStepper key={label} label={`${label}の CVR`} valueText={`${arm[key].toFixed(1)}%`} min={0.5} max={10} step={0.1}
+        <p className={f.readout}><b>CVR</b>（案・端末ごと）</p>
+        {([['A・PC', a, setA, 'cvrPc'], ['A・スマホ', a, setA, 'cvrSp'], ['B・PC', b, setB, 'cvrPc'], ['B・スマホ', b, setB, 'cvrSp']] as const)
+          .map(([label, arm, set, key]) => <DemoStepper key={label} label={label} valueText={`${arm[key].toFixed(1)}%`} min={0.5} max={10} step={0.1}
             value={arm[key]} onChange={v => set({ ...arm, [key]: Math.round(v * 10) / 10 })} />)}
       </details>
     </DemoCard>
@@ -96,10 +98,11 @@ function AbSampleSize() {
   return (
     <DemoCard title="検出したい差を小さくして、必要な人数を見る">
       <div className={f.readout} aria-live="polite">
-        {n === null ? <span className={f.warnLine}>p_B を p_A より大きくしてください</span> : <>
+        {n === null ? <span className={f.warnLine}>p<sub>B</sub> を p<sub>A</sub> より大きくしてください</span> : <>
           <span className={f.big}>1群あたり {people(n)}</span>
-          <span className={f.line}>2群の合計 {people(2 * n)}（p_A {fmt(pA, 1)}% と p_B {fmt(pB, 1)}%、差 {fmt(diff, 2)} ポイント）</span>
-          {before !== null && <span className={f.line}>差を半分にする前の {people(before)} の <b>{fmt(n / before, 2)} 倍</b></span>}
+          <span className={f.line}>2群の合計 {people(2 * n)}（p<sub>A</sub> {fmt(pA, 1)}% と p<sub>B</sub> {fmt(pB, 1)}%、差 {fmt(diff, 2)} ポイント）</span>
+          {before !== null && <span className={f.line}>差を半分にする前の {people(before)} の <b>{fmt(n / before, 2)} 倍</b>
+            （p<sub>B</sub> が変わると分散の項 p<sub>B</sub>(1−p<sub>B</sub>) も変わるので、ちょうど 4 倍にはなりません）</span>}
           {time ? <span className={f.line}>必要な日数 2n ÷ 1日の訪問者数 = {fmt(time.days, 3)} 日 → <b>{time.weeks} 週</b>（7日単位に切り上げ）</span>
             : <span className={f.line}>1日の訪問者数を入れると、必要な週数が出ます。</span>}
         </>}
@@ -122,8 +125,8 @@ function AbSampleSize() {
           onClick={() => { setBefore(n); setDiff(diff / 2); }}>差を半分にする</button>
       </div>
       {diff / 2 < 0.1 - 1e-9 && <p className={f.readout}>差が 0.2 ポイントより小さいときは、半分にすると 0.1 ポイントを下回るので押せません。</p>}
-      <DemoStepper label="現在の CVR p_A" valueText={`${fmt(pA, 1)}%`} min={1} max={30} step={0.5} value={pA} onChange={v => change(() => setPA(v))} />
-      <DemoStepper label="検出したい CVR p_B" valueText={`${fmt(pB, 2)}%`} min={pA + 0.1} max={pA + 5} step={0.1} value={pB}
+      <DemoStepper label="現在の CVR" valueText={`${fmt(pA, 1)}%`} min={1} max={30} step={0.5} value={pA} onChange={v => change(() => setPA(v))} />
+      <DemoStepper label="検出したい CVR" valueText={`${fmt(pB, 2)}%`} min={pA + 0.1} max={pA + 5} step={0.1} value={pB}
         onChange={v => change(() => setDiff(Math.min(5, Math.max(0.1, Math.round((v - pA) * 10) / 10))))} />
       <div className={f.row} role="group" aria-label="有意水準 α（両側）">
         <span className={f.readout} style={{ alignSelf: 'center' }}>有意水準 α（両側）</span>
@@ -137,7 +140,10 @@ function AbSampleSize() {
         <input type="number" min={0} step={100} inputMode="numeric" value={dailyText} onChange={e => setDailyText(e.target.value)}
           style={{ width: '7em', minHeight: 44, font: 'inherit', fontSize: '1rem', padding: '0 .4rem', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--bg)', color: 'var(--text)' }} />人
       </label>
-      <p className={f.readout}>n = (z<sub>1−α/2</sub> ＋ z<sub>1−β</sub>)² {'{'}p_A(1−p_A) ＋ p_B(1−p_B){'}'} ÷ (p_B − p_A)²、z = {Z_ALPHA[alpha]}、{Z_POWER[power]}</p>
+      <p className={f.readout}>
+        n = (z<sub>1−α/2</sub> ＋ z<sub>1−β</sub>)² {'{'}p<sub>A</sub>(1−p<sub>A</sub>) ＋ p<sub>B</sub>(1−p<sub>B</sub>){'}'} ÷ (p<sub>B</sub> − p<sub>A</sub>)²、
+        z<sub>1−α/2</sub> = {Z_ALPHA[alpha]}、z<sub>1−β</sub> = {Z_POWER[power]}（p<sub>A</sub> は現在の CVR、p<sub>B</sub> は検出したい CVR、検出力 = 1 − β）
+      </p>
     </DemoCard>
   );
 }

@@ -15,7 +15,9 @@ const glyph: CSSProperties = { display: 'inline-flex', alignItems: 'center', jus
   border: '1px solid var(--muted)', borderRadius: 4, margin: '0 2px 2px 0', fontSize: '.9rem', background: 'var(--surface)', color: 'var(--text)' };
 
 // A string as the inside person sees it: shape cards, one a character.
-const Shapes = ({ text }: { text: string }) => <span aria-label={`記号の並び ${text}`}>{shapes(text).map((ch, i) => <span key={i} style={glyph}>{ch}</span>)}</span>;
+// lang: the characters are Chinese (simplified), so that they are drawn in one Chinese face and read as Chinese.
+const Shapes = ({ text }: { text: string }) => <span lang="zh-Hans">{shapes(text).map((ch, i) => <span key={i} style={glyph}>{ch}</span>)}</span>;
+const Zh = ({ children }: { children: string }) => <span lang="zh-Hans">{children}</span>;
 
 type Stage = 'idle' | 'in' | 'rule' | 'out';
 
@@ -42,7 +44,7 @@ function ChineseRoom() {
   const slipX = stage === 'in' ? wallX - 18 : stage === 'rule' ? w * 0.62 : stage === 'out' ? w * 0.16 : -100;
   const lit = stage === 'rule' || stage === 'out' ? answer!.rule : null;
   const say = (text: string, ja: string) => outside
-    ? <span><span style={{ fontSize: '1.05rem' }}>{text}</span><br /><small style={{ color: 'var(--muted)' }}>{ja}</small></span>
+    ? <span><span lang="zh-Hans" style={{ fontSize: '1.05rem' }}>{text}</span><br /><small style={{ color: 'var(--muted)' }}>{ja}</small></span>
     : <Shapes text={text} />;
 
   return (
@@ -79,12 +81,15 @@ function ChineseRoom() {
           </g>}
         </svg>
       </div>
-      {whole && <p className={f.status} data-tone="ok">システム論的な反論：理解しているのはこの全体？</p>}
+      <div className={f.row}>
+        <button type="button" className={f.button} aria-pressed={whole} onClick={() => setWhole(!whole)}>{whole ? '✓ ' : ''}部屋全体を囲む</button>
+      </div>
+      {whole && <p className={f.status} data-tone="ok" aria-live="polite">システム論的な反論：理解しているのはこの全体？</p>}
       <div className={f.readout}><b>差し入れる文を選ぶ</b></div>
       <div style={{ display: 'grid', gap: '.35rem', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
         {ROOM_INPUTS.map((x, i) => <button key={x.text} type="button" className={f.button} aria-pressed={input === i} onClick={() => send(i)} style={{ textAlign: 'left' }}>
           {i === ROOM_INPUTS.length - 1 ? <>規則集にない文<br /></> : null}
-          {outside ? <>{x.text}<br /><small style={{ color: 'var(--muted)' }}>{x.ja}</small></> : <Shapes text={x.text} />}
+          {outside ? <><Zh>{x.text}</Zh><br /><small style={{ color: 'var(--muted)' }}>{x.ja}</small></> : <Shapes text={x.text} />}
         </button>)}
       </div>
       {sent && <div style={{ display: 'grid', gap: '.4rem', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }} aria-live="polite">
@@ -101,18 +106,15 @@ function ChineseRoom() {
       <div className={f.readout}><b>規則集</b>{outside ? '' : '（中の人が読めるのは、形についての指示だけ）'}</div>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '.3rem' }}>
         {ROOM_RULES.map((r, i) => <li key={r.in} style={{ ...box, borderColor: lit === i ? 'var(--accent)' : 'var(--line)', borderWidth: lit === i ? 2 : 1 }}>
-          {outside ? <>{r.in} → {r.out}<br /><small style={{ color: 'var(--muted)' }}>{r.inJa} → {r.outJa}</small></>
+          {outside ? <><Zh>{r.in}</Zh> → <Zh>{r.out}</Zh><br /><small style={{ color: 'var(--muted)' }}>{r.inJa} → {r.outJa}</small></>
             : <>この形の並び <Shapes text={r.in} /> が来たら、この形の並び <Shapes text={r.out} /> を返す</>}
         </li>)}
         <li style={{ ...box, borderColor: lit === -1 ? 'var(--accent)' : 'var(--line)', borderWidth: lit === -1 ? 2 : 1 }}>
-          {outside ? <>どれにも合わなければ『{FALLBACK.out}』（{FALLBACK.outJa.replace('。', '')}）を返す</>
+          {outside ? <>どれにも合わなければ『<Zh>{FALLBACK.out}</Zh>』（{FALLBACK.outJa.replace('。', '')}）を返す</>
             : <>どれにも合わなければ <Shapes text={FALLBACK.out} /> を返す</>}
         </li>
       </ol>
       {lit === -1 && <p className={f.readout}>一致する行がないので、最後の行が使われました。</p>}
-      <div className={f.row}>
-        <button type="button" className={f.button} aria-pressed={whole} onClick={() => setWhole(!whole)}>{whole ? '✓ ' : ''}部屋全体を囲む</button>
-      </div>
     </DemoCard>
   );
 }
@@ -149,7 +151,7 @@ function FrameRobot() {
     if (run.outcome === 'success') { status = '成功：バッテリーだけを降ろして運び出しました。あなたはどれが関係するかを知っていたから選べました。それを前もって決められないのがフレーム問題です。'; tone = 'ok'; }
     else if (run.outcome === 'bomb') { status = '失敗：爆弾の項目を確かめずに出たので、ワゴンごと爆弾を持ち出しました。'; tone = 'warn'; }
     else { status = `失敗：確かめる時間の合計が ${TIME_LIMIT} 秒を超え、時間切れになりました${robot === 'r3' ? '（関係ないものの洗い出しに追われた）' : robot === 'r2' ? '（関係ない副作用まで考え込んだ）' : ''}。`; tone = 'warn'; }
-  } else if (shown !== null) status = `確かめ中：${ITEMS[current!]}`;
+  } else if (shown !== null) status = `確かめ中：${ITEMS[current!]}（残り ${timer} 秒）`;
 
   const w = Math.max(280, Math.min(width, 480)), h = 130, roomW = w - 110;
   const exploded = finished && run.outcome !== 'success';
@@ -188,7 +190,7 @@ function FrameRobot() {
         </svg>
       </div>
       <p className={f.readout}>
-        <span className={f.line}><b>{ROBOT_NAME[robot]}</b>：1項目 {per} 秒{robot === 'r3' ? '（「関係ないか」の判定）' : ''}</span>
+        <span className={f.line}><b>{ROBOT_NAME[robot]}</b>：{robot === 'custom' ? `自分で選ぶときは、1項目 ${per} 秒で確かめます（4 秒は 3号の「関係ないか」の判定だけ）` : `1項目 ${per} 秒`}{robot === 'r3' ? '（「関係ないか」の判定）' : ''}</span>
         <span className={f.line}>予定の合計：<b>{plan} 秒</b>（制限 {TIME_LIMIT} 秒）。チェックを付けるだけではタイマーは減りません。</span>
       </p>
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: '.1rem' }}>

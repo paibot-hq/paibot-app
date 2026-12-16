@@ -1,16 +1,34 @@
-import { useState } from 'react';
-import { DemoCard, DemoStepper, figureStyles as f, useElementWidth } from '../../demos/shared';
+import { useId, useState } from 'react';
+import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { A_CORES, B_CORES, CARDS, JOBS, UNIT, barWidth, nextPlace, time, type Place, type Work } from './hardware-math';
+import { A_CORES, B_CORES, CARDS, JOBS, UNIT, barWidth, cardOrder, coreStep, time, type Place, type Side, type Work } from './hardware-math';
 
 // nn/hardware's demos. parallel-workers (step 2): a CPU-like device (few fast cores) and a GPU-like one (many slow cores) on
 // 1000 independent multiplications or 1000 chained steps; which is faster turns round with the shape of the work.
-// cpu-gpu-sort (step 5): eight jobs to sort into "CPU" and "GPU・TPU" (a tap moves a card on), then checked with reasons.
+// cpu-gpu-sort (step 5): eight jobs to sort into "CPU" and "GPU・TPU" (each card stays where it is and has its own two
+// buttons), then checked with reasons.
 
 const WORKS: { key: Work; label: string }[] = [
   { key: 'independent', label: '独立した掛け算 1000 個' },
   { key: 'chain', label: '前の結果を使う 1000 段の計算' },
 ];
+
+// A step slider over the powers of two (the stepper's layout), whose − and ＋ halve and double the cores; the slider reads out
+// the cores, not its index.
+function CoresControl({ name, cores, index, onChange }: { name: string; cores: readonly number[]; index: number; onChange: (i: number) => void }) {
+  const id = useId();
+  return (
+    <div className={f.stepper}>
+      <label htmlFor={id}>{name} のコア数 <output htmlFor={id}>{cores[index]}</output></label>
+      <button type="button" className={f.button} style={{ fontSize: '.95rem' }} aria-label={`${name} のコア数を半分にする`} disabled={index <= 0}
+        onClick={() => onChange(coreStep(index, -1, cores.length))}>÷2</button>
+      <input id={id} type="range" min={0} max={cores.length - 1} step={1} value={index} aria-valuetext={`${cores[index]} コア`}
+        onChange={e => onChange(Number(e.target.value))} />
+      <button type="button" className={f.button} style={{ fontSize: '.95rem' }} aria-label={`${name} のコア数を2倍にする`} disabled={index >= cores.length - 1}
+        onClick={() => onChange(coreStep(index, 1, cores.length))}>×2</button>
+    </div>
+  );
+}
 
 function ParallelWorkers() {
   const [work, setWork] = useState<Work>('independent');
@@ -55,52 +73,56 @@ function ParallelWorkers() {
         </svg>
       </div>
       {notes.map(n => <p key={n} className={f.status}>{n}</p>)}
-      <DemoStepper label="装置 A のコア数" valueText={`${a}`} min={0} max={A_CORES.length - 1} step={1} value={ai} onChange={setAi} />
-      <DemoStepper label="装置 B のコア数" valueText={`${b}`} min={0} max={B_CORES.length - 1} step={1} value={bi} onChange={setBi} />
+      <CoresControl name="装置 A" cores={A_CORES} index={ai} onChange={setAi} />
+      <CoresControl name="装置 B" cores={B_CORES} index={bi} onChange={setBi} />
       <p className={f.readout}>時間の数値は、説明のための仮の値です（単位時間）。</p>
     </DemoCard>
   );
 }
 
-const BOX: Record<Place, string> = { none: '未振り分け', cpu: 'CPU が向く', gpu: 'GPU・TPU が向く' };
+const BOX: Record<Side, string> = { cpu: 'CPU が向く', gpu: 'GPU・TPU が向く' };
+const SIDES: { key: Side; label: string }[] = [{ key: 'cpu', label: 'CPU' }, { key: 'gpu', label: 'GPU・TPU' }];
 
 function CpuGpuSort() {
   const [places, setPlaces] = useState<Place[]>(CARDS.map(() => 'none'));
   const [checked, setChecked] = useState(false);
+  const [round, setRound] = useState(0);
+  const order = cardOrder(round);
   const left = places.filter(p => p === 'none').length;
   const right = places.filter((p, i) => p === CARDS[i].answer).length;
   const allRight = checked && right === CARDS.length;
-  const tap = (i: number) => { setPlaces(ps => ps.map((p, j) => j === i ? nextPlace(p) : p)); setChecked(false); };
-
-  const box = (place: Place) => <div key={place} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: '.5rem', margin: '.4rem 0',
-    background: place === 'none' ? undefined : 'var(--surface)' }}>
-    <p className={f.readout}><b>{BOX[place]}</b>（{places.filter(p => p === place).length} 枚）</p>
-    <div style={{ display: 'grid', gap: '.35rem', marginTop: '.3rem' }}>
-      {CARDS.map((card, i) => places[i] !== place ? null : <div key={i}>
-        <button type="button" className={f.button} style={{ width: '100%', textAlign: 'left' }}
-          aria-label={`${card.text}：いまは「${BOX[place]}」。タップで「${BOX[nextPlace(place)]}」へ`} onClick={() => tap(i)}>
-          {checked && <b style={{ color: place === card.answer ? 'var(--success)' : 'var(--error)' }}>{place === card.answer ? '○ ' : '× '}</b>}
-          {card.text}
-        </button>
-        {checked && <p className={f.readout} style={{ margin: '.2rem .2rem 0' }}>
-          {place === card.answer ? '正解' : `正しくは「${BOX[card.answer]}」`}：{card.why}</p>}
-      </div>)}
-    </div>
-  </div>;
+  const put = (i: number, side: Side) => { setPlaces(ps => ps.map((p, j) => j === i ? side : p)); setChecked(false); };
+  const count = (side: Side) => places.filter(p => p === side).length;
 
   return (
     <DemoCard title="仕事を CPU と GPU・TPU に振り分ける">
-      <p className={f.readout}>カードをタップするたびに「未振り分け → CPU が向く → GPU・TPU が向く」と移ります。</p>
-      {left > 0 && box('none')}
-      {box('cpu')}
-      {box('gpu')}
+      <p className={f.readout}>カードごとに、向いているほうのボタンを押してください（あとから押し直せます）。</p>
+      <div style={{ display: 'grid', gap: '.5rem' }}>
+        {order.map(i => {
+          const card = CARDS[i], place = places[i], ok = place === card.answer;
+          return <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: '.5rem .6rem', display: 'grid', gap: '.35rem' }}>
+            <p style={{ margin: 0, fontSize: '.95rem', lineHeight: 1.5 }}>
+              {checked && <b style={{ color: ok ? 'var(--success)' : 'var(--error)' }}>{ok ? '○ ' : '× '}</b>}
+              {card.text}
+            </p>
+            <div className={f.row} role="group" aria-label={`${card.text}の振り分け先`}>
+              {SIDES.map(sd => <button key={sd.key} type="button" className={f.button} aria-pressed={place === sd.key}
+                onClick={() => put(i, sd.key)}>{sd.label}</button>)}
+            </div>
+            {checked && <p className={f.readout}>{ok ? '正解' : `正しくは「${BOX[card.answer]}」`}：{card.why}</p>}
+          </div>;
+        })}
+      </div>
+      <p className={f.readout} aria-live="polite">
+        CPU が向く {count('cpu')} 枚、GPU・TPU が向く {count('gpu')} 枚{left > 0 ? `、未振り分け ${left} 枚` : ''}
+      </p>
       <div className={f.row}>
         <button type="button" className={f.button} disabled={left > 0} onClick={() => setChecked(true)}>答え合わせ</button>
-        <button type="button" className={f.button} onClick={() => { setPlaces(CARDS.map(() => 'none')); setChecked(false); }}>やり直す</button>
+        <button type="button" className={f.button} onClick={() => { setPlaces(CARDS.map(() => 'none')); setChecked(false); setRound(r => r + 1); }}>やり直す</button>
       </div>
       <p className={f.status} data-tone={checked ? (allRight ? 'ok' : 'warn') : undefined} aria-live="polite">
         {!checked ? (left > 0 ? `未振り分けが ${left} 枚あります。全部振り分けると答え合わせできます。` : '')
-          : allRight ? '全部正解です。CPU がデータを準備し、GPU・TPU が重い計算を受け持つ' : `${CARDS.length} 枚中 ${right} 枚が正解です。× のカードの理由を読んで、振り分け直してみてください。`}
+          : allRight ? '全部正解です。CPU がデータを準備し、GPU・TPU が重い計算を受け持ちます。' : `${CARDS.length} 枚中 ${right} 枚が正解です。× のカードの理由を読んで、振り分け直してみてください。`}
       </p>
       {allRight && <Division />}
     </DemoCard>

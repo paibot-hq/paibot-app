@@ -107,6 +107,36 @@ export function goalView(node: GoalNode, step: number): 'hidden' | 'pending' | '
   return node.status;
 }
 
+// What backward chaining did at a step (1 … steps), in words: the goal handled at that step, expanded by its rule or looked
+// up among the facts, then what that settled above it (a rule's conclusion now known, the rest of its conditions skipped).
+export function backwardStepText(result: BackwardResult, step: number, rules: readonly Rule[] = RULES): string {
+  const path: GoalNode[] = [];
+  const find = (n: GoalNode): boolean => {
+    path.push(n);
+    if (n.checkedAt === step || n.children.some(find)) return true;
+    path.pop();
+    return false;
+  };
+  if (!find(result.tree)) return '';
+  const node = path[path.length - 1];
+  let text: string;
+  if (node.rule !== null) {
+    const r = rules[node.rule];
+    text = `${step} 手目：「${node.goal}」を ${r.id} でさかのぼり、条件${r.if.length}つをサブゴールにしました。`;
+  } else {
+    text = `${step} 手目：「${node.goal}」は事実に${node.status === 'ok' ? 'あります（成り立つ）' : 'ありません（不成立）'}。`;
+  }
+  // the conclusions above it that this step settled, nearest first
+  for (const up of path.slice(0, -1).reverse()) {
+    if (up.settledAt !== step) break;
+    if (up.status === 'ok') text += `これで「${up.goal}」も成り立ちます。`;
+    else text += up.children.some(c => c.status === 'skip')
+      ? `「${up.goal}」は成り立たないので、残りの条件は確かめません。`
+      : `「${up.goal}」は成り立ちません。`;
+  }
+  return text;
+}
+
 // --- semantic-net: is-a, inheritance with an exception, part-of ---------------------------------------------------------
 
 export const ISA: Readonly<Record<string, string>> = {

@@ -33,6 +33,10 @@ export const LEVEL_CARDS: readonly LevelCard[] = [
     '料理の種類当ては、写真の画素から特徴量そのものを学ぶのでレベル4です。'),
 ];
 
+// The cards are dealt in seededOrder(LEVEL_CARDS, seed) (../ethics/privacy-law-math.ts), not in the list's order (levels
+// 1, 1, 2, 2, 3, 3, 4, 4). The first deal: no level twice in a row, and the three spam cards not in level order either.
+export const LEVEL_SEED = 9;
+
 export const SPAM_ONLY = ['spam-rules', 'spam-features', 'spam-deep'] as const;
 
 // The level the answers lead to: Q1 no → Q2 (yes 2, no 1); Q1 yes → Q3 (yes 4, no 3).

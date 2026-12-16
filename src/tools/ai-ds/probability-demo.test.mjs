@@ -33,3 +33,27 @@ test('dice-average: faces, expected values and the 10000 cap', () => {
   assert.equal(rec.averages.length, MAX_ROLLS);
   assert.equal(roll(rec, 1, false), rec);
 });
+
+test('joint-table: the independence check reads apart when the counts are not independent', async () => {
+  const { independenceDigits, iconGrid } = await import('./lesson-demos/stats/probability-math.ts');
+  const close = [[1, 33], [2, 64]]; // 34/100 × 3/100 = 0.0102 against 1/100 = 0.0100
+  assert.equal(independent(close), false);
+  assert.equal(independenceDigits(close), 4);
+  assert.equal(independenceDigits(START_COUNTS), 3);
+  assert.equal(independenceDigits(INDEPENDENT_COUNTS), 3);
+  // every table of up to 60 people: not independent ⇒ the two decimals shown differ
+  for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20; b++) for (let c = 0; c <= 10; c++) for (const d of [0, 1, 5, 9, 20]) {
+    const t = [[a, b], [c, d]], n = a + b + c + d;
+    if (!n) continue;
+    const k = independenceDigits(t), p = ((a + b) * (a + c)) / (n * n), j = a / n;
+    assert.equal(p.toFixed(k) === j.toFixed(k), independent(t), JSON.stringify(t));
+  }
+  // and at 200 people, the largest table
+  const big = [[1, 66], [2, 131]];
+  const k = independenceDigits(big), n = 200;
+  assert.notEqual((67 * 3 / (n * n)).toFixed(k), (1 / n).toFixed(k));
+  // the icon grid: 10 a row up to 100 people (26px at 328px wide), 20 a row beyond (16px), 10 rows at most
+  assert.deepEqual(iconGrid(100, 328), { cols: 10, c: 26 });
+  assert.deepEqual(iconGrid(101, 328), { cols: 20, c: 16 });
+  assert.ok(Math.ceil(200 / iconGrid(200, 328).cols) * iconGrid(200, 328).c <= 260);
+});

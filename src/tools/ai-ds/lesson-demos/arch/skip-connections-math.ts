@@ -22,3 +22,6 @@ export function exact(x: number) {
 export const A_MIN = -0.5;
 export const A_MAX = 0.5;
 export const A_START = [0.1, -0.2, 0.05] as const;
+
+// A factor after "×": a negative one in brackets, "×(−0.2)", as in the formulas' (−0.2).
+export const times = (shown: string, x: number) => (x < 0 && /^−/.test(shown) ? `(${shown})` : shown);

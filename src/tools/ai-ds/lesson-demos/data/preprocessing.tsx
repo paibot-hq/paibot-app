@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { METHOD_LABEL, scaler, type Method } from './preprocessing-math';
+import { METHOD_LABEL, minmaxLeakChange, scaler, type Method } from './preprocessing-math';
 
 // data/preprocessing's scaler demo (step 4): five training values on a number line and the same values scaled by min-max,
-// standardisation or robust scaling; a new value (red) is scaled with the training values' numbers, or, with the leak box
+// standardisation or robust scaling; a new value (a red diamond marked 新) is scaled with the training values' numbers, or, with the leak box
 // ticked, with numbers computed from all six.
 
 const METHODS: readonly Method[] = ['minmax', 'standard', 'robust'];
@@ -12,6 +12,8 @@ const niceStep = (span: number) => {
   const raw = span / 5, p = 10 ** Math.floor(Math.log10(raw)), r = raw / p;
   return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * p;
 };
+// The new value's mark: a diamond (not a dot like the training values), so that it does not rest on its colour alone.
+const diamond = (x: number, y: number, r = 7) => `${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}`;
 const ticks = (lo: number, hi: number) => {
   const step = niceStep(hi - lo), out: number[] = [];
   for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push(Number(t.toFixed(6)));
@@ -38,8 +40,16 @@ function Scaler() {
 
   let status: string, tone: 'ok' | 'warn' | undefined;
   const z = r.newScaled;
+  const change = minmaxLeakChange(x5, newX);
   if (method === 'minmax') {
-    if (leak) { status = '評価用データに合わせて物差しが変わった（新しいデータも必ず 0〜1 に収まる）'; tone = 'warn'; }
+    if (leak && !change.changed) status = '新しいデータは訓練データの範囲内なので、今回は最小値・最大値は変わりません（範囲の外の値だと変わります）';
+    else if (leak) {
+      const moved = [
+        change.minFrom !== change.minTo ? `最小値 ${fmt(change.minFrom, 0)} → ${fmt(change.minTo, 0)}` : '',
+        change.maxFrom !== change.maxTo ? `最大値 ${fmt(change.maxFrom, 0)} → ${fmt(change.maxTo, 0)}` : '',
+      ].filter(Boolean).join('、');
+      status = `評価用データに合わせて物差しが変わった（${moved}）。新しいデータも必ず 0〜1 に収まる`; tone = 'warn';
+    }
     else if (r.inRange) status = `新しいデータ ${newX} → ${fmt(z)}：範囲内（0〜1 に収まる）`;
     else status = `新しいデータ ${newX} → ${fmt(z)}：訓練データの範囲の外なので、0〜1 に収まらないのは正しい`;
   } else {
@@ -79,15 +89,19 @@ function Scaler() {
             <circle cx={RX(x)} cy={topY} r={6} className={f.fAccent} fillOpacity={0.85} />
             <circle cx={SX(r.scaled[i])} cy={botY} r={6} className={f.fAccent} fillOpacity={0.85} />
           </g>)}
-          <circle cx={RX(newX)} cy={topY} r={6} fill="var(--error)" />
-          <circle cx={SX(r.newScaled)} cy={botY} r={6} fill="var(--error)" />
+          <polygon points={diamond(RX(newX), topY)} fill="var(--error)" />
+          <text x={RX(newX)} y={topY - 11} textAnchor="middle" className={f.tError}>新</text>
+          <polygon points={diamond(SX(r.newScaled), botY)} fill="var(--error)" />
+          <text x={SX(r.newScaled)} y={botY - 11} textAnchor="middle" className={f.tError}>新</text>
         </svg>
       </div>
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
-      {leak && <p className={f.status} data-tone="warn">評価用データの情報が漏れている</p>}
+      {leak && <p className={f.status} data-tone={method === 'minmax' && !change.changed ? undefined : 'warn'}>
+        {method === 'minmax' && !change.changed ? '評価用データを計算に入れる手順になっている（リーク）' : '評価用データの情報が漏れている'}
+      </p>}
       <div className={f.readout}>
         <div><b>訓練データ</b>：{r.train.join(', ')} → {r.scaled.map(x => fmt(x)).join(', ')}</div>
-        <div><b>新しいデータ</b>（赤）：{newX} → {fmt(r.newScaled)}</div>
+        <div><b>新しいデータ</b>（赤のひし形「新」）：{newX} → {fmt(r.newScaled)}</div>
         <div><b>変換に使う値</b>（{used}）：{params}</div>
       </div>
       <div className={f.row}>

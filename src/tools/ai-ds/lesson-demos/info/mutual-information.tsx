@@ -1,6 +1,6 @@
 import { DemoCard, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { MI_PRESETS, entropies, independent, miText } from './entropy-math';
+import { MI_PRESETS, entropies, independent, miDigits, miFormulaAddsUp, miText } from './entropy-math';
 import { BitScale, JointPresets, JointSliders, JointTable, Segments, bitsMax, purple, swatch, useJoint } from './entropy';
 
 // info/mutual-information's demos. venn-band (step 2): the same 2×2 table and controls as info/entropy's joint-table, shown
@@ -16,6 +16,10 @@ function VennBand() {
   // The parts as drawn: when independent the overlap is exactly 0 (no purple).
   const i = indep ? 0 : e.i, hxGy = indep ? e.hx : e.hxGy, hyGx = indep ? e.hy : e.hyGx;
   const empty = e.hxy < 1e-9;
+  const d = miDigits(state.j, e.i);
+  // The preset 会員とクーポン（例題2）while still exact: I ≈ 0.1245, whose 3-decimal 0.125 reads as 0.13 beside the
+  // worked answer 0.12.
+  const coupon = state.preset !== null && MI_PRESETS[state.preset].label.startsWith('会員');
   const bracket = (from: number, to: number, y: number, up: boolean, label: string) => {
     if (to - from < 1e-9) return null;
     const x1 = X(from), x2 = X(to), tip = up ? y + 6 : y - 6;
@@ -47,8 +51,10 @@ function VennBand() {
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
       <div className={f.readout}>
         <div><span style={swatch('var(--accent)')} /><b>H(X|Y)</b> = {fmt(hxGy, 3)}　<span style={swatch(purple)} /><b>I(X;Y)</b> = {miText(state.j, e.i)}　<span style={swatch('var(--error)')} /><b>H(Y|X)</b> = {fmt(hyGx, 3)}</div>
-        <div><b>H(X)</b> = {fmt(e.hx, 3)}　<b>H(Y)</b> = {fmt(e.hy, 3)}　<b>H(X, Y)</b> = {fmt(e.hxy, 3)}（単位はビット）</div>
-        <div>I(X;Y) = H(X) + H(Y) − H(X, Y) = {fmt(e.hx, 3)} + {fmt(e.hy, 3)} − {fmt(e.hxy, 3)} = {miText(state.j, e.i)}</div>
+        <div><b>H(X)</b> = {fmt(e.hx, d)}　<b>H(Y)</b> = {fmt(e.hy, d)}　<b>H(X, Y)</b> = {fmt(e.hxy, d)}（単位はビット）</div>
+        <div>I(X;Y) = H(X) + H(Y) − H(X, Y) = {fmt(e.hx, d)} + {fmt(e.hy, d)} − {fmt(e.hxy, d)} = {miText(state.j, e.i)}</div>
+        {!miFormulaAddsUp(state.j, e) && <div style={{ fontSize: '.85rem', color: 'var(--muted)' }}>数字は四捨五入なので、{d === 5 ? '0.00001' : '0.001'} ずれることがあります。</div>}
+        {coupon && <div>丸める前は I(X;Y) = {e.i.toFixed(4)}… で、小数第2位までなら例題2の答えと同じ 0.12 ビットです。</div>}
       </div>
       <JointSliders state={state} />
     </DemoCard>

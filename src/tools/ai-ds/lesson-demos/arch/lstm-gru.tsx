@@ -49,6 +49,7 @@ function Clip() {
         <div>向き：元 {a0 === null ? '—' : `${fmt(a0, 1)}°`}　クリッピング後 {a1 === null ? '—' : `${fmt(a1, 1)}°`}
           {mode === 'value' && clipped && turn > 0.05 && <span style={{ color: 'var(--error)' }}>（向きが {fmt(turn, 1)}° 変わりました）</span>}
           {mode === 'norm' && clipped && '（同じ向き）'}</div>
+        <div>矢印：<b>灰色</b>は元の g、<b style={{ color: mode === 'norm' ? 'var(--accent)' : 'var(--success)' }}>{mode === 'norm' ? '青' : '緑'}</b>は{mode === 'norm' ? 'ノルムで縮めた g' : '要素ごとに切った g'}</div>
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
@@ -64,8 +65,6 @@ function Clip() {
           {mode === 'value' && <rect x={c - theta * sc} y={c - theta * sc} width={2 * theta * sc} height={2 * theta * sc} className={`${f.sOk} ${f.dash}`} strokeWidth={1.5} />}
           <Arrow from={[c, c]} to={P(g)} className={f.sMuted} fillClass={f.fMuted} width={clipped ? 3 : 6} />
           <Arrow from={[c, c]} to={P(out)} className={mode === 'norm' ? f.sAccent : f.sOk} fillClass={mode === 'norm' ? f.fAccent : f.fOk} width={3} />
-          <text x={6} y={16} className={f.tMuted}>灰色：元の g</text>
-          <text x={6} y={32} className={mode === 'norm' ? f.tAccent : f.tOk}>{mode === 'norm' ? '青：ノルムで縮めた g' : '緑：要素ごとに切った g'}</text>
         </svg>
       </div>
       <p className={f.status} data-tone={clipped ? undefined : 'ok'}>{clipped ? (mode === 'norm' ? '円の外なので、向きはそのままで長さを θ に縮めました。' : '要素ごとに切ったので、四角の中に収まりましたが向きが変わることがあります。') : 'しきい値以下なので、そのまま使います（2本の矢印が重なります）。'}</p>

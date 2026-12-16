@@ -15,6 +15,14 @@ const PRESETS = [
   { key: 'example', label: '例題' },
 ] as const;
 const RED = { fill: 'var(--error)' };
+const GRAB = 16; // px around a point that picks it
+
+// The index of the point nearest (x, y) within `r`, or −1.
+function nearest(points: readonly { cx: number; cy: number }[], x: number, y: number, r: number) {
+  let best = -1, bd = r;
+  points.forEach((p, i) => { const d = Math.hypot(p.cx - x, p.cy - y); if (d <= bd) { bd = d; best = i; } });
+  return best;
+}
 
 const names = (items: readonly Scored[]) => {
   let p = 0, n = 0;
@@ -38,14 +46,20 @@ function RocBuilder() {
   items.forEach((x, i) => { const k = seen.get(x.s) ?? 0; stackAt[i] = k; seen.set(x.s, k + 1); });
   const maxStack = Math.max(...seen.values());
   const lh = 62 + (maxStack - 1) * 14, base = lh - 30;
+  const pointAt = (i: number) => ({ cx: LX(items[i].s), cy: base - 10 - stackAt[i] * 14 });
 
   const setScore = (i: number, s: number) => setItems(list => list.map((x, j) => j === i ? { ...x, s: Math.max(0, Math.min(100, Math.round(s))) } : x));
 
-  // A tap on a point picks it; moving 6px sideways (more than up or down) drags its score.
+  // A tap on a point picks it; moving 6px sideways (more than up or down) drags its score. The point nearest the press
+  // (within GRAB px) is the one picked, so that stacked points 14px apart are each reachable.
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ i: number; x: number; y: number; id: number; on: boolean } | null>(null);
-  const onDown = (i: number) => (event: ReactPointerEvent<SVGGElement>) => {
+  const onDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (event.button) return;
+    const rect = svgRef.current!.getBoundingClientRect();
+    const px = (event.clientX - rect.left) * (w / rect.width), py = (event.clientY - rect.top) * (lh / rect.height);
+    const i = nearest(items.map((_, j) => pointAt(j)), px, py, GRAB);
+    if (i < 0) return;
     setSel(i);
     drag.current = { i, x: event.clientX, y: event.clientY, id: event.pointerId, on: false };
   };
@@ -84,7 +98,7 @@ function RocBuilder() {
       <div ref={wrapRef} className={f.svgWrap}>
         <svg ref={svgRef} width={w} height={lh} viewBox={`0 0 ${w} ${lh}`} role="img"
           aria-label="陽性（丸）と陰性（四角）のスコアを並べた数直線と、しきい値の縦線"
-          onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd}>
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd}>
           <line x1={lx0} x2={lx1} y1={base} y2={base} className={f.sMuted} />
           {[0, 25, 50, 75, 100].map(s => <g key={s}>
             <line x1={LX(s)} x2={LX(s)} y1={base} y2={base + 5} className={f.sMuted} />
@@ -93,9 +107,9 @@ function RocBuilder() {
           <rect x={LX(t)} y={4} width={Math.max(0, lx1 - LX(t))} height={base - 4} className={f.fSoft} />
           <line x1={LX(t)} x2={LX(t)} y1={4} y2={base + 4} className={f.sText} strokeWidth={2} />
           {items.map((x, i) => {
-            const cx = LX(x.s), cy = base - 10 - stackAt[i] * 14, on = i === sel;
-            return <g key={i} onPointerDown={onDown(i)} style={{ cursor: 'pointer' }}>
-              <circle cx={cx} cy={cy} r={16} fill="transparent" />
+            const { cx, cy } = pointAt(i), on = i === sel;
+            return <g key={i} style={{ cursor: 'pointer' }}>
+              <circle cx={cx} cy={cy} r={GRAB} fill="transparent" />
               {on && <circle cx={cx} cy={cy} r={9.5} className={f.sText} strokeWidth={2} />}
               {x.pos ? <circle cx={cx} cy={cy} r={6} className={f.fAccent} />
                 : <rect x={cx - 5.5} y={cy - 5.5} width={11} height={11} style={RED} />}

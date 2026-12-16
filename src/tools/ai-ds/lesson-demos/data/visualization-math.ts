@@ -69,7 +69,7 @@ export const SCENES: readonly Scene[] = [
     charts: {
       bar: { data: salesBar, why: '' },
       line: { data: { type: 'line', xs: SALES.map((_, i) => i + 1), values: SALES, unit: '万円', xName: '店舗 A〜J' }, why: '店舗には順序がないのに、線でつなぐと連続した増減があるように見える。' },
-      pie: { data: null, why: '円グラフは項目5つまでで描く。10店舗では扇が細かすぎて比べられない。' },
+      pie: { data: null, why: '見せたいのは店舗どうしの大小で、全体に対する内訳ではない。項目が10あると扇の大きさも比べにくい。' },
       hist: { data: { type: 'hist', values: SALES, start: 500, width: 200, bins: 4, unit: '万円' }, why: '店舗名が消え、どの店の売上が多いかが分からない。' },
       scatter: { data: null, why: '散布図は2つの量が要る。店舗名は量ではない。' },
       box: { data: { type: 'box', groups: [{ label: '10店舗', values: SALES }], unit: '万円' }, why: '10個の値が四分位数に要約され、店舗ごとの値が見えない。' },
@@ -102,7 +102,7 @@ export const SCENES: readonly Scene[] = [
     charts: {
       bar: { data: null, why: '棒グラフはカテゴリごとの量を比べる。1000人を1本ずつの棒にしても分布は読めない。' },
       line: { data: null, why: '年齢の値には時間のような順序のある変化がなく、1000人の値を線ではつなげない。' },
-      pie: { data: null, why: '円グラフは項目5つまでで描く。1000人の年齢そのものは内訳ではない。' },
+      pie: { data: null, why: '1000人の年齢そのものは、全体に対する内訳ではない。' },
       hist: { data: { type: 'hist', values: AGES, start: 15, width: 5, bins: 13, unit: '歳' }, why: '' },
       scatter: { data: null, why: '散布図は2つの量が要る。年齢の1つだけでは描けない。' },
       box: { data: { type: 'box', groups: [{ label: '1000人', values: AGES }], unit: '歳' }, why: '四分位数に要約されるので、山が2つあることが隠れる。' },
@@ -128,12 +128,16 @@ export const SCENES: readonly Scene[] = [
       bar: { data: { type: 'bar', labels: DEPTS, values: OVERTIME.map(xs => Math.round(sum(xs) / xs.length)), unit: '時間（平均）' }, why: '部署の平均だけになり、ばらつきや外れた値が見えない。' },
       line: { data: null, why: '部署に順序はなく、100人の値を線ではつなげない。' },
       pie: { data: { type: 'pie', labels: DEPTS, values: OVERTIME.map(sum) }, why: '部署の合計の割合しか分からず、社員ごとのばらつきが見えない。' },
-      hist: { data: { type: 'hist', values: OVERTIME.flat(), start: 0, width: 5, bins: 9, unit: '時間' }, why: '5部署をまとめた1つの山になり、部署ごとの違いが比べられない。' },
+      hist: { data: { type: 'hist', values: OVERTIME.flat(), start: 0, width: 5, bins: 9, unit: '時間' }, why: '5部署が1つの分布にまとまり、部署ごとの違いが比べられない。' },
       scatter: { data: null, why: '散布図は2つの量が要る。残業時間の1つだけでは描けない。' },
       box: { data: { type: 'box', groups: DEPTS.map((label, i) => ({ label, values: OVERTIME[i] })), unit: '時間' }, why: '' },
     },
   },
 ];
+
+// The order the scenes come in at first: fixed (the same on the server and in the browser) and not the buttons' order, so that
+// pressing the buttons from the top left does not answer. "もう一度" shuffles.
+export const SCENE_FIRST_ORDER = [4, 0, 3, 1, 5, 2];
 
 // The counts of a histogram's bins [start + k·width, start + (k+1)·width); values outside fall in the end bins.
 export function histogram(values: readonly number[], start: number, width: number, bins: number) {

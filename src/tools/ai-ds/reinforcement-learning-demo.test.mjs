@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { averageRuns, clampEpsilon, estimates, greedyArms, greedyChance, pull, pullMany, start, total } from './lesson-demos/ml/reinforcement-learning-math.ts';
+import { FIRST_SEED, averageRuns, clampEpsilon, estimates, greedyArms, greedyChance, pull, pullMany, start, total } from './lesson-demos/ml/reinforcement-learning-math.ts';
 
 test('bandit: before any pull every estimate is 0 and all three tie', () => {
   const b = start(1);
@@ -47,4 +47,15 @@ test('bandit: ε stays on its 0.05 grid', () => {
   assert.equal(clampEpsilon(0.12), 0.1);
   assert.equal(clampEpsilon(-1), 0);
   assert.equal(clampEpsilon(2), 1);
+});
+
+test('bandit: the first run shows what the text says (ε = 0 stuck on a worse arm, ε = 0.1 ahead)', () => {
+  assert.equal(FIRST_SEED, 4);
+  const run = eps => pullMany(start(FIRST_SEED), eps, 200);
+  const g = run(0), e = run(0.1), r = run(1);
+  assert.deepEqual([total(g), total(e), total(r)], [62, 113, 94]);
+  assert.equal(g.counts[0], 200, 'ε = 0 never pulls the best arm');
+  assert.equal(e.counts[2], 182);
+  // "別の乱数で" goes to seed 5, where ε = 0 is lucky this once.
+  assert.ok(total(pullMany(start(FIRST_SEED + 1), 0, 200)) > total(pullMany(start(FIRST_SEED + 1), 0.1, 200)));
 });

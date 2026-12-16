@@ -60,8 +60,27 @@ export function numText(x: number) {
   return t === '-0.00' ? '0.00' : t.replace('-', '−');
 }
 
-// "3×(−1)": an input times a weight, a negative factor in brackets.
+// A filter weight as shown: the blur's 1/9 as the fraction (0.11 × 9 would read as 0.99, not 1), else as numText.
+export function weightText(w: number) {
+  return Math.abs(w - 1 / 9) < 1e-12 ? '1/9' : numText(w);
+}
+
+// "3×(−1)", "3×1/9": an input times a weight, a negative factor in brackets.
 export function termText([x, w]: [number, number]) {
-  const f = (v: number) => (clean(v) < 0 ? `(${numText(v)})` : numText(v));
-  return `${f(x)}×${f(w)}`;
+  const f = (v: number, t: string) => (clean(v) < 0 ? `(${t})` : t);
+  return `${f(x, numText(x))}×${f(w, weightText(w))}`;
+}
+
+export const allZero = (g: Grid) => g.every(r => r.every(v => clean(v) === 0));
+export const sameGrid = (a: Grid, b: Grid) => a.length === b.length && a.every((r, i) => r.every((v, j) => clean(v) === clean(b[i][j])));
+
+// Under the outputs before and after "入力を 1 マス右へずらす".
+export function shiftText(before: Grid, after: Grid, s: number) {
+  const head = '同じ色のマスが同じ値です。';
+  if (sameGrid(before, after)) {
+    if (allZero(before)) return 'ずらす前と後で出力は同じです（どちらもすべて 0）。';
+    return `${head}ずらす前と後で出力は同じです${s === 2 ? '（ストライド 2 では、1 マスのずれが出力に現れないこともあります）' : ''}。`;
+  }
+  return s === 1 ? `${head}入力を 1 マス右へずらすと、出力の模様も 1 マス右へずれます（端は入りきらずに欠けたり、0 で埋まったりします）。`
+    : `${head}ストライド 2 では、1 マスのずれでは模様が同じ形でずれるとは限りません。`;
 }

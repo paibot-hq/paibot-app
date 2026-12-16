@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LEVEL_CARDS, SPAM_ONLY, firstMismatch, levelOf, rightLevel } from './lesson-demos/history/what-is-ai-math.ts';
+import { seededOrder } from './lesson-demos/ethics/privacy-law-math.ts';
+import { LEVEL_CARDS, LEVEL_SEED, SPAM_ONLY, firstMismatch, levelOf, rightLevel } from './lesson-demos/history/what-is-ai-math.ts';
 
 test('level-sorter: each card\'s level', () => {
   assert.deepEqual(LEVEL_CARDS.map(rightLevel), [1, 1, 2, 2, 3, 3, 4, 4]);
@@ -21,4 +22,13 @@ test('level-sorter: the first question answered wrongly', () => {
     assert.equal(firstMismatch(c, c.truth), null);
     assert.match(c.reason, new RegExp(`レベル${rightLevel(c)}です。$`));
   }
+});
+const runs = list => list.slice(1).filter((x, i) => x === list[i]).length;
+
+test('level-sorter: the first deal does not give the levels away', () => {
+  const order = seededOrder(LEVEL_CARDS, LEVEL_SEED);
+  assert.deepEqual(order.map(c => c.id).sort(), LEVEL_CARDS.map(c => c.id).sort());
+  assert.equal(runs(order.map(rightLevel)), 0, 'no level twice in a row');
+  assert.notDeepEqual(order.filter(c => SPAM_ONLY.includes(c.id)).map(rightLevel), [2, 3, 4], 'the spam cards not in level order');
+  assert.deepEqual(seededOrder(LEVEL_CARDS, LEVEL_SEED).map(c => c.id), order.map(c => c.id), 'the same order every time (server and browser)');
 });

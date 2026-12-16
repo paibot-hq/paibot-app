@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { M_MAX, TRUE_ACC, bestOf, mean, retestScore, settingScores } from './validation-math';
+import { M_MAX, TRUE_ACC, bestOf, mean, retestScore, scoreGap, settingScores } from './validation-math';
 
 // eval/validation's demos. test-peek (step 2): M settings whose true accuracy is all 0.80, each scored on the same n test
 // cases; the best of them (red) comes out above 0.80, more so for many settings and few cases. Measuring the chosen setting
@@ -24,6 +24,7 @@ function TestPeek() {
   const clear = () => setRt(r => ({ from: r.from + r.count, count: 0 }));
   const scores = useMemo(() => settingScores(n, draw), [n, draw]);
   const best = bestOf(scores, m);
+  const gap = scoreGap(best.score);
   const greens = useMemo(() => Array.from({ length: rt.count }, (_, i) => retestScore(n, draw, rt.from + i)), [n, draw, rt]);
 
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -41,13 +42,14 @@ function TestPeek() {
   return (
     <DemoCard title="試す設定の数を増やすと、いちばんの点数は甘くなる">
       <p className={f.readout} aria-live="polite">
-        <span className={f.big}>テストでいちばん：{fmt(best.score)}</span>
+        <span className={f.big}>テストでいちばん：{fmt(gap.shown, 3)}</span>
         <span className={f.line}>（{m === 1 ? '設定は1つだけ' : `${m} 通りのうち設定 ${best.index + 1}`}、テストデータ {n} 件。本当の正解率はどれも {fmt(TRUE_ACC)}）</span>
-        {rt.count > 0 && <span className={f.line}><b>測り直しの平均：{fmt(mean(greens))}（{rt.count} 回）</b></span>}
+        {rt.count > 0 && <span className={f.line}><b>測り直しの平均：{fmt(mean(greens), 3)}（{rt.count} 回）</b></span>}
       </p>
-      <p className={f.status} data-tone={m === 1 ? 'ok' : best.score - TRUE_ACC >= 0.03 ? 'warn' : undefined}>
-        {m === 1 ? '選んでいないので、点数は 0.80 のまわりにばらつくだけ'
-          : `いちばんの点数は本当の値より ${fmt(best.score - TRUE_ACC)} ${best.score >= TRUE_ACC ? '高く' : '低く'}出ています。`}
+      <p className={f.status} data-tone={m === 1 ? 'ok' : gap.dir === 'higher' && gap.gap >= 0.03 ? 'warn' : undefined}>
+        {m === 1 ? '選んでいないので、点数は 0.80 のまわりにばらつくだけです。'
+          : gap.dir === 'same' ? 'いちばんの点数は本当の値と同じです。'
+          : `いちばんの点数は本当の値より ${fmt(gap.gap, 3)} ${gap.dir === 'higher' ? '高く' : '低く'}出ています。`}
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"

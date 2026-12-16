@@ -12,6 +12,13 @@ export const KIND_COUNT_LABEL: Record<DataKind, string> = {
   unstructured: '数値への変換が要る（非構造化）',
 };
 
+// What each box means, under its name (the step has not yet taught the words).
+export const KIND_HINT: Record<DataKind, string> = {
+  structured: 'そのまま集計できる',
+  semi: '表の形に直せば集計できる',
+  unstructured: '数値への変換が要る',
+};
+
 export interface SortCard { id: string; label: string; kind: DataKind; why: string }
 export const SORT_CARDS: readonly SortCard[] = [
   { id: 'orders', label: '注文テーブル（注文ID・商品ID・数量・金額）', kind: 'structured', why: '注文ID・数量・金額などの列と型が、すべての行で決まっている表' },
@@ -23,6 +30,10 @@ export const SORT_CARDS: readonly SortCard[] = [
   { id: 'json', label: '商品APIのJSON（商品ごとに項目が違い、入れ子あり）', kind: 'semi', why: 'キーで項目は示されるが、商品ごとに項目が違い入れ子もあるので、列は固定されていない' },
   { id: 'xml', label: 'アプリのXMLログ', kind: 'semi', why: 'タグで項目は区切られているが、表のような決まった列はない' },
 ];
+
+// The order the cards are shown in at first: fixed (the same on the server and in the browser) and mixed, so that the cards of
+// one box do not sit together. "やり直す" shuffles.
+export const SORT_FIRST_ORDER = [6, 0, 4, 7, 2, 3, 1, 5];
 
 export type Placement = Partial<Record<string, DataKind>>;
 

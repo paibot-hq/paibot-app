@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allSplits, bestThresholds, roundFraction, split, thresholds } from './lesson-demos/ml/trees-ensembles-math.ts';
+import { allSplits, bestThresholds, fractionText, roundFraction, split, thresholds } from './lesson-demos/ml/trees-ensembles-math.ts';
 
 test('split-picker: the parent has G = 0.5', () => {
   assert.equal(roundFraction(split(6.5).parent.gini), '0.500');
@@ -36,4 +36,15 @@ test('split-picker: rounding from the fraction, and never below 0', () => {
   assert.equal(roundFraction({ num: -1, den: 1000 }), '0.000');
   assert.equal(roundFraction({ num: 0, den: 7 }), '0.000');
   assert.equal(roundFraction({ num: 1, den: 0 }), '0.000');
+});
+
+test('split-picker: ΔG = G_parent − weighted adds up as shown (8.5: 0.500 − 0.4375 = 0.0625)', () => {
+  const s = split(8.5);
+  assert.equal(fractionText(s.weighted), '0.4375');
+  assert.equal(fractionText(s.gain), '0.0625');
+  assert.equal(fractionText(s.left.gini), '0.469', '15/32 needs 5 decimals, so 3');
+  for (const x of allSplits()) {
+    const [p, w, g] = [x.parent.gini, x.weighted, x.gain].map(q => Number(fractionText(q)));
+    assert.ok(Math.abs(p - w - g) < 1e-9, `threshold ${x.threshold}`);
+  }
 });

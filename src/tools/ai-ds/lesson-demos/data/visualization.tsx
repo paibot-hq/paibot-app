@@ -2,8 +2,9 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  AXIS_PRESETS, CHART_KINDS, CHART_LABEL, SCENES, axisRatios, boxStats, histogram, maxStart, type ChartData, type ChartKind,
+  AXIS_PRESETS, CHART_KINDS, CHART_LABEL, SCENES, SCENE_FIRST_ORDER, axisRatios, boxStats, histogram, maxStart, type ChartData, type ChartKind,
 } from './visualization-math';
+import { shuffled } from './bias-math';
 
 // data/visualization's demos. chart-picker (step 2): six scenes of a retail chain, one at a time; pick a chart and see it
 // drawn with the scene's (made-up) data, beside the right one. axis-start (step 3): two bars drawn from a baseline that can
@@ -120,13 +121,14 @@ const sceneBox: CSSProperties = { border: '1px solid var(--line)', borderRadius:
 const grid3: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '.4rem' };
 
 function ChartPicker() {
+  const [order, setOrder] = useState<number[]>(() => [...SCENE_FIRST_ORDER]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<ChartKind | null>(null);
   const [correct, setCorrect] = useState(0);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const w = Math.max(260, Math.min(width, 520));
   const done = index >= SCENES.length;
-  const scene = SCENES[Math.min(index, SCENES.length - 1)];
+  const scene = SCENES[order[Math.min(index, SCENES.length - 1)]];
 
   const choose = (kind: ChartKind) => {
     if (chosen) return;
@@ -134,7 +136,7 @@ function ChartPicker() {
     if (kind === scene.answer) setCorrect(correct + 1);
   };
   const next = () => { setIndex(index + 1); setChosen(null); };
-  const restart = () => { setIndex(0); setChosen(null); setCorrect(0); };
+  const restart = () => { setOrder(shuffled(SCENES.length, Math.random)); setIndex(0); setChosen(null); setCorrect(0); };
   const right = chosen === scene.answer;
   const wrong = chosen && !right ? scene.charts[chosen] : null;
   const answerData = scene.charts[scene.answer].data!;
@@ -159,7 +161,7 @@ function ChartPicker() {
               <p className={f.readout}>{scene.why}</p>
             </>}
             {wrong && <>
-              <p className={f.status} data-tone="warn">× {CHART_LABEL[chosen!]}では読み取りにくい</p>
+              <p className={f.status} data-tone="warn">× {wrong.data ? `${CHART_LABEL[chosen!]}では読み取りにくい` : `${CHART_LABEL[chosen!]}は合いません`}</p>
               {wrong.data
                 ? <><p className={f.readout} style={{ color: 'var(--error)' }}>{wrong.why}</p>
                   <div className={f.svgWrap}><MiniChart data={wrong.data} w={w} title={`${scene.text}を${CHART_LABEL[chosen!]}で描いた図`} /></div></>

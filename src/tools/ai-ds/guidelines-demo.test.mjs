@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  LESSON_DAY, MILESTONES, MONTH_COUNT, RISK_CARDS, TIERS, applied, appliedText, daysBetween, monthDay, monthIndex,
+  LESSON_DAY, MILESTONES, MONTH_COUNT, RISK_CARDS, RISK_SEED, TIERS, applied, appliedText, daysBetween, monthDay, monthIndex,
 } from './lesson-demos/ethics/guidelines-math.ts';
 
 test('eu-risk-sort: the answers', () => {
@@ -25,4 +25,12 @@ test('eu-timeline: what applies on the lesson\'s day', () => {
   assert.equal(appliedText(applied({ y: 2025, m: 2, d: 1 }, { y: 2025, m: 2, d: 2 })), '適用前（あと 1 日）');
   // on a month's first day too, the days are counted
   assert.equal(appliedText(applied(monthDay(monthIndex({ y: 2027, m: 12, d: 1 })), { y: 2027, m: 12, d: 2 })), '適用前（あと 1 日）');
+});
+import { seededOrder } from './lesson-demos/ethics/privacy-law-math.ts';
+const runs = list => list.slice(1).filter((x, i) => x === list[i]).length;
+
+test('eu-risk-sort: the first deal mixes the tiers', () => {
+  const answers = seededOrder(RISK_CARDS, RISK_SEED).map(c => c.answer);
+  assert.equal(runs(answers), 0, 'no tier twice in a row');
+  assert.notDeepEqual(answers, RISK_CARDS.map(c => c.answer));
 });

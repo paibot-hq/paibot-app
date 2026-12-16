@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  CONSENT_CARDS, MEMBERS, NAME_ONLY, NO_PROCESSING, RECOMMENDED, ageOf, band, groupSizes, shown, uniqueRows,
+  CONSENT_CARDS, CONSENT_SEED, MEMBERS, oldNote, seededOrder, NAME_ONLY, NO_PROCESSING, RECOMMENDED, ageOf, band, groupSizes, shown, uniqueRows,
 } from './lesson-demos/ethics/privacy-law-math.ts';
 
 test('third-party-sorter: the answers', () => {
@@ -32,4 +32,20 @@ test('anonymize: how many rows stand alone', () => {
   assert.equal(uniqueRows({ ...RECOMMENDED, amount: 'raw' }), 12, 'raw amounts make every row alone');
   assert.equal(uniqueRows({ ...RECOMMENDED, birth: 'year' }), 12);
   assert.equal(shown(MEMBERS[7], { ...RECOMMENDED, birth: 'year' }).birth, '1921年', 'cap90 only counts with decades');
+});
+const runs = list => list.slice(1).filter((x, i) => x === list[i]).length;
+
+test('third-party-sorter: the fixed shuffle', () => {
+  const ids = CONSENT_CARDS.map(c => c.id);
+  for (let seed = 0; seed < 20; seed++) assert.deepEqual(seededOrder(CONSENT_CARDS, seed).map(c => c.id).sort(), [...ids].sort(), 'a permutation');
+  assert.deepEqual(seededOrder(CONSENT_CARDS, 3).map(c => c.id), seededOrder(CONSENT_CARDS, 3).map(c => c.id), 'the same seed, the same order');
+  assert.notDeepEqual(seededOrder(CONSENT_CARDS, 0).map(c => c.id), seededOrder(CONSENT_CARDS, 1).map(c => c.id), 'another try, another order');
+  assert.equal(runs(seededOrder(CONSENT_CARDS, CONSENT_SEED).map(c => c.answer)), 0);
+});
+
+test('anonymize: the note under the table about the oldest two', () => {
+  assert.equal(oldNote(NO_PROCESSING), null);
+  assert.equal(oldNote(RECOMMENDED), '※ 90歳以上にまとめたので、92歳と105歳の2人が同じ組になりました。');
+  assert.equal(oldNote({ ...RECOMMENDED, cap90: false }), '※ 92歳は「90代」、105歳は「100代」で、それぞれ1人だけです。「90歳以上にまとめる」で同じ組にできます。');
+  assert.equal(oldNote({ ...RECOMMENDED, address: 'city' }), null, 'together in age but not in address: nothing to say');
 });

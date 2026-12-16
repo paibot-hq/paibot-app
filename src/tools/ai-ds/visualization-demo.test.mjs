@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AGES, CHART_KINDS, SCENES, axisRatios, boxStats, histogram, maxStart } from './lesson-demos/data/visualization-math.ts';
+import { AGES, CHART_KINDS, SCENES, SCENE_FIRST_ORDER, axisRatios, boxStats, histogram, maxStart } from './lesson-demos/data/visualization-math.ts';
 
 test('axis-start: what a raised baseline does', () => {
   const r = axisRatios(52, 48, 46);
@@ -25,6 +25,12 @@ test('chart-picker: every scene has its answer drawn and a reason for each wrong
       if (chart.data?.type === 'pie') assert.ok(chart.data.values.length <= 5, 'a pie has five slices at most');
     }
   }
+  // Shown in a fixed order that is not the buttons' order, and never the next button after the last answer.
+  assert.deepEqual([...SCENE_FIRST_ORDER].sort((x, y) => x - y), [...Array(6).keys()]);
+  const answers = SCENE_FIRST_ORDER.map(i => CHART_KINDS.indexOf(SCENES[i].answer));
+  assert.ok(answers.every((a, k) => k === 0 || a !== answers[k - 1] + 1));
+  // The overtime histogram is not one peak, so its reason does not say so.
+  assert.ok(!SCENES[5].charts.hist.why.includes('山'));
   // The spec's examples of wrong charts that are still drawn, and one that is not.
   assert.ok(SCENES[0].charts.line.data && SCENES[1].charts.pie.data && SCENES[3].charts.box.data);
   assert.equal(SCENES[3].charts.scatter.data, null);

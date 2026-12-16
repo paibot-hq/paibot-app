@@ -14,15 +14,25 @@ const PRESETS = [
 ];
 const comma = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-// A number box that may be empty while typing; the value is kept within 1-1024 once typed (and on leaving the box).
-function UnitsField({ label, value, onChange, onFocus }: { label: string; value: number; onChange: (x: number) => void; onFocus: () => void }) {
+// A number box that may be empty while typing; the value is kept within 1-1024 once typed (and on leaving the box). A number
+// typed outside that range is put back to the end it passed, so that the box shows what the table counts, and onClamp says so.
+function UnitsField({ label, value, onChange, onFocus, onClamp }: {
+  label: string; value: number; onChange: (x: number) => void; onFocus: () => void; onClamp: (typed: number | null) => void;
+}) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
-  return <input type="number" inputMode="numeric" min={UNITS_MIN} max={UNITS_MAX} step={1} value={draft} aria-label={`${label}のユニット数`}
+  return <input type="number" inputMode="numeric" min={UNITS_MIN} max={UNITS_MAX} step={1} value={draft} aria-label={`${label}のユニット数（1〜1024）`}
     style={{ width: '5.2em', minHeight: 44, font: 'inherit', fontSize: '1rem', padding: '0 .4rem', border: '1px solid var(--line)',
       borderRadius: 8, background: 'var(--bg)', color: 'var(--text)' }}
     onFocus={onFocus}
-    onChange={e => { setDraft(e.target.value); const x = Number(e.target.value); if (e.target.value !== '' && Number.isFinite(x)) onChange(clampUnits(x)); }}
+    onChange={e => {
+      const text = e.target.value, x = Number(text);
+      if (text === '' || !Number.isFinite(x)) { setDraft(text); return; }
+      const c = clampUnits(x);
+      setDraft(c === x ? text : String(c));
+      onClamp(c === x ? null : x);
+      onChange(c);
+    }}
     onBlur={() => setDraft(String(value))} />;
 }
 
@@ -33,6 +43,7 @@ function ParamCounter() {
   const [output, setOutput] = useState(10);
   const [bias, setBias] = useState(true);
   const [sel, setSel] = useState(0); // the layer the common values go to: 0 is the input, count + 1 the output
+  const [clamped, setClamped] = useState<{ layer: number; typed: number } | null>(null);
 
   const names = ['入力', ...hidden.slice(0, count).map((_, i) => `隠れ${i + 1}`), '出力'];
   const sizes = [input, ...hidden.slice(0, count), output];
@@ -47,7 +58,7 @@ function ParamCounter() {
   const load = (p: typeof PRESETS[number]) => {
     setInput(p.input); setOutput(p.output); setCount(p.hidden.length);
     setHidden(list => list.map((y, j) => p.hidden[j] ?? y));
-    setSel(0);
+    setSel(0); setClamped(null);
   };
   const cell = { padding: '.2rem .35rem', textAlign: 'right' as const, verticalAlign: 'top' as const };
   const small = { display: 'block', fontSize: '.78rem', color: 'var(--muted)', fontWeight: 400 };
@@ -61,21 +72,26 @@ function ParamCounter() {
       <div className={f.row} style={{ alignItems: 'center' }}>
         <span style={{ fontSize: '.9rem' }}>隠れ層の数</span>
         {[0, 1, 2, 3].map(k => <button key={k} type="button" className={f.button} aria-pressed={count === k}
-          onClick={() => { setCount(k); setSel(s => Math.min(s, k + 1)); }}>{k}</button>)}
+          onClick={() => { setCount(k); setSel(s => Math.min(s, k + 1)); setClamped(null); }}>{k}</button>)}
       </div>
       <div style={{ display: 'grid', gap: '.35rem', margin: '.4rem 0' }}>
         {sizes.map((x, i) => <div key={names[i]} className={f.row} style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
-          <span style={{ width: '3.4em', flex: '0 0 auto', fontSize: '.9rem', fontWeight: at === i ? 700 : 400, color: at === i ? 'var(--accent)' : undefined }}>{names[i]}</span>
+          <button type="button" className={f.button} aria-pressed={at === i} aria-label={`${names[i]}（よく使う値の入れ先にする）`}
+            style={{ width: '4.8em', flex: '0 0 auto', padding: '0 .3rem', fontSize: '.9rem' }} onClick={() => setSel(i)}>{names[i]}</button>
           <button type="button" className={f.button} style={{ padding: 0 }} aria-label={`${names[i]}のユニット数を 1 減らす`} disabled={x <= UNITS_MIN}
-            onClick={() => { setSel(i); setSize(i, x - 1); }}>−</button>
-          <UnitsField label={names[i]} value={x} onChange={v => setSize(i, v)} onFocus={() => setSel(i)} />
+            onClick={() => { setSel(i); setSize(i, x - 1); setClamped(null); }}>−</button>
+          <UnitsField label={names[i]} value={x} onChange={v => setSize(i, v)} onFocus={() => setSel(i)}
+            onClamp={typed => setClamped(typed === null ? (clamped?.layer === i ? null : clamped) : { layer: i, typed })} />
           <button type="button" className={f.button} style={{ padding: 0 }} aria-label={`${names[i]}のユニット数を 1 増やす`} disabled={x >= UNITS_MAX}
-            onClick={() => { setSel(i); setSize(i, x + 1); }}>＋</button>
+            onClick={() => { setSel(i); setSize(i, x + 1); setClamped(null); }}>＋</button>
         </div>)}
       </div>
-      <p className={f.readout}>よく使う値（{names[at]}に入れる。入れる層は名前の横の欄に触れて選ぶ）</p>
+      {clamped && clamped.layer <= count + 1 && <p className={f.readout} aria-live="polite">
+        ユニット数は 1〜1024 の整数です（{names[clamped.layer]}は {clamped.typed} ではなく {clampUnits(clamped.typed)} として数えています）。
+      </p>}
+      <p className={f.readout}>よく使う値を入れる層：<b>{names[at]}</b>（層の名前を押して選ぶ）</p>
       <div className={`${f.row} ${f.strip}`}>
-        {COMMON.map(v => <button key={v} type="button" className={f.button} aria-pressed={sizes[at] === v} onClick={() => setSize(at, v)}>{v}</button>)}
+        {COMMON.map(v => <button key={v} type="button" className={f.button} aria-pressed={sizes[at] === v} onClick={() => { setSize(at, v); setClamped(null); }}>{v}</button>)}
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minHeight: 44, fontSize: '.92rem' }}>
         <input type="checkbox" checked={!bias} onChange={e => setBias(!e.target.checked)} style={{ width: 20, height: 20 }} />

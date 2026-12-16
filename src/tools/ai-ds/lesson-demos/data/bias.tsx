@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { BIAS_KINDS, BIAS_SCENES, RUNS, TRUE_RATE, shuffled, survey, type BiasKind } from './bias-math';
+import { BIAS_FIRST_ORDER, BIAS_KINDS, BIAS_SCENES, RUNS, TRUE_RATE, shuffled, survey, type BiasKind } from './bias-math';
 
 // data/bias' demos. survey-sim (step 0): twenty surveys of a population whose satisfaction is 52%, drawn with the share of
 // young respondents and the number of respondents chosen; the estimates (dots, on an axis fixed at 0-100%) gather more
@@ -68,7 +68,8 @@ function SurveySim() {
       <div className={f.row} role="group" aria-label="回答者の数">
         {TOTALS.map(([n, label]) => <button key={n} type="button" className={f.button} aria-pressed={total === n} onClick={() => setTotal(n)}>{label}</button>)}
       </div>
-      <DemoStepper label="回答者に占める若年層の割合" valueText={`${pct}%`} min={0} max={100} step={5} value={pct} onChange={changePct} />
+      <p className={f.readout}>回答者に占める若年層の割合（母集団では 40%）</p>
+      <DemoStepper label="若年層の割合" valueText={`${pct}%`} min={0} max={100} step={5} value={pct} onChange={changePct} />
       <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minHeight: 44, fontSize: '.92rem', opacity: s.weightable ? 1 : 0.6 }}>
         <input type="checkbox" checked={s.weighted} disabled={!s.weightable} onChange={e => setWeight(e.target.checked)}
           style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
@@ -85,7 +86,7 @@ interface Quiz { queue: number[]; pos: number; chosen: BiasKind | null; correct:
 const start = (order: number[]): Quiz => ({ queue: order, pos: 0, chosen: null, correct: 0, retried: [] });
 
 function BiasSort() {
-  const [q, setQ] = useState<Quiz>(() => start(BIAS_SCENES.map((_, i) => i)));
+  const [q, setQ] = useState<Quiz>(() => start([...BIAS_FIRST_ORDER]));
   const done = q.pos >= q.queue.length;
   const index = q.queue[q.pos];
   const scene = done ? null : BIAS_SCENES[index];

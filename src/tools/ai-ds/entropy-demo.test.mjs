@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ENTROPY_PRESETS, MI_PRESETS, entropies, independent, miText, table } from './lesson-demos/info/entropy-math.ts';
+import { ENTROPY_PRESETS, MI_PRESETS, cellText, cellsAddUp, chainAddsUp, compareText, entropies, independent, miDigits, miFormulaAddsUp, miText, table } from './lesson-demos/info/entropy-math.ts';
 
 const near = (a, b, tol = 0.0005) => Math.abs(a - b) < tol;
 const preset = (list, label) => list.find(p => p.label.startsWith(label)).j;
@@ -49,4 +49,69 @@ test('venn-band: the presets and the independence rule', () => {
   assert.equal(miText(tiny, entropies(tiny).i), '0.00007');
   assert.equal(miText(coupon, entropies(coupon).i), '0.125');
   assert.equal(miText(ind, 1e-17), '0.000');
+});
+
+test('joint-table: the lesson\'s own example is the first preset (H(X) = 1, H(Y|X) = 0.5, H(X, Y) = 1.5)', () => {
+  assert.equal(ENTROPY_PRESETS[0].label, '本文の例');
+  const e = entropies(ENTROPY_PRESETS[0].j);
+  assert.ok(near(e.hx, 1, 1e-12) && near(e.hyGx, 0.5, 1e-12) && near(e.hxy, 1.5, 1e-12));
+  assert.deepEqual(table(ENTROPY_PRESETS[0].j).flat(), [0.5, 0, 0.25, 0.25]);
+});
+
+test('joint-table: "H(Y|X) = H(Y)" only when independent; the difference is the one between the shown numbers', () => {
+  // Not independent but within 0.0005: never "=".
+  for (const j of [{ a: 0.5, b0: 0.5, b1: 0.48 }, { a: 0.01, b0: 0.01, b1: 0.04 }]) {
+    assert.equal(independent(j), false);
+    assert.match(compareText(j, entropies(j)), /わずかに小さい（差は 0.001 未満）：独立ではありません/);
+  }
+  assert.match(compareText({ a: 0.5, b0: 0.5, b1: 0.5 }, entropies({ a: 0.5, b0: 0.5, b1: 0.5 })), /^H\(Y\|X\) = H\(Y\)/);
+  // The ad preset: H(Y) 0.954, H(Y|X) 0.796 as shown, so 0.158 (not 0.159 from the unrounded values).
+  const ad = preset(ENTROPY_PRESETS, '広告');
+  const e = entropies(ad);
+  assert.equal(e.hy.toFixed(3), '0.954');
+  assert.equal(e.hyGx.toFixed(3), '0.796');
+  assert.equal(compareText(ad, e), 'H(Y|X) は H(Y) より 0.158 小さい：X を知ると Y の迷いが減ります。');
+  // Over every 0.01 step: "=" exactly when independent, and a stated difference equals the shown H(Y) − H(Y|X).
+  for (let a = 0; a <= 100; a += 3) for (let b0 = 0; b0 <= 100; b0 += 3) for (let b1 = 0; b1 <= 100; b1 += 3) {
+    const j = { a: a / 100, b0: b0 / 100, b1: b1 / 100 }, x = entropies(j), t = compareText(j, x);
+    assert.equal(t.startsWith('H(Y|X) = H(Y)'), independent(j));
+    const m = t.match(/より ([0-9.]+) 小さい/);
+    if (m) assert.ok(Math.abs(Number(m[1]) - (Number(x.hy.toFixed(3)) - Number(x.hyGx.toFixed(3)))) < 1e-9);
+  }
+});
+
+test('joint-table: the chain rule with rounded numbers is flagged when it does not add up', () => {
+  const j = { a: 0.2, b0: 0.2, b1: 0 }, e = entropies(j);
+  assert.deepEqual([e.hx, e.hyGx, e.hxy].map(v => v.toFixed(3)), ['0.722', '0.578', '1.299']);
+  assert.equal(chainAddsUp(e), false);
+  assert.equal(chainAddsUp(entropies(preset(ENTROPY_PRESETS, '本文'))), true);
+});
+
+test('joint-table: the cells are exact at the 0.01 steps (0.485 and 0.015, not 0.48 and 0.01)', () => {
+  const j = { a: 0.5, b0: 0, b1: 0.03 };
+  assert.deepEqual(table(j).flat().map(cellText), ['0.50', '0.00', '0.485', '0.015']);
+  assert.equal(cellText(0.37 * 0.63), '0.2331');
+  assert.equal(cellText(0.125), '0.125');
+  for (let a = 0; a <= 100; a += 7) for (let b0 = 0; b0 <= 100; b0 += 3) for (let b1 = 0; b1 <= 100; b1 += 3)
+    assert.ok(cellsAddUp({ a: a / 100, b0: b0 / 100, b1: b1 / 100 }));
+  for (const p of ENTROPY_PRESETS) assert.ok(cellsAddUp(p.j), p.label);
+});
+
+test('venn-band: tiny I is never shown as 0.00000, and the formula uses as many digits as I', () => {
+  for (const j of [{ a: 0.01, b0: 0.17, b1: 0.18 }, { a: 0.01, b0: 0.5, b1: 0.51 }]) {
+    const e = entropies(j);
+    assert.ok(e.i > 0 && e.i < 0.000005);
+    assert.equal(miText(j, e.i), '0.00001 未満');
+  }
+  const tiny = { a: 0.5, b0: 0.5, b1: 0.51 }, e = entropies(tiny);
+  assert.equal(miDigits(tiny, e.i), 5);
+  assert.equal(miDigits(preset(MI_PRESETS, '会員'), 0.1245), 3);
+  // 0.10, 0.00, 0.90: 0.469 + 0.436 − 0.516 = 0.389 but I shows 0.390, so the note is shown.
+  const j = { a: 0.1, b0: 0, b1: 0.9 }, x = entropies(j);
+  assert.deepEqual([x.hx, x.hy, x.hxy].map(v => v.toFixed(3)), ['0.469', '0.436', '0.516']);
+  assert.equal(miText(j, x.i), '0.390');
+  assert.equal(miFormulaAddsUp(j, x), false);
+  const coupon = preset(MI_PRESETS, '会員');
+  assert.equal(miFormulaAddsUp(coupon, entropies(coupon)), true);
+  assert.equal(entropies(coupon).i.toFixed(4), '0.1245');
 });

@@ -48,14 +48,60 @@ export function independent(j: Joint) {
   return a === 0 || a === 100 || hundredths(j.b0) === hundredths(j.b1);
 }
 
-// I(X;Y) as shown: 0 when independent, 5 decimals when below 0.0005, else 3.
+// I(X;Y) as shown: 0 when independent, 5 decimals when below 0.0005 ("0.00001 未満" below 0.000005, never 0.00000 for a
+// dependent pair), else 3.
 export function miText(j: Joint, i: number) {
   if (independent(j)) return '0.000';
+  if (i < 0.000005) return '0.00001 未満';
   return i < 0.0005 ? i.toFixed(5) : i.toFixed(3);
+}
+
+// The digits venn-band shows H(X), H(Y) and H(X, Y) with: 5 when I(X;Y) is shown with 5 (so the formula's terms match its
+// answer), else 3.
+export const miDigits = (j: Joint, i: number) => (!independent(j) && i < 0.0005 ? 5 : 3);
+
+// Rounded the way fmt() shows it, as a number.
+const rounded = (x: number, digits: number) => Number(x.toFixed(digits));
+
+// I(X;Y) = H(X) + H(Y) − H(X, Y) with the shown numbers, and whether those shown numbers add up (they need not: each is
+// rounded on its own). Not checked when I is shown as "0.00001 未満" or 0 by independence.
+export function miFormulaAddsUp(j: Joint, e: Entropies) {
+  const d = miDigits(j, e.i), t = miText(j, e.i);
+  if (!/^[0-9.]+$/.test(t)) return true;
+  const sum = rounded(e.hx, d) + rounded(e.hy, d) - rounded(e.hxy, d);
+  return Math.abs(sum - Number(t)) < 0.5 * 10 ** -(d + 2);
+}
+
+// A cell of the joint table: exact to 4 decimals (0.01-step sliders give products with at most 4), trailing zeros dropped
+// but at least 2 decimals (0.50, 0.485, 0.2331). Exact presets (1/8 = 0.125) also fit.
+export function cellText(x: number) {
+  const s = x.toFixed(4).replace(/0+$/, '');
+  const [, frac = ''] = s.split('.');
+  return frac.length >= 2 ? s : x.toFixed(2);
+}
+// Whether the four cells as shown add up to 1 (only not with an exact preset value like 3/8 left on one axis).
+export function cellsAddUp(j: Joint) {
+  return Math.abs(table(j).flat().reduce((s, x) => s + Number(cellText(x)), 0) - 1) < 1e-9;
+}
+
+// joint-table's chain rule H(X) + H(Y|X) = H(X, Y) as shown (3 decimals) and whether the shown numbers add up.
+export function chainAddsUp(e: Entropies) {
+  return Math.abs(rounded(e.hx, 3) + rounded(e.hyGx, 3) - rounded(e.hxy, 3)) < 1e-9;
+}
+
+// joint-table's last line, comparing H(Y|X) with H(Y). "=" only when X and Y are independent (as venn-band); the difference
+// is taken between the numbers as shown, so it matches them.
+export function compareText(j: Joint, e: Entropies) {
+  if (independent(j)) return 'H(Y|X) = H(Y)：X を知っても Y の迷いは減りません。';
+  const d = rounded(e.hy, 3) - rounded(e.hyGx, 3);
+  if (d >= 0.0005 && e.hy - e.hyGx >= 0.0005) return `H(Y|X) は H(Y) より ${d.toFixed(3)} 小さい：X を知ると Y の迷いが減ります。`;
+  // The true difference is below 0.0005, or the shown numbers are the same: either way below 0.001.
+  return 'H(Y|X) は H(Y) よりわずかに小さい（差は 0.001 未満）：独立ではありません。';
 }
 
 export interface Preset { label: string; j: Joint; fractions?: [[string, string], [string, string]] }
 export const ENTROPY_PRESETS: Preset[] = [
+  { label: '本文の例', j: { a: 0.5, b0: 0, b1: 0.5 }, fractions: [['1/2', '0'], ['1/4', '1/4']] },
   { label: '独立な2枚のコイン', j: { a: 0.5, b0: 0.5, b1: 0.5 }, fractions: [['1/4', '1/4'], ['1/4', '1/4']] },
   { label: 'Y = X', j: { a: 0.5, b0: 0, b1: 1 }, fractions: [['1/2', '0'], ['0', '1/2']] },
   { label: '広告と購入（例題3）', j: { a: 3 / 8, b0: 1 / 5, b1: 2 / 3 }, fractions: [['1/2', '1/8'], ['1/8', '1/4']] },

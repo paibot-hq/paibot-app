@@ -55,18 +55,42 @@ function BinomPoisson({ variant }: { variant: 'basic' | 'overlay' }) {
   const xStep = Math.max(1, niceStep(xmax, Math.max(3, Math.floor(pw / 42))));
   const yStep = niceStep(yTop, 4);
 
-  // A tap on the figure (moving less than 8px) picks the bar under it; a swipe is left to the page.
-  const down = useRef<{ x: number; y: number; id: number } | null>(null);
+  // A tap on the figure (moving less than 8px) picks the bar under it; a sideways stroke (6px or more, more across than up
+  // or down) scrubs k along with the finger, so that thin bars need not be hit; a vertical swipe is left to the page.
+  const down = useRef<{ x: number; y: number; id: number; on: boolean } | null>(null);
+  const kAt = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const svg = event.currentTarget.querySelector('svg');
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    const px = (event.clientX - rect.left) * (w / (rect.width || 1));
+    return { px, k: clamp(Math.floor((px - g.l) / slot), 0, xmax) };
+  };
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button) return;
+    down.current = { x: event.clientX, y: event.clientY, id: event.pointerId, on: false };
+  };
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const d = down.current;
+    if (!d || d.id !== event.pointerId) return;
+    if (!d.on) {
+      const dx = Math.abs(event.clientX - d.x), dy = Math.abs(event.clientY - d.y);
+      if (dy > 10 && dy > dx) { down.current = null; return; }
+      if (dx < 6 || dx < dy) return;
+      d.on = true;
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
+    }
+    const at = kAt(event);
+    if (at) setK(at.k);
+  };
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const start = down.current;
     down.current = null;
-    if (!start || start.id !== event.pointerId || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
-    const svg = event.currentTarget.querySelector('svg');
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const px = (event.clientX - rect.left) * (w / rect.width);
-    if (px < g.l - 4 || px > w - g.r + 4) return;
-    setK(clamp(Math.floor((px - g.l) / slot), 0, xmax));
+    if (!start || start.id !== event.pointerId) return;
+    try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* not captured */ }
+    if (start.on || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
+    const at = kAt(event);
+    if (!at || at.px < g.l - 4 || at.px > w - g.r + 4) return;
+    setK(at.k);
   };
 
   const loadPreset = (preset: { n: number; p: number }) => { setTab('binom'); setNIdx(nIndex(preset.n)); setP(preset.p); setOverlay(true); };
@@ -88,9 +112,9 @@ function BinomPoisson({ variant }: { variant: 'basic' | 'overlay' }) {
       </div>}
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>{cumulative ? `P(X ≤ ${kSel}) = ${ck.toFixed(4)}` : `P(X = ${kSel}) = ${pk.toFixed(4)}`}</span>
-        <span className={f.line}>{cumulative ? `P(X = ${kSel}) = ${pk.toFixed(4)}、P(X > ${kSel}) = ${Math.max(0, 1 - ck).toFixed(4)}` : '棒をタップすると、その k の確率を出します'}</span>
+        <span className={f.line}>{cumulative ? `P(X = ${kSel}) = ${pk.toFixed(4)}、P(X > ${kSel}) = ${Math.max(0, 1 - ck).toFixed(4)}` : '棒をタップするか、図を横になぞると、その k の確率を出します'}</span>
       </p>
-      <div ref={wrapRef} className={f.svgWrap} onPointerDown={event => { down.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; }}
+      <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerUp} onPointerCancel={() => { down.current = null; }}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
           aria-label={tab === 'binom' ? `二項分布 B(${n}, ${p}) の棒グラフ${showPois ? `と、λ = ${fmt(n * p)} のポアソン分布` : ''}` : `ポアソン分布 λ = ${lambda} の棒グラフ`}>
@@ -113,6 +137,7 @@ function BinomPoisson({ variant }: { variant: 'basic' | 'overlay' }) {
           <polygon points={`${X(kSel)},${Y(0) + 2} ${X(kSel) - 5},${Y(0) + 9} ${X(kSel) + 5},${Y(0) + 9}`} className={f.fAccent} />
         </svg>
       </div>
+      <DemoStepper label="k" valueText={String(kSel)} min={0} max={xmax} step={1} value={kSel} onChange={x => setK(clamp(Math.round(x), 0, xmax))} />
       <div className={f.readout}>
         {tab === 'binom'
           ? <div><b>期待値</b> np = {fmt(m)}　<b>分散</b> np(1 − p) = {fmt(v)}</div>
@@ -130,10 +155,6 @@ function BinomPoisson({ variant }: { variant: 'basic' | 'overlay' }) {
         <button type="button" className={f.button} aria-pressed={cumulative} onClick={() => setCumulative(!cumulative)}>k 以下の確率</button>
         {tab === 'binom' && <button type="button" className={f.button} aria-pressed={overlay} onClick={() => setOverlay(!overlay)}>ポアソンを重ねる</button>}
       </div>
-      <details className={f.more}>
-        <summary>k をボタンで選ぶ</summary>
-        <DemoStepper label="k" valueText={String(kSel)} min={0} max={xmax} step={1} value={kSel} onChange={x => setK(clamp(Math.round(x), 0, xmax))} />
-      </details>
     </DemoCard>
   );
 }
@@ -196,14 +217,13 @@ function CltSampler() {
         {(Object.keys(POPULATIONS) as DistKey[]).map(k => <button key={k} type="button" className={f.button} aria-pressed={key === k}
           onClick={() => choose(k, n)}>{POPULATIONS[k].label}</button>)}
       </div>
+      <p className={f.readout}><b>もとの分布</b>　{pop.label}：μ = {String(pop.mu)}、σ² = {key === 'dice' ? '35/12' : String(pop.var)}{key === 'exp' && '（平均 1 の指数分布）'}</p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h1} viewBox={`0 0 ${w} ${h1}`} role="img" aria-label={`もとの分布：${pop.label}`}>
-          <text x={4} y={g1.t + 4} className={f.tMuted}>もとの分布</text>
           <line x1={g1.l} x2={w - g1.r} y1={Y1(0)} y2={Y1(0)} className={f.sMuted} />
           {popShape}
         </svg>
       </div>
-      <p className={f.readout}>{pop.label}：μ = {String(pop.mu)}、σ² = {key === 'dice' ? '35/12' : String(pop.var)}{key === 'exp' && '（平均 1 の指数分布）'}</p>
       <div className={f.row} role="group" aria-label="標本の大きさ n">
         {SIZES.map(size => <button key={size} type="button" className={f.button} aria-pressed={n === size} onClick={() => choose(key, size)}>n = {size}</button>)}
       </div>

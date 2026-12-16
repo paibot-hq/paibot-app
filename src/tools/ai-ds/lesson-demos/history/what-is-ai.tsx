@@ -1,7 +1,8 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { LEVEL_CARDS, QUESTIONS, SPAM_ONLY, firstMismatch, levelOf, rightLevel, type Answers } from './what-is-ai-math';
+import { seededOrder } from '../ethics/privacy-law-math';
+import { LEVEL_CARDS, LEVEL_SEED, QUESTIONS, SPAM_ONLY, firstMismatch, levelOf, rightLevel, type Answers } from './what-is-ai-math';
 
 // history/what-is-ai's level-sorter (step 2): "AI" products answered through three yes/no questions into the four levels;
 // then the answers are checked, with the first question that went wrong and why the card belongs where it does.
@@ -22,12 +23,16 @@ function LevelSorter() {
   const [placed, setPlaced] = useState<Record<string, Answers>>({});
   const [picking, setPicking] = useState<{ id: string; learns?: boolean } | null>(null);
   const [checked, setChecked] = useState(false);
-  const cards = LEVEL_CARDS.filter(c => subset === 'all' || (SPAM_ONLY as readonly string[]).includes(c.id));
+  const [round, setRound] = useState(LEVEL_SEED);
+  const askRef = useRef<HTMLDivElement>(null);
+  // the question opens above the cards: bring it into view when a card lower down was tapped
+  useEffect(() => { if (picking) askRef.current?.scrollIntoView({ block: 'nearest' }); }, [picking?.id]);
+  const cards = seededOrder(LEVEL_CARDS, round).filter(c => subset === 'all' || (SPAM_ONLY as readonly string[]).includes(c.id));
   const waiting = cards.filter(c => !placed[c.id]);
   const allIn = waiting.length === 0;
   const current = picking ? LEVEL_CARDS.find(c => c.id === picking.id)! : null;
 
-  const reset = (next: 'all' | 'spam') => { setSubset(next); setPlaced({}); setPicking(null); setChecked(false); };
+  const reset = (next: 'all' | 'spam', reshuffle = false) => { setSubset(next); setPlaced({}); setPicking(null); setChecked(false); if (reshuffle) setRound(round + 1); };
   const put = (answers: Answers) => { setPlaced({ ...placed, [picking!.id]: answers }); setPicking(null); };
   const takeBack = (id: string) => { const next = { ...placed }; delete next[id]; setPlaced(next); setChecked(false); };
   const right = cards.filter(c => placed[c.id] && levelOf(placed[c.id]) === rightLevel(c)).length;
@@ -43,6 +48,13 @@ function LevelSorter() {
         <button type="button" className={f.button} aria-pressed={subset === 'all'} onClick={() => reset('all')}>8枚すべて</button>
         <button type="button" className={f.button} aria-pressed={subset === 'spam'} onClick={() => reset('spam')}>迷惑メール3種だけ</button>
       </div>
+      {current && <div ref={askRef} style={{ border: '2px solid var(--accent)', borderRadius: 8, padding: '.5rem .6rem', display: 'grid', gap: '.35rem' }} aria-live="polite">
+        <div><b>{current.title}</b>：{current.text}</div>
+        {picking!.learns === undefined && <><div>{QUESTIONS.learns}</div>{yesNo(yes => yes ? setPicking({ ...picking!, learns: true }) : setPicking({ ...picking!, learns: false }))}</>}
+        {picking!.learns === false && <><div>{QUESTIONS.rules}</div>{yesNo(yes => put({ learns: false, rules: yes }))}</>}
+        {picking!.learns === true && <><div>{QUESTIONS.features}</div>{yesNo(yes => put({ learns: true, features: yes }))}</>}
+        <div className={f.row}><button type="button" className={f.button} onClick={() => setPicking(null)}>やめる</button></div>
+      </div>}
       {waiting.length > 0 && <>
         <p className={f.readout}>カードをタップすると質問が出ます。</p>
         <div style={{ display: 'grid', gap: '.35rem', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
@@ -52,13 +64,6 @@ function LevelSorter() {
           </button>)}
         </div>
       </>}
-      {current && <div style={{ border: '2px solid var(--accent)', borderRadius: 8, padding: '.5rem .6rem', display: 'grid', gap: '.35rem' }} aria-live="polite">
-        <div><b>{current.title}</b>：{current.text}</div>
-        {picking!.learns === undefined && <><div>{QUESTIONS.learns}</div>{yesNo(yes => yes ? setPicking({ ...picking!, learns: true }) : setPicking({ ...picking!, learns: false }))}</>}
-        {picking!.learns === false && <><div>{QUESTIONS.rules}</div>{yesNo(yes => put({ learns: false, rules: yes }))}</>}
-        {picking!.learns === true && <><div>{QUESTIONS.features}</div>{yesNo(yes => put({ learns: true, features: yes }))}</>}
-        <div className={f.row}><button type="button" className={f.button} onClick={() => setPicking(null)}>やめる</button></div>
-      </div>}
       <div style={{ display: 'grid', gap: '.4rem', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
         {LEVELS.map(level => {
           const inBox = cards.filter(c => placed[c.id] && levelOf(placed[c.id]) === level.n);
@@ -87,7 +92,7 @@ function LevelSorter() {
       </p>
       <div className={f.row}>
         <button type="button" className={f.button} disabled={!allIn || checked} onClick={() => setChecked(true)}>答え合わせ</button>
-        <button type="button" className={f.button} onClick={() => reset('all')}>やり直す</button>
+        <button type="button" className={f.button} onClick={() => reset('all', true)}>やり直す</button>
       </div>
     </DemoCard>
   );

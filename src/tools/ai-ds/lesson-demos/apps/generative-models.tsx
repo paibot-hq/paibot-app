@@ -168,7 +168,7 @@ function DiffusionNoise() {
   const eps = normals(seed, 64), xt = noisy(HEART, eps, t), c = diffusionCoefs(t);
   const w = Math.max(270, Math.min(width, 520)), sign = 22, size = Math.min(110, Math.floor((w - 2 * sign - 8) / 3));
   const row = 3 * size + 2 * sign, ox = (w - row) / 2, iy = 22, ih = iy + size + 22;
-  const gx = 34, gw = w - gx - 10, gy = ih + 16, gh = 120, gh2 = gy + gh + 30;
+  const gx = 34, gw = w - gx - 10, ly = ih + 14, gy = ih + 52, gh = 120, gh2 = gy + gh + 30; // ly: the legend's first line
   const GX = (s: number) => gx + (s / T_STEPS) * gw, GY = (v: number) => gy + gh - v * gh;
   let sigPath = '', noisePath = '';
   for (let s = 0; s <= T_STEPS; s += 10) {
@@ -192,6 +192,11 @@ function DiffusionNoise() {
           <text x={ox + size / 2} y={iy + size + 16} textAnchor="middle" className={f.tAccent}>× {c.signal.toFixed(3)}</text>
           <text x={ox + 1.5 * size + sign} y={iy + size + 16} textAnchor="middle" className={f.tText}>× {c.noise.toFixed(3)}</text>
 
+          {/* The legend, above the plot so that it never sits on a curve. */}
+          <line x1={gx} y1={ly - 4} x2={gx + 26} y2={ly - 4} className={f.sAccent} strokeWidth={2.5} />
+          <text x={gx + 32} y={ly} className={f.tAccent}>実線：元の画像の係数 √<Sub base="ᾱ" sub="t" /></text>
+          <line x1={gx} y1={ly + 16} x2={gx + 26} y2={ly + 16} className={`${f.sText} ${f.dash}`} strokeWidth={2} />
+          <text x={gx + 32} y={ly + 20} className={f.tText}>破線：ノイズの係数 √(1 − <Sub base="ᾱ" sub="t" />)</text>
           {[0, 0.5, 1].map(v => <g key={v}>
             <line x1={gx} y1={GY(v)} x2={gx + gw} y2={GY(v)} className={f.sLine} />
             <text x={gx - 6} y={GY(v) + 4} textAnchor="end" className={f.tMuted}>{v}</text>
@@ -202,14 +207,13 @@ function DiffusionNoise() {
           <line x1={GX(t)} y1={gy - 4} x2={GX(t)} y2={gy + gh} className={f.sError} strokeWidth={1.5} />
           <circle cx={GX(t)} cy={GY(c.signal)} r={4.5} className={f.fAccent} />
           <circle cx={GX(t)} cy={GY(c.noise)} r={4.5} className={f.fText} />
-          <text x={gx + gw - 12} y={GY(0.8)} textAnchor="end" className={f.tText}>ノイズの係数 √(1 − <Sub base="ᾱ" sub="t" />)</text>
-          <text x={gx + gw - 12} y={GY(0.14)} textAnchor="end" className={f.tAccent}>元の画像の係数 √<Sub base="ᾱ" sub="t" /></text>
           <text x={gx + gw / 2} y={gh2 - 2} textAnchor="middle" className={f.tMuted}>ステップ t</text>
         </svg>
       </div>
       <p className={f.status} aria-live="polite">{status}</p>
       <div className={f.readout}>
         <span className={f.line}><b>ᾱ<sub>t</sub></b> = {small(c.alphaBar)}</span>
+        <span className={f.line}>ᾱ<sub>t</sub> は、t ステップ目までに元の画像がどれだけ残るかを表す数です（1 から始まり 0 に近づく）。その平方根が元の画像の係数です。</span>
         <span className={f.line}><b>元の画像の係数</b> √ᾱ<sub>t</sub> = {c.signal.toFixed(3)}</span>
         <span className={f.line}><b>ノイズの係数</b> √(1 − ᾱ<sub>t</sub>) = {c.noise.toFixed(3)}</span>
         <span className={f.line}><b>2つの係数の2乗の和</b> = {(c.signal ** 2 + c.noise ** 2).toFixed(3)}（いつも 1）</span>

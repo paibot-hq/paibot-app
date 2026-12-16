@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clampPt, contrastiveDiff, contrastiveSame, triplet } from './lesson-demos/nn/losses-math.ts';
+import { clampPt, contrastiveDiff, contrastiveSame, lossText, triplet } from './lesson-demos/nn/losses-math.ts';
 
 test('triplet-plane: the starting points', () => {
   const a = [0, 0], p = [0.6, 0.8], n = [1.2, 0.9];
@@ -23,4 +23,14 @@ test('triplet-plane: the quick check, overlapping points, the edge of the plane'
   assert.equal(contrastiveDiff(0, 1), 0.5);
   assert.equal(triplet([0, 0], [0, 1], [2, 0], 1).loss, 0, 'exactly on the circle: 0');
   assert.deepEqual(clampPt([3, -2.5]), [2, -2]);
+});
+
+test('triplet-plane: a small positive loss never reads 0.00', () => {
+  const t = triplet([0, 0], [0.6, 0.8], [1.99, 0.17], 1);
+  assert.ok(t.loss > 0 && t.loss < 0.005, 'the review\'s example: red, 0.0028');
+  assert.equal(lossText(t.loss), '0.003');
+  assert.equal(lossText(0), '0.00');
+  assert.equal(lossText(0.5), '0.50');
+  assert.equal(lossText(0.0049), '0.005');
+  assert.equal(lossText(0.0002), '0.0005 未満（正）');
 });

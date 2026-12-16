@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { A_START, PATHS, exact, factor, product, total } from './lesson-demos/arch/skip-connections-math.ts';
+import { A_START, PATHS, exact, factor, product, times, total } from './lesson-demos/arch/skip-connections-math.ts';
 
 const near = (a, b) => Math.abs(a - b) < 1e-12;
 
@@ -24,4 +24,11 @@ test('paths: the bounds', () => {
   assert.equal(exact(-1e-12), '0');
   for (const a of [[-0.5, 0.5, -0.5], [0.05, -0.05, 0.45]]) assert.ok(near(total(a, true), product(a)));
   assert.ok(near(total([0.05, 0, 0], true), 1.05), 'the lesson: F\'s derivative 0.05 with a shortcut → ×1.05');
+});
+
+test('paths: a negative factor after × is in brackets', () => {
+  assert.equal(times(exact(-0.2), -0.2), '(−0.2)');
+  assert.equal(times(exact(-0.001), -0.001), '(−0.001)');
+  assert.equal(times(exact(0.05), 0.05), '0.05');
+  assert.equal(times(exact(-1e-9), -1e-9), '0', 'no "(0)" for a value shown as 0');
 });

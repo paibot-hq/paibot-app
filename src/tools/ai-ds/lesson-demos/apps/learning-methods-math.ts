@@ -39,3 +39,13 @@ export const clampPoint = ([x, y]: Point): [number, number] => [
   Math.round(Math.min(1, Math.max(-1, x)) * 100) / 100,
   Math.round(Math.min(1, Math.max(-1, y)) * 100) / 100,
 ];
+
+// How the triplet readout is shown. Near the circle (|d(a, p) − d(a, n) + α| < 0.01) two decimals can say
+// "max(0, 0.50 − 0.70 + 0.20) = 0.00" beside "the loss is positive", so the numbers get a third decimal there. A loss
+// that is positive but under 0.0005 still shows as 0.000: that is its own state, "almost on the circle".
+export function tripletDisplay(dp: number, dn: number, alpha: number, loss: number) {
+  const digits = Math.abs(dp - dn + alpha) < 0.01 ? 3 : 2;
+  const state = loss === 0 ? (dn - (dp + alpha) > 1e-9 ? 'outside' as const : 'on' as const)
+    : loss < 0.0005 ? 'near' as const : 'inside' as const;
+  return { digits, state };
+}

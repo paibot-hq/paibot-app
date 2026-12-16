@@ -5,7 +5,8 @@ import { AGGS, aggShow, aggText, groupSales, sqlText, type Agg, type Sale } from
 
 // dataeng/sql-aggregation's demos. group-steps (step 1): the six rows of sales, gathered into one box per shop (GROUP BY),
 // each box shrinking to "shop · aggregate" (SELECT), stage by stage, with the aggregate switchable. group-steps-having
-// (step 4): the same with WHERE and HAVING between, and their thresholds; what WHERE or HAVING leaves out stays, faded.
+// (step 4): the same with WHERE and HAVING between, and their thresholds; what WHERE or HAVING leaves out stays, faded (its
+// mark not). Moving a threshold brings the stage up to WHERE or HAVING if it was before it.
 
 type Stage = 'FROM' | 'WHERE' | 'GROUP BY' | 'HAVING' | 'SELECT';
 
@@ -18,15 +19,19 @@ const card: CSSProperties = {
   background: 'var(--bg)', fontSize: '.88rem', fontVariantNumeric: 'tabular-nums',
 };
 const box: CSSProperties = { display: 'grid', gap: '.3rem', padding: '.45rem', border: '1.5px solid var(--accent)', borderRadius: 8 };
+// What WHERE or HAVING left out is faded, but not its mark: the mark is what says why, so it keeps its full contrast.
 const faded: CSSProperties = { opacity: .45 };
 const mark = (tone: 'where' | 'having'): CSSProperties => ({
   fontSize: '.75rem', fontWeight: 700, padding: '0 .4rem', borderRadius: 4, whiteSpace: 'nowrap',
   border: `1.5px ${tone === 'where' ? 'dashed var(--text)' : 'solid var(--error)'}`, color: tone === 'where' ? 'var(--text)' : 'var(--error)',
 });
 
-function RowCard({ sale, out }: { sale: Sale; out?: boolean }) {
-  return <div style={{ ...card, ...(out ? faded : null) }}>
-    <span style={{ color: 'var(--muted)' }}>id {sale.id}</span><span>{sale.shop}</span><span style={{ marginLeft: 'auto' }}>{sale.amount}</span>
+// A row of sales. out: WHERE left it out (faded, with the mark); dim: its group was left out by HAVING (faded, no mark).
+function RowCard({ sale, out, dim }: { sale: Sale; out?: boolean; dim?: boolean }) {
+  const fade = out || dim ? faded : undefined;
+  return <div style={card}>
+    <span style={{ color: 'var(--muted)', ...fade }}>id {sale.id}</span><span style={fade}>{sale.shop}</span>
+    <span style={{ marginLeft: 'auto', ...fade }}>{sale.amount}</span>
     {out && <span style={mark('where')}>WHERE で除外</span>}
   </div>;
 }
@@ -44,6 +49,8 @@ function GroupSteps({ having }: { having: boolean }) {
   const whereDone = having && at >= stages.indexOf('WHERE');
   const selected = stage === 'SELECT';
   const left = g.rows.filter(r => !r.kept);
+  // Moving the WHERE or HAVING threshold before that stage brings the stage there, so that the cards change with it.
+  const reach = (s: Stage) => setAt(a => Math.max(a, stages.indexOf(s)));
 
   let status: string;
   if (grouped && g.groups.length === 0) status = 'WHERE で全部の行が除かれたので、グループなし（0行）';
@@ -69,18 +76,20 @@ function GroupSteps({ having }: { having: boolean }) {
         {!grouped && g.rows.map(({ sale, kept }) => <RowCard key={sale.id} sale={sale} out={whereDone && !kept} />)}
         {grouped && g.groups.map(group => {
           const out = havingDone && !group.kept;
-          return <div key={group.shop} style={{ ...box, ...(out ? { ...faded, borderColor: 'var(--error)' } : null) }}>
+          const fade = out ? faded : undefined;
+          return <div key={group.shop} style={{ ...box, ...(out ? { borderColor: 'var(--error)', borderStyle: 'dashed' } : null) }}>
             {selected
               ? <div style={{ ...card, border: 'none', fontWeight: 700, fontSize: '.95rem' }}>
-                <span>{group.shop}</span><span style={{ color: 'var(--muted)', fontWeight: 400 }}>{aggText(agg)} =</span><span>{aggShow(agg, group.value)}</span>
+                <span style={fade}>{group.shop}</span><span style={{ color: 'var(--muted)', fontWeight: 400, ...fade }}>{aggText(agg)} =</span>
+                <span style={fade}>{aggShow(agg, group.value)}</span>
                 {out && <span style={{ ...mark('having'), marginLeft: 'auto' }}>HAVING で除外</span>}
               </div>
               : <>
                 <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', fontSize: '.85rem', fontWeight: 700 }}>
-                  <span>{group.shop}</span><span style={{ color: 'var(--muted)', fontWeight: 400 }}>{group.count} 件</span>
+                  <span style={fade}>{group.shop}</span><span style={{ color: 'var(--muted)', fontWeight: 400, ...fade }}>{group.count} 件</span>
                   {out && <span style={{ ...mark('having'), marginLeft: 'auto' }}>HAVING で除外（COUNT(*) = {group.count}）</span>}
                 </div>
-                {group.rows.map(sale => <RowCard key={sale.id} sale={sale} />)}
+                {group.rows.map(sale => <RowCard key={sale.id} sale={sale} dim={out} />)}
               </>}
           </div>;
         })}
@@ -96,8 +105,11 @@ function GroupSteps({ having }: { having: boolean }) {
       {agg === 'AVG' && <p className={f.readout}>AVG は小数第1位まで表示しています。</p>}
       {having && <>
         <p className={f.readout}>WHERE は金額 amount、HAVING は件数 COUNT(*) のしきい値です。</p>
-        <DemoStepper label="WHERE" valueText={`≥ ${minAmount}`} min={0} max={1500} step={100} value={minAmount} onChange={setMinAmount} />
-        <DemoStepper label="HAVING" valueText={`≥ ${minCount}`} min={1} max={3} step={1} value={minCount} onChange={setMinCount} />
+        <DemoStepper label="WHERE" valueText={`≥ ${minAmount}`} min={0} max={1500} step={100} value={minAmount}
+          onChange={x => { setMinAmount(x); reach('WHERE'); }} />
+        <DemoStepper label="HAVING" valueText={`≥ ${minCount}`} min={1} max={3} step={1} value={minCount}
+          onChange={x => { setMinCount(x); reach('HAVING'); }} />
+        <p className={f.readout}>しきい値を動かすと、その段階より前にいるときは、段階がそこまで進みます。</p>
       </>}
     </DemoCard>
   );

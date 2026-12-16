@@ -22,7 +22,7 @@ function ProjectCloud() {
   const t = phi * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t);
   const reach = RANGE * 0.92;
 
-  // Turning the line by its end's dot (follows the finger).
+  // Turning the line by the dot at either end (follows the finger; the angle is the same from both ends, mod 180°).
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef<number | null>(null);
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -87,14 +87,16 @@ function ProjectCloud() {
             return <circle key={`q${i}`} cx={X(k * ux)} cy={Y(k * uy)} r={2.4} className={snapped.on === 1 ? f.fOk : f.fAccent} />;
           })}
           <g ref={gripRef} data-grip="" className={f.grip}>
-            <circle cx={X(reach * ux)} cy={Y(reach * uy)} r={22} fill="transparent" />
-            <circle cx={X(reach * ux)} cy={Y(reach * uy)} r={8} className={snapped.on === 1 ? f.fOk : f.fAccent} />
+            {[1, -1].map(e => <g key={e}>
+              <circle cx={X(e * reach * ux)} cy={Y(e * reach * uy)} r={22} fill="transparent" />
+              <circle cx={X(e * reach * ux)} cy={Y(e * reach * uy)} r={8} className={snapped.on === 1 ? f.fOk : f.fAccent} />
+            </g>)}
           </g>
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
         <span className={f.line}><b>直線の角度</b> φ = {phiText}°</span>
-        <span className={f.big}>射影した分散 wᵀSw = {v.along.toFixed(3)}</span>
+        <span className={f.big}>射影した分散 = {v.along.toFixed(3)}</span>
         <span className={f.line}><b>はみ出す分</b>（直線に垂直な方向の分散）= {v.across.toFixed(3)}</span>
         <span className={f.line}><b>合計</b> = {v.total.toFixed(3)}（= tr S、いつも同じ）</span>
       </p>

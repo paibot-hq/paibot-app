@@ -4,7 +4,7 @@
 // roi-calc: yearly cost and effect (profit before the cost), and the initial cost, all in 万円.
 export const ROI_INITIAL = { cost: 600, effect: 750, initial: 1000 } as const;
 export const ROI_PRESETS: readonly { label: string; cost: number; effect: number; initial: number }[] = [
-  { label: 'ホテルの例（費用600・効果750）', cost: 600, effect: 750, initial: 1000 },
+  { label: '本文の例（費用600・効果750）', cost: 600, effect: 750, initial: 1000 },
   { label: '赤字の例（費用500・効果450）', cost: 500, effect: 450, initial: 1000 },
   { label: '回収2.5年の例（初期1000、費用600、効果1000）', cost: 600, effect: 1000, initial: 1000 },
 ];

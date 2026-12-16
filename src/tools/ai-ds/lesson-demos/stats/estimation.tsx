@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { betaMode, estimates, fitK, logChoose, logLik, mle, relBeta, relLik, sci } from './estimation-math';
+import { betaMode, choose, estimates, fitK, logChoose, logLik, mle, plainLik, relBeta, relLik, sci } from './estimation-math';
 
 // stats/estimation's demos. likelihood-curve (step 0): the likelihood L(p) = p^k (1 − p)^(n − k) of k heads in n tosses
 // (relative to its maximum) over the log likelihood, a point at p on both, the maximum at k/n; switched to the count's
@@ -66,8 +66,9 @@ function useScrub(onX: (x: number) => void) {
   };
 }
 
-// "1.2×10^−9" with the exponent raised.
+// "0.267" from 0.001 up (to read against the axis' 0.15, 0.30), below that "1.2×10^−9" with the exponent raised.
 function Sci({ x }: { x: number }) {
+  if (plainLik(x)) return <>{x.toFixed(3)}</>;
   const { mant, exp } = sci(x);
   if (exp === 0) return <>{mant}</>;
   return <>{mant}×10<sup>{String(exp).replace('-', '−')}</sup></>;
@@ -159,7 +160,7 @@ function LikelihoodCurve() {
       </div>
       <p className={f.readout}>
         <span className={f.line}>点線が最尤推定値 k/n = {fmt(hat)} です。丸をドラッグするか、図を横になぞって p を動かします。</span>
-        {counts && <span className={f.line}>山の高さ：並び <Sci x={seqPeak} /> → 回数 <Sci x={countPeak} />（C({n}, {k}) = {Math.round(Math.exp(logChoose(n, k))).toLocaleString('en-US')} 倍）。山の位置は k/n = {fmt(hat)} のままです。</span>}
+        {counts && <span className={f.line}>山の高さ：並び <Sci x={seqPeak} /> → 回数 <Sci x={countPeak} />（C({n}, {k}) = {choose(n, k).toLocaleString('en-US')} 倍）。山の位置は k/n = {fmt(hat)} のままです。</span>}
       </p>
       <DemoStepper label="投げた回数 n" valueText={String(n)} min={1} max={50} step={1} value={n} onChange={x => setNk(clamp(Math.round(x), 1, 50), k)} />
       <DemoStepper label="表の回数 k" valueText={String(k)} min={0} max={n} step={1} value={k} onChange={x => setK(fitK(n, Math.round(x)))} />
@@ -226,7 +227,7 @@ function LikelihoodPrior() {
       <p className={f.readout}>
         <span className={f.line}>灰：尤度、点線：事前分布 Beta({fmt(a, 1)}, {fmt(b, 1)}){flatPrior && '（平らなので一番上の線に重なります）'}、青：事後分布 Beta({fmt(pa, 1)}, {fmt(pb, 1)})。どれも最大を 1 にそろえています。</span>
       </p>
-      <div className={`${f.row} ${f.strip}`} role="group" aria-label="事前分布のプリセット">
+      <div className={f.row} role="group" aria-label="事前分布のプリセット">
         {PRIORS.map(x => <button key={x.label} type="button" className={f.button} aria-pressed={a === x.a && b === x.b}
           onClick={() => { setA(x.a); setB(x.b); }}>{x.label}</button>)}
       </div>

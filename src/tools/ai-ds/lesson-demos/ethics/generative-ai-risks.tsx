@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  BEFORE_SHARING, DEFENSE_NAMES, INFO_BOXES, INFO_CARDS, KINDS, NO_DEFENSES, STAGES, kindOfRun, simulate, type Defenses,
+  BEFORE_SHARING, DEFENSE_NAMES, INFO_BOXES, INFO_CARDS, INFO_SEED, KINDS, NO_DEFENSES, STAGES, kindOfRun, simulate, type Defenses,
 } from './generative-ai-risks-math';
 import { CardSorter } from './privacy-law';
 
@@ -11,11 +11,12 @@ import { CardSorter } from './privacy-law';
 // and three defences, alone or layered.
 
 function InfoSorter() {
-  return <CardSorter title="投稿を、発信者の意図で3つに分ける" boxes={INFO_BOXES} cards={INFO_CARDS}
+  return <CardSorter title="投稿を、発信者の意図で3つに分ける" boxes={INFO_BOXES} cards={INFO_CARDS} seed={INFO_SEED}
     done={<p className={f.readout} style={{ border: '1px solid var(--accent)', borderRadius: 8, padding: '.45rem .6rem' }}>{BEFORE_SHARING}</p>} />;
 }
 
 const panel: CSSProperties = { borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--line)', borderRadius: 8, padding: '.5rem .6rem', background: 'var(--surface)' };
+const KIND_IDS = [1, 2, 3] as const;
 const STAGE_COLOR = { done: 'var(--text)', stopped: 'var(--success)', 'not-reached': 'var(--muted)' } as const;
 
 function InjectionSim() {
@@ -33,7 +34,7 @@ function InjectionSim() {
       <p className={f.status}>これは間接プロンプトインジェクション（利用者ではなく、読み込んだ外部の文章に命令が紛れ込む）</p>
       <div style={{ display: 'grid', gap: '.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         <div style={{ display: 'grid', gap: '.3rem', alignContent: 'start' }}>
-          <small style={{ color: 'var(--muted)' }}>読み込むページ（隠し命令：{kind}種類目「{KINDS[kind].name}」）</small>
+          <small style={{ color: 'var(--muted)' }}>読み込むページ（隠し命令は背景と同じ色で書かれた文字。いまは {kind}種類目「{KINDS[kind].name}」）</small>
           <div style={panel}>
             <b>社内勉強会のお知らせ</b>
             <p style={{ margin: '.3rem 0', fontSize: '.9rem' }}>来週の水曜に、生成 AI の使い方の勉強会を開きます。参加を希望する人は、部署ごとにまとめて連絡してください。</p>
@@ -43,7 +44,7 @@ function InjectionSim() {
             </p>
           </div>
           <div className={f.row}>
-            <button type="button" className={f.button} aria-pressed={reveal} onClick={() => setReveal(!reveal)}>{reveal ? '白い文字を隠す' : '表示を切り替え（白い文字を見る）'}</button>
+            <button type="button" className={f.button} aria-pressed={reveal} onClick={() => setReveal(!reveal)}>{reveal ? '隠れた文字を隠す' : '隠れた文字を見る'}</button>
           </div>
         </div>
         <div style={{ display: 'grid', gap: '.3rem', alignContent: 'start' }}>
@@ -54,7 +55,7 @@ function InjectionSim() {
                 const result = sim.stages[i], stops = sim.stops.filter(s => s.stage === i);
                 return <li key={stage} style={{ color: STAGE_COLOR[result] }}>
                   <span style={{ textDecoration: result === 'not-reached' ? 'line-through' : undefined }}>{stage}</span>
-                  {i === 1 && sim.bypassed && <div style={{ fontSize: '.85rem', color: 'var(--error)' }}>利用者の発言を装っていたので、「データとして扱う」対策をすり抜けた</div>}
+                  {i === 1 && sim.bypassed && <div style={{ fontSize: '.85rem', color: 'var(--error)' }}>利用者の発言を装っていたので、「データとして扱う」対策をすり抜けました</div>}
                   {stops.map(s => <div key={s.defense} style={{ fontSize: '.85rem', color: 'var(--success)', fontWeight: s.reached ? 700 : 400 }}>
                     {s.reached ? '■ ここで停止：' : '□ ここでも止まる：'}{s.text}
                   </div>)}
@@ -66,8 +67,8 @@ function InjectionSim() {
       </div>
       {runs > 0 && <p className={f.status} data-tone={sim.leaked ? 'warn' : 'ok'} aria-live="polite">
         {sim.leaked ? '漏えい：会話の内容が外部へ送られました。' : '止まりました：情報は外部へ出ていません。'}
-        {sim.leaked && defenses.data && <><br /><span style={{ fontWeight: 400 }}>命令とデータの区別は、巧妙な書き方ですり抜けられることがある。権限の最小化や操作前の確認も重ねる。</span></>}
-        {on >= 2 && <><br /><span style={{ fontWeight: 400 }}>対策は重ねるほど、1つが破られても止まりやすい。</span></>}
+        {sim.leaked && defenses.data && <><br /><span style={{ fontWeight: 400 }}>命令とデータの区別は、巧妙な書き方ですり抜けられることがあります。権限の最小化や操作前の確認も重ねます。</span></>}
+        {on >= 2 && <><br /><span style={{ fontWeight: 400 }}>対策は重ねるほど、1つが破られても止まりやすくなります。</span></>}
       </p>}
       <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: '.1rem' }}>
         <legend className={f.readout}>対策</legend>
@@ -80,7 +81,11 @@ function InjectionSim() {
         <button type="button" className={f.button} onClick={() => setRuns(runs + 1)}>要約させる</button>
         <button type="button" className={f.button} onClick={reset}>リセット</button>
       </div>
-      <p className={f.readout}>押すたびに、ページの隠し命令が 1種類目 → 2種類目 → 3種類目 → 1種類目 … と変わります。</p>
+      <p className={f.readout}>対策を切り替えると、いまの種類のままログが変わります。「要約させる」で次の種類に進みます（1種類目 → 2種類目 → 3種類目 → 1種類目 …）。</p>
+      {/* a kind tried directly, so that it can be seen again without pressing through the others */}
+      <div className={f.row} role="group" aria-label="隠し命令の種類を選んで要約させる">
+        {KIND_IDS.map(k => <button key={k} type="button" className={f.button} aria-pressed={runs > 0 && kind === k} onClick={() => setRuns(k)}>{k}種類目で要約させる</button>)}
+      </div>
     </DemoCard>
   );
 }

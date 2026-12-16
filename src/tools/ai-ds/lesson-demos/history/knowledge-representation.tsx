@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  BASE_FACTS, GOALS, INITIAL_FACTS, ISA, NET_NODES, RULES, backward, chain, derivedIsa, forwardTrace, goalView, inherit,
+  BASE_FACTS, GOALS, INITIAL_FACTS, ISA, NET_NODES, RULES, backward, backwardStepText, chain, derivedIsa, forwardTrace, goalView, inherit,
   type GoalNode,
 } from './knowledge-representation-math';
 
@@ -69,9 +69,9 @@ function InferenceChain() {
   } else if (at === 0) status = `「${goal}」を確かめるために、これを結論に持つルールからさかのぼります。`;
   else if (done) {
     const ok = bw.tree.status === 'ok';
-    status = `${goal}：${ok ? '成り立つ' : '不成立'}。使ったルール ${bw.used.map(i => RULES[i].id).join(', ')}（${bw.used.length}本）。前向きでは同じ事実で延べ ${fwEnd.checks} 本を照らします。`;
+    status = `${backwardStepText(bw, at)}${goal}：${ok ? '成り立つ' : '不成立'}。使ったルール ${bw.used.map(i => RULES[i].id).join(', ')}（${bw.used.length}本）。前向きでは同じ事実で延べ ${fwEnd.checks} 本を照らします。`;
     tone = ok ? 'ok' : 'warn';
-  } else status = `${at} 手目：サブゴールを1つ確かめました。`;
+  } else status = backwardStepText(bw, at);
 
   const ruleState = (i: number): { label: string; color: string; dim: boolean } => {
     if (forward) {
@@ -107,7 +107,7 @@ function InferenceChain() {
           </li>;
         })}
       </ol>
-      <div className={f.readout}><b>事実</b>（タップで入れ替え）</div>
+      <div className={f.readout}><b>事実</b>（タップでオン・オフ）</div>
       <div className={f.row}>
         {BASE_FACTS.map(fact => <button key={fact} type="button" className={f.button} aria-pressed={on.includes(fact)} onClick={() => toggle(fact)}>
           {on.includes(fact) ? '✓ ' : ''}{fact}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { INFO_CARDS, NO_DEFENSES, kindOfRun, simulate } from './lesson-demos/ethics/generative-ai-risks-math.ts';
+import { seededOrder } from './lesson-demos/ethics/privacy-law-math.ts';
+import { INFO_CARDS, INFO_SEED, NO_DEFENSES, kindOfRun, simulate } from './lesson-demos/ethics/generative-ai-risks-math.ts';
 
 test('info-sorter: the answers', () => {
   assert.deepEqual(INFO_CARDS.map(c => c.answer), ['mis', 'dis', 'mal', 'mis', 'dis', 'mal']);
@@ -30,4 +31,11 @@ test('injection-sim: where each defence stops it', () => {
   assert.equal(confirm.stops[0].text, '利用者に確認を求めて停止');
   const all = simulate(1, { data: true, permission: true, confirm: true });
   assert.deepEqual(all.stops.map(s => [s.defense, s.reached]), [['data', true], ['permission', false], ['confirm', false]]);
+});
+const runs = list => list.slice(1).filter((x, i) => x === list[i]).length;
+
+test('info-sorter: every card states an intent, and the first deal mixes the kinds', () => {
+  for (const c of INFO_CARDS) assert.match(c.sub, /^発信者の意図：.*(目的|善意|信じて|思い込み)/, c.id);
+  assert.equal(INFO_CARDS.find(c => c.id === 'deepfake').sub, '発信者の意図：有権者をだます目的で、ディープフェイクで作って流した');
+  assert.equal(runs(seededOrder(INFO_CARDS, INFO_SEED).map(c => c.answer)), 0);
 });

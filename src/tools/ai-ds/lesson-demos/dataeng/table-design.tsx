@@ -2,22 +2,25 @@ import { useState, type CSSProperties } from 'react';
 import { DemoCard, DemoMetrics, figureStyles as f } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  DEPENDENCIES, INSERTS, MEMBERS, MEMBERS_DDL, SLIP, SLIP_COLUMNS, insertSql, joinBack, rowsToFix, schema, tryInsert,
+  COLUMN_NAMES, DEPENDENCIES, INSERTS, MEMBERS, MEMBERS_DDL, SLIP, SLIP_COLUMNS, dependencyText, insertSql, joinBack, rowsToFix, schema,
+  tryInsert,
   type Cell, type Relation, type Row,
 } from './table-design-math';
 
 // dataeng/table-design's demos. normalize (step 3): the order slip as one table, split by its functional dependencies into
 // the 2nd normal form (orders, goods, order lines) and the 3rd (customers too), back again, or joined back to check; with the
 // number of rows to fix when a name changes. insert-tester (step 5): seven INSERT statements against members' constraints,
-// each run on the table as it starts: the row it adds, or the constraint that refuses it.
+// each run on the table as it starts: the row it adds (in the table), or the constraint that refuses it (under the button).
 
 const code: CSSProperties = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '.8rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
 const sqlBox: CSSProperties = { ...code, margin: 0, padding: '.55rem .7rem', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--bg)', color: 'var(--text)', fontSize: '.82rem' };
-const th: CSSProperties = { textAlign: 'left', padding: '.2rem .4rem', borderBottom: '1px solid var(--line)', fontWeight: 600, whiteSpace: 'nowrap', verticalAlign: 'bottom' };
-const td: CSSProperties = { padding: '.2rem .4rem', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' };
+const th: CSSProperties = { textAlign: 'left', padding: '.2rem .25rem', borderBottom: '1px solid var(--line)', fontWeight: 600, whiteSpace: 'nowrap', verticalAlign: 'bottom' };
+const td: CSSProperties = { padding: '.2rem .25rem', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' };
 const tableStyle: CSSProperties = { borderCollapse: 'collapse', fontSize: '.84rem', fontVariantNumeric: 'tabular-nums' };
 
 const show = (v: Cell) => (v === null ? 'NULL' : typeof v === 'number' ? String(v).replace('-', '−') : v);
+// The slip's dates are all in 2026: shown as month-day (04-01), so that the seven columns fit a phone without scrolling.
+const showCell = (col: string, v: Cell) => (col === 'odate' && typeof v === 'string' ? v.slice(5) : show(v));
 
 function RelTable({ rel, highlight }: { rel: Relation; highlight?: (row: Row) => boolean }) {
   return <div style={{ display: 'grid', gap: '.2rem', minWidth: 0, maxWidth: '100%' }}>
@@ -32,7 +35,7 @@ function RelTable({ rel, highlight }: { rel: Relation; highlight?: (row: Row) =>
           </th>;
         })}</tr></thead>
         <tbody>{rel.rows.map((row, i) => <tr key={i} style={highlight?.(row) ? { color: 'var(--accent)', fontWeight: 700 } : undefined}>
-          {rel.columns.map(c => <td key={c} style={td}>{show(row[c])}</td>)}
+          {rel.columns.map(c => <td key={c} style={td}>{showCell(c, row[c])}</td>)}
         </tr>)}</tbody>
       </table>
     </div>
@@ -49,15 +52,15 @@ function Normalize() {
   const status = stage === 0 ? '注文の伝票をそのまま1つにした表です（主キーは oid と code の組）。'
     : stage === 1 ? '第2正規形：主キーの一部だけで決まる列（部分関数従属）を、注文・商品の表に分けました。'
       : '第3正規形：主キーでない cid を介して決まる cname（推移的関数従属）を、顧客の表に分けました。';
-  const kindText = { partial: '部分関数従属', transitive: '推移的関数従属', full: '主キー全体で決まる' } as const;
   return (
     <DemoCard title="関数従属の矢印をたどって、伝票の表を分ける">
+      <p className={f.readout}>{SLIP_COLUMNS.map(c => `${c}：${COLUMN_NAMES[c]}${c === 'odate' ? '（2026 年の月-日）' : ''}`).join('、')}</p>
       <div style={{ display: 'grid', gap: '.15rem' }} aria-label="関数従属">
         {DEPENDENCIES.map(d => {
           const split = d.splitAt > 0 && stage >= d.splitAt;
+          const t = dependencyText(d);
           return <div key={d.to.join()} className={f.readout} style={{ color: split ? 'var(--success)' : undefined }}>
-            <b>{d.from.length > 1 ? `(${d.from.join(', ')})` : d.from[0]} → {d.to.join(', ')}</b>
-            ：{kindText[d.kind]}{split ? '（分けた）' : ''}
+            <b>{t.arrow}</b>：{t.what}{split ? '（分けた）' : ''}
           </div>;
         })}
       </div>
@@ -102,19 +105,26 @@ function InsertTester() {
             return <tr key={m.id} style={added ? { color: 'var(--success)', fontWeight: 700 } : undefined}>
               {([m.id, m.email, m.age, m.plan] as Cell[]).map((v, k) => <td key={k} style={{ ...td, fontStyle: v === null ? 'italic' : undefined }}>{show(v)}</td>)}
             </tr>;
-          })}</tbody>
+          })}
+          {/* The second row is kept even when nothing was added, so that the buttons below never move under the finger. */}
+          {!outcome?.ok && <tr><td colSpan={4} style={{ ...td, color: 'var(--muted)', fontSize: '.8rem' }}>
+            {outcome ? '（拒まれたので、行は増えていません）' : '（入った行はここに出ます）'}</td></tr>}
+          </tbody>
         </table>
       </div>
-      <p className={f.status} data-tone={outcome ? (outcome.ok ? 'ok' : 'warn') : undefined} aria-live="polite">
-        {outcome === null ? 'ボタンを押すと、最初の1行だけの表に対してその INSERT 文を実行します。'
-          : outcome.ok ? `1行が入りました（緑の行）。${outcome.note ?? ''}` : `拒まれました。${outcome.message}`}
-      </p>
+      <p className={f.readout}>ボタンを押すと、最初の1行だけの表に対してその INSERT 文を実行します。結果はボタンのすぐ下に出ます。</p>
+      {/* The result goes right under the button pressed, so that it is in view wherever the button is on a phone. */}
       <div style={{ display: 'grid', gap: '.45rem' }}>
-        {INSERTS.map((ins, i) => <button key={i} type="button" className={f.button} aria-pressed={picked === i} onClick={() => setPicked(i)}
-          style={{ textAlign: 'left', display: 'grid', gap: '.15rem' }}>
-          <span style={{ fontWeight: 700, fontSize: '.88rem' }}>{i + 1}. {ins.label}</span>
-          <span style={code}>{insertSql(ins)}</span>
-        </button>)}
+        {INSERTS.map((ins, i) => <div key={i} style={{ display: 'grid', gap: '.3rem' }}>
+          <button type="button" className={f.button} aria-pressed={picked === i} onClick={() => setPicked(i)}
+            style={{ textAlign: 'left', display: 'grid', gap: '.15rem' }}>
+            <span style={{ fontWeight: 700, fontSize: '.88rem' }}>{i + 1}. {ins.label}</span>
+            <span style={code}>{insertSql(ins)}</span>
+          </button>
+          {picked === i && outcome && <p className={f.status} data-tone={outcome.ok ? 'ok' : 'warn'} role="status">
+            {outcome.ok ? `1行が入りました（表の緑の行）。${outcome.note ?? ''}` : `拒まれました。${outcome.message}`}
+          </p>}
+        </div>)}
       </div>
     </DemoCard>
   );

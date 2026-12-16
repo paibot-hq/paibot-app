@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BOXES, CARDS, allCorrect, correctCount, hintFor, initialPlacement, isCorrect, place } from './lesson-demos/ml/learning-types-math.ts';
+import { BOXES, CARDS, allCorrect, cardOrder, correctCount, hintFor, initialPlacement, isCorrect, place } from './lesson-demos/ml/learning-types-math.ts';
 
 test('sort-cards: eight cards, two for each of the four boxes, in the spec\'s order', () => {
   assert.equal(CARDS.length, 8);
@@ -29,4 +29,15 @@ test('sort-cards: a hint never names the right box', () => {
     assert.ok(hint.endsWith('？'));
     for (const box of BOXES) assert.ok(!hint.includes(box.label), `${hint} names ${box.label}`);
   }
+});
+
+test('sort-cards: the cards are shown in a fixed shuffle, never two of a kind side by side', () => {
+  assert.deepEqual(cardOrder(0), [4, 0, 7, 3, 6, 1, 2, 5], 'the same order on the server and in the browser');
+  assert.deepEqual(cardOrder(0), cardOrder(0));
+  for (let round = 0; round < 20; round++) {
+    const order = cardOrder(round);
+    assert.deepEqual([...order].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7]);
+    for (let k = 1; k < order.length; k++) assert.notEqual(CARDS[order[k]].kind, CARDS[order[k - 1]].kind);
+  }
+  assert.notDeepEqual(cardOrder(1), cardOrder(0), '"やり直す" deals another order');
 });

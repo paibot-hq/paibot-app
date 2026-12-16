@@ -26,13 +26,22 @@ export function logPos(x: number) {
 
 const SUP: Record<string, string> = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 
-// Two significant figures: 0.0039, 0.25, 1.0; below 0.001 as 3.9 × 10⁻⁵.
-export function sig2(x: number) {
+// Three significant figures from 0.001 up, trailing zeros dropped: 0.0625, 0.0156, 0.00391, 0.25, 1; below 0.001 two, as
+// 1.2 × 10⁻⁴ (the review asked for 0.0625 rather than 0.063, the quick check's answer).
+export function sig3(x: number) {
   if (x === 0) return '0';
   if (x >= 0.001) {
-    const s = x.toPrecision(2);
-    return s.includes('e') ? Number(s).toString() : s;
+    const s = Number(x.toPrecision(3)).toString();
+    return s.includes('e') ? x.toPrecision(3) : s;
   }
   const [m, e] = x.toExponential(1).split('e');
   return `${m} × 10${String(Number(e)).split('').map(c => SUP[c]).join('')}`;
+}
+
+// The product written out: "0.25^2 = 0.0625" when the base shown is f'(z) itself, "0.105^4 ≈ 1.2 × 10⁻⁴" when the base
+// shown is rounded (so that the line still holds as written).
+export function chainText(d: number, n: number) {
+  const base = sig3(d), prod = sig3(d ** n);
+  if (n === 1) return prod;
+  return `${base}^${n} ${Number(base) === d ? '=' : '≈'} ${prod}`;
 }

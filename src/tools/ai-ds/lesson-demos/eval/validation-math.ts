@@ -56,3 +56,12 @@ export function bestOf(scores: readonly number[], m: number) {
 }
 
 export const mean = (xs: readonly number[]) => xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN;
+
+// How the best score compares with the true value as the page shows it: both to 3 decimals (a score is k / n, which is
+// 0.005 apart at n = 200, so 2 decimals could show 0.795 as "0.80" and still call it lower). `gap` is the size of the
+// difference (≥ 0) between the shown score and TRUE_ACC, `dir` its direction.
+export function scoreGap(score: number) {
+  const shown = Math.round(score * 1000) / 1000;
+  const d = Math.round((shown - TRUE_ACC) * 1000) / 1000;
+  return { shown, gap: Math.abs(d), dir: d > 0 ? 'higher' as const : d < 0 ? 'lower' as const : 'same' as const };
+}

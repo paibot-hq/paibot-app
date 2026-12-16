@@ -53,8 +53,8 @@ function ApRanking() {
         <button type="button" className={f.button} disabled={flags.length >= MAX_DETECTIONS} onClick={() => setFlags([...flags, false])}>検出を追加</button>
         <button type="button" className={f.button} disabled={flags.length <= 1} onClick={() => setFlags(flags.slice(0, -1))}>最後を削除</button>
       </div>
-      <div className={f.stepper}>
-        <span style={{ fontSize: '.9rem' }}>正解物体の数 N<sub>GT</sub> <output>{nGt}</output></span>
+      <div className={f.stepper} style={{ display: 'flex', gap: '.35rem' }}>
+        <span style={{ flex: '1 1 auto', fontSize: '.9rem' }}>正解物体の数 N<sub>GT</sub> <output>{nGt}</output></span>
         <button type="button" className={f.button} aria-label="正解物体の数を 1 減らす" disabled={nGt <= Math.max(N_GT_MIN, tp)}
           onClick={() => setNGt(Math.max(N_GT_MIN, tp, nGt - 1))}>−</button>
         <button type="button" className={f.button} aria-label="正解物体の数を 1 増やす" disabled={nGt >= N_GT_MAX}

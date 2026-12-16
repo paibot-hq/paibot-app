@@ -10,7 +10,7 @@ test('vit-patches: the counts of the lesson (224, P = 16)', () => {
   assert.equal(vitCounts(32, 8).n, 16);
 });
 
-test('vit-patches: every choice divides, and only 224/8 and 384/8 are too fine to tap', () => {
+test('vit-patches: every choice divides, and more than 14 a side (224/8, 384/8, 384/16) is too fine to tap', () => {
   const fine = [];
   for (const h of VIT_SIZES) for (const p of VIT_PATCHES) {
     assert.equal(h % p, 0, `${h} / ${p}`);
@@ -18,7 +18,7 @@ test('vit-patches: every choice divides, and only 224/8 and 384/8 are too fine t
     assert.equal(c.side * p, h);
     if (!c.tappable) fine.push(`${h}/${p}:${c.side}`);
   }
-  assert.deepEqual(fine, ['224/8:28', '384/8:48']);
+  assert.deepEqual(fine, ['224/8:28', '384/8:48', '384/16:24']);
 });
 
 test('vit-patches: tokens are numbered from 1, row by row', () => {

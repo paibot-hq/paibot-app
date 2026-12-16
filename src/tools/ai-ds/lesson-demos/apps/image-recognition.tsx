@@ -1,13 +1,14 @@
 import { useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
-import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
+import { DemoCard, DemoStepper, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  SWIN_CUTS, SWIN_GRID, SWIN_M, VIT_PATCHES, VIT_SIZES, swinGlobalWeights, swinWindowOf, swinWindowWeights, swinWindows, vitCounts, vitToken,
+  SWIN_CUTS, SWIN_GRID, SWIN_M, VIT_FINE, VIT_PATCHES, VIT_SIZES, swinGlobalWeights, swinWindowOf, swinWindowWeights, swinWindows, vitCounts, vitToken,
   type SwinMode,
 } from './image-recognition-math';
 
 // apps/image-recognition's demos. vit-patches (step 1): a cat cut into P×P patches, the counts ViT gets from them, and a
-// patch's token number on a tap. swin-windows (step 5): an 8×8 grid of patches in M = 4 windows, normal or shifted by 2;
+// patch's token number, picked by a tap (up to VIT_TAP_MAX patches a side) or by number. The class token, the sequence
+// length and the attention weights (steps[2] and [4]) are folded away. swin-windows (step 5): an 8×8 grid of patches in M = 4 windows, normal or shifted by 2;
 // a tap colours the patches in the same window.
 
 // Where a click falls on an SVG drawn at `size` (viewBox units).
@@ -43,19 +44,17 @@ function Cat({ s }: { s: number }) {
 function VitPatches() {
   const [h, setH] = useState<number>(224);
   const [p, setP] = useState<number>(16);
-  const [picked, setPicked] = useState<number | null>(null); // a token number: 0 is the class token
+  const [picked, setPicked] = useState<number | null>(null); // a token number, 1..N
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const c = vitCounts(h, p);
-  const top = 40; // the class token's row above the grid
   const s = Math.max(200, Math.min(width, 380) - 4);
-  const W = s + 4, H = s + top + 4;
-  const ox = 2, oy = top, cell = s / c.side;
+  const W = s + 4, H = s + 4;
+  const ox = 2, oy = 2, cell = s / c.side;
 
   const choose = (nextH: number, nextP: number) => { setH(nextH); setP(nextP); setPicked(null); };
   const onClick = (event: ReactMouseEvent<SVGSVGElement>) => {
     if (!c.tappable) return;
     const { x, y } = svgPoint(event, W, H);
-    if (x >= ox && x <= ox + 34 && y >= 6 && y <= 34) { setPicked(0); return; }
     const col = Math.floor((x - ox) / cell), row = Math.floor((y - oy) / cell);
     if (col < 0 || row < 0 || col >= c.side || row >= c.side) return;
     setPicked(vitToken(row, col, c.side));
@@ -63,13 +62,12 @@ function VitPatches() {
 
   const lines: number[] = [];
   for (let k = 1; k < c.side; k++) lines.push(k * cell);
-  const pr = picked && picked > 0 ? Math.floor((picked - 1) / c.side) : -1, pc = picked && picked > 0 ? (picked - 1) % c.side : -1;
+  const pr = picked ? Math.floor((picked - 1) / c.side) : -1, pc = picked ? (picked - 1) % c.side : -1;
 
   let status: string;
-  if (!c.tappable) status = 'マスが細かいのでタップは使えません。';
-  else if (picked === null) status = 'マスをタップすると、そのパッチのトークン番号を出します。';
-  else if (picked === 0) status = 'トークン 0 番：クラストークン（画像のどこにも対応しない、まとめ役）';
-  else status = `トークン ${picked} 番（上から ${pr + 1} 行目、左から ${pc + 1} 列目）`;
+  if (picked !== null) status = `トークン ${picked} 番（上から ${pr + 1} 行目、左から ${pc + 1} 列目）`;
+  else if (!c.tappable) status = 'マスが細かいのでタップは使えません。トークン番号で選んでください。';
+  else status = 'マスをタップするか番号を選ぶと、そのパッチのトークン番号を出します。';
 
   return (
     <DemoCard title="画像とパッチの大きさを選んで、トークンの数を見る">
@@ -90,15 +88,11 @@ function VitPatches() {
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" onClick={onClick} style={{ cursor: c.tappable ? 'pointer' : 'default' }}
           aria-label={`${h}×${h} 画素の猫の画像を ${p}×${p} 画素のパッチ ${c.n} 枚に区切った図`}>
-          <rect x={ox} y={6} width={34} height={28} rx={4} className={picked === 0 ? f.fAccent : f.fSoft} />
-          <rect x={ox} y={6} width={34} height={28} rx={4} className={picked === 0 ? f.sAccent : f.sMuted} strokeWidth={1.2} />
-          <text x={ox + 17} y={25} textAnchor="middle" className={f.tText} style={picked === 0 ? { fill: 'var(--surface, var(--bg))' } : undefined}>0</text>
-          <text x={ox + 42} y={25} className={f.tMuted}>クラストークン（格子の外に 1 個足す）</text>
           <g transform={`translate(${ox},${oy})`}>
             <svg width={s} height={s} overflow="hidden"><Cat s={s} /></svg>
             {lines.map(x => <g key={x}>
-              <line x1={x} y1={0} x2={x} y2={s} className={f.sAccent} strokeWidth={c.side > 24 ? 0.6 : 1} strokeOpacity={0.7} />
-              <line x1={0} y1={x} x2={s} y2={x} className={f.sAccent} strokeWidth={c.side > 24 ? 0.6 : 1} strokeOpacity={0.7} />
+              <line x1={x} y1={0} x2={x} y2={s} className={f.sAccent} strokeWidth={c.side > VIT_FINE ? 0.6 : 1} strokeOpacity={0.7} />
+              <line x1={0} y1={x} x2={s} y2={x} className={f.sAccent} strokeWidth={c.side > VIT_FINE ? 0.6 : 1} strokeOpacity={0.7} />
             </g>)}
             <rect x={0} y={0} width={s} height={s} className={f.sText} strokeWidth={1.5} />
             {pr >= 0 && <>
@@ -110,13 +104,20 @@ function VitPatches() {
         </svg>
       </div>
       <p className={f.status} aria-live="polite">{status}</p>
+      <DemoStepper label="トークン番号" valueText={picked === null ? '—' : `${picked}`} min={1} max={c.n} step={1} value={picked ?? 1}
+        onChange={x => setPicked(Math.min(c.n, Math.max(1, Math.round(x))))} />
       <div className={f.readout}>
         <span className={f.line}><b>1辺のパッチ数</b> H/P = {h}/{p} = {c.side}</span>
         <span className={f.line}><b>パッチ数</b> N = {c.side}² = {c.n}</span>
         <span className={f.line}><b>パッチ1枚の値の数</b> P×P×3 = {p}×{p}×3 = {c.values}</span>
-        <span className={f.line}><b>系列長</b> N + 1 = {c.seq}（クラストークンを足す）</span>
-        <span className={f.line}><b>注意の重みの数</b> (N + 1)² = {c.weights}</span>
       </div>
+      <details className={f.more}>
+        <summary>この先で使う数</summary>
+        <div className={f.readout}>
+          <span className={f.line}><b>系列長</b> N + 1 = {c.seq}（パッチの列の先頭に、どのパッチにも対応しないクラストークンを 1 個足す）</span>
+          <span className={f.line}><b>注意の重みの数</b> (N + 1)² = {c.weights}（すべてのトークンの組）</span>
+        </div>
+      </details>
     </DemoCard>
   );
 }

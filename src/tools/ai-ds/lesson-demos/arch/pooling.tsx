@@ -15,6 +15,8 @@ const cellStyle: CSSProperties = {
   minWidth: 48, minHeight: 48, padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
   border: '1px solid var(--line)', borderRadius: 6, fontVariantNumeric: 'tabular-nums', fontSize: '1rem', color: 'var(--text)', fontFamily: 'inherit',
 };
+// 10px between the 2×2 windows (3px within one), so that the windows read without their colours.
+const windowGap = (r: number, c: number): CSSProperties => ({ marginLeft: c === 2 ? 7 : 0, marginTop: r === 2 ? 7 : 0 });
 const gradText = (g: number, mode: Mode) => (mode === 'gap' ? '1/16' : num(g));
 
 function Output({ out, mode, label, changed }: { out: number[][]; mode: Mode; label: string; changed?: boolean[] }) {
@@ -52,7 +54,7 @@ function PoolingGrid() {
           {x.flatMap((row, r) => row.map((v, c) => {
             const on = chosen.has(`${r},${c}`);
             return <button key={`${r}-${c}`} type="button" aria-label={`${r + 1} 行 ${c + 1} 列：${v}${on ? '（選ばれた最大値）' : ''}`}
-              style={{ ...cellStyle, ...tint(windowOf(r, c)), cursor: 'pointer', ...(on ? { border: '3px solid var(--text)', fontWeight: 700 } : null) }}
+              style={{ ...cellStyle, ...tint(windowOf(r, c)), cursor: 'pointer', ...windowGap(r, c), ...(on ? { border: '3px solid var(--text)', fontWeight: 700 } : null) }}
               onClick={() => setX(increment(x, r, c))}>
               <span>{v}</span>
               {back && <small style={{ fontSize: '.68rem', color: grads[r][c] ? 'var(--accent)' : 'var(--muted)', fontWeight: 700 }}>勾配 {gradText(grads[r][c], mode)}</small>}
@@ -80,7 +82,7 @@ function PoolingGrid() {
           <Output out={after} mode={mode} label="ずらした後" changed={changed} />
         </div>
         <p className={f.readout}>
-          {mode === 'max' ? `最大値プーリングでは、窓の中で最大値の位置が少し動いても出力は変わりません。いまは ${changed.filter(c => !c).length} 個の窓が同じで、${changed.filter(Boolean).length} 個が変わりました。`
+          {mode === 'max' ? `最大値が同じ窓の中にとどまれば出力は変わらず、隣の窓へ出たり入ったりすると変わります。いまは ${changed.filter(c => !c).length} 個の窓が同じで、${changed.filter(Boolean).length} 個が変わりました。`
             : `${changed.filter(c => !c).length} 個が同じで、${changed.filter(Boolean).length} 個が変わりました。`}
         </p>
       </>}

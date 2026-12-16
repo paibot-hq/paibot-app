@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { A_MAX, A_MIN, A_START, PATHS, exact, factor, product, total, type Path } from './skip-connections-math';
+import { A_MAX, A_MIN, A_START, PATHS, exact, factor, product, times, total, type Path } from './skip-connections-math';
 
 // arch/skip-connections' demos. paths (step 2): three scalar residual blocks, each with a lane through F (derivative a_i)
 // and a shortcut (×1). The 8 ways the gradient (1 from upstream) can go back to the input are listed with their factors; a
@@ -36,7 +36,7 @@ function Figure({ a, skip, chosen }: { a: readonly number[]; skip: boolean; chos
           <rect x={fx - 34} y={yTop(i) + blockH / 2 - 15} width={68} height={30} rx={6} className={f.sAccent} strokeWidth={1.5}
             style={{ fill: 'var(--bg)' }} />
           <text x={fx} y={yTop(i) + blockH / 2 - 1} textAnchor="middle" className={f.tText}>F{SUB[i]}</text>
-          <text x={fx} y={yTop(i) + blockH / 2 + 12} textAnchor="middle" className={f.tMuted}>×{fmt(a[i])}</text>
+          <text x={fx} y={yTop(i) + blockH / 2 + 12} textAnchor="middle" className={f.tMuted}>×{times(fmt(a[i]), a[i])}</text>
           {skip && <text x={sx + 6} y={yTop(i) + blockH / 2 + 4} className={ok && onS ? f.tOk : f.tMuted}>近道 ×1</text>}
           <text x={w - 4} y={yTop(i) + 16} textAnchor="end" className={f.tMuted}>ブロック{i + 1}</text>
         </g>;
@@ -75,7 +75,7 @@ function SkipPaths() {
           return <button key={p.join()} type="button" className={f.button} aria-pressed={on} onClick={() => setChosen(p)}
             style={{ textAlign: 'left', fontSize: '.85rem', padding: '.3rem .5rem', ...(ok ? { borderColor: 'var(--success)', color: 'var(--success)' } : null) }}>
             <span style={{ display: 'block' }}>{pathName(p)}</span>
-            <b style={{ fontVariantNumeric: 'tabular-nums' }}>×{exact(factor(p, a))}</b>{ok && <span>（いつも 1）</span>}
+            <b style={{ fontVariantNumeric: 'tabular-nums' }}>×{times(exact(factor(p, a)), factor(p, a))}</b>{ok && <span>（いつも 1）</span>}
           </button>;
         })}
       </div>

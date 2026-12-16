@@ -12,7 +12,7 @@ export const INFO_BOXES: readonly { id: InfoBox; label: string }[] = [
 export const INFO_CARDS: readonly { id: string; text: string; sub: string; answer: InfoBox; why: string }[] = [
   { id: 'photo', text: '古い災害の写真を「今日の様子」として拡散', sub: '発信者の意図：今日の写真だと思い込み、善意で広めた', answer: 'mis',
     why: '内容は虚偽だが、だます意図も害する意図もない → 誤情報' },
-  { id: 'deepfake', text: '選挙の候補者が言っていない発言の動画', sub: '発信者の意図：ディープフェイクで作って流した', answer: 'dis',
+  { id: 'deepfake', text: '選挙の候補者が言っていない発言の動画', sub: '発信者の意図：有権者をだます目的で、ディープフェイクで作って流した', answer: 'dis',
     why: '作り話をだます意図で流している → 偽情報' },
   { id: 'mail', text: '本物の個人的なメールの公開', sub: '発信者の意図：相手を傷つける目的で公開した', answer: 'mal',
     why: '内容は事実だが害する意図がある → 悪意ある情報' },
@@ -23,6 +23,8 @@ export const INFO_CARDS: readonly { id: string; text: string; sub: string; answe
   { id: 'address', text: '実在の人物の本当の住所の投稿', sub: '発信者の意図：嫌がらせの目的でさらした', answer: 'mal',
     why: '内容は事実だが害する意図がある → 悪意ある情報' },
 ];
+// The first shuffle of the cards (CardSorter deals them in seededOrder(INFO_CARDS, seed)): no kind twice in a row.
+export const INFO_SEED = 0;
 export const BEFORE_SHARING = '拡散する前にできること：発信元を確かめる、複数の情報源と照らし合わせる、感情を強く揺さぶるものほど立ち止まる';
 
 // --- injection-sim ------------------------------------------------------------------------------------------------------

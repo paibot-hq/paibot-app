@@ -68,7 +68,7 @@ function Counter({ label, valueText, onMinus, onPlus, minusOff, plusOff }: {
   label: string; valueText: string; onMinus: () => void; onPlus: () => void; minusOff: boolean; plusOff: boolean;
 }) {
   return (
-    <div className={f.stepper} role="group" aria-label={label}>
+    <div className={f.stepper} role="group" aria-label={label} style={{ display: 'flex', gap: '.35rem' }}>
       <span style={{ flex: '1 1 auto', fontSize: '.9rem' }}>{label}</span>
       <button type="button" className={f.button} aria-label={`${label}を減らす`} disabled={minusOff} onClick={onMinus}>−</button>
       <output aria-live="polite" style={{ minWidth: '3.6em', textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{valueText}</output>
@@ -120,6 +120,7 @@ function NullTail() {
     setDiff(d); setSigma(s); setN(m); setFromSlider(false); setZ(zScore(d, s, m));
   };
   const zCalc = zScore(diff, sigma, n);
+  const pCalc = pValue(zCalc, sides);
   const setFromFinger = (x: number) => {
     setFromSlider(true);
     setZ(clamp(Math.round(((x - g.l) / (w - g.l - g.r) * 8 - 4) * 100) / 100, -4, 4));
@@ -139,7 +140,7 @@ function NullTail() {
   return (
     <DemoCard title="観測された z を動かして、裾の面積（p 値）を見る">
       <p className={f.readout} aria-live="polite">
-        <span className={f.big}>p 値 = {formatP(p)}</span>
+        <span className={f.big}>p 値 = {formatP(p, a)}</span>
         <span className={f.line}>z = {fmt(z)}{outside && '（図の外）'}、{sides === 'two' ? `両側：|z| 以上の左右の裾の面積` : '片側（H1: μ > μ0）：z 以上の右裾の面積'}</span>
         {sides === 'one' && p > 0.5 && <span className={f.line}>z が負なので、右裾の面積は 0.5 を超えます。</span>}
       </p>
@@ -194,7 +195,7 @@ function NullTail() {
           <button type="button" className={f.button} disabled={n * 4 > N_MAX} onClick={() => setCalc(diff, sigma, n * 4)}>n を4倍</button>
         </div>
         <p className={f.readout}>
-          <span className={f.line}>z = 差 ÷ (σ/√n) = {fmt(diff, 1)} ÷ ({fmt(sigma, 1)}/√{n}) = <b>{fmt(zCalc)}</b>{Math.abs(zCalc) > 4 && '（±4 の外なので、丸は端で止めています）'}</span>
+          <span className={f.line}>z = 差 ÷ (σ/√n) = {fmt(diff, 1)} ÷ ({fmt(sigma, 1)}/√{n}) = <b>{fmt(zCalc)}</b> → p 値 = <b>{formatP(pCalc, a)}</b>（{sides === 'two' ? '両側' : '片側'}）、{pCalc < a ? 'H0 を棄却' : 'H0 を棄却しない'}{Math.abs(zCalc) > 4 && '（z が ±4 の外なので、丸は端で止めています）'}</span>
           {fromSlider && <span className={f.line}>いまの z はスライダーか図で動かした値です。欄を変えると、計算した z に戻ります。</span>}
           {n * 4 > N_MAX && <span className={f.line}>n を4倍すると 400 を超えるので、ボタンは押せません。</span>}
         </p>
@@ -213,7 +214,7 @@ function AlphaBeta() {
   const g = { l: 12, r: 12, t: 40, b: 30 };
   const X = (x: number) => g.l + (x + 4) / 12 * (w - g.l - g.r);
   const Y = (y: number) => h - g.b - y / 0.42 * (h - g.t - g.b);
-  const { alpha, label, c } = ALPHAS[alphaIndex];
+  const { label, c } = ALPHAS[alphaIndex];
   const pw = power(d, n, c);
   const shift = pw.shift;
   const h1 = (x: number) => density(x - shift);
@@ -267,7 +268,7 @@ function AlphaBeta() {
         onChange={x => setD(clamp(Number(x.toFixed(2)), 0, 1.5))} />
       <DemoStepper label="n" valueText={String(n)} min={1} max={100} step={1} value={n}
         onChange={x => setN(clamp(Math.round(x), 1, 100))} />
-      <p className={f.readout}>α = {alpha} は、H0 が正しいときに誤って棄却する確率です。</p>
+      <p className={f.readout}>α = {label} は、H0 が正しいときに誤って棄却する確率です。</p>
     </DemoCard>
   );
 }

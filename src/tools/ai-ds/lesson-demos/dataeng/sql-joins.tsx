@@ -58,7 +58,9 @@ function Tables({ links, cross, kind, place }: { links: [number, number][]; cros
         ? pairs.map(p => <line key={`${p.i}-${p.j}`} x1={leftW} y1={y(p.i)} x2={rightX} y2={y(p.j)}
           className={p.match ? f.sAccent : `${f.sMuted} ${f.dash}`} strokeWidth={p.match ? 2.5 : 1} opacity={p.match ? 1 : 0.6} />)
         : links.map(([i, j]) => <line key={`${i}-${j}`} x1={leftW} y1={y(i)} x2={rightX} y2={y(j)} className={f.sAccent} strokeWidth={2.5} />)}
-      {!cross && keepLeft && CUSTOMERS.map((c, i) => !linked(i, null) && <text key={c.cid} x={leftW + 6} y={y(i) + 4} className={f.tMuted}>相手なし</text>)}
+      {/* A customer with no partner is marked inside its own row box (right-aligned), not in the gap that the lines cross. */}
+      {!cross && keepLeft && CUSTOMERS.map((c, i) => !linked(i, null) && <text key={c.cid} x={leftW - 6} y={y(i) + 4} textAnchor="end" className={f.tMuted}>
+        {leftW >= 140 ? '相手なし' : 'なし'}</text>)}
       {!cross && keepRight && ORDERS.map((o, j) => !linked(null, j) && <text key={o.oid} x={rightX - 6} y={y(j) + 4} textAnchor="end" className={f.tMuted}>相手なし</text>)}
     </svg>
   </div>;

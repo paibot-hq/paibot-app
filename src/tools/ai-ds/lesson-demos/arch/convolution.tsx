@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f, useElementWidth, useReducedMotion } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { BIAS, FILTERS, INPUT, K, SIZE, convolve, numText, outSize, pad, shiftRight, termText, windowTerms, type FilterKey, type Grid } from './convolution-math';
+import { BIAS, FILTERS, INPUT, K, SIZE, allZero, convolve, numText, outSize, pad, shiftRight, shiftText, termText, weightText, windowTerms, type FilterKey, type Grid } from './convolution-math';
 
 // arch/convolution's demos. slide (step 0): a 3×3 filter slides over a 6×6 input (a vertical edge), left to right and then
 // down a row; each "次へ" frames the window on the input, writes its nine products and their sum, and fills that output
@@ -86,13 +86,13 @@ function Slide() {
       </div>
       <div className={f.row} style={{ alignItems: 'center' }}>
         <span className={f.readout}><b>フィルタ</b></span>
-        <div role="img" aria-label={`フィルタ：${w.map(r => r.map(numText).join(' ')).join(' ／ ')}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 2 }}>
-          {w.flat().map((v, i) => <span key={i} style={{ ...cell, minWidth: 34, height: 26, fontSize: '.8rem' }}>{numText(v)}</span>)}
+        <div role="img" aria-label={`フィルタ：${w.map(r => r.map(weightText).join(' ')).join(' ／ ')}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 2 }}>
+          {w.flat().map((v, i) => <span key={i} style={{ ...cell, minWidth: 34, height: 26, fontSize: '.8rem' }}>{weightText(v)}</span>)}
         </div>
         <span className={f.readout}>バイアス {BIAS}</span>
       </div>
       <InputFigure x={x} p={p} s={s} at={at} />
-      <div className={f.readout} aria-live="polite" style={{ minHeight: '5.2em' }}>
+      <div className={f.readout} aria-live="polite" style={{ minHeight: '8.2em' }}>
         {t && at ? <>
           <div><b>出力 ({at[0] + 1}, {at[1] + 1})</b> =</div>
           {lines.map((l, i) => <div key={i}>{l}{i < 2 ? ' +' : ''}</div>)}
@@ -105,6 +105,7 @@ function Slide() {
         <button type="button" className={f.button} onClick={() => { setPlaying(false); setStep(-1); }}>最初から</button>
       </div>
       <OutputTable name="出力（特徴マップ）" out={out} filled={step} current={step} max={max} />
+      {filter === 'horizontal' && allZero(out) && <p className={f.readout}>この画像には横の境目がないので、横エッジのフィルタの出力はすべて 0 です。</p>}
       <p className={f.readout}>出力の1辺 = ⌊(H + 2p − K) / s⌋ + 1 = ⌊({SIZE} + 2×{p} − {K}) / {s}⌋ + 1 = <b>{n}</b></p>
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={p === 0} onClick={() => resize(0, s)}>パディング 0</button>
@@ -116,10 +117,7 @@ function Slide() {
       {shifted && <>
         <OutputTable name="ずらす前の出力" out={before} filled={total} max={max} />
         <OutputTable name="ずらした後の出力" out={after} filled={total} max={max} />
-        <p className={f.readout}>
-          {s === 1 ? '同じ色のマスが同じ値です。入力を 1 マス右へずらすと、出力の模様も 1 マス右へずれます（端は入りきらずに欠けたり、0 で埋まったりします）。'
-            : '同じ色のマスが同じ値です。ストライド 2 では、1 マスのずれでは模様が同じ形でずれるとは限りません。'}
-        </p>
+        <p className={f.readout}>{shiftText(before, after, s)}</p>
       </>}
     </DemoCard>
   );

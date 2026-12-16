@@ -15,7 +15,7 @@ function MarginLine() {
   const [b20, setB20] = useState(START_B20);
   const [previous, setPrevious] = useState<{ best: number | null } | null>(null); // the best boundary before the last move of a point
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
-  const w = width, h = 150;
+  const w = width, h = 158; // room under the second line of 「サポートベクター」 (its baseline at 149)
   const g = { l: 14, r: 14 };
   const X = (v: number) => g.l + (v - X_LO) / (X_HI - X_LO) * (w - g.l - g.r);
   const axisY = 96;

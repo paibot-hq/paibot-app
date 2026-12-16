@@ -51,3 +51,11 @@ export function scaler(x5: number, newX: number, method: Method, leak: boolean):
     inRange: newX >= Math.min(...train) && newX <= Math.max(...train),
   };
 }
+
+// min-max with the leak: the training values' minimum and maximum, and the ones computed with the new value as well (they
+// differ only when the new value lies outside the training range).
+export function minmaxLeakChange(x5: number, newX: number) {
+  const train = [...TRAIN_FIRST, x5];
+  const before = fit(train, 'minmax'), after = fit([...train, newX], 'minmax');
+  return { minFrom: before.min, minTo: after.min, maxFrom: before.max, maxTo: after.max, changed: before.min !== after.min || before.max !== after.max };
+}

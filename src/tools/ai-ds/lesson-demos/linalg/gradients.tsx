@@ -84,8 +84,23 @@ function ContourSteps() {
     </g>;
   }
 
+  // The point beyond the figure's edge (not yet judged diverged): a small triangle on the edge, pointing its way.
+  let away = null;
+  if (!blown && !inside) {
+    const m = 9, px = X(w[0]), py = Y(w[1]);
+    const ex = Math.min(pad.l + plotW - m, Math.max(pad.l + m, px)), ey = Math.min(pad.t + plotH - m, Math.max(pad.t + m, py));
+    const len = Math.hypot(px - ex, py - ey) || 1, ux = (px - ex) / len, uy = (py - ey) / len;
+    const tx = ex + ux * 7, ty = ey + uy * 7, bx = ex - ux * 5, by = ey - uy * 5;
+    away = <polygon points={`${tx.toFixed(1)},${ty.toFixed(1)} ${(bx - uy * 6).toFixed(1)},${(by + ux * 6).toFixed(1)} ${(bx + uy * 6).toFixed(1)},${(by - ux * 6).toFixed(1)}`}
+      className={f.fText} />;
+  }
+
   let status = '', tone: 'ok' | 'warn' | undefined;
-  if (blown) { status = blown === 'ten' ? `${t} 歩目で発散しました（この関数では η < 0.5 が必要です）` : '発散しました（この関数では η < 0.5 が必要です）'; tone = 'warn'; }
+  if (!blown && !inside) {
+    const off = w[1] < RANGE.w2[0] || w[1] > RANGE.w2[1] ? `w₂ = ${fmt(w[1])}` : `w₁ = ${fmt(w[0])}`;
+    status = `点は図の外にあります（${off}）。` + (eta(k) > 0.5 ? 'このまま進めると発散します' : eta(k) === 0.5 ? 'η = 0.5 では同じ幅で行ったり来たりします' : '');
+    tone = 'warn';
+  } else if (blown) { status = blown === 'ten' ? `${t} 歩目で発散しました（この関数では η < 0.5 が必要です）` : '発散しました（この関数では η < 0.5 が必要です）'; tone = 'warn'; }
   else if (zero) { status = '勾配が 0：ここが最小点です'; tone = 'ok'; }
   else if (L < 0.001) { status = '最小点にほぼ着きました'; tone = 'ok'; }
   else if (k === 10 && Math.abs(w[1] + 1) > 0.001) { status = 'w₂ が同じ幅で行ったり来たりしています'; tone = 'warn'; }
@@ -112,6 +127,7 @@ function ContourSteps() {
             {path.map(([a, b], i) => <circle key={i} cx={X(a)} cy={Y(b)} r={2.4} style={{ fill: 'var(--error)' }} />)}
             {arrow}
           </g>
+          {away}
           <g className={f.sOk} strokeWidth={2.5}>
             <line x1={X(3) - 6} y1={Y(-1) - 6} x2={X(3) + 6} y2={Y(-1) + 6} />
             <line x1={X(3) - 6} y1={Y(-1) + 6} x2={X(3) + 6} y2={Y(-1) - 6} />

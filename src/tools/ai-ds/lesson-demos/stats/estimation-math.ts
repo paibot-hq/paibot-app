@@ -17,6 +17,17 @@ export function logChoose(n: number, k: number) {
   return s;
 }
 
+// C(n, k) exactly, as a whole number (each step r·(n − k + i)/i is a whole number again).
+export function choose(n: number, k: number) {
+  let r = 1n;
+  for (let i = 1; i <= k; i++) r = r * BigInt(n - k + i) / BigInt(i);
+  return r;
+}
+
+// A likelihood for reading against the axis: to three decimals from 0.001 up ("0.267"), in powers of ten below that.
+export const LIK_PLAIN = 0.001;
+export const plainLik = (x: number) => x >= LIK_PLAIN;
+
 // x as "1.2×10^−9": the mantissa (to one decimal) and the exponent; exponent 0 for 0.
 export function sci(x: number) {
   if (!(x > 0)) return { mant: '0', exp: 0 };

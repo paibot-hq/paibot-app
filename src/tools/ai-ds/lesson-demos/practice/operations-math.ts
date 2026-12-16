@@ -37,6 +37,12 @@ export const accuracyAlarm = (mu: number, c: number) => accuracyPct(mu, c) < ACC
 // The input alarm at |mu| >= 0.5, compared in whole tenths.
 export const inputAlarm = (mu: number) => Math.abs(Math.round(mu * 10)) >= 5;
 export const shiftedDown = (mu: number) => Math.round(mu * 10) <= -5;
+// The input's shift as told: none (mu = 0), small (0 < |mu| < 0.5, no alarm yet) or the alarm.
+export const inputShift = (mu: number): 'none' | 'small' | 'alarm' =>
+  inputAlarm(mu) ? 'alarm' : Math.round(mu * 10) === 0 ? 'none' : 'small';
+// "The accuracy need not fall": only for an input shifted down whose accuracy is still at least the training one (99.9%), so
+// never beside a large fall such as mu = −1, c = −1 (65.9%).
+export const noDropNote = (mu: number, c: number) => shiftedDown(mu) && accuracyPct(mu, c) >= accuracyPct(0, 0);
 
 export const PRESETS = [
   { label: '学習時のまま', mu: 0, c: 0 },

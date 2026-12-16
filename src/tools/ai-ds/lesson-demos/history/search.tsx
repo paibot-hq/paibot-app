@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  LEAF_COUNT, MAZE_MAIN, MAZE_OTHER, clampLeaf, gameTrace, minText, rootText, searchTrace,
+  LEAF_COUNT, MAZE_MAIN, MAZE_OTHER, clampLeaf, gameTrace, minText, rootText, searchTrace, stepText,
   type GameMethod, type Maze, type SearchKind,
 } from './search-math';
 
@@ -41,7 +41,7 @@ function BfsDfs() {
   const frontierName = kind === 'bfs' ? 'キュー（左から取り出す）' : 'スタック（上から取り出す）';
   let status = '';
   if (s.found && s.path) status = `調べた順：${s.visited.join(', ')}／道：${s.path.join('→')}（${s.path.length - 1}手）`;
-  else if (s.taken) status = `${s.taken} を取り出して調べた（${s.visited.length} 番目）。${maze.children[s.taken].length ? '子を' + (kind === 'bfs' ? 'キューの右に入れる' : 'スタックに積む') : '子はない（行き止まり）'}`;
+  else if (s.taken) status = stepText(maze, kind, s);
   else status = `最初は S だけが${kind === 'bfs' ? 'キュー' : 'スタック'}に入っています。`;
 
   return (
@@ -155,7 +155,8 @@ function AlphaBeta() {
               <circle cx={x} cy={minY} r={22} className={active ? f.sText : f.sAccent} strokeWidth={active ? 3 : 1.5} />
               <text x={x} y={minY + 5} textAnchor="middle" className={f.tText} style={{ fontWeight: 700 }}>{minText(s, m)}</text>
               <text x={x - 27} y={minY - 18} textAnchor="end" className={f.tText}>{NAMES[m]}</text>
-              {ab && s.active === m && s.beta !== null && <text x={x} y={minY - 28} textAnchor="middle" className={f.tAccent}>β = {s.beta}</text>}
+              {/* β only while the MIN node's value is open (or the step that pruned it, where α ≥ β is the point) */}
+              {ab && s.active === m && s.beta !== null && (!s.minDone[m] || s.minPruned[m]) && <text x={x} y={minY - 28} textAnchor="middle" className={f.tAccent}>β = {s.beta}</text>}
             </g>;
           })}
           <text x={4} y={minY + 5} className={f.tMuted}>MIN</text>

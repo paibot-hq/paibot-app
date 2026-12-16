@@ -37,9 +37,10 @@ function StageCheck() {
   const [out, setOut] = useState<OutputChoice>(OUTPUT_START);
   const verdicts = stage === 'learn' ? learningVerdicts(learn) : [outputVerdict(out)];
   const dim = out.similarity !== 'expression';
-  const box = (key: keyof LearningChoice, text: string) => <label style={{ display: 'flex', gap: '.5rem', alignItems: 'flex-start', minHeight: 44, fontSize: '.92rem' }}>
+  // With the first box off (enjoyment), the other two do not change the conclusion: shown faded, with why.
+  const box = (key: keyof LearningChoice, text: string, dimmed = false) => <label style={{ display: 'flex', gap: '.5rem', alignItems: 'flex-start', minHeight: 44, fontSize: '.92rem', opacity: dimmed ? 0.45 : 1 }}>
     <input type="checkbox" checked={learn[key]} onChange={() => setLearn({ ...learn, [key]: !learn[key] })} style={{ width: 22, height: 22, marginTop: 2, accentColor: 'var(--accent)', flex: '0 0 auto' }} />
-    <span>{text}</span>
+    <span>{text}{dimmed && <small style={{ color: 'var(--muted)' }}>（享受目的なので結論に関係しません）</small>}</span>
   </label>;
 
   return (
@@ -50,8 +51,8 @@ function StageCheck() {
       </div>
       {stage === 'learn' ? <div style={groupStyle}>
         {box('analysis', '目的は情報解析（享受しない）')}
-        {box('mimic', '特定の作家の作品だけで追加学習し、その表現をそのまま出させる狙いがある')}
-        {box('database', '情報解析用に販売されているデータベースを無断で複製する')}
+        {box('mimic', '特定のクリエイターの作品だけで追加学習し、その表現をそのまま出させる狙いがある', !learn.analysis)}
+        {box('database', '情報解析用に販売されているデータベースを無断で複製する', !learn.analysis)}
       </div> : <div style={{ display: 'grid', gap: '.6rem' }}>
         <Segments<Similarity> label="既存の作品との似方" value={out.similarity} onChange={v => setOut({ ...out, similarity: v })}
           opts={[{ value: 'expression', label: '表現の本質的な特徴が似ている' }, { value: 'style', label: '画風・作風だけが似ている' }, { value: 'none', label: '似ていない' }]} />

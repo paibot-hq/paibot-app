@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { PRESETS, RANGE, RATES, START, buyers, corrStats, snap, type Pt } from './correlation-math';
+import { PRESETS, RANGE, RATES, SCATTER, START, buyers, corrStats, snap, type Pt } from './correlation-math';
 
 // stats/correlation's demos. scatter-drag (step 0): eight draggable points, the means' lines, and each point's rectangle of
 // (xᵢ − x̄)(yᵢ − ȳ), blue when positive and red when negative; ":presets" (step 2) adds the U shape, the outlier (which can
@@ -72,7 +72,10 @@ function Scatter({ variant }: { variant: 'basic' | 'presets' }) {
     return () => grip.removeEventListener('touchstart', stop);
   }, []);
 
-  const load = (next: Pt[]) => { setPoints(next); setSelected(null); setExcluded(null); };
+  // The outlier preset comes with its outlier (9.5, 9.5), the last point, already selected, so that "この点を除く" is there.
+  const OUTLIER = SCATTER.length - 1;
+  const load = (next: Pt[]) => { setPoints(next); setSelected(next === SCATTER ? OUTLIER : null); setExcluded(null); };
+  const outlierHint = variant === 'presets' && samePoints(points, SCATTER) && excluded === null;
   const ticks = [0, 2, 4, 6, 8, 10];
   const k = scaled ? 0.01 : 1, dg = scaled ? 4 : 2; // y in 1/100 units: every area and the covariance are 1/100
   const sel = selected !== null && selected < points.length ? selected : null;
@@ -133,6 +136,7 @@ function Scatter({ variant }: { variant: 'basic' | 'presets' }) {
         </>}
         {rest && <div><b>{s.n} 点すべて</b>：r = {fmtR(s.r)}　<b>この点を除いた {rest.n} 点</b>：r = {fmtR(rest.r)}</div>}
         {selLine || <div>点をタップすると、その点の長方形が濃くなります。</div>}
+        {outlierHint && <div>{sel === OUTLIER ? '右上の離れた点を選んであります。' : '右上の離れた点を選んで、'}「この点を除く」を押すと、残り 7 点の r と比べられます。</div>}
       </div>
       {variant === 'presets' && <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={scaled} onClick={() => setScaled(!scaled)}>{scaled ? '単位を元に戻す' : '単位を 100 分の1 に'}</button>

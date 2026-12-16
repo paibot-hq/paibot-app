@@ -41,9 +41,10 @@ function LshCurve() {
   return (
     <DemoCard title="角度・ビット数・表の数を変えて、候補になる確率を比べる">
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>1ビット一致</b> p = 1 − {theta}°/180° = {fmt(now.p, 3)}</span>
-        <span className={f.line}><b>1つの表でキーが一致</b> p<sup>b</sup> = {fmt(now.key, 3)}（b = {b}）</span>
+        <span className={f.line}><b>ハッシュの1ビットが一致する確率</b> p = 1 − {theta}°/180° = {fmt(now.p, 3)}</span>
+        <span className={f.line}><b>1つの表で同じ箱（バケット）に入る確率</b> p<sup>b</sup> = {fmt(now.key, 3)}（b = {b} ビットが全部一致）</span>
         <span className={f.big}>候補になる確率 = 1 − (1 − p<sup>b</sup>)<sup>L</sup> = {fmt(now.candidate, 3)}</span>
+        <span className={f.line}>（L = {L} 個の表のどれかで同じ箱に入れば候補になります）</span>
         <span className={f.line}>比べると：同じ b = {b}、L = {L} で θ = 90° なら {fmt(far.candidate, 3)}</span>
       </p>
       <div ref={wrapRef} className={`${f.svgWrap} ${f.scrub}`}

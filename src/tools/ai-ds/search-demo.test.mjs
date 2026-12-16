@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MAZE_MAIN, MAZE_OTHER, gameTrace, minText, rootText, searchTrace } from './lesson-demos/history/search-math.ts';
+import { MAZE_MAIN, MAZE_OTHER, gameTrace, minText, rootText, searchTrace, stepText } from './lesson-demos/history/search-math.ts';
 
 const end = states => states[states.length - 1];
 
@@ -46,5 +46,31 @@ test('alphabeta: bounds while it runs', () => {
   assert.equal(rootText(end(t)), '= 3');
   for (const leaves of [[0, 0, 0, 0, 0, 0], [9, 9, 9, 9, 9, 9], [9, 0, 9, 0, 9, 0]]) {
     for (const method of ['minimax', 'alphabeta']) assert.ok(end(gameTrace(leaves, method)).rootDone);
+  }
+});
+
+test('bfs-dfs: what each step says it put in', () => {
+  const t = searchTrace(MAZE_MAIN, 'bfs');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[0]), '');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[1]), 'S を取り出して調べました（1 番目）。子 A, B をキューの右に入れました。');
+  // B puts G in; then C finds G already in the queue, and the queue stays D, G
+  assert.deepEqual(t[3].added, ['G']);
+  assert.deepEqual(t[4].added, []);
+  assert.deepEqual(t[4].frontier, ['D', 'G']);
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[4]), 'C を取り出して調べました（4 番目）。子 G はもうキューに入っているので、入れません。');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[5]), 'D を取り出して調べました（5 番目）。子はありません（行き止まり）。');
+  // the other maze, step 6: D's child G is already in the queue (put in by E)
+  const o = searchTrace(MAZE_OTHER, 'bfs');
+  assert.equal(o[6].taken, 'D');
+  assert.equal(stepText(MAZE_OTHER, 'bfs', o[6]), 'D を取り出して調べました（6 番目）。子 G はもうキューに入っているので、入れません。');
+  const d = searchTrace(MAZE_MAIN, 'dfs');
+  assert.equal(stepText(MAZE_MAIN, 'dfs', d[1]), 'S を取り出して調べました（1 番目）。子 A, B をスタックに積みました。');
+  // every step's added children are exactly the ones that newly appear in the queue or stack
+  for (const maze of [MAZE_MAIN, MAZE_OTHER]) for (const kind of ['bfs', 'dfs']) {
+    const ts = searchTrace(maze, kind);
+    for (let i = 1; i < ts.length; i++) {
+      const before = new Set(ts[i - 1].frontier);
+      assert.deepEqual([...ts[i].added].sort(), ts[i].frontier.filter(n => !before.has(n)).sort());
+    }
   }
 });

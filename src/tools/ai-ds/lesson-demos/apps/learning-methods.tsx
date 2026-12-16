@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { clampPoint, pick, score, tripletLoss, type Criterion, type Point } from './learning-methods-math';
+import { clampPoint, pick, score, tripletDisplay, tripletLoss, type Criterion, type Point } from './learning-methods-math';
 
 // apps/learning-methods' demos. active-sampling (steps[3]): unlabeled data with their predicted class probabilities, and the
 // datum each uncertainty criterion would send to the oracle. triplet (steps[4]): the anchor a, the positive p and the negative
@@ -125,6 +125,7 @@ function Triplet() {
   const X = (x: number) => c0 + x * sc, Y = (y: number) => c0 - y * sc;
   const t = tripletLoss(A, p, n, alpha);
   const zero = t.loss === 0;
+  const shown = tripletDisplay(t.dp, t.dn, alpha, t.loss), dg = shown.digits;
 
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ which: 'p' | 'n'; id: number } | null>(null);
@@ -174,9 +175,10 @@ function Triplet() {
   const ticks = [-1, -0.5, 0.5, 1];
   const circleStyle = zero ? { fill: 'var(--success)', fillOpacity: 0.08 } : { fill: 'var(--error)', fillOpacity: 0.1 };
 
-  const status = zero
-    ? (t.dn - t.radius > 1e-9 ? 'n が円の外にあるので、損失は 0 です。' : 'n がちょうど円周上にあるので、損失は 0 です。')
-    : 'n が円の内側にあるので損失が正です。p を近づけるか n を遠ざける向きに勾配が働きます（赤い矢印）。';
+  const status = shown.state === 'outside' ? 'n が円の外にあるので、損失は 0 です。'
+    : shown.state === 'on' ? 'n がちょうど円周上にあるので、損失は 0 です。'
+      : shown.state === 'near' ? 'n がほぼ円周上にあります（損失はほぼ 0）。少しだけ円の内側です。'
+        : 'n が円の内側にあるので損失が正です。p を近づけるか n を遠ざける向きに勾配が働きます（赤い矢印）。';
   const notes: string[] = [];
   if (t.dp < 1e-9) notes.push(`p が a に重なっているので d(a, p) = 0 で、円の半径は α = ${fmt(alpha)} です。`);
   if (alpha === 0) notes.push('α = 0：d(a, n) ≥ d(a, p) なら損失 0 です（マージンなしでは同じ距離でも損失 0）。');
@@ -197,10 +199,10 @@ function Triplet() {
   return (
     <DemoCard title="p と n をドラッグして、損失が 0 になる位置を探す">
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>d(a, p)</b> = {fmt(t.dp)}　<b>d(a, n)</b> = {fmt(t.dn)}　<b>α</b> = {fmt(alpha)}</span>
-        <span className={f.big}>損失 = max(0, {fmt(t.dp)} − {fmt(t.dn)} + {fmt(alpha)}) = {fmt(t.loss)}</span>
+        <span className={f.line}><b>d(a, p)</b> = {fmt(t.dp, dg)}　<b>d(a, n)</b> = {fmt(t.dn, dg)}　<b>α</b> = {fmt(alpha, dg)}</span>
+        <span className={f.big}>損失 = max(0, {fmt(t.dp, dg)} − {fmt(t.dn, dg)} + {fmt(alpha, dg)}) = {fmt(t.loss, dg)}</span>
       </p>
-      <p className={f.status} data-tone={zero ? 'ok' : 'warn'}>{status}</p>
+      <p className={f.status} data-tone={zero ? 'ok' : shown.state === 'near' ? undefined : 'warn'}>{status}</p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
           aria-label="埋め込み空間のアンカー a、ポジティブ p、ネガティブ n と、半径 d(a, p) + α の円"
@@ -235,7 +237,8 @@ function Triplet() {
         onChange={x => setAlpha(Math.min(1, Math.max(0, Math.round(x * 20) / 20)))} />
       <details className={f.more}>
         <summary>座標を数字で動かす・初期位置に戻す</summary>
-        <div className={f.pair}>
+        {/* Two columns only where each stepper keeps a usable slider (the stepper puts its label on a row of its own). */}
+        <div className={width >= 480 ? f.pair : undefined}>
           {(['p', 'n'] as const).flatMap(which => ([0, 1] as const).map(k => {
             const q = which === 'p' ? p : n;
             return <DemoStepper key={`${which}${k}`} label={`${which} の ${k ? 'y' : 'x'}`} valueText={fmt(q[k])} min={-1} max={1} step={0.01} bump={0.05}

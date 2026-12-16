@@ -25,3 +25,12 @@ test('stage-check: all 18 choices of the selling stage', () => {
   }
   assert.deepEqual(seen, { a: 6, b: 6, c: 3, d: 1, e: 1, f: 1 });
 });
+
+test('stage-check: the lesson\'s word, クリエイター', () => {
+  const v = learningVerdicts({ analysis: true, mimic: true, database: false });
+  assert.match(v[0].ground, /特定のクリエイターの作品だけで追加学習/);
+  assert.doesNotMatch(v[0].ground, /作家/);
+  // with the first box off, the other two change nothing
+  const off = learningVerdicts({ analysis: false, mimic: false, database: false });
+  for (const mimic of [false, true]) for (const database of [false, true]) assert.deepEqual(learningVerdicts({ analysis: false, mimic, database }), off);
+});

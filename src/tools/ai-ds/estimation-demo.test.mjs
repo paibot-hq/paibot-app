@@ -62,3 +62,25 @@ test('likelihood-curve:prior: curves scaled to a maximum of 1', () => {
   assert.equal(fitK(3, 10), 3);
   assert.equal(fitK(5, 2), 2);
 });
+
+test('likelihood-curve: C(n, k) exactly, and the likelihood shown as a decimal from 0.001 up', async () => {
+  const { choose, plainLik } = await import('./lesson-demos/stats/estimation-math.ts');
+  assert.equal(choose(10, 3), 120n);
+  assert.equal(choose(50, 25), 126410606437752n);
+  assert.equal(choose(50, 22), 88749815264600n, 'not …599 (rounded from logs)');
+  assert.equal(choose(50, 27), 108043253365600n);
+  assert.equal(choose(50, 28), choose(50, 22));
+  assert.equal(choose(50, 29), 67327446062800n);
+  assert.equal(choose(7, 0), 1n);
+  assert.equal(choose(50, 22).toLocaleString('en-US'), '88,749,815,264,600');
+  // every C(n, k) up to n = 50 against Pascal's triangle
+  let row = [1n];
+  for (let n = 1; n <= 50; n++) {
+    row = [1n, ...row.slice(1).map((x, i) => x + row[i]), 1n];
+    row.forEach((x, k) => assert.equal(choose(n, k), x, `C(${n}, ${k})`));
+  }
+  const at = Math.exp(logLik(0.3, 10, 3) + logChoose(10, 3)); // 0.2668…
+  assert.ok(plainLik(at));
+  assert.equal(at.toFixed(3), '0.267');
+  assert.ok(plainLik(0.001) && !plainLik(0.000999));
+});

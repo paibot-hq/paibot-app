@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NOISE, PAST, SEASON_ADD, backwardMA, centeredMA, forecast, lag, level, maxGap, sales, simulatePast, stationary, trend } from './lesson-demos/stats/time-series-math.ts';
+import { AR_NOISE, NOISE, PAST, SEASON_ADD, backwardMA, centeredMA, forecast, gapRange, lag, level, maxGap, sales, simulatePast, stationary, trend } from './lesson-demos/stats/time-series-math.ts';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) < tol, `${msg ?? ''} ${a} ≠ ${b}`);
 
@@ -53,13 +53,39 @@ test('ar1: forecasts and the level μ', () => {
 });
 
 test('ar1: the simulated past ends at x_T, only when |φ| < 1', () => {
-  const past = simulatePast(0.5, 1, 6, true);
-  assert.equal(past.length, PAST);
-  assert.equal(past[0], 2);
-  assert.equal(past.at(-1), 6);
-  assert.ok(past.every(Number.isFinite));
-  const flat = simulatePast(0.5, 1, 6, false);
-  assert.ok(flat.slice(0, -1).every(v => v === 2), 'without errors it stays at μ');
+  for (const phi of [0.5, 0.9, 0.2, -0.7]) {
+    const past = simulatePast(phi, 1, 6, true);
+    assert.equal(past.length, PAST);
+    assert.equal(past.at(-1), 6);
+    assert.ok(past.every(Number.isFinite));
+    // built backwards: each value is c + φ × the one after it + a fixed error of sd 1, so no jump into x_T
+    for (let j = 1; j < PAST; j++) near(past[PAST - 1 - j], 1 + phi * past[PAST - j] + AR_NOISE[j], 1e-12);
+    const errs = past.slice(0, -1).map((v, i) => v - 1 - phi * past[i + 1]);
+    assert.ok(Math.max(...errs.map(Math.abs)) < 3.5, `φ ${phi}: no error beyond 3.5σ`);
+  }
+  // the default (φ = 0.5) and φ = 0.9 stay inside the axis −15..15
+  for (const phi of [0.5, 0.9]) assert.ok(simulatePast(phi, 1, 6, true).every(v => Math.abs(v) <= 15), `φ ${phi}`);
   assert.equal(simulatePast(1, 1, 6, true), null);
   assert.equal(simulatePast(-1.05, 1, 6, true), null);
+});
+
+test('ar1: without errors, the path that reaches x_T on its way to μ', () => {
+  const flat = simulatePast(0.5, 1, 6, false); // μ = 2: x_{T−j} = 2 + 4 / 0.5^j = 6, 10, 18 (off the figure), then nothing
+  assert.deepEqual(flat.slice(-3), [18, 10, 6]);
+  assert.ok(flat.slice(0, -3).every(v => v === null));
+  const slow = simulatePast(0.9, 1, 6, false); // μ = 10, x_T below it
+  near(slow.at(-2), 10 - 4 / 0.9, 1e-12);
+  for (let i = 0; i < PAST - 1; i++) if (slow[i] !== null && slow[i + 1] !== null) near(slow[i + 1], 1 + 0.9 * slow[i], 1e-9, 'it follows the model');
+  const swing = simulatePast(-0.7, 1, 6, false);
+  assert.ok((swing.at(-2) - level(-0.7, 1)) * (6 - level(-0.7, 1)) < 0, 'φ < 0: on the other side of μ a period before');
+  assert.ok(simulatePast(0.5, 1, 2, false).every(v => v === 2), 'x_T = μ: the line stays at μ');
+  assert.ok(simulatePast(0, 1, 6, false).slice(0, -1).every(v => v === null), 'φ = 0: nothing before x_T ≠ c');
+});
+
+test('decompose:centered: the backward average of 4 on the multiplicative model', () => {
+  const r = gapRange(backwardMA(sales({ noise: false, multiplicative: true }), 4));
+  near(r.hi, -4.1625, 1e-9); near(r.lo, -4.7625, 1e-9);
+  const add = gapRange(backwardMA(sales({ noise: false }), 4));
+  near(add.lo, -4.5, 1e-9); near(add.hi, -4.5, 1e-9);
+  assert.equal(gapRange([null, null]), null);
 });

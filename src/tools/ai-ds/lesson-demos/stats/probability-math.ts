@@ -30,6 +30,22 @@ export function conditional(c: Counts, r: number, k: number, given: 'row' | 'col
 // Independent exactly when (phone & bought) × total = phone × bought, in whole numbers (no rounding).
 export function independent(c: Counts) { return c[0][0] * total(c) === rowTotal(c, 0) * colTotal(c, 0); }
 
+// The decimals to show P(スマホ)P(購入) and P(スマホ, 購入) with: 3, or more when the two are not equal but would read the same
+// at 3 (34/100 × 3/100 = 0.0102 against 1/100 = 0.0100). They differ by a multiple of 1/n² ≥ 1/40000, so 6 always tells them apart.
+export function independenceDigits(c: Counts) {
+  const n = total(c), product = rowTotal(c, 0) * colTotal(c, 0) / (n * n), joint = c[0][0] / n;
+  if (independent(c)) return 3;
+  for (let d = 3; d < 6; d++) if (product.toFixed(d) !== joint.toFixed(d)) return d;
+  return 6;
+}
+
+// The icons' grid: 10 a row up to 100 people, 20 a row beyond (so that 200 people stay 10 rows high); each square fills the
+// width, between 14 and 26px.
+export function iconGrid(n: number, width: number) {
+  const cols = n > 100 ? 20 : 10;
+  return { cols, c: Math.max(14, Math.min(26, Math.floor(Math.max(200, width) / cols))) };
+}
+
 // dice-average: a fair die, or a loaded one (6 half the time, 1-5 a tenth each).
 export const MAX_ROLLS = 10000;
 export const FACE_PROBS = { fair: [1, 1, 1, 1, 1, 1].map(x => x / 6), loaded: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5] } as const;

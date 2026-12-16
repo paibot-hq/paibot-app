@@ -70,6 +70,13 @@ export function maxGap(avg: readonly (number | null)[]) {
   return m;
 }
 
+// The smallest and largest gap average − trend over the periods where the average exists (null when there are none).
+export function gapRange(avg: readonly (number | null)[]) {
+  let lo = Infinity, hi = -Infinity;
+  avg.forEach((v, i) => { if (v !== null) { const d = v - trend(i + 1); lo = Math.min(lo, d); hi = Math.max(hi, d); } });
+  return lo <= hi ? { lo, hi } : null;
+}
+
 // ---- ar1: x_t = c + φ x_{t−1} + ε_t ----
 export const PAST = 40; // periods T − 39..T drawn left of the forecasts
 export const AHEAD = 10;
@@ -86,13 +93,27 @@ export function forecast(phi: number, c: number, xT: number, h = AHEAD) {
   return out;
 }
 
-// A simulated past, periods T − 39..T (40 values), for |φ| < 1 only: it starts at μ, follows the model with the fixed
-// errors (or none) for 38 steps, and ends at the observed x_T (its last error is whatever brings it there).
-export function simulatePast(phi: number, c: number, xT: number, noise: boolean) {
+// A simulated past, periods T − 39..T (40 values, x_T last), for |φ| < 1 only. With errors it is built backwards from the
+// observed x_T, x_{t−1} = c + φ x_t + ε (a stationary Gaussian AR(1) run backwards in time is the same AR(1)), so the series
+// ends at x_T naturally. Without errors it is the path x_{T−j} = μ + (x_T − μ)/φ^j that reaches x_T on its way to μ; it is
+// kept only back to its first value beyond ±AR_KEEP (so that its line runs off the figure's edge), earlier periods null.
+export const AR_KEEP = 15;
+export function simulatePast(phi: number, c: number, xT: number, noise: boolean): (number | null)[] | null {
   const mu = level(phi, c);
   if (mu === null) return null;
-  const out = [mu];
-  for (let i = 1; i < PAST - 1; i++) out.push(c + phi * out[i - 1] + (noise ? AR_NOISE[i] : 0));
-  out.push(xT);
+  const out: (number | null)[] = Array(PAST).fill(null);
+  out[PAST - 1] = xT;
+  if (noise) {
+    for (let j = 1; j < PAST; j++) out[PAST - 1 - j] = c + phi * (out[PAST - j] as number) + AR_NOISE[j];
+    return out;
+  }
+  const d = xT - mu;
+  if (Math.abs(d) < 1e-12) return out.fill(mu);
+  if (Math.abs(phi) < 1e-12) return out; // φ = 0: every x_t is c, so nothing before an x_T ≠ c fits the model
+  for (let j = 1; j < PAST; j++) {
+    const v = mu + d / phi ** j;
+    out[PAST - 1 - j] = v;
+    if (Math.abs(v) > AR_KEEP) break;
+  }
   return out;
 }
