@@ -186,7 +186,7 @@ function Ar1() {
         </svg>
       </div>
       <p className={f.readout}>大きな点が最後の観測値 x_T、青の点線が {AHEAD} 期先までの予測値{mu !== null ? '、緑の点線が μ' : ''}です。{mu === null ? ''
-        : noNoise ? '誤差なしでは、μ へ近づいていく途中で x_T に来た線です（図の外の期は描きません）。'
+        : noNoise ? (phi === 0 ? '誤差なしで φ = 0 のときは、前の期の影響がなく毎期 μ なので、x_T に来る過去の線はありません。' : '誤差なしでは、μ へ近づいていく途中で x_T に来た線です（図の外の期は描きません）。')
           : `シミュレーションは、乱数の種を固定した誤差で、x_T で終わる ${PAST} 期分を作っています。`}</p>
       <div className={f.row} role="group" aria-label="φ のプリセット">
         {AR_PRESETS.map(p => <button key={p.phi} type="button" className={f.button} aria-pressed={Math.abs(phi - p.phi) < 1e-9}

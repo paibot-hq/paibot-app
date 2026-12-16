@@ -28,8 +28,8 @@ export interface Placement { card: StoreCard; box: Store; correct: boolean }
 export function place(card: StoreCard, box: Store): Placement { return { card, box, correct: card.answer === box }; }
 // What a placement says: right, or the box's definition and the right box's.
 export function feedback(p: Placement): string[] {
-  if (p.correct) return [`正解：${storeOf(p.box).name}です。`];
-  return [`不正解：${storeOf(p.box).name}は「${storeOf(p.box).def}」です。`, `正しい箱は${storeOf(p.card.answer).name}：「${storeOf(p.card.answer).def}」です。`];
+  if (p.correct) return [`正解：「${p.card.text}」は${storeOf(p.box).name}です。`];
+  return [`不正解：「${p.card.text}」を${storeOf(p.box).name}に置きました。${storeOf(p.box).name}は「${storeOf(p.box).def}」です。`, `正しい箱は${storeOf(p.card.answer).name}：「${storeOf(p.card.answer).def}」です。`];
 }
 export const score = (ps: Placement[]) => ({ placed: ps.length, correct: ps.filter(p => p.correct).length, done: ps.length === CARDS.length });
 

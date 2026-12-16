@@ -19,15 +19,15 @@ function ValueField({ name, value, onChange, onClamp }: {
   useEffect(() => setDraft(num(value).replace('−', '-')), [value]);
   return <label style={{ display: 'flex', alignItems: 'center', gap: '.3rem', fontSize: '.95rem' }}>
     <b>{name}</b> =
-    <input type="number" inputMode="decimal" min={V_MIN} max={V_MAX} step={1} value={draft} aria-label={`${name} の値（−5〜5）`}
+    <input type="number" inputMode="numeric" min={V_MIN} max={V_MAX} step={1} value={draft} aria-label={`${name} の値（−5〜5）`}
       style={{ width: '4.2em', minHeight: 44, font: 'inherit', padding: '0 .4rem', border: '1px solid var(--line)', borderRadius: 8,
         background: 'var(--bg)', color: 'var(--text)' }}
       onChange={e => {
-        const text = e.target.value, v = Number(text);
+        const text = e.target.value, v = Math.round(Number(text));
         if (text.trim() === '' || !Number.isFinite(v)) { setDraft(text); return; }
         const c = clampV(v);
-        setDraft(c === v ? text : num(c).replace('−', '-'));
-        onClamp(c === v ? null : v);
+        setDraft(c === Number(text) ? text : num(c).replace('−', '-'));
+        onClamp(c === v ? null : Number(text));
         onChange(c);
       }}
       onBlur={() => setDraft(num(value).replace('−', '-'))} />
