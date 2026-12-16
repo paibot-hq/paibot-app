@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
+import type { LessonDemos } from '../index';
+import { ERR_MAX, ERR_MIN, clampErr, metrics } from './regression-metrics-math';
+
+// eval/regression-metrics's demos. residuals (step 4): five errors (actual − predicted), each changed by its −1 / +1
+// buttons; each one's absolute error as a bar and its squared error as a square, at one scale, so that one big miss makes
+// its square (and the RMSE) jump while the MAE grows a little.
+
+const PRED = [20, 24, 18, 22, 26]; // the predictions; the actual values are these plus the errors
+const Y_LO = 8, Y_HI = 36; // every actual value within ±10 of its prediction fits
+const PRESETS = [
+  { label: '誤差がそろう', e: [1, -1, 1, -1, 1] },
+  { label: '1件だけ大外れ', e: [1, -1, 1, -1, 9] },
+  { label: '打ち消し合う', e: [3, -3, 0, 0, 0] },
+];
+const RED = { stroke: 'var(--error)' };
+const signed = (e: number) => (e > 0 ? `+${e}` : `${e}`).replace('-', '−');
+
+function Residuals() {
+  const [errors, setErrors] = useState([1, -1, 1, -1, 1]);
+  const [wrapRef, width] = useElementWidth<HTMLDivElement>();
+  const w = Math.max(280, width);
+  const set = (i: number, e: number) => setErrors(list => list.map((x, j) => j === i ? clampErr(e) : x));
+  const m = metrics(errors);
+  const allZero = errors.every(e => e === 0);
+
+  // The values: one column a case.
+  const h = 190, g = { l: 30, r: 6, t: 10, b: 22 };
+  const col = (w - g.l - g.r) / 5;
+  const CX = (i: number) => g.l + col * (i + 0.5);
+  const Y = (v: number) => g.t + (Y_HI - v) / (Y_HI - Y_LO) * (h - g.t - g.b);
+
+  // The bars and squares: an error of 10 makes a square a third of the width.
+  const u = w / 3 / 10, labelW = 50, gap = 10;
+  const rowH = errors.map(e => Math.max(26, Math.abs(e) * u) + 8);
+  const sh = rowH.reduce((s, x) => s + x, 0) + 4;
+  const rowY = rowH.map((_, i) => rowH.slice(0, i).reduce((s, x) => s + x, 0) + 4);
+
+  const metric = (name: string, value: number, note?: string) => <span className={f.line}><b>{name}</b> = {allZero ? '0' : fmt(value)}{note}</span>;
+
+  return (
+    <DemoCard title="1件の誤差を大きくして、MAE と RMSE を比べる">
+      <p className={f.readout} aria-live="polite">
+        <span className={f.big}>MAE = {allZero ? '0' : fmt(m.mae)}　RMSE = {allZero ? '0' : fmt(m.rmse)}</span>
+        {metric('誤差の単純平均', m.mean, m.mean === 0 && !allZero ? '（プラスとマイナスが打ち消し合っています）' : '')}
+        {metric('MSE', m.mse)}
+        {metric('RMSE − MAE', m.gap, allZero ? '' : m.gap < 1e-9 ? '（誤差の絶対値がすべて同じなので等しい）' : '')}
+      </p>
+      <div ref={wrapRef} className={f.svgWrap}>
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="5件の実測値（丸）と予測値（横線）、その差の誤差の図">
+          {[10, 20, 30].map(v => <g key={v}>
+            <line x1={g.l} x2={w - g.r} y1={Y(v)} y2={Y(v)} className={f.sLine} />
+            <text x={g.l - 5} y={Y(v) + 4} textAnchor="end" className={f.tMuted}>{v}</text>
+          </g>)}
+          {errors.map((e, i) => {
+            const x = CX(i), yp = Y(PRED[i]), ya = Y(PRED[i] + e);
+            return <g key={i}>
+              <line x1={x} x2={x} y1={yp} y2={ya} className={`${f.sMuted} ${f.dash}`} strokeWidth={1.5} />
+              <line x1={x - col * 0.32} x2={x + col * 0.32} y1={yp} y2={yp} style={RED} strokeWidth={3} strokeLinecap="round" />
+              <circle cx={x} cy={ya} r={6} className={f.fAccent} />
+              <text x={x} y={h - 6} textAnchor="middle" className={f.tMuted}>{i + 1}件目</text>
+            </g>;
+          })}
+        </svg>
+      </div>
+      <p className={f.readout}>丸が実測値、横線が予測値、点線がその差（誤差 = 実測値 − 予測値）です。</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '.25rem', textAlign: 'center' }}>
+        {errors.map((e, i) => <div key={i} style={{ display: 'grid', gap: '.25rem', justifyItems: 'center' }}>
+          <span className={f.readout}><b>{signed(e)}</b></span>
+          <button type="button" className={f.button} style={{ padding: 0, width: 44 }} disabled={e >= ERR_MAX}
+            aria-label={`${i + 1}件目の誤差を 1 増やす`} onClick={() => set(i, e + 1)}>+1</button>
+          <button type="button" className={f.button} style={{ padding: 0, width: 44 }} disabled={e <= ERR_MIN}
+            aria-label={`${i + 1}件目の誤差を 1 減らす`} onClick={() => set(i, e - 1)}>−1</button>
+        </div>)}
+      </div>
+      <DemoStepper label="5件目の誤差" valueText={signed(errors[4])} min={0} max={10} step={1} value={Math.max(0, errors[4])}
+        onChange={x => set(4, x)} />
+      <div className={f.svgWrap}>
+        <svg width={w} height={sh} viewBox={`0 0 ${w} ${sh}`} role="img" aria-label="各件の絶対誤差の棒と二乗誤差の正方形（同じ縮尺）">
+          {errors.map((e, i) => {
+            const a = Math.abs(e) * u, y = rowY[i], mid = y + (rowH[i] - 8) / 2;
+            const bx = labelW, qx = labelW + w / 3 + gap;
+            return <g key={i}>
+              <text x={0} y={mid + 4} className={f.tText}>{i + 1}件目</text>
+              {e === 0 ? <text x={bx} y={mid + 4} className={f.tMuted}>0</text> : <>
+                <rect x={bx} y={mid - 4} width={a} height={8} className={f.fMuted} />
+                <rect x={qx} y={y} width={a} height={a} className={f.fSoft} />
+                <rect x={qx} y={y} width={a} height={a} className={f.sAccent} strokeWidth={1.5} />
+                <text x={qx + a + 5} y={mid + 4} className={f.tMuted}>{e * e}</text>
+              </>}
+            </g>;
+          })}
+        </svg>
+      </div>
+      <p className={f.readout}>左の棒が絶対誤差 |誤差|（MAE はこの平均）、右の正方形が二乗誤差 誤差²（MSE はこの面積の平均）です。どちらも同じ縮尺です。</p>
+      <div className={f.row}>
+        {PRESETS.map(p => <button key={p.label} type="button" className={f.button} aria-pressed={p.e.every((x, i) => x === errors[i])}
+          onClick={() => setErrors([...p.e])}>{p.label}</button>)}
+      </div>
+    </DemoCard>
+  );
+}
+
+export const demos: LessonDemos = {
+  'residuals': () => <Residuals />,
+};

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { PRESETS, Phi, accuracyAlarm, accuracyPct, inputAlarm, shiftedDown } from './lesson-demos/practice/operations-math.ts';
+
+// Expected values from python3 (math.erf): 1 − |Φ(c−μ) − Φ(−μ)| − (1 − Φ(3−μ)).
+test('drift-monitor: the presets\' accuracies', () => {
+  assert.deepEqual(PRESETS.map(p => accuracyPct(p.mu, p.c)), [99.9, 84.1, 71.1, 82.7]);
+  assert.equal(accuracyPct(-1, 0).toFixed(1), '100.0');
+  assert.equal(accuracyPct(0.5, 0.6), 76.3, 'rounds as the exact value 76.25000036 does');
+  assert.deepEqual(PRESETS.map(p => accuracyAlarm(p.mu, p.c)), [false, true, true, true]);
+  assert.ok(Math.abs(Phi(1) - 0.8413447460685429) < 1e-13);
+});
+
+test('drift-monitor: the input alarm at |μ| ≥ 0.5, in tenths', () => {
+  assert.equal(inputAlarm(0.4), false);
+  assert.equal(inputAlarm(0.5), true);
+  assert.equal(inputAlarm(0.1 * 5), true);
+  assert.equal(inputAlarm(-0.5), true);
+  assert.equal(inputAlarm(0), false);
+  assert.equal(shiftedDown(-1), true);
+  assert.equal(shiftedDown(-0.4), false);
+  for (let m = -20; m <= 20; m++) for (let c = -15; c <= 15; c++) assert.ok(Number.isFinite(accuracyPct(m / 10, c / 10)));
+});

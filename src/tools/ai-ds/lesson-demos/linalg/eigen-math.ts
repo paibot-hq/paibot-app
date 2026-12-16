@@ -84,3 +84,61 @@ export function snapAngle(m: Matrix2, th: number, tol: number) {
   for (const t of eigTargets(m)) { const df = circDiff(th, t); if (df <= tol && (!best || df < best.df)) best = { t, df }; }
   return best ? best.t : th;
 }
+
+// pca-cloud (./eigen.tsx): a cloud of points, its covariance matrix (divided by N) and the principal components.
+
+export interface PcaEig { l1: number; l2: number; e1: [number, number] | null; e2: [number, number] | null }
+
+// The eigenvalues l1 ≥ l2 of the covariance matrix [sxx sxy; sxy syy] and its first and second principal directions; no
+// direction (null) when the two eigenvalues are equal.
+export function pcaEig(sxx: number, sxy: number, syy: number): PcaEig {
+  const m = (sxx + syy) / 2, s = Math.sqrt(((sxx - syy) / 2) ** 2 + sxy * sxy);
+  const l1 = m + s, l2 = Math.max(0, m - s);
+  if (s <= 1e-9 * Math.max(l1 + l2, 1e-300)) return { l1, l2, e1: null, e2: null };
+  const a = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const e1: [number, number] = [Math.cos(a), Math.sin(a)];
+  return { l1, l2, e1, e2: [-e1[1], e1[0]] };
+}
+
+// A seeded uniform generator in [0, 1) (the same points on the server and in the browser).
+export function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// n points whose sample covariance (divided by n) is exactly the identity: centred and whitened standard normals.
+export function basePoints(n: number, seed = 20261216): [number, number][] {
+  const rnd = mulberry32(seed), z: [number, number][] = [];
+  while (z.length < n) {
+    const u = 1 - rnd(), v = rnd(), r = Math.sqrt(-2 * Math.log(u));
+    z.push([r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)]);
+  }
+  const mx = z.reduce((s, p) => s + p[0], 0) / n, my = z.reduce((s, p) => s + p[1], 0) / n;
+  for (const p of z) { p[0] -= mx; p[1] -= my; }
+  let c11 = 0, c12 = 0, c22 = 0;
+  for (const p of z) { c11 += p[0] * p[0]; c12 += p[0] * p[1]; c22 += p[1] * p[1]; }
+  c11 /= n; c12 /= n; c22 /= n;
+  const l11 = Math.sqrt(c11), l21 = c12 / l11, l22 = Math.sqrt(c22 - l21 * l21);
+  return z.map(([x, y]) => { const w1 = x / l11; return [w1, (y - l21 * w1) / l22]; });
+}
+
+// The points R(θ)·diag(s1, s2)·z: spread s1 along the angle θ (degrees), s2 across it.
+export function cloud(base: readonly (readonly [number, number])[], thDeg: number, s1: number, s2: number): [number, number][] {
+  const t = thDeg * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
+  return base.map(([z1, z2]) => { const x = s1 * z1, y = s2 * z2; return [ct * x - st * y, st * x + ct * y]; });
+}
+
+// The covariance matrix (divided by N) of the points.
+export function covariance(points: readonly (readonly [number, number])[]) {
+  const n = points.length;
+  if (!n) return { sxx: 0, sxy: 0, syy: 0 };
+  const mx = points.reduce((s, p) => s + p[0], 0) / n, my = points.reduce((s, p) => s + p[1], 0) / n;
+  let sxx = 0, sxy = 0, syy = 0;
+  for (const [x, y] of points) { sxx += (x - mx) ** 2; sxy += (x - mx) * (y - my); syy += (y - my) ** 2; }
+  return { sxx: sxx / n, sxy: sxy / n, syy: syy / n };
+}

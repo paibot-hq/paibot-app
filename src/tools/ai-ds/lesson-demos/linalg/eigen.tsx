@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth, useReducedMotion } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { NEAR_DEG, SNAP_DEG, circDiff, eigTargets, eigen2, judge, lineAngle, mod, snapAngle, svd2, type Matrix2 } from './eigen-math';
+import { NEAR_DEG, SNAP_DEG, basePoints, circDiff, cloud, covariance, eigTargets, eigen2, judge, lineAngle, mod, pcaEig, snapAngle, svd2, type Matrix2 } from './eigen-math';
 
 // linalg/eigen's demos, from the approved sample page. eigen-circle: the unit circle, its image under A (an ellipse), v and
 // Av; Av turns green when v lies on an eigenvector's line, and the stretch shown is the eigenvalue. "find" (step 1) is for
@@ -284,7 +284,81 @@ function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
   );
 }
 
+// pca-cloud (step 5): 160 points (whitened, so their covariance is exactly I) times R(θ)·diag(spread 1, spread 2); under the
+// figure the covariance matrix S (divided by N), and, once "主成分を表示" is ticked, its eigenvalues, the first component's
+// share and the two components as arrows (2√λ long). Equal eigenvalues: no direction, no arrows.
+const PCA_BASE = basePoints(160);
+
+function PcaArrow({ v, len, R, X, Y, tone, name }: {
+  v: [number, number]; len: number; R: number; X: (x: number) => number; Y: (y: number) => number; tone: 'accent' | 'ok'; name: string;
+}) {
+  const cx = X(0), cy = Y(0), x2 = X(v[0] * len), y2 = Y(v[1] * len);
+  const dx = x2 - cx, dy = y2 - cy, L = Math.hypot(dx, dy);
+  if (L < 2) return null;
+  const ux = dx / L, uy = dy / L, hl = Math.min(12, L * 0.4), hw = hl * 0.5, bx = x2 - ux * hl, by = y2 - uy * hl;
+  const stroke = tone === 'ok' ? f.sOk : f.sAccent, fill = tone === 'ok' ? f.fOk : f.fAccent, text = tone === 'ok' ? f.tOk : f.tAccent;
+  return <g>
+    <line x1={X(-v[0] * R * 1.5)} y1={Y(-v[1] * R * 1.5)} x2={X(v[0] * R * 1.5)} y2={Y(v[1] * R * 1.5)} className={`${stroke} ${f.dash}`} strokeWidth={1} />
+    <line x1={cx} y1={cy} x2={bx} y2={by} className={stroke} strokeWidth={3} />
+    <polygon points={`${x2},${y2} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`} className={fill} />
+    <text x={x2 + 6} y={y2 - 6} className={text}>{name}</text>
+  </g>;
+}
+
+function PcaCloud() {
+  const [th, setTh] = useState(35);
+  const [s1, setS1] = useState(1.5);
+  const [s2, setS2] = useState(0.6);
+  const [show, setShow] = useState(false);
+  const [wrapRef, width] = useElementWidth<HTMLDivElement>();
+  const size = Math.max(200, Math.min(width, 440));
+  const R = 5, sc = (size / 2 - 8) / R, cx = size / 2, cy = size / 2;
+  const X = (x: number) => cx + x * sc, Y = (y: number) => cy - y * sc;
+  const points = cloud(PCA_BASE, th, s1, s2);
+  const { sxx, sxy, syy } = covariance(points);
+  const pe = pcaEig(sxx, sxy, syy);
+  const big = Math.max(s1, s2), small = Math.min(s1, s2);
+  return (
+    <DemoCard title="いちばん伸びている向きを予想してから表示する">
+      <div ref={wrapRef} className={f.svgWrap}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="点の雲と主成分の矢印">
+          <line x1={0} y1={cy} x2={size} y2={cy} className={f.sLine} />
+          <line x1={cx} y1={0} x2={cx} y2={size} className={f.sLine} />
+          <g className={f.fMuted}>{points.map(([x, y], i) => <circle key={i} cx={X(x).toFixed(1)} cy={Y(y).toFixed(1)} r={2.6} />)}</g>
+          {show && pe.e1 && pe.e2 && <>
+            <PcaArrow v={pe.e2} len={2 * Math.sqrt(pe.l2)} R={R} X={X} Y={Y} tone="ok" name="第2" />
+            <PcaArrow v={pe.e1} len={2 * Math.sqrt(pe.l1)} R={R} X={X} Y={Y} tone="accent" name="第1" />
+          </>}
+        </svg>
+      </div>
+      <div className={f.readout} aria-live="polite">
+        <div><b>共分散行列 S</b> = [{fmt(sxx)}, {fmt(sxy)}; {fmt(sxy)}, {fmt(syy)}]（対称）</div>
+        {!show ? <div>固有値と寄与率は「主成分を表示」で出ます。</div>
+          : !pe.e1 ? <>
+            <div><b>固有値</b>：λ₁ = λ₂ = {fmt(pe.l1)}</div>
+            <div>広がりがどの向きも同じなので、主成分の向きは決まりません。</div>
+          </> : <>
+            <div><b>固有値</b>：λ₁ = {fmt(pe.l1)}、λ₂ = {fmt(pe.l2)}（広がり {fmt(big)}² と {fmt(small)}²、その向きの分散）</div>
+            <div><b>第1主成分の寄与率</b> = λ₁ /(λ₁ + λ₂) = {(100 * pe.l1 / (pe.l1 + pe.l2)).toFixed(1)}%</div>
+          </>}
+      </div>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minHeight: 44, cursor: 'pointer' }}>
+        <input type="checkbox" checked={show} onChange={event => setShow(event.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--accent)' }} />
+        主成分を表示
+      </label>
+      <DemoStepper label="雲の向き" valueText={`${Math.round(th)}°`} min={0} max={180} step={1} value={th} onChange={setTh} />
+      <details className={f.more}>
+        <summary>広がりを変える</summary>
+        <DemoStepper label="広がり1" valueText={s1.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s1} onChange={setS1} />
+        <DemoStepper label="広がり2" valueText={s2.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s2} onChange={setS2} />
+        <p className={f.readout}>広がり1 は「雲の向き」の方向、広がり2 はそれと直角の方向の標準偏差です。</p>
+      </details>
+    </DemoCard>
+  );
+}
+
 export const demos: LessonDemos = {
   'eigen-circle:find': () => <EigenCircle variant="find" />,
   'eigen-circle:axes': () => <EigenCircle variant="axes" />,
+  'pca-cloud': () => <PcaCloud />,
 };

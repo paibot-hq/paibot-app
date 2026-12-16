@@ -1,0 +1,67 @@
+// The numbers behind info/entropy's joint-table demo (./entropy.tsx) and info/mutual-information's venn-band
+// (./mutual-information.tsx): a 2×2 joint distribution of binary X (rows) and Y (columns) made from P(X=1), P(Y=1 | X=0)
+// and P(Y=1 | X=1). Bits (base 2), 0 log 0 = 0. Apart so that the tests can check them (../../entropy-demo.test.mjs).
+
+export interface Joint { a: number; b0: number; b1: number } // P(X=1), P(Y=1 | X=0), P(Y=1 | X=1)
+
+const unit = (x: number) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
+
+// −Σ p log₂ p over the given probabilities (0 log 0 = 0).
+export function entropy(ps: readonly number[]) {
+  let s = 0;
+  for (const p of ps) if (p > 0) s -= p * Math.log2(p);
+  return Math.max(0, s);
+}
+export const h2 = (p: number) => entropy([unit(p), 1 - unit(p)]);
+
+// p(x, y) as [[p(0,0), p(0,1)], [p(1,0), p(1,1)]].
+export function table({ a, b0, b1 }: Joint): [[number, number], [number, number]] {
+  const A = unit(a), B0 = unit(b0), B1 = unit(b1);
+  return [[(1 - A) * (1 - B0), (1 - A) * B0], [A * (1 - B1), A * B1]];
+}
+
+export interface Entropies {
+  px: [number, number]; py: [number, number];
+  rowH: [number | null, number | null]; // H(Y | X = x), null when p(x) = 0 (not defined; weight 0)
+  hx: number; hy: number; hxy: number; hyGx: number; hxGy: number; i: number;
+}
+
+export function entropies(j: Joint): Entropies {
+  const t = table(j);
+  const px: [number, number] = [t[0][0] + t[0][1], t[1][0] + t[1][1]];
+  const py: [number, number] = [t[0][0] + t[1][0], t[0][1] + t[1][1]];
+  const rowH: [number | null, number | null] = [px[0] > 0 ? h2(j.b0) : null, px[1] > 0 ? h2(j.b1) : null];
+  const hx = entropy(px), hy = entropy(py), hxy = entropy(t.flat());
+  const hyGx = px[0] * (rowH[0] ?? 0) + px[1] * (rowH[1] ?? 0);
+  // H(X|Y) and I(X;Y) from the same numbers, never below 0 by rounding.
+  const i = Math.max(0, hx + hy - hxy);
+  return { px, py, rowH, hx, hy, hxy, hyGx, hxGy: Math.max(0, hxy - hy), i };
+}
+
+// The value a slider stands at (0.01 steps), as an integer 0…100.
+export const hundredths = (x: number) => Math.round(unit(x) * 100);
+
+// X and Y are independent exactly when P(Y=1 | X=0) = P(Y=1 | X=1) (compared at the sliders' 0.01 steps), or when X is
+// certain (P(X=1) = 0 or 1).
+export function independent(j: Joint) {
+  const a = hundredths(j.a);
+  return a === 0 || a === 100 || hundredths(j.b0) === hundredths(j.b1);
+}
+
+// I(X;Y) as shown: 0 when independent, 5 decimals when below 0.0005, else 3.
+export function miText(j: Joint, i: number) {
+  if (independent(j)) return '0.000';
+  return i < 0.0005 ? i.toFixed(5) : i.toFixed(3);
+}
+
+export interface Preset { label: string; j: Joint; fractions?: [[string, string], [string, string]] }
+export const ENTROPY_PRESETS: Preset[] = [
+  { label: '独立な2枚のコイン', j: { a: 0.5, b0: 0.5, b1: 0.5 }, fractions: [['1/4', '1/4'], ['1/4', '1/4']] },
+  { label: 'Y = X', j: { a: 0.5, b0: 0, b1: 1 }, fractions: [['1/2', '0'], ['0', '1/2']] },
+  { label: '広告と購入（例題3）', j: { a: 3 / 8, b0: 1 / 5, b1: 2 / 3 }, fractions: [['1/2', '1/8'], ['1/8', '1/4']] },
+];
+export const MI_PRESETS: Preset[] = [
+  { label: '独立', j: { a: 0.5, b0: 0.5, b1: 0.5 } },
+  { label: 'Y = X', j: { a: 0.5, b0: 0, b1: 1 } },
+  { label: '会員とクーポン（例題2）', j: { a: 0.5, b0: 0.4, b1: 0.8 } },
+];

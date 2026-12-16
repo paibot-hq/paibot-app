@@ -1,0 +1,76 @@
+// The numbers behind ethics/fairness-safety's demos (./fairness-safety.tsx), apart so that the tests can check them
+// (../../fairness-safety-demo.test.mjs).
+
+// --- parity-ratio: pass rates, true positive rates and false positive rates of two groups -------------------------------
+
+export interface Group { n: number; q: number; p: number; tp: number } // applicants, suited, passed, suited and passed
+export type GroupKey = keyof Group;
+export const GROUP_KEYS: readonly GroupKey[] = ['n', 'q', 'p', 'tp'];
+export const KEY_NAME: Record<GroupKey, string> = { n: '応募者数', q: '職務に適した人数', p: '通過者数', tp: '適した人のうちの通過者数' };
+export const N_MIN = 10, N_MAX = 200;
+
+// The range each count may take, given the others: tp between max(0, p − (n − q)) (the unsuited who passed cannot
+// outnumber the unsuited) and min(q, p).
+export function range(g: Group, key: GroupKey): [number, number] {
+  if (key === 'n') return [N_MIN, N_MAX];
+  if (key === 'q' || key === 'p') return [0, g.n];
+  return [Math.max(0, g.p - (g.n - g.q)), Math.min(g.q, g.p)];
+}
+
+const clampTo = (x: number, [lo, hi]: [number, number]) => Math.min(hi, Math.max(lo, Math.round(x)));
+
+// The group after setting one count: the counts below it (n → q, p → tp) cut to their new ranges, with what was cut.
+export function setCount(g: Group, key: GroupKey, value: number): { group: Group; cut: { key: GroupKey; from: number; to: number }[] } {
+  const next = { ...g, [key]: clampTo(Number.isFinite(value) ? value : g[key], range(g, key)) };
+  const cut: { key: GroupKey; from: number; to: number }[] = [];
+  for (const k of GROUP_KEYS.slice(GROUP_KEYS.indexOf(key) + 1)) {
+    const v = clampTo(next[k], range(next, k));
+    if (v !== next[k]) { cut.push({ key: k, from: next[k], to: v }); next[k] = v; }
+  }
+  return { group: next, cut };
+}
+
+export const isValid = (g: Group) => GROUP_KEYS.every(k => { const [lo, hi] = range(g, k); return Number.isInteger(g[k]) && g[k] >= lo && g[k] <= hi; });
+
+// null where the denominator is 0.
+export interface Rates { pass: number | null; tpr: number | null; fpr: number | null }
+export function rates(g: Group): Rates {
+  return {
+    pass: g.n > 0 ? g.p / g.n : null,
+    tpr: g.q > 0 ? g.tp / g.q : null,
+    fpr: g.n - g.q > 0 ? (g.p - g.tp) / (g.n - g.q) : null,
+  };
+}
+
+// B's rate over A's (null when either is undefined or A's is 0).
+export const ratio = (a: number | null, b: number | null) => (a === null || b === null || a === 0 ? null : b / a);
+
+// How close a ratio is to 1, from 0 (one of the rates is 0) to 1: min(r, 1/r).
+export const closeness = (r: number) => (r <= 0 ? 0 : Math.min(r, 1 / r));
+
+export const START: { a: Group; b: Group } = { a: { n: 100, q: 40, p: 30, tp: 24 }, b: { n: 100, q: 40, p: 15, tp: 12 } };
+export const PARITY_PRESETS: readonly { label: string; a: Group; b: Group }[] = [
+  { label: '冒頭の例', ...START },
+  { label: '通過率はそろっているが真陽性率が違う', a: { n: 100, q: 40, p: 30, tp: 28 }, b: { n: 100, q: 40, p: 30, tp: 14 } },
+  { label: '基準率が違う', a: { n: 100, q: 50, p: 45, tp: 40 }, b: { n: 100, q: 20, p: 24, tp: 16 } },
+];
+
+// --- attack-match: attacks on AI and what they aim at -------------------------------------------------------------------
+
+export interface Attack { id: string; name: string; stage: '学習時' | '推論時'; aims: string; defense: string }
+export const ATTACKS: readonly Attack[] = [
+  { id: 'adversarial', name: '敵対的サンプル（回避攻撃）', stage: '推論時', aims: '推論時の入力に小さな細工をして、誤分類させるもの', defense: '敵対的学習' },
+  { id: 'poisoning', name: 'データポイズニング', stage: '学習時', aims: '学習データに細工したデータを混ぜて、学習後の振る舞いを変えるもの', defense: 'データの出所の検証' },
+  { id: 'extraction', name: 'モデル抽出攻撃', stage: '推論時', aims: '大量の問い合わせの出力から、そっくりのモデルを作るもの', defense: '問い合わせ回数の制限' },
+  { id: 'membership', name: 'メンバーシップ推論攻撃', stage: '推論時', aims: '特定のデータが学習に使われたかを推定するもの', defense: '差分プライバシー・出力する情報の削減・問い合わせ回数の制限' },
+  { id: 'inversion', name: 'モデル反転攻撃', stage: '推論時', aims: '出力から学習データの特徴を推定するもの', defense: '差分プライバシー・出力する情報の削減・問い合わせ回数の制限' },
+];
+export const SCENES: readonly { id: string; text: string; answer: string }[] = [
+  { id: 's1', text: '標識に小さなシールを貼ると、別の標識と誤認識する', answer: 'adversarial' },
+  { id: 's2', text: '公開データに細工したデータを混ぜて、学習後の振る舞いを変える', answer: 'poisoning' },
+  { id: 's3', text: 'API に大量の入力を送り、出力からそっくりのモデルを作る', answer: 'extraction' },
+  { id: 's4', text: 'ある人のデータを入力して、確信度の高さから、その人が学習データに含まれていたかを推定する', answer: 'membership' },
+  { id: 's5', text: '出力から学習データの特徴を推定する', answer: 'inversion' },
+];
+export const attackById = (id: string) => ATTACKS.find(a => a.id === id)!;
+export const isMatch = (scene: string, attack: string) => SCENES.find(s => s.id === scene)?.answer === attack;
