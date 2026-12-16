@@ -28,7 +28,7 @@ export const JP_GRADE_OF: Record<string, Record<string, JpGrade>> = {
   'graphs': { 'tables': 'e2', 'bar-graph': 'e3', 'line-graph': 'e4', 'pie-band': 'e5', 'histogram': 'e6', 'two-way-table': 'e4' },
   'counting': { 'arrangements': 'e6', 'combinations': 'e6' },
   'signed': { 'four-operations': 'm1' },
-  'exponents': { 'powers': 'm1', 'scientific': 'm1' },
+  'exponents': { 'powers': 'm1', 'scientific': 'm3' },
   'expression': { 'value': 'm1', 'like-terms': 'm1', 'distribute': 'm1', 'rearrange': 'm2', 'polynomials': 'm2' },
   'linear-equation': { 'basic': 'm1', 'parentheses': 'm1', 'fraction': 'm1', 'word-problems': 'm1', 'proportion': 'm1' },
   'simultaneous': { 'elimination': 'm2', 'substitution': 'm2', 'word-problems': 'm2' },

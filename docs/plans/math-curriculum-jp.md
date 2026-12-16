@@ -145,7 +145,6 @@
 | --- | --- | --- | --- |
 | 数と計算 | 正負の数 / 正負の数 | ✅ | `signed/four-operations` |
 | 数と計算 | 累乗と指数法則 / 累乗と指数法則 | ✅ | `exponents/powers` |
-| 数と計算 | 累乗と指数法則 / 科学的表記と有効数字 | ✅ | `exponents/scientific` |
 | 数と計算 | 素因数分解 / 素因数分解 | ✅ | `prime/prime` |
 | 式と方程式 | 文字式 / 式の値 | ✅ | `expression/value` |
 | 式と方程式 | 文字式 / 同類項をまとめる | ✅ | `expression/like-terms` |
@@ -190,6 +189,7 @@
 
 | 領域 | 学習項目 | 状態 | キー |
 | --- | --- | --- | --- |
+| 数と計算 | 累乗と指数法則 / 科学的表記と有効数字 | ✅ | `exponents/scientific` |
 | 数と計算 | 平方根 / 有理数と無理数 | ✅ | `sqrt/rational-irrational` |
 | 数と計算 | 平方根 / 根号を簡単にする | ✅ | `sqrt/simplify` |
 | 数と計算 | 平方根 / 平方根のたし算・ひき算 | ✅ | `sqrt/add-sub` |
