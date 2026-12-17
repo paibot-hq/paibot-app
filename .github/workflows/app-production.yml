@@ -1,7 +1,7 @@
 name: App (production)
 # Two ways in (docs/plans/production-deploy.md):
-# - App (development) calls it for every commit on main that reached dev, in the environment scripts/release-check.mjs
-#   picks: `production` (no approval) or `production-approval` (waits for a required reviewer).
+# - App (development) calls it for every commit on main that reached dev and production lacks, in the
+#   `production-approval` environment: it waits for a required reviewer, so production gets nothing unapproved.
 # - By hand (workflow_dispatch): a release of main's latest commit, a redeploy or a rollback. The ref input also
 #   supports older tags: a ref with void.config.ts is deployed by Void (scripts/deploy.mjs), one from before it by
 #   Wrangler with wrangler.jsonc's `env.production`, and a pre-migration one with its vinext build and secret names.

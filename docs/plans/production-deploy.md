@@ -1,6 +1,8 @@
 > **2026年10月: `paibot.dev`への移行は取りやめ、サイトは`paibot.app`のまま、サブドメインなしの1サイトにした。** 経緯は`docs/plans/domain.md`。
 
 > **2026年12月: マージで本番まで自動で出すようにした。** マイグレーションだけ承認待ちにする。下の「自動リリース(2026年12月)」を参照。手で動かす方法(新規リリース・ロールバック)はそのまま残っている。
+>
+> **2026年12月(後半): ブランチごとのプレビューを入れ、本番は毎回承認してから出すようにした。** マージで出るのはdevだけ。下の「承認してから本番(2026年12月)」を参照。
 
 # 本番デプロイの設計(2026年9月実装)
 
@@ -238,6 +240,31 @@ main にマージ
 - **順番**: mainの実行は全体では並ばない(承認待ちが後のdevデプロイを止めないように)。deploy-devはジョブごとの並び(`app-dev-deploy`)で、mainの最新コミットでなければ出さない。本番もジョブごとの並び(`app-production-deploy`)で、途中で取り消さない。待っている古いリリースは新しいものに置き換わる。承認待ちのリリースは、承認か却下まで後のリリースを止める。
 - **手で出す**: Actions→`App (production)`→`Run workflow`は今まで通り使える。`ref`なしはmainの最新を出す(そのコミットのdeploy-devが通っていること。実行全体の成否は見ない)。`ref`ありはロールバック。承認を却下した変更を後で出すときもこれを使う。
 - **GitHub側の設定**: 環境 `production-approval` を作り、承認者を設定する。デプロイできるブランチは `production` と同じく `main` だけにする。
+
+## 承認してから本番(2026年12月)
+
+「自動リリース」をやめ、マージで出るのは dev だけにした。本番は dev を通ったのと同じコミットを、`production-approval` の承認のあとに出す。あわせて、PRごとにプレビューを出せるようにした(DBが関わる変更を dev で触りたい、ただし Worker を増やしたくない、という話から)。
+
+```text
+PR(このリポジトリのブランチ、ドラフト以外)
+  → App (development) の preview ジョブ: dev 向けにビルド → wrangler preview で paibot-app-dev の下にプレビューを出す
+       URL: <ブランチ名>-paibot-app-dev.proud-leaf-50e3.workers.dev(PRにコメントで貼る)
+  → PRを閉じる(マージ含む) → App preview cleanup がプレビューを消す
+
+main にマージ
+  → App (development): static / e2e / sympy → deploy-dev(dev に出して確認)
+  → release-check: 本番の版との差を見て、承認ページに理由を出す(マイグレーション、hold-release)
+  → production-approval で承認 → App (production): ビルド → 本番マイグレーション → デプロイ → smoke → タグ
+```
+
+- **プレビューは dev の Worker にぶら下がる**: `wrangler preview`(Worker Previews、オープンベータ)。Worker は増えない。1つの Worker に500個まで(有料プラン)。同じブランチへの push は同じプレビューを上書きする。
+- **プレビューが使うもの**: dev のDB(`paibot-app-dev-apac`)、Workers AI、dev と別のレート制限の名前空間(1008/1010/1012)、Clerk のテスト用キー。本番の Worker・DB には触らない(`scripts/lib/branch-preview.mjs` が本番のDBやWorkerを渡されたら止まる)。`SITE_INDEXABLE` は `false` なので noindex。
+- **プレビューはマイグレーションしない**: DB は dev と共有なので、スキーマ変更は main にマージして dev で試す。それまでは、プレビューは今の dev のスキーマで動く。
+- **アクセス**: `infra/access.tf` の dev 用 Access アプリは Worker を宛先にしているので、プレビューのURLも同じく Access の内側。dev の Worker で `preview_urls` を有効にした(`void.config.ts`)。本番と `preview` ターゲットは無効のまま。
+- **ドラフトPRには出さない**: レディにすると出る。フォーク元のPRにも出さない(秘密情報を渡さない)。
+- **本番は毎回承認**: `scripts/lib/release-gate.mjs` は、本番がすでにそのコミット以降なら何もしない、それ以外は必ず承認待ち。承認ページには、マイグレーションを含むか、`hold-release` のPRを含むかを出す。承認待ちの並びと、新しいものが古いものを置き換える動きは上の「自動リリース」と同じ。
+- **同じビルドについて**: Void はターゲットごとにビルドするので、本番は dev と同じコミットを本番向けに作り直す(バイト単位で同じではない)。
+- **GitHub側の設定**: 環境 `production-approval` に承認者を設定し、デプロイできるブランチは `main` だけ。承認者がいないと release-check が失敗して止まる(今まで通り)。秘密情報は今あるもの(`CLOUDFLARE_API_TOKEN`、`CLERK_PUBLISHABLE_KEY`、`CLERK_SECRET_KEY`、変数 `CLOUDFLARE_ACCOUNT_ID`)を使い、新しいものはない。
 
 ## 本番デプロイが止まった件(2026-12-07)
 
