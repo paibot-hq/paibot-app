@@ -29,7 +29,8 @@ for (const [target, name, host, indexable, database, routes, rateLimits] of [
   assert.equal(config.vars.SITE_INDEXABLE, indexable);
   assert.deepEqual(config.d1_databases.map(d => [d.binding, d.database_name]), [['DB', database]]);
   assert.equal(config.workers_dev, routes.length === 0);
-  assert.equal(config.preview_urls, false);
+  // Branch previews are served under the dev Worker only (scripts/branch-preview.mjs), never under production's.
+  assert.equal(config.preview_urls, target === 'dev');
   assert.equal(config.version_metadata.binding, 'CF_VERSION_METADATA');
   assert.deepEqual(config.ratelimits.map(limit => limit.namespace_id), rateLimits);
   // Workers AI only in a deploy's build (PAIBOT_APP_WORKERS_AI=1, void.config.ts), never in one for local checks.

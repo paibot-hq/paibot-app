@@ -6,6 +6,8 @@ import { defineConfig } from 'void/config';
 // - production: paibot-app on paibot.app.
 // - preview: paibot-app-void on workers.dev, for trying Void's deploy without touching either of the others.
 //   It uses dev's database; deploy it with --skip-migrations so only dev's own deploy changes that schema.
+//   Not the same as the branch previews of pull requests, which are Worker Previews under paibot-app-dev
+//   (scripts/branch-preview.mjs).
 // Resource IDs are always given, never left for Void to create: Terraform (infra/d1.tf) owns the databases.
 // Names, routes and vars are explicit in each target; nothing is inherited.
 type Target = 'dev' | 'production' | 'preview';
@@ -14,6 +16,7 @@ interface CloudflareTarget {
   name: string;
   routes: { pattern: string; custom_domain: boolean }[];
   workers_dev: boolean;
+  preview_urls: boolean;
   vars: Record<string, string>;
   ratelimits: { name: string; namespace_id: string; simple: { limit: number; period: number } }[];
   d1_databases: D1[];
@@ -59,6 +62,9 @@ const targets: Record<Target, CloudflareTarget> = {
     name: 'paibot-app-dev',
     routes: [{ pattern: 'dev.paibot.app', custom_domain: true }],
     workers_dev: false,
+    // The branch previews (scripts/branch-preview.mjs) are served on workers.dev, as
+    // <branch>-paibot-app-dev.proud-leaf-50e3.workers.dev, behind the dev Worker's Cloudflare Access (infra/access.tf).
+    preview_urls: true,
     vars: vars('https://dev.paibot.app', false),
     ratelimits: rateLimits(1001),
     d1_databases: [DEV_DB],
@@ -67,6 +73,7 @@ const targets: Record<Target, CloudflareTarget> = {
     name: 'paibot-app',
     routes: [{ pattern: 'paibot.app', custom_domain: true }],
     workers_dev: false,
+    preview_urls: false,
     vars: vars('https://paibot.app', true),
     ratelimits: rateLimits(1002),
     d1_databases: [PROD_DB],
@@ -75,6 +82,7 @@ const targets: Record<Target, CloudflareTarget> = {
     name: 'paibot-app-void',
     routes: [],
     workers_dev: true,
+    preview_urls: false,
     vars: vars(process.env.PAIBOT_APP_SITE_URL ?? 'https://paibot-app-void.proud-leaf-50e3.workers.dev', false),
     ratelimits: rateLimits(1007),
     d1_databases: [DEV_DB],
@@ -92,7 +100,6 @@ export default defineConfig({
   cloudflare: {
     account_id: ACCOUNT_ID,
     ...cloudflare,
-    preview_urls: false,
     observability: { enabled: true },
     version_metadata: { binding: 'CF_VERSION_METADATA' },
     // Workers AI, for the government FAQ search (src/routes/api.govfaq.embed.ts): it turns a question into numbers (an
