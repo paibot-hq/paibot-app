@@ -42,6 +42,10 @@ export function pathLocales(path: string): readonly Locale[] {
 }
 // The AI and data science book's explanations and problems are in Japanese only (src/tools/ai-ds/catalog.ts).
 const aiDsLocales: readonly Locale[] = ["ja"];
+// Whether a page shared by several books (src/components/practice) is a public page in this locale, and so takes PublicHead.
+export function isPublicPage(locale: string, path: string) {
+  return publicPaths.includes(path) && (pathLocales(path) as readonly string[]).includes(locale);
+}
 
 // x-default is the locale-less URL (e.g. https://paibot.app/), which
 // routes/redirect.ts sends to the visitor's language - what Google recommends

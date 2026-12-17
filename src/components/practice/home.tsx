@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 import ToolLayout from '../tool-layout';
+import PublicHead from '../public-head';
+import { isPublicPage } from '../../lib/seo';
 import { Link } from '../../i18n/navigation';
 import { useBookT } from './use-book-t';
 import type { PracticeBook } from '../../lib/practice';
@@ -13,10 +15,11 @@ import styles from './practice.module.css';
 // shows one exam's items only (links, so it works before the page's script has loaded). Items with published problems are
 // highlighted. As on math's list, the set last opened is offered at the top ("Continue", header.tsx), the units are folded at first
 // (the ones opened are remembered in this browser; with an exam chosen, all are open), and the items and units whose playable sets
-// are all finished in this browser are green (lib/practice-progress.ts). A book not yet in the app catalog is noindex, so there is no PublicHead.
+// are all finished in this browser are green (lib/practice-progress.ts). A book in the app catalog gets PublicHead in the locales it is indexed in; elsewhere it is noindex, with a bare title.
 export default function PracticeHome({ book, exam, playable }: { book: PracticeBook; exam: string | null; playable: string[] }) {
   const tb = useBookT(book);
   const tp = useTranslations('App.practice');
+  const locale = useLocale();
   const done = usePracticeDone(book.messages);
   const openedKey = `practice-list-open:v1:${book.messages}`;
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
@@ -35,7 +38,9 @@ export default function PracticeHome({ book, exam, playable }: { book: PracticeB
     ...book.exams.map(key => ({ key, label: tb(`exams.${key}`), href: `${book.base}?exam=${key}` })),
   ];
   return <>
-    <title>{`${tb('title')} | PAIBOT.app`}</title>
+    {isPublicPage(locale, book.base)
+      ? <PublicHead locale={locale} path={book.base} title={`${tb('title')} | PAIBOT.app`} description={tb('description')} />
+      : <title>{`${tb('title')} | PAIBOT.app`}</title>}
     <ToolLayout title={tb('title')} compact>
       <PracticeHeader book={book} mode="practice" />
       <p className={styles.description}>{tb('description')}</p>
