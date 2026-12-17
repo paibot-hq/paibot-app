@@ -122,6 +122,16 @@ export const toolViews = sqliteTable("tool_views", {
   views: integer("views").notNull().default(0),
 }, table => [primaryKey({ columns: [table.slug, table.day] }), index("tool_views_day_idx").on(table.day)]);
 
+// Where visits come from: entrances from outside the site per day (Japan's date), page and source (google, x, direct,
+// another site's host...), from the same beacon (src/lib/site-entrances.ts). Only a page, a source and a number;
+// nothing about who came.
+export const siteEntrances = sqliteTable("site_entrances", {
+  day: text("day").notNull(),
+  page: text("page").notNull(),
+  source: text("source").notNull(),
+  views: integer("views").notNull().default(0),
+}, table => [primaryKey({ columns: [table.day, table.page, table.source] })]);
+
 // How many times each practice set was finished with each score, per day (Japan's date), whether or not the player was
 // signed in (src/lib/math-attempts.server.ts): the sets' difficulty and how far people get. Only a set, a score and a
 // number; nothing about who played.
