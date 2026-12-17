@@ -1,6 +1,8 @@
 import { useLocale, useTranslations } from 'use-intl';
 import type { ReactNode } from 'react';
 import ToolLayout from '../tool-layout';
+import PublicHead from '../public-head';
+import { isPublicPage } from '../../lib/seo';
 import { Link } from '../../i18n/navigation';
 import { useBookT } from './use-book-t';
 import type { PracticeBook, PracticeLesson } from '../../lib/practice';
@@ -28,12 +30,15 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, neig
   const tl = useTranslations('App.practice.lesson');
   const locale = useLocale();
   const title = t(`units.${unit}.items.${item}.title`);
+  const path = `${book.base}/${unit}/${item}`;
   // Sets finished in this browser are green, as on math's item page; "Start practice" opens the first ready one not yet finished.
   const done = usePracticeDone(book.messages);
   const isDone = (id: string) => done.includes(`${unit}/${item}/${id}`);
   const start = sets.find(set => set.ready && !isDone(set.id)) ?? sets.find(set => set.ready);
   return <>
-    <title>{`${title} | ${t('title')} | PAIBOT.app`}</title>
+    {isPublicPage(locale, path)
+      ? <PublicHead locale={locale} path={path} title={`${title} | ${t('title')} | PAIBOT.app`} description={t(`units.${unit}.items.${item}.topics`)} />
+      : <title>{`${title} | ${t('title')} | PAIBOT.app`}</title>}
     <ToolLayout title={title} aboveTitle={<PracticeBreadcrumb book={book} crumbs={[{ label: title }]} />}>
       <p className={page.unit}><Link href={`${book.base}#unit-${unit}`}>{t(`units.${unit}.title`)}</Link></p>
       <p className={styles.metaTags}><ExamTags book={book} exams={exams} /></p>

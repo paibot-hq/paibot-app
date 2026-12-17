@@ -38,8 +38,8 @@ test('the about page sections have the same shape in every locale', () => {
   }
 });
 
-test('every published public tool (except math, which has item lessons) has a multi-section guide and FAQ in all three languages', () => {
-  const publicTools = APP_CATALOG.filter(app => app.status === 'published' && app.href && !app.private && app.slug !== 'math');
+test('every published public tool (except the math and AI books, which have item lessons) has a multi-section guide and FAQ in all three languages', () => {
+  const publicTools = APP_CATALOG.filter(app => app.status === 'published' && app.href && !app.private && app.slug !== 'math' && app.slug !== 'ai-ds');
   assert.ok(publicTools.length >= 70);
   for (const app of publicTools) {
     for (const locale of locales) {

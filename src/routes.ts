@@ -37,9 +37,7 @@ export default [
     route('math/:unit', 'routes/math-unit.tsx'),
     route('math/:unit/:item', 'routes/math-item.tsx'),
     route('math/:unit/:item/:set', 'routes/math-quiz.tsx'),
-    // AI and data science practice is not in the app catalog yet (src/tools/ai-ds/catalog.ts), so its top page is routed here too;
-    // drop that line when it is registered in src/lib/app-catalog.ts.
-    route('ai-ds', 'tools/ai-ds/route.tsx'),
+    // AI and data science practice (src/tools/ai-ds/catalog.ts): its top page is the catalog entry's route; its other pages are here.
     route('ai-ds/test', 'tools/ai-ds/tests.tsx'),
     route('ai-ds/test/:test', 'tools/ai-ds/test.tsx'),
     route('ai-ds/:unit/:item', 'tools/ai-ds/item.tsx'),

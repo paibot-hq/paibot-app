@@ -5,7 +5,7 @@
 // scripts/verify_ds.py, `knowledge` ones only by the blind review (docs/plans/ai-ds-practice.md §4).
 // Display order and stable IDs only; names live under App.aiDs in messages/*.json, problems in ./data/<unit>.json.
 
-import { findPracticeItem, unpublishedPath, type PracticeBook, type PracticeItem, type PracticeUnit } from '../../lib/practice.ts';
+import { findPracticeItem, type PracticeBook, type PracticeItem, type PracticeUnit } from '../../lib/practice.ts';
 
 export type AiDsExam = 'ds' | 'g' | 'e';
 export type AiDsCheck = 'calc' | 'knowledge' | 'sql';
@@ -144,6 +144,7 @@ export const findAiDsItem = (unit: string | undefined, item: string | undefined)
 // What the shared pages (components/practice/) need of this book.
 export const AI_DS_BOOK: PracticeBook<AiDsExam> = { base: '/ai-ds', messages: 'aiDs', exams: AI_DS_EXAMS, catalog: AI_DS_CATALOG, tests: true };
 
-// Not yet in the app catalog, the top page or the sitemap: every /ai-ds page is kept out of search results (the HTML robots tag in
-// root.tsx and the Worker's X-Robots-Tag, .data requests included) until it is registered in src/lib/app-catalog.ts.
-export const isUnpublishedAiDsPath = unpublishedPath('ai-ds');
+// The book is in the app catalog, and its Japanese pages are in search results and the sitemap (src/lib/seo.ts). Its explanations
+// and problems are written in Japanese only, so the English and Chinese pages, which show them under a translated frame, are kept
+// out of search results (the HTML robots tag in root.tsx and the Worker's X-Robots-Tag, .data requests included).
+export const isUnpublishedAiDsPath = (pathname: string) => /^\/(?:en|zh)\/ai-ds(?:\.data|\/|$)/.test(pathname);

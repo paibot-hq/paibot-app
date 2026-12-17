@@ -81,8 +81,10 @@ By hand: `node scripts/govfaq-build.mjs [--if-changed]`, then `CLOUDFLARE_ACCOUN
 
 `/ai-ds` ("AI・データサイエンス問題集", `src/tools/ai-ds/`; plan: `docs/plans/ai-ds-practice.md`): four-choice problems for the
 scopes of three Japanese exams (DS検定 リテラシーレベル, G検定, E資格), one catalog for all three (`catalog.ts`: unit → item →
-set, each item tagged with its exams and how its problems are checked). Not in the app catalog yet: routed explicitly in
-`src/routes.ts` and kept out of search results (`isUnpublishedAiDsPath`, in `root.tsx` and `response-headers.server.ts`). Problems are in
+set, each item tagged with its exams and how its problems are checked). In the app catalog (its top page is the catalog's
+route; tests, items and sets are routed in `src/routes.ts`); the Japanese top page and item pages are in the sitemap and search
+results (`pathLocales` in `src/lib/seo.ts`), the English and Chinese ones are served but noindex (`isUnpublishedAiDsPath`, in
+`root.tsx` and `response-headers.server.ts`), since the text is Japanese. Problems are in
 Japanese, bundled with the page from `src/tools/ai-ds/data/<unit>.json` (no database), and served only when `published`.
 `npm run ai-ds:generate -- <unit|unit/item> ...` has Claude write a set; `scripts/verify_ds.py` (in `test:sympy`) recomputes every
 calculation's answer from its `check` (an expression over a fixed list of functions) and checks each choice shows its value; Codex
