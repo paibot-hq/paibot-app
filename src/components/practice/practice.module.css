@@ -1,10 +1,19 @@
 .description { width: min(100%, 720px); margin: .8rem auto 0; line-height: 1.7; }
 .filter { width: min(100%, 720px); margin: 1rem auto 0; }
-.unit { width: min(100%, 720px); margin: 1.9rem auto 0; }
-/* The unit opens like a chapter: its number in the sequence, the name, one hairline. */
-.unitHead { display: flex; align-items: baseline; gap: .7rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.unit { width: min(100%, 720px); margin: 1.4rem auto 0; }
+/* The unit opens like a chapter, as math's areas (math-unit-table.module.css): its number, the name, a hairline and a chevron; folded at first. */
+.unitHeading { margin: 0; font-size: 1rem; }
+.unitHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; width: 100%; padding: .2rem 0 .55rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.unitHead::after { content: ""; align-self: center; margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+.unitHead[aria-expanded="true"]::after { transform: translateY(.15rem) rotate(-135deg); }
+.unitHead:hover .unitTitle { color: var(--accent); }
+.unitHead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .unitHead::after { transition: none; } }
 .unitIndex { color: color-mix(in srgb, var(--accent) 70%, var(--muted)); font-size: .8rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .1em; }
-.unitTitle { font-size: 1.1rem; margin: 0; }
+.unitTitle { font-size: 1.1rem; font-weight: 700; }
+.unitTitle[data-done]::after { content: " ✓"; color: var(--success); }
+.unitCount { color: var(--muted); font-size: .8rem; font-weight: 400; }
+.unitDone { color: var(--success); font-weight: 600; }
 .meta { text-align: center; color: var(--muted); font-size: .8rem; margin: 0; }
 .metaTags { text-align: center; margin: .4rem 0 0; }
 .topics { width: min(100%, 720px); margin: 1rem auto 0; line-height: 1.7; }
@@ -14,6 +23,9 @@
 .card[data-playable] { box-shadow: inset 2.5px 0 0 color-mix(in srgb, var(--accent) 75%, transparent); }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-1px); box-shadow: 0 10px 24px -18px var(--shadow); }
 .card[data-playable]:hover { box-shadow: inset 2.5px 0 0 color-mix(in srgb, var(--accent) 75%, transparent), 0 10px 24px -18px var(--shadow); }
+/* An item whose practice is all finished in this browser is green, as on math's list. */
+.card[data-done], .card[data-done]:hover { border-color: color-mix(in srgb, var(--success) 60%, var(--line)); background: color-mix(in srgb, var(--success) 10%, var(--surface)); box-shadow: inset 2.5px 0 0 var(--success); }
+.doneBadge { padding: .1rem .55rem; border-radius: 999px; background: color-mix(in srgb, var(--success) 20%, transparent); color: var(--success); font-size: .72rem; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cardTitle { font-size: 1rem; font-weight: 600; display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
@@ -36,10 +48,3 @@ p.question { margin: 0; font-size: 1.05rem; line-height: 1.8; overflow-wrap: any
 .feedback { text-align: left; }
 /* Formulas inside sentences: close to the text's size (KaTeX draws them at 1.21em by default). */
 p.question :global(.katex), .choice :global(.katex), .feedback :global(.katex) { font-size: 1.05em; }
-/* A worked example of a lesson: the situation, the steps of thought, the answer (in the card of math's item page). */
-.examplePrompt { margin: .3rem 0 0; line-height: 1.8; }
-.exampleHeading { margin: .6rem 0 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
-.exampleSteps { margin: .2rem 0 0; padding-left: 1.4rem; line-height: 1.8; }
-.exampleSteps li { margin-top: .2rem; }
-.exampleAnswer { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); line-height: 1.8; font-weight: 600; }
-.examplePrompt :global(.katex), .exampleSteps :global(.katex), .exampleAnswer :global(.katex) { font-size: 1.05em; }

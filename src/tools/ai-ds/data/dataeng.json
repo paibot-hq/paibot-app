@@ -1,1 +1,544 @@
-{ "problems": [] }
+{
+  "problems": [
+    {
+      "id": "dataeng-001",
+      "item": "sql-basics",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表に対して「SELECT name FROM employees WHERE age >= 30 ORDER BY age DESC;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 employees：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{田中} & \\text{営業} & 28 \\\\ \\hline 2 & \\text{佐藤} & \\text{開発} & 35 \\\\ \\hline 3 & \\text{鈴木} & \\text{営業} & 30 \\\\ \\hline 4 & \\text{高橋} & \\text{総務} & 42 \\\\ \\hline 5 & \\text{伊藤} & \\text{開発} & 25 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "鈴木、佐藤、高橋の3行（この順）",
+        "高橋、佐藤の2行（この順）",
+        "高橋、佐藤、鈴木の3行（この順）",
+        "高橋、佐藤、鈴木、田中、伊藤の5行（この順）"
+      ],
+      "answerIndex": 2,
+      "explanation": "WHERE age >= 30 は30歳ちょうどを含むので、佐藤（35）、鈴木（30）、高橋（42）の3行が残ります。ORDER BY age DESC は age の大きい順なので、高橋、佐藤、鈴木の順になります。鈴木、佐藤、高橋は昇順（ASC）と取り違えた結果、高橋と佐藤の2行は >= を > と読んで30歳を落とした結果です。5行すべてが並ぶのは、WHERE の条件を落として並べ替えだけを行った結果です。"
+    },
+    {
+      "id": "dataeng-002",
+      "item": "sql-basics",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表 products から、price が500以上1000以下の商品の name を、price の小さい順に取り出したい。目的に合う SQL を1つ選べ。表 products：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{price} \\\\ \\hline 1 & \\text{ペン} & 120 \\\\ \\hline 2 & \\text{ノート} & 500 \\\\ \\hline 3 & \\text{ファイル} & 800 \\\\ \\hline 4 & \\text{電卓} & 1000 \\\\ \\hline 5 & \\text{かばん} & 2500 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "「SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price;」",
+        "「SELECT name FROM products WHERE price > 500 AND price < 1000 ORDER BY price;」",
+        "「SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price DESC;」",
+        "「SELECT name FROM products WHERE price >= 500 OR price <= 1000 ORDER BY price;」"
+      ],
+      "answerIndex": 0,
+      "explanation": "BETWEEN 500 AND 1000 は両端を含み、500 <= price AND price <= 1000 と同じ意味です。ORDER BY price は省略時の昇順なので、ノート、ファイル、電卓の順に返ります。> と < を使うと両端の500円と1000円が落ち、ファイルだけになります。DESC は大きい順です。OR でつなぐと、どの価格も2つの条件のどちらかを満たすので、5行すべてが返ります。"
+    },
+    {
+      "id": "dataeng-003",
+      "item": "sql-basics",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表に対して「SELECT name FROM employees WHERE dept = '営業' OR dept = '開発' AND age >= 30 ORDER BY id;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 employees：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{田中} & \\text{営業} & 28 \\\\ \\hline 2 & \\text{佐藤} & \\text{開発} & 35 \\\\ \\hline 3 & \\text{鈴木} & \\text{営業} & 30 \\\\ \\hline 4 & \\text{高橋} & \\text{総務} & 42 \\\\ \\hline 5 & \\text{伊藤} & \\text{開発} & 25 \\\\ \\hline 6 & \\text{渡辺} & \\text{営業} & 24 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "佐藤、鈴木の2行（この順）",
+        "田中、鈴木、渡辺の3行（この順）",
+        "田中、佐藤、鈴木、伊藤、渡辺の5行（この順）",
+        "田中、佐藤、鈴木、渡辺の4行（この順）"
+      ],
+      "answerIndex": 3,
+      "explanation": "AND は OR より先に評価されるので、条件は dept = '営業' OR (dept = '開発' AND age >= 30) と読みます。営業の田中・鈴木・渡辺と、30歳以上の開発の佐藤が残り、id 順に田中、佐藤、鈴木、渡辺です。佐藤と鈴木だけになるのは (営業 OR 開発) AND age >= 30 と読んだ場合です。年齢の条件を無視すると伊藤も入り、開発の条件を落とすと営業の3人だけになります。意図をはっきりさせるには括弧を付けます。"
+    },
+    {
+      "id": "dataeng-004",
+      "item": "sql-basics",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表に対して「SELECT name FROM results ORDER BY team, score DESC;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 results：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{team} & \\text{score} \\\\ \\hline 1 & \\text{青木} & 1 & 72 \\\\ \\hline 2 & \\text{石井} & 2 & 85 \\\\ \\hline 3 & \\text{上田} & 1 & 90 \\\\ \\hline 4 & \\text{遠藤} & 2 & 64 \\\\ \\hline 5 & \\text{小野} & 1 & 81 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "上田、石井、小野、青木、遠藤の5行（この順）",
+        "上田、小野、青木、石井、遠藤の5行（この順）",
+        "石井、遠藤、上田、小野、青木の5行（この順）",
+        "青木、小野、上田、遠藤、石井の5行（この順）"
+      ],
+      "answerIndex": 1,
+      "explanation": "ORDER BY に複数の列を書くと、まず1つ目の列で並べ、値が同じ行どうしを2つ目の列で並べます。DESC はその直前の score だけに付き、team は省略時の昇順です。team 1 の上田（90）、小野（81）、青木（72）、続いて team 2 の石井（85）、遠藤（64）となります。score だけで並べると上田、石井、…となり、DESC を team にも付けると team 2 が先になります。"
+    },
+    {
+      "id": "dataeng-005",
+      "item": "sql-basics",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表で、city の NULL は住所が登録されていないことを表す。この表に対して「SELECT name FROM members WHERE city <> '東京' ORDER BY id;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 members：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{city} \\\\ \\hline 1 & \\text{青木} & \\text{東京} \\\\ \\hline 2 & \\text{石井} & \\text{NULL} \\\\ \\hline 3 & \\text{上田} & \\text{大阪} \\\\ \\hline 4 & \\text{遠藤} & \\text{NULL} \\\\ \\hline 5 & \\text{小野} & \\text{東京} \\\\ \\hline 6 & \\text{加藤} & \\text{名古屋} \\\\ \\hline \\end{array}$",
+      "choices": [
+        "石井、上田、遠藤、加藤の4行（この順）",
+        "エラーになる",
+        "上田、加藤の2行（この順）",
+        "青木、小野の2行（この順）"
+      ],
+      "answerIndex": 2,
+      "explanation": "NULL との比較 city <> '東京' は真でも偽でもない UNKNOWN になり、WHERE は条件が TRUE の行だけを残します。そのため住所が NULL の石井と遠藤は返らず、上田と加藤の2行になります。NULL の行も含めたいときは OR city IS NULL を加えます。NULL との比較はエラーにはなりません。青木と小野は city = '東京' の行です。"
+    },
+    {
+      "id": "dataeng-006",
+      "item": "sql-aggregation",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表に対して「SELECT store, SUM(amount) FROM sales GROUP BY store ORDER BY store;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 sales：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{store} & \\text{amount} \\\\ \\hline 1 & \\text{A} & 300 \\\\ \\hline 2 & \\text{B} & 500 \\\\ \\hline 3 & \\text{A} & 200 \\\\ \\hline 4 & \\text{C} & 400 \\\\ \\hline 5 & \\text{B} & 100 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（A, 2）、（B, 2）、（C, 1）の3行（この順）",
+        "（A, 500）、（B, 600）、（C, 400）の3行（この順）",
+        "（A, 250）、（B, 300）、（C, 400）の3行（この順）",
+        "（A, 1500）、（B, 1500）、（C, 1500）の3行（この順）"
+      ],
+      "answerIndex": 1,
+      "explanation": "GROUP BY store で店ごとに行をまとめ、SUM(amount) で各店の amount を合計します。A は 300 + 200 = 500、B は 500 + 100 = 600、C は400です。(A, 2) などは行数を数える COUNT、(A, 250) などは平均の AVG、(A, 1500) などは、店ごとに分けずに表全体の合計 1500 を各店に付けた誤りです。"
+    },
+    {
+      "id": "dataeng-007",
+      "item": "sql-aggregation",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表で、rating の NULL は無回答を表す。この表に対して「SELECT COUNT(*), COUNT(rating), COUNT(DISTINCT rating) FROM survey;」を実行する。結果として正しいものを1つ選べ。表 survey：$\\begin{array}{|c|c|}\\hline \\text{id} & \\text{rating} \\\\ \\hline 1 & 4 \\\\ \\hline 2 & \\text{NULL} \\\\ \\hline 3 & 5 \\\\ \\hline 4 & 4 \\\\ \\hline 5 & \\text{NULL} \\\\ \\hline 6 & 3 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（6, 6, 3）の1行",
+        "（4, 4, 3）の1行",
+        "（6, 4, 4）の1行",
+        "（6, 4, 3）の1行"
+      ],
+      "answerIndex": 3,
+      "explanation": "COUNT(*) は NULL を含む行の数を数えるので6です。COUNT(rating) は rating が NULL でない行だけを数えるので4です。COUNT(DISTINCT rating) は NULL を除いた異なる値 3, 4, 5 の個数なので3です。(6, 6, 3) は COUNT(列) も NULL を数えると考えた誤り、(4, 4, 3) は COUNT(*) も NULL の行を除くと考えた誤り、(6, 4, 4) は NULL も1種類の値として数えた誤りです。"
+    },
+    {
+      "id": "dataeng-008",
+      "item": "sql-aggregation",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表 orders から、注文が2件以上ある顧客（cid）について、cid と合計金額を cid の小さい順に求めたい。目的に合う SQL を1つ選べ。表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{cid} & \\text{amount} \\\\ \\hline 1 & 101 & 1200 \\\\ \\hline 2 & 102 & 800 \\\\ \\hline 3 & 101 & 500 \\\\ \\hline 4 & 103 & 300 \\\\ \\hline 5 & 102 & 700 \\\\ \\hline 6 & 101 & 400 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "「SELECT cid, SUM(amount) FROM orders WHERE COUNT(*) >= 2 GROUP BY cid ORDER BY cid;」",
+        "「SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;」",
+        "「SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING SUM(amount) >= 2 ORDER BY cid;」",
+        "「SELECT cid, COUNT(*) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;」"
+      ],
+      "answerIndex": 1,
+      "explanation": "グループごとの件数で絞り込むには、GROUP BY の後の HAVING COUNT(*) >= 2 を使います。結果は (101, 2100) と (102, 1500) です。WHERE はグループを作る前に1行ずつ評価されるため、集計関数 COUNT(*) を書くとエラーになります。HAVING SUM(amount) >= 2 は金額で絞るので、どの顧客も残ります。SELECT に COUNT(*) を書くと、合計金額ではなく件数が返ります。"
+    },
+    {
+      "id": "dataeng-009",
+      "item": "sql-aggregation",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表で、stars の NULL は星の評価が付いていないレビューを表す。この表に対して「SELECT item, AVG(stars) FROM reviews GROUP BY item ORDER BY item;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 reviews：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{item} & \\text{stars} \\\\ \\hline 1 & \\text{X} & 4 \\\\ \\hline 2 & \\text{X} & \\text{NULL} \\\\ \\hline 3 & \\text{Y} & 3 \\\\ \\hline 4 & \\text{X} & 2 \\\\ \\hline 5 & \\text{Y} & \\text{NULL} \\\\ \\hline 6 & \\text{Y} & 5 \\\\ \\hline 7 & \\text{X} & \\text{NULL} \\\\ \\hline 8 & \\text{Y} & 4 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（X, 1.5）、（Y, 3）の2行（この順）",
+        "（X, 6）、（Y, 12）の2行（この順）",
+        "（X, 3）、（Y, 4）の2行（この順）",
+        "（X, 2）、（Y, 3）の2行（この順）"
+      ],
+      "answerIndex": 2,
+      "explanation": "AVG は NULL の行を除いて、NULL でない値の合計を NULL でない値の個数で割ります。X は (4 + 2) / 2 = 3、Y は (3 + 5 + 4) / 3 = 4 です。(X, 1.5), (Y, 3) は NULL を0とみなして行数4で割った誤りで、X は 6 / 4、Y は 12 / 4 になります。(X, 6), (Y, 12) は合計の SUM、(X, 2), (Y, 3) は NULL でない値の個数を数える COUNT(stars) の結果です。"
+    },
+    {
+      "id": "dataeng-010",
+      "item": "sql-aggregation",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表に対して「SELECT room, COUNT(*) FROM students WHERE score >= 60 GROUP BY room HAVING COUNT(*) >= 2 ORDER BY room;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 students：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{room} & \\text{score} \\\\ \\hline 1 & \\text{A} & 80 \\\\ \\hline 2 & \\text{B} & 70 \\\\ \\hline 3 & \\text{C} & 90 \\\\ \\hline 4 & \\text{A} & 55 \\\\ \\hline 5 & \\text{C} & 62 \\\\ \\hline 6 & \\text{B} & 50 \\\\ \\hline 7 & \\text{A} & 65 \\\\ \\hline 8 & \\text{C} & 58 \\\\ \\hline 9 & \\text{B} & 40 \\\\ \\hline 10 & \\text{C} & 45 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（A, 2）、（C, 2）の2行（この順）",
+        "（A, 2）、（B, 1）、（C, 2）の3行（この順）",
+        "（A, 3）、（B, 3）、（C, 4）の3行（この順）",
+        "（B, 2）、（C, 2）の2行（この順）"
+      ],
+      "answerIndex": 0,
+      "explanation": "処理は WHERE、GROUP BY、HAVING の順です。まず score >= 60 の行だけを残すと、A は80と65の2行、B は70の1行、C は90と62の2行です。次に HAVING COUNT(*) >= 2 で1行しかない B を除き、(A, 2), (C, 2) になります。B を残した結果は HAVING を無視した誤り、(A, 3) などは WHERE を無視して全行を数えた誤りです。(B, 2), (C, 2) は60点未満の行を数えた誤りです。"
+    },
+    {
+      "id": "dataeng-011",
+      "item": "sql-joins",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の2つの表に対して「SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON c.cid = o.cid;」を実行する。結果の行数として正しいものを1つ選べ。表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 101 & 1 & 500 \\\\ \\hline 102 & 3 & 800 \\\\ \\hline 103 & 1 & 300 \\\\ \\hline 104 & 4 & 200 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "4行",
+        "3行",
+        "12行",
+        "5行"
+      ],
+      "answerIndex": 1,
+      "explanation": "INNER JOIN は、ON の条件 c.cid = o.cid を満たす組だけを返します。青木（cid 1）は注文101と103の2行、上田（cid 3）は注文102の1行と結びつき、合計3行です。注文のない石井と、customers にない cid 4 の注文104は返りません。4行は石井も残す LEFT JOIN、5行はさらに注文104も残す FULL OUTER JOIN、12行は条件なしの全組合せ（$3 \\times 4$）の行数です。"
+    },
+    {
+      "id": "dataeng-012",
+      "item": "sql-joins",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の2つの表に対して「SELECT c.name, o.amount FROM customers c LEFT JOIN orders o ON c.cid = o.cid ORDER BY c.cid, o.oid;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{森} \\\\ \\hline 2 & \\text{林} \\\\ \\hline 3 & \\text{原} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 201 & 1 & 400 \\\\ \\hline 202 & 1 & 600 \\\\ \\hline 203 & 3 & 900 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（森, 400）、（森, 600）、（林, NULL）、（原, 900）の4行（この順）",
+        "（森, 400）、（森, 600）、（原, 900）の3行（この順）",
+        "（森, 400）、（森, 600）、（林, 0）、（原, 900）の4行（この順）",
+        "（森, 400）、（林, NULL）、（原, 900）の3行（この順）"
+      ],
+      "answerIndex": 0,
+      "explanation": "LEFT JOIN は左の表 customers の行をすべて残し、右の表に対応する行がなければ右の列を NULL にします。森は注文が2件あるので2行になり、注文のない林は amount が NULL の1行になります。林が消えるのは INNER JOIN の結果です。対応する行がないときに入るのは0ではなく NULL です。また、1人の顧客に対応する注文が複数あれば、その数だけ行が増えます。"
+    },
+    {
+      "id": "dataeng-013",
+      "item": "sql-joins",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の2つの表から、一度も注文していない顧客の name を cid の小さい順に取り出したい。目的に合う SQL を1つ選べ。表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline 4 & \\text{遠藤} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 301 & 1 & 1000 \\\\ \\hline 302 & 3 & 500 \\\\ \\hline 303 & 1 & 700 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "「SELECT c.name FROM customers c INNER JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;」",
+        "「SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NOT NULL ORDER BY c.cid;」",
+        "「SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;」",
+        "「SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid AND o.oid IS NULL ORDER BY c.cid;」"
+      ],
+      "answerIndex": 2,
+      "explanation": "LEFT JOIN で全顧客を残すと、注文のない顧客だけ o.oid が NULL になります。結合の後に WHERE o.oid IS NULL で絞ると、石井と遠藤が返ります。INNER JOIN では注文のない顧客が結合の時点で消えるので、0行です。IS NOT NULL にすると注文のある青木（2行）と上田が返ります。o.oid IS NULL を ON に書くと、結びつく注文がなくなるだけで、LEFT JOIN により4人全員が返ります。"
+    },
+    {
+      "id": "dataeng-014",
+      "item": "sql-joins",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の2つの表に対して「SELECT c.name, COUNT(*) FROM customers c LEFT JOIN orders o ON c.cid = o.cid GROUP BY c.cid, c.name ORDER BY c.cid;」を実行する。結果として正しいものを1つ選べ。結果の行は上から順に書いている。 表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 401 & 1 & 300 \\\\ \\hline 402 & 3 & 900 \\\\ \\hline 403 & 1 & 600 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "（青木, 2）、（石井, 0）、（上田, 1）の3行（この順）",
+        "（青木, 2）、（上田, 1）の2行（この順）",
+        "（青木, 1）、（石井, 1）、（上田, 1）の3行（この順）",
+        "（青木, 2）、（石井, 1）、（上田, 1）の3行（この順）"
+      ],
+      "answerIndex": 3,
+      "explanation": "LEFT JOIN の結果は、青木の2行、石井の1行（注文の列は NULL）、上田の1行です。COUNT(*) は NULL を含む行も数えるので、注文のない石井も1になります。注文の件数として0を得たいときは、NULL を数えない COUNT(o.oid) を使います。石井が消えるのは INNER JOIN の場合です。LEFT JOIN でも、注文が複数ある顧客の行は1行にまとまらず、注文の数だけ残ります。"
+    },
+    {
+      "id": "dataeng-015",
+      "item": "sql-joins",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "売上の表 sales と価格の表 prices がある。prices には、商品 A について価格改定の前（100）と後（120）の2行が、区別する列なしで残っている。この2つの表に対して「SELECT SUM(s.qty * p.price) FROM sales s INNER JOIN prices p ON s.code = p.code;」を実行したときの結果の値を1つ選べ。表 sales：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{code} & \\text{qty} \\\\ \\hline 1 & \\text{A} & 2 \\\\ \\hline 2 & \\text{B} & 1 \\\\ \\hline 3 & \\text{A} & 3 \\\\ \\hline \\end{array}$、表 prices：$\\begin{array}{|c|c|}\\hline \\text{code} & \\text{price} \\\\ \\hline \\text{A} & 100 \\\\ \\hline \\text{A} & 120 \\\\ \\hline \\text{B} & 500 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "1000",
+        "1100",
+        "1600",
+        "1050"
+      ],
+      "answerIndex": 2,
+      "explanation": "prices に code A が2行あるため、A の売上1行はそれぞれ2行と結びつき、結合後の行が増えます。A の行は $2 \\times 100 + 2 \\times 120 + 3 \\times 100 + 3 \\times 120 = 1100$、B は $1 \\times 500 = 500$ で、合計は1600です。1000は改定前の価格だけ、1100は改定後の価格だけを使った値、1050は A の2つの価格の平均110を使った値です。結合する前に、結合キーが右の表で一意かを確かめる必要があります。"
+    },
+    {
+      "id": "dataeng-016",
+      "item": "table-design",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "リレーショナルデータベースの主キー（PRIMARY KEY）の説明として、最も適切なものを1つ選べ。",
+      "choices": [
+        "ほかの表の主キーの値を参照する列で、参照先の表に存在する値だけを入れられるようにする。",
+        "値の重複は許さないが NULL は入れることができ、1つの表にいくつでも設定できる列の制約である。",
+        "表の各行を一意に識別するための列（または列の組）で、値の重複も NULL も許されない。",
+        "検索を速くするために、列の値と行の位置との対応を表とは別に保持しておく仕組みである。"
+      ],
+      "answerIndex": 2,
+      "explanation": "主キーは、表の各行を一意に識別するための列または列の組で、値の重複も NULL も許されず、1つの表に1つだけ定めます。ほかの表の主キーを参照するのは外部キー、重複は禁じるが NULL を許して複数の列に付けられるのは UNIQUE 制約です。検索を速くする仕組みはインデックスで、主キーとは別の概念です（多くのデータベースは主キーに自動でインデックスを作ります）。"
+    },
+    {
+      "id": "dataeng-017",
+      "item": "table-design",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表 clubs は、生徒（id, name）と所属する部活（club）を記録したもので、第1正規形を満たしていない。その理由と直し方として、最も適切なものを1つ選べ。$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{club} \\\\ \\hline 1 & \\text{青木} & \\text{サッカー, 写真} \\\\ \\hline 2 & \\text{石井} & \\text{将棋} \\\\ \\hline 3 & \\text{上田} & \\text{写真, 料理} \\\\ \\hline \\end{array}$",
+      "choices": [
+        "主キーの一部だけで決まる列があるので、その列を主キーの一部と一緒に別の表へ分ける。",
+        "主キー以外の列によって決まる列があるので、その列を別の表へ分ける。",
+        "同じ部活の名前が複数の行に現れるので、部活の名前を数字の部活コードに置き換える。",
+        "1つのセルに複数の値が入っているので、生徒と部活の組を1行ずつ持つ表に分ける。"
+      ],
+      "answerIndex": 3,
+      "explanation": "第1正規形は、すべてのセルが1つの値（それ以上分けない値）だけを持つ状態です。club 列の「サッカー, 写真」のように1つのセルに複数の値があると、「写真部の生徒」を取り出す条件も書きにくくなります。生徒の表 (id, name) と、生徒と部活の組を1行ずつ持つ表 (id, club) に分けます。部分関数従属の解消は第2正規形、推移的関数従属の解消は第3正規形の話です。名前をコードに置き換えても、1つのセルに複数の値がある問題は解消しません。"
+    },
+    {
+      "id": "dataeng-018",
+      "item": "table-design",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表 orderitems の主キーは orderid と code の組である。この表が第2正規形を満たしていない理由として、最も適切なものを1つ選べ。$\\begin{array}{|c|c|c|c|}\\hline \\text{orderid} & \\text{code} & \\text{pname} & \\text{qty} \\\\ \\hline 1 & \\text{P1} & \\text{ペン} & 3 \\\\ \\hline 1 & \\text{P2} & \\text{ノート} & 1 \\\\ \\hline 2 & \\text{P1} & \\text{ペン} & 5 \\\\ \\hline \\end{array}$",
+      "choices": [
+        "pname が、主キーの一部である code だけで決まる（部分関数従属がある）。",
+        "qty が、主キーである orderid と code の組の全体によって決まる（一方だけでは決まらない）。",
+        "orderid の同じ値（注文番号1）が2つの行に現れており、主キーの値が重複している。",
+        "pname が、主キーでない列 qty によって決まる（推移的関数従属がある）。"
+      ],
+      "answerIndex": 0,
+      "explanation": "第2正規形は、第1正規形を満たし、かつ主キー以外の列が主キーの一部だけに依存しない（部分関数従属がない）状態です。pname は注文番号に関係なく code だけで決まるので、部分関数従属があります。商品の表 (code, pname) と注文明細の表 (orderid, code, qty) に分けると第2正規形になります。qty が主キー全体で決まるのは正しい形で、問題ではありません。主キーは orderid と code の組なので、orderid だけが重なっていても主キーの重複ではありません。また pname は qty で決まる関係でもありません。"
+    },
+    {
+      "id": "dataeng-019",
+      "item": "table-design",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の表 employees の主キーは empid で、第2正規形は満たしているが第3正規形は満たしていない。この表で起こる問題と、第3正規形にする直し方の組として、最も適切なものを1つ選べ。$\\begin{array}{|c|c|c|c|}\\hline \\text{empid} & \\text{name} & \\text{deptid} & \\text{deptname} \\\\ \\hline 1 & \\text{青木} & \\text{D1} & \\text{営業部} \\\\ \\hline 2 & \\text{石井} & \\text{D2} & \\text{開発部} \\\\ \\hline 3 & \\text{上田} & \\text{D1} & \\text{営業部} \\\\ \\hline \\end{array}$",
+      "choices": [
+        "1人の社員が2つの部署に属せないので、deptid の列に複数の部署 ID をまとめて入れられるようにする。",
+        "empid だけでは行を区別できないので、主キーを empid と deptid の2列の組に変えて、行を一意に識別できるようにする。",
+        "部署名の変更時に D1 の行をすべて直さないと矛盾するので、部署の表 (deptid, deptname) を分ける。",
+        "deptname は deptid から分かる同じ情報なので、deptname の列を削除するだけでよく、表を分けなくても部署名の情報は失われない。"
+      ],
+      "answerIndex": 2,
+      "explanation": "deptname は主キー empid ではなく、主キーでない列 deptid によって決まります（empid → deptid → deptname の推移的関数従属）。そのため部署名の変更で D1 の行を1つでも直し忘れると矛盾し（更新時異常）、D2 唯一の社員を削除すると開発部の名前も消えます（削除時異常）。部署の表 (deptid, deptname) を分け、社員の表には deptid だけを残すと第3正規形になります。1つの列に複数の値を入れると第1正規形を崩します。empid はすでに行を一意に区別しており、deptname の列を削除すると表の形は第3正規形になりますが、部署名の情報そのものが失われます。"
+    },
+    {
+      "id": "dataeng-020",
+      "item": "table-design",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "「CREATE TABLE members (id INTEGER PRIMARY KEY, email VARCHAR(100) NOT NULL UNIQUE, age INTEGER CHECK (age >= 0));」で作った表 members に、行 (1, 'tanaka@example.com', 30) だけが入っている。続けて実行したとき、エラーにならずに行が追加される INSERT 文を1つ選べ。",
+      "choices": [
+        "「INSERT INTO members VALUES (2, 'tanaka@example.com', 25);」",
+        "「INSERT INTO members VALUES (4, 'ito@example.com', NULL);」",
+        "「INSERT INTO members VALUES (3, NULL, 40);」",
+        "「INSERT INTO members VALUES (1, 'mori@example.com', 20);」"
+      ],
+      "answerIndex": 1,
+      "explanation": "CHECK 制約は、条件が偽（FALSE）になる行だけを拒みます。age が NULL のとき age >= 0 は UNKNOWN になるので、id 4 の行は追加されます。NULL を拒みたい列には NOT NULL も付けます。id 2 の行は email が既存の行と重なり UNIQUE 制約に、id 3 の行は email が NULL で NOT NULL 制約に、id 1 の行は主キーの重複で PRIMARY KEY 制約に違反します。"
+    },
+    {
+      "id": "dataeng-021",
+      "item": "platforms",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "アクセスログ、画像、JSON など形式の異なるデータを、使い道を決める前に加工せず元の形式のまま大量に蓄積しておく保存場所を何というか。最も適切なものを1つ選べ。",
+      "choices": [
+        "データウェアハウス（DWH）",
+        "データレイク",
+        "データマート",
+        "受発注などの業務処理（OLTP）用のデータベース"
+      ],
+      "answerIndex": 1,
+      "explanation": "構造化データも非構造化データも、元の形式のまま蓄積しておく場所をデータレイクといいます。データウェアハウスは、分析のために複数のシステムのデータを統合・整形して時系列で蓄積する場所で、あらかじめ決めた形式（スキーマ）に合わせて格納します。データマートは、DWH などから特定の部門や目的に必要な部分を切り出したものです。OLTP 用のデータベースは日々の取引を1件ずつ記録・更新するためのもので、大量のデータの蓄積と分析には向きません。"
+    },
+    {
+      "id": "dataeng-022",
+      "item": "platforms",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "クラウドのサービスモデルのうち、事業者が用意したプログラミング言語や実行環境の上に利用者が自分で作ったアプリケーションを配置して動かし、サーバ・OS・ストレージ・ネットワークなどの基盤は事業者が管理するものを1つ選べ。",
+      "choices": [
+        "IaaS（Infrastructure as a Service）",
+        "SaaS（Software as a Service）",
+        "PaaS（Platform as a Service）",
+        "オンプレミス（自社設備での運用）"
+      ],
+      "answerIndex": 2,
+      "explanation": "NIST SP 800-145（The NIST Definition of Cloud Computing）の定義では、利用者が自分のアプリケーションを事業者の提供する言語・ツールで配置し、その下の基盤を管理しないのが PaaS です。IaaS では利用者が OS やアプリケーションを自分で入れて管理し、事業者はその下の物理的な基盤を管理します。SaaS は事業者が用意したアプリケーションそのものを使う形です。オンプレミスは自社の設備で運用することで、クラウドのサービスモデルではありません。"
+    },
+    {
+      "id": "dataeng-023",
+      "item": "platforms",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "数億行の売上の表から、毎回いくつかの列（日付・地域・金額など）だけを読んで、月別・地域別に集計する分析が中心のシステムがある。列指向（カラムナ）ストレージがこの用途に向く理由として、最も適切なものを1つ選べ。",
+      "choices": [
+        "集計に必要な列だけを読めばよく、同じ列の値が並んで格納されるので圧縮もしやすいから。",
+        "1行分のすべての列が並んで格納されるので、1件の注文の追加や更新を速く行えるから。",
+        "表を細かく正規化して結合の回数を増やすほど、集計の際に読むデータの量が減るから。",
+        "データをすべてメモリに置く仕組みなので、表の大きさに関係なく集計が一定の時間で終わるから。"
+      ],
+      "answerIndex": 0,
+      "explanation": "列指向ストレージは列ごとに値をまとめて格納するので、集計に使ういくつかの列だけを読み出せ、同じ列には似た値が続くため圧縮も効きます。分析（OLAP）向けの DWH の多くがこの方式を採っています。1行の全列をまとめて格納し、1件の追加・更新が得意なのは行指向で、業務処理（OLTP）向きです。結合を増やすと集計の処理はむしろ重くなりやすく、列指向でも読むデータの量は表の大きさに応じて増えるので、集計の時間が一定になるわけではありません。"
+    },
+    {
+      "id": "dataeng-024",
+      "item": "platforms",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "データ連携の方式である ETL と ELT の説明として、最も適切なものを1つ選べ。",
+      "choices": [
+        "ETL と ELT は同じ処理の別名であり、データを変換する場所やタイミングに違いはなく、製品によって呼び方が異なるだけである。",
+        "ELT はデータを変換せずにそのまま DWH に読み込む方式であり、分析の前にデータを整える処理は行わない。",
+        "ETL はリアルタイムでデータを連携する方式で、ELT は夜間などにまとめて連携するバッチの方式である。",
+        "ETL は変換してから DWH に書き込み、ELT は DWH に書き込んでから DWH の中で変換する。"
+      ],
+      "answerIndex": 3,
+      "explanation": "ETL は抽出（Extract）・変換（Transform）・書き込み（Load）の順で、DWH に入れる前に専用のサーバなどで変換します。ELT は抽出したデータをまず DWH やデータレイクに書き込み、変換はその中で SQL などで行うので、DWH の処理能力を変換に使えます。処理能力の高いクラウドの DWH では ELT がよく使われ、元のデータを残しておけるので、後から変換をやり直すこともできます。ELT でも変換は行い、順番が違うだけです。リアルタイムかバッチかは、ETL と ELT の違いではありません。"
+    },
+    {
+      "id": "dataeng-025",
+      "item": "platforms",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "Hadoop MapReduce で、多数の文書に出てくる単語の出現回数を数える。Map 処理は各文書の単語ごとに (単語, 1) の組を出力し、Reduce 処理は単語ごとに値を合計する。Map と Reduce の間に行われるシャッフルの役割として、最も適切なものを1つ選べ。",
+      "choices": [
+        "各 Map タスクの出力を、ネットワークに送る前にそのノードの中で単語ごとに足し合わせておき、Reduce へ送るデータの量を減らす。",
+        "Map の出力を単語（キー）ごとに振り分け、同じ単語の組がすべて同じ Reduce タスクに届くようにして渡す。",
+        "入力の文書を一定の大きさのブロックに分け、それぞれの複製を作って複数のノードに保存する。",
+        "Reduce が出した集計結果をクラスタのすべてのノードに複製し、どのノードからでも同じ集計結果を読めるようにする。"
+      ],
+      "answerIndex": 1,
+      "explanation": "シャッフルは、Map の出力をキーで振り分けてソートし、同じキーの値がそろって1つの Reduce タスクに届くようにする段階です。これにより Reduce は、たとえば「猫」の (猫, 1) をすべて受け取って合計できます。送る前にノード内で先に足し合わせるのはコンバイナという任意の最適化です。ブロックに分けて複製を保存するのは分散ファイルシステム HDFS の役割で、Reduce の結果は通常 HDFS に書き出され、全ノードに複製するわけではありません。"
+    },
+    {
+      "id": "dataeng-026",
+      "item": "security",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "ある通販サイトが、大量のアクセスを送りつける攻撃を受けてサーバが応答しなくなり、正規の利用者が数時間買い物をできなかった。情報の漏えいや改ざんは起きていない。この出来事で主に損なわれた情報セキュリティの要素を1つ選べ。",
+      "choices": [
+        "機密性",
+        "完全性",
+        "否認防止",
+        "可用性"
+      ],
+      "answerIndex": 3,
+      "explanation": "可用性は、認可された利用者が必要なときに情報やシステムを使える性質で、サービスの停止で損なわれます。機密性は認可されていない者に情報を開示しない性質、完全性は情報が正確で完全である（改ざんされていない）性質で、今回は漏えいも改ざんも起きていません。否認防止は、ある出来事や行為が起きたことと、それを起こした者を後から証明できる性質です。定義は JIS Q 27000（ISO/IEC 27000 に対応する日本産業規格）の用語によります。"
+    },
+    {
+      "id": "dataeng-027",
+      "item": "security",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "A さんが B さんに、公開鍵暗号を使ってファイルを送る。途中で第三者に盗み見られても、B さんだけが内容を読めるようにしたい。A さんはファイルを何で暗号化すればよいか。最も適切なものを1つ選べ。",
+      "choices": [
+        "A さんの秘密鍵",
+        "B さんの公開鍵",
+        "A さんの公開鍵",
+        "B さんの秘密鍵"
+      ],
+      "answerIndex": 1,
+      "explanation": "公開鍵暗号では、公開鍵で暗号化したデータは、対になる秘密鍵でしか復号できません。B さんの公開鍵で暗号化すれば、復号できるのは秘密鍵を持つ B さんだけです。A さんの秘密鍵で処理したデータは、公開されている A さんの公開鍵で誰でも検証・復号できるので、内容を隠す目的には使えません（電子署名の考え方です）。A さんの公開鍵で暗号化すると A さんしか読めず、B さんの秘密鍵は B さん本人しか持っていません。"
+    },
+    {
+      "id": "dataeng-028",
+      "item": "security",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "次の本人確認の組み合わせのうち、多要素認証に当たるものを1つ選べ。",
+      "choices": [
+        "パスワードの入力と、本人が持つ IC カードの読み取り",
+        "パスワードの入力と、あらかじめ登録した秘密の質問への回答",
+        "指紋による認証と、顔による認証",
+        "2つの異なるパスワードを続けて入力すること"
+      ],
+      "answerIndex": 0,
+      "explanation": "認証の要素は、知っているもの（知識：パスワードなど）、持っているもの（所持：IC カードなど）、本人の身体の特徴（生体：指紋など）の3つに分けられます。多要素認証は、異なる種類の要素を組み合わせる方法です。パスワードと IC カードは知識と所持の組み合わせなので多要素認証です。パスワードと秘密の質問、2つのパスワードはどちらも知識だけ、指紋と顔はどちらも生体だけで、認証を2回行っても単一の種類の要素です。"
+    },
+    {
+      "id": "dataeng-029",
+      "item": "security",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "分析チームに本番の顧客データベースを使わせることになった。アクセス制御の考え方に沿った設定として、最も適切なものを1つ選べ。",
+      "choices": [
+        "設定の手間を減らすため、チーム全員で管理者アカウントを1つ共有し、そのパスワードを定期的に変更する。",
+        "分析者は社員で身元が確かなので、すべての表への読み取りと書き込みの権限を付け、必要に応じて使ってもらう。",
+        "分析者ごとに個別のアカウントを発行し、分析に必要な表の読み取り権限だけを付け、アクセスの記録を残す。",
+        "認証を強くすれば十分なので、全員に多要素認証を必須にしたうえで、データベースのすべての権限を与える。"
+      ],
+      "answerIndex": 2,
+      "explanation": "アクセス制御の基本は、業務に必要な最小限の権限だけを与える最小権限の原則です。分析に書き込みは不要なので、必要な表の読み取りだけを許可します。個別のアカウントにすると、誰がいつ何をしたかを記録して追跡できます。共有アカウントでは操作した人を特定できません。認証（本人であることの確認）を強くしても、認可（何をしてよいか）を絞らなければ、誤操作や乗っ取りの被害が大きくなります。"
+    },
+    {
+      "id": "dataeng-030",
+      "item": "security",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-16",
+      "question": "日本の個人情報保護法（個人情報の保護に関する法律）における匿名加工情報と仮名加工情報の説明として、最も適切なものを1つ選べ。",
+      "choices": [
+        "氏名を削除しただけのデータは、ほかの情報と照合すれば本人が分かる場合でも、匿名加工情報として本人の同意なく第三者に提供できる。",
+        "仮名加工情報は、本人を直接識別できないように加工してあるので、本人の同意を得なくても作成した事業者が自由に第三者へ提供できる。",
+        "匿名加工情報を同意なく第三者に提供するときは、含まれる項目と提供方法をあらかじめ公表し、提供先に匿名加工情報だと明示する。",
+        "匿名加工情報の提供を受けた事業者は、データの品質を確かめる目的であれば、元の本人を識別するためにほかの情報と照合してよい。"
+      ],
+      "answerIndex": 2,
+      "explanation": "匿名加工情報は、特定の個人を識別できず元の個人情報に復元できないよう、規則の基準に従って加工したものです（第2条第6項、第43条第1項）。本人の同意なく第三者に提供できますが、含まれる項目と提供方法の公表と、提供先への明示が必要です（第43条第4項、第44条）。氏名を削除しただけで照合により本人が分かるものは匿名加工情報になりません。仮名加工情報は、法令に基づく場合などを除き第三者に提供できません（第41条第6項、第42条第1項）。提供を受けた事業者は、品質の確認などどのような理由があっても、本人を識別するためにほかの情報と照合してはなりません（第45条）。"
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "exponents/powers": {
+    "hook": {
+      "title": "Fold a sheet of paper in half 10 times: how many layers do you get?",
+      "lead": [
+        "Fold a sheet of paper in half and you get 2 layers; fold it again and you get 4 layers. How many layers after 10 folds? Writing out the number you get by multiplying 10 twos as $2\\times2\\times2\\times\\cdots$ every time is a lot of work.",
+        "A number made by multiplying the same number over and over can be written briefly using a power. On this page, we look at how to write and read powers, the sign of a power of a negative number, the difference between $-6^2$ and $(-6)^2$, the order of operations with powers, and the laws of exponents."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Write how many you multiply, small and up to the right",
+        "paragraphs": [
+          "Each fold doubles the number of layers, so 3 folds give $2\\times2\\times2=8$ layers. We write this as $2^3$ and read it as \"2 to the third power.\" The number being multiplied, 2, is called the base, and the number of times it is used, 3, is called the exponent; a product of the same number used several times is called a power of that number.",
+          "10 folds give $2^{10}=1024$ layers. Each extra fold doubles the count, so 20 folds give $2^{20}=1048576$, more than 1 million layers. With powers, even a small increase in the exponent makes a very large number.",
+          "$a^2$ is also called the square (second power), and $a^3$ the cube (third power). That is because a square with side $a$ has area $a\\times a$, and a cube with that side has volume $a\\times a\\times a$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $5^3$?",
+          "choices": null,
+          "answer": "125",
+          "why": "Multiply three 5s: $5\\times5\\times5=125$. It is not $5\\times3=15$."
+        }
+      },
+      {
+        "heading": "The exponent is \"how many you multiply\"",
+        "paragraphs": [
+          "Writing $2^3$ as $2\\times3=6$ is wrong. The exponent is not a number to multiply by; it tells how many copies of the base are multiplied. For powers of 10, as in $10^4=10\\times10\\times10\\times10=10000$, the 1 is followed by as many 0s as the exponent.",
+          "$a^1$ is just $a$, and an exponent of 1 is usually not written. 1 multiplied any number of times is 1, so $1^{100}=1$; 0 multiplied any number of times is 0, so $0^{5}=0$. Swapping the base and the exponent usually gives a different number ($2^3=8$, $3^2=9$).",
+          "If you think of the exponent as a count, you can multiply powers just by counting. In $2^3\\times2^2$, there are 3 twos and 2 twos, 5 twos in all, so it is $2^5=32$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$5^4\\times5^2$ is the product of how many 5s in all? Answer with a number.",
+          "choices": null,
+          "answer": "6",
+          "why": "There are 4 fives and 2 fives, $4+2=6$ fives in all. $5^4\\times5^2=5^6$. It is not $4\\times2=8$ fives."
+        }
+      },
+      {
+        "heading": "For a power of a negative number, the sign depends on whether the exponent is even or odd",
+        "paragraphs": [
+          "When the base is a negative number, write it in parentheses, as in $(-10)^3$. $(-10)^3=(-10)\\times(-10)\\times(-10)=-1000$, and $(-10)^4=10000$.",
+          "The product of two negative numbers is positive, so if you group the factors in pairs like $(-10)\\times(-10)$, every pair is positive. If the exponent is even, all the factors form pairs and the answer is positive; if it is odd, one factor is left over and the answer is negative. The powers of $-1$ go $(-1)^2=1$, $(-1)^3=-1$, $(-1)^4=1$, alternating between 1 and $-1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $(-1)^{9}$?",
+          "choices": [
+            "$1$",
+            "$-9$",
+            "$-1$"
+          ],
+          "answer": "$-1$",
+          "why": "The exponent 9 is odd, so the answer is negative, and its absolute value is 1. $-9$ comes from mistaking it for $(-1)\\times9$."
+        }
+      },
+      {
+        "heading": "Parentheses or no parentheses changes the base",
+        "paragraphs": [
+          "$(-6)^2$ squares the whole $-6$, so it is $(-6)\\times(-6)=36$. On the other hand, in $-6^2$ without parentheses, the base is just 6, so it is $6^2=36$ with − in front: $-36$.",
+          "An exponent applies only to the number immediately to its left (or, if there are parentheses, to everything inside them). Reading $-6^2$ as \"the opposite of $6^2$\" helps you avoid mistakes. For $-(-6)^2$, put − in front of $(-6)^2=36$ to get $-36$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $-7^2$?",
+          "choices": null,
+          "answer": "-49",
+          "why": "The base is just 7, so put − in front of $7^2=49$ to get $-49$. $(-7)^2$ would be 49."
+        }
+      },
+      {
+        "heading": "Calculate powers before multiplication and division",
+        "paragraphs": [
+          "For an expression with powers, calculate in this order: inside the parentheses, powers, multiplication and division, then addition and subtraction. For $2\\times3^2$, first calculate $3^2=9$, then $2\\times9=18$.",
+          "When there is a power of a negative number, also calculate the power first and decide its sign. For $(-10)^2\\div4-3^3$, first find $(-10)^2=100$ and $3^3=27$, then $100\\div4-27=25-27=-2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $3\\times(-1)^{4}-2^3$?",
+          "choices": null,
+          "answer": "-5",
+          "why": "Calculate the powers first. $(-1)^4=1$ and $2^3=8$, so $3\\times1-8=-5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of a power",
+        "fold": null,
+        "paragraphs": [
+          "The \"number of copies multiplied, written small and up to the right\" from earlier is defined precisely as follows. For a natural number $n$, the product of $n$ copies of $a$ is written $a^n$ and read \"$a$ to the $n$th power.\" $a$ is called the base, and $n$ the exponent."
+        ],
+        "formulas": [
+          "a^n=\\underbrace{a\\times a\\times\\cdots\\times a}_{n\\ \\text{factors}}",
+          "a^1=a"
+        ],
+        "after": [
+          "The base may also be a negative number or a fraction. A power of a fraction is written with parentheses, as in $\\left(\\frac{2}{3}\\right)^2=\\frac{2}{3}\\times\\frac{2}{3}=\\frac{4}{9}$. If you write $\\frac{2^2}{3}$, only the numerator is squared, so it is $\\frac{4}{3}$, a different number.",
+          "How the value changes as the exponent grows depends on the base. If the base is greater than 1, it keeps getting larger ($2^{10}=1024$); if the base is between 0 and 1, it keeps getting smaller ($\\left(\\frac{1}{2}\\right)^{3}=\\frac{1}{8}$).",
+          "Common mistake: do not write $2^3$ as $2\\times3=6$. The exponent is the number of copies of the base multiplied, so $2^3=2\\times2\\times2=8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Powers of negative numbers and their signs",
+        "fold": null,
+        "paragraphs": [
+          "The rule \"positive if even, negative if odd\" from earlier is, precisely, the following. Let $a$ be a positive number and $n$ a natural number."
+        ],
+        "formulas": [
+          "(-a)^n=\\begin{cases}a^n & (n\\ \\text{even})\\\\ -a^n & (n\\ \\text{odd})\\end{cases}",
+          "-a^n=-(a^n)"
+        ],
+        "after": [
+          "The base of $-a^n$ is just $a$; the exponent does not apply to the − in front. So $-a^n$, whether $n$ is even or odd, is the opposite of $a^n$, a negative number.",
+          "The same holds when the base is a decimal or a fraction. $(-0.1)^3=-0.001$ is negative because it multiplies 3 negative numbers, and $\\left(-\\frac{1}{3}\\right)^2=\\frac{1}{9}$ is positive because it multiplies 2.",
+          "Common mistake: do not write $-8^2$ as 64. The base is 8, so $-8^2=-64$. When you want to square $-8$, use parentheses and write $(-8)^2=64$.",
+          "Common mistake: do not write $(-10)^3$ as 1000. It multiplies 3 negative numbers (an odd number of them), so $(-10)^3=-1000$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Order of operations with powers",
+        "fold": null,
+        "paragraphs": [
+          "The rule \"powers come before multiplication and division\" from earlier is, precisely, the following order."
+        ],
+        "formulas": [
+          "\\text{inside parentheses}\\ \\to\\ \\text{powers}\\ \\to\\ \\text{multiplication and division}\\ \\to\\ \\text{addition and subtraction}"
+        ],
+        "after": [
+          "Operations with the same priority are done from left to right. When there is a power inside parentheses, calculate the power first within the parentheses ($(1+2^3)\\times2=(1+8)\\times2=18$).",
+          "Common mistake: do not write $2\\times3^2$ as $6^2=36$. The exponent 2 applies only to 3, so first find $3^2=9$, then $2\\times9=18$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Laws of exponents",
+        "fold": null,
+        "paragraphs": [
+          "The idea of \"counting the copies\" from earlier is, precisely, the following laws of exponents. Let $m$ and $n$ be natural numbers."
+        ],
+        "formulas": [
+          "a^m\\times a^n=a^{m+n}",
+          "(a^m)^n=a^{mn}",
+          "(ab)^n=a^nb^n"
+        ],
+        "after": [
+          "You can check each one by counting how many copies are being multiplied. $(a^m)^n$ multiplies $n$ copies of $a^m$, so there are $m\\times n$ copies of $a$. For example, $(2^2)^3=2^6=64$ and $(2\\times5)^3=2^3\\times5^3=8\\times125=1000$.",
+          "For division, when $a\\neq0$ and $m>n$, $a^m\\div a^n=a^{m-n}$ ($2^5\\div2^2=2^3=8$). Think of it as canceling the same number of $a$'s from the numerator and the denominator.",
+          "Common mistake: do not write $a^m\\times a^n$ as $a^{m\\times n}$. $2^3\\times2^2$ has $3+2=5$ twos, so it is $2^5=32$, not $2^6=64$. $2^3\\times5^2$, whose bases are different, cannot be combined with the laws of exponents ($8\\times25=200$).",
+          "Going further: exponents that are 0 or negative, as in $10^0=1$ and $10^{-2}=\\frac{1}{100}$, are defined so that the laws of exponents still hold. They are covered in detail in the lesson \"Scientific notation and significant figures\" and in high school math."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate $(-1)^5\\times6^2$.",
+        "steps": [
+          "Calculate the powers first. The exponent 5 is odd, so $(-1)^5=-1$, and $6^2=36$.",
+          "$(-1)\\times36=-36$."
+        ],
+        "answer": "$-36$"
+      },
+      {
+        "prompt": "Calculate $-\\left(-\\frac{1}{2}\\right)^3\\times16$.",
+        "steps": [
+          "Calculate the power first: $\\left(-\\frac{1}{2}\\right)^3=\\left(-\\frac{1}{2}\\right)\\times\\left(-\\frac{1}{2}\\right)\\times\\left(-\\frac{1}{2}\\right)=-\\frac{1}{8}$ (three negative numbers, so negative).",
+          "The − in front applies to the whole $\\left(-\\frac{1}{2}\\right)^3$, so $-\\left(-\\frac{1}{8}\\right)=\\frac{1}{8}$.",
+          "$\\frac{1}{8}\\times16=2$."
+        ],
+        "answer": "$2$"
+      },
+      {
+        "prompt": "Use the laws of exponents to calculate $3^2\\times3^3$.",
+        "steps": [
+          "The bases are the same, so add the exponents: $3^2\\times3^3=3^{2+3}=3^5$.",
+          "$3^5=3\\times3\\times3\\times3\\times3=243$.",
+          "Check: $3^2=9$ and $3^3=27$, and $9\\times27=243$."
+        ],
+        "answer": "$3^5=243$"
+      }
+    ],
+    "summary": [
+      "The product of $n$ copies of the same number $a$ is written $a^n$; $a$ is called the base and $n$ the exponent. The exponent is not a number to multiply by; it is how many copies are multiplied.",
+      "A power of a negative number is positive if the exponent is even and negative if it is odd. $(-a)^2$ is the square of the whole $-a$, while $-a^2$ is the opposite of $a^2$; whether there are parentheses changes the value.",
+      "Calculate powers before multiplication and division. For powers with the same base, the laws of exponents $a^m\\times a^n=a^{m+n}$ and $(a^m)^n=a^{mn}$ hold."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "exponents/scientific": {
+    "hook": {
+      "title": "The Sun is 150 million km away: how many 0s do you write?",
+      "lead": [
+        "The average distance from the Earth to the Sun is about 150 million km. Written in digits, that is 150000000 km, with 7 zeros in a row. With that many zeros, it is easy to misread or miswrite the number.",
+        "So in science and engineering, we write it using a power of 10, as in $1.5\\times10^8$ km. On this page, we go through the steps for this way of writing (scientific notation), and look at significant figures, which show up to which digit a measured value can be trusted."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A power of 10 is the number of 0s after the 1",
+        "paragraphs": [
+          "As in $10^2=100$ and $10^3=1000$, $10^n$ is the number with $n$ zeros after the 1 ($n$ is a natural number). Count the zeros and you know the exponent.",
+          "Ten thousand is 10000, with 4 zeros, so it is $10^4$; one hundred million is 100000000, with 8 zeros, so it is $10^8$. English number names grow 3 zeros at a time (thousand, million, billion), but one hundred million is ten thousand times ten thousand: $10^4\\times10^4=10^8$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you write 100 billion in the form $10^n$, what is $n$?",
+          "choices": null,
+          "answer": "11",
+          "why": "100 million is $10^8$, and 100 billion is 1,000 times that ($10^3$ times), so there are $8+3=11$ zeros. It is $10^{11}$."
+        }
+      },
+      {
+        "heading": "A number from 1 up to (but not including) 10, times a power of 10",
+        "paragraphs": [
+          "150000000 is $1.5\\times100000000$, so it can be written as $1.5\\times10^8$. Writing a number as a product $a\\times10^n$ of \"a number $a$ that is at least 1 and less than 10\" and \"a power of 10\" like this is called scientific notation (or exponential notation).",
+          "Here are the steps. First, place the decimal point right after the first nonzero digit to make $a$. Next, count how many places you moved the decimal point to the left, and make that $n$. For 63000, place the decimal point after the 6 to get 6.3; the decimal point moved 4 places to the left, so it is $6.3\\times10^4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you write 2900000 as $a\\times10^n$ ($1\\le a<10$), what is $n$?",
+          "choices": null,
+          "answer": "6",
+          "why": "You move the decimal point 6 places to the left, to just after the 2, so it is $2.9\\times10^6$. It is a 7-digit whole number, so you can also count $n$ as $7-1=6$."
+        }
+      },
+      {
+        "heading": "Keep $a$ at least 1 and less than 10",
+        "paragraphs": [
+          "$63\\times10^3$ and $0.63\\times10^5$ have the same value as 63000, but $a$ is not at least 1 and less than 10, so they are not scientific notation. If you keep $a$ in that range, you can tell the size of a number (how many digits it has) just by looking at the exponent of $10^n$.",
+          "To fix a form that is not in that range, change the exponent by as many places as you move the decimal point. For $63\\times10^3$, since $63=6.3\\times10$, it is $6.3\\times10\\times10^3=6.3\\times10^4$. If you divide $a$ by 10, multiply $10^n$ by 10 so the value of the whole number does not change."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is 8070000 written in scientific notation?",
+          "choices": [
+            "$80.7\\times10^5$",
+            "$8.07\\times10^6$",
+            "$0.807\\times10^7$"
+          ],
+          "answer": "$8.07\\times10^6$",
+          "why": "All three have the value 8070000, but only $8.07$ is at least 1 and less than 10 as $a$. The 0 in the middle stays in $a$."
+        }
+      },
+      {
+        "heading": "A measured value has digits you can trust",
+        "paragraphs": [
+          "Suppose you measure a distance to the nearest 10 m and get 2400 m. The 2 in the thousands place, the 4 in the hundreds place, and the 0 in the tens place are digits you got by measuring, but the 0 in the ones place is written only to fill out the place value. The digits of a measured value that can be trusted are called significant figures.",
+          "Just writing 2400 does not tell which 0s are significant. So we write only the significant figures in the $a$ part: if you measured to the nearest 10 m, write $2.40\\times10^3$ m (3 significant figures); to the nearest 100 m, write $2.4\\times10^3$ m (2 significant figures). The last 0 in $2.40$ shows that \"it was measured to the tens place and that digit was 0,\" so you cannot drop it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many significant figures does $3.050\\times10^4$ have?",
+          "choices": null,
+          "answer": "4",
+          "why": "The digits 3, 0, 5, 0 in the $a$ part, 3.050, are all significant, so there are 4. You count both the 0 in the middle and the 0 at the end."
+        }
+      },
+      {
+        "heading": "Round to the number of significant figures",
+        "paragraphs": [
+          "More precisely, the distance to the Sun is about 149597871 km. To write it with 3 significant figures, round at the 4th digit from the left, the 5, to get 150000000, and write $1.50\\times10^8$ km. The 0 in this 1.50 is significant, so you do not write $1.5\\times10^8$.",
+          "With 2 significant figures, round at the 3rd digit from the left, the 9, to get $1.5\\times10^8$ km. How many digits to use depends on how finely you measured and how much precision the situation needs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is 47380 in scientific notation with 2 significant figures?",
+          "choices": [
+            "$4.7\\times10^4$",
+            "$4.73\\times10^4$",
+            "$47\\times10^3$"
+          ],
+          "answer": "$4.7\\times10^4$",
+          "why": "Round at the 3rd digit from the left, the 3, to get 47000; $a$ is 4.7. $4.73$ has 3 digits, and in $47\\times10^3$, $a$ is 10 or more."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Scientific notation",
+        "fold": null,
+        "paragraphs": [
+          "The \"number at least 1 and less than 10 × a power of 10\" from earlier is, precisely, the following form. Here we are writing large numbers, so $n$ is a natural number."
+        ],
+        "formulas": [
+          "a\\times10^n\\qquad(1\\le a<10)"
+        ],
+        "after": [
+          "For a whole number 10 or greater, $n$ is 1 less than the number of digits in the original number (63000 has 5 digits, so $n=4$). It is the same as the number of places the decimal point moved to the left.",
+          "When adjusting $a$ to be at least 1 and less than 10, if you multiply $a$ by 10, divide $10^n$ by 10, and if you divide $a$ by 10, multiply $10^n$ by 10, so that the value of the whole number does not change.",
+          "Common mistake: do not write 30600 as $3.06\\times10^3$. $3.06\\times10^3$ is 3060. 30600 has 5 digits, so $n=4$, and it is $3.06\\times10^4$. Dropping the 0 in the middle to get $3.6\\times10^4$ is also wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Approximate values and significant figures",
+        "fold": null,
+        "paragraphs": [
+          "The \"digits you can trust\" from earlier are defined precisely as follows. A value close to the true value, such as a measured value, is called an approximate value, and the approximate value minus the true value is called the error. Among the digits of an approximate value, the ones that can be trusted are called significant figures."
+        ],
+        "formulas": [
+          "(\\text{error})=(\\text{approximate value})-(\\text{true value})",
+          "\\text{numbers that round to}\\ 1.5:\\quad 1.45\\le(\\text{true value})<1.55"
+        ],
+        "after": [
+          "The second formula is for an approximate value of 1.5 obtained by rounding to one decimal place. The true value is at least 1.45 and less than 1.55, and the absolute value of the error is at most 0.05.",
+          "How to count significant figures: count every nonzero digit. Also count 0s between digits (the 0 in 3.05) and final 0s to the right of the decimal point (the 0 in 3.20). The 0s before the 2 in 0.025 only hold place value, so they are not counted; 0.025 has 2 significant figures.",
+          "Trailing 0s in a whole number (the 0s in 2400) are not, by themselves, known to be significant or not. If you treat only the digits written in $a$ in scientific notation as significant, it becomes clear.",
+          "Common mistake: $1.50\\times10^8$ and $1.5\\times10^8$ have the same value but different numbers of significant figures (3 and 2). The last 0 carries the information \"measured to that place,\" so do not drop it on your own."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multiplying and dividing numbers in scientific notation",
+        "fold": null,
+        "paragraphs": [
+          "As with $10^4\\times10^4=10^8$ from earlier, you can multiply numbers in scientific notation by splitting them into the $a$ parts and the powers of 10 (the laws of exponents are covered in the lesson \"Powers and the laws of exponents\")."
+        ],
+        "formulas": [
+          "(a\\times10^m)\\times(b\\times10^n)=(a\\times b)\\times10^{m+n}"
+        ],
+        "after": [
+          "If $a\\times b$ comes out 10 or greater, readjust it at the end to be at least 1 and less than 10. $(5\\times10^3)\\times(4\\times10^2)=20\\times10^5=2\\times10^6$.",
+          "For division, use $10^m\\div10^n=10^{m-n}$ ($m>n$). $(9\\times10^7)\\div(3\\times10^2)=3\\times10^5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing numbers less than 1",
+        "fold": "advanced",
+        "paragraphs": [
+          "Numbers less than 1 can be written in the same form. To do this, we define 10 to the 0th power and negative exponents as follows. In high school math, you learn this as a convention chosen so that the laws of exponents hold."
+        ],
+        "formulas": [
+          "10^0=1,\\qquad 10^{-n}=\\frac{1}{10^n}"
+        ],
+        "after": [
+          "$0.025=2.5\\times0.01=2.5\\times10^{-2}$. For numbers less than 1, the exponent is the number of places the decimal point moved to the right, with − in front.",
+          "For a number at least 1 and less than 10, the exponent is 0, as in $5=5\\times10^0$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Write 706000000 in scientific notation.",
+        "steps": [
+          "Placing the decimal point right after the first nonzero digit, 7, gives 7.06 (the 0 in the middle stays, and the 0s at the end drop off).",
+          "706000000 has 9 digits, so the decimal point moved $9-1=8$ places to the left.",
+          "$706000000=7.06\\times100000000=7.06\\times10^8$."
+        ],
+        "answer": "$7.06\\times10^8$"
+      },
+      {
+        "prompt": "Light travels about 299792 km in 1 second. Write this number in scientific notation with 3 significant figures.",
+        "steps": [
+          "Keep the first 3 digits from the left, 2, 9, 9, and round at the 4th digit, the 7.",
+          "Rounding up turns 299 into 300, so it is 300000.",
+          "There are 3 significant figures, so write $a$ as 3.00. 300000 has 6 digits, so $n=5$."
+        ],
+        "answer": "About $3.00\\times10^5$ km per second"
+      },
+      {
+        "prompt": "Calculate $(2.5\\times10^3)\\times(6\\times10^4)$ and give the answer in scientific notation.",
+        "steps": [
+          "Multiply the $a$ parts: $2.5\\times6=15$.",
+          "Multiply the powers of 10: $10^3\\times10^4=10^{3+4}=10^7$.",
+          "In $15\\times10^7$, $a$ is 10 or more, so write $15=1.5\\times10$: $1.5\\times10\\times10^7=1.5\\times10^8$."
+        ],
+        "answer": "$1.5\\times10^8$"
+      }
+    ],
+    "summary": [
+      "Scientific notation writes a number in the form $a\\times10^n$ ($1\\le a<10$). For a large number, $n$ is the number of places the decimal point moved to the left; for a whole number, it is 1 less than the number of digits.",
+      "The digits of a measured value that can be trusted are called significant figures. In scientific notation, only the significant figures are written in $a$, so you can show different precision, as in $1.50\\times10^8$ (3 digits) and $1.5\\times10^8$ (2 digits).",
+      "To round to a given number of significant figures, round at the next digit. To multiply numbers in scientific notation, multiply the $a$ parts and the powers of 10 separately."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -14,7 +14,7 @@ function ConvolutionDemo() {
     <DemoCard title="畳み込みの出力サイズとパラメータ数をリアルタイム計算">
       <div className={styles.grid}>
         <div className={styles.controls}>
-          <DemoSlider label="入力サイズ H" valueText={`${h}×${h}`} min={8} max={64} step={2} value={h} onChange={setH} />
+          <DemoSlider label="入力サイズ H" valueText={`${h}×${h}`} min={8} max={64} step={1} value={h} onChange={setH} />
           <DemoSlider label="カーネル K" valueText={`${k}×${k}`} min={1} max={7} step={2} value={k} onChange={setK} />
           <DemoSlider label="パディング p" valueText={`${p}`} min={0} max={3} value={p} onChange={setP} />
         </div>
@@ -45,7 +45,7 @@ function PoolingDemo() {
         { label: 'Average Pooling', value: avgV.toFixed(2) },
         { label: '学習パラメータ数', value: '0 個' },
       ]} />
-      <p className={styles.hint}>Max Pooling は強い特徴（最大値）だけをそのまま通し、Average Pooling は領域全体の平均を取ります。</p>
+      <p className={styles.hint}>Max Pooling は強い特徴（最大値）だけをそのまま通し、Average Pooling は領域全体の平均を取ります。右下が 3 以下の間は、最大値は 3 のままです。</p>
     </DemoCard>
   );
 }
@@ -54,7 +54,6 @@ function SkipConnectionsDemo() {
   const [depth, setDepth] = useState(20);
   const [factor, setFactor] = useState(0.8);
   const plain = factor ** depth;
-  const residual = 1 + factor * 0.2;
   return (
     <DemoCard title="層が深くなったとき、スキップ結合の有無で勾配の届き方はどう変わる？">
       <div className={styles.grid}>
@@ -63,9 +62,9 @@ function SkipConnectionsDemo() {
       </div>
       <DemoMetrics items={[
         { label: 'スキップなし (r^L)', value: plain < 0.0001 ? plain.toExponential(1) : plain.toFixed(4) },
-        { label: 'スキップあり（恒等経路 +1）', value: `≧ 1.00（例: ${residual.toFixed(2)}）`, accent: true },
+        { label: 'スキップあり（y = F(x) + x）', value: '恒等経路の倍率は 1（合計は ∏(1+a_i)）', accent: true },
       ]} />
-      <p className={styles.hint}>スキップなしでは {depth} 層で勾配が {plain < 0.01 ? 'ほぼ 0 に消失' : '大きく減衰'} しますが、y = F(x) + x なら +1 の近道を通って必ず届きます。</p>
+      <p className={styles.hint}>スキップなしでは {depth} 層で勾配が {plain < 0.01 ? 'ほぼ 0 に消失' : '大きく減衰'} しますが、y = F(x) + x なら倍率 1 の道が必ず残ります（ブロックごとの倍率は 1 + a_i で、a_i は F を通る分）。</p>
     </DemoCard>
   );
 }
@@ -74,7 +73,8 @@ function RnnDemo() {
   const [steps, setSteps] = useState(10);
   const [w, setW] = useState(0.7);
   const grad = w ** steps;
-  const status = w < 0.95 ? '勾配消失（遠い過去が届かない）' : w > 1.05 ? '勾配爆発（値が発散）' : 'ちょうど維持';
+  // Only w = 1 keeps the gradient; any w below 1 shrinks it exponentially, any above 1 grows it (the slider's 1 may be off by a rounding error).
+  const status = Math.abs(w - 1) < 1e-9 ? '維持' : w < 1 ? '勾配消失（指数関数的に 0 へ）' : '勾配爆発（指数関数的に増える）';
   return (
     <DemoCard title="BPTT でステップ数をさかのぼると、勾配はどう減衰・爆発する？">
       <div className={styles.presets}>
@@ -190,6 +190,7 @@ function TransformerDemo() {
         {useScale
           ? `√d_k = ${Math.sqrt(dk)} で割ることで極端な偏りが和らぎ、他の単語にも勾配が流れやすくなります。`
           : '√d_k で割らないと、内積が大きいときに Softmax がほぼ 100% / 0% に張り付き、勾配がほぼ 0 になって学習が止まりやすくなります。'}
+        {' '}実際には d_k が大きいほど内積そのものが大きく振れます（標準偏差が √d_k 倍）。d_k = 64 では内積のスライダーも大きくして比べてください。
       </p>
     </DemoCard>
   );

@@ -4,8 +4,9 @@ import { renderInfoLinalgDemo } from './demos/info-linalg';
 import { renderMlDemo } from './demos/ml';
 import { renderNnDemo } from './demos/nn';
 
-export default function AiDsDemo({ unit, item }: { unit: string; item: string }) {
-  const key = `${unit}/${item}`;
+// The demos made before the two-layer lessons, one per item ('unit/item', ./demos/*.tsx). A lesson's step shows one as
+// "site:unit/item" (./lesson-demos/index.tsx); an item without a lesson shows its own under the topics.
+export function renderSiteDemo(key: string) {
   return (
     renderInfoLinalgDemo(key) ??
     renderArchDemo(key) ??
@@ -13,4 +14,8 @@ export default function AiDsDemo({ unit, item }: { unit: string; item: string })
     renderEvalStatsDemo(key) ??
     renderMlDemo(key)
   );
+}
+
+export default function AiDsDemo({ unit, item }: { unit: string; item: string }) {
+  return renderSiteDemo(`${unit}/${item}`);
 }

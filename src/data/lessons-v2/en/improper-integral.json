@@ -1,0 +1,278 @@
+{
+  "improper-integral/improper": {
+    "hook": {
+      "title": "Does a shape that goes on forever have an area?",
+      "lead": [
+        "How many years a light bulb lasts varies from bulb to bulb. Suppose that for one kind of bulb, the area between the graph of $f(x)=\\frac{1}{3}e^{-\\frac{x}{3}}$ ($x\\ge0$) and the $x$-axis, from year 0 to year $b$, is \"the probability that the bulb burns out within $b$ years.\" No matter how long you wait, the probability should never exceed 1, yet this graph goes on to the right forever. How should we define the area of a shape that never ends?",
+        "An integral over an interval that goes on forever, or of a function that becomes infinite at an endpoint of the interval, is called an improper integral. Both cases are handled by one idea: \"integrate partway, then take a limit.\" We will also see how to tell when the value is not determined (the integral diverges), and how to find the average lifetime of a bulb."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Integrate partway, then stretch the endpoint",
+        "paragraphs": [
+          "First make the upper limit a finite $b$ and compute an ordinary definite integral. The derivative of $-e^{-\\frac{x}{3}}$ is $\\frac{1}{3}e^{-\\frac{x}{3}}$, so $\\int_0^b\\frac{1}{3}e^{-\\frac{x}{3}}\\,dx=\\left[-e^{-\\frac{x}{3}}\\right]_0^b=1-e^{-\\frac{b}{3}}$.",
+          "For $b=3,\\ 6,\\ 15$, the area grows to about $0.632,\\ 0.865,\\ 0.993$. As $b$ gets larger, $e^{-\\frac{b}{3}}$ approaches 0, so the area approaches 1. We define this limiting value 1 to be the value of $\\int_0^\\infty\\frac{1}{3}e^{-\\frac{x}{3}}\\,dx$.",
+          "In this figure, move the upper limit $b$ to the right and check that the area approaches 1 without ever exceeding it. If you switch the function, you can also see examples where the area grows without bound."
+        ],
+        "demo": {
+          "id": "improper-integral/improper:stretch"
+        },
+        "quick": {
+          "q": "What is the value of $\\int_0^\\infty e^{-\\frac{x}{3}}\\,dx$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\int_0^b e^{-\\frac{x}{3}}\\,dx=3\\left(1-e^{-\\frac{b}{3}}\\right)$, which approaches $3$ as $b\\to\\infty$. The function is exactly 3 times the one above, so the value is 3 times as large too."
+        }
+      },
+      {
+        "heading": "Even a function that approaches 0 can have an area that grows without bound",
+        "paragraphs": [
+          "A function that approaches 0 as you go right does not always have a finite area. $\\int_1^b\\frac{1}{x}\\,dx=\\log b$ grows without bound as $b$ gets larger (here $\\log$ is the natural logarithm, also written $\\ln$; they mean the same thing).",
+          "On the other hand, $\\int_1^b x^{-\\frac{3}{2}}\\,dx=\\left[-2x^{-\\frac{1}{2}}\\right]_1^b=2-\\frac{2}{\\sqrt b}$ approaches 2 as $b\\to\\infty$. Both $\\frac{1}{x}$ and $x^{-\\frac{3}{2}}$ approach 0, but $x^{-\\frac{3}{2}}$ approaches 0 faster, so its area stays finite.",
+          "When the limit is a finite value, we say the improper integral converges, and that value is the value of the integral. When the limit is infinite or does not exist, we say it diverges, and it has no value."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What happens to $\\int_1^\\infty\\frac{1}{\\sqrt x}\\,dx$?",
+          "choices": [
+            "It converges to 2",
+            "It diverges",
+            "It converges to $\\frac{1}{2}$"
+          ],
+          "answer": "It diverges",
+          "why": "$\\int_1^b x^{-\\frac{1}{2}}\\,dx=2\\sqrt b-2$, which grows without bound as $b\\to\\infty$, so the integral diverges."
+        }
+      },
+      {
+        "heading": "For $\\frac{1}{x^p}$, the dividing line is $p=1$",
+        "paragraphs": [
+          "When $p\\neq1$, $\\int_1^b x^{-p}\\,dx=\\left[\\frac{x^{1-p}}{1-p}\\right]_1^b=\\frac{b^{1-p}-1}{1-p}$. If $p>1$, the exponent $1-p$ is negative, so $b^{1-p}\\to0$ and the value converges to $\\frac{-1}{1-p}=\\frac{1}{p-1}$.",
+          "If $p<1$, then $b^{1-p}\\to\\infty$ and the integral diverges; $p=1$ gives the $\\log b$ from before, which also diverges. In short, $\\int_1^\\infty\\frac{1}{x^p}\\,dx$ converges only when $p>1$, with value $\\frac{1}{p-1}$, and diverges when $p\\le1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_1^\\infty\\frac{1}{x^4}\\,dx$?",
+          "choices": null,
+          "answer": "1/3",
+          "why": "Since $p=4>1$, it converges, and the value is $\\frac{1}{4-1}=\\frac{1}{3}$. The denominator is $p-1$, not $p$."
+        }
+      },
+      {
+        "heading": "Exponential functions approach 0 faster than any power of $x$",
+        "paragraphs": [
+          "For $a>0$, $\\int_0^b e^{-ax}\\,dx=\\frac{1-e^{-ab}}{a}$, so $\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a}$. For $a\\le0$, $e^{-ax}\\ge1$ for all $x\\ge0$, so $\\int_0^b e^{-ax}\\,dx\\ge b$ and the integral diverges.",
+          "Multiplying by $x$ gives $xe^{-ax}$, which we compute by integration by parts: $\\int_0^b xe^{-ax}\\,dx=\\left[-\\frac{x}{a}e^{-ax}\\right]_0^b+\\frac{1}{a}\\int_0^b e^{-ax}\\,dx=-\\frac{b}{a}e^{-ab}+\\frac{1-e^{-ab}}{a^2}$.",
+          "Here $be^{-ab}=\\frac{b}{e^{ab}}$ approaches 0 as $b\\to\\infty$, because the exponential $e^{ab}$ grows faster than any power of $b$. Therefore $\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$; for example, if $a=\\frac{1}{2}$, it is $4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{b\\to\\infty}b^2e^{-b}$?",
+          "choices": [
+            "$\\infty$",
+            "$1$",
+            "$0$"
+          ],
+          "answer": "$0$",
+          "why": "$b^2e^{-b}=\\frac{b^2}{e^b}$, and the denominator $e^b$ grows much faster than the numerator $b^2$, so it approaches 0."
+        }
+      },
+      {
+        "heading": "The same idea works when the function becomes infinite at an endpoint",
+        "paragraphs": [
+          "$\\frac{1}{\\sqrt x}$ grows without bound as $x\\to+0$, so $\\int_0^1\\frac{1}{\\sqrt x}\\,dx$ is not an ordinary definite integral as it stands. Instead, we integrate from a point $\\varepsilon$ just to the right of 0 and take the limit as $\\varepsilon\\to+0$.",
+          "$\\int_\\varepsilon^1 x^{-\\frac{1}{2}}\\,dx=\\left[2\\sqrt x\\right]_\\varepsilon^1=2-2\\sqrt\\varepsilon$, which approaches 2 as $\\varepsilon\\to+0$. The shaded region in this figure stretches upward forever, but its area is 2. On the other hand, $\\int_\\varepsilon^1\\frac{1}{x}\\,dx=-\\log\\varepsilon$ grows without bound, so it diverges.",
+          "On the interval $0<x\\le1$, $\\frac{1}{x^p}$ converges only when $p<1$. Compared with the infinite interval, the side of $p$ that converges is reversed."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{1}{\\sqrt x}$ and the area under it for $0<x\\le1$ (shaded). As $x$ approaches 0, the graph stretches upward forever, but the shaded area is 2.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.3,
+                  2.5
+                ],
+                "y": [
+                  -0.5,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "1/sqrt(x)",
+                  "label": "1/√x",
+                  "labelAt": 1.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.25,
+                  "y": 2,
+                  "label": "(1/4, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "y*(y - 1/sqrt(x)) + x*(x - 1) + abs(y*(y - 1/sqrt(x)) - x*(x - 1))",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\int_0^1 x^{-\\frac{1}{3}}\\,dx$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\int_\\varepsilon^1 x^{-\\frac{1}{3}}\\,dx=\\left[\\frac{3}{2}x^{\\frac{2}{3}}\\right]_\\varepsilon^1=\\frac{3}{2}-\\frac{3}{2}\\varepsilon^{\\frac{2}{3}}$, which approaches $\\frac{3}{2}=1.5$ as $\\varepsilon\\to+0$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Improper integrals over infinite intervals",
+        "fold": null,
+        "paragraphs": [
+          "The idea \"integrate partway, then stretch the endpoint\" is stated precisely by the following definition. Let $f(x)$ be continuous on the interval $a\\le x$ (intervals that extend infinitely to the left are handled the same way)."
+        ],
+        "formulas": [
+          "\\int_a^\\infty f(x)\\,dx=\\lim_{b\\to\\infty}\\int_a^b f(x)\\,dx,\\qquad \\int_{-\\infty}^b f(x)\\,dx=\\lim_{a\\to-\\infty}\\int_a^b f(x)\\,dx"
+        ],
+        "after": [
+          "If the limit on the right side exists as a finite value, we say the improper integral converges, and its value is that limit. If the limit is $\\infty$ or $-\\infty$, or if the limit does not exist, we say it diverges. For example, $\\int_0^b\\cos x\\,dx=\\sin b$ keeps going back and forth between $-1$ and $1$ as $b\\to\\infty$ and has no limit, so $\\int_0^\\infty\\cos x\\,dx$ diverges.",
+          "For $\\int_{-\\infty}^\\infty f(x)\\,dx$, infinite on both sides, split it at one point $c$ into $\\int_{-\\infty}^c f(x)\\,dx+\\int_c^\\infty f(x)\\,dx$, and only when both converge is the sum its value (the value does not depend on the choice of $c$).",
+          "Common mistake: It is wrong to answer 0 by writing $\\int_{-\\infty}^\\infty x\\,dx$ as $\\lim_{b\\to\\infty}\\int_{-b}^b x\\,dx=0$. Since $\\int_0^\\infty x\\,dx$ diverges, this improper integral diverges.",
+          "In calculations, using an antiderivative $F(x)$, we sometimes write $\\left[F(x)\\right]_a^\\infty=\\lim_{b\\to\\infty}F(b)-F(a)$. This does not mean we substitute $\\infty$; it is shorthand for taking the limit."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Improper integrals of functions that become infinite at an endpoint",
+        "fold": null,
+        "paragraphs": [
+          "The idea \"integrate from $\\varepsilon$ and let $\\varepsilon\\to+0$\" is stated precisely by the following definition. Let $f(x)$ be continuous on $a<x\\le b$ and unbounded as $x\\to a+0$ (it takes arbitrarily large or arbitrarily small values). If it is unbounded at the right endpoint $b$, use $b-\\varepsilon$ on the right side instead."
+        ],
+        "formulas": [
+          "\\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to+0}\\int_{a+\\varepsilon}^b f(x)\\,dx,\\qquad \\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to+0}\\int_a^{b-\\varepsilon} f(x)\\,dx"
+        ],
+        "after": [
+          "If it is unbounded at a point $c$ inside the interval ($a<c<b$), split it into $\\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx$, and only when both converge is the sum its value.",
+          "Common mistake: If you use the antiderivative $-\\frac{1}{3x^3}$ directly on $\\int_{-1}^1\\frac{1}{x^4}\\,dx$, you get $-\\frac{1}{3}-\\frac{1}{3}=-\\frac{2}{3}$, but a negative integral of a positive function makes no sense. The function is unbounded at $x=0$, so split there: $\\int_0^1\\frac{1}{x^4}\\,dx$ diverges, so the whole integral diverges.",
+          "An example where both parts converge after splitting: $\\int_{-8}^1 x^{-\\frac{2}{3}}\\,dx$ is unbounded at $x=0$, but with the antiderivative $3x^{\\frac{1}{3}}$ (the real cube root for negative $x$), $\\int_{-8}^0=0-(-6)=6$ and $\\int_0^1=3$; both sides converge, so the value is $9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Convergence and divergence of $p$-integrals",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the dividing line is $p=1$\" can be summarized in the following two formulas. Here $p$ is a real constant."
+        ],
+        "formulas": [
+          "\\int_1^\\infty\\frac{dx}{x^p}=\\begin{cases}\\dfrac{1}{p-1}&(p>1)\\\\[4pt]\\text{diverges}&(p\\le1)\\end{cases}\\qquad \\int_0^1\\frac{dx}{x^p}=\\begin{cases}\\dfrac{1}{1-p}&(p<1)\\\\[4pt]\\text{diverges}&(p\\ge1)\\end{cases}"
+        ],
+        "after": [
+          "Derivation: When $p\\neq1$, $\\int_\\varepsilon^1 x^{-p}\\,dx=\\frac{1-\\varepsilon^{1-p}}{1-p}$. If $p<1$, then $\\varepsilon^{1-p}\\to0$ and the integral converges to $\\frac{1}{1-p}$; if $p>1$, then $\\varepsilon^{1-p}\\to\\infty$ and it diverges. When $p=1$, $-\\log\\varepsilon\\to\\infty$. Note that for $p\\le0$, $x^{-p}$ is continuous on $0\\le x\\le1$, so the integral is an ordinary definite integral, and its value is given by the same formula.",
+          "On either interval, $\\frac{1}{x}$ (the case $p=1$) diverges. Also, $\\int_0^\\infty\\frac{dx}{x^p}$ diverges for every $p$, because either the side near 0 or the side near $\\infty$ always diverges.",
+          "Common mistake: The denominator in the value of $\\int_1^\\infty\\frac{dx}{x^p}$ is $p-1$. If $p=5$, the value is $\\frac{1}{4}$, not $\\frac{1}{5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Products with exponential functions and integration by parts",
+        "fold": null,
+        "paragraphs": [
+          "The earlier results for $e^{-ax}$ and $xe^{-ax}$ are as follows; both hold when $a>0$. The limit in the second line is what makes the endpoint term from integration by parts vanish."
+        ],
+        "formulas": [
+          "\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a},\\qquad \\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}\\qquad(a>0)",
+          "\\lim_{x\\to\\infty}x^ne^{-ax}=0\\qquad(a>0,\\ n=1,2,3,\\ldots)"
+        ],
+        "after": [
+          "Derivation: For $t>0$, $e^t>\\frac{t^{n+1}}{(n+1)!}$ (all terms of the Taylor expansion of $e^t$ are positive, so it is larger than any single term). Setting $t=ax$ gives $0<\\frac{x^n}{e^{ax}}<\\frac{(n+1)!}{a^{n+1}x}$, and the right side approaches 0 as $x\\to\\infty$, so $x^ne^{-ax}\\to0$.",
+          "If you repeat integration by parts, then even when the degree of $x$ goes up, as in $x^2e^{-ax}$, this limit makes the endpoint term at $\\infty$ equal to 0, and the problem reduces to an integral of one lower degree.",
+          "Common mistake: $\\left[-\\frac{1}{a}e^{-ax}\\right]_0^\\infty=0-\\left(-\\frac{1}{a}\\right)=\\frac{1}{a}$. Do not get the sign wrong when subtracting the value at the lower limit and end up with $-\\frac{1}{a}$. The integral of a positive function is positive.",
+          "Common mistake: Do not take $\\int_0^\\infty xe^{-ax}\\,dx$ to be $\\frac{1}{a}$. Integration by parts brings in another factor of $\\frac{1}{a}$, so it is $\\frac{1}{a^2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Probability density and mean (expected value)",
+        "fold": null,
+        "paragraphs": [
+          "The light bulb story from the beginning can be restated in the language of continuous random variables. A function with $f(x)\\ge0$ that satisfies $\\int_{-\\infty}^\\infty f(x)\\,dx=1$ is called a probability density function, and the probability that a random variable $X$ satisfies $a\\le X\\le b$ is $\\int_a^b f(x)\\,dx$."
+        ],
+        "formulas": [
+          "E[X]=\\int_{-\\infty}^\\infty xf(x)\\,dx"
+        ],
+        "after": [
+          "The mean (expected value) $E[X]$ is defined only when this improper integral converges. For $\\lambda>0$, the probability density with $f(x)=\\lambda e^{-\\lambda x}$ for $x\\ge0$ and $f(x)=0$ for $x<0$ is called the exponential distribution, and from the formulas above, $\\int_0^\\infty\\lambda e^{-\\lambda x}\\,dx=1$ and $E[X]=\\lambda\\int_0^\\infty xe^{-\\lambda x}\\,dx=\\frac{1}{\\lambda}$.",
+          "Common mistake: The value $f(x)$ of a probability density is not itself a probability. A probability is an area $\\int_a^b f(x)\\,dx$, and the probability of a single point $X=a$ is 0."
+        ]
+      },
+      {
+        "heading": "Comparing sizes to test for convergence",
+        "fold": "advanced",
+        "paragraphs": [
+          "Even when you cannot find an antiderivative, you can decide whether an integral converges by comparing sizes. Let $f(x),\\ g(x)$ be continuous on $a\\le x$."
+        ],
+        "formulas": [
+          "0\\le f(x)\\le g(x)\\ \\text{and}\\ \\int_a^\\infty g(x)\\,dx\\ \\text{converges}\\ \\Longrightarrow\\ \\int_a^\\infty f(x)\\,dx\\ \\text{also converges}"
+        ],
+        "after": [
+          "Since $f(x)\\ge0$, $\\int_a^b f(x)\\,dx$ increases with $b$, and it never exceeds $\\int_a^\\infty g(x)\\,dx$. An increasing function that is bounded above has a limit, so the integral converges. By the contrapositive, if $\\int_a^\\infty f(x)\\,dx$ diverges, then $\\int_a^\\infty g(x)\\,dx$ also diverges.",
+          "For example, the antiderivative of $\\int_1^\\infty e^{-x^2}\\,dx$ cannot be written in terms of elementary functions. But for $x\\ge1$, $e^{-x^2}\\le xe^{-x^2}$, and $\\int_1^\\infty xe^{-x^2}\\,dx=\\left[-\\frac{1}{2}e^{-x^2}\\right]_1^\\infty=\\frac{1}{2e}$ converges, so the integral converges. We will find that $\\int_{-\\infty}^\\infty e^{-x^2}\\,dx=\\sqrt\\pi$ in the lesson on changing to polar coordinates.",
+          "An example of divergence: for $x\\ge1$, $\\sqrt x+1\\le2\\sqrt x$, so $\\frac{1}{\\sqrt x+1}\\ge\\frac{1}{2\\sqrt x}$. Since $\\int_1^\\infty\\frac{dx}{2\\sqrt x}$ diverges, $\\int_1^\\infty\\frac{dx}{\\sqrt x+1}$ also diverges."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\int_0^\\infty\\frac{1}{1+x^2}\\,dx$.",
+        "steps": [
+          "The derivative of $\\tan^{-1}x$ (the inverse function of $\\tan x$, taking values between $-\\frac{\\pi}{2}$ and $\\frac{\\pi}{2}$) is $\\frac{1}{1+x^2}$.",
+          "$\\int_0^b\\frac{dx}{1+x^2}=\\tan^{-1}b-\\tan^{-1}0=\\tan^{-1}b$.",
+          "As $b\\to\\infty$, $\\tan^{-1}b\\to\\frac{\\pi}{2}$, so the integral converges and its value is $\\frac{\\pi}{2}$."
+        ],
+        "answer": "$\\frac{\\pi}{2}$ (about 1.5708)"
+      },
+      {
+        "prompt": "Find $\\int_0^1\\log x\\,dx$.",
+        "steps": [
+          "$\\log x$ goes to $-\\infty$ as $x\\to+0$, so integrate from $\\varepsilon$ and let $\\varepsilon\\to+0$.",
+          "By integration by parts, $\\int\\log x\\,dx=x\\log x-\\int x\\cdot\\frac{1}{x}\\,dx=x\\log x-x$.",
+          "$\\int_\\varepsilon^1\\log x\\,dx=(1\\cdot0-1)-(\\varepsilon\\log\\varepsilon-\\varepsilon)=-1-\\varepsilon\\log\\varepsilon+\\varepsilon$.",
+          "Setting $\\varepsilon=e^{-t}$ gives $\\varepsilon\\log\\varepsilon=-te^{-t}\\to0$ ($t\\to\\infty$), so the limit is $-1$."
+        ],
+        "answer": "$-1$ (it converges; the value is negative because the graph lies below the $x$-axis)"
+      },
+      {
+        "prompt": "If the probability density of a light bulb's lifetime $X$ (in years) is $f(x)=\\frac{1}{3}e^{-\\frac{x}{3}}$ ($x\\ge0$), find the mean lifetime $E[X]=\\int_0^\\infty xf(x)\\,dx$.",
+        "steps": [
+          "$E[X]=\\frac{1}{3}\\int_0^\\infty xe^{-\\frac{x}{3}}\\,dx$; use $\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$ with $a=\\frac{1}{3}$.",
+          "$\\frac{1}{a^2}=9$, so $E[X]=\\frac{1}{3}\\times9=3$.",
+          "Computing directly by integration by parts also gives $\\int_0^b xe^{-\\frac{x}{3}}\\,dx=-3be^{-\\frac{b}{3}}+9\\left(1-e^{-\\frac{b}{3}}\\right)$, which approaches $9$ as $b\\to\\infty$."
+        ],
+        "answer": "The mean lifetime is 3 years"
+      }
+    ],
+    "summary": [
+      "An improper integral is defined by replacing the endpoint with a finite $b$ or $a+\\varepsilon$, computing the definite integral, and taking the limit as $b\\to\\infty$ or $\\varepsilon\\to+0$. If the limit is finite, the integral converges; otherwise it diverges. When there are two or more problem points, split the integral, and the value is determined only when every part converges.",
+      "$\\int_1^\\infty\\frac{dx}{x^p}$ converges only when $p>1$, with value $\\frac{1}{p-1}$; $\\int_0^1\\frac{dx}{x^p}$ converges only when $p<1$, with value $\\frac{1}{1-p}$.",
+      "If $a>0$, then $\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a}$ and $\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$, and because $x^ne^{-ax}\\to0$, the endpoint terms in integration by parts vanish."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "similarity/similarity": {
+    "hook": {
+      "title": "为什么只量影子的长度，就能知道树有多高？",
+      "lead": [
+        "晴天里，把一根长 1 m 的棒子竖直立起来，影子长 1.5 m。同一时刻量附近一棵树的影子，长 9 m。不用爬上树，就能知道树高 6 m。",
+        "这是因为棒子和影子构成的直角三角形，与树和影子构成的直角三角形，形状相同、只是大小不同，是“相似”的三角形。这节课依次来看相似的意义、判定相似的条件，以及长度、面积、体积的比之间的关系。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "形状相同，边的比也相同",
+        "paragraphs": [
+          "把一个图形在不改变形状的情况下放大或缩小，如果能与另一个图形完全重合，就说这两个图形相似。这和复印机的放大、缩小一样：所有长度都按同样的倍数变化，角的大小不变。",
+          "例如，把 $AB=4$、$BC=6$、$CA=5$ 的 $\\triangle ABC$ 放大到 1.5 倍得到 $\\triangle DEF$，则 $DE=6$、$EF=9$、$FD=7.5$。对应边的比都是 $2:3$，对应角分别相等。用记号 $\\backsim$ 把这件事写成 $\\triangle ABC\\backsim\\triangle DEF$，对应顶点要按相同的顺序排列。"
+        ],
+        "figures": [
+          {
+            "caption": "$\\triangle ABC\\backsim\\triangle DEF$ 的图。$AB=4$ 与 $DE=6$ 对应，与 $BC=6$ 对应的 $EF$（图中的 $x$）是它的 1.5 倍，为 $9$。",
+            "shape": "similar-side",
+            "numbers": "4, 6, 6"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把同一个 $\\triangle ABC$（$AB=4$、$BC=6$、$CA=5$）缩小到 $\\frac{1}{2}$ 倍，所得三角形中与 $CA$ 对应的边长是多少？",
+          "choices": null,
+          "answer": "2.5",
+          "why": "每条边都变为 $\\frac{1}{2}$ 倍，所以是 $5\\times\\frac{1}{2}=2.5$。"
+        }
+      },
+      {
+        "heading": "未知的边，用比例式求",
+        "paragraphs": [
+          "相似图形中，对应边的长度之比叫做相似比。知道了相似比，就能由一个图形的边长求出另一个图形对应边的长。",
+          "开头的树，有 棒子的高：树的高＝棒子的影长：树的影长。设树高为 $x$ m，则 $1:x=1.5:9$。比例式 $a:b=c:d$ 中两外项之积等于两内项之积（$ad=bc$），所以 $1.5x=9$，$x=6$。",
+          "列式时，要让比的左边都是小图形、右边都是大图形，这样排整齐。左右一旦错位，本该大的边就会算得偏小。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\triangle ABC\\backsim\\triangle DEF$ 中，$AB=3$，$DE=7$，$BC=6$，$EF$ 的长是多少？",
+          "choices": null,
+          "answer": "14",
+          "why": "由 $3:7=6:EF$ 得 $3\\times EF=7\\times6=42$，所以 $EF=14$。"
+        }
+      },
+      {
+        "heading": "三角形相似，由三个条件中的任意一个决定",
+        "paragraphs": [
+          "判断两个三角形是否相似，不必检查所有的边和角，只要下面任意一条成立即可：(1) 三组边的比都相等，(2) 两组边的比相等且它们的夹角相等，(3) 两组角分别相等。",
+          "(3) 中只需两组角，是因为三角形内角和为 $180^\\circ$，剩下的一组角自然也相等。这和全等的判定很像，不过相似用“边的比相等”代替了“边相等”。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\angle A=50^\\circ$、$\\angle B=70^\\circ$ 的 $\\triangle ABC$ 与 $\\angle D=50^\\circ$、$\\angle F=60^\\circ$ 的 $\\triangle DEF$ 相似吗？",
+          "choices": [
+            "不相似",
+            "相似",
+            "不知道边长就无法确定"
+          ],
+          "answer": "相似",
+          "why": "$\\angle C=180^\\circ-50^\\circ-70^\\circ=60^\\circ$，所以 $\\angle A=\\angle D$、$\\angle C=\\angle F$ 两组角分别相等，$\\triangle ABC\\backsim\\triangle DEF$（$\\angle E=70^\\circ$）。"
+        }
+      },
+      {
+        "heading": "平行线构成相似三角形",
+        "paragraphs": [
+          "在 $\\triangle ABC$ 的边 $AB$、$AC$ 上取点 $D$、$E$，使 $DE\\parallel BC$。两直线平行，同位角相等，所以 $\\angle ADE=\\angle ABC$，$\\angle AED=\\angle ACB$。两组角分别相等，所以 $\\triangle ADE\\backsim\\triangle ABC$。",
+          "这时 $AD:AB=AE:AC=DE:BC$ 成立。要注意，与 $DE$ 和 $BC$ 的比对应的，是部分 $AD$ 与整体 $AB$ 的比，而不是 $AD$ 与 $DB$ 的比。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$DE\\parallel BC$，$AD=2$，$DB=3$，$DE=4$ 时，$BC$ 的长是多少？",
+          "choices": null,
+          "answer": "10",
+          "why": "$AB=2+3=5$，所以 $AD:AB=2:5$。由 $2:5=4:BC$ 得 $2\\times BC=20$，$BC=10$。"
+        }
+      },
+      {
+        "heading": "面积按平方变化，体积按立方变化",
+        "paragraphs": [
+          "把所有长度都变为 3 倍，长和宽都变为 3 倍，所以面积变为 $3\\times3=9$ 倍。立体的高也变为 3 倍，所以体积变为 $3\\times3\\times3=27$ 倍。",
+          "一般地，相似比为 $m:n$ 时，面积比为 $m^2:n^2$，体积比为 $m^3:n^3$。在这个演示中拖动倍数，看看边长和面积的倍数怎样变化。"
+        ],
+        "demo": {
+          "id": "similarity/similarity:scale"
+        },
+        "quick": {
+          "q": "两个三角形的相似比为 $3:4$，小三角形的面积是 $18$ cm²，大三角形的面积是多少 cm²？",
+          "choices": null,
+          "answer": "32",
+          "why": "面积比为 $3^2:4^2=9:16$。由 $9:16=18:S$ 得 $9S=288$，$S=32$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "相似的定义与相似比",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“不改变形状地放大、缩小后能重合”，准确地说是：把一个图形放大或缩小后得到的图形与另一个图形全等时，这两个图形相似。相似图形中，对应线段的长度之比都相等，对应角分别相等。",
+          "$\\triangle ABC$ 与 $\\triangle DEF$ 相似，记作 $\\triangle ABC\\backsim\\triangle DEF$。对应线段的长度之比叫做相似比，相似比为 $1:1$ 时就是全等。"
+        ],
+        "formulas": [
+          "\\triangle ABC\\backsim\\triangle DEF\\ \\Longrightarrow\\ AB:DE=BC:EF=CA:FD,\\quad \\angle A=\\angle D,\\ \\angle B=\\angle E,\\ \\angle C=\\angle F"
+        ],
+        "after": [
+          "如果两个图形对应点的连线都经过同一点 $O$，并且 $O$ 到对应点的距离之比都相等，就说这两个图形位似（处在位似的位置），$O$ 叫做位似中心。位似的两个图形是相似的。演示中的 $A$ 就是这个位似中心。",
+          "易错点：用记号书写时，对应顶点要按相同的顺序排列。写成 $\\triangle ABC\\backsim\\triangle EDF$ 就表示 $A$ 与 $E$、$B$ 与 $D$ 对应，比的式子 $AB:ED$ 就完全是另一回事了。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角形相似的判定条件",
+        "fold": null,
+        "paragraphs": [
+          "前面的三个条件，准确地说如下。设 $\\triangle ABC$ 与 $\\triangle A'B'C'$ 的边为 $a=BC$、$b=CA$、$c=AB$、$a'=B'C'$、$b'=C'A'$、$c'=A'B'$，只要下面任意一条成立，这两个三角形就相似。"
+        ],
+        "formulas": [
+          "a:a'=b:b'=c:c'\\quad(\\text{三组边的比都相等})",
+          "a:a'=c:c',\\ \\angle B=\\angle B'\\quad(\\text{两组边的比相等且夹角相等})",
+          "\\angle B=\\angle B',\\ \\angle C=\\angle C'\\quad(\\text{两组角分别相等})"
+        ],
+        "after": [
+          "比也可以写成同一个三角形中的边排在一起的形式。$a:a'=b:b'$ 与 $a:b=a':b'$ 表示同一件事（都是 $ab'=a'b$）。",
+          "易错点：第二个条件中的角，必须是取了比的两组边所夹的角。即使 $a:a'=c:c'$，而相等的是没有被夹住的 $\\angle A=\\angle A'$，也不一定相似。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角形与线段的比",
+        "fold": null,
+        "paragraphs": [
+          "前面 $DE\\parallel BC$ 的图，准确地说是下面的性质。设 $D$、$E$ 是 $\\triangle ABC$ 的边 $AB$、$AC$ 上的点，若 $DE\\parallel BC$，则下面的比成立。"
+        ],
+        "formulas": [
+          "AD:AB=AE:AC=DE:BC",
+          "AD:DB=AE:EC"
+        ],
+        "after": [
+          "推导：第一个式子，是因为由同位角可得 $\\triangle ADE\\backsim\\triangle ABC$。第二个式子，过 $E$ 作 $AB$ 的平行线，与 $BC$ 交于点 $F$，四边形 $DBFE$ 是平行四边形，所以 $DB=EF$。又因为两组同位角分别相等，$\\triangle ADE\\backsim\\triangle EFC$，所以 $AD:EF=AE:EC$，即 $AD:DB=AE:EC$。",
+          "易错点：$AD:DB=AE:EC$ 成立，但 $AD:DB=DE:BC$ 不成立。与 $DE:BC$ 相等的是部分与整体的比 $AD:AB$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "面积比与体积比",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“面积按平方、体积按立方”，准确地说如下。设相似比为 $m:n$ 的两个图形的面积为 $S$、$S'$，相似比为 $m:n$ 的两个立体的体积为 $V$、$V'$，则下面的式子成立。"
+        ],
+        "formulas": [
+          "S:S'=m^2:n^2",
+          "V:V'=m^3:n^3"
+        ],
+        "after": [
+          "推导：相似比为 $m:n$ 的三角形，底和高都变为 $\\frac{n}{m}$ 倍，所以面积变为 $\\frac{n}{m}\\times\\frac{n}{m}=\\left(\\frac{n}{m}\\right)^2$ 倍。多边形可以分成若干个三角形，所以同样成立；像圆这样由曲线围成的图形，也是同样的比。立体的长、宽、高三个方向都变为 $\\frac{n}{m}$ 倍，所以体积变为 $\\left(\\frac{n}{m}\\right)^3$ 倍。",
+          "相似立体的表面积也是面积，所以表面积之比等于相似比的平方。",
+          "易错点：相似比为 $2:3$ 的三角形中，小三角形面积为 $8$ 时，若直接用相似比列 $8:x=2:3$，会得到 $x=12$；正确的做法是用面积比 $4:9$，得 $x=18$。先弄清问的是什么的比（长度、面积还是体积）。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\triangle ABC\\backsim\\triangle DEF$ 中，$AB=4$，$DE=10$，$BC=7$。求 $EF$ 的长。",
+        "steps": [
+          "$AB$ 与 $DE$、$BC$ 与 $EF$ 分别对应。",
+          "设 $EF=x$，由 $AB:DE=BC:EF$ 得 $4:10=7:x$。",
+          "两外项之积等于两内项之积，所以 $4x=70$，$x=17.5$。",
+          "相似比为 $2:5$，大三角形中的边更长，方向也对。"
+        ],
+        "answer": "$EF=17.5$",
+        "figure": {
+          "caption": "$\\triangle ABC\\backsim\\triangle DEF$。$AB=4$ 与 $DE=10$、$BC=7$ 与 $EF$（图中的 $x$）分别对应。",
+          "shape": "similar-side",
+          "numbers": "4, 10, 7"
+        }
+      },
+      {
+        "prompt": "有两个相似的圆锥，相似比为 $3:5$。小圆锥的体积是 $54$ cm³，求大圆锥的体积。",
+        "steps": [
+          "体积比是相似比的立方，$3^3:5^3=27:125$。",
+          "设大圆锥的体积为 $x$ cm³，则 $54:x=27:125$。",
+          "由 $27x=54\\times125=6750$ 得 $x=250$。"
+        ],
+        "answer": "$250$ cm³"
+      },
+      {
+        "prompt": "$\\triangle ABC$ 的边 $AB$ 上有点 $D$，边 $AC$ 上有点 $E$，且 $DE\\parallel BC$。$AD=6$，$DB=4$，$AE=9$ 时，求 $EC$ 的长。",
+        "steps": [
+          "因为 $DE\\parallel BC$，所以 $\\triangle ADE\\backsim\\triangle ABC$，$AD:AB=AE:AC$。",
+          "$AB=AD+DB=6+4=10$。",
+          "设 $AC=x$，由 $6:10=9:x$ 得 $6x=90$，$x=15$。",
+          "$EC=AC-AE=15-9=6$（用 $AD:DB=AE:EC$ 也得 $6:4=9:6$，答案相同）。"
+        ],
+        "answer": "$EC=6$（$AC=15$）"
+      }
+    ],
+    "summary": [
+      "把一个图形放大或缩小后能与另一个图形重合，这两个图形相似；对应角相等，对应边的比（相似比）都相等。",
+      "三角形在三组边的比都相等、两组边的比相等且夹角相等、两组角分别相等这三种情况中的任意一种下相似。若 $DE\\parallel BC$，则 $AD:AB=AE:AC=DE:BC$。",
+      "相似比为 $m:n$ 时，面积比为 $m^2:n^2$，体积比为 $m^3:n^3$。解比例式时，利用两外项之积等于两内项之积。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "similarity/inscribed-angle": {
+    "hook": {
+      "title": "看球门张角相同的位置，排列在哪里？",
+      "lead": [
+        "把足球球门左右两根门柱记为 $A$、$B$。从射门位置 $P$ 看去的角 $\\angle APB$ 越大，球门看起来就越宽。那么，把 $\\angle APB$ 恰好一样大的位置都集中起来，会排成什么形状呢？",
+        "答案是经过 $A$ 和 $B$ 的圆上的一段弧。这节课验证圆周角定理，即圆中的角（圆周角与圆心角）之间的关系，并看看它怎样引出“看某条线段张角相同的点在同一个圆上”这一性质（定理的逆定理）。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "圆周角与圆心角",
+        "paragraphs": [
+          "在圆 $O$ 上取两点 $A$、$B$，圆被分成两段弧。在不在弧 $AB$ 上的圆上取一点 $P$，$\\angle APB$ 叫做弧 $AB$ 所对的圆周角。",
+          "对同一段弧 $AB$，连接圆心 $O$ 与 $A$、$B$ 所成的 $\\angle AOB$ 叫做弧 $AB$ 所对的圆心角。圆周角的顶点在圆上，圆心角的顶点在圆心。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "弧 $AB$ 所对的圆周角的顶点在哪里？",
+          "choices": [
+            "圆心",
+            "圆外",
+            "圆上"
+          ],
+          "answer": "圆上",
+          "why": "圆周角 $\\angle APB$ 的顶点 $P$ 是不在弧 $AB$ 上的圆上的点。顶点在圆心的是圆心角。"
+        }
+      },
+      {
+        "heading": "圆周角是圆心角的一半",
+        "paragraphs": [
+          "弧 $AB$ 所对的圆周角等于同一段弧所对的圆心角的一半。这叫做圆周角定理。这个图中圆心角是 $110^\\circ$，所以圆周角是 $55^\\circ$。",
+          "理由可以在最简单的情形中验证。经过 $P$ 的直径恰好是 $PB$ 时，$OA=OP$（半径），所以 $\\triangle OAP$ 是等腰三角形，$\\angle OAP=\\angle OPA$。三角形的外角等于与它不相邻的两个内角之和，所以 $\\angle AOB=\\angle OAP+\\angle OPA=2\\angle APB$。",
+          "在演示中让点 $P$ 在圆上移动，看看圆周角是不是总等于圆心角的一半。"
+        ],
+        "figures": [
+          {
+            "caption": "圆 $O$ 上的点 $A$、$B$、$C$。弧 $AB$（不含 $C$ 的一侧）所对的圆心角 $\\angle AOB=110^\\circ$，圆周角 $\\angle ACB$（图中的 $x$）是它的一半，为 $55^\\circ$。",
+            "shape": "inscribed-angle",
+            "numbers": "110"
+          }
+        ],
+        "demo": {
+          "id": "similarity/inscribed-angle:drag-p"
+        },
+        "quick": {
+          "q": "圆心角 $\\angle AOB=96^\\circ$ 时，同一段弧所对的圆周角 $\\angle APB$ 是多少度？",
+          "choices": null,
+          "answer": "48",
+          "why": "圆周角是圆心角的一半，所以是 $96^\\circ\\div2=48^\\circ$。"
+        }
+      },
+      {
+        "heading": "同一段弧，圆周角处处相同",
+        "paragraphs": [
+          "同一段弧 $AB$ 所对的圆周角，都是同一个圆心角的一半。所以无论把点 $P$ 移到不在弧 $AB$ 上的那一侧的什么地方，$\\angle APB$ 的大小都不变。",
+          "在同一个圆中，相等的弧所对的圆周角相等；反过来，相等的圆周角所对的弧相等。这个性质的长处是：能以弧为线索，把圆中相距很远的角联系起来。"
+        ],
+        "figures": [
+          {
+            "caption": "圆上的四点 $A$、$B$、$C$、$D$。$C$、$D$ 在弧 $AB$ 的同侧，所以若 $\\angle ACB=42^\\circ$，则同一段弧所对的 $\\angle ADB$（图中的 $x$）也是 $42^\\circ$。",
+            "shape": "inscribed-same-arc",
+            "numbers": "42"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$C$、$D$ 在弧 $AB$ 的同侧，$\\angle ACB=38^\\circ$。下面哪一组 $\\angle ADB$ 与圆心角 $\\angle AOB$ 是正确的？",
+          "choices": [
+            "$\\angle ADB=19^\\circ$，$\\angle AOB=38^\\circ$",
+            "$\\angle ADB=38^\\circ$，$\\angle AOB=19^\\circ$",
+            "$\\angle ADB=38^\\circ$，$\\angle AOB=76^\\circ$",
+            "$\\angle ADB=76^\\circ$，$\\angle AOB=38^\\circ$"
+          ],
+          "answer": "$\\angle ADB=38^\\circ$，$\\angle AOB=76^\\circ$",
+          "why": "同一段弧所对的圆周角相等，所以 $\\angle ADB=38^\\circ$；圆心角是圆周角的 2 倍，所以 $\\angle AOB=76^\\circ$。"
+        }
+      },
+      {
+        "heading": "直径所对的圆周角是 90°",
+        "paragraphs": [
+          "弧 $AB$ 是半圆时，也就是 $AB$ 是直径时，圆心角 $\\angle AOB$ 是平角 $180^\\circ$。圆周角是它的一半，所以半圆所对的圆周角是 $90^\\circ$。",
+          "所以，由直径 $AB$ 和圆上的点 $C$ 构成的 $\\triangle ABC$ 是以 $C$ 为直角顶点的直角三角形。利用三角形内角和，剩下的角也能马上求出。"
+        ],
+        "figures": [
+          {
+            "caption": "线段 $AB$ 是直径，所以 $\\angle ACB=90^\\circ$。若 $\\angle CAB=25^\\circ$，则 $\\angle ABC$（图中的 $x$）为 $180^\\circ-90^\\circ-25^\\circ=65^\\circ$。",
+            "shape": "inscribed-diameter",
+            "numbers": "25"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$AB$ 是圆的直径，$C$ 是圆上的点。$\\angle ABC=34^\\circ$ 时，$\\angle CAB$ 是多少度？",
+          "choices": null,
+          "answer": "56",
+          "why": "$\\angle ACB=90^\\circ$，所以 $\\angle CAB=180^\\circ-90^\\circ-34^\\circ=56^\\circ$。"
+        }
+      },
+      {
+        "heading": "看线段张角相同的点，在同一个圆上",
+        "paragraphs": [
+          "圆周角定理也可以反过来用。如果两点 $P$、$Q$ 在直线 $AB$ 的同侧，且 $\\angle APB=\\angle AQB$，那么 $A$、$B$、$P$、$Q$ 四点在同一个圆上。这叫做圆周角定理的逆定理。",
+          "开头球门的问题就是这个性质。特别地，使 $\\angle APB=90^\\circ$ 的点 $P$ 在以 $AB$ 为直径的圆上。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "点 $P$、$Q$ 在线段 $AB$ 的同侧，$\\angle APB=\\angle AQB=40^\\circ$。下面哪一项是正确的？",
+          "choices": [
+            "$A$、$B$、$P$、$Q$ 四点在同一个圆上",
+            "$AB$ 是经过 $A$、$B$、$P$ 的圆的直径",
+            "无法确定是否在同一个圆上"
+          ],
+          "answer": "$A$、$B$、$P$、$Q$ 四点在同一个圆上",
+          "why": "两点在同侧且角相等，所以可以用圆周角定理的逆定理。角不是 $90^\\circ$，所以 $AB$ 不是直径。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "圆周角定理",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“圆周角是圆心角的一半”“同一段弧处处相同”，准确地说是下面的定理。设圆 $O$ 中弧 $AB$ 所对的圆周角为 $\\angle APB$，圆心角为 $\\angle AOB$，$Q$ 也是不在弧 $AB$ 上的那一侧圆上的点，则下面的式子成立。"
+        ],
+        "formulas": [
+          "\\angle APB=\\frac{1}{2}\\angle AOB",
+          "\\angle APB=\\angle AQB"
+        ],
+        "after": [
+          "同一段弧所对的圆周角的大小是一定的，等于这段弧所对的圆心角的一半。弧 $AB$ 大于半圆时，把圆心角看作大于 $180^\\circ$ 的角（例如 $240^\\circ$），同样的式子仍然成立（这时圆周角是 $120^\\circ$）。",
+          "易错点：由圆周角求圆心角要乘 2，由圆心角求圆周角要取一半。为了不把由圆心角 $124^\\circ$ 求圆周角算成 $2\\times124^\\circ=248^\\circ$，要先确认给出的是哪一种角。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "圆周角定理的证明",
+        "fold": "derivation",
+        "paragraphs": [
+          "把前面用等腰三角形的说明，按圆心 $O$ 的位置分成三种情形来验证。设经过 $P$ 的直径为 $PD$，由于 $OA=OP$，$OB=OP$，$\\triangle OAP$、$\\triangle OBP$（能构成三角形时）都是等腰三角形。由外角的性质，下面两个式子成立。"
+        ],
+        "formulas": [
+          "\\angle AOD=2\\angle APO,\\qquad \\angle DOB=2\\angle OPB"
+        ],
+        "after": [
+          "(1) $O$ 在 $\\angle APB$ 的边上时：$D$ 与 $A$ 或 $B$ 重合，这就是在直观层看到的说明。",
+          "(2) $O$ 在 $\\angle APB$ 的内部时：$\\angle AOB=\\angle AOD+\\angle DOB=2(\\angle APO+\\angle OPB)=2\\angle APB$。",
+          "(3) $O$ 在 $\\angle APB$ 的外部时：例如设射线 $PA$ 在 $PD$ 与 $PB$ 之间，则 $\\angle APB=\\angle OPB-\\angle APO$，$\\angle AOB=\\angle DOB-\\angle AOD$。由上面两个式子得 $\\angle AOB=2\\angle OPB-2\\angle APO=2\\angle APB$（$PB$ 在中间时，把 $A$ 与 $B$ 交换即可，道理相同）。无论哪种情形都有 $\\angle APB=\\frac{1}{2}\\angle AOB$，同一段弧所对的圆周角相等也由此得出。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "弧与圆周角",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“相等的弧，圆周角相等”，准确地说如下。在同一个圆中，(1) 相等的弧所对的圆周角相等，(2) 相等的圆周角所对的弧相等。用记号 $\\overset{\\frown}{AB}$ 表示弧 $AB$，可以写成下面的样子。"
+        ],
+        "formulas": [
+          "\\overset{\\frown}{AB}=\\overset{\\frown}{CD}\\iff\\angle APB=\\angle CQD"
+        ],
+        "after": [
+          "圆周角的大小与它所对的弧长成正比。例如把圆周六等分，分点依次为 $A$、$B$、$C$、$D$、$E$、$F$，则 $\\overset{\\frown}{AB}$ 所对的圆心角是 $60^\\circ$，圆周角是 $30^\\circ$；两份长的 $\\overset{\\frown}{AC}$ 所对的圆周角是 $60^\\circ$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "直径与圆周角，圆周角定理的逆定理",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“直径所对的是 $90^\\circ$”，是圆心角为 $180^\\circ$ 时的圆周角定理。反过来，若 $\\angle APB=90^\\circ$，则点 $P$ 在以 $AB$ 为直径的圆上。",
+          "“看线段张角相同的点在同一个圆上”，准确地说是下面的圆周角定理的逆定理。两点 $P$、$Q$ 在直线 $AB$ 的同侧时，若 $\\angle APB=\\angle AQB$，则 $A$、$B$、$P$、$Q$ 四点在同一个圆上。"
+        ],
+        "formulas": [
+          "\\angle APB=\\frac{1}{2}\\times180^\\circ=90^\\circ\\quad(AB\\ \\text{是直径})",
+          "\\angle APB=\\angle AQB\\ \\Longrightarrow\\ A,\\ B,\\ P,\\ Q\\ \\text{在同一个圆上}"
+        ],
+        "after": [
+          "推导：作经过 $A$、$B$、$P$ 的圆。假设 $Q$ 在这个圆的内部，延长 $AQ$ 与圆交于点 $R$，则 $\\angle AQB$ 是 $\\triangle QRB$ 的外角，所以 $\\angle AQB>\\angle ARB=\\angle APB$，与假设矛盾。同样，若 $Q$ 在圆的外部，则 $\\angle AQB<\\angle APB$，所以 $Q$ 在圆上。",
+          "易错点：$P$、$Q$ 在直线 $AB$ 的两侧时，不能用这个逆定理（两侧的圆周角之和为 $180^\\circ$。只有两者都是 $90^\\circ$，也就是 $AB$ 为直径时才相等。这作为圆内接四边形的性质，在“用圆周角证明”一课的拓展中介绍）。另外，求直径所对圆周角的问题时，不是从平角 $180^\\circ$ 中减，而是从直角 $90^\\circ$ 和三角形内角和来考虑。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "圆 $O$ 上有点 $A$、$B$、$P$，$P$ 不在劣弧 $AB$ 上。$\\angle OAB=24^\\circ$ 时，求 $\\angle APB$。",
+        "steps": [
+          "$OA=OB$（半径），所以 $\\triangle OAB$ 是等腰三角形，$\\angle OBA=\\angle OAB=24^\\circ$。",
+          "$\\angle AOB=180^\\circ-24^\\circ\\times2=132^\\circ$。",
+          "$\\angle APB$ 是弧 $AB$ 所对的圆周角，所以是 $132^\\circ\\div2=66^\\circ$。"
+        ],
+        "answer": "$\\angle APB=66^\\circ$"
+      },
+      {
+        "prompt": "圆上有四点 $A$、$C$、$B$、$D$ 按这个顺序排列，$AB$ 是直径。$\\angle CAB=28^\\circ$ 时，求 $\\angle ADC$。",
+        "steps": [
+          "$AB$ 是直径，所以 $\\angle ACB=90^\\circ$。",
+          "由 $\\triangle ABC$ 的内角和，$\\angle ABC=180^\\circ-90^\\circ-28^\\circ=62^\\circ$。",
+          "$\\angle ADC$ 与 $\\angle ABC$ 都是弧 $AC$ 所对的圆周角（$B$、$D$ 在弧 $AC$ 的同侧）。",
+          "所以 $\\angle ADC=\\angle ABC=62^\\circ$。"
+        ],
+        "answer": "$\\angle ADC=62^\\circ$"
+      },
+      {
+        "prompt": "有四边形 $ABCD$（顶点按此顺序），$A$、$D$ 两点在直线 $BC$ 的同侧。$\\angle BAC=\\angle BDC=47^\\circ$，$\\angle ACB=58^\\circ$ 时，求 $\\angle ADB$。",
+        "steps": [
+          "由已知，$A$、$D$ 在直线 $BC$ 的同侧，且 $\\angle BAC=\\angle BDC$，所以由圆周角定理的逆定理，$A$、$B$、$C$、$D$ 四点在同一个圆上。",
+          "$\\angle ADB$ 与 $\\angle ACB$ 都是弧 $AB$ 所对的圆周角（$C$、$D$ 在弧 $AB$ 的同侧）。",
+          "所以 $\\angle ADB=\\angle ACB=58^\\circ$。"
+        ],
+        "answer": "$\\angle ADB=58^\\circ$"
+      }
+    ],
+    "summary": [
+      "弧 $AB$ 所对的圆周角 $\\angle APB$ 等于同一段弧所对的圆心角 $\\angle AOB$ 的一半，同一段弧所对的圆周角处处相等。",
+      "直径所对的圆周角是 $90^\\circ$。在同一个圆中，相等的弧所对的圆周角相等，相等的圆周角所对的弧相等。",
+      "若两点 $P$、$Q$ 在直线 $AB$ 的同侧，且 $\\angle APB=\\angle AQB$，则 $A$、$B$、$P$、$Q$ 四点在同一个圆上（圆周角定理的逆定理）。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

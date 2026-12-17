@@ -1,0 +1,550 @@
+{
+  "sets/operations": {
+    "hook": {
+      "title": "\"Multiples of 2 or multiples of 3\" versus \"multiples of 2 and multiples of 3\": which is more?",
+      "lead": [
+        "Counting the integers from 1 to 12, the multiples of 2 or multiples of 3 are 2, 3, 4, 6, 8, 9, 10, 12, which is 8 numbers, while the multiples of 2 and multiples of 3 are 6 and 12, which is 2 numbers. \"Or\" gathers broadly; \"and\" gathers narrowly.",
+        "In search conditions and survey tallies too, \"or,\" \"and,\" and \"not\" change what gets gathered. You'll learn to write a collection of things as a set and to express combinations of conditions precisely with three operations: union, intersection, and complement."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A set is a collection where it's clear whether something belongs or not",
+        "paragraphs": [
+          "If $A$ is the collection of positive divisors of 12, you can write $A=\\{1,\\ 2,\\ 3,\\ 4,\\ 6,\\ 12\\}$. Each individual thing that makes up a set is called an element; we write $3\\in A$ to say 3 is an element of $A$, and $5\\notin A$ to say 5 is not.",
+          "Instead of listing the elements, you can also write it with a condition: $A=\\{x\\mid x\\ \\text{is a positive divisor of 12}\\}$. Something like \"the collection of large numbers,\" where membership depends on who you ask, is not called a set."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many elements does $P=\\{x\\mid x\\ \\text{is a prime number at most 10}\\}$ have?",
+          "choices": null,
+          "answer": "4",
+          "why": "$P=\\{2,\\ 3,\\ 5,\\ 7\\}$, so there are 4. 1 is not a prime number."
+        }
+      },
+      {
+        "heading": "Subsets: everything is inside",
+        "paragraphs": [
+          "Every element of $B=\\{2,\\ 4\\}$ is an element of $A=\\{1,\\ 2,\\ 3,\\ 4,\\ 6,\\ 12\\}$. In this case we say $B$ is a subset of $A$ and write $B\\subset A$.",
+          "A set with no elements at all is called the empty set and is written $\\emptyset$. By convention, the empty set is a subset of every set."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is NOT a subset of $C=\\{1,\\ 2,\\ 3\\}$?",
+          "choices": [
+            "$\\{1,\\ 3\\}$",
+            "$\\{2,\\ 4\\}$",
+            "$\\emptyset$"
+          ],
+          "answer": "$\\{2,\\ 4\\}$",
+          "why": "4 is not an element of $C$, so $\\{2,\\ 4\\}$ is not a subset of $C$."
+        }
+      },
+      {
+        "heading": "\"And\" is the intersection; \"or\" is the union",
+        "paragraphs": [
+          "Compare the positive divisors of 12, $A=\\{1,\\ 2,\\ 3,\\ 4,\\ 6,\\ 12\\}$, with the positive divisors of 18, $B=\\{1,\\ 2,\\ 3,\\ 6,\\ 9,\\ 18\\}$. The set of elements in both, $A\\cap B=\\{1,\\ 2,\\ 3,\\ 6\\}$, is called the intersection (the common divisors of 12 and 18).",
+          "The set of elements in at least one of them, $A\\cup B=\\{1,\\ 2,\\ 3,\\ 4,\\ 6,\\ 9,\\ 12,\\ 18\\}$, is called the union. The elements in both, 1, 2, 3, 6, are written only once. In this figure, the overlap is $A\\cap B$, and the whole of the two circles is $A\\cup B$."
+        ],
+        "figures": [
+          {
+            "caption": "The set $A$ of positive divisors of 12 (left circle) and the set $B$ of positive divisors of 18 (right circle). The overlap holds 1, 2, 3, 6; only $A$ holds 4, 12; only $B$ holds 9, 18.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -2.6,
+                  2.6
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "(x + 1)^2 + y^2 = 4",
+                  "label": "A",
+                  "labelAt": [
+                    -2.9,
+                    1.9
+                  ]
+                },
+                {
+                  "implicit": "(x - 1)^2 + y^2 = 4",
+                  "label": "B",
+                  "labelAt": [
+                    2.9,
+                    1.9
+                  ]
+                }
+              ],
+              "points": [
+                {
+                  "x": -2,
+                  "y": 0.7,
+                  "label": "4"
+                },
+                {
+                  "x": -2,
+                  "y": -0.7,
+                  "label": "12"
+                },
+                {
+                  "x": -0.35,
+                  "y": 0.6,
+                  "label": "1"
+                },
+                {
+                  "x": 0.35,
+                  "y": 0.6,
+                  "label": "2"
+                },
+                {
+                  "x": -0.35,
+                  "y": -0.6,
+                  "label": "3"
+                },
+                {
+                  "x": 0.35,
+                  "y": -0.6,
+                  "label": "6"
+                },
+                {
+                  "x": 2,
+                  "y": 0.7,
+                  "label": "9"
+                },
+                {
+                  "x": 2,
+                  "y": -0.7,
+                  "label": "18"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $A=\\{2,\\ 4,\\ 6,\\ 8,\\ 10\\}$ and $B=\\{3,\\ 6,\\ 9\\}$, what is $A\\cap B$?",
+          "choices": [
+            "$\\{6\\}$",
+            "$\\{2,\\ 3,\\ 4,\\ 6,\\ 8,\\ 9,\\ 10\\}$",
+            "$\\emptyset$"
+          ],
+          "answer": "$\\{6\\}$",
+          "why": "Only 6 is in both. Gathering everything, $\\{2,\\ 3,\\ 4,\\ 6,\\ 8,\\ 9,\\ 10\\}$, gives the union $A\\cup B$."
+        }
+      },
+      {
+        "heading": "For a complement, first fix the universal set",
+        "paragraphs": [
+          "The set of everything under consideration is called the universal set and is written $U$. The set of elements of $U$ that are not in $A$ is called the complement of $A$ and is written $\\overline{A}$.",
+          "If $U=\\{1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 9,\\ 10\\}$ and $A$ is the set of even numbers, then $\\overline{A}=\\{1,\\ 3,\\ 5,\\ 7,\\ 9\\}$. If you change the universal set to 1 through 12, $\\overline{A}$ also contains 11. The complement isn't determined until you fix the universal set."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Let $U$ be the set of integers from 1 to 20 inclusive, and $A$ the set of multiples of 3. How many elements does $\\overline{A}$ have?",
+          "choices": null,
+          "answer": "14",
+          "why": "$A=\\{3,\\ 6,\\ 9,\\ 12,\\ 15,\\ 18\\}$ has 6 elements, so $\\overline{A}$ has $20-6=14$."
+        }
+      },
+      {
+        "heading": "Set difference: in A but not in B",
+        "paragraphs": [
+          "The set of elements of $A$ that are not in $B$ is called the set difference and is written $A-B$. It's \"in $A$ and not in $B$,\" so $A-B=A\\cap\\overline{B}$.",
+          "For the divisors of 12, $A$, and the divisors of 18, $B$, $A-B=\\{4,\\ 12\\}$ and $B-A=\\{9,\\ 18\\}$. Unlike subtraction of numbers, $A-B$ and $B-A$ are in general different sets."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $A=\\{1,\\ 3,\\ 5,\\ 7,\\ 9\\}$ and $B=\\{1,\\ 2,\\ 3\\}$, what is $A-B$?",
+          "choices": [
+            "$\\{2\\}$",
+            "$\\{1,\\ 3\\}$",
+            "$\\{5,\\ 7,\\ 9\\}$"
+          ],
+          "answer": "$\\{5,\\ 7,\\ 9\\}$",
+          "why": "It's what's left of $A$ after removing 1 and 3, which are also in $B$. $\\{2\\}$ is $B-A$."
+        }
+      },
+      {
+        "heading": "Taking complements swaps \"and\" and \"or\"",
+        "paragraphs": [
+          "A number that is not \"a multiple of 2 or a multiple of 3\" is a number that is \"not a multiple of 2 and not a multiple of 3.\" In sets, this is $\\overline{A\\cup B}=\\overline{A}\\cap\\overline{B}$.",
+          "Likewise, a number that is not \"a multiple of 2 and a multiple of 3\" is a number that is \"not a multiple of 2 or not a multiple of 3,\" so $\\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}$. These are called De Morgan's laws."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which set equals $\\overline{A\\cup B}$?",
+          "choices": [
+            "$\\overline{A}\\cup\\overline{B}$",
+            "$\\overline{A}\\cap\\overline{B}$",
+            "$A\\cap B$"
+          ],
+          "answer": "$\\overline{A}\\cap\\overline{B}$",
+          "why": "It's the collection of elements in neither $A$ nor $B$, so it's the intersection of $\\overline{A}$ and $\\overline{B}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Sets, elements, and how to write them",
+        "fold": null,
+        "paragraphs": [
+          "\"A collection where it's clear whether something belongs or not\" from before is, precisely, as follows. A collection of things with a clearly defined range is called a set, and each individual thing that makes up the set is called an element (or member). We write $a\\in A$ when $a$ is an element of the set $A$, and $a\\notin A$ when it is not.",
+          "There are two ways to write a set: listing the elements, as in $\\{1,\\ 2,\\ 3\\}$, and stating a condition, as in $\\{x\\mid x\\ \\text{satisfies a condition}\\}$. The set doesn't change with the order in which the elements are listed or with whether an element is written twice."
+        ],
+        "formulas": [
+          "A=\\{x\\mid x\\ \\text{is a positive divisor of 12}\\}=\\{1,\\ 2,\\ 3,\\ 4,\\ 6,\\ 12\\}"
+        ],
+        "after": [
+          "A set with finitely many elements is called a finite set, and one with infinitely many (such as all natural numbers) is called an infinite set. Write an infinite set in a form that shows the rule, like $\\{2,\\ 4,\\ 6,\\ \\dots\\}$, or with a condition.",
+          "Even when you consider only one set, deciding the range you're working within (the universal set) lets you form the complement correctly later."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Subsets and equal sets",
+        "fold": null,
+        "paragraphs": [
+          "\"Everything is inside\" from before means that \"if $x\\in B$, then $x\\in A$\" holds for every $x$. In this case we write $B\\subset A$ (this includes the case $B=A$).",
+          "When both $A\\subset B$ and $B\\subset A$ hold, we say $A$ and $B$ are equal and write $A=B$. It means they have exactly the same elements."
+        ],
+        "formulas": [
+          "B\\subset A\\iff(x\\in B\\implies x\\in A),\\qquad A=B\\iff A\\subset B\\ \\text{and}\\ B\\subset A"
+        ],
+        "after": [
+          "Common mistake: $\\in$ is a relation between an element and a set, while $\\subset$ is a relation between two sets. Even though $2\\in A$ is correct, don't write $2\\subset A$; write it as a set: $\\{2\\}\\subset A$.",
+          "The empty set $\\emptyset$ has no elements, so there is no \"element of $\\emptyset$ that isn't in $A$.\" That's why $\\emptyset\\subset A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Intersection and union",
+        "fold": null,
+        "paragraphs": [
+          "\"And\" and \"or\" from before are the following definitions. The set of all elements belonging to both $A$ and $B$ is the intersection $A\\cap B$, and the set of all elements belonging to at least one of them is the union $A\\cup B$. When $A\\cap B=\\emptyset$, $A$ and $B$ have no elements in common."
+        ],
+        "formulas": [
+          "A\\cap B=\\{x\\mid x\\in A\\ \\text{and}\\ x\\in B\\},\\qquad A\\cup B=\\{x\\mid x\\in A\\ \\text{or}\\ x\\in B\\}"
+        ],
+        "after": [
+          "Sets of intervals of numbers work the same way. With all real numbers as the universal set, if $A=\\{x\\mid-1<x\\le3\\}$ and $B=\\{x\\mid1<x<5\\}$, then $A\\cap B=\\{x\\mid1<x\\le3\\}$ and $A\\cup B=\\{x\\mid-1<x<5\\}$. Draw the two intervals on a number line and read off the overlap (the intersection) and the part covered by either one (the union).",
+          "Common mistake: in mathematics, \"or\" includes the case of both. $A\\cup B$ contains all three kinds of elements: only in $A$, only in $B$, and in both.",
+          "Common mistake: to find an intersection, go through the elements of one set one by one and keep only those that are also in the other. Whether an endpoint is included ($\\le$ versus $<$) is also decided by whether it satisfies both conditions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Complements and set differences",
+        "fold": null,
+        "paragraphs": [
+          "The complement from before is defined after fixing the universal set $U$. The set of all elements of $U$ that do not belong to $A$ is called the complement $\\overline{A}$ of $A$ with respect to $U$. The set of all elements of $A$ that do not belong to $B$ is called the set difference $A-B$, and $A-B=A\\cap\\overline{B}$."
+        ],
+        "formulas": [
+          "\\overline{A}=\\{x\\mid x\\in U\\ \\text{and}\\ x\\notin A\\}",
+          "A\\cup\\overline{A}=U,\\qquad A\\cap\\overline{A}=\\emptyset,\\qquad \\overline{\\overline{A}}=A"
+        ],
+        "after": [
+          "For intervals of numbers, taking the complement swaps the endpoints' inclusion. With all real numbers as $U$, if $A=\\{x\\mid-1<x\\le3\\}$, then $\\overline{A}=\\{x\\mid x\\le-1\\ \\text{or}\\ x>3\\}$. $-1$ is not in $A$, so it is in $\\overline{A}$; 3 is in $A$, so it is not in $\\overline{A}$.",
+          "Common mistake: after writing a complement, check that the elements of $A$ and $\\overline{A}$ together make up $U$ and that they don't overlap. If you've missed something, the total number of elements won't match $U$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "De Morgan's laws",
+        "fold": null,
+        "paragraphs": [
+          "The swapping of \"and\" and \"or\" from before is the following pair of equations. You can check them by asking where an element $x$ belongs. $x\\in\\overline{A\\cup B}$ means it is not the case that \"$x\\in A$ or $x\\in B$,\" that is, \"$x\\notin A$ and $x\\notin B$,\" which is the same as $x\\in\\overline{A}\\cap\\overline{B}$."
+        ],
+        "formulas": [
+          "\\overline{A\\cup B}=\\overline{A}\\cap\\overline{B},\\qquad \\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}"
+        ],
+        "after": [
+          "To find $\\overline{A\\cup B}$, you get the same result whether you first find $A\\cup B$ and remove it from the whole, or take the intersection of $\\overline{A}$ and $\\overline{B}$. Find it one way and check it the other, and you'll catch mistakes.",
+          "Common mistake: don't write $\\overline{A\\cap B}$ as $\\overline{A}\\cap\\overline{B}$. If $U=\\{1,\\ 2,\\ 3,\\ 4\\}$, $A=\\{1,\\ 2\\}$, and $B=\\{2,\\ 3\\}$, then $\\overline{A\\cap B}=\\{1,\\ 3,\\ 4\\}$, but $\\overline{A}\\cap\\overline{B}=\\{4\\}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Distributive laws",
+        "fold": "advanced",
+        "paragraphs": [
+          "For three sets, distributive laws similar to $a(b+c)=ab+ac$ for numbers hold. That's because $x\\in A\\cap(B\\cup C)$ means \"$x\\in A$ and ($x\\in B$ or $x\\in C$),\" which means the same as \"($x\\in A$ and $x\\in B$) or ($x\\in A$ and $x\\in C$).\""
+        ],
+        "formulas": [
+          "A\\cap(B\\cup C)=(A\\cap B)\\cup(A\\cap C),\\qquad A\\cup(B\\cap C)=(A\\cup B)\\cap(A\\cup C)"
+        ],
+        "after": [
+          "The second equation has no counterpart in arithmetic with numbers. A feature of set operations is that the laws still hold when you swap $\\cap$ and $\\cup$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Let the universal set be $U=\\{x\\mid x\\ \\text{is an integer from 1 to 12 inclusive}\\}$, let $A$ be the set of multiples of 2, and let $B$ be the set of multiples of 3. Find $A\\cap B$, $A\\cup B$, and $\\overline{A\\cup B}$.",
+        "steps": [
+          "$A=\\{2,\\ 4,\\ 6,\\ 8,\\ 10,\\ 12\\}$, $B=\\{3,\\ 6,\\ 9,\\ 12\\}$.",
+          "The elements in both are 6 and 12, so $A\\cap B=\\{6,\\ 12\\}$.",
+          "$A\\cup B=\\{2,\\ 3,\\ 4,\\ 6,\\ 8,\\ 9,\\ 10,\\ 12\\}$ (8 elements).",
+          "Removing the 8 elements of $A\\cup B$ from the 12 elements of $U$ gives $\\overline{A\\cup B}=\\{1,\\ 5,\\ 7,\\ 11\\}$."
+        ],
+        "answer": "$A\\cap B=\\{6,\\ 12\\}$, $A\\cup B=\\{2,\\ 3,\\ 4,\\ 6,\\ 8,\\ 9,\\ 10,\\ 12\\}$, $\\overline{A\\cup B}=\\{1,\\ 5,\\ 7,\\ 11\\}$ (4 elements)"
+      },
+      {
+        "prompt": "Let the universal set be all real numbers, and let $A=\\{x\\mid-2\\le x<3\\}$ and $B=\\{x\\mid x\\ge1\\}$. Find $A\\cap B$, $A\\cup B$, and $\\overline{A}$.",
+        "steps": [
+          "$A\\cap B$ is the range satisfying both conditions: $x\\ge1$ and $x<3$, so it is $\\{x\\mid1\\le x<3\\}$.",
+          "$A\\cup B$ is the range satisfying at least one condition. $-2\\le x<3$ and $x\\ge1$ join with no gap, so it is $\\{x\\mid x\\ge-2\\}$.",
+          "$\\overline{A}$ is the outside of $A$. $-2$ is in $A$, so leave it out; 3 is not in $A$, so include it: $\\{x\\mid x<-2\\ \\text{or}\\ x\\ge3\\}$."
+        ],
+        "answer": "$A\\cap B=\\{x\\mid1\\le x<3\\}$, $A\\cup B=\\{x\\mid x\\ge-2\\}$, $\\overline{A}=\\{x\\mid x<-2\\ \\text{or}\\ x\\ge3\\}$"
+      },
+      {
+        "prompt": "For $U=\\{1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 9,\\ 10\\}$, $A=\\{1,\\ 2,\\ 3,\\ 4,\\ 5\\}$, and $B=\\{4,\\ 5,\\ 6,\\ 7\\}$, find $\\overline{A\\cap B}$ in two ways and check that they agree.",
+        "steps": [
+          "First way: $A\\cap B=\\{4,\\ 5\\}$, so $\\overline{A\\cap B}=\\{1,\\ 2,\\ 3,\\ 6,\\ 7,\\ 8,\\ 9,\\ 10\\}$.",
+          "Second way: $\\overline{A}=\\{6,\\ 7,\\ 8,\\ 9,\\ 10\\}$, $\\overline{B}=\\{1,\\ 2,\\ 3,\\ 8,\\ 9,\\ 10\\}$.",
+          "$\\overline{A}\\cup\\overline{B}=\\{1,\\ 2,\\ 3,\\ 6,\\ 7,\\ 8,\\ 9,\\ 10\\}$, which agrees with the first way (De Morgan's laws)."
+        ],
+        "answer": "$\\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}=\\{1,\\ 2,\\ 3,\\ 6,\\ 7,\\ 8,\\ 9,\\ 10\\}$ ($10-2=8$ elements)"
+      }
+    ],
+    "summary": [
+      "A set is a collection of things with a clearly defined range; distinguish $a\\in A$ (element) from $B\\subset A$ (subset). You can write a set by listing its elements or by stating a condition.",
+      "The intersection $A\\cap B$ gathers by \"and,\" and the union $A\\cup B$ gathers by \"or\" (including both). For the complement $\\overline{A}$, fix the universal set $U$ first, then gather the elements not in $A$.",
+      "The set difference is $A-B=A\\cap\\overline{B}$. As in De Morgan's laws $\\overline{A\\cup B}=\\overline{A}\\cap\\overline{B}$ and $\\overline{A\\cap B}=\\overline{A}\\cup\\overline{B}$, taking complements swaps $\\cap$ and $\\cup$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "sets/venn": {
+    "hook": {
+      "title": "In a class of 30, 18 like English and 15 like math. At least how many like both?",
+      "lead": [
+        "18 plus 15 is 33, which is more than the 30 students in the class. We counted everyone once and still got too many because the students who like both were counted twice. The extra 3 must at least be in the overlap.",
+        "We'll organize this kind of \"counting with overlaps\" as the number of elements of sets. If you split the whole into 4 regions with a Venn diagram, the formulas for \"at least one,\" \"neither,\" and \"only one\" in survey tallies can all be read from the same diagram."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Adding counts the overlap twice",
+        "paragraphs": [
+          "We write the number of elements of a finite set $A$ as $n(A)$. In a group of 25 people, let $A$ be the set of people who have a dog and $B$ the set of people who have a cat, with $n(A)=9$, $n(B)=7$, and $n(A\\cap B)=3$ people who have both.",
+          "$9+7=16$ counts the 3 people who have both twice, once on the dog side and once on the cat side. Subtracting one of those counts, the number of people who have at least one is $n(A\\cup B)=9+7-3=13$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $n(A)=12$, $n(B)=10$, and $n(A\\cap B)=4$, what is $n(A\\cup B)$?",
+          "choices": null,
+          "answer": "18",
+          "why": "$12+10-4=18$. Subtract the overlap of 4 just once."
+        }
+      },
+      {
+        "heading": "A Venn diagram splits the whole into 4 regions",
+        "paragraphs": [
+          "Drawing $A$ and $B$ inside the universal set $U$ splits it into 4 regions: \"only $A$,\" \"both,\" \"only $B$,\" and \"neither.\" The number in only $A$ is $n(A)-n(A\\cap B)$, and the number in only $B$ is $n(B)-n(A\\cap B)$.",
+          "Change the numbers in this demo and you'll see how the counts in the 4 regions change. However you change them, the counts in the 4 regions add up to $n(U)$, and no region becomes negative."
+        ],
+        "demo": {
+          "id": "sets/venn:counts"
+        },
+        "quick": {
+          "q": "If $n(U)=40$, $n(A)=22$, $n(B)=15$, and $n(A\\cap B)=6$, how many elements are in \"only $A$\"?",
+          "choices": null,
+          "answer": "16",
+          "why": "From the 22 elements of $A$, remove the 6 that are also in $B$: $22-6=16$."
+        }
+      },
+      {
+        "heading": "\"Neither\" is the whole minus the union",
+        "paragraphs": [
+          "The set of elements in neither $A$ nor $B$ is the complement of the union, $\\overline{A\\cup B}$. You find its size by subtracting $n(A\\cup B)$ from the size of the whole.",
+          "In the opening class, if exactly 5 students like both, then $18+15-5=28$ like at least one, and $30-28=2$ like neither. If you subtract the two counts from the whole one after the other, as in $30-18-15$, you subtract the overlap twice."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of 60 people, 35 are in $A$, 30 are in $B$, and 20 are in both. How many are in neither?",
+          "choices": null,
+          "answer": "15",
+          "why": "$n(A\\cup B)=35+30-20=45$, so $60-45=15$ people."
+        }
+      },
+      {
+        "heading": "If you know the union, you can work back to the overlap",
+        "paragraphs": [
+          "Rearranging the union formula gives $n(A\\cap B)=n(A)+n(B)-n(A\\cup B)$. If you know the number in neither, first find $n(A\\cup B)=n(U)-(\\text{number in neither})$, then use this formula to get the overlap.",
+          "In the opening class, $n(A\\cup B)$ is at most 30, so $n(A\\cap B)\\ge18+15-30=3$. So at least 3 students like both, and these 3 are exactly \"the extra.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $n(U)=50$, $n(A)=30$, $n(B)=28$, and 4 elements are in neither, what is $n(A\\cap B)$?",
+          "choices": [
+            "$8$",
+            "$12$",
+            "$4$"
+          ],
+          "answer": "$12$",
+          "why": "$n(A\\cup B)=50-4=46$, so $n(A\\cap B)=30+28-46=12$."
+        }
+      },
+      {
+        "heading": "\"Only one\" subtracts the overlap twice",
+        "paragraphs": [
+          "The elements in exactly one of the sets are only $A$ and only $B$ together. That's $\\{n(A)-n(A\\cap B)\\}+\\{n(B)-n(A\\cap B)\\}$, which subtracts the overlap twice.",
+          "The same thing can be written as $n(A\\cup B)-n(A\\cap B)$. What's left of the union after removing the overlap is \"only one.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $n(A)=20$, $n(B)=17$, and $n(A\\cap B)=6$, how many elements are in exactly one of the sets?",
+          "choices": [
+            "$31$",
+            "$37$",
+            "$25$"
+          ],
+          "answer": "$25$",
+          "why": "$20+17-2\\times6=25$. 31 is the union $n(A\\cup B)$, which also includes the 6 elements in the overlap."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The number of elements",
+        "fold": null,
+        "paragraphs": [
+          "$n(A)$ from before is, precisely, the number of elements of the finite set $A$. For the empty set, $n(\\emptyset)=0$.",
+          "When counting the elements of sets, fix the universal set $U$, split $U$ into non-overlapping regions with a Venn diagram, and write in the count for each region. Once it's split into non-overlapping regions, you can total the counts with addition alone."
+        ],
+        "after": [
+          "When tallying people, it's important to split things so that each person belongs to exactly one region. \"Likes English\" and \"likes both\" overlap, so you can't just add them."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of elements of a union (inclusion-exclusion principle)",
+        "fold": null,
+        "paragraphs": [
+          "\"Subtract one of those counts\" from before is the following formula. The three regions only $A$, both, and only $B$ don't overlap, and together they make $A\\cup B$."
+        ],
+        "formulas": [
+          "n(A\\cup B)=n(A)+n(B)-n(A\\cap B)",
+          "A\\cap B=\\emptyset\\ \\text{implies}\\quad n(A\\cup B)=n(A)+n(B)"
+        ],
+        "after": [
+          "Derivation: $n(A\\cup B)=\\{n(A)-n(A\\cap B)\\}+n(A\\cap B)+\\{n(B)-n(A\\cap B)\\}=n(A)+n(B)-n(A\\cap B)$.",
+          "Common mistake: you may use $n(A\\cup B)=n(A)+n(B)$ only when there is no intersection. If there's an overlap and you forget to subtract it, you overcount."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Complements and \"neither\"",
+        "fold": null,
+        "paragraphs": [
+          "\"Subtract from the whole\" from before is the formula for the size of a complement. The set of elements in neither is $\\overline{A\\cup B}$, which by De Morgan's laws can also be written $\\overline{A}\\cap\\overline{B}$."
+        ],
+        "formulas": [
+          "n(\\overline{A})=n(U)-n(A)",
+          "n(\\overline{A}\\cap\\overline{B})=n(\\overline{A\\cup B})=n(U)-n(A\\cup B)",
+          "n(A\\cap\\overline{B})=n(A)-n(A\\cap B)"
+        ],
+        "after": [
+          "The third formula is the size of \"only $A$\" (in $A$ and not in $B$). For example, the number of people who \"have a dog but not a cat\" is found with $n(A)-n(A\\cap B)$.",
+          "Common mistake: what you subtract from the whole is the union $n(A\\cup B)$. $n(U)-n(A)-n(B)$ subtracts the overlap twice, so if there is an overlap it comes out too small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The size of \"only one\" and the possible range of the overlap",
+        "fold": null,
+        "paragraphs": [
+          "\"Subtract the overlap twice\" from before is the following formula. Also, because every region has a count of 0 or more, the possible range of the overlap is determined."
+        ],
+        "formulas": [
+          "(\\text{only one})=n(A\\cup B)-n(A\\cap B)=n(A)+n(B)-2n(A\\cap B)",
+          "n(A)+n(B)-n(U)\\le n(A\\cap B)\\le n(A),\\qquad n(A\\cap B)\\le n(B),\\qquad n(A\\cap B)\\ge0"
+        ],
+        "after": [
+          "For the opening class ($n(U)=30$, $n(A)=18$, $n(B)=15$), $3\\le n(A\\cap B)\\le15$. The largest number liking both happens when all 15 students who like math also like English.",
+          "Common mistake: don't answer $n(A\\cup B)$ for \"only one.\" The union also includes the elements in both."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Organizing it in a 2×2 table",
+        "fold": null,
+        "paragraphs": [
+          "The 4 regions of the Venn diagram from before correspond one-to-one to the cells of a table with \"in $A$ or not\" down the side and \"in $B$ or not\" across the top. For the opening class with exactly 5 students who like both, the table is as follows.",
+          "It's the same form as the cross-tabulation tables often used for survey tallies, and you can do the same calculations without drawing a Venn diagram."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc|c} & B & \\overline{B} & \\text{Total}\\\\ \\hline A & 5 & 13 & 18\\\\ \\overline{A} & 10 & 2 & 12\\\\ \\hline \\text{Total} & 15 & 15 & 30 \\end{array}"
+        ],
+        "after": [
+          "The row totals are $n(A)=18$ and $n(\\overline{A})=12$, the column totals are $n(B)=15$ and $n(\\overline{B})=15$, and the bottom-right corner is $n(U)=30$. The top-left cell is $n(A\\cap B)$, and the bottom-right inner cell is \"neither,\" $n(\\overline{A}\\cap\\overline{B})$.",
+          "Once you fill in the numbers you know, the remaining cells fill in with only addition and subtraction. Checking that the sum of the 4 cells, the row totals, and the column totals all agree also checks your calculation.",
+          "Common mistake: don't add the numbers in the \"Total\" row or column (such as $n(A)$) together with the cell numbers. The cells don't overlap, so you can add them, but a \"Total\" is already the sum of several cells."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for word problems",
+        "fold": null,
+        "paragraphs": [
+          "The problems from before can all be solved with these steps: (1) define the universal set $U$ and the sets $A,\\ B$ in words, (2) write each known count as one of $n(U)$, $n(A)$, $n(B)$, $n(A\\cap B)$, $n(\\overline{A\\cup B})$, (3) decide which region you want and choose the formula, (4) write in the counts for the 4 regions and check that they add up to $n(U)$."
+        ],
+        "after": [
+          "\"At least one\" is $A\\cup B$, \"both\" is $A\\cap B$, \"neither\" is $\\overline{A\\cup B}$, \"only $A$\" is $A\\cap\\overline{B}$, and \"only one\" is $A\\cup B$ with $A\\cap B$ removed. Most mistakes happen when turning the words into set notation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The case of three sets",
+        "fold": "advanced",
+        "paragraphs": [
+          "With three sets, subtracting the pairwise overlaps subtracts too much, so you add back the overlap of all three."
+        ],
+        "formulas": [
+          "n(A\\cup B\\cup C)=n(A)+n(B)+n(C)-n(A\\cap B)-n(B\\cap C)-n(C\\cap A)+n(A\\cap B\\cap C)"
+        ],
+        "after": [
+          "Among the integers from 1 to 100, the number that are a multiple of at least one of 2, 3, and 5 is $50+33+20-16-6-10+3=74$. The pairwise overlaps are the counts of multiples of 6, 15, and 10, and the triple overlap is the count of multiples of 30."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "When 60 people were asked how they commute to school, 38 take the train, 25 take the bus, and 14 take both. How many take neither the train nor the bus?",
+        "steps": [
+          "Let $U$ be all 60 people, $A$ the set of people who take the train, and $B$ the set of people who take the bus.",
+          "The number who take at least one is $n(A\\cup B)=38+25-14=49$.",
+          "The number who take neither is $n(U)-n(A\\cup B)=60-49=11$."
+        ],
+        "answer": "11 people"
+      },
+      {
+        "prompt": "Among the integers from 1 to 100, how many are multiples of 4 or multiples of 6?",
+        "steps": [
+          "Let $A$ be the set of multiples of 4 and $B$ the set of multiples of 6. $n(A)=25$ ($100\\div4$), $n(B)=16$ (the quotient of $100\\div6$).",
+          "Multiples of both are multiples of 12, the least common multiple of 4 and 6, so $n(A\\cap B)=8$ (the quotient of $100\\div12$). They are not multiples of 24.",
+          "$n(A\\cup B)=25+16-8=33$."
+        ],
+        "answer": "33"
+      },
+      {
+        "prompt": "Of 48 people, 30 have been to a movie theater, 26 have been to an art museum, and 6 have been to neither. How many have been to a movie theater but not to an art museum?",
+        "steps": [
+          "Let $A$ be the movie theater set and $B$ the art museum set. The number who have been to at least one is $n(A\\cup B)=48-6=42$.",
+          "The number who have been to both is $n(A\\cap B)=30+26-42=14$.",
+          "We want only $A$: $n(A)-n(A\\cap B)=30-14=16$ people. Check: only $B$ is $26-14=12$ people, and $16+14+12+6=48$."
+        ],
+        "answer": "16 people"
+      }
+    ],
+    "summary": [
+      "$n(A\\cup B)=n(A)+n(B)-n(A\\cap B)$. Adding counts the overlap twice, so subtract it once.",
+      "Find \"neither\" with $n(U)-n(A\\cup B)$, \"only $A$\" with $n(A)-n(A\\cap B)$, and \"only one\" with $n(A)+n(B)-2n(A\\cap B)$.",
+      "Split the whole into 4 regions with a Venn diagram, write in the counts, and check that they add up to $n(U)$. The overlap can move only within the range where no region becomes negative."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

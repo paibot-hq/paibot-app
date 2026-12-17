@@ -1,0 +1,901 @@
+{
+  "complex/arithmetic": {
+    "hook": {
+      "title": "What if we simply create a number whose square is −1?",
+      "lead": [
+        "Every real number, positive or negative, has a square that is 0 or greater. So there is no real number that satisfies $x^2=-1$.",
+        "So we define one new number, \"a number whose square is $-1$,\" write it as $i$, and widen our range to numbers of the form $a+bi$ that combine it with real numbers. In this lesson, we will see that with just one rule—treat $i$ like a variable, and whenever $i^2$ appears, replace it with $-1$—you can do all of addition, subtraction, multiplication, and division."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The imaginary unit i and complex numbers",
+        "paragraphs": [
+          "We write the number whose square is $-1$ as $i$ and call it the imaginary unit. $i^2=-1$. A number that can be written as $a+bi$ using real numbers $a,\\ b$ is called a complex number; $a$ is called the real part and $b$ the imaginary part.",
+          "When $b=0$, $a+0i$ is just the real number $a$. A complex number with $b\\neq0$ is called an imaginary number, and in particular $bi$ with $a=0$ is called a pure imaginary number. For example, the real part of $3-2i$ is 3 and the imaginary part is $-2$ (not $-2i$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(\\sqrt5\\,i)^2$?",
+          "choices": null,
+          "answer": "-5",
+          "why": "$(\\sqrt5)^2\\times i^2=5\\times(-1)=-5$."
+        }
+      },
+      {
+        "heading": "Add and subtract real parts with real parts, imaginary parts with imaginary parts",
+        "paragraphs": [
+          "For addition and subtraction, treat $i$ like a variable and combine like terms. $(4-3i)+(-1+5i)=3+2i$ and $(4-3i)-(-1+5i)=5-8i$.",
+          "Write the answer in the form $a+bi$, split into the real part and the imaginary part. You can also think of it as computing the real parts together and the imaginary parts together."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the value of $(2+7i)-(5-3i)$?",
+          "choices": [
+            "$-3+4i$",
+            "$-3+10i$",
+            "$-7+10i$"
+          ],
+          "answer": "$-3+10i$",
+          "why": "The real part is $2-5=-3$ and the imaginary part is $7-(-3)=10$. Because of the $-$ in front of the parentheses, $-3i$ becomes $+3i$."
+        }
+      },
+      {
+        "heading": "For multiplication, expand and turn i² into −1",
+        "paragraphs": [
+          "For multiplication, expand just as with algebraic expressions, then use $i^2=-1$. $(2+3i)(4-i)=8-2i+12i-3i^2$, and $-3i^2=-3\\times(-1)=3$, so the result is $8+3+10i=11+10i$.",
+          "Squares work the same way. $(1+3i)^2=1+6i+9i^2=1+6i-9=-8+6i$. If you forget to replace $i^2$ with $-1$, or turn it into $+1$, you will get the real part wrong."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the value of $(3-i)(1+2i)$?",
+          "choices": [
+            "$5+5i$",
+            "$1+5i$",
+            "$5+7i$"
+          ],
+          "answer": "$5+5i$",
+          "why": "$3+6i-i-2i^2=3+5i+2=5+5i$. $-2i^2$ becomes $+2$."
+        }
+      },
+      {
+        "heading": "Powers of i repeat every 4",
+        "paragraphs": [
+          "$i^1=i$, $i^2=-1$, $i^3=i^2\\times i=-i$, $i^4=(i^2)^2=1$. Since $i^4=1$, after that the pattern $i,\\ -1,\\ -i,\\ 1$ repeats.",
+          "You can find a power of $i$ by looking at the remainder when the exponent is divided by 4. For $i^{23}$, $23=4\\times5+3$, so $i^{23}=(i^4)^5\\times i^3=-i$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $i^{10}$?",
+          "choices": [
+            "$1$",
+            "$-1$",
+            "$i$",
+            "$-i$"
+          ],
+          "answer": "$-1$",
+          "why": "$10=4\\times2+2$, so $i^{10}=(i^4)^2\\times i^2=-1$."
+        }
+      },
+      {
+        "heading": "For division, multiply by the complex conjugate to make the denominator real",
+        "paragraphs": [
+          "For $a+bi$, the number $a-bi$ is called its complex conjugate. Multiplying the two gives $(a+bi)(a-bi)=a^2-b^2i^2=a^2+b^2$: the $i$ disappears and the result is real.",
+          "In division, multiply the numerator and the denominator by the complex conjugate of the denominator to make the denominator real. $\\frac{4+7i}{2+i}=\\frac{(4+7i)(2-i)}{(2+i)(2-i)}=\\frac{15+10i}{5}=3+2i$. This is the same idea as rationalizing the denominator."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(1+2i)(1-2i)$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$1^2+2^2=5$. Expanding also gives $1-2i+2i-4i^2=1+4=5$."
+        }
+      },
+      {
+        "heading": "Equal complex numbers have equal real parts and equal imaginary parts",
+        "paragraphs": [
+          "When $a,\\ b,\\ c,\\ d$ are real numbers, $a+bi=c+di$ holds only when $a=c$ and $b=d$. One equation gives two equations, one for the real parts and one for the imaginary parts.",
+          "For example, if real numbers $x,\\ y$ satisfy $(x+2)+(y-1)i=5+3i$, then $x+2=5$ and $y-1=3$, so $x=3,\\ y=4$.",
+          "Before comparing, first sort the left side into its real part and imaginary part. If real numbers $x,\\ y$ satisfy $(x+yi)(1+i)=3+5i$, the left side is $x+xi+yi+yi^2=(x-y)+(x+y)i$, so from $x-y=3$ and $x+y=5$ we get $x=4,\\ y=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a real number $x$, if $(x-1)+(x+3)i$ is a pure imaginary number, what is $x$?",
+          "choices": null,
+          "answer": "1",
+          "why": "A pure imaginary number has real part 0 and imaginary part not 0. From $x-1=0$, $x=1$, and then the imaginary part is $1+3=4\\neq0$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of complex numbers and equality",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, $a+bi$ is defined precisely as follows. Let $i$ be a number satisfying $i^2=-1$, called the imaginary unit; a number that can be written as $a+bi$ using real numbers $a,\\ b$ is called a complex number."
+        ],
+        "formulas": [
+          "a+bi\\quad(a,\\ b\\ \\text{real numbers}),\\qquad i^2=-1",
+          "a+bi\\ \\begin{cases}b=0 & \\text{real number}\\\\ b\\neq0 & \\text{imaginary number (pure imaginary if}\\ a=0\\text{)}\\end{cases}"
+        ],
+        "after": [
+          "0 is $0+0i$, whose imaginary part is 0, so it is a real number. It is not a pure imaginary number.",
+          "Two complex numbers are defined to be equal when their real parts are equal and their imaginary parts are equal. When $a,\\ b,\\ c,\\ d$ are real numbers, $a+bi=c+di\\iff a=c$ and $b=d$; in particular, $a+bi=0\\iff a=0$ and $b=0$.",
+          "Common mistake: This rule can be used only when $a,\\ b,\\ c,\\ d$ are real numbers. You can read $x=2,\\ y=3$ from $x+yi=2+3i$ only because $x,\\ y$ are known to be real numbers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for the four operations",
+        "fold": null,
+        "paragraphs": [
+          "The calculations from earlier can be summed up in the following formulas. For complex numbers, too, the commutative, associative, and distributive properties hold just as for real numbers, and whenever $i^2$ appears, you replace it with $-1$."
+        ],
+        "formulas": [
+          "(a+bi)\\pm(c+di)=(a\\pm c)+(b\\pm d)i",
+          "(a+bi)(c+di)=(ac-bd)+(ad+bc)i"
+        ],
+        "after": [
+          "Derivation: $(a+bi)(c+di)=ac+adi+bci+bdi^2=(ac-bd)+(ad+bc)i$.",
+          "The sum, difference, product, and quotient (except division by 0) of complex numbers are again complex numbers.",
+          "Common mistake: When removing parentheses in subtraction, change the sign of the imaginary part too. In $(4-3i)-(-1+5i)$, leaving $-5i$ as $+5i$ gives $5+2i$, but $-3i-5i=-8i$, so the correct answer is $5-8i$.",
+          "Common mistake: In $(2+3i)(4-i)$, dropping $-3i^2$ as if it were 0 gives $8+10i$. Since $i^2=-1$, $-3i^2=3$, and the correct answer is $11+10i$. Likewise, $(2+i)^2=4+4i+1=5+4i$ is the error of treating $i^2$ as $+1$; the correct result is $4+4i-1=3+4i$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Complex conjugates and division",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, $a-bi$ is called the complex conjugate of $z=a+bi$, written $\\overline{z}$."
+        ],
+        "formulas": [
+          "z\\overline{z}=(a+bi)(a-bi)=a^2+b^2,\\qquad z+\\overline{z}=2a",
+          "\\frac{a+bi}{c+di}=\\frac{(a+bi)(c-di)}{c^2+d^2}=\\frac{ac+bd}{c^2+d^2}+\\frac{bc-ad}{c^2+d^2}i\\quad(c+di\\neq0)"
+        ],
+        "after": [
+          "If $c+di\\neq0$, then $c^2+d^2>0$, so the denominator is never 0. Division by 0 is not possible for complex numbers either.",
+          "Rather than memorizing the formula, it is more reliable to multiply the numerator and the denominator by the complex conjugate of the denominator.",
+          "Going further: The conjugate of a sum or product is the sum or product of the conjugates. $\\overline{z+w}=\\overline{z}+\\overline{w}$ and $\\overline{zw}=\\overline{z}\\,\\overline{w}$ hold. If $z=2+i$ and $w=1-3i$, then $zw=5-5i$, and $\\overline{zw}=5+5i$ equals $\\overline{z}\\,\\overline{w}=(2-i)(1+3i)=5+5i$. $z+\\overline{z}=2a$ and $z\\overline{z}=a^2+b^2$ are both real numbers. Also, $z$ being a real number is the same as $\\overline{z}=z$, and $z$ being a pure imaginary number is the same as $z\\neq0$ and $\\overline{z}=-z$.",
+          "Common mistake: After expanding the numerator, don't forget to divide by the denominator. For $\\frac{4+7i}{2+i}$, don't give the numerator $15+10i$ as the answer; divide by the denominator 5 to get $3+2i$.",
+          "Common mistake: Do not write $\\frac{a+bi}{c+di}$ as $\\frac{a}{c}+\\frac{b}{d}i$. $\\frac{4+7i}{2+i}$ is $3+2i$, not $2+7i$.",
+          "When the denominator is a pure imaginary number, multiplying the numerator and the denominator by $i$ also makes the denominator real. $\\frac{5}{2i}=\\frac{5i}{2i^2}=-\\frac{5}{2}i$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Square roots of negative numbers",
+        "fold": null,
+        "paragraphs": [
+          "As with $(\\sqrt5\\,i)^2=-5$ earlier, when $a>0$, both $\\sqrt{a}\\,i$ and $-\\sqrt{a}\\,i$ have square $-a$. So when $a>0$, we define the square roots of the negative number $-a$ as follows."
+        ],
+        "formulas": [
+          "\\sqrt{-a}=\\sqrt{a}\\,i\\quad(a>0),\\qquad \\text{the solutions of}\\ x^2=-a\\ \\text{are}\\ x=\\pm\\sqrt{a}\\,i"
+        ],
+        "after": [
+          "For example, $\\sqrt{-9}=3i$ and $\\sqrt{-12}=2\\sqrt3\\,i$. When the number under the radical sign is negative, rewrite it using $i$ before you start calculating.",
+          "Common mistake: $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$, which holds for real numbers, does not hold when $a,\\ b$ are both negative. $\\sqrt{-2}\\times\\sqrt{-3}=\\sqrt2\\,i\\times\\sqrt3\\,i=\\sqrt6\\,i^2=-\\sqrt6$, not $\\sqrt{(-2)\\times(-3)}=\\sqrt6$.",
+          "If one of them is positive, you get the same result as $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$. $\\sqrt{-3}\\times\\sqrt{12}=\\sqrt3\\,i\\times2\\sqrt3=6i$, which matches $\\sqrt{-36}=6i$. If in doubt, it is safe to rewrite using $i$ first and then calculate.",
+          "Common mistake: For division, $\\frac{\\sqrt{a}}{\\sqrt{b}}=\\sqrt{\\frac{a}{b}}$ fails in a different case from multiplication: when the numerator is positive and the denominator is negative. $\\frac{\\sqrt{12}}{\\sqrt{-3}}=\\frac{2\\sqrt3}{\\sqrt3\\,i}=\\frac{2}{i}=-2i$, but $\\sqrt{\\frac{12}{-3}}=\\sqrt{-4}=2i$, so the signs differ. When the number under the radical sign is negative, for multiplication and division alike, rewrite it using $i$ first and then calculate."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Substituting a complex number into an expression",
+        "fold": null,
+        "paragraphs": [
+          "The algebra you used with real numbers works just as well with complex numbers. For example, let's find the value of $x^2-4x+5$ when $x=2+i$.",
+          "Squaring both sides of $x-2=i$ gives $x^2-4x+4=i^2=-1$, so $x^2-4x+5=0$. Substituting directly gives the same value: $(2+i)^2-4(2+i)+5=3+4i-8-4i+5=0$."
+        ],
+        "after": [
+          "Using this relation $x^2=4x-5$, you can lower the degree as you calculate. $x^3=x\\times x^2=4x^2-5x=4(4x-5)-5x=11x-20=11(2+i)-20=2+11i$. Computing directly as $(2+i)^2(2+i)=(3+4i)(2+i)=2+11i$ gives the same result.",
+          "In this way, $2+i$ is a solution of the quadratic equation $x^2-4x+5=0$. How to solve quadratic equations that have no real solutions is covered in the topic \"Imaginary Solutions of Quadratic Equations.\""
+        ]
+      },
+      {
+        "heading": "Powers of i",
+        "fold": null,
+        "paragraphs": [
+          "The repeating pattern $i,\\ -1,\\ -i,\\ 1$ from earlier comes from $i^4=1$. If $q$ is the quotient and $r$ the remainder when $n$ is divided by 4, the following holds."
+        ],
+        "formulas": [
+          "i^{4q+r}=(i^4)^q\\,i^r=i^r\\quad(r=0,\\ 1,\\ 2,\\ 3)"
+        ],
+        "after": [
+          "The sum of four consecutive powers is $i+i^2+i^3+i^4=i-1-i+1=0$. So in $i+i^2+\\dots+i^{10}$, the sum of the first 8 terms is 0, and the total is $i^9+i^{10}=i-1=-1+i$.",
+          "The same holds for negative exponents. $i^{-1}=\\frac{1}{i}=\\frac{i}{i^2}=-i$, and $i^{-3}=i^{-4}\\times i=1\\times i=i$.",
+          "Common mistake: Don't take $i^3$ to be $i$ or $-1$. $i^3=i^2\\times i=-i$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Imaginary numbers have no order",
+        "fold": "advanced",
+        "paragraphs": [
+          "It is impossible to define which of two imaginary numbers is larger while keeping the properties of order for real numbers (multiplying both sides by a positive number does not change the direction of the inequality). Since $i$ is not 0, if there were an order, either $i>0$ or $i<0$. If $i>0$, multiplying both sides by the positive number $i$ gives $i^2>0$, that is, $-1>0$, a contradiction. If $i<0$, multiplying both sides by $-i>0$ gives $-i^2<0$, that is, $1<0$, again a contradiction."
+        ],
+        "after": [
+          "So the question \"Which is larger, $2+i$ or $1+3i$?\" has no meaning. When you want to compare the sizes of complex numbers, use the absolute value (the distance from the origin), which you will learn about with the complex plane."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $(4-3i)(1+2i)$.",
+        "steps": [
+          "Expand: $4+8i-3i-6i^2$.",
+          "Since $i^2=-1$, $-6i^2=6$.",
+          "The real part is $4+6=10$ and the imaginary part is $8-3=5$."
+        ],
+        "answer": "$10+5i$"
+      },
+      {
+        "prompt": "Compute $\\frac{3+4i}{1-2i}$.",
+        "steps": [
+          "Multiply the numerator and the denominator by $1+2i$, the complex conjugate of the denominator.",
+          "Denominator: $(1-2i)(1+2i)=1+4=5$.",
+          "Numerator: $(3+4i)(1+2i)=3+6i+4i+8i^2=-5+10i$.",
+          "$\\frac{-5+10i}{5}=-1+2i$."
+        ],
+        "answer": "$-1+2i$"
+      },
+      {
+        "prompt": "Real numbers $x,\\ y$ satisfy $(2x-y)+(x+y)i=4+5i$. Find $x,\\ y$.",
+        "steps": [
+          "Since $x,\\ y$ are real numbers, $2x-y$ and $x+y$ are also real numbers.",
+          "The real parts are equal and the imaginary parts are equal, so $2x-y=4$ and $x+y=5$.",
+          "Adding the two equations gives $3x=9$, so $x=3$. $y=5-3=2$."
+        ],
+        "answer": "$x=3,\\ y=2$"
+      }
+    ],
+    "summary": [
+      "Using the imaginary unit $i$ with $i^2=-1$, a number that can be written as $a+bi$ with real numbers $a,\\ b$ is called a complex number. $a$ is the real part and $b$ is the imaginary part, and two complex numbers are equal when their real parts are equal and their imaginary parts are equal.",
+      "For addition, subtraction, and multiplication, treat $i$ like a variable and replace $i^2$ with $-1$. The powers of $i$ repeat $i,\\ -1,\\ -i,\\ 1$.",
+      "For division, multiply the numerator and the denominator by the complex conjugate of the denominator to make the denominator real. When $a>0$, $\\sqrt{-a}=\\sqrt{a}\\,i$, and $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$ cannot be used when both numbers are negative."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "complex/quadratic-roots": {
+    "hook": {
+      "title": "Does a quadratic equation have solutions even when its graph never meets the x-axis?",
+      "lead": [
+        "If you try to solve $x^2+2x+3=0$ with the quadratic formula, the number under the radical sign is $2^2-4\\times1\\times3=-8$, which is negative, so there are no solutions among the real numbers. Looking at the graph, the parabola $y=x^2+2x+3$ does not meet the $x$-axis either.",
+        "However, if we use the imaginary unit $i$, whose square is $-1$, we can treat $\\sqrt{-8}$ as a number too. In this lesson, we extend the quadratic formula to the complex numbers and find the solutions (imaginary solutions) of quadratic equations that have no real solutions."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If the discriminant is negative, there are no real solutions",
+        "paragraphs": [
+          "In this lesson, we work with quadratic equations $ax^2+bx+c=0$ ($a\\neq0$) whose coefficients $a,\\ b,\\ c$ are real numbers. The quadratic formula is $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$, and the expression under the radical sign, $D=b^2-4ac$, is called the discriminant. When $D<0$, $\\sqrt{D}$ is not a real number, so there are no real solutions.",
+          "As this figure shows, the graph of $y=x^2+2x+3=(x+1)^2+2$ has its vertex $(-1,\\,2)$ above the $x$-axis and does not meet the $x$-axis. This is because $(x+1)^2\\ge0$, so the right side is always at least 2, and no real number $x$ makes it 0."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2+2x+3$. Its vertex $(-1,\\,2)$ is above the $x$-axis, so the graph does not meet the $x$-axis, and $x^2+2x+3=0$ has no real solutions.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  2
+                ],
+                "y": [
+                  -1,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + 2*x + 3",
+                  "label": "y = x² + 2x + 3",
+                  "labelAt": 0.8
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 2,
+                  "label": "vertex (−1, 2)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the discriminant $D$ of $x^2+x+1=0$?",
+          "choices": null,
+          "answer": "-3",
+          "why": "$D=1^2-4\\times1\\times1=1-4=-3$. It is negative, so there are no real solutions."
+        }
+      },
+      {
+        "heading": "The solutions of x² = −4 are ±2i",
+        "paragraphs": [
+          "Since $i^2=-1$, $(2i)^2=4i^2=-4$ and $(-2i)^2=-4$. So $x^2=-4$ has the two solutions $x=\\pm2i$.",
+          "In general, when $a>0$, the solutions of $x^2=-a$ are $x=\\pm\\sqrt{a}\\,i$. If we agree to write $\\sqrt{a}\\,i$, one of the square roots of $-a$, as $\\sqrt{-a}$, then $\\sqrt{-4}=2i$ and $\\sqrt{-8}=2\\sqrt2\\,i$.",
+          "An equation with no first-degree term in $x$ can be solved right away by rewriting it in this form. For $3x^2+12=0$, we get $x^2=-4$, so $x=\\pm2i$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which are the solutions of $(x-3)^2=-9$?",
+          "choices": [
+            "$x=3\\pm3i$",
+            "$x=-3\\pm3i$",
+            "$x=3\\pm9i$"
+          ],
+          "answer": "$x=3\\pm3i$",
+          "why": "$x-3=\\pm3i$, so $x=3\\pm3i$."
+        }
+      },
+      {
+        "heading": "The quadratic formula works as is, even when the number under the radical sign is negative",
+        "paragraphs": [
+          "Using the quadratic formula on $x^2+2x+3=0$ gives $x=\\frac{-2\\pm\\sqrt{-8}}{2}=\\frac{-2\\pm2\\sqrt2\\,i}{2}=-1\\pm\\sqrt2\\,i$.",
+          "Let's substitute to check. When $x=-1+\\sqrt2\\,i$, $x^2=1-2\\sqrt2\\,i+2i^2=-1-2\\sqrt2\\,i$, so $x^2+2x+3=(-1-2\\sqrt2\\,i)+(-2+2\\sqrt2\\,i)+3=0$, and it is indeed a solution.",
+          "A solution like this that is a complex number but not a real number is called an imaginary solution."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which are the solutions of $x^2+6x+13=0$?",
+          "choices": [
+            "$x=3\\pm2i$",
+            "$x=-3\\pm4i$",
+            "$x=-3\\pm2i$"
+          ],
+          "answer": "$x=-3\\pm2i$",
+          "why": "$D=36-52=-16$, and $\\sqrt{-16}=4i$. $x=\\frac{-6\\pm4i}{2}=-3\\pm2i$."
+        }
+      },
+      {
+        "heading": "If the coefficient of x is even, use the b′ formula to save on reducing",
+        "paragraphs": [
+          "When $b=2b'$, using $x=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}$ saves you the work of dividing the numerator and denominator by 2. For $5x^2+4x+1=0$, $b'=2$, so $x=\\frac{-2\\pm\\sqrt{4-5}}{5}=\\frac{-2\\pm i}{5}$.",
+          "The expression under the radical sign, $b'^2-ac$, is $\\frac{D}{4}$, and it has the same sign as $D$. If $\\frac{D}{4}<0$, the solutions are imaginary."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which are the solutions of $x^2-8x+20=0$?",
+          "choices": [
+            "$x=-4\\pm2i$",
+            "$x=4\\pm2i$",
+            "$x=4\\pm4i$"
+          ],
+          "answer": "$x=4\\pm2i$",
+          "why": "$b'=-4$, so $x=4\\pm\\sqrt{16-20}=4\\pm\\sqrt{-4}=4\\pm2i$."
+        }
+      },
+      {
+        "heading": "The discriminant tells you the kind of solutions",
+        "paragraphs": [
+          "The sign of the discriminant $D$ splits the kinds of solutions into three cases. If $D>0$, there are two different real solutions; if $D=0$, there is a double root (one real solution); and if $D<0$, there are two different imaginary solutions.",
+          "The two imaginary solutions are complex conjugates of each other, like $p+qi$ and $p-qi$. This is because, when $D<0$, the $\\pm$ in the quadratic formula changes only the sign of the imaginary part.",
+          "As this figure shows, if the coefficient of $x^2$ is positive, the graph for $D>0$ meets the $x$-axis at two points, the graph for $D=0$ touches it, and the graph for $D<0$ lies above the $x$-axis and does not meet it."
+        ],
+        "figures": [
+          {
+            "caption": "$y=x^2-2x$ ($D=4>0$, meets the $x$-axis at two points), $y=x^2-2x+1$ ($D=0$, touches the $x$-axis), $y=x^2-2x+2$ ($D=-4<0$, does not meet the $x$-axis). All three have the axis of symmetry $x=1$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  3.5
+                ],
+                "y": [
+                  -2,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 2*x",
+                  "label": "y = x² − 2x",
+                  "labelAt": 3
+                },
+                {
+                  "y": "x^2 - 2*x + 1",
+                  "label": "y = x² − 2x + 1",
+                  "labelAt": -0.9
+                },
+                {
+                  "y": "x^2 - 2*x + 2",
+                  "label": "y = x² − 2x + 2",
+                  "labelAt": 2.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation has imaginary solutions?",
+          "choices": [
+            "$x^2-4x+4=0$",
+            "$x^2-5x+3=0$",
+            "$x^2-3x+3=0$"
+          ],
+          "answer": "$x^2-3x+3=0$",
+          "why": "The values of $D$ are $16-16=0$, $25-12=13$, and $9-12=-3$. Only $x^2-3x+3=0$ has $D<0$."
+        }
+      },
+      {
+        "heading": "Among the complex numbers, you can also factor",
+        "paragraphs": [
+          "The solutions of $x^2+4=0$ are $\\pm2i$, so we can factor: $x^2+4=(x-2i)(x+2i)$. Expanding gives $x^2-4i^2=x^2+4$, so they are indeed equal.",
+          "In general, if $\\alpha,\\ \\beta$ are the two solutions of $ax^2+bx+c=0$, then $ax^2+bx+c=a(x-\\alpha)(x-\\beta)$. For $x^2+2x+3$, using the solutions $-1\\pm\\sqrt2\\,i$, you can write it as $\\{x-(-1+\\sqrt2\\,i)\\}\\{x-(-1-\\sqrt2\\,i)\\}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the factorization of $x^2+9$ over the complex numbers?",
+          "choices": [
+            "$(x+3)(x-3)$",
+            "$(x+3i)(x-3i)$",
+            "$(x+9i)(x-9i)$"
+          ],
+          "answer": "$(x+3i)(x-3i)$",
+          "why": "The solutions of $x^2+9=0$ are $\\pm3i$, so it is $(x+3i)(x-3i)$. Expanding gives $x^2-9i^2=x^2+9$. $(x+3)(x-3)$ is $x^2-9$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Square roots of negative numbers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, $\\sqrt{-4}=2i$ is, precisely, the following convention. When $a>0$, the square roots of $-a$ are the two numbers $\\sqrt{a}\\,i$ and $-\\sqrt{a}\\,i$, and of these, we write $\\sqrt{a}\\,i$ as $\\sqrt{-a}$."
+        ],
+        "formulas": [
+          "\\sqrt{-a}=\\sqrt{a}\\,i\\quad(a>0),\\qquad x^2=-a\\iff x=\\pm\\sqrt{a}\\,i"
+        ],
+        "after": [
+          "Square factors under the radical sign are taken out, just as with real numbers. $\\sqrt{-12}=\\sqrt{12}\\,i=2\\sqrt3\\,i$ and $\\sqrt{-50}=5\\sqrt2\\,i$.",
+          "Common mistake: $\\sqrt{-9}$ is neither 3 nor $-3$. Both $3^2$ and $(-3)^2$ are 9, not $-9$. $\\sqrt{-9}=3i$.",
+          "Common mistake: Do not turn $\\sqrt{-2}\\times\\sqrt{-8}$ into $\\sqrt{16}=4$. Use $i$ first: $\\sqrt2\\,i\\times2\\sqrt2\\,i=4i^2=-4$. $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$ can be used only when at least one of $a,\\ b$ is 0 or greater.",
+          "If $(x-p)^2=-q$ ($q>0$), then $x-p=\\pm\\sqrt{q}\\,i$, so $x=p\\pm\\sqrt{q}\\,i$. You can read off the imaginary solutions right away from the completed-square form too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The quadratic formula over the complex numbers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the method of solving is, precisely, as follows. Let $a,\\ b,\\ c$ be real numbers with $a\\neq0$. Then the solutions of the quadratic equation $ax^2+bx+c=0$ are given over the complex numbers by the following formula."
+        ],
+        "formulas": [
+          "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+          "\\text{when}\\ b^2-4ac<0\\quad x=\\frac{-b\\pm\\sqrt{4ac-b^2}\\,i}{2a}"
+        ],
+        "after": [
+          "The steps are: (1) write out $a,\\ b,\\ c$ with their signs; (2) compute $D=b^2-4ac$ first; (3) if $D<0$, rewrite $\\sqrt{D}=\\sqrt{-D}\\,i$; (4) substitute into the formula; (5) reduce by dividing the numerator and the denominator by the same number; (6) substitute one of the solutions to check.",
+          "Derivation: Dividing both sides by $a$ and completing the square gives $\\left(x+\\frac{b}{2a}\\right)^2=\\frac{b^2-4ac}{4a^2}$. Even if the right side is negative, using square roots of negative numbers we can solve it in the same form as for real numbers: $x+\\frac{b}{2a}=\\pm\\frac{\\sqrt{b^2-4ac}}{2a}$.",
+          "Common mistake: The numerator starts with $-b$. For $x^2+4x+13=0$, $b=4$, so $x=\\frac{-4\\pm6i}{2}=-2\\pm3i$. Don't write $2\\pm3i$.",
+          "Common mistake: The denominator is $2a$, not $a$. For $2x^2+2x+1=0$, $x=\\frac{-2\\pm\\sqrt{-4}}{4}=\\frac{-1\\pm i}{2}$, not $-1\\pm i$ (dividing by only 2).",
+          "Common mistake: When reducing, divide every term of the numerator and the denominator by the same number. $\\frac{4\\pm6i}{8}=\\frac{2\\pm3i}{4}$; don't divide only some of the terms, as in $\\frac{1\\pm6i}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The discriminant and the kinds of solutions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the three cases are, precisely, as follows. For a quadratic equation $ax^2+bx+c=0$ with real coefficients, let $D=b^2-4ac$."
+        ],
+        "formulas": [
+          "\\begin{cases}D>0 & \\text{two different real solutions}\\\\ D=0 & \\text{a double root (a real solution)}\\\\ D<0 & \\text{two different imaginary solutions}\\end{cases}"
+        ],
+        "after": [
+          "Over the complex numbers, a quadratic equation always has solutions, and if a double root is counted as two, it has exactly two solutions.",
+          "When $D\\ge0$, we say the equation \"has real solutions.\" For a quadratic equation with real coefficients, \"has no real solutions\" and \"has imaginary solutions\" mean the same thing.",
+          "Common mistake: This test can be used only when the coefficients are real. For example, $x^2-2ix-1=0$ has $b^2-4ac=(-2i)^2-4\\times1\\times(-1)=-4+4=0$, but since it is $(x-i)^2=0$, the double root is $x=i$, which is not a real number.",
+          "Common mistake: The discriminant is $b^2-4ac$, not $4ac-b^2$. If you reverse the sign, the test for real and imaginary solutions gets swapped.",
+          "Common mistake: Even when $b$ is negative, $b^2$ is positive. For $x^2-4x+9=0$, $b^2=(-4)^2=16$, so $D=16-36=-20$. Use parentheses when calculating so you don't get $-4^2=-16$ and $D=-52$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula when b = 2b′",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the $b'$ formula is what you get by substituting $b=2b'$ into the quadratic formula and dividing out the 2."
+        ],
+        "formulas": [
+          "x=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}\\qquad\\left(\\frac{D}{4}=b'^2-ac\\right)"
+        ],
+        "after": [
+          "Derivation: $\\frac{-2b'\\pm\\sqrt{4b'^2-4ac}}{2a}=\\frac{-2b'\\pm2\\sqrt{b'^2-ac}}{2a}=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}$.",
+          "Common mistake: The denominator of the $b'$ formula is $a$, not $2a$. Don't write the solutions of $5x^2+4x+1=0$ as $\\frac{-2\\pm i}{10}$. The correct answer is $\\frac{-2\\pm i}{5}$.",
+          "When $b$ is odd, $b'$ is not an integer, so use the ordinary quadratic formula. For $2x^2+3x+4=0$, $x=\\frac{-3\\pm\\sqrt{9-32}}{4}=\\frac{-3\\pm\\sqrt{23}\\,i}{4}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Factoring quadratic expressions (over the complex numbers)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the factoring is, precisely, as follows. If $\\alpha,\\ \\beta$ are the two solutions of the quadratic equation $ax^2+bx+c=0$ with $a\\neq0$, then over the complex numbers it factors as follows."
+        ],
+        "formulas": [
+          "ax^2+bx+c=a(x-\\alpha)(x-\\beta)"
+        ],
+        "after": [
+          "Common mistake: Keep the coefficient $a$ of $x^2$ in front. The solutions of $2x^2+2x+1$ are $\\frac{-1\\pm i}{2}$, so $2x^2+2x+1=2\\left(x-\\frac{-1+i}{2}\\right)\\left(x-\\frac{-1-i}{2}\\right)$. If you drop $a$, the coefficient of $x^2$ becomes 1.",
+          "Going further: You can also factor starting from the completed square. Rewrite $x^2+2x+3=(x+1)^2+2=(x+1)^2-(\\sqrt2\\,i)^2$ as a difference of squares, and you get $(x+1-\\sqrt2\\,i)(x+1+\\sqrt2\\,i)$. The key point is $2=-(\\sqrt2\\,i)^2$.",
+          "If the problem says \"factor over the real numbers,\" $x^2+4$ cannot be factored any further, but \"over the complex numbers\" it is $(x-2i)(x+2i)$. Check in the problem which numbers you are factoring over."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sum and product of the two solutions",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the coefficients are real and $D<0$, the two imaginary solutions have the form $p+qi$ and $p-qi$ ($p,\\ q$ real numbers) and are complex conjugates of each other. If we call the two solutions $\\alpha,\\ \\beta$ and compute their sum and product, they can be expressed using only the coefficients."
+        ],
+        "formulas": [
+          "\\alpha+\\beta=-\\frac{b}{a},\\qquad\\alpha\\beta=\\frac{c}{a}"
+        ],
+        "after": [
+          "For the solutions $-1\\pm\\sqrt2\\,i$ of $x^2+2x+3=0$, the sum is $-2$ and the product is $(-1)^2-(\\sqrt2\\,i)^2=1+2=3$, which are indeed $-\\frac{2}{1}$ and $\\frac{3}{1}$. This relationship also holds for real solutions and is called the relationship between roots and coefficients."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve $x^2-6x+10=0$.",
+        "steps": [
+          "$a=1,\\ b=-6,\\ c=10$, and $D=36-40=-4<0$, so the solutions are imaginary.",
+          "Using the formula with $b'=-3$, $x=3\\pm\\sqrt{9-10}=3\\pm\\sqrt{-1}=3\\pm i$.",
+          "Completing the square also gives $(x-3)^2=-1$, so $x-3=\\pm i$, the same answer."
+        ],
+        "answer": "$x=3\\pm i$"
+      },
+      {
+        "prompt": "Solve $4x^2+4x+5=0$.",
+        "steps": [
+          "$b=4=2\\times2$, so use the formula with $b'=2$. $\\frac{D}{4}=2^2-4\\times5=-16<0$.",
+          "$x=\\frac{-2\\pm\\sqrt{-16}}{4}=\\frac{-2\\pm4i}{4}$.",
+          "Every term of the numerator and the denominator is divisible by 2, so dividing by 2 gives $x=\\frac{-1\\pm2i}{2}$."
+        ],
+        "answer": "$x=\\frac{-1\\pm2i}{2}$"
+      },
+      {
+        "prompt": "Find the range of values of the real number $k$ for which the quadratic equation $x^2+kx+4=0$ in $x$ has imaginary solutions.",
+        "steps": [
+          "The coefficients are real, so it has imaginary solutions when $D<0$.",
+          "$D=k^2-4\\times1\\times4=k^2-16$.",
+          "From $k^2-16<0$, $(k+4)(k-4)<0$, so $-4<k<4$."
+        ],
+        "answer": "$-4<k<4$"
+      }
+    ],
+    "summary": [
+      "If we define $\\sqrt{-a}=\\sqrt{a}\\,i$ when $a>0$, the solutions of $x^2=-a$ are $x=\\pm\\sqrt{a}\\,i$. $\\sqrt{a}\\sqrt{b}=\\sqrt{ab}$ cannot be used when both numbers are negative.",
+      "A quadratic equation with real coefficients can be solved with the quadratic formula $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$ even when the discriminant $D=b^2-4ac$ is negative, and in that case it has two imaginary solutions that are complex conjugates of each other.",
+      "If $b=2b'$, you can use $x=\\frac{-b'\\pm\\sqrt{b'^2-ac}}{a}$. Check the sign of $-b$, the denominator $2a$, and the reduction, and substitute to verify."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "complex/plane": {
+    "hook": {
+      "title": "What happens on the plane when you multiply a complex number by i?",
+      "lead": [
+        "A complex number $a+bi$ is determined by a pair of two real numbers: the real part $a$ and the imaginary part $b$. So if we match it with the point $(a,\\,b)$ on the coordinate plane, we can see complex numbers as \"points on a plane.\"",
+        "For example, multiplying $2+i$ by $i$ gives $2i+i^2=-1+2i$. The point $(2,\\,1)$ moves to the point $(-1,\\,2)$, turning exactly 90° around the origin. In this lesson, we use the absolute value and the argument to see why multiplication is \"rotation and scaling.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Representing complex numbers as points on a plane",
+        "paragraphs": [
+          "The plane in which each complex number $z=a+bi$ is represented by the point $(a,\\,b)$ on the coordinate plane is called the complex plane. The horizontal axis is called the real axis and the vertical axis the imaginary axis; real numbers are points on the real axis, and pure imaginary numbers are points on the imaginary axis.",
+          "The complex conjugate $\\overline{z}=a-bi$ is the point symmetric to $z$ with respect to the real axis. $-z=-a-bi$ is the point symmetric to $z$ with respect to the origin. This figure shows the case $z=2+i$."
+        ],
+        "figures": [
+          {
+            "caption": "The point $z=2+i$ on the complex plane, the point $\\overline{z}=2-i$ symmetric to it with respect to the real axis, and the point $-z=-2-i$ symmetric to it with respect to the origin.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -2,
+                  2
+                ]
+              },
+              "points": [
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "z = 2 + i"
+                },
+                {
+                  "x": 2,
+                  "y": -1,
+                  "label": "z̄ = 2 − i"
+                },
+                {
+                  "x": -2,
+                  "y": -1,
+                  "label": "−z = −2 − i"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which point represents the complex conjugate of $-2+3i$?",
+          "choices": [
+            "$(-2,\\,-3)$",
+            "$(-3,\\,-2)$",
+            "$(2,\\,-3)$"
+          ],
+          "answer": "$(-2,\\,-3)$",
+          "why": "The complex conjugate is $-2-3i$, the point $(-2,\\,-3)$. Reflecting across the real axis keeps the real part the same and changes only the sign of the imaginary part."
+        }
+      },
+      {
+        "heading": "The sum is a parallelogram, and the absolute value is a distance",
+        "paragraphs": [
+          "The sum of $z=a+bi$ and $w=c+di$, $z+w=(a+c)+(b+d)i$, works just like the sum of vectors. When the origin O and the points $z$, $w$ are not on one straight line, $z+w$ is the vertex opposite the origin in the parallelogram with segments O$z$ and O$w$ as two sides.",
+          "The distance from the origin to the point $z$ is called the absolute value of $z$, written $|z|$. By the Pythagorean theorem, $|a+bi|=\\sqrt{a^2+b^2}$; for example, $|5+12i|=\\sqrt{25+144}=13$. The distance between two points $z,\\ w$ is $|z-w|$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $|8-15i|$?",
+          "choices": null,
+          "answer": "17",
+          "why": "$\\sqrt{8^2+15^2}=\\sqrt{64+225}=\\sqrt{289}=17$."
+        }
+      },
+      {
+        "heading": "Describing a point by distance and angle: polar form",
+        "paragraphs": [
+          "The point $z$ is also determined by its distance from the origin, $r=|z|$, and the angle $\\theta$ measured from the positive direction of the real axis. Since $a=r\\cos\\theta$ and $b=r\\sin\\theta$, we can write $z=r(\\cos\\theta+i\\sin\\theta)$. This is called the polar form, and $\\theta$ is called the argument.",
+          "For $\\sqrt3+i$, $r=\\sqrt{3+1}=2$, and from $\\cos\\theta=\\frac{\\sqrt3}{2}$, $\\sin\\theta=\\frac12$ we get $\\theta=\\frac{\\pi}{6}$. Shifting the argument by $2\\pi$ gives the same point, so in this lesson we pick a single value in the range $-\\pi<\\theta\\le\\pi$.",
+          "Determine the argument after checking which quadrant the point is in. $-\\sqrt3+i$ is a point in the second quadrant, with $\\cos\\theta=-\\frac{\\sqrt3}{2}$ and $\\sin\\theta=\\frac12$, so $\\theta=\\frac{5\\pi}{6}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the argument $\\theta$ ($-\\pi<\\theta\\le\\pi$) of $-\\sqrt3-i$?",
+          "choices": [
+            "$\\frac{5\\pi}{6}$",
+            "$-\\frac{3\\pi}{4}$",
+            "$-\\frac{5\\pi}{6}$"
+          ],
+          "answer": "$-\\frac{5\\pi}{6}$",
+          "why": "The point $(-\\sqrt3,\\,-1)$ is in the third quadrant, with $\\cos\\theta=-\\frac{\\sqrt3}{2}$ and $\\sin\\theta=-\\frac12$. Within $-\\pi<\\theta\\le\\pi$, it is $-\\frac{5\\pi}{6}$."
+        }
+      },
+      {
+        "heading": "Multiplication is rotation and scaling",
+        "paragraphs": [
+          "If $z=r_1(\\cos\\theta_1+i\\sin\\theta_1)$ and $w=r_2(\\cos\\theta_2+i\\sin\\theta_2)$, the product is $zw=r_1r_2\\{\\cos(\\theta_1+\\theta_2)+i\\sin(\\theta_1+\\theta_2)\\}$ (this can be derived from the angle addition formulas for trigonometric functions). The absolute values multiply and the arguments add.",
+          "In other words, multiplying $z$ by $w$ rotates the point $z$ by $\\theta_2$ around the origin and multiplies its distance from the origin by $r_2$. Since $i=\\cos\\frac{\\pi}{2}+i\\sin\\frac{\\pi}{2}$, multiplying by $i$ turns the point by $\\frac{\\pi}{2}$ (90°). Use this diagram to move $z$, choose $w$, and check."
+        ],
+        "demo": {
+          "id": "complex/plane:multiply"
+        },
+        "quick": {
+          "q": "Which point do you get by multiplying $z=1+2i$ by $i$?",
+          "choices": [
+            "$(2,\\,-1)$",
+            "$(-2,\\,1)$",
+            "$(-1,\\,2)$"
+          ],
+          "answer": "$(-2,\\,1)$",
+          "why": "$(1+2i)i=i+2i^2=-2+i$, the point $(-2,\\,1)$. It is where the point $(1,\\,2)$ ends up after turning 90° around the origin."
+        }
+      },
+      {
+        "heading": "Powers with De Moivre's theorem",
+        "paragraphs": [
+          "Multiplying the same number $n$ times gives absolute value $r^n$ and argument $n\\theta$. In particular, when $r=1$, $(\\cos\\theta+i\\sin\\theta)^n=\\cos n\\theta+i\\sin n\\theta$. This is called De Moivre's theorem. It works the same way for a number whose absolute value is something like $\\sqrt5$: compute $r^n$ first, as in $(\\sqrt5)^4=5^2=25$.",
+          "For $(\\sqrt3+i)^6$, since $\\sqrt3+i=2\\left(\\cos\\frac{\\pi}{6}+i\\sin\\frac{\\pi}{6}\\right)$, we get $2^6(\\cos\\pi+i\\sin\\pi)=64\\times(-1)=-64$. A calculation that would be heavy if you expanded it takes only adding arguments."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\left(\\cos\\frac{\\pi}{5}+i\\sin\\frac{\\pi}{5}\\right)^5$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "The argument is $5\\times\\frac{\\pi}{5}=\\pi$, so the value is $\\cos\\pi+i\\sin\\pi=-1$."
+        }
+      },
+      {
+        "heading": "Division is rotation in the opposite direction",
+        "paragraphs": [
+          "For the quotient $\\frac{z}{w}$ ($w\\neq0$), the absolute values divide and the arguments subtract. The point $\\frac{z}{w}$ is where you get by rotating $z$ by $-\\arg w$ around the origin and multiplying its distance from the origin by $\\frac{1}{|w|}$.",
+          "For example, $\\frac{z}{i}$ is the point you get by rotating $z$ by $-\\frac{\\pi}{2}$ (90° clockwise). Indeed, $\\frac{1}{i}=\\frac{i}{i^2}=-i$, so $\\frac{z}{i}=-iz$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the argument of $z$ is $\\frac{\\pi}{2}$ and the argument of $w$ is $\\frac{\\pi}{6}$, which is the argument of $\\frac{z}{w}$?",
+          "choices": [
+            "$\\frac{\\pi}{3}$",
+            "$\\frac{2\\pi}{3}$",
+            "$\\frac{\\pi}{12}$"
+          ],
+          "answer": "$\\frac{\\pi}{3}$",
+          "why": "The argument of a quotient is a subtraction: $\\frac{\\pi}{2}-\\frac{\\pi}{6}=\\frac{\\pi}{3}$. $\\frac{2\\pi}{3}$ comes from adding, and it is the argument of the product $zw$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The complex plane and absolute value",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the matching is, precisely, a one-to-one correspondence between the complex number $z=a+bi$ ($a,\\ b$ real numbers) and the point $(a,\\,b)$ on the coordinate plane. This plane is called the complex plane, and the point $(a,\\,b)$ is called the point $z$."
+        ],
+        "formulas": [
+          "|z|=|a+bi|=\\sqrt{a^2+b^2}=\\sqrt{z\\overline{z}}",
+          "|z-w|=\\text{the distance between the points}\\ z,\\ w"
+        ],
+        "after": [
+          "$|z|\\ge0$, and $|z|=0$ only when $z=0$. Also, $|\\overline{z}|=|-z|=|z|$. The midpoint of the segment joining two points $z,\\ w$ is $\\frac{z+w}{2}$.",
+          "For example, the distance between $2+i$ and $7+13i$ is $|(7+13i)-(2+i)|=|5+12i|=13$.",
+          "Since two sides of a triangle together are longer than the third side, $|z+w|\\le|z|+|w|$ holds (the triangle inequality). Equality holds when $z$ and $w$ lie in the same direction from the origin (including when one of them is 0). If $z=5$ and $w=12i$, then $|z+w|=13$, which is less than $|z|+|w|=17$.",
+          "Common mistake: The absolute value is the square root of the sum of squares. Don't stop at $25+144=169$ for $|5+12i|$; go on to $\\sqrt{169}=13$. For the imaginary part, square 12 without the $i$ (do not use $(12i)^2=-144$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Polar form and the argument",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"distance and angle\" is, precisely, as follows. When $z\\neq0$, using $r=|z|>0$ and an angle $\\theta$ that satisfies $\\cos\\theta=\\frac{a}{r}$ and $\\sin\\theta=\\frac{b}{r}$, $z$ can be written in the following form."
+        ],
+        "formulas": [
+          "z=r(\\cos\\theta+i\\sin\\theta)\\qquad(r=|z|>0)",
+          "\\arg z=\\theta+2n\\pi\\quad(n\\ \\text{an integer})"
+        ],
+        "after": [
+          "$\\theta$ is called the argument of $z$, written $\\arg z$. The argument is determined only up to a difference of an integer multiple of $2\\pi$, so we fix a range and choose one value. In this lesson we use $-\\pi<\\theta\\le\\pi$ (some books use $0\\le\\theta<2\\pi$). We do not consider an argument for $z=0$.",
+          "Common mistake: If you determine the argument from $\\tan\\theta=\\frac{b}{a}$ alone, you will get the quadrant wrong. For $-2\\sqrt3+2i$, $\\frac{b}{a}=-\\frac{1}{\\sqrt3}$, but the argument is not $-\\frac{\\pi}{6}$. The point is in the second quadrant, with $\\cos\\theta=-\\frac{\\sqrt3}{2}$ and $\\sin\\theta=\\frac12$, so it is $\\frac{5\\pi}{6}$.",
+          "To go back from polar form to the form $a+bi$, substitute the values of $\\cos$ and $\\sin$ and expand. $3\\left(\\cos\\frac{3\\pi}{4}+i\\sin\\frac{3\\pi}{4}\\right)=3\\left(-\\frac{\\sqrt2}{2}+\\frac{\\sqrt2}{2}i\\right)=-\\frac{3\\sqrt2}{2}+\\frac{3\\sqrt2}{2}i$. The complex conjugate is the point symmetric with respect to the real axis, so it has the same absolute value and an argument of the opposite sign. If $z=r(\\cos\\theta+i\\sin\\theta)$, then $\\overline{z}=r\\{\\cos(-\\theta)+i\\sin(-\\theta)\\}$.",
+          "Points on the real axis and the imaginary axis work the same way. The argument of $2i$ is $\\frac{\\pi}{2}$, of $-2i$ is $-\\frac{\\pi}{2}$, and of $-3$ is $\\pi$ (since the range is $-\\pi<\\theta\\le\\pi$, it is $\\pi$, not $-\\pi$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Products and quotients in polar form",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"rotation and scaling\" is, precisely, the following formula. Let $z_1=r_1(\\cos\\theta_1+i\\sin\\theta_1)$ and $z_2=r_2(\\cos\\theta_2+i\\sin\\theta_2)$."
+        ],
+        "formulas": [
+          "z_1z_2=r_1r_2\\{\\cos(\\theta_1+\\theta_2)+i\\sin(\\theta_1+\\theta_2)\\}",
+          "\\frac{z_1}{z_2}=\\frac{r_1}{r_2}\\{\\cos(\\theta_1-\\theta_2)+i\\sin(\\theta_1-\\theta_2)\\}\\quad(z_2\\neq0)",
+          "|z_1z_2|=|z_1||z_2|,\\qquad\\arg(z_1z_2)=\\arg z_1+\\arg z_2"
+        ],
+        "after": [
+          "Derivation: $(\\cos\\theta_1+i\\sin\\theta_1)(\\cos\\theta_2+i\\sin\\theta_2)=(\\cos\\theta_1\\cos\\theta_2-\\sin\\theta_1\\sin\\theta_2)+i(\\sin\\theta_1\\cos\\theta_2+\\cos\\theta_1\\sin\\theta_2)$, which by the angle addition formulas is $\\cos(\\theta_1+\\theta_2)+i\\sin(\\theta_1+\\theta_2)$.",
+          "The equations for arguments mean equality \"up to a difference of an integer multiple of $2\\pi$.\" If the sum falls outside $-\\pi<\\theta\\le\\pi$, add or subtract $2\\pi$ to bring it back into the range.",
+          "Multiplying by $\\cos\\alpha+i\\sin\\alpha$ means rotating by the angle $\\alpha$ around the origin. A rotation around a point $c$ can be written as $(z-c)(\\cos\\alpha+i\\sin\\alpha)+c$: move $c$ to the origin, rotate, and move back. For example, rotating the point $4+3i$ by $\\frac{\\pi}{2}$ around the point $1+i$ gives $(3+2i)i+(1+i)=-2+3i+1+i=-1+4i$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "De Moivre's theorem",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the formula for powers comes from repeating the product formula. When $n$ is an integer, the following holds."
+        ],
+        "formulas": [
+          "(\\cos\\theta+i\\sin\\theta)^n=\\cos n\\theta+i\\sin n\\theta",
+          "\\{r(\\cos\\theta+i\\sin\\theta)\\}^n=r^n(\\cos n\\theta+i\\sin n\\theta)"
+        ],
+        "after": [
+          "It also holds when $n$ is a negative integer. For example, $(\\cos\\theta+i\\sin\\theta)^{-1}=\\cos\\theta-i\\sin\\theta$, which is the same as changing the argument to $-\\theta$.",
+          "Common mistake: Even if $n\\theta$ falls outside $-\\pi<\\theta\\le\\pi$, the values of $\\cos$ and $\\sin$ repeat every $2\\pi$, so you can calculate with it as is. For $(\\sqrt3-i)^6$, the argument is $6\\times\\left(-\\frac{\\pi}{6}\\right)=-\\pi$, and $2^6\\{\\cos(-\\pi)+i\\sin(-\\pi)\\}=-64$. Bringing $-\\pi$ into the range as $\\pi$ gives the same value.",
+          "When $n=2$, expanding the left side $(\\cos\\theta+i\\sin\\theta)^2$ gives $(\\cos^2\\theta-\\sin^2\\theta)+2i\\sin\\theta\\cos\\theta$. Comparing the real and imaginary parts with the right side $\\cos2\\theta+i\\sin2\\theta$ gives the double-angle formulas $\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta$ and $\\sin2\\theta=2\\sin\\theta\\cos\\theta$.",
+          "Common mistake: Raise the absolute value to the $n$th power too. Don't multiply only the argument by $n$ and leave $r$ to the first power."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Figures described by equations",
+        "fold": "advanced",
+        "paragraphs": [
+          "Because the absolute value represents distance, equations in complex numbers can describe figures in the plane. Let $c$ be a complex number and $r$ a positive real number. The points $z$ satisfying $|z-c|=r$ are the points at distance $r$ from the point $c$, and they form the circle with center $c$ and radius $r$."
+        ],
+        "formulas": [
+          "|z-c|=r\\ \\text{is the circle with center}\\ c\\text{, radius}\\ r,\\qquad |z-\\alpha|=|z-\\beta|\\ (\\alpha\\neq\\beta)\\ \\text{is the perpendicular bisector of segment}\\ \\alpha\\beta"
+        ],
+        "after": [
+          "For example, $|z-(1+2i)|=3$ is the circle with center $(1,\\,2)$ and radius 3. $|z-2|=|z-2i|$ is the set of all points equidistant from the two points $2$ and $2i$, which is the line $y=x$.",
+          "Common mistake: The center of $|z+1-2i|=3$ is not $1-2i$; rewriting it as $|z-(-1+2i)|$ shows it is $-1+2i$."
+        ]
+      },
+      {
+        "heading": "The nth roots of 1",
+        "fold": "advanced",
+        "paragraphs": [
+          "A complex number $z$ satisfying $z^n=1$ is called an $n$th root of 1. From $|z|^n=1$, $|z|=1$, and for the argument, $n\\theta=2k\\pi$ gives $\\theta=\\frac{2k\\pi}{n}$."
+        ],
+        "formulas": [
+          "z_k=\\cos\\frac{2k\\pi}{n}+i\\sin\\frac{2k\\pi}{n}\\qquad(k=0,\\ 1,\\ \\dots,\\ n-1)"
+        ],
+        "after": [
+          "These $n$ points are the vertices of a regular $n$-gon inscribed in the circle of radius 1 centered at the origin, and 1 is one of them. For example, for $n=4$ they are $1,\\ i,\\ -1,\\ -i$, the vertices of a square."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Write $2\\sqrt3-2i$ in polar form (with argument $\\theta$ in $-\\pi<\\theta\\le\\pi$).",
+        "steps": [
+          "$r=\\sqrt{(2\\sqrt3)^2+(-2)^2}=\\sqrt{16}=4$.",
+          "$\\cos\\theta=\\frac{2\\sqrt3}{4}=\\frac{\\sqrt3}{2}$, $\\sin\\theta=\\frac{-2}{4}=-\\frac12$.",
+          "The point $(2\\sqrt3,\\,-2)$ is in the fourth quadrant, so within $-\\pi<\\theta\\le\\pi$, $\\theta=-\\frac{\\pi}{6}$."
+        ],
+        "answer": "$2\\sqrt3-2i=4\\left\\{\\cos\\left(-\\frac{\\pi}{6}\\right)+i\\sin\\left(-\\frac{\\pi}{6}\\right)\\right\\}$"
+      },
+      {
+        "prompt": "Compute $(1-\\sqrt3\\,i)^4$.",
+        "steps": [
+          "$|1-\\sqrt3\\,i|=\\sqrt{1+3}=2$. The point $(1,\\,-\\sqrt3)$ is in the fourth quadrant, and the argument is $-\\frac{\\pi}{3}$.",
+          "$1-\\sqrt3\\,i=2\\left\\{\\cos\\left(-\\frac{\\pi}{3}\\right)+i\\sin\\left(-\\frac{\\pi}{3}\\right)\\right\\}$.",
+          "By De Moivre's theorem, $(1-\\sqrt3\\,i)^4=2^4\\left\\{\\cos\\left(-\\frac{4\\pi}{3}\\right)+i\\sin\\left(-\\frac{4\\pi}{3}\\right)\\right\\}$.",
+          "$\\cos\\left(-\\frac{4\\pi}{3}\\right)=-\\frac12$ and $\\sin\\left(-\\frac{4\\pi}{3}\\right)=\\frac{\\sqrt3}{2}$, so the result is $16\\left(-\\frac12+\\frac{\\sqrt3}{2}i\\right)=-8+8\\sqrt3\\,i$."
+        ],
+        "answer": "$-8+8\\sqrt3\\,i$"
+      },
+      {
+        "prompt": "Find the complex number for the point obtained by rotating the point $3+i$ by $\\frac{\\pi}{3}$ around the origin.",
+        "steps": [
+          "Rotating by $\\frac{\\pi}{3}$ means multiplying by $\\cos\\frac{\\pi}{3}+i\\sin\\frac{\\pi}{3}=\\frac12+\\frac{\\sqrt3}{2}i$.",
+          "$(3+i)\\left(\\frac12+\\frac{\\sqrt3}{2}i\\right)=\\frac32+\\frac{3\\sqrt3}{2}i+\\frac12i+\\frac{\\sqrt3}{2}i^2$.",
+          "Using $i^2=-1$ and separating the real and imaginary parts gives $\\frac{3-\\sqrt3}{2}+\\frac{3\\sqrt3+1}{2}i$.",
+          "A rotation does not change the distance from the origin; both are $|3+i|=\\sqrt{10}$."
+        ],
+        "answer": "$\\frac{3-\\sqrt3}{2}+\\frac{3\\sqrt3+1}{2}i$ (the distance from the origin stays $\\sqrt{10}$)"
+      }
+    ],
+    "summary": [
+      "A complex number $z=a+bi$ can be represented by the point $(a,\\,b)$ on the complex plane; the sum is the vector sum, and $\\overline{z}$ is the point symmetric with respect to the real axis. $|z|=\\sqrt{a^2+b^2}$ is the distance from the origin, and $|z-w|$ is the distance between two points.",
+      "$z\\neq0$ can be written in polar form as $z=r(\\cos\\theta+i\\sin\\theta)$ ($r=|z|$). For the argument $\\theta$, check the quadrant using the signs of $\\cos\\theta$ and $\\sin\\theta$, and choose one value in a fixed range (here $-\\pi<\\theta\\le\\pi$).",
+      "In a product, the absolute values multiply and the arguments add; multiplying $z$ by $w$ rotates it by $\\arg w$ around the origin and scales it by $|w|$. Powers are found with De Moivre's theorem, $(\\cos\\theta+i\\sin\\theta)^n=\\cos n\\theta+i\\sin n\\theta$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

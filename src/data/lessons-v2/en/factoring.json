@@ -1,0 +1,1027 @@
+{
+  "factoring/common-factor": {
+    "hook": {
+      "title": "How can you work out 43 × 17 + 43 × 83 in your head?",
+      "lead": [
+        "Computing it head-on gives 731 + 3569, which is a lot of work. But if you notice that both products have a 43, it's instant: $43\\times(17+83)=43\\times100=4300$. Just by \"gathering\" the same number outside, an addition turned into a multiplication.",
+        "You can do the same with algebraic expressions. If you see that every term of $6x^2+9x$ has a factor $3x$, you can rewrite it as a product: $3x(2x+3)$. This is the first step of factoring: factoring out a common factor. We'll go step by step, checking what to factor out and how much, so that nothing is left behind, and what happens to the signs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Use the distributive property in reverse",
+        "paragraphs": [
+          "You used the distributive property $m(a+b)=ma+mb$ to remove parentheses (to expand). Read it from right to left and it says $ma+mb=m(a+b)$. You can gather the $m$ that appears in every term and bring it outside the parentheses.",
+          "$6x+9$ can be read as $3\\times2x+3\\times3$, so it becomes $3(2x+3)$. You can also check that expanding it gives back $6x+9$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $5a+15=5(a+\\square)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$15=5\\times3$, so $5a+15=5\\times a+5\\times3=5(a+3)$."
+        }
+      },
+      {
+        "heading": "For numbers, the greatest common factor; for letters, the smaller count",
+        "paragraphs": [
+          "Look for what is common to the terms of $15x^2y+10xy$. The greatest common factor of the coefficients 15 and 10 is 5. For the letters, $x^2y$ is $x\\times x\\times y$ and $xy$ is $x\\times y$, so what they share is one $x$ and one $y$.",
+          "Factoring out $5xy$ all at once leaves $3x$ and $2$, each term divided by $5xy$, so $15x^2y+10xy=5xy(3x+2)$. You can also remember it as: for each letter, use the smallest exponent among the terms."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the greatest common factor of $8a^3b^2-12a^2b^3$?",
+          "choices": [
+            "$2ab$",
+            "$4a^2b^2$",
+            "$4a^3b^3$"
+          ],
+          "answer": "$4a^2b^2$",
+          "why": "The greatest common factor of 8 and 12 is 4; for $a$, take the smaller power, $a^2$; for $b$, also the smaller power, $b^2$. So $8a^3b^2-12a^2b^3=4a^2b^2(2a-3b)$."
+        }
+      },
+      {
+        "heading": "Check inside the parentheses for anything left to factor out",
+        "paragraphs": [
+          "Factoring $3x$ out of $6x^2+12x$ gives $3x(2x+4)$, but $2x$ and $4$ inside the parentheses still share a 2. Only after factoring again to get $6x(x+2)$ is the factoring finished.",
+          "Always check whether any common number or letter remains inside the parentheses after factoring. If you find the greatest common factor from the start, one step is enough."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $10a^2-20a$ factored completely?",
+          "choices": [
+            "$10a(a-2)$",
+            "$5a(2a-4)$",
+            "$10(a^2-2a)$"
+          ],
+          "answer": "$10a(a-2)$",
+          "why": "The greatest common factor of 10 and 20 is 10, and $a$ is common, so factor out $10a$. In the other two choices, a 2 or an $a$ is still left inside the parentheses."
+        }
+      },
+      {
+        "heading": "If the first term is negative, factor out a negative number",
+        "paragraphs": [
+          "When the first term is negative, as in $-6x^2+8x$, factoring out a negative number such as $-2x$ makes the first term inside the parentheses positive and easier to read. $2x(-3x+4)$ is the same expression when expanded, but we usually make the first term inside the parentheses positive.",
+          "When you factor out a negative number, every sign inside the parentheses flips. $-6x^2\\div(-2x)=3x$ and $8x\\div(-2x)=-4$, so $-6x^2+8x=-2x(3x-4)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $-5a$ out of $-5a^2-10a$?",
+          "choices": [
+            "$-5a(a-2)$",
+            "$5a(a+2)$",
+            "$-5a(a+2)$"
+          ],
+          "answer": "$-5a(a+2)$",
+          "why": "$-5a^2\\div(-5a)=a$ and $-10a\\div(-5a)=2$, so it's $-5a(a+2)$. Expanding gives back $-5a^2-10a$."
+        }
+      },
+      {
+        "heading": "You can factor out a whole expression too, and after factoring, check for special product patterns",
+        "paragraphs": [
+          "A common factor isn't always just a number or a letter. In $x(y-2)-3(y-2)$, $(y-2)$ is common, so treat it like a single letter and factor it out to get $(x-3)(y-2)$.",
+          "After factoring, what's inside the parentheses may fit a special product pattern. Don't stop at $2x^2-18=2(x^2-9)$; split $x^2-9=(x+3)(x-3)$ and go all the way to $2(x+3)(x-3)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $a(x-1)+b(1-x)$?",
+          "choices": [
+            "$(a-b)(x-1)$",
+            "$(a+b)(x-1)$",
+            "$(a-b)(x+1)$"
+          ],
+          "answer": "$(a-b)(x-1)$",
+          "why": "$1-x=-(x-1)$, so $b(1-x)=-b(x-1)$. Then $a(x-1)-b(x-1)=(a-b)(x-1)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Factoring and common factors",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"gathering outside\" is, precisely, the following. Writing an expression as a product of several expressions is called factoring, and each expression in the product is called a factor of the original expression. Factoring is the reverse of expanding.",
+          "A factor common to every term of an expression is called a common factor, and bringing it outside the parentheses by using the distributive property in reverse is called factoring out the common factor. It works the same way with three or more terms."
+        ],
+        "formulas": [
+          "ma+mb=m(a+b),\\qquad ma+mb+mc=m(a+b+c)"
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the common factor",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"greatest common factor and the smaller count\" is, precisely, the following procedure. The greatest common factor of the expression is the product of the greatest common factor of the coefficients and the letters that appear in every term (each with its smallest exponent).",
+          "When you factor that out, what remains inside the parentheses is each term divided by the common factor. Finally, expand to check that you get back the original expression."
+        ],
+        "after": [
+          "Common mistake: when a term is exactly the common factor, keep the 1 that results from dividing. $6a^2b-3ab=3ab(2a-1)$, not $3ab(2a)$, because $-3ab\\div3ab=-1$.",
+          "Common mistake: the numbers inside the parentheses are the original coefficients divided by the coefficient of the common factor. $10x^2+15x=5x(2x+3)$; don't write $5x(2x+1)$ ($5x\\times1=5x$, not $15x$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Factoring out negative numbers and whole expressions",
+        "fold": null,
+        "paragraphs": [
+          "In the earlier \"factor out a negative number,\" each term inside the parentheses is the original term divided by the negative common factor, so every sign is reversed. Even with three or more terms, flip the sign of every term.",
+          "When the common factor is an expression such as $(a+b)$, treat that block as a single letter and factor it out. Using the fact that $a-b$ and $b-a$ differ by a factor of $-1$, you can match blocks that look different."
+        ],
+        "formulas": [
+          "m(a+b)+n(a+b)=(m+n)(a+b),\\qquad b-a=-(a-b)"
+        ],
+        "after": [
+          "Common mistake: $-4x^2+6x=-2x(2x-3)$. If you write $-2x(2x+3)$, expanding gives $-4x^2-6x$, which is not the original expression.",
+          "For example, $2(x+1)+3x(x+1)$ becomes $(3x+2)(x+1)$ by factoring out the common $(x+1)$ (the order inside the parentheses may be swapped)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Factor completely and check by expanding",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"after factoring, check for special product patterns\" means carrying the factoring as far as it can go. After factoring out the common factor, if what's inside the parentheses fits one of the following special product patterns, split it further."
+        ],
+        "formulas": [
+          "x^2-a^2=(x+a)(x-a)",
+          "x^2+2ax+a^2=(x+a)^2,\\qquad x^2-2ax+a^2=(x-a)^2"
+        ],
+        "after": [
+          "For example, $3x^3-12x=3x(x^2-4)=3x(x+2)(x-2)$ and $2x^2+12x+18=2(x^2+6x+9)=2(x+3)^2$.",
+          "Common mistake: don't write $2x^3-8x=2x(x^2+4)$. Expanding gives $2x^3+8x$, and the sign doesn't match. The correct answer is $2x(x^2-4)=2x(x+2)(x-2)$.",
+          "Factoring turns an expression into a product, so you can always check your answer by expanding it. Another quick check is to plug in a number such as 2 for $x$ and see whether the original expression and your answer give the same value."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Factor $14a^2b^3-21ab^2$.",
+        "steps": [
+          "The greatest common factor of the coefficients 14 and 21 is 7.",
+          "For the letters, the smaller power of $a$, which is $a$, and the smaller power of $b$, which is $b^2$, are common. The common factor is $7ab^2$.",
+          "Dividing each term by $7ab^2$: $14a^2b^3\\div7ab^2=2ab$ and $21ab^2\\div7ab^2=3$.",
+          "$14a^2b^3-21ab^2=7ab^2(2ab-3)$. Expanding gives back the original expression."
+        ],
+        "answer": "$7ab^2(2ab-3)$"
+      },
+      {
+        "prompt": "Factor $-6x^3y+9x^2y^2-3x^2y$.",
+        "steps": [
+          "The first term is negative, so factor out a negative number. The greatest common factor of 6, 9, 3 is 3, so the coefficient is $-3$.",
+          "For the letters, $x^2$ and $y$, which appear in all three terms, are common. The common factor is $-3x^2y$.",
+          "Dividing each term gives $2x$, $-3y$, $1$. Every sign is flipped.",
+          "$-6x^3y+9x^2y^2-3x^2y=-3x^2y(2x-3y+1)$."
+        ],
+        "answer": "$-3x^2y(2x-3y+1)$"
+      },
+      {
+        "prompt": "Factor $5x^3-45x$.",
+        "steps": [
+          "Factor out the common factor $5x$: $5x^3-45x=5x(x^2-9)$.",
+          "Inside the parentheses is $x^2-3^2$, which has the form $x^2-a^2=(x+a)(x-a)$.",
+          "$5x(x^2-9)=5x(x+3)(x-3)$."
+        ],
+        "answer": "$5x(x+3)(x-3)$"
+      }
+    ],
+    "summary": [
+      "Factoring out a common factor uses the distributive property $ma+mb=m(a+b)$ in reverse; it is the first step of factoring.",
+      "For the coefficients, use the greatest common factor; for the letters, take those in every term with the smallest exponent. Factoring out a negative number flips every sign inside the parentheses, and factoring out a whole term leaves a 1.",
+      "After factoring, check whether a common factor or a pattern such as $x^2-a^2$ remains inside the parentheses, and factor completely. You can always check by expanding."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "factoring/ac-method": {
+    "hook": {
+      "title": "3x² + 7x + 2 is the area of what rectangle?",
+      "lead": [
+        "You have 3 square tiles with side $x$, 7 long tiles that are $x$ by 1, and 2 small squares with side 1. The total area is $3x^2+7x+2$. If you can arrange them without gaps into a single rectangle, its \"length × width\" is the factored answer.",
+        "If you actually arrange them, you get a rectangle that is $3x+1$ by $x+2$, so $3x^2+7x+2=(3x+1)(x+2)$. The cross method is a way to search, in an orderly way using a table, for pairs like this, which the \"add to ○, multiply to △\" trick used when the coefficient of $x^2$ is 1 can't find on its own."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "When you expand, the coefficients come from three places",
+        "paragraphs": [
+          "Expanding $(3x+1)(x+2)$ gives $3x^2+6x+x+2=3x^2+7x+2$. The coefficient of $x^2$, 3, comes from $3\\times1$, and the constant term 2 comes from $1\\times2$.",
+          "Only the coefficient of $x$, 7, is the sum of two products that cross between the parentheses: 6 from $3x\\times2$ and 1 from $1\\times x$. In general, $(ax+b)(cx+d)=acx^2+(ad+bc)x+bd$, and the coefficient of $x$ is the cross sum $ad+bc$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(2x+3)(4x+1)$, what is the coefficient of $x$?",
+          "choices": null,
+          "answer": "14",
+          "why": "$ad+bc=2\\times1+3\\times4=2+12=14$. The coefficient of $x^2$ is 8, and the constant term is 3."
+        }
+      },
+      {
+        "heading": "Search for the pair with a cross method table",
+        "paragraphs": [
+          "Factoring traces this backward. For $3x^2+7x+2$, split the coefficient of $x^2$, 3, as $3\\times1$ and the constant term 2 as $1\\times2$, and write 3 and 1 one above the other in the left column, and 1 and 2 in the right column.",
+          "Write the products across the diagonals to the right, $1\\times1=1$ (top right times bottom left) and $3\\times2=6$ (top left times bottom right), and add them: you get $7$, which matches the coefficient of $x$. As a table, it's $\\begin{array}{cccc}3&1&\\to&1\\\\1&2&\\to&6\\\\\\hline&&&7\\end{array}$. Pair up $3,\\ 1$ in the top row and $1,\\ 2$ in the bottom row to get $(3x+1)(x+2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $2x^2+7x+6$?",
+          "choices": [
+            "$(2x+1)(x+6)$",
+            "$(2x+3)(x+2)$",
+            "$(2x+6)(x+1)$"
+          ],
+          "answer": "$(2x+3)(x+2)$",
+          "why": "The cross sum is $2\\times2+3\\times1=7$, which matches. For $(2x+1)(x+6)$ it's $12+1=13$, and for $(2x+6)(x+1)$ it's $2+6=8$, so they don't work."
+        }
+      },
+      {
+        "heading": "Decide the signs first, and you'll have fewer numbers to try",
+        "paragraphs": [
+          "When you split the coefficient of $x^2$ into two positive numbers: if the constant term is negative, the two numbers in the right column are one positive and one negative. If the constant term is positive, they have the same sign: both positive if the coefficient of $x$ is positive, both negative if it's negative.",
+          "In $2x^2-9x+4$, the constant term is positive and the coefficient of $x$ is negative, so both numbers in the right column are negative. Try $4=(-1)\\times(-4)$: $2\\times(-4)+1\\times(-1)=-9$ matches, giving $(2x-1)(x-4)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $5x^2+3x-2$?",
+          "choices": [
+            "$(5x+2)(x-1)$",
+            "$(5x-1)(x+2)$",
+            "$(5x-2)(x+1)$"
+          ],
+          "answer": "$(5x-2)(x+1)$",
+          "why": "The constant term is negative, so there is one of each sign. $5\\times1+(-2)\\times1=3$ matches. $(5x+2)(x-1)$ gives a sum of $-3$, with the opposite sign."
+        }
+      },
+      {
+        "heading": "Tips for trying fewer pairs",
+        "paragraphs": [
+          "When the coefficient of $x^2$ and the constant term can each be split in many ways, rule out pairs that clearly won't work first. If the coefficients of the original expression have no common factor, a factor like $(2x+4)$, whose coefficients share a common factor, can't appear in the answer.",
+          "For $6x^2-x-2$, 6 is $1\\times6$ or $2\\times3$, and $-2$ has one of each sign. The coefficient of $x$, $-1$, is small, so start with $2\\times3$, two numbers close together: $2\\times(-2)+1\\times3=-1$ matches, giving $(2x+1)(3x-2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $4x^2+4x-3=(2x+\\square)(2x-1)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "From the constant term, $\\square\\times(-1)=-3$, so □ is 3. The cross sum $2\\times(-1)+3\\times2=4$ also matches the coefficient of $x$."
+        }
+      },
+      {
+        "heading": "If you can factor it, you can solve the equation",
+        "paragraphs": [
+          "$3x^2+7x+2=0$ can be written as $(3x+1)(x+2)=0$. A product is 0 only when one of the factors is 0, so $3x+1=0$ or $x+2=0$, that is, $x=-\\frac{1}{3}$ or $x=-2$.",
+          "The cross method is the fastest tool for solving quadratic equations and quadratic inequalities whose coefficient of $x^2$ is not 1. Make it a habit to expand your answer and check that you get back the original expression."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the two solutions of $2x^2-11x+5=0$, which is larger?",
+          "choices": null,
+          "answer": "5",
+          "why": "By the cross method, $(2x-1)(x-5)=0$ (the sum is $2\\times(-5)+(-1)\\times1=-11$), so $x=\\frac{1}{2},\\ 5$. The larger one is 5."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How the cross method works",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the coefficients come from three places\" is, precisely, the following expansion. Let $a,\\ b,\\ c,\\ d$ be integers."
+        ],
+        "formulas": [
+          "(ax+b)(cx+d)=acx^2+(ad+bc)x+bd"
+        ],
+        "after": [
+          "Factoring a quadratic expression $px^2+qx+r$ ($p,\\ q,\\ r$ integers) means finding integers $a,\\ b,\\ c,\\ d$ with $ac=p$, $bd=r$, and $ad+bc=q$. The method of listing the ways to split $ac$ and $bd$ in a table and searching for the pair whose cross sum $ad+bc$ equals $q$ is called the cross method.",
+          "When $p=1$, $a=c=1$, and it comes back to $x^2+(b+d)x+bd=(x+b)(x+d)$, the method of looking for two numbers that \"add to $q$ and multiply to $r$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to write the table, and the steps",
+        "fold": null,
+        "paragraphs": [
+          "The earlier table has, precisely, the following form. In the left column write $a,\\ c$, the split of the coefficient of $x^2$; in the right column write $b,\\ d$, the split of the constant term. Write the product $bc$ (top right times bottom left) and the product $ad$ (top left times bottom right) at the far right, and add them."
+        ],
+        "formulas": [
+          "\\begin{array}{ccccc} a & & b & \\longrightarrow & bc\\\\ c & & d & \\longrightarrow & ad\\\\ \\hline ac & & bd & & ad+bc \\end{array}\\qquad\\Longrightarrow\\qquad (ax+b)(cx+d)"
+        ],
+        "after": [
+          "The steps are: (1) split the coefficient of $x^2$ into a product of two numbers (usually two positive numbers); (2) split the constant term into a product of two numbers (watch the signs); (3) compute the cross sum and look for the pair that matches the coefficient of $x$; (4) pair up each row to write $(ax+b)(cx+d)$; (5) expand to check.",
+          "Common mistake: even if the coefficient of $x^2$ and the constant term match, the coefficient of $x$ may not. $5x^2+12x+4=(5x+2)(x+2)$, not $(5x+4)(x+1)$; the latter expands to $5x^2+9x+4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to decide the signs",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"decide the signs first\" is how the signs of $b,\\ d$ are determined when $a,\\ c>0$. From $bd=r$ and $ad+bc=q$, we get the following."
+        ],
+        "formulas": [
+          "r<0\\ \\Rightarrow\\ b,\\ d\\ \\text{have opposite signs},\\qquad r>0,\\ q>0\\ \\Rightarrow\\ b,\\ d>0,\\qquad r>0,\\ q<0\\ \\Rightarrow\\ b,\\ d<0"
+        ],
+        "after": [
+          "When they have opposite signs, swapping the signs of $b$ and $d$ reverses only the sign of the cross sum. If the size of the sum matches and only the sign is wrong, swap the signs and you have the answer.",
+          "Common mistake: $2x^2+3x-5=(2x+5)(x-1)$, not $(2x-5)(x+1)$. The cross sum of the latter is $2\\times1+(-5)\\times1=-3$, so the sign of the $x$-coefficient is reversed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there is a common factor or a negative coefficient",
+        "fold": null,
+        "paragraphs": [
+          "If all the coefficients share a common factor, factor it out first, then use the cross method. $6x^2+4x-2=2(3x^2+2x-1)=2(3x-1)(x+1)$.",
+          "If the coefficient of $x^2$ is negative, factor out $-1$ to make it positive. $-2x^2+x+3=-(2x^2-x-3)=-(2x-3)(x+1)$."
+        ],
+        "after": [
+          "Common mistake: don't write $4x^2-12x+9$ as $(4x-3)(x-3)$. The cross sum of this pair is $4\\times(-3)+(-3)\\times1=-15$. Splitting the coefficient of $x^2$ as $2\\times2$ and the constant term as $(-3)\\times(-3)$ gives a sum of $-12$, so it's $(2x-3)^2$.",
+          "Like this, an expression of the form $(px+q)^2=p^2x^2+2pqx+q^2$ (the perfect square pattern) gives the same answer whether you use the cross method or the pattern."
+        ]
+      },
+      {
+        "heading": "Another method: split the middle term in two",
+        "fold": null,
+        "paragraphs": [
+          "Besides the cross method, there is also a method that uses $pr$, the product of the coefficient of $x^2$ and the constant term. Find two numbers that multiply to $pr$ and add to $q$, split $qx$ into those two terms, then group the terms in pairs and factor out common factors.",
+          "For $6x^2+7x+2$, $pr=12$, and the two numbers that multiply to 12 and add to 7 are 3 and 4. Then $6x^2+3x+4x+2=3x(2x+1)+2(2x+1)=(3x+2)(2x+1)$."
+        ],
+        "after": [
+          "Either method gives the same answer. For expressions with many ways to split, this one can be easier to search with."
+        ]
+      },
+      {
+        "heading": "How to tell whether it can be factored",
+        "fold": "advanced",
+        "paragraphs": [
+          "A quadratic expression $px^2+qx+r$ with integer coefficients can be written as a product of linear expressions with integer coefficients exactly when the discriminant $D=q^2-4pr$ is a perfect square (the square of an integer that is 0 or more)."
+        ],
+        "formulas": [
+          "D=q^2-4pr=k^2\\ (k\\ \\text{an integer}\\ \\ge0)\\ \\Longleftrightarrow\\ \\text{it factors into linear expressions with integer coefficients}"
+        ],
+        "after": [
+          "For example, $3x^2+7x+2$ has $D=49-24=25=5^2$, so it can be factored, while $3x^2+5x+1$ has $D=25-12=13$, so it can't. $2x^2+3x+4$ has $D=9-32<0$, so it can't be factored even over the real numbers. When you can't find a pair no matter how hard you search, you can check with this discriminant."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Factor $3x^2+11x+6$.",
+        "steps": [
+          "Split the coefficient of $x^2$, 3, as $3\\times1$, and the constant term 6 as a product of two positive numbers (the constant term and the coefficient of $x$ are both positive, so both numbers are positive).",
+          "Try $6=2\\times3$: the cross sum is $3\\times3+2\\times1=9+2=11$, which matches.",
+          "Pair up the top row $(3,\\ 2)$ and the bottom row $(1,\\ 3)$ to get $(3x+2)(x+3)$. Expanding gives $3x^2+9x+2x+6$, the original expression."
+        ],
+        "answer": "$(3x+2)(x+3)$ (cross sum $9+2=11$)"
+      },
+      {
+        "prompt": "Factor $4x^2-4x-15$.",
+        "steps": [
+          "The constant term is negative, so the right column has one positive and one negative number.",
+          "The coefficient of $x$, $-4$, is small, so try splitting 4 as $2\\times2$. With $-15=3\\times(-5)$, the cross sum is $2\\times(-5)+3\\times2=-10+6=-4$, which matches.",
+          "$(2x+3)(2x-5)$. Expanding gives $4x^2-10x+6x-15=4x^2-4x-15$."
+        ],
+        "answer": "$(2x+3)(2x-5)$ (cross sum $-10+6=-4$)"
+      },
+      {
+        "prompt": "Factor $6x^2-19x+10$.",
+        "steps": [
+          "The constant term is positive and the coefficient of $x$ is negative, so both numbers in the right column are negative.",
+          "6 is $1\\times6$ or $2\\times3$, and 10 is $(-1)\\times(-10)$ or $(-2)\\times(-5)$.",
+          "Try $2\\times3$ and $(-5)\\times(-2)$: the cross sum is $2\\times(-2)+(-5)\\times3=-4-15=-19$, which matches.",
+          "$(2x-5)(3x-2)$. Expanding gives $6x^2-4x-15x+10$, the original expression."
+        ],
+        "answer": "$(2x-5)(3x-2)$ (cross sum $-4-15=-19$)"
+      }
+    ],
+    "summary": [
+      "Since $(ax+b)(cx+d)=acx^2+(ad+bc)x+bd$, split the coefficient of $x^2$ as $ac$ and the constant term as $bd$, and look for the pair whose cross sum $ad+bc$ is the coefficient of $x$.",
+      "Split a negative constant term into two numbers of opposite signs, and a positive one into two numbers with the same sign as the coefficient of $x$, and you'll have fewer pairs to try. Factor out any common factor, or a negative sign on the $x^2$ term, first.",
+      "Turn each row of the pair you found into a factor, and expand to check that you get back the original expression. Once it's factored, you can also solve the quadratic equation from $(ax+b)(cx+d)=0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "factoring/two-variables": {
+    "hook": {
+      "title": "x² + 5xy + 6y²: can you solve it by thinking of y as \"just a number\"?",
+      "lead": [
+        "$x^2+5x+6=(x+2)(x+3)$ is a familiar factorization. But what about $x^2+5xy+6y^2$? With just one more letter, it suddenly looks hard.",
+        "But if you think of $y$ as a \"fixed number\" for a while, this is a quadratic in $x$: $x^2+(5y)x+6y^2$. Look for two things that multiply to $6y^2$ and add to $5y$: $2y$ and $3y$. That gives $(x+2y)(x+3y)$.",
+        "An expression with two letters can be turned back into a familiar one-letter factoring problem by focusing on one letter and arranging the expression in terms of it. Choosing which letter to focus on to make it easy is the heart of this topic."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Treat one of the letters as a number",
+        "paragraphs": [
+          "Arranged in terms of $x$, $x^2+5xy+6y^2$ is a quadratic whose coefficient of $x$ is $5y$ and whose constant term is $6y^2$. Find $2y$ and $3y$, which multiply to $6y^2$ and add to $5y$, to get $(x+2y)(x+3y)$.",
+          "To check, plug in $y=1$: the original expression becomes $x^2+5x+6$ and the answer becomes $(x+2)(x+3)$, which matches the familiar factorization. You can also check that expanding gives back the original."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $x^2-xy-12y^2$?",
+          "choices": [
+            "$(x-3y)(x+4y)$",
+            "$(x+3y)(x-4y)$",
+            "$(x+2y)(x-6y)$"
+          ],
+          "answer": "$(x+3y)(x-4y)$",
+          "why": "The two that multiply to $-12y^2$ and add to $-y$ are $3y$ and $-4y$. $(x-3y)(x+4y)$ gives a sum of $+y$, with the opposite sign."
+        }
+      },
+      {
+        "heading": "If the coefficient of x² isn't 1, use the cross method",
+        "paragraphs": [
+          "$3x^2+7xy+2y^2$ is also a quadratic in $x$ if you treat $y$ as a number. Split the coefficient of $x^2$, 3, as $3\\times1$ and the constant term $2y^2$ as $y\\times2y$, and check the cross sum.",
+          "$3\\times2y+y\\times1=7y$ matches the coefficient of $x$, so it's $(3x+y)(x+2y)$. You just write the same table as for numbers, with numbers that carry a $y$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(2x-3y)(x+4y)$, what is the coefficient of $xy$?",
+          "choices": null,
+          "answer": "5",
+          "why": "Multiplying across: $2x\\times4y+(-3y)\\times x=8xy-3xy=5xy$."
+        }
+      },
+      {
+        "heading": "Arrange in terms of the letter with the lower degree",
+        "paragraphs": [
+          "$x^2+xy+3x+3y$ is of degree 2 in $x$ but of degree 1 in $y$. Arranging it in terms of $y$, the letter with the lower degree, gives $(x+3)y+(x^2+3x)$.",
+          "The coefficient of $y$ is $x+3$ and the rest is $x^2+3x=x(x+3)$, so you can see the common factor $x+3$. Factoring it out gives $(x+3)(y+x)$, usually written $(x+3)(x+y)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $a^2+ab+2a+2b$?",
+          "choices": [
+            "$(a+2)(a-b)$",
+            "$(a-2)(a+b)$",
+            "$(a+2)(a+b)$"
+          ],
+          "answer": "$(a+2)(a+b)$",
+          "why": "It's of degree 1 in $b$, so arranging in terms of $b$ gives $(a+2)b+a(a+2)=(a+2)(a+b)$."
+        }
+      },
+      {
+        "heading": "Factor the remaining part first, and the common factor appears",
+        "paragraphs": [
+          "Arranging $x^2+xy-5x-2y+6$ in terms of $y$ gives $(x-2)y+(x^2-5x+6)$. As it stands, you can't see a common factor.",
+          "Factor the part without $y$, $x^2-5x+6$, to get $(x-2)(x-3)$, and $x-2$, the same as the coefficient of $y$, appears. Then $(x-2)y+(x-2)(x-3)=(x-2)(x+y-3)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $x^2-4y^2+x+2y$?",
+          "choices": [
+            "$(x+2y)(x-2y+1)$",
+            "$(x-2y)(x+2y+1)$",
+            "$(x+2y)(x-2y-1)$"
+          ],
+          "answer": "$(x+2y)(x-2y+1)$",
+          "why": "$x^2-4y^2=(x+2y)(x-2y)$, and $x+2y$ is just $(x+2y)$, so $(x+2y)(x-2y)+(x+2y)=(x+2y)(x-2y+1)$."
+        }
+      },
+      {
+        "heading": "If it's quadratic in both, arrange in terms of x and use the cross method",
+        "paragraphs": [
+          "$x^2+4xy+3y^2+x+5y-2$ is quadratic in $x$ and also in $y$. Arranged in terms of $x$, it becomes $x^2+(4y+1)x+(3y^2+5y-2)$.",
+          "Factor the constant term $3y^2+5y-2$ with the cross method into $(3y-1)(y+2)$. The sum of these two is $(3y-1)+(y+2)=4y+1$, which matches the coefficient of $x$, so the answer is $(x+3y-1)(x+y+2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $x^2+(2y+3)x+(y+1)(y+2)=(x+y+1)(x+y+\\square)$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The two that multiply to $(y+1)(y+2)$ and add to $2y+3$ are $y+1$ and $y+2$. So it's $(x+y+1)(x+y+2)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Arranging in terms of one letter",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"treat one of the letters as a number\" means, precisely, arranging the expression in terms of a particular letter. For example, arranging $x^2+xy+3x+3y$ in terms of $y$ gives $(x+3)y+(x^2+3x)$: an expression of degree 1 in $y$ whose coefficient of $y$ is $x+3$ and whose term without $y$ (the constant term) is $x^2+3x$.",
+          "Letters other than the one you focus on are treated just like numbers, as parts of the coefficients or the constant term. For an expression in two letters, arranging it in terms of the letter with the lower degree makes the work easier in many cases."
+        ],
+        "after": [
+          "Whichever letter you arrange it by, the factored result is the same (only the order of the factors may look different). If you're unsure, compare the highest degree of each letter and choose the lower one."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expressions that are quadratic in x and y together",
+        "fold": null,
+        "paragraphs": [
+          "An expression like the earlier $x^2+5xy+6y^2$ or $3x^2+7xy+2y^2$, where the degrees of $x$ and $y$ add up to 2 in every term, can be factored like a one-letter quadratic by treating $y$ as a number. Use the following expansion in reverse."
+        ],
+        "formulas": [
+          "(px+qy)(rx+sy)=prx^2+(ps+qr)xy+qsy^2"
+        ],
+        "after": [
+          "List the ways to split the coefficient of $x^2$, $pr$, and the coefficient of $y^2$, $qs$, in a table, and look for the pair whose cross sum $ps+qr$ is the coefficient of $xy$.",
+          "Common mistake: $2x^2+xy-6y^2=(2x-3y)(x+2y)$, not $(2x+3y)(x-2y)$. Expanding the latter gives an $xy$-coefficient of $-4+3=-1$, with the opposite sign. Check the coefficient of $xy$ at the end."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arrange in terms of the degree-1 letter and factor out the common factor",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"factor the remaining part first\" is the following procedure: (1) arrange in terms of the letter with the lower degree (say $y$) to get the form $Ay+B$ ($A,\\ B$ are expressions in $x$); (2) factor $B$; (3) factor out the common factor of $A$ and $B$; (4) check whether what's left can be split further."
+        ],
+        "formulas": [
+          "x^2+xy-5x-2y+6=(x-2)y+(x^2-5x+6)=(x-2)y+(x-2)(x-3)=(x-2)(x+y-3)"
+        ],
+        "after": [
+          "When a difference of squares such as $x^2-4y^2$ is included, split it as $(x+2y)(x-2y)$ first, then compare it with the common factors of the other terms.",
+          "Common mistake: don't write $x^2-4y^2+x+2y$ as $(x-2y)(x+2y+1)$. Expanding gives $x^2-4y^2+x-2y$, and the sign of the $y$-term doesn't match. Factor out $(x+2y)$, the factor that matches the other terms $x+2y$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expressions that are quadratic in each letter",
+        "fold": null,
+        "paragraphs": [
+          "An expression like the earlier $x^2+4xy+3y^2+x+5y-2$ is arranged in terms of $x$ into the form $x^2+(\\text{linear in y})x+(\\text{quadratic in y})$. Factor the quadratic in $y$ in the constant term first, then check whether the sum of its two factors is the coefficient of $x$. When the coefficient of $x^2$ isn't 1, use the cross method with those same two factors (Example 3)."
+        ],
+        "formulas": [
+          "x^2+(4y+1)x+(3y-1)(y+2)=\\{x+(3y-1)\\}\\{x+(y+2)\\}"
+        ],
+        "after": [
+          "Plugging in $y=0$ is also a handy way to check the answer. At $y=0$, the original expression is $x^2+x-2$ and the answer is $(x-1)(x+2)$, and they do match. You can use this together with checking by expanding.",
+          "Common mistake: if you split the constant term with the signs reversed, as $(3y+1)(y-2)$, the sum becomes $4y-1$ and doesn't match the coefficient of $x$. First check that the factored constant term expands back to $3y^2+5y-2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Spot a repeated block",
+        "fold": null,
+        "paragraphs": [
+          "In $x^2-2xy+y^2+3x-3y-4$, the first three terms are $(x-y)^2$ and the next two are $3(x-y)$, so it can be written $(x-y)^2+3(x-y)-4$. Treating $x-y$ as one block, the two numbers that multiply to $-4$ and add to 3 are 4 and $-1$, giving $(x-y+4)(x-y-1)$."
+        ],
+        "after": [
+          "You can also solve this by arranging it in terms of $x$ and using the cross method, but noticing the block makes it much faster. When you see $x^2+2xy+y^2$ or $x^2-2xy+y^2$, suspect a block $(x+y)^2$ or $(x-y)^2$."
+        ]
+      },
+      {
+        "heading": "Expressions with three letters",
+        "fold": "advanced",
+        "paragraphs": [
+          "Even with three letters, the idea is the same: arrange in terms of one letter. Arranging $a^2(b-c)+b^2(c-a)+c^2(a-b)$ in terms of $a$ gives $(b-c)a^2-(b^2-c^2)a+bc(b-c)$, and $b-c$ is common to every coefficient."
+        ],
+        "formulas": [
+          "a^2(b-c)+b^2(c-a)+c^2(a-b)=(b-c)\\{a^2-(b+c)a+bc\\}=(b-c)(a-b)(a-c)=-(a-b)(b-c)(c-a)"
+        ],
+        "after": [
+          "The last form is rearranged into the order in which the letters cycle, $a\\to b\\to c\\to a$. Note that one sign changes."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Factor $3x^2-5xy-2y^2$.",
+        "steps": [
+          "Treat $y$ as a number, and split the coefficient of $x^2$, 3, as $3\\times1$ and $-2y^2$ as $y\\times(-2y)$.",
+          "The cross sum is $3\\times(-2y)+y\\times1=-6y+y=-5y$, which matches the coefficient of $xy$.",
+          "$(3x+y)(x-2y)$. Expanding gives $3x^2-6xy+xy-2y^2$, the original expression."
+        ],
+        "answer": "$(3x+y)(x-2y)$ (cross sum $-6y+y=-5y$)"
+      },
+      {
+        "prompt": "Factor $a^2+ab+a+3b-6$.",
+        "steps": [
+          "It's quadratic in $a$ and linear in $b$, so arrange it in terms of $b$: $(a+3)b+(a^2+a-6)$.",
+          "Factor the part without $b$: $a^2+a-6=(a+3)(a-2)$.",
+          "Factor out the common factor $a+3$: $(a+3)b+(a+3)(a-2)=(a+3)(a+b-2)$."
+        ],
+        "answer": "$(a+3)(a+b-2)$ (the constant term $-6$ comes from $3\\times(-2)$)"
+      },
+      {
+        "prompt": "Factor $2x^2+3xy+y^2+3x+y-2$.",
+        "steps": [
+          "Arrange in terms of $x$: $2x^2+(3y+3)x+(y^2+y-2)$.",
+          "Factor the constant term: $y^2+y-2=(y+2)(y-1)$.",
+          "Split the coefficient of $x^2$, 2, as $2\\times1$, and use the cross method with $y-1$ and $y+2$. $2\\times(y+2)+(y-1)\\times1=3y+3$ matches the coefficient of $x$.",
+          "$\\{2x+(y-1)\\}\\{x+(y+2)\\}=(2x+y-1)(x+y+2)$. To check, plug in $y=0$: $2x^2+3x-2=(2x-1)(x+2)$, which matches."
+        ],
+        "answer": "$(2x+y-1)(x+y+2)$ (the coefficient of $x$, $3y+3$, is confirmed with the cross method)"
+      }
+    ],
+    "summary": [
+      "For an expression with two letters, arrange it in terms of one letter and treat the other letters just like numbers, as parts of the coefficients or the constant term.",
+      "Arrange in terms of the letter with the lower degree to get the form $Ay+B$, factor $B$, and factor out the common factor. If it's quadratic in both letters, arrange in terms of $x$, factor the expression in $y$, then use the cross method.",
+      "When you see a block such as $(x+y)^2$ or $(x-y)^2$, treating it as a single letter lets you solve it quickly. Always check by expanding or by plugging in $y=0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "factoring/substitution": {
+    "hook": {
+      "title": "x⁴ − 5x² + 4 is a degree-4 expression, yet you can factor it like a quadratic",
+      "lead": [
+        "$x^4-5x^2+4$ is a degree-4 expression, and the familiar patterns don't apply to it directly. But if you think of $x^2$ as a single box $X$, it turns into an ordinary quadratic: $X^2-5X+4$.",
+        "Now you can immediately split it as $(X-1)(X-4)$, and putting $x^2$ back for $X$ gives $(x^2-1)(x^2-4)$, which you can carry all the way to $(x+1)(x-1)(x+2)(x-2)$. We'll learn to spot the same chunk inside a long expression and replace it with a single letter.",
+        "When substitution doesn't split it, there is also a trick: add and subtract a term to create a \"difference of squares.\" Either way, the rule is to put the original letter back at the end and keep splitting as far as possible."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Replace a repeated part with a single letter",
+        "paragraphs": [
+          "In $(x-1)^2+4(x-1)+3$, $x-1$ appears twice. Let $X=x-1$ and you get $X^2+4X+3$; the two numbers that multiply to 3 and add to 4 are 1 and 3, so it's $(X+1)(X+3)$.",
+          "Finally, put $x-1$ back for $X$: $(x-1+1)(x-1+3)=x(x+2)$. Expanding first and then factoring gives the same answer, but substituting makes the calculation shorter."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $(x+3)^2-(x+3)-2=(x+1)(x+\\square)$?",
+          "choices": null,
+          "answer": "4",
+          "why": "Let $X=x+3$: $X^2-X-2=(X-2)(X+1)$. Putting it back gives $(x+3-2)(x+3+1)=(x+1)(x+4)$."
+        }
+      },
+      {
+        "heading": "After putting X back, check whether it can be split further",
+        "paragraphs": [
+          "For $(x^2+x)^2-4$, let $X=x^2+x$: $X^2-4=(X-2)(X+2)$. Putting $X$ back gives $(x^2+x-2)(x^2+x+2)$.",
+          "That's not the end. $x^2+x-2$ can be split further into $(x+2)(x-1)$. $x^2+x+2$ has discriminant $1-8<0$ and can't be split any further. The answer is $(x+2)(x-1)(x^2+x+2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(x^2-2x)^2-9$ factored completely?",
+          "choices": [
+            "$(x^2-2x-3)(x^2-2x+3)$",
+            "$(x+3)(x-1)(x^2-2x+3)$",
+            "$(x-3)(x+1)(x^2-2x+3)$"
+          ],
+          "answer": "$(x-3)(x+1)(x^2-2x+3)$",
+          "why": "With $X=x^2-2x$ you get $(X-3)(X+3)$; put it back and split down to $x^2-2x-3=(x-3)(x+1)$. The first choice stops partway, and the second has the signs reversed."
+        }
+      },
+      {
+        "heading": "For expressions with only x⁴ and x², replace x² with X",
+        "paragraphs": [
+          "An expression made only of $x^4$, $x^2$, and constant terms, like $x^4-5x^2+4$, is called a biquadratic expression. Let $X=x^2$; since $x^4=X^2$, it becomes a quadratic in $X$: $X^2-5X+4=(X-1)(X-4)$.",
+          "Putting it back gives $(x^2-1)(x^2-4)$; both are differences of squares, so split down to $(x+1)(x-1)(x+2)(x-2)$. A factor with a \"plus\" inside, like $x^2+4$, can't be split further over the real numbers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $x^4-16$?",
+          "choices": [
+            "$(x^2+4)(x+4)(x-4)$",
+            "$(x^2-4)(x^2+4)$",
+            "$(x^2+4)(x+2)(x-2)$"
+          ],
+          "answer": "$(x^2+4)(x+2)(x-2)$",
+          "why": "With $X=x^2$, $X^2-16=(X-4)(X+4)$; put it back and split down to $x^2-4=(x+2)(x-2)$. The second choice stops partway, and the first mistakes $x^2-4$ for $(x+4)(x-4)$."
+        }
+      },
+      {
+        "heading": "If it won't split, make a difference of squares",
+        "paragraphs": [
+          "For $x^4+x^2+1$, even with $X=x^2$, $X^2+X+1$ can't be split over the integers. So add and subtract $x^2$ to get $(x^2+1)^2=x^4+2x^2+1$.",
+          "$x^4+x^2+1=(x^4+2x^2+1)-x^2=(x^2+1)^2-x^2$ has the form $A^2-B^2=(A+B)(A-B)$. With $A=x^2+1$ and $B=x$, it becomes $(x^2+x+1)(x^2-x+1)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $x^4+3x^2+4$?",
+          "choices": [
+            "$(x^2+1)(x^2+4)$",
+            "$(x^2+x+2)(x^2-x+2)$",
+            "$(x^2+2x+2)(x^2-2x+2)$"
+          ],
+          "answer": "$(x^2+x+2)(x^2-x+2)$",
+          "why": "The square of $x^2+2$ is $x^4+4x^2+4$, so $x^4+3x^2+4=(x^2+2)^2-x^2$. With $A=x^2+2$ and $B=x$, write it as $(A+B)(A-B)$. The first choice expands to $x^4+5x^2+4$, and the third to $x^4+4$."
+        }
+      },
+      {
+        "heading": "Replace a whole quadratic chunk",
+        "paragraphs": [
+          "In $(x^2-2x)^2-11(x^2-2x)+24$, the whole $x^2-2x$ appears twice. Let $X=x^2-2x$: $X^2-11X+24=(X-3)(X-8)$.",
+          "Putting it back gives $(x^2-2x-3)(x^2-2x-8)$, which split into $(x-3)(x+1)$ and $(x-4)(x+2)$. The answer is $(x-3)(x+1)(x-4)(x+2)$, a product of four linear expressions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $(x^2+x)^2-8(x^2+x)+12$ is factored completely, how many linear expressions are multiplied together?",
+          "choices": null,
+          "answer": "4",
+          "why": "With $X=x^2+x$ you get $(X-2)(X-6)$; putting it back gives $(x^2+x-2)(x^2+x-6)=(x+2)(x-1)(x+3)(x-2)$, four linear expressions."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The steps of substitution",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"replace with a single letter\" is, precisely, the following procedure: (1) find a part that appears repeatedly in the expression (a common part) and set it equal to a new letter such as $X$; (2) factor it as an expression in $X$; (3) put the original expression back for $X$; (4) check whether each factor can be split further, and split as far as possible; (5) expand to check that you get back the original expression."
+        ],
+        "formulas": [
+          "X=x-1:\\quad (x-1)^2+4(x-1)+3=X^2+4X+3=(X+1)(X+3)=x(x+2)"
+        ],
+        "after": [
+          "Don't leave $X$ in the answer. $X$ is a letter used temporarily for the calculation, and it doesn't appear in the problem.",
+          "Common mistake: when putting it back, insert it where $X$ was, parentheses and all. When $X=x-1$, $2X+3$ is $2(x-1)+3=2x+1$; don't drop the parentheses and write $2x-1+3=2x+2$. After putting it back, simplify again."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Biquadratic expressions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"expressions with only $x^4$ and $x^2$\" are, precisely, expressions of the form $ax^4+bx^2+c$, called biquadratic expressions. Let $X=x^2$ and it becomes a quadratic in $X$: $aX^2+bX+c$."
+        ],
+        "formulas": [
+          "X=x^2:\\quad x^4-5x^2+4=X^2-5X+4=(X-1)(X-4)=(x+1)(x-1)(x+2)(x-2)"
+        ],
+        "after": [
+          "After putting it back, $x^2-k$ splits as $(x+\\sqrt k)(x-\\sqrt k)$ when $k$ is a perfect square such as 4 or 9. When $k$ is not a perfect square, as in $x^2-2$, leave it as is as long as we work with rational coefficients. $x^2+k$ ($k>0$) can't be split over the real numbers.",
+          "Common mistake: in $x^4-17x^2+16$, the two numbers that multiply to 16 and add to $-17$ are $-1$ and $-16$. Writing $(x^2+1)(x^2+16)$ gives a sum of $+17$. The correct answer is $(x^2-1)(x^2-16)=(x+1)(x-1)(x+4)(x-4)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Making a difference of squares",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"add and subtract\" means rewriting the expression in the form $A^2-B^2$ and using the pattern $A^2-B^2=(A+B)(A-B)$. For $x^4+px^2+q$ where $q$ is a perfect square, add and subtract the $x^2$ term that is missing (or extra) to make $(x^2+\\sqrt q)^2$."
+        ],
+        "formulas": [
+          "x^4+x^2+1=(x^2+1)^2-x^2=(x^2+x+1)(x^2-x+1)",
+          "x^4+4=(x^2+2)^2-4x^2=(x^2+2x+2)(x^2-2x+2)"
+        ],
+        "after": [
+          "This method works only when the subtracted term is exactly a square ($x^2=(x)^2$, $4x^2=(2x)^2$).",
+          "Common mistake: $A^2-B^2$ is not $(A-B)^2$. If you write $x^4+x^2+1$ as $(x^2+1-x)^2$, expanding doesn't give back the original. Always make it the product $(A+B)(A-B)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Replacing a quadratic chunk",
+        "fold": null,
+        "paragraphs": [
+          "When a quadratic expression like $x^2+px$ appears repeatedly, as in the earlier $(x^2-2x)^2-11(x^2-2x)+24$, set that chunk equal to $X$. Splitting the quadratic in $X$ and putting it back gives a product of quadratics, and each of them can often be split further into linear factors."
+        ],
+        "formulas": [
+          "X=x^2-2x:\\quad X^2-11X+24=(X-3)(X-8)=(x-3)(x+1)(x-4)(x+2)"
+        ],
+        "after": [
+          "Whether a quadratic you put back can be split is quick to tell from its discriminant. $x^2-2x-3$ has $D=4+12=16$ and can be split; $x^2+x+2$ has $D=1-8<0$ and can't.",
+          "If the same linear expression appears twice, combine it with an exponent, as in $(x+1)(x+1)=(x+1)^2$. For example, if a factor you put back is $x^2+6x+9$, write it as $(x+3)^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "For a product of four factors, pair them up to make a chunk",
+        "fold": "advanced",
+        "paragraphs": [
+          "For an expression like $(x+1)(x+2)(x+3)(x+4)-24$, you can't see a part to replace as it stands. First expand the pairs whose constant terms have equal sums, $(x+1)(x+4)$ and $(x+2)(x+3)$: you get $x^2+5x+4$ and $x^2+5x+6$, and the common chunk $x^2+5x$ appears."
+        ],
+        "formulas": [
+          "X=x^2+5x:\\quad (X+4)(X+6)-24=X^2+10X=X(X+10)=x(x+5)(x^2+5x+10)"
+        ],
+        "after": [
+          "$x^2+5x+10$ has discriminant $25-40<0$, so it can't be split any further."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Factor $(x-3)^2+2(x-3)-15$.",
+        "steps": [
+          "Let $X=x-3$; then it's $X^2+2X-15$.",
+          "The two numbers that multiply to $-15$ and add to 2 are 5 and $-3$, so $(X+5)(X-3)$.",
+          "Putting $X$ back gives $(x-3+5)(x-3-3)=(x+2)(x-6)$."
+        ],
+        "answer": "$(x+2)(x-6)$"
+      },
+      {
+        "prompt": "Factor $x^4-7x^2-18$.",
+        "steps": [
+          "It's a biquadratic expression, so let $X=x^2$; then it's $X^2-7X-18$.",
+          "The two numbers that multiply to $-18$ and add to $-7$ are $-9$ and 2, so $(X-9)(X+2)$.",
+          "Putting it back gives $(x^2-9)(x^2+2)$. Split $x^2-9=(x+3)(x-3)$; $x^2+2$ can't be split over the real numbers."
+        ],
+        "answer": "$(x+3)(x-3)(x^2+2)$"
+      },
+      {
+        "prompt": "Factor $(x^2+3x)^2-2(x^2+3x)-8$.",
+        "steps": [
+          "Let $X=x^2+3x$; then $X^2-2X-8=(X-4)(X+2)$.",
+          "Putting it back gives $(x^2+3x-4)(x^2+3x+2)$.",
+          "Split each: $x^2+3x-4=(x+4)(x-1)$ and $x^2+3x+2=(x+1)(x+2)$.",
+          "Check: plugging $x=1$ into the original expression gives $4^2-2\\times4-8=0$, consistent with having the factor $x-1$."
+        ],
+        "answer": "$(x+4)(x-1)(x+1)(x+2)$ (the original expression is 0 at $x=1$)"
+      }
+    ],
+    "summary": [
+      "If you set a repeated part equal to $X$, even a long expression can be factored as a quadratic in $X$. Don't leave $X$ in the answer; always put the original expression back.",
+      "For a biquadratic expression $ax^4+bx^2+c$, let $X=x^2$. After putting it back, split factors such as $x^2-k$ as far as possible.",
+      "When substitution doesn't split it, add and subtract a term to make $A^2-B^2$, then write it as $(A+B)(A-B)$. Finally, expand to check."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "factoring/cubes": {
+    "hook": {
+      "title": "999 = 9 × 111. Is it a coincidence that 10³ − 1 is divisible by 9?",
+      "lead": [
+        "$10^3-1=999=9\\times111$. Since $9=10-1$ and $111=10^2+10+1$, we can write $10^3-1^3=(10-1)(10^2+10\\times1+1^2)$. $5^3-2^3=117$ is also $(5-2)(5^2+5\\times2+2^2)=3\\times39$, the same form.",
+        "It's not a coincidence: $a^3-b^3=(a-b)(a^2+ab+b^2)$ holds for any numbers. A sum or difference of cubes can be split into a product of a linear and a quadratic expression. We'll check this formula by expanding and learn to use it without mixing up the pattern of signs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Seeing the fixed form of a difference of cubes with numbers",
+        "paragraphs": [
+          "$10^3-1^3=999$ is divisible by $10-1=9$, with quotient $10^2+10+1=111$. $5^3-2^3=125-8=117$ is also divisible by $5-2=3$, with quotient $25+10+4=39$.",
+          "In both cases it's divisible by the \"difference,\" and the quotient is \"the first squared + the product of the two + the second squared.\" In letters, $a^3-b^3=(a-b)(a^2+ab+b^2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $6^3-1^3=5\\times\\square$?",
+          "choices": null,
+          "answer": "43",
+          "why": "With $a=6$ and $b=1$, the quotient is $a^2+ab+b^2=36+6+1=43$. Indeed, $216-1=215=5\\times43$."
+        }
+      },
+      {
+        "heading": "When you expand, the middle terms cancel out",
+        "paragraphs": [
+          "Expanding $(a-b)(a^2+ab+b^2)$ gives $a^3+a^2b+ab^2-a^2b-ab^2-b^3$. The $a^2b$ terms cancel, the $ab^2$ terms cancel, and only $a^3-b^3$ remains.",
+          "It matters that the middle of the second factor is $ab$. If it were $2ab$, the terms wouldn't cancel and some would remain, giving an expression that isn't $(a-b)^3$ either."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you expand $(a+b)(a^2-ab+b^2)$?",
+          "choices": [
+            "$(a+b)^3$",
+            "$a^3-b^3$",
+            "$a^3+b^3$"
+          ],
+          "answer": "$a^3+b^3$",
+          "why": "Expanding gives $a^3-a^2b+ab^2+a^2b-ab^2+b^3$; the four middle terms cancel, leaving $a^3+b^3$."
+        }
+      },
+      {
+        "heading": "For the sum formula, just change b to −b",
+        "paragraphs": [
+          "Change $b$ to $-b$ in the difference formula and you get $a^3-(-b)^3=a^3+b^3$, with right side $(a+b)(a^2-ab+b^2)$. This is the formula for a sum of cubes. With numbers too, $2^3+1^3=9$ is divisible by $2+1=3$, with quotient $4-2+1=3$.",
+          "The pattern of signs is \"$+$, $-$, $+$\" for the sum $a^3+b^3$ and \"$-$, $+$, $+$\" for the difference $a^3-b^3$. Remember: the first factor has the same sign as the original expression, the middle of the second factor has the opposite sign, and the last sign is always $+$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you factor $x^3+1$?",
+          "choices": [
+            "$(x+1)(x^2+x+1)$",
+            "$(x+1)(x^2-x+1)$",
+            "$(x-1)(x^2+x+1)$"
+          ],
+          "answer": "$(x+1)(x^2-x+1)$",
+          "why": "It's the sum formula with $a=x$ and $b=1$. The middle of the second factor is $-ab=-x$. The third choice is the factorization of $x^3-1$."
+        }
+      },
+      {
+        "heading": "When there are coefficients, figure out what is being cubed",
+        "paragraphs": [
+          "For $27x^3-125$, see $27x^3=(3x)^3$ and $125=5^3$, and it's the difference formula with $a=3x$ and $b=5$. It becomes $(3x-5)\\{(3x)^2+3x\\times5+5^2\\}=(3x-5)(9x^2+15x+25)$.",
+          "1, 8, 27, 64, 125, 216, 343, 512, 729, 1000 are $1^3$ through $10^3$. If a coefficient is in this list, that's your signal that the formula can be used."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the □ in $1000x^3=(\\square x)^3$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$10^3=1000$, so $1000x^3=(10x)^3$."
+        }
+      },
+      {
+        "heading": "The quadratic factor can't be split any further",
+        "paragraphs": [
+          "When $a,\\ b$ are things like $x$, $3x$, or numbers, the quadratic factors $a^2+ab+b^2$ and $a^2-ab+b^2$ that come out of the formulas can't be split any further over the real numbers. For example, the discriminant of $x^2+3x+9$ is $9-36=-27<0$.",
+          "So the factoring ends at $27x^3-125=(3x-5)(9x^2+15x+25)$. To avoid mistaking $9x^2+15x+25$ for $(3x+5)^2$, expand to check (the middle term of $(3x+5)^2$ is $30x$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the quadratic factor in $x^3-8=(x-2)(x^2+2x+4)$, does the equation $x^2+2x+4=0$ have real solutions?",
+          "choices": [
+            "No, it doesn't",
+            "Yes, it does"
+          ],
+          "answer": "No, it doesn't",
+          "why": "The discriminant is $2^2-4\\times1\\times4=4-16=-12<0$, so there are no real solutions."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Formulas for the sum and difference of cubes",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"fixed form\" is, precisely, the following two formulas. They hold for any numbers or expressions $a,\\ b$."
+        ],
+        "formulas": [
+          "a^3+b^3=(a+b)(a^2-ab+b^2)",
+          "a^3-b^3=(a-b)(a^2+ab+b^2)"
+        ],
+        "after": [
+          "Factoring in this topic means turning the sum or difference of cubes on the left side into the product of a linear and a quadratic expression on the right side. Read from right to left, they are also expansion formulas.",
+          "Common mistake: $a^3+b^3$ and $(a+b)^3$ are different expressions. $(a+b)^3=a^3+3a^2b+3ab^2+b^3$, which has the extra terms $3a^2b+3ab^2$. If you write $27x^3+64$ as $(3x+4)^3$, the coefficients don't match when you expand. The correct answer is $(3x+4)(9x^2-12x+16)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the formulas",
+        "fold": "derivation",
+        "paragraphs": [
+          "Writing out the earlier check by expansion as equations gives the following. Changing $b$ to $-b$ in the difference formula gives the sum formula."
+        ],
+        "formulas": [
+          "(a-b)(a^2+ab+b^2)=a^3+a^2b+ab^2-a^2b-ab^2-b^3=a^3-b^3",
+          "a^3-(-b)^3=\\{a-(-b)\\}\\{a^2+a(-b)+(-b)^2\\}\\ \\Longrightarrow\\ a^3+b^3=(a+b)(a^2-ab+b^2)"
+        ],
+        "after": [
+          "You can also derive it from the cube expansion $(a+b)^3=a^3+3a^2b+3ab^2+b^3$: $a^3+b^3=(a+b)^3-3ab(a+b)=(a+b)\\{(a+b)^2-3ab\\}=(a+b)(a^2-ab+b^2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there are coefficients or two letters",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"figure out what is being cubed\" means rewriting each term in the form $(px)^3$, $(qy)^3$ and putting $a=px$, $b=qy$ into the formula. For the second factor, compute $a^2,\\ ab,\\ b^2$ one by one and line them up."
+        ],
+        "formulas": [
+          "(px)^3\\pm(qy)^3=(px\\pm qy)(p^2x^2\\mp pqxy+q^2y^2)\\quad(\\text{signs correspond in the same order})"
+        ],
+        "after": [
+          "Sometimes a product is what's being cubed, as in $x^3y^3-1$. With $a=xy$ and $b=1$, it's $(xy-1)(x^2y^2+xy+1)$.",
+          "Common mistake: even in the sum formula, the middle of the second factor is negative. $x^3+8=(x+2)(x^2-2x+4)$, not $(x+2)(x^2+2x+4)$. Expanding the latter gives $x^3+4x^2+8x+8$.",
+          "Common mistake: in the difference formula, the middle of the second factor is positive. $8x^3-1=(2x-1)(4x^2+2x+1)$; with $4x^2-2x+1$, expanding gives $8x^3-8x^2+4x-1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The quadratic factor and cubic equations",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"can't be split any further\" can be checked with the discriminant. When $b\\neq0$, the discriminant of $a^2\\pm ab+b^2$, viewed as a quadratic in $a$, is $b^2-4b^2=-3b^2<0$, so it can't be split into a product of linear factors over the real numbers.",
+          "These formulas are useful for solving cubic equations. $x^3=8$ can be rewritten as $x^3-8=0$, then $(x-2)(x^2+2x+4)=0$, and the only real solution is $x=2$."
+        ],
+        "formulas": [
+          "x^3-8=(x-2)(x^2+2x+4)=0\\ \\Longrightarrow\\ x=2\\ \\text{or}\\ x^2+2x+4=0"
+        ],
+        "after": [
+          "If we extend to complex numbers, the solutions $x=-1\\pm\\sqrt3\\,i$ of $x^2+2x+4=0$ are also solutions of $x^3=8$, and the cubic equation has three solutions in all."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Combining with common factors and sixth powers",
+        "fold": "advanced",
+        "paragraphs": [
+          "If the coefficients have a common factor, factor it out first. $2x^3-54=2(x^3-27)=2(x-3)(x^2+3x+9)$.",
+          "For sixth powers, combine the difference of squares with the cube formulas. Split $x^6-1=(x^3)^2-1^2=(x^3-1)(x^3+1)$ first, then use a cube formula on each."
+        ],
+        "formulas": [
+          "x^6-1=(x^3-1)(x^3+1)=(x-1)(x^2+x+1)(x+1)(x^2-x+1)"
+        ],
+        "after": [
+          "If you split it first as a difference of cubes, $x^6-1=(x^2)^3-1^3$, you get $(x^2-1)(x^4+x^2+1)$, and you then need to split $x^4+x^2+1=(x^2+x+1)(x^2-x+1)$ further. Using the difference of squares first is quicker."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Factor $x^3-125$.",
+        "steps": [
+          "$125=5^3$, so it's $x^3-5^3$: the difference formula with $a=x$ and $b=5$.",
+          "For the second factor, line up $a^2=x^2$, $ab=5x$, $b^2=25$ with \"$+$, $+$.\"",
+          "$x^3-125=(x-5)(x^2+5x+25)$."
+        ],
+        "answer": "$(x-5)(x^2+5x+25)$"
+      },
+      {
+        "prompt": "Factor $8a^3+343b^3$.",
+        "steps": [
+          "$8a^3=(2a)^3$ and $343b^3=(7b)^3$. Use the sum formula with $2a$ in place of $a$ and $7b$ in place of $b$.",
+          "For the second factor, line up $(2a)^2=4a^2$, $2a\\times7b=14ab$, $(7b)^2=49b^2$ with \"$-$, $+$.\"",
+          "$8a^3+343b^3=(2a+7b)(4a^2-14ab+49b^2)$."
+        ],
+        "answer": "$(2a+7b)(4a^2-14ab+49b^2)$"
+      },
+      {
+        "prompt": "Factor $x^6-64$.",
+        "steps": [
+          "$x^6=(x^3)^2$ and $64=8^2$, so first split it as a difference of squares: $(x^3-8)(x^3+8)$.",
+          "$x^3-8=(x-2)(x^2+2x+4)$ and $x^3+8=(x+2)(x^2-2x+4)$.",
+          "Both quadratic factors have discriminant $4-16<0$, so they can't be split any further."
+        ],
+        "answer": "$(x-2)(x+2)(x^2+2x+4)(x^2-2x+4)$"
+      }
+    ],
+    "summary": [
+      "$a^3+b^3=(a+b)(a^2-ab+b^2)$ and $a^3-b^3=(a-b)(a^2+ab+b^2)$. The first factor has the same sign as the original expression, the middle of the second factor has the opposite sign, and the last sign is $+$.",
+      "When there are coefficients, figure out what is being cubed, as in $27x^3=(3x)^3$, and use that for $a,\\ b$. Don't mistake $a^3+b^3$ for $(a+b)^3$.",
+      "The quadratic factor $a^2\\pm ab+b^2$ has a negative discriminant and can't be split any further over the real numbers. Finally, expand to check."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

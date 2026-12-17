@@ -1,0 +1,366 @@
+{
+  "probability/relative-frequency": {
+    "hook": {
+      "title": "When you toss a thumbtack, how do you decide the probability that it lands \"point up\"?",
+      "lead": [
+        "Many people know that the probability of rolling a 1 on a die is $\\frac{1}{6}$. But what about the probability that a tossed thumbtack lands with its point up? A thumbtack is lopsided in shape, so you can't say \"it's $\\frac{1}{2}$, because there are 2 ways: up or down.\"",
+        "How likely something like this is can't be decided by calculation alone. You actually toss it many times, record the results, and estimate the probability from them. On this page, you'll learn about relative frequency, which you use for this, and how a large number of trials relates to probability."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "\"How likely\" can't always be found by counting",
+        "paragraphs": [
+          "For a die, every face can be thought of as equally likely to come up, so you can think of the probability as one of the 6 faces. But thumbtacks and plastic bottle caps are lopsided in shape, so you can't assume that \"up\" and \"down\" happen equally often.",
+          "In cases like this, toss it many times under the same conditions and record the results. An experiment or observation that can be repeated under the same conditions is called a trial."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you toss a thumbtack, can you decide that the probability of its point facing up is \"$\\frac{1}{2}$, because there are 2 ways: up or down\"?",
+          "choices": [
+            "Yes, you can decide that",
+            "No, you can't decide that"
+          ],
+          "answer": "No, you can't decide that",
+          "why": "A thumbtack is lopsided in shape, so you can't say that up and down happen equally often. Estimate the probability from the results of actually tossing it many times."
+        }
+      },
+      {
+        "heading": "Relative frequency is \"number of times it happened ÷ number of trials\"",
+        "paragraphs": [
+          "A thumbtack was tossed 50 times, and its point faced up 19 times. The ratio of the number of times an event happened to the number of trials is called the relative frequency, and it's found as $19\\div50=0.38$.",
+          "Relative frequency is a ratio, so it's a number from 0 to 1. The relative frequencies of \"up\" and \"down\" always add up to 1 (down is $31\\div50=0.62$, and $0.38+0.62=1$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A thumbtack was tossed 80 times, and its point faced up 36 times. Find the relative frequency of the point facing up.",
+          "choices": null,
+          "answer": "0.45",
+          "why": "Divide the number of times it happened by the number of trials: $36\\div80=0.45$."
+        }
+      },
+      {
+        "heading": "With more tosses, the relative frequency settles down",
+        "paragraphs": [
+          "We kept tossing the same thumbtack, and after each number of tosses we recorded the number of times it had faced up so far and the relative frequency. The results are in the table below.",
+          "$\\begin{array}{r|r|l} \\text{Tosses} & \\text{Times up} & \\text{Relative frequency} \\\\ \\hline 20 & 12 & 0.6 \\\\ 50 & 19 & 0.38 \\\\ 100 & 44 & 0.44 \\\\ 200 & 82 & 0.41 \\\\ 400 & 158 & 0.395 \\\\ 600 & 243 & 0.405 \\\\ 800 & 316 & 0.395 \\\\ 1000 & 401 & 0.401 \\end{array}$",
+          "While the number of tosses is small, the relative frequency swings widely, from 0.6 to 0.38. As the number of tosses grows, the swings gradually get smaller, and it settles down around 0.4."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this table, which relative frequency is more reliable as an estimate of the probability that the point faces up?",
+          "choices": [
+            "After 1,000 tosses",
+            "After only 20 tosses"
+          ],
+          "answer": "After 1,000 tosses",
+          "why": "With few tosses, the relative frequency swings widely because of chance imbalances. The more tosses there are, the more the relative frequency settles at a fixed value, so it's more reliable as an estimate."
+        }
+      },
+      {
+        "heading": "Treat the settled value as the probability",
+        "paragraphs": [
+          "When the relative frequency approaches a fixed value over a large number of trials, we treat that value as the probability that the event happens. For the thumbtack used in this experiment, the probability that the point faces up can be taken to be about 0.4 (this value changes with the shape of the thumbtack).",
+          "Once you know the probability, you can estimate how many times something will happen. If the probability of the point facing up is 0.4, then in 300 tosses it will face up about $300\\times0.4=120$ times. It's \"about\" because in reality it won't come out to exactly 120 times every time."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From a large number of experiments, the probability of drawing a winner in a lottery is known to be 0.12. If you draw from this lottery 250 times, about how many winners would you expect?",
+          "choices": null,
+          "answer": "30",
+          "why": "Multiply the number of draws by the probability: $250\\times0.12=30$, so about 30 times."
+        }
+      },
+      {
+        "heading": "With a die, too, relative frequency approaches the probability",
+        "paragraphs": [
+          "You can also check the probability $\\frac{1}{6}$ of rolling a 1 on a die by rolling it many times. In this figure, roll the die 10 times, 100 times, and 1,000 times, and watch in the bar graph below how the relative frequency of each face approaches the dotted line at $\\frac{1}{6}$ (about 0.167).",
+          "If you switch to the \"loaded die,\" the relative frequency of 6 approaches 0.5 instead of $\\frac{1}{6}$, and the dotted line moves to that position too. You can also check whether the faces come up unevenly by doing a large number of trials."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "If you roll a fair die 6 times, will a 1 always come up once?",
+          "choices": [
+            "It always comes up exactly once",
+            "Not necessarily once"
+          ],
+          "answer": "Not necessarily once",
+          "why": "A probability of $\\frac{1}{6}$ means that when you roll many times, 1 comes up in about $\\frac{1}{6}$ of all the rolls. In just 6 rolls, it may not come up at all, or it may come up 2 or more times."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Relative frequency",
+        "fold": null,
+        "paragraphs": [
+          "The \"number of times it happened ÷ number of trials\" idea from earlier is defined precisely as follows. When a trial is done $n$ times and an event A happens $r$ times, the relative frequency of A is found with the formula below ($n$ is a whole number 1 or greater, and $r$ is a whole number from 0 to $n$)."
+        ],
+        "formulas": [
+          "\\text{relative frequency}=\\frac{r}{n}=\\frac{\\text{number of times A happened}}{\\text{number of trials}}",
+          "0\\le\\frac{r}{n}\\le1"
+        ],
+        "after": [
+          "This is the same idea as relative frequency in a frequency table (frequency of the class ÷ total frequency): the number of trials is the whole, and the number of times it happened is the frequency. When there are several possible outcomes, the relative frequencies of all of them add up to 1.",
+          "Common mistake: Mixing up the dividend and the divisor. For 60 times out of 200, the relative frequency is $\\frac{60}{200}=0.3$, not $\\frac{200}{60}$. If the relative frequency comes out greater than 1, you've divided the wrong way around."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Many trials and probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"treat the settled value as the probability\" idea from earlier is, precisely, as follows. When a trial is repeated many times under the same conditions, the relative frequency of an event approaches a fixed value. That value is called the probability of the event."
+        ],
+        "after": [
+          "Probability is a number that expresses how likely an event is, and it's from 0 to 1. A probability found from many trials is an estimate, so it's usually given to about one or two decimal places, like \"about 0.4.\"",
+          "Common mistake: Deciding the probability from the results of only a few trials. In the earlier table, taking the 0.6 at 20 tosses as the probability is far off from 0.4. Also, even with more trials, the relative frequency doesn't necessarily become exactly equal to the probability; it keeps swinging slightly around it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating counts from probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"number of times × probability\" idea from earlier is, precisely, the following estimate. An event with probability $p$ can be expected to happen about $n\\times p$ times in $n$ trials. The calculation is the same when you use a relative frequency found from many trials as the probability."
+        ],
+        "formulas": [
+          "(\\text{number of times A happens})\\approx n\\times p"
+        ],
+        "after": [
+          "$\\approx$ is a symbol that means \"approximately equal.\" If the probability is 0.4 and there are 300 trials, it means not \"it happens exactly 120 times\" but \"it often happens around 120 times.\"",
+          "Common mistake: Reading a relative frequency or a probability directly as a number of times. A probability of 0.45 doesn't mean \"45 times\"; for example, with 400 trials it means about $400\\times0.45=180$ times."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: The connection to probability found by counting outcomes",
+        "fold": "advanced",
+        "paragraphs": [
+          "When every outcome can be thought of as happening to the same degree (being equally likely), as with a die, you can find the probability as a ratio of numbers of outcomes, without doing many trials ($\\frac{1}{6}$ for rolling a 1). This is covered in detail in the Junior high 2 topic \"Basics of probability.\""
+        ],
+        "after": [
+          "A relative frequency found from many trials is also a way to check whether that calculation holds. If it doesn't match the calculation, as with the loaded die, we conclude that the assumption \"they happen to the same degree\" has broken down.",
+          "The fact that the relative frequency approaches the probability as the number of trials grows is called the \"law of large numbers\" in high school and beyond."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A plastic bottle cap was tossed 300 times, and it landed right side up 117 times. Find the relative frequency of landing right side up.",
+        "steps": [
+          "The relative frequency is number of times right side up ÷ number of tosses.",
+          "$\\frac{117}{300}=0.39$."
+        ],
+        "answer": "0.39"
+      },
+      {
+        "prompt": "From a large number of experiments, the probability that a tossed thumbtack lands with its point down is known to be 0.6. If you toss it 1,500 times, about how many times would you expect the point to face down?",
+        "steps": [
+          "The number of times an event with probability 0.6 happens is about \"number of tosses × probability.\"",
+          "$1500\\times0.6=900$."
+        ],
+        "answer": "About 900 times"
+      },
+      {
+        "prompt": "When a plastic bottle cap was tossed, the relative frequency of landing \"on its side\" was 0.27 for 100 tosses, 0.254 for 500 tosses, and 0.249 for 1,000 tosses. For 2,000 tosses, it landed on its side 501 times. Find the relative frequency for 2,000 tosses, and say about what value the probability of landing on its side should be taken to be.",
+        "steps": [
+          "The relative frequency for 2,000 tosses is $\\frac{501}{2000}=0.2505$.",
+          "As the number of tosses grows, the relative frequency goes 0.27, 0.254, 0.249, 0.2505, settling down around 0.25.",
+          "So we take the probability of landing on its side to be about 0.25."
+        ],
+        "answer": "The relative frequency is 0.2505, and the probability is about 0.25"
+      }
+    ],
+    "summary": [
+      "Relative frequency is \"number of times an event happened ÷ number of trials,\" a number from 0 to 1. The relative frequencies of all the outcomes add up to 1.",
+      "When a trial is repeated many times under the same conditions, the relative frequency approaches a fixed value. That value is treated as the probability of the event. Don't decide a probability from the results of only a few trials.",
+      "An event with probability $p$ can be estimated to happen about $n\\times p$ times in $n$ trials. This doesn't mean it happens exactly that many times."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "probability/basic": {
+    "hook": {
+      "title": "When you toss 2 coins, is the probability of \"both heads\" one-third?",
+      "lead": [
+        "When you toss 2 coins, there seem to be 3 outcomes: \"both heads,\" \"both tails,\" and \"one of each.\" So it's tempting to think \"the probability of both heads is 1 out of 3 outcomes, $\\frac{1}{3}$.\" But if you actually toss them many times, both heads come up in only about a quarter of all tosses.",
+        "When you find a probability by counting outcomes, it's important to count in a way that \"every outcome happens to the same degree.\" On this page, you'll learn the idea of being equally likely and how to find probabilities using tree diagrams and tables."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Count outcomes that \"happen to the same degree\"",
+        "paragraphs": [
+          "When you roll a fair die, you can expect each face from 1 to 6 to come up to the same degree. When every outcome can be expected to happen to the same degree like this, the outcomes are said to be equally likely. In this figure, roll a fair die and a loaded die several hundred times each and compare how the faces come up.",
+          "If you split the outcomes into two, \"rolling a 1\" and \"rolling something other than 1,\" these two are not equally likely, because \"other than 1\" includes 5 faces. Before finding a probability as a number, decide what the individual outcomes that happen to the same degree are."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "For a loaded die that tends to come up 6, can you say the probability of rolling a 6 is $\\frac{1}{6}$, thinking of it as \"1 of 6 outcomes\"?",
+          "choices": [
+            "No",
+            "Yes, it can be $\\frac{1}{6}$"
+          ],
+          "answer": "No",
+          "why": "With a loaded die, the 6 faces don't come up to the same degree, so the faces are not equally likely. You can't find the probability as a ratio of numbers of outcomes."
+        }
+      },
+      {
+        "heading": "Probability is \"number of favorable outcomes ÷ number of all outcomes\"",
+        "paragraphs": [
+          "Suppose there are $n$ possible outcomes in all, and all of them are equally likely. If event A happens in $a$ of them, the probability that A happens is $\\frac{a}{n}$.",
+          "The probability of \"rolling a multiple of 3\" on a die is $\\frac{2}{6}=\\frac{1}{3}$, since there are 2 multiples of 3: 3 and 6. When you take 1 ball from a bag holding 2 red balls and 7 blue balls, think of each ball as distinct, for 9 outcomes in all; the probability of getting a red ball is $\\frac{2}{9}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you roll one die, find the probability of rolling a prime number.",
+          "choices": null,
+          "answer": "1/2",
+          "why": "The prime numbers on a die are 2, 3, and 5: 3 outcomes. There are 6 outcomes in all, so it's $\\frac{3}{6}=\\frac{1}{2}$. 1 is not a prime number."
+        }
+      },
+      {
+        "heading": "Probability runs from 0 to 1. For \"doesn't happen,\" subtract from 1",
+        "paragraphs": [
+          "The number of favorable outcomes is at least 0 and at most the total number, so a probability is from 0 to 1. The probability of an event that is certain to happen is 1, and the probability of an event that can never happen is 0 (the probability of rolling a 7 on a die is 0).",
+          "A doesn't happen in $n-a$ outcomes, so the probability that A doesn't happen is $\\frac{n-a}{n}=1-\\frac{a}{n}$. In other words, \"probability that A doesn't happen = 1 − probability that A happens.\" For the bag from earlier, the probability of not getting a red ball is $1-\\frac{2}{9}=\\frac{7}{9}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You draw 1 ticket from a lottery of 20 tickets, 3 of which are winners. Find the probability of not winning.",
+          "choices": null,
+          "answer": "17/20",
+          "why": "The probability of winning is $\\frac{3}{20}$, so the probability of not winning is $1-\\frac{3}{20}=\\frac{17}{20}$. Counting the 17 losing tickets gives the same answer."
+        }
+      },
+      {
+        "heading": "Tell the 2 coins apart when you count",
+        "paragraphs": [
+          "If you tell the 2 coins apart as A and B, the outcomes are (A, B) = (heads, heads), (heads, tails), (tails, heads), and (tails, tails): 4 outcomes, and these are the equally likely outcomes. Both heads is 1 of them, so the probability is $\\frac{1}{4}$.",
+          "In the \"3 outcomes\" way of counting from the start, \"one of each\" contains 2 outcomes, (heads, tails) and (tails, heads), so it's more likely than the other two. Even for things that look the same, if you tell them apart as the 1st and the 2nd and write them in a tree diagram or a table, you can count equally likely outcomes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you toss 2 coins at the same time, find the probability that at least 1 coin comes up tails.",
+          "choices": null,
+          "answer": "3/4",
+          "why": "\"At least 1 tails\" covers every case except \"both heads.\" $1-\\frac{1}{4}=\\frac{3}{4}$, and counting the 3 outcomes (heads, tails), (tails, heads), and (tails, tails) gives the same answer."
+        }
+      },
+      {
+        "heading": "For 2 dice, count the 36 outcomes with a table",
+        "paragraphs": [
+          "When you roll a large die and a small die at the same time, there are 6 outcomes for the large die and 6 for the small die after each of them, so there are $6\\times6=36$ outcomes, all equally likely. A table of the sums of the two numbers looks like this.",
+          "$\\begin{array}{c|cccccc} \\text{Large}\\backslash\\text{Small} & 1 & 2 & 3 & 4 & 5 & 6 \\\\ \\hline 1 & 2 & 3 & 4 & 5 & 6 & 7 \\\\ 2 & 3 & 4 & 5 & 6 & 7 & 8 \\\\ 3 & 4 & 5 & 6 & 7 & 8 & 9 \\\\ 4 & 5 & 6 & 7 & 8 & 9 & 10 \\\\ 5 & 6 & 7 & 8 & 9 & 10 & 11 \\\\ 6 & 7 & 8 & 9 & 10 & 11 & 12 \\end{array}$",
+          "The sum is 5 for (large, small) = (1, 4), (2, 3), (3, 2), and (4, 1): 4 outcomes, so the probability is $\\frac{4}{36}=\\frac{1}{9}$. In this table, cells with the same sum line up diagonally, which keeps you from missing any."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you roll a large die and a small die at the same time, find the probability that the sum of the two numbers is 4.",
+          "choices": null,
+          "answer": "1/12",
+          "why": "The sum is 4 for (1, 3), (2, 2), and (3, 1): 3 outcomes. $\\frac{3}{36}=\\frac{1}{12}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Probability when outcomes are equally likely",
+        "fold": null,
+        "paragraphs": [
+          "The \"happen to the same degree\" idea from earlier is precisely called being equally likely. When there are $n$ possible outcomes in all ($n$ is 1 or more), all of them equally likely, and event A happens in $a$ of them, the probability $p$ that A happens is given by the formula below."
+        ],
+        "formulas": [
+          "p=\\frac{a}{n}",
+          "0\\le p\\le1"
+        ],
+        "after": [
+          "You can use this formula only when all $n$ outcomes are equally likely. When you can't say they're equally likely, as with a thumbtack, estimate the probability from the relative frequency over many trials (the Junior high 1 topic \"Many trials and probability\").",
+          "Common mistake: Getting the total wrong. When you take 1 ball from 2 red balls and 7 blue balls, the probability of getting a red ball is not $\\frac{2}{7}$ but $\\frac{2}{9}$, based on the total of $2+7=9$ balls."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Counting with tree diagrams and tables",
+        "fold": null,
+        "paragraphs": [
+          "The way we counted coins and dice earlier is, precisely, as follows. In a trial that uses 2 or more things, tell them apart as the 1st and the 2nd (large and small) even if they look the same, and write out all the outcomes in a tree diagram or a table."
+        ],
+        "after": [
+          "With 2 coins there are $2\\times2=4$ outcomes, with 3 coins $2\\times2\\times2=8$ outcomes, and with 2 dice $6\\times6=36$ outcomes. If the coins and dice are fair, the outcomes you get by telling them apart are all equally likely. Give probabilities in simplest form when possible ($\\frac{4}{36}=\\frac{1}{9}$).",
+          "Common mistake: Lumping outcomes together without telling things apart. If you take 2 coins to have 3 outcomes, \"both heads, both tails, one of each,\" those 3 aren't equally likely, so you'd wrongly get $\\frac{1}{3}$ for the probability of both heads."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The probability that something doesn't happen",
+        "fold": null,
+        "paragraphs": [
+          "The \"subtract from 1\" idea from earlier is, precisely, the formula below. That's because the outcomes where A happens and the outcomes where A doesn't happen together make up all the outcomes."
+        ],
+        "formulas": [
+          "(\\text{probability that A doesn't happen})=1-(\\text{probability that A happens})"
+        ],
+        "after": [
+          "When there are many favorable outcomes and they're hard to count, as with \"at least one …,\" it's easier to count the outcomes where it doesn't happen (none of them are …) and subtract from 1.",
+          "Common mistake: Giving the probability that it happens without subtracting from 1. For a lottery of 30 tickets with 5 winners, the probability of not winning is not $\\frac{5}{30}=\\frac{1}{6}$ but $1-\\frac{1}{6}=\\frac{5}{6}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: How it's written in high school",
+        "fold": "advanced",
+        "paragraphs": [
+          "In high school (Math A), the set of all possible outcomes is called $U$ and the set of outcomes of event A is called $A$; the numbers of elements in them are written $n(U)$ and $n(A)$, and the probability is written $P(A)$. This site's AI & Data Science lessons (probability) also use this $P(A)$ notation."
+        ],
+        "formulas": [
+          "P(A)=\\frac{n(A)}{n(U)}",
+          "P(\\overline{A})=1-P(A)",
+          "P(A\\cup B)=P(A)+P(B)\\quad(A\\cap B=\\emptyset)"
+        ],
+        "after": [
+          "$\\overline{A}$ is the complement of A (A not happening). When A and B can't happen at the same time (they are mutually exclusive), the probability that A or B happens is the sum of their probabilities. When they can happen at the same time, the overlap would be counted twice, so the third formula can't be used as it is."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "When you take 1 ball from a bag holding 3 red balls, 5 blue balls, and 4 white balls, find the probability of getting a blue ball.",
+        "steps": [
+          "If you think of each ball as distinct, there are $3+5+4=12$ ways to take one out in all, all equally likely.",
+          "A blue ball comes out in 5 of them.",
+          "The probability is $\\frac{5}{12}$."
+        ],
+        "answer": "$\\frac{5}{12}$"
+      },
+      {
+        "prompt": "When you draw 1 card from 30 cards numbered 1 to 30, find the probability that the number is not a multiple of 3.",
+        "steps": [
+          "Drawing any card is equally likely, for 30 outcomes in all.",
+          "The multiples of 3 are 3, 6, …, 30, which is 10 cards, so the probability of a multiple of 3 is $\\frac{10}{30}=\\frac{1}{3}$.",
+          "The probability of not a multiple of 3 is $1-\\frac{1}{3}=\\frac{2}{3}$."
+        ],
+        "answer": "$\\frac{2}{3}$"
+      },
+      {
+        "prompt": "When you toss 3 coins at the same time, find the probability that exactly 2 of them come up heads.",
+        "steps": [
+          "If you tell the 3 coins apart as A, B, and C and draw a tree diagram, there are $2\\times2\\times2=8$ outcomes, all equally likely.",
+          "Exactly 2 heads happens for (heads, heads, tails), (heads, tails, heads), and (tails, heads, heads): 3 outcomes.",
+          "The probability is $\\frac{3}{8}$."
+        ],
+        "answer": "$\\frac{3}{8}$"
+      }
+    ],
+    "summary": [
+      "When every outcome can be expected to happen to the same degree, the outcomes are said to be equally likely. Then the probability of event A is \"number of outcomes where A happens ÷ number of all outcomes,\" which is from 0 to 1.",
+      "For 2 coins or 2 dice, tell them apart as the 1st and the 2nd and write out all the outcomes in a tree diagram or a table. If you lump them together without telling them apart, the outcomes you count won't be equally likely.",
+      "The probability that A doesn't happen is \"1 − probability that A happens.\" For \"at least one …,\" it's easier to count the outcomes where it doesn't happen and subtract from 1."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

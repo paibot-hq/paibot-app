@@ -14,6 +14,8 @@ export interface PracticeBook<E extends string = string> {
   messages: string;
   exams: readonly E[];
   catalog: readonly PracticeUnit<E>[];
+  // Whether the book has tests (<base>/test), as math has: problems drawn at random from every item or from one exam's.
+  tests?: boolean;
 }
 
 // A problem as a bank keeps it: a question with four choices in Japanese, $...$ marking TeX. A calculation carries `check`,
@@ -33,11 +35,58 @@ export interface PracticeProblem {
   check?: { expr: string; values: [number, number, number, number]; tol?: number };
 }
 export interface PracticeQuestion { id: string; tier: number; question: string; choices: string[]; answerIndex: number; explanation: string }
+export interface PracticeTestProblem { unit: string; item: string; question: PracticeQuestion }
 
-// The textbook text of an item page, in Japanese. A lesson without reviewedAt has not passed review and is not shown.
-export interface PracticeLessonSection { heading: string; paragraphs: string[]; formulas?: string[]; after?: string[] }
-export interface PracticeLessonExample { prompt: string; steps: string[]; answer: string; check?: { expr: string; value: number; tol?: number } }
-export interface PracticeLesson { sections: PracticeLessonSection[]; examples: PracticeLessonExample[]; reviewedAt?: string }
+// The textbook text of an item page, in two layers (Japanese for the books; math has it in ja, en and zh). つかむ: a hook (a concrete question), then 3-7 steps of one idea
+// each, each with a quick check and at most one demo. きっちり: the precise definitions, conditions and formulas, a section per
+// topic (heavy derivations and what goes beyond the scope folded away), then 2-3 worked examples and a three-line summary. Text
+// is plain with $...$ TeX; display formulas are TeX without $. A lesson without reviewedAt has not passed review and is not shown.
+export interface PracticeLessonHook { title: string; lead: string[] }
+// A quick check: choices to tap (the answer is one of them), or null for a short typed answer (a number).
+export interface PracticeLessonQuick { q: string; choices: string[] | null; answer: string; why: string }
+// A demo: "site:<unit>/<item>" names the book's existing demo of that item, "<unit>/<item>:<name>" one of the lesson's own
+// (see the book's lesson demos). `spec` says what it shows, for whoever implements it; the page does not need it.
+export interface PracticeLessonDemo { id: string; spec?: string }
+// A static figure, for a book that has them (math: lib/math-lessons.ts LessonFigure, a shape or a graph, with its caption in
+// the lesson's language). The shared page only places it, and the book's renderFigure draws it: in a step after the first
+// paragraph (before the demo), in a formal section after the formulas, in an example under the question.
+export type PracticeLessonFigure = { caption: string } & Record<string, unknown>;
+export interface PracticeLessonStep {
+  heading: string; paragraphs: string[]; figures?: PracticeLessonFigure[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick;
+}
+export type PracticeLessonFold = 'derivation' | 'advanced';
+// `back` marks a section whose first paragraph ties it to the つかむ layer ("さっきの…は、正確には…"). A lesson in Japanese can
+// leave it out (the page sees "さっき"); a translated one carries it, since the words differ.
+export interface PracticeLessonFormal {
+  heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; after?: string[];
+  figures?: PracticeLessonFigure[]; back?: boolean;
+}
+export interface PracticeLessonExample {
+  prompt: string; steps: string[]; answer: string; figure?: PracticeLessonFigure; check?: { expr: string; value: number; tol?: number };
+}
+// The marks a paragraph of the きっちり layer can start with, in each language a lesson is written in: a common mistake (set off
+// as such), and, in `after`, a derivation or what goes further (folded away). The page shows its own labels for them.
+export type PracticeLessonMarker = 'trap' | PracticeLessonFold;
+const MARKERS: [RegExp, PracticeLessonMarker][] = [
+  [/^(?:取り違えやすい点|Common mistake|易错点)\s*[：:]\s*/, 'trap'],
+  [/^(?:導出を見る|Derivation|推导)\s*[：:]\s*/, 'derivation'],
+  [/^(?:発展|Going further|拓展)\s*[：:]\s*/, 'advanced'],
+];
+export function lessonMarker(text: string): { kind: PracticeLessonMarker; rest: string } | null {
+  for (const [pattern, kind] of MARKERS) {
+    const match = pattern.exec(text);
+    if (match) return { kind, rest: text.slice(match[0].length) };
+  }
+  return null;
+}
+export interface PracticeLesson {
+  hook: PracticeLessonHook;
+  steps: PracticeLessonStep[];
+  formal: PracticeLessonFormal[];
+  examples: PracticeLessonExample[];
+  summary: string[];
+  reviewedAt?: string;
+}
 
 export const findPracticeItem = <E extends string>(catalog: readonly PracticeUnit<E>[], unit?: string, item?: string) =>
   catalog.find(entry => entry.id === unit)?.items.find(entry => entry.id === item);
@@ -57,6 +106,14 @@ export function practiceBanks(banks: Record<string, { problems: PracticeProblem[
       return bankOf(unit).filter(p => p.item === item && p.setId === setId && p.published).sort((a, b) => a.position - b.position)
         .map(({ id, tier, question, choices, answerIndex, explanation }) => ({ id, tier, question, choices, answerIndex, explanation }));
     },
+    // Every published problem, with the unit and item it belongs to, for the tests (testData).
+    pool(): PracticeTestProblem[] {
+      return Object.entries(banks).flatMap(([path, bank]) => {
+        const unit = path.slice('./data/'.length, -'.json'.length);
+        return bank.problems.filter(p => p.published).map(({ id, item, tier, question, choices, answerIndex, explanation }) =>
+          ({ unit, item, question: { id, tier, question, choices, answerIndex, explanation } }));
+      });
+    },
     // "unit/item/set" of every set with published problems; the rest are shown as being prepared.
     playable(): string[] {
       const out = new Set<string>();
@@ -69,9 +126,15 @@ export function practiceBanks(banks: Record<string, { problems: PracticeProblem[
   };
 }
 
+// A reviewed lesson as the page shows it: without the demos' specs and the examples' checks, which only the checks read.
 export function practiceLesson(lessons: Record<string, PracticeLesson>, unit: string, item: string): PracticeLesson | null {
   const lesson = lessons[`${unit}/${item}`];
-  return lesson?.reviewedAt ? lesson : null;
+  if (!lesson?.reviewedAt) return null;
+  return {
+    ...lesson,
+    steps: lesson.steps.map(step => ({ ...step, demo: step.demo && { id: step.demo.id } })),
+    examples: lesson.examples.map(({ prompt, steps, answer, figure }) => figure ? { prompt, steps, answer, figure } : { prompt, steps, answer }),
+  };
 }
 
 // The loaders of the three pages, the same for every book.
@@ -100,4 +163,23 @@ export function setData<E extends string>(book: PracticeBook<E>, params: { unit?
   if (!item || at < 0) throw new Response('Not Found', { status: 404 });
   const set = item.sets[at];
   return { unit: params.unit!, item: item.id, set: set.id, next: item.sets[at + 1]?.id ?? null, questions: questions(params.unit!, item.id, set.id) };
+}
+
+// A book's test (<base>/test/<exam>, 'all' for the whole book): TEST_SIZE problems drawn anew on every visit from the published ones
+// of the exam's items, in the catalog's order, as math's tests; nothing is saved. The tests page lists 'all' and each exam.
+export const TEST_SIZE = 20;
+export function testData<E extends string>(book: PracticeBook<E>, params: { test?: string }, pool: PracticeTestProblem[]) {
+  const exam = params.test === 'all' ? null : book.exams.find(key => key === params.test);
+  if (!book.tests || (params.test !== 'all' && !exam)) throw new Response('Not Found', { status: 404 });
+  const order = book.catalog.flatMap(unit => unit.items.filter(item => !exam || (item.exams as readonly string[]).includes(exam)).map(item => `${unit.id}/${item.id}`));
+  const candidates = pool.filter(problem => order.includes(`${problem.unit}/${problem.item}`));
+  // A partial Fisher-Yates shuffle, then the drawn problems put back in the order of the book.
+  const drawn = [...candidates];
+  const size = Math.min(TEST_SIZE, drawn.length);
+  for (let at = 0; at < size; at++) {
+    const pick = at + Math.floor(Math.random() * (drawn.length - at));
+    [drawn[at], drawn[pick]] = [drawn[pick], drawn[at]];
+  }
+  const picked = drawn.slice(0, size).sort((a, b) => order.indexOf(`${a.unit}/${a.item}`) - order.indexOf(`${b.unit}/${b.item}`));
+  return { test: params.test!, exam: exam ?? null, problems: picked };
 }

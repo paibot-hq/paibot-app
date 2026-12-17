@@ -1,0 +1,945 @@
+{
+  "distributions/random-variables": {
+    "hook": {
+      "title": "A lottery ticket costs 300 yen. Looking at the prize table, is it worth playing?",
+      "lead": [
+        "There is a lottery that costs 300 yen per draw. The prize is 1,000 yen with probability $\\frac{1}{10}$, 500 yen with probability $\\frac{1}{5}$, and nothing (0 yen) with probability $\\frac{7}{10}$. If you win you come out ahead, but losing seems more common. If you play many times, how much do you get per draw on average?",
+        "A number whose value is determined by the outcome of a trial (here, the prize) is called a random variable; its average is expressed by the expected value, and its spread by the variance. These extend the mean and variance of data to a form weighted by probabilities. We'll check how to find the expected value and the variance, and how they change when the variable is transformed to the form $aX+b$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Assigning numbers to outcomes: random variables and probability distributions",
+        "paragraphs": [
+          "If $X$ is the prize from one draw of the lottery, $X$ takes one of the values 0, 500, 1,000, and each value has a probability attached. A variable like this, whose value is determined by the outcome of a trial and whose probability of taking each value is fixed, is called a random variable.",
+          "A table of the values and their probabilities is called the probability distribution of $X$. The probabilities are at least 0, and they add up to exactly 1. For the lottery above, $\\frac{7}{10}+\\frac{1}{5}+\\frac{1}{10}=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$X$ takes the values 0, 1, 2 with probabilities $\\frac{1}{2},\\ \\frac{1}{3},\\ p$. What is $p$?",
+          "choices": null,
+          "answer": "1/6",
+          "why": "The probabilities add up to 1, so $p=1-\\frac{1}{2}-\\frac{1}{3}=\\frac{1}{6}$."
+        }
+      },
+      {
+        "heading": "The expected value is the sum of \"value × probability\"",
+        "paragraphs": [
+          "Multiplying each value of a random variable by the probability of that value and adding everything up gives the expected value. The expected value of the prize in the lottery above is $0\\times\\frac{7}{10}+500\\times\\frac{1}{5}+1000\\times\\frac{1}{10}=0+100+100=200$ yen. You can see that the average approaches the expected value with repetition using the die in the next figure (the expected value of a roll is $(1+2+3+4+5+6)\\div6=3.5$). Try increasing the number of rolls.",
+          "If you play many times, the average prize per draw gets closer and closer to 200 yen. You pay 300 yen and get 200 yen on average, so the more you repeat, the more you lose, about 100 yen per draw.",
+          "The expected value is a tool for estimating the gain or loss of something done repeatedly as an average per time; from the seller's side, it is an average profit of 100 yen per draw."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "If $X$ takes the values 1, 2, 5 with probabilities $\\frac{1}{2},\\ \\frac{1}{3},\\ \\frac{1}{6}$, what is the expected value?",
+          "choices": null,
+          "answer": "2",
+          "why": "$1\\times\\frac{1}{2}+2\\times\\frac{1}{3}+5\\times\\frac{1}{6}=\\frac{3}{6}+\\frac{4}{6}+\\frac{5}{6}=\\frac{12}{6}=2$."
+        }
+      },
+      {
+        "heading": "The variance is the expected value of \"the squared deviation from the expected value\"",
+        "paragraphs": [
+          "Even with the same expected value, a lottery that pays almost the same amount every time and one that pays either a jackpot or 0 yen are spread out differently. As with the variance of data, we measure spread by squaring the deviations from the expected value and averaging them with probability weights. This is called the variance of the random variable.",
+          "For the lottery above, the deviations from the expected value of 200 yen are $-200,\\ 300,\\ 800$ yen, and the variance is $(-200)^2\\times\\frac{7}{10}+300^2\\times\\frac{1}{5}+800^2\\times\\frac{1}{10}=28000+18000+64000=110000$. The positive square root of the variance is called the standard deviation: $\\sqrt{110000}\\approx332$ yen."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $X$ takes the values 1, 3, 5 with probabilities $\\frac{1}{4},\\ \\frac{1}{2},\\ \\frac{1}{4}$, what is the variance?",
+          "choices": null,
+          "answer": "2",
+          "why": "The expected value is $\\frac{1}{4}+\\frac{3}{2}+\\frac{5}{4}=3$, and the deviations are $-2,\\ 0,\\ 2$. The variance is $4\\times\\frac{1}{4}+0+4\\times\\frac{1}{4}=2$."
+        }
+      },
+      {
+        "heading": "Shortcut formula: subtract the square of the expected value from the expected value of the square",
+        "paragraphs": [
+          "When the expected value is a fraction, squaring the deviations one by one is a lot of work. Instead, we use the formula that subtracts the square of the expected value from the expected value of $X^2$ (square each value, multiply by its probability, and add). It has the same form as the shortcut formula for the variance of data.",
+          "For the lottery above, the expected value of $X^2$ is $0+500^2\\times\\frac{1}{5}+1000^2\\times\\frac{1}{10}=50000+100000=150000$. The variance is $150000-200^2=150000-40000=110000$, which matches the calculation from the definition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the expected value of $X^2$ is 13 and the expected value of $X$ is 3, what is the variance of $X$?",
+          "choices": null,
+          "answer": "4",
+          "why": "The variance is $13-3^2=13-9=4$. Square the expected value first and then subtract; don't subtract the expected value 3 itself to get 10."
+        }
+      },
+      {
+        "heading": "With the same expected value, compare standard deviations",
+        "paragraphs": [
+          "Another lottery, B, pays a prize of 400 yen with probability $\\frac{1}{2}$ and nothing (0 yen) with probability $\\frac{1}{2}$. Its expected value is $400\\times\\frac{1}{2}=200$ yen, the same as the lottery above.",
+          "The variance is $(400-200)^2\\times\\frac{1}{2}+(0-200)^2\\times\\frac{1}{2}=40000$, and the standard deviation is 200 yen. This is smaller than for the lottery above (standard deviation about 332 yen), so it is a lottery whose payouts are less spread out. The standard deviation shows \"how big the wins and losses are,\" which the expected value alone can't show."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A lottery pays 100 yen with probability $\\frac{1}{2}$ and 300 yen with probability $\\frac{1}{2}$. What is the standard deviation of the prize, in yen?",
+          "choices": null,
+          "answer": "100",
+          "why": "The expected value is 200 yen and the deviations are $\\pm100$ yen, so the variance is $100^2\\times\\frac{1}{2}+100^2\\times\\frac{1}{2}=10000$, and the standard deviation is 100 yen."
+        }
+      },
+      {
+        "heading": "Expected value and variance of aX + b",
+        "paragraphs": [
+          "The net gain or loss $Y$ from one draw is the prize minus the price: $Y=X-300$. Every value decreases by 300, so the expected value also decreases by 300: $200-300=-100$ yen. On the other hand, the spread doesn't change, so the variance stays 110,000.",
+          "If you multiply every value by $a$, the expected value is multiplied by $a$, the deviations from the expected value are multiplied by $a$, and since they are squared, the variance is multiplied by $a^2$. In summary, the expected value of $aX+b$ is $a\\times$(the expected value of $X$)$+b$, and the variance is $a^2\\times$(the variance of $X$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the variance of $X$ is 4, which is the variance of $Y=-3X+5$?",
+          "choices": [
+            "$-12$",
+            "$36$",
+            "$41$",
+            "$12$"
+          ],
+          "answer": "$36$",
+          "why": "The variance is $(-3)^2\\times4=9\\times4=36$. The sign of the coefficient disappears when squared, and the constant 5 doesn't affect the variance."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Random variables and probability distributions",
+        "fold": null,
+        "paragraphs": [
+          "\"Assigning numbers to outcomes\" from before is, precisely, a random variable $X$. When its possible values are $x_1,\\ x_2,\\ \\dots,\\ x_n$ and the probabilities of taking each value are $p_1,\\ p_2,\\ \\dots,\\ p_n$, this correspondence is called the probability distribution of $X$. The probability that $X=x_k$ is written $P(X=x_k)=p_k$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cccc|c} X & x_1 & x_2 & \\cdots & x_n & \\text{Total}\\\\ \\hline P & p_1 & p_2 & \\cdots & p_n & 1\\end{array}\\qquad p_k\\ge0,\\quad p_1+p_2+\\cdots+p_n=1"
+        ],
+        "after": [
+          "For example, if $X$ is the number of heads when a coin is tossed twice, $X$ takes the values 0, 1, 2 with probabilities $\\frac{1}{4},\\ \\frac{1}{2},\\ \\frac{1}{4}$. This is because, of the 4 sequences of heads and tails, 2 have exactly one head.",
+          "In this topic we deal with random variables that take finitely many values. Random variables that take continuous values, like height, are covered in the \"Normal Distribution\" topic.",
+          "After making the table, always check that the probabilities add up to 1. If they don't, some cases have been missed or counted twice."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value",
+        "fold": null,
+        "paragraphs": [
+          "\"The sum of value × probability\" from before is, precisely, the expected value $E(X)$ below. It is also called the mean of $X$ and is sometimes written $m$."
+        ],
+        "formulas": [
+          "E(X)=x_1p_1+x_2p_2+\\cdots+x_np_n=\\sum_{k=1}^{n}x_kp_k"
+        ],
+        "after": [
+          "The more probable a value, the more it affects the expected value, which can be thought of as the average value over many repetitions. The expected value is not necessarily a value that $X$ actually takes. The expected value of a die roll, 3.5, never comes up in a single roll.",
+          "Common mistake: don't drop the sign of a term with a negative value. If the values $-2,\\ 1,\\ 4$ have probabilities $\\frac{1}{2},\\ \\frac{1}{4},\\ \\frac{1}{4}$, then $E(X)=-1+\\frac{1}{4}+1=\\frac{1}{4}$; taking $-2\\times\\frac{1}{2}$ as $+1$ gives $\\frac{9}{4}$ instead.",
+          "Some books write $E[X]$ and $V[X]$ with square brackets, or write the mean as $\\mu$ (as in this site's \"AI & Data Science\" lessons and the \"Normal Distribution\" topic). The meaning is the same."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Variance and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "\"The expected value of the squared deviation\" from before is, precisely, the variance $V(X)$ below. Let $E(X)=m$. The positive square root of the variance is called the standard deviation $\\sigma(X)$."
+        ],
+        "formulas": [
+          "V(X)=E\\left((X-m)^2\\right)=(x_1-m)^2p_1+(x_2-m)^2p_2+\\cdots+(x_n-m)^2p_n",
+          "\\sigma(X)=\\sqrt{V(X)}"
+        ],
+        "after": [
+          "$V(X)\\ge0$, and $V(X)=0$ only when exactly one value has positive probability (the variable always takes the same value).",
+          "For the number of heads $X$ when a coin is tossed twice, $E(X)=1$, $V(X)=1^2\\times\\frac{1}{4}+0^2\\times\\frac{1}{2}+1^2\\times\\frac{1}{4}=\\frac{1}{2}$, and $\\sigma(X)=\\frac{\\sqrt{2}}{2}$.",
+          "The standard deviation has the same unit as the original values, and it can be read alongside the expected value as a measure of spread. The lottery above has an expected value of 200 yen and a standard deviation of about 332 yen."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Shortcut formula for the variance",
+        "fold": null,
+        "paragraphs": [
+          "The shortcut formula from before is, precisely, the following, where $E(X^2)=x_1^2p_1+\\cdots+x_n^2p_n$."
+        ],
+        "formulas": [
+          "V(X)=E(X^2)-\\{E(X)\\}^2"
+        ],
+        "after": [
+          "Derivation: multiplying $(x_k-m)^2=x_k^2-2mx_k+m^2$ by $p_k$ and adding gives $\\sum x_k^2p_k-2m\\sum x_kp_k+m^2\\sum p_k=E(X^2)-2m\\times m+m^2\\times1=E(X^2)-m^2$. This uses the fact that the probabilities add up to 1.",
+          "Common mistake: $E(X^2)$ and $\\{E(X)\\}^2$ are different things. If $E(X^2)=10$ and $E(X)=2$, then $V(X)=10-2^2=6$, not $10-2=8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value, variance, and standard deviation of aX + b",
+        "fold": null,
+        "paragraphs": [
+          "\"How $aX+b$ changes\" from before is, precisely, as follows. $a,\\ b$ are constants."
+        ],
+        "formulas": [
+          "E(aX+b)=aE(X)+b,\\qquad V(aX+b)=a^2V(X),\\qquad \\sigma(aX+b)=|a|\\,\\sigma(X)"
+        ],
+        "after": [
+          "Derivation: $E(aX+b)=\\sum(ax_k+b)p_k=a\\sum x_kp_k+b\\sum p_k=aE(X)+b$. The deviation of $aX+b$ from its expected value $am+b$ is $a(x_k-m)$, so $V(aX+b)=\\sum a^2(x_k-m)^2p_k=a^2V(X)$.",
+          "Common mistake: $V(-2X+3)$ is $(-2)^2V(X)=4V(X)$, not $-2V(X)$ or $-2V(X)+3$. A variance is never negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value and variance of a sum of random variables",
+        "fold": "advanced",
+        "paragraphs": [
+          "The expected value of the sum $X+Y$ of two random variables $X,\\ Y$ is always the sum of their expected values. The variance is the sum of their variances if $X$ and $Y$ are independent (the value of one doesn't affect the probabilities of the other)."
+        ],
+        "formulas": [
+          "E(X+Y)=E(X)+E(Y),\\qquad V(X+Y)=V(X)+V(Y)\\quad(X,\\ Y\\ \\text{independent})"
+        ],
+        "after": [
+          "For example, the expected value of the sum of two die rolls is $3.5+3.5=7$. The variance of one roll is $\\frac{35}{12}$, and the two rolls are independent, so the variance of the sum is $\\frac{35}{12}\\times2=\\frac{35}{6}$.",
+          "When the variables are not independent, the variance formula may not hold. If $Y=X$, then $V(X+X)=V(2X)=4V(X)$, which is not $V(X)+V(X)=2V(X)$. This property is used in the \"Binomial Distribution\" topic to find the expected value and variance of the number of successes."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a drawing, the score $X$ takes the values $-2,\\ 0,\\ 3,\\ 5$ points with probabilities $\\frac{1}{4},\\ \\frac{1}{4},\\ \\frac{1}{3},\\ \\frac{1}{6}$ respectively. Find the expected value $E(X)$.",
+        "steps": [
+          "The probabilities add up to $\\frac{1}{4}+\\frac{1}{4}+\\frac{1}{3}+\\frac{1}{6}=1$, so this is a probability distribution.",
+          "$E(X)=(-2)\\times\\frac{1}{4}+0\\times\\frac{1}{4}+3\\times\\frac{1}{3}+5\\times\\frac{1}{6}$.",
+          "$=-\\frac{1}{2}+0+1+\\frac{5}{6}=\\frac{-3+6+5}{6}=\\frac{8}{6}=\\frac{4}{3}$.",
+          "A score of $\\frac{4}{3}$ points never occurs in a single draw, but the average per draw over many repetitions approaches this value."
+        ],
+        "answer": "$E(X)=\\frac{4}{3}\\approx1.33$ points."
+      },
+      {
+        "prompt": "A random variable $X$ takes the values $-1,\\ 2,\\ 5$ with probabilities $\\frac{1}{3},\\ \\frac{1}{2},\\ \\frac{1}{6}$ respectively. Find the variance $V(X)$.",
+        "steps": [
+          "$E(X)=-\\frac{1}{3}+1+\\frac{5}{6}=\\frac{-2+6+5}{6}=\\frac{3}{2}$.",
+          "$E(X^2)=1\\times\\frac{1}{3}+4\\times\\frac{1}{2}+25\\times\\frac{1}{6}=\\frac{2+12+25}{6}=\\frac{13}{2}$.",
+          "$V(X)=\\frac{13}{2}-\\left(\\frac{3}{2}\\right)^2=\\frac{26}{4}-\\frac{9}{4}=\\frac{17}{4}$.",
+          "Check: using the definition, squaring the deviations $-\\frac{5}{2},\\ \\frac{1}{2},\\ \\frac{7}{2}$, multiplying by the probabilities, and adding also gives $\\frac{25}{12}+\\frac{1}{8}+\\frac{49}{24}=\\frac{102}{24}=\\frac{17}{4}$."
+        ],
+        "answer": "$V(X)=\\frac{17}{4}=4.25$"
+      },
+      {
+        "prompt": "A random variable $X$ has $E(X)=4$ and $V(X)=2$. Find the expected value, variance, and standard deviation of $Y=5-2X$.",
+        "steps": [
+          "Since $Y=-2X+5$, $E(Y)=-2\\times4+5=-3$.",
+          "$V(Y)=(-2)^2\\times2=4\\times2=8$.",
+          "$\\sigma(Y)=\\sqrt{8}=2\\sqrt{2}$ (the same as $|-2|\\times\\sqrt{2}$).",
+          "The constant 5 moves only the expected value; it doesn't affect the variance or the standard deviation."
+        ],
+        "answer": "$E(Y)=-3$, $V(Y)=8$, $\\sigma(Y)=2\\sqrt{2}$."
+      }
+    ],
+    "summary": [
+      "The probability distribution of a random variable $X$, whose value is determined by the outcome of a trial, is a table of its values and probabilities; the probabilities are at least 0 and add up to 1. The expected value is $E(X)=\\sum x_kp_k$ (the sum of value × probability).",
+      "The variance is $V(X)=E\\left((X-m)^2\\right)=E(X^2)-\\{E(X)\\}^2$ and the standard deviation is $\\sigma(X)=\\sqrt{V(X)}$; these have the same form as the variance of data, written with probability weights.",
+      "When $a,\\ b$ are constants, $E(aX+b)=aE(X)+b$, $V(aX+b)=a^2V(X)$, and $\\sigma(aX+b)=|a|\\sigma(X)$. Adding a constant doesn't change the variance."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "distributions/binomial": {
+    "hook": {
+      "title": "If you roll a die 30 times, will you get a 1 exactly 5 times?",
+      "lead": [
+        "The probability of rolling a 1 is $\\frac{1}{6}$, so in 30 rolls it seems you'd get a 1 about $30\\times\\frac{1}{6}=5$ times. But what is the probability of getting exactly 5? It's actually only about 0.19; not getting exactly 5 is far more common.",
+        "When the same trial is repeated many times, the binomial distribution gives the probabilities for the number of times a certain outcome occurs. We'll build the formula for the probability of exactly $k$ times, and the formulas for the expected value and variance of the count, from the idea of repeated trials."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "When does a binomial distribution arise?",
+        "paragraphs": [
+          "Consider repeating the same trial, such as rolling a die or inspecting products one at a time, where the result of each trial doesn't affect the others (the trials are independent). If the outcome we're interested in (called a success) has the same probability $p$ every time, let $X$ be the number of successes in $n$ trials.",
+          "The probability distribution that this $X$ follows is called the binomial distribution, written $B(n,\\ p)$. In the example above, if rolling a 1 is a success, the number of 1s follows $B\\left(30,\\ \\frac{1}{6}\\right)$.",
+          "In inspecting for defects, \"the item is defective\" is called a success; in an opinion poll, \"answers in favor\" is called a success. In every case, the conditions are that the probability is the same each time and the trials are independent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of these follows a binomial distribution?",
+          "choices": [
+            "The number of winning tickets when 5 tickets are drawn without replacement from 10 tickets, 3 of which are winners",
+            "The number of 6s when a die is rolled 10 times",
+            "The number of sunny days out of 30 in a season when sunny days tend to come in a row"
+          ],
+          "answer": "The number of 6s when a die is rolled 10 times",
+          "why": "With a die, the probability of a 6 is $\\frac{1}{6}$ every time, and the rolls are independent. When tickets are drawn without replacement, the probability that the next one wins depends on what was drawn before, so the draws are not independent. Weather is also affected by the previous day."
+        }
+      },
+      {
+        "heading": "The probability of exactly k successes",
+        "paragraphs": [
+          "Consider the probability of getting exactly two 1s in 3 rolls of a die. Writing ○ for a 1 and × for anything else, there are 3 possible sequences: ○○×, ○×○, ×○○. This is the number of combinations ${}_3\\mathrm{C}_2=3$ for choosing the 2 rolls that are ○ out of 3.",
+          "The rolls are independent, so each sequence has probability $\\left(\\frac{1}{6}\\right)^2\\times\\frac{5}{6}$. No two sequences can happen at once, so we add the 3 of them: $3\\times\\frac{1}{36}\\times\\frac{5}{6}=\\frac{15}{216}=\\frac{5}{72}$. In general, there are ${}_n\\mathrm{C}_k$ sequences with $k$ successes and $n-k$ failures, and each has probability $p^k(1-p)^{n-k}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you toss a coin 3 times, what is the probability of getting exactly 2 heads?",
+          "choices": null,
+          "answer": "3/8",
+          "why": "${}_3\\mathrm{C}_2\\left(\\frac{1}{2}\\right)^2\\left(\\frac{1}{2}\\right)^1=3\\times\\frac{1}{8}=\\frac{3}{8}$."
+        }
+      },
+      {
+        "heading": "Listing 0 through n gives a probability distribution",
+        "paragraphs": [
+          "For the number $X$ of 1s in 3 rolls of a die, finding the probabilities for $k=0,\\ 1,\\ 2,\\ 3$ with the same formula gives $\\frac{125}{216},\\ \\frac{75}{216},\\ \\frac{15}{216},\\ \\frac{1}{216}$. The total is exactly $\\frac{216}{216}=1$, so this is a probability distribution.",
+          "Probabilities like \"at least once\" are easier with the complement. The probability of getting at least one 1 is 1 minus the probability of getting none, $\\frac{125}{216}$, which is $\\frac{91}{216}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You inspect 2 products independently; each is defective with probability 0.1. What is the probability that neither is defective?",
+          "choices": null,
+          "answer": "0.81",
+          "why": "The number of defective items follows $B(2,\\ 0.1)$, and the probability of 0 is ${}_2\\mathrm{C}_0\\times0.9^2=0.81$."
+        }
+      },
+      {
+        "heading": "The expected value is np",
+        "paragraphs": [
+          "Consider the random variable $X_i$ that is 1 if the $i$th trial is a success and 0 if it is a failure; then the number of successes can be written as a sum of $n$ terms, $X=X_1+X_2+\\cdots+X_n$. The expected value of $X_i$ is $1\\times p+0\\times(1-p)=p$.",
+          "The expected value of a sum is the sum of the expected values, so $E(X)=p+p+\\cdots+p=np$. In the example above this is $30\\times\\frac{1}{6}=5$ times, matching our first estimate.",
+          "For example, if you make 500 products, each defective with probability 0.02, you can expect $500\\times0.02=10$ defective items on average."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $X$ follows $B\\left(24,\\ \\frac{1}{6}\\right)$, what is the expected value $E(X)$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$E(X)=np=24\\times\\frac{1}{6}=4$."
+        }
+      },
+      {
+        "heading": "The variance is np(1−p)",
+        "paragraphs": [
+          "Since $E(X_i^2)=p$, the variance of $X_i$ is $p-p^2=p(1-p)$. $X_1,\\ \\dots,\\ X_n$ are independent, so the variance of their sum is the sum of their variances: $V(X)=np(1-p)$.",
+          "In the example above, $V(X)=30\\times\\frac{1}{6}\\times\\frac{5}{6}=\\frac{25}{6}\\approx4.17$, and the standard deviation is $\\sqrt{\\frac{25}{6}}\\approx2.04$ times. This means the number of 1s is spread around 5 by roughly 2 either way. With more rolls, the spread also gets wider."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $X$ follows $B(40,\\ 0.1)$, what is the variance $V(X)$?",
+          "choices": null,
+          "answer": "3.6",
+          "why": "$V(X)=np(1-p)=40\\times0.1\\times0.9=3.6$. Be careful not to confuse it with the expected value $np=4$."
+        }
+      },
+      {
+        "heading": "Looking at the shape of the distribution",
+        "paragraphs": [
+          "If you draw the probabilities of a binomial distribution as a bar graph, the peak is highest near the expected value $np$. If $p=\\frac{1}{2}$, it is symmetric; if $p$ is close to 0, the peak shifts to the left and has a long tail to the right.",
+          "As $n$ increases, the peak moves to the right and also gets wider. This is because the standard deviation $\\sqrt{np(1-p)}$ grows in proportion to $\\sqrt{n}$. In this figure, setting $n$ to 30 and $p$ to 0.167 almost reproduces the distribution above. From there, move $n$ and $p$ and see how the position and width of the peak change (the \"Poisson\" tab is not used in this topic).",
+          "Even for $B\\left(30,\\ \\frac{1}{6}\\right)$ above, the tallest bar is at 5, but its probability is only about 0.19. The expected value of 5 is close to \"the most likely count,\" but it is not \"the count that is sure to happen.\""
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:binom-poisson"
+        },
+        "quick": {
+          "q": "If $X$ follows $B\\left(6,\\ \\frac{1}{2}\\right)$, which value of $X$ has the greatest probability?",
+          "choices": null,
+          "answer": "3",
+          "why": "The probabilities are ${}_6\\mathrm{C}_k\\div64$, and ${}_6\\mathrm{C}_k$ is $1,\\ 6,\\ 15,\\ 20,\\ 15,\\ 6,\\ 1$, so the maximum is at $k=3$. This also matches the expected value $6\\times\\frac{1}{2}=3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "\"Repeating the same trial\" from before means, precisely, the following conditions. (1) The probability that event $A$ (a success) occurs in one trial is a constant $p$ ($0<p<1$). (2) The trials are independent. (3) The number of trials $n$ is fixed in advance. Then the probability distribution of the number $X$ of times $A$ occurs in $n$ trials is called the binomial distribution $B(n,\\ p)$, and we say $X$ follows $B(n,\\ p)$."
+        ],
+        "after": [
+          "The probability of failure is often written $q=1-p$.",
+          "In the example above, the trial is \"rolling a die once,\" a success is \"rolling a 1,\" $n=30$, and $p=\\frac{1}{6}$. What to call a success is decided to suit the problem, and it doesn't have to be something good (you may call finding a defective item a success).",
+          "Common mistake: when tickets are drawn without replacement, or items are taken from stock one at a time and not put back, the probability for the next draw depends on what was drawn before, so the independence in (2) fails and the distribution is not binomial. The probability that any particular draw wins is itself the same, but without independence the distribution is not binomial. However, when the total number is much larger than the number drawn, it is sometimes treated as approximately binomial."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The probability formula",
+        "fold": null,
+        "paragraphs": [
+          "\"The number of sequences × the probability of one sequence\" from before is, precisely, the following formula. It holds for each of $k=0,\\ 1,\\ 2,\\ \\dots,\\ n$."
+        ],
+        "formulas": [
+          "P(X=k)={}_n\\mathrm{C}_k\\,p^k(1-p)^{n-k}={}_n\\mathrm{C}_k\\,p^kq^{n-k}"
+        ],
+        "after": [
+          "Some books write ${}_n\\mathrm{C}_k$ as $\\binom{n}{k}$ (as in this site's \"AI & Data Science\" lessons).",
+          "This has the same form as each term in the expansion of $(p+q)^n$ by the binomial theorem, which is where the binomial distribution gets its name. Since $p+q=1$, the probabilities from $k=0$ to $n$ add up to $(p+q)^n=1^n=1$.",
+          "Common mistake: don't forget to multiply by the number of sequences ${}_n\\mathrm{C}_k$. The probability of exactly 2 heads in 5 coin tosses is ${}_5\\mathrm{C}_2\\times\\frac{1}{32}=\\frac{10}{32}=\\frac{5}{16}$, not $\\frac{1}{32}$.",
+          "Common mistake: also remember to multiply by the probability of failure, $(1-p)^{n-k}$. \"Exactly $k$ times\" includes the requirement that the remaining $n-k$ trials are failures."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value, variance, and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "From \"the sum of single trials\" from before, the following formulas hold precisely. Suppose $X$ follows $B(n,\\ p)$, and let $q=1-p$."
+        ],
+        "formulas": [
+          "E(X)=np,\\qquad V(X)=npq=np(1-p),\\qquad \\sigma(X)=\\sqrt{npq}"
+        ],
+        "after": [
+          "Derivation: let $X_i$ be the random variable that is 1 if the $i$th trial is a success and 0 if it is a failure. Then $E(X_i)=p$ and $V(X_i)=E(X_i^2)-\\{E(X_i)\\}^2=p-p^2=pq$. Since $X=X_1+\\cdots+X_n$, the expected value of the sum is the sum of the expected values, and the variance of a sum of independent random variables is the sum of the variances, $E(X)=np$ and $V(X)=npq$.",
+          "Common mistake: the variance is $np(1-p)$, not $np$. For $B(10,\\ 0.3)$, $V(X)=10\\times0.3\\times0.7=2.1$, which is different from the expected value, 3."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Probabilities of \"at least,\" \"at most,\" and \"one or more\"",
+        "fold": null,
+        "paragraphs": [
+          "Probabilities for a range of counts, like \"at least once\" from before, are found by adding up the probabilities of exactly $k$ times. The events for different values of $k$ cannot happen at the same time (they are mutually exclusive), so they can simply be added.",
+          "When there are many terms to add, use the complement. \"1 or more times\" is the complement of \"0 times,\" and \"$n-1$ or fewer times\" is the complement of \"$n$ times.\""
+        ],
+        "formulas": [
+          "P(X\\ge1)=1-P(X=0)=1-(1-p)^n,\\qquad P(X\\le1)=P(X=0)+P(X=1)"
+        ],
+        "after": [
+          "For example, when 4 products, each defective with probability 0.1, are inspected independently, the probability of at most 1 defective item is $0.9^4+{}_4\\mathrm{C}_1\\times0.1\\times0.9^3=0.6561+0.2916=0.9477$.",
+          "Common mistake: check in the problem whether \"2 or more\" (which includes exactly 2) or \"more than 2\" is meant. \"At least\" and \"at most\" include the endpoint; \"more than\" and \"less than\" do not."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Checking the formulas from the definition",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's check $E(X)=np$ and $V(X)=np(1-p)$ from before by calculating directly from the table of the probability distribution. For the number $X$ of 1s in 3 rolls of a die ($B\\left(3,\\ \\frac{1}{6}\\right)$), the probabilities for $k=0,\\ 1,\\ 2,\\ 3$ were, in order, $\\frac{125}{216},\\ \\frac{75}{216},\\ \\frac{15}{216},\\ \\frac{1}{216}$."
+        ],
+        "formulas": [
+          "E(X)=\\frac{0\\times125+1\\times75+2\\times15+3\\times1}{216}=\\frac{108}{216}=\\frac{1}{2}=3\\times\\frac{1}{6}",
+          "V(X)=\\frac{0\\times125+1\\times75+4\\times15+9\\times1}{216}-\\left(\\frac{1}{2}\\right)^2=\\frac{2}{3}-\\frac{1}{4}=\\frac{5}{12}=3\\times\\frac{1}{6}\\times\\frac{5}{6}"
+        ],
+        "after": [
+          "Both agree with the values from the formulas. When $n$ is large, calculating from a table is hard, but the formulas need only $n$ and $p$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The shape of the distribution and its relation to p and n",
+        "fold": null,
+        "paragraphs": [
+          "What we observed in the figure from before can be summed up as follows. The $k$ with the greatest probability is near the expected value $np$. When $p=\\frac{1}{2}$, since ${}_n\\mathrm{C}_k={}_n\\mathrm{C}_{n-k}$, the distribution is symmetric about $k=\\frac{n}{2}$."
+        ],
+        "after": [
+          "For a fixed $n$, the variance $np(1-p)$ is largest when $p=\\frac{1}{2}$, and it gets smaller as $p$ gets closer to 0 or 1. You can see this by completing the square: $p(1-p)=\\frac{1}{4}-\\left(p-\\frac{1}{2}\\right)^2$.",
+          "When $n$ is large, the binomial distribution can be approximated by the bell-shaped normal distribution. This is covered in detail in the \"Normal Approximation to the Binomial Distribution\" topic."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "When a die is rolled 5 times, find the probability of getting exactly two 1s.",
+        "steps": [
+          "The number $X$ of 1s follows $B\\left(5,\\ \\frac{1}{6}\\right)$.",
+          "$P(X=2)={}_5\\mathrm{C}_2\\left(\\frac{1}{6}\\right)^2\\left(\\frac{5}{6}\\right)^3$.",
+          "Since ${}_5\\mathrm{C}_2=10$, this is $10\\times\\frac{1}{36}\\times\\frac{125}{216}=\\frac{1250}{7776}=\\frac{625}{3888}$."
+        ],
+        "answer": "$\\frac{625}{3888}\\approx0.161$"
+      },
+      {
+        "prompt": "Each part of a certain kind is defective with probability 0.1. For the number $X$ of defective parts among 100 parts made independently, find the expected value, variance, and standard deviation.",
+        "steps": [
+          "$X$ follows $B(100,\\ 0.1)$.",
+          "$E(X)=100\\times0.1=10$ parts.",
+          "$V(X)=100\\times0.1\\times0.9=9$, and $\\sigma(X)=\\sqrt{9}=3$ parts.",
+          "As a rough guide, the number of defective parts will often be in the range of about $10\\pm3$."
+        ],
+        "answer": "Expected value 10 parts, variance 9, standard deviation 3 parts."
+      },
+      {
+        "prompt": "You draw a lottery ticket 5 times independently; each draw wins with probability 0.1. Find the probability of winning at least once.",
+        "steps": [
+          "The number $X$ of wins follows $B(5,\\ 0.1)$.",
+          "The complement of \"win at least once\" is \"never win,\" and $P(X=0)=0.9^5=0.59049$.",
+          "The probability we want is $1-0.59049=0.40951$.",
+          "With 5 draws it feels like you should win, but the probability doesn't even reach one half."
+        ],
+        "answer": "$0.40951$ (about 41%)"
+      }
+    ],
+    "summary": [
+      "When $n$ independent trials each have the same success probability $p$, the number of successes $X$ follows the binomial distribution $B(n,\\ p)$, and $P(X=k)={}_n\\mathrm{C}_kp^k(1-p)^{n-k}$ ($k=0,\\ 1,\\ \\dots,\\ n$).",
+      "The expected value is $E(X)=np$, the variance is $V(X)=np(1-p)$, and the standard deviation is $\\sigma(X)=\\sqrt{np(1-p)}$; these can be derived by treating the count as a sum of single trials (1 for a success, 0 for a failure).",
+      "Don't forget to multiply by the number of sequences ${}_n\\mathrm{C}_k$ and the probability of failure $(1-p)^{n-k}$. \"At least once\" is easiest with the complement: $1-(1-p)^n$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "distributions/normal": {
+    "hook": {
+      "title": "Heights have a mean of 172 cm and a standard deviation of 5 cm. What percentage are 182 cm or taller?",
+      "lead": [
+        "Suppose adult heights in a population have a mean of 172 cm and a standard deviation of 5 cm, and are distributed in a symmetric hill shape: many people near the mean, and fewer the farther from it. About what percentage of the whole are 182 cm or taller?",
+        "182 cm is 2 standard deviations above the mean. The normal distribution describes probabilities for quantities that spread out in a bell shape, like heights or measurement errors. We'll check that the area under the curve is a probability, and the procedure of standardizing and reading probabilities from a single table (the normal distribution table). The answer is about 2.3%."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Make a histogram finer and finer, and it becomes a curve",
+        "paragraphs": [
+          "A random variable that takes continuous values rather than separate ones, like height, is called a continuous random variable. If you draw a histogram so that the area of each class's rectangle represents the relative frequency (the proportion of the whole), and make the number of people very large while making the class widths finer and finer, the tops of the rectangles approach a single smooth curve.",
+          "This curve is called the probability density function, and the area between the curve and the horizontal axis represents probability. The total area is 1, and the probability that $X$ is at least $a$ and at most $b$ is the area from $a$ to $b$. The area over a single point is 0, so for a continuous random variable, we consider the probability of taking exactly one value to be 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If height $X$ is regarded as a continuous random variable, what is $P(X=172)$?",
+          "choices": null,
+          "answer": "0",
+          "why": "Probability is the area under the curve, and a single point has width 0, so its area is 0. If you allow some width, as in $P(171.5\\le X\\le172.5)$, the probability is positive."
+        }
+      },
+      {
+        "heading": "The bell shape with mean μ and standard deviation σ is the normal distribution",
+        "paragraphs": [
+          "A bell-shaped distribution that is symmetric about the mean $\\mu$ (mu), highest at the mean, and lower the farther from the mean, is called the normal distribution $N(\\mu,\\ \\sigma^2)$. $\\sigma$ is the standard deviation, and what is written second is the variance $\\sigma^2$.",
+          "The heights above follow $N(172,\\ 5^2)$. In the first figure, the area of the thin tail to the right of $x=182$, between the curve and the horizontal axis, is the probability of 182 cm or more. The larger $\\sigma$ is, the lower and wider the hill; the smaller, the taller and narrower. In the interactive figure, move $\\mu$ and $\\sigma$ to see how the shape changes, and press the button \"μ + 2σ or more\" to shade that tail."
+        ],
+        "figures": [
+          {
+            "caption": "Graph of the probability density function of $N(172,\\ 5^2)$. It is highest at $x=172$ and symmetric about the line $x=172$. The area of the thin part to the right of $x=182$, between the curve and the horizontal axis, is $P(X\\ge182)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  152,
+                  192
+                ],
+                "y": [
+                  0,
+                  0.09
+                ]
+              },
+              "curves": [
+                {
+                  "y": "1/(sqrt(2*pi)*5)*exp(-(x - 172)^2/(2*5^2))"
+                }
+              ],
+              "points": [
+                {
+                  "x": 172,
+                  "y": 0.0797885,
+                  "label": "μ = 172",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 182,
+                  "y": 0.0107982,
+                  "label": "x = 182",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "distributions/normal:area"
+        },
+        "quick": {
+          "q": "What happens to the hill of the graph when $\\sigma$ of a normal distribution is made larger?",
+          "choices": [
+            "It becomes taller and narrower",
+            "It becomes lower and spreads out sideways",
+            "It moves to the right, keeping its shape"
+          ],
+          "answer": "It becomes lower and spreads out sideways",
+          "why": "$\\sigma$ is the size of the spread. The total area is always 1, so as the hill spreads sideways it gets lower. It moves to the right when $\\mu$ is made larger."
+        }
+      },
+      {
+        "heading": "Standardizing turns every one into N(0, 1)",
+        "paragraphs": [
+          "Standardization is the operation that converts normal distributions with different means and standard deviations into one common distribution. $Z=\\frac{X-\\mu}{\\sigma}$, obtained by subtracting the mean $\\mu$ from $X$ and dividing by the standard deviation $\\sigma$, follows the normal distribution $N(0,\\ 1)$ with mean 0 and standard deviation 1. This is called the standard normal distribution.",
+          "$Z$ tells \"how many standard deviations away from the mean.\" The 182 cm above has $Z=\\frac{182-172}{5}=2$: 2 standard deviations above the mean. You divide by the standard deviation $\\sigma$, not by the variance $\\sigma^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $X$ follows $N(40,\\ 5^2)$, what is $Z$ when $X=47.5$ is standardized?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$Z=\\frac{47.5-40}{5}=\\frac{7.5}{5}=1.5$."
+        }
+      },
+      {
+        "heading": "Reading areas from the normal distribution table",
+        "paragraphs": [
+          "A table listing the areas $P(0\\le Z\\le u)$ from 0 to $u$ for the standard normal distribution is called the normal distribution table, and its values are written $p(u)$. For example, $p(1)=0.3413$ and $p(2)=0.4772$.",
+          "The table covers only $u\\ge0$, but the graph is symmetric about $Z=0$, so the negative side has the same areas. Also, the total area on the side $Z\\ge0$ is 0.5. So we can find, for example, $P(Z\\ge1)=0.5-p(1)=0.5-0.3413=0.1587$ and $P(-1\\le Z\\le0)=p(1)=0.3413$.",
+          "For an interval that doesn't contain 0, subtract. $P(1\\le Z\\le2)$ is the area from 0 to 2 with the area from 0 to 1 removed, so it is $p(2)-p(1)=0.4772-0.3413=0.1359$. For an interval containing 0, such as $-1\\le Z\\le2$, add the areas on the left and right: $p(1)+p(2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $Z$ follows $N(0,\\ 1)$, what is $P(Z\\le-2)$? ($p(2)=0.4772$)",
+          "choices": null,
+          "answer": "0.0228",
+          "why": "By symmetry, $P(Z\\le-2)=P(Z\\ge2)=0.5-0.4772=0.0228$."
+        }
+      },
+      {
+        "heading": "Steps for finding a probability",
+        "paragraphs": [
+          "Let's solve the question above in this order: (1) standardize, (2) draw a picture to decide the shape of the area, (3) read the table. For $P(X\\ge182)$, $Z=\\frac{182-172}{5}=2$, so it is $P(Z\\ge2)$.",
+          "$Z\\ge2$ is the right tail, so the probability is $0.5-p(2)=0.5-0.4772=0.0228$. About 2.3% of people are 182 cm or taller. Drawing a picture and checking whether the area you want is \"add to 0.5,\" \"subtract from 0.5,\" or \"add two values of $p$\" makes mistakes less likely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the heights $N(172,\\ 5^2)$ above, what proportion of people are 177 cm or shorter? ($p(1)=0.3413$)",
+          "choices": null,
+          "answer": "0.8413",
+          "why": "$Z=\\frac{177-172}{5}=1$, so $P(Z\\le1)=0.5+p(1)=0.5+0.3413=0.8413$."
+        }
+      },
+      {
+        "heading": "The proportions within the mean ± 1σ, 2σ, 3σ",
+        "paragraphs": [
+          "In a normal distribution, regardless of the values of $\\mu$ and $\\sigma$, the probability of falling within a given number of standard deviations of the mean is fixed. About 68.3% fall within $\\mu\\pm\\sigma$, about 95.4% within $\\mu\\pm2\\sigma$, and about 99.7% within $\\mu\\pm3\\sigma$.",
+          "For the heights above, about 68% of people are between 167 and 177 cm, and about 95% between 162 and 182 cm. Values $3\\sigma$ or more away from the mean rarely appear, so this is used as a guide for \"abnormal\" in areas such as quality control.",
+          "Conversely, you can read a range of values from a proportion. For the heights above, since $P(Z\\ge1)=0.1587$, the people in roughly the top 16% are those at 177 cm (mean + σ) or taller."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a normal distribution, which is closest to the probability of falling within the mean ± 2σ?",
+          "choices": [
+            "About 0.68",
+            "About 0.95",
+            "About 0.997"
+          ],
+          "answer": "About 0.95",
+          "why": "$P(-2\\le Z\\le2)=2p(2)=2\\times0.4772=0.9544$, so it is about 0.95."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Continuous random variables and probability density functions",
+        "fold": null,
+        "paragraphs": [
+          "\"The curve whose area is probability\" from before is, precisely, the probability density function $f(x)$. For a continuous random variable $X$, there is a function $f(x)$ with the following properties, and the probability that $X$ takes a value at least $a$ and at most $b$ is the area of the region bounded by the graph of $y=f(x)$, the $x$-axis, and the two lines $x=a$ and $x=b$."
+        ],
+        "formulas": [
+          "f(x)\\ge0,\\qquad \\int_{-\\infty}^{\\infty}f(x)\\,dx=1,\\qquad P(a\\le X\\le b)=\\int_a^b f(x)\\,dx"
+        ],
+        "after": [
+          "$\\int_{-\\infty}^{\\infty}$ represents the area over the whole range of possible values of $x$.",
+          "The probability of a single point is $P(X=a)=\\int_a^a f(x)\\,dx=0$, so $P(a\\le X\\le b)$ and $P(a<X<b)$ are equal; whether the endpoints are included doesn't change the probability.",
+          "The expected value and the variance are defined by replacing the sums of the discrete case with integrals: $E(X)=\\int_{-\\infty}^{\\infty}xf(x)\\,dx$, and with $E(X)=\\mu$, $V(X)=\\int_{-\\infty}^{\\infty}(x-\\mu)^2f(x)\\,dx$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The normal distribution",
+        "fold": null,
+        "paragraphs": [
+          "The bell shape from before is, precisely, the distribution given by the following probability density function, called the normal distribution $N(\\mu,\\ \\sigma^2)$ ($\\sigma>0$). You don't need to memorize this formula, but it is important that $\\mu$ and $\\sigma$ determine the shape. $e$ is the constant $2.718\\cdots$ (the base of the natural logarithm)."
+        ],
+        "formulas": [
+          "f(x)=\\frac{1}{\\sqrt{2\\pi}\\,\\sigma}\\,e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}",
+          "E(X)=\\mu,\\qquad \\sigma(X)=\\sigma"
+        ],
+        "after": [
+          "The graph is symmetric about the line $x=\\mu$, takes its maximum value $\\frac{1}{\\sqrt{2\\pi}\\,\\sigma}$ at $x=\\mu$, and on both sides approaches the $x$-axis, its asymptote, without limit. For $N(172,\\ 5^2)$ the maximum value is about 0.0798. Doubling $\\sigma$ halves the height and doubles the width, so the area stays 1.",
+          "Some textbooks write the mean as $m$, as in $N(m,\\ \\sigma^2)$ (in the \"Random Variables, Expected Value, and Variance\" topic we also wrote the expected value as $m$). The meaning is the same.",
+          "Common mistake: the second entry in $N(172,\\ 5^2)$ is the variance, $25$, and the standard deviation is 5. Even if it is written $N(172,\\ 25)$, standardize using the standard deviation $\\sqrt{25}=5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Standardization and the standard normal distribution",
+        "fold": null,
+        "paragraphs": [
+          "The standardization from before is, precisely, the following transformation. If $X$ follows $N(\\mu,\\ \\sigma^2)$, then $Z$ follows the standard normal distribution $N(0,\\ 1)$."
+        ],
+        "formulas": [
+          "Z=\\frac{X-\\mu}{\\sigma},\\qquad E(Z)=0,\\qquad V(Z)=1"
+        ],
+        "after": [
+          "$Z=\\frac{1}{\\sigma}X-\\frac{\\mu}{\\sigma}$ is a linear expression in $X$, so from $E(aX+b)=aE(X)+b$ and $V(aX+b)=a^2V(X)$ in the random variables topic, $E(Z)=\\frac{\\mu}{\\sigma}-\\frac{\\mu}{\\sigma}=0$ and $V(Z)=\\frac{\\sigma^2}{\\sigma^2}=1$. The fact that a linear expression in a normally distributed $X$ is again normally distributed is used without proof.",
+          "Common mistake: for a value below the mean, $Z$ is negative. For $N(172,\\ 5^2)$ and $X=165$, $Z=\\frac{165-172}{5}=-1.4$; don't drop the sign and write 1.4."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The normal distribution table and finding probabilities",
+        "fold": null,
+        "paragraphs": [
+          "Part of the table of $p(u)=P(0\\le Z\\le u)$ from before is shown below (rounded to four decimal places). Find probabilities by combining the table, symmetry, and $P(Z\\ge0)=P(Z\\le0)=0.5$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cccccccc} u & 0.5 & 1.0 & 1.4 & 1.5 & 1.6 & 2.0 & 2.5 & 3.0\\\\ \\hline p(u) & 0.1915 & 0.3413 & 0.4192 & 0.4332 & 0.4452 & 0.4772 & 0.4938 & 0.4987\\end{array}",
+          "u\\ge0:\\quad P(Z\\le u)=0.5+p(u),\\qquad P(Z\\ge u)=0.5-p(u)",
+          "0\\le u_1\\le u_2:\\quad P(-u_1\\le Z\\le u_2)=p(u_1)+p(u_2),\\qquad P(u_1\\le Z\\le u_2)=p(u_2)-p(u_1)"
+        ],
+        "after": [
+          "When $u<0$, by symmetry $P(Z\\le u)=P(Z\\ge|u|)=0.5-p(|u|)$.",
+          "Common mistake: line up the decimal places when adding $0.5+p(u)$. $0.5+0.4987=0.9987$; don't mistake 0.5 for 0.05 and get 0.5487. If a probability comes out greater than 1 or negative, something went wrong.",
+          "There are also tables listing the probability $\\Phi(u)$ of $Z\\le u$ (as in this site's \"AI & Data Science\" lessons). For $u\\ge0$, $\\Phi(u)=0.5+p(u)$; for example, $\\Phi(1)=0.8413$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The 1σ, 2σ, and 3σ ranges",
+        "fold": null,
+        "paragraphs": [
+          "\"The mean ± 1σ, 2σ, 3σ\" from before becomes, after standardizing, the probability of $-k\\le Z\\le k$, which is $2p(k)$ from the table. It doesn't depend on $\\mu$ or $\\sigma$, so the proportions are the same for every normal distribution."
+        ],
+        "formulas": [
+          "P(\\mu-\\sigma\\le X\\le \\mu+\\sigma)=2p(1)\\approx0.683,\\quad P(\\mu-2\\sigma\\le X\\le \\mu+2\\sigma)=2p(2)\\approx0.954,\\quad P(\\mu-3\\sigma\\le X\\le \\mu+3\\sigma)=2p(3)\\approx0.997"
+        ],
+        "after": [
+          "Calculating with the table's four-digit values gives $2\\times0.3413=0.6826$, $2\\times0.4772=0.9544$, $2\\times0.4987=0.9974$; more precise values are 0.6827, 0.9545, and 0.9973, respectively.",
+          "In a group whose scores are close to a normal distribution, a T-score of 60 or more (mean + σ or more) is about $0.5-p(1)=0.1587$, that is, about 16%. How to find T-scores is covered in the \"T-Scores and Coefficient of Variation\" topic."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relation to the binomial distribution",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the number of trials $n$ is large, the binomial distribution $B(n,\\ p)$ can be approximated by the normal distribution $N(np,\\ np(1-p))$, which has the same mean $np$ and variance $np(1-p)$. For example, $B(400,\\ 0.5)$ has mean 200 and standard deviation 10, and its shape is close to $N(200,\\ 10^2)$. This is covered in detail in the \"Normal Approximation to the Binomial Distribution\" topic."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For the heights $N(172,\\ 5^2)$ above, find $Z$ by standardizing 165 cm, and explain what it means.",
+        "steps": [
+          "$Z=\\frac{165-172}{5}=\\frac{-7}{5}=-1.4$.",
+          "It is negative, so the height is below the mean: 1.4 standard deviations below it."
+        ],
+        "answer": "$Z=-1.4$. The height is 1.4 standard deviations below the mean."
+      },
+      {
+        "prompt": "The weight $X$ (g) of a certain part follows $N(500,\\ 20^2)$. Find the proportion of parts weighing 470 g or less ($p(1.5)=0.4332$).",
+        "steps": [
+          "$Z=\\frac{470-500}{20}=-1.5$, so $P(X\\le470)=P(Z\\le-1.5)$.",
+          "By symmetry, $P(Z\\le-1.5)=P(Z\\ge1.5)$.",
+          "$0.5-p(1.5)=0.5-0.4332=0.0668$."
+        ],
+        "answer": "$0.0668$ (about 6.7%)"
+      },
+      {
+        "prompt": "For the same part, $N(500,\\ 20^2)$, find the probability that the weight is at least 480 g and at most 540 g ($p(1)=0.3413$, $p(2)=0.4772$).",
+        "steps": [
+          "Standardizing the endpoints gives $\\frac{480-500}{20}=-1$ and $\\frac{540-500}{20}=2$.",
+          "The probability we want is $P(-1\\le Z\\le2)$; the interval contains $Z=0$, so add the two areas.",
+          "$p(1)+p(2)=0.3413+0.4772=0.8185$."
+        ],
+        "answer": "$0.8185$ (about 82%)"
+      }
+    ],
+    "summary": [
+      "Probabilities for a continuous random variable are represented by areas under the graph of the probability density function; the total area is 1, and the probability of a single point is 0. The normal distribution $N(\\mu,\\ \\sigma^2)$ is a bell shape symmetric about $x=\\mu$; the larger $\\sigma$ is, the lower and wider it is.",
+      "Standardizing as $Z=\\frac{X-\\mu}{\\sigma}$ makes $Z$ follow $N(0,\\ 1)$; find probabilities by combining $p(u)=P(0\\le Z\\le u)$ from the normal distribution table, symmetry, and the area 0.5 on each side.",
+      "For every normal distribution, the probabilities of falling within the mean ± 1σ, 2σ, 3σ are about 68.3%, 95.4%, and 99.7%."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "distributions/normal-approx": {
+    "hook": {
+      "title": "You toss a coin 100 times and get 60 heads. Is it fair to call that \"unusual\"?",
+      "lead": [
+        "If a coin lands heads and tails with equal probability, 100 tosses should give about 50 heads. So when you get 60, is that \"something that just happens now and then,\" or something that should make you suspect \"the coin is off\"? You can't decide by gut feeling alone.",
+        "The number of heads follows a binomial distribution, but when there are many tosses, adding up the probabilities one by one is a lot of work. So we replace the binomial distribution with a normal distribution that has the same mean and standard deviation (the normal approximation), standardize, and look it up in the normal distribution table. We get the answer for 60 heads in the third step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "With more trials, the binomial distribution becomes bell-shaped",
+        "paragraphs": [
+          "If a trial with success probability $p$ is repeated independently $n$ times, the number of successes $X$ follows the binomial distribution $B(n,\\,p)$. Its mean is $np$ and its variance is $np(1-p)$.",
+          "While $n$ is small, or when $p$ is close to 0, the bar graph leans to one side and trails off in a tail. But as $n$ gets larger, it becomes a nearly symmetric bell shape with its peak at the mean $np$. Change $p$ and $n$ in this figure and watch how the shape changes."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:binom-poisson"
+        },
+        "quick": {
+          "q": "What is the mean $np$ of the binomial distribution $B(200,\\ 0.3)$?",
+          "choices": null,
+          "answer": "60",
+          "why": "$200\\times0.3=60$."
+        }
+      },
+      {
+        "heading": "Replace it with a normal distribution that has the same mean and standard deviation",
+        "paragraphs": [
+          "If the shape is a bell, we can compute with a normal distribution that has the same mean and variance instead. When $n$ is large, $B(n,\\,p)$ can be approximated by the normal distribution $N(np,\\ np(1-p))$. This is called the normal approximation to the binomial distribution.",
+          "For 100 coin tosses, $n=100$ and $p=\\frac{1}{2}$, so the mean is $100\\times\\frac{1}{2}=50$, the variance is $100\\times\\frac{1}{2}\\times\\frac{1}{2}=25$, and the standard deviation is $\\sqrt{25}=5$. The number of heads is described well by a normal distribution with mean 50 and standard deviation 5."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you toss a coin 400 times, what is the standard deviation of the number of heads?",
+          "choices": null,
+          "answer": "10",
+          "why": "The variance is $400\\times\\frac{1}{2}\\times\\frac{1}{2}=100$, so the standard deviation is $\\sqrt{100}=10$."
+        }
+      },
+      {
+        "heading": "Standardize to see \"how many standard deviations away\" a value is",
+        "paragraphs": [
+          "A value that follows the normal distribution $N(\\mu,\\,\\sigma^2)$ can be turned into a value that follows the standard normal distribution $N(0,\\,1)$ by standardizing: subtract the mean $\\mu$ and divide by the standard deviation $\\sigma$, $Z=\\frac{X-\\mu}{\\sigma}$. For the normal approximation to the binomial distribution, use $\\mu=np$ and $\\sigma=\\sqrt{np(1-p)}$.",
+          "The 60 heads from the opening give $Z=\\frac{60-50}{5}=2$, a value 2 standard deviations above the mean. For the standard normal distribution, the probability that $Z\\ge2$ is about 0.023 (how to read it is covered in the next step). Computed exactly with the binomial distribution, the probability of 60 or more heads is about 0.028. Either way, it is \"rare, but not impossible.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You toss a coin 100 times and get 45 heads. What is the standardized value $Z$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "$Z=\\frac{45-50}{5}=-1$. It is below the mean, so $Z$ is negative."
+        }
+      },
+      {
+        "heading": "Read probabilities from the normal distribution table",
+        "paragraphs": [
+          "The standard normal table lists the probability that $0\\le Z\\le u$. In this lesson we write that value as $p(u)$ ($u$ is the value on the horizontal axis, and $p(u)$ is the area up to that value). For example, $p(1)=0.3413$ and $p(2)=0.4772$. The distribution is symmetric about $Z=0$, and the probability of the right half is 0.5, so other ranges can also be found from this table.",
+          "For the upper tail, subtract from 0.5: $P(Z\\ge2)=0.5-0.4772=0.0228$. For both sides, double it: $P(-2\\le Z\\le2)=2\\times0.4772=0.9544$. The probability of getting at least 40 and at most 60 heads in 100 tosses is about 0.95, because after standardizing it becomes $-2\\le Z\\le2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using $p(0.5)=0.1915$, what is $P(Z\\le0.5)$?",
+          "choices": null,
+          "answer": "0.6915",
+          "why": "The part $Z\\le0$ is 0.5 and the part $0\\le Z\\le0.5$ is $0.1915$, so $0.5+0.1915=0.6915$."
+        }
+      },
+      {
+        "heading": "The approximation is good when np and n(1−p) are both large",
+        "paragraphs": [
+          "The normal approximation gets better as $n$ gets larger, but $n$ alone doesn't decide it. When $p$ is close to 0, the mean $np$ is small, and the distribution is cut off at 0 with a long tail to the right. As a rule of thumb, use it when $np$ and $n(1-p)$ are both at least 5 (at least 10 to be cautious).",
+          "If you draw 100 times from a lottery with a 0.01 chance of winning, the mean is $np=1$ win, and the probability of never winning alone is about 0.37, so the distribution is not bell-shaped. In this figure, choose \"winning ticket\" (probability of winning 0.1) and check that even when you increase the number of draws $n$ per batch to 5 and then 30, the distribution of the proportion of wins is still skewed to the right (even at $n=30$, $np=3$)."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/distributions:clt-sampler"
+        },
+        "quick": {
+          "q": "For which binomial distribution is the normal approximation likely to fit best?",
+          "choices": [
+            "$B(20,\\ 0.05)$",
+            "$B(400,\\ 0.5)$",
+            "$B(800,\\ 0.001)$"
+          ],
+          "answer": "$B(400,\\ 0.5)$",
+          "why": "The means $np$ are 1, 200, and 0.8, in that order. Only $B(400,\\ 0.5)$ has both $np$ and $n(1-p)$ large."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Mean, variance, and standard deviation of the binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the \"number of successes\" from earlier is a random variable that follows the binomial distribution $B(n,\\,p)$. We assume the trials are independent and that every trial has the same success probability $p$ ($0<p<1$). The probability that $X=k$, and the mean (expected value), variance, and standard deviation, are as follows."
+        ],
+        "formulas": [
+          "P(X=k)={}_n\\mathrm{C}_k\\,p^k(1-p)^{n-k}\\qquad(k=0,\\,1,\\,\\ldots,\\,n)",
+          "E(X)=np,\\qquad V(X)=np(1-p),\\qquad \\sigma(X)=\\sqrt{np(1-p)}"
+        ],
+        "after": [
+          "When $p$ is a fraction, it is easier to keep $1-p$ as a fraction too. For example, if $p=\\frac{1}{4}$ and $n=48$, the variance is $48\\times\\frac{1}{4}\\times\\frac{3}{4}=9$ and the standard deviation is 3.",
+          "Common mistake: When standardizing, you divide by the standard deviation $\\sqrt{np(1-p)}$, not the variance $np(1-p)$. For 100 coin tosses, divide by the standard deviation 5, not the variance 25."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Normal approximation to the binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"replacing it with a bell shape\" from earlier means the following. When $X$ follows $B(n,\\,p)$ and $n$ is large enough, $X$ approximately follows the normal distribution $N(np,\\ np(1-p))$. Therefore the following $Z$ approximately follows the standard normal distribution $N(0,\\,1)$."
+        ],
+        "formulas": [
+          "Z=\\frac{X-np}{\\sqrt{np(1-p)}}"
+        ],
+        "after": [
+          "Because it is an approximation, give probabilities you find with \"about.\" The larger $n$ is, the closer the distribution of $Z$ gets to $N(0,\\,1)$. As a rough guide, $|Z|\\ge2$ happens with probability $1-0.9544=0.0456$, that is, a little under 5% of the time, so if a standardized value lies outside ±2, you can call it \"quite unusual.\"",
+          "The proportion of successes $\\frac{X}{n}$ also approximately follows a normal distribution, $N\\left(p,\\ \\frac{p(1-p)}{n}\\right)$. For 100 coin tosses, the proportion of heads has mean 0.5 and standard deviation $\\sqrt{\\frac{0.5\\times0.5}{100}}=0.05$, and standardizing a proportion of 0.6 gives $\\frac{0.6-0.5}{0.05}=2$. This equals the standardized value for a count of 60, because we have only divided both the numerator and the denominator by $n$.",
+          "Derivation: Let $X_i$ be the random variable that is 1 if trial $i$ is a success and 0 if it is a failure; then $X=X_1+X_2+\\cdots+X_n$. The $X_i$ are mutually independent, and each has mean $p$ and variance $p(1-p)$. A sum of independent random variables with the same distribution approaches a normal distribution when there are many terms (the central limit theorem), so the distribution of $X$ approaches $N(np,\\ np(1-p))$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to read the standard normal table",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the table from earlier lists $p(u)=P(0\\le Z\\le u)$ for $u\\ge0$. The standard normal distribution is symmetric about $Z=0$ and its total probability is 1, so the probability of $Z\\ge0$ is 0.5. From this, probabilities for other ranges can also be written using $p(u)$."
+        ],
+        "formulas": [
+          "P(Z\\ge u)=0.5-p(u),\\qquad P(Z\\le -u)=0.5-p(u),\\qquad P(-u\\le Z\\le u)=2p(u)",
+          "\\begin{array}{c|cccccc} u & 0.5 & 1 & 1.5 & 1.96 & 2 & 2.58 \\\\ \\hline p(u) & 0.1915 & 0.3413 & 0.4332 & 0.4750 & 0.4772 & 0.4951 \\end{array}"
+        ],
+        "after": [
+          "In particular, $P(-1.96\\le Z\\le1.96)=2\\times0.4750=0.95$ is used again and again in later lessons on estimation and testing.",
+          "Some tables list $\\Phi(u)$, the probability that $Z\\le u$ (for example, in the \"AI & Data Science\" lessons on this site). For $u\\ge0$, $\\Phi(u)=0.5+p(u)$; for example, $\\Phi(1)=0.8413$.",
+          "The probability between two values on the same side is the difference of the table values. For example, $P(1\\le Z\\le2)=p(2)-p(1)=0.4772-0.3413=0.1359$. Remember: a range that contains 0 uses a sum, and a range that doesn't uses a difference.",
+          "Common mistake: Even when $Z$ is negative, look up the table at $u=|Z|$. By symmetry, $P(Z\\le-1)$ equals $P(Z\\ge1)$, which is $0.5-0.3413=0.1587$. Don't look for a negative $u$ in the table, and don't give 0.3413 as the answer as it is."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When it is OK to use the approximation",
+        "fold": null,
+        "paragraphs": [
+          "\"When $np$ and $n(1-p)$ are both large\" from earlier is not a theorem with a sharp cutoff but a rule of thumb based on experience. The common one is $np\\ge5$ and $n(1-p)\\ge5$; to be more cautious, use at least 10.",
+          "When $p$ is close to 0 or 1, $np$ or $n(1-p)$ is small even if $n$ is large, and the distribution leans to one side. In that case, compute with the binomial distribution itself (when $n$ is large and $p$ is small, you can also approximate with a Poisson distribution with mean $np$)."
+        ],
+        "after": [
+          "For example, $B(50,\\ 0.2)$ has $np=10$ and $n(1-p)=40$, so both meet the rule of thumb. On the other hand, $B(50,\\ 0.02)$ has $np=1$ and does not.",
+          "Common mistake: Even though $n$ is large for $B(800,\\ 0.001)$, $np=0.8$, so the normal approximation is not good. Don't judge by the size of $n$ alone."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Continuity correction",
+        "fold": "advanced",
+        "paragraphs": [
+          "The probability of \"60 or more heads\" from earlier was about 0.023 by the normal approximation and about 0.028 exactly. One reason for the gap is that we replaced $X$, which takes only separate (discrete) values, with a continuous normal distribution. If we think of the bar for an integer $k$ as having width from $k-0.5$ to $k+0.5$ and compute $X\\ge60$ as $X\\ge59.5$, the approximation improves."
+        ],
+        "formulas": [
+          "P(X\\ge60)\\approx P\\left(Z\\ge\\frac{59.5-50}{5}\\right)=P(Z\\ge1.9)=0.5-p(1.9)\\approx0.0287"
+        ],
+        "after": [
+          "This is called the continuity correction (half-integer correction), and it uses $p(1.9)=0.4713$. In the calculations in this topic, unless stated otherwise, we do not apply the correction and standardize the value of $X$ as it is."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A test has 300 questions, each with 4 choices and one correct answer, and you pick one choice at random every time. Find the mean and standard deviation to use when approximating the number of correct answers $X$ with a normal distribution, and find the standardized value $Z$ for 87 correct answers.",
+        "steps": [
+          "Each question is answered correctly with probability $\\frac{1}{4}$, and the choices are independent from question to question, so $X$ follows $B\\left(300,\\ \\frac{1}{4}\\right)$.",
+          "The mean is $300\\times\\frac{1}{4}=75$, the variance is $300\\times\\frac{1}{4}\\times\\frac{3}{4}=\\frac{225}{4}$, and the standard deviation is $\\sqrt{\\frac{225}{4}}=\\frac{15}{2}=7.5$.",
+          "$Z=\\frac{87-75}{7.5}=\\frac{12}{7.5}=1.6$."
+        ],
+        "answer": "The mean is 75 questions, the standard deviation is 7.5 questions, and $Z=1.6$."
+      },
+      {
+        "prompt": "You toss a coin 400 times. Use the normal approximation to find the probability of getting 215 or more heads. Use $p(1.5)=0.4332$.",
+        "steps": [
+          "The number of heads $X$ follows $B\\left(400,\\ \\frac{1}{2}\\right)$, with mean $400\\times\\frac{1}{2}=200$ and standard deviation $\\sqrt{400\\times\\frac{1}{2}\\times\\frac{1}{2}}=10$.",
+          "Standardizing $X=215$ gives $Z=\\frac{215-200}{10}=1.5$.",
+          "$P(X\\ge215)\\approx P(Z\\ge1.5)=0.5-p(1.5)=0.5-0.4332=0.0668$.",
+          "Computed exactly with the binomial distribution, it is about 0.073, so the normal approximation comes out a little low (a way to reduce the gap is covered in the last section of the precise layer)."
+        ],
+        "answer": "About 0.0668."
+      },
+      {
+        "prompt": "You plant 100 seeds, each of which sprouts independently with probability 0.8. Use the normal approximation to find the probability that the number of seeds that sprout is at least 76 and at most 84. Use $p(1)=0.3413$.",
+        "steps": [
+          "The number of sprouting seeds $X$ follows $B(100,\\ 0.8)$, with mean $100\\times0.8=80$, variance $100\\times0.8\\times0.2=16$, and standard deviation 4.",
+          "Standardizing 76 and 84 gives $\\frac{76-80}{4}=-1$ and $\\frac{84-80}{4}=1$.",
+          "$P(76\\le X\\le84)\\approx P(-1\\le Z\\le1)=2p(1)=2\\times0.3413=0.6826$.",
+          "Computed exactly with the binomial distribution, it is about 0.740, so the normal approximation comes out low. This is because only half of each of the end bars, 76 and 84, is counted; with the continuity correction, computing with $75.5\\le X\\le84.5$ gives about 0.739."
+        ],
+        "answer": "About 0.6826."
+      }
+    ],
+    "summary": [
+      "When $n$ is large, the binomial distribution $B(n,\\,p)$ can be approximated by the normal distribution $N(np,\\ np(1-p))$, with mean $np$ and variance $np(1-p)$ (the normal approximation to the binomial distribution).",
+      "To find a probability, standardize with $Z=\\frac{X-np}{\\sqrt{np(1-p)}}$, then read it using $p(u)=P(0\\le Z\\le u)$ from the standard normal table and symmetry. Divide by the standard deviation, not the variance.",
+      "The approximation is good when $np$ and $n(1-p)$ are both large (as a guide, at least 5); when $p$ is close to 0 or 1, it breaks down even if $n$ is large."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

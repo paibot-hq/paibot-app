@@ -40,12 +40,18 @@ export default [
     // AI and data science practice is not in the app catalog yet (src/tools/ai-ds/catalog.ts), so its top page is routed here too;
     // drop that line when it is registered in src/lib/app-catalog.ts.
     route('ai-ds', 'tools/ai-ds/route.tsx'),
+    route('ai-ds/test', 'tools/ai-ds/tests.tsx'),
+    route('ai-ds/test/:test', 'tools/ai-ds/test.tsx'),
     route('ai-ds/:unit/:item', 'tools/ai-ds/item.tsx'),
     route('ai-ds/:unit/:item/:set', 'tools/ai-ds/set.tsx'),
     // Computer science practice, the same (src/tools/cs/catalog.ts).
     route('cs', 'tools/cs/route.tsx'),
     route('cs/:unit/:item', 'tools/cs/item.tsx'),
     route('cs/:unit/:item/:set', 'tools/cs/set.tsx'),
+    // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
+    route('workshop', 'tools/workshop/home.tsx'),
+    route('workshop/:workshop', 'tools/workshop/route.tsx'),
+    route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
     route('favorites', 'routes/favorites.ts'),
     route('apps', 'routes/apps.tsx'),
     route('daily', 'routes/site-redirect.ts', { id: 'site-redirect/daily' }),

@@ -1,0 +1,856 @@
+{
+  "exp-log/exponent": {
+    "hook": {
+      "title": "Bacteria double every hour. How many times as many are there after 30 minutes?",
+      "lead": [
+        "There are bacteria whose number doubles every hour. After 1 hour there are $2$ times as many, after 2 hours $2\\times2=2^2$ times as many, and after 3 hours $2^3$ times as many. Then how many times as many are there after 30 minutes?",
+        "The answer is not $1.5$ times, halfway between $1$ times and $2$ times. Repeating the 30-minute growth twice makes 1 hour, so if the number grows by a factor of $k$ in 30 minutes, then $k\\times k=2$, that is, $k=\\sqrt{2}$ (about $1.41$) times. If we write this as $2^{\\frac{1}{2}}$, then \"after $\\frac{1}{2}$ hour, $2^{\\frac{1}{2}}$ times as many,\" so the time and the exponent match up exactly.",
+        "In this lesson, we extend exponents to $0$, to negative integers, and to fractions. The key is to define them so that the exponent rules we already know keep working as they are."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The exponent rules just count how many factors you multiply",
+        "paragraphs": [
+          "$a^m$ is $a$ multiplied $m$ times. $a^3\\times a^4$ is $a$ multiplied $3+4=7$ times, so it is $a^7$; $(a^3)^2$ is $a^3$ multiplied twice, so it is $a^{3\\times2}=a^6$.",
+          "In division, canceling reduces the number of factors. In $a^5\\div a^2$, 2 of the 5 factors in the numerator cancel, leaving $a^{5-2}=a^3$. For a power of a product, each factor gets the exponent, as in $(ab)^3=a^3b^3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(3^2)^4\\div3^5$?",
+          "choices": null,
+          "answer": "27",
+          "why": "$(3^2)^4=3^{2\\times4}=3^8$, and $3^8\\div3^5=3^{8-5}=3^3=27$."
+        }
+      },
+      {
+        "heading": "Define the zeroth power and negative exponents so the rules keep working",
+        "paragraphs": [
+          "Suppose we want to use the rule $a^5\\div a^2=a^{5-2}$ for $a^3\\div a^3$ too. The left side is $1$ and the right side is $a^{3-3}=a^0$, so we define $a^0=1$ ($a\\neq0$).",
+          "In the same way, $a^2\\div a^5$ simplifies to $\\frac{1}{a^3}$, while the rule gives $a^{2-5}=a^{-3}$. So we define $a^{-3}=\\frac{1}{a^3}$, and in general $a^{-n}=\\frac{1}{a^n}$. For example, $2^{-3}=\\frac{1}{8}$ and $10^{-2}=\\frac{1}{100}=0.01$.",
+          "With these definitions, the exponent rules hold as they are even when the exponent is $0$ or a negative integer. For the bacteria at the start, the number 1 hour earlier was $2^{-1}=\\frac{1}{2}$ times the current number, so the formula still works when time is negative."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $5^{-2}$?",
+          "choices": null,
+          "answer": "1/25",
+          "why": "$5^{-2}=\\frac{1}{5^2}=\\frac{1}{25}$. A negative exponent means a power of the reciprocal."
+        }
+      },
+      {
+        "heading": "A number whose nth power is a is an nth root of a",
+        "paragraphs": [
+          "A number whose $n$th power is $a$ is called an $n$th root of $a$. Since $4^3=64$, $4$ is a cube root of $64$; since $2^5=32$, $2$ is a fifth root of $32$.",
+          "When $a>0$, we write the positive $n$th root of $a$ as $\\sqrt[n]{a}$. $\\sqrt[3]{64}=4$, $\\sqrt[5]{32}=2$, $\\sqrt[4]{625}=5$. Since $5^4=625$ and also $(-5)^4=625$, $625$ has two fourth roots, $5$ and $-5$, but writing $\\sqrt[4]{625}$ refers only to the positive one, $5$.",
+          "If $n$ is odd, a negative number also has exactly one $n$th root; since $(-2)^3=-8$, $\\sqrt[3]{-8}=-2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\sqrt[4]{10000}$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$10^4=10000$ and $10$ is positive, so $\\sqrt[4]{10000}=10$."
+        }
+      },
+      {
+        "heading": "Fractional exponents are written with radicals",
+        "paragraphs": [
+          "Like $2^{\\frac{1}{2}}$ at the start, we also define exponents that are fractions. We want $(a^{\\frac{1}{3}})^3=a^{\\frac{1}{3}\\times3}=a$, so we define $a^{\\frac{1}{3}}$ as the positive number whose cube is $a$, that is, $\\sqrt[3]{a}$ ($a>0$).",
+          "In general, when $a>0$, $a^{\\frac{m}{n}}=\\sqrt[n]{a^m}=\\left(\\sqrt[n]{a}\\right)^m$. For $32^{\\frac{3}{5}}$, first take the fifth root, $\\sqrt[5]{32}=2$, then cube it: $2^3=8$. Taking the root first lets you compute while the numbers stay small.",
+          "Even with the same $64$, $64^{\\frac{1}{2}}=8$, $64^{\\frac{1}{3}}=4$, $64^{\\frac{1}{6}}=2$: the larger the denominator, the smaller the number (because $64$ is greater than $1$). The denominator tells \"which root,\" and the numerator tells \"which power.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $64^{\\frac{2}{3}}$?",
+          "choices": null,
+          "answer": "16",
+          "why": "$64^{\\frac{2}{3}}=\\left(\\sqrt[3]{64}\\right)^2=4^2=16$."
+        }
+      },
+      {
+        "heading": "Make the bases match, and it becomes adding and subtracting exponents",
+        "paragraphs": [
+          "Even when powers with different bases are mixed, you can use the exponent rules once you rewrite them as powers of the same number. Since $4=2^2$ and $32=2^5$, $4^{\\frac{3}{2}}\\times32^{-\\frac{1}{5}}=2^{2\\times\\frac{3}{2}}\\times2^{5\\times\\left(-\\frac{1}{5}\\right)}=2^3\\times2^{-1}=2^{3-1}=4$.",
+          "Fractions and radicals can also be written with exponents, as in $\\frac{1}{4}=2^{-2}$, $\\sqrt{2}=2^{\\frac{1}{2}}$, $\\sqrt[3]{2}=2^{\\frac{1}{3}}$. The basic procedure is to rewrite everything as exponents of the same base and then compute only the exponents. For the base, choose the smallest number that lets you write every number in the expression as a power of it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $243^{\\frac{2}{5}}\\times3^{-5}$ is written in the form $3^{\\square}$, what number goes in □?",
+          "choices": null,
+          "answer": "-3",
+          "why": "Since $243=3^5$, $243^{\\frac{2}{5}}=3^{5\\times\\frac{2}{5}}=3^2$, so $3^2\\times3^{-5}=3^{2-5}=3^{-3}$."
+        }
+      },
+      {
+        "heading": "To compare sizes, match the bases or raise both to the same power",
+        "paragraphs": [
+          "For $2^{0.5}$ and $2^{0.6}$, the base $2$ is greater than $1$, so $2^{0.6}$, with the larger exponent, is larger. This goes the same way as the fact that the more times you multiply by $2$, the bigger it gets. On the other hand, if the base is $\\frac{1}{2}$, multiplying makes it smaller, so the direction reverses: $\\left(\\frac{1}{2}\\right)^{0.5}>\\left(\\frac{1}{2}\\right)^{0.6}$.",
+          "When you can't match the bases, raise both to the same power and compare. $\\sqrt{3}=3^{\\frac{1}{2}}$ and $\\sqrt[3]{5}=5^{\\frac{1}{3}}$ are both positive, so it is enough to compare their sixth powers, $3^3=27$ and $5^2=25$, and $\\sqrt{3}>\\sqrt[3]{5}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is larger, $\\sqrt[3]{3}$ or $\\sqrt{2}$?",
+          "choices": [
+            "$\\sqrt[3]{3}$",
+            "$\\sqrt{2}$",
+            "They are equal"
+          ],
+          "answer": "$\\sqrt[3]{3}$",
+          "why": "Both are positive, so compare their sixth powers. $\\left(\\sqrt[3]{3}\\right)^6=3^2=9$ and $\\left(\\sqrt{2}\\right)^6=2^3=8$, so $\\sqrt[3]{3}$ is larger."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Integer exponents and the exponent rules",
+        "fold": null,
+        "paragraphs": [
+          "The definitions of the zeroth power and negative exponents from earlier are precisely as follows. Let $a\\neq0$ and let $n$ be a positive integer. $a=0$ is excluded because $0^{-1}=\\frac{1}{0}$ has no meaning."
+        ],
+        "formulas": [
+          "a^0=1,\\qquad a^{-n}=\\frac{1}{a^n}",
+          "a^ma^n=a^{m+n},\\qquad (a^m)^n=a^{mn},\\qquad (ab)^n=a^nb^n,\\qquad a^m\\div a^n=a^{m-n}"
+        ],
+        "after": [
+          "The exponent rules in the lower row hold when $a\\neq0$, $b\\neq0$, and $m,\\ n$ are integers (including $0$ and negative numbers).",
+          "Common mistake: $2^3\\times2^4$ is not $2^{12}$ by multiplying the exponents; you add them to get $2^7$. You multiply exponents for $(2^3)^4=2^{12}$.",
+          "Common mistake: $2^{-3}$ is not a negative number. $2^{-3}=\\frac{1}{8}$, which is positive. Don't confuse it with $-2^3=-8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Radicals and their properties",
+        "fold": null,
+        "paragraphs": [
+          "The $n$th root from earlier is, precisely, a real solution of the equation $x^n=a$, where $n$ is a positive integer. If $n$ is even, there are two, one positive and one negative ($\\pm\\sqrt[n]{a}$), when $a>0$, and there is no real solution when $a<0$. If $n$ is odd, there is exactly one whether $a$ is positive or negative, and we write it as $\\sqrt[n]{a}$. When $a=0$, whether $n$ is even or odd, the only $n$th root is $0$, and $\\sqrt[n]{0}=0$."
+        ],
+        "formulas": [
+          "\\sqrt[n]{a}\\sqrt[n]{b}=\\sqrt[n]{ab},\\qquad \\frac{\\sqrt[n]{a}}{\\sqrt[n]{b}}=\\sqrt[n]{\\frac{a}{b}}",
+          "\\left(\\sqrt[n]{a}\\right)^m=\\sqrt[n]{a^m},\\qquad \\sqrt[m]{\\sqrt[n]{a}}=\\sqrt[mn]{a}"
+        ],
+        "after": [
+          "These are properties for $a>0$, $b>0$, and positive integers $m,\\ n$. For example, $\\sqrt[3]{4}\\times\\sqrt[3]{16}=\\sqrt[3]{64}=4$ and $\\sqrt{\\sqrt[3]{729}}=\\sqrt[6]{729}=3$.",
+          "Using these, you can simplify what is inside a radical. $\\sqrt[3]{54}=\\sqrt[3]{27\\times2}=3\\sqrt[3]{2}$ and $\\frac{\\sqrt[4]{48}}{\\sqrt[4]{3}}=\\sqrt[4]{16}=2$.",
+          "Common mistake: \"the fourth roots of $625$\" and \"$\\sqrt[4]{625}$\" are different. The former are the two numbers $\\pm5$; the latter is the single positive number $5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rational exponents",
+        "fold": null,
+        "paragraphs": [
+          "The fractional exponents from earlier are defined precisely as follows. Let $a>0$, let $m$ be an integer, and let $n$ be a positive integer."
+        ],
+        "formulas": [
+          "a^{\\frac{m}{n}}=\\sqrt[n]{a^m}=\\left(\\sqrt[n]{a}\\right)^m,\\qquad a^{-\\frac{m}{n}}=\\frac{1}{a^{\\frac{m}{n}}}",
+          "a^ra^s=a^{r+s},\\qquad (a^r)^s=a^{rs},\\qquad (ab)^r=a^rb^r"
+        ],
+        "after": [
+          "With this definition, the exponent rules hold as they are when $a>0$, $b>0$, and $r,\\ s$ are rational numbers. For example, $1000^{-\\frac{2}{3}}=\\frac{1}{\\left(\\sqrt[3]{1000}\\right)^2}=\\frac{1}{100}$.",
+          "Expressions that mix radicals also become easier to compute when rewritten with exponents. When $a>0$, $\\sqrt[3]{a^2}\\times\\sqrt{a}\\div\\sqrt[6]{a}=a^{\\frac{2}{3}+\\frac{1}{2}-\\frac{1}{6}}=a^1=a$.",
+          "Common mistake: $27^{\\frac{2}{3}}$ is not $27\\times\\frac{2}{3}=18$. It is $\\left(\\sqrt[3]{27}\\right)^2=3^2=9$. An exponent tells \"which power,\" not a number to multiply by."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the base is restricted to positive numbers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we defined rational exponents only for $a>0$ because with a negative base the value would no longer be uniquely determined. Suppose we defined $(-8)^{\\frac{1}{3}}$ as $\\sqrt[3]{-8}=-2$. But since $\\frac{1}{3}=\\frac{2}{6}$, the same number could also be computed as $(-8)^{\\frac{2}{6}}=\\sqrt[6]{(-8)^2}=\\sqrt[6]{64}=2$."
+        ],
+        "after": [
+          "It would be a problem if the value changed just because we wrote the exponent differently, so fractional exponents are used only when the base is positive. The radical notation $\\sqrt[3]{-8}=-2$ can be used, but we do not write it as $(-8)^{\\frac{1}{3}}$.",
+          "With integer exponents, a negative base is fine. Integer powers can be computed as before, as in $(-2)^3=-8$ and $(-2)^{-2}=\\frac{1}{4}$.",
+          "Common mistake: Positive exponents of $0$ can be considered, as in $0^{\\frac{1}{2}}=0$, but $0^0$ and negative exponents of $0$ are not defined. In the computations in this unit, the base is a positive number."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Real exponents and comparing sizes",
+        "fold": null,
+        "paragraphs": [
+          "Up to now the exponents have been rational numbers, but an irrational exponent such as $\\sqrt{2}=1.4142\\cdots$ can also be defined as the value that $2^{1.4},\\ 2^{1.41},\\ 2^{1.414},\\ \\cdots$ approach. In this way, if $a>0$, $a^x$ is defined for every real number $x$, and the exponent rules still hold as they are."
+        ],
+        "formulas": [
+          "\\text{when}\\ a>1,\\quad p<q\\iff a^p<a^q",
+          "\\text{when}\\ 0<a<1,\\quad p<q\\iff a^p>a^q"
+        ],
+        "after": [
+          "As in this figure, when the base is greater than $1$, $a^x$ increases as $x$ increases, and when the base is between $0$ and $1$, it decreases. $2^{0.5}<2^{0.6}$, but $\\left(\\frac{1}{2}\\right)^{0.5}>\\left(\\frac{1}{2}\\right)^{0.6}$.",
+          "To compare sizes, match the bases here too. $\\sqrt{2}=2^{\\frac{1}{2}}$ and $\\sqrt[3]{4}=2^{\\frac{2}{3}}$, and from the base $2>1$ and $\\frac{1}{2}<\\frac{2}{3}$, we get $\\sqrt{2}<\\sqrt[3]{4}$.",
+          "Common mistake: The larger exponent gives the larger value only when the base is greater than $1$. When the base satisfies $0<a<1$, the order is reversed."
+        ],
+        "figures": [
+          {
+            "caption": "The solid curve is $y=2^x$ and the dotted curve is $y=\\left(\\frac{1}{2}\\right)^x$. Both pass through the point $(0,\\,1)$, and $y$ is always positive. $y=2^x$ increases, and $y=\\left(\\frac{1}{2}\\right)^x$ decreases.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -0.5,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2^x"
+                },
+                {
+                  "y": "(1/2)^x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 2,
+                  "label": "(1, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0.5,
+                  "label": "(1, 1/2)",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Change in quantities described by exponents",
+        "fold": null,
+        "paragraphs": [
+          "Like the bacteria from earlier, a quantity that changes by a fixed factor over each fixed length of time can be described with exponents. A quantity that is multiplied by $k$ ($k>0$) every time $T$ is multiplied by $k^{\\frac{t}{T}}$ after time $t$. Even when $t$ is not an integer multiple of $T$, this formula works as it is if we use rational or real exponents."
+        ],
+        "after": [
+          "For example, a substance that halves every 30 years is multiplied by $\\left(\\frac{1}{2}\\right)^{\\frac{t}{30}}$ after $t$ years. After 90 years it is $\\left(\\frac{1}{2}\\right)^3=\\frac{1}{8}$ times the original, and after 15 years it is $\\left(\\frac{1}{2}\\right)^{\\frac{1}{2}}=\\frac{1}{\\sqrt{2}}$ (about $0.71$) times.",
+          "Common mistake: 15 years is half of 30 years, but the amount remaining is not $\\frac{1}{4}$, half of $\\frac{1}{2}$. Repeating the 15-year change twice gives $\\frac{1}{2}$ times, so in 15 years it is $\\frac{1}{\\sqrt{2}}$ times."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equations and inequalities involving exponents",
+        "fold": null,
+        "paragraphs": [
+          "The comparison property from earlier can also be used for equations and inequalities involving exponents. When $a>0$ and $a\\neq1$, $a^p=a^q\\iff p=q$, so if you rewrite both sides as powers of the same base, it becomes an equation between the exponents."
+        ],
+        "formulas": [
+          "a>1:\\ a^p<a^q\\iff p<q,\\qquad 0<a<1:\\ a^p<a^q\\iff p>q"
+        ],
+        "after": [
+          "For example, for $4^x=2^{x+3}$, since $4^x=2^{2x}$, we get $2x=x+3$, so $x=3$. For $\\left(\\frac{1}{3}\\right)^x>9$, we have $3^{-x}>3^2$ with base $3>1$, so $-x>2$, that is, $x<-2$.",
+          "Common mistake: Concluding $x<3$ from $\\left(\\frac{1}{2}\\right)^x<\\frac{1}{8}=\\left(\\frac{1}{2}\\right)^3$ is wrong. The base is less than $1$, so the direction reverses, and $x>3$. You can check this with $x=4$: $\\frac{1}{16}<\\frac{1}{8}$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $49^{\\frac{3}{2}}\\div343^{\\frac{2}{3}}$.",
+        "steps": [
+          "Match the bases to $7$: $49=7^2$, $343=7^3$.",
+          "$49^{\\frac{3}{2}}=7^{2\\times\\frac{3}{2}}=7^3$ and $343^{\\frac{2}{3}}=7^{3\\times\\frac{2}{3}}=7^2$.",
+          "$7^3\\div7^2=7^{3-2}=7$."
+        ],
+        "answer": "$7$"
+      },
+      {
+        "prompt": "Compute $\\sqrt{2}\\times\\sqrt[4]{8}\\div\\sqrt[4]{2}$.",
+        "steps": [
+          "Write the radicals as exponents: $\\sqrt{2}=2^{\\frac{1}{2}}$, $\\sqrt[4]{8}=(2^3)^{\\frac{1}{4}}=2^{\\frac{3}{4}}$, $\\sqrt[4]{2}=2^{\\frac{1}{4}}$.",
+          "Computing the exponents gives $\\frac{1}{2}+\\frac{3}{4}-\\frac{1}{4}=1$.",
+          "So the result is $2^1=2$."
+        ],
+        "answer": "$2$"
+      },
+      {
+        "prompt": "For $a>0$, $b>0$, simplify $\\left(a^{\\frac{1}{2}}b^{-1}\\right)^4\\times a^{-1}b^3$.",
+        "steps": [
+          "$\\left(a^{\\frac{1}{2}}b^{-1}\\right)^4=a^{\\frac{1}{2}\\times4}b^{-1\\times4}=a^2b^{-4}$.",
+          "$a^2b^{-4}\\times a^{-1}b^3=a^{2-1}b^{-4+3}=ab^{-1}$.",
+          "Since $b^{-1}=\\frac{1}{b}$, the result is $\\frac{a}{b}$. Substituting $a=2,\\ b=3$, the original expression is $\\left(\\frac{\\sqrt{2}}{3}\\right)^4\\times\\frac{27}{2}=\\frac{4}{81}\\times\\frac{27}{2}=\\frac{2}{3}$, which agrees with $\\frac{a}{b}=\\frac{2}{3}$."
+        ],
+        "answer": "$\\frac{a}{b}$ (for example, $\\frac{2}{3}$ when $a=2,\\ b=3$)"
+      }
+    ],
+    "summary": [
+      "When $a\\neq0$, defining $a^0=1$ and $a^{-n}=\\frac{1}{a^n}$ makes the exponent rules $a^ma^n=a^{m+n}$, $(a^m)^n=a^{mn}$, $(ab)^n=a^nb^n$ hold for integer exponents as well.",
+      "When $a>0$, $a^{\\frac{m}{n}}=\\sqrt[n]{a^m}=\\left(\\sqrt[n]{a}\\right)^m$, where $\\sqrt[n]{a}$ is the positive number whose $n$th power is $a$. Fractional and real exponents are used only when the base is positive.",
+      "To compute, match the bases and compute only the exponents; to compare sizes, remember that the direction reverses depending on whether the base is greater or less than $1$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "exp-log/log": {
+    "hook": {
+      "title": "To what power must you raise 2 to get 1000?",
+      "lead": [
+        "Something that keeps doubling, 2 times, 4 times, 8 times, and so on: at which doubling does it pass 1000 times? Since $2^9=512$ and $2^{10}=1024$, it is between the 9th and 10th, and the $x$ with $2^x=1000$ is a number just a little smaller than $10$.",
+        "This $x$ can't be written neatly as a fraction or with a radical. So we give a name to the number itself, \"the power you raise $2$ to in order to get $1000$,\" and write it $\\log_21000$. Its value is about $9.97$, and from $2^9<1000<2^{10}$ you can tell without calculating that it lies between $9$ and $10$.",
+        "Logarithms are a tool that turns multiplication into addition. In this lesson, we look in turn at what logarithms mean, the conditions for using them, the rules for computing with them, and change of base."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "log is the number that tells \"which power\"",
+        "paragraphs": [
+          "When $a^p=M$, the exponent $p$ is called \"the logarithm of $M$ to the base $a$,\" and we write $p=\\log_aM$. $M$ is called the argument. Since $2^3=8$, $\\log_28=3$; since $10^2=100$, $\\log_{10}100=2$.",
+          "It's the same when the exponent is negative or a fraction. Since $3^{-2}=\\frac{1}{9}$, $\\log_3\\frac{1}{9}=-2$; since $5^{\\frac{1}{2}}=\\sqrt{5}$, $\\log_5\\sqrt{5}=\\frac{1}{2}$. To find the value of a logarithm, rewrite the argument as a power of the base.",
+          "Lining up $\\log_21=0$, $\\log_22=1$, $\\log_24=2$, $\\log_28=3$, you can see that each time the argument doubles, the logarithm goes up by $1$. A logarithm recounts something that grows by multiplication on a scale that goes up by addition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_4\\frac{1}{16}$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "$\\frac{1}{16}=\\frac{1}{4^2}=4^{-2}$, so $\\log_4\\frac{1}{16}=-2$."
+        }
+      },
+      {
+        "heading": "The base and the argument have conditions",
+        "paragraphs": [
+          "The base $a$ must satisfy $a>0$ and $a\\neq1$. Any power of $1$ is $1$, so there is no $p$ with $1^p=5$, and there are infinitely many $p$ with $1^p=1$, so the value isn't determined. With a negative base we can't use fractional exponents, so the base is restricted to positive numbers.",
+          "If $a>0$, $a^p$ is always positive, so the argument $M$ must also satisfy $M>0$. $\\log_20$ and $\\log_2(-4)$ are undefined. This $M>0$ is called the argument condition.",
+          "From $a^0=1$ and $a^1=a$, for any base, $\\log_a1=0$ and $\\log_aa=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following has a defined value?",
+          "choices": [
+            "$\\log_{-2}4$",
+            "$\\log_31$",
+            "$\\log_20$"
+          ],
+          "answer": "$\\log_31$",
+          "why": "$\\log_31$ is $0$, since $3^0=1$. $\\log_{-2}4$ has a negative base and $\\log_20$ has argument $0$, so neither is defined."
+        }
+      },
+      {
+        "heading": "Multiplication becomes addition, and division becomes subtraction",
+        "paragraphs": [
+          "Consider $\\log_2(8\\times4)$. Since $8=2^3$ and $4=2^2$, $8\\times4=2^{3+2}$, so $\\log_2(8\\times4)=3+2=\\log_28+\\log_24$. Multiplying arguments turns into adding logarithms because this is the exponent rule $a^pa^q=a^{p+q}$ restated in terms of logarithms.",
+          "In the same way, dividing arguments becomes subtracting logarithms, and raising the argument to the $k$th power becomes multiplying the logarithm by $k$. Often, combining them makes the argument a simple number, as in $\\log_26+\\log_2\\frac{4}{3}=\\log_2\\left(6\\times\\frac{4}{3}\\right)=\\log_28=3$.",
+          "Used in reverse, it also lets you split a single logarithm. $\\log_354=\\log_3(27\\times2)=\\log_327+\\log_32=3+\\log_32$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_64+\\log_69$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\log_64+\\log_69=\\log_6(4\\times9)=\\log_636$, and since $36=6^2$, it is $2$."
+        }
+      },
+      {
+        "heading": "Move coefficients back into the exponent of the argument",
+        "paragraphs": [
+          "Using $k\\log_aM=\\log_aM^k$ in reverse, you can move a coefficient in front back into the exponent of the argument. $2\\log_53=\\log_59$ and $\\frac{1}{2}\\log_5M=\\log_5\\sqrt{M}$.",
+          "For $\\log_520+2\\log_5\\frac{5}{2}$, write $2\\log_5\\frac{5}{2}=\\log_5\\frac{25}{4}$, and you get $\\log_5\\left(20\\times\\frac{25}{4}\\right)=\\log_5125=3$. First move the coefficients back into the exponents, then combine into a single logarithm."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_240-2\\log_2\\sqrt{5}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$2\\log_2\\sqrt{5}=\\log_2(\\sqrt{5})^2=\\log_25$, so $\\log_240-\\log_25=\\log_2\\frac{40}{5}=\\log_28=3$."
+        }
+      },
+      {
+        "heading": "When the bases differ, make them the same",
+        "paragraphs": [
+          "$\\log_927$ is the $p$ with $9^p=27$. Since $9=3^2$ and $27=3^3$, $3^{2p}=3^3$, so $p=\\frac{3}{2}$. This is the same calculation as $\\frac{\\log_327}{\\log_39}=\\frac{3}{2}$.",
+          "In general, you can rewrite $\\log_ab=\\frac{\\log_cb}{\\log_ca}$ as a ratio of logarithms to any base $c$ you like. This is called the change-of-base formula. For an expression that mixes logarithms with different bases, use this formula to make the bases the same, then compute.",
+          "Changing to base $10$ lets you use values of common logarithms. The $\\log_21000$ from the start is $\\frac{\\log_{10}1000}{\\log_{10}2}=\\frac{3}{0.3010}$, which is about $9.97$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_832$?",
+          "choices": null,
+          "answer": "5/3",
+          "why": "Changing to base $2$, $\\log_832=\\frac{\\log_232}{\\log_28}=\\frac{5}{3}$."
+        }
+      },
+      {
+        "heading": "When the base is less than 1, the order reverses",
+        "paragraphs": [
+          "When the base is $2$, the larger the argument, the larger the logarithm: $\\log_23<\\log_25$. If you think about what power of $2$ gives $3$ or $5$, a larger number needs a larger exponent.",
+          "When the base is $\\frac{1}{2}$, the direction reverses. Since $\\left(\\frac{1}{2}\\right)^{-2}=4$ and $\\left(\\frac{1}{2}\\right)^{-3}=8$, $\\log_{\\frac{1}{2}}4=-2$ and $\\log_{\\frac{1}{2}}8=-3$, so the larger argument has the smaller logarithm. When solving inequalities, too, reverse the direction if the base is less than $1$.",
+          "You can also estimate the value of a logarithm. From $4<5<8$, $\\log_24<\\log_25<\\log_28$, that is, $2<\\log_25<3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is larger, $\\log_{0.5}3$ or $\\log_{0.5}5$?",
+          "choices": [
+            "$\\log_{0.5}5$",
+            "They are equal",
+            "$\\log_{0.5}3$"
+          ],
+          "answer": "$\\log_{0.5}3$",
+          "why": "The base $0.5$ is less than $1$, so the smaller argument has the larger logarithm. Since $3<5$, $\\log_{0.5}3>\\log_{0.5}5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the logarithm",
+        "fold": null,
+        "paragraphs": [
+          "The \"which power\" from earlier is, precisely, the following equivalent restatement. When $a>0$, $a\\neq1$, $M>0$, there is exactly one real number $p$ with $a^p=M$, and we write it as $\\log_aM$."
+        ],
+        "formulas": [
+          "a^p=M\\iff p=\\log_aM\\qquad(a>0,\\ a\\neq1,\\ M>0)",
+          "\\log_a1=0,\\qquad \\log_aa=1,\\qquad a^{\\log_aM}=M,\\qquad \\log_aa^p=p"
+        ],
+        "after": [
+          "$a$ is called the base and $M$ the argument. $a>0$, $a\\neq1$ is the condition on the base, and $M>0$ is the argument condition. When working with expressions containing logarithms, first check these two conditions.",
+          "For example, $\\log_232=5$ restates $2^5=32$, and $2^{\\log_25}=5$ is the definition itself: \"raising $2$ to the power $\\log_25$ gives $5$.\"",
+          "Some books and settings omit the base and write $\\log x$, but which base is meant is fixed by the field (in this site's calculus lessons, it is the natural logarithm with base $e$, also written $\\ln x$). In this lesson, we always write the base.",
+          "Common mistake: The value of $\\log_a M$ (the logarithm) can be a negative number. What must be positive is the argument $M$; the logarithm itself may be $0$ or negative, as in $\\log_2\\frac{1}{8}=-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of logarithms",
+        "fold": null,
+        "paragraphs": [
+          "The rules for addition, subtraction, and coefficients from earlier are precisely as follows. Let $a>0$, $a\\neq1$, $M>0$, $N>0$, and let $k$ be a real number."
+        ],
+        "formulas": [
+          "\\log_aMN=\\log_aM+\\log_aN",
+          "\\log_a\\frac{M}{N}=\\log_aM-\\log_aN,\\qquad \\log_aM^k=k\\log_aM"
+        ],
+        "after": [
+          "Derivation: Let $\\log_aM=p$ and $\\log_aN=q$; then $M=a^p$ and $N=a^q$. Since $MN=a^{p+q}$, $\\log_aMN=p+q$; since $\\frac{M}{N}=a^{p-q}$, $\\log_a\\frac{M}{N}=p-q$; since $M^k=a^{kp}$, $\\log_aM^k=kp$.",
+          "From the third property, you can compute the logarithm of a power by bringing the exponent to the front, as in $\\log_28^5=5\\log_28=15$.",
+          "Common mistake: $\\log_25+\\log_23$ is not $\\log_28$; you multiply the arguments to get $\\log_215$. It is the logarithms that are added; the arguments are multiplied.",
+          "Common mistake: You cannot split $\\log_a(M+N)$ into $\\log_aM+\\log_aN$. $\\log_2(4+4)=\\log_28=3$, but $\\log_24+\\log_24=4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The change-of-base formula",
+        "fold": null,
+        "paragraphs": [
+          "The way of making bases the same from earlier is, precisely, the following formula. Let $a,\\ b,\\ c$ be positive numbers with $a\\neq1$ and $c\\neq1$."
+        ],
+        "formulas": [
+          "\\log_ab=\\frac{\\log_cb}{\\log_ca}",
+          "\\log_ab=\\frac{1}{\\log_ba}\\ (b\\neq1),\\qquad \\log_ab\\cdot\\log_bc=\\log_ac\\ (b\\neq1)"
+        ],
+        "after": [
+          "Derivation: Let $\\log_ab=p$; then $a^p=b$. Taking the logarithm to the base $c$ of both sides gives $p\\log_ca=\\log_cb$, and since $a\\neq1$ gives $\\log_ca\\neq0$, $p=\\frac{\\log_cb}{\\log_ca}$.",
+          "The expression on the right of the second line is a product of logarithms that link up like a chain, each base matching the previous argument. For example, $\\log_37\\cdot\\log_79=\\log_39=2$.",
+          "For example, $\\log_48=\\frac{\\log_28}{\\log_24}=\\frac{3}{2}$. You can check it with $4^{\\frac{3}{2}}=\\left(\\sqrt{4}\\right)^3=8$.",
+          "Common mistake: You cannot rewrite $\\frac{\\log_cb}{\\log_ca}$ as $\\log_c\\frac{b}{a}$ or $\\log_c(b-a)$. A ratio of logarithms does not become a difference of logarithms."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Comparing logarithms",
+        "fold": null,
+        "paragraphs": [
+          "Up to now we have been computing values, but when comparing sizes, pay attention to the size of the base. When $M>0$, $N>0$, the following hold."
+        ],
+        "formulas": [
+          "\\text{when}\\ a>1,\\quad M<N\\iff \\log_aM<\\log_aN",
+          "\\text{when}\\ 0<a<1,\\quad M<N\\iff \\log_aM>\\log_aN"
+        ],
+        "after": [
+          "As in this figure, when the base is greater than $1$, $y=\\log_ax$ is an increasing function, and when the base is between $0$ and $1$, it is a decreasing function. Both pass through the point $(1,\\,0)$, and the graphs exist only for $x>0$.",
+          "$y=\\log_ax$ is the function obtained by swapping $x$ and $y$ in $y=a^x$, and the two graphs are symmetric about the line $y=x$. Since $y=a^x$ is always positive and passes through the point $(0,\\,1)$, $y=\\log_ax$ is defined only for $x>0$ and passes through the point $(1,\\,0)$.",
+          "The same goes for solving inequalities. For $\\log_2x<3$, the base $2>1$, so $0<x<2^3=8$ ($x>0$ is the argument condition).",
+          "Common mistake: For $\\log_{\\frac{1}{3}}x>2$, the base is less than $1$, so the direction reverses and $x<\\left(\\frac{1}{3}\\right)^2=\\frac{1}{9}$. Combined with the argument condition $x>0$, the answer is $0<x<\\frac{1}{9}$."
+        ],
+        "figures": [
+          {
+            "caption": "The solid curve is $y=\\log_2x$ with base $2$, and the dotted curve is $y=\\log_{\\frac{1}{2}}x$ with base $\\frac{1}{2}$. Both pass through $(1,\\,0)$, and at $x=4$ they equal $2$ and $-2$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  8.5
+                ],
+                "y": [
+                  -3.5,
+                  3.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "log(x, 2)",
+                  "label": "base 2",
+                  "labelAt": 7.2
+                },
+                {
+                  "y": "log(x, 1/2)",
+                  "dashed": true,
+                  "label": "base 1/2",
+                  "labelAt": 7.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 2,
+                  "label": "(4, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": -2,
+                  "label": "(4, −2)",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating the value of a logarithm",
+        "fold": null,
+        "paragraphs": [
+          "As with $2<\\log_25<3$ earlier, if you trap the argument between powers of the base, you know the range of the logarithm's value. When $a>1$, if $a^n\\le M<a^{n+1}$, then $n\\le\\log_aM<n+1$."
+        ],
+        "after": [
+          "For example, from $3^4=81<100<243=3^5$, $4<\\log_3100<5$. For the $\\log_21000$ from the start, too, $2^9=512$ and $2^{10}=1024$ tell you that $9<\\log_21000<10$.",
+          "A more precise value can be found by changing to base $10$ and using values of common logarithms. We cover this in the next lesson, on common logarithms."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equations involving logarithms",
+        "fold": null,
+        "paragraphs": [
+          "When using the rules from earlier on equations, write out the argument conditions before transforming, and at the end check whether the solutions satisfy those conditions. This is because multiplying arguments together during the transformation can produce, as solutions, values for which the original expression is not defined."
+        ],
+        "after": [
+          "For example, $\\log_3x+\\log_3(x+2)=1$ becomes, under the argument condition $x>0$, $x(x+2)=3$, so $(x+3)(x-1)=0$. $x=-3$ does not satisfy $x>0$, so it is excluded, and the solution is $x=1$.",
+          "As in $\\log_ax=\\log_ab\\iff x=b$ ($x>0$, $b>0$), if you make each side a single logarithm with the same base, it becomes an equation comparing the arguments.",
+          "The same goes for inequalities. For $\\log_2(x-1)<3$, combine the argument condition $x-1>0$ with $x-1<2^3=8$ (from the base $2>1$) to get $1<x<9$. If you forget the argument condition, you'll write $x<9$ and include values like $x=0$ where the logarithm is undefined."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solving logarithmic equations by substitution",
+        "fold": null,
+        "paragraphs": [
+          "The equations from earlier compared arguments, but an equation in which the same logarithm appears repeatedly becomes an ordinary quadratic equation if you replace that logarithm with a single letter."
+        ],
+        "after": [
+          "For example, for $(\\log_2x)^2-\\log_2x-2=0$, under the argument condition $x>0$, let $t=\\log_2x$; then $t^2-t-2=0$, so $(t-2)(t+1)=0$. $t=2$ gives $x=4$ and $t=-1$ gives $x=\\frac{1}{2}$, and both satisfy $x>0$.",
+          "$t=\\log_2x$ takes every real value, so there is no restriction on the range of $t$. Don't forget to go back to $x$ at the end."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the value of $\\log_3\\sqrt{27}+\\log_3\\frac{1}{9}$.",
+        "steps": [
+          "Since $\\sqrt{27}=(3^3)^{\\frac{1}{2}}=3^{\\frac{3}{2}}$, $\\log_3\\sqrt{27}=\\frac{3}{2}$.",
+          "Since $\\frac{1}{9}=3^{-2}$, $\\log_3\\frac{1}{9}=-2$.",
+          "Adding gives $\\frac{3}{2}+(-2)=-\\frac{1}{2}$."
+        ],
+        "answer": "$-\\frac{1}{2}$"
+      },
+      {
+        "prompt": "Find the value of $\\log_23\\cdot\\log_34\\cdot\\log_48$.",
+        "steps": [
+          "Changing to base $2$: $\\log_34=\\frac{\\log_24}{\\log_23}$ and $\\log_48=\\frac{\\log_28}{\\log_24}$.",
+          "Multiplying, $\\log_23\\times\\frac{\\log_24}{\\log_23}\\times\\frac{\\log_28}{\\log_24}=\\log_28$ after canceling.",
+          "$\\log_28=3$."
+        ],
+        "answer": "$3$"
+      },
+      {
+        "prompt": "Solve the equation $\\log_2x+\\log_2(x-2)=3$.",
+        "steps": [
+          "The argument conditions are $x>0$ and $x-2>0$, that is, $x>2$.",
+          "Combining the left side gives $\\log_2x(x-2)=3$, so $x(x-2)=2^3=8$.",
+          "From $x^2-2x-8=0$, $(x-4)(x+2)=0$, we get $x=4,\\ -2$.",
+          "Only $x=4$ satisfies $x>2$. For $x=4$, $\\log_24+\\log_22=2+1=3$, so it checks out."
+        ],
+        "answer": "$x=4$"
+      }
+    ],
+    "summary": [
+      "$a^p=M\\iff p=\\log_aM$, where the base satisfies $a>0$, $a\\neq1$, and the argument satisfies $M>0$. $\\log_a1=0$ and $\\log_aa=1$.",
+      "$\\log_aMN=\\log_aM+\\log_aN$, $\\log_a\\frac{M}{N}=\\log_aM-\\log_aN$, $\\log_aM^k=k\\log_aM$; for logarithms with different bases, make the bases the same with $\\log_ab=\\frac{\\log_cb}{\\log_ca}$.",
+      "When comparing, the direction reverses when the base satisfies $0<a<1$; for equations and inequalities, write out the argument conditions first and check the solutions at the end."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "exp-log/common-log": {
+    "hook": {
+      "title": "How many digits does 2 multiplied by itself 100 times have?",
+      "lead": [
+        "If you try to compute $2^{100}$ on a calculator, it has too many digits to display. But if you know just one value, $\\log_{10}2=0.3010$, you can find the number of digits with only paper and pencil.",
+        "Since $\\log_{10}2^{100}=100\\times0.3010=30.10$, $2^{100}$ is about $10^{30.10}$ ($0.3010$ is an approximate value). This is at least $10^{30}$ and less than $10^{31}$, and $10^{30}$ is the smallest 31-digit number, so $2^{100}$ is a 31-digit number.",
+        "The logarithm to the base 10 is called the common logarithm. In this lesson, we look at how to find values of common logarithms and how to use them to read the number of digits of very large and very small numbers."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "With base 10, a power of 10 gives the exponent itself",
+        "paragraphs": [
+          "$\\log_{10}M$ is called the common logarithm of $M$. The common logarithm of $10^n$ is just $n$: $\\log_{10}1000=3$, $\\log_{10}1=0$, $\\log_{10}0.01=\\log_{10}10^{-2}=-2$.",
+          "Radicals can be read the same way. Since $\\sqrt[3]{10}=10^{\\frac{1}{3}}$, $\\log_{10}\\sqrt[3]{10}=\\frac{1}{3}$. The common logarithm tells \"what power of $10$ the number is,\" so it is directly connected to how many digits a number has."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_{10}0.0001$?",
+          "choices": null,
+          "answer": "-4",
+          "why": "$0.0001=\\frac{1}{10000}=10^{-4}$, so $\\log_{10}0.0001=-4$."
+        }
+      },
+      {
+        "heading": "From log 2 and log 3, you can build many values",
+        "paragraphs": [
+          "$\\log_{10}2$ and $\\log_{10}3$ are not nice numbers, so we use the approximate values $\\log_{10}2=0.3010$ and $\\log_{10}3=0.4771$ (rounded to four decimal places).",
+          "Using the properties of logarithms, you can find the common logarithms of other numbers too. $\\log_{10}6=\\log_{10}2+\\log_{10}3=0.7781$ and $\\log_{10}9=2\\log_{10}3=0.9542$. Since $5=\\frac{10}{2}$, you can also find $\\log_{10}5=\\log_{10}10-\\log_{10}2=1-0.3010=0.6990$.",
+          "$\\log_{10}4=0.6020$, $\\log_{10}1.5=0.1761$, and so on can be found in the same way. For a number like $7$ that can't be written as a product of $2,\\ 3,\\ 5$, a value is given separately, such as $\\log_{10}7=0.8451$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Given $\\log_{10}2=0.3010$, what is the value of $\\log_{10}8$?",
+          "choices": null,
+          "answer": "0.903",
+          "why": "$\\log_{10}8=\\log_{10}2^3=3\\log_{10}2=3\\times0.3010=0.9030$."
+        }
+      },
+      {
+        "heading": "Combinations that give exact values without approximations",
+        "paragraphs": [
+          "If the arguments multiply to a power of 10, you can find the exact value without using approximations. $\\log_{10}4+\\log_{10}250=\\log_{10}1000=3$.",
+          "If there is a coefficient, first move it back into the exponent of the argument. $\\frac{1}{3}\\log_{10}8+\\log_{10}50=\\log_{10}2+\\log_{10}50=\\log_{10}100=2$.",
+          "Whether you need approximations or get an exact value depends on whether the arguments multiply to a power of $10$. If they don't, use the approximate values of $\\log_{10}2$ and $\\log_{10}3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\log_{10}8+\\log_{10}1250$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$\\log_{10}8+\\log_{10}1250=\\log_{10}(8\\times1250)=\\log_{10}10000=4$."
+        }
+      },
+      {
+        "heading": "The number of digits is decided by the integer part of the common logarithm",
+        "paragraphs": [
+          "A 3-digit number is at least $100$ and less than $1000$, that is, $10^2\\le N<10^3$, and taking common logarithms gives $2\\le\\log_{10}N<3$. In general, $N$ being an $n$-digit integer is the same as $n-1\\le\\log_{10}N<n$.",
+          "For $5^{20}$, $\\log_{10}5^{20}=20\\times0.6990=13.98$, and since $13\\le13.98<14$, it has 14 digits. The integer part of the common logarithm plus $1$ is the number of digits.",
+          "$2^{10}=1024$ has 4 digits, which matches the number of digits read from $10\\times0.3010=3.010$. Since $2^{10}$ is almost $10^3$, you can also estimate that every 10 multiplications by $2$ add about 3 digits."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If a positive number $N$ satisfies $\\log_{10}N=7.25$, how many digits does the integer part of $N$ have?",
+          "choices": null,
+          "answer": "8",
+          "why": "Since $7\\le7.25<8$, $10^7\\le N<10^8$, so the integer part has 8 digits."
+        }
+      },
+      {
+        "heading": "For a small number, you can find the place where the first nonzero digit appears",
+        "paragraphs": [
+          "For a positive number less than $1$, the common logarithm is negative. A number like $0.00\\square\\cdots$, whose first digit other than $0$ appears in the third decimal place, is at least $0.001$ and less than $0.01$, that is, $10^{-3}\\le N<10^{-2}$, so $-3\\le\\log_{10}N<-2$.",
+          "For example, if $\\log_{10}N=-2.4$, then $-3\\le-2.4<-2$, so the first digit other than $0$ of $N$ appears in the third decimal place. The key is not to read $-2.4$ as \"$-2$ and a decimal\" and answer the second place, but to look at the integer $-3$, which is smaller than $-2.4$.",
+          "If $\\log_{10}N=-0.3$, then $-1\\le-0.3<0$, so $0.1\\le N<1$, and a digit other than $0$ appears from the first decimal place."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If a positive number $N$ satisfies $\\log_{10}N=-5.7$, in which decimal place does the first digit other than $0$ of $N$ appear?",
+          "choices": null,
+          "answer": "6",
+          "why": "Since $-6\\le-5.7<-5$, $10^{-6}\\le N<10^{-5}$, so the first digit other than $0$ appears in the sixth decimal place."
+        }
+      },
+      {
+        "heading": "For growth problems, use common logarithms to find the number of times",
+        "paragraphs": [
+          "Money grows by 8% every year. After how many years does it first exceed 2 times the original? After $n$ years it is $1.08^n$ times as much, so we find the smallest $n$ with $1.08^n>2$. Taking the common logarithm of both sides gives $n\\log_{10}1.08>\\log_{10}2$.",
+          "Since $1.08=\\frac{108}{100}=\\frac{2^2\\times3^3}{10^2}$, $\\log_{10}1.08=2\\times0.3010+3\\times0.4771-2=0.0333$. From $n>\\frac{0.3010}{0.0333}=9.03\\cdots$, it first exceeds 2 times after 10 years.",
+          "$1.08^9$ is about $1.999$ and $1.08^{10}$ is about $2.159$, which confirms that this answer is correct."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Given $\\log_{10}1.08=0.0333$, what is the common logarithm of $1.08^{30}$?",
+          "choices": null,
+          "answer": "0.999",
+          "why": "$\\log_{10}1.08^{30}=30\\times0.0333=0.999$. This tells you that $1.08^{30}$ is about $10$ times as much."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Common logarithms",
+        "fold": null,
+        "paragraphs": [
+          "\"What power of 10 the number is\" from earlier means, precisely, the logarithm to the base $10$, $\\log_{10}M$ ($M>0$), and this is called the common logarithm. Since the base $10>1$, the larger the argument, the larger the common logarithm."
+        ],
+        "formulas": [
+          "\\log_{10}10^n=n,\\qquad 0<M<N\\iff \\log_{10}M<\\log_{10}N"
+        ],
+        "after": [
+          "Values of common logarithms are found with a table of common logarithms or a calculator. In this unit, approximate values to four decimal places, such as $\\log_{10}2=0.3010$ and $\\log_{10}3=0.4771$, are often given. The answer to a calculation that uses approximate values is also an approximate value.",
+          "If you write a positive number $N$ as $N=a\\times10^n$ ($1\\le a<10$, $n$ an integer), then $\\log_{10}N=n+\\log_{10}a$, with $0\\le\\log_{10}a<1$. A table of common logarithms lists the common logarithms of the numbers from $1.00$ to $9.99$, and the common logarithm of any positive number can be found from the table by rewriting it in this form.",
+          "Common mistake: $\\log_{10}1000$ is $3$, the number of $0$s in $1000$, not the number of digits, $4$. The number of digits is the integer part of $\\log_{10}N$ plus $1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding values from log 2 and log 3",
+        "fold": null,
+        "paragraphs": [
+          "The way of building values from earlier is, precisely, a calculation that uses the properties of logarithms. The common logarithm of any number that can be written as a product or quotient of $2,\\ 3,\\ 5,\\ 10$ can be found from $\\log_{10}2$ and $\\log_{10}3$."
+        ],
+        "formulas": [
+          "\\log_{10}5=1-\\log_{10}2,\\qquad \\log_{10}\\frac{1}{2}=-\\log_{10}2"
+        ],
+        "after": [
+          "For example, $\\log_{10}12=2\\log_{10}2+\\log_{10}3=1.0791$, $\\log_{10}1.5=\\log_{10}3-\\log_{10}2=0.1761$, and $\\log_{10}0.2=\\log_{10}2-1=-0.6990$.",
+          "Decimals work the same way: $\\log_{10}0.36=\\log_{10}\\frac{6^2}{100}=2\\times0.7781-2=-0.4438$.",
+          "Common mistake: $\\log_{10}5$ is not $2\\log_{10}2$ or $\\log_{10}2+\\log_{10}3$. $5$ can't be written as a product of $2$ and $3$, so write $5=\\frac{10}{2}$ and find it as $1-\\log_{10}2$.",
+          "Common mistake: $\\log_{10}\\frac{1}{5}=-\\log_{10}5=\\log_{10}2-1$. Don't confuse it with $\\frac{1}{\\log_{10}5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Number of digits",
+        "fold": null,
+        "paragraphs": [
+          "The way of reading the number of digits from earlier is, precisely, the following equivalent restatement. Let $N$ be a positive number and $n$ a positive integer."
+        ],
+        "formulas": [
+          "\\text{the integer part of}\\ N\\ \\text{has}\\ n\\ \\text{digits}\\iff 10^{n-1}\\le N<10^n\\iff n-1\\le\\log_{10}N<n"
+        ],
+        "after": [
+          "There are three steps: (1) compute $\\log_{10}N$, (2) find the consecutive integers that trap $\\log_{10}N$, and (3) read off the number of digits. If it has the form $N=a^k$, you can compute (1) with $\\log_{10}N=k\\log_{10}a$.",
+          "For example, for $6^{20}$, $\\log_{10}6^{20}=20\\times0.7781=15.562$, and since $15\\le15.562<16$, it has 16 digits.",
+          "When a $\\log_{10}N$ computed with approximate values is very close to an integer, the approximation error could make you get the number of digits wrong. The problems in this unit use numbers chosen so that this doesn't happen."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The decimal place where the first nonzero digit appears",
+        "fold": null,
+        "paragraphs": [
+          "The way of reading small numbers from earlier is precisely as follows. Let $0<N<1$ and let $n$ be a positive integer."
+        ],
+        "formulas": [
+          "\\text{the first digit of}\\ N\\ \\text{other than}\\ 0\\ \\text{appears in decimal place}\\ n\\iff 10^{-n}\\le N<10^{-n+1}\\iff -n\\le\\log_{10}N<-n+1"
+        ],
+        "after": [
+          "If it has the form $N=a^{-k}$ or $\\left(\\frac{1}{a}\\right)^k$, find it with $\\log_{10}N=-k\\log_{10}a$.",
+          "For example, for $(0.3)^{10}$, $\\log_{10}0.3=0.4771-1=-0.5229$, so $\\log_{10}(0.3)^{10}=-5.229$. Since $-6\\le-5.229<-5$, the first digit other than $0$ appears in the sixth decimal place.",
+          "Common mistake: Seeing $\\log_{10}N=-2.4$ and answering the second place is wrong. The integers that trap $-2.4$ are $-3$ and $-2$, so $n=3$. For negative numbers, use not the $-2$ you can see but the integer just to the left on the number line, $-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solving equations with common logarithms",
+        "fold": null,
+        "paragraphs": [
+          "The method of \"taking the common logarithm of both sides\" from earlier can also be used for exponential equations whose bases can't be made the same. For $3^x=5$, take the common logarithm of both sides to get $x\\log_{10}3=\\log_{10}5$, so $x=\\frac{\\log_{10}5}{\\log_{10}3}$."
+        ],
+        "after": [
+          "Plugging in approximate values gives $x=\\frac{0.6990}{0.4771}=1.465\\cdots$, which also fits with $3^1=3<5<9=3^2$. This is the same calculation as writing $\\log_35=\\frac{\\log_{10}5}{\\log_{10}3}$ with the change-of-base formula.",
+          "Common mistake: Don't turn $\\frac{\\log_{10}5}{\\log_{10}3}$ into $\\log_{10}\\frac{5}{3}$ or $\\log_{10}5-\\log_{10}3$. A ratio of logarithms is not a difference of logarithms."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Comparing sizes with common logarithms",
+        "fold": null,
+        "paragraphs": [
+          "The idea of the number of digits from earlier can also be used to compare large numbers. $\\log_{10}x$ is larger the larger $x$ is, so comparing the common logarithms of two positive numbers tells you which of the original numbers is larger."
+        ],
+        "after": [
+          "For example, for $2^{30}$ and $3^{20}$, $30\\times0.3010=9.03$ and $20\\times0.4771=9.542$, so $3^{20}$ is larger. Both are 10-digit numbers, but their leading digits are very different.",
+          "From the difference of the common logarithms, $9.542-9.03=0.512$, you can also estimate that $3^{20}$ is about $10^{0.512}$ times $2^{30}$, that is, about 3 times."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The leading digit",
+        "fold": "advanced",
+        "paragraphs": [
+          "Not only the number of digits but also the digit in the highest place can be read from the decimal part of the common logarithm. If $\\log_{10}N=n+\\beta$ ($n$ an integer, $0\\le\\beta<1$), then $N=10^\\beta\\times10^n$, and the leading digit is the integer part of $10^\\beta$."
+        ],
+        "formulas": [
+          "\\log_{10}k\\le\\beta<\\log_{10}(k+1)\\iff \\text{the leading digit of}\\ N\\ \\text{is}\\ k"
+        ],
+        "after": [
+          "For the $2^{100}$ from the start, $\\log_{10}2^{100}=30.10$, so $\\beta=0.10$. Since $\\log_{10}1=0\\le0.10<0.3010=\\log_{10}2$, the leading digit of $2^{100}$ is $1$. In fact, $2^{100}=1267\\cdots$ (31 digits)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Given $\\log_{10}3=0.4771$, how many digits does the integer $3^{30}$ have?",
+        "steps": [
+          "$\\log_{10}3^{30}=30\\log_{10}3=30\\times0.4771=14.313$.",
+          "Since $14\\le14.313<15$, $10^{14}\\le3^{30}<10^{15}$.",
+          "$10^{14}$ is the smallest 15-digit number, so $3^{30}$ has 15 digits."
+        ],
+        "answer": "15 digits"
+      },
+      {
+        "prompt": "Given $\\log_{10}2=0.3010$, when $\\left(\\frac{1}{2}\\right)^{20}$ is written as a decimal, in which decimal place does the first digit other than $0$ appear?",
+        "steps": [
+          "$\\log_{10}\\left(\\frac{1}{2}\\right)^{20}=-20\\log_{10}2=-20\\times0.3010=-6.02$.",
+          "Since $-7\\le-6.02<-6$, $10^{-7}\\le\\left(\\frac{1}{2}\\right)^{20}<10^{-6}$.",
+          "So the first digit other than $0$ appears in the seventh decimal place."
+        ],
+        "answer": "The seventh decimal place"
+      },
+      {
+        "prompt": "Given $\\log_{10}2=0.3010$, find the smallest positive integer $n$ that satisfies $2^n>10^{10}$.",
+        "steps": [
+          "Take the common logarithm of both sides; since the base $10>1$, the direction stays the same: $n\\log_{10}2>10$.",
+          "From $0.3010n>10$, $n>\\frac{10}{0.3010}=33.2\\cdots$.",
+          "The smallest positive integer satisfying this is $n=34$. Checking: $34\\times0.3010=10.234>10$ and $33\\times0.3010=9.933<10$."
+        ],
+        "answer": "$n=34$"
+      }
+    ],
+    "summary": [
+      "$\\log_{10}M$ is called the common logarithm, and $\\log_{10}10^n=n$. From $\\log_{10}2=0.3010$, $\\log_{10}3=0.4771$ and the properties of logarithms, you can find values such as $\\log_{10}5=1-\\log_{10}2$.",
+      "The integer part of a positive number $N$ has $n$ digits $\\iff n-1\\le\\log_{10}N<n$.",
+      "For $0<N<1$, the first digit other than $0$ appears in decimal place $n$ $\\iff -n\\le\\log_{10}N<-n+1$; read a negative common logarithm by trapping it with the integer at or below it."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

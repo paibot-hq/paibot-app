@@ -1,0 +1,589 @@
+{
+  "decimal/add-sub-tenths": {
+    "hook": {
+      "title": "Why do people answer $0.6+0.9$ with \"0.15\"?",
+      "lead": [
+        "When calculating $0.6+0.9$, a common mistake is to work out $6+9=15$ and write it right after the decimal point, getting 0.15. 0.15 is less than 0.6, so if you notice that it's strange for the answer to get smaller after adding, you can fix it.",
+        "If you think of decimal addition and subtraction as \"how many 0.1s,\" they work exactly like whole-number calculations. On this page, we'll go from seeing 0.1 as a unit to column addition and subtraction with the decimal points lined up, regrouping, and calculations with whole numbers and decimals."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A decimal is \"how many 0.1s\"",
+        "paragraphs": [
+          "One part of 1 L split into 10 equal parts is written 0.1 L (read \"zero point one liters\"). Seven 0.1s make 0.7, and ten 0.1s make 1.",
+          "2.3 is two 1s and three 0.1s, so it's the number made of 23 tenths (0.1s) in all. When you see a decimal as \"how many 0.1s\" like this, you can treat it as a whole-number count."
+        ],
+        "figures": [
+          {
+            "caption": "A 1 L measuring cup split into 10 equal parts, with 7 parts colored. One part is 0.1 L, so the colored part is seven 0.1 L parts: 0.7 L.",
+            "shape": "fraction-shaded",
+            "numbers": "10, 7"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "3.6 is how many 0.1s? (Answer with a number.)",
+          "choices": null,
+          "answer": "36",
+          "why": "3 is thirty 0.1s, and 0.6 is six 0.1s, so together that's 36."
+        }
+      },
+      {
+        "heading": "Adding means adding the numbers of 0.1s",
+        "paragraphs": [
+          "$1.6+2.3$ is sixteen 0.1s and twenty-three 0.1s, which makes $16+23=39$ of them, that is, 3.9. In column addition, line up the decimal points vertically, calculate from the rightmost place just as with whole numbers, and put the decimal point in the answer straight below the decimal points above.",
+          "The $0.6+0.9$ from the start is $6+9=15$ tenths. Ten 0.1s make 1, so 15 of them are 1 and 0.5, which is 1.5. In column addition, when the sum in the place just right of the decimal point (the $\\frac{1}{10}$ place) is 10 or more, regroup 1 into the ones place."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $3.6+2.5$? (Answer with a number.)",
+          "choices": null,
+          "answer": "6.1",
+          "why": "In the $\\frac{1}{10}$ place, $6+5=11$, so write 1 and regroup 1 into the ones place. In the ones place, $3+2+1=6$, so the answer is 6.1."
+        }
+      },
+      {
+        "heading": "Subtraction and regrouping",
+        "paragraphs": [
+          "$5.3-2.8$ is $53-28=25$ tenths, which is 2.5. In column subtraction, you can't subtract 8 from 3 in the $\\frac{1}{10}$ place, so regroup 1 from the ones place.",
+          "The 1 you regrouped is ten 0.1s, so the $\\frac{1}{10}$ place becomes $13-8=5$. The 5 in the ones place has become 4, so $4-2=2$, and the answer is 2.5."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $9.2-3.5$? (Answer with a number.)",
+          "choices": null,
+          "answer": "5.7",
+          "why": "In the $\\frac{1}{10}$ place, regroup 1 from the ones place: $12-5=7$. In the ones place, the 9 has become 8: $8-3=5$. The answer is 5.7."
+        }
+      },
+      {
+        "heading": "Adding and subtracting with whole numbers",
+        "paragraphs": [
+          "Think of a whole number as having a decimal point just to the right of its ones place. For $4+1.2$, think of 4 as 4.0 and line up the decimal points: 5.2. If you line up the right ends instead and add 4 and 2, you end up adding the 4 in the ones place to the $\\frac{1}{10}$ place.",
+          "For $6-2.4$, think of 6 as 6.0. In the $\\frac{1}{10}$ place, regroup 1 from the ones place: $10-4=6$; in the ones place, $5-2=3$; so the answer is 3.6. When the $\\frac{1}{10}$ place of the answer is 0, as in $2.6+1.4=4.0$, erase the 0 and the decimal point and write 4."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $6-1.3$?",
+          "choices": [
+            "5.3",
+            "4.7",
+            "0.3"
+          ],
+          "answer": "4.7",
+          "why": "Think of 6 as 6.0. In the $\\frac{1}{10}$ place, $10-3=7$; in the ones place, the 6 has become 5, so $5-1=4$. The answer is 4.7."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How decimals work",
+        "fold": null,
+        "paragraphs": [
+          "\"How many 0.1s\" from above is, precisely, the following. One part of 1 split into 10 equal parts is 0.1, and ten 0.1s make 1. The place just to the right of the decimal point is called the $\\frac{1}{10}$ place (the tenths place, the first decimal place), and its digit tells how many 0.1s there are."
+        ],
+        "formulas": [
+          "\\text{ten }0.1\\text{s make }1,\\qquad 2.3=2+0.3"
+        ],
+        "after": [
+          "Just as with whole-number place value, 10 of a unit make one unit of the next place up. That's why regrouping in addition and subtraction works the same way as with whole numbers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for column addition and subtraction",
+        "fold": null,
+        "paragraphs": [
+          "The column calculations above follow these rules. Write the numbers with the decimal points lined up vertically (so that you calculate the same places together), calculate from the rightmost place just as with whole numbers, and put the decimal point in the answer straight below the decimal points above. Write a whole number as if it had a decimal point and a 0 to the right of its ones place."
+        ],
+        "formulas": [
+          "\\begin{array}{r} 3.6 \\\\ +\\,2.5 \\\\ \\hline 6.1 \\end{array}\\qquad\\begin{array}{r} 6.0 \\\\ -\\,2.4 \\\\ \\hline 3.6 \\end{array}"
+        ],
+        "after": [
+          "If the $\\frac{1}{10}$ place of the answer is 0, erase the 0 and the decimal point and write it as a whole number (4.0 is 4).",
+          "Common mistake: writing the sum in the $\\frac{1}{10}$ place as it is. Don't write 0.15 for $0.6+0.9$; it's fifteen 0.1s, so it's 1.5.",
+          "Common mistake: regrouping but forgetting to take 1 away from the ones place. For $5.3-2.8$, if you do $5-2=3$ in the ones place, you get 3.5; but you regrouped, so it's $4-2=2$, and the answer is 2.5.",
+          "Common mistake: lining up the right ends of a whole number and a decimal. Don't write 1.6 for $4+1.2$; think of 4 as 4.0 and get 5.2."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate $4.7+2.6$.",
+        "steps": [
+          "Write the numbers with the decimal points lined up.",
+          "The $\\frac{1}{10}$ place: $7+6=13$, so write 3 and regroup 1 into the ones place.",
+          "The ones place: $4+2+1=7$. The answer is 7.3 ($47+26=73$ tenths)."
+        ],
+        "answer": "7.3"
+      },
+      {
+        "prompt": "Calculate $7.2-3.8$.",
+        "steps": [
+          "The $\\frac{1}{10}$ place: you can't subtract 8 from 2, so regroup 1 from the ones place: $12-8=4$.",
+          "The ones place: the 7 has become 6, so $6-3=3$.",
+          "The answer is 3.4 ($72-38=34$ tenths)."
+        ],
+        "answer": "3.4"
+      },
+      {
+        "prompt": "Calculate $8-3.7$.",
+        "steps": [
+          "Think of 8 as 8.0 and write the numbers with the decimal points lined up.",
+          "The $\\frac{1}{10}$ place: you can't subtract 7 from 0, so regroup 1 from the ones place: $10-7=3$.",
+          "The ones place: the 8 has become 7, so $7-3=4$. The answer is 4.3."
+        ],
+        "answer": "4.3"
+      }
+    ],
+    "summary": [
+      "If you see a decimal as \"how many 0.1s,\" you can calculate just as with whole numbers. Ten 0.1s make 1.",
+      "In column calculations, line up the decimal points vertically, calculate from the rightmost place, and put the decimal point in the answer straight below. When the sum in the $\\frac{1}{10}$ place is 10 or more, regroup into the ones place; when you can't subtract, regroup from the ones place.",
+      "Think of a whole number as having a decimal point and a 0 to the right of its ones place. If the $\\frac{1}{10}$ place of the answer is 0, erase the 0 and the decimal point."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "decimal/add-sub": {
+    "hook": {
+      "title": "Why does $2.6+0.37$ turn into 0.63?",
+      "lead": [
+        "If you tie a 0.37 m string to a 2.6 m string, the total length is 2.97 m. But if you line up the digits at the right end in column addition, you add 6 and 7, and 2 and 3, and get the answer 0.63. Joining a long string and ending up shorter than 1 m is a sign that the places got mixed up.",
+        "With decimals that go to the hundredths place, you more often calculate with decimals that have different numbers of digits. On this page, we'll sort out how the 0.01 place works, column calculations with the decimal points lined up and 0s filled in, and calculations with whole numbers and with three numbers."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The 0.01 place",
+        "paragraphs": [
+          "One part of 0.1 split into 10 equal parts is 0.01; ten 0.01s make 0.1, and a hundred 0.01s make 1. Going right from the decimal point come the $\\frac{1}{10}$ place and the $\\frac{1}{100}$ place, also called the first decimal place and the second decimal place.",
+          "4.37 is the number made of four 1s, three 0.1s, and seven 0.01s. Using 0.01 as the unit, it's 437 of them, so you can treat it just like the whole number 437."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "2.05 is how many 0.01s? (Answer with a number.)",
+          "choices": null,
+          "answer": "205",
+          "why": "2 is two hundred 0.01s, and 0.05 is five, so together that's 205. The 0 in the $\\frac{1}{10}$ place is a mark meaning \"zero 0.1s.\""
+        }
+      },
+      {
+        "heading": "When the numbers of digits differ, fill in 0s to line them up",
+        "paragraphs": [
+          "In $2.6+0.37$, the $\\frac{1}{100}$ place of 2.6 is empty. 2.6 and 2.60 are the same size, so think of it as 2.60 and line up the decimal points.",
+          "Once they're lined up, the $\\frac{1}{100}$ place is $0+7=7$, the $\\frac{1}{10}$ place is $6+3=9$, and the ones place is $2+0=2$, giving 2.97. The 0.63 from the start came from treating the 6 in 2.6 as if it were a digit in the $\\frac{1}{100}$ place."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $4.2+0.35$?",
+          "choices": [
+            "4.37",
+            "4.55",
+            "0.77"
+          ],
+          "answer": "4.55",
+          "why": "Think of 4.2 as 4.20 and line up the decimal points: $4.20+0.35=4.55$."
+        }
+      },
+      {
+        "heading": "When regrouping happens again and again",
+        "paragraphs": [
+          "For $3.47+1.86$, the $\\frac{1}{100}$ place is $7+6=13$, so regroup 1 into the $\\frac{1}{10}$ place; the $\\frac{1}{10}$ place is $4+8+1=13$, so regroup 1 into the ones place too. The ones place is $3+1+1=5$, giving 5.33.",
+          "Subtraction works the same way. For $7.23-4.58$, the $\\frac{1}{100}$ place gives $13-8=5$; in the $\\frac{1}{10}$ place, you can't subtract 5 from the 1 that's left, so regroup from the ones place: $11-5=6$; the ones place gives $6-4=2$; the answer is 2.65. Check place by place that you took 1 away from the higher place whenever you regrouped."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $8.15-3.49$? (Answer with a number.)",
+          "choices": null,
+          "answer": "4.66",
+          "why": "The $\\frac{1}{100}$ place is $15-9=6$; the $\\frac{1}{10}$ place has gone down by 1 to 0, so regroup: $10-4=6$; the ones place is $7-3=4$. The answer is 4.66."
+        }
+      },
+      {
+        "heading": "Calculating with whole numbers, and with three numbers",
+        "paragraphs": [
+          "Think of a whole number as having a decimal point and 0s to the right of its ones place. For $7-3.46$, think of 7 as 7.00: $7.00-3.46=3.54$. In both the $\\frac{1}{100}$ place and the $\\frac{1}{10}$ place you subtract from 0, so regroup in order, starting from the ones place.",
+          "An expression with only addition and subtraction, like $8-2.75-1.6$, is calculated in order from left to right: $8-2.75=5.25$, then $5.25-1.6=3.65$. When the decimal part of the answer is all 0s, as in $1.38+0.62=2.00$, write 2."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $1.6+2.75-3$? (Answer with a number.)",
+          "choices": null,
+          "answer": "1.35",
+          "why": "From left to right: $1.6+2.75=4.35$, then $4.35-3=1.35$. Think of 1.6 as 1.60 and 3 as 3.00, and line up the decimal points."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Place value to the hundredths place",
+        "fold": null,
+        "paragraphs": [
+          "\"How many 0.01s\" from above is, precisely, the following. Split 1 into 10 equal parts and you get 0.1; split 0.1 into 10 equal parts and you get 0.01; split 0.01 into 10 equal parts and you get 0.001; in every place, 10 of a unit make one unit of the next place up. The places to the right of the decimal point are called, in order, the $\\frac{1}{10}$ place (the tenths place, the first decimal place), the $\\frac{1}{100}$ place (the hundredths place, the second decimal place), and the $\\frac{1}{1000}$ place (the thousandths place, the third decimal place)."
+        ],
+        "formulas": [
+          "\\text{ten }0.01\\text{s make }0.1,\\qquad \\text{a hundred }0.01\\text{s make }1",
+          "4.37=4+0.3+0.07"
+        ],
+        "after": [
+          "Writing 0s at the right end of a decimal doesn't change its size (2.6 = 2.60). That's why you can fill in 0s to line up decimals with different numbers of digits."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for column addition and subtraction",
+        "fold": null,
+        "paragraphs": [
+          "The column calculations above follow these rules. Write the numbers with the decimal points lined up vertically, treat any empty place as having a 0, and calculate from the rightmost place just as with whole numbers. Put the decimal point in the answer straight below the decimal points above. Write a whole number as if it had a decimal point and 0s to the right of its ones place."
+        ],
+        "formulas": [
+          "\\begin{array}{r} 2.60 \\\\ +\\,0.37 \\\\ \\hline 2.97 \\end{array}\\qquad\\begin{array}{r} 7.00 \\\\ -\\,3.46 \\\\ \\hline 3.54 \\end{array}"
+        ],
+        "after": [
+          "Erase 0s at the right end of the decimal part of the answer (2.00 is 2, and 0.80 is 0.8). An expression with only addition and subtraction is calculated in order from left to right.",
+          "Common mistake: lining up the right ends. Don't write 0.63 for $2.6+0.37$; line up the decimal points and get 2.97.",
+          "Common mistake: subtracting only the whole-number parts and copying the decimal part. Doing $7-3=4$ for $7-3.46$ and writing 4.46 is wrong. Think of 7 as 7.00, subtract the decimal part from 0s too, and get 3.54."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate $4.68+2.75$.",
+        "steps": [
+          "The $\\frac{1}{100}$ place: $8+5=13$; write 3 and regroup 1.",
+          "The $\\frac{1}{10}$ place: $6+7+1=14$; write 4 and regroup 1.",
+          "The ones place: $4+2+1=7$. The answer is 7.43."
+        ],
+        "answer": "7.43"
+      },
+      {
+        "prompt": "Calculate $9-4.27$.",
+        "steps": [
+          "Think of 9 as 9.00 and line up the decimal points.",
+          "The $\\frac{1}{100}$ place: you can't subtract 7 from 0. The $\\frac{1}{10}$ place is also 0, so regroup 1 from the ones place, then regroup 1 more from the $\\frac{1}{10}$ place: $10-7=3$.",
+          "The $\\frac{1}{10}$ place: $9-2=7$. The ones place: $8-4=4$. The answer is 4.73."
+        ],
+        "answer": "4.73"
+      },
+      {
+        "prompt": "Calculate $9.2-4.75+0.6$.",
+        "steps": [
+          "There is only addition and subtraction, so calculate in order from left to right.",
+          "$9.20-4.75=4.45$.",
+          "$4.45+0.60=5.05$."
+        ],
+        "answer": "5.05"
+      }
+    ],
+    "summary": [
+      "One part of 0.1 split into 10 equal parts is 0.01. Decimals to the hundredths place can also be calculated just like whole numbers if you see them as \"how many 0.01s.\"",
+      "In column calculations, line up the decimal points vertically, and fill in 0s when the numbers of digits differ. Think of a whole number as, for example, 7.00 when calculating.",
+      "Erase 0s at the right end of the decimal part of the answer. An expression with only addition and subtraction is calculated in order from left to right."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "decimal/mul-div-whole": {
+    "hook": {
+      "title": "When you multiply a decimal by a whole number, where does the decimal point go?",
+      "lead": [
+        "If there are 7 bottles of juice with 2.6 dL in each, how many dL are there in all? You can do $26\\times7=182$ in column multiplication, but then you're stuck deciding whether the answer is 182, 18.2, or 1.82.",
+        "If you see a decimal as \"how many 0.1s,\" you'll find there's a reason for where the decimal point goes. On this page, we'll sort out how to turn decimal × whole number and decimal ÷ whole number into whole-number calculations, where to put the decimal point in column calculations, and how to keep dividing and how to find a remainder."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Decimal × whole number: turn it into whole numbers with \"how many 0.1s\"",
+        "paragraphs": [
+          "2.6 dL is 26 of the 0.1 dL units. There are 7 bottles of that, so it's $26\\times7=182$ of the 0.1 dL units. 182 tenths (0.1s) make 18.2, so the answer is 18.2 dL.",
+          "In other words, you can drop the decimal point, multiply the whole numbers, and at the end turn the result back into \"how many 0.1s.\" 2.6 is $\\frac{1}{10}$ of 26, so the product is also $\\frac{1}{10}$ of $26\\times7$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $1.3\\times6$? (Answer with a number.)",
+          "choices": null,
+          "answer": "7.8",
+          "why": "It's 6 times 13 tenths, so $13\\times6=78$ tenths. 78 tenths (0.1s) make 7.8."
+        }
+      },
+      {
+        "heading": "In column multiplication, give the product as many decimal places as the number being multiplied",
+        "paragraphs": [
+          "For column multiplication of a decimal by a whole number, write the numbers lined up on the right and multiply as with whole numbers. Place the decimal point in the product by counting from the right, so that it has the same number of digits to the right of the decimal point as the number being multiplied. 1.85 has 2 digits to the right of the decimal point, so for $1.85\\times3$, place the decimal point 2 digits from the right in $185\\times3=555$: 5.55.",
+          "It's the same when the multiplier has 2 digits. For $3.5\\times12$, $35\\times12=420$, and placing the decimal point 1 digit from the right gives 42.0. Erase the 0 at the right end after the decimal point and write 42."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $0.35\\times8$?",
+          "choices": [
+            "0.28",
+            "28",
+            "2.8"
+          ],
+          "answer": "2.8",
+          "why": "$35\\times8=280$, and 0.35 has 2 digits to the right of the decimal point, so it's 2.80. Erase the 0 at the right end: 2.8."
+        }
+      },
+      {
+        "heading": "Decimal ÷ whole number: line up the decimal point in the quotient with the dividend",
+        "paragraphs": [
+          "If 9.6 dL is shared equally among 4 people, each person gets $96\\div4=24$ of the 0.1 dL units, which is 2.4 dL. In long division, find the quotient just as with whole numbers, and put the decimal point in the quotient directly above the decimal point in the dividend.",
+          "If there is no quotient digit in the ones place, write 0 in the ones place. For $0.36\\div4$, there is no quotient digit in the ones place or in the $\\frac{1}{10}$ place, so write 0s there, and put the 9 from $36\\div4=9$ in the $\\frac{1}{100}$ place: 0.09. You can also think of it as splitting 36 hundredths (0.01s) into 4 groups, giving 9 hundredths in each."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $8.4\\div6$? (Answer with a number.)",
+          "choices": null,
+          "answer": "1.4",
+          "why": "Split 84 tenths into 6 groups: $84\\div6=14$ tenths, that is, 1.4. The decimal point in the quotient is directly above the decimal point in 8.4."
+        }
+      },
+      {
+        "heading": "When it doesn't divide evenly, write 0s and keep dividing",
+        "paragraphs": [
+          "For $2.6\\div4$, there is no quotient digit in the ones place, so write 0; in the $\\frac{1}{10}$ place, $26\\div4=6$ remainder 2. 2.6 is the same as 2.60, so write a 0 to the right of the remainder 2 to get $20\\div4=5$, and put 5 in the $\\frac{1}{100}$ place: 0.65.",
+          "Like this, in decimal division you can write 0s and keep dividing until it divides evenly. When it doesn't divide evenly, or when you want to stop the quotient at the ones place, you find a remainder or round the quotient."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $5.1\\div6$, calculated until it divides evenly? (Answer with a number.)",
+          "choices": null,
+          "answer": "0.85",
+          "why": "The ones place is 0; $51\\div6=8$ remainder 3, so the $\\frac{1}{10}$ place is 8; write a 0 and $30\\div6=5$, so the $\\frac{1}{100}$ place is 5. The answer is 0.85."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rule for decimal × whole number",
+        "fold": null,
+        "paragraphs": [
+          "\"Turning it into whole numbers with how many 0.1s\" from above is, precisely, the following rule. Drop the decimal point in the number being multiplied, calculate whole number × whole number, and place the decimal point in the product by counting from the right as many digits as there are to the right of the decimal point in the number being multiplied."
+        ],
+        "formulas": [
+          "2.6\\times7=(26\\times7)\\div10=182\\div10=18.2",
+          "1.85\\times3=(185\\times3)\\div100=5.55"
+        ],
+        "after": [
+          "Erase any 0s at the right end after the decimal point in the product (42.0 is 42, and 2.80 is 2.8).",
+          "Common mistake: putting the decimal point in the wrong place. Writing 1.82 for $2.6\\times7$ is wrong; 2.6 has 1 digit to the right of the decimal point, so place the decimal point 1 digit from the right in 182: 18.2. You can also check by estimating: 2.6 is less than 3, so the product is a little less than $3\\times7=21$, about 20."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The rule for decimal ÷ whole number, and remainders",
+        "fold": null,
+        "paragraphs": [
+          "The long division above follows these rules. Find the quotient just as in whole-number division, and put the decimal point in the quotient directly above the decimal point in the dividend. Write 0 in any place with no quotient digit. When it doesn't divide evenly, write 0s to the right of the dividend and keep dividing (the divisor is a whole number that is not 0).",
+          "If you stop the quotient at the ones place (or at a chosen place), there is a remainder. Line up the decimal point in the remainder directly below the decimal point in the dividend. Check with the following equation."
+        ],
+        "formulas": [
+          "(\\text{dividend})=(\\text{divisor})\\times(\\text{quotient})+(\\text{remainder})",
+          "7.5\\div2=3\\ \\text{remainder}\\ 1.5\\qquad 2\\times3+1.5=7.5"
+        ],
+        "after": [
+          "The remainder is less than the divisor. When it doesn't divide evenly, you may also round the quotient and give an approximate number (rounding $5.2\\div7=0.742\\ldots$ to its first 2 digits gives 0.74).",
+          "Common mistake: forgetting the decimal point in the quotient. Doing $36\\div4=9$ for $0.36\\div4$ and writing 9 is wrong. 0.36 is 36 hundredths (0.01s), so the quotient is 9 hundredths: 0.09.",
+          "Common mistake: lining up the decimal point in the remainder with the quotient. The remainder of $7.5\\div2$ is not 15; line it up directly below the decimal point in the dividend and get 1.5."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "There are 6 packages that weigh 4.3 kg each. How many kg is that in all?",
+        "steps": [
+          "The expression is $4.3\\times6$. Dropping the decimal point, $43\\times6=258$.",
+          "4.3 has 1 digit to the right of the decimal point, so place the decimal point 1 digit from the right in 258. Estimate: a little more than $4\\times6=24$, so it checks out."
+        ],
+        "answer": "25.8 kg"
+      },
+      {
+        "prompt": "Calculate $1.85\\times14$.",
+        "steps": [
+          "Dropping the decimal point, $185\\times14=2590$.",
+          "1.85 has 2 digits to the right of the decimal point, so place it 2 digits from the right: 25.90.",
+          "Erase the 0 at the right end: 25.9. Estimate: a little less than $2\\times14=28$, so it checks out."
+        ],
+        "answer": "25.9"
+      },
+      {
+        "prompt": "Calculate $6.3\\div5$ until it divides evenly.",
+        "steps": [
+          "The ones place: $6\\div5=1$ remainder 1. Put the quotient digit 1 in the ones place, and put the decimal point in the quotient directly above the decimal point in 6.3.",
+          "The $\\frac{1}{10}$ place: the remainder 1 and the 3 make 13, and $13\\div5=2$ remainder 3.",
+          "Write a 0, and put $30\\div5=6$ in the $\\frac{1}{100}$ place. The answer is 1.26."
+        ],
+        "answer": "1.26"
+      }
+    ],
+    "summary": [
+      "For decimal × whole number, see the decimal as how many 0.1s or 0.01s, turn it into whole-number multiplication, and place the decimal point in the product by counting from the right the same number of digits as in the number being multiplied.",
+      "For decimal ÷ whole number, put the decimal point in the quotient directly above the decimal point in the dividend. Write 0 in any place with no quotient digit, and when it doesn't divide evenly, write 0s and keep dividing.",
+      "Erase 0s at the right end after the decimal point in a product or quotient. Line up the decimal point in a remainder with the decimal point in the dividend."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "decimal/mul-div": {
+    "hook": {
+      "title": "You multiplied, but the answer is smaller than the number you started with?",
+      "lead": [
+        "If ribbon costs 120 yen per meter and you buy 0.8 m, the price is $120\\times0.8=96$ yen. You multiplied, but the answer is smaller than 120. If you believe that \"multiplying makes things bigger and dividing makes things smaller,\" this is where you get stuck.",
+        "0.8 m is shorter than 1 m, so of course the price is less than 120 yen. On this page, we'll sort out how to use an area model to decide where the decimal point goes in decimal × decimal, how to turn decimal ÷ decimal into a division where the divisor is a whole number, and how to get a sense of the size of a product or quotient."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Seeing decimal × decimal as squares in an area",
+        "paragraphs": [
+          "The area of a rectangle that is 1.6 m tall and 2.3 m wide is $1.6\\times2.3$ m². If you split a 1 m² square into 10 equal parts both up and across, each small square is 0.1 m on a side and has an area of 0.01 m² (1 m² is 100 small squares). In this figure, change the height and width, and look at the number of squares and the area.",
+          "The rectangle holds 16 squares up and 23 squares across, which makes $16\\times23=368$ squares. That's 368 of the 0.01 m² squares, so the area is 3.68 m². In effect, you dropped the decimal points, multiplied the whole numbers, and turned the result back into \"how many 0.01s.\""
+        ],
+        "demo": {
+          "id": "decimal/mul-div:area-grid"
+        },
+        "quick": {
+          "q": "What is the area of a rectangle that is 0.3 m tall and 0.2 m wide?",
+          "choices": [
+            "0.06 m²",
+            "0.6 m²",
+            "6 m²"
+          ],
+          "answer": "0.06 m²",
+          "why": "There are $3\\times2=6$ of the 0.01 m² squares, so it's 0.06 m². Fill in a 0 so that there are 2 digits to the right of the decimal point."
+        }
+      },
+      {
+        "heading": "The decimal point in the product is set by the total number of decimal places",
+        "paragraphs": [
+          "1.6 is $\\frac{1}{10}$ of 16, and 2.3 is $\\frac{1}{10}$ of 23, so $16\\times23=368$ is $10\\times10=100$ times the real product. That's why you divide 368 by 100 to get 3.68.",
+          "In column multiplication, drop the decimal points, multiply as whole numbers, then count from the right as many digits as the total number of digits to the right of the decimal point in the two factors, and place the decimal point there. For $1.6\\times2.3$, that's $1+1=2$ digits. When the multiplier is a whole number (as in $2.7\\times3$), count its decimal places as 0 and the same rule works."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $1.4\\times2.6$? (Answer with a number.)",
+          "choices": null,
+          "answer": "3.64",
+          "why": "$14\\times26=364$, and the total number of digits to the right of the decimal points is $1+1=2$, so place the decimal point 2 digits from the right: 3.64."
+        }
+      },
+      {
+        "heading": "Decimal ÷ decimal: turn the divisor into a whole number",
+        "paragraphs": [
+          "An iron bar that is 2.4 m long weighs 3.36 kg, so it weighs $3.36\\div2.4$ kg per meter. Division has a rule: \"If you multiply both the dividend and the divisor by the same number that is not 0, the quotient doesn't change\" ($6\\div2=60\\div20=3$).",
+          "So multiply both by 10 to make the divisor a whole number. $3.36\\div2.4=33.6\\div24$, and the rest is decimal ÷ whole number. Put the decimal point in the quotient directly above the decimal point in 33.6: 1.4 kg."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which expression has the same quotient as $6.3\\div0.07$?",
+          "choices": [
+            "$63\\div7$",
+            "$630\\div7$",
+            "$6.3\\div7$"
+          ],
+          "answer": "$630\\div7$",
+          "why": "To turn the divisor 0.07 into the whole number 7, multiply it by 100. Multiply the dividend 6.3 by 100 as well to get 630, so it's $630\\div7=90$."
+        }
+      },
+      {
+        "heading": "The size of products and quotients, and the order of operations",
+        "paragraphs": [
+          "When you multiply by a number less than 1, the product is less than the number you started with ($120\\times0.8=96$). On the other hand, when you divide by a number less than 1, the quotient is greater than the dividend ($8\\div0.5=16$). If 0.5 m weighs 8 kg, then 1 m must weigh more than that.",
+          "An expression that mixes multiplication and division is calculated in order from left to right. $0.6\\times5\\div0.4$ is $0.6\\times5=3$, then $3\\div0.4=30\\div4=7.5$. Once you get an answer, check the position of the decimal point by seeing whether it matches your sense of its size."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How does the quotient of $5\\div0.8$ compare with 5?",
+          "choices": [
+            "Less than 5",
+            "Equal to 5",
+            "Greater than 5"
+          ],
+          "answer": "Greater than 5",
+          "why": "You're dividing by 0.8, which is less than 1, so the quotient is greater than 5 ($50\\div8=6.25$)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rule for decimal × decimal",
+        "fold": null,
+        "paragraphs": [
+          "\"The total number of decimal places\" from above is, precisely, the following rule. Drop the decimal points, multiply the whole numbers, and place the decimal point in the product by counting from the right as many digits as the total number of digits to the right of the decimal points in the two factors."
+        ],
+        "formulas": [
+          "1.6\\times2.3=(16\\times23)\\div100=368\\div100=3.68"
+        ],
+        "after": [
+          "When there aren't enough digits, fill in 0s on the left ($0.3\\times0.2$: $3\\times2=6$ must have 2 decimal places, so it's 0.06). Erase 0s at the right end after the decimal point ($0.25\\times0.4=0.100$ is 0.1).",
+          "Common mistake: moving the decimal point only one place. Writing 36.8 for $1.6\\times2.3$ is wrong; the total number of decimal places is 2, so it's 3.68. You can also catch this with a sense of size: 1.6 is less than 2, so the product should be less than $2\\times2.3=4.6$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The rule for decimal ÷ decimal, and remainders",
+        "fold": null,
+        "paragraphs": [
+          "\"Turning the divisor into a whole number\" from above uses the rule of division: if you multiply both the dividend and the divisor by the same number that is not 0, the quotient doesn't change. Move the decimal point in the divisor to the right to make it a whole number, move the decimal point in the dividend to the right by the same number of places, and calculate it as decimal ÷ whole number (the divisor is a number that is not 0).",
+          "Put the decimal point in the quotient directly above the moved decimal point in the dividend. If the dividend doesn't have enough digits to the right of its decimal point, fill in 0s as you move it ($3\\div0.25=300\\div25=12$). In decimal ÷ whole number, write 0 in any place with no quotient digit (the 0 in the ones place of $0.75\\div5=0.15$)."
+        ],
+        "formulas": [
+          "3.36\\div2.4=(3.36\\times10)\\div(2.4\\times10)=33.6\\div24=1.4"
+        ],
+        "after": [
+          "When you stop the quotient at the ones place, line up the decimal point in the remainder with the decimal point in the original dividend, before it was moved. $2.5\\div0.7$ becomes $25\\div7=3$ remainder 4, but the remainder is 0.4, not 4 ($0.7\\times3+0.4=2.5$).",
+          "Common mistake: moving only the divisor's decimal point. Writing $3.36\\div24=0.14$ for $3.36\\div2.4$ is wrong; multiply the dividend by 10 as well and get $33.6\\div24=1.4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The size of products and quotients, and the order of operations",
+        "fold": null,
+        "paragraphs": [
+          "The sense of size from above can be summed up as follows. When you multiply a number that is not 0 by a number less than 1, the product is less than the original number; when you multiply by a number greater than 1, it's greater. When you divide a number that is not 0 by a number greater than 0 and less than 1, the quotient is greater than the original number; when you divide by a number greater than 1, it's less (we don't consider dividing by 0)."
+        ],
+        "after": [
+          "An expression with only multiplication and division is calculated in order from left to right. If there are parentheses, do what's inside them first; if addition or subtraction is mixed in, do multiplication and division first.",
+          "Common mistake: doing a later multiplication first. $4.8\\div0.6\\times2$ is, from left to right, $4.8\\div0.6=8$, then $8\\times2=16$. Working out $0.6\\times2=1.2$ first and then $4.8\\div1.2=4$ is wrong."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate $0.45\\times2.8$.",
+        "steps": [
+          "Dropping the decimal points, $45\\times28=1260$.",
+          "The total number of digits to the right of the decimal points is $2+1=3$, so place the decimal point 3 digits from the right: 1.260.",
+          "Erase the 0 at the right end: 1.26. Sense of size: 2.8 is less than 3, so the product is less than $0.45\\times3=1.35$, which checks out."
+        ],
+        "answer": "1.26"
+      },
+      {
+        "prompt": "Calculate $5.04\\div0.6$.",
+        "steps": [
+          "To make the divisor 0.6 a whole number, multiply both by 10: $5.04\\div0.6=50.4\\div6$.",
+          "$50.4\\div6$: $50\\div6=8$ remainder 2; the remainder 2 and the 4 make 24, and $24\\div6=4$.",
+          "Put the decimal point in the quotient directly above the decimal point in 50.4: 8.4. 0.6 is less than 1, so it also makes sense that the quotient is greater than 5.04."
+        ],
+        "answer": "8.4"
+      },
+      {
+        "prompt": "Calculate $2.5\\times0.8\\div0.5$.",
+        "steps": [
+          "There is only multiplication and division, so calculate in order from left to right.",
+          "$2.5\\times0.8$: $25\\times8=200$, and the total number of decimal places is 2, so it's 2.00, that is, 2.",
+          "$2\\div0.5=20\\div5=4$."
+        ],
+        "answer": "4"
+      }
+    ],
+    "summary": [
+      "For decimal × decimal, multiply the whole numbers, then place the decimal point by counting from the right as many digits as the total number of digits to the right of the decimal points in the two factors. If there aren't enough digits, fill in 0s, and erase 0s at the right end.",
+      "For decimal ÷ decimal, move the decimal points in the divisor and the dividend to the right by the same number of places so that the divisor becomes a whole number, and turn it into decimal ÷ whole number. Line up the decimal point in a remainder with the original dividend.",
+      "Multiplying by a number less than 1 makes the product smaller, and dividing by a number less than 1 makes the quotient larger. An expression with only multiplication and division is calculated in order from left to right."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

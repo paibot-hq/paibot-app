@@ -1,0 +1,437 @@
+{
+  "linear-map/matrix-rep": {
+    "hook": {
+      "title": "Same transformation, different matrix?",
+      "lead": [
+        "Reflecting the plane across the line $y=x$ is represented, in ordinary coordinates, by the matrix $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$. But if we switch our measuring directions to $(1,\\,1)$, along the mirror, and $(1,\\,-1)$, perpendicular to the mirror, the same transformation becomes the matrix $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$, which simply flips one direction.",
+        "A table of numbers that represents a linear map is called its matrix (the matrix representation), and its form changes depending on which basis we use. On this page, we sort out how to build the matrix of a linear map (put the images of the basis vectors as columns) and how it changes when we change the basis: $P^{-1}AP$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A linear map is determined by where the basis vectors go",
+        "paragraphs": [
+          "When a map $f$ from $\\mathbb R^n$ to $\\mathbb R^m$ satisfies $f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v)$ and $f(c\\mathbf u)=cf(\\mathbf u)$ ($c$ a real number), we call $f$ a linear map. In the plane, $(x,\\,y)=x\\mathbf e_1+y\\mathbf e_2$ (with $\\mathbf e_1=(1,\\,0),\\ \\mathbf e_2=(0,\\,1)$), so $f(x,\\,y)=xf(\\mathbf e_1)+yf(\\mathbf e_2)$.",
+          "In other words, once we know where $\\mathbf e_1$ and $\\mathbf e_2$ go, we know where every point goes. For the reflection across $y=x$, $f(\\mathbf e_1)=(0,\\,1)$ and $f(\\mathbf e_2)=(1,\\,0)$, so $f(x,\\,y)=x(0,\\,1)+y(1,\\,0)=(y,\\,x)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a linear map $f$ with $f(\\mathbf e_1)=(2,\\,1)$ and $f(\\mathbf e_2)=(-1,\\,3)$, what is the second component of $f(2,\\,1)$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$f(2,\\,1)=2f(\\mathbf e_1)+1f(\\mathbf e_2)=(4,\\,2)+(-1,\\,3)=(3,\\,5)$, so the second component is 5."
+        }
+      },
+      {
+        "heading": "Put the images as columns, and you get the matrix of the map",
+        "paragraphs": [
+          "If $A$ is the matrix with $f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$ as its columns, then $f(\\mathbf x)=A\\mathbf x$. This $A$ is called the matrix of $f$ with respect to the standard basis.",
+          "For a map given by a formula, such as $f(x,\\,y)=(x+2y,\\ 3x-y)$, column 1 is $f(1,\\,0)=(1,\\,3)$ and column 2 is $f(0,\\,1)=(2,\\,-1)$, so $A=\\begin{pmatrix}1&2\\\\3&-1\\end{pmatrix}$. As a result, the coefficients of each component's formula line up as a row. A variable that does not appear in a formula gets coefficient 0.",
+          "It works the same with three variables. For $f(x,\\,y,\\,z)=(x+z,\\ 2x-y,\\ 3y+z)$, list the coefficients of $x,\\,y,\\,z$ row by row to get $\\begin{pmatrix}1&0&1\\\\2&-1&0\\\\0&3&1\\end{pmatrix}$. The coefficient of $-y$ is $-1$; copy it with its sign."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the matrix of $f(x,\\,y)=(4x-y,\\ 2y)$ with respect to the standard basis?",
+          "choices": [
+            "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&0\\\\-1&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&-1\\\\2&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+          "why": "Column 1 is $f(1,\\,0)=(4,\\,0)$, and column 2 is $f(0,\\,1)=(-1,\\,2)$. The second formula, $2y$, has no $x$, so row 2 is $(0,\\,2)$. The second choice is the transpose, with rows and columns mixed up."
+        }
+      },
+      {
+        "heading": "Change the basis, and the matrix changes too",
+        "paragraphs": [
+          "When we use a basis $\\mathbf b_1,\\,\\mathbf b_2$, we put the coordinates of $f(\\mathbf b_j)$ with respect to that basis in column $j$. This is the matrix of $f$ with respect to the basis $\\mathbf b_1,\\,\\mathbf b_2$.",
+          "For the reflection with $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(1,\\,-1)$, we have $f(\\mathbf b_1)=(1,\\,1)=1\\mathbf b_1+0\\mathbf b_2$ and $f(\\mathbf b_2)=(-1,\\,1)=0\\mathbf b_1-1\\mathbf b_2$. So the matrix is $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$. Choose a map and a basis in this figure, and see how the matrix of the same map changes with the basis."
+        ],
+        "demo": {
+          "id": "linear-map/matrix-rep:basis-view"
+        },
+        "quick": {
+          "q": "Which is the matrix of $f(x,\\,y)=(3x,\\ y)$ with respect to the basis $\\mathbf b_1=(0,\\,1),\\ \\mathbf b_2=(1,\\,0)$ (in this order)?",
+          "choices": [
+            "$\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+            "$\\begin{pmatrix}0&1\\\\3&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+          "why": "$f(\\mathbf b_1)=(0,\\,1)=1\\mathbf b_1+0\\mathbf b_2$ and $f(\\mathbf b_2)=(3,\\,0)=0\\mathbf b_1+3\\mathbf b_2$, so the columns are $(1,\\,0)$ and $(0,\\,3)$. Swapping the order of the basis swaps the order of the numbers on the diagonal too."
+        }
+      },
+      {
+        "heading": "Changing the basis is P⁻¹AP",
+        "paragraphs": [
+          "The matrix $P=(\\mathbf b_1\\ \\mathbf b_2)$ with the new basis vectors as columns converts new coordinates into ordinary coordinates ($\\mathbf x=c_1\\mathbf b_1+c_2\\mathbf b_2=P\\begin{pmatrix}c_1\\\\c_2\\end{pmatrix}$). So if we take a point given in new coordinates, multiply by $P$ to convert it to ordinary coordinates, map it with $A$, and convert back to new coordinates with $P^{-1}$, the matrix with respect to the new basis is $P^{-1}AP$.",
+          "Checking with the reflection: $P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$, $P^{-1}=\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$, $AP=\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix}$, and $P^{-1}AP=\\frac{1}{2}\\begin{pmatrix}2&0\\\\0&-2\\end{pmatrix}=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$. This matches the matrix we built from the images of the basis vectors earlier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the matrix with respect to the standard basis is $A$ and the matrix with the new basis vectors as columns is $P$, which is the matrix with respect to the new basis?",
+          "choices": [
+            "$PAP^{-1}$",
+            "$AP$",
+            "$P^{-1}AP$"
+          ],
+          "answer": "$P^{-1}AP$",
+          "why": "Reading from the right, we convert to ordinary coordinates with $P$, map with $A$, and convert back to new coordinates with $P^{-1}$, so it is $P^{-1}AP$. $PAP^{-1}$ has the order reversed and is a different matrix."
+        }
+      },
+      {
+        "heading": "Even when the dimensions differ, or the vectors aren't lists of numbers",
+        "paragraphs": [
+          "For a linear map from $\\mathbb R^3$ to $\\mathbb R^2$, we put the images of the three basis vectors (each with 2 components) as columns, so the matrix is a $2\\times3$ matrix. For example, the matrix of $f(x,\\,y,\\,z)=(x+y,\\ y-z)$ is $\\begin{pmatrix}1&1&0\\\\0&1&-1\\end{pmatrix}$.",
+          "Once we fix a basis, even things that aren't arrows can be handled as lists of numbers. A polynomial $a+bx+cx^2$ of degree at most 2 can be computed with just like its coordinates $(a,\\,b,\\,c)$ with respect to the basis $1,\\,x,\\,x^2$, and linear maps such as differentiation can also be represented by matrices (Example 3)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the size of the matrix of a linear map from $\\mathbb R^3$ to $\\mathbb R^2$?",
+          "choices": [
+            "$2\\times3$",
+            "$3\\times2$"
+          ],
+          "answer": "$2\\times3$",
+          "why": "The number of columns is the dimension of the starting space, 3 (the number of basis vectors), and the number of rows is the dimension of the target space, 2. You can also remember it as the size for which $A\\mathbf x$ turns a 3-component vector into a 2-component one."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Linear maps and their matrices",
+        "fold": null,
+        "paragraphs": [
+          "\"Determined by where the basis vectors go\" and \"put the images as columns\" from before mean, precisely, the following. If $f:\\mathbb R^n\\to\\mathbb R^m$ is a linear map, there is exactly one $m\\times n$ matrix $A$ such that $f(\\mathbf x)=A\\mathbf x$ for every $\\mathbf x$."
+        ],
+        "formulas": [
+          "f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v),\\qquad f(c\\mathbf u)=cf(\\mathbf u)",
+          "A=\\begin{pmatrix}f(\\mathbf e_1)&f(\\mathbf e_2)&\\cdots&f(\\mathbf e_n)\\end{pmatrix},\\qquad f(\\mathbf x)=A\\mathbf x"
+        ],
+        "after": [
+          "Conversely, for any matrix $A$, $\\mathbf x\\mapsto A\\mathbf x$ is a linear map. A linear map always has $f(\\mathbf 0)=\\mathbf 0$ (because $f(\\mathbf 0)=f(0\\mathbf 0)=0f(\\mathbf 0)$).",
+          "Common mistake: a map that includes a translation, such as $f(x,\\,y)=(x+1,\\ y)$, has $f(\\mathbf 0)=(1,\\,0)\\neq\\mathbf 0$, so it is not a linear map and has no matrix (no form $A\\mathbf x$).",
+          "Common mistake: what goes in the columns are the images $f(\\mathbf e_j)$. When you build the matrix from the coefficients of the formulas, the coefficients of the first formula go in row 1. Writing $f(x,\\,y)=(x+2y,\\ 3x-y)$ as $\\begin{pmatrix}1&3\\\\2&-1\\end{pmatrix}$ gives the transpose (a different map)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The matrix with respect to general bases",
+        "fold": null,
+        "paragraphs": [
+          "\"Put the coordinates of the images of the basis vectors as columns\" from before is defined in general as follows. Let $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$ be a basis of $V$, $\\mathbf w_1,\\,\\dots,\\,\\mathbf w_m$ a basis of $W$, and $f:V\\to W$ a linear map."
+        ],
+        "formulas": [
+          "f(\\mathbf v_j)=a_{1j}\\mathbf w_1+a_{2j}\\mathbf w_2+\\cdots+a_{mj}\\mathbf w_m\\quad(j=1,\\dots,n)",
+          "A=(a_{ij}),\\qquad[f(\\mathbf x)]_W=A\\,[\\mathbf x]_V"
+        ],
+        "after": [
+          "$[\\mathbf x]_V$ is the coordinate vector of $\\mathbf x$ with respect to the basis $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$ (written as a column). Column $j$ of $A$ is the coordinate vector of $f(\\mathbf v_j)$ with respect to the basis of $W$.",
+          "Derivation: if $\\mathbf x=\\sum_j x_j\\mathbf v_j$, then by linearity $f(\\mathbf x)=\\sum_j x_jf(\\mathbf v_j)=\\sum_j x_j\\sum_i a_{ij}\\mathbf w_i=\\sum_i\\bigl(\\sum_j a_{ij}x_j\\bigr)\\mathbf w_i$. The coefficient of $\\mathbf w_i$, $\\sum_j a_{ij}x_j$, is exactly the $i$th component of $A[\\mathbf x]_V$.",
+          "Common mistake: the matrix of a map is determined only once we fix not just the map but also the bases (and their order). When we say \"the matrix of $f$,\" we always say with respect to which basis."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Change of basis",
+        "fold": null,
+        "paragraphs": [
+          "$P^{-1}AP$ from before is, precisely, the following formula. Let $A$ be the matrix of a linear map $f$ on $\\mathbb R^n$ with respect to the standard basis, and let $P$ be the matrix with the new basis vectors $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$ as columns ($P$ is invertible because they form a basis)."
+        ],
+        "formulas": [
+          "B=P^{-1}AP\\qquad(\\text{matrix with respect to the new basis})",
+          "B=Q^{-1}AP\\qquad(f:\\mathbb R^n\\to\\mathbb R^m,\\ \\text{with}\\ Q\\ \\text{the matrix of the target basis})"
+        ],
+        "after": [
+          "Derivation: a point with new coordinates $\\mathbf c$ has ordinary coordinates $P\\mathbf c$. Mapping it with $A$ gives $AP\\mathbf c$, and converting this to new coordinates gives $P^{-1}AP\\mathbf c$. This holds for every $\\mathbf c$, so the matrix that connects new coordinates to new coordinates is $P^{-1}AP$.",
+          "When there is an invertible $P$ with $B=P^{-1}AP$, we say that $A$ and $B$ are similar. Similar matrices represent the same linear map with respect to different bases.",
+          "Common mistake: the columns of $P$ are \"the new basis vectors written in the old coordinates.\" If you mix up $P$ and $P^{-1}$, or $P^{-1}AP$ and $PAP^{-1}$, you get a different matrix."
+        ],
+        "back": true
+      },
+      {
+        "heading": "What doesn't change when the basis changes",
+        "fold": null,
+        "paragraphs": [
+          "The two matrices for the reflection from before, $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ and $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$, have different entries, but both have determinant $-1$, and both have 0 as the sum of their diagonal entries (the trace, $\\operatorname{tr}$). This is no coincidence."
+        ],
+        "formulas": [
+          "\\det(P^{-1}AP)=\\det A,\\qquad\\operatorname{tr}(P^{-1}AP)=\\operatorname{tr}A,\\qquad\\operatorname{rank}(P^{-1}AP)=\\operatorname{rank}A"
+        ],
+        "after": [
+          "For the determinant, this follows from $\\det(P^{-1})\\det A\\det P=\\det A$, and for the trace, from $\\operatorname{tr}(XY)=\\operatorname{tr}(YX)$. The determinant is the area scale factor (with orientation) and the rank is the dimension of the image; both are properties of the map itself, independent of the basis.",
+          "So two matrices with different determinants or traces never represent the same linear map. Eigenvalues are also quantities that don't depend on the basis; we treat them in the lessons on eigenvalues and eigenvectors.",
+          "Common mistake: the converse is false. The identity matrix $I$ and the shear $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ have the same determinant and trace (1 and 2), but $P^{-1}IP=I$ for every $P$, so the identity matrix never represents the shear."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Composition and inverse maps",
+        "fold": "advanced",
+        "paragraphs": [
+          "If the matrix of $f$ is $A$ and the matrix of $g$ is $B$ (with the bases fixed in common), then the matrix of the composition $g\\circ f$, doing $f$ and then $g$, is the product $BA$. If $f$ has an inverse map, its matrix is $A^{-1}$."
+        ],
+        "formulas": [
+          "[g\\circ f]=BA,\\qquad[f^{-1}]=A^{-1}"
+        ],
+        "after": [
+          "This is because $g(f(\\mathbf x))=B(A\\mathbf x)=(BA)\\mathbf x$. In the product, \"the map done later goes on the left,\" and in general $BA\\neq AB$. For example, doing the reflection $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ twice gives the identity matrix as the product, which brings everything back."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the matrix of the linear map $f(x,\\,y,\\,z)=(x-z,\\ 2y+z)$ with respect to the standard basis, and use it to compute $f(1,\\,1,\\,1)$.",
+        "steps": [
+          "$f(\\mathbf e_1)=f(1,\\,0,\\,0)=(1,\\,0)$, $f(\\mathbf e_2)=(0,\\,2)$, and $f(\\mathbf e_3)=(-1,\\,1)$.",
+          "Putting these as columns gives $A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$ (a $2\\times3$ matrix). The first formula, $x-z$, has no $y$, so the second entry of row 1 is 0.",
+          "$A\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}=\\begin{pmatrix}1+0-1\\\\0+2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$.",
+          "Substituting directly into the formula also gives $f(1,\\,1,\\,1)=(1-1,\\ 2+1)=(0,\\,3)$, which matches."
+        ],
+        "answer": "$A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$, $f(1,\\,1,\\,1)=(0,\\,3)$"
+      },
+      {
+        "prompt": "For the linear map $f$ whose matrix with respect to the standard basis is $A=\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$, find the matrix $B$ with respect to the basis $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(0,\\,1)$.",
+        "steps": [
+          "Compute the images: $f(\\mathbf b_1)=A\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}3\\\\3\\end{pmatrix}=3\\mathbf b_1+0\\mathbf b_2$ and $f(\\mathbf b_2)=A\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}2\\\\3\\end{pmatrix}=2\\mathbf b_1+1\\mathbf b_2$.",
+          "Putting the coordinates as columns gives $B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$.",
+          "Let's also check with $P^{-1}AP$. $P=\\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$, $P^{-1}=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}$, $AP=\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}$, and $P^{-1}AP=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$.",
+          "The determinants are $\\det A=3$ and $\\det B=3\\times1-2\\times0=3$, the same."
+        ],
+        "answer": "$B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$ (both determinants are 3)"
+      },
+      {
+        "prompt": "For the map that differentiates polynomials of degree at most 2, $D(a+bx+cx^2)=b+2cx$, find its matrix with respect to the basis $1,\\,x,\\,x^2$ and the basis $1,\\,x$ of polynomials of degree at most 1, and compute $D(3-x+4x^2)$ with the matrix.",
+        "steps": [
+          "Images of the basis vectors: $D(1)=0=0\\cdot1+0\\cdot x$, $D(x)=1=1\\cdot1+0\\cdot x$, and $D(x^2)=2x=0\\cdot1+2\\cdot x$.",
+          "Putting the coordinates as columns, the matrix is $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$ ($2\\times3$).",
+          "The coordinates of $3-x+4x^2$ are $(3,\\,-1,\\,4)$, so $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}\\begin{pmatrix}3\\\\-1\\\\4\\end{pmatrix}=\\begin{pmatrix}-1\\\\8\\end{pmatrix}$.",
+          "The coordinates $(-1,\\,8)$ are the polynomial $-1+8x$. Differentiating directly also gives $(3-x+4x^2)'=-1+8x$, which matches."
+        ],
+        "answer": "The matrix is $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$, and $D(3-x+4x^2)=-1+8x$"
+      }
+    ],
+    "summary": [
+      "A linear map is determined by where the basis vectors go. For the standard basis, with the matrix $A$ whose columns are $f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$, we can write $f(\\mathbf x)=A\\mathbf x$ (the coefficients of the formulas line up as rows).",
+      "For general bases, put the coordinates of $f(\\mathbf v_j)$ with respect to the target basis in column $j$; then $[f(\\mathbf x)]_W=A[\\mathbf x]_V$. The matrix of a map is determined only once the bases and their order are fixed.",
+      "With the invertible matrix $P$ whose columns are the new basis vectors, the new matrix is $P^{-1}AP$; its entries change, but its determinant, trace, and rank do not."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-map/kernel-image": {
+    "hook": {
+      "title": "Why can't you tell an object's shape from its shadow?",
+      "lead": [
+        "With light shining straight down, the shadow of a point $(x,\\,y,\\,z)$ in space is the point $(x,\\,y)$ on the floor. This \"cast a shadow\" map is a linear map, and it completely erases the information about the height $z$. Points that overlap when seen from directly above cast the same shadow even if their heights differ, so you can't recover the original height from the shadow.",
+        "The set of vectors that a linear map sends to $\\mathbf 0$ is called the kernel, and the set of vectors that come out is called the image. In the shadow example, the dimension that disappeared, 1, plus the dimension that remained, 2, gives the original dimension, 3. On this page, we sort out the definitions of kernel and image and how to find them, this addition (the rank–nullity theorem), and how they relate to injective and surjective maps."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Kernel: all vectors sent to 0",
+        "paragraphs": [
+          "For a linear map $f:V\\to W$, the set of all $\\mathbf x$ with $f(\\mathbf x)=\\mathbf 0$ is called the kernel of $f$ and is written $\\ker f$. In the shadow map, every $(0,\\,0,\\,z)$ is sent to $\\mathbf 0$, so the kernel is the $z$-axis.",
+          "Adding a vector $\\mathbf k$ from the kernel doesn't change where a point goes, because $f(\\mathbf x+\\mathbf k)=f(\\mathbf x)+f(\\mathbf k)=f(\\mathbf x)$. The plane map $f(x,\\,y)=(x-y,\\ 2x-2y)$ sends a point to $\\mathbf 0$ when $x=y$, so its kernel is the line $\\{t(1,\\,1)\\}$. Move the point in this figure and check that sliding it in the direction of the kernel doesn't change where it goes."
+        ],
+        "demo": {
+          "id": "linear-map/kernel-image:squash"
+        },
+        "quick": {
+          "q": "Which vector is in the kernel of $f(x,\\,y)=(2x+y,\\ 4x+2y)$?",
+          "choices": [
+            "$(1,\\,2)$",
+            "$(1,\\,-2)$",
+            "$(-2,\\,-1)$"
+          ],
+          "answer": "$(1,\\,-2)$",
+          "why": "$f(1,\\,-2)=(2-2,\\ 4-4)=(0,\\,0)$. The kernel is the set of all points satisfying $2x+y=0$, that is, the line $\\{t(1,\\,-2)\\}$."
+        }
+      },
+      {
+        "heading": "Image: all vectors that come out",
+        "paragraphs": [
+          "The set of all outputs $f(\\mathbf x)$ of $f$ is called the image of $f$ and is written $\\operatorname{Im}f$. In the shadow map, every point on the floor has a point directly above it, so the image is the whole floor, $\\mathbb R^2$.",
+          "For a map given by a matrix $A$, $A\\mathbf x$ is a linear combination of the columns of $A$, so the image is the space spanned by the columns. The image of $f(x,\\,y)=(x-y,\\ 2x-2y)=(x-y)(1,\\,2)$ is the set of all constant multiples of $(1,\\,2)$, that is, the line $y=2x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which vector is in the image of $A=\\begin{pmatrix}1&-2\\\\3&-6\\end{pmatrix}$?",
+          "choices": [
+            "$(3,\\,1)$",
+            "$(1,\\,2)$",
+            "$(2,\\,6)$"
+          ],
+          "answer": "$(2,\\,6)$",
+          "why": "Column 2, $(-2,\\,-6)$, is $-2$ times column 1, $(1,\\,3)$, so the image is the set of all constant multiples of $(1,\\,3)$. $(2,\\,6)=2(1,\\,3)$ is in it, and the other two are not."
+        }
+      },
+      {
+        "heading": "Rank–nullity: what disappears + what remains = the original dimension",
+        "paragraphs": [
+          "The dimension of the kernel plus the dimension of the image equals the dimension of the starting space. In the shadow map, $\\dim\\ker f=1$ (the $z$-axis) and $\\dim\\operatorname{Im}f=2$ (the floor), and $1+2=3=\\dim\\mathbb R^3$. For the plane map $f(x,\\,y)=(x-y,\\ 2x-2y)$, both the kernel and the image are lines, so $1+1=2$.",
+          "It helps to think of it this way: of the $n$ directions of the starting space, the directions of the kernel get squashed and disappear, and the remaining directions survive as the image. This relation is called the rank–nullity theorem.",
+          "With the rank–nullity theorem, if you find just one of the kernel and the image, you know the dimension of the other. For example, the map $f(x,\\,y,\\,z,\\,w)=(x+z,\\ y-w)$ from $\\mathbb R^4$ to $\\mathbb R^2$ reaches both $(1,\\,0)$ and $(0,\\,1)$, so its image is 2-dimensional and its kernel is $4-2=2$-dimensional. Indeed, the kernel is the set of all points satisfying $z=-x$ and $w=y$, where $x$ and $y$ can be chosen freely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a linear map from $\\mathbb R^6$ to $\\mathbb R^4$ whose image is 4-dimensional, what is the dimension of the kernel?",
+          "choices": null,
+          "answer": "2",
+          "why": "By the rank–nullity theorem, $\\dim\\ker f=6-\\dim\\operatorname{Im}f=6-4=2$. You subtract from the dimension of the starting space, 6, not the dimension of the target, 4."
+        }
+      },
+      {
+        "heading": "For a matrix, row reduction gives you both",
+        "paragraphs": [
+          "The kernel of $A$ is the set of all solutions of the homogeneous system $A\\mathbf x=\\mathbf 0$. If you row-reduce and set the free variables equal to letters, you get one basis vector of the kernel for each free variable. A basis of the image is given by the columns of the original matrix that correspond to the pivot columns of the echelon form.",
+          "For example, for $A=\\begin{pmatrix}1&2&0&-1\\\\0&0&1&3\\end{pmatrix}$, which is in reduced row echelon form, $x_1=-2x_2+x_4$ and $x_3=-3x_4$, so the kernel is the set of all $x_2(-2,\\,1,\\,0,\\,0)+x_4(1,\\,0,\\,-3,\\,1)$, which is 2-dimensional. The pivots are in columns 1 and 3, so a basis of the image is $(1,\\,0),\\,(0,\\,1)$, and the image is all of $\\mathbb R^2$. Since $2+2=4$, the rank–nullity theorem holds too.",
+          "Elementary row operations do not change the solutions of $A\\mathbf x=\\mathbf 0$, so the original matrix and its echelon form have the same kernel. The image (the space spanned by the columns), however, can change under elementary row operations. For example, row-reducing $\\begin{pmatrix}1\\\\1\\end{pmatrix}$ gives $\\begin{pmatrix}1\\\\0\\end{pmatrix}$, and the image changes from the line $y=x$ to the $x$-axis. That is why we choose a basis of the image from the columns of the original matrix."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You reduced a $3\\times5$ matrix $A$ to row echelon form and found 2 pivots. What is $\\dim\\ker A$?",
+          "choices": null,
+          "answer": "3",
+          "why": "There are $5-2=3$ columns without pivots (free variables), so $\\dim\\ker A=3$. $\\dim\\operatorname{Im}A=2$, and $3+2=5$."
+        }
+      },
+      {
+        "heading": "Kernel and image tell you injective and surjective",
+        "paragraphs": [
+          "A map that always sends different points to different points is called injective (one-to-one), and a map that reaches the whole target space is called surjective (onto). A linear map is injective exactly when $\\ker f=\\{\\mathbf 0\\}$, and surjective exactly when $\\operatorname{Im}f=W$.",
+          "By the rank–nullity theorem, for a linear map from $\\mathbb R^n$ to $\\mathbb R^m$: if $n>m$, the kernel has dimension at least $n-m$, so the map cannot be injective; if $n<m$, the image has dimension at most $n$, so the map cannot be surjective. If $n=m$ (a square matrix), injective, surjective, and $\\det A\\neq0$ all mean the same thing."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Can a linear map from $\\mathbb R^3$ to $\\mathbb R^2$ be injective?",
+          "choices": [
+            "No, never",
+            "Yes, in some cases"
+          ],
+          "answer": "No, never",
+          "why": "The image lies in $\\mathbb R^2$, so it is at most 2-dimensional, and by the rank–nullity theorem the kernel is at least $3-2=1$-dimensional. A nonzero vector is sent to $\\mathbf 0$, so the map is not injective."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of kernel and image",
+        "fold": null,
+        "paragraphs": [
+          "\"All vectors sent to 0\" and \"all vectors that come out\" from before are, precisely, the following sets. Let $f:V\\to W$ be a linear map."
+        ],
+        "formulas": [
+          "\\ker f=\\{\\mathbf x\\in V\\mid f(\\mathbf x)=\\mathbf 0\\},\\qquad\\operatorname{Im}f=\\{f(\\mathbf x)\\mid\\mathbf x\\in V\\}"
+        ],
+        "after": [
+          "The kernel is a subspace of $V$, and the image is a subspace of $W$. For the kernel: $f(\\mathbf 0)=\\mathbf 0$, so $\\mathbf 0\\in\\ker f$; if $f(\\mathbf x)=f(\\mathbf y)=\\mathbf 0$, then $f(\\mathbf x+\\mathbf y)=\\mathbf 0$; and $f(c\\mathbf x)=cf(\\mathbf x)=\\mathbf 0$. The same works for the image, from $f(\\mathbf x)+f(\\mathbf y)=f(\\mathbf x+\\mathbf y)$ and $cf(\\mathbf x)=f(c\\mathbf x)$.",
+          "Common mistake: the kernel is a subspace of the input side $V$, and the image is a subspace of the output side $W$. For an $m\\times n$ matrix $A$, $\\ker A$ lies in $\\mathbb R^n$ and $\\operatorname{Im}A$ lies in $\\mathbb R^m$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find them for a matrix",
+        "fold": null,
+        "paragraphs": [
+          "\"Row reduction gives you both\" from before is, precisely, as follows. Let $A=(\\mathbf a_1\\ \\cdots\\ \\mathbf a_n)$ be an $m\\times n$ matrix."
+        ],
+        "formulas": [
+          "\\ker A=\\{\\mathbf x\\in\\mathbb R^n\\mid A\\mathbf x=\\mathbf 0\\},\\qquad\\dim\\ker A=n-\\operatorname{rank}A",
+          "\\operatorname{Im}A=\\operatorname{span}\\{\\mathbf a_1,\\dots,\\mathbf a_n\\},\\qquad\\dim\\operatorname{Im}A=\\operatorname{rank}A"
+        ],
+        "after": [
+          "A basis of the kernel consists of the solutions obtained from the reduced row echelon form by setting one free variable to 1 and the other free variables to 0, one for each free variable. A basis of the image consists of the original columns $\\mathbf a_j$ that correspond to the pivot columns.",
+          "$\\mathbf b\\in\\operatorname{Im}A$ is the same as $A\\mathbf x=\\mathbf b$ having a solution. If you want to describe the image by an equation, row-reduce $[A\\mid\\mathbf b]$ with the right-hand side left as letters, and read off the condition that the right-hand side of each all-0 row is 0 (Example 2).",
+          "The kernel also determines the form of the solutions of a system. If $\\mathbf x_0$ is one solution of $A\\mathbf x=\\mathbf b$, the set of all solutions is $\\mathbf x_0+\\ker A=\\{\\mathbf x_0+\\mathbf k\\mid\\mathbf k\\in\\ker A\\}$, because $A\\mathbf x=\\mathbf b$ implies $A(\\mathbf x-\\mathbf x_0)=\\mathbf 0$. There is exactly one solution only when $\\ker A=\\{\\mathbf 0\\}$.",
+          "Common mistake: a basis of the image uses the columns of the original matrix, not the columns of the echelon form. The columns of the echelon form have 0s in their lower entries and can span a different space from the original image."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The rank–nullity theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"What disappears + what remains = the original dimension\" from before is, precisely, the following theorem. Assume $V$ is finite-dimensional."
+        ],
+        "formulas": [
+          "\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V",
+          "(\\text{for a matrix})\\quad\\dim\\ker A+\\operatorname{rank}A=n\\quad(n\\ \\text{is the number of columns of}\\ A)"
+        ],
+        "after": [
+          "Derivation: for a matrix, the $n$ unknowns split into the unknowns of the pivot columns ($\\operatorname{rank}A$ of them) and the free variables ($\\dim\\ker A$ of them), so they add up to $n$. For a general $f$, if you extend a basis $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r$ of $\\ker f$ to a basis $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r,\\,\\mathbf u_1,\\,\\dots,\\,\\mathbf u_s$ of $V$, then $f(\\mathbf u_1),\\,\\dots,\\,f(\\mathbf u_s)$ form a basis of $\\operatorname{Im}f$, and $r+s=\\dim V$.",
+          "Common mistake: the right-hand side is the dimension $n$ of the starting space (the input side), not the dimension $m$ of the target space. For a matrix, it is the number of columns.",
+          "For the shadow map, $\\dim\\ker f=1$ and $\\dim\\operatorname{Im}f=2$, so $1+2=3$; for the identity map, $0+n=n$; for the zero map, $n+0=n$. It holds in the extreme cases too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Injective, surjective, kernel, and image",
+        "fold": null,
+        "paragraphs": [
+          "\"Kernel and image tell you injective and surjective\" from before is, precisely, the following equivalences. Let $f:V\\to W$ be a linear map, with $V,\\,W$ finite-dimensional."
+        ],
+        "formulas": [
+          "f\\ \\text{is injective}\\iff\\ker f=\\{\\mathbf 0\\}\\iff\\dim\\operatorname{Im}f=\\dim V",
+          "f\\ \\text{is surjective}\\iff\\operatorname{Im}f=W\\iff\\dim\\operatorname{Im}f=\\dim W"
+        ],
+        "after": [
+          "Derivation: if the map is injective, only $\\mathbf 0$ is sent to $\\mathbf 0$. Conversely, if $\\ker f=\\{\\mathbf 0\\}$ and $f(\\mathbf x)=f(\\mathbf y)$, then $f(\\mathbf x-\\mathbf y)=\\mathbf 0$, so $\\mathbf x-\\mathbf y=\\mathbf 0$.",
+          "If $\\dim V=\\dim W$, then by the rank–nullity theorem, \"injective $\\iff$ surjective.\" For a square matrix $A$ of order $n$, both are the same as $\\operatorname{rank}A=n$, $\\det A\\neq0$, and $A$ being invertible.",
+          "Common mistake: a map with $\\dim V>\\dim W$ cannot be injective, and a map with $\\dim V<\\dim W$ cannot be surjective. But $\\dim V\\le\\dim W$ does not by itself make a map injective (for example, the zero map from $\\mathbb R^2$ to $\\mathbb R^3$ is neither injective nor surjective)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Kernel and image of differentiation",
+        "fold": "advanced",
+        "paragraphs": [
+          "Think of the map $D:a+bx+cx^2\\mapsto b+2cx$, which differentiates polynomials of degree at most 2, as a map into polynomials of degree at most 1. The kernel is the polynomials whose derivative is 0, that is, the constants, which form a 1-dimensional space. The image is all polynomials of degree at most 1, which form a 2-dimensional space."
+        ],
+        "formulas": [
+          "\\dim\\ker D+\\dim\\operatorname{Im}D=1+2=3=\\dim\\{a+bx+cx^2\\}"
+        ],
+        "after": [
+          "If we think of the same $D$ as a map into polynomials of degree at most 2, the image (polynomials of degree at most 1) is smaller than the whole target (degree at most 2), so it is not surjective, and the kernel contains the constants, so it is not injective either. The starting space and the target have the same dimension, so it can never be that only one of the two holds."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find bases of the kernel and the image of $A=\\begin{pmatrix}1&-3&2\\\\2&-6&1\\\\1&-3&-1\\end{pmatrix}$, and check the rank–nullity theorem.",
+        "steps": [
+          "Subtracting twice row 1 from row 2 and row 1 from row 3 makes both rows 2 and 3 equal to $(0,\\,0,\\,-3)$. Subtracting row 2 from row 3 gives the echelon form $\\begin{pmatrix}1&-3&2\\\\0&0&-3\\\\0&0&0\\end{pmatrix}$. The pivots are in columns 1 and 3, and $\\operatorname{rank}A=2$.",
+          "Kernel: $-3z=0$ gives $z=0$, and $x-3y+2z=0$ gives $x=3y$. Setting $y=t$ gives $\\mathbf x=t(3,\\,1,\\,0)$, so a basis is $(3,\\,1,\\,0)$, and $\\dim\\ker A=1$.",
+          "Image: the original columns 1 and 3, which have pivots, $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$, form a basis, and $\\dim\\operatorname{Im}A=2$.",
+          "$1+2=3$, which matches the number of columns, 3. Check: $A(3,\\,1,\\,0)=(3-3,\\ 6-6,\\ 3-3)=(0,\\,0,\\,0)$."
+        ],
+        "answer": "Basis of the kernel: $(3,\\,1,\\,0)$ ($\\dim\\ker A=1$); basis of the image: $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$ ($\\dim\\operatorname{Im}A=2$)"
+      },
+      {
+        "prompt": "Describe the image of $A=\\begin{pmatrix}1&0&2\\\\1&1&3\\\\0&1&1\\end{pmatrix}$ by a single equation, and decide whether $(1,\\,3,\\,2)$ and $(1,\\,0,\\,0)$ are in the image.",
+        "steps": [
+          "Row-reduce $[A\\mid\\mathbf b]$ with the right-hand side as letters ($\\mathbf b=(b_1,\\,b_2,\\,b_3)$). Subtracting row 1 from row 2 gives $(0,\\,1,\\,1\\mid b_2-b_1)$.",
+          "Subtracting the new row 2 from row 3 gives $(0,\\,0,\\,0\\mid b_3-b_2+b_1)$. The condition for a solution is that this right-hand side is 0, so the image is the plane $b_1-b_2+b_3=0$.",
+          "For $(1,\\,3,\\,2)$, $1-3+2=0$, so it is in the image. Indeed, $A(1,\\,2,\\,0)=(1,\\,3,\\,2)$.",
+          "For $(1,\\,0,\\,0)$, $1-0+0=1\\neq0$, so it is not in the image."
+        ],
+        "answer": "The image is the plane $x-y+z=0$. $(1,\\,3,\\,2)$ is in it since $1-3+2=0$, and $(1,\\,0,\\,0)$ is not"
+      },
+      {
+        "prompt": "For a $3\\times5$ matrix $A$, the set of all solutions of $A\\mathbf x=\\mathbf 0$ was 2-dimensional. Is $\\mathbf x\\mapsto A\\mathbf x$ injective? Is it surjective?",
+        "steps": [
+          "$A$ is a map from $\\mathbb R^5$ to $\\mathbb R^3$, and $\\dim\\ker A=2$.",
+          "By the rank–nullity theorem, $\\dim\\operatorname{Im}A=5-2=3$.",
+          "The image is a 3-dimensional subspace of $\\mathbb R^3$, so it is all of $\\mathbb R^3$, and the map is surjective.",
+          "The kernel is not $\\{\\mathbf 0\\}$ (it is 2-dimensional), so the map is not injective."
+        ],
+        "answer": "Surjective, since $\\dim\\operatorname{Im}A=3$; not injective, since $\\dim\\ker A=2$"
+      }
+    ],
+    "summary": [
+      "The kernel $\\ker f$ of a linear map $f:V\\to W$ is the set of all vectors of $V$ sent to $\\mathbf 0$, and the image $\\operatorname{Im}f$ is the set of all vectors of $W$ that come out; both are subspaces. For a matrix, the kernel is the set of all solutions of $A\\mathbf x=\\mathbf 0$, and the image is the space spanned by the columns.",
+      "The rank–nullity theorem $\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V$ holds; for a matrix, $\\dim\\ker A=n-\\operatorname{rank}A$ ($n$ is the number of columns) and $\\dim\\operatorname{Im}A=\\operatorname{rank}A$.",
+      "Injective $\\iff\\ker f=\\{\\mathbf 0\\}$, and surjective $\\iff\\operatorname{Im}f=W$; for a square matrix, both are the same as $\\det A\\neq0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

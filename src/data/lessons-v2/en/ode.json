@@ -1,0 +1,686 @@
+{
+  "ode/separable": {
+    "hook": {
+      "title": "How many minutes until hot coffee is just right to drink?",
+      "lead": [
+        "A freshly brewed cup of coffee at 90 °C is left in a 20 °C room. While it is hot it cools quickly, and the closer it gets to room temperature, the more slowly it cools. Using the law \"the rate of cooling is proportional to the temperature difference from the room\" (Newton's law of cooling), if we express the temperature as a formula in time, we can find how long it takes to reach 55 °C.",
+        "An equation like this, which expresses a relationship between a function and its derivative, is called a differential equation. In this lesson, we learn about separable equations, which can be solved by splitting them into an expression in $x$ alone and an expression in $y$ alone and integrating. We will also make sure not to lose solutions when dividing both sides, and use the initial condition to decide the sign of a square root and the interval on which the solution is defined."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Look for a function that satisfies an equation involving its derivative",
+        "paragraphs": [
+          "If $T(t)$ °C is the temperature of the coffee at time $t$ minutes, the rate of cooling is $-T'(t)$, and the law can be written $T'=-k(T-20)$ ($k$ is a positive constant; here we take $k=0.1$). An equation like this, which expresses a relationship between an unknown function and its derivative, is called a differential equation, and a function that satisfies it is called a solution.",
+          "$T=20+70e^{-0.1t}$ is a solution. $T'=-7e^{-0.1t}$, which agrees with $-0.1(T-20)=-0.1\\times70e^{-0.1t}=-7e^{-0.1t}$, and at $t=0$, $T=90$. You can check whether something is a solution by substituting it.",
+          "The short line segments in this figure show the slope $T'$ at each point. Change the starting temperature and check that every solution curve approaches 20 °C."
+        ],
+        "demo": {
+          "id": "ode/separable:slope-field"
+        },
+        "quick": {
+          "q": "$y=5e^{-2x}$ is a solution of which differential equation?",
+          "choices": [
+            "$y'=-2y$",
+            "$y'=5y$",
+            "$y'=-10y$"
+          ],
+          "answer": "$y'=-2y$",
+          "why": "$y'=-10e^{-2x}=-2\\times5e^{-2x}=-2y$. The coefficient 5 remains after differentiating, so it is included in $y$ as is."
+        }
+      },
+      {
+        "heading": "Split x and y onto the two sides and integrate each",
+        "paragraphs": [
+          "In $y'=xe^{-y}$, the right side is the product of $x$, an expression in $x$ alone, and $e^{-y}$, an expression in $y$ alone. Viewing it as $y'=\\frac{dy}{dx}$ and gathering everything with $y$ on the left side and everything with $x$ on the right side gives $e^y\\,dy=x\\,dx$.",
+          "Integrating each side with respect to its own variable gives $e^y=\\frac{x^2}{2}+C$. The constants of integration that appear on both sides are combined, by taking their difference, into a single $C$ on the right side. Solving for $y$ gives $y=\\log\\left(\\frac{x^2}{2}+C\\right)$ (here $\\log$ is the natural logarithm, also written $\\ln$; they mean the same thing).",
+          "With the initial condition $y(0)=0$, $e^0=0+C$ gives $C=1$, and the solution is $y=\\log\\left(\\frac{x^2}{2}+1\\right)$. A differential equation whose right side is a product $f(x)g(y)$ like this is called separable."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the separated form of $y'=\\frac{x^2}{y^2}$?",
+          "choices": [
+            "$\\frac{dy}{y^2}=x^2\\,dx$",
+            "$y^2\\,dy=x^2\\,dx$",
+            "$y^2\\,dx=x^2\\,dy$"
+          ],
+          "answer": "$y^2\\,dy=x^2\\,dx$",
+          "why": "Multiplying both sides of $\\frac{dy}{dx}=\\frac{x^2}{y^2}$ by $y^2\\,dx$ gives $y^2\\,dy=x^2\\,dx$. Integrating gives $\\frac{y^3}{3}=\\frac{x^3}{3}+C$."
+        }
+      },
+      {
+        "heading": "The form $y'=f(x)\\,y$ leads to an exponential function",
+        "paragraphs": [
+          "If the right side has the form $f(x)\\,y$, as in $y'=-3x^2y$, then where $y\\neq0$ we can separate it as $\\frac{dy}{y}=-3x^2\\,dx$. Integrating gives $\\log|y|=-x^3+C$; the antiderivative of $\\frac{1}{y}$ has an absolute value.",
+          "$|y|=e^Ce^{-x^3}$, so $y=\\pm e^Ce^{-x^3}$. Combining $\\pm e^C$ into a new constant $A$ gives $y=Ae^{-x^3}$, and $y=0$, obtained with $A=0$, also satisfies the original equation, so the general solution is $y=Ae^{-x^3}$ ($A$ is any real number). If $y(0)=5$, then $A=5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the solution of $y'=-\\frac{y}{2}$, $y(0)=6$, what is the value at $x=2$?",
+          "choices": [
+            "$6e^{-2}$",
+            "$3e^{-1}$",
+            "$6e^{-1}$"
+          ],
+          "answer": "$6e^{-1}$",
+          "why": "The solution is $y=6e^{-\\frac{x}{2}}$, so $y(2)=6e^{-1}$. The exponent of $e$ is $-\\frac{2}{2}=-1$."
+        }
+      },
+      {
+        "heading": "Before dividing, check the cases that make it 0",
+        "paragraphs": [
+          "Dividing $y'=y^2$ by $y^2$ to separate gives $\\frac{dy}{y^2}=dx$, and integrating gives $-\\frac{1}{y}=x+C$, that is, $y=-\\frac{1}{x+C}$. But $y=0$ is also a solution, since $y'=0=0^2$, and yet no choice of $C$ produces it from this formula. The value $y=0$ that makes the divisor 0 must be checked separately before dividing and added in.",
+          "Also, if $y(0)=\\frac{1}{3}$, then $C=-3$ and $y=\\frac{1}{3-x}$. This solution grows without bound as $x$ approaches 3, and it is defined only for $x<3$. Move the starting point in this figure and check that the place where the solution blows up to infinity changes."
+        ],
+        "demo": {
+          "id": "ode/separable:slope-field:blowup"
+        },
+        "quick": {
+          "q": "Choose all the constant solutions (solutions where $y$ stays at one constant value) of $y'=y(y-4)$.",
+          "choices": [
+            "Only $y=0$",
+            "$y=0$ and $y=4$",
+            "Only $y=4$"
+          ],
+          "answer": "$y=0$ and $y=4$",
+          "why": "If $y$ is constant, then $y'=0$, so the values with $y(y-4)=0$, namely $y=0$ and $y=4$, are the constant solutions. When you solve by dividing by $y(y-4)$, these two are lost."
+        }
+      },
+      {
+        "heading": "When taking a square root, choose the sign from the initial value",
+        "paragraphs": [
+          "Solve $y'=\\frac{4}{y}$, $y(0)=-2$. Separating gives $y\\,dy=4\\,dx$, and integrating gives $\\frac{y^2}{2}=4x+C$. From $y(0)=-2$, $C=2$, so $y^2=8x+4$.",
+          "Of $y=\\pm\\sqrt{8x+4}$, the one that equals $-2$ at $x=0$ is the minus one, so the solution is $y=-\\sqrt{8x+4}$. At $y=0$, the right side $\\frac{4}{y}$ of the original equation is undefined, so we consider the solution on $8x+4>0$, that is, $x>-\\frac{1}{2}$.",
+          "Once you have an answer, substitute it into the original equation to check. $y'=-\\frac{4}{\\sqrt{8x+4}}$, which agrees with $\\frac{4}{y}=-\\frac{4}{\\sqrt{8x+4}}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of this solution $y=-\\sqrt{8x+4}$ at $x=4$?",
+          "choices": null,
+          "answer": "-6",
+          "why": "$8\\times4+4=36$, so $y=-\\sqrt{36}=-6$. The initial value is negative, so the solution stays negative."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Differential equations and solutions",
+        "fold": null,
+        "paragraphs": [
+          "Let us state the earlier \"equation involving a derivative\" precisely. An equation expressing a relationship between an unknown function $y(x)$ and its derivatives $y',\\ y'',\\ \\dots$ is called an (ordinary) differential equation, and the highest order of derivative it contains is called the order of the equation. $T'=-k(T-20)$ and $y'=y^2$ are first-order differential equations."
+        ],
+        "formulas": [
+          "y'=F(x,\\,y),\\qquad y(x_0)=y_0\\qquad(\\text{first-order initial value problem})"
+        ],
+        "after": [
+          "A function that is differentiable on some interval and satisfies the equation for every $x$ in that interval is called a solution. A formula that contains arbitrary constants and represents all solutions (or almost all solutions) is called the general solution, and a single solution obtained by giving the constants values is called a particular solution. For a first-order equation, the general solution usually has one arbitrary constant.",
+          "A problem in which an initial condition $y(x_0)=y_0$ is given and we find the solution that satisfies it is called an initial value problem. Think of a solution not just as a \"formula\" but together with the \"interval on which it is defined,\" which contains $x_0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to solve separable equations",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"split onto the two sides and integrate\" is, precisely, as follows. Let $f(x)$ be continuous on some interval and $g(y)$ continuous, with $g(y)\\neq0$ in the range under consideration."
+        ],
+        "formulas": [
+          "\\frac{dy}{dx}=f(x)\\,g(y)\\quad\\Longrightarrow\\quad\\int\\frac{dy}{g(y)}=\\int f(x)\\,dx+C"
+        ],
+        "after": [
+          "Derivation: If $G(y)$ is an antiderivative of $\\frac{1}{g(y)}$, then by the chain rule, $\\frac{d}{dx}G(y(x))=\\frac{y'(x)}{g(y(x))}=f(x)$. So $G(y(x))$ is an antiderivative of $f$, and $G(y)=\\int f(x)\\,dx+C$. Moving $dy$ and $dx$ around like fractions is a shorthand for this.",
+          "The steps are: (1) find the $y$ with $g(y)=0$ and write down the constant solutions; (2) assuming $g(y)\\neq0$, separate and integrate both sides; (3) solve for $y$ if needed; (4) determine the constant from the initial condition; (5) check the interval on which the solution is defined, and substitute into the original equation to check.",
+          "Common mistake: $\\int y^{-2}\\,dy=-\\frac{1}{y}$. The coefficient of $y^{-1}$ is $-1$, from dividing by the exponent $-1$, so if you drop the sign and write $\\frac{1}{y}$, you get a function that does not satisfy the original equation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general solution of $y'=f(x)\\,y$, and growth and decay",
+        "fold": null,
+        "paragraphs": [
+          "The method used for $y'=-3x^2y$ above always works when $f(x)$ is continuous. Let $F(x)$ be one antiderivative of $f(x)$."
+        ],
+        "formulas": [
+          "y'=f(x)\\,y\\quad\\Longrightarrow\\quad y=Ae^{F(x)}\\qquad(A\\ \\text{is any real number})",
+          "y'=ky\\ \\Longrightarrow\\ y=y_0e^{kx},\\qquad T'=-k(T-T_a)\\ \\Longrightarrow\\ T=T_a+(T_0-T_a)e^{-kt}"
+        ],
+        "after": [
+          "The left formula in the second line describes change in which the rate of growth is proportional to the current amount (exponential growth if $k>0$, decay if $k<0$), with $y_0=y(0)$. The right one is Newton's law of cooling, where $T_a$ is the room temperature and $T_0$ is the initial temperature. If you regard $T-T_a$ as a single unknown function, it has the same form as the left one.",
+          "Common mistake: It is wrong to go from $\\log|y|=F(x)+C$ to $y=e^{F(x)}+C$. Since $e^{F+C}=e^Ce^F$, the constant enters not by addition but by multiplication, in the form $Ae^{F(x)}$.",
+          "Common mistake: $\\pm e^C$ is never 0, but $y=0$ is also a solution, so the combined constant $A$ must include 0 as well. If you take $A$ to be \"a nonzero constant,\" one solution is lost."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constant solutions and the interval on which a solution is defined",
+        "fold": null,
+        "paragraphs": [
+          "The constant solutions we saw for $y'=y^2$ and $y'=y(y-4)$ can be described as follows. If there is a $y_0$ with $g(y_0)=0$, then the constant function $y=y_0$ is a solution of $y'=f(x)g(y)$."
+        ],
+        "formulas": [
+          "g(y_0)=0\\ \\Longrightarrow\\ y\\equiv y_0\\ \\text{is a solution}"
+        ],
+        "after": [
+          "If $f$ is continuous, and $g$ is differentiable with $g'$ continuous, then the initial value problem has exactly one solution, and the curves of different solutions do not cross. So if $y(x_0)$ is not $y_0$, the solution never passes through $y_0$ along the way, and we may divide while keeping $g(y)\\neq0$.",
+          "Common mistake: When solving $y'=y^2$, it is wrong to say \"we divided by $y^2$, so $y=0$ is not a solution.\" Substituting $y=0$ into the original equation makes both sides 0, so it is a constant solution. Dividing removes this solution, so add it back separately.",
+          "A solution can grow without bound partway through the interval of its domain. $y=\\frac{1}{3-x}$ cannot be continued past $x=3$, so the solution with $y(0)=\\frac{1}{3}$ is defined only on the interval $x<3$. Even though the formula can also be computed for $x>3$, that part must not be included in the same solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "An example where the solution is not unique",
+        "fold": "advanced",
+        "paragraphs": [
+          "Where $g$ is not differentiable, the solution of an initial value problem may not be uniquely determined. $y'=3y^{\\frac{2}{3}}$, $y(0)=0$ is such an example."
+        ],
+        "formulas": [
+          "y\\equiv0\\qquad\\text{and}\\qquad y=x^3\\qquad\\text{are both solutions of}\\ y'=3y^{\\frac{2}{3}},\\ y(0)=0\\ \\text{(the same initial value problem)}"
+        ],
+        "after": [
+          "If $y=x^3$, then $y'=3x^2$, which agrees with $3y^{\\frac{2}{3}}=3(x^3)^{\\frac{2}{3}}=3x^2$ ($y^{\\frac{2}{3}}$ is the square of the cube root of $y$). This happens because $g(y)=3y^{\\frac{2}{3}}$ is not differentiable at $y=0$, so the condition for uniqueness does not hold.",
+          "Moreover, if you choose any $a\\ge0$, the function that stays at $y=0$ for $x\\le a$ and rises as $y=(x-a)^3$ for $x\\ge a$ is also a solution. In a physical model, an equation like this means that \"when it starts moving cannot be determined by the equation alone.\""
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "How many minutes until the coffee from the beginning ($T'=-0.1(T-20)$, $T(0)=90$) reaches 55 °C?",
+        "steps": [
+          "The solution is $T=20+70e^{-0.1t}$ ($T-20=70e^{-0.1t}$).",
+          "From $20+70e^{-0.1t}=55$, $e^{-0.1t}=\\frac{35}{70}=\\frac{1}{2}$.",
+          "Taking the natural logarithm of both sides, $-0.1t=\\log\\frac{1}{2}=-\\log2$, so $t=10\\log2=6.931\\ldots$."
+        ],
+        "answer": "After $10\\log2$ minutes (about 6.93 minutes)"
+      },
+      {
+        "prompt": "Solve the initial value problem $y'=1+y^2$, $y(0)=1$, and find the value at $x=\\frac{\\pi}{12}$.",
+        "steps": [
+          "$1+y^2$ is always positive, so there are no constant solutions, and we can separate it as $\\frac{dy}{1+y^2}=dx$.",
+          "Integrating gives $\\tan^{-1}y=x+C$. From $y(0)=1$, $C=\\tan^{-1}1=\\frac{\\pi}{4}$.",
+          "$y=\\tan\\left(x+\\frac{\\pi}{4}\\right)$, a solution on the interval $-\\frac{3\\pi}{4}<x<\\frac{\\pi}{4}$ so that $\\tan$ is defined.",
+          "$y\\left(\\frac{\\pi}{12}\\right)=\\tan\\frac{\\pi}{3}=\\sqrt3$."
+        ],
+        "answer": "$y=\\tan\\left(x+\\frac{\\pi}{4}\\right)$ ($-\\frac{3\\pi}{4}<x<\\frac{\\pi}{4}$); the value at $x=\\frac{\\pi}{12}$ is $\\sqrt3$ (about 1.732)"
+      },
+      {
+        "prompt": "Solve the initial value problem $y'=\\frac{2y}{x+1}$, $y(0)=1$, for $x>-1$.",
+        "steps": [
+          "$y=0$ is a constant solution, but since $y(0)=1$, it is not this solution. Assuming $y\\neq0$, separate as $\\frac{dy}{y}=\\frac{2\\,dx}{x+1}$.",
+          "Integrating gives $\\log|y|=2\\log(x+1)+C$ ($x+1>0$), so $y=A(x+1)^2$.",
+          "From $y(0)=1$, $A=1$, so $y=(x+1)^2$.",
+          "Check: $y'=2(x+1)$ and $\\frac{2y}{x+1}=\\frac{2(x+1)^2}{x+1}=2(x+1)$, which agree."
+        ],
+        "answer": "$y=(x+1)^2$ (for example, $4$ at $x=1$)"
+      }
+    ],
+    "summary": [
+      "Solve $y'=f(x)g(y)$ by separating it as $\\frac{dy}{g(y)}=f(x)\\,dx$, integrating both sides, and combining the constants of integration into one. The general solution of $y'=f(x)\\,y$ is $y=Ae^{F(x)}$ ($A$ is any real number, including 0).",
+      "Before dividing by $g(y)$, find the constant solutions $y=y_0$ with $g(y_0)=0$ and add them. Dividing by an expression like $y^2$ loses these solutions.",
+      "Use the initial condition to determine the constant and the sign of the square root, give the interval on which the solution is defined (up to just before a point where it blows up to infinity or where the formula is undefined) with your answer, and finally substitute to check."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "ode/linear-first": {
+    "hook": {
+      "title": "With a continuous IV drip, how high does the amount of medicine in the body get?",
+      "lead": [
+        "Medicine is given by IV drip at a steady 2 mg per minute. Suppose the body removes the medicine at a rate proportional to the amount $y$ mg in the body at that moment ($0.5y$ mg per minute). The rate of change of the amount is \"rate in − rate out,\" so $y'=2-0.5y$. Does the medicine increase without limit, or does it settle at some amount?",
+        "A differential equation that is of first degree in $y$ and $y'$, like $y'+0.5y=2$, is called a first-order linear differential equation. When the amount put in changes over time, separation of variables no longer works. In this lesson, we learn a method that multiplies both sides by an \"integrating factor\" to combine the left side into a single derivative, and why the solution has the form \"homogeneous solution + particular solution.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Rearrange into a form of first degree in y and y′",
+        "paragraphs": [
+          "Let $P(x),\\ Q(x)$ be functions of $x$ alone. A differential equation that can be written in the form $y'+P(x)\\,y=Q(x)$ is called a first-order linear differential equation. $y$ and $y'$ are only multiplied by expressions in $x$; forms like $y^2$, $\\sin y$, or $yy'$ do not appear.",
+          "To put a given equation into this form (the standard form), move the $y$ terms to the left side. For example, $y'=\\cos x-2y$ becomes $y'+2y=\\cos x$, with $P(x)=2$ and $Q(x)=\\cos x$. Moving $-2y$ from the right side to the left makes it $+2y$, so watch the sign of $P$.",
+          "The equation $y'+0.5y=2$ from the beginning can be written $y'=-0.5(y-4)$, so it can also be solved by separation of variables. But when $x$ appears on the right side, as in $y'+2y=6e^x$, it cannot be split into a product of an expression in $y$ and an expression in $x$, and separation of variables cannot be used. The method of this lesson also works for equations like this."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following is a first-order linear differential equation?",
+          "choices": [
+            "$y'=y^2+x$",
+            "$y'+x^2y=\\sin x$",
+            "$yy'=x$"
+          ],
+          "answer": "$y'+x^2y=\\sin x$",
+          "why": "$y$ and $y'$ are of first degree, and the coefficient $x^2$ and the right side $\\sin x$ are expressions in $x$ alone, so it is linear. Equations containing $y^2$ or $yy'$ are not linear."
+        }
+      },
+      {
+        "heading": "If the right side is 0, it can be solved by separation of variables",
+        "paragraphs": [
+          "$y'+P(x)\\,y=0$, the case $Q(x)=0$, is called the homogeneous equation. Written as $y'=-P(x)\\,y$, it is separable, so the general solution is $y=Ce^{-\\int P(x)\\,dx}$ ($C$ is an arbitrary constant).",
+          "For example, for $y'+3x^2y=0$, $\\int3x^2\\,dx=x^3$, so $y=Ce^{-x^3}$. For the nonhomogeneous equation with $Q(x)\\neq0$ too, this $e^{-\\int P\\,dx}$ is the key to solving it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $y'+4y=0$, $y(0)=3$?",
+          "choices": [
+            "$e^{-4x}+2$",
+            "$3e^{4x}$",
+            "$3e^{-4x}$"
+          ],
+          "answer": "$3e^{-4x}$",
+          "why": "$P=4$, so the general solution is $y=Ce^{-4x}$, and $y(0)=3$ gives $C=3$. The minus sign in the exponent comes from the minus in $-\\int P\\,dx$."
+        }
+      },
+      {
+        "heading": "Multiply by an integrating factor to make the left side the derivative of a product",
+        "paragraphs": [
+          "Let's solve $y'+2y=6e^x$. Multiplying both sides by $e^{2x}$ makes the left side $e^{2x}y'+2e^{2x}y$, which is exactly the derivative of a product, $(e^{2x}y)'=e^{2x}y'+(e^{2x})'y$.",
+          "So $(e^{2x}y)'=6e^{3x}$, and integrating both sides gives $e^{2x}y=2e^{3x}+C$. Dividing by $e^{2x}$ gives the general solution $y=2e^x+Ce^{-2x}$.",
+          "A function we multiply by to combine the left side into a single derivative like this is called an integrating factor. For $y'+Py=Q$, the integrating factor is $e^{\\int P\\,dx}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the integrating factor of $y'-5y=x^2$?",
+          "choices": [
+            "$e^{5x}$",
+            "$e^{-5x}$",
+            "$e^{-5}$"
+          ],
+          "answer": "$e^{-5x}$",
+          "why": "In standard form, $P(x)=-5$, so it is $e^{\\int(-5)\\,dx}=e^{-5x}$. Then $(e^{-5x}y)'=e^{-5x}y'-5e^{-5x}y$, which matches the left side."
+        }
+      },
+      {
+        "heading": "Even when the coefficient is an expression in x, it is solved the same way",
+        "paragraphs": [
+          "For $y'+\\frac{2}{x}\\,y=5x^2$ ($x>0$), $\\int\\frac{2}{x}\\,dx=2\\log x$ (here $\\log$ is the natural logarithm, also written $\\ln$; they mean the same thing), so the integrating factor is $e^{2\\log x}=x^2$. Since we are working with $x>0$, the absolute value in $\\log|x|$ can be dropped.",
+          "Multiplying both sides by $x^2$ gives $(x^2y)'=5x^4$, and integrating gives $x^2y=x^5+C$, that is, $y=x^3+\\frac{C}{x^2}$. When you divide by $x^2$ at the end, don't forget to divide the constant $C$ as well."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the integrating factor of $y'+\\frac{3}{x}\\,y=1$ ($x>0$)?",
+          "choices": [
+            "$x^3$",
+            "$3\\log x$",
+            "$e^{3x}$"
+          ],
+          "answer": "$x^3$",
+          "why": "$\\int\\frac{3}{x}\\,dx=3\\log x$, so it is $e^{3\\log x}=x^3$. $3\\log x$ is the exponent, not the integrating factor itself."
+        }
+      },
+      {
+        "heading": "General solution = \"homogeneous solution + one particular solution\"",
+        "paragraphs": [
+          "In $y=2e^x+Ce^{-2x}$ from above, $Ce^{-2x}$ is the general solution of the homogeneous equation $y'+2y=0$, and $2e^x$, corresponding to $C=0$, is one solution of the nonhomogeneous equation (a particular solution). The general solution of a first-order linear equation always has this form: \"general homogeneous solution + one particular solution.\"",
+          "For the IV drip from the beginning, a particular solution of $y'+0.5y=2$ is the constant $y=4$, and the homogeneous solution is $Ce^{-0.5t}$, so $y=4+Ce^{-0.5t}$. If there is 0 mg at first, then $C=-4$ and $y=4\\left(1-e^{-0.5t}\\right)$, so the medicine approaches 4 mg and settles there.",
+          "In this figure, even if you change the starting point, the homogeneous part approaches 0, so every solution approaches the same particular solution's curve. If you switch to an equation where the amount put in changes periodically, the solutions line up into the same wave shape."
+        ],
+        "demo": {
+          "id": "ode/separable:slope-field:linear"
+        },
+        "quick": {
+          "q": "If the drip rate is changed to 3 mg per minute, $y'=3-0.5y$, what amount does the medicine approach, in mg?",
+          "choices": null,
+          "answer": "6",
+          "why": "The constant particular solution comes from $0=3-0.5y$, so $y=6$. The homogeneous part $Ce^{-0.5t}$ approaches 0, so from any initial value the amount approaches 6 mg."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "First-order linear differential equations",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"first-degree form\" is, precisely, an equation of the following form. Let $P(x),\\ Q(x)$ be functions continuous on some interval $I$."
+        ],
+        "formulas": [
+          "y'+P(x)\\,y=Q(x)"
+        ],
+        "after": [
+          "When $Q(x)$ is identically 0, the equation is called homogeneous; otherwise, nonhomogeneous. \"Linear\" refers to the property that if $y_1,\\ y_2$ are solutions of the homogeneous equation, then $c_1y_1+c_2y_2$ formed with constants $c_1,\\ c_2$ is also a solution (superposition).",
+          "Common mistake: the sign when converting to standard form. $y'=3y+x^2$ becomes $y'-3y=x^2$, so $P(x)=-3$, not $P(x)=3$. Move the $y$ term to the left side first, then read off $P$.",
+          "When the coefficient of $y'$ is not 1 ($a(x)y'+b(x)y=c(x)$), divide by $a(x)$ on an interval where $a(x)\\neq0$, then put it in standard form. At a point where $a(x)=0$, the interval of the solution usually splits there."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Integrating factors",
+        "fold": null,
+        "paragraphs": [
+          "The $e^{2x}$ and $x^2$ from before are determined by the following condition. We want to multiply by a positive function $\\mu(x)$ so that the left side becomes $(\\mu y)'$."
+        ],
+        "formulas": [
+          "(\\mu y)'=\\mu y'+\\mu'y=\\mu y'+\\mu Py\\iff\\mu'=P\\mu\\iff\\mu(x)=e^{\\int P(x)\\,dx}"
+        ],
+        "after": [
+          "$\\mu'=P\\mu$ is separable; integrating $\\frac{\\mu'}{\\mu}=P$ gives $\\log\\mu=\\int P\\,dx$. A different constant in the antiderivative only changes $\\mu$ by a constant factor, and any choice gives the same solution, so we take the constant to be 0.",
+          "After multiplying by the integrating factor, the equation becomes $(\\mu y)'=\\mu Q$. The left side is a single derivative, so we can integrate both sides and solve: $\\mu y=\\int\\mu Q\\,dx+C$.",
+          "Common mistake: If $P(x)=\\frac{k}{x}$, then $\\int P\\,dx=k\\log|x|$ and $\\mu=|x|^k$. If you work with $x>0$, $\\mu=x^k$; if $x<0$, $(-x)^k$; either way the solution has the same formula (they differ only by a constant factor in $\\mu$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general solution formula, and uniqueness of the solution",
+        "fold": null,
+        "paragraphs": [
+          "Writing the result of solving with an integrating factor as a single formula gives the following. $\\int P\\,dx$ is one antiderivative of $P$, and $C$ is an arbitrary constant."
+        ],
+        "formulas": [
+          "y=e^{-\\int P(x)\\,dx}\\left(\\int Q(x)\\,e^{\\int P(x)\\,dx}\\,dx+C\\right)"
+        ],
+        "after": [
+          "For example, for $y'+3x^2y=6x^2$, the integrating factor is $e^{x^3}$, and $\\left(e^{x^3}y\\right)'=6x^2e^{x^3}$. The right side is the derivative of $2e^{x^3}$, so $e^{x^3}y=2e^{x^3}+C$, that is, $y=2+Ce^{-x^3}$.",
+          "If $P,\\ Q$ are continuous on the interval $I$, then for any choice of a point $x_0$ in $I$ and a value $y_0$, there is exactly one solution satisfying the initial condition $y(x_0)=y_0$, and it is defined on all of $I$. Unlike the separable equation $y'=y^2$, it never blows up to infinity partway.",
+          "Common mistake: Add the constant of integration $C$ right after computing $\\int\\mu Q\\,dx$, before dividing by $\\mu$. If you attach $+C$ after dividing, you get $+C$ instead of $Ce^{-\\int P\\,dx}$, and the form of the homogeneous solution breaks.",
+          "Common mistake: The outer exponential is $e^{-\\int P\\,dx}$, and the inner one is $e^{+\\int P\\,dx}$. Swapping the signs gives a different function that does not satisfy the original equation. Substitute the answer into the original equation to check."
+        ]
+      },
+      {
+        "heading": "Variation of parameters",
+        "fold": "derivation",
+        "paragraphs": [
+          "The same formula can also be found by replacing the constant $C$ in the homogeneous solution $y=Ce^{-\\int P\\,dx}$ with a function $C(x)$. This method is called variation of parameters (variation of constants)."
+        ],
+        "formulas": [
+          "y=C(x)\\,e^{-\\int P\\,dx}\\ \\Longrightarrow\\ y'+Py=C'(x)\\,e^{-\\int P\\,dx}=Q(x)\\ \\Longrightarrow\\ C(x)=\\int Q\\,e^{\\int P\\,dx}\\,dx+C"
+        ],
+        "after": [
+          "Differentiating $y=C(x)e^{-\\int P\\,dx}$ gives $C'e^{-\\int P\\,dx}-PCe^{-\\int P\\,dx}$, and adding $Py$ cancels the second term, leaving only $C'e^{-\\int P\\,dx}$. This equals $Q$, so integrating $C'=Qe^{\\int P\\,dx}$ gives $C(x)$, which leads to the same general solution as the integrating factor method.",
+          "Variation of parameters is an idea that can also be used for linear differential equations of second and higher order."
+        ]
+      },
+      {
+        "heading": "The structure of solutions, and behavior after a long time",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"general homogeneous solution + one particular solution\" can be stated as follows. Let $y_p$ be one solution of the nonhomogeneous equation."
+        ],
+        "formulas": [
+          "y=y_p+Ce^{-\\int P\\,dx}"
+        ],
+        "after": [
+          "The difference $y-y_p$ between a nonhomogeneous solution $y$ and $y_p$ satisfies $(y-y_p)'+P(y-y_p)=Q-Q=0$, so it is a solution of the homogeneous equation. Therefore every solution has the form of $y_p$ plus a homogeneous solution.",
+          "If $P$ is a positive constant $k$, the homogeneous part $Ce^{-kx}$ approaches 0 over time, and the solution approaches $y_p$ regardless of the initial value. The transient part dies out, and the steady-state behavior determined by the input remains.",
+          "For example, if a resistor $R$ and a capacitor (capacitance $C_0$) are connected to a battery of voltage $E$, the charge $q$ satisfies $Rq'+\\frac{q}{C_0}=E$. If $q(0)=0$, then $q=C_0E\\left(1-e^{-\\frac{t}{RC_0}}\\right)$, and $RC_0$ is a rough measure of the time it takes to settle (the time constant)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The Bernoulli differential equation",
+        "fold": "advanced",
+        "paragraphs": [
+          "$y'+P(x)\\,y=Q(x)\\,y^n$ ($n\\neq0,\\ 1$) is not linear, but setting $u=y^{1-n}$ turns it into a linear equation."
+        ],
+        "formulas": [
+          "u=y^{1-n}\\ \\Longrightarrow\\ u'+(1-n)P(x)\\,u=(1-n)Q(x)"
+        ],
+        "after": [
+          "This follows from $u'=(1-n)y^{-n}y'$ together with $y^{-n}y'+Py^{1-n}=Q$, which is the equation divided by $y^n$. For example, for $y'+y=y^2$, $u=\\frac{1}{y}$ gives $u'-u=-1$ and $u=1+Ce^x$, so $y=\\frac{1}{1+Ce^x}$.",
+          "Since we divide by $y^n$, if $n>0$ the solution $y=0$ is lost. As with separable equations, check it separately before dividing and add it."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the initial value problem $y'+2y=6e^x$, $y(0)=5$, and find the value at $x=1$.",
+        "steps": [
+          "The general solution, found with the integrating factor $e^{2x}$, is $y=2e^x+Ce^{-2x}$.",
+          "From $y(0)=2+C=5$, $C=3$, so $y=2e^x+3e^{-2x}$.",
+          "Check: $y'=2e^x-6e^{-2x}$, and $y'+2y=2e^x-6e^{-2x}+4e^x+6e^{-2x}=6e^x$, so it satisfies the original equation.",
+          "$y(1)=2e+3e^{-2}=5.4366+0.4060=5.8426\\ldots$."
+        ],
+        "answer": "$y=2e^x+3e^{-2x}$; the value at $x=1$ is about 5.843"
+      },
+      {
+        "prompt": "Solve the initial value problem $xy'-3y=x^4$ ($x>0$), $y(1)=3$, and find the value at $x=2$.",
+        "steps": [
+          "Dividing by $x$ to get standard form gives $y'-\\frac{3}{x}\\,y=x^3$, so $P(x)=-\\frac{3}{x}$.",
+          "The integrating factor is $e^{-3\\log x}=x^{-3}$. Multiplying both sides by it gives $\\left(\\frac{y}{x^3}\\right)'=1$, and integrating gives $\\frac{y}{x^3}=x+C$.",
+          "From $y(1)=3$, $3=1+C$, so $C=2$ and $y=x^4+2x^3$.",
+          "Check: $xy'-3y=x(4x^3+6x^2)-3(x^4+2x^3)=x^4$. At $x=2$, the value is $16+16=32$."
+        ],
+        "answer": "$y=x^4+2x^3$; the value at $x=2$ is 32"
+      },
+      {
+        "prompt": "Solve the initial value problem $y'+2y=\\sin x$, $y(0)=0$.",
+        "steps": [
+          "The integrating factor is $e^{2x}$, and $(e^{2x}y)'=e^{2x}\\sin x$.",
+          "Using integration by parts twice gives $\\int e^{2x}\\sin x\\,dx=\\frac{e^{2x}(2\\sin x-\\cos x)}{5}+C$ (differentiating the right side gives back $e^{2x}\\sin x$).",
+          "Dividing by $e^{2x}$ gives $y=\\frac{2\\sin x-\\cos x}{5}+Ce^{-2x}$. From $y(0)=-\\frac{1}{5}+C=0$, $C=\\frac{1}{5}$.",
+          "$y=\\frac{2\\sin x-\\cos x+e^{-2x}}{5}$. As time passes, the $e^{-2x}$ part dies out, and only the wave $\\frac{2\\sin x-\\cos x}{5}$ remains."
+        ],
+        "answer": "$y=\\frac{2\\sin x-\\cos x+e^{-2x}}{5}$ (for example, about 0.2004 at $x=\\pi$)"
+      }
+    ],
+    "summary": [
+      "Handle a first-order linear differential equation by putting it in standard form $y'+P(x)\\,y=Q(x)$, watching the sign of $P$ when moving the $y$ terms to the left side.",
+      "Multiplying by the integrating factor $\\mu=e^{\\int P\\,dx}$ gives $(\\mu y)'=\\mu Q$; integrate, add $C$, and then divide by $\\mu$ to get the general solution $y=e^{-\\int P\\,dx}\\left(\\int Qe^{\\int P\\,dx}\\,dx+C\\right)$ (variation of parameters gives the same result).",
+      "The general solution is \"general homogeneous solution $Ce^{-\\int P\\,dx}$ + one particular solution,\" and on an interval where $P,\\ Q$ are continuous, the initial condition determines exactly one solution. If $P$ is a positive constant, every solution approaches the particular solution."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "ode/second-order": {
+    "hook": {
+      "title": "How do you stop a spring's bouncing just right?",
+      "lead": [
+        "A weight attached to a spring is pulled out by 1 and released. If $c$ is the strength of the resistance from air or oil, the position $y$ at time $t$ satisfies $y''+cy'+9y=0$. If $c$ is small, the weight bounces back and forth and slowly comes to rest; if $c$ is too large, it doesn't bounce, but it takes a long time to return to its original position.",
+        "Devices that should return quickly without bouncing, like a door closer, are designed to aim for a strength close to the dividing line between these. In this lesson, we solve equations of the form $y''+py'+qy=0$ using a quadratic equation called the \"characteristic equation,\" and learn that the behavior splits into three types depending on whether its roots are real, a repeated root, or complex. At the end, we will also calculate the dividing value of $c$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Try an exponential function, and you get a quadratic equation",
+        "paragraphs": [
+          "$y''+py'+qy=0$, with constants $p,\\ q$, is called a second-order linear homogeneous differential equation with constant coefficients. As a function $y$ whose form barely changes even when differentiated twice, let's try $y=e^{\\lambda x}$ ($\\lambda$ is a constant).",
+          "For example, substituting $y=e^{\\lambda x}$ into $y''+y'-6y=0$: since $y'=\\lambda e^{\\lambda x}$ and $y''=\\lambda^2e^{\\lambda x}$, we get $(\\lambda^2+\\lambda-6)e^{\\lambda x}=0$. $e^{\\lambda x}$ is never 0, so it is a solution when $\\lambda^2+\\lambda-6=0$, that is, when $\\lambda=2,\\ -3$.",
+          "$\\lambda^2+p\\lambda+q=0$ is called the characteristic equation. It is the equation obtained by replacing $y'',\\ y',\\ y$ in the differential equation with $\\lambda^2,\\ \\lambda,\\ 1$, respectively."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the roots of the characteristic equation of $y''-7y'+10y=0$?",
+          "choices": [
+            "$-2$ and $-5$",
+            "$2$ and $5$",
+            "$1$ and $10$"
+          ],
+          "answer": "$2$ and $5$",
+          "why": "The characteristic equation is $\\lambda^2-7\\lambda+10=(\\lambda-2)(\\lambda-5)=0$, so $\\lambda=2,\\ 5$. $e^{2x}$ and $e^{5x}$ are solutions."
+        }
+      },
+      {
+        "heading": "Superpose, then determine the constants from the initial conditions",
+        "paragraphs": [
+          "If $y_1,\\ y_2$ are solutions, then $C_1y_1+C_2y_2$ is also a solution, because differentiation and addition both preserve constant multiples and sums. The general solution of the equation above is $y=C_1e^{2x}+C_2e^{-3x}$; since it is a second-order equation, it contains two arbitrary constants.",
+          "Since there are two constants, determining them takes two conditions. Usually the initial value $y(0)$ and the initial velocity $y'(0)$ are given. If $y(0)=3$ and $y'(0)=1$, then from $y'=2C_1e^{2x}-3C_2e^{-3x}$ we get $C_1+C_2=3$ and $2C_1-3C_2=1$, so $C_1=2$ and $C_2=1$.",
+          "The answer is $y=2e^{2x}+e^{-3x}$. When using $y'(0)$, differentiate the general solution first, then substitute $x=0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the general solution $y=C_1e^{4x}+C_2e^{-x}$ with $y(0)=0$ and $y'(0)=10$, what is $C_1$?",
+          "choices": null,
+          "answer": "2",
+          "why": "Adding $C_1+C_2=0$ and $4C_1-C_2=10$ gives $5C_1=10$, so $C_1=2$ ($C_2=-2$)."
+        }
+      },
+      {
+        "heading": "For a repeated root, add the solution multiplied by x",
+        "paragraphs": [
+          "The characteristic equation of $y''+4y'+4y=0$ is $(\\lambda+2)^2=0$, with the repeated root $\\lambda=-2$. $e^{-2x}$ is a solution, but $C_1e^{-2x}+C_2e^{-2x}=(C_1+C_2)e^{-2x}$ really has only one constant and cannot satisfy two initial conditions.",
+          "So we try $y=xe^{-2x}$: $y'=(1-2x)e^{-2x}$ and $y''=(-4+4x)e^{-2x}$, so $y''+4y'+4y=(-4+4x+4-8x+4x)e^{-2x}=0$, and this is a solution too. The general solution is $y=(C_1+C_2x)e^{-2x}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the general solution of $y''-8y'+16y=0$?",
+          "choices": [
+            "$C_1e^{4x}+C_2e^{-4x}$",
+            "$(C_1+C_2)e^{4x}$",
+            "$(C_1+C_2x)e^{4x}$"
+          ],
+          "answer": "$(C_1+C_2x)e^{4x}$",
+          "why": "The characteristic equation $(\\lambda-4)^2=0$ has the repeated root $\\lambda=4$, so combine $e^{4x}$ and $xe^{4x}$. $(C_1+C_2)e^{4x}$ really has only one constant."
+        }
+      },
+      {
+        "heading": "Complex roots give oscillations of cos and sin",
+        "paragraphs": [
+          "The characteristic equation $\\lambda^2+9=0$ of $y''+9y=0$ has no real roots; $\\lambda=\\pm3i$. In this case, $\\cos3x$ and $\\sin3x$ are solutions. Indeed, differentiating either one twice multiplies it by $-9$, so each satisfies $y''=-9y$.",
+          "In general, when $\\lambda=\\alpha\\pm\\beta i$, Euler's formula $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ gives $e^{\\lambda x}=e^{\\alpha x}(\\cos\\beta x\\pm i\\sin\\beta x)$, and we can extract $e^{\\alpha x}\\cos\\beta x$ and $e^{\\alpha x}\\sin\\beta x$ as real solutions.",
+          "For example, $y''+4y'+13y=0$ has $\\lambda=-2\\pm3i$, and its general solution is $y=e^{-2x}(C_1\\cos3x+C_2\\sin3x)$. It oscillates with period $\\frac{2\\pi}{3}$ while shrinking by the factor $e^{-2x}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the roots of the characteristic equation of $y''+2y'+10y=0$?",
+          "choices": [
+            "$-1\\pm3i$",
+            "$1\\pm3i$",
+            "$-2\\pm6i$"
+          ],
+          "answer": "$-1\\pm3i$",
+          "why": "By the quadratic formula, $\\lambda=\\frac{-2\\pm\\sqrt{4-40}}{2}=\\frac{-2\\pm6i}{2}=-1\\pm3i$. If you forget to divide by 2 at the end, you get $-2\\pm6i$."
+        }
+      },
+      {
+        "heading": "Finding the dividing line where the bouncing stops",
+        "paragraphs": [
+          "The characteristic equation of the spring from the beginning, $y''+cy'+9y=0$, is $\\lambda^2+c\\lambda+9=0$, with discriminant $c^2-36$. If $0<c<6$, the roots are complex, $-\\frac{c}{2}\\pm\\beta i$, and the motion shrinks while oscillating (damped oscillation, or underdamping).",
+          "If $c>6$, there are two distinct negative real roots, and the motion approaches 0 slowly without oscillating (overdamping). When $c=6$ exactly, there is the repeated root $\\lambda=-3$, and the solution when the weight is pulled out by 1 and gently released ($y(0)=1,\\ y'(0)=0$) is $y=(1+3t)e^{-3t}$. This state, which settles fastest among those that do not oscillate, is called critical damping.",
+          "When you move $c$ in this figure, the two roots of the characteristic equation move in the complex plane. The point where the two roots collide on the real axis is exactly critical damping."
+        ],
+        "demo": {
+          "id": "ode/second-order:damping"
+        },
+        "quick": {
+          "q": "For $y''+cy'+25y=0$, for what value of $c$ is the motion critically damped?",
+          "choices": null,
+          "answer": "10",
+          "why": "The discriminant is $c^2-100=0$, and since $c>0$, $c=10$. In that case the characteristic equation has the repeated root $\\lambda=-5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Second-order linear homogeneous differential equations with constant coefficients",
+        "fold": null,
+        "paragraphs": [
+          "What we have been working with are equations of the following form, where $p,\\ q$ are real constants."
+        ],
+        "formulas": [
+          "y''+py'+qy=0"
+        ],
+        "after": [
+          "If $y_1,\\ y_2$ are solutions, then $C_1y_1+C_2y_2$ is also a solution (the superposition principle). When neither of $y_1,\\ y_2$ is a constant multiple of the other (they are linearly independent), the general solution is $y=C_1y_1+C_2y_2$, and every solution can be written in this form.",
+          "Common mistake: the sign when converting to standard form. $y''=4y'-3y$ becomes $y''-4y'+3y=0$, so the characteristic equation is $\\lambda^2-4\\lambda+3=0$. Move all terms to the left side first, then read off $p,\\ q$.",
+          "When $y''$ has a coefficient, as in $ay''+by'+cy=0$ ($a\\neq0$), either divide by $a$ to get standard form, or form the characteristic equation $a\\lambda^2+b\\lambda+c=0$ directly. Either way gives the same solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general solution from the characteristic equation",
+        "fold": null,
+        "paragraphs": [
+          "Depending on the sign of the discriminant $D=p^2-4q$ of the characteristic equation $\\lambda^2+p\\lambda+q=0$, the general solution falls into the following three cases."
+        ],
+        "formulas": [
+          "D>0\\ (\\lambda_1\\neq\\lambda_2):\\quad y=C_1e^{\\lambda_1x}+C_2e^{\\lambda_2x}",
+          "D=0\\ (\\lambda\\ \\text{a repeated root}):\\quad y=(C_1+C_2x)\\,e^{\\lambda x}",
+          "D<0\\ (\\lambda=\\alpha\\pm\\beta i):\\quad y=e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)"
+        ],
+        "after": [
+          "When $\\alpha=0$ ($p=0,\\ q>0$), it is simple harmonic motion, $y=C_1\\cos\\beta x+C_2\\sin\\beta x$ ($\\beta=\\sqrt q$). On the other hand, if $p=0,\\ q<0$, the characteristic equation has two distinct real roots $\\pm\\sqrt{-q}$, and the solutions are combinations of the exponential functions $e^{\\sqrt{-q}\\,x},\\ e^{-\\sqrt{-q}\\,x}$. The sign of $q$ alone completely changes the form of the solution.",
+          "Common mistake: writing $C_1e^{\\lambda x}+C_2e^{\\lambda x}$ for a repeated root. This really has only one constant, so you must add $xe^{\\lambda x}$, the solution multiplied by $x$.",
+          "Common mistake: for complex roots, dropping the $e^{\\alpha x}$ from the real part $\\alpha$, or putting the imaginary part $\\beta$ in the exponent and writing $e^{\\beta x}$. $\\alpha$ determines whether the size grows or shrinks, and $\\beta$ determines how fast it oscillates."
+        ]
+      },
+      {
+        "heading": "Why repeated roots and complex roots give solutions",
+        "fold": "derivation",
+        "paragraphs": [
+          "If $\\lambda_0$ is a repeated root, then $\\lambda^2+p\\lambda+q=(\\lambda-\\lambda_0)^2$, so $p=-2\\lambda_0$ and $q=\\lambda_0^2$. Substituting $y=xe^{\\lambda_0x}$ gives the following."
+        ],
+        "formulas": [
+          "y''+py'+qy=\\left\\{(2\\lambda_0+p)+x(\\lambda_0^2+p\\lambda_0+q)\\right\\}e^{\\lambda_0x}=0"
+        ],
+        "after": [
+          "This was computed from $y'=(1+\\lambda_0x)e^{\\lambda_0x}$ and $y''=(2\\lambda_0+\\lambda_0^2x)e^{\\lambda_0x}$. Both $2\\lambda_0+p=0$ and $\\lambda_0^2+p\\lambda_0+q=0$ hold, so the whole thing is 0.",
+          "For complex roots, for $\\lambda=\\alpha+\\beta i$, $e^{\\lambda x}=e^{\\alpha x}\\cos\\beta x+ie^{\\alpha x}\\sin\\beta x$ is a (complex-valued) solution. Since $p,\\ q$ are real, the real part and the imaginary part of the substituted expression are each 0, so $e^{\\alpha x}\\cos\\beta x$ and $e^{\\alpha x}\\sin\\beta x$ are each real solutions on their own."
+        ]
+      },
+      {
+        "heading": "Initial value problems",
+        "fold": null,
+        "paragraphs": [
+          "The two constants in the general solution are determined by the following two conditions, which give the value and the slope at a point $x_0$."
+        ],
+        "formulas": [
+          "y(x_0)=a,\\quad y'(x_0)=b"
+        ],
+        "after": [
+          "In the constant-coefficient case, for any $x_0,\\ a,\\ b$, there is exactly one solution satisfying these conditions, and it is defined for all real $x$. The system of equations in $C_1,\\ C_2$ can always be solved because $y_1y_2'-y_1'y_2$ (the Wronskian) is never 0.",
+          "Common mistake: differentiating $xe^{\\lambda x}$ or $e^{\\alpha x}\\sin\\beta x$ requires the product rule. For example, $(xe^{-3x})'=(1-3x)e^{-3x}$, not just $-3xe^{-3x}$.",
+          "Common mistake: making $y'(0)$ by differentiating the expression for $y(0)$. $y(0)$ is already a constant, so differentiating it gives 0. Substitute $x=0$ only afterward, into the derivative of the general solution with respect to $x$."
+        ]
+      },
+      {
+        "heading": "Spring oscillation and damping",
+        "fold": null,
+        "paragraphs": [
+          "When a weight of mass 1 moves under a spring with spring constant $k>0$ and a resistance of strength $c\\ge0$, its position $y(t)$ satisfies the following equation."
+        ],
+        "formulas": [
+          "y''+cy'+ky=0,\\qquad c^2-4k\\ \\begin{cases}<0 & \\text{damped oscillation}\\\\ =0 & \\text{critical damping}\\\\ >0 & \\text{overdamping}\\end{cases}"
+        ],
+        "after": [
+          "If $c=0$, the motion is simple harmonic, $y=C_1\\cos\\sqrt{k}\\,t+C_2\\sin\\sqrt{k}\\,t$, with period $\\frac{2\\pi}{\\sqrt{k}}$. For $0<c<2\\sqrt{k}$, the angular frequency of the oscillation becomes $\\sqrt{k-\\frac{c^2}{4}}$, so it oscillates a little more slowly than without resistance.",
+          "If $c>0$, in every case the roots of the characteristic equation have negative real parts, so $y$ approaches 0 as $t$ gets large. Critical damping, $c=2\\sqrt{k}$, is the strength that settles fastest among those that return without oscillating."
+        ]
+      },
+      {
+        "heading": "Equations whose right side is not 0",
+        "fold": "advanced",
+        "paragraphs": [
+          "For the nonhomogeneous equation $y''+py'+qy=r(x)$, just as in the first-order linear case, the general solution is \"general solution of the homogeneous equation + one particular solution.\""
+        ],
+        "formulas": [
+          "y=C_1y_1+C_2y_2+y_p"
+        ],
+        "after": [
+          "For example, for $y''+y'-6y=12$, trying a constant $y_p=A$ gives $-6A=12$, so $y_p=-2$. The general solution is $y=C_1e^{2x}+C_2e^{-3x}-2$.",
+          "If the right side is $e^{ax}$, a polynomial, $\\cos\\omega x$, or $\\sin\\omega x$, try an expression of the same form and determine its coefficients (the method of undetermined coefficients). However, when the form of the right side overlaps with a solution of the homogeneous equation, try the form multiplied by $x$. For a spring without resistance ($c=0$), if the period of the external forcing matches the natural period, the oscillation keeps growing over time (resonance). With resistance, the oscillation grows but stays at a finite size."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the initial value problem $y''-2y'-3y=0$, $y(0)=0$, $y'(0)=8$, and find the value at $x=1$.",
+        "steps": [
+          "From the characteristic equation $\\lambda^2-2\\lambda-3=(\\lambda-3)(\\lambda+1)=0$, $\\lambda=3,\\ -1$. The general solution is $y=C_1e^{3x}+C_2e^{-x}$.",
+          "$y'=3C_1e^{3x}-C_2e^{-x}$, so $C_1+C_2=0$ and $3C_1-C_2=8$.",
+          "Adding gives $4C_1=8$, so $C_1=2$, $C_2=-2$, and $y=2e^{3x}-2e^{-x}$.",
+          "$y(1)=2e^3-2e^{-1}=40.171-0.736=39.435\\ldots$."
+        ],
+        "answer": "$y=2e^{3x}-2e^{-x}$; the value at $x=1$ is about 39.44"
+      },
+      {
+        "prompt": "Solve the initial value problem $y''+6y'+9y=0$, $y(0)=2$, $y'(0)=-5$.",
+        "steps": [
+          "The characteristic equation $(\\lambda+3)^2=0$ has the repeated root $\\lambda=-3$, so the general solution is $y=(C_1+C_2x)e^{-3x}$.",
+          "$y(0)=C_1=2$.",
+          "By the product rule, $y'=\\{C_2-3(C_1+C_2x)\\}e^{-3x}$, so $y'(0)=C_2-3C_1=-5$ gives $C_2=1$.",
+          "$y=(2+x)e^{-3x}$. Check: at $x=1$ it is $3e^{-3}\\approx0.1494$; it approaches 0 without oscillating."
+        ],
+        "answer": "$y=(2+x)e^{-3x}$ (the value at $x=1$ is about 0.1494)"
+      },
+      {
+        "prompt": "Solve the initial value problem $y''+2y'+5y=0$, $y(0)=1$, $y'(0)=3$, and find the value at $x=\\frac{\\pi}{2}$.",
+        "steps": [
+          "From the characteristic equation $\\lambda^2+2\\lambda+5=0$, $\\lambda=\\frac{-2\\pm\\sqrt{4-20}}{2}=-1\\pm2i$. The general solution is $y=e^{-x}(C_1\\cos2x+C_2\\sin2x)$.",
+          "$y(0)=C_1=1$.",
+          "$y'=e^{-x}\\{(-C_1+2C_2)\\cos2x+(-C_2-2C_1)\\sin2x\\}$, so $y'(0)=-C_1+2C_2=3$ gives $C_2=2$.",
+          "$y=e^{-x}(\\cos2x+2\\sin2x)$. At $x=\\frac{\\pi}{2}$, $\\cos\\pi=-1$ and $\\sin\\pi=0$, so the value is $-e^{-\\frac{\\pi}{2}}=-0.2079\\ldots$."
+        ],
+        "answer": "$y=e^{-x}(\\cos2x+2\\sin2x)$; the value at $x=\\frac{\\pi}{2}$ is $-e^{-\\frac{\\pi}{2}}$ (about $-0.2079$)"
+      }
+    ],
+    "summary": [
+      "Substituting $y=e^{\\lambda x}$ into $y''+py'+qy=0$ gives the characteristic equation $\\lambda^2+p\\lambda+q=0$, and its roots give the general solution $C_1y_1+C_2y_2$.",
+      "For distinct real roots, it is $C_1e^{\\lambda_1x}+C_2e^{\\lambda_2x}$; for a repeated root, $(C_1+C_2x)e^{\\lambda x}$; for complex roots $\\alpha\\pm\\beta i$, $e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$.",
+      "The two constants are determined by the two conditions $y(x_0)$ and $y'(x_0)$; differentiate the general solution before substituting. A spring $y''+cy'+ky=0$ falls into damped oscillation, critical damping, or overdamping depending on the sign of $c^2-4k$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,433 @@
+{
+  "inner-product/orthogonal": {
+    "hook": {
+      "title": "有了“互相垂直的坐标轴”，坐标只需算一次内积",
+      "lead": [
+        "用斜着的基求点的坐标时，需要解方程组。可是如果基向量互相垂直、长度为 1，坐标只要计算一次“点与基向量的内积”就能求出。",
+        "这一页把在平面和空间中用过的内积与长度推广到 $\\mathbb R^n$，讲正交、标准正交基，以及“系数 = 内积”这个机制。数据分析中使用的余弦相似度和主成分分析，也建立在这个思想之上。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "n 维的内积与长度",
+        "paragraphs": [
+          "对 $\\mathbb R^n$ 中的向量 $\\mathbf u=(u_1,\\,\\dots,\\,u_n)$、$\\mathbf v=(v_1,\\,\\dots,\\,v_n)$，定义内积为 $\\mathbf u\\cdot\\mathbf v=u_1v_1+\\cdots+u_nv_n$。只是对应分量相乘再相加，与 2 维、3 维的计算一样。",
+          "向量的长度（范数）是 $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$。例如 $(1,\\,1,\\,1,\\,1)$ 的长度是 $\\sqrt{4}=2$。4 维的图画不出来，但内积和长度可以用式子计算。",
+          "两点间的距离也同样可以作为差向量的长度 $\\|\\mathbf u-\\mathbf v\\|$ 来度量。$(1,\\,2,\\,3,\\,4)$ 与 $(1,\\,0,\\,3,\\,5)$ 的距离是 $\\|(0,\\,2,\\,0,\\,-1)\\|=\\sqrt5$。写成列向量时，内积也可以写成矩阵的乘积 $\\mathbf u^{\\top}\\mathbf v$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,\\,0,\\,2,\\,-1)\\cdot(3,\\,1,\\,-1,\\,2)$ 是多少？",
+          "choices": null,
+          "answer": "-1",
+          "why": "$1\\cdot3+0\\cdot1+2\\cdot(-1)+(-1)\\cdot2=3+0-2-2=-1$。"
+        }
+      },
+      {
+        "heading": "内积为 0 就是正交",
+        "paragraphs": [
+          "在 2 维中 $\\mathbf u\\cdot\\mathbf v=\\|\\mathbf u\\|\\|\\mathbf v\\|\\cos\\theta$，所以夹角 $\\theta$ 为 $90^\\circ$ 时，内积恰好为 0。于是在 $\\mathbb R^n$ 中也规定：$\\mathbf u\\cdot\\mathbf v=0$ 时，称 $\\mathbf u$ 与 $\\mathbf v$ 正交。",
+          "例如 $(1,\\,2,\\,0,\\,-1)$ 与 $(0,\\,1,\\,1,\\,2)$ 的内积是 $0+2+0-2=0$，所以正交。请在这张图中把角度调到 $90^\\circ$，确认余弦相似度（$\\cos\\theta$）变为 0。"
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/distances"
+        },
+        "quick": {
+          "q": "哪个向量与 $(1,\\,2,\\,-1)$ 正交？",
+          "choices": [
+            "$(2,\\,1,\\,1)$",
+            "$(1,\\,-1,\\,1)$",
+            "$(3,\\,-1,\\,1)$"
+          ],
+          "answer": "$(3,\\,-1,\\,1)$",
+          "why": "内积依次是 $2+2-1=3$、$1-2-1=-2$、$3-2-1=0$，为 0 的只有 $(3,\\,-1,\\,1)$。"
+        }
+      },
+      {
+        "heading": "互相正交，就线性无关",
+        "paragraphs": [
+          "互相正交的非零向量一定线性无关。把 $c_1\\mathbf u_1+c_2\\mathbf u_2+c_3\\mathbf u_3=\\mathbf 0$ 与 $\\mathbf u_1$ 作内积，由正交得 $c_1\\|\\mathbf u_1\\|^2=0$，即 $c_1=0$。其他系数也同样为 0。",
+          "所以在 $\\mathbb R^n$ 中，如果 $n$ 个非零向量互相正交，不用计算行列式就知道它们是基。不过零向量 $\\mathbf 0$ 与任何向量都正交（内积为 0），所以“非零”这个条件不可缺少。",
+          "例如 $(1,\\,1,\\,0)$、$(1,\\,-1,\\,0)$、$(0,\\,0,\\,1)$ 中任意两个的内积都是 0，所以是 $\\mathbb R^3$ 的基。计算行列式得 $-2\\neq0$，确实线性无关。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\mathbb R^3$ 中 3 个非零向量两两正交。这 3 个向量是 $\\mathbb R^3$ 的基吗？",
+          "choices": [
+            "不一定是基",
+            "一定是基"
+          ],
+          "answer": "一定是基",
+          "why": "互相正交的非零向量线性无关，而 $\\mathbb R^3$ 中 3 个线性无关的向量就是基。"
+        }
+      },
+      {
+        "heading": "把长度统一为 1：标准正交基",
+        "paragraphs": [
+          "把非零向量 $\\mathbf v$ 除以它的长度得到的 $\\mathbf v/\\|\\mathbf v\\|$，是方向相同、长度为 1 的向量（单位向量）。这叫作单位化。",
+          "由互相正交、长度都为 1 的向量构成的基叫作标准正交基。标准基 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ 是典型的例子。$(1,\\,1)$ 和 $(1,\\,-1)$ 正交，但长度是 $\\sqrt2$，所以除以 $\\sqrt2$ 得到的 $\\tfrac1{\\sqrt2}(1,\\,1)$、$\\tfrac1{\\sqrt2}(1,\\,-1)$ 是标准正交基。",
+          "“正交”与“标准正交”是不同的说法。正交基只是互相正交，标准正交基还要求长度为 1。把正交基的每个向量单位化，就得到标准正交基。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $(2,\\,-1,\\,2)$ 单位化得到的单位向量，第 1 个分量是多少？",
+          "choices": null,
+          "answer": "2/3",
+          "why": "$\\|(2,\\,-1,\\,2)\\|=\\sqrt{4+1+4}=3$，所以单位向量是 $\\tfrac13(2,\\,-1,\\,2)$，第 1 个分量是 $\\tfrac23$。"
+        }
+      },
+      {
+        "heading": "用标准正交基，系数就是内积",
+        "paragraphs": [
+          "若 $\\mathbf e_1,\\,\\mathbf e_2$ 是标准正交基，$\\mathbf x=c_1\\mathbf e_1+c_2\\mathbf e_2$，与 $\\mathbf e_1$ 作内积得 $\\mathbf x\\cdot\\mathbf e_1=c_1\\cdot1+c_2\\cdot0=c_1$。也就是说 $c_1=\\mathbf x\\cdot\\mathbf e_1$，$c_2=\\mathbf x\\cdot\\mathbf e_2$，不用解方程组就能求出坐标。",
+          "而且长度可以按 $\\|\\mathbf x\\|^2=c_1^2+c_2^2$ 计算，与普通坐标的形式相同。请在这张图中转动坐标轴，确认从点 $\\mathbf x$ 向坐标轴作垂线，到垂足的长度正好是内积。",
+          "用斜着的基时，求坐标需要解方程组。用标准正交基时，每个系数与其他基向量无关，只用一次内积就能确定，3 维或 $n$ 维都一样。"
+        ],
+        "demo": {
+          "id": "inner-product/orthogonal:onb-coords"
+        },
+        "quick": {
+          "q": "用标准正交基 $\\mathbf e_1=(\\tfrac35,\\,\\tfrac45)$、$\\mathbf e_2=(-\\tfrac45,\\,\\tfrac35)$ 写成 $\\mathbf x=(5,\\,10)=c_1\\mathbf e_1+c_2\\mathbf e_2$ 时，$c_1$ 是多少？",
+          "choices": null,
+          "answer": "11",
+          "why": "$c_1=\\mathbf x\\cdot\\mathbf e_1=5\\cdot\\tfrac35+10\\cdot\\tfrac45=3+8=11$。同样 $c_2=-4+6=2$，并且 $11^2+2^2=125=\\|\\mathbf x\\|^2$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "内积与范数",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“$n$ 维的内积与长度”，准确地说是下面的定义。设 $\\mathbf u,\\,\\mathbf v,\\,\\mathbf w\\in\\mathbb R^n$，$c$ 为实数。"
+        ],
+        "formulas": [
+          "\\mathbf u\\cdot\\mathbf v=\\sum_{i=1}^nu_iv_i=\\mathbf u^{\\top}\\mathbf v,\\qquad\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}",
+          "\\mathbf u\\cdot\\mathbf v=\\mathbf v\\cdot\\mathbf u,\\quad(\\mathbf u+\\mathbf w)\\cdot\\mathbf v=\\mathbf u\\cdot\\mathbf v+\\mathbf w\\cdot\\mathbf v,\\quad(c\\mathbf u)\\cdot\\mathbf v=c(\\mathbf u\\cdot\\mathbf v),\\quad\\mathbf v\\cdot\\mathbf v\\ge0"
+        ],
+        "after": [
+          "$\\mathbf v\\cdot\\mathbf v=0$ 只在 $\\mathbf v=\\mathbf 0$ 时成立。关于长度，$\\|c\\mathbf v\\|=|c|\\|\\mathbf v\\|$ 成立。",
+          "由柯西-施瓦茨不等式 $|\\mathbf u\\cdot\\mathbf v|\\le\\|\\mathbf u\\|\\|\\mathbf v\\|$，对非零的 $\\mathbf u,\\,\\mathbf v$，$\\cos\\theta=\\dfrac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf u\\|\\|\\mathbf v\\|}$ 在 $-1$ 与 1 之间（含端点），所以在 $\\mathbb R^n$ 中也能定义夹角。这个 $\\cos\\theta$ 就是余弦相似度。",
+          "易错点：$\\|\\mathbf v\\|$ 既不是分量之和，也不是分量的平方和，而是平方和的算术平方根。$\\|(1,\\,-2,\\,2)\\|$ 不是 $1$ 也不是 $9$，而是 $3$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正交与线性无关",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“内积为 0 就是正交”“互相正交就线性无关”，准确地说如下。"
+        ],
+        "formulas": [
+          "\\mathbf u\\perp\\mathbf v\\iff\\mathbf u\\cdot\\mathbf v=0",
+          "\\mathbf u_1,\\dots,\\mathbf u_k\\neq\\mathbf 0,\\ \\ \\mathbf u_i\\cdot\\mathbf u_j=0\\ (i\\neq j)\\ \\Longrightarrow\\ \\mathbf u_1,\\dots,\\mathbf u_k\\ \\text{线性无关}"
+        ],
+        "after": [
+          "推导：把 $c_1\\mathbf u_1+\\cdots+c_k\\mathbf u_k=\\mathbf 0$ 与 $\\mathbf u_j$ 作内积，$i\\neq j$ 的项都消失，剩下 $c_j\\|\\mathbf u_j\\|^2=0$。因为 $\\mathbf u_j\\neq\\mathbf 0$，所以 $\\|\\mathbf u_j\\|^2>0$，因此 $c_j=0$。",
+          "对正交的 $\\mathbf u,\\,\\mathbf v$，有 $\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+2\\,\\mathbf u\\cdot\\mathbf v+\\|\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2$，勾股定理在 $\\mathbb R^n$ 中也成立。",
+          "易错点：反过来不成立。$(1,\\,0)$ 与 $(1,\\,1)$ 线性无关，但不正交。另外，$\\mathbf 0$ 与所有向量都正交，但含有 $\\mathbf 0$ 的向量组不是线性无关的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "标准正交基与系数",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“系数就是内积”，准确地说如下。设 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ 是 $\\mathbb R^n$ 的标准正交基。"
+        ],
+        "formulas": [
+          "\\mathbf e_i\\cdot\\mathbf e_j=\\begin{cases}1&(i=j)\\\\0&(i\\neq j)\\end{cases}",
+          "\\mathbf x=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x\\|^2=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)^2"
+        ],
+        "after": [
+          "推导：把 $\\mathbf x=\\sum c_i\\mathbf e_i$ 与 $\\mathbf e_j$ 作内积，$\\mathbf e_i\\cdot\\mathbf e_j$ 只在 $i=j$ 时为 1，所以 $\\mathbf x\\cdot\\mathbf e_j=c_j$。长度的公式由 $\\mathbf x\\cdot\\mathbf x=\\sum_i\\sum_jc_ic_j\\,\\mathbf e_i\\cdot\\mathbf e_j=\\sum_ic_i^2$ 得出。",
+          "易错点：对只是正交、长度不为 1 的基 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_n$，系数是 $c_i=\\dfrac{\\mathbf x\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}$，必须除以 $\\|\\mathbf u_i\\|^2$。若 $\\mathbf u_1=(1,\\,1)$，$\\mathbf u_2=(1,\\,-1)$，$\\mathbf x=(3,\\,1)$，则 $c_1=\\tfrac42=2$，$c_2=\\tfrac22=1$，$2(1,\\,1)+(1,\\,-1)=(3,\\,1)$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正交矩阵",
+        "fold": null,
+        "paragraphs": [
+          "以标准正交基为列排成的方阵 $Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_n)$ 叫作正交矩阵。$Q^{\\top}Q$ 的 $(i,\\,j)$ 元是 $\\mathbf e_i\\cdot\\mathbf e_j$，所以下式成立。"
+        ],
+        "formulas": [
+          "Q^{\\top}Q=I,\\qquad Q^{-1}=Q^{\\top},\\qquad(Q\\mathbf x)\\cdot(Q\\mathbf y)=\\mathbf x\\cdot\\mathbf y,\\qquad\\|Q\\mathbf x\\|=\\|\\mathbf x\\|"
+        ],
+        "after": [
+          "正交矩阵确定的变换不改变长度和角度。在平面上，旋转 $\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}$ 和关于过原点直线的对称变换都是正交矩阵。另外 $\\det Q=\\pm1$。",
+          "例如 $Q=\\tfrac15\\begin{pmatrix}3&-4\\\\4&3\\end{pmatrix}$ 的列是标准正交的，所以是正交矩阵，$Q(5,\\,0)=(3,\\,4)$ 的长度仍是 $5$，不变。",
+          "易错点：列只是正交、长度不为 1 的矩阵不是正交矩阵。$\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ 满足 $Q^{\\top}Q=2I$，乘以 $\\tfrac1{\\sqrt2}$ 之后才成为正交矩阵。"
+        ]
+      },
+      {
+        "heading": "函数的内积",
+        "fold": "advanced",
+        "paragraphs": [
+          "对区间 $[-\\pi,\\,\\pi]$ 上的函数，可以定义内积 $\\langle f,\\,g\\rangle=\\displaystyle\\int_{-\\pi}^{\\pi}f(x)g(x)\\,dx$。这是把分量之积的和，换成函数值之积的积分。"
+        ],
+        "formulas": [
+          "\\int_{-\\pi}^{\\pi}\\sin x\\cos x\\,dx=0,\\qquad\\int_{-\\pi}^{\\pi}\\sin^2x\\,dx=\\pi"
+        ],
+        "after": [
+          "在这个内积下，$\\sin x$ 与 $\\cos x$ 正交，$\\sin mx,\\ \\cos nx$ 也互相正交。用它们的组合表示函数就是傅里叶级数，用内积求系数的想法与标准正交基的系数公式相同。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "验证 $\\mathbf u=(1,\\,2,\\,0,\\,-1)$、$\\mathbf v=(2,\\,-1,\\,3,\\,0)$ 正交，并求 $\\|\\mathbf u\\|$、$\\|\\mathbf v\\|$、$\\|\\mathbf u+\\mathbf v\\|^2$。",
+        "steps": [
+          "$\\mathbf u\\cdot\\mathbf v=2-2+0+0=0$，所以正交。",
+          "$\\|\\mathbf u\\|=\\sqrt{1+4+0+1}=\\sqrt6$，$\\|\\mathbf v\\|=\\sqrt{4+1+9+0}=\\sqrt{14}$。",
+          "因为正交，由勾股定理得 $\\|\\mathbf u+\\mathbf v\\|^2=6+14=20$。",
+          "由 $\\cos\\theta=\\dfrac{0}{\\sqrt6\\sqrt{14}}=0$，夹角是 $90^\\circ$。",
+          "检验：$\\mathbf u+\\mathbf v=(3,\\,1,\\,3,\\,-1)$，$9+1+9+1=20$。"
+        ],
+        "answer": "内积为 0，正交；$\\|\\mathbf u\\|=\\sqrt6$，$\\|\\mathbf v\\|=\\sqrt{14}$，$\\|\\mathbf u+\\mathbf v\\|^2=20$"
+      },
+      {
+        "prompt": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$、$\\mathbf e_2=\\tfrac13(2,\\,1,\\,-2)$、$\\mathbf e_3=\\tfrac13(2,\\,-2,\\,1)$ 是标准正交基。用这个基表示 $\\mathbf x=(3,\\,0,\\,3)$。",
+        "steps": [
+          "保险起见先检验：$\\mathbf e_1\\cdot\\mathbf e_2=\\tfrac19(2+2-4)=0$ 等，任意两个都正交；$\\|\\mathbf e_1\\|^2=\\tfrac19(1+4+4)=1$ 等，每个长度都是 1。",
+          "$c_1=\\mathbf x\\cdot\\mathbf e_1=\\tfrac13(3+0+6)=3$，$c_2=\\mathbf x\\cdot\\mathbf e_2=\\tfrac13(6+0-6)=0$，$c_3=\\mathbf x\\cdot\\mathbf e_3=\\tfrac13(6+0+3)=3$。",
+          "所以 $\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$。",
+          "如果不是标准正交基，就需要解三元一次方程组。",
+          "检验：$3\\mathbf e_1+3\\mathbf e_3=(1,\\,2,\\,2)+(2,\\,-2,\\,1)=(3,\\,0,\\,3)$。长度也满足 $3^2+0^2+3^2=18=\\|\\mathbf x\\|^2$。"
+        ],
+        "answer": "$\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$"
+      },
+      {
+        "prompt": "求与 $(1,\\,1,\\,0)$ 和 $(0,\\,1,\\,1)$ 都正交的向量，并把它化为长度 1。",
+        "steps": [
+          "设所求向量为 $(x,\\,y,\\,z)$，则 $x+y=0$，$y+z=0$。",
+          "令 $y=-1$，得 $x=1$，$z=1$，答案是 $(1,\\,-1,\\,1)$ 的非零常数倍。",
+          "$\\|(1,\\,-1,\\,1)\\|=\\sqrt{1+1+1}=\\sqrt3$，所以化为长度 1 得 $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$（乘以 $-1$ 也正确）。",
+          "换一种设法也得到相同的方向。令 $x=1$，得 $y=-1$，$z=1$，仍是 $(1,\\,-1,\\,1)$。条件有 2 个，未知数有 3 个，所以答案确定为一个方向（过原点的直线）。这个方法在任何维数都能用。",
+          "检验：$(1,\\,-1,\\,1)\\cdot(1,\\,1,\\,0)=1-1+0=0$，$(1,\\,-1,\\,1)\\cdot(0,\\,1,\\,1)=0-1+1=0$。"
+        ],
+        "answer": "$(1,\\,-1,\\,1)$ 的非零常数倍。长度为 1 的是 $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$（$\\|(1,\\,-1,\\,1)\\|^2=3$）"
+      }
+    ],
+    "summary": [
+      "$\\mathbb R^n$ 的内积是 $\\mathbf u\\cdot\\mathbf v=\\sum u_iv_i$，长度是 $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$，$\\mathbf u\\cdot\\mathbf v=0$ 时称为正交。",
+      "互相正交的非零向量线性无关，由互相正交、长度为 1 的向量构成的基叫作标准正交基。要区分只是正交的向量组，和进一步把长度统一为 1 的向量组。",
+      "用标准正交基时，系数是 $c_i=\\mathbf x\\cdot\\mathbf e_i$，长度是 $\\|\\mathbf x\\|^2=\\sum c_i^2$。以标准正交基排成的正交矩阵满足 $Q^{-1}=Q^{\\top}$，不改变长度和角度。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inner-product/gram-schmidt": {
+    "hook": {
+      "title": "把斜着的基变成直角的基",
+      "lead": [
+        "用标准正交基时，每个坐标只要算一次内积，长度也能用分量的平方和来求。但题目给出的基，往往一开始就是斜的。",
+        "格拉姆-施密特正交化是把斜的基变成张成同一空间的标准正交基的方法。它做的只是反复进行“减去已经做好的方向上的分量，再把剩下的部分缩放到长度 1”。本页从它的基本构件——正交投影讲起，说明方法、成立的原因，以及在最短距离上的应用。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "正交投影：取出一个方向上的分量",
+        "paragraphs": [
+          "$\\mathbf v$ 在非零向量 $\\mathbf u$ 方向上的分量叫做 $\\mathbf v$ 在 $\\mathbf u$ 上的正交投影，记作 $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u$。它就是从 $\\mathbf v$ 的终点向 $\\mathbf u$ 所在直线作垂线的垂足。",
+          "对 $\\mathbf v=(1,\\,3)$、$\\mathbf u=(2,\\,1)$，有 $\\mathbf v\\cdot\\mathbf u=2+3=5$，$\\|\\mathbf u\\|^2=5$，所以 $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac55(2,\\,1)=(2,\\,1)$。",
+          "投影的长度是 $\\dfrac{|\\mathbf v\\cdot\\mathbf u|}{\\|\\mathbf u\\|}=\\|\\mathbf v\\||\\cos\\theta|$，即“$\\mathbf v$ 在 $\\mathbf u$ 方向上的影子”的长度。系数 $\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$ 为负时，投影与 $\\mathbf u$ 方向相反。把 $\\mathbf u$ 乘以任意非零数，投影本身不变。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "对 $\\mathbf v=(4,\\,1)$、$\\mathbf u=(1,\\,1)$，$\\operatorname{proj}_{\\mathbf u}\\mathbf v=k\\mathbf u$ 中的系数 $k$ 是多少？",
+          "choices": null,
+          "answer": "5/2",
+          "why": "$k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac{4+1}{1+1}=\\dfrac52$。要除以 $\\|\\mathbf u\\|^2=2$，而不是 $\\|\\mathbf u\\|=\\sqrt2$。"
+        }
+      },
+      {
+        "heading": "减去后剩下的部分与 u 正交",
+        "paragraphs": [
+          "从 $\\mathbf v$ 中减去投影后剩下的部分 $\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ 与 $\\mathbf u$ 正交。在上面的例子中，$(1,\\,3)-(2,\\,1)=(-1,\\,2)$，而 $(-1,\\,2)\\cdot(2,\\,1)=-2+2=0$。",
+          "这样，$\\mathbf v$ 被分解为 $\\mathbf u$ 方向的分量和与 $\\mathbf u$ 正交的分量。请在这个图中移动 $\\mathbf u$ 和 $\\mathbf v$ 的终点，确认剩下的部分（红色）始终与 $\\mathbf u$ 成直角。",
+          "无论用减去前的 $\\mathbf v$ 还是减去后剩下的部分，与 $\\mathbf u$ 一起张成的空间都相同。若 $\\mathbf u,\\ \\mathbf v$ 线性无关，则 $\\mathbf u$ 与 $\\operatorname{orth}_{\\mathbf u}\\mathbf v$ 是同一平面的正交基。格拉姆-施密特正交化就是反复进行这一次减法。"
+        ],
+        "demo": {
+          "id": "inner-product/gram-schmidt:subtract"
+        },
+        "quick": {
+          "q": "对 $\\mathbf v=(5,\\,0)$、$\\mathbf u=(1,\\,2)$，$\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ 是哪一个？",
+          "choices": [
+            "$(4,\\,-2)$",
+            "$(6,\\,2)$",
+            "$(-1,\\,-2)$"
+          ],
+          "answer": "$(4,\\,-2)$",
+          "why": "$\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac55=1$，所以投影是 $(1,\\,2)$，剩下的部分是 $(5,\\,0)-(1,\\,2)=(4,\\,-2)$。$(4,\\,-2)\\cdot(1,\\,2)=0$，因此正交。"
+        }
+      },
+      {
+        "heading": "把两个向量组成的基正交化",
+        "paragraphs": [
+          "我们来求 $\\mathbf v_1=(1,\\,1,\\,0)$ 与 $\\mathbf v_2=(1,\\,0,\\,1)$ 张成的平面的标准正交基。先令 $\\mathbf u_1=\\mathbf v_1$，再从 $\\mathbf v_2$ 中减去 $\\mathbf u_1$ 方向的分量。由 $\\mathbf v_2\\cdot\\mathbf u_1=1$，$\\|\\mathbf u_1\\|^2=2$，得 $\\mathbf u_2=(1,\\,0,\\,1)-\\tfrac12(1,\\,1,\\,0)=(\\tfrac12,\\,-\\tfrac12,\\,1)$。",
+          "为避免分数，可以把它乘 2 得到 $(1,\\,-1,\\,2)$。最后除以各自的长度，就得到标准正交基 $\\mathbf e_1=\\tfrac1{\\sqrt2}(1,\\,1,\\,0)$，$\\mathbf e_2=\\tfrac1{\\sqrt6}(1,\\,-1,\\,2)$。正交性也可以用 $(1,\\,1,\\,0)\\cdot(1,\\,-1,\\,2)=0$ 来确认。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "中间结果 $\\mathbf u_2=(\\tfrac12,\\,-\\tfrac12,\\,1)$ 能否换成它的 2 倍 $(1,\\,-1,\\,2)$ 再进行下一步计算？",
+          "choices": [
+            "不能乘以常数",
+            "可以乘以常数"
+          ],
+          "answer": "可以乘以常数",
+          "why": "乘以非零常数不改变方向，与 $\\mathbf u_1$ 的正交性和张成的空间都不变。最后除以长度，得到的 $\\mathbf e_2$ 也相同。"
+        }
+      },
+      {
+        "heading": "第三个向量要减去两个方向上的分量",
+        "paragraphs": [
+          "加入第三个向量 $\\mathbf v_3=(0,\\,1,\\,1)$ 时，要减去它在 $\\mathbf u_1$ 和 $\\mathbf u_2$ 两个方向上的分量。取 $\\mathbf u_2=(1,\\,-1,\\,2)$，则 $\\mathbf v_3\\cdot\\mathbf u_1=1$，$\\mathbf v_3\\cdot\\mathbf u_2=-1+2=1$，$\\|\\mathbf u_2\\|^2=6$。",
+          "$\\mathbf u_3=(0,\\,1,\\,1)-\\tfrac12(1,\\,1,\\,0)-\\tfrac16(1,\\,-1,\\,2)=(-\\tfrac23,\\,\\tfrac23,\\,\\tfrac23)$，方向为 $(-1,\\,1,\\,1)$。加上 $\\mathbf e_3=\\tfrac1{\\sqrt3}(-1,\\,1,\\,1)$，就得到 $\\mathbb R^3$ 的标准正交基 $\\mathbf e_1,\\,\\mathbf e_2,\\,\\mathbf e_3$。",
+          "要减去的是已经正交化的 $\\mathbf u_1,\\,\\mathbf u_2$ 方向上的分量，而不是原来的 $\\mathbf v_1,\\,\\mathbf v_2$ 方向上的分量。$\\mathbf v_1,\\,\\mathbf v_2$ 并不正交，减去它们方向上的分量得不到正交的向量。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\mathbb R^4$ 中把第四个向量 $\\mathbf v_4$ 正交化时，要减去几个投影？",
+          "choices": null,
+          "answer": "3",
+          "why": "要减去已经做好的 $\\mathbf u_1,\\,\\mathbf u_2,\\,\\mathbf u_3$ 三个方向上的分量。第 $k$ 个向量要减去 $k-1$ 个投影。"
+        }
+      },
+      {
+        "heading": "张成的空间不变，线性相关时会出现 0",
+        "paragraphs": [
+          "$\\mathbf u_k$ 是从 $\\mathbf v_k$ 中减去 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{k-1}$ 的常数倍得到的，所以 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_k$ 张成的空间与 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ 张成的空间相同。正交化不会改变所处理的空间。",
+          "若 $\\mathbf v_k$ 是前面向量的线性组合，剩下的部分就是 $\\mathbf 0$。$\\mathbf 0$ 不能除以长度，所以舍去这个向量，继续下一个。也就是说，这个方法同时也在检验线性无关性。",
+          "例如，对 $\\mathbf v_1=(1,\\,1,\\,0)$、$\\mathbf v_2=(1,\\,0,\\,1)$、$\\mathbf v_3=(2,\\,1,\\,1)=\\mathbf v_1+\\mathbf v_2$，第三个向量剩下的部分是 $\\mathbf 0$，张成的空间就是前两个向量已经确定的平面。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "若 $\\mathbf v_2=3\\mathbf v_1$，令 $\\mathbf u_1=\\mathbf v_1$，计算 $\\mathbf u_2=\\mathbf v_2-\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2$ 会得到什么？",
+          "choices": [
+            "与 $\\mathbf u_1$ 正交的非零向量",
+            "零向量",
+            "$\\mathbf v_2$ 本身"
+          ],
+          "answer": "零向量",
+          "why": "$\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2=\\dfrac{3\\|\\mathbf v_1\\|^2}{\\|\\mathbf v_1\\|^2}\\mathbf v_1=3\\mathbf v_1=\\mathbf v_2$，所以剩下的部分是 $\\mathbf 0$。这是因为 $\\mathbf v_1,\\,\\mathbf v_2$ 线性相关。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "正交投影",
+        "fold": null,
+        "paragraphs": [
+          "前面的“取出一个方向上的分量”，准确地说就是下面这样。设 $\\mathbf u\\neq\\mathbf 0$。"
+        ],
+        "formulas": [
+          "\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\frac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u,\\qquad\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v,\\qquad(\\operatorname{orth}_{\\mathbf u}\\mathbf v)\\cdot\\mathbf u=0"
+        ],
+        "after": [
+          "推导：求使 $\\mathbf v-k\\mathbf u$ 与 $\\mathbf u$ 正交的 $k$，由 $(\\mathbf v-k\\mathbf u)\\cdot\\mathbf u=\\mathbf v\\cdot\\mathbf u-k\\|\\mathbf u\\|^2=0$ 得 $k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$。把 $\\mathbf v$ 这样分解为“$\\mathbf u$ 的常数倍 + 与 $\\mathbf u$ 正交的向量”的方式只有一种。",
+          "若 $\\mathbf u$ 是单位向量 $\\mathbf e$，分母为 1，所以 $\\operatorname{proj}_{\\mathbf e}\\mathbf v=(\\mathbf v\\cdot\\mathbf e)\\,\\mathbf e$。另外，把 $\\mathbf u$ 乘以非零常数，投影不变（分子和分母都乘以该常数的平方）。",
+          "易错点：分母是 $\\|\\mathbf u\\|^2$，不是 $\\|\\mathbf u\\|$。另外，$\\operatorname{proj}_{\\mathbf u}\\mathbf v$ 与 $\\operatorname{proj}_{\\mathbf v}\\mathbf u$ 不同：前者是 $\\mathbf u$ 方向的向量，后者是 $\\mathbf v$ 方向的向量。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "格拉姆-施密特正交化",
+        "fold": null,
+        "paragraphs": [
+          "前面的方法，准确地说就是下面这样。设 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ 线性无关。"
+        ],
+        "formulas": [
+          "\\mathbf u_1=\\mathbf v_1,\\qquad\\mathbf u_j=\\mathbf v_j-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,\\mathbf u_i\\quad(j=2,\\dots,k)",
+          "\\mathbf e_j=\\frac{\\mathbf u_j}{\\|\\mathbf u_j\\|}\\quad(j=1,\\dots,k)"
+        ],
+        "after": [
+          "得到的 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ 是标准正交的，并且对每个 $j$ 都有 $\\operatorname{span}\\{\\mathbf e_1,\\dots,\\mathbf e_j\\}=\\operatorname{span}\\{\\mathbf v_1,\\dots,\\mathbf v_j\\}$。先在途中单位化再减去的形式 $\\mathbf u_j=\\mathbf v_j-\\sum_{i<j}(\\mathbf v_j\\cdot\\mathbf e_i)\\,\\mathbf e_i$，也得到相同的 $\\mathbf e_j$。",
+          "易错点：要减去的是 $\\mathbf v_j$ 在已经正交化的 $\\mathbf u_i$（或 $\\mathbf e_i$）上的投影。减去在原来的 $\\mathbf v_i$ 上的投影，一般得不到正交的向量。另外，改变向量的顺序，得到的标准正交基也会改变。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "为什么是正交的",
+        "fold": "derivation",
+        "paragraphs": [
+          "我们对三个及以上的向量确认前面的“减去后剩下的部分是正交的”。假设 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ 已经两两正交。"
+        ],
+        "formulas": [
+          "\\mathbf u_j\\cdot\\mathbf u_m=\\mathbf v_j\\cdot\\mathbf u_m-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,(\\mathbf u_i\\cdot\\mathbf u_m)=\\mathbf v_j\\cdot\\mathbf u_m-\\frac{\\mathbf v_j\\cdot\\mathbf u_m}{\\|\\mathbf u_m\\|^2}\\|\\mathbf u_m\\|^2=0\\quad(m<j)"
+        ],
+        "after": [
+          "在和式中，$\\mathbf u_i\\cdot\\mathbf u_m$ 只有在 $i=m$ 时才不为 0，所以只剩一项，并且正好抵消。对 $j=2,\\,3,\\,\\dots$ 依次使用这一点，所有 $\\mathbf u_j$ 都两两正交。",
+          "另外，若 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ 线性无关，则 $\\mathbf u_j\\neq\\mathbf 0$。若 $\\mathbf u_j=\\mathbf 0$，则 $\\mathbf v_j$ 就是 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$，即 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_{j-1}$ 的线性组合。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "在子空间上的投影与最短距离",
+        "fold": null,
+        "paragraphs": [
+          "正交投影可以从直线推广到一般的子空间 $W$。设 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ 是 $W$ 的标准正交基。"
+        ],
+        "formulas": [
+          "\\operatorname{proj}_W\\mathbf x=\\sum_{i=1}^k(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|\\le\\|\\mathbf x-\\mathbf w\\|\\quad(\\mathbf w\\in W)"
+        ],
+        "after": [
+          "$\\mathbf x-\\operatorname{proj}_W\\mathbf x$ 与 $W$ 中的所有向量正交，$\\operatorname{proj}_W\\mathbf x$ 是 $W$ 中离 $\\mathbf x$ 最近的点。这是因为对 $\\mathbf w\\in W$，由勾股定理有 $\\|\\mathbf x-\\mathbf w\\|^2=\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|^2+\\|\\operatorname{proj}_W\\mathbf x-\\mathbf w\\|^2$。",
+          "所以，点到直线或平面的距离就是减去后剩下部分的长度 $\\|\\operatorname{orth}\\|$。最小二乘法也是求这个“最近点”的问题。",
+          "易错点：当 $W$ 的基不是标准正交基时，把在各个基向量上的投影相加，得不到 $\\operatorname{proj}_W\\mathbf x$。要先用格拉姆-施密特正交化得到标准正交基，再相加。"
+        ]
+      },
+      {
+        "heading": "QR 分解",
+        "fold": "advanced",
+        "paragraphs": [
+          "对各列线性无关的矩阵 $A=(\\mathbf v_1\\ \\cdots\\ \\mathbf v_k)$ 进行格拉姆-施密特正交化，每个 $\\mathbf v_j$ 都能只用 $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_j$ 的线性组合表示。把这一点用矩阵写出来，就是 QR 分解。"
+        ],
+        "formulas": [
+          "A=QR,\\qquad Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_k),\\qquad R=\\begin{pmatrix}\\mathbf v_1\\cdot\\mathbf e_1&\\mathbf v_2\\cdot\\mathbf e_1&\\cdots\\\\0&\\mathbf v_2\\cdot\\mathbf e_2&\\cdots\\\\\\vdots&&\\ddots\\end{pmatrix}"
+        ],
+        "after": [
+          "$Q$ 的各列是标准正交的，$R$ 是上三角矩阵。它用于最小二乘计算，以及数值求特征值的 QR 算法。实际的数值计算中，使用对舍入误差更稳健的变体（修正格拉姆-施密特方法、豪斯霍尔德变换）。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $\\mathbf v=(1,\\,4)$ 减去 $\\mathbf u=(3,\\,1)$ 方向的分量后得到的、与 $\\mathbf u$ 正交的分量 $\\operatorname{orth}_{\\mathbf u}\\mathbf v$。",
+        "steps": [
+          "$\\mathbf v\\cdot\\mathbf u=3+4=7$，$\\|\\mathbf u\\|^2=9+1=10$。",
+          "$\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac7{10}(3,\\,1)=(\\tfrac{21}{10},\\,\\tfrac7{10})$。",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf v=(1,\\,4)-(\\tfrac{21}{10},\\,\\tfrac7{10})=(-\\tfrac{11}{10},\\,\\tfrac{33}{10})$。",
+          "验算：$(-\\tfrac{11}{10})\\cdot3+\\tfrac{33}{10}\\cdot1=0$，与 $\\mathbf u$ 正交。加回去得 $\\operatorname{proj}+\\operatorname{orth}=(1,\\,4)$。"
+        ],
+        "answer": "$(-\\tfrac{11}{10},\\,\\tfrac{33}{10})=(-1.1,\\,3.3)$"
+      },
+      {
+        "prompt": "用格拉姆-施密特正交化把 $\\mathbf v_1=(1,\\,2,\\,2)$、$\\mathbf v_2=(3,\\,0,\\,3)$ 标准正交化。",
+        "steps": [
+          "$\\mathbf u_1=\\mathbf v_1=(1,\\,2,\\,2)$，$\\|\\mathbf u_1\\|^2=9$。",
+          "$\\mathbf v_2\\cdot\\mathbf u_1=3+0+6=9$，所以 $\\mathbf u_2=(3,\\,0,\\,3)-\\tfrac99(1,\\,2,\\,2)=(2,\\,-2,\\,1)$。",
+          "验算：$\\mathbf u_1\\cdot\\mathbf u_2=2-4+2=0$。",
+          "$\\mathbf u_2$ 在 $\\mathbf v_1,\\,\\mathbf v_2$ 张成的平面内，可以写成线性组合 $\\mathbf u_2=\\mathbf v_2-\\mathbf v_1$。",
+          "$\\|\\mathbf u_1\\|=3$，$\\|\\mathbf u_2\\|=\\sqrt{4+4+1}=3$，所以 $\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$，$\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$。"
+        ],
+        "answer": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$，$\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$（都除以长度 $\\sqrt9=3$）"
+      },
+      {
+        "prompt": "求点 $\\mathbf x=(2,\\,1,\\,3)$ 到过原点、方向为 $\\mathbf u=(1,\\,-1,\\,1)$ 的直线的距离。",
+        "steps": [
+          "$\\mathbf x\\cdot\\mathbf u=2-1+3=4$，$\\|\\mathbf u\\|^2=3$，所以 $\\operatorname{proj}_{\\mathbf u}\\mathbf x=\\tfrac43(1,\\,-1,\\,1)$。这是直线上离 $\\mathbf x$ 最近的点。",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf x=(2,\\,1,\\,3)-(\\tfrac43,\\,-\\tfrac43,\\,\\tfrac43)=(\\tfrac23,\\,\\tfrac73,\\,\\tfrac53)$。验算：$\\tfrac23-\\tfrac73+\\tfrac53=0$。",
+          "距离为 $\\|\\operatorname{orth}_{\\mathbf u}\\mathbf x\\|=\\tfrac13\\sqrt{4+49+25}=\\tfrac{\\sqrt{78}}3$。",
+          "再用勾股定理验算：$\\|\\mathbf x\\|^2=14$，$\\|\\operatorname{proj}_{\\mathbf u}\\mathbf x\\|^2=\\tfrac{16}9\\cdot3=\\tfrac{16}3$，而 $14-\\tfrac{16}3=\\tfrac{26}3=\\tfrac{78}9$。"
+        ],
+        "answer": "$\\dfrac{\\sqrt{78}}3\\approx2.944$"
+      }
+    ],
+    "summary": [
+      "在 $\\mathbf u\\neq\\mathbf 0$ 上的投影是 $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\mathbf u$，剩下的部分 $\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$ 与 $\\mathbf u$ 正交。分母是 $\\|\\mathbf u\\|^2$。",
+      "格拉姆-施密特正交化中，从 $\\mathbf v_j$ 减去它在已经做好的 $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ 上的全部投影得到 $\\mathbf u_j$，最后除以长度。张成的空间不变，线性相关的向量会得到 $\\mathbf 0$。",
+      "有了标准正交基，在子空间上的投影可以用内积写出，并且它是子空间中最近的点。点到直线或平面的距离，就是减去后剩下部分的长度。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,1489 @@
+{
+  "triangle-properties/centers": {
+    "hook": {
+      "title": "Where do you hold up a triangular board with one finger so it stays level?",
+      "lead": [
+        "A triangular board of uniform thickness balances without tipping when you support it from below at one particular point. That point is where the three lines joining each vertex to the midpoint of the opposite side meet, and it is called the centroid. On the coordinate plane, you find it just by adding the coordinates of the three vertices and dividing by 3.",
+        "A triangle has other special points where three lines meet at one point: the circumcenter, at equal distances from the three vertices; the incenter, at equal distances from the three sides; the orthocenter, where the altitudes meet; and the excenters, which lie outside the triangle. We will also check why the three lines meet at exactly one point."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Circumcenter: the point at equal distances from the three vertices",
+        "paragraphs": [
+          "The perpendicular bisector of segment $AB$ is the set of points at equal distances from $A$ and $B$. If $O$ is the intersection of the perpendicular bisectors of sides $AB$ and $BC$, then $OA=OB$ and $OB=OC$, so $OA=OB=OC$.",
+          "Since $OC=OA$, $O$ is also on the perpendicular bisector of side $CA$. So the perpendicular bisectors of the three sides meet at one point $O$, and the circle with center $O$ and radius $OA$ passes through the three vertices. This $O$ is called the circumcenter, and this circle the circumscribed circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Where is the circumcenter of a right triangle?",
+          "choices": [
+            "At the right-angle vertex",
+            "At the midpoint of the hypotenuse",
+            "At the same point as the centroid"
+          ],
+          "answer": "At the midpoint of the hypotenuse",
+          "why": "If $C$ is the right-angle vertex, the circle with hypotenuse $AB$ as its diameter passes through point $C$, where $\\angle ACB=90^\\circ$. The midpoint of the hypotenuse, the center of this circle, is at equal distances from the three vertices."
+        }
+      },
+      {
+        "heading": "Incenter: the point at equal distances from the three sides",
+        "paragraphs": [
+          "A point on an angle bisector is at equal distances from the two sides of that angle. If $I$ is the intersection of the bisectors of $\\angle B$ and $\\angle C$, then the distances from $I$ to sides $BA$ and $BC$ are equal, and so are the distances to sides $CB$ and $CA$, so the distances to all three sides are equal.",
+          "So $I$ is also on the bisector of $\\angle A$, and the three angle bisectors meet at one point $I$. $I$ is called the incenter, and the circle with center $I$ tangent to the three sides is called the inscribed circle. For example, if $\\angle A=50^\\circ$, then $\\angle IBC+\\angle ICB=\\frac{1}{2}(180^\\circ-50^\\circ)=65^\\circ$, so $\\angle BIC=115^\\circ$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Let $I$ be the incenter of triangle $ABC$ with $\\angle A=70^\\circ$. How many degrees is $\\angle BIC$?",
+          "choices": null,
+          "answer": "125",
+          "why": "$\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-70^\\circ)=55^\\circ$, so $\\angle BIC=180^\\circ-55^\\circ=125^\\circ$."
+        }
+      },
+      {
+        "heading": "Centroid: the point that divides each median 2:1",
+        "paragraphs": [
+          "The segment joining a vertex to the midpoint of the opposite side is called a median. The three medians meet at one point $G$, called the centroid. The centroid divides every median in the ratio $2:1$ from the vertex side.",
+          "The reason is the midpoint theorem. If $M$ is the midpoint of $BC$ and $N$ is the midpoint of $CA$, then $MN\\parallel AB$ and $MN=\\frac{1}{2}AB$. If $G$ is the intersection of medians $AM$ and $BN$, then $\\triangle GAB\\backsim\\triangle GMN$ with ratio of similarity $2:1$, so $AG:GM=2:1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If median $AM$ has length 9, what is the length $AG$ to the centroid $G$?",
+          "choices": null,
+          "answer": "6",
+          "why": "Since $AG:GM=2:1$, $AG=9\\times\\frac{2}{3}=6$."
+        }
+      },
+      {
+        "heading": "The centroid's coordinates are the average of the three vertices' coordinates",
+        "paragraphs": [
+          "On the coordinate plane, if $A(x_1,\\,y_1)$, $B(x_2,\\,y_2)$, $C(x_3,\\,y_3)$, the centroid is $G\\left(\\frac{x_1+x_2+x_3}{3},\\,\\frac{y_1+y_2+y_3}{3}\\right)$. Take the $x$-coordinates and the $y$-coordinates separately, add the three, and divide by 3.",
+          "For example, for $A(1,\\,5)$, $B(-4,\\,2)$, $C(6,\\,-1)$, the $x$-coordinate is $\\frac{1+(-4)+6}{3}=1$ and the $y$-coordinate is $\\frac{5+2+(-1)}{3}=2$, so $G(1,\\,2)$. Add negative coordinates with their signs."
+        ],
+        "figures": [
+          {
+            "caption": "The triangle $A(1,\\,5)$, $B(-4,\\,2)$, $C(6,\\,-1)$. Adding the $x$-coordinates and the $y$-coordinates of the three vertices and dividing each by 3 gives the centroid $G(1,\\,2)$.",
+            "shape": "centroid",
+            "numbers": "1, 5, -4, 2, 6, -1"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $x$-coordinate of the centroid of the triangle $A(2,\\,-1)$, $B(7,\\,3)$, $C(-3,\\,4)$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{2+7+(-3)}{3}=\\frac{6}{3}=2$. The $y$-coordinate is $\\frac{-1+3+4}{3}=2$."
+        }
+      },
+      {
+        "heading": "Orthocenter: the point where the three altitudes meet",
+        "paragraphs": [
+          "The three perpendiculars drawn from each vertex to the opposite side (or its extension) also meet at one point. This point is called the orthocenter, and here we write it $H$.",
+          "You can see why by turning it into a circumcenter. Draw lines through $A$, $B$, $C$ parallel to the opposite sides, and you get a large triangle with $A$, $B$, $C$ as the midpoints of its sides. The altitudes of the original triangle are the perpendicular bisectors of the large triangle's sides, so they meet at the large triangle's circumcenter."
+        ],
+        "demo": {
+          "id": "triangle-properties/centers:drag"
+        },
+        "quick": {
+          "q": "Where is the orthocenter of a right triangle?",
+          "choices": [
+            "At the right-angle vertex",
+            "At the midpoint of the hypotenuse",
+            "At the foot of the perpendicular from the right-angle vertex to the hypotenuse"
+          ],
+          "answer": "At the right-angle vertex",
+          "why": "The two sides that form the right angle are perpendicular to each other, so each is the altitude from the remaining vertex. These two meet at the right-angle vertex, so that is the orthocenter."
+        }
+      },
+      {
+        "heading": "Excenters: three centers outside the triangle",
+        "paragraphs": [
+          "The bisector of $\\angle A$ and the bisectors of the exterior angles at $B$ and $C$ meet at one point. This point is called an excenter. An excenter is at equal distances from the three lines obtained by extending the three sides, so you can draw a circle centered at the excenter tangent to the three lines (an excircle).",
+          "Excenters lie outside the triangle, and there are three, depending on which interior angle bisector you use. Together with the circumcenter, incenter, centroid and orthocenter, they are called the five centers of a triangle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many excenters does one triangle have?",
+          "choices": null,
+          "answer": "3",
+          "why": "Choosing the interior angle bisector of $\\angle A$, $\\angle B$ or $\\angle C$ determines one excenter each, so there are 3."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions and positions of the five centers",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the five points from earlier are defined as follows. For each, we first show that \"three lines meet at one point,\" then give that intersection a name."
+        ],
+        "formulas": [
+          "\\begin{array}{ll}\\text{Circumcenter}\\ O & \\text{intersection of the perpendicular bisectors of the 3 sides}\\ (OA=OB=OC)\\\\ \\text{Incenter}\\ I & \\text{intersection of the bisectors of the 3 interior angles}\\\\ \\text{Centroid}\\ G & \\text{intersection of the 3 medians}\\ (AG:GM=2:1)\\\\ \\text{Orthocenter}\\ H & \\text{intersection of the 3 altitudes}\\\\ \\text{Excenter} & \\text{intersection of the bisectors of 1 interior angle and 2 exterior angles}\\end{array}"
+        ],
+        "after": [
+          "The circumcenter is inside an acute triangle, at the midpoint of the hypotenuse of a right triangle, and outside an obtuse triangle. The orthocenter is inside an acute triangle, at the right-angle vertex of a right triangle, and outside an obtuse triangle. The incenter and the centroid are always inside the triangle.",
+          "In an equilateral triangle, the circumcenter, incenter, centroid and orthocenter are all the same point. That's because for every vertex, the perpendicular bisector, angle bisector, median and altitude are the same single line.",
+          "Common mistake: the circumcenter is at equal distances \"from the three vertices,\" and the incenter \"from the three sides.\" The circumradius is the distance from the circumcenter to a vertex, and the inradius is the length of the perpendicular from the incenter to a side."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why three lines meet at one point for the circumcenter and incenter",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the earlier explanations of the circumcenter and incenter take the form of showing that \"the intersection of two lines is also on the third.\" For the circumcenter, $O$ is on the perpendicular bisectors of sides $AB$ and $BC$, so $OA=OB$ and $OB=OC$, hence $OA=OC$, and $O$ is on the perpendicular bisector of side $CA$.",
+          "For the incenter, $I$ is on the bisectors of $\\angle B$ and $\\angle C$, so the distances from $I$ to the three sides are equal. $I$ is inside $\\angle A$ and at equal distances from the two sides of $\\angle A$, so it is on the bisector of $\\angle A$."
+        ],
+        "formulas": [
+          "\\angle BIC=90^\\circ+\\frac{1}{2}\\angle A,\\qquad \\angle BOC=2\\angle A\\quad(\\text{when }\\angle A\\ \\text{is acute})"
+        ],
+        "after": [
+          "The first comes from $\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-\\angle A)$. The second comes from the fact that the central angle subtending arc $BC$ is twice the inscribed angle. When $\\angle A$ is obtuse, $O$ is on the opposite side of line $BC$ from $A$, and $\\angle BOC=360^\\circ-2\\angle A$. When $\\angle A=90^\\circ$, $O$ is the midpoint of side $BC$, and $B$, $O$, $C$ lie on one straight line.",
+          "Common mistake: don't mix up the formulas for the circumcenter and the incenter. If $\\angle A=40^\\circ$, then $\\angle BOC=80^\\circ$ and $\\angle BIC=110^\\circ$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The centroid, the midpoint theorem, and the centroid's coordinates",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the earlier $2:1$ is shown as follows. Let $G$ be the intersection of medians $AM$ and $BN$; by the midpoint theorem, $MN\\parallel AB$ and $MN=\\frac{1}{2}AB$. By alternate angles of parallel lines, $\\angle GAB=\\angle GMN$ and $\\angle GBA=\\angle GNM$, so $\\triangle GAB\\backsim\\triangle GMN$ with ratio of similarity $AB:MN=2:1$, hence $AG:GM=2:1$.",
+          "The intersection of median $CL$ ($L$ is the midpoint of side $AB$) with $AM$ also divides $AM$ in the ratio $2:1$, for the same reason. There is only one point that divides $AM$ in the ratio $2:1$, so the three medians meet at one point."
+        ],
+        "formulas": [
+          "AG:GM=2:1,\\qquad G\\left(\\frac{x_1+x_2+x_3}{3},\\ \\frac{y_1+y_2+y_3}{3}\\right)"
+        ],
+        "after": [
+          "Derivation: $M$ is the midpoint of $BC$, so the $x$-coordinate of $M$ is $\\frac{x_2+x_3}{2}$. $G$ is the point $\\frac{2}{3}$ of the way from $A$ toward $M$, so its $x$-coordinate is $x_1+\\frac{2}{3}\\left(\\frac{x_2+x_3}{2}-x_1\\right)=\\frac{x_1+x_2+x_3}{3}$. The $y$-coordinate is the same.",
+          "Common mistake: after adding the three coordinates, don't forget to divide by 3. The $x$-coordinate of the centroid of $A(7,\\,1)$, $B(-4,\\,0)$, $C(3,\\,5)$ is $\\frac{7+(-4)+3}{3}=2$, not the sum $6$.",
+          "Common mistake: add negative coordinates with their signs. If the $y$-coordinates are $5$, $-3$, $4$, the sum is $5+(-3)+4=6$, and the centroid's $y$-coordinate is $2$. Adding $-3$ as $3$ gives $4$ instead."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the three altitudes meet at one point",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's write the earlier \"circumcenter of the large triangle\" explanation precisely. Draw the line through $A$ parallel to $BC$, the line through $B$ parallel to $CA$, and the line through $C$ parallel to $AB$. Let $B'$ be the intersection of the lines through $A$ and $C$, $C'$ the intersection of the lines through $A$ and $B$, and $A'$ the intersection of the lines through $B$ and $C$.",
+          "Quadrilateral $ABCB'$ has both pairs of opposite sides parallel, so it is a parallelogram, and $AB'=BC$. In the same way, quadrilateral $AC'BC$ is also a parallelogram, and $AC'=BC$. $B'$ and $C'$ are on opposite sides of $A$ on the line through $A$ parallel to $BC$ ($B'$ on the $C$ side, $C'$ on the $B$ side), so $A$ is the midpoint of $B'C'$. The altitude from $A$ is perpendicular to $BC$, and since $BC\\parallel B'C'$, it is also perpendicular to $B'C'$; that is, it is the perpendicular bisector of $B'C'$."
+        ],
+        "formulas": [
+          "AB'=BC=AC'"
+        ],
+        "after": [
+          "In the same way, the altitudes from $B$ and $C$ are the perpendicular bisectors of $C'A'$ and $A'B'$. The perpendicular bisectors of the three sides meet at one point, the circumcenter, so the three altitudes also meet at the circumcenter of triangle $A'B'C'$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Excenters and excircles",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the excenter from earlier is as follows. Let $I_A$ be the intersection of the bisectors of the exterior angles at $\\angle B$ and $\\angle C$; then $I_A$ is at equal distances from lines $AB$, $BC$, $CA$, and it is inside $\\angle A$, so it is also on the bisector of $\\angle A$."
+        ],
+        "after": [
+          "The circle with center $I_A$ tangent to side $BC$ and to the extensions of sides $AB$ and $AC$ is called an excircle. $I_B$ and $I_C$ are determined in the same way, so there are three excenters.",
+          "The interior angle bisector and the exterior angle bisector at one vertex meet at a right angle ($\\frac{1}{2}\\angle B+\\frac{1}{2}(180^\\circ-\\angle B)=90^\\circ$). So for the incenter $I$ and the excenter $I_A$, $\\angle IBI_A=90^\\circ$.",
+          "Common mistake: an excenter is not \"the intersection of the bisectors of three exterior angles.\" You use two exterior angle bisectors, and the remaining one is an interior angle bisector."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The median theorem and the angle bisector theorem",
+        "fold": "advanced",
+        "paragraphs": [
+          "For medians and angle bisectors there are also theorems about lengths and ratios. With $M$ the midpoint of side $BC$, the median theorem (Apollonius's theorem) holds, and with $D$ the intersection of the bisector of $\\angle A$ and side $BC$, the angle bisector theorem holds."
+        ],
+        "formulas": [
+          "AB^2+AC^2=2(AM^2+BM^2),\\qquad BD:DC=AB:AC"
+        ],
+        "after": [
+          "The median theorem can be shown by dropping the perpendicular $AH$ from $A$ to line $BC$ and using the Pythagorean theorem. Put a number line on line $BC$ with origin $M$, and let $B$ be $-m$, $C$ be $m$, and $H$ be $x$; then $AB^2=AH^2+(x+m)^2$ and $AC^2=AH^2+(m-x)^2$, and adding gives $2(AH^2+x^2)+2m^2=2(AM^2+BM^2)$.",
+          "The angle bisector theorem can be shown from the fact that $D$ is at the same distance $h$ from the two sides of $\\angle A$. $\\triangle ABD:\\triangle ACD=\\frac{1}{2}AB\\times h:\\frac{1}{2}AC\\times h=AB:AC$, and these two triangles share the same height from $A$, so the ratio of their areas is also $BD:DC$.",
+          "Also, the circumcenter $O$, centroid $G$ and orthocenter $H$ always lie on one straight line, with $OG:GH=1:2$ (this line is called the Euler line). Unless the triangle is equilateral, the three points are distinct, and you can check this with the demo's \"connect O, G, H\" option."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the coordinates of the centroid $G$ of triangle $ABC$ with vertices $A(-5,\\,3)$, $B(4,\\,8)$, $C(7,\\,-2)$.",
+        "steps": [
+          "The $x$-coordinate is $\\frac{-5+4+7}{3}=\\frac{6}{3}=2$.",
+          "The $y$-coordinate is $\\frac{3+8+(-2)}{3}=\\frac{9}{3}=3$.",
+          "Check: the midpoint of $BC$ is $M\\left(\\frac{11}{2},\\,3\\right)$. The point $\\frac{2}{3}$ of the way from $A$ to $M$ has $x$-coordinate $-5+\\frac{2}{3}\\times\\frac{21}{2}=2$ and $y$-coordinate $3$, which matches the centroid."
+        ],
+        "answer": "$G(2,\\,3)$",
+        "figure": {
+          "caption": "The triangle $A(-5,\\,3)$, $B(4,\\,8)$, $C(7,\\,-2)$. The centroid $G(2,\\,3)$ is at the average of the coordinates of the three vertices.",
+          "shape": "centroid",
+          "numbers": "-5, 3, 4, 8, 7, -2"
+        }
+      },
+      {
+        "prompt": "Let $O$ be the circumcenter and $I$ the incenter of triangle $ABC$ with $\\angle A=64^\\circ$. Find $\\angle BOC$ and $\\angle BIC$.",
+        "steps": [
+          "$\\angle A$ is acute, so $\\angle BOC$ is the central angle subtending arc $BC$, twice the inscribed angle $\\angle A$. $\\angle BOC=2\\times64^\\circ=128^\\circ$.",
+          "$I$ is on the bisectors of $\\angle B$ and $\\angle C$, so $\\angle IBC+\\angle ICB=\\frac{1}{2}(\\angle B+\\angle C)=\\frac{1}{2}(180^\\circ-64^\\circ)=58^\\circ$.",
+          "So $\\angle BIC=180^\\circ-58^\\circ=122^\\circ$."
+        ],
+        "answer": "$\\angle BOC=128^\\circ$, $\\angle BIC=122^\\circ$"
+      },
+      {
+        "prompt": "For a right triangle whose two sides forming the right angle are 6 and 8, find the radius $R$ of the circumscribed circle, the radius $r$ of the inscribed circle, and the distance from the centroid to the midpoint of the hypotenuse.",
+        "steps": [
+          "The hypotenuse is $\\sqrt{6^2+8^2}=10$. The circumcenter of a right triangle is the midpoint of the hypotenuse, so $R=\\frac{10}{2}=5$.",
+          "Connecting the incenter to the three vertices splits the triangle into three triangles, each with height $r$. The area is $\\frac{1}{2}\\times6\\times8=24$, so $24=\\frac{1}{2}r(6+8+10)=12r$ gives $r=2$.",
+          "The median joining the right-angle vertex to the midpoint of the hypotenuse has length $5$, the same as the circumradius. The centroid divides this median $2:1$ from the vertex side, so the distance from the centroid to the midpoint of the hypotenuse is $5\\times\\frac{1}{3}=\\frac{5}{3}$."
+        ],
+        "answer": "$R=5$, $r=2$, centroid to midpoint of the hypotenuse $\\frac{5}{3}$ (about $1.67$)"
+      }
+    ],
+    "summary": [
+      "The circumcenter is the intersection of the perpendicular bisectors of the three sides and is at equal distances from the three vertices (the center of the circumscribed circle); the incenter is the intersection of the three angle bisectors and is at equal distances from the three sides (the center of the inscribed circle).",
+      "The centroid is the intersection of the three medians; it divides each median $2:1$ from the vertex side, and its coordinates are $\\left(\\frac{x_1+x_2+x_3}{3},\\,\\frac{y_1+y_2+y_3}{3}\\right)$.",
+      "The orthocenter is the intersection of the three altitudes, and an excenter is the intersection of the bisectors of one interior angle and two exterior angles (there are three); the five together are called the five centers of a triangle."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/power": {
+    "hook": {
+      "title": "Can a shard of a broken plate tell you how big the plate was?",
+      "lead": [
+        "A round plate broke, and only part of its rim is left. If the chord joining two points on the rim is 8 cm long and the height from the chord's midpoint to the rim is 2 cm, you can calculate that the original plate had a radius of 5 cm.",
+        "What we use is the power of a point theorem. When two lines that meet a circle intersect at a point $P$, the products of the lengths from $P$ to their intersection points with the circle are equal. We'll check three cases, chords meeting inside the circle, lines meeting outside the circle, and a tangent line, using similarity and the Pythagorean theorem."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Two chords meeting inside a circle",
+        "paragraphs": [
+          "When two chords $AB$, $CD$ of a circle meet at a point $P$ inside the circle, $PA\\times PB=PC\\times PD$. The theorem says that the product of the lengths from $P$ to the two ends of one chord equals the product of the lengths to the two ends of the other.",
+          "For example, if $PA=5$, $PB=6$, $PC=3$, then $5\\times6=3\\times PD$ gives $PD=10$. As in this figure, if you know 3 of the 4 segments cut off at $P$, you can find the remaining one."
+        ],
+        "figures": [
+          {
+            "caption": "Two chords $AB$, $CD$ of a circle meeting at a point $P$ inside. $PA=5$, $PB=6$, $PC=3$, and $PD$ is $5\\times6\\div3=10$.",
+            "shape": "power-chord",
+            "numbers": "5, 6, 3"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Chords $AB$ and $CD$ meet at a point $P$ inside the circle, with $PA=2$, $PB=10$, $PC=4$. What is $PD$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$2\\times10=4\\times PD$ gives $PD=5$."
+        }
+      },
+      {
+        "heading": "The reason: similarity from inscribed angles",
+        "paragraphs": [
+          "Compare $\\triangle PAD$ and $\\triangle PCB$. $\\angle APD=\\angle CPB$ (vertical angles). Also, $A$ and $C$ are on the same side of chord $BD$, so $\\angle PAD=\\angle BAD$ and $\\angle PCB=\\angle BCD$ are equal, both being inscribed angles subtending arc $BD$.",
+          "Two pairs of angles are equal, so $\\triangle PAD\\backsim\\triangle PCB$, and from the ratios of corresponding sides, $PA:PC=PD:PB$. Multiplying the outer terms together and the inner terms together gives $PA\\times PB=PC\\times PD$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this proof, what is the reason that $\\angle PAD=\\angle PCB$?",
+          "choices": [
+            "Vertical angles",
+            "Inscribed angles subtending arc $BD$",
+            "Alternate angles of parallel lines"
+          ],
+          "answer": "Inscribed angles subtending arc $BD$",
+          "why": "$\\angle BAD$ and $\\angle BCD$ are inscribed angles subtending arc $BD$, each with its two sides passing through $B$ and $D$. Vertical angles are what give $\\angle APD=\\angle CPB$."
+        }
+      },
+      {
+        "heading": "Two lines meeting outside a circle",
+        "paragraphs": [
+          "From a point $P$ outside the circle, draw two lines, one meeting the circle at $A$, $B$ and the other at $C$, $D$ ($A$, $C$ on the side nearer $P$). Again, $PA\\times PB=PC\\times PD$.",
+          "$\\angle P$ is shared, and $\\angle PDA=\\angle CDA$ and $\\angle PBC=\\angle ABC$ are both inscribed angles subtending arc $AC$, so $\\triangle PAD\\backsim\\triangle PCB$. For example, if $PA=4$, $PB=10$, $PC=5$, then $4\\times10=5\\times PD$ gives $PD=8$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A line from a point $P$ outside a circle meets the circle at $A$, $B$ ($A$ nearer $P$), with $PA=3$, $AB=9$. Another line meets the circle at $C$, $D$, with $PC=4$. What is $PD$?",
+          "choices": null,
+          "answer": "9",
+          "why": "$PB=PA+AB=12$. $3\\times12=4\\times PD$ gives $PD=9$. Don't use the 9 of $AB$ as $PB$."
+        }
+      },
+      {
+        "heading": "If one line is a tangent, you get a square of a length",
+        "paragraphs": [
+          "From a point $P$ outside the circle, draw a line meeting the circle at $A$, $B$ and a tangent touching it at point $T$. On the tangent, you can think of the two intersection points as having merged at $T$, and $PA\\times PB=PT^2$.",
+          "For example, if $PA=3$, $PB=12$, then $PT^2=36$, and since $PT$ is a length, it is the positive $6$. Use this demo to check that the product doesn't change as you rotate the line. We'll show why later, using the center of the circle and the Pythagorean theorem."
+        ],
+        "demo": {
+          "id": "triangle-properties/power:rotate"
+        },
+        "quick": {
+          "q": "A line from a point $P$ outside a circle meets the circle at $A$, $B$, with $PA=4$, $PB=25$. What is the length $PT$ of the tangent drawn from $P$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$PT^2=4\\times25=100$, and since $PT>0$, $PT=10$."
+        }
+      },
+      {
+        "heading": "Finding the radius of the broken plate",
+        "paragraphs": [
+          "For the plate at the start, let $AB$ be the chord of the remaining rim (8 cm long) and $M$ its midpoint. The line through $M$ perpendicular to $AB$ passes through the center of the circle, so if $C$ is the point where this line meets the circle on the rim side ($MC=2$ cm) and $D$ is the one on the opposite side, $CD$ is a diameter.",
+          "Chords $AB$ and $CD$ meet at $M$, so $MA\\times MB=MC\\times MD$ gives $4\\times4=2\\times MD$, $MD=8$ cm. The diameter is $CD=2+8=10$ cm, and the radius is 5 cm."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the same way, if the chord of the remaining rim is 16 cm long and the height from its midpoint to the rim is 4 cm, what is the radius of the plate in cm?",
+          "choices": null,
+          "answer": "10",
+          "why": "Half the chord is 8 cm, so $8\\times8=4\\times MD$ gives $MD=16$ cm. The diameter is $4+16=20$ cm, and the radius is 10 cm."
+        }
+      },
+      {
+        "heading": "If the products are equal, the four points are on one circle",
+        "paragraphs": [
+          "Conversely, if two segments $AB$, $CD$ on different lines meet at a point $P$ and $PA\\times PB=PC\\times PD$, then the four points $A$, $B$, $C$, $D$ lie on one circle. The same is true when $P$ is on the extensions of the two segments.",
+          "For example, if segment $AB$ and segment $CD$ meet at $P$ with $PA=2$, $PB=6$, $PC=3$, $PD=4$, then $2\\times6=3\\times4$, so the four points are on one circle. Without looking at any angles, you can show from the lengths alone that four points lie on one circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Segment $AB$ and segment $CD$ meet at a point $P$, with $PA=3$, $PB=8$, $PC=4$. For what value of $PD$ do the four points $A$, $B$, $C$, $D$ lie on one circle?",
+          "choices": null,
+          "answer": "6",
+          "why": "When $PD=6$, so that $3\\times8=4\\times PD$. By the converse of the power of a point theorem, the four points lie on one circle."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The power of a point theorem",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the three cases from earlier combine into the following single theorem. Let $P$ be a point not on the circle; when two lines through $P$ meet the circle at $A$, $B$ and at $C$, $D$ respectively, the following holds. When one line touches the circle at a point $T$, think of both of that line's intersection points as coinciding at $T$."
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD,\\qquad PA\\cdot PB=PT^2"
+        ],
+        "after": [
+          "When $P$ is inside the circle, it is the case of two intersecting chords; when it is outside, it is the case of two secants (lines that meet the circle at two points) or a tangent. In every case, what you use are the lengths from $P$ to the intersection points with the circle, not the whole length of a chord or secant.",
+          "It follows that whichever line through $P$ you draw, the product $PA\\cdot PB$ of the lengths to its two intersection points with the circle has the same value. This constant value is sometimes called the power of the point $P$ with respect to the circle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof for chords and secants",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the earlier explanation by similarity goes as follows. In both cases, compare $\\triangle PAD$ and $\\triangle PCB$, using the fact that $P$, $A$, $B$ lie on one line and $P$, $C$, $D$ lie on one line.",
+          "When $P$ is inside the circle: $\\angle APD=\\angle CPB$ (vertical angles). $P$ is between $A$ and $B$, and $B$ is on line $BD$, so $A$ and $P$ are on the same side of line $BD$. The same goes for $C$ and $P$, so $A$ and $C$ are on the same side of line $BD$, and $\\angle BAD=\\angle BCD$ (inscribed angles subtending arc $BD$).",
+          "When $P$ is outside the circle: $\\angle APD=\\angle CPB$ (a shared angle). $A$ is between $P$ and $B$, so $P$ and $B$ are on opposite sides of line $AC$. The same goes for $D$, so $B$ and $D$ are on the same side of line $AC$, and $\\angle ADC=\\angle ABC$ (inscribed angles subtending arc $AC$); that is, $\\angle PDA=\\angle PBC$."
+        ],
+        "formulas": [
+          "\\triangle PAD\\backsim\\triangle PCB\\ \\Longrightarrow\\ PA:PC=PD:PB\\ \\Longrightarrow\\ PA\\cdot PB=PC\\cdot PD"
+        ],
+        "after": [
+          "The equal angles are in different places, $\\angle PAD=\\angle PCB$ in the inside case and $\\angle PDA=\\angle PBC$ in the outside case, but in both, two pairs of angles are equal, so the triangles are similar.",
+          "Common mistake: keep the correspondence of the similarity straight. The vertices of $\\triangle PCB$ corresponding to $A$, $D$ of $\\triangle PAD$ are $C$, $B$, so the ratio is $PA:PC=PD:PB$. An arrangement like $PA:PB=PC:PD$ does not hold in general."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The tangent case, and a proof using the center",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $PA\\cdot PB=PT^2$ can be shown for all three cases at once using the center $O$ and radius $r$ of the circle. Drop the perpendicular $OM$ from $O$ to line $AB$; since $OA=OB$, $M$ is the midpoint of chord $AB$ ($M=O$ when the line passes through $O$).",
+          "When $P$ is outside the circle, $PA=PM-MA$ and $PB=PM+MA$, so $PA\\cdot PB=PM^2-MA^2$. By the Pythagorean theorem, $PM^2=PO^2-OM^2$ and $MA^2=r^2-OM^2$, so $PA\\cdot PB=PO^2-r^2$, which does not depend on the direction of the line."
+        ],
+        "formulas": [
+          "PA\\cdot PB=PO^2-r^2=PT^2\\quad(P\\ \\text{outside}),\\qquad PA\\cdot PB=r^2-PO^2\\quad(P\\ \\text{inside})"
+        ],
+        "after": [
+          "For a tangent, the radius $OT$ and the tangent $PT$ are perpendicular, so by the Pythagorean theorem, $PT^2=PO^2-r^2$. So $PA\\cdot PB=PT^2$.",
+          "When $P$ is inside and $P$ is between $M$ and $A$, $PA=MA-PM$ and $PB=MA+PM$, so $PA\\cdot PB=MA^2-PM^2=r^2-PO^2$ (the product is the same when $P$ is between $M$ and $B$).",
+          "Going further: using the tangent-chord angle theorem (the angle formed by a tangent to a circle and a chord through the point of tangency equals the inscribed angle subtending the arc inside that angle), $\\angle PTA=\\angle PBT$ and the shared $\\angle P$ give $\\triangle PTA\\backsim\\triangle PBT$, and you can also show it as $PA:PT=PT:PB$.",
+          "Common mistake: from $PT^2=36$, don't write $PT=\\pm6$; since it is a length, answer only $PT=6$."
+        ],
+        "figures": [
+          {
+            "caption": "A circle of radius 3 and a point $P$ at distance 5 from the center $O$. For the line $AB$ through $P$, $PA\\cdot PB=2\\times8=16$, and the tangent length is $PT=\\sqrt{5^2-3^2}=4$, so $PT^2=16$ agrees. The dotted line is the radius $OT$, perpendicular to the tangent.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  6
+                ],
+                "y": [
+                  -3.5,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 9"
+                },
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "-3/4*(x - 5)"
+                },
+                {
+                  "y": "4/3*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1,
+                    3
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "P",
+                  "on": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": -3,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1.8,
+                  "y": 2.4,
+                  "label": "T",
+                  "on": [
+                    0,
+                    2,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for finding a length",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the earlier calculation follows these steps: (1) find the intersection point $P$ of the two lines, (2) check whether $P$ is inside or outside the circle, (3) for each line, write the lengths \"from $P$ to the nearer intersection point\" and \"from $P$ to the farther intersection point,\" (4) set the products equal and solve the equation."
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD\\ \\Longrightarrow\\ PD=\\frac{PA\\cdot PB}{PC}"
+        ],
+        "after": [
+          "Common mistake: don't multiply all three known numbers together. If $PA=5$, $PB=8$, $PC=4$, then $4\\times PD=40$ and $PD=10$. It is not $5\\times8\\times4=160$.",
+          "Common mistake: after finding the product, don't forget to divide by the coefficient. If $7\\times6=2\\times PD$, then $PD=21$; don't leave it as the product $42$.",
+          "Common mistake: when the lines meet outside the circle, don't put in the length of chord $AB$ in place of $PB$. $PB=PA+AB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The converse of the power of a point theorem",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the converse from earlier is as follows. Suppose two lines $AB$, $CD$ meet at a point $P$, and $P$ is either inside both segments $AB$, $CD$ or on the extensions of both. Then if $PA\\cdot PB=PC\\cdot PD$, the four points $A$, $B$, $C$, $D$ lie on one circle."
+        ],
+        "formulas": [
+          "PA\\cdot PB=PC\\cdot PD\\ \\Longrightarrow\\ A,\\ B,\\ C,\\ D\\ \\text{lie on one circle}"
+        ],
+        "after": [
+          "Derivation: from $PA:PC=PD:PB$ and $\\angle APD=\\angle CPB$ (vertical angles if inside, a shared angle if on the extensions), two pairs of sides are in the same ratio and the angles between them are equal, so $\\triangle PAD\\backsim\\triangle PCB$. When $P$ is inside, $\\angle BAD=\\angle BCD$, and $A$, $C$ are on the same side of line $BD$, so by the converse of the inscribed angle theorem, the four points lie on one circle. In the extension case, name the points nearer $P$ as $A$, $C$; then $\\angle PDA=\\angle PBC$, that is, $\\angle ADC=\\angle ABC$, and $B$, $D$ are on the same side of line $AC$ (both on the side opposite $P$), so it can be shown the same way by the converse of the inscribed angle theorem.",
+          "Common mistake: when $P$ is inside one segment and on the extension of the other, the four points do not lie on one circle even if the products are equal. That's because a line through a point inside a circle meets the circle on both sides of that point.",
+          "The converse also holds for tangents. When $P$ is on the extension of segment $AB$ and point $T$ is not on line $AB$, if $PA\\cdot PB=PT^2$, then line $PT$ is tangent at $T$ to the circle through the three points $A$, $B$, $T$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The power of a point and two circles",
+        "fold": "advanced",
+        "paragraphs": [
+          "The earlier $PO^2-r^2$ is a number determined only by the point $P$ and the circle. When two circles meet at two points $A$, $B$, a point $P$ on line $AB$ outside segment $AB$ has power $PA\\cdot PB$ with respect to both circles, so the tangents drawn from it to the two circles have equal lengths."
+        ],
+        "formulas": [
+          "PT_1^{\\,2}=PA\\cdot PB=PT_2^{\\,2}"
+        ],
+        "after": [
+          "For example, at a point $P$ at distance 13 from the center of a circle of radius 5, the power is $13^2-5^2=144$, and the tangent length is $12$. On the line through the center, $PA=13-5=8$ and $PB=13+5=18$, and you can check that $8\\times18=144$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For another chord $CD$ through a point $P$ on chord $AB$ of length 10, $PC=4$ and $PD=6$. Find the lengths $PA$ and $PB$.",
+        "steps": [
+          "Let $PA=x$; then $PB=10-x$.",
+          "By the power of a point theorem, $x(10-x)=4\\times6=24$.",
+          "$x^2-10x+24=0$, $(x-4)(x-6)=0$, so $x=4,\\ 6$.",
+          "If $PA=4$ then $PB=6$, and if $PA=6$ then $PB=4$; both mean that $P$ divides chord $AB$ into lengths 4 and 6."
+        ],
+        "answer": "$PA=4$, $PB=6$, or $PA=6$, $PB=4$"
+      },
+      {
+        "prompt": "Two lines drawn from a point $P$ outside a circle meet the circle at $A$, $B$ and at $C$, $D$ respectively ($A$, $C$ on the side nearer $P$). If $PA=4$, $AB=5$, $PC=3$, find the length of chord $CD$.",
+        "steps": [
+          "$PB=PA+AB=4+5=9$.",
+          "Let $CD=x$; then $PD=3+x$, and by the power of a point theorem, $4\\times9=3(3+x)$.",
+          "$36=9+3x$ gives $x=9$ ($PD=12$)."
+        ],
+        "answer": "$CD=9$"
+      },
+      {
+        "prompt": "For a chord $AB$ through a point $P$ at distance 3 from the center $O$ of a circle of radius 7, $PA=5$. Find the length $PB$.",
+        "steps": [
+          "$P$ is inside the circle, so for every chord, $PA\\cdot PB=r^2-PO^2$.",
+          "Checking with the diameter through $O$ and $P$, the lengths from $P$ to the circle are $7-3=4$ and $7+3=10$, and the product is $40$. This agrees with $7^2-3^2=40$.",
+          "By the power of a point theorem, $5\\times PB=40$, so $PB=8$."
+        ],
+        "answer": "$PB=8$"
+      }
+    ],
+    "summary": [
+      "Whether two chords of a circle meet at a point $P$ inside, or two secants are drawn from a point $P$ outside the circle, $PA\\cdot PB=PC\\cdot PD$ (the power of a point theorem).",
+      "If one line is a tangent, $PA\\cdot PB=PT^2$. In every case, use the lengths from $P$ to the intersection points with the circle; their product does not depend on the direction of the line and is $PO^2-r^2$ if $P$ is outside and $r^2-PO^2$ if it is inside.",
+      "Conversely, if $P$ is inside both segments or on the extensions of both and $PA\\cdot PB=PC\\cdot PD$, the four points lie on one circle. In every case, the reason is similarity and inscribed angles."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/ceva-menelaus": {
+    "hook": {
+      "title": "Can you check that the centroid divides a median 2:1 without drawing any extra lines?",
+      "lead": [
+        "The centroid of a triangle divides each median in the ratio $2:1$ from the vertex side. You can show this with the midpoint theorem, but with Menelaus's theorem, which says \"multiply three ratios and you get 1,\" you can check it by calculation alone, without drawing any auxiliary lines.",
+        "When finding ratios of segments, the basic approach is to find similar triangles and draw auxiliary lines. With Ceva's theorem and Menelaus's theorem, you just multiply ratios as you go once around the triangle, and the remaining ratio comes out. Both are derived from ratios of areas or from the properties of parallel lines and ratios."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Ceva's theorem: when three lines meet at one point",
+        "paragraphs": [
+          "Take points $D$, $E$, $F$ on sides $BC$, $CA$, $AB$ of $\\triangle ABC$, and suppose the three lines $AD$, $BE$, $CF$ meet at one point $O$. Then $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$. This is called Ceva's theorem.",
+          "For example, if $AF:FB=2:3$ and $BD:DC=1:2$, then $\\frac{2}{3}\\times\\frac{1}{2}\\times\\frac{CE}{EA}=1$ gives $\\frac{CE}{EA}=3$, that is, $CE:EA=3:1$."
+        ],
+        "figures": [
+          {
+            "caption": "$AD$, $BE$, $CF$ meeting at one point. $AF:FB=2:3$, $BD:DC=1:2$, and by Ceva's theorem $CE:EA=3:1$.",
+            "shape": "ceva-ratio",
+            "numbers": "2, 3, 1, 2"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The three lines $AD$, $BE$, $CF$ meet at one point, with $AF:FB=2:1$ and $BD:DC=3:4$. What is $\\frac{CE}{EA}$?",
+          "choices": null,
+          "answer": "2/3",
+          "why": "$\\frac{2}{1}\\times\\frac{3}{4}\\times\\frac{CE}{EA}=1$ gives $\\frac{3}{2}\\times\\frac{CE}{EA}=1$, so $\\frac{CE}{EA}=\\frac{2}{3}$."
+        }
+      },
+      {
+        "heading": "The reason: ratios of areas",
+        "paragraphs": [
+          "$\\triangle ABD$ and $\\triangle ADC$ have the same height over the bases $BD$, $DC$, so the ratio of their areas is $BD:DC$. $\\triangle OBD$ and $\\triangle ODC$ also share a height, and the ratio of their areas is $BD:DC$.",
+          "Subtracting the smaller triangle from the larger one, we also get $\\triangle ABO:\\triangle ACO=BD:DC$. In the same way, $\\frac{CE}{EA}=\\frac{\\triangle BCO}{\\triangle BAO}$ and $\\frac{AF}{FB}=\\frac{\\triangle CAO}{\\triangle CBO}$, so when you multiply the three, the areas cancel and you get 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this explanation, which ratio equals $\\triangle ABO:\\triangle ACO$?",
+          "choices": [
+            "$AF:FB$",
+            "$CE:EA$",
+            "$BD:DC$"
+          ],
+          "answer": "$BD:DC$",
+          "why": "The areas of $\\triangle ABD$ and $\\triangle ADC$, and of $\\triangle OBD$ and $\\triangle ODC$, are both in the ratio $BD:DC$, so the differences $\\triangle ABO$ and $\\triangle ACO$ are also in the ratio $BD:DC$."
+        }
+      },
+      {
+        "heading": "Menelaus's theorem: when one line cuts across",
+        "paragraphs": [
+          "Suppose a line meets side $AB$ of $\\triangle ABC$ at point $F$, side $CA$ at point $E$, and the extension of side $BC$ at point $D$. Again, $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$. This is called Menelaus's theorem.",
+          "The formula has the same form as Ceva's theorem, but $D$ is on the extension of side $BC$, and $BD$, $DC$ are the lengths from $B$, $C$ to $D$. For example, if $AF:FB=1:2$ and $BD:DC=3:1$, then $\\frac{1}{2}\\times\\frac{3}{1}\\times\\frac{CE}{EA}=1$ gives $CE:EA=2:3$."
+        ],
+        "figures": [
+          {
+            "caption": "A line through $F$ on side $AB$, $E$ on side $CA$, and $D$ on the extension of side $BC$. $AF:FB=1:2$, $BD:DC=3:1$, and by Menelaus's theorem $CE:EA=2:3$.",
+            "shape": "menelaus-ratio",
+            "numbers": "1, 2, 3, 1"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A line meets sides $AB$, $CA$ at points $F$, $E$ and the extension of side $BC$ at point $D$, with $AF:FB=4:1$ and $CE:EA=1:2$. What is $\\frac{BD}{DC}$?",
+          "choices": null,
+          "answer": "1/2",
+          "why": "$\\frac{4}{1}\\times\\frac{BD}{DC}\\times\\frac{1}{2}=1$ gives $\\frac{BD}{DC}=\\frac{1}{2}$. Since $BD<DC$, $D$ is on side $BC$ extended past $B$."
+        }
+      },
+      {
+        "heading": "Trace the ratios once around: \"vertex → division point → vertex\"",
+        "paragraphs": [
+          "For both theorems, start at $A$ and go $A\\to F\\to B\\to D\\to C\\to E\\to A$, alternating between vertices and division points, and write the lengths you pass as numerator, denominator, numerator, and so on. This way the numerators and denominators alternate, as in $\\frac{AF}{FB}$, $\\frac{BD}{DC}$, $\\frac{CE}{EA}$.",
+          "In Menelaus's theorem, the tracing is the same even when $D$ is on an extension. Read $B\\to D\\to C$ as \"go from $B$ to $D$, then come back from $D$ to $C$.\" Treat lengths as positive numbers and don't attach negative signs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which ratio goes in the □ of $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\square=1$?",
+          "choices": [
+            "$\\frac{CE}{EA}$",
+            "$\\frac{EA}{CE}$",
+            "$\\frac{CA}{EA}$"
+          ],
+          "answer": "$\\frac{CE}{EA}$",
+          "why": "After $C$ comes the division point $E$, and then you return to the vertex $A$, so it is $\\frac{CE}{EA}$."
+        }
+      },
+      {
+        "heading": "The centroid's 2:1, by Menelaus's theorem",
+        "paragraphs": [
+          "Let $M$, $N$ be the midpoints of $BC$, $CA$, and let $G$ be the intersection of medians $AM$, $BN$. Consider $\\triangle AMC$ and line $BN$: line $BN$ meets side $AM$ at $G$, side $CA$ at $N$, and the extension of side $MC$ at $B$.",
+          "By Menelaus's theorem, $\\frac{AG}{GM}\\times\\frac{MB}{BC}\\times\\frac{CN}{NA}=1$. Since $MB:BC=1:2$ and $CN:NA=1:1$, $\\frac{AG}{GM}\\times\\frac{1}{2}\\times1=1$ gives $AG:GM=2:1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\triangle ABC$, $F$ and $D$ are the midpoints of sides $AB$ and $BC$. If the line drawn from $B$ through the intersection of $AD$ and $CF$ meets side $CA$ at $E$, what is $\\frac{CE}{EA}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "By Ceva's theorem, $1\\times1\\times\\frac{CE}{EA}=1$, so $\\frac{CE}{EA}=1$. $E$ is also a midpoint, which shows that the three medians meet at one point."
+        }
+      },
+      {
+        "heading": "The converses hold too: meeting at one point, lying on one line",
+        "paragraphs": [
+          "Conversely, if points $D$, $E$, $F$ on sides $BC$, $CA$, $AB$ satisfy $\\frac{AF}{FB}\\times\\frac{BD}{DC}\\times\\frac{CE}{EA}=1$, then the three lines $AD$, $BE$, $CF$ meet at one point (the converse of Ceva's theorem).",
+          "Also, if one or three of $D$, $E$, $F$ are on extensions of the sides and the product is 1, the three points $D$, $E$, $F$ lie on one straight line (the converse of Menelaus's theorem). You can show that three lines meet at one point, or that three points lie on one line, just by calculating ratios."
+        ],
+        "demo": {
+          "id": "triangle-properties/ceva-menelaus:product"
+        },
+        "quick": {
+          "q": "Points $D$, $E$, $F$ on sides $BC$, $CA$, $AB$ satisfy $AF:FB=1:2$, $BD:DC=4:1$, $CE:EA=1:2$. Do the three lines $AD$, $BE$, $CF$ meet at one point?",
+          "choices": [
+            "They do not meet at one point",
+            "They meet at one point",
+            "These ratios alone don't decide it"
+          ],
+          "answer": "They meet at one point",
+          "why": "$\\frac{1}{2}\\times\\frac{4}{1}\\times\\frac{1}{2}=1$, and all three points are on the sides, so by the converse of Ceva's theorem, the lines meet at one point."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Ceva's theorem",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the ratios when three lines meet at one point\" from earlier is the following theorem. Take points $D$, $E$, $F$, different from the vertices, on sides $BC$, $CA$, $AB$ of $\\triangle ABC$; when the three lines $AD$, $BE$, $CF$ meet at one point $O$, the following holds."
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1"
+        ],
+        "after": [
+          "Derivation: $\\triangle ABD:\\triangle ADC=BD:DC$ and $\\triangle OBD:\\triangle ODC=BD:DC$ (each pair shares a height). Letting $k=\\frac{BD}{DC}$, we can write $\\triangle ABD=k\\,\\triangle ADC$ and $\\triangle OBD=k\\,\\triangle ODC$, so subtracting gives $\\triangle ABO=k\\,\\triangle ACO$, that is, $\\frac{BD}{DC}=\\frac{\\triangle ABO}{\\triangle ACO}$.",
+          "In the same way, $\\frac{CE}{EA}=\\frac{\\triangle BCO}{\\triangle BAO}$ and $\\frac{AF}{FB}=\\frac{\\triangle CAO}{\\triangle CBO}$, and the product of the three is $\\frac{\\triangle CAO\\cdot\\triangle ABO\\cdot\\triangle BCO}{\\triangle CBO\\cdot\\triangle ACO\\cdot\\triangle BAO}=1$.",
+          "Going further: when the intersection point $O$ is outside the triangle and two of $D$, $E$, $F$ are on extensions of the sides, the same formula holds for the ratios of lengths."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Menelaus's theorem",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the ratios when one line cuts across\" from earlier is the following theorem. When a line $\\ell$ that passes through no vertex of $\\triangle ABC$ and is parallel to no side meets lines $BC$, $CA$, $AB$ at points $D$, $E$, $F$ respectively, the following holds.",
+          "Such a line either meets two sides and the extension of the remaining side, or meets only the extensions of the three sides. It never meets all three sides at interior points."
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1"
+        ],
+        "after": [
+          "Derivation: draw the line through $C$ parallel to $\\ell$, and let $G$ be its intersection with line $AB$. Since $FD\\parallel GC$, by parallel lines and ratios of segments, $\\frac{BD}{DC}=\\frac{BF}{FG}$. Since $FE\\parallel GC$, $\\frac{CE}{EA}=\\frac{GF}{FA}$. So $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=\\frac{AF}{FB}\\cdot\\frac{BF}{FG}\\cdot\\frac{GF}{FA}=1$.",
+          "Common mistake: even for a point on an extension of a side, use lengths (positive numbers) in the ratios. You never make $\\frac{BD}{DC}$ negative so that $\\frac{CE}{EA}$ comes out negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choosing between them, and tracing the ratios",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"trace once around\" from earlier means the following. For a figure where three lines meet at one point, use Ceva's theorem; for a figure where one line cuts across the three sides of a triangle or their extensions, use Menelaus's theorem; in both, list the lengths in the order $A\\to F\\to B\\to D\\to C\\to E\\to A$.",
+          "When you use Menelaus's theorem, first decide which triangle to pair with which line. In the centroid example, pairing triangle $AMC$ with line $BN$ puts the ratio you want, $AG:GM$, on a side of the triangle and the known ratios on the remaining sides."
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1\\ \\Longrightarrow\\ \\frac{CE}{EA}=\\frac{FB}{AF}\\cdot\\frac{DC}{BD}"
+        ],
+        "after": [
+          "Common mistake: don't give the multiplied-out coefficient itself as the answer. In $\\frac{5}{2}\\times\\frac{1}{4}\\times x=1$, $\\frac{5}{8}x=1$, so $x=\\frac{8}{5}$, not $\\frac{5}{8}$.",
+          "Common mistake: don't reverse the direction of a ratio. If you put $CE:EA=2:3$ in as $\\frac{2}{3}$ in the place of $\\frac{EA}{CE}$, you get the reciprocal of the answer. Once you've set up the formula, check that it starts at $A$ and goes once around."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The converse of Ceva's theorem and the converse of Menelaus's theorem",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the converses from earlier are as follows. Converse of Ceva's theorem: if the product is 1 for points $D$, $E$, $F$ on sides $BC$, $CA$, $AB$ (excluding the vertices), then the three lines $AD$, $BE$, $CF$ meet at one point.",
+          "Converse of Menelaus's theorem: if, of the points $D$, $E$, $F$ on lines $BC$, $CA$, $AB$ (excluding the vertices), one or three are on extensions of the sides and the product is 1, then the three points $D$, $E$, $F$ lie on one straight line."
+        ],
+        "formulas": [
+          "\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1\\ \\Longrightarrow\\ \\begin{cases}AD,\\ BE,\\ CF\\ \\text{meet at one point} & (\\text{converse of Ceva's theorem})\\\\ D,\\ E,\\ F\\ \\text{are collinear} & (\\text{converse of Menelaus's theorem})\\end{cases}"
+        ],
+        "after": [
+          "Derivation (converse of Ceva's theorem): let $O$ be the intersection of $AD$ and $BE$, and let $F'$ be the intersection of line $CO$ with side $AB$. By Ceva's theorem, $\\frac{AF'}{F'B}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$, so $\\frac{AF'}{F'B}=\\frac{AF}{FB}$, and since only one point divides side $AB$ internally in this ratio, $F'=F$. The converse of Menelaus's theorem can be shown the same way, letting $F'$ be the intersection of line $DE$ and line $AB$. The condition that one or three points are on extensions is used to guarantee that $DE$ is not parallel to $AB$ and that $F$ and $F'$ are both on the side or both on the extension (so that the point dividing in the same ratio is unique).",
+          "Common mistake: in the converse of Menelaus's theorem, you can't drop the condition on the number of points on extensions. If all three points are inside the sides, they are not on one line even if the product is 1 (in that case, by the converse of Ceva's theorem, the three lines $AD$, $BE$, $CF$ meet at one point).",
+          "Going further: besides the centroid, you can use the converse of Ceva's theorem to check that the three lines meet at one point for the incenter too. By the angle bisector theorem, $\\frac{AF}{FB}=\\frac{CA}{BC}$, $\\frac{BD}{DC}=\\frac{AB}{CA}$, $\\frac{CE}{EA}=\\frac{BC}{AB}$, and the product is 1."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For points $F$, $D$, $E$ on sides $AB$, $BC$, $CA$ of $\\triangle ABC$, the three lines $AD$, $BE$, $CF$ meet at one point. If $AF:FB=3:5$ and $BD:DC=2:3$, find $CE:EA$.",
+        "steps": [
+          "The three lines meet at one point, so use Ceva's theorem $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$.",
+          "Let $\\frac{CE}{EA}=x$; then $\\frac{3}{5}\\times\\frac{2}{3}\\times x=1$.",
+          "$\\frac{2}{5}x=1$ gives $x=\\frac{5}{2}$."
+        ],
+        "answer": "$CE:EA=5:2$ ($\\frac{CE}{EA}=\\frac{5}{2}=2.5$)"
+      },
+      {
+        "prompt": "A line meets side $AB$ of $\\triangle ABC$ at point $F$, side $CA$ at point $E$, and the extension of side $BC$ at point $D$. If $AF:FB=2:3$ and $CE:EA=1:2$, find $BD:DC$.",
+        "steps": [
+          "One line cuts across the three sides (or their extensions), so use Menelaus's theorem.",
+          "Let $\\frac{BD}{DC}=x$; then $\\frac{2}{3}\\times x\\times\\frac{1}{2}=1$.",
+          "$\\frac{1}{3}x=1$ gives $x=3$.",
+          "$BD:DC=3:1$ and $BD>DC$, so $D$ is on side $BC$ extended past $C$, and $BC:CD=2:1$."
+        ],
+        "answer": "$BD:DC=3:1$"
+      },
+      {
+        "prompt": "On side $AB$ of $\\triangle ABC$ take point $F$ with $AF:FB=2:1$, on side $BC$ take point $D$ with $BD:DC=3:2$, and let $O$ be the intersection of $AD$ and $CF$. Find $AO:OD$.",
+        "steps": [
+          "Consider $\\triangle ABD$ and line $FC$. Line $FC$ meets side $AB$ at $F$, side $AD$ at $O$, and the extension of side $BD$ at $C$.",
+          "Tracing $A\\to F\\to B\\to C\\to D\\to O\\to A$, Menelaus's theorem gives $\\frac{AF}{FB}\\cdot\\frac{BC}{CD}\\cdot\\frac{DO}{OA}=1$.",
+          "$BC:CD=(3+2):2=5:2$, so $\\frac{2}{1}\\times\\frac{5}{2}\\times\\frac{DO}{OA}=1$, $5\\times\\frac{DO}{OA}=1$.",
+          "So $\\frac{DO}{OA}=\\frac{1}{5}$, and $AO:OD=5:1$."
+        ],
+        "answer": "$AO:OD=5:1$ ($\\frac{DO}{OA}=\\frac{1}{5}$)"
+      }
+    ],
+    "summary": [
+      "Both when the three lines $AD$, $BE$, $CF$ meet at one point (Ceva's theorem) and when one line meets the three sides or their extensions at $D$, $E$, $F$ (Menelaus's theorem), $\\frac{AF}{FB}\\cdot\\frac{BD}{DC}\\cdot\\frac{CE}{EA}=1$.",
+      "Trace the ratios once around, alternating vertices and division points, and treat lengths as positive numbers even for points on extensions. Ceva's theorem is derived from ratios of areas, and Menelaus's theorem from parallel lines and ratios of segments.",
+      "The converses hold too: if the product is 1 for three points on the sides, the three lines meet at one point, and if the product is 1 for three points of which one or three are on extensions, the three points lie on one line."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/polyhedra": {
+    "hook": {
+      "title": "How many seams does a soccer ball have?",
+      "lead": [
+        "The familiar soccer ball is based on a shape made by sewing together 12 regular pentagons and 20 regular hexagons of leather. Counting the seams (edges) one by one would be hard work, but if you add up the numbers of sides of the faces and divide by 2, you see right away that there are $\\frac{12\\times5+20\\times6}{2}=90$.",
+        "At every corner (vertex), 3 faces come together, so there are $\\frac{60+120}{3}=60$ corners. Writing the numbers of vertices, edges and faces as $v$, $e$, $f$, we get $60-90+32=2$. This \"2\" is always the same, not just for soccer balls but for any polyhedron with no dents."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Counting vertices, edges and faces",
+        "paragraphs": [
+          "A solid enclosed only by flat polygons is called a polyhedron. Each polygon is called a face, a segment where two faces meet is called an edge, and a point where edges come together is called a vertex; we write their numbers as $v$ (vertices), $e$ (edges), $f$ (faces).",
+          "For example, a triangular prism has $v=6$, $e=9$, $f=5$, and a quadrilateral pyramid has $v=5$, $e=8$, $f=5$. You can count from the base polygon: an $n$-gonal prism has $v=2n$, $e=3n$, $f=n+2$, and an $n$-gonal pyramid has $v=n+1$, $e=2n$, $f=n+1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many edges does a hexagonal pyramid have?",
+          "choices": null,
+          "answer": "12",
+          "why": "There are 6 edges of the hexagonal base and 6 edges running from the base vertices up to the top vertex, so $e=2\\times6=12$."
+        }
+      },
+      {
+        "heading": "v − e + f is always 2",
+        "paragraphs": [
+          "Calculating $v-e+f$ from the counts, a triangular prism gives $6-9+5=2$ and a quadrilateral pyramid gives $5-8+5=2$. An $n$-gonal prism also gives $2n-3n+(n+2)=2$, and an $n$-gonal pyramid gives $(n+1)-2n+(n+1)=2$.",
+          "For a polyhedron with no dents (a convex polyhedron), $v-e+f=2$ always holds. This is called Euler's polyhedron formula. If you know two of the three numbers, you can find the third."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A convex polyhedron has 10 vertices and 17 edges. How many faces does it have?",
+          "choices": null,
+          "answer": "9",
+          "why": "$10-17+f=2$ gives $f=2-10+17=9$."
+        }
+      },
+      {
+        "heading": "Count edges from the faces and divide by 2",
+        "paragraphs": [
+          "If you add up the numbers of sides of all the faces, every edge is counted once by each of the two faces on either side of it, twice in all. So \"the total number of sides of the faces $=2e$.\"",
+          "For vertices too, if you add up the numbers of edges meeting at each vertex, every edge is counted at its two endpoints, so the total is $2e$. For a regular dodecahedron (12 regular pentagons; 3 faces meet at each vertex, and around a vertex faces and edges alternate, so 3 edges meet there too), $2e=12\\times5$ gives $e=30$, $3v=2e=60$ gives $v=20$, and $20-30+12=2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A regular octahedron is made of 8 equilateral triangles. How many edges does it have?",
+          "choices": null,
+          "answer": "12",
+          "why": "The total number of sides of the faces is $8\\times3=24$, and this is $2e$, so $e=12$."
+        }
+      },
+      {
+        "heading": "There are only 5 kinds of regular polyhedra",
+        "paragraphs": [
+          "A convex polyhedron whose faces are all congruent regular polygons, with the same number of faces meeting at every vertex, is called a regular polyhedron. At least 3 faces meet at a vertex, and the sum of the angles meeting there must be less than $360^\\circ$ (at exactly $360^\\circ$ it lies flat).",
+          "You can bring together 3, 4 or 5 equilateral triangles ($60^\\circ$), 3 squares ($90^\\circ$), and 3 regular pentagons ($108^\\circ$). Three regular hexagons ($120^\\circ$) already make $360^\\circ$, so they can't be used. So there are only 5 kinds of regular polyhedra: the regular tetrahedron, regular octahedron, regular icosahedron, regular hexahedron (cube), and regular dodecahedron."
+        ],
+        "demo": {
+          "id": "lab:polyhedra"
+        },
+        "quick": {
+          "q": "If you bring 3 regular hexagons together at one vertex, what is the sum of the angles meeting at that vertex, in degrees?",
+          "choices": null,
+          "answer": "360",
+          "why": "One angle of a regular hexagon is $120^\\circ$, so $3\\times120^\\circ=360^\\circ$. It lies flat and doesn't make a vertex of a solid."
+        }
+      },
+      {
+        "heading": "Calculating v, e, f for regular polyhedra",
+        "paragraphs": [
+          "For a regular polyhedron whose faces are regular $n$-gons with $k$ faces meeting at each vertex, $2e=nf$ and $2e=kv$. Substituting these into Euler's polyhedron formula gives an equation in $f$ alone.",
+          "For example, the regular icosahedron ($n=3$, $k=5$) has $f=20$, so $2e=60$ gives $e=30$ and $5v=60$ gives $v=12$. $12-30+20=2$, so it does hold."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "At each vertex of a regular octahedron, 4 faces meet. How many vertices does it have?",
+          "choices": [
+            "4",
+            "6",
+            "8",
+            "12"
+          ],
+          "answer": "6",
+          "why": "The total number of sides of the faces is $8\\times3=24=2e$. 4 edges also meet at each vertex, so $4v=24$ gives $v=6$."
+        }
+      },
+      {
+        "heading": "For a polyhedron with a hole, you don't get 2",
+        "paragraphs": [
+          "Euler's polyhedron formula comes with the condition \"with no dents (convex).\" For example, consider a polyhedron with one hole through the middle, like a square picture frame. If you split the top face and the bottom face each into 4 trapezoids, $v=16$, $e=32$, $f=16$.",
+          "Then $v-e+f=16-32+16=0$, which is not 2. A polyhedron with dents but no hole still gives 2, but with one hole you get 0, and with two holes $-2$.",
+          "This theorem is shown by removing one face and spreading the rest out flat on a plane (we'll look at the details later). A polyhedron with a hole can't be spread out flat whichever face you remove, so this method doesn't work. \"Convex polyhedron\" in a problem means that this condition is satisfied."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For which of these can Euler's polyhedron formula $v-e+f=2$ always be used?",
+          "choices": [
+            "A polyhedron with one hole",
+            "A convex polyhedron",
+            "Any polyhedron at all"
+          ],
+          "answer": "A convex polyhedron",
+          "why": "With a hole, as in the picture-frame shape, $v-e+f=0$, so it is not true for every polyhedron. For a convex polyhedron it is always 2."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Polyhedra and convex polyhedra",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"a solid enclosed by polygons\" from earlier is a solid enclosed by finitely many flat polygons, and this is called a polyhedron. The faces are polygons, an edge is a segment shared by two faces, and a vertex is a point where three or more edges meet.",
+          "When the segment joining any two points of a polyhedron never goes outside the polyhedron, it is called a convex polyhedron. This is the same as saying that for every face, the whole polyhedron lies on one side of the plane containing that face."
+        ],
+        "after": [
+          "Common mistake: each rectangle on the side of a prism is also a face. Don't count only the 2 bases and say $f=2$; for an $n$-gonal prism, add the $n$ side faces to get $f=n+2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Vertices, edges and faces of prisms and pyramids",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"count from the base polygon\" from earlier is as follows. An $n$-gonal prism ($n\\ge3$) is made of 2 congruent $n$-gon bases and $n$ rectangular (or parallelogram) side faces. An $n$-gonal pyramid is made of 1 $n$-gon base and $n$ triangular side faces meeting at one point.",
+          "In both cases, the number $n$ of base vertices determines the rest. A prism has $n$ vertices each at the top and the bottom, and $n$ edges each on the top base, the bottom base, and running up the sides. A pyramid has the $n$ vertices of the base plus 1 at the apex, and the $n$ edges of the base plus $n$ edges on the sides."
+        ],
+        "formulas": [
+          "n\\text{-gonal prism}:\\ v=2n,\\ e=3n,\\ f=n+2\\qquad n\\text{-gonal pyramid}:\\ v=n+1,\\ e=2n,\\ f=n+1"
+        ],
+        "after": [
+          "Common mistake: the apex of a pyramid is also a vertex. If you count only the $n$ base vertices and say $v=n$, $v-e+f$ won't come out to 2. A pentagonal pyramid has $v=6$, $e=10$, $f=6$, and $6-10+6=2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Euler's polyhedron formula",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"$v-e+f$ is always 2\" from earlier is the following theorem. If a convex polyhedron has $v$ vertices, $e$ edges and $f$ faces, then the following holds."
+        ],
+        "formulas": [
+          "v-e+f=2"
+        ],
+        "after": [
+          "Derivation: here is an outline. Remove one face and spread the rest out flat on a plane, and you get a figure divided up by points and lines. $v$ and $e$ don't change, and there are $f-1$ faces, so it is enough to show $v-e+(f-1)=1$.",
+          "Drawing diagonals in each face to split it into triangles adds one edge and one face at a time, so the value doesn't change. Removing triangles one at a time from the outside, in an order that never leaves the rest in separate pieces, takes away either \"1 edge and 1 face\" or \"2 edges, 1 vertex and 1 face,\" and neither changes the value. When one triangle is left at the end, $3-3+1=1$.",
+          "Common mistake: solving for $f$ gives $f=2-v+e$. If $v=9$, $e=16$, then $f=2-9+16=9$; don't mix up the signs and write $2-9-16=-23$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How edges relate to faces and vertices",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"count from the faces and divide by 2\" from earlier is the following relationship. Every edge is shared by exactly 2 faces and has 2 vertices at its ends, so the total number of sides of the faces and the total number of edges meeting at the vertices are both $2e$.",
+          "In particular, when all the faces are $n$-gons and $k$ edges meet at every vertex, we get the following."
+        ],
+        "formulas": [
+          "\\sum_{\\text{faces}}(\\text{number of sides of the face})=2e=\\sum_{\\text{vertices}}(\\text{number of edges at the vertex})",
+          "nf=2e=kv"
+        ],
+        "after": [
+          "Common mistake: don't take the total number of sides of the faces as $e$ itself. For a regular hexahedron, $6\\times4=24$ is $2e$, and the number of edges is $12$.",
+          "Common mistake: the number of faces and the number of edges meeting at a vertex are equal (because faces and edges alternate around a vertex). So \"$k$ faces at each vertex\" can be used to mean the same as \"$k$ edges at each vertex.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Regular polyhedra",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, a \"regular polyhedron\" from earlier is a convex polyhedron whose faces are all congruent regular polygons, with the same number of faces meeting at every vertex. Because the sum of the angles meeting at a vertex is less than $360^\\circ$, there are only the following 5 kinds."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c|c|c}\\text{Name}&\\text{Face}&k&v&e&f\\\\ \\hline \\text{Regular tetrahedron}&\\text{Equilateral triangle}&3&4&6&4\\\\ \\text{Regular hexahedron}&\\text{Square}&3&8&12&6\\\\ \\text{Regular octahedron}&\\text{Equilateral triangle}&4&6&12&8\\\\ \\text{Regular dodecahedron}&\\text{Regular pentagon}&3&20&30&12\\\\ \\text{Regular icosahedron}&\\text{Equilateral triangle}&5&12&30&20\\end{array}"
+        ],
+        "after": [
+          "Derivation: substituting $v=\\frac{nf}{k}$, $e=\\frac{nf}{2}$ into $v-e+f=2$ gives $f\\left(\\frac{n}{k}-\\frac{n}{2}+1\\right)=2$, that is, $f=\\frac{4k}{2n+2k-nk}$. Putting in $(n,k)=(3,3),(4,3),(3,4),(5,3),(3,5)$ gives $f=4,6,8,12,20$.",
+          "Derivation: one angle of a regular $n$-gon is $\\frac{180^\\circ(n-2)}{n}$. Rearranging the condition that the sum of $k$ such angles is less than $360^\\circ$, $k\\cdot\\frac{180^\\circ(n-2)}{n}<360^\\circ$, gives $(n-2)(k-2)<4$. With $n\\ge3$, $k\\ge3$, the only pairs that satisfy this are the five $(3,3)$, $(3,4)$, $(3,5)$, $(4,3)$, $(5,3)$.",
+          "Common mistake: even if all the faces are congruent equilateral triangles, it isn't necessarily a regular polyhedron. Two regular tetrahedra glued together (faces: 6 equilateral triangles) have some vertices where 3 faces meet and some where 4 faces meet, so it is not a regular polyhedron."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Polyhedra with holes, and duals",
+        "fold": "advanced",
+        "paragraphs": [
+          "As in the picture-frame example from earlier, $v-e+f=2$ does not hold for a polyhedron with a hole. For an (orientable, ordinary) polyhedron with $g$ holes, $v-e+f=2-2g$. This value doesn't change when the shape of the polyhedron is changed continuously, and it is called the Euler characteristic.",
+          "Joining the centers of the faces of a regular polyhedron gives another regular polyhedron. The regular hexahedron gives the regular octahedron, the regular dodecahedron gives the regular icosahedron (and the other way around), and the regular tetrahedron gives a regular tetrahedron. In this process $v$ and $f$ swap, and $e$ stays the same."
+        ],
+        "formulas": [
+          "v-e+f=2-2g"
+        ],
+        "after": [
+          "Going further: the shape of a soccer ball (a truncated icosahedron) is a regular icosahedron with each of its 12 vertices cut off. The cut surfaces become 12 regular pentagons and the original faces become 20 regular hexagons, with $v=60$, $e=90$, $f=32$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A convex polyhedron has 12 vertices and 18 edges. Find the number of faces.",
+        "steps": [
+          "Substitute $v=12$, $e=18$ into Euler's polyhedron formula $v-e+f=2$.",
+          "$12-18+f=2$ gives $f=2-12+18=8$.",
+          "For example, a hexagonal prism ($v=12$, $e=18$, $f=8$) is such a polyhedron."
+        ],
+        "answer": "$f=8$"
+      },
+      {
+        "prompt": "A convex polyhedron is made of 8 equilateral triangles and 6 squares, with 4 faces meeting at every vertex. Find the number of edges and the number of vertices, and check that Euler's polyhedron formula holds.",
+        "steps": [
+          "The total number of sides of the faces is $8\\times3+6\\times4=48$, and this is $2e$, so $e=24$.",
+          "4 edges meet at each vertex, so $4v=2e=48$, and $v=12$.",
+          "The number of faces is $f=8+6=14$.",
+          "$v-e+f=12-24+14=2$, so it holds."
+        ],
+        "answer": "$e=24$, $v=12$ ($12-24+14=2$)"
+      },
+      {
+        "prompt": "Use $nf=2e$ to check that the regular dodecahedron and the regular icosahedron have the same number of edges.",
+        "steps": [
+          "The regular dodecahedron is 12 regular pentagons, so $2e=5\\times12=60$, $e=30$.",
+          "The regular icosahedron is 20 equilateral triangles, so $2e=3\\times20=60$, $e=30$.",
+          "Both have $e=30$, so they are equal. The regular dodecahedron's $v=20$, $f=12$ and the regular icosahedron's $v=12$, $f=20$ are swapped."
+        ],
+        "answer": "Both have $e=30$"
+      }
+    ],
+    "summary": [
+      "For the numbers $v$, $e$, $f$ of vertices, edges and faces of a convex polyhedron, $v-e+f=2$ always holds (Euler's polyhedron formula). It does not hold for a polyhedron with a hole.",
+      "Every edge is counted by two faces and by two vertices, so both the total number of sides of the faces and the total number of edges meeting at the vertices are $2e$.",
+      "Because the sum of the angles meeting at a vertex is less than $360^\\circ$, there are only 5 kinds of regular polyhedra: the regular tetrahedron, regular hexahedron, regular octahedron, regular dodecahedron and regular icosahedron."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-properties/construction": {
+    "hook": {
+      "title": "Can you draw a segment of length √2 with an unmarked straightedge?",
+      "lead": [
+        "Using only an unmarked straightedge and a compass, can you draw a segment of length $\\sqrt{2}$ from a segment of length 1? Draw a square with side 1 and draw its diagonal, and by the Pythagorean theorem its length is $\\sqrt{2}$.",
+        "So what about $\\sqrt{3}$ or $\\sqrt{5}$? Using circles and similarity, for any positive number $a$ you can draw a segment of length $\\sqrt{a}$ from segments of lengths 1 and $a$. A construction is the job of rebuilding the properties of figures as \"steps.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The tools allowed in constructions, and the basic constructions",
+        "paragraphs": [
+          "In constructions, you use only an unmarked straightedge and a compass. With the straightedge you can \"draw the line through two points,\" and with the compass you can \"draw a circle with a chosen center and radius\" and copy lengths.",
+          "The constructions of perpendicular bisectors, angle bisectors, perpendiculars and parallel lines that you learned in junior high are all combinations of these two operations. In high school, we use them as parts to draw the point dividing a segment in a given ratio, or a segment of a given length."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a point $P$ on the perpendicular bisector of segment $AB$, which of these always holds?",
+          "choices": [
+            "$PA=AB$",
+            "$PA=PB$",
+            "$\\angle APB=90^\\circ$"
+          ],
+          "answer": "$PA=PB$",
+          "why": "The perpendicular bisector is the set of points at equal distances from $A$ and $B$. That's why you draw it by joining the two intersection points of circles of the same radius centered at $A$ and $B$."
+        }
+      },
+      {
+        "heading": "The point dividing a segment internally in the ratio m:n",
+        "paragraphs": [
+          "Let's draw the point $P$ dividing segment $AB$ internally in the ratio $2:3$. From $A$, draw a ray in a different direction from $AB$, and with the compass mark 5 equally spaced points $X_1$, $X_2$, …, $X_5$ on it.",
+          "Join $X_5$ and $B$, and draw the line through $X_2$ parallel to it; its intersection with $AB$ is $P$. By parallel lines and ratios of segments, $AP:PB=AX_2:X_2X_5=2:3$."
+        ],
+        "figures": [
+          {
+            "caption": "Constructing the point dividing segment $AB$ internally in the ratio $2:3$. Drawing the line from $X_2$ parallel to $X_5B$, its intersection $P$ with $AB$ gives $AP:PB=2:3$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.5,
+                  5.5
+                ],
+                "y": [
+                  -0.6,
+                  3.4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "0.75*x"
+                },
+                {
+                  "y": "-3*x + 15"
+                },
+                {
+                  "y": "-3*x + 6",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "A"
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B"
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "P"
+                },
+                {
+                  "x": 0.8,
+                  "y": 0.6,
+                  "label": "X1"
+                },
+                {
+                  "x": 1.6,
+                  "y": 1.2,
+                  "label": "X2"
+                },
+                {
+                  "x": 2.4,
+                  "y": 1.8
+                },
+                {
+                  "x": 3.2,
+                  "y": 2.4
+                },
+                {
+                  "x": 4,
+                  "y": 3,
+                  "label": "X5"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You draw the point dividing segment $AB$ internally in the ratio $3:4$ by the same method. Which of the equally spaced points $X_1$, $X_2$, … do you join to $B$?",
+          "choices": null,
+          "answer": "7",
+          "why": "Mark $3+4=7$ points, and join the last one, $X_7$, to $B$. Then draw the parallel line through $X_3$."
+        }
+      },
+      {
+        "heading": "The point dividing a segment externally in the ratio m:n",
+        "paragraphs": [
+          "Let's draw the point $Q$ dividing segment $AB$ externally in the ratio $5:2$. Mark equally spaced points $X_1$, …, $X_5$ on a ray from $A$, and join the third point, $X_3$ (since $5-2=3$), to $B$.",
+          "Draw the line through $X_5$ parallel to $X_3B$; its intersection with line $AB$ extended past $B$ is $Q$. Since $AQ:AB=AX_5:AX_3=5:3$, if the length of $AB$ is 3, then $AQ=5$ and $QB=AQ-AB=2$, so $AQ:QB=5:2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You draw the point dividing segment $AB$ externally in the ratio $4:1$ by the same method. Which point do you join to $B$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Join the third point, $X_3$ (since $4-1=3$), to $B$, and draw the parallel line through $X_4$. Since $AQ:AB=4:3$, $AQ:QB=4:1$."
+        }
+      },
+      {
+        "heading": "Segments of length ab and a/b",
+        "paragraphs": [
+          "Given segments of lengths 1, $a$, $b$, you can draw a segment of length $ab$. Draw two rays from a point $O$, and mark points on one with $OA=1$, $OB=a$, and on the other with $OC=b$. Join $A$ and $C$, draw the line through $B$ parallel to it, and let $D$ be its intersection with the other ray.",
+          "By parallel lines and ratios of segments, $OA:OB=OC:OD$, that is, $1:a=b:OD$, so $OD=ab$. If you swap the points you mark, taking $OA=1$, $OB=b$ on one ray and $OC=a$ on the other, then join $B$ and $C$ and draw the parallel line through $A$, $OD:OC=OA:OB$ gives $OD=\\frac{a}{b}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On one ray mark $OA=1$, $OB=b$, and on the other $OC=a$; let $D$ be where the line through $A$ parallel to $BC$ meets the ray on the $OC$ side. Which is $OD$?",
+          "choices": [
+            "$ab$",
+            "$\\frac{b}{a}$",
+            "$\\frac{a}{b}$",
+            "$a+b$"
+          ],
+          "answer": "$\\frac{a}{b}$",
+          "why": "Since $AD\\parallel BC$, $OD:OC=OA:OB=1:b$. So $OD=\\frac{a}{b}$."
+        }
+      },
+      {
+        "heading": "A segment of length √(AB·BC)",
+        "paragraphs": [
+          "Mark three points $A$, $B$, $C$ in this order on a line so that $AB=1$, $BC=4$, and draw the semicircle with diameter $AC$. Erect the perpendicular to $AC$ at $B$, and let $P$ be its intersection with the semicircle; then $BP=2$.",
+          "$AC$ is a diameter, so $\\angle APC=90^\\circ$. $\\triangle ABP$ and $\\triangle PBC$ both have a right angle at $B$, and $\\angle PAB=90^\\circ-\\angle APB=\\angle CPB$, so they are similar. So $AB:BP=BP:BC$, $BP^2=AB\\cdot BC$, and if you take $AB=1$, $BC=a$, then $BP=\\sqrt{a}$."
+        ],
+        "figures": [
+          {
+            "caption": "The case $AB=1$, $BC=4$. For the intersection $P$ of the semicircle with diameter $AC$ and the perpendicular at $B$, $BP=\\sqrt{1\\times4}=2$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  4.5
+                ],
+                "y": [
+                  -0.6,
+                  3.2
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "sqrt(6.25 - (x - 1.5)^2)"
+                },
+                {
+                  "x": "0",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "A"
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "B"
+                },
+                {
+                  "x": 4,
+                  "y": 0,
+                  "label": "C"
+                },
+                {
+                  "x": 0,
+                  "y": 2,
+                  "label": "P"
+                },
+                {
+                  "x": 1.5,
+                  "y": 0,
+                  "hollow": true
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the same construction with $AB=2$, $BC=8$, what is the length $BP$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$BP^2=AB\\cdot BC=2\\times8=16$, so $BP=4$."
+        }
+      },
+      {
+        "heading": "Tangents from a point outside a circle, circumscribed and inscribed circles",
+        "paragraphs": [
+          "To draw a tangent from a point $P$ outside circle $O$, take the midpoint $M$ of segment $OP$ and draw the circle with center $M$ through $O$ and $P$. If $T$ is an intersection of this circle with the original circle, then since $OP$ is a diameter, $\\angle OTP=90^\\circ$, so the radius $OT$ and the line $PT$ are perpendicular; that is, $PT$ is a tangent.",
+          "The circumscribed circle of a triangle is drawn with center at the intersection of the perpendicular bisectors of two sides (the circumcenter) and radius out to a vertex. The inscribed circle is drawn with center at the intersection of the bisectors of two angles (the incenter) and radius equal to the length of the perpendicular from the center to a side."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the tangent construction, why can we say $\\angle OTP=90^\\circ$?",
+          "choices": [
+            "Because the tangent-chord angle theorem holds",
+            "Because corresponding angles of parallel lines are equal",
+            "Because it is an inscribed angle in the circle with diameter $OP$"
+          ],
+          "answer": "Because it is an inscribed angle in the circle with diameter $OP$",
+          "why": "$T$ is on the circle with diameter $OP$, so the inscribed angle $\\angle OTP$ subtending the diameter is $90^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rules of construction and the basic constructions",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"only a straightedge and a compass\" from earlier means the following rules. The straightedge is used only to draw the line through two points you already have, and you don't measure lengths with it. The compass is used to draw a circle with center at a point you already have and radius equal to the distance between two points you already have. New points are obtained only as intersections of the lines and circles drawn this way.",
+          "The perpendicular bisector can be constructed because it is \"the set of points at equal distances from two points,\" and the angle bisector because it is \"the set of points at equal distances from the two sides of an angle.\" Parallel lines are drawn by copying corresponding angles (or alternate angles), or by making a rhombus or parallelogram."
+        ],
+        "after": [
+          "Common mistake: in a construction you can't use a scale, as in \"measure off 3 cm.\" You copy a given length (for example, a segment of length 1) with the compass and lay off several copies of it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constructing points of internal and external division",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"equally spaced points and a parallel line\" from earlier is a construction using the theorem on parallel lines and ratios of segments. Mark equally spaced points $X_1$, $X_2$, … on a ray from $A$. For internal division $m:n$, join $X_{m+n}$ to $B$ and draw the parallel line through $X_m$; for external division $m:n$ ($m>n$), join $X_{m-n}$ to $B$ and draw the parallel line through $X_m$.",
+          "Then for the point of internal division $P$ and the point of external division $Q$, the following hold."
+        ],
+        "formulas": [
+          "AP=\\frac{m}{m+n}AB,\\qquad AQ=\\frac{m}{m-n}AB\\quad(m>n)"
+        ],
+        "after": [
+          "Derivation: in external division, $X_mQ\\parallel X_{m-n}B$, so $AQ:AB=AX_m:AX_{m-n}=m:(m-n)$. So $QB=AQ-AB=\\frac{n}{m-n}AB$, and $AQ:QB=m:n$.",
+          "Common mistake: in external division, the point you join to $B$ is $X_{m-n}$, not $X_m$. If you join $X_m$ to $B$ and try to draw the parallel line through $X_m$, you just get the same line.",
+          "Common mistake: the point of external division for $m<n$ is on the extension on the $A$ side. In that case, swap the roles of $B$ and $A$ and divide segment $BA$ externally in the ratio $n:m$; $AQ=\\frac{m}{n-m}AB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constructing lengths of products, quotients and square roots",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"lengths $ab$, $\\frac{a}{b}$, $\\sqrt{a}$\" from earlier are constructions that use a segment of length 1 (the unit length). Without a unit length, the length \"$ab$\" is not determined (because changing the unit changes the value).",
+          "Products and quotients follow from parallel lines and ratios of segments, and square roots from similar right triangles. In the square root construction, $P$ is on the circle with diameter $AC$, and you can also get $BP^2=AB\\cdot BC$ by using the power of a point theorem on the chord made by extending $PB$."
+        ],
+        "formulas": [
+          "OA:OB=OC:OD\\ \\Rightarrow\\ OD=\\frac{OB\\cdot OC}{OA}",
+          "BP^2=AB\\cdot BC\\ \\Rightarrow\\ BP=\\sqrt{AB\\cdot BC}"
+        ],
+        "after": [
+          "Derivation: in $\\triangle ABP$ and $\\triangle PBC$, $\\angle ABP=\\angle PBC=90^\\circ$. From $\\angle APC=90^\\circ$, $\\angle APB+\\angle BPC=90^\\circ$, and also $\\angle PAB+\\angle APB=90^\\circ$, so $\\angle PAB=\\angle BPC$. Two pairs of angles are equal, so they are similar, and $\\frac{BP}{AB}=\\frac{BC}{BP}$.",
+          "Common mistake: in the square root construction, you erect the perpendicular not at the midpoint of the diameter but at the point $B$ where the lengths 1 and $a$ meet. If you erect it at the midpoint, its length is the radius $\\frac{1+a}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Constructing tangents, circumscribed circles and inscribed circles",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the earlier tangent construction uses two facts: \"a tangent to a circle is perpendicular to the radius through the point of tangency,\" and \"an inscribed angle subtending a diameter is a right angle.\" Drawing it for a point $P$ at distance $d$ ($d>r$) from the center $O$ of a circle of radius $r$ gives two points of tangency, and $PT=\\sqrt{d^2-r^2}$.",
+          "The center of the circumscribed circle is the circumcenter (the intersection of the perpendicular bisectors of the three sides), and the center of the inscribed circle is the incenter (the intersection of the bisectors of the three angles). In a construction, drawing two of the lines fixes the intersection, and the third also passes through that point."
+        ],
+        "formulas": [
+          "PT=\\sqrt{OP^2-r^2}"
+        ],
+        "after": [
+          "Common mistake: the radius of the inscribed circle is the distance from the incenter $I$ to a side, that is, the length of the perpendicular from $I$ to a side. It is not the length from $I$ to a vertex, or from $I$ to the midpoint of a side.",
+          "Common mistake: the radius of the circle you draw in the tangent construction is not $OP$ but $\\frac{OP}{2}$ (the length from $M$ to $O$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Lengths you can construct, and constructions you can't",
+        "fold": "advanced",
+        "paragraphs": [
+          "Combining the constructions from earlier, starting from length 1, you can construct every length expressed by repeating addition, subtraction, multiplication, division and square roots a finite number of times. For example, $\\frac{1+\\sqrt{5}}{2}$ can be constructed, so the regular pentagon can be constructed too.",
+          "Conversely, it has been proved with algebra that the lengths you can construct with a straightedge and compass are limited to ones of this form. As a result, it is known that trisecting a general angle, drawing the side length $\\sqrt[3]{2}$ of a cube with twice the volume, and drawing a square with the same area as a circle are all impossible constructions."
+        ],
+        "after": [
+          "Going further: \"impossible\" doesn't mean that no method has been found yet; it means that it has been proved that no procedure at all can do it. A special angle like $90^\\circ$ can be trisected ($30^\\circ$ can be drawn from an equilateral triangle)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Explain how to construct a segment of length $\\sqrt{5}$ using a segment of length 1.",
+        "steps": [
+          "Mark three points $A$, $B$, $C$ in this order on a line so that $AB=1$, $BC=5$ (make $BC$ by copying the length 1 five times).",
+          "Find the midpoint $M$ of $AC$ with the perpendicular bisector, and draw the circle with center $M$ and radius $MA=3$.",
+          "Erect the perpendicular to $AC$ at $B$, and let $P$ be its intersection with the circle.",
+          "From $\\triangle ABP\\backsim\\triangle PBC$, $BP^2=AB\\cdot BC=5$, so $BP=\\sqrt{5}$. In coordinates with $B$ at the origin, $P(0,\\sqrt{5})$ satisfies $(x-2)^2+y^2=9$."
+        ],
+        "answer": "Take $AB=1$, $BC=5$, draw the circle with diameter $AC$, and let $P$ be its intersection with the perpendicular erected at $B$; then $BP=\\sqrt{5}$ (about 2.24)",
+        "figure": {
+          "caption": "$A(-1,0)$, $B(0,0)$, $C(5,0)$. The intersection of the circle $(x-2)^2+y^2=9$ with diameter $AC$ and the perpendicular $x=0$ at $B$ is $P(0,\\sqrt{5})$.",
+          "graph": {
+            "view": {
+              "x": [
+                -1.5,
+                5.5
+              ],
+              "y": [
+                -0.6,
+                3.4
+              ]
+            },
+            "curves": [
+              {
+                "y": "0"
+              },
+              {
+                "y": "sqrt(9 - (x - 2)^2)"
+              },
+              {
+                "x": "0",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": -1,
+                "y": 0,
+                "label": "A"
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "label": "B"
+              },
+              {
+                "x": 5,
+                "y": 0,
+                "label": "C"
+              },
+              {
+                "x": 2,
+                "y": 0,
+                "label": "M"
+              },
+              {
+                "x": 0,
+                "y": 2.2360679775,
+                "label": "P"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "For segment $AB$ of length 7, let $P$ be the point dividing it internally in the ratio $3:4$ and $Q$ the point dividing it externally in the ratio $3:4$. Find $AP$ and $AQ$. Also, on which side of line $AB$ is $Q$?",
+        "steps": [
+          "For the point of internal division, $AP=\\frac{3}{3+4}\\times7=3$.",
+          "For external division with $3<4$, $Q$ is on the extension on the $A$ side. Thinking of it as dividing segment $BA$ externally in the ratio $4:3$, $BQ=\\frac{4}{4-3}\\times7=28$.",
+          "So $AQ=BQ-AB=28-7=21$, and $AQ:QB=21:28=3:4$, so it is indeed the point of external division in the ratio $3:4$.",
+          "In the construction, mark equally spaced points $X_1$ to $X_4$ on a ray from $B$, join $X_1$ to $A$, and let $Q$ be the intersection of the parallel line through $X_4$ with line $AB$."
+        ],
+        "answer": "$AP=3$, $AQ=21$ ($Q$ is on the extension on the $A$ side)"
+      },
+      {
+        "prompt": "There is a circle $O$ of radius 6 and a point $P$ with $OP=10$. Find the radius of the circle you draw when constructing a tangent from $P$, and the length $PT$ of the tangent.",
+        "steps": [
+          "You draw the circle with center at the midpoint $M$ of $OP$ through $O$ and $P$, so its radius is $\\frac{10}{2}=5$.",
+          "If $T$ is an intersection of the two circles, $\\angle OTP=90^\\circ$, so by the Pythagorean theorem, $PT^2=OP^2-OT^2=100-36=64$.",
+          "Since $PT>0$, $PT=8$. In coordinates with $O(0,0)$, $P(10,0)$, $T(3.6,\\ 4.8)$, and $T$ is on both circles."
+        ],
+        "answer": "The circle you draw has radius 5, and $PT=8$",
+        "figure": {
+          "caption": "The circle of radius 6 and the circle with diameter $OP$ (dotted). The line joining the intersection $T(3.6,\\ 4.8)$ and $P(10,0)$ is the tangent, and $PT=8$.",
+          "graph": {
+            "view": {
+              "x": [
+                -7,
+                11
+              ],
+              "y": [
+                -7,
+                7
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "x^2 + y^2 = 36"
+              },
+              {
+                "implicit": "(x - 5)^2 + y^2 = 25",
+                "dashed": true
+              },
+              {
+                "y": "-0.75*x + 7.5"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": 0,
+                "label": "O"
+              },
+              {
+                "x": 10,
+                "y": 0,
+                "label": "P"
+              },
+              {
+                "x": 5,
+                "y": 0,
+                "label": "M"
+              },
+              {
+                "x": 3.6,
+                "y": 4.8,
+                "label": "T"
+              },
+              {
+                "x": 3.6,
+                "y": -4.8
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "A construction is a way of making points using only lines through two points and circles with a chosen center and radius. The perpendicular bisector, angle bisector, perpendicular and parallel line are the basic parts.",
+      "Points of internal and external division come from equally spaced points and a parallel line, lengths $ab$ and $\\frac{a}{b}$ from parallel lines and ratios of segments, and length $\\sqrt{a}$ from the inscribed angle subtending a diameter and similarity ($BP^2=AB\\cdot BC$).",
+      "A tangent from a point outside a circle uses the intersection with the circle whose diameter is $OP$, and circumscribed and inscribed circles are drawn with centers at the circumcenter and incenter. The radius of the inscribed circle is the length of the perpendicular from the incenter to a side."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,1416 @@
+{
+  "coordinate-geometry/line": {
+    "hook": {
+      "title": "How many km to the nearest point on the road from your house?",
+      "lead": [
+        "Suppose that after putting coordinates on a map, a straight road is the line $3x+4y=24$ and your house is the point $(1,2)$ (1 unit = 1 km). The shortest way from the house to the road is to go perpendicular to the road.",
+        "You can calculate that distance as $\\frac{|3\\times1+4\\times2-24|}{\\sqrt{3^2+4^2}}=\\frac{13}{5}=2.6$ km without finding the foot of the perpendicular. This formula can be derived by combining the equation of a line, slopes, and the condition for being perpendicular."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A point and a slope determine a line",
+        "paragraphs": [
+          "The line through the point $(x_1,y_1)$ with slope $m$ can be written $y-y_1=m(x-x_1)$. It means that every time $x$ increases by 1 from $x_1$, $y$ changes by $m$ from $y_1$.",
+          "For example, the line through the point $(2,1)$ with slope 3 is $y-1=3(x-2)$, so $y=3x-5$. Putting in $x=2$ gives $y=1$, so it does pass through $(2,1)$."
+        ],
+        "figures": [
+          {
+            "caption": "The line $y=3x-5$ through the point $(2,1)$ with slope 3. When $x$ increases by 1, $y$ increases by 3, and it also passes through the point $(3,4)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  5
+                ],
+                "y": [
+                  -3,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "3*x - 5",
+                  "label": "y = 3x - 5"
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "(2, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 4,
+                  "label": "(3, 4)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $y$-intercept of the line through the point $(-1,4)$ with slope 2?",
+          "choices": null,
+          "answer": "6",
+          "why": "$y-4=2(x+1)$ gives $y=2x+6$, so the $y$-intercept is 6."
+        }
+      },
+      {
+        "heading": "The line through two points",
+        "paragraphs": [
+          "For the line through two points $(x_1,y_1)$, $(x_2,y_2)$, if $x_1\\ne x_2$ the slope is $\\frac{y_2-y_1}{x_2-x_1}$, so you can go back to the point-slope formula. As long as you subtract in the same order in the numerator and denominator, you get the same value whichever of the two points you take first.",
+          "For example, the slope of the line through the two points $(-2,5)$, $(4,-1)$ is $\\frac{-1-5}{4-(-2)}=-1$, and $y-5=-(x+2)$ gives $y=-x+3$. When $x_1=x_2$, the slope is undefined, and the line is $x=x_1$, parallel to the $y$-axis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the slope of the line through the two points $(-1,2)$, $(3,10)$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{10-2}{3-(-1)}=\\frac{8}{4}=2$."
+        }
+      },
+      {
+        "heading": "General form ax + by + c = 0",
+        "paragraphs": [
+          "Every line can be written in the form $ax+by+c=0$ (with at least one of $a$, $b$ not 0). If $b\\ne0$, then $y=-\\frac{a}{b}x-\\frac{c}{b}$, with slope $-\\frac{a}{b}$. If $b=0$, then $x=-\\frac{c}{a}$, a line parallel to the $y$-axis.",
+          "The form $y=mx+n$ can't represent lines parallel to the $y$-axis, but the general form handles all lines together. The formula for the distance from a point to a line also uses this form.",
+          "Even for the same line, the way to write the general form isn't unique. For example, $2x+3y-6=0$ and $6x+9y-18=0$, the whole equation multiplied by 3, are the same line. Usually we choose the coefficients to be integers with no common factor."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the slope of the line $2x+3y-6=0$?",
+          "choices": null,
+          "answer": "-2/3",
+          "why": "$3y=-2x+6$ gives $y=-\\frac{2}{3}x+2$, so the slope is $-\\frac{2}{3}$."
+        }
+      },
+      {
+        "heading": "Parallel lines and perpendicular lines",
+        "paragraphs": [
+          "Two lines with slopes $m_1$, $m_2$ are parallel when $m_1=m_2$ (the same line if the intercepts are also equal), and perpendicular when $m_1m_2=-1$. A line perpendicular to a line with slope $m$ ($m\\ne0$) has slope $-\\frac{1}{m}$, the reciprocal with a $-$ sign.",
+          "For example, the line parallel to line $\\ell:y=3x-2$ through the point $(-1,4)$ is $y-4=3(x+1)$, so $y=3x+7$, and the line perpendicular to it through the same point is $y-4=-\\frac{1}{3}(x+1)$, so $y=-\\frac{1}{3}x+\\frac{11}{3}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which line is perpendicular to the line $y=4x-1$?",
+          "choices": [
+            "$y=-4x+2$",
+            "$y=-\\frac{1}{4}x+3$",
+            "$y=\\frac{1}{4}x+1$",
+            "$y=4x+5$"
+          ],
+          "answer": "$y=-\\frac{1}{4}x+3$",
+          "why": "$4\\times\\left(-\\frac{1}{4}\\right)=-1$, so they are perpendicular. $y=4x+5$ is parallel, and for $y=-4x+2$ and $y=\\frac{1}{4}x+1$ the product is not $-1$."
+        }
+      },
+      {
+        "heading": "Distance from a point to a line",
+        "paragraphs": [
+          "The distance $d$ between the point $(x_0,y_0)$ and the line $ax+by+c=0$ is $d=\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$. The distance means the length of the perpendicular from the point to the line.",
+          "For the house and the road at the start, with $3x+4y-24=0$ and the point $(1,2)$, $d=\\frac{|3+8-24|}{5}=\\frac{13}{5}$. The foot of the perpendicular is $H(2.56,\\ 4.08)$, and calculating the distance between the two points also gives $2.6$."
+        ],
+        "figures": [
+          {
+            "caption": "The line $3x+4y=24$ and the point $P(1,2)$. The foot of the perpendicular (dotted) from $P$ is $H(2.56,\\ 4.08)$, and $PH=2.6$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  9
+                ],
+                "y": [
+                  -1,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-0.75*x + 6",
+                  "label": "3x + 4y = 24",
+                  "labelAt": 7
+                },
+                {
+                  "y": "4/3*x + 2/3",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2,
+                  "label": "P",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 2.56,
+                  "y": 4.08,
+                  "label": "H",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "coordinate-geometry/line:distance"
+        },
+        "quick": {
+          "q": "What is the distance between the origin and the line $3x+4y-10=0$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{|3\\times0+4\\times0-10|}{\\sqrt{3^2+4^2}}=\\frac{10}{5}=2$."
+        }
+      },
+      {
+        "heading": "The foot of the perpendicular is the intersection of two lines",
+        "paragraphs": [
+          "When you want the coordinates of the foot of the perpendicular $H$, make the line through point $P$ perpendicular to line $\\ell$, and find its intersection with $\\ell$ by solving the system of equations. The intersection of two lines is the $(x,y)$ that satisfies both equations at once.",
+          "In the example at the start, the slope of $3x+4y=24$ is $-\\frac{3}{4}$, so the perpendicular through $P(1,2)$ is $y=\\frac{4}{3}x+\\frac{2}{3}$, with slope $\\frac{4}{3}$. Substituting this into $3x+4y=24$ gives $25x=64$, $x=2.56$, $y=4.08$.",
+          "$PH=\\sqrt{1.56^2+2.08^2}=\\sqrt{6.76}=2.6$, which agrees with the value from the distance formula. Use the formula if you only need the distance, and solve the system if you also want the position of the foot."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the foot of the perpendicular from the origin to the line $x+2y=5$?",
+          "choices": [
+            "$(2,1)$",
+            "$(5,0)$",
+            "$(1,2)$",
+            "$(1,-2)$"
+          ],
+          "answer": "$(1,2)$",
+          "why": "The slope of $x+2y=5$ is $-\\frac{1}{2}$, so the perpendicular through the origin is $y=2x$. $x+4x=5$ gives $x=1$, $y=2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Equations of lines",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"a point and a slope determine a line\" from earlier is expressed by the following formulas. The line through the point $(x_1,y_1)$ with slope $m$, and the line through the two points $(x_1,y_1)$, $(x_2,y_2)$, are as follows."
+        ],
+        "formulas": [
+          "y-y_1=m(x-x_1)",
+          "y-y_1=\\frac{y_2-y_1}{x_2-x_1}(x-x_1)\\quad(x_1\\ne x_2),\\qquad x=x_1\\quad(x_1=x_2)"
+        ],
+        "after": [
+          "Common mistake: the slope is \"change in $y$ ÷ change in $x$,\" and you subtract in the same order in the numerator and denominator. For $(-2,5)$, $(4,-1)$ it is $\\frac{-1-5}{4-(-2)}$; if the order is mismatched, as in $\\frac{-1-5}{-2-4}=1$, the sign flips.",
+          "Common mistake: watch the signs in $y-y_1=m(x-x_1)$. For a line through the point $(-1,4)$, it is $y-4=m(x+1)$, not $x-1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general form of a line",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"every line is $ax+by+c=0$\" from earlier means the following. A line on the coordinate plane can be written $ax+by+c=0$ using real numbers $a$, $b$, $c$ with at least one of $a$, $b$ not 0, and conversely an equation of this form always represents a line.",
+          "When $b\\ne0$ it is the line with slope $-\\frac{a}{b}$ and $y$-intercept $-\\frac{c}{b}$; when $b=0$ it is $x=-\\frac{c}{a}$ (parallel to the $y$-axis)."
+        ],
+        "formulas": [
+          "ax+by+c=0\\quad((a,b)\\ne(0,0))"
+        ],
+        "after": [
+          "Going further: once you learn vectors, you'll see that the vector $(a,b)$ is perpendicular to the line $ax+by+c=0$ (a normal vector). That's because for the difference $(p,q)$ of the coordinates of two points on the line, $ap+bq=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Parallel and perpendicular lines",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"equal slopes, product $-1$\" from earlier is as follows. For two lines $y=m_1x+n_1$, $y=m_2x+n_2$, parallel (including coinciding) $\\iff m_1=m_2$, and perpendicular $\\iff m_1m_2=-1$. In general form, $a_1x+b_1y+c_1=0$, $a_2x+b_2y+c_2=0$, they can be written as follows."
+        ],
+        "formulas": [
+          "\\text{parallel (including coinciding)}\\iff a_1b_2-a_2b_1=0,\\qquad \\text{perpendicular}\\iff a_1a_2+b_1b_2=0"
+        ],
+        "after": [
+          "Derivation: being perpendicular doesn't change under translation, so consider $y=m_1x$, $y=m_2x$ through the origin. The condition for the triangle joining the points $(1,m_1)$, $(1,m_2)$ and the origin to have a right angle at the origin is, by the Pythagorean theorem, $(1+m_1^2)+(1+m_2^2)=(m_1-m_2)^2$. Expanding gives $2+2m_1m_2=0$, that is, $m_1m_2=-1$.",
+          "Common mistake: the slope perpendicular to slope $m$ is $-\\frac{1}{m}$. Don't make it $-m$ or $\\frac{1}{m}$. Also, a line parallel to the $x$-axis and a line parallel to the $y$-axis are perpendicular, but a line parallel to the $y$-axis has no slope, so $m_1m_2=-1$ can't decide it (the general-form condition can)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Distance from a point to a line",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the distance formula from earlier is the following theorem. If $H$ is the foot of the perpendicular from point $P(x_0,y_0)$ to line $\\ell:ax+by+c=0$, then $PH$ is called the distance between point $P$ and line $\\ell$, and it is given by the following formula."
+        ],
+        "formulas": [
+          "d=\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "Derivation: translate everything so that $P$ is at the origin; the line becomes $ax+by+c'=0$ ($c'=ax_0+by_0+c$). The line through the origin perpendicular to this line is $bx-ay=0$, and the points on it can be written $(ta,\\ tb)$. Substituting the foot $H(ta,\\ tb)$ into the equation of the line gives $t(a^2+b^2)+c'=0$, $t=-\\frac{c'}{a^2+b^2}$, so $PH=|t|\\sqrt{a^2+b^2}=\\frac{|c'|}{\\sqrt{a^2+b^2}}$.",
+          "Common mistake: before using the formula, put the line in the form $ax+by+c=0$. For $y=3x-4$, write $3x-y-4=0$; the distance to the point $(1,2)$ is $\\frac{|3-2-4|}{\\sqrt{10}}=\\frac{3}{\\sqrt{10}}=\\frac{3\\sqrt{10}}{10}$ (answers are usually written with a rationalized denominator). Don't drop the absolute value and get a negative distance like $-\\frac{3}{\\sqrt{10}}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Intersections of two lines and the foot of a perpendicular",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the foot of the perpendicular is the intersection of two lines\" from earlier means the following. The common points of two lines $a_1x+b_1y+c_1=0$, $a_2x+b_2y+c_2=0$ are the solutions of this system of equations. If $a_1b_2-a_2b_1\\ne0$, there is exactly one solution, and the two lines meet at one point. If $a_1b_2-a_2b_1=0$, the two lines are either parallel with no common point, or coincide with infinitely many common points.",
+          "The foot $H$ of the perpendicular from point $P$ to line $\\ell$ is the intersection of \"the line through $P$ perpendicular to $\\ell$\" with $\\ell$. If $\\ell$ is $ax+by+c=0$, the perpendicular through $P(x_0,y_0)$ can be written $b(x-x_0)-a(y-y_0)=0$."
+        ],
+        "formulas": [
+          "\\ell:\\ ax+by+c=0,\\qquad \\text{perpendicular through }P(x_0,y_0):\\ b(x-x_0)-a(y-y_0)=0"
+        ],
+        "after": [
+          "Common mistake: once you've found the foot of the perpendicular, check it by substituting into both line equations. $H(2.56,\\ 4.08)$ from the example at the start satisfies both $3\\times2.56+4\\times4.08=24$ and $4.08=\\frac{4}{3}\\times2.56+\\frac{2}{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Lines through the intersection of two lines",
+        "fold": "advanced",
+        "paragraphs": [
+          "Combining the line equations from earlier, you can represent a line through the intersection of two lines without finding the intersection. For two intersecting lines $a_1x+b_1y+c_1=0$, $a_2x+b_2y+c_2=0$, the equation $k(a_1x+b_1y+c_1)+(a_2x+b_2y+c_2)=0$, with $k$ a constant, represents a line through the intersection of the two lines (although it can't represent the first line itself).",
+          "That's because at the intersection both parentheses are 0, so the equation holds whatever $k$ is. For example, for the line through the origin and the intersection $(1,2)$ of $x+y-3=0$ and $x-y+1=0$, put $(0,0)$ into $k(x+y-3)+(x-y+1)=0$ to get $k=\\frac{1}{3}$, and simplifying gives $2x-y=0$."
+        ],
+        "formulas": [
+          "k(a_1x+b_1y+c_1)+(a_2x+b_2y+c_2)=0"
+        ],
+        "after": [
+          "Going further: whether three lines meet at one point can also be decided by finding the intersection of two of the lines and substituting it into the third."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the equation of the line through the two points $A(-3,1)$, $B(2,11)$.",
+        "steps": [
+          "The slope is $\\frac{11-1}{2-(-3)}=\\frac{10}{5}=2$.",
+          "It passes through point $A$, so $y-1=2(x+3)$, which simplifies to $y=2x+7$.",
+          "Putting in $x=2$ gives $y=11$, which confirms that it also passes through point $B$."
+        ],
+        "answer": "$y=2x+7$"
+      },
+      {
+        "prompt": "Find the equation, in the form $ax+by+c=0$, of the line perpendicular to the line $3x-y+1=0$ through the point $(3,2)$.",
+        "steps": [
+          "$3x-y+1=0$ is $y=3x+1$, so its slope is 3.",
+          "The slope of a perpendicular line is $-\\frac{1}{3}$.",
+          "Multiplying both sides of $y-2=-\\frac{1}{3}(x-3)$ by 3 gives $3y-6=-x+3$, which simplifies to $x+3y-9=0$.",
+          "Checking with the general form, $3\\times1+(-1)\\times3=0$, so they are indeed perpendicular."
+        ],
+        "answer": "$x+3y-9=0$"
+      },
+      {
+        "prompt": "Find the distance between the point $(2,-1)$ and the line $4x-3y+5=0$.",
+        "steps": [
+          "Put $a=4$, $b=-3$, $c=5$, $(x_0,y_0)=(2,-1)$ into the formula.",
+          "The numerator is $|4\\times2-3\\times(-1)+5|=|8+3+5|=16$.",
+          "The denominator is $\\sqrt{4^2+(-3)^2}=5$, so $d=\\frac{16}{5}$."
+        ],
+        "answer": "$\\frac{16}{5}$ (3.2)"
+      }
+    ],
+    "summary": [
+      "The line through the point $(x_1,y_1)$ with slope $m$ is $y-y_1=m(x-x_1)$; for the line through two points, find the slope and go back to this formula. The general form $ax+by+c=0$ can also represent lines parallel to the $y$-axis.",
+      "Two lines are parallel when their slopes are equal and perpendicular when the product of their slopes is $-1$. In general form, $a_1b_2-a_2b_1=0$ is the condition for parallel (including coinciding) and $a_1a_2+b_1b_2=0$ for perpendicular.",
+      "The distance between the point $(x_0,y_0)$ and the line $ax+by+c=0$ is $\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$; put the line in general form before using it, and don't forget the absolute value."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "coordinate-geometry/circle": {
+    "hook": {
+      "title": "Where does a circle meet a line?",
+      "lead": [
+        "Let's think about where the circle of radius 5 centered at the origin meets the line $y=x+1$. A point $(x,y)$ on the circle is at distance 5 from the origin, so it satisfies $x^2+y^2=25$.",
+        "Substituting $y=x+1$ into this gives $x^2+(x+1)^2=25$, which simplifies to $x^2+x-12=0$, so $x=3,\\ -4$. The intersection points are $(3,4)$ and $(-4,-3)$, found by calculation alone without drawing a figure. Once you represent a circle by an equation, intersection points, tangent lines and chord lengths all become calculations with equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Making the equation of a circle from its center and radius",
+        "paragraphs": [
+          "The circle with center $(a,b)$ and radius $r$ is the set of points at distance $r$ from the center. The distance between a point $(x,y)$ and the center is $\\sqrt{(x-a)^2+(y-b)^2}$, so squaring, it can be written $(x-a)^2+(y-b)^2=r^2$.",
+          "For example, the circle with center $(1,-3)$ and radius 2 is $(x-1)^2+(y+3)^2=4$. Since $-(-3)=+3$, the parentheses for $y$ become $y+3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the center of the circle $(x+4)^2+(y-1)^2=9$?",
+          "choices": [
+            "$(4,-1)$",
+            "$(-4,1)$",
+            "$(-4,-1)$",
+            "$(4,1)$"
+          ],
+          "answer": "$(-4,1)$",
+          "why": "$(x+4)^2=(x-(-4))^2$ and $(y-1)^2$, so the center is $(-4,1)$ and the radius is 3."
+        }
+      },
+      {
+        "heading": "Turn an expanded equation back by completing the square",
+        "paragraphs": [
+          "Expanding the equation of a circle gives the form $x^2+y^2+lx+my+n=0$. To read the center and radius from this form, complete the square in $x$ and in $y$ separately.",
+          "For example, $x^2+y^2+4x-10y+13=0$ becomes $(x+2)^2-4+(y-5)^2-25+13=0$, so $(x+2)^2+(y-5)^2=16$. It is the circle with center $(-2,5)$ and radius 4."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the radius of the circle $x^2+y^2-8x+7=0$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$(x-4)^2-16+y^2+7=0$ gives $(x-4)^2+y^2=9$, so the radius is 3."
+        }
+      },
+      {
+        "heading": "When you know the two ends of a diameter",
+        "paragraphs": [
+          "The circle with two points $A$, $B$ as the ends of a diameter has its center at the midpoint of $AB$ and radius $\\frac{AB}{2}$. For example, for $A(-2,1)$, $B(4,9)$, the center is $(1,5)$, and $AB=\\sqrt{6^2+8^2}=10$, so the radius is 5.",
+          "An inscribed angle subtending a diameter is a right angle, so at a point $P$ on the circle, $PA\\perp PB$. From this, the circle with $A(x_1,y_1)$, $B(x_2,y_2)$ as the ends of a diameter can also be written $(x-x_1)(x-x_2)+(y-y_1)(y-y_2)=0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the radius of the circle with the two points $A(3,-1)$, $B(-9,4)$ as the ends of a diameter?",
+          "choices": null,
+          "answer": "6.5",
+          "why": "$AB=\\sqrt{12^2+5^2}=13$, so the radius is $\\frac{13}{2}=6.5$."
+        }
+      },
+      {
+        "heading": "The position of a circle and a line is decided by the distance from the center",
+        "paragraphs": [
+          "How a circle of radius $r$ and a line are positioned is decided by the distance $d$ between the center of the circle and the line. If $d<r$ they meet at two points, if $d=r$ they are tangent, and if $d>r$ they have no common point.",
+          "For the circle $x^2+y^2=25$ and the line $x-y+1=0$ at the start, $d=\\frac{|1|}{\\sqrt{2}}\\approx0.71<5$, so they meet at two points. You can also tell from the fact that the discriminant of the quadratic equation $x^2+x-12=0$ obtained by eliminating $y$ is $49>0$."
+        ],
+        "figures": [
+          {
+            "caption": "The circle $x^2+y^2=25$ and the line $y=x+1$. The distance from the center is less than the radius, so they meet at two points, $(3,4)$ and $(-4,-3)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -7,
+                  7
+                ],
+                "y": [
+                  -6,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 25"
+                },
+                {
+                  "y": "x + 1",
+                  "label": "y = x + 1",
+                  "labelAt": 5
+                }
+              ],
+              "points": [
+                {
+                  "x": 3,
+                  "y": 4,
+                  "label": "(3, 4)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": -4,
+                  "y": -3,
+                  "label": "(-4, -3)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How are the circle $x^2+y^2=4$ and the line $x+y=3$ positioned?",
+          "choices": [
+            "They meet at two points",
+            "They are tangent",
+            "They have no common point"
+          ],
+          "answer": "They have no common point",
+          "why": "The distance between the center $(0,0)$ and the line is $\\frac{|-3|}{\\sqrt{2}}=\\frac{3}{\\sqrt{2}}\\approx2.12$, which is greater than the radius 2."
+        }
+      },
+      {
+        "heading": "The tangent line at a point on a circle",
+        "paragraphs": [
+          "The tangent line to the circle $x^2+y^2=r^2$ at a point $(x_1,y_1)$ on it is $x_1x+y_1y=r^2$. That's because a tangent line is perpendicular to the radius through the point of tangency.",
+          "For example, the tangent line to the circle $x^2+y^2=25$ at the point $(3,4)$ on it is $3x+4y=25$. Putting in $(3,4)$ gives $9+16=25$, so it passes through the point of tangency.",
+          "The slope of the radius through the point of tangency $(x_1,y_1)$ is $\\frac{y_1}{x_1}$, and the slope of the tangent line $x_1x+y_1y=r^2$ is $-\\frac{x_1}{y_1}$, so their product is $-1$ (when $x_1$, $y_1$ are not 0)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the tangent line to the circle $x^2+y^2=5$ at the point $(1,-2)$ on it?",
+          "choices": [
+            "$x+2y=5$",
+            "$2x-y=5$",
+            "$x-2y=-5$",
+            "$x-2y=5$"
+          ],
+          "answer": "$x-2y=5$",
+          "why": "Putting $(1,-2)$ and $r^2=5$ into $x_1x+y_1y=r^2$ gives $x-2y=5$."
+        }
+      },
+      {
+        "heading": "Chord length",
+        "paragraphs": [
+          "The length of the segment (chord) that a line cuts off on a circle can be found with the Pythagorean theorem as $2\\sqrt{r^2-d^2}$, using the fact that the perpendicular from the center to the line bisects the chord.",
+          "In the example at the start, $r=5$ and $d=\\frac{1}{\\sqrt{2}}$, so the chord length is $2\\sqrt{25-\\frac{1}{2}}=2\\times\\frac{7}{\\sqrt{2}}=7\\sqrt{2}$. This agrees with the distance $\\sqrt{7^2+7^2}$ between the two intersection points $(3,4)$, $(-4,-3)$."
+        ],
+        "demo": {
+          "id": "coordinate-geometry/circle:line-slide"
+        },
+        "quick": {
+          "q": "What is the length of the chord that the line $y=3$ cuts off on the circle $x^2+y^2=25$?",
+          "choices": null,
+          "answer": "8",
+          "why": "$d=3$, so $2\\sqrt{25-9}=2\\times4=8$. You can also get it from $x^2+9=25$, $x=\\pm4$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The equation of a circle (standard form)",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"making the equation of a circle from its center and radius\" from earlier means the following. For the circle with center $(a,b)$ and radius $r$ ($r>0$), a point $(x,y)$ is on the circle if and only if it satisfies the following equation. In particular, if the center is the origin, it is $x^2+y^2=r^2$."
+        ],
+        "formulas": [
+          "(x-a)^2+(y-b)^2=r^2"
+        ],
+        "after": [
+          "Common mistake: the right side is the square of the radius. The radius of $(x-1)^2+(y+3)^2=4$ is 2, not 4, and if the right side is 7, the radius is $\\sqrt{7}$.",
+          "Common mistake: the coordinates of the center are the values inside the parentheses with the signs reversed. The center of $(x+5)^2+(y-2)^2=1$ is $(-5,2)$, not $(5,-2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general form, and when it represents a circle",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the \"expanded equation\" from earlier has the following form. Completing the square in $x^2+y^2+lx+my+n=0$ gives $\\left(x+\\frac{l}{2}\\right)^2+\\left(y+\\frac{m}{2}\\right)^2=\\frac{l^2+m^2-4n}{4}$.",
+          "It represents a circle only when the right side is positive, with center $\\left(-\\frac{l}{2},-\\frac{m}{2}\\right)$ and radius $\\frac{\\sqrt{l^2+m^2-4n}}{2}$. If the right side is 0 it is a single point, and if it is negative no point satisfies it."
+        ],
+        "formulas": [
+          "x^2+y^2+lx+my+n=0\\ \\text{is a circle}\\iff l^2+m^2-4n>0"
+        ],
+        "after": [
+          "Common mistake: you can put it in this form only when the coefficients of $x^2$ and $y^2$ are equal and there is no $xy$ term. For $2x^2+2y^2-4x=0$, first divide everything by 2 to get $x^2+y^2-2x=0$.",
+          "Common mistake: $x^2+y^2+2x-4y+6=0$ becomes $(x+1)^2+(y-2)^2=-1$, which is not a circle (no point satisfies it)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Determining a circle from conditions",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the ends of a diameter\" from earlier gives the circle whose center is the midpoint and whose radius is half the distance. At a point $P$ on the circle (other than $A$, $B$), $PA\\perp PB$, so clearing the denominators of the product of slopes $\\frac{y-y_1}{x-x_1}\\cdot\\frac{y-y_2}{x-x_2}=-1$ gives the following equation. By substitution you can check that the points where $PA$ or $PB$ is parallel to the $y$-axis ($x=x_1$ or $x=x_2$), and $A$, $B$ themselves, also satisfy this equation (for example, at the point with $x=x_1$, $PB$ is parallel to the $x$-axis, so $y=y_2$).",
+          "When you know three points it passes through, substitute the three points into the general form $x^2+y^2+lx+my+n=0$ and solve the system of equations for $l$, $m$, $n$. For example, the circle through $(0,0)$, $(6,0)$, $(0,8)$ has $n=0$, $36+6l=0$, $64+8m=0$, so it is $x^2+y^2-6x-8y=0$, that is, center $(3,4)$ and radius 5."
+        ],
+        "formulas": [
+          "(x-x_1)(x-x_2)+(y-y_1)(y-y_2)=0"
+        ],
+        "after": [
+          "Common mistake: when making a circle from the ends of a diameter, the radius is $\\frac{AB}{2}$, not $AB$. After finding the midpoint, check the radius with the distance between the center and $A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The position of a circle and a line, and chord length",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"decided by the distance from the center\" from earlier is as follows. If $d$ is the distance between the center of a circle of radius $r$ and the line $\\ell$, then when $d<r$ they meet at two points, when $d=r$ they are tangent, and when $d>r$ they have no common point.",
+          "Looking at the discriminant $D$ of the quadratic equation obtained by eliminating one variable from the equations of the circle and the line, $D>0$, $D=0$, $D<0$ correspond to these cases. When they meet at two points, the chord length is given by the following formula."
+        ],
+        "formulas": [
+          "\\text{chord length}=2\\sqrt{r^2-d^2}"
+        ],
+        "after": [
+          "Derivation: the foot $M$ of the perpendicular from the center $C$ to chord $AB$ is the midpoint of the base of the isosceles triangle with $CA=CB$. $CM=d$ and $CA=r$, so $AM=\\sqrt{r^2-d^2}$, and the chord length is twice that.",
+          "Common mistake: check the discriminant using the quadratic equation obtained by eliminating one variable from the two equations. For the circle $x^2+y^2=10$ and the line $y=3x+10$, $x^2+(3x+10)^2=10$ gives $x^2+6x+9=0$, whose discriminant is $0$, so they are tangent, at the point $(-3,1)$. You can also confirm it from the fact that the distance from the center, $\\frac{10}{\\sqrt{10}}=\\sqrt{10}$, equals the radius."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Tangent lines to a circle",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the tangent line equation from earlier is the following theorem. The tangent line to the circle $x^2+y^2=r^2$ at a point $(x_1,y_1)$ on it is $x_1x+y_1y=r^2$. For a circle $(x-a)^2+(y-b)^2=r^2$ with center $(a,b)$, it takes the following form.",
+          "For a tangent line drawn from a point outside the circle, let the tangent line be $y-y_0=m(x-x_0)$ and find $m$ from \"distance from the center $=r$.\" Check separately whether the line $x=x_0$, parallel to the $y$-axis, is also a tangent line."
+        ],
+        "formulas": [
+          "x_1x+y_1y=r^2",
+          "(x_1-a)(x-a)+(y_1-b)(y-b)=r^2"
+        ],
+        "after": [
+          "Derivation: let $T(x_1,y_1)$ be the point of tangency and $P(x,y)$ a point on the tangent line; since $\\angle OTP=90^\\circ$, by the Pythagorean theorem $OP^2=OT^2+TP^2$, that is, $x^2+y^2=r^2+(x-x_1)^2+(y-y_1)^2$. Expanding and using $x_1^2+y_1^2=r^2$ gives $2(x_1x+y_1y)=2r^2$, so $x_1x+y_1y=r^2$.",
+          "Common mistake: $x_1x+y_1y=r^2$ can be used only when $(x_1,y_1)$ is on the circle. Putting in the coordinates of a point outside the circle as is does not give a tangent line.",
+          "Going further: the length of a tangent drawn from a point $P$ outside a circle (from $P$ to the point of tangency) is $\\sqrt{OP^2-r^2}$ by the Pythagorean theorem. For $P(3,1)$ and the circle $x^2+y^2=5$ in Example 3, it is $\\sqrt{10-5}=\\sqrt{5}$, the same length to either point of tangency."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The position of two circles",
+        "fold": "advanced",
+        "paragraphs": [
+          "The idea for a circle and a line from earlier extends to two circles. If $d$ is the distance between the centers of two circles with radii $r_1$, $r_2$ ($r_1>r_2$), then for $d>r_1+r_2$ they are apart, for $d=r_1+r_2$ they are externally tangent, for $r_1-r_2<d<r_1+r_2$ they meet at two points, for $d=r_1-r_2$ they are internally tangent, and for $d<r_1-r_2$ one is inside the other.",
+          "When two circles meet at two points, the linear equation obtained by subtracting one circle's equation from the other's represents the line through the two intersection points."
+        ],
+        "formulas": [
+          "r_1-r_2<d<r_1+r_2\\iff\\text{they meet at two points}"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the center and radius of the circle represented by the equation $x^2+y^2-4x+6y-3=0$.",
+        "steps": [
+          "Complete the square in $x$ and in $y$. $x^2-4x=(x-2)^2-4$ and $y^2+6y=(y+3)^2-9$.",
+          "$(x-2)^2-4+(y+3)^2-9-3=0$ gives $(x-2)^2+(y+3)^2=16$.",
+          "The center is $(2,-3)$ and the radius is $\\sqrt{16}=4$."
+        ],
+        "answer": "Center $(2,-3)$, radius 4"
+      },
+      {
+        "prompt": "Find the equation of the circle with the two points $A(-3,2)$, $B(5,-4)$ as the ends of a diameter.",
+        "steps": [
+          "The center is the midpoint of $AB$, $\\left(\\frac{-3+5}{2},\\frac{2-4}{2}\\right)=(1,-1)$.",
+          "$AB=\\sqrt{8^2+6^2}=10$, so the radius is 5.",
+          "So $(x-1)^2+(y+1)^2=25$. Putting in $A$ gives $16+9=25$, so it does pass through it."
+        ],
+        "answer": "$(x-1)^2+(y+1)^2=25$"
+      },
+      {
+        "prompt": "Find the equations of the tangent lines drawn from the point $P(3,1)$ to the circle $x^2+y^2=5$.",
+        "steps": [
+          "The distance of $x=3$ from the origin is $3\\ne\\sqrt{5}$, so it is not a tangent line. So let the tangent line be $y-1=m(x-3)$, that is, $mx-y-3m+1=0$.",
+          "The distance from the origin equals the radius $\\sqrt{5}$, so $\\frac{|1-3m|}{\\sqrt{m^2+1}}=\\sqrt{5}$, and squaring gives $(1-3m)^2=5(m^2+1)$.",
+          "Simplifying gives $2m^2-3m-2=0$, $(2m+1)(m-2)=0$, so $m=2,\\ -\\frac{1}{2}$.",
+          "When $m=2$, $y=2x-5$ (point of tangency $(2,-1)$); when $m=-\\frac{1}{2}$, $x+2y=5$ (point of tangency $(1,2)$)."
+        ],
+        "answer": "$y=2x-5$ and $x+2y=5$",
+        "figure": {
+          "caption": "The circle $x^2+y^2=5$ and the two tangent lines drawn from the point $P(3,1)$. The points of tangency are $(2,-1)$ and $(1,2)$.",
+          "graph": {
+            "view": {
+              "x": [
+                -4,
+                5
+              ],
+              "y": [
+                -4,
+                4
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "x^2 + y^2 = 5"
+              },
+              {
+                "y": "2*x - 5",
+                "label": "y = 2x - 5",
+                "labelAt": 4
+              },
+              {
+                "y": "-0.5*x + 2.5"
+              }
+            ],
+            "points": [
+              {
+                "x": 3,
+                "y": 1,
+                "label": "P",
+                "on": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "x": 2,
+                "y": -1,
+                "label": "(2, -1)",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 1,
+                "y": 2,
+                "label": "(1, 2)",
+                "on": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "The circle with center $(a,b)$ and radius $r$ is $(x-a)^2+(y-b)^2=r^2$. For the form $x^2+y^2+lx+my+n=0$, complete the square to read the center and radius; it is a circle only when the right side is positive.",
+      "How a circle and a line are positioned is decided by comparing the distance $d$ between the center and the line with the radius $r$ (or by the discriminant), and when they meet at two points the chord length is $2\\sqrt{r^2-d^2}$.",
+      "The tangent line to the circle $x^2+y^2=r^2$ at a point $(x_1,y_1)$ on it is $x_1x+y_1y=r^2$; for a tangent line from a point outside the circle, find the slope from \"distance from the center $=r$.\""
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "coordinate-geometry/locus": {
+    "hook": {
+      "title": "What shape is the set of places whose distances to two lighthouses are in a fixed ratio?",
+      "lead": [
+        "Lighthouse $A$ and lighthouse $B$ stand 3 km apart. Where are the places whose distance to $A$ is exactly twice their distance to $B$? The point $(2,0)$ dividing $AB$ in the ratio $2:1$ and the point $(6,0)$ on the extension of $AB$ are two of them (take $A(0,0)$, $B(3,0)$).",
+        "Turning the condition into an equation, $x^2+y^2=4\\{(x-3)^2+y^2\\}$ gives $(x-4)^2+y^2=4$, and the answer turns out to be the circle with center $(4,0)$ and radius 2. The figure traced by a moving point (its locus) can be found by calculating with equations once you use coordinates."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "For a locus, let P(x, y) and turn the condition into an equation",
+        "paragraphs": [
+          "The figure made by all the points satisfying some condition is called the locus of points satisfying that condition. On the coordinate plane, let the moving point be $P(x,y)$, write the condition as an equation in $x$, $y$, and simplify.",
+          "For example, \"points at distance 3 from the origin\" gives $\\sqrt{x^2+y^2}=3$, so $x^2+y^2=9$, and the locus is the circle of radius 3 centered at the origin. Finally, check that every point on that figure satisfies the condition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation represents the locus of points at distance 3 from the point $A(2,0)$?",
+          "choices": [
+            "$(x+2)^2+y^2=9$",
+            "$(x-2)^2+y^2=9$",
+            "$(x-2)^2+y^2=3$"
+          ],
+          "answer": "$(x-2)^2+y^2=9$",
+          "why": "Squaring both sides of $\\sqrt{(x-2)^2+y^2}=3$ gives $(x-2)^2+y^2=9$. The right side is $3^2$."
+        }
+      },
+      {
+        "heading": "Points at equal distances from two points",
+        "paragraphs": [
+          "Let's find the locus of points $P(x,y)$ at equal distances from the two points $A(1,1)$, $B(3,5)$. $PA=PB$ is the same as $PA^2=PB^2$, so $(x-1)^2+(y-1)^2=(x-3)^2+(y-5)^2$.",
+          "Expanding, $x^2$ and $y^2$ cancel, giving $-2x-2y+2=-6x-10y+34$, which simplifies to $x+2y=8$. This is the line through the midpoint $(2,3)$ of $AB$ perpendicular to $AB$, which has slope 2; that is, the perpendicular bisector of $AB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the locus of points at equal distances from the two points $A(0,0)$, $B(6,0)$?",
+          "choices": [
+            "The line $y=3$",
+            "The line $y=x$",
+            "The line $x=3$",
+            "The line $x=6$"
+          ],
+          "answer": "The line $x=3$",
+          "why": "$x^2+y^2=(x-6)^2+y^2$ gives $12x=36$, $x=3$. It is the perpendicular bisector of $AB$."
+        }
+      },
+      {
+        "heading": "Points whose distances are in a fixed ratio form a circle",
+        "paragraphs": [
+          "For $A(0,0)$, $B(3,0)$ from the start, the points with $PA:PB=2:1$ satisfy $x^2+y^2=4\\{(x-3)^2+y^2\\}$, from squaring both sides of $PA=2PB$. Simplifying gives $3x^2+3y^2-24x+36=0$, that is, $(x-4)^2+y^2=4$.",
+          "This circle has as the ends of a diameter the point $(2,0)$ dividing $AB$ internally in the ratio $2:1$ and the point $(6,0)$ dividing it externally. When the ratio is not $1:1$, the locus of points whose distances are in a fixed ratio is a circle, called the circle of Apollonius."
+        ],
+        "figures": [
+          {
+            "caption": "The locus $(x-4)^2+y^2=4$ of points with $PA:PB=2:1$ for $A(0,0)$, $B(3,0)$. At $(4,2)$, $PA=\\sqrt{20}$ and $PB=\\sqrt{5}$, so the ratio is $2:1$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  7
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "(x - 4)^2 + y^2 = 4"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "A"
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "B"
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 6,
+                  "y": 0,
+                  "label": "(6, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 2,
+                  "label": "(4, 2)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "coordinate-geometry/locus:apollonius"
+        },
+        "quick": {
+          "q": "The locus of points whose distances from the two points $A(0,0)$, $B(12,0)$ are in the ratio $PA:PB=1:2$ is a circle. What is its radius?",
+          "choices": null,
+          "answer": "8",
+          "why": "$PA:PB=1:2$ means $2PA=PB$, so $4(x^2+y^2)=(x-12)^2+y^2$. Simplifying gives $(x+4)^2+y^2=64$, so the radius is 8. It is the circle with the point of internal division $(4,0)$ and the point of external division $(-12,0)$ as the ends of a diameter."
+        }
+      },
+      {
+        "heading": "For a point containing a variable t, eliminate t",
+        "paragraphs": [
+          "The vertex of the parabola $y=x^2-2tx+2t$ moves as the value of $t$ changes. From $y=(x-t)^2-t^2+2t$, the vertex is $(t,\\ -t^2+2t)$, so $x=t$, $y=-t^2+2t$.",
+          "Substituting $t=x$ into the expression for $y$ to eliminate $t$ gives $y=-x^2+2x$. $t$ can take any real value, so $x$ also takes every real value, and the locus of the vertex is the whole parabola $y=-x^2+2x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "As $t$ ranges over all real numbers, the locus of the point $(t+2,\\ 3t-1)$ is a line. What is its $y$-intercept?",
+          "choices": null,
+          "answer": "-7",
+          "why": "From $x=t+2$, $t=x-2$, so $y=3(x-2)-1=3x-7$. The $y$-intercept is $-7$."
+        }
+      },
+      {
+        "heading": "A point that moves along with another point",
+        "paragraphs": [
+          "As point $Q$ moves on the circle $x^2+y^2=4$, find the locus of the midpoint $P$ of the segment joining $Q$ and the point $A(6,0)$. Letting $Q(s,t)$, $P(x,y)$, we have $x=\\frac{s+6}{2}$, $y=\\frac{t}{2}$.",
+          "Expressing the coordinates of $Q$ in terms of $P$, $s=2x-6$, $t=2y$, and substituting these into $s^2+t^2=4$ gives $(2x-6)^2+(2y)^2=4$, that is, $(x-3)^2+y^2=1$. It is the original circle shrunk by a factor of $\\frac{1}{2}$ toward $A$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "As point $Q$ moves on the circle $x^2+y^2=36$, the locus of the midpoint of the segment joining $Q$ and the point $A(0,8)$ is a circle. What is its radius?",
+          "choices": null,
+          "answer": "3",
+          "why": "If the midpoint is $(x,y)$, then $Q(2x,\\ 2y-8)$, and $4x^2+(2y-8)^2=36$ gives $x^2+(y-4)^2=9$, so the radius is 3."
+        }
+      },
+      {
+        "heading": "Removing points that don't satisfy the condition",
+        "paragraphs": [
+          "Consider the locus of points $P$ with $\\angle APB=90^\\circ$ for the two points $A(-2,0)$, $B(2,0)$. Recalling the inscribed angle subtending a diameter, the circle $x^2+y^2=4$ with diameter $AB$ is the candidate, but if $P$ coincides with $A$ or $B$, there is no angle.",
+          "So the locus is \"the circle $x^2+y^2=4$ with the two points $A$, $B$ removed.\" If you don't stop at simplifying the equation and instead check whether every point on the figure satisfies the condition, you will notice points like these that must be removed."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this example, which points are removed from the circle $x^2+y^2=4$?",
+          "choices": [
+            "$(-2,0)$ and $(2,0)$",
+            "$(0,2)$ and $(0,-2)$",
+            "No points are removed"
+          ],
+          "answer": "$(-2,0)$ and $(2,0)$",
+          "why": "Because if $P$ coincides with $A(-2,0)$ or $B(2,0)$, there is no angle $\\angle APB$. At $(0,2)$, $\\angle APB=90^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The definition of a locus and how to find one",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the figure made by all the points satisfying a condition\" from earlier means the following. When the set of all points satisfying a condition $C$ is a figure $F$, $F$ is called the locus of points satisfying condition $C$. For this, both are needed: (1) every point satisfying condition $C$ is on $F$, and (2) every point on $F$ satisfies condition $C$.",
+          "When you use coordinates, let the moving point be $P(x,y)$, turn the condition into a relation in $x$, $y$, simplify, and give the figure it represents as the answer. If each step of the transformation is an equivalence (such as squaring two sides that are both positive quantities), (2) follows automatically; if not, look for points to remove or restrictions on the range."
+        ],
+        "after": [
+          "Common mistake: state the answer as a figure, not just an equation. Write \"the line $x+2y=8$,\" not \"$x+2y=8$,\" and \"the circle with center $(4,0)$ and radius 2,\" not \"$(x-4)^2+y^2=4$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The locus of points equidistant from two points",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"points at equal distances from two points\" from earlier form the perpendicular bisector of segment $AB$. For $A(x_1,y_1)$, $B(x_2,y_2)$, expanding $PA^2=PB^2$ makes $x^2$ and $y^2$ cancel, and a linear equation remains."
+        ],
+        "formulas": [
+          "PA=PB\\iff PA^2=PB^2\\iff 2(x_2-x_1)x+2(y_2-y_1)y=x_2^2+y_2^2-x_1^2-y_1^2"
+        ],
+        "after": [
+          "Common mistake: if you leave the square roots in $PA=PB$, the calculation doesn't go anywhere. Both distances are at least 0, so squaring gives an equivalent equation.",
+          "Derivation: the midpoint $\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$ satisfies the equation of the line you get. Also, when $x_1\\ne x_2$, $y_1\\ne y_2$, the slope of this line is $-\\frac{x_2-x_1}{y_2-y_1}$ and the slope of $AB$ is $\\frac{y_2-y_1}{x_2-x_1}$; their product is $-1$, so the line is perpendicular to $AB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The circle of Apollonius",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"points whose distances are in a fixed ratio\" from earlier is the following theorem. The locus of points $P$ whose distances from two points $A$, $B$ are in the ratio $PA:PB=m:n$ ($m>0$, $n>0$) is, when $m\\ne n$, the circle with the points dividing segment $AB$ internally and externally in the ratio $m:n$ as the ends of a diameter. When $m=n$, it is the perpendicular bisector of $AB$."
+        ],
+        "formulas": [
+          "PA:PB=m:n\\iff nPA=mPB\\iff n^2PA^2=m^2PB^2"
+        ],
+        "after": [
+          "Common mistake: $PA:PB=m:n$ means $nPA=mPB$ (product of the means equals product of the extremes). If you reverse it to $mPA=nPB$, you get a different circle. If $PA:PB=1:3$, then $3PA=PB$ and $9PA^2=PB^2$.",
+          "Derivation: expanding $n^2PA^2=m^2PB^2$, if $m\\ne n$ the coefficients of $x^2$ and $y^2$ are both $n^2-m^2\\ne0$, equal to each other, and there is no $xy$ term, so dividing both sides gives the general form of a circle. The condition $PA:PB=m:n$ is symmetric about line $AB$ (reflecting $P$ across line $AB$ doesn't change $PA$, $PB$), so this circle is also symmetric about line $AB$, and its center is on line $AB$. The points of internal and external division are two different points on line $AB$ that both satisfy the condition, that is, the two intersection points of the circle with a line through its center, so they are the ends of a diameter."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Points given by a parameter, and points that move along with another point",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"eliminate $t$\" from earlier is the following procedure. For the locus of a point given by $x=f(t)$, $y=g(t)$, eliminate $t$ from the two equations to get a relation between $x$ and $y$. The range of values $t$ can take may restrict the range of $x$ (or $y$).",
+          "When point $Q$ moves on a known figure and point $P$ is determined by $Q$, let $Q(s,t)$, $P(x,y)$, express $s$, $t$ in terms of $x$, $y$, and substitute into the equation $Q$ satisfies."
+        ],
+        "formulas": [
+          "Q(s,t)\\ \\text{on}\\ F(s,t)=0,\\ \\ s=\\phi(x,y),\\ t=\\psi(x,y)\\ \\Longrightarrow\\ F(\\phi(x,y),\\psi(x,y))=0"
+        ],
+        "after": [
+          "Common mistake: if there is a condition on the range of $t$, the locus is part of the figure. For the vertex of the parabola $y=x^2-2tx+2t$, if $t>0$ is given, the locus is the part of $y=-x^2+2x$ with $x>0$.",
+          "Common mistake: express the coordinates of $Q$ in terms of the coordinates of $P$ before substituting. Putting the midpoint formula $x=\\frac{s+6}{2}$ as is into $x^2+y^2=4$ does not give the locus of $P$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Points to remove, and checking the converse",
+        "fold": "advanced",
+        "paragraphs": [
+          "As in the $\\angle APB=90^\\circ$ example from earlier, when the condition involves an \"angle,\" a \"triangle,\" a \"fraction\" and so on, points that don't satisfy the condition can slip in when you simplify the equation. $\\angle APB=90^\\circ$ is the same as $P\\ne A$, $P\\ne B$ and $PA^2+PB^2=AB^2$, so remove $A$, $B$ from the circle $x^2+y^2=4$.",
+          "In the same way, for a condition using slopes (for example, \"the product of the slopes of $PA$ and $PB$ is $-1$\"), the slopes are undefined when $x=\\pm2$, so remove those points. Going back over the points on the figure you found one by one is check (2) for a locus."
+        ],
+        "after": [
+          "Going further: with the parametric equations $x=\\frac{1-t^2}{1+t^2}$, $y=\\frac{2t}{1+t^2}$, you get $x^2+y^2=1$, but the single point $(-1,0)$ can't be obtained for any real number $t$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the locus of points $P$ at equal distances from the two points $A(-3,1)$, $B(1,5)$.",
+        "steps": [
+          "Letting $P(x,y)$, $PA^2=PB^2$ gives $(x+3)^2+(y-1)^2=(x-1)^2+(y-5)^2$.",
+          "$PA^2-PB^2=(x+3)^2+(y-1)^2-(x-1)^2-(y-5)^2=8x+8y-16$, so $8x+8y-16=0$.",
+          "Dividing both sides by 8 gives $x+y=2$. It is the line through the midpoint $(-1,3)$ of $AB$ perpendicular to $AB$, which has slope 1."
+        ],
+        "answer": "The line $x+y=2$ (the perpendicular bisector of segment $AB$)"
+      },
+      {
+        "prompt": "For the two points $A(0,0)$, $B(5,0)$, find the locus of points $P$ with $PA:PB=3:2$.",
+        "steps": [
+          "$PA:PB=3:2$ gives $2PA=3PB$, and squaring gives $4PA^2=9PB^2$.",
+          "Simplifying $4(x^2+y^2)=9\\{(x-5)^2+y^2\\}$ gives $5x^2+5y^2-90x+225=0$, that is, $x^2+y^2-18x+45=0$.",
+          "Completing the square gives $(x-9)^2+y^2=36$.",
+          "You can also check that it is the circle with the point $(3,0)$ dividing $AB$ internally in the ratio $3:2$ and the point $(15,0)$ dividing it externally as the ends of a diameter."
+        ],
+        "answer": "The circle $(x-9)^2+y^2=36$ with center $(9,0)$ and radius 6"
+      },
+      {
+        "prompt": "As point $Q$ moves on the circle $x^2+y^2=9$, find the locus of the midpoint $M$ of the segment joining the point $A(4,2)$ and $Q$.",
+        "steps": [
+          "Letting $Q(s,t)$, $M(x,y)$, we have $x=\\frac{s+4}{2}$, $y=\\frac{t+2}{2}$.",
+          "Substituting $s=2x-4$, $t=2y-2$ into $s^2+t^2=9$ gives $(2x-4)^2+(2y-2)^2=9$.",
+          "Dividing both sides by 4 gives $(x-2)^2+(y-1)^2=\\frac{9}{4}$.",
+          "$Q$ moves over the whole circle, so $M$ also moves over this whole circle."
+        ],
+        "answer": "The circle $(x-2)^2+(y-1)^2=\\frac{9}{4}$ with center $(2,1)$ and radius $\\frac{3}{2}$"
+      }
+    ],
+    "summary": [
+      "For a locus, let the moving point be $P(x,y)$, turn the condition into an equation in $x$, $y$, simplify, and answer with a figure. Also check that every point on the figure satisfies the condition (that there are no points to remove or range restrictions).",
+      "The locus of points equidistant from two points is the perpendicular bisector, and the locus of points whose distances are in the ratio $m:n$ ($m\\ne n$) is the circle of Apollonius, whose diameter has as its ends the points dividing $AB$ internally and externally in the ratio $m:n$. Calculate $PA:PB=m:n$ as $n^2PA^2=m^2PB^2$.",
+      "For a point given in terms of a variable $t$, eliminate $t$; for a point that moves along with another point, express the original point's coordinates in terms of the moving point's coordinates and substitute."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "coordinate-geometry/region": {
+    "hook": {
+      "title": "With limited materials, how should you produce to make the most profit?",
+      "lead": [
+        "A workshop makes $x$ units of product $X$ and $y$ units of product $Y$. Because of materials there is the restriction $x+y\\le5$, and because of working hours $x+3y\\le9$; the profit is 20,000 yen per unit of $X$ and 30,000 yen per unit of $Y$.",
+        "If you shade the $(x,y)$ that satisfy the conditions on the coordinate plane, you get a quadrilateral with the four vertices $(0,0)$, $(5,0)$, $(3,2)$, $(0,3)$. The profit $2x+3y$ (in units of 10,000 yen) is greatest, 120,000 yen, at the vertex $(3,2)$ of this quadrilateral. When you look at inequalities as \"which part of the plane,\" maximums and minimums like this can be found from a figure."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "y > mx + n is above the line",
+        "paragraphs": [
+          "Consider the set of points $(x,y)$ satisfying the inequality $y>\\frac{1}{2}x+1$. Once you fix $x$, the points whose $y$ is greater than that of the point on the line $y=\\frac{1}{2}x+1$, that is, the points above the line, satisfy the condition.",
+          "So the region represented by $y>\\frac{1}{2}x+1$ is the part above the line $y=\\frac{1}{2}x+1$. In the same way, $y<mx+n$ represents the part below the line."
+        ],
+        "figures": [
+          {
+            "caption": "The region represented by the inequality $y>\\frac{1}{2}x+1$ (the shaded part). The boundary line is not included. The point $(0,3)$ is in the region, and the point $(2,0)$, shown as an open circle, is not.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -3,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x/2 + 1",
+                  "label": "y = x/2 + 1",
+                  "labelAt": 3,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 3,
+                  "label": "(0, 3)"
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "hollow": true
+                }
+              ],
+              "region": {
+                "lhs": "y",
+                "op": ">",
+                "rhs": "x/2 + 1"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the point $(2,3)$ in the region represented by the inequality $y>x+2$?",
+          "choices": [
+            "Yes, it is in the region",
+            "No, it is not in the region"
+          ],
+          "answer": "No, it is not in the region",
+          "why": "When $x=2$, $x+2=4$, and $3>4$ is false. The point $(2,3)$ is below the line $y=x+2$."
+        }
+      },
+      {
+        "heading": "Whether the boundary is included",
+        "paragraphs": [
+          "For $y\\ge mx+n$ or $y\\le mx+n$, where the inequality sign includes equality, the boundary line is also included in the region. For $>$, $<$ without equality, the boundary is not included.",
+          "In figures, the boundary is usually drawn as a solid line when it is included and a dotted line when it is not, with a note saying \"boundary included\" or \"boundary not included.\" At points on the boundary, the two sides are exactly equal."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the point $(1,2)$ in the region represented by the inequality $y\\le3x-1$?",
+          "choices": [
+            "It is on the boundary and is included",
+            "It is on the boundary and is not included",
+            "It is not on the boundary and is not included"
+          ],
+          "answer": "It is on the boundary and is included",
+          "why": "$3\\times1-1=2$, which equals $y$, so the point is on the boundary line. The inequality sign is $\\le$, so the boundary is included too."
+        }
+      },
+      {
+        "heading": "For ax + by + c > 0, solve for y first",
+        "paragraphs": [
+          "You can tell the region of the inequality $3x-2y+6>0$ by solving for $y$. Dividing both sides of $-2y>-3x-6$ by $-2$ reverses the inequality sign and gives $y<\\frac{3}{2}x+3$, so it is the part below the line $3x-2y+6=0$.",
+          "You can also check by substituting one point not on the boundary. Putting in the origin $(0,0)$ gives $6>0$, which is true, so it is the side containing the origin, that is, below the line. An inequality without $y$, such as $x>a$, represents the part to the right of the line $x=a$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On which side of the line $x-2y+4=0$ is the region represented by the inequality $x-2y+4<0$?",
+          "choices": [
+            "Below",
+            "Above"
+          ],
+          "answer": "Above",
+          "why": "Dividing both sides of $-2y<-x-4$ by $-2$ gives $y>\\frac{1}{2}x+2$, so it is above. Putting in the origin gives $4<0$, which is false, so you can confirm it is the side without the origin (above)."
+        }
+      },
+      {
+        "heading": "The inside and outside of a circle",
+        "paragraphs": [
+          "$x^2+y^2<r^2$ represents the points whose distance $\\sqrt{x^2+y^2}$ from the origin is less than $r$, that is, the inside of the circle $x^2+y^2=r^2$. $x^2+y^2>r^2$ is the outside.",
+          "For a circle with center $(a,b)$ too, $(x-a)^2+(y-b)^2<r^2$ is the inside and $>r^2$ is the outside. For a parabola such as $y>x^2$, just as with lines, $y>f(x)$ represents the part above the graph and $y<f(x)$ the part below. For example, the point $(1,2)$ satisfies $2>1^2$, so it is in the region represented by $y>x^2$, and the point $(2,3)$ does not satisfy $3>2^2$, so it is not."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the point $(3,1)$ in the region represented by the inequality $x^2+y^2>10$?",
+          "choices": [
+            "No, it is not in the region",
+            "Yes, it is in the region"
+          ],
+          "answer": "No, it is not in the region",
+          "why": "$3^2+1^2=10$, and $10>10$ is false. The point $(3,1)$ is on the boundary circle, and since the sign is $>$, it is not included."
+        }
+      },
+      {
+        "heading": "A system of inequalities is the overlap",
+        "paragraphs": [
+          "The set of points satisfying several inequalities at once is the intersection (overlap) of their regions. In the workshop example at the start, it is the part where the four regions $x\\ge0$, $y\\ge0$, $x+y\\le5$, $x+3y\\le9$ overlap.",
+          "The intersection of $x+y=5$ and $x+3y=9$ is found by subtracting: $2y=4$, so it is $(3,2)$. The region is the boundary and interior of the quadrilateral with the four vertices $(0,0)$, $(5,0)$, $(3,2)$, $(0,3)$."
+        ],
+        "figures": [
+          {
+            "caption": "The region represented by $x\\ge0$, $y\\ge0$, $x+y\\le5$, $x+3y\\le9$ is the quadrilateral (boundary included) with the four vertices $(0,0)$, $(5,0)$, $(3,2)$, $(0,3)$. The dotted line is $2x+3y=12$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  7
+                ],
+                "y": [
+                  -1,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "5 - x",
+                  "label": "x + y = 5",
+                  "labelAt": 5.5
+                },
+                {
+                  "y": "3 - x/3",
+                  "label": "x + 3y = 9",
+                  "labelAt": 0.8
+                },
+                {
+                  "y": "4 - 2*x/3",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)"
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "(5, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 2,
+                  "label": "(3, 2)",
+                  "on": [
+                    0,
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 3,
+                  "label": "(0, 3)",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the point $(4,1)$ in the region represented by these four inequalities?",
+          "choices": [
+            "No, it is not in the region",
+            "Yes, it is in the region"
+          ],
+          "answer": "Yes, it is in the region",
+          "why": "$4\\ge0$, $1\\ge0$, $4+1=5\\le5$, $4+3=7\\le9$, so all four hold. It is on the boundary $x+y=5$."
+        }
+      },
+      {
+        "heading": "Maximums and minimums of an expression on a region",
+        "paragraphs": [
+          "Let's find the maximum value of $2x+3y$ for points $(x,y)$ in the region. Letting $2x+3y=k$, this is the line with slope $-\\frac{2}{3}$ and $y$-intercept $\\frac{k}{3}$. As $k$ increases, the line moves upward, staying parallel.",
+          "If you make $k$ as large as possible while the line still has a common point with the region, the line passes through the vertex $(3,2)$. So the maximum value is $2\\times3+3\\times2=12$. The minimum value is 0, when the line passes through the origin $(0,0)$."
+        ],
+        "demo": {
+          "id": "coordinate-geometry/region:objective"
+        },
+        "quick": {
+          "q": "On the same region, what is the maximum value of $x+2y$?",
+          "choices": null,
+          "answer": "7",
+          "why": "The values at the four vertices are $0$, $5$, $3+4=7$, $6$, and the maximum is 7, at the vertex $(3,2)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Regions bounded by a line",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"above or below the line\" from earlier means the following. The set of all points $(x,y)$ satisfying an inequality in $x$, $y$ is called the region represented by that inequality. For a line $y=mx+n$, the region represented by $y>mx+n$ is the part above the line, and the region represented by $y<mx+n$ is the part below.",
+          "$x>a$ is the part to the right of the line $x=a$, and $x<a$ the part to the left. With $\\ge$, $\\le$, which include equality, the boundary line is included; with $>$, $<$, it is not."
+        ],
+        "formulas": [
+          "y>mx+n\\ :\\ \\text{above the line},\\qquad y<mx+n\\ :\\ \\text{below the line}"
+        ],
+        "after": [
+          "Common mistake: always state in your answer whether the boundary line is included. $y\\ge mx+n$ and $y>mx+n$ are different regions that differ only in whether the points on the boundary are included."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The region represented by ax + by + c > 0",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"solve for $y$ first\" from earlier is as follows. If $b>0$, $ax+by+c>0$ is $y>-\\frac{a}{b}x-\\frac{c}{b}$, the part above the line; if $b<0$, you divide both sides by the negative number $b$, so the inequality sign reverses, and it is the part below the line. If $b=0$, it is an inequality in $x$ alone.",
+          "Another method is to take one point $(x_0,y_0)$ not on the boundary, check the sign of $ax_0+by_0+c$, and decide whether it is the side containing that point. That works because $ax+by+c$ has the same sign at all points on the same side of the line."
+        ],
+        "after": [
+          "Common mistake: don't turn $3x-2y+6>0$ into $y>\\frac{3}{2}x+3$. You divide by the negative number $-2$, so the correct result is $y<\\frac{3}{2}x+3$ (below).",
+          "Common mistake: choose a point not on the boundary to substitute. When the boundary passes through the origin, as the line $x-y=0$ does, the origin can't decide it, so use a point such as $(1,0)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Regions bounded by a curve",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the cases of circles and parabolas from earlier are as follows. For the circle $(x-a)^2+(y-b)^2=r^2$, $(x-a)^2+(y-b)^2<r^2$ represents the inside of the circle and $(x-a)^2+(y-b)^2>r^2$ the outside. For the graph of a function $y=f(x)$, $y>f(x)$ is the part above and $y<f(x)$ the part below."
+        ],
+        "formulas": [
+          "(x-a)^2+(y-b)^2<r^2\\ :\\ \\text{inside the circle},\\qquad y>f(x)\\ :\\ \\text{above the graph}"
+        ],
+        "after": [
+          "Common mistake: the boundary of $x^2+y^2\\le16$ is the circle of radius 4, not radius 16. The right side is the square of the radius.",
+          "Common mistake: the part \"above\" a parabola isn't always the inside of the parabola (the side it opens toward). $y>x^2$ is the inside, but $y>-x^2$ is the outside of the parabola (above a parabola that opens downward)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The region represented by a system of inequalities",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the overlap\" from earlier means the following. The region represented by a system of inequalities (inequalities joined by \"and\") is the intersection of the regions represented by the individual inequalities. Find the intersection points of the boundary lines to get the vertices of the region exactly.",
+          "On the other hand, the region represented by inequalities joined by \"or\" is the part made by putting the individual regions together (their union)."
+        ],
+        "formulas": [
+          "\\{(x,y)\\mid P\\ \\text{and}\\ Q\\}=\\{(x,y)\\mid P\\}\\cap\\{(x,y)\\mid Q\\}"
+        ],
+        "after": [
+          "Common mistake: find the coordinates of the vertices by solving systems of equations, not by reading them off the figure. The $(3,2)$ in this lesson happens to be an integer point, but many intersections, like the intersection $\\left(\\frac{7}{2},\\frac{3}{2}\\right)$ of $x+y=5$ and $x+3y=8$, can't be read off by eye."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Maximums and minimums on a region",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"move the line parallel to itself\" from earlier is the following method. To find the maximum and minimum values of $ax+by$ as the point $(x,y)$ moves over a region $D$, let $ax+by=k$, find the range of $k$ for which the line $ax+by=k$ has a common point with $D$, and give the largest and smallest values of that range.",
+          "When $D$ is a polygon including its boundary (boundary and interior), the maximum and minimum values of the linear expression $ax+by$ are always attained at some of the vertices. When the slope of the line equals the slope of a side, the value is the same along that whole side."
+        ],
+        "formulas": [
+          "ax+by=k\\iff y=-\\frac{a}{b}x+\\frac{k}{b}\\quad(\\text{if}\\ b>0,\\ \\text{the larger}\\ k,\\ \\text{the higher the line})"
+        ],
+        "after": [
+          "Common mistake: when $b<0$, the larger $k$ is, the lower the line moves. Don't take the end you reach by moving it upward as the maximum; compare the values of $k$.",
+          "Common mistake: for a region that doesn't include its boundary, or a region that extends without limit, there may be no maximum or minimum value. \"Compare the values at the vertices\" works only for polygonal regions that include their boundary."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inequalities in product form",
+        "fold": "advanced",
+        "paragraphs": [
+          "Using systems of inequalities from earlier, you can also handle inequalities in product form. $AB>0$ is the same as \"$A>0$ and $B>0$\" or \"$A<0$ and $B<0$,\" so it is two opposite parts of the four parts into which the two boundary lines divide the plane.",
+          "For example, $(x-y)(x+y-2)>0$ is two of the four parts into which the lines $y=x$ and $y=-x+2$ divide the plane: the part containing the point $(3,1)$ and the part containing the point $(-1,1)$ (boundary lines not included). At $(3,1)$, $2\\times2>0$, and at $(-1,1)$, $(-2)\\times(-2)>0$, but at $(1,3)$, $(-2)\\times2<0$."
+        ],
+        "formulas": [
+          "AB>0\\iff(A>0\\ \\text{and}\\ B>0)\\ \\text{or}\\ (A<0\\ \\text{and}\\ B<0)"
+        ],
+        "after": [
+          "Going further: in an inequality in product form, the sign changes each time you cross a boundary line, so once you check the sign in one part, the signs of the neighboring parts are determined alternately (except when crossing through the intersection point of the two boundary lines)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the region represented by the system of inequalities $y\\ge x^2-1$, $y\\le x+1$.",
+        "steps": [
+          "$y\\ge x^2-1$ is the part above the parabola $y=x^2-1$ (boundary included), and $y\\le x+1$ is the part below the line $y=x+1$ (boundary included).",
+          "The intersection points of the two boundaries: $x^2-1=x+1$ gives $x^2-x-2=0$, $(x-2)(x+1)=0$, so $x=2,\\ -1$.",
+          "The intersection points are $(2,3)$ and $(-1,0)$, and the region is the part between the parabola and the line for $-1\\le x\\le2$."
+        ],
+        "answer": "The part enclosed by the parabola $y=x^2-1$ and the line $y=x+1$ (boundary included). The $x$-coordinates of the intersection points of the boundaries are $-1$ and $2$.",
+        "figure": {
+          "caption": "The parabola $y=x^2-1$ and the line $y=x+1$. The region is the part between the two intersection points $(-1,0)$ and $(2,3)$ that is above the parabola and below the line.",
+          "graph": {
+            "view": {
+              "x": [
+                -3,
+                4
+              ],
+              "y": [
+                -2,
+                5
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^2 - 1",
+                "label": "y = x^2 - 1",
+                "labelAt": -1.9
+              },
+              {
+                "y": "x + 1",
+                "label": "y = x + 1",
+                "labelAt": 3
+              }
+            ],
+            "points": [
+              {
+                "x": -1,
+                "y": 0,
+                "label": "(-1, 0)",
+                "on": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "x": 2,
+                "y": 3,
+                "label": "(2, 3)",
+                "on": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Determine whether the two points $(3,0)$, $(-2,0)$ are in the region represented by the inequality $(x-1)^2+(y+2)^2\\le9$.",
+        "steps": [
+          "This inequality represents the boundary and interior of the circle with center $(1,-2)$ and radius 3.",
+          "At $(3,0)$, $(3-1)^2+(0+2)^2=4+4=8\\le9$, so it is included.",
+          "At $(-2,0)$, $(-2-1)^2+(0+2)^2=9+4=13>9$, so it is not included."
+        ],
+        "answer": "$(3,0)$ is included (value 8), $(-2,0)$ is not included (value 13)"
+      },
+      {
+        "prompt": "When $x\\ge0$, $y\\ge0$, $2x+y\\le8$, $x+2y\\le10$, find the maximum value of $x+y$ and the $x$, $y$ that give it.",
+        "steps": [
+          "For the intersection of $2x+y=8$ and $x+2y=10$: the first gives $y=8-2x$, and putting this into the second gives $x+16-4x=10$, $x=2$, $y=4$.",
+          "The region is the quadrilateral (boundary included) with the four vertices $(0,0)$, $(4,0)$, $(2,4)$, $(0,5)$.",
+          "Letting $x+y=k$ gives a line with slope $-1$, which is between the slopes $-2$ and $-\\frac{1}{2}$ of the two sides, so $k$ is largest when the line passes through the vertex $(2,4)$.",
+          "The values at the vertices are $0$, $4$, $6$, $5$, and the maximum value is 6, when $x=2$, $y=4$."
+        ],
+        "answer": "Maximum value 6, when $x=2$, $y=4$",
+        "figure": {
+          "caption": "The quadrilateral enclosed by $2x+y=8$, $x+2y=10$ and the coordinate axes. The dotted line $x+y=6$ shares only the vertex $(2,4)$ with the region.",
+          "graph": {
+            "view": {
+              "x": [
+                -1,
+                7
+              ],
+              "y": [
+                -1,
+                7
+              ]
+            },
+            "curves": [
+              {
+                "y": "8 - 2*x",
+                "label": "2x + y = 8",
+                "labelAt": 3.6
+              },
+              {
+                "y": "5 - x/2",
+                "label": "x + 2y = 10",
+                "labelAt": 0.6
+              },
+              {
+                "y": "6 - x",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": 0,
+                "label": "(0, 0)"
+              },
+              {
+                "x": 4,
+                "y": 0,
+                "label": "(4, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2,
+                "y": 4,
+                "label": "(2, 4)",
+                "on": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "x": 0,
+                "y": 5,
+                "label": "(0, 5)",
+                "on": [
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "$y>mx+n$ represents the part above the line, $y<mx+n$ the part below, and $(x-a)^2+(y-b)^2<r^2$ the inside of the circle; with equality included, the boundary is included. For $ax+by+c>0$, decide the side by solving for $y$ or by substituting a point not on the boundary.",
+      "The region of a system of inequalities is the intersection of the individual regions, and its vertices are found by solving systems of equations for the intersections of the boundary lines.",
+      "On a polygonal region that includes its boundary, move the line $ax+by=k$ parallel to itself to find the maximum and minimum of a linear expression at the vertices."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,1036 @@
+{
+  "linear-function/proportion": {
+    "hook": {
+      "title": "An elevator rising 1.5 m every second. Where was it \"2 seconds ago\"?",
+      "lead": [
+        "An elevator keeps rising at 1.5 m every second. If we call its current position 0 m, then 2 seconds from now it is 3 m up, and 4 seconds from now it is 6 m up. So where was it \"2 seconds ago\"?",
+        "If we use negative numbers for \"before\" in time and \"below\" in position, 2 seconds ago is $x=-2$, and the position is $y=1.5\\times(-2)=-3$, which means 3 m below. On this page, we'll extend the direct and inverse proportion you learned in elementary school to negative numbers, and look at the equations, how to find the constant of proportionality, and the graphs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Direct proportion is y = ax, the same equation even with negative numbers",
+        "paragraphs": [
+          "If the elapsed time is $x$ seconds and the position is $y$ m, then $y=1.5x$. This equation works as it is even when $x$ is negative: if $x=-2$, then $y=-3$.",
+          "When $y$ can be written as $y=ax$ in terms of $x$, we say that $y$ is directly proportional to $x$, and we call $a$ the constant of proportionality. The constant of proportionality, $x$, and $y$ can all be negative. When $x$ becomes 2 times or 3 times as large, $y$ also becomes 2 times or 3 times as large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=1.5x$, what is the value of $y$ when $x=-4$?",
+          "choices": null,
+          "answer": "-6",
+          "why": "$y=1.5\\times(-4)=-6$. This means that 4 seconds ago, the elevator was 6 m below."
+        }
+      },
+      {
+        "heading": "Find the constant of proportionality with y/x",
+        "paragraphs": [
+          "Dividing both sides of $y=ax$ by $x$ gives $\\frac{y}{x}=a$ when $x\\neq0$. If $y$ is directly proportional to $x$, then $\\frac{y}{x}$ gives the same value no matter which pair you use.",
+          "For example, if $y=-10$ when $x=4$, then $a=\\frac{-10}{4}=-2.5$, and the equation is $y=-2.5x$. Since $x$ and $y$ have different signs, $a$ is negative."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y$ is directly proportional to $x$, and $y=9$ when $x=-6$. What is the constant of proportionality $a$?",
+          "choices": null,
+          "answer": "-1.5",
+          "why": "$a=\\frac{9}{-6}=-1.5$. Since $x$ and $y$ have opposite signs, $a$ is negative."
+        }
+      },
+      {
+        "heading": "The graph of direct proportion is a line through the origin",
+        "paragraphs": [
+          "Draw the graphs of $y=1.5x$ and $y=-2.5x$ on the coordinate plane, as in this figure. Both are straight lines through the origin $(0,\\,0)$. If $a>0$, the line slopes up to the right; if $a<0$, it slopes down to the right.",
+          "You can draw the graph by plotting the origin and one more point. Choosing the point $(1,\\,a)$ for $x=1$, or a point where both $x$ and $y$ are integers, makes it accurate. In the interactive figure, move $a$ and see how the direction and steepness of the line change."
+        ],
+        "figures": [
+          {
+            "caption": "The graphs of $y=1.5x$ and $y=-2.5x$. Both are straight lines through the origin: $y=1.5x$ slopes up to the right through the point $(2,\\,3)$, and $y=-2.5x$ slopes down to the right through the point $(-2,\\,5)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -7,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "1.5*x",
+                  "label": "y = 1.5x",
+                  "labelAt": 3.3
+                },
+                {
+                  "y": "-2.5*x",
+                  "label": "y = −2.5x",
+                  "labelAt": -2.4
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 3,
+                  "label": "(2, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -2,
+                  "y": 5,
+                  "label": "(−2, 5)",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "linear-function/proportion:a-slider"
+        },
+        "quick": {
+          "q": "Which is the graph of $y=-2.5x$?",
+          "choices": [
+            "A line through the origin that slopes up to the right",
+            "A line through the origin that slopes down to the right",
+            "A line through the point (0, −2.5) that slopes down to the right"
+          ],
+          "answer": "A line through the origin that slopes down to the right",
+          "why": "The graph of direct proportion is a straight line through the origin, and since $a=-2.5<0$, it slopes down to the right."
+        }
+      },
+      {
+        "heading": "Inverse proportion is y = a/x, with the product xy constant",
+        "paragraphs": [
+          "For a rectangle with an area of 12 cm², if the length is $x$ cm and the width is $y$ cm, then $xy=12$, so $y=\\frac{12}{x}$. When $x$ becomes 2 times or 3 times as large, $y$ becomes $\\frac{1}{2}$ or $\\frac{1}{3}$ as large.",
+          "When it can be written in the form $y=\\frac{a}{x}$, we say that $y$ is inversely proportional to $x$, and we call $a$ the constant of proportionality. You can also put negative numbers in for $x$: for $y=\\frac{12}{x}$, if $x=-3$, then $y=-4$. Find the constant of proportionality with the product of one pair of values, $a=xy$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y$ is inversely proportional to $x$, and $y=-3$ when $x=4$. What is the constant of proportionality $a$?",
+          "choices": null,
+          "answer": "-12",
+          "why": "$a=xy=4\\times(-3)=-12$, so the equation is $y=-\\frac{12}{x}$."
+        }
+      },
+      {
+        "heading": "The graph of inverse proportion is a hyperbola",
+        "paragraphs": [
+          "The graph of $y=\\frac{12}{x}$ is made up of two smooth curves, as in this figure. This is called a hyperbola. As $x$ gets close to 0, the absolute value of $y$ gets as large as you like, and as the absolute value of $x$ gets larger, $y$ gets close to 0.",
+          "Even so, neither $x=0$ nor $y=0$ ever happens, so the graph never meets the $x$-axis or the $y$-axis. If $a>0$, the curves are in the upper right and lower left; if $a<0$, they are in the upper left and lower right. In the interactive figure, move $a$ from positive to negative and see that the curves switch places."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{12}{x}$ (a hyperbola). The upper-right curve passes through the points $(2,\\,6)$ and $(4,\\,3)$, the lower-left curve passes through the point $(-3,\\,-4)$, and neither meets the axes.",
+            "graph": {
+              "view": {
+                "x": [
+                  -8,
+                  8
+                ],
+                "y": [
+                  -8,
+                  8
+                ]
+              },
+              "curves": [
+                {
+                  "y": "12/x",
+                  "label": "y = 12/x",
+                  "labelAt": 6
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 6,
+                  "label": "(2, 6)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 3,
+                  "label": "(4, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -3,
+                  "y": -4,
+                  "label": "(−3, −4)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "linear-function/proportion:a-slider:inverse"
+        },
+        "quick": {
+          "q": "Where are the curves of the graph of $y=-\\frac{8}{x}$?",
+          "choices": [
+            "Upper left and lower right",
+            "Upper right and lower left",
+            "Upper right and lower right"
+          ],
+          "answer": "Upper left and lower right",
+          "why": "The constant of proportionality $-8$ is negative, so $y<0$ when $x>0$, and $y>0$ when $x<0$. So the curves are in the lower right and upper left."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Functions and direct proportion",
+        "fold": null,
+        "paragraphs": [
+          "As with the elevator above, when choosing a value of $x$ determines exactly one value of $y$, we say that $y$ is a function of $x$. Direct proportion is one kind of function, written with the following equation ($a$ is a nonzero constant).",
+          "The range of values that $x$ can take is called the domain. If we consider only the 10 seconds while the elevator is moving, the domain is $0\\le x\\le10$."
+        ],
+        "formulas": [
+          "y=ax",
+          "\\frac{y}{x}=a\\quad(x\\neq0)"
+        ],
+        "after": [
+          "When $x=0$, $y=0$. To find the constant of proportionality, put one pair with $x\\neq0$ into $\\frac{y}{x}$.",
+          "Common mistake: if $x$ and $y$ have opposite signs, $a$ is negative. From $x=10,\\ y=-4$, don't get $a=0.4$; get $a=\\frac{-4}{10}=-0.4$. Substitute values into the equation you found to check that it holds."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inverse proportion",
+        "fold": null,
+        "paragraphs": [
+          "The relationship between the length and width of the rectangle above is precisely as follows. When it can be written as $y=\\frac{a}{x}$, we say that $y$ is inversely proportional to $x$ ($a$ is a nonzero constant). The equation has no meaning at $x=0$, so $x\\neq0$."
+        ],
+        "formulas": [
+          "y=\\frac{a}{x}\\quad(a\\neq0,\\ x\\neq0)",
+          "xy=a"
+        ],
+        "after": [
+          "In direct proportion $\\frac{y}{x}$ is constant, and in inverse proportion $xy$ is constant. Even with the same pair of values, the equation depends on which relationship it is. If $x=4,\\ y=6$, direct proportion gives $y=1.5x$, and inverse proportion gives $y=\\frac{24}{x}$.",
+          "Common mistake: the constant of proportionality for inverse proportion is $xy$. If $x=-5,\\ y=-2$, then $a=(-5)\\times(-2)=10$, so $y=\\frac{10}{x}$. Don't calculate $\\frac{y}{x}$, and don't drop the sign of negative × negative and get $-10$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Graphs of direct and inverse proportion",
+        "fold": null,
+        "paragraphs": [
+          "The shapes of the graphs in the two figures above can be summarized precisely as follows.",
+          "The graph of direct proportion $y=ax$ is a straight line through the origin. If $a>0$, it slopes up to the right, and as $x$ increases, $y$ also increases. If $a<0$, it slopes down to the right, and as $x$ increases, $y$ decreases. The larger the absolute value of $a$, the steeper the line."
+        ],
+        "after": [
+          "The graph of inverse proportion $y=\\frac{a}{x}$ is a hyperbola, made up of two curves that are symmetric about the origin. When $a>0$, in both the range $x>0$ and the range $x<0$, $y$ decreases as $x$ increases (if $a<0$, it increases).",
+          "Common mistake: think about how inverse proportion increases or decreases separately for $x>0$ and $x<0$. For $y=\\frac{12}{x}$, when $x$ increases from $-1$ to 1, $y$ increases from $-12$ to 12, but that is because we compared the two curves across $x=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Telling them apart by the form of the equation",
+        "fold": null,
+        "paragraphs": [
+          "The equations for direct and inverse proportion above can sometimes look a little different. Rewrite the equation in the form $y=ax$ or $y=\\frac{a}{x}$ before deciding which it is."
+        ],
+        "after": [
+          "$y=\\frac{x}{3}$ is the same as $y=\\frac{1}{3}x$, so it is direct proportion with constant of proportionality $\\frac{1}{3}$. $xy=-6$ can be rewritten as $y=-\\frac{6}{x}$, so it is inverse proportion with constant of proportionality $-6$.",
+          "For $y=x+3$, when $x$ doubles from 1 to 2, $y$ goes from 4 to 5 and does not double, and $xy$ is not constant either, so it is neither direct nor inverse proportion. Just \"$y$ increases as $x$ increases\" is not enough for direct proportion, and just \"$y$ decreases\" is not enough for inverse proportion."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$y$ is directly proportional to $x$, and $y=6$ when $x=-8$. Write $y$ in terms of $x$, and find the value of $y$ when $x=12$.",
+        "steps": [
+          "Substitute $x=-8,\\ y=6$ into $y=ax$: $6=-8a$.",
+          "$a=\\frac{6}{-8}=-\\frac{3}{4}$, so $y=-\\frac{3}{4}x$.",
+          "Substitute $x=12$: $y=-\\frac{3}{4}\\times12=-9$."
+        ],
+        "answer": "$y=-\\frac{3}{4}x$; when $x=12$, $y=-9$"
+      },
+      {
+        "prompt": "$y$ is inversely proportional to $x$, and $y=-1.5$ when $x=6$. Write $y$ in terms of $x$, and find the value of $y$ when $x=-3$.",
+        "steps": [
+          "The constant of proportionality is $a=xy=6\\times(-1.5)=-9$.",
+          "The equation is $y=-\\frac{9}{x}$.",
+          "Substitute $x=-3$: $y=-\\frac{9}{-3}=3$."
+        ],
+        "answer": "$y=-\\frac{9}{x}$; when $x=-3$, $y=3$"
+      },
+      {
+        "prompt": "Going 1800 m at $x$ m per minute takes $y$ minutes. Write $y$ in terms of $x$, and find the time it takes at 75 m per minute.",
+        "steps": [
+          "time = distance ÷ speed, so $y=\\frac{1800}{x}$. Since $xy=1800$ is constant, $y$ is inversely proportional to $x$.",
+          "Substitute $x=75$: $y=\\frac{1800}{75}=24$.",
+          "$x$ is a speed, so the domain is $x>0$."
+        ],
+        "answer": "$y=\\frac{1800}{x}$; 24 minutes"
+      }
+    ],
+    "summary": [
+      "Direct proportion is $y=ax$ and inverse proportion is $y=\\frac{a}{x}$ ($a\\neq0$, and $x\\neq0$ for inverse proportion), and $x$, $y$, and $a$ can be negative.",
+      "Find the constant of proportionality from one pair of values: $a=\\frac{y}{x}$ for direct proportion, and $a=xy$ for inverse proportion. Watch the signs of $x$ and $y$.",
+      "The graph of direct proportion is a straight line through the origin (sloping up to the right when $a>0$), and the graph of inverse proportion is a hyperbola that never meets the axes (in the upper right and lower left when $a>0$)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-function/slope": {
+    "hook": {
+      "title": "A candle 15 cm long. How many minutes until it burns out?",
+      "lead": [
+        "There is a candle that gets 0.6 cm shorter every minute once it is lit. Its starting length is 15 cm. If the length after $x$ minutes is $y$ cm, we can write $y=-0.6x+15$.",
+        "In this equation, $-0.6$ stands for \"the change per minute,\" and 15 stands for \"the starting length.\" On this page, we'll see what $a$ (the slope) and $b$ (the y-intercept) of a linear function $y=ax+b$ determine about the graph, and how to find \"the time it burns out\" from the point where the graph meets the $x$-axis."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A linear function is \"starting amount + amount of change\"",
+        "paragraphs": [
+          "A tank starts with 6 L of water, and we pour in 2 L every minute. If the amount of water after $x$ minutes is $y$ L, then $y=2x+6$. $2x$ is the water poured in, and 6 is the water that was there at the start.",
+          "Like this, when $y$ can be written as a linear expression in $x$, $y=ax+b$, we say that $y$ is a linear function of $x$. If $b=0$, it is the direct proportion $y=ax$, so direct proportion is a special case of a linear function."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For this tank, how many L of water are there after 5 minutes?",
+          "choices": null,
+          "answer": "16",
+          "why": "$y=2\\times5+6=16$. It is the 10 L poured in plus the 6 L at the start."
+        }
+      },
+      {
+        "heading": "The slope is how much y increases when x increases by 1",
+        "paragraphs": [
+          "For $y=2x+6$, when $x$ is 0, 1, 2, 3, $y$ is 6, 8, 10, 12. Each time $x$ increases by 1, $y$ increases by 2.",
+          "The ratio of the change in $y$ to the change in $x$ is called the rate of change. The rate of change of a linear function $y=ax+b$ is always $a$, and on the graph it is the slope of the line: \"go 1 to the right, go $a$ up.\" That's why $a$ is called the slope."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=2x+6$. From the point $(1,\\,8)$ to the point $(3,\\,12)$, going 2 to the right takes you 4 up, so the slope is $\\frac{4}{2}=2$. The line meets the $y$-axis at the point $(0,\\,6)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  5
+                ],
+                "y": [
+                  -2,
+                  16
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2*x + 6",
+                  "label": "y = 2x + 6",
+                  "labelAt": 4
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 6,
+                  "label": "(0, 6)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 8,
+                  "label": "(1, 8)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 12,
+                  "label": "(3, 12)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y=2x+6$, when $x$ increases from 2 to 5, how much does $y$ increase?",
+          "choices": null,
+          "answer": "6",
+          "why": "The change in $x$ is 3, so the change in $y$ is $2\\times3=6$."
+        }
+      },
+      {
+        "heading": "If the slope is negative, the line slopes down to the right",
+        "paragraphs": [
+          "For the candle, $y=-0.6x+15$, when $x$ increases by 1, $y$ decreases by 0.6. The graph of a linear function with a negative slope is a line that slopes down to the right.",
+          "The larger the absolute value of the slope, the steeper the line. In this figure, move $a$ and $b$ and see that $a$ determines the direction and steepness of the line, and $b$ determines how high or low the line sits."
+        ],
+        "demo": {
+          "id": "linear-function/slope:ab-line"
+        },
+        "quick": {
+          "q": "For $y=-0.6x+15$, what happens to $y$ when $x$ increases by 1?",
+          "choices": [
+            "It increases by 0.6",
+            "It decreases by 15",
+            "It decreases by 0.6"
+          ],
+          "answer": "It decreases by 0.6",
+          "why": "The slope is $-0.6$, so each time $x$ increases by 1, $y$ decreases by 0.6."
+        }
+      },
+      {
+        "heading": "The y-intercept is where the line meets the y-axis",
+        "paragraphs": [
+          "Substituting $x=0$ into $y=ax+b$ gives $y=b$. The graph always passes through the point $(0,\\,b)$, and $b$ is the $y$-coordinate of the point where the line meets the $y$-axis. This is called the y-intercept.",
+          "The y-intercept includes its sign. We read $y=2x-7$ as $y=2x+(-7)$, so the y-intercept is $-7$, not 7."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the y-intercept of $y=6x-1$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "Substituting $x=0$ gives $y=-1$. The y-intercept is $-1$, including its sign."
+        }
+      },
+      {
+        "heading": "For the point on the x-axis, substitute y = 0",
+        "paragraphs": [
+          "The candle burns out when its length $y$ becomes 0. Solving $-0.6x+15=0$ gives $0.6x=15$, so $x=25$: after 25 minutes.",
+          "On the graph, this is the point $(25,\\,0)$ where the line meets the $x$-axis. The $x$-coordinate of the point where the line meets the $x$-axis is the solution of the equation you get by substituting $y=0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $x$-coordinate of the point where the graph of $y=2x+6$ meets the $x$-axis?",
+          "choices": null,
+          "answer": "-3",
+          "why": "From $2x+6=0$, $2x=-6$, so $x=-3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The equation of a linear function",
+        "fold": null,
+        "paragraphs": [
+          "\"Starting amount + amount of change\" from above is precisely a function of the following form. $a,\\ b$ are constants, and $a\\neq0$."
+        ],
+        "formulas": [
+          "y=ax+b\\quad(a\\neq0)"
+        ],
+        "after": [
+          "$a$ is called the slope, and $b$ is called the y-intercept. The case $b=0$ is the direct proportion $y=ax$. When $a=0$, $y=b$ is not a linear function, but its graph is a line parallel to the $x$-axis.",
+          "Common mistake: even if the equation is arranged as $y=15-0.6x$, the coefficient of $x$, $-0.6$, is the slope, and the constant term 15 is the y-intercept. Tell them apart by whether the term has an $x$, not by the order of the terms."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The rate of change and the slope",
+        "fold": null,
+        "paragraphs": [
+          "\"How much $y$ increases when $x$ increases by 1\" from above is precisely the rate of change. Even when the change in $x$ is not 1, find it as the ratio of the two changes."
+        ],
+        "formulas": [
+          "\\text{rate of change}=\\frac{\\text{change in }y}{\\text{change in }x}=a"
+        ],
+        "after": [
+          "Derivation: when $x$ increases from $p$ to $q$ ($p\\neq q$), $y$ changes from $ap+b$ to $aq+b$. Since $\\frac{(aq+b)-(ap+b)}{q-p}=\\frac{a(q-p)}{q-p}=a$, it is $a$ over any interval.",
+          "If $a>0$, then $y$ increases as $x$ increases (the line slopes up to the right), and if $a<0$, $y$ decreases (the line slopes down to the right). The larger the absolute value of $a$, the steeper the line.",
+          "Common mistake: don't flip the numerator and denominator. When $x$ increases by 2 and $y$ increases by 6, it is not $\\frac{2}{6}=\\frac{1}{3}$; put the change in $y$ on top: $\\frac{6}{2}=3$. Also be careful not to take the change in $y$, 6, as the slope by itself."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The y-intercept and how to draw the graph",
+        "fold": null,
+        "paragraphs": [
+          "The point $(0,\\,b)$ from above is precisely the point where the line meets the $y$-axis. To draw the graph from the equation, first plot $(0,\\,b)$, then plot the point you reach by moving by the slope from there, and draw the line through the 2 points."
+        ],
+        "after": [
+          "If the slope is the fraction $\\frac{2}{3}$, go 3 to the right and 2 up. If it is $-\\frac{2}{3}$, go 3 to the right and 2 down. Going right by the denominator gives a point whose $x$- and $y$-coordinates are both integers.",
+          "Common mistake: don't drop the sign of the y-intercept. The y-intercept of $y=5x-2$ is $-2$, and the graph passes through $(0,\\,-2)$. Checking by substituting $x=0$ is a sure way."
+        ],
+        "figures": [
+          {
+            "caption": "The line $y=-\\frac{2}{3}x+1$, with slope $-\\frac{2}{3}$ and y-intercept 1. It passes through the point $(3,\\,-1)$, which you reach from the point $(0,\\,1)$ by going 3 to the right and 2 down.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  6
+                ],
+                "y": [
+                  -4,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-2/3*x + 1",
+                  "label": "slope −2/3, y-intercept 1",
+                  "labelAt": -1.5
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": -1,
+                  "label": "(3, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading the slope and y-intercept from a graph",
+        "fold": null,
+        "paragraphs": [
+          "If you trace the drawing method above backward, you can read the equation from the graph. First read the y-intercept from the point where the line meets the $y$-axis, then find one more point whose $x$- and $y$-coordinates are both integers, and read the slope from how many units to the right and how many units up (or down) you go to get there."
+        ],
+        "after": [
+          "For example, if the line passes through the points $(0,\\,-2)$ and $(2,\\,1)$, the y-intercept is $-2$, and going 2 to the right takes you 3 up, so the slope is $\\frac{3}{2}$ and the equation is $y=\\frac{3}{2}x-2$.",
+          "Two lines with equal slopes are parallel, because one is the other shifted up or down. $y=\\frac{3}{2}x-2$ and $y=\\frac{3}{2}x+4$ are parallel, and only the points where they meet the $y$-axis are different."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The point on the x-axis",
+        "fold": null,
+        "paragraphs": [
+          "The time the candle above burns out is precisely the $x$-coordinate of the point where the graph meets the $x$-axis. Points on the $x$-axis have $y=0$, so solve $ax+b=0$."
+        ],
+        "formulas": [
+          "ax+b=0\\ \\Longrightarrow\\ x=-\\frac{b}{a}\\quad(a\\neq0)"
+        ],
+        "after": [
+          "For the candle, $a=-0.6,\\ b=15$, so $x=-\\frac{15}{-0.6}=25$. In real-world problems, also think about the range of values $x$ can take (the domain). The candle's equation only makes sense for $0\\le x\\le25$.",
+          "Common mistake: don't confuse the point on the $x$-axis with the y-intercept. The y-intercept is $y$ when $x=0$, and the point on the $x$-axis is $x$ when $y=0$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the slope and y-intercept of the graph of $y=-\\frac{3}{4}x+6$, and the $x$-coordinate of the point where it meets the $x$-axis.",
+        "steps": [
+          "Comparing with $y=ax+b$, the slope is $-\\frac{3}{4}$, and the y-intercept is 6.",
+          "For the point on the $x$-axis, substitute $y=0$: from $-\\frac{3}{4}x+6=0$, $\\frac{3}{4}x=6$.",
+          "$x=6\\times\\frac{4}{3}=8$."
+        ],
+        "answer": "slope $-\\frac{3}{4}$, y-intercept $6$, meets the $x$-axis at $x=8$"
+      },
+      {
+        "prompt": "For a linear function, when $x$ increases from 2 to 6, $y$ decreases from 10 to 0. Find the slope of this linear function.",
+        "steps": [
+          "The change in $x$ is $6-2=4$, and the change in $y$ is $0-10=-10$.",
+          "slope = rate of change = $\\frac{-10}{4}=-\\frac{5}{2}$.",
+          "$y$ is decreasing, so the slope is negative."
+        ],
+        "answer": "$-\\frac{5}{2}$ ($-2.5$)"
+      },
+      {
+        "prompt": "A spring 12 cm long stretches 0.3 cm for every 1 g of weight hung on it. Let the length of the spring be $y$ cm when $x$ g is hung on it. Write the equation, and find the length when 20 g is hung on it.",
+        "steps": [
+          "The starting length, 12 cm, is the y-intercept, and the stretch per 1 g, 0.3 cm, is the slope, so $y=0.3x+12$.",
+          "Substitute $x=20$: $y=0.3\\times20+12=6+12=18$."
+        ],
+        "answer": "$y=0.3x+12$; 18 cm"
+      }
+    ],
+    "summary": [
+      "For a linear function $y=ax+b$ ($a\\neq0$), $a$ is called the slope and $b$ is called the y-intercept. The equation adds $x$ times \"the change per unit, $a$\" to \"the starting amount, $b$.\"",
+      "The slope $a$ is the rate of change: the change in $y$ when $x$ increases by 1. If $a>0$, the line slopes up to the right; if $a<0$, it slopes down to the right.",
+      "The y-intercept $b$ is $y$ when $x=0$, at the point $(0,\\,b)$ where the line meets the $y$-axis. Find the point on the $x$-axis by substituting $y=0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-function/two-points": {
+    "hook": {
+      "title": "How long is the spring with nothing on it? Writing the equation from 2 measurements",
+      "lead": [
+        "We hung weights on a spring and measured its length. With 20 g it was 14 cm, and with 50 g it was 20 cm. How can we find the length of the spring with nothing hung on it, or its length with 80 g hung on it?",
+        "If the relationship between the weight $x$ g and the spring's length $y$ cm is a linear function $y=ax+b$, then the 2 measurements, that is, the 2 points $(20,\\,14)$ and $(50,\\,20)$, determine the equation. On this page, we'll look at how to find the slope and y-intercept from 2 points, and how to find them with a system of equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Once 2 points are fixed, there is just 1 line",
+        "paragraphs": [
+          "If you plot 2 points on the coordinate plane, there is exactly 1 line through those 2 points. If the 2 points have different $x$-coordinates and different $y$-coordinates, that line is the graph of a linear function $y=ax+b$, so once you know $a$ and $b$, the equation is determined.",
+          "First, find the slope $a$. When $x$ increases by 30, from 20 to 50, $y$ increases by 6, from 14 to 20, so the slope is $\\frac{6}{30}=0.2$. This means the spring stretches 0.2 cm per 1 g."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the slope of the line through the 2 points $(1,\\,2)$ and $(4,\\,11)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "The change in $x$ is $4-1=3$, and the change in $y$ is $11-2=9$, so the slope is $\\frac{9}{3}=3$."
+        }
+      },
+      {
+        "heading": "Find the y-intercept by substituting 1 point",
+        "paragraphs": [
+          "Now that we know the slope, the equation is $y=0.2x+b$. This line passes through the point $(20,\\,14)$, so substituting $x=20,\\ y=14$ gives $14=0.2\\times20+b$, $14=4+b$, so $b=10$.",
+          "The equation is $y=0.2x+10$, and as in this figure, the length of the spring with nothing hung on it ($x=0$) is 10 cm. With 80 g, we can predict $0.2\\times80+10=26$ cm."
+        ],
+        "figures": [
+          {
+            "caption": "The line $y=0.2x+10$ through the 2 points $(20,\\,14)$ and $(50,\\,20)$. It meets the $y$-axis at the point $(0,\\,10)$, which shows the length with nothing hung on it, 10 cm.",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  90
+                ],
+                "y": [
+                  0,
+                  30
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0.2*x + 10",
+                  "label": "y = 0.2x + 10",
+                  "labelAt": 75
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 10,
+                  "label": "(0, 10)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 20,
+                  "y": 14,
+                  "label": "(20, 14)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 50,
+                  "y": 20,
+                  "label": "(50, 20)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the y-intercept of the line with slope 3 that passes through the point $(1,\\,2)$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "Substitute $x=1,\\ y=2$ into $y=3x+b$: $2=3+b$, so $b=-1$."
+        }
+      },
+      {
+        "heading": "Subtract in the same order, and check with the other point",
+        "paragraphs": [
+          "When you calculate the slope, subtract in the same point order in the numerator and the denominator. For the 2 points $(-4,\\,7)$ and $(2,\\,-2)$, the slope is $\\frac{-2-7}{2-(-4)}=\\frac{-9}{6}=-1.5$. Whichever point you subtract from, the signs of the numerator and denominator change together, so you get the same value.",
+          "Once you have the equation, check it by substituting the other point you didn't use. For the spring, $0.2\\times50+10=20$, so it does pass through $(50,\\,20)$. In this figure, move the 2 points and see how the slope and y-intercept change."
+        ],
+        "demo": {
+          "id": "linear-function/two-points:drag-points"
+        },
+        "quick": {
+          "q": "What is the equation of the line through the 2 points $(-4,\\,7)$ and $(2,\\,-2)$?",
+          "choices": [
+            "$y=1.5x+13$",
+            "$y=-1.5x+13$",
+            "$y=-1.5x+1$"
+          ],
+          "answer": "$y=-1.5x+1$",
+          "why": "The slope is $-1.5$. Substituting $(-4,\\,7)$ gives $7=-1.5\\times(-4)+b=6+b$, so $b=1$."
+        }
+      },
+      {
+        "heading": "Find a and b at once with a system of equations",
+        "paragraphs": [
+          "Substituting the coordinates of each of the 2 points into $y=ax+b$ gives a system of equations in $a$ and $b$. For the spring, it is $20a+b=14$ and $50a+b=20$.",
+          "Subtracting the first equation from the second eliminates $b$, giving $30a=6$, so $a=0.2$. Substituting this into the first equation gives $b=10$, and we get the same $y=0.2x+10$ as before."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you solve the system $-3a+b=5$, $a+b=1$, what is $a$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "Subtracting the first equation from the second gives $4a=-4$, so $a=-1$ (and then $b=2$)."
+        }
+      },
+      {
+        "heading": "When the slope is a fraction",
+        "paragraphs": [
+          "The slope of the line through the 2 points $(-4,\\,-1)$ and $(4,\\,5)$ is $\\frac{5-(-1)}{4-(-4)}=\\frac{6}{8}=\\frac{3}{4}$, which is a fraction. Simplify a fractional slope, then use it as it is.",
+          "Substituting $(4,\\,5)$ into $y=\\frac{3}{4}x+b$ gives $5=3+b$, so $b=2$, and the equation is $y=\\frac{3}{4}x+2$. If you choose a point whose $x$-coordinate is a multiple of the denominator 4 to substitute, the calculation stays in whole numbers. You can also check with the other point $(-4,\\,-1)$: $-3+2=-1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the slope of the line through the 2 points $(-3,\\,2)$ and $(3,\\,-2)$? (as a fraction)",
+          "choices": null,
+          "answer": "-2/3",
+          "why": "$\\frac{-2-2}{3-(-3)}=\\frac{-4}{6}=-\\frac{2}{3}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The slope of the line through 2 points",
+        "fold": null,
+        "paragraphs": [
+          "\"When $x$ increases by 30, $y$ increases by 6\" from above is precisely the rate of change. The slope of the line through the 2 points $(x_1,\\,y_1)$ and $(x_2,\\,y_2)$ is found with the following formula. The condition is $x_1\\neq x_2$."
+        ],
+        "formulas": [
+          "a=\\frac{y_2-y_1}{x_2-x_1}\\quad(x_1\\neq x_2)"
+        ],
+        "after": [
+          "When $x_1=x_2$, the 2 points lie on the line $x=x_1$, which is parallel to the $y$-axis, and it is not the graph of a linear function. When $y_1=y_2$, the slope is 0, giving the line $y=y_1$, which is parallel to the $x$-axis, and this is not the graph of a linear function ($a\\neq0$) either.",
+          "Common mistake: subtract the points in the same order in the numerator and the denominator. If you write the slope through $(1,\\,4)$ and $(3,\\,-4)$ as $\\frac{-4-4}{1-3}$, you get 4. The correct slope is $\\frac{-4-4}{3-1}=-4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the equation (slope and 1 point)",
+        "fold": null,
+        "paragraphs": [
+          "Here are the steps we used for the spring above. (1) Find the slope $a$ from the 2 points. (2) Substitute the coordinates of 1 point into $y=ax+b$ to find $b$. (3) Substitute the other point to check. When a problem says \"find the equation of the line through 2 points,\" what you are finding is also this equation of the line, $y=ax+b$."
+        ],
+        "formulas": [
+          "y_1=ax_1+b\\ \\Longrightarrow\\ b=y_1-ax_1"
+        ],
+        "after": [
+          "Common mistake: put negative coordinates in parentheses when you substitute them. For the line with slope $-1.5$ through $(-4,\\,7)$, $7=-1.5\\times(-4)+b=6+b$, so $b=1$. If you drop the sign and write $-1.5\\times4$, you get $7=-6+b$, and $b=13$.",
+          "Going further: the line with slope $a$ through the point $(x_1,\\,y_1)$ can also be written as $y-y_1=a(x-x_1)$. Expanding gives $y=ax-ax_1+y_1$, which is the same as $b=y_1-ax_1$. This is a form often used in high school Math II."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding it with a system of equations",
+        "fold": null,
+        "paragraphs": [
+          "In general, the system-of-equations method from above takes the following form. Taking the difference of the 2 equations eliminates $b$, giving $a(x_2-x_1)=y_2-y_1$, so you get the same $a$ as with the slope formula."
+        ],
+        "formulas": [
+          "\\begin{cases}ax_1+b=y_1\\\\ ax_2+b=y_2\\end{cases}"
+        ],
+        "after": [
+          "The slope-formula method and the system-of-equations method are the same calculation written in a different order. When the coordinates have many negative numbers or fractions, writing them out as a system of equations can make sign mistakes easier to notice.",
+          "In real-world problems, also think about the range where the equation you found can be used. The spring's equation can only be used when the weight is 0 or more and within the range where the spring doesn't break."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the equation of the line through the 2 points $(-3,\\,-4)$ and $(3,\\,8)$.",
+        "steps": [
+          "Slope: $\\frac{8-(-4)}{3-(-3)}=\\frac{12}{6}=2$.",
+          "Substitute $(3,\\,8)$ into $y=2x+b$: from $8=6+b$, $b=2$.",
+          "Check: substituting $(-3,\\,-4)$ gives $2\\times(-3)+2=-4$, which holds."
+        ],
+        "answer": "$y=2x+2$"
+      },
+      {
+        "prompt": "Use a system of equations to find the equation of the line through the 2 points $(2,\\,1)$ and $(6,\\,-5)$.",
+        "steps": [
+          "Substitute into $y=ax+b$: $2a+b=1$ and $6a+b=-5$.",
+          "Subtract the first equation from the second: $4a=-6$, so $a=-\\frac{3}{2}$.",
+          "From $2\\times\\left(-\\frac{3}{2}\\right)+b=1$, $-3+b=1$, so $b=4$."
+        ],
+        "answer": "$y=-\\frac{3}{2}x+4$"
+      },
+      {
+        "prompt": "Find the equation of the line through the 2 points $(-6,\\,1)$ and $(3,\\,7)$.",
+        "steps": [
+          "Slope: $\\frac{7-1}{3-(-6)}=\\frac{6}{9}=\\frac{2}{3}$.",
+          "Substitute $(3,\\,7)$: from $7=\\frac{2}{3}\\times3+b=2+b$, $b=5$.",
+          "Check: $\\frac{2}{3}\\times(-6)+5=-4+5=1$, so the line also passes through $(-6,\\,1)$."
+        ],
+        "answer": "$y=\\frac{2}{3}x+5$"
+      }
+    ],
+    "summary": [
+      "The line through 2 points with different $x$-coordinates and different $y$-coordinates is determined uniquely as the graph of a linear function $y=ax+b$.",
+      "Find the slope with $a=\\frac{y_2-y_1}{x_2-x_1}$ (subtracting in the same order), substitute 1 point to get $b$, and check with the other point.",
+      "Solving the system of equations you get by substituting the 2 points into $y=ax+b$ also gives the same $a$ and $b$. Put negative coordinates in parentheses when you substitute them."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-function/equations": {
+    "hook": {
+      "title": "Two pricing plans. From how many visits does the cheaper one switch?",
+      "lead": [
+        "A gym has two pricing plans. Plan A is 1000 yen a month plus 200 yen per visit, and plan B has no monthly fee and costs 400 yen per visit. How many times a month do you need to go for A to be cheaper?",
+        "If the number of visits in a month is $x$ and the cost is $y$ yen, then A is $y=200x+1000$ and B is $y=400x$. The costs are equal at the point where the 2 lines cross. On this page, we'll think about equations using graphs, and see how to read the solution of a system of equations as the point where 2 lines intersect."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The graph of a linear equation in two variables is a line",
+        "paragraphs": [
+          "There are as many pairs $x,\\ y$ that make $x+2y=8$ true as you like, such as $(0,\\,4)$, $(10,\\,-1)$, $(4,\\,2)$, and $(8,\\,0)$. If you plot points with these pairs as coordinates, they line up on 1 straight line.",
+          "A linear equation with 2 variables, like $x+2y=8$, is called a linear equation in two variables. The set of points whose coordinates are its solutions forms a line, and this is called the graph of the equation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $x+2y=8$, what is $y$ when $x=6$?",
+          "choices": null,
+          "answer": "1",
+          "why": "From $6+2y=8$, $2y=2$, so $y=1$. The point $(6,\\,1)$ is also on the same line."
+        }
+      },
+      {
+        "heading": "Solve for y, and you can read the slope and y-intercept",
+        "paragraphs": [
+          "Solve $x+2y=8$ for $y$. Move $x$ to the right side to get $2y=-x+8$, then divide both sides by 2 to get $y=-\\frac{1}{2}x+4$.",
+          "This is the equation of a linear function with slope $-\\frac{1}{2}$ and y-intercept 4, so the graph is a line through the point $(0,\\,4)$ that slopes down to the right. Be careful that the sign changes when you move a term to the other side, and that you divide both sides by the coefficient of $y$.",
+          "It is the same when the coefficient of $x$ is negative. For $-5x+y=-2$, moving $-5x$ to the right side changes its sign, giving $y=5x-2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you solve $4x+y=9$ for $y$?",
+          "choices": [
+            "$y=4x+9$",
+            "$y=-4x+9$",
+            "$y=-4x-9$"
+          ],
+          "answer": "$y=-4x+9$",
+          "why": "Moving $4x$ to the right side changes its sign, giving $y=-4x+9$. The 9 stays as it is."
+        }
+      },
+      {
+        "heading": "The solution of a system of equations is the intersection of 2 lines",
+        "paragraphs": [
+          "Solve the plan costs as a system of equations. From $200x+1000=400x$, $200x=1000$, so $x=5$ and $y=2000$. In this figure, the 2 lines cross at the point $(5,\\,2000)$.",
+          "The solution of a system of equations is the $(x,\\,y)$ that makes both equations true, so it is the point that is on both lines, that is, the coordinates of the intersection. If you go more than 5 times, the line for A is lower, so A is cheaper."
+        ],
+        "figures": [
+          {
+            "caption": "Graphs of plan A ($y=200x+1000$) and plan B ($y=400x$). The 2 lines cross at the point $(5,\\,2000)$, and for $x>5$, the line for A is lower.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  9
+                ],
+                "y": [
+                  0,
+                  3800
+                ]
+              },
+              "curves": [
+                {
+                  "y": "200*x + 1000",
+                  "label": "Plan A",
+                  "labelAt": 8
+                },
+                {
+                  "y": "400*x",
+                  "label": "Plan B",
+                  "labelAt": 7.5
+                }
+              ],
+              "points": [
+                {
+                  "x": 5,
+                  "y": 2000,
+                  "label": "(5, 2000)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the coordinates of the intersection of the 2 lines $y=x+1$ and $y=-x+9$?",
+          "choices": [
+            "$(4,\\,5)$",
+            "$(5,\\,4)$",
+            "$(5,\\,6)$"
+          ],
+          "answer": "$(4,\\,5)$",
+          "why": "From $x+1=-x+9$, $2x=8$, so $x=4$. $y=4+1=5$, so the intersection is $(4,\\,5)$."
+        }
+      },
+      {
+        "heading": "The lines x = k and y = k",
+        "paragraphs": [
+          "An equation with no $x$, like $3y=6$, is the same as $y=2$. Whatever the value of $x$, $y$ is 2, so the graph passes through the point $(0,\\,2)$ and is a line parallel to the $x$-axis.",
+          "In the same way, the graph of $x=-3$ passes through the point $(-3,\\,0)$ and is a line parallel to the $y$-axis. You can find the intersection of $x=-3$ and another line by substituting $x=-3$ into the other equation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the coordinates of the intersection of the line $x=-3$ and the line $y=2x+7$?",
+          "choices": [
+            "$(1,\\,-3)$",
+            "$(-3,\\,13)$",
+            "$(-3,\\,1)$"
+          ],
+          "answer": "$(-3,\\,1)$",
+          "why": "Substituting $x=-3$ gives $y=2\\times(-3)+7=1$, so the intersection is $(-3,\\,1)$."
+        }
+      },
+      {
+        "heading": "2 parallel lines don't intersect",
+        "paragraphs": [
+          "$y=2x+1$ and $y=2x-4$ have the same slope but different y-intercepts, so they are parallel and don't intersect. As a system of equations, $2x+1=2x-4$ gives $1=-4$, and there is no $x$ that makes it true, so there is no solution.",
+          "On the other hand, $y=2x+1$ and $2y=4x+2$ represent the same line, so every point on the line is a solution, and there are infinitely many solutions. In the interactive figure, move the 2 lines and check all 3 cases: intersecting, parallel, and overlapping."
+        ],
+        "demo": {
+          "id": "linear-function/equations:two-lines"
+        },
+        "quick": {
+          "q": "What is the solution of the system $y=-x+2$, $y=-x+6$?",
+          "choices": [
+            "There is exactly 1 solution",
+            "There is no solution",
+            "There are infinitely many solutions"
+          ],
+          "answer": "There is no solution",
+          "why": "They have the same slope, $-1$, but different y-intercepts, so the 2 lines are parallel and don't intersect. So there is no solution."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Linear equations in two variables and their graphs",
+        "fold": null,
+        "paragraphs": [
+          "The graph of $x+2y=8$ above can be summarized precisely as follows. Let $a,\\ b,\\ c$ be constants, with at least one of $a$ and $b$ not 0."
+        ],
+        "formulas": [
+          "ax+by=c\\ \\ (b\\neq0)\\ \\Longleftrightarrow\\ y=-\\frac{a}{b}x+\\frac{c}{b}"
+        ],
+        "after": [
+          "When $b\\neq0$, the graph is the line with slope $-\\frac{a}{b}$ and y-intercept $\\frac{c}{b}$. When $b=0$ ($a\\neq0$), it is $x=\\frac{c}{a}$, a line parallel to the $y$-axis, and when $a=0$ ($b\\neq0$), it is $y=\\frac{c}{b}$, a line parallel to the $x$-axis.",
+          "To draw the graph of $ax+by=c$, it is easy to connect the 2 points you get by substituting $x=0$ and $y=0$. For $x+2y=8$, it is the line through $(0,\\,4)$ and $(8,\\,0)$.",
+          "Common mistake: solving $2x-3y=6$ for $y$ gives $-3y=-2x+6$, and dividing both sides by $-3$ gives $y=\\frac{2}{3}x-2$. When you divide by a negative number, the signs of all the terms on the right side change."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Solutions of a system of equations and intersections",
+        "fold": null,
+        "paragraphs": [
+          "As with the pricing plans above, the coordinates of the intersection of 2 lines are the solution of the system made by pairing the 2 equations. Find the solution by the substitution method or the elimination method."
+        ],
+        "formulas": [
+          "\\begin{cases}a_1x+b_1y=c_1\\\\ a_2x+b_2y=c_2\\end{cases}\\ \\text{solution}\\ (x,\\,y)\\ \\Longleftrightarrow\\ \\text{intersection of the 2 lines}"
+        ],
+        "after": [
+          "If both are in the form $y=\\cdots$, set the right sides equal to each other to find $x$, then substitute into either equation to find $y$. Write the answer in the order $(x,\\,y)$, and check it by substituting into both equations.",
+          "The coordinates of the intersection can be fractions. For $y=x$ and $y=-2x+5$, $x=-2x+5$ gives $3x=5$, so $x=\\frac{5}{3}$, and the intersection is $\\left(\\frac{5}{3},\\,\\frac{5}{3}\\right)$. Just reading the graph won't give you the exact value, so find the intersection by calculation.",
+          "Common mistake: don't reverse the order of $x$ and $y$. The solution of $y=x-2$ and $y=-2x+10$ is $x=4,\\ y=2$, so the intersection is $(4,\\,2)$. $(2,\\,4)$ does not satisfy $y=x-2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of solutions and the position of 2 lines",
+        "fold": null,
+        "paragraphs": [
+          "The parallel and overlapping lines above can be sorted out by slope and y-intercept as follows. Let the 2 lines be $y=m_1x+n_1$ and $y=m_2x+n_2$."
+        ],
+        "formulas": [
+          "m_1\\neq m_2\\ \\Longrightarrow\\ \\text{intersect at 1 point (exactly 1 solution)}",
+          "m_1=m_2,\\ n_1\\neq n_2\\ \\Longrightarrow\\ \\text{parallel, no intersection (no solution)}",
+          "m_1=m_2,\\ n_1=n_2\\ \\Longrightarrow\\ \\text{the same line (infinitely many solutions)}"
+        ],
+        "after": [
+          "Lines of the form $x=k$ (parallel to the $y$-axis) can't be written with a slope, so think about them separately. $x=k$ and $y=mx+n$ always intersect at the 1 point $(k,\\,mk+n)$, and $x=k$ and $x=l$ ($k\\neq l$) are parallel and don't intersect."
+        ],
+        "back": true
+      },
+      {
+        "heading": "In word problems, read what the intersection means",
+        "fold": null,
+        "paragraphs": [
+          "As with the pricing plans above, when the relationship between 2 quantities is written as linear functions, the intersection shows \"where the 2 quantities are equal.\" By seeing which line is higher on each side of the intersection, you can also tell which is larger."
+        ],
+        "after": [
+          "In the plan example, for $x<5$ the line for B is lower, so B is cheaper; at $x=5$ both are 2000 yen; and for $x>5$, A is cheaper. For example, for 8 visits, A is $200\\times8+1000=2600$ yen and B is $400\\times8=3200$ yen.",
+          "However, $x$ is the number of visits, so we only consider whole numbers 0 or greater. The lines on the graph connect those points to make them easier to see. When the $x$-coordinate of the intersection is not a whole number, compare the whole numbers just before and after it to answer."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the coordinates of the intersection of the 2 lines $y=3x-8$ and $y=-x+4$.",
+        "steps": [
+          "Set the right sides equal: $3x-8=-x+4$.",
+          "From $4x=12$, $x=3$.",
+          "$y=-3+4=1$. Check: $3\\times3-8=1$, so the other equation also holds."
+        ],
+        "answer": "$(3,\\,1)$"
+      },
+      {
+        "prompt": "Solve the system $2x+3y=18$, $x-3y=0$, and explain it as the intersection of 2 lines.",
+        "steps": [
+          "Adding the 2 equations eliminates the $y$ terms, giving $3x=18$, so $x=6$.",
+          "Substitute into $x-3y=0$: $3y=6$, so $y=2$.",
+          "Solved for $y$, the 2 lines are $y=-\\frac{2}{3}x+6$ and $y=\\frac{1}{3}x$, and they intersect at the point $(6,\\,2)$."
+        ],
+        "answer": "$x=6,\\ y=2$ (intersection $(6,\\,2)$)"
+      },
+      {
+        "prompt": "Find the coordinates of the intersection of the line $x=4$ and the line $2x+y=3$.",
+        "steps": [
+          "Substitute $x=4$ into $2x+y=3$: $8+y=3$.",
+          "$y=-5$."
+        ],
+        "answer": "$(4,\\,-5)$"
+      }
+    ],
+    "summary": [
+      "The graph of a linear equation in two variables $ax+by=c$ is a line, and if $b\\neq0$, solving for $y$ lets you read the slope and y-intercept. $y=k$ and $x=k$ are lines parallel to the axes.",
+      "The solution of a system of equations is the coordinates of the intersection of the 2 graphs. Write the answer in the order $(x,\\,y)$, and check it with both equations.",
+      "If the slopes are different, there is 1 intersection; if the slopes are the same and the y-intercepts are different, the lines are parallel and there is no solution; and if they are the same line, there are infinitely many solutions."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,423 @@
+{
+  "multiplication/times-table": {
+    "hook": {
+      "title": "The times tables have 81 facts. But how many do you really need to memorize?",
+      "lead": [
+        "The times tables, from the 1s table to the 9s table, have $9 \\times 9 = 81$ facts in all. That is a big mountain for a child, but once you understand how multiplication works, the number of facts you have to memorize drops sharply.",
+        "This page starts from what multiplication means (amount in one group × number of groups), then looks at how each table is built and at the rule \"switching the order gives the same answer.\" At the end, we count how far the 81 facts can actually be cut down."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiplication is \"amount in one group × number of groups\"",
+        "paragraphs": [
+          "If there are 4 plates with 3 strawberries on each, the total is written $3 \\times 4$ and read \"3 times 4.\" The first number, 3, is the amount in one group (the multiplicand), and the second number, 4, is the number of groups (the multiplier).",
+          "You can find the answer with repeated addition of the same number: $3 \\times 4 = 3 + 3 + 3 + 3 = 12$. Multiplication is a short way of writing this repeated addition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 6 bags with 4 candies in each. Which number sentence is written in the order \"amount in one group × number of groups\"?",
+          "choices": [
+            "$4 \\times 6$",
+            "$6 \\times 4$"
+          ],
+          "answer": "$4 \\times 6$",
+          "why": "The amount in one group is 4 and the number of groups is 6, so it is $4 \\times 6$. Writing $6 \\times 4$ would describe \"4 bags with 6 in each\" (the total is the same either way)."
+        }
+      },
+      {
+        "heading": "When the multiplier goes up by 1, the answer goes up by the multiplicand",
+        "paragraphs": [
+          "If you say the 6s table in order, the answers go 6, 12, 18, 24, 30, …, growing by 6 each time. That is because one more plate adds one plate's worth (6) of strawberries. If you know $6 \\times 5 = 30$, you can get $6 \\times 6$ by adding 6 to 30: 36. In the figure in the next step, you can also see that raising the multiplier by 1 adds one row of ●.",
+          "Each times table is a list that \"grows by the same amount each time.\" Even if you forget an answer partway, you can recover it quickly by adding the multiplicand to the answer before it. For the larger tables, it is faster to count from 5 groups, which is easy to remember. For $9 \\times 7$, add 9 twice to $9 \\times 5 = 45$: $45 + 9 + 9 = 63$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$4 \\times 7 = 28$. What is $4 \\times 8$?",
+          "choices": null,
+          "answer": "32",
+          "why": "The multiplier went up by 1, so the answer goes up by the multiplicand, 4: $28 + 4 = 32$."
+        }
+      },
+      {
+        "heading": "Switching the order gives the same answer",
+        "paragraphs": [
+          "If you arrange ● in 5 rows of 3, that is $3 \\times 5$, or 15. Looking at the same arrangement from the side, it is 3 columns of 5, which you can also see as $5 \\times 3$. The count doesn't change, so $3 \\times 5 = 5 \\times 3$. Try rotating the arrangement in this figure to check.",
+          "With this rule, you can recall facts from the larger tables using the smaller tables. If you forget $7 \\times 2$, remembering $2 \\times 7 = 14$ from the 2s table gives the same answer."
+        ],
+        "demo": {
+          "id": "multiplication/times-table:array"
+        },
+        "quick": {
+          "q": "Which times-table fact has the same answer as $9 \\times 3$?",
+          "choices": [
+            "$9 \\times 2$",
+            "$3 \\times 9$",
+            "$3 \\times 3$"
+          ],
+          "answer": "$3 \\times 9$",
+          "why": "Switching the order gives the same answer, so $3 \\times 9 = 27$ has the same answer as $9 \\times 3$."
+        }
+      },
+      {
+        "heading": "From 81 facts down to 36 to memorize",
+        "paragraphs": [
+          "The 1s table (such as $1 \\times 4 = 4$) and the facts with a multiplier of 1 (such as $4 \\times 1 = 4$) just give back the original number, so there is nothing to memorize. Removing these leaves the $8 \\times 8 = 64$ facts that use only 2 through 9.",
+          "Those 64 facts are 28 switched pairs like $2 \\times 9$ and $9 \\times 2$ (56 facts) plus 8 facts with the same number twice, like $4 \\times 4$. For each switched pair you only need to memorize one, so the count drops to $28 + 8 = 36$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From the 1s table to the 9s table, how many times-table facts multiply a number by itself, like $4 \\times 4$?",
+          "choices": null,
+          "answer": "9",
+          "why": "There are 9, from $1 \\times 1$ to $9 \\times 9$. If you only count facts using 2 through 9, removing $1 \\times 1$ leaves 8."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "What multiplication means",
+        "fold": null,
+        "paragraphs": [
+          "Stated precisely, \"amount in one group × number of groups\" from before means that multiplication is the calculation that finds the total of several equal groups. The answer to a multiplication is the same as adding the multiplicand as many times as the multiplier says."
+        ],
+        "formulas": [
+          "\\text{amount in one group} \\times \\text{number of groups} = \\text{total}",
+          "3 \\times 4 = 3 + 3 + 3 + 3 = 12"
+        ],
+        "after": [
+          "Multiplying by 1 leaves one group as it is ($7 \\times 1 = 7$). The 1s table asks how many groups of 1 there are, so the multiplier itself is the answer ($1 \\times 7 = 7$).",
+          "Common mistake: missing the multiplication sign and adding instead. Don't turn $7 \\times 4$ into $7 + 4 = 11$; add 7 four times to get 28. If you reread it as \"4 groups of 7,\" you can tell that 11 is far too small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules of the times tables",
+        "fold": null,
+        "paragraphs": [
+          "The two ways of seeing from before can be written as rules of the times tables, as follows. In the first equation, □ and ○ stand for numbers from 1 to 9."
+        ],
+        "formulas": [
+          "\\square \\times \\bigcirc = \\bigcirc \\times \\square",
+          "6 \\times 6 = 6 \\times 5 + 6 = 30 + 6 = 36"
+        ],
+        "after": [
+          "The first is the rule that switching the multiplicand and the multiplier gives the same answer. The second equation is an example of the rule that when the multiplier goes up by 1, the answer goes up by the multiplicand.",
+          "Common mistake: when the multiplier goes up by 1, increasing the answer by only 1. After $6 \\times 5 = 30$, the next fact $6 \\times 6$ is not 31; it goes up by 6 to 36."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "There are 7 bags with 5 candies in each. How many candies are there in all?",
+        "steps": [
+          "The amount in one group is 5 and the number of groups is 7, so the number sentence is $5 \\times 7$.",
+          "From the 5s table, $5 \\times 7 = 35$. As addition, adding 5 seven times gives 35."
+        ],
+        "answer": "35 candies"
+      },
+      {
+        "prompt": "Find $9 \\times 4$ starting from $9 \\times 3 = 27$.",
+        "steps": [
+          "The multiplier goes up by 1, from 3 to 4, so the answer goes up by the multiplicand, 9.",
+          "$27 + 9 = 36$."
+        ],
+        "answer": "36"
+      },
+      {
+        "prompt": "People lined up in 3 rows of 7. How many people are there in all? Find it without using the 7s table.",
+        "steps": [
+          "The amount in one group is 7 people and the number of groups is 3 rows, so the number sentence is $7 \\times 3$.",
+          "Switching the order gives the same answer, so use $3 \\times 7 = 21$ from the 3s table."
+        ],
+        "answer": "21 people"
+      }
+    ],
+    "summary": [
+      "Multiplication is \"amount in one group × number of groups,\" a short way of writing repeated addition of the same number.",
+      "In each times table, the answer grows by the multiplicand every time the multiplier goes up by 1. Switching the multiplicand and the multiplier gives the same answer.",
+      "The 1s table and the facts that multiply by 1 just give back the number, and for each switched pair you only need one, so the facts to memorize drop from 81 to 36."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "multiplication/by-one-digit": {
+    "hook": {
+      "title": "3 pencils at 68 yen each: how much, in your head?",
+      "lead": [
+        "Adding 68 yen three times is a chore, but if you split it up, \"3 lots of 60 yen is 180 yen, 3 lots of 8 yen is 24 yen, 204 yen altogether,\" you can do it in your head.",
+        "Column multiplication of a two- or three-digit number by a one-digit number records this \"split by place, then put back together\" calculation in a fixed written form. This page looks, in order, at multiplying multiples of ten, splitting by place, column multiplication with carrying, and three-digit numbers with a 0 in the middle."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiples of ten × one digit: think in groups of ten",
+        "paragraphs": [
+          "$30 \\times 4$ is 4 lots of 3 groups of ten, so it is $3 \\times 4 = 12$ groups of ten. 12 tens is 120, so $30 \\times 4 = 120$.",
+          "Multiples of a hundred work the same way: $200 \\times 3$ is $2 \\times 3 = 6$ groups of a hundred, or 600. You can see that you just attach to the right of the times-table answer as many 0s as the multiplicand has."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $60 \\times 7$?",
+          "choices": null,
+          "answer": "420",
+          "why": "There are $6 \\times 7 = 42$ groups of ten, so it is 420."
+        }
+      },
+      {
+        "heading": "Split by place, then put back together",
+        "paragraphs": [
+          "For $23 \\times 4$, split 23 into 20 and 3, then combine $20 \\times 4 = 80$ and $3 \\times 4 = 12$ to get 92. That is because 4 lots of 23 is 4 lots of 20 together with 4 lots of 3.",
+          "The opening $68 \\times 3$ is also $60 \\times 3 = 180$ and $8 \\times 3 = 24$ combined: 204. It splits into a multiple of ten × one digit and a times-table fact, so no hard calculation comes up."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $37 \\times 2 = 30 \\times 2 + 7 \\times 2 = 60 + \\square$, what number goes in □?",
+          "choices": null,
+          "answer": "14",
+          "why": "$7 \\times 2 = 14$. The answer is $60 + 14 = 74$."
+        }
+      },
+      {
+        "heading": "In the column method, multiply from the ones place and add the carry to the next place",
+        "paragraphs": [
+          "In the column method, you multiply in order starting from the ones place. For $57 \\times 6$, first $7 \\times 6 = 42$: write 2 in the ones place and carry 4 to the tens place. Next, add the carried 4 to $5 \\times 6 = 30$ to get 34, so the answer is 342.",
+          "The carried 4 means \"4 groups of ten,\" so it is added to the answer in the tens place. The key is the order: multiply first, then add the carry."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $39 \\times 4$?",
+          "choices": null,
+          "answer": "156",
+          "why": "$9 \\times 4 = 36$: write 6 and carry 3. Then add 3 to $3 \\times 4 = 12$ to get 15. The answer is 156."
+        }
+      },
+      {
+        "heading": "Three digits × one digit, and a 0 in the middle",
+        "paragraphs": [
+          "With a three-digit number, you repeat the same steps for the ones, tens, and hundreds places in order. For $243 \\times 6$: $3 \\times 6 = 18$, write 8 and carry 1; $4 \\times 6 = 24$, add 1 to get 25, write 5 and carry 2; $2 \\times 6 = 12$, add 2 to get 14. The answer is 1,458. For $407 \\times 6$, which has a 0 in the middle: $7 \\times 6 = 42$, write 2 and carry 4; the tens place is $0 \\times 6 = 0$ plus 4, which is 4; the hundreds place is $4 \\times 6 = 24$. The answer is 2,442.",
+          "Don't skip the place that holds 0; calculate it too. Even though $0 \\times 6 = 0$, if there is a carry from the previous place, that carry becomes the digit in that place."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $305 \\times 3$?",
+          "choices": [
+            "95",
+            "915",
+            "9,015"
+          ],
+          "answer": "915",
+          "why": "$5 \\times 3 = 15$: write 5 and carry 1. The tens place is $0 \\times 3 + 1 = 1$, and the hundreds place is $3 \\times 3 = 9$, so the answer is 915. Skipping the 0 place gives 95, and writing 15 as is without carrying gives an answer like 9,015."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rule for splitting the multiplicand by place",
+        "fold": null,
+        "paragraphs": [
+          "Stated precisely, \"split by place, then put back together\" from before is this rule: if you split the multiplicand into parts, multiply each part, and add those answers, you get the same answer as the original multiplication."
+        ],
+        "formulas": [
+          "68 \\times 3 = 60 \\times 3 + 8 \\times 3 = 180 + 24 = 204",
+          "407 \\times 6 = 400 \\times 6 + 7 \\times 6 = 2400 + 42 = 2442"
+        ],
+        "after": [
+          "To multiply multiples of ten or a hundred, count how many groups of 10 or 100 there are ($30 \\times 4$ is 12 tens, or 120).",
+          "Common mistake: if you forget to add the carry, the tens place of $57 \\times 6$ stays at $5 \\times 6 = 30$ and you answer 302. Write the carried number small above the next place."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps of the column method",
+        "fold": null,
+        "paragraphs": [
+          "In the column method, write the multiplier under the multiplicand, lined up with the ones place. Multiply in order from the ones place; if the answer in a place is 10 or more, write its ones digit and carry the rest to the next place. In the next place, add the carry to the product."
+        ],
+        "formulas": [
+          "\\begin{array}{r} 57 \\\\ \\times\\ 6 \\\\ \\hline 342 \\end{array}"
+        ],
+        "after": [
+          "Common mistake: when a place in the middle is 0, it is easy to skip that place or forget to add the carry. The tens place of $407 \\times 6$ is $0 \\times 6 + 4 = 4$; forgetting to add the 4 gives 2,402.",
+          "You can estimate the answer by treating the multiplicand as a multiple of ten or a hundred. $407 \\times 6$ should be close to $400 \\times 6 = 2400$, so you can tell that 2,442 is not far off."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You buy 7 apples at 86 yen each. How many yen do they cost?",
+        "steps": [
+          "The number sentence is $86 \\times 7$.",
+          "Ones place: $6 \\times 7 = 42$. Write 2 and carry 4.",
+          "Tens place: $8 \\times 7 = 56$, plus 4, is 60."
+        ],
+        "answer": "602 yen"
+      },
+      {
+        "prompt": "Compute $509 \\times 8$ using the column method.",
+        "steps": [
+          "Ones place: $9 \\times 8 = 72$. Write 2 and carry 7.",
+          "Tens place: $0 \\times 8 = 0$, plus 7, is 7.",
+          "Hundreds place: $5 \\times 8 = 40$."
+        ],
+        "answer": "4,072"
+      },
+      {
+        "prompt": "Compute $365 \\times 3$ using the column method.",
+        "steps": [
+          "Ones place: $5 \\times 3 = 15$. Write 5 and carry 1.",
+          "Tens place: $6 \\times 3 = 18$, plus 1, is 19. Write 9 and carry 1.",
+          "Hundreds place: $3 \\times 3 = 9$, plus 1, is 10."
+        ],
+        "answer": "1,095"
+      }
+    ],
+    "summary": [
+      "For a multiple of ten or a hundred × one digit, think about how many groups of 10 or 100 there are.",
+      "For two or three digits × one digit, split the multiplicand by place, multiply each part, and combine them afterward. The column method records this in order from the ones place.",
+      "Add a carried number to the product in the next place. Even when a place in the middle is 0, don't skip it; add the carry."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "multiplication/by-two-digit": {
+    "hook": {
+      "title": "When multiplying by a two-digit number, why is the second row shifted one place to the left?",
+      "lead": [
+        "In the column method for $24 \\times 36$, you write 144 in the first row and 72 in the second row, shifted one place to the left, then add them to get 864. Many people remember the steps but get stuck when asked, \"Why do you shift it?\"",
+        "The answer is that the 72 in the second row is really 720. This page starts with multiplying by 10 and by multiples of ten, then uses the idea of splitting the multiplier into its tens and ones to show what the two rows of the column method mean."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiplying by 10 moves every digit up one place",
+        "paragraphs": [
+          "Multiplying 23 by 10 gives 23 groups of ten, or 230. When you multiply any number by 10, each digit moves up one place, and a 0 appears in the ones place.",
+          "To multiply by a multiple of ten, think \"multiply by the digit, then multiply by 10.\" $14 \\times 30$ is $14 \\times 3 = 42$ multiplied by 10: 420."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $16 \\times 40$?",
+          "choices": null,
+          "answer": "640",
+          "why": "Multiply $16 \\times 4 = 64$ by 10 to get 640."
+        }
+      },
+      {
+        "heading": "Split the multiplier into tens and ones",
+        "paragraphs": [
+          "$24 \\times 36$ is 36 lots of 24. Splitting 36 lots into 30 lots and 6 lots gives $24 \\times 30 = 720$ and $24 \\times 6 = 144$, which add up to 864. Try changing the numbers of rows and columns of the rectangle in this figure (the lines mark every 10 squares).",
+          "If you split a grid with 36 rows and 24 columns into two parts at the line between row 30 and row 6, the squares in the two parts add up to the whole. Whatever the two-digit multiplier, splitting it into a tens part and a ones part means you only need multiplying by one digit and multiplying by 10."
+        ],
+        "demo": {
+          "id": "multiplication/by-two-digit:area"
+        },
+        "quick": {
+          "q": "In $31 \\times 25 = 31 \\times 20 + 31 \\times 5 = 620 + \\square$, what number goes in □?",
+          "choices": null,
+          "answer": "155",
+          "why": "$31 \\times 5 = 155$. The answer is $620 + 155 = 775$."
+        }
+      },
+      {
+        "heading": "The second row of the column method is the tens digit's product",
+        "paragraphs": [
+          "In the column method for $24 \\times 36$, write $24 \\times 6 = 144$ in the first row and $24 \\times 3 = 72$ in the second row. But this 3 really means 30, so the second row is actually $24 \\times 30 = 720$.",
+          "Instead of writing the 0 in the ones place of 720, you leave it out and write 72 shifted one place to the left. Finally, line up the places and add: $144 + 720 = 864$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the column method for $24 \\times 36$, what number does the \"72\" in the second row stand for?",
+          "choices": [
+            "72",
+            "720",
+            "7,200"
+          ],
+          "answer": "720",
+          "why": "The 3 in the tens place of the multiplier means 30, so it is $24 \\times 30 = 720$. The 0 is left out, and the number is written shifted one place to the left."
+        }
+      },
+      {
+        "heading": "Three digits × two digits works the same way",
+        "paragraphs": [
+          "For $312 \\times 23$, the first row is $312 \\times 3 = 936$ and the second row is $312 \\times 20 = 6240$ (in the column method, write 624 shifted one place to the left); together they make 7,176. Even when the multiplicand has three digits, the number of rows is two, the same as the number of digits in the multiplier.",
+          "When the multiplier's ones digit is 0 (as in $34 \\times 20$), the first row is 0, so $34 \\times 2 = 68$ multiplied by 10, which is 680, is the answer as it is."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $105 \\times 32$?",
+          "choices": null,
+          "answer": "3360",
+          "why": "The first row is $105 \\times 2 = 210$ and the second row is $105 \\times 30 = 3150$, so $210 + 3150 = 3360$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The rule for splitting the multiplier by place",
+        "fold": null,
+        "paragraphs": [
+          "Stated precisely, splitting the rectangle as we did is this rule: if you split the multiplier into its tens part and its ones part, multiply by each, and add those answers, you get the same answer as the original multiplication. To multiply by the tens part, multiply by the tens digit and then multiply by 10."
+        ],
+        "formulas": [
+          "24 \\times 36 = 24 \\times 30 + 24 \\times 6 = 720 + 144 = 864",
+          "24 \\times 30 = 24 \\times 3 \\times 10 = 720"
+        ],
+        "after": [
+          "Common mistake: if you add the second row without shifting it left, you get $144 + 72 = 216$, which is far too small. The second row is the product with the tens digit, so it is 10 times as large.",
+          "You can estimate the answer by treating both numbers as multiples of ten. $24 \\times 36$ is about $20 \\times 40 = 800$, so 864 fits the estimate, and 216 is clearly too small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps of the column method",
+        "fold": null,
+        "paragraphs": [
+          "In the column method, write the multiplier under the multiplicand with the places lined up. In the first row, write the product with the multiplier's ones digit; in the second row, write the product with its tens digit, with its right end shifted one place to the left. Finally, add the two rows with the places lined up."
+        ],
+        "formulas": [
+          "\\begin{array}{r} 24 \\\\ \\times\\,36 \\\\ \\hline 144 \\\\ 72\\phantom{0} \\\\ \\hline 864 \\end{array}"
+        ],
+        "after": [
+          "In this column calculation, the right end of the 72 in the second row sits in the tens place, so it stands for 720, and the sum is $144 + 720 = 864$.",
+          "Carries within each row are handled the same way as in multiplication by a one-digit number. Carries can also come up when you add the two rows, so stay careful until the final addition.",
+          "Common mistake: using the carry notes from the first row while working out the second row. If you erase the carry notes after finishing the first row and then move on to the second row, they won't get mixed up."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Compute $57 \\times 38$ using the column method.",
+        "steps": [
+          "First row: $57 \\times 8 = 456$.",
+          "Second row: write $57 \\times 3 = 171$ shifted one place to the left ($57 \\times 30 = 1710$).",
+          "$456 + 1710 = 2166$."
+        ],
+        "answer": "2,166"
+      },
+      {
+        "prompt": "You buy 25 rolls of bread at 148 yen each. How many yen do they cost?",
+        "steps": [
+          "The number sentence is $148 \\times 25$.",
+          "First row: $148 \\times 5 = 740$. Second row: write $148 \\times 2 = 296$ shifted one place to the left (2,960).",
+          "$740 + 2960 = 3700$."
+        ],
+        "answer": "3,700 yen"
+      },
+      {
+        "prompt": "Compute $206 \\times 47$ using the column method.",
+        "steps": [
+          "First row: $206 \\times 7 = 1442$ (the tens place is $0 \\times 7 + 4 = 4$).",
+          "Second row: write $206 \\times 4 = 824$ shifted one place to the left (8,240).",
+          "$1442 + 8240 = 9682$."
+        ],
+        "answer": "9,682"
+      }
+    ],
+    "summary": [
+      "Multiplying by 10 moves every digit up one place. To multiply by a multiple of ten, \"multiply by the digit, then multiply by 10.\"",
+      "To multiply by a two-digit number, split the multiplier into tens and ones, multiply by each, and add afterward. The second row of the column method is the product with the tens digit, written with the 0 left out and shifted one place to the left.",
+      "Even when the multiplicand has three digits, the number of rows equals the number of digits in the multiplier. Watch the carries within each row and in the final addition."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

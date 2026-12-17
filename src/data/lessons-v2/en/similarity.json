@@ -1,0 +1,426 @@
+{
+  "similarity/similarity": {
+    "hook": {
+      "title": "Why can you find a tree's height just by measuring shadows?",
+      "lead": [
+        "On a sunny day, you stand a 1 m stick straight up, and its shadow is 1.5 m long. At the same time, the shadow of a nearby tree measures 9 m. Without climbing the tree, you can tell that it is 6 m tall.",
+        "That works because the right triangle made by the stick and its shadow and the right triangle made by the tree and its shadow have the same shape and differ only in size: they are \"similar\" triangles. In this lesson, we look in turn at what similarity means, the conditions for telling that triangles are similar, and how ratios of lengths, areas, and volumes are related."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Same shape means the same side ratios",
+        "paragraphs": [
+          "When one figure can be enlarged or reduced without changing its shape so that it fits exactly on another figure, we say the two figures are similar. It is just like enlarging or reducing on a copy machine: every length changes by the same factor, and the angles do not change.",
+          "For example, if $\\triangle ABC$ with $AB=4$, $BC=6$, $CA=5$ is enlarged by a factor of 1.5 to get $\\triangle DEF$, then $DE=6$, $EF=9$, $FD=7.5$. The ratios of corresponding sides are all $2:3$, and corresponding angles are equal. We write this with the symbol $\\backsim$ as $\\triangle ABC\\backsim\\triangle DEF$, listing corresponding vertices in the same order."
+        ],
+        "figures": [
+          {
+            "caption": "A figure of $\\triangle ABC\\backsim\\triangle DEF$. $AB=4$ corresponds to $DE=6$, and $EF$ (the $x$ in the figure), which corresponds to $BC=6$, is 1.5 times as long: $9$.",
+            "shape": "similar-side",
+            "numbers": "4, 6, 6"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the same $\\triangle ABC$ ($AB=4$, $BC=6$, $CA=5$) is reduced by a factor of $\\frac{1}{2}$, how long is the side that corresponds to $CA$?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "Every side is multiplied by $\\frac{1}{2}$, so it is $5\\times\\frac{1}{2}=2.5$."
+        }
+      },
+      {
+        "heading": "Find an unknown side with a proportion",
+        "paragraphs": [
+          "For similar figures, the ratio of the lengths of corresponding sides is called the similarity ratio. Once you know the similarity ratio, you can find a side of one figure from the corresponding side of the other.",
+          "For the tree at the start, stick height : tree height = stick's shadow : tree's shadow. If the tree is $x$ m tall, then $1:x=1.5:9$. In a proportion $a:b=c:d$, the product of the extremes equals the product of the means ($ad=bc$), so $1.5x=9$ and $x=6$.",
+          "When you set up the equation, keep the sides of the ratios consistent, for example the smaller figure on the left and the larger figure on the right. If they get switched, a side that should be large comes out small."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\triangle ABC\\backsim\\triangle DEF$, $AB=3$, $DE=7$, and $BC=6$. How long is $EF$?",
+          "choices": null,
+          "answer": "14",
+          "why": "From $3:7=6:EF$, $3\\times EF=7\\times6=42$, so $EF=14$."
+        }
+      },
+      {
+        "heading": "Triangle similarity is settled by any one of three conditions",
+        "paragraphs": [
+          "To tell whether two triangles are similar, you do not have to check every side and angle. It is enough for any one of these to hold: (1) all three pairs of sides are in the same ratio, (2) two pairs of sides are in the same ratio and the included angles are equal, (3) two pairs of angles are equal.",
+          "In (3), two pairs of angles are enough because the angles of a triangle add up to $180^\\circ$, so the remaining pair is automatically equal too. These look like the congruence conditions, but for similarity we use \"the ratios of sides are equal\" in place of \"the sides are equal.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is $\\triangle ABC$ with $\\angle A=50^\\circ$, $\\angle B=70^\\circ$ similar to $\\triangle DEF$ with $\\angle D=50^\\circ$, $\\angle F=60^\\circ$?",
+          "choices": [
+            "Not similar",
+            "Similar",
+            "Can't tell without the side lengths"
+          ],
+          "answer": "Similar",
+          "why": "Since $\\angle C=180^\\circ-50^\\circ-70^\\circ=60^\\circ$, two pairs of angles are equal, $\\angle A=\\angle D$ and $\\angle C=\\angle F$, so $\\triangle ABC\\backsim\\triangle DEF$ ($\\angle E=70^\\circ$)."
+        }
+      },
+      {
+        "heading": "Parallel lines make similar triangles",
+        "paragraphs": [
+          "Take points $D$ and $E$ on sides $AB$ and $AC$ of $\\triangle ABC$ with $DE\\parallel BC$. Corresponding angles formed by parallel lines are equal, so $\\angle ADE=\\angle ABC$ and $\\angle AED=\\angle ACB$. Two pairs of angles are equal, so $\\triangle ADE\\backsim\\triangle ABC$.",
+          "Then $AD:AB=AE:AC=DE:BC$. Be careful: the ratio of $DE$ to $BC$ matches the ratio of the part $AD$ to the whole $AB$, not the ratio of $AD$ to $DB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $DE\\parallel BC$, $AD=2$, $DB=3$, and $DE=4$. How long is $BC$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$AB=2+3=5$, so $AD:AB=2:5$. From $2:5=4:BC$, $2\\times BC=20$, so $BC=10$."
+        }
+      },
+      {
+        "heading": "Area changes by the square, volume by the cube",
+        "paragraphs": [
+          "If you multiply every length by 3, both the length and the width become 3 times as large, so the area becomes $3\\times3=9$ times as large. For a solid, the height also triples, so the volume becomes $3\\times3\\times3=27$ times as large.",
+          "In general, if the similarity ratio is $m:n$, the ratio of areas is $m^2:n^2$ and the ratio of volumes is $m^3:n^3$. Move the scale factor in this demo and watch how the side lengths and the area change."
+        ],
+        "demo": {
+          "id": "similarity/similarity:scale"
+        },
+        "quick": {
+          "q": "Two triangles have similarity ratio $3:4$. If the smaller one has an area of $18$ cm², what is the area of the larger one in cm²?",
+          "choices": null,
+          "answer": "32",
+          "why": "The ratio of areas is $3^2:4^2=9:16$. From $9:16=18:S$, $9S=288$, so $S=32$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of similarity and the similarity ratio",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea of \"enlarging or reducing without changing the shape so that it fits\" is stated precisely like this: two figures are similar when a figure obtained by enlarging or reducing one of them is congruent to the other. In similar figures, the ratios of the lengths of corresponding segments are all equal, and corresponding angles are equal.",
+          "We write that $\\triangle ABC$ and $\\triangle DEF$ are similar as $\\triangle ABC\\backsim\\triangle DEF$. The ratio of the lengths of corresponding segments is called the similarity ratio, and a similarity ratio of $1:1$ means the figures are congruent."
+        ],
+        "formulas": [
+          "\\triangle ABC\\backsim\\triangle DEF\\ \\Longrightarrow\\ AB:DE=BC:EF=CA:FD,\\quad \\angle A=\\angle D,\\ \\angle B=\\angle E,\\ \\angle C=\\angle F"
+        ],
+        "after": [
+          "When all the lines joining corresponding points of two figures pass through one point $O$, and the ratios of the distances from $O$ to corresponding points are all equal, the two figures are said to be in a homothetic position (in perspective), and $O$ is called the center of similarity. Two figures in a homothetic position are similar. In the demo, $A$ is this center of similarity.",
+          "Common mistake: When writing with the symbol, list corresponding vertices in the same order. Writing $\\triangle ABC\\backsim\\triangle EDF$ means that $A$ corresponds to $E$ and $B$ to $D$, so the ratio $AB:ED$ means something completely different."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for similar triangles",
+        "fold": null,
+        "paragraphs": [
+          "Here are the three earlier conditions stated precisely. Let the sides of $\\triangle ABC$ and $\\triangle A'B'C'$ be $a=BC$, $b=CA$, $c=AB$, $a'=B'C'$, $b'=C'A'$, $c'=A'B'$. If any one of the following holds, the two triangles are similar."
+        ],
+        "formulas": [
+          "a:a'=b:b'=c:c'\\quad(\\text{all three pairs of sides are in the same ratio})",
+          "a:a'=c:c',\\ \\angle B=\\angle B'\\quad(\\text{two pairs of sides in the same ratio and the included angles equal})",
+          "\\angle B=\\angle B',\\ \\angle C=\\angle C'\\quad(\\text{two pairs of angles equal})"
+        ],
+        "after": [
+          "A ratio can also be written with both terms from the same triangle. $a:a'=b:b'$ and $a:b=a':b'$ say the same thing (both mean $ab'=a'b$).",
+          "Common mistake: In the second condition, the angle must be the one included between the two pairs of sides whose ratios were taken. With $a:a'=c:c'$, even if the non-included angles $\\angle A=\\angle A'$ are equal, the triangles are not necessarily similar."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Triangles and ratios of segments",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $DE\\parallel BC$ figure is, precisely, the following property. Let $D$ and $E$ be points on sides $AB$ and $AC$ of $\\triangle ABC$. If $DE\\parallel BC$, then the following ratios hold."
+        ],
+        "formulas": [
+          "AD:AB=AE:AC=DE:BC",
+          "AD:DB=AE:EC"
+        ],
+        "after": [
+          "Derivation: The first follows because corresponding angles give $\\triangle ADE\\backsim\\triangle ABC$. For the second, let $F$ be the point where the line through $E$ parallel to $AB$ meets $BC$. Quadrilateral $DBFE$ is a parallelogram, so $DB=EF$. Also, two pairs of corresponding angles are equal, so $\\triangle ADE\\backsim\\triangle EFC$, which gives $AD:EF=AE:EC$, that is, $AD:DB=AE:EC$.",
+          "Common mistake: $AD:DB=AE:EC$ holds, but $AD:DB=DE:BC$ does not. What equals $DE:BC$ is the ratio of the part to the whole, $AD:AB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Ratios of areas and volumes",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"area by the square, volume by the cube\" is stated precisely as follows. Let $S$ and $S'$ be the areas of two figures with similarity ratio $m:n$, and let $V$ and $V'$ be the volumes of two solids with similarity ratio $m:n$. Then the following hold."
+        ],
+        "formulas": [
+          "S:S'=m^2:n^2",
+          "V:V'=m^3:n^3"
+        ],
+        "after": [
+          "Derivation: For triangles with similarity ratio $m:n$, both the base and the height are multiplied by $\\frac{n}{m}$, so the area is multiplied by $\\frac{n}{m}\\times\\frac{n}{m}=\\left(\\frac{n}{m}\\right)^2$. A polygon can be divided into triangles, so the same holds, and figures bounded by curves, such as circles, have the same ratio too. For a solid, the length, width, and height, all three directions, are multiplied by $\\frac{n}{m}$, so the volume is multiplied by $\\left(\\frac{n}{m}\\right)^3$.",
+          "The surface area of a solid is also an area, so for similar solids the surface areas are in the ratio of the squares of the similarity ratio.",
+          "Common mistake: For triangles with similarity ratio $2:3$ where the smaller area is $8$, using the similarity ratio as is, $8:x=2:3$, gives $x=12$, but the correct way is to use the area ratio $4:9$, which gives $x=18$. First check what kind of ratio you are asked about (length, area, or volume)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In $\\triangle ABC\\backsim\\triangle DEF$, $AB=4$, $DE=10$, and $BC=7$. Find the length of $EF$.",
+        "steps": [
+          "$AB$ corresponds to $DE$, and $BC$ corresponds to $EF$.",
+          "Let $EF=x$. From $AB:DE=BC:EF$, $4:10=7:x$.",
+          "The product of the extremes equals the product of the means, so $4x=70$ and $x=17.5$.",
+          "With similarity ratio $2:5$, the side in the larger triangle is longer, so the direction checks out too."
+        ],
+        "answer": "$EF=17.5$",
+        "figure": {
+          "caption": "$\\triangle ABC\\backsim\\triangle DEF$. $AB=4$ corresponds to $DE=10$, and $BC=7$ corresponds to $EF$ (the $x$ in the figure).",
+          "shape": "similar-side",
+          "numbers": "4, 10, 7"
+        }
+      },
+      {
+        "prompt": "Two cones are similar, with similarity ratio $3:5$. If the smaller one has a volume of $54$ cm³, find the volume of the larger one.",
+        "steps": [
+          "The ratio of volumes is the cube of the similarity ratio: $3^3:5^3=27:125$.",
+          "Let the volume of the larger one be $x$ cm³. Then $54:x=27:125$.",
+          "From $27x=54\\times125=6750$, $x=250$."
+        ],
+        "answer": "$250$ cm³"
+      },
+      {
+        "prompt": "In $\\triangle ABC$, point $D$ is on side $AB$ and point $E$ is on side $AC$, with $DE\\parallel BC$. If $AD=6$, $DB=4$, and $AE=9$, find the length of $EC$.",
+        "steps": [
+          "Since $DE\\parallel BC$, $\\triangle ADE\\backsim\\triangle ABC$, so $AD:AB=AE:AC$.",
+          "$AB=AD+DB=6+4=10$.",
+          "Let $AC=x$. From $6:10=9:x$, $6x=90$, so $x=15$.",
+          "$EC=AC-AE=15-9=6$ (using $AD:DB=AE:EC$ gives the same answer: $6:4=9:6$)."
+        ],
+        "answer": "$EC=6$ ($AC=15$)"
+      }
+    ],
+    "summary": [
+      "Figures are similar when enlarging or reducing one makes it fit on the other. Corresponding angles are equal, and the ratios of corresponding sides (the similarity ratio) are all equal.",
+      "Two triangles are similar if all three pairs of sides are in the same ratio, if two pairs of sides are in the same ratio and the included angles are equal, or if two pairs of angles are equal. If $DE\\parallel BC$, then $AD:AB=AE:AC=DE:BC$.",
+      "If the similarity ratio is $m:n$, the ratio of areas is $m^2:n^2$ and the ratio of volumes is $m^3:n^3$. Solve a proportion by using the fact that the product of the extremes equals the product of the means."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "similarity/inscribed-angle": {
+    "hook": {
+      "title": "Where are all the spots from which the goal looks equally wide?",
+      "lead": [
+        "Call the left and right posts of a soccer goal $A$ and $B$. The larger the angle $\\angle APB$ seen from the shooting position $P$, the wider the goal looks. So if you collect all the positions where $\\angle APB$ is exactly the same size, what shape do they form?",
+        "The answer is an arc of a circle through $A$ and $B$. In this lesson, we check the inscribed angle theorem, which relates angles in a circle (inscribed angles and central angles), and see how it leads to the property that \"points from which a segment looks the same are on the same circle\" (the converse of the theorem)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Inscribed angles and central angles",
+        "paragraphs": [
+          "Take two points $A$ and $B$ on circle $O$; they divide the circle into two arcs. For a point $P$ on the circle that is not on arc $AB$, $\\angle APB$ is called the inscribed angle that intercepts arc $AB$.",
+          "For the same arc $AB$, the angle $\\angle AOB$ formed by joining the center $O$ to $A$ and $B$ is called the central angle that intercepts arc $AB$. An inscribed angle has its vertex on the circle, and a central angle has its vertex at the center of the circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Where is the vertex of an inscribed angle that intercepts arc $AB$?",
+          "choices": [
+            "At the center of the circle",
+            "Outside the circle",
+            "On the circle"
+          ],
+          "answer": "On the circle",
+          "why": "The vertex $P$ of the inscribed angle $\\angle APB$ is a point on the circle that is not on arc $AB$. The angle whose vertex is at the center of the circle is the central angle."
+        }
+      },
+      {
+        "heading": "An inscribed angle is half the central angle",
+        "paragraphs": [
+          "An inscribed angle that intercepts arc $AB$ is half the central angle that intercepts the same arc. This is called the inscribed angle theorem. In this figure the central angle is $110^\\circ$, so the inscribed angle is $55^\\circ$.",
+          "You can see why in the simplest case. When the diameter through $P$ is exactly $PB$, we have $OA=OP$ (radii), so $\\triangle OAP$ is isosceles and $\\angle OAP=\\angle OPA$. An exterior angle of a triangle equals the sum of the two interior angles not next to it, so $\\angle AOB=\\angle OAP+\\angle OPA=2\\angle APB$.",
+          "In the demo, move point $P$ around the circle and see that the inscribed angle is always half the central angle."
+        ],
+        "figures": [
+          {
+            "caption": "Points $A$, $B$, $C$ on circle $O$. The central angle that intercepts arc $AB$ (the side not containing $C$) is $\\angle AOB=110^\\circ$, and the inscribed angle $\\angle ACB$ (the $x$ in the figure) is half of it, $55^\\circ$.",
+            "shape": "inscribed-angle",
+            "numbers": "110"
+          }
+        ],
+        "demo": {
+          "id": "similarity/inscribed-angle:drag-p"
+        },
+        "quick": {
+          "q": "If the central angle is $\\angle AOB=96^\\circ$, how many degrees is the inscribed angle $\\angle APB$ that intercepts the same arc?",
+          "choices": null,
+          "answer": "48",
+          "why": "An inscribed angle is half the central angle, so it is $96^\\circ\\div2=48^\\circ$."
+        }
+      },
+      {
+        "heading": "On the same arc, the inscribed angle is the same everywhere",
+        "paragraphs": [
+          "Every inscribed angle that intercepts the same arc $AB$ is half of the same central angle. So wherever you move point $P$ on the side that is not on arc $AB$, the size of $\\angle APB$ does not change.",
+          "In one circle, inscribed angles that intercept equal arcs are equal, and conversely, the arcs intercepted by equal inscribed angles are equal. The strength of this property is that it lets you link angles in far-apart places in a circle, using the arc as the clue."
+        ],
+        "figures": [
+          {
+            "caption": "Four points $A$, $B$, $C$, $D$ on a circle. $C$ and $D$ are on the same side of arc $AB$, so if $\\angle ACB=42^\\circ$, then $\\angle ADB$ (the $x$ in the figure), which intercepts the same arc, is also $42^\\circ$.",
+            "shape": "inscribed-same-arc",
+            "numbers": "42"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$C$ and $D$ are on the same side of arc $AB$, and $\\angle ACB=38^\\circ$. Which pair of values for $\\angle ADB$ and the central angle $\\angle AOB$ is correct?",
+          "choices": [
+            "$\\angle ADB=19^\\circ$, $\\angle AOB=38^\\circ$",
+            "$\\angle ADB=38^\\circ$, $\\angle AOB=19^\\circ$",
+            "$\\angle ADB=38^\\circ$, $\\angle AOB=76^\\circ$",
+            "$\\angle ADB=76^\\circ$, $\\angle AOB=38^\\circ$"
+          ],
+          "answer": "$\\angle ADB=38^\\circ$, $\\angle AOB=76^\\circ$",
+          "why": "Inscribed angles that intercept the same arc are equal, so $\\angle ADB=38^\\circ$. The central angle is twice the inscribed angle, so $\\angle AOB=76^\\circ$."
+        }
+      },
+      {
+        "heading": "An inscribed angle on a diameter is 90°",
+        "paragraphs": [
+          "When arc $AB$ is a semicircle, that is, when $AB$ is a diameter, the central angle $\\angle AOB$ is a straight angle, $180^\\circ$. The inscribed angle is half of that, so an inscribed angle that intercepts a semicircle is $90^\\circ$.",
+          "So $\\triangle ABC$, formed by a diameter $AB$ and a point $C$ on the circle, is a right triangle with the right angle at $C$. Using the angle sum of a triangle, you can quickly find the remaining angles too."
+        ],
+        "figures": [
+          {
+            "caption": "Segment $AB$ is a diameter, so $\\angle ACB=90^\\circ$. If $\\angle CAB=25^\\circ$, then $\\angle ABC$ (the $x$ in the figure) is $180^\\circ-90^\\circ-25^\\circ=65^\\circ$.",
+            "shape": "inscribed-diameter",
+            "numbers": "25"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$AB$ is a diameter of a circle, and $C$ is a point on the circle. If $\\angle ABC=34^\\circ$, how many degrees is $\\angle CAB$?",
+          "choices": null,
+          "answer": "56",
+          "why": "$\\angle ACB=90^\\circ$, so $\\angle CAB=180^\\circ-90^\\circ-34^\\circ=56^\\circ$."
+        }
+      },
+      {
+        "heading": "Points from which a segment looks the same lie on one circle",
+        "paragraphs": [
+          "The inscribed angle theorem also works in reverse. If two points $P$ and $Q$ are on the same side of line $AB$ and $\\angle APB=\\angle AQB$, then the four points $A$, $B$, $P$, $Q$ lie on one circle. This is called the converse of the inscribed angle theorem.",
+          "The goal story at the start is this property. In particular, the points $P$ with $\\angle APB=90^\\circ$ lie on the circle with diameter $AB$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Points $P$ and $Q$ are on the same side of segment $AB$, and $\\angle APB=\\angle AQB=40^\\circ$. Which statement is correct?",
+          "choices": [
+            "The four points $A$, $B$, $P$, $Q$ lie on one circle",
+            "$AB$ is a diameter of the circle through $A$, $B$, $P$",
+            "You can't tell whether they lie on one circle"
+          ],
+          "answer": "The four points $A$, $B$, $P$, $Q$ lie on one circle",
+          "why": "They are on the same side and the angles are equal, so the converse of the inscribed angle theorem applies. The angle is not $90^\\circ$, so $AB$ is not a diameter."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The inscribed angle theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"an inscribed angle is half the central angle\" and \"on the same arc, it is the same everywhere\" are, precisely, the following theorem. Let $\\angle APB$ be an inscribed angle and $\\angle AOB$ the central angle that intercept arc $AB$ of circle $O$, and let $Q$ also be a point on the circle on the side not on arc $AB$. Then the following hold."
+        ],
+        "formulas": [
+          "\\angle APB=\\frac{1}{2}\\angle AOB",
+          "\\angle APB=\\angle AQB"
+        ],
+        "after": [
+          "The inscribed angles that intercept one arc all have the same size, which is half the central angle that intercepts that arc. When arc $AB$ is larger than a semicircle, the same formula holds if you take the central angle to be an angle greater than $180^\\circ$ (for example $240^\\circ$); in that case the inscribed angle is $120^\\circ$.",
+          "Common mistake: To get the central angle from the inscribed angle, double it; to get the inscribed angle from the central angle, halve it. So that you don't compute the inscribed angle from a central angle of $124^\\circ$ as $2\\times124^\\circ=248^\\circ$, first check which kind of angle you are given."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof of the inscribed angle theorem",
+        "fold": "derivation",
+        "paragraphs": [
+          "We check the earlier explanation with an isosceles triangle by splitting it into three cases according to where the center $O$ is. Let $PD$ be the diameter through $P$. Since $OA=OP$ and $OB=OP$, $\\triangle OAP$ and $\\triangle OBP$ are isosceles (when they form triangles). By the exterior angle property, the following two equations hold."
+        ],
+        "formulas": [
+          "\\angle AOD=2\\angle APO,\\qquad \\angle DOB=2\\angle OPB"
+        ],
+        "after": [
+          "(1) When $O$ is on a side of $\\angle APB$: $D$ coincides with $A$ or $B$, and this is exactly the explanation we saw in the intuitive layer.",
+          "(2) When $O$ is inside $\\angle APB$: $\\angle AOB=\\angle AOD+\\angle DOB=2(\\angle APO+\\angle OPB)=2\\angle APB$.",
+          "(3) When $O$ is outside $\\angle APB$: for example, suppose ray $PA$ lies between $PD$ and $PB$. Then $\\angle APB=\\angle OPB-\\angle APO$ and $\\angle AOB=\\angle DOB-\\angle AOD$. From the two equations above, $\\angle AOB=2\\angle OPB-2\\angle APO=2\\angle APB$ (when $PB$ lies between them, swap $A$ and $B$ and it is the same). In every case $\\angle APB=\\frac{1}{2}\\angle AOB$, and the fact that inscribed angles intercepting the same arc are equal also follows from this."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arcs and inscribed angles",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"equal arcs give equal inscribed angles\" is, precisely, the following. In one circle, (1) inscribed angles that intercept equal arcs are equal, and (2) the arcs intercepted by equal inscribed angles are equal. Writing arc $AB$ with the symbol $\\overset{\\frown}{AB}$, we can write this as follows."
+        ],
+        "formulas": [
+          "\\overset{\\frown}{AB}=\\overset{\\frown}{CD}\\iff\\angle APB=\\angle CQD"
+        ],
+        "after": [
+          "The size of an inscribed angle is proportional to the length of the arc it intercepts. For example, if the points dividing a circle into 6 equal parts are $A$, $B$, $C$, $D$, $E$, $F$ in order, the central angle that intercepts $\\overset{\\frown}{AB}$ is $60^\\circ$ and the inscribed angle is $30^\\circ$, and the inscribed angle that intercepts $\\overset{\\frown}{AC}$, two parts long, is $60^\\circ$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Diameters and inscribed angles, and the converse of the inscribed angle theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"on a diameter it is $90^\\circ$\" is the inscribed angle theorem in the case where the central angle is $180^\\circ$. Conversely, if $\\angle APB=90^\\circ$, then point $P$ lies on the circle with diameter $AB$.",
+          "\"Points from which a segment looks the same are on the same circle\" is, precisely, the following converse of the inscribed angle theorem. When two points $P$ and $Q$ are on the same side of line $AB$, if $\\angle APB=\\angle AQB$, then the four points $A$, $B$, $P$, $Q$ lie on one circle."
+        ],
+        "formulas": [
+          "\\angle APB=\\frac{1}{2}\\times180^\\circ=90^\\circ\\quad(AB\\ \\text{is a diameter})",
+          "\\angle APB=\\angle AQB\\ \\Longrightarrow\\ A,\\ B,\\ P,\\ Q\\ \\text{lie on one circle}"
+        ],
+        "after": [
+          "Derivation: Draw the circle through $A$, $B$, $P$. Suppose $Q$ is inside this circle. Extend $AQ$ to meet the circle at $R$. Then $\\angle AQB$ is an exterior angle of $\\triangle QRB$, so $\\angle AQB>\\angle ARB=\\angle APB$, which contradicts the assumption. In the same way, if $Q$ is outside the circle then $\\angle AQB<\\angle APB$, so $Q$ is on the circle.",
+          "Common mistake: When $P$ and $Q$ are on opposite sides of line $AB$, this converse cannot be used (inscribed angles on opposite sides add up to $180^\\circ$. They are equal only when both are $90^\\circ$, that is, when $AB$ is a diameter. This is treated as a property of quadrilaterals inscribed in a circle in the \"Going further\" part of the lesson \"Proofs using inscribed angles\"). Also, in problems about the inscribed angle on a diameter, don't subtract from the straight angle $180^\\circ$; think in terms of the right angle $90^\\circ$ and the angle sum of a triangle."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Points $A$, $B$, $P$ are on circle $O$, and $P$ is not on the minor arc $AB$. If $\\angle OAB=24^\\circ$, find $\\angle APB$.",
+        "steps": [
+          "$OA=OB$ (radii), so $\\triangle OAB$ is isosceles and $\\angle OBA=\\angle OAB=24^\\circ$.",
+          "$\\angle AOB=180^\\circ-24^\\circ\\times2=132^\\circ$.",
+          "$\\angle APB$ is the inscribed angle that intercepts arc $AB$, so it is $132^\\circ\\div2=66^\\circ$."
+        ],
+        "answer": "$\\angle APB=66^\\circ$"
+      },
+      {
+        "prompt": "Four points $A$, $C$, $B$, $D$ lie on a circle in this order, and $AB$ is a diameter. If $\\angle CAB=28^\\circ$, find $\\angle ADC$.",
+        "steps": [
+          "$AB$ is a diameter, so $\\angle ACB=90^\\circ$.",
+          "From the angle sum of $\\triangle ABC$, $\\angle ABC=180^\\circ-90^\\circ-28^\\circ=62^\\circ$.",
+          "$\\angle ADC$ and $\\angle ABC$ are both inscribed angles that intercept arc $AC$ ($B$ and $D$ are on the same side of arc $AC$).",
+          "So $\\angle ADC=\\angle ABC=62^\\circ$."
+        ],
+        "answer": "$\\angle ADC=62^\\circ$"
+      },
+      {
+        "prompt": "In quadrilateral $ABCD$ (vertices in this order), the two points $A$ and $D$ are on the same side of line $BC$. If $\\angle BAC=\\angle BDC=47^\\circ$ and $\\angle ACB=58^\\circ$, find $\\angle ADB$.",
+        "steps": [
+          "By assumption, $A$ and $D$ are on the same side of line $BC$, and $\\angle BAC=\\angle BDC$, so by the converse of the inscribed angle theorem, the four points $A$, $B$, $C$, $D$ lie on one circle.",
+          "$\\angle ADB$ and $\\angle ACB$ are both inscribed angles that intercept arc $AB$ ($C$ and $D$ are on the same side of arc $AB$).",
+          "So $\\angle ADB=\\angle ACB=58^\\circ$."
+        ],
+        "answer": "$\\angle ADB=58^\\circ$"
+      }
+    ],
+    "summary": [
+      "The inscribed angle $\\angle APB$ that intercepts arc $AB$ is half the central angle $\\angle AOB$ that intercepts the same arc, and inscribed angles that intercept the same arc are equal everywhere.",
+      "An inscribed angle that intercepts a diameter is $90^\\circ$. In one circle, inscribed angles that intercept equal arcs are equal, and the arcs intercepted by equal inscribed angles are equal.",
+      "If two points $P$ and $Q$ are on the same side of line $AB$ and $\\angle APB=\\angle AQB$, then the four points $A$, $B$, $P$, $Q$ lie on one circle (the converse of the inscribed angle theorem)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

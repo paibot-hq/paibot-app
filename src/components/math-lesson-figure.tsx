@@ -1,17 +1,17 @@
 import { useId } from 'react';
 import { useLocale } from 'use-intl';
 import { layoutGraph, type LessonGraph } from '../lib/math-lesson-graph';
-import type { LessonFigure as Figure } from '../lib/math-lessons';
+import type { LessonFigure as Figure, LessonFigureText } from '../lib/math-lessons';
 import MathShape from './math-shape';
 import MathText from './math-text';
 import styles from './math-lesson-figure.module.css';
 
 // A figure in a lesson: a shape drawn by MathShape from its numbers (the same drawings the quiz problems use, with the
 // unknown marked x), or a coordinate graph (lib/math-lesson-graph.ts). Its caption is shown under it and read out as
-// its description.
-export default function LessonFigure({ figure }: { figure: Figure }) {
+// its description. A two-layer lesson's figure has its caption in the lesson's language already.
+export default function LessonFigure({ figure }: { figure: Figure | LessonFigureText }) {
   const locale = useLocale() as 'ja' | 'en' | 'zh';
-  const caption = figure.caption[locale] ?? figure.caption.en;
+  const caption = typeof figure.caption === 'string' ? figure.caption : figure.caption[locale] ?? figure.caption.en;
   const description = caption.replace(/\$/g, '');
   return <figure className={styles.figure}>
     {'shape' in figure ? <MathShape which={figure.shape} question={figure.numbers} label={description} /> : <LessonGraphSvg graph={figure.graph} label={description} />}

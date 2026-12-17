@@ -1,0 +1,298 @@
+{
+  "counting/arrangements": {
+    "hook": {
+      "title": "If 7 people tried every way of lining up for a photo, how many minutes would it take?",
+      "lead": [
+        "Seven people stand side by side in one row for a photo. If they change the order one arrangement at a time and the shutter clicks once per second, it takes 5,040 seconds, or 84 minutes, to photograph every arrangement.",
+        "Even with just 7 people, there are this many arrangements. On this page, you'll learn tree diagrams, which count arrangements without missing or repeating any, how to sum them up with multiplication, and how to count when there's a condition such as \"0 can't go first.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "List them with a tree diagram, missing none and repeating none",
+        "paragraphs": [
+          "Let's count the ways A, B, and C can line up in a row. If A goes first, the second is B or C and the third is the one left over, so there are 2 ways: ABC and ACB. A diagram like this, which branches out starting from the first position in order, is called a tree diagram.",
+          "When B goes first (BAC, BCA) and when C goes first (CAB, CBA), there are also 2 ways each, so there are 6 ways in all. Like ABC and ACB, the same three people in a different order count as a different arrangement. In this figure, change the number of items and how many are arranged, and look at how the branches split."
+        ],
+        "demo": {
+          "id": "counting/arrangements:tree"
+        },
+        "quick": {
+          "q": "Four people, A, B, C, and D, line up in a row. How many arrangements are there in all?",
+          "choices": null,
+          "answer": "24",
+          "why": "When A is first, the ways to arrange the 3 people behind are the same as the ways to arrange 3 people like A, B, and C: 6 ways. When B, C, or D is first, there are also 6 ways each, so there are $6+6+6+6=24$ ways."
+        }
+      },
+      {
+        "heading": "Multiply the numbers of branches",
+        "paragraphs": [
+          "In the tree diagram from earlier, there are 3 ways for the first position, 2 ways for the second after each of them, and then 1 way each for the third. Every branch splits into the same number of branches, so the number of arrangements can be found by multiplication: $3\\times2\\times1=6$.",
+          "To choose a leader and a vice-leader from 7 people, there are 7 ways to choose the leader, and for each of them 6 ways to choose the vice-leader from the remaining 6 people, so there are $7\\times6=42$ ways. Someone who has been chosen can't be chosen again, so the number of people to choose from goes down by 1 each time.",
+          "For the photo of 7 people at the start, there are $7\\times6\\times5\\times4\\times3\\times2\\times1=5040$ ways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You decide 1st and 2nd place among 8 people. How many ways are there to decide?",
+          "choices": null,
+          "answer": "56",
+          "why": "There are 8 ways for 1st place, and for each of them 7 ways for 2nd place from the remaining 7 people, so there are $8\\times7=56$ ways."
+        }
+      },
+      {
+        "heading": "When \"0 can't go first,\" decide that place first",
+        "paragraphs": [
+          "Using 2 of the 5 cards 0, 1, 2, 3, and 4, you make a 2-digit whole number. If you put 0 in the tens place, you get something like \"03,\" which isn't a 2-digit number, so there are 4 ways for the tens place: anything except 0.",
+          "The ones place is chosen from the 4 cards left after removing the one used in the tens place (including 0), so there are 4 ways. You can make $4\\times4=16$ whole numbers. The trick is to decide the place with a condition first, then count the other places."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using 2 of the 4 cards 0, 5, 6, and 7, you make a 2-digit whole number. How many whole numbers can you make?",
+          "choices": null,
+          "answer": "9",
+          "why": "The tens place has 3 ways, 5, 6, or 7 (not 0), and the ones place has 3 ways from the remaining 3 cards (including 0), so there are $3\\times3=9$ numbers."
+        }
+      },
+      {
+        "heading": "To \"make an even number,\" decide the ones place first",
+        "paragraphs": [
+          "Using 2 of the 5 cards 1, 2, 3, 4, and 5, you make a 2-digit even number. The number is even when the ones digit is 2 or 4, so decide the ones place, the place with the condition, first: 2 ways.",
+          "The tens place is chosen from the 4 cards left after removing the one used in the ones place, so there are 4 ways, and there are $2\\times4=8$ even numbers. The order in which you count doesn't have to be the order you write the digits (tens place, then ones place)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using 2 of the 6 cards 1, 2, 3, 4, 5, and 6, you make a 2-digit even number. How many even numbers can you make?",
+          "choices": null,
+          "answer": "15",
+          "why": "The ones place has 3 ways, 2, 4, or 6, and the tens place has 5 ways from the remaining 5 cards, so there are $3\\times5=15$ numbers."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Arrangements and tree diagrams",
+        "fold": null,
+        "paragraphs": [
+          "What we did earlier, \"putting things in a row in a set order,\" is called an arrangement. Even if the same items are used, a different order counts as a different arrangement."
+        ],
+        "after": [
+          "A tree diagram decides what comes first and, for each choice, branches out into the second, the third, and so on. If you fix the first item in alphabetical or increasing order as you draw, you avoid missing or repeating any.",
+          "You can also count using a table. To arrange two items, make a table with the first item down the side and the second across the top, and count the cells except those where an item is paired with itself (such as AA). To arrange 2 of 3 people, remove 3 of the $3\\times3=9$ cells, leaving 6 ways. The third person is then fixed as the one left over, so this is the same number as the 6 ways in the tree diagram that arranges all 3 people."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the number by multiplication (the multiplication principle)",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply the numbers of branches\" idea from earlier is, precisely, the following rule. When there are some number of ways to make the first choice, and for each of them the same number of ways to make the second choice, the total number of ways can be found by multiplication (in high school, this is called the \"multiplication principle\")."
+        ],
+        "formulas": [
+          "\\text{number of arrangements}=(\\text{ways to choose 1st})\\times(\\text{ways to choose 2nd})\\times\\cdots"
+        ],
+        "after": [
+          "When you put things in a row, something already used can't be used again, so the number of choices goes down by 1 each time. To arrange everyone, multiply from the number of people down to 1, decreasing by 1 each time ($3\\times2\\times1$ for 3 people).",
+          "Common mistake: Adding the numbers of choices. To choose a leader and a vice-leader from 7 people, there are not $7+6=13$ ways but $7\\times6=42$ ways. That's because each of the 7 ways to choose the leader is followed by 6 ways to choose the vice-leader.",
+          "Common mistake: Forgetting to reduce the number of choices when the same item can't be used twice. If you say there are $7\\times7=49$ ways to choose a leader and a vice-leader from 7 people, you'd also count choices where the same person gets both jobs."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arrangements with conditions",
+        "fold": null,
+        "paragraphs": [
+          "When there's a condition, like \"0 can't go first\" or \"make it even\" from earlier, the precise method is to count the choices for the position with the condition first, then count the choices for the remaining positions and multiply."
+        ],
+        "after": [
+          "When making whole numbers with cards that include 0, you can't put 0 in the highest place, but you can put it in other places. Conditions like even or odd, or being a multiple of 5, are decided by the ones place, so decide the ones place first.",
+          "Common mistake: Forgetting the condition about 0. When making 2-digit whole numbers from 2 of the 3 cards 0, 3, and 6, there are not $3\\times2=6$ numbers. The tens place has 2 ways, 3 or 6, and the ones place has 2 ways from the remaining 2 cards, so there are $2\\times2=4$ numbers (30, 36, 60, 63)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "From 8 people, you choose one leader, one vice-leader, and one secretary. How many ways are there to choose?",
+        "steps": [
+          "The leader is chosen from 8 people, so there are 8 ways.",
+          "The vice-leader has 7 ways from the remaining 7 people, and the secretary has 6 ways from the 6 people left after that.",
+          "$8\\times7\\times6=336$."
+        ],
+        "answer": "336 ways"
+      },
+      {
+        "prompt": "Using 3 of the 5 cards 0, 1, 2, 3, and 4, you make a 3-digit whole number. How many whole numbers can you make?",
+        "steps": [
+          "The hundreds place can't use 0, so it has 4 ways: 1, 2, 3, or 4.",
+          "The tens place has 4 ways from the 4 cards left after removing the one used in the hundreds place (including 0).",
+          "The ones place has 3 ways from the 3 cards left after that.",
+          "$4\\times4\\times3=48$."
+        ],
+        "answer": "48 numbers"
+      },
+      {
+        "prompt": "Using 3 of the 5 cards 1, 2, 3, 4, and 5, you make a 3-digit odd number. How many odd numbers can you make?",
+        "steps": [
+          "The number is odd when the ones digit is 1, 3, or 5, so decide the ones place first: 3 ways.",
+          "The hundreds place has 4 ways from the 4 cards left after removing the one used in the ones place.",
+          "The tens place has 3 ways from the 3 cards left after that.",
+          "$3\\times4\\times3=36$."
+        ],
+        "answer": "36 numbers"
+      }
+    ],
+    "summary": [
+      "Putting things in a row in a set order makes an arrangement, and a different order is a different arrangement. If you fix the first item in a tree diagram and draw in order, you avoid missing or repeating any.",
+      "When every branch splits into the same number of branches, find the number of arrangements by multiplying the numbers of choices at each level. Something already used can't be used again, so the number of choices goes down by 1 each time.",
+      "When there's a condition like \"0 can't go first\" or \"make it even,\" count the choices for the position with the condition first, then count the other positions."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "counting/combinations": {
+    "hook": {
+      "title": "In a round robin of 8 teams, are there 8 × 7 = 56 games?",
+      "lead": [
+        "Eight teams play a round-robin tournament, in which every team plays every other team once. Each team plays the 7 teams other than itself, so it's tempting to calculate \"$8\\times7=56$ games,\" but there are actually 28 games.",
+        "56 counts A vs. B and B vs. A as separate games, so it counts every game twice. On this page, you'll learn how to count \"combinations,\" where you choose without caring about order, and how to find the number of combinations from the number of arrangements."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If order doesn't matter, the count changes",
+        "paragraphs": [
+          "You choose 2 of the 3 people A, B, and C to be on cleaning duty. If you also care about the order in which the 2 are chosen and arrange them, there are 6 ways: AB, AC, BA, BC, CA, and CB.",
+          "But for cleaning duty, all that matters is \"who and who,\" and AB and BA are the same 2 people. Grouping identical pairs into one leaves 3 ways: AB, AC, and BC. A group chosen like this, without caring about order, is called a combination."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 2 of an apple, a mandarin orange, and some grapes and put them in a basket. How do you count \"apple and orange\" and \"orange and apple\"?",
+          "choices": [
+            "Count them as the same, 1 way",
+            "Count them as 2 different ways"
+          ],
+          "answer": "Count them as the same, 1 way",
+          "why": "Either way, the 2 things in the basket are the same apple and orange, and the order you chose them in doesn't matter. As a combination, count it as 1 way."
+        }
+      },
+      {
+        "heading": "Go in order, writing only opponents not yet counted",
+        "paragraphs": [
+          "Call the 8 teams A through H. A's games are AB, AC, …, AH: 7 games. Of B's games, BA was already counted as AB, so write only the 6 games BC through BH.",
+          "In the same way, C has 5 games, D has 4 games, and so on, going down by 1 each time, and the last, G, has 1 game, GH. In all, there are $7+6+5+4+3+2+1=28$ games. By not writing games against earlier teams, you avoid counting the same game twice."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many games are there in all in a round-robin tournament of 9 teams?",
+          "choices": null,
+          "answer": "36",
+          "why": "The first team has 8 games, the next has 7 games, and so on, going down by 1 each time, so there are $8+7+6+5+4+3+2+1=36$ games."
+        }
+      },
+      {
+        "heading": "Divide the number of arrangements by the number of repeats",
+        "paragraphs": [
+          "The $8\\times7=56$ from the start is the number of arrangements, where order matters. Every game is counted twice, like AB and BA, so there are $56\\div2=28$ games, the same as the number we got by listing.",
+          "When you choose 3, there are even more repeats. The number of ways to choose and arrange 3 of the 4 people A, B, C, and D is $4\\times3\\times2=24$, since there are 4 ways for the first person, 3 for the second, and 2 for the third. But this counts all $3\\times2\\times1=6$ arrangements of the 3 chosen people (for example A, B, and C) separately. So the number of combinations is $24\\div6=4$ (ABC, ABD, ACD, BCD)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 3 committee members from 7 people. How many ways are there to choose?",
+          "choices": null,
+          "answer": "35",
+          "why": "There are $7\\times6\\times5=210$ arrangements, and each group is repeated as many times as the 3 chosen people can be arranged, $3\\times2\\times1=6$ times, so there are $210\\div6=35$ ways."
+        }
+      },
+      {
+        "heading": "When you choose many, count the ones you don't choose",
+        "paragraphs": [
+          "Choosing 3 people from A, B, C, and D is the same as deciding the 1 person you don't choose. There are 4 ways to decide who isn't chosen, so there are also 4 combinations, which matches the earlier answer.",
+          "When you choose 6 of 8 kinds of snacks, if you think of it as choosing the 2 kinds you don't take, you can count it the same way as the round robin of 8 teams: 28 ways. When you choose many, it's easier to count the ones you don't choose."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 8 people out of 10 to play in a game. How many ways are there to choose?",
+          "choices": null,
+          "answer": "45",
+          "why": "Think of it as choosing the 2 people who won't play. Divide the $10\\times9=90$ arrangements by 2: $90\\div2=45$ ways."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Combinations",
+        "fold": null,
+        "paragraphs": [
+          "The \"group chosen without caring about order\" from earlier is called a combination. If the same items are chosen, it counts as the same combination, 1 way, even if they were chosen in a different order."
+        ],
+        "after": [
+          "Whether to count arrangements (order matters) or combinations (order doesn't matter) depends on the situation. If the roles are different, like a leader and a vice-leader, count arrangements; if the roles are the same, like people on duty or opponents in a game, count combinations.",
+          "Common mistake: Dividing by 2 even though the roles are different. Choosing a president and a vice president from 9 people is an arrangement: $9\\times8=72$ ways. The 36 ways you get by dividing by 2 is the number with no difference between president and vice president (a combination)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the number of combinations from the number of arrangements",
+        "fold": null,
+        "paragraphs": [
+          "The \"divide by the number of repeats\" idea from earlier is, precisely, the formula below. Each combination is counted as many times as the chosen items can be arranged, so divide by that number."
+        ],
+        "formulas": [
+          "\\text{number of combinations}=\\text{number of arrangements}\\div\\text{number of ways to arrange the chosen items}"
+        ],
+        "after": [
+          "When you choose 2, divide by $2\\times1=2$, and when you choose 3, divide by $3\\times2\\times1=6$. For example, a round-robin tournament of 8 teams has $8\\times7\\div2=28$ games.",
+          "Common mistake: Dividing by 2 when you choose 3. When choosing 3 of 8 kinds, there are $8\\times7\\times6=336$ arrangements, and the number of combinations is not $336\\div2=168$ but $336\\div6=56$. That's because the 3 chosen items can be arranged in 6 ways.",
+          "Common mistake: Forgetting to divide. If you say a round robin of 8 teams has 56 games, you're counting every game twice."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Listing, and counting the ones you don't choose",
+        "fold": null,
+        "paragraphs": [
+          "The listing method and the \"ones you don't choose\" idea from earlier can also be used to check your calculation."
+        ],
+        "after": [
+          "When listing, put the names in alphabetical order, write each group starting with the earlier name (write AB, not BA), and don't repeat groups with earlier names; this way you avoid missing or repeating any. For groups of 2, you can also make a table like a game schedule and count only the cells above and to the right of the diagonal line.",
+          "$\\begin{array}{c|ccccc} & \\text{A} & \\text{B} & \\text{C} & \\text{D} & \\text{E} \\\\ \\hline \\text{A} & \\diagdown & \\bigcirc & \\bigcirc & \\bigcirc & \\bigcirc \\\\ \\text{B} & & \\diagdown & \\bigcirc & \\bigcirc & \\bigcirc \\\\ \\text{C} & & & \\diagdown & \\bigcirc & \\bigcirc \\\\ \\text{D} & & & & \\diagdown & \\bigcirc \\\\ \\text{E} & & & & & \\diagdown \\end{array}$",
+          "This is a game table for 5 teams. Removing the 5 cells on the diagonal leaves $5\\times5-5=20$ cells, and each game appears once in the upper right and once in the lower left, so count only the ○s in the upper right: $20\\div2=10$ games.",
+          "Swapping the number chosen and the number not chosen doesn't change the number of combinations. For example, the number of ways to choose 6 of 8 and the number of ways to choose 2 of 8 are both 28."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "How many games are there in all in a round-robin tournament of 12 teams?",
+        "steps": [
+          "If order matters, there are 12 ways for the first team and 11 for the opponent, so $12\\times11=132$ ways.",
+          "Every game is counted twice, so $132\\div2=66$."
+        ],
+        "answer": "66 games"
+      },
+      {
+        "prompt": "You choose 3 representatives from 9 people. How many ways are there to choose?",
+        "steps": [
+          "The number of arrangements, where order matters, is $9\\times8\\times7=504$.",
+          "The 3 chosen people can be arranged in $3\\times2\\times1=6$ ways, so each group is counted 6 times.",
+          "$504\\div6=84$."
+        ],
+        "answer": "84 ways"
+      },
+      {
+        "prompt": "You choose 9 people out of 11 to play in a game. How many ways are there to choose?",
+        "steps": [
+          "Choosing 9 people is the same as choosing the 2 people who won't play.",
+          "There are $11\\times10=110$ arrangements of the 2 who won't play, and each pair is counted twice, so $110\\div2=55$."
+        ],
+        "answer": "55 ways"
+      }
+    ],
+    "summary": [
+      "A group chosen without caring about order is a combination; if the same items are chosen, it counts as 1 way, even if they were chosen in a different order.",
+      "Find the number of combinations with \"number of arrangements ÷ number of ways to arrange the chosen items.\" Divide by 2 when you choose 2, and by $3\\times2\\times1=6$ when you choose 3.",
+      "When listing, count so that you don't repeat groups with earlier names. When you choose many, it's easier to think of choosing the ones you don't take."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

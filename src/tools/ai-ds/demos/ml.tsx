@@ -8,7 +8,7 @@ function LearningTypesDemo() {
       label: '正解ラベルあり',
       goal: '入力 x から正解 y を予測',
       examples: '家賃予測（回帰）・スパム判定（分類）',
-      hint: '「問題と答えのペア」を大量に見せてルールを学ばせます。E資格でも最頻出の枠組みです。',
+      hint: '「問題と答えのペア」を大量に見せてルールを学ばせます。',
     },
     unsupervised: {
       label: '正解ラベルなし',
@@ -42,29 +42,30 @@ function LearningTypesDemo() {
 }
 
 function LinearRegressionDemo() {
-  const [a, setA] = useState(1.5);
-  const [b, setB] = useState(0.5);
+  // ŷ = a + b·x as in the lesson: a is the intercept, b the slope.
+  const [b, setB] = useState(1.5);
+  const [a, setA] = useState(0.5);
   const pts: [number, number][] = [[1, 2], [2, 4], [3, 5], [4, 8]];
-  // Optimal OLS: a = 1.9, b = 0.0
-  const sse = pts.reduce((acc, [x, y]) => acc + (y - (a * x + b)) ** 2, 0);
+  // Optimal OLS: slope b = 1.9, intercept a = 0.0
+  const sse = pts.reduce((acc, [x, y]) => acc + (y - (a + b * x)) ** 2, 0);
   const mse = sse / pts.length;
 
   return (
-    <DemoCard title="傾き a と切片 b を動かして、最小二乗法（誤差の 2 乗和）を最小にする">
+    <DemoCard title="直線 ŷ = a + bx の傾き b と切片 a を動かして、最小二乗法（誤差の 2 乗和）を最小にする">
       <div className={styles.presets}>
-        <button type="button" onClick={() => { setA(1.9); setB(0.0); }}>最適解 (a=1.9, b=0.0)</button>
-        <button type="button" onClick={() => { setA(1.0); setB(1.0); }}>ズレた直線</button>
+        <button type="button" onClick={() => { setB(1.9); setA(0.0); }}>最適解（傾き b = 1.9、切片 a = 0.0）</button>
+        <button type="button" onClick={() => { setB(1.0); setA(1.0); }}>ズレた直線</button>
       </div>
       <div className={styles.grid}>
-        <DemoSlider label="傾き a" valueText={a.toFixed(1)} min={0} max={3} step={0.1} value={a} onChange={setA} />
-        <DemoSlider label="切片 b" valueText={b.toFixed(1)} min={-2} max={3} step={0.1} value={b} onChange={setB} />
+        <DemoSlider label="傾き b" valueText={b.toFixed(1)} min={0} max={3} step={0.1} value={b} onChange={setB} />
+        <DemoSlider label="切片 a" valueText={a.toFixed(1)} min={-2} max={3} step={0.1} value={a} onChange={setA} />
       </div>
       <DemoMetrics items={[
         { label: '残差平方和 SSE', value: sse.toFixed(2), accent: sse < 1.0 },
         { label: '平均二乗誤差 MSE', value: mse.toFixed(2) },
       ]} />
       <p className={styles.hint}>
-        4 点 (1,2), (2,4), (3,5), (4,8) に対して、傾き a=1.9・切片 b=0.0 のとき残差平方和が最小（0.70）になります。
+        4 点 (1,2), (2,4), (3,5), (4,8) に対して、傾き b = 1.9・切片 a = 0.0 のとき残差平方和が最小（0.70）になります。
       </p>
     </DemoCard>
   );
@@ -76,7 +77,7 @@ function LogisticRegressionDemo() {
   const odds = Math.exp(z);
 
   return (
-    <DemoCard title="線形結合 z = w·x + b を動かして、シグモイド確率とオッズ比を確認">
+    <DemoCard title="線形結合 z = w·x + b を動かして、シグモイド確率とオッズを確認">
       <DemoSlider label="ロジット z = w·x + b" valueText={z.toFixed(1)} min={-5} max={5} step={0.2} value={z} onChange={setZ} />
       <DemoBar label="陽性クラスである予測確率 σ(z)" pct={p * 100} detail={`${(p * 100).toFixed(1)}%`} />
       <DemoMetrics items={[
@@ -108,11 +109,11 @@ function SvmDemo() {
       </div>
       <DemoSlider label="ペナルティ C" valueText={cVal.toFixed(1)} min={0.1} max={25} step={0.1} value={cVal} onChange={setCVal} />
       <DemoMetrics items={[
-        { label: 'マージン幅 2/‖w‖（相対）', value: margin.toFixed(2), accent: true },
+        { label: '幅の目安（相対）', value: margin.toFixed(2), accent: true },
         { label: 'モデルの傾向', value: tendency },
       ]} />
       <p className={styles.hint}>
-        C が大きいほど訓練データの誤分類を許さなくなるため、マージンが狭くなり外れ値に引っ張られやすくなります。
+        この数字は実際のデータで学習した値ではなく、C と幅の関係の向きを示すための目安です。C が大きいほど訓練データの誤分類を許さなくなるため、マージンが狭くなり外れ値に引っ張られやすくなります。
       </p>
     </DemoCard>
   );
@@ -164,7 +165,7 @@ function KnnDemo() {
         { label: '多数決の予測', value: `${pred} クラス`, accent: true },
       ]} />
       <p className={styles.hint}>
-        k = 1 だとすぐ隣のノイズ（赤）に引っ張られてしまいますが、k = 5 にすると周囲の多数派（青）を安定して予測できます。
+        k が小さいと、いちばん近い数点の色だけで予測が決まります。k = 5 にすると、より広い範囲の多数派（青）で予測します。
       </p>
     </DemoCard>
   );

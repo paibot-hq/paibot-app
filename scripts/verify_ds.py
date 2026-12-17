@@ -6,8 +6,11 @@ else is refused), and requires that exactly one choice's value equals it (within
 problem's answer, and that each choice's text shows its value. Every problem's shape is checked too (four distinct choices, an
 answer in range, a tier, a known item). Knowledge problems have no check; their answers rest on the blind review.
 
-The lessons (src/tools/ai-ds/lessons.json, the textbook text of an item page) are checked the same way: their shape, and each
-worked example with a `check` (`expr` and `value`) has expr equal value (within `tol`) and its `answer` show that value.
+The lessons (src/tools/ai-ds/lessons.json, the textbook text of an item page, in two layers) are checked too: their shape (hook,
+3-7 steps each with a quick check whose answer is one of its choices and at most one demo, 2-12 formal sections, 2-3 worked
+examples, a three-line summary), their text (plain with $...$ TeX: balanced dollars, no Markdown, no line breaks, none of the
+wording the lessons avoid) and each worked example with a `check` (`expr` and `value`): expr equals value (within `tol`) and its
+`answer` shows that value. That the TeX renders is left to src/tools/ai-ds/lessons.test.mjs (KaTeX).
 
     python scripts/verify_ds.py              check every bank and the lessons, exit 1 on a problem
     python scripts/verify_ds.py --json F     check one file of problems (a candidate), print the problems as JSON
@@ -351,31 +354,17 @@ def _texts(value, at_least=1):
     return isinstance(value, list) and len(value) >= at_least and all(_text(x) for x in value)
 
 
-def lesson_errors(key, lesson, items=None):
-    """What is wrong with one lesson: its shape, its TeX dollars, and the worked examples' checks."""
+LESSON_FIELDS = {'hook', 'steps', 'formal', 'examples', 'summary', 'reviewedAt'}
+FOLDS = (None, 'derivation', 'advanced')
+MARKDOWN = re.compile(r'\*\*|^#|`|^\s*[-*] ', re.M)
+# Words a lesson does not use: a figure is "この図" wherever it is drawn, and which exam asks what is not the lesson's to say
+# (the items' exams differ, and a wrong claim is an error).
+AVOID = ('上の図', '下の図', '試験に出', '試験で問われ', '頻出', 'ひっかけ')
+DEMO_ID = re.compile(r'(site:)?([a-z0-9-]+)/([a-z0-9-]+)(?::([a-z0-9:-]+))?')
+
+
+def _examples_errors(key, examples, strings):
     errors = []
-    unit, _, item = key.partition('/')
-    if items is not None and item not in items.get(unit, set()):
-        errors.append(f'{key}: no such item in catalog.ts')
-    sections = lesson.get('sections')
-    if not isinstance(sections, list) or not 2 <= len(sections) <= 4:
-        errors.append(f'{key}: needs 2-4 sections')
-        sections = sections if isinstance(sections, list) else []
-    strings = []
-    for n, section in enumerate(sections):
-        where = f'{key}: sections[{n}]'
-        if not _text(section.get('heading')):
-            errors.append(f'{where}: needs a heading')
-        if not _texts(section.get('paragraphs')):
-            errors.append(f'{where}: needs paragraphs')
-        for field in ('formulas', 'after'):
-            if field in section and not _texts(section[field]):
-                errors.append(f'{where}: {field} must be a list of text')
-        strings += [section.get('heading'), *(section.get('paragraphs') or []), *(section.get('after') or [])]
-        for formula in section.get('formulas') or []:
-            if '$' in str(formula):
-                errors.append(f'{where}: a display formula is TeX without $')
-    examples = lesson.get('examples')
     if not isinstance(examples, list) or not 2 <= len(examples) <= 3:
         errors.append(f'{key}: needs 2-3 examples')
         examples = examples if isinstance(examples, list) else []
@@ -387,7 +376,7 @@ def lesson_errors(key, lesson, items=None):
             errors.append(f'{where}: needs 1-6 steps')
         if not _text(example.get('answer')):
             errors.append(f'{where}: needs an answer')
-        strings += [example.get('prompt'), *(example.get('steps') or []), example.get('answer')]
+        strings += [(where, example.get('prompt')), *((where, x) for x in example.get('steps') or []), (where, example.get('answer'))]
         check = example.get('check')
         if check is None:
             continue
@@ -404,11 +393,108 @@ def lesson_errors(key, lesson, items=None):
             errors.append(f'{where}: check.expr is {computed:.6g}, not the value {value} (tol {tol})')
         elif _text(example.get('answer')) and not any(abs(x - value) <= tol + 1e-9 * max(1, abs(value)) for x in numbers_in(example['answer'])):
             errors.append(f'{where}: the answer does not show the value {value}')
-    for text in strings:
-        if isinstance(text, str) and text.count('$') % 2:
-            errors.append(f'{key}: unbalanced $ in {text[:40]!r}')
+    return errors
+
+
+def lesson_errors(key, lesson, items=None):
+    """What is wrong with one lesson (two layers: hook and steps, then formal sections, examples and a summary): its shape, its
+    text (plain with $...$ TeX, no Markdown, no wording the lessons avoid), each quick check's answer, each demo's id, and the
+    worked examples' checks. That its TeX renders is checked by src/tools/ai-ds/lessons.test.mjs (KaTeX)."""
+    errors = []
+    strings = []
+    unit, _, item = key.partition('/')
+    if items is not None and item not in items.get(unit, set()):
+        errors.append(f'{key}: no such item in catalog.ts')
+    if not isinstance(lesson, dict):
+        return [f'{key}: a lesson is an object']
+    for field in lesson:
+        if field not in LESSON_FIELDS:
+            errors.append(f'{key}: unknown field {field}')
+    hook = lesson.get('hook') if isinstance(lesson.get('hook'), dict) else {}
+    if not _text(hook.get('title')) or not _texts(hook.get('lead')) or len(hook['lead']) > 3:
+        errors.append(f'{key}: hook needs a title and 1-3 lead paragraphs')
+    strings += [('hook', hook.get('title')), *(('hook', x) for x in hook.get('lead') or [])]
+
+    steps = lesson.get('steps')
+    if not isinstance(steps, list) or not 3 <= len(steps) <= 7:
+        errors.append(f'{key}: needs 3-7 steps')
+        steps = steps if isinstance(steps, list) else []
+    for n, step in enumerate(steps):
+        where = f'{key}: steps[{n}]'
+        if not _text(step.get('heading')) or not _texts(step.get('paragraphs')) or len(step['paragraphs']) > 3:
+            errors.append(f'{where}: needs a heading and 1-3 paragraphs')
+        for paragraph in step.get('paragraphs') or []:
+            sentences = [x for x in re.split(r'(?<=[。？！])', str(paragraph)) if x.strip()]
+            if len(sentences) > 4:
+                errors.append(f'{where}: a paragraph has {len(sentences)} sentences (4 at most)')
+        demo = step.get('demo')
+        if demo is not None:
+            match = DEMO_ID.fullmatch(str(demo.get('id', ''))) if isinstance(demo, dict) else None
+            if not isinstance(demo, dict) or not _text(demo.get('id')) or not _text(demo.get('spec')):
+                errors.append(f'{where}: demo must be null or {{id, spec}}')
+            elif not match or bool(match.group(1)) == bool(match.group(4)):
+                errors.append(f'{where}: demo id must be site:<unit>/<item> or <unit>/<item>:<name>, not {demo["id"]!r}')
+            elif match.group(1) and items is not None and match.group(3) not in items.get(match.group(2), set()):
+                errors.append(f'{where}: no such item for the demo {demo["id"]!r}')
+            elif not match.group(1) and f'{match.group(2)}/{match.group(3)}' != key:
+                errors.append(f'{where}: a new demo is named after its own item ({key}:<name>), not {demo["id"]!r}')
+        quick = step.get('quick') if isinstance(step.get('quick'), dict) else {}
+        if not all(_text(quick.get(field)) for field in ('q', 'answer', 'why')):
+            errors.append(f'{where}: the quick check needs q, answer and why')
+        choices = quick.get('choices')
+        if choices is not None:
+            if not _texts(choices, 2) or len(choices) > 4:
+                errors.append(f'{where}: choices must be 2-4 texts, or null')
+            elif quick.get('answer') not in choices:
+                errors.append(f'{where}: the quick answer is not one of the choices')
+            elif len(set(choices)) != len(choices):
+                errors.append(f'{where}: duplicate choices')
+            else:
+                strings += [(where, choice) for choice in choices]
+        strings += [(where, step.get('heading')), *((where, x) for x in step.get('paragraphs') or []),
+                    *((where, quick.get(field)) for field in ('q', 'answer', 'why'))]
+
+    formal = lesson.get('formal')
+    if not isinstance(formal, list) or not 2 <= len(formal) <= 12:
+        errors.append(f'{key}: needs 2-12 formal sections')
+        formal = formal if isinstance(formal, list) else []
+    if formal and formal[0].get('fold') is not None:
+        errors.append(f'{key}: the first formal section is not folded')
+    for n, section in enumerate(formal):
+        where = f'{key}: formal[{n}]'
+        if not _text(section.get('heading')) or not _texts(section.get('paragraphs')):
+            errors.append(f'{where}: needs a heading and paragraphs')
+        if section.get('fold') not in FOLDS:
+            errors.append(f'{where}: fold must be null, derivation or advanced')
+        for field in ('formulas', 'after'):
+            if field in section and not _texts(section[field]):
+                errors.append(f'{where}: {field} must be a list of text')
+        for formula in section.get('formulas') or []:
+            if '$' in str(formula):
+                errors.append(f'{where}: a display formula is TeX without $')
+        strings += [(where, section.get('heading')), *((where, x) for x in (section.get('paragraphs') or []) + (section.get('after') or []))]
+
+    errors += _examples_errors(key, lesson.get('examples'), strings)
+    summary = lesson.get('summary')
+    if not _texts(summary) or len(summary) != 3:
+        errors.append(f'{key}: the summary is exactly 3 lines')
+    strings += [('summary', x) for x in summary or []] if isinstance(summary, list) else []
     if 'reviewedAt' in lesson and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(lesson['reviewedAt'])):
         errors.append(f'{key}: reviewedAt must be a date')
+
+    for where, text in strings:
+        if not isinstance(text, str):
+            continue
+        where = where if where.startswith(key) else f'{key}: {where}'
+        if '\n' in text:
+            errors.append(f'{where}: a line break in {text[:40]!r}')
+        if text.count('$') % 2:
+            errors.append(f'{where}: unbalanced $ in {text[:40]!r}')
+        if MARKDOWN.search(text):
+            errors.append(f'{where}: Markdown in {text[:40]!r}')
+        for word in AVOID:
+            if word in text:
+                errors.append(f'{where}: avoid 「{word}」 in {text[:40]!r}')
     return errors
 
 

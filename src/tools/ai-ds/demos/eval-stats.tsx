@@ -6,6 +6,8 @@ function ValidationDemo() {
   const [k, setK] = useState(5);
   const valSize = Math.round(n / k);
   const trainSize = n - valSize;
+  // When K does not divide N the folds differ by one; the counts shown are rounded.
+  const about = n % k !== 0 ? '約 ' : '';
 
   return (
     <DemoCard title="K 分割交差検証で K を変えると、学習データ量と計算回数はどう変わる？">
@@ -19,12 +21,12 @@ function ValidationDemo() {
         <DemoSlider label="分割数 K" valueText={`${k} 分割`} min={2} max={20} value={k} onChange={setK} />
       </div>
       <DemoMetrics items={[
-        { label: '1 回あたりの学習データ', value: `${trainSize} 件 (${Math.round((trainSize / n) * 100)}%)` },
-        { label: '1 回あたりの検証データ', value: `${valSize} 件` },
+        { label: '1 回あたりの学習データ', value: `${about}${trainSize} 件 (${Math.round((trainSize / n) * 100)}%)` },
+        { label: '1 回あたりの検証データ', value: `${about}${valSize} 件` },
         { label: 'モデル学習回数', value: `${k} 回`, accent: true },
       ]} />
       <p className={styles.hint}>
-        K を増やすほど 1 回に使える学習データが増えバイアスは減りますが、学習を K 回繰り返すため計算時間が K 倍に増えます。
+        K を増やすほど1回に使える学習データは増えますが、学習を K 回繰り返すので計算はおよそ K 倍になります。
       </p>
     </DemoCard>
   );
@@ -36,11 +38,15 @@ function ClassificationMetricsDemo() {
   const [fn, setFn] = useState(2);
   const [tn, setTn] = useState(88);
 
-  const total = tp + fp + fn + tn || 1;
-  const acc = (tp + tn) / total;
+  const total = tp + fp + fn + tn;
+  const acc = total > 0 ? (tp + tn) / total : 0;
+  // With no positive predictions (TP + FP = 0) precision is undefined, with no actual positives (TP + FN = 0) recall is;
+  // they are shown as 0, and said so. F1 = 2TP / (2TP + FP + FN) is undefined only when both are.
   const prec = tp + fp > 0 ? tp / (tp + fp) : 0;
   const rec = tp + fn > 0 ? tp / (tp + fn) : 0;
-  const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+  const f1 = 2 * tp + fp + fn > 0 ? (2 * tp) / (2 * tp + fp + fn) : 0;
+  const shown = (x: number, defined: boolean) =>
+    total === 0 ? '—' : `${(x * 100).toFixed(1)}%${defined ? '' : '（未定義。ここでは 0 とします）'}`;
 
   return (
     <DemoCard title="混同行列（TP / FP / FN / TN）を動かして、正解率の罠と F1 を体感">
@@ -58,10 +64,10 @@ function ClassificationMetricsDemo() {
         <DemoSlider label="TN（正しく陰性）" valueText={`${tn}`} min={0} max={100} value={tn} onChange={setTn} />
       </div>
       <DemoMetrics items={[
-        { label: '正解率 Accuracy', value: `${(acc * 100).toFixed(1)}%` },
-        { label: '適合率 Precision', value: `${(prec * 100).toFixed(1)}%` },
-        { label: '再現率 Recall', value: `${(rec * 100).toFixed(1)}%` },
-        { label: 'F1 スコア', value: `${(f1 * 100).toFixed(1)}%`, accent: true },
+        { label: '正解率 Accuracy', value: shown(acc, true) },
+        { label: '適合率 Precision', value: shown(prec, tp + fp > 0) },
+        { label: '再現率 Recall', value: shown(rec, tp + fn > 0) },
+        { label: 'F1 スコア', value: shown(f1, 2 * tp + fp + fn > 0), accent: true },
       ]} />
       <p className={styles.hint}>
         「全部陰性予測」ボタンを押してみてください。不均衡データでは正解率が 95% なのに F1 は 0% になるため、Precision・Recall・F1 の確認が不可欠です。
@@ -75,8 +81,10 @@ function RocAucDemo() {
   // Fixed scores for 5 positives and 5 negatives
   const pos = [0.92, 0.81, 0.68, 0.54, 0.35];
   const neg = [0.62, 0.44, 0.31, 0.19, 0.08];
-  const tpr = pos.filter(s => s >= threshold).length / pos.length;
-  const fpr = neg.filter(s => s >= threshold).length / neg.length;
+  // The slider's steps carry rounding errors (0.35 may be 0.35000000000000003): compare with the threshold rounded.
+  const t = Math.round(threshold * 100) / 100;
+  const tpr = pos.filter(s => s >= t).length / pos.length;
+  const fpr = neg.filter(s => s >= t).length / neg.length;
 
   return (
     <DemoCard title="分類のしきい値 t を動かして、TPR（真陽性率）と FPR（偽陽性率）のトレードオフを見る">
@@ -98,16 +106,13 @@ function RegressionMetricsDemo() {
   const mae = errs.reduce((a, b) => a + Math.abs(b), 0) / errs.length;
   const mse = errs.reduce((a, b) => a + b * b, 0) / errs.length;
   const rmse = Math.sqrt(mse);
-  const ssTot = 100;
-  const r2 = 1 - (errs.reduce((a, b) => a + b * b, 0) / ssTot);
 
   return (
-    <DemoCard title="5 件中 1 件だけ外れ値の誤差を増やすと、MAE・RMSE・R² はどう変わる？">
+    <DemoCard title="5 件中 1 件だけ外れ値の誤差を増やすと、MAE・RMSE はどう変わる？">
       <DemoSlider label="外れ値 1 件の誤差" valueText={`${outlierErr}`} min={1} max={12} step={1} value={outlierErr} onChange={setOutlierErr} />
       <DemoMetrics items={[
         { label: 'MAE', value: mae.toFixed(2) },
         { label: 'RMSE', value: rmse.toFixed(2), accent: outlierErr >= 6 },
-        { label: '決定係数 R²', value: r2.toFixed(2) },
       ]} />
       <p className={styles.hint}>
         誤差を 2 乗する RMSE は、1 件の大きな外れ値に強く引っ張られて MAE より大きく跳ね上がります。
@@ -119,8 +124,9 @@ function RegressionMetricsDemo() {
 function OverfittingDemo() {
   const [deg, setDeg] = useState(3);
   const trainErr = Math.max(0.04, 1.2 * Math.exp(-0.35 * deg));
-  const valErr = 0.25 + 0.045 * Math.pow(deg - 4, 2);
-  const state = deg <= 2 ? '学習不足（高バイアス）' : deg <= 5 ? 'ちょうど良い汎化' : '過学習（高バリアンス）';
+  // Illustrative curves: validation error never below training error, lowest at degree 4 (0.448; degree 5 is 0.449).
+  const valErr = 0.30 + 0.045 * Math.pow(deg - 4, 2) + trainErr * 0.5;
+  const state = deg <= 2 ? '未学習' : deg <= 5 ? 'ちょうど良い' : '過学習';
 
   return (
     <DemoCard title="モデルの複雑さ（多項式の次数）を上げると、訓練誤差と検証誤差はどう離れる？">
@@ -180,7 +186,7 @@ function DescriptiveDemo() {
         { label: '中央値（Median）', value: `${median.toLocaleString()} 万円` },
       ]} />
       <p className={styles.hint}>
-        1 人が 1 億円になっても中央値は 400 万円のまま動きませんが、平均値は一気に 2,300 万円まで跳ね上がります。歪んだ分布では中央値や四分位範囲が重要です。
+        5 人目を 400 万円以上にしている間は、1 億円になっても中央値は 400 万円のまま動きませんが、平均値は一気に 2,300 万円まで跳ね上がります。歪んだ分布では中央値や四分位範囲が重要です。
       </p>
     </DemoCard>
   );

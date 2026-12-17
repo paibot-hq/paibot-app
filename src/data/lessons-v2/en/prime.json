@@ -1,0 +1,203 @@
+{
+  "prime/prime": {
+    "hook": {
+      "title": "Keep breaking 12 into smaller pieces, and you always end up with the same parts",
+      "lead": [
+        "12 can be written as $3\\times4$ or as $2\\times6$. But if you break these down further, 4 into $2\\times2$ and 6 into $2\\times3$, both end up as $2\\times2\\times3$, which cannot be broken down any further.",
+        "A number that cannot be broken down any further is called a prime number, and breaking an integer into a product of prime numbers is called prime factorization. On this page, we look at how to tell whether a number is prime, how to factor by dividing by small primes in order, how to write the result with powers, and what it is useful for."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Numbers divisible only by 1 and themselves",
+        "paragraphs": [
+          "The factors of 2 are 1 and 2, and the factors of 7 are only 1 and 7. A natural number like this, with no factors other than 1 and itself, is called a prime number. On the other hand, 6 has four factors, 1, 2, 3, and 6, so it is not prime.",
+          "There are 10 prime numbers up to 30: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29. 2 is the only even prime; every even number 4 or greater is divisible by 2, so it is not prime. Also, 1 has only one factor, and by convention it is not counted as a prime."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following is a prime number?",
+          "choices": [
+            "21",
+            "27",
+            "31"
+          ],
+          "answer": "31",
+          "why": "$21=3\\times7$ and $27=3\\times9$, so both have factors other than 1 and themselves. 31 is not divisible by any of 2, 3, or 5. $7\\times7=49$ is greater than 31, so you do not need to check primes 7 or greater, and its only factors are 1 and 31."
+        }
+      },
+      {
+        "heading": "Break a natural number into a product of primes only",
+        "paragraphs": [
+          "Writing a natural number as a product of prime numbers only is called prime factorization. Each of the primes in the product is called a prime factor of the number. $30=2\\times3\\times5$, so the prime factors of 30 are 2, 3, and 5.",
+          "If you stop at $12=3\\times4$, the prime factorization is not finished yet, because 4 is not prime. Break it down to $4=2\\times2$ and write $12=2\\times2\\times3$. The order of the factors does not matter, but usually we list them starting from the smallest prime."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one is the prime factorization of 66?",
+          "choices": [
+            "$2\\times33$",
+            "$2\\times3\\times11$",
+            "$6\\times11$"
+          ],
+          "answer": "$2\\times3\\times11$",
+          "why": "33 can still be broken into $3\\times11$, and 6 into $2\\times3$. The one that is a product of primes only is $2\\times3\\times11$."
+        }
+      },
+      {
+        "heading": "Divide by small primes in order",
+        "paragraphs": [
+          "A large number can be broken down without missing anything by dividing by small primes in order. For 60, divide by 2 to get 30, divide by 2 again to get 15; it is not divisible by 2, so divide by 3 to get 5. 5 is prime, so you stop here.",
+          "Multiply all the primes you divided by and the prime left at the end: $60=2\\times2\\times3\\times5$. This calculation is easy to organize in a \"ladder\" layout, writing the divisors on the left and the quotients underneath. Stop when the last quotient is prime."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the prime factorization of 150, how many prime factors of 5 are there? Answer with a number.",
+          "choices": null,
+          "answer": "2",
+          "why": "$150\\div2=75$, $75\\div3=25$, $25\\div5=5$, so $150=2\\times3\\times5\\times5$. There are two 5s."
+        }
+      },
+      {
+        "heading": "Combine repeated primes with powers",
+        "paragraphs": [
+          "When the same prime appears several times, combine them using a power. $60=2\\times2\\times3\\times5=2^2\\times3\\times5$. The exponent tells how many times that prime is multiplied.",
+          "For 600, dividing by 2 three times gives 300, 150, 75; dividing by 3 gives 25; dividing by 5 gives 5, so $600=2\\times2\\times2\\times3\\times5\\times5=2^3\\times3\\times5^2$. After writing it, multiply back, $8\\times3\\times25=600$, to catch mistakes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What number goes in the $\\square$ in $48=2^{\\square}\\times3$? Answer with a number.",
+          "choices": null,
+          "answer": "4",
+          "why": "$48\\div2=24$, $24\\div2=12$, $12\\div2=6$, $6\\div2=3$: you can divide by 2 four times, so $48=2^4\\times3$. Multiplying back gives $16\\times3=48$."
+        }
+      },
+      {
+        "heading": "Use prime factorization to make a perfect square",
+        "paragraphs": [
+          "For a number that is the square of a natural number, like $36=2^2\\times3^2=(2\\times3)^2=6^2$, every exponent in its prime factorization is even.",
+          "Suppose you want to multiply 50 by the smallest possible natural number to make it the square of a natural number. $50=2\\times5^2$, and only the exponent of 2 is odd, so multiplying by 2 gives $2^2\\times5^2=100=10^2$. Think of it as supplying the missing prime."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Multiply 75 by the smallest possible natural number to make it the square of a natural number. What number do you multiply by? Answer with a number.",
+          "choices": null,
+          "answer": "3",
+          "why": "$75=3\\times5^2$, and the exponent of 3 is odd. Multiplying by 3 gives $3^2\\times5^2=225=15^2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Prime numbers and composite numbers",
+        "fold": null,
+        "paragraphs": [
+          "The \"numbers divisible only by 1 and themselves\" from earlier are defined precisely as follows. A natural number greater than 1 with no factors other than 1 and itself is called a prime number. A natural number greater than 1 that is not prime is called a composite number. 1 is neither prime nor composite."
+        ],
+        "formulas": [
+          "2,\\ 3,\\ 5,\\ 7,\\ 11,\\ 13,\\ 17,\\ 19,\\ 23,\\ 29,\\ \\ldots"
+        ],
+        "after": [
+          "To check whether a number is prime, try dividing it by the small primes 2, 3, 5, 7, … in order. If it is not divisible by any prime $p$ before you reach $p\\times p>n$, the number $n$ is prime. 97 is not divisible by any of 2, 3, 5, or 7, and $11\\times11=121>97$, so it is prime.",
+          "Common mistake: 91 looks prime, but $91=7\\times13$. Likewise, $51=3\\times17$ and $57=3\\times19$ are not prime. Checking whether the sum of the digits is a multiple of 3 (if so, the number is divisible by 3) makes these easier to spot."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find a prime factorization, and why there is only one",
+        "fold": null,
+        "paragraphs": [
+          "The \"ladder\" layout from earlier is written as follows. Write the primes on the left and the quotients on the right, and stop when the last quotient is prime."
+        ],
+        "formulas": [
+          "\\begin{array}{r|r} 2 & 60 \\\\ \\hline 2 & 30 \\\\ \\hline 3 & 15 \\\\ \\hline & 5 \\end{array}\\qquad 60=2^2\\times3\\times5"
+        ],
+        "after": [
+          "Whatever order you divide in, the prime factorization is the same, apart from the order of the factors. Whether you split $60=6\\times10=(2\\times3)\\times(2\\times5)$ or $60=4\\times15=(2\\times2)\\times(3\\times5)$, you get $2^2\\times3\\times5$.",
+          "Derivation: if 1 counted as a prime, you could multiply by 1 any number of times, as in $12=2^2\\times3=1\\times2^2\\times3=1\\times1\\times2^2\\times3$, and the factorization would no longer be unique. 1 is left out of the primes to keep the factorization unique."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing with powers",
+        "fold": null,
+        "paragraphs": [
+          "In \"combine with powers\" from earlier, the product of $k$ copies of the same prime $p$ is written $p^k$. The answer to a prime factorization is usually written with powers, starting from the smallest prime."
+        ],
+        "formulas": [
+          "2\\times2\\times2\\times3\\times5\\times5=2^3\\times3\\times5^2=600"
+        ],
+        "after": [
+          "Common mistake: do not write $48=2^3\\times3$. $2^3\\times3=24$; you divided by 2 one time too few. The correct answer is $48=2^4\\times3$.",
+          "Common mistake: do not write $200=2^2\\times5^3$. $2^2\\times5^3=4\\times125=500$. $200=2\\times100=2\\times2^2\\times5^2$, so the correct answer is $200=2^3\\times5^2$. After writing the exponents, always multiply back to check."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Perfect squares and prime factorization",
+        "fold": null,
+        "paragraphs": [
+          "\"Every exponent is even\" from earlier is a way to recognize numbers that are the square of a natural number (perfect squares). A natural number $n$ is a perfect square exactly when every exponent in the prime factorization of $n$ is even."
+        ],
+        "formulas": [
+          "2^2\\times3^2\\times5^2=(2\\times3\\times5)^2=30^2=900"
+        ],
+        "after": [
+          "If the exponents are even, the number can be written as the square of the number with half those exponents. Conversely, if some exponent is odd, multiplying by that prime once more, or dividing by that prime once, makes the exponent even. For $50=2\\times5^2$, dividing by 2 also gives $25=5^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Greatest common factor, least common multiple, and the number of factors",
+        "fold": "advanced",
+        "paragraphs": [
+          "With prime factorizations, you can read off the greatest common factor and the least common multiple from the exponents. For the greatest common factor, multiply the common prime factors using the smaller exponents; for the least common multiple, multiply all the prime factors using the larger exponents."
+        ],
+        "formulas": [
+          "12=2^2\\times3,\\quad150=2\\times3\\times5^2",
+          "(\\text{greatest common factor})=2\\times3=6,\\quad(\\text{least common multiple})=2^2\\times3\\times5^2=300"
+        ],
+        "after": [
+          "Going further: the number of factors of $n=p^a\\times q^b$ ($p$ and $q$ different primes) is $(a+1)\\times(b+1)$. That is because you can use $p$ anywhere from 0 to $a$ times, and $q$ anywhere from 0 to $b$ times. For $12=2^2\\times3$, it is $(2+1)\\times(1+1)=6$, matching 1, 2, 3, 4, 6, 12."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the prime factorization of 126.",
+        "steps": [
+          "The ones digit is even, so it is divisible by 2: $126\\div2=63$.",
+          "The digits of 63 add up to 9, so it is divisible by 3: $63\\div3=21$, $21\\div3=7$.",
+          "7 is prime, so stop. $126=2\\times3\\times3\\times7$.",
+          "Combine the repeated primes: $2\\times3^2\\times7$. Multiplying back gives $2\\times9\\times7=126$."
+        ],
+        "answer": "$126=2\\times3^2\\times7$"
+      },
+      {
+        "prompt": "Find the prime factorization of 1001.",
+        "steps": [
+          "The ones digit is 1, so it is not divisible by 2 or 5, and the digits add up to 2, so it is not divisible by 3 either.",
+          "Dividing by 7 gives $1001\\div7=143$.",
+          "143 is not divisible by 7; dividing by 11 gives $143\\div11=13$. 13 is prime.",
+          "$1001=7\\times11\\times13$. Multiplying back gives $77\\times13=1001$."
+        ],
+        "answer": "$1001=7\\times11\\times13$"
+      },
+      {
+        "prompt": "Multiply 245 by the smallest possible natural number to make it the square of a natural number. Find the number to multiply by.",
+        "steps": [
+          "Find the prime factorization of 245: $245\\div5=49$ and $49=7\\times7$, so $245=5\\times7^2$.",
+          "Only 5 has an odd exponent, so multiplying by one more 5 makes all the exponents even.",
+          "$245\\times5=5^2\\times7^2=(5\\times7)^2=35^2=1225$."
+        ],
+        "answer": "5 ($245\\times5=1225=35^2$)"
+      }
+    ],
+    "summary": [
+      "A natural number greater than 1 whose only factors are 1 and itself is a prime number. 1 is not prime, and 2 is the only even prime.",
+      "For prime factorization, divide by small primes in order and stop when the last quotient is prime. The result is unique, apart from the order of the factors.",
+      "Combine repeated primes with powers, and multiply back to check. If every exponent is even, the number is a perfect square; supplying the missing primes makes a perfect square."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

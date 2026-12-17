@@ -13,7 +13,10 @@ export interface Localized { ja: string; en: string; zh: string }
 // A figure: a shape drawn from numbers by the components that draw the quiz problems' figures (`shape` is a
 // figure problem's `which`, `numbers` its question), or a coordinate graph. The caption is shown under it and read out
 // as its description. It goes after a section's formulas, or under an example's question.
-export type LessonFigure = { caption: Localized } & ({ shape: string; numbers: string } | { graph: LessonGraph });
+export type LessonFigureDrawing = { shape: string; numbers: string } | { graph: LessonGraph };
+export type LessonFigure = { caption: Localized } & LessonFigureDrawing;
+// The same in a two-layer lesson (lib/math-lessons-v2.server.ts), one file per language: the caption is in that language.
+export type LessonFigureText = { caption: string } & LessonFigureDrawing;
 export interface LessonSection { heading: Localized; paragraphs: Localized[]; formulas?: string[]; figures?: LessonFigure[]; after?: Localized[] }
 // value: a chain equal to the question; factor: the same, ending fully factored; solve: equations with the question's solutions.
 export type LessonExample =

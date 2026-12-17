@@ -1,0 +1,377 @@
+{
+  "quartiles/quartiles": {
+    "hook": {
+      "title": "Two groups with the same mean and the same median: how do you compare how \"spread out\" their scores are?",
+      "lead": [
+        "On a test, Group A and Group B (9 people each) both had a mean score of 61 points and a median of 61 points. But when you line up the scores, Group A's are bunched together between 52 and 70 points, while Group B's are spread out from 35 to 86 points.",
+        "If you extend the idea of the median to the lower half and the upper half, you can find the values that split the data into four parts (the quartiles) and express the spread as a number. On this page, you'll find quartiles using the junior high textbook method and compare spreads with the interquartile range."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Quartiles: the values that split data into four parts",
+        "paragraphs": [
+          "The handball throw records (m) of 11 people, in order from smallest, were 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, and 31. The middle value, the 6th, 21, is the median, and it splits the data into a lower half of 5 values and an upper half of 5 values. In this figure, move the points and see how the quartiles are determined.",
+          "The median of the lower half, 12, 15, 16, 18, 19, is 16, and the median of the upper half, 22, 24, 25, 28, 31, is 25. These three values, 16, 21, and 25, split the data into roughly four equal parts. From smallest, they are called the first quartile, the second quartile (the median), and the third quartile, and together they are called the quartiles."
+        ],
+        "demo": {
+          "id": "quartiles/quartiles:halves"
+        },
+        "quick": {
+          "q": "Which of the quartiles is the same as the median?",
+          "choices": [
+            "The first quartile",
+            "The second quartile",
+            "The third quartile"
+          ],
+          "answer": "The second quartile",
+          "why": "The median is the middle value that splits the data into a lower half and an upper half, and it is the second quartile."
+        }
+      },
+      {
+        "heading": "If the number of values is odd, leave out the median and split into halves",
+        "paragraphs": [
+          "For the 9 data values 7, 9, 10, 12, 15, 17, 18, 20, and 23, the median is the 5th value, 15. When the number of values is odd, don't put the median, 15, in either half; split the data into 4 values each: the lower half 7, 9, 10, 12 and the upper half 17, 18, 20, 23.",
+          "The lower half has 4 values (an even number), so the first quartile is the mean of the middle two: $(9+10)\\div2=9.5$. In the same way for the upper half, $(18+20)\\div2=19$ is the third quartile."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Find the third quartile of the data 3, 5, 8, 10, 13, 14, 18.",
+          "choices": null,
+          "answer": "14",
+          "why": "There are 7 values, so the median is the 4th value, 10, and leaving it out, the upper half is 13, 14, 18. Its median, 14, is the third quartile."
+        }
+      },
+      {
+        "heading": "If the number of values is even, split exactly in half",
+        "paragraphs": [
+          "For the 8 data values 11, 13, 14, 16, 20, 21, 25, and 30, the median is the mean of the 4th and 5th values: $(16+20)\\div2=18$. When the number of values is even, split the data exactly in half: the lower 4 values, 11, 13, 14, 16, and the upper 4 values, 20, 21, 25, 30.",
+          "The first quartile is the mean of the middle two values of the lower half, $(13+14)\\div2=13.5$, and the third quartile is the mean of the middle two values of the upper half, $(21+25)\\div2=23$. With 10 data values, the lower and upper halves have 5 values each, and the 3rd value of each half is the quartile itself."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Find the first quartile of the data 4, 6, 9, 12, 15, 20.",
+          "choices": null,
+          "answer": "6",
+          "why": "There are 6 values, so the lower half is the 3 values 4, 6, 9. Its median, 6, is the first quartile."
+        }
+      },
+      {
+        "heading": "The interquartile range is the spread of the middle half",
+        "paragraphs": [
+          "The value you get by subtracting the first quartile from the third quartile is called the interquartile range. In the handball throw example, it's $25-16=9$, or 9 m. The records of roughly the middle half of the people fall within this 9 m span.",
+          "If the maximum, 31 m, changes to 60 m, the range (maximum − minimum) changes a lot, from $31-12=19$ m to $60-12=48$ m. But the median of the upper half, 22, 24, 25, 28, 60, stays 25, so the interquartile range stays 9 m. The interquartile range is a measure of spread that is hardly affected by values that stick out far from the rest."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the first quartile is 23 and the third quartile is 41, what is the interquartile range?",
+          "choices": null,
+          "answer": "18",
+          "why": "The interquartile range is third quartile − first quartile, so it's $41-23=18$."
+        }
+      },
+      {
+        "heading": "Even with the same mean, the spread can differ",
+        "paragraphs": [
+          "The scores of Group A from the start are 52, 56, 58, 60, 61, 62, 64, 66, 70, and those of Group B are 35, 40, 48, 55, 61, 70, 74, 80, 86; both have a mean and a median of 61 points. Finding the quartiles, Group A has a first quartile of 57 and a third quartile of 65, for an interquartile range of 8 points, while Group B has 44 and 77, for an interquartile range of 33 points.",
+          "You can see that the middle half of the scores is more widely spread out in Group B. Looking at the interquartile range, not just the mean or the median, makes the difference between the two groups clear."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The interquartile range was 12 points for Class A and 20 points for Class B. In which class is the middle half of the scores more widely spread out?",
+          "choices": [
+            "Class B",
+            "Class A"
+          ],
+          "answer": "Class B",
+          "why": "The larger the interquartile range, the wider the span over which roughly the middle half of the data is spread. That's Class B, with 20 points."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How to find quartiles (the junior high textbook method)",
+        "fold": null,
+        "paragraphs": [
+          "The \"medians of the lower and upper halves\" from earlier are found precisely by the following steps. Arrange the data in order from smallest, and split it into a lower half and an upper half at the median (the second quartile, $Q_2$). When the number of values is odd, put the median in neither half; when it's even, split exactly in half. The median of the lower half is the first quartile, $Q_1$, and the median of the upper half is the third quartile, $Q_3$."
+        ],
+        "formulas": [
+          "Q_1\\le Q_2\\le Q_3"
+        ],
+        "after": [
+          "If a half has an odd number of values, take its middle value; if even, take the mean of its middle two values. If the number of data values is $n$, each half has $\\frac{n-1}{2}$ values when $n$ is odd and $\\frac{n}{2}$ values when it is even. Spreadsheet software and the like use other definitions, so the same data can give slightly different values (see Going further for details). In junior high problems, use the method described here.",
+          "Common mistake: Splitting without sorting, and putting the median in a half when the number of values is odd. For the 9 data values 7, 9, 10, 12, 15, 17, 18, 20, 23, if you put the median, 15, in the lower half, the lower half has 5 values and you get $Q_1=10$, which differs from the correct 9.5."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Interquartile range",
+        "fold": null,
+        "paragraphs": [
+          "The \"spread of the middle half\" from earlier is, precisely, the interquartile range, defined by the formula below. It's shown next to the range, which describes the spread of all the data."
+        ],
+        "formulas": [
+          "\\text{interquartile range}=Q_3-Q_1",
+          "\\text{range}=\\text{maximum}-\\text{minimum}"
+        ],
+        "after": [
+          "Each of the four parts, from the minimum to $Q_1$, from $Q_1$ to $Q_2$, from $Q_2$ to $Q_3$, and from $Q_3$ to the maximum, contains roughly 25% of the data. The interquartile range is the spread of roughly the middle 50%, and the range is the spread of all the data.",
+          "Common mistake: Using the median for the interquartile range. $Q_3-Q_2$ and $Q_2-Q_1$ are only parts of the interquartile range; the interquartile range is $Q_3-Q_1$. It's also a different value from the range (maximum − minimum)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: How this differs from other methods",
+        "fold": "advanced",
+        "paragraphs": [
+          "The method above is the junior high textbook method. There are several ways to define quartiles, and spreadsheet software, programs, and this site's AI & Data Science lessons (descriptive statistics) use a different method."
+        ],
+        "after": [
+          "In the AI & Data Science lessons, the values are numbered 0, 1, … in order from smallest, $Q_1$ is the value at position (number of data values − 1) × 0.25, and when the position isn't a whole number, the value is found by dividing the gap between the two neighboring values in proportion (interpolation). For example, for the 5 values 1, 2, 4, 7, 9, this lesson's method gives $Q_1=(1+2)\\div2=1.5$ and $Q_3=(7+9)\\div2=8$, but the AI & Data Science lessons' method gives $Q_1=2$ and $Q_3=7$.",
+          "Both share the same idea, \"the values at the positions that split the data into four equal parts,\" and when there is a lot of data, the difference is usually small. In junior high problems, use this lesson's method."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: Quartile deviation",
+        "fold": "advanced",
+        "paragraphs": [
+          "Half of the interquartile range is called the quartile deviation, and it's sometimes used as a measure of spread."
+        ],
+        "formulas": [
+          "\\text{quartile deviation}=\\frac{Q_3-Q_1}{2}"
+        ],
+        "after": [
+          "In the handball throw example, it's half of the 9 m interquartile range: $9\\div2=4.5$ m. The interquartile range and the quartile deviation have similar names, but they differ by a factor of 2, so check which one you're asked to find."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the first quartile, the third quartile, and the interquartile range of the 10 data values 6, 8, 11, 13, 15, 18, 22, 24, 27, 35.",
+        "steps": [
+          "There are 10 values (an even number), so the median is the mean of the 5th and 6th values: $(15+18)\\div2=16.5$.",
+          "The lower half is 6, 8, 11, 13, 15, and its median, 11, is the first quartile.",
+          "The upper half is 18, 22, 24, 27, 35, and its median, 24, is the third quartile.",
+          "The interquartile range is $24-11=13$."
+        ],
+        "answer": "First quartile 11, third quartile 24, interquartile range 13"
+      },
+      {
+        "prompt": "Find the first quartile, the third quartile, and the interquartile range of the 9 data values 21, 23, 26, 30, 32, 35, 37, 40, 44.",
+        "steps": [
+          "There are 9 values (an odd number), so the median is the 5th value, 32; leave it out and split the data into a lower half and an upper half.",
+          "The median of the lower half, 21, 23, 26, 30, is $(23+26)\\div2=24.5$, and this is the first quartile.",
+          "The median of the upper half, 35, 37, 40, 44, is $(37+40)\\div2=38.5$, and this is the third quartile.",
+          "The interquartile range is $38.5-24.5=14$."
+        ],
+        "answer": "First quartile 24.5, third quartile 38.5, interquartile range 14"
+      },
+      {
+        "prompt": "The commuting times to school (minutes) of 7 people were 14, 9, 21, 6, 17, 11, and 25. Find the quartiles and the interquartile range.",
+        "steps": [
+          "First, arrange them in order from smallest: 6, 9, 11, 14, 17, 21, 25.",
+          "There are 7 values, so the median is the 4th value, 14.",
+          "Leaving out 14, the median of the lower half, 6, 9, 11, is 9, the first quartile, and the median of the upper half, 17, 21, 25, is 21, the third quartile.",
+          "The interquartile range is $21-9=12$."
+        ],
+        "answer": "First quartile 9 minutes, median 14 minutes, third quartile 21 minutes, interquartile range 12 minutes"
+      }
+    ],
+    "summary": [
+      "Arrange the data in order from smallest and split it into a lower half and an upper half at the median (the second quartile). The median of the lower half is the first quartile, $Q_1$, and the median of the upper half is the third quartile, $Q_3$; when the number of values is odd, put the median in neither half.",
+      "The interquartile range, $Q_3-Q_1$, describes the spread of roughly the middle half of the data; unlike the range, it's a measure of spread that is hardly affected by values that stick out far from the rest.",
+      "Software and the like can give slightly different values for quartiles. In junior high problems, use this textbook method."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "quartiles/boxplot": {
+    "hook": {
+      "title": "Class 2 has the wider range, but is Class 1 more \"spread out\"? Comparing with box plots",
+      "lead": [
+        "When you compare the test scores of two classes, the mean or the median alone doesn't tell you how the scores are spread out. On the other hand, lining up everyone's scores and comparing them is a lot of work.",
+        "A box plot sums up five values in a single diagram: the minimum, the first quartile, the median, the third quartile, and the maximum. By lining up several groups side by side, you can compare the differences in their distributions at a glance."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Draw the box and whiskers from five values",
+        "paragraphs": [
+          "The handball throw records of 11 people, 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, 31 (m), have a first quartile of 16 m, a median of 21 m, and a third quartile of 25 m. Plotting these on a number line together with the minimum, 12 m, and the maximum, 31 m, gives the box plot in this figure.",
+          "Show the part from the first quartile to the third quartile as a rectangular box, and draw a vertical line inside the box at the position of the median. From the left and right sides of the box, extend lines out to the minimum and the maximum. These lines are called whiskers."
+        ],
+        "figures": [
+          {
+            "caption": "A box plot of the handball throw records. The left whisker runs from 12 to 16, the box runs from 16 to 25 with a vertical line inside it at 21, and the right whisker runs from 25 to 31.",
+            "shape": "box-iqr",
+            "numbers": "12, 16, 21, 25, 31"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a box plot, what shows the median?",
+          "choices": [
+            "The left end of the box",
+            "The right end of the whisker",
+            "The vertical line inside the box"
+          ],
+          "answer": "The vertical line inside the box",
+          "why": "The left end of the box is the first quartile, and the right end of the whisker is the maximum. The median is shown by the vertical line drawn inside the box."
+        }
+      },
+      {
+        "heading": "The length of the box is the interquartile range; the overall length is the range",
+        "paragraphs": [
+          "The length from the left end to the right end of the box is third quartile − first quartile, that is, the interquartile range. For the handball throw, it's $25-16=9$, or 9 m. The length from the left end to the right end of the whiskers is maximum − minimum, that is, the range: $31-12=19$, or 19 m.",
+          "Just by looking at a single box plot, you can read both the spread of roughly the middle half (the box) and the spread of all the data (from one whisker end to the other)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A box plot has a minimum of 9, a first quartile of 17, a median of 23, a third quartile of 34, and a maximum of 52. What is the interquartile range?",
+          "choices": null,
+          "answer": "17",
+          "why": "The interquartile range is the length of the box: third quartile − first quartile. $34-17=17$."
+        }
+      },
+      {
+        "heading": "The four parts hold about the same number of values",
+        "paragraphs": [
+          "The five values divide a box plot into four parts (the left whisker, the left half of the box, the right half of the box, and the right whisker), and each part holds roughly 25% of the data. For the handball throw, the left whisker (12–16 m) is 4 m long and the right whisker (25–31 m) is 6 m long, but each of these parts holds 3 people: 12, 15, 16 and 25, 28, 31.",
+          "A long whisker or a long half of the box means the data in that part are widely spread out, not that there are many values. In this figure, move the rightmost point far away, and check that only the right whisker gets longer while the box stays the same."
+        ],
+        "demo": {
+          "id": "quartiles/quartiles:halves:box"
+        },
+        "quick": {
+          "q": "In a box plot, the right whisker was 3 times as long as the left whisker. Which statement about the number of data values in the right whisker's part is correct?",
+          "choices": [
+            "About 3 times as many as in the left whisker's part",
+            "About the same as in the left whisker's part"
+          ],
+          "answer": "About the same as in the left whisker's part",
+          "why": "Each of the four parts holds roughly 25% of the data, no matter how long it is. The right whisker is long because the data in that part are widely spread out."
+        }
+      },
+      {
+        "heading": "Compare box plots side by side",
+        "paragraphs": [
+          "When the daily home study times of Class 1 and Class 2 (30 students each) were made into box plots, the five values were 10, 25, 40, 50, and 70 minutes for Class 1 and 15, 30, 35, 40, and 85 minutes for Class 2. The range is 60 minutes for Class 1 and 70 minutes for Class 2, so Class 2's is larger; but the interquartile range is 25 minutes for Class 1 and 10 minutes for Class 2, so Class 2's is much smaller.",
+          "You can see that in Class 2, the middle half of the students are bunched together between 30 and 40 minutes, and only a few students study for a very long time. Also, Class 1's median is 40 minutes, so about half of its students study for 40 minutes or more. If you compare only the ranges, you miss these differences."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In which of these two classes do about a quarter of the students study at home for 50 minutes or more a day?",
+          "choices": [
+            "Class 1",
+            "Class 2"
+          ],
+          "answer": "Class 1",
+          "why": "Roughly 25% of the data are above the third quartile. Class 1 is the one whose third quartile is 50 minutes. Class 2's third quartile is 40 minutes, so fewer than a quarter of its students study for 50 minutes or more."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How to draw a box plot",
+        "fold": null,
+        "paragraphs": [
+          "\"Drawing the box and whiskers from five values\" from earlier is, precisely, the following procedure. Find the minimum, the first quartile $Q_1$, the median (the second quartile $Q_2$), the third quartile $Q_3$, and the maximum of the data, and plot them on a number line."
+        ],
+        "formulas": [
+          "\\text{minimum}\\le Q_1\\le Q_2\\le Q_3\\le\\text{maximum}"
+        ],
+        "after": [
+          "① Make the box from $Q_1$ to $Q_3$. ② Draw a vertical line inside the box at the position of $Q_2$. ③ Extend whiskers from the left and right of the box to the minimum and the maximum. In the box plots you learn in junior high, the whiskers extend to the minimum and the maximum. Box plots are sometimes drawn vertically, or with a + mark at the position of the mean.",
+          "Common mistake: Drawing the box from the minimum to the maximum. Remember them separately: the box goes from the first quartile to the third quartile, and the whiskers go outside it, to the minimum and the maximum."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Two spreads you can read from a box plot",
+        "fold": null,
+        "paragraphs": [
+          "The \"length of the box\" and the \"overall length\" from earlier are, precisely, the two values below."
+        ],
+        "formulas": [
+          "\\text{interquartile range}=Q_3-Q_1",
+          "\\text{range}=\\text{maximum}-\\text{minimum}"
+        ],
+        "after": [
+          "The range changes a lot if there is even one value that sticks out far from the rest, but the interquartile range is hardly affected by it. When comparing how groups are spread out, look at both.",
+          "Common mistake: Reading the length of the box as the range. In a box plot whose five values are 6, 13, 20, 32, 44, $32-13=19$ is the interquartile range, and the range is $44-6=38$. $32-20$ and $20-13$, which use the median, are neither."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cautions when reading box plots",
+        "fold": null,
+        "paragraphs": [
+          "Because \"the four parts hold about the same number of values,\" as we saw earlier, some things can be read from a box plot and some can't."
+        ],
+        "after": [
+          "What you can read are the five values, the interquartile range and the range calculated from them, and rough proportions of the whole, such as \"about a quarter are above this value.\" It's \"about\" because when the number of data values isn't divisible by 4, or when some data values equal a quartile, the parts don't come out to exactly 25% each.",
+          "What you can't read are the exact numbers of values, the mean, how many peaks the distribution has, and so on. To see the shape of the peaks, use a histogram together with the box plot.",
+          "Common mistake: Reading \"the right whisker is long, so there are many people in the right whisker's part.\" The length shows spread; every part holds about the same number of people."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: Outliers, and box plots drawn by software",
+        "fold": "advanced",
+        "paragraphs": [
+          "In high school Math I, in this site's AI & Data Science lessons, and in spreadsheet software, values that stick out far from the others (outliers) are sometimes singled out as values outside the following range."
+        ],
+        "formulas": [
+          "Q_1-1.5\\times(Q_3-Q_1)\\ \\le\\ \\text{non-outlier value}\\ \\le\\ Q_3+1.5\\times(Q_3-Q_1)"
+        ],
+        "after": [
+          "If the maximum of the handball throw, 31 m, were 60 m instead, the quartiles wouldn't change, and the interquartile range would be 9 m. Since $1.5\\times9=13.5$, 60 m, which is more than $25+13.5=38.5$, is an outlier. In this style of drawing, the whisker goes only to 28 m, the largest value that isn't an outlier, and 60 m is drawn separately as a point.",
+          "The AI & Data Science lessons find quartiles by interpolation, so the position of the box can also be slightly different. In junior high problems, extend the whiskers to the minimum and the maximum, and find the quartiles as the medians of the lower and upper halves."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The numbers of side steps in a side-step test for 10 people, in order from smallest, were 4, 7, 9, 12, 15, 16, 19, 23, 26, and 35. Find the five values needed for a box plot, and give the interquartile range and the range.",
+        "steps": [
+          "The minimum is 4 steps, and the maximum is 35 steps.",
+          "There are 10 values (an even number), so the median is the mean of the 5th and 6th values: $(15+16)\\div2=15.5$ steps.",
+          "The median of the lower half, 4, 7, 9, 12, 15, which is 9 steps, is the first quartile, and the median of the upper half, 16, 19, 23, 26, 35, which is 23 steps, is the third quartile.",
+          "The interquartile range is $23-9=14$ steps, and the range is $35-4=31$ steps."
+        ],
+        "answer": "The five values are 4, 9, 15.5, 23, and 35 steps. Interquartile range 14 steps, range 31 steps",
+        "figure": {
+          "caption": "A box plot drawn from the five values found. The left whisker runs from 4 to 9, the box runs from 9 to 23 with a vertical line at 15.5, and the right whisker runs from 23 to 35.",
+          "shape": "box-iqr",
+          "numbers": "4, 9, 15.5, 23, 35"
+        }
+      },
+      {
+        "prompt": "A box plot has a minimum of 7, a first quartile of 18, a median of 26, a third quartile of 36, and a maximum of 48. Find the interquartile range and the range.",
+        "steps": [
+          "The interquartile range is the length of the box: third quartile − first quartile.",
+          "$36-18=18$.",
+          "The range runs from the left end to the right end of the whiskers: maximum − minimum.",
+          "$48-7=41$."
+        ],
+        "answer": "Interquartile range 18, range 41"
+      },
+      {
+        "prompt": "The five values of the box plots of math test scores for Class A and Class B (20 students each) were 20, 42, 55, 63, and 85 points for Class A and 35, 47, 52, 58, and 72 points for Class B. In which class is roughly the middle half of the scores more widely spread out? Find the interquartile ranges to answer.",
+        "steps": [
+          "Compare the spread of roughly the middle half using the interquartile range.",
+          "Class A's is $63-42=21$ points, and Class B's is $58-47=11$ points.",
+          "The range is also $85-20=65$ points for Class A and $72-35=37$ points for Class B, so Class A has the larger overall spread too.",
+          "The medians are 55 points for Class A and 52 points for Class B, which aren't very different."
+        ],
+        "answer": "Class A (the interquartile range is 21 points for Class A and 11 points for Class B)"
+      }
+    ],
+    "summary": [
+      "A box plot is drawn from five values: the minimum, the first quartile, the median, the third quartile, and the maximum. The box runs from $Q_1$ to $Q_3$, the vertical line inside the box is the median, and the whiskers go to the minimum and the maximum.",
+      "The length of the box is the interquartile range, $Q_3-Q_1$, and the distance from one whisker end to the other is the range (maximum − minimum). Each of the four parts holds roughly 25% of the data, and their lengths show spread, not numbers of values.",
+      "Lining up box plots lets you compare differences in medians and spreads at a glance. However, you can't read the exact numbers of values or the shape of the peaks, so use a histogram as well when you need them."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

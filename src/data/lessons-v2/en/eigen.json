@@ -1,0 +1,656 @@
+{
+  "eigen/eigenvalues": {
+    "hook": {
+      "title": "Stretch a rubber sheet, and some arrows stay on their own line",
+      "lead": [
+        "Draw lots of arrows on a rubber sheet and stretch it by the linear transformation of a matrix $A$, and most of the arrows change direction. But arrows in certain special directions stay on the same line as before, and only their length is multiplied by some factor.",
+        "A vector in such a special direction is called an eigenvector, and the factor is called an eigenvalue. Eigenvalues are numbers that describe \"in which direction and by how much\" a matrix stretches, and they are the foundation for diagonalization, powers of matrices, principal component analysis, and more. On this page, we focus on how to find eigenvalues with the characteristic equation $\\det(A-\\lambda I)=0$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Vectors that stay on the same line, and their factor",
+        "paragraphs": [
+          "Let's map a few vectors with $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$. $A(1,\\,0)=(2,\\,0)$ is 2 times $(1,\\,0)$, and $A(1,\\,1)=(3,\\,3)$ is 3 times $(1,\\,1)$; both stay on the same line as before. On the other hand, $A(0,\\,1)=(1,\\,3)$ is not a constant multiple of $(0,\\,1)$.",
+          "A nonzero vector $\\mathbf v$ with $A\\mathbf v=\\lambda\\mathbf v$ like this is called an eigenvector, and the factor $\\lambda$ is called an eigenvalue. The eigenvalues of $A$ are 2 and 3. When $\\lambda$ is negative, $A\\mathbf v$ points opposite to $\\mathbf v$, and when $\\lambda=0$, the vector is sent to $\\mathbf 0$; both still lie on the same line as $\\mathbf v$, so we count them as eigenvectors. In this figure, turn the vector around the circle and look for directions where $A\\mathbf v$ lies on the same line as $\\mathbf v$.",
+          "In the direction of an eigenvector, however many times you apply $A$, the vector stays on the same line, and its length is multiplied by the eigenvalue each time. If $A(1,\\,1)=3(1,\\,1)$, then $A^2(1,\\,1)=A(3,\\,3)=9(1,\\,1)$. What makes eigenvalues handy is that they let us read what a matrix does as a factor for each direction."
+        ],
+        "demo": {
+          "id": "ai-ds:linalg/eigen:eigen-circle:find"
+        },
+        "quick": {
+          "q": "For $A=\\begin{pmatrix}5&-2\\\\1&2\\end{pmatrix}$, $\\mathbf v=(2,\\,1)$ is an eigenvector. What is its eigenvalue?",
+          "choices": null,
+          "answer": "4",
+          "why": "$A\\mathbf v=(10-2,\\ 2+2)=(8,\\,4)=4(2,\\,1)$, so the eigenvalue is 4."
+        }
+      },
+      {
+        "heading": "The condition for an eigenvalue: the determinant is 0",
+        "paragraphs": [
+          "$A\\mathbf v=\\lambda\\mathbf v$ can be rewritten as $(A-\\lambda I)\\mathbf v=\\mathbf 0$. This has a nonzero solution $\\mathbf v$ exactly when $A-\\lambda I$ has no inverse, that is, when $\\det(A-\\lambda I)=0$.",
+          "If $\\det(A-\\lambda I)\\neq0$, then $A-\\lambda I$ has an inverse, so the only solution is $\\mathbf v=\\mathbf 0$, and $\\lambda$ is not an eigenvalue. So the eigenvalues are found as the solutions of the equation $\\det(A-\\lambda I)=0$. This equation is called the characteristic equation.",
+          "For example, with $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ and $\\lambda=1$, the determinant of $A-I=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}$ is $2\\neq0$, so 1 is not an eigenvalue. With $\\lambda=3$, the determinant of $A-3I=\\begin{pmatrix}-1&1\\\\0&0\\end{pmatrix}$ is 0, so 3 is an eigenvalue. Indeed, there is a nonzero solution, $(A-3I)(1,\\,1)=(0,\\,0)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a certain $2\\times2$ matrix $A$, $\\det(A-2I)=5$. Is 2 an eigenvalue of $A$?",
+          "choices": [
+            "Yes, it is an eigenvalue",
+            "No, it is not an eigenvalue",
+            "There isn't enough information to tell"
+          ],
+          "answer": "No, it is not an eigenvalue",
+          "why": "Since $\\det(A-2I)\\neq0$, the only solution of $(A-2I)\\mathbf v=\\mathbf 0$ is $\\mathbf v=\\mathbf 0$, so 2 is not an eigenvalue."
+        }
+      },
+      {
+        "heading": "For a 2×2 matrix, it can be written with the trace and determinant",
+        "paragraphs": [
+          "For $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, $\\det(A-\\lambda I)=(a-\\lambda)(d-\\lambda)-bc$. Expanding gives $\\lambda^2-(a+d)\\lambda+(ad-bc)$.",
+          "$a+d$ is the sum of the diagonal entries, the trace $\\operatorname{tr}A$, and $ad-bc$ is $\\det A$, so the characteristic equation is $\\lambda^2-(\\operatorname{tr}A)\\lambda+\\det A=0$. For example, for $\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ it is $\\lambda^2-5\\lambda+6=0$, with solutions 2 and 3.",
+          "The idea is the same for matrices of size 3 or larger: expanding $\\det(A-\\lambda I)$ gives a polynomial in $\\lambda$, and its roots are the eigenvalues."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the constant term $c$ of the characteristic equation $\\lambda^2-7\\lambda+c=0$ of $A=\\begin{pmatrix}3&1\\\\2&4\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "10",
+          "why": "The constant term is $\\det A=3\\cdot4-1\\cdot2=10$. The coefficient of $\\lambda$, $-7$, is $-\\operatorname{tr}A=-(3+4)$."
+        }
+      },
+      {
+        "heading": "After solving, check with the sum and product",
+        "paragraphs": [
+          "For $A=\\begin{pmatrix}4&-2\\\\1&1\\end{pmatrix}$, $\\operatorname{tr}A=5$ and $\\det A=4+2=6$, so the characteristic equation is $\\lambda^2-5\\lambda+6=0$, that is, $(\\lambda-2)(\\lambda-3)=0$, and the eigenvalues are 2 and 3.",
+          "By the relation between the roots and coefficients of a quadratic equation, the sum of the two eigenvalues equals the trace, and their product equals the determinant. In this example, $2+3=5=\\operatorname{tr}A$ and $2\\cdot3=6=\\det A$. Checking these two at the end of a calculation helps you catch sign errors.",
+          "Substituting the values you found into $\\det(A-\\lambda I)$ to see whether you get 0 is another reliable check. For $\\lambda=2$, $A-2I=\\begin{pmatrix}2&-2\\\\1&-1\\end{pmatrix}$, and its determinant is $-2+2=0$. The sum-and-product check is fast, and the substitution check confirms each value one at a time."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A $2\\times2$ matrix $A$ has eigenvalues $-1$ and $6$. What is $\\operatorname{tr}A$?",
+          "choices": null,
+          "answer": "5",
+          "why": "The sum of the eigenvalues is the trace, so $\\operatorname{tr}A=-1+6=5$. The product, $-6$, is $\\det A$."
+        }
+      },
+      {
+        "heading": "When there is a repeated root, and when there are no real roots",
+        "paragraphs": [
+          "The characteristic equation of $\\begin{pmatrix}3&1\\\\0&3\\end{pmatrix}$ is $(\\lambda-3)^2=0$, and the only eigenvalue is 3 (a repeated root). Some matrices don't have two distinct eigenvalues, and this matters for whether they can be diagonalized. When you list eigenvalues as an answer, write them in increasing order, and write a repeated root twice (for this matrix, 3, 3).",
+          "For the $90^\\circ$ rotation $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, the equation is $\\lambda^2+1=0$, which has no real solutions. A rotation moves every vector in the plane off its original line, so, as the picture shows, there are no real eigenvalues. If we extend to complex numbers, the eigenvalues are $\\pm i$.",
+          "To sum up, the eigenvalues of a 2×2 matrix fall into three cases according to the sign of the discriminant $(\\operatorname{tr}A)^2-4\\det A$: two distinct real numbers, a repeated root, or no real roots. For $\\begin{pmatrix}3&1\\\\0&3\\end{pmatrix}$ it is $36-36=0$, and for the rotation it is $0-4=-4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many real solutions does the characteristic equation $\\lambda^2-2\\lambda+2=0$ of $A=\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix}$ have?",
+          "choices": null,
+          "answer": "0",
+          "why": "The discriminant is $(-2)^2-4\\cdot2=-4<0$, so there are no real solutions. The complex solutions are $1\\pm i$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of eigenvalues and eigenvectors",
+        "fold": null,
+        "paragraphs": [
+          "\"Vectors that stay on the same line, and their factor\" from before is defined precisely as follows. Let $A$ be a square matrix of order $n$."
+        ],
+        "formulas": [
+          "A\\mathbf v=\\lambda\\mathbf v,\\qquad\\mathbf v\\neq\\mathbf 0"
+        ],
+        "after": [
+          "A number $\\lambda$ satisfying this is called an eigenvalue of $A$, and $\\mathbf v$ is called an eigenvector for the eigenvalue $\\lambda$. Any nonzero constant multiple of an eigenvector is also an eigenvector for the same eigenvalue.",
+          "For example, for $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$, $(1,\\,1)$, $(-2,\\,-2)$, and $(5,\\,5)$ are all eigenvectors for the eigenvalue 3. You may choose any of them, but the precise way to write the answer is by direction: \"any nonzero constant multiple of $(1,\\,1)$.\"",
+          "Common mistake: the condition $\\mathbf v\\neq\\mathbf 0$ cannot be dropped. $A\\mathbf 0=\\lambda\\mathbf 0$ holds for every $\\lambda$, so if we allowed $\\mathbf 0$, every number would be an eigenvalue. On the other hand, the eigenvalue $\\lambda=0$ is allowed. 0 being an eigenvalue is the same as $A\\mathbf v=\\mathbf 0$ having a nonzero solution, that is, $\\det A=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The characteristic equation",
+        "fold": null,
+        "paragraphs": [
+          "\"The determinant is 0\" from before is, precisely, the following equivalence."
+        ],
+        "formulas": [
+          "\\lambda\\ \\text{is an eigenvalue of}\\ A\\iff\\det(A-\\lambda I)=0"
+        ],
+        "after": [
+          "Derivation: $\\lambda$ is an eigenvalue $\\iff(A-\\lambda I)\\mathbf v=\\mathbf 0$ has a nonzero solution $\\iff A-\\lambda I$ is not invertible $\\iff\\det(A-\\lambda I)=0$. $\\det(A-\\lambda I)$ is a polynomial of degree $n$ in $\\lambda$, called the characteristic polynomial.",
+          "To find eigenvalues, first write down $A-\\lambda I$, compute its determinant as an expression in $\\lambda$, then set it equal to 0 and solve. For a matrix of order $n$, counting repeated roots with multiplicity and including complex roots, there are exactly $n$ roots.",
+          "Some books write $\\det(\\lambda I-A)=0$. Since $\\det(\\lambda I-A)=(-1)^n\\det(A-\\lambda I)$, the roots (the eigenvalues) are the same.",
+          "Common mistake: $\\lambda$ is subtracted only from the diagonal entries. The off-diagonal entries of $A-\\lambda I$ are the same as in $A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The 2×2 case: trace and determinant",
+        "fold": null,
+        "paragraphs": [
+          "\"It can be written with the trace and determinant\" and \"check with the sum and product\" from before are, precisely, as follows. Let $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, and let its eigenvalues be $\\lambda_1,\\,\\lambda_2$ (counting a repeated root twice and including complex roots)."
+        ],
+        "formulas": [
+          "\\det(A-\\lambda I)=\\lambda^2-(\\operatorname{tr}A)\\lambda+\\det A",
+          "\\lambda_1+\\lambda_2=\\operatorname{tr}A=a+d,\\qquad\\lambda_1\\lambda_2=\\det A=ad-bc"
+        ],
+        "after": [
+          "The discriminant is $(\\operatorname{tr}A)^2-4\\det A=(a-d)^2+4bc$. If it is positive, there are two distinct real eigenvalues; if it is 0, a repeated root; if it is negative, no real eigenvalues. When the polynomial doesn't factor, use the quadratic formula $\\lambda=\\dfrac{\\operatorname{tr}A\\pm\\sqrt{(\\operatorname{tr}A)^2-4\\det A}}{2}$; for example, for $\\begin{pmatrix}1&1\\\\1&2\\end{pmatrix}$, $\\lambda^2-3\\lambda+1=0$ gives $\\lambda=\\dfrac{3\\pm\\sqrt5}{2}$. If $b=c$ (a symmetric matrix), the discriminant is $(a-d)^2+4b^2\\ge0$, so the eigenvalues are always real.",
+          "An example of a symmetric matrix: $\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ has $\\operatorname{tr}=4$ and $\\det=3$, and $\\lambda^2-4\\lambda+3=(\\lambda-1)(\\lambda-3)$ gives eigenvalues 1 and 3. The discriminant is $(2-2)^2+4\\cdot1^2=4>0$.",
+          "Common mistake: the coefficient of $\\lambda$ is $-\\operatorname{tr}A$, not $+\\operatorname{tr}A$. If you flip the sign, all the eigenvalues come out with the opposite sign."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When eigenvalues are easy to read, and their properties",
+        "fold": null,
+        "paragraphs": [
+          "As with $\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ and $\\begin{pmatrix}3&1\\\\0&3\\end{pmatrix}$ from before, the eigenvalues of a triangular matrix (all 0 on one side of the diagonal) are its diagonal entries. This is because $A-\\lambda I$ is also triangular, and its determinant is the product of its diagonal entries, $(a_{11}-\\lambda)\\cdots(a_{nn}-\\lambda)$."
+        ],
+        "formulas": [
+          "A\\mathbf v=\\lambda\\mathbf v\\ \\Longrightarrow\\ (A+cI)\\mathbf v=(\\lambda+c)\\mathbf v,\\quad A^k\\mathbf v=\\lambda^k\\mathbf v,\\quad A^{-1}\\mathbf v=\\tfrac1\\lambda\\mathbf v"
+        ],
+        "after": [
+          "Here $k$ is a positive integer, and the last formula is for the case where $A$ is invertible (then $\\lambda\\neq0$). In every case the eigenvector $\\mathbf v$ stays the same, and only the eigenvalue changes. For example, the eigenvalues of $\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}^2$ are 4 and 9.",
+          "A 3×3 example: the eigenvalues of $\\begin{pmatrix}1&2&5\\\\0&-1&4\\\\0&0&3\\end{pmatrix}$ are its diagonal entries, $1,\\,-1,\\,3$. $\\det(A-\\lambda I)=(1-\\lambda)(-1-\\lambda)(3-\\lambda)$, and the upper-right entries 2, 5, and 4 have no effect on the eigenvalues.",
+          "Common mistake: the eigenvalues of $A+B$ are usually not \"an eigenvalue of $A$ + an eigenvalue of $B$.\" Unless the eigenvectors are shared, this addition doesn't work."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Matrices of order n and complex eigenvalues",
+        "fold": "advanced",
+        "paragraphs": [
+          "The characteristic equation of a square matrix of order $n$ is an equation of degree $n$, so, including complex numbers and counting multiplicity, there are exactly $n$ eigenvalues. Just as in the 2×2 case, their sum is $\\operatorname{tr}A$ and their product is $\\det A$."
+        ],
+        "formulas": [
+          "\\lambda_1+\\cdots+\\lambda_n=\\operatorname{tr}A,\\qquad\\lambda_1\\cdots\\lambda_n=\\det A"
+        ],
+        "after": [
+          "Complex eigenvalues of a real matrix come in conjugate pairs $p\\pm qi$. The eigenvalues of the rotation matrix by angle $\\theta$ are $\\cos\\theta\\pm i\\sin\\theta$, which have absolute value 1. For order 3 and up, the characteristic equation is often hard to solve by hand, and in practice numerical methods are used.",
+          "For example, for the $60^\\circ$ rotation, the eigenvalues are $\\tfrac12\\pm\\tfrac{\\sqrt3}2i$; their sum, 1, matches the trace $2\\cos60^\\circ$, and their product, 1, matches the determinant."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the eigenvalues of $A=\\begin{pmatrix}2&3\\\\4&1\\end{pmatrix}$.",
+        "steps": [
+          "$\\operatorname{tr}A=2+1=3$ and $\\det A=2\\cdot1-3\\cdot4=-10$.",
+          "The characteristic equation is $\\lambda^2-3\\lambda-10=0$.",
+          "Factoring gives $(\\lambda-5)(\\lambda+2)=0$, so $\\lambda=-2,\\ 5$.",
+          "Checking by substitution too: the determinant of $A-5I=\\begin{pmatrix}-3&3\\\\4&-4\\end{pmatrix}$ is $12-12=0$.",
+          "Check: the sum is $5+(-2)=3=\\operatorname{tr}A$, and the product is $5\\cdot(-2)=-10=\\det A$."
+        ],
+        "answer": "$\\lambda=-2,\\ 5$"
+      },
+      {
+        "prompt": "Find the eigenvalues of $A=\\begin{pmatrix}5&-1\\\\1&3\\end{pmatrix}$.",
+        "steps": [
+          "$\\operatorname{tr}A=8$ and $\\det A=15-(-1)=16$.",
+          "The characteristic equation is $\\lambda^2-8\\lambda+16=0$, that is, $(\\lambda-4)^2=0$.",
+          "The only eigenvalue is $\\lambda=4$ (a repeated root). This agrees with the discriminant $8^2-4\\cdot16=0$.",
+          "Checking by substitution, the determinant of $A-4I=\\begin{pmatrix}1&-1\\\\1&-1\\end{pmatrix}$ is $-1+1=0$. This matrix has rank 1, so the eigenvectors for the eigenvalue 4 are only the nonzero constant multiples of $(1,\\,1)$ (one direction).",
+          "The matrix is not triangular, so its diagonal entries 5 and 3 are not eigenvalues."
+        ],
+        "answer": "$\\lambda=4$ (a repeated root)"
+      },
+      {
+        "prompt": "Find the eigenvalues of $A=\\begin{pmatrix}3&6\\\\1&2\\end{pmatrix}$, and explain why 0 is an eigenvalue.",
+        "steps": [
+          "$\\operatorname{tr}A=5$ and $\\det A=6-6=0$, so the characteristic equation is $\\lambda^2-5\\lambda=0$.",
+          "From $\\lambda(\\lambda-5)=0$, the eigenvalues are $0$ and $5$.",
+          "Since $\\det A=0$, $A\\mathbf v=\\mathbf 0$ has a nonzero solution, and that is an eigenvector for the eigenvalue 0. Indeed, $A(2,\\,-1)=(6-6,\\ 2-2)=(0,\\,0)=0\\cdot(2,\\,-1)$.",
+          "An eigenvector for the eigenvalue 5 is $(3,\\,1)$. $A(3,\\,1)=(9+6,\\ 3+2)=(15,\\,5)=5(3,\\,1)$, so the direction of the image, $(3,\\,1)$, is simply multiplied by 5.",
+          "Check: the sum is $0+5=5=\\operatorname{tr}A$, and the product is $0=\\det A$."
+        ],
+        "answer": "$\\lambda=0,\\ 5$ (0 is an eigenvalue because $\\det A=0$)"
+      }
+    ],
+    "summary": [
+      "When $A\\mathbf v=\\lambda\\mathbf v$ for a nonzero vector $\\mathbf v$, $\\lambda$ is called an eigenvalue and $\\mathbf v$ an eigenvector. $\\mathbf v=\\mathbf 0$ is excluded, but the eigenvalue 0 is allowed, and it is the same as $\\det A=0$.",
+      "The eigenvalues are the solutions of the characteristic equation $\\det(A-\\lambda I)=0$. For a 2×2 matrix it is $\\lambda^2-(\\operatorname{tr}A)\\lambda+\\det A=0$; the sum of the eigenvalues is $\\operatorname{tr}A$, and their product is $\\det A$.",
+      "The eigenvalues of a triangular matrix are its diagonal entries. The characteristic equation can have a repeated root, and, as with a rotation, there may be no real eigenvalues."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eigen/eigenvectors": {
+    "hook": {
+      "title": "Once you know the eigenvalues, the next question is \"which direction?\"",
+      "lead": [
+        "An eigenvalue tells you \"by what factor something is stretched,\" but not yet \"which direction gets stretched.\" To really know how a matrix deforms the plane, you need the direction for each eigenvalue, that is, the eigenvectors.",
+        "Eigenvectors are found by solving the system of linear equations $(A-\\lambda I)\\mathbf v=\\mathbf 0$. On this page, we cover how to solve it, why the answer is not a single vector but \"a line (the eigenspace),\" how to check your answer, and why eigenvectors for different eigenvalues are linearly independent.",
+        "Once you have the pairs of eigenvalues and eigenvectors, you can state what a matrix does direction by direction: \"this direction is multiplied by 3, and that direction by $-2$.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Substitute the eigenvalue and solve the system",
+        "paragraphs": [
+          "$A\\mathbf v=\\lambda\\mathbf v$ is the same as $(A-\\lambda I)\\mathbf v=\\mathbf 0$. We substitute an eigenvalue $\\lambda$ and look for nonzero solutions of this homogeneous system of linear equations.",
+          "The eigenvalues of $A=\\begin{pmatrix}1&2\\\\3&0\\end{pmatrix}$ are 3 and $-2$, from $\\lambda^2-\\lambda-6=(\\lambda-3)(\\lambda+2)=0$. For $\\lambda=3$, $A-3I=\\begin{pmatrix}-2&2\\\\3&-3\\end{pmatrix}$, and $-2x+2y=0$ gives $x=y$, so an eigenvector is $(1,\\,1)$.",
+          "For $\\lambda=-2$, $A+2I=\\begin{pmatrix}3&2\\\\3&2\\end{pmatrix}$, and $3x+2y=0$ gives the eigenvector $(2,\\,-3)$. Indeed, $A(2,\\,-3)=(2-6,\\ 6)=(-4,\\,6)=-2(2,\\,-3)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you write an eigenvector of $A=\\begin{pmatrix}6&-2\\\\2&1\\end{pmatrix}$ for the eigenvalue 2 in the form $(1,\\,y)$, what is $y$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$A-2I=\\begin{pmatrix}4&-2\\\\2&-1\\end{pmatrix}$, so $2x-y=0$, and with $x=1$ we get $y=2$. You can check it with $A(1,\\,2)=(6-4,\\ 2+2)=(2,\\,4)=2(1,\\,2)$."
+        }
+      },
+      {
+        "heading": "The answer is not one vector but a whole line",
+        "paragraphs": [
+          "If $(1,\\,1)$ is an eigenvector, so are $(2,\\,2)$ and $(-3,\\,-3)$, because $A(c\\mathbf v)=cA\\mathbf v=c\\lambda\\mathbf v=\\lambda(c\\mathbf v)$.",
+          "So an eigenvector is determined by its \"direction,\" and its length and sign are free. The set of all eigenvectors for an eigenvalue $\\lambda$, together with $\\mathbf 0$, is called the eigenspace, and for a 2×2 matrix it is usually a line through the origin. Switch the buttons in this figure and see where the line of eigenvectors (the green dotted line) is drawn.",
+          "When you pick one vector, choosing one whose components are small integers makes the calculation easier. Sometimes we use $\\tfrac1{\\sqrt2}(1,\\,1)$, scaled to length 1; numerical software usually returns answers in this form. As long as the direction is the same, they are all correct answers."
+        ],
+        "demo": {
+          "id": "ai-ds:linalg/eigen:eigen-circle:axes"
+        },
+        "quick": {
+          "q": "If $A(1,\\,1)=3(1,\\,1)$, is $(-3,\\,-3)$ an eigenvector of $A$?",
+          "choices": [
+            "Yes, it is an eigenvector",
+            "No, it is not an eigenvector"
+          ],
+          "answer": "Yes, it is an eigenvector",
+          "why": "$(-3,\\,-3)=-3(1,\\,1)$ is a nonzero constant multiple, so $A(-3,\\,-3)=-3\\cdot3(1,\\,1)=3(-3,\\,-3)$, and it is an eigenvector for the same eigenvalue 3."
+        }
+      },
+      {
+        "heading": "The two equations are really just one",
+        "paragraphs": [
+          "If $\\lambda$ is an eigenvalue, then $\\det(A-\\lambda I)=0$, so the two rows of the $2\\times2$ matrix $A-\\lambda I$ are proportional (or one of them is 0). So the system is really a single equation, and its solutions form a line.",
+          "If the two rows are the same, as in $A+2I=\\begin{pmatrix}3&2\\\\3&2\\end{pmatrix}$, using just one row is enough. Conversely, if the two rows are not proportional, the eigenvalue you computed is wrong. If the only solution you get is $\\mathbf 0$, that is a signal to recheck your eigenvalue calculation.",
+          "For matrices of size 3 or larger the procedure is the same: row-reduce $A-\\lambda I$, set the free variables equal to letters, and solve. The number of free variables is the dimension of the eigenspace, and unlike the 2×2 case, the eigenspace can be a plane."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For some eigenvalue $\\lambda$, $A-\\lambda I=\\begin{pmatrix}0&0\\\\3&-1\\end{pmatrix}$. Which is an eigenvector?",
+          "choices": [
+            "$(3,\\,1)$",
+            "$(1,\\,3)$",
+            "$(1,\\,-3)$"
+          ],
+          "answer": "$(1,\\,3)$",
+          "why": "Row 1 says $0=0$ and determines nothing, so only row 2, $3x-y=0$, remains. With $x=1$, $y=3$."
+        }
+      },
+      {
+        "heading": "Multiply it out, and you can check right away",
+        "paragraphs": [
+          "To check whether a candidate eigenvector $\\mathbf v$ is correct, compute $A\\mathbf v$ and see whether it equals $\\lambda\\mathbf v$. There's no need to solve the characteristic equation again.",
+          "For $A=\\begin{pmatrix}1&2\\\\3&0\\end{pmatrix}$ and $\\mathbf v=(1,\\,-1)$, $A\\mathbf v=(-1,\\,3)$ is not a constant multiple of $\\mathbf v$, so it is not an eigenvector. If it is a constant multiple, that factor is the eigenvalue.",
+          "If fractions appear in the components, you may multiply by a nonzero number to make them integers. If $(\\tfrac12,\\,1)$ is an eigenvector, then $(1,\\,2)$, twice it, is an eigenvector for the same eigenvalue."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is an eigenvector of $A=\\begin{pmatrix}2&3\\\\1&4\\end{pmatrix}$ for the eigenvalue 5?",
+          "choices": [
+            "$(1,\\,1)$",
+            "$(3,\\,-1)$",
+            "$(1,\\,-1)$"
+          ],
+          "answer": "$(1,\\,1)$",
+          "why": "$A(1,\\,1)=(5,\\,5)=5(1,\\,1)$. $A(3,\\,-1)=(3,\\,-1)$ shows an eigenvector for the other eigenvalue, 1, while $A(1,\\,-1)=(-1,\\,-3)$ shows a vector that is not an eigenvector."
+        }
+      },
+      {
+        "heading": "Different eigenvalues give linearly independent eigenvectors",
+        "paragraphs": [
+          "The two eigenvectors $(1,\\,1)$ and $(2,\\,-3)$ of $A=\\begin{pmatrix}1&2\\\\3&0\\end{pmatrix}$ are linearly independent, since $\\det\\begin{pmatrix}1&2\\\\1&-3\\end{pmatrix}=-5\\neq0$.",
+          "This is no coincidence. Eigenvectors for different eigenvalues are always linearly independent. If a $2\\times2$ matrix has two different eigenvalues, two eigenvectors form a basis of $\\mathbb R^2$. This leads to diagonalization, next.",
+          "$(1,\\,1)$ and $(1,\\,-4)$ from Example 1 are also linearly independent, since $\\det\\begin{pmatrix}1&1\\\\1&-4\\end{pmatrix}=-5\\neq0$. When eigenvalues coincide, this guarantee is lost (Example 2)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A $2\\times2$ matrix has eigenvalues 2 and 7, with eigenvectors $\\mathbf v_1,\\ \\mathbf v_2$ respectively. What can you say about $\\mathbf v_1,\\ \\mathbf v_2$?",
+          "choices": [
+            "They may be linearly dependent",
+            "They are always linearly independent"
+          ],
+          "answer": "They are always linearly independent",
+          "why": "The eigenvalues are different, so the eigenvectors are always linearly independent. If $\\mathbf v_2=c\\mathbf v_1$, then $A\\mathbf v_2$ would be both $2\\mathbf v_2$ and $7\\mathbf v_2$, giving $\\mathbf v_2=\\mathbf 0$, a contradiction."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Eigenvectors and eigenspaces",
+        "fold": null,
+        "paragraphs": [
+          "\"A whole line\" from before is, precisely, the following set. Let $A$ be a square matrix of order $n$ and $\\lambda$ one of its eigenvalues."
+        ],
+        "formulas": [
+          "E_\\lambda=\\{\\mathbf v\\mid A\\mathbf v=\\lambda\\mathbf v\\}=\\ker(A-\\lambda I),\\qquad\\dim E_\\lambda=n-\\operatorname{rank}(A-\\lambda I)\\ge1"
+        ],
+        "after": [
+          "$E_\\lambda$ is called the eigenspace for the eigenvalue $\\lambda$. It is a kernel, so it is a subspace and contains $\\mathbf 0$. The eigenvectors are the nonzero elements of $E_\\lambda$. Since $\\lambda$ is an eigenvalue, $\\det(A-\\lambda I)=0$, that is, $\\operatorname{rank}(A-\\lambda I)<n$, so $\\dim E_\\lambda\\ge1$.",
+          "A 3×3 example: for $\\begin{pmatrix}2&0&0\\\\0&2&0\\\\0&0&5\\end{pmatrix}$, $A-2I$ has rank 1, so $\\dim E_2=3-1=2$, and $E_2$ is the $xy$-plane. $E_5$ is the $z$-axis, which is 1-dimensional.",
+          "Common mistake: the eigenspace contains $\\mathbf 0$, but $\\mathbf 0$ is not an eigenvector. Writing $\\mathbf 0$ as an answer is wrong. Also, because an eigenvector can be written up to a constant multiple, check answers by whether the direction is the same."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find them in the 2×2 case",
+        "fold": null,
+        "paragraphs": [
+          "\"Solve the system\" from before can be written in one line for a 2×2 matrix as follows. Let $\\lambda$ be an eigenvalue of $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$."
+        ],
+        "formulas": [
+          "\\mathbf v=(b,\\ \\lambda-a)\\quad\\text{or}\\quad\\mathbf v=(\\lambda-d,\\ c)"
+        ],
+        "after": [
+          "Derivation: putting $\\mathbf v=(b,\\,\\lambda-a)$ into row 1 of $A-\\lambda I$ gives $(a-\\lambda)b+b(\\lambda-a)=0$, and putting it into row 2 gives $cb+(d-\\lambda)(\\lambda-a)=-\\{(a-\\lambda)(d-\\lambda)-bc\\}=-\\det(A-\\lambda I)=0$. $(\\lambda-d,\\,c)$ can be checked the same way.",
+          "Use whichever of these two is nonzero. For $A=\\begin{pmatrix}1&2\\\\3&0\\end{pmatrix}$ and $\\lambda=3$, $(b,\\,\\lambda-a)=(2,\\,2)$, a constant multiple of $(1,\\,1)$. Both are $\\mathbf 0$ only when $A-\\lambda I=O$, that is, $A=\\lambda I$, and in that case every nonzero vector is an eigenvector.",
+          "Common mistake: these formulas work only when $\\lambda$ really is an eigenvalue. If you put in a number that is not an eigenvalue, you still get some vector, so check $A\\mathbf v=\\lambda\\mathbf v$ at the end."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Eigenspaces for a repeated root",
+        "fold": null,
+        "paragraphs": [
+          "\"Usually a line\" from before has exceptions. When the characteristic equation has a repeated root, the eigenspace can have dimension 1 or 2."
+        ],
+        "formulas": [
+          "\\begin{pmatrix}3&1\\\\0&3\\end{pmatrix}:\\ E_3=\\{t(1,\\,0)\\}\\ (\\dim1),\\qquad\\begin{pmatrix}3&0\\\\0&3\\end{pmatrix}:\\ E_3=\\mathbb R^2\\ (\\dim2)"
+        ],
+        "after": [
+          "Both have the characteristic equation $(\\lambda-3)^2=0$. In the first, $A-3I=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ has rank 1, so $\\dim E_3=2-1=1$; in the second, $A-3I=O$ has rank 0, so $\\dim E_3=2$.",
+          "The number of times a root is repeated as a solution of the characteristic equation is called its algebraic multiplicity, and $\\dim E_\\lambda$ is called its geometric multiplicity; always $1\\le\\dim E_\\lambda\\le$ (the algebraic multiplicity). A matrix whose $\\dim E_\\lambda$ falls short, like the first one, cannot have a basis made of eigenvectors alone.",
+          "Common mistake: a repeated root does not guarantee a 2-dimensional eigenspace. Compute $\\operatorname{rank}(A-\\lambda I)$ to check."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Eigenvectors for different eigenvalues are linearly independent",
+        "fold": null,
+        "paragraphs": [
+          "\"Different eigenvalues give linearly independent eigenvectors\" from before is, precisely, the following theorem."
+        ],
+        "formulas": [
+          "\\lambda_1,\\dots,\\lambda_k\\ \\text{distinct eigenvalues},\\ A\\mathbf v_i=\\lambda_i\\mathbf v_i,\\ \\mathbf v_i\\neq\\mathbf 0\\ \\Longrightarrow\\ \\mathbf v_1,\\dots,\\mathbf v_k\\ \\text{are linearly independent}"
+        ],
+        "after": [
+          "Derivation: in the case $k=2$, multiplying $c_1\\mathbf v_1+c_2\\mathbf v_2=\\mathbf 0$ by $A$ gives $c_1\\lambda_1\\mathbf v_1+c_2\\lambda_2\\mathbf v_2=\\mathbf 0$. Subtracting $\\lambda_2$ times the original equation gives $c_1(\\lambda_1-\\lambda_2)\\mathbf v_1=\\mathbf 0$, and since $\\lambda_1\\neq\\lambda_2$ and $\\mathbf v_1\\neq\\mathbf 0$, $c_1=0$, and then $c_2=0$. General $k$ uses the same idea and can be proved by induction on the number of vectors.",
+          "Common mistake: the converse is false. Even with only one eigenvalue (a repeated root), as for $3I$, you can sometimes take two linearly independent eigenvectors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Eigenvectors of a symmetric matrix are orthogonal",
+        "fold": "advanced",
+        "paragraphs": [
+          "If $A$ is a symmetric matrix ($A^{\\top}=A$), eigenvectors for different eigenvalues are not only linearly independent but also orthogonal."
+        ],
+        "formulas": [
+          "\\lambda_1(\\mathbf v_1\\cdot\\mathbf v_2)=(A\\mathbf v_1)\\cdot\\mathbf v_2=\\mathbf v_1\\cdot(A\\mathbf v_2)=\\lambda_2(\\mathbf v_1\\cdot\\mathbf v_2)"
+        ],
+        "after": [
+          "If $\\lambda_1\\neq\\lambda_2$, then $\\mathbf v_1\\cdot\\mathbf v_2=0$. For example, the eigenvectors $(1,\\,1)$ (eigenvalue 3) and $(1,\\,-1)$ (eigenvalue 1) of $\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ have dot product 0. The covariance matrix used in principal component analysis is symmetric, so the principal component directions are orthogonal to each other."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the eigenvalues of $A=\\begin{pmatrix}3&1\\\\4&0\\end{pmatrix}$ and an eigenvector for each.",
+        "steps": [
+          "$\\operatorname{tr}A=3$ and $\\det A=0-4=-4$, so $\\lambda^2-3\\lambda-4=(\\lambda-4)(\\lambda+1)=0$, and the eigenvalues are 4 and $-1$.",
+          "$\\lambda=4$: $A-4I=\\begin{pmatrix}-1&1\\\\4&-4\\end{pmatrix}$ gives $x=y$, so an eigenvector is $(1,\\,1)$.",
+          "$\\lambda=-1$: $A+I=\\begin{pmatrix}4&1\\\\4&1\\end{pmatrix}$ gives $4x+y=0$, so an eigenvector is $(1,\\,-4)$.",
+          "Checking with the shortcut too: for $\\lambda=4$, $(b,\\,\\lambda-a)=(1,\\,1)$, and for $\\lambda=-1$, $(1,\\,-4)$, giving the same directions.",
+          "Check: $A(1,\\,1)=(4,\\,4)=4(1,\\,1)$ and $A(1,\\,-4)=(-1,\\,4)=-1\\cdot(1,\\,-4)$. The eigenvalue is negative, so $A(1,\\,-4)$ points opposite to $(1,\\,-4)$."
+        ],
+        "answer": "Eigenvectors for the eigenvalue 4: nonzero constant multiples of $(1,\\,1)$; eigenvectors for the eigenvalue $-1$: nonzero constant multiples of $(1,\\,-4)$"
+      },
+      {
+        "prompt": "Find the eigenvectors of $A=\\begin{pmatrix}2&0\\\\1&2\\end{pmatrix}$. How many linearly independent eigenvectors can you take?",
+        "steps": [
+          "It is a triangular matrix, so its only eigenvalue is the diagonal entry 2 (a repeated root).",
+          "$A-2I=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}$, so the only equation is $x=0$. $y$ is free, so an eigenvector is $(0,\\,1)$.",
+          "$\\operatorname{rank}(A-2I)=1$, so $\\dim E_2=2-1=1$, and you can take only one linearly independent eigenvector.",
+          "The shortcut $(b,\\,\\lambda-a)=(0,\\,0)$ can't be used, so using the other one, $(\\lambda-d,\\,c)=(0,\\,1)$, gives the same answer.",
+          "Check: $A(0,\\,1)=(0,\\,2)=2(0,\\,1)$. On the other hand, $A(1,\\,0)=(2,\\,1)$ is not a constant multiple of $(1,\\,0)$."
+        ],
+        "answer": "The eigenvectors are only the nonzero constant multiples of $(0,\\,1)$; one linearly independent eigenvector"
+      },
+      {
+        "prompt": "Choose the eigenvector of $A=\\begin{pmatrix}1&3\\\\2&2\\end{pmatrix}$ for the eigenvalue $-1$ from $(1,\\,1),\\ (3,\\,-2),\\ (1,\\,-1)$.",
+        "steps": [
+          "First check that $-1$ is an eigenvalue. $\\operatorname{tr}A=3$ and $\\det A=2-6=-4$, so $\\lambda^2-3\\lambda-4=(\\lambda-4)(\\lambda+1)$, and the eigenvalues are 4 and $-1$.",
+          "$A(1,\\,1)=(4,\\,4)$, so $(1,\\,1)$ is an eigenvector for the eigenvalue 4.",
+          "$A(3,\\,-2)=(3-6,\\ 6-4)=(-3,\\,2)=-1\\cdot(3,\\,-2)$, so $(3,\\,-2)$ is an eigenvector for the eigenvalue $-1$.",
+          "$A(1,\\,-1)=(-2,\\,0)$ is not a constant multiple of $(1,\\,-1)$, so it is not an eigenvector."
+        ],
+        "answer": "$(3,\\,-2)$ ($A(3,\\,-2)=-1\\cdot(3,\\,-2)$)"
+      }
+    ],
+    "summary": [
+      "An eigenvector for the eigenvalue $\\lambda$ is a nonzero solution of $(A-\\lambda I)\\mathbf v=\\mathbf 0$. All its nonzero constant multiples are eigenvectors too, and together with $\\mathbf 0$ they form $E_\\lambda=\\ker(A-\\lambda I)$, called the eigenspace.",
+      "You can check a candidate by computing $A\\mathbf v=\\lambda\\mathbf v$. For a 2×2 matrix, $(b,\\,\\lambda-a)$ is a shortcut, and for a repeated root, check the dimension of the eigenspace with $\\operatorname{rank}(A-\\lambda I)$.",
+      "Eigenvectors for different eigenvalues are linearly independent. For a symmetric matrix, they are also orthogonal to each other."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eigen/diagonalize": {
+    "hook": {
+      "title": "Finding the population split 20 years from now without multiplying matrices",
+      "lead": [
+        "Suppose that, between two cities A and B, every year 20% of the people in city A move to city B and 30% of the people in city B move to city A. If this year's populations are $\\mathbf x_k=(a_k,\\,b_k)$, then next year's are $\\mathbf x_{k+1}=A\\mathbf x_k$ with $A=\\begin{pmatrix}0.8&0.3\\\\0.2&0.7\\end{pmatrix}$. To know what happens 20 years from now we need $A^{20}$, but multiplying 20 times as is would be a lot of work.",
+        "If we use $P=\\begin{pmatrix}3&-1\\\\2&1\\end{pmatrix}$, made from the eigenvectors $(3,\\,2)$ (eigenvalue 1) and $(-1,\\,1)$ (eigenvalue 0.5) of $A$, we get the diagonal matrix $P^{-1}AP=\\begin{pmatrix}1&0\\\\0&0.5\\end{pmatrix}$. A power of a diagonal matrix is just the power of each entry, so $A^k$ is easy to find too, and we can also see that the populations approach the ratio $3:2$. On this page, we cover the steps of this diagonalization, the condition for a matrix to be diagonalizable, and examples that are not."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Put the eigenvectors side by side, and AP = PD",
+        "paragraphs": [
+          "The eigenvalues of $A=\\begin{pmatrix}5&4\\\\1&2\\end{pmatrix}$ are 6 and 1, from $\\lambda^2-7\\lambda+6=(\\lambda-6)(\\lambda-1)=0$. The eigenvectors are $\\mathbf p_1=(4,\\,1)$ for $\\lambda=6$ and $\\mathbf p_2=(1,\\,-1)$ for $\\lambda=1$.",
+          "For $P=(\\mathbf p_1\\ \\mathbf p_2)=\\begin{pmatrix}4&1\\\\1&-1\\end{pmatrix}$, with these as columns, $AP=(A\\mathbf p_1\\ A\\mathbf p_2)=(6\\mathbf p_1\\ \\ 1\\mathbf p_2)$. The right-hand side can be written as $P\\begin{pmatrix}6&0\\\\0&1\\end{pmatrix}$, so $AP=PD$ holds ($D$ is the diagonal matrix of eigenvalues).",
+          "If $P$ has an inverse, multiplying both sides on the left by $P^{-1}$ gives $P^{-1}AP=D$. This is called diagonalizing $A$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the determinant of $P=\\begin{pmatrix}4&1\\\\1&-1\\end{pmatrix}$? (If it is not 0, $P^{-1}$ exists.)",
+          "choices": null,
+          "answer": "-5",
+          "why": "$\\det P=4\\cdot(-1)-1\\cdot1=-5\\neq0$, so $P^{-1}$ exists, and the matrix can be diagonalized as $P^{-1}AP=\\begin{pmatrix}6&0\\\\0&1\\end{pmatrix}$."
+        }
+      },
+      {
+        "heading": "With eigenvectors as the basis, the matrix becomes diagonal",
+        "paragraphs": [
+          "$P^{-1}AP$ is the matrix of the linear transformation of $A$ with respect to the basis $\\mathbf p_1,\\ \\mathbf p_2$. The transformation just stretches each direction, by 6 in the $\\mathbf p_1$ direction and by 1 in the $\\mathbf p_2$ direction, so its matrix is diagonal.",
+          "So if you know the columns of $P$ are eigenvectors, you can write $D$ without computing $P^{-1}$. For each column $\\mathbf p_i$, compute $A\\mathbf p_i$ and put the factor on the diagonal. The order is the same as the order of the columns of $P$.",
+          "For example, $\\mathbf x=\\mathbf p_1+\\mathbf p_2=(5,\\,0)$ has coordinates $(1,\\,1)$ with respect to this basis. $A\\mathbf x=6\\mathbf p_1+\\mathbf p_2=(25,\\,5)$, whose coordinates are $(6,\\,1)$: each coordinate is simply multiplied by 6 and by 1. Computing directly also gives $A(5,\\,0)=(25,\\,5)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $P=(\\mathbf p_1\\ \\mathbf p_2)$, we found $A\\mathbf p_1=-2\\mathbf p_1$ and $A\\mathbf p_2=5\\mathbf p_2$. Which is $P^{-1}AP$?",
+          "choices": [
+            "$\\begin{pmatrix}5&0\\\\0&-2\\end{pmatrix}$",
+            "$\\begin{pmatrix}-2&0\\\\0&5\\end{pmatrix}$",
+            "$\\begin{pmatrix}-2&5\\\\0&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}-2&0\\\\0&5\\end{pmatrix}$",
+          "why": "The eigenvalues go on the diagonal in the order of the columns of $P$: first $-2$ for column 1, then 5 for column 2."
+        }
+      },
+      {
+        "heading": "The condition for diagonalization, and examples that fail",
+        "paragraphs": [
+          "Diagonalization needs $n$ linearly independent eigenvectors (two for a 2×2 matrix). Eigenvectors for different eigenvalues are linearly independent, so a $2\\times2$ matrix with two different real eigenvalues can always be diagonalized. Switch the buttons in this figure and see that some matrices get two lines of eigenvectors (green dotted lines) and some get only one.",
+          "You need to be careful when an eigenvalue is a repeated root. The shear $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ has the eigenvalue 1 (a repeated root), and $A-I=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ shows that its eigenvectors point only in the direction of $(1,\\,0)$. There is no second one, so it cannot be diagonalized.",
+          "On the other hand, $2I$ also has the eigenvalue 2 (a repeated root), but every nonzero vector is an eigenvector, so it is diagonal from the start. In the figure, \"shear\" drew only one line, which shows that a second eigenvector cannot be found."
+        ],
+        "demo": {
+          "id": "ai-ds:linalg/eigen:eigen-circle:axes"
+        },
+        "quick": {
+          "q": "A $2\\times2$ matrix $A$ has eigenvalues 2 and $-1$. Can $A$ be diagonalized?",
+          "choices": [
+            "Yes, always",
+            "Not necessarily"
+          ],
+          "answer": "Yes, always",
+          "why": "Eigenvectors for different eigenvalues are linearly independent, so the matrix $P$ made from two of them is invertible, and the matrix can be diagonalized as $P^{-1}AP=\\begin{pmatrix}2&0\\\\0&-1\\end{pmatrix}$."
+        }
+      },
+      {
+        "heading": "Powers can be computed with powers of a diagonal matrix",
+        "paragraphs": [
+          "If $P^{-1}AP=D$, then $A=PDP^{-1}$. As in $A^2=PDP^{-1}PDP^{-1}=PD^2P^{-1}$, the $P^{-1}P$ in the middle cancels, so $A^k=PD^kP^{-1}$. $D^k$ just raises each diagonal entry to the $k$th power.",
+          "In the moving example, the shortcut is to split $\\mathbf x_0$ into eigenvectors. If all 100 people start in city A, $(100,\\,0)=20(3,\\,2)-40(-1,\\,1)$, and after $k$ years $\\mathbf x_k=20(3,\\,2)-40\\cdot0.5^k(-1,\\,1)$. Since $0.5^k\\to0$, the populations approach $(60,\\,40)$. Change the starting population in this figure and check that where it ends up doesn't change.",
+          "Written as matrices, $P^{-1}=\\tfrac15\\begin{pmatrix}1&1\\\\-2&3\\end{pmatrix}$ gives $A^k=\\tfrac15\\begin{pmatrix}3+2r&3-3r\\\\2-2r&2+3r\\end{pmatrix}$ ($r=0.5^k$). As $k$ grows, $r\\to0$, and $A^k$ approaches the matrix whose columns are all $(0.6,\\,0.4)$."
+        ],
+        "demo": {
+          "id": "eigen/diagonalize:power"
+        },
+        "quick": {
+          "q": "For $D=\\begin{pmatrix}2&0\\\\0&-1\\end{pmatrix}$, what is the (1,1) entry of $D^3$?",
+          "choices": null,
+          "answer": "8",
+          "why": "A power of a diagonal matrix is the power of each diagonal entry, so $D^3=\\begin{pmatrix}2^3&0\\\\0&(-1)^3\\end{pmatrix}=\\begin{pmatrix}8&0\\\\0&-1\\end{pmatrix}$."
+        }
+      },
+      {
+        "heading": "Check with the trace, the determinant, and AP = PD",
+        "paragraphs": [
+          "$D=P^{-1}AP$ is similar to $A$, so its trace and determinant equal those of $A$. $\\operatorname{tr}D$ is the sum of the eigenvalues and $\\det D$ is their product, so this is exactly the sum-and-product relation for eigenvalues.",
+          "If you tend to make mistakes computing $P^{-1}$, checking $AP=PD$ is easier. For $A=\\begin{pmatrix}0&1\\\\2&1\\end{pmatrix}$ and $P=\\begin{pmatrix}1&1\\\\2&-1\\end{pmatrix}$, $A(1,\\,2)=(2,\\,4)=2(1,\\,2)$ and $A(1,\\,-1)=(-1,\\,1)=-1\\cdot(1,\\,-1)$, so $D=\\begin{pmatrix}2&0\\\\0&-1\\end{pmatrix}$.",
+          "A common mistake is for the order of the columns of $P$ and the order of the diagonal entries of $D$ to get out of step. If you make column 1 of $P$ the eigenvector $(1,\\,-1)$ for the eigenvalue $-1$, then the (1,1) entry of $D$ must also be $-1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $A=\\begin{pmatrix}0&1\\\\2&1\\end{pmatrix}$ and $P=\\begin{pmatrix}1&1\\\\2&-1\\end{pmatrix}$, what is the sum of the diagonal entries of $P^{-1}AP$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The trace of $P^{-1}AP$ equals $\\operatorname{tr}A=0+1=1$. Indeed, the diagonal entries of $D$ are 2 and $-1$, whose sum is 1."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of diagonalization",
+        "fold": null,
+        "paragraphs": [
+          "\"Put the eigenvectors side by side, and $AP=PD$\" from before is, precisely, as follows. Let $A$ be a square matrix of order $n$."
+        ],
+        "formulas": [
+          "P^{-1}AP=D=\\begin{pmatrix}\\lambda_1&&\\\\&\\ddots&\\\\&&\\lambda_n\\end{pmatrix}\\iff AP=PD\\ \\text{and}\\ P\\ \\text{is invertible}",
+          "AP=PD\\iff A\\mathbf p_i=\\lambda_i\\mathbf p_i\\quad(i=1,\\dots,n)"
+        ],
+        "after": [
+          "When such an invertible matrix $P$ exists, we say that $A$ is diagonalizable. Column $i$ of $P$, $\\mathbf p_i$, is an eigenvector for the eigenvalue $\\lambda_i$, and $P$ being invertible is the same as $\\mathbf p_1,\\,\\dots,\\,\\mathbf p_n$ being linearly independent.",
+          "Common mistake: $P$ and $D$ are not unique. If you swap the order of the columns, the diagonal entries of $D$ are swapped the same way, and multiplying an eigenvector by a nonzero constant doesn't change $D$. Also be careful not to mix up $P^{-1}AP$ and $PAP^{-1}$ (for $P$ with eigenvectors as columns, $D=P^{-1}AP$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The condition for diagonalizability",
+        "fold": null,
+        "paragraphs": [
+          "\"The condition, and examples that fail\" from before is, precisely, as follows."
+        ],
+        "formulas": [
+          "A\\ \\text{is diagonalizable}\\iff A\\ \\text{has}\\ n\\ \\text{linearly independent eigenvectors}\\iff\\sum_\\lambda\\dim E_\\lambda=n",
+          "A\\ \\text{has}\\ n\\ \\text{distinct eigenvalues}\\ \\Longrightarrow\\ A\\ \\text{is diagonalizable}"
+        ],
+        "after": [
+          "When diagonalizing with a real matrix $P$, count both eigenvalues and eigenspaces within the real numbers. The second statement is a sufficient condition, and its converse is false: $2I$ has only the eigenvalue 2 but is diagonal. When there is a repeated eigenvalue $\\lambda$, check whether $\\dim E_\\lambda=n-\\operatorname{rank}(A-\\lambda I)$ equals its multiplicity.",
+          "Examples that are not diagonalizable: $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ and $\\begin{pmatrix}3&1\\\\0&3\\end{pmatrix}$ have a repeated eigenvalue with a 1-dimensional eigenspace, so $\\sum\\dim E_\\lambda=1<2$. Also, working within the real numbers, a matrix with no real eigenvalues, like the rotation $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, cannot be diagonalized with a real $P$ (it can be diagonalized using complex numbers).",
+          "Common mistake: being diagonalizable and being invertible (having an inverse) are different things. $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ is invertible but not diagonalizable, and $\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$ is not invertible but is diagonal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for diagonalization",
+        "fold": null,
+        "paragraphs": [
+          "The calculation we did in the example above can be summarized in the following steps."
+        ],
+        "formulas": [
+          "\\det(A-\\lambda I)=0\\ \\to\\ (A-\\lambda_i I)\\mathbf p_i=\\mathbf 0\\ \\to\\ P=(\\mathbf p_1\\ \\cdots\\ \\mathbf p_n)\\ \\to\\ P^{-1}AP=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)"
+        ],
+        "after": [
+          "Find the eigenvalues, find an eigenvector for each, and if you have $n$ linearly independent eigenvectors, put them as columns. If you can't get that many, the matrix cannot be diagonalized.",
+          "For the first example, $A=\\begin{pmatrix}5&4\\\\1&2\\end{pmatrix}$, $P^{-1}=-\\tfrac15\\begin{pmatrix}-1&-1\\\\-1&4\\end{pmatrix}=\\tfrac15\\begin{pmatrix}1&1\\\\1&-4\\end{pmatrix}$, and actually computing $P^{-1}AP$ gives $\\begin{pmatrix}6&0\\\\0&1\\end{pmatrix}$.",
+          "For checking, you can use three things: $\\operatorname{tr}D=\\operatorname{tr}A$, $\\det D=\\det A$, and $AP=PD$. The first two check the eigenvalues, and the last one checks the eigenvectors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Powers, and where repetition leads",
+        "fold": null,
+        "paragraphs": [
+          "\"Powers can be computed with powers of a diagonal matrix\" from before is, precisely, the following formula."
+        ],
+        "formulas": [
+          "A=PDP^{-1}\\ \\Longrightarrow\\ A^k=PD^kP^{-1},\\qquad D^k=\\operatorname{diag}(\\lambda_1^k,\\dots,\\lambda_n^k)",
+          "\\mathbf x_0=c_1\\mathbf p_1+\\cdots+c_n\\mathbf p_n\\ \\Longrightarrow\\ A^k\\mathbf x_0=c_1\\lambda_1^k\\mathbf p_1+\\cdots+c_n\\lambda_n^k\\mathbf p_n"
+        ],
+        "after": [
+          "Derivation: let $k$ be a positive integer. $A^k=(PDP^{-1})(PDP^{-1})\\cdots(PDP^{-1})$, and each adjacent $P^{-1}P=I$ cancels, leaving $PD^kP^{-1}$. The second formula adds up $A^k\\mathbf p_i=\\lambda_i^k\\mathbf p_i$.",
+          "As $k$ grows, the parts with $|\\lambda_i|<1$ approach 0, and the parts with $|\\lambda_i|>1$ grow. In the moving example, only the part for the eigenvalue 1 remains, so the populations approach $(60,\\,40)$, in the direction of the eigenvector $(3,\\,2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Orthogonal diagonalization of symmetric matrices",
+        "fold": "advanced",
+        "paragraphs": [
+          "A symmetric matrix ($A^{\\top}=A$) always has real eigenvalues, and you can take $n$ mutually orthogonal eigenvectors of length 1. The matrix $Q$ made from them is an orthogonal matrix ($Q^{-1}=Q^{\\top}$), so no inverse needs to be computed."
+        ],
+        "formulas": [
+          "Q^{\\top}AQ=D,\\qquad\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}:\\ Q=\\tfrac1{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\ D=\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}"
+        ],
+        "after": [
+          "This is called orthogonal diagonalization. Orthogonally diagonalizing a covariance matrix splits the spread of the data into orthogonal directions; this is principal component analysis.",
+          "Even a matrix that can't be diagonalized can be brought to a nearly diagonal form by $P^{-1}AP$ (the Jordan normal form). For example, the matrix in Example 3 can be brought to the form $\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}$, with a 1 left above and to the right of the diagonal."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Diagonalize $A=\\begin{pmatrix}2&1\\\\3&4\\end{pmatrix}$ with $P=\\begin{pmatrix}1&1\\\\3&-1\\end{pmatrix}$, and find $P^{-1}AP$.",
+        "steps": [
+          "Column 1 of $P$: $A(1,\\,3)=(2+3,\\ 3+12)=(5,\\,15)=5(1,\\,3)$, so it is an eigenvector for the eigenvalue 5.",
+          "Column 2 of $P$: $A(1,\\,-1)=(2-1,\\ 3-4)=(1,\\,-1)=1\\cdot(1,\\,-1)$, so it is an eigenvector for the eigenvalue 1.",
+          "$\\det P=-1-3=-4\\neq0$, so $P$ is invertible, and $P^{-1}AP=\\begin{pmatrix}5&0\\\\0&1\\end{pmatrix}$.",
+          "To check with $P^{-1}$: $P^{-1}=\\tfrac14\\begin{pmatrix}1&1\\\\3&-1\\end{pmatrix}$, and computing $P^{-1}AP$ gives the same diagonal matrix.",
+          "Check: $\\operatorname{tr}A=6=5+1$ and $\\det A=8-3=5=5\\cdot1$."
+        ],
+        "answer": "$P^{-1}AP=\\begin{pmatrix}5&0\\\\0&1\\end{pmatrix}$"
+      },
+      {
+        "prompt": "In the moving example from the beginning, if 100 people start in city A and 0 in city B, find the number of people in city A after 3 years.",
+        "steps": [
+          "Setting $(100,\\,0)=c_1(3,\\,2)+c_2(-1,\\,1)$, from $3c_1-c_2=100$ and $2c_1+c_2=0$ we get $c_1=20$ and $c_2=-40$.",
+          "$A^k\\mathbf x_0=20\\cdot1^k(3,\\,2)-40\\cdot0.5^k(-1,\\,1)=(60+40\\cdot0.5^k,\\ 40-40\\cdot0.5^k)$.",
+          "For $k=3$, $0.5^3=0.125$, so city A has $60+40\\cdot0.125=65$ people and city B has $40-5=35$ people.",
+          "Check: $A(100,\\,0)=(80,\\,20)$, $A(80,\\,20)=(70,\\,30)$, and $A(70,\\,30)=(56+9,\\ 14+21)=(65,\\,35)$, which matches."
+        ],
+        "answer": "65 people (35 in city B)"
+      },
+      {
+        "prompt": "Decide whether $A=\\begin{pmatrix}3&1\\\\-1&1\\end{pmatrix}$ can be diagonalized.",
+        "steps": [
+          "$\\operatorname{tr}A=4$ and $\\det A=3+1=4$, so the characteristic equation is $\\lambda^2-4\\lambda+4=(\\lambda-2)^2=0$, and the only eigenvalue is 2 (a repeated root).",
+          "$A-2I=\\begin{pmatrix}1&1\\\\-1&-1\\end{pmatrix}$ has rank 1, so $\\dim E_2=2-1=1$. The eigenvectors are only the nonzero constant multiples of $(1,\\,-1)$.",
+          "Only one linearly independent eigenvector can be found, so an invertible $P$ cannot be made.",
+          "Note that the characteristic equation alone can't decide this. $2I$ has the same $(\\lambda-2)^2=0$, but it can be diagonalized (it is diagonal from the start).",
+          "Check: $A(1,\\,-1)=(2,\\,-2)=2(1,\\,-1)$, while $A(1,\\,0)=(3,\\,-1)$ is not a constant multiple of $(1,\\,0)$."
+        ],
+        "answer": "The only eigenvalue is 2 and its eigenspace is 1-dimensional, so it cannot be diagonalized"
+      }
+    ],
+    "summary": [
+      "If the matrix $P$ with eigenvectors as columns is invertible, then $AP=PD$ gives $P^{-1}AP=D$ (the diagonal matrix of eigenvalues in the order of the columns of $P$); this is called diagonalization.",
+      "A matrix can be diagonalized when it has $n$ linearly independent eigenvectors, which is always the case if it has $n$ distinct eigenvalues. A matrix like $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, with a repeated root and too small an eigenspace, cannot be diagonalized.",
+      "Powers can be computed with $A^k=PD^kP^{-1}$, and where repetition leads is determined by the direction of the eigenvector for the eigenvalue of largest absolute value. For checking, use $\\operatorname{tr}$, $\\det$, and $AP=PD$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

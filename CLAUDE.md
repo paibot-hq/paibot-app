@@ -90,8 +90,14 @@ then solves the set without the answers, and what it gets wrong or flags goes ba
 pass are published. Knowledge problems have no check and rest on that blind review. Antigravity (agy) is not called from scripts.
 An item page (`item.tsx`) is laid out as math's (`routes/math-item.tsx`, whose CSS module it uses): what you learn (the topics),
 links within the page, the lesson, the practice sets, the previous and next items. Lessons are in Japanese in
-`src/tools/ai-ds/lessons.json` (`sections` of prose with $...$ TeX and display formulas, then 2-3 worked `examples`: a situation,
-steps, an answer and, for a number, a `check` that `verify_ds.py` recomputes and finds in the answer). `npm run ai-ds:lessons --
+`src/tools/ai-ds/lessons.json`, in two layers drawn by `src/components/practice/lesson.tsx`: つかむ (a `hook`, then 3-7 `steps` of
+short paragraphs, each with a `quick` check, choices or a typed number judged by `src/lib/practice-answer.ts`, and at most one
+`demo`) and きっちり (`formal` sections of exact definitions with display formulas, derivations and extras folded with `fold`,
+then 2-3 worked `examples` revealed a step at a time, and a three-line `summary`). Text is plain with $...$ TeX; an example's
+`check` is recomputed by `verify_ds.py`, which also checks the shape and wording, and `lessons.test.mjs` renders all TeX with
+KaTeX. A step's demo id is `site:<unit>/<item>` (the item's demo from `demos/*.tsx`, via `item-demos.tsx`) or
+`<unit>/<item>:<name>`, exported as `demos[name]` from `lesson-demos/<unit>/<item>.tsx` and loaded lazily by
+`lesson-demos/index.tsx`; one not written yet draws nothing. The list of demos still to write is kept outside the repo. `npm run ai-ds:lessons --
 <unit|unit/item> ...` has Claude write one for each item with published problems, checks it, then Codex reviews it and what it
 finds goes back to Claude, three rounds at most; only a lesson that passes is saved (with `reviewedAt`), the rest stay in
 `.ai-ds-work/lesson-drafts.json`. The models are called through `scripts/lib/ai-ds-models.mjs`.
@@ -102,6 +108,22 @@ loaders, banks, lessons, the noindex check) and `src/components/practice/` (top 
 is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`, three thin route files), its routes in
 `src/routes.ts`, its noindex check in `root.tsx` and `response-headers.server.ts`, and its names under `App.<book>`; what every book says is under
 `App.practice`. `/cs` has its catalog (15 units, 84 items) but no problems or lessons yet.
+
+## Workshops
+
+「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then 課題2-8 as 準備中 from `WORKSHOPS_PLANNED`),
+`/workshop/<id>` and `/workshop/<id>/<n>` (`src/tools/workshop/`): workshop-style lessons for adults who want to learn AI but
+are not sure of their math. `/learn` has a 作って学ぶ section above the textbooks, one box per subject in the textbooks' card style (`entry.tsx`,
+marked 試作中; AI open, 作って学ぶ統計 準備中, CS later). Shown names live in `catalog.ts`; don't call them ワークショップ
+(in Japanese that reads as a scheduled event).
+Each workshop builds one small AI in about five ten-minute sessions and teaches the math just before it is needed; the
+textbooks (`/math`, `/ai-ds`) stay as they are. A session (`<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
+question, three steps (paragraphs, a guess to make before the demo, a demo from the workshop's lab, a quick check drawn by
+`components/practice/lesson.tsx`'s `QuickCheck`), links to the textbook pages it leans on (those pages link back,
+`links.tsx`), a three-line summary and a teaser. Progress is kept in this browser (`progress.ts`). Only 課題1「家賃を予測する」
+(`rent.json`, data in `rent-math.ts`, demos in `rent-lab.tsx`) exists; `workshop.test.mjs` checks its shape, the textbook
+links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
+shape is meant for computer science later.
 
 ## Math project
 
@@ -127,7 +149,13 @@ Math is organized unit → learning item → practice set, all in
 - `/math/<unit>` (`routes/math-unit.tsx`): the unit and its learning items, each with a one-line summary.
 - `/math/<unit>/<item>` (`routes/math-item.tsx`): the item and its practice sets
   (練習1, 2, ...) with a signed-in user's latest and best score, and the crumbs
-  back to the unit. Top to bottom: what you learn (`description`), the lesson if the item has one
+  back to the unit. Top to bottom: what you learn (`description`), the two-layer lesson in the page's language when there
+  is one (`src/data/lessons-v2/<locale>/<unit>.json`, loaded lazily per locale and unit by `src/lib/math-lessons-v2.server.ts`
+  and drawn by the practice books' `components/practice/lesson.tsx` with math's figures (`renderFigure`) and demos
+  (`components/math-lesson-demos/`: `<unit>/<item>:<name>` from `<unit>/<item>.tsx`, one not written yet draws nothing;
+  `ai-ds:<id>` borrows an ai-ds demo, Japanese only); built by `node scripts/math-lessons-v2.mjs <ja> <en> <zh>` from the
+  writers' merged files, which checks the translations' shape and puts the きっちり marks in one form per language;
+  `tests/unit/math-lessons-v2.test.mjs` checks the output), otherwise the first lesson if the item has one
   (`src/data/item-lessons.json` via `src/lib/math-lessons.ts`: textbook sections of ja/en/zh prose with $...$ TeX and
   display formulas, then after the key points 2-3 worked examples (`value`, `factor` or `solve`) and common mistakes in
   the formula grammar, which `scripts/verify_lessons.py` checks with SymPy in `test:sympy`; an item with a lesson shows

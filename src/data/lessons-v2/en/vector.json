@@ -1,0 +1,824 @@
+{
+  "vector/components": {
+    "hook": {
+      "title": "If a boat heading east is pushed north by the current, where is it after 1 hour?",
+      "lead": [
+        "Suppose a boat that goes east at 4 km per hour in still water is riding a current that flows north at 3 km per hour. After 1 hour, the boat is 4 km east and 3 km north of where it started, and by the Pythagorean theorem its straight-line distance from the start is $\\sqrt{4^2+3^2}=5$ km.",
+        "Describing an arrow with two numbers like this, \"how far across and how far up,\" gives the components of a vector. With components, adding quantities that have direction and magnitude, and finding their lengths, turns into plain arithmetic."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Describe an arrow by \"how far across, how far up\"",
+        "paragraphs": [
+          "An arrow determined only by its direction and magnitude, and treated as the same wherever it is placed, is called a vector, written like $\\vec a$. If, with its initial point at the origin O, its terminal point is the point $(a_1,\\,a_2)$, we write $\\vec a=(a_1,\\,a_2)$ and call $a_1$ the $x$-component and $a_2$ the $y$-component.",
+          "The boat's movement in 1 hour from the opening is $(4,\\,3)$. Components are sometimes stacked vertically, as in $\\begin{pmatrix}4\\\\3\\end{pmatrix}$; both forms represent the same vector."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the components of the vector for an arrow that goes 2 to the right and 5 down?",
+          "choices": [
+            "$(2,\\,5)$",
+            "$(-5,\\,2)$",
+            "$(2,\\,-5)$"
+          ],
+          "answer": "$(2,\\,-5)$",
+          "why": "Going right makes the $x$-component positive, and going down makes the $y$-component negative. So it is $(2,\\,-5)$."
+        }
+      },
+      {
+        "heading": "The arrow between two points is \"end minus start\"",
+        "paragraphs": [
+          "The vector from point A to point B is written $\\overrightarrow{\\mathrm{AB}}$. Its components are found by subtracting the coordinates of the initial point A from those of the terminal point B, separately for $x$ and $y$.",
+          "For example, if $\\mathrm A(-2,\\,1)$ and $\\mathrm B(3,\\,4)$, then $\\overrightarrow{\\mathrm{AB}}=(3-(-2),\\,4-1)=(5,\\,3)$. Sliding an arrow without turning it doesn't change the differences in coordinates, so the arrow has the same components wherever it sits. The reverse vector $\\overrightarrow{\\mathrm{BA}}$ is $(-5,\\,-3)$, with every sign flipped."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\mathrm A(1,\\,4)$ and $\\mathrm B(6,\\,2)$, what is the $y$-component of $\\overrightarrow{\\mathrm{AB}}$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "It's end minus start, so the $y$-component is $2-4=-2$ (the $x$-component is $6-1=5$)."
+        }
+      },
+      {
+        "heading": "Magnitude comes from the Pythagorean theorem",
+        "paragraphs": [
+          "The magnitude of a vector is the length of its arrow, written $|\\vec a|$. The arrow of $\\vec a=(a_1,\\,a_2)$ is the hypotenuse of a right triangle with legs $|a_1|$ across and $|a_2|$ up, so $|\\vec a|=\\sqrt{a_1^2+a_2^2}$.",
+          "Even a negative component becomes positive when squared, so you can calculate without worrying about signs. For example, the magnitude of $(-6,\\,8)$ is $\\sqrt{36+64}=\\sqrt{100}=10$. The key is to add inside the square root first, and not to split it up as in $\\sqrt{36}+\\sqrt{64}=14$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the magnitude $|\\vec a|$ of $\\vec a=(5,\\,12)$?",
+          "choices": null,
+          "answer": "13",
+          "why": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$."
+        }
+      },
+      {
+        "heading": "Add, subtract, and multiply by scalars component by component",
+        "paragraphs": [
+          "The arrow you get by attaching $\\vec b$ to the tip of $\\vec a$ is the sum $\\vec a+\\vec b$. In components, you just add the $x$-components together and the $y$-components together, giving $(a_1+b_1,\\,a_2+b_2)$.",
+          "In this figure, drag the tips of the two arrows and watch how the components of the sum and difference are determined. $\\vec a-\\vec b$ is $\\vec a$ with the reversed arrow $-\\vec b$ attached, and you get it by subtracting component by component.",
+          "The scalar multiple $k\\vec a=(ka_1,\\,ka_2)$ is an arrow in the same direction and $k$ times as long if $k>0$, and in the opposite direction and $|k|$ times as long if $k<0$. An expression like $2\\vec a-3\\vec b$ is also computed by multiplying each component first and then adding or subtracting."
+        ],
+        "demo": {
+          "id": "vector/components:add-scale"
+        },
+        "quick": {
+          "q": "If $\\vec a=(4,\\,1)$ and $\\vec b=(-1,\\,2)$, what is $\\vec a-2\\vec b$?",
+          "choices": [
+            "$(2,\\,5)$",
+            "$(6,\\,-3)$",
+            "$(6,\\,5)$",
+            "$(5,\\,-1)$"
+          ],
+          "answer": "$(6,\\,-3)$",
+          "why": "$2\\vec b=(-2,\\,4)$, so $\\vec a-2\\vec b=(4-(-2),\\,1-4)=(6,\\,-3)$."
+        }
+      },
+      {
+        "heading": "In space, there's just one more component",
+        "paragraphs": [
+          "In space, we add a $z$-axis perpendicular to the $x$-axis and $y$-axis and represent a vector by three components $(a_1,\\,a_2,\\,a_3)$. Sums, differences, and scalar multiples are computed component by component, just as in the plane.",
+          "The magnitude also comes from using the Pythagorean theorem twice: $\\sqrt{a_1^2+a_2^2+a_3^2}$ (the reason is in the precise layer below). For example, the magnitude of $(1,\\,2,\\,-2)$ is $\\sqrt{1+4+4}=3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the magnitude $|\\vec a|$ of $\\vec a=(2,\\,6,\\,-9)$?",
+          "choices": null,
+          "answer": "11",
+          "why": "$\\sqrt{2^2+6^2+(-9)^2}=\\sqrt{4+36+81}=\\sqrt{121}=11$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Component form of a vector",
+        "fold": null,
+        "paragraphs": [
+          "The idea of \"how far across, how far up\" from earlier means precisely the following. Let $(a_1,\\,a_2)$ be the coordinates of the terminal point when the initial point of a plane vector $\\vec a$ is placed at the origin O. We write $\\vec a=(a_1,\\,a_2)$ and call this the component form of $\\vec a$."
+        ],
+        "formulas": [
+          "\\vec a=(a_1,\\ a_2)=\\begin{pmatrix}a_1\\\\ a_2\\end{pmatrix}",
+          "\\vec a=\\vec b\\iff a_1=b_1\\ \\text{and}\\ a_2=b_2"
+        ],
+        "after": [
+          "Two vectors are equal exactly when their corresponding components are equal (if the direction and magnitude are the same, it can be placed anywhere). The vector whose components are all 0 is called the zero vector, written $\\vec 0=(0,\\,0)$. The zero vector has magnitude 0, and we don't consider its direction.",
+          "$\\vec e_1=(1,\\,0)$ and $\\vec e_2=(0,\\,1)$ are called the standard unit vectors, and every vector can be written in exactly one way as $\\vec a=a_1\\vec e_1+a_2\\vec e_2$. The components are the numbers that tell how many times each standard unit vector is added.",
+          "Common mistake: the coordinates of a point and the components of a vector are different things. $\\mathrm A(2,\\,3)$ describes a location, while the components of $\\overrightarrow{\\mathrm{AB}}$ describe the move from A to B. Only for the vector $\\overrightarrow{\\mathrm{OA}}$ from the origin to point A (the position vector of A) do the components match the coordinates of A."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The vector determined by two points",
+        "fold": null,
+        "paragraphs": [
+          "\"End minus start\" from earlier is precisely the following formula. For $\\mathrm A(x_1,\\,y_1)$ and $\\mathrm B(x_2,\\,y_2)$,"
+        ],
+        "formulas": [
+          "\\overrightarrow{\\mathrm{AB}}=\\overrightarrow{\\mathrm{OB}}-\\overrightarrow{\\mathrm{OA}}=(x_2-x_1,\\ y_2-y_1)",
+          "|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}"
+        ],
+        "after": [
+          "The second formula is the same as the distance formula for the two points A and B. Also, $\\overrightarrow{\\mathrm{BA}}=-\\overrightarrow{\\mathrm{AB}}$: reversing the direction changes the sign of every component.",
+          "Common mistake: subtracting in the order start minus end gives the vector with opposite signs, $\\overrightarrow{\\mathrm{BA}}$. Since the magnitude is the same, the answer still comes out right if you only want the distance, which makes the mistake easy to miss."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Magnitude of a vector",
+        "fold": null,
+        "paragraphs": [
+          "\"The length found with the Pythagorean theorem\" from earlier is precisely the following quantity."
+        ],
+        "formulas": [
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2}",
+          "|\\vec a|\\ge 0,\\qquad |\\vec a|=0\\iff\\vec a=\\vec 0,\\qquad |k\\vec a|=|k|\\,|\\vec a|"
+        ],
+        "after": [
+          "The magnitude is sometimes written $\\|\\vec a\\|$, and in this notation it is also called the norm. $|k\\vec a|=|k||\\vec a|$ says that multiplying by $k$ makes the length $|k|$ times as long (even if the direction reverses, the length is positive).",
+          "A vector with magnitude 1 is called a unit vector. When $\\vec a\\neq\\vec 0$, dividing $\\vec a$ by its own magnitude gives $\\frac{\\vec a}{|\\vec a|}$, the unit vector in the same direction as $\\vec a$. For example, for $(-6,\\,8)$, dividing by its magnitude 10 gives $\\left(-\\frac{3}{5},\\,\\frac{4}{5}\\right)$.",
+          "If there is a perfect-square factor inside the square root, take it out in your answer. For example, the magnitude of $(6,\\,3)$ is $\\sqrt{36+9}=\\sqrt{45}=\\sqrt{9\\times5}=3\\sqrt5$.",
+          "Common mistake: $\\sqrt{a_1^2+a_2^2}$ cannot be turned into $|a_1|+|a_2|$. The magnitude of $(3,\\,4)$ is not $3+4=7$ but $\\sqrt{9+16}=5$. Also, $(-3)^2=9$, not $-9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sum, difference, and scalar multiple",
+        "fold": null,
+        "paragraphs": [
+          "\"Compute component by component\" from earlier is precisely the following formulas. Let $\\vec a=(a_1,\\,a_2)$ and $\\vec b=(b_1,\\,b_2)$, and let $k$ be a real number."
+        ],
+        "formulas": [
+          "\\vec a\\pm\\vec b=(a_1\\pm b_1,\\ a_2\\pm b_2),\\qquad k\\vec a=(ka_1,\\ ka_2)"
+        ],
+        "after": [
+          "The same laws as for numbers hold: $\\vec a+\\vec b=\\vec b+\\vec a$, $(\\vec a+\\vec b)+\\vec c=\\vec a+(\\vec b+\\vec c)$, $k(\\vec a+\\vec b)=k\\vec a+k\\vec b$, $(k+l)\\vec a=k\\vec a+l\\vec a$.",
+          "When $\\vec a\\neq\\vec 0$ and $\\vec b\\neq\\vec 0$, we say $\\vec a$ and $\\vec b$ are parallel if there is a real number $k$ with $\\vec b=k\\vec a$ (if $k<0$, they are parallel in opposite directions). In components, you can test this by $\\vec a\\parallel\\vec b\\iff a_1b_2-a_2b_1=0$. For example, $(3,\\,-1)$ and $(-6,\\,2)$ give $3\\times2-(-1)\\times(-6)=0$, so they are parallel ($-2$ times).",
+          "Common mistake: the signs when subtracting a negative component. $(5,\\,1)-(2,\\,-4)=(5-2,\\,1-(-4))=(3,\\,5)$, so the $y$-component is $1+4$, not $1-4$. When multiplying by a negative number, as in $-3\\vec b$, writing out the components multiplied by $-3$ first makes mistakes less likely."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Components and magnitude of vectors in space",
+        "fold": null,
+        "paragraphs": [
+          "\"There's just one more component\" from earlier means precisely the following. A vector in coordinate space is represented by three components as $\\vec a=(a_1,\\,a_2,\\,a_3)$, and sums, differences, and scalar multiples are computed component by component, just as in the plane."
+        ],
+        "formulas": [
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}"
+        ],
+        "after": [
+          "Derivation: going from the origin O toward the point $\\mathrm P(a_1,\\,a_2,\\,a_3)$, first move in the $xy$-plane to $\\mathrm H(a_1,\\,a_2,\\,0)$; then $\\mathrm{OH}^2=a_1^2+a_2^2$. $\\mathrm{HP}$ is parallel to the $z$-axis with length $|a_3|$ and is perpendicular to $\\mathrm{OH}$, so $\\mathrm{OP}^2=\\mathrm{OH}^2+a_3^2=a_1^2+a_2^2+a_3^2$.",
+          "For $\\overrightarrow{\\mathrm{AB}}$ joining two points A and B, you also compute end minus start, now with three components, just as in the plane. The dot product in space and the equation of a sphere are covered in the topic \"Vectors in space.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Given $\\mathrm A(-1,\\,2)$ and $\\mathrm B(3,\\,-1)$, find the components and the magnitude of $\\overrightarrow{\\mathrm{AB}}$.",
+        "steps": [
+          "End minus start: $\\overrightarrow{\\mathrm{AB}}=(3-(-1),\\,-1-2)=(4,\\,-3)$.",
+          "Magnitude: $|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{4^2+(-3)^2}=\\sqrt{16+9}=\\sqrt{25}=5$.",
+          "This is also the distance between the two points A and B."
+        ],
+        "answer": "$\\overrightarrow{\\mathrm{AB}}=(4,\\,-3)$, $|\\overrightarrow{\\mathrm{AB}}|=5$"
+      },
+      {
+        "prompt": "Given $\\vec a=(3,\\,-2)$ and $\\vec b=(-1,\\,4)$, find the components and the magnitude of $3\\vec a+2\\vec b$.",
+        "steps": [
+          "Multiply first: $3\\vec a=(9,\\,-6)$, $2\\vec b=(-2,\\,8)$.",
+          "Add component by component: $3\\vec a+2\\vec b=(9+(-2),\\,-6+8)=(7,\\,2)$.",
+          "The magnitude is $\\sqrt{7^2+2^2}=\\sqrt{53}\\approx7.28$ ($\\sqrt{53}$ cannot be simplified further)."
+        ],
+        "answer": "$(7,\\,2)$, magnitude $\\sqrt{53}\\approx7.28$"
+      },
+      {
+        "prompt": "For the space vectors $\\vec a=(2,\\,2,\\,3)$ and $\\vec b=(3,\\,-1,\\,-2)$, find the components and the magnitude of $\\vec a-2\\vec b$.",
+        "steps": [
+          "$2\\vec b=(6,\\,-2,\\,-4)$.",
+          "$\\vec a-2\\vec b=(2-6,\\,2-(-2),\\,3-(-4))=(-4,\\,4,\\,7)$.",
+          "The magnitude is $\\sqrt{(-4)^2+4^2+7^2}=\\sqrt{16+16+49}=\\sqrt{81}=9$."
+        ],
+        "answer": "$(-4,\\,4,\\,7)$, magnitude $9$"
+      }
+    ],
+    "summary": [
+      "A vector is written in components as $\\vec a=(a_1,\\,a_2)$ (three components in space), and the components of $\\overrightarrow{\\mathrm{AB}}$ joining two points are found by \"end minus start.\"",
+      "The magnitude comes from the Pythagorean theorem: $|\\vec a|=\\sqrt{a_1^2+a_2^2}$ (in space, $\\sqrt{a_1^2+a_2^2+a_3^2}$), and you add inside the square root first.",
+      "Sums, differences, and scalar multiples are computed component by component; $k\\vec a$ points the opposite way if $k<0$, and its length is $|k|$ times as long."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/dot-product": {
+    "hook": {
+      "title": "When you pull a load at a slant, how much of your force actually helps it move forward?",
+      "lead": [
+        "If you pull a cart's rope upward at a slant, part of the force goes into lifting the cart, and only the rest helps move it forward. In physics, the work done when a force $\\vec F$ moves an object by $\\vec s$ is calculated as $|\\vec F||\\vec s|\\cos\\theta$ ($\\theta$ is the angle between the two arrows).",
+        "This number, \"the two arrows' magnitudes multiplied by how well their directions line up,\" is the dot product. If you know the components, you can find it without measuring any angle, just by \"multiplying matching entries and adding,\" and you can use it directly to test whether two vectors are perpendicular."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The dot product is \"magnitude × magnitude × cos\"",
+        "paragraphs": [
+          "Let $\\theta$ ($0^\\circ\\le\\theta\\le180^\\circ$) be the angle between two vectors $\\vec a$ and $\\vec b$ when their initial points are placed together. $|\\vec a||\\vec b|\\cos\\theta$ is called the dot product (inner product) of $\\vec a$ and $\\vec b$, written $\\vec a\\cdot\\vec b$.",
+          "Why multiply by $\\cos\\theta$? Think of the cart from the opening. The slanted pulling force $\\vec F$ splits into a part along the direction of motion (length $|\\vec F|\\cos\\theta$) and a part perpendicular to it (length $|\\vec F|\\sin\\theta$), and only the first part moves the cart forward. So the work is the part along the direction of motion, $|\\vec F|\\cos\\theta$, times the distance moved, $|\\vec s|$.",
+          "For example, if $|\\vec a|=2$, $|\\vec b|=5$, and $\\theta=60^\\circ$, then $\\vec a\\cdot\\vec b=2\\times5\\times\\frac{1}{2}=5$. The dot product is not a vector; it is a single number."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $|\\vec a|=3$, $|\\vec b|=4$, and the angle between them is $\\theta=120^\\circ$, what is $\\vec a\\cdot\\vec b$?",
+          "choices": null,
+          "answer": "-6",
+          "why": "$\\cos120^\\circ=-\\frac{1}{2}$, so it is $3\\times4\\times\\left(-\\frac{1}{2}\\right)=-6$."
+        }
+      },
+      {
+        "heading": "The sign tells you whether the angle is acute or obtuse",
+        "paragraphs": [
+          "$|\\vec b|\\cos\\theta$ is the length of the \"shadow\" of $\\vec b$ dropped perpendicularly onto the line in the direction of $\\vec a$, with a sign for its direction. You can read the dot product as that shadow's length times $|\\vec a|$.",
+          "So if $\\theta$ is acute, the dot product is positive; if it is a right angle, the shadow vanishes and it is 0; if it is obtuse, the shadow points backward and it is negative. In terms of the work from the opening, pulling straight sideways does 0 work, and pulling backward does negative work."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the dot product of nonzero vectors $\\vec a$ and $\\vec b$ is negative, what is the angle $\\theta$ between them?",
+          "choices": [
+            "Less than $90^\\circ$",
+            "Exactly $90^\\circ$",
+            "Greater than $90^\\circ$"
+          ],
+          "answer": "Greater than $90^\\circ$",
+          "why": "The magnitudes are positive, so the dot product has the same sign as $\\cos\\theta$. $\\cos\\theta<0$ when $90^\\circ<\\theta\\le180^\\circ$, which includes obtuse angles and also exactly $180^\\circ$, pointing opposite ways."
+        }
+      },
+      {
+        "heading": "With components, \"multiply matching entries and add\"",
+        "paragraphs": [
+          "When you know the components, for $\\vec a=(a_1,\\,a_2)$ and $\\vec b=(b_1,\\,b_2)$ you can calculate $\\vec a\\cdot\\vec b=a_1b_1+a_2b_2$. For example, $(2,\\,1)\\cdot(3,\\,-1)=6-1=5$. Indeed, these two vectors have magnitudes $\\sqrt5$ and $\\sqrt{10}$ and the angle between them is $45^\\circ$, so calculating by the definition also gives $\\sqrt5\\times\\sqrt{10}\\times\\frac{\\sqrt2}{2}=\\frac{\\sqrt{100}}{2}=5$.",
+          "Move the components with these sliders and watch how the dot product changes. Products of components with matching signs increase the dot product, and products with opposite signs decrease it. If you set $\\vec b$ to $(1,\\,-2)$, it becomes perpendicular to $\\vec a=(2,\\,1)$ and the dot product is 0. Why this formula gives the same value as the original definition can be derived from the law of cosines (in the precise layer below)."
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/matrices"
+        },
+        "quick": {
+          "q": "What is $(-1,\\,3)\\cdot(4,\\,2)$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$(-1)\\times4+3\\times2=-4+6=2$."
+        }
+      },
+      {
+        "heading": "A dot product of 0 signals perpendicular",
+        "paragraphs": [
+          "For two nonzero vectors, $\\vec a\\cdot\\vec b=0$ means the same thing as $\\vec a$ and $\\vec b$ being perpendicular. That's because the only angle with $\\cos\\theta=0$ is $90^\\circ$.",
+          "Using this, you can find an unknown component from the condition for being perpendicular. For example, if $(2,\\,5)$ and $(x,\\,-4)$ are perpendicular, then $2x-20=0$, so $x=10$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For what value of $k$ are $(6,\\,-2)$ and $(1,\\,k)$ perpendicular?",
+          "choices": null,
+          "answer": "3",
+          "why": "The dot product is 0, so $6\\times1+(-2)\\times k=0$, and $6-2k=0$ gives $k=3$."
+        }
+      },
+      {
+        "heading": "Vectors in space work the same way",
+        "paragraphs": [
+          "For vectors in space, $\\vec a=(a_1,\\,a_2,\\,a_3)$ and $\\vec b=(b_1,\\,b_2,\\,b_3)$, the definition is the same, $|\\vec a||\\vec b|\\cos\\theta$, and in components you add all three products: $a_1b_1+a_2b_2+a_3b_3$.",
+          "For example, $(2,\\,1,\\,-1)\\cdot(1,\\,0,\\,3)=2+0-3=-1$. Be careful not to forget to add the product of the third components, and watch the signs of products of negative numbers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(1,\\,0,\\,-2)\\cdot(3,\\,5,\\,1)$?",
+          "choices": null,
+          "answer": "1",
+          "why": "$1\\times3+0\\times5+(-2)\\times1=3+0-2=1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the dot product",
+        "fold": null,
+        "paragraphs": [
+          "\"Magnitude × magnitude × cos\" from earlier is precisely the following definition. When $\\vec a\\neq\\vec 0$ and $\\vec b\\neq\\vec 0$, take a point O as the initial point and let $\\vec a=\\overrightarrow{\\mathrm{OA}}$ and $\\vec b=\\overrightarrow{\\mathrm{OB}}$; then $\\theta=\\angle\\mathrm{AOB}$ ($0^\\circ\\le\\theta\\le180^\\circ$) is called the angle between $\\vec a$ and $\\vec b$."
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta"
+        ],
+        "after": [
+          "When $\\vec a=\\vec 0$ or $\\vec b=\\vec 0$, we define $\\vec a\\cdot\\vec b=0$. The value of the dot product is a real number (a scalar), and the symbol \"$\\cdot$\" is not omitted.",
+          "Common mistake: the angle between two vectors is measured with their initial points together. In an equilateral triangle ABC, the angle between $\\overrightarrow{\\mathrm{AB}}$ and $\\overrightarrow{\\mathrm{BC}}$ is not the interior angle $60^\\circ$ at vertex B but $120^\\circ$, measured after sliding $\\overrightarrow{\\mathrm{AB}}$ over to B."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The dot product in components",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiply matching entries and add\" from earlier is precisely the following formula. In the plane, let $\\vec a=(a_1,\\,a_2)$ and $\\vec b=(b_1,\\,b_2)$; in space, use three components."
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=a_1b_1+a_2b_2",
+          "\\vec a\\cdot\\vec b=a_1b_1+a_2b_2+a_3b_3"
+        ],
+        "after": [
+          "The calculation is the same when the components are written vertically, as in $\\begin{pmatrix}a_1\\\\a_2\\end{pmatrix}\\cdot\\begin{pmatrix}b_1\\\\b_2\\end{pmatrix}$.",
+          "Derivation: when $\\vec a$ and $\\vec b$ are nonzero, applying the law of cosines to $\\triangle\\mathrm{OAB}$ gives $|\\vec b-\\vec a|^2=|\\vec a|^2+|\\vec b|^2-2|\\vec a||\\vec b|\\cos\\theta$. So $\\vec a\\cdot\\vec b=\\frac{1}{2}\\left(|\\vec a|^2+|\\vec b|^2-|\\vec b-\\vec a|^2\\right)$, and substituting the components gives $\\frac{1}{2}\\{(a_1^2+a_2^2)+(b_1^2+b_2^2)-(b_1-a_1)^2-(b_2-a_2)^2\\}=a_1b_1+a_2b_2$ (this equation still holds when the triangle collapses at $\\theta=0^\\circ,\\,180^\\circ$). If either one is the zero vector, both sides are 0.",
+          "Common mistake: the signs of products of negative components. $(3,\\,-2)\\cdot(1,\\,6)=3+(-12)=-9$; if you make $(-2)\\times6$ into $+12$, you get $15$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of the dot product",
+        "fold": null,
+        "paragraphs": [
+          "The calculations from earlier follow these laws, which resemble those for multiplying numbers. Each can be checked by substituting into the component formula."
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=\\vec b\\cdot\\vec a,\\qquad \\vec a\\cdot(\\vec b+\\vec c)=\\vec a\\cdot\\vec b+\\vec a\\cdot\\vec c,\\qquad (k\\vec a)\\cdot\\vec b=k(\\vec a\\cdot\\vec b)",
+          "\\vec a\\cdot\\vec a=|\\vec a|^2,\\qquad |\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2"
+        ],
+        "after": [
+          "$\\vec a\\cdot\\vec a=|\\vec a|^2$ follows because the angle between a vector and itself is $0^\\circ$ ($\\cos0^\\circ=1$). The second formula is used to find $|\\vec a+\\vec b|$ from only the magnitudes and the dot product, even without knowing the components.",
+          "Going further: since $|\\cos\\theta|\\le1$, $|\\vec a\\cdot\\vec b|\\le|\\vec a||\\vec b|$ always holds (the Cauchy–Schwarz inequality). Equality holds only when $\\vec a$ and $\\vec b$ are parallel or one of them is the zero vector.",
+          "Common mistake: $\\vec a\\cdot\\vec a$ is the square of the magnitude. If $\\vec a=(6,\\,8)$, then $\\vec a\\cdot\\vec a=36+64=100$, and the magnitude $|\\vec a|=10$ is its square root."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Condition for perpendicularity",
+        "fold": null,
+        "paragraphs": [
+          "\"A dot product of 0 signals perpendicular\" from earlier is precisely the following equivalence. $\\vec a\\perp\\vec b$ means that $\\vec a$ and $\\vec b$ are perpendicular (the angle between them is $90^\\circ$)."
+        ],
+        "formulas": [
+          "\\vec a\\perp\\vec b\\iff\\vec a\\cdot\\vec b=0\\qquad(\\vec a\\neq\\vec 0,\\ \\vec b\\neq\\vec 0)",
+          "(a_1,\\ a_2)\\perp(b_1,\\ b_2)\\iff a_1b_1+a_2b_2=0"
+        ],
+        "after": [
+          "Common mistake: the dot product with the zero vector is always 0, but the zero vector has no direction, so we don't call it \"perpendicular.\" The conditions $\\vec a\\neq\\vec 0$ and $\\vec b\\neq\\vec 0$ cannot be dropped."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Geometric meaning of the dot product (orthogonal projection)",
+        "fold": null,
+        "paragraphs": [
+          "The \"length of the shadow\" from earlier is precisely the orthogonal projection. When $\\vec a\\neq\\vec 0$, the signed length $|\\vec b|\\cos\\theta$, formed by dropping a perpendicular from the terminal point of $\\vec b$ to the line in the direction of $\\vec a$, is called the length of the orthogonal projection of $\\vec b$ onto $\\vec a$."
+        ],
+        "formulas": [
+          "|\\vec b|\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a|}"
+        ],
+        "after": [
+          "The work $W=\\vec F\\cdot\\vec s$ is the part of the force $\\vec F$ along the direction of motion (its orthogonal projection) times the distance moved. For example, if a force $\\vec F=(3,\\,4)$ (in N) moves an object by $\\vec s=(5,\\,0)$ (in m), then $W=3\\times5+4\\times0=15$ J, and the force acting in the direction of motion is $3$ N.",
+          "How to find the angle itself from the value of the dot product is covered in the topic \"The angle between vectors.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the dot product of $\\vec a=(5,\\,-2)$ and $\\vec b=(3,\\,4)$, and say whether the angle between them is acute, right, or obtuse.",
+        "steps": [
+          "$\\vec a\\cdot\\vec b=5\\times3+(-2)\\times4$.",
+          "$(-2)\\times4=-8$, so $15-8=7$.",
+          "The dot product is positive, so $\\theta<90^\\circ$. Moreover, $5\\times4-(-2)\\times3=26\\neq0$, so they are not parallel (the angle isn't $0^\\circ$ either), and the angle between them is acute."
+        ],
+        "answer": "$\\vec a\\cdot\\vec b=7$, acute"
+      },
+      {
+        "prompt": "If $|\\vec a|=2$, $|\\vec b|=3$, and $\\vec a\\cdot\\vec b=-1$, find $|\\vec a+\\vec b|$.",
+        "steps": [
+          "Use $|\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2$.",
+          "$|\\vec a+\\vec b|^2=4+2\\times(-1)+9=11$.",
+          "Since $|\\vec a+\\vec b|\\ge0$, $|\\vec a+\\vec b|=\\sqrt{11}\\approx3.32$."
+        ],
+        "answer": "$\\sqrt{11}\\approx3.32$"
+      },
+      {
+        "prompt": "Find $x$ so that $\\vec a=(4,\\,-3)$ and $\\vec b=(x,\\,8)$ are perpendicular.",
+        "steps": [
+          "Neither is the zero vector, so perpendicular $\\iff\\vec a\\cdot\\vec b=0$.",
+          "$4x+(-3)\\times8=0$, that is, $4x-24=0$.",
+          "$x=6$. Check: $(4,\\,-3)\\cdot(6,\\,8)=24-24=0$."
+        ],
+        "answer": "$x=6$"
+      }
+    ],
+    "summary": [
+      "The dot product is the number defined by $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ (with the angle $\\theta$ measured with initial points together), and in components it is $a_1b_1+a_2b_2$ (with $+a_3b_3$ in space).",
+      "For nonzero vectors, if the dot product is positive the angle between them is less than $90^\\circ$, if it is 0 they are perpendicular, and if it is negative the angle is greater than $90^\\circ$. The perpendicularity condition $\\vec a\\cdot\\vec b=0$ lets you find unknown components.",
+      "$\\vec a\\cdot\\vec a=|\\vec a|^2$, and the dot product can also be used to compute magnitudes, as in $|\\vec a+\\vec b|^2=|\\vec a|^2+2\\,\\vec a\\cdot\\vec b+|\\vec b|^2$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/angle": {
+    "hook": {
+      "title": "How do you measure, as an angle, how much two arrows point \"the same way\"?",
+      "lead": [
+        "On a map, you can measure how many degrees apart the directions from the station to the school and to the park are by laying a protractor on it. But what if the directions are given as numbers, like $(-1,\\,2)$ and $(1,\\,3)$? Without drawing anything, you can find $45^\\circ$ by calculation alone.",
+        "The tool is the dot product. Solving $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ for $\\cos\\theta$ gives the cosine of the angle from the components, and from that you can read off the angle. Cosine similarity, which measures in data analysis \"how similar in direction two pieces of data are,\" is this same value."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The angle between vectors runs from 0° to 180°",
+        "paragraphs": [
+          "When you draw two vectors $\\vec a$ and $\\vec b$ as arrows with their initial points together, the angle between the two arrows is called the angle between $\\vec a$ and $\\vec b$. We measure the smaller opening, so $0^\\circ\\le\\theta\\le180^\\circ$ ($0\\le\\theta\\le\\pi$ in radians).",
+          "It is $0^\\circ$ if they point the same way, $90^\\circ$ if they are perpendicular, and $180^\\circ$ if they point exactly opposite ways. If either one is the zero vector, it has no direction, so we don't consider the angle between them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the angle between $\\vec a=(2,\\,0)$ and $\\vec b=(-3,\\,0)$?",
+          "choices": [
+            "$0^\\circ$",
+            "$90^\\circ$",
+            "$180^\\circ$"
+          ],
+          "answer": "$180^\\circ$",
+          "why": "$\\vec a$ points right and $\\vec b$ points left, exactly opposite ways. Even though their lengths differ, the angle between them depends only on direction."
+        }
+      },
+      {
+        "heading": "Solve the dot product formula for cos",
+        "paragraphs": [
+          "Dividing both sides of the definition $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ by $|\\vec a||\\vec b|$ gives $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$. You can divide only when neither is the zero vector, so that $|\\vec a||\\vec b|>0$.",
+          "Once you know $\\cos\\theta$, there is exactly one angle from $0^\\circ$ to $180^\\circ$ with that value, so the angle is determined. For example, if $|\\vec a|=4$, $|\\vec b|=1$, and $\\vec a\\cdot\\vec b=-2$, then $\\cos\\theta=-\\frac{2}{4}=-\\frac{1}{2}$, so $\\theta=120^\\circ$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $|\\vec a|=2$, $|\\vec b|=5$, and $\\vec a\\cdot\\vec b=5$, how many degrees is the angle $\\theta$ between them?",
+          "choices": null,
+          "answer": "60",
+          "why": "$\\cos\\theta=\\frac{5}{2\\times5}=\\frac{1}{2}$, so $\\theta=60^\\circ$."
+        }
+      },
+      {
+        "heading": "Plug in the components, then rationalize at the end and read the angle",
+        "paragraphs": [
+          "For $(-1,\\,2)$ and $(1,\\,3)$ from the opening, the dot product is $-1+6=5$ and the magnitudes are $\\sqrt5$ and $\\sqrt{10}$. So $\\cos\\theta=\\frac{5}{\\sqrt5\\times\\sqrt{10}}=\\frac{5}{\\sqrt{50}}=\\frac{5}{5\\sqrt2}=\\frac{1}{\\sqrt2}$.",
+          "Rationalizing the denominator gives $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$, which is the value of $\\cos45^\\circ$, so $\\theta=45^\\circ$. Put the value in a form that's easy to compare with the common cosine values ($\\frac{1}{2}$, $\\frac{\\sqrt2}{2}$, $\\frac{\\sqrt3}{2}$, and their negatives) before reading off the angle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many degrees is the angle between $\\vec a=(1,\\,0)$ and $\\vec b=(-1,\\,\\sqrt3)$?",
+          "choices": null,
+          "answer": "120",
+          "why": "$\\vec a\\cdot\\vec b=-1$, $|\\vec a|=1$, and $|\\vec b|=\\sqrt{1+3}=2$, so $\\cos\\theta=-\\frac{1}{2}$ and $\\theta=120^\\circ$."
+        }
+      },
+      {
+        "heading": "The sign of the dot product tells you first whether the angle is greater than $90^\\circ$",
+        "paragraphs": [
+          "The denominator $|\\vec a||\\vec b|$ of $\\cos\\theta$ is always positive, so $\\cos\\theta$ has the same sign as the dot product. If the dot product is positive, the angle is less than $90^\\circ$; if it is 0, it is a right angle; if it is negative, it is greater than $90^\\circ$. So you get a rough idea before computing any magnitudes.",
+          "Move the angle and the length scale with these sliders and watch the cosine similarity readout (the value of $\\cos\\theta$). Making the angle greater than $90^\\circ$ makes it negative, and changing the lengths of the arrows doesn't change the value."
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/distances"
+        },
+        "quick": {
+          "q": "What is the angle between $\\vec a=(3,\\,-4)$ and $\\vec b=(1,\\,1)$?",
+          "choices": [
+            "Obtuse",
+            "Acute",
+            "Right"
+          ],
+          "answer": "Obtuse",
+          "why": "$\\vec a\\cdot\\vec b=3-4=-1<0$, so $\\cos\\theta<0$ and $\\theta$ is greater than $90^\\circ$. The two are not opposite (parallel) either, so the angle is obtuse."
+        }
+      },
+      {
+        "heading": "The same steps work in space",
+        "paragraphs": [
+          "For vectors in space too, compute the dot product and magnitudes with three components and put them in the same formula. For example, for $(1,\\,0,\\,1)$ and $(0,\\,1,\\,1)$, the dot product is $0+0+1=1$ and both magnitudes are $\\sqrt2$, so $\\cos\\theta=\\frac{1}{2}$ and $\\theta=60^\\circ$.",
+          "In space it is hard to draw a figure and measure the angle, so being able to find it by calculation is all the more useful."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many degrees is the angle between $(1,\\,2,\\,2)$ and $(2,\\,-2,\\,1)$?",
+          "choices": null,
+          "answer": "90",
+          "why": "The dot product is $2-4+2=0$, so $\\cos\\theta=0$ and $\\theta=90^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the angle between vectors",
+        "fold": null,
+        "paragraphs": [
+          "\"The smaller opening\" from earlier is precisely the following angle. For $\\vec a\\neq\\vec 0$ and $\\vec b\\neq\\vec 0$, when we take a point O as the initial point and write $\\vec a=\\overrightarrow{\\mathrm{OA}}$ and $\\vec b=\\overrightarrow{\\mathrm{OB}}$, the angle $\\theta=\\angle\\mathrm{AOB}$ is called the angle between $\\vec a$ and $\\vec b$."
+        ],
+        "formulas": [
+          "0^\\circ\\le\\theta\\le180^\\circ\\qquad(0\\le\\theta\\le\\pi)"
+        ],
+        "after": [
+          "If $\\vec a$ and $\\vec b$ point the same way, $\\theta=0^\\circ$; if they point opposite ways, $\\theta=180^\\circ$. No angle is defined for a pair that includes the zero vector."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cosine of the angle between vectors",
+        "fold": null,
+        "paragraphs": [
+          "\"Solve the dot product formula for cos\" from earlier is precisely the following formula. When $\\vec a\\neq\\vec 0$ and $\\vec b\\neq\\vec 0$,"
+        ],
+        "formulas": [
+          "\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}",
+          "\\cos\\theta=\\frac{a_1b_1+a_2b_2}{\\sqrt{a_1^2+a_2^2}\\,\\sqrt{b_1^2+b_2^2}},\\qquad \\cos\\theta=\\frac{a_1b_1+a_2b_2+a_3b_3}{\\sqrt{a_1^2+a_2^2+a_3^2}\\,\\sqrt{b_1^2+b_2^2+b_3^2}}"
+        ],
+        "after": [
+          "The second form is written with components in the plane, and the third with components in space. The formula is the same when the magnitude is written $\\|\\vec a\\|$. The value of $\\cos\\theta$ is always at least $-1$ and at most $1$, and in data analysis this value is called cosine similarity.",
+          "Common mistake: to multiply square roots, multiply what's inside. $\\sqrt2\\times\\sqrt8=\\sqrt{16}=4$; you don't add the insides to get $\\sqrt{10}$. Also, the denominator is the product of the two magnitudes, not their sum."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading the angle from the cosine value",
+        "fold": null,
+        "paragraphs": [
+          "This is the table for \"comparing with the common cosine values\" from earlier. For $0^\\circ\\le\\theta\\le180^\\circ$, the value of $\\cos\\theta$ determines exactly one angle."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccccccc}\\theta&0^\\circ&30^\\circ&45^\\circ&60^\\circ&90^\\circ&120^\\circ&135^\\circ&150^\\circ&180^\\circ\\\\ \\hline \\cos\\theta&1&\\frac{\\sqrt3}{2}&\\frac{\\sqrt2}{2}&\\frac12&0&-\\frac12&-\\frac{\\sqrt2}{2}&-\\frac{\\sqrt3}{2}&-1\\end{array}"
+        ],
+        "after": [
+          "Rationalize the denominator first, as in $\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$ and $\\frac{3}{2\\sqrt3}=\\frac{\\sqrt3}{2}$, and then compare with the table. For a value not in the table (for example, $\\cos\\theta=\\frac{3}{5}$), it is usual to give the answer as the value of $\\cos\\theta$.",
+          "Common mistake: when $\\cos\\theta$ is negative, the angle is greater than $90^\\circ$. $\\cos\\theta=-\\frac{\\sqrt2}{2}$ means $135^\\circ$, not $45^\\circ$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding acute, right, or obtuse",
+        "fold": null,
+        "paragraphs": [
+          "\"The sign of the dot product tells you first\" from earlier means precisely the following ($\\vec a\\neq\\vec 0$, $\\vec b\\neq\\vec 0$)."
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b>0\\iff0^\\circ\\le\\theta<90^\\circ,\\qquad \\vec a\\cdot\\vec b=0\\iff\\theta=90^\\circ,\\qquad \\vec a\\cdot\\vec b<0\\iff90^\\circ<\\theta\\le180^\\circ"
+        ],
+        "after": [
+          "A positive dot product also includes $\\theta=0^\\circ$ (same direction), and a negative one also includes $\\theta=180^\\circ$ (opposite directions). Strictly speaking, \"acute\" means $0^\\circ<\\theta<90^\\circ$, so check separately with the parallel condition whether they point the same way."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Area of a triangle",
+        "fold": "advanced",
+        "paragraphs": [
+          "Once you know the angle between them, you can also find the area of the triangle formed by two vectors. If $\\vec a=\\overrightarrow{\\mathrm{OA}}$ and $\\vec b=\\overrightarrow{\\mathrm{OB}}$, the area $S$ of $\\triangle\\mathrm{OAB}$ is $\\frac{1}{2}|\\vec a||\\vec b|\\sin\\theta$, and using $\\sin\\theta=\\sqrt{1-\\cos^2\\theta}$ it takes the following form."
+        ],
+        "formulas": [
+          "S=\\frac12\\sqrt{|\\vec a|^2|\\vec b|^2-(\\vec a\\cdot\\vec b)^2}=\\frac12|a_1b_2-a_2b_1|"
+        ],
+        "after": [
+          "The form on the right is written with components in the plane, and $a_1b_2-a_2b_1$ is the determinant of the matrix formed by placing the two vectors side by side (in the topic \"2×2 determinants,\" studied at university, it is treated as the area of a parallelogram)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the angle $\\theta$ between $\\vec a=(0,\\,2)$ and $\\vec b=(3,\\,-3)$.",
+        "steps": [
+          "Dot product: $\\vec a\\cdot\\vec b=0\\times3+2\\times(-3)=-6$ (it's negative, so we know the angle is greater than $90^\\circ$).",
+          "Magnitudes: $|\\vec a|=2$, $|\\vec b|=\\sqrt{9+9}=\\sqrt{18}=3\\sqrt2$.",
+          "$\\cos\\theta=\\frac{-6}{2\\times3\\sqrt2}=-\\frac{1}{\\sqrt2}=-\\frac{\\sqrt2}{2}$.",
+          "For $0^\\circ\\le\\theta\\le180^\\circ$, $\\cos\\theta=-\\frac{\\sqrt2}{2}$ when $\\theta=135^\\circ$."
+        ],
+        "answer": "$\\theta=135^\\circ$"
+      },
+      {
+        "prompt": "For the three points $\\mathrm A(1,\\,1)$, $\\mathrm B(4,\\,5)$, and $\\mathrm C(8,\\,2)$, find $\\angle\\mathrm{BAC}$.",
+        "steps": [
+          "$\\angle\\mathrm{BAC}$ is the angle between $\\overrightarrow{\\mathrm{AB}}$ and $\\overrightarrow{\\mathrm{AC}}$, both starting at A.",
+          "$\\overrightarrow{\\mathrm{AB}}=(3,\\,4)$ and $\\overrightarrow{\\mathrm{AC}}=(7,\\,1)$, so the dot product is $21+4=25$.",
+          "The magnitudes are $5$ and $\\sqrt{50}=5\\sqrt2$, so $\\cos\\angle\\mathrm{BAC}=\\frac{25}{5\\times5\\sqrt2}=\\frac{1}{\\sqrt2}=\\frac{\\sqrt2}{2}$.",
+          "So $\\angle\\mathrm{BAC}=45^\\circ$."
+        ],
+        "answer": "$\\angle\\mathrm{BAC}=45^\\circ$"
+      },
+      {
+        "prompt": "Find the angle $\\theta$ between the space vectors $\\vec a=(-2,\\,-1,\\,1)$ and $\\vec b=(1,\\,1,\\,0)$.",
+        "steps": [
+          "Dot product: $(-2)\\times1+(-1)\\times1+1\\times0=-3$.",
+          "Magnitudes: $|\\vec a|=\\sqrt{4+1+1}=\\sqrt6$, $|\\vec b|=\\sqrt{1+1+0}=\\sqrt2$.",
+          "$\\cos\\theta=\\frac{-3}{\\sqrt6\\times\\sqrt2}=\\frac{-3}{\\sqrt{12}}=\\frac{-3}{2\\sqrt3}=-\\frac{\\sqrt3}{2}$.",
+          "So $\\theta=150^\\circ$."
+        ],
+        "answer": "$\\theta=150^\\circ$"
+      }
+    ],
+    "summary": [
+      "The angle $\\theta$ between two nonzero vectors ($0^\\circ\\le\\theta\\le180^\\circ$) is measured with their initial points together and found from $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$.",
+      "Compute the dot product and magnitudes with components, rationalize the denominator, and compare with values such as $\\frac{1}{2}$, $\\frac{\\sqrt2}{2}$, and $\\frac{\\sqrt3}{2}$ to read off the angle. The steps are the same in space.",
+      "$\\cos\\theta$ has the same sign as the dot product: if positive, the angle is less than $90^\\circ$ (acute or the same direction); if 0, it is a right angle; if negative, it is greater than $90^\\circ$ (obtuse or opposite directions)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "vector/space": {
+    "hook": {
+      "title": "How many numbers do you need to tell someone where a drone is?",
+      "lead": [
+        "A place on a map can be given with two numbers, \"so far east, so far north,\" but a drone flying in the sky also needs a \"height.\" A point in space is represented by a triple of numbers, and a movement becomes a vector with three components: \"east, north, and up.\"",
+        "The good news is that the calculations you learned in the plane work almost unchanged. Addition, magnitude, and the dot product all just gain one more component. On this page, we check how to handle the third component and go on to something special to space: the equation of a sphere."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Three axes and three components",
+        "paragraphs": [
+          "If we take an $x$-axis, a $y$-axis, and a $z$-axis that meet at right angles to each other at the origin O, a point P in space can be represented by coordinates $(x,\\,y,\\,z)$. A vector in space is likewise written $\\vec a=(a_1,\\,a_2,\\,a_3)$, using the coordinates of its terminal point when its initial point is at the origin.",
+          "The vector joining two points is \"end minus start,\" just as in the plane. For example, from $\\mathrm A(2,\\,0,\\,1)$ to $\\mathrm B(5,\\,-1,\\,3)$, $\\overrightarrow{\\mathrm{AB}}=(3,\\,-1,\\,2)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\mathrm A(1,\\,0,\\,2)$ and $\\mathrm B(3,\\,-1,\\,5)$, what is $\\overrightarrow{\\mathrm{AB}}$?",
+          "choices": [
+            "$(4,\\,-1,\\,7)$",
+            "$(2,\\,-1,\\,3)$",
+            "$(-2,\\,1,\\,-3)$",
+            "$(2,\\,1,\\,3)$"
+          ],
+          "answer": "$(2,\\,-1,\\,3)$",
+          "why": "End minus start gives $(3-1,\\,-1-0,\\,5-2)=(2,\\,-1,\\,3)$."
+        }
+      },
+      {
+        "heading": "Add, subtract, and multiply by scalars component by component, for all three components",
+        "paragraphs": [
+          "Sums, differences, and scalar multiples are computed component by component, just as in the plane: $(a_1,\\,a_2,\\,a_3)+(b_1,\\,b_2,\\,b_3)=(a_1+b_1,\\,a_2+b_2,\\,a_3+b_3)$ and $k(a_1,\\,a_2,\\,a_3)=(ka_1,\\,ka_2,\\,ka_3)$.",
+          "For an expression like $2\\vec a-3\\vec b$, writing out $2\\vec a$ and $3\\vec b$ first and then subtracting makes it harder to get the sign of the third component wrong."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(1,\\,2,\\,0)+2(0,\\,-1,\\,3)$?",
+          "choices": [
+            "$(1,\\,1,\\,3)$",
+            "$(2,\\,0,\\,6)$",
+            "$(1,\\,0,\\,6)$",
+            "$(1,\\,4,\\,6)$"
+          ],
+          "answer": "$(1,\\,0,\\,6)$",
+          "why": "$2(0,\\,-1,\\,3)=(0,\\,-2,\\,6)$, so the sum is $(1+0,\\,2-2,\\,0+6)=(1,\\,0,\\,6)$."
+        }
+      },
+      {
+        "heading": "Magnitude: the Pythagorean theorem twice",
+        "paragraphs": [
+          "The magnitude of $\\vec a=(a_1,\\,a_2,\\,a_3)$ is the length of the diagonal of the rectangular box in this figure. First, the diagonal of the base is $\\sqrt{a_1^2+a_2^2}$; it and the height $|a_3|$ form a right angle, so using the Pythagorean theorem once more gives $|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}$.",
+          "For the box in the figure (4 by 1, with height 8), the diagonal of the base is $\\sqrt{17}$, and the diagonal of the whole box is $\\sqrt{17+64}=\\sqrt{81}=9$."
+        ],
+        "figures": [
+          {
+            "caption": "A rectangular box measuring 4 by 1 with height 8. The diagonal from vertex A to the farthest vertex G corresponds to the magnitude 9 of the vector (4, 1, 8).",
+            "shape": "space-diagonal",
+            "numbers": "4, 1, 8"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the magnitude $|\\vec a|$ of $\\vec a=(2,\\,-1,\\,2)$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\sqrt{2^2+(-1)^2+2^2}=\\sqrt{4+1+4}=\\sqrt9=3$."
+        }
+      },
+      {
+        "heading": "For the dot product and the angle, just add the third term to the same formulas",
+        "paragraphs": [
+          "The dot product of vectors in space is defined as $|\\vec a||\\vec b|\\cos\\theta$, just as in the plane, and in components it is $a_1b_1+a_2b_2+a_3b_3$. The angle between them is found from $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$ (for nonzero vectors).",
+          "For example, $(1,\\,1,\\,0)$ and $(0,\\,1,\\,1)$ have dot product 1 and both magnitudes $\\sqrt2$, so $\\cos\\theta=\\frac12$ and $\\theta=60^\\circ$. A dot product of 0 means perpendicular; what's different from the plane is that in space there are infinitely many directions perpendicular to a single vector."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(2,\\,0,\\,-1)\\cdot(1,\\,5,\\,4)$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "$2\\times1+0\\times5+(-1)\\times4=2+0-4=-2$."
+        }
+      },
+      {
+        "heading": "The set of points at a fixed distance is a sphere",
+        "paragraphs": [
+          "The distance between two points A and B is $|\\overrightarrow{\\mathrm{AB}}|$, the square root of the sum of the squares of the differences of the coordinates. For example, the distance between $\\mathrm A(1,\\,2,\\,3)$ and $\\mathrm B(3,\\,1,\\,1)$ is $\\sqrt{4+1+4}=3$.",
+          "The set of points $\\mathrm P(x,\\,y,\\,z)$ at a distance of exactly $r$ from the center $\\mathrm C(a,\\,b,\\,c)$ is the sphere of radius $r$. Squaring both sides of $\\mathrm{CP}=r$ gives the equation $(x-a)^2+(y-b)^2+(z-c)^2=r^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the center of the sphere $(x-1)^2+(y+2)^2+z^2=9$?",
+          "choices": [
+            "$(-1,\\,2,\\,0)$",
+            "$(1,\\,-2,\\,0)$",
+            "$(1,\\,2,\\,0)$"
+          ],
+          "answer": "$(1,\\,-2,\\,0)$",
+          "why": "$(y+2)^2=(y-(-2))^2$ and $z^2=(z-0)^2$, so the center is $(1,\\,-2,\\,0)$ and the radius is $\\sqrt9=3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Coordinate space and the components of space vectors",
+        "fold": null,
+        "paragraphs": [
+          "\"Three axes and three components\" from earlier means precisely the following. Space in which three number lines (the $x$-axis, $y$-axis, and $z$-axis) perpendicular to each other at the origin O have been fixed is called coordinate space, and the coordinates $(a_1,\\,a_2,\\,a_3)$ of the terminal point of a space vector $\\vec a$ whose initial point is at O are called the components of $\\vec a$."
+        ],
+        "formulas": [
+          "\\vec a=(a_1,\\ a_2,\\ a_3)=a_1\\vec e_1+a_2\\vec e_2+a_3\\vec e_3",
+          "\\overrightarrow{\\mathrm{AB}}=\\overrightarrow{\\mathrm{OB}}-\\overrightarrow{\\mathrm{OA}}=(b_1-a_1,\\ b_2-a_2,\\ b_3-a_3)"
+        ],
+        "after": [
+          "$\\vec e_1=(1,\\,0,\\,0)$, $\\vec e_2=(0,\\,1,\\,0)$, and $\\vec e_3=(0,\\,0,\\,1)$ are the standard unit vectors of space. Two vectors are equal when all three components are equal, and the zero vector is $\\vec 0=(0,\\,0,\\,0)$. Components are sometimes written stacked vertically.",
+          "In the second formula, $\\overrightarrow{\\mathrm{OA}}$ and $\\overrightarrow{\\mathrm{OB}}$ for $\\mathrm A(a_1,\\,a_2,\\,a_3)$ and $\\mathrm B(b_1,\\,b_2,\\,b_3)$ are called the position vectors of A and B."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Operations and magnitude",
+        "fold": null,
+        "paragraphs": [
+          "\"Computing component by component\" and \"the Pythagorean theorem twice\" from earlier are precisely the following formulas."
+        ],
+        "formulas": [
+          "\\vec a\\pm\\vec b=(a_1\\pm b_1,\\ a_2\\pm b_2,\\ a_3\\pm b_3),\\qquad k\\vec a=(ka_1,\\ ka_2,\\ ka_3)",
+          "|\\vec a|=\\sqrt{a_1^2+a_2^2+a_3^2}"
+        ],
+        "after": [
+          "Derivation: let $\\mathrm H(a_1,\\,a_2,\\,0)$ be the foot of the perpendicular dropped from $\\mathrm P(a_1,\\,a_2,\\,a_3)$ to the $xy$-plane. Then $\\mathrm{OH}^2=a_1^2+a_2^2$, $\\mathrm{HP}=|a_3|$, and $\\angle\\mathrm{OHP}=90^\\circ$. So $\\mathrm{OP}^2=a_1^2+a_2^2+a_3^2$.",
+          "The magnitude is also written $\\|\\vec a\\|$ (the norm). $|\\vec a|\\ge0$, and it is 0 only when $\\vec a=\\vec 0$.",
+          "Common mistake: the magnitude is not the sum of the components. The magnitude of $(1,\\,-2,\\,2)$ is not $1+(-2)+2=1$ but $\\sqrt{1+4+4}=3$. Also, take perfect squares out of the square root in your answer, as with the magnitude of $(2,\\,2,\\,-2)$, $\\sqrt{12}=2\\sqrt3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dot product and angle",
+        "fold": null,
+        "paragraphs": [
+          "\"Just add the third term\" from earlier is precisely the following formula. The definition of the angle $\\theta$ between vectors ($\\vec a\\neq\\vec 0$, $\\vec b\\neq\\vec 0$, initial points together, $0^\\circ\\le\\theta\\le180^\\circ$) is the same as in the plane."
+        ],
+        "formulas": [
+          "\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta=a_1b_1+a_2b_2+a_3b_3",
+          "\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|},\\qquad \\vec a\\perp\\vec b\\iff\\vec a\\cdot\\vec b=0\\quad(\\vec a\\neq\\vec 0,\\ \\vec b\\neq\\vec 0)"
+        ],
+        "after": [
+          "As in the plane, the component formula can be derived by putting three-component magnitudes into the law of cosines, $|\\vec b-\\vec a|^2=|\\vec a|^2+|\\vec b|^2-2\\,\\vec a\\cdot\\vec b$. The zero vector has no angle with other vectors, so the formula for $\\cos\\theta$ cannot be used.",
+          "Common mistake: forgetting to add the product of the third components, and the sign of a product of two negative numbers. $(-3)\\times(-2)=6$, not $-6$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Distance between two points and the equation of a sphere",
+        "fold": null,
+        "paragraphs": [
+          "\"The set of points at a fixed distance\" from earlier is expressed precisely by the following formulas. For two points $\\mathrm A(a_1,\\,a_2,\\,a_3)$ and $\\mathrm B(b_1,\\,b_2,\\,b_3)$, and for the sphere with center $\\mathrm C(a,\\,b,\\,c)$ and radius $r$ ($r>0$),"
+        ],
+        "formulas": [
+          "\\mathrm{AB}=|\\overrightarrow{\\mathrm{AB}}|=\\sqrt{(b_1-a_1)^2+(b_2-a_2)^2+(b_3-a_3)^2}",
+          "(x-a)^2+(y-b)^2+(z-c)^2=r^2"
+        ],
+        "after": [
+          "If the center is the origin, it is $x^2+y^2+z^2=r^2$. For an expanded equation such as $x^2+y^2+z^2-2x+4y-4=0$, complete the square in each of $x$, $y$, and $z$ to rewrite it as $(x-1)^2+(y+2)^2+z^2=9$; then you can read off the center $(1,\\,-2,\\,0)$ and radius 3.",
+          "Common mistake: the coordinates of the center are the numbers being subtracted inside the parentheses. For $(y+2)^2$, the $y$-coordinate is $-2$. Also, the right side is $r^2$, so the radius is the square root of the right side."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Given $\\mathrm A(2,\\,-1,\\,3)$ and $\\mathrm B(4,\\,1,\\,2)$, find the components of $\\overrightarrow{\\mathrm{AB}}$ and the distance between the two points A and B.",
+        "steps": [
+          "End minus start: $\\overrightarrow{\\mathrm{AB}}=(4-2,\\,1-(-1),\\,2-3)=(2,\\,2,\\,-1)$.",
+          "The distance is the magnitude: $\\sqrt{2^2+2^2+(-1)^2}=\\sqrt{4+4+1}=\\sqrt9=3$."
+        ],
+        "answer": "$\\overrightarrow{\\mathrm{AB}}=(2,\\,2,\\,-1)$, distance $3$"
+      },
+      {
+        "prompt": "Find the angle $\\theta$ between $\\vec a=(1,\\,0,\\,-1)$ and $\\vec b=(0,\\,1,\\,1)$.",
+        "steps": [
+          "Dot product: $1\\times0+0\\times1+(-1)\\times1=-1$.",
+          "Magnitudes: $|\\vec a|=\\sqrt{1+0+1}=\\sqrt2$, $|\\vec b|=\\sqrt{0+1+1}=\\sqrt2$.",
+          "$\\cos\\theta=\\frac{-1}{\\sqrt2\\times\\sqrt2}=-\\frac12$, so $\\theta=120^\\circ$."
+        ],
+        "answer": "$\\theta=120^\\circ$"
+      },
+      {
+        "prompt": "Find the equation of the sphere with center $\\mathrm C(2,\\,-1,\\,3)$ that passes through the point $\\mathrm P(3,\\,1,\\,1)$.",
+        "steps": [
+          "The radius is $\\mathrm{CP}$: $\\mathrm{CP}^2=(3-2)^2+(1-(-1))^2+(1-3)^2=1+4+4=9$.",
+          "$r^2=9$ ($r=3$), so $(x-2)^2+(y+1)^2+(z-3)^2=9$.",
+          "Check: substituting P gives $1+4+4=9$, so P is indeed on the sphere."
+        ],
+        "answer": "$(x-2)^2+(y+1)^2+(z-3)^2=9$ (radius $3$)"
+      }
+    ],
+    "summary": [
+      "A vector in space is represented by three components $(a_1,\\,a_2,\\,a_3)$; $\\overrightarrow{\\mathrm{AB}}$ is end minus start, and sums, differences, and scalar multiples are computed component by component.",
+      "The magnitude is $\\sqrt{a_1^2+a_2^2+a_3^2}$, from using the Pythagorean theorem twice; the dot product is $a_1b_1+a_2b_2+a_3b_3$; and the angle between vectors is found from $\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$.",
+      "The sphere with center $(a,\\,b,\\,c)$ and radius $r$ is $(x-a)^2+(y-b)^2+(z-c)^2=r^2$, and the coordinates of the center are the numbers being subtracted inside the parentheses."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

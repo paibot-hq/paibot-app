@@ -1,0 +1,621 @@
+{
+  "circle-solid/solid-views": {
+    "hook": {
+      "title": "How can you show the shape and size of a solid on a single sheet of paper?",
+      "lead": [
+        "Open the instructions for a piece of flat-pack furniture and you will find a picture of the finished item seen at a slant, a diagram of the parts laid out flat, and dimension drawings seen from the front and from directly above. Paper is flat, so you cannot draw a solid as it is.",
+        "So we use three kinds of drawings depending on the purpose: a sketch to grasp the overall shape, a net that cuts the surface open, and a projection drawing seen from the front and from directly above. We look at what each one tells us, together with calculating surface area."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sketch: the overall shape seen at a slant",
+        "paragraphs": [
+          "A drawing of a solid as if seen at a slant from above is called a sketch. Parallel edges are drawn parallel, and edges hidden at the back that cannot be seen are drawn as dashed lines.",
+          "In a sketch of a rectangular prism, of its 12 edges, the 3 that meet at one vertex at the back are dashed. However, in a sketch right angles do not look like right angles, and edges of the same length may not be drawn the same length, so judge lengths and angles by the numbers written in."
+        ],
+        "figures": [
+          {
+            "caption": "A sketch of a rectangular prism. The 3 edges that meet at the back vertex cannot be seen, so they are drawn as dashed lines.",
+            "shape": "solid-name",
+            "numbers": "1, 4, 3, 2"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many edges does a triangular prism have in all?",
+          "choices": null,
+          "answer": "9",
+          "why": "The top and bottom triangles have 3 each, making 6, and there are 3 lateral edges joining top and bottom, so 6 + 3 = 9 in all."
+        }
+      },
+      {
+        "heading": "Nets: spreading out the surface of a rectangular prism",
+        "paragraphs": [
+          "A drawing made by cutting the surface of a solid open along its edges and spreading it out flat as one piece is called a net. The net of a rectangular prism is made of 6 rectangles, and opposite faces are congruent, so there are 3 pairs of rectangles of the same shape.",
+          "The area of the whole surface is called the surface area. For a rectangular prism 4 cm wide, 7 cm long, and 2 cm tall, the areas of the 3 pairs are 28 cm², 14 cm², and 8 cm², so the surface area is 2 × (28 + 14 + 8) = 100 cm².",
+          "Even for the same solid, the shape of the net changes depending on which edges you cut along. For example, a cube has 11 different nets in all, if nets that match after turning or flipping are counted as the same. In every net, the two edges that meet when it is folded up have equal lengths."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the surface area, in cm², of a cube with edge 3 cm?",
+          "choices": null,
+          "answer": "54",
+          "why": "All 6 faces of the cube are squares of 3 × 3 = 9 cm², so it is 9 × 6 = 54 cm²."
+        }
+      },
+      {
+        "heading": "The net of a cylinder: the lateral surface is a rectangle",
+        "paragraphs": [
+          "The net of a cylinder is made of 2 circles for the bases and 1 rectangle from cutting open the lateral surface. When you roll up the lateral rectangle, it wraps exactly around the circumference of the base, so the horizontal length of the rectangle is the circumference of the base, $2\\pi r$, and its vertical length is the height of the cylinder.",
+          "For a cylinder with base radius 4 cm and height 7 cm, the horizontal side of the lateral surface is $2\\pi\\times4=8\\pi$ cm, and the lateral area is $8\\pi\\times7=56\\pi$ cm²."
+        ],
+        "figures": [
+          {
+            "caption": "The net of a cylinder with base radius 4 cm and height 7 cm. The horizontal length marked ? is the circumference of the base, $2\\pi\\times4=8\\pi$ cm.",
+            "shape": "net-cylinder",
+            "numbers": "4, 7"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the net of a cylinder with base radius 5 cm, what is the horizontal length of the lateral rectangle?",
+          "choices": [
+            "5π cm",
+            "10π cm",
+            "25π cm"
+          ],
+          "answer": "10π cm",
+          "why": "The horizontal length is the circumference of the base, so it is $2\\pi\\times5=10\\pi$ cm. $25\\pi$ is the number for the area of the base circle, not a length."
+        }
+      },
+      {
+        "heading": "Projection drawings: viewed from the front and from directly above",
+        "paragraphs": [
+          "A drawing of a solid seen from the front is called a front view, and one seen from directly above is called a top view; the two together are called a projection drawing. Place the front view above and the top view below, with their widths lined up. With only one view, different solids may look the same, so read the two together.",
+          "For a cylinder standing upright, the front view is a rectangle and the top view is a circle. For a regular square pyramid placed with one side of its base facing the front, the front view is a triangle and the top view is a square with its diagonals. Try turning prisms and pyramids with the polyhedron tool in the Lab to see how they look from the side and from directly above."
+        ],
+        "demo": {
+          "id": "lab:polyhedra"
+        },
+        "quick": {
+          "q": "Which solid has a triangle as its front view and a circle as its top view?",
+          "choices": [
+            "Cylinder",
+            "Sphere",
+            "Cone"
+          ],
+          "answer": "Cone",
+          "why": "The solid that looks like a triangle from the front and a circle from directly above is the cone, which has a circular base and one apex. A cylinder's front view is a rectangle, and both views of a sphere are circles."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Sketches, and the faces, edges, and vertices of solids",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"drawing seen at a slant\" is, precisely, a sketch. In a sketch, parallel edges are drawn parallel and hidden edges are drawn as dashed lines. Lengths and angle sizes are not necessarily the same as the real ones, so read the dimensions from the numbers written on the figure.",
+          "When you count the faces, edges, and vertices from a sketch, prisms and pyramids work out as follows."
+        ],
+        "formulas": [
+          "n\\text{-gonal prism: faces } n+2,\\ \\text{edges } 3n,\\ \\text{vertices } 2n",
+          "n\\text{-gonal pyramid: faces } n+1,\\ \\text{edges } 2n,\\ \\text{vertices } n+1"
+        ],
+        "after": [
+          "For example, a square pyramid has 5 faces, 8 edges, and 5 vertices. A square prism (a rectangular prism) has 6 faces, 12 edges, and 8 vertices.",
+          "Solids with curved surfaces, such as cylinders, cones, and spheres, are unlike prisms and pyramids: we do not count their faces and edges with these formulas. A cylinder's surfaces are 2 flat bases and 1 curved lateral surface.",
+          "Common mistake: do not count the edges of a prism using only the edges of the bases. An n-gonal prism has n edges on each of the top and bottom bases plus n lateral edges, 3n in all."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Nets and surface area",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"drawing of the surface spread out\" is, precisely, a net, and the total of its areas is the surface area. The surface areas of a rectangular prism with width $a$, length $b$, and height $c$ and of a cylinder with base radius $r$ and height $h$ are as follows."
+        ],
+        "formulas": [
+          "S=2(ab+bc+ca)",
+          "S=2\\pi r^2+2\\pi rh"
+        ],
+        "after": [
+          "In the cylinder formula, $2\\pi r^2$ is for the 2 bases, and $2\\pi rh$ is the area of the lateral surface (a rectangle with horizontal side $2\\pi r$ and vertical side $h$). The total area of the bases is sometimes described as twice the base area, and the area of the lateral surface is called the lateral area.",
+          "Common mistake: for a rectangular prism 3 cm wide, 4 cm long, and 6 cm tall, do not take 3 × 4 + 4 × 6 + 6 × 3 = 54 as the surface area. That is the sum of one face from each of the 3 pairs; the surface area is twice that, 108 cm².",
+          "Common mistake: the horizontal length of a cylinder's lateral surface is the circumference $2\\pi r$, not the radius $r$ or the diameter $2r$. Also, include both bases in the surface area."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading projection drawings",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"drawings seen from the front and from directly above\" are, precisely, a projection drawing. The front view shows the width and the height, and the top view shows the width and the depth. The two views are drawn one above the other, lined up so that their widths correspond."
+        ],
+        "formulas": [
+          "\\text{front view: width and height}\\qquad\\text{top view: width and depth}"
+        ],
+        "after": [
+          "Projection drawings of common solids: a cylinder is a rectangle and a circle, a cone is a triangle and a circle, a sphere is a circle and a circle, a triangular prism (standing on a triangular face) is a rectangle and a triangle, and a square pyramid is a triangle and a quadrilateral (with diagonals).",
+          "Common mistake: in the triangle of a cone's front view, the slanted sides are slant heights, not the height. The height is the length of the line drawn from the apex perpendicular to the base, which is the height of the triangle in the front view.",
+          "Common mistake: a front view and a top view alone may not fix the solid as one. For example, if both the front view and the top view are squares, besides a cube it could also be a triangular prism lying on its side. In that case, also use a side view, seen from the side."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Nets of pyramids and cones",
+        "fold": "advanced",
+        "paragraphs": [
+          "The net of a pyramid is the base polygon together with several lateral triangles. The net of a cone is made of the base circle and a lateral sector."
+        ],
+        "formulas": [
+          "\\text{central angle}=360^\\circ\\times\\frac{r}{\\ell}"
+        ],
+        "after": [
+          "Going further: the lateral sector of a cone has radius equal to the slant height $\\ell$ and arc length equal to the circumference of the base, $2\\pi r$. Arc length is proportional to the central angle, so the central angle is $360^\\circ\\times\\frac{2\\pi r}{2\\pi\\ell}=360^\\circ\\times\\frac{r}{\\ell}$. With base radius 3 cm and slant height 9 cm, it is $360^\\circ\\times\\frac{3}{9}=120^\\circ$. We cover this in detail in the lesson on sectors and on pyramids and cones."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the surface area of the rectangular prism formed by folding up this net.",
+        "steps": [
+          "The areas of the 3 pairs of faces are 4 × 5 = 20, 5 × 3 = 15, and 3 × 4 = 12 (cm²).",
+          "There are 2 of each, so 2 × (20 + 15 + 12) = 2 × 47.",
+          "The surface area is 94 cm²."
+        ],
+        "answer": "94 cm²",
+        "figure": {
+          "caption": "The net of a rectangular prism, 4 cm wide, 5 cm long, and 3 cm tall.",
+          "shape": "net-cuboid",
+          "numbers": "4, 5, 3"
+        }
+      },
+      {
+        "prompt": "Find the surface area of a cylinder with base radius 6 cm and height 5 cm. Use π for pi.",
+        "steps": [
+          "The base area is $\\pi\\times6^2=36\\pi$, and the 2 bases make $72\\pi$.",
+          "The lateral surface is a rectangle with horizontal side $2\\pi\\times6=12\\pi$ and vertical side 5, so it is $12\\pi\\times5=60\\pi$.",
+          "The surface area is $72\\pi+60\\pi=132\\pi$."
+        ],
+        "answer": "$132\\pi$ cm² (about 414.7 cm²)",
+        "figure": {
+          "caption": "The net of a cylinder with base radius 6 cm and height 5 cm. The horizontal length marked ? is $12\\pi$ cm.",
+          "shape": "net-cylinder",
+          "numbers": "6, 5"
+        }
+      },
+      {
+        "prompt": "In the projection drawing of a solid, the front view is a rectangle 10 cm wide and 6 cm tall, and the top view is a circle with diameter 10 cm. Name the solid and find its surface area. Use π for pi.",
+        "steps": [
+          "The front view is a rectangle and the top view is a circle, so it is a cylinder. The base radius is 10 ÷ 2 = 5 cm, and the height is 6 cm.",
+          "The 2 bases give $2\\times\\pi\\times5^2=50\\pi$, and the lateral surface gives $2\\pi\\times5\\times6=60\\pi$.",
+          "The surface area is $50\\pi+60\\pi=110\\pi$."
+        ],
+        "answer": "Cylinder, surface area $110\\pi$ cm²"
+      }
+    ],
+    "summary": [
+      "A sketch shows the overall shape seen at a slant (hidden edges dashed), a net is the surface cut open, and a projection drawing is a pair of a front view (from the front) and a top view (from directly above).",
+      "The surface area of a rectangular prism is $2(ab+bc+ca)$, and that of a cylinder is $2\\pi r^2+2\\pi rh$; the lateral surface of a cylinder is a rectangle whose horizontal side is the circumference $2\\pi r$.",
+      "From a projection drawing, identify the solid by the combination of shapes in the front view and the top view. A cylinder is a rectangle and a circle, a cone is a triangle and a circle, and a sphere is a circle and a circle."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "circle-solid/sector": {
+    "hook": {
+      "title": "One slice of a 32 cm pizza cut into 8 equal slices: how long is the crust edge, and what is its area?",
+      "lead": [
+        "A round pizza with a diameter of 32 cm is cut from the center into 8 equal slices. How many cm long is the crust along the edge of one slice, and how many cm² is the area of one slice?",
+        "One slice is $\\frac{1}{8}$ of the whole circle, so you can find them by dividing the circumference and the area of the circle by 8. The answers are $4\\pi$ cm (about 12.6 cm) for the edge and $32\\pi$ cm² (about 100.5 cm²) for the area. If you express this \"what fraction of the circle\" with the central angle, you get formulas that work for a slice of any size."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sectors and central angles",
+        "paragraphs": [
+          "A figure bounded by two radii of a circle and the part of the circumference between them is called a sector. The part of the circumference is called an arc, and the angle formed by the two radii is called the central angle.",
+          "A pizza slice is a sector with radius 16 cm and central angle $360^\\circ\\div8=45^\\circ$. A central angle of $45^\\circ$ is $\\frac{45}{360}=\\frac{1}{8}$ of the whole circle, and if the central angle doubles to $90^\\circ$, the fraction of the whole circle also doubles to $\\frac{1}{4}$.",
+          "A sector with a central angle of $180^\\circ$ is a semicircle, and one with $90^\\circ$ is a quarter of a circle. There are also sectors with central angles greater than $180^\\circ$; for example, a central angle of $270^\\circ$ is the shape left after cutting a quarter out of a circle."
+        ],
+        "figures": [
+          {
+            "caption": "A sector with radius 16 cm and central angle $45^\\circ$. It is $\\frac{1}{8}$ of the whole circle.",
+            "shape": "sector-area",
+            "numbers": "16, 45"
+          }
+        ],
+        "demo": {
+          "id": "circle-solid/sector:angle"
+        },
+        "quick": {
+          "q": "A sector has a central angle of $90^\\circ$. What fraction of the whole circle is it?",
+          "choices": [
+            "$\\frac{1}{3}$",
+            "$\\frac{1}{6}$",
+            "$\\frac{1}{4}$"
+          ],
+          "answer": "$\\frac{1}{4}$",
+          "why": "$\\frac{90}{360}=\\frac{1}{4}$. It is one of 4 equal parts of the circle."
+        }
+      },
+      {
+        "heading": "Arc length = circumference × fraction for the central angle",
+        "paragraphs": [
+          "Find the arc length by multiplying the circumference $2\\pi r$ by the fraction for the central angle, $\\frac{a}{360}$.",
+          "For the pizza, the circumference is $2\\pi\\times16=32\\pi$ cm, and the slice is $\\frac{45}{360}=\\frac{1}{8}$ of it, so the arc length is $32\\pi\\times\\frac{1}{8}=4\\pi$ cm. Taking $\\pi$ as 3.14, it is about 12.6 cm."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The arc length of a sector with radius 6 cm and central angle $60^\\circ$ is $□\\pi$ cm. What number goes in □?",
+          "choices": null,
+          "answer": "2",
+          "why": "$2\\pi\\times6\\times\\frac{60}{360}=12\\pi\\times\\frac{1}{6}=2\\pi$, so □ is 2."
+        }
+      },
+      {
+        "heading": "Area = area of the circle × fraction for the central angle",
+        "paragraphs": [
+          "The area uses the same fraction. Find the area of a sector by multiplying the area of the circle, $\\pi r^2$, by $\\frac{a}{360}$.",
+          "For the pizza, the area of the circle is $\\pi\\times16^2=256\\pi$ cm², and the slice is $\\frac{1}{8}$ of it, so the area of one slice is $32\\pi$ cm², about 100.5 cm². For arc length and area, you multiply by the same fraction, but the starting amount (the circumference or the area of the circle) is different."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The area of a sector with radius 6 cm and central angle $100^\\circ$ is $□\\pi$ cm². What number goes in □?",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\pi\\times6^2\\times\\frac{100}{360}=36\\pi\\times\\frac{5}{18}=10\\pi$, so □ is 10."
+        }
+      },
+      {
+        "heading": "The arc length and the radius alone give the area",
+        "paragraphs": [
+          "Even if you do not know the central angle, if you know the arc length $\\ell$ and the radius $r$, you can find the area with $S=\\frac{1}{2}\\ell r$. It has the same form as the triangle area \"base × height ÷ 2,\" with the arc as the base and the radius as the height.",
+          "For the pizza, $\\frac{1}{2}\\times4\\pi\\times16=32\\pi$ cm², which matches the earlier answer. Whether you use the formula with the central angle or this formula with the arc length, the same sector gives the same answer."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A sector has an arc length of 8 cm and a radius of 5 cm. What is its area in cm²?",
+          "choices": null,
+          "answer": "20",
+          "why": "$S=\\frac{1}{2}\\times8\\times5=20$ cm². The arc length does not contain $\\pi$, so the answer does not have $\\pi$ either."
+        }
+      },
+      {
+        "heading": "Finding the central angle from the arc length",
+        "paragraphs": [
+          "Going the other way, you can also find the central angle from the arc length and the radius. Find what fraction of the circumference the arc length is, and multiply $360^\\circ$ by it.",
+          "If the radius is 9 cm and the arc length is $3\\pi$ cm, the circumference is $18\\pi$ cm, so the arc is $\\frac{3\\pi}{18\\pi}=\\frac{1}{6}$ of the circumference. The central angle is $360^\\circ\\times\\frac{1}{6}=60^\\circ$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A sector has radius 10 cm and arc length $6\\pi$ cm. How many degrees is its central angle?",
+          "choices": null,
+          "answer": "108",
+          "why": "The circumference is $20\\pi$ cm, and the arc is $\\frac{6\\pi}{20\\pi}=\\frac{3}{10}$ of it, so the central angle is $360^\\circ\\times\\frac{3}{10}=108^\\circ$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Sectors, and quantities proportional to the central angle",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"pizza slice\" is, precisely, a sector with radius $r$ and central angle $a^\\circ$. The part of the circumference cut off by two points A and B on the circle is called arc AB and written $\\overset{\\frown}{\\mathrm{AB}}$. The segment joining the two points A and B is called chord AB.",
+          "In one circle, the arc length and the area of a sector are both proportional to the central angle. Written as formulas, they are as follows."
+        ],
+        "formulas": [
+          "\\frac{\\ell}{2\\pi r}=\\frac{S}{\\pi r^2}=\\frac{a}{360}"
+        ],
+        "after": [
+          "In one circle, sectors with equal central angles have equal arc lengths and equal areas.",
+          "Common mistake: an arc is part of the circumference (a curve), and a chord is a segment joining two points (a straight line). The perimeter of a sector is the arc length plus two radii. For a pizza slice, the perimeter is $4\\pi+16\\times2=4\\pi+32$ cm, about 44.6 cm."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formulas for arc length and area",
+        "fold": null,
+        "paragraphs": [
+          "The earlier calculation, \"multiply the circumference or the area of the circle by the fraction,\" gives the following formulas for the arc length $\\ell$ and the area $S$ of a sector with radius $r$ and central angle $a^\\circ$."
+        ],
+        "formulas": [
+          "\\ell=2\\pi r\\times\\frac{a}{360}",
+          "S=\\pi r^2\\times\\frac{a}{360}"
+        ],
+        "after": [
+          "When $a=360$, it is the whole circle, and they go back to $\\ell=2\\pi r$ and $S=\\pi r^2$. Unless told otherwise, write answers leaving $\\pi$ in them.",
+          "Common mistake: the arc length of a sector with radius 6 cm and central angle $150^\\circ$ is $2\\pi\\times6\\times\\frac{150}{360}=5\\pi$ cm. $15\\pi$, the area of the circle $\\pi r^2$ times the fraction, is the area (cm²), not the arc length.",
+          "Simplifying $\\frac{a}{360}$ before multiplying makes the calculation easier. Simplify first, as in $\\frac{150}{360}=\\frac{5}{12}$.",
+          "When the answer is not a whole number times $\\pi$, write it as a fraction with $\\pi$. For a sector with radius 7 cm and central angle $60^\\circ$, the arc length is $2\\pi\\times7\\times\\frac{1}{6}=\\frac{7}{3}\\pi$ cm, and the area is $\\pi\\times7^2\\times\\frac{1}{6}=\\frac{49}{6}\\pi$ cm²."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The relationship between arc length and area",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $S=\\frac{1}{2}\\ell r$ can be derived from the formulas for arc length and area."
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}\\ell r"
+        ],
+        "after": [
+          "Derivation: $S=\\pi r^2\\times\\frac{a}{360}=\\frac{1}{2}\\times\\left(2\\pi r\\times\\frac{a}{360}\\right)\\times r=\\frac{1}{2}\\ell r$. The part in parentheses is exactly the arc length $\\ell$.",
+          "Common mistake: do not forget the $\\frac{1}{2}$. With arc length $6\\pi$ cm and radius 5 cm, the area is $\\frac{1}{2}\\times6\\pi\\times5=15\\pi$ cm², not $30\\pi$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the central angle",
+        "fold": null,
+        "paragraphs": [
+          "The earlier method of finding \"what fraction of the circumference the arc is\" is the proportion equation solved for $a$."
+        ],
+        "formulas": [
+          "a=360\\times\\frac{\\ell}{2\\pi r}",
+          "a=360\\times\\frac{S}{\\pi r^2}"
+        ],
+        "after": [
+          "You can find it from the area in the same way. If the radius is 6 cm and the area is $12\\pi$ cm², it is $\\frac{1}{3}$ of the circle's area $36\\pi$ cm², so the central angle is $120^\\circ$.",
+          "You get the same result by letting the central angle be $x$ and solving the equation $2\\pi r\\times\\frac{x}{360}=\\ell$. The $\\pi$ on both sides cancels, so dividing it out first makes the calculation easier."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Figures made by combining sectors",
+        "fold": "advanced",
+        "paragraphs": [
+          "For the area of a figure made by combining sectors with squares or triangles, subtract sectors from the whole, or think about how sectors overlap."
+        ],
+        "formulas": [
+          "\\text{(area wanted)}=\\text{(area of the whole)}-\\text{(area of the sector)}"
+        ],
+        "after": [
+          "Going further: in square ABCD with side 10 cm, draw sector BAC centered at vertex B with radius 10 cm and central angle $90^\\circ$. The area of the part of the square outside this sector is $100-\\pi\\times10^2\\times\\frac{90}{360}=100-25\\pi$ cm², about 21.5 cm².",
+          "Going further: if you also draw the same kind of sector DCA centered at vertex D, the two sectors overlap in a leaf-shaped region. The sum of the areas of the two sectors, $50\\pi$, is the area of the square, 100, plus the overlapping part counted once more, so the area of the leaf shape is $50\\pi-100$ cm², about 57.1 cm²."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the arc length and the area of a sector with radius 10 cm and central angle $72^\\circ$. Use π for pi.",
+        "steps": [
+          "The fraction for the central angle is $\\frac{72}{360}=\\frac{1}{5}$.",
+          "The arc length is $2\\pi\\times10\\times\\frac{1}{5}=4\\pi$.",
+          "The area is $\\pi\\times10^2\\times\\frac{1}{5}=20\\pi$."
+        ],
+        "answer": "Arc length $4\\pi$ cm, area $20\\pi$ cm²",
+        "figure": {
+          "caption": "A sector with radius 10 cm and central angle $72^\\circ$. It is $\\frac{1}{5}$ of the whole circle.",
+          "shape": "sector-area",
+          "numbers": "10, 72"
+        }
+      },
+      {
+        "prompt": "Find the central angle of a sector with radius 12 cm and arc length $10\\pi$ cm.",
+        "steps": [
+          "If the central angle is $x^\\circ$, then $2\\pi\\times12\\times\\frac{x}{360}=10\\pi$.",
+          "Dividing both sides by $\\pi$ gives $\\frac{24x}{360}=10$, so $24x=3600$.",
+          "$x=150$."
+        ],
+        "answer": "$150^\\circ$"
+      },
+      {
+        "prompt": "Find the area of a sector with arc length $7\\pi$ cm and radius 6 cm.",
+        "steps": [
+          "The central angle is not known, so use $S=\\frac{1}{2}\\ell r$.",
+          "$S=\\frac{1}{2}\\times7\\pi\\times6=21\\pi$."
+        ],
+        "answer": "$21\\pi$ cm² (about 66.0 cm²)"
+      }
+    ],
+    "summary": [
+      "A sector is a figure bounded by two radii and an arc, and both its arc length and its area are proportional to the central angle. A central angle of $a^\\circ$ is $\\frac{a}{360}$ of the whole circle.",
+      "The arc length is $\\ell=2\\pi r\\times\\frac{a}{360}$ and the area is $S=\\pi r^2\\times\\frac{a}{360}$; from the arc length and the radius, the area can also be found with $S=\\frac{1}{2}\\ell r$.",
+      "To find the central angle, find what fraction of the circumference the arc is (or what fraction of the circle's area the area is), and multiply $360^\\circ$ by it."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "circle-solid/solid": {
+    "hook": {
+      "title": "A cone and a cylinder with the same base and the same height: how many cones of water fill the cylinder?",
+      "lead": [
+        "You have a pointed cone-shaped container and a tube-shaped cylindrical container whose base circles are the same size and whose heights are the same. If you scoop water with the cone and pour it into the cylinder, how many scoops will fill it?",
+        "If you actually try it, exactly 3 scoops fill it. The volume of a cone is $\\frac{1}{3}$ of the volume of a cylinder with the same base and the same height. In this lesson, we look at the formulas for the volume and surface area of cones and pyramids and for the volume and surface area of a sphere, through their connections to prisms, cylinders, and circles."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A pointed solid is one-third of the matching prism or cylinder",
+        "paragraphs": [
+          "Pyramids and cones are grouped together as pointed solids, and prisms and cylinders as solids with two parallel bases. The volume of a pointed solid is $\\frac{1}{3}$ of the volume of the prism or cylinder with the same base area and height. In junior high, we use this as a fact confirmed by an experiment of pouring water (the proof uses integration, which you learn in high school).",
+          "With base radius 3 cm and height 4 cm, the volume of the cylinder is $\\pi\\times3^2\\times4=36\\pi$ cm³, and the volume of the cone is $\\frac{1}{3}$ of that, $12\\pi$ cm³. The same goes for pyramids: if the base area and height are the same, 3 square-pyramid containers of water fill the square-prism container."
+        ],
+        "figures": [
+          {
+            "caption": "A cone with base radius 3 cm and height 4 cm. It is $\\frac{1}{3}$ of the cylinder with the same base and height, $36\\pi$ cm³, so it is $12\\pi$ cm³.",
+            "shape": "cone-volume",
+            "numbers": "3, 4"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A cylinder has a volume of 120 cm³. What is the volume, in cm³, of a cone with the same base and height as this cylinder?",
+          "choices": null,
+          "answer": "40",
+          "why": "A pyramid or cone has $\\frac{1}{3}$ the volume of the matching prism or cylinder, so it is $120\\div3=40$ cm³."
+        }
+      },
+      {
+        "heading": "The volume formula for pyramids and cones",
+        "paragraphs": [
+          "If the base area is $S$ and the height is $h$, the volume of a pyramid or cone is $V=\\frac{1}{3}Sh$. For a cone, the base area is $\\pi r^2$, so $V=\\frac{1}{3}\\pi r^2h$. If you remember it as the volume of the cylinder, $\\pi r^2h$, times $\\frac{1}{3}$, you are less likely to mix up the formula.",
+          "The same goes for pyramids. The volume of a regular square pyramid whose base is a square with side 6 cm and whose height is 5 cm is $\\frac{1}{3}\\times36\\times5=60$ cm³. The height is the length of the line drawn from the apex perpendicular to the base."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The volume of a cone with base radius 3 cm and height 10 cm is $□\\pi$ cm³. What number goes in □?",
+          "choices": null,
+          "answer": "30",
+          "why": "$\\frac{1}{3}\\times\\pi\\times3^2\\times10=\\frac{1}{3}\\times90\\pi=30\\pi$, so □ is 30."
+        }
+      },
+      {
+        "heading": "The lateral surface of a cone is a sector",
+        "paragraphs": [
+          "When you cut open the lateral surface of a cone, you get a sector whose radius is the slant height $\\ell$ and whose arc length is the circumference of the base, $2\\pi r$. The area of a sector is $\\frac{1}{2}\\times$ arc length $\\times$ radius, so the lateral area is $\\frac{1}{2}\\times2\\pi r\\times\\ell=\\pi r\\ell$.",
+          "For a cone with base radius 2 cm and slant height 6 cm, the lateral area is $\\pi\\times2\\times6=12\\pi$ cm², the base area is $4\\pi$ cm², and the surface area is $16\\pi$ cm²."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The lateral area of a cone with base radius 3 cm and slant height 5 cm is $□\\pi$ cm². What number goes in □?",
+          "choices": null,
+          "answer": "15",
+          "why": "The lateral area is $\\pi r\\ell=\\pi\\times3\\times5=15\\pi$ cm², so □ is 15."
+        }
+      },
+      {
+        "heading": "The volume of a sphere is two-thirds of the cylinder",
+        "paragraphs": [
+          "Consider the cylinder that a sphere of radius $r$ fits into exactly (base radius $r$, height $2r$). The volume of the sphere is $\\frac{2}{3}$ of this cylinder's volume $\\pi r^2\\times2r=2\\pi r^3$, so $V=\\frac{4}{3}\\pi r^3$.",
+          "For a sphere of radius 3 cm, the cylinder it fits into exactly is $\\pi\\times3^2\\times6=54\\pi$ cm³, and the volume of the sphere is $\\frac{2}{3}$ of that, $36\\pi$ cm³. Volume is proportional to the cube of the radius, so even a slightly larger radius makes the volume much larger."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The volume of a sphere with radius 9 cm is $□\\pi$ cm³. What number goes in □?",
+          "choices": null,
+          "answer": "972",
+          "why": "$\\frac{4}{3}\\times\\pi\\times9^3=\\frac{4}{3}\\times729\\pi=972\\pi$, so □ is 972."
+        }
+      },
+      {
+        "heading": "The surface area of a sphere is 4 circles' worth",
+        "paragraphs": [
+          "The surface area of a sphere is $S=4\\pi r^2$, exactly 4 times the area $\\pi r^2$ of a circle of radius $r$. You can check this by wrapping a string around the surface of a hemisphere and then rewinding it into flat circles: it makes 2 circles of the same radius.",
+          "This value also equals the lateral area of the cylinder that the sphere fits into exactly, $2\\pi r\\times2r=4\\pi r^2$. For a sphere of radius 4 cm, the surface area is $4\\pi\\times4^2=64\\pi$ cm².",
+          "That the surface area of a sphere is 4 circles' worth, and that the volume of the cylinder it fits into exactly is $\\frac{3}{2}$ times that of the sphere, were shown by Archimedes of ancient Greece in his book On the Sphere and Cylinder."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The surface area of a sphere with radius 11 cm is $□\\pi$ cm². What number goes in □?",
+          "choices": null,
+          "answer": "484",
+          "why": "$4\\pi\\times11^2=4\\times121\\pi=484\\pi$, so □ is 484."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The volume of pyramids and cones",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"3 scoops fill the prism or cylinder\" is, precisely, the following formula. The volume $V$ of a pyramid or cone with base area $S$ and height $h$ is"
+        ],
+        "formulas": [
+          "V=\\frac{1}{3}Sh",
+          "V=\\frac{1}{3}\\pi r^2h\\quad(\\text{cone})"
+        ],
+        "after": [
+          "The height $h$ is the length of the segment drawn from the apex perpendicular to the base. It is not the slant height of a cone or the length of a lateral edge of a pyramid.",
+          "Going further: when only the slant height is known, find the height with the Pythagorean theorem, which you learn in Junior high 3. With slant height 5 cm and base radius 3 cm, the height is $\\sqrt{5^2-3^2}=4$ cm. We cover this in detail in the lesson \"Applications of the Pythagorean theorem.\"",
+          "Common mistake: for a cone with base radius 4 cm and height 6 cm, do not give $\\pi\\times4^2\\times6=96\\pi$ as the answer. That is the volume of the cylinder; the cone is $\\frac{1}{3}$ of it, $32\\pi$ cm³."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The surface area of pyramids and cones",
+        "fold": null,
+        "paragraphs": [
+          "The earlier lateral area $\\pi r\\ell$ is the area of the lateral sector. The surface area of a pyramid or cone is the sum of the base area and the lateral area. For a cone, it is as follows."
+        ],
+        "formulas": [
+          "\\text{lateral area}=\\pi r\\ell",
+          "\\text{surface area}=\\pi r^2+\\pi r\\ell"
+        ],
+        "after": [
+          "Derivation: the lateral sector has radius $\\ell$ and arc length $2\\pi r$. From the area formula $\\frac{1}{2}\\times$ arc length $\\times$ radius, it is $\\frac{1}{2}\\times2\\pi r\\times\\ell=\\pi r\\ell$. The central angle of this sector is $360^\\circ\\times\\frac{2\\pi r}{2\\pi\\ell}=360^\\circ\\times\\frac{r}{\\ell}$; with base radius 2 cm and slant height 6 cm, it is $120^\\circ$.",
+          "The surface area of a pyramid is also the sum of the base area and the areas of the lateral triangles. For a regular square pyramid whose base is a square with side 6 cm and whose 4 lateral isosceles triangles each have height 8 cm, the surface area is $6\\times6+4\\times\\left(\\frac{1}{2}\\times6\\times8\\right)=36+96=132$ cm².",
+          "Common mistake: what goes into the lateral-area formula is the slant height $\\ell$, not the height $h$. Also, do not take the lateral area alone as the surface area. The surface area also includes the base area $\\pi r^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The volume and surface area of a sphere",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"$\\frac{2}{3}$ of the cylinder\" and \"4 circles' worth\" are, precisely, the following formulas. The volume $V$ and surface area $S$ of a sphere of radius $r$ are"
+        ],
+        "formulas": [
+          "V=\\frac{4}{3}\\pi r^3",
+          "S=4\\pi r^2"
+        ],
+        "after": [
+          "The volumes of a cone, a sphere, and a cylinder with base radius $r$ and height $2r$ are $\\frac{2}{3}\\pi r^3$, $\\frac{4}{3}\\pi r^3$, and $2\\pi r^3$, in the ratio $1:2:3$. If you split the cylinder's volume into 3 parts, the cone is 1 part and the sphere is 2 parts.",
+          "Common mistake: volume uses $r^3$ and surface area uses $r^2$. The surface area of a sphere with radius 10 cm is $4\\pi\\times10^2=400\\pi$ cm², not $4\\pi\\times10^3=4000\\pi$. The volume is $\\frac{4000}{3}\\pi$ cm³.",
+          "Common mistake: if it says \"a sphere with diameter ○ cm,\" halve it to get the radius before putting it into the formula. If you use the diameter $d$ as it is, the surface area can be written $\\pi d^2$ and the volume $\\frac{1}{6}\\pi d^3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Units, and changing the size",
+        "fold": "advanced",
+        "paragraphs": [
+          "When lengths are in cm, surface area is in cm² and volume is in cm³. Unless told otherwise, write answers leaving π in them."
+        ],
+        "formulas": [
+          "\\text{surface area: } k^2 \\text{ times},\\quad \\text{volume: } k^3 \\text{ times}"
+        ],
+        "after": [
+          "Going further: if you multiply all lengths by $k$ without changing the shape, the surface area becomes $k^2$ times and the volume $k^3$ times as large. A sphere with twice the radius has 4 times the surface area and 8 times the volume.",
+          "Going further: the volume of a hemisphere, half of a sphere, is $\\frac{2}{3}\\pi r^3$, and its surface area is the curved surface $2\\pi r^2$ plus the circular cut face $\\pi r^2$, $3\\pi r^2$ in all."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the volume of a cone with base radius 5 cm and height 9 cm. Use π for pi.",
+        "steps": [
+          "The base area is $\\pi\\times5^2=25\\pi$.",
+          "$V=\\frac{1}{3}\\times25\\pi\\times9=75\\pi$."
+        ],
+        "answer": "$75\\pi$ cm³ (about 235.6 cm³)",
+        "figure": {
+          "caption": "A cone with base radius 5 cm and height 9 cm.",
+          "shape": "cone-volume",
+          "numbers": "5, 9"
+        }
+      },
+      {
+        "prompt": "Find the surface area of a cone with base radius 4 cm and slant height 10 cm. Also find the central angle of the sector formed by unrolling the lateral surface. Use π for pi.",
+        "steps": [
+          "The base area is $\\pi\\times4^2=16\\pi$.",
+          "The lateral area is $\\pi r\\ell=\\pi\\times4\\times10=40\\pi$.",
+          "The surface area is $16\\pi+40\\pi=56\\pi$.",
+          "The central angle is $360^\\circ\\times\\frac{4}{10}=144^\\circ$."
+        ],
+        "answer": "Surface area $56\\pi$ cm², central angle $144^\\circ$"
+      },
+      {
+        "prompt": "Find the volume and surface area of a sphere with diameter 12 cm. Use π for pi.",
+        "steps": [
+          "The radius is 12 ÷ 2 = 6 cm.",
+          "The volume is $\\frac{4}{3}\\pi\\times6^3=\\frac{4}{3}\\times216\\pi=288\\pi$.",
+          "The surface area is $4\\pi\\times6^2=144\\pi$."
+        ],
+        "answer": "Volume $288\\pi$ cm³, surface area $144\\pi$ cm²",
+        "figure": {
+          "caption": "A sphere with radius 6 cm (diameter 12 cm).",
+          "shape": "sphere-volume",
+          "numbers": "6"
+        }
+      }
+    ],
+    "summary": [
+      "The volume of a pyramid or cone is $\\frac{1}{3}$ of the prism or cylinder with the same base and height: $V=\\frac{1}{3}Sh$, and for a cone $V=\\frac{1}{3}\\pi r^2h$. The height is the length perpendicular to the base.",
+      "The lateral surface of a cone is a sector whose radius is the slant height $\\ell$; the lateral area is $\\pi r\\ell$, and the surface area is $\\pi r^2+\\pi r\\ell$.",
+      "The volume of a sphere is $\\frac{4}{3}\\pi r^3$ ($\\frac{2}{3}$ of the cylinder it fits into exactly), and its surface area is $4\\pi r^2$ (4 circles' worth). If you are given the diameter, halve it first."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

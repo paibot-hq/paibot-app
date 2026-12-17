@@ -1,0 +1,1020 @@
+{
+  "expression/value": {
+    "hook": {
+      "title": "It's −2 °C on the ground this morning. How cold is it on the mountain?",
+      "lead": [
+        "The higher you go, the colder it gets: for every 100 m you climb, the temperature drops by about 0.6 to 0.7 °C on average. To make the math easy, let's say it drops 6 °C per km. Then, if the temperature on the ground is a °C, the temperature at a height of h km is about $a-6h$ °C.",
+        "On a winter morning when it's $-2$ °C on the ground, what is the temperature on a mountain 1.5 km up? Putting $a=-2$ and $h=1.5$ into the expression gives $-2-6\\times1.5=-2-9=-11$, so it's about $-11$ °C. On this page, we'll look at how to write things down and what order to calculate in when you put negative numbers or fractions in for letters, along with the spots where mistakes are easy to make."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Put back the hidden × before plugging in numbers",
+        "paragraphs": [
+          "Putting a number in for a letter is called substituting, and the result you get by substituting and calculating is called the value of the expression. In algebraic expressions the × is left out, so $4x-7$ means $4\\times x-7$. To substitute 5 for x, put the × back and calculate $4\\times5-7=13$.",
+          "$ab$ means $a\\times b$, and $\\frac{x}{4}$ means $x\\div4$. Putting the hidden signs back makes it clear where the numbers go and what to calculate."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $3x-5$ when $x=7$?",
+          "choices": null,
+          "answer": "16",
+          "why": "Put the × back: $3\\times7-5=21-5=16$."
+        }
+      },
+      {
+        "heading": "Put negative numbers in with parentheses",
+        "paragraphs": [
+          "To substitute $x=-5$ into $2x+9$, write the negative number in parentheses: $2\\times(-5)+9$. Since $2\\times(-5)=-10$, the value of the expression is $-10+9=-1$.",
+          "Without parentheses, × and − end up side by side and can be confused with subtraction. If you substitute $x=-3$ into an expression with a − in front, like $8-4x$, you get $8-4\\times(-3)=8+12=20$; the parentheses make it easy to see where the sign changes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\frac{x}{2}+5$ when $x=-6$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$\\frac{x}{2}$ means $x\\div2$, so $(-6)\\div2+5=-3+5=2$."
+        }
+      },
+      {
+        "heading": "With powers, parentheses decide the sign",
+        "paragraphs": [
+          "Substituting $x=-5$ into $x^2$ gives $(-5)^2=(-5)\\times(-5)=25$. The product of two negative numbers is positive, so squaring gives a positive number.",
+          "On the other hand, $-x^2$ means \"$x^2$ with a − in front,\" so when $x=-5$, it's $-(-5)^2=-25$. Without parentheses, $-5^2$ is also $5^2$ with a − in front, so it's $-25$, which is different from $(-5)^2=25$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the value of $x^2$ when $x=-4$?",
+          "choices": [
+            "$-16$",
+            "$16$",
+            "$-8$"
+          ],
+          "answer": "$16$",
+          "why": "Substitute with parentheses: $(-4)^2=(-4)\\times(-4)=16$. $-16$ is the value of $-4^2$, the mistake of dropping the parentheses."
+        }
+      },
+      {
+        "heading": "Fraction-form expressions and expressions with two letters",
+        "paragraphs": [
+          "In $\\frac{x+y}{2}$, the numerator $x+y$ is one group. If $x=5$ and $y=-1$, the numerator is $5+(-1)=4$, and the value of the expression is $\\frac{4}{2}=2$. Think of the numerator as being in parentheses, and calculate it first.",
+          "When there are two letters, substitute each letter's given number in the right place. Substituting $x=2$ and $y=-3$ into $3x-2y$ gives $3\\times2-2\\times(-3)=6+6=12$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\frac{x-4y}{2}$ when $x=-2$ and $y=3$?",
+          "choices": null,
+          "answer": "-7",
+          "why": "Calculate the numerator first: $-2-4\\times3=-2-12=-14$. Then divide by 2 to get $-7$."
+        }
+      },
+      {
+        "heading": "Substitute into a formula to answer a real question",
+        "paragraphs": [
+          "Using the temperature expression $a-6h$ from the start, let's estimate the temperature at the summit of Mount Fuji (elevation 3776 m), 3.776 km above a plain near sea level, on a day when the plain is at 15 °C. Substituting $a=15$ and $h=3.776$ gives $15-6\\times3.776=15-22.656=-7.656$, so it's about $-7.7$ °C.",
+          "When you substitute into a formula, first check what each letter stands for and what unit to use. h is a number of km, so 3776 m goes in as 3.776. Also read whether the value is positive or negative in terms of the situation, such as whether it's below freezing."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using the same expression $a-6h$, about what is the temperature 2 km up when it's 9 °C on the ground?",
+          "choices": null,
+          "answer": "-3",
+          "why": "Substitute $a=9$ and $h=2$: $9-6\\times2=9-12=-3$, so it's about $-3$ °C."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Substitution and the value of an expression",
+        "fold": null,
+        "paragraphs": [
+          "\"Put back the × before plugging in numbers\" from earlier means, more precisely, the following. Replacing the letters in an expression with numbers is called substituting, and the result you get by substituting and calculating is called the value of that expression.",
+          "In algebraic expressions, the multiplication sign × is left out and division is written as a fraction, so when you substitute, think of the expression with its original signs put back."
+        ],
+        "formulas": [
+          "ab=a\\times b,\\qquad 3x=3\\times x,\\qquad \\frac{x}{4}=x\\div4",
+          "\\text{when}\\ x=4\\text{,}\\quad 3x+2=3\\times4+2=14"
+        ],
+        "after": [
+          "Putting numbers into a formula, such as one for area or speed, to get an answer is also finding the value of an expression. Even for the same expression, when the number you substitute changes, the value of the expression changes too.",
+          "When you substitute into a formula, match the quantity and unit each letter stands for. In the temperature expression earlier, h is a height measured in km, so a height measured in m is divided by 1000 before you substitute it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Substituting negative numbers",
+        "fold": null,
+        "paragraphs": [
+          "\"Put negative numbers in with parentheses\" from earlier is the rule for substituting negative numbers. Substitute a negative number in parentheses, then calculate in this order: inside parentheses, powers, multiplication and division, addition and subtraction."
+        ],
+        "formulas": [
+          "\\text{when}\\ x=-4\\text{,}\\quad 3x=3\\times(-4)=-12",
+          "\\text{when}\\ x=-3\\text{,}\\quad 1-6x=1-6\\times(-3)=1+18=19"
+        ],
+        "after": [
+          "Keep the − in the original expression separate from the − of the number you substitute. Substituting $x=-3$ into $-x$ gives $-(-3)=3$, so the value is positive. Just because an expression has a − in front doesn't mean its value is negative.",
+          "Common mistake: when $x=-3$, getting $1-6x$ as $1-18=-17$ is wrong; it drops the negative sign of $6\\times(-3)=-18$. You're subtracting $-18$, so it becomes $+18$, and the answer is $1+18=19$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expressions with powers",
+        "fold": null,
+        "paragraphs": [
+          "The difference between $(-5)^2$ and $-5^2$ from earlier is a difference in what the exponent 2 applies to. $(-a)^2$ squares all of $-a$, while $-a^2$ squares only $a$ and then puts a − in front."
+        ],
+        "formulas": [
+          "(-a)^2=a^2,\\qquad -a^2=-(a^2)",
+          "(-a)^2\\neq -a^2\\quad(a\\neq0)"
+        ],
+        "after": [
+          "When you substitute a negative number into $x^3$, also put the whole number in parentheses. If $x=-2$, then $x^3=(-2)^3=-8$. Multiplying an odd number of negative numbers gives a negative result; multiplying an even number gives a positive result.",
+          "Common mistake: when $x=-3$, getting $x^2$ as $-3^2=-9$ is wrong. With parentheses, it's $(-3)^2=9$. On the other hand, for $-x^2$, when $x=-3$ you get $-(-3)^2=-9$, and this one is negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Fraction-form expressions and long expressions",
+        "fold": null,
+        "paragraphs": [
+          "\"The numerator is one group\" from earlier holds because the fraction-form expression $\\frac{A}{n}$ means $A\\div n$: all of A divided by n (n is a number other than 0). Calculate the expression in the numerator first, then divide by the denominator."
+        ],
+        "formulas": [
+          "\\frac{x+y}{2}=(x+y)\\div2"
+        ],
+        "after": [
+          "When you substitute a fraction for a letter, use parentheses too. If $x=\\frac{1}{2}$, then $4x=4\\times\\frac{1}{2}=2$ and $x^2=\\left(\\frac{1}{2}\\right)^2=\\frac{1}{4}$.",
+          "Common mistake: for $\\frac{x-y}{3}$ when $x=3$ and $y=-6$, taking the numerator as $3-6=-3$ and getting the value $-1$ is wrong. The numerator is $3-(-6)=3+6=9$, and the value is $\\frac{9}{3}=3$. Even in a subtraction in the numerator, substitute a negative number in parentheses.",
+          "When there are letters inside parentheses within parentheses, calculate from the innermost parentheses outward. When an expression is long, combining like terms before you substitute makes the calculation easier (this is covered in detail in the topics \"Combining like terms\" and \"The distributive property\"). For example, $5a-2b-3a+2b$ simplifies to $2a$, so if $a=-7$ and $b=9$, the value is $-14$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the value of $\\frac{x}{3}-2x$ when $x=-6$.",
+        "steps": [
+          "Put back the hidden signs: $\\frac{x}{3}-2x=x\\div3-2\\times x$.",
+          "Substitute the negative number in parentheses: $(-6)\\div3-2\\times(-6)$.",
+          "Do the multiplication and division first: $-2-(-12)=-2+12=10$."
+        ],
+        "answer": "10"
+      },
+      {
+        "prompt": "Find the value of $x^2-2xy$ when $x=3$ and $y=-2$.",
+        "steps": [
+          "$2xy$ means $2\\times x\\times y$, so substitute each value with parentheses: $3^2-2\\times3\\times(-2)$.",
+          "Do the power first: $3^2=9$. Next, the multiplication: $2\\times3\\times(-2)=-12$.",
+          "$9-(-12)=9+12=21$."
+        ],
+        "answer": "21"
+      },
+      {
+        "prompt": "Find the value of $3(2a-b)+a^2$ when $a=-2$ and $b=5$.",
+        "steps": [
+          "Substitute with parentheses. Since $(-2)$ goes inside the original parentheses, use braces { } on the outside: $3\\{2\\times(-2)-5\\}+(-2)^2$.",
+          "Calculate inside the braces first: $2\\times(-2)-5=-4-5=-9$.",
+          "Calculate the power: $(-2)^2=4$.",
+          "$3\\times(-9)+4=-27+4=-23$."
+        ],
+        "answer": "$-23$"
+      }
+    ],
+    "summary": [
+      "Replacing a letter with a number is called substituting, and the result of substituting and calculating is called the value of the expression. Put back any hidden × or ÷ before you substitute.",
+      "Substitute negative numbers and fractions in parentheses, then calculate in this order: inside parentheses, powers, multiplication and division, addition and subtraction.",
+      "$(-a)^2$ and $-a^2$ have different values when $a\\neq0$. For a fraction-form expression, treat the numerator as one group and calculate it first."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expression/like-terms": {
+    "hook": {
+      "title": "How do you turn two days of receipts into a short expression?",
+      "lead": [
+        "An apple costs a yen and a mandarin orange costs b yen. On Monday you bought 3 apples and 2 oranges, and on Tuesday 2 apples and 4 oranges. The total for the two days is $3a+2b+2a+4b$ yen, but as it stands, the expression is long and hard to read.",
+        "If you count apples with apples and oranges with oranges, you have 5 apples and 6 oranges, so the total shortens to $5a+6b$ yen. On this page, we'll look at the rule for combining terms whose letter parts are the same (like terms), and at the spots where signs make mistakes easy."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "See an expression as a sum of terms",
+        "paragraphs": [
+          "$4x-3y+5$ can be rewritten as an expression with only addition: $4x+(-3y)+5$. Each of the pieces joined by +, namely $4x$, $-3y$, and $5$, is called a term.",
+          "In a term with a letter, the number multiplying the letter is called the coefficient. The coefficient of $4x$ is 4, and the coefficient of $-3y$ is $-3$. A term that is just a number, like 5, is called a constant term."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $2a-b+7$, what is the coefficient of the b term?",
+          "choices": null,
+          "answer": "-1",
+          "why": "$2a-b+7=2a+(-b)+7$, and $-b$ is $(-1)\\times b$, so the coefficient is $-1$."
+        }
+      },
+      {
+        "heading": "Terms with the same letter can be added like counts",
+        "paragraphs": [
+          "$3a+2a$ is 3 a's and 2 a's, 5 a's in all, so it's $5a$. Terms whose letter parts are the same like this are called like terms, and you can combine them into one term by calculating with their coefficients.",
+          "It works the same with subtraction and negative coefficients. $4x-6x$ is $(4-6)x=-2x$, and $-x+3x$ is $(-1+3)x=2x$. Leave the letter part as it is, and find only the coefficient by calculating with positive and negative numbers."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you combine $7x-9x$?",
+          "choices": [
+            "$16x$",
+            "$-2$",
+            "$-2x$",
+            "$2x$"
+          ],
+          "answer": "$-2x$",
+          "why": "Calculate with the coefficients: $(7-9)x=-2x$. The letter x stays."
+        }
+      },
+      {
+        "heading": "Terms with different letters and constant terms can't be combined",
+        "paragraphs": [
+          "$3a+2b$ is like 3 apples and 2 oranges: it can't be combined any further. $5x+3$ doesn't become $8x$ either, because $5x$ and the constant term 3 are not like terms.",
+          "$x$ and $x^2$ use the same letter x, but they are not like terms either. $x^2$ is $x\\times x$, so if x is 3 it's 3 x's, and if x is 10 it's 10 x's; how many x's it is isn't fixed. You can't say \"there is a fixed number of x's\" the way you can with $3x$ or $2x$, so you can't combine them by adding coefficients."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of these can be combined into one term?",
+          "choices": [
+            "$2x+5$",
+            "$4y-y$",
+            "$3a+2b$",
+            "$x^2+x$"
+          ],
+          "answer": "$4y-y$",
+          "why": "$4y$ and $-y$ are like terms, and they combine to $(4-1)y=3y$. $2x+5$ is a letter term and a constant term, $3a+2b$ has terms with different letters, and $x^2+x$ has terms with different exponents, so none of those can be combined."
+        }
+      },
+      {
+        "heading": "Gather like terms, then calculate the coefficients",
+        "paragraphs": [
+          "In an expression with many terms, identify each term together with its sign, gather the like terms, and then calculate the coefficients. For $3x-4-5x+9$, gather the x terms $3x$ and $-5x$ and the constant terms $-4$ and $9$: $(3-5)x+(-4+9)=-2x+5$.",
+          "When you move a term, move it together with the sign in front of it. If you leave the − of $-5x$ behind, you end up calculating $3x+5x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you combine $-a+4b+6a-7b$?",
+          "choices": [
+            "$5a-3b$",
+            "$7a-3b$",
+            "$-5a+11b$"
+          ],
+          "answer": "$5a-3b$",
+          "why": "The coefficient of a is $-1+6=5$ and the coefficient of b is $4-7=-3$, so it's $5a-3b$."
+        }
+      },
+      {
+        "heading": "The combined expression has the same value as the original",
+        "paragraphs": [
+          "Suppose that, for the receipts at the start, an apple was 120 yen and an orange was 50 yen. Substituting into the original expression $3a+2b+2a+4b$ gives $360+100+240+200=900$, and substituting into the combined $5a+6b$ gives $600+300=900$, the same value.",
+          "Combining like terms doesn't change the quantity the expression represents. Whatever numbers you substitute, the value is the same, so it's fine to calculate with the combined expression. When you're not sure, substitute simple numbers and compare the values of the original and combined expressions to check."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you substitute $x=4$ and $y=-1$ into $x+2y$, the combined form of $2x+3y-x-y$, what is the value?",
+          "choices": null,
+          "answer": "2",
+          "why": "$4+2\\times(-1)=4-2=2$. The original expression also gives $8-3-4+1=2$, the same value."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Terms, coefficients, and constant terms",
+        "fold": null,
+        "paragraphs": [
+          "\"See an expression as a sum of terms\" from earlier means, precisely, the following. When an expression is rewritten with only addition, each piece joined by + is called a term, the number part of a term with a letter is called the coefficient, and a term that is just a number is called a constant term."
+        ],
+        "formulas": [
+          "4x-3y+5=4x+(-3y)+5",
+          "\\text{terms}:\\ 4x,\\ -3y,\\ 5\\qquad \\text{coefficients}:\\ 4,\\ -3\\qquad \\text{constant term}:\\ 5"
+        ],
+        "after": [
+          "The coefficient of $x$ is 1 and the coefficient of $-x$ is $-1$; the 1 is left out and not written. $\\frac{x}{3}$ means $\\frac{1}{3}x$, so its coefficient is $\\frac{1}{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to combine like terms",
+        "fold": null,
+        "paragraphs": [
+          "\"Adding like counts\" from earlier is using the distributive property $a(b+c)=ab+ac$ in reverse. Terms whose letter parts are the same are called like terms, and you combine them by calculating with their coefficients."
+        ],
+        "formulas": [
+          "ax+bx=(a+b)x,\\qquad ax-bx=(a-b)x"
+        ],
+        "after": [
+          "\"The letter parts are the same\" means both the letters used and the number of times each letter is multiplied (the exponent) are the same. $3ab$ and $-ab$ are like terms and combine to $2ab$, but $x^2$ and $x$ are not like terms.",
+          "Common mistake: turning $x^2+x$ into $x^3$ or $2x^2$ is wrong. They are not like terms, so it stays $x^2+x$. Checking with x = 2, $x^2+x=6$, but both $x^3$ and $2x^2$ give 8, so the values don't match."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for simplifying an expression",
+        "fold": null,
+        "paragraphs": [
+          "The steps from earlier come in three stages: (1) identify each term together with its sign, (2) gather like terms, (3) calculate each coefficient. Terms with different letters and constant terms are each combined separately.",
+          "You may rearrange terms because, in addition, changing the order or the grouping doesn't change the sum (the commutative and associative properties). So rewrite $3x-4-5x+9$ as the addition expression $3x+(-4)+(-5x)+9$, then rearrange it as $3x+(-5x)+(-4)+9$. A − attached to a term moves as part of that term."
+        ],
+        "formulas": [
+          "6a+b-2a-5b=6a-2a+b-5b=(6-2)a+(1-5)b=4a-4b"
+        ],
+        "after": [
+          "In a combined expression, the letter terms are usually written in alphabetical order, with the constant term last.",
+          "Common mistake: in $2x-7y-5x+3y$, getting the coefficient of y as $-7-3=-10$ because the − of $-5x$ threw you off is wrong. The sign in front of $3y$ is +, so it's $-7+3=-4$, and the answer is $-3x-4y$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When coefficients are fractions or decimals",
+        "fold": null,
+        "paragraphs": [
+          "Even when the coefficients are fractions or decimals, you combine the same way. With fraction coefficients, find a common denominator before calculating."
+        ],
+        "formulas": [
+          "\\frac{1}{2}x+\\frac{1}{3}x=\\left(\\frac{3}{6}+\\frac{2}{6}\\right)x=\\frac{5}{6}x",
+          "0.4a-1.5a=(0.4-1.5)a=-1.1a"
+        ],
+        "after": [
+          "$\\frac{x}{2}$ and $\\frac{1}{2}x$ are the same term, so $\\frac{x}{2}+\\frac{x}{3}$ is $\\frac{5}{6}x$ too."
+        ]
+      },
+      {
+        "heading": "Why combining is allowed",
+        "fold": "derivation",
+        "paragraphs": [
+          "You may combine like terms because the distributive property holds for every number. Whatever number goes in for a in $3a+2a$, $3\\times a+2\\times a=(3+2)\\times a$ holds, so $3a+2a=5a$ is a correct equation even with the letter left as it is."
+        ],
+        "formulas": [
+          "3a+2a=(3+2)a=5a",
+          "x^2+x\\ \\neq\\ 2x^2\\quad(\\text{for example, at } x=2\\text{,}\\ 6\\neq8)"
+        ],
+        "after": [
+          "On the other hand, if you use the same idea on $x^2+x$, you get $x\\times x+1\\times x=(x+1)\\times x$. The $x+1$ in the parentheses changes depending on the value of x, so it doesn't become one fixed number the way $3+2=5$ does. Since the coefficient isn't a fixed number, $x^2+x$ doesn't combine into a single \"number × letter\" term, and it stays as it is."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Simplify $8a-3b-2a-4b$.",
+        "steps": [
+          "Gather the a terms and the b terms, each with its sign: $8a-2a-3b-4b$.",
+          "Calculate the coefficients: $(8-2)a+(-3-4)b$.",
+          "$6a-7b$."
+        ],
+        "answer": "$6a-7b$"
+      },
+      {
+        "prompt": "Simplify $5x+8-2x-11$.",
+        "steps": [
+          "Gather the x terms and the constant terms: $5x-2x+8-11$.",
+          "The coefficient of x is $5-2=3$, and the constant term is $8-11=-3$.",
+          "$3x-3$."
+        ],
+        "answer": "$3x-3$"
+      },
+      {
+        "prompt": "Simplify $\\frac{2}{3}a+4-\\frac{1}{6}a-1$.",
+        "steps": [
+          "Gather the a terms and the constant terms: $\\frac{2}{3}a-\\frac{1}{6}a+4-1$.",
+          "Find a common denominator and calculate the coefficient of a: $\\left(\\frac{4}{6}-\\frac{1}{6}\\right)a=\\frac{3}{6}a=\\frac{1}{2}a$.",
+          "The constant term is $4-1=3$, so the answer is $\\frac{1}{2}a+3$."
+        ],
+        "answer": "$\\frac{1}{2}a+3$"
+      }
+    ],
+    "summary": [
+      "When an expression is rewritten with only addition, each piece joined by + is a term. The number multiplying a letter is the coefficient, and a term that is just a number is a constant term.",
+      "Terms with the same letter part (the same letters and exponents) are like terms, and you combine them by calculating with their coefficients, as in $ax+bx=(a+b)x$. Terms with different letters, or $x$ and $x^2$, can't be combined.",
+      "Gather terms together with the sign in front of them, and calculate the coefficients letter by letter and for the constant terms."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expression/distribute": {
+    "hook": {
+      "title": "6 rolls at 98 yen each. How can you work it out in your head right away?",
+      "lead": [
+        "How much do 6 rolls at 98 yen each cost? You don't need to work out $98\\times6$ on paper. Think \"6 at 100 yen is 600 yen; take away 2 yen for each of the 6, which is 12 yen, and you get 588 yen,\" and you can get it in your head right away.",
+        "Written as an expression, this idea is $6\\times(100-2)=6\\times100-6\\times2$, and it's called the distributive property. You use this property to remove parentheses in algebraic expressions too. On this page, we'll check that the number outside the parentheses multiplies every term inside, and that you need to watch the signs when multiplying by a negative number."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Checking the distributive property with numbers",
+        "paragraphs": [
+          "If you calculate inside the parentheses first, $6\\times(100-2)$ is $6\\times98=588$. If instead you multiply each of the 100 and the 2 inside the parentheses by 6 and then subtract, you get $600-12=588$, the same.",
+          "It works the same with addition. $4\\times(25+3)$ is $4\\times28=112$, and $4\\times25+4\\times3=100+12=112$. The distributive property says you may multiply each number inside the parentheses by the number outside and then calculate."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you think of $5\\times102$ as $5\\times(100+2)$ and use the distributive property, what do you get?",
+          "choices": null,
+          "answer": "510",
+          "why": "$5\\times100+5\\times2=500+10=510$."
+        }
+      },
+      {
+        "heading": "Seen as area, it splits into two rectangles",
+        "paragraphs": [
+          "A rectangle that is 5 tall and as wide as $x$ and 2 put together has area $5(x+2)$. If you split it into two rectangles with a vertical line, as in this diagram, the areas are $5x$ and $5\\times2=10$, so together they make $5x+10$.",
+          "Whether you see the whole thing as one rectangle or split it in two and add, the area is the same. So $5(x+2)=5x+10$ holds. The 5 outside the parentheses multiplies both the x and the 2."
+        ],
+        "demo": {
+          "id": "expression/distribute:area"
+        },
+        "quick": {
+          "q": "What do you get when you remove the parentheses from $6(x+3)$?",
+          "choices": [
+            "$6x+3$",
+            "$6x+18$",
+            "$x+18$"
+          ],
+          "answer": "$6x+18$",
+          "why": "Multiply both the x and the 3 by 6: $6\\times x+6\\times3=6x+18$."
+        }
+      },
+      {
+        "heading": "Subtraction, and multiplying by a negative number",
+        "paragraphs": [
+          "It's the same when there's a subtraction inside the parentheses: $2(x-7)=2x-14$. See $x-7$ as $x+(-7)$, and multiply both x and $-7$ by 2.",
+          "If there's a negative number in front of the parentheses, multiply including the signs. $-4(x-3)$ gives $(-4)\\times x=-4x$ and $(-4)\\times(-3)=+12$, so it's $-4x+12$. Think of $-(2x-5)$ as multiplying by $-1$, so it's $-2x+5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you remove the parentheses from $-5(a-2)$?",
+          "choices": [
+            "$-5a-10$",
+            "$5a+10$",
+            "$-5a+10$",
+            "$-5a-2$"
+          ],
+          "answer": "$-5a+10$",
+          "why": "$(-5)\\times a=-5a$ and $(-5)\\times(-2)=+10$, so it's $-5a+10$."
+        }
+      },
+      {
+        "heading": "The same goes for fractions and for parentheses with three terms",
+        "paragraphs": [
+          "Even when the number you multiply by is a fraction, the distributive property works just the same. For $\\frac{1}{2}(4x-6)$, $\\frac{1}{2}\\times4x=2x$ and $\\frac{1}{2}\\times(-6)=-3$, so it's $2x-3$. When multiplying by a fraction, it's easier to simplify each term before writing it down.",
+          "Even when there are three or more terms in the parentheses, the number outside multiplies every term. $3(2a-b+4)=6a-3b+12$; don't forget to multiply the last constant term, 4, by 3 too."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you remove the parentheses from $\\frac{2}{3}(9x-6)$?",
+          "choices": [
+            "$6x-6$",
+            "$6x-4$",
+            "$9x-4$"
+          ],
+          "answer": "$6x-4$",
+          "why": "$\\frac{2}{3}\\times9x=6x$ and $\\frac{2}{3}\\times(-6)=-4$, so it's $6x-4$."
+        }
+      },
+      {
+        "heading": "Remove the parentheses, then combine like terms",
+        "paragraphs": [
+          "For an expression with two sets of parentheses, calculate in this order: (1) remove each set of parentheses, (2) combine like terms. For $2(x+6)-5(x-1)$, remove them to get $2x+12-5x+5$, then $(2-5)x+(12+5)=-3x+17$.",
+          "In front of the second parentheses is $-5$, so multiplying it by $-1$ gives $+5$. Right after removing parentheses, recheck the sign of each term to avoid mistakes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $x+2(3x-4)$?",
+          "choices": [
+            "$7x-8$",
+            "$7x-4$",
+            "$6x-8$"
+          ],
+          "answer": "$7x-8$",
+          "why": "$2(3x-4)=6x-8$, so $x+6x-8=7x-8$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The distributive property",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiply each number inside by the number outside\" from earlier is, precisely, called the distributive property. For any numbers a, b, and c, the following holds."
+        ],
+        "formulas": [
+          "a(b+c)=ab+ac",
+          "(a+b)c=ac+bc",
+          "a(b-c)=ab-ac"
+        ],
+        "after": [
+          "It's the same when the number is after the parentheses: $(x+5)\\times3=3x+15$. Even when there are three or more terms in the parentheses, multiply every term: $2(a-3b+1)=2a-6b+2$.",
+          "We checked it with positive numbers using the area diagram, but the distributive property holds for all numbers, including negative numbers and fractions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Signs when multiplying by a negative number",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiply including the signs\" from earlier means using the rule for multiplying positive and negative numbers (the product of two numbers with the same sign is positive; with different signs, negative) on each term. A − in front of parentheses is the same as multiplying by $-1$."
+        ],
+        "formulas": [
+          "-(a+b)=-a-b,\\qquad -(a-b)=-a+b",
+          "-c(x-d)=-cx+cd"
+        ],
+        "after": [
+          "Common mistake: turning $-3(x-6)$ into $-3x-18$ gets the sign of $(-3)\\times(-6)$ wrong. The product of two negative numbers is positive, so it's $-3x+18$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simplifying expressions with parentheses",
+        "fold": null,
+        "paragraphs": [
+          "Following the steps from earlier, remove the parentheses and then combine like terms. If there are two different letters, combine letter by letter."
+        ],
+        "formulas": [
+          "4(a+2b)+(3a-b)=4a+8b+3a-b=7a+7b"
+        ],
+        "after": [
+          "Common mistake: turning $5(x+3)$ into $5x+3$ is the error of multiplying only the first term by the number outside. Multiply every term to get $5x+15$.",
+          "Common mistake: in $4(x+2)-2(x-5)$, turning the second parentheses into $-2x-10$ is wrong. $(-2)\\times(-5)=+10$, so it's $4x+8-2x+10=2x+18$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dividing by a number, and fraction-form expressions",
+        "fold": null,
+        "paragraphs": [
+          "For division, if you think of it as multiplying by the reciprocal of the divisor, you can use the distributive property (the divisor is a number other than 0). $(12x-8)\\div4=(12x-8)\\times\\frac{1}{4}=3x-2$."
+        ],
+        "formulas": [
+          "(12x-8)\\div4=\\frac{12x}{4}-\\frac{8}{4}=3x-2",
+          "\\frac{2x-1}{3}\\times6=(2x-1)\\times2=4x-2"
+        ],
+        "after": [
+          "When you multiply a fraction-form expression by a number, first simplify with the denominator, then multiply the whole expression in the numerator. The numerator $2x-1$ is one group, so be careful not to write $2x\\times2-1$."
+        ]
+      },
+      {
+        "heading": "Why it also holds for subtraction and negative numbers",
+        "fold": "derivation",
+        "paragraphs": [
+          "Subtraction is the same as \"adding a negative number,\" so if you write it as $b-c=b+(-c)$, it follows from the distributive property for addition."
+        ],
+        "formulas": [
+          "a(b-c)=a\\{b+(-c)\\}=ab+a\\times(-c)=ab-ac",
+          "-(b-c)=(-1)\\times b+(-1)\\times(-c)=-b+c"
+        ],
+        "after": [
+          "With positive lengths you can check it with the area diagram, but when negative numbers are involved, you check it with expressions like this. Trying numbers, $-2\\times(5-8)=-2\\times(-3)=6$ and $-2\\times5+(-2)\\times(-8)=-10+16=6$, so they really are the same."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Simplify $2(4x-3)+5(x+1)$.",
+        "steps": [
+          "Remove each set of parentheses: $8x-6+5x+5$.",
+          "Gather like terms: $8x+5x-6+5$.",
+          "$13x-1$."
+        ],
+        "answer": "$13x-1$"
+      },
+      {
+        "prompt": "Simplify $3(a-2b)-4(2a-b)$.",
+        "steps": [
+          "Remove the first parentheses: $3a-6b$.",
+          "Multiply the second parentheses by $-4$: $(-4)\\times2a=-8a$ and $(-4)\\times(-b)=+4b$.",
+          "$3a-6b-8a+4b=(3-8)a+(-6+4)b=-5a-2b$."
+        ],
+        "answer": "$-5a-2b$"
+      },
+      {
+        "prompt": "Simplify $-2(3x-5)-(x+4)$.",
+        "steps": [
+          "$-2(3x-5)=-6x+10$.",
+          "$-(x+4)$ means multiplying by $-1$, so it's $-x-4$.",
+          "$-6x+10-x-4=(-6-1)x+(10-4)=-7x+6$."
+        ],
+        "answer": "$-7x+6$"
+      }
+    ],
+    "summary": [
+      "The distributive property $a(b+c)=ab+ac$ says you may multiply every term inside the parentheses by the number outside. You can check it with the area of a rectangle split in two.",
+      "If there's a negative number in front of the parentheses, multiply including the signs; the signs of all the terms inside change, as in $-(a-b)=-a+b$.",
+      "For an expression with parentheses, remove the parentheses and then combine like terms. When you divide by a number, as long as it isn't 0, divide each term too."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expression/polynomials": {
+    "hook": {
+      "title": "A calculation whose answer is always 2, whatever number you start with",
+      "lead": [
+        "Think of any number you like. Multiply it by 3, add 6, divide by 3, and then subtract the number you started with. What answer did you get? Whether you start with 7, with 100, or with $-5$, the answer is 2.",
+        "If you call the starting number x, this calculation can be written as $(3x+6)\\div3-x$. Dividing the polynomial by a number and then subtracting one polynomial from another gives $x+2-x=2$; the x disappears, so the answer is always 2. On this page, we'll check the rules for adding, subtracting, multiplying, and dividing monomials and polynomials like this."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Monomials, polynomials, and degree",
+        "paragraphs": [
+          "An expression made only by multiplying numbers and letters, like $3x$ or $-2ab$, is called a monomial. A single letter or number, like x or $-5$, is also a monomial. An expression written as a sum of monomials, like $4x-3y+1$, is called a polynomial, and each monomial in it is called a term.",
+          "The number of letters multiplied together in a monomial is called the degree of that monomial. $-2ab$ has the two letters a and b, so its degree is 2; $x^2y$ has the three letters x, x, and y, so its degree is 3. For a polynomial, the greatest of the degrees of its terms is called the degree of the expression; an expression of degree 1 is called a linear expression, and one of degree 2 a quadratic expression."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the degree of the monomial $5a^2b$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$5a^2b=5\\times a\\times a\\times b$, and the letters multiplied together are a, a, and b, three of them, so the degree is 3. The coefficient 5 isn't counted."
+        }
+      },
+      {
+        "heading": "To add or subtract, remove the parentheses and combine like terms",
+        "paragraphs": [
+          "To add polynomials, just remove the parentheses and combine like terms. $(2a+5b)+(4a-7b)=2a+5b+4a-7b=6a-2b$.",
+          "To subtract, the − in front of the parentheses of the expression being subtracted changes the sign of every term inside the parentheses. $(5x+2y)-(3x-4y)=5x+2y-3x+4y=2x+6y$, and $-4y$ becomes $+4y$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $(a+3b)-(2a-b)$?",
+          "choices": [
+            "$-a+2b$",
+            "$-a+4b$",
+            "$3a+4b$"
+          ],
+          "answer": "$-a+4b$",
+          "why": "Change all the signs of the expression being subtracted to get $a+3b-2a+b$, and combine to get $-a+4b$."
+        }
+      },
+      {
+        "heading": "Multiplying and dividing a polynomial by a number",
+        "paragraphs": [
+          "To multiply a polynomial by a number, use the distributive property and multiply every term by that number. $-5(a-2b)=-5a+10b$.",
+          "To divide by a number, divide every term by that number (we don't consider dividing by 0). The $(3x+6)\\div3$ from the puzzle at the start is $x+2$. For $(12x^2+8x)\\div(-4)$, divide each term by $-4$ to get $-3x^2-2x$; when you divide by a negative number, the sign of every term changes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $(15a-10)\\div5$?",
+          "choices": [
+            "$3a-2$",
+            "$3a-10$",
+            "$15a-2$"
+          ],
+          "answer": "$3a-2$",
+          "why": "$15a\\div5=3a$ and $(-10)\\div5=-2$; divide every term by 5 to get $3a-2$."
+        }
+      },
+      {
+        "heading": "Multiplying monomials: coefficients with coefficients, letters with letters",
+        "paragraphs": [
+          "To multiply monomials, multiply the coefficients together and the letters together. $3a\\times(-4b)=3\\times(-4)\\times a\\times b=-12ab$. Repeated factors of the same letter are written with an exponent: $2x\\times5x=10x^2$.",
+          "For powers, writing out what is multiplied how many times keeps you safe. $(-3a)^2=(-3a)\\times(-3a)=9a^2$; the coefficient $-3$ gets multiplied twice too. This is different from $-3a^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $(-2x)\\times3xy$?",
+          "choices": [
+            "$6x^2y$",
+            "$-6xy$",
+            "$-6x^2y$"
+          ],
+          "answer": "$-6x^2y$",
+          "why": "The coefficient is $(-2)\\times3=-6$ and the letters are $x\\times xy=x^2y$, so it's $-6x^2y$."
+        }
+      },
+      {
+        "heading": "Dividing monomials: write a fraction and simplify",
+        "paragraphs": [
+          "To divide one monomial by another, write it as a fraction and cancel numbers with numbers and the same letters with each other. $12ab\\div4a=\\frac{12ab}{4a}=3b$. The expression you divide by is assumed not to be 0 (here, a is not 0).",
+          "When the coefficient of the expression you divide by is a fraction, multiply by the reciprocal. $\\frac{2}{3}x^2\\div\\frac{1}{6}x=\\frac{2}{3}x^2\\times\\frac{6}{x}=4x$ (x is not 0). $\\frac{1}{6}x$ means $\\frac{x}{6}$, so its reciprocal is $\\frac{6}{x}$, not $6x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you simplify $-18x^2y\\div6xy$? (Assume x and y are not 0.)",
+          "choices": [
+            "$-3xy$",
+            "$-3x$",
+            "$3x$"
+          ],
+          "answer": "$-3x$",
+          "why": "It's $-\\frac{18x^2y}{6xy}$; canceling $18\\div6=3$ and $x^2y\\div xy=x$ gives $-3x$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Monomials, polynomials, and degree",
+        "fold": null,
+        "paragraphs": [
+          "The way we sorted expressions earlier is, precisely, as follows. An expression made only by multiplying numbers and letters is called a monomial, and an expression written as a sum of monomials is called a polynomial. The number of letters multiplied together in a monomial is called the degree of that monomial, and the greatest of the degrees of the terms of a polynomial is called the degree of the polynomial."
+        ],
+        "formulas": [
+          "\\underbrace{3x^2}_{\\text{degree}\\,2}-\\underbrace{5x}_{\\text{degree}\\,1}+\\underbrace{4}_{\\text{constant term}}\\qquad(\\text{quadratic expression})"
+        ],
+        "after": [
+          "In $a^2b+ab-7$, the degrees of the terms are 3 and 2, plus a constant term with no letters, so it is a cubic expression.",
+          "Common mistake: the degree is not the number of different letters but the number of letters multiplied together. $x^3$ has only one kind of letter, x, but its degree is 3."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Adding and subtracting polynomials",
+        "fold": null,
+        "paragraphs": [
+          "As we saw, to add, just remove the parentheses; to subtract, change the sign of each term of the expression being subtracted; then combine like terms."
+        ],
+        "formulas": [
+          "A-(B+C)=A-B-C,\\qquad A-(B-C)=A-B+C"
+        ],
+        "after": [
+          "Common mistake: turning $(2a+b)-(5a-4b)$ into $-3a-3b$ is the error of forgetting to change the sign of $-4b$. $-(-4b)=+4b$, so it's $2a+b-5a+4b=-3a+5b$.",
+          "When you line the expressions up vertically to calculate, also change the sign of every term of the expression being subtracted first, then add like terms together."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multiplying and dividing a polynomial by a number",
+        "fold": null,
+        "paragraphs": [
+          "As we saw, by the distributive property, when you multiply a polynomial by a number you multiply every term, and when you divide by a number you divide every term."
+        ],
+        "formulas": [
+          "c(A+B)=cA+cB",
+          "(A+B)\\div c=\\frac{A}{c}+\\frac{B}{c}\\qquad(c\\neq0)"
+        ],
+        "after": [
+          "Common mistake: turning $(10y-15y^2)\\div(-5)$ into $-2y-3y^2$ is wrong. $(-15y^2)\\div(-5)=+3y^2$, so it's $-2y+3y^2$ (or $3y^2-2y$, written from highest degree to lowest).",
+          "To add or subtract polynomials that have been multiplied by numbers, remove the parentheses and then combine like terms. $4(x+2y)-3(2x-y)=4x+8y-6x+3y=-2x+11y$.",
+          "If you change the puzzle at the start to add 9 instead of 6, then $(3x+9)\\div3-x=x+3-x=3$, and the answer is always 3."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multiplying and dividing monomials",
+        "fold": null,
+        "paragraphs": [
+          "\"Coefficients with coefficients, letters with letters\" and \"write a fraction and simplify\" from earlier can be summed up as follows. In division, the expression you divide by is assumed not to be 0."
+        ],
+        "formulas": [
+          "ax\\times by=ab\\,xy",
+          "ax\\div by=\\frac{ax}{by}\\qquad(b\\neq0,\\ y\\neq0)",
+          "(ax)^2=a^2x^2"
+        ],
+        "after": [
+          "For an expression that mixes multiplication and division, turn each expression you divide by into its reciprocal so that the expression has only multiplication, put everything into one fraction, and then simplify. $6x^2\\div2x\\times3y=\\frac{6x^2\\times3y}{2x}=9xy$.",
+          "Even after simplifying, a letter from the expression you divide by may remain in the denominator. $8a\\div4ab=\\frac{8a}{4ab}=\\frac{2}{b}$ (a and b are not 0).",
+          "Common mistake: turning $6x^2\\div2x\\times3y$ into $6x^2\\div(2x\\times3y)=\\frac{x}{y}$ is wrong. Multiplication and division are done in order from left to right, so $3y$ goes in the numerator.",
+          "Common mistake: $(-3a)^2$ and $-3a^2$ are different expressions. If $a=1$, then $(-3a)^2=9$ and $-3a^2=-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Adding and subtracting polynomials in fraction form",
+        "fold": null,
+        "paragraphs": [
+          "An expression like $\\frac{x+y}{2}-\\frac{x-y}{3}$ is combined into one fraction by finding a common denominator. The numerators are polynomials, so keep them in parentheses while you calculate."
+        ],
+        "formulas": [
+          "\\frac{x+y}{2}-\\frac{x-y}{3}=\\frac{3(x+y)-2(x-y)}{6}=\\frac{3x+3y-2x+2y}{6}=\\frac{x+5y}{6}"
+        ],
+        "after": [
+          "Multiply the numerator $x-y$ of the fraction being subtracted by $-2$ while keeping its parentheses, to get $-2x+2y$. If you forget the parentheses and write $-2x-y$, you'll get the y term wrong."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Simplify $(7a-2b+3)-(4a-6b+5)$.",
+        "steps": [
+          "Change all the signs of the expression being subtracted and remove the parentheses: $7a-2b+3-4a+6b-5$.",
+          "Gather like terms: $7a-4a-2b+6b+3-5$.",
+          "$3a+4b-2$."
+        ],
+        "answer": "$3a+4b-2$"
+      },
+      {
+        "prompt": "Simplify $4xy\\times(-3x)\\div6y$ (assume y is not 0).",
+        "steps": [
+          "Turn the expression you divide by into its reciprocal and put everything into one fraction: $4xy\\times(-3x)\\times\\frac{1}{6y}=-\\frac{4xy\\times3x}{6y}$.",
+          "Cancel numbers with numbers, $\\frac{4\\times3}{6}=2$, and letters with letters, $\\frac{xy\\times x}{y}=x^2$.",
+          "$-2x^2$."
+        ],
+        "answer": "$-2x^2$"
+      },
+      {
+        "prompt": "Simplify $\\frac{3a-b}{2}-\\frac{a-2b}{3}$.",
+        "steps": [
+          "Rewrite the denominators 2 and 3 with the common denominator 6, and put parentheses around the numerators: $\\frac{3(3a-b)-2(a-2b)}{6}$.",
+          "Remove the parentheses in the numerator: $9a-3b-2a+4b$.",
+          "Combine the like terms in the numerator to get $\\frac{7a+b}{6}$."
+        ],
+        "answer": "$\\frac{7a+b}{6}$"
+      }
+    ],
+    "summary": [
+      "An expression made only by multiplying numbers and letters is a monomial, and a sum of monomials is a polynomial. The degree of a monomial is the number of letters multiplied together, and the degree of a polynomial is the greatest degree among its terms.",
+      "To add or subtract polynomials, remove the parentheses and combine like terms; when subtracting, change the sign of every term of the expression being subtracted. When multiplying or dividing by a number, do it to every term.",
+      "To multiply monomials, multiply coefficients with coefficients and letters with letters; to divide, write it as a fraction and simplify. The expression you divide by is assumed not to be 0, and multiplication and division are done from left to right."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expression/rearrange": {
+    "hook": {
+      "title": "What is 86 degrees Fahrenheit in Celsius?",
+      "lead": [
+        "Weather forecasts in the United States give temperatures in degrees Fahrenheit (°F). The formula that converts C degrees Celsius to F degrees Fahrenheit is $F=1.8C+32$. For 25 degrees Celsius, $1.8\\times25+32=77$, so it's 77 degrees Fahrenheit.",
+        "Now the other way around: what is 86 degrees Fahrenheit in Celsius? You could solve an equation every time, but if you rewrite the formula in the form $C=\\frac{F-32}{1.8}$ ahead of time, you just substitute and find $\\frac{86-32}{1.8}=30$ degrees. On this page, we'll learn how to transform an equation to solve it for a particular letter."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "What it means to solve for a letter",
+        "paragraphs": [
+          "Rewriting $F=1.8C+32$ in the form $C=\\frac{F-32}{1.8}$ is called solving the equation for C. You leave only the letter you want on the left side, and make the right side an expression that doesn't contain that letter.",
+          "You use the same properties of equality as for linear equations. If you add the same number or expression to both sides, subtract it from both sides, multiply both sides by it, or divide both sides by the same nonzero number or expression, the equation still holds. The difference is that the answer is not a number but an expression using the other letters."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If d is distance, v is speed, and t is time, then $d=vt$. Which shows this equation solved for t? (v is not 0.)",
+          "choices": [
+            "$t=dv$",
+            "$t=\\frac{d}{v}$",
+            "$t=\\frac{v}{d}$"
+          ],
+          "answer": "$t=\\frac{d}{v}$",
+          "why": "Divide both sides of $vt=d$ by v, the coefficient of t, to get $t=\\frac{d}{v}$. It's the same as \"time = distance ÷ speed.\""
+        }
+      },
+      {
+        "heading": "Move terms across, then divide by the coefficient",
+        "paragraphs": [
+          "To solve $4x+y=9$ for y, move $4x$ to the right side to get $y=9-4x$. A term that moves to the other side changes its sign.",
+          "To solve $5a-2b=20$ for a, move $-2b$ to the right side to get $5a=20+2b$, then divide both sides by 5, the coefficient of a, to get $a=\\frac{20+2b}{5}$. There are two steps: (1) leave only the term with the letter you want on the left side, (2) divide both sides by the coefficient of that letter."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which shows $3m+n=12$ solved for m?",
+          "choices": [
+            "$m=\\frac{12+n}{3}$",
+            "$m=12-\\frac{n}{3}$",
+            "$m=\\frac{12-n}{3}$"
+          ],
+          "answer": "$m=\\frac{12-n}{3}$",
+          "why": "Move n to the right side to get $3m=12-n$, then divide both sides by 3 to get $m=\\frac{12-n}{3}$."
+        }
+      },
+      {
+        "heading": "When you divide, divide the whole right side",
+        "paragraphs": [
+          "Solving $5x+4y=20$ for y gives $4y=20-5x$. When you divide both sides by 4, the whole right side $20-5x$ is divided by 4, so $y=\\frac{20-5x}{4}$.",
+          "Dividing only some of the terms, as in $y=20-\\frac{5x}{4}$, is wrong. Either make the whole numerator one fraction, or divide every term to get $y=5-\\frac{5}{4}x$. Both are the same expression."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which shows $2x+6y=18$ solved for y?",
+          "choices": [
+            "$y=3-\\frac{1}{3}x$",
+            "$y=18-\\frac{1}{3}x$",
+            "$y=3-2x$"
+          ],
+          "answer": "$y=3-\\frac{1}{3}x$",
+          "why": "Divide the whole right side of $6y=18-2x$ by 6 to get $y=\\frac{18-2x}{6}=3-\\frac{1}{3}x$."
+        }
+      },
+      {
+        "heading": "When the coefficient of the letter you want is negative",
+        "paragraphs": [
+          "Solving $x-5y=10$ for y gives $-5y=10-x$. Dividing both sides by $-5$ gives $y=\\frac{10-x}{-5}=\\frac{x-10}{5}$. When you divide by a negative number, the sign of every term on the right side changes.",
+          "You get the same result if you first move $-5y$ to the right side and 10 to the left side to get $x-10=5y$, then swap the sides to get $5y=x-10$. Making the coefficient positive before you divide cuts down on sign mistakes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which shows $3x-y=7$ solved for y?",
+          "choices": [
+            "$y=7-3x$",
+            "$y=3x+7$",
+            "$y=3x-7$"
+          ],
+          "answer": "$y=3x-7$",
+          "why": "Multiply both sides of $-y=7-3x$ by $-1$ (or divide by $-1$) to get $y=-7+3x=3x-7$."
+        }
+      },
+      {
+        "heading": "Formulas with fractions or parentheses",
+        "paragraphs": [
+          "Let's solve the formula for the volume of a cone, $V=\\frac{1}{3}Sh$ (S is the area of the base, h is the height), for h. Multiply both sides by 3 to clear the denominator: $3V=Sh$. Divide both sides by S to get $h=\\frac{3V}{S}$ (S is not 0).",
+          "When there are parentheses, either remove them before moving terms across, or first divide both sides by the number outside the parentheses. To solve $m=3(k-4)$ for k, divide both sides by 3 to get $\\frac{m}{3}=k-4$, then move 4 across to get $k=\\frac{m}{3}+4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which shows the circumference formula $\\ell=2\\pi r$ solved for r?",
+          "choices": [
+            "$r=2\\pi\\ell$",
+            "$r=\\frac{\\ell}{2\\pi}$",
+            "$r=\\frac{2\\pi}{\\ell}$"
+          ],
+          "answer": "$r=\\frac{\\ell}{2\\pi}$",
+          "why": "Swap the sides to get $2\\pi r=\\ell$, then divide both sides by $2\\pi$, the coefficient of r, to get $r=\\frac{\\ell}{2\\pi}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Transforming equations and \"solving for a letter\"",
+        "fold": null,
+        "paragraphs": [
+          "\"Leave only the letter you want on the left side\" from earlier means, precisely, transforming an equation into the form \"that letter = an expression without that letter,\" and this is called solving the equation for that letter. To transform it, you use the following properties of equality."
+        ],
+        "formulas": [
+          "A=B\\ \\Longrightarrow\\ A+C=B+C,\\qquad A-C=B-C",
+          "A=B\\ \\Longrightarrow\\ AC=BC,\\qquad \\frac{A}{C}=\\frac{B}{C}\\quad(C\\neq0)"
+        ],
+        "after": [
+          "These work the same way even when C is an expression containing letters, as long as it isn't 0. If the expression you'd divide by is 0, you can't make that transformation. For example, $x=\\frac{b}{a}$, which is $ax=b$ solved for x, holds only when $a\\neq0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Moving terms across and dividing by the coefficient",
+        "fold": null,
+        "paragraphs": [
+          "The two steps from earlier (leave only the term with the letter you want on the left side, then divide by the coefficient) can be summed up in the following form."
+        ],
+        "formulas": [
+          "ax+c=b\\ \\Longrightarrow\\ ax=b-c\\ \\Longrightarrow\\ x=\\frac{b-c}{a}\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "It's the same when the coefficient is a letter. To solve $p=qr-s$ for r, swap the sides to get $qr-s=p$, move a term across to get $qr=p+s$, and divide both sides by q to get $r=\\frac{p+s}{q}$ (q is not 0).",
+          "Which letter you solve for changes the expression you get. If you solve $4x+y=9$ from earlier for x instead of y, $4x=9-y$ gives $x=\\frac{9-y}{4}$.",
+          "Common mistake: when solving $6x+5y=15$ for y, writing $5y=15+6x$ is the error of forgetting to change the sign when moving a term across. The correct step is $5y=15-6x$, so $y=\\frac{15-6x}{5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there are fractions, parentheses, or negative coefficients",
+        "fold": null,
+        "paragraphs": [
+          "As we saw, for an equation with fractions, multiply both sides by the denominator to clear it; for parentheses, either remove them or divide both sides by the number outside the parentheses. If the coefficient of the letter you want is negative, either divide both sides by that negative number or move terms so the coefficient is positive."
+        ],
+        "formulas": [
+          "V=\\frac{1}{3}Sh\\ \\Longrightarrow\\ 3V=Sh\\ \\Longrightarrow\\ h=\\frac{3V}{S}\\qquad(S\\neq0)",
+          "\\frac{A}{-k}=\\frac{-A}{k}\\qquad(k\\neq0)"
+        ],
+        "after": [
+          "When the letter you want is in a denominator, first multiply both sides by that letter to clear the denominator. To solve $v=\\frac{d}{t}$ for t, multiply both sides by t to get $vt=d$, then divide both sides by v to get $t=\\frac{d}{v}$ (t and v are not 0). Just swapping the letters around by how they look, to get $t=\\frac{v}{d}$, is wrong.",
+          "Common mistake: for $x-5y=10$, dividing both sides of $-5y=10-x$ by $-5$ and writing $y=\\frac{10-x}{5}$ is the error of dropping the sign of the divisor. The correct answer is $y=\\frac{x-10}{5}$.",
+          "Common mistake: when solving $m=3(k-4)$ by removing the parentheses first, writing $m=3k-4$ is the error of forgetting to multiply the 4 by 3. The correct step is $m=3k-12$, so $3k=m+12$ and $k=\\frac{m+12}{3}$ (the same expression as $k=\\frac{m}{3}+4$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Checking the transformed equation",
+        "fold": null,
+        "paragraphs": [
+          "You can check whether a transformed equation is right by substituting numbers. Put a number in for each letter other than the one you solved for, find the value of the letter you solved for, and substitute that set of values into the original equation; if it holds, the transformation is correct."
+        ],
+        "formulas": [
+          "y=\\frac{20-5x}{4}:\\quad \\text{if}\\ x=4\\text{, then}\\ y=0,\\qquad 5\\times4+4\\times0=20"
+        ],
+        "after": [
+          "Even if it holds for one set of numbers, that might be a coincidence, so trying about two sets is reassuring (if $x=0$, then $y=5$, and $5\\times0+4\\times5=20$). The wrong expression $y=20-\\frac{5x}{4}$ gives $y=15$ at $x=4$, and $20+60=80$ doesn't hold, so you can catch it."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve $6x-2y=8$ for y.",
+        "steps": [
+          "Move $6x$ to the right side: $-2y=8-6x$.",
+          "Divide both sides by $-2$. The sign of every term on the right side changes: $y=\\frac{8-6x}{-2}=-4+3x$.",
+          "Rearrange to get $y=3x-4$."
+        ],
+        "answer": "$y=3x-4$ (check: if $x=2$, then $y=2$, and $6\\times2-2\\times2=8$)"
+      },
+      {
+        "prompt": "Solve the formula for the area of a trapezoid, $S=\\frac{1}{2}(a+b)h$, for a (h is not 0).",
+        "steps": [
+          "Multiply both sides by 2 to clear the denominator: $2S=(a+b)h$.",
+          "Divide both sides by h: $\\frac{2S}{h}=a+b$.",
+          "Move b across and swap the sides: $a=\\frac{2S}{h}-b$."
+        ],
+        "answer": "$a=\\frac{2S}{h}-b$ (check: a trapezoid with bases 3 and 5 and height 4 has $S=16$, and $\\frac{2\\times16}{4}-5=3$)"
+      },
+      {
+        "prompt": "Solve $F=1.8C+32$ for C, and find what 50 degrees Fahrenheit is in Celsius.",
+        "steps": [
+          "Move 32 to the left side: $F-32=1.8C$.",
+          "Swap the sides and divide both sides by 1.8: $C=\\frac{F-32}{1.8}$.",
+          "Substitute 50 for F: $C=\\frac{50-32}{1.8}=\\frac{18}{1.8}=10$."
+        ],
+        "answer": "$C=\\frac{F-32}{1.8}$; 50 degrees Fahrenheit is 10 degrees Celsius"
+      }
+    ],
+    "summary": [
+      "Transforming an equation into the form \"the letter you want = an expression without that letter\" is called solving for that letter. You use the properties of equality and moving terms across.",
+      "Leave only the term with the letter you want on the left side, and divide both sides by its coefficient. When you divide, divide the whole right side; the number or letter you divide by is assumed not to be 0. When you divide by a negative number, the sign of every term changes.",
+      "Clear fractions by multiplying both sides by the denominator, and either remove parentheses or divide by the number outside them. You can check a transformed equation by substituting numbers into the original equation."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

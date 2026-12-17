@@ -1,0 +1,437 @@
+{
+  "linear-map/matrix-rep": {
+    "hook": {
+      "title": "同一个变换，表示它的矩阵却会变？",
+      "lead": [
+        "把平面关于直线 $y=x$ 作对称（翻折）的变换，在普通坐标下可以用矩阵 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 表示。可是如果把标尺换成沿着镜子的方向 $(1,\\,1)$ 和垂直于镜子的方向 $(1,\\,-1)$，同一个变换就变成 $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ 这样只把一个方向反过来的矩阵。",
+        "用数表表示线性映射，得到的矩阵叫作表示矩阵，用哪个基，它的形状就会不同。这一页整理表示矩阵的作法（把基向量的像作为列排起来），以及换基时它的变化方式 $P^{-1}AP$。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "线性映射由基向量的像决定",
+        "paragraphs": [
+          "从 $\\mathbb R^n$ 到 $\\mathbb R^m$ 的映射 $f$ 满足 $f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v)$ 和 $f(c\\mathbf u)=cf(\\mathbf u)$（$c$ 为实数）时，称 $f$ 为线性映射。在平面上，$(x,\\,y)=x\\mathbf e_1+y\\mathbf e_2$（$\\mathbf e_1=(1,\\,0),\\ \\mathbf e_2=(0,\\,1)$），所以 $f(x,\\,y)=xf(\\mathbf e_1)+yf(\\mathbf e_2)$。",
+          "也就是说，只要知道 $\\mathbf e_1$ 和 $\\mathbf e_2$ 被映到哪里，所有点的像就都确定了。关于 $y=x$ 的对称变换中，$f(\\mathbf e_1)=(0,\\,1)$，$f(\\mathbf e_2)=(1,\\,0)$，所以 $f(x,\\,y)=x(0,\\,1)+y(1,\\,0)=(y,\\,x)$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "线性映射 $f$ 满足 $f(\\mathbf e_1)=(2,\\,1)$，$f(\\mathbf e_2)=(-1,\\,3)$ 时，$f(2,\\,1)$ 的第 2 个分量是多少？",
+          "choices": null,
+          "answer": "5",
+          "why": "$f(2,\\,1)=2f(\\mathbf e_1)+1f(\\mathbf e_2)=(4,\\,2)+(-1,\\,3)=(3,\\,5)$，所以第 2 个分量是 5。"
+        }
+      },
+      {
+        "heading": "把像作为列排起来，就是表示矩阵",
+        "paragraphs": [
+          "设 $f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$ 作为列排成的矩阵为 $A$，则 $f(\\mathbf x)=A\\mathbf x$。这个 $A$ 叫作 $f$ 关于标准基的表示矩阵。",
+          "如果映射由式子给出，例如 $f(x,\\,y)=(x+2y,\\ 3x-y)$，第 1 列是 $f(1,\\,0)=(1,\\,3)$，第 2 列是 $f(0,\\,1)=(2,\\,-1)$，所以 $A=\\begin{pmatrix}1&2\\\\3&-1\\end{pmatrix}$。结果是，各分量式子的系数原样排成一行。式子中不出现的变量，系数写作 0。",
+          "3 个变量也一样。若 $f(x,\\,y,\\,z)=(x+z,\\ 2x-y,\\ 3y+z)$，逐行排出 $x,\\,y,\\,z$ 的系数，得 $\\begin{pmatrix}1&0&1\\\\2&-1&0\\\\0&3&1\\end{pmatrix}$。$-y$ 的系数是 $-1$，要连同符号一起抄下来。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$f(x,\\,y)=(4x-y,\\ 2y)$ 关于标准基的表示矩阵是哪一个？",
+          "choices": [
+            "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&0\\\\-1&2\\end{pmatrix}$",
+            "$\\begin{pmatrix}4&-1\\\\2&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}4&-1\\\\0&2\\end{pmatrix}$",
+          "why": "第 1 列是 $f(1,\\,0)=(4,\\,0)$，第 2 列是 $f(0,\\,1)=(-1,\\,2)$。第 2 个式子 $2y$ 中没有 $x$，所以第 2 行是 $(0,\\,2)$。第 2 个选项是把行和列弄反了的转置。"
+        }
+      },
+      {
+        "heading": "换了基，表示矩阵也会变",
+        "paragraphs": [
+          "使用基 $\\mathbf b_1,\\,\\mathbf b_2$ 时，把 $f(\\mathbf b_j)$ 用这个基表示的坐标排在第 $j$ 列。这就是 $f$ 关于基 $\\mathbf b_1,\\,\\mathbf b_2$ 的表示矩阵。",
+          "对称变换使用 $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(1,\\,-1)$ 时，$f(\\mathbf b_1)=(1,\\,1)=1\\mathbf b_1+0\\mathbf b_2$，$f(\\mathbf b_2)=(-1,\\,1)=0\\mathbf b_1-1\\mathbf b_2$。所以表示矩阵是 $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$。请在这张图中选择映射和基，看看同一个映射的矩阵怎样随基变化。"
+        ],
+        "demo": {
+          "id": "linear-map/matrix-rep:basis-view"
+        },
+        "quick": {
+          "q": "$f(x,\\,y)=(3x,\\ y)$ 关于基 $\\mathbf b_1=(0,\\,1),\\ \\mathbf b_2=(1,\\,0)$（按此顺序）的表示矩阵是哪一个？",
+          "choices": [
+            "$\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}$",
+            "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+            "$\\begin{pmatrix}0&1\\\\3&0\\end{pmatrix}$"
+          ],
+          "answer": "$\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$",
+          "why": "$f(\\mathbf b_1)=(0,\\,1)=1\\mathbf b_1+0\\mathbf b_2$，$f(\\mathbf b_2)=(3,\\,0)=0\\mathbf b_1+3\\mathbf b_2$，所以各列是 $(1,\\,0)$ 和 $(0,\\,3)$。交换基的顺序，对角线上的数的顺序也随之交换。"
+        }
+      },
+      {
+        "heading": "换基就是 P⁻¹AP",
+        "paragraphs": [
+          "把新基作为列排成的 $P=(\\mathbf b_1\\ \\mathbf b_2)$，是把新坐标换成普通坐标的矩阵（$\\mathbf x=c_1\\mathbf b_1+c_2\\mathbf b_2=P\\begin{pmatrix}c_1\\\\c_2\\end{pmatrix}$）。所以对用新坐标表示的点，先乘 $P$ 换成普通坐标，再用 $A$ 变换，最后用 $P^{-1}$ 换回新坐标，新基下的表示矩阵就是 $P^{-1}AP$。",
+          "用对称变换验证：$P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$，$P^{-1}=\\frac{1}{2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$，$AP=\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix}$，$P^{-1}AP=\\frac{1}{2}\\begin{pmatrix}2&0\\\\0&-2\\end{pmatrix}=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$。这与前面由基向量的像作出的矩阵一致。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "标准基下的表示矩阵为 $A$，新基作为列排成的矩阵为 $P$ 时，新基下的表示矩阵是哪一个？",
+          "choices": [
+            "$PAP^{-1}$",
+            "$AP$",
+            "$P^{-1}AP$"
+          ],
+          "answer": "$P^{-1}AP$",
+          "why": "从右往左依次是：用 $P$ 换成普通坐标，用 $A$ 变换，用 $P^{-1}$ 换回新坐标，所以是 $P^{-1}AP$。$PAP^{-1}$ 的顺序相反，是另一个矩阵。"
+        }
+      },
+      {
+        "heading": "维数不同、向量不是数组时也一样",
+        "paragraphs": [
+          "从 $\\mathbb R^3$ 到 $\\mathbb R^2$ 的线性映射，要把 3 个基向量的像（各有 2 个分量）作为列排起来，所以表示矩阵是 $2\\times3$ 矩阵。例如 $f(x,\\,y,\\,z)=(x+y,\\ y-z)$ 的表示矩阵是 $\\begin{pmatrix}1&1&0\\\\0&1&-1\\end{pmatrix}$。",
+          "确定了基，不是箭头的东西也能当作数组来处理。次数不超过 2 的多项式 $a+bx+cx^2$，可以像它关于基 $1,\\,x,\\,x^2$ 的坐标 $(a,\\,b,\\,c)$ 一样计算，求导这样的线性映射也能用矩阵表示（例题 3）。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "从 $\\mathbb R^3$ 到 $\\mathbb R^2$ 的线性映射的表示矩阵是什么型的？",
+          "choices": [
+            "$2\\times3$",
+            "$3\\times2$"
+          ],
+          "answer": "$2\\times3$",
+          "why": "列数是原空间的维数 3（基向量的个数），行数是目标空间的维数 2。也可以记成：$A\\mathbf x$ 把 3 个分量的向量变成 2 个分量的型。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "线性映射与表示矩阵",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“由基向量的像决定”“把像作为列排起来”，准确地说是下面的事实。若 $f:\\mathbb R^n\\to\\mathbb R^m$ 是线性映射，则存在唯一的 $m\\times n$ 矩阵 $A$，使得对所有 $\\mathbf x$ 都有 $f(\\mathbf x)=A\\mathbf x$。"
+        ],
+        "formulas": [
+          "f(\\mathbf u+\\mathbf v)=f(\\mathbf u)+f(\\mathbf v),\\qquad f(c\\mathbf u)=cf(\\mathbf u)",
+          "A=\\begin{pmatrix}f(\\mathbf e_1)&f(\\mathbf e_2)&\\cdots&f(\\mathbf e_n)\\end{pmatrix},\\qquad f(\\mathbf x)=A\\mathbf x"
+        ],
+        "after": [
+          "反过来，对任何矩阵 $A$，$\\mathbf x\\mapsto A\\mathbf x$ 都是线性映射。线性映射一定满足 $f(\\mathbf 0)=\\mathbf 0$（因为 $f(\\mathbf 0)=f(0\\mathbf 0)=0f(\\mathbf 0)$）。",
+          "易错点：像 $f(x,\\,y)=(x+1,\\ y)$ 这样含有平移的映射，$f(\\mathbf 0)=(1,\\,0)\\neq\\mathbf 0$，所以不是线性映射，也没有表示矩阵（$A\\mathbf x$ 的形式）。",
+          "易错点：作为列排起来的是像 $f(\\mathbf e_j)$。看式子的系数来作矩阵时，第 1 个式子的系数排在第 1 行。如果把 $f(x,\\,y)=(x+2y,\\ 3x-y)$ 写成 $\\begin{pmatrix}1&3\\\\2&-1\\end{pmatrix}$，就成了转置矩阵（另一个映射）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "关于一般的基的表示矩阵",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把基向量的像的坐标作为列排起来”，一般地如下定义。设 $V$ 的基为 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$，$W$ 的基为 $\\mathbf w_1,\\,\\dots,\\,\\mathbf w_m$，$f:V\\to W$ 为线性映射。"
+        ],
+        "formulas": [
+          "f(\\mathbf v_j)=a_{1j}\\mathbf w_1+a_{2j}\\mathbf w_2+\\cdots+a_{mj}\\mathbf w_m\\quad(j=1,\\dots,n)",
+          "A=(a_{ij}),\\qquad[f(\\mathbf x)]_W=A\\,[\\mathbf x]_V"
+        ],
+        "after": [
+          "$[\\mathbf x]_V$ 是 $\\mathbf x$ 关于基 $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_n$ 的坐标（竖着排）。$A$ 的第 $j$ 列是 $f(\\mathbf v_j)$ 关于 $W$ 的基的坐标。",
+          "推导：若 $\\mathbf x=\\sum_j x_j\\mathbf v_j$，由线性得 $f(\\mathbf x)=\\sum_j x_jf(\\mathbf v_j)=\\sum_j x_j\\sum_i a_{ij}\\mathbf w_i=\\sum_i\\bigl(\\sum_j a_{ij}x_j\\bigr)\\mathbf w_i$。$\\mathbf w_i$ 的系数 $\\sum_j a_{ij}x_j$ 正好是 $A[\\mathbf x]_V$ 的第 $i$ 个分量。",
+          "易错点：表示矩阵不仅取决于映射，还要确定了基（及其顺序）才能确定。说“$f$ 的表示矩阵”时，总要说明是关于哪个基的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "基的变换",
+        "fold": null,
+        "paragraphs": [
+          "前面的 $P^{-1}AP$，准确地说是下面的公式。设 $\\mathbb R^n$ 上的线性映射 $f$ 在标准基下的表示矩阵为 $A$，新基 $\\mathbf b_1,\\,\\dots,\\,\\mathbf b_n$ 作为列排成的矩阵为 $P$（因为是基，$P$ 可逆）。"
+        ],
+        "formulas": [
+          "B=P^{-1}AP\\qquad(\\text{新基下的表示矩阵})",
+          "B=Q^{-1}AP\\qquad(f:\\mathbb R^n\\to\\mathbb R^m,\\ \\text{目标空间的基排成的矩阵为}\\ Q)"
+        ],
+        "after": [
+          "推导：新坐标为 $\\mathbf c$ 的点，普通坐标是 $P\\mathbf c$。用 $A$ 变换得 $AP\\mathbf c$，再换成新坐标得 $P^{-1}AP\\mathbf c$。这对任何 $\\mathbf c$ 都成立，所以联系新坐标与新坐标的矩阵是 $P^{-1}AP$。",
+          "存在可逆矩阵 $P$ 使 $B=P^{-1}AP$ 时，称 $A$ 与 $B$ 相似。相似的矩阵，是同一个线性映射在不同基下的表示。",
+          "易错点：$P$ 的列是“用旧坐标写出的新基”。弄混 $P$ 与 $P^{-1}$、$P^{-1}AP$ 与 $PAP^{-1}$，就会得到另一个矩阵。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "换基也不变的量",
+        "fold": null,
+        "paragraphs": [
+          "前面对称变换的两个矩阵 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 和 $\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$，元素不同，但行列式都是 $-1$，对角元之和（迹 $\\operatorname{tr}$）都是 0。这不是偶然。"
+        ],
+        "formulas": [
+          "\\det(P^{-1}AP)=\\det A,\\qquad\\operatorname{tr}(P^{-1}AP)=\\operatorname{tr}A,\\qquad\\operatorname{rank}(P^{-1}AP)=\\operatorname{rank}A"
+        ],
+        "after": [
+          "行列式由 $\\det(P^{-1})\\det A\\det P=\\det A$ 可知，迹由 $\\operatorname{tr}(XY)=\\operatorname{tr}(YX)$ 可知。行列式是面积的倍率（和方向），秩是像的维数，两者都是与基无关的、映射本身的性质。",
+          "所以行列式或迹不同的两个矩阵，不可能表示同一个线性映射。特征值也是与基无关的量，在“特征值与特征向量”一课中讲。",
+          "易错点：反过来不成立。单位矩阵 $I$ 和剪切 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 的行列式和迹都相同（1 和 2），但对任何 $P$ 都有 $P^{-1}IP=I$，所以单位矩阵不可能表示剪切。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "复合与逆映射",
+        "fold": "advanced",
+        "paragraphs": [
+          "若 $f$ 的表示矩阵为 $A$，$g$ 的表示矩阵为 $B$（基事先统一确定），则先做 $f$ 再做 $g$ 的复合 $g\\circ f$ 的表示矩阵是乘积 $BA$。若 $f$ 有逆映射，其表示矩阵是 $A^{-1}$。"
+        ],
+        "formulas": [
+          "[g\\circ f]=BA,\\qquad[f^{-1}]=A^{-1}"
+        ],
+        "after": [
+          "因为 $g(f(\\mathbf x))=B(A\\mathbf x)=(BA)\\mathbf x$。乘积的顺序是“后做的映射在左边”，一般 $BA\\neq AB$。例如连续做两次对称变换 $\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，乘积是单位矩阵，回到原样。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求线性映射 $f(x,\\,y,\\,z)=(x-z,\\ 2y+z)$ 关于标准基的表示矩阵，并用它计算 $f(1,\\,1,\\,1)$。",
+        "steps": [
+          "$f(\\mathbf e_1)=f(1,\\,0,\\,0)=(1,\\,0)$，$f(\\mathbf e_2)=(0,\\,2)$，$f(\\mathbf e_3)=(-1,\\,1)$。",
+          "把它们作为列排起来，得 $A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$（$2\\times3$ 矩阵）。第 1 个式子 $x-z$ 中没有 $y$，所以第 1 行的第 2 个元素是 0。",
+          "$A\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}=\\begin{pmatrix}1+0-1\\\\0+2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\3\\end{pmatrix}$。",
+          "直接代入式子也得 $f(1,\\,1,\\,1)=(1-1,\\ 2+1)=(0,\\,3)$，一致。"
+        ],
+        "answer": "$A=\\begin{pmatrix}1&0&-1\\\\0&2&1\\end{pmatrix}$，$f(1,\\,1,\\,1)=(0,\\,3)$"
+      },
+      {
+        "prompt": "对于标准基下的表示矩阵为 $A=\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$ 的线性映射 $f$，求它关于基 $\\mathbf b_1=(1,\\,1),\\ \\mathbf b_2=(0,\\,1)$ 的表示矩阵 $B$。",
+        "steps": [
+          "计算像：$f(\\mathbf b_1)=A\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}3\\\\3\\end{pmatrix}=3\\mathbf b_1+0\\mathbf b_2$，$f(\\mathbf b_2)=A\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}2\\\\3\\end{pmatrix}=2\\mathbf b_1+1\\mathbf b_2$。",
+          "把坐标作为列排起来，得 $B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$。",
+          "再用 $P^{-1}AP$ 验证。$P=\\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$，$P^{-1}=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}$，$AP=\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}$，$P^{-1}AP=\\begin{pmatrix}1&0\\\\-1&1\\end{pmatrix}\\begin{pmatrix}3&2\\\\3&3\\end{pmatrix}=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$。",
+          "行列式 $\\det A=3$，$\\det B=3\\times1-2\\times0=3$，相同。"
+        ],
+        "answer": "$B=\\begin{pmatrix}3&2\\\\0&1\\end{pmatrix}$（行列式都是 3）"
+      },
+      {
+        "prompt": "对于把次数不超过 2 的多项式求导的映射 $D(a+bx+cx^2)=b+2cx$，求它关于基 $1,\\,x,\\,x^2$ 和次数不超过 1 的多项式的基 $1,\\,x$ 的表示矩阵，并用矩阵计算 $D(3-x+4x^2)$。",
+        "steps": [
+          "基向量的像：$D(1)=0=0\\cdot1+0\\cdot x$，$D(x)=1=1\\cdot1+0\\cdot x$，$D(x^2)=2x=0\\cdot1+2\\cdot x$。",
+          "把坐标作为列排起来，表示矩阵是 $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$（$2\\times3$）。",
+          "$3-x+4x^2$ 的坐标是 $(3,\\,-1,\\,4)$，所以 $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}\\begin{pmatrix}3\\\\-1\\\\4\\end{pmatrix}=\\begin{pmatrix}-1\\\\8\\end{pmatrix}$。",
+          "坐标 $(-1,\\,8)$ 就是多项式 $-1+8x$。直接求导也得 $(3-x+4x^2)'=-1+8x$，一致。"
+        ],
+        "answer": "表示矩阵为 $\\begin{pmatrix}0&1&0\\\\0&0&2\\end{pmatrix}$，$D(3-x+4x^2)=-1+8x$"
+      }
+    ],
+    "summary": [
+      "线性映射由基向量的像决定。对于标准基，用 $f(\\mathbf e_1),\\,\\dots,\\,f(\\mathbf e_n)$ 作为列排成的矩阵 $A$，可以写成 $f(\\mathbf x)=A\\mathbf x$（式子的系数排成行）。",
+      "对于一般的基，把 $f(\\mathbf v_j)$ 关于目标空间的基的坐标排在第 $j$ 列，有 $[f(\\mathbf x)]_W=A[\\mathbf x]_V$。表示矩阵要确定了基及其顺序才能确定。",
+      "用新基作为列排成的可逆矩阵 $P$，新的表示矩阵是 $P^{-1}AP$，元素会变，但行列式、迹和秩不变。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-map/kernel-image": {
+    "hook": {
+      "title": "为什么看立体的影子，看不出原来的形状？",
+      "lead": [
+        "从正上方照光，空间中的点 $(x,\\,y,\\,z)$ 的影子就是地面上的点 $(x,\\,y)$。这个“投下影子”的映射是线性映射，高度 $z$ 的信息完全消失了。从正上方看重叠的点，即使高度不同，影子也相同，所以从影子看不出原来的高度。",
+        "被线性映射映到 $\\mathbf 0$ 的向量的全体叫作核，得到的向量的全体叫作像。在影子的例子中，消失的维数 1 加上留下的维数 2，就是原来的维数 3。这一页整理核与像的定义和求法、这个加法（维数定理），以及它们与单射、满射的关系。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "核：映到 0 的向量全体",
+        "paragraphs": [
+          "对线性映射 $f:V\\to W$，满足 $f(\\mathbf x)=\\mathbf 0$ 的所有 $\\mathbf x$ 组成的集合叫作 $f$ 的核，记作 $\\ker f$。在影子的映射中，所有 $(0,\\,0,\\,z)$ 都映到 $\\mathbf 0$，所以核是 $z$ 轴。",
+          "加上核中的向量 $\\mathbf k$，像不变。因为 $f(\\mathbf x+\\mathbf k)=f(\\mathbf x)+f(\\mathbf k)=f(\\mathbf x)$。平面上的映射 $f(x,\\,y)=(x-y,\\ 2x-2y)$ 在 $x=y$ 时映到 $\\mathbf 0$，所以核是直线 $\\{t(1,\\,1)\\}$。请在这张图中移动点，确认沿核的方向平移后，像不变。"
+        ],
+        "demo": {
+          "id": "linear-map/kernel-image:squash"
+        },
+        "quick": {
+          "q": "哪个向量在 $f(x,\\,y)=(2x+y,\\ 4x+2y)$ 的核中？",
+          "choices": [
+            "$(1,\\,2)$",
+            "$(1,\\,-2)$",
+            "$(-2,\\,-1)$"
+          ],
+          "answer": "$(1,\\,-2)$",
+          "why": "$f(1,\\,-2)=(2-2,\\ 4-4)=(0,\\,0)$。核是满足 $2x+y=0$ 的点的全体，也就是直线 $\\{t(1,\\,-2)\\}$。"
+        }
+      },
+      {
+        "heading": "像：得到的向量全体",
+        "paragraphs": [
+          "$f$ 的所有输出 $f(\\mathbf x)$ 组成的集合叫作 $f$ 的像，记作 $\\operatorname{Im}f$。在影子的映射中，地面上的每个点正上方都有点，所以像是整个地面 $\\mathbb R^2$。",
+          "对于用矩阵 $A$ 表示的映射，$A\\mathbf x$ 是 $A$ 的列的线性组合，所以像是列张成的空间。$f(x,\\,y)=(x-y,\\ 2x-2y)=(x-y)(1,\\,2)$ 的像是 $(1,\\,2)$ 的常数倍的全体，也就是直线 $y=2x$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "哪个向量在 $A=\\begin{pmatrix}1&-2\\\\3&-6\\end{pmatrix}$ 的像中？",
+          "choices": [
+            "$(3,\\,1)$",
+            "$(1,\\,2)$",
+            "$(2,\\,6)$"
+          ],
+          "answer": "$(2,\\,6)$",
+          "why": "第 2 列 $(-2,\\,-6)$ 是第 1 列 $(1,\\,3)$ 的 $-2$ 倍，所以像是 $(1,\\,3)$ 的常数倍的全体。$(2,\\,6)=2(1,\\,3)$ 在像中，另外两个不在。"
+        }
+      },
+      {
+        "heading": "维数定理：消失的 + 留下的 = 原来的维数",
+        "paragraphs": [
+          "核的维数加上像的维数，等于原空间的维数。在影子的映射中，$\\dim\\ker f=1$（$z$ 轴），$\\dim\\operatorname{Im}f=2$（地面），$1+2=3=\\dim\\mathbb R^3$。平面上的映射 $f(x,\\,y)=(x-y,\\ 2x-2y)$ 的核和像都是直线，所以 $1+1=2$。",
+          "可以这样理解：原空间的 $n$ 个方向中，核的方向被压扁消失，其余的方向作为像保留下来。这个关系叫作维数定理。",
+          "利用维数定理，只要求出核与像中的一个，就能知道另一个的维数。例如从 $\\mathbb R^4$ 到 $\\mathbb R^2$ 的映射 $f(x,\\,y,\\,z,\\,w)=(x+z,\\ y-w)$ 能到达 $(1,\\,0)$ 和 $(0,\\,1)$ 两者，所以像是 2 维的，核是 $4-2=2$ 维的。实际上，核是满足 $z=-x$、$w=y$ 的点的全体，$x$ 和 $y$ 可以自由选取。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "从 $\\mathbb R^6$ 到 $\\mathbb R^4$ 的线性映射，像是 4 维时，核的维数是多少？",
+          "choices": null,
+          "answer": "2",
+          "why": "由维数定理，$\\dim\\ker f=6-\\dim\\operatorname{Im}f=6-4=2$。要减的是原空间的维数 6，而不是目标空间的维数 4。"
+        }
+      },
+      {
+        "heading": "对矩阵，消元就能求出两者",
+        "paragraphs": [
+          "$A$ 的核是齐次线性方程组 $A\\mathbf x=\\mathbf 0$ 的解的全体。消元后把自由变量设为字母，每个自由变量对应得出核的一个基向量。像的基是行阶梯形中有主元的列所对应的、原矩阵的列。",
+          "例如对简化行阶梯形 $A=\\begin{pmatrix}1&2&0&-1\\\\0&0&1&3\\end{pmatrix}$，$x_1=-2x_2+x_4$，$x_3=-3x_4$，所以核是所有 $x_2(-2,\\,1,\\,0,\\,0)+x_4(1,\\,0,\\,-3,\\,1)$，是 2 维的。主元在第 1 列和第 3 列，所以像的基是 $(1,\\,0),\\,(0,\\,1)$，像是整个 $\\mathbb R^2$。$2+2=4$，维数定理也成立。",
+          "初等行变换不改变 $A\\mathbf x=\\mathbf 0$ 的解，所以原矩阵与行阶梯形的核相同。而像（列张成的空间）在初等行变换下可能改变。例如把 $\\begin{pmatrix}1\\\\1\\end{pmatrix}$ 消元得 $\\begin{pmatrix}1\\\\0\\end{pmatrix}$，像从直线 $y=x$ 变成了 $x$ 轴。所以像的基要从原矩阵的列中选。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把 $3\\times5$ 矩阵 $A$ 化成行阶梯形后，主元有 2 个。$\\dim\\ker A$ 是多少？",
+          "choices": null,
+          "answer": "3",
+          "why": "没有主元的列（自由变量）有 $5-2=3$ 个，所以 $\\dim\\ker A=3$。$\\dim\\operatorname{Im}A=2$，$3+2=5$。"
+        }
+      },
+      {
+        "heading": "用核与像判断单射、满射",
+        "paragraphs": [
+          "总把不同的点映到不同的点的映射叫作单射，能到达整个目标空间的映射叫作满射。线性映射是单射等价于 $\\ker f=\\{\\mathbf 0\\}$，是满射等价于 $\\operatorname{Im}f=W$。",
+          "由维数定理，对从 $\\mathbb R^n$ 到 $\\mathbb R^m$ 的线性映射：若 $n>m$，核至少是 $n-m$ 维的，所以不可能是单射；若 $n<m$，像不超过 $n$ 维，所以不可能是满射。若 $n=m$（方阵），单射、满射、$\\det A\\neq0$ 都是同一回事。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "从 $\\mathbb R^3$ 到 $\\mathbb R^2$ 的线性映射可能是单射吗？",
+          "choices": [
+            "不可能",
+            "有时可能"
+          ],
+          "answer": "不可能",
+          "why": "像在 $\\mathbb R^2$ 中，所以不超过 2 维，由维数定理，核至少是 $3-2=1$ 维的。有不为 0 的向量被映到 $\\mathbf 0$，所以不是单射。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "核与像的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“映到 0 的向量全体”“得到的向量全体”，准确地说是下面的集合。设 $f:V\\to W$ 是线性映射。"
+        ],
+        "formulas": [
+          "\\ker f=\\{\\mathbf x\\in V\\mid f(\\mathbf x)=\\mathbf 0\\},\\qquad\\operatorname{Im}f=\\{f(\\mathbf x)\\mid\\mathbf x\\in V\\}"
+        ],
+        "after": [
+          "核是 $V$ 的子空间，像是 $W$ 的子空间。关于核：因为 $f(\\mathbf 0)=\\mathbf 0$，所以 $\\mathbf 0\\in\\ker f$；若 $f(\\mathbf x)=f(\\mathbf y)=\\mathbf 0$，则 $f(\\mathbf x+\\mathbf y)=\\mathbf 0$；并且 $f(c\\mathbf x)=cf(\\mathbf x)=\\mathbf 0$。关于像，由 $f(\\mathbf x)+f(\\mathbf y)=f(\\mathbf x+\\mathbf y)$、$cf(\\mathbf x)=f(c\\mathbf x)$ 也可以同样说明。",
+          "易错点：核是输入一侧 $V$ 的子空间，像是输出一侧 $W$ 的子空间。对 $m\\times n$ 矩阵 $A$，$\\ker A$ 在 $\\mathbb R^n$ 中，$\\operatorname{Im}A$ 在 $\\mathbb R^m$ 中。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "矩阵情形的求法",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“消元就能求出两者”，准确地说如下。设 $A=(\\mathbf a_1\\ \\cdots\\ \\mathbf a_n)$ 是 $m\\times n$ 矩阵。"
+        ],
+        "formulas": [
+          "\\ker A=\\{\\mathbf x\\in\\mathbb R^n\\mid A\\mathbf x=\\mathbf 0\\},\\qquad\\dim\\ker A=n-\\operatorname{rank}A",
+          "\\operatorname{Im}A=\\operatorname{span}\\{\\mathbf a_1,\\dots,\\mathbf a_n\\},\\qquad\\dim\\operatorname{Im}A=\\operatorname{rank}A"
+        ],
+        "after": [
+          "核的基：在简化行阶梯形中，令一个自由变量为 1、其余自由变量为 0 得到一个解，对每个自由变量都这样做，把得到的解排起来。像的基：有主元的列所对应的原来的列 $\\mathbf a_j$。",
+          "$\\mathbf b\\in\\operatorname{Im}A$ 与 $A\\mathbf x=\\mathbf b$ 有解是同一回事。想用式子表示像时，把右边保留为字母，对 $[A\\mid\\mathbf b]$ 消元，读出全为 0 的行的右边等于 0 的条件（例题 2）。",
+          "核还决定了方程组的解的形式。设 $\\mathbf x_0$ 是 $A\\mathbf x=\\mathbf b$ 的一个解，则解的全体是 $\\mathbf x_0+\\ker A=\\{\\mathbf x_0+\\mathbf k\\mid\\mathbf k\\in\\ker A\\}$。因为若 $A\\mathbf x=\\mathbf b$，则 $A(\\mathbf x-\\mathbf x_0)=\\mathbf 0$。解恰好只有一个，仅限于 $\\ker A=\\{\\mathbf 0\\}$ 的时候。",
+          "易错点：作为像的基使用的是原矩阵的列，而不是行阶梯形的列。行阶梯形的列下方的元素都是 0，张成的可能是与原来的像不同的空间。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "维数定理",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“消失的 + 留下的 = 原来的维数”，准确地说是下面的定理。设 $V$ 是有限维的。"
+        ],
+        "formulas": [
+          "\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V",
+          "(\\text{矩阵的情形})\\quad\\dim\\ker A+\\operatorname{rank}A=n\\quad(n\\ \\text{是}\\ A\\ \\text{的列数})"
+        ],
+        "after": [
+          "推导：对矩阵来说，$n$ 个未知数分成有主元的列的未知数（$\\operatorname{rank}A$ 个）和自由变量（$\\dim\\ker A$ 个），相加就是 $n$。对一般的 $f$，把 $\\ker f$ 的基 $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r$ 扩充成 $V$ 的基 $\\mathbf k_1,\\,\\dots,\\,\\mathbf k_r,\\,\\mathbf u_1,\\,\\dots,\\,\\mathbf u_s$，则 $f(\\mathbf u_1),\\,\\dots,\\,f(\\mathbf u_s)$ 是 $\\operatorname{Im}f$ 的基，并且 $r+s=\\dim V$。",
+          "易错点：右边是原空间（输入一侧）的维数 $n$，不是目标空间的维数 $m$。对矩阵来说就是列数。",
+          "在影子的映射中 $\\dim\\ker f=1$，$\\dim\\operatorname{Im}f=2$，$1+2=3$；恒等映射是 $0+n=n$；零映射是 $n+0=n$。两个极端情形也成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "单射、满射与核、像",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“用核与像判断单射、满射”，准确地说是下面的等价关系。设 $f:V\\to W$ 是线性映射，$V,\\,W$ 是有限维的。"
+        ],
+        "formulas": [
+          "f\\ \\text{是单射}\\iff\\ker f=\\{\\mathbf 0\\}\\iff\\dim\\operatorname{Im}f=\\dim V",
+          "f\\ \\text{是满射}\\iff\\operatorname{Im}f=W\\iff\\dim\\operatorname{Im}f=\\dim W"
+        ],
+        "after": [
+          "推导：若是单射，映到 $\\mathbf 0$ 的只有 $\\mathbf 0$。反过来，若 $\\ker f=\\{\\mathbf 0\\}$ 且 $f(\\mathbf x)=f(\\mathbf y)$，则由 $f(\\mathbf x-\\mathbf y)=\\mathbf 0$ 得 $\\mathbf x-\\mathbf y=\\mathbf 0$。",
+          "若 $\\dim V=\\dim W$，由维数定理得“单射 $\\iff$ 满射”。对 $n$ 阶方阵 $A$，两者都与 $\\operatorname{rank}A=n$、$\\det A\\neq0$、$A$ 可逆是同一回事。",
+          "易错点：$\\dim V>\\dim W$ 的映射不可能是单射，$\\dim V<\\dim W$ 的映射不可能是满射。但 $\\dim V\\le\\dim W$ 并不意味着就是单射（例如从 $\\mathbb R^2$ 到 $\\mathbb R^3$ 的零映射，既不是单射也不是满射）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "求导的核与像",
+        "fold": "advanced",
+        "paragraphs": [
+          "把对次数不超过 2 的多项式求导的映射 $D:a+bx+cx^2\\mapsto b+2cx$，看作到次数不超过 1 的多项式的映射。核是求导后为 0 的多项式，即常数的全体，是 1 维的。像是次数不超过 1 的多项式的全体，是 2 维的。"
+        ],
+        "formulas": [
+          "\\dim\\ker D+\\dim\\operatorname{Im}D=1+2=3=\\dim\\{a+bx+cx^2\\}"
+        ],
+        "after": [
+          "如果把同一个 $D$ 看作到次数不超过 2 的多项式的映射，像（次数不超过 1 的多项式）比整个目标空间（次数不超过 2）小，所以不是满射；核含有常数，所以也不是单射。原空间与目标空间的维数相同，所以不会只有其中一个成立。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $A=\\begin{pmatrix}1&-3&2\\\\2&-6&1\\\\1&-3&-1\\end{pmatrix}$ 的核与像的基，并验证维数定理。",
+        "steps": [
+          "第 2 行减去第 1 行的 2 倍，第 3 行减去第 1 行，第 2 行、第 3 行都变为 $(0,\\,0,\\,-3)$。第 3 行减去第 2 行，得到行阶梯形 $\\begin{pmatrix}1&-3&2\\\\0&0&-3\\\\0&0&0\\end{pmatrix}$。主元在第 1 列和第 3 列，$\\operatorname{rank}A=2$。",
+          "核：由 $-3z=0$ 得 $z=0$，由 $x-3y+2z=0$ 得 $x=3y$。设 $y=t$，得 $\\mathbf x=t(3,\\,1,\\,0)$，基为 $(3,\\,1,\\,0)$，$\\dim\\ker A=1$。",
+          "像：有主元的第 1 列和第 3 列的原来的列 $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$ 是基，$\\dim\\operatorname{Im}A=2$。",
+          "$1+2=3$，与列数 3 一致。检验：$A(3,\\,1,\\,0)=(3-3,\\ 6-6,\\ 3-3)=(0,\\,0,\\,0)$。"
+        ],
+        "answer": "核的基 $(3,\\,1,\\,0)$（$\\dim\\ker A=1$），像的基 $(1,\\,2,\\,1),\\ (2,\\,1,\\,-1)$（$\\dim\\operatorname{Im}A=2$）"
+      },
+      {
+        "prompt": "用一个式子表示 $A=\\begin{pmatrix}1&0&2\\\\1&1&3\\\\0&1&1\\end{pmatrix}$ 的像，并判断 $(1,\\,3,\\,2)$ 和 $(1,\\,0,\\,0)$ 是否在像中。",
+        "steps": [
+          "对右边为字母的 $[A\\mid\\mathbf b]$（$\\mathbf b=(b_1,\\,b_2,\\,b_3)$）进行消元。第 2 行减去第 1 行得 $(0,\\,1,\\,1\\mid b_2-b_1)$。",
+          "第 3 行减去新的第 2 行得 $(0,\\,0,\\,0\\mid b_3-b_2+b_1)$。有解的条件是这个右边为 0，所以像是平面 $b_1-b_2+b_3=0$。",
+          "$(1,\\,3,\\,2)$ 满足 $1-3+2=0$，所以在像中。实际上 $A(1,\\,2,\\,0)=(1,\\,3,\\,2)$。",
+          "$(1,\\,0,\\,0)$ 有 $1-0+0=1\\neq0$，所以不在像中。"
+        ],
+        "answer": "像是平面 $x-y+z=0$。$(1,\\,3,\\,2)$ 满足 $1-3+2=0$，在像中；$(1,\\,0,\\,0)$ 不在"
+      },
+      {
+        "prompt": "对 $3\\times5$ 矩阵 $A$，$A\\mathbf x=\\mathbf 0$ 的解的全体是 2 维的。$\\mathbf x\\mapsto A\\mathbf x$ 是单射吗？是满射吗？",
+        "steps": [
+          "$A$ 是从 $\\mathbb R^5$ 到 $\\mathbb R^3$ 的映射，$\\dim\\ker A=2$。",
+          "由维数定理，$\\dim\\operatorname{Im}A=5-2=3$。",
+          "像是 $\\mathbb R^3$ 的 3 维子空间，所以就是整个 $\\mathbb R^3$，是满射。",
+          "核不是 $\\{\\mathbf 0\\}$（是 2 维的），所以不是单射。"
+        ],
+        "answer": "因为 $\\dim\\operatorname{Im}A=3$，所以是满射；因为 $\\dim\\ker A=2$，所以不是单射"
+      }
+    ],
+    "summary": [
+      "线性映射 $f:V\\to W$ 的核 $\\ker f$ 是映到 $\\mathbf 0$ 的 $V$ 中向量的全体，像 $\\operatorname{Im}f$ 是得到的 $W$ 中向量的全体，两者都是子空间。对矩阵来说，核是 $A\\mathbf x=\\mathbf 0$ 的解的全体，像是列张成的空间。",
+      "维数定理 $\\dim\\ker f+\\dim\\operatorname{Im}f=\\dim V$ 成立；对矩阵来说，$\\dim\\ker A=n-\\operatorname{rank}A$（$n$ 是列数），$\\dim\\operatorname{Im}A=\\operatorname{rank}A$。",
+      "单射 $\\iff\\ker f=\\{\\mathbf 0\\}$，满射 $\\iff\\operatorname{Im}f=W$；对方阵来说，两者都与 $\\det A\\neq0$ 相同。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

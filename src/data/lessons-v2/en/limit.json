@@ -1,0 +1,671 @@
+{
+  "limit/sequence": {
+    "hook": {
+      "title": "Are 0.999… and 1 the same number?",
+      "lead": [
+        "0.9, 0.99, 0.999: each time we add one more 9, and every one of these numbers is less than 1. So what about 0.999…, where the 9s go on forever? Is it less than 1, or equal to 1? It's the kind of question that leaves you stuck for an answer when a child asks it.",
+        "The key is how we define \"where it ends up if you keep going forever\" as a number. In this lesson, using the idea of the limit of a sequence, you'll learn to tell sequences that have a destination (convergence) from those that don't (divergence), and how to compute limits. At the end, we'll check carefully that 0.999… = 1."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sequences with a destination: convergence",
+        "paragraphs": [
+          "The terms of $a_n=\\frac{1}{n}$ shrink: 1, 0.5, 0.333…, 0.25, …, and at $n=1000$ the term is 0.001. No term is ever 0, but by making $n$ large, you can make the difference from 0 as small as you like, and it stays that small from then on. In this case we say the sequence $\\{a_n\\}$ converges to 0, call 0 its limit, and write $\\lim_{n\\to\\infty}a_n=0$.",
+          "What matters is not that \"the terms reach that value\" but that \"the difference from that value gets as small as you like.\" The sequence $a_n=2+\\frac{(-1)^n}{n}$ in this figure jumps back and forth above and below 2, but its difference from 2 is $\\frac{1}{n}$, so it still converges to 2."
+        ],
+        "figures": [
+          {
+            "caption": "Terms 1 through 8 of $a_n=2+\\frac{(-1)^n}{n}$ (horizontal axis $n$, vertical axis $a_n$). The points hop above and below the line $y=2$ in turn, while the difference from 2, $\\frac{1}{n}$, keeps shrinking.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  9
+                ],
+                "y": [
+                  0.6,
+                  2.8
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2",
+                  "label": "y = 2",
+                  "dashed": true,
+                  "labelAt": 8.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)"
+                },
+                {
+                  "x": 2,
+                  "y": 2.5,
+                  "label": "(2, 2.5)"
+                },
+                {
+                  "x": 3,
+                  "y": 1.6666666666666667
+                },
+                {
+                  "x": 4,
+                  "y": 2.25
+                },
+                {
+                  "x": 5,
+                  "y": 1.8
+                },
+                {
+                  "x": 6,
+                  "y": 2.1666666666666665
+                },
+                {
+                  "x": 7,
+                  "y": 1.8571428571428572
+                },
+                {
+                  "x": 8,
+                  "y": 2.125
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the limit of $a_n=\\frac{3}{n}+1$?",
+          "choices": null,
+          "answer": "1",
+          "why": "As $n$ gets large, $\\frac{3}{n}$ approaches 0, so $a_n$ approaches $0+1=1$."
+        }
+      },
+      {
+        "heading": "Sequences with no destination: divergence",
+        "paragraphs": [
+          "A sequence like $a_n=2n$, whose terms grow without bound, is said to diverge to positive infinity, and we write $\\lim_{n\\to\\infty}2n=\\infty$. $\\infty$ is not a number; it is a symbol for the behavior \"grows without bound.\" When the terms decrease without bound (negative, with absolute value growing large), as with $-n^2$, we say the sequence diverges to negative infinity and write $\\lim_{n\\to\\infty}(-n^2)=-\\infty$.",
+          "$(-1)^n$ repeats $-1,\\ 1,\\ -1,\\ 1,\\ \\ldots$; it doesn't approach a single value, and it doesn't go to infinity either. This kind of divergence is called oscillation. Every sequence that does not converge diverges, and there are three kinds of divergence: to positive infinity, to negative infinity, and oscillation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is true of $a_n=(-1)^n\\,n$ ($-1,\\ 2,\\ -3,\\ 4,\\ \\ldots$)?",
+          "choices": [
+            "It diverges to positive infinity",
+            "It oscillates",
+            "It converges to 0"
+          ],
+          "answer": "It oscillates",
+          "why": "The absolute value grows, but the sign alternates, so it goes to neither positive nor negative infinity. It neither converges nor diverges to infinity, so it oscillates."
+        }
+      },
+      {
+        "heading": "For a geometric sequence $r^n$, the common ratio decides the destination",
+        "paragraphs": [
+          "Where the geometric sequence $r^n$ with common ratio $r$ ends up depends only on $r$. If $r=\\frac{1}{2}$, it halves each time, 0.5, 0.25, 0.125, …, and converges to 0; if $r=2$, it doubles each time, 2, 4, 8, …, and diverges to positive infinity. If $r=-\\frac{1}{2}$, it approaches 0 while switching sign.",
+          "In summary: if $-1<r<1$ it converges to 0, if $r=1$ it converges to 1, if $r>1$ it diverges to positive infinity, and if $r\\le-1$ it oscillates. Move $r$ in this figure and watch how the destination changes on either side of the boundaries $r=1$ and $r=-1$.",
+          "For 0.9, 0.99, 0.999, … from the opening, the differences from 1 are $0.1,\\ 0.01,\\ 0.001,\\ \\ldots$, which is also a geometric sequence with common ratio $0.1$, so it converges to 0. We'll check 0.999… = 1 in the precise layer."
+        ],
+        "demo": {
+          "id": "limit/sequence:geometric"
+        },
+        "quick": {
+          "q": "Where does $(-1.1)^n$ end up?",
+          "choices": [
+            "It converges to 0",
+            "It diverges to positive infinity",
+            "It oscillates (diverges)"
+          ],
+          "answer": "It oscillates (diverges)",
+          "why": "The common ratio $-1.1$ is in the range $r\\le-1$, so the sign alternates while the absolute value grows: it oscillates."
+        }
+      },
+      {
+        "heading": "For fractions, divide by the highest-degree term of the denominator",
+        "paragraphs": [
+          "In $\\frac{2n+5}{n+3}$, both the numerator and the denominator diverge to positive infinity, so as it stands you can't read off where it goes. Dividing the numerator and denominator by $n$, the highest-degree term of the denominator, gives $\\frac{2+\\frac{5}{n}}{1+\\frac{3}{n}}$. Since $\\frac{5}{n}$ and $\\frac{3}{n}$ approach 0, the limit is $\\frac{2}{1}=2$.",
+          "If the numerator and denominator have the same degree, the limit is the ratio of the coefficients of their highest-degree terms. If the numerator's degree is lower, it converges to 0; if higher, it diverges to positive or negative infinity. For example, dividing $\\frac{n^2+1}{3n-2}$ by $n$ gives $\\frac{n+\\frac{1}{n}}{3-\\frac{2}{n}}$; only the numerator grows without bound, so it diverges to positive infinity."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{n\\to\\infty}\\frac{6n-1}{2n+7}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Dividing the numerator and denominator by $n$ gives $\\frac{6-\\frac{1}{n}}{2+\\frac{7}{n}}$, which approaches $\\frac{6}{2}=3$."
+        }
+      },
+      {
+        "heading": "For a difference of square roots, rationalize first",
+        "paragraphs": [
+          "$\\sqrt{n+1}-\\sqrt{n}$ has the form \"$\\infty-\\infty$\": both terms diverge to positive infinity. $\\infty-\\infty$ is not necessarily 0, so as it stands you can't tell where it goes.",
+          "Think of the denominator as 1, and multiply the numerator and denominator by $\\sqrt{n+1}+\\sqrt{n}$. Since $(a-b)(a+b)=a^2-b^2$, the numerator becomes $(n+1)-n=1$, and the expression is $\\frac{1}{\\sqrt{n+1}+\\sqrt{n}}$. The denominator diverges to positive infinity, so the limit is 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you multiply the numerator and denominator of $\\sqrt{n+4}-\\sqrt{n}$ by $\\sqrt{n+4}+\\sqrt{n}$, what does the numerator become?",
+          "choices": null,
+          "answer": "4",
+          "why": "$(\\sqrt{n+4})^2-(\\sqrt{n})^2=(n+4)-n=4$. The expression becomes $\\frac{4}{\\sqrt{n+4}+\\sqrt{n}}$, and its limit is 0."
+        }
+      },
+      {
+        "heading": "Where $\\left(1+\\frac{1}{n}\\right)^n$ ends up is the number $e$",
+        "paragraphs": [
+          "Computing $\\left(1+\\frac{1}{n}\\right)^n$ gives 2 at $n=1$, about 2.594 at $n=10$, about 2.705 at $n=100$, and about 2.717 at $n=1000$: it is approaching some value. The part in parentheses approaches 1, but the number of times you multiply, $n$, also increases, so you can't conclude \"1 multiplied by itself any number of times is 1.\" Even if the part in parentheses is written as $\\frac{n+1}{n}$, it's the same sequence, since $\\frac{n+1}{n}=1+\\frac{1}{n}$.",
+          "This limit is written $e$ and called the base of the natural logarithm (Euler's number, also called Napier's constant). $e=2.71828\\ldots$ is irrational, and it plays the starring role in differentiating exponential and logarithmic functions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^{2n}$?",
+          "choices": [
+            "$e$",
+            "$2e$",
+            "$e^2$",
+            "$1$"
+          ],
+          "answer": "$e^2$",
+          "why": "$\\left(1+\\frac{1}{n}\\right)^{2n}=\\left\\{\\left(1+\\frac{1}{n}\\right)^n\\right\\}^2$, and the part inside the braces approaches $e$, so the whole thing approaches $e^2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of convergence and divergence",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea \"the difference gets as small as you like\" means, precisely, the following. For a sequence $\\{a_n\\}$, if $a_n$ approaches a fixed value $\\alpha$ without bound as $n$ increases without bound, we say $\\{a_n\\}$ converges to $\\alpha$, and call $\\alpha$ the limit.",
+          "If it does not converge, we say $\\{a_n\\}$ diverges. Divergence splits into three kinds: divergence to positive infinity, divergence to negative infinity, and oscillation (neither)."
+        ],
+        "formulas": [
+          "\\lim_{n\\to\\infty}a_n=\\alpha\\quad\\text{or}\\quad a_n\\to\\alpha\\ \\ (n\\to\\infty)",
+          "\\lim_{n\\to\\infty}a_n=\\infty,\\qquad \\lim_{n\\to\\infty}a_n=-\\infty"
+        ],
+        "after": [
+          "Since $\\infty$ is not a number, when $\\lim_{n\\to\\infty}a_n=\\infty$ we do say \"the limit is $\\infty$,\" but we do not say \"it has a limit value\" or \"it converges.\"",
+          "Common mistake: the limit is not the value of the terms themselves. The limit of $\\frac{2n^2+1}{n^2+n}$ is 2, but at $n=1$, for example, the term is $\\frac{3}{2}$; it is not equal to 2 for every $n$. When transforming an expression, use the equals sign; for where it is heading, use lim. Keep the two separate.",
+          "Going further: at university, \"approaches without bound\" is expressed as \"for every positive number $\\varepsilon$, there is an index $N$ such that if $n>N$, then $|a_n-\\alpha|<\\varepsilon$\" (the $\\varepsilon$-$N$ definition)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of limits",
+        "fold": null,
+        "paragraphs": [
+          "When we reasoned earlier with fractions that \"$\\frac{5}{n}$ approaches 0, so the whole thing approaches 2,\" we were using the following properties. If $\\lim_{n\\to\\infty}a_n=\\alpha$ and $\\lim_{n\\to\\infty}b_n=\\beta$ (both converge), then the following hold ($k$ is a constant)."
+        ],
+        "formulas": [
+          "\\lim_{n\\to\\infty}(a_n\\pm b_n)=\\alpha\\pm\\beta,\\qquad \\lim_{n\\to\\infty}ka_n=k\\alpha",
+          "\\lim_{n\\to\\infty}a_nb_n=\\alpha\\beta,\\qquad \\lim_{n\\to\\infty}\\frac{a_n}{b_n}=\\frac{\\alpha}{\\beta}\\quad(b_n\\neq0,\\ \\beta\\neq0)"
+        ],
+        "after": [
+          "Common mistake: these properties can be used only when both sequences converge. Forms like $\\infty-\\infty$, $\\frac{\\infty}{\\infty}$, and $0\\times\\infty$ don't fit the properties, so, as we did earlier, change the form by dividing or rationalizing before taking the limit.",
+          "$\\lim_{n\\to\\infty}\\frac{1}{n^p}=0$ ($p>0$) is also used often. $\\frac{1}{n^2}$ and $\\frac{1}{\\sqrt n}$ also converge to 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The squeeze theorem",
+        "fold": null,
+        "paragraphs": [
+          "A sequence you can't compute directly can be studied by squeezing it between two convergent sequences. If $a_n\\le c_n\\le b_n$ holds for every $n$, and $\\{a_n\\}$ and $\\{b_n\\}$ converge to the same value $\\alpha$, then $\\{c_n\\}$ also converges to $\\alpha$."
+        ],
+        "formulas": [
+          "a_n\\le c_n\\le b_n,\\quad \\lim_{n\\to\\infty}a_n=\\lim_{n\\to\\infty}b_n=\\alpha\\ \\Longrightarrow\\ \\lim_{n\\to\\infty}c_n=\\alpha"
+        ],
+        "after": [
+          "For example, for $\\frac{\\cos n}{n}$, dividing $-1\\le\\cos n\\le1$ by $n\\,(>0)$ gives $-\\frac{1}{n}\\le\\frac{\\cos n}{n}\\le\\frac{1}{n}$. Both sides converge to 0, so $\\lim_{n\\to\\infty}\\frac{\\cos n}{n}=0$.",
+          "Something similar holds for infinity. If $a_n\\le b_n$ and $\\lim_{n\\to\\infty}a_n=\\infty$, then $\\lim_{n\\to\\infty}b_n=\\infty$."
+        ]
+      },
+      {
+        "heading": "The limit of a geometric sequence $\\{r^n\\}$",
+        "fold": null,
+        "paragraphs": [
+          "The cases by common ratio that we saw in the figure are, precisely, as follows. The destination depends only on the value of $r$, and the sequence converges only when $-1<r\\le1$."
+        ],
+        "formulas": [
+          "\\lim_{n\\to\\infty}r^n=\\begin{cases}\\infty&(r>1)\\\\ 1&(r=1)\\\\ 0&(-1<r<1)\\end{cases},\\qquad r\\le-1\\ \\text{: oscillates}"
+        ],
+        "after": [
+          "Derivation: if $r>1$, set $r=1+h$ ($h>0$). By the binomial theorem, $r^n=(1+h)^n\\ge1+nh$, and the right side diverges to positive infinity, so $r^n$ diverges too. If $0<|r|<1$, then $\\frac{1}{|r|}>1$, so $\\left(\\frac{1}{|r|}\\right)^n\\to\\infty$, and therefore $|r^n|=\\frac{1}{(1/|r|)^n}\\to0$ (if $r=0$, every term is 0).",
+          "Common mistake: only $r=1$ converges to 1. $r=-1$ repeats $-1$ and $1$, so it oscillates and does not converge."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Limits of rational expressions and differences of square roots",
+        "fold": null,
+        "paragraphs": [
+          "Summing up \"divide by the highest-degree term of the denominator\" from earlier: for a fraction whose denominator is a polynomial of degree $m$ and whose numerator is a polynomial of degree $k$ (leading coefficient of the numerator $p\\neq0$, leading coefficient of the denominator $q\\neq0$), the limit is determined as follows."
+        ],
+        "formulas": [
+          "\\lim_{n\\to\\infty}\\frac{pn^k+\\cdots}{qn^m+\\cdots}=\\begin{cases}\\dfrac{p}{q}&(k=m)\\\\[4pt] 0&(k<m)\\\\[2pt] \\infty\\ \\text{or}\\ -\\infty&(k>m)\\end{cases}"
+        ],
+        "after": [
+          "When $k>m$, the direction is $\\infty$ if $\\frac{p}{q}$ is positive and $-\\infty$ if it is negative.",
+          "When square roots are involved, use the fact that $n=\\sqrt{n^2}$ (since $n>0$) to bring $n$ inside the root before dividing. For example, $\\frac{\\sqrt{9n^2+1}}{n}=\\sqrt{\\frac{9n^2+1}{n^2}}=\\sqrt{9+\\frac{1}{n^2}}$, and the limit is 3.",
+          "Common mistake: when you divide, divide every term of the numerator. $\\frac{n^2+3n}{n}=n+3$, not $n^2+3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Infinite geometric series and 0.999…",
+        "fold": null,
+        "paragraphs": [
+          "The 0.999… from the opening is what you get by adding terms without end, like $0.9+0.09+0.009+\\cdots$. Such a sum is called an infinite series. When the sum of the first $n$ terms (the partial sum) $S_n$ converges, we define its limit to be the sum of the infinite series.",
+          "For a geometric sequence with first term $a$ and common ratio $r$, the partial sum is the first formula below when $r\\neq1$. If $|r|<1$, then $r^n\\to0$, so the sum is the second formula."
+        ],
+        "formulas": [
+          "S_n=\\sum_{k=1}^{n}ar^{k-1}=\\frac{a(1-r^n)}{1-r}\\quad(r\\neq1)",
+          "\\sum_{k=1}^{\\infty}ar^{k-1}=\\frac{a}{1-r}\\quad(|r|<1)"
+        ],
+        "after": [
+          "For 0.999…, $a=0.9$ and $r=0.1$, so the sum is $\\frac{0.9}{1-0.1}=\\frac{0.9}{0.9}=1$. The differences between the partial sums $0.9,\\ 0.99,\\ 0.999,\\ \\ldots$ and 1 are $0.1^n$, which get as small as you like. Therefore 0.999… is a number equal to 1.",
+          "When $a\\neq0$ and $|r|\\ge1$, the terms $ar^{n-1}$ don't approach 0, so the infinite geometric series diverges (if $a=0$, the sum is 0).",
+          "Common mistake: the denominator is $1-r$. With first term 1 and common ratio $\\frac{1}{2}$, the sum is $\\frac{1}{1-\\frac{1}{2}}=2$, not $\\frac{1}{2}$."
+        ]
+      },
+      {
+        "heading": "Why $e$ exists",
+        "fold": "advanced",
+        "paragraphs": [
+          "That $\\left(1+\\frac{1}{n}\\right)^n$ from earlier really does converge to some value follows from a property of the real numbers: \"a sequence that keeps increasing but never exceeds some number converges\" (at university this is called the monotone convergence theorem).",
+          "Expanding with the binomial theorem, $\\left(1+\\frac{1}{n}\\right)^n=1+1+\\frac{1}{2!}\\left(1-\\frac{1}{n}\\right)+\\frac{1}{3!}\\left(1-\\frac{1}{n}\\right)\\left(1-\\frac{2}{n}\\right)+\\cdots$. As $n$ increases, each term grows and so does the number of terms, so the sequence is increasing. Each term is bounded by $\\frac{1}{k!}\\le\\frac{1}{2^{k-1}}$, so the whole is less than $1+\\left(1+\\frac{1}{2}+\\frac{1}{4}+\\cdots\\right)<3$."
+        ],
+        "after": [
+          "So, since it keeps increasing with $2\\le\\left(1+\\frac{1}{n}\\right)^n<3$, the limit $e$ exists, and $2<e\\le3$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\lim_{n\\to\\infty}\\frac{(2n-1)(n+3)}{4n^2+1}$.",
+        "steps": [
+          "Expand the numerator: $(2n-1)(n+3)=2n^2+5n-3$.",
+          "Divide the numerator and denominator by $n^2$, the highest-degree term of the denominator: $\\frac{2+\\frac{5}{n}-\\frac{3}{n^2}}{4+\\frac{1}{n^2}}$.",
+          "$\\frac{5}{n},\\ \\frac{3}{n^2},\\ \\frac{1}{n^2}$ all approach 0, so the limit is $\\frac{2}{4}=\\frac{1}{2}$."
+        ],
+        "answer": "$\\frac{1}{2}$ (0.5)"
+      },
+      {
+        "prompt": "Find $\\lim_{n\\to\\infty}\\left(\\sqrt{n^2+n}-\\sqrt{n^2-n}\\right)$.",
+        "steps": [
+          "It has the form $\\infty-\\infty$, so multiply the numerator and denominator by $\\sqrt{n^2+n}+\\sqrt{n^2-n}$.",
+          "The numerator is $(n^2+n)-(n^2-n)=2n$, and the expression is $\\frac{2n}{\\sqrt{n^2+n}+\\sqrt{n^2-n}}$.",
+          "Since $n>0$, write $n=\\sqrt{n^2}$ and divide the numerator and denominator by $n$: $\\frac{2}{\\sqrt{1+\\frac{1}{n}}+\\sqrt{1-\\frac{1}{n}}}$.",
+          "Both expressions under the roots approach 1, so the limit is $\\frac{2}{1+1}=1$."
+        ],
+        "answer": "$1$"
+      },
+      {
+        "prompt": "Write the repeating decimal $0.272727\\cdots$ as a fraction, by treating it as the sum of an infinite geometric series.",
+        "steps": [
+          "$0.272727\\cdots=0.27+0.0027+0.000027+\\cdots$, an infinite geometric series with first term $a=\\frac{27}{100}$ and common ratio $r=\\frac{1}{100}$.",
+          "Since $|r|=\\frac{1}{100}<1$, the sum formula applies.",
+          "$\\frac{a}{1-r}=\\frac{\\frac{27}{100}}{\\frac{99}{100}}=\\frac{27}{99}=\\frac{3}{11}$."
+        ],
+        "answer": "$\\frac{3}{11}$ ($0.2727\\ldots$)"
+      }
+    ],
+    "summary": [
+      "If $a_n$ approaches a fixed value $\\alpha$ as $n$ increases without bound, the sequence converges ($\\lim_{n\\to\\infty}a_n=\\alpha$); otherwise it diverges, and divergence can be to positive infinity, to negative infinity, or oscillation.",
+      "Divide a rational expression by the highest-degree term of its denominator and rationalize a difference of square roots, breaking up forms like $\\infty-\\infty$ and $\\frac{\\infty}{\\infty}$ before taking the limit. $r^n$ converges to 0 when $-1<r<1$ and to 1 when $r=1$, and the limit of $\\left(1+\\frac{1}{n}\\right)^n$ is $e$.",
+      "The infinite geometric series $\\sum ar^{k-1}$ converges to $\\frac{a}{1-r}$ when $|r|<1$, and this shows that 0.999… = 1."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "limit/function": {
+    "hook": {
+      "title": "You can't divide by 0, yet the answer is 1?",
+      "lead": [
+        "Plug $x=0$ into $\\frac{\\sin x}{x}$ and you get $\\frac{0}{0}$, which you can't compute. But if you enter numbers close to 0 on a calculator, like $x=0.1$ and $x=0.01$, the answers are 0.998… and 0.99998…, getting closer and closer to 1 (angles are measured in radians).",
+        "\"You can't compute it at that point, but where it heads as you get close is settled.\" That is the limit of a function. In this lesson you'll learn how to find limits by canceling, dividing, and rationalizing; the idea of approaching from the left and from the right; where a function heads far out toward infinity; and the limits of $\\frac{\\sin x}{x}$ and $e$, which form the foundation of differentiation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Only approach; don't substitute",
+        "paragraphs": [
+          "For $f(x)=\\frac{x^2-1}{x-1}$, the denominator is 0 at $x=1$, so there is no value at $x=1$. Yet at $x=0.9$ it is 1.9, at $x=0.99$ it is 1.99, and at $x=1.01$ it is 2.01: as $x$ approaches 1, the value approaches 2. That's because for $x\\neq1$ you can cancel: $\\frac{(x-1)(x+1)}{x-1}=x+1$.",
+          "We write this as $\\lim_{x\\to1}\\frac{x^2-1}{x-1}=2$ and call 2 the limit as $x\\to1$. A limit is not \"the value at that point\" but \"where the values head along the way as you approach.\" As this figure shows, the graph is the line $y=x+1$ with only the point $(1,\\,2)$ missing."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{x^2-1}{x-1}$. For $x\\neq1$ it is the same as the line $y=x+1$, with only the point $(1,\\,2)$ at $x=1$ missing (open circle).",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  4
+                ],
+                "y": [
+                  -1,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x + 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2,
+                  "label": "(1, 2)",
+                  "on": [
+                    0
+                  ],
+                  "hollow": true
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to-1}\\frac{x^2-1}{x+1}$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "For $x\\neq-1$, $\\frac{(x-1)(x+1)}{x+1}=x-1$, so as $x\\to-1$ it approaches $-1-1=-2$."
+        }
+      },
+      {
+        "heading": "If you can substitute, that's the answer; if 0/0, cancel",
+        "paragraphs": [
+          "For an expression like $\\lim_{x\\to2}(x^3-2x)$, where substituting $x=2$ gives a value, that value, $8-4=4$, is the limit. For polynomials, and for rational expressions whose denominator isn't 0, where the function heads as you approach equals the value you get by substituting. We say the function is continuous at that point.",
+          "If substituting into a rational expression gives $\\frac{0}{0}$, the numerator and denominator share a common factor. For example, for $\\lim_{x\\to2}\\frac{x^2-5x+6}{x^2-4}$, cancel first, $\\frac{(x-2)(x-3)}{(x-2)(x+2)}=\\frac{x-3}{x+2}$, then substitute $x=2$ to get $-\\frac{1}{4}$. Canceling is allowed because a limit only considers values with $x\\neq2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to1}\\frac{x^3-1}{x-1}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Since $x^3-1=(x-1)(x^2+x+1)$, canceling leaves $x^2+x+1$, and substituting $x=1$ gives 3."
+        }
+      },
+      {
+        "heading": "Approaching from the left and right: one-sided limits",
+        "paragraphs": [
+          "For $\\frac{1}{x}$, if $x$ approaches 0 from the positive side, the values grow without bound, 10, 100, 1000, …; if it approaches from the negative side, they stay negative while their absolute value grows without bound, $-10$, $-100$, $-1000$, …. Where it heads from the positive side is called the right-hand limit, written $\\lim_{x\\to+0}\\frac{1}{x}=\\infty$; from the negative side it is called the left-hand limit, written $\\lim_{x\\to-0}\\frac{1}{x}=-\\infty$.",
+          "$\\lim_{x\\to a}f(x)$ has a value $\\alpha$ only when the right-hand limit and the left-hand limit are both $\\alpha$. For $\\frac{1}{x}$, the destinations on the left and right differ, so there is no limit as $x\\to0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to0}\\frac{|x|}{x}$?",
+          "choices": [
+            "$1$",
+            "It does not exist",
+            "$-1$"
+          ],
+          "answer": "It does not exist",
+          "why": "For $x>0$, $\\frac{|x|}{x}=1$, and for $x<0$ it is $-1$, so the right-hand limit is 1 and the left-hand limit is $-1$; they don't match."
+        }
+      },
+      {
+        "heading": "For $x\\to\\infty$, divide by the highest-degree term",
+        "paragraphs": [
+          "As $x$ grows without bound, $\\frac{1}{x}\\to0$. For rational expressions, divide by the highest-degree term of the denominator, just as with sequences. For $y=\\frac{2x^2}{x^2+1}$ in this figure, dividing by $x^2$ gives $\\frac{2}{1+\\frac{1}{x^2}}$, so it approaches 2 both as $x\\to\\infty$ and as $x\\to-\\infty$, and the graph gets closer and closer to the line $y=2$. This line is called an asymptote.",
+          "When there is a square root, watch out: $\\sqrt{x^2}=|x|$. For $\\frac{3x}{\\sqrt{x^2+1}}$, if $x>0$ then $x=\\sqrt{x^2}$, so dividing the numerator and denominator by $x$ gives $\\frac{3}{\\sqrt{1+\\frac{1}{x^2}}}$, which approaches 3 as $x\\to\\infty$. As $x\\to-\\infty$, $x=-\\sqrt{x^2}$, so dividing the same way puts a negative sign in the denominator, and it approaches $-3$."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{2x^2}{x^2+1}$. On both the positive and negative sides of $x$, the farther out you go, the closer it gets to the dashed line $y=2$ (the asymptote), but it never reaches 2.",
+            "graph": {
+              "view": {
+                "x": [
+                  -6,
+                  6
+                ],
+                "y": [
+                  -0.5,
+                  2.6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "2*x^2/(x^2 + 1)",
+                  "label": "y = 2x²/(x² + 1)",
+                  "labelAt": 3.2
+                },
+                {
+                  "y": "2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to\\infty}\\frac{5x^2-x}{x^2+2}$?",
+          "choices": null,
+          "answer": "5",
+          "why": "Dividing the numerator and denominator by $x^2$ gives $\\frac{5-\\frac{1}{x}}{1+\\frac{2}{x^2}}$, which approaches 5."
+        }
+      },
+      {
+        "heading": "$\\frac{\\sin x}{x}$ approaches 1",
+        "paragraphs": [
+          "When the angle $x$ is measured in radians, $\\frac{\\sin x}{x}$ is $0.99833\\ldots$ at $x=0.1$ and $0.99998\\ldots$ at $x=0.01$: it approaches 1. On a circle of radius 1, the arc with central angle $x$ has length $x$, and the height of the arc's endpoint is $\\sin x$; when $x$ is small, these two lengths are almost the same.",
+          "Using this fact, you can rewrite $\\frac{\\sin 4x}{x}=4\\cdot\\frac{\\sin 4x}{4x}$; as $x\\to0$, $4x\\to0$, so the limit is $4\\times1=4$. The trick is to make the denominator match what's inside $\\sin$. As this figure shows, the graph of $y=\\frac{\\sin x}{x}$ is missing only the point at $x=0$, and that point's height is 1."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\frac{\\sin x}{x}$ ($x$ in radians). There is no value at $x=0$, but approaching from either side, the height approaches 1 (the open-circle point $(0,\\,1)$).",
+            "graph": {
+              "view": {
+                "x": [
+                  -10,
+                  10
+                ],
+                "y": [
+                  -0.5,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "sin(x)/x"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "hollow": true
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to0}\\frac{\\tan x}{x}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\frac{\\tan x}{x}=\\frac{\\sin x}{x}\\cdot\\frac{1}{\\cos x}$, and $\\frac{\\sin x}{x}\\to1$ and $\\cos x\\to1$, so the limit is 1."
+        }
+      },
+      {
+        "heading": "Limits built from $e$",
+        "paragraphs": [
+          "The fact $\\left(1+\\frac{1}{n}\\right)^n\\to e$ that you learned for sequences also holds for functions. As $h$ approaches 0 from either the positive or the negative side, $(1+h)^{\\frac{1}{h}}$ approaches $e=2.718\\ldots$.",
+          "From this you can derive $\\lim_{h\\to0}\\frac{e^h-1}{h}=1$ (we'll see how in the precise layer). In fact, at $h=0.01$ it is $1.00501\\ldots$, and at $h=-0.01$ it is $0.99501\\ldots$. This says that the slope of the graph of $y=e^x$ at $x=0$ is exactly 1, and we use it in differentiation.",
+          "For example, $\\frac{e^x-1}{3x}=\\frac{1}{3}\\cdot\\frac{e^x-1}{x}$, so as $x\\to0$ the limit is $\\frac{1}{3}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\lim_{x\\to0}(1+x)^{\\frac{2}{x}}$?",
+          "choices": [
+            "$e$",
+            "$2e$",
+            "$\\sqrt{e}$",
+            "$e^2$"
+          ],
+          "answer": "$e^2$",
+          "why": "$(1+x)^{\\frac{2}{x}}=\\left\\{(1+x)^{\\frac{1}{x}}\\right\\}^2$, and the part inside the braces approaches $e$, so the answer is $e^2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Limits of functions and continuity",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"where the values head along the way as you approach\" means, precisely, the following. If, as $x$ approaches $a$ without bound while taking values different from $a$, $f(x)$ approaches a fixed value $\\alpha$ without bound, then $\\alpha$ is called the limit of $f(x)$ as $x\\to a$. Whether $f(a)$ is defined doesn't matter.",
+          "When $\\lim_{x\\to a}f(x)=f(a)$ holds, we say $f(x)$ is continuous at $x=a$. Polynomials, rational expressions (at points where the denominator isn't 0), $\\sin x$, $\\cos x$, $e^x$, $\\log x$ ($x>0$; $\\log$ is the natural logarithm, also written $\\ln$), and $\\sqrt{x}$ ($x\\ge0$) are continuous at every point where they are defined."
+        ],
+        "formulas": [
+          "\\lim_{x\\to a}f(x)=\\alpha\\qquad(x\\to a\\ \\text{while keeping}\\ x\\neq a)",
+          "f(x)\\ \\text{is continuous at}\\ x=a\\iff\\lim_{x\\to a}f(x)=f(a)"
+        ],
+        "after": [
+          "Common mistake: the limit and the value at that point are different things. For the function defined by $f(x)=x^2$ for $x\\neq0$ and $f(0)=1$, we have $\\lim_{x\\to0}f(x)=0$ but $f(0)=1$, so it is not continuous at $x=0$.",
+          "Going further: at university this is expressed as \"for every positive number $\\varepsilon$, there is a positive number $\\delta$ such that if $0<|x-a|<\\delta$, then $|f(x)-\\alpha|<\\varepsilon$\" (the $\\varepsilon$-$\\delta$ definition)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of limits and the 0/0 form",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"cancel, then substitute\" combines the following properties with continuity. If $\\lim_{x\\to a}f(x)=\\alpha$ and $\\lim_{x\\to a}g(x)=\\beta$, then the limits of the sum, difference, constant multiple, and product are the sum, difference, constant multiple, and product of the limits, and if $\\beta\\neq0$, the limit of the quotient is $\\frac{\\alpha}{\\beta}$."
+        ],
+        "formulas": [
+          "\\lim_{x\\to a}\\{f(x)\\pm g(x)\\}=\\alpha\\pm\\beta,\\qquad \\lim_{x\\to a}f(x)g(x)=\\alpha\\beta,\\qquad \\lim_{x\\to a}\\frac{f(x)}{g(x)}=\\frac{\\alpha}{\\beta}\\ \\ (\\beta\\neq0)"
+        ],
+        "after": [
+          "For the $\\frac{0}{0}$ form, where $\\alpha=\\beta=0$, factor and cancel, or rationalize if there is a square root. For example, for $\\frac{\\sqrt{x+4}-2}{x}$, multiplying the numerator and denominator by $\\sqrt{x+4}+2$ gives $\\frac{x}{x(\\sqrt{x+4}+2)}=\\frac{1}{\\sqrt{x+4}+2}$, which is $\\frac{1}{4}$ as $x\\to0$.",
+          "When $\\beta=0$ and $\\alpha\\neq0$, $\\left|\\frac{f(x)}{g(x)}\\right|$ grows without bound, so there is no limit. In other words, if the denominator approaches 0 and there is still a limit, the numerator must also be approaching 0.",
+          "Common mistake: check your factoring before canceling by expanding it back. $x^2+x-12=(x+4)(x-3)$. $(x-4)(x+3)$ has the same constant term, $-12$, but its coefficient of $x$ comes out as $-1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Right-hand and left-hand limits",
+        "fold": null,
+        "paragraphs": [
+          "The earlier right and left sides are, precisely, as follows. The limit as $x$ approaches $a$ through values greater than $a$ is called the right-hand limit, $\\lim_{x\\to a+0}f(x)$, and the limit as it approaches through smaller values is called the left-hand limit, $\\lim_{x\\to a-0}f(x)$. When $a=0$, we write $x\\to+0$ and $x\\to-0$."
+        ],
+        "formulas": [
+          "\\lim_{x\\to a}f(x)=\\alpha\\iff\\lim_{x\\to a+0}f(x)=\\lim_{x\\to a-0}f(x)=\\alpha",
+          "\\lim_{x\\to+0}\\frac{1}{x}=\\infty,\\qquad \\lim_{x\\to-0}\\frac{1}{x}=-\\infty"
+        ],
+        "after": [
+          "For a function whose graph breaks at $x=a$, the left and right limits disagree. For example, for the function defined by $f(x)=x$ for $x<1$ and $f(x)=x+1$ for $x\\ge1$, the left-hand limit is 1 and the right-hand limit is 2, so there is no limit as $x\\to1$.",
+          "When a function diverges to infinity from one side, as in $\\lim_{x\\to+0}\\frac{1}{x}=\\infty$, the graph gets closer and closer to the line $x=0$ (the $y$-axis), and this line is also called an asymptote."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Limits as $x\\to\\pm\\infty$ and asymptotes",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $x\\to\\infty$ means letting $x$ grow without bound, and $x\\to-\\infty$ means letting $x$ stay negative while its absolute value grows without bound. The basic fact is $\\frac{1}{x}\\to0$, and for rational expressions you divide by the highest-degree term of the denominator."
+        ],
+        "formulas": [
+          "\\lim_{x\\to\\infty}\\frac{1}{x}=\\lim_{x\\to-\\infty}\\frac{1}{x}=0",
+          "\\sqrt{x^2}=|x|=\\begin{cases}x&(x\\ge0)\\\\ -x&(x<0)\\end{cases}"
+        ],
+        "after": [
+          "When you factor $x^2$ out of a square root, as $x\\to-\\infty$ we have $x<0$, so $\\sqrt{x^2}=-x$. If you drop the sign here, you get the opposite sign from the correct answer.",
+          "If $\\lim_{x\\to\\infty}f(x)=\\alpha$ or $\\lim_{x\\to-\\infty}f(x)=\\alpha$, the line $y=\\alpha$ is an asymptote of the graph of $y=f(x)$. For the exponential function, $\\lim_{x\\to\\infty}e^x=\\infty$ and $\\lim_{x\\to-\\infty}e^x=0$, so the $x$-axis is an asymptote of $y=e^x$.",
+          "Common mistake: when you divide, divide every term of the numerator. $\\frac{x+1}{x}=1+\\frac{1}{x}$, not 1 (only its limit as $x\\to\\infty$ is 1)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Limits of trigonometric functions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier limit of $\\frac{\\sin x}{x}$ is, precisely, the following formula, which holds when $x$ is in radians. If $k$ is a nonzero constant, create the form $\\frac{\\sin kx}{kx}$ and use it."
+        ],
+        "formulas": [
+          "\\lim_{x\\to0}\\frac{\\sin x}{x}=1",
+          "\\lim_{x\\to0}\\frac{\\sin kx}{x}=\\lim_{x\\to0}k\\cdot\\frac{\\sin kx}{kx}=k\\qquad(k\\neq0)"
+        ],
+        "after": [
+          "Derivation: for $0<x<\\frac{\\pi}{2}$, the area $\\frac{x}{2}$ of the sector with radius 1 and central angle $x$ is greater than the area $\\frac{\\sin x}{2}$ of the triangle inside it and less than the area $\\frac{\\tan x}{2}$ of the right triangle containing the sector, so $\\sin x<x<\\tan x$. Dividing each part by $\\sin x\\,(>0)$ and taking reciprocals gives $\\cos x<\\frac{\\sin x}{x}<1$, and since $\\cos x\\to1$, the squeeze theorem gives $\\frac{\\sin x}{x}\\to1$. For $x<0$ it's the same, since $\\frac{\\sin(-x)}{-x}=\\frac{\\sin x}{x}$.",
+          "Common mistake: don't rewrite only the denominator. Writing $\\frac{\\sin 4x}{x}$ as $\\frac{\\sin 4x}{4x}$ makes the value $\\frac{1}{4}$ as large. Adjust by multiplying by 4: $\\frac{\\sin 4x}{x}=4\\cdot\\frac{\\sin 4x}{4x}$.",
+          "If angles are measured in degrees, $\\frac{\\sin x^\\circ}{x}$ approaches $\\frac{\\pi}{180}$, not 1. We use radians in differentiation because this formula then takes its simplest form."
+        ],
+        "back": true
+      },
+      {
+        "heading": "$e$ and limits of exponentials and logarithms",
+        "fold": null,
+        "paragraphs": [
+          "The earlier limits involving $e$ are, precisely, the following three. The first extends $\\left(1+\\frac{1}{n}\\right)^n\\to e$ for sequences to the case where $h$ approaches 0 from either the positive or the negative side. $\\log$ is the natural logarithm (the logarithm with base $e$)."
+        ],
+        "formulas": [
+          "\\lim_{h\\to0}(1+h)^{\\frac{1}{h}}=e",
+          "\\lim_{h\\to0}\\frac{\\log(1+h)}{h}=1,\\qquad \\lim_{h\\to0}\\frac{e^h-1}{h}=1"
+        ],
+        "after": [
+          "Derivation: $\\frac{\\log(1+h)}{h}=\\log(1+h)^{\\frac{1}{h}}$, and since $\\log$ is continuous, this approaches $\\log e=1$. Next, set $t=e^h-1$; then $h=\\log(1+t)$, and $t\\to0$ as $h\\to0$, so $\\frac{e^h-1}{h}=\\frac{t}{\\log(1+t)}=\\frac{1}{\\frac{\\log(1+t)}{t}}\\to1$.",
+          "If $k$ is a nonzero constant, set $t=kx$: $\\frac{e^{kx}-1}{x}=k\\cdot\\frac{e^{kx}-1}{kx}\\to k$. It's the same idea as $\\frac{\\sin kx}{x}\\to k$.",
+          "Common mistake: in $(1+h)^{\\frac{1}{h}}$, the $h$ inside the parentheses and the $h$ in the denominator of the exponent must be the same thing. Rewrite $(1+3x)^{\\frac{1}{x}}$ as $\\left\\{(1+3x)^{\\frac{1}{3x}}\\right\\}^3$ to get $e^3$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find $\\lim_{x\\to-2}\\frac{x^3+8}{x+2}$.",
+        "steps": [
+          "Substituting $x=-2$ gives $\\frac{0}{0}$, so factor the numerator: $x^3+8=(x+2)(x^2-2x+4)$.",
+          "Canceling for $x\\neq-2$ leaves $x^2-2x+4$.",
+          "This is a polynomial and is continuous, so substitute $x=-2$: $4+4+4=12$."
+        ],
+        "answer": "$12$"
+      },
+      {
+        "prompt": "Find $\\lim_{x\\to-\\infty}\\frac{2x+3}{\\sqrt{x^2+5}}$.",
+        "steps": [
+          "Since $x\\to-\\infty$, we may assume $x<0$, so $x=-\\sqrt{x^2}$.",
+          "Divide the numerator and denominator by $x$. The numerator becomes $2+\\frac{3}{x}$, and the denominator becomes $\\frac{\\sqrt{x^2+5}}{x}=-\\frac{\\sqrt{x^2+5}}{\\sqrt{x^2}}=-\\sqrt{1+\\frac{5}{x^2}}$.",
+          "Since $\\frac{3}{x}\\to0$ and $\\frac{5}{x^2}\\to0$, the limit is $\\frac{2}{-1}=-2$."
+        ],
+        "answer": "$-2$"
+      },
+      {
+        "prompt": "Find $\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}$.",
+        "steps": [
+          "Multiply the numerator and denominator by $1+\\cos x$. The numerator becomes $1-\\cos^2x=\\sin^2x$.",
+          "The expression is $\\frac{\\sin^2x}{x^2(1+\\cos x)}=\\left(\\frac{\\sin x}{x}\\right)^2\\cdot\\frac{1}{1+\\cos x}$.",
+          "As $x\\to0$, $\\frac{\\sin x}{x}\\to1$ and $\\cos x\\to1$, so the limit is $1^2\\times\\frac{1}{2}=\\frac{1}{2}$."
+        ],
+        "answer": "$\\frac{1}{2}$ (0.5)"
+      }
+    ],
+    "summary": [
+      "$\\lim_{x\\to a}f(x)$ is where $f(x)$ heads as $x$ approaches $a$ while keeping $x\\neq a$; when it equals $f(a)$, the function is continuous. A limit exists only when the one-sided limits from the left and right agree.",
+      "Find $\\frac{0}{0}$ forms by canceling or rationalizing, and limits as $x\\to\\pm\\infty$ by dividing by the highest-degree term. When taking $x$ out of a square root, $\\sqrt{x^2}=-x$ if $x<0$.",
+      "In radians, $\\frac{\\sin x}{x}\\to1$; and from $(1+h)^{\\frac{1}{h}}\\to e$ we get $\\frac{e^h-1}{h}\\to1$. Use them by matching forms, as in $\\frac{\\sin kx}{x}\\to k$ and $\\frac{e^{kx}-1}{x}\\to k$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

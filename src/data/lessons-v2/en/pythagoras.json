@@ -1,0 +1,219 @@
+{
+  "pythagoras/sides": {
+    "hook": {
+      "title": "How many meters do you save by cutting diagonally across a park from corner to corner?",
+      "lead": [
+        "A rectangular park is 8 m long and 6 m wide. To get from one corner to the opposite corner along the edges, you walk $8+6=14$ m. If you cut straight across diagonally, how many meters is it?",
+        "The diagonal path is the longest side of a right triangle whose other two sides are the length and the width. In a right triangle, the lengths of the three sides are tied together by a fixed relationship (the Pythagorean theorem), so if you know two sides, you can calculate the third. We start by drawing squares on the sides and work up to writing lengths with radicals."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Draw squares on the three sides, and the areas add up",
+        "paragraphs": [
+          "In a right triangle, the side opposite the right angle is called the hypotenuse. The hypotenuse is the longest of the three sides. In the park example, the two sides that form the right angle are 6 m and 8 m, and the hypotenuse is the diagonal path.",
+          "If you draw a square on each side, using that side as the square's side, the areas are $6^2=36$ and $8^2=64$. In a right triangle, the area of the square on the hypotenuse always equals the sum of the areas of the other two squares (we prove why in section 1 of the precise layer). Here $36+64=100$, so if the hypotenuse is $c$ m, then $c^2=100$; since $c$ is positive, $c=10$, and the shortcut saves 4 m. Even if you change the lengths of the two sides in this figure, the relationship still holds."
+        ],
+        "figures": [
+          {
+            "caption": "A right triangle whose two sides forming the right angle are 6 and 8 and whose hypotenuse is 10 (□ marks the right angle). $6^2+8^2=10^2$ holds.",
+            "shape": "triangle-type",
+            "numbers": "6, 8, 10"
+          }
+        ],
+        "demo": {
+          "id": "pythagoras/sides:squares"
+        },
+        "quick": {
+          "q": "A right triangle has the two sides forming the right angle equal to 9 cm and 12 cm. How many cm is the hypotenuse?",
+          "choices": null,
+          "answer": "15",
+          "why": "$9^2+12^2=81+144=225$, and $15^2=225$, so the hypotenuse is 15 cm."
+        }
+      },
+      {
+        "heading": "First, decide which side is the hypotenuse",
+        "paragraphs": [
+          "Before using the Pythagorean theorem, decide which side is the hypotenuse. The hypotenuse is the side opposite the right-angle vertex, that is, the side that does not pass through the right-angle vertex. In △ABC, if ∠C is the right angle, the side AB, which does not pass through C, is the hypotenuse.",
+          "The hypotenuse is not decided by the order of the letters in the side names or by how the figure is turned. Even if the figure is rotated, find the vertex with the right-angle mark, and the side opposite it is the hypotenuse."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In △PQR, ∠Q = 90°. Which side is the hypotenuse?",
+          "choices": [
+            "PQ",
+            "QR",
+            "PR"
+          ],
+          "answer": "PR",
+          "why": "The hypotenuse is the side that does not pass through the right-angle vertex Q, so it is PR."
+        }
+      },
+      {
+        "heading": "Use the sum to find the hypotenuse, the difference for the other sides",
+        "paragraphs": [
+          "If the two sides forming the right angle are $a$ and $b$ and the hypotenuse is $c$, then $a^2+b^2=c^2$. To find the hypotenuse, take the square root of the sum of squares $a^2+b^2$.",
+          "When you know the hypotenuse and one side and want the remaining side, rewrite it as $a^2=c^2-b^2$ and take the square root of the difference of squares. If the hypotenuse is 26 and one side is 10, then $26^2-10^2=676-100=576=24^2$, so the remaining side is 24. A length is positive, so use only the positive square root."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A right triangle has a hypotenuse of 41 cm and one side of 9 cm. How many cm is the remaining side?",
+          "choices": null,
+          "answer": "40",
+          "why": "$41^2-9^2=1681-81=1600=40^2$, so it is 40 cm. Since the hypotenuse is known, take the difference of squares."
+        }
+      },
+      {
+        "heading": "When it is not a whole number, simplify it as a radical",
+        "paragraphs": [
+          "If the two sides forming the right angle are 2 and 6, the square of the hypotenuse is $2^2+6^2=40$. 40 is not the square of any whole number, so we write the hypotenuse with a radical sign as $\\sqrt{40}$.",
+          "When the number under the radical sign has a square number such as $4,\\ 9,\\ 16$ as a factor, take the square root of that factor outside the radical sign and make the number inside as small as possible. $40=2^2\\times10$, so $\\sqrt{40}=2\\sqrt{10}$, which is about 6.32."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A right triangle has the two sides forming the right angle equal to 4 cm and 4 cm. What is the hypotenuse?",
+          "choices": [
+            "$8$ cm",
+            "$4\\sqrt{2}$ cm",
+            "$2\\sqrt{2}$ cm"
+          ],
+          "answer": "$4\\sqrt{2}$ cm",
+          "why": "$4^2+4^2=32=4^2\\times2$, so it is $\\sqrt{32}=4\\sqrt{2}$ cm (about 5.66 cm). It is not $4+4=8$."
+        }
+      },
+      {
+        "heading": "Right triangles of special shapes: use the side ratio in one step",
+        "paragraphs": [
+          "In an isosceles right triangle (angles $45^\\circ,\\ 45^\\circ,\\ 90^\\circ$), if the two equal sides are 1, the hypotenuse is $\\sqrt{1^2+1^2}=\\sqrt{2}$. The side ratio is $1:1:\\sqrt{2}$.",
+          "A right triangle with angles $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ is an equilateral triangle cut in half. If the shortest side is 1, the hypotenuse is 2, and the remaining side is $\\sqrt{2^2-1^2}=\\sqrt{3}$, so the side ratio is $1:\\sqrt{3}:2$. Once you know the ratio, the length of one side gives the other two by multiplication."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a right triangle with angles $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$, the shortest side is 4 cm. How many cm is the hypotenuse?",
+          "choices": null,
+          "answer": "8",
+          "why": "The side ratio is $1:\\sqrt{3}:2$, and the hypotenuse is twice the shortest side, so it is $4\\times2=8$ cm."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The Pythagorean theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea that \"the areas of the squares on the three sides add up\" is, precisely, the following theorem. If the two sides forming the right angle of a right triangle have lengths $a$ and $b$ and the hypotenuse has length $c$, then $a^2+b^2=c^2$. This is called the Pythagorean theorem."
+        ],
+        "formulas": [
+          "a^2+b^2=c^2"
+        ],
+        "after": [
+          "Derivation: inside a square with side $a+b$, place four copies of this right triangle, turning each one, so that their right-angle vertices sit at the four corners of the square. The quadrilateral formed inside has all four sides equal to $c$, and each of its angles is $180^\\circ$ minus the two acute angles of the right triangle (which add up to $90^\\circ$), that is, $90^\\circ$, so it is a square with side $c$. Writing the area of the large square in two ways gives $(a+b)^2=c^2+4\\times\\frac{1}{2}ab$; expanding the left side gives $a^2+2ab+b^2=c^2+2ab$, and subtracting $2ab$ from both sides gives $a^2+b^2=c^2$.",
+          "This relationship holds only for right triangles. In a triangle without a right angle, $a^2+b^2$ and $c^2$ are not equal (you can check this by changing ∠C in the first demo)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Formulas for finding side lengths",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"sum or difference\" is $a^2+b^2=c^2$ solved for the side you want to find. A length is positive, so take only the positive square root."
+        ],
+        "formulas": [
+          "c=\\sqrt{a^2+b^2}",
+          "a=\\sqrt{c^2-b^2},\\qquad b=\\sqrt{c^2-a^2}"
+        ],
+        "after": [
+          "The hypotenuse $c$ is the longest side, so $c^2-b^2$ is always positive. If the difference comes out 0 or less, you have either mixed up the hypotenuse or made a calculation error.",
+          "Common mistake: do not turn $\\sqrt{6^2+8^2}$ into $6+8=14$. A square root cannot be split over a sum, so first calculate $6^2+8^2=100$, then take $\\sqrt{100}=10$. Likewise, $\\sqrt{26^2-10^2}$ is 24, not $26-10=16$.",
+          "Common mistake: do not take the sum of squares when the hypotenuse is already known. With hypotenuse 26 and one side 10, writing $\\sqrt{26^2+10^2}=\\sqrt{776}$ gives a side longer than the hypotenuse."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing lengths that contain radicals",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $\\sqrt{40}=2\\sqrt{10}$ uses the following rule. When $a$ and $b$ are positive, $\\sqrt{a^2b}=a\\sqrt{b}$."
+        ],
+        "formulas": [
+          "\\sqrt{a^2b}=a\\sqrt{b}\\qquad(a>0,\\ b>0)"
+        ],
+        "after": [
+          "As in $\\sqrt{50}=\\sqrt{5^2\\times2}=5\\sqrt{2}$ and $\\sqrt{27}=\\sqrt{3^2\\times3}=3\\sqrt{3}$, split the number under the radical sign into the product of \"a square number\" and \"the rest.\" If you factor out the largest square number, one step is enough.",
+          "You can estimate the size of a length with a radical by squaring and comparing. $2\\sqrt{10}=\\sqrt{40}$, and $6^2=36<40<49=7^2$, so it is between 6 and 7."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Side ratios of special right triangles",
+        "fold": null,
+        "paragraphs": [
+          "The side ratios of the two triangles from earlier follow from the Pythagorean theorem. In an isosceles right triangle, if the two equal sides are 1, the hypotenuse is $\\sqrt{2}$; a right triangle with angles $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ is half of an equilateral triangle, so its hypotenuse is twice its shortest side."
+        ],
+        "formulas": [
+          "45^\\circ,\\ 45^\\circ,\\ 90^\\circ:\\quad 1:1:\\sqrt{2}",
+          "30^\\circ,\\ 60^\\circ,\\ 90^\\circ:\\quad 1:\\sqrt{3}:2"
+        ],
+        "after": [
+          "In a $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ triangle, the shortest side is opposite the $30^\\circ$ angle, and the side corresponding to $\\sqrt{3}$ is opposite the $60^\\circ$ angle. When you apply the ratio, check which side goes with which angle.",
+          "The diagonal of a square with side 5 corresponds to the $\\sqrt{2}$ in $1:1:\\sqrt{2}$, so it is $5\\sqrt{2}$. The height of an equilateral triangle with side 8 is the remaining side of a $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ triangle with hypotenuse 8 and shortest side 4, so it is $4\\sqrt{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The converse of the Pythagorean theorem",
+        "fold": null,
+        "paragraphs": [
+          "The Pythagorean theorem says \"if it is a right triangle, then $a^2+b^2=c^2$.\" Its converse, with the hypothesis and conclusion swapped, also holds: \"if the three side lengths $a$, $b$, $c$ satisfy $a^2+b^2=c^2$, then the angle opposite the side of length $c$ is a right angle.\""
+        ],
+        "after": [
+          "Derivation: build a separate right triangle whose two sides forming the right angle are $a$ and $b$. By the Pythagorean theorem, the square of its hypotenuse is $a^2+b^2$, that is, $c^2$, so its hypotenuse is $c$. It has all three pairs of sides equal to those of the original triangle, so the two are congruent, and the corresponding angle of the original is also a right angle.",
+          "A triangle with sides 5, 6, 8 has $5^2+6^2=61$ and $8^2=64$, which are not equal, so it is not a right triangle."
+        ],
+        "figures": [
+          {
+            "caption": "A triangle with sides 7, 24, 25. $7^2+24^2=49+576=625=25^2$, so the angle opposite the side of length 25 is a right angle.",
+            "shape": "triangle-type",
+            "numbers": "7, 24, 25"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In right triangle ABC with ∠C = 90°, AC = 20 cm and BC = 21 cm. Find the length of AB.",
+        "steps": [
+          "∠C is the right angle, so the side AB, which does not pass through C, is the hypotenuse.",
+          "$\\mathrm{AB}^2=20^2+21^2=400+441=841$.",
+          "$29^2=841$, and AB is positive, so AB = 29 cm."
+        ],
+        "answer": "AB = 29 cm"
+      },
+      {
+        "prompt": "In right triangle ABC with ∠B = 90°, AC = 9 cm and AB = 3 cm. Find the length of BC.",
+        "steps": [
+          "∠B is the right angle, so the side AC, which does not pass through B, is the hypotenuse. Since the hypotenuse is known, take the difference of squares.",
+          "$\\mathrm{BC}^2=9^2-3^2=81-9=72$.",
+          "$72=6^2\\times2$, so $\\mathrm{BC}=\\sqrt{72}=6\\sqrt{2}$ cm."
+        ],
+        "answer": "BC = $6\\sqrt{2}$ cm (about 8.49 cm)"
+      },
+      {
+        "prompt": "Find the height and the area of an equilateral triangle with side 10 cm.",
+        "steps": [
+          "Drawing a perpendicular from a vertex to the base splits the equilateral triangle into two congruent right triangles, and the base is divided into 5 cm each.",
+          "If the height is $h$ cm, it is a right triangle with hypotenuse 10 and one side 5, so $h^2=10^2-5^2=100-25=75$.",
+          "$75=5^2\\times3$, so $h=5\\sqrt{3}$ (this also matches the $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ ratio $5:5\\sqrt{3}:10$).",
+          "The area is $\\frac{1}{2}\\times10\\times5\\sqrt{3}=25\\sqrt{3}$ cm²."
+        ],
+        "answer": "Height $5\\sqrt{3}$ cm (about 8.66 cm), area $25\\sqrt{3}$ cm² (about 43.3 cm²)"
+      }
+    ],
+    "summary": [
+      "If the two sides forming the right angle of a right triangle are $a$ and $b$ and the hypotenuse is $c$, then $a^2+b^2=c^2$ (the Pythagorean theorem); the hypotenuse is the longest side, opposite the right-angle vertex.",
+      "To find the hypotenuse, take the square root of the sum of squares; to find another side, take the square root of the difference of squares; and make the number under the radical sign as small as possible, as in $\\sqrt{40}=2\\sqrt{10}$.",
+      "A $45^\\circ,\\ 45^\\circ,\\ 90^\\circ$ triangle has side ratio $1:1:\\sqrt{2}$, and a $30^\\circ,\\ 60^\\circ,\\ 90^\\circ$ triangle has side ratio $1:\\sqrt{3}:2$, so the remaining sides can be found by multiplication."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

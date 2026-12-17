@@ -1,0 +1,433 @@
+{
+  "inner-product/orthogonal": {
+    "hook": {
+      "title": "With \"axes that meet at right angles,\" each coordinate takes just one dot product",
+      "lead": [
+        "To find the coordinates of a point with respect to a slanted basis, we had to solve a system of equations. But if the basis vectors are at right angles to each other and have length 1, each coordinate is found by computing just one dot product, \"the point · the basis vector.\"",
+        "On this page, we extend the dot product and length we have used in the plane and in space to $\\mathbb R^n$, and cover orthogonality, orthonormal bases, and this mechanism of \"coefficient = dot product.\" Cosine similarity and principal component analysis, used in data analysis, are also built on this idea."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Dot product and length in n dimensions",
+        "paragraphs": [
+          "For vectors $\\mathbf u=(u_1,\\,\\dots,\\,u_n)$ and $\\mathbf v=(v_1,\\,\\dots,\\,v_n)$ in $\\mathbb R^n$, we define the dot product (inner product) as $\\mathbf u\\cdot\\mathbf v=u_1v_1+\\cdots+u_nv_n$. You just multiply component by component and add, the same calculation as in 2 and 3 dimensions.",
+          "The length (norm) of a vector is $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$. For example, the length of $(1,\\,1,\\,1,\\,1)$ is $\\sqrt{4}=2$. We can't draw a 4-dimensional picture, but we can compute dot products and lengths with formulas.",
+          "The distance between two points can be measured the same way, as the length of the difference vector, $\\|\\mathbf u-\\mathbf v\\|$. The distance between $(1,\\,2,\\,3,\\,4)$ and $(1,\\,0,\\,3,\\,5)$ is $\\|(0,\\,2,\\,0,\\,-1)\\|=\\sqrt5$. Writing vectors as columns, the dot product can also be written as the matrix product $\\mathbf u^{\\top}\\mathbf v$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(1,\\,0,\\,2,\\,-1)\\cdot(3,\\,1,\\,-1,\\,2)$?",
+          "choices": null,
+          "answer": "-1",
+          "why": "$1\\cdot3+0\\cdot1+2\\cdot(-1)+(-1)\\cdot2=3+0-2-2=-1$."
+        }
+      },
+      {
+        "heading": "A dot product of 0 means orthogonal",
+        "paragraphs": [
+          "In 2 dimensions, $\\mathbf u\\cdot\\mathbf v=\\|\\mathbf u\\|\\|\\mathbf v\\|\\cos\\theta$, so the dot product is exactly 0 when the angle $\\theta$ between the vectors is $90^\\circ$. So in $\\mathbb R^n$ too, we say that $\\mathbf u$ and $\\mathbf v$ are orthogonal when $\\mathbf u\\cdot\\mathbf v=0$.",
+          "For example, $(1,\\,2,\\,0,\\,-1)$ and $(0,\\,1,\\,1,\\,2)$ have dot product $0+2+0-2=0$, so they are orthogonal. In this figure, set the angle to $90^\\circ$ and check that the cosine similarity ($\\cos\\theta$) becomes 0."
+        ],
+        "demo": {
+          "id": "ai-ds:site:linalg/distances"
+        },
+        "quick": {
+          "q": "Which vector is orthogonal to $(1,\\,2,\\,-1)$?",
+          "choices": [
+            "$(2,\\,1,\\,1)$",
+            "$(1,\\,-1,\\,1)$",
+            "$(3,\\,-1,\\,1)$"
+          ],
+          "answer": "$(3,\\,-1,\\,1)$",
+          "why": "The dot products are, in order, $2+2-1=3$, $1-2-1=-2$, and $3-2-1=0$; only $(3,\\,-1,\\,1)$ gives 0."
+        }
+      },
+      {
+        "heading": "If they are orthogonal, they are linearly independent",
+        "paragraphs": [
+          "Nonzero vectors that are orthogonal to each other are always linearly independent. Taking the dot product of $c_1\\mathbf u_1+c_2\\mathbf u_2+c_3\\mathbf u_3=\\mathbf 0$ with $\\mathbf u_1$, orthogonality gives $c_1\\|\\mathbf u_1\\|^2=0$, so $c_1=0$. The other coefficients are 0 in the same way.",
+          "So if $n$ nonzero vectors in $\\mathbb R^n$ are orthogonal to each other, you know they form a basis without computing a determinant. However, the zero vector $\\mathbf 0$ is orthogonal to every vector (the dot product is 0), so the condition \"nonzero\" is essential.",
+          "For example, every pair among $(1,\\,1,\\,0)$, $(1,\\,-1,\\,0)$, $(0,\\,0,\\,1)$ has dot product 0, so they form a basis of $\\mathbb R^3$. Computing the determinant gives $-2\\neq0$, so they are indeed linearly independent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Three nonzero vectors in $\\mathbb R^3$ are pairwise orthogonal. Do these three form a basis of $\\mathbb R^3$?",
+          "choices": [
+            "Not necessarily",
+            "Yes, always"
+          ],
+          "answer": "Yes, always",
+          "why": "Nonzero, mutually orthogonal vectors are linearly independent, and three linearly independent vectors in $\\mathbb R^3$ form a basis."
+        }
+      },
+      {
+        "heading": "Make the lengths 1: orthonormal bases",
+        "paragraphs": [
+          "Dividing a nonzero vector $\\mathbf v$ by its length gives $\\mathbf v/\\|\\mathbf v\\|$, a vector with the same direction and length 1 (a unit vector). This is called normalizing.",
+          "A basis made of vectors that are mutually orthogonal and all of length 1 is called an orthonormal basis. The standard basis $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ is the typical example. $(1,\\,1)$ and $(1,\\,-1)$ are orthogonal but have length $\\sqrt2$, so dividing by $\\sqrt2$ gives the orthonormal basis $\\tfrac1{\\sqrt2}(1,\\,1)$, $\\tfrac1{\\sqrt2}(1,\\,-1)$.",
+          "\"Orthogonal\" and \"orthonormal\" are different words. An orthogonal basis is only mutually orthogonal; an orthonormal basis also has length 1. Normalizing each vector of an orthogonal basis gives an orthonormal basis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the first component of the unit vector obtained by normalizing $(2,\\,-1,\\,2)$?",
+          "choices": null,
+          "answer": "2/3",
+          "why": "$\\|(2,\\,-1,\\,2)\\|=\\sqrt{4+1+4}=3$, so the unit vector is $\\tfrac13(2,\\,-1,\\,2)$, and its first component is $\\tfrac23$."
+        }
+      },
+      {
+        "heading": "With an orthonormal basis, the coefficients are dot products",
+        "paragraphs": [
+          "If $\\mathbf e_1,\\,\\mathbf e_2$ is an orthonormal basis and $\\mathbf x=c_1\\mathbf e_1+c_2\\mathbf e_2$, then taking the dot product with $\\mathbf e_1$ gives $\\mathbf x\\cdot\\mathbf e_1=c_1\\cdot1+c_2\\cdot0=c_1$. That is, $c_1=\\mathbf x\\cdot\\mathbf e_1$ and $c_2=\\mathbf x\\cdot\\mathbf e_2$, and we find the coordinates without solving a system of equations.",
+          "What's more, the length can be computed as $\\|\\mathbf x\\|^2=c_1^2+c_2^2$, in the same form as ordinary coordinates. In this figure, rotate the axes and check that the distance to the foot of the perpendicular dropped from the point $\\mathbf x$ to an axis is exactly the dot product.",
+          "With a slanted basis, finding coordinates required solving a system of equations. With an orthonormal basis, each coefficient is determined by a single dot product, independent of the other basis vectors, and this is the same in 3 dimensions or $n$ dimensions."
+        ],
+        "demo": {
+          "id": "inner-product/orthogonal:onb-coords"
+        },
+        "quick": {
+          "q": "Writing $\\mathbf x=(5,\\,10)=c_1\\mathbf e_1+c_2\\mathbf e_2$ with the orthonormal basis $\\mathbf e_1=(\\tfrac35,\\,\\tfrac45)$, $\\mathbf e_2=(-\\tfrac45,\\,\\tfrac35)$, what is $c_1$?",
+          "choices": null,
+          "answer": "11",
+          "why": "$c_1=\\mathbf x\\cdot\\mathbf e_1=5\\cdot\\tfrac35+10\\cdot\\tfrac45=3+8=11$. In the same way, $c_2=-4+6=2$, and $11^2+2^2=125=\\|\\mathbf x\\|^2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Dot product and norm",
+        "fold": null,
+        "paragraphs": [
+          "\"Dot product and length in $n$ dimensions\" from before is, precisely, the following definition. Let $\\mathbf u,\\,\\mathbf v,\\,\\mathbf w\\in\\mathbb R^n$ and let $c$ be a real number."
+        ],
+        "formulas": [
+          "\\mathbf u\\cdot\\mathbf v=\\sum_{i=1}^nu_iv_i=\\mathbf u^{\\top}\\mathbf v,\\qquad\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}",
+          "\\mathbf u\\cdot\\mathbf v=\\mathbf v\\cdot\\mathbf u,\\quad(\\mathbf u+\\mathbf w)\\cdot\\mathbf v=\\mathbf u\\cdot\\mathbf v+\\mathbf w\\cdot\\mathbf v,\\quad(c\\mathbf u)\\cdot\\mathbf v=c(\\mathbf u\\cdot\\mathbf v),\\quad\\mathbf v\\cdot\\mathbf v\\ge0"
+        ],
+        "after": [
+          "$\\mathbf v\\cdot\\mathbf v=0$ only when $\\mathbf v=\\mathbf 0$. For length, $\\|c\\mathbf v\\|=|c|\\|\\mathbf v\\|$ holds.",
+          "By the Cauchy–Schwarz inequality $|\\mathbf u\\cdot\\mathbf v|\\le\\|\\mathbf u\\|\\|\\mathbf v\\|$, for nonzero $\\mathbf u,\\,\\mathbf v$ the value $\\cos\\theta=\\dfrac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf u\\|\\|\\mathbf v\\|}$ is between $-1$ and 1 inclusive, so the angle between vectors can be defined in $\\mathbb R^n$ too. This $\\cos\\theta$ is the cosine similarity.",
+          "Common mistake: $\\|\\mathbf v\\|$ is neither the sum of the components nor the sum of their squares; it is the square root of the sum of the squares. $\\|(1,\\,-2,\\,2)\\|$ is $3$, not $1$ or $9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Orthogonality and linear independence",
+        "fold": null,
+        "paragraphs": [
+          "\"A dot product of 0 means orthogonal\" and \"if they are orthogonal, they are linearly independent\" from before are, precisely, as follows."
+        ],
+        "formulas": [
+          "\\mathbf u\\perp\\mathbf v\\iff\\mathbf u\\cdot\\mathbf v=0",
+          "\\mathbf u_1,\\dots,\\mathbf u_k\\neq\\mathbf 0,\\ \\ \\mathbf u_i\\cdot\\mathbf u_j=0\\ (i\\neq j)\\ \\Longrightarrow\\ \\mathbf u_1,\\dots,\\mathbf u_k\\ \\text{are linearly independent}"
+        ],
+        "after": [
+          "Derivation: taking the dot product of $c_1\\mathbf u_1+\\cdots+c_k\\mathbf u_k=\\mathbf 0$ with $\\mathbf u_j$, the terms with $i\\neq j$ vanish, leaving $c_j\\|\\mathbf u_j\\|^2=0$. Since $\\mathbf u_j\\neq\\mathbf 0$, $\\|\\mathbf u_j\\|^2>0$, so $c_j=0$.",
+          "For orthogonal $\\mathbf u,\\,\\mathbf v$, $\\|\\mathbf u+\\mathbf v\\|^2=\\|\\mathbf u\\|^2+2\\,\\mathbf u\\cdot\\mathbf v+\\|\\mathbf v\\|^2=\\|\\mathbf u\\|^2+\\|\\mathbf v\\|^2$, so the Pythagorean theorem holds in $\\mathbb R^n$ too.",
+          "Common mistake: the converse is false. $(1,\\,0)$ and $(1,\\,1)$ are linearly independent but not orthogonal. Also, $\\mathbf 0$ is orthogonal to every vector, but a set containing $\\mathbf 0$ is not linearly independent."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Orthonormal bases and coefficients",
+        "fold": null,
+        "paragraphs": [
+          "\"The coefficients are dot products\" from before is, precisely, as follows. Let $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_n$ be an orthonormal basis of $\\mathbb R^n$."
+        ],
+        "formulas": [
+          "\\mathbf e_i\\cdot\\mathbf e_j=\\begin{cases}1&(i=j)\\\\0&(i\\neq j)\\end{cases}",
+          "\\mathbf x=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x\\|^2=\\sum_{i=1}^n(\\mathbf x\\cdot\\mathbf e_i)^2"
+        ],
+        "after": [
+          "Derivation: taking the dot product of $\\mathbf x=\\sum c_i\\mathbf e_i$ with $\\mathbf e_j$, $\\mathbf e_i\\cdot\\mathbf e_j$ is 1 only when $i=j$, so $\\mathbf x\\cdot\\mathbf e_j=c_j$. The formula for the length comes from $\\mathbf x\\cdot\\mathbf x=\\sum_i\\sum_jc_ic_j\\,\\mathbf e_i\\cdot\\mathbf e_j=\\sum_ic_i^2$.",
+          "Common mistake: for a basis $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_n$ that is only orthogonal, not of length 1, the coefficients are $c_i=\\dfrac{\\mathbf x\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}$; you must divide by $\\|\\mathbf u_i\\|^2$. For $\\mathbf u_1=(1,\\,1)$, $\\mathbf u_2=(1,\\,-1)$, and $\\mathbf x=(3,\\,1)$, $c_1=\\tfrac42=2$ and $c_2=\\tfrac22=1$, and $2(1,\\,1)+(1,\\,-1)=(3,\\,1)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Orthogonal matrices",
+        "fold": null,
+        "paragraphs": [
+          "A square matrix $Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_n)$ whose columns form an orthonormal basis is called an orthogonal matrix. The $(i,\\,j)$ entry of $Q^{\\top}Q$ is $\\mathbf e_i\\cdot\\mathbf e_j$, so the following holds."
+        ],
+        "formulas": [
+          "Q^{\\top}Q=I,\\qquad Q^{-1}=Q^{\\top},\\qquad(Q\\mathbf x)\\cdot(Q\\mathbf y)=\\mathbf x\\cdot\\mathbf y,\\qquad\\|Q\\mathbf x\\|=\\|\\mathbf x\\|"
+        ],
+        "after": [
+          "A transformation by an orthogonal matrix does not change lengths or angles. In the plane, rotations $\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}$ and reflections across lines through the origin are orthogonal matrices. Also, $\\det Q=\\pm1$.",
+          "For example, $Q=\\tfrac15\\begin{pmatrix}3&-4\\\\4&3\\end{pmatrix}$ has orthonormal columns, so it is an orthogonal matrix, and the length of $Q(5,\\,0)=(3,\\,4)$ stays $5$.",
+          "Common mistake: a matrix whose columns are only orthogonal, not of length 1, is not an orthogonal matrix. $\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$ has $Q^{\\top}Q=2I$, and it becomes an orthogonal matrix only after multiplying by $\\tfrac1{\\sqrt2}$."
+        ]
+      },
+      {
+        "heading": "Inner products of functions",
+        "fold": "advanced",
+        "paragraphs": [
+          "For functions on the interval $[-\\pi,\\,\\pi]$, we can define an inner product $\\langle f,\\,g\\rangle=\\displaystyle\\int_{-\\pi}^{\\pi}f(x)g(x)\\,dx$. It replaces the sum of products of components with the integral of the product of the function values."
+        ],
+        "formulas": [
+          "\\int_{-\\pi}^{\\pi}\\sin x\\cos x\\,dx=0,\\qquad\\int_{-\\pi}^{\\pi}\\sin^2x\\,dx=\\pi"
+        ],
+        "after": [
+          "With this inner product, $\\sin x$ and $\\cos x$ are orthogonal, and $\\sin mx,\\ \\cos nx$ are also mutually orthogonal. Representing a function as a combination of these is the Fourier series, and the idea of finding the coefficients by inner products is the same as the formula for coefficients with an orthonormal basis."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Check that $\\mathbf u=(1,\\,2,\\,0,\\,-1)$ and $\\mathbf v=(2,\\,-1,\\,3,\\,0)$ are orthogonal, and find $\\|\\mathbf u\\|$, $\\|\\mathbf v\\|$, and $\\|\\mathbf u+\\mathbf v\\|^2$.",
+        "steps": [
+          "$\\mathbf u\\cdot\\mathbf v=2-2+0+0=0$, so they are orthogonal.",
+          "$\\|\\mathbf u\\|=\\sqrt{1+4+0+1}=\\sqrt6$ and $\\|\\mathbf v\\|=\\sqrt{4+1+9+0}=\\sqrt{14}$.",
+          "They are orthogonal, so by the Pythagorean theorem $\\|\\mathbf u+\\mathbf v\\|^2=6+14=20$.",
+          "From $\\cos\\theta=\\dfrac{0}{\\sqrt6\\sqrt{14}}=0$, the angle between them is $90^\\circ$.",
+          "Check: $\\mathbf u+\\mathbf v=(3,\\,1,\\,3,\\,-1)$, and $9+1+9+1=20$."
+        ],
+        "answer": "The dot product is 0, so they are orthogonal; $\\|\\mathbf u\\|=\\sqrt6$, $\\|\\mathbf v\\|=\\sqrt{14}$, $\\|\\mathbf u+\\mathbf v\\|^2=20$"
+      },
+      {
+        "prompt": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$, $\\mathbf e_2=\\tfrac13(2,\\,1,\\,-2)$, $\\mathbf e_3=\\tfrac13(2,\\,-2,\\,1)$ form an orthonormal basis. Express $\\mathbf x=(3,\\,0,\\,3)$ in this basis.",
+        "steps": [
+          "To be safe, check: every pair is orthogonal, e.g. $\\mathbf e_1\\cdot\\mathbf e_2=\\tfrac19(2+2-4)=0$, and every vector has length 1, e.g. $\\|\\mathbf e_1\\|^2=\\tfrac19(1+4+4)=1$.",
+          "$c_1=\\mathbf x\\cdot\\mathbf e_1=\\tfrac13(3+0+6)=3$, $c_2=\\mathbf x\\cdot\\mathbf e_2=\\tfrac13(6+0-6)=0$, and $c_3=\\mathbf x\\cdot\\mathbf e_3=\\tfrac13(6+0+3)=3$.",
+          "So $\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$.",
+          "If the basis were not orthonormal, we would have had to solve a system of three equations in three unknowns.",
+          "Check: $3\\mathbf e_1+3\\mathbf e_3=(1,\\,2,\\,2)+(2,\\,-2,\\,1)=(3,\\,0,\\,3)$. The length also matches: $3^2+0^2+3^2=18=\\|\\mathbf x\\|^2$."
+        ],
+        "answer": "$\\mathbf x=3\\mathbf e_1+0\\,\\mathbf e_2+3\\mathbf e_3$"
+      },
+      {
+        "prompt": "Find a vector orthogonal to both $(1,\\,1,\\,0)$ and $(0,\\,1,\\,1)$, and scale it to length 1.",
+        "steps": [
+          "Let the vector be $(x,\\,y,\\,z)$; then $x+y=0$ and $y+z=0$.",
+          "Setting $y=-1$ gives $x=1$ and $z=1$, so the answer is any nonzero constant multiple of $(1,\\,-1,\\,1)$.",
+          "$\\|(1,\\,-1,\\,1)\\|=\\sqrt{1+1+1}=\\sqrt3$, so scaled to length 1 it is $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$ (its $-1$ multiple is also correct).",
+          "Choosing differently gives the same direction. Setting $x=1$ gives $y=-1$ and $z=1$, again $(1,\\,-1,\\,1)$. There are 2 conditions and 3 unknowns, so the answer is determined up to one direction (a line through the origin). This method works in any number of dimensions.",
+          "Check: $(1,\\,-1,\\,1)\\cdot(1,\\,1,\\,0)=1-1+0=0$ and $(1,\\,-1,\\,1)\\cdot(0,\\,1,\\,1)=0-1+1=0$."
+        ],
+        "answer": "Any nonzero constant multiple of $(1,\\,-1,\\,1)$. With length 1: $\\tfrac1{\\sqrt3}(1,\\,-1,\\,1)$ ($\\|(1,\\,-1,\\,1)\\|^2=3$)"
+      }
+    ],
+    "summary": [
+      "The dot product in $\\mathbb R^n$ is $\\mathbf u\\cdot\\mathbf v=\\sum u_iv_i$ and the length is $\\|\\mathbf v\\|=\\sqrt{\\mathbf v\\cdot\\mathbf v}$; when $\\mathbf u\\cdot\\mathbf v=0$, we say the vectors are orthogonal.",
+      "Nonzero, mutually orthogonal vectors are linearly independent, and a basis of mutually orthogonal vectors of length 1 is called an orthonormal basis. Distinguish a set that is only orthogonal from one that has also been scaled to length 1.",
+      "With an orthonormal basis, the coefficients are $c_i=\\mathbf x\\cdot\\mathbf e_i$ and the length is $\\|\\mathbf x\\|^2=\\sum c_i^2$. An orthogonal matrix, made from an orthonormal basis, satisfies $Q^{-1}=Q^{\\top}$ and preserves lengths and angles."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inner-product/gram-schmidt": {
+    "hook": {
+      "title": "Turning a slanted basis into a right-angled one",
+      "lead": [
+        "With an orthonormal basis, each coordinate takes just one dot product, and length can be computed as the sum of the squares of the components. But the bases given in problems are usually slanted from the start.",
+        "The Gram–Schmidt process is a procedure that turns a slanted basis into an orthonormal basis that spans the same space. All it does is repeat \"subtract the components in the directions already made, and scale what remains to length 1.\" On this page, we start from its building block, the orthogonal projection, and cover the procedure, why it works, and its application to shortest distances."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Orthogonal projection: extracting the component in one direction",
+        "paragraphs": [
+          "The component of $\\mathbf v$ in the direction of a nonzero vector $\\mathbf u$ is called the orthogonal projection of $\\mathbf v$ onto $\\mathbf u$ and is written $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u$. It is the foot of the perpendicular dropped from the tip of $\\mathbf v$ to the line of $\\mathbf u$.",
+          "For $\\mathbf v=(1,\\,3)$ and $\\mathbf u=(2,\\,1)$, $\\mathbf v\\cdot\\mathbf u=2+3=5$ and $\\|\\mathbf u\\|^2=5$, so $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac55(2,\\,1)=(2,\\,1)$.",
+          "The length of the projection is $\\dfrac{|\\mathbf v\\cdot\\mathbf u|}{\\|\\mathbf u\\|}=\\|\\mathbf v\\||\\cos\\theta|$, the length of the \"shadow of $\\mathbf v$ in the direction of $\\mathbf u$.\" If the coefficient $\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$ is negative, the projection points opposite to $\\mathbf u$. Multiplying $\\mathbf u$ by any nonzero number doesn't change the projection itself."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $\\mathbf v=(4,\\,1)$ and $\\mathbf u=(1,\\,1)$, what is the coefficient $k$ in $\\operatorname{proj}_{\\mathbf u}\\mathbf v=k\\mathbf u$?",
+          "choices": null,
+          "answer": "5/2",
+          "why": "$k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac{4+1}{1+1}=\\dfrac52$. Divide by $\\|\\mathbf u\\|^2=2$, not by $\\|\\mathbf u\\|=\\sqrt2$."
+        }
+      },
+      {
+        "heading": "What remains after subtracting is orthogonal to u",
+        "paragraphs": [
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$, what remains after subtracting the projection from $\\mathbf v$, is orthogonal to $\\mathbf u$. In the example above, $(1,\\,3)-(2,\\,1)=(-1,\\,2)$, and $(-1,\\,2)\\cdot(2,\\,1)=-2+2=0$.",
+          "In this way, $\\mathbf v$ is split into a component in the direction of $\\mathbf u$ and a component orthogonal to $\\mathbf u$. In this figure, move the tips of $\\mathbf u$ and $\\mathbf v$ and check that what remains (red) is always at a right angle to $\\mathbf u$.",
+          "Whether you use $\\mathbf v$ before subtracting or what remains after, the space spanned together with $\\mathbf u$ is the same. If $\\mathbf u,\\ \\mathbf v$ are linearly independent, $\\mathbf u$ and $\\operatorname{orth}_{\\mathbf u}\\mathbf v$ form an orthogonal basis of the same plane. The Gram–Schmidt process is just this one subtraction, repeated."
+        ],
+        "demo": {
+          "id": "inner-product/gram-schmidt:subtract"
+        },
+        "quick": {
+          "q": "For $\\mathbf v=(5,\\,0)$ and $\\mathbf u=(1,\\,2)$, which is $\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$?",
+          "choices": [
+            "$(4,\\,-2)$",
+            "$(6,\\,2)$",
+            "$(-1,\\,-2)$"
+          ],
+          "answer": "$(4,\\,-2)$",
+          "why": "$\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}=\\dfrac55=1$, so the projection is $(1,\\,2)$, and what remains is $(5,\\,0)-(1,\\,2)=(4,\\,-2)$. $(4,\\,-2)\\cdot(1,\\,2)=0$, so it is orthogonal."
+        }
+      },
+      {
+        "heading": "Orthogonalizing a basis of two vectors",
+        "paragraphs": [
+          "Let's make an orthonormal basis of the plane spanned by $\\mathbf v_1=(1,\\,1,\\,0)$ and $\\mathbf v_2=(1,\\,0,\\,1)$. First set $\\mathbf u_1=\\mathbf v_1$, and subtract from $\\mathbf v_2$ its component in the direction of $\\mathbf u_1$. Since $\\mathbf v_2\\cdot\\mathbf u_1=1$ and $\\|\\mathbf u_1\\|^2=2$, $\\mathbf u_2=(1,\\,0,\\,1)-\\tfrac12(1,\\,1,\\,0)=(\\tfrac12,\\,-\\tfrac12,\\,1)$.",
+          "To avoid fractions, you may double it to get $(1,\\,-1,\\,2)$. Finally, dividing by the lengths gives the orthonormal basis $\\mathbf e_1=\\tfrac1{\\sqrt2}(1,\\,1,\\,0)$, $\\mathbf e_2=\\tfrac1{\\sqrt6}(1,\\,-1,\\,2)$. You can also confirm orthogonality with $(1,\\,1,\\,0)\\cdot(1,\\,-1,\\,2)=0$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "May you replace the intermediate result $\\mathbf u_2=(\\tfrac12,\\,-\\tfrac12,\\,1)$ by twice it, $(1,\\,-1,\\,2)$, and continue with the next calculation?",
+          "choices": [
+            "No, you may not multiply by a constant",
+            "Yes, multiplying by a constant is fine"
+          ],
+          "answer": "Yes, multiplying by a constant is fine",
+          "why": "Multiplying by a nonzero constant doesn't change the direction, and neither the orthogonality to $\\mathbf u_1$ nor the spanned space changes. Dividing by the length at the end gives the same $\\mathbf e_2$."
+        }
+      },
+      {
+        "heading": "For the third vector, subtract the components in two directions",
+        "paragraphs": [
+          "When we add a third vector $\\mathbf v_3=(0,\\,1,\\,1)$, we subtract its components in the directions of both $\\mathbf u_1$ and $\\mathbf u_2$. With $\\mathbf u_2=(1,\\,-1,\\,2)$, $\\mathbf v_3\\cdot\\mathbf u_1=1$, $\\mathbf v_3\\cdot\\mathbf u_2=-1+2=1$, and $\\|\\mathbf u_2\\|^2=6$.",
+          "$\\mathbf u_3=(0,\\,1,\\,1)-\\tfrac12(1,\\,1,\\,0)-\\tfrac16(1,\\,-1,\\,2)=(-\\tfrac23,\\,\\tfrac23,\\,\\tfrac23)$, in the direction of $(-1,\\,1,\\,1)$. Adding $\\mathbf e_3=\\tfrac1{\\sqrt3}(-1,\\,1,\\,1)$ gives the orthonormal basis $\\mathbf e_1,\\,\\mathbf e_2,\\,\\mathbf e_3$ of $\\mathbb R^3$.",
+          "The components to subtract are in the directions of the already orthogonalized $\\mathbf u_1,\\,\\mathbf u_2$, not the original $\\mathbf v_1,\\,\\mathbf v_2$. $\\mathbf v_1,\\,\\mathbf v_2$ are not orthogonal, so subtracting the components in their directions does not give an orthogonal vector."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When orthogonalizing a fourth vector $\\mathbf v_4$ in $\\mathbb R^4$, how many projections do you subtract?",
+          "choices": null,
+          "answer": "3",
+          "why": "You subtract the components in the three directions already made, $\\mathbf u_1,\\,\\mathbf u_2,\\,\\mathbf u_3$. For the $k$th vector, you subtract $k-1$ projections."
+        }
+      },
+      {
+        "heading": "The span doesn't change, and dependence produces 0",
+        "paragraphs": [
+          "$\\mathbf u_k$ is $\\mathbf v_k$ minus constant multiples of $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{k-1}$, so the space spanned by $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_k$ is the same as the space spanned by $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$. Orthogonalizing doesn't change the space you are working with.",
+          "If $\\mathbf v_k$ is a linear combination of the earlier vectors, what remains is $\\mathbf 0$. $\\mathbf 0$ can't be divided by its length, so discard that vector and move on. This means the procedure also tests for linear independence.",
+          "For example, with $\\mathbf v_1=(1,\\,1,\\,0)$, $\\mathbf v_2=(1,\\,0,\\,1)$, and $\\mathbf v_3=(2,\\,1,\\,1)=\\mathbf v_1+\\mathbf v_2$, what remains of the third vector is $\\mathbf 0$, and the spanned space is the plane already determined by the first two."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\mathbf v_2=3\\mathbf v_1$, with $\\mathbf u_1=\\mathbf v_1$, what do you get when you compute $\\mathbf u_2=\\mathbf v_2-\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2$?",
+          "choices": [
+            "A nonzero vector orthogonal to $\\mathbf u_1$",
+            "The zero vector",
+            "$\\mathbf v_2$ itself"
+          ],
+          "answer": "The zero vector",
+          "why": "$\\operatorname{proj}_{\\mathbf u_1}\\mathbf v_2=\\dfrac{3\\|\\mathbf v_1\\|^2}{\\|\\mathbf v_1\\|^2}\\mathbf v_1=3\\mathbf v_1=\\mathbf v_2$, so what remains is $\\mathbf 0$. This is because $\\mathbf v_1,\\,\\mathbf v_2$ are linearly dependent."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Orthogonal projection",
+        "fold": null,
+        "paragraphs": [
+          "\"Extracting the component in one direction\" from before is, precisely, as follows. Assume $\\mathbf u\\neq\\mathbf 0$."
+        ],
+        "formulas": [
+          "\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\frac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\,\\mathbf u,\\qquad\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v,\\qquad(\\operatorname{orth}_{\\mathbf u}\\mathbf v)\\cdot\\mathbf u=0"
+        ],
+        "after": [
+          "Derivation: finding the $k$ for which $\\mathbf v-k\\mathbf u$ is orthogonal to $\\mathbf u$, $(\\mathbf v-k\\mathbf u)\\cdot\\mathbf u=\\mathbf v\\cdot\\mathbf u-k\\|\\mathbf u\\|^2=0$ gives $k=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}$. There is only one way to split $\\mathbf v$ like this into \"a constant multiple of $\\mathbf u$ + a vector orthogonal to $\\mathbf u$.\"",
+          "If $\\mathbf u$ is a unit vector $\\mathbf e$, the denominator is 1, so $\\operatorname{proj}_{\\mathbf e}\\mathbf v=(\\mathbf v\\cdot\\mathbf e)\\,\\mathbf e$. Also, multiplying $\\mathbf u$ by a nonzero constant doesn't change the projection (both the numerator and the denominator are multiplied by the square of the constant).",
+          "Common mistake: the denominator is $\\|\\mathbf u\\|^2$, not $\\|\\mathbf u\\|$. Also, $\\operatorname{proj}_{\\mathbf u}\\mathbf v$ and $\\operatorname{proj}_{\\mathbf v}\\mathbf u$ are different: the first is a vector in the direction of $\\mathbf u$, and the second is in the direction of $\\mathbf v$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The Gram–Schmidt process",
+        "fold": null,
+        "paragraphs": [
+          "The procedure from before is, precisely, as follows. Let $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ be linearly independent vectors."
+        ],
+        "formulas": [
+          "\\mathbf u_1=\\mathbf v_1,\\qquad\\mathbf u_j=\\mathbf v_j-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,\\mathbf u_i\\quad(j=2,\\dots,k)",
+          "\\mathbf e_j=\\frac{\\mathbf u_j}{\\|\\mathbf u_j\\|}\\quad(j=1,\\dots,k)"
+        ],
+        "after": [
+          "The resulting $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ are orthonormal, and for every $j$, $\\operatorname{span}\\{\\mathbf e_1,\\dots,\\mathbf e_j\\}=\\operatorname{span}\\{\\mathbf v_1,\\dots,\\mathbf v_j\\}$. The form that normalizes along the way and then subtracts, $\\mathbf u_j=\\mathbf v_j-\\sum_{i<j}(\\mathbf v_j\\cdot\\mathbf e_i)\\,\\mathbf e_i$, also gives the same $\\mathbf e_j$.",
+          "Common mistake: what you subtract are the projections of $\\mathbf v_j$ onto the already orthogonalized $\\mathbf u_i$ (or $\\mathbf e_i$). Subtracting the projections onto the original $\\mathbf v_i$ does not, in general, give an orthogonal vector. Also, changing the order of the vectors changes the resulting orthonormal basis."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why it is orthogonal",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's confirm \"what remains after subtracting is orthogonal\" from before for three or more vectors. Suppose $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ are already mutually orthogonal."
+        ],
+        "formulas": [
+          "\\mathbf u_j\\cdot\\mathbf u_m=\\mathbf v_j\\cdot\\mathbf u_m-\\sum_{i=1}^{j-1}\\frac{\\mathbf v_j\\cdot\\mathbf u_i}{\\|\\mathbf u_i\\|^2}\\,(\\mathbf u_i\\cdot\\mathbf u_m)=\\mathbf v_j\\cdot\\mathbf u_m-\\frac{\\mathbf v_j\\cdot\\mathbf u_m}{\\|\\mathbf u_m\\|^2}\\|\\mathbf u_m\\|^2=0\\quad(m<j)"
+        ],
+        "after": [
+          "In the sum, $\\mathbf u_i\\cdot\\mathbf u_m$ is nonzero only when $i=m$, so only one term remains, and it cancels out. Using this in turn for $j=2,\\,3,\\,\\dots$, all the $\\mathbf u_j$ are mutually orthogonal.",
+          "Also, if $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_k$ are linearly independent, then $\\mathbf u_j\\neq\\mathbf 0$. If $\\mathbf u_j=\\mathbf 0$, then $\\mathbf v_j$ would be a linear combination of $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$, that is, of $\\mathbf v_1,\\,\\dots,\\,\\mathbf v_{j-1}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Projection onto a subspace and the shortest distance",
+        "fold": null,
+        "paragraphs": [
+          "Orthogonal projection extends from lines to any subspace $W$. Let $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_k$ be an orthonormal basis of $W$."
+        ],
+        "formulas": [
+          "\\operatorname{proj}_W\\mathbf x=\\sum_{i=1}^k(\\mathbf x\\cdot\\mathbf e_i)\\,\\mathbf e_i,\\qquad\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|\\le\\|\\mathbf x-\\mathbf w\\|\\quad(\\mathbf w\\in W)"
+        ],
+        "after": [
+          "$\\mathbf x-\\operatorname{proj}_W\\mathbf x$ is orthogonal to every vector of $W$, and $\\operatorname{proj}_W\\mathbf x$ is the point of $W$ closest to $\\mathbf x$. This is because, for $\\mathbf w\\in W$, the Pythagorean theorem gives $\\|\\mathbf x-\\mathbf w\\|^2=\\|\\mathbf x-\\operatorname{proj}_W\\mathbf x\\|^2+\\|\\operatorname{proj}_W\\mathbf x-\\mathbf w\\|^2$.",
+          "So the distance from a point to a line or plane is $\\|\\operatorname{orth}\\|$, the length of what remains after subtracting. The method of least squares is also a problem of finding this \"closest point.\"",
+          "Common mistake: when the basis of $W$ is not orthonormal, adding the projections onto each basis vector does not give $\\operatorname{proj}_W\\mathbf x$. First make an orthonormal basis with Gram–Schmidt, then add."
+        ]
+      },
+      {
+        "heading": "QR decomposition",
+        "fold": "advanced",
+        "paragraphs": [
+          "If we apply Gram–Schmidt to a matrix $A=(\\mathbf v_1\\ \\cdots\\ \\mathbf v_k)$ with linearly independent columns, each $\\mathbf v_j$ can be written as a linear combination of $\\mathbf e_1,\\,\\dots,\\,\\mathbf e_j$ alone. Expressing this with matrices gives the QR decomposition."
+        ],
+        "formulas": [
+          "A=QR,\\qquad Q=(\\mathbf e_1\\ \\cdots\\ \\mathbf e_k),\\qquad R=\\begin{pmatrix}\\mathbf v_1\\cdot\\mathbf e_1&\\mathbf v_2\\cdot\\mathbf e_1&\\cdots\\\\0&\\mathbf v_2\\cdot\\mathbf e_2&\\cdots\\\\\\vdots&&\\ddots\\end{pmatrix}"
+        ],
+        "after": [
+          "The columns of $Q$ are orthonormal, and $R$ is an upper triangular matrix. It is used for least-squares calculations and in the QR algorithm for computing eigenvalues numerically. In actual numerical computation, variants that are more robust to rounding errors (the modified Gram–Schmidt method and Householder transformations) are used."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the component $\\operatorname{orth}_{\\mathbf u}\\mathbf v$ of $\\mathbf v=(1,\\,4)$ orthogonal to $\\mathbf u=(3,\\,1)$, obtained by subtracting the component in the direction of $\\mathbf u$.",
+        "steps": [
+          "$\\mathbf v\\cdot\\mathbf u=3+4=7$ and $\\|\\mathbf u\\|^2=9+1=10$.",
+          "$\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\tfrac7{10}(3,\\,1)=(\\tfrac{21}{10},\\,\\tfrac7{10})$.",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf v=(1,\\,4)-(\\tfrac{21}{10},\\,\\tfrac7{10})=(-\\tfrac{11}{10},\\,\\tfrac{33}{10})$.",
+          "Check: $(-\\tfrac{11}{10})\\cdot3+\\tfrac{33}{10}\\cdot1=0$, so it is orthogonal to $\\mathbf u$. Adding back gives $\\operatorname{proj}+\\operatorname{orth}=(1,\\,4)$."
+        ],
+        "answer": "$(-\\tfrac{11}{10},\\,\\tfrac{33}{10})=(-1.1,\\,3.3)$"
+      },
+      {
+        "prompt": "Orthonormalize $\\mathbf v_1=(1,\\,2,\\,2)$ and $\\mathbf v_2=(3,\\,0,\\,3)$ by the Gram–Schmidt process.",
+        "steps": [
+          "$\\mathbf u_1=\\mathbf v_1=(1,\\,2,\\,2)$, and $\\|\\mathbf u_1\\|^2=9$.",
+          "$\\mathbf v_2\\cdot\\mathbf u_1=3+0+6=9$, so $\\mathbf u_2=(3,\\,0,\\,3)-\\tfrac99(1,\\,2,\\,2)=(2,\\,-2,\\,1)$.",
+          "Check: $\\mathbf u_1\\cdot\\mathbf u_2=2-4+2=0$.",
+          "$\\mathbf u_2$ lies in the plane spanned by $\\mathbf v_1,\\,\\mathbf v_2$, and can be written as the linear combination $\\mathbf u_2=\\mathbf v_2-\\mathbf v_1$.",
+          "$\\|\\mathbf u_1\\|=3$ and $\\|\\mathbf u_2\\|=\\sqrt{4+4+1}=3$, so $\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$ and $\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$."
+        ],
+        "answer": "$\\mathbf e_1=\\tfrac13(1,\\,2,\\,2)$, $\\mathbf e_2=\\tfrac13(2,\\,-2,\\,1)$ (both divided by their length $\\sqrt9=3$)"
+      },
+      {
+        "prompt": "Find the distance from the point $\\mathbf x=(2,\\,1,\\,3)$ to the line through the origin with direction $\\mathbf u=(1,\\,-1,\\,1)$.",
+        "steps": [
+          "$\\mathbf x\\cdot\\mathbf u=2-1+3=4$ and $\\|\\mathbf u\\|^2=3$, so $\\operatorname{proj}_{\\mathbf u}\\mathbf x=\\tfrac43(1,\\,-1,\\,1)$. This is the point on the line closest to $\\mathbf x$.",
+          "$\\operatorname{orth}_{\\mathbf u}\\mathbf x=(2,\\,1,\\,3)-(\\tfrac43,\\,-\\tfrac43,\\,\\tfrac43)=(\\tfrac23,\\,\\tfrac73,\\,\\tfrac53)$. Check: $\\tfrac23-\\tfrac73+\\tfrac53=0$.",
+          "The distance is $\\|\\operatorname{orth}_{\\mathbf u}\\mathbf x\\|=\\tfrac13\\sqrt{4+49+25}=\\tfrac{\\sqrt{78}}3$.",
+          "Checking with the Pythagorean theorem too: $\\|\\mathbf x\\|^2=14$ and $\\|\\operatorname{proj}_{\\mathbf u}\\mathbf x\\|^2=\\tfrac{16}9\\cdot3=\\tfrac{16}3$, and $14-\\tfrac{16}3=\\tfrac{26}3=\\tfrac{78}9$."
+        ],
+        "answer": "$\\dfrac{\\sqrt{78}}3\\approx2.944$"
+      }
+    ],
+    "summary": [
+      "The projection onto $\\mathbf u\\neq\\mathbf 0$ is $\\operatorname{proj}_{\\mathbf u}\\mathbf v=\\dfrac{\\mathbf v\\cdot\\mathbf u}{\\|\\mathbf u\\|^2}\\mathbf u$, and what remains, $\\operatorname{orth}_{\\mathbf u}\\mathbf v=\\mathbf v-\\operatorname{proj}_{\\mathbf u}\\mathbf v$, is orthogonal to $\\mathbf u$. The denominator is $\\|\\mathbf u\\|^2$.",
+      "In the Gram–Schmidt process, you subtract from $\\mathbf v_j$ all its projections onto the already-made $\\mathbf u_1,\\,\\dots,\\,\\mathbf u_{j-1}$ to get $\\mathbf u_j$, and finally divide by the lengths. The spanned space doesn't change, and a linearly dependent vector produces $\\mathbf 0$.",
+      "With an orthonormal basis, the projection onto a subspace can be written with dot products, and it is the closest point in the subspace. The distance from a point to a line or plane is the length of what remains after subtracting."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

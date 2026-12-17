@@ -1,0 +1,1912 @@
+{
+  "trig/values": {
+    "hook": {
+      "title": "How many meters below the center is the Ferris wheel car?",
+      "lead": [
+        "On a Ferris wheel of radius $50$ m, a car has turned $210^\\circ$ counterclockwise from the point level with the center (on the right). How many meters above or below the center's height is the car?",
+        "For angles over $90^\\circ$, the trigonometric ratios defined with right triangles can't be used as they are. So we use the coordinates of a point moving around a circle to extend $\\sin$, $\\cos$, and $\\tan$ to angles of any size.",
+        "The answer is $50\\sin210^\\circ=-25$: the car is $25$ m below the center. Let's see how this calculation works using the unit circle."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The coordinates of a point on the unit circle are cos and sin",
+        "paragraphs": [
+          "The circle of radius $1$ centered at the origin is called the unit circle. Let $\\mathrm{P}$ be the point on the unit circle reached by turning counterclockwise through an angle $\\theta$ from the positive direction of the $x$-axis; we define the $x$-coordinate of $\\mathrm{P}$ to be $\\cos\\theta$ and the $y$-coordinate to be $\\sin\\theta$.",
+          "In this item, angles are written in radian measure. $\\pi$ corresponds to $180^\\circ$, so $\\frac{\\pi}{6}=30^\\circ$, $\\frac{\\pi}{4}=45^\\circ$, $\\frac{\\pi}{3}=60^\\circ$, $\\frac{\\pi}{2}=90^\\circ$, and $2\\pi=360^\\circ$ (this is covered in detail in the item \"Radian measure\"). For example, if $\\theta=\\frac{\\pi}{3}$, then $\\mathrm{P}\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$, so $\\cos\\frac{\\pi}{3}=\\frac{1}{2}$ and $\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$. For $0<\\theta<\\frac{\\pi}{2}$, these agree with the values defined using right triangles.",
+          "Moving the point $\\mathrm{P}$ in this figure, you can see that $\\sin\\theta$ and $\\cos\\theta$ are determined as coordinates even when the angle is over $\\frac{\\pi}{2}$, negative, or over $2\\pi$."
+        ],
+        "demo": {
+          "id": "trig/values:unit-circle"
+        },
+        "quick": {
+          "q": "What is the value of $\\sin\\frac{\\pi}{2}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The point for $\\theta=\\frac{\\pi}{2}$ is the top of the unit circle, $(0,\\,1)$, so $\\sin\\frac{\\pi}{2}=1$ and $\\cos\\frac{\\pi}{2}=0$."
+        }
+      },
+      {
+        "heading": "The quadrant determines the sign",
+        "paragraphs": [
+          "$\\cos\\theta$ is the point's $x$-coordinate and $\\sin\\theta$ its $y$-coordinate, so the signs are determined by which quadrant the point $\\mathrm{P}$ is in. In Quadrant I both are positive; in Quadrant II, $\\cos\\theta<0$ and $\\sin\\theta>0$.",
+          "In Quadrant III both are negative; in Quadrant IV, $\\cos\\theta>0$ and $\\sin\\theta<0$. For example, $\\frac{2\\pi}{3}$ is an angle in Quadrant II, so, as in this figure, $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$ is negative.",
+          "At the angles on the boundaries between quadrants ($0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2}$), the point is on a coordinate axis, so either $\\sin$ or $\\cos$ is $0$."
+        ],
+        "figures": [
+          {
+            "caption": "On the unit circle, the point for angle $\\frac{\\pi}{3}$ is $\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$, and the point for angle $\\frac{2\\pi}{3}$ is $\\left(-\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$. The two points are symmetric about the $y$-axis.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.5,
+                  "y": 0.8660254037844386,
+                  "label": "π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "2π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the sign of $\\cos\\frac{4\\pi}{5}$?",
+          "choices": [
+            "Negative",
+            "Positive",
+            "$0$"
+          ],
+          "answer": "Negative",
+          "why": "Since $\\frac{\\pi}{2}<\\frac{4\\pi}{5}<\\pi$, it is an angle in Quadrant II, and the $x$-coordinate is negative."
+        }
+      },
+      {
+        "heading": "Find values using the reference angle",
+        "paragraphs": [
+          "The point for $\\frac{7\\pi}{6}$ is where the point for $\\frac{\\pi}{6}$ goes when reflected through the origin. Its coordinates are those of the point for $\\frac{\\pi}{6}$, $\\left(\\frac{\\sqrt{3}}{2},\\,\\frac{1}{2}\\right)$, with both signs changed.",
+          "In this way, the size of the values is determined by the acute angle (here $\\frac{\\pi}{6}$) that the segment $\\mathrm{OP}$, joining the origin $\\mathrm{O}$ and the point $\\mathrm{P}$ for angle $\\theta$, makes with the $x$-axis, and the sign is determined by the quadrant. Here we call this acute angle the reference angle. $\\frac{7\\pi}{6}$ is in Quadrant III, so $\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$.",
+          "The Ferris wheel's $210^\\circ$ is $180^\\circ+30^\\circ$, so it is $\\pi+\\frac{\\pi}{6}=\\frac{7\\pi}{6}$, and the height is $50\\sin\\frac{7\\pi}{6}$. On a circle of radius $50$, the coordinates are $50$ times the unit-circle values."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\sin\\frac{7\\pi}{6}$?",
+          "choices": [
+            "$\\frac{1}{2}$",
+            "$-\\frac{1}{2}$",
+            "$-\\frac{\\sqrt{3}}{2}$"
+          ],
+          "answer": "$-\\frac{1}{2}$",
+          "why": "Its size is the same as $\\sin\\frac{\\pi}{6}=\\frac{1}{2}$, and since it is in Quadrant III, the $y$-coordinate is negative."
+        }
+      },
+      {
+        "heading": "One full turn brings you back to the same values",
+        "paragraphs": [
+          "Increasing the angle by $2\\pi$ (one full turn) brings the point $\\mathrm{P}$ back to the same position. So $\\sin$ and $\\cos$ of $\\frac{13\\pi}{6}=2\\pi+\\frac{\\pi}{6}$ have the same values as for $\\frac{\\pi}{6}$.",
+          "A negative angle is an angle turned clockwise. The point for $-\\frac{\\pi}{3}$ is the reflection of the point for $\\frac{\\pi}{3}$ across the $x$-axis, so $\\cos\\left(-\\frac{\\pi}{3}\\right)=\\frac{1}{2}$ and $\\sin\\left(-\\frac{\\pi}{3}\\right)=-\\frac{\\sqrt{3}}{2}$.",
+          "For large or negative angles, first add or subtract multiples of $2\\pi$ to get an angle between $0$ and $2\\pi$, then think about the quadrant and the reference angle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\cos\\frac{9\\pi}{4}$?",
+          "choices": [
+            "$-\\frac{\\sqrt{2}}{2}$",
+            "$\\frac{1}{2}$",
+            "$\\frac{\\sqrt{2}}{2}$"
+          ],
+          "answer": "$\\frac{\\sqrt{2}}{2}$",
+          "why": "$\\frac{9\\pi}{4}=2\\pi+\\frac{\\pi}{4}$, so it is the same as $\\cos\\frac{\\pi}{4}=\\frac{\\sqrt{2}}{2}$."
+        }
+      },
+      {
+        "heading": "tan is the slope of OP",
+        "paragraphs": [
+          "We define $\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$. This is the slope $\\frac{y}{x}$ of the line through the origin $\\mathrm{O}$ and the point $\\mathrm{P}$.",
+          "For $\\frac{2\\pi}{3}$, $\\tan\\frac{2\\pi}{3}=\\frac{\\sqrt{3}/2}{-1/2}=-\\sqrt{3}$. The line $\\mathrm{OP}$ slopes down to the right, so the slope is negative.",
+          "At angles where $\\cos\\theta=0$ (such as $\\frac{\\pi}{2}$), the denominator is $0$, and $\\tan\\theta$ is undefined. Then the line $\\mathrm{OP}$ lies along the $y$-axis and has no slope."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\tan\\frac{7\\pi}{6}$?",
+          "choices": [
+            "$-\\frac{\\sqrt{3}}{3}$",
+            "$\\frac{\\sqrt{3}}{3}$",
+            "$\\sqrt{3}$"
+          ],
+          "answer": "$\\frac{\\sqrt{3}}{3}$",
+          "why": "Both $\\sin$ and $\\cos$ are negative, so their ratio is positive: $\\frac{-1/2}{-\\sqrt{3}/2}=\\frac{1}{\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Angles of any size",
+        "fold": null,
+        "paragraphs": [
+          "\"Negative angles\" and \"angles over $2\\pi$\" above are, precisely, what are called general angles. Consider a ray (the terminal side) rotating from the positive part of the $x$-axis (the initial side), with counterclockwise as the positive direction and clockwise as the negative direction."
+        ],
+        "formulas": [
+          "\\text{the terminal sides of}\\ \\theta+2n\\pi\\quad(n\\ \\text{an integer})\\ \\text{are all the same}"
+        ],
+        "after": [
+          "Angles whose terminal sides are in the same position differ by an integer multiple of $2\\pi$. For example, $\\frac{13\\pi}{6}$ and $-\\frac{11\\pi}{6}$ both have the same terminal side as $\\frac{\\pi}{6}$.",
+          "When angles are in degrees, they differ by an integer multiple of $360^\\circ$. Radian measure is covered in detail in the item \"Radian measure.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition of the trigonometric functions",
+        "fold": null,
+        "paragraphs": [
+          "\"The coordinates of a point on the unit circle\" above can be defined by the same ratios on a circle of radius $r$. Let $\\mathrm{P}(x,\\,y)$ be the intersection of the circle of radius $r$ centered at the origin with the terminal side of the angle $\\theta$."
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{y}{r},\\qquad\\cos\\theta=\\frac{x}{r},\\qquad\\tan\\theta=\\frac{y}{x}\\ (x\\neq0)"
+        ],
+        "after": [
+          "Since these are ratios, the values are the same whatever the size of $r$. With $r=1$, $\\cos\\theta=x$ and $\\sin\\theta=y$, the coordinates on the unit circle.",
+          "The values of $\\sin\\theta$ and $\\cos\\theta$ range from $-1$ to $1$ inclusive, and $\\tan\\theta$ takes every real value.",
+          "Common mistake: $\\cos\\theta$ is the $x$-coordinate and $\\sin\\theta$ is the $y$-coordinate. If you remember them the other way around, you make errors like $\\cos\\frac{2\\pi}{3}=\\frac{\\sqrt{3}}{2}$ for $\\frac{2\\pi}{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding values and signs",
+        "fold": null,
+        "paragraphs": [
+          "Summarizing the method that uses the \"reference angle\" above, the values at special angles are found from the following table and the signs in each quadrant."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccc}\\theta&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}\\\\\\hline\\sin\\theta&0&\\frac{1}{2}&\\frac{\\sqrt{2}}{2}&\\frac{\\sqrt{3}}{2}&1\\\\\\cos\\theta&1&\\frac{\\sqrt{3}}{2}&\\frac{\\sqrt{2}}{2}&\\frac{1}{2}&0\\\\\\tan\\theta&0&\\frac{\\sqrt{3}}{3}&1&\\sqrt{3}&\\text{undefined}\\end{array}",
+          "\\begin{array}{c|cccc}&\\text{Quadrant I}&\\text{Quadrant II}&\\text{Quadrant III}&\\text{Quadrant IV}\\\\\\hline\\sin\\theta&+&+&-&-\\\\\\cos\\theta&+&-&-&+\\\\\\tan\\theta&+&-&+&-\\end{array}"
+        ],
+        "after": [
+          "There are three steps: (1) add or subtract multiples of $2\\pi$ to get $0\\le\\theta<2\\pi$; (2) determine the sign from the quadrant; (3) determine the size from the acute angle between the terminal side and the $x$-axis.",
+          "For the angle $\\theta$ rewritten so that $0\\le\\theta<2\\pi$, the reference angle is $\\theta$ itself in Quadrant I, $\\pi-\\theta$ in Quadrant II, $\\theta-\\pi$ in Quadrant III, and $2\\pi-\\theta$ in Quadrant IV. For example, $\\frac{2\\pi}{3}$ is in Quadrant II, and its reference angle is $\\pi-\\frac{2\\pi}{3}=\\frac{\\pi}{3}$.",
+          "Common mistake: the reference angle of $\\frac{11\\pi}{6}$ is $2\\pi-\\frac{11\\pi}{6}=\\frac{\\pi}{6}$. $\\frac{11\\pi}{6}$ is in Quadrant IV, so $\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$ and $\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relationships when the angle changes",
+        "fold": null,
+        "paragraphs": [
+          "\"Where it goes when reflected\" above is, precisely, the following formulas. All of them can be derived from reflections of points on the unit circle."
+        ],
+        "formulas": [
+          "\\sin(\\theta+2n\\pi)=\\sin\\theta,\\qquad\\cos(\\theta+2n\\pi)=\\cos\\theta",
+          "\\sin(-\\theta)=-\\sin\\theta,\\qquad\\cos(-\\theta)=\\cos\\theta,\\qquad\\tan(-\\theta)=-\\tan\\theta",
+          "\\sin(\\pi-\\theta)=\\sin\\theta,\\qquad\\cos(\\pi-\\theta)=-\\cos\\theta",
+          "\\sin(\\pi+\\theta)=-\\sin\\theta,\\qquad\\cos(\\pi+\\theta)=-\\cos\\theta,\\qquad\\tan(\\pi+\\theta)=\\tan\\theta"
+        ],
+        "after": [
+          "$-\\theta$ gives the point symmetric about the $x$-axis, $\\pi-\\theta$ the point symmetric about the $y$-axis, and $\\pi+\\theta$ the point symmetric about the origin. From $\\tan(\\pi+\\theta)=\\tan\\theta$, you can also see that $\\tan$ repeats the same values every $\\pi$.",
+          "Even if you don't remember the formulas, you can check the signs by drawing the unit circle and thinking about where the point is."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Relationships among the trigonometric functions",
+        "fold": null,
+        "paragraphs": [
+          "Because of the \"point on the unit circle\" above, $\\sin$ and $\\cos$ satisfy the following relationships. The first holds for every angle $\\theta$, and the second and third hold when $\\cos\\theta\\neq0$ (when $\\tan\\theta$ is defined)."
+        ],
+        "formulas": [
+          "\\sin^2\\theta+\\cos^2\\theta=1,\\qquad\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta},\\qquad1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}"
+        ],
+        "after": [
+          "The first is exactly the statement that the point $(\\cos\\theta,\\,\\sin\\theta)$ lies on the unit circle $x^2+y^2=1$. The third is obtained by dividing both sides of the first by $\\cos^2\\theta$.",
+          "If $\\sin\\theta=\\frac{3}{5}$ and $\\theta$ is an angle in Quadrant II, then $\\cos^2\\theta=1-\\frac{9}{25}=\\frac{16}{25}$, and in Quadrant II $\\cos\\theta<0$, so $\\cos\\theta=-\\frac{4}{5}$ and $\\tan\\theta=-\\frac{3}{4}$.",
+          "Common mistake: $\\cos^2\\theta=\\frac{16}{25}$ gives two values, $\\cos\\theta=\\pm\\frac{4}{5}$. Use the quadrant condition to choose one; if there is no condition, give both."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the value of $\\sin\\frac{11\\pi}{6}+\\cos\\frac{2\\pi}{3}$.",
+        "steps": [
+          "$\\frac{11\\pi}{6}$ is in Quadrant IV with reference angle $\\frac{\\pi}{6}$, so $\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$.",
+          "$\\frac{2\\pi}{3}$ is in Quadrant II with reference angle $\\frac{\\pi}{3}$, so $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$.",
+          "The sum is $-\\frac{1}{2}-\\frac{1}{2}$."
+        ],
+        "answer": "$-1$"
+      },
+      {
+        "prompt": "Find the value of $\\cos\\frac{7\\pi}{6}\\times\\tan\\frac{2\\pi}{3}$.",
+        "steps": [
+          "$\\frac{7\\pi}{6}$ is in Quadrant III with reference angle $\\frac{\\pi}{6}$, so $\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$.",
+          "$\\frac{2\\pi}{3}$ is in Quadrant II, where $\\tan$ is negative, with reference angle $\\frac{\\pi}{3}$, so $\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$.",
+          "The product is $\\left(-\\frac{\\sqrt{3}}{2}\\right)\\times(-\\sqrt{3})=\\frac{3}{2}$."
+        ],
+        "answer": "$\\frac{3}{2}$"
+      },
+      {
+        "prompt": "Find the value of $\\sin\\left(-\\frac{2\\pi}{3}\\right)+\\cos\\frac{19\\pi}{6}$.",
+        "steps": [
+          "Since $\\sin(-\\theta)=-\\sin\\theta$, $\\sin\\left(-\\frac{2\\pi}{3}\\right)=-\\sin\\frac{2\\pi}{3}=-\\frac{\\sqrt{3}}{2}$.",
+          "Since $\\frac{19\\pi}{6}=2\\pi+\\frac{7\\pi}{6}$, $\\cos\\frac{19\\pi}{6}=\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$.",
+          "The sum is $-\\frac{\\sqrt{3}}{2}-\\frac{\\sqrt{3}}{2}=-\\sqrt{3}$."
+        ],
+        "answer": "$-\\sqrt{3}$ (about $-1.732$)"
+      }
+    ],
+    "summary": [
+      "If $\\mathrm{P}$ is the intersection of the terminal side of angle $\\theta$ with the unit circle, then $\\cos\\theta$ is the $x$-coordinate of $\\mathrm{P}$, $\\sin\\theta$ is its $y$-coordinate, and $\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$ is the slope of the line $\\mathrm{OP}$; when $\\cos\\theta=0$, $\\tan\\theta$ is undefined.",
+      "To find a value, remove multiples of $2\\pi$ to get $0\\le\\theta<2\\pi$, then determine the sign from the quadrant and the size from the acute angle made with the $x$-axis.",
+      "When you find one value from $\\sin^2\\theta+\\cos^2\\theta=1$, you get two values with $\\pm$, so determine the sign from the quadrant condition."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/radian": {
+    "hook": {
+      "title": "What does it mean to measure an angle by \"length\"?",
+      "lead": [
+        "We usually measure the size of an angle in degree measure, where one full turn is $360^\\circ$. The number $360$ was chosen by people and has no direct connection to the size of a circle or to lengths.",
+        "So let's consider measuring an angle by \"how many times the radius the arc length of the circle is.\" This is radian measure, and its unit is the radian.",
+        "Radian measure makes the formulas for the arc length and area of a sector simpler, and it makes trigonometric functions easier to handle in graphs and equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The angle whose arc length equals the radius is 1 radian",
+        "paragraphs": [
+          "In a circle of radius $r$, the central angle that subtends an arc of length $r$ is called $1$ radian. If you move the angle in this figure, marks the same length as the radius line up along the arc, so you can read how many times the radius the arc length is.",
+          "If the central angle is $\\theta$ radians, the arc length is $\\theta$ times the radius. So from the arc length $l$ and the radius $r$, the angle is $\\theta=\\frac{l}{r}$.",
+          "This ratio doesn't depend on the size of the circle, so even if you change the radius, the same angle gives the same number of radians. $1$ radian is about $57.3^\\circ$."
+        ],
+        "demo": {
+          "id": "trig/radian:arc"
+        },
+        "quick": {
+          "q": "In a circle of radius $4$, how many radians is the central angle that subtends an arc of length $6$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\theta=\\frac{l}{r}=\\frac{6}{4}=1.5$ radians."
+        }
+      },
+      {
+        "heading": "One full turn is 2π radians",
+        "paragraphs": [
+          "The arc of one full turn is the whole circumference, with length $2\\pi r$. That is $2\\pi$ times the radius, so one full turn is $2\\pi$ radians.",
+          "Therefore $360^\\circ=2\\pi$ radians, and for a half turn, $180^\\circ=\\pi$ radians. This relationship is the basis for converting between degrees and radians.",
+          "In radian measure it's usual to omit the unit \"radian\" and write just the number, like $\\pi$ or $\\frac{\\pi}{3}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many radians is one full turn?",
+          "choices": [
+            "$\\pi$",
+            "$2\\pi$",
+            "$360$"
+          ],
+          "answer": "$2\\pi$",
+          "why": "The circumference $2\\pi r$ is $2\\pi$ times the radius $r$, so one full turn is $2\\pi$ radians."
+        }
+      },
+      {
+        "heading": "From degrees to radians",
+        "paragraphs": [
+          "Since $180^\\circ=\\pi$, $1^\\circ=\\frac{\\pi}{180}$. Multiplying the number of degrees by $\\frac{\\pi}{180}$ gives radians.",
+          "For example, $150^\\circ=150\\times\\frac{\\pi}{180}=\\frac{5\\pi}{6}$ and $225^\\circ=225\\times\\frac{\\pi}{180}=\\frac{5\\pi}{4}$. Reduce the fraction and give the answer in a form that keeps $\\pi$.",
+          "Using $30^\\circ$ or $45^\\circ$ as a benchmark is faster. $150^\\circ$ is $5$ times $30^\\circ$, so it is $5$ times $\\frac{\\pi}{6}$; $225^\\circ$ is $5$ times $45^\\circ$, so it is $5$ times $\\frac{\\pi}{4}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $135^\\circ$ in radians?",
+          "choices": [
+            "$\\frac{5\\pi}{4}$",
+            "$\\frac{3\\pi}{2}$",
+            "$\\frac{3\\pi}{4}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}$",
+          "why": "$135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$. Thinking of it as $3$ times $45^\\circ$ gives the same result."
+        }
+      },
+      {
+        "heading": "From radians to degrees",
+        "paragraphs": [
+          "Conversely, multiplying the number of radians by $\\frac{180}{\\pi}$ gives degrees. If the angle contains $\\pi$, it's easiest to replace $\\pi$ with $180^\\circ$ and calculate.",
+          "For example, $\\frac{5\\pi}{3}=\\frac{5\\times180^\\circ}{3}=300^\\circ$ and $\\frac{7\\pi}{12}=\\frac{7\\times180^\\circ}{12}=105^\\circ$.",
+          "An angle without $\\pi$, for example $2$ radians, is $2\\times\\frac{180^\\circ}{\\pi}$, about $114.6^\\circ$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many degrees is $\\frac{3\\pi}{2}$ (answer with the number only)?",
+          "choices": null,
+          "answer": "270",
+          "why": "$\\frac{3\\times180^\\circ}{2}=270^\\circ$."
+        }
+      },
+      {
+        "heading": "Arc length and area of a sector",
+        "paragraphs": [
+          "If the central angle is $\\theta$ radians, the arc length is $\\theta$ times the radius, so $l=r\\theta$. The area of the sector is $\\frac{\\theta}{2\\pi}$ of the circle's area $\\pi r^2$, so $S=\\frac{1}{2}r^2\\theta$.",
+          "For example, a sector with radius $6$ and central angle $\\frac{\\pi}{3}$ has $l=6\\times\\frac{\\pi}{3}=2\\pi$ and $S=\\frac{1}{2}\\times36\\times\\frac{\\pi}{3}=6\\pi$.",
+          "In degree measure, the calculation includes a division by $360$, as in $l=2\\pi r\\times\\frac{x}{360}$; in radian measure the formula is shorter by that much."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the arc length of a sector with radius $4$ and central angle $\\frac{3\\pi}{4}$?",
+          "choices": [
+            "$3\\pi$",
+            "$6\\pi$",
+            "$\\frac{3\\pi}{16}$"
+          ],
+          "answer": "$3\\pi$",
+          "why": "$l=r\\theta=4\\times\\frac{3\\pi}{4}=3\\pi$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of radian measure",
+        "fold": null,
+        "paragraphs": [
+          "\"How many times the radius the arc length is\" above is, precisely, the following definition. In a circle of radius $r$, the central angle that subtends an arc of length $l$ is defined to be $\\frac{l}{r}$ radians."
+        ],
+        "formulas": [
+          "\\theta=\\frac{l}{r}\\ \\text{(radians)},\\qquad1\\ \\text{radian}=\\frac{180^\\circ}{\\pi}\\approx57.3^\\circ"
+        ],
+        "after": [
+          "Sectors with the same central angle have the same shape (are similar) no matter how much the radius is scaled, and the arc length scales by the same factor. So $\\frac{l}{r}$ doesn't depend on the radius; it is determined by the angle alone.",
+          "A radian is \"length ÷ length,\" so it can be treated as a number without units. This is why the unit can be omitted in radian measure."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Converting between degrees and radians",
+        "fold": null,
+        "paragraphs": [
+          "All the conversions above come from $180^\\circ=\\pi$."
+        ],
+        "formulas": [
+          "x^\\circ=\\frac{\\pi}{180}x\\ \\text{radians},\\qquad\\theta\\ \\text{radians}=\\left(\\frac{180}{\\pi}\\theta\\right)^\\circ",
+          "\\begin{array}{c|ccccccccc}\\text{degrees}&0^\\circ&30^\\circ&45^\\circ&60^\\circ&90^\\circ&135^\\circ&150^\\circ&180^\\circ&360^\\circ\\\\\\hline\\text{radians}&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}&\\frac{3\\pi}{4}&\\frac{5\\pi}{6}&\\pi&2\\pi\\end{array}"
+        ],
+        "after": [
+          "Common mistake: $\\pi$ is not the number $180$. $\\pi$ is about $3.14$; what this means is that \"the angle of $\\pi$ radians\" equals $180^\\circ$.",
+          "Common mistake: $90^\\circ$ is $\\frac{\\pi}{2}$. It is easy to confuse with $\\frac{\\pi}{3}$ for $60^\\circ$, so check by how many equal parts $180^\\circ$ is divided into ($90^\\circ$ is 2 parts, $60^\\circ$ is 3 parts).",
+          "For angles over $180^\\circ$, estimate by whether the result is larger than $\\pi$. $225^\\circ$ is $180^\\circ+45^\\circ$, so it is $\\pi+\\frac{\\pi}{4}=\\frac{5\\pi}{4}$; $300^\\circ$ is $360^\\circ-60^\\circ$, so it is $2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$. Check that the converted answer is larger than $\\pi$ (about $3.14$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arc length and area of a sector",
+        "fold": null,
+        "paragraphs": [
+          "The sector formulas above are the following, which hold when the central angle $\\theta$ is in radians."
+        ],
+        "formulas": [
+          "l=r\\theta,\\qquad S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr"
+        ],
+        "after": [
+          "Derivation: the arc and area of a sector are proportional to the central angle, and when the central angle is $2\\pi$, the arc is $2\\pi r$ and the area is $\\pi r^2$. So $l=2\\pi r\\times\\frac{\\theta}{2\\pi}=r\\theta$ and $S=\\pi r^2\\times\\frac{\\theta}{2\\pi}=\\frac{1}{2}r^2\\theta$, and using $r\\theta=l$, $S=\\frac{1}{2}lr$.",
+          "$S=\\frac{1}{2}lr$ has the same form as the area of a triangle, \"base × height ÷ 2,\" with the arc as the base and the radius as the height.",
+          "Common mistake: put radians, not degrees, into the formulas. For a radius of $3$ and a central angle of $60^\\circ$, writing the arc as $3\\times60$ is wrong; it is $3\\times\\frac{\\pi}{3}=\\pi$.",
+          "Common mistake: don't forget the $\\frac{1}{2}$ in the area. With radius $3$ and central angle $\\frac{\\pi}{3}$, the area is $\\frac{1}{2}\\times9\\times\\frac{\\pi}{3}=\\frac{3\\pi}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "General angles and radian measure",
+        "fold": null,
+        "paragraphs": [
+          "The conversions above work just as well for angles over $2\\pi$ and for negative angles. Angles whose terminal sides are in the same position differ by an integer multiple of $2\\pi$."
+        ],
+        "formulas": [
+          "\\theta+2n\\pi\\quad(n\\ \\text{an integer})"
+        ],
+        "after": [
+          "For example, $\\frac{7\\pi}{3}=2\\pi+\\frac{\\pi}{3}$ is $420^\\circ$ and $-\\frac{5\\pi}{3}=-2\\pi+\\frac{\\pi}{3}$ is $-300^\\circ$; both have the same terminal side as $\\frac{\\pi}{3}$ ($60^\\circ$).",
+          "To find the values of trigonometric functions, first rewrite the angle like this as an angle that is at least $0$ and less than $2\\pi$ (see the item \"Values of trigonometric functions\")."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why use radian measure?",
+        "fold": "advanced",
+        "paragraphs": [
+          "For the same reason the sector formulas got shorter above, radian measure gives the properties of trigonometric functions a clean form."
+        ],
+        "formulas": [
+          "\\text{when}\\ \\theta\\ \\text{is small,}\\quad\\sin\\theta\\approx\\theta"
+        ],
+        "after": [
+          "That's because when the angle is small, the arc length $\\theta$ on the unit circle and the height $\\sin\\theta$ of the point at its end are almost the same. For example, $\\sin0.1=0.0998\\ldots$. Because of this property, the derivative formula $(\\sin x)'=\\cos x$, which you learn in Math III, holds only when $x$ is in radians."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Express $72^\\circ$ in radian measure.",
+        "steps": [
+          "$72^\\circ=72\\times\\frac{\\pi}{180}$.",
+          "$\\frac{72}{180}$ reduces to $\\frac{2}{5}$, so it is $\\frac{2\\pi}{5}$."
+        ],
+        "answer": "$\\frac{2\\pi}{5}$ (about $1.257$)"
+      },
+      {
+        "prompt": "Express $\\frac{5\\pi}{12}$ in degree measure.",
+        "steps": [
+          "Replace $\\pi$ with $180^\\circ$: $\\frac{5\\times180^\\circ}{12}$.",
+          "Since $\\frac{180}{12}=15$, it is $5\\times15^\\circ$."
+        ],
+        "answer": "$75^\\circ$"
+      },
+      {
+        "prompt": "Find the arc length and area of a sector with radius $10$ and central angle $\\frac{2\\pi}{5}$.",
+        "steps": [
+          "The arc length is $l=r\\theta=10\\times\\frac{2\\pi}{5}=4\\pi$.",
+          "The area is $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}\\times100\\times\\frac{2\\pi}{5}=20\\pi$.",
+          "Check: $S=\\frac{1}{2}lr=\\frac{1}{2}\\times4\\pi\\times10=20\\pi$ gives the same."
+        ],
+        "answer": "Arc length $4\\pi$, area $20\\pi$ (about $62.83$)"
+      }
+    ],
+    "summary": [
+      "Radian measure defines the central angle that subtends an arc of length $l$ in a circle of radius $r$ as $\\frac{l}{r}$ radians; one full turn is $2\\pi$, and $180^\\circ=\\pi$.",
+      "Multiply degrees by $\\frac{\\pi}{180}$ to get radians; multiply radians by $\\frac{180}{\\pi}$ (replace $\\pi$ with $180^\\circ$) to get degrees.",
+      "For a sector with central angle $\\theta$ (in radians), the arc length is $l=r\\theta$ and the area is $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/addition": {
+    "hook": {
+      "title": "On a 15° slope, how many meters do you rise in 100 m?",
+      "lead": [
+        "If you go $100$ m horizontally on a slope whose angle of inclination is $15^\\circ$, how many meters do you rise? The rise is $100\\tan15^\\circ$, but $15^\\circ$ is not one of the special angles in the table.",
+        "$15^\\circ=45^\\circ-30^\\circ$: it can be written as the difference of angles we know. The formulas that express a trigonometric function of the sum or difference of two angles in terms of the trigonometric functions of each angle are the addition formulas.",
+        "Using the addition formulas gives $\\tan15^\\circ=2-\\sqrt{3}$, so the rise is $100(2-\\sqrt{3})$, about $26.8$ m."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin(α+β) is not sinα+sinβ",
+        "paragraphs": [
+          "With $\\alpha=\\frac{\\pi}{3}$ and $\\beta=\\frac{\\pi}{6}$, $\\alpha+\\beta=\\frac{\\pi}{2}$, so $\\sin\\frac{\\pi}{2}=1$. On the other hand, $\\sin\\frac{\\pi}{3}+\\sin\\frac{\\pi}{6}=\\frac{\\sqrt{3}+1}{2}$ is about $1.37$, not $1$.",
+          "Even if what's in the parentheses is a sum, you can't split the $\\sin$ into two and add. To express $\\sin(\\alpha+\\beta)$ in terms of the trigonometric functions of $\\alpha,\\ \\beta$, you need a different formula."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $\\cos\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$?",
+          "choices": null,
+          "answer": "0",
+          "why": "Since $\\frac{\\pi}{3}+\\frac{\\pi}{6}=\\frac{\\pi}{2}$, it is $\\cos\\frac{\\pi}{2}=0$. That is different from $\\cos\\frac{\\pi}{3}+\\cos\\frac{\\pi}{6}=\\frac{1+\\sqrt{3}}{2}$."
+        }
+      },
+      {
+        "heading": "cos(α−β) comes from the distance between two points",
+        "paragraphs": [
+          "On the unit circle, take the point $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$ for angle $\\alpha$ and the point $\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$ for angle $\\beta$. This figure shows the case $\\alpha=\\frac{2\\pi}{3}$, $\\beta=\\frac{\\pi}{6}$.",
+          "Rotating triangle $\\mathrm{OPQ}$ about the origin by $-\\beta$ moves $\\mathrm{Q}$ to $\\mathrm{A}(1,\\,0)$ and $\\mathrm{P}$ to the point $\\mathrm{R}$ for angle $\\alpha-\\beta$. Rotation doesn't change lengths, so $\\mathrm{PQ}=\\mathrm{RA}$.",
+          "Computing both sides with coordinates and squaring gives $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$. In the case in the figure, the left side is $\\cos\\frac{\\pi}{2}=0$ and the right side is $-\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}+\\frac{\\sqrt{3}}{2}\\times\\frac{1}{2}=0$, so they agree."
+        ],
+        "figures": [
+          {
+            "caption": "$\\mathrm{P}$ (angle $\\frac{2\\pi}{3}$) and $\\mathrm{Q}$ (angle $\\frac{\\pi}{6}$) on the unit circle. Rotating everything by $-\\frac{\\pi}{6}$ moves $\\mathrm{Q}$ to $\\mathrm{A}(1,\\,0)$ and $\\mathrm{P}$ to $\\mathrm{R}(0,\\,1)$. The segment joining $\\mathrm{P}$ and $\\mathrm{Q}$ and the segment joining $\\mathrm{R}$ and $\\mathrm{A}$ are both chords with central angle $\\frac{\\pi}{2}$, so they have the same length (the segments are not drawn in this figure).",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "P",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.8660254037844386,
+                  "y": 0.5,
+                  "label": "Q",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "R",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$, if you set $\\beta=\\alpha$, what is the value of the left side?",
+          "choices": null,
+          "answer": "1",
+          "why": "The left side is $\\cos0=1$. The right side is $\\cos^2\\alpha+\\sin^2\\alpha$, which is also $1$, consistent with the Pythagorean identity."
+        }
+      },
+      {
+        "heading": "The other three formulas come from substitution",
+        "paragraphs": [
+          "Replacing $\\beta$ with $-\\beta$ in the formula for $\\cos(\\alpha-\\beta)$, since $\\cos(-\\beta)=\\cos\\beta$ and $\\sin(-\\beta)=-\\sin\\beta$, we get $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$.",
+          "The formulas for $\\sin$ can be derived from those for $\\cos$ using $\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$. The result is $\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$.",
+          "For example, $\\cos\\frac{11\\pi}{12}=\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)=-\\frac{1}{2}\\times\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{3}}{2}\\times\\frac{\\sqrt{2}}{2}=-\\frac{\\sqrt{2}+\\sqrt{6}}{4}$. $\\frac{11\\pi}{12}$ is an angle in Quadrant II, so this also fits with $\\cos$ being negative."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which formula expresses $\\sin(\\alpha-\\beta)$?",
+          "choices": [
+            "$\\sin\\alpha\\sin\\beta-\\cos\\alpha\\cos\\beta$",
+            "$\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$",
+            "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$"
+          ],
+          "answer": "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$",
+          "why": "The addition formula for $\\sin$ combines \"$\\sin\\cos$\" and \"$\\cos\\sin$,\" and for a difference the sign between them is $-$."
+        }
+      },
+      {
+        "heading": "Split the angle into a sum or difference of angles you know",
+        "paragraphs": [
+          "To find values with the addition formulas, split the angle into a sum or difference of $\\frac{\\pi}{6},\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{3}$ or their relatives ($\\frac{2\\pi}{3}$, $\\frac{3\\pi}{4}$, and so on). Angles with denominator $12$ can be made by combining angles with denominators $3$ and $4$.",
+          "For example, $\\frac{17\\pi}{12}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$. There may be more than one way to split it, but any of them gives the same answer.",
+          "Finally, check that the sign of the value you found matches the quadrant of the original angle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which expresses $\\frac{17\\pi}{12}$ as a sum of special angles?",
+          "choices": [
+            "$\\frac{\\pi}{3}+\\frac{\\pi}{4}$",
+            "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+            "$\\frac{\\pi}{2}+\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+          "why": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{17\\pi}{12}$. The other two sums are less than $\\pi$, so they can't be $\\frac{17\\pi}{12}$."
+        }
+      },
+      {
+        "heading": "The addition formula for tan",
+        "paragraphs": [
+          "Putting the addition formulas for $\\sin$ and $\\cos$ into $\\tan(\\alpha+\\beta)=\\frac{\\sin(\\alpha+\\beta)}{\\cos(\\alpha+\\beta)}$ and dividing the numerator and denominator by $\\cos\\alpha\\cos\\beta$ gives $\\tan(\\alpha+\\beta)=\\frac{\\tan\\alpha+\\tan\\beta}{1-\\tan\\alpha\\tan\\beta}$.",
+          "For a difference, the signs switch: $\\tan(\\alpha-\\beta)=\\frac{\\tan\\alpha-\\tan\\beta}{1+\\tan\\alpha\\tan\\beta}$. In the slope example, $\\tan\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)=\\frac{1-\\frac{\\sqrt{3}}{3}}{1+\\frac{\\sqrt{3}}{3}}=\\frac{3-\\sqrt{3}}{3+\\sqrt{3}}=2-\\sqrt{3}$.",
+          "The denominator becomes $0$ exactly when $\\tan(\\alpha\\pm\\beta)$ is undefined (when the angle is $\\frac{\\pi}{2}$, for example)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\tan\\alpha=\\frac{1}{2}$ and $\\tan\\beta=\\frac{1}{3}$, what is $\\tan(\\alpha+\\beta)$?",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{2}\\times\\frac{1}{3}}=\\frac{\\frac{5}{6}}{\\frac{5}{6}}=1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The addition formulas",
+        "fold": null,
+        "paragraphs": [
+          "Putting together the four formulas above gives the addition formulas for sine and cosine. Read them with the signs in the same order (upper signs together, lower signs together)."
+        ],
+        "formulas": [
+          "\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta",
+          "\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta"
+        ],
+        "after": [
+          "In the formula for $\\sin$ the sign stays the same; in the formula for $\\cos$ the sign is reversed ($\\mp$ for $\\pm$).",
+          "Common mistake: the sign in the middle of $\\cos(\\alpha+\\beta)$ is $-$. If you make it $+$, then, for example, $\\cos\\left(\\frac{\\pi}{4}+\\frac{\\pi}{6}\\right)$ ends up with the same value as $\\cos\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$.",
+          "Common mistake: it is not true that $\\sin(\\alpha+\\beta)=\\sin\\alpha+\\sin\\beta$. If $\\alpha=\\beta=\\frac{\\pi}{4}$, the left side is $\\sin\\frac{\\pi}{2}=1$ and the right side is $\\sqrt{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proof of the formula for cos(α−β)",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's write the derivation above using \"the distance between two points\" as equations. For $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$, $\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$, $\\mathrm{R}(\\cos(\\alpha-\\beta),\\,\\sin(\\alpha-\\beta))$, and $\\mathrm{A}(1,\\,0)$ on the unit circle, $\\mathrm{PQ}^2=\\mathrm{RA}^2$."
+        ],
+        "formulas": [
+          "\\mathrm{PQ}^2=(\\cos\\alpha-\\cos\\beta)^2+(\\sin\\alpha-\\sin\\beta)^2=2-2(\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta)",
+          "\\mathrm{RA}^2=\\{\\cos(\\alpha-\\beta)-1\\}^2+\\sin^2(\\alpha-\\beta)=2-2\\cos(\\alpha-\\beta)"
+        ],
+        "after": [
+          "The expansion uses $\\sin^2\\theta+\\cos^2\\theta=1$. Setting the two expressions equal gives $\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$.",
+          "This proof uses only the positions of the points, so it holds for any angles $\\alpha,\\ \\beta$.",
+          "Derivation: the formulas for $\\sin$ use $\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$ and $\\cos\\theta=\\sin\\left(\\frac{\\pi}{2}-\\theta\\right)$. The first comes from setting $\\alpha=\\frac{\\pi}{2}$ in the formula for $\\cos(\\alpha-\\beta)$, and the second from replacing $\\theta$ with $\\frac{\\pi}{2}-\\theta$ in the first. $\\sin(\\alpha+\\beta)=\\cos\\left\\{\\left(\\frac{\\pi}{2}-\\alpha\\right)-\\beta\\right\\}=\\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)\\cos\\beta+\\sin\\left(\\frac{\\pi}{2}-\\alpha\\right)\\sin\\beta=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$. Replacing $\\beta$ with $-\\beta$ gives the formula for $\\sin(\\alpha-\\beta)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The addition formulas for tangent",
+        "fold": null,
+        "paragraphs": [
+          "The formulas for $\\tan$ above can be written as follows (signs in the same order). They hold whenever $\\tan\\alpha,\\ \\tan\\beta,\\ \\tan(\\alpha\\pm\\beta)$ are all defined."
+        ],
+        "formulas": [
+          "\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}"
+        ],
+        "after": [
+          "In the numerator the sign stays the same; in the denominator it is reversed. When the denominator $1\\mp\\tan\\alpha\\tan\\beta$ is $0$, $\\cos(\\alpha\\pm\\beta)=0$, and $\\tan(\\alpha\\pm\\beta)$ is undefined.",
+          "Common mistake: $\\tan\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$ is undefined, since the denominator is $1-\\sqrt{3}\\times\\frac{\\sqrt{3}}{3}=0$ (the angle is $\\frac{\\pi}{2}$). If you use $1+\\tan\\alpha\\tan\\beta$ as the denominator, you get the wrong value $\\frac{2\\sqrt{3}}{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for finding values",
+        "fold": null,
+        "paragraphs": [
+          "Summarizing the examples above, the steps for finding values of trigonometric functions with the addition formulas are as follows."
+        ],
+        "after": [
+          "(1) Split the angle into a sum or difference of two angles whose values you know. (2) Substitute into the addition formula and calculate. (3) If there is a radical in the denominator, rationalize it, and check that the sign matches the quadrant of the original angle.",
+          "When only $\\sin\\alpha$ is given, find $\\cos\\alpha$ with the Pythagorean identity first, then use the addition formula. In doing so, determine the sign of $\\cos\\alpha$ from the range of the angle (its quadrant).",
+          "Common mistake: if $\\alpha$ is an angle in Quadrant II, then $\\cos\\alpha<0$. If you take only the positive value from $\\cos^2\\alpha$, even the sign of the result of the addition formula changes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The angle between two lines",
+        "fold": null,
+        "paragraphs": [
+          "The formula for the $\\tan$ of a difference above can be used for the angle between two lines. If $\\alpha,\\ \\beta$ are the angles that the lines $y=m_1x$ and $y=m_2x$ make with the positive direction of the $x$-axis, then $m_1=\\tan\\alpha$ and $m_2=\\tan\\beta$."
+        ],
+        "formulas": [
+          "\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|\\qquad\\left(0<\\theta<\\frac{\\pi}{2},\\ 1+m_1m_2\\neq0\\right)"
+        ],
+        "after": [
+          "The angle between the two lines is either the size of $\\alpha-\\beta$ or that angle subtracted from $\\pi$. If $\\theta$ is the acute one, $\\tan\\theta$ is the absolute value of $\\tan(\\alpha-\\beta)$. For example, for $y=2x$ and $y=3x$, $\\tan\\theta=\\left|\\frac{3-2}{1+6}\\right|=\\frac{1}{7}$.",
+          "When $1+m_1m_2=0$, that is, $m_1m_2=-1$, the two lines are perpendicular and the angle between them is $\\frac{\\pi}{2}$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the value of $\\tan\\frac{11\\pi}{12}$.",
+        "steps": [
+          "$\\frac{11\\pi}{12}=\\frac{2\\pi}{3}+\\frac{\\pi}{4}$, with $\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$ and $\\tan\\frac{\\pi}{4}=1$.",
+          "$\\tan\\frac{11\\pi}{12}=\\frac{-\\sqrt{3}+1}{1-(-\\sqrt{3})\\times1}=\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}$.",
+          "Multiplying the numerator and denominator by $1-\\sqrt{3}$: $\\frac{(1-\\sqrt{3})^2}{1-3}=\\frac{4-2\\sqrt{3}}{-2}=-2+\\sqrt{3}$.",
+          "$\\frac{11\\pi}{12}$ is an angle in Quadrant II, so $\\tan$ is negative; $-2+\\sqrt{3}$ (about $-0.268$) is negative, so it checks out."
+        ],
+        "answer": "$-2+\\sqrt{3}$ (about $-0.268$)"
+      },
+      {
+        "prompt": "If $\\frac{\\pi}{2}<\\alpha<\\pi$, $0<\\beta<\\frac{\\pi}{2}$, $\\sin\\alpha=\\frac{4}{5}$, and $\\cos\\beta=\\frac{12}{13}$, find $\\sin(\\alpha+\\beta)$ and $\\cos(\\alpha+\\beta)$.",
+        "steps": [
+          "$\\alpha$ is in Quadrant II, so $\\cos\\alpha<0$, and $\\cos\\alpha=-\\sqrt{1-\\frac{16}{25}}=-\\frac{3}{5}$.",
+          "$\\beta$ is in Quadrant I, so $\\sin\\beta>0$, and $\\sin\\beta=\\sqrt{1-\\frac{144}{169}}=\\frac{5}{13}$.",
+          "$\\sin(\\alpha+\\beta)=\\frac{4}{5}\\times\\frac{12}{13}+\\left(-\\frac{3}{5}\\right)\\times\\frac{5}{13}=\\frac{48-15}{65}=\\frac{33}{65}$.",
+          "$\\cos(\\alpha+\\beta)=\\left(-\\frac{3}{5}\\right)\\times\\frac{12}{13}-\\frac{4}{5}\\times\\frac{5}{13}=\\frac{-36-20}{65}=-\\frac{56}{65}$."
+        ],
+        "answer": "$\\sin(\\alpha+\\beta)=\\frac{33}{65}$, $\\cos(\\alpha+\\beta)=-\\frac{56}{65}$"
+      },
+      {
+        "prompt": "Find the angle $\\theta$ ($0<\\theta<\\frac{\\pi}{2}$) between the two lines $y=3x$ and $y=-2x$.",
+        "steps": [
+          "$m_1=3$ and $m_2=-2$, and $1+m_1m_2=1-6=-5\\neq0$, so they are not perpendicular.",
+          "$\\tan\\theta=\\left|\\frac{3-(-2)}{1+3\\times(-2)}\\right|=\\left|\\frac{5}{-5}\\right|=1$.",
+          "For $0<\\theta<\\frac{\\pi}{2}$, $\\tan\\theta=1$ gives $\\theta=\\frac{\\pi}{4}$."
+        ],
+        "answer": "$\\theta=\\frac{\\pi}{4}$ ($45^\\circ$)"
+      }
+    ],
+    "summary": [
+      "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$ and $\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$ (signs in the same order); $\\sin(\\alpha+\\beta)$ is not $\\sin\\alpha+\\sin\\beta$.",
+      "$\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$; it is undefined when the denominator is $0$.",
+      "To find values, split the angle into a sum or difference of special angles; when finding $\\cos\\alpha$ or the like with the Pythagorean identity, determine the sign from the quadrant, and finally check the sign of the result."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/double-angle": {
+    "hook": {
+      "title": "At what angle should you throw a ball to make it go the farthest?",
+      "lead": [
+        "Ignoring air resistance, a ball thrown from the ground at speed $v$ and angle $\\theta$ travels a distance of $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$ before it lands ($g$ is the acceleration due to gravity). As the angle gets larger, $\\sin\\theta$ increases, but $\\cos\\theta$ decreases. At what angle does the ball go the farthest?",
+        "By the double-angle formula, $2\\sin\\theta\\cos\\theta$ combines into a single $\\sin$: $\\sin2\\theta$. $\\sin2\\theta$ reaches its maximum of $1$ when $2\\theta=90^\\circ$, that is, when $\\theta=45^\\circ$. You can also see that throwing at $30^\\circ$ and at $60^\\circ$ gives $2\\theta$ values of $60^\\circ$ and $120^\\circ$, and since $\\sin60^\\circ=\\sin120^\\circ$, the ball lands in the same spot.",
+        "In this lesson, we build the double-angle formulas from the addition formulas, then turn them around to derive the half-angle formulas. We will go as far as using them to \"reduce the degree,\" rewriting squared expressions as first-degree ones."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin 2θ is not 2sin θ",
+        "paragraphs": [
+          "When $\\theta=\\frac{\\pi}{6}$, $\\sin2\\theta=\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$ (about $0.87$), but $2\\sin\\theta=2\\times\\frac{1}{2}=1$. Doubling the angle does not double the value of $\\sin$.",
+          "In the addition formula $\\sin(\\alpha+\\beta)=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$, set $\\alpha=\\beta=\\theta$ to get $\\sin2\\theta=\\sin\\theta\\cos\\theta+\\cos\\theta\\sin\\theta=2\\sin\\theta\\cos\\theta$. For $\\theta=\\frac{\\pi}{6}$, this gives $2\\times\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}=\\frac{\\sqrt{3}}{2}$, which indeed matches $\\sin\\frac{\\pi}{3}$.",
+          "Read backward, it lets you combine a product like $\\sin\\theta\\cos\\theta$ into a single $\\sin$: $\\frac{1}{2}\\sin2\\theta$. That is how the ball's distance $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$ from the opening became $\\frac{v^2\\sin2\\theta}{g}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $2\\sin\\frac{5\\pi}{12}\\cos\\frac{5\\pi}{12}$?",
+          "choices": [
+            "$\\frac{\\sqrt{3}}{2}$",
+            "$\\frac{1}{2}$",
+            "$1$"
+          ],
+          "answer": "$\\frac{1}{2}$",
+          "why": "Since $2\\sin\\theta\\cos\\theta=\\sin2\\theta$, the value is $\\sin\\left(2\\times\\frac{5\\pi}{12}\\right)=\\sin\\frac{5\\pi}{6}=\\frac{1}{2}$. $\\frac{5\\pi}{6}$ is an angle in the second quadrant, where $\\sin$ is positive."
+        }
+      },
+      {
+        "heading": "cos 2θ has three forms",
+        "paragraphs": [
+          "In $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$, set $\\alpha=\\beta=\\theta$ to get $\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta$.",
+          "Now use $\\sin^2\\theta+\\cos^2\\theta=1$. Replacing $\\sin^2\\theta$ with $1-\\cos^2\\theta$ gives $\\cos2\\theta=2\\cos^2\\theta-1$, and replacing $\\cos^2\\theta$ with $1-\\sin^2\\theta$ gives $\\cos2\\theta=1-2\\sin^2\\theta$. The three are just the same thing written in different forms.",
+          "If you only know $\\cos\\theta$, use $2\\cos^2\\theta-1$; if you only know $\\sin\\theta$, use $1-2\\sin^2\\theta$. That way you don't need to find the other one. For example, if $\\sin\\theta=\\frac{1}{3}$, then $\\cos2\\theta=1-2\\times\\frac{1}{9}=\\frac{7}{9}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\cos\\theta=\\frac{1}{4}$, what is the value of $\\cos2\\theta$?",
+          "choices": null,
+          "answer": "-7/8",
+          "why": "$\\cos2\\theta=2\\cos^2\\theta-1=2\\times\\frac{1}{16}-1=\\frac{1}{8}-1=-\\frac{7}{8}$."
+        }
+      },
+      {
+        "heading": "Turning a square into a first-degree expression in the doubled angle",
+        "paragraphs": [
+          "Solving $\\cos2\\theta=1-2\\sin^2\\theta$ for $\\sin^2\\theta$ gives $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$, and solving $\\cos2\\theta=2\\cos^2\\theta-1$ for $\\cos^2\\theta$ gives $\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$. A squared expression becomes a first-degree expression in $\\cos$ of the doubled angle.",
+          "Check with $\\theta=\\frac{\\pi}{6}$: $\\sin^2\\frac{\\pi}{6}=\\frac{1}{4}$ and $\\frac{1-\\cos\\frac{\\pi}{3}}{2}=\\frac{1-\\frac{1}{2}}{2}=\\frac{1}{4}$, so they match. This kind of rewriting is called \"reducing the degree,\" and it is used to study the range of values or the graph of an expression that contains squares."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\cos^2\\frac{\\pi}{12}$ is written in the form $\\frac{1+\\cos\\square}{2}$, what angle goes in the □?",
+          "choices": [
+            "$\\frac{\\pi}{24}$",
+            "$\\frac{\\pi}{3}$",
+            "$\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{\\pi}{6}$",
+          "why": "In $\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$, the angle on the right side is twice the angle on the left side, so it is $2\\times\\frac{\\pi}{12}=\\frac{\\pi}{6}$."
+        }
+      },
+      {
+        "heading": "Read with the angle halved, and you get the half-angle formulas",
+        "paragraphs": [
+          "Replacing $\\theta$ in $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$ with $\\frac{\\theta}{2}$ gives $\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$. In the same way, $\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$. These are called the half-angle formulas. They let you find the values of $\\sin$ and $\\cos$ for half of an angle whose values you know.",
+          "For example, $\\sin^2\\frac{\\pi}{12}=\\frac{1-\\cos\\frac{\\pi}{6}}{2}=\\frac{2-\\sqrt{3}}{4}$. The left side is a square, so you find $\\sin\\frac{\\pi}{12}$ by taking a square root. $\\frac{\\pi}{12}$ is an angle in the first quadrant, where $\\sin$ is positive, so $\\sin\\frac{\\pi}{12}=\\frac{\\sqrt{2-\\sqrt{3}}}{2}$.",
+          "If you compute it as $\\sin\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$ with the addition formula, you get $\\frac{\\sqrt{6}-\\sqrt{2}}{4}$, but squaring it gives $\\frac{8-2\\sqrt{12}}{16}=\\frac{2-\\sqrt{3}}{4}$. Both are the same value, about $0.259$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\pi<\\theta<2\\pi$, what is the sign of $\\cos\\frac{\\theta}{2}$?",
+          "choices": [
+            "Negative",
+            "Positive",
+            "It can be positive or negative"
+          ],
+          "answer": "Negative",
+          "why": "If $\\pi<\\theta<2\\pi$, then $\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$, so $\\frac{\\theta}{2}$ is an angle in the second quadrant. In the second quadrant, $\\cos$ is negative."
+        }
+      },
+      {
+        "heading": "Choose the form by the function you want everything in",
+        "paragraphs": [
+          "An expression that mixes $\\cos2x$ and $\\cos x$ becomes an expression in $\\cos x$ alone if you use $\\cos2x=2\\cos^2x-1$. If it is mixed with $\\sin x$, use $1-2\\sin^2x$.",
+          "For example, $\\cos2x+\\sin x$ is $1-2\\sin^2x+\\sin x$, and setting $t=\\sin x$ turns it into the quadratic $-2t^2+t+1$ in $t$. Since $-2t^2+t+1=-2\\left(t-\\frac{1}{4}\\right)^2+\\frac{9}{8}$ and $t$ ranges over $-1\\le t\\le1$, the maximum is $\\frac{9}{8}$ at $t=\\frac{1}{4}$ and the minimum is $-2$ at $t=-1$.",
+          "If an expression contains the product $\\sin x\\cos x$, rewriting it as $\\frac{1}{2}\\sin2x$ turns it into a single $\\sin$ with angle $2x$. Which form to use depends on whether the other terms in the expression go with $\\sin x$, $\\cos x$, or $\\sin2x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To rewrite $\\cos2x-4\\cos x$ in terms of $\\cos x$ alone, which form should you use for $\\cos2x$?",
+          "choices": [
+            "$\\cos^2x-\\sin^2x$",
+            "$1-2\\sin^2x$",
+            "$2\\cos^2x-1$"
+          ],
+          "answer": "$2\\cos^2x-1$",
+          "why": "Since you want an expression in $\\cos x$ alone, use $\\cos2x=2\\cos^2x-1$ to get $2\\cos^2x-4\\cos x-1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Double-angle formulas",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the formulas for $\\sin2\\theta$ and $\\cos2\\theta$ above come from setting $\\alpha=\\beta=\\theta$ in the addition formulas, and they hold for every angle $\\theta$. For $\\tan$, the same kind of formula follows from the addition formula for tangent."
+        ],
+        "formulas": [
+          "\\sin2\\theta=2\\sin\\theta\\cos\\theta",
+          "\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta",
+          "\\tan2\\theta=\\frac{2\\tan\\theta}{1-\\tan^2\\theta}"
+        ],
+        "after": [
+          "The formula for $\\tan2\\theta$ is used when both $\\tan\\theta$ and $\\tan2\\theta$ are defined. When $\\tan\\theta=\\pm1$, the denominator is $0$, $2\\theta=\\frac{\\pi}{2}+n\\pi$ ($n$ is an integer), and $\\tan2\\theta$ is undefined.",
+          "For example, if $\\tan\\theta=\\frac{1}{2}$, then $\\tan2\\theta=\\frac{2\\times\\frac{1}{2}}{1-\\frac{1}{4}}=\\frac{1}{\\frac{3}{4}}=\\frac{4}{3}$.",
+          "Common mistake: $\\sin2\\theta=2\\sin\\theta$ is not true. By the addition formula, it is $2\\sin\\theta\\cos\\theta$, with a factor of $\\cos\\theta$.",
+          "Common mistake: Written in terms of $\\cos\\theta$ alone, $\\cos2\\theta$ is $2\\cos^2\\theta-1$. Writing $1-2\\cos^2\\theta$ gives the opposite sign. Plugging in $\\theta=0$: against $\\cos0=1$, $2-1=1$ matches, but $1-2=-1$ does not."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Values and signs for the doubled angle",
+        "fold": null,
+        "paragraphs": [
+          "As we saw earlier, $\\cos2\\theta$ is determined by the value of just one of $\\cos\\theta$ or $\\sin\\theta$. On the other hand, $\\sin2\\theta$ needs both $\\sin\\theta$ and $\\cos\\theta$, so you find the missing one from the identity $\\sin^2\\theta+\\cos^2\\theta=1$. To decide its sign, you need the range of $\\theta$ (its quadrant).",
+          "When you know the angle itself, it can be faster to compute $2\\theta$ first and find the value at that angle than to use a formula. For example, if $\\theta=\\frac{5\\pi}{6}$, then $2\\theta=\\frac{5\\pi}{3}$, an angle in the fourth quadrant, so $\\sin2\\theta=\\sin\\frac{5\\pi}{3}=-\\frac{\\sqrt{3}}{2}$."
+        ],
+        "after": [
+          "Computing with the formula gives $2\\sin\\frac{5\\pi}{6}\\cos\\frac{5\\pi}{6}=2\\times\\frac{1}{2}\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\frac{\\sqrt{3}}{2}$, the same value.",
+          "Common mistake: Even if $\\theta$ is in the second quadrant, $2\\theta$ is not necessarily in the second quadrant. If $\\frac{\\pi}{2}<\\theta<\\pi$, then $\\pi<2\\theta<2\\pi$, so $2\\theta$ is an angle in the third or fourth quadrant (or $\\frac{3\\pi}{2}$). Check the sign of the answer by where $2\\theta$ lies."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Half-angle formulas",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the \"read with the angle halved\" formulas from earlier are the following three. The formula for $\\tan$ is the formula for $\\sin^2$ divided by the formula for $\\cos^2$."
+        ],
+        "formulas": [
+          "\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2},\\qquad \\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}",
+          "\\tan^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{1+\\cos\\theta}\\qquad(\\cos\\theta\\neq-1)"
+        ],
+        "after": [
+          "Each left side is a square. To find $\\sin\\frac{\\theta}{2}$ or the like itself, take the square root and choose $+$ or $-$ according to the quadrant of $\\frac{\\theta}{2}$.",
+          "For example, $\\tan^2\\frac{\\pi}{8}=\\frac{1-\\cos\\frac{\\pi}{4}}{1+\\cos\\frac{\\pi}{4}}=\\frac{2-\\sqrt{2}}{2+\\sqrt{2}}=3-2\\sqrt{2}=(\\sqrt{2}-1)^2$, and since $\\frac{\\pi}{8}$ is an angle in the first quadrant, $\\tan\\frac{\\pi}{8}=\\sqrt{2}-1$.",
+          "When $\\cos\\theta=-1$ ($\\theta=\\pi+2n\\pi$), $\\frac{\\theta}{2}=\\frac{\\pi}{2}+n\\pi$, so $\\cos\\frac{\\theta}{2}=0$ and $\\tan\\frac{\\theta}{2}$ is undefined.",
+          "Common mistake: In the half-angle formula for $\\cos$ the numerator is $1+\\cos\\theta$, and for $\\sin$ it is $1-\\cos\\theta$. Plugging in $\\theta=0$ shows which is which: against $\\cos^20=1$, $\\frac{1+1}{2}=1$ matches."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Degree-reduction formulas",
+        "fold": null,
+        "paragraphs": [
+          "The \"turn a square into a first-degree expression\" formulas from earlier are the same as the half-angle formulas, written with the angles $\\theta$ and $2\\theta$. The product $\\sin\\theta\\cos\\theta$ also becomes a first-degree expression by the double-angle formula."
+        ],
+        "formulas": [
+          "\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2},\\qquad \\cos^2\\theta=\\frac{1+\\cos2\\theta}{2},\\qquad \\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta"
+        ],
+        "after": [
+          "As this figure shows, $y=\\cos^2x$ is the graph of $y=\\cos2x$ scaled vertically by $\\frac{1}{2}$ and shifted up by $\\frac{1}{2}$. The period and range of values, which are hard to see while it is still a square, become readable once you reduce the degree.",
+          "From $\\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta$, you can also see right away that the maximum of $\\sin\\theta\\cos\\theta$ is $\\frac{1}{2}$ and its minimum is $-\\frac{1}{2}$."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\cos^2x$ (solid line). Since it equals $\\frac{1+\\cos2x}{2}$, its values move between $0$ and $1$, and its period is $\\pi$. The dashed line is $y=\\cos x$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.4,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)^2",
+                  "label": "y = cos(x)²"
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.5707963267948966,
+                  "y": 0,
+                  "label": "(π/2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 1,
+                  "label": "(π, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equations with double angles",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea of \"choosing the form by the function you want everything in\" is also used to solve equations. For an equation that mixes the angles $x$ and $2x$, use the double-angle formulas to put everything in terms of the angle $x$, then factor to get forms like $\\sin x=\\square$ or $\\cos x=\\square$."
+        ],
+        "after": [
+          "For example, for $\\sin2x=\\sin x$ with $0\\le x<2\\pi$: $2\\sin x\\cos x-\\sin x=0$, so $\\sin x(2\\cos x-1)=0$. From $\\sin x=0$ we get $x=0,\\ \\pi$, and from $\\cos x=\\frac{1}{2}$ we get $x=\\frac{\\pi}{3},\\ \\frac{5\\pi}{3}$, so there are four solutions.",
+          "Common mistake: If you divide both sides of $2\\sin x\\cos x=\\sin x$ by $\\sin x$ to get $2\\cos x=1$, you lose the solutions $x=0,\\ \\pi$, where $\\sin x=0$. Instead of dividing, factor out the common factor."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Triple-angle formulas",
+        "fold": "advanced",
+        "paragraphs": [
+          "Writing $3\\theta=2\\theta+\\theta$ and using the addition formulas and the double-angle formulas, you can also write $\\sin3\\theta$ and $\\cos3\\theta$ in terms of $\\theta$."
+        ],
+        "formulas": [
+          "\\sin3\\theta=3\\sin\\theta-4\\sin^3\\theta,\\qquad \\cos3\\theta=4\\cos^3\\theta-3\\cos\\theta"
+        ],
+        "after": [
+          "For $\\sin$: $\\sin3\\theta=\\sin2\\theta\\cos\\theta+\\cos2\\theta\\sin\\theta=2\\sin\\theta\\cos^2\\theta+(1-2\\sin^2\\theta)\\sin\\theta$, and substituting $\\cos^2\\theta=1-\\sin^2\\theta$ and simplifying gives the formula.",
+          "Check with $\\theta=\\frac{\\pi}{6}$: the left side is $\\sin\\frac{\\pi}{2}=1$ and the right side is $3\\times\\frac{1}{2}-4\\times\\frac{1}{8}=1$, so they match."
+        ]
+      },
+      {
+        "heading": "Writing sin θ and cos θ in terms of tan(θ/2)",
+        "fold": "advanced",
+        "paragraphs": [
+          "If you set $t=\\tan\\frac{\\theta}{2}$, both $\\sin\\theta$ and $\\cos\\theta$ can be written as rational expressions in $t$ (when $\\cos\\frac{\\theta}{2}\\neq0$)."
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{2t}{1+t^2},\\qquad \\cos\\theta=\\frac{1-t^2}{1+t^2}"
+        ],
+        "after": [
+          "$\\sin\\theta=2\\sin\\frac{\\theta}{2}\\cos\\frac{\\theta}{2}=2\\tan\\frac{\\theta}{2}\\cos^2\\frac{\\theta}{2}$, and using $\\cos^2\\frac{\\theta}{2}=\\frac{1}{1+\\tan^2\\frac{\\theta}{2}}$ gives the first formula. The second one follows in the same way from $\\cos\\theta=\\cos^2\\frac{\\theta}{2}-\\sin^2\\frac{\\theta}{2}$.",
+          "Check with $\\theta=\\frac{\\pi}{2}$: $t=\\tan\\frac{\\pi}{4}=1$, so $\\sin\\theta=\\frac{2}{2}=1$ and $\\cos\\theta=\\frac{0}{2}=0$, which match."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "If $\\frac{\\pi}{2}<\\alpha<\\pi$ and $\\sin\\alpha=\\frac{3}{5}$, find the values of $\\sin2\\alpha$ and $\\cos2\\alpha$.",
+        "steps": [
+          "$\\alpha$ is an angle in the second quadrant, so $\\cos\\alpha<0$ and $\\cos\\alpha=-\\sqrt{1-\\frac{9}{25}}=-\\frac{4}{5}$.",
+          "$\\sin2\\alpha=2\\sin\\alpha\\cos\\alpha=2\\times\\frac{3}{5}\\times\\left(-\\frac{4}{5}\\right)=-\\frac{24}{25}$.",
+          "$\\cos2\\alpha=1-2\\sin^2\\alpha=1-2\\times\\frac{9}{25}=\\frac{7}{25}$.",
+          "$\\pi<2\\alpha<2\\pi$, and since $\\sin2\\alpha<0$ and $\\cos2\\alpha>0$, $2\\alpha$ is an angle in the fourth quadrant. The pair of signs is consistent."
+        ],
+        "answer": "$\\sin2\\alpha=-\\frac{24}{25}$, $\\cos2\\alpha=\\frac{7}{25}$"
+      },
+      {
+        "prompt": "Use a half-angle formula to find the value of $\\cos\\frac{11\\pi}{12}$.",
+        "steps": [
+          "$\\frac{11\\pi}{12}$ is half of $\\frac{11\\pi}{6}$, so $\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\cos\\frac{11\\pi}{6}}{2}$.",
+          "Since $\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$ (fourth quadrant), $\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\frac{\\sqrt{3}}{2}}{2}=\\frac{2+\\sqrt{3}}{4}$.",
+          "$\\frac{11\\pi}{12}$ is an angle in the second quadrant, where $\\cos$ is negative, so $\\cos\\frac{11\\pi}{12}=-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$.",
+          "This is the same value as $-\\frac{\\sqrt{6}+\\sqrt{2}}{4}$, found with the addition formula as $\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)$; both are about $-0.966$."
+        ],
+        "answer": "$-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$ (about $-0.966$)"
+      },
+      {
+        "prompt": "Solve the equation $\\cos2x=\\cos x$ for $0\\le x<2\\pi$.",
+        "steps": [
+          "To put everything in terms of $\\cos x$, use $\\cos2x=2\\cos^2x-1$: $2\\cos^2x-1=\\cos x$.",
+          "Rearranging gives $2\\cos^2x-\\cos x-1=0$, and factoring gives $(2\\cos x+1)(\\cos x-1)=0$.",
+          "From $\\cos x=1$, $x=0$; from $\\cos x=-\\frac{1}{2}$, $x=\\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$.",
+          "For example, at $x=\\frac{2\\pi}{3}$ the left side is $\\cos\\frac{4\\pi}{3}=-\\frac{1}{2}$ and the right side is $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$, so the equation holds."
+        ],
+        "answer": "$x=0,\\ \\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$"
+      }
+    ],
+    "summary": [
+      "The double-angle formulas are $\\sin2\\theta=2\\sin\\theta\\cos\\theta$ and $\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta$; they come from setting $\\alpha=\\beta=\\theta$ in the addition formulas.",
+      "The half-angle formulas $\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$ and $\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$ are in squared form, so when you take the square root, decide the sign by the quadrant of $\\frac{\\theta}{2}$.",
+      "Reduce the degree with $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$ and $\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$, and choose among the three forms of $\\cos2\\theta$ to match the function you want everything in."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/synthesis": {
+    "hook": {
+      "title": "If you add sin x and cos x, is the wave 2 high?",
+      "lead": [
+        "Both $y=\\sin x$ and $y=\\cos x$ are waves with height (maximum value) $1$. You might expect the maximum of their sum $y=\\sin x+\\cos x$ to be $1+1=2$, but in fact it only reaches about $1.41$.",
+        "That is because $\\sin x$ is largest at $x=\\frac{\\pi}{2}$ while $\\cos x$ is largest at $x=0$, so their peaks are in different places. In fact, $\\sin x+\\cos x$ combines into a single $\\sin$ wave of height $\\sqrt{2}$: $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$.",
+        "Combining $a\\sin x+b\\cos x$ into a single $\\sin$ expression like this is called combining trigonometric functions (the harmonic addition formula). This calculation also explains why adding two $\\sin$-shaped waves with the same period gives a single $\\sin$-shaped wave with the same period (except when they exactly cancel out)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The sum is also a single sin wave",
+        "paragraphs": [
+          "Computing $y=\\sin x+\\cos x$ at $x=0,\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{4},\\ \\pi$ gives $1,\\ \\sqrt{2},\\ 1,\\ 0,\\ -1$. As this figure shows, the graph is a wave with the same period $2\\pi$ as $\\sin x$, its height is $\\sqrt{2}$, and its peak is at $x=\\frac{\\pi}{4}$.",
+          "If you think of it as the graph of $y=\\sqrt{2}\\sin x$ shifted left by $\\frac{\\pi}{4}$, you can write it as $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$. Plugging in $x=0$ gives $\\sqrt{2}\\sin\\frac{\\pi}{4}=\\sqrt{2}\\times\\frac{\\sqrt{2}}{2}=1$, which matches the table."
+        ],
+        "figures": [
+          {
+            "caption": "The thin dashed lines are $y=\\sin x$ and $y=\\cos x$, and the thick solid line is their sum $y=\\sin x+\\cos x$. The peak of the sum is at $x=\\frac{\\pi}{4}$, and its height is $\\sqrt{2}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.6,
+                  6.8
+                ],
+                "y": [
+                  -1.8,
+                  1.9
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "sin(x) + cos(x)",
+                  "label": "y = sin(x) + cos(x)",
+                  "labelAt": 5.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1.4142135623730951,
+                  "label": "(π/4, √2)",
+                  "on": [
+                    2
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the maximum value of $y=\\sin x+\\cos x$?",
+          "choices": [
+            "$2$",
+            "$\\sqrt{2}$",
+            "$1$"
+          ],
+          "answer": "$\\sqrt{2}$",
+          "why": "$\\sin x+\\cos x=\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$, and the maximum of $\\sin$ is $1$, so the maximum is $\\sqrt{2}$ (at $x=\\frac{\\pi}{4}$)."
+        }
+      },
+      {
+        "heading": "Use the addition formula backward",
+        "paragraphs": [
+          "Expanding $R\\sin(x+\\alpha)$ with the addition formula gives $R\\sin x\\cos\\alpha+R\\cos x\\sin\\alpha=(R\\cos\\alpha)\\sin x+(R\\sin\\alpha)\\cos x$. For this to be the same expression as $a\\sin x+b\\cos x$, we just need $a=R\\cos\\alpha$ and $b=R\\sin\\alpha$.",
+          "In other words, you can combine them if you choose $R$ and $\\alpha$ so that \"the coefficient of $\\sin x$ is $R\\cos\\alpha$ and the coefficient of $\\cos x$ is $R\\sin\\alpha$.\" The easy thing to mix up is that $\\cos\\alpha$ goes with the coefficient of $\\sin x$, and $\\sin\\alpha$ goes with the coefficient of $\\cos x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $R\\sin(x+\\alpha)$, what is the coefficient of $\\cos x$?",
+          "choices": [
+            "$R\\sin\\alpha$",
+            "$R\\cos\\alpha$",
+            "$\\sin\\alpha$"
+          ],
+          "answer": "$R\\sin\\alpha$",
+          "why": "$R\\sin(x+\\alpha)=R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$, so the coefficient of $\\cos x$ is $R\\sin\\alpha$."
+        }
+      },
+      {
+        "heading": "R is the distance to the point (a, b)",
+        "paragraphs": [
+          "$a=R\\cos\\alpha$ and $b=R\\sin\\alpha$ mean that the point at distance $R$ from the origin in the direction of angle $\\alpha$ is $(a,\\,b)$. So $R$ is the distance from the origin to the point $(a,\\,b)$: $R=\\sqrt{a^2+b^2}$.",
+          "When you move the point $(a,\\,b)$ in this demo, the wave $a\\sin x+b\\cos x$ (thick line) is always a $\\sin$ wave of height $R$, and you can read that $R$ and $\\alpha$ as the length and direction of the arrow.",
+          "For example, $\\sqrt{3}\\sin x+\\cos x$ corresponds to the point $(\\sqrt{3},\\,1)$, and $R=\\sqrt{3+1}=2$."
+        ],
+        "demo": {
+          "id": "trig/synthesis:phasor"
+        },
+        "quick": {
+          "q": "When $5\\sin x+12\\cos x$ is combined into the form $R\\sin(x+\\alpha)$, what is $R$?",
+          "choices": null,
+          "answer": "13",
+          "why": "$R=\\sqrt{5^2+12^2}=\\sqrt{169}=13$."
+        }
+      },
+      {
+        "heading": "α is the direction of the point (a, b)",
+        "paragraphs": [
+          "$\\alpha$ is the angle from the positive direction of the $x$-axis to the point $(a,\\,b)$, and it satisfies $\\cos\\alpha=\\frac{a}{R}$ and $\\sin\\alpha=\\frac{b}{R}$. For $\\sqrt{3}\\sin x+\\cos x$, $\\cos\\alpha=\\frac{\\sqrt{3}}{2}$ and $\\sin\\alpha=\\frac{1}{2}$, so $\\alpha=\\frac{\\pi}{6}$, giving $2\\sin\\left(x+\\frac{\\pi}{6}\\right)$.",
+          "When a coefficient is negative, $\\alpha$ is determined by which quadrant the point $(a,\\,b)$ is in. $-\\sin x+\\cos x$ is the point $(-1,\\,1)$ in the second quadrant, so $\\alpha=\\frac{3\\pi}{4}$, giving $\\sqrt{2}\\sin\\left(x+\\frac{3\\pi}{4}\\right)$.",
+          "Adding $2\\pi$ to $\\alpha$ points in the same direction, so we usually choose one $\\alpha$ in the range $-\\pi<\\alpha\\le\\pi$ (or $0\\le\\alpha<2\\pi$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $-\\sin x-\\sqrt{3}\\cos x=2\\sin(x+\\alpha)$, what is $\\alpha$ ($-\\pi<\\alpha\\le\\pi$)?",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$-\\frac{5\\pi}{6}$",
+            "$-\\frac{2\\pi}{3}$"
+          ],
+          "answer": "$-\\frac{2\\pi}{3}$",
+          "why": "The point $(-1,\\,-\\sqrt{3})$ is in the third quadrant, with $\\cos\\alpha=-\\frac{1}{2}$ and $\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$, so $\\alpha=-\\frac{2\\pi}{3}$."
+        }
+      },
+      {
+        "heading": "Once combined, the maximum and minimum are easy to see",
+        "paragraphs": [
+          "In $a\\sin x+b\\cos x=R\\sin(x+\\alpha)$, $\\sin(x+\\alpha)$ takes values from $-1$ to $1$, so as $x$ ranges over all real numbers, the maximum is $R$ and the minimum is $-R$. For $3\\sin x+4\\cos x$, $R=5$, so the maximum is $5$ and the minimum is $-5$ ($\\alpha$ is the angle with $\\cos\\alpha=\\frac{3}{5}$ and $\\sin\\alpha=\\frac{4}{5}$, which is not a special angle).",
+          "When $x$ is restricted to a range, first find the range that $x+\\alpha$ moves over. For $\\sqrt{3}\\sin x+\\cos x=2\\sin\\left(x+\\frac{\\pi}{6}\\right)$ with $0\\le x\\le\\frac{\\pi}{2}$, we get $\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{2\\pi}{3}$. Over this range, $\\sin$ moves from $\\frac{1}{2}$ to $1$, so the maximum is $2$ (at $x=\\frac{\\pi}{3}$) and the minimum is $1$ (at $x=0$).",
+          "The maximum or minimum can occur at an end of the range, so always compute the values at both ends of the range of $x+\\alpha$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the minimum value of $\\sqrt{3}\\sin x+\\cos x$ ($0\\le x\\le\\pi$)?",
+          "choices": null,
+          "answer": "-1",
+          "why": "It equals $2\\sin\\left(x+\\frac{\\pi}{6}\\right)$, with $\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{7\\pi}{6}$. Over this range, the smallest value of $\\sin$ is $\\sin\\frac{7\\pi}{6}=-\\frac{1}{2}$ (at $x=\\pi$), so the minimum is $-1$."
+        }
+      },
+      {
+        "heading": "As long as the angles match, you can combine even with 2x",
+        "paragraphs": [
+          "The combining formula works even when the angle is not $x$, as long as the angles inside $\\sin$ and $\\cos$ are the same. For $\\sin2x+\\cos2x$, treat $2x$ as a single unit to get $\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)$. The amplitude is $\\sqrt{2}$, and the period is $\\pi$, the width over which $2x$ advances by $2\\pi$.",
+          "On the other hand, a sum with different angles, like $\\sin x+\\cos2x$, cannot be combined with this formula. Adding waves with different periods does not give a single $\\sin$ wave. In that case, think of another method, such as using the double-angle formulas to make the angles match."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following can be combined into the form $R\\sin(x+\\alpha)$?",
+          "choices": [
+            "$\\sin x+\\cos2x$",
+            "$\\sin2x-\\cos x$",
+            "$3\\sin x-\\cos x$"
+          ],
+          "answer": "$3\\sin x-\\cos x$",
+          "why": "In $3\\sin x-\\cos x$, the angles of $\\sin x$ and $\\cos x$ match, so it can be combined with $R=\\sqrt{10}$. In the other two, the angles $x$ and $2x$ do not match."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Combining trigonometric functions",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the \"combine into a single $\\sin$\" operation from earlier is the following formula. Here $a,\\ b$ are real numbers, and we assume we do not have $a=b=0$ (if $a=b=0$, the expression is $0$ and is not a wave)."
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\sin(x+\\alpha)",
+          "\\text{where}\\quad \\cos\\alpha=\\frac{a}{\\sqrt{a^2+b^2}},\\qquad \\sin\\alpha=\\frac{b}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "$R=\\sqrt{a^2+b^2}>0$ is the amplitude of the combined wave. $\\alpha$ is uniquely determined up to multiples of $2n\\pi$ ($n$ is an integer), and is usually given in the range $-\\pi<\\alpha\\le\\pi$ or $0\\le\\alpha<2\\pi$.",
+          "This formula says that adding the waves $a\\sin x$ and $b\\cos x$, which have the same period $2\\pi$, gives a single wave with the same period and amplitude $R$, whose peaks are shifted by $\\alpha$.",
+          "Derivation: Expanding the right side with the addition formula gives $R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$, which equals the original expression if $R\\cos\\alpha=a$ and $R\\sin\\alpha=b$. Squaring these two equations and adding gives $R^2(\\cos^2\\alpha+\\sin^2\\alpha)=a^2+b^2$, that is, $R^2=a^2+b^2$, and since $R>0$, $R=\\sqrt{a^2+b^2}$.",
+          "Common mistake: $R$ is not the sum of the coefficients. For $2\\sin x+2\\cos x$, $R=\\sqrt{4+4}=2\\sqrt{2}$, giving $2\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$. Simply pulling the coefficient $2$ out front to write $2\\sin\\left(x+\\frac{\\pi}{4}\\right)$ is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to determine α",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, \"the direction of the point $(a,\\,b)$\" from earlier means determining $\\alpha$ from the signs of both $\\cos\\alpha$ and $\\sin\\alpha$. The position of the point $(a,\\,b)$ and $\\alpha$ (when $-\\pi<\\alpha\\le\\pi$) correspond as follows."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c}\\text{Position of }(a,\\,b)&\\text{Signs of }\\cos\\alpha,\\ \\sin\\alpha&\\alpha\\\\\\hline \\text{Quadrant I}&+,\\ +&0<\\alpha<\\frac{\\pi}{2}\\\\ \\text{Quadrant II}&-,\\ +&\\frac{\\pi}{2}<\\alpha<\\pi\\\\ \\text{Quadrant III}&-,\\ -&-\\pi<\\alpha<-\\frac{\\pi}{2}\\\\ \\text{Quadrant IV}&+,\\ -&-\\frac{\\pi}{2}<\\alpha<0\\end{array}"
+        ],
+        "after": [
+          "When the point is on an axis, $\\alpha$ is one of $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ -\\frac{\\pi}{2}$. For example, $-3\\sin x$ is the point $(-3,\\,0)$, with $R=3$ and $\\alpha=\\pi$, so it can be written as $3\\sin(x+\\pi)$ (this agrees with $\\sin(x+\\pi)=-\\sin x$).",
+          "Common mistake: If you determine $\\alpha$ from $\\tan\\alpha=\\frac{b}{a}$ alone, you will get the quadrant wrong. For $-3\\sin x-\\sqrt{3}\\cos x$, $\\tan\\alpha=\\frac{\\sqrt{3}}{3}$, but the point $(-3,\\,-\\sqrt{3})$ is in the third quadrant, so $\\alpha=-\\frac{5\\pi}{6}$, not $\\alpha=\\frac{\\pi}{6}$ ($R=\\sqrt{12}=2\\sqrt{3}$).",
+          "Common mistake: Don't swap $a$ and $b$. $\\sin x+\\sqrt{3}\\cos x$ is the point $(1,\\,\\sqrt{3})$, so $\\alpha=\\frac{\\pi}{3}$, giving $2\\sin\\left(x+\\frac{\\pi}{3}\\right)$. Using $\\alpha=\\frac{\\pi}{6}$ gives the combined form of $\\sqrt{3}\\sin x+\\cos x$ instead.",
+          "Common mistake: $a$ is the coefficient of $\\sin x$, not the first coefficient in the expression. For an expression like $2\\cos x-\\sin x$, where the $\\cos x$ term is written first, first reorder it as $-\\sin x+2\\cos x$ with the $\\sin x$ term in front, then read it as the point $(-1,\\,2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Maximum and minimum values",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the way we read the maximum and minimum earlier is the following inequality. Equality holds at the $x$ where $\\sin(x+\\alpha)=1$ or $-1$."
+        ],
+        "formulas": [
+          "-\\sqrt{a^2+b^2}\\le a\\sin x+b\\cos x\\le\\sqrt{a^2+b^2}"
+        ],
+        "after": [
+          "When $x$ is restricted to a range, set $t=x+\\alpha$, find the range of $t$, and read the maximum and minimum of $\\sin t$ over that range on the unit circle. Check the values at both ends of the range, and whether the range contains $t=\\frac{\\pi}{2}$ or $t=\\frac{3\\pi}{2}$ (or those angles plus multiples of $2\\pi$).",
+          "Common mistake: The maximum is not $a+b$. The maximum of $3\\sin x+4\\cos x$ is $5$, not $7$, because there is no $x$ at which $\\sin x$ and $\\cos x$ are both $1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Using it to solve equations",
+        "fold": null,
+        "paragraphs": [
+          "An equation of the form $a\\sin x+b\\cos x=k$ can also be solved by combining it into $\\sin(x+\\alpha)=\\frac{k}{R}$. Find the range of $x+\\alpha$ from the range of $x$, and look for solutions within that range."
+        ],
+        "after": [
+          "If $\\left|\\frac{k}{R}\\right|>1$, there are no solutions. For example, $\\sin x+\\cos x=2$ becomes $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=2$, so $\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\sqrt{2}>1$, and there are no solutions.",
+          "Common mistake: If you solve over $0\\le x+\\alpha<2\\pi$ without finding the range of $x+\\alpha$, you may lose solutions near the ends or include solutions outside the range. Work with the range shifted by $\\alpha$.",
+          "For example, for $\\sin x+\\sqrt{3}\\cos x=1$ with $0\\le x<2\\pi$: $2\\sin\\left(x+\\frac{\\pi}{3}\\right)=1$, and in the range $\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}<\\frac{7\\pi}{3}$, $x+\\frac{\\pi}{3}=\\frac{5\\pi}{6},\\ \\frac{13\\pi}{6}$. So $x=\\frac{\\pi}{2},\\ \\frac{11\\pi}{6}$."
+        ]
+      },
+      {
+        "heading": "Combining with the double-angle formulas",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea of \"making the angles match\" also works for expressions with squared terms. For an expression that mixes $\\sin^2x$, $\\sin x\\cos x$, and $\\cos^2x$, use the degree-reduction formulas to rewrite it as a first-degree expression in the angle $2x$, then combine."
+        ],
+        "formulas": [
+          "\\sin^2x=\\frac{1-\\cos2x}{2},\\qquad \\sin x\\cos x=\\frac{\\sin2x}{2},\\qquad \\cos^2x=\\frac{1+\\cos2x}{2}"
+        ],
+        "after": [
+          "For example, for $y=\\sin^2x+2\\sin x\\cos x+3\\cos^2x$: since $\\sin^2x+3\\cos^2x=1+2\\cos^2x=2+\\cos2x$ and $2\\sin x\\cos x=\\sin2x$, we get $y=\\sin2x+\\cos2x+2=\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)+2$.",
+          "Now you can read off the maximum $2+\\sqrt{2}$ and the minimum $2-\\sqrt{2}$. At $x=\\frac{\\pi}{8}$, $2x+\\frac{\\pi}{4}=\\frac{\\pi}{2}$, and the maximum occurs."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Combining into cos form",
+        "fold": "advanced",
+        "paragraphs": [
+          "You can also combine into $\\cos$ instead. In the following formula, $\\beta$ is the angle of the direction of the point $(b,\\,a)$."
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\cos(x-\\beta),\\qquad \\cos\\beta=\\frac{b}{\\sqrt{a^2+b^2}},\\quad \\sin\\beta=\\frac{a}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "Expanding the right side gives $R\\cos x\\cos\\beta+R\\sin x\\sin\\beta$, and comparing with $R\\sin\\beta=a$ and $R\\cos\\beta=b$ confirms it. For $\\sin x+\\cos x$, $\\beta=\\frac{\\pi}{4}$, giving $\\sqrt{2}\\cos\\left(x-\\frac{\\pi}{4}\\right)$.",
+          "It is related to the $\\alpha$ from combining into $\\sin$ by $\\alpha=\\frac{\\pi}{2}-\\beta$, and the amplitude $R$ is the same either way."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Write $\\sin x-\\sqrt{3}\\cos x$ in the form $R\\sin(x+\\alpha)$ ($R>0$, $-\\pi<\\alpha\\le\\pi$).",
+        "steps": [
+          "Since $a=1$ and $b=-\\sqrt{3}$, $R=\\sqrt{1+3}=2$.",
+          "$\\cos\\alpha=\\frac{1}{2}$ and $\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$, and the point $(1,\\,-\\sqrt{3})$ is in the fourth quadrant, so $\\alpha=-\\frac{\\pi}{3}$.",
+          "Checking by expanding: $2\\left(\\sin x\\cos\\frac{\\pi}{3}-\\cos x\\sin\\frac{\\pi}{3}\\right)=\\sin x-\\sqrt{3}\\cos x$."
+        ],
+        "answer": "$2\\sin\\left(x-\\frac{\\pi}{3}\\right)$"
+      },
+      {
+        "prompt": "Find the maximum and minimum values of the function $y=\\sin x+\\sqrt{3}\\cos x$ ($0\\le x\\le\\pi$).",
+        "steps": [
+          "$R=\\sqrt{1+3}=2$, and the direction of the point $(1,\\,\\sqrt{3})$ is $\\frac{\\pi}{3}$, so $y=2\\sin\\left(x+\\frac{\\pi}{3}\\right)$.",
+          "Since $0\\le x\\le\\pi$, $\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}\\le\\frac{4\\pi}{3}$.",
+          "Over this range, $\\sin$ has its maximum $1$ at $x+\\frac{\\pi}{3}=\\frac{\\pi}{2}$ and its minimum $-\\frac{\\sqrt{3}}{2}$ at $x+\\frac{\\pi}{3}=\\frac{4\\pi}{3}$.",
+          "So the maximum is $2$ at $x=\\frac{\\pi}{6}$, and the minimum is $2\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\sqrt{3}$ at $x=\\pi$."
+        ],
+        "answer": "Maximum $2$ at $x=\\frac{\\pi}{6}$; minimum $-\\sqrt{3}$ (about $-1.73$) at $x=\\pi$",
+        "figure": {
+          "caption": "$y=\\sin x+\\sqrt{3}\\cos x$ on $0\\le x\\le\\pi$ (shaded band). The maximum is at $\\left(\\frac{\\pi}{6},\\,2\\right)$, and the minimum is at the right end, $(\\pi,\\,-\\sqrt{3})$.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.6,
+                4.4
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "sin(x) + sqrt(3)*cos(x)",
+                "label": "y = sin(x) + √3cos(x)",
+                "labelAt": 3.9
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 2,
+                "label": "(π/6, 2)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 3.141592653589793,
+                "y": -1.7320508075688772,
+                "label": "(π, −√3)",
+                "on": [
+                  0
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "x*(x - pi)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Solve the equation $\\sin x+\\cos x=1$ for $0\\le x<2\\pi$.",
+        "steps": [
+          "Combining the left side gives $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=1$, that is, $\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\frac{\\sqrt{2}}{2}$.",
+          "Since $0\\le x<2\\pi$, $\\frac{\\pi}{4}\\le x+\\frac{\\pi}{4}<\\frac{9\\pi}{4}$.",
+          "In this range, $\\sin$ equals $\\frac{\\sqrt{2}}{2}$ at two values: $x+\\frac{\\pi}{4}=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$ ($\\frac{9\\pi}{4}$ is not in the range).",
+          "So $x=0,\\ \\frac{\\pi}{2}$. For $x=\\frac{\\pi}{2}$, $\\sin\\frac{\\pi}{2}+\\cos\\frac{\\pi}{2}=1+0=1$, so it holds."
+        ],
+        "answer": "$x=0,\\ \\frac{\\pi}{2}$"
+      }
+    ],
+    "summary": [
+      "In $a\\sin x+b\\cos x=R\\sin(x+\\alpha)$, $R=\\sqrt{a^2+b^2}$ is the distance from the origin to the point $(a,\\,b)$, and $\\alpha$ is the angle of the direction of the point $(a,\\,b)$ (excluding $a=b=0$).",
+      "Choose $\\alpha$ by determining its quadrant from the signs of both $\\cos\\alpha=\\frac{a}{R}$ and $\\sin\\alpha=\\frac{b}{R}$; it is usually given in the range $-\\pi<\\alpha\\le\\pi$.",
+      "Once combined, you can read off the maximum $R$ and the minimum $-R$; when $x$ has a restricted range or you are solving an equation, first find the range of $x+\\alpha$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/graph": {
+    "hook": {
+      "title": "Where in the formula are a wave's \"height\" and \"spacing\" decided?",
+      "lead": [
+        "A swinging swing, a weight bobbing up and down on a spring, and the vibration of air that carries sound can all be described as waves that repeat the same shape. The basic shape is the graph of $y=\\sin x$.",
+        "If you make the wave taller, squeeze it closer together, or shift it sideways or upward, how does the formula change? The goal of this lesson is to be able to read the height of a wave and the width of one repetition just by looking at a formula like $y=3\\sin2x$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Line up the heights on the unit circle side by side, and you get the graph of sin",
+        "paragraphs": [
+          "As the point $\\mathrm{P}$ at angle $x$ moves around the unit circle, $\\sin x$ is the height ($y$-coordinate) of $\\mathrm{P}$. Put the angle $x$ (in radians) on the horizontal axis and $\\sin x$ on the vertical axis, plot the points, and you get the wave in this figure.",
+          "As $x$ increases from $0$ to $\\frac{\\pi}{2}$, $\\sin x$ increases from $0$ to $1$; it returns to $0$ at $\\pi$, is $-1$ at $\\frac{3\\pi}{2}$, and is $0$ again at $2\\pi$. Increasing the angle by $2\\pi$ brings the point $\\mathrm{P}$ back to the same position, so the graph repeats the same shape every width of $2\\pi$. This width is called the period."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\sin x$. It reaches its maximum value $1$ at $x=\\frac{\\pi}{2}$ and its minimum value $-1$ at $x=\\frac{3\\pi}{2}$, and it repeats the same shape every width of $2\\pi$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "label": "y = sin(x)",
+                  "labelAt": -5.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1.5707963267948966,
+                  "y": 1,
+                  "label": "(π/2, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4.71238898038469,
+                  "y": -1,
+                  "label": "(3π/2, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $0\\le x\\le2\\pi$, at how many points does the graph of $y=\\sin x$ meet the $x$-axis?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\sin x=0$ at three values: $x=0,\\ \\pi,\\ 2\\pi$."
+        }
+      },
+      {
+        "heading": "The graph of cos is the graph of sin shifted π/2 to the left",
+        "paragraphs": [
+          "$\\cos x$ is the $x$-coordinate of the point $\\mathrm{P}$, and it reaches its maximum value $1$ at $x=0$. Its graph is a wave with the same shape as $\\sin x$, and since $\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$, it is the graph of $y=\\sin x$ translated by $-\\frac{\\pi}{2}$ in the $x$-direction.",
+          "Since $\\cos(-x)=\\cos x$, the graph of $y=\\cos x$ is symmetric about the $y$-axis; since $\\sin(-x)=-\\sin x$, the graph of $y=\\sin x$ is symmetric about the origin."
+        ],
+        "figures": [
+          {
+            "caption": "The solid curve is $y=\\cos x$ and the dotted curve is $y=\\sin x$. $y=\\cos x$ is symmetric about the $y$-axis, and shifting $y=\\sin x$ to the left by $\\frac{\\pi}{2}$ makes it coincide with it.",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)",
+                  "label": "y = cos(x)",
+                  "labelAt": -5.6
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $0\\le x<2\\pi$, at what $x$ does $y=\\cos x$ take its minimum value $-1$?",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$",
+            "$\\frac{3\\pi}{2}$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\cos x$ is the $x$-coordinate of the point $\\mathrm{P}$, so the minimum value $-1$ occurs at $x=\\pi$, where $\\mathrm{P}$ is at $(-1,\\,0)$."
+        }
+      },
+      {
+        "heading": "The graph of tan breaks apart and repeats every π",
+        "paragraphs": [
+          "$\\tan x=\\frac{\\sin x}{\\cos x}$ is undefined at $x=\\frac{\\pi}{2}+n\\pi$ ($n$ an integer), where $\\cos x=0$. As $x$ approaches $\\frac{\\pi}{2}$ from the left, $\\tan x$ grows without bound; as it approaches from the right, it grows without bound in the negative direction (like $-10,\\ -100,\\ \\cdots$).",
+          "As in this figure, the graph gets closer and closer to the dotted lines but never meets them. Such a line is called an asymptote. Since $\\tan(x+\\pi)=\\tan x$, the period of $\\tan x$ is $\\pi$, not $2\\pi$."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=\\tan x$. It gets closer and closer to the dotted lines $x=-\\frac{\\pi}{2},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{2}$ and repeats the same shape every width of $\\pi$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.2,
+                  5.2
+                ],
+                "y": [
+                  -4,
+                  4
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "tan(x)"
+                },
+                {
+                  "x": "-pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "3*pi/2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1,
+                  "label": "(π/4, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 0,
+                  "label": "(π, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the period of $y=\\tan x$?",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$2\\pi$",
+            "$\\pi$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\tan(x+\\pi)=\\tan x$ holds for every $x$, and no positive number smaller than $\\pi$ does this, so the period is $\\pi$."
+        }
+      },
+      {
+        "heading": "The number A in front decides the height of the wave",
+        "paragraphs": [
+          "For every $x$, the value of $y=3\\sin x$ is 3 times $\\sin x$. Its graph is the wave $y=\\sin x$ stretched vertically by a factor of 3, with maximum value $3$ and minimum value $-3$. This peak height of $3$ is called the amplitude.",
+          "When $A$ is negative, top and bottom switch places. $y=-\\frac{1}{2}\\sin x$ is $y=\\sin x$ scaled vertically by $\\frac{1}{2}$ and then reflected across the $x$-axis, and its amplitude is $\\left|-\\frac{1}{2}\\right|=\\frac{1}{2}$. At $x=\\frac{\\pi}{2}$ it is at a minimum, not a maximum."
+        ],
+        "demo": {
+          "id": "trig/graph:wave"
+        },
+        "quick": {
+          "q": "What is the maximum value of $y=-4\\sin x$?",
+          "choices": null,
+          "answer": "4",
+          "why": "When $\\sin x$ is at its minimum $-1$, $y=-4\\times(-1)=4$ is the maximum (for example at $x=\\frac{3\\pi}{2}$). The amplitude is $|-4|=4$."
+        }
+      },
+      {
+        "heading": "The number B multiplying x decides the spacing of the wave",
+        "paragraphs": [
+          "For $y=\\sin3x$, when $x$ advances by $\\frac{2\\pi}{3}$, $3x$ advances by $2\\pi$, and $\\sin$ goes through one full cycle. So the period is $\\frac{2\\pi}{3}$, which is $\\frac{1}{3}$ of $2\\pi$, and as in this figure it is the wave $y=\\sin x$ compressed horizontally by a factor of $\\frac{1}{3}$.",
+          "In general, the period of $y=\\sin Bx$ ($B>0$) is $\\frac{2\\pi}{B}$. The larger $B$ is, the more tightly packed the wave; if $0<B<1$, the wave is stretched out sideways and more relaxed."
+        ],
+        "figures": [
+          {
+            "caption": "The solid curve is $y=\\sin3x$ and the dotted curve is $y=\\sin x$. $y=\\sin3x$ completes one cycle on $0\\le x\\le\\frac{2\\pi}{3}$ and repeats 3 times as often as the dotted curve.",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.5,
+                  1.5
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(3*x)",
+                  "label": "y = sin(3x)",
+                  "labelAt": 0.52
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2.0943951023931953,
+                  "y": 0,
+                  "label": "(2π/3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.5235987755982988,
+                  "y": 1,
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the period of $y=\\cos\\frac{x}{3}$?",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$6\\pi$",
+            "$3\\pi$"
+          ],
+          "answer": "$6\\pi$",
+          "why": "Since $B=\\frac{1}{3}$, the period is $\\frac{2\\pi}{B}=2\\pi\\times3=6\\pi$. When $x$ advances by $6\\pi$, $\\frac{x}{3}$ advances by exactly $2\\pi$."
+        }
+      },
+      {
+        "heading": "Subtract inside the parentheses to shift right; add outside to shift up",
+        "paragraphs": [
+          "$y=\\sin\\left(x-\\frac{\\pi}{3}\\right)$ equals $\\sin0=0$ at $x=\\frac{\\pi}{3}$, so what $y=\\sin x$ does at $x=0$ shows up $\\frac{\\pi}{3}$ later. Its graph is $y=\\sin x$ translated by $\\frac{\\pi}{3}$ in the $x$-direction. On the other hand, $y=\\sin x+q$ adds $q$ to every value, so it is translated by $q$ in the $y$-direction.",
+          "Be careful when this is combined with $B$. Since $y=\\sin\\left(2x-\\frac{\\pi}{3}\\right)=\\sin2\\left(x-\\frac{\\pi}{6}\\right)$, it is the graph of $y=\\sin2x$ shifted to the right by $\\frac{\\pi}{6}$, not by $\\frac{\\pi}{3}$. Factor out the coefficient $B$ of $x$ first, then read off the shift."
+        ],
+        "demo": {
+          "id": "trig/graph:wave:shift"
+        },
+        "quick": {
+          "q": "The graph of $y=\\sin\\left(2x-\\frac{\\pi}{2}\\right)$ is the graph of $y=\\sin2x$ translated by how much in the $x$-direction?",
+          "choices": [
+            "$\\frac{\\pi}{4}$",
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$"
+          ],
+          "answer": "$\\frac{\\pi}{4}$",
+          "why": "Since $\\sin\\left(2x-\\frac{\\pi}{2}\\right)=\\sin2\\left(x-\\frac{\\pi}{4}\\right)$, it is $\\frac{\\pi}{4}$ in the $x$-direction. Shifting by $\\frac{\\pi}{2}$ gives $\\sin(2x-\\pi)$, which is a different graph."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Periodic functions and the graphs of sin and cos",
+        "fold": null,
+        "paragraphs": [
+          "The \"width over which the same shape repeats\" from earlier is defined precisely as follows. If, for a function $f(x)$, there is a constant $T$ other than $0$ such that $f(x+T)=f(x)$ holds for all $x$, then $f(x)$ is called a periodic function, and the smallest positive such $T$ is called its period."
+        ],
+        "formulas": [
+          "\\sin(x+2\\pi)=\\sin x,\\qquad \\cos(x+2\\pi)=\\cos x,\\qquad \\tan(x+\\pi)=\\tan x",
+          "-1\\le\\sin x\\le1,\\qquad -1\\le\\cos x\\le1"
+        ],
+        "after": [
+          "The period of $\\sin x,\\ \\cos x$ is $2\\pi$, and the period of $\\tan x$ is $\\pi$. The range of $\\sin x,\\ \\cos x$ is $-1\\le y\\le1$, and the range of $\\tan x$ is all real numbers.",
+          "A function with $f(-x)=-f(x)$, like $\\sin(-x)=-\\sin x$, is called an odd function (its graph is symmetric about the origin), and a function with $f(-x)=f(x)$, like $\\cos(-x)=\\cos x$, is called an even function (its graph is symmetric about the $y$-axis). $\\tan x$ is also an odd function.",
+          "Common mistake: $\\cos\\left(-\\frac{\\pi}{3}\\right)=-\\cos\\frac{\\pi}{3}$ is false. The sign changes for $\\sin$ and $\\tan$; $\\cos\\left(-\\frac{\\pi}{3}\\right)=\\cos\\frac{\\pi}{3}=\\frac{1}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The graph of tan and its asymptotes",
+        "fold": null,
+        "paragraphs": [
+          "The graph that \"breaks apart and repeats\" from earlier is, precisely, the graph of a function whose domain is $x\\neq\\frac{\\pi}{2}+n\\pi$ ($n$ an integer). A line that a curve approaches more and more closely is called an asymptote, and the asymptotes of $y=\\tan x$ are the lines $x=\\frac{\\pi}{2}+n\\pi$."
+        ],
+        "after": [
+          "On $-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$, as $x$ increases, $\\tan x$ keeps increasing without a break. $\\tan x$ is the slope of the line joining the origin to the point $\\mathrm{P}$ on the unit circle, so as $x$ approaches $\\frac{\\pi}{2}$ the line becomes nearly vertical and its slope grows without bound.",
+          "The period of $y=\\tan Bx$ ($B>0$) is $\\frac{\\pi}{B}$. Don't confuse it with $\\frac{2\\pi}{B}$ for $\\sin$ and $\\cos$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Amplitude, period, and translation",
+        "fold": null,
+        "paragraphs": [
+          "Putting together $A,\\ B,\\ p,\\ q$ from earlier, the graph of a function of the following form is the graph of $y=\\sin x$ transformed step by step ($A\\neq0$, $B>0$). The same goes for $\\cos$; for $\\tan$ the period becomes $\\frac{\\pi}{B}$, and we don't consider an amplitude."
+        ],
+        "formulas": [
+          "y=A\\sin B(x-p)+q",
+          "\\text{amplitude}\\ |A|,\\qquad \\text{period}\\ \\frac{2\\pi}{B},\\qquad q-|A|\\le y\\le q+|A|"
+        ],
+        "after": [
+          "This graph is $y=\\sin x$ (1) scaled vertically by $|A|$ (reflected across the $x$-axis if $A<0$), (2) scaled horizontally by $\\frac{1}{B}$, and (3) translated by $p$ in the $x$-direction and by $q$ in the $y$-direction. The line $y=q$ becomes the midline of the wave.",
+          "When the coefficient of $x$ is negative, make it positive first, as in $\\sin(-3x)=-\\sin3x$ and $\\cos(-3x)=\\cos3x$, and then read the graph.",
+          "Common mistake: Read $p$ after factoring $B$ out of the parentheses. Since $\\sin(Bx-c)=\\sin B\\left(x-\\frac{c}{B}\\right)$, the shift is $\\frac{c}{B}$, not $c$.",
+          "Also, shifting by a full period lands on the same graph, so the amount of shift is not unique. Normally you just give the $p$ you read after factoring.",
+          "Common mistake: You cannot split $\\sin\\left(x+\\frac{\\pi}{2}\\right)$ into $\\sin x+\\sin\\frac{\\pi}{2}$. $y=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ is a translation $\\frac{\\pi}{2}$ to the left and is the same as $\\cos x$; it is different from an up-and-down translation of the form $y=\\sin x+q$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading the formula from a graph",
+        "fold": null,
+        "paragraphs": [
+          "Going the other way, to determine the formula from a graph, read it in this order. (1) From the maximum value $M$ and the minimum value $m$, get the midline $q=\\frac{M+m}{2}$ and the amplitude $\\frac{M-m}{2}$. (2) From the width between neighboring peaks, get the period $T$, and from that $B=\\frac{2\\pi}{T}$. (3) From the value at $x=0$ and whether the graph rises or falls from there, decide between $\\sin$ and $\\cos$, and the sign and the shift."
+        ],
+        "after": [
+          "If at $x=0$ the graph is at the height of the midline and rising, it is $A\\sin Bx+q$ ($A>0$); if falling, $A<0$. If it is at a maximum at $x=0$, it is $A\\cos Bx+q$ ($A>0$); if at a minimum, $A<0$.",
+          "More than one formula can describe the same graph. As in $-\\sin x=\\sin(x+\\pi)$ and $\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$, different formulas can give the same graph. When choosing from answer choices, check by substituting several peaks, troughs, and midline points.",
+          "Common mistake: $-\\sin\\frac{\\pi}{2}=1$ is false. A negative coefficient turns the graph upside down, and $y=-\\sin x$ takes its minimum value $-1$ at $x=\\frac{\\pi}{2}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for drawing the graph",
+        "fold": null,
+        "paragraphs": [
+          "To draw a graph from its formula, find the five values of $x$ where $B(x-p)$ equals $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$, plot the $y$-values there, and join them smoothly. For $\\sin$ with $A>0$, the heights of the five points are, in order, midline, maximum, midline, minimum, midline. This draws one period, and then you repeat it every period."
+        ],
+        "after": [
+          "For example, for $y=3\\sin\\frac{x}{3}$, at $x=0,\\ \\frac{3\\pi}{2},\\ 3\\pi,\\ \\frac{9\\pi}{2},\\ 6\\pi$, where $\\frac{x}{3}$ equals $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$, we get $y=0,\\ 3,\\ 0,\\ -3,\\ 0$. The period is $6\\pi$ and the amplitude is $3$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the amplitude and period of $y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$, and describe how it is obtained by transforming the graph of $y=\\sin x$.",
+        "steps": [
+          "Factor out the coefficient $2$ of $x$: $2x-\\frac{\\pi}{3}=2\\left(x-\\frac{\\pi}{6}\\right)$.",
+          "The amplitude is $|2|=2$, and the period is $\\frac{2\\pi}{2}=\\pi$.",
+          "It is $y=\\sin x$ scaled vertically by 2 and horizontally by $\\frac{1}{2}$, then translated by $\\frac{\\pi}{6}$ in the $x$-direction.",
+          "The maximum value $2$ occurs when $2\\left(x-\\frac{\\pi}{6}\\right)=\\frac{\\pi}{2}$, that is, at $x=\\frac{5\\pi}{12}$ (and every period $\\pi$ from there)."
+        ],
+        "answer": "Amplitude $2$, period $\\pi$ (about $3.14$). Scaled vertically by 2 and horizontally by $\\frac{1}{2}$, then translated by $\\frac{\\pi}{6}$ in the $x$-direction.",
+        "figure": {
+          "caption": "The solid curve is $y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$ and the dotted curve is $y=\\sin x$. The solid curve crosses the midline going up at $x=\\frac{\\pi}{6}$ and takes its maximum value $2$ at $x=\\frac{5\\pi}{12}$.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                6.8
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(2*x - pi/3)",
+                "label": "y = 2sin(2x − π/3)",
+                "labelAt": 3.9
+              },
+              {
+                "y": "sin(x)",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 0,
+                "label": "(π/6, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.3089969389957472,
+                "y": 2,
+                "label": "(5π/12, 2)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "The graph in this figure is the graph of a function of the form $y=A\\sin Bx+q$ ($A>0$, $B>0$). Find $A,\\ B,\\ q$.",
+        "steps": [
+          "The maximum value is $1$ and the minimum value is $-3$, so the midline is $q=\\frac{1+(-3)}{2}=-1$ and the amplitude is $A=\\frac{1-(-3)}{2}=2$.",
+          "At $x=0$ the graph is at the midline height $-1$, and it rises from there to a maximum at $x=\\frac{\\pi}{6}$, so it has the $\\sin$ form with $A>0$.",
+          "From the midline to the maximum is $\\frac{1}{4}$ of a period, so the period is $4\\times\\frac{\\pi}{6}=\\frac{2\\pi}{3}$ and $B=2\\pi\\div\\frac{2\\pi}{3}=3$.",
+          "Substituting $x=\\frac{\\pi}{2}$ into $y=2\\sin3x-1$ gives $2\\sin\\frac{3\\pi}{2}-1=-3$, which also matches the minimum point."
+        ],
+        "answer": "$A=2$, $B=3$, $q=-1$ ($y=2\\sin3x-1$)",
+        "figure": {
+          "caption": "A graph of the form $y=A\\sin Bx+q$. It rises from $(0,\\,-1)$ to a maximum at $\\left(\\frac{\\pi}{6},\\,1\\right)$, reaches a minimum at $\\left(\\frac{\\pi}{2},\\,-3\\right)$, and returns to the midline at $\\left(\\frac{2\\pi}{3},\\,-1\\right)$.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                4.4
+              ],
+              "y": [
+                -3.6,
+                1.8
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(3*x) - 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": -1,
+                "label": "(0, −1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0.5235987755982988,
+                "y": 1,
+                "label": "(π/6, 1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.5707963267948966,
+                "y": -3,
+                "label": "(π/2, −3)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2.0943951023931953,
+                "y": -1,
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Find the period of $y=\\tan2x$ and the asymptotes in the interval $0<x<\\pi$.",
+        "steps": [
+          "The period of $\\tan$ is $\\pi$, so the width in $x$ over which $2x$ advances by $\\pi$, namely $\\frac{\\pi}{2}$, is the period of $y=\\tan2x$.",
+          "It is undefined when $2x=\\frac{\\pi}{2}+n\\pi$ ($n$ an integer), so the asymptotes are $x=\\frac{\\pi}{4}+\\frac{n\\pi}{2}$.",
+          "In the interval $0<x<\\pi$, they are $x=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$, for $n=0,\\ 1$."
+        ],
+        "answer": "Period $\\frac{\\pi}{2}$ (about $1.57$); the asymptotes are $x=\\frac{\\pi}{4}$ and $x=\\frac{3\\pi}{4}$"
+      }
+    ],
+    "summary": [
+      "$y=\\sin x,\\ y=\\cos x$ are waves with period $2\\pi$ and range $-1\\le y\\le1$, and $\\cos x$ is $\\sin x$ shifted to the left by $\\frac{\\pi}{2}$. $y=\\tan x$ has period $\\pi$ and approaches the asymptotes $x=\\frac{\\pi}{2}+n\\pi$.",
+      "$y=A\\sin B(x-p)+q$ ($B>0$) is a wave with amplitude $|A|$ and period $\\frac{2\\pi}{B}$, translated by $p$ in the $x$-direction and by $q$ in the $y$-direction.",
+      "Read the shift after factoring out the coefficient of $x$; when reading a formula from a graph, decide the midline, amplitude, period, and behavior at $x=0$, in that order."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

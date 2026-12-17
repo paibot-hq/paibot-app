@@ -2,8 +2,11 @@ import { redirect } from 'react-router';
 import { useLocale, useTranslations } from 'use-intl';
 import { useMathQuestions } from '../components/math-questions';
 import LearnConnections from '../components/learn-connections';
+import WorkshopLinks from '../tools/workshop/links';
 import MathText from '../components/math-text';
 import LessonFigureView from '../components/math-lesson-figure';
+import MathLessonDemo from '../components/math-lesson-demos';
+import PracticeLessonView from '../components/practice/lesson';
 import { MathTex } from '../components/math-tex';
 import PublicHead from '../components/public-head';
 import MathBreadcrumb from '../components/math-breadcrumb';
@@ -19,7 +22,9 @@ import { jpGrade } from '../lib/math-curriculum-jp';
 import { getPlayableSets, getSetTiers, getWorkedExample } from '../lib/math-problems.server';
 import { keyPoints } from '../lib/math-key-points';
 import { stepRows, type FormulaStyle } from '../lib/math-formula';
-import { lesson as itemLesson, type Localized } from '../lib/math-lessons';
+import { lesson as itemLesson, type LessonFigureText, type Localized } from '../lib/math-lessons';
+import { lessonV2 } from '../lib/math-lessons-v2.server';
+import type { PracticeLessonFigure } from '../lib/practice';
 import { catalogEntry } from '../lib/math-routes.server';
 import styles from './math-item.module.css';
 import type { Route } from './+types/math-item';
@@ -41,21 +46,27 @@ export async function loader(args: Route.LoaderArgs) {
     throw redirect(`/${params.locale}/math/${params.unit}/${legacy[0]}/${legacy[1]}`, 301);
   }
   const entry = catalogEntry(params);
+  // The two-layer lesson in the page's language if there is one (lib/math-lessons-v2.server.ts), else the first lesson.
   // An item with a lesson shows the lesson's worked examples in place of one from its problems.
-  const lesson = itemLesson(entry.unit.id, entry.item.id);
-  const [playable, records, tiers, example] = await Promise.all([getPlayableSets(), getSetRecords(args, entry.unit.id, entry.item.id), getSetTiers(entry.unit.id, entry.item.id), entry.unit.kind && !lesson ? getWorkedExample(entry.unit.id, entry.item.id) : null]);
+  const twoLayer = await lessonV2(params.locale, entry.unit.id, entry.item.id);
+  const lesson = twoLayer ? null : itemLesson(entry.unit.id, entry.item.id);
+  const [playable, records, tiers, example] = await Promise.all([getPlayableSets(), getSetRecords(args, entry.unit.id, entry.item.id), getSetTiers(entry.unit.id, entry.item.id), entry.unit.kind && !lesson && !twoLayer ? getWorkedExample(entry.unit.id, entry.item.id) : null]);
   return {
     neighbors: { previous: entry.unit.items[entry.unit.items.indexOf(entry.item) - 1]?.id ?? null, next: entry.unit.items[entry.unit.items.indexOf(entry.item) + 1]?.id ?? null },
-    kind: entry.unit.kind, example, lesson: lesson ? { sections: lesson.sections, examples: lesson.examples } : null, points: lesson?.sections.length ? [] : keyPoints(entry.unit.id, entry.item.id), unitId: entry.unit.id, itemId: entry.item.id, published: entry.unit.status === 'published', grade: jpGrade(entry.unit.id, entry.item.id),
+    kind: entry.unit.kind, example, twoLayer, lesson: lesson ? { sections: lesson.sections, examples: lesson.examples } : null, points: twoLayer || lesson?.sections.length ? [] : keyPoints(entry.unit.id, entry.item.id), unitId: entry.unit.id, itemId: entry.item.id, published: entry.unit.status === 'published', grade: jpGrade(entry.unit.id, entry.item.id),
     sets: entry.item.sets.map(set => ({ id: set.id, playable: playable.includes(`${entry.unit.id}/${entry.item.id}/${set.id}`), record: records[set.id], tiers: tiers[set.id] })),
   };
 }
 
-export default function MathItem({ loaderData: { unitId, itemId, published, grade, sets, kind, example, lesson, points, neighbors } }: Route.ComponentProps) {
+const renderDemo = (id: string) => <MathLessonDemo id={id} />;
+const renderFigure = (figure: PracticeLessonFigure) => <LessonFigureView figure={figure as unknown as LessonFigureText} />;
+
+export default function MathItem({ loaderData: { unitId, itemId, published, grade, sets, kind, example, twoLayer, lesson, points, neighbors } }: Route.ComponentProps) {
   const locale = useLocale();
   const t = useTranslations('App.math') as unknown as DynamicT;
   const tq = useTranslations('App.math.quiz');
   const ti = useTranslations('App.math.itemPage');
+  const tl = useTranslations('App.practice.lesson');
   const descent = useTranslations('App.gradientDescent');
   const exampleQuestion = useMathQuestions(kind, example ? [example] : [])[0];
   const has = (key: string) => (t as unknown as { has: (key: string) => boolean }).has(key);
@@ -80,8 +91,11 @@ export default function MathItem({ loaderData: { unitId, itemId, published, grad
       <h2 className={styles.about}>{ti('about')}</h2>
       <p className={styles.description}>{description}</p>
       <nav className={styles.lessonNav} aria-label={ti('pageNavigation')}>
-        {(lesson?.sections.length || points.length > 0) ? <a href="#explanation">{ti('explanation')}</a> : null}
-        {(exampleQuestion || (lesson?.examples.length ?? 0) > 0) && <a href="#examples">{ti('examples')}</a>}
+        {twoLayer ? <>
+          <a href="#explanation">{tl('grasp')}</a>
+          <a href="#formal">{tl('formal')}</a>
+        </> : (lesson?.sections.length || points.length > 0) ? <a href="#explanation">{ti('explanation')}</a> : null}
+        {(exampleQuestion || (lesson?.examples.length ?? 0) > 0 || (twoLayer?.examples.length ?? 0) > 0) && <a href="#examples">{ti('examples')}</a>}
         <a href="#practice">{ti('practice')}</a>
         {unitId === 'derivative' && <Link href={GRADIENT_DESCENT_PATH}>{descent('title')} →</Link>}
       </nav>
@@ -89,6 +103,8 @@ export default function MathItem({ loaderData: { unitId, itemId, published, grad
         {ti('start')}{sets.length > 1 && <span className={styles.startSet}>{tq('practice', { number: start.id })}</span>}
       </Link>}
       <LearnConnections nodeId={learnNodeId('math', unitId, itemId)} />
+      <WorkshopLinks href={`/math/${unitId}/${itemId}`} />
+      {twoLayer && <PracticeLessonView lesson={twoLayer} lang={locale} renderDemo={renderDemo} renderFigure={renderFigure} />}
       {lesson?.sections.map((section, index) => <section key={index} id={index === 0 ? 'explanation' : undefined} className={styles.lesson}>
         <h2 className={styles.lessonHeading}>{text(section.heading)}</h2>
         {section.paragraphs.map((paragraph, at) => <p key={at}><MathText text={text(paragraph)} /></p>)}

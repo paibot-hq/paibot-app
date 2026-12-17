@@ -1,0 +1,598 @@
+{
+  "simultaneous/elimination": {
+    "hook": {
+      "title": "2 cakes and 1 pudding cost 980 yen; 1 cake and 1 pudding cost 650 yen. How much is a cake?",
+      "lead": [
+        "Compare the two purchases: the only difference is one cake. So the difference in cost, $980-650=330$ yen, is the price of one cake, and the pudding must be $650-330=320$ yen.",
+        "If a cake costs x yen and a pudding costs y yen, this reasoning is the same as subtracting the two equations $2x+y=980$ and $x+y=650$ to eliminate y. On this page, we look at the elimination method, which gets rid of one variable by adding or subtracting the two equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Pairs of x and y that satisfy both equations at once",
+        "paragraphs": [
+          "There are many pairs of x and y that satisfy $x+y=9$, such as $x=1,\\ y=8$, $x=2,\\ y=7$, and $x=6,\\ y=3$. If you add the condition $x-y=3$, the only pair that satisfies both is $x=6,\\ y=3$.",
+          "A set of equations with two variables like this is called a system of equations, and a pair of values of x and y that satisfies every equation at the same time is called a solution of the system."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the solution of the system of equations $x+y=7$, $2x+y=10$?",
+          "choices": [
+            "$x=4,\\ y=3$",
+            "$x=3,\\ y=4$",
+            "$x=2,\\ y=6$"
+          ],
+          "answer": "$x=3,\\ y=4$",
+          "why": "If $x=3,\\ y=4$, then $3+4=7$ and $6+4=10$, so both equations are true. $x=4,\\ y=3$ gives $2x+y=11$, and $x=2,\\ y=6$ gives $x+y=8$, so each of these satisfies only one of the equations."
+        }
+      },
+      {
+        "heading": "Adding cancels terms with opposite signs",
+        "paragraphs": [
+          "If $x+y=9$ and $x-y=3$ are both true, then adding the left sides together and the right sides together also gives equal results: $(x+y)+(x-y)=9+3$. Since y and $-y$ cancel each other out, you get $2x=12$, $x=6$.",
+          "Substituting $x=6$ into $x+y=9$ gives $y=3$. This way of solving, by adding or subtracting the two equations to eliminate one variable and turning the system into a linear equation in one variable, is called the elimination method."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you solve the system of equations $3x+y=13$, $x-y=3$ by the elimination method, what is x?",
+          "choices": null,
+          "answer": "4",
+          "why": "Adding the two equations eliminates y, giving $4x=16$, $x=4$. Substituting into $x-y=3$ gives $y=1$."
+        }
+      },
+      {
+        "heading": "If the coefficients are the same, subtract to eliminate",
+        "paragraphs": [
+          "In $2x+y=980$ and $x+y=650$ from the start of the page, the coefficient of y is 1 in both, so subtracting the second equation from the first eliminates y and gives $x=330$. For $3x+2y=16$ and $x+2y=8$, the coefficient of y is 2 in both, and subtracting gives $2x=8$, $x=4$, $y=2$.",
+          "When you subtract, the sign of every term in the second equation changes. Thinking of it with parentheses around the whole equation you subtract, as in $(3x+2y)-(x+2y)=16-8$, makes mistakes less likely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the system of equations $4x+3y=13$, $x+3y=10$, what do you get when you subtract the second equation from the first?",
+          "choices": [
+            "$3x=3$",
+            "$5x=23$",
+            "$3x=23$"
+          ],
+          "answer": "$3x=3$",
+          "why": "$(4x+3y)-(x+3y)=3x$ and $13-10=3$, so $3x=3$, which gives $x=1$, $y=3$."
+        }
+      },
+      {
+        "heading": "If the coefficients do not match, multiply to make them match",
+        "paragraphs": [
+          "For $2x+3y=1$ and $x-y=3$, neither adding nor subtracting them as they are eliminates a variable. Try changing the multiplier in this figure: multiplying the second equation by 3 gives $3x-3y=9$, so the coefficients of y become $3$ and $-3$, and adding it to the first equation gives $5x=10$, $x=2$.",
+          "When you multiply an equation by a number, multiply the right side by the same number too. This is because you are using the property that multiplying both sides of an equation by the same number keeps it true. Substituting $x=2$ into $x-y=3$ gives $y=-1$."
+        ],
+        "demo": {
+          "id": "simultaneous/elimination:combine"
+        },
+        "quick": {
+          "q": "In the system of equations $x+2y=4$, $3x+4y=10$, to eliminate x, what should you multiply the first equation by before subtracting it from the second?",
+          "choices": null,
+          "answer": "3",
+          "why": "Multiplying the first equation by 3 gives $3x+6y=12$, so the coefficient of x becomes 3, the same as in the second equation. Subtracting gives $2y=2$, so $y=1$ and $x=2$."
+        }
+      },
+      {
+        "heading": "Sometimes you multiply both equations",
+        "paragraphs": [
+          "For $4x+3y=11$ and $3x+2y=8$, multiplying only one of them does not make the coefficients match. To match the coefficients of y at 6, the least common multiple of 3 and 2, multiply the first equation by 2 and the second by 3 to get $8x+6y=22$ and $9x+6y=24$.",
+          "Subtracting the first equation from the second gives $x=2$, and substituting into $3x+2y=8$ gives $2y=2$, $y=1$. You can eliminate either variable, but choosing the one whose coefficients have the smaller least common multiple makes the calculation easier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the system of equations $2x+3y=7$, $3x-2y=4$, which way eliminates y?",
+          "choices": [
+            "Multiply the first by 3 and the second by 2, then add",
+            "Multiply the first by 2 and the second by 3, then subtract",
+            "Multiply the first by 2 and the second by 3, then add"
+          ],
+          "answer": "Multiply the first by 2 and the second by 3, then add",
+          "why": "Multiplying the first by 2 gives $6y$, and multiplying the second by 3 gives $-6y$; the signs are opposite, so adding eliminates them. Then $13x=26$, so $x=2$ and $y=1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Systems of equations and their solutions",
+        "fold": null,
+        "paragraphs": [
+          "\"A pair that satisfies both at once\" above means, precisely, the following. A linear equation with two variables, such as $x+y=9$, is called a linear equation in two variables, and a pair of values of x and y that makes it true is called a solution of the equation.",
+          "Two or more linear equations in two variables taken together are called a system of equations; a pair of values that makes every equation true at the same time is called a solution of the system; and finding the solution is called solving the system."
+        ],
+        "formulas": [
+          "\\begin{cases}x+y=9\\\\x-y=3\\end{cases}\\qquad x=6,\\ y=3"
+        ],
+        "after": [
+          "A solution is a pair of values of x and y. $x=6$ alone or $y=3$ alone is not called a solution. The pair is sometimes written $(x,\\ y)=(6,\\ 3)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The elimination method and properties of equality",
+        "fold": null,
+        "paragraphs": [
+          "\"Adding eliminates\" and \"subtracting eliminates\" above use the following property. If $A=B$ and $C=D$ are both true, then adding or subtracting the left sides together and the right sides together gives a true equation."
+        ],
+        "formulas": [
+          "A=B,\\ C=D\\ \\Longrightarrow\\ A+C=B+D,\\quad A-C=B-D"
+        ],
+        "after": [
+          "If the coefficients of the variable you want to eliminate have equal absolute values and opposite signs (such as $y$ and $-y$), add; if they also have the same sign (such as $2x$ and $2x$), subtract.",
+          "Common mistake: when subtracting $x-y=1$ from $x+2y=4$, writing $2y-y=y$ and getting $y=3$ is an error from forgetting to change the signs of the equation being subtracted (substituting into $x-y=1$ gives $x=4$, which does not satisfy $x+2y=4$). Since $2y-(-y)=3y$, you get $3y=3$, so $y=1$ and $x=2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for matching coefficients",
+        "fold": null,
+        "paragraphs": [
+          "Including \"multiply to make them match\" above, the elimination method goes in this order: (1) choose the variable to eliminate and, if needed, multiply both sides of an equation by a number so that the absolute values of that variable's coefficients match; (2) add or subtract to eliminate that variable; (3) solve the remaining linear equation; (4) substitute the value you found into an original equation to find the other variable; (5) check by substituting into both equations."
+        ],
+        "formulas": [
+          "\\begin{cases}4x+3y=11\\\\3x+2y=8\\end{cases}\\ \\Longrightarrow\\ \\begin{cases}8x+6y=22\\\\9x+6y=24\\end{cases}\\ \\Longrightarrow\\ x=2"
+        ],
+        "after": [
+          "Common mistake: for $3x+y=7$ and $5x+2y=12$, when multiplying the first equation by 2, it is wrong to multiply only the left side and write $6x+2y=7$ (subtracting the second equation would then give $x=-5$). Multiply the right side by 2 as well to get $6x+2y=14$, then subtract the second equation to get $x=2$, $y=1$.",
+          "Choose the multipliers using the least common multiple of the absolute values of the coefficients as a guide. When the matched coefficients would get too large, eliminating the other variable may be easier."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the solution is not a single pair, and graphs",
+        "fold": "advanced",
+        "paragraphs": [
+          "If you collect the points whose coordinates are solutions of a linear equation in two variables, they form a straight line (you will learn more about this with linear functions in Junior high 2). The solution of a system of equations is the coordinates of the point where the two lines intersect. In this figure, the lines $x+y=9$ and $x-y=3$ intersect at the point $(6,\\ 3)$.",
+          "When the two lines are parallel and do not intersect, the system has no solution. For $x+y=3$ and $2x+2y=5$, multiplying the first equation by 2 and subtracting gives $0=1$, which is not true for any pair. When the two equations represent the same line, as with $x+y=3$ and $2x+2y=6$, there are infinitely many solutions."
+        ],
+        "figures": [
+          {
+            "caption": "The lines $x+y=9$ ($y=9-x$) and $x-y=3$ ($y=x-3$). The two lines intersect at the point $(6,\\ 3)$, and the coordinates of this point are the solution of the system.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  10
+                ],
+                "y": [
+                  -4,
+                  10
+                ]
+              },
+              "curves": [
+                {
+                  "y": "9 - x",
+                  "label": "x + y = 9",
+                  "labelAt": 1.5
+                },
+                {
+                  "y": "x - 3",
+                  "label": "x − y = 3",
+                  "labelAt": 8.5
+                }
+              ],
+              "points": [
+                {
+                  "x": 6,
+                  "y": 3,
+                  "label": "(6, 3)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the system of equations $5x+2y=4$, $3x-2y=12$.",
+        "steps": [
+          "The coefficients of y are $2$ and $-2$, with opposite signs, so add the two equations: $8x=16$.",
+          "Divide both sides by 8: $x=2$.",
+          "Substitute $x=2$ into $5x+2y=4$: $10+2y=4$, $2y=-6$, so $y=-3$.",
+          "Check: $3\\times2-2\\times(-3)=6+6=12$."
+        ],
+        "answer": "$x=2,\\ y=-3$"
+      },
+      {
+        "prompt": "Solve the system of equations $x+4y=2$, $3x+5y=-1$.",
+        "steps": [
+          "Multiply the first equation by 3 to match the coefficients of x: $3x+12y=6$.",
+          "Subtract the second equation: $(3x+12y)-(3x+5y)=6-(-1)$, so $7y=7$.",
+          "Divide both sides by 7 to get $y=1$. Substitute into the first equation: $x+4=2$, $x=-2$.",
+          "Check: $3\\times(-2)+5\\times1=-6+5=-1$."
+        ],
+        "answer": "$x=-2,\\ y=1$"
+      },
+      {
+        "prompt": "Solve the system of equations $3x+5y=1$, $2x+3y=0$.",
+        "steps": [
+          "Match the coefficients of x at 6, the least common multiple of 3 and 2. Multiply the first equation by 2 and the second by 3: $6x+10y=2$, $6x+9y=0$.",
+          "Subtract the second equation from the first: $y=2$.",
+          "Substitute $y=2$ into $2x+3y=0$: $2x+6=0$, so $x=-3$.",
+          "Check: $3\\times(-3)+5\\times2=-9+10=1$."
+        ],
+        "answer": "$x=-3,\\ y=2$"
+      }
+    ],
+    "summary": [
+      "A solution of a system of equations is a pair of values of x and y that makes every equation true at the same time.",
+      "In the elimination method, make the absolute values of the coefficients of the variable you want to eliminate match, then add if the signs are opposite or subtract if they are the same, to eliminate one variable. When you multiply an equation by a number, multiply the right side by the same number too.",
+      "Substitute the value you found into an original equation to find the other variable, and finally check by substituting into both equations."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "simultaneous/substitution": {
+    "hook": {
+      "title": "Put \"an adult ticket costs 300 yen more than a child ticket\" straight into an equation",
+      "lead": [
+        "At a certain facility, admission for an adult is 300 yen more than for a child, and 1 adult and 2 children cost 2100 yen. If an adult ticket is x yen and a child ticket is y yen, you get the system of equations $x=y+300$ and $x+2y=2100$.",
+        "The first equation says \"x is the same as $y+300$.\" So if you replace x in the second equation with $y+300$, you get an equation in y alone: $(y+300)+2y=2100$. On this page, we look at this substitution method."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Things that are equal can be swapped",
+        "paragraphs": [
+          "Solving $(y+300)+2y=2100$ from the start of the page gives $3y+300=2100$, $3y=1800$, so $y=600$. Putting this into $x=y+300$ gives $x=900$: 900 yen for an adult and 600 yen for a child.",
+          "For $y=3x$ and $x+y=12$, replace y in $x+y=12$ with $3x$ to get $x+3x=12$, $4x=12$, $x=3$. Going back to $y=3x$ gives $y=9$. This way of solving, by substituting one equation into the other to eliminate one variable, is called the substitution method."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the solution of the system of equations $y=2x$, $x+y=15$, what is y?",
+          "choices": null,
+          "answer": "10",
+          "why": "Substituting $2x$ for y gives $x+2x=15$, $3x=15$, $x=5$. Going back to $y=2x$ gives $y=10$."
+        }
+      },
+      {
+        "heading": "When you substitute an expression, use parentheses",
+        "paragraphs": [
+          "When you substitute $y=x+2$ into $2x+3y=16$, replace y with $(x+2)$, parentheses and all, to get $2x+3(x+2)=16$. Then $5x+6=16$, so $x=2$ and $y=4$.",
+          "Parentheses matter most when there is a negative number in front of y. Substituting $y=2x-3$ into $4x-3y=5$ gives $4x-3(2x-3)=5$; removing the parentheses gives $4x-6x+9=5$, $-2x=-4$, so $x=2$ and $y=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the correct equation after substituting $y=x-4$ into $3x-2y=10$?",
+          "choices": [
+            "$3x-2x-4=10$",
+            "$3x-2(x-4)=10$",
+            "$3x-2(x+4)=10$"
+          ],
+          "answer": "$3x-2(x-4)=10$",
+          "why": "Replace y with $(x-4)$, parentheses and all. Removing the parentheses gives $3x-2x+8=10$, so $x=2$ and $y=-2$."
+        }
+      },
+      {
+        "heading": "If it is in the form x = ..., substitute for x",
+        "paragraphs": [
+          "When x is written as an expression in y, as in $x=2y+3$ and $3x-4y=13$, substitute $(2y+3)$ for x. Then $3(2y+3)-4y=13$, $6y+9-4y=13$, $2y=4$, so $y=2$.",
+          "Once you have y, go back to the equation for x, $x=2y+3$, to get $x=7$. Substituting into the equation in the form \"x =\" takes just one calculation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the solution of the system of equations $x=y+6$, $x+2y=9$, what is x?",
+          "choices": null,
+          "answer": "7",
+          "why": "Substituting $(y+6)$ for x gives $(y+6)+2y=9$, $3y=3$, so $y=1$. Going back to $x=y+6$ gives $x=7$."
+        }
+      },
+      {
+        "heading": "Rewrite in the form \"x =\" or \"y =\" before substituting",
+        "paragraphs": [
+          "Neither $x+y=6$ nor $3x-2y=13$ is in the form \"x =\" or \"y =\". Rewrite $x+y=6$, the equation with coefficients of 1, as $y=6-x$, then substitute it into $3x-2y=13$ to get $3x-2(6-x)=13$.",
+          "Then $3x-12+2x=13$, $5x=25$, so $x=5$ and $y=6-5=1$. If you solve for a variable whose coefficient is 1 or $-1$, you can calculate without fractions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you solve the system of equations $2x+y=7$, $5x-3y=1$ by the substitution method, which rewriting makes the calculation easiest?",
+          "choices": [
+            "$x=\\frac{7-y}{2}$",
+            "$y=\\frac{5x-1}{3}$",
+            "$y=7-2x$"
+          ],
+          "answer": "$y=7-2x$",
+          "why": "The coefficient of y in $2x+y=7$ is 1, so it can be written as $y=7-2x$ without fractions. Substituting gives $5x-3(7-2x)=1$, $11x=22$, so $x=2$ and $y=3$."
+        }
+      },
+      {
+        "heading": "Substituting a whole group, and choosing between methods",
+        "paragraphs": [
+          "For $2y=x-2$ and $5x-2y=18$, you can substitute $(x-2)$, as a whole, for the $2y$ in the second equation. Then $5x-(x-2)=18$, $4x+2=18$, so $x=4$; and $2y=2$, so $y=1$.",
+          "The substitution method and the elimination method give the same solution. Look at the form of the equations to choose: if there is an equation in the form \"x =\" or \"y =\", or one that lets you replace a group, use substitution; if the coefficients already match (or are easy to match), use elimination."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the solution of the system of equations $3y=x+1$, $2x-3y=4$, what is y?",
+          "choices": null,
+          "answer": "2",
+          "why": "Substituting $(x+1)$ for $3y$ gives $2x-(x+1)=4$, so $x=5$. Then $3y=5+1=6$, so $y=2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The substitution method",
+        "fold": null,
+        "paragraphs": [
+          "\"Things that are equal can be swapped\" above means, precisely, the following. The substitution method is a way of solving in which you write one equation of the system with y as an expression in x (such as $y=2x-3$) or with x as an expression in y, substitute it into the other equation to get rid of one variable, and turn the system into a linear equation in one variable."
+        ],
+        "formulas": [
+          "\\begin{cases}y=2x-3\\\\4x-3y=5\\end{cases}\\ \\Longrightarrow\\ 4x-3(2x-3)=5"
+        ],
+        "after": [
+          "Getting rid of one variable is called eliminating that variable. Both the elimination method and the substitution method eliminate one of the two variables to turn the system into a linear equation in one variable."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps of the substitution method",
+        "fold": null,
+        "paragraphs": [
+          "To sum up the steps above: (1) solve one equation for a variable whose coefficient is 1 or $-1$ to put it in the form \"$y=\\cdots$\" or \"$x=\\cdots$\"; (2) substitute its right side, in parentheses, for the same variable in the other equation; (3) solve the resulting linear equation; (4) substitute the value you found into the equation from (1) to find the other variable; (5) check by substituting into the two original equations."
+        ],
+        "after": [
+          "Common mistake: when substituting $y=x-5$ into $4x-3y=19$, it is wrong to leave out the parentheses and write $4x-3x-5=19$ (that gives $x=24$). The correct steps are $4x-3(x-5)=19$, $4x-3x+15=19$, so $x=4$ and $y=-1$.",
+          "Common mistake: in (4), when you put the value back, be careful not to misread the order in the expression. Putting $x=4$ into $y=x-5$ gives $y=4-5=-1$, not $5-4=1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How it relates to the elimination method",
+        "fold": null,
+        "paragraphs": [
+          "As an example of \"the same solution either way\" above, let's also solve $x+y=6$, $3x-2y=13$ by the elimination method. Multiply the first equation by 2 to get $2x+2y=12$, then add the second equation: $5x=25$, so $x=5$ and $y=1$, the same solution as with substitution."
+        ],
+        "formulas": [
+          "\\begin{cases}x+y=6\\\\3x-2y=13\\end{cases}\\qquad x=5,\\ y=1"
+        ],
+        "after": [
+          "$3x-2(6-x)=13$, which came from substitution, and $5x=25$, which came from elimination, are both equations in x alone with y eliminated, and they become the same equation when simplified.",
+          "If you solve a system like $2x+3y=8$, $5x-2y=1$, where no variable has a coefficient of 1 or $-1$, by the substitution method, you end up substituting a fractional expression such as $y=\\frac{8-2x}{3}$. In such a case, it is easier to use elimination: match the coefficients of y as $4x+6y=16$ and $15x-6y=3$ and add, getting $19x=19$, so $x=1$ and $y=2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why substitution works",
+        "fold": "derivation",
+        "paragraphs": [
+          "For the pair that solves the system, $y=2x-3$ is true, so y and $2x-3$ are the same number. Therefore, rewriting y in the other equation, $4x-3y=5$, as $2x-3$ does not change the fact that it holds for that pair.",
+          "Conversely, an x that satisfies $4x-3(2x-3)=5$, paired with the y determined by $y=2x-3$, satisfies both equations. This is why solving the linear equation you get by substitution and then finding y from the equation in (1) gives exactly the solution of the system."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the system of equations $y=3x-4$, $2x+y=11$.",
+        "steps": [
+          "Substitute $(3x-4)$ for y: $2x+(3x-4)=11$.",
+          "Simplify: $5x-4=11$, $5x=15$, so $x=3$.",
+          "Substitute $x=3$ into $y=3x-4$: $y=9-4=5$.",
+          "Check: $2\\times3+5=11$."
+        ],
+        "answer": "$x=3,\\ y=5$"
+      },
+      {
+        "prompt": "Solve the system of equations $x=4y-3$, $3x-5y=12$.",
+        "steps": [
+          "Substitute $(4y-3)$ for x: $3(4y-3)-5y=12$.",
+          "Remove the parentheses and simplify: $12y-9-5y=12$, $7y=21$, so $y=3$.",
+          "Substitute $y=3$ into $x=4y-3$: $x=12-3=9$.",
+          "Check: $3\\times9-5\\times3=27-15=12$."
+        ],
+        "answer": "$x=9,\\ y=3$"
+      },
+      {
+        "prompt": "Solve the system of equations $y=-2x+1$, $5x-2y=16$.",
+        "steps": [
+          "Substitute $(-2x+1)$ for y: $5x-2(-2x+1)=16$.",
+          "Remove the parentheses. The $-2$ multiplies both terms inside the parentheses: $5x+4x-2=16$.",
+          "Simplify to get $9x=18$, so $x=2$. Then $y=-2\\times2+1=-3$.",
+          "Check: $5\\times2-2\\times(-3)=10+6=16$."
+        ],
+        "answer": "$x=2,\\ y=-3$"
+      }
+    ],
+    "summary": [
+      "The substitution method puts one equation in the form \"$y=\\cdots$\" or \"$x=\\cdots$\", substitutes it into the other equation, and eliminates one variable to solve.",
+      "When you substitute an expression, use parentheses. If you solve for a variable whose coefficient is 1 or $-1$, you can calculate without fractions.",
+      "Put the value you found back into the \"$y=\\cdots$\" or \"$x=\\cdots$\" equation to find the other variable, and check with the two original equations. Solving by the elimination method gives the same solution."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "simultaneous/word-problems": {
+    "hook": {
+      "title": "2 cakes and 3 puddings cost 1240 yen; 1 cake and 2 puddings cost 720 yen. How much is each?",
+      "lead": [
+        "2 cakes and 3 puddings cost 1240 yen, and 1 cake and 2 puddings cost 720 yen. What is the price of a cake, and what is the price of a pudding?",
+        "In word problems with linear equations, we let just one unknown quantity be x. When there are two unknown quantities and two conditions, you can let them be x and y, turn the conditions into two equations, and solve with the elimination or substitution method. On this page, we look at how to set up the equations in problems about cost, numbers of vehicles, speed, percentages, and salt solutions."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Let the two quantities be x and y, and turn the conditions into two equations",
+        "paragraphs": [
+          "If one cake costs x yen and one pudding costs y yen, the two purchases can be written as $2x+3y=1240$ and $x+2y=720$. Multiplying the second equation by 2 gives $2x+4y=1440$, and subtracting the first equation from this gives $y=200$.",
+          "From $x+2\\times200=720$, $x=320$: a cake is 320 yen and a pudding is 200 yen. Since $2\\times320+3\\times200=640+600=1240$, this fits the conditions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "3 apples and 4 oranges cost 730 yen, and 2 apples and 5 oranges cost 650 yen. If one apple costs x yen and one orange costs y yen, which is the system of equations?",
+          "choices": [
+            "$3x+4y=650$, $2x+5y=730$",
+            "$3x+4y=730$, $2x+5y=650$",
+            "$3x+2y=730$, $4x+5y=650$"
+          ],
+          "answer": "$3x+4y=730$, $2x+5y=650$",
+          "why": "The cost of 3 apples and 4 oranges is $3x+4y$ yen, and this is 730 yen. In the same way, $2x+5y=650$. Solving gives $x=150$ and $y=70$."
+        }
+      },
+      {
+        "heading": "A total number of items, and one more total",
+        "paragraphs": [
+          "There are 15 bicycles and tricycles in total, with 38 wheels altogether. If there are x bicycles and y tricycles, the total number of vehicles gives $x+y=15$, and the total number of wheels gives $2x+3y=38$.",
+          "Multiplying the first equation by 2 and subtracting it from the second gives $y=8$, $x=7$. The wheels number $2\\times7+3\\times8=14+24=38$, which fits. The coefficients 2 and 3 are \"the number of wheels per vehicle,\" so be careful not to mix up which variable each goes with."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 20 dogs and chickens in total, with 64 legs altogether. How many dogs are there?",
+          "choices": null,
+          "answer": "12",
+          "why": "If there are x dogs and y chickens, then $x+y=20$ and $4x+2y=64$. Multiplying the first equation by 2 and subtracting it from the second gives $2x=24$, so $x=12$."
+        }
+      },
+      {
+        "heading": "For speed, write one equation for time and one for distance",
+        "paragraphs": [
+          "To get to a library 2000 m from home, you first walk at 80 m per minute and then run partway at 160 m per minute, and it takes 19 minutes in all. If you walk for x minutes and run for y minutes, then for time, $x+y=19$, and for distance, $80x+160y=2000$.",
+          "Dividing the distance equation by 80 gives $x+2y=25$; subtracting the time equation gives $y=6$, $x=13$. The distance walked is $80\\times13=1040$ m and the distance run is $160\\times6=960$ m, which add up to 2000 m. You could also let the distance walked be x m and the distance run be y m, and set up $x+y=2000$ and $\\frac{x}{80}+\\frac{y}{160}=19$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this problem, if you walk for x minutes and run for y minutes, which is the equation for distance?",
+          "choices": [
+            "$80x+160y=19$",
+            "$80x+160y=2000$",
+            "$\\frac{x}{80}+\\frac{y}{160}=2000$"
+          ],
+          "answer": "$80x+160y=2000$",
+          "why": "Distance is speed × time, so the distance walked is $80x$ m and the distance run is $160y$ m, which add up to 2000 m."
+        }
+      },
+      {
+        "heading": "For a percentage increase or decrease, write the equation with the amount added or lost",
+        "paragraphs": [
+          "Last year, a school had 250 students in total, boys and girls. This year, the number of boys went up by 4% and the number of girls went down by 8%, so the total went down by 2 students. If there were x boys and y girls last year, first, $x+y=250$.",
+          "The number of boys went up by $0.04x$ and the number of girls went down by $0.08y$, and the change in the total is the increase minus the decrease, so $0.04x-0.08y=-2$. The decrease in the total is shown by making the right side the negative number $-2$. We solve this system of equations in Example 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the number of boys, x last year, went up by 4%, which is the number of boys this year?",
+          "choices": [
+            "$1.04x$ students",
+            "$0.04x$ students",
+            "$x+4$ students"
+          ],
+          "answer": "$1.04x$ students",
+          "why": "The increase is $0.04x$ students, so this year there are $x+0.04x=1.04x$ students. $0.04x$ students shows only the increase."
+        }
+      },
+      {
+        "heading": "For salt solutions, write the equation with the amount of salt",
+        "paragraphs": [
+          "In salt solution problems, focus on the amount of salt. The amount of salt is the mass of the solution times the concentration written as a decimal (0.04 for 4%). For example, 400 g of a 4% salt solution contains $400\\times0.04=16$ g of salt.",
+          "Suppose you mix a 4% salt solution and a 10% salt solution to make 600 g of a 6% salt solution. If you use x g of the 4% solution and y g of the 10% solution, the mass gives $x+y=600$, and the amount of salt gives $0.04x+0.1y=600\\times0.06=36$. Mixing does not change the amount of salt, so you can set the amounts of salt equal."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many g of salt are in 250 g of an 8% salt solution?",
+          "choices": null,
+          "answer": "20",
+          "why": "Multiply the mass of the solution by the concentration: $250\\times0.08=20$ g."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Steps for solving word problems with systems of equations",
+        "fold": null,
+        "paragraphs": [
+          "All the problems above follow these steps: (1) let the two quantities you want to find be x and y, and write what each stands for, with its unit; (2) find two relationships of equality in the problem and write them as two equations; (3) solve by the elimination or substitution method; (4) check that the solution fits the problem, and give the quantity that was asked for, with its unit."
+        ],
+        "formulas": [
+          "\\begin{cases}2x+3y=1240\\\\x+2y=720\\end{cases}"
+        ],
+        "after": [
+          "The two equations must come from different conditions. With equations that just write the same condition in two ways (such as $x+2y=720$ and $2x+4y=1440$), x and y are not determined as a single pair."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing quantities",
+        "fold": null,
+        "paragraphs": [
+          "The equations above write quantities using these relationships: cost is the product of price and number of items, distance is the product of speed and time, and time is distance divided by speed.",
+          "For percentages, $a\\%$ means $\\frac{a}{100}$, so $a\\%$ of x is $\\frac{a}{100}x$. The amount of salt is the mass of the salt solution times the concentration (%) divided by 100."
+        ],
+        "formulas": [
+          "a\\%\\ \\text{increase of}\\ x\\ \\longrightarrow\\ \\left(1+\\frac{a}{100}\\right)x,\\qquad a\\%\\ \\text{decrease of}\\ x\\ \\longrightarrow\\ \\left(1-\\frac{a}{100}\\right)x",
+          "(\\text{amount of salt})=(\\text{mass of salt solution})\\times\\frac{(\\text{concentration})}{100}"
+        ],
+        "after": [
+          "Common mistake: it is wrong to write $5\\%$ as 0.5, or to write the girls' $8\\%$ decrease as $+0.08y$. $5\\%=0.05$, and the decrease is written $-0.08y$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simplifying decimal and fraction coefficients",
+        "fold": null,
+        "paragraphs": [
+          "The percentage and salt solution equations above have decimal coefficients, so multiply both sides by 100 to make them integers before solving. Multiplying $0.04x-0.08y=-2$ by 100 gives $4x-8y=-200$, and dividing both sides by 4 gives $x-2y=-50$."
+        ],
+        "formulas": [
+          "0.04x+0.1y=36\\ \\Longrightarrow\\ 4x+10y=3600"
+        ],
+        "after": [
+          "When the coefficients are fractions, as in $\\frac{x}{80}+\\frac{y}{160}=19$, multiply both sides by 160, the least common multiple of the denominators, to get $2x+y=3040$. Both of these multiply both sides of the equation by the same number, so the solution does not change."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Checking the solution and giving the answer",
+        "fold": null,
+        "paragraphs": [
+          "\"Fits the conditions\" above means checking by putting the values you found back into the problem. See whether numbers of people, items, or vehicles are integers greater than or equal to 0 and whether prices, times, and distances are nonnegative, and check that both conditions are met."
+        ],
+        "after": [
+          "Common mistake: the solution of $x+y=9$, $3x+5y=37$ is $x=4$, $y=5$. If you swap x and y and answer $x=5$, $y=4$, then $3\\times5+5\\times4=35$, which does not fit the conditions. Look at what you let x and y stand for before answering.",
+          "Common mistake: if you let x be the number of two-legged animals and y the number of four-legged animals, it is wrong to write the number of legs as $4x+2y$. The coefficients are the number of legs per animal, so it is $2x+4y$.",
+          "When you answer, check which quantity is being asked for. If you are asked for this year's numbers, find last year's numbers x and y first, then calculate $1.04x$ and so on to answer."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Last year, a school had 250 students in total, boys and girls. This year, the number of boys went up by 4% and the number of girls went down by 8%, so the total went down by 2 students. Find the numbers of boys and girls last year.",
+        "steps": [
+          "If there were x boys and y girls last year: $x+y=250$, $0.04x-0.08y=-2$.",
+          "Multiply the second equation by 25 to make the coefficients integers: $x-2y=-50$.",
+          "Subtract it from the first equation: $3y=300$, so $y=100$ and $x=150$.",
+          "Check: the boys went up by $150\\times0.04=6$ and the girls went down by $100\\times0.08=8$, so the total changed by $6-8=-2$ students."
+        ],
+        "answer": "Last year: 150 boys and 100 girls"
+      },
+      {
+        "prompt": "You mix a 4% salt solution and a 10% salt solution to make 600 g of a 6% salt solution. How many g of each should you mix?",
+        "steps": [
+          "If you use x g of the 4% solution and y g of the 10% solution: $x+y=600$, $0.04x+0.1y=36$.",
+          "Multiply the second equation by 100: $4x+10y=3600$.",
+          "Subtract $4x+4y=2400$, which is the first equation multiplied by 4: $6y=1200$, so $y=200$ and $x=400$.",
+          "Check: the salt is $400\\times0.04+200\\times0.1=16+20=36$ g, which equals 6% of 600 g."
+        ],
+        "answer": "400 g of the 4% solution and 200 g of the 10% solution"
+      },
+      {
+        "prompt": "Admission for 2 adults and 3 children is 2700 yen, and admission for 3 adults and 2 children is 3050 yen. Find the admission for one child.",
+        "steps": [
+          "If admission is x yen for one adult and y yen for one child: $2x+3y=2700$, $3x+2y=3050$.",
+          "Match the coefficients of x at 6. Multiply the first equation by 3 and the second by 2: $6x+9y=8100$, $6x+4y=6100$.",
+          "Subtract the second from the first: $5y=2000$, so $y=400$. Substituting into the first equation gives $2x=1500$, $x=750$.",
+          "Check: $3\\times750+2\\times400=2250+800=3050$. The question asks about a child, so answer 400 yen."
+        ],
+        "answer": "400 yen for one child"
+      }
+    ],
+    "summary": [
+      "When there are two unknown quantities, let them be x and y, write each of the two conditions in the problem as an equation, and set up a system of equations.",
+      "Write cost, numbers of vehicles, and distance as \"amount per one × number,\" a percentage increase or decrease with $\\frac{a}{100}x$, and salt solutions with the amount of salt; multiply decimal coefficients by 10 or 100 to make them integers.",
+      "Check the solution against the problem to see that it meets both conditions, and give the quantity that was asked for, with its unit."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

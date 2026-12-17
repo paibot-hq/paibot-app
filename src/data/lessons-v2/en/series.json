@@ -1,0 +1,498 @@
+{
+  "series/series": {
+    "hook": {
+      "title": "Does 1+1/2+1/3+… grow without bound?",
+      "lead": [
+        "In $1+\\frac{1}{2}+\\frac{1}{3}+\\frac{1}{4}+\\cdots$, the numbers being added keep getting smaller, yet if you keep adding, the sum grows without bound. On the other hand, $1+\\frac{1}{4}+\\frac{1}{9}+\\frac{1}{16}+\\cdots$ never exceeds 2 however far you add (in fact, it approaches $\\frac{\\pi^2}{6}$, about 1.645).",
+        "The meaning of a sum of infinitely many numbers is determined by how the \"sums up to some point\" behave. We will learn how to tell these cases apart and how to find the value of a sum."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Where the partial sums are heading",
+        "paragraphs": [
+          "Adding the terms of a sequence $a_1,\\,a_2,\\,a_3,\\,\\cdots$ without end, $a_1+a_2+a_3+\\cdots=\\sum_{k=1}^\\infty a_k$, is called a series. The sum up to the $n$th term, $S_n=a_1+a_2+\\cdots+a_n$, is called a partial sum.",
+          "When $S_n$ approaches a fixed value $S$ as $n\\to\\infty$, the series is said to converge, and $S$ is called the sum of the series. When it does not, the series is said to diverge.",
+          "For example, the partial sums of $0.3+0.03+0.003+\\cdots$ are $0.3$, $0.33$, $0.333$, $\\cdots$, approaching $\\frac{1}{3}$, so the sum is $\\frac{1}{3}$. In this demo, you can compare how the partial sums of several series behave."
+        ],
+        "demo": {
+          "id": "series/series:partial-sums"
+        },
+        "quick": {
+          "q": "What happens with the series $1-1+1-1+\\cdots$?",
+          "choices": [
+            "It does not converge",
+            "Its sum is 0",
+            "Its sum is 1"
+          ],
+          "answer": "It does not converge",
+          "why": "The partial sums go $1,\\,0,\\,1,\\,0,\\,\\cdots$, alternating between 1 and 0, and do not approach a fixed value. This kind of divergence is called oscillation."
+        }
+      },
+      {
+        "heading": "Geometric series",
+        "paragraphs": [
+          "The sum of a geometric sequence with first term $a$ and common ratio $r$, $a+ar+ar^2+\\cdots$, is called a geometric series. When $r\\ne1$, the partial sum is $S_n=\\frac{a(1-r^n)}{1-r}$.",
+          "If $|r|<1$, then $r^n\\to0$, so $S_n\\to\\frac{a}{1-r}$ and the series converges. If $|r|\\ge1$ (with $a\\ne0$), $S_n$ does not approach a fixed value, and the series diverges.",
+          "For example, $\\sum_{k=1}^\\infty6\\left(\\frac{1}{4}\\right)^k$ has first term $6\\times\\frac{1}{4}=\\frac{3}{2}$ and common ratio $\\frac{1}{4}$, so its sum is $\\frac{\\frac{3}{2}}{1-\\frac{1}{4}}=2$. Note that the first term is the term with $k=1$ substituted, not $6$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=0}^\\infty0.2^k$?",
+          "choices": null,
+          "answer": "5/4",
+          "why": "It starts at $k=0$, so the first term is $0.2^0=1$ and the common ratio is $0.2$; the sum is $\\frac{1}{1-0.2}=\\frac{1}{0.8}=\\frac{5}{4}$."
+        }
+      },
+      {
+        "heading": "Split into differences and let them cancel",
+        "paragraphs": [
+          "Consider $\\sum_{k=1}^\\infty\\frac{1}{(2k-1)(2k+1)}$. If you split it as $\\frac{1}{(2k-1)(2k+1)}=\\frac{1}{2}\\left(\\frac{1}{2k-1}-\\frac{1}{2k+1}\\right)$ (partial fraction decomposition), neighboring terms in the partial sum cancel.",
+          "$S_n=\\frac{1}{2}\\left\\{\\left(1-\\frac{1}{3}\\right)+\\left(\\frac{1}{3}-\\frac{1}{5}\\right)+\\cdots+\\left(\\frac{1}{2n-1}-\\frac{1}{2n+1}\\right)\\right\\}=\\frac{1}{2}\\left(1-\\frac{1}{2n+1}\\right)$. As $n\\to\\infty$, the sum is $\\frac{1}{2}$.",
+          "The correct procedure is not to cancel within the endless expression, but to cancel within the finite partial sum $S_n$ and then take the limit."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $\\sum_{k=1}^\\infty\\left(\\frac{1}{\\sqrt{k}}-\\frac{1}{\\sqrt{k+1}}\\right)$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The partial sum cancels down to $S_n=1-\\frac{1}{\\sqrt{n+1}}$, which approaches 1 as $n\\to\\infty$."
+        }
+      },
+      {
+        "heading": "If the terms do not approach 0, the series diverges",
+        "paragraphs": [
+          "If a series converges, then $a_n=S_n-S_{n-1}\\to S-S=0$. In other words, a series whose terms $a_n$ do not approach 0 diverges. For example, $\\sum_{k=1}^\\infty\\frac{k}{k+1}$ diverges, because its terms approach 1.",
+          "However, even if the terms approach 0, the series does not necessarily converge. If you group it as $1+\\frac{1}{2}+\\left(\\frac{1}{3}+\\frac{1}{4}\\right)+\\left(\\frac{1}{5}+\\cdots+\\frac{1}{8}\\right)+\\cdots$, each group in parentheses is at least $\\frac{1}{2}$ (for example, $\\frac{1}{3}+\\frac{1}{4}>\\frac{1}{4}+\\frac{1}{4}$). You are adding numbers of at least $\\frac{1}{2}$ without end, so $\\sum_{k=1}^\\infty\\frac{1}{k}$ (the harmonic series) diverges.",
+          "In the same way, $\\sum_{k=1}^\\infty\\frac{1}{\\sqrt{k}}$ diverges even though its terms approach 0. Since $\\frac{1}{\\sqrt{k}}\\ge\\frac{1}{k}$, its partial sums are at least the partial sums of the harmonic series, so they grow without bound."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What happens with the series $\\sum_{k=1}^\\infty\\frac{2k+1}{k+3}$?",
+          "choices": [
+            "Its sum is 2",
+            "It diverges",
+            "Its sum is 0"
+          ],
+          "answer": "It diverges",
+          "why": "The terms $\\frac{2k+1}{k+3}=\\frac{2+\\frac{1}{k}}{1+\\frac{3}{k}}$ approach 2, not 0, so the series diverges. 2 is the limit of the terms, not the sum."
+        }
+      },
+      {
+        "heading": "Testing for convergence: compare, or take ratios",
+        "paragraphs": [
+          "For a series whose terms are all positive (a series of positive terms), the partial sums keep increasing, so if they are bounded above, the series converges. For $\\sum_{k=1}^\\infty\\frac{1}{k^2}$, $\\frac{1}{k^2}=\\frac{4}{4k^2}<\\frac{4}{4k^2-1}=\\frac{4}{(2k-1)(2k+1)}$, so multiplying the earlier cancellation result by 4 gives $S_n<4\\times\\frac{1}{2}\\left(1-\\frac{1}{2n+1}\\right)<2$.",
+          "For a series whose sum is hard to find, examine the limit $L$ of the ratio of neighboring terms $\\frac{a_{k+1}}{a_k}$. If $L<1$, the series eventually behaves like a geometric series with common ratio close to $L$, so it converges; if $L>1$, it diverges. For example, $\\sum_{k=1}^\\infty\\frac{k}{4^k}$ converges, since the ratio is $\\frac{k+1}{4k}\\to\\frac{1}{4}$.",
+          "Taking ratios is especially useful for series involving factorials $k!$ or $c^k$. $\\sum_{k=1}^\\infty\\frac{2^k}{k!}$ converges, since the ratio is $\\frac{2^{k+1}}{(k+1)!}\\times\\frac{k!}{2^k}=\\frac{2}{k+1}\\to0$. Even though the numerator grows exponentially, the factorial grows faster."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the series $\\sum_{k=1}^\\infty\\frac{3^k}{k^2}$, what is the limit $L$ of the ratio $\\frac{a_{k+1}}{a_k}$ as $k\\to\\infty$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\frac{a_{k+1}}{a_k}=3\\times\\frac{k^2}{(k+1)^2}\\to3$. Since $L=3>1$, this series diverges."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Convergence and divergence of series",
+        "fold": null,
+        "paragraphs": [
+          "\"Where the partial sums are heading\" from before is, precisely, as follows. When the partial sums $S_n=\\sum_{k=1}^na_k$ converge to a finite value $S$, the series $\\sum_{k=1}^\\infty a_k$ is said to converge, and its sum is written $S$. Otherwise it is said to diverge."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^\\infty a_k=\\lim_{n\\to\\infty}\\sum_{k=1}^na_k",
+          "\\sum_{k=1}^\\infty(ca_k+b_k)=c\\sum_{k=1}^\\infty a_k+\\sum_{k=1}^\\infty b_k"
+        ],
+        "after": [
+          "The second formula (constant multiples and sums) holds when both series on the right converge. This is because you can take the limit of the formula that holds for the partial sums.",
+          "Common mistake: In an infinite sum, you cannot regroup parentheses at will. Grouping $1-1+1-1+\\cdots$ as $(1-1)+(1-1)+\\cdots$ gives 0, and as $1+(-1+1)+(-1+1)+\\cdots$ gives 1, but the original series diverges. For a convergent series, grouping with parentheses does not change the sum."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sum of a geometric series",
+        "fold": null,
+        "paragraphs": [
+          "Here is a summary of the earlier results on geometric series. Assume $a\\ne0$."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^\\infty ar^{k-1}=\\frac{a}{1-r}\\qquad(|r|<1)",
+          "\\sum_{k=m}^\\infty r^k=\\frac{r^m}{1-r}\\qquad(|r|<1)"
+        ],
+        "after": [
+          "When $|r|\\ge1$, the series diverges. As in the second formula, the sum is \"first term ÷ (1 − common ratio),\" where the first term is the term with the starting index $k=m$ substituted. For example, $\\sum_{k=1}^\\infty3\\times0.4^{k-1}=\\frac{3}{1-0.4}=5$. The common ratio may be negative: $\\sum_{k=0}^\\infty(-0.6)^k=\\frac{1}{1+0.6}=\\frac{5}{8}$.",
+          "The series diverges for $|r|\\ge1$ because: if $r=1$, then $S_n=na$; if $r=-1$, $S_n$ alternates between $a$ and 0; and if $|r|>1$, the size of the terms $ar^{n-1}$ grows without bound.",
+          "Common mistake: overlooking the starting index. The first term of $\\sum_{k=1}^\\infty0.2^k$ is $0.2$, so its sum is $\\frac{0.2}{0.8}=\\frac{1}{4}$, which differs by exactly 1 from the $\\frac{5}{4}$ in the earlier check (starting from $k=0$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Partial fractions and cancellation",
+        "fold": null,
+        "paragraphs": [
+          "The cancellation from before works when the denominator is a product of linear expressions. When $a\\ne b$, you can split as follows."
+        ],
+        "formulas": [
+          "\\frac{1}{(k+a)(k+b)}=\\frac{1}{b-a}\\left(\\frac{1}{k+a}-\\frac{1}{k+b}\\right)"
+        ],
+        "after": [
+          "Putting the right side over a common denominator gives $\\frac{1}{b-a}\\times\\frac{(k+b)-(k+a)}{(k+a)(k+b)}$, which is the left side. Do not forget the factor $\\frac{1}{b-a}$ in front.",
+          "When $b-a$ is 1, neighboring terms cancel, leaving the first one and the last one. When $b-a$ is an integer 2 or greater, terms $b-a$ apart cancel, leaving the first $b-a$ terms and the last $b-a$ terms. Write out the partial sum to check which terms remain.",
+          "Common mistake: in a series where terms some distance apart cancel, assuming that only the first one remains. If you take the limit without writing out the remaining terms, you will get a sum that is too small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The divergence test and p-series",
+        "fold": null,
+        "paragraphs": [
+          "\"If the terms do not approach 0, the series diverges\" and the estimate for $\\frac{1}{k^2}$ from before can be summarized as follows."
+        ],
+        "formulas": [
+          "\\sum_{k=1}^\\infty a_k\\ \\text{converges}\\ \\Rightarrow\\ \\lim_{k\\to\\infty}a_k=0",
+          "\\sum_{k=1}^\\infty\\frac{1}{k^p}\\ \\text{:}\\ p>1\\ \\text{(convergent)},\\ p\\le1\\ \\text{(divergent)}"
+        ],
+        "after": [
+          "The converse of the first does not hold. The harmonic series $\\sum\\frac{1}{k}$ diverges even though its terms approach 0.",
+          "Derivation: The second is shown by comparing the function $\\frac{1}{x^p}$ with rectangles. For $p>1$, since $\\frac{1}{k^p}\\le\\int_{k-1}^k\\frac{dx}{x^p}$ for $k\\ge2$ (a rectangle of width 1 fits under the graph of $\\frac{1}{x^p}$), we get $S_n\\le1+\\int_1^n\\frac{dx}{x^p}<1+\\frac{1}{p-1}$, so the partial sums are bounded above. For $p\\le1$, $\\frac{1}{k^p}\\ge\\frac{1}{k}$, so the series diverges just like the harmonic series."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Tests for series of positive terms",
+        "fold": null,
+        "paragraphs": [
+          "\"Compare\" and \"take ratios\" from before can be stated as follows for series whose terms are all positive."
+        ],
+        "formulas": [
+          "0<a_k\\le b_k,\\ \\sum b_k\\ \\text{converges}\\ \\Rightarrow\\ \\sum a_k\\ \\text{also converges}",
+          "\\lim_{k\\to\\infty}\\frac{a_{k+1}}{a_k}=L:\\quad L<1\\ \\text{(convergent)},\\quad L>1\\ \\text{(divergent)}"
+        ],
+        "after": [
+          "By the contrapositive of the first, if $\\sum a_k$ diverges, then the larger $\\sum b_k$ also diverges. Geometric series and $\\sum\\frac{1}{k^p}$ are often used for comparison.",
+          "For example, $0<\\frac{1}{k^2+1}<\\frac{1}{k^2}$, and $\\sum\\frac{1}{k^2}$ converges, so $\\sum_{k=1}^\\infty\\frac{1}{k^2+1}$ also converges. Even without knowing the value of the sum, you can tell whether it converges.",
+          "For a series whose terms are not necessarily positive, the same test works by examining $\\lim_{k\\to\\infty}\\left|\\frac{a_{k+1}}{a_k}\\right|=L$ with $a_k\\ne0$ (convergent if $L<1$, divergent if $L>1$, inconclusive if $L=1$).",
+          "Common mistake: When $L=1$, the ratio alone cannot decide. For both $\\sum\\frac{1}{k}$ (divergent) and $\\sum\\frac{1}{k^2}$ (convergent), the limit of the ratio is 1. In that case, use another test, such as comparison."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Alternating series and absolute convergence",
+        "fold": "advanced",
+        "paragraphs": [
+          "A series whose signs alternate is called an alternating series. If $b_k>0$ decreases monotonically and approaches 0, then $\\sum_{k=1}^\\infty(-1)^{k+1}b_k$ converges (Leibniz's test)."
+        ],
+        "formulas": [
+          "1-\\frac{1}{2}+\\frac{1}{3}-\\frac{1}{4}+\\cdots=\\log2"
+        ],
+        "after": [
+          "The $\\log$ on the right side is the natural logarithm (the logarithm with base $e$); it is also written $\\ln$, and they mean the same thing. This series converges, but $\\sum\\frac{1}{k}$, with each term in absolute value, diverges. Convergence of this kind is called conditional convergence, and the case where $\\sum|a_k|$ also converges is called absolute convergence. A series that converges absolutely also converges itself.",
+          "For a conditionally convergent series, rearranging the order of the terms can change the sum. For an absolutely convergent series, the sum does not change however you rearrange it."
+        ]
+      },
+      {
+        "heading": "How the harmonic series grows",
+        "fold": "advanced",
+        "paragraphs": [
+          "The harmonic series diverges, but it grows very slowly. Comparing the function $\\frac{1}{x}$ with rectangles, the partial sums $H_n=\\sum_{k=1}^n\\frac{1}{k}$ can be bounded between logarithms as follows."
+        ],
+        "formulas": [
+          "\\log(n+1)<H_n<1+\\log n\\qquad(n\\ge2)"
+        ],
+        "after": [
+          "The left inequality comes from the fact that rectangles of width 1 stick out above the curve $y=\\frac{1}{x}$ ($1\\le x\\le n+1$), and the right inequality from the fact that the rectangles for $k\\ge2$ fit under the curve ($1\\le x\\le n$).",
+          "For example, $H_{100}$ is about 5.187, between $\\log101$ (about 4.615) and $1+\\log100$ (about 5.605). $H_n$ does not exceed 10 until $n$ is over 10,000. It is known that $H_n-\\log n$ approaches a fixed value (about 0.5772, Euler's constant)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Express the repeating decimal $0.272727\\cdots$ as a fraction.",
+        "steps": [
+          "$0.272727\\cdots=0.27+0.0027+0.000027+\\cdots$.",
+          "This is a geometric series with first term $\\frac{27}{100}$ and common ratio $\\frac{1}{100}$, and since $\\left|\\frac{1}{100}\\right|<1$, it converges.",
+          "The sum is $\\frac{\\frac{27}{100}}{1-\\frac{1}{100}}=\\frac{27}{99}=\\frac{3}{11}$."
+        ],
+        "answer": "$\\frac{3}{11}$ (about 0.2727)"
+      },
+      {
+        "prompt": "A ball is dropped from a height of 2 m, and each time it bounces, it rises to $\\frac{3}{5}$ of its previous height. Find the total distance it travels up and down before it comes to rest.",
+        "steps": [
+          "First it falls 2 m. On the first bounce it rises $2\\times\\frac{3}{5}$ m and falls the same distance, so it travels $2\\times2\\times\\frac{3}{5}$ m.",
+          "On the $k$th bounce it travels $2\\times2\\times\\left(\\frac{3}{5}\\right)^k$ m.",
+          "$\\sum_{k=1}^\\infty4\\left(\\frac{3}{5}\\right)^k$ has first term $\\frac{12}{5}$ and common ratio $\\frac{3}{5}$, so its sum is $\\frac{\\frac{12}{5}}{1-\\frac{3}{5}}=6$.",
+          "The total is $2+6=8$ m."
+        ],
+        "answer": "8 m"
+      },
+      {
+        "prompt": "Find $\\sum_{k=1}^\\infty\\frac{1}{(2k-1)(2k+3)}$.",
+        "steps": [
+          "Split as $\\frac{1}{(2k-1)(2k+3)}=\\frac{1}{4}\\left(\\frac{1}{2k-1}-\\frac{1}{2k+3}\\right)$ (since $(2k+3)-(2k-1)=4$).",
+          "Writing out the partial sum gives $\\frac{1}{4}\\left\\{\\left(1-\\frac{1}{5}\\right)+\\left(\\frac{1}{3}-\\frac{1}{7}\\right)+\\left(\\frac{1}{5}-\\frac{1}{9}\\right)+\\cdots\\right\\}$, in which terms two apart cancel.",
+          "What remains is the first terms $1$ and $\\frac{1}{3}$ and the last terms $-\\frac{1}{2n+1}$ and $-\\frac{1}{2n+3}$, so $S_n=\\frac{1}{4}\\left(1+\\frac{1}{3}-\\frac{1}{2n+1}-\\frac{1}{2n+3}\\right)$.",
+          "As $n\\to\\infty$, $S_n\\to\\frac{1}{4}\\times\\frac{4}{3}=\\frac{1}{3}$."
+        ],
+        "answer": "$\\frac{1}{3}$"
+      }
+    ],
+    "summary": [
+      "The sum of a series $\\sum a_k$ is the limit of its partial sums $S_n$; if there is no limit, the series diverges. A geometric series converges when $|r|<1$, and its sum is \"first term ÷ (1 − common ratio).\"",
+      "For a series that splits into partial fractions, check the cancellation in the partial sum $S_n$ before taking the limit. When terms some distance apart cancel, more terms remain.",
+      "If the terms do not approach 0, the series diverges, but terms approaching 0 does not guarantee convergence (the harmonic series). Series of positive terms are examined by comparison or by the limit $L$ of the ratio (inconclusive when $L=1$)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "series/taylor": {
+    "hook": {
+      "title": "How can you compute √4.1 using only addition and multiplication?",
+      "lead": [
+        "A value like $\\sqrt{4.1}$ cannot be found right away, the way you can with times tables or long-hand arithmetic. On the other hand, there are functions whose values can be computed using only addition and multiplication: polynomials.",
+        "So we build a polynomial that closely resembles the function near some point. A first-degree one is the tangent line, but as you raise the degree to 2, 3, and beyond, matching the value, the slope, and even the way it bends at that point, the approximation gets more and more accurate. This is the Taylor expansion, and with it even $e^x$, $\\sin x$, and $\\cos x$ can be approximated as accurately as you like by expressions that use only addition and multiplication."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "After the tangent line, get closer with a parabola",
+        "paragraphs": [
+          "Consider $f(x)=\\sqrt{x}$ near $x=4$. $f(4)=2$, and from $f'(x)=\\frac{1}{2\\sqrt{x}}$, $f'(4)=\\frac{1}{4}$, so the linear approximation given by the tangent line is $2+\\frac{1}{4}(x-4)$.",
+          "Further, from $f''(x)=-\\frac{1}{4}x^{-\\frac{3}{2}}$, $f''(4)=-\\frac{1}{32}$. Adding the second-degree term $\\frac{f''(4)}{2}(x-4)^2=-\\frac{1}{64}(x-4)^2$ gives the approximation $2+\\frac{1}{4}(x-4)-\\frac{1}{64}(x-4)^2$, which matches the bending too.",
+          "Substituting $x=4.1$, the linear approximation gives $2.025$, and the quadratic approximation gives $2.025-\\frac{0.01}{64}=2.02484375$. The true value is $\\sqrt{4.1}=2.0248457\\cdots$, so the quadratic approximation is correct to five decimal places."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Using the linear approximation $3+\\frac{1}{6}(x-9)$ of the function $g(x)=\\sqrt{x}$ at $x=9$, what is the approximate value of $\\sqrt{9.6}$?",
+          "choices": null,
+          "answer": "3.1",
+          "why": "$3+\\frac{1}{6}\\times0.6=3+0.1=3.1$. The true value is $\\sqrt{9.6}=3.0983\\cdots$; the tangent line lies above the graph, so the estimate comes out a little high."
+        }
+      },
+      {
+        "heading": "The coefficients are determined by higher derivatives",
+        "paragraphs": [
+          "Near $x=a$, approximate $f(x)$ by $p(x)=c_0+c_1(x-a)+c_2(x-a)^2+\\cdots+c_n(x-a)^n$. We decide that the value at $x=a$ and the derivatives up to order $n$ must match those of $f$.",
+          "Differentiating $p(x)$ $k$ times and substituting $x=a$ leaves only the $(x-a)^k$ term, so $p^{(k)}(a)=k!\\,c_k$. Setting $p^{(k)}(a)=f^{(k)}(a)$ determines $c_k=\\frac{f^{(k)}(a)}{k!}$. The polynomial built this way is called the Taylor polynomial of degree $n$ of $f$ at $x=a$.",
+          "For example, for $f(x)=x^3-2x$ at $x=1$, $f(1)=-1$, $f'(1)=1$, $f''(1)=6$, and $f'''(1)=6$, so the Taylor polynomial of degree 3 is $-1+(x-1)+3(x-1)^2+(x-1)^3$. Expanding and simplifying gives back the original $x^3-2x$. A polynomial has a Taylor polynomial that represents it exactly."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $f'''(a)=12$, what is the coefficient of $(x-a)^3$ in the Taylor polynomial at $x=a$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The coefficient is $\\frac{f'''(a)}{3!}=\\frac{12}{6}=2$. If you forget to divide by $k!$, you get 12."
+        }
+      },
+      {
+        "heading": "Expanding at x = 0: for $e^x$ the coefficients are $\\frac{1}{k!}$",
+        "paragraphs": [
+          "The Taylor polynomial with $a=0$ is called the Maclaurin polynomial of degree $n$, and in this lesson we write it as $\\operatorname{T}_n[f]=\\sum_{k=0}^n\\frac{f^{(k)}(0)}{k!}x^k$. \"Find the Maclaurin expansion up to the term of degree $n$\" means finding this.",
+          "The simplest case is $f(x)=e^x$. Since $e^x$ stays $e^x$ when you differentiate it, no matter how many times you differentiate, $f^{(k)}(0)=e^0=1$. Every coefficient becomes $\\frac{1}{k!}$, so $\\operatorname{T}_n[e^x]=1+x+\\frac{x^2}{2!}+\\frac{x^3}{3!}+\\cdots+\\frac{x^n}{n!}$.",
+          "Substituting $x=1$ gives an approximation of $e$. With $\\operatorname{T}_4[e^x]$ you get $1+1+\\frac{1}{2}+\\frac{1}{6}+\\frac{1}{24}=2.7083\\cdots$, already close to the true value $e=2.71828\\cdots$. Also, differentiating this polynomial gives the one of the previous degree, $\\operatorname{T}_{n-1}[e^x]$, so it imitates the property of $e^x$ of \"staying the same when differentiated\" as far as its degree allows."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the coefficient of $x^3$ in $\\operatorname{T}_3\\left[e^{2x}\\right]$?",
+          "choices": null,
+          "answer": "4/3",
+          "why": "Each time you differentiate $f(x)=e^{2x}$, a factor of 2 comes out, so $f'''(0)=2^3=8$. Then $\\frac{8}{3!}=\\frac{4}{3}$, which also matches $\\frac{(2x)^3}{3!}$, obtained by replacing $x$ with $2x$ in the expansion of $e^x$."
+        }
+      },
+      {
+        "heading": "$\\sin x$ and $\\cos x$: the derivatives cycle through 0, 1, 0, −1",
+        "paragraphs": [
+          "Differentiating $f(x)=\\sin x$ gives $\\cos x$, $-\\sin x$, $-\\cos x$, and then $\\sin x$ again, back to the start after four steps. So $f(0),\\,f'(0),\\,f''(0),\\,f'''(0)$ are $0,\\,1,\\,0,\\,-1$, and this pattern repeats. Dividing by $k!$ and lining them up, the Maclaurin polynomial of $\\sin x$ takes the form $x-\\frac{x^3}{3!}+\\frac{x^5}{5!}-\\frac{x^7}{7!}+\\cdots$: only odd-degree terms appear, with alternating signs.",
+          "For $\\cos x$, the values at $x=0$ repeat the pattern $1,\\,0,\\,-1,\\,0$, giving $1-\\frac{x^2}{2!}+\\frac{x^4}{4!}-\\cdots$ with only even-degree terms. Differentiating the polynomial of $\\sin x$ term by term gives the polynomial of $\\cos x$, which agrees with $(\\sin x)'=\\cos x$.",
+          "Getting only odd or only even degrees is no accident. $\\sin x$ is an odd function, satisfying $\\sin(-x)=-\\sin x$, and its expansion has only odd-degree terms; the even function $\\cos x$ has only even-degree terms. Near the origin, $\\sin x\\approx x$ and $\\cos x\\approx1-\\frac{x^2}{2}$, and both are the approximations given by $\\operatorname{T}_2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the coefficient of $x^6$ in $\\operatorname{T}_6[\\cos x]$?",
+          "choices": [
+            "$-\\frac{1}{720}$",
+            "$\\frac{1}{720}$",
+            "$-\\frac{1}{360}$"
+          ],
+          "answer": "$-\\frac{1}{720}$",
+          "why": "Repeating the pattern of values $1,\\,0,\\,-1,\\,0$ gives $f^{(6)}(0)=-1$. Dividing by $6!=720$ gives $-\\frac{1}{720}$. The signs alternate: negative for $x^2$, positive for $x^4$, negative for $x^6$."
+        }
+      },
+      {
+        "heading": "How accurate is it? The remainder term",
+        "paragraphs": [
+          "The difference between the Taylor polynomial and the true value is called the remainder term. If $f$ is smooth enough, the remainder term for the polynomial of degree $n$ can be written $\\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ using some $c$ between $a$ and $x$. It has the form of the next term, with $f^{(n+1)}(a)$ replaced by $f^{(n+1)}(c)$.",
+          "The error in finding $\\sqrt{4.1}$ with the linear approximation of $\\sqrt{x}$ at $x=4$ is $\\frac{f''(c)}{2}\\times0.1^2$ ($4<c<4.1$). Since $|f''(c)|=\\frac{1}{4c^{\\frac{3}{2}}}<\\frac{1}{4\\times8}=\\frac{1}{32}$, we know the size of the error is less than $\\frac{1}{64}\\times0.01=0.00015625$ (it is actually about 0.000154).",
+          "The case $n=0$ is $f(x)-f(a)=f'(c)(x-a)$, the mean value theorem itself. The remainder formula extends the mean value theorem to higher degrees."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $f''(x)<0$ on an interval, how does the linear approximation $f(a)+f'(a)(x-a)$ compare with the true value $f(x)$ for $x\\ne a$?",
+          "choices": [
+            "Smaller",
+            "Larger",
+            "Equal"
+          ],
+          "answer": "Larger",
+          "why": "The remainder term $\\frac{f''(c)}{2}(x-a)^2$ is negative, so $f(x)$ is smaller than the linear approximation. The graph is concave down and lies below the tangent line."
+        }
+      },
+      {
+        "heading": "Adding forever: where it converges",
+        "paragraphs": [
+          "Raising the degree without end gives $\\sum_{k=0}^\\infty\\frac{f^{(k)}(a)}{k!}(x-a)^k$, called the Taylor series of $f$ (the Maclaurin series if $a=0$). For $x$ where the remainder term approaches 0, the sum of the series equals $f(x)$; this is called the Taylor expansion.",
+          "The Maclaurin series of $e^x$, $\\sin x$, and $\\cos x$ equal their functions for every $x$. For a fixed $x$, the remainder term is at most a constant times $\\frac{|x|^{n+1}}{(n+1)!}$, and $(n+1)!$ grows much faster than $|x|^{n+1}$, so the remainder approaches 0. On the other hand, $\\frac{1}{1+x^2}$ can be viewed as the sum of a geometric series with common ratio $-x^2$ and expanded as $1-x^2+x^4-x^6+\\cdots$, but this holds only for $|x|<1$.",
+          "In this demo, you can check over what range the Taylor polynomials overlap the function as you raise the degree. For $\\sin x$ the overlapping range keeps widening without limit, but for $\\frac{1}{1+x^2}$, outside $|x|<1$, the higher the degree, the farther the graph strays."
+        ],
+        "demo": {
+          "id": "series/taylor:degree"
+        },
+        "quick": {
+          "q": "Which is $\\operatorname{T}_3\\left[\\frac{1}{1+x}\\right]$?",
+          "choices": [
+            "$1+x+x^2+x^3$",
+            "$1-x-x^2-x^3$",
+            "$1-x+x^2-x^3$"
+          ],
+          "answer": "$1-x+x^2-x^3$",
+          "why": "Viewing it as the sum of a geometric series with common ratio $-x$ gives $1-x+x^2-x^3+\\cdots$, and these are its terms up to degree 3. The signs alternate, and the expansion holds when $|x|<1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Taylor's theorem",
+        "fold": null,
+        "paragraphs": [
+          "\"The coefficients are determined by higher derivatives\" and the remainder term from before are, precisely, the following theorem. Suppose $f(x)$ is $n+1$ times differentiable on an interval containing $a$ and $x$. Then, if $x\\ne a$, for some $c$ between $a$ and $x$, the following holds."
+        ],
+        "formulas": [
+          "f(x)=\\sum_{k=0}^n\\frac{f^{(k)}(a)}{k!}(x-a)^k+R_{n+1},\\qquad R_{n+1}=\\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}"
+        ],
+        "after": [
+          "We take $0!=1$ and $f^{(0)}=f$.",
+          "$c$ depends on $x$, and its exact value is not known. The remainder term is used by estimating the size of $|f^{(n+1)}|$ on the interval."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find Maclaurin polynomials",
+        "fold": null,
+        "paragraphs": [
+          "The $\\operatorname{T}_n[f]$ from before is the Taylor polynomial with $a=0$."
+        ],
+        "formulas": [
+          "\\operatorname{T}_n[f]=f(0)+f'(0)x+\\frac{f''(0)}{2!}x^2+\\cdots+\\frac{f^{(n)}(0)}{n!}x^n"
+        ],
+        "after": [
+          "The procedure: 1) differentiate $f$ $n$ times; 2) substitute $x=0$ into each; 3) divide the value of the $k$th derivative by $k!$ to get the coefficient of $x^k$. Repeated differentiation often reveals a pattern, which you can use when $n$ is large.",
+          "For an even function ($f(-x)=f(x)$), all odd-degree coefficients are 0; for an odd function ($f(-x)=-f(x)$), all even-degree coefficients are 0. This is because an odd-order derivative of an even function is an odd function, which is 0 at $x=0$. Therefore $\\operatorname{T}_{2m+1}=\\operatorname{T}_{2m+2}$ for $\\sin x$ and $\\operatorname{T}_{2m}=\\operatorname{T}_{2m+1}$ for $\\cos x$ ($m$ is a nonnegative integer).",
+          "Common mistake: getting the sign of a derivative wrong, and forgetting to divide by $k!$. The coefficient of $x^3$ in $\\sin x$ comes from $f'''(0)=-\\cos0=-1$ and is $-\\frac{1}{6}$, not $+\\frac{1}{6}$. Likewise the coefficient of $x^2$ in $\\cos x$ comes from $f''(0)=-\\cos0=-1$ and is $-\\frac{1}{2}$.",
+          "Going further: if you formally substitute $i\\theta$ ($i$ is the imaginary unit) for $x$ in the expansion of $e^x$ and split the terms into even and odd degrees, then because $i^2=-1$, the expansions of $\\cos\\theta$ and $\\sin\\theta$ appear, and you get $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ (Euler's formula). This connection is why the three expansions look so alike."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Estimating error with the remainder term",
+        "fold": null,
+        "paragraphs": [
+          "The error estimate for $\\sqrt{4.1}$ from before can be summarized in the following form. Suppose $|f^{(n+1)}(t)|\\le M$ between $a$ and $x$."
+        ],
+        "formulas": [
+          "\\left|f(x)-\\sum_{k=0}^n\\frac{f^{(k)}(a)}{k!}(x-a)^k\\right|\\le\\frac{M}{(n+1)!}|x-a|^{n+1}"
+        ],
+        "after": [
+          "The smaller $|x-a|$ is, the smaller the right-hand side becomes. When $n$ is increased, the right-hand side eventually approaches 0, as long as $M$ does not grow too fast with $n$ (when $|x-a|>1$, it can grow at first). For $\\sin x$ and $\\cos x$, every derivative has absolute value at most 1, so you can take $M=1$. If you use $e^x$ on $0\\le x\\le1$, then from $|f^{(n+1)}(t)|=e^t\\le e<3$ you can take $M=3$.",
+          "Common mistake: For $M$, use an estimate of the maximum over the whole stretch between $a$ and $x$. Using only the value at the endpoint $a$ can make the estimate too small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Taylor expansions and where they converge",
+        "fold": null,
+        "paragraphs": [
+          "\"Adding forever\" from before is, precisely, as follows. If $f$ is differentiable any number of times, then for $x$ where the remainder term approaches 0 as $n\\to\\infty$, the following holds."
+        ],
+        "formulas": [
+          "f(x)=\\sum_{k=0}^\\infty\\frac{f^{(k)}(a)}{k!}(x-a)^k",
+          "e^x=\\sum_{k=0}^\\infty\\frac{x^k}{k!},\\qquad \\sin x=\\sum_{j=0}^\\infty\\frac{(-1)^j}{(2j+1)!}x^{2j+1},\\qquad \\cos x=\\sum_{j=0}^\\infty\\frac{(-1)^j}{(2j)!}x^{2j}",
+          "\\frac{1}{1-x}=\\sum_{k=0}^\\infty x^k\\qquad(|x|<1)",
+          "\\log(1+x)=\\sum_{k=1}^\\infty\\frac{(-1)^{k-1}}{k}x^k\\qquad(-1<x\\le1)"
+        ],
+        "after": [
+          "A series of the form $\\sum c_kx^k$ (a power series) has some $R$ ($0\\le R\\le\\infty$) such that it converges for $|x|<R$ and diverges for $|x|>R$. This $R$ is called the radius of convergence, and whether it converges at the endpoints $|x|=R$ must be checked case by case. If the limit of the ratio of coefficients $\\lim_{k\\to\\infty}\\left|\\frac{c_k}{c_{k+1}}\\right|$ exists, it equals $R$. For $e^x$, $\\frac{c_k}{c_{k+1}}=k+1$ grows without bound, so $R=\\infty$.",
+          "The expansions of $e^x$, $\\sin x$, and $\\cos x$ hold for all real $x$. The expansion of $\\frac{1}{1-x}$ is the sum of a geometric series and holds only for $|x|<1$ (its $k$th derivative at 0 is $k!$, so dividing by $k!$ makes every coefficient 1). Replacing that $x$ with $-x^2$ gives the expansion of $\\frac{1}{1+x^2}$. If a power series equals $f(x)$ for $|x|<R$ ($R>0$), its coefficients must be $\\frac{f^{(k)}(0)}{k!}$, so a series built by substitution is also the Maclaurin series. For $\\log(1+x)$ ($\\log$ is the natural logarithm, also written $\\ln$), $f^{(k)}(0)=(-1)^{k-1}(k-1)!$ ($k\\ge1$), so the coefficient of $x^k$ is $\\frac{(-1)^{k-1}}{k}$. What stays in the denominator is not $k!$ but $k$. The expansion holds for $-1<x\\le1$.",
+          "Common mistake: Raising the degree improves the approximation only inside the range of convergence. Outside it, the error does not approach 0 even as the degree goes up. Substituting $x=1.5$ into $\\frac{1}{1+x^2}$'s expansion gives $1-2.25+5.0625-\\cdots$, with the terms growing larger and larger.",
+          "Going further: Even for a function that can be differentiated any number of times, the Taylor series may fail to converge, or may converge to a value different from $f(x)$ (for the function defined as $e^{-\\frac{1}{x^2}}$ for $x\\ne0$ and $0$ at $x=0$, every derivative at $x=0$ is 0, so its Maclaurin series is 0). Whether they agree is checked with the remainder term."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Using expansions for limits",
+        "fold": null,
+        "paragraphs": [
+          "Taylor polynomials can also be used to find limits of the form $\\frac{0}{0}$. Expand the numerator and pick out the first nonzero term."
+        ],
+        "formulas": [
+          "e^x=1+x+\\frac{x^2}{2}+R_3,\\qquad \\lim_{x\\to0}\\frac{e^x-1-x}{x^2}=\\frac{1}{2}"
+        ],
+        "after": [
+          "For $|x|\\le1$ we have $|R_3|\\le\\frac{e}{6}|x|^3$, so even after dividing by $x^2$, the remainder approaches 0 as $x\\to0$. Using L'Hôpital's rule twice gives the same result, but with expansions you can see which terms of the numerator matter.",
+          "Common mistake: you can also read off $\\lim_{x\\to0}\\frac{\\sin x}{x}=1$ from $\\sin x=x-\\frac{x^3}{6}+R_5$, but this is not a proof of that limit. The expansion of $\\sin x$ was built using $(\\sin x)'=\\cos x$, and that derivative formula is itself derived from $\\lim_{x\\to0}\\frac{\\sin x}{x}=1$."
+        ]
+      },
+      {
+        "heading": "The remainder term in integral form",
+        "fold": "advanced",
+        "paragraphs": [
+          "The remainder term can also be written as an integral. If $f^{(n+1)}$ is continuous, the following holds."
+        ],
+        "formulas": [
+          "R_{n+1}=\\int_a^x\\frac{f^{(n+1)}(t)}{n!}(x-t)^n\\,dt"
+        ],
+        "after": [
+          "Derivation: Start from $f(x)-f(a)=\\int_a^xf'(t)\\,dt$ and repeatedly integrate by parts in a form multiplied by powers of $(x-t)$; each round produces one more term of the Taylor polynomial, and what is left is this integral.",
+          "Since the sign of $(x-t)^n$ does not change between $a$ and $x$, the weighted mean value theorem for integrals lets you derive the Lagrange form $\\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ from this form."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the Taylor polynomial of degree 2 of $f(x)=\\frac{1}{x}$ at $x=2$, and use it to find an approximate value of $\\frac{1}{2.1}$.",
+        "steps": [
+          "$f(2)=\\frac{1}{2}$; from $f'(x)=-\\frac{1}{x^2}$, $f'(2)=-\\frac{1}{4}$; from $f''(x)=\\frac{2}{x^3}$, $f''(2)=\\frac{1}{4}$.",
+          "The second-degree coefficient is $\\frac{f''(2)}{2!}=\\frac{1}{8}$, so the Taylor polynomial is $\\frac{1}{2}-\\frac{1}{4}(x-2)+\\frac{1}{8}(x-2)^2$.",
+          "At $x=2.1$, $x-2=0.1$, giving $0.5-0.025+0.00125=0.47625$.",
+          "The true value is $\\frac{1}{2.1}=0.476190\\cdots$, so the difference is about 0.00006."
+        ],
+        "answer": "$\\frac{1}{2}-\\frac{1}{4}(x-2)+\\frac{1}{8}(x-2)^2$; approximate value 0.47625"
+      },
+      {
+        "prompt": "Use $\\operatorname{T}_3[\\sin x]$ to find an approximate value of $\\sin0.5$, and use the remainder term to estimate an upper bound for the error.",
+        "steps": [
+          "Substituting $x=0.5$ into $\\operatorname{T}_3[\\sin x]=x-\\frac{x^3}{6}$ gives $0.5-\\frac{0.125}{6}=0.479166\\cdots$.",
+          "The coefficient of $x^4$ in $\\sin x$ is 0, so $\\operatorname{T}_3=\\operatorname{T}_4$, and the remainder term is $\\frac{f^{(5)}(c)}{5!}\\times0.5^5$ ($0<c<0.5$), where $f^{(5)}(c)=\\cos c$.",
+          "Since $0<\\cos c<1$, the error is less than $\\frac{0.5^5}{120}=\\frac{0.03125}{120}\\approx0.00026$; and since the remainder term is positive, we also know the true value is larger than the approximation.",
+          "Indeed, $\\sin0.5=0.4794255\\cdots$, and the difference is about 0.000259."
+        ],
+        "answer": "Approximation about 0.47917; the error is less than $\\frac{0.5^5}{120}\\approx0.00026$"
+      },
+      {
+        "prompt": "Substitute $x=1$ into $\\operatorname{T}_6[e^x]$ to find an approximate value of $e$, and use the remainder term to estimate an upper bound for the error.",
+        "steps": [
+          "$\\operatorname{T}_6[e^x]=1+x+\\frac{x^2}{2}+\\frac{x^3}{6}+\\frac{x^4}{24}+\\frac{x^5}{120}+\\frac{x^6}{720}$.",
+          "At $x=1$, $1+1+\\frac{1}{2}+\\frac{1}{6}+\\frac{1}{24}+\\frac{1}{120}+\\frac{1}{720}=\\frac{1957}{720}=2.718055\\cdots$.",
+          "The remainder term is $\\frac{e^c}{7!}\\times1^7$ ($0<c<1$), and since $e^c<e<3$, the error is less than $\\frac{3}{5040}\\approx0.0006$, and the remainder term is positive.",
+          "Indeed, $e=2.718281\\cdots$, and the difference is about 0.000226."
+        ],
+        "answer": "$\\frac{1957}{720}\\approx2.71806$; the error is less than $\\frac{3}{5040}\\approx0.0006$"
+      }
+    ],
+    "summary": [
+      "The Taylor polynomial of degree $n$ at $x=a$ is $\\sum_{k=0}^n\\frac{f^{(k)}(a)}{k!}(x-a)^k$; the Maclaurin polynomial, with $a=0$, is written $\\operatorname{T}_n[f]$. Each coefficient is a derivative divided by $k!$.",
+      "For $e^x$, every coefficient is $\\frac{1}{k!}$. For $\\sin x$ and $\\cos x$, the derivatives cycle through $0,\\,1,\\,0,\\,-1$: the odd function $\\sin x$ has only odd-degree terms and the even function $\\cos x$ only even-degree terms, with alternating signs.",
+      "The error (remainder term) is estimated with $\\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$. An expansion equals the function only within its range of convergence: all $x$ for $e^x$, $\\sin x$, and $\\cos x$; $|x|<1$ for $\\frac{1}{1+x^2}$; and $-1<x\\le1$ for $\\log(1+x)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

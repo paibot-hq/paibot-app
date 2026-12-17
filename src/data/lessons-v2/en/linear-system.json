@@ -1,0 +1,489 @@
+{
+  "linear-system/elimination": {
+    "hook": {
+      "title": "How does a computer solve a system of equations with 100 unknowns?",
+      "lead": [
+        "The elimination method you learned in junior high was a way to \"multiply equations by some number, add or subtract them, and eliminate the letters one at a time.\" With 2 unknowns you can even do it in your head, but with 100 you lose track of which equation you used to eliminate what.",
+        "So we stop writing the letters, list only the coefficients and the right-hand sides in a table, and repeat three fixed operations in a fixed order. This is row reduction (Gauss–Jordan elimination), and it is the basis of how computers solve large systems of equations."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Drop the letters and make a table of just the coefficients and right-hand sides",
+        "paragraphs": [
+          "Listing the coefficients and right-hand sides of the system $x+2y=1,\\ 3x+y=8$ in their positions gives $\\left[\\begin{array}{cc|c}1&2&1\\\\3&1&8\\end{array}\\right]$. This is called the augmented matrix; to the left of the vertical line is the coefficient matrix, and to the right is the column of right-hand sides.",
+          "Each row corresponds to one equation, and each column to one unknown. An unknown that doesn't appear in an equation has coefficient 0, and you write it in place so the positions line up."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the augmented matrix of the system $2x-z=1,\\ y+3z=4$ (unknowns $x,\\,y,\\,z$)?",
+          "choices": [
+            "$\\left[\\begin{array}{cc|c}2&-1&1\\\\1&3&4\\end{array}\\right]$",
+            "$\\left[\\begin{array}{ccc|c}2&0&-1&1\\\\0&1&3&4\\end{array}\\right]$",
+            "$\\left[\\begin{array}{ccc|c}2&-1&0&1\\\\0&1&3&4\\end{array}\\right]$"
+          ],
+          "answer": "$\\left[\\begin{array}{ccc|c}2&0&-1&1\\\\0&1&3&4\\end{array}\\right]$",
+          "why": "The first equation has no $y$, so the coefficient of $y$ is 0. The columns are lined up in the order $x,\\,y,\\,z$ from the left."
+        }
+      },
+      {
+        "heading": "Three operations that don't change the solution",
+        "paragraphs": [
+          "Doing any of the following three operations on the rows of the augmented matrix does not change the solution of the system: swap two rows, multiply a row by a nonzero number, add a constant multiple of one row to another row. These are called elementary row operations.",
+          "When you apply elementary row operations with the buttons in this figure, the lines represented by the two equations change their slopes, but the intersection point (the solution) stays put. Every operation can be undone by its reverse operation, so the solutions neither increase nor decrease."
+        ],
+        "demo": {
+          "id": "linear-system/elimination:lines"
+        },
+        "quick": {
+          "q": "Which operation is NOT allowed as an elementary row operation?",
+          "choices": [
+            "Swap two rows",
+            "Multiply a row by 0",
+            "Add −2 times one row to another row"
+          ],
+          "answer": "Multiply a row by 0",
+          "why": "Multiplying by 0 turns the equation into $0=0$, erasing its information, and it can't be undone. That can make the set of solutions grow."
+        }
+      },
+      {
+        "heading": "Make the pivot 1 and make the rest of its column 0",
+        "paragraphs": [
+          "Choose a row with a nonzero number in column 1, make that number (the leading entry, also called the pivot) 1, and make the other entries in that column 0. In $\\left[\\begin{array}{cc|c}1&2&1\\\\3&1&8\\end{array}\\right]$, subtract 3 times row 1 from row 2 to get $(0,\\,-5\\mid5)$, then multiply it by $-\\frac15$ to get $(0,\\,1\\mid-1)$.",
+          "The pivot in the next column is the 1 in row 2. Subtracting 2 times row 2 from row 1 gives $(1,\\,0\\mid3)$, so we have $\\left[\\begin{array}{cc|c}1&0&3\\\\0&1&-1\\end{array}\\right]$, from which we read $x=3,\\ y=-1$. It's the same thing as the elimination method, just carried out with row operations in a fixed order."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $\\left[\\begin{array}{cc|c}1&-1&2\\\\2&1&7\\end{array}\\right]$, what does row 2 become when you subtract 2 times row 1 from it?",
+          "choices": [
+            "$(0,\\,3\\mid3)$",
+            "$(0,\\,-1\\mid3)$",
+            "$(0,\\,3\\mid11)$",
+            "$(0,\\,1\\mid3)$"
+          ],
+          "answer": "$(0,\\,3\\mid3)$",
+          "why": "$(2-2,\\,1-(-2)\\mid7-4)=(0,\\,3\\mid3)$. Subtract in the right-hand column too (after this, $y=1$ and $x=3$)."
+        }
+      },
+      {
+        "heading": "Once it's in reduced row echelon form, just read off the solution",
+        "paragraphs": [
+          "The form in which the first nonzero number in each row is 1, these 1s lie farther to the right in lower rows, and all other entries in each column containing such a 1 are 0, is called reduced row echelon form. Row reduction is the procedure for putting the augmented matrix into this form.",
+          "With 3 unknowns and exactly one solution, the coefficient part becomes the identity matrix, and the right-hand column lists the values of $x,\\,y,\\,z$ from top to bottom. If you stop at the form with 0s only below the pivots (row echelon form), you still have substitution left to do."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the reduced row echelon form is $\\left[\\begin{array}{ccc|c}1&0&0&-1\\\\0&1&0&4\\\\0&0&1&2\\end{array}\\right]$, what is $y$?",
+          "choices": null,
+          "answer": "4",
+          "why": "Row 2 represents $0x+1y+0z=4$, so $y=4$ ($x=-1$, $z=2$)."
+        }
+      },
+      {
+        "heading": "A row of all 0s means there were actually fewer equations",
+        "paragraphs": [
+          "Row-reducing $x-y=2,\\ -2x+2y=-4$ by adding 2 times row 1 to row 2 gives $\\left[\\begin{array}{cc|c}1&-1&2\\\\0&0&0\\end{array}\\right]$. The second equation was $-2$ times the first, so they were really the same equation.",
+          "In this case $y$ can be chosen freely: setting $y=t$ gives $x=2+t$, so there are infinitely many solutions. On the other hand, a row like the one in $\\left[\\begin{array}{cc|c}1&1&1\\\\0&0&1\\end{array}\\right]$, with only 0 coefficients but a nonzero right-hand side, means $0=1$, and there is no solution."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the reduced row echelon form is $\\left[\\begin{array}{cc|c}1&3&2\\\\0&0&0\\end{array}\\right]$, what are the solutions?",
+          "choices": [
+            "Exactly one",
+            "None",
+            "Infinitely many"
+          ],
+          "answer": "Infinitely many",
+          "why": "Only $x+3y=2$ remains, and setting $y=t$ gives $x=2-3t$. $t$ can be anything, so there are infinitely many solutions."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The augmented matrix",
+        "fold": null,
+        "paragraphs": [
+          "\"A table of just the coefficients and right-hand sides\" from earlier is precisely the following. A system of linear equations with $m$ equations and $n$ unknowns is written $A\\mathbf x=\\mathbf b$, using the coefficient matrix $A$ ($m\\times n$), the column vector of unknowns $\\mathbf x$, and the column vector of right-hand sides $\\mathbf b$; the $m\\times(n+1)$ matrix formed by placing $\\mathbf b$ to the right of $A$ is called the augmented matrix."
+        ],
+        "formulas": [
+          "A\\mathbf x=\\mathbf b\\quad\\longleftrightarrow\\quad[\\,A\\mid\\mathbf b\\,]=\\left[\\begin{array}{ccc|c}a_{11}&\\cdots&a_{1n}&b_1\\\\ \\vdots&&\\vdots&\\vdots\\\\ a_{m1}&\\cdots&a_{mn}&b_m\\end{array}\\right]"
+        ],
+        "after": [
+          "The vertical line is just a divider for readability and is sometimes left out. In the practice problems, it appears as a matrix marked $\\operatorname{rref}$ (the notation for reduced row echelon form)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Elementary row operations",
+        "fold": null,
+        "paragraphs": [
+          "\"Three operations that don't change the solution\" from earlier are precisely the following three. $R_i$ denotes row $i$."
+        ],
+        "formulas": [
+          "R_i\\leftrightarrow R_j,\\qquad R_i\\leftarrow cR_i\\ \\ (c\\neq0),\\qquad R_i\\leftarrow R_i+cR_j\\ \\ (j\\neq i)"
+        ],
+        "after": [
+          "Derivation: any $\\mathbf x$ that satisfies the original equations also satisfies the transformed ones (we only swapped equations, multiplied both sides by the same number, and added equations). Conversely, each operation can be undone by $R_i\\leftrightarrow R_j$, $R_i\\leftarrow\\frac1cR_i$, or $R_i\\leftarrow R_i-cR_j$, so solutions of the transformed equations also satisfy the originals. So the set of solutions doesn't change.",
+          "Common mistake: the right-hand column is part of the equations too. If you transform only the coefficient columns and leave the right-hand sides alone, you get a different system. Apply the same operation to the whole row."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Row echelon form and reduced row echelon form",
+        "fold": null,
+        "paragraphs": [
+          "\"Reduced row echelon form\" from earlier is precisely a matrix satisfying the following conditions. The first nonzero entry in each row is called that row's leading entry (pivot)."
+        ],
+        "formulas": [
+          "\\left[\\begin{array}{cccc|c}1&0&\\ast&0&\\ast\\\\0&1&\\ast&0&\\ast\\\\0&0&0&1&\\ast\\\\0&0&0&0&0\\end{array}\\right]"
+        ],
+        "after": [
+          "There are four conditions: rows of all 0s are gathered at the bottom; leading entries of lower rows are farther to the right (up to here is row echelon form); all leading entries are 1; and all other entries in a column containing a leading entry are 0. $\\ast$ marks a position that can be any number. The right-hand column is also part of the matrix, so in a row with only 0 coefficients but a nonzero right-hand side, that right-hand entry becomes the leading entry, and in reduced row echelon form the row takes the form $(0\\ \\cdots\\ 0\\mid1)$.",
+          "It is known that no matter in what order you do the elementary row operations, the final reduced row echelon form is uniquely determined. That's why the answer to \"put this in reduced row echelon form,\" as in the practice problems, is unique.",
+          "Common mistake: row echelon form, with 0s only below the leading entries, is not yet reduced row echelon form. Make the entries above the leading entries 0 as well, and make the leading entries 1, before reading off the solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps of row reduction and reading off the solution",
+        "fold": null,
+        "paragraphs": [
+          "Repeat \"make the pivot 1 and make the rest of its column 0\" from earlier, column by column from the left. Among the rows not yet used, choose one with a nonzero entry in that column (swapping it up if needed), divide that row to make its leading entry 1, and make all the other rows' entries in that column 0 by subtracting constant multiples of that row. If a column has no nonzero entry, skip it and move on to the next column."
+        ],
+        "formulas": [
+          "\\text{unknown of a column with no pivot}=\\text{free variable (set to an arbitrary value }t\\text{)}"
+        ],
+        "after": [
+          "To read off the solution from reduced row echelon form, express the unknowns of the pivot columns in terms of the free variables. If there is a row $(0\\ \\cdots\\ 0\\mid d)$ ($d\\neq0$), it means $0=d$ and there is no solution; if not, there is a solution, and if there are no free variables, the solution is unique. How to determine the number of solutions using rank is covered in the topic \"Number of solutions.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Application to inverse matrices",
+        "fold": "advanced",
+        "paragraphs": [
+          "Apply row reduction to $[A\\mid I]$, formed by placing the identity matrix $I$ to the right of a square matrix $A$. If the left side becomes $I$, the right side is the inverse $A^{-1}$. If the left side can't be made into $I$, $A$ has no inverse. This is covered in detail in the topic \"Inverse matrices.\""
+        ],
+        "formulas": [
+          "[\\,A\\mid I\\,]\\ \\longrightarrow\\ [\\,I\\mid A^{-1}\\,]"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve by row reduction: $3x-2y=1,\\ x+y=7$.",
+        "steps": [
+          "Swap rows 1 and 2 of $\\left[\\begin{array}{cc|c}3&-2&1\\\\1&1&7\\end{array}\\right]$ so that the pivot is 1: $\\left[\\begin{array}{cc|c}1&1&7\\\\3&-2&1\\end{array}\\right]$.",
+          "Subtract 3 times row 1 from row 2: $(0,\\,-5\\mid-20)$. Multiply by $-\\frac15$ to get $(0,\\,1\\mid4)$.",
+          "Subtract row 2 from row 1: $(1,\\,0\\mid3)$.",
+          "We have $\\left[\\begin{array}{cc|c}1&0&3\\\\0&1&4\\end{array}\\right]$, so $x=3,\\ y=4$. Check: $9-8=1$, $3+4=7$."
+        ],
+        "answer": "$x=3,\\ y=4$"
+      },
+      {
+        "prompt": "Solve by row reduction: $x+y+z=2,\\ 2x-y+z=6,\\ x+2y-z=-1$.",
+        "steps": [
+          "In $\\left[\\begin{array}{ccc|c}1&1&1&2\\\\2&-1&1&6\\\\1&2&-1&-1\\end{array}\\right]$, subtract 2 times row 1 from row 2 and row 1 from row 3: row 2 is $(0,\\,-3,\\,-1\\mid2)$, row 3 is $(0,\\,1,\\,-2\\mid-3)$.",
+          "Swap rows 2 and 3 so the pivot is 1, and add 3 times row 2 to the new row 3: row 3 is $(0,\\,0,\\,-7\\mid-7)$; multiplying by $-\\frac17$ gives $(0,\\,0,\\,1\\mid1)$.",
+          "Add 2 times row 3 to row 2: $(0,\\,1,\\,0\\mid-1)$. Subtract rows 2 and 3 from row 1: $(1,\\,0,\\,0\\mid2)$.",
+          "From the reduced row echelon form $\\left[\\begin{array}{ccc|c}1&0&0&2\\\\0&1&0&-1\\\\0&0&1&1\\end{array}\\right]$, $x=2,\\ y=-1,\\ z=1$."
+        ],
+        "answer": "$x=2,\\ y=-1,\\ z=1$"
+      },
+      {
+        "prompt": "Solve by row reduction: $x+2y+z=4,\\ 3x+7y+z=13$ (unknowns $x,\\,y,\\,z$).",
+        "steps": [
+          "In $\\left[\\begin{array}{ccc|c}1&2&1&4\\\\3&7&1&13\\end{array}\\right]$, subtract 3 times row 1 from row 2: $(0,\\,1,\\,-2\\mid1)$.",
+          "Subtract 2 times row 2 from row 1: $(1,\\,0,\\,5\\mid2)$. The reduced row echelon form is $\\left[\\begin{array}{ccc|c}1&0&5&2\\\\0&1&-2&1\\end{array}\\right]$.",
+          "$z$, for column 3, which has no pivot, is a free variable. Setting $z=t$ gives $x+5t=2$ and $y-2t=1$.",
+          "So $x=2-5t,\\ y=1+2t,\\ z=t$ ($t$ is any real number), and there are infinitely many solutions. With $t=0$ we get $(2,\\,1,\\,0)$, which satisfies $2+2=4$ and $6+7=13$."
+        ],
+        "answer": "$x=2-5t,\\ y=1+2t,\\ z=t$ ($t$ is any real number)"
+      }
+    ],
+    "summary": [
+      "Row reduction means writing a system of linear equations as the augmented matrix $[A\\mid\\mathbf b]$ and putting it into reduced row echelon form using the three elementary row operations (which don't change the solution): swapping rows, multiplying by a nonzero number, and adding a constant multiple of another row.",
+      "Column by column from the left, make the pivot 1 and the rest of its column 0. Transform the right-hand column the same way, and make the entries both above and below each pivot 0 before reading off the solution.",
+      "If a row with only 0 coefficients but a nonzero right-hand side appears, there is no solution; if there is a column without a pivot, that unknown can be chosen freely and there are infinitely many solutions; if neither happens, there is exactly one solution."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-system/solutions": {
+    "hook": {
+      "title": "Why isn't the answer pinned down even though there are three equations?",
+      "lead": [
+        "It's tempting to think that with 3 unknowns, 3 equations are enough to solve. But if the third equation is \"just the first plus the second,\" it adds no new information, and the answer isn't pinned down. Conversely, if equations that contradict each other are mixed in, there is no answer at all.",
+        "Whether a system of linear equations has \"exactly one,\" \"infinitely many,\" or \"no\" solutions is determined not by the number of equations but by the number of equations that really count, that is, by the rank of the matrix. On this page, we read the rank from the result of row reduction and determine the number of solutions and how many unknowns can be chosen freely."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The three cases, seen with two lines",
+        "paragraphs": [
+          "With 2 unknowns $x,\\,y$ and 2 equations, each equation is a line in the plane, and the solutions are the points the two lines share. If they intersect, there is exactly one solution; if they are parallel, they share no point and there is no solution; if they coincide, every point on the line is a solution, so there are infinitely many.",
+          "The first figure shows $x+y=3$ and $x-2y=0$, whose intersection point $(2,\\,1)$ is the one and only solution. The second figure shows $x+2y=2$ and $x+2y=6$: the left sides are the same but the right sides differ, so they never hold at the same time anywhere, and there is no solution."
+        ],
+        "figures": [
+          {
+            "caption": "The lines x + y = 3 and x − 2y = 0 intersect at the point (2, 1). This is the only solution.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  5
+                ],
+                "y": [
+                  -2,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "3 - x",
+                  "label": "① x + y = 3",
+                  "labelAt": 3.8
+                },
+                {
+                  "y": "x/2",
+                  "label": "② x − 2y = 0",
+                  "labelAt": 4.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "(2, 1)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "caption": "The lines x + 2y = 2 and x + 2y = 6 are parallel and share no point. This system has no solution (if the right sides were also the same, the two lines would coincide and there would be infinitely many solutions).",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  7
+                ],
+                "y": [
+                  -1,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "(2 - x)/2",
+                  "label": "① x + 2y = 2",
+                  "labelAt": 0
+                },
+                {
+                  "y": "(6 - x)/2",
+                  "label": "② x + 2y = 6",
+                  "labelAt": 4
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the solutions of $2x+y=3,\\ 4x+2y=5$?",
+          "choices": [
+            "Exactly one",
+            "None",
+            "Infinitely many"
+          ],
+          "answer": "None",
+          "why": "Doubling the first equation gives $4x+2y=6$, which differs from the second, $4x+2y=5$, only in the right side. The two lines are parallel, and there is no solution."
+        }
+      },
+      {
+        "heading": "Rank is \"the number of equations that really count\"",
+        "paragraphs": [
+          "When a matrix is put into row echelon form by elementary row operations, the number of rows that are not all 0 is called the rank of the matrix, written $\\operatorname{rank}A$. It equals the number of pivots (the first nonzero number in each row).",
+          "A row that can be built from a combination of other rows turns into a row of all 0s when you row-reduce, and disappears. So the rank tells you how many rows carry new information. No matter in what order you do the operations, the rank comes out the same."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the rank of $\\begin{pmatrix}2&1&0\\\\4&2&0\\\\1&0&3\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "2",
+          "why": "Row 2 is 2 times row 1, so row reduction turns it into a row of all 0s. Of the two remaining rows, neither is a constant multiple of the other, so the rank is 2."
+        }
+      },
+      {
+        "heading": "Whether solutions exist: compare two ranks",
+        "paragraphs": [
+          "Compare the ranks of the coefficient matrix $A$ and the augmented matrix $[A\\mid\\mathbf b]$. If putting $[A\\mid\\mathbf b]$ in row echelon form produces a row $(0\\ \\cdots\\ 0\\mid d)$ ($d\\neq0$), the contradiction $0=d$ means there is no solution. In that case there is a pivot only in the right-hand column, so $\\operatorname{rank}[A\\mid\\mathbf b]$ is one more than $\\operatorname{rank}A$.",
+          "Move the coefficient $k$ and the right-hand side $c$ in this figure, and watch how the two ranks and the number of solutions change. Solutions exist only when the two ranks are equal."
+        ],
+        "demo": {
+          "id": "linear-system/solutions:two-lines"
+        },
+        "quick": {
+          "q": "When $[A\\mid\\mathbf b]$ was put in row echelon form, the last row became $(0,\\,0,\\,0\\mid5)$. What are the solutions?",
+          "choices": [
+            "None",
+            "Exactly one",
+            "Infinitely many"
+          ],
+          "answer": "None",
+          "why": "This row represents $0x+0y+0z=5$, that is, $0=5$, which never holds for any $x,\\,y,\\,z$. Here $\\operatorname{rank}A<\\operatorname{rank}[A\\mid\\mathbf b]$."
+        }
+      },
+      {
+        "heading": "The number of unknowns you can choose freely is \"number of unknowns − rank\"",
+        "paragraphs": [
+          "When solutions exist, the unknowns of the pivot columns in reduced row echelon form can be expressed in terms of the remaining unknowns. The unknowns of the columns without pivots can take any values (free variables), and their number is \"the number of unknowns $n$ − the rank $r$.\"",
+          "If $n-r=0$, there are no free variables and there is exactly one solution. If $n-r\\ge1$, every choice of values for the free variables gives a solution, so there are infinitely many. Even with 3 equations, if the rank is 2, one of the 3 unknowns can be chosen freely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a system of linear equations with 5 unknowns, $\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]=3$. How many unknowns can be chosen freely?",
+          "choices": null,
+          "answer": "2",
+          "why": "$n-r=5-3=2$. There are infinitely many solutions, expressed with 2 arbitrary numbers."
+        }
+      },
+      {
+        "heading": "If the right-hand sides are all 0, solutions always exist",
+        "paragraphs": [
+          "An equation of the form $A\\mathbf x=\\mathbf 0$ is called a homogeneous system of linear equations. $\\mathbf x=\\mathbf 0$ (all unknowns 0) is always a solution, so \"no solution\" never happens.",
+          "Whether there are solutions other than 0 is determined by the rank. If $\\operatorname{rank}A=n$, the only solution is $\\mathbf x=\\mathbf 0$; if $\\operatorname{rank}A<n$, there are infinitely many nonzero solutions, and the degrees of freedom of the solutions (the number of free variables) are $n-\\operatorname{rank}A$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a 3×3 matrix $A$ with $\\det A=0$, what are the solutions of $A\\mathbf x=\\mathbf 0$?",
+          "choices": [
+            "Only $\\mathbf x=\\mathbf 0$",
+            "Infinitely many, including nonzero solutions",
+            "No solution"
+          ],
+          "answer": "Infinitely many, including nonzero solutions",
+          "why": "If $\\det A=0$, then $\\operatorname{rank}A<3$, and there is at least one free variable. It's homogeneous, so it can't have no solution."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Rank of a matrix",
+        "fold": null,
+        "paragraphs": [
+          "\"The number of equations that really count\" from earlier is precisely the following number. The number of rows that are not all 0 (the number of pivots) when a matrix $A$ is put in row echelon form by elementary row operations is called the rank of $A$, written $\\operatorname{rank}A$."
+        ],
+        "formulas": [
+          "\\operatorname{rank}A\\le\\min(m,\\ n)\\qquad(A\\text{ is an }m\\times n\\text{ matrix})"
+        ],
+        "after": [
+          "The rank is the same regardless of the order or method of the elementary row operations (because the reduced row echelon form is unique). There is at most one pivot in each row and at most one in each column, so the rank exceeds neither the number of rows nor the number of columns.",
+          "The rank can also be described as \"the maximum number of linearly independent rows (or columns).\" This viewpoint is covered in the topics \"Linear independence\" and \"Rank.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deciding existence and number of solutions",
+        "fold": null,
+        "paragraphs": [
+          "Combining \"compare two ranks\" and \"number of unknowns − rank\" from earlier gives the following test. Let $A$ be an $m\\times n$ matrix ($n$ unknowns)."
+        ],
+        "formulas": [
+          "\\operatorname{rank}A<\\operatorname{rank}[A\\mid\\mathbf b]\\ \\Longrightarrow\\ \\text{no solution}",
+          "\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]=n\\ \\Longrightarrow\\ \\text{exactly one solution}",
+          "\\operatorname{rank}A=\\operatorname{rank}[A\\mid\\mathbf b]<n\\ \\Longrightarrow\\ \\text{infinitely many (}n-\\operatorname{rank}A\\text{ free variables)}"
+        ],
+        "after": [
+          "$[A\\mid\\mathbf b]$ is just $A$ with one column added, so $\\operatorname{rank}[A\\mid\\mathbf b]$ is either equal to $\\operatorname{rank}A$ or one more. These three cases cover every possibility.",
+          "If $A$ is a square matrix ($m=n$), then $\\det A\\neq0$ is the same as $\\operatorname{rank}A=n$, and in that case there is exactly one solution. If $\\det A=0$, there is either no solution or infinitely many.",
+          "Common mistake: what you compare with is the number of unknowns $n$ (the number of columns of the coefficient matrix), not the number of equations (the number of rows). Also, the right-hand column of $[A\\mid\\mathbf b]$ does not count as an unknown."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing the general solution",
+        "fold": null,
+        "paragraphs": [
+          "Writing all the solutions in a single expression using the \"free variables\" from earlier is called the general solution. Set the unknowns of the columns without pivots in reduced row echelon form to $t,\\,s,\\,\\dots$, and express the unknowns of the pivot columns in terms of them."
+        ],
+        "formulas": [
+          "\\left[\\begin{array}{ccc|c}1&0&-2&4\\\\0&1&3&-1\\end{array}\\right]\\ \\Longrightarrow\\ x=4+2t,\\ \\ y=-1-3t,\\ \\ z=t\\quad(t\\text{ is any real number})"
+        ],
+        "after": [
+          "In this example $n=3$ and the rank is 2, so there are $3-2=1$ free variables. Each number you put in for $t$ gives one solution; for example, $t=0$ gives $(4,\\,-1,\\,0)$.",
+          "Common mistake: don't confuse the rank itself with the degrees of freedom. With 3 unknowns and rank 2, the degrees of freedom are $3-2=1$, not 2."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Homogeneous systems and the dimension of the solution space",
+        "fold": null,
+        "paragraphs": [
+          "The case \"the right-hand sides are all 0\" from earlier is organized precisely as follows. The set of all solutions of $A\\mathbf x=\\mathbf 0$ is called the kernel (or null space, the solution space) of $A$, written $\\ker A$."
+        ],
+        "formulas": [
+          "\\dim\\ker A=n-\\operatorname{rank}A",
+          "A\\mathbf x=\\mathbf 0\\ \\text{has only the solution}\\ \\mathbf x=\\mathbf 0\\iff\\operatorname{rank}A=n"
+        ],
+        "after": [
+          "$\\dim\\ker A$ (the dimension of the kernel) is the degrees of freedom of the solutions, that is, the number of free variables. $n$ is the number of columns of $A$. For example, for a $3\\times4$ matrix of rank 3, $\\dim\\ker A=4-3=1$.",
+          "Common mistake: when the rank equals the number of columns, the degrees of freedom are 0 and the only solution is $\\mathbf x=\\mathbf 0$. \"It's homogeneous, so there are infinitely many\" isn't always true."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How solutions of a general system relate to those of the homogeneous system",
+        "fold": "advanced",
+        "paragraphs": [
+          "Once you find one solution $\\mathbf x_0$ of $A\\mathbf x=\\mathbf b$, every solution is $\\mathbf x_0$ plus a solution of the homogeneous system $A\\mathbf x=\\mathbf 0$. That's because the difference of two solutions, $\\mathbf x-\\mathbf x_0$, satisfies $A(\\mathbf x-\\mathbf x_0)=\\mathbf b-\\mathbf b=\\mathbf 0$."
+        ],
+        "formulas": [
+          "\\{\\text{solutions of }A\\mathbf x=\\mathbf b\\}=\\mathbf x_0+\\ker A"
+        ],
+        "after": [
+          "The general solution from earlier, $(4+2t,\\,-1-3t,\\,t)$, has the form $\\mathbf x_0=(4,\\,-1,\\,0)$ plus a solution of the homogeneous system, $t(2,\\,-3,\\,1)$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For the system $x+y+z=1,\\ x+2y+3z=2,\\ 2x+3y+4z=c$, give the number of solutions, by cases on the value of the constant $c$.",
+        "steps": [
+          "In $[A\\mid\\mathbf b]$, subtract row 1 from row 2 and 2 times row 1 from row 3: row 2 is $(0,\\,1,\\,2\\mid1)$, row 3 is $(0,\\,1,\\,2\\mid c-2)$.",
+          "Subtract row 2 from row 3: row 3 is $(0,\\,0,\\,0\\mid c-3)$. $\\operatorname{rank}A=2$.",
+          "If $c\\neq3$, a row meaning $0=c-3\\neq0$ remains, $\\operatorname{rank}[A\\mid\\mathbf b]=3$, and there is no solution.",
+          "If $c=3$, $\\operatorname{rank}[A\\mid\\mathbf b]=2<3$ (the number of unknowns), so there are $3-2=1$ free variables and infinitely many solutions."
+        ],
+        "answer": "Infinitely many (1 degree of freedom) when $c=3$; no solution when $c\\neq3$"
+      },
+      {
+        "prompt": "Find the degrees of freedom of the solutions ($\\dim\\ker A$) of the homogeneous system $A\\mathbf x=\\mathbf 0$ with coefficient matrix $A=\\begin{pmatrix}1&2&-1&1\\\\2&4&0&6\\\\1&2&1&5\\end{pmatrix}$.",
+        "steps": [
+          "Subtract 2 times row 1 from row 2 and row 1 from row 3: row 2 is $(0,\\,0,\\,2,\\,4)$, row 3 is $(0,\\,0,\\,2,\\,4)$.",
+          "Subtracting row 2 from row 3 gives a row of all 0s, so the row echelon form has 2 nonzero rows. $\\operatorname{rank}A=2$.",
+          "There are 4 unknowns (the number of columns), so $\\dim\\ker A=4-2=2$."
+        ],
+        "answer": "$\\dim\\ker A=2$"
+      },
+      {
+        "prompt": "Find the general solution of the homogeneous system $x+2y-z=0,\\ 2x+3y+z=0$.",
+        "steps": [
+          "Subtract 2 times row 1 from row 2: $(0,\\,-1,\\,3)$. Multiply by $-1$ to get $(0,\\,1,\\,-3)$.",
+          "Subtract 2 times row 2 from row 1: $(1,\\,0,\\,5)$. The reduced row echelon form is $\\begin{pmatrix}1&0&5\\\\0&1&-3\\end{pmatrix}$, with rank 2 and $3-2=1$ degree of freedom.",
+          "Setting $z=t$ gives $x=-5t$ and $y=3t$.",
+          "Check ($t=1$): $-5+6-1=0$, $-10+9+1=0$."
+        ],
+        "answer": "$x=-5t,\\ y=3t,\\ z=t$ ($t$ is any real number)"
+      }
+    ],
+    "summary": [
+      "The rank of a matrix, $\\operatorname{rank}A$, is the number of nonzero rows (pivots) in its row echelon form, and it tells you the number of equations that really count.",
+      "If $\\operatorname{rank}A<\\operatorname{rank}[A\\mid\\mathbf b]$, there is no solution; if both equal the number of unknowns $n$, there is exactly one; if they are equal but less than $n$, there are infinitely many, with $n-\\operatorname{rank}A$ free variables.",
+      "A homogeneous system $A\\mathbf x=\\mathbf 0$ always has the solution $\\mathbf x=\\mathbf 0$, and the degrees of freedom of its solutions are $\\dim\\ker A=n-\\operatorname{rank}A$ ($n$ is the number of columns)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

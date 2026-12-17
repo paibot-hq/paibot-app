@@ -3,6 +3,7 @@ import { Link } from '../i18n/navigation';
 import { GRADIENT_DESCENT_PATH } from '../lib/app-catalog';
 import { pickText, type LocalizedText } from '../lib/learn-roadmaps';
 import LearnRoadmaps from './learn-roadmaps';
+import WorkshopEntry from '../tools/workshop/entry';
 import styles from './learn-hub.module.css';
 
 type QuickLink = { href: string; label: LocalizedText };
@@ -98,7 +99,7 @@ const LAB_LINKS: readonly {
 ];
 
 const UI_COPY = {
-  coursesHeading: { ja: '学習分野', en: 'Subjects', zh: '学习领域' },
+  coursesHeading: { ja: '教科書', en: 'Textbooks', zh: '教材' },
   quickStart: { ja: 'よく開かれる単元', en: 'Quick entry', zh: '常用入口' },
   labHeading: { ja: '動かして体感する（Lab 連携）', en: 'Try It Interactively (Lab)', zh: '动手实验（Lab 联动）' },
   labMore: { ja: 'Lab の実験をすべて見る →', en: 'Explore all Lab experiments →', zh: '查看全部 Lab 实验 →' },
@@ -116,6 +117,8 @@ export default function LearnHub() {
         <h1>{title}</h1>
         <p>{description}</p>
       </header>
+
+      <WorkshopEntry />
 
       <section className={styles.section} aria-labelledby="learn-courses-heading">
         <h2 id="learn-courses-heading" className={styles.sectionHeading}>

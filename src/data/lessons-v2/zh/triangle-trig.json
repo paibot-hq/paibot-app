@@ -1,0 +1,1315 @@
+{
+  "triangle-trig/ratios": {
+    "hook": {
+      "title": "不爬上去，怎样测出大楼的高度？",
+      "lead": [
+        "在离大楼水平距离 40 m 的地方，从 1.5 m 的眼睛高度仰望大楼楼顶，仰望的角是 $35^\\circ$。不必爬上楼顶，由这两个数就能求出大楼高约 29.5 m。",
+        "关键在于这样一个事实：在直角三角形中，角的大小一确定，边的比就确定了。给这些比起的名字，就是三角函数（正弦、余弦、正切）。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "角相同的直角三角形，边的比也相同",
+        "paragraphs": [
+          "在 $\\angle C=90^\\circ$ 的直角三角形中，确定了 $\\angle A$ 的大小，三角形的形状就唯一确定了。即使大小不同，$\\angle A$ 相等的直角三角形有两组角分别相等，所以相似。",
+          "相似图形中对应边的比相等。无论是 $AC=5$、$BC=2$ 的直角三角形，还是 $\\angle A$ 相同、$AC=10$、$BC=4$ 的直角三角形，都有 $\\frac{BC}{AC}=0.4$。边的比是只由 $\\angle A$ 的大小决定的数。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\angle C=90^\\circ$ 的直角三角形中，斜边 $AB=5$，$BC=2$。在 $\\angle A$ 大小相同、斜边为 15 的直角三角形中，$\\angle A$ 的对边长是多少？",
+          "choices": null,
+          "answer": "6",
+          "why": "两个直角三角形相似，相似比为 $5:15=1:3$。对边也变为 3 倍，所以是 $2\\times3=6$。"
+        }
+      },
+      {
+        "heading": "正弦、余弦、正切",
+        "paragraphs": [
+          "在 $\\angle C=90^\\circ$ 的直角三角形 $ABC$ 中，$\\angle A$ 所对的边 $BC$ 叫做对边，夹 $\\angle A$ 的非斜边的边 $AC$ 叫做邻边，$AB$ 叫做斜边。规定 $\\sin A=\\frac{BC}{AB}$（对边÷斜边），$\\cos A=\\frac{AC}{AB}$（邻边÷斜边），$\\tan A=\\frac{BC}{AC}$（对边÷邻边），分别叫做正弦、余弦、正切。",
+          "例如 $BC=20$、$AC=21$、$AB=29$ 时，$\\sin A=\\frac{20}{29}$，$\\cos A=\\frac{21}{29}$，$\\tan A=\\frac{20}{21}$。每个比都由从 $\\angle A$ 看是哪条边来决定，所以先确认角的位置。"
+        ],
+        "figures": [
+          {
+            "caption": "$\\angle C=90^\\circ$ 的直角三角形 $ABC$。三条直线是边 $AC$、$BC$、$AB$ 的延长，从 $\\angle A$ 看，$BC$ 是对边，$AC$ 是邻边，$AB$ 是斜边。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  6
+                ],
+                "y": [
+                  -1,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "x": "5"
+                },
+                {
+                  "y": "2*x/5"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 2,
+                  "label": "B",
+                  "on": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\angle C=90^\\circ$ 的直角三角形 $ABC$ 中，$BC=9$，$AC=40$，$AB=41$。$\\cos A$ 是哪一个？",
+          "choices": [
+            "$\\frac{9}{41}$",
+            "$\\frac{40}{41}$",
+            "$\\frac{41}{40}$"
+          ],
+          "answer": "$\\frac{40}{41}$",
+          "why": "$\\cos A$ 是邻边÷斜边，$\\angle A$ 的邻边是 $AC=40$，斜边是 $AB=41$。"
+        }
+      },
+      {
+        "heading": "30°、45°、60° 的三角函数值",
+        "paragraphs": [
+          "等腰直角三角形三边之比是 $1:1:\\sqrt{2}$，把等边三角形分成两半所得的直角三角形三边之比是 $1:\\sqrt{3}:2$。由此可以求出 $45^\\circ$、$30^\\circ$、$60^\\circ$ 的三角函数的准确值。",
+          "$30^\\circ$ 的角，对边为 1、邻边为 $\\sqrt{3}$、斜边为 2，所以 $\\sin30^\\circ=\\frac{1}{2}$，$\\cos30^\\circ=\\frac{\\sqrt{3}}{2}$，$\\tan30^\\circ=\\frac{1}{\\sqrt{3}}$。$45^\\circ$ 时 $\\sin45^\\circ=\\cos45^\\circ=\\frac{1}{\\sqrt{2}}$，$\\tan45^\\circ=1$。其他的角，用三角函数表或计算器给出的近似值。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\tan60^\\circ$ 的值是哪一个？",
+          "choices": [
+            "$\\frac{\\sqrt{3}}{2}$",
+            "$\\frac{1}{\\sqrt{3}}$",
+            "$\\sqrt{3}$"
+          ],
+          "answer": "$\\sqrt{3}$",
+          "why": "$60^\\circ$ 的角，对边为 $\\sqrt{3}$、邻边为 1，所以 $\\tan60^\\circ=\\frac{\\sqrt{3}}{1}=\\sqrt{3}$。"
+        }
+      },
+      {
+        "heading": "用三角函数求长度",
+        "paragraphs": [
+          "把定义式变形，得 $BC=AB\\sin A$，$AC=AB\\cos A$，$BC=AC\\tan A$。知道一条边的长和一个锐角，就能求出其余的边。",
+          "开头的大楼，仰望的角是 $35^\\circ$，到大楼的水平距离是 40 m。$\\tan35^\\circ\\approx0.7002$，所以眼睛高度以上的部分是 $40\\times0.7002\\approx28.0$ m。加上眼睛高度 1.5 m，大楼高约 29.5 m。",
+          "俯视的情形也一样。从高 20 m 的悬崖顶上俯视海上的船，俯视的角是 $30^\\circ$，那么从崖底到船的水平距离是 $\\frac{20}{\\tan30^\\circ}=20\\sqrt{3}\\approx34.6$ m。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $\\angle C=90^\\circ$ 的直角三角形中，斜边 $AB=8$，$\\angle A=30^\\circ$。$BC$ 的长是多少？",
+          "choices": null,
+          "answer": "4",
+          "why": "$BC=AB\\sin A=8\\times\\sin30^\\circ=8\\times\\frac{1}{2}=4$。"
+        }
+      },
+      {
+        "heading": "三个三角函数之间的关系",
+        "paragraphs": [
+          "设 $\\angle C=90^\\circ$，$BC=a$，$CA=b$，$AB=c$，把勾股定理 $a^2+b^2=c^2$ 的两边同除以 $c^2$，得 $\\sin^2A+\\cos^2A=1$。又因为 $\\frac{\\sin A}{\\cos A}=\\frac{a}{c}\\div\\frac{b}{c}=\\frac{a}{b}$，所以 $\\tan A=\\frac{\\sin A}{\\cos A}$。",
+          "利用这些关系，可以由一个三角函数值求出其余两个。锐角 A 的 $\\sin A=\\frac{3}{7}$ 时，$\\cos^2A=1-\\frac{9}{49}=\\frac{40}{49}$，因为 $\\cos A>0$，所以 $\\cos A=\\frac{2\\sqrt{10}}{7}$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\theta$ 是锐角，$\\sin\\theta=\\frac{2}{3}$。$\\cos\\theta$ 是哪一个？",
+          "choices": [
+            "$\\frac{1}{3}$",
+            "$\\frac{\\sqrt{5}}{3}$",
+            "$\\frac{\\sqrt{13}}{3}$"
+          ],
+          "answer": "$\\frac{\\sqrt{5}}{3}$",
+          "why": "$\\cos^2\\theta=1-\\frac{4}{9}=\\frac{5}{9}$，锐角时 $\\cos\\theta>0$，所以 $\\cos\\theta=\\frac{\\sqrt{5}}{3}$。"
+        }
+      },
+      {
+        "heading": "推广到 0° 到 180°",
+        "paragraphs": [
+          "在以原点 O 为圆心、半径为 r 的半圆上取点 $P(x,\\ y)$，设 x 轴正方向与半径 OP 所成的角为 θ。规定 $\\sin\\theta=\\frac{y}{r}$，$\\cos\\theta=\\frac{x}{r}$，$\\tan\\theta=\\frac{y}{x}$，那么 θ 为锐角时与直角三角形中的定义一致，而且对大于 $90^\\circ$ 的角也能使用。",
+          "例如 $120^\\circ$ 时，半径为 2 的半圆上的点是 $P(-1,\\ \\sqrt{3})$，所以 $\\sin120^\\circ=\\frac{\\sqrt{3}}{2}$，$\\cos120^\\circ=-\\frac{1}{2}$，$\\tan120^\\circ=-\\sqrt{3}$。θ 为钝角时 x 是负数，所以 cos 和 tan 是负的。",
+          "θ 为 $90^\\circ$ 时，P 在 y 轴上，$x=0$，所以 $\\tan90^\\circ$ 无法确定。让 θ 从 $0^\\circ$ 变到 $180^\\circ$，$\\sin\\theta$ 从 0 增大到 1 再回到 0，$\\cos\\theta$ 从 1 一直减小到 $-1$。"
+        ],
+        "figures": [
+          {
+            "caption": "以原点 O 为圆心、半径为 2 的圆，以及 $120^\\circ$ 位置上的点 $P(-1,\\ \\sqrt{3})$。虚线是直线 OP，使用 x 轴上方的半圆。",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -1,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 4"
+                },
+                {
+                  "y": "-sqrt(3)*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 1.7320508075688772,
+                  "label": "P",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "triangle-trig/ratios:semicircle"
+        },
+        "quick": {
+          "q": "$\\cos135^\\circ$ 的值是哪一个？",
+          "choices": [
+            "$-\\frac{1}{\\sqrt{2}}$",
+            "$\\frac{1}{\\sqrt{2}}$",
+            "$-1$"
+          ],
+          "answer": "$-\\frac{1}{\\sqrt{2}}$",
+          "why": "在半径为 $\\sqrt{2}$ 的半圆上，$135^\\circ$ 位置的点是 $(-1,\\ 1)$。$\\cos135^\\circ=\\frac{-1}{\\sqrt{2}}=-\\frac{1}{\\sqrt{2}}$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "直角三角形中三角函数的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“边的比只由角决定”，准确地说如下。在 $\\angle C=90^\\circ$ 的直角三角形 $ABC$ 中，设 $BC=a$，$CA=b$，$AB=c$，锐角 A 的正弦、余弦、正切规定如下。"
+        ],
+        "formulas": [
+          "\\sin A=\\frac{a}{c},\\qquad \\cos A=\\frac{b}{c},\\qquad \\tan A=\\frac{a}{b}"
+        ],
+        "after": [
+          "$\\angle A$ 相等的直角三角形都相似，所以这些值与三角形的大小无关，只由 $\\angle A$ 的大小决定。",
+          "易错点：对边和邻边随着从哪个角看而互换。同一个三角形从 $\\angle B$ 看，对边是 $CA$，邻边是 $BC$，所以 $\\sin B=\\frac{b}{c}$，它等于 $\\cos A$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "30°、45°、60° 的值与三角函数表",
+        "fold": null,
+        "paragraphs": [
+          "前面特殊角的三角函数，准确的值如下。其他的角，从三角函数表（每隔 $1^\\circ$ 的值，保留四位小数整理成的表）中读出近似值。"
+        ],
+        "formulas": [
+          "\\sin30^\\circ=\\frac{1}{2},\\quad \\cos30^\\circ=\\frac{\\sqrt{3}}{2},\\quad \\tan30^\\circ=\\frac{1}{\\sqrt{3}}",
+          "\\sin45^\\circ=\\frac{1}{\\sqrt{2}},\\quad \\cos45^\\circ=\\frac{1}{\\sqrt{2}},\\quad \\tan45^\\circ=1",
+          "\\sin60^\\circ=\\frac{\\sqrt{3}}{2},\\quad \\cos60^\\circ=\\frac{1}{2},\\quad \\tan60^\\circ=\\sqrt{3}"
+        ],
+        "after": [
+          "表中值的例子：$\\sin35^\\circ\\approx0.5736$，$\\cos35^\\circ\\approx0.8192$，$\\tan35^\\circ\\approx0.7002$。",
+          "易错点：$\\sin30^\\circ$ 与 $\\sin60^\\circ$ 容易弄反，可以用“小的角对边短”来确认。$30^\\circ$ 的对边是三条边中最短的，所以 $\\sin30^\\circ$ 是较小的 $\\frac{1}{2}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "求边长的式子，以及仰角、俯角",
+        "fold": null,
+        "paragraphs": [
+          "前面求长度的方法，准确地说是把定义变形得到的下面三个式子。向上看时视线与水平面所成的角叫做仰角，向下看时视线与水平面所成的角叫做俯角。"
+        ],
+        "formulas": [
+          "a=c\\sin A,\\qquad b=c\\cos A,\\qquad a=b\\tan A"
+        ],
+        "after": [
+          "在大楼的例子中，由仰角 $35^\\circ$ 和水平距离 40 m，用 $a=b\\tan A$ 求出了高度。",
+          "俯角的情形也用同样的式子。向下看的视线与水平线所成的角是俯角，所以考虑以高度为对边、水平距离为邻边的直角三角形，高度÷水平距离就是俯角的正切。",
+          "易错点：求斜边时要用除法。若 $a=5$，$\\angle A=30^\\circ$，则 $c=\\frac{a}{\\sin A}=5\\div\\frac{1}{2}=10$，不是 $5\\times\\frac{1}{2}=2.5$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "同角三角函数的基本关系",
+        "fold": null,
+        "paragraphs": [
+          "前面三个三角函数之间的关系，准确地说是下面三个式子。"
+        ],
+        "formulas": [
+          "\\sin^2\\theta+\\cos^2\\theta=1",
+          "\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}",
+          "1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}"
+        ],
+        "after": [
+          "推导：第三个式子，把第一个式子的两边同除以 $\\cos^2\\theta$ 即得。另外，直角三角形中另一个锐角是 $90^\\circ-\\theta$，所以 $\\sin(90^\\circ-\\theta)=\\cos\\theta$，$\\cos(90^\\circ-\\theta)=\\sin\\theta$，$\\tan(90^\\circ-\\theta)=\\frac{1}{\\tan\\theta}$ 也成立。",
+          "易错点：$\\sin^2\\theta$ 表示 $(\\sin\\theta)^2$，不是 $\\sin(\\theta^2)$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "0° 到 180° 的三角函数",
+        "fold": null,
+        "paragraphs": [
+          "前面用半圆的定义，准确地说如下。在以原点为圆心、半径为 r 的半圆上，取与 x 轴正方向所成的角为 θ（$0^\\circ\\le\\theta\\le180^\\circ$）的点 $P(x,\\ y)$。"
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{y}{r},\\qquad \\cos\\theta=\\frac{x}{r},\\qquad \\tan\\theta=\\frac{y}{x}"
+        ],
+        "after": [
+          "$\\theta=90^\\circ$ 时 $x=0$，所以不定义 $\\tan90^\\circ$。端点的角有 $\\sin0^\\circ=0$，$\\cos0^\\circ=1$，$\\sin90^\\circ=1$，$\\cos90^\\circ=0$，$\\sin180^\\circ=0$，$\\cos180^\\circ=-1$。",
+          "取值范围是 $0\\le\\sin\\theta\\le1$，$-1\\le\\cos\\theta\\le1$，θ 为钝角时 $\\cos\\theta<0$，$\\tan\\theta<0$。三个基本关系式在这个范围内照样成立（含 $\\tan\\theta$ 的第二、第三个式子在 $\\theta\\ne90^\\circ$ 时成立）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "180° − θ 的三角函数，以及由三角函数值求角",
+        "fold": null,
+        "paragraphs": [
+          "前面 $120^\\circ$ 的值，准确地说可以由 $60^\\circ$ 的值用下面的式子求出。这是因为与角 θ 位置上的点 $P(x,\\ y)$ 关于 y 轴对称的点 $(-x,\\ y)$，在角 $180^\\circ-\\theta$ 的位置上。"
+        ],
+        "formulas": [
+          "\\sin(180^\\circ-\\theta)=\\sin\\theta,\\quad \\cos(180^\\circ-\\theta)=-\\cos\\theta,\\quad \\tan(180^\\circ-\\theta)=-\\tan\\theta"
+        ],
+        "after": [
+          "例如 $\\cos150^\\circ=-\\cos30^\\circ=-\\frac{\\sqrt{3}}{2}$，$\\tan150^\\circ=-\\tan30^\\circ=-\\frac{1}{\\sqrt{3}}$。",
+          "易错点：在 $0^\\circ\\le\\theta\\le180^\\circ$ 中，使 $\\sin\\theta=\\frac{1}{2}$ 的 θ 有 $30^\\circ$ 和 $150^\\circ$ 两个。由 cos 的值可以唯一确定 θ，但由 sin 的值求 cos 时，如果 θ 可能是钝角，就要考虑 $\\cos\\theta=\\pm\\sqrt{1-\\sin^2\\theta}$ 的两种情况。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角函数值的变化与直线的斜率",
+        "fold": "advanced",
+        "paragraphs": [
+          "θ 从 $0^\\circ$ 增大到 $90^\\circ$ 时，$\\sin\\theta$ 从 0 增大到 1，$\\cos\\theta$ 从 1 减小到 0，$\\tan\\theta$ 从 0 起可以变得任意大。从 $90^\\circ$ 到 $180^\\circ$，$\\sin\\theta$ 从 1 减小到 0，$\\cos\\theta$ 从 0 减小到 $-1$。$\\tan\\theta$ 取负值，刚超过 $90^\\circ$ 时绝对值非常大，然后一直增大，到 $180^\\circ$ 时为 0。",
+          "设经过原点的直线 $y=mx$ 与 x 轴正方向所成的角为 θ（$0^\\circ\\le\\theta<180^\\circ$，$\\theta\\ne90^\\circ$），考虑直线上的点 $(1,\\ m)$，得 $m=\\tan\\theta$。直线的斜率等于它与 x 轴所成角的正切。"
+        ],
+        "formulas": [
+          "m=\\tan\\theta"
+        ],
+        "after": [
+          "例如直线 $y=\\sqrt{3}x$ 与 x 轴正方向成 $60^\\circ$ 角，直线 $y=-x$ 成 $135^\\circ$ 角。斜率为负的直线与 x 轴成钝角。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "在 $\\angle C=90^\\circ$ 的直角三角形 $ABC$ 中，$BC=12$，$AC=35$。求 $\\sin A$、$\\cos A$、$\\tan A$。",
+        "steps": [
+          "由勾股定理，$AB^2=12^2+35^2=144+1225=1369$，所以 $AB=37$。",
+          "从 $\\angle A$ 看，对边是 $BC=12$，邻边是 $AC=35$，斜边是 $AB=37$。",
+          "$\\sin A=\\frac{12}{37}$，$\\cos A=\\frac{35}{37}$，$\\tan A=\\frac{12}{35}$。"
+        ],
+        "answer": "$\\sin A=\\frac{12}{37}$，$\\cos A=\\frac{35}{37}$，$\\tan A=\\frac{12}{35}$"
+      },
+      {
+        "prompt": "$0^\\circ\\le\\theta\\le180^\\circ$，$\\tan\\theta=2$ 时，求 $\\cos\\theta$ 和 $\\sin\\theta$。",
+        "steps": [
+          "因为 $\\tan\\theta>0$，θ 是锐角，$\\cos\\theta>0$。",
+          "代入 $1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}$，得 $1+4=\\frac{1}{\\cos^2\\theta}$，$\\cos^2\\theta=\\frac{1}{5}$。",
+          "因为 $\\cos\\theta>0$，所以 $\\cos\\theta=\\frac{1}{\\sqrt{5}}=\\frac{\\sqrt{5}}{5}$。",
+          "$\\sin\\theta=\\tan\\theta\\cos\\theta=2\\times\\frac{\\sqrt{5}}{5}=\\frac{2\\sqrt{5}}{5}$。"
+        ],
+        "answer": "$\\cos\\theta=\\frac{\\sqrt{5}}{5}$（约 $0.447$），$\\sin\\theta=\\frac{2\\sqrt{5}}{5}$"
+      },
+      {
+        "prompt": "把长 6 m 的梯子靠在墙上，使它与地面所成的角为 $75^\\circ$。梯子的上端离地面大约多少 m？取 $\\sin75^\\circ\\approx0.9659$，结果保留一位小数。",
+        "steps": [
+          "考虑以梯子为斜边、高度为 $75^\\circ$ 角的对边的直角三角形。",
+          "高度是 $6\\sin75^\\circ\\approx6\\times0.9659=5.7954$。",
+          "把百分位四舍五入，约为 5.8 m。",
+          "同样，梯子下端到墙的距离可以用 $6\\cos75^\\circ$ 求出。"
+        ],
+        "answer": "约 5.8 m"
+      }
+    ],
+    "summary": [
+      "在 $\\angle C=90^\\circ$ 的直角三角形中，$\\sin A$ 是对边÷斜边，$\\cos A$ 是邻边÷斜边，$\\tan A$ 是对边÷邻边，它们都只由 $\\angle A$ 的大小决定。",
+      "$30^\\circ$、$45^\\circ$、$60^\\circ$ 的值由 $1:\\sqrt{3}:2$ 和 $1:1:\\sqrt{2}$ 的三角形求出；利用 $\\sin^2\\theta+\\cos^2\\theta=1$ 等关系，可以由一个三角函数值求出其余的值。",
+      "用半圆上点的坐标来定义，三角函数就推广到 $0^\\circ$ 到 $180^\\circ$；钝角时 cos 和 tan 为负，$\\sin(180^\\circ-\\theta)=\\sin\\theta$。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/sine-law": {
+    "hook": {
+      "title": "不过河，怎样测出到对岸的距离？",
+      "lead": [
+        "在河的这一侧取相距 100 m 的两点 A、B，看对岸的树 C。如果能测出 $\\angle CAB=50^\\circ$，$\\angle CBA=70^\\circ$，就能算出 A 到树的距离约为 108.5 m。",
+        "这里用到的是正弦定理。即使不是直角三角形，三角形的边长与这条边所对的角的正弦之比也是一定的。这个一定的值，就是外接圆的直径。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "把边和它所对的角配成一组",
+        "paragraphs": [
+          "在三角形 $ABC$ 中，把顶点 A、B、C 处的角的大小记为 $A$、$B$、$C$，把它们各自所对的边的长记为 $a=BC$、$b=CA$、$c=AB$。正弦定理就是关于这些“相对的边和角”的组的定理。",
+          "在一个三角形中，大角所对的边较长。例如三边为 5、7、8 的三角形中，最长的边 8 所对的角是最大的角。如果把角和边的组配错，连答案的大小关系都会出错。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三角形 $ABC$ 中，边 $CA$ 的长记为 $b$。与 $b$ 配成一组（相对）的角是哪一个？",
+          "choices": [
+            "$A$",
+            "$B$",
+            "$C$"
+          ],
+          "answer": "$B$",
+          "why": "边 $CA$ 在顶点 B 的对面，所以配成一组的角是 $B$。"
+        }
+      },
+      {
+        "heading": "用外接圆的直径表示边",
+        "paragraphs": [
+          "设三角形 $ABC$ 外接圆的圆心为 O，半径为 R。作经过 B 的直径 $BA'$，则 $\\angle BA'C$ 与 $\\angle BAC$ 是同一段弧 $BC$ 所对的圆周角，所以相等（A 为锐角时），并且 $\\angle BCA'=90^\\circ$。",
+          "在直角三角形 $A'BC$ 中，斜边 $BA'=2R$，所以 $BC=2R\\sin A'$，即 $a=2R\\sin A$。同样，$b=2R\\sin B$，$c=2R\\sin C$ 也成立。"
+        ],
+        "figures": [
+          {
+            "caption": "半径为 2 的外接圆和三角形 $ABC$ 的顶点（$A=60^\\circ$）。虚线是经过 $B$ 的直径 $BA'$ 的延长，$\\angle BA'C=\\angle BAC$，$\\angle BCA'=90^\\circ$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  3
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 4"
+                },
+                {
+                  "y": "x/sqrt(3)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 2,
+                  "label": "A",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1.7320508075688772,
+                  "y": -1,
+                  "label": "B",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 1.7320508075688772,
+                  "y": -1,
+                  "label": "C",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.7320508075688772,
+                  "y": 1,
+                  "label": "A'",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在外接圆半径 $R=5$、$A=30^\\circ$ 的三角形 $ABC$ 中，边 $a$ 的长是多少？",
+          "choices": null,
+          "answer": "5",
+          "why": "$a=2R\\sin A=2\\times5\\times\\frac{1}{2}=5$。"
+        }
+      },
+      {
+        "heading": "用正弦定理求边",
+        "paragraphs": [
+          "把 $a=2R\\sin A$ 等变形，得 $\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R$。这就是正弦定理。知道一条边和两个角，第三个角可以用 $180^\\circ$ 减去它们求出，其余的边也能求出。",
+          "开头过河的例子中，$C=180^\\circ-50^\\circ-70^\\circ=60^\\circ$。由于 $\\frac{b}{\\sin70^\\circ}=\\frac{100}{\\sin60^\\circ}$，所以 $b=\\frac{100\\sin70^\\circ}{\\sin60^\\circ}\\approx\\frac{100\\times0.9397}{0.8660}\\approx108.5$ m。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三角形 $ABC$ 中，$a=10$，$A=30^\\circ$，$B=60^\\circ$。$b$ 是哪一个？",
+          "choices": [
+            "$10\\sqrt{3}$",
+            "$\\frac{10\\sqrt{3}}{3}$",
+            "$5\\sqrt{3}$"
+          ],
+          "answer": "$10\\sqrt{3}$",
+          "why": "$b=\\frac{a\\sin B}{\\sin A}=10\\times\\frac{\\sqrt{3}}{2}\\div\\frac{1}{2}=10\\sqrt{3}$。这个三角形是 $C=90^\\circ$ 的直角三角形，与 $\\tan60^\\circ=\\sqrt{3}$ 也吻合。"
+        }
+      },
+      {
+        "heading": "有钝角，也能用同样的式子",
+        "paragraphs": [
+          "A 为钝角时，A 与 $A'$ 在弦 $BC$ 的两侧，所以 $\\angle BA'C=180^\\circ-A$。即使这样，因为 $\\sin(180^\\circ-A)=\\sin A$，$a=2R\\sin A$ 仍然成立。A 为直角时，$a$ 就是直径，$\\sin90^\\circ=1$。",
+          "也就是说，无论角是锐角、直角还是钝角，正弦定理都成立。钝角的正弦也是正值，代入时像 $\\sin135^\\circ=\\frac{1}{\\sqrt{2}}$ 这样，用 $180^\\circ-\\theta$ 的正弦值。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三角形 $ABC$ 中，$a=6$，$A=150^\\circ$。外接圆半径 R 是多少？",
+          "choices": null,
+          "answer": "6",
+          "why": "$\\frac{a}{\\sin A}=2R$，$\\sin150^\\circ=\\frac{1}{2}$，所以 $2R=6\\div\\frac{1}{2}=12$，$R=6$。"
+        }
+      },
+      {
+        "heading": "由两边和其中一边的对角求角",
+        "paragraphs": [
+          "像 $a=\\sqrt{6}$、$b=2$、$B=45^\\circ$ 这样，已知两边和不是它们夹角的一个角时，由正弦定理得 $\\sin A=\\frac{a\\sin B}{b}=\\frac{\\sqrt{6}\\times\\frac{\\sqrt{2}}{2}}{2}=\\frac{\\sqrt{3}}{2}$。",
+          "在 $0^\\circ<A<180^\\circ$ 中，使 $\\sin A=\\frac{\\sqrt{3}}{2}$ 的 A 有 $60^\\circ$ 和 $120^\\circ$ 两个。两者都满足 $A+B<180^\\circ$，所以有 $C=75^\\circ$ 的三角形和 $C=15^\\circ$ 的三角形两种。",
+          "另一方面，若 $a=\\sqrt{2}$、$b=2$、$B=45^\\circ$，则 $\\sin A=\\frac{1}{2}$，候选是 $30^\\circ$ 和 $150^\\circ$，但 $150^\\circ+45^\\circ>180^\\circ$，所以只有 $A=30^\\circ$。把两个候选都写出来，再用角的和来检验。"
+        ],
+        "demo": {
+          "id": "triangle-trig/sine-law:ssa"
+        },
+        "quick": {
+          "q": "在 $0^\\circ<A<180^\\circ$ 中，使 $\\sin A=\\frac{\\sqrt{3}}{2}$ 的 A 是哪一项？",
+          "choices": [
+            "只有 $60^\\circ$",
+            "$60^\\circ$ 和 $120^\\circ$",
+            "$30^\\circ$ 和 $150^\\circ$"
+          ],
+          "answer": "$60^\\circ$ 和 $120^\\circ$",
+          "why": "$\\sin(180^\\circ-60^\\circ)=\\sin60^\\circ$，所以有 $60^\\circ$ 和 $120^\\circ$ 两个。能否构成三角形，要用与其余角的和来检验。"
+        }
+      },
+      {
+        "heading": "从两个地点仰望，求高度",
+        "paragraphs": [
+          "从朝着塔正下方的点 Q 排成一条直线的两个地点 A、B（$AB=20$ m，B 离塔较近）仰望塔顶 P，仰望的角从 A 看是 $30^\\circ$，从 B 看是 $60^\\circ$。在三角形 $PAB$ 中，$\\angle PAB=30^\\circ$，$\\angle PBA=180^\\circ-60^\\circ=120^\\circ$，所以 $\\angle APB=30^\\circ$。",
+          "由正弦定理，$\\frac{PB}{\\sin30^\\circ}=\\frac{20}{\\sin30^\\circ}$，所以 $PB=20$ m。在直角三角形 $PBQ$ 中，塔高 $PQ=PB\\sin60^\\circ=10\\sqrt{3}\\approx17.3$ m（不考虑眼睛的高度）。",
+          "即使到不了塔脚 Q，只要在朝向 Q 的直线上的两个地点测出角，就能用正弦定理求出斜的距离 $PB$，再用三角函数换算成高度。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在同样排列的两个地点，仰望的角从 A 看是 $30^\\circ$，从 B 看是 $45^\\circ$。$\\angle APB$ 是多少度？",
+          "choices": null,
+          "answer": "15",
+          "why": "在三角形 $PAB$ 中，$\\angle PBA=180^\\circ-45^\\circ=135^\\circ$，所以 $\\angle APB=180^\\circ-30^\\circ-135^\\circ=15^\\circ$。B 处的角 $45^\\circ$ 是三角形 $PAB$ 的外角，所以也可以看成 $45^\\circ-30^\\circ$ 求出。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "正弦定理",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“边÷所对角的正弦是一定的”，准确地说是下面的定理。设三角形 $ABC$ 外接圆的半径为 R，则下面的式子成立。"
+        ],
+        "formulas": [
+          "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R",
+          "a:b:c=\\sin A:\\sin B:\\sin C"
+        ],
+        "after": [
+          "第二个式子，是把 $a=2R\\sin A$、$b=2R\\sin B$、$c=2R\\sin C$ 分别除以 $2R$ 得到的。边的比等于角的正弦的比，而不是角本身的比。",
+          "另外，$2R$ 是每个三角形确定的一个数，所以三个分数中任取两个用等号连接都可以。选已知的那一组和含有所求量的那一组。",
+          "易错点：分母中的角，是分子中的边所对的角。像 $\\frac{a}{\\sin B}$ 这样把组配错，式子就不成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正弦定理的证明",
+        "fold": "derivation",
+        "paragraphs": [
+          "前面用外接圆的说明，准确地说要分 A 为锐角、直角、钝角三种情形来证明。无论哪种情形，都设经过 B 的直径为 $BA'$（$BA'=2R$）。",
+          "A 为锐角时：A 与 $A'$ 在弦 $BC$ 的同侧，$\\angle BA'C=A$。作为半圆所对的圆周角，$\\angle BCA'=90^\\circ$，所以 $a=BC=2R\\sin A$。A 为直角时：$BC$ 是直径，所以 $a=2R=2R\\sin90^\\circ$。",
+          "A 为钝角时：$\\angle BAC$ 是不含 A 一侧的弧 $BC$ 所对的圆周角，所以这段弧所对的圆心角是 $2A$。$A'$ 在这段不含 A 的弧上，所以 $\\angle BA'C$ 是含 A 一侧的弧 $BC$ 所对的圆周角。含 A 一侧的弧所对的圆心角是 $360^\\circ-2A$，所以 $\\angle BA'C=180^\\circ-A$。这时 $\\angle BCA'=90^\\circ$ 也成立，所以 $a=2R\\sin(180^\\circ-A)=2R\\sin A$。"
+        ],
+        "formulas": [
+          "a=2R\\sin A"
+        ],
+        "after": [
+          "对 B、C 也可以同样证明 $b=2R\\sin B$，$c=2R\\sin C$，所以正弦定理成立。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "使用正弦定理的场合",
+        "fold": null,
+        "paragraphs": [
+          "前面求边的方法，准确地说是已知“一边及其两端的角”或“一边和两角”时的方法。第三个角由 $A+B+C=180^\\circ$ 求出，再按下面的形式求边。外接圆的半径可以由一组边和它所对的角求出。"
+        ],
+        "formulas": [
+          "b=\\frac{a\\sin B}{\\sin A},\\qquad R=\\frac{a}{2\\sin A}"
+        ],
+        "after": [
+          "答案是否合理，可以用“大角所对的边较长”来检验。如果 $B>A$ 却得到 $b<a$，说明某处把组配错了。",
+          "易错点：注意不要把应该除以 $\\sin A$ 的地方错成乘以 $\\sin A$。把 $\\frac{b}{\\sin B}=\\frac{a}{\\sin A}$ 的两边同乘 $\\sin B$，得到的是 $b=\\frac{a\\sin B}{\\sin A}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "已知两边和其中一边的对角时",
+        "fold": null,
+        "paragraphs": [
+          "前面“有两种”的情形，准确地说按下面的方法研究。已知 $a$、$b$、$B$ 时，由正弦定理求出 $\\sin A$。"
+        ],
+        "formulas": [
+          "\\sin A=\\frac{a\\sin B}{b}"
+        ],
+        "after": [
+          "如果右边大于 1，就构不成三角形。等于 1 时，候选只有 $A=90^\\circ$，在 $A+B<180^\\circ$（B 为锐角）时三角形有一种。小于 1 时，候选有锐角 $A_1$ 和钝角 $180^\\circ-A_1$ 两个，其中只有满足 $A+B<180^\\circ$ 的才是答案。",
+          "易错点：常见的错误是只写锐角的候选，没有检验就漏掉了钝角的候选。反过来，也不能保留使 $A+B$ 大于或等于 $180^\\circ$ 的候选。",
+          "拓展：B 为锐角时，$b<a\\sin B$ 则 0 种，$b=a\\sin B$ 则 1 种，$a\\sin B<b<a$ 则 2 种，$b\\ge a$ 则 1 种。考虑以 C 为圆心、半径为 b 的圆与从 B 出发的射线相交几次，就能明白。",
+          "用前面的例子验证：$a=\\sqrt{6}$、$b=2$、$B=45^\\circ$ 时，$a\\sin B=\\sqrt{3}$，$\\sqrt{3}<2<\\sqrt{6}$，所以有 2 种。$a=\\sqrt{2}$、$b=2$ 时，$b\\ge a$，所以有 1 种，两者都与用正弦定理研究的结果一致。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "边的比与角",
+        "fold": null,
+        "paragraphs": [
+          "利用前面的 $a:b:c=\\sin A:\\sin B:\\sin C$，可以由角的大小知道边的比。例如 $A:B:C=1:1:4$ 时，$A=B=30^\\circ$，$C=120^\\circ$，所以 $a:b:c=\\frac{1}{2}:\\frac{1}{2}:\\frac{\\sqrt{3}}{2}=1:1:\\sqrt{3}$。"
+        ],
+        "formulas": [
+          "A:B:C=1:1:4\\ \\Longrightarrow\\ a:b:c=1:1:\\sqrt{3}"
+        ],
+        "after": [
+          "易错点：即使角的比是 $1:1:4$，边的比也不是 $1:1:4$。换成边的比时，一定要先求出角，再取正弦值。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正弦定理与余弦定理的选用",
+        "fold": null,
+        "paragraphs": [
+          "像前面塔的例子那样，用哪个定理由已知的边和角的组合决定。三角形的六个元素（三边和三角）中，如果已知一边和两角、两边及其夹角、三边中的任意一种，三角形就唯一确定，可以求出其余的元素。已知两边和其中一边的对角时，像前面看到的那样，可能有两种，也可能构不成三角形。",
+          "已知一边和两角时、求外接圆半径时，用正弦定理。已知两边及其夹角，或已知三边时，用余弦定理 $a^2=b^2+c^2-2bc\\cos A$。已知两边和其中一边的对角时，可以用正弦定理求角，也可以用余弦定理列出关于边的一元二次方程。"
+        ],
+        "formulas": [
+          "\\text{一边和两角}\\ \\to\\ \\text{正弦定理},\\qquad \\text{两边及其夹角、三边}\\ \\to\\ \\text{余弦定理}"
+        ],
+        "after": [
+          "易错点：已知两边及其夹角时，如果想用正弦定理，每个式子里都会剩下两个未知数，求不出来。要使用正弦定理，至少要知道一组相对的边和角。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "在三角形 $ABC$ 中，$a=6$，$A=30^\\circ$，$C=135^\\circ$。求边 $c$ 的长。",
+        "steps": [
+          "与 $c$ 配成一组的角是 $C$，所以设 $\\frac{c}{\\sin C}=\\frac{a}{\\sin A}$。",
+          "$c=\\frac{a\\sin C}{\\sin A}=\\frac{6\\sin135^\\circ}{\\sin30^\\circ}$。",
+          "代入 $\\sin135^\\circ=\\frac{1}{\\sqrt{2}}=\\frac{\\sqrt{2}}{2}$，$\\sin30^\\circ=\\frac{1}{2}$，得 $c=6\\times\\frac{\\sqrt{2}}{2}\\div\\frac{1}{2}=6\\sqrt{2}$。",
+          "最大角 C 所对的 $c$ 是最长的边，与估计相符。"
+        ],
+        "answer": "$c=6\\sqrt{2}$（约 $8.49$）"
+      },
+      {
+        "prompt": "在三角形 $ABC$ 中，$b=6$，$B=120^\\circ$。求外接圆半径 R。",
+        "steps": [
+          "由正弦定理，$\\frac{b}{\\sin B}=2R$。",
+          "$\\sin120^\\circ=\\frac{\\sqrt{3}}{2}$，所以 $2R=6\\div\\frac{\\sqrt{3}}{2}=\\frac{12}{\\sqrt{3}}=4\\sqrt{3}$。",
+          "所以 $R=2\\sqrt{3}$。",
+          "因为 $\\sin120^\\circ=\\sin60^\\circ$，B 为 $60^\\circ$、$b=6$ 的三角形，外接圆半径也同样是 $2\\sqrt{3}$。"
+        ],
+        "answer": "$R=2\\sqrt{3}$（约 $3.46$）"
+      },
+      {
+        "prompt": "在三角形 $ABC$ 中，$b=\\sqrt{2}$，$c=2$，$B=30^\\circ$。求 C 和 A 的大小。",
+        "steps": [
+          "由正弦定理，$\\frac{\\sqrt{2}}{\\sin30^\\circ}=\\frac{2}{\\sin C}$，所以 $\\sin C=\\frac{2\\sin30^\\circ}{\\sqrt{2}}=\\frac{1}{\\sqrt{2}}$。",
+          "在 $0^\\circ<C<180^\\circ$ 中，使 $\\sin C=\\frac{1}{\\sqrt{2}}$ 的 C 是 $45^\\circ$ 和 $135^\\circ$。",
+          "$C=45^\\circ$ 时，$B+C=75^\\circ<180^\\circ$，能构成三角形，$A=105^\\circ$。",
+          "$C=135^\\circ$ 时，$B+C=165^\\circ<180^\\circ$，能构成三角形，$A=15^\\circ$。",
+          "两种都是答案。"
+        ],
+        "answer": "$C=45^\\circ$，$A=105^\\circ$ 或 $C=135^\\circ$，$A=15^\\circ$"
+      }
+    ],
+    "summary": [
+      "在三角形 $ABC$ 中，边与它所对角的正弦之比是一定的，$\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R$（R 为外接圆半径）成立。",
+      "已知一边和两角就能求出其余的边，由一组边和它所对的角能求出外接圆半径。钝角时也因为 $\\sin(180^\\circ-A)=\\sin A$，可以用同样的式子。",
+      "由两边和其中一边的对角求角时，可能出现锐角和钝角两个候选，角的和小于 $180^\\circ$ 的都是答案。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/cosine-law": {
+    "hook": {
+      "title": "隔着一座山的两个镇子，相距多少 m？",
+      "lead": [
+        "计划在山那边的镇子 A 和山这边的镇子 B 之间挖一条隧道。从视野开阔的地点 C 测量，得到 $CA=800$ m，$CB=1500$ m，$\\angle ACB=60^\\circ$。",
+        "A 与 B 之间隔着山，不能直接测量，但由这三个数可以求出 $AB=1300$ m。用到的是余弦定理，它把勾股定理推广到了非直角三角形。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "勾股定理只适用于直角",
+        "paragraphs": [
+          "在三角形 $ABC$ 中，若 $\\angle C=90^\\circ$，则 $c^2=a^2+b^2$（$a=BC$，$b=CA$，$c=AB$）。可是，如果保持两边 $a$、$b$ 的长不变而把 $\\angle C$ 张大，对面的边 $c$ 就会变长。",
+          "也就是说，$\\angle C$ 小于 $90^\\circ$ 时，$c^2$ 小于 $a^2+b^2$；大于 $90^\\circ$ 时，则大于 $a^2+b^2$。用 $\\cos C$ 表示这个差的，就是余弦定理。",
+          "例如 $a=3$、$b=4$ 时，$\\angle C=90^\\circ$ 则 $c^2=25$，而 $\\angle C=60^\\circ$ 则 $c^2=13$，$\\angle C=120^\\circ$ 则 $c^2=37$。这个差 $-12$、$+12$，就是后面要出现的 $-2ab\\cos C$ 的值。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三角形 $ABC$ 中，$\\angle C$ 是锐角时，下面哪一项是正确的？",
+          "choices": [
+            "$c^2<a^2+b^2$",
+            "$c^2=a^2+b^2$",
+            "$c^2>a^2+b^2$"
+          ],
+          "answer": "$c^2<a^2+b^2$",
+          "why": "把 $\\angle C$ 收小到比 $90^\\circ$ 小，对面的边 $c$ 就比直角时短。"
+        }
+      },
+      {
+        "heading": "用余弦定理求对面的边",
+        "paragraphs": [
+          "在三角形 $ABC$ 中，$c^2=a^2+b^2-2ab\\cos C$ 成立。这就是余弦定理，知道两边及其夹角，就能求出第三边。$\\angle C=90^\\circ$ 时 $\\cos C=0$，与勾股定理一致。",
+          "开头的隧道，$AB^2=800^2+1500^2-2\\times800\\times1500\\times\\cos60^\\circ=640000+2250000-1200000=1690000$，所以 $AB=1300$ m。",
+          "正弦定理必须知道一组相对的边和角才能用。用余弦定理，即使是两边及其夹角这样一组相对的边角都不含的条件，也能求出第三边。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三角形 $ABC$ 中，$a=3$，$b=7$，$C=60^\\circ$。$c^2$ 的值是多少？",
+          "choices": null,
+          "answer": "37",
+          "why": "$c^2=9+49-2\\times3\\times7\\times\\frac{1}{2}=58-21=37$。"
+        }
+      },
+      {
+        "heading": "用坐标，就能推出余弦定理",
+        "paragraphs": [
+          "把 C 放在原点，B 放在 $(a,\\ 0)$，A 在到 C 的距离为 $b$、与 x 轴正方向成角 C 的位置，所以 $A(b\\cos C,\\ b\\sin C)$。C 为钝角时这也成立。",
+          "由两点间的距离，$c^2=(b\\cos C-a)^2+(b\\sin C)^2=b^2(\\cos^2C+\\sin^2C)-2ab\\cos C+a^2$。利用 $\\sin^2C+\\cos^2C=1$，得 $c^2=a^2+b^2-2ab\\cos C$。",
+          "C 为直角时，A 是 $(0,\\ b)$，$c^2=a^2+b^2$。C 为钝角时 $b\\cos C<0$，A 在 y 轴的左侧，但坐标的式子相同，所以不用分情况就能证明余弦定理。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$C=120^\\circ$ 时，余弦定理中 $-2ab\\cos C$ 这一部分会怎样？",
+          "choices": [
+            "是负的",
+            "是 0",
+            "是正的"
+          ],
+          "answer": "是正的",
+          "why": "$\\cos120^\\circ=-\\frac{1}{2}$ 是负数，所以 $-2ab\\cos C=ab$ 是正的，$c^2$ 大于 $a^2+b^2$。"
+        }
+      },
+      {
+        "heading": "由三边求角",
+        "paragraphs": [
+          "把余弦定理对 $\\cos C$ 求解，得 $\\cos C=\\frac{a^2+b^2-c^2}{2ab}$。知道三边的长，任何一个角的余弦都能求出。",
+          "例如 $a=3$、$b=8$、$c=7$ 时，$\\cos C=\\frac{9+64-49}{2\\times3\\times8}=\\frac{24}{48}=\\frac{1}{2}$，所以 $C=60^\\circ$。在 $0^\\circ<C<180^\\circ$ 中，由 cos 的值可以唯一确定角。",
+          "如果三个数不能作为三角形的三边，由这个式子得到的值就不在大于 $-1$ 且小于 $1$ 的范围内。例如 2、3、6，$\\frac{4+9-36}{2\\times2\\times3}=-\\frac{23}{12}<-1$，实际上 $2+3<6$，所以构不成三角形。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在三边为 $a=2$、$b=3$、$c=4$ 的三角形中，$\\cos C$ 的值是多少？",
+          "choices": null,
+          "answer": "-1/4",
+          "why": "$\\cos C=\\frac{4+9-16}{2\\times2\\times3}=\\frac{-3}{12}=-\\frac{1}{4}$。"
+        }
+      },
+      {
+        "heading": "区分锐角、直角、钝角",
+        "paragraphs": [
+          "$\\cos C$ 的分母 $2ab$ 是正的，所以 $\\cos C$ 的符号与 $a^2+b^2-c^2$ 的符号相同。$c^2<a^2+b^2$ 时 C 是锐角，$c^2=a^2+b^2$ 时是直角，$c^2>a^2+b^2$ 时是钝角。",
+          "三角形的最大角是最长边所对的角。所以，只要比较最长边的平方与另外两边的平方和，就能知道三角形是锐角三角形、直角三角形还是钝角三角形。"
+        ],
+        "demo": {
+          "id": "triangle-trig/cosine-law:angle"
+        },
+        "quick": {
+          "q": "三边为 4、5、7 的三角形是哪一种？",
+          "choices": [
+            "直角三角形",
+            "钝角三角形",
+            "锐角三角形"
+          ],
+          "answer": "钝角三角形",
+          "why": "最长边是 7，$7^2=49$，$4^2+5^2=41$。因为 $49>41$，所以 7 所对的角是钝角。"
+        }
+      },
+      {
+        "heading": "求平行四边形的对角线",
+        "paragraphs": [
+          "考虑 $AB=3$、$AD=4$、$\\angle A=60^\\circ$ 的平行四边形 $ABCD$ 的对角线。对角线 $BD$：在三角形 $ABD$ 中已知夹 $\\angle A$ 的两边，所以 $BD^2=9+16-2\\times3\\times4\\times\\cos60^\\circ=13$，$BD=\\sqrt{13}$。",
+          "另一条对角线 $AC$ 在三角形 $ABC$ 中考虑。平行四边形相邻两角之和为 $180^\\circ$，所以 $\\angle B=120^\\circ$，且 $BC=AD=4$。$AC^2=9+16-2\\times3\\times4\\times\\cos120^\\circ=25+12=37$，所以 $AC=\\sqrt{37}$。",
+          "两条对角线的平方和是 $13+37=50=2\\times(3^2+4^2)$。$\\cos60^\\circ$ 与 $\\cos120^\\circ$ 只有符号不同，所以含余弦的项互相抵消。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $AB=1$、$AD=2$、$\\angle A=60^\\circ$ 的平行四边形 $ABCD$ 中，较长的对角线 $AC$ 的长的平方是多少？",
+          "choices": null,
+          "answer": "7",
+          "why": "$\\angle B=120^\\circ$，$BC=2$，所以 $AC^2=1+4-2\\times1\\times2\\times\\left(-\\frac{1}{2}\\right)=5+2=7$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "余弦定理",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“用 $\\cos$ 修正勾股定理的式子”，准确地说是下面的定理。在三角形 $ABC$ 中，下面三个式子成立。"
+        ],
+        "formulas": [
+          "a^2=b^2+c^2-2bc\\cos A",
+          "b^2=c^2+a^2-2ca\\cos B",
+          "c^2=a^2+b^2-2ab\\cos C"
+        ],
+        "after": [
+          "每个式子中，左边的边与右边余弦中的角都是相对的一组。右边的两条边是夹这个角的两边。",
+          "$A=90^\\circ$ 时 $\\cos A=0$，所以第一个式子成为 $a^2=b^2+c^2$，也就是勾股定理。余弦定理是包含勾股定理的更广泛的定理。",
+          "易错点：注意不要漏掉 $-2ab\\cos C$ 中的 $2$；对 $c^2=a^2+b^2-2ab\\cos C$ 两边开平方时，也不要像 $c=a+b-\\cdots$ 那样对每一项分别开平方。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "余弦定理的证明",
+        "fold": "derivation",
+        "paragraphs": [
+          "前面用坐标的说明，准确地说如下。设 C 为原点，B 为 $(a,\\ 0)$，A 取在 x 轴上方。由半径为 b 的圆上点的坐标的定义，无论 C 是锐角、直角还是钝角，A 的坐标都是 $(b\\cos C,\\ b\\sin C)$。",
+          "由两点间距离公式，$c^2=(b\\cos C-a)^2+(b\\sin C)^2$。展开得 $b^2\\cos^2C-2ab\\cos C+a^2+b^2\\sin^2C$，由 $\\sin^2C+\\cos^2C=1$ 得 $c^2=a^2+b^2-2ab\\cos C$。"
+        ],
+        "formulas": [
+          "c^2=(b\\cos C-a)^2+(b\\sin C)^2=a^2+b^2-2ab\\cos C"
+        ],
+        "after": [
+          "也可以从 A 向直线 $BC$ 作垂线，对两个直角三角形用勾股定理来证明。用这种方法时，需要另外考虑垂足落在边 $BC$ 外的情形（C 为钝角时）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由两边及其夹角求边",
+        "fold": null,
+        "paragraphs": [
+          "前面隧道的计算，准确地说是由“两边及其夹角”求第三边的方法。常用的钝角的余弦值，由 $180^\\circ-\\theta$ 的公式可得如下。"
+        ],
+        "formulas": [
+          "\\cos120^\\circ=-\\frac{1}{2},\\qquad \\cos135^\\circ=-\\frac{1}{\\sqrt{2}},\\qquad \\cos150^\\circ=-\\frac{\\sqrt{3}}{2}"
+        ],
+        "after": [
+          "角为钝角时 $\\cos$ 是负的，所以 $-2ab\\cos C$ 相当于加上一个正数。如果忽略了符号，钝角所对的边就会算得偏短。",
+          "易错点：求出 $c^2$ 后，因为边长是正的，只取正的平方根。另外，看 $c^2$ 比 $a^2+b^2$ 大还是小，可以检验是否与角是钝角还是锐角相符。",
+          "例如 $a=1$、$b=2$、$C=150^\\circ$ 时，$c^2=1+4-2\\times1\\times2\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=5+2\\sqrt{3}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由三边求角",
+        "fold": null,
+        "paragraphs": [
+          "前面求角的方法，准确地说是把余弦定理对余弦求解得到的下面的式子。"
+        ],
+        "formulas": [
+          "\\cos A=\\frac{b^2+c^2-a^2}{2bc},\\qquad \\cos B=\\frac{c^2+a^2-b^2}{2ca},\\qquad \\cos C=\\frac{a^2+b^2-c^2}{2ab}"
+        ],
+        "after": [
+          "在 $0^\\circ<\\theta<180^\\circ$ 中，$\\cos\\theta$ 的值确定了，θ 就唯一确定。用正弦定理求角时可能出现锐角和钝角两个候选，用余弦定理就不必担心这一点。",
+          "易错点：分子中减去的是所求角所对的边的平方。分母是夹这个角的两边之积的 2 倍。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "锐角、直角、钝角的判定",
+        "fold": null,
+        "paragraphs": [
+          "前面的区分方法，准确地说如下。在三角形 $ABC$ 中，$\\cos C$ 的符号与 $a^2+b^2-c^2$ 的符号一致，所以下面的结论成立。"
+        ],
+        "formulas": [
+          "C<90^\\circ\\iff c^2<a^2+b^2,\\qquad C=90^\\circ\\iff c^2=a^2+b^2,\\qquad C>90^\\circ\\iff c^2>a^2+b^2"
+        ],
+        "after": [
+          "研究整个三角形的形状时，只要研究最长边所对的角就够了。因为三角形内角和是 $180^\\circ$，直角或钝角最多只有一个，如果有，就是最大的角。",
+          "例如三边为 5、6、8 时，对最长边 8，$8^2=64$，$5^2+6^2=61$，$64>61$，所以是钝角三角形。三边为 6、7、8 时，$64<36+49=85$，所以是锐角三角形。",
+          "易错点：用不是最长的边来研究，即使得出“锐角”，三角形也不一定是锐角三角形。一定要选最长边。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "解三角形的步骤",
+        "fold": null,
+        "paragraphs": [
+          "前面的平行四边形中，用余弦定理求出了对角线的长。像这样由已知的边和角求出其余所有的边和角，叫做“解三角形”。已知两边及其夹角时，先用余弦定理求出第三边，再用余弦定理（由三边求角）求出其余角中的一个，最后一个角用 $180^\\circ$ 减去求得。",
+          "例如 $a=4$、$b=6$、$C=60^\\circ$ 时，$c=2\\sqrt{7}$，由 $\\cos A=\\frac{36+28-16}{2\\times6\\times2\\sqrt{7}}=\\frac{2}{\\sqrt{7}}$ 得 $A\\approx40.9^\\circ$，$B\\approx79.1^\\circ$。"
+        ],
+        "formulas": [
+          "\\cos A=\\frac{b^2+c^2-a^2}{2bc}=\\frac{2}{\\sqrt{7}}\\approx0.756"
+        ],
+        "after": [
+          "其余的角也可以用正弦定理求，但由 $\\sin$ 的值会得到锐角和钝角两个候选。先确认最长边所对的角以外的角是锐角再用，或者用余弦定理，会更稳妥。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由两边和其中一边的对角求边",
+        "fold": "advanced",
+        "paragraphs": [
+          "像 $b=2$、$c=\\sqrt{6}$、$B=45^\\circ$ 这样，已知两边和不是它们夹角的一个角时，也可以用余弦定理列出关于第三边 $a$ 的一元二次方程。代入 $b^2=c^2+a^2-2ca\\cos B$，得 $4=6+a^2-2\\sqrt{6}\\,a\\times\\frac{\\sqrt{2}}{2}$。"
+        ],
+        "formulas": [
+          "a^2-2\\sqrt{3}\\,a+2=0\\ \\Longrightarrow\\ a=\\sqrt{3}\\pm1"
+        ],
+        "after": [
+          "$\\sqrt{3}+1$ 和 $\\sqrt{3}-1$ 都是正的，所以符合条件的三角形有两种。这与用正弦定理研究角时出现两种候选是同一件事，只是从边的角度来看。",
+          "只有一个解为正时，三角形有一种；没有正的解时，构不成三角形。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "在三角形 $ABC$ 中，$a=4$，$b=6$，$C=60^\\circ$。求边 $c$ 的长。",
+        "steps": [
+          "$c$ 所对的角是 C，夹 C 的两边是 $a$、$b$，所以用 $c^2=a^2+b^2-2ab\\cos C$。",
+          "$c^2=16+36-2\\times4\\times6\\times\\frac{1}{2}=52-24=28$。",
+          "因为 $c>0$，所以 $c=\\sqrt{28}=2\\sqrt{7}$。"
+        ],
+        "answer": "由 $c^2=28$ 得 $c=2\\sqrt{7}$"
+      },
+      {
+        "prompt": "在三角形 $ABC$ 中，$a=\\sqrt{2}$，$b=3$，$C=135^\\circ$。求边 $c$ 的长。",
+        "steps": [
+          "$\\cos135^\\circ=-\\frac{1}{\\sqrt{2}}$。",
+          "$c^2=2+9-2\\times\\sqrt{2}\\times3\\times\\left(-\\frac{1}{\\sqrt{2}}\\right)=11+6=17$。",
+          "因为 $c>0$，所以 $c=\\sqrt{17}$。",
+          "C 是钝角，$c^2=17>a^2+b^2=11$，与估计相符。"
+        ],
+        "answer": "由 $c^2=17$ 得 $c=\\sqrt{17}$"
+      },
+      {
+        "prompt": "在三边为 7、8、13 的三角形中，求最大角的大小。",
+        "steps": [
+          "最大的角是最长边 13 所对的角。设这个角为 C，$a=7$，$b=8$，$c=13$。",
+          "$\\cos C=\\frac{49+64-169}{2\\times7\\times8}=\\frac{-56}{112}=-\\frac{1}{2}$。",
+          "在 $0^\\circ<C<180^\\circ$ 中 $\\cos C=-\\frac{1}{2}$，所以 $C=120^\\circ$。",
+          "另外两个角都小于 120°，且和为 $60^\\circ$，所以都是锐角。"
+        ],
+        "answer": "由 $\\cos C=-\\frac{1}{2}$ 得 $C=120^\\circ$"
+      }
+    ],
+    "summary": [
+      "在三角形 $ABC$ 中，$c^2=a^2+b^2-2ab\\cos C$（余弦定理）成立，$C=90^\\circ$ 时就是勾股定理。",
+      "由两边及其夹角可求第三边，由三边可用 $\\cos C=\\frac{a^2+b^2-c^2}{2ab}$ 求角；注意钝角时 $\\cos$ 为负。",
+      "对于最长边 c，比较 $c^2$ 与 $a^2+b^2$ 的大小，就能知道三角形是锐角、直角还是钝角三角形。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "triangle-trig/area": {
+    "hook": {
+      "title": "量不出高的三角形土地，面积怎么求？",
+      "lead": [
+        "想知道一块三角形土地的面积，却因为有池塘或建筑物，没法从顶点向对边作垂线。即便如此，只要量出从一个顶点出发的两条边长 30 m 和 40 m，以及它们的夹角 $45^\\circ$，就能算出面积约为 424.3 m²。",
+        "这里用到的是用两边及其夹角的正弦（sin）来表示面积的公式。只用三边长求面积的海伦公式，以及面积与内切圆半径的关系，也都由同一个想法联系在一起。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "高可以写成“边 × sin”",
+        "paragraphs": [
+          "在三角形 $ABC$ 中，以边 $BC=a$ 为底，从顶点 $A$ 向直线 $BC$ 作垂线 $AH$。如果 $C$ 是锐角，直角三角形 $AHC$ 的斜边是 $AC=b$，所以高 $AH=b\\sin C$。",
+          "因此面积 $S=\\frac{1}{2}\\times a\\times b\\sin C=\\frac{1}{2}ab\\sin C$。开头那块土地就是 $S=\\frac{1}{2}\\times30\\times40\\times\\sin45^\\circ=600\\times\\frac{\\sqrt{2}}{2}=300\\sqrt{2}\\approx424.3$ m²。"
+        ],
+        "figures": [
+          {
+            "caption": "$C=60^\\circ$，$CB=a=5$，$CA=b=4$ 的三角形。三条直线是三边的延长，虚线 $AH$ 是高。因为 $AH=4\\sin60^\\circ=2\\sqrt{3}$，所以面积是 $\\frac{1}{2}\\times5\\times2\\sqrt{3}=5\\sqrt{3}$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  6
+                ],
+                "y": [
+                  -1,
+                  4.5
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "sqrt(3)*x"
+                },
+                {
+                  "y": "-2*sqrt(3)/3*(x - 5)"
+                },
+                {
+                  "x": "2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 3.4641016151377544,
+                  "label": "A",
+                  "on": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "H",
+                  "on": [
+                    0,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$a=5$，$b=6$，$C=30^\\circ$ 的三角形 $ABC$ 的面积是多少？",
+          "choices": null,
+          "answer": "7.5",
+          "why": "$S=\\frac{1}{2}\\times5\\times6\\times\\sin30^\\circ=15\\times\\frac{1}{2}=7.5$。"
+        }
+      },
+      {
+        "heading": "钝角、直角也是同一个公式",
+        "paragraphs": [
+          "$C$ 是钝角时，垂足 $H$ 落在边 $BC$ 的延长线上。直角三角形 $AHC$ 在 $C$ 处的角是 $180^\\circ-C$，所以高 $AH=b\\sin(180^\\circ-C)$。因为 $\\sin(180^\\circ-C)=\\sin C$，所以仍然有 $AH=b\\sin C$。",
+          "若 $C=90^\\circ$，则 $\\sin C=1$，就回到了直角三角形的面积 $S=\\frac{1}{2}ab$。也就是说，不论 $C$ 是锐角、直角还是钝角，$S=\\frac{1}{2}ab\\sin C$ 都能用。例如 $a=5$，$b=4$，$C=135^\\circ$ 时，$S=\\frac{1}{2}\\times5\\times4\\times\\frac{\\sqrt{2}}{2}=5\\sqrt{2}$。"
+        ],
+        "figures": [
+          {
+            "caption": "$C=135^\\circ$，$CB=a=5$，$CA=b=4$ 的三角形。垂足 $H$ 在边 $BC$ 向 $C$ 一侧延长的直线上，$\\angle ACH=45^\\circ$，所以 $AH=4\\sin45^\\circ=2\\sqrt{2}$。",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  6
+                ],
+                "y": [
+                  -1,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0"
+                },
+                {
+                  "y": "-x"
+                },
+                {
+                  "y": "2*sqrt(2)/(-2*sqrt(2) - 5)*(x - 5)"
+                },
+                {
+                  "x": "-2*sqrt(2)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "C",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "B",
+                  "on": [
+                    0,
+                    2
+                  ]
+                },
+                {
+                  "x": -2.8284271247461903,
+                  "y": 2.8284271247461903,
+                  "label": "A",
+                  "on": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                {
+                  "x": -2.8284271247461903,
+                  "y": 0,
+                  "label": "H",
+                  "on": [
+                    0,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "triangle-trig/area:angle"
+        },
+        "quick": {
+          "q": "$a=8$，$b=3$，$C=150^\\circ$ 的三角形 $ABC$ 的面积是多少？",
+          "choices": null,
+          "answer": "6",
+          "why": "因为 $\\sin150^\\circ=\\sin30^\\circ=\\frac{1}{2}$，所以 $S=\\frac{1}{2}\\times8\\times3\\times\\frac{1}{2}=6$。"
+        }
+      },
+      {
+        "heading": "只知道三边时，用余弦定理求角",
+        "paragraphs": [
+          "已知三边 $a=5$，$b=8$，$c=7$ 而不知道角时，先用余弦定理求出一个角的余弦。$\\cos C=\\frac{a^2+b^2-c^2}{2ab}=\\frac{25+64-49}{80}=\\frac{1}{2}$，所以 $C=60^\\circ$。",
+          "这样两边及其夹角就齐了，$S=\\frac{1}{2}\\times5\\times8\\times\\sin60^\\circ=10\\sqrt{3}$。即使角不是特殊值，只要用 $\\sin C=\\sqrt{1-\\cos^2C}$ 求出正弦，也能同样计算。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "三边为 $a=2$，$b=3$，$c=4$ 的三角形 $ABC$ 中，$\\cos C$ 是多少？",
+          "choices": null,
+          "answer": "-1/4",
+          "why": "$\\cos C=\\frac{2^2+3^2-4^2}{2\\times2\\times3}=\\frac{-3}{12}=-\\frac{1}{4}$。它是负的，所以 $C$ 是钝角，但 $\\sin C$ 是正的。"
+        }
+      },
+      {
+        "heading": "用海伦公式，由三边一步求出",
+        "paragraphs": [
+          "设三边之和的一半为 $s=\\frac{a+b+c}{2}$，则 $S=\\sqrt{s(s-a)(s-b)(s-c)}$ 成立。这叫做海伦公式。刚才 5、8、7 的三角形中 $s=10$，$S=\\sqrt{10\\times5\\times2\\times3}=\\sqrt{300}=10\\sqrt{3}$，与经过余弦定理得到的答案一致。",
+          "三边都是整数，面积也不一定是整数。13、14、15 的三角形中 $s=21$，$S=\\sqrt{21\\times8\\times7\\times6}=\\sqrt{7056}=84$，是面积恰好为整数的例子。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "三边为 5、5、6 的三角形，用海伦公式求面积是多少？",
+          "choices": null,
+          "answer": "12",
+          "why": "$s=8$，$S=\\sqrt{8\\times3\\times3\\times2}=\\sqrt{144}=12$。底边为 6 的等腰三角形的高是 4，所以 $\\frac{1}{2}\\times6\\times4=12$ 也吻合。"
+        }
+      },
+      {
+        "heading": "内切圆半径：把面积分成三份",
+        "paragraphs": [
+          "把内切圆的圆心 $I$ 与三个顶点相连，三角形就分成 $\\triangle IBC$，$\\triangle ICA$，$\\triangle IAB$。它们的底分别是 $a$，$b$，$c$，高都是内切圆的半径 $r$。",
+          "加起来得 $S=\\frac{1}{2}r(a+b+c)$。对于 13、14、15 的三角形，由 $84=\\frac{1}{2}\\times r\\times42$ 得 $r=4$，就知道了内切圆的半径。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "三边为 6、8、10 的直角三角形，其内切圆半径是多少？",
+          "choices": null,
+          "answer": "2",
+          "why": "$S=\\frac{1}{2}\\times6\\times8=24$，$a+b+c=24$，所以由 $24=\\frac{1}{2}\\times r\\times24$ 得 $r=2$。"
+        }
+      },
+      {
+        "heading": "平行四边形是两个三角形",
+        "paragraphs": [
+          "相邻两边为 $a$，$b$，夹角为 $\\theta$ 的平行四边形，被一条对角线分成两个全等的三角形。所以面积是 $\\frac{1}{2}ab\\sin\\theta$ 的 2 倍，即 $ab\\sin\\theta$。",
+          "像四边形这样能分成三角形的图形，可以在每个三角形里找出“两边及其夹角”，再把面积相加。列式前，先在图上确认哪两条边和哪个角配成一组。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "相邻两边为 4 和 5，夹角为 $30^\\circ$ 的平行四边形，面积是多少？",
+          "choices": null,
+          "answer": "10",
+          "why": "$4\\times5\\times\\sin30^\\circ=20\\times\\frac{1}{2}=10$。是一个三角形面积 $5$ 的 2 倍。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "由两边及其夹角求面积",
+        "fold": null,
+        "paragraphs": [
+          "前面“用边 × sin 表示高”的想法，准确地说是下面的公式。设三角形 $ABC$ 的面积为 $S$，不论用哪两边及其夹角，得到的值都相同。"
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}bc\\sin A=\\frac{1}{2}ca\\sin B=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "这里的角是所用两边之间的夹角。$\\frac{1}{2}ab\\sin C$ 中的 $C$，是边 $a=BC$ 与边 $b=CA$ 相交的顶点 $C$ 处的角。三角形的角大于 $0^\\circ$ 且小于 $180^\\circ$，所以 $\\sin$ 的值为正，面积也为正。",
+          "易错点：漏掉系数 $\\frac{1}{2}$，面积就变成 2 倍。$a=8$，$b=5$，$C=30^\\circ$ 时，$S=\\frac{1}{2}\\times8\\times5\\times\\frac{1}{2}=10$，而不是 $20$。",
+          "易错点：不要把钝角的正弦算成负的。$\\sin135^\\circ=\\frac{\\sqrt{2}}{2}$，等于 $-\\frac{\\sqrt{2}}{2}$ 的是 $\\cos135^\\circ$。",
+          "易错点：用不在两边之间的角，算出的不是面积。已知 $a$，$b$ 和 $A$ 时，$\\frac{1}{2}ab\\sin A$ 不是面积。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "公式的推导（按角的大小分三种情况）",
+        "fold": "derivation",
+        "paragraphs": [
+          "前面关于高的说明，准确地说要按 $C$ 的大小分成三种情况来证明。设从 $A$ 向直线 $BC$ 作垂线的垂足为 $H$。",
+          "$C$ 是锐角时：$H$ 在射线 $CB$ 上，在直角三角形 $AHC$ 中 $AH=AC\\sin C=b\\sin C$。$C=90^\\circ$ 时：$H$ 与 $C$ 重合，$AH=b=b\\sin90^\\circ$。$C$ 是钝角时：$H$ 在边 $BC$ 向 $C$ 一侧延长的直线上，$\\angle ACH=180^\\circ-C$，所以 $AH=b\\sin(180^\\circ-C)=b\\sin C$。"
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}\\cdot BC\\cdot AH=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "每种情况下高都是 $b\\sin C$，所以不论 $C$ 的大小，公式都成立。把边的名字互换，同样可以证明 $\\frac{1}{2}bc\\sin A$，$\\frac{1}{2}ca\\sin B$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "由三边求面积（经过余弦定理）",
+        "fold": null,
+        "paragraphs": [
+          "前面 5、8、7 的三角形的计算，准确地说是下面的步骤。用余弦定理求出一个角的余弦，化成正弦后再代入面积公式。"
+        ],
+        "formulas": [
+          "\\cos C=\\frac{a^2+b^2-c^2}{2ab},\\qquad \\sin C=\\sqrt{1-\\cos^2C},\\qquad S=\\frac{1}{2}ab\\sin C"
+        ],
+        "after": [
+          "当 $0^\\circ<C<180^\\circ$ 时 $\\sin C>0$，所以由 $\\sin^2C+\\cos^2C=1$ 只取正的平方根。即使 $\\cos C$ 为负（$C$ 是钝角），$\\sin C$ 也是正的。",
+          "三条线段要构成三角形，任意一边都必须小于另外两边之和。像 2、3、6 这样 $6>2+3$ 的一组构不成三角形，代入余弦定理会得到像 $\\cos C=-\\frac{23}{12}$ 这样小于 $-1$ 的值。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "海伦公式",
+        "fold": null,
+        "paragraphs": [
+          "前面的海伦公式，准确地说如下。当三条长度 $a$，$b$，$c$ 能构成三角形时，设 $s=\\frac{a+b+c}{2}$，则下式成立。"
+        ],
+        "formulas": [
+          "S=\\sqrt{s(s-a)(s-b)(s-c)}\\qquad\\left(s=\\frac{a+b+c}{2}\\right)"
+        ],
+        "after": [
+          "推导：把 $S=\\frac{1}{2}ab\\sin C$ 两边平方再乘以 16，得 $16S^2=4a^2b^2(1-\\cos^2C)=(2ab)^2-(2ab\\cos C)^2$。由余弦定理 $2ab\\cos C=a^2+b^2-c^2$，所以 $16S^2=(2ab)^2-(a^2+b^2-c^2)^2=\\{(a+b)^2-c^2\\}\\{c^2-(a-b)^2\\}$。",
+          "再因式分解得 $(a+b+c)(a+b-c)(c+a-b)(c-a+b)$，四个因式分别是 $2s$，$2(s-c)$，$2(s-b)$，$2(s-a)$。所以 $16S^2=16s(s-a)(s-b)(s-c)$，由 $S>0$ 就得到公式。",
+          "若三边能构成三角形，则 $s-a=\\frac{b+c-a}{2}$ 等都为正，所以根号里是正数。",
+          "易错点：别忘了最后的平方根。5、6、7 的三角形中 $s=9$，$s(s-a)(s-b)(s-c)=9\\times4\\times3\\times2=216$，但面积不是 $216$，而是 $\\sqrt{216}=6\\sqrt{6}$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内切圆半径与外接圆半径",
+        "fold": null,
+        "paragraphs": [
+          "前面“分成三份”的想法，准确地说是下面的式子。设内切圆半径为 $r$，内切圆圆心到三边的距离都是 $r$，所以面积可以表示成三个三角形之和。"
+        ],
+        "formulas": [
+          "S=\\frac{1}{2}r(a+b+c),\\qquad r=\\frac{2S}{a+b+c}"
+        ],
+        "after": [
+          "由三边求内切圆半径时，先用海伦公式等求出 $S$，再代入 $r=\\frac{2S}{a+b+c}$。",
+          "拓展：由正弦定理 $\\frac{c}{\\sin C}=2R$（$R$ 是外接圆半径）得 $\\sin C=\\frac{c}{2R}$，所以 $S=\\frac{1}{2}ab\\times\\frac{c}{2R}=\\frac{abc}{4R}$。5、8、7 的三角形中 $R=\\frac{7}{2\\sin60^\\circ}=\\frac{7}{\\sqrt{3}}$，$\\frac{abc}{4R}=280\\div\\frac{28}{\\sqrt{3}}=10\\sqrt{3}$，与其他方法一致。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "平行四边形与四边形的面积",
+        "fold": null,
+        "paragraphs": [
+          "前面平行四边形的面积，准确地说如下。相邻两边为 $a$，$b$，夹角为 $\\theta$（$0^\\circ<\\theta<180^\\circ$）的平行四边形的面积是 $ab\\sin\\theta$。另外，凸四边形两条对角线长为 $p$，$q$，夹角为 $\\theta$ 时，面积是 $\\frac{1}{2}pq\\sin\\theta$。"
+        ],
+        "formulas": [
+          "S_{\\text{平行四边形}}=ab\\sin\\theta,\\qquad S_{\\text{四边形}}=\\frac{1}{2}pq\\sin\\theta"
+        ],
+        "after": [
+          "第二个式子可以用对角线的交点把四边形分成四个三角形来证明。对角线分成 $p=p_1+p_2$，$q=q_1+q_2$ 时，四个面积是 $\\frac{1}{2}p_1q_1\\sin\\theta$，$\\frac{1}{2}p_2q_1\\sin(180^\\circ-\\theta)$ 等，利用 $\\sin(180^\\circ-\\theta)=\\sin\\theta$ 相加得 $\\frac{1}{2}(p_1+p_2)(q_1+q_2)\\sin\\theta=\\frac{1}{2}pq\\sin\\theta$。",
+          "易错点：平行四边形是两个三角形，所以 $ab\\sin\\theta$ 前面不加 $\\frac{1}{2}$。带 $\\frac{1}{2}$ 的是三角形的公式，以及用对角线表示的四边形公式。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $AB=10$，$AC=6$，$\\angle A=45^\\circ$ 的三角形 $ABC$ 的面积。",
+        "steps": [
+          "$\\angle A$ 是边 $AB$ 与边 $AC$ 的夹角，所以可以用 $S=\\frac{1}{2}\\times AB\\times AC\\times\\sin A$。",
+          "$S=\\frac{1}{2}\\times10\\times6\\times\\sin45^\\circ=30\\times\\frac{\\sqrt{2}}{2}=15\\sqrt{2}$。"
+        ],
+        "answer": "$15\\sqrt{2}$（约 $21.21$）"
+      },
+      {
+        "prompt": "求三边为 $a=4$，$b=5$，$c=6$ 的三角形 $ABC$ 的面积 $S$ 和内切圆半径 $r$。",
+        "steps": [
+          "$s=\\frac{4+5+6}{2}=\\frac{15}{2}$，$s-a=\\frac{7}{2}$，$s-b=\\frac{5}{2}$，$s-c=\\frac{3}{2}$。",
+          "由海伦公式，$S=\\sqrt{\\frac{15}{2}\\times\\frac{7}{2}\\times\\frac{5}{2}\\times\\frac{3}{2}}=\\sqrt{\\frac{1575}{16}}$，因为 $1575=15^2\\times7$，所以 $S=\\frac{15\\sqrt{7}}{4}$。",
+          "$r=\\frac{2S}{a+b+c}=\\frac{2}{15}\\times\\frac{15\\sqrt{7}}{4}=\\frac{\\sqrt{7}}{2}$。",
+          "检验：由余弦定理 $\\cos C=\\frac{16+25-36}{40}=\\frac{1}{8}$，$\\sin C=\\sqrt{1-\\frac{1}{64}}=\\frac{3\\sqrt{7}}{8}$，$\\frac{1}{2}\\times4\\times5\\times\\frac{3\\sqrt{7}}{8}=\\frac{15\\sqrt{7}}{4}$，一致。"
+        ],
+        "answer": "$S=\\frac{15\\sqrt{7}}{4}$（约 $9.92$），$r=\\frac{\\sqrt{7}}{2}$（约 $1.32$）"
+      },
+      {
+        "prompt": "求相邻两边为 $AB=5$，$AD=8$，$\\angle A=120^\\circ$ 的平行四边形 $ABCD$ 的面积。",
+        "steps": [
+          "对角线 $BD$ 把它分成全等的三角形 $ABD$ 和 $CDB$。",
+          "$\\triangle ABD=\\frac{1}{2}\\times5\\times8\\times\\sin120^\\circ=20\\times\\frac{\\sqrt{3}}{2}=10\\sqrt{3}$。",
+          "平行四边形是它的 2 倍，即 $20\\sqrt{3}$。用 $ab\\sin\\theta=5\\times8\\times\\frac{\\sqrt{3}}{2}$ 一次算出也一样。"
+        ],
+        "answer": "$20\\sqrt{3}$（约 $34.64$）"
+      }
+    ],
+    "summary": [
+      "知道两边及其夹角，就能用 $S=\\frac{1}{2}ab\\sin C$ 求出面积。即使是钝角也有 $\\sin C>0$，同一个公式照样能用。",
+      "只知道三边时，用余弦定理由 $\\cos C$ 求出 $\\sin C$，或者用海伦公式 $S=\\sqrt{s(s-a)(s-b)(s-c)}$（$s=\\frac{a+b+c}{2}$）。",
+      "内切圆半径 $r$ 满足 $S=\\frac{1}{2}r(a+b+c)$，平行四边形的面积是 $ab\\sin\\theta$。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

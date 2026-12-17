@@ -1,0 +1,206 @@
+{
+  "pythagoras-applications/applications": {
+    "hook": {
+      "title": "Will an 85 cm umbrella fit in a box that is 40 cm by 40 cm and 70 cm tall?",
+      "lead": [
+        "Suppose you want to put an 85 cm umbrella into a cardboard box that is 40 cm wide, 40 cm long, and 70 cm tall. The diagonal of the bottom is about 57 cm and the height is 70 cm, and both are shorter than 85 cm. But what if you put it in at a slant, from a bottom corner to the opposite corner of the top?",
+        "Slanted lengths inside a solid and the distance between two points on a map can both be found with the Pythagorean theorem once you find a right triangle. In this lesson, we extend how to find right triangles from the coordinate plane to solids."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The distance between two points: a right triangle with horizontal and vertical sides",
+        "paragraphs": [
+          "Consider the distance between two points A(1, 2) and B(7, 10) on the coordinate plane. Going right from A and turning up directly below B, you move $7-1=6$ horizontally and $10-2=8$ vertically. These horizontal and vertical segments together with segment AB form a right triangle.",
+          "AB is the hypotenuse of this right triangle, so $\\mathrm{AB}^2=6^2+8^2=100$ and AB = 10. The two sides forming the right angle are the differences of the coordinates, not the coordinates themselves."
+        ],
+        "figures": [
+          {
+            "caption": "Two points A(1, 2) and B(7, 10) on the coordinate plane. AB is the hypotenuse of the right triangle whose two sides are the horizontal difference 6 and the vertical difference 8, and its length is 10.",
+            "shape": "distance",
+            "numbers": "1, 2, 7, 10"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the distance between the two points (0, 3) and (9, 15)?",
+          "choices": null,
+          "answer": "15",
+          "why": "The horizontal difference is 9 and the vertical difference is 12; $9^2+12^2=225=15^2$, so the distance is 15."
+        }
+      },
+      {
+        "heading": "Negative coordinates work the same once you square the differences",
+        "paragraphs": [
+          "For A(−4, 5) and B(2, −3), the horizontal difference is $2-(-4)=6$ and the vertical difference is $-3-5=-8$. Even though the vertical difference is negative, squaring gives $(-8)^2=64$, so the distance is $\\sqrt{36+64}=\\sqrt{100}=10$.",
+          "Even if you subtract in the opposite order and get $-4-2=-6$, squaring gives the same 36. So the order of subtraction does not matter; what you need to watch is the parentheses when subtracting a negative number."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For A(−2, 3) and B(5, −1), what is the size of the horizontal difference (the difference in the x-coordinates)?",
+          "choices": null,
+          "answer": "7",
+          "why": "$5-(-2)=5+2=7$. To avoid writing $5-2=3$, put the negative number in parentheses before subtracting."
+        }
+      },
+      {
+        "heading": "The diagonal of a rectangular prism: the Pythagorean theorem twice",
+        "paragraphs": [
+          "In the rectangular prism ABCD-EFGH (with base ABCD and E directly above A), the segment AG from vertex A to the farthest vertex G is called a diagonal. If the width is $a$, the length is $b$, and the height is $c$, then first the diagonal AC of the base is found from the right triangle ABC on the base: $\\mathrm{AC}^2=a^2+b^2$.",
+          "Edge CG is perpendicular to the base, so it is also perpendicular to AC, and △ACG is a right triangle with the right angle at ∠ACG. This gives $\\mathrm{AG}^2=\\mathrm{AC}^2+c^2=a^2+b^2+c^2$, so the diagonal is the square root of the sum of the squares of the three dimensions. For the box at the start, it is $\\sqrt{40^2+40^2+70^2}=\\sqrt{8100}=90$ cm, so the 85 cm umbrella fits at a slant."
+        ],
+        "figures": [
+          {
+            "caption": "A rectangular prism 40 cm wide, 40 cm long, and 70 cm tall. The diagonal AG from vertex A to the farthest vertex G is 90 cm.",
+            "shape": "space-diagonal",
+            "numbers": "40, 40, 70"
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many cm is the diagonal of a rectangular prism that is 4 cm wide, 4 cm long, and 2 cm tall?",
+          "choices": null,
+          "answer": "6",
+          "why": "$4^2+4^2+2^2=16+16+4=36=6^2$, so it is 6 cm."
+        }
+      },
+      {
+        "heading": "Keep lengths along the way squared",
+        "paragraphs": [
+          "For a rectangular prism 2 wide, 5 long, and 14 tall, the diagonal of the base satisfies $\\mathrm{AC}^2=2^2+5^2=29$, so AC is $\\sqrt{29}$ (about 5.39), which is not a whole number. There is no need to turn AC into a decimal here.",
+          "The next equation uses $\\mathrm{AC}^2$, so if you keep 29 as it is and continue with $\\mathrm{AG}^2=29+14^2=225$, you get exactly AG = 15. The trick is to keep adding in squared form, without removing the radical or turning it into a decimal along the way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the length of the diagonal of a cube with edge 2 cm?",
+          "choices": [
+            "$2\\sqrt{2}$ cm",
+            "$6$ cm",
+            "$2\\sqrt{3}$ cm"
+          ],
+          "answer": "$2\\sqrt{3}$ cm",
+          "why": "The square of the base diagonal is $2^2+2^2=8$; keeping it squared, $8+2^2=12=2^2\\times3$, so it is $\\sqrt{12}=2\\sqrt{3}$ cm. $2\\sqrt{2}$ cm is the diagonal of one face."
+        }
+      },
+      {
+        "heading": "The height of a cone also comes from a hidden right triangle",
+        "paragraphs": [
+          "The segment drawn from the apex of a cone to the center of the base circle is the height $h$, and it is perpendicular to the base. The height, the base radius $r$, and the slant height $\\ell$ (the length of a segment joining the apex to a point on the circumference of the base) form a right triangle with the slant height as its hypotenuse.",
+          "For a cone with slant height 10 cm and base radius 6 cm, $h^2=10^2-6^2=64$, so the height is 8 cm. The slant height is the hypotenuse, so here you take the difference of squares."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A cone has slant height 25 cm and base radius 7 cm. How many cm is its height?",
+          "choices": null,
+          "answer": "24",
+          "why": "$25^2-7^2=625-49=576=24^2$, so it is 24 cm."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The distance formula",
+        "fold": null,
+        "paragraphs": [
+          "Writing the earlier \"right triangle with horizontal and vertical sides\" with letters gives the following formula. The distance between two points $\\mathrm{A}(x_1,\\ y_1)$ and $\\mathrm{B}(x_2,\\ y_2)$ is the length of the hypotenuse of the right triangle with horizontal side $|x_2-x_1|$ and vertical side $|y_2-y_1|$."
+        ],
+        "formulas": [
+          "\\mathrm{AB}=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}"
+        ],
+        "after": [
+          "Squaring removes the sign, so $(x_2-x_1)^2=(x_1-x_2)^2$, and you may subtract in either order. When the two points line up vertically ($x_1=x_2$), the right triangle collapses, but the formula still works and the distance is $|y_2-y_1|$.",
+          "Common mistake: $5-(-3)$ is $5+3=8$, not 2. When negative coordinates are involved, substitute them with parentheses, then calculate.",
+          "Common mistake: do not turn $\\sqrt{8^2+6^2}$ into $8+6=14$. Calculate the sum of squares first: $\\sqrt{100}=10$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The diagonal of a rectangular prism",
+        "fold": null,
+        "paragraphs": [
+          "Putting the earlier \"Pythagorean theorem twice\" together, the length $\\ell$ of the diagonal of a rectangular prism with width $a$, length $b$, and height $c$ is given by the following formula."
+        ],
+        "formulas": [
+          "\\ell=\\sqrt{a^2+b^2+c^2}"
+        ],
+        "after": [
+          "Derivation: for the base diagonal AC, $\\mathrm{AC}^2=a^2+b^2$. Edge CG is perpendicular to the base, so it is also perpendicular to segment AC, which lies on the base. In △ACG, $\\mathrm{AG}^2=\\mathrm{AC}^2+\\mathrm{CG}^2=a^2+b^2+c^2$.",
+          "A rectangular prism has 4 diagonals, and they all have the same length. For a cube with edge $a$, $\\ell=\\sqrt{3a^2}=\\sqrt{3}\\,a$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Heights of solids (cones and regular square pyramids)",
+        "fold": null,
+        "paragraphs": [
+          "As with the cone earlier, the height of a solid is the length of the segment drawn from the apex perpendicular to the base. In a cone, the height $h$, the base radius $r$, and the slant height $\\ell$ form a right triangle with the slant height as its hypotenuse."
+        ],
+        "formulas": [
+          "h=\\sqrt{\\ell^2-r^2}"
+        ],
+        "after": [
+          "In a pyramid whose base is a square and whose lateral faces are all congruent isosceles triangles (a regular square pyramid), the perpendicular from the apex reaches the point where the diagonals of the square base cross. If the base side is $a$, the distance from that point to a vertex of the base is half the diagonal $\\sqrt{2}\\,a$, and a lateral edge is the hypotenuse of this right triangle. The perpendicular is perpendicular to the base, so it is also perpendicular to this segment on the base, and the height, this segment, and the lateral edge form a right triangle.",
+          "Common mistake: the slant height and the length of a lateral edge are not the height. Both are hypotenuses, so find the height with the difference of squares, as in $h^2=\\ell^2-r^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for finding a right triangle",
+        "fold": null,
+        "paragraphs": [
+          "The problems so far are all solved with the same steps: (1) look for a right triangle that has the length you want as one of its sides, (2) check why the angle is a right angle (parallel to a coordinate axis, perpendicular to the base, and so on), (3) decide which side is the hypotenuse, and (4) set up the equation with the sum of squares to find the hypotenuse or the difference of squares to find another side.",
+          "When one right triangle is not enough, link a second and a third. If you put lengths along the way into the next equation in squared form, there is less work with radicals."
+        ],
+        "after": [
+          "It is usual to write the answer with the number under the radical sign as small as possible, as in $\\sqrt{72}=6\\sqrt{2}$. However, $\\sqrt{72}$ and $6\\sqrt{2}$ are the same number, so even if an answer choice is written in the form $\\sqrt{72}$, it is the same answer."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the distance between the two points A(−3, 2) and B(1, −5).",
+        "steps": [
+          "The horizontal difference is $1-(-3)=1+3=4$, and the vertical difference is $-5-2=-7$.",
+          "$\\mathrm{AB}^2=4^2+(-7)^2=16+49=65$.",
+          "65 has no square number as a factor, so $\\mathrm{AB}=\\sqrt{65}$ stays as it is."
+        ],
+        "answer": "$\\sqrt{65}$ (about 8.06)",
+        "figure": {
+          "caption": "Two points A(−3, 2) and B(1, −5) on the coordinate plane. AB is the hypotenuse of the right triangle with horizontal difference 4 and vertical difference 7.",
+          "shape": "distance",
+          "numbers": "-3, 2, 1, -5"
+        }
+      },
+      {
+        "prompt": "Find the length of the diagonal of a rectangular prism that is 2 cm wide, 6 cm long, and 9 cm tall.",
+        "steps": [
+          "If the base diagonal is AC, then $\\mathrm{AC}^2=2^2+6^2=40$ (AC = $2\\sqrt{10}$, but we use it in squared form).",
+          "In △ACG, $\\mathrm{AG}^2=\\mathrm{AC}^2+9^2=40+81=121$.",
+          "$11^2=121$, so AG = 11 cm."
+        ],
+        "answer": "11 cm",
+        "figure": {
+          "caption": "A rectangular prism 2 cm wide, 6 cm long, and 9 cm tall, and the diagonal from vertex A to the farthest vertex G.",
+          "shape": "space-diagonal",
+          "numbers": "2, 6, 9"
+        }
+      },
+      {
+        "prompt": "Find the height of a regular square pyramid whose base is a square with side 4 cm and whose 4 lateral edges are each 6 cm.",
+        "steps": [
+          "The diagonal of the square base is $4\\sqrt{2}$ cm, and the perpendicular from the apex reaches the point where the diagonals cross. From that point to a vertex of the base is half of it, $2\\sqrt{2}$ cm.",
+          "If the height is $h$ cm, the lateral edge of 6 cm is the hypotenuse, so $h^2=6^2-(2\\sqrt{2})^2=36-8=28$.",
+          "$28=2^2\\times7$, so $h=2\\sqrt{7}$."
+        ],
+        "answer": "$2\\sqrt{7}$ cm (about 5.29 cm)"
+      }
+    ],
+    "summary": [
+      "The distance between two points $(x_1,\\ y_1)$ and $(x_2,\\ y_2)$ is the hypotenuse of the right triangle whose two sides are the differences of the coordinates: $\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$.",
+      "The diagonal of a rectangular prism with width $a$, length $b$, and height $c$ is $\\sqrt{a^2+b^2+c^2}$, found by using the Pythagorean theorem twice; it is easier to keep lengths along the way in squared form.",
+      "For the height of a cone or a pyramid, find the right triangle whose hypotenuse is the slant height or a lateral edge, and use the difference of squares."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

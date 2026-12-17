@@ -1,0 +1,638 @@
+{
+  "identities/binomial": {
+    "hook": {
+      "title": "If you multiply 1.01 by itself 10 times, about how much do you get?",
+      "lead": [
+        "If something grows by 1% every day, how many times larger is it after 10 days? Computing $1.01^{10}$ without a calculator is hard, but if you see $1.01=1+0.01$ and expand $(1+0.01)^{10}$, just the first few terms give a nearly exact value: $1+0.1+0.0045+0.00012=1.10462$.",
+        "What we used here is the binomial theorem, which writes out the expansion of $(a+b)^n$ in one go. The coefficients 1, 10, 45, 120, … can be counted with \"combinations,\" without repeated multiplication. We'll see why combinations appear by watching how letters are chosen from the parentheses."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Choose one from each set of parentheses and multiply",
+        "paragraphs": [
+          "Expanding $(a+b)^3=(a+b)(a+b)(a+b)$ means choosing $a$ or $b$ from each of the three parentheses, multiplying the choices, and adding the results over every way of choosing. There are $2\\times2\\times2=8$ ways to choose.",
+          "You get $a^2b$ when $b$ is chosen from exactly one of the three parentheses, and there are 3 ways to pick which parentheses gives the $b$. So the coefficient of $a^2b$ is 3, and $(a+b)^3=a^3+3a^2b+3ab^2+b^3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(a+b)^4$, what is the coefficient of $a^3b$?",
+          "choices": null,
+          "answer": "4",
+          "why": "You choose $b$ from one of the 4 parentheses and $a$ from the rest, so there are 4 ways."
+        }
+      },
+      {
+        "heading": "The coefficient is the number of combinations of parentheses that give b",
+        "paragraphs": [
+          "In $(a+b)^n$, you get $a^{n-r}b^r$ when you choose $b$ from $r$ of the $n$ parentheses and $a$ from the rest. The number of ways to do this is ${}_n\\mathrm{C}_r$, the number of combinations of $r$ chosen from $n$.",
+          "For example, the coefficient of $a^4b^2$ in $(a+b)^6$ is ${}_6\\mathrm{C}_2=\\frac{6\\times5}{2\\times1}=15$. Without multiplying six times, one combination calculation determines the coefficient."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(a+b)^5$, what is the coefficient of $a^3b^2$?",
+          "choices": null,
+          "answer": "10",
+          "why": "You decide which 2 of the 5 parentheses give $b$, so it's ${}_5\\mathrm{C}_2=\\frac{5\\times4}{2\\times1}=10$."
+        }
+      },
+      {
+        "heading": "Arrange the coefficients and you get Pascal's triangle",
+        "paragraphs": [
+          "Arrange the coefficients of $(a+b)^n$ in order starting from $n=0$, and they form a triangle: $\\begin{array}{c}1\\\\1\\quad1\\\\1\\quad2\\quad1\\\\1\\quad3\\quad3\\quad1\\\\1\\quad4\\quad6\\quad4\\quad1\\\\1\\quad5\\quad10\\quad10\\quad5\\quad1\\end{array}$ This is called Pascal's triangle.",
+          "The two ends are always 1, and each inner number is the sum of the two numbers just above it ($4+6=10$, and so on). Also, every row is symmetric, which expresses ${}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the $n=7$ row of Pascal's triangle ($1,\\ 7,\\ 21,\\ \\dots$), what is the 4th number, ${}_7\\mathrm{C}_3$?",
+          "choices": null,
+          "answer": "35",
+          "why": "${}_7\\mathrm{C}_3=\\frac{7\\times6\\times5}{3\\times2\\times1}=35$. You can also get it as $15+20$ from the $n=6$ row."
+        }
+      },
+      {
+        "heading": "With coefficients or signs, put them into a, b as a whole",
+        "paragraphs": [
+          "For $(3x-1)^3$, take $a=3x$ and $b=-1$ and put them into the formula. Don't forget to raise the coefficient 3 to the power too, as in $a^3=(3x)^3=27x^3$.",
+          "Since $b=-1$, terms where $b$ is chosen an odd number of times are negative and terms where it's chosen an even number of times are positive, so the signs alternate. $(3x-1)^3=27x^3-27x^2+9x-1$ (the $x^2$ term is $3\\times(3x)^2\\times(-1)=-27x^2$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x-3)^3$, what is the coefficient of $x$?",
+          "choices": null,
+          "answer": "27",
+          "why": "The $x$ term is the one where $b=-3$ is chosen twice: ${}_3\\mathrm{C}_2\\times x\\times(-3)^2=3\\times9x=27x$. $(-3)^2$ is positive."
+        }
+      },
+      {
+        "heading": "Pull out just the term you want from the general term",
+        "paragraphs": [
+          "You can find a single term without expanding everything. The term of $(a+b)^n$ in which $b$ is chosen $r$ times is ${}_n\\mathrm{C}_ra^{n-r}b^r$; this is called the general term.",
+          "For the $x^4$ term of $(3x+1)^6$, it's the term with $r=2$, where the exponent of $(3x)^{6-r}$ is 4. The coefficient is ${}_6\\mathrm{C}_2\\times3^4\\times1^2=15\\times81=1215$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x+1)^8$, what is the coefficient of $x^3$?",
+          "choices": null,
+          "answer": "56",
+          "why": "$x^3$ is the term where $x$ is chosen 3 times, and the coefficient is ${}_8\\mathrm{C}_3=\\frac{8\\times7\\times6}{3\\times2\\times1}=56$ (1 to any power is 1)."
+        }
+      },
+      {
+        "heading": "Powers of numbers close to 1 can be estimated from the first few terms",
+        "paragraphs": [
+          "The $1.01^{10}$ from the start lists the general terms ${}_{10}\\mathrm{C}_r(0.01)^r$ of $(1+0.01)^{10}$ for $r=0,1,2,3$. Each extra factor of $0.01$ makes a term 100 times smaller, so the later terms quickly become small enough to ignore.",
+          "When estimating a power of a number very close to 1, even the first two terms, $1+nx$, give a rough value. For $1.01^{10}$, that's $1+10\\times0.01=1.1$, and adding the third term $0.0045$ makes it more accurate."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you estimate $(1+0.02)^5$ with the first three terms of the binomial theorem, $1+{}_5\\mathrm{C}_1(0.02)+{}_5\\mathrm{C}_2(0.02)^2$, what do you get?",
+          "choices": null,
+          "answer": "1.104",
+          "why": "$1+5\\times0.02+10\\times0.0004=1+0.1+0.004=1.104$. The exact value is $1.10408\\dots$, which nearly matches."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The binomial theorem",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"combinations determine the coefficients\" is, precisely, the following binomial theorem. $n$ is a natural number, and $r$ runs from 0 to $n$. The symbol $\\sum$ means adding up all the terms obtained by putting the integers from 0 to $n$ in for $r$ in order (it's a symbol you learn in Math B); it says the same thing as the form written out on the right."
+        ],
+        "formulas": [
+          "(a+b)^n=\\sum_{r=0}^{n}{}_n\\mathrm{C}_r\\,a^{n-r}b^r={}_n\\mathrm{C}_0a^n+{}_n\\mathrm{C}_1a^{n-1}b+\\cdots+{}_n\\mathrm{C}_ra^{n-r}b^r+\\cdots+{}_n\\mathrm{C}_nb^n",
+          "{}_n\\mathrm{C}_r=\\frac{n!}{r!\\,(n-r)!}\\qquad(0!=1,\\ {}_n\\mathrm{C}_0={}_n\\mathrm{C}_n=1)"
+        ],
+        "after": [
+          "The coefficients ${}_n\\mathrm{C}_r$ are called binomial coefficients. The expansion has $n+1$ terms, and in every term the exponents of $a$ and $b$ add up to $n$.",
+          "In particular, with $a=1$ and $b=x$, $(1+x)^n=\\sum_{r=0}^{n}{}_n\\mathrm{C}_rx^r$, and the coefficient of $x^r$ is exactly ${}_n\\mathrm{C}_r$.",
+          "You can compute ${}_n\\mathrm{C}_r$ quickly by writing $r$ numbers counting down by 1 from $n$ in the numerator and the numbers from $r$ down to 1 in the denominator. ${}_6\\mathrm{C}_2=\\frac{6\\times5}{2\\times1}=15$ and ${}_8\\mathrm{C}_3=\\frac{8\\times7\\times6}{3\\times2\\times1}=56$. When $r$ is more than half of $n$, first switch to the smaller one using ${}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}$, then compute."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the coefficients are combinations, and Pascal's triangle",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's confirm the earlier idea of choosing from parentheses with equations. Expanding $(a+b)^n$ means adding all $2^n$ products made by choosing $a$ or $b$ from each of the $n$ parentheses. The products equal to $a^{n-r}b^r$ correspond to the ways of picking the $r$ parentheses that give $b$, so there are ${}_n\\mathrm{C}_r$ of them.",
+          "The \"sum of the two above\" in Pascal's triangle is the following identity. If $b$ is chosen from the first parentheses, you choose $r-1$ more from the remaining $n-1$; if $a$ is chosen, you choose $r$ $b$'s from the rest; so the total is the sum of the two cases."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_r={}_{n-1}\\mathrm{C}_{r-1}+{}_{n-1}\\mathrm{C}_r\\quad(1\\le r\\le n-1),\\qquad {}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}"
+        ],
+        "after": [
+          "The symmetry ${}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}$ holds because \"deciding the $r$ parentheses that give $b$\" is the same as \"deciding the $n-r$ parentheses that give $a$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general term, and how to use it with coefficients and signs",
+        "fold": null,
+        "paragraphs": [
+          "The expression used in the earlier \"pull out just the term you want\" is, precisely, term number $r+1$ of the expansion, called the general term. Since $r$ is counted from 0, $r=0$ is the 1st term."
+        ],
+        "formulas": [
+          "T_{r+1}={}_n\\mathrm{C}_r\\,a^{n-r}b^r"
+        ],
+        "after": [
+          "When $a$ or $b$ has a coefficient or a negative sign, put it in as a whole, as in $a=3x$, $b=-2$, and raise the coefficient and the sign to the power as well: $(3x)^{n-r}=3^{n-r}x^{n-r}$, $(-2)^r$. If $b$ is negative, terms where $r$ is odd are negative and those where it is even are positive.",
+          "When determining $r$ from the exponent of the term you want, check whether $x$ is in $a$, with exponent $n-r$, or in $b$, with exponent $r$. For the $x^2$ term of $(2+x)^5$, $x$ is in $b$, so $r=2$, and the coefficient is ${}_5\\mathrm{C}_2\\times2^3=80$.",
+          "Common mistake: $(x-4)^3=x^3-12x^2+48x-64$. $b^2=(-4)^2=16$ is positive, so the $x$ term is $+48x$, not $-48x$. The last term, $(-4)^3=-64$, is negative.",
+          "Common mistake: don't write $(3x+1)^3$ as $3x^3+9x^2+9x+1$. Raise the coefficient 3 to the power too, as in $(3x)^3=27x^3$ and $3\\times(3x)^2=27x^2$, to get $27x^3+27x^2+9x+1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sums of binomial coefficients",
+        "fold": null,
+        "paragraphs": [
+          "The binomial theorem is an identity that holds whatever numbers you put in for $a,\\ b$. Putting in $a=b=1$ shows that each row of Pascal's triangle adds up to $2^n$.",
+          "Putting in $a=1$ and $b=-1$ shows that the sum with alternating signs is 0 ($n\\ge1$). For example, when $n=5$, $1+5+10+10+5+1=32=2^5$ and $1-5+10-10+5-1=0$."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_0+{}_n\\mathrm{C}_1+\\cdots+{}_n\\mathrm{C}_n=2^n,\\qquad {}_n\\mathrm{C}_0-{}_n\\mathrm{C}_1+{}_n\\mathrm{C}_2-\\cdots+(-1)^n{}_n\\mathrm{C}_n=0\\quad(n\\ge1)"
+        ],
+        "after": [
+          "The first also agrees with the fact that there are $2^n$ ways in all to choose $a$ or $b$ from each of the $n$ parentheses."
+        ]
+      },
+      {
+        "heading": "Using it for approximation",
+        "fold": null,
+        "paragraphs": [
+          "The $1.01^{10}$ from the start is an approximation that applies the binomial theorem to $(1+0.01)^{10}$ and cuts it off after the 4th term, since the $(0.01)^r$ terms shrink rapidly as $r$ grows."
+        ],
+        "formulas": [
+          "(1+0.01)^{10}=1+{}_{10}\\mathrm{C}_1(0.01)+{}_{10}\\mathrm{C}_2(0.01)^2+{}_{10}\\mathrm{C}_3(0.01)^3+\\cdots\\approx1+0.1+0.0045+0.00012=1.10462"
+        ],
+        "after": [
+          "The sum of the remaining terms is only about $0.0000021$, so it agrees with the exact value $1.01^{10}=1.10462\\dots$ to five decimal places."
+        ]
+      },
+      {
+        "heading": "Expanding three terms (the multinomial theorem)",
+        "fold": "advanced",
+        "paragraphs": [
+          "For $(a+b+c)^n$, too, think of choosing one of $a,\\ b,\\ c$ from each set of parentheses. The coefficient of $a^pb^qc^r$ ($p+q+r=n$) is the number of ways to divide the $n$ parentheses into $p$ that give $a$, $q$ that give $b$, and $r$ that give $c$."
+        ],
+        "formulas": [
+          "\\text{coefficient of}\\ a^pb^qc^r=\\frac{n!}{p!\\,q!\\,r!}\\qquad(p+q+r=n)"
+        ],
+        "after": [
+          "For example, the coefficient of $a^2bc$ in $(a+b+c)^4$ is $\\frac{4!}{2!\\,1!\\,1!}=12$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(x+3)^4$.",
+        "steps": [
+          "With $a=x$, $b=3$, $n=4$, the coefficients are ${}_4\\mathrm{C}_r\\times3^r$. The binomial coefficients are $1,\\ 4,\\ 6,\\ 4,\\ 1$.",
+          "In order from $r=0$: $1\\times x^4$, $4\\times3x^3=12x^3$, $6\\times9x^2=54x^2$, $4\\times27x=108x$, $1\\times81=81$."
+        ],
+        "answer": "$x^4+12x^3+54x^2+108x+81$"
+      },
+      {
+        "prompt": "Expand $(3x-2)^4$.",
+        "steps": [
+          "Let $a=3x$ and $b=-2$. The terms are ${}_4\\mathrm{C}_r(3x)^{4-r}(-2)^r$, and terms with odd $r$ are negative.",
+          "$r=0$: $81x^4$. $r=1$: $4\\times27x^3\\times(-2)=-216x^3$. $r=2$: $6\\times9x^2\\times4=216x^2$.",
+          "$r=3$: $4\\times3x\\times(-8)=-96x$. $r=4$: $(-2)^4=16$."
+        ],
+        "answer": "$81x^4-216x^3+216x^2-96x+16$"
+      },
+      {
+        "prompt": "Find the constant term when $\\left(x^2+\\frac{2}{x}\\right)^6$ is expanded.",
+        "steps": [
+          "The general term is ${}_6\\mathrm{C}_r(x^2)^{6-r}\\left(\\frac{2}{x}\\right)^r={}_6\\mathrm{C}_r\\,2^r\\,x^{12-2r-r}={}_6\\mathrm{C}_r\\,2^r\\,x^{12-3r}$.",
+          "The constant term is the term where the exponent of $x$ is 0, so $12-3r=0$ gives $r=4$.",
+          "${}_6\\mathrm{C}_4\\times2^4=15\\times16=240$."
+        ],
+        "answer": "$240$"
+      }
+    ],
+    "summary": [
+      "$(a+b)^n={}_n\\mathrm{C}_0a^n+{}_n\\mathrm{C}_1a^{n-1}b+\\cdots+{}_n\\mathrm{C}_nb^n$. The coefficient of $a^{n-r}b^r$ is ${}_n\\mathrm{C}_r$, the number of ways to choose the $r$ parentheses that give $b$ out of $n$.",
+      "The coefficients also line up in Pascal's triangle: the ends are 1, each inner number is the sum of the two above, and each row is symmetric. Each row adds up to $2^n$.",
+      "Put coefficients and negative signs in as a whole, as in $a=3x$, $b=-2$, and raise both the coefficient and the sign to the power. To find a particular term, determine $r$ from the exponents in the general term ${}_n\\mathrm{C}_ra^{n-r}b^r$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "identities/identity": {
+    "hook": {
+      "title": "Why can 1/(1×2) + 1/(2×3) + … + 1/(99×100) be computed in an instant?",
+      "lead": [
+        "Bringing 99 fractions to a common denominator head-on is a lot of work. But using the equation $\\frac{1}{k(k+1)}=\\frac{1}{k}-\\frac{1}{k+1}$, the sum becomes $\\left(1-\\frac{1}{2}\\right)+\\left(\\frac{1}{2}-\\frac{1}{3}\\right)+\\cdots+\\left(\\frac{1}{99}-\\frac{1}{100}\\right)$; neighboring terms cancel, and $1-\\frac{1}{100}=\\frac{99}{100}$ is left.",
+        "This equation holds for any number you put in for $k$ (except 0 and $-1$, which make a denominator 0). An \"equation that always holds\" like this is called an identity. We'll learn two ways to determine coefficients so that an equation becomes an identity."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "An equation holds for particular values; an identity holds for all values",
+        "paragraphs": [
+          "$x^2=4$ is an equation that holds only when $x=2$ and $x=-2$. On the other hand, $(x+1)^2=x^2+2x+1$ holds no matter what number you put in for $x$. An equation like this is called an identity.",
+          "An identity expresses that \"a transformation of an expression is correct.\" Expansion formulas and the results of factoring are all identities."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following is an identity in $x$?",
+          "choices": [
+            "$(x-2)(x-2)=x^2-4$",
+            "$(x-2)(x+2)=x^2-4$",
+            "$x(x+2)=x^2+2$"
+          ],
+          "answer": "$(x-2)(x+2)=x^2-4$",
+          "why": "Expanding the left side gives the same expression as the right side, so it holds for every $x$. The first is an equation whose left side is $x^2-4x+4$ and which holds only when $x=2$; the third is an equation whose left side is $x^2+2x$ and which holds only when $x=1$."
+        }
+      },
+      {
+        "heading": "In an identity, the coefficients of terms of the same degree match",
+        "paragraphs": [
+          "Determine the constants $a,\\ b$ so that $a(x+1)+b(x-1)=3x+5$ is an identity in $x$. Simplifying the left side gives $(a+b)x+(a-b)$.",
+          "For $(a+b)x+(a-b)=3x+5$ to hold for every $x$, the coefficients of $x$ and the constant terms must each be equal: $a+b=3$ and $a-b=5$. Solving this system gives $a=4,\\ b=-1$. This is called the method of comparing coefficients."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $ax+6=3x+b$ is an identity in $x$, what is the value of $a+b$?",
+          "choices": null,
+          "answer": "9",
+          "why": "Comparing the coefficients of $x$ gives $a=3$, and comparing the constant terms gives $b=6$, so $a+b=9$."
+        }
+      },
+      {
+        "heading": "Substitute convenient values to determine the coefficients one at a time",
+        "paragraphs": [
+          "An identity holds for every $x$, so you may substitute values that make the calculation easy. In $a(x+2)+b(x-2)=6x-4$, putting in $x=2$ makes the $b$ term vanish: $4a=8$, so $a=2$.",
+          "Putting in $x=-2$ makes the $a$ term vanish: $-4b=-16$, so $b=4$. The trick is to choose values that make a factor in parentheses 0; this is called the method of substituting values."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $a(x-1)+b(x+3)=4x+8$ is an identity in $x$, what is the value of $b$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Substituting $x=1$ makes the $a$ term vanish: $4b=12$, so $b=3$ (putting in $x=-3$ gives $a=1$)."
+        }
+      },
+      {
+        "heading": "After finding values by substitution, don't forget to check",
+        "paragraphs": [
+          "The values $a=2,\\ b=4$ obtained by substitution are only the condition for \"it holds at $x=2$ and $x=-2$.\" We don't yet know whether it holds for every $x$.",
+          "So expand $2(x+2)+4(x-2)$ and check that it equals $6x-4$. You can also do the check by substitution, using the property that an equation of polynomials of degree at most 1 is an identity if it holds for two different values, and one of degree at most 2 if it holds for three different values."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To conclude that an equation whose two sides are polynomials of degree at most 3 is an identity, at least how many different values of $x$ do you need to check that it holds for?",
+          "choices": null,
+          "answer": "4",
+          "why": "An equation of polynomials of degree at most $n$ is an identity if it holds for $n+1$ different values. For degree at most 3, that's 4 values."
+        }
+      },
+      {
+        "heading": "Clear the denominators of fractional expressions to make an identity too",
+        "paragraphs": [
+          "$\\frac{1}{x(x+1)}=\\frac{a}{x}+\\frac{b}{x+1}$ from the start is an equation we want to be an identity holding for $x\\neq0,\\ -1$. Multiplying both sides by $x(x+1)$ gives $1=a(x+1)+bx$.",
+          "This polynomial equation holds for every $x$ other than 0 and $-1$, so in fact it also holds at $x=0,\\ -1$ (we'll see why in the rigorous part). $x=0$ gives $a=1$, and $x=-1$ gives $-b=1$, so $b=-1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\frac{1}{(x-1)(x+1)}=\\frac{a}{x-1}+\\frac{b}{x+1}$ is an identity, what is the value of $a$?",
+          "choices": null,
+          "answer": "1/2",
+          "why": "Clearing the denominators gives $1=a(x+1)+b(x-1)$. Putting in $x=1$ gives $1=2a$, so $a=\\frac{1}{2}$ ($x=-1$ gives $b=-\\frac{1}{2}$)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of an identity",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"an equation that holds for all values\" is, precisely, as follows. An equation that holds for every value in the range where both sides are defined is called an identity. When we focus on the letter $x$, we call it an identity in $x$.",
+          "In an equation involving rational expressions, values that make a denominator 0 are \"values where the sides are not defined,\" so if it holds for all values except those, it is an identity. The $\\frac{1}{k(k+1)}=\\frac{1}{k}-\\frac{1}{k+1}$ from the start is an identity that holds for every $k$ with $k\\neq0,\\ -1$."
+        ],
+        "after": [
+          "By contrast, an equation that holds only for particular values is called an equation to be solved, and the values that make it hold are called its solutions. Both are \"equations,\" but they ask completely different questions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The method of comparing coefficients",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the coefficients of terms of the same degree match\" comes from the following property. $ax^2+bx+c=0$ is an identity in $x$ only when $a=b=c=0$. Applying this to the difference of the two sides, two polynomials are identically equal exactly when the coefficients of terms of the same degree are all equal. The same holds for degree 3 and higher."
+        ],
+        "formulas": [
+          "ax^2+bx+c=a'x^2+b'x+c'\\ \\text{is an identity}\\iff a=a',\\ b=b',\\ c=c'"
+        ],
+        "after": [
+          "Derivation: suppose $ax^2+bx+c=0$ holds for every $x$. Putting in $x=0$ gives $c=0$; putting in $x=1$ and $x=-1$ gives $a+b=0$ and $a-b=0$, so $a=b=0$. Conversely, if $a=b=c=0$, it of course holds for every $x$.",
+          "Common mistake: watch the signs when expanding. $a(x-3)^2=ax^2-6ax+9a$, so the coefficient of $x$ is $-6a$. Don't confuse it with $(x+3)^2$ and write $+6a$.",
+          "Common mistake: compare the coefficients of every degree. In $a(x+1)+b(x-1)=4x$, if you compare only the coefficients of $x$ to get $a+b=4$ and drop the constant terms' $a-b=0$, you can't determine $a,\\ b$. The correct answer is $a=b=2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The method of substituting values, and why the check is needed",
+        "fold": null,
+        "paragraphs": [
+          "The reason for the earlier \"after finding values by substitution, check\" is the following property. If a polynomial of degree at most $n$ equals 0 at $n+1$ different values, then it is the polynomial whose coefficients are all 0 (identically 0). So an equation whose two sides have degree at most $n$ is an identity if it holds for $n+1$ different values.",
+          "In the method of substituting values, answer in two stages: (1) substitute values such as those that make a factor 0, and find the coefficients (what you get here is a necessary condition); (2) put the coefficients you found back into the original equation, expand, and check that both sides agree (the sufficient condition). If both sides have degree at most $n$ and you substituted $n+1$ different values, the property above tells you that (2) holds, but checking by expanding is the sure way."
+        ],
+        "after": [
+          "If you skip the check, you can get a wrong answer for an equation that can't be made an identity. Putting $x=1,\\ 2,\\ 0$ into $a(x-1)(x-2)+b(x-1)+c=x^3$ gives $c=1,\\ b=7,\\ a=3$, but substituting back, the left side is $3x^2-2x$, which is not $x^3$. The left side has degree at most 2, so no constants could make it an identity in the first place.",
+          "Common mistake: also watch for arithmetic errors when substituting. Putting $x=1$ into $3x^2-5x+1$ gives $3-5+1=-1$; don't drop the sign of $-5x$ and get 9."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Identities with rational expressions, and partial fraction decomposition",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"clear the denominators\" is the following procedure. Multiply both sides by the product of the denominators to get a polynomial equation, and determine the coefficients so that it becomes an identity. The polynomial equation obtained by clearing denominators holds for every value except the finitely many values that make a denominator 0.",
+          "If a polynomial equation holds for infinitely many values, the difference polynomial is 0 at infinitely many values, so it is identically 0. That's why substituting values that make a denominator 0 still gives the correct coefficients. Splitting a single rational expression into a sum of rational expressions like this is called partial fraction decomposition."
+        ],
+        "formulas": [
+          "\\frac{1}{x(x+1)}=\\frac{1}{x}-\\frac{1}{x+1}\\qquad(x\\neq0,\\ -1)"
+        ],
+        "after": [
+          "The sum at the start lines up this expression for $k=1,\\ 2,\\ \\dots,\\ 99$. In general, $\\frac{1}{1\\times2}+\\frac{1}{2\\times3}+\\cdots+\\frac{1}{n(n+1)}=1-\\frac{1}{n+1}=\\frac{n}{n+1}$, which is $\\frac{99}{100}$ when $n=99$.",
+          "Common mistake: you can't substitute $x=0$ into the original equation of rational expressions itself (a denominator becomes 0). What you substitute into is the polynomial equation after clearing denominators."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions that hold for every value of k (identities in k)",
+        "fold": "advanced",
+        "paragraphs": [
+          "A condition like \"it holds whatever the value of $k$\" can also be treated as an identity in $k$. To find the point that the line $(2k+1)x+(k-1)y-(5k+1)=0$ passes through regardless of the value of $k$, arrange it in terms of $k$: $k(2x+y-5)+(x-y-1)=0$."
+        ],
+        "formulas": [
+          "k(2x+y-5)+(x-y-1)=0\\ \\text{is an identity in}\\ k\\iff 2x+y-5=0,\\ x-y-1=0\\iff x=2,\\ y=1"
+        ],
+        "after": [
+          "A linear expression in $k$ is identically 0 exactly when the coefficient of $k$ and the constant term are both 0. For every $k$, this line passes through the point $(2,\\,1)$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the constants $a,\\ b,\\ c$ so that $a(x-2)^2+b(x-2)+c=3x^2-x+2$ is an identity in $x$ (method of comparing coefficients).",
+        "steps": [
+          "Expand the left side: $a(x^2-4x+4)+b(x-2)+c=ax^2+(-4a+b)x+(4a-2b+c)$.",
+          "Comparing coefficients: $a=3$, $-4a+b=-1$, $4a-2b+c=2$.",
+          "From $a=3$, $b=-1+12=11$ and $c=2-12+22=12$."
+        ],
+        "answer": "$a=3,\\ b=11,\\ c=12$"
+      },
+      {
+        "prompt": "Find the constants $a,\\ b,\\ c$ so that $a(x+1)(x-3)+b(x-3)+c=2x^2+x-4$ is an identity in $x$ (method of substituting values).",
+        "steps": [
+          "Substituting $x=3$ makes the $a,\\ b$ terms vanish: $c=18+3-4=17$.",
+          "Substituting $x=-1$ gives $-4b+c=2-1-4=-3$, so $-4b=-20$ and $b=5$.",
+          "Substituting $x=0$ gives $-3a-3b+c=-4$, so $-3a-15+17=-4$ and $a=2$.",
+          "Check: $2(x^2-2x-3)+5(x-3)+17=2x^2+x-4$, so it is an identity."
+        ],
+        "answer": "$a=2,\\ b=5,\\ c=17$"
+      },
+      {
+        "prompt": "Find the constants $a,\\ b$ so that $\\frac{3x+1}{(x+1)(x-1)}=\\frac{a}{x+1}+\\frac{b}{x-1}$ is an identity.",
+        "steps": [
+          "Multiply both sides by $(x+1)(x-1)$: $3x+1=a(x-1)+b(x+1)$. It's enough for this polynomial equation to be an identity.",
+          "Substituting $x=1$ gives $4=2b$, so $b=2$. Substituting $x=-1$ gives $-2=-2a$, so $a=1$.",
+          "Check: $(x-1)+2(x+1)=3x+1$, which matches. The original equation holds for $x\\neq\\pm1$."
+        ],
+        "answer": "$a=1,\\ b=2$"
+      }
+    ],
+    "summary": [
+      "An identity is an equation that holds for every value where both sides are defined. Distinguish it from an equation that holds only for particular values.",
+      "In a polynomial identity, the coefficients of terms of the same degree are all equal (method of comparing coefficients). With the method of finding them by substituting values such as those that make a factor 0 (method of substituting values), always check at the end, for example by expanding.",
+      "For an identity with rational expressions, determine the coefficients so that the polynomial equation obtained by clearing denominators is an identity. Using this partial fraction decomposition, sums like $\\frac{1}{k(k+1)}=\\frac{1}{k}-\\frac{1}{k+1}$ become easy to compute."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "identities/inequality-proof": {
+    "hook": {
+      "title": "Fencing a 16 m² flower bed: which shape needs the shortest fence?",
+      "lead": [
+        "Fix the area of a rectangular flower bed at 16 m² and put a fence around it. A 2 m by 8 m bed needs 20 m of fence, and a 1 m by 16 m bed needs 34 m. A 4 m by 4 m square needs 16 m, and this seems to be the shortest.",
+        "But \"the shortest of the ones we tried\" doesn't rule out a shorter shape. To show that \"every shape needs 16 m or more,\" we need to prove an inequality. We'll use two tools, taking the difference and writing it as a square, and the relationship between the arithmetic mean and the geometric mean, and we'll also check when equality holds."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Which is larger is decided by the sign of the difference",
+        "paragraphs": [
+          "To show $A\\ge B$, it's enough to show that the difference $A-B$ is 0 or more. For example, for $x^2+4\\ge4x$, the difference is $x^2-4x+4=(x-2)^2$.",
+          "The square of a real number is 0 or more, so $(x-2)^2\\ge0$, that is, $x^2+4\\ge4x$, holds for every real number $x$. The difference is 0 only when $x=2$, and then equality holds."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a real number $x$, how do $x^2+9$ and $6x$ compare?",
+          "choices": [
+            "Always $x^2+9\\ge6x$",
+            "Always $x^2+9\\le6x$",
+            "It depends on $x$"
+          ],
+          "answer": "Always $x^2+9\\ge6x$",
+          "why": "The difference is $x^2-6x+9=(x-3)^2\\ge0$. Equality holds when $x=3$."
+        }
+      },
+      {
+        "heading": "Complete the square to get \"a square + a positive number\"",
+        "paragraphs": [
+          "Even when the difference isn't a square as it stands, completing the square reveals it. $x^2-6x+10=(x-3)^2+1$ is a square plus the positive number 1, so it is always 1 or more, and in particular positive.",
+          "The same works with two letters. From $a^2+b^2-2ab=(a-b)^2\\ge0$, $a^2+b^2\\ge2ab$ holds for all real numbers $a,\\ b$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the minimum value of $x^2-2x+5$?",
+          "choices": null,
+          "answer": "4",
+          "why": "$x^2-2x+5=(x-1)^2+4$, and $(x-1)^2\\ge0$, so it is 4 or more. It equals 4 when $x=1$."
+        }
+      },
+      {
+        "heading": "Always state when equality holds, too",
+        "paragraphs": [
+          "After proving an inequality, also find and state when equality holds. Only by saying whether the \"equal\" part of \"greater than or equal to\" really happens, and if so when, does the content of the inequality become clear. A sum of squares $P^2+Q^2$ is 0 only when $P=0$ and $Q=0$, so use this to find the condition for equality.",
+          "For $(a-2b)^2+(b-1)^2\\ge0$, equality holds when $a-2b=0$ and $b-1=0$, that is, when $b=1,\\ a=2$. Even if one square is 0, if the other is positive, the sum stays positive."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When does $(a-b)^2+(b-3)^2=0$ hold?",
+          "choices": [
+            "$a=0,\\ b=3$",
+            "$a=3,\\ b=3$",
+            "$a=3,\\ b=0$"
+          ],
+          "answer": "$a=3,\\ b=3$",
+          "why": "Both squares are 0: $b-3=0$ gives $b=3$, and $a-b=0$ gives $a=3$."
+        }
+      },
+      {
+        "heading": "The arithmetic mean is never smaller than the geometric mean",
+        "paragraphs": [
+          "For positive numbers $a,\\ b$, $\\frac{a+b}{2}$ is called the arithmetic mean and $\\sqrt{ab}$ the geometric mean. If $a=2,\\ b=8$, the arithmetic mean is 5 and the geometric mean is $\\sqrt{16}=4$.",
+          "$\\frac{a+b}{2}\\ge\\sqrt{ab}$ always holds. That's because the difference is $\\frac{a+b}{2}-\\sqrt{ab}=\\frac{(\\sqrt a-\\sqrt b)^2}{2}\\ge0$, and equality holds when $\\sqrt a=\\sqrt b$, that is, when $a=b$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $a=3,\\ b=27$, what is the value of the geometric mean $\\sqrt{ab}$?",
+          "choices": null,
+          "answer": "9",
+          "why": "$\\sqrt{3\\times27}=\\sqrt{81}=9$. The arithmetic mean is $\\frac{3+27}{2}=15$, which is indeed at least the geometric mean."
+        }
+      },
+      {
+        "heading": "If the product is fixed, the sum has a smallest value",
+        "paragraphs": [
+          "For the flower bed at the start, if one side is $x$ m ($x>0$), the other side is $\\frac{16}{x}$ m, and the length of the fence is $2\\left(x+\\frac{16}{x}\\right)$. $x$ and $\\frac{16}{x}$ are positive, and their product is fixed at 16.",
+          "By the relationship between the arithmetic and geometric means, $x+\\frac{16}{x}\\ge2\\sqrt{x\\times\\frac{16}{x}}=2\\sqrt{16}=8$, so the fence is always 16 m or more. Equality holds when $x=\\frac{16}{x}$, which with $x>0$ gives $x=4$, so we've proved that the square needs the shortest fence. Move the length of the side in this figure and check for yourself."
+        ],
+        "demo": {
+          "id": "identities/inequality-proof:rectangle"
+        },
+        "quick": {
+          "q": "When $x>0$, what is the minimum value of $3x+\\frac{27}{x}$?",
+          "choices": null,
+          "answer": "18",
+          "why": "$3x$ and $\\frac{27}{x}$ are positive with product 81, so $3x+\\frac{27}{x}\\ge2\\sqrt{81}=18$. Equality holds when $3x=\\frac{27}{x}$, so $x^2=9$, and with $x>0$, $x=3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The basics of proving inequalities",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"decided by the sign of the difference\" is, precisely, the following equivalent rephrasing. For real numbers $A,\\ B$, $A>B$ is the same as $A-B>0$, and $A\\ge B$ is the same as $A-B\\ge0$.",
+          "The tool for checking the sign of a difference is the following property of squares of real numbers. A sum of squares is 0 only when every square is 0."
+        ],
+        "formulas": [
+          "A\\ge B\\iff A-B\\ge0",
+          "a^2\\ge0\\ \\ (\\text{equality when}\\ a=0),\\qquad a^2+b^2=0\\iff a=b=0\\qquad(a,\\ b\\ \\text{real})"
+        ],
+        "after": [
+          "In a proof, proceed in this order: (1) form the difference $A-B$; (2) rewrite it by factoring or completing the square into a form such as a square, a sum of squares, or a product of positive numbers; (3) state why that form is 0 or more (or positive); (4) state the condition for equality."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inequalities shown with sums of squares",
+        "fold": null,
+        "paragraphs": [
+          "The earlier $a^2+b^2\\ge2ab$ can be extended to three letters. For $a^2+b^2+c^2\\ge ab+bc+ca$, doubling the difference splits it into a sum of three squares."
+        ],
+        "formulas": [
+          "a^2+b^2\\ge2ab\\qquad(\\text{equality when}\\ a=b)",
+          "2\\{(a^2+b^2+c^2)-(ab+bc+ca)\\}=(a-b)^2+(b-c)^2+(c-a)^2\\ge0\\qquad(\\text{equality when}\\ a=b=c)"
+        ],
+        "after": [
+          "We double the difference to create doubled terms like $2ab$ and fit everything into squares. Doubling doesn't change the sign, so showing that the difference is 0 or more works the same way.",
+          "Common mistake: don't write $a^2+b^2-2ab$ as $(a+b)^2$. $(a+b)^2=a^2+2ab+b^2$, and the sign of the $ab$ term doesn't match. The correct form is $(a-b)^2$. Expand to check."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inequalities with square roots or absolute values",
+        "fold": null,
+        "paragraphs": [
+          "When square roots or absolute values make it hard to write the difference as a square, square both sides and compare. But this works only when both sides are 0 or more. If $A\\ge0,\\ B\\ge0$, then $A\\ge B$ is the same as $A^2\\ge B^2$.",
+          "For example, when $a>0,\\ b>0$, $(\\sqrt a+\\sqrt b)^2-(\\sqrt{a+b})^2=2\\sqrt{ab}>0$, and both sides are positive, so $\\sqrt a+\\sqrt b>\\sqrt{a+b}$."
+        ],
+        "formulas": [
+          "\\text{when}\\ A\\ge0,\\ B\\ge0:\\quad A\\ge B\\iff A^2\\ge B^2",
+          "(|a|+|b|)^2-|a+b|^2=2(|ab|-ab)\\ge0\\ \\Longrightarrow\\ |a|+|b|\\ge|a+b|\\qquad(\\text{equality when}\\ ab\\ge0)"
+        ],
+        "after": [
+          "Common mistake: don't square both sides and compare without checking their signs. $-3<2$, but squaring gives $9>4$, which reverses the order."
+        ]
+      },
+      {
+        "heading": "Inequalities with conditions",
+        "fold": null,
+        "paragraphs": [
+          "When the letters come with a condition such as \"greater than 1,\" factor the difference and use the condition to decide the sign of each factor. To show $ab+1>a+b$ when $a>1,\\ b>1$, the difference is $ab+1-a-b=(a-1)(b-1)$.",
+          "By the condition, $a-1>0,\\ b-1>0$, so the product is positive and $ab+1>a+b$ holds. For example, if $a=2,\\ b=3$, then $7>5$."
+        ],
+        "formulas": [
+          "ab+1-(a+b)=(a-1)(b-1)>0\\qquad(a>1,\\ b>1)"
+        ],
+        "after": [
+          "In the proof, state where you used the condition. If you drop the condition, as with $a=\\frac12,\\ b=3$, the difference is $\\left(-\\frac12\\right)\\times2=-1$, which is negative, and the inequality doesn't hold."
+        ]
+      },
+      {
+        "heading": "The relationship between the arithmetic mean and the geometric mean",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"the arithmetic mean is never smaller than the geometric mean\" is, precisely, the following relationship (the AM–GM inequality). It assumes $a>0,\\ b>0$, and equality holds only when $a=b$. It is also often used in the doubled form $a+b\\ge2\\sqrt{ab}$."
+        ],
+        "formulas": [
+          "\\frac{a+b}{2}\\ge\\sqrt{ab}\\quad\\left(a+b\\ge2\\sqrt{ab}\\right)\\qquad(a>0,\\ b>0,\\ \\text{equality when}\\ a=b)",
+          "\\frac{a+b}{2}-\\sqrt{ab}=\\frac{(\\sqrt a)^2-2\\sqrt a\\sqrt b+(\\sqrt b)^2}{2}=\\frac{(\\sqrt a-\\sqrt b)^2}{2}\\ge0"
+        ],
+        "after": [
+          "How to use it: if the product $ab$ of two positive numbers is fixed, the sum $a+b$ is $2\\sqrt{ab}$ or more, and takes that value when $a=b$. When $x>0$, $kx+\\frac{m}{x}$ ($k,\\ m>0$) is $2\\sqrt{km}$ or more, with equality when $kx=\\frac{m}{x}$. Conversely, if the sum is fixed, the product $ab$ is at most $\\left(\\frac{a+b}{2}\\right)^2$.",
+          "Common mistake: when finding $x$ from the condition for equality, use $x>0$. $x=\\frac{49}{x}$ gives $x^2=49$, so $x=\\pm7$, but since $x>0$, only $x=7$.",
+          "Common mistake: check that the $x$ where equality holds lies in the range you're considering. For $x\\ge4$, even though $x+\\frac{1}{x}\\ge2$, the equality point $x=1$ is outside the range, so the minimum is not 2. In this range, $\\left(x+\\frac{1}{x}\\right)-\\frac{17}{4}=\\frac{(x-4)(4x-1)}{4x}\\ge0$, so the minimum is $\\frac{17}{4}$, at $x=4$.",
+          "Common mistake: you can't use it when $a$ or $b$ might be negative. For $x<0$, $x+\\frac{16}{x}$ is negative and is not 8 or more."
+        ],
+        "back": true
+      },
+      {
+        "heading": "An inequality for the product of sums of squares",
+        "fold": "advanced",
+        "paragraphs": [
+          "For real numbers $a,\\ b,\\ x,\\ y$, the following inequality (the Cauchy–Schwarz inequality) holds. Subtracting the right side from the left side, then expanding and simplifying, gives a single square."
+        ],
+        "formulas": [
+          "(a^2+b^2)(x^2+y^2)-(ax+by)^2=a^2y^2-2abxy+b^2x^2=(ay-bx)^2\\ge0",
+          "(a^2+b^2)(x^2+y^2)\\ge(ax+by)^2\\qquad(\\text{equality when}\\ ay=bx)"
+        ],
+        "after": [
+          "This too can be shown by the same method of \"taking the difference and making it a square.\" For example, when $x^2+y^2=1$, $(3^2+4^2)(x^2+y^2)\\ge(3x+4y)^2$ gives $(3x+4y)^2\\le25$, so $3x+4y$ is at most 5."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For real numbers $x,\\ y$, prove $x^2+y^2\\ge2(x+y-1)$ and state when equality holds.",
+        "steps": [
+          "Take the difference: $x^2+y^2-2(x+y-1)=x^2-2x+1+y^2-2y+1$.",
+          "Combining each part into a square gives $(x-1)^2+(y-1)^2$.",
+          "Both squares are 0 or more, so the difference is 0 or more. Therefore $x^2+y^2\\ge2(x+y-1)$.",
+          "Equality holds when $x-1=0$ and $y-1=0$, that is, when $x=y=1$."
+        ],
+        "answer": "The difference is $(x-1)^2+(y-1)^2\\ge0$, so the inequality holds. Equality holds when $x=y=1$."
+      },
+      {
+        "prompt": "When $x>0$, find the minimum value of $\\frac{x}{2}+\\frac{8}{x}$ and the value of $x$ at which it occurs.",
+        "steps": [
+          "Since $x>0$, $\\frac{x}{2}>0$ and $\\frac{8}{x}>0$. Their product is $\\frac{x}{2}\\times\\frac{8}{x}=4$, which is fixed.",
+          "By the relationship between the arithmetic and geometric means, $\\frac{x}{2}+\\frac{8}{x}\\ge2\\sqrt4=4$.",
+          "Equality holds when $\\frac{x}{2}=\\frac{8}{x}$: $x^2=16$ gives $x=\\pm4$, and since $x>0$, $x=4$."
+        ],
+        "answer": "The minimum value is $4$, at $x=4$"
+      },
+      {
+        "prompt": "When $a>0,\\ b>0$, prove $\\left(a+\\frac{1}{b}\\right)\\left(b+\\frac{4}{a}\\right)\\ge9$.",
+        "steps": [
+          "Expand the left side: $ab+4+1+\\frac{4}{ab}=ab+\\frac{4}{ab}+5$.",
+          "Since $ab>0$, the relationship between the arithmetic and geometric means gives $ab+\\frac{4}{ab}\\ge2\\sqrt{4}=4$.",
+          "So the left side $\\ge4+5=9$. Equality holds when $ab=\\frac{4}{ab}$, so $(ab)^2=4$, and since $ab>0$, when $ab=2$.",
+          "Note: multiplying $a+\\frac{1}{b}\\ge2\\sqrt{\\frac{a}{b}}$ and $b+\\frac{4}{a}\\ge2\\sqrt{\\frac{4b}{a}}$ gives \"left side $\\ge8$,\" which is itself a true inequality. But the two equality conditions ($ab=1$ and $ab=4$) can't hold at the same time, so the left side never equals 8, and this method can't show that it is 9 or more."
+        ],
+        "answer": "Left side $=ab+\\frac{4}{ab}+5\\ge4+5=9$. Equality holds when $ab=2$."
+      }
+    ],
+    "summary": [
+      "Prove $A\\ge B$ by showing the difference $A-B\\ge0$. Rewrite it as a sum of squares or a similar form by factoring or completing the square, and use the fact that the square of a real number is 0 or more.",
+      "If $a>0,\\ b>0$, then $\\frac{a+b}{2}\\ge\\sqrt{ab}$ (equality when $a=b$). The sum of two positive numbers with a fixed product is $2\\sqrt{ab}$ or more, and when $x>0$, $kx+\\frac{m}{x}\\ge2\\sqrt{km}$.",
+      "In proofs and minimum problems, always check the condition for equality and whether it lies in the range you're considering (being positive, $x\\ge4$, and so on)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

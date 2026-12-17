@@ -1,0 +1,1018 @@
+{
+  "quadratic-function/vertex": {
+    "hook": {
+      "title": "When does a thrown ball reach its highest point?",
+      "lead": [
+        "Suppose you throw a ball straight up from 1 m above the ground, and its height after $t$ seconds is $h=-5t^2+20t+1$ (m) (we ignore air resistance). After how many seconds is it highest, and how high is it then?",
+        "The graph is a hill-shaped parabola, and the answer is the top of the hill, that is, the coordinates of the vertex. If you rewrite the equation a little, the vertex appears \"written right there\" in it. This rewriting is called completing the square."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The vertex is halfway between two points at the same height",
+        "paragraphs": [
+          "If you plug $x=1,\\ 2,\\ \\ldots,\\ 7$ into $y=x^2-8x+14$, you get $y$ values $7,\\ 2,\\ -1,\\ -2,\\ -1,\\ 2,\\ 7$. The same values line up on the left and right of $x=4$.",
+          "A parabola is symmetric about the line through its vertex parallel to the $y$-axis. This line is called the axis. If there are two points at the same height, like $(1,\\,7)$ and $(7,\\,7)$, the axis is halfway between them, at $x=\\frac{1+7}{2}=4$, and the vertex is $(4,\\,-2)$."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2-8x+14$. The axis is at $x=4$, halfway between the two points $(1,\\,7)$ and $(7,\\,7)$ at the same height, and the vertex is $(4,\\,-2)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  9
+                ],
+                "y": [
+                  -3,
+                  15
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 8*x + 14",
+                  "label": "y = x² − 8x + 14",
+                  "labelAt": 7.6
+                },
+                {
+                  "x": "4",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 7,
+                  "label": "(1, 7)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 7,
+                  "y": 7,
+                  "label": "(7, 7)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": -2,
+                  "label": "vertex (4, −2)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A parabola passes through the two points $(0,\\,7)$ and $(6,\\,7)$. Its axis is $x=$ what?",
+          "choices": null,
+          "answer": "3",
+          "why": "It is halfway between two points at the same height $7$, so $x=\\frac{0+6}{2}=3$."
+        }
+      },
+      {
+        "heading": "Complete the square, and you can read the vertex from the equation",
+        "paragraphs": [
+          "$x^2-8x+14$ can be rewritten as $(x-4)^2-2$. Expanding gives $x^2-8x+16-2=x^2-8x+14$, so it really is the same expression.",
+          "$(x-4)^2$ is a square, so it is 0 or greater, and it equals 0 only when $x=4$. So $y$ takes its minimum value $-2$ at $x=4$, and the vertex is $(4,\\,-2)$. In general, the vertex of $y=a(x-p)^2+q$ is $(p,\\,q)$, and the axis is the line $x=p$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the vertex of $y=(x+5)^2+2$?",
+          "choices": [
+            "$(5,\\,2)$",
+            "$(-5,\\,2)$",
+            "$(2,\\,-5)$"
+          ],
+          "answer": "$(-5,\\,2)$",
+          "why": "$x+5=x-(-5)$, so $p=-5$ and $q=2$. The sign inside the parentheses is the opposite of the sign of the vertex's $x$-coordinate."
+        }
+      },
+      {
+        "heading": "Use half the coefficient of x to make a perfect square",
+        "paragraphs": [
+          "Let's complete the square for $x^2+10x+18$. Using $5$, half of the $x$-coefficient $10$, we have $(x+5)^2=x^2+10x+25$, so $x^2+10x$ is $(x+5)^2-25$.",
+          "So $x^2+10x+18=(x+5)^2-25+18=(x+5)^2-7$, and the vertex is $(-5,\\,-7)$. The trick is not to forget to subtract the $25$ you added. It works the same when the $x$-coefficient is odd: $x^2+3x+1=\\left(x+\\frac{3}{2}\\right)^2-\\frac{9}{4}+1=\\left(x+\\frac{3}{2}\\right)^2-\\frac{5}{4}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you complete the square as $x^2-2x+6=(x-1)^2+q$, what is $q$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$(x-1)^2=x^2-2x+1$, so $x^2-2x+6=(x-1)^2-1+6=(x-1)^2+5$."
+        }
+      },
+      {
+        "heading": "When x² has a coefficient, factor it out first",
+        "paragraphs": [
+          "For $y=2x^2-12x+11$, factor the $x^2$-coefficient $2$ out of the terms up to the $x$ term: $y=2(x^2-6x)+11$. Completing the square inside the parentheses gives $x^2-6x=(x-3)^2-9$.",
+          "$y=2\\{(x-3)^2-9\\}+11=2(x-3)^2-18+11=2(x-3)^2-7$, so the vertex is $(3,\\,-7)$. The $2$ outside the braces also multiplies the $-9$ inside, giving $-18$. It works the same when the $x^2$-coefficient is negative: from $y=-x^2-6x-5=-\\{(x+3)^2-9\\}-5=-(x+3)^2+4$, the vertex is $(-3,\\,4)$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the vertex of $y=2x^2+8x+3$?",
+          "choices": [
+            "$(2,\\,-5)$",
+            "$(-2,\\,-1)$",
+            "$(-2,\\,-5)$"
+          ],
+          "answer": "$(-2,\\,-5)$",
+          "why": "$y=2(x^2+4x)+3=2\\{(x+2)^2-4\\}+3=2(x+2)^2-5$. If you forget to multiply the $-4$ by $2$, you get $-1$."
+        }
+      },
+      {
+        "heading": "The vertex and the y-intercept are enough to draw the graph",
+        "paragraphs": [
+          "You can draw the graph of $y=x^2-8x+14$ once you know the vertex $(4,\\,-2)$ and the point $(0,\\,14)$ where $x=0$. Since the graph is symmetric about the axis $x=4$, it also passes through $(8,\\,14)$, at the same height as $(0,\\,14)$.",
+          "Going the other way, to read the vertex from a graph, look for the lowest (or highest) point, or find the $x$ halfway between two points at the same height and read $y$ at that $x$. If the $x^2$-coefficient is positive, the parabola opens upward and the vertex is the lowest point; if it is negative, it opens downward and the vertex is the highest point."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A parabola passes through $(0,\\,5)$ and $(4,\\,5)$, and the $y$-coordinate of its vertex is $1$. What is the vertex?",
+          "choices": [
+            "$(2,\\,1)$",
+            "$(1,\\,2)$",
+            "$(4,\\,1)$"
+          ],
+          "answer": "$(2,\\,1)$",
+          "why": "The axis is $x=\\frac{0+4}{2}=2$, and the vertex lies on it, so the vertex is $(2,\\,1)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Vertex and axis",
+        "fold": null,
+        "paragraphs": [
+          "The \"form you can read the vertex from\" above is, precisely, the form $y=a(x-p)^2+q$ ($a\\neq0$). Its graph is the parabola obtained by translating the graph of $y=ax^2$ by $p$ in the $x$-direction and $q$ in the $y$-direction; its vertex is $(p,\\,q)$, and its axis is the line $x=p$."
+        ],
+        "formulas": [
+          "y=a(x-p)^2+q\\quad\\Longrightarrow\\quad\\text{vertex}\\ (p,\\,q),\\qquad\\text{axis}\\ x=p"
+        ],
+        "after": [
+          "The axis is also called the axis of symmetry. The graph is symmetric about the axis because at $x=p+h$ and $x=p-h$, $y$ is $ah^2+q$ in both cases.",
+          "Common mistake: the vertex of $y=3(x+2)^2-1$ is $(-2,\\,-1)$. Since $(x+2)$ is $\\{x-(-2)\\}$, $p=-2$; the vertex is not $(2,\\,-1)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to complete the square",
+        "fold": null,
+        "paragraphs": [
+          "The step \"use half the coefficient of $x$\" above is the following identity. When $x^2$ has a coefficient $a$ ($a\\neq0$), factor $a$ out of the terms up to the $x$ term first, then do the same thing."
+        ],
+        "formulas": [
+          "x^2+bx=\\left(x+\\frac{b}{2}\\right)^2-\\frac{b^2}{4}",
+          "ax^2+bx+c=a\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2-4ac}{4a}"
+        ],
+        "after": [
+          "Derivation: $ax^2+bx+c=a\\left(x^2+\\frac{b}{a}x\\right)+c=a\\left\\{\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2}{4a^2}\\right\\}+c$, and $-\\frac{b^2}{4a}+c=-\\frac{b^2-4ac}{4a}$.",
+          "Common mistake: don't forget to subtract the number you added to make the square. $x^2-10x+30=(x-5)^2-25+30=(x-5)^2+5$, not $(x-5)^2+30$.",
+          "Common mistake: the coefficient you factored out also multiplies the constant inside the braces. $-3x^2+12x-5=-3(x^2-4x)-5=-3\\{(x-2)^2-4\\}-5=-3(x-2)^2+7$; if you forget the $+12$ that comes from multiplying $-4$ by $-3$, you end up with $-3(x-2)^2-9$.",
+          "Common mistake: you use half the coefficient of $x$. If you try to build $x^2+8x+3$ from $(x+8)^2$, expanding gives $16x$, which doesn't match. The correct result is $(x+4)^2-16+3=(x+4)^2-13$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The vertex formula",
+        "fold": null,
+        "paragraphs": [
+          "If you complete the square as above with general coefficients ($a\\neq0$), you can write the vertex and axis directly in terms of the coefficients."
+        ],
+        "formulas": [
+          "\\text{vertex}\\ \\left(-\\frac{b}{2a},\\ -\\frac{b^2-4ac}{4a}\\right),\\qquad\\text{axis}\\ x=-\\frac{b}{2a}"
+        ],
+        "after": [
+          "You can also find the $y$-coordinate of the vertex by substituting $x=-\\frac{b}{2a}$ into the original equation. For $y=x^2-8x+14$, $x=-\\frac{-8}{2}=4$ and $y=16-32+14=-2$, which agrees with the result of completing the square.",
+          "The formula shortens the calculation, but sign errors are easy to make, so it is reassuring to check that completing the square gives the same vertex."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading the vertex from a graph",
+        "fold": null,
+        "paragraphs": [
+          "\"Halfway between two points at the same height\" above means, precisely, the following. If two different points on the parabola $y=a(x-p)^2+q$ are at the same height, the axis is halfway between their $x$-coordinates."
+        ],
+        "formulas": [
+          "f(x_1)=f(x_2),\\ x_1\\neq x_2\\quad\\Longrightarrow\\quad\\text{axis}\\ x=\\frac{x_1+x_2}{2}"
+        ],
+        "after": [
+          "If $a(x_1-p)^2+q=a(x_2-p)^2+q$, then $(x_1-p)^2=(x_2-p)^2$. Since $x_1\\neq x_2$, $x_1-p=-(x_2-p)$, that is, $p=\\frac{x_1+x_2}{2}$.",
+          "To read a graph: (1) see which way it opens (upward or downward), (2) look for the lowest (highest) point, or for two points at the same height, (3) find the $x$ of the axis and read $y$ at that $x$. The two points where the graph meets the $x$-axis are also two points at the same height ($y=0$), so the axis is halfway between them.",
+          "Common mistake: when you read the coordinates of the vertex, don't swap the $x$-coordinate and the $y$-coordinate. The $x$ of the axis comes first, and the $y$ there comes second."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sign of a, and the maximum or minimum at the vertex",
+        "fold": null,
+        "paragraphs": [
+          "\"If the parabola opens upward, the vertex is the lowest point\" above is, precisely, the following. It follows from $(x-p)^2\\ge0$, with equality only when $x=p$."
+        ],
+        "formulas": [
+          "a>0:\\ y\\ge q\\ (\\text{minimum at the vertex}),\\qquad a<0:\\ y\\le q\\ (\\text{maximum at the vertex})"
+        ],
+        "after": [
+          "The larger $|a|$ is, the narrower the parabola opens, but the position of the vertex is determined by $p,\\ q$ alone. The maximum and minimum when $x$ is restricted to an interval are covered in the item \"Maximum and minimum.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the vertex and axis of $y=x^2-10x+21$.",
+        "steps": [
+          "Half of the $x$-coefficient $-10$ is $-5$, and $(x-5)^2=x^2-10x+25$.",
+          "$y=(x-5)^2-25+21=(x-5)^2-4$.",
+          "The vertex is $(5,\\,-4)$, and the axis is the line $x=5$.",
+          "Check: substituting $x=5$ gives $25-50+21=-4$."
+        ],
+        "answer": "Vertex $(5,\\,-4)$, axis $x=5$"
+      },
+      {
+        "prompt": "Find the vertex and axis of $y=-2x^2-4x+5$.",
+        "steps": [
+          "Factor the $x^2$-coefficient $-2$ out of the terms up to the $x$ term: $y=-2(x^2+2x)+5$.",
+          "Since $x^2+2x=(x+1)^2-1$, $y=-2\\{(x+1)^2-1\\}+5=-2(x+1)^2+2+5$.",
+          "$y=-2(x+1)^2+7$, so the vertex is $(-1,\\,7)$ and the axis is $x=-1$. Since $a=-2<0$, the parabola opens downward, and the vertex is the highest point.",
+          "With the formula too: $x=-\\frac{-4}{2\\times(-2)}=-1$, $y=-2+4+5=7$."
+        ],
+        "answer": "Vertex $(-1,\\,7)$, axis $x=-1$"
+      },
+      {
+        "prompt": "The height of a ball is $h=-5t^2+20t+1$ (m). After how many seconds is it highest, and how high is it then ($t\\ge0$, until it hits the ground)?",
+        "steps": [
+          "Factor out the $t^2$-coefficient $-5$: $h=-5(t^2-4t)+1$.",
+          "Since $t^2-4t=(t-2)^2-4$, $h=-5\\{(t-2)^2-4\\}+1=-5(t-2)^2+21$.",
+          "The vertex is $(2,\\,21)$, and since $-5<0$ the parabola opens downward, so the height is greatest at the vertex."
+        ],
+        "answer": "After $2$ seconds, at a height of $21$ m",
+        "figure": {
+          "caption": "A graph with time $t$ (seconds) on the horizontal axis and height $h$ (m) on the vertical axis. The vertex $(2,\\,21)$ is the highest point, and at $t=0$ and $t=4$ the height is the same, $1$ m. The part with $t<0$ is not considered.",
+          "graph": {
+            "view": {
+              "x": [
+                -0.2,
+                4.5
+              ],
+              "y": [
+                -2,
+                24
+              ]
+            },
+            "curves": [
+              {
+                "y": "-5*x^2 + 20*x + 1",
+                "label": "h = −5t² + 20t + 1",
+                "labelAt": 3.6
+              }
+            ],
+            "points": [
+              {
+                "x": 2,
+                "y": 21,
+                "label": "(2, 21)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0,
+                "y": 1,
+                "label": "(0, 1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 4,
+                "y": 1,
+                "label": "(4, 1)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "A parabola is symmetric about its axis $x=p$, and the vertex lies on the axis. If there are two points at the same height, the axis is halfway between their $x$-coordinates.",
+      "Completing the square to rewrite the equation as $y=a(x-p)^2+q$ lets you read off the vertex $(p,\\,q)$. Make a square using half the coefficient of $x$ and subtract what you added; if $x^2$ has a coefficient, factor it out first.",
+      "For a general $y=ax^2+bx+c$ ($a\\neq0$), the vertex is $\\left(-\\frac{b}{2a},\\ -\\frac{b^2-4ac}{4a}\\right)$. If $a>0$, the minimum is at the vertex; if $a<0$, the maximum is at the vertex."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "quadratic-function/graph": {
+    "hook": {
+      "title": "The parabola traced by a fountain's water: how is its equation determined?",
+      "lead": [
+        "Suppose water from a fountain's nozzle reaches its highest point, 2 m, at 2 m out and lands on the water surface 4 m out. If we put the nozzle at the origin, the water's path is a parabola whose vertex is $(2,\\,2)$ and which meets the $x$-axis at $(0,\\,0)$ and $(4,\\,0)$.",
+        "Once you know facts like these, \"the vertex,\" \"the points where it meets the $x$-axis,\" and \"points it passes through,\" you can pin down the parabola's equation uniquely. Choosing the form of the equation to match the conditions you know makes the calculation shorter."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "a sets the shape, and the vertex sets the position",
+        "paragraphs": [
+          "The graph of $y=a(x-p)^2+q$ is the graph of $y=ax^2$ translated by $p$ in the $x$-direction and $q$ in the $y$-direction. $a$ determines which way the parabola opens and how wide it is (its shape), and $p,\\ q$ determine its position.",
+          "In this figure, moving $p,\\ q$ moves the parabola while keeping its shape, and changing $a$ changes the shape. To move it $3$ to the right, replace $x$ with $x-3$ in the equation. Note that the direction of the move and the sign in the equation are opposite."
+        ],
+        "demo": {
+          "id": "quadratic-function/graph:shift"
+        },
+        "quick": {
+          "q": "What is the equation of the parabola obtained by translating the graph of $y=2x^2$ by $3$ in the $x$-direction and $1$ in the $y$-direction?",
+          "choices": [
+            "$y=2(x+3)^2+1$",
+            "$y=2(x-3)^2+1$",
+            "$y=2(x-1)^2+3$"
+          ],
+          "answer": "$y=2(x-3)^2+1$",
+          "why": "The vertex moves from $(0,\\,0)$ to $(3,\\,1)$, so it is $y=2(x-3)^2+1$."
+        }
+      },
+      {
+        "heading": "If you know the vertex, only a is left",
+        "paragraphs": [
+          "A parabola with vertex $(1,\\,-2)$ can be written as $y=a(x-1)^2-2$. The only unknown is $a$, so one more point it passes through determines it.",
+          "If it passes through the point $(3,\\,6)$, then $6=a(3-1)^2-2$, so $4a=8$ and $a=2$. The equation is $y=2(x-1)^2-2$, which expands to $y=2x^2-4x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A parabola $y=a(x+1)^2+3$ has vertex $(-1,\\,3)$ and passes through the point $(1,\\,-5)$. What is $a$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "Substituting $x=1,\\ y=-5$ gives $-5=4a+3$, so $4a=-8$ and $a=-2$."
+        }
+      },
+      {
+        "heading": "If you know where it meets the x-axis, use the product form",
+        "paragraphs": [
+          "The fountain's parabola meets the $x$-axis at $x=0$ and $x=4$. An equation that gives $y=0$ at both $x=0$ and $x=4$ is $y=a(x-0)(x-4)=ax(x-4)$.",
+          "It passes through the vertex $(2,\\,2)$, so $2=a\\times2\\times(2-4)=-4a$ and $a=-\\frac{1}{2}$. The equation is $y=-\\frac{1}{2}x(x-4)=-\\frac{1}{2}x^2+2x$, and expanding the vertex form $y=-\\frac{1}{2}(x-2)^2+2$ gives the same equation."
+        ],
+        "figures": [
+          {
+            "caption": "The fountain's parabola $y=-\\frac{1}{2}x^2+2x$. It meets the $x$-axis at $(0,\\,0)$ and $(4,\\,0)$, and its vertex is $(2,\\,2)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  5
+                ],
+                "y": [
+                  -1,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-x^2/2 + 2*x",
+                  "label": "y = −x²/2 + 2x",
+                  "labelAt": 3.9
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "(0, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 0,
+                  "label": "(4, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 2,
+                  "label": "vertex (2, 2)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A parabola meets the $x$-axis at $x=1,\\ 5$ and passes through the point $(0,\\,15)$. What is its $a$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Putting $x=0$ into $y=a(x-1)(x-5)$ gives $a\\times(-1)\\times(-5)=5a$, and $5a=15$ gives $a=3$."
+        }
+      },
+      {
+        "heading": "If you know three points, use a system of equations",
+        "paragraphs": [
+          "When you know neither the vertex nor the points where it meets the $x$-axis, only three points it passes through, set $y=ax^2+bx+c$ and substitute the three points. For example, with $(0,\\,-1),\\ (1,\\,2),\\ (2,\\,9)$, you get $c=-1$, $a+b+c=2$, and $4a+2b+c=9$.",
+          "Using $c=-1$ gives $a+b=3$ and $4a+2b=10$; solving these gives $a=2,\\ b=1$, so the equation is $y=2x^2+x-1$. Finally, check by substituting all three points. If one of the points is on the $y$-axis (a point with $x=0$), $c$ is found right away, which makes things easier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A parabola $y=ax^2+bx+c$ passes through the three points $(0,\\,4),\\ (1,\\,3),\\ (-1,\\,7)$. What is $b$?",
+          "choices": null,
+          "answer": "-2",
+          "why": "$c=4$, $a+b=-1$, and $a-b=3$. Subtracting the two equations gives $2b=-4$, so $b=-2$ ($a=1$)."
+        }
+      },
+      {
+        "heading": "Reading the equation from a graph",
+        "paragraphs": [
+          "To find an equation from a graph, first look for points that are easy to read. If you have the vertex and one point that sits exactly on the grid, the vertex form determines the equation. The parabola in this figure has vertex $(-1,\\,-2)$ and passes through the point $(1,\\,0)$.",
+          "Substituting $(1,\\,0)$ into $y=a(x+1)^2-2$ gives $0=4a-2$. When choosing from answer options, compare three things in order: which way it opens (the sign of $a$), where it meets the $y$-axis (the value of $y$ at $x=0$, that is, $c$), and the vertex. This narrows things down quickly."
+        ],
+        "figures": [
+          {
+            "caption": "A parabola with vertex $(-1,\\,-2)$. It meets the $x$-axis at $(-3,\\,0)$ and $(1,\\,0)$, and the $y$-axis at $(0,\\,-1.5)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  2
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2/2 + x - 3/2"
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": -2,
+                  "label": "(−1, −2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -3,
+                  "y": 0,
+                  "label": "(−3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": -1.5,
+                  "label": "(0, −1.5)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $a$ for the parabola in this figure?",
+          "choices": null,
+          "answer": "1/2",
+          "why": "From $0=4a-2$, $a=\\frac{1}{2}$. The equation is $y=\\frac{1}{2}(x+1)^2-2=\\frac{1}{2}x^2+x-\\frac{3}{2}$, and its $y$-intercept $(0,\\,-1.5)$ also matches the figure."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Translating a graph and its equation",
+        "fold": null,
+        "paragraphs": [
+          "\"Replace $x$ with $x-3$\" above is, precisely, the following rule. The equation of the graph obtained by translating the graph of a function $y=f(x)$ by $p$ in the $x$-direction and $q$ in the $y$-direction is obtained by replacing $x$ with $x-p$ and $y$ with $y-q$."
+        ],
+        "formulas": [
+          "y-q=f(x-p)\\qquad\\text{that is,}\\qquad y=f(x-p)+q"
+        ],
+        "after": [
+          "A point $(X,\\,Y)$ on the translated graph is the image of the point $(X-p,\\,Y-q)$ on the original graph, so $Y-q=f(X-p)$ holds. This is why the direction of the move and the sign in the equation are opposite.",
+          "For example, moving $y=x^2+2x$ by $1$ in the $x$-direction and $-3$ in the $y$-direction gives $y+3=(x-1)^2+2(x-1)$, which simplifies to $y=x^2-4$. The vertex has also moved, from $(-1,\\,-1)$ to $(0,\\,-4)$.",
+          "Going further: to reflect across the $x$-axis, replace $y$ with $-y$; to reflect across the $y$-axis, replace $x$ with $-x$; to reflect through the origin, replace both.",
+          "Common mistake: if you write the parabola with vertex $(3,\\,-1)$ as $y=2(x+3)^2-1$, its vertex becomes $(-3,\\,-1)$. Moving $3$ to the right means $x-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Three forms of the equation",
+        "fold": null,
+        "paragraphs": [
+          "The three ways of determining the equation above correspond, precisely, to three forms of the equation of a quadratic function. Each expands to $y=ax^2+bx+c$, so they are the same function, and you choose among them to fit the conditions you know."
+        ],
+        "formulas": [
+          "y=a(x-p)^2+q\\qquad(\\text{vertex}\\ (p,\\,q))",
+          "y=a(x-\\alpha)(x-\\beta)\\qquad(x\\text{-intercepts}\\ (\\alpha,\\,0),\\ (\\beta,\\,0))",
+          "y=ax^2+bx+c\\qquad(y\\text{-intercept}\\ (0,\\,c))"
+        ],
+        "after": [
+          "In every form $a\\neq0$ (with $a=0$ it is not a quadratic function), and $a$ is the same $x^2$-coefficient in all of them. The first is sometimes called vertex form, the second factored form, and the third standard form. However, the second form can be used only when the graph crosses (or touches) the $x$-axis. A parabola with no common point with the $x$-axis, such as $y=x^2+1$, cannot be written in this form."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Determining the equation from conditions on the vertex or axis",
+        "fold": null,
+        "paragraphs": [
+          "\"If you know the vertex, only $a$ is left\" above is a matter of the number of unknowns versus the number of conditions. When you know the vertex, the only unknown is $a$, and one point it passes through determines it. When you know only the axis $x=p$, there are two unknowns, $a,\\ q$ in $y=a(x-p)^2+q$, so you need two points it passes through."
+        ],
+        "after": [
+          "For example, if the axis is $x=3$ and the parabola passes through the two points $(1,\\,2),\\ (4,\\,-4)$, then from $2=4a+q$ and $-4=a+q$ we get $3a=6$, so $a=2,\\ q=-6$ and $y=2(x-3)^2-6$.",
+          "Common mistake: be careful when moving terms after substituting a point. If $6=4a-2$, then $4a=8$. If you forget to move the $-2$ and write $4a=6$, $a$ is off, and you get a parabola with a different width."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Determining the equation from where it meets the x-axis",
+        "fold": null,
+        "paragraphs": [
+          "\"The product form\" above means, precisely, the following. A parabola that meets the $x$-axis at $(\\alpha,\\,0),\\ (\\beta,\\,0)$ has $y=0$ at $x=\\alpha$ and $x=\\beta$, so it can be written as $y=a(x-\\alpha)(x-\\beta)$."
+        ],
+        "formulas": [
+          "y=a(x-\\alpha)(x-\\beta),\\qquad\\text{axis}\\ x=\\frac{\\alpha+\\beta}{2}"
+        ],
+        "after": [
+          "The axis is halfway between the two intersection points. For the fountain, $x=\\frac{0+4}{2}=2$, which matches the $x$-coordinate of the vertex.",
+          "Common mistake: if an intersection point has $x$-coordinate $-2$, the factor is $(x+2)$. If a parabola meets the $x$-axis at $(-2,\\,0),\\ (3,\\,0)$ but you write $y=a(x-2)(x+3)$, you get a different parabola, one with intersection points at $2$ and $-3$.",
+          "When the parabola shares only one point with the $x$-axis (is tangent to it), that point is the vertex, so use the vertex form $y=a(x-p)^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Determining the equation from three points",
+        "fold": null,
+        "paragraphs": [
+          "In the three-point case above, substitute into $y=ax^2+bx+c$ and solve the system of three linear equations in the three unknowns $a,\\ b,\\ c$. For three points whose $x$-coordinates are all different and which do not lie on one line, there is exactly one parabola through them."
+        ],
+        "after": [
+          "The basic method is to eliminate the letters one at a time. Subtracting one equation from another eliminates $c$. For example, the difference of $a+b+c=2$ and $4a+2b+c=9$ gives $3a+b=7$.",
+          "Common mistake: check the equation you found by substituting all three points. If you check with only two points, you may miss a calculation error in solving the system."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choosing an equation from a graph",
+        "fold": null,
+        "paragraphs": [
+          "\"Compare three things in order\" above uses the following correspondences."
+        ],
+        "formulas": [
+          "a>0\\ \\Leftrightarrow\\ \\text{opens upward},\\qquad a<0\\ \\Leftrightarrow\\ \\text{opens downward}",
+          "\\text{vertex}\\ \\left(-\\frac{b}{2a},\\ -\\frac{b^2-4ac}{4a}\\right),\\qquad y\\text{-intercept}\\ (0,\\,c)"
+        ],
+        "after": [
+          "If the options are in the form $y=ax^2+bx+c$, check in this order: (1) which way it opens, from the sign of $a$; (2) where it meets the $y$-axis, from $c$; (3) the vertex, by completing the square or from $x=-\\frac{b}{2a}$. Finally, check by substituting one more point on the graph.",
+          "Common mistake: two equations can agree in which way they open and where they meet the $y$-axis but have different vertices. $y=x^2-2x+1$ and $y=x^2+2x+1$ both open upward and pass through $(0,\\,1)$, but their vertices are $(1,\\,0)$ and $(-1,\\,0)$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the equation of the parabola with vertex $(3,\\,-1)$ that passes through the point $(1,\\,7)$.",
+        "steps": [
+          "The vertex is $(3,\\,-1)$, so set $y=a(x-3)^2-1$.",
+          "Substituting $(1,\\,7)$: $7=a(1-3)^2-1$, $4a-1=7$, $a=2$.",
+          "$y=2(x-3)^2-1$, which expands to $y=2x^2-12x+17$.",
+          "Check: at $x=1$, $2-12+17=7$."
+        ],
+        "answer": "$y=2(x-3)^2-1$ ($y=2x^2-12x+17$)"
+      },
+      {
+        "prompt": "Find the equation of the parabola that meets the $x$-axis at $(-1,\\,0),\\ (3,\\,0)$ and passes through the point $(1,\\,8)$.",
+        "steps": [
+          "Set $y=a(x+1)(x-3)$.",
+          "Substituting $(1,\\,8)$: $8=a\\times2\\times(-2)=-4a$, $a=-2$.",
+          "$y=-2(x+1)(x-3)$, which expands to $y=-2x^2+4x+6$.",
+          "The axis is $x=\\frac{-1+3}{2}=1$, so the point $(1,\\,8)$ is exactly the vertex."
+        ],
+        "answer": "$y=-2(x+1)(x-3)$ ($y=-2x^2+4x+6$)"
+      },
+      {
+        "prompt": "Find the equation of the parabola through the three points $(-1,\\,6),\\ (1,\\,0),\\ (2,\\,3)$.",
+        "steps": [
+          "Substituting into $y=ax^2+bx+c$: $a-b+c=6$, $a+b+c=0$, $4a+2b+c=3$.",
+          "The difference of the first and second gives $-2b=6$, so $b=-3$. Then $a+c=3$.",
+          "Putting $b=-3$ into the third gives $4a+c=9$. The difference with $a+c=3$ gives $3a=6$, so $a=2$ and $c=1$.",
+          "Check: at $x=-1,\\ 1,\\ 2$, $2+3+1=6$, $2-3+1=0$, $8-6+1=3$."
+        ],
+        "answer": "$y=2x^2-3x+1$"
+      }
+    ],
+    "summary": [
+      "The equation of the graph of $y=f(x)$ translated by $p$ in the $x$-direction and $q$ in the $y$-direction is $y-q=f(x-p)$; starting from $y=ax^2$, it becomes $y=a(x-p)^2+q$.",
+      "If you know the vertex, set $y=a(x-p)^2+q$; if you know where it meets the $x$-axis, set $y=a(x-\\alpha)(x-\\beta)$; if you know three points, set $y=ax^2+bx+c$. Then find the remaining unknowns by substituting points it passes through.",
+      "To choose an equation from a graph, compare which way it opens (the sign of $a$), where it meets the $y$-axis ($c$), and the vertex, in that order, and finally check with another point."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "quadratic-function/max-min": {
+    "hook": {
+      "title": "A flower bed fenced with 20 m of rope: which shape gives the most area?",
+      "lead": [
+        "You use a 20 m rope to fence in a rectangular flower bed. Making it long and thin seems to make it small, and making it closer to a square seems to make it bigger. So what is the largest area in m², and what width gives it?",
+        "When you write the area as an expression, you get a quadratic function, and the question becomes finding its maximum value. And if a condition is added, such as \"the width can only be at least 1 m and at most 3 m,\" the answer changes. We will move the graph around to check how to think when there is a condition, all the way up to splitting into cases."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The area expression is a hill-shaped parabola",
+        "paragraphs": [
+          "Let the width be $x$ m. The length plus the width is half the perimeter, 10 m, so the length is $(10-x)$ m. If the area is $y$ m², then $y=x(10-x)=-x^2+10x$, a quadratic function of $x$. Since these are side lengths, $x$ can take values in the range $0<x<10$.",
+          "If you plug in 1, 2, 3, 4, 5, 6 for $x$, $y$ goes 9, 16, 21, 24, 25, 24: it rises and then falls. As this figure shows, the graph is a hill-shaped parabola (it opens downward), and the top of the hill is the maximum area."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=-x^2+10x$. It reaches the top, $y=25$, at $x=5$, and at $x=3$ and $x=7$ it has the same height, $21$ (the graph is symmetric about the line $x=5$).",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  11
+                ],
+                "y": [
+                  -3,
+                  28
+                ]
+              },
+              "curves": [
+                {
+                  "y": "-x^2 + 10*x",
+                  "label": "y = −x² + 10x",
+                  "labelAt": 8.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 5,
+                  "y": 25,
+                  "label": "Vertex (5, 25)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 21,
+                  "label": "(3, 21)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 7,
+                  "y": 21,
+                  "label": "(7, 21)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the width is 7 m, what is the area in m²?",
+          "choices": null,
+          "answer": "21",
+          "why": "The length is $10-7=3$ m, so the area is $7\\times3=21$ m². It's the same area as when the width is 3 m."
+        }
+      },
+      {
+        "heading": "Completing the square shows where the top is",
+        "paragraphs": [
+          "Rewrite $-x^2+10x$ in the form $-(x-5)^2+25$ (completing the square). Expanding gives $-(x^2-10x+25)+25=-x^2+10x$, so it really is the same expression.",
+          "$(x-5)^2$ is a square, so it is always 0 or more. So $-(x-5)^2$ is 0 or less, and $y$ never goes above 25. It equals exactly 25 only when $x-5=0$, that is, when $x=5$.",
+          "A square 5 m wide and 5 m long gives the maximum area, 25 m². The point $(5,\\,25)$ is called the vertex of the parabola, and the line $x=5$ is called its axis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For what value of $x$ is $y=2(x-1)^2+3$ smallest?",
+          "choices": null,
+          "answer": "1",
+          "why": "$(x-1)^2\\ge0$, and it is 0 when $x=1$. Then $y=3$ is the minimum value."
+        }
+      },
+      {
+        "heading": "Opens upward: a minimum. Opens downward: a maximum",
+        "paragraphs": [
+          "When written in the form $y=a(x-p)^2+q$: if $a>0$, the graph opens upward (a valley shape) and takes its minimum value $q$ at the vertex at the bottom of the valley. If $a<0$, it opens downward (a hill shape) and takes its maximum value $q$ at the vertex.",
+          "When $x$ can be any real number, a graph that opens upward keeps rising forever on both sides, so it has no maximum value. One that opens downward has no minimum value. Even if a problem says \"find the maximum and minimum values,\" answer \"none\" for the one that doesn't exist."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the maximum value of $y=x^2-4x+1$ ($x$ is any real number)?",
+          "choices": [
+            "$1$",
+            "$-3$",
+            "None"
+          ],
+          "answer": "None",
+          "why": "$y=(x-2)^2-3$ opens upward, so it has a minimum value, $-3$, but no maximum value."
+        }
+      },
+      {
+        "heading": "When the range is limited, the endpoints become the answer",
+        "paragraphs": [
+          "Suppose that, because of where the flower bed goes, the width can only be at least 1 m and at most 3 m. The range of $x$ becomes $1\\le x\\le3$, and the vertex at $x=5$ is outside this range.",
+          "Within the range, the graph keeps rising as you move to the right. So the maximum is at the right endpoint $x=3$, with area $3\\times7=21$ m², and the minimum is at the left endpoint $x=1$, with $1\\times9=9$ m². Slide the range left and right in this figure and watch where the maximum and minimum points move."
+        ],
+        "demo": {
+          "id": "quadratic-function/max-min:window"
+        },
+        "quick": {
+          "q": "For $y=-(x-5)^2+25$ with the range $6\\le x\\le8$, for what value of $x$ is it largest?",
+          "choices": null,
+          "answer": "6",
+          "why": "The vertex $x=5$ is outside the range on the left, and within the range the graph falls as you move right, so the maximum is at the left endpoint $x=6$ ($y=24$)."
+        }
+      },
+      {
+        "heading": "Split into cases by \"where the axis is relative to the range\"",
+        "paragraphs": [
+          "To find the minimum of a graph that opens upward, split into 3 cases: the axis is outside the range on the left, inside the range, or outside on the right. If the axis is inside, the minimum is at the vertex; if it is outside on the left, at the left endpoint; if outside on the right, at the right endpoint.",
+          "The maximum is at one of the two endpoints: the one farther from the axis. To tell which one is farther, compare the midpoint of the range with the axis. If the axis is exactly at the midpoint, both endpoints give the same maximum. When the graph opens downward, swap maximum and minimum and think the same way."
+        ],
+        "demo": {
+          "id": "quadratic-function/max-min:window:cases"
+        },
+        "quick": {
+          "q": "For $y=(x-2)^2+1$, what is the minimum value when the range is $3\\le x\\le5$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The axis $x=2$ is outside the range on the left, so the minimum is at the left endpoint $x=3$: $y=(3-2)^2+1=2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Maximum and minimum values, and the domain",
+        "fold": null,
+        "paragraphs": [
+          "\"The range of values $x$ can take\" from earlier is, precisely, the domain of the function. The set of values that $y$ takes for a function $y=f(x)$ is called its range.",
+          "If, for some $x_0$ in the domain, $f(x)\\le f(x_0)$ holds for every $x$ in the domain, then $f(x_0)$ is called the maximum value. Reversing the inequality to $f(x)\\ge f(x_0)$ gives the minimum value."
+        ],
+        "formulas": [
+          "\\text{for every } x \\text{ in the domain, } f(x)\\le f(x_0)\\ \\Longrightarrow\\ f(x_0)\\ \\text{is the maximum value}"
+        ],
+        "after": [
+          "A maximum or minimum value does not always exist. When the domain is all real numbers, or when the range does not include its endpoints, there may be none.",
+          "Common mistake: the maximum value is a value of $y$. If you are also asked at which $x$ it occurs, write both, as in \"maximum value $25$ at $x=5$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Completing the square and the vertex",
+        "fold": null,
+        "paragraphs": [
+          "\"The form that shows where the top is\" from earlier is, precisely, the form $y=a(x-p)^2+q$ ($a\\neq0$). Its graph is the parabola obtained by translating the graph of $y=ax^2$ by $p$ in the $x$-direction and by $q$ in the $y$-direction; its vertex is $(p,\\,q)$ and its axis is the line $x=p$.",
+          "A general $y=ax^2+bx+c$ can be put in this form by factoring out the $x^2$-coefficient $a$, then adding and subtracting the square of half the coefficient of $x$."
+        ],
+        "formulas": [
+          "ax^2+bx+c=a\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2-4ac}{4a}",
+          "\\text{Vertex}\\ \\left(-\\frac{b}{2a},\\ -\\frac{b^2-4ac}{4a}\\right),\\qquad \\text{Axis}\\ x=-\\frac{b}{2a}"
+        ],
+        "after": [
+          "Derivation: $ax^2+bx+c=a\\left(x^2+\\frac{b}{a}x\\right)+c=a\\left\\{\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2}{4a^2}\\right\\}+c=a\\left(x+\\frac{b}{2a}\\right)^2-\\frac{b^2}{4a}+c$, and $-\\frac{b^2}{4a}+c=-\\frac{b^2-4ac}{4a}$.",
+          "The sign of $a$ decides which way the graph opens (if $a>0$ it opens upward; if $a<0$ it opens downward), and the larger $|a|$ is, the narrower the parabola. When $a=0$ it is no longer a quadratic function, so we assume $a\\neq0$.",
+          "Common mistake: $x^2-8x+10=(x-4)^2-16+10=(x-4)^2-6$. Don't forget to subtract the $16$ that appears when you expand $(x-4)^2$ and write $(x-4)^2+10$, and don't flip the sign to get $+6$; expand at the end to check."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the domain is all real numbers",
+        "fold": null,
+        "paragraphs": [
+          "\"Opens upward: a minimum. Opens downward: a maximum\" from earlier is, precisely, the following. It follows from $(x-p)^2\\ge0$, with equality only when $x=p$."
+        ],
+        "formulas": [
+          "a>0:\\quad y=a(x-p)^2+q\\ge q\\quad\\Longrightarrow\\quad x=p\\ \\text{gives the minimum value}\\ q,\\ \\text{no maximum value}",
+          "a<0:\\quad y=a(x-p)^2+q\\le q\\quad\\Longrightarrow\\quad x=p\\ \\text{gives the maximum value}\\ q,\\ \\text{no minimum value}"
+        ],
+        "after": [
+          "When $a>0$ there is no maximum value because moving $x$ away from the axis makes $a(x-p)^2$ as large as you like, so whatever value the function takes, there is a larger one."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the domain is s ≤ x ≤ t",
+        "fold": null,
+        "paragraphs": [
+          "Splitting into cases by \"where the axis is relative to the range\" from earlier means, precisely, comparing the axis $x=p$ with the endpoints $s,\\ t$ of the interval and its midpoint $m=\\frac{s+t}{2}$. If the interval includes both endpoints, the maximum and minimum values always exist.",
+          "The only candidates for the maximum and minimum values are the values at the endpoints, $f(s),\\ f(t)$, and, when the axis is inside the interval, the value at the vertex, $f(p)=q$. When $a>0$, they are determined as follows."
+        ],
+        "formulas": [
+          "\\text{minimum value}=\\begin{cases}f(s)&(p<s)\\\\ q&(s\\le p\\le t)\\\\ f(t)&(t<p)\\end{cases}",
+          "\\text{maximum value}=\\begin{cases}f(t)&(p<m)\\\\ f(s)=f(t)&(p=m)\\\\ f(s)&(m<p)\\end{cases}\\qquad\\left(m=\\frac{s+t}{2}\\right)"
+        ],
+        "after": [
+          "When $a<0$, swap maximum and minimum. The maximum value is at the vertex if the axis is inside the interval, and otherwise at the endpoint closer to the axis. The minimum value is at the endpoint farther from the axis.",
+          "Common mistake: even if the vertex is inside the interval, the other value (the maximum, when $a>0$) is decided at an endpoint. Don't answer using only the vertex without computing the endpoint values.",
+          "Common mistake: in a range that does not include an endpoint, such as $0<x\\le3$, the function never takes its value at that endpoint. If you only decide that the flower bed's width is \"at most 3 m,\" the domain is $0<x\\le3$; as $x$ gets close to 0, the area gets as close to 0 as you like but never equals 0, so there is no minimum value."
+        ],
+        "figures": [
+          {
+            "caption": "$y=x^2-2x-1$ on $-1\\le x\\le2$ (the shaded band). The axis $x=1$ is inside the interval, so the minimum is at the vertex $(1,\\,-2)$; the axis is to the right of the midpoint $x=0.5$, so the maximum is at the farther left endpoint $(-1,\\,2)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2,
+                  4
+                ],
+                "y": [
+                  -3,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 2*x - 1",
+                  "label": "y = x² − 2x − 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 2,
+                  "label": "(−1, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": -2,
+                  "label": "(1, −2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": -1,
+                  "label": "(2, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "(x + 1)*(x - 2)",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "In word problems, read the domain from the problem",
+        "fold": null,
+        "paragraphs": [
+          "As with the flower bed from earlier, in word problems the domain is set by the words of the problem. A side length is positive, so $x>0$; the length $10-x$ is also positive, so $x<10$; neither includes its endpoint. \"Up to 3 m\" or \"at most 3 m\" includes the endpoint, and \"less than 3 m\" does not.",
+          "The steps are: (1) decide what $x$ stands for, (2) write down the domain from the problem, (3) write the quantity you want as an expression in $x$, (4) complete the square to get the axis and vertex, (5) decide the maximum and minimum from the domain and the position of the axis, and (6) answer with the value of $x$ where it occurs and the units."
+        ],
+        "after": [
+          "For example, if the flower bed's width is \"at least 3 m and at most 8 m,\" the domain is $3\\le x\\le8$ and the expression is $y=-(x-5)^2+25$. The axis $x=5$ is inside the interval, so the maximum value is $25$ m² at the vertex ($x=5$). The graph opens downward, so the minimum value is at the endpoint farther from the axis; since $|3-5|=2,\\ |8-5|=3$, it is at $x=8$, and the area is $8\\times2=16$ m².",
+          "Common mistake: if you skip (2) and answer just by completing the square, you will give the vertex value even when the vertex is outside the domain. Once you have the expression, make it a habit to write the domain first."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Splitting into cases when the range moves",
+        "fold": "advanced",
+        "paragraphs": [
+          "How the minimum value changes as you slide the range left and right in the earlier figure can be written with letters as follows. Let $f(x)=x^2-2x-1=(x-1)^2-2$, with domain $k\\le x\\le k+2$ ($k$ is a constant)."
+        ],
+        "formulas": [
+          "\\text{minimum value}=\\begin{cases}f(k+2)=k^2+2k-1&(k<-1)\\\\ -2&(-1\\le k\\le1)\\\\ f(k)=k^2-2k-1&(1<k)\\end{cases}"
+        ],
+        "after": [
+          "If $k+2<1$ (the axis is outside the interval on the right), the minimum is at the right endpoint; if $k\\le1\\le k+2$ (the axis is inside the interval), at the vertex; if $1<k$ (the axis is outside the interval on the left), at the left endpoint. At the boundaries $k=-1$ and $k=1$, either formula gives $-2$, so the minimum value connects without a break.",
+          "The same thinking works when the range is fixed and the function contains a letter. For $g(x)=x^2-2px+1=(x-p)^2-p^2+1$ ($0\\le x\\le2$), with the position of the axis given by the letter $p$, the minimum value is $g(0)=1$ if $p<0$, $g(p)=1-p^2$ if $0\\le p\\le2$, and $g(2)=5-4p$ if $p>2$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the maximum and minimum values of $y=-2x^2+8x-3$ ($x$ is any real number).",
+        "steps": [
+          "Factor out the $x^2$-coefficient $-2$: $y=-2(x^2-4x)-3$.",
+          "Complete the square inside the parentheses: $x^2-4x=(x-2)^2-4$, so $y=-2\\{(x-2)^2-4\\}-3=-2(x-2)^2+5$.",
+          "$a=-2<0$, so the graph opens downward and the maximum is at the vertex $(2,\\,5)$.",
+          "Since it opens downward, $y$ can be as small as you like, so there is no minimum value."
+        ],
+        "answer": "Maximum value $5$ at $x=2$. No minimum value."
+      },
+      {
+        "prompt": "Find the maximum and minimum values of $y=x^2-4x+1$ ($0\\le x\\le3$).",
+        "steps": [
+          "Complete the square: $y=(x-2)^2-3$. The vertex is $(2,\\,-3)$ and the axis is $x=2$.",
+          "The axis $x=2$ is inside the interval $0\\le x\\le3$, and $a=1>0$, so the minimum value $-3$ is at the vertex.",
+          "The midpoint of the interval is $x=1.5$, and the axis $x=2$ is to its right, so the endpoint farther from the axis is the left endpoint $x=0$.",
+          "$f(0)=1$. Comparing with $f(3)=9-12+1=-2$ just to be sure, the maximum value is $1$."
+        ],
+        "answer": "Maximum value $1$ at $x=0$; minimum value $-3$ at $x=2$.",
+        "figure": {
+          "caption": "$y=x^2-4x+1$ on $0\\le x\\le3$ (the shaded band). The minimum is at the vertex $(2,\\,-3)$, and the maximum is at the left endpoint $(0,\\,1)$, which is farther from the axis.",
+          "graph": {
+            "view": {
+              "x": [
+                -1,
+                5
+              ],
+              "y": [
+                -4,
+                4
+              ]
+            },
+            "curves": [
+              {
+                "y": "x^2 - 4*x + 1",
+                "label": "y = x² − 4x + 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": 1,
+                "label": "(0, 1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2,
+                "y": -3,
+                "label": "(2, −3)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 3,
+                "y": -2,
+                "label": "(3, −2)",
+                "on": [
+                  0
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "x*(x - 3)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Find the maximum and minimum values of $y=-x^2+2x+3$ ($-2\\le x\\le0$).",
+        "steps": [
+          "Complete the square: $y=-(x^2-2x)+3=-(x-1)^2+4$. The axis is $x=1$.",
+          "The axis $x=1$ is outside the interval $-2\\le x\\le0$ on the right. Within the interval, the larger $x$ is, the larger $y$ is (this is the part of a downward-opening graph to the left of the axis).",
+          "So the maximum is at the right endpoint $x=0$ and the minimum is at the left endpoint $x=-2$.",
+          "$f(0)=3$, $f(-2)=-4-4+3=-5$."
+        ],
+        "answer": "Maximum value $3$ at $x=0$; minimum value $-5$ at $x=-2$."
+      }
+    ],
+    "summary": [
+      "If you complete the square to write a quadratic function as $y=a(x-p)^2+q$, you can read off the vertex $(p,\\,q)$ and the axis $x=p$, and $(x-p)^2\\ge0$ tells you the maximum and minimum.",
+      "If $x$ ranges over all real numbers, then for $a>0$ the minimum value $q$ is at the vertex (no maximum value), and for $a<0$ the maximum value $q$ is at the vertex (no minimum value).",
+      "If the domain is $s\\le x\\le t$, the candidates are the two endpoints and (if it is inside the interval) the vertex; split into cases by the position of the axis relative to the interval and its midpoint. In a range that does not include an endpoint, there may be no maximum or minimum."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

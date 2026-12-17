@@ -816,7 +816,7 @@
       "given": null,
       "which": "triangle-type",
       "steps": [],
-      "choices": ["equilateral", "right", "scalene", "isosceles"],
+      "choices": ["equilateral", "right", "rectangle", "square"],
       "answerIndex": 1
     },
     {
@@ -1075,8 +1075,8 @@
           "options": [
             "針をさす点が円の中心になり、開いた長さが円の直径になる。",
             "針をさす点が円の中心になり、開いた長さが円の半径になる。",
-            "針をさす点が円周上の点になり、開いた長さが円の半径になる。",
-            "針をさす点が円周上の点になり、開いた長さが円の直径になる。"
+            "針をさす点が円のまわりの線の上の点になり、開いた長さが円の半径になる。",
+            "針をさす点が円のまわりの線の上の点になり、開いた長さが円の直径になる。"
           ],
           "explanation": "円をかくとき、コンパスの針を固定する点が「円の中心」になり、針と鉛筆の先の間の開きが「半径」になります。"
         },
@@ -1306,32 +1306,32 @@
       "given": null,
       "statement": {
         "ja": {
-          "prompt": "三角形ABCと合同な三角形をかきます。辺AB = 5 cm、辺BC = 7 cm であることがわかっているとき、この2つの辺のほかにどの角の大きさがわかれば、合同な三角形を1つに決めてかくことができますか。もっとも適切なものを1つ選びなさい。",
+          "prompt": "三角形ABCと合同な三角形をかきます。辺AB = 5 cm、辺BC = 7 cm がわかっています。「2つの辺とその間の角」を使ってかくとき、大きさをはかる角はどれですか。1つ選びなさい。",
           "options": [
             "辺ABと辺BCの間の角である、角Bの大きさ",
-            "角Aの大きさであれば、どの角でもよい",
-            "角Cの大きさであれば、どの角でもよい",
-            "角Aと角Cの2つの角を足した大きさ"
+            "辺ABのはしにある、角Aの大きさ",
+            "辺BCのはしにある、角Cの大きさ",
+            "角ははからなくてよい（2つの辺だけで決まる）"
           ],
           "explanation": "2つの辺の長さがわかっているとき、その2つの辺の「間の角」の大きさがわかれば合同な三角形が1つに決まります。辺ABと辺BCの間の角は角Bなので、角Bの大きさが必要です。"
         },
         "en": {
-          "prompt": "We want to draw a triangle congruent to triangle ABC. Given that side AB = 5 cm and side BC = 7 cm, which angle measurement, in addition to these two sides, is needed to uniquely determine and draw a congruent triangle? Choose the most appropriate option.",
+          "prompt": "We want to draw a triangle congruent to triangle ABC. We know side AB = 5 cm and side BC = 7 cm. If we draw it using two sides and the angle between them, which angle do we measure? Choose one.",
           "options": [
             "The measure of angle B, which is the angle between side AB and side BC",
-            "The measure of angle A, as any angle is sufficient",
-            "The measure of angle C, as any angle is sufficient",
-            "The sum of the measures of the two angles, angle A and angle C"
+            "The measure of angle A, at one end of side AB",
+            "The measure of angle C, at one end of side BC",
+            "No angle is needed (the two sides alone determine it)"
           ],
           "explanation": "When the lengths of two sides are known, knowing the measure of the 'included angle' between them uniquely determines a congruent triangle. Since the angle between side AB and side BC is angle B, the measure of angle B is needed."
         },
         "zh": {
-          "prompt": "要画一个与三角形ABC全等的三角形。已知边 AB = 5 cm、边 BC = 7 cm，除了这两条边之外，还需要知道哪个角的大小才能唯一确定并画出全等三角形？请选择最合适的一项。",
+          "prompt": "要画一个与三角形ABC全等的三角形。已知边 AB = 5 cm、边 BC = 7 cm。用“两边及其夹角”来画时，要量哪个角的大小？请选择一项。",
           "options": [
             "边AB和边BC的夹角，即角B的大小",
-            "角A的大小，任何角都可以",
-            "角C的大小，任何角都可以",
-            "角A和角C两个角的度数之和"
+            "边AB一端的角A的大小",
+            "边BC一端的角C的大小",
+            "不需要量角（只用两条边就能确定）"
           ],
           "explanation": "当已知两条边的长度时，只要知道这两条边的“夹角”的大小，就能唯一确定一个全等三角形。边AB和边BC之间的夹角是角B，因此需要知道角B的大小。"
         }

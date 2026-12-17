@@ -1,0 +1,278 @@
+{
+  "improper-integral/improper": {
+    "hook": {
+      "title": "どこまでも続く図形に、面積はある？",
+      "lead": [
+        "電球が何年で切れるかは、1個ごとにばらばらです。ある種類の電球では、関数 $f(x)=\\frac{1}{3}e^{-\\frac{x}{3}}$（$x\\ge0$）のグラフと $x$ 軸の間の、0 年から $b$ 年までの面積が「$b$ 年以内に切れる確率」になるとします。何年待っても確率は 1 を超えないはずですが、このグラフは右へどこまでも続きます。どこまでも続く図形の面積は、どう決めればよいでしょうか。",
+        "積分する区間が無限に続く場合や、関数が区間の端で無限大になる場合の積分を、広義積分といいます。どちらも「途中まで積分してから極限をとる」という1つの考え方で扱えます。値が決まらない（発散する）場合の見分け方と、電球の平均寿命の求め方まで確かめます。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "途中まで積分してから、端を伸ばす",
+        "paragraphs": [
+          "まず上端を有限の $b$ にして、ふつうの定積分を計算します。$-e^{-\\frac{x}{3}}$ を微分すると $\\frac{1}{3}e^{-\\frac{x}{3}}$ なので、$\\int_0^b\\frac{1}{3}e^{-\\frac{x}{3}}\\,dx=\\left[-e^{-\\frac{x}{3}}\\right]_0^b=1-e^{-\\frac{b}{3}}$ です。",
+          "$b=3,\\ 6,\\ 15$ では、面積はおよそ $0.632,\\ 0.865,\\ 0.993$ と増えていきます。$b$ を大きくすると $e^{-\\frac{b}{3}}$ は 0 に近づくので、面積は 1 に近づきます。この極限の値 1 を、$\\int_0^\\infty\\frac{1}{3}e^{-\\frac{x}{3}}\\,dx$ の値と決めます。",
+          "この図で上端 $b$ を右へ動かし、面積が 1 を超えずに 1 に近づいていくことを確かめてください。関数を切りかえると、面積が限りなく大きくなる例も見られます。"
+        ],
+        "demo": {
+          "id": "improper-integral/improper:stretch"
+        },
+        "quick": {
+          "q": "$\\int_0^\\infty e^{-\\frac{x}{3}}\\,dx$ の値は？",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\int_0^b e^{-\\frac{x}{3}}\\,dx=3\\left(1-e^{-\\frac{b}{3}}\\right)$ で、$b\\to\\infty$ のとき $3$ に近づきます。さっきの関数のちょうど 3 倍なので、値も 3 倍です。"
+        }
+      },
+      {
+        "heading": "0 に近づく関数でも、面積が限りなく大きくなることがある",
+        "paragraphs": [
+          "右へ行くほど 0 に近づく関数なら、いつも面積が決まるとは限りません。$\\int_1^b\\frac{1}{x}\\,dx=\\log b$ は、$b$ を大きくすると限りなく大きくなります（$\\log$ は自然対数で、$\\ln$ とも書き、同じものです）。",
+          "一方、$\\int_1^b x^{-\\frac{3}{2}}\\,dx=\\left[-2x^{-\\frac{1}{2}}\\right]_1^b=2-\\frac{2}{\\sqrt b}$ は、$b\\to\\infty$ で 2 に近づきます。$\\frac{1}{x}$ も $x^{-\\frac{3}{2}}$ も 0 に近づきますが、$x^{-\\frac{3}{2}}$ のほうが速く 0 に近づくので、面積が有限にとどまります。",
+          "極限が有限の値になるとき、広義積分は収束するといい、その値を積分の値とします。極限が無限大になるときや極限がないときは、発散するといい、値は決まりません。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\int_1^\\infty\\frac{1}{\\sqrt x}\\,dx$ はどうなりますか？",
+          "choices": [
+            "収束して 2",
+            "発散する",
+            "収束して $\\frac{1}{2}$"
+          ],
+          "answer": "発散する",
+          "why": "$\\int_1^b x^{-\\frac{1}{2}}\\,dx=2\\sqrt b-2$ で、$b\\to\\infty$ のとき限りなく大きくなるので発散します。"
+        }
+      },
+      {
+        "heading": "$\\frac{1}{x^p}$ の境目は $p=1$",
+        "paragraphs": [
+          "$p\\neq1$ のとき、$\\int_1^b x^{-p}\\,dx=\\left[\\frac{x^{1-p}}{1-p}\\right]_1^b=\\frac{b^{1-p}-1}{1-p}$ です。$p>1$ なら指数 $1-p$ は負なので $b^{1-p}\\to0$ となり、値は $\\frac{-1}{1-p}=\\frac{1}{p-1}$ に収束します。",
+          "$p<1$ なら $b^{1-p}\\to\\infty$ で発散し、$p=1$ はさっきの $\\log b$ で発散します。まとめると、$\\int_1^\\infty\\frac{1}{x^p}\\,dx$ は $p>1$ のときだけ収束して値は $\\frac{1}{p-1}$、$p\\le1$ なら発散です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\int_1^\\infty\\frac{1}{x^4}\\,dx$ の値は？",
+          "choices": null,
+          "answer": "1/3",
+          "why": "$p=4>1$ なので収束し、値は $\\frac{1}{4-1}=\\frac{1}{3}$ です。分母は $p$ ではなく $p-1$ です。"
+        }
+      },
+      {
+        "heading": "指数関数は、$x$ のどんなべきよりも速く 0 に近づく",
+        "paragraphs": [
+          "$a>0$ のとき $\\int_0^b e^{-ax}\\,dx=\\frac{1-e^{-ab}}{a}$ なので、$\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a}$ です。$a\\le0$ では $x\\ge0$ でいつも $e^{-ax}\\ge1$ なので、$\\int_0^b e^{-ax}\\,dx\\ge b$ となり、発散します。",
+          "$x$ をかけた $xe^{-ax}$ は、部分積分で計算します。$\\int_0^b xe^{-ax}\\,dx=\\left[-\\frac{x}{a}e^{-ax}\\right]_0^b+\\frac{1}{a}\\int_0^b e^{-ax}\\,dx=-\\frac{b}{a}e^{-ab}+\\frac{1-e^{-ab}}{a^2}$ です。",
+          "ここで $be^{-ab}=\\frac{b}{e^{ab}}$ は、$b\\to\\infty$ のとき 0 に近づきます。指数関数 $e^{ab}$ が、$b$ のどんなべきよりも速く大きくなるからです。したがって $\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$ で、たとえば $a=\\frac{1}{2}$ なら $4$ です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\lim_{b\\to\\infty}b^2e^{-b}$ は？",
+          "choices": [
+            "$\\infty$",
+            "$1$",
+            "$0$"
+          ],
+          "answer": "$0$",
+          "why": "$b^2e^{-b}=\\frac{b^2}{e^b}$ で、分母の $e^b$ のほうが分子の $b^2$ よりずっと速く大きくなるので、0 に近づきます。"
+        }
+      },
+      {
+        "heading": "関数が端で無限大になるときも、同じ考え方",
+        "paragraphs": [
+          "$\\frac{1}{\\sqrt x}$ は $x\\to+0$ で限りなく大きくなるので、$\\int_0^1\\frac{1}{\\sqrt x}\\,dx$ はそのままでは定積分になりません。そこで 0 の少し右の $\\varepsilon$ から積分して、$\\varepsilon\\to+0$ の極限をとります。",
+          "$\\int_\\varepsilon^1 x^{-\\frac{1}{2}}\\,dx=\\left[2\\sqrt x\\right]_\\varepsilon^1=2-2\\sqrt\\varepsilon$ で、$\\varepsilon\\to+0$ のとき 2 に近づきます。この図の色の部分は上へどこまでも伸びていますが、面積は 2 です。一方、$\\int_\\varepsilon^1\\frac{1}{x}\\,dx=-\\log\\varepsilon$ は限りなく大きくなるので、発散します。",
+          "区間 $0<x\\le1$ では、$\\frac{1}{x^p}$ は $p<1$ のときだけ収束します。無限区間のときとは、収束する $p$ の側が逆になります。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\frac{1}{\\sqrt x}$ のグラフと、$0<x\\le1$ の部分の下の面積（色の部分）。$x$ を 0 に近づけるとグラフは上へどこまでも伸びますが、色の部分の面積は 2 です。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.3,
+                  2.5
+                ],
+                "y": [
+                  -0.5,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "1/sqrt(x)",
+                  "label": "1/√x",
+                  "labelAt": 1.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.25,
+                  "y": 2,
+                  "label": "(1/4, 2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "y*(y - 1/sqrt(x)) + x*(x - 1) + abs(y*(y - 1/sqrt(x)) - x*(x - 1))",
+                "op": "<=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\int_0^1 x^{-\\frac{1}{3}}\\,dx$ の値は？",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\int_\\varepsilon^1 x^{-\\frac{1}{3}}\\,dx=\\left[\\frac{3}{2}x^{\\frac{2}{3}}\\right]_\\varepsilon^1=\\frac{3}{2}-\\frac{3}{2}\\varepsilon^{\\frac{2}{3}}$ で、$\\varepsilon\\to+0$ のとき $\\frac{3}{2}=1.5$ に近づきます。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "無限区間の広義積分",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「途中まで積分してから端を伸ばす」は、正確には次の定義です。$f(x)$ は区間 $a\\le x$ で連続とします（左へ無限に続く区間も同じです）。"
+        ],
+        "formulas": [
+          "\\int_a^\\infty f(x)\\,dx=\\lim_{b\\to\\infty}\\int_a^b f(x)\\,dx,\\qquad \\int_{-\\infty}^b f(x)\\,dx=\\lim_{a\\to-\\infty}\\int_a^b f(x)\\,dx"
+        ],
+        "after": [
+          "右辺の極限が有限の値として存在するとき、広義積分は収束するといい、その極限を値とします。極限が $\\infty$ や $-\\infty$ になるとき、また極限が存在しないとき、発散するといいます。たとえば $\\int_0^b\\cos x\\,dx=\\sin b$ は $b\\to\\infty$ で $-1$ と $1$ の間を行き来して極限がないので、$\\int_0^\\infty\\cos x\\,dx$ は発散します。",
+          "両側が無限の $\\int_{-\\infty}^\\infty f(x)\\,dx$ は、1つの点 $c$ で $\\int_{-\\infty}^c f(x)\\,dx+\\int_c^\\infty f(x)\\,dx$ に分け、2つがどちらも収束するときだけ、その和を値とします（値は $c$ の選び方によりません）。",
+          "取り違えやすい点：$\\int_{-\\infty}^\\infty x\\,dx$ を $\\lim_{b\\to\\infty}\\int_{-b}^b x\\,dx=0$ として 0 と答えるのは誤りです。$\\int_0^\\infty x\\,dx$ が発散するので、この広義積分は発散します。",
+          "計算では、原始関数 $F(x)$ を使って $\\left[F(x)\\right]_a^\\infty=\\lim_{b\\to\\infty}F(b)-F(a)$ と書くことがあります。$\\infty$ を代入しているのではなく、極限をとることの略記です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "端で無限大になる関数の広義積分",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「$\\varepsilon$ から積分して $\\varepsilon\\to+0$」は、正確には次の定義です。$f(x)$ は $a<x\\le b$ で連続で、$x\\to a+0$ のとき有界でない（いくらでも大きな値や小さな値をとる）とします。右端 $b$ で有界でないときは、右端の側を $b-\\varepsilon$ にします。"
+        ],
+        "formulas": [
+          "\\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to+0}\\int_{a+\\varepsilon}^b f(x)\\,dx,\\qquad \\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to+0}\\int_a^{b-\\varepsilon} f(x)\\,dx"
+        ],
+        "after": [
+          "区間の中の点 $c$（$a<c<b$）で有界でないときは、$\\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx$ に分け、どちらも収束するときだけ和を値とします。",
+          "取り違えやすい点：$\\int_{-1}^1\\frac{1}{x^4}\\,dx$ に原始関数 $-\\frac{1}{3x^3}$ をそのまま使うと $-\\frac{1}{3}-\\frac{1}{3}=-\\frac{2}{3}$ になりますが、正の関数の積分が負になるのはおかしな結果です。$x=0$ で有界でないので分けると、$\\int_0^1\\frac{1}{x^4}\\,dx$ が発散し、全体も発散します。",
+          "分けて両方が収束する例：$\\int_{-8}^1 x^{-\\frac{2}{3}}\\,dx$ は、$x=0$ で有界ではありませんが、原始関数 $3x^{\\frac{1}{3}}$（負の $x$ では実数の3乗根）で $\\int_{-8}^0=0-(-6)=6$、$\\int_0^1=3$ と両側が収束するので、値は $9$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "$p$ 積分の収束と発散",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「境目は $p=1$」は、次の2つの式にまとめられます。$p$ は実数の定数です。"
+        ],
+        "formulas": [
+          "\\int_1^\\infty\\frac{dx}{x^p}=\\begin{cases}\\dfrac{1}{p-1}&(p>1)\\\\[4pt]\\text{発散}&(p\\le1)\\end{cases}\\qquad \\int_0^1\\frac{dx}{x^p}=\\begin{cases}\\dfrac{1}{1-p}&(p<1)\\\\[4pt]\\text{発散}&(p\\ge1)\\end{cases}"
+        ],
+        "after": [
+          "導出を見る：$p\\neq1$ のとき $\\int_\\varepsilon^1 x^{-p}\\,dx=\\frac{1-\\varepsilon^{1-p}}{1-p}$ です。$p<1$ なら $\\varepsilon^{1-p}\\to0$ で $\\frac{1}{1-p}$ に収束し、$p>1$ なら $\\varepsilon^{1-p}\\to\\infty$ で発散します。$p=1$ では $-\\log\\varepsilon\\to\\infty$ です。なお $p\\le0$ では $x^{-p}$ は $0\\le x\\le1$ で連続なので、ふつうの定積分になり、値は同じ式で求まります。",
+          "どちらの区間でも、$p=1$ の $\\frac{1}{x}$ は発散します。また $\\int_0^\\infty\\frac{dx}{x^p}$ は、0 の側と $\\infty$ の側のどちらかが必ず発散するので、どんな $p$ でも発散します。",
+          "取り違えやすい点：$\\int_1^\\infty\\frac{dx}{x^p}$ の値の分母は $p-1$ です。$p=5$ なら $\\frac{1}{4}$ で、$\\frac{1}{5}$ ではありません。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "指数関数との積と部分積分",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $e^{-ax}$ と $xe^{-ax}$ の結果は次のとおりで、どちらも $a>0$ のときです。2行目の極限が、部分積分で出てくる端の項を消します。"
+        ],
+        "formulas": [
+          "\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a},\\qquad \\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}\\qquad(a>0)",
+          "\\lim_{x\\to\\infty}x^ne^{-ax}=0\\qquad(a>0,\\ n=1,2,3,\\ldots)"
+        ],
+        "after": [
+          "導出を見る：$t>0$ では $e^t>\\frac{t^{n+1}}{(n+1)!}$ です（$e^t$ のテイラー展開の項はすべて正なので、1つの項より大きい）。$t=ax$ とおくと $0<\\frac{x^n}{e^{ax}}<\\frac{(n+1)!}{a^{n+1}x}$ で、右辺は $x\\to\\infty$ で 0 に近づくので、$x^ne^{-ax}\\to0$ です。",
+          "部分積分をくり返せば、$x^2e^{-ax}$ のように $x$ の次数が上がっても、この極限で $\\infty$ の側の端の項が 0 になり、1つ低い次数の積分に帰着します。",
+          "取り違えやすい点：$\\left[-\\frac{1}{a}e^{-ax}\\right]_0^\\infty=0-\\left(-\\frac{1}{a}\\right)=\\frac{1}{a}$ です。下端の値を引くときの符号を取り違えて $-\\frac{1}{a}$ としないようにします。正の関数の積分は正です。",
+          "取り違えやすい点：$\\int_0^\\infty xe^{-ax}\\,dx$ を $\\frac{1}{a}$ としないようにします。部分積分で $\\frac{1}{a}$ がもう一度かかるので、$\\frac{1}{a^2}$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "確率密度と平均（期待値）",
+        "fold": null,
+        "paragraphs": [
+          "冒頭の電球の話は、連続型の確率変数の言葉で言いかえられます。$f(x)\\ge0$ で $\\int_{-\\infty}^\\infty f(x)\\,dx=1$ を満たす関数を確率密度関数といい、確率変数 $X$ が $a\\le X\\le b$ となる確率は $\\int_a^b f(x)\\,dx$ です。"
+        ],
+        "formulas": [
+          "E[X]=\\int_{-\\infty}^\\infty xf(x)\\,dx"
+        ],
+        "after": [
+          "平均（期待値）$E[X]$ は、この広義積分が収束するときだけ定まります。$\\lambda>0$ として、$x\\ge0$ で $f(x)=\\lambda e^{-\\lambda x}$、$x<0$ で $f(x)=0$ とした確率密度を指数分布といい、さっきの式から $\\int_0^\\infty\\lambda e^{-\\lambda x}\\,dx=1$、$E[X]=\\lambda\\int_0^\\infty xe^{-\\lambda x}\\,dx=\\frac{1}{\\lambda}$ です。",
+          "取り違えやすい点：確率密度の値 $f(x)$ そのものは確率ではありません。確率は面積 $\\int_a^b f(x)\\,dx$ で、1点 $X=a$ の確率は 0 です。"
+        ]
+      },
+      {
+        "heading": "大小を比べて、収束を判定する",
+        "fold": "advanced",
+        "paragraphs": [
+          "原始関数が求められないときも、収束するかどうかは大小を比べて判定できます。$f(x),\\ g(x)$ は $a\\le x$ で連続とします。"
+        ],
+        "formulas": [
+          "0\\le f(x)\\le g(x)\\ \\text{で}\\ \\int_a^\\infty g(x)\\,dx\\ \\text{が収束}\\ \\Longrightarrow\\ \\int_a^\\infty f(x)\\,dx\\ \\text{も収束}"
+        ],
+        "after": [
+          "$f(x)\\ge0$ なので $\\int_a^b f(x)\\,dx$ は $b$ について増えていき、しかも $\\int_a^\\infty g(x)\\,dx$ を超えません。上に有界な増加関数は極限をもつので、収束します。対偶から、$\\int_a^\\infty f(x)\\,dx$ が発散すれば $\\int_a^\\infty g(x)\\,dx$ も発散します。",
+          "たとえば $\\int_1^\\infty e^{-x^2}\\,dx$ は、原始関数を初等関数で書けません。しかし $x\\ge1$ で $e^{-x^2}\\le xe^{-x^2}$ で、$\\int_1^\\infty xe^{-x^2}\\,dx=\\left[-\\frac{1}{2}e^{-x^2}\\right]_1^\\infty=\\frac{1}{2e}$ と収束するので、収束します。$\\int_{-\\infty}^\\infty e^{-x^2}\\,dx=\\sqrt\\pi$ となることは、「極座標変換」の項目で求めます。",
+          "発散の例：$x\\ge1$ では $\\sqrt x+1\\le2\\sqrt x$ なので $\\frac{1}{\\sqrt x+1}\\ge\\frac{1}{2\\sqrt x}$ です。$\\int_1^\\infty\\frac{dx}{2\\sqrt x}$ は発散するので、$\\int_1^\\infty\\frac{dx}{\\sqrt x+1}$ も発散します。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\int_0^\\infty\\frac{1}{1+x^2}\\,dx$ を求めてください。",
+        "steps": [
+          "$\\tan^{-1}x$（値を $-\\frac{\\pi}{2}$ と $\\frac{\\pi}{2}$ の間にとる $\\tan x$ の逆関数）の導関数は $\\frac{1}{1+x^2}$ です。",
+          "$\\int_0^b\\frac{dx}{1+x^2}=\\tan^{-1}b-\\tan^{-1}0=\\tan^{-1}b$ です。",
+          "$b\\to\\infty$ のとき $\\tan^{-1}b\\to\\frac{\\pi}{2}$ なので、収束して値は $\\frac{\\pi}{2}$ です。"
+        ],
+        "answer": "$\\frac{\\pi}{2}$（約 1.5708）"
+      },
+      {
+        "prompt": "$\\int_0^1\\log x\\,dx$ を求めてください。",
+        "steps": [
+          "$\\log x$ は $x\\to+0$ で $-\\infty$ に向かうので、$\\varepsilon$ から積分して $\\varepsilon\\to+0$ とします。",
+          "部分積分で $\\int\\log x\\,dx=x\\log x-\\int x\\cdot\\frac{1}{x}\\,dx=x\\log x-x$ です。",
+          "$\\int_\\varepsilon^1\\log x\\,dx=(1\\cdot0-1)-(\\varepsilon\\log\\varepsilon-\\varepsilon)=-1-\\varepsilon\\log\\varepsilon+\\varepsilon$ です。",
+          "$\\varepsilon=e^{-t}$ とおくと $\\varepsilon\\log\\varepsilon=-te^{-t}\\to0$（$t\\to\\infty$）なので、極限は $-1$ です。"
+        ],
+        "answer": "$-1$（収束する。グラフが $x$ 軸の下にあるので負の値）"
+      },
+      {
+        "prompt": "電球の寿命 $X$（年）の確率密度が $f(x)=\\frac{1}{3}e^{-\\frac{x}{3}}$（$x\\ge0$）のとき、平均寿命 $E[X]=\\int_0^\\infty xf(x)\\,dx$ を求めてください。",
+        "steps": [
+          "$E[X]=\\frac{1}{3}\\int_0^\\infty xe^{-\\frac{x}{3}}\\,dx$ で、$a=\\frac{1}{3}$ として $\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$ を使います。",
+          "$\\frac{1}{a^2}=9$ なので、$E[X]=\\frac{1}{3}\\times9=3$ です。",
+          "部分積分で直接計算しても、$\\int_0^b xe^{-\\frac{x}{3}}\\,dx=-3be^{-\\frac{b}{3}}+9\\left(1-e^{-\\frac{b}{3}}\\right)$ で、$b\\to\\infty$ のとき $9$ に近づきます。"
+        ],
+        "answer": "平均寿命は 3 年"
+      }
+    ],
+    "summary": [
+      "広義積分は、端を有限の $b$ や $a+\\varepsilon$ にして定積分を計算し、$b\\to\\infty$ や $\\varepsilon\\to+0$ の極限で定めます。極限が有限なら収束、そうでなければ発散で、問題の点が2か所以上あるときは分けて、すべてが収束するときだけ値が決まります。",
+      "$\\int_1^\\infty\\frac{dx}{x^p}$ は $p>1$ のときだけ収束して $\\frac{1}{p-1}$、$\\int_0^1\\frac{dx}{x^p}$ は $p<1$ のときだけ収束して $\\frac{1}{1-p}$ です。",
+      "$a>0$ なら $\\int_0^\\infty e^{-ax}\\,dx=\\frac{1}{a}$、$\\int_0^\\infty xe^{-ax}\\,dx=\\frac{1}{a^2}$ で、$x^ne^{-ax}\\to0$ により部分積分の端の項が消えます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,1338 @@
+{
+  "combinatorics/permutations": {
+    "hook": {
+      "title": "A 4-digit PIN. If you decide \"no digit used twice,\" how many fewer possibilities are there?",
+      "lead": [
+        "You make a 4-digit PIN from the digits 0–9. If any digit may be used any number of times, there are 10000 possibilities, from 0000 to 9999. Now, if you decide \"no digit may be used twice,\" how many possibilities are there?",
+        "The 1st digit has 10 choices, the 2nd digit has the 9 choices other than the 1st, the 3rd digit has 8, and the 4th digit has 7, so there are $10\\times9\\times8\\times7=5040$ possibilities, about half as many. This way of counting arrangements of different things where order matters is called a permutation. In this lesson we go, in order, from the multiplication principle to the permutation formula, factorials, arrangements with conditions, and arrangements that allow repetition."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Counting branches: tree diagrams and the multiplication principle",
+        "paragraphs": [
+          "Let's write out, with a tree diagram, the ways to line up the 3 people A, B, C in a row. The first position has 3 choices, A, B, or C; for each of those, the second has the remaining 2 choices; and the last has 1 choice, the one person left. The number of branches is $3\\times2\\times1=6$: ABC, ACB, BAC, BCA, CAB, CBA, 6 ways.",
+          "In general, if event A can happen in $m$ ways, and for each of those event B can happen in $n$ ways, then A and B can both happen in $m\\times n$ ways. This is called the multiplication principle. Even without drawing the whole tree diagram, multiplying the numbers at each stage gives the total number of branches."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 5 kinds of cake and 3 kinds of drink. How many ways are there to choose one cake and one drink?",
+          "choices": null,
+          "answer": "15",
+          "why": "For each of the 5 ways to choose a cake there are 3 ways to choose a drink, so by the multiplication principle there are $5\\times3=15$ ways."
+        }
+      },
+      {
+        "heading": "Filling seats in order: the number of permutations",
+        "paragraphs": [
+          "From 8 people, choose a chair, a secretary, and a treasurer, one each. The chair has 8 choices, the secretary has the 7 other than the chair, and the treasurer has the remaining 6, so there are $8\\times7\\times6=336$ ways. Because the roles are fixed, \"A is chair and B is secretary\" and \"B is chair and A is secretary\" are different choices.",
+          "Taking $r$ things from $n$ different things and lining them up in a row is called a permutation of $n$ things taken $r$ at a time, and the total number of them is written ${}_n\\mathrm{P}_r$. You multiply $r$ numbers, starting at $n$ and going down by 1, so the officer example is ${}_{8}\\mathrm{P}_{3}=336$ and the opening PIN is ${}_{10}\\mathrm{P}_{4}=5040$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of ${}_{6}\\mathrm{P}_{4}$?",
+          "choices": null,
+          "answer": "360",
+          "why": "Multiply 4 numbers starting at 6 and going down by 1: $6\\times5\\times4\\times3=360$."
+        }
+      },
+      {
+        "heading": "Arranging all of them: factorials",
+        "paragraphs": [
+          "There are $5\\times4\\times3\\times2\\times1=120$ ways to line up all 5 people in a row. The product of all the integers from 1 to $n$ like this is called $n$ factorial, written $n!$. So $5!=120$.",
+          "The number of permutations of all $n$ different things is ${}_n\\mathrm{P}_n=n!$. Factorials grow very fast: $10!=3628800$. With just a few more people to arrange, writing them all out and counting becomes impossible. Also, since $n!=n\\times(n-1)!$, you can get each factorial from the one before, as in $6!=6\\times5!=6\\times120=720$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many ways are there to arrange 6 different books in a row on a shelf?",
+          "choices": null,
+          "answer": "720",
+          "why": "All 6 books are arranged, so there are $6!=6\\times5\\times4\\times3\\times2\\times1=720$ ways."
+        }
+      },
+      {
+        "heading": "For arrangements with conditions, handle the condition first",
+        "paragraphs": [
+          "Six people, 4 boys and 2 girls, line up in a row; let's count the arrangements in which the 2 girls are next to each other. Treat the 2 adjacent girls as one block, as if they were one person; then arranging 5 \"people\" gives $5!=120$ ways. Within the block the 2 girls can be in $2!=2$ orders, so there are $120\\times2=240$ ways.",
+          "For a condition on positions, like \"girls at both ends,\" fill the positions with conditions first. Placing the 2 girls at the two ends can be done in $2!=2$ ways, and placing the 4 boys in the 4 spots in between in $4!=24$ ways, so there are $2\\times24=48$ ways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Seven people, including A and B, line up in a row. In how many arrangements are A and B next to each other?",
+          "choices": null,
+          "answer": "1440",
+          "why": "Treating A and B as one block gives an arrangement of 6, so $6!=720$ ways; the order within the block has 2 possibilities, so $720\\times2=1440$ ways."
+        }
+      },
+      {
+        "heading": "Split into cases and add: the addition principle",
+        "paragraphs": [
+          "From 5 cards, 0, 1, 2, 3, 4, choose 3 and line them up to make a 3-digit even number. Whether the ones digit is 0, or 2 or 4, changes how many cards can go in the hundreds place, so split into cases and count.",
+          "If the ones digit is 0, the hundreds digit has the remaining 4 cards and the tens digit has 3, so there are $4\\times3=12$ numbers. If the ones digit is 2 or 4, the ones digit has 2 choices, the hundreds digit has the 3 cards other than 0 and the ones digit, and the tens digit has the remaining 3, so there are $2\\times3\\times3=18$ numbers. The two cases can't happen at the same time, so add: $12+18=30$ numbers. This is called the addition principle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a large die and a small die are rolled, in how many ways can the sum of the numbers be 4 or 5?",
+          "choices": null,
+          "answer": "7",
+          "why": "A sum of 4 happens in 3 ways, (1, 3), (2, 2), (3, 1), and a sum of 5 in 4 ways, (1, 4), (2, 3), (3, 2), (4, 1); they can't happen at the same time, so there are $3+4=7$ ways."
+        }
+      },
+      {
+        "heading": "Arrangements where the same thing can be used again",
+        "paragraphs": [
+          "The opening PIN where \"any digit may be used any number of times\" has 10 choices, 0–9, for every digit, so there are $10\\times10\\times10\\times10=10^4=10000$ possibilities. An arrangement of $r$ items taken from $n$ different kinds, where the same kind may be used any number of times, is called a permutation with repetition, and the total number is $n^r$.",
+          "In a permutation with repetition the number of choices doesn't go down, so $r$ may be larger than $n$. Three questions answered true or false give $2^3=8$ possibilities: there are only 2 kinds, but you can line up 3 of them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many ways are there to line up 4 symbols from the 3 symbols ★, ●, ▲, if repetition is allowed?",
+          "choices": null,
+          "answer": "81",
+          "why": "Each of the 4 positions has 3 choices, so there are $3^4=81$ ways."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The multiplication principle and the addition principle",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply the numbers at each stage\" from before is, precisely, the multiplication principle. If event A can happen in $m$ ways, and for every one of those event B can happen in $n$ ways, then the number of ways for both A and B to happen is $m\\times n$.",
+          "On the other hand, if events A and B cannot happen at the same time, the number of ways for A or B to happen is $m+n$. This is called the addition principle."
+        ],
+        "formulas": [
+          "\\text{Multiplication principle: }\\ m\\times n\\qquad\\text{Addition principle (when they can't happen together): }\\ m+n"
+        ],
+        "after": [
+          "For example, to choose a captain and vice-captain from 9 boys and a treasurer and secretary from 8 girls: for each of the ${}_{9}\\mathrm{P}_{2}=72$ ways to choose the boys, there are ${}_{8}\\mathrm{P}_{2}=56$ ways to choose the girls, so there are $72\\times56=4032$ ways. This product is ${}_{9}\\mathrm{P}_{2}\\times{}_{8}\\mathrm{P}_{2}$, which is sometimes written side by side without the ×, as ${}_{9}\\mathrm{P}_{2}\\,{}_{8}\\mathrm{P}_{2}$.",
+          "When you split into cases, as with the 3-digit even numbers before, it is important that the cases don't overlap and that none are left out. The 12 numbers and the 18 numbers, split by the ones digit, have no integer in common.",
+          "Common mistake: When deciding stage by stage, multiply, don't add. Taking the number of ways to line up the 4 people A, B, C, D as $4+3+2+1=10$ is wrong; the correct number is $4\\times3\\times2\\times1=24$. You add only when you have split into cases with no overlap."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The permutation formula",
+        "fold": null,
+        "paragraphs": [
+          "The way we counted chair, secretary, and treasurer before is, precisely, the following permutation formula. When taking $r$ things ($1\\le r\\le n$) from $n$ different things and arranging them, the 1st has $n$ choices, the 2nd has $n-1$, …, and the $r$th has $n-(r-1)=n-r+1$."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{P}_r=\\underbrace{n(n-1)(n-2)\\cdots(n-r+1)}_{r\\ \\text{factors}}"
+        ],
+        "after": [
+          "The right side is the product of exactly $r$ integers, starting at $n$ and going down by 1. ${}_{10}\\mathrm{P}_{3}=10\\times9\\times8=720$.",
+          "This formula counts the branches of a tree diagram using the multiplication principle. The first level splits into $n$ branches, each branch splits into $n-1$ at the second level, and so on, so the number of branches at the last level is ${}_n\\mathrm{P}_r$.",
+          "Common mistake: You multiply $r$ factors. If you stop ${}_{9}\\mathrm{P}_{3}$ at $9\\times8=72$, you haven't counted the choices for the 3rd position. The correct value is $9\\times8\\times7=504$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Factorials and the convention for 0!",
+        "fold": null,
+        "paragraphs": [
+          "The number for \"arranging all of them\" from before is, precisely, a factorial. For a positive integer $n$, the product from 1 to $n$ is written $n!$. The number of permutations can also be written using factorials, as follows."
+        ],
+        "formulas": [
+          "n!=n(n-1)(n-2)\\cdots2\\cdot1",
+          "{}_n\\mathrm{P}_n=n!,\\qquad {}_n\\mathrm{P}_r=\\frac{n!}{(n-r)!}",
+          "0!=1,\\qquad {}_n\\mathrm{P}_0=1"
+        ],
+        "after": [
+          "The second formula cancels, in the denominator, the part $(n-r)!$ of $n!$ for the $n-r$ things not arranged. ${}_{10}\\mathrm{P}_{3}=\\frac{10!}{7!}=10\\times9\\times8$.",
+          "So that this formula also works when $r=n$, we define $0!=1$. ${}_n\\mathrm{P}_0=\\frac{n!}{n!}=1$ is natural if you think of it as \"there is 1 way to arrange nothing.\"",
+          "Common mistake: $\\frac{n!}{(n-r)!}$ is not the factorial of $\\frac{n}{n-r}$. Also, when dividing permutations, it's easier to cancel while they are still written as products (Example 3)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Permutations with conditions",
+        "fold": null,
+        "paragraphs": [
+          "The \"handle the condition first\" from before is, precisely, a way of using the multiplication principle. When there is a condition on positions, fill the positions with conditions first, then arrange the rest with what's left. When the condition is being adjacent, treat the adjacent things as one block, arrange, and then multiply by the number of arrangements within the block. When $n$ different things are lined up in a row, the number of arrangements in which a specific $k$ of them ($1\\le k\\le n$) are adjacent is as follows."
+        ],
+        "formulas": [
+          "(\\text{arrangements with the specific}\\ k\\ \\text{things adjacent})=(n-k+1)!\\times k!"
+        ],
+        "after": [
+          "If the 2 girls among 6 people are adjacent, there are $(6-2+1)!\\times2!=5!\\times2=240$ ways, the same as the answer before.",
+          "Common mistake: After forming the block, don't forget to multiply by $k!$, the arrangements within the block. Conversely, arrangements where they are \"not adjacent\" can be found by subtracting the adjacent arrangements from the total. For 6 people with the 2 girls not adjacent, there are $6!-240=720-240=480$ ways."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Permutations with repetition",
+        "fold": null,
+        "paragraphs": [
+          "The \"arrangements where the same thing can be used again\" from before are, precisely, permutations with repetition. The total number of ways to arrange $r$ items from $n$ different kinds, allowing the same kind to be taken repeatedly, is given by the formula below, since every position has $n$ choices."
+        ],
+        "formulas": [
+          "n^r\\qquad(r\\ \\text{may be larger than}\\ n\\ \\text{too})"
+        ],
+        "after": [
+          "For the opening PIN, there are $10^4=10000$ permutations with repetition and ${}_{10}\\mathrm{P}_{4}=5040$ permutations that don't reuse a digit.",
+          "Permutations with repetition also apply to situations where \"each one chooses from several options.\" The number of ways for 4 people to each choose whether or not to take part in an event is $2^4=16$, since each person has 2 choices.",
+          "Common mistake: Don't confuse $n^r$ with $r^n$. The number of kinds \"to choose from\" is the base, and the number of positions \"to fill\" is the exponent. Three true-or-false questions give $2^3=8$, not $3^2=9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Circular permutations",
+        "fold": "advanced",
+        "paragraphs": [
+          "When $n$ different things are arranged in a circle, arrangements that match after rotation are considered the same. These are called circular permutations, and the total number is $(n-1)!$."
+        ],
+        "formulas": [
+          "(n-1)!"
+        ],
+        "after": [
+          "Among the $n!$ arrangements in a row, they come in groups of $n$ that match each other by rotation, so the number is $\\frac{n!}{n}=(n-1)!$. You can also think of it as fixing the position of one thing and arranging the remaining $n-1$. There are $4!=24$ ways for 5 people to sit at a round table.",
+          "For things that count as the same even when flipped over, like a necklace (necklace arrangements), you further combine each pair that match by flipping into one, giving $\\frac{(n-1)!}{2}$ ways when $n\\ge3$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate ${}_{8}\\mathrm{P}_{2}+{}_{4}\\mathrm{P}_{3}$.",
+        "steps": [
+          "${}_{8}\\mathrm{P}_{2}=8\\times7=56$ (multiply 2 numbers starting at 8).",
+          "${}_{4}\\mathrm{P}_{3}=4\\times3\\times2=24$ (multiply 3 numbers starting at 4).",
+          "Calculate each one, then add: $56+24=80$."
+        ],
+        "answer": "$80$"
+      },
+      {
+        "prompt": "From 5 cards, 0, 1, 2, 3, 4, choose 3 and line them up to make a 3-digit integer. How many can be made?",
+        "steps": [
+          "0 can't go in the hundreds place, so decide the hundreds digit first: 4 choices, 1–4.",
+          "The tens digit: 4 choices from the 4 cards (including 0) other than the one used for the hundreds digit.",
+          "The ones digit: 3 choices from the remaining 3 cards.",
+          "By the multiplication principle, $4\\times4\\times3=48$ numbers."
+        ],
+        "answer": "$48$ numbers"
+      },
+      {
+        "prompt": "Calculate ${}_{8}\\mathrm{P}_{3}\\div{}_{7}\\mathrm{P}_{2}$.",
+        "steps": [
+          "${}_{8}\\mathrm{P}_{3}=8\\times7\\times6$ and ${}_{7}\\mathrm{P}_{2}=7\\times6$.",
+          "Canceling while they are still products, $\\frac{8\\times7\\times6}{7\\times6}=8$.",
+          "(Check: $336\\div42=8$.)"
+        ],
+        "answer": "$8$"
+      }
+    ],
+    "summary": [
+      "Multiply the numbers of ways at each stage (multiplication principle), and add the numbers of ways for cases that can't happen together (addition principle).",
+      "A permutation of $n$ different things taken $r$ at a time numbers ${}_n\\mathrm{P}_r=n(n-1)\\cdots(n-r+1)=\\frac{n!}{(n-r)!}$; arranging all of them gives $n!$, and we define $0!=1$.",
+      "For arrangements with conditions, decide the positions with conditions first and treat adjacent things as one block; arrangements that allow repetition (permutations with repetition) number $n^r$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "combinatorics/combinations": {
+    "hook": {
+      "title": "A lottery where you pick 6 of 43 numbers. How many ways are there to choose?",
+      "lead": [
+        "In one lottery, you buy a ticket by choosing 6 numbers from 1 to 43. Counting in order, with 43 choices for the 1st number, 42 for the 2nd, and so on, gives $43\\times42\\times41\\times40\\times39\\times38=4389446880$ ways, about 4.4 billion.",
+        "But in this lottery you win if your 6 numbers match, and the order you chose them in doesn't matter. That count includes each set of 6 numbers $6!=720$ times over, once for each order, so the true number of ways to choose is $4389446880\\div720=6096454$. Counting choices without regard to order like this is called a combination. In this lesson we derive the combination formula from permutations, then look at its properties and at how to count by building up choices."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Choosing without regard to order",
+        "paragraphs": [
+          "Consider the ways to choose 3 people from the 4 people A, B, C, D. Deciding the 1 person not chosen settles the rest, so there are 4 ways: ABC, ABD, ACD, BCD.",
+          "If we chose 3 of the same 4 people and lined them up in a row (a permutation), there would be ${}_{4}\\mathrm{P}_{3}=4\\times3\\times2=24$ ways. As in this table, every group gives $3!=6$ arrangements. Grouping the arrangements 6 at a time gives the number of groups, so we can also find it as $24\\div6=4$.",
+          "$\\begin{array}{c|cccccc} \\text{Group} & \\text{Arrangements} & & & & & \\\\ \\hline \\{\\mathrm{A,B,C}\\} & \\mathrm{ABC} & \\mathrm{ACB} & \\mathrm{BAC} & \\mathrm{BCA} & \\mathrm{CAB} & \\mathrm{CBA}\\\\ \\{\\mathrm{A,B,D}\\} & \\mathrm{ABD} & \\mathrm{ADB} & \\mathrm{BAD} & \\mathrm{BDA} & \\mathrm{DAB} & \\mathrm{DBA}\\\\ \\{\\mathrm{A,C,D}\\} & \\mathrm{ACD} & \\mathrm{ADC} & \\mathrm{CAD} & \\mathrm{CDA} & \\mathrm{DAC} & \\mathrm{DCA}\\\\ \\{\\mathrm{B,C,D}\\} & \\mathrm{BCD} & \\mathrm{BDC} & \\mathrm{CBD} & \\mathrm{CDB} & \\mathrm{DBC} & \\mathrm{DCB}\\end{array}$"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 4 of 5 kinds of fruit to make juice. How many ways are there to choose?",
+          "choices": null,
+          "answer": "5",
+          "why": "Deciding the 1 kind you don't choose settles the choice, so there are 5 ways."
+        }
+      },
+      {
+        "heading": "The number of combinations is the number of permutations divided by r!",
+        "paragraphs": [
+          "Choosing $r$ things from $n$ different things without regard to order is called a combination of $n$ things taken $r$ at a time, and the total number of them is written ${}_n\\mathrm{C}_r$. In the permutations ${}_n\\mathrm{P}_r$, each group is counted as $r!$ different arrangements, so ${}_n\\mathrm{C}_r=\\frac{{}_n\\mathrm{P}_r}{r!}$.",
+          "To choose 3 committee members from 9 people, there are ${}_{9}\\mathrm{C}_{3}=\\frac{9\\times8\\times7}{3\\times2\\times1}=84$ ways. The opening lottery chooses 6 of 43 numbers, so there are ${}_{43}\\mathrm{C}_{6}=\\frac{43\\times42\\times41\\times40\\times39\\times38}{6!}=6096454$ ways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of ${}_{10}\\mathrm{C}_{3}$?",
+          "choices": null,
+          "answer": "120",
+          "why": "$\\frac{10\\times9\\times8}{3\\times2\\times1}=\\frac{720}{6}=120$."
+        }
+      },
+      {
+        "heading": "You can count the ones not chosen instead",
+        "paragraphs": [
+          "Choosing 10 people from 12 is the same as deciding the 2 people not chosen. So ${}_{12}\\mathrm{C}_{10}={}_{12}\\mathrm{C}_{2}=\\frac{12\\times11}{2\\times1}=66$, and there's no need to multiply 10 numbers and divide by 10!.",
+          "In general, ${}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}$ holds. When $r$ is more than half of $n$, switch to the smaller one before calculating."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of ${}_{9}\\mathrm{C}_{7}$?",
+          "choices": null,
+          "answer": "36",
+          "why": "${}_{9}\\mathrm{C}_{7}={}_{9}\\mathrm{C}_{2}=\\frac{9\\times8}{2\\times1}=36$."
+        }
+      },
+      {
+        "heading": "When choosing from two groups, multiply",
+        "paragraphs": [
+          "Choose 2 of 9 boys and 3 of 6 girls to form a 5-person team. For each of the ${}_{9}\\mathrm{C}_{2}=36$ ways to choose the boys there are ${}_{6}\\mathrm{C}_{3}=20$ ways to choose the girls, so by the multiplication principle there are $36\\times20=720$ ways. As an expression this is ${}_{9}\\mathrm{C}_{2}\\times{}_{6}\\mathrm{C}_{3}$, which is sometimes written side by side without the ×, as ${}_{9}\\mathrm{C}_{2}\\,{}_{6}\\mathrm{C}_{3}$.",
+          "On the other hand, when you split into cases that can't happen together, such as \"2 boys only, or 2 girls only,\" add the numbers for each case (addition principle). Whether to multiply or add combination symbols is decided, just as for counting in general, by the multiplication principle and the addition principle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You choose 4 of 6 math problems and 3 of 4 English problems to solve. How many ways are there to choose?",
+          "choices": null,
+          "answer": "60",
+          "why": "Math has ${}_{6}\\mathrm{C}_{4}={}_{6}\\mathrm{C}_{2}=15$ ways and English has ${}_{4}\\mathrm{C}_{3}=4$ ways, so there are $15\\times4=60$ ways."
+        }
+      },
+      {
+        "heading": "Including, excluding, and \"at least\"",
+        "paragraphs": [
+          "When choosing 4 people from 10 people that include A, the choices that \"always include A\" put A in first and choose 3 from the other 9, so there are ${}_{9}\\mathrm{C}_{3}=84$ ways. The choices that \"don't include A\" choose 4 from the 9 people other than A, so there are ${}_{9}\\mathrm{C}_{4}=126$ ways.",
+          "A condition like \"at least 1 girl\" is found quickly by subtracting the choices with \"no girls at all\" from the total. Choosing 3 from 6 boys and 4 girls, subtract the ${}_{6}\\mathrm{C}_{3}=20$ all-boy choices from the total of ${}_{10}\\mathrm{C}_{3}=120$, giving $100$ ways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When choosing 4 people from 9 people that include A, how many choices don't include A?",
+          "choices": null,
+          "answer": "70",
+          "why": "You choose 4 from the 8 people other than A, so there are ${}_{8}\\mathrm{C}_{4}=\\frac{8\\times7\\times6\\times5}{4\\times3\\times2\\times1}=70$ ways."
+        }
+      },
+      {
+        "heading": "Counting figures by how their points are chosen",
+        "paragraphs": [
+          "There are 11 points on a circle. No 3 of them lie on a straight line, so choosing 3 points determines one triangle, and the order of choosing doesn't matter. The number of triangles is ${}_{11}\\mathrm{C}_{3}=\\frac{11\\times10\\times9}{3\\times2\\times1}=165$.",
+          "You can also count the diagonals of a nonagon (9-sided polygon). Choosing 2 of the 9 vertices gives ${}_{9}\\mathrm{C}_{2}=36$ line segments, but 9 of them are sides, so there are $36-9=27$ diagonals."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many triangles can be made by choosing 3 of 6 points on a circle?",
+          "choices": null,
+          "answer": "20",
+          "why": "The choice of 3 points alone determines the triangle, so there are ${}_{6}\\mathrm{C}_{3}=\\frac{6\\times5\\times4}{3\\times2\\times1}=20$ triangles."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and formula for combinations",
+        "fold": null,
+        "paragraphs": [
+          "The \"choosing without regard to order\" from before is, precisely, a combination. Taking $r$ different things ($0\\le r\\le n$) from $n$ different things without considering order is called a combination, and the total number of them is denoted ${}_n\\mathrm{C}_r$.",
+          "Each combination gives $r!$ permutations that differ in order, so ${}_n\\mathrm{P}_r=r!\\times{}_n\\mathrm{C}_r$. Solving this for ${}_n\\mathrm{C}_r$ gives the following formula."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_r=\\frac{{}_n\\mathrm{P}_r}{r!}=\\frac{n(n-1)\\cdots(n-r+1)}{r(r-1)\\cdots2\\cdot1}=\\frac{n!}{r!\\,(n-r)!}",
+          "{}_n\\mathrm{C}_0=1,\\qquad {}_n\\mathrm{C}_n=1"
+        ],
+        "after": [
+          "${}_n\\mathrm{C}_0=1$ follows from the convention $0!=1$: $\\frac{n!}{0!\\,n!}=1$, meaning \"there is 1 way to choose nothing.\" When calculating, it's easiest to write $r$ numbers going down by 1 from $n$ in the numerator and $r!$ in the denominator, cancel, and then multiply.",
+          "Common mistake: Don't give the number of permutations as the answer. Taking the number of ways to choose 3 committee members from 9 people as ${}_{9}\\mathrm{P}_{3}=504$ counts each group of the same 3 people $3!=6$ times. The correct number is $504\\div6=84$. If order has meaning (the roles are fixed, or they are lined up in a row), use permutations; if it doesn't, use combinations."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of combinations",
+        "fold": null,
+        "paragraphs": [
+          "The \"count the ones not chosen\" from before is, precisely, the first property below. Choosing $r$ things corresponds one-to-one with choosing the $n-r$ things to leave out. The second property can be derived by focusing on one particular item ($1\\le r\\le n-1$)."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}",
+          "{}_n\\mathrm{C}_r={}_{n-1}\\mathrm{C}_{r-1}+{}_{n-1}\\mathrm{C}_r"
+        ],
+        "after": [
+          "Derivation: Call one particular item among the $n$ items A. The choices that include A choose $r-1$ from the other $n-1$, so there are ${}_{n-1}\\mathrm{C}_{r-1}$ of them; the choices that don't include A choose $r$ from the other $n-1$, so there are ${}_{n-1}\\mathrm{C}_r$ of them. These two don't overlap and together make up all the choices, so their sum is ${}_n\\mathrm{C}_r$. For example, ${}_{10}\\mathrm{C}_{3}={}_{9}\\mathrm{C}_{2}+{}_{9}\\mathrm{C}_{3}=36+84=120$.",
+          "Using the second property, arranging ${}_n\\mathrm{C}_0,\\ {}_n\\mathrm{C}_1,\\ \\dots,\\ {}_n\\mathrm{C}_n$ in a triangle, row by row starting from ${}_0\\mathrm{C}_0$, gives Pascal's triangle. Every number is the sum of the two numbers just to its upper left and upper right, and both ends are always 1. These rows are also the coefficients when $(a+b)^n$ is expanded (covered in detail in the binomial theorem topic).",
+          "Common mistake: For symmetry, calculate $n-r$. For ${}_{12}\\mathrm{C}_{10}$, $12-10=2$, so it is ${}_{12}\\mathrm{C}_{2}$, not ${}_{12}\\mathrm{C}_{3}$.",
+          "Common mistake: To add combination symbols, calculate each one, then add. You can't combine ${}_{6}\\mathrm{C}_{4}+{}_{4}\\mathrm{C}_{3}$ into one by adding the $n$'s and $r$'s, as in ${}_{10}\\mathrm{C}_{7}$; it is $15+4=19$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choices that include or exclude a particular item",
+        "fold": null,
+        "paragraphs": [
+          "The \"including, excluding, and at least\" from before is, precisely, the following way of counting. If a particular item must be included, put it in first and choose the remaining number from the rest; if it must be excluded, choose from the items without it. For \"at least one,\" subtract the cases with \"none\" from the total (counting by subtracting from the total)."
+        ],
+        "after": [
+          "In the 10-person example from before, the 84 ways that include A and the 126 ways that don't add up to $84+126=210={}_{10}\\mathrm{C}_{4}$, matching the total. This is the same idea as the second property of combinations.",
+          "Common mistake: It's wrong to handle \"at least 1 girl\" by first choosing 1 girl and then choosing 2 from the remaining 9, getting ${}_{4}\\mathrm{C}_{1}\\times{}_{9}\\mathrm{C}_{2}=4\\times36=144$ ways. Groups with 2 or more girls get counted more than once, differing only in which girl was \"chosen first.\" The correct number is $120-20=100$ ways."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Telling permutations from combinations",
+        "fold": null,
+        "paragraphs": [
+          "In the problems so far, whether to use permutations or combinations is decided by asking, \"If I swap the chosen items, do I get something different?\" If swapping gives something different, use permutations; if it gives the same thing, use combinations."
+        ],
+        "after": [
+          "Choosing a chair and a vice-chair from 12 people: swapping A and B gives a different choice, so it's a permutation, ${}_{12}\\mathrm{P}_{2}=132$ ways. Choosing 2 committee members from 12 people: swapping gives the same 2 people, so it's a combination, ${}_{12}\\mathrm{C}_{2}=66$ ways.",
+          "Two-digit integers using 2 different digits from 1–9 change value depending on the order, so there are ${}_{9}\\mathrm{P}_{2}=72$ of them (permutations). On the other hand, pairs of 2 different digits (for example, pairs whose sum you consider) have no meaningful order, so there are ${}_{9}\\mathrm{C}_{2}=36$ pairs (combinations).",
+          "Common mistake: If, after choosing by combination, you assign roles to the chosen items, multiply by the number of arrangements. Choosing 2 of 12 people and then deciding chair and vice-chair gives $66\\times2!=132$ ways, matching the count done as a permutation from the start."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Permutations with identical items",
+        "fold": null,
+        "paragraphs": [
+          "Combinations can also be used to count arrangements. To line up 6 items in all, 3 a's, 2 b's, and 1 c: choose the 3 of the 6 places for the a's (${}_{6}\\mathrm{C}_{3}=20$ ways), then the 2 of the remaining 3 places for the b's (${}_{3}\\mathrm{C}_{2}=3$ ways); the place for c is then determined, so there are $20\\times3=60$ ways."
+        ],
+        "formulas": [
+          "\\frac{n!}{p!\\,q!\\,r!}\\qquad(p+q+r=n)"
+        ],
+        "after": [
+          "In general, the number of ways to arrange $n$ items in which there are $p$, $q$, and $r$ identical items of each kind is given by this formula. $\\frac{6!}{3!\\,2!\\,1!}=\\frac{720}{12}=60$, matching the count before.",
+          "On a grid of streets, the shortest routes that go 6 blocks right and 3 blocks up are arrangements of 6 \"right\"s and 3 \"up\"s, so there are $\\frac{9!}{6!\\,3!}={}_{9}\\mathrm{C}_{3}=84$ routes.",
+          "Common mistake: When several kinds have identical items, divide by the factorial of the count of every kind. With 3 a's, 2 b's, and 1 c, stopping at $\\frac{6!}{3!}=120$ still counts the $2!$ swaps of the b's more than once."
+        ]
+      },
+      {
+        "heading": "Dividing into groups",
+        "fold": "advanced",
+        "paragraphs": [
+          "Divide 8 people into 2 groups of 4. If the groups have names A and B, choosing the 4 people for group A in ${}_{8}\\mathrm{C}_{4}=70$ ways determines group B as the other 4, so there are 70 ways."
+        ],
+        "after": [
+          "If the groups have no names and are the same size, each division is counted once for each of the $2!=2$ ways of naming them A and B, so there are $70\\div2=35$ ways. With 3 groups of the same size, divide by $3!=6$. If the groups have different sizes (such as 3 people and 5 people), they can be told apart, so don't divide."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Calculate ${}_{9}\\mathrm{C}_{3}+{}_{6}\\mathrm{C}_{4}$.",
+        "steps": [
+          "${}_{9}\\mathrm{C}_{3}=\\frac{9\\times8\\times7}{3\\times2\\times1}=84$.",
+          "${}_{6}\\mathrm{C}_{4}={}_{6}\\mathrm{C}_{2}=\\frac{6\\times5}{2\\times1}=15$ (count by the 2 not chosen).",
+          "Calculate each one, then add: $84+15=99$."
+        ],
+        "answer": "$99$"
+      },
+      {
+        "prompt": "Calculate ${}_{11}\\mathrm{C}_{9}$.",
+        "steps": [
+          "Since $11-9=2$, by symmetry ${}_{11}\\mathrm{C}_{9}={}_{11}\\mathrm{C}_{2}$.",
+          "${}_{11}\\mathrm{C}_{2}=\\frac{11\\times10}{2\\times1}=55$."
+        ],
+        "answer": "$55$"
+      },
+      {
+        "prompt": "Choose 4 people from 12 people: 9 boys and 3 girls. How many choices include exactly 2 girls?",
+        "steps": [
+          "Choosing 2 of the 3 girls: ${}_{3}\\mathrm{C}_{2}=3$ ways.",
+          "The other 2 are chosen from the 9 boys: ${}_{9}\\mathrm{C}_{2}=36$ ways.",
+          "For each choice of girls there are the choices of boys, so by the multiplication principle there are $3\\times36=108$ ways."
+        ],
+        "answer": "$108$ ways"
+      }
+    ],
+    "summary": [
+      "The number of combinations of $r$ things chosen from $n$ without regard to order is ${}_n\\mathrm{C}_r=\\frac{{}_n\\mathrm{P}_r}{r!}=\\frac{n!}{r!\\,(n-r)!}$: the number of permutations divided by the $r!$ arrangements of the same group.",
+      "${}_n\\mathrm{C}_r={}_n\\mathrm{C}_{n-r}$ (count the ones not chosen) and ${}_n\\mathrm{C}_r={}_{n-1}\\mathrm{C}_{r-1}+{}_{n-1}\\mathrm{C}_r$ (whether or not a particular item is included) hold.",
+      "Choices from separate groups are multiplied by the multiplication principle, non-overlapping cases are added, and permutations with identical items and routes can also be counted with combinations."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "combinatorics/probability": {
+    "hook": {
+      "title": "Draw 2 from 2 red balls and 1 white ball. Is the probability of 2 reds 1/2?",
+      "lead": [
+        "From a bag with 2 red balls and 1 white ball, you draw 2 balls at the same time. The only color combinations are \"both red\" and \"red and white,\" so it's tempting to think the probability of both red is $\\frac{1}{2}$. But if you actually draw hundreds of times, both are red only about 1 time in 3.",
+        "The 2 color combinations are not equally likely to happen. To find a probability as a ratio of counts, you have to count the outcomes so that every outcome is equally likely. In this lesson we go from the definition of probability to counting with permutations and combinations, the probability of \"or\" (the addition rule), and the probability of \"not\" (the complement)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Count outcomes that are equally likely",
+        "paragraphs": [
+          "If you tell the 2 red balls apart by numbering them Red 1 and Red 2, there are 3 ways to draw: {Red 1, Red 2}, {Red 1, White}, {Red 2, White}, and each can be considered equally likely. Both are red in 1 of these. So the probability is $\\frac{1}{3}$.",
+          "In the opening \"2 combinations,\" \"red and white\" contains 2 of these ways, so it is more likely than \"both red.\" When every outcome can be considered to happen with the same likelihood, the outcomes are said to be equally likely. When finding a probability by counting, number the balls of the same color too, and count each equally likely outcome as 1 way.",
+          "You can also check whether this way of counting is right by actually drawing many times. If \"both red\" happens 338 times in 1000 draws, the relative frequency is $0.338$, close to $\\frac{1}{3}=0.333\\cdots$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a large die and a small die are rolled, what is the probability that the sum of the numbers is 10?",
+          "choices": [
+            "$\\frac{1}{12}$",
+            "$\\frac{1}{11}$",
+            "$\\frac{1}{6}$"
+          ],
+          "answer": "$\\frac{1}{12}$",
+          "why": "There are $6\\times6=36$ equally likely outcomes, and a sum of 10 happens in 3 ways, (4, 6), (5, 5), (6, 4), so it is $\\frac{3}{36}=\\frac{1}{12}$. The 11 possible sums, 2 through 12, are not equally likely."
+        }
+      },
+      {
+        "heading": "Probability is \"number that fit ÷ total number\"",
+        "paragraphs": [
+          "An action that can be repeated under the same conditions and whose result is decided by chance, like rolling a die or drawing a lot, is called a trial, and something that happens as a result of a trial is called an event. If there are $N$ possible outcomes in all, all equally likely, and event $A$ happens in $a$ of them, then the probability that $A$ happens is $P(A)=\\frac{a}{N}$.",
+          "Since $0\\le a\\le N$, a probability is always between 0 and 1 inclusive. An event that never happens has probability 0, and an event that is certain to happen has probability 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you draw 1 card from cards numbered 1–30, what is the probability that the number is a multiple of 4? (As a fraction)",
+          "choices": null,
+          "answer": "7/30",
+          "why": "The multiples of 4 are 4, 8, …, 28, which is 7 cards, so it is $\\frac{7}{30}$."
+        }
+      },
+      {
+        "heading": "Counting with combinations: drawing at the same time",
+        "paragraphs": [
+          "From a bag with 6 red balls and 4 white balls, you draw 2 at the same time. If each ball is told apart, there are ${}_{10}\\mathrm{C}_{2}=45$ ways to draw, all equally likely. The key is to tell apart even balls of the same color when counting.",
+          "There are ${}_{6}\\mathrm{C}_{2}=15$ ways to draw 2 red balls, so the probability is $\\frac{15}{45}=\\frac{1}{3}$. For 1 red and 1 white, multiply the 6 ways to choose the red by the 4 ways to choose the white to get $24$ ways, so the probability is $\\frac{24}{45}=\\frac{8}{15}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you draw 2 balls at the same time from a bag with 6 red balls and 4 white balls, what is the probability that both are white?",
+          "choices": [
+            "$\\frac{2}{15}$",
+            "$\\frac{2}{5}$",
+            "$\\frac{4}{45}$"
+          ],
+          "answer": "$\\frac{2}{15}$",
+          "why": "There are ${}_{4}\\mathrm{C}_{2}=6$ ways to draw 2 white balls, so it is $\\frac{6}{45}=\\frac{2}{15}$."
+        }
+      },
+      {
+        "heading": "Counting with permutations: probabilities of orders and selections",
+        "paragraphs": [
+          "When 6 people, including A and B, line up in a row in an order decided by lot, there are $6!=720$ orders in all, equally likely. The orders with A and B next to each other number $5!\\times2!=240$, treating the 2 as one block, so the probability is $\\frac{240}{720}=\\frac{1}{3}$.",
+          "\"The probability that a particular person is chosen\" is counted the same way. When 3 people are chosen by lot from 7, there are ${}_{7}\\mathrm{C}_{3}=35$ ways in all. A is chosen in the ${}_{6}\\mathrm{C}_{2}=15$ ways that put A in and choose 2 from the other 6, so the probability is $\\frac{15}{35}=\\frac{3}{7}$. A and B are both chosen in the 5 ways that put the 2 in first and choose 1 from the other 5, so the probability is $\\frac{5}{35}=\\frac{1}{7}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When 6 people, including A and B, line up in a row in an order decided by lot, what is the probability that A is first and B is last? (As a fraction)",
+          "choices": null,
+          "answer": "1/30",
+          "why": "The positions of A and B are fixed, and the other 4 people can be arranged in $4!=24$ ways, so it is $\\frac{24}{720}=\\frac{1}{30}$."
+        }
+      },
+      {
+        "heading": "The probability of \"or\": subtract the overlap",
+        "paragraphs": [
+          "When drawing 2 from 6 red balls and 4 white balls, \"the 2 are the same color\" means either \"both red\" or \"both white.\" These two can't happen at the same time, so add the probabilities: $\\frac{15}{45}+\\frac{6}{45}=\\frac{21}{45}=\\frac{7}{15}$.",
+          "When two events overlap, subtract the overlap so it isn't counted twice. With a large and a small die, \"sum is 10 or more\" happens in 6 ways and \"doubles\" in 6 ways, but (5, 5) and (6, 6) are in both, so \"sum is 10 or more, or doubles\" happens in $6+6-2=10$ ways, with probability $\\frac{10}{36}=\\frac{5}{18}$. Switch the events in this figure and check the overlapping squares."
+        ],
+        "demo": {
+          "id": "combinatorics/probability:dice-grid"
+        },
+        "quick": {
+          "q": "If $P(A)=0.5$, $P(B)=0.3$, and $P(A\\cap B)=0.1$, give $P(A\\cup B)$ as a decimal.",
+          "choices": null,
+          "answer": "0.7",
+          "why": "Subtracting the overlap, $0.5+0.3-0.1=0.7$."
+        }
+      },
+      {
+        "heading": "Finding it from \"not\": the complement",
+        "paragraphs": [
+          "When drawing 2 from 6 red balls and 4 white balls, the probability of \"at least 1 red ball\" is 1 minus the probability of \"no red at all,\" that is, \"both white,\" which is $\\frac{2}{15}$: $1-\\frac{2}{15}=\\frac{13}{15}$.",
+          "For an event $A$, the event \"$A$ does not happen\" is called the complement of $A$, written $\\overline{A}$. Exactly one of $A$ and $\\overline{A}$ always happens, so $P(\\overline{A})=1-P(A)$. \"At least one\" involves many cases if counted directly, so using the complement makes it easier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a die is rolled 3 times, what is the probability of getting a 6 at least once?",
+          "choices": [
+            "$\\frac{1}{2}$",
+            "$\\frac{125}{216}$",
+            "$\\frac{91}{216}$"
+          ],
+          "answer": "$\\frac{91}{216}$",
+          "why": "There are $6^3=216$ outcomes, and no 6 at all happens in $5^3=125$ of them, so it is $1-\\frac{125}{216}=\\frac{91}{216}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Trials, events, and the definition of probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"count outcomes that are equally likely\" from before is, precisely, the following definition. The set of all outcomes of a trial is called the sample space $U$, and a subset of $U$ is called an event. An event consisting of just one element of $U$ is called an elementary event.",
+          "When all elementary events are equally likely, the probability of event $A$ is defined as follows. $n(A)$ is the number of outcomes in $A$."
+        ],
+        "formulas": [
+          "P(A)=\\frac{n(A)}{n(U)}=\\frac{\\text{number of outcomes in which event}\\ A\\ \\text{happens}}{\\text{number of all possible outcomes}}"
+        ],
+        "after": [
+          "In the trial of rolling a large die and a small die, the sample space is the 36 pairs from (1, 1) to (6, 6), and an elementary event is a single pair such as (2, 5). \"The sum is 7\" is an event made up of 6 elementary events, and its probability is $\\frac{6}{36}=\\frac{1}{6}$.",
+          "Common mistake: Lumping outcomes together when counting can make them no longer equally likely. Examples are the \"color combinations\" of balls and the \"sum of the numbers\" on 2 dice. Count balls of the same color, and dice, as distinct."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Basic properties of probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"probability is between 0 and 1 inclusive\" from before is, precisely, the following property. An event that never happens is called the empty event (impossible event) and is denoted $\\varnothing$."
+        ],
+        "formulas": [
+          "0\\le P(A)\\le1,\\qquad P(U)=1,\\qquad P(\\varnothing)=0"
+        ],
+        "after": [
+          "If a probability you calculate is more than 1 or negative, you have counted too much or subtracted too much somewhere."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Intersections, unions, and the addition rule",
+        "fold": null,
+        "paragraphs": [
+          "The \"or\" from before is, precisely, a union of events. The event that both $A$ and $B$ happen is called the intersection $A\\cap B$, and the event that $A$ or $B$ happens is called the union $A\\cup B$. When $A\\cap B=\\varnothing$, that is, when $A$ and $B$ can't happen at the same time, $A$ and $B$ are said to be mutually exclusive."
+        ],
+        "formulas": [
+          "A,\\ B\\ \\text{mutually exclusive:}\\quad P(A\\cup B)=P(A)+P(B)",
+          "\\text{In general:}\\quad P(A\\cup B)=P(A)+P(B)-P(A\\cap B)"
+        ],
+        "after": [
+          "The first is called the addition rule of probability. The second is $n(A\\cup B)=n(A)+n(B)-n(A\\cap B)$ with both sides divided by $n(U)$.",
+          "Common mistake: If you simply add the probabilities of events that are not mutually exclusive, you count the overlap twice. With cards numbered 1–20, adding \"multiple of 2\" and \"multiple of 3\" as $\\frac{10}{20}+\\frac{6}{20}$ counts the 3 cards 6, 12, 18 twice."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The probability of the complement",
+        "fold": null,
+        "paragraphs": [
+          "The \"not\" from before is, precisely, the complement. The event $\\overline{A}$ that $A$ does not happen is called the complement of $A$. $A$ and $\\overline{A}$ are mutually exclusive and $A\\cup\\overline{A}=U$, so by the addition rule $P(A)+P(\\overline{A})=1$."
+        ],
+        "formulas": [
+          "P(\\overline{A})=1-P(A)"
+        ],
+        "after": [
+          "Common mistake: The complement of \"at least 1 red\" is \"no red at all (all white),\" not \"all red.\" Before using the complement, check in words exactly what it is that doesn't happen.",
+          "The probability of \"neither A nor B\" can be found as the complement of the union: $P(\\overline{A\\cup B})=1-P(A\\cup B)$. Since $\\overline{A\\cup B}=\\overline{A}\\cap\\overline{B}$ (De Morgan's law), this is the probability that \"A doesn't happen and B doesn't happen either.\" With cards 1–20, the probability of a number that is neither a multiple of 2 nor a multiple of 3 is $1-\\frac{13}{20}=\\frac{7}{20}$, which matches the 7 cards 1, 5, 7, 11, 13, 17, 19."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Count the numerator and denominator the same way",
+        "fold": null,
+        "paragraphs": [
+          "The ball problem from before gives the same answer even if you count with the order of drawing distinguished. Thinking of it as drawing 2 balls one after another, there are $10\\times9=90$ ways in all, and $6\\times5=30$ ways for both red, so it is $\\frac{30}{90}=\\frac{1}{3}$."
+        ],
+        "after": [
+          "You're free to count with combinations or with permutations. What matters is to count the denominator and numerator the same way. If you use the 45 combinations for the denominator and the 30 permutations for the numerator, you get a wrong value like $\\frac{30}{45}=\\frac{2}{3}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Probability found by counting, and probability measured by repeating",
+        "fold": null,
+        "paragraphs": [
+          "As with drawing the balls many times before, when the same trial is repeated many times, the relative frequency with which event $A$ happened gets closer and closer to a certain value. This value can also be taken as the probability of $A$, called experimental (statistical) probability. In contrast, the probability found by counting equally likely outcomes is sometimes called theoretical (mathematical) probability."
+        ],
+        "after": [
+          "For trials whose outcomes can't be said to be equally likely, such as the probability that a tossed thumbtack lands point up, the probability can't be found by counting, so it is estimated from the relative frequency over repeated trials. For trials with equally likely outcomes, the two probabilities roughly agree.",
+          "Common mistake: A probability of $\\frac{1}{2}$ doesn't mean it happens exactly once in every 2 times. Tossing a coin 10 times and getting heads 7 times happens quite ordinarily. Probability is a guide to the proportion over many repetitions."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "From a bag with 7 white balls and 3 black balls, 3 balls are drawn at the same time. Find the probability of getting 2 white balls and 1 black ball.",
+        "steps": [
+          "In all, 3 are chosen from 10, so there are ${}_{10}\\mathrm{C}_{3}=120$ ways.",
+          "There are ${}_{7}\\mathrm{C}_{2}=21$ ways to choose 2 white balls and ${}_{3}\\mathrm{C}_{1}=3$ ways to choose 1 black ball, so by the multiplication principle there are $21\\times3=63$ ways.",
+          "The probability is $\\frac{63}{120}=\\frac{21}{40}$."
+        ],
+        "answer": "$\\frac{21}{40}$ ($0.525$)"
+      },
+      {
+        "prompt": "Seven people, 4 boys and 3 girls, line up in a row in an order decided by lot. Find the probability that the 3 girls are all next to each other.",
+        "steps": [
+          "There are $7!=5040$ orders in all.",
+          "Treating the 3 girls as one block gives an arrangement of 5 things, $5!=120$ ways, and the girls within the block can be arranged in $3!=6$ ways, so there are $120\\times6=720$ ways.",
+          "The probability is $\\frac{720}{5040}=\\frac{1}{7}$."
+        ],
+        "answer": "$\\frac{1}{7}$"
+      },
+      {
+        "prompt": "When you draw 1 card from cards numbered 1–20, find the probability that the number is a multiple of 2 or a multiple of 3.",
+        "steps": [
+          "There are 10 multiples of 2 and 6 multiples of 3.",
+          "The multiples of 6, which are in both, are the 3 cards 6, 12, 18, so there are $10+6-3=13$ cards that are a multiple of 2 or a multiple of 3.",
+          "The probability is $\\frac{13}{20}$."
+        ],
+        "answer": "$\\frac{13}{20}$ ($0.65$)"
+      }
+    ],
+    "summary": [
+      "Count each equally likely outcome as 1 way and find the probability as $P(A)=\\frac{n(A)}{n(U)}$; a probability is always between 0 and 1 inclusive.",
+      "For drawing balls or lining people up, tell apart balls of the same color and individual people, and count the denominator and numerator the same way, with combinations or permutations.",
+      "If the events are mutually exclusive, $P(A\\cup B)=P(A)+P(B)$; in general, subtract the overlap $P(A\\cap B)$; for \"at least,\" use the complement, $P(\\overline{A})=1-P(A)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "combinatorics/independent": {
+    "hook": {
+      "title": "Free throws with an 80% success rate. What is the probability of making exactly 2 of 3?",
+      "lead": [
+        "A player whose free-throw success rate is 80% shoots 3 in a row. Assume each shot's result doesn't affect the other shots. If you think of making exactly 2 as \"make, make, miss\" and compute $0.8\\times0.8\\times0.2=0.128$, you've actually counted only one third of the answer.",
+        "The missed shot can be the 1st, the 2nd, or the 3rd, so there are 3 orders with the same probability. The correct answer is $3\\times0.128=0.384$. In this lesson we look, in order, at why the probabilities of trials that don't affect each other multiply, and at probabilities when the same trial is repeated (repeated trials)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "For trials that don't affect each other, multiply the probabilities",
+        "paragraphs": [
+          "Toss one coin, then roll one die. There are $2\\times6=12$ equally likely outcomes, and \"the coin shows heads and the die shows a multiple of 3\" happens in $1\\times2=2$ of them. The probability is $\\frac{2}{12}=\\frac{1}{6}$, which equals $\\frac{1}{2}\\times\\frac{1}{3}$.",
+          "The coin's result doesn't affect the die's result. Two trials like these, where neither result affects the other, are called independent trials. For independent trials, the probability that both events happen is the product of their probabilities."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you toss one coin and roll one die, what is the probability that the coin shows tails and the die shows 1? (As a fraction)",
+          "choices": null,
+          "answer": "1/12",
+          "why": "The 2 trials are independent, so it is $\\frac{1}{2}\\times\\frac{1}{6}=\\frac{1}{12}$."
+        }
+      },
+      {
+        "heading": "\"Only one\" and \"at least one\"",
+        "paragraphs": [
+          "A's shooting success rate is 0.7 and B's is 0.6, and each takes one shot (assume they don't affect each other). The probability that both succeed is $0.7\\times0.6=0.42$. \"Only A succeeds\" means \"A succeeds and B fails,\" so multiply by B's probability of failing, $1-0.6=0.4$: $0.7\\times0.4=0.28$.",
+          "For \"at least one succeeds,\" subtract the probability of the complement, \"both fail,\" $0.3\\times0.4=0.12$, from 1: $1-0.12=0.88$. Put the event into words first, then decide whether to multiply by the probability of success or of failure."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the same A (success rate 0.7) and B (success rate 0.6) each take one shot, give the probability that only B succeeds, as a decimal.",
+          "choices": null,
+          "answer": "0.18",
+          "why": "A fails ($1-0.7=0.3$) and B succeeds (0.6), so it is $0.3\\times0.6=0.18$."
+        }
+      },
+      {
+        "heading": "When repeating, add once for each possible order",
+        "paragraphs": [
+          "In the opening free throws, making exactly 2 of 3 happens in 3 ways: SSF, SFS, FSS (S is a success, F is a failure). Every order multiplies the success probability 0.8 twice and the failure probability 0.2 once, so its probability is $0.8^2\\times0.2=0.128$.",
+          "The 3 orders can't happen at the same time (they are mutually exclusive), so add their probabilities: $0.128\\times3=0.384$. The number of orders, 3, is the number of ways to choose the position of the 1 miss (or the 2 makes) among the 3 shots, so it can be counted with combinations as ${}_{3}\\mathrm{C}_{2}=3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a player with an 80% success rate takes 3 shots, what is the probability of making exactly 1?",
+          "choices": [
+            "$0.032$",
+            "$0.096$",
+            "$0.288$"
+          ],
+          "answer": "$0.096$",
+          "why": "The position of the 1 make has ${}_{3}\\mathrm{C}_{1}=3$ possibilities, and each order has probability $0.8\\times0.2^2=0.032$, so it is $3\\times0.032=0.096$."
+        }
+      },
+      {
+        "heading": "The formula for repeated trials",
+        "paragraphs": [
+          "Repeating the same trial many times, independently of each other, is called repeated trials. If the probability that event $A$ happens in one trial is $p$, then the probability that $A$ happens exactly $r$ times out of $n$ is the number of ways to choose the positions of the $r$ times $A$ happens, ${}_n\\mathrm{C}_r$, multiplied by the probability of one order, $p^r(1-p)^{n-r}$.",
+          "The probability of getting exactly 2 heads when a coin is tossed 6 times is ${}_{6}\\mathrm{C}_{2}\\times\\left(\\frac{1}{2}\\right)^2\\left(\\frac{1}{2}\\right)^4=\\frac{15}{64}$. In this figure, change the number of repetitions $n$ and the number of times $r$ the event happens, and check that the number of colored orders is ${}_n\\mathrm{C}_r$."
+        ],
+        "demo": {
+          "id": "combinatorics/independent:paths"
+        },
+        "quick": {
+          "q": "When a coin is tossed 4 times, what is the probability of getting exactly 1 head? (As a fraction)",
+          "choices": null,
+          "answer": "1/4",
+          "why": "${}_{4}\\mathrm{C}_{1}\\times\\left(\\frac{1}{2}\\right)^1\\left(\\frac{1}{2}\\right)^3=4\\times\\frac{1}{16}=\\frac{1}{4}$."
+        }
+      },
+      {
+        "heading": "Add for \"or more\"; use the complement for \"at least\"",
+        "paragraphs": [
+          "Getting 5 or more heads in 6 coin tosses means the cases \"exactly 5\" and \"exactly 6,\" which are mutually exclusive. The probability is ${}_{6}\\mathrm{C}_{5}\\left(\\frac{1}{2}\\right)^6+{}_{6}\\mathrm{C}_{6}\\left(\\frac{1}{2}\\right)^6=\\frac{6+1}{64}=\\frac{7}{64}$.",
+          "The probability of getting a 6 at least once in 4 rolls of a die is 1 minus the probability of \"no 6 in all 4 rolls,\" $\\left(\\frac{5}{6}\\right)^4=\\frac{625}{1296}$: $1-\\frac{625}{1296}=\\frac{671}{1296}$. That's much faster than adding up the cases for 1, 2, 3, and 4 times."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When a player with an 80% success rate takes 3 shots, give the probability of making at least 1, as a decimal.",
+          "choices": null,
+          "answer": "0.992",
+          "why": "The probability of missing all 3 is $0.2^3=0.008$, so it is $1-0.008=0.992$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Probability for independent trials",
+        "fold": null,
+        "paragraphs": [
+          "The \"trials that don't affect each other\" from before are, precisely, independent trials. For two trials $S$ and $T$, if the result of one trial doesn't affect the result of the other, $S$ and $T$ are said to be independent.",
+          "If $S$ and $T$ are independent, and $C$ is the event that event $A$ happens in $S$ and event $B$ happens in $T$, its probability is as follows."
+        ],
+        "formulas": [
+          "P(C)=P(A)\\times P(B)"
+        ],
+        "after": [
+          "Derivation: Suppose $S$ has $m$ outcomes ($a$ of them in $A$) and $T$ has $n$ outcomes ($b$ of them in $B$), each set equally likely. The pairs of outcomes of the two trials number $mn$ and are equally likely, and $C$ happens for $ab$ pairs, so $P(C)=\\frac{ab}{mn}=\\frac{a}{m}\\times\\frac{b}{n}=P(A)\\times P(B)$.",
+          "With 3 or more trials too, if no trial affects the results of the others, the probability is a product in the same way.",
+          "Common mistake: If you draw a ball from a bag and put it back before drawing the next, the 2 trials are independent. If you don't put it back, the contents of the bag on the 2nd draw change depending on the 1st result, so they aren't independent and this multiplication can't be used as is (covered in detail in the conditional probability topic)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mutually exclusive vs. independent",
+        "fold": null,
+        "paragraphs": [
+          "The \"add the probabilities of the orders\" and \"multiply the probabilities for each trial\" from before are used in different situations. For \"or\" with events that can't happen together (mutually exclusive events), add the probabilities (addition rule); for \"and\" with independent trials, multiply them."
+        ],
+        "formulas": [
+          "\\text{“or” for mutually exclusive events}:\\ \\text{add}\\qquad \\text{“and” for independent trials}:\\ \\text{multiply}"
+        ],
+        "after": [
+          "Common mistake: If you add for \"and\" with independent trials, the probability can exceed 1. Adding A's success rate 0.7 and B's success rate 0.6 gives 1.3, which isn't a probability. The probability that both succeed is $0.7\\times0.6=0.42$.",
+          "Common mistake: For the probability of \"only one,\" don't forget to multiply by the probability that the other one \"doesn't happen.\" The probability that only A succeeds is $0.7\\times(1-0.6)=0.28$, not $0.7\\times0.6$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Can we treat them as independent?",
+        "fold": null,
+        "paragraphs": [
+          "The problems so far assumed that the trials \"don't affect each other.\" Tossing coins or dice, and drawing balls with replacement, are typical examples of trials that can be treated as independent.",
+          "In real situations, independence is an assumption. With free throws, a player who misses the 1st shot might get nervous, lowering the success rate on the 2nd. Words in a problem like \"don't affect each other\" or \"put back\" are the conditions for making this assumption, so don't overlook them. Even without such a note, trials where different people each shoot or throw once are usually considered not to affect each other and are treated as independent in calculations."
+        ],
+        "after": [
+          "Common mistake: \"Independent\" is a relation between trials, while \"mutually exclusive\" is a relation between events within one trial. Rolling a die once, \"a 1\" and \"a 6\" are mutually exclusive and can't happen at the same time. Rolling a die twice, the 1st and 2nd rolls are independent trials, and \"1st roll is 1\" and \"2nd roll is 6\" can happen at the same time."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Probability for repeated trials",
+        "fold": null,
+        "paragraphs": [
+          "The formula from before is, precisely, as follows. Let the probability that event $A$ happens in one trial be $p$. When this trial is repeated independently $n$ times, the probability that $A$ happens exactly $r$ times ($r=0,\\ 1,\\ \\dots,\\ n$) is given by the formula below."
+        ],
+        "formulas": [
+          "{}_n\\mathrm{C}_r\\,p^r(1-p)^{n-r}"
+        ],
+        "after": [
+          "There are ${}_n\\mathrm{C}_r$ ways to choose the positions of the $r$ times $A$ happens, and each order has probability $p^r(1-p)^{n-r}$ from the product for independent trials. The orders are mutually exclusive, so adding them multiplies by ${}_n\\mathrm{C}_r$. When $r=0$ it is $(1-p)^n$, and when $r=n$ it is $p^n$ (${}_n\\mathrm{C}_0={}_n\\mathrm{C}_n=1$, $p^0=1$).",
+          "Adding up all the probabilities from $r=0$ to $n$ gives 1. That's because the result of the $n$ trials always falls into exactly one of: happened 0 times, 1 time, …, $n$ times.",
+          "Going further: This also corresponds to the fact that when $\\{p+(1-p)\\}^n$ is expanded with the binomial theorem, learned in Math II, each term is exactly one of these probabilities, and their sum is $1^n=1$.",
+          "For the opening free throws ($n=3$, $p=0.8$), the probabilities of making 0, 1, 2, 3 shots are $0.008,\\ 0.096,\\ 0.384,\\ 0.512$, adding up to exactly 1. The most likely outcome is making all 3, followed by making 2. The distribution of the number of shots made is studied in Math B as the binomial distribution.",
+          "Common mistake: If you forget to multiply by ${}_n\\mathrm{C}_r$, you get only the probability of one order. The opening 0.128 is an example. Also, this formula can be used only when the trials are independent and $A$ has the same probability $p$ every time."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding \"or more\" and \"at least\"",
+        "fold": null,
+        "paragraphs": [
+          "The \"5 or more\" from before is, precisely, the union of the mutually exclusive events \"exactly 5\" and \"exactly 6,\" so add their probabilities. The complement of \"at least once\" is \"not even once,\" whose probability is $(1-p)^n$."
+        ],
+        "formulas": [
+          "P(\\text{happens at least once})=1-(1-p)^n"
+        ],
+        "after": [
+          "For the probability of \"$k$ or more times,\" if $k$ is large, add from $k$ times to $n$ times; if $k$ is small, subtract the complement, \"$k-1$ or fewer times,\" from 1. That way there are fewer terms to add.",
+          "For example, the probability of getting a 6 two or more times in 5 rolls of a die is 1 minus the probability of the complement, \"0 or 1 times,\" $\\left(\\frac{5}{6}\\right)^5+{}_5\\mathrm{C}_1\\times\\frac{1}{6}\\times\\left(\\frac{5}{6}\\right)^4=\\frac{3125+3125}{7776}=\\frac{6250}{7776}$, which gives $\\frac{1526}{7776}=\\frac{763}{3888}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The probability of winning a series",
+        "fold": "advanced",
+        "paragraphs": [
+          "A and B play game after game, and whoever wins 3 games first wins the series. Assume the probability that A wins a game is 0.6 (there are no ties) and that games are independent. A wins the series if A gets the 3rd win in game 3, game 4, or game 5."
+        ],
+        "formulas": [
+          "0.6^3+{}_3\\mathrm{C}_2\\,0.6^3\\times0.4+{}_4\\mathrm{C}_2\\,0.6^3\\times0.4^2=0.216\\times(1+1.2+0.96)=0.68256"
+        ],
+        "after": [
+          "When the series is decided in game $k$, the last game, game $k$, is always A's win, so instead of ${}_k\\mathrm{C}_3$, count the ${}_{k-1}\\mathrm{C}_2$ orders in which A wins 2 of the first $k-1$ games. The result equals the probability that A wins 3 or more of 5 games, but it's important not to mix up the ways of counting."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The probability that A wins a lottery draw is $\\frac{3}{4}$, the probability that B wins is $\\frac{2}{5}$, and the two draws don't affect each other. Find the probability that at least one of them wins.",
+        "steps": [
+          "The complement is \"both lose.\"",
+          "The probability that A loses is $1-\\frac{3}{4}=\\frac{1}{4}$ and that B loses is $1-\\frac{2}{5}=\\frac{3}{5}$; they are independent, so it is $\\frac{1}{4}\\times\\frac{3}{5}=\\frac{3}{20}$.",
+          "The required probability is $1-\\frac{3}{20}=\\frac{17}{20}$."
+        ],
+        "answer": "$\\frac{17}{20}$ ($0.85$)"
+      },
+      {
+        "prompt": "When a die is rolled 4 times in a row, find the probability of getting a 5 or higher exactly 3 times.",
+        "steps": [
+          "The probability of getting 5 or higher (5 or 6) on one roll is $\\frac{2}{6}=\\frac{1}{3}$, and of not getting it is $\\frac{2}{3}$.",
+          "The positions of the 3 rolls of 5 or higher among the 4 rolls have ${}_{4}\\mathrm{C}_{3}=4$ possibilities.",
+          "The required probability is $4\\times\\left(\\frac{1}{3}\\right)^3\\times\\frac{2}{3}=\\frac{8}{81}$."
+        ],
+        "answer": "$\\frac{8}{81}$"
+      },
+      {
+        "prompt": "From a bag with 2 white balls and 3 red balls, draw 1 ball, check its color, and put it back. When this is repeated 5 times, find the probability of drawing a red ball 4 or more times.",
+        "steps": [
+          "The ball is put back, so the trials are independent, and the probability of drawing red on one draw is $\\frac{3}{5}$.",
+          "Exactly 4 times: ${}_{5}\\mathrm{C}_{4}\\left(\\frac{3}{5}\\right)^4\\frac{2}{5}=5\\times\\frac{81}{625}\\times\\frac{2}{5}=\\frac{810}{3125}$.",
+          "Exactly 5 times: $\\left(\\frac{3}{5}\\right)^5=\\frac{243}{3125}$.",
+          "The two are mutually exclusive, so add them: $\\frac{810+243}{3125}=\\frac{1053}{3125}$."
+        ],
+        "answer": "$\\frac{1053}{3125}$ ($0.33696$)"
+      }
+    ],
+    "summary": [
+      "For independent trials, whose results don't affect each other, the probability that \"A happens and B happens\" is $P(A)\\times P(B)$; for \"or\" with mutually exclusive events, add.",
+      "When a trial in which an event happens with probability $p$ is repeated independently $n$ times, the probability that it happens exactly $r$ times is ${}_n\\mathrm{C}_r\\,p^r(1-p)^{n-r}$, where ${}_n\\mathrm{C}_r$ is the number of ways to choose the positions of the times it happens.",
+      "For \"a given number of times or more,\" add the \"exactly\" probabilities; for \"at least once,\" use the complement, $1-(1-p)^n$; and keep in mind that drawing without replacement is not independent."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "combinatorics/conditional": {
+    "hook": {
+      "title": "8 lots, 2 of them winners. Is it better to draw first or second?",
+      "lead": [
+        "From 8 lots, 2 of which are winners, A and then B each draw one. Drawn lots are not put back. If A wins, there's one fewer winner, so it seems B is at a disadvantage. But if A loses, B gets to draw from 7 lots with 2 winners, so it also seems B has an advantage.",
+        "Conditional probability is the precise way to handle a probability \"once A's result is known.\" In this lesson we look at the idea of narrowing down the whole by a condition, check the formula for conditional probability and the multiplication rule, and answer the question about the order of drawing. Finally, we also deal with the probability of a cause given a result."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Narrowing down the whole by what you know",
+        "paragraphs": [
+          "Suppose a die is rolled once and you haven't seen the number. The probability that it is even is $\\frac{3}{6}=\\frac{1}{2}$. But if you're told \"the number is 5 or less,\" the range to consider narrows to the 5 outcomes 1, 2, 3, 4, 5, and of these the even ones are the 2 outcomes 2 and 4, so the probability changes to $\\frac{2}{5}$.",
+          "In this way, the probability that event $B$ happens given that event $A$ is known to have happened is called the conditional probability of $B$ given $A$, written $P_A(B)$. The key point is that the denominator is the number of outcomes in $A$, not the whole.",
+          "$P_A(B)$ is read \"the probability of $B$ given that $A$ has happened.\" In the die example, $A$ is \"5 or less\" and $B$ is \"even,\" and while $P(B)=\\frac{1}{2}$, we have $P_A(B)=\\frac{2}{5}$. $P(B)$ without a condition and $P_A(B)$ with a condition are different things."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A large die and a small die are rolled, and you know that at least one of them shows 6. Given this, what is the probability that both show the same number (doubles)? (As a fraction)",
+          "choices": null,
+          "answer": "1/11",
+          "why": "At least one shows 6 in $36-25=11$ outcomes, and of these only (6, 6) is doubles, so it is $\\frac{1}{11}$."
+        }
+      },
+      {
+        "heading": "Reading a table: the value depends on what you narrow down by",
+        "paragraphs": [
+          "When 200 students at a school were asked whether they eat breakfast every day and whether they had been late in the past month, the results were as in this table.",
+          "$\\begin{array}{c|cc|c} & \\text{Late} & \\text{Not late} & \\text{Total}\\\\ \\hline \\text{Eats daily} & 15 & 135 & 150\\\\ \\text{Skips some days} & 20 & 30 & 50\\\\ \\hline \\text{Total} & 35 & 165 & 200 \\end{array}$",
+          "Narrowing down to \"people who skip some days,\" the proportion who were late is $\\frac{20}{50}=0.4$. Conversely, narrowing down to \"people who were late,\" the proportion who skip some days is $\\frac{20}{35}=\\frac{4}{7}$. The numerator is the same 20 people, but the denominator changes depending on what you narrow down by."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this table, narrowing down to people who eat breakfast every day, give the proportion who were late as a decimal.",
+          "choices": null,
+          "answer": "0.1",
+          "why": "Of the 150 who eat daily, 15 were late, so it is $\\frac{15}{150}=0.1$."
+        }
+      },
+      {
+        "heading": "Written with probabilities: divide P(A∩B) by P(A)",
+        "paragraphs": [
+          "Dividing the counts in the table by the total, 200, to turn them into probabilities gives the same conditional probability. With $A$ as \"skips some days\" and $B$ as \"late,\" $P(A)=\\frac{50}{200}$ and $P(A\\cap B)=\\frac{20}{200}$, so $P_A(B)=\\frac{20/200}{50/200}=\\frac{20}{50}=0.4$.",
+          "In other words, $P_A(B)=\\frac{P(A\\cap B)}{P(A)}$. Divide the probability that both $A$ and $B$ happen by the probability of the condition $A$. When $P(A)=0$, this formula can't be used.",
+          "This figure checks the same thing with a different table (smartphone vs. PC, and bought vs. didn't buy). Choose a row or column as the condition and watch the denominator switch (the figure displays $P_A(B)$ in the form $P(B\\mid A)$, and $P(A\\cap B)$ in the form $P(A, B)$; the \"independent\" indicator below the figure is covered at the end of the precise layer, in the last \"Going further\" part)."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:joint-table"
+        },
+        "quick": {
+          "q": "If $P(A)=0.8$ and $P(A\\cap B)=0.2$, give $P_A(B)$ as a decimal.",
+          "choices": null,
+          "answer": "0.25",
+          "why": "$P_A(B)=\\frac{P(A\\cap B)}{P(A)}=\\frac{0.2}{0.8}=0.25$."
+        }
+      },
+      {
+        "heading": "Probabilities of things happening in succession: multiply",
+        "paragraphs": [
+          "For the opening lots, consider the probability that both A and B win. The probability that A wins is $\\frac{2}{8}$. After A wins, 1 of the 7 lots is a winner, so the conditional probability that B wins given that is $\\frac{1}{7}$.",
+          "The probability that both win is $\\frac{2}{8}\\times\\frac{1}{7}=\\frac{1}{28}$. Multiplying both sides of the conditional probability formula by $P(A)$ gives $P(A\\cap B)=P(A)\\,P_A(B)$, called the multiplication rule of probability. It's used in situations where the first result changes the probability for the second, as in drawing without replacement."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the same lots (2 winners among 8, not put back), what is the probability that A loses and B wins?",
+          "choices": [
+            "$\\frac{3}{16}$",
+            "$\\frac{3}{14}$",
+            "$\\frac{1}{4}$"
+          ],
+          "answer": "$\\frac{3}{14}$",
+          "why": "The probability that A loses is $\\frac{6}{8}$, and after that 2 of the 7 lots are winners, so it is $\\frac{6}{8}\\times\\frac{2}{7}=\\frac{12}{56}=\\frac{3}{14}$."
+        }
+      },
+      {
+        "heading": "The order of drawing lots doesn't give an advantage or disadvantage",
+        "paragraphs": [
+          "B wins either when \"A wins and B also wins\" or when \"A loses and B wins,\" and these two can't happen at the same time. Adding the probabilities gives $\\frac{1}{28}+\\frac{3}{14}=\\frac{1}{28}+\\frac{6}{28}=\\frac{7}{28}=\\frac{1}{4}$.",
+          "This is the same as A's probability of winning, $\\frac{2}{8}=\\frac{1}{4}$, so the answer to the opening question is \"they're the same.\" As long as A's result is unknown, B's chance of winning doesn't change. Once A's result is known, B's probability changes to $\\frac{1}{7}$ or $\\frac{2}{7}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When A, B, and C each draw one of the same lots in that order (not put back), what is the probability that C, the 3rd, wins?",
+          "choices": [
+            "$\\frac{1}{4}$",
+            "$\\frac{1}{6}$",
+            "$\\frac{2}{7}$",
+            "$\\frac{1}{3}$"
+          ],
+          "answer": "$\\frac{1}{4}$",
+          "why": "C wins after A's and B's results are (win, lose), (lose, win), or (lose, lose), so it is $\\frac{2}{8}\\times\\frac{6}{7}\\times\\frac{1}{6}+\\frac{6}{8}\\times\\frac{2}{7}\\times\\frac{1}{6}+\\frac{6}{8}\\times\\frac{5}{7}\\times\\frac{2}{6}=\\frac{12+12+60}{336}=\\frac{1}{4}$. Why it's the same no matter what position you draw in is confirmed in the precise layer."
+        }
+      },
+      {
+        "heading": "Tracing back from a result to its cause",
+        "paragraphs": [
+          "Machine A makes 60% of the parts and machine B makes 40%, and the rate of defective parts is 2% for A and 5% for B. The probability of a defective part is made by A and defective, $0.6\\times0.02=0.012$, plus made by B and defective, $0.4\\times0.05=0.02$, which is $0.032$.",
+          "Now, when one defective part is found, the probability that it was made by A, narrowing down to defective parts, is $\\frac{0.012}{0.032}=\\frac{3}{8}$. Even though A makes more parts, we see that B is more often the cause of defective ones. This figure uses the same idea to show, with counts of people, \"the proportion of people who test positive who really have the disease.\" The prevalence is the proportion of people who have the disease (corresponding to \"the proportion A makes\" in the factory example), the sensitivity is the proportion of people with the disease who test positive, and the false positive rate is the proportion of healthy people who test positive (the figure's $P(\\text{disease}\\mid\\text{positive})$ is the same as $P_{\\text{positive}}(\\text{disease})$)."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/bayes:population-grid"
+        },
+        "quick": {
+          "q": "In the same factory, when a defective part is found, give the probability that it was made by machine B, as a decimal.",
+          "choices": null,
+          "answer": "0.625",
+          "why": "$\\frac{0.02}{0.032}=\\frac{5}{8}=0.625$. Together with A's $\\frac{3}{8}$, it adds up to 1."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Conditional probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"narrowing down the whole by what you know\" from before is, precisely, the following conditional probability. The probability that event $B$ happens when event $A$ has happened is written $P_A(B)$, and when $P(A)>0$ it is defined by the formula below."
+        ],
+        "formulas": [
+          "P_A(B)=\\frac{P(A\\cap B)}{P(A)}\\qquad(P(A)>0)",
+          "P_A(B)=\\frac{n(A\\cap B)}{n(A)}\\qquad(\\text{when outcomes are equally likely})"
+        ],
+        "after": [
+          "The second formula is the first written with counts, before the denominator and numerator are divided by $n(U)$, for when every outcome in the sample space is equally likely. The denominator is not the number of outcomes in the whole but the number in the condition $A$, $n(A)$.",
+          "In university textbooks and in AI and data science courses, $P_A(B)$ is written $P(B\\mid A)$. The condition ($A$) is to the right of the vertical bar, so note that the positions of $A$ and $B$ are reversed compared with the subscript notation.",
+          "Common mistake: $P_A(B)$ and $P_B(A)$ are generally different values. In the breakfast table $P_A(B)=0.4$, but $P_B(A)=\\frac{20}{35}=\\frac{4}{7}$. The former divides by $P(A)$ and the latter by $P(B)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The multiplication rule of probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"probabilities of things happening in succession: multiply\" from before is, precisely, the following multiplication rule, obtained by multiplying both sides of the conditional probability formula by $P(A)$."
+        ],
+        "formulas": [
+          "P(A\\cap B)=P(A)\\,P_A(B)"
+        ],
+        "after": [
+          "When there are 3 in a row, multiply in the same way: $P(A\\cap B\\cap C)=P(A)\\,P_A(B)\\,P_{A\\cap B}(C)$. When 3 people draw from 8 lots with 2 winners, the probability that all 3 lose is $\\frac{6}{8}\\times\\frac{5}{7}\\times\\frac{4}{6}=\\frac{5}{14}$.",
+          "Common mistake: What you multiply by is the conditional probability itself, not its reciprocal. Also, if the lots aren't put back but you still multiply by $\\frac{2}{8}$ for the 2nd draw, you're ignoring that the 1st draw reduced the winners."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The order of drawing lots and probability",
+        "fold": null,
+        "paragraphs": [
+          "The \"order of drawing lots doesn't give an advantage or disadvantage\" from before holds in general, as follows. When lots are drawn in turn without replacement from $n$ lots, $k$ of which are winners, the probability of winning is $\\frac{k}{n}$ no matter what position you draw in."
+        ],
+        "after": [
+          "Derivation: Think of the $n$ lots as laid out in a row in the order they'll be drawn; every arrangement is equally likely, and a winning lot is just as likely to be in any position. So the probability that the $m$th person wins is $\\frac{k}{n}$, the same as for the 1st person.",
+          "Common mistake: This is the probability when you don't know the earlier people's results. Once you know the person before won, the probability changes, as a conditional probability, to $\\frac{k-1}{n-1}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Probability of a cause",
+        "fold": null,
+        "paragraphs": [
+          "The \"tracing back from a result to its cause\" from before is, precisely, the following calculation. Suppose events $A_1$ and $A_2$ are mutually exclusive and one of them always happens ($A_1\\cup A_2=U$). The conditional probability of cause $A_1$ given that result $E$ has happened is, from the definition of conditional probability and the multiplication rule, as follows."
+        ],
+        "formulas": [
+          "P(E)=P(A_1)\\,P_{A_1}(E)+P(A_2)\\,P_{A_2}(E)",
+          "P_E(A_1)=\\frac{P(A_1\\cap E)}{P(E)}=\\frac{P(A_1)\\,P_{A_1}(E)}{P(A_1)\\,P_{A_1}(E)+P(A_2)\\,P_{A_2}(E)}"
+        ],
+        "after": [
+          "For example, box X has 2 red balls and 3 white balls, and box Y has 4 red balls and 1 white ball; a box is chosen by tossing a coin, a ball is drawn, and it is red. The probability that it was box X is $\\frac{\\frac{1}{2}\\times\\frac{2}{5}}{\\frac{1}{2}\\times\\frac{2}{5}+\\frac{1}{2}\\times\\frac{4}{5}}=\\frac{\\frac{1}{5}}{\\frac{3}{5}}=\\frac{1}{3}$. This formula is also called Bayes' theorem.",
+          "It's the same with 3 or more causes ($A_1,\\ A_2,\\ \\dots,\\ A_m$ mutually exclusive, with one of them always happening): the denominator $P(E)$ is the sum of $P(A_i)\\,P_{A_i}(E)$ over all the causes. Making a table that lists, for each cause, the probability of \"that cause and result $E$,\" and then adding, makes mistakes less likely.",
+          "Common mistake: Don't confuse $P_E(A_1)$ (the probability that a part was made by A, given that it's defective) with $P_{A_1}(E)$ (the probability that a part is defective, given that it was made by A). In the factory example, $P_{A}(\\text{defective})=0.02$, but $P_{\\text{defective}}(A)=\\frac{3}{8}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Independence of events and conditional probability",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the conditional probability $P_A(B)$ equals the probability without a condition, $P(B)$, knowing that $A$ happened doesn't change how likely $B$ is. In this case $A$ and $B$ are said to be independent, and by the multiplication rule $P(A\\cap B)=P(A)\\,P(B)$ holds."
+        ],
+        "formulas": [
+          "P_A(B)=P(B)\\quad\\Longleftrightarrow\\quad P(A\\cap B)=P(A)\\,P(B)\\qquad(P(A)>0)"
+        ],
+        "after": [
+          "In the breakfast table, $P_A(B)=0.4$ and $P(B)=\\frac{35}{200}=0.175$ are not equal, so \"skips some days\" and \"late\" are not independent. We could multiply probabilities for independent trials because this relationship always holds for them."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For two events $A$ and $B$, $P(A)=\\frac{5}{8}$ and $P(A\\cap B)=\\frac{3}{10}$. Find $P_A(B)$.",
+        "steps": [
+          "$P_A(B)=\\frac{P(A\\cap B)}{P(A)}$, and the denominator is the probability of the condition $A$.",
+          "$\\frac{3}{10}\\div\\frac{5}{8}=\\frac{3}{10}\\times\\frac{8}{5}=\\frac{24}{50}=\\frac{12}{25}$."
+        ],
+        "answer": "$\\frac{12}{25}$ ($0.48$)"
+      },
+      {
+        "prompt": "From a bag with 4 red balls and 5 white balls, balls are drawn one at a time, twice, without replacement. Find the probability that both are red.",
+        "steps": [
+          "The probability that the 1st is red is $\\frac{4}{9}$.",
+          "After a red ball is drawn first, there are 3 red and 5 white balls, so the conditional probability that the 2nd is also red is $\\frac{3}{8}$.",
+          "By the multiplication rule, $\\frac{4}{9}\\times\\frac{3}{8}=\\frac{12}{72}=\\frac{1}{6}$."
+        ],
+        "answer": "$\\frac{1}{6}$"
+      },
+      {
+        "prompt": "From lots with 3 winners and 4 losers, lots are drawn one at a time, twice, without replacement. Given that the 2nd draw was a winner, find the probability that the 1st was also a winner.",
+        "steps": [
+          "Let $A$ be \"the 1st is a winner\" and $E$ be \"the 2nd is a winner.\" We want $P_E(A)$.",
+          "$P(A\\cap E)=\\frac{3}{7}\\times\\frac{2}{6}=\\frac{1}{7}$.",
+          "$P(E)=\\frac{3}{7}\\times\\frac{2}{6}+\\frac{4}{7}\\times\\frac{3}{6}=\\frac{6}{42}+\\frac{12}{42}=\\frac{3}{7}$ (the same probability as for the 1st draw).",
+          "$P_E(A)=\\frac{1}{7}\\div\\frac{3}{7}=\\frac{1}{3}$."
+        ],
+        "answer": "$\\frac{1}{3}$"
+      }
+    ],
+    "summary": [
+      "The conditional probability of $B$ given that $A$ has happened is $P_A(B)=\\frac{P(A\\cap B)}{P(A)}$ ($P(A)>0$), narrowing the denominator down to the condition $A$ (also written $P(B\\mid A)$).",
+      "Use the multiplication rule $P(A\\cap B)=P(A)\\,P_A(B)$ for probabilities of things happening in succession; even with lots not put back, if you don't know the earlier results, the probability of winning is the same whatever position you draw in.",
+      "When reasoning from a result $E$ to its cause, split $P(E)$ by cause and add, find $P_E(A_1)=\\frac{P(A_1)P_{A_1}(E)}{P(E)}$, and be careful not to confuse $P_E(A_1)$ with $P_{A_1}(E)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "combinatorics/expectation": {
+    "hook": {
+      "title": "A dice game with a 100-yen entry fee. Do you come out ahead the more you play?",
+      "lead": [
+        "A dice game at a festival costs 100 yen to play. If you roll a 6 you get 420 yen, if you roll a 4 or 5 you get 30 yen, and if you roll 1–3 you get nothing. Winning 420 yen would be a big gain, but half the time you get 0 yen.",
+        "Each single result is up to luck, but how much you get on average per game if you keep playing hundreds of times can be calculated from the probabilities. This \"average weighted by probabilities\" is called the expected value. In this lesson we look at how to find the expected value and how to use it to judge gains and losses."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The average per game when you play many times",
+        "paragraphs": [
+          "If you played the opening game 1200 times, you'd expect a 6 about $1200\\times\\frac{1}{6}=200$ times, a 4 or 5 about 400 times, and 1–3 about 600 times. The total you receive would be about $420\\times200+30\\times400+0\\times600=96000$ yen, which is $96000\\div1200=80$ yen per game.",
+          "If you cancel the 1200 games, this calculation is the same as $420\\times\\frac{1}{6}+30\\times\\frac{2}{6}+0\\times\\frac{3}{6}=80$. Multiplying each possible value by the probability of getting it and adding them up gives what is called the expected value. The expected value of the prize in this game is 80 yen."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A lottery gives 0 yen with probability $0.6$ and 50 yen with probability $0.4$. What is the expected value of the prize, in yen?",
+          "choices": null,
+          "answer": "20",
+          "why": "$0\\times0.6+50\\times0.4=20$ yen."
+        }
+      },
+      {
+        "heading": "Put the values and probabilities in a table",
+        "paragraphs": [
+          "Let $X$ be a number whose value is decided by the result of a trial, and make a table of its possible values and their probabilities. If $X$ is the number of heads when 3 coins are tossed, $X$ is 0, 1, 2, or 3, and counting the 8 possible outcomes gives these probabilities.",
+          "$\\begin{array}{c|cccc|c} X & 0 & 1 & 2 & 3 & \\text{Total}\\\\ \\hline \\text{Probability} & \\frac{1}{8} & \\frac{3}{8} & \\frac{3}{8} & \\frac{1}{8} & 1 \\end{array}$",
+          "The probabilities always add up to 1. The expected value is $0\\times\\frac{1}{8}+1\\times\\frac{3}{8}+2\\times\\frac{3}{8}+3\\times\\frac{1}{8}=\\frac{12}{8}=1.5$ heads. You can never actually get 1.5 heads, but it is the average number of heads over many repetitions. The probabilities in the table are found by counting outcomes (of the 8 ways 3 coins can land, 3 give exactly 1 head)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When 2 coins are tossed, what is the expected number of heads?",
+          "choices": null,
+          "answer": "1",
+          "why": "The probabilities of 0, 1, and 2 heads are $\\frac{1}{4},\\ \\frac{2}{4},\\ \\frac{1}{4}$, so it is $0\\times\\frac{1}{4}+1\\times\\frac{2}{4}+2\\times\\frac{1}{4}=1$ head."
+        }
+      },
+      {
+        "heading": "How it differs from an ordinary average",
+        "paragraphs": [
+          "The opening game's prize is one of 3 amounts, 0 yen, 30 yen, or 420 yen, but the expected value is not $(0+30+420)\\div3=150$ yen. That's because 0 yen comes up often, with probability $\\frac{1}{2}$, while 420 yen comes up only with probability $\\frac{1}{6}$. Simply averaging the values gives too much weight to a large value that rarely comes up.",
+          "The expected value is close to the average you'd actually get by repeating many times. This figure rolls a die over and over and records the average of the numbers rolled. While the number of rolls is small the average swings a lot, but as the number of rolls increases it settles down near the expected value of a roll, 3.5."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "What is the expected value of the number rolled on one roll of a die?",
+          "choices": [
+            "$3$",
+            "$3.5$",
+            "$4$"
+          ],
+          "answer": "$3.5$",
+          "why": "Every number has probability $\\frac{1}{6}$, so it is $(1+2+3+4+5+6)\\times\\frac{1}{6}=\\frac{21}{6}=3.5$."
+        }
+      },
+      {
+        "heading": "Using expected value to think about gain and loss",
+        "paragraphs": [
+          "In the opening game, the expected prize is 80 yen, less than the 100-yen entry fee, so the more you play, the more you can expect to lose, 20 yen per game on average. If you play just once you might win 420 yen, but if you keep playing, your average gets close to the expected value.",
+          "Another game, B, has a 100-yen entry fee: you toss 2 coins and get 300 yen if both are heads, 0 yen otherwise. Comparing the expected prizes of the 2 games lets you judge which is more favorable."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the expected prize, in yen, in game B?",
+          "choices": null,
+          "answer": "75",
+          "why": "The probability that both are heads is $\\frac{1}{4}$, so it is $300\\times\\frac{1}{4}+0\\times\\frac{3}{4}=75$ yen. That's less than the opening game's 80 yen, so it's even less favorable."
+        }
+      },
+      {
+        "heading": "The expected value of the gain or loss itself: keep negative values as they are",
+        "paragraphs": [
+          "In the opening game, let $Y$ yen be the \"profit,\" the prize minus the entry fee. $Y$ is $-100$ for a 1–3, $-70$ for a 4 or 5, and $320$ for a 6, so its expected value is $(-100)\\times\\frac{1}{2}+(-70)\\times\\frac{1}{3}+320\\times\\frac{1}{6}=-50-\\frac{70}{3}+\\frac{160}{3}=-20$ yen.",
+          "Multiply negative values by their probabilities with the sign kept. The expected profit, $-20$ yen, matches the expected prize, 80 yen, minus the 100-yen entry fee. A game whose expected profit is 0 is a fair game: if you keep playing, on average you neither lose nor gain."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$X$ takes the values $-20,\\ 0,\\ 40$ with probabilities $\\frac{1}{4},\\ \\frac{1}{2},\\ \\frac{1}{4}$. What is its expected value?",
+          "choices": null,
+          "answer": "5",
+          "why": "$(-20)\\times\\frac{1}{4}+0\\times\\frac{1}{2}+40\\times\\frac{1}{4}=-5+0+10=5$."
+        }
+      },
+      {
+        "heading": "Setting a fair entry fee",
+        "paragraphs": [
+          "To make the opening game's entry fee an amount at which you neither lose nor gain, make the expected profit 0. The expected prize is 80 yen, so if the entry fee is 80 yen, the expected profit is $80-80=0$ yen.",
+          "Even if one probability in the table is missing, you can find it from the fact that the probabilities add up to 1. If the values 0, 20, 100 yen have probabilities $\\frac{1}{2}$, □, $\\frac{1}{10}$, then □ is $1-\\frac{1}{2}-\\frac{1}{10}=\\frac{2}{5}$, the expected value is 18 yen, and the fair entry fee is also 18 yen."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A lottery gives 0 yen with probability $\\frac{9}{10}$ and 500 yen with probability $\\frac{1}{10}$. What is the fair entry fee, in yen?",
+          "choices": null,
+          "answer": "50",
+          "why": "The expected prize is $0\\times\\frac{9}{10}+500\\times\\frac{1}{10}=50$ yen, so with a 50-yen entry fee, the expected profit is 0."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Random variables and probability distributions",
+        "fold": null,
+        "paragraphs": [
+          "The \"number whose value is decided by the result of a trial\" from before is, precisely, a random variable. When a random variable $X$ can take the values $x_1,\\ x_2,\\ \\dots,\\ x_n$ with probabilities $p_1,\\ p_2,\\ \\dots,\\ p_n$ respectively, the correspondence between values and probabilities is called the probability distribution of $X$, and it is shown in a table."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cccc|c} X & x_1 & x_2 & \\cdots & x_n & \\text{Total}\\\\ \\hline P & p_1 & p_2 & \\cdots & p_n & 1 \\end{array}",
+          "p_1\\ge0,\\ \\dots,\\ p_n\\ge0,\\qquad p_1+p_2+\\cdots+p_n=1"
+        ],
+        "after": [
+          "Each outcome corresponds to exactly one value, and one of the values is always taken, so the probabilities add up to 1. When you make the table, first check that the total is 1. Random variables and probability distributions are treated in more detail in Math B."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition of expected value",
+        "fold": null,
+        "paragraphs": [
+          "The \"multiply each value by its probability and add\" from before is, precisely, the following expected value $E(X)$. It is also called the mean of $X$."
+        ],
+        "formulas": [
+          "E(X)=x_1p_1+x_2p_2+\\cdots+x_np_n=\\sum_{k=1}^{n}x_kp_k"
+        ],
+        "after": [
+          "In AI and data science courses and university books it is sometimes written $E[X]$. They all mean the same thing.",
+          "Common mistake: When the probabilities aren't equal, don't just add the values and divide by how many there are. For the opening game, $\\frac{0+30+420}{3}=150$ is wrong; the correct value is 80. Only when every value has the same probability $\\frac{1}{n}$ does the expected value equal the ordinary average $\\frac{x_1+\\cdots+x_n}{n}$.",
+          "Common mistake: Multiply negative values together with their signs. $(-100)\\times\\frac{1}{2}$ is $-50$, not $50$. If you drop the sign, a losing game looks like a winning one."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value and the average over repetitions",
+        "fold": null,
+        "paragraphs": [
+          "The \"if you played 1200 times\" calculation from before shows what expected value means. If a trial is repeated $N$ times and the value $x_k$ comes up $f_k$ times, the average of the values that came up is $\\frac{x_1f_1+\\cdots+x_nf_n}{N}=x_1\\frac{f_1}{N}+\\cdots+x_n\\frac{f_n}{N}$."
+        ],
+        "after": [
+          "As $N$ gets larger, the relative frequency $\\frac{f_k}{N}$ approaches the probability $p_k$, so the average of the values that came up approaches the expected value $E(X)$. The expected value is not \"the value you get in one trial\" but a guide to \"the average over many repetitions.\"",
+          "That's why the expected value doesn't have to be a possible value. The expected number of heads with 3 coins, 1.5, and the expected number on a die, 3.5, can never come up in a single trial."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Making decisions with expected value",
+        "fold": null,
+        "paragraphs": [
+          "The way we compared games before is an example of making decisions with expected value. For lotteries and games, compare the expected prize with the entry fee, or look at whether the expected profit is positive or negative. When the expected profit is 0, the game is said to be fair."
+        ],
+        "after": [
+          "With insurance it's the other way around: the expected amount a policyholder receives is usually less than the premiums they pay (because the insurer's expenses and so on are included). People still buy it to prepare for a large loss that, though unlikely, would be a serious problem if it happened. Expected value is an important guide for decisions, but it doesn't show how much individual results vary.",
+          "Common mistake: Choosing the option with the larger expected value is a way of thinking for situations you can repeat many times. When you can do something only once and can't afford a large loss, don't decide by expected value alone; also consider the worst result that could happen."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Fair entry fees, and an unknown probability in the table",
+        "fold": null,
+        "paragraphs": [
+          "The \"fair entry fee\" from before is, precisely, the following idea. For a game whose expected prize is $E(X)$ yen, setting the entry fee at $E(X)$ yen makes the expected profit $E(X)-E(X)=0$. For the opening game, the fair entry fee is 80 yen.",
+          "When one probability in a probability distribution table is unknown, find it from the fact that the probabilities add up to 1. In the example before, □ $=1-\\frac{1}{2}-\\frac{1}{10}=\\frac{2}{5}$, and the expected value is $0\\times\\frac{1}{2}+20\\times\\frac{2}{5}+100\\times\\frac{1}{10}=8+10=18$."
+        ],
+        "after": [
+          "Conversely, when the expected value is known and one value is unknown, you can treat the expected value formula as an equation and solve it. If the values $0,\\ x$ are taken with probabilities $\\frac{4}{5},\\ \\frac{1}{5}$ and the expected value is 60, then from $\\frac{x}{5}=60$, $x=300$.",
+          "Common mistake: After finding an unknown probability, check that it is between 0 and 1 inclusive. If subtracting from the total gives a negative number, you've misread or miscalculated one of the other probabilities."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The expected value of aX + b",
+        "fold": "advanced",
+        "paragraphs": [
+          "The profit $Y$ from before was the prize $X$ minus 100: $Y=X-100$. In general, for a random variable $X$ and constants $a,\\ b$, the expected value of $aX+b$ is as follows (treated in detail in Math B)."
+        ],
+        "formulas": [
+          "E(aX+b)=aE(X)+b"
+        ],
+        "after": [
+          "$aX+b$ takes the values $ax_k+b$, with the probabilities still $p_k$, so $\\sum(ax_k+b)p_k=a\\sum x_kp_k+b\\sum p_k=aE(X)+b$ (using $\\sum p_k=1$). For the opening game, $E(X-100)=80-100=-20$, which matches the calculation before.",
+          "Common mistake: $E(3X-20)$ is $3E(X)-20$, not $3\\{E(X)-20\\}$. If the expected prize is 80, it is $3\\times80-20=220$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the expected value of $X$, which follows the probability distribution below. $\\begin{array}{c|cccc} X & 0 & 50 & 200 & 1000\\\\ \\hline P & \\frac{6}{10} & \\frac{3}{10} & \\frac{9}{100} & \\frac{1}{100} \\end{array}$",
+        "steps": [
+          "The probabilities add up to $\\frac{60+30+9+1}{100}=1$, so the table is valid.",
+          "$0\\times\\frac{6}{10}+50\\times\\frac{3}{10}+200\\times\\frac{9}{100}+1000\\times\\frac{1}{100}=0+15+18+10$.",
+          "$=43$."
+        ],
+        "answer": "$E(X)=43$"
+      },
+      {
+        "prompt": "From a bag with 2 red balls and 3 white balls, 2 balls are drawn at the same time. Find the expected value of the number $X$ of red balls drawn.",
+        "steps": [
+          "There are ${}_{5}\\mathrm{C}_{2}=10$ ways to draw in all.",
+          "$X=0$ means 2 white, ${}_{3}\\mathrm{C}_{2}=3$ ways; $X=1$ means 1 red and 1 white, $2\\times3=6$ ways; $X=2$ means 2 red, 1 way. The probabilities are $\\frac{3}{10},\\ \\frac{6}{10},\\ \\frac{1}{10}$ (total 1).",
+          "$E(X)=0\\times\\frac{3}{10}+1\\times\\frac{6}{10}+2\\times\\frac{1}{10}=\\frac{8}{10}=\\frac{4}{5}$."
+        ],
+        "answer": "$\\frac{4}{5}$ balls ($0.8$ balls)"
+      },
+      {
+        "prompt": "In a game, the profit $X$ yen after subtracting the entry fee is $-200$ yen (probability $\\frac{3}{4}$), $300$ yen (probability $\\frac{1}{5}$), or $1800$ yen (probability $\\frac{1}{20}$). Find the expected profit, and say whether this game is a gain or a loss.",
+        "steps": [
+          "The probabilities add up to $\\frac{15}{20}+\\frac{4}{20}+\\frac{1}{20}=1$.",
+          "$(-200)\\times\\frac{3}{4}+300\\times\\frac{1}{5}+1800\\times\\frac{1}{20}=-150+60+90$.",
+          "$=0$. The expected profit is 0, so if you keep playing, on average you neither lose nor gain."
+        ],
+        "answer": "The expected value is $0$ yen: a fair game with neither loss nor gain"
+      }
+    ],
+    "summary": [
+      "For a quantity $X$ whose value is decided by the result of a trial, the table of values and probabilities is called the probability distribution, and the probabilities add up to 1.",
+      "The expected value is $E(X)=x_1p_1+x_2p_2+\\cdots+x_np_n$, an average of the values weighted by their probabilities, and it serves as a guide to the average over many repetitions (it need not be a possible value).",
+      "Judge gain or loss in a lottery or game by comparing the expected prize with the entry fee, or by the expected profit (calculating negative values with their signs), and don't simply average the values when the probabilities aren't equal."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

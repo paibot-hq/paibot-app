@@ -1,0 +1,1052 @@
+{
+  "expansion/formulas": {
+    "hook": {
+      "title": "How can you work out 104 × 106 in your head?",
+      "lead": [
+        "To find $104\\times106$ without long multiplication, think of it as $104=100+4$ and $106=100+6$. $(100+4)(100+6)$ is the sum of four products, $100\\times100$, $100\\times6$, $4\\times100$, and $4\\times6$, so it equals $10000+600+400+24=11024$.",
+        "If you replace 100 with x, this is the same calculation as expanding $(x+4)(x+6)$. On this page, we look at a special product formula that lets you quickly expand a product of the form $(x+a)(x+b)$ using the sum and product of the two numbers a and b."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A product of two parentheses is the sum of four products",
+        "paragraphs": [
+          "Using the distributive property twice, $(a+b)(c+d)$ becomes $a(c+d)+b(c+d)=ac+ad+bc+bd$. It is the sum of four products, made by multiplying each term in the first parentheses by each term in the second parentheses once.",
+          "Writing a product of expressions with parentheses as a sum of monomials without parentheses, like this, is called expanding the expression. For example, $(a+2)(b+5)$ expands to $ab+5a+2b+10$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the expansion of $(a+3)(b+4)$?",
+          "choices": [
+            "$ab+3a+4b+12$",
+            "$ab+4a+3b+12$",
+            "$ab+12$"
+          ],
+          "answer": "$ab+4a+3b+12$",
+          "why": "It is the sum of the four products $a\\times b$, $a\\times4$, $3\\times b$, and $3\\times4$, which is $ab+4a+3b+12$."
+        }
+      },
+      {
+        "heading": "In terms of area: a square, two strips, and a small rectangle",
+        "paragraphs": [
+          "Think of $(x+4)(x+6)$ as the area of a rectangle with height $x+4$ and width $x+6$. If you divide the height into x and 4 and the width into x and 6, as in this figure, the rectangle splits into four parts: a square of area $x^2$, rectangles of area $6x$ and $4x$, and a rectangle of area $4\\times6=24$.",
+          "The two middle rectangles are both x terms, so together they make $10x$, and $(x+4)(x+6)=x^2+10x+24$. The coefficient of x, 10, is $4+6$, and the constant term, 24, is $4\\times6$."
+        ],
+        "demo": {
+          "id": "expansion/formulas:area"
+        },
+        "quick": {
+          "q": "When you expand $(x+1)(x+7)$, what is the coefficient of x?",
+          "choices": null,
+          "answer": "8",
+          "why": "The x terms are $7x$ and $1\\times x=x$, which together make $8x$. The constant term is $1\\times7=7$, giving $x^2+8x+7$."
+        }
+      },
+      {
+        "heading": "Write it in one step with the sum and the product",
+        "paragraphs": [
+          "Reasoning the same way, for any numbers a and b, the coefficient of x in the expansion of $(x+a)(x+b)$ is $a+b$ and the constant term is $ab$. For $(x+1)(x+9)$, the sum is 10 and the product is 9, so you can expand it as $x^2+10x+9$ without writing the steps in between.",
+          "The formula $(x+a)(x+b)=x^2+(a+b)x+ab$ is called a special product formula. It saves you the trouble of writing out the four products with the distributive property, and the result is exactly the same as expanding with the distributive property."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the expansion of $(x+6)(x+9)$?",
+          "choices": [
+            "$x^2+15x+54$",
+            "$x^2+54x+15$",
+            "$x^2+15x+15$"
+          ],
+          "answer": "$x^2+15x+54$",
+          "why": "The sum is $6+9=15$ and the product is $6\\times9=54$, so it is $x^2+15x+54$."
+        }
+      },
+      {
+        "heading": "Put negative numbers into the sum and product, signs included",
+        "paragraphs": [
+          "Think of $(x-6)(x-1)$ as $(x+(-6))(x+(-1))$, with $a=-6$ and $b=-1$. The sum is $-7$ and the product is $(-6)\\times(-1)=6$, so it is $x^2-7x+6$.",
+          "For $(x+7)(x-1)$, where the signs differ, the sum is $7+(-1)=6$ and the product is $7\\times(-1)=-7$, so it is $x^2+6x-7$. The constant term is positive if the two numbers have the same sign and negative if their signs differ."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x-8)(x+6)$, what is the constant term?",
+          "choices": null,
+          "answer": "-48",
+          "why": "The constant term is $(-8)\\times6=-48$. The coefficient of x is $-8+6=-2$, giving $x^2-2x-48$."
+        }
+      },
+      {
+        "heading": "Calculating with numbers, and when x is a group",
+        "paragraphs": [
+          "For $104\\times106$ from the start of the page, take $x=100$, $a=4$, $b=6$: it is $10000+10\\times100+24=11024$. For $99\\times94$, think of it as $(100-1)(100-6)$, which gives $10000-7\\times100+6=9306$.",
+          "The x in the formula does not have to be a single letter. For $(2x+1)(2x+5)$, treat $2x$ as a single group: $(2x)^2+(1+5)\\times2x+1\\times5=4x^2+12x+5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you calculate $101\\times107$ using the special product formula, what do you get?",
+          "choices": null,
+          "answer": "10807",
+          "why": "Thinking of it as $(100+1)(100+7)$ gives $10000+8\\times100+7=10807$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Expansion and the distributive property",
+        "fold": null,
+        "paragraphs": [
+          "\"The sum of four products\" above is the result of using the distributive property $m(c+d)=mc+md$ twice. Treat $(a+b)$ as a single group m and distribute, then distribute $a(c+d)$ and $b(c+d)$ each."
+        ],
+        "formulas": [
+          "(a+b)(c+d)=a(c+d)+b(c+d)=ac+ad+bc+bd"
+        ],
+        "after": [
+          "If there are like terms after expanding, combine them to simplify. In $(x+4)(x+6)=x^2+6x+4x+24$, $6x$ and $4x$ are like terms, and together they make $10x$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The special product formula (x + a)(x + b)",
+        "fold": null,
+        "paragraphs": [
+          "\"Write it in one step with the sum and the product\" above is the following special product formula. a and b may be positive or negative numbers."
+        ],
+        "formulas": [
+          "(x+a)(x+b)=x^2+(a+b)x+ab"
+        ],
+        "after": [
+          "Derivation: expanding with the distributive property gives $x^2+bx+ax+ab$, and combining the like terms $bx+ax$ into $(a+b)x$ gives the formula.",
+          "Common mistake: in $(x+4)(x-9)$, writing the constant term as $+36$ is wrong. Since $4\\times(-9)=-36$, it is $x^2-5x-36$.",
+          "Common mistake: do not swap the places of the sum and the product, making the sum the constant term and the product the coefficient of x. $(x-6)(x-1)$ is $x^2-7x+6$, not $x^2+6x-7$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the x is a group",
+        "fold": null,
+        "paragraphs": [
+          "As with $(2x+1)(2x+5)$ above, you can put a group such as a monomial in place of the x in the formula. If the group is M, then $(M+a)(M+b)=M^2+(a+b)M+ab$, and when you square M, square its coefficient too."
+        ],
+        "formulas": [
+          "(2x+1)(2x+5)=(2x)^2+6\\times2x+5=4x^2+12x+5",
+          "(a+3b)(a-2b)=a^2+(3b-2b)a+3b\\times(-2b)=a^2+ab-6b^2"
+        ],
+        "after": [
+          "In the second formula, a goes in place of the x in the formula, and $3b$ and $-2b$ go in place of the two numbers. Use the sum $3b+(-2b)=b$ and the product $3b\\times(-2b)=-6b^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to check an expansion",
+        "fold": null,
+        "paragraphs": [
+          "After expanding with the formula above, you can substitute a number for x and check that the expressions before and after expanding have the same value. Expanding only changes the form of the expression, so the two values should be equal for every x.",
+          "For example, to check $(x+4)(x-9)=x^2-5x-36$ with $x=2$: the left side is $6\\times(-7)=-42$ and the right side is $4-10-36=-42$, which agree. If you had mistakenly written the constant term as $+36$, giving $x^2-5x+36$, the right side would be $4-10+36=30$, and you would notice the error."
+        ],
+        "after": [
+          "Substituting $x=0$ checks only the constant term, so choosing a small number such as 2 or 3 is a good idea. Agreement for one number does not prove the expansion is correct, but this catches most errors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Other special product formulas",
+        "fold": null,
+        "paragraphs": [
+          "Besides $(x+a)(x+b)$, the special product formulas include formulas for the square of a sum or difference and for the product of a sum and a difference. All of them can be checked with the distributive property, and they are the cases of $(x+a)(x+b)$ where a and b are the same number, or numbers that differ only in sign."
+        ],
+        "formulas": [
+          "(a+b)^2=a^2+2ab+b^2,\\qquad (a-b)^2=a^2-2ab+b^2",
+          "(a+b)(a-b)=a^2-b^2"
+        ],
+        "after": [
+          "Decide which formula to use by looking at the form inside the parentheses. These are covered in detail in the topics \"Expanding squares\" and \"Product of a sum and a difference.\"",
+          "Common mistake: writing $(x+9)^2$ as $x^2+81$ is wrong. It is $(x+9)(x+9)$, so the sum is 18 and the product is 81, giving $x^2+18x+81$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(x-6)(x-9)$.",
+        "steps": [
+          "Take $a=-6$ and $b=-9$.",
+          "The sum is $-6+(-9)=-15$ and the product is $(-6)\\times(-9)=54$.",
+          "Apply the formula: $x^2-15x+54$."
+        ],
+        "answer": "$x^2-15x+54$"
+      },
+      {
+        "prompt": "Expand $(x+10)(x-6)$.",
+        "steps": [
+          "Take $a=10$ and $b=-6$.",
+          "The sum is $10+(-6)=4$ and the product is $10\\times(-6)=-60$.",
+          "Apply the formula: $x^2+4x-60$."
+        ],
+        "answer": "$x^2+4x-60$"
+      },
+      {
+        "prompt": "Calculate $97\\times106$ using the special product formula.",
+        "steps": [
+          "Since $97=100-3$ and $106=100+6$, think of it as $(100-3)(100+6)$.",
+          "The sum is $-3+6=3$ and the product is $(-3)\\times6=-18$.",
+          "$100^2+3\\times100-18=10000+300-18=10282$."
+        ],
+        "answer": "10282"
+      }
+    ],
+    "summary": [
+      "Expanding an expression means multiplying each term in the first parentheses by each term in the second parentheses using the distributive property, and then combining like terms.",
+      "In the special product formula $(x+a)(x+b)=x^2+(a+b)x+ab$, the coefficient of x is the sum of a and b, and the constant term is the product of a and b.",
+      "When a or b is negative, calculate the sum and product with the signs included; when the x is a group, square the whole group."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expansion/square": {
+    "hook": {
+      "title": "Why do $(3+4)^2$ and $3^2+4^2$ differ by 24?",
+      "lead": [
+        "$(3+4)^2=7^2=49$, but $3^2+4^2=9+16=25$, which is 24 short. You cannot hand out the squaring to each number inside the parentheses.",
+        "The missing 24 is $2\\times3\\times4$. On this page, we look at the formulas for expanding the square of a sum or a difference, $(a+b)^2=a^2+2ab+b^2$ and $(a-b)^2=a^2-2ab+b^2$, and where the $2ab$ comes from."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Squaring means multiplying the same parentheses twice",
+        "paragraphs": [
+          "$(x+5)^2$ means $(x+5)(x+5)$. Expanding with the distributive property gives $x^2+5x+5x+25$; the middle term $5x$ appears twice, so the result is $x^2+10x+25$.",
+          "You can also think of it as the special product formula $(x+a)(x+b)=x^2+(a+b)x+ab$ with $b=a$: the coefficient of x is $a+a=2a$, and the constant term is $a\\times a=a^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x+9)^2$, what is the coefficient of x?",
+          "choices": null,
+          "answer": "18",
+          "why": "It is $(x+9)(x+9)$, so the x terms are $9x+9x=18x$. The constant term is 81, giving $x^2+18x+81$."
+        }
+      },
+      {
+        "heading": "Look at it as the area of a square",
+        "paragraphs": [
+          "If you divide a square with side length $x+a$ into x and a both vertically and horizontally, it splits into four parts: a square of area $x^2$, two rectangles of area $ax$, and a square of area $a^2$. Try changing a in this figure: the two rectangles are always the same size.",
+          "So $(x+a)^2=x^2+2ax+a^2$, and the square of a sum always includes \"twice the product of the two terms.\" For $(3+4)^2$ at the start of the page as well, the 24 from two $3\\times4$ rectangles is added to $3^2+4^2$, giving 49."
+        ],
+        "demo": {
+          "id": "expansion/formulas:area:square"
+        },
+        "quick": {
+          "q": "When a square with side length $x+8$ is divided into four parts, what is the total area of the two rectangles?",
+          "choices": [
+            "$8x$",
+            "$16x$",
+            "$64x$"
+          ],
+          "answer": "$16x$",
+          "why": "One rectangle is $8\\times x=8x$, so the two together make $16x$. The square in the lower right is $8^2=64$."
+        }
+      },
+      {
+        "heading": "In the square of a difference, only the middle term is negative",
+        "paragraphs": [
+          "Think of $(x-3)^2$ as $(x+(-3))^2$. The middle term is $2\\times x\\times(-3)=-6x$, which is negative, and the last term is $(-3)^2=9$, which stays positive, so it is $x^2-6x+9$.",
+          "In general, $(a-b)^2=a^2-2ab+b^2$. Only the middle term changes sign; the last term, $b^2$, is greater than or equal to 0 whether b is positive or negative."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the expansion of $(x-5)^2$?",
+          "choices": [
+            "$x^2-10x-25$",
+            "$x^2+25$",
+            "$x^2-10x+25$"
+          ],
+          "answer": "$x^2-10x+25$",
+          "why": "The middle term is $2\\times x\\times(-5)=-10x$, and the last term is $(-5)^2=25$, which is positive."
+        }
+      },
+      {
+        "heading": "When there is a coefficient, square the coefficient too",
+        "paragraphs": [
+          "In $(3x+1)^2$, treat $3x$ as a single group. The square of the first term is $(3x)^2=9x^2$, the middle term is $2\\times3x\\times1=6x$, and the last term is $1^2=1$, so it is $9x^2+6x+1$.",
+          "For $(2x-5)^2$: $(2x)^2=4x^2$, $2\\times2x\\times(-5)=-20x$, and $(-5)^2=25$, so it is $4x^2-20x+25$. Square the coefficient too, so that you do not write $(3x)^2$ as $3x^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(4x+1)^2$, what is the coefficient of $x^2$?",
+          "choices": null,
+          "answer": "16",
+          "why": "$(4x)^2=4x\\times4x=16x^2$. The whole expansion is $16x^2+8x+1$."
+        }
+      },
+      {
+        "heading": "You can square numbers in your head with the formulas, too",
+        "paragraphs": [
+          "Thinking of $99^2$ as $(100-1)^2$ gives $10000-200+1=9801$. For $51^2$, $(50+1)^2=2500+100+1=2601$.",
+          "The trick is to split the number into a sum or difference with a round number, and not to forget to add or subtract the \"twice\" term in the middle.",
+          "Going the other way, an expression with the pattern \"square, twice the product, square,\" like $x^2+10x+25$, can be rewritten as $(x+5)^2$. This reverse step is used in factoring."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you calculate $101^2$ using the formula for the square of a sum, what do you get?",
+          "choices": null,
+          "answer": "10201",
+          "why": "$(100+1)^2=10000+2\\times100\\times1+1=10201$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The formula for the square of a sum",
+        "fold": null,
+        "paragraphs": [
+          "Writing \"multiplying the same parentheses twice\" above with letters gives $(a+b)^2=(a+b)(a+b)=a^2+ab+ba+b^2$. $ab$ and $ba$ are like terms, so together they make $2ab$."
+        ],
+        "formulas": [
+          "(a+b)^2=a^2+2ab+b^2"
+        ],
+        "after": [
+          "In words: \"the square of the first term, plus twice the product of the two terms, plus the square of the second term.\" The square diagram is a way of seeing it when a and b are positive, but the formula holds for any numbers a and b.",
+          "Common mistake: writing $(x+10)^2$ as $x^2+100$ is wrong. The middle term $2\\times x\\times10=20x$ is missing; the correct expansion is $x^2+20x+100$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula for the square of a difference",
+        "fold": null,
+        "paragraphs": [
+          "\"Only the middle term is negative\" above can be derived by replacing b with $-b$ in the formula for the square of a sum. This is because $2a\\times(-b)=-2ab$ and $(-b)^2=b^2$."
+        ],
+        "formulas": [
+          "(a-b)^2=a^2-2ab+b^2"
+        ],
+        "after": [
+          "Common mistake: writing the last term of $(x-12)^2$ as $-144$ is wrong. Since $(-12)^2=144$, it is $x^2-24x+144$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to apply the formulas",
+        "fold": null,
+        "paragraphs": [
+          "As in \"square the coefficient too\" above, you can put a group such as a monomial in place of a and b in the formulas. Taking a as $3x$ and b as 1 in $(a+b)^2$ gives $(3x+1)^2=9x^2+6x+1$."
+        ],
+        "formulas": [
+          "(a+3b)^2=a^2+2\\times a\\times3b+(3b)^2=a^2+6ab+9b^2",
+          "(-x+2)^2=(-x)^2+2\\times(-x)\\times2+2^2=x^2-4x+4"
+        ],
+        "after": [
+          "Even when the first term is negative, as in the second formula, $(-x)^2=x^2$. $(-x+2)^2$ is the same expression as $(x-2)^2$.",
+          "Common mistake: writing $(5x-1)^2$ as $5x^2-10x+1$ is wrong. Since $(5x)^2=25x^2$, it is $25x^2-10x+1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How the square of a sum relates to (x + a)(x + b), and how to check",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiplying the same parentheses twice\" above is the special product formula $(x+a)(x+b)=x^2+(a+b)x+ab$ with $b=a$. So even if you forget the formula for the square of a sum, you can work it out again from the sum and product as $(x+a)(x+a)$.",
+          "After expanding, you can check by substituting a number for x. To check $(2x-7)^2=4x^2-28x+49$ with $x=1$: the left side is $(-5)^2=25$ and the right side is $4-28+49=25$, which agree."
+        ],
+        "formulas": [
+          "(x+a)^2=(x+a)(x+a)=x^2+(a+a)x+a\\times a=x^2+2ax+a^2"
+        ],
+        "after": [
+          "Common mistake: if you write $(2x-7)^2$ as $4x^2+49$, then for $x=1$ the right side is 53, which does not match the left side, 25. This is because the middle term $-28x$ is missing."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How the square of a sum and the square of a difference are related",
+        "fold": "advanced",
+        "paragraphs": [
+          "If you put the two formulas side by side, the only difference is the sign of the middle term. So subtracting gives $(a+b)^2-(a-b)^2=4ab$, and adding gives $(a+b)^2+(a-b)^2=2(a^2+b^2)$.",
+          "For example, if $a=3$ and $b=4$, then $(3+4)^2=49$ and $(3-4)^2=1$, so $49-1=48=4\\times12$ and $49+1=50=2\\times25$."
+        ],
+        "formulas": [
+          "(a+b)^2-(a-b)^2=4ab"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(x-11)^2$.",
+        "steps": [
+          "Use the formula for the square of a difference, with $a=x$ and $b=11$.",
+          "$a^2=x^2$, $2ab=2\\times x\\times11=22x$, $b^2=121$.",
+          "Make only the middle term negative: $x^2-22x+121$."
+        ],
+        "answer": "$x^2-22x+121$"
+      },
+      {
+        "prompt": "Expand $(5x+2)^2$.",
+        "steps": [
+          "Take $a=5x$ and $b=2$.",
+          "$a^2=(5x)^2=25x^2$, $2ab=2\\times5x\\times2=20x$, $b^2=4$.",
+          "Apply the formula for the square of a sum: $25x^2+20x+4$."
+        ],
+        "answer": "$25x^2+20x+4$"
+      },
+      {
+        "prompt": "Expand $(4x-5y)^2$.",
+        "steps": [
+          "Take $a=4x$ and $b=5y$, and use the formula for the square of a difference.",
+          "$a^2=(4x)^2=16x^2$, $2ab=2\\times4x\\times5y=40xy$, $b^2=(5y)^2=25y^2$.",
+          "Make only the middle term negative: $16x^2-40xy+25y^2$."
+        ],
+        "answer": "$16x^2-40xy+25y^2$"
+      }
+    ],
+    "summary": [
+      "$(a+b)^2=a^2+2ab+b^2$ and $(a-b)^2=a^2-2ab+b^2$. You cannot hand out the squaring to each term inside the parentheses.",
+      "The middle term is twice the product of the two terms; in the square of a difference, only the middle term is negative, and the last term, $b^2$, is always greater than or equal to 0.",
+      "Square a term with a coefficient together with its coefficient ($(3x)^2=9x^2$); the formulas also let you square numbers like $99^2=(100-1)^2$ in your head."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expansion/sum-difference": {
+    "hook": {
+      "title": "Why can you tell right away that 104 × 96 is 9984?",
+      "lead": [
+        "Since $104=100+4$ and $96=100-4$, $104\\times96=(100+4)(100-4)$. Expanding gives $10000-400+400-16$; the $-400$ and $+400$ cancel out, leaving $10000-16=9984$.",
+        "When you multiply the sum and the difference of the same two numbers, the middle terms always disappear and only a \"difference of squares\" is left. On this page, we look at this formula for the product of a sum and a difference, $(a+b)(a-b)=a^2-b^2$, and when to use it."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The two middle terms cancel out",
+        "paragraphs": [
+          "Expanding $(x+7)(x-7)$ with the distributive property gives $x^2-7x+7x-49$. The $-7x$ and $+7x$ cancel out, leaving $x^2-49$.",
+          "In terms of the special product formula $(x+a)(x+b)=x^2+(a+b)x+ab$, this is the case $b=-a$. The coefficient of x is $a+(-a)=0$ and the constant term is $a\\times(-a)=-a^2$, so you get the form \"square − square,\" with no x term."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the expansion of $(x+1)(x-1)$?",
+          "choices": [
+            "$x^2+1$",
+            "$x^2-1$",
+            "$x^2-2x-1$"
+          ],
+          "answer": "$x^2-1$",
+          "why": "It is $x^2-x+x-1$; the x terms cancel out, leaving $x^2-1$."
+        }
+      },
+      {
+        "heading": "In a figure: cutting a square out of a square",
+        "paragraphs": [
+          "If you cut a square with side length b (b smaller than a) out of the corner of a square with side length a, the remaining L-shape has area $a^2-b^2$. In this figure, if you cut off part of the L-shape and rearrange it, it becomes a rectangle with width $a-b$ and height $a+b$.",
+          "Rearranging does not change the area, so $a^2-b^2=(a+b)(a-b)$. Read from right to left, this is the formula for the product of a sum and a difference."
+        ],
+        "demo": {
+          "id": "expansion/sum-difference:cut-square"
+        },
+        "quick": {
+          "q": "A square with side length 4 is cut out of a square with side length 10. If you find the remaining area using $(a+b)(a-b)$, what is it?",
+          "choices": null,
+          "answer": "84",
+          "why": "$(10+4)(10-4)=14\\times6=84$. This agrees with $10^2-4^2=100-16=84$."
+        }
+      },
+      {
+        "heading": "How to find a and b",
+        "paragraphs": [
+          "To use the formula, take the term that is the same in both parentheses as a, and the term that differs only in sign as b. Even if the order of the parentheses or which one has the − is switched, as in $(x-9)(x+9)$, the result is $x^2-81$.",
+          "In $(6-y)(6+y)$, the same term is 6 and the term with opposite signs is y, so the result is $6^2-y^2=36-y^2$. To avoid writing $y^2-36$, write it in the order \"square of the same term − square of the term with opposite signs.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the expansion of $(10+x)(10-x)$?",
+          "choices": [
+            "$x^2-100$",
+            "$100+x^2$",
+            "$100-x^2$"
+          ],
+          "answer": "$100-x^2$",
+          "why": "The same term is 10 and the term with opposite signs is x, so it is $10^2-x^2=100-x^2$."
+        }
+      },
+      {
+        "heading": "When there is a coefficient, or two variables",
+        "paragraphs": [
+          "In $(5x+4)(5x-4)$, treat the same term, $5x$, as a single group a: $(5x)^2-4^2=25x^2-16$. In $(5x)^2$, the coefficient is squared too, giving $25x^2$.",
+          "The same goes for $(a+6b)(a-6b)$, with two variables: $a^2-(6b)^2=a^2-36b^2$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(7x+1)(7x-1)$, what is the coefficient of $x^2$?",
+          "choices": null,
+          "answer": "49",
+          "why": "$(7x)^2-1^2=49x^2-1$."
+        }
+      },
+      {
+        "heading": "Using it for calculations with numbers",
+        "paragraphs": [
+          "$104\\times96$ from the start of the page is $(100+4)(100-4)=10000-16=9984$. For $52\\times48$, $(50+2)(50-2)=2500-4=2496$.",
+          "When there is a round number exactly halfway between two numbers, you can calculate their product as \"the square of the middle number − the square of the distance from the middle.\"",
+          "$1001\\times999=(1000+1)(1000-1)=1000000-1=999999$ and $75\\times65=(70+5)(70-5)=4900-25=4875$ use the same idea. Going the other way, rewriting a difference of squares as a product, as in $x^2-49=(x+7)(x-7)$, is used in factoring."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you calculate $61\\times59$ using the formula for the product of a sum and a difference, what do you get?",
+          "choices": null,
+          "answer": "3599",
+          "why": "$(60+1)(60-1)=3600-1=3599$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The formula for the product of a sum and a difference",
+        "fold": null,
+        "paragraphs": [
+          "Writing \"the middle terms cancel out\" above with letters gives the following. When you expand $(a+b)(a-b)$ with the distributive property, $-ab$ and $+ab$ cancel out."
+        ],
+        "formulas": [
+          "(a+b)(a-b)=a^2-ab+ab-b^2=a^2-b^2"
+        ],
+        "after": [
+          "$a^2-b^2$ on the right side is the difference of the squares of two numbers; the product of a sum and a difference is always a difference of squares. The same is true for $(a-b)(a+b)$, with the order of multiplication switched.",
+          "The figure of cutting a square out of a square is a way of seeing it when $a>b>0$, but the formula holds for any numbers a and b."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to apply the formula",
+        "fold": null,
+        "paragraphs": [
+          "\"How to find a and b\" above means comparing the terms in the two parentheses and taking the same term as a and the term that differs only in sign as b. a and b can also be monomials with coefficients, or terms with a negative sign."
+        ],
+        "formulas": [
+          "(-x+4)(-x-4)=(-x)^2-4^2=x^2-16",
+          "(6-y)(6+y)=6^2-y^2=36-y^2"
+        ],
+        "after": [
+          "In the first formula, both parentheses contain $-x$, so a is $-x$. Then $(-x)^2=x^2$.",
+          "Common mistake: writing $(6x+1)(6x-1)$ as $6x^2-1$ is wrong. Since $(6x)^2=36x^2$, it is $36x^2-1$.",
+          "Common mistake: writing $(x+9)(x-9)$ as $x^2-18x-81$ is the error of making both middle terms $-9x$. $-9x$ and $+9x$ cancel out, so it is $x^2-81$.",
+          "Common mistake: writing $(x+6)(x-6)$ as $x^2+36$ is wrong. The last term is $6\\times(-6)=-36$, so it is $x^2-36$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Telling it apart from the other special product formulas",
+        "fold": null,
+        "paragraphs": [
+          "The formula above is the case of $(x+a)(x+b)=x^2+(a+b)x+ab$ with $b=-a$. In the product of the sum and difference of the same numbers, the x term disappears; but $(x+11)(x+11)$, where both parentheses are the same, is the square of a sum, and the x term remains."
+        ],
+        "formulas": [
+          "(x+11)(x-11)=x^2-121,\\qquad (x+11)(x+11)=x^2+22x+121"
+        ],
+        "after": [
+          "Look at the two parentheses: if the second terms have opposite signs, it is the product of a sum and a difference; if they have the same sign, it is the square of a sum (or difference); if the numbers themselves are different, use the $(x+a)(x+b)$ formula."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to check an expansion",
+        "fold": null,
+        "paragraphs": [
+          "After expanding with the formula above, you can check by substituting a number for x. To check $(x+12)(x-12)=x^2-144$ with $x=2$: the left side is $14\\times(-10)=-140$ and the right side is $4-144=-140$, which agree.",
+          "If you mistakenly wrote $x^2+144$, the right side would be 148, which does not match the left side, so you would notice the error. With $x=0$, you can check only the constant term, so choose a number such as 2 or 3."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When square roots are involved",
+        "fold": "advanced",
+        "paragraphs": [
+          "Once you learn square roots, you will also use this formula with numbers that have radical signs. When $a>0$ and $b>0$, $(\\sqrt{a})^2=a$ and $(\\sqrt{b})^2=b$, so the following holds."
+        ],
+        "formulas": [
+          "(\\sqrt{a}+\\sqrt{b})(\\sqrt{a}-\\sqrt{b})=a-b\\qquad(a>0,\\ b>0)"
+        ],
+        "after": [
+          "For example, $(\\sqrt{5}+\\sqrt{2})(\\sqrt{5}-\\sqrt{2})=5-2=3$ and $(\\sqrt{7}+2)(\\sqrt{7}-2)=7-4=3$, so the radical signs disappear. This property is used to rewrite fractions that have a radical in the denominator (rationalizing the denominator)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(x-10)(x+10)$.",
+        "steps": [
+          "The same term is x, and the term with opposite signs is 10.",
+          "Apply the formula: $x^2-10^2$.",
+          "Since $10^2=100$: $x^2-100$."
+        ],
+        "answer": "$x^2-100$"
+      },
+      {
+        "prompt": "Expand $(6x+5)(6x-5)$.",
+        "steps": [
+          "The same term is $6x$, and the term with opposite signs is 5.",
+          "Calculate $(6x)^2-5^2$. $(6x)^2=36x^2$.",
+          "$36x^2-25$."
+        ],
+        "answer": "$36x^2-25$"
+      },
+      {
+        "prompt": "Expand $(5a-3b)(5a+3b)$.",
+        "steps": [
+          "The same term is $5a$, and the term with opposite signs is $3b$.",
+          "Calculate $(5a)^2-(3b)^2$. $(5a)^2=25a^2$ and $(3b)^2=9b^2$.",
+          "$25a^2-9b^2$."
+        ],
+        "answer": "$25a^2-9b^2$"
+      }
+    ],
+    "summary": [
+      "The product of a sum and a difference is $(a+b)(a-b)=a^2-b^2$; the middle terms $-ab$ and $+ab$ cancel out, leaving only the difference of squares.",
+      "In the two parentheses, take the same term as a and the term that differs only in sign as b, and square a term with a coefficient together with its coefficient.",
+      "As in $104\\times96=100^2-4^2$, it also helps you multiply two numbers in your head when there is a round number halfway between them."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expansion/three-terms": {
+    "hook": {
+      "title": "To compute 123 × 123 in your head, just split 123 into three parts?",
+      "lead": [
+        "Split it into three parts, $123=100+20+3$, and square: take $100^2+20^2+3^2=10000+400+9=10409$, add twice the products of each pair, $2\\times(100\\times20+20\\times3+3\\times100)=2\\times2360=4720$, and you get $123^2=15129$.",
+        "When you square a sum of three terms, you get \"the square of each term\" and \"twice the product of each pair.\" On this page, we'll look at the formula for $(a+b+c)^2$, how to handle terms with signs and coefficients, products of expressions with many terms, and expanding by substituting for a repeated chunk."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Treat two terms as one chunk",
+        "paragraphs": [
+          "If you treat $a+b$ as a single letter $A$, then $(a+b+c)^2$ is $(A+c)^2$. By the formula for the square of a sum, $(A+c)^2=A^2+2Ac+c^2$.",
+          "Putting $A$ back gives $(a+b)^2+2(a+b)c+c^2=a^2+2ab+b^2+2ac+2bc+c^2$. Rearranged, we write it as $a^2+b^2+c^2+2ab+2bc+2ca$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x+y+1)^2$ and combine like terms, how many terms are there?",
+          "choices": null,
+          "answer": "6",
+          "why": "There are three squared terms, $x^2,\\ y^2,\\ 1$, and three terms that are twice the product of a pair, $2xy,\\ 2y,\\ 2x$: six terms in all, $x^2+y^2+1+2xy+2y+2x$."
+        }
+      },
+      {
+        "heading": "A table shows all nine products",
+        "paragraphs": [
+          "Expanding $(a+b+c)(a+b+c)$ means choosing one term from the left parentheses and one from the right, multiplying them, and adding up all such products. There are $3\\times3=9$ ways to choose. As a table, it looks like this.",
+          "$\\begin{array}{c|ccc}\\times&a&b&c\\\\ \\hline a&a^2&ab&ac\\\\ b&ab&b^2&bc\\\\ c&ac&bc&c^2\\end{array}$",
+          "The three on the diagonal are the squares $a^2,\\ b^2,\\ c^2$, and among the other six, $ab,\\ bc,\\ ca$ each appear twice. That's why the pair products get a \"2 times.\" This table matches the areas of the nine parts you get by splitting a square with side $a+b+c$ into $a,\\ b,\\ c$ both vertically and horizontally; the doubling comes from the fact that each rectangle shape appears twice."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(p+q+r)^2$, what is the coefficient of $qr$?",
+          "choices": null,
+          "answer": "2",
+          "why": "In the table, $qr$ appears in two places, $q\\times r$ and $r\\times q$, so its coefficient is 2."
+        }
+      },
+      {
+        "heading": "Treat signs and coefficients as part of the term",
+        "paragraphs": [
+          "Read $(x-2y+1)^2$ as the square of the sum of three terms, $x$, $-2y$, and $1$. The squared terms are $x^2$, $(-2y)^2=4y^2$, and $1$.",
+          "Twice the products of the pairs are $2\\times x\\times(-2y)=-4xy$, $2\\times(-2y)\\times1=-4y$, and $2\\times1\\times x=2x$. Altogether this gives $x^2+4y^2+1-4xy-4y+2x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(a+b-c)^2$, which is the term containing $bc$?",
+          "choices": [
+            "$+2bc$",
+            "$-2bc$",
+            "$-bc$"
+          ],
+          "answer": "$-2bc$",
+          "why": "The terms are $a,\\ b,\\ -c$, so it is $2\\times b\\times(-c)=-2bc$."
+        }
+      },
+      {
+        "heading": "The product of two negative terms is positive",
+        "paragraphs": [
+          "In $(x-2y-3)^2$, the terms are $x$, $-2y$, and $-3$. The products of $x$ with the negative terms are negative, but the product of $-2y$ and $-3$ is positive: $2\\times(-2y)\\times(-3)=+12y$.",
+          "The whole thing is $x^2+4y^2+9-4xy+12y-6x$. Decide each sign by multiplying the signs of the two terms, and you won't go wrong."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(a-3b-2)^2$, what is the coefficient of $b$?",
+          "choices": null,
+          "answer": "12",
+          "why": "The term containing $b$ is twice the product of $-3b$ and $-2$: $2\\times(-3b)\\times(-2)=12b$."
+        }
+      },
+      {
+        "heading": "For products of expressions with many terms, multiply every pair",
+        "paragraphs": [
+          "For $(x+3)(x^2-2x+5)$, multiply each of the two terms on the left by all three terms on the right. There are $2\\times3=6$ products: $x^3-2x^2+5x+3x^2-6x+15$.",
+          "Combining like terms gives $x^3+x^2-x+15$. The $x^2$ terms ($-2x^2$ and $3x^2$) and the $x$ terms ($5x$ and $-6x$) each come from two places, so check the coefficients one by one."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you expand $(x-1)(x^2+x+1)$?",
+          "choices": [
+            "$x^3-2x^2-1$",
+            "$x^3+1$",
+            "$x^3-1$"
+          ],
+          "answer": "$x^3-1$",
+          "why": "$x^3+x^2+x-x^2-x-1$: the $x^2$ and $x$ terms cancel, leaving $x^3-1$."
+        }
+      },
+      {
+        "heading": "If there is a repeated chunk, substitute for it",
+        "paragraphs": [
+          "$(x+y+3)(x+y-3)$ has $x+y$ in both factors. Letting $x+y=A$, we get $(A+3)(A-3)=A^2-9$, so the formula for the product of a sum and a difference applies.",
+          "Putting $A$ back gives $(x+y)^2-9=x^2+2xy+y^2-9$. This is much shorter than writing out all six products."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you expand $(a+b+1)(a+b-1)$?",
+          "choices": [
+            "$a^2+2ab+b^2-1$",
+            "$a^2+b^2-1$",
+            "$a^2+2ab+b^2+1$"
+          ],
+          "answer": "$a^2+2ab+b^2-1$",
+          "why": "Letting $a+b=A$, $(A+1)(A-1)=A^2-1$, so the result is $(a+b)^2-1=a^2+2ab+b^2-1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The formula for the square of a sum of three terms",
+        "fold": null,
+        "paragraphs": [
+          "From the \"treat as a chunk\" calculation and the table earlier, the following formula holds. $a,\\ b,\\ c$ can be any numbers or expressions."
+        ],
+        "formulas": [
+          "(a+b+c)^2=a^2+b^2+c^2+2ab+2bc+2ca"
+        ],
+        "after": [
+          "The right side is the sum of \"the three squares\" and \"twice the product of each pair of different terms.\" $ab,\\ bc,\\ ca$ are the pairs going around in the order $a\\to b\\to c\\to a$; writing them in this order makes it easier to notice anything missing or repeated.",
+          "Common mistake: $(a+b+c)^2=a^2+b^2+c^2$ is wrong because it drops the pair products. Plug in $a=b=c=1$: the left side is $3^2=9$ and the right side is 3, which are not equal. The correct formula gives $3+2+2+2=9$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Terms with signs and coefficients",
+        "fold": null,
+        "paragraphs": [
+          "\"Signs and coefficients are part of the term\" from earlier means plugging the terms $A,\\ B,\\ C$, including their signs and coefficients, directly into $a,\\ b,\\ c$ in the formula. The sign of the product of two terms is decided by the product of the signs of $A,\\ B,\\ C$."
+        ],
+        "formulas": [
+          "(A+B+C)^2=A^2+B^2+C^2+2AB+2BC+2CA",
+          "(a-b+c)^2=a^2+b^2+c^2-2ab-2bc+2ca\\qquad(A=a,\\ B=-b,\\ C=c)"
+        ],
+        "after": [
+          "Squared terms are always positive, even when the term is negative. A product term is positive if the two terms have the same sign and negative if their signs differ. Coefficients are squared and multiplied along with everything else, so don't forget to square the coefficient, as in $(2y)^2=4y^2$.",
+          "Common mistake: writing $(3p-q-1)^2$ as $9p^2+q^2+1-6pq-2q-6p$ gets the sign of the product of $-q$ and $-1$ wrong. Since $2\\times(-q)\\times(-1)=+2q$, the correct result is $9p^2+q^2+1-6pq+2q-6p$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Products of expressions with many terms",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiply every pair\" from earlier means using the distributive property repeatedly. The product of an expression with $m$ terms and one with $n$ terms is the sum of the $m\\times n$ products formed by choosing one term from each."
+        ],
+        "formulas": [
+          "(p+q)(r+s+t)=pr+ps+pt+qr+qs+qt",
+          "(x+a)(x^2+bx+c)=x^3+(a+b)x^2+(ab+c)x+ac"
+        ],
+        "after": [
+          "The second expression is the result of adding $x^3+bx^2+cx$, from multiplying the three terms by $x$, and $ax^2+abx+ac$, from multiplying the three terms by $a$, and then combining like terms. Rather than memorizing the coefficients, it's more reliable to distribute and simplify on the spot.",
+          "Common mistake: forgetting a product. If you drop $3\\times(-2x)$ in $(x+3)(x^2-2x+5)$, you get $x^3+x^2+5x+15$, but the correct $x$ term is $5x-6x=-x$, giving $x^3+x^2-x+15$. Counting that there are $2\\times3=6$ products will catch this."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expanding by substitution",
+        "fold": null,
+        "paragraphs": [
+          "\"Substitute for a repeated chunk\" from earlier means treating the common part as a single letter $A$ and using a product formula for two terms. For parts whose signs differ, group them in parentheses so the signs match, and the common part becomes visible."
+        ],
+        "formulas": [
+          "(x+y-2)(x-y+2)=\\{x-(y-2)\\}\\{x+(y-2)\\}=x^2-(y-2)^2=x^2-y^2+4y-4"
+        ],
+        "after": [
+          "If you see that $-y+2=-(y-2)$, the two factors become $x-(y-2)$ and $x+(y-2)$: the product of a sum and a difference with $A=y-2$. Be careful: the $-$ in front of the parentheses changes every sign inside.",
+          "For the final $-(y-2)^2$, compute $(y-2)^2=y^2-4y+4$ first, then change the sign of the whole thing. Don't drop the parentheses and write $-y^2-4y+4$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Arranging the result, and checking with numbers",
+        "fold": null,
+        "paragraphs": [
+          "After expanding, combine like terms and then arrange them in a fixed order, such as descending powers of one letter, or squared terms, product terms, first-degree terms, then the constant term; this cuts down on oversights.",
+          "You can check the result by plugging numbers in for the letters. If you put 1 in for every letter, the expanded expression becomes the sum of its coefficients. For $(x-2y+1)^2$, the left side is $(1-2+1)^2=0$ and the right side is $1+4+1-4-4+2=0$, so they agree."
+        ],
+        "after": [
+          "Some mistakes slip past a check with 1 alone, so checking with other numbers such as 2 or $-1$ gives extra confidence. The $123^2$ from the start is also just the formula with $a=100,\\ b=20,\\ c=3$."
+        ]
+      },
+      {
+        "heading": "The square of four terms, and an identity with sums of cubes",
+        "fold": "advanced",
+        "paragraphs": [
+          "With four terms the idea is the same: the result is the sum of each term squared and twice the product of each pair of different terms. There are 6 ways to choose a pair, so the expansion has $4+6=10$ terms.",
+          "Using the expansion of products of three-term expressions, you can also verify the following identities. For each, multiplying out every pair on the right side and combining like terms gives the left side. The formula for the cube of two terms, $(a+b)^3$, is covered in the topic \"Expanding cubes.\""
+        ],
+        "formulas": [
+          "(a+b+c+d)^2=a^2+b^2+c^2+d^2+2(ab+ac+ad+bc+bd+cd)",
+          "(a+b+c)(a^2+b^2+c^2-ab-bc-ca)=a^3+b^3+c^3-3abc"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(2a+b+3c)^2$.",
+        "steps": [
+          "The terms are $2a,\\ b,\\ 3c$. The squared terms are $(2a)^2=4a^2$, $b^2$, and $(3c)^2=9c^2$.",
+          "Twice the products of the pairs are $2\\times2a\\times b=4ab$, $2\\times b\\times3c=6bc$, and $2\\times3c\\times2a=12ca$."
+        ],
+        "answer": "$4a^2+b^2+9c^2+4ab+6bc+12ca$"
+      },
+      {
+        "prompt": "Expand $(x-1)(x^2+4x-2)$.",
+        "steps": [
+          "Multiplying the three terms by $x$ gives $x^3+4x^2-2x$, and multiplying them by $-1$ gives $-x^2-4x+2$.",
+          "Combine like terms: the $x^2$ terms give $4x^2-x^2=3x^2$, and the $x$ terms give $-2x-4x=-6x$."
+        ],
+        "answer": "$x^3+3x^2-6x+2$"
+      },
+      {
+        "prompt": "Expand $(x-y+2)(x+y+2)$.",
+        "steps": [
+          "Let $A$ be $x+2$, which both factors share; then $(A-y)(A+y)=A^2-y^2$.",
+          "Putting $A$ back gives $(x+2)^2-y^2=x^2+4x+4-y^2$."
+        ],
+        "answer": "$x^2-y^2+4x+4$"
+      }
+    ],
+    "summary": [
+      "$(a+b+c)^2=a^2+b^2+c^2+2ab+2bc+2ca$: the sum of \"the three squares\" and \"twice the product of each pair of different terms.\" It can be derived by treating two terms as a chunk, or with a $3\\times3$ table.",
+      "Plug in signs and coefficients as part of the terms, and decide the sign of a product by multiplying the signs of the two terms. The product of two negative terms is positive.",
+      "For products of expressions with many terms, multiply every pair ($m\\times n$ products for $m$ terms and $n$ terms), and if there is a common chunk, substitute for it and use a formula. Check the result by plugging in numbers."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "expansion/cubic": {
+    "hook": {
+      "title": "If you make every edge of a 10 cm cube 1 cm longer, how much does the volume grow?",
+      "lead": [
+        "A cube with 10 cm edges has a volume of 1000 cm³. Make the edges 11 cm and the volume is $11^3=1331$ cm³, so it grew by 331 cm³. That's nothing like \"we added 1 cm, so about 3 times 1 cm³.\"",
+        "The 331 that was added is everything except the 1000 in $11^3=(10+1)^3=10^3+3\\times10^2\\times1+3\\times10\\times1^2+1^3=1000+300+30+1$. On this page, we'll check the formulas for the cube of a sum or difference, $(a\\pm b)^3$, and the product formulas that expand to a sum or difference of cubes, using both a picture of a cube and calculation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A cube is a square multiplied once more",
+        "paragraphs": [
+          "Since $(a+b)^3=(a+b)^2(a+b)$, multiply $(a+b)^2=a^2+2ab+b^2$ by $a+b$. Adding $a^3+2a^2b+ab^2$, from multiplying by $a$, and $a^2b+2ab^2+b^3$, from multiplying by $b$, gives $a^3+3a^2b+3ab^2+b^3$.",
+          "The coefficients are 1, 3, 3, 1; the degree of $a$ goes down 3, 2, 1, 0, and the degree of $b$ goes up 0, 1, 2, 3. The $11^3$ from the start is this with $a=10$ and $b=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(x+1)^3$, what is the coefficient of $x^2$?",
+          "choices": null,
+          "answer": "3",
+          "why": "Putting $a=x$ and $b=1$ into $3a^2b$ gives $3x^2$, so the coefficient is 3. The whole expansion is $x^3+3x^2+3x+1$."
+        }
+      },
+      {
+        "heading": "Cut a cube into 8 pieces and they fall into groups of 1, 3, 3, 1",
+        "paragraphs": [
+          "Take a cube with edge $a+b$, split its length, width, and height each into $a$ and $b$, and cut: you get 8 rectangular boxes. There is 1 cube with edge $a$, $a^3$; 3 boxes measuring $a\\times a\\times b$; 3 boxes measuring $a\\times b\\times b$; and 1 cube with edge $b$, $b^3$.",
+          "Adding the volumes gives $a^3+3a^2b+3ab^2+b^3$, which matches the expansion. The 331 cm³ added to the cube at the start is the total of three $10\\times10\\times1$ slabs, three $10\\times1\\times1$ rods, and one $1\\times1\\times1$ corner cube."
+        ],
+        "demo": {
+          "id": "expansion/cubic:cube"
+        },
+        "quick": {
+          "q": "When $a=2$ and $b=1$, what is the total volume of the 3 boxes measuring $a\\times a\\times b$?",
+          "choices": null,
+          "answer": "12",
+          "why": "Each one is $2\\times2\\times1=4$, and there are 3, so $3a^2b=3\\times4=12$. The whole cube is $3^3=27=8+12+6+1$."
+        }
+      },
+      {
+        "heading": "For the cube of a difference, change b to −b",
+        "paragraphs": [
+          "$(a-b)^3$ is $\\{a+(-b)\\}^3$, so substitute $-b$ for $b$ in the formula for the cube of a sum. Since $(-b)^2=b^2$ and $(-b)^3=-b^3$, it is $a^3-3a^2b+3ab^2-b^3$.",
+          "Only the terms where $b$ is multiplied an odd number of times ($b$ and $b^3$) become negative, so the signs alternate: $+,\\ -,\\ +,\\ -$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you expand $(x-1)^3$?",
+          "choices": [
+            "$x^3-3x^2-3x-1$",
+            "$x^3-3x^2+3x-1$",
+            "$x^3-1$"
+          ],
+          "answer": "$x^3-3x^2+3x-1$",
+          "why": "In the cube of a difference, the signs alternate $+,\\ -,\\ +,\\ -$: $x^3-3x^2\\times1+3x\\times1^2-1^3=x^3-3x^2+3x-1$."
+        }
+      },
+      {
+        "heading": "With coefficients, raise the coefficient to the power too",
+        "paragraphs": [
+          "For $(2a+3b)^3$, plug $A=2a$ and $B=3b$ into the formula. $A^3=(2a)^3=8a^3$, $3A^2B=3\\times4a^2\\times3b=36a^2b$, $3AB^2=3\\times2a\\times9b^2=54ab^2$, and $B^3=27b^3$.",
+          "Altogether, $8a^3+36a^2b+54ab^2+27b^3$. Cube the coefficient along with the rest of the parentheses, so you don't write $(2a)^3$ as $2a^3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When you expand $(5x+1)^3$, what is the coefficient of $x^3$?",
+          "choices": null,
+          "answer": "125",
+          "why": "The $x^3$ term is $(5x)^3=125x^3$, so the coefficient is $5^3=125$."
+        }
+      },
+      {
+        "heading": "Products that expand to just a sum or difference of cubes",
+        "paragraphs": [
+          "Expanding $(a+b)(a^2-ab+b^2)$ gives $a^3-a^2b+ab^2+a^2b-ab^2+b^3$. $-a^2b$ and $a^2b$ cancel, as do $ab^2$ and $-ab^2$, leaving only $a^3+b^3$.",
+          "In the same way, $(a-b)(a^2+ab+b^2)=a^3-b^3$. For example, $(x+5)(x^2-5x+25)=x^3+5^3=x^3+125$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you expand $(x-4)(x^2+4x+16)$?",
+          "choices": [
+            "$x^3-64$",
+            "$x^3+64$",
+            "$x^3-16$"
+          ],
+          "answer": "$x^3-64$",
+          "why": "It has the form $(a-b)(a^2+ab+b^2)=a^3-b^3$ with $a=x$ and $b=4$, so it is $x^3-4^3=x^3-64$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Formulas for the cube of a sum and of a difference",
+        "fold": null,
+        "paragraphs": [
+          "From the expansion and the cube picture earlier, the following two formulas hold. $a,\\ b$ can be any numbers or expressions."
+        ],
+        "formulas": [
+          "(a+b)^3=a^3+3a^2b+3ab^2+b^3",
+          "(a-b)^3=a^3-3a^2b+3ab^2-b^3"
+        ],
+        "after": [
+          "In both, the ends are $a^3$ and $\\pm b^3$, and the two middle terms have coefficient 3. In the cube of a difference, only the terms with odd powers of $b$, $-3a^2b$ and $-b^3$, are negative.",
+          "Common mistake: $(x+6)^3=x^3+216$ is wrong because it drops the middle terms $3a^2b$ and $3ab^2$. Plug in $x=1$: the left side is $7^3=343$ and the right side is 217, which don't match. The correct expansion is $x^3+18x^2+108x+216$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the formulas",
+        "fold": "derivation",
+        "paragraphs": [
+          "Written as equations, \"multiply the square once more\" from earlier looks like this. The cube of a difference is obtained by replacing $b$ with $-b$ in the cube of a sum."
+        ],
+        "formulas": [
+          "(a+b)^3=(a^2+2ab+b^2)(a+b)=a^3+a^2b+2a^2b+2ab^2+ab^2+b^3=a^3+3a^2b+3ab^2+b^3",
+          "(a-b)^3=\\{a+(-b)\\}^3=a^3+3a^2(-b)+3a(-b)^2+(-b)^3=a^3-3a^2b+3ab^2-b^3"
+        ],
+        "after": [
+          "The coefficient 3 corresponds to \"there are 3 boxes of the same shape\" in the cube picture, and to \"there are 3 ways to choose which of the three factors gives $b$\" in the expansion."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there are coefficients or more variables",
+        "fold": null,
+        "paragraphs": [
+          "As with $(2a+3b)^3$ earlier, plug terms that include coefficients directly into $a,\\ b$ in the formula. Square or cube the numbers and letters in each term together."
+        ],
+        "formulas": [
+          "(px+q)^3=p^3x^3+3p^2qx^2+3pq^2x+q^3"
+        ],
+        "after": [
+          "Common mistake: forgetting to cube the coefficient. Writing the first term of $(2a+3b)^3$ as $2a^3$ and the last as $3b^3$ is wrong; they are $(2a)^3=8a^3$ and $(3b)^3=27b^3$.",
+          "Common mistake: the signs in the cube of a difference. Writing $(x-5)^3$ as $x^3-15x^2-75x-125$ is wrong: in the $3ab^2$ term, $b^2=(-5)^2$ is positive, so it is $+75x$. The correct expansion is $x^3-15x^2+75x-125$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Products that give a sum or difference of cubes",
+        "fold": null,
+        "paragraphs": [
+          "The \"products that leave just a sum or difference of cubes\" from earlier are the following two formulas. When you expand, all the middle terms cancel."
+        ],
+        "formulas": [
+          "(a+b)(a^2-ab+b^2)=a^3+b^3",
+          "(a-b)(a^2+ab+b^2)=a^3-b^3"
+        ],
+        "after": [
+          "To recognize them: the middle term $ab$ in the second factor has the opposite sign from the sign in the first factor, and its coefficient is 1, not 2. If it's not in this form, expand as usual.",
+          "Common mistake: writing $(x+5)(x^2+5x+25)$ as $x^3+125$ is wrong. The middle sign is the same as in the first factor, so nothing cancels, and expanding gives $x^3+10x^2+50x+125$.",
+          "Reading these formulas from right to left gives the factoring of a sum or difference of cubes. This is covered in detail in the topic \"Sums and differences of cubes.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Number calculations, and checking with numbers",
+        "fold": null,
+        "paragraphs": [
+          "As with $11^3$ at the start, the cube of a number close to a round number can be computed with the formulas. $101^3=(100+1)^3=1000000+30000+300+1=1030301$, and $99^3=(100-1)^3=1000000-30000+300-1=970299$.",
+          "You can check an expansion by plugging numbers in for the letters. Putting $x=1$ into $(x-5)^3$ gives $(-4)^3=-64$, and the expanded expression gives $1-15+75-125=-64$, so they agree."
+        ],
+        "after": [
+          "After checking with an easy number like $x=1$, checking with one more number such as $x=2$ cuts down on oversights."
+        ]
+      },
+      {
+        "heading": "Finding a³ + b³ from a + b and ab",
+        "fold": null,
+        "paragraphs": [
+          "In the formula for the cube of a sum, combining the two middle terms gives $3a^2b+3ab^2=3ab(a+b)$. Moving terms gives an expression for $a^3+b^3$ in terms of $a+b$ and $ab$ alone.",
+          "For example, if $a+b=3$ and $ab=1$, then $a^3+b^3=3^3-3\\times1\\times3=27-9=18$. You can find the value without finding $a,\\ b$ themselves."
+        ],
+        "formulas": [
+          "a^3+b^3=(a+b)^3-3ab(a+b),\\qquad a^3-b^3=(a-b)^3+3ab(a-b)"
+        ],
+        "after": [
+          "The second expression is derived the same way from the formula for the cube of a difference. Both are often used in calculations with expressions whose value doesn't change when $a,\\ b$ are swapped (symmetric expressions) and expressions close to them."
+        ]
+      },
+      {
+        "heading": "What comes after the coefficients 1, 3, 3, 1",
+        "fold": "advanced",
+        "paragraphs": [
+          "The coefficients of $(a+b)^2$ are 1, 2, 1, and those of $(a+b)^3$ are 1, 3, 3, 1. Computing $(a+b)^4=(a+b)^3(a+b)$ the same way gives the coefficients 1, 4, 6, 4, 1; the sum of two neighboring coefficients gives a coefficient in the next row.",
+          "This arrangement is called Pascal's triangle, and the coefficients of $(a+b)^n$ in general can be written with combinations. This is covered in detail in the topic \"The binomial theorem.\""
+        ],
+        "formulas": [
+          "(a+b)^4=a^4+4a^3b+6a^2b^2+4ab^3+b^4"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Expand $(x+4)^3$.",
+        "steps": [
+          "Plug $a=x$ and $b=4$ into the formula for the cube of a sum.",
+          "Compute $x^3+3\\times x^2\\times4+3\\times x\\times4^2+4^3$."
+        ],
+        "answer": "$x^3+12x^2+48x+64$"
+      },
+      {
+        "prompt": "Expand $(3x-2)^3$.",
+        "steps": [
+          "Plug $a=3x$ and $b=2$ into the formula for the cube of a difference.",
+          "$(3x)^3=27x^3$, $3\\times(3x)^2\\times2=54x^2$, $3\\times3x\\times2^2=36x$, and $2^3=8$.",
+          "Attach the signs in the order $+,\\ -,\\ +,\\ -$."
+        ],
+        "answer": "$27x^3-54x^2+36x-8$"
+      },
+      {
+        "prompt": "Expand $(x-6)(x^2+6x+36)$.",
+        "steps": [
+          "With $a=x$ and $b=6$, the second factor is $a^2+ab+b^2$, and its middle sign is opposite to the first factor's.",
+          "It has the form $(a-b)(a^2+ab+b^2)=a^3-b^3$, so it is $x^3-6^3$."
+        ],
+        "answer": "$x^3-216$"
+      }
+    ],
+    "summary": [
+      "$(a+b)^3=a^3+3a^2b+3ab^2+b^3$ and $(a-b)^3=a^3-3a^2b+3ab^2-b^3$. The coefficients are 1, 3, 3, 1, the same as the counts of pieces when a cube is cut into 8.",
+      "The cube of a difference is the cube of a sum with $b$ changed to $-b$, and its signs alternate. For terms with coefficients, cube the coefficient along with the rest of the parentheses.",
+      "$(a+b)(a^2-ab+b^2)=a^3+b^3$ and $(a-b)(a^2+ab+b^2)=a^3-b^3$ can be used only when the middle sign in the second factor is opposite to the first factor's sign."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

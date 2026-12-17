@@ -1,0 +1,1521 @@
+{
+  "statistics/variance": {
+    "hook": {
+      "title": "Two groups with the same mean score of 60. Did they really do about equally well?",
+      "lead": [
+        "Two groups of 4 students each took a quiz. Group A scored 55, 60, 60, 65 points, and group B scored 40, 50, 70, 80 points; both have a mean of exactly 60 points. But everyone in group A is close to 60, while group B has someone with 40 points and someone with 80.",
+        "The mean alone can't show this difference. Variance and standard deviation describe, with a single number, how spread out the data are around the mean. Here we'll see how they are built, by squaring the deviations and averaging them, and go as far as a formula that makes the calculation easier."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Deviations from the mean add up to 0",
+        "paragraphs": [
+          "The value you get by subtracting the mean from each data value is called its deviation. For group A the deviations are $-5,\\ 0,\\ 0,\\ 5$, and for group B they are $-20,\\ -10,\\ 10,\\ 20$, so the numbers show that group B is farther off.",
+          "But if you add up all the deviations, you get 0 for both groups. The deviations of the values above the mean and those below it cancel each other out exactly. This is no accident: for any data, the sum of the deviations is 0. So simply averaging the deviations can't measure how spread out the data are."
+        ],
+        "figures": [
+          {
+            "caption": "The scores of group A (top row) and group B (bottom row) placed on a number line. The vertical line is the mean, 60 points, and group B's points lie farther from the mean. Two students in group A scored 60.",
+            "graph": {
+              "view": {
+                "x": [
+                  35,
+                  85
+                ],
+                "y": [
+                  0,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "x": "60",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 55,
+                  "y": 2,
+                  "label": "55"
+                },
+                {
+                  "x": 60,
+                  "y": 2,
+                  "label": "60 (2 students)"
+                },
+                {
+                  "x": 65,
+                  "y": 2,
+                  "label": "65"
+                },
+                {
+                  "x": 40,
+                  "y": 1,
+                  "label": "40"
+                },
+                {
+                  "x": 50,
+                  "y": 1,
+                  "label": "50"
+                },
+                {
+                  "x": 70,
+                  "y": 1,
+                  "label": "70"
+                },
+                {
+                  "x": 80,
+                  "y": 1,
+                  "label": "80"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the data $4,\\ 6,\\ 11$, what is the deviation of $11$?",
+          "choices": null,
+          "answer": "4",
+          "why": "The mean is $(4+6+11)\\div3=7$, so the deviation is $11-7=4$. The other deviations are $-3,\\ -1$, and the three add up to 0."
+        }
+      },
+      {
+        "heading": "Square the deviations and average them: that's the variance",
+        "paragraphs": [
+          "To keep them from canceling out, we square the deviations so they all have the same sign. After squaring, both positive and negative deviations become numbers greater than or equal to 0. The mean of those squares is called the variance.",
+          "For group A, the squared deviations are $25,\\ 0,\\ 0,\\ 25$; their sum, 50, divided by the number of data values, 4, gives a variance of 12.5. For group B they are $400,\\ 100,\\ 100,\\ 400$; the sum, 1,000, divided by 4 gives 250. The means are the same, but the variances differ by a factor of 20."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the variance of the data $2,\\ 4,\\ 4,\\ 10$?",
+          "choices": null,
+          "answer": "9",
+          "why": "The mean is $20\\div4=5$, and the deviations are $-3,\\ -1,\\ -1,\\ 5$. The sum of the squares is $9+1+1+25=36$, and $36\\div4=9$."
+        }
+      },
+      {
+        "heading": "Take the square root to get back the original unit: that's the standard deviation",
+        "paragraphs": [
+          "Because the variance squares the deviations, its unit is squared too. For scores, it's \"points²,\" which you can't read side by side with the mean of 60 points. So we take the positive square root of the variance. This is called the standard deviation.",
+          "The standard deviation of group A is $\\sqrt{12.5}\\approx3.54$ points, and that of group B is $\\sqrt{250}\\approx15.8$ points. You can read it in the same unit as the mean, as in \"group A: mean 60 points, standard deviation about 3.5 points.\" In this figure, drag one point farther away and check that the standard deviation below the figure (dividing by $n$) gets larger. The box-shaped figure (box plot) and the red marks are not used in this topic."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/descriptive:box-strip"
+        },
+        "quick": {
+          "q": "If the variance is 18, which is the standard deviation?",
+          "choices": [
+            "$9$",
+            "$3\\sqrt{2}$",
+            "$324$"
+          ],
+          "answer": "$3\\sqrt{2}$",
+          "why": "The standard deviation is the positive square root of the variance, so it is $\\sqrt{18}=\\sqrt{9\\times2}=3\\sqrt{2}$. It is not $18\\div2=9$ or $18^2=324$."
+        }
+      },
+      {
+        "heading": "Shortcut formula: subtract \"the square of the mean\" from \"the mean of the squares\"",
+        "paragraphs": [
+          "When the mean is a decimal, squaring the deviations one by one is a lot of work. Instead, we use a formula: the variance is also the mean of the squared data minus the square of the mean. We'll see why in the precise layer by expanding the squared deviations.",
+          "For the data $1,\\ 2,\\ 3,\\ 6$, the mean is 3 and the mean of the squares is $(1+4+9+36)\\div4=12.5$. The variance is $12.5-3^2=3.5$, which matches $(4+1+0+9)\\div4=3.5$ found from the deviations $-2,\\ -1,\\ 0,\\ 3$.",
+          "When the mean is a whole number like 3, the definition is easy enough, but when the mean is a fraction like $\\frac{13}{4}$, the shortcut formula is much easier. Both ways give the same value, so you can also use one to check your answer from the other."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the mean of the squared data is 30 and the mean is 5, what is the variance?",
+          "choices": null,
+          "answer": "5",
+          "why": "The variance is $30-5^2=30-25=5$. Square the mean first and then subtract; don't subtract the mean 5 itself to get 25."
+        }
+      },
+      {
+        "heading": "Adding the same number to every value doesn't change the variance",
+        "paragraphs": [
+          "If you add the same number to (or subtract it from) every data value, the mean moves by the same amount, so the deviations don't change. That means the variance and the standard deviation don't change either. The variance of $101,\\ 103,\\ 104,\\ 108$ is the same as that of $1,\\ 3,\\ 4,\\ 8$, obtained by subtracting 100 from each, and it is 6.5.",
+          "On the other hand, if you double every data value, the deviations double too, and because they are squared, the variance becomes 4 times as large. The standard deviation doubles. In general, multiplying by $k$ multiplies the variance by $k^2$ and the standard deviation by $|k|$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If every value in the data $2,\\ 4,\\ 4,\\ 10$ is multiplied by 3 to get $6,\\ 12,\\ 12,\\ 30$, what is the variance?",
+          "choices": null,
+          "answer": "81",
+          "why": "The original variance is 9, and multiplying by 3 multiplies the variance by $3^2=9$, so it is $9\\times9=81$. The standard deviation is $3\\times3=9$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of deviation and variance",
+        "fold": null,
+        "paragraphs": [
+          "The \"difference from the mean\" from before is, precisely, the deviation $x_i-\\bar{x}$. If $\\bar{x}$ is the mean of $n$ data values $x_1,\\ x_2,\\ \\dots,\\ x_n$, the sum of the deviations is always 0.",
+          "The mean of the squared deviations is called the variance and is written $s^2$. Note that we divide by the number of data values, $n$."
+        ],
+        "formulas": [
+          "\\bar{x}=\\frac{x_1+x_2+\\cdots+x_n}{n},\\qquad (x_1-\\bar{x})+(x_2-\\bar{x})+\\cdots+(x_n-\\bar{x})=0",
+          "s^2=\\frac{(x_1-\\bar{x})^2+(x_2-\\bar{x})^2+\\cdots+(x_n-\\bar{x})^2}{n}"
+        ],
+        "after": [
+          "The sum of the deviations is 0 because $(x_1+\\cdots+x_n)-n\\bar{x}=n\\bar{x}-n\\bar{x}=0$.",
+          "Since the variance is a mean of squares, $s^2\\ge0$. We get $s^2=0$ only when every deviation is 0, that is, only when all the data values are equal. Its unit is the square of the original unit.",
+          "Common mistake: if you average the deviations without squaring them, you get 0 for any data. For the data $1,\\ 5,\\ 6,\\ 8$ (mean 5), averaging the deviations $-4,\\ 0,\\ 1,\\ 3$ as they are gives $0\\div4=0$, which says nothing about the spread. The variance is 6.5, the mean of the squares $16,\\ 0,\\ 1,\\ 9$.",
+          "In the inference topics (this site's \"Statistical Estimation and Testing\") and in the statistics lessons of \"AI & Data Science,\" the symbol $s^2$ often means the unbiased variance, which divides by $n-1$. In this topic, $s^2$ is the variance divided by $n$. We cover this in more detail in Going further below."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "\"Getting back the original unit\" from before is, precisely, taking the positive square root of the variance; this is called the standard deviation $s$."
+        ],
+        "formulas": [
+          "s=\\sqrt{s^2}=\\sqrt{\\frac{(x_1-\\bar{x})^2+\\cdots+(x_n-\\bar{x})^2}{n}}"
+        ],
+        "after": [
+          "The standard deviation has the same unit as the original data, and $s\\ge0$. If the variance is 0, the standard deviation is also 0, which means all the data values are equal.",
+          "Simplify what's under the radical as much as possible in your answer. As in $\\sqrt{20}=\\sqrt{4\\times5}=2\\sqrt{5}$ and $\\sqrt{50}=5\\sqrt{2}$, move square factors out from under the radical.",
+          "When you answer with a decimal, show that it is an approximation with the symbol $\\approx$, as in $\\sqrt{20}\\approx4.47$. If you find the variance first as a fraction and take the square root at the end, no rounding error creeps in along the way.",
+          "Common mistake: when a problem asks for the standard deviation, don't stop at the variance. If the variance is 20, the standard deviation is $2\\sqrt{5}$, not 20."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Shortcut formula for the variance",
+        "fold": null,
+        "paragraphs": [
+          "\"Subtract the square of the mean from the mean of the squares\" from before is, precisely, the following formula. We write $\\overline{x^2}$ for the mean of the squared data $x_1^2,\\ \\dots,\\ x_n^2$."
+        ],
+        "formulas": [
+          "s^2=\\frac{x_1^2+x_2^2+\\cdots+x_n^2}{n}-(\\bar{x})^2=\\overline{x^2}-(\\bar{x})^2"
+        ],
+        "after": [
+          "Derivation: add $(x_i-\\bar{x})^2=x_i^2-2\\bar{x}x_i+(\\bar{x})^2$ over $i=1,\\ \\dots,\\ n$ and divide by $n$ to get $\\overline{x^2}-2\\bar{x}\\times\\frac{x_1+\\cdots+x_n}{n}+(\\bar{x})^2=\\overline{x^2}-2(\\bar{x})^2+(\\bar{x})^2=\\overline{x^2}-(\\bar{x})^2$.",
+          "Common mistake: what you subtract is the square of the mean, not the mean itself. For the data $1,\\ 2,\\ 3,\\ 6$, writing $12.5-3=9.5$ is wrong; the correct value is $12.5-9=3.5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading variance and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "When comparing two groups, like groups A and B from before, read the mean and the standard deviation together. If the means are the same, the group with the larger standard deviation has more values far from the mean, or has values that are very far from it.",
+          "Because the deviations are squared, values far from the mean have a strong effect. In the data $2,\\ 4,\\ 4,\\ 10$, of the sum of squared deviations, 36, a full 25 comes from the single value 10, which is 5 away from the mean."
+        ],
+        "after": [
+          "The difference between the maximum and the minimum (the range) depends only on the two values at the ends, but the variance and the standard deviation use the deviations of all the data. $1,\\ 5,\\ 5,\\ 5,\\ 9$ and $1,\\ 1,\\ 5,\\ 9,\\ 9$ both have range 8 and mean 5, but their variances are $32\\div5=6.4$ and $64\\div5=12.8$, so the second set is more spread out.",
+          "Common mistake: you can compare standard deviations by size only for data of the same kind in the same unit. Height (cm) and weight (kg) have different units, so you can't directly compare their standard deviations. How to compare spread across different units is covered in the \"T-Scores and Coefficient of Variation\" topic."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean and variance of transformed data",
+        "fold": null,
+        "paragraphs": [
+          "\"Adding the same number or multiplying by some factor\" from before is, precisely, the following. Using constants $a,\\ b$, change each data value to $y_i=ax_i+b$."
+        ],
+        "formulas": [
+          "\\bar{y}=a\\bar{x}+b,\\qquad s_y^2=a^2s_x^2,\\qquad s_y=|a|\\,s_x"
+        ],
+        "after": [
+          "Since $y_i-\\bar{y}=(ax_i+b)-(a\\bar{x}+b)=a(x_i-\\bar{x})$, the deviations are multiplied by $a$ and $b$ disappears. The squared deviations are multiplied by $a^2$, so the variance is multiplied by $a^2$. The standard deviation is the positive square root, so it is multiplied by $\\sqrt{a^2}=|a|$.",
+          "Using this, you can handle data with large numbers by first subtracting a convenient round number (an assumed mean) and then calculating. Even if you multiply by a negative number such as $a=-1$, the standard deviation never becomes negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Divide by n or by n−1?",
+        "fold": "advanced",
+        "paragraphs": [
+          "The variance in this topic describes the spread of the data at hand itself, and we divide by the number of data values, $n$. On the other hand, if you regard the data at hand as a part (a sample) drawn from a larger group (the population) and want to estimate the variance of the population, you use the sum of squared deviations divided by $n-1$. This is called the unbiased variance, and it is given a different name from the variance."
+        ],
+        "formulas": [
+          "\\text{unbiased variance}=\\frac{(x_1-\\bar{x})^2+\\cdots+(x_n-\\bar{x})^2}{n-1}\\qquad(n\\ge2)"
+        ],
+        "after": [
+          "For the data $2,\\ 4,\\ 6$, the sum of squared deviations is 8; the variance (dividing by $n$) is $\\frac{8}{3}\\approx2.67$, and the unbiased variance (dividing by $n-1$) is 4.",
+          "Notation differs from book to book. In this site's statistics lessons in \"AI & Data Science,\" the variance dividing by $n$ is written $\\sigma^2$ and the unbiased variance is written $s^2$. Don't judge by the symbol alone; check which number was used to divide."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The scores on 5 arithmetic quizzes were 4, 7, 7, 9, 13 points. Find the variance of the scores.",
+        "steps": [
+          "The mean is $(4+7+7+9+13)\\div5=40\\div5=8$ points.",
+          "The deviations are $-4,\\ -1,\\ -1,\\ 1,\\ 5$ (their sum is 0, which checks the calculation).",
+          "The squared deviations are $16,\\ 1,\\ 1,\\ 1,\\ 25$, and their sum is 44.",
+          "The variance is $44\\div5=8.8$."
+        ],
+        "answer": "The variance is 8.8 (points²)."
+      },
+      {
+        "prompt": "Comparing a town's daily high temperatures over 5 days with the normal values gave differences of $-6,\\ 0,\\ 1,\\ 2,\\ 8$ °C. Find the standard deviation of these differences.",
+        "steps": [
+          "The mean is $(-6+0+1+2+8)\\div5=5\\div5=1$ °C.",
+          "The deviations are $-7,\\ -1,\\ 0,\\ 1,\\ 7$; their squares are $49,\\ 1,\\ 0,\\ 1,\\ 49$, and the sum is 100.",
+          "The variance is $100\\div5=20$ (°C²).",
+          "The standard deviation is its positive square root: $\\sqrt{20}=2\\sqrt{5}\\approx4.47$ °C."
+        ],
+        "answer": "The standard deviation is $2\\sqrt{5}$ °C (about 4.47 °C)."
+      },
+      {
+        "prompt": "Four apples weighed 247, 249, 252, 256 g. Subtract 250 from each, then use the shortcut formula to find the variance of the weights.",
+        "steps": [
+          "Subtracting 250 gives $-3,\\ -1,\\ 2,\\ 6$. Subtracting the same number doesn't change the variance.",
+          "Their mean is $(-3-1+2+6)\\div4=1$, and the mean of the squares is $(9+1+4+36)\\div4=12.5$.",
+          "The variance is $12.5-1^2=11.5$."
+        ],
+        "answer": "The variance is 11.5 (g²)."
+      }
+    ],
+    "summary": [
+      "The deviations $x_i-\\bar{x}$ always add up to 0, so we square them and take the mean (dividing by $n$) to get the variance $s^2$; its positive square root is the standard deviation $s$.",
+      "The variance can also be found as \"mean of the squares − square of the mean\"; it doesn't change when the same number is added to every value, and multiplying by $a$ multiplies it by $a^2$ (the standard deviation by $|a|$).",
+      "The standard deviation describes spread in the same unit as the data, and it is 0 only when all the data values are equal. Keep it separate from the unbiased variance (dividing by $n-1$), which estimates the variance of a population."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "statistics/correlation": {
+    "hook": {
+      "title": "The longer students study, the higher they score. How can we express the \"strength of that relationship\" with one number?",
+      "lead": [
+        "For 5 students, we recorded weekly study time $x$ (hours) and score $y$ (points) on a 10-point quiz: $(2,\\ 1)$, $(4,\\ 3)$, $(6,\\ 5)$, $(8,\\ 9)$, $(10,\\ 7)$. It looks like the longer the study time, the higher the score tends to be.",
+        "But \"it looks like there's a tendency\" alone can't be compared with other classes or with different data such as height and weight. The correlation coefficient expresses, as a number from $-1$ to $1$, how closely two quantities move together along a straight line. We'll check how to build the correlation coefficient from the covariance and how to read its value, along with a step-by-step calculation using a table."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Split the scatter plot into four parts with crosshairs at the means",
+        "paragraphs": [
+          "A figure that shows pairs of two quantities as points on the coordinate plane is called a scatter plot. For the 5 students above, the means are $\\bar{x}=6$ hours and $\\bar{y}=5$ points; drawing a vertical and a horizontal line at these positions divides the plane into four regions.",
+          "A point in the upper right has both $x$ and $y$ above their means, so the deviations $x-\\bar{x}$ and $y-\\bar{y}$ are both positive. In the lower left both are negative, so the product of the deviations is positive. In the upper left and lower right the deviations have opposite signs, so the product is negative. In the interactive figure that follows (with a different set of 8 points), move the points and check in which regions the product is positive or negative."
+        ],
+        "figures": [
+          {
+            "caption": "Scatter plot of the 5 students above. The dotted lines are at the means $\\bar{x}=6$ and $\\bar{y}=5$. Most points are in the upper-right and lower-left regions, and $(6,\\ 5)$ is at the intersection of the crosshairs.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  12
+                ],
+                "y": [
+                  0,
+                  10
+                ]
+              },
+              "curves": [
+                {
+                  "x": "6",
+                  "dashed": true
+                },
+                {
+                  "y": "5",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "(2, 1)"
+                },
+                {
+                  "x": 4,
+                  "y": 3,
+                  "label": "(4, 3)"
+                },
+                {
+                  "x": 6,
+                  "y": 5,
+                  "label": "(6, 5)"
+                },
+                {
+                  "x": 8,
+                  "y": 9,
+                  "label": "(8, 9)"
+                },
+                {
+                  "x": 10,
+                  "y": 7,
+                  "label": "(10, 7)"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": {
+          "id": "ai-ds:stats/correlation:scatter-drag"
+        },
+        "quick": {
+          "q": "If the means are $\\bar{x}=6$ and $\\bar{y}=5$, what is the sign of the product of the deviations for the point $(2,\\ 9)$?",
+          "choices": [
+            "Positive",
+            "Negative",
+            "0"
+          ],
+          "answer": "Negative",
+          "why": "The deviation in $x$ is $2-6=-4$ and the deviation in $y$ is $9-5=4$, so the product is $-16$. The point is in the upper-left region, so the product is negative."
+        }
+      },
+      {
+        "heading": "The mean of the products of deviations is the \"covariance\"",
+        "paragraphs": [
+          "The mean of the products of deviations over all the points is called the covariance. If the total of the positive products is larger than the total of the negative products, the covariance is positive, showing an upward trend from left to right. If it is negative, the trend goes downward.",
+          "In the data above, the deviations in $x$ are $-4,\\ -2,\\ 0,\\ 2,\\ 4$ and those in $y$ are $-4,\\ -2,\\ 0,\\ 4,\\ 2$. The products are $16,\\ 4,\\ 0,\\ 8,\\ 8$; their sum, 36, divided by the number of data values, 5, gives a covariance of 7.2.",
+          "The unit of the covariance is the product of the two units, such as \"hours × points\" in this example. Even when you get 7.2, you can't tell from this number alone whether it is large or small."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the covariance of the 4 points $(0,\\ 1)$, $(2,\\ 3)$, $(4,\\ 2)$, $(6,\\ 6)$?",
+          "choices": null,
+          "answer": "3.5",
+          "why": "The means are $\\bar{x}=3$ and $\\bar{y}=3$. The products of deviations are $(-3)(-2)=6$, $(-1)\\times0=0$, $1\\times(-1)=-1$, $3\\times3=9$; their sum, 14, divided by 4 is 3.5."
+        }
+      },
+      {
+        "heading": "Divide by the standard deviations to remove the units: the \"correlation coefficient\"",
+        "paragraphs": [
+          "The covariance has a weakness. If you convert the scores from a 10-point scale to a 100-point scale, every deviation in $y$ becomes 10 times as large, and the covariance also becomes 10 times as large: 72. The strength of the relationship is the same, yet the value changes with the choice of units.",
+          "So we divide the covariance by the product of the standard deviation $s_x$ of $x$ and the standard deviation $s_y$ of $y$. This is the correlation coefficient $r$. For the data above, $s_x=s_y=\\sqrt{8}$, so $r=\\frac{7.2}{\\sqrt{8}\\times\\sqrt{8}}=\\frac{7.2}{8}=0.9$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the covariance is 6, the standard deviation of $x$ is 2, and the standard deviation of $y$ is 4, what is the correlation coefficient?",
+          "choices": null,
+          "answer": "0.75",
+          "why": "$r=\\frac{6}{2\\times4}=\\frac{6}{8}=0.75$. Don't answer with the covariance alone (6); divide by the product of the standard deviations."
+        }
+      },
+      {
+        "heading": "The correlation coefficient is between −1 and 1; ±1 means a straight line",
+        "paragraphs": [
+          "As long as neither standard deviation is 0, the correlation coefficient always satisfies $-1\\le r\\le1$. The closer it is to 1, the more closely the points cluster near a line that slopes up to the right; the closer it is to $-1$, the more closely they cluster near a line that slopes down to the right. We call these a strong positive correlation and a strong negative correlation.",
+          "If all the points lie on a single line that slopes up to the right, $r=1$; if they lie on a line that slopes down to the right, $r=-1$. When $r$ is close to 0, we say there is almost no linear correlation.",
+          "The value $r=0.9$ for the data above is quite close to 1, so we can say there is a strong positive correlation between study time and score. However, the data come from only 5 students, so the same may not hold for other groups."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If 4 points, all with different $x$-values, all lie on the line $y=-0.5x+3$, what is the correlation coefficient?",
+          "choices": [
+            "$-0.5$",
+            "$0$",
+            "$-1$",
+            "$1$"
+          ],
+          "answer": "$-1$",
+          "why": "The points lie on a single line that slopes down to the right, so $r=-1$ no matter how steep the slope is. The slope $-0.5$ does not become the correlation coefficient."
+        }
+      },
+      {
+        "heading": "Changing units doesn't change the correlation coefficient",
+        "paragraphs": [
+          "If you convert the scores to a 100-point scale, the covariance becomes 10 times as large, and so does the standard deviation of $y$. In the division the two factors of 10 cancel, so the correlation coefficient stays 0.9.",
+          "For the same reason, in the formula for the correlation coefficient the $n$ in the denominators of the covariance and the standard deviations also cancels out. So dividing \"the sum of the products of deviations\" by \"the product of the square roots of the sums of squared deviations\" gives the same value. This form is easier when you calculate by hand."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "After finding the correlation coefficient between height and weight, you change the unit of height from cm to m. What happens to the correlation coefficient?",
+          "choices": [
+            "It doesn't change",
+            "It becomes 1/100 as large",
+            "It becomes 100 times as large"
+          ],
+          "answer": "It doesn't change",
+          "why": "Both the covariance and the standard deviation of height become 1/100 as large, and they cancel in the division, so the correlation coefficient doesn't change."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Covariance",
+        "fold": null,
+        "paragraphs": [
+          "\"The mean of the products of deviations\" from before is, precisely, the covariance $s_{xy}$ below. Let $\\bar{x}$ be the mean of $x$ and $\\bar{y}$ the mean of $y$ for $n$ pairs of data $(x_1,\\ y_1),\\ \\dots,\\ (x_n,\\ y_n)$."
+        ],
+        "formulas": [
+          "s_{xy}=\\frac{(x_1-\\bar{x})(y_1-\\bar{y})+(x_2-\\bar{x})(y_2-\\bar{y})+\\cdots+(x_n-\\bar{x})(y_n-\\bar{y})}{n}"
+        ],
+        "after": [
+          "As with the variance, we divide by the number of data values, $n$. If $s_{xy}>0$ there is a tendency toward positive correlation, and if $s_{xy}<0$, toward negative correlation. What decides the sign is not the number of points but the total size of the products.",
+          "If you replace $y$ with $x$, you get $s_{xx}=s_x^2$, so the covariance can be seen as the variance extended to two variables.",
+          "Some conventions divide the covariance by $n-1$. In that case the standard deviations are also computed dividing by $n-1$, so the factors cancel and the correlation coefficient has the same value. The value of the covariance itself depends on the denominator, so follow what the problem specifies."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "\"Dividing by the standard deviations\" from before is, precisely, the correlation coefficient $r$ below, defined when the standard deviation $s_x$ of $x$ and the standard deviation $s_y$ of $y$ are both positive ($s_x>0$ and $s_y>0$). Canceling the $\\frac{1}{n}$ in the numerator and the denominator gives the second form. $\\sum_{i=1}^{n}$ is a symbol meaning \"add up over all the data, from $i=1$ to $n$.\""
+        ],
+        "formulas": [
+          "r=\\frac{s_{xy}}{s_x\\,s_y}=\\frac{\\sum_{i=1}^{n}(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum_{i=1}^{n}(x_i-\\bar{x})^2}\\ \\sqrt{\\sum_{i=1}^{n}(y_i-\\bar{y})^2}}"
+        ],
+        "after": [
+          "If all the $x$-values are the same, then $s_x=0$ and the denominator is 0, so the correlation coefficient can't be defined. The same goes for $y$.",
+          "The sign of $r$ is the same as the sign of the covariance. If a radical remains in the answer, rationalize the denominator. For example, $\\frac{1}{\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$.",
+          "Common mistake: $\\sqrt{2}\\times\\sqrt{8}$ is $\\sqrt{16}=4$, not 16. If the covariance is 2, then $r=\\frac{2}{4}=0.5$; to avoid writing $\\frac{2}{16}$, multiply what's under the radicals first and then take the square root.",
+          "Common mistake: if you stop after finding the covariance, that is not the correlation coefficient. For the data above, answering 7.2 falls outside the range $-1\\le r\\le1$, which tells you that you forgot to divide."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Step-by-step calculation with a table",
+        "fold": null,
+        "paragraphs": [
+          "The calculation from before is less error-prone if you organize it in a table like the one below. For the data above, list the deviations $x-\\bar{x}$, $y-\\bar{y}$, their squares, and their products."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccc|c} & & & & & & \\text{Sum}\\\\ \\hline x-\\bar{x} & -4 & -2 & 0 & 2 & 4 & 0\\\\ y-\\bar{y} & -4 & -2 & 0 & 4 & 2 & 0\\\\ (x-\\bar{x})^2 & 16 & 4 & 0 & 4 & 16 & 40\\\\ (y-\\bar{y})^2 & 16 & 4 & 0 & 16 & 4 & 40\\\\ (x-\\bar{x})(y-\\bar{y}) & 16 & 4 & 0 & 8 & 8 & 36\\end{array}"
+        ],
+        "after": [
+          "From the sum column, $r=\\frac{36}{\\sqrt{40}\\times\\sqrt{40}}=\\frac{36}{40}=0.9$. If the sums of the deviations come out to 0, that confirms the means and deviations were calculated correctly.",
+          "The steps are: (1) find $\\bar{x}$ and $\\bar{y}$, (2) write the deviations, (3) write the squared deviations and the products and add them up, (4) divide the sum of the products by the product of the square roots of the sums of squares.",
+          "When the data are decimals or large numbers, you may, as in the variance topic, subtract a convenient round number from each variable before calculating. Subtracting the same number doesn't change the deviations, so it doesn't change the correlation coefficient either."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The range of the correlation coefficient and when it equals ±1",
+        "fold": null,
+        "paragraphs": [
+          "\"From −1 to 1\" from before means, precisely, that when $s_x>0$ and $s_y>0$, $-1\\le r\\le1$ always holds. $r=1$ only when all the points lie on a line with positive slope, and $r=-1$ only when they lie on a line with negative slope."
+        ],
+        "formulas": [
+          "s_x>0,\\ s_y>0\\ \\Longrightarrow\\ -1\\le r\\le1"
+        ],
+        "after": [
+          "Derivation: let $u_i=\\frac{x_i-\\bar{x}}{s_x}$ and $v_i=\\frac{y_i-\\bar{y}}{s_y}$. Then the mean of $u_i^2$ and the mean of $v_i^2$ are both 1, and the mean of $u_iv_i$ is $r$. Taking the mean of $(u_i-v_i)^2\\ge0$ gives $1-2r+1=2-2r\\ge0$, and $(u_i+v_i)^2\\ge0$ gives $2+2r\\ge0$, so $-1\\le r\\le1$. $r=1$ when $u_i=v_i$ for every $i$, that is, when the points lie on a line with positive slope.",
+          "The larger $|r|$ is, the stronger the linear relationship; the sign shows the direction. Cases where the scatter plot shows a curved relationship, and how correlation differs from causation, are covered in the \"Scatter Plots, Correlation, and Causation\" topic."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Values of the correlation coefficient and how scatter plots look",
+        "fold": null,
+        "paragraphs": [
+          "Let's restate \"the closer to 1, the more closely the points cluster near a line\" from before in terms of how a scatter plot looks. If $r$ is about 0.9, the points line up in a narrow band rising to the right, and they look clearly linear. At about 0.5, you can still see an upward trend, but the points are scattered in a wide band.",
+          "When $r$ is close to 0, the points are scattered in a way that is neither rising nor falling to the right. $-0.5$ and $-0.9$ are the same pictures turned so that they fall to the right."
+        ],
+        "after": [
+          "There is no fixed cutoff above which a correlation is called \"strong.\" The rule of thumb differs by field and by the number of data values, so judge by looking at the scatter plot as well as the value.",
+          "Common mistake: compare strength using the absolute value $|r|$; the sign only tells you whether the trend rises or falls to the right (examples are in the \"Scatter Plots, Correlation, and Causation\" topic)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Transforming variables with linear expressions",
+        "fold": "derivation",
+        "paragraphs": [
+          "\"Changing units doesn't change it\" from before is, precisely, the following. Using constants $a,\\ c$ (not 0) and $b,\\ d$, transform $x'=ax+b$ and $y'=cy+d$."
+        ],
+        "formulas": [
+          "s_{x'y'}=ac\\,s_{xy},\\qquad s_{x'}=|a|\\,s_x,\\qquad s_{y'}=|c|\\,s_y,\\qquad r'=\\frac{ac}{|a|\\,|c|}\\,r"
+        ],
+        "after": [
+          "The deviations are multiplied by $a$ and $c$ respectively, so the covariance is multiplied by $ac$. If $ac>0$ then $r'=r$, and if $ac<0$ then $r'=-r$. For a change of units such as converting cm to m ($a=0.01$), the correlation coefficient doesn't change."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the correlation coefficient of the 4 pairs of data $(1,\\ 1)$, $(3,\\ 1)$, $(5,\\ 5)$, $(7,\\ 5)$.",
+        "steps": [
+          "The means are $\\bar{x}=16\\div4=4$ and $\\bar{y}=12\\div4=3$.",
+          "The deviations are $-3,\\ -1,\\ 1,\\ 3$ for $x$ and $-2,\\ -2,\\ 2,\\ 2$ for $y$.",
+          "The sum of the products is $6+2+2+6=16$; the sums of squares are $9+1+1+9=20$ for $x$ and $4\\times4=16$ for $y$.",
+          "$r=\\frac{16}{\\sqrt{20}\\times\\sqrt{16}}=\\frac{16}{4\\times2\\sqrt{5}}=\\frac{2}{\\sqrt{5}}=\\frac{2\\sqrt{5}}{5}$."
+        ],
+        "answer": "$r=\\frac{2\\sqrt{5}}{5}\\approx0.894$"
+      },
+      {
+        "prompt": "Find the correlation coefficient of the 4 pairs of data $(1,\\ 5)$, $(3,\\ 3)$, $(5,\\ 3)$, $(7,\\ 1)$.",
+        "steps": [
+          "The means are $\\bar{x}=4$ and $\\bar{y}=12\\div4=3$.",
+          "The deviations are $-3,\\ -1,\\ 1,\\ 3$ for $x$ and $2,\\ 0,\\ 0,\\ -2$ for $y$.",
+          "The sum of the products is $-6+0+0-6=-12$; the sums of squares are 20 for $x$ and $4+0+0+4=8$ for $y$.",
+          "$r=\\frac{-12}{\\sqrt{20}\\times\\sqrt{8}}=\\frac{-12}{\\sqrt{160}}=\\frac{-12}{4\\sqrt{10}}=-\\frac{3}{\\sqrt{10}}=-\\frac{3\\sqrt{10}}{10}$."
+        ],
+        "answer": "$r=-\\frac{3\\sqrt{10}}{10}\\approx-0.949$"
+      },
+      {
+        "prompt": "In a class, height $x$ (cm) and weight $y$ (kg) had $s_x=6$ cm, $s_y=4$ kg, and covariance $s_{xy}=12$. Find the covariance and the correlation coefficient when height is expressed in m.",
+        "steps": [
+          "In m, every deviation in height is multiplied by 0.01, so the covariance is $12\\times0.01=0.12$ and $s_x$ is $6\\times0.01=0.06$ m.",
+          "The correlation coefficient is $r=\\frac{0.12}{0.06\\times4}=\\frac{0.12}{0.24}=0.5$.",
+          "In cm it is also $r=\\frac{12}{6\\times4}=0.5$, the same value.",
+          "Whatever unit you measure height in, the relationship between height and weight itself is the same. That is why the correlation coefficient doesn't change; only the value of the covariance changes along with the unit."
+        ],
+        "answer": "The covariance is 0.12, and the correlation coefficient is 0.5 (the same as in cm)."
+      }
+    ],
+    "summary": [
+      "The covariance $s_{xy}$ is the mean of the products of deviations (dividing by $n$); positive means an upward trend to the right, negative a downward trend.",
+      "The correlation coefficient is defined as $r=\\frac{s_{xy}}{s_x s_y}$ when $s_x>0$ and $s_y>0$; dividing the sum of the products of deviations by the product of the square roots of the sums of squares gives the same value. It doesn't change when units are converted.",
+      "Always $-1\\le r\\le1$; the closer $|r|$ is to 1, the stronger the linear relationship, and $r=\\pm1$ when all the points lie on a single line."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "statistics/hypothesis": {
+    "hook": {
+      "title": "8 out of 9 people chose the new flavor. Can we say \"the new flavor is preferred\"?",
+      "lead": [
+        "We had 9 people taste a snack's new flavor and its original flavor without telling them which was which, and asked each to pick the one they liked better. 8 of the 9 chose the new flavor. Can we say the new flavor is preferred?",
+        "Even if there were no difference in how much people like the two flavors and each person chose with a 50-50 chance, it is still possible for 8 or more to agree just by chance. So we assume \"there is no difference,\" calculate how likely a result at least this lopsided would be, and decide based on whether that probability is small enough. This is the idea behind hypothesis testing."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "First, assume \"there is no difference\"",
+        "paragraphs": [
+          "In hypothesis testing, we first assume that the hypothesis \"there is no difference,\" which is the opposite of what we really want to show (the new flavor is preferred), is true. This is called the null hypothesis, and the one we really want to show is called the alternative hypothesis.",
+          "Under the null hypothesis, each of the 9 people chooses the new flavor with probability $\\frac{1}{2}$. This works the same way as tossing a coin 9 times and counting the heads. If the result we got is unlikely under this assumption, we doubt the assumption. It resembles proof by contradiction, but differs in that we decide based on probability."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the flavor comparison above, which is the null hypothesis?",
+          "choices": [
+            "The new flavor is preferred over the original flavor",
+            "There is no difference in how much people like the two flavors",
+            "The original flavor is preferred"
+          ],
+          "answer": "There is no difference in how much people like the two flavors",
+          "why": "The null hypothesis is the \"no difference\" one, which we check to see whether it can be rejected. \"The new flavor is preferred\" is the alternative hypothesis, the one we really want to show."
+        }
+      },
+      {
+        "heading": "Every possible sequence is equally likely",
+        "paragraphs": [
+          "When you toss a coin $n$ times, each toss has 2 outcomes, heads or tails, so there are $2^n$ possible sequences in all. If the coin is fair, every sequence is equally likely.",
+          "For example, with 4 tosses there are $2^4=16$ sequences, and only one of them, \"HHHH,\" is heads all 4 times. So the probability of 4 heads in a row is $\\frac{1}{16}=0.0625$. Be careful not to confuse 16, which is 2 multiplied by itself 4 times, with $2\\times4=8$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you toss a fair coin 3 times, what is the probability of getting heads all 3 times?",
+          "choices": null,
+          "answer": "1/8",
+          "why": "There are $2^3=8$ sequences, and only 1 of them is all heads, so the probability is $\\frac{1}{8}$."
+        }
+      },
+      {
+        "heading": "Count results \"at least as lopsided as this one\"",
+        "paragraphs": [
+          "What we use to decide is not the probability of getting exactly this result, but the probability of a result as lopsided as this one or more so. This is called the $p$-value. In the example above, we include not just \"8 people\" but also \"9 people,\" as an even more lopsided result.",
+          "The number of sequences with exactly 8 heads in 9 tosses is 9, since we choose which toss is the single tail. There is 1 sequence with all 9 heads, so 8 or more heads gives $9+1=10$ sequences, and the $p$-value is $\\frac{10}{2^9}=\\frac{10}{512}\\approx0.0195$. In this figure, change the number of tosses and the result, and look at the total probability of the shaded bars (results at least as lopsided as this one)."
+        ],
+        "demo": {
+          "id": "statistics/hypothesis:coin-tail"
+        },
+        "quick": {
+          "q": "When you toss a coin 12 times, how many sequences have exactly 11 heads (and 1 tail)?",
+          "choices": null,
+          "answer": "12",
+          "why": "Choosing which of the 12 tosses is the single tail determines the sequence, so there are 12."
+        }
+      },
+      {
+        "heading": "Decide by comparing with the significance level",
+        "paragraphs": [
+          "The threshold for how small the $p$-value must be before we doubt the hypothesis is called the significance level. 5% (0.05) and 1% (0.01) are commonly used, and it is set before the data are collected.",
+          "If the $p$-value is smaller than the significance level, we conclude that a result that rarely happens under the null hypothesis has occurred, and we reject the null hypothesis. The $p\\approx0.0195$ above is smaller than 0.05, so at the 5% significance level we reject \"there is no difference\" and conclude that the new flavor is preferred. At the 1% level, 0.0195 is larger than 0.01, so we cannot reject it. If you open \"Compare with the significance level\" in the figure in the previous step, you can see how the decision changes between 5% and 1%."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the $p$-value is 0.08, what is the decision at the 5% significance level?",
+          "choices": [
+            "We cannot reject the null hypothesis",
+            "We reject the null hypothesis and conclude there is a difference"
+          ],
+          "answer": "We cannot reject the null hypothesis",
+          "why": "0.08 is larger than 0.05, so we regard the result as within what could happen by chance, and we cannot reject the null hypothesis."
+        }
+      },
+      {
+        "heading": "\"Cannot reject\" does not prove \"no difference\"",
+        "paragraphs": [
+          "When we cannot reject the null hypothesis, all we can say is that \"we cannot conclude there is a difference.\" We cannot say that \"we have shown there is no difference.\" With few people, the $p$-value is unlikely to become small even if there really is a difference.",
+          "Even when we reject, there is still a chance that the decision is wrong. Even if the null hypothesis is true, chance events as unlikely as the $p$-value do happen. Also, the $p$-value is not \"the probability that the null hypothesis is true\"; it is the probability of a result at least as lopsided as this one, assuming the null hypothesis is true."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You tested whether a coin is biased and could not reject the null hypothesis at the 5% significance level. Which is the correct way to say it?",
+          "choices": [
+            "It has been proved that the coin is not biased",
+            "We cannot conclude that the coin is biased",
+            "We can conclude that the coin is biased"
+          ],
+          "answer": "We cannot conclude that the coin is biased",
+          "why": "Not being able to reject is not proof that the null hypothesis is true. It means that this data does not let us say the coin is biased."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Null hypothesis and alternative hypothesis",
+        "fold": null,
+        "paragraphs": [
+          "The assumption \"there is no difference\" from before is, precisely, the null hypothesis $H_0$. If $q$ is the probability of choosing the new flavor on each trial (for a coin, of getting heads), the null hypothesis and the alternative hypothesis $H_1$, which we really want to show, can be written as follows."
+        ],
+        "formulas": [
+          "H_0:\\ q=\\frac{1}{2},\\qquad H_1:\\ q>\\frac{1}{2}"
+        ],
+        "after": [
+          "$H_0$ and $H_1$ cannot both be true. The decision is always made with $H_0$ as the reference, and when we reject $H_0$ we say \"we obtained a result that supports $H_1$.\" Even so, $H_1$ has not been proved.",
+          "In this topic we deal with trials in which each result is not affected by the previous ones (independent trials). When people are choosing, we need to make sure they don't see each other's answers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the p-value",
+        "fold": null,
+        "paragraphs": [
+          "\"The probability of a result at least as lopsided as this one\" from before is, precisely, the $p$-value. It is the probability, assuming $H_0$ is true, of a result the same as the observed one or more lopsided in the direction of $H_1$.",
+          "When you toss a fair coin $n$ times, the $2^n$ sequences of heads and tails are equally likely. If $N$ is the number of sequences with $k$ or more heads, the $p$-value is given by the formula below."
+        ],
+        "formulas": [
+          "p=\\frac{N}{2^n},\\qquad N=(\\text{number of sequences with } k \\text{ heads})+(\\text{number of sequences with } k+1 \\text{ heads})+\\cdots+1"
+        ],
+        "after": [
+          "There are $n$ sequences with exactly $n-1$ heads, since we choose the single tail, and 1 sequence with all $n$ heads. So the $p$-value for \"$n-1$ or more out of $n$\" is $\\frac{n+1}{2^n}$.",
+          "In general, the number of sequences with exactly $k$ heads is the number of combinations ${}_n\\mathrm{C}_k$ for choosing the $k$ heads out of $n$ tosses (Math A). For example, exactly 9 out of 11 gives ${}_{11}\\mathrm{C}_9=55$ sequences.",
+          "Common mistake: in an \"or more\" $p$-value, don't forget to include the most lopsided case (all heads). For 8 or more out of 9, don't stop at the 9 sequences and write $\\frac{9}{512}$; add the 1 sequence with all 9 heads to get $\\frac{10}{512}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Significance level and the decision rule",
+        "fold": null,
+        "paragraphs": [
+          "\"The threshold for deciding\" from before is, precisely, the significance level $\\alpha$, which is set before the data are collected. Compare it with the $p$-value and decide as follows."
+        ],
+        "formulas": [
+          "p<\\alpha\\ \\Longrightarrow\\ H_0\\ \\text{is rejected},\\qquad p\\ge\\alpha\\ \\Longrightarrow\\ H_0\\ \\text{cannot be rejected}"
+        ],
+        "after": [
+          "Some books also reject when the $p$-value is exactly equal to $\\alpha$ (\"reject if at most $\\alpha$\"). A $p$-value determined by a number of coin tosses has a power of 2 as its denominator, so it is never exactly 0.05 or 0.01, and this difference never changes the decision.",
+          "If you set $\\alpha$ to 1%, a stronger bias is needed to reject. The same $p\\approx0.0195$ is rejected at 5% but not at 1%. Which one to use is decided in advance, not chosen after seeing the result.",
+          "When $H_0$ is rejected using the significance level as the threshold, we also say the result is \"significant at the 5% significance level.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps of a hypothesis test",
+        "fold": null,
+        "paragraphs": [
+          "Here is the process from before, summed up as steps. (1) State the null hypothesis $H_0$ and the alternative hypothesis $H_1$. (2) Choose the significance level $\\alpha$. (3) Assuming $H_0$ is true, find the $p$-value. (4) Compare the $p$-value with $\\alpha$. (5) State the conclusion in the words of the original problem.",
+          "In (5), don't stop at \"reject the null hypothesis\"; write what can be said, as in \"at the 5% significance level, we can conclude that the new flavor is preferred.\" When you cannot reject, write \"we cannot conclude that the new flavor is preferred.\""
+        ],
+        "after": [
+          "With few trials, the $p$-value can't get small enough no matter how lopsided the result is, so it is important to decide on a large enough number of trials before collecting the data.",
+          "Common mistake: if you look at the result and then re-choose the significance level, as in \"let's use 10% this time,\" you can reject conveniently whatever the result."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Errors in decisions, and what can and cannot be said",
+        "fold": null,
+        "paragraphs": [
+          "\"The chance that the decision is wrong\" from before is, precisely, the error of rejecting $H_0$ even though it is true. If you use the rule of rejecting when $p<\\alpha$, the probability of this error when $H_0$ is true is kept at or below $\\alpha$.",
+          "Conversely, there is also the error of failing to reject even though $H_1$ is true. With few people or few trials, this error is more likely."
+        ],
+        "after": [
+          "Common mistake: $p\\approx0.0195$ does not mean \"the probability that the new flavor is not preferred is 1.95%.\" It means that, if $H_0$ is true, the probability that 8 or more people choose the new flavor is about 1.95%.",
+          "Common mistake: in proof by contradiction, if the assumption leads to a contradiction, the assumption is certainly false; but in hypothesis testing, we only got an unlikely result, so there remains a chance that the decision is wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing for bias in both directions",
+        "fold": "advanced",
+        "paragraphs": [
+          "So far we have tested only for bias in one direction, \"heads comes up more easily\" (a one-sided test). If you want to test whether the coin \"is biased toward either heads or tails,\" you take the alternative hypothesis to be $q\\neq\\frac{1}{2}$ and count the $p$-value including results that are equally lopsided in the opposite direction (a two-sided test)."
+        ],
+        "formulas": [
+          "H_0:\\ q=\\frac{1}{2},\\qquad H_1:\\ q\\neq\\frac{1}{2}"
+        ],
+        "after": [
+          "If we use a two-sided test for the 9-person example above, we add the 10 sequences in which 8 or more choose the original flavor (1 or fewer choose the new flavor) to the 10 sequences in which 8 or more choose the new flavor, giving $p=\\frac{20}{512}\\approx0.039$. This is twice the one-sided value, but it is still smaller than 0.05, so it is rejected at the 5% significance level."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "We want to check whether a coin used for a prize drawing is biased toward heads. Tossed 6 times, it came up heads all 6 times. Decide at the 5% significance level.",
+        "steps": [
+          "Let $H_0$: the probability of heads is $\\frac{1}{2}$, and $H_1$: the probability of heads is greater than $\\frac{1}{2}$.",
+          "There are $2^6=64$ sequences of 6 tosses, and 1 of them is all 6 heads (no result is more lopsided than this).",
+          "The $p$-value is $\\frac{1}{64}\\approx0.0156$.",
+          "0.0156 is smaller than 0.05, so we reject $H_0$. It is larger than 0.01, so at the 1% significance level we could not reject it."
+        ],
+        "answer": "$p=\\frac{1}{64}\\approx0.0156$; at the 5% significance level we reject the null hypothesis (we conclude that heads comes up more easily)."
+      },
+      {
+        "prompt": "A coin was tossed 11 times and came up heads 10 times. Find the probability of getting 10 or more heads (the $p$-value), and decide at the 1% significance level.",
+        "steps": [
+          "There are 11 sequences with exactly 10 heads, since we choose the single tail, and 1 sequence with all 11 heads.",
+          "There are $11+1=12$ sequences with 10 or more heads, out of $2^{11}=2048$ sequences in all.",
+          "$p=\\frac{12}{2048}=\\frac{3}{512}\\approx0.0059$.",
+          "0.0059 is smaller than 0.01, so we reject $H_0$ even at the 1% significance level."
+        ],
+        "answer": "$p=\\frac{3}{512}\\approx0.0059$; we reject the null hypothesis even at the 1% significance level (we conclude that heads comes up more easily)."
+      },
+      {
+        "prompt": "A coin was tossed 12 times and came up heads 9 times. Find the probability of getting 9 or more heads (the $p$-value), and decide at the 5% significance level.",
+        "steps": [
+          "There are ${}_{12}\\mathrm{C}_9=220$ sequences with exactly 9 heads, ${}_{12}\\mathrm{C}_{10}=66$ with 10, 12 with 11, and 1 with 12.",
+          "There are $220+66+12+1=299$ sequences with 9 or more heads, out of $2^{12}=4096$ sequences in all.",
+          "$p=\\frac{299}{4096}\\approx0.0730$.",
+          "0.0730 is larger than 0.05, so at the 5% significance level we cannot reject $H_0$. 9 heads out of 12 looks like a lot, but we cannot conclude that the coin is biased."
+        ],
+        "answer": "$p=\\frac{299}{4096}\\approx0.0730$; at the 5% significance level we cannot reject the null hypothesis."
+      }
+    ],
+    "summary": [
+      "In a hypothesis test, we first assume the null hypothesis $H_0$, \"there is no difference,\" is true, and under it find the probability of a result as lopsided as this one or more so (the $p$-value).",
+      "When a fair coin is tossed $n$ times, the $2^n$ sequences are equally likely, and the $p$-value is \"the number of sequences at least as lopsided as this one $\\div2^n$.\" \"At least\" includes the most lopsided case.",
+      "If the $p$-value is smaller than the significance level (5% or 1%), we reject $H_0$. Failing to reject does not prove there is no difference, and even when we reject, a chance of error remains."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "statistics/standard-score": {
+    "hook": {
+      "title": "78 points in Japanese and 70 points in math. Which did you do better on?",
+      "lead": [
+        "You scored 78 points on a Japanese test and 70 points on a math test. By points alone Japanese is higher, but the Japanese test had a mean of 70 points and the math test a mean of 55 points. Measured from the mean, Japanese is 8 points above and math is 15 points above.",
+        "So did you do \"better\" on math, where the difference is larger? Actually, that too depends on how spread out the scores are. Using the size of the spread (the standard deviation) as a ruler and comparing how many of them a score is away from the mean is what the T-score (hensachi, the score widely used in Japan) does. We'll also cover the coefficient of variation, which compares the spread of groups that differ in units or size."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The difference from the mean alone doesn't fix the position",
+        "paragraphs": [
+          "Even the same \"15 points above the mean\" puts you near the top on a test where most people cluster near the mean, but is nothing unusual on a test where scores are widely spread. Your position in a group depends on both the difference from the mean and the size of the spread.",
+          "For the size of the spread, we use the standard deviation learned in the variance and standard deviation topic (the positive square root of the variance dividing by $n$). Suppose the standard deviations of the tests above were 8 points for Japanese and 10 points for math."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Both scores are 10 points above the mean. Which one is higher up in its group?",
+          "choices": [
+            "The score on a test with a standard deviation of 20 points",
+            "The score on a test with a standard deviation of 5 points",
+            "They are in the same position"
+          ],
+          "answer": "The score on a test with a standard deviation of 5 points",
+          "why": "With a standard deviation of 5 points, 10 points is 2 standard deviations; with 20 points, it is 0.5 standard deviations. Being 10 points from the mean on a test with a small spread is the rarer position."
+        }
+      },
+      {
+        "heading": "Describe the position by \"how many standard deviations\"",
+        "paragraphs": [
+          "Dividing the difference from the mean by the standard deviation tells you \"how many standard deviations away from the mean\" a score is. Japanese is $(78-70)\\div8=1$ standard deviation, and math is $(70-55)\\div10=1.5$ standard deviations.",
+          "Compared this way, math is farther from the mean, that is, higher up in its group. For a score below the mean, the difference from the mean is negative, so this value is negative too."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a test with a mean of 62 points and a standard deviation of 8 points, you scored 76 points. How many standard deviations above the mean is that?",
+          "choices": null,
+          "answer": "1.75",
+          "why": "$(76-62)\\div8=14\\div8=1.75$."
+        }
+      },
+      {
+        "heading": "Convert to a scale with mean 50 and standard deviation 10: the T-score",
+        "paragraphs": [
+          "The T-score is \"how many standard deviations\" rescaled so that one standard deviation is 10 points and the mean is 50 points. Japanese is $50+10\\times1=60$, and math is $50+10\\times1.5=65$.",
+          "A score exactly at the mean has a T-score of 50; above the mean it is greater than 50, and below it is less than 50. One standard deviation below gives 40, and two below gives 30."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the T-score of a score that is 0.8 standard deviations below the mean?",
+          "choices": null,
+          "answer": "42",
+          "why": "The number of standard deviations is $-0.8$, so $50+10\\times(-0.8)=50-8=42$."
+        }
+      },
+      {
+        "heading": "What T-scores can and cannot compare",
+        "paragraphs": [
+          "If you convert the scores of everyone who took a test into T-scores, the mean of the T-scores is exactly 50 and the standard deviation is exactly 10. So even tests with different means and spreads can be compared on the same ruler: \"how many standard deviations from the mean.\"",
+          "However, the same T-score doesn't necessarily mean the same percentage of people scored below it. That percentage depends on the shape of the score distribution. Also, T-scores from tests taken by different groups make a comparison that includes the difference between the groups.",
+          "The student above has a T-score of 60 in Japanese and 65 in math, so within each test, the position in math is higher. This is the opposite conclusion from comparing the points (78 and 70)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you average the T-scores of everyone who took a test, what do you get?",
+          "choices": null,
+          "answer": "50",
+          "why": "T-scores are scores transformed so that the mean is 50 and the standard deviation is 10, so the mean of everyone's T-scores is exactly 50."
+        }
+      },
+      {
+        "heading": "From a T-score back to points",
+        "paragraphs": [
+          "Working the T-score formula backward lets you find the score from a T-score. Subtract 50 from the T-score and divide by 10 to get back \"how many standard deviations\"; multiply that by the standard deviation and add it to the mean to get the score.",
+          "On the math test above (mean 55 points, standard deviation 10 points), a T-score of 65 means $(65-50)\\div10=1.5$ standard deviations, so the score is $55+10\\times1.5=70$ points. You can use this to estimate how many points you need to reach a target T-score."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On a test with a mean of 60 points and a standard deviation of 12 points, what score corresponds to a T-score of 45?",
+          "choices": null,
+          "answer": "54",
+          "why": "It is $(45-50)\\div10=-0.5$ standard deviations, so the score is $60+12\\times(-0.5)=60-6=54$ points."
+        }
+      },
+      {
+        "heading": "Compare spreads in different units with the \"coefficient of variation\"",
+        "paragraphs": [
+          "If the standard deviation of height in a class is 6 cm and that of weight is 5 kg, you can't compare the spreads by asking whether 6 or 5 is larger, because the units are different. Comparing standard deviations directly is also misleading for groups whose means are very different.",
+          "So we divide the standard deviation by the mean and compare \"the standard deviation as a multiple of the mean.\" This is called the coefficient of variation. If the mean weight in this class is 40 kg, the coefficient of variation is $5\\div40=0.125$: the standard deviation is 12.5% of the mean.",
+          "The coefficient of variation is also used to compare groups whose means differ greatly even for the same kind of quantity (for example, the weights of children and adults). A group with a large mean also tends to have a large standard deviation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a certain variety of strawberry, the weight of one berry had a mean of 25 g and a standard deviation of 2 g. What is the coefficient of variation?",
+          "choices": null,
+          "answer": "0.08",
+          "why": "$2\\div25=0.08$. Since g is divided by g, there is no unit, and the standard deviation is 8% of the mean."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Standardized values",
+        "fold": null,
+        "paragraphs": [
+          "\"How many standard deviations from the mean\" from before is, precisely, the value $z$ below. Let $\\bar{x}$ be the mean and $s$ the standard deviation of the group that the data value $x$ belongs to, with $s>0$. This operation of subtracting the mean and dividing by the standard deviation is called standardization."
+        ],
+        "formulas": [
+          "z=\\frac{x-\\bar{x}}{s}\\qquad(s>0)"
+        ],
+        "after": [
+          "If you standardize everyone's values, $z$ has mean 0 and standard deviation 1. This is the case $a=\\frac{1}{s}$, $b=-\\frac{\\bar{x}}{s}$ of \"if $y_i=ax_i+b$, then $\\bar{y}=a\\bar{x}+b$ and $s_y=|a|s_x$\" from the variance and standard deviation topic.",
+          "For example, the data $2,\\ 4,\\ 4,\\ 10$ have mean 5 and standard deviation 3, and standardizing gives $-1,\\ -\\frac{1}{3},\\ -\\frac{1}{3},\\ \\frac{5}{3}$. The mean of these four is 0, and the mean of their squares is $\\left(1+\\frac{1}{9}+\\frac{1}{9}+\\frac{25}{9}\\right)\\div4=1$, so the standard deviation is 1.",
+          "In $z$ the unit of the score (points) cancels out, so it is a number with no unit."
+        ],
+        "back": true
+      },
+      {
+        "heading": "T-score",
+        "fold": null,
+        "paragraphs": [
+          "\"The scale with mean 50 and standard deviation 10\" from before is, precisely, the T-score $T$ below. Let $x$ be the score, $\\bar{x}$ the mean, and $s$ the standard deviation ($s>0$)."
+        ],
+        "formulas": [
+          "T=50+10\\times\\frac{x-\\bar{x}}{s}=50+10z"
+        ],
+        "after": [
+          "If everyone has the same score, then $s=0$ and we would divide by 0, so the T-score can't be defined.",
+          "When a T-score comes out as a decimal, write it as is or round it as the problem specifies. When comparing, compare the values before rounding.",
+          "If $x>\\bar{x}$ then $T>50$; if $x=\\bar{x}$ then $T=50$; if $x<\\bar{x}$ then $T<50$. A T-score can also be below 0 or above 100 (for a score more than 5 standard deviations from the mean).",
+          "Common mistake: for a score below the mean, $x-\\bar{x}$ is negative. With a mean of 68 points and a standard deviation of 4 points, a score of 62 gives $\\frac{62-68}{4}=-1.5$, so $T=50+10\\times(-1.5)=35$. Keep the negative number in the calculation so you don't drop the sign and write $50+15=65$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean and standard deviation of T-scores",
+        "fold": null,
+        "paragraphs": [
+          "\"The mean of everyone's T-scores is 50 and the standard deviation is 10\" from before follows from the fact that $T=10z+50$ is a linear expression in $z$."
+        ],
+        "formulas": [
+          "\\overline{T}=10\\,\\bar{z}+50=10\\times0+50=50,\\qquad s_T=|10|\\,s_z=10\\times1=10"
+        ],
+        "after": [
+          "The standard deviation of the T-scores is exactly 10 when the standard deviation $s$ is computed as the square root of the variance dividing by $n$ (computed with the convention of dividing by $n-1$, it is slightly off).",
+          "What T-scores let you compare is how many standard deviations above or below the mean of each test a score is. When the score distribution is close to a normal distribution, you can estimate that about 16% of people have a T-score of 60 or more, but if the shape of the distribution is different, this percentage changes too. The connection with the normal distribution is covered in the \"Normal Distribution\" topic.",
+          "A T-score describes a position within one group, so if the groups of test takers are different, the same T-score does not mean the same ability."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the score from the T-score",
+        "fold": null,
+        "paragraphs": [
+          "\"Working backward\" from before means solving the T-score formula $T=50+10\\times\\frac{x-\\bar{x}}{s}$ for $x$. Since $s>0$, both sides can be rearranged."
+        ],
+        "formulas": [
+          "x=\\bar{x}+s\\times\\frac{T-50}{10}"
+        ],
+        "after": [
+          "When the T-score is less than 50, $\\frac{T-50}{10}$ is negative, so the score is below the mean.",
+          "Common mistake: \"a T-score of 60 means 60 points\" is not true. The score with a T-score of 60 is 65 points on a test with a mean of 55 points and a standard deviation of 10 points, and 78 points on a test with a mean of 70 points and a standard deviation of 8 points; it differs from test to test."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Coefficient of variation",
+        "fold": null,
+        "paragraphs": [
+          "\"The standard deviation as a multiple of the mean\" from before is, precisely, the coefficient of variation $\\mathrm{CV}$ below. It is used for quantities, like height, weight, and amounts of money, in which 0 means \"none of the quantity,\" and for data with a positive mean ($\\bar{x}>0$)."
+        ],
+        "formulas": [
+          "\\mathrm{CV}=\\frac{s}{\\bar{x}}\\qquad(\\bar{x}>0)"
+        ],
+        "after": [
+          "$s$ and $\\bar{x}$ have the same unit, so the coefficient of variation is a number with no unit. It is sometimes expressed as a percentage, as in \"the standard deviation is 15% of the mean.\"",
+          "If all the data are multiplied by the same positive number $k$, both $s$ and $\\bar{x}$ are multiplied by $k$, so the coefficient of variation doesn't change. Heights with a mean of 1.70 m and a standard deviation of 0.051 m have the same coefficient of variation, 0.03, as when expressed in cm: a mean of 170 cm and a standard deviation of 5.1 cm.",
+          "The same holds for groups of different sizes. If one mandarin orange weighs on average 100 g with a standard deviation of 10 g, and one watermelon weighs on average 5,000 g with a standard deviation of 400 g, the watermelon's standard deviation is 40 times as large, but the coefficients of variation are $10\\div100=0.1$ for the oranges and $400\\div5000=0.08$ for the watermelons, so the spread relative to the mean is larger for the oranges.",
+          "Common mistake: don't use it for quantities like temperature (°C), where 0 does not mean \"none of the quantity.\" If you add the same number to everything, the standard deviation stays the same and only the mean changes, so the coefficient of variation would change depending on how the scale is set. Also, it can't be defined when the mean is 0, and it becomes extremely large when the mean is small compared with the standard deviation."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the T-score of a person who scored 73 points on a test with a mean of 64 points and a standard deviation of 6 points.",
+        "steps": [
+          "The difference from the mean is $73-64=9$ points.",
+          "Dividing by the standard deviation gives $9\\div6=1.5$, so the score is 1.5 standard deviations above the mean.",
+          "The T-score is $50+10\\times1.5=65$.",
+          "A T-score of 65 is 15 higher than exactly average (a T-score of 50)."
+        ],
+        "answer": "The T-score is 65."
+      },
+      {
+        "prompt": "Find the T-score of a person who scored 60 points on a test with a mean of 72 points and a standard deviation of 16 points, and describe their position in the group.",
+        "steps": [
+          "The difference from the mean is $60-72=-12$ points, which is negative.",
+          "Dividing by the standard deviation gives $-12\\div16=-0.75$.",
+          "The T-score is $50+10\\times(-0.75)=50-7.5=42.5$."
+        ],
+        "answer": "The T-score is 42.5. The score is 0.75 standard deviations below the mean."
+      },
+      {
+        "prompt": "Adult heights had a mean of 170 cm and a standard deviation of 5.1 cm, and newborn babies' weights had a mean of 3,000 g and a standard deviation of 450 g. Which has the larger spread relative to the mean?",
+        "steps": [
+          "The units and sizes are different, so you can't compare the standard deviations 5.1 and 450 directly.",
+          "The coefficient of variation of height is $5.1\\div170=0.03$.",
+          "The coefficient of variation of weight is $450\\div3000=0.15$.",
+          "Since $0.15>0.03$, the babies' weights have the larger spread relative to the mean."
+        ],
+        "answer": "The babies' weights (coefficient of variation 0.15) have a larger spread relative to the mean than the heights (0.03)."
+      }
+    ],
+    "summary": [
+      "When $s>0$, \"how many standard deviations from the mean\" a score $x$ is equals $\\frac{x-\\bar{x}}{s}$, and converting it to the scale with mean 50 and standard deviation 10 gives the T-score $T=50+10\\times\\frac{x-\\bar{x}}{s}$.",
+      "Everyone's T-scores have mean 50 and standard deviation 10, so positions can be compared even across tests with different means and spreads. However, even with the same T-score, the percentage of people below depends on the shape of the distribution.",
+      "The coefficient of variation $\\frac{s}{\\bar{x}}$ ($\\bar{x}>0$) is a number with no unit, and it lets you compare the spread of groups that differ in units or size. Don't use it for quantities where 0 does not mean \"none of the quantity.\""
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "statistics/regression": {
+    "hook": {
+      "title": "If you study 6 hours, about how many points can you expect?",
+      "lead": [
+        "For 5 students, weekly study time $x$ (hours) and score $y$ (points) on a 10-point quiz were $(1,\\ 2)$, $(2,\\ 4)$, $(3,\\ 5)$, $(4,\\ 4)$, $(5,\\ 5)$. The scatter plot rises to the right, so it seems we can predict the score from study time to some extent.",
+        "To predict, we need to settle on the one line that best fits the pattern of the points. But if you draw it by eye with a ruler, different people get different lines. The regression line measures \"best fit\" with a number and determines the line by calculation. We'll check that the slope is determined by the covariance and the variance, and that the line passes through the point of means."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The vertical gap from the line is the \"residual\"",
+        "paragraphs": [
+          "Let the line used for prediction be $y=a+bx$. For the student with $x=2$, the score predicted by the line is $a+2b$, and the actual score is 4. The actual value minus the predicted value, $4-(a+2b)$, is called the residual.",
+          "The residual is positive if the point is above the line and negative if it is below. For example, for the line $y=1+x$ drawn by eye, the 5 students' residuals are $0,\\ 1,\\ 1,\\ -1,\\ -1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When predicting with the line $y=2+0.5x$, what is the residual of the data point $(4,\\ 5)$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The predicted value is $2+0.5\\times4=4$, so the residual is $5-4=1$. The point is 1 above the line."
+        }
+      },
+      {
+        "heading": "Choose the line with the smallest sum of squared residuals",
+        "paragraphs": [
+          "We want to measure how poorly a line fits with a single number, but if we just add up the residuals, the positive and negative ones cancel. The residuals of $y=1+x$ add up to $0+1+1-1-1=0$, which is 0 even though there are gaps.",
+          "So, just as with the variance, we square the residuals and add them. For $y=1+x$ this is $0+1+1+1+1=4$. The method of choosing $a,\\ b$ to make this sum of squares as small as possible is called the method of least squares, and the line determined this way is called the regression line. In this figure, move the slope and the intercept and look for where the sum of squares is smallest."
+        ],
+        "demo": {
+          "id": "statistics/regression:least-squares"
+        },
+        "quick": {
+          "q": "For a certain line, the residuals of 3 data points were $1,\\ -2,\\ 1$. What is the sum of the squared residuals?",
+          "choices": null,
+          "answer": "6",
+          "why": "$1^2+(-2)^2+1^2=1+4+1=6$. Adding the residuals as they are gives 0, which doesn't show how large the gaps are."
+        }
+      },
+      {
+        "heading": "The regression line passes through the point of means",
+        "paragraphs": [
+          "If you work it out, you find that the regression line always passes through the point of means $(\\bar{x},\\ \\bar{y})$. For the data above, $\\bar{x}=3$ and $\\bar{y}=4$, so the regression line passes through the point $(3,\\ 4)$.",
+          "So once the slope $b$ is known, the intercept can be found from $\\bar{y}=a+b\\bar{x}$ as $a=\\bar{y}-b\\bar{x}$. We'll see why in the precise layer by rearranging the sum of squares.",
+          "Because the line passes through the point of means, the residuals of the regression line add up to 0. For the data above too, $-0.8+0.6+1-0.6-0.2=0$. This means that, on average, the predictions are biased neither upward nor downward."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $\\bar{x}=4$, $\\bar{y}=10$, and the slope of the regression line is $b=2$, what is the intercept $a$?",
+          "choices": null,
+          "answer": "2",
+          "why": "The line passes through the point of means, so $a=\\bar{y}-b\\bar{x}=10-2\\times4=2$. The regression line is $y=2+2x$."
+        }
+      },
+      {
+        "heading": "The slope is \"covariance ÷ variance of x\"",
+        "paragraphs": [
+          "The slope of the regression line is the covariance $s_{xy}$ of $x$ and $y$ divided by the variance $s_x^2$ of $x$. The variance of $y$ is not used.",
+          "For the data above, the deviations in $x$ are $-2,\\ -1,\\ 0,\\ 1,\\ 2$ and those in $y$ are $-2,\\ 0,\\ 1,\\ 0,\\ 1$. The covariance is $(4+0+0+0+2)\\div5=1.2$ and the variance of $x$ is $(4+1+0+1+4)\\div5=2$, so $b=1.2\\div2=0.6$. The intercept is $a=4-0.6\\times3=2.2$, and the regression line is $y=2.2+0.6x$."
+        ],
+        "figures": [
+          {
+            "caption": "Scatter plot of the 5 data points and the regression line $y=2.2+0.6x$. The hollow point M is the point of means $(3,\\ 4)$, and the regression line passes through it. The vertical gap between each point and the line is its residual.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  6
+                ],
+                "y": [
+                  0,
+                  7
+                ]
+              },
+              "curves": [
+                {
+                  "y": "0.6*x + 2.2",
+                  "label": "y = 2.2 + 0.6x",
+                  "labelAt": 5.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "x": 3,
+                  "y": 5
+                },
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 5,
+                  "y": 5
+                },
+                {
+                  "x": 3,
+                  "y": 4,
+                  "label": "M(3, 4)",
+                  "hollow": true,
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the covariance is $-9$ and the variance of $x$ is 6, what is the slope of the regression line?",
+          "choices": null,
+          "answer": "-1.5",
+          "why": "$b=\\frac{-9}{6}=-1.5$. The covariance is negative, so the slope is negative too (the line falls to the right)."
+        }
+      },
+      {
+        "heading": "Cautions when using it to predict",
+        "paragraphs": [
+          "Plugging $x=6$ into the regression line $y=2.2+0.6x$ predicts a score of $2.2+3.6=5.8$ points for a student who studies 6 hours. The slope 0.6 means \"for each extra hour of study time, the predicted score is 0.6 points higher.\"",
+          "However, the farther you go outside the range of $x$ in the data (1 to 5 hours), the less you can count on the linear relationship continuing, and the less reliable the prediction becomes. For example, plugging in $x=20$ gives 14.2 points, which exceeds the maximum of 10 points. Also, the regression line is a tool for prediction; it does not show a causal relationship such as \"if you study more, your score will go up.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which statement about prediction with a regression line is correct?",
+          "choices": [
+            "The farther from the range of $x$ in the data, the less reliable the prediction",
+            "If the slope is positive, increasing $x$ always increases everyone's $y$",
+            "The same linear relationship always continues outside the range of the data"
+          ],
+          "answer": "The farther from the range of $x$ in the data, the less reliable the prediction",
+          "why": "The regression line is fitted to the data within their range, so the relationship may change outside it. Also, the slope does not show a causal relationship."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Residuals and the method of least squares",
+        "fold": null,
+        "paragraphs": [
+          "\"The vertical gap\" from before is, precisely, the residual $y_i-(a+bx_i)$. For $n$ pairs of data $(x_1,\\ y_1),\\ \\dots,\\ (x_n,\\ y_n)$, the method of finding $a,\\ b$ that minimize the sum $L$ of the squared residuals is called the method of least squares, and the resulting line $y=a+bx$ is called the regression line of $y$ on $x$."
+        ],
+        "formulas": [
+          "L=(y_1-a-bx_1)^2+(y_2-a-bx_2)^2+\\cdots+(y_n-a-bx_n)^2"
+        ],
+        "after": [
+          "For the data above, the residuals of the regression line $y=2.2+0.6x$ are, in order, $-0.8,\\ 0.6,\\ 1,\\ -0.6,\\ -0.2$, and $L=0.64+0.36+1+0.36+0.04=2.4$. This is smaller than $L=4$ for the line $y=1+x$ drawn by eye, and no other line gives a value smaller than 2.4.",
+          "A residual is a gap in the vertical direction (the direction of $y$). It is not the perpendicular distance from the point to the line. Because we want to predict $y$, we make the gaps in $y$ small.",
+          "For another line drawn by eye, $y=3+0.5x$, the residuals are $-1.5,\\ 0,\\ 0.5,\\ -1,\\ -0.5$, and $L=3.75$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the regression line passes through the point of means",
+        "fold": null,
+        "paragraphs": [
+          "\"Passes through the point of means\" from before follows from the fact that, once $b$ is fixed, the $a$ that minimizes $L$ is $a=\\bar{y}-b\\bar{x}$. Let $u_i=y_i-bx_i$. Then $L$ is the sum of $(u_i-a)^2$, and the mean of $u_i$ is $\\bar{u}=\\bar{y}-b\\bar{x}$."
+        ],
+        "formulas": [
+          "\\frac{L}{n}=\\frac{(u_1-a)^2+\\cdots+(u_n-a)^2}{n}=s_u^2+(\\bar{u}-a)^2"
+        ],
+        "after": [
+          "Derivation: write $u_i-a=(u_i-\\bar{u})+(\\bar{u}-a)$, square it, and add over $i$. The sum of $u_i-\\bar{u}$ is 0, so the sum of $2(u_i-\\bar{u})(\\bar{u}-a)$ is 0, and we get the formula above. $s_u^2$ is the variance of $u_i$.",
+          "The $s_u^2$ on the right side does not depend on $a$, so the minimum occurs when $(\\bar{u}-a)^2=0$, that is, when $a=\\bar{u}=\\bar{y}-b\\bar{x}$. This is the same as $\\bar{y}=a+b\\bar{x}$, which says that the line passes through the point $(\\bar{x},\\ \\bar{y})$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the slope is \"covariance ÷ variance\"",
+        "fold": "derivation",
+        "paragraphs": [
+          "The slope formula from before can be derived by substituting $a=\\bar{y}-b\\bar{x}$ into $L$ and finding the minimum of a quadratic function of $b$. The residual then becomes $(y_i-\\bar{y})-b(x_i-\\bar{x})$, and the mean of its square is given by the formula below."
+        ],
+        "formulas": [
+          "\\frac{L}{n}=s_x^2\\,b^2-2s_{xy}\\,b+s_y^2=s_x^2\\left(b-\\frac{s_{xy}}{s_x^2}\\right)^2+s_y^2-\\frac{s_{xy}^2}{s_x^2}"
+        ],
+        "after": [
+          "If $x$ takes at least 2 different values, then $s_x^2>0$, and this is a quadratic function that opens upward, so completing the square shows that the minimum occurs at $b=\\frac{s_{xy}}{s_x^2}$. For the data above, $\\frac{L}{n}=2b^2-2.4b+1.2$, with minimum value 0.48 at $b=0.6$, so $L=5\\times0.48=2.4$.",
+          "If all the $x$-values are the same, then $s_x^2=0$ and we can't divide by the variance. In that case the slope isn't determined uniquely, and there is no regression line."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the regression line",
+        "fold": null,
+        "paragraphs": [
+          "Putting this together, when $s_x^2>0$ the regression line $y=a+bx$ of $y$ on $x$ is found by the formulas below. The steps are: find the slope, find the intercept from the condition that the line passes through the point of means, then substitute a value of $x$ to predict."
+        ],
+        "formulas": [
+          "b=\\frac{s_{xy}}{s_x^2},\\qquad a=\\bar{y}-b\\bar{x}"
+        ],
+        "after": [
+          "The denominator $s_x^2$ is positive, so the sign of $b$ is the same as the sign of the covariance. If $s_y>0$, it also has the same sign as the correlation coefficient $r=\\frac{s_{xy}}{s_xs_y}$, and it can be written as $b=r\\times\\frac{s_y}{s_x}$.",
+          "When you calculate directly from the data, the $n$ in the denominators of the covariance and the variance cancels, so calculating $b=\\frac{\\text{sum of products of deviations}}{x\\ \\text{deviations, squared and summed}}$ gives the same result. For the data above, $b=\\frac{6}{10}=0.6$.",
+          "Common mistake: the denominator is the variance $s_x^2$ of $x$, not the standard deviation $s_x$. If a problem gives the standard deviation, square it to get the variance before dividing. Also, the variance of $y$ is not used to calculate the slope.",
+          "Common mistake: to avoid writing the intercept as $a=\\bar{y}-b$ or swapping $\\bar{x}$ and $\\bar{y}$, remember \"substitute the point of means $(\\bar{x},\\ \\bar{y})$.\""
+        ]
+      },
+      {
+        "heading": "The range of prediction and causation",
+        "fold": null,
+        "paragraphs": [
+          "The cautions from before are, precisely, as follows. Prediction with a regression line should basically be done within the range of $x$ in the data (prediction inside the range is called interpolation, and outside it, extrapolation). There is no guarantee that the linear relationship continues outside the range."
+        ],
+        "after": [
+          "In the example above, $x=6$ is just outside the range of the data (1 to 5), so the prediction of 5.8 points is a rough guide. The 14.2 points at $x=20$, far from the range, exceeds the maximum score and has no meaning.",
+          "The regression line summarizes with a line \"the tendency for people with larger $x$ to have larger $y$\"; it does not show how $y$ changes when you change $x$. A third quantity may be affecting both (covered in the \"Scatter Plots, Correlation, and Causation\" topic).",
+          "If you want to predict $x$ from $y$, find separately the regression line of $x$ on $y$ (the line that minimizes the sum of the squared residuals in $x$). When $|r|<1$, this is a different line from the regression line of $y$ on $x$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In one grade, weekly study time $x$ (hours) and math score $y$ (points) were surveyed; the variance of $x$ was 25, the variance of $y$ was 64, and the covariance was 30. Find the slope $b$ of the regression line of $y$ on $x$, and explain what it means.",
+        "steps": [
+          "The slope is the covariance divided by the variance of $x$. The variance of $y$, 64, is not used.",
+          "$b=30\\div25=\\frac{6}{5}=1.2$.",
+          "The slope is \"the change in the predicted value when $x$ increases by 1,\" so its unit is \"points per hour.\""
+        ],
+        "answer": "$b=1.2$. For each extra hour of study time, the predicted score is 1.2 points higher."
+      },
+      {
+        "prompt": "At a kiosk, the daily high temperature $x$ (°C) and the number of cold drinks sold $y$ (bottles) were recorded. The mean of $x$ is 30, the mean of $y$ is 120, the variance of $x$ is 4, the variance of $y$ is 64, and the covariance is 14. Find the regression line, and predict the number sold on a day with a high of 32°C.",
+        "steps": [
+          "The slope is $b=14\\div4=3.5$.",
+          "The line passes through the point of means $(30,\\ 120)$, so the intercept is $a=120-3.5\\times30=120-105=15$.",
+          "The regression line is $y=15+3.5x$; substituting $x=32$ gives $15+3.5\\times32=15+112=127$."
+        ],
+        "answer": "The regression line is $y=15+3.5x$. On a 32°C day, about 127 bottles are predicted to be sold."
+      },
+      {
+        "prompt": "In one grade, daily smartphone use $x$ (hours) and test score $y$ (points) were surveyed. $x$ ranges from 0 to 5; the mean of $x$ is 2, the mean of $y$ is 70, the standard deviation of $x$ is 2, the standard deviation of $y$ is 10, and the covariance is $-6$. Predict the score of a student who uses a smartphone for 4 hours. Also, can we say that using it less will raise scores?",
+        "steps": [
+          "The variance of $x$ is the square of the standard deviation: $2^2=4$.",
+          "The slope is $b=-6\\div4=-1.5$, and the intercept is $a=70-(-1.5)\\times2=73$.",
+          "Substituting $x=4$ gives $73+(-1.5)\\times4=73-6=67$.",
+          "Another factor, such as hours of sleep, may be related to both, so the regression line alone can't tell us the effect of reducing smartphone use."
+        ],
+        "answer": "The predicted score is 67 points. This result alone does not let us say that using a smartphone less will raise scores."
+      }
+    ],
+    "summary": [
+      "The regression line $y=a+bx$ is the line that minimizes the sum of the squared residuals (actual value − predicted value); this way of determining it is called the method of least squares.",
+      "When $s_x^2>0$, the slope is $b=\\frac{s_{xy}}{s_x^2}$ (covariance ÷ variance of $x$) and the intercept is $a=\\bar{y}-b\\bar{x}$; the regression line passes through the point of means $(\\bar{x},\\ \\bar{y})$.",
+      "Prediction should basically be done within the range of $x$ in the data, and the regression line does not show causation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "statistics/causation": {
+    "hook": {
+      "title": "The more ice cream sells on a day, the more people get heatstroke. Would stopping ice cream sales reduce it?",
+      "lead": [
+        "Suppose that when you make a scatter plot of the daily records for one summer, you see a clear upward trend: the more ice cream sold on a day, the more people taken to the hospital with heatstroke. If you calculate the correlation coefficient, it also comes out as a large positive value.",
+        "So if we stopped selling ice cream, would heatstroke decrease? That's hard to believe. On hot days, ice cream sells well and heatstroke also increases. Even if two quantities are correlated, one is not necessarily the cause of the other. We'll go through how to read scatter plots and correlation coefficients, the effect of outliers, and the difference between correlation and causation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Read the direction of correlation from the shape of the scatter plot",
+        "paragraphs": [
+          "A scatter plot is a figure that shows each pair $(x,\\ y)$ of two quantities as one point on the coordinate plane. When the points as a whole rise to the right, we say there is a positive correlation; when they fall to the right, a negative correlation. When neither trend appears, we say there is no (or almost no) correlation.",
+          "The more closely the points cluster near a single line, the stronger the correlation; the more they are scattered in a wide band, the weaker the correlation. If several people have the same pair of values, their points overlap, and you may see fewer points than there are people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A scatter plot has points scattered in a wide band rising to the right. Which describes it?",
+          "choices": [
+            "Weak positive correlation",
+            "Strong negative correlation",
+            "Strong positive correlation"
+          ],
+          "answer": "Weak positive correlation",
+          "why": "It rises to the right, so the correlation is positive; the points don't cluster near a line but are scattered in a wide band, so the correlation is weak."
+        }
+      },
+      {
+        "heading": "The sign shows direction; the absolute value shows strength",
+        "paragraphs": [
+          "The correlation coefficient $r$ is the covariance divided by the product of the two standard deviations, and it is always at least $-1$ and at most 1. The sign shows the direction: positive means rising to the right, negative means falling to the right.",
+          "Compare strength using the absolute value $|r|$. $r=-0.7$ is a smaller number than $r=0.6$, but $|-0.7|=0.7>0.6$, so the linear relationship is stronger for $-0.7$. Also, $r=0.6$ does not mean \"60% of the points lie on a line.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following correlation coefficients shows the strongest linear relationship?",
+          "choices": [
+            "$0.6$",
+            "$0.3$",
+            "$-0.85$",
+            "$-0.1$"
+          ],
+          "answer": "$-0.85$",
+          "why": "Comparing absolute values, $0.85>0.6>0.3>0.1$, so $-0.85$ is the strongest (negative) correlation."
+        }
+      },
+      {
+        "heading": "Even for a hill-shaped or U-shaped relationship, r can be 0",
+        "paragraphs": [
+          "The correlation coefficient measures only the strength of a linear relationship. The 5 points $(1,\\ 3)$, $(2,\\ 6)$, $(3,\\ 7)$, $(4,\\ 6)$, $(5,\\ 3)$ line up neatly in a hill shape that is highest in the middle, yet the correlation coefficient is exactly 0.",
+          "The left half of the hill rises to the right and the right half falls, so the products of deviations cancel out. $r=0$ means not \"no relationship\" but \"no linear relationship.\" In this figure, press \"U-shape\" and check that $r$ becomes 0 even though there is a clear relationship."
+        ],
+        "demo": {
+          "id": "ai-ds:stats/correlation:scatter-drag:presets"
+        },
+        "quick": {
+          "q": "What is the covariance of the 5 points $(1,\\ 4)$, $(2,\\ 1)$, $(3,\\ 0)$, $(4,\\ 1)$, $(5,\\ 4)$?",
+          "choices": null,
+          "answer": "0",
+          "why": "The means are $\\bar{x}=3$ and $\\bar{y}=2$, and the products of deviations are $(-2)\\times2=-4$, $(-1)\\times(-1)=1$, $0$, $1\\times(-1)=-1$, $2\\times2=4$. Their sum is 0, so the covariance is 0, and $r=0$ even though there is a U-shaped relationship."
+        }
+      },
+      {
+        "heading": "A single outlier can move r a lot",
+        "paragraphs": [
+          "The 4 points $(1,\\ 1)$, $(1,\\ 3)$, $(3,\\ 1)$, $(3,\\ 3)$ sit at the corners of a square; around the point of means $(2,\\ 2)$, their products of deviations are $1,\\ -1,\\ -1,\\ 1$, which cancel out, so $r=0$.",
+          "If you add one point far away, $(10,\\ 10)$, the correlation coefficient becomes about 0.93, and it looks like a strong positive correlation. As in this figure, a value far from the others (an outlier) has large deviations, so that one point almost single-handedly determines the sum of the products of deviations. In the interactive figure in the previous step, press \"Scattered + one outlier\" to see that $r$ changes a lot depending on whether the outlying point is included."
+        ],
+        "figures": [
+          {
+            "caption": "With only the 4 points at the lower left, $r=0$, but adding the outlier $(10,\\ 10)$ at the upper right makes $r\\approx0.93$.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  11
+                ],
+                "y": [
+                  0,
+                  11
+                ]
+              },
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1,
+                  "label": "(1, 1)"
+                },
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": "(1, 3)"
+                },
+                {
+                  "x": 3,
+                  "y": 1,
+                  "label": "(3, 1)"
+                },
+                {
+                  "x": 3,
+                  "y": 3,
+                  "label": "(3, 3)"
+                },
+                {
+                  "x": 10,
+                  "y": 10,
+                  "label": "(10, 10)"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You find one point far away from the rest in a scatter plot. What is an appropriate first thing to do?",
+          "choices": [
+            "Immediately delete it from the data and recalculate",
+            "Check whether it is a recording error",
+            "Report only the r that includes that point"
+          ],
+          "answer": "Check whether it is a recording error",
+          "why": "An outlier may be an input error, or it may be a genuinely rare value. It is appropriate to first check the cause, and then show r both with and without it, alongside the scatter plot."
+        }
+      },
+      {
+        "heading": "Correlation does not necessarily mean causation",
+        "paragraphs": [
+          "A relationship in which one quantity is the cause of changes in the other is called a causal relationship. As with ice cream and heatstroke above, even without a direct causal relationship, a correlation can appear because a third quantity such as temperature affects both. This is called a spurious correlation, meaning a correlation that only looks real.",
+          "When you find a correlation, think about whether there is a third quantity affecting both, whether cause and effect might be reversed, and whether it might be a coincidence. The correlation coefficient alone can't tell you which it is."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In one town, there was a positive correlation between the number of books in the home and children's test scores. Which way of thinking is most appropriate?",
+          "choices": [
+            "Buying books will definitely raise every child's score",
+            "Since there is a correlation, a causal relationship has been proved",
+            "There may be a quantity, such as home environment, related to both"
+          ],
+          "answer": "There may be a quantity, such as home environment, related to both",
+          "why": "A third quantity such as home environment may be affecting both the number of books and the scores. Correlation alone doesn't show that the books raised the scores."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Scatter plots and correlation",
+        "fold": null,
+        "paragraphs": [
+          "\"Rising to the right / falling to the right\" from before is stated precisely as follows. For two variables $x,\\ y$, if there is a tendency for one to be larger when the other is larger, we say there is a positive correlation; if there is a tendency for one to be smaller when the other is larger, a negative correlation. When neither tendency appears, we say there is no correlation.",
+          "The clearer the correlation, the stronger we say it is; the vaguer, the weaker. Correlation here means a linear tendency."
+        ],
+        "after": [
+          "Common mistake: \"no correlation\" does not necessarily mean \"the two quantities are unrelated.\" A curved relationship, such as a hill shape, can fall under the case of no linear correlation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sign and size of the correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "\"The sign shows direction, the absolute value shows strength\" from before follows from the definition of the correlation coefficient. When the standard deviations $s_x,\\ s_y$ of $x,\\ y$ are both positive, it is defined as follows using the covariance $s_{xy}$. If all the values of one variable are the same and its standard deviation is 0, the correlation coefficient can't be defined."
+        ],
+        "formulas": [
+          "r=\\frac{s_{xy}}{s_x\\,s_y},\\qquad -1\\le r\\le1"
+        ],
+        "after": [
+          "If you standardize as $u=\\frac{x-\\bar{x}}{s_x}$, $v=\\frac{y-\\bar{y}}{s_y}$, then $r$ is the mean of $uv$, the mean of $(u-v)^2$ is $2-2r$, and the mean of $(u+v)^2$ is $2+2r$. The closer $r$ is to 1, the more closely the points $(u,\\ v)$ cluster near the line $v=u$; the closer to $-1$, the more closely they cluster near the line $v=-u$.",
+          "$r=1$ when all the points lie on a line with positive slope, and $r=-1$ when they lie on a line with negative slope. A value like $r=0.5$ is not a number telling what fraction of the points lie on a line.",
+          "Common mistake: don't compare strength by the size of $r$ and say \"$-0.7$ is weaker than $0.6$.\" Compare strength using $|r|$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Nonlinear relationships and the correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "\"$r=0$ even for a hill shape\" from before can be explained as follows. Suppose the points are arranged in pairs, symmetric left and right about the vertical line through the mean of $x$."
+        ],
+        "after": [
+          "For the two points in a pair, the deviations in $x$ differ only in sign and the deviations in $y$ are equal, so the products of deviations, $(-d)\\times e$ and $d\\times e$, cancel. A point on the vertical line has deviation 0 in $x$, so its product is 0 too. Therefore the sum of the products of deviations is 0, and if both standard deviations are positive, $r=0$.",
+          "In this way, $r$ can be close to 0 even when there is a clear relationship. Don't judge the correlation coefficient by the number alone; always read it together with the scatter plot."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The effect of outliers",
+        "fold": null,
+        "paragraphs": [
+          "Let's check the outlier example from before by calculation. Adding $(10,\\ 10)$ to the 4 points $(1,\\ 1)$, $(1,\\ 3)$, $(3,\\ 1)$, $(3,\\ 3)$ makes the means of $x,\\ y$ both $18\\div5=3.6$, and the deviations of the added point are 6.4 for each of $x,\\ y$. The $\\sum$ in the formula below is a symbol for adding over all the points."
+        ],
+        "formulas": [
+          "r=\\frac{\\sum(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum(x_i-\\bar{x})^2}\\ \\sqrt{\\sum(y_i-\\bar{y})^2}}=\\frac{51.2}{\\sqrt{55.2}\\ \\sqrt{55.2}}=\\frac{51.2}{55.2}\\approx0.93"
+        ],
+        "after": [
+          "Of the sum of the products of deviations, 51.2, the single added point accounts for $6.4\\times6.4=40.96$. Because the outlier's deviations in $x,\\ y$ are both positive and large, its product is a large positive value.",
+          "When you find an outlier, first check whether it is a recording error. If it is not an error, show $r$ both with and without the outlier, together with the scatter plot. Showing only whichever is convenient gives readers a false impression."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Distinguishing correlation from causation",
+        "fold": null,
+        "paragraphs": [
+          "\"Correlation does not necessarily mean causation\" from before means, precisely, the following. The reasons a correlation appears between two variables include (1) one is the cause of the other, (2) cause and effect run the other way, (3) a third variable affects both, and (4) chance, and the correlation coefficient alone can't tell these apart.",
+          "A correlation like (3), which appears because of the influence of a common third variable even though there is no direct causal relationship, is called a spurious correlation."
+        ],
+        "after": [
+          "If you look at \"the number of hospitals\" and \"the number of people who die of illness\" for each district of a city, you may find a positive correlation. Hospitals don't increase deaths; rather, more populous districts have more hospitals and also more deaths, so the influence of a third variable, population, is a likely explanation.",
+          "Common mistake: a strong correlation is not evidence of a causal relationship. Even when the correlation coefficient is close to 1, it may be a spurious correlation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "To check for causation",
+        "fold": "advanced",
+        "paragraphs": [
+          "One way to investigate causation is to keep the other conditions the same, change only one quantity, and compare the changes in the other. For example, when a correlation is found between foot length and kanji (Japanese characters) test scores among all elementary school students, redrawing the scatter plot with only students in the same grade (dividing into strata) removes the influence of a third variable, grade (Example 2).",
+          "An even more reliable method is an experiment: divide people into two groups by lottery, apply a treatment to only one group, and compare the results. Dividing by lottery also balances, on average, the factors that weren't measured. This is covered in detail in the statistics lessons of \"AI & Data Science.\""
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In scatter plot A the points are scattered in a wide band rising to the right, and in scatter plot B the points cluster very close to a single line falling to the right. One correlation coefficient is 0.3 and the other is $-0.95$. Which correlation coefficient belongs to A and which to B? Which has the stronger linear relationship?",
+        "steps": [
+          "A rises to the right, so it has a positive correlation, and its correlation coefficient is the positive one, 0.3.",
+          "The remaining coefficient for B is $-0.95$, which matches its appearance of falling to the right (negative correlation).",
+          "Compare strength by absolute value: $|-0.95|=0.95>0.3$. This also matches B's appearance, with the points very close to a line."
+        ],
+        "answer": "A is 0.3 and B is $-0.95$. B has the stronger linear relationship."
+      },
+      {
+        "prompt": "For all the students from grade 1 through grade 6 at an elementary school, foot length $x$ (cm) and kanji test score $y$ (points) showed a strong positive correlation. Can we say that \"as feet grow bigger, kanji ability improves\"?",
+        "steps": [
+          "The data for all students include grades 1 through 6. Grade is a third variable related to foot length through growth, and to the score through the number of kanji learned.",
+          "The observed positive correlation may arise from the difference in grade, so we cannot conclude that foot length directly affects kanji ability.",
+          "One way to check is to draw a scatter plot using only students in the same grade and see how the correlation changes."
+        ],
+        "answer": "We cannot. There is a third variable related to both, such as grade, and correlation alone can't reveal a causal relationship."
+      },
+      {
+        "prompt": "The 4 points $(2,\\ 3)$, $(3,\\ 2)$, $(4,\\ 3)$, $(3,\\ 4)$ have $r=0$. Add the point $(8,\\ 8)$ and find the correlation coefficient of the 5 points.",
+        "steps": [
+          "The means are $\\bar{x}=(2+3+4+3+8)\\div5=4$ and $\\bar{y}=(3+2+3+4+8)\\div5=4$.",
+          "The deviations are $-2,\\ -1,\\ 0,\\ -1,\\ 4$ for $x$ and $-1,\\ -2,\\ -1,\\ 0,\\ 4$ for $y$.",
+          "The sum of the products is $2+2+0+0+16=20$, and the sums of squares are both $4+1+0+1+16=22$.",
+          "$r=\\frac{20}{\\sqrt{22}\\times\\sqrt{22}}=\\frac{20}{22}=\\frac{10}{11}\\approx0.909$; of the sum of the products, 20, the single added point accounts for 16."
+        ],
+        "answer": "$r=\\frac{10}{11}\\approx0.909$. A single outlier changes no correlation into a strong positive correlation."
+      }
+    ],
+    "summary": [
+      "In a scatter plot, rising to the right means positive correlation and falling to the right means negative correlation. The sign of the correlation coefficient $r$ ($-1\\le r\\le1$) shows the direction, and the absolute value $|r|$ shows the strength of the linear relationship.",
+      "$r$ measures only linear relationships, and it can be 0 even for a relationship like a hill shape. A single outlier can also change $r$ a lot, so always read it together with the scatter plot.",
+      "Correlation does not necessarily mean causation. Consider the influence of a third variable (spurious correlation), the direction of cause and effect, and chance; check causation by comparisons with the other conditions kept the same."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

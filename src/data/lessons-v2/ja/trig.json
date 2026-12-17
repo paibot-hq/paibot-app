@@ -1,0 +1,1912 @@
+{
+  "trig/values": {
+    "hook": {
+      "title": "観覧車のゴンドラは、中心より何 m 低い？",
+      "lead": [
+        "半径 $50$ m の観覧車で、ゴンドラが中心の真横（右）から反時計回りに $210^\\circ$ 回った位置にあります。ゴンドラは、中心の高さより何 m 上、または下にあるでしょうか。",
+        "$90^\\circ$ をこえる角では、直角三角形を使った三角比はそのままでは使えません。そこで、円の上を回る点の座標を使って、$\\sin$・$\\cos$・$\\tan$ をどんな角にも広げます。",
+        "答えは $50\\sin210^\\circ=-25$ で、中心より $25$ m 低い位置です。この計算のしくみを、単位円で見ていきます。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "単位円の上の点の座標が cos と sin",
+        "paragraphs": [
+          "原点を中心とする半径 $1$ の円を単位円といいます。$x$ 軸の正の向きから反時計回りに角 $\\theta$ だけ回った単位円上の点を $\\mathrm{P}$ とすると、$\\mathrm{P}$ の $x$ 座標を $\\cos\\theta$、$y$ 座標を $\\sin\\theta$ と決めます。",
+          "この項目では、角を弧度法（ラジアン）で書きます。$\\pi$ が $180^\\circ$ にあたり、$\\frac{\\pi}{6}=30^\\circ$、$\\frac{\\pi}{4}=45^\\circ$、$\\frac{\\pi}{3}=60^\\circ$、$\\frac{\\pi}{2}=90^\\circ$、$2\\pi=360^\\circ$ です（くわしくは「弧度法」の項目で扱います）。たとえば $\\theta=\\frac{\\pi}{3}$ なら $\\mathrm{P}\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$ で、$\\cos\\frac{\\pi}{3}=\\frac{1}{2}$、$\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$ です。$0<\\theta<\\frac{\\pi}{2}$ では、直角三角形で決めた値と同じになります。",
+          "この図で点 $\\mathrm{P}$ を動かすと、角が $\\frac{\\pi}{2}$ をこえても、負の角や $2\\pi$ をこえる角でも、座標として $\\sin\\theta$ と $\\cos\\theta$ が決まることがわかります。"
+        ],
+        "demo": {
+          "id": "trig/values:unit-circle"
+        },
+        "quick": {
+          "q": "$\\sin\\frac{\\pi}{2}$ の値はいくつですか？",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\theta=\\frac{\\pi}{2}$ の点は単位円のいちばん上の $(0,\\,1)$ なので、$\\sin\\frac{\\pi}{2}=1$、$\\cos\\frac{\\pi}{2}=0$ です。"
+        }
+      },
+      {
+        "heading": "象限で、符号が決まる",
+        "paragraphs": [
+          "$\\cos\\theta$ は点の $x$ 座標、$\\sin\\theta$ は $y$ 座標なので、点 $\\mathrm{P}$ がどの象限にあるかで符号が決まります。第1象限ではどちらも正、第2象限では $\\cos\\theta<0$、$\\sin\\theta>0$ です。",
+          "第3象限ではどちらも負、第4象限では $\\cos\\theta>0$、$\\sin\\theta<0$ です。たとえば $\\frac{2\\pi}{3}$ は第2象限の角なので、この図のように $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$ と負になります。",
+          "象限の境目の角（$0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2}$）では、点が座標軸の上にあるので、$\\sin$ か $\\cos$ のどちらかが $0$ になります。"
+        ],
+        "figures": [
+          {
+            "caption": "単位円上で、角 $\\frac{\\pi}{3}$ の点は $\\left(\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$、角 $\\frac{2\\pi}{3}$ の点は $\\left(-\\frac{1}{2},\\,\\frac{\\sqrt{3}}{2}\\right)$ です。2点は $y$ 軸について対称です。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.5,
+                  "y": 0.8660254037844386,
+                  "label": "π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "2π/3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "(1, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\frac{4\\pi}{5}$ の符号は？",
+          "choices": [
+            "負",
+            "正",
+            "$0$"
+          ],
+          "answer": "負",
+          "why": "$\\frac{\\pi}{2}<\\frac{4\\pi}{5}<\\pi$ なので第2象限の角で、$x$ 座標は負です。"
+        }
+      },
+      {
+        "heading": "基準の角で値を求める",
+        "paragraphs": [
+          "$\\frac{7\\pi}{6}$ の点は、$\\frac{\\pi}{6}$ の点を原点について対称に移した位置にあります。座標は $\\frac{\\pi}{6}$ の点 $\\left(\\frac{\\sqrt{3}}{2},\\,\\frac{1}{2}\\right)$ の符号を両方変えたものです。",
+          "このように、原点 $\\mathrm{O}$ と角 $\\theta$ の点 $\\mathrm{P}$ を結ぶ線分 $\\mathrm{OP}$ が $x$ 軸とつくる鋭角（ここでは $\\frac{\\pi}{6}$）で値の大きさが決まり、符号は象限で決まります。この鋭角を、ここでは基準の角とよびます。$\\frac{7\\pi}{6}$ は第3象限なので、$\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$ です。",
+          "観覧車の $210^\\circ$ は $180^\\circ+30^\\circ$ なので $\\pi+\\frac{\\pi}{6}=\\frac{7\\pi}{6}$ で、高さは $50\\sin\\frac{7\\pi}{6}$ です。半径が $50$ の円では、座標は単位円の値の $50$ 倍になります。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\sin\\frac{7\\pi}{6}$ の値は？",
+          "choices": [
+            "$\\frac{1}{2}$",
+            "$-\\frac{1}{2}$",
+            "$-\\frac{\\sqrt{3}}{2}$"
+          ],
+          "answer": "$-\\frac{1}{2}$",
+          "why": "大きさは $\\sin\\frac{\\pi}{6}=\\frac{1}{2}$ と同じで、第3象限なので $y$ 座標は負です。"
+        }
+      },
+      {
+        "heading": "1回転すると、同じ値にもどる",
+        "paragraphs": [
+          "角を $2\\pi$（1回転）増やしても、点 $\\mathrm{P}$ は同じ位置にもどります。だから $\\frac{13\\pi}{6}=2\\pi+\\frac{\\pi}{6}$ の $\\sin$ や $\\cos$ は、$\\frac{\\pi}{6}$ のときと同じ値です。",
+          "負の角は、時計回りに回る角です。$-\\frac{\\pi}{3}$ の点は $\\frac{\\pi}{3}$ の点を $x$ 軸について対称に移した位置にあるので、$\\cos\\left(-\\frac{\\pi}{3}\\right)=\\frac{1}{2}$、$\\sin\\left(-\\frac{\\pi}{3}\\right)=-\\frac{\\sqrt{3}}{2}$ です。",
+          "大きな角や負の角は、まず $2\\pi$ の倍数を足し引きして $0$ から $2\\pi$ の間の角に直し、それから象限と基準の角を考えます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\frac{9\\pi}{4}$ の値は？",
+          "choices": [
+            "$-\\frac{\\sqrt{2}}{2}$",
+            "$\\frac{1}{2}$",
+            "$\\frac{\\sqrt{2}}{2}$"
+          ],
+          "answer": "$\\frac{\\sqrt{2}}{2}$",
+          "why": "$\\frac{9\\pi}{4}=2\\pi+\\frac{\\pi}{4}$ なので、$\\cos\\frac{\\pi}{4}=\\frac{\\sqrt{2}}{2}$ と同じです。"
+        }
+      },
+      {
+        "heading": "tan は、OP の傾き",
+        "paragraphs": [
+          "$\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$ と決めます。これは原点 $\\mathrm{O}$ と点 $\\mathrm{P}$ を結ぶ直線の傾き $\\frac{y}{x}$ です。",
+          "$\\frac{2\\pi}{3}$ では $\\tan\\frac{2\\pi}{3}=\\frac{\\sqrt{3}/2}{-1/2}=-\\sqrt{3}$ です。直線 $\\mathrm{OP}$ が右下がりなので、傾きは負になります。",
+          "$\\cos\\theta=0$ となる角（$\\frac{\\pi}{2}$ など）では分母が $0$ になり、$\\tan\\theta$ は定義されません。このとき直線 $\\mathrm{OP}$ は $y$ 軸と重なり、傾きがありません。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\tan\\frac{7\\pi}{6}$ の値は？",
+          "choices": [
+            "$-\\frac{\\sqrt{3}}{3}$",
+            "$\\frac{\\sqrt{3}}{3}$",
+            "$\\sqrt{3}$"
+          ],
+          "answer": "$\\frac{\\sqrt{3}}{3}$",
+          "why": "$\\sin$ も $\\cos$ も負なので、比は正です。$\\frac{-1/2}{-\\sqrt{3}/2}=\\frac{1}{\\sqrt{3}}=\\frac{\\sqrt{3}}{3}$ です。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "一般角",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「負の角」や「$2\\pi$ をこえる角」は、正確には一般角とよばれます。$x$ 軸の正の部分（始線）から回転する半直線（動径）を考え、反時計回りを正の向き、時計回りを負の向きとします。"
+        ],
+        "formulas": [
+          "\\theta+2n\\pi\\quad(n\\ \\text{は整数})\\ \\text{の動径はすべて同じ}"
+        ],
+        "after": [
+          "動径の位置が同じ角は、$2\\pi$ の整数倍だけ違います。たとえば $\\frac{13\\pi}{6}$ と $-\\frac{11\\pi}{6}$ は、どちらも $\\frac{\\pi}{6}$ と同じ動径です。",
+          "角を度で表すときは $360^\\circ$ の整数倍だけ違います。弧度法については「弧度法」の項目でくわしく扱います。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角関数の定義",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「単位円の上の点の座標」は、半径 $r$ の円でも同じ比で定義できます。原点を中心とする半径 $r$ の円と角 $\\theta$ の動径の交点を $\\mathrm{P}(x,\\,y)$ とします。"
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{y}{r},\\qquad\\cos\\theta=\\frac{x}{r},\\qquad\\tan\\theta=\\frac{y}{x}\\ (x\\neq0)"
+        ],
+        "after": [
+          "比なので、$r$ の大きさによらず値は同じです。$r=1$ とすると $\\cos\\theta=x$、$\\sin\\theta=y$ となり、単位円の座標になります。",
+          "$\\sin\\theta$ と $\\cos\\theta$ の値の範囲は $-1$ 以上 $1$ 以下で、$\\tan\\theta$ はすべての実数の値をとります。",
+          "取り違えやすい点：$\\cos\\theta$ が $x$ 座標、$\\sin\\theta$ が $y$ 座標です。逆に覚えると、$\\frac{2\\pi}{3}$ で $\\cos\\frac{2\\pi}{3}=\\frac{\\sqrt{3}}{2}$ のような誤りになります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "値の求め方と符号",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「基準の角」を使う方法をまとめると、特別な角の値は次の表と、象限ごとの符号から求まります。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccccc}\\theta&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}\\\\\\hline\\sin\\theta&0&\\frac{1}{2}&\\frac{\\sqrt{2}}{2}&\\frac{\\sqrt{3}}{2}&1\\\\\\cos\\theta&1&\\frac{\\sqrt{3}}{2}&\\frac{\\sqrt{2}}{2}&\\frac{1}{2}&0\\\\\\tan\\theta&0&\\frac{\\sqrt{3}}{3}&1&\\sqrt{3}&\\text{なし}\\end{array}",
+          "\\begin{array}{c|cccc}&\\text{第1象限}&\\text{第2象限}&\\text{第3象限}&\\text{第4象限}\\\\\\hline\\sin\\theta&+&+&-&-\\\\\\cos\\theta&+&-&-&+\\\\\\tan\\theta&+&-&+&-\\end{array}"
+        ],
+        "after": [
+          "手順は、(1) $2\\pi$ の倍数を足し引きして $0\\le\\theta<2\\pi$ に直す、(2) 象限で符号を決める、(3) 動径と $x$ 軸がつくる鋭角で大きさを決める、の3つです。",
+          "基準の角は、$0\\le\\theta<2\\pi$ に直した角 $\\theta$ が第1象限なら $\\theta$ そのもの、第2象限なら $\\pi-\\theta$、第3象限なら $\\theta-\\pi$、第4象限なら $2\\pi-\\theta$ です。たとえば $\\frac{2\\pi}{3}$ は第2象限で、基準の角は $\\pi-\\frac{2\\pi}{3}=\\frac{\\pi}{3}$ です。",
+          "取り違えやすい点：$\\frac{11\\pi}{6}$ の基準の角は $2\\pi-\\frac{11\\pi}{6}=\\frac{\\pi}{6}$ です。$\\frac{11\\pi}{6}$ は第4象限なので、$\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$、$\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "角を変えたときの関係",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「対称に移した位置」は、正確には次の公式です。どれも単位円上の点の対称移動から導けます。"
+        ],
+        "formulas": [
+          "\\sin(\\theta+2n\\pi)=\\sin\\theta,\\qquad\\cos(\\theta+2n\\pi)=\\cos\\theta",
+          "\\sin(-\\theta)=-\\sin\\theta,\\qquad\\cos(-\\theta)=\\cos\\theta,\\qquad\\tan(-\\theta)=-\\tan\\theta",
+          "\\sin(\\pi-\\theta)=\\sin\\theta,\\qquad\\cos(\\pi-\\theta)=-\\cos\\theta",
+          "\\sin(\\pi+\\theta)=-\\sin\\theta,\\qquad\\cos(\\pi+\\theta)=-\\cos\\theta,\\qquad\\tan(\\pi+\\theta)=\\tan\\theta"
+        ],
+        "after": [
+          "$-\\theta$ は $x$ 軸について対称、$\\pi-\\theta$ は $y$ 軸について対称、$\\pi+\\theta$ は原点について対称な点です。$\\tan(\\pi+\\theta)=\\tan\\theta$ から、$\\tan$ は $\\pi$ ごとに同じ値をくり返すこともわかります。",
+          "公式を覚えていなくても、単位円の図をかいて点の位置を考えれば、符号を確かめられます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "三角関数の相互関係",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「単位円の上の点」であることから、$\\sin$ と $\\cos$ の間には次の関係があります。1つ目はどんな角 $\\theta$ でも成り立ち、2つ目と3つ目は $\\cos\\theta\\neq0$ のとき（$\\tan\\theta$ が定義されるとき）に成り立ちます。"
+        ],
+        "formulas": [
+          "\\sin^2\\theta+\\cos^2\\theta=1,\\qquad\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta},\\qquad1+\\tan^2\\theta=\\frac{1}{\\cos^2\\theta}"
+        ],
+        "after": [
+          "1つ目は、点 $(\\cos\\theta,\\,\\sin\\theta)$ が単位円 $x^2+y^2=1$ の上にあることそのものです。3つ目は、1つ目の両辺を $\\cos^2\\theta$ でわると得られます。",
+          "$\\sin\\theta=\\frac{3}{5}$ で $\\theta$ が第2象限の角なら、$\\cos^2\\theta=1-\\frac{9}{25}=\\frac{16}{25}$ で、第2象限では $\\cos\\theta<0$ なので $\\cos\\theta=-\\frac{4}{5}$、$\\tan\\theta=-\\frac{3}{4}$ です。",
+          "取り違えやすい点：$\\cos^2\\theta=\\frac{16}{25}$ から $\\cos\\theta=\\pm\\frac{4}{5}$ の2つが出ます。象限の条件で一方に決め、条件がなければ2つとも答えます。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\sin\\frac{11\\pi}{6}+\\cos\\frac{2\\pi}{3}$ の値を求めてください。",
+        "steps": [
+          "$\\frac{11\\pi}{6}$ は第4象限、基準の角は $\\frac{\\pi}{6}$ なので、$\\sin\\frac{11\\pi}{6}=-\\frac{1}{2}$。",
+          "$\\frac{2\\pi}{3}$ は第2象限、基準の角は $\\frac{\\pi}{3}$ なので、$\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$。",
+          "和は $-\\frac{1}{2}-\\frac{1}{2}$。"
+        ],
+        "answer": "$-1$"
+      },
+      {
+        "prompt": "$\\cos\\frac{7\\pi}{6}\\times\\tan\\frac{2\\pi}{3}$ の値を求めてください。",
+        "steps": [
+          "$\\frac{7\\pi}{6}$ は第3象限、基準の角 $\\frac{\\pi}{6}$ で、$\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$。",
+          "$\\frac{2\\pi}{3}$ は第2象限で $\\tan$ は負、基準の角 $\\frac{\\pi}{3}$ なので $\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$。",
+          "積は $\\left(-\\frac{\\sqrt{3}}{2}\\right)\\times(-\\sqrt{3})=\\frac{3}{2}$。"
+        ],
+        "answer": "$\\frac{3}{2}$"
+      },
+      {
+        "prompt": "$\\sin\\left(-\\frac{2\\pi}{3}\\right)+\\cos\\frac{19\\pi}{6}$ の値を求めてください。",
+        "steps": [
+          "$\\sin(-\\theta)=-\\sin\\theta$ より、$\\sin\\left(-\\frac{2\\pi}{3}\\right)=-\\sin\\frac{2\\pi}{3}=-\\frac{\\sqrt{3}}{2}$。",
+          "$\\frac{19\\pi}{6}=2\\pi+\\frac{7\\pi}{6}$ なので、$\\cos\\frac{19\\pi}{6}=\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$。",
+          "和は $-\\frac{\\sqrt{3}}{2}-\\frac{\\sqrt{3}}{2}=-\\sqrt{3}$。"
+        ],
+        "answer": "$-\\sqrt{3}$（約 $-1.732$）"
+      }
+    ],
+    "summary": [
+      "角 $\\theta$ の動径と単位円の交点を $\\mathrm{P}$ とすると、$\\cos\\theta$ は $\\mathrm{P}$ の $x$ 座標、$\\sin\\theta$ は $y$ 座標、$\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}$ は直線 $\\mathrm{OP}$ の傾きで、$\\cos\\theta=0$ のとき $\\tan\\theta$ は定義されません。",
+      "値は、$2\\pi$ の倍数を除いて $0\\le\\theta<2\\pi$ に直し、象限で符号、$x$ 軸とつくる鋭角で大きさを決めて求めます。",
+      "$\\sin^2\\theta+\\cos^2\\theta=1$ から一方を求めるときは $\\pm$ の2つが出るので、象限の条件で符号を決めます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/radian": {
+    "hook": {
+      "title": "角を「長さ」ではかるとは？",
+      "lead": [
+        "角の大きさは、ふつう1回転を $360^\\circ$ とする度数法ではかります。$360$ という数は人が決めたもので、円の大きさや長さとは直接の関係がありません。",
+        "そこで、角を「円の弧の長さが半径の何倍か」ではかる方法を考えます。これが弧度法で、単位はラジアンです。",
+        "弧度法を使うと、扇形の弧の長さや面積の公式が簡単になり、三角関数をグラフや式で扱いやすくなります。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "弧の長さが半径と同じ角が 1 ラジアン",
+        "paragraphs": [
+          "半径 $r$ の円で、長さ $r$ の弧に対する中心角の大きさを $1$ ラジアンといいます。この図で角を動かすと、弧に沿って半径と同じ長さの目盛りが並び、弧の長さが半径の何倍かが読めます。",
+          "中心角が $\\theta$ ラジアンなら、弧の長さは半径の $\\theta$ 倍です。だから、弧の長さ $l$ と半径 $r$ から、角は $\\theta=\\frac{l}{r}$ で求まります。",
+          "この比は円の大きさによらないので、半径を変えても同じ角は同じラジアンになります。$1$ ラジアンは約 $57.3^\\circ$ です。"
+        ],
+        "demo": {
+          "id": "trig/radian:arc"
+        },
+        "quick": {
+          "q": "半径 $4$ の円で、長さ $6$ の弧に対する中心角は何ラジアンですか？",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$\\theta=\\frac{l}{r}=\\frac{6}{4}=1.5$ ラジアンです。"
+        }
+      },
+      {
+        "heading": "1回転は 2π ラジアン",
+        "paragraphs": [
+          "1回転の弧は円周全体で、長さは $2\\pi r$ です。半径の $2\\pi$ 倍なので、1回転は $2\\pi$ ラジアンです。",
+          "したがって $360^\\circ=2\\pi$ ラジアン、半回転の $180^\\circ=\\pi$ ラジアンです。この関係が、度とラジアンを行き来するときの基準になります。",
+          "弧度法では単位のラジアンを省いて、$\\pi$ や $\\frac{\\pi}{3}$ のように数だけで書くのがふつうです。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "1回転は何ラジアンですか？",
+          "choices": [
+            "$\\pi$",
+            "$2\\pi$",
+            "$360$"
+          ],
+          "answer": "$2\\pi$",
+          "why": "円周 $2\\pi r$ は半径 $r$ の $2\\pi$ 倍なので、1回転は $2\\pi$ ラジアンです。"
+        }
+      },
+      {
+        "heading": "度からラジアンへ",
+        "paragraphs": [
+          "$180^\\circ=\\pi$ なので、$1^\\circ=\\frac{\\pi}{180}$ です。度の数に $\\frac{\\pi}{180}$ をかけると、ラジアンになります。",
+          "たとえば $150^\\circ=150\\times\\frac{\\pi}{180}=\\frac{5\\pi}{6}$、$225^\\circ=225\\times\\frac{\\pi}{180}=\\frac{5\\pi}{4}$ です。分数は約分して、$\\pi$ を残した形で答えます。",
+          "$30^\\circ$ や $45^\\circ$ を基準にすると速くなります。$150^\\circ$ は $30^\\circ$ の $5$ つ分なので $\\frac{\\pi}{6}$ の $5$ つ分、$225^\\circ$ は $45^\\circ$ の $5$ つ分なので $\\frac{\\pi}{4}$ の $5$ つ分です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$135^\\circ$ をラジアンで表すと？",
+          "choices": [
+            "$\\frac{5\\pi}{4}$",
+            "$\\frac{3\\pi}{2}$",
+            "$\\frac{3\\pi}{4}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}$",
+          "why": "$135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$ です。$45^\\circ$ の $3$ つ分と考えても同じです。"
+        }
+      },
+      {
+        "heading": "ラジアンから度へ",
+        "paragraphs": [
+          "反対に、ラジアンの数に $\\frac{180}{\\pi}$ をかけると度になります。$\\pi$ を含む形なら、$\\pi$ を $180^\\circ$ に置きかえて計算するのが簡単です。",
+          "たとえば $\\frac{5\\pi}{3}=\\frac{5\\times180^\\circ}{3}=300^\\circ$、$\\frac{7\\pi}{12}=\\frac{7\\times180^\\circ}{12}=105^\\circ$ です。",
+          "$\\pi$ を含まない角、たとえば $2$ ラジアンは $2\\times\\frac{180^\\circ}{\\pi}$ で、約 $114.6^\\circ$ です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\frac{3\\pi}{2}$ は何度ですか（数だけを答えてください）？",
+          "choices": null,
+          "answer": "270",
+          "why": "$\\frac{3\\times180^\\circ}{2}=270^\\circ$ です。"
+        }
+      },
+      {
+        "heading": "扇形の弧と面積",
+        "paragraphs": [
+          "中心角が $\\theta$ ラジアンなら、弧の長さは半径の $\\theta$ 倍なので $l=r\\theta$ です。扇形の面積は、円の面積 $\\pi r^2$ の $\\frac{\\theta}{2\\pi}$ 倍なので $S=\\frac{1}{2}r^2\\theta$ です。",
+          "たとえば半径 $6$、中心角 $\\frac{\\pi}{3}$ の扇形は、$l=6\\times\\frac{\\pi}{3}=2\\pi$、$S=\\frac{1}{2}\\times36\\times\\frac{\\pi}{3}=6\\pi$ です。",
+          "度数法なら $l=2\\pi r\\times\\frac{x}{360}$ のように $360$ でわる計算が入りますが、弧度法ではその分だけ式が短くなります。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "半径 $4$、中心角 $\\frac{3\\pi}{4}$ の扇形の弧の長さは？",
+          "choices": [
+            "$3\\pi$",
+            "$6\\pi$",
+            "$\\frac{3\\pi}{16}$"
+          ],
+          "answer": "$3\\pi$",
+          "why": "$l=r\\theta=4\\times\\frac{3\\pi}{4}=3\\pi$ です。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "弧度法の定義",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「弧の長さが半径の何倍か」は、正確には次の定義です。半径 $r$ の円で長さ $l$ の弧に対する中心角を、$\\frac{l}{r}$ ラジアンと決めます。"
+        ],
+        "formulas": [
+          "\\theta=\\frac{l}{r}\\ \\text{（ラジアン）},\\qquad1\\ \\text{ラジアン}=\\frac{180^\\circ}{\\pi}\\approx57.3^\\circ"
+        ],
+        "after": [
+          "同じ中心角の扇形は、半径を何倍にしても形が同じ（相似）で、弧の長さも同じ倍率で変わります。だから $\\frac{l}{r}$ は半径によらず、角だけで決まります。",
+          "ラジアンは「長さ ÷ 長さ」なので、単位のない数として扱えます。これが、弧度法で単位を省いてよい理由です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "度とラジアンの換算",
+        "fold": null,
+        "paragraphs": [
+          "さっきの換算は、すべて $180^\\circ=\\pi$ から出てきます。"
+        ],
+        "formulas": [
+          "x^\\circ=\\frac{\\pi}{180}x\\ \\text{ラジアン},\\qquad\\theta\\ \\text{ラジアン}=\\left(\\frac{180}{\\pi}\\theta\\right)^\\circ",
+          "\\begin{array}{c|ccccccccc}\\text{度}&0^\\circ&30^\\circ&45^\\circ&60^\\circ&90^\\circ&135^\\circ&150^\\circ&180^\\circ&360^\\circ\\\\\\hline\\text{ラジアン}&0&\\frac{\\pi}{6}&\\frac{\\pi}{4}&\\frac{\\pi}{3}&\\frac{\\pi}{2}&\\frac{3\\pi}{4}&\\frac{5\\pi}{6}&\\pi&2\\pi\\end{array}"
+        ],
+        "after": [
+          "取り違えやすい点：$\\pi$ は $180$ という数ではありません。$\\pi$ は約 $3.14$ で、「$\\pi$ ラジアンという角」が $180^\\circ$ に等しい、という意味です。",
+          "取り違えやすい点：$90^\\circ$ は $\\frac{\\pi}{2}$ です。$60^\\circ$ の $\\frac{\\pi}{3}$ とまぎらわしいので、$180^\\circ$ を何等分しているかで確かめます（$90^\\circ$ は2等分、$60^\\circ$ は3等分）。",
+          "$180^\\circ$ をこえる角は、$\\pi$ より大きいかどうかで見当をつけます。$225^\\circ$ は $180^\\circ+45^\\circ$ なので $\\pi+\\frac{\\pi}{4}=\\frac{5\\pi}{4}$、$300^\\circ$ は $360^\\circ-60^\\circ$ なので $2\\pi-\\frac{\\pi}{3}=\\frac{5\\pi}{3}$ です。換算した答えが $\\pi$（約 $3.14$）より大きくなっているかを確かめます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "扇形の弧の長さと面積",
+        "fold": null,
+        "paragraphs": [
+          "さっきの扇形の公式は、中心角 $\\theta$ がラジアンのときに成り立つ次の式です。"
+        ],
+        "formulas": [
+          "l=r\\theta,\\qquad S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr"
+        ],
+        "after": [
+          "導出を見る：扇形の弧と面積は中心角に比例し、中心角 $2\\pi$ のとき弧は $2\\pi r$、面積は $\\pi r^2$ です。よって $l=2\\pi r\\times\\frac{\\theta}{2\\pi}=r\\theta$、$S=\\pi r^2\\times\\frac{\\theta}{2\\pi}=\\frac{1}{2}r^2\\theta$ で、$r\\theta=l$ を使うと $S=\\frac{1}{2}lr$ です。",
+          "$S=\\frac{1}{2}lr$ は、三角形の面積「底辺 × 高さ ÷ 2」と同じ形で、弧を底辺、半径を高さと見たものです。",
+          "取り違えやすい点：公式には、度ではなくラジアンを入れます。半径 $3$、中心角 $60^\\circ$ の弧を $3\\times60$ とするのは誤りで、$3\\times\\frac{\\pi}{3}=\\pi$ です。",
+          "取り違えやすい点：面積の $\\frac{1}{2}$ を忘れないこと。半径 $3$、中心角 $\\frac{\\pi}{3}$ の面積は $\\frac{1}{2}\\times9\\times\\frac{\\pi}{3}=\\frac{3\\pi}{2}$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "一般角と弧度法",
+        "fold": null,
+        "paragraphs": [
+          "さっきの換算は、$2\\pi$ をこえる角や負の角にもそのまま使えます。動径の位置が同じ角は、$2\\pi$ の整数倍だけ違います。"
+        ],
+        "formulas": [
+          "\\theta+2n\\pi\\quad(n\\ \\text{は整数})"
+        ],
+        "after": [
+          "たとえば $\\frac{7\\pi}{3}=2\\pi+\\frac{\\pi}{3}$ は $420^\\circ$、$-\\frac{5\\pi}{3}=-2\\pi+\\frac{\\pi}{3}$ は $-300^\\circ$ で、どちらも $\\frac{\\pi}{3}$（$60^\\circ$）と同じ動径です。",
+          "三角関数の値を求めるときは、まずこのように $0$ 以上 $2\\pi$ 未満の角に直します（「三角関数の値」の項目）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "なぜ弧度法を使うのか",
+        "fold": "advanced",
+        "paragraphs": [
+          "さっきの扇形の公式が短くなったのと同じ理由で、弧度法を使うと三角関数の性質がきれいな形になります。"
+        ],
+        "formulas": [
+          "\\theta\\ \\text{が小さいとき}\\quad\\sin\\theta\\approx\\theta"
+        ],
+        "after": [
+          "角が小さいと、単位円の弧の長さ $\\theta$ と、その端の点の高さ $\\sin\\theta$ がほとんど同じになるからです。たとえば $\\sin0.1=0.0998\\ldots$ です。この性質から、数学IIIで学ぶ微分の公式 $(\\sin x)'=\\cos x$ は、$x$ がラジアンのときにだけ成り立ちます。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$72^\\circ$ を弧度法で表してください。",
+        "steps": [
+          "$72^\\circ=72\\times\\frac{\\pi}{180}$。",
+          "$\\frac{72}{180}$ を約分すると $\\frac{2}{5}$ なので、$\\frac{2\\pi}{5}$。"
+        ],
+        "answer": "$\\frac{2\\pi}{5}$（約 $1.257$）"
+      },
+      {
+        "prompt": "$\\frac{5\\pi}{12}$ を度数法で表してください。",
+        "steps": [
+          "$\\pi$ を $180^\\circ$ に置きかえて、$\\frac{5\\times180^\\circ}{12}$。",
+          "$\\frac{180}{12}=15$ なので、$5\\times15^\\circ$。"
+        ],
+        "answer": "$75^\\circ$"
+      },
+      {
+        "prompt": "半径 $10$、中心角 $\\frac{2\\pi}{5}$ の扇形の弧の長さと面積を求めてください。",
+        "steps": [
+          "弧の長さは $l=r\\theta=10\\times\\frac{2\\pi}{5}=4\\pi$。",
+          "面積は $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}\\times100\\times\\frac{2\\pi}{5}=20\\pi$。",
+          "確かめ：$S=\\frac{1}{2}lr=\\frac{1}{2}\\times4\\pi\\times10=20\\pi$ でも同じ。"
+        ],
+        "answer": "弧の長さ $4\\pi$、面積 $20\\pi$（約 $62.83$）"
+      }
+    ],
+    "summary": [
+      "半径 $r$ の円で長さ $l$ の弧に対する中心角を $\\frac{l}{r}$ ラジアンとするのが弧度法で、1回転は $2\\pi$、$180^\\circ=\\pi$ です。",
+      "度にかける $\\frac{\\pi}{180}$ でラジアンに、ラジアンにかける $\\frac{180}{\\pi}$（$\\pi$ を $180^\\circ$ に置きかえ）で度になります。",
+      "中心角 $\\theta$（ラジアン）の扇形では、弧の長さ $l=r\\theta$、面積 $S=\\frac{1}{2}r^2\\theta=\\frac{1}{2}lr$ です。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/addition": {
+    "hook": {
+      "title": "15° の坂は、100 m 進むと何 m 上がる？",
+      "lead": [
+        "水平に $100$ m 進むと、傾きの角が $15^\\circ$ の坂では何 m 上がるでしょうか。上がる高さは $100\\tan15^\\circ$ ですが、$15^\\circ$ は表にある特別な角ではありません。",
+        "$15^\\circ=45^\\circ-30^\\circ$ と、知っている角の差で表せます。2つの角の和や差の三角関数を、それぞれの角の三角関数で表す式が加法定理です。",
+        "加法定理を使うと $\\tan15^\\circ=2-\\sqrt{3}$ となり、上がる高さは $100(2-\\sqrt{3})$、約 $26.8$ m です。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin(α+β) は sinα+sinβ ではない",
+        "paragraphs": [
+          "$\\alpha=\\frac{\\pi}{3}$、$\\beta=\\frac{\\pi}{6}$ とすると、$\\alpha+\\beta=\\frac{\\pi}{2}$ で $\\sin\\frac{\\pi}{2}=1$ です。一方、$\\sin\\frac{\\pi}{3}+\\sin\\frac{\\pi}{6}=\\frac{\\sqrt{3}+1}{2}$ は約 $1.37$ で、$1$ になりません。",
+          "かっこの中が和でも、$\\sin$ を2つに分けて足すことはできません。$\\sin(\\alpha+\\beta)$ を $\\alpha,\\ \\beta$ の三角関数で表すには、別の式が必要です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$ の値はいくつですか？",
+          "choices": null,
+          "answer": "0",
+          "why": "$\\frac{\\pi}{3}+\\frac{\\pi}{6}=\\frac{\\pi}{2}$ なので、$\\cos\\frac{\\pi}{2}=0$ です。$\\cos\\frac{\\pi}{3}+\\cos\\frac{\\pi}{6}=\\frac{1+\\sqrt{3}}{2}$ とは違います。"
+        }
+      },
+      {
+        "heading": "cos(α−β) は、2点の距離から出る",
+        "paragraphs": [
+          "単位円上に、角 $\\alpha$ の点 $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$ と角 $\\beta$ の点 $\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$ をとります。この図は $\\alpha=\\frac{2\\pi}{3}$、$\\beta=\\frac{\\pi}{6}$ の場合です。",
+          "三角形 $\\mathrm{OPQ}$ を原点のまわりに $-\\beta$ だけ回すと、$\\mathrm{Q}$ は $\\mathrm{A}(1,\\,0)$ に、$\\mathrm{P}$ は角 $\\alpha-\\beta$ の点 $\\mathrm{R}$ に移ります。回しても長さは変わらないので、$\\mathrm{PQ}=\\mathrm{RA}$ です。",
+          "この両辺を座標で計算して2乗すると、$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$ が得られます。図の場合は、左辺が $\\cos\\frac{\\pi}{2}=0$、右辺が $-\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}+\\frac{\\sqrt{3}}{2}\\times\\frac{1}{2}=0$ で一致します。"
+        ],
+        "figures": [
+          {
+            "caption": "単位円上の $\\mathrm{P}$（角 $\\frac{2\\pi}{3}$）と $\\mathrm{Q}$（角 $\\frac{\\pi}{6}$）。全体を $-\\frac{\\pi}{6}$ 回すと、$\\mathrm{Q}$ は $\\mathrm{A}(1,\\,0)$ に、$\\mathrm{P}$ は $\\mathrm{R}(0,\\,1)$ に移ります。$\\mathrm{P}$ と $\\mathrm{Q}$ を結ぶ線分と、$\\mathrm{R}$ と $\\mathrm{A}$ を結ぶ線分は、どちらも中心角 $\\frac{\\pi}{2}$ の弦なので同じ長さです（この図では線分は描いていません）。",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  1.5
+                ],
+                "y": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": -0.5,
+                  "y": 0.8660254037844386,
+                  "label": "P",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.8660254037844386,
+                  "y": 0.5,
+                  "label": "Q",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "R",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "A",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$ で $\\beta=\\alpha$ とすると、左辺の値はいくつですか？",
+          "choices": null,
+          "answer": "1",
+          "why": "左辺は $\\cos0=1$ です。右辺は $\\cos^2\\alpha+\\sin^2\\alpha$ で、これも $1$ になり、相互関係と合っています。"
+        }
+      },
+      {
+        "heading": "ほかの3つの式は、置きかえで出る",
+        "paragraphs": [
+          "$\\cos(\\alpha-\\beta)$ の式の $\\beta$ を $-\\beta$ に置きかえると、$\\cos(-\\beta)=\\cos\\beta$、$\\sin(-\\beta)=-\\sin\\beta$ より $\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$ です。",
+          "$\\sin$ の式は、$\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$ を使って $\\cos$ の式から導けます。結果は $\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$ です。",
+          "たとえば $\\cos\\frac{11\\pi}{12}=\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)=-\\frac{1}{2}\\times\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{3}}{2}\\times\\frac{\\sqrt{2}}{2}=-\\frac{\\sqrt{2}+\\sqrt{6}}{4}$ です。$\\frac{11\\pi}{12}$ は第2象限の角なので、$\\cos$ が負になることとも合います。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\sin(\\alpha-\\beta)$ を表す式は？",
+          "choices": [
+            "$\\sin\\alpha\\sin\\beta-\\cos\\alpha\\cos\\beta$",
+            "$\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$",
+            "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$"
+          ],
+          "answer": "$\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta$",
+          "why": "$\\sin$ の加法定理は「$\\sin\\cos$」と「$\\cos\\sin$」の組み合わせで、差のときは間の符号が $-$ になります。"
+        }
+      },
+      {
+        "heading": "知っている角の和や差に分ける",
+        "paragraphs": [
+          "加法定理で値を求めるときは、角を $\\frac{\\pi}{6},\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{3}$ やその仲間（$\\frac{2\\pi}{3}$ や $\\frac{3\\pi}{4}$ など）の和や差に分けます。分母が $12$ の角は、分母が $3$ と $4$ の角の組み合わせで作れます。",
+          "たとえば $\\frac{17\\pi}{12}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$ です。分け方は1通りとは限りませんが、どれを使っても答えは同じになります。",
+          "最後に、求めた値の符号が、もとの角の象限と合っているかを確かめます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\frac{17\\pi}{12}$ を、特別な角の和で表したものは？",
+          "choices": [
+            "$\\frac{\\pi}{3}+\\frac{\\pi}{4}$",
+            "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+            "$\\frac{\\pi}{2}+\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}$",
+          "why": "$\\frac{3\\pi}{4}+\\frac{2\\pi}{3}=\\frac{9\\pi}{12}+\\frac{8\\pi}{12}=\\frac{17\\pi}{12}$ です。ほかの2つは和が $\\pi$ より小さく、$\\frac{17\\pi}{12}$ にはなりません。"
+        }
+      },
+      {
+        "heading": "tan の加法定理",
+        "paragraphs": [
+          "$\\tan(\\alpha+\\beta)=\\frac{\\sin(\\alpha+\\beta)}{\\cos(\\alpha+\\beta)}$ に $\\sin$ と $\\cos$ の加法定理を入れ、分母と分子を $\\cos\\alpha\\cos\\beta$ でわると、$\\tan(\\alpha+\\beta)=\\frac{\\tan\\alpha+\\tan\\beta}{1-\\tan\\alpha\\tan\\beta}$ になります。",
+          "差のときは符号が入れかわり、$\\tan(\\alpha-\\beta)=\\frac{\\tan\\alpha-\\tan\\beta}{1+\\tan\\alpha\\tan\\beta}$ です。坂の例では $\\tan\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)=\\frac{1-\\frac{\\sqrt{3}}{3}}{1+\\frac{\\sqrt{3}}{3}}=\\frac{3-\\sqrt{3}}{3+\\sqrt{3}}=2-\\sqrt{3}$ です。",
+          "分母が $0$ になるときは、$\\tan(\\alpha\\pm\\beta)$ が定義されない（角が $\\frac{\\pi}{2}$ などになる）ときです。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\tan\\alpha=\\frac{1}{2}$、$\\tan\\beta=\\frac{1}{3}$ のとき、$\\tan(\\alpha+\\beta)$ はいくつですか？",
+          "choices": null,
+          "answer": "1",
+          "why": "$\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{2}\\times\\frac{1}{3}}=\\frac{\\frac{5}{6}}{\\frac{5}{6}}=1$ です。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "加法定理",
+        "fold": null,
+        "paragraphs": [
+          "さっきの4つの式をまとめたものが、正弦・余弦の加法定理です。複号同順（上の符号どうし、下の符号どうしを組み合わせる）で読みます。"
+        ],
+        "formulas": [
+          "\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta",
+          "\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta"
+        ],
+        "after": [
+          "$\\sin$ の式は符号がそのまま、$\\cos$ の式は符号が逆（$\\pm$ に対して $\\mp$）になります。",
+          "取り違えやすい点：$\\cos(\\alpha+\\beta)$ の間の符号は $-$ です。$+$ にすると、たとえば $\\cos\\left(\\frac{\\pi}{4}+\\frac{\\pi}{6}\\right)$ が $\\cos\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$ と同じ値になってしまいます。",
+          "取り違えやすい点：$\\sin(\\alpha+\\beta)=\\sin\\alpha+\\sin\\beta$ ではありません。$\\alpha=\\beta=\\frac{\\pi}{4}$ なら、左辺は $\\sin\\frac{\\pi}{2}=1$、右辺は $\\sqrt{2}$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "cos(α−β) の証明",
+        "fold": "derivation",
+        "paragraphs": [
+          "さっきの「2点の距離」による導出を、式で書きます。単位円上の $\\mathrm{P}(\\cos\\alpha,\\,\\sin\\alpha)$、$\\mathrm{Q}(\\cos\\beta,\\,\\sin\\beta)$、$\\mathrm{R}(\\cos(\\alpha-\\beta),\\,\\sin(\\alpha-\\beta))$、$\\mathrm{A}(1,\\,0)$ について、$\\mathrm{PQ}^2=\\mathrm{RA}^2$ です。"
+        ],
+        "formulas": [
+          "\\mathrm{PQ}^2=(\\cos\\alpha-\\cos\\beta)^2+(\\sin\\alpha-\\sin\\beta)^2=2-2(\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta)",
+          "\\mathrm{RA}^2=\\{\\cos(\\alpha-\\beta)-1\\}^2+\\sin^2(\\alpha-\\beta)=2-2\\cos(\\alpha-\\beta)"
+        ],
+        "after": [
+          "展開では $\\sin^2\\theta+\\cos^2\\theta=1$ を使っています。2つの式を等しいとおくと、$\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta$ が得られます。",
+          "この証明は点の位置だけを使っているので、$\\alpha,\\ \\beta$ がどんな角でも成り立ちます。",
+          "導出を見る：$\\sin$ の式は、$\\sin\\theta=\\cos\\left(\\frac{\\pi}{2}-\\theta\\right)$ と $\\cos\\theta=\\sin\\left(\\frac{\\pi}{2}-\\theta\\right)$ を使います。1つ目は $\\cos(\\alpha-\\beta)$ の式で $\\alpha=\\frac{\\pi}{2}$ とおくと出て、2つ目は1つ目の $\\theta$ を $\\frac{\\pi}{2}-\\theta$ に置きかえると出ます。$\\sin(\\alpha+\\beta)=\\cos\\left\\{\\left(\\frac{\\pi}{2}-\\alpha\\right)-\\beta\\right\\}=\\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)\\cos\\beta+\\sin\\left(\\frac{\\pi}{2}-\\alpha\\right)\\sin\\beta=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$ です。$\\beta$ を $-\\beta$ に置きかえると、$\\sin(\\alpha-\\beta)$ の式になります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "正接の加法定理",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $\\tan$ の式は、次のように書けます（複号同順）。$\\tan\\alpha,\\ \\tan\\beta,\\ \\tan(\\alpha\\pm\\beta)$ がどれも定義されるときに成り立ちます。"
+        ],
+        "formulas": [
+          "\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}"
+        ],
+        "after": [
+          "分子は符号がそのまま、分母は符号が逆になります。分母 $1\\mp\\tan\\alpha\\tan\\beta$ が $0$ のときは、$\\cos(\\alpha\\pm\\beta)=0$ で、$\\tan(\\alpha\\pm\\beta)$ は定義されません。",
+          "取り違えやすい点：$\\tan\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)$ は、分母が $1-\\sqrt{3}\\times\\frac{\\sqrt{3}}{3}=0$ で定義されません（角は $\\frac{\\pi}{2}$）。分母を $1+\\tan\\alpha\\tan\\beta$ としてしまうと、$\\frac{2\\sqrt{3}}{3}$ という誤った値が出てしまいます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "値を求める手順",
+        "fold": null,
+        "paragraphs": [
+          "さっきの例をまとめると、加法定理で三角関数の値を求める手順は次のとおりです。"
+        ],
+        "after": [
+          "(1) 角を、値のわかる2つの角の和か差に分ける。(2) 加法定理に代入して計算する。(3) 分母に根号があれば有理化し、符号がもとの角の象限と合うかを確かめる。",
+          "$\\sin\\alpha$ だけが与えられたときは、相互関係で $\\cos\\alpha$ を求めてから加法定理を使います。このとき、角の範囲（象限）から $\\cos\\alpha$ の符号を決めます。",
+          "取り違えやすい点：$\\alpha$ が第2象限の角なら $\\cos\\alpha<0$ です。$\\cos^2\\alpha$ から正の値だけをとると、加法定理の結果の符号まで変わってしまいます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "2直線のなす角",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $\\tan$ の差の式は、2直線のなす角に使えます。直線 $y=m_1x$ と $y=m_2x$ が $x$ 軸の正の向きとつくる角を $\\alpha,\\ \\beta$ とすると、$m_1=\\tan\\alpha$、$m_2=\\tan\\beta$ です。"
+        ],
+        "formulas": [
+          "\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|\\qquad\\left(0<\\theta<\\frac{\\pi}{2},\\ 1+m_1m_2\\neq0\\right)"
+        ],
+        "after": [
+          "2直線のなす角は、$\\alpha-\\beta$ の大きさか、それを $\\pi$ から引いた角のどちらかです。鋭角のほうを $\\theta$ とすると、$\\tan\\theta$ は $\\tan(\\alpha-\\beta)$ の絶対値になります。たとえば $y=2x$ と $y=3x$ では、$\\tan\\theta=\\left|\\frac{3-2}{1+6}\\right|=\\frac{1}{7}$ です。",
+          "$1+m_1m_2=0$、つまり $m_1m_2=-1$ のときは、2直線は垂直で、なす角は $\\frac{\\pi}{2}$ です。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\tan\\frac{11\\pi}{12}$ の値を求めてください。",
+        "steps": [
+          "$\\frac{11\\pi}{12}=\\frac{2\\pi}{3}+\\frac{\\pi}{4}$ で、$\\tan\\frac{2\\pi}{3}=-\\sqrt{3}$、$\\tan\\frac{\\pi}{4}=1$。",
+          "$\\tan\\frac{11\\pi}{12}=\\frac{-\\sqrt{3}+1}{1-(-\\sqrt{3})\\times1}=\\frac{1-\\sqrt{3}}{1+\\sqrt{3}}$。",
+          "分母と分子に $1-\\sqrt{3}$ をかけて、$\\frac{(1-\\sqrt{3})^2}{1-3}=\\frac{4-2\\sqrt{3}}{-2}=-2+\\sqrt{3}$。",
+          "$\\frac{11\\pi}{12}$ は第2象限の角なので $\\tan$ は負で、$-2+\\sqrt{3}$（約 $-0.268$）は負なので合っています。"
+        ],
+        "answer": "$-2+\\sqrt{3}$（約 $-0.268$）"
+      },
+      {
+        "prompt": "$\\frac{\\pi}{2}<\\alpha<\\pi$、$0<\\beta<\\frac{\\pi}{2}$ で、$\\sin\\alpha=\\frac{4}{5}$、$\\cos\\beta=\\frac{12}{13}$ のとき、$\\sin(\\alpha+\\beta)$ と $\\cos(\\alpha+\\beta)$ を求めてください。",
+        "steps": [
+          "$\\alpha$ は第2象限なので $\\cos\\alpha<0$ で、$\\cos\\alpha=-\\sqrt{1-\\frac{16}{25}}=-\\frac{3}{5}$。",
+          "$\\beta$ は第1象限なので $\\sin\\beta>0$ で、$\\sin\\beta=\\sqrt{1-\\frac{144}{169}}=\\frac{5}{13}$。",
+          "$\\sin(\\alpha+\\beta)=\\frac{4}{5}\\times\\frac{12}{13}+\\left(-\\frac{3}{5}\\right)\\times\\frac{5}{13}=\\frac{48-15}{65}=\\frac{33}{65}$。",
+          "$\\cos(\\alpha+\\beta)=\\left(-\\frac{3}{5}\\right)\\times\\frac{12}{13}-\\frac{4}{5}\\times\\frac{5}{13}=\\frac{-36-20}{65}=-\\frac{56}{65}$。"
+        ],
+        "answer": "$\\sin(\\alpha+\\beta)=\\frac{33}{65}$、$\\cos(\\alpha+\\beta)=-\\frac{56}{65}$"
+      },
+      {
+        "prompt": "2直線 $y=3x$ と $y=-2x$ のなす角 $\\theta$（$0<\\theta<\\frac{\\pi}{2}$）を求めてください。",
+        "steps": [
+          "$m_1=3$、$m_2=-2$ で、$1+m_1m_2=1-6=-5\\neq0$ なので垂直ではありません。",
+          "$\\tan\\theta=\\left|\\frac{3-(-2)}{1+3\\times(-2)}\\right|=\\left|\\frac{5}{-5}\\right|=1$。",
+          "$0<\\theta<\\frac{\\pi}{2}$ で $\\tan\\theta=1$ となるのは $\\theta=\\frac{\\pi}{4}$。"
+        ],
+        "answer": "$\\theta=\\frac{\\pi}{4}$（$45^\\circ$）"
+      }
+    ],
+    "summary": [
+      "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$、$\\cos(\\alpha\\pm\\beta)=\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta$（複号同順）で、$\\sin(\\alpha+\\beta)$ は $\\sin\\alpha+\\sin\\beta$ ではありません。",
+      "$\\tan(\\alpha\\pm\\beta)=\\frac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}$ で、分母が $0$ のときは定義されません。",
+      "値を求めるときは特別な角の和や差に分け、$\\cos\\alpha$ などを相互関係で求めるときは象限で符号を決め、最後に結果の符号を確かめます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/double-angle": {
+    "hook": {
+      "title": "ボールをいちばん遠くへ投げるなら、何度の角度？",
+      "lead": [
+        "空気の抵抗を考えないとき、地面から速さ $v$、角度 $\\theta$ で投げたボールが落ちるまでに進む距離は $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$ です（$g$ は重力加速度）。角度を大きくすると $\\sin\\theta$ は増えますが、$\\cos\\theta$ は減ります。いちばん遠くへ飛ぶのは何度のときでしょうか。",
+        "$2\\sin\\theta\\cos\\theta$ は、2倍角の公式で $\\sin2\\theta$ という1つの $\\sin$ にまとまります。$\\sin2\\theta$ が最大の $1$ になるのは $2\\theta=90^\\circ$、つまり $\\theta=45^\\circ$ のときです。$30^\\circ$ と $60^\\circ$ で投げると、$2\\theta$ は $60^\\circ$ と $120^\\circ$ で、$\\sin60^\\circ=\\sin120^\\circ$ なので同じ所に落ちることもわかります。",
+        "この授業では、加法定理から2倍角の公式を作り、それを裏返して半角の公式を導きます。2乗の式を1次の式に直す「次数を下げる」使い方まで見ていきます。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "sin 2θ は 2sin θ ではない",
+        "paragraphs": [
+          "$\\theta=\\frac{\\pi}{6}$ のとき、$\\sin2\\theta=\\sin\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{2}$（約 $0.87$）ですが、$2\\sin\\theta=2\\times\\frac{1}{2}=1$ です。角を2倍にしても、$\\sin$ の値は2倍になりません。",
+          "加法定理 $\\sin(\\alpha+\\beta)=\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta$ で $\\alpha=\\beta=\\theta$ とおくと、$\\sin2\\theta=\\sin\\theta\\cos\\theta+\\cos\\theta\\sin\\theta=2\\sin\\theta\\cos\\theta$ です。$\\theta=\\frac{\\pi}{6}$ なら $2\\times\\frac{1}{2}\\times\\frac{\\sqrt{3}}{2}=\\frac{\\sqrt{3}}{2}$ で、たしかに $\\sin\\frac{\\pi}{3}$ と一致します。",
+          "逆向きに読むと、$\\sin\\theta\\cos\\theta$ のような積を $\\frac{1}{2}\\sin2\\theta$ と1つの $\\sin$ にまとめられます。冒頭のボールの距離 $\\frac{2v^2\\sin\\theta\\cos\\theta}{g}$ が $\\frac{v^2\\sin2\\theta}{g}$ になったのは、この使い方です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$2\\sin\\frac{5\\pi}{12}\\cos\\frac{5\\pi}{12}$ の値は？",
+          "choices": [
+            "$\\frac{\\sqrt{3}}{2}$",
+            "$\\frac{1}{2}$",
+            "$1$"
+          ],
+          "answer": "$\\frac{1}{2}$",
+          "why": "$2\\sin\\theta\\cos\\theta=\\sin2\\theta$ なので、$\\sin\\left(2\\times\\frac{5\\pi}{12}\\right)=\\sin\\frac{5\\pi}{6}=\\frac{1}{2}$ です。$\\frac{5\\pi}{6}$ は第2象限の角で、$\\sin$ は正です。"
+        }
+      },
+      {
+        "heading": "cos 2θ には3つの形がある",
+        "paragraphs": [
+          "$\\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta$ で $\\alpha=\\beta=\\theta$ とおくと、$\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta$ です。",
+          "ここで $\\sin^2\\theta+\\cos^2\\theta=1$ を使い、$\\sin^2\\theta$ を $1-\\cos^2\\theta$ に置きかえると $\\cos2\\theta=2\\cos^2\\theta-1$、$\\cos^2\\theta$ を $1-\\sin^2\\theta$ に置きかえると $\\cos2\\theta=1-2\\sin^2\\theta$ になります。3つは同じものを別の形で書いただけです。",
+          "$\\cos\\theta$ だけがわかっているなら $2\\cos^2\\theta-1$、$\\sin\\theta$ だけなら $1-2\\sin^2\\theta$ を使うと、もう一方を求めずにすみます。たとえば $\\sin\\theta=\\frac{1}{3}$ なら、$\\cos2\\theta=1-2\\times\\frac{1}{9}=\\frac{7}{9}$ です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos\\theta=\\frac{1}{4}$ のとき、$\\cos2\\theta$ の値は？",
+          "choices": null,
+          "answer": "-7/8",
+          "why": "$\\cos2\\theta=2\\cos^2\\theta-1=2\\times\\frac{1}{16}-1=\\frac{1}{8}-1=-\\frac{7}{8}$ です。"
+        }
+      },
+      {
+        "heading": "2乗を、角が2倍の1次式に直す",
+        "paragraphs": [
+          "$\\cos2\\theta=1-2\\sin^2\\theta$ を $\\sin^2\\theta$ について解くと $\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$、$\\cos2\\theta=2\\cos^2\\theta-1$ を $\\cos^2\\theta$ について解くと $\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$ です。2乗の式が、角を2倍にした $\\cos$ の1次の式になります。",
+          "$\\theta=\\frac{\\pi}{6}$ で確かめると、$\\sin^2\\frac{\\pi}{6}=\\frac{1}{4}$、$\\frac{1-\\cos\\frac{\\pi}{3}}{2}=\\frac{1-\\frac{1}{2}}{2}=\\frac{1}{4}$ で一致します。この変形を「次数を下げる」といい、2乗を含む式の値の範囲やグラフを調べるときに使います。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos^2\\frac{\\pi}{12}$ を $\\frac{1+\\cos\\square}{2}$ の形で表すとき、□ に入る角は？",
+          "choices": [
+            "$\\frac{\\pi}{24}$",
+            "$\\frac{\\pi}{3}$",
+            "$\\frac{\\pi}{6}$"
+          ],
+          "answer": "$\\frac{\\pi}{6}$",
+          "why": "$\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$ で、右辺の角は左辺の角の2倍なので、$2\\times\\frac{\\pi}{12}=\\frac{\\pi}{6}$ です。"
+        }
+      },
+      {
+        "heading": "角を半分にして読むと、半角の公式",
+        "paragraphs": [
+          "$\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$ の $\\theta$ を $\\frac{\\theta}{2}$ に置きかえると、$\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$ です。同じように $\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$ で、これらを半角の公式といいます。値のわかる角の半分の角について、$\\sin$ や $\\cos$ の値が求められます。",
+          "たとえば $\\sin^2\\frac{\\pi}{12}=\\frac{1-\\cos\\frac{\\pi}{6}}{2}=\\frac{2-\\sqrt{3}}{4}$ です。左辺は2乗なので、$\\sin\\frac{\\pi}{12}$ は平方根をとって求めます。$\\frac{\\pi}{12}$ は第1象限の角で $\\sin$ は正なので、$\\sin\\frac{\\pi}{12}=\\frac{\\sqrt{2-\\sqrt{3}}}{2}$ です。",
+          "加法定理で $\\sin\\left(\\frac{\\pi}{4}-\\frac{\\pi}{6}\\right)$ と計算すると $\\frac{\\sqrt{6}-\\sqrt{2}}{4}$ になりますが、2乗すると $\\frac{8-2\\sqrt{12}}{16}=\\frac{2-\\sqrt{3}}{4}$ で、どちらも約 $0.259$ の同じ値です。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\pi<\\theta<2\\pi$ のとき、$\\cos\\frac{\\theta}{2}$ の符号は？",
+          "choices": [
+            "負",
+            "正",
+            "正にも負にもなる"
+          ],
+          "answer": "負",
+          "why": "$\\pi<\\theta<2\\pi$ なら $\\frac{\\pi}{2}<\\frac{\\theta}{2}<\\pi$ で、$\\frac{\\theta}{2}$ は第2象限の角です。第2象限では $\\cos$ は負です。"
+        }
+      },
+      {
+        "heading": "どの形を使うかは、そろえたい関数で決める",
+        "paragraphs": [
+          "$\\cos2x$ と $\\cos x$ がまざった式は、$\\cos2x=2\\cos^2x-1$ を使うと $\\cos x$ だけの式になります。$\\sin x$ とまざっているなら、$1-2\\sin^2x$ を使います。",
+          "たとえば $\\cos2x+\\sin x$ は $1-2\\sin^2x+\\sin x$ で、$t=\\sin x$ とおくと $t$ の2次式 $-2t^2+t+1$ です。$-2t^2+t+1=-2\\left(t-\\frac{1}{4}\\right)^2+\\frac{9}{8}$ で、$t$ は $-1\\le t\\le1$ を動くので、最大値は $t=\\frac{1}{4}$ のときの $\\frac{9}{8}$、最小値は $t=-1$ のときの $-2$ です。",
+          "積 $\\sin x\\cos x$ を含む式なら、$\\frac{1}{2}\\sin2x$ に直すと角が $2x$ の1つの $\\sin$ になります。どの形にするかは、式の中のほかの項が $\\sin x$、$\\cos x$、$\\sin2x$ のどれと仲間かを見て決めます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\cos2x-4\\cos x$ を $\\cos x$ だけの式に直すとき、$\\cos2x$ はどの形にしますか？",
+          "choices": [
+            "$\\cos^2x-\\sin^2x$",
+            "$1-2\\sin^2x$",
+            "$2\\cos^2x-1$"
+          ],
+          "answer": "$2\\cos^2x-1$",
+          "why": "$\\cos x$ だけの式にしたいので、$\\cos2x=2\\cos^2x-1$ を使い、$2\\cos^2x-4\\cos x-1$ とします。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "2倍角の公式",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $\\sin2\\theta$ と $\\cos2\\theta$ の式は、正確には加法定理で $\\alpha=\\beta=\\theta$ とおいたもので、どんな角 $\\theta$ でも成り立ちます。$\\tan$ についても、正接の加法定理から同じように導けます。"
+        ],
+        "formulas": [
+          "\\sin2\\theta=2\\sin\\theta\\cos\\theta",
+          "\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta",
+          "\\tan2\\theta=\\frac{2\\tan\\theta}{1-\\tan^2\\theta}"
+        ],
+        "after": [
+          "$\\tan2\\theta$ の式は、$\\tan\\theta$ と $\\tan2\\theta$ がどちらも定義されるときに使います。$\\tan\\theta=\\pm1$ のときは分母が $0$ で、$2\\theta=\\frac{\\pi}{2}+n\\pi$（$n$ は整数）となり、$\\tan2\\theta$ は定義されません。",
+          "たとえば $\\tan\\theta=\\frac{1}{2}$ なら、$\\tan2\\theta=\\frac{2\\times\\frac{1}{2}}{1-\\frac{1}{4}}=\\frac{1}{\\frac{3}{4}}=\\frac{4}{3}$ です。",
+          "取り違えやすい点：$\\sin2\\theta=2\\sin\\theta$ ではありません。加法定理から、$\\cos\\theta$ がかかった $2\\sin\\theta\\cos\\theta$ になります。",
+          "取り違えやすい点：$\\cos2\\theta$ を $\\cos\\theta$ だけで書くと $2\\cos^2\\theta-1$ です。$1-2\\cos^2\\theta$ とすると符号が逆になります。$\\theta=0$ を入れると、$\\cos0=1$ に対して $2-1=1$ で合い、$1-2=-1$ では合いません。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "2倍の角の値と符号",
+        "fold": null,
+        "paragraphs": [
+          "さっき見たように、$\\cos2\\theta$ は $\\cos\\theta$ か $\\sin\\theta$ の一方の値だけで決まります。一方、$\\sin2\\theta$ には $\\sin\\theta$ と $\\cos\\theta$ の両方が要るので、足りないほうを相互関係 $\\sin^2\\theta+\\cos^2\\theta=1$ から求めます。このとき符号を決めるために、$\\theta$ の範囲（象限）が必要です。",
+          "角そのものがわかっているときは、公式を使うより先に $2\\theta$ を計算して、その角の値を求めるほうが早いこともあります。たとえば $\\theta=\\frac{5\\pi}{6}$ なら $2\\theta=\\frac{5\\pi}{3}$ で、第4象限の角なので $\\sin2\\theta=\\sin\\frac{5\\pi}{3}=-\\frac{\\sqrt{3}}{2}$ です。"
+        ],
+        "after": [
+          "公式で計算しても $2\\sin\\frac{5\\pi}{6}\\cos\\frac{5\\pi}{6}=2\\times\\frac{1}{2}\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\frac{\\sqrt{3}}{2}$ で、同じ値になります。",
+          "取り違えやすい点：$\\theta$ が第2象限でも、$2\\theta$ が第2象限とは限りません。$\\frac{\\pi}{2}<\\theta<\\pi$ なら $\\pi<2\\theta<2\\pi$ で、$2\\theta$ は第3象限か第4象限の角（または $\\frac{3\\pi}{2}$）です。答えの符号は $2\\theta$ の位置で確かめます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "半角の公式",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「角を半分にして読む」式は、正確には次の3つです。$\\tan$ の式は、$\\sin^2$ の式を $\\cos^2$ の式でわったものです。"
+        ],
+        "formulas": [
+          "\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2},\\qquad \\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}",
+          "\\tan^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{1+\\cos\\theta}\\qquad(\\cos\\theta\\neq-1)"
+        ],
+        "after": [
+          "どれも左辺が2乗の形です。$\\sin\\frac{\\theta}{2}$ などそのものを求めるときは、平方根をとり、$\\frac{\\theta}{2}$ がどの象限の角かで $+$ か $-$ を選びます。",
+          "たとえば $\\tan^2\\frac{\\pi}{8}=\\frac{1-\\cos\\frac{\\pi}{4}}{1+\\cos\\frac{\\pi}{4}}=\\frac{2-\\sqrt{2}}{2+\\sqrt{2}}=3-2\\sqrt{2}=(\\sqrt{2}-1)^2$ で、$\\frac{\\pi}{8}$ は第1象限の角なので $\\tan\\frac{\\pi}{8}=\\sqrt{2}-1$ です。",
+          "$\\cos\\theta=-1$（$\\theta=\\pi+2n\\pi$）のときは $\\frac{\\theta}{2}=\\frac{\\pi}{2}+n\\pi$ で $\\cos\\frac{\\theta}{2}=0$ となり、$\\tan\\frac{\\theta}{2}$ は定義されません。",
+          "取り違えやすい点：$\\cos$ の半角の公式は分子が $1+\\cos\\theta$、$\\sin$ は $1-\\cos\\theta$ です。$\\theta=0$ を入れると $\\cos^20=1$ に対して $\\frac{1+1}{2}=1$ で合うことから、どちらがどちらか確かめられます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "次数を下げる公式",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「2乗を1次に直す」式は、半角の公式と同じものを角 $\\theta$ と $2\\theta$ で書いたものです。積 $\\sin\\theta\\cos\\theta$ も、2倍角の公式から1次の式になります。"
+        ],
+        "formulas": [
+          "\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2},\\qquad \\cos^2\\theta=\\frac{1+\\cos2\\theta}{2},\\qquad \\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta"
+        ],
+        "after": [
+          "この図のように、$y=\\cos^2x$ は $y=\\cos2x$ のグラフを縦に $\\frac{1}{2}$ 倍し、上に $\\frac{1}{2}$ だけずらした形です。2乗のままでは見えにくい周期や値の範囲が、次数を下げると読めます。",
+          "$\\sin\\theta\\cos\\theta=\\frac{1}{2}\\sin2\\theta$ からは、$\\sin\\theta\\cos\\theta$ の最大値が $\\frac{1}{2}$、最小値が $-\\frac{1}{2}$ であることもすぐにわかります。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\cos^2x$ のグラフ（実線）。$\\frac{1+\\cos2x}{2}$ と同じなので、値は $0$ から $1$ の間を動き、周期は $\\pi$ です。点線は $y=\\cos x$ です。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.4,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)^2",
+                  "label": "y = cos(x)²"
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 1.5707963267948966,
+                  "y": 0,
+                  "label": "(π/2, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 1,
+                  "label": "(π, 1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "2倍角を含む方程式",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「そろえたい関数で形を選ぶ」は、方程式を解くときにも使います。角が $x$ と $2x$ でまざった方程式は、2倍角の公式で角を $x$ にそろえ、因数分解して $\\sin x=\\square$ や $\\cos x=\\square$ の形にします。"
+        ],
+        "after": [
+          "たとえば $0\\le x<2\\pi$ で $\\sin2x=\\sin x$ なら、$2\\sin x\\cos x-\\sin x=0$、$\\sin x(2\\cos x-1)=0$ です。$\\sin x=0$ から $x=0,\\ \\pi$、$\\cos x=\\frac{1}{2}$ から $x=\\frac{\\pi}{3},\\ \\frac{5\\pi}{3}$ で、解は4つです。",
+          "取り違えやすい点：$2\\sin x\\cos x=\\sin x$ の両辺を $\\sin x$ でわって $2\\cos x=1$ とすると、$\\sin x=0$ となる解 $x=0,\\ \\pi$ を落とします。わる代わりに、共通因数でくくって因数分解します。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "3倍角の公式",
+        "fold": "advanced",
+        "paragraphs": [
+          "$3\\theta=2\\theta+\\theta$ と考えて、加法定理と2倍角の公式を使うと、$\\sin3\\theta$ と $\\cos3\\theta$ も $\\theta$ の式で表せます。"
+        ],
+        "formulas": [
+          "\\sin3\\theta=3\\sin\\theta-4\\sin^3\\theta,\\qquad \\cos3\\theta=4\\cos^3\\theta-3\\cos\\theta"
+        ],
+        "after": [
+          "$\\sin$ のほうは、$\\sin3\\theta=\\sin2\\theta\\cos\\theta+\\cos2\\theta\\sin\\theta=2\\sin\\theta\\cos^2\\theta+(1-2\\sin^2\\theta)\\sin\\theta$ で、$\\cos^2\\theta=1-\\sin^2\\theta$ を入れて整理すると得られます。",
+          "$\\theta=\\frac{\\pi}{6}$ で確かめると、左辺は $\\sin\\frac{\\pi}{2}=1$、右辺は $3\\times\\frac{1}{2}-4\\times\\frac{1}{8}=1$ で一致します。"
+        ]
+      },
+      {
+        "heading": "tan(θ/2) で sin θ と cos θ を表す",
+        "fold": "advanced",
+        "paragraphs": [
+          "$t=\\tan\\frac{\\theta}{2}$ とおくと、$\\sin\\theta$ と $\\cos\\theta$ をどちらも $t$ の分数式で表せます（$\\cos\\frac{\\theta}{2}\\neq0$ のとき）。"
+        ],
+        "formulas": [
+          "\\sin\\theta=\\frac{2t}{1+t^2},\\qquad \\cos\\theta=\\frac{1-t^2}{1+t^2}"
+        ],
+        "after": [
+          "$\\sin\\theta=2\\sin\\frac{\\theta}{2}\\cos\\frac{\\theta}{2}=2\\tan\\frac{\\theta}{2}\\cos^2\\frac{\\theta}{2}$ で、$\\cos^2\\frac{\\theta}{2}=\\frac{1}{1+\\tan^2\\frac{\\theta}{2}}$ を使うと1つ目の式になります。2つ目も $\\cos\\theta=\\cos^2\\frac{\\theta}{2}-\\sin^2\\frac{\\theta}{2}$ から同じように導けます。",
+          "$\\theta=\\frac{\\pi}{2}$ で確かめると $t=\\tan\\frac{\\pi}{4}=1$ で、$\\sin\\theta=\\frac{2}{2}=1$、$\\cos\\theta=\\frac{0}{2}=0$ と一致します。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\frac{\\pi}{2}<\\alpha<\\pi$ で $\\sin\\alpha=\\frac{3}{5}$ のとき、$\\sin2\\alpha$ と $\\cos2\\alpha$ の値を求めてください。",
+        "steps": [
+          "$\\alpha$ は第2象限の角なので $\\cos\\alpha<0$ で、$\\cos\\alpha=-\\sqrt{1-\\frac{9}{25}}=-\\frac{4}{5}$。",
+          "$\\sin2\\alpha=2\\sin\\alpha\\cos\\alpha=2\\times\\frac{3}{5}\\times\\left(-\\frac{4}{5}\\right)=-\\frac{24}{25}$。",
+          "$\\cos2\\alpha=1-2\\sin^2\\alpha=1-2\\times\\frac{9}{25}=\\frac{7}{25}$。",
+          "$\\pi<2\\alpha<2\\pi$ で、$\\sin2\\alpha<0$、$\\cos2\\alpha>0$ なので、$2\\alpha$ は第4象限の角です。符号の組が合っています。"
+        ],
+        "answer": "$\\sin2\\alpha=-\\frac{24}{25}$、$\\cos2\\alpha=\\frac{7}{25}$"
+      },
+      {
+        "prompt": "半角の公式を使って、$\\cos\\frac{11\\pi}{12}$ の値を求めてください。",
+        "steps": [
+          "$\\frac{11\\pi}{12}$ は $\\frac{11\\pi}{6}$ の半分なので、$\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\cos\\frac{11\\pi}{6}}{2}$。",
+          "$\\cos\\frac{11\\pi}{6}=\\frac{\\sqrt{3}}{2}$（第4象限）なので、$\\cos^2\\frac{11\\pi}{12}=\\frac{1+\\frac{\\sqrt{3}}{2}}{2}=\\frac{2+\\sqrt{3}}{4}$。",
+          "$\\frac{11\\pi}{12}$ は第2象限の角で $\\cos$ は負なので、$\\cos\\frac{11\\pi}{12}=-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$。",
+          "加法定理で $\\cos\\left(\\frac{2\\pi}{3}+\\frac{\\pi}{4}\\right)$ として求めた $-\\frac{\\sqrt{6}+\\sqrt{2}}{4}$ と同じ値で、どちらも約 $-0.966$ です。"
+        ],
+        "answer": "$-\\frac{\\sqrt{2+\\sqrt{3}}}{2}$（約 $-0.966$）"
+      },
+      {
+        "prompt": "$0\\le x<2\\pi$ のとき、方程式 $\\cos2x=\\cos x$ を解いてください。",
+        "steps": [
+          "$\\cos x$ にそろえるため $\\cos2x=2\\cos^2x-1$ を使うと、$2\\cos^2x-1=\\cos x$。",
+          "整理して $2\\cos^2x-\\cos x-1=0$、因数分解して $(2\\cos x+1)(\\cos x-1)=0$。",
+          "$\\cos x=1$ から $x=0$、$\\cos x=-\\frac{1}{2}$ から $x=\\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$。",
+          "たとえば $x=\\frac{2\\pi}{3}$ なら、左辺 $\\cos\\frac{4\\pi}{3}=-\\frac{1}{2}$、右辺 $\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}$ で成り立ちます。"
+        ],
+        "answer": "$x=0,\\ \\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}$"
+      }
+    ],
+    "summary": [
+      "2倍角の公式は $\\sin2\\theta=2\\sin\\theta\\cos\\theta$、$\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta$ で、加法定理で $\\alpha=\\beta=\\theta$ とおいて得られます。",
+      "半角の公式 $\\sin^2\\frac{\\theta}{2}=\\frac{1-\\cos\\theta}{2}$、$\\cos^2\\frac{\\theta}{2}=\\frac{1+\\cos\\theta}{2}$ は2乗の形なので、平方根をとるときは $\\frac{\\theta}{2}$ の象限で符号を決めます。",
+      "$\\sin^2\\theta=\\frac{1-\\cos2\\theta}{2}$、$\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$ で次数を下げ、$\\cos2\\theta$ はそろえたい関数に合わせて3つの形から選びます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/synthesis": {
+    "hook": {
+      "title": "sin x と cos x を足すと、波の高さは 2 になる？",
+      "lead": [
+        "$y=\\sin x$ も $y=\\cos x$ も、高さ（最大値）$1$ の波です。2つを足した $y=\\sin x+\\cos x$ の最大値は $1+1=2$ になりそうですが、実際は約 $1.41$ にしかなりません。",
+        "$\\sin x$ が最大になるのは $x=\\frac{\\pi}{2}$、$\\cos x$ が最大になるのは $x=0$ で、山の位置がずれているからです。じつは $\\sin x+\\cos x$ は、高さ $\\sqrt{2}$ の1つの $\\sin$ の波 $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$ にまとまります。",
+        "このように $a\\sin x+b\\cos x$ を1つの $\\sin$ の式にまとめることを、三角関数の合成といいます。同じ周期の $\\sin$ の形の波を2つ重ねると、（ちょうど打ち消し合う場合を除いて）同じ周期の $\\sin$ の形の波が1つできることも、この計算で説明できます。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "足した波も、1つの sin の波",
+        "paragraphs": [
+          "$y=\\sin x+\\cos x$ の値を $x=0,\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{4},\\ \\pi$ で計算すると、$1,\\ \\sqrt{2},\\ 1,\\ 0,\\ -1$ です。この図のように、グラフは $\\sin x$ と同じ周期 $2\\pi$ の波で、高さは $\\sqrt{2}$、山は $x=\\frac{\\pi}{4}$ にあります。",
+          "$y=\\sqrt{2}\\sin x$ のグラフを左へ $\\frac{\\pi}{4}$ だけずらした波と考えると、$\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$ と書けます。$x=0$ を入れると $\\sqrt{2}\\sin\\frac{\\pi}{4}=\\sqrt{2}\\times\\frac{\\sqrt{2}}{2}=1$ で、表の値と合います。"
+        ],
+        "figures": [
+          {
+            "caption": "細い点線が $y=\\sin x$ と $y=\\cos x$、太い実線がその和 $y=\\sin x+\\cos x$ です。和の山は $x=\\frac{\\pi}{4}$ にあり、高さは $\\sqrt{2}$ です。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.6,
+                  6.8
+                ],
+                "y": [
+                  -1.8,
+                  1.9
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "cos(x)",
+                  "dashed": true
+                },
+                {
+                  "y": "sin(x) + cos(x)",
+                  "label": "y = sin(x) + cos(x)",
+                  "labelAt": 5.6
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1.4142135623730951,
+                  "label": "(π/4, √2)",
+                  "on": [
+                    2
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\sin x+\\cos x$ の最大値は？",
+          "choices": [
+            "$2$",
+            "$\\sqrt{2}$",
+            "$1$"
+          ],
+          "answer": "$\\sqrt{2}$",
+          "why": "$\\sin x+\\cos x=\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$ で、$\\sin$ の最大値は $1$ なので、最大値は $\\sqrt{2}$ です（$x=\\frac{\\pi}{4}$ のとき）。"
+        }
+      },
+      {
+        "heading": "加法定理を逆向きに使う",
+        "paragraphs": [
+          "$R\\sin(x+\\alpha)$ を加法定理で展開すると、$R\\sin x\\cos\\alpha+R\\cos x\\sin\\alpha=(R\\cos\\alpha)\\sin x+(R\\sin\\alpha)\\cos x$ です。これが $a\\sin x+b\\cos x$ と同じ式になるには、$a=R\\cos\\alpha$、$b=R\\sin\\alpha$ であればよいことになります。",
+          "つまり、「$\\sin x$ の係数が $R\\cos\\alpha$、$\\cos x$ の係数が $R\\sin\\alpha$」となるように $R$ と $\\alpha$ を選べば、合成ができます。$\\sin x$ の係数に $\\cos\\alpha$、$\\cos x$ の係数に $\\sin\\alpha$ が対応するところが、取り違えやすいところです。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$R\\sin(x+\\alpha)$ を展開したとき、$\\cos x$ の係数は？",
+          "choices": [
+            "$R\\sin\\alpha$",
+            "$R\\cos\\alpha$",
+            "$\\sin\\alpha$"
+          ],
+          "answer": "$R\\sin\\alpha$",
+          "why": "$R\\sin(x+\\alpha)=R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$ なので、$\\cos x$ の係数は $R\\sin\\alpha$ です。"
+        }
+      },
+      {
+        "heading": "R は、点 (a, b) までの距離",
+        "paragraphs": [
+          "$a=R\\cos\\alpha$、$b=R\\sin\\alpha$ は、原点から距離 $R$、向きの角 $\\alpha$ にある点が $(a,\\,b)$ だということです。だから $R$ は原点から点 $(a,\\,b)$ までの距離で、$R=\\sqrt{a^2+b^2}$ です。",
+          "このデモで点 $(a,\\,b)$ を動かすと、$a\\sin x+b\\cos x$ の波（太線）はいつも高さ $R$ の $\\sin$ の波になり、その $R$ と $\\alpha$ が矢印の長さと向きとして読めます。",
+          "たとえば $\\sqrt{3}\\sin x+\\cos x$ は点 $(\\sqrt{3},\\,1)$ に対応し、$R=\\sqrt{3+1}=2$ です。"
+        ],
+        "demo": {
+          "id": "trig/synthesis:phasor"
+        },
+        "quick": {
+          "q": "$5\\sin x+12\\cos x$ を $R\\sin(x+\\alpha)$ の形に合成したときの $R$ は？",
+          "choices": null,
+          "answer": "13",
+          "why": "$R=\\sqrt{5^2+12^2}=\\sqrt{169}=13$ です。"
+        }
+      },
+      {
+        "heading": "α は、点 (a, b) の向き",
+        "paragraphs": [
+          "$\\alpha$ は、$x$ 軸の正の向きから点 $(a,\\,b)$ へ向かう角で、$\\cos\\alpha=\\frac{a}{R}$、$\\sin\\alpha=\\frac{b}{R}$ を満たします。$\\sqrt{3}\\sin x+\\cos x$ なら $\\cos\\alpha=\\frac{\\sqrt{3}}{2}$、$\\sin\\alpha=\\frac{1}{2}$ で $\\alpha=\\frac{\\pi}{6}$、つまり $2\\sin\\left(x+\\frac{\\pi}{6}\\right)$ です。",
+          "係数が負のときは、点 $(a,\\,b)$ がどの象限にあるかで $\\alpha$ が決まります。$-\\sin x+\\cos x$ は点 $(-1,\\,1)$ で第2象限なので、$\\alpha=\\frac{3\\pi}{4}$ で $\\sqrt{2}\\sin\\left(x+\\frac{3\\pi}{4}\\right)$ です。",
+          "$\\alpha$ に $2\\pi$ を足しても同じ向きを指すので、$\\alpha$ はふつう $-\\pi<\\alpha\\le\\pi$（または $0\\le\\alpha<2\\pi$）の範囲で1つ選びます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$-\\sin x-\\sqrt{3}\\cos x=2\\sin(x+\\alpha)$ のとき、$\\alpha$（$-\\pi<\\alpha\\le\\pi$）は？",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$-\\frac{5\\pi}{6}$",
+            "$-\\frac{2\\pi}{3}$"
+          ],
+          "answer": "$-\\frac{2\\pi}{3}$",
+          "why": "点 $(-1,\\,-\\sqrt{3})$ は第3象限にあり、$\\cos\\alpha=-\\frac{1}{2}$、$\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$ なので、$\\alpha=-\\frac{2\\pi}{3}$ です。"
+        }
+      },
+      {
+        "heading": "まとめると、最大値と最小値がすぐわかる",
+        "paragraphs": [
+          "$a\\sin x+b\\cos x=R\\sin(x+\\alpha)$ で、$\\sin(x+\\alpha)$ は $-1$ から $1$ までの値をとるので、$x$ がすべての実数を動くとき、最大値は $R$、最小値は $-R$ です。$3\\sin x+4\\cos x$ なら $R=5$ で、最大値 $5$、最小値 $-5$ です（$\\alpha$ は $\\cos\\alpha=\\frac{3}{5}$、$\\sin\\alpha=\\frac{4}{5}$ を満たす角で、特別な角ではありません）。",
+          "$x$ の範囲が決まっているときは、$x+\\alpha$ が動く範囲を先に求めます。$\\sqrt{3}\\sin x+\\cos x=2\\sin\\left(x+\\frac{\\pi}{6}\\right)$ で $0\\le x\\le\\frac{\\pi}{2}$ なら、$\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{2\\pi}{3}$ です。この範囲で $\\sin$ は $\\frac{1}{2}$ から $1$ まで動くので、最大値 $2$（$x=\\frac{\\pi}{3}$）、最小値 $1$（$x=0$）です。",
+          "範囲の端で最大や最小になることもあるので、$x+\\alpha$ の範囲の両端の値は必ず計算します。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\sqrt{3}\\sin x+\\cos x$（$0\\le x\\le\\pi$）の最小値は？",
+          "choices": null,
+          "answer": "-1",
+          "why": "$2\\sin\\left(x+\\frac{\\pi}{6}\\right)$ で、$\\frac{\\pi}{6}\\le x+\\frac{\\pi}{6}\\le\\frac{7\\pi}{6}$ です。この範囲で $\\sin$ の最小は $\\sin\\frac{7\\pi}{6}=-\\frac{1}{2}$（$x=\\pi$ のとき）なので、最小値は $-1$ です。"
+        }
+      },
+      {
+        "heading": "角がそろっていれば、2x でも合成できる",
+        "paragraphs": [
+          "合成の公式は、$\\sin$ と $\\cos$ の中の角が同じなら、$x$ でなくても使えます。$\\sin2x+\\cos2x$ なら、$2x$ を1つのかたまりと見て $\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)$ です。振幅は $\\sqrt{2}$、周期は $2x$ が $2\\pi$ 進む幅の $\\pi$ です。",
+          "一方、$\\sin x+\\cos2x$ のように角がちがう和は、この公式ではまとめられません。周期のちがう波を重ねると、1つの $\\sin$ の波にはならないからです。そのときは2倍角の公式で角をそろえるなど、別の方法を考えます。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "次のうち、$R\\sin(x+\\alpha)$ の形に合成できるものは？",
+          "choices": [
+            "$\\sin x+\\cos2x$",
+            "$\\sin2x-\\cos x$",
+            "$3\\sin x-\\cos x$"
+          ],
+          "answer": "$3\\sin x-\\cos x$",
+          "why": "$3\\sin x-\\cos x$ は $\\sin x$ と $\\cos x$ の角がそろっているので、$R=\\sqrt{10}$ で合成できます。ほかの2つは角が $x$ と $2x$ でそろっていません。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "三角関数の合成",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「1つの $\\sin$ にまとめる」操作は、正確には次の式です。$a,\\ b$ は実数で、$a=b=0$ ではないとします（$a=b=0$ なら式は $0$ で、波になりません）。"
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\sin(x+\\alpha)",
+          "\\text{ただし}\\quad \\cos\\alpha=\\frac{a}{\\sqrt{a^2+b^2}},\\qquad \\sin\\alpha=\\frac{b}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "$R=\\sqrt{a^2+b^2}>0$ は合成した波の振幅です。$\\alpha$ は $2n\\pi$（$n$ は整数）の違いを除いてただ1つに決まり、ふつうは $-\\pi<\\alpha\\le\\pi$ か $0\\le\\alpha<2\\pi$ の範囲で答えます。",
+          "この式は、同じ周期 $2\\pi$ の波 $a\\sin x$ と $b\\cos x$ を重ねると、同じ周期で振幅 $R$ の1つの波になり、山の位置が $\\alpha$ だけずれることを表しています。",
+          "導出を見る：右辺を加法定理で展開すると $R\\cos\\alpha\\sin x+R\\sin\\alpha\\cos x$ で、$R\\cos\\alpha=a$、$R\\sin\\alpha=b$ ならもとの式と同じです。この2式を2乗して足すと $R^2(\\cos^2\\alpha+\\sin^2\\alpha)=a^2+b^2$、つまり $R^2=a^2+b^2$ で、$R>0$ から $R=\\sqrt{a^2+b^2}$ です。",
+          "取り違えやすい点：$R$ は係数の和ではありません。$2\\sin x+2\\cos x$ は $R=\\sqrt{4+4}=2\\sqrt{2}$ で $2\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$ です。係数の $2$ をそのまま前に出して $2\\sin\\left(x+\\frac{\\pi}{4}\\right)$ とするのは誤りです。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "α の決め方",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「点 $(a,\\,b)$ の向き」は、正確には $\\cos\\alpha$ と $\\sin\\alpha$ の両方の符号で $\\alpha$ を決めることです。点 $(a,\\,b)$ の位置と $\\alpha$（$-\\pi<\\alpha\\le\\pi$ のとき）は、次のように対応します。"
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c}(a,\\,b)\\ \\text{の位置}&\\cos\\alpha,\\ \\sin\\alpha\\ \\text{の符号}&\\alpha\\\\\\hline \\text{第1象限}&+,\\ +&0<\\alpha<\\frac{\\pi}{2}\\\\ \\text{第2象限}&-,\\ +&\\frac{\\pi}{2}<\\alpha<\\pi\\\\ \\text{第3象限}&-,\\ -&-\\pi<\\alpha<-\\frac{\\pi}{2}\\\\ \\text{第4象限}&+,\\ -&-\\frac{\\pi}{2}<\\alpha<0\\end{array}"
+        ],
+        "after": [
+          "点が軸の上にあるときは、$\\alpha$ は $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ -\\frac{\\pi}{2}$ のどれかです。たとえば $-3\\sin x$ は点 $(-3,\\,0)$ で、$R=3$、$\\alpha=\\pi$ なので $3\\sin(x+\\pi)$ と書けます（$\\sin(x+\\pi)=-\\sin x$ と合います）。",
+          "取り違えやすい点：$\\tan\\alpha=\\frac{b}{a}$ だけで $\\alpha$ を決めると、象限を取り違えます。$-3\\sin x-\\sqrt{3}\\cos x$ は $\\tan\\alpha=\\frac{\\sqrt{3}}{3}$ ですが、点 $(-3,\\,-\\sqrt{3})$ は第3象限なので、$\\alpha=\\frac{\\pi}{6}$ ではなく $\\alpha=-\\frac{5\\pi}{6}$ です（$R=\\sqrt{12}=2\\sqrt{3}$）。",
+          "取り違えやすい点：$a$ と $b$ を入れかえないようにします。$\\sin x+\\sqrt{3}\\cos x$ は点 $(1,\\,\\sqrt{3})$ なので $\\alpha=\\frac{\\pi}{3}$ で、$2\\sin\\left(x+\\frac{\\pi}{3}\\right)$ です。$\\alpha=\\frac{\\pi}{6}$ にすると $\\sqrt{3}\\sin x+\\cos x$ の合成になってしまいます。",
+          "取り違えやすい点：$a$ は式の先頭の係数ではなく、$\\sin x$ の係数です。$\\cos x$ の項が先に書かれた $2\\cos x-\\sin x$ のような式は、まず $-\\sin x+2\\cos x$ と $\\sin x$ の項を前に並べかえ、点 $(-1,\\,2)$ として読みます。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "最大値・最小値",
+        "fold": null,
+        "paragraphs": [
+          "さっきの最大・最小の読み方は、正確には次の不等式です。等号は、$\\sin(x+\\alpha)=1$ または $-1$ となる $x$ で成り立ちます。"
+        ],
+        "formulas": [
+          "-\\sqrt{a^2+b^2}\\le a\\sin x+b\\cos x\\le\\sqrt{a^2+b^2}"
+        ],
+        "after": [
+          "$x$ の範囲が決まっているときは、$t=x+\\alpha$ とおいて $t$ の範囲を求め、その範囲で $\\sin t$ の最大・最小を単位円で読みます。範囲の両端の値と、範囲の中に $t=\\frac{\\pi}{2}$ や $t=\\frac{3\\pi}{2}$（とそれに $2\\pi$ の倍数を足した角）があるかを確かめます。",
+          "取り違えやすい点：最大値は $a+b$ ではありません。$3\\sin x+4\\cos x$ の最大値は $7$ ではなく $5$ です。$\\sin x$ と $\\cos x$ が同時に $1$ になる $x$ はないからです。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "方程式への使い方",
+        "fold": null,
+        "paragraphs": [
+          "$a\\sin x+b\\cos x=k$ の形の方程式も、合成して $\\sin(x+\\alpha)=\\frac{k}{R}$ に直せば解けます。$x$ の範囲から $x+\\alpha$ の範囲を求め、その範囲の中で解を探します。"
+        ],
+        "after": [
+          "$\\left|\\frac{k}{R}\\right|>1$ なら解はありません。たとえば $\\sin x+\\cos x=2$ は $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=2$ で、$\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\sqrt{2}>1$ となるので、解がありません。",
+          "取り違えやすい点：$x+\\alpha$ の範囲を求めずに $0\\le x+\\alpha<2\\pi$ で解くと、端の近くの解を落としたり、範囲の外の解を入れたりします。$\\alpha$ だけずれた範囲で考えます。",
+          "たとえば $0\\le x<2\\pi$ で $\\sin x+\\sqrt{3}\\cos x=1$ なら、$2\\sin\\left(x+\\frac{\\pi}{3}\\right)=1$ で、$\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}<\\frac{7\\pi}{3}$ の範囲で $x+\\frac{\\pi}{3}=\\frac{5\\pi}{6},\\ \\frac{13\\pi}{6}$ です。よって $x=\\frac{\\pi}{2},\\ \\frac{11\\pi}{6}$ です。"
+        ]
+      },
+      {
+        "heading": "2倍角の公式と組み合わせる",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「角をそろえる」は、2乗の項を含む式でも使えます。$\\sin^2x$、$\\sin x\\cos x$、$\\cos^2x$ がまざった式は、次数を下げる公式で角 $2x$ の1次式に直してから合成します。"
+        ],
+        "formulas": [
+          "\\sin^2x=\\frac{1-\\cos2x}{2},\\qquad \\sin x\\cos x=\\frac{\\sin2x}{2},\\qquad \\cos^2x=\\frac{1+\\cos2x}{2}"
+        ],
+        "after": [
+          "たとえば $y=\\sin^2x+2\\sin x\\cos x+3\\cos^2x$ は、$\\sin^2x+3\\cos^2x=1+2\\cos^2x=2+\\cos2x$、$2\\sin x\\cos x=\\sin2x$ なので、$y=\\sin2x+\\cos2x+2=\\sqrt{2}\\sin\\left(2x+\\frac{\\pi}{4}\\right)+2$ です。",
+          "これで、最大値 $2+\\sqrt{2}$、最小値 $2-\\sqrt{2}$ が読めます。$x=\\frac{\\pi}{8}$ のとき $2x+\\frac{\\pi}{4}=\\frac{\\pi}{2}$ で最大になります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "cos の形に合成する",
+        "fold": "advanced",
+        "paragraphs": [
+          "まとめる先を $\\cos$ にすることもできます。次の式で、$\\beta$ は点 $(b,\\,a)$ の向きの角です。"
+        ],
+        "formulas": [
+          "a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\,\\cos(x-\\beta),\\qquad \\cos\\beta=\\frac{b}{\\sqrt{a^2+b^2}},\\quad \\sin\\beta=\\frac{a}{\\sqrt{a^2+b^2}}"
+        ],
+        "after": [
+          "右辺を展開すると $R\\cos x\\cos\\beta+R\\sin x\\sin\\beta$ で、$R\\sin\\beta=a$、$R\\cos\\beta=b$ と比べれば確かめられます。$\\sin x+\\cos x$ なら $\\beta=\\frac{\\pi}{4}$ で $\\sqrt{2}\\cos\\left(x-\\frac{\\pi}{4}\\right)$ です。",
+          "$\\sin$ で合成したときの $\\alpha$ とは $\\alpha=\\frac{\\pi}{2}-\\beta$ の関係があり、どちらで合成しても振幅 $R$ は同じです。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$\\sin x-\\sqrt{3}\\cos x$ を $R\\sin(x+\\alpha)$（$R>0$、$-\\pi<\\alpha\\le\\pi$）の形にしてください。",
+        "steps": [
+          "$a=1$、$b=-\\sqrt{3}$ なので、$R=\\sqrt{1+3}=2$。",
+          "$\\cos\\alpha=\\frac{1}{2}$、$\\sin\\alpha=-\\frac{\\sqrt{3}}{2}$ で、点 $(1,\\,-\\sqrt{3})$ は第4象限なので、$\\alpha=-\\frac{\\pi}{3}$。",
+          "展開して確かめると、$2\\left(\\sin x\\cos\\frac{\\pi}{3}-\\cos x\\sin\\frac{\\pi}{3}\\right)=\\sin x-\\sqrt{3}\\cos x$ です。"
+        ],
+        "answer": "$2\\sin\\left(x-\\frac{\\pi}{3}\\right)$"
+      },
+      {
+        "prompt": "関数 $y=\\sin x+\\sqrt{3}\\cos x$（$0\\le x\\le\\pi$）の最大値と最小値を求めてください。",
+        "steps": [
+          "$R=\\sqrt{1+3}=2$、点 $(1,\\,\\sqrt{3})$ の向きは $\\frac{\\pi}{3}$ なので、$y=2\\sin\\left(x+\\frac{\\pi}{3}\\right)$。",
+          "$0\\le x\\le\\pi$ より、$\\frac{\\pi}{3}\\le x+\\frac{\\pi}{3}\\le\\frac{4\\pi}{3}$。",
+          "この範囲で $\\sin$ は、$x+\\frac{\\pi}{3}=\\frac{\\pi}{2}$ で最大 $1$、$x+\\frac{\\pi}{3}=\\frac{4\\pi}{3}$ で最小 $-\\frac{\\sqrt{3}}{2}$。",
+          "よって $x=\\frac{\\pi}{6}$ で最大値 $2$、$x=\\pi$ で最小値 $2\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-\\sqrt{3}$。"
+        ],
+        "answer": "$x=\\frac{\\pi}{6}$ のとき最大値 $2$、$x=\\pi$ のとき最小値 $-\\sqrt{3}$（約 $-1.73$）",
+        "figure": {
+          "caption": "$y=\\sin x+\\sqrt{3}\\cos x$ を $0\\le x\\le\\pi$（色の帯）で考えた図。$\\left(\\frac{\\pi}{6},\\,2\\right)$ で最大、右の端 $(\\pi,\\,-\\sqrt{3})$ で最小です。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.6,
+                4.4
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "sin(x) + sqrt(3)*cos(x)",
+                "label": "y = sin(x) + √3cos(x)",
+                "labelAt": 3.9
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 2,
+                "label": "(π/6, 2)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 3.141592653589793,
+                "y": -1.7320508075688772,
+                "label": "(π, −√3)",
+                "on": [
+                  0
+                ]
+              }
+            ],
+            "region": {
+              "lhs": "x*(x - pi)",
+              "op": "<=",
+              "rhs": "0"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "$0\\le x<2\\pi$ のとき、方程式 $\\sin x+\\cos x=1$ を解いてください。",
+        "steps": [
+          "左辺を合成すると $\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)=1$、つまり $\\sin\\left(x+\\frac{\\pi}{4}\\right)=\\frac{\\sqrt{2}}{2}$。",
+          "$0\\le x<2\\pi$ より、$\\frac{\\pi}{4}\\le x+\\frac{\\pi}{4}<\\frac{9\\pi}{4}$。",
+          "この範囲で $\\sin$ が $\\frac{\\sqrt{2}}{2}$ になるのは、$x+\\frac{\\pi}{4}=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$ の2つ（$\\frac{9\\pi}{4}$ は範囲に入りません）。",
+          "よって $x=0,\\ \\frac{\\pi}{2}$。$x=\\frac{\\pi}{2}$ なら $\\sin\\frac{\\pi}{2}+\\cos\\frac{\\pi}{2}=1+0=1$ で成り立ちます。"
+        ],
+        "answer": "$x=0,\\ \\frac{\\pi}{2}$"
+      }
+    ],
+    "summary": [
+      "$a\\sin x+b\\cos x=R\\sin(x+\\alpha)$ で、$R=\\sqrt{a^2+b^2}$ は原点から点 $(a,\\,b)$ までの距離、$\\alpha$ は点 $(a,\\,b)$ の向きの角です（$a=b=0$ は除く）。",
+      "$\\alpha$ は $\\cos\\alpha=\\frac{a}{R}$、$\\sin\\alpha=\\frac{b}{R}$ の両方の符号から象限を決めて選び、ふつう $-\\pi<\\alpha\\le\\pi$ の範囲で答えます。",
+      "合成すると最大値 $R$、最小値 $-R$ が読め、$x$ に範囲があるときや方程式では、$x+\\alpha$ の範囲を先に求めて考えます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "trig/graph": {
+    "hook": {
+      "title": "波の「高さ」と「間隔」は、式のどこで決まる？",
+      "lead": [
+        "ブランコのゆれ、ばねにつるしたおもりの上下の動き、音を伝える空気のふるえは、どれも同じ形をくり返す波として表せます。その基本の形が、$y=\\sin x$ のグラフです。",
+        "波を高くしたり、間隔をつめたり、横や上にずらしたりすると、式はどう変わるでしょうか。$y=3\\sin2x$ のような式を見ただけで、波の高さと1回のくり返しの幅が読めるようになるのが、この授業の目標です。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "単位円の高さを横に並べると、sin のグラフ",
+        "paragraphs": [
+          "単位円の上を角 $x$ の点 $\\mathrm{P}$ が回るとき、$\\sin x$ は $\\mathrm{P}$ の高さ（$y$ 座標）です。横軸に角 $x$（弧度法）、縦軸に $\\sin x$ をとって点を並べると、この図の波になります。",
+          "$x$ が $0$ から $\\frac{\\pi}{2}$ まで増えると $\\sin x$ は $0$ から $1$ へ増え、$\\pi$ で $0$ にもどり、$\\frac{3\\pi}{2}$ で $-1$、$2\\pi$ でまた $0$ です。角を $2\\pi$ 増やすと点 $\\mathrm{P}$ は同じ位置にもどるので、グラフは幅 $2\\pi$ ごとに同じ形をくり返します。この幅を周期といいます。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\sin x$ のグラフ。$x=\\frac{\\pi}{2}$ で最大値 $1$、$x=\\frac{3\\pi}{2}$ で最小値 $-1$ をとり、幅 $2\\pi$ ごとに同じ形をくり返します。",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(x)",
+                  "label": "y = sin(x)",
+                  "labelAt": -5.2
+                }
+              ],
+              "points": [
+                {
+                  "x": 1.5707963267948966,
+                  "y": 1,
+                  "label": "(π/2, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 4.71238898038469,
+                  "y": -1,
+                  "label": "(3π/2, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$0\\le x\\le2\\pi$ で、$y=\\sin x$ のグラフが $x$ 軸と交わる点はいくつありますか？",
+          "choices": null,
+          "answer": "3",
+          "why": "$\\sin x=0$ となるのは $x=0,\\ \\pi,\\ 2\\pi$ の3つです。"
+        }
+      },
+      {
+        "heading": "cos のグラフは、sin を左へ π/2 ずらした形",
+        "paragraphs": [
+          "$\\cos x$ は点 $\\mathrm{P}$ の $x$ 座標で、$x=0$ で最大値 $1$ をとります。グラフは $\\sin x$ と同じ形の波で、$\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ なので、$y=\\sin x$ のグラフを $x$ 軸方向に $-\\frac{\\pi}{2}$ だけ平行移動したものです。",
+          "$\\cos(-x)=\\cos x$ なので $y=\\cos x$ のグラフは $y$ 軸について対称、$\\sin(-x)=-\\sin x$ なので $y=\\sin x$ のグラフは原点について対称です。"
+        ],
+        "figures": [
+          {
+            "caption": "実線が $y=\\cos x$、点線が $y=\\sin x$ です。$y=\\cos x$ は $y$ 軸について対称で、$y=\\sin x$ を左へ $\\frac{\\pi}{2}$ ずらすと重なります。",
+            "graph": {
+              "view": {
+                "x": [
+                  -6.6,
+                  6.6
+                ],
+                "y": [
+                  -1.6,
+                  1.6
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "cos(x)",
+                  "label": "y = cos(x)",
+                  "labelAt": -5.6
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "(0, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": -1,
+                  "label": "(π, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$0\\le x<2\\pi$ で、$y=\\cos x$ が最小値 $-1$ をとる $x$ は？",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$",
+            "$\\frac{3\\pi}{2}$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\cos x$ は点 $\\mathrm{P}$ の $x$ 座標なので、$\\mathrm{P}$ が $(-1,\\,0)$ にくる $x=\\pi$ で最小値 $-1$ です。"
+        }
+      },
+      {
+        "heading": "tan のグラフは、とぎれながら π ごとにくり返す",
+        "paragraphs": [
+          "$\\tan x=\\frac{\\sin x}{\\cos x}$ は、$\\cos x=0$ となる $x=\\frac{\\pi}{2}+n\\pi$（$n$ は整数）では定義されません。$x$ が $\\frac{\\pi}{2}$ に左から近づくと $\\tan x$ はいくらでも大きくなり、右から近づくと負の向きにいくらでも大きく（$-10,\\ -100,\\ \\cdots$ のように）なります。",
+          "この図のように、グラフは点線の直線に限りなく近づきますが、交わりません。このような直線を漸近線といいます。$\\tan(x+\\pi)=\\tan x$ なので、$\\tan x$ の周期は $2\\pi$ ではなく $\\pi$ です。"
+        ],
+        "figures": [
+          {
+            "caption": "$y=\\tan x$ のグラフ。点線の直線 $x=-\\frac{\\pi}{2},\\ \\frac{\\pi}{2},\\ \\frac{3\\pi}{2}$ に限りなく近づき、幅 $\\pi$ ごとに同じ形をくり返します。",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.2,
+                  5.2
+                ],
+                "y": [
+                  -4,
+                  4
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "tan(x)"
+                },
+                {
+                  "x": "-pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "pi/2",
+                  "dashed": true
+                },
+                {
+                  "x": "3*pi/2",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 0.7853981633974483,
+                  "y": 1,
+                  "label": "(π/4, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3.141592653589793,
+                  "y": 0,
+                  "label": "(π, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\tan x$ の周期は？",
+          "choices": [
+            "$\\frac{\\pi}{2}$",
+            "$2\\pi$",
+            "$\\pi$"
+          ],
+          "answer": "$\\pi$",
+          "why": "$\\tan(x+\\pi)=\\tan x$ がすべての $x$ で成り立ち、$\\pi$ より小さい正の数ではこうならないので、周期は $\\pi$ です。"
+        }
+      },
+      {
+        "heading": "前にかける数 A は、波の高さを決める",
+        "paragraphs": [
+          "$y=3\\sin x$ の値は、どの $x$ でも $\\sin x$ の3倍です。グラフは $y=\\sin x$ を縦に3倍にのばした波で、最大値 $3$、最小値 $-3$ になります。この山の高さ $3$ を振幅といいます。",
+          "$A$ が負のときは上下が入れかわります。$y=-\\frac{1}{2}\\sin x$ は、$y=\\sin x$ を縦に $\\frac{1}{2}$ 倍して $x$ 軸について折り返した形で、振幅は $\\left|-\\frac{1}{2}\\right|=\\frac{1}{2}$ です。$x=\\frac{\\pi}{2}$ では最大ではなく最小になります。"
+        ],
+        "demo": {
+          "id": "trig/graph:wave"
+        },
+        "quick": {
+          "q": "$y=-4\\sin x$ の最大値は？",
+          "choices": null,
+          "answer": "4",
+          "why": "$\\sin x$ が最小値 $-1$ のとき、$y=-4\\times(-1)=4$ が最大値です（$x=\\frac{3\\pi}{2}$ など）。振幅は $|-4|=4$ です。"
+        }
+      },
+      {
+        "heading": "x にかける数 B は、波の間隔を決める",
+        "paragraphs": [
+          "$y=\\sin3x$ では、$x$ が $\\frac{2\\pi}{3}$ だけ進むと $3x$ が $2\\pi$ 進み、$\\sin$ が1周します。だから周期は $2\\pi$ の $\\frac{1}{3}$ の $\\frac{2\\pi}{3}$ で、この図のように $y=\\sin x$ を横に $\\frac{1}{3}$ 倍にちぢめた波です。",
+          "一般に $y=\\sin Bx$（$B>0$）の周期は $\\frac{2\\pi}{B}$ です。$B$ が大きいほど波はこまかく、$0<B<1$ なら横にのびた、ゆったりした波になります。"
+        ],
+        "figures": [
+          {
+            "caption": "実線が $y=\\sin3x$、点線が $y=\\sin x$ です。$y=\\sin3x$ は $0\\le x\\le\\frac{2\\pi}{3}$ で1周し、点線の3倍こまかくくり返します。",
+            "graph": {
+              "view": {
+                "x": [
+                  -0.4,
+                  6.8
+                ],
+                "y": [
+                  -1.5,
+                  1.5
+                ],
+                "pi": true
+              },
+              "curves": [
+                {
+                  "y": "sin(3*x)",
+                  "label": "y = sin(3x)",
+                  "labelAt": 0.52
+                },
+                {
+                  "y": "sin(x)",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2.0943951023931953,
+                  "y": 0,
+                  "label": "(2π/3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0.5235987755982988,
+                  "y": 1,
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y=\\cos\\frac{x}{3}$ の周期は？",
+          "choices": [
+            "$\\frac{2\\pi}{3}$",
+            "$6\\pi$",
+            "$3\\pi$"
+          ],
+          "answer": "$6\\pi$",
+          "why": "$B=\\frac{1}{3}$ なので、周期は $\\frac{2\\pi}{B}=2\\pi\\times3=6\\pi$ です。$x$ が $6\\pi$ 進むと、$\\frac{x}{3}$ がちょうど $2\\pi$ 進みます。"
+        }
+      },
+      {
+        "heading": "かっこの中で引くと右へ、外に足すと上へずれる",
+        "paragraphs": [
+          "$y=\\sin\\left(x-\\frac{\\pi}{3}\\right)$ は、$x=\\frac{\\pi}{3}$ で $\\sin0=0$ となり、$y=\\sin x$ の $x=0$ での様子が $\\frac{\\pi}{3}$ だけおくれて現れます。グラフは $y=\\sin x$ を $x$ 軸方向に $\\frac{\\pi}{3}$ だけ平行移動した形です。一方 $y=\\sin x+q$ は、すべての値に $q$ を足すので、$y$ 軸方向に $q$ だけ平行移動した形です。",
+          "$B$ と組み合わさるときは注意します。$y=\\sin\\left(2x-\\frac{\\pi}{3}\\right)=\\sin2\\left(x-\\frac{\\pi}{6}\\right)$ なので、$y=\\sin2x$ のグラフを $\\frac{\\pi}{3}$ ではなく $\\frac{\\pi}{6}$ だけ右へずらした形です。$x$ の係数 $B$ でくくってから、ずれを読みます。"
+        ],
+        "demo": {
+          "id": "trig/graph:wave:shift"
+        },
+        "quick": {
+          "q": "$y=\\sin\\left(2x-\\frac{\\pi}{2}\\right)$ のグラフは、$y=\\sin2x$ のグラフを $x$ 軸方向にどれだけ平行移動したもの？",
+          "choices": [
+            "$\\frac{\\pi}{4}$",
+            "$\\frac{\\pi}{2}$",
+            "$\\pi$"
+          ],
+          "answer": "$\\frac{\\pi}{4}$",
+          "why": "$\\sin\\left(2x-\\frac{\\pi}{2}\\right)=\\sin2\\left(x-\\frac{\\pi}{4}\\right)$ なので、$x$ 軸方向に $\\frac{\\pi}{4}$ です。$\\frac{\\pi}{2}$ ずらすと $\\sin(2x-\\pi)$ になり、別のグラフです。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "周期関数と sin・cos のグラフ",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「同じ形をくり返す幅」は、正確には次のように決めます。関数 $f(x)$ に $0$ でない定数 $T$ があって、すべての $x$ で $f(x+T)=f(x)$ が成り立つとき、$f(x)$ を周期関数といい、そのような $T$ のうち正で最小のものを周期といいます。"
+        ],
+        "formulas": [
+          "\\sin(x+2\\pi)=\\sin x,\\qquad \\cos(x+2\\pi)=\\cos x,\\qquad \\tan(x+\\pi)=\\tan x",
+          "-1\\le\\sin x\\le1,\\qquad -1\\le\\cos x\\le1"
+        ],
+        "after": [
+          "$\\sin x,\\ \\cos x$ の周期は $2\\pi$、$\\tan x$ の周期は $\\pi$ です。$\\sin x,\\ \\cos x$ の値域は $-1\\le y\\le1$、$\\tan x$ の値域は実数全体です。",
+          "$\\sin(-x)=-\\sin x$ のように $f(-x)=-f(x)$ となる関数を奇関数（グラフは原点について対称）、$\\cos(-x)=\\cos x$ のように $f(-x)=f(x)$ となる関数を偶関数（グラフは $y$ 軸について対称）といいます。$\\tan x$ も奇関数です。",
+          "取り違えやすい点：$\\cos\\left(-\\frac{\\pi}{3}\\right)=-\\cos\\frac{\\pi}{3}$ ではありません。符号が変わるのは $\\sin$ と $\\tan$ で、$\\cos\\left(-\\frac{\\pi}{3}\\right)=\\cos\\frac{\\pi}{3}=\\frac{1}{2}$ です。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "tan のグラフと漸近線",
+        "fold": null,
+        "paragraphs": [
+          "さっきの「とぎれながらくり返す」グラフは、正確には定義域が $x\\neq\\frac{\\pi}{2}+n\\pi$（$n$ は整数）の関数のグラフです。曲線が限りなく近づく直線を漸近線といい、$y=\\tan x$ の漸近線は直線 $x=\\frac{\\pi}{2}+n\\pi$ です。"
+        ],
+        "after": [
+          "$-\\frac{\\pi}{2}<x<\\frac{\\pi}{2}$ では、$x$ が増えると $\\tan x$ もとぎれずに増え続けます。$\\tan x$ は原点と単位円上の点 $\\mathrm{P}$ を結ぶ直線の傾きなので、$x$ が $\\frac{\\pi}{2}$ に近づくと直線が縦に近づき、傾きがいくらでも大きくなるのです。",
+          "$y=\\tan Bx$（$B>0$）の周期は $\\frac{\\pi}{B}$ です。$\\sin$ や $\\cos$ の $\\frac{2\\pi}{B}$ と取り違えないようにします。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "振幅・周期・平行移動",
+        "fold": null,
+        "paragraphs": [
+          "さっきの $A,\\ B,\\ p,\\ q$ をまとめると、次の形の関数のグラフは、$y=\\sin x$ のグラフを順に変形したものです（$A\\neq0$、$B>0$）。$\\cos$ でも同じで、$\\tan$ では周期が $\\frac{\\pi}{B}$ になり、振幅は考えません。"
+        ],
+        "formulas": [
+          "y=A\\sin B(x-p)+q",
+          "\\text{振幅}\\ |A|,\\qquad \\text{周期}\\ \\frac{2\\pi}{B},\\qquad q-|A|\\le y\\le q+|A|"
+        ],
+        "after": [
+          "このグラフは、$y=\\sin x$ を (1) 縦に $|A|$ 倍し（$A<0$ なら $x$ 軸について折り返し）、(2) 横に $\\frac{1}{B}$ 倍し、(3) $x$ 軸方向に $p$、$y$ 軸方向に $q$ だけ平行移動したものです。直線 $y=q$ が波の中心の線になります。",
+          "$x$ の係数が負のときは、$\\sin(-3x)=-\\sin3x$、$\\cos(-3x)=\\cos3x$ のように係数を正にしてから読みます。",
+          "取り違えやすい点：$p$ は、かっこの中を $B$ でくくってから読みます。$\\sin(Bx-c)=\\sin B\\left(x-\\frac{c}{B}\\right)$ なので、ずれは $c$ ではなく $\\frac{c}{B}$ です。",
+          "なお、周期の分だけずらしても同じグラフに重なるので、ずれの量は1通りではありません。ふつうは、くくって読んだ $p$ をそのまま答えます。",
+          "取り違えやすい点：$\\sin\\left(x+\\frac{\\pi}{2}\\right)$ を $\\sin x+\\sin\\frac{\\pi}{2}$ と分けることはできません。$y=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ は左へ $\\frac{\\pi}{2}$ の平行移動で $\\cos x$ と同じになり、$y=\\sin x+q$ の形の上下の平行移動とは別のものです。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "グラフから式を読む",
+        "fold": null,
+        "paragraphs": [
+          "さっきと逆に、グラフから式を決めるときは、次の順に読みます。(1) 最大値 $M$ と最小値 $m$ から、中心の線 $q=\\frac{M+m}{2}$ と振幅 $\\frac{M-m}{2}$。(2) となりあう山と山の間の幅から周期 $T$、そこから $B=\\frac{2\\pi}{T}$。(3) $x=0$ での値と、そこから増えるか減るかで、$\\sin$ か $\\cos$ か、符号やずれを決めます。"
+        ],
+        "after": [
+          "$x=0$ で中心の線の高さにあって増えていくなら $A\\sin Bx+q$（$A>0$）、減っていくなら $A<0$ です。$x=0$ で最大なら $A\\cos Bx+q$（$A>0$）、最小なら $A<0$ です。",
+          "同じグラフを表す式は1つではありません。$-\\sin x=\\sin(x+\\pi)$、$\\cos x=\\sin\\left(x+\\frac{\\pi}{2}\\right)$ のように、別の式でも同じグラフになります。選択肢から選ぶときは、山・谷・中心の点をいくつか代入して確かめます。",
+          "取り違えやすい点：$-\\sin\\frac{\\pi}{2}=1$ ではありません。係数が負なら上下が逆になり、$y=-\\sin x$ は $x=\\frac{\\pi}{2}$ で最小値 $-1$ をとります。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "グラフをかく手順",
+        "fold": null,
+        "paragraphs": [
+          "式からグラフをかくときは、$B(x-p)$ が $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$ になる5つの $x$ を求め、そこでの $y$ を打って、なめらかに結びます。$A>0$ の $\\sin$ なら、5つの点の高さは順に中心・最大・中心・最小・中心です。これで1周期分がかけ、あとは周期ごとにくり返します。"
+        ],
+        "after": [
+          "たとえば $y=3\\sin\\frac{x}{3}$ では、$\\frac{x}{3}$ が $0,\\ \\frac{\\pi}{2},\\ \\pi,\\ \\frac{3\\pi}{2},\\ 2\\pi$ になる $x=0,\\ \\frac{3\\pi}{2},\\ 3\\pi,\\ \\frac{9\\pi}{2},\\ 6\\pi$ で、$y=0,\\ 3,\\ 0,\\ -3,\\ 0$ です。周期は $6\\pi$、振幅は $3$ です。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "$y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$ の振幅と周期を求め、$y=\\sin x$ のグラフをどのように変形したものか答えてください。",
+        "steps": [
+          "$2x-\\frac{\\pi}{3}=2\\left(x-\\frac{\\pi}{6}\\right)$ と、$x$ の係数 $2$ でくくります。",
+          "振幅は $|2|=2$、周期は $\\frac{2\\pi}{2}=\\pi$。",
+          "$y=\\sin x$ を縦に2倍、横に $\\frac{1}{2}$ 倍し、$x$ 軸方向に $\\frac{\\pi}{6}$ だけ平行移動した形です。",
+          "最大値 $2$ をとるのは $2\\left(x-\\frac{\\pi}{6}\\right)=\\frac{\\pi}{2}$、つまり $x=\\frac{5\\pi}{12}$ のときです（ここから周期 $\\pi$ ごと）。"
+        ],
+        "answer": "振幅 $2$、周期 $\\pi$（約 $3.14$）。縦に2倍、横に $\\frac{1}{2}$ 倍し、$x$ 軸方向に $\\frac{\\pi}{6}$ 平行移動した形。",
+        "figure": {
+          "caption": "実線が $y=2\\sin\\left(2x-\\frac{\\pi}{3}\\right)$、点線が $y=\\sin x$ です。実線は $x=\\frac{\\pi}{6}$ で中心の線を上向きに横切り、$x=\\frac{5\\pi}{12}$ で最大値 $2$ をとります。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                6.8
+              ],
+              "y": [
+                -2.5,
+                2.5
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(2*x - pi/3)",
+                "label": "y = 2sin(2x − π/3)",
+                "labelAt": 3.9
+              },
+              {
+                "y": "sin(x)",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 0.5235987755982988,
+                "y": 0,
+                "label": "(π/6, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.3089969389957472,
+                "y": 2,
+                "label": "(5π/12, 2)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "この図のグラフは、$y=A\\sin Bx+q$（$A>0$、$B>0$）の形の関数のグラフです。$A,\\ B,\\ q$ を求めてください。",
+        "steps": [
+          "最大値 $1$、最小値 $-3$ なので、中心の線は $q=\\frac{1+(-3)}{2}=-1$、振幅は $A=\\frac{1-(-3)}{2}=2$。",
+          "$x=0$ で中心の線の高さ $-1$ にあり、そこから増えて $x=\\frac{\\pi}{6}$ で最大になるので、$\\sin$ の形で $A>0$ です。",
+          "中心から最大までは $\\frac{1}{4}$ 周期なので、周期は $4\\times\\frac{\\pi}{6}=\\frac{2\\pi}{3}$、$B=2\\pi\\div\\frac{2\\pi}{3}=3$。",
+          "$y=2\\sin3x-1$ に $x=\\frac{\\pi}{2}$ を入れると $2\\sin\\frac{3\\pi}{2}-1=-3$ で、最小の点とも合います。"
+        ],
+        "answer": "$A=2$、$B=3$、$q=-1$（$y=2\\sin3x-1$）",
+        "figure": {
+          "caption": "$y=A\\sin Bx+q$ の形のグラフ。$(0,\\,-1)$ から増えて $\\left(\\frac{\\pi}{6},\\,1\\right)$ で最大、$\\left(\\frac{\\pi}{2},\\,-3\\right)$ で最小になり、$\\left(\\frac{2\\pi}{3},\\,-1\\right)$ で中心の線にもどります。",
+          "graph": {
+            "view": {
+              "x": [
+                -0.4,
+                4.4
+              ],
+              "y": [
+                -3.6,
+                1.8
+              ],
+              "pi": true
+            },
+            "curves": [
+              {
+                "y": "2*sin(3*x) - 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 0,
+                "y": -1,
+                "label": "(0, −1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 0.5235987755982988,
+                "y": 1,
+                "label": "(π/6, 1)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1.5707963267948966,
+                "y": -3,
+                "label": "(π/2, −3)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2.0943951023931953,
+                "y": -1,
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "$y=\\tan2x$ の周期と、$0<x<\\pi$ の範囲にある漸近線を求めてください。",
+        "steps": [
+          "$\\tan$ の周期は $\\pi$ なので、$2x$ が $\\pi$ 進む $x$ の幅 $\\frac{\\pi}{2}$ が、$y=\\tan2x$ の周期です。",
+          "$2x=\\frac{\\pi}{2}+n\\pi$（$n$ は整数）のとき定義されないので、漸近線は $x=\\frac{\\pi}{4}+\\frac{n\\pi}{2}$。",
+          "$0<x<\\pi$ の範囲では、$n=0,\\ 1$ の $x=\\frac{\\pi}{4},\\ \\frac{3\\pi}{4}$ です。"
+        ],
+        "answer": "周期 $\\frac{\\pi}{2}$（約 $1.57$）、漸近線は $x=\\frac{\\pi}{4}$ と $x=\\frac{3\\pi}{4}$"
+      }
+    ],
+    "summary": [
+      "$y=\\sin x,\\ y=\\cos x$ は周期 $2\\pi$、値域 $-1\\le y\\le1$ の波で、$\\cos x$ は $\\sin x$ を左へ $\\frac{\\pi}{2}$ ずらした形です。$y=\\tan x$ は周期 $\\pi$ で、漸近線 $x=\\frac{\\pi}{2}+n\\pi$ に近づきます。",
+      "$y=A\\sin B(x-p)+q$（$B>0$）は、振幅 $|A|$、周期 $\\frac{2\\pi}{B}$ で、$x$ 軸方向に $p$、$y$ 軸方向に $q$ だけ平行移動した波です。",
+      "ずれは $x$ の係数でくくってから読み、グラフから式を読むときは、中心の線・振幅・周期・$x=0$ での様子の順に決めます。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

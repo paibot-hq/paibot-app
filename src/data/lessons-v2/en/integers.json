@@ -1,0 +1,973 @@
+{
+  "integers/euclid": {
+    "hook": {
+      "title": "Can you find the greatest common divisor of 851 and 1073 without prime factorization?",
+      "lead": [
+        "To simplify the fraction $\\frac{851}{1073}$, you need the greatest common divisor of the numerator and the denominator. But neither 851 nor 1073 is divisible by any of 2, 3, 5, 7, 11, 13, 17, or 19. If you try prime factorization, you will have to test even more numbers as divisors.",
+        "In fact, just four divisions are enough to find the greatest common divisor. That method is the Euclidean algorithm. In this lesson, we will see why division remainders lead to the greatest common divisor, using a picture of cutting squares out of a rectangle, and at the end we will learn how to trace those divisions backward."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Common divisors carry over to the difference",
+        "paragraphs": [
+          "A number that divides both of two integers $a,\\ b$ (a common divisor) also divides the difference $a-b$. For example, 7 divides both 42 and 28, and it also divides the difference $42-28=14$. Conversely, a number that divides both $b$ and $a-b$ also divides the sum $b+(a-b)=a$.",
+          "So \"the common divisors of $a$ and $b$\" and \"the common divisors of $b$ and $a-b$\" are exactly the same set of numbers. That means their greatest common divisors are equal too: the greatest common divisor of 1073 and 851 equals the greatest common divisor of 851 and $1073-851=222$. The numbers got smaller, so the problem got easier."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The greatest common divisor of 48 and 30 equals the greatest common divisor of 30 and $48-30=18$. What is its value?",
+          "choices": null,
+          "answer": "6",
+          "why": "The common divisors of 30 and 18 are 1, 2, 3, and 6, and the greatest is 6. The common divisors of 48 and 30 are also 1, 2, 3, and 6, the same set."
+        }
+      },
+      {
+        "heading": "Many subtractions at once give a division remainder",
+        "paragraphs": [
+          "You can keep taking differences until the smaller number can no longer be subtracted. For 851 and 222, $851-222-222-222=185$: after subtracting 3 times, 185 is left, which is less than 222. This is the same as the division \"851 divided by 222 is 3 with remainder 185,\" that is, $851=222\\times3+185$.",
+          "Each subtraction keeps the common divisors the same, so the greatest common divisor of 851 and 222 equals the greatest common divisor of 222 and the remainder 185. In the picture, if you cut 3 squares with side 222 out of a rectangle 222 tall and 851 wide, a rectangle 222 tall and 185 wide is left. Use this diagram to change the size of the rectangle and repeat cutting out squares."
+        ],
+        "demo": {
+          "id": "integers/euclid:squares"
+        },
+        "quick": {
+          "q": "What is the remainder when 100 is divided by 36? (The greatest common divisor of 100 and 36 equals the greatest common divisor of 36 and this remainder.)",
+          "choices": null,
+          "answer": "28",
+          "why": "$100=36\\times2+28$. If you subtract 36 from 100 twice, 28 is left, which is less than 36."
+        }
+      },
+      {
+        "heading": "Repeat until the remainder is 0",
+        "paragraphs": [
+          "Repeat the same thing with the divisor and the remainder. For 1073 and 851, $1073=851\\times1+222$, $851=222\\times3+185$, $222=185\\times1+37$, $185=37\\times5$, and the remainder becomes 0 on the fourth division.",
+          "The greatest common divisor does not change as we move from pair to pair: $(1073,\\,851)\\to(851,\\,222)\\to(222,\\,185)\\to(185,\\,37)$. The last division $185=37\\times5$ shows that 37 divides 185, so the greatest common divisor of 185 and 37 is 37. In other words, the answer is the last remainder before the remainder becomes 0 (the last divisor).",
+          "Indeed, $851=23\\times37$ and $1073=29\\times37$, and 23 and 29 are prime. Without knowing the prime factorization, we reached 37 in four divisions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Use the Euclidean algorithm to find the greatest common divisor of 323 and 209.",
+          "choices": null,
+          "answer": "19",
+          "why": "$323=209\\times1+114$, $209=114\\times1+95$, $114=95\\times1+19$, $95=19\\times5$. The last remainder before 0, which is 19, is the greatest common divisor."
+        }
+      },
+      {
+        "heading": "If the answer is 1, the numbers are \"relatively prime\"",
+        "paragraphs": [
+          "Sometimes the last nonzero remainder in the Euclidean algorithm is 1. For 55 and 34, the remainders go 21, 13, 8, 5, 3, 2, 1, 0, so the greatest common divisor is 1. Two integers whose greatest common divisor is 1 are called relatively prime.",
+          "The Euclidean algorithm also helps you simplify fractions. Dividing the numerator and denominator of $\\frac{851}{1073}$ by the greatest common divisor 37 gives $\\frac{23}{29}$. Since 23 and 29 are relatively prime, it cannot be simplified any further."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $\\frac{91}{119}$ in simplest form?",
+          "choices": [
+            "$\\frac{13}{17}$",
+            "$\\frac{7}{17}$",
+            "It cannot be simplified"
+          ],
+          "answer": "$\\frac{13}{17}$",
+          "why": "$119=91\\times1+28$, $91=28\\times3+7$, $28=7\\times4$, so the greatest common divisor is 7. Dividing the numerator and denominator by 7 gives $\\frac{13}{17}$."
+        }
+      },
+      {
+        "heading": "Trace the divisions backward",
+        "paragraphs": [
+          "If you trace the equations of the Euclidean algorithm backward from the bottom, you can write the greatest common divisor as a \"sum of integer multiples\" of the original two numbers. From $222=185\\times1+37$, we get $37=222-185$. Substituting $185=851-3\\times222$, which comes from $851=222\\times3+185$, gives $37=222-(851-3\\times222)=4\\times222-851$.",
+          "Then substituting $222=1073-851$ gives $37=4\\times(1073-851)-851=4\\times1073-5\\times851$. Check: $4292-4255=37$. This kind of expression is used to build integer solutions in the next topic, \"Linear Diophantine Equations.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From $114=95\\times1+19$ and $209=114\\times1+95$, used in the check question of \"Repeat until the remainder is 0,\" we have $19=114-95=114-(209-114)$. If you write this in the form $19=a\\times114-209$, what is $a$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$114-(209-114)=114+114-209=2\\times114-209$, so $a=2$. Check: $228-209=19$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The division equation (the division algorithm)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"851 divided by 222 is 3 with remainder 185\" rests, precisely, on the following fact. For an integer $a$ and a positive integer $b$, there is exactly one pair of integers $q,\\ r$ satisfying $a=bq+r$, $0\\le r<b$. We call $q$ the quotient and $r$ the remainder."
+        ],
+        "formulas": [
+          "a=bq+r,\\qquad 0\\le r<b"
+        ],
+        "after": [
+          "The condition on the remainder, $0\\le r<b$, is essential. $851=222\\times2+407$ is a true equation, but since $407\\ge222$, 407 is not the remainder.",
+          "Even when $a$ is negative, the remainder is determined by the same condition. For example, $-20=7\\times(-3)+1$, so the remainder when $-20$ is divided by 7 is 1 (not $-6$).",
+          "Derivation: Take the largest integer $q$ with $bq\\le a$, and let $r=a-bq$; then $0\\le r<b$ (if $r\\ge b$, we could make $q$ one larger). If there were two pairs $(q,\\,r)$ and $(q',\\,r')$, then $b(q-q')=r'-r$, and the right side is a multiple of $b$ that is greater than $-b$ and less than $b$, so it is 0. Therefore $q=q'$ and $r=r'$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The equation behind the Euclidean algorithm",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"taking a difference does not change the common divisors\"; written in terms of division, it becomes the following equation. We write the greatest common divisor of two integers $a,\\ b$ as $\\gcd(a,\\,b)$. Here $a$ is an integer and $b$ is a positive integer, and when the remainder is 0 we take $\\gcd(b,\\,0)=b$."
+        ],
+        "formulas": [
+          "a=bq+r\\ \\Longrightarrow\\ \\gcd(a,\\,b)=\\gcd(b,\\,r)"
+        ],
+        "after": [
+          "Derivation: If $d$ is a common divisor of $a$ and $b$, we can write $a=da'$, $b=db'$, and $r=a-bq=d(a'-b'q)$, so $d$ also divides $r$. Conversely, if $d$ is a common divisor of $b$ and $r$, it also divides $a=bq+r$. Since the sets of common divisors are the same, their greatest elements are equal too.",
+          "When $r=0$, $b$ divides $a$, so $\\gcd(a,\\,b)=b$. This is the signal that the Euclidean algorithm is finished.",
+          "For example, for two consecutive integers $n+1$ and $n$ ($n$ a positive integer), $n+1=n\\times1+1$ gives $\\gcd(n+1,\\,n)=\\gcd(n,\\,1)=1$, so they are always relatively prime."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps of the Euclidean algorithm, and why it always ends",
+        "fold": null,
+        "paragraphs": [
+          "Written precisely, the earlier procedure is as follows. For positive integers $a,\\ b$: (1) find the remainder $r$ when $a$ is divided by $b$; (2) if $r=0$, then $b$ is the greatest common divisor; (3) if $r\\neq0$, replace $a$ with $b$ and $b$ with $r$, and go back to (1).",
+          "The divisors decrease as $b>r_1>r_2>\\cdots\\ge0$, by at least 1 each time. Integers that are 0 or greater cannot keep decreasing forever, so the remainder becomes 0 within at most $b$ steps, and the procedure always ends."
+        ],
+        "formulas": [
+          "\\begin{aligned}1073&=851\\times1+222\\\\851&=222\\times3+185\\\\222&=185\\times1+37\\\\185&=37\\times5\\end{aligned}"
+        ],
+        "after": [
+          "It is fine to start with $a<b$. Since $a=b\\times0+a$, the first step simply swaps the two numbers.",
+          "Common mistake: the answer is not the quotient of the last division but the last divisor. If you stop at $185=37\\times5$, the answer is 37, not 5. Likewise, do not give the remainder 0 as the answer.",
+          "Common mistake: the remainder is \"dividend − divisor × quotient.\" If, instead of $851-222\\times3=185$, you subtract only once and stop at $851-222=629$, the number left is larger than the divisor. Check every time that the remainder is smaller than the divisor."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing the greatest common divisor as a sum of integer multiples of the two numbers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"tracing backward\" is, precisely, the following fact. If $d$ is the greatest common divisor of positive integers $a,\\ b$, then there are integers $x,\\ y$ satisfying $ax+by=d$. Rewrite each equation of the Euclidean algorithm in the form \"remainder = dividend − divisor × quotient\" and substitute from the bottom up, and you will find one pair $x,\\ y$."
+        ],
+        "formulas": [
+          "1073\\times4+851\\times(-5)=37"
+        ],
+        "after": [
+          "One of $x,\\ y$ is often negative, and the pair is not unique. How to find the other pairs is covered in the topic \"Linear Diophantine Equations.\" In particular, if $a$ and $b$ are relatively prime, there are integers $x,\\ y$ satisfying $ax+by=1$.",
+          "Common mistake: when substituting, decide in advance which numbers to keep as \"blocks.\" In $37=222-185$, replace 185 with $851-3\\times222$, and keep 222 as if it were a letter when you combine terms. If you compute everything into a single number partway through, you can no longer return to an expression in $a$ and $b$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "You can also find the least common multiple",
+        "fold": null,
+        "paragraphs": [
+          "Once the Euclidean algorithm gives you the greatest common divisor, you can also find the least common multiple. If $d$ is the greatest common divisor and $l$ is the least common multiple of positive integers $a,\\ b$, then $ab=dl$."
+        ],
+        "formulas": [
+          "l=\\frac{ab}{d}"
+        ],
+        "after": [
+          "$851=23\\times37$ and $1073=29\\times37$, and since 23 and 29 are relatively prime, the least common multiple is $23\\times29\\times37=24679$. This is the same value as $\\frac{851\\times1073}{37}=24679$.",
+          "Derivation: Write $a=da'$, $b=db'$ ($a',\\ b'$ relatively prime). Then the least common multiple is $l=da'b'$, and $ab=d\\times da'b'=dl$."
+        ]
+      },
+      {
+        "heading": "Three or more numbers, and the speed of the Euclidean algorithm",
+        "fold": "advanced",
+        "paragraphs": [
+          "The greatest common divisor of three numbers can be found two at a time: $\\gcd(a,\\,b,\\,c)=\\gcd(\\gcd(a,\\,b),\\,c)$. For example, $\\gcd(851,\\,1073,\\,703)$ is the greatest common divisor of $\\gcd(851,\\,1073)=37$ and 703, and since $703=37\\times19$, it is 37."
+        ],
+        "after": [
+          "In the Euclidean algorithm, after two divisions the remainder is less than half of the remainder two steps before (the divisor). So even when the numbers get more digits, the number of divisions does not grow much. That is why, unlike prime factorization, it finishes quickly even for large numbers."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Use the Euclidean algorithm to find the greatest common divisor of 2021 and 1739.",
+        "steps": [
+          "$2021=1739\\times1+282$.",
+          "$1739=282\\times6+47$ ($282\\times6=1692$).",
+          "$282=47\\times6$, so the remainder is now 0.",
+          "The last remainder before 0 (the last divisor), 47, is the greatest common divisor."
+        ],
+        "answer": "47"
+      },
+      {
+        "prompt": "Write the fraction $\\frac{689}{1007}$ in simplest form.",
+        "steps": [
+          "$1007=689\\times1+318$.",
+          "$689=318\\times2+53$.",
+          "$318=53\\times6$, so the greatest common divisor is 53.",
+          "$689\\div53=13$, $1007\\div53=19$."
+        ],
+        "answer": "$\\frac{13}{19}$"
+      },
+      {
+        "prompt": "Using the divisions in Example 1, find one pair of integers $x,\\ y$ satisfying $2021x+1739y=47$.",
+        "steps": [
+          "From the second equation of Example 1, $47=1739-6\\times282$.",
+          "From the first equation, $282=2021-1739$, so substituting gives $47=1739-6\\times(2021-1739)$.",
+          "Collecting the 1739 terms, $47=7\\times1739-6\\times2021$.",
+          "Check: $7\\times1739=12173$, $6\\times2021=12126$, and the difference is 47."
+        ],
+        "answer": "$x=-6,\\ y=7$"
+      }
+    ],
+    "summary": [
+      "When $a=bq+r$ ($0\\le r<b$), the common divisors of $a$ and $b$ are the same as the common divisors of $b$ and $r$, so $\\gcd(a,\\,b)=\\gcd(b,\\,r)$.",
+      "The Euclidean algorithm repeats division using the divisor and the remainder, and takes the last remainder before 0 (the last divisor) as the greatest common divisor. The remainder gets smaller every time, so the algorithm always ends.",
+      "Tracing the equations of the Euclidean algorithm backward lets you write the greatest common divisor $d$ in the form $ax+by=d$. If the greatest common divisor is 1, the numbers are relatively prime; this also helps with simplifying fractions and with the least common multiple $\\frac{ab}{d}$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integers/diophantine": {
+    "hook": {
+      "title": "Can you make exactly 100 yen with 11-yen and 7-yen stamps?",
+      "lead": [
+        "Suppose you want to use $x$ 11-yen stamps and $y$ 7-yen stamps to make a total of exactly 100 yen. As an equation, this is $11x+7y=100$. If $x,\\ y$ could be any real numbers, there would be infinitely many answers, but the numbers of stamps must be integers that are 0 or greater.",
+        "An equation like this, with fewer equations than unknowns so that the solution is not uniquely determined, is called an indeterminate equation; here we look for its integer solutions. In this lesson, you will learn in order how to tell whether integer solutions exist, how to find one solution, and how to write all the solutions, and at the end you will solve the stamp problem."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Integer solutions sit at evenly spaced spots on a line",
+        "paragraphs": [
+          "There are infinitely many pairs of real numbers satisfying $2x+3y=7$, and in the coordinate plane they form a line. Among them, the points where both $x,\\ y$ are integers, such as $(2,\\,1)$, $(5,\\,-1)$, $(-1,\\,3)$, are spaced apart.",
+          "In this figure, neighboring integer-solution points are placed so that when $x$ increases by 3, $y$ decreases by 2. Increasing $x$ by 3 increases $2x$ by 6, and decreasing $y$ by 2 decreases $3y$ by 6, so the sum $2x+3y$ does not change."
+        ],
+        "figures": [
+          {
+            "caption": "The line $2x+3y=7$ and the integer points on it. $(-4,\\,5)$, $(-1,\\,3)$, $(2,\\,1)$, $(5,\\,-1)$ are evenly spaced, with $x$ increasing by 3 and $y$ decreasing by 2 each time.",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  7
+                ],
+                "y": [
+                  -3,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "(7 - 2*x)/3",
+                  "label": "y = (7 − 2x)/3",
+                  "labelAt": 6.5
+                }
+              ],
+              "points": [
+                {
+                  "x": -4,
+                  "y": 5,
+                  "label": "(−4, 5)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 3,
+                  "label": "(−1, 3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "(2, 1)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 5,
+                  "y": -1,
+                  "label": "(5, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the integer solution of $2x+3y=7$ with $x=8$, what is $y$?",
+          "choices": null,
+          "answer": "-3",
+          "why": "From $2\\times8+3y=7$, $3y=-9$, so $y=-3$. This is the point you get from $(5,\\,-1)$ by increasing $x$ by 3 and decreasing $y$ by 2."
+        }
+      },
+      {
+        "heading": "Whether a solution exists depends on the greatest common divisor",
+        "paragraphs": [
+          "$4x+6y=9$ has no integer solutions. If $x,\\ y$ are integers, $4x+6y=2(2x+3y)$ is always even, but 9 is odd.",
+          "In general, if $x,\\ y$ are integers, $ax+by$ can only be a multiple of the greatest common divisor $d$ of $a$ and $b$. So if the right side $c$ is not divisible by $d$, there are no integer solutions. Conversely, when it is divisible, there are always integer solutions (we will confirm this in the precise layer)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation has no integer solutions?",
+          "choices": [
+            "$6x+9y=12$",
+            "$6x+9y=10$",
+            "$6x+9y=15$"
+          ],
+          "answer": "$6x+9y=10$",
+          "why": "The greatest common divisor of 6 and 9 is 3. The left side is always a multiple of 3, so it can never equal 10, which is not a multiple of 3. 12 and 15 are multiples of 3, so those equations have integer solutions."
+        }
+      },
+      {
+        "heading": "Build one solution by tracing the Euclidean algorithm backward",
+        "paragraphs": [
+          "Let's find one solution of $27x+10y=1$. Applying the Euclidean algorithm to 27 and 10 gives $27=10\\times2+7$, $10=7\\times1+3$, $7=3\\times2+1$, so the greatest common divisor is 1.",
+          "Now trace it backward. Substituting $3=10-7$ into $1=7-2\\times3$ gives $1=3\\times7-2\\times10$, and then substituting $7=27-2\\times10$ gives $1=3\\times27-8\\times10$. So $(x,\\,y)=(3,\\,-8)$ is one solution.",
+          "When the coefficients are small, you may also search by plugging 0, 1, 2, … into one of the variables in turn. Whichever method you use, check at the end by substituting."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is an integer solution of $7x+5y=1$?",
+          "choices": [
+            "$(-3,\\,4)$",
+            "$(4,\\,-5)$",
+            "$(3,\\,-4)$"
+          ],
+          "answer": "$(3,\\,-4)$",
+          "why": "$7\\times3+5\\times(-4)=21-20=1$. For $(-3,\\,4)$ we get $-21+20=-1$, and for $(4,\\,-5)$ we get $28-25=3$; neither equals 1."
+        }
+      },
+      {
+        "heading": "Write all solutions by shifting from one solution",
+        "paragraphs": [
+          "If $(x,\\,y)$ is also a solution of $27x+10y=1$, subtracting $27\\times3+10\\times(-8)=1$ side by side gives $27(x-3)+10(y+8)=0$, that is, $27(x-3)=-10(y+8)$. The right side must be a multiple of 27, but 10 and 27 are relatively prime, so $y+8$ is a multiple of 27.",
+          "Setting $y+8=-27k$ ($k$ an integer), $27(x-3)=270k$ gives $x-3=10k$. All integer solutions can be written as $x=10k+3,\\ y=-27k-8$ ($k$ an integer). Look at the coefficients of $k$: $x$ gets the coefficient of $y$, 10, and $y$ gets the coefficient of $x$, 27, and the two signs are opposite (if one is $+$, the other is $-$)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $k=-1$ in $x=10k+3,\\ y=-27k-8$, what is $x$?",
+          "choices": null,
+          "answer": "-7",
+          "why": "$x=-10+3=-7$ and $y=27-8=19$. Since $27\\times(-7)+10\\times19=-189+190=1$, it is indeed a solution."
+        }
+      },
+      {
+        "heading": "When the right side is not 1",
+        "paragraphs": [
+          "For $27x+10y=4$, multiply both sides of $27\\times3+10\\times(-8)=1$ by 4, and $(x,\\,y)=(12,\\,-32)$ is one solution. All solutions are $x=10k+12,\\ y=-27k-32$, and $k=-1$ gives the smaller solution $(2,\\,-5)$.",
+          "When the coefficients have a common divisor, divide first. For $6x+15y=9$, divide both sides by 3 to get $2x+5y=3$, and write the solutions using that equation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is an integer solution of $27x+10y=3$?",
+          "choices": [
+            "$(-1,\\,3)$",
+            "$(1,\\,-3)$",
+            "$(3,\\,-8)$"
+          ],
+          "answer": "$(-1,\\,3)$",
+          "why": "$27\\times(-1)+10\\times3=-27+30=3$. $(1,\\,-3)$ gives $-3$, and $(3,\\,-8)$ gives 1. $(-1,\\,3)$ is the solution you get by shifting the solution $(9,\\,-24)$ with $k=-1$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Indeterminate equations and integer solutions",
+        "fold": null,
+        "paragraphs": [
+          "An equation with two unknowns and only one equation, like $2x+3y=7$ earlier, does not have a uniquely determined solution. In this lesson, for integers $a,\\ b,\\ c$ ($a,\\ b$ nonzero), we find the pairs of integers $(x,\\,y)$ satisfying $ax+by=c$ (integer solutions). Such an equation is called a linear indeterminate equation (a linear Diophantine equation)."
+        ],
+        "formulas": [
+          "ax+by=c\\qquad(a,\\ b,\\ c\\ \\text{integers},\\ a\\neq0,\\ b\\neq0)"
+        ],
+        "after": [
+          "\"Find the integer solutions\" usually means \"find all integer solutions.\" Rather than giving just one pair, you write all of them using an integer $k$. When a problem says \"find one pair\" or \"choose,\" one pair is enough."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When integer solutions exist",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea \"it depends on the greatest common divisor,\" stated precisely, is as follows. Let $d=\\gcd(a,\\,b)$ (the greatest common divisor of $a$ and $b$)."
+        ],
+        "formulas": [
+          "ax+by=c\\ \\text{has an integer solution}\\iff c\\ \\text{is a multiple of}\\ d"
+        ],
+        "after": [
+          "Derivation: Writing $a=da'$, $b=db'$, we have $ax+by=d(a'x+b'y)$, so if there is an integer solution, $c$ is a multiple of $d$. Conversely, tracing the Euclidean algorithm backward finds integers $x_1,\\ y_1$ satisfying $ax_1+by_1=d$, so if $c=dm$, then $(x,\\,y)=(mx_1,\\,my_1)$ is a solution.",
+          "In particular, if $a$ and $b$ are relatively prime ($d=1$), there are integer solutions for any integer on the right side.",
+          "For example, $6x+15y=9$ has integer solutions, because $\\gcd(6,\\,15)=3$ and 9 is a multiple of 3. $6x+15y=7$ has no integer solutions, because 7 is not a multiple of 3."
+        ],
+        "back": true
+      },
+      {
+        "heading": "All integer solutions (the general solution)",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea \"shift from one solution,\" stated precisely, is as follows. If $a$ and $b$ are relatively prime and $(x_0,\\,y_0)$ is one integer solution of $ax+by=c$, then all integer solutions can be written in the following form."
+        ],
+        "formulas": [
+          "x=x_0+bk,\\quad y=y_0-ak\\qquad(k\\ \\text{an integer})"
+        ],
+        "after": [
+          "Derivation: For a solution $(x,\\,y)$, subtracting $ax_0+by_0=c$ from $ax+by=c$ gives $a(x-x_0)=-b(y-y_0)$. The right side is a multiple of $a$, and $a$ and $b$ are relatively prime, so $y-y_0$ is a multiple of $a$. Setting $y-y_0=-ak$ gives $x-x_0=bk$. Conversely, substituting any $(x,\\,y)$ of this form gives $ax_0+by_0=c$, so all of them are solutions.",
+          "The fact used here, \"if $a$ and $b$ are relatively prime and $bm$ is a multiple of $a$, then $m$ is a multiple of $a$,\" follows because none of the prime factors of $a$ appear in $b$, so all the prime factors of $a$ must appear in $m$ (when $a=\\pm1$, every integer is a multiple of $a$).",
+          "Common mistake: if you use this formula while the coefficients still have a common divisor, you will miss solutions. From the solution $(-1,\\,1)$ of $6x+15y=9$, writing $x=-1+15k,\\ y=1-6k$ never produces the solution $(4,\\,-1)$. Divide by 3 first to get $2x+5y=3$, and write $x=-1+5k,\\ y=1-2k$.",
+          "Common mistake: $x$ gets the other coefficient $b$, $y$ gets $a$, and the signs are opposite. If you swap them to $x=x_0+ak,\\ y=y_0-bk$, the $k$ terms do not cancel when you substitute."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find one solution",
+        "fold": null,
+        "paragraphs": [
+          "One solution, as earlier, is found in one of two ways. (1) Rewrite the equations of the Euclidean algorithm as \"remainder = dividend − divisor × quotient\" and substitute from the bottom up. (2) Plug 0, 1, 2, … into one variable and look for a value that makes the other an integer.",
+          "For (2), with $11x+7y=1$ for example, it is enough to try $x$ from 0 to 6. Shifting $x$ by 7 does not change the remainder when $11x$ is divided by 7, so a solution is always found among these 7 values. In fact, $x=2$ gives $7y=1-22=-21$, so $y=-3$."
+        ],
+        "formulas": [
+          "\\begin{aligned}1&=7-2\\times3\\\\&=7-2\\times(10-7)=3\\times7-2\\times10\\\\&=3\\times(27-2\\times10)-2\\times10=3\\times27-8\\times10\\end{aligned}"
+        ],
+        "after": [
+          "Common mistake: always check the pair you found by substituting it into the original equation. Get one sign wrong and you get a completely different value, like $27\\times3+10\\times8=161$.",
+          "There is more than one way to write the general solution. Whichever solution you choose for $(x_0,\\,y_0)$, letting $k$ range over all integers gives the same set of solutions. For problems where you choose a solution from options, the sure way is to substitute each one and check."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there are range conditions",
+        "fold": null,
+        "paragraphs": [
+          "When there are conditions such as $x\\ge0,\\ y\\ge0$, as with the numbers of stamps earlier, narrow the range of $k$ in the general solution using inequalities."
+        ],
+        "after": [
+          "For example, among the solutions $x=10k+12,\\ y=-27k-32$ of $27x+10y=4$, none has $x>0,\\ y>0$. From $x>0$ we get $k>-1.2$, and from $y>0$ we get $k<-\\frac{32}{27}$ (about $-1.19$), and there is no integer between them.",
+          "Common mistake: when you solve an inequality for $k$, dividing by a negative number reverses the inequality sign. $-27k-32>0$ becomes $-27k>32$, and dividing both sides by $-27$ gives $k<-\\frac{32}{27}$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find all integer solutions of $41x+12y=1$.",
+        "steps": [
+          "Euclidean algorithm: $41=12\\times3+5$, $12=5\\times2+2$, $5=2\\times2+1$.",
+          "Trace backward: $1=5-2\\times2=5-2\\times(12-2\\times5)=5\\times5-2\\times12$.",
+          "Substituting $5=41-3\\times12$ gives $1=5\\times41-17\\times12$. One solution is $(5,\\,-17)$.",
+          "41 and 12 are relatively prime, so $x=12k+5,\\ y=-41k-17$ ($k$ an integer)."
+        ],
+        "answer": "$x=12k+5,\\ y=-41k-17$ ($k$ an integer)"
+      },
+      {
+        "prompt": "Find all integer solutions of $14x+21y=35$. Also, explain why $14x+21y=30$ has no integer solutions.",
+        "steps": [
+          "The greatest common divisor of 14 and 21 is 7. Since 35 is a multiple of 7, divide both sides by 7 to get $2x+3y=5$.",
+          "$x=1,\\ y=1$ is one solution ($2+3=5$).",
+          "2 and 3 are relatively prime, so $x=3k+1,\\ y=-2k+1$ ($k$ an integer).",
+          "The left side $14x+21y=7(2x+3y)$ is always a multiple of 7, and 30 is not a multiple of 7."
+        ],
+        "answer": "$x=3k+1,\\ y=-2k+1$ ($k$ an integer). $14x+21y=30$ has no integer solutions because 30 is not a multiple of the greatest common divisor 7."
+      },
+      {
+        "prompt": "You want to combine 11-yen stamps and 7-yen stamps to make exactly 100 yen. How many of each should you use? (It is fine if one kind is not used.)",
+        "steps": [
+          "Let $x$ be the number of 11-yen stamps and $y$ the number of 7-yen stamps. Then $11x+7y=100$, $x\\ge0,\\ y\\ge0$.",
+          "Multiply the solution $(2,\\,-3)$ of $11x+7y=1$ by 100, and $(200,\\,-300)$ is one solution.",
+          "11 and 7 are relatively prime, so $x=7k+200,\\ y=-11k-300$ ($k$ an integer).",
+          "From $x\\ge0$, $k\\ge-\\frac{200}{7}$ (about $-28.6$), and from $y\\ge0$, $k\\le-\\frac{300}{11}$ (about $-27.3$), so the only integer is $k=-28$.",
+          "With $k=-28$, $x=4,\\ y=8$. Check: $11\\times4+7\\times8=44+56=100$."
+        ],
+        "answer": "4 eleven-yen stamps and 8 seven-yen stamps (this is the only way)"
+      }
+    ],
+    "summary": [
+      "The linear indeterminate equation $ax+by=c$ has integer solutions only when $c$ is a multiple of the greatest common divisor of $a$ and $b$. If the coefficients have a common divisor, divide by it first.",
+      "Find one solution by tracing the Euclidean algorithm backward or by trying small values in turn, and always check it by substituting.",
+      "If $a$ and $b$ are relatively prime and $(x_0,\\,y_0)$ is one solution, all integer solutions are $x=x_0+bk,\\ y=y_0-ak$ ($k$ an integer). If there are range conditions, narrow down $k$ with inequalities."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integers/base-n": {
+    "hook": {
+      "title": "Can you count to 31 on the fingers of one hand?",
+      "lead": [
+        "If you count by folding down one finger at a time, one hand only gets you to 5. But if you give the five fingers the values 1, 2, 4, 8, and 16, and add up the values of the fingers that are raised, the combinations of raised and folded fingers can show 32 different numbers, from 0 to 31.",
+        "This is the idea behind binary (base 2). The decimal system (base 10) we use every day works the same way: \"when you collect 10, move to the next place.\" In this lesson, we extend place value to base $n$ and cover converting to and from base 10, base 16 (hexadecimal) used in computers, and decimals in base $n$."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Base 10: \"collect 10, move to the next place\"",
+        "paragraphs": [
+          "In base 10, 3507 means $3\\times1000+5\\times100+0\\times10+7\\times1$. The place values go 1, 10, 100, and 1,000 from the right, growing by a factor of 10 each time, and each place uses one of 10 digits, 0 through 9.",
+          "When a place collects 10, they become 1 in the next place (carrying). That is why just 10 digits, 0 through 9, can write any number, however large. A 0 in a place means \"none of that place value,\" and it cannot be left out."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $7\\times10^2+0\\times10+9$ written as a base-10 number?",
+          "choices": null,
+          "answer": "709",
+          "why": "The hundreds digit is 7, the tens digit is 0, and the ones digit is 9, so it is 709. Do not drop the 0 in the tens place and write 79."
+        }
+      },
+      {
+        "heading": "Base n: \"collect n, move to the next place\"",
+        "paragraphs": [
+          "Binary (base 2) moves up a place every time 2 are collected instead of 10. The place values go 1, 2, 4, 8, 16, … from the right, doubling each time, and the only digits used are 0 and 1. The binary number 1101 represents $1\\times8+1\\times4+0\\times2+1\\times1=13$.",
+          "In the same way, writing numbers by moving up a place every time $n$ are collected is called base $n$, and $n$ is called the base. The place values are $1,\\ n,\\ n^2,\\ \\dots$ from the right, and the digits used are 0 through $n-1$. To show which base a number is in, write the base at the lower right, as in $1101_{(2)}$. A number written in base $n$ is also called a base-$n$ number, and when you want to make clear that a number is in base 10, write it like $13_{(10)}$.",
+          "In this diagram, change the base, increase the number by 1 at a time, and watch the carrying happen."
+        ],
+        "demo": {
+          "id": "integers/base-n:counter"
+        },
+        "quick": {
+          "q": "What is $212_{(3)}$ in base 10?",
+          "choices": null,
+          "answer": "23",
+          "why": "In base 3 the place values are 1, 3, 9 from the right, so $2\\times9+1\\times3+2\\times1=18+3+2=23$."
+        }
+      },
+      {
+        "heading": "From base 10 to base n: keep dividing by n",
+        "paragraphs": [
+          "Let's write 50 in binary. 50 divided by 2 is 25 with remainder 0, 25 divided by 2 is 12 with remainder 1, and so on; if you keep dividing until the quotient is 0, the remainders come out in the order 0, 1, 0, 0, 1, 1.",
+          "The first remainder is the ones place (place value 1), the next is the 2s place, and so on, so arrange the remainders in reverse order, from the last one out, to get $110010_{(2)}$. Check: $32+16+2=50$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is 19 written in base 3?",
+          "choices": [
+            "$102_{(3)}$",
+            "$201_{(3)}$",
+            "$210_{(3)}$"
+          ],
+          "answer": "$201_{(3)}$",
+          "why": "$19=3\\times6+1$, $6=3\\times2+0$, $2=3\\times0+2$, so the remainders in order are 1, 0, 2. In reverse order, that is $201_{(3)}$. Check: $2\\times9+0\\times3+1=19$."
+        }
+      },
+      {
+        "heading": "Base 16 and base 2 match up 4 digits at a time",
+        "paragraphs": [
+          "Base 16 needs 16 digits for 0 through 15, so 10 through 15 are written A, B, C, D, E, F. $2E_{(16)}$ is $2\\times16+14=46$.",
+          "Since $16=2^4$, if you split a binary number into groups of 4 digits from the right, each group becomes one hexadecimal digit. Splitting $46=101110_{(2)}$ into $0010$ and $1110$ gives $0010_{(2)}=2$ and $1110_{(2)}=14$ (E), which matches $2E_{(16)}$. Hexadecimal is used for things like specifying colors on computers because it converts easily to and from binary."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $3C_{(16)}$ in base 10?",
+          "choices": null,
+          "answer": "60",
+          "why": "C is 12, so $3\\times16+12=60$."
+        }
+      },
+      {
+        "heading": "Decimals can be written in base n too",
+        "paragraphs": [
+          "In base $n$, the place values to the right of the point are $\\frac{1}{n},\\ \\frac{1}{n^2},\\ \\dots$. The binary number $0.101_{(2)}$ is $\\frac{1}{2}+\\frac{0}{4}+\\frac{1}{8}=\\frac{5}{8}=0.625$.",
+          "A decimal that terminates in base 10 may not terminate in binary. For example, 0.1 in binary is $0.000110011\\cdots_{(2)}$, an infinite decimal in which the same pattern repeats."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $0.11_{(2)}$ written as a base-10 decimal?",
+          "choices": null,
+          "answer": "0.75",
+          "why": "$\\frac{1}{2}+\\frac{1}{4}=\\frac{3}{4}=0.75$."
+        }
+      },
+      {
+        "heading": "Binary addition carries the same way",
+        "paragraphs": [
+          "Calculations in base $n$ go from the rightmost place, just like column arithmetic in base 10. The difference is that you carry when $n$ are collected. In binary, $1+1=10_{(2)}$, so you write 0 and carry 1.",
+          "For $1101_{(2)}+111_{(2)}$: the ones place is $1+1=10$ (write 0, carry), the 2s place is $0+1+1=10$ (0, carry), the 4s place is $1+1+1=11$ (1, carry), the 8s place is $1+1=10$, and the answer is $10100_{(2)}$. Checking in base 10, $13+7=20$, and $10100_{(2)}=16+4=20$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is $110_{(2)}+11_{(2)}$ computed in binary?",
+          "choices": [
+            "$1001_{(2)}$",
+            "$121_{(2)}$",
+            "$1101_{(2)}$"
+          ],
+          "answer": "$1001_{(2)}$",
+          "why": "The ones place is $0+1=1$; the 2s place is $1+1=10$, so write 0 and carry; the 4s place is $1+0+1=10$, so write 0 and carry, and that 1 goes into the 8s place. In base 10, $6+3=9=8+1$. $121_{(2)}$ is the mistake of writing 2 without carrying."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Positional notation and base n",
+        "fold": null,
+        "paragraphs": [
+          "Writing the earlier \"collect $n$, move to the next place\" as a formula gives the following. Here $n$ is an integer 2 or greater, each digit $a_i$ is an integer from 0 to $n-1$, and the leading digit $a_k$ is not 0."
+        ],
+        "formulas": [
+          "(a_k a_{k-1}\\cdots a_1 a_0)_{(n)}=a_k n^k+a_{k-1}n^{k-1}+\\cdots+a_1 n+a_0",
+          "0\\le a_i\\le n-1,\\qquad a_k\\neq0"
+        ],
+        "after": [
+          "In any base $n$, every positive integer can be written in this form in exactly one way.",
+          "Common mistake: base $n$ uses digits only up to $n-1$. $1302_{(3)}$ contains a 3, so it is not a valid base-3 number. It is just like how binary has no digit 2 and base 10 has no single digit \"10.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "From base n to base 10",
+        "fold": null,
+        "paragraphs": [
+          "As with $1101_{(2)}=13$ earlier, multiply each digit by its place value and add. The rightmost place value is $n^0=1$, and each step to the left multiplies it by $n$."
+        ],
+        "formulas": [
+          "2012_{(3)}=2\\times3^3+0\\times3^2+1\\times3+2=54+0+3+2=59"
+        ],
+        "after": [
+          "Common mistake: count the number of digits before deciding the place values. $2012_{(3)}$ has 4 digits, so the leftmost place value is $3^3=27$, not $3^4$. If you write $2\\times81$ or something similar instead of $2\\times27=54$, the whole value changes.",
+          "For numbers with many digits, it is easier to repeat \"multiply by $n$ and add the next digit\" from the left. For $2012_{(3)}$: $2\\to2\\times3+0=6\\to6\\times3+1=19\\to19\\times3+2=59$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "From base 10 to base n (why repeated division works)",
+        "fold": null,
+        "paragraphs": [
+          "The earlier rule \"keep dividing and arrange the remainders in reverse order\" follows from these equations. Let $q_1$ be the quotient and $r_0$ the remainder when $N$ is divided by $n$, let $q_2$ be the quotient and $r_1$ the remainder when $q_1$ is divided by $n$, and so on."
+        ],
+        "formulas": [
+          "N=nq_1+r_0,\\quad q_1=nq_2+r_1,\\quad q_2=nq_3+r_2,\\ \\dots",
+          "N=r_0+r_1n+r_2n^2+\\cdots"
+        ],
+        "after": [
+          "Substituting gives $N=n(nq_2+r_1)+r_0=q_2n^2+r_1n+r_0$, and repeating this gives the second equation. The first remainder $r_0$ is the ones place and the next, $r_1$, is the $n$s place, so the remainders come out starting from the lowest place.",
+          "Common mistake: if you write the remainders from left to right in the order they come out, the digits are reversed. Writing the remainders of 50, which are 0, 1, 0, 0, 1, 1, as they are gives $010011_{(2)}$, which is 19 and wrong. The correct answer is the reverse, $110010_{(2)}$.",
+          "You can also work directly from the place values. 50 is at least 32 and less than 64, so it has 6 digits in binary, and from $50=32+16+2$ we get $110010_{(2)}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Calculating in base n, and finding an unknown base",
+        "fold": null,
+        "paragraphs": [
+          "As with the addition earlier, calculations in base $n$ follow the same steps as column arithmetic in base 10, carrying every time $n$ are collected. Multiplication works the same way: $101_{(2)}\\times11_{(2)}=101_{(2)}\\times1+101_{(2)}\\times10_{(2)}=101_{(2)}+1010_{(2)}=1111_{(2)}$ (in base 10, $5\\times3=15$)."
+        ],
+        "after": [
+          "If you are unsure, convert to base 10 once, calculate, and convert the result back to base $n$ to check.",
+          "Some problems have a letter for the base. Let's find $n$ such that $121_{(n)}=49$. Since the digit 2 is used, $n$ is an integer 3 or greater. $n^2+2n+1=49$, that is, $(n+1)^2=49$, and since $n+1>0$, $n+1=7$, so $n=6$.",
+          "Common mistake: if you write binary $1+1$ as \"2,\" it is no longer a binary number. $1+1=10_{(2)}$: write 0 and carry 1."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Decimals in base n",
+        "fold": null,
+        "paragraphs": [
+          "As with $0.101_{(2)}$ earlier, the place values after the point are $\\frac{1}{n},\\ \\frac{1}{n^2},\\ \\dots$."
+        ],
+        "formulas": [
+          "(0.a_1a_2\\cdots a_m)_{(n)}=\\frac{a_1}{n}+\\frac{a_2}{n^2}+\\cdots+\\frac{a_m}{n^m}"
+        ],
+        "after": [
+          "To convert a base-10 decimal to base $n$, multiply the fractional part by $n$, and write the integer parts that appear in order starting from the highest place. For 0.375: $0.375\\times2=0.75$ (0), $0.75\\times2=1.5$ (1), $0.5\\times2=1$ (1), so $0.375=0.011_{(2)}$.",
+          "Common mistake: when converting the fractional part, write the integer parts in the order they come out. This is the opposite direction from converting whole numbers (where you reverse the remainders).",
+          "Common mistake: do not treat $0.101_{(2)}=\\frac{1}{2}+\\frac{1}{8}$ as $\\frac{1}{2}=\\frac{2}{8}$ and get $\\frac{3}{8}$. Since $\\frac{1}{2}=\\frac{4}{8}$, the correct answer is $\\frac{5}{8}$.",
+          "A number has a terminating binary decimal only if, written as a fraction in simplest form, its denominator is a power of 2 (like $\\frac{5}{8}$). $0.1=\\frac{1}{10}$ cannot be simplified and its denominator has the prime factor 5, which is not 2, so it does not terminate in binary."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How base 2, base 8, and base 16 are related",
+        "fold": null,
+        "paragraphs": [
+          "The earlier rule \"split into groups of 4 digits\" works because $16=2^4$. Four binary digits $(abcd)_{(2)}=8a+4b+2c+d$ give a value from 0 to 15, which is exactly one hexadecimal digit. For base 8 (octal), $8=2^3$, so split into groups of 3 digits."
+        ],
+        "formulas": [
+          "101110_{(2)}=0010\\ 1110_{(2)}=2E_{(16)},\\qquad 101110_{(2)}=101\\ 110_{(2)}=56_{(8)}"
+        ],
+        "after": [
+          "An octal example: splitting $110101_{(2)}$ into groups of 3 from the right gives $110$ and $101$, with $110_{(2)}=6$ and $101_{(2)}=5$, so it is $65_{(8)}$. Both equal 53 in base 10 ($32+16+4+1=53$, $6\\times8+5=53$). For hexadecimal, split into groups of 4 to get $0011$ and $0101$, which is $35_{(16)}$ ($3\\times16+5=53$).",
+          "Common mistake: start the groups from the right end (the ones place). If you split from the left into 1011 and 10, you get a different number."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Number of digits and powers of n",
+        "fold": "advanced",
+        "paragraphs": [
+          "A positive integer $N$ has $k$ digits in base $n$ exactly when $n^{k-1}\\le N<n^k$. This is because the smallest $k$-digit number is $100\\cdots0_{(n)}=n^{k-1}$ and the largest is $n^k-1$."
+        ],
+        "formulas": [
+          "n^{k-1}\\le N<n^k\\iff N\\ \\text{has}\\ k\\ \\text{digits in base}\\ n"
+        ],
+        "after": [
+          "For example, 6-digit binary numbers lie in the range $32\\le N<64$, and there are 32 of them in all. The fingers of one hand could show 0 through 31 because the largest number with 5 binary digits is $2^5-1=31$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Write $2102_{(3)}$ in base 10.",
+        "steps": [
+          "It has 4 digits, so the place values from the left are $3^3=27$, $3^2=9$, 3, 1.",
+          "$2\\times27+1\\times9+0\\times3+2\\times1$",
+          "$=54+9+0+2=65$."
+        ],
+        "answer": "65"
+      },
+      {
+        "prompt": "Write 77 in binary.",
+        "steps": [
+          "Keep dividing by 2: $77=2\\times38+1$, $38=2\\times19+0$, $19=2\\times9+1$.",
+          "$9=2\\times4+1$, $4=2\\times2+0$, $2=2\\times1+0$, $1=2\\times0+1$.",
+          "The remainders in order are 1, 0, 1, 1, 0, 0, 1, so write them in reverse order.",
+          "Check: $64+8+4+1=77$."
+        ],
+        "answer": "$1001101_{(2)}$ ($64+8+4+1=77$)"
+      },
+      {
+        "prompt": "Write 86 in base 5.",
+        "steps": [
+          "Keep dividing by 5: $86=5\\times17+1$, $17=5\\times3+2$, $3=5\\times0+3$.",
+          "The remainders in order are 1, 2, 3, so write them in reverse order.",
+          "Check: $3\\times25+2\\times5+1=75+10+1=86$."
+        ],
+        "answer": "$321_{(5)}$ (check: $3\\times25+2\\times5+1=86$)"
+      }
+    ],
+    "summary": [
+      "Base $n$ is a way of writing numbers that moves up a place every time $n$ are collected; each digit is 0 through $n-1$, and the place values are $1,\\ n,\\ n^2,\\ \\dots$ from the right.",
+      "To go from base $n$ to base 10, multiply each digit by its place value and add. To go from base 10 to base $n$, keep dividing by $n$ and write the remainders in reverse order.",
+      "The place values after the point are $\\frac{1}{n},\\ \\frac{1}{n^2},\\ \\dots$. Base 16 is what you get by splitting binary into groups of 4 digits from the right, with 10 through 15 written as A through F."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "integers/congruence": {
+    "hook": {
+      "title": "If today is Wednesday, what day of the week will it be 100 days from now?",
+      "lead": [
+        "The days of the week repeat every 7 days, so the day 100 days from now depends only on the remainder when 100 is divided by 7. Since $100=7\\times14+2$, 100 days from now is 2 days after Wednesday, which is Friday.",
+        "Then what about $2^{100}$ days from now? $2^{100}$ has as many as 31 digits, but its remainder when divided by 7 alone can be found by hand. The tool for this is congruence, a way of calculating that focuses on remainders."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Numbers with the same remainder are called \"congruent\"",
+        "paragraphs": [
+          "If we focus on the remainder when dividing by 7, the integers split into 7 groups, with remainders 0, 1, 2, 3, 4, 5, and 6. 100, 2, and 9 all have remainder 2, so they are in the same group (in terms of the week, the same day).",
+          "When integers $a,\\ b$ have equal remainders when divided by a positive integer $m$, we say that $a$ and $b$ are congruent modulo $m$, and we write $a\\equiv b\\pmod{m}$. Remainders of negative integers are handled in the next step, so for now we think about integers that are 0 or greater. For example, $100\\equiv2\\pmod{7}$ and $100\\equiv9\\pmod{7}$. Use this diagram to line up the integers around a circle and check."
+        ],
+        "demo": {
+          "id": "integers/congruence:clock"
+        },
+        "quick": {
+          "q": "Which number from 0 to 6 is the $r$ such that $38\\equiv r\\pmod{7}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$38=7\\times5+3$, so the remainder when 38 is divided by 7 is 3."
+        }
+      },
+      {
+        "heading": "Congruent means \"the difference is a multiple of m\"",
+        "paragraphs": [
+          "If $a$ and $b$ have the same remainder when divided by $m$, then the difference $a-b$ is a multiple of $m$. $100-2=98=7\\times14$ is an example. Conversely, if the difference is a multiple of $m$, the remainders are the same.",
+          "With this view, you can quickly find the remainder of a negative number too. Adding 7 to $-3$ gives 4, so $-3\\equiv4\\pmod{7}$, and the remainder when $-3$ is divided by 7 is 4 ($-3=7\\times(-1)+4$). The remainder is taken to be at least 0 and less than $m$, so it is not $-3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which statement is correct?",
+          "choices": [
+            "$-4\\equiv4\\pmod{7}$",
+            "$-4\\equiv3\\pmod{7}$",
+            "$-4\\equiv2\\pmod{7}$"
+          ],
+          "answer": "$-4\\equiv3\\pmod{7}$",
+          "why": "$-4-3=-7$ is a multiple of 7. $-4=7\\times(-1)+3$, so the remainder when $-4$ is divided by 7 is 3."
+        }
+      },
+      {
+        "heading": "For addition and multiplication, you may compute with the remainders",
+        "paragraphs": [
+          "Let's find the remainder when $123\\times456$ is divided by 7. Since $123=7\\times17+4$ and $456=7\\times65+1$, we have $123\\equiv4$ and $456\\equiv1\\pmod{7}$.",
+          "Congruences can be computed just like equations for sums, differences, and products. So $123\\times456\\equiv4\\times1=4\\pmod{7}$, and the remainder is 4. Indeed, $123\\times456=56088=7\\times8012+4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $40\\times53$ is divided by 7?",
+          "choices": null,
+          "answer": "6",
+          "why": "$40\\equiv5$ and $53\\equiv4\\pmod{7}$, so $40\\times53\\equiv5\\times4=20\\equiv6\\pmod{7}$."
+        }
+      },
+      {
+        "heading": "For remainders of powers, look for a repeating pattern",
+        "paragraphs": [
+          "Let's find the remainder when $2^{100}$ is divided by 7. $2^1=2$, $2^2=4$, $2^3=8\\equiv1\\pmod{7}$: at the third power, the remainder becomes 1.",
+          "Since $2^3\\equiv1$, we get $2^{99}=(2^3)^{33}\\equiv1^{33}=1\\pmod{7}$. Therefore $2^{100}=2^{99}\\times2\\equiv2\\pmod{7}$, and the remainder is 2. For the question at the start, $2^{100}$ days from now is also 2 days after Wednesday, which is Friday.",
+          "The remainders repeat in groups of three: 2, 4, 1, 2, 4, 1, …, so you could also say it is enough to look at the remainder when the exponent is divided by 3. Since $100=3\\times33+1$, the remainder of $2^{100}$ is 2, the same as for $2^1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $2^{20}$ is divided by 7?",
+          "choices": null,
+          "answer": "4",
+          "why": "$20=3\\times6+2$, so $2^{20}=(2^3)^6\\times2^2\\equiv1\\times4=4\\pmod{7}$."
+        }
+      },
+      {
+        "heading": "Using numbers congruent to −1 is fast",
+        "paragraphs": [
+          "As in $6\\equiv-1\\pmod{7}$, $m-1$ is congruent to $-1$. Powers of $-1$ alternate between 1 and $-1$, so you can get $6^{99}\\equiv(-1)^{99}=-1\\pmod{7}$ in one go.",
+          "$-1$ is not a remainder, so at the end you convert it to a number from 0 to 6. $-1+7=6$, so the remainder when $6^{99}$ is divided by 7 is 6."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the remainder when $10^{51}$ is divided by 11?",
+          "choices": null,
+          "answer": "10",
+          "why": "$10\\equiv-1\\pmod{11}$, so $10^{51}\\equiv(-1)^{51}=-1\\equiv10\\pmod{11}$."
+        }
+      },
+      {
+        "heading": "Splitting into cases by remainder lets you check every integer",
+        "paragraphs": [
+          "Every integer $n$ satisfies exactly one of $n\\equiv0,\\ 1,\\ 2\\pmod{3}$, according to its remainder when divided by 3. Squaring each gives $0,\\ 1,\\ 4\\equiv1$, so the remainder when $n^2$ is divided by 3 is 0 or 1, and never 2.",
+          "By splitting the integers into a few groups by remainder like this, you can check infinitely many integers using a finite number of cases. For example, the remainder when $n^2+1$ is divided by 3 is 1 or 2, so $n^2+1$ is never a multiple of 3."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For an integer $n$, which of these is impossible as the remainder when $n^2$ is divided by 4?",
+          "choices": [
+            "0",
+            "1",
+            "3"
+          ],
+          "answer": "3",
+          "why": "When $n\\equiv0,\\ 1,\\ 2,\\ 3\\pmod{4}$, we get $n^2\\equiv0,\\ 1,\\ 4\\equiv0,\\ 9\\equiv1$. The remainder is only ever 0 or 1, never 2 or 3."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of congruence",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"the same remainder\" is defined precisely as follows. Let $m$ be a positive integer. For two integers $a,\\ b$, when $a-b$ is a multiple of $m$, we say that $a$ and $b$ are congruent modulo $m$, and we write $a\\equiv b\\pmod{m}$. We call $m$ the modulus."
+        ],
+        "formulas": [
+          "a\\equiv b\\pmod{m}\\iff a-b=mk\\quad(k\\ \\text{is an integer})"
+        ],
+        "after": [
+          "This is the same as \"$a$ and $b$ have equal remainders when divided by $m$.\" If $r$ is the remainder when $a$ is divided by $m$, then $a\\equiv r\\pmod{m}$ and $0\\le r<m$. For example, when $m=2$, $a\\equiv b\\pmod{2}$ means \"$a$ and $b$ are both even or both odd.\"",
+          "Derivation: Let $a=mq+r$ and $b=mq'+r'$ ($0\\le r<m$, $0\\le r'<m$). Then $a-b=m(q-q')+(r-r')$, and $-m<r-r'<m$. $a-b$ is a multiple of $m$ exactly when $r-r'$ is a multiple of $m$, and in this range that happens only when $r=r'$.",
+          "Common mistake: The remainder of a negative number is also taken with $0\\le r<m$. The remainder when $-20$ is divided by 7 is 1, not $-6$ ($-20=7\\times(-3)+1$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rules for computing with congruences",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"you may compute with the remainders\" refers to the following properties. When $a\\equiv b\\pmod{m}$ and $c\\equiv d\\pmod{m}$, the following hold ($n$ is a positive integer)."
+        ],
+        "formulas": [
+          "a+c\\equiv b+d,\\quad a-c\\equiv b-d,\\quad ac\\equiv bd\\pmod{m}",
+          "a^n\\equiv b^n\\pmod{m}",
+          "ac\\equiv bc\\pmod{m},\\ \\ c\\ \\text{and}\\ m\\ \\text{relatively prime}\\ \\Longrightarrow\\ a\\equiv b\\pmod{m}"
+        ],
+        "after": [
+          "Derivation: If $a-b$ and $c-d$ are multiples of $m$, then $(a+c)-(b+d)=(a-b)+(c-d)$ is also a multiple of $m$. The product can be rewritten as $ac-bd=a(c-d)+d(a-b)$, and the right side is a multiple of $m$. Repeating the product rule gives the power rule.",
+          "Also, if $a\\equiv b$ then $b\\equiv a$, and if $a\\equiv b$ and $b\\equiv c$ then $a\\equiv c$, so congruences can be chained with $\\equiv$ just like equations.",
+          "Common mistake: You cannot always divide both sides by the same number. $12\\equiv30\\pmod{9}$, but dividing both sides by 6 gives $2\\equiv5\\pmod{9}$, which is false. As in the third formula, you may divide only when the divisor $c$ and the modulus $m$ are relatively prime. This is because if $(a-b)c$ is a multiple of $m$ and $c$ and $m$ have no common prime factor, then $a-b$ is a multiple of $m$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Classifying integers by remainder",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, splitting into cases rests, precisely, on the following. Let $m$ be a positive integer. Every integer belongs, by its remainder when divided by $m$, to exactly one of the $m$ groups $mk,\\ mk+1,\\ \\dots,\\ mk+(m-1)$ ($k$ an integer)."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccc}\\text{remainder of } n \\text{ divided by 3}&0&1&2\\\\\\hline \\text{remainder of } n^2 \\text{ divided by 3}&0&1&1\\end{array}"
+        ],
+        "after": [
+          "That the product of two consecutive integers $n(n+1)$ is even can also be shown by splitting into the two cases $n\\equiv0$ and $n\\equiv1\\pmod{2}$. In either case, one of $n$ and $n+1$ is even.",
+          "The product of three consecutive integers $n(n+1)(n+2)$ is a multiple of 3. This is because if $n\\equiv0$, then $n$ is a multiple of 3; if $n\\equiv1$, then $n+2$ is; and if $n\\equiv2\\pmod{3}$, then $n+1$ is. This product is also even, so it is a multiple of 6 ($4\\times5\\times6=120=6\\times20$).",
+          "Common mistake: When splitting into cases, cover every possible remainder. If you check only the remainders 0 and 1 for division by 3 and leave out the case 2, you have not shown it for all integers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the remainder of a power",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, \"look for a repeating pattern\" is the following procedure. (1) Replace the base with its remainder when divided by $m$ (or with a number of small absolute value, such as $-1$). (2) Compute the powers in order from the smallest, and look for a $k$ with $a^k\\equiv1$ or $a^k\\equiv-1$ (if $a$ and $m$ are relatively prime, one is always found). (3) Divide the exponent by $k$ and split it as $a^{kq+r}=(a^k)^q\\times a^r$."
+        ],
+        "formulas": [
+          "a^k\\equiv1\\pmod{m}\\ \\Longrightarrow\\ a^{kq+r}\\equiv a^r\\pmod{m}",
+          "\\begin{array}{c|cccccc}n&1&2&3&4&5&6\\\\\\hline \\text{remainder of } 2^n \\text{ divided by 7}&2&4&1&2&4&1\\end{array}"
+        ],
+        "after": [
+          "An example of (1): $9\\equiv2\\pmod{7}$, so $9^{10}\\equiv2^{10}\\pmod{7}$. Replace the base 9 with 2, then use the repeating pattern of the powers of 2.",
+          "Common mistake: Don't mix congruences and equations. From $2^3\\equiv1\\pmod{7}$ we get $2^{99}\\equiv1\\pmod{7}$, but $2^{99}=1$ is false. While finding a remainder, write every step with $\\equiv$ and $\\pmod{m}$.",
+          "Common mistake: You cannot replace the exponent with its remainder when divided by $m$. The remainder when $2^{10}$ is divided by 7 is not $2^3\\equiv1$ just because $10\\equiv3\\pmod{7}$; the correct computation is $2^{10}=(2^3)^3\\times2\\equiv2\\pmod{7}$. The number to divide the exponent by is the $k$ found in (2).",
+          "There are only $m$ possible remainders for powers, so a repetition must start somewhere. However, a $k$ with $a^k\\equiv1$ exists only when $a$ and $m$ are relatively prime. When they are not relatively prime (for example, the remainders of $2^n$ divided by 6 are 2, 4, 2, 4, … and never 1), write out the remainders in order, see where the repetition starts and how long it is, and split the exponent accordingly (the remainder when $2^n$ is divided by 6 is 2 if $n$ is odd and 4 if it is even)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Divisibility tests and the ones digit",
+        "fold": null,
+        "paragraphs": [
+          "Congruences can also explain properties of numbers written in base 10. Since $10\\equiv1\\pmod{9}$, we have $10^k\\equiv1\\pmod{9}$, so $3507=3\\times10^3+5\\times10^2+0\\times10+7\\equiv3+5+0+7\\pmod{9}$.",
+          "In other words, the remainder when an integer is divided by 9 equals the remainder when the sum of its digits is divided by 9. The same is true for 3 ($10\\equiv1\\pmod{3}$). Also, the ones digit is the remainder when divided by 10, so you can find it by computing $\\pmod{10}$."
+        ],
+        "after": [
+          "For example, the digits of 3507 add up to 15, and $15\\equiv6\\pmod{9}$, so the remainder when it is divided by 9 is 6 ($3507=9\\times389+6$).",
+          "Going further: For other numbers too, you can build a test by looking at the remainders of powers of 10. Since $100\\equiv0\\pmod{4}$, the remainder when dividing by 4 depends only on the last two digits (for 3507, it is 07, so the remainder is 3). Since $10\\equiv-1\\pmod{11}$, an integer is congruent modulo 11 to the number you get by alternately adding and subtracting its digits, starting from the ones digit. For 3507, $7-0+5-3=9$, so the remainder when it is divided by 11 is 9 ($3507=11\\times318+9$). If the result of adding and subtracting is negative or 11 or more, convert it to its remainder when divided by 11. Since $1000\\equiv0\\pmod{8}$, the remainder when dividing by 8 depends on the last three digits (507 divided by 8 has remainder 3, and $3507=8\\times438+3$)."
+        ]
+      },
+      {
+        "heading": "Powers modulo a prime, and linear congruences",
+        "fold": "advanced",
+        "paragraphs": [
+          "When $p$ is a prime and the integer $a$ is not a multiple of $p$, $a^{p-1}\\equiv1\\pmod{p}$ holds. This property is called Fermat's little theorem."
+        ],
+        "formulas": [
+          "a^{p-1}\\equiv1\\pmod{p}\\quad(p\\ \\text{is prime},\\ a\\ \\text{is not a multiple of}\\ p)"
+        ],
+        "after": [
+          "For example, if $p=7$, then $a^6\\equiv1\\pmod{7}$ for every $a$ that is not a multiple of 7 ($5^6=15625=7\\times2232+1$). As in $2^3\\equiv1\\pmod{7}$, a power can also become 1 at an exponent smaller than 6.",
+          "You can also solve linear equations with congruences. For $3x\\equiv2\\pmod{7}$, trying 0 through 6 for $x$ gives $x\\equiv3\\pmod{7}$ ($3\\times3=9\\equiv2$), that is, $x=7k+3$ ($k$ an integer). This is the same as finding the $x$ in the integer solutions of the linear Diophantine equation $3x-7y=2$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the remainder when $5^{102}$ is divided by 13.",
+        "steps": [
+          "$5^2=25$, and $25-(-1)=26=13\\times2$, so $5^2\\equiv-1\\pmod{13}$.",
+          "$5^{102}=(5^2)^{51}\\equiv(-1)^{51}=-1\\pmod{13}$.",
+          "The remainder must be given as a number from 0 to 12, so $-1+13=12$."
+        ],
+        "answer": "12"
+      },
+      {
+        "prompt": "Find the remainder when $83^2+47\\times35$ is divided by 6.",
+        "steps": [
+          "$83=6\\times13+5$, so $83\\equiv5\\equiv-1\\pmod{6}$. Likewise, $47\\equiv-1$ and $35\\equiv-1\\pmod{6}$.",
+          "$83^2+47\\times35\\equiv(-1)^2+(-1)\\times(-1)=2\\pmod{6}$.",
+          "Check: $83^2+47\\times35=6889+1645=8534=6\\times1422+2$."
+        ],
+        "answer": "2"
+      },
+      {
+        "prompt": "Find the ones digit of $7^{2026}$.",
+        "steps": [
+          "The ones digit is the remainder when divided by 10, so we work $\\pmod{10}$.",
+          "$7^1=7$, $7^2=49\\equiv9$, $7^3\\equiv9\\times7=63\\equiv3$, $7^4\\equiv3\\times7=21\\equiv1\\pmod{10}$.",
+          "$2026=4\\times506+2$, so $7^{2026}=(7^4)^{506}\\times7^2\\equiv1\\times9=9\\pmod{10}$."
+        ],
+        "answer": "9"
+      }
+    ],
+    "summary": [
+      "When $a-b$ is a multiple of $m$ (when the remainders on division by $m$ are equal), we write $a\\equiv b\\pmod{m}$ and say that $a$ and $b$ are congruent modulo $m$. Even for negative numbers, the remainder is taken to be at least 0 and less than $m$.",
+      "Congruences can be computed just like equations for sums, differences, products, and powers. Division can be used only when the divisor and the modulus are relatively prime.",
+      "To find the remainder of a power, replace the base with a small remainder or with $-1$, find a $k$ with $a^k\\equiv1$ (one exists if $a$ and $m$ are relatively prime), and divide the exponent by $k$. Write the intermediate steps with $\\equiv$, not $=$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -1,0 +1,1009 @@
+{
+  "linear-equation/basic": {
+    "hook": {
+      "title": "How many grams is one box on the balance?",
+      "lead": [
+        "On the left pan of a balance you put 6 boxes of the same weight and a 40 g weight, and on the right pan 2 of the same boxes and a 200 g weight, and it balanced exactly. How many grams is one box?",
+        "If one box weighs x g, the balance can be written as the equation $6x+40=2x+200$. Taking the same things off both pans doesn't upset the balance. On this page, we'll start from this idea and work out the steps for solving an equation (moving terms across)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "An equation is a search for the x that makes both sides equal",
+        "paragraphs": [
+          "An equation like $x+8=15$, which is true or false depending on the value of x, is called an equation in x. Putting 6 in for x makes the left side 14, and putting in 7 makes it 15; the two sides are equal when $x=7$.",
+          "A value of x that makes an equation true is called a solution of the equation, and finding the solution is called solving the equation. You could try numbers one at a time, but when the solution is a large number, a negative number, or a fraction, it's hard to find that way, so you transform the equation to find it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the solution of the equation $2x-1=9$?",
+          "choices": [
+            "$x=4$",
+            "$x=6$",
+            "$x=5$"
+          ],
+          "answer": "$x=5$",
+          "why": "Putting in $x=5$ makes the left side $2\\times5-1=9$, equal to the right side. With 4 it's 7 and with 6 it's 11, which aren't equal."
+        }
+      },
+      {
+        "heading": "The properties of equality are like a balance staying level",
+        "paragraphs": [
+          "If you add the same weight to both pans of a level balance, or take the same weight off both, it stays level. In this diagram, take the same things off both pans and try to find the weight of one box.",
+          "It's the same with equations: if you add the same number to both sides, subtract it, multiply by it, or divide both sides by the same nonzero number, the equation still holds. These are called the properties of equality. For $x-6=11$, add 6 to both sides to get $x=17$."
+        ],
+        "demo": {
+          "id": "linear-equation/basic:balance"
+        },
+        "quick": {
+          "q": "If you multiply both sides of $\\frac{x}{3}=4$ by 3, what is x?",
+          "choices": null,
+          "answer": "12",
+          "why": "By the properties of equality, the equation still holds when you multiply both sides by the same number, 3, so $x=4\\times3=12$."
+        }
+      },
+      {
+        "heading": "Moving a term across is shorthand for \"subtract the same number from both sides\"",
+        "paragraphs": [
+          "Subtracting 7 from both sides of $2x+7=19$ gives $2x=19-7$. It looks as if the $+7$ on the left side moved over and became $-7$ on the right side. Moving a term to the other side and changing its sign like this is called transposing, or moving the term across.",
+          "Moving terms across isn't a new rule; it's a short way of writing the properties of equality. Once you have $2x=12$, divide both sides by 2, the coefficient of x, to get $x=6$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In $8x-4=3x+11$, which equation shows the x terms moved to the left side and the number terms to the right side?",
+          "choices": [
+            "$8x+3x=11-4$",
+            "$8x-3x=11+4$",
+            "$8x-3x=11-4$"
+          ],
+          "answer": "$8x-3x=11+4$",
+          "why": "The $+3x$ on the right side becomes $-3x$ on the left, and the $-4$ on the left side becomes $+4$ on the right. Simplifying gives $5x=15$, so $x=3$."
+        }
+      },
+      {
+        "heading": "Steps when both sides have x",
+        "paragraphs": [
+          "The balance equation from the start, $6x+40=2x+200$, is solved in this order: (1) move the x terms to the left side and the number terms to the right side, (2) calculate both sides to get the form $ax=b$, (3) divide both sides by a, the coefficient of x. $6x-2x=200-40$, $4x=160$, $x=40$, so one box is 40 g.",
+          "Even when the coefficient of x turns out negative, the steps are the same. For $9-2x=x-3$, $-2x-x=-3-9$ and $-3x=-12$; divide both sides by $-3$ to get $x=4$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of the equation $5x+6=2x-9$? $x=$ ?",
+          "choices": null,
+          "answer": "-5",
+          "why": "$5x-2x=-9-6$ and $3x=-15$; divide both sides by 3 to get $x=-5$."
+        }
+      },
+      {
+        "heading": "Substitute the solution to check",
+        "paragraphs": [
+          "Check the solution you found by substituting it into the original equation. Putting $x=40$ into $6x+40=2x+200$ makes the left side $240+40=280$ and the right side $80+200=280$, so the two sides are equal.",
+          "The solution isn't always a whole number. For $4x+1=2x+6$, you get $2x=5$, so $x=\\frac{5}{2}$. A fraction solution can also be substituted as is to check it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is $x=3$ a solution of the equation $4x-7=x+2$?",
+          "choices": [
+            "Yes, it is a solution",
+            "No, it is not a solution"
+          ],
+          "answer": "Yes, it is a solution",
+          "why": "The left side is $4\\times3-7=5$ and the right side is $3+2=5$; they're equal, so $x=3$ is a solution."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Equations and their solutions",
+        "fold": null,
+        "paragraphs": [
+          "\"A search for the x that makes both sides equal\" from earlier is, precisely, as follows. An equation that is true or false depending on the value of a letter is called an equation, a value of the letter that makes the equation true is called a solution, and finding the solution is called solving the equation.",
+          "An equation that, after moving terms across and simplifying, takes the form $ax+b=0$ (a is not 0) is called a linear equation in x."
+        ],
+        "after": [
+          "$x+8=15$ holds only when $x=7$, so the solution is $x=7$. It doesn't hold when $x=6$, so 6 is not a solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of equality",
+        "fold": null,
+        "paragraphs": [
+          "\"A balance staying level\" from earlier is, precisely, the following four properties. If $A=B$, then the following equations also hold."
+        ],
+        "formulas": [
+          "A+C=B+C,\\qquad A-C=B-C",
+          "AC=BC,\\qquad \\frac{A}{C}=\\frac{B}{C}\\quad(C\\neq0)"
+        ],
+        "after": [
+          "$B=A$, with the sides swapped, also holds. You can't divide by 0, so 0 is never chosen as the number to divide both sides by.",
+          "The multiplying and dividing properties are used when x has a coefficient or a denominator. For $-\\frac{x}{2}=3$, multiply both sides by $-2$ to get $x=-6$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Moving terms across",
+        "fold": null,
+        "paragraphs": [
+          "\"Change the sign and move it to the other side\" from earlier can be derived from the properties of equality as follows. Moving an x term works the same way: it's a short way of writing subtracting the same x term from both sides."
+        ],
+        "formulas": [
+          "x+a=b\\ \\Longrightarrow\\ x+a-a=b-a\\ \\Longrightarrow\\ x=b-a",
+          "x-a=b\\ \\Longrightarrow\\ x=b+a"
+        ],
+        "after": [
+          "Common mistake: turning $x+9=14$ into $x=14+9=23$ is the error of forgetting to change the sign when moving a term across. $+9$ becomes $-9$, so $x=14-9=5$.",
+          "Common mistake: in $5x=2x+12$, moving $2x$ to the left side as $5x+2x=12$ is wrong. An x term changes its sign too: $5x-2x=12$, $3x=12$, so $x=4$.",
+          "Gathering x terms on the left and number terms on the right is the usual form, but doing the opposite gives the same solution. In $9-2x=x-3$, gathering the x terms on the right gives $9+3=x+2x$, $12=3x$, so again $x=4$. Gathering on the side where the coefficient comes out positive cuts down on sign mistakes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps for solving, and when the solution isn't a single number",
+        "fold": null,
+        "paragraphs": [
+          "The steps from earlier are: (1) move terms across, gathering x terms on the left side and number terms on the right side, (2) calculate both sides to get the form $ax=b$, (3) divide both sides by a. Finally, substitute the solution into the original equation to check it."
+        ],
+        "formulas": [
+          "ax=b\\ \\Longrightarrow\\ x=\\frac{b}{a}\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "When the coefficient of x is negative, divide both sides by that negative number. For $-3x=-12$, $x=\\frac{-12}{-3}=4$; watch the signs.",
+          "Going further: if the coefficient of x becomes 0 after simplifying, you can't divide to find x. Moving terms in $2x+1=2x+5$ gives $0\\times x=4$, which is false for every x, so there is no solution. If both sides are the same expression, as in $2x+3=3+2x$, it's true for every x. A linear equation (with a not 0) has exactly one solution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why transforming doesn't change the solution",
+        "fold": "derivation",
+        "paragraphs": [
+          "Transforming an equation with the properties of equality doesn't change its solution because every transformation can be undone. An equation with 7 added to both sides goes back to the original if you subtract 7 from both sides, and one with both sides divided by 4 goes back if you multiply both sides by 4. So the equations before and after the transformation have exactly the same solutions."
+        ],
+        "formulas": [
+          "2x+7=19\\ \\Longleftrightarrow\\ 2x=12\\ \\Longleftrightarrow\\ x=6"
+        ],
+        "after": [
+          "Multiplying both sides by 0 keeps the equation true, but it turns any equation into $0=0$ and can't be undone, so you don't use it when solving equations. Dividing both sides by 0 isn't possible in the first place."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the equation $8-3x=2x+23$.",
+        "steps": [
+          "Move the x terms to the left side and the number terms to the right side: $-3x-2x=23-8$.",
+          "Calculate both sides: $-5x=15$.",
+          "Divide both sides by $-5$: $x=-3$.",
+          "Check: the left side is $8+9=17$, and the right side is $-6+23=17$."
+        ],
+        "answer": "$x=-3$"
+      },
+      {
+        "prompt": "Solve the equation $11+4x=7x-10$.",
+        "steps": [
+          "Move terms across: $4x-7x=-10-11$.",
+          "Calculate both sides: $-3x=-21$.",
+          "Divide both sides by $-3$: $x=7$.",
+          "Check: the left side is $11+28=39$, and the right side is $49-10=39$."
+        ],
+        "answer": "$x=7$"
+      },
+      {
+        "prompt": "Solve the equation $3x-5=5x-8$.",
+        "steps": [
+          "Move terms across: $3x-5x=-8+5$.",
+          "Calculate both sides: $-2x=-3$.",
+          "Divide both sides by $-2$: $x=\\frac{3}{2}$.",
+          "Check: the left side is $\\frac{9}{2}-5=-\\frac{1}{2}$, and the right side is $\\frac{15}{2}-8=-\\frac{1}{2}$."
+        ],
+        "answer": "$x=\\frac{3}{2}$ (1.5)"
+      }
+    ],
+    "summary": [
+      "An equation is a statement of equality that is true or false depending on the value of a letter, and a value that makes it true is a solution.",
+      "You solve it using the properties of equality: adding the same number to both sides, subtracting it, multiplying by it, or dividing by the same nonzero number. Moving a term across with its sign changed is shorthand for this.",
+      "Move the x terms to the left side and the number terms to the right side to get $ax=b$, then divide by a (which is not 0). Check the solution by substituting it into the original equation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-equation/parentheses": {
+    "hook": {
+      "title": "Add 5 and double it, and you get the same as 4 times it minus 6. What's the number?",
+      "lead": [
+        "When you add 5 to a number and double the result, you get the same as 4 times the original number minus 6. What is the original number?",
+        "If the original number is x, \"add 5 and double it\" is written with parentheses as $2(x+5)$. The equation is $2(x+5)=4x-6$. With parentheses in the way, you can't move terms across as is. On this page, we'll check the steps for removing parentheses with the distributive property before solving, and the signs when there's a negative number in front of the parentheses."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Remove the parentheses and you get the familiar form",
+        "paragraphs": [
+          "The x in $2(x+5)$ is tied by multiplication to the 2 outside the parentheses, so as it stands, you can't move just the x term across. Removing the parentheses with the distributive property, $2(x+5)=2x+10$, gives $2x+10=4x-6$, an equation of the kind you've already solved.",
+          "The number outside the parentheses multiplies every term inside. Writing $2(x+5)$ as $2x+5$ is the error of forgetting to multiply the 5 by 2."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which shows $4(x-3)=2x+6$ with the parentheses removed?",
+          "choices": [
+            "$4x-3=2x+6$",
+            "$4x-12=2x+6$",
+            "$4x+12=2x+6$"
+          ],
+          "answer": "$4x-12=2x+6$",
+          "why": "Multiply both x and $-3$ by 4 to get $4x-12$. Solving this equation gives $2x=18$, so $x=9$."
+        }
+      },
+      {
+        "heading": "After removing the parentheses, move terms across and solve",
+        "paragraphs": [
+          "For $2x+10=4x-6$, move the x terms to the left side and the number terms to the right side: $2x-4x=-6-10$, $-2x=-16$, so $x=8$. Checking, $2\\times(8+5)=26$ and $4\\times8-6=26$, which are equal.",
+          "There are three steps: (1) remove the parentheses, (2) move terms across, (3) get the form $ax=b$ and divide by a. Only the step of removing the parentheses is different from the equations you've solved before."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of the equation $5(x-1)=2x+7$? $x=$ ?",
+          "choices": null,
+          "answer": "4",
+          "why": "Remove the parentheses to get $5x-5=2x+7$, move terms across to get $3x=12$, so $x=4$."
+        }
+      },
+      {
+        "heading": "When there's a minus sign in front of the parentheses",
+        "paragraphs": [
+          "$-(x-4)$ is the same as multiplying by $-1$, so the sign of every term inside the parentheses changes: $-x+4$. For $-3(x-2)$, $(-3)\\times(-2)=+6$, so it's $-3x+6$.",
+          "For example, $3x-2(x-6)=20$ becomes $3x-2x+12=20$, $x+12=20$, so $x=8$. Recheck the signs right after removing the parentheses so you don't turn $(-2)\\times(-6)$ into $-12$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get when you remove the parentheses from $-(2x-7)$?",
+          "choices": [
+            "$-2x+7$",
+            "$-2x-7$",
+            "$2x-7$"
+          ],
+          "answer": "$-2x+7$",
+          "why": "The sign of every term inside the parentheses changes, so $2x$ becomes $-2x$ and $-7$ becomes $+7$."
+        }
+      },
+      {
+        "heading": "When both sides have parentheses",
+        "paragraphs": [
+          "When both sides have parentheses, as in $4(x-1)=2(x+5)$, remove both sets of parentheses and then solve. $4x-4=2x+10$, $4x-2x=10+4$, $2x=14$, so $x=7$.",
+          "When the numbers outside the parentheses on both sides have a common factor, dividing both sides by it first makes the calculation easier. For $4(x-1)=2(x+5)$, divide both sides by 2 to get $2(x-1)=x+5$, then $2x-2=x+5$, and again $x=7$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of the equation $2(x+4)=3(x-1)$? $x=$ ?",
+          "choices": null,
+          "answer": "11",
+          "why": "Remove the parentheses to get $2x+8=3x-3$, move terms across to get $-x=-11$, so $x=11$."
+        }
+      },
+      {
+        "heading": "\"Add, then multiply\" is written with parentheses",
+        "paragraphs": [
+          "If you write \"add 5 and double it\" from the opening problem as $2x+5$, it becomes a different calculation: \"double it, then add 5.\" The correct way is to put the calculation you do first in parentheses and write $2(x+5)$.",
+          "Comparing at x = 3, $2(x+5)=16$ and $2x+5=11$, so the values are different. When you set up an equation from a word problem, read which calculation comes first, and put that part in parentheses."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation shows \"subtract 3 from a number x and multiply by 4, and you get 20\"?",
+          "choices": [
+            "$4x-3=20$",
+            "$4(x-3)=20$",
+            "$x-3\\times4=20$"
+          ],
+          "answer": "$4(x-3)=20$",
+          "why": "Put \"subtract 3,\" which comes first, in parentheses: $4(x-3)=20$. Solving it gives $x-3=5$, so $x=8$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Linear equations with parentheses",
+        "fold": null,
+        "paragraphs": [
+          "\"Remove the parentheses and you get the familiar form\" from earlier means using the distributive property $a(b+c)=ab+ac$ to rewrite the equation as a different equation with the same solution. Removing parentheses doesn't change the value of the expression, so the solution doesn't change either."
+        ],
+        "formulas": [
+          "a(x+b)=ax+ab",
+          "2(x+5)=4x-6\\ \\Longrightarrow\\ 2x+10=4x-6"
+        ],
+        "after": [
+          "Even when there are three or more terms inside the parentheses, multiply every term. It's the same when the number comes after the parentheses: $(x+5)\\times2$ is $2x+10$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Removing parentheses with a minus sign in front",
+        "fold": null,
+        "paragraphs": [
+          "\"Every sign changes\" from earlier can be summed up as follows, thinking of the − in front of the parentheses as multiplying by $-1$."
+        ],
+        "formulas": [
+          "-(a+b)=-a-b,\\qquad -(a-b)=-a+b",
+          "-c(x-d)=-cx+cd"
+        ],
+        "after": [
+          "Common mistake: in $7x-(x-5)=29$, removing the parentheses as $-x-5$ is wrong. $-(-5)=+5$, so $7x-x+5=29$, $6x=24$, and $x=4$ (getting the sign wrong would give $6x=34$).",
+          "Common mistake: in $2x-4(3-x)=6$, turning $-4(3-x)$ into $-12-4x$ is wrong. $(-4)\\times(-x)=+4x$, so $2x-12+4x=6$, $6x=18$, and $x=3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for solving, and checking",
+        "fold": null,
+        "paragraphs": [
+          "The steps from earlier come in three stages: (1) remove the parentheses, (2) move the x terms to the left side and the number terms to the right side, (3) simplify both sides into the form $ax=b$ and divide by a. Check the solution by substituting it into the original equation, before the parentheses were removed."
+        ],
+        "formulas": [
+          "ax=b\\ \\Longrightarrow\\ x=\\frac{b}{a}\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "If you check with the equation after removing the parentheses, you won't catch mistakes in how you removed them. For $2(x+5)=4x-6$, put $x=8$ into the original equation and check: $2\\times13=26$ and $32-6=26$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dividing both sides first, and when the solution isn't determined",
+        "fold": null,
+        "paragraphs": [
+          "Dividing both sides by the same nonzero number doesn't change the solution, so dividing first by the number outside the parentheses can sometimes make the calculation easier. For $4(x-2)=12$, divide both sides by 4 to get $x-2=3$, so $x=5$."
+        ],
+        "after": [
+          "If you divide only one side, or divide only some of the terms by the number outside the parentheses, the equation no longer holds. Turning $4(x-2)=12$ into $x-2=12$ is the error of forgetting to divide the right side by 4.",
+          "Going further: after you remove the parentheses and simplify, the x terms sometimes cancel out. $3(x-1)=3x+2$ becomes $3x-3=3x+2$, and moving terms gives $0\\times x=5$, so there is no solution. When both sides turn into the same expression, as in $4(x+1)=4x+4$, it's true for every x."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the equation $6(x-3)=2x+10$.",
+        "steps": [
+          "Remove the parentheses: $6x-18=2x+10$.",
+          "Move terms across: $6x-2x=10+18$.",
+          "$4x=28$; divide both sides by 4 to get $x=7$.",
+          "Check: the left side is $6\\times4=24$, and the right side is $14+10=24$."
+        ],
+        "answer": "$x=7$"
+      },
+      {
+        "prompt": "Solve the equation $9-4(2-x)=x+13$.",
+        "steps": [
+          "$-4(2-x)$ gives $(-4)\\times2=-8$ and $(-4)\\times(-x)=+4x$, so it's $-8+4x$: $9-8+4x=x+13$.",
+          "Simplify the left side: $1+4x=x+13$.",
+          "Move terms across: $4x-x=13-1$, $3x=12$.",
+          "Divide both sides by 3 to get $x=4$. Check: the left side is $9-4\\times(-2)=17$, and the right side is $4+13=17$."
+        ],
+        "answer": "$x=4$"
+      },
+      {
+        "prompt": "Solve the equation $2(3x-1)=5(x+2)-9$.",
+        "steps": [
+          "Remove the parentheses on both sides: $6x-2=5x+10-9$.",
+          "Simplify the right side: $6x-2=5x+1$.",
+          "Move terms across to get $6x-5x=1+2$, so $x=3$.",
+          "Check: the left side is $2\\times8=16$, and the right side is $5\\times5-9=16$."
+        ],
+        "answer": "$x=3$"
+      }
+    ],
+    "summary": [
+      "To solve an equation with parentheses, remove the parentheses with the distributive property, rewrite it in the form of the linear equations you already know, and then solve.",
+      "The number outside the parentheses multiplies every term inside. When there's a negative number or a − in front, the sign of every term inside changes.",
+      "The steps are: remove the parentheses, move terms across, get $ax=b$ and divide by a (which is not 0). Check the solution by substituting it into the original equation, before the parentheses were removed."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-equation/fraction": {
+    "hook": {
+      "title": "You travel $\\frac{1}{3}$ of the way by train, $\\frac{1}{4}$ by bus, and walk the remaining 10 km. How many km is the whole trip?",
+      "lead": [
+        "Let the whole distance be x km. Then the train part is $\\frac{x}{3}$ km and the bus part is $\\frac{x}{4}$ km. The three parts add up to the whole, so we get the equation $\\frac{x}{3}+\\frac{x}{4}+10=x$.",
+        "You could solve it with the fractions as they are, but finding common denominators again and again makes mistakes easy. On this page, we multiply both sides by the same number to get rid of denominators and decimal points, turning the equation into one with integer coefficients like those you practiced in the previous topic."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiply both sides by the same number to clear the denominators",
+        "paragraphs": [
+          "If you multiply both sides of $\\frac{x}{4}+\\frac{1}{2}=3$ by 4, you get $x+2=12$. On a balance scale, this is like making everything on both pans exactly 4 times as much, so the scale stays balanced. Then move the term across to get $x=10$.",
+          "Multiplying both sides by a common multiple of the denominators to get an equation with no denominators is called clearing the denominators. Any number that every denominator divides evenly will work, but choosing the least common multiple keeps the numbers small."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "To clear the denominators in the equation $\\frac{x}{5}-\\frac{1}{2}=1$, what is the smallest natural number you should multiply both sides by?",
+          "choices": null,
+          "answer": "10",
+          "why": "The least common multiple of the denominators 5 and 2 is 10. Multiplying both sides by 10 gives $2x-5=10$, so $x=\\frac{15}{2}$."
+        }
+      },
+      {
+        "heading": "Multiply the terms without fractions by the same number, too",
+        "paragraphs": [
+          "In the opening equation $\\frac{x}{3}+\\frac{x}{4}+10=x$, multiply both sides by 12, the least common multiple of the denominators 3 and 4. Besides $12\\times\\frac{x}{3}=4x$ and $12\\times\\frac{x}{4}=3x$, also multiply the 10, which is not a fraction, and the x on the right side by 12, giving $4x+3x+120=12x$.",
+          "Simplifying gives $7x+120=12x$ and $-5x=-120$, so $x=24$. Train 8 km, bus 6 km, and walking 10 km add up to 24 km, which matches the whole trip.",
+          "If you multiply only the fraction terms by 12 and leave the 10 and the x as they are, you have multiplied only part of each pan by 12, and the scale is no longer balanced."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation do you get when you multiply both sides of $\\frac{x}{6}+3=\\frac{x}{4}$ by 12?",
+          "choices": [
+            "$2x+3=3x$",
+            "$3x+36=2x$",
+            "$2x+36=3x$"
+          ],
+          "answer": "$2x+36=3x$",
+          "why": "$12\\times\\frac{x}{6}=2x$, $12\\times3=36$, and $12\\times\\frac{x}{4}=3x$. The 3, which is not a fraction, is also multiplied by 12, so you get $2x+36=3x$, and $x=36$."
+        }
+      },
+      {
+        "heading": "If the numerator is an expression, keep it in parentheses",
+        "paragraphs": [
+          "If you multiply both sides of $\\frac{x+1}{2}-\\frac{x-2}{3}=2$ by 6, $\\frac{x+1}{2}$ becomes $3(x+1)$ and $\\frac{x-2}{3}$ becomes $2(x-2)$. The fraction bar acts like parentheses that group the whole numerator together, so keep the parentheses after multiplying by 6.",
+          "Removing the parentheses in $3(x+1)-2(x-2)=12$ gives $3x+3-2x+4=12$. The $-2$ in $-2(x-2)$ also multiplies the $-2$ inside the parentheses, giving $+4$. Simplifying gives $x+7=12$, so $x=5$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of the equation $\\frac{x+4}{3}=\\frac{x-2}{2}$? $x=$ ?",
+          "choices": null,
+          "answer": "14",
+          "why": "Multiplying both sides by 6 gives $2(x+4)=3(x-2)$, so $2x+8=3x-6$, $-x=-14$, and $x=14$."
+        }
+      },
+      {
+        "heading": "Multiply decimals by 10 or 100 to make integers",
+        "paragraphs": [
+          "Decimal coefficients also become integers when you multiply both sides by 10 or 100. For $0.5x-1.2=0.3x+0.4$, multiply both sides by 10 to get $5x-12=3x+4$, then $2x=16$, so $x=8$.",
+          "$0.12x+0.3=0.06x+0.9$ has numbers with two decimal places, so multiply by 100 to get $12x+30=6x+90$. The numbers 0.3 and 0.9, which have one decimal place, are also multiplied by 100 to become 30 and 90. Then $6x=60$, so $x=10$.",
+          "When a decimal is in front of parentheses, multiply only the number in front of the parentheses by 10. Multiplying $0.4(x+3)$ by 10 gives $4(x+3)$; you do not multiply what is inside the parentheses by 10."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation do you get when you multiply both sides of $0.4(x+3)=0.2x+2$ by 10?",
+          "choices": [
+            "$4(x+3)=2x+20$",
+            "$4(10x+30)=2x+20$",
+            "$4(x+3)=2x+2$"
+          ],
+          "answer": "$4(x+3)=2x+20$",
+          "why": "The left side is $10\\times0.4(x+3)=4(x+3)$, and the right side is $10\\times0.2x+10\\times2=2x+20$. Solving gives $4x+12=2x+20$, so $x=4$."
+        }
+      },
+      {
+        "heading": "Even if the solution is a fraction, check it in the original equation",
+        "paragraphs": [
+          "In $\\frac{x+2}{4}=\\frac{3x-1}{2}$, the least common multiple of the denominators 4 and 2 is 4. Multiplying both sides by 4 makes the left side $x+2$ and the right side $2(3x-1)$, so $x+2=6x-2$, $-5x=-4$, and $x=\\frac{4}{5}$.",
+          "It is fine for the solution to stay a fraction. To check, substitute it into the original equation, before the denominators were cleared. The left side is $\\frac{4}{5}+2=\\frac{14}{5}$ divided by 4, which is $\\frac{7}{10}$; the right side is $\\frac{12}{5}-1=\\frac{7}{5}$ divided by 2, which is $\\frac{7}{10}$. They are equal."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of the equation $\\frac{x}{2}=\\frac{x+1}{5}$? $x=$ ? (Answer as a fraction.)",
+          "choices": null,
+          "answer": "2/3",
+          "why": "Multiplying both sides by 10 gives $5x=2(x+1)$, $5x=2x+2$, $3x=2$, so $x=\\frac{2}{3}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Clearing the denominators",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiplying both sides by the same number to clear the denominators\" uses the property of equality \"if $A=B$, then $AC=BC$.\" Since the number C is not 0, dividing both sides by C takes you back to the original equation. So the solutions of the equation are the same before and after clearing the denominators.",
+          "To clear the denominators, multiply both sides by the least common multiple of all the denominators, multiplying every term by the same number, whether it is a fraction or not."
+        ],
+        "formulas": [
+          "\\frac{x}{3}+\\frac{x}{4}+10=x\\ \\Longrightarrow\\ 12\\times\\frac{x}{3}+12\\times\\frac{x}{4}+12\\times10=12\\times x",
+          "4x+3x+120=12x"
+        ],
+        "after": [
+          "Common mistake: in $\\frac{x}{4}-3=\\frac{x}{6}+2$, multiplying only the fraction terms by 12 to get $3x-3=2x+2$ is wrong (it gives $x=5$). Multiply $-3$ and 2 by 12 as well to get $3x-36=2x+24$, so $x=60$.",
+          "Common mistake: you can clear denominators only in an equation, where you can multiply both sides by the same number. The expression $\\frac{x}{4}+\\frac{x}{6}$ is simplified by finding a common denominator, $\\frac{3x}{12}+\\frac{2x}{12}=\\frac{5x}{12}$; you must not multiply by 12 and write $5x$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the numerator is an expression or there is a negative sign",
+        "fold": null,
+        "paragraphs": [
+          "\"Keep the parentheses when you multiply\" comes from the fact that the fraction $\\frac{x-2}{3}$ means $(x-2)\\div3$. Multiplying by 6 gives $6\\times\\frac{x-2}{3}=2(x-2)$, so the 2 multiplies the whole numerator."
+        ],
+        "formulas": [
+          "\\frac{x+1}{2}-\\frac{x-2}{3}=2\\ \\Longrightarrow\\ 3(x+1)-2(x-2)=12"
+        ],
+        "after": [
+          "When there is a negative sign in front of a fraction, the sign applies to the whole numerator. Multiplying $-\\frac{x-1}{2}$ by 2 gives $-(x-1)$, and removing the parentheses gives $-x+1$.",
+          "Common mistake: multiplying both sides of $x-\\frac{x-1}{2}=2$ by 2 and writing $2x-x-1=4$ is a sign error (it gives $x=5$). The correct steps are $2x-(x-1)=4$, $2x-x+1=4$, so $x=3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equations with decimals",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiplying by 10 or 100\" is also a step that multiplies both sides by the same number, using the property of equality. Look at the number with the most decimal places: if it has one decimal place, multiply both sides by 10; if it has two, by 100."
+        ],
+        "formulas": [
+          "0.12x+0.3=0.06x+0.9\\ \\Longrightarrow\\ 12x+30=6x+90"
+        ],
+        "after": [
+          "Common mistake: when multiplying $0.4(x+3)=0.2x+2$ by 10, it is wrong to multiply inside the parentheses too and write $4(10x+30)$. $0.4(x+3)$ is the product of 0.4 and $(x+3)$, so multiplying by 10 changes only one factor, the 0.4, giving $4(x+3)$.",
+          "When decimals and fractions are mixed, it is easier to first change the decimals to fractions, such as $0.5=\\frac{1}{2}$ and $0.25=\\frac{1}{4}$, and then multiply by the least common multiple of the denominators."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Steps for solving and checking",
+        "fold": null,
+        "paragraphs": [
+          "To solve a linear equation with fractions or decimals: (1) multiply both sides by the same number to clear denominators and decimal points, (2) remove parentheses, (3) move terms to get the form $ax=b$, and (4) divide both sides by a. Finally, check by substituting into the original equation."
+        ],
+        "formulas": [
+          "ax=b\\ \\Longrightarrow\\ x=\\frac{b}{a}\\qquad(a\\neq0)"
+        ],
+        "after": [
+          "Even if the solution is a fraction such as $\\frac{4}{5}$, give it as it is. Substituting into the equation after clearing the denominators would not catch a mistake in step (1), so always check with the original equation.",
+          "Multiplying both sides by 0 turns any equation into $0=0$. The number you multiply by to clear denominators must be nonzero (a common multiple of the denominators)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the equation $\\frac{x}{6}+\\frac{2}{3}=\\frac{x}{4}$.",
+        "steps": [
+          "Multiply both sides by 12, the least common multiple of the denominators 6, 3, and 4: $2x+8=3x$.",
+          "Move the terms: $2x-3x=-8$, $-x=-8$.",
+          "Divide both sides by $-1$: $x=8$.",
+          "Check: the left side is $\\frac{8}{6}+\\frac{2}{3}=\\frac{4}{3}+\\frac{2}{3}=2$, and the right side is $\\frac{8}{4}=2$."
+        ],
+        "answer": "$x=8$"
+      },
+      {
+        "prompt": "Solve the equation $0.2(x-4)=0.5x+1$.",
+        "steps": [
+          "Multiply both sides by 10: $2(x-4)=5x+10$.",
+          "Remove the parentheses: $2x-8=5x+10$.",
+          "Move the terms and simplify: $-3x=18$.",
+          "Divide both sides by $-3$: $x=-6$. Check: the left side is $0.2\\times(-10)=-2$, and the right side is $-3+1=-2$."
+        ],
+        "answer": "$x=-6$"
+      },
+      {
+        "prompt": "Solve the equation $\\frac{2x+1}{4}=\\frac{x-2}{6}$.",
+        "steps": [
+          "Multiply both sides by 12, the least common multiple of the denominators 4 and 6, keeping the numerators in parentheses: $3(2x+1)=2(x-2)$.",
+          "Remove the parentheses: $6x+3=2x-4$.",
+          "Move the terms and simplify: $4x=-7$.",
+          "Divide both sides by 4: $x=-\\frac{7}{4}$. Check: both the left side and the right side equal $-\\frac{5}{8}$."
+        ],
+        "answer": "$x=-\\frac{7}{4}$ (−1.75)"
+      }
+    ],
+    "summary": [
+      "For an equation with fractions or decimals, multiply both sides by the same number (the least common multiple of the denominators, 10, or 100) to turn it into an equation with integer coefficients.",
+      "Multiply the terms that are not fractions by the same number, keep a numerator that is an expression in parentheses, and apply a negative sign in front of a fraction to the whole numerator.",
+      "Solve the new equation by moving terms, and check the solution by substituting it into the original equation. It is fine if the solution is a fraction."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-equation/proportion": {
+    "hook": {
+      "title": "A curry for 4 people uses 300 g of onions. How much do you need to make it for 6?",
+      "lead": [
+        "When you change a recipe's amounts to fit the number of people, you keep the ratio of people to amount the same. If the onions for 6 people are x g, then \"the ratio of 4 people to 300 g\" equals \"the ratio of 6 people to x g,\" so we can write $4:300=6:x$.",
+        "An equation like this, which states that two ratios are equal, is called a proportion. On this page, we look at two ways to find x from a proportion (making the values of the ratios equal, and multiplying the outer terms together and the inner terms together), and at how to set up a proportion when finding a quantity."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A proportion says that the values of two ratios are equal",
+        "paragraphs": [
+          "For a ratio $a:b$, the number $\\frac{a}{b}$, the first term a divided by the second term b, is called the value of the ratio. The value of $3:4$ is $\\frac{3}{4}$, and the value of $6:8$ is $\\frac{6}{8}=\\frac{3}{4}$, the same.",
+          "An equation like $3:4=6:8$, which joins two ratios with equal values by an equals sign, is called a proportion. Multiplying or dividing both terms of a ratio by the same nonzero number does not change its value, so you can make as many equal ratios as you like."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which proportion is true?",
+          "choices": [
+            "$2:5=5:2$",
+            "$2:5=6:15$",
+            "$2:5=10:20$"
+          ],
+          "answer": "$2:5=6:15$",
+          "why": "The value of $6:15$ is $\\frac{6}{15}=\\frac{2}{5}$, which equals that of $2:5$. $5:2$ is the ratio with its terms swapped, with value $\\frac{5}{2}$, and the value of $10:20$ is $\\frac{1}{2}$."
+        }
+      },
+      {
+        "heading": "Solve by making the values of the ratios equal",
+        "paragraphs": [
+          "Written with the values of the ratios, $x:8=3:4$ is the equation $\\frac{x}{8}=\\frac{3}{4}$. Multiplying both sides by 8 gives $x=\\frac{3}{4}\\times8=6$.",
+          "To check: the value of $6:8$ is $\\frac{6}{8}=\\frac{3}{4}$, equal to that of $3:4$. When x is the first term of a ratio, you can use this approach directly."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What value of x satisfies the proportion $x:15=2:3$?",
+          "choices": null,
+          "answer": "10",
+          "why": "Multiply both sides of $\\frac{x}{15}=\\frac{2}{3}$ by 15 to get $x=\\frac{2}{3}\\times15=10$."
+        }
+      },
+      {
+        "heading": "Multiply the outer terms together and the inner terms together",
+        "paragraphs": [
+          "In the proportion $a:b=c:d$, the outer numbers a and d are called the extremes, and the inner numbers b and c are called the means. Multiplying both sides of $\\frac{a}{b}=\\frac{c}{d}$, the proportion written with the values of the ratios, by $bd$ gives $ad=bc$, so the product of the extremes equals the product of the means.",
+          "With this property, you can solve with the same steps wherever x appears in the ratios. For $3:x=9:21$, the product of the extremes $3\\times21=63$ equals the product of the means $9x$, so $9x=63$ and $x=7$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which equation can you get from the proportion $3:x=4:9$?",
+          "choices": [
+            "$4x=27$",
+            "$3x=36$",
+            "$9x=12$"
+          ],
+          "answer": "$4x=27$",
+          "why": "The extremes are 3 and 9, and the means are x and 4, so $3\\times9=4x$, that is, $4x=27$. This gives $x=\\frac{27}{4}$."
+        }
+      },
+      {
+        "heading": "Simplify the ratio first, and fractional answers are fine",
+        "paragraphs": [
+          "When the numbers are large, simplifying the known ratio first makes the calculation easier. For $x:8=15:20$, divide both terms of $15:20$ by 5 to get $3:4$. Then $x:8=3:4$ gives $4x=24$, so $x=6$.",
+          "The steps are the same when x is the fourth term. For $4:10=6:x$, $4x=10\\times6=60$, so $x=15$. Sometimes the answer is a fraction, as in $7:5=x:4$, where $5x=28$ and $x=\\frac{28}{5}$. You can check a fractional answer too by computing the value of the ratio: $\\frac{28}{5}\\div4=\\frac{7}{5}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What value of x satisfies the proportion $2:3=x:5$? (Answer as a fraction.)",
+          "choices": null,
+          "answer": "10/3",
+          "why": "The product of the extremes $2\\times5=10$ equals the product of the means $3x$, so $3x=10$ and $x=\\frac{10}{3}$."
+        }
+      },
+      {
+        "heading": "Finding a quantity with a proportion",
+        "paragraphs": [
+          "For the curry at the beginning, keep the order of people and amount the same in both ratios: $4:300=6:x$. The product of the extremes $4x$ equals the product of the means $300\\times6=1800$, so $4x=1800$ and $x=450$. You need 450 g of onions.",
+          "When setting up the equation, arrange the two ratios so that the same kind of quantity is in the same position. Writing $4:6=300:x$ (people with people, amount with amount) also gives $4x=1800$, but if you mix up the order, as in $4:300=x:6$, you get a different equation and the wrong answer."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You mix coffee and milk in the ratio $3:5$. If you use 200 mL of milk, how many mL of coffee do you need?",
+          "choices": null,
+          "answer": "120",
+          "why": "Let the coffee be x mL. Then $x:200=3:5$, and the product of the extremes $5x$ equals the product of the means $200\\times3=600$, so $5x=600$ and $x=120$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The value of a ratio and proportions",
+        "fold": null,
+        "paragraphs": [
+          "\"An equation saying that the values of two ratios are equal\" is stated precisely as follows. For a ratio $a:b$ with b not equal to 0, $\\frac{a}{b}$ is called the value of the ratio, and an equation joining two ratios with equal values by an equals sign is called a proportion."
+        ],
+        "formulas": [
+          "a:b=c:d\\iff\\frac{a}{b}=\\frac{c}{d}\\qquad(b\\neq0,\\ d\\neq0)"
+        ],
+        "after": [
+          "Multiplying or dividing both terms of a ratio by the same nonzero number does not change its value. Rewriting a ratio with the smallest possible whole numbers, as in $15:20=3:4$, is called simplifying the ratio.",
+          "Common mistake: adding the same number to both terms of a ratio does not give an equal ratio. Adding 2 to both terms of $2:5$ gives $4:7$, whose value is $\\frac{4}{7}$, not $\\frac{2}{5}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The product of the extremes and the product of the means",
+        "fold": null,
+        "paragraphs": [
+          "\"Multiplying the outer terms together and the inner terms together\" is the following property. In the proportion $a:b=c:d$, a and d are called the extremes and b and c are called the means, and the product of the extremes equals the product of the means."
+        ],
+        "formulas": [
+          "a:b=c:d\\ \\Longrightarrow\\ ad=bc"
+        ],
+        "after": [
+          "Derivation: multiplying both sides of $\\frac{a}{b}=\\frac{c}{d}$ by $bd$ gives $\\frac{a}{b}\\times bd=ad$ and $\\frac{c}{d}\\times bd=bc$, so $ad=bc$. Since b and d are not 0, $bd$ is not 0 either, so dividing both sides by $bd$ lets you go back the other way.",
+          "Common mistake: in $7:2=x:8$, if you pair the wrong numbers and write $7\\times2=8x$, you get $x=\\frac{7}{4}$. The extremes are 7 and 8, and the means are 2 and x, so $7\\times8=2x$ and $x=28$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to solve a proportion",
+        "fold": null,
+        "paragraphs": [
+          "To solve a proportion: (1) simplify the known ratio if you can, (2) set the product of the extremes equal to the product of the means to get a linear equation, and (3) solve that equation. Finally, put the value back into the proportion and check that the two ratios have equal values."
+        ],
+        "formulas": [
+          "x:8=15:20\\ \\Longrightarrow\\ x:8=3:4\\ \\Longrightarrow\\ 4x=24\\ \\Longrightarrow\\ x=6"
+        ],
+        "after": [
+          "The same steps work when a term of a ratio is an expression. For $(x-1):4=3:2$, $2(x-1)=4\\times3$, $2x-2=12$, so $x=7$. To check, $6:4$ simplifies to $3:2$.",
+          "Common mistake: when simplifying in step (1), divide the two terms of one ratio by the same number. In $x:14=6:9$, dividing the means 14 and 6 by 2 to get $x:7=3:9$ is wrong (it gives $x=\\frac{7}{3}$). Simplify $6:9$ to $2:3$ to get $3x=28$, so $x=\\frac{28}{3}$."
+        ]
+      },
+      {
+        "heading": "Finding a quantity with a proportion",
+        "fold": null,
+        "paragraphs": [
+          "\"The same kind of quantity in the same position\" is the rule for finding a quantity with a proportion. When comparing two situations, such as servings for 4 people and for 6 people, either write both ratios in the order \"people : amount,\" or make one ratio of people and one ratio of amounts."
+        ],
+        "formulas": [
+          "4:300=6:x\\quad\\text{or}\\quad4:6=300:x\\ \\Longrightarrow\\ 4x=1800"
+        ],
+        "after": [
+          "Either way, the product of the extremes and the product of the means give the same equation $4x=1800$. Include a unit such as g, mL, or cm in your answer.",
+          "You can find a quantity with a proportion when two quantities increase or decrease at the same rate, just as the amount doubles when the number of people doubles.",
+          "Common mistake: in a ratio of quantities of the same kind, such as two lengths, convert to the same unit before writing the ratio. The ratio of the height to the width of a rectangle 50 cm tall and 2 m wide is not $50:2$; change 2 m to 200 cm to get $50:200=1:4$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the proportion $x:12=3:8$.",
+        "steps": [
+          "Set the product of the extremes equal to the product of the means: $8x=12\\times3$.",
+          "Calculate: $8x=36$.",
+          "Divide both sides by 8: $x=\\frac{36}{8}=\\frac{9}{2}$.",
+          "Check: the value of $\\frac{9}{2}:12$ is $\\frac{9}{2}\\div12=\\frac{3}{8}$, equal to the value of $3:8$."
+        ],
+        "answer": "$x=\\frac{9}{2}$ (4.5)"
+      },
+      {
+        "prompt": "Solve the proportion $18:x=12:10$.",
+        "steps": [
+          "Simplify by dividing both terms of $12:10$ by 2: $18:x=6:5$.",
+          "Set the product of the extremes equal to the product of the means: $18\\times5=6x$.",
+          "Calculating gives $90=6x$, so $x=15$.",
+          "Check: dividing both terms of $18:15$ by 3 gives $6:5$."
+        ],
+        "answer": "$x=15$"
+      },
+      {
+        "prompt": "The ratio of the height to the width of a rectangle is $5:8$. If the width is 36 cm, how many cm is the height?",
+        "steps": [
+          "Let the height be x cm, and write the proportion in the order height : width: $x:36=5:8$.",
+          "Set the product of the extremes equal to the product of the means: $8x=36\\times5=180$.",
+          "Divide both sides by 8: $x=\\frac{180}{8}=\\frac{45}{2}=22.5$.",
+          "Check: the value of $22.5:36$ is $\\frac{22.5}{36}=0.625=\\frac{5}{8}$."
+        ],
+        "answer": "The height is $\\frac{45}{2}$ cm (22.5 cm)."
+      }
+    ],
+    "summary": [
+      "A proportion $a:b=c:d$ is an equation stating that the values of the ratios, $\\frac{a}{b}$ and $\\frac{c}{d}$, are equal (b and d are not 0).",
+      "The product of the extremes equals the product of the means ($ad=bc$), so you can solve a proportion by turning it into a linear equation. Simplifying a ratio first makes the calculation easier.",
+      "When finding a quantity, arrange the ratios so that the same kind of quantity is in the same position, and check the answer by putting it back into the proportion."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linear-equation/word-problems": {
+    "hook": {
+      "title": "With 3 each, 8 are left over; with 5 each, 6 are short. How many children are there?",
+      "lead": [
+        "You are handing out candies to some children. If you give each child 3 candies, 8 are left over; if you try to give each child 5 candies, you are 6 short. You know neither the number of children nor the number of candies, so in elementary math you would draw a diagram to think it through.",
+        "With an equation, you just let the number of children be x and write \"the two expressions for the number of candies are equal,\" and the problem is solved. On this page, we go through the steps for turning a word problem into an equation, using problems about cost, sharing things out, speed, and consecutive integers."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Let the unknown number be x, and write the other quantities in terms of x",
+        "paragraphs": [
+          "Suppose you buy 12 items in total, some 150-yen rolls and some 90-yen rice balls, and pay 1380 yen. If the number of rolls is x, then the number of rice balls is $12-x$, and their costs are $150x$ yen and $90(12-x)$ yen.",
+          "The total cost is 1380 yen, so $150x+90(12-x)=1380$. Removing the parentheses gives $60x+1080=1380$, $60x=300$, so $x=5$: 5 rolls and 7 rice balls."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You buy 15 apples and oranges in total, and there are x apples. Which expression gives the number of oranges in terms of x?",
+          "choices": [
+            "$x-15$",
+            "$15x$",
+            "$15-x$"
+          ],
+          "answer": "$15-x$",
+          "why": "There are 15 in total, so the number of oranges is the total minus the number of apples, $15-x$."
+        }
+      },
+      {
+        "heading": "Write the same quantity in two ways and set them equal",
+        "paragraphs": [
+          "In the candy problem at the start, let the number of children be x. Giving 3 each leaves 8 over, so there are $3x+8$ candies. Giving 5 each is 6 short, so the number of candies can also be written as $5x-6$.",
+          "Both are the same number of candies, so $3x+8=5x-6$. Then $-2x=-14$, so $x=7$: there are 7 children and $3\\times7+8=29$ candies. When you buy items with the money you have, \"left over\" and \"short\" also lead to an equation of the same form if you write the amount of money in two ways."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You are handing out sheets of drawing paper to some people. If you give each person 6 sheets, 2 are left over; if you give each person 8 sheets, you are 10 short. How many people are there?",
+          "choices": null,
+          "answer": "6",
+          "why": "If there are x people, the number of sheets can be written as both $6x+2$ and $8x-10$, so $6x+2=8x-10$, $-2x=-12$, and $x=6$."
+        }
+      },
+      {
+        "heading": "In speed problems, set the distances equal",
+        "paragraphs": [
+          "An older sister leaves home walking at 60 m per minute, and 10 minutes later her younger brother follows on the same road by bicycle at 180 m per minute. If he catches up x minutes after he starts, she has been walking for $x+10$ minutes by then, so the distances they have traveled are $60(x+10)$ m and $180x$ m.",
+          "He catches up when the two distances are equal, so $60(x+10)=180x$. Then $600=120x$, so $x=5$: the brother catches up after 5 minutes, at a point $180\\times5=900$ m from home. In this graph, the point where the two lines cross is the moment he catches up."
+        ],
+        "figures": [
+          {
+            "caption": "The time x in minutes since the brother started (horizontal) and the distance from home in m (vertical). The sister's line starts at 600 m and the brother's line starts at 0 m; at $x=5$, both are at 900 m.",
+            "graph": {
+              "view": {
+                "x": [
+                  0,
+                  8
+                ],
+                "y": [
+                  0,
+                  1600
+                ]
+              },
+              "curves": [
+                {
+                  "y": "60*x + 600",
+                  "label": "Sister",
+                  "labelAt": 7
+                },
+                {
+                  "y": "180*x",
+                  "label": "Brother",
+                  "labelAt": 7.5
+                }
+              ],
+              "points": [
+                {
+                  "x": 5,
+                  "y": 900,
+                  "label": "(5, 900)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this problem, if the brother catches up x minutes after he starts, how long has the sister been walking?",
+          "choices": [
+            "$x$ minutes",
+            "$x+10$ minutes",
+            "$x-10$ minutes"
+          ],
+          "answer": "$x+10$ minutes",
+          "why": "The sister started 10 minutes before the brother, so while he travels for x minutes, she has been walking for $x+10$ minutes."
+        }
+      },
+      {
+        "heading": "Consecutive integers are x, x + 1, x + 2",
+        "paragraphs": [
+          "If the sum of three consecutive integers is 57 and the smallest one is x, the other two can be written as $x+1$ and $x+2$. Simplifying $x+(x+1)+(x+2)=57$ gives $3x+3=57$, $3x=54$, so $x=18$.",
+          "The three integers are 18, 19, and 20, and their sum is indeed 57. If you let the middle number be x and write $(x-1)+x+(x+1)=57$, you get $3x=57$, $x=19$, which gives the same three numbers. Writing down what x stands for at the start keeps you from getting confused when you give the answer."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the sum of three consecutive integers is 45, what is the smallest integer?",
+          "choices": null,
+          "answer": "14",
+          "why": "If the smallest number is x, then $x+(x+1)+(x+2)=45$, $3x+3=45$, so $x=14$. The three numbers are 14, 15, and 16."
+        }
+      },
+      {
+        "heading": "Check that the solution fits the problem",
+        "paragraphs": [
+          "The solution of the equation is not always the answer to the problem as it is. Check that it meets the conditions of the problem: a number of people or items must be an integer greater than or equal to 0, and a time or distance must be a positive number.",
+          "For example, in the catch-up problem above, suppose the sister was going to a station 800 m from home. The point where the brother would catch up, 900 m from home, is past the station, so he cannot catch up with her before she reaches the station."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You let the number of students be x, solved the equation, and got $x=7.5$. What should you do?",
+          "choices": [
+            "Answer 7.5 students",
+            "Round and answer 8 students",
+            "Recheck how you set up the equation or your calculation"
+          ],
+          "answer": "Recheck how you set up the equation or your calculation",
+          "why": "The number of students must be an integer, so 7.5 students does not fit the problem. Recheck the way you set up the equation and your calculation for mistakes (some problems have no answer that meets the conditions)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Steps for solving word problems with equations",
+        "fold": null,
+        "paragraphs": [
+          "All the problems above were solved with these steps: (1) decide what x stands for, including its unit; (2) write the other quantities as expressions in x; (3) find a relationship of equality and set up the equation; (4) solve the equation, check that the solution fits the problem, and give the answer with its unit."
+        ],
+        "formulas": [
+          "150x+90(12-x)=1380",
+          "3x+8=5x-6",
+          "60(x+10)=180x"
+        ],
+        "after": [
+          "The three equations show, on the left side and the right side, the same quantity: the total cost, the number of candies, and the distance traveled until catching up. Before solving, make sure the left side and the right side stand for the same thing."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing quantities",
+        "fold": null,
+        "paragraphs": [
+          "For \"write the other quantities in terms of x\" above, these relationships are used often: cost is the product of the price of one item and the number of items, distance is the product of speed and time, and time is distance divided by speed."
+        ],
+        "formulas": [
+          "(\\text{cost})=(\\text{price of one item})\\times(\\text{number of items})",
+          "(\\text{distance})=(\\text{speed})\\times(\\text{time})"
+        ],
+        "after": [
+          "If one of a total of a items is x items, the other is $a-x$ items. Consecutive integers are written $x$, $x+1$, $x+2$; consecutive even numbers, letting the smallest even number be x, are written $x$, $x+2$, $x+4$ (also check that the x you find is even).",
+          "Common mistake: multiplying speed and time without matching their units is wrong. The distance traveled in 15 minutes at 3.6 km per hour is not $3.6\\times15=54$ km; change 15 minutes to $\\frac{15}{60}=\\frac{1}{4}$ hour and get $3.6\\times\\frac{1}{4}=0.9$ km (900 m)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding the relationship of equality",
+        "fold": null,
+        "paragraphs": [
+          "As in \"write the same quantity in two ways and set them equal\" above, the equals sign in an equation connects two expressions for the same quantity. If you know a total, look at the total; if things are shared out in two ways, look at the total number of things being shared; if someone catches up, look at the two people's distances."
+        ],
+        "after": [
+          "Common mistake: when the sum of three consecutive integers is 57, it is wrong to combine $x+(x+1)+(x+2)$ into $3x$ (that gives $x=19$). The 3 from adding 1 and 2 remains, so $3x+3=57$ and $x=18$.",
+          "Common mistake: in the candy problem, if you add the 6 missing candies and write $5x+6$, you get $3x+8=5x+6$, $x=1$. \"Short\" means you have fewer than you want to hand out, so it is $5x-6$.",
+          "Common mistake: in the catch-up problem, it is wrong to give the 10-minute head start as the answer, or to use the same x minutes for the sister's time as for the brother's. The person who started first has traveled longer, by the difference in starting times."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Checking the solution and giving the answer",
+        "fold": null,
+        "paragraphs": [
+          "\"Check that it fits the problem\" above means seeing whether the solution of the equation meets the conditions of the problem. A number of items or people must be an integer greater than or equal to 0, and a length, time, or distance must be a positive number; if there is a condition such as \"before she reaches the station,\" that must be met too."
+        ],
+        "after": [
+          "To check, go back to the problem itself, not the equation. 5 rolls and 7 rice balls make 12 items, and the cost is $150\\times5+90\\times7=750+630=1380$ yen, which matches the numbers in the problem.",
+          "Give the answer as the quantity that was asked for, with its unit. For \"after how many minutes does he catch up,\" the answer is \"after 5 minutes\"; for \"where does he catch up,\" it is \"at a point 900 m from home.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "With the money you have, if you buy some 120-yen notebooks, 80 yen is left over; if you try to buy the same number of 140-yen notebooks, you are 60 yen short. How many notebooks were you planning to buy?",
+        "steps": [
+          "If the number of notebooks is x, the money you have can be written as both $120x+80$ yen and $140x-60$ yen.",
+          "Set up the equation: $120x+80=140x-60$.",
+          "Move the terms and simplify: $-20x=-140$, so $x=7$.",
+          "Check: the money you have is $120\\times7+80=920$ yen and $140\\times7-60=920$ yen, which agree."
+        ],
+        "answer": "7 notebooks"
+      },
+      {
+        "prompt": "An older brother leaves home walking at 80 m per minute, and 12 minutes later his mother follows on the same road by bicycle at 240 m per minute. How many minutes after she starts does the mother catch up with him?",
+        "steps": [
+          "If the mother catches up x minutes after she starts, the brother has been walking for $x+12$ minutes by then.",
+          "The two distances are equal: $80(x+12)=240x$.",
+          "Remove the parentheses and simplify: $80x+960=240x$, $960=160x$, so $x=6$.",
+          "Check: the mother has traveled $240\\times6=1440$ m and the brother $80\\times18=1440$ m, which are equal."
+        ],
+        "answer": "After 6 minutes"
+      },
+      {
+        "prompt": "The sum of three consecutive even numbers is 78. Find the three even numbers.",
+        "steps": [
+          "Let the smallest even number be x. Even numbers go up by 2, so the three are $x$, $x+2$, $x+4$.",
+          "The sum is 78: $x+(x+2)+(x+4)=78$.",
+          "Simplifying gives $3x+6=78$, $3x=72$, so $x=24$.",
+          "The three even numbers are 24, 26, and 28, and their sum is $24+26+28=78$."
+        ],
+        "answer": "24, 26, 28"
+      }
+    ],
+    "summary": [
+      "For a word problem, let the unknown quantity be x, write the other quantities as expressions in x, and set up an equation with the same quantity on the left side and the right side.",
+      "Write cost as price × number of items and distance as speed × time; if things are shared out or bought in two ways, write the total number or the amount of money in two ways; if someone catches up, set the distances equal.",
+      "Check the solution against the problem itself, make sure a number of people or items is an integer greater than or equal to 0 and that it meets the conditions, and then give the answer with its unit."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

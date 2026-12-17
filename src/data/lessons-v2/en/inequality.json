@@ -1,0 +1,1060 @@
+{
+  "inequality/linear": {
+    "hook": {
+      "title": "Your phone plan: up to how many GB is pay-per-use cheaper?",
+      "lead": [
+        "Plan A has a base fee of 1,000 yen plus 300 yen for every GB you use. Plan B costs 2,500 yen no matter how many GB you use. If you use $x$ GB a month, A is cheaper exactly when $1000+300x<2500$ holds.",
+        "An equation has a single number as its answer, but here the answer is a range: \"less than 5 GB.\" Finding that range works almost the same way as solving an equation. There is only one difference: what happens when you multiply or divide by a negative number. We'll use a number line to see why the direction flips there."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "An equation gives one value; an inequality gives a range",
+        "paragraphs": [
+          "A statement like $1000+300x<2500$ that compares sizes with an inequality sign $<,\\ >,\\ \\le,\\ \\ge$ is called an inequality. Plug in $x=4$ and the left side is 2,200, so it holds; at $x=6$ the left side is 2,800, so it does not.",
+          "Subtract 1000 from both sides to get $300x<1500$, then divide both sides by 300 to get $x<5$. The set of all $x$ that make it true (here, every number less than 5) is called the solution of the inequality, and finding it is called solving the inequality. As in this figure, on a number line we draw an open circle at 5 and shade everything to its left."
+        ],
+        "figures": [
+          {
+            "caption": "The solution $x<5$ on a number line (the $x$-axis). The shaded part is the solution; 5 is not included, so it gets an open circle.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  9
+                ],
+                "y": [
+                  -1,
+                  1
+                ]
+              },
+              "points": [
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "5",
+                  "hollow": true
+                }
+              ],
+              "region": {
+                "lhs": "x",
+                "op": "<",
+                "rhs": "5"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a month when you use exactly 5 GB, is $x=5$ a solution of $1000+300x<2500$?",
+          "choices": [
+            "Yes, it is a solution",
+            "No, it is not a solution"
+          ],
+          "answer": "No, it is not a solution",
+          "why": "At $x=5$ the left side is exactly 2,500, and $2500<2500$ is false. That month, A and B cost the same."
+        }
+      },
+      {
+        "heading": "Adding or subtracting never changes the direction",
+        "paragraphs": [
+          "If $a<b$, adding the same number to both sides or subtracting it from both sides doesn't change which is larger. Sliding two points on a number line left or right by the same amount doesn't change their order.",
+          "So, just as with linear equations, you can transpose terms: move a term to the other side and change its sign. For example, in $3x+2>x+8$, move $x$ to the left and 2 to the right to get $3x-x>8-2$, that is, $2x>6$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you transpose terms in $2x-5\\le x+1$ and simplify, what do you get?",
+          "choices": [
+            "$x\\ge6$",
+            "$x\\le-4$",
+            "$x\\le6$"
+          ],
+          "answer": "$x\\le6$",
+          "why": "Moving $x$ to the left and $-5$ to the right gives $2x-x\\le1+5$, so $x\\le6$. The direction doesn't change."
+        }
+      },
+      {
+        "heading": "Multiplying or dividing by a positive number keeps the direction",
+        "paragraphs": [
+          "Multiply both sides of $2<5$ by 3 and you get $6<15$: the order stays the same. Multiplying by a positive number stretches the number line away from 0 without turning it around, so the order doesn't change. Dividing by a positive number works the same way.",
+          "If $2x>6$, divide both sides by 2 to get $x>3$. When there are denominators, multiply both sides by a common multiple of the denominators (a positive number) to clear the fractions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the smallest integer $x$ that satisfies $\\frac{x}{2}\\ge3$?",
+          "choices": null,
+          "answer": "6",
+          "why": "Multiply both sides by the positive number 2 to get $x\\ge6$. Because of the equal sign, 6 itself is also a solution."
+        }
+      },
+      {
+        "heading": "Multiplying by a negative number flips the direction",
+        "paragraphs": [
+          "Multiply both sides of $2<5$ by $-1$ and you get $-2$ and $-5$, and now $-2$ is the larger one: $-2>-5$. Multiplying by $-1$ is like flipping the number line over at 0, so left and right trade places. In this figure, move the multiplier from positive to negative and see for yourself.",
+          "So when you multiply or divide both sides by a negative number, reverse the direction of the inequality sign. If $-2x<8$, divide both sides by $-2$ to get $x>-4$."
+        ],
+        "demo": {
+          "id": "inequality/linear:flip"
+        },
+        "quick": {
+          "q": "Solve $-3x>6$.",
+          "choices": [
+            "$x>-2$",
+            "$x<-2$",
+            "$x<2$"
+          ],
+          "answer": "$x<-2$",
+          "why": "You divide both sides by the negative number $-3$, so you reverse the inequality sign: $x<-2$. You can also check: at $x=-3$ you get $9>6$, which is true, and at $x=0$ you get $0>6$, which is false."
+        }
+      },
+      {
+        "heading": "Clear parentheses and fractions first",
+        "paragraphs": [
+          "If there are parentheses, expand them first; if there are fractions, multiply both sides by the least common multiple of the denominators to get an expression with integers only. Don't forget to multiply the terms that aren't fractions by the same number too.",
+          "For $\\frac{x+1}{2}-\\frac{x}{3}\\ge1$, multiply both sides by 6 to get $3(x+1)-2x\\ge6$. Expand to get $x+3\\ge6$, then transpose to get $x\\ge3$. At the end, get the form $ax>b$, and check the sign of $a$ before dividing.",
+          "Once you have an answer, try the boundary value 3 and the values 2 and 4 on either side. If both sides are exactly equal at $x=3$, the inequality holds at $x=4$, and it fails at $x=2$, your solution is correct."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the largest integer $x$ that satisfies $\\frac{x-1}{4}<2$?",
+          "choices": null,
+          "answer": "8",
+          "why": "Multiply both sides by 4 to get $x-1<8$, so $x<9$. 9 is not included, so the largest integer is 8."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Inequalities and their solutions",
+        "fold": null,
+        "paragraphs": [
+          "The \"range where it holds\" from earlier is, precisely, the solution of the inequality. The set of all values of $x$ that make an inequality true is called its solution, and finding all of them is called solving the inequality.",
+          "An inequality that, after transposing and simplifying, takes a form such as $ax+b>0$ or $ax+b\\le0$ (with $a\\neq0$) is called a linear inequality. The words and symbols match up like this: $x\\ge a$ is \"greater than or equal to $a$,\" $x\\le a$ is \"less than or equal to $a$,\" $x>a$ is \"greater than $a$,\" and $x<a$ is \"less than $a$\" (that is, smaller than $a$)."
+        ],
+        "formulas": [
+          "x\\ge a:\\ \\text{greater than or equal to}\\ a,\\quad x\\le a:\\ \\text{less than or equal to}\\ a,\\quad x>a:\\ \\text{greater than}\\ a,\\quad x<a:\\ \\text{less than}\\ a"
+        ],
+        "after": [
+          "When you show a solution on a number line, draw the endpoint as a closed (filled) circle if it is included ($\\le,\\ \\ge$) and as an open circle if it is not ($<,\\ >$).",
+          "To check, do what we did at the end of the first part: at the boundary value the left and right sides are equal, at values on the solution side the inequality holds, and at values on the other side it does not.",
+          "Common mistake: \"greater than or equal to\" and \"less than or equal to\" include the number itself; \"less than\" and \"greater than\" do not. \"Less than 5 GB\" is $x<5$, not $x\\le5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of inequalities",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"adding or subtracting changes nothing\" and \"a positive number keeps the direction, a negative number reverses it.\" Precisely, these are the three properties below. If $a<b$, the first holds for any number $c$, and the second or third holds depending on the sign of $c$."
+        ],
+        "formulas": [
+          "a<b\\ \\Longrightarrow\\ a+c<b+c,\\quad a-c<b-c",
+          "a<b,\\ c>0\\ \\Longrightarrow\\ ac<bc,\\quad \\frac{a}{c}<\\frac{b}{c}",
+          "a<b,\\ c<0\\ \\Longrightarrow\\ ac>bc,\\quad \\frac{a}{c}>\\frac{b}{c}"
+        ],
+        "after": [
+          "Derivation: $a<b$ means $b-a>0$. If $c>0$, then $bc-ac=(b-a)c$ is a product of two positive numbers, so it is positive and $ac<bc$. If $c<0$, it is a product of a positive and a negative number, so it is negative and $ac>bc$. Dividing means multiplying by $\\frac{1}{c}$, and $\\frac{1}{c}$ has the same sign as $c$.",
+          "Multiplying by $c=0$ makes both sides 0, and the information about which is larger is lost. We never multiply both sides of an inequality by 0 or divide them by 0.",
+          "The same goes for inequalities with $\\le$ or $\\ge$: when you multiply by a negative number, $\\le$ and $\\ge$ trade places.",
+          "Common mistake: when you swap the left and right sides of an inequality, you must also reverse the sign. $3<x$ means the same as $x>3$, not $x<3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to solve a linear inequality",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the procedure from earlier is: (1) expand parentheses, and clear fractions by multiplying every term on both sides by the least common multiple of the denominators (a positive number); (2) transpose so that terms with $x$ are on the left and number terms are on the right, giving the form $ax>b$; (3) divide by $a$.",
+          "In (3), the sign of $a$ decides the direction. For $ax>b$ it looks like this, and the same goes for $<,\\ \\le,\\ \\ge$.",
+          "Read $x\\ge-3$ as \"greater than or equal to $-3$\" and $x<\\frac{7}{2}$ as \"less than $\\frac{7}{2}$.\" If the division doesn't come out even, it's fine to leave the answer as a fraction."
+        ],
+        "formulas": [
+          "ax>b\\ \\Longrightarrow\\ \\begin{cases}x>\\dfrac{b}{a}&(a>0)\\\\[6pt] x<\\dfrac{b}{a}&(a<0)\\end{cases}"
+        ],
+        "after": [
+          "Common mistake: when there is a negative number in front of parentheses, multiply every term inside by it, sign included. $-2(x-3)=-2x+6$, not $-2x-3$ or $-2x-6$.",
+          "Common mistake: when you clear denominators, multiply the terms that aren't fractions too. $4\\left(\\frac{x+3}{4}-2\\right)=x+3-8=x-5$, not $x+3-2$.",
+          "Common mistake: it's easy to forget to reverse the direction when you divide by a negative coefficient of $x$. You can also transpose to collect the $x$ terms on the right side so the coefficient is positive ($-5x\\le15$ can also be written as $-15\\le5x$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the coefficient of x becomes 0",
+        "fold": null,
+        "paragraphs": [
+          "Sometimes $x$ disappears after transposing. $2x+1>2x-3$ becomes $0\\times x>-4$, which holds for every $x$, so the solution is all real numbers.",
+          "On the other hand, $2x+1<2x-3$ becomes $0\\times x<-4$, which holds for no $x$, so there is no solution. When the coefficient of $x$ is 0, you can't divide by 0, so don't try to write it as \"$x>\\dots$\"; instead, decide by whether the comparison between the remaining numbers is true."
+        ],
+        "after": [
+          "A form like $0\\times x\\ge0$, which compares 0 with 0 and includes the equal sign, also holds for every $x$, so the solution is all real numbers."
+        ]
+      },
+      {
+        "heading": "In word problems, turn the condition into an inequality and pick integer answers",
+        "fold": null,
+        "paragraphs": [
+          "In the phone plan problem at the start, the condition for A to be cheaper was $1000+300x<2500$, and the solution was $x<5$. Data use is at least 0, so the answer is \"A is cheaper when you use at least 0 GB and less than 5 GB.\" In the same way, solving $1000+300x>2500$ gives $x>5$: above 5 GB, B is cheaper, and at exactly 5 GB they cost the same.",
+          "For quantities that can only be integers, like numbers of items or people, choose the integers inside the solution range. If $x\\le7.5$ and $x$ is a number of items, the largest possible value is 7."
+        ],
+        "after": [
+          "Common mistake: first decide from the wording, such as \"at least,\" \"does not exceed,\" or \"more than,\" whether the equal sign is included. \"Does not exceed\" is $\\le$; \"more than\" is $>$."
+        ]
+      },
+      {
+        "heading": "The range that satisfies two inequalities at once",
+        "fold": "advanced",
+        "paragraphs": [
+          "A set of two or more inequalities taken together is called a system of inequalities, and its solution is the range of $x$ that satisfies all of them at the same time. Solve each one, then take the overlap on a number line.",
+          "For example, $3x-1>5$ and $x+4\\le10$ give $x>2$ and $x\\le6$, so the solution is $2<x\\le6$. If there is no overlap, as with $x<1$ and $x\\ge4$, there is no solution."
+        ],
+        "formulas": [
+          "\\begin{cases}3x-1>5\\\\ x+4\\le10\\end{cases}\\ \\Longrightarrow\\ \\begin{cases}x>2\\\\ x\\le6\\end{cases}\\ \\Longrightarrow\\ 2<x\\le6"
+        ],
+        "figures": [
+          {
+            "caption": "The overlap $2<x\\le6$ of $x>2$ and $x\\le6$ on a number line. 2 is not included (open circle); 6 is included (closed circle).",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  9
+                ],
+                "y": [
+                  -1,
+                  1
+                ]
+              },
+              "points": [
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "2",
+                  "hollow": true
+                },
+                {
+                  "x": 6,
+                  "y": 0,
+                  "label": "6"
+                }
+              ],
+              "region": {
+                "lhs": "(x - 2)*(x - 6)",
+                "op": "<",
+                "rhs": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Splitting into cases when the coefficient is a letter",
+        "fold": "advanced",
+        "paragraphs": [
+          "When the coefficient of $x$ is a letter $a$, as in $ax>3$, split into cases by the sign of $a$ before dividing by $a$. If it is positive, the direction stays the same; if negative, it reverses; if 0, you can't divide, so decide from the expression that remains."
+        ],
+        "formulas": [
+          "ax>3\\ \\Longrightarrow\\ \\begin{cases}x>\\dfrac{3}{a}&(a>0)\\\\[6pt] \\text{no solution}&(a=0)\\\\[2pt] x<\\dfrac{3}{a}&(a<0)\\end{cases}"
+        ],
+        "after": [
+          "When $a=0$, you get $0\\times x>3$, which becomes $0>3$ for every $x$ and never holds, so there is no solution. If the right side is negative, say $ax>-3$, then when $a=0$ you get $0>-3$, which is true, so the solution is all real numbers."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the inequality $5-2x\\le3x+20$.",
+        "steps": [
+          "Move the terms with $x$ to the left and the numbers to the right: $-2x-3x\\le20-5$.",
+          "Simplify: $-5x\\le15$.",
+          "You divide both sides by the negative number $-5$, so reverse the inequality sign: $x\\ge-3$.",
+          "Check: at $x=0$ you get $5\\le20$, which holds; at $x=-4$ you get $13\\le8$, which does not."
+        ],
+        "answer": "$x\\ge-3$",
+        "figure": {
+          "caption": "The solution $x\\ge-3$ on a number line. $-3$ is included, so it is a closed circle, and everything to its right is a solution.",
+          "graph": {
+            "view": {
+              "x": [
+                -6,
+                4
+              ],
+              "y": [
+                -1,
+                1
+              ]
+            },
+            "points": [
+              {
+                "x": -3,
+                "y": 0,
+                "label": "−3"
+              }
+            ],
+            "region": {
+              "lhs": "x",
+              "op": ">=",
+              "rhs": "-3"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Solve the inequality $\\frac{x}{2}-\\frac{x-4}{3}>1$.",
+        "steps": [
+          "Multiply every term on both sides by 6, the least common multiple of the denominators 2 and 3 (a positive number): $3x-2(x-4)>6$.",
+          "Expand the parentheses: $3x-2x+8>6$. Watch the sign: $-2\\times(-4)=+8$.",
+          "Simplify to get $x+8>6$, then transpose: $x>-2$."
+        ],
+        "answer": "$x>-2$"
+      },
+      {
+        "prompt": "You buy 15 pieces of fruit in total, apples at 120 yen each and mandarin oranges at 80 yen each, and the total cost must be 1,500 yen or less. What is the largest number of apples you can buy?",
+        "steps": [
+          "Let the number of apples be $x$. Then there are $(15-x)$ oranges, and $x$ is an integer from 0 to 15.",
+          "The cost condition is $120x+80(15-x)\\le1500$.",
+          "Expand to get $40x+1200\\le1500$, transpose to get $40x\\le300$, and divide by the positive number 40 to get $x\\le7.5$.",
+          "$x$ is an integer, so the largest value is 7 (the cost is $840+640=1480$ yen)."
+        ],
+        "answer": "At most 7 apples (costing 1,480 yen)."
+      }
+    ],
+    "summary": [
+      "The solution of an inequality is the range of all values of $x$ that make it true. \"Greater than or equal to\" and \"less than or equal to\" include the endpoint ($\\le,\\ \\ge$); \"greater than\" and \"less than\" do not ($>,\\ <$).",
+      "When you add or subtract the same number on both sides, or multiply or divide by a positive number, the direction stays the same; when you multiply or divide by a negative number, reverse it. Never multiply or divide by 0.",
+      "Expand parentheses, multiply every term by the least common multiple of the denominators, get the form $ax>b$, and check the sign of $a$ before dividing. If $x$ disappears, the comparison of the remaining numbers decides between \"all real numbers\" and \"no solution.\""
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inequality/quadratic": {
+    "hook": {
+      "title": "A ball thrown straight up: from when to when is it higher than 15 m?",
+      "lead": [
+        "Let the height of a ball thrown straight up be $h=-5t^2+20t$ (m) after $t$ seconds (we ignore air resistance and round the effect of gravity a little). To find when the height is 15 m or more, we need the range of $t$ that satisfies $-5t^2+20t\\ge15$.",
+        "An inequality with a quadratic expression like this can't be solved just by transposing terms and dividing. The key is the graph of a quadratic function. Read off where the graph is above the $x$-axis and where it is below, and the range you want is right there.",
+        "We'll learn to solve these without missing a case: not only when the graph crosses the $x$-axis at two points, but also when it touches the axis and when it doesn't meet it at all."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The sign of the expression: is the graph above or below the x-axis?",
+        "paragraphs": [
+          "Consider $x^2-4x+3<0$. Let $y=x^2-4x+3$ and plug in $x=0,1,2,3,4$: $y$ is $3,0,-1,0,3$. $y<0$ exactly where the graph is below the $x$-axis.",
+          "As in this figure, the parabola crosses the $x$-axis at $x=1$ and $x=3$ and is below the $x$-axis only between them. So the solution of $x^2-4x+3<0$ is $1<x<3$. At the ends 1 and 3, $y=0$, so they are not included."
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2-4x+3$. It crosses the $x$-axis at $x=1,\\ 3$; on the shaded band $1<x<3$ it is below the $x$-axis ($y<0$), and outside the band it is above ($y>0$).",
+            "graph": {
+              "view": {
+                "x": [
+                  -1,
+                  5
+                ],
+                "y": [
+                  -2,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 - 4*x + 3",
+                  "label": "y = x² − 4x + 3",
+                  "labelAt": 4.4
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "1",
+                  "on": [
+                    0
+                  ],
+                  "hollow": true
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "3",
+                  "on": [
+                    0
+                  ],
+                  "hollow": true
+                },
+                {
+                  "x": 2,
+                  "y": -1,
+                  "label": "(2, −1)",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "x^2 - 4*x + 3",
+                "op": "<",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From the same graph, what is the solution of $x^2-4x+3>0$?",
+          "choices": [
+            "$1<x<3$",
+            "$x<1$ or $x>3$",
+            "$x\\le1$ or $x\\ge3$"
+          ],
+          "answer": "$x<1$ or $x>3$",
+          "why": "The graph is above the $x$-axis outside the intersection points. Don't forget the left part, $x<1$. At the intersection points $y=0$, so 1 and 3 are not included."
+        }
+      },
+      {
+        "heading": "The boundaries are the solutions of \"= 0\", found by factoring",
+        "paragraphs": [
+          "Even without drawing the graph, the boundaries are the solutions $x=1,\\ 3$ of the equation $x^2-4x+3=0$. Factoring gives $(x-1)(x-3)$.",
+          "For $x<1$, both $x-1$ and $x-3$ are negative, so the product is positive; for $1<x<3$, only $x-1$ is positive, so the product is negative; for $x>3$, both are positive, so the product is positive. Just looking at the signs of the two factors gives the same conclusion as the graph."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many integers $x$ satisfy $x^2-6x+5\\le0$?",
+          "choices": null,
+          "answer": "5",
+          "why": "From $(x-1)(x-5)\\le0$ we get $1\\le x\\le5$. The equal sign means the ends are included, so the integers are 1, 2, 3, 4, 5: 5 of them."
+        }
+      },
+      {
+        "heading": "\">\" means outside, \"<\" means inside, and an equal sign includes the ends",
+        "paragraphs": [
+          "When the coefficient of $x^2$ is positive and $\\alpha<\\beta$, the solution of $(x-\\alpha)(x-\\beta)<0$ is the part between the two solutions, $\\alpha<x<\\beta$, and the solution of $(x-\\alpha)(x-\\beta)>0$ is the part outside, $x<\\alpha$ or $x>\\beta$.",
+          "With $\\le$ or $\\ge$, include the ends $\\alpha,\\ \\beta$ too. The outside solution splits into two ranges, so join them with \"or,\" or list them separated by a comma, as in $x<\\alpha,\\ \\beta<x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $x^2-9\\ge0$?",
+          "choices": [
+            "$-3\\le x\\le3$",
+            "$x\\le-9$ or $x\\ge9$",
+            "$x\\le-3$ or $x\\ge3$"
+          ],
+          "answer": "$x\\le-3$ or $x\\ge3$",
+          "why": "$(x+3)(x-3)\\ge0$ has \"$\\ge$,\" so it's the outside, and the equal sign means the ends are included. The boundaries are $\\pm3$, the solutions of $x^2=9$, not 9."
+        }
+      },
+      {
+        "heading": "If the coefficient of x² is negative, multiply by −1 and flip the direction",
+        "paragraphs": [
+          "When the coefficient of $x^2$ is negative, as in $-x^2+x+6>0$, multiply both sides by $-1$ to make the coefficient positive. Since you are multiplying by a negative number, the inequality sign flips, giving $x^2-x-6<0$.",
+          "Factor to get $(x+2)(x-3)<0$; it's the inside, so the solution is $-2<x<3$. On the graph, $y=-x^2+x+6$ opens downward and is above the $x$-axis between the intersection points, so we get the same answer."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $-x^2+x+2<0$?",
+          "choices": [
+            "$x<-1$ or $x>2$",
+            "$-1<x<2$",
+            "$x<-2$ or $x>1$"
+          ],
+          "answer": "$x<-1$ or $x>2$",
+          "why": "Multiply by $-1$ to get $x^2-x-2>0$, that is, $(x+1)(x-2)>0$, so the solution is the outside: $x<-1$ or $x>2$."
+        }
+      },
+      {
+        "heading": "When the graph touches the x-axis or misses it: all numbers, or none",
+        "paragraphs": [
+          "The graph of $x^2-4x+4=(x-2)^2$ touches the $x$-axis at $x=2$. A square is always 0 or more, so the solution of $(x-2)^2>0$ is all real numbers with $x\\neq2$, the solution of $(x-2)^2\\le0$ is $x=2$ only, and $(x-2)^2<0$ has no solution.",
+          "The graph of $x^2-4x+6=(x-2)^2+2$ never meets the $x$-axis and is always above the $x$-axis. So the solution of $>0$ is all real numbers, and $<0$ has no solution. In this figure, move the constant term and check how the number of intersection points and the form of the solution change."
+        ],
+        "demo": {
+          "id": "inequality/quadratic:shift"
+        },
+        "quick": {
+          "q": "What is the solution of $x^2+2x+3<0$?",
+          "choices": [
+            "All real numbers",
+            "$x<-1$",
+            "No solution"
+          ],
+          "answer": "No solution",
+          "why": "$x^2+2x+3=(x+1)^2+2$ is always 2 or more and is never negative. The graph never meets the $x$-axis and is always above it."
+        }
+      },
+      {
+        "heading": "If you can't factor it, find the boundaries with the quadratic formula",
+        "paragraphs": [
+          "$x^2-2x-1<0$ can't be factored over the integers. So solve $x^2-2x-1=0$ with the quadratic formula and use $x=1\\pm\\sqrt2$ as the boundaries.",
+          "The graph opens upward and is below the $x$-axis between the two boundaries, so the solution is $1-\\sqrt2<x<1+\\sqrt2$. To avoid mixing up the smaller and the larger one, it helps to estimate $\\sqrt2$ as about 1.41."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $x^2-6x+7\\ge0$?",
+          "choices": [
+            "$3-\\sqrt2\\le x\\le3+\\sqrt2$",
+            "$x\\le3-\\sqrt2$ or $x\\ge3+\\sqrt2$",
+            "$x\\le3-\\sqrt7$ or $x\\ge3+\\sqrt7$"
+          ],
+          "answer": "$x\\le3-\\sqrt2$ or $x\\ge3+\\sqrt2$",
+          "why": "The solutions of $x^2-6x+7=0$ are $x=3\\pm\\sqrt{9-7}=3\\pm\\sqrt2$. It's \"$\\ge$,\" so it's the outside, with the ends included."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Quadratic inequalities and their solutions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier idea, \"is the graph above or below the $x$-axis,\" is precisely the following. With $a\\neq0$, an inequality that can be rearranged into the form $ax^2+bx+c>0$ (or with $\\ge,\\ <,\\ \\le$) is called a quadratic inequality, and the set of all values of $x$ that make it true is called its solution.",
+          "On the graph of $y=ax^2+bx+c$, the part with $y>0$ is above the $x$-axis, the part with $y<0$ is below it, and $y=0$ at the common points with the $x$-axis. So the solution of $ax^2+bx+c>0$ is the range of $x$ where the graph is above the $x$-axis."
+        ],
+        "after": [
+          "The $x$-coordinates of the common points are the real solutions of the quadratic equation $ax^2+bx+c=0$. Solving a quadratic inequality means solving this equation and then deciding the range from the shape of the graph."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When there are two real solutions",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"outside and inside\" is precisely as follows. If $a>0$ and $ax^2+bx+c=0$ has two distinct real solutions $\\alpha,\\ \\beta$ ($\\alpha<\\beta$), then we can write $ax^2+bx+c=a(x-\\alpha)(x-\\beta)$."
+        ],
+        "formulas": [
+          "a(x-\\alpha)(x-\\beta)>0\\iff x<\\alpha,\\ \\beta<x \\qquad a(x-\\alpha)(x-\\beta)\\ge0\\iff x\\le\\alpha,\\ \\beta\\le x",
+          "a(x-\\alpha)(x-\\beta)<0\\iff \\alpha<x<\\beta \\qquad a(x-\\alpha)(x-\\beta)\\le0\\iff \\alpha\\le x\\le\\beta"
+        ],
+        "after": [
+          "Since $a>0$, dividing both sides by $a$ doesn't change the direction, so the sign is the same as that of $(x-\\alpha)(x-\\beta)$.",
+          "Common mistake: a factoring error shifts the boundaries. $x^2+2x-15=(x+5)(x-3)$, not $(x-5)(x+3)$ (expanding that gives an $x$-coefficient of $-2$). Expand to check before deciding the range.",
+          "Common mistake: if you write the outside solution as a single chain like $\\beta<x<\\alpha$ or $\\alpha>x>\\beta$, you get a statement that no $x$ satisfies. Write the two ranges separately, joined by \"or.\""
+        ],
+        "figures": [
+          {
+            "caption": "The graph of $y=x^2+x-6=(x+3)(x-2)$. The shaded bands show the solution $x\\le-3,\\ 2\\le x$ of $x^2+x-6\\ge0$ (the intersection points are included in the solution, so they are closed dots).",
+            "graph": {
+              "view": {
+                "x": [
+                  -5,
+                  4
+                ],
+                "y": [
+                  -7,
+                  6
+                ]
+              },
+              "curves": [
+                {
+                  "y": "x^2 + x - 6",
+                  "label": "y = x² + x − 6",
+                  "labelAt": 2.7
+                }
+              ],
+              "points": [
+                {
+                  "x": -3,
+                  "y": 0,
+                  "label": "−3",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "2",
+                  "on": [
+                    0
+                  ]
+                }
+              ],
+              "region": {
+                "lhs": "x^2 + x - 6",
+                "op": ">=",
+                "rhs": "0"
+              }
+            }
+          }
+        ],
+        "back": true
+      },
+      {
+        "heading": "Splitting into cases with the discriminant",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"touches or misses\" is decided, precisely, by the sign of the discriminant $D=b^2-4ac$ (the expression under the square root in the quadratic formula). When $a>0$: if $D>0$, the graph crosses the $x$-axis at two points; if $D=0$, it touches the $x$-axis at $x=-\\frac{b}{2a}$; if $D<0$, it never meets the axis and is always above it.",
+          "In summary, the solutions of a quadratic inequality with $a>0$ are as in the table below ($\\alpha<\\beta$ are the two solutions, and $p=-\\frac{b}{2a}$ is the $x$-coordinate of the point of tangency)."
+        ],
+        "formulas": [
+          "\\begin{array}{c|c|c|c|c}  & >0 & \\ge0 & <0 & \\le0\\\\ \\hline D>0 & x<\\alpha,\\ \\beta<x & x\\le\\alpha,\\ \\beta\\le x & \\alpha<x<\\beta & \\alpha\\le x\\le\\beta\\\\ D=0 & x\\neq p & \\text{all real numbers} & \\text{none} & x=p\\\\ D<0 & \\text{all real numbers} & \\text{all real numbers} & \\text{none} & \\text{none}\\end{array}"
+        ],
+        "after": [
+          "When $D=0$, $ax^2+bx+c=a(x-p)^2$; when $D<0$, completing the square gives $a(x-p)^2+q$ ($q>0$). In both cases the conclusions in the table follow from \"a square is 0 or more.\"",
+          "Common mistake: don't jump to \"no solution\" just because $D<0$. The solution of $x^2+x+1>0$ is all real numbers; there is no solution only for $<0$ and $\\le0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When the coefficient of x² is negative",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"multiply by $-1$ and flip the direction\" means using a property of inequalities (multiplying by a negative number flips the direction) to turn an inequality with $a<0$ into one with $a>0$. For example, dividing both sides of $-2x^2+4x+6\\le0$ by $-2$ gives $x^2-2x-3\\ge0$.",
+          "Since $(x+1)(x-3)\\ge0$, the solution is $x\\le-1,\\ 3\\le x$. If you prefer to think with the graph, you can also read the part where the downward-opening parabola is below (or above) the $x$-axis."
+        ],
+        "after": [
+          "Common mistake: if you drop the $-$ in $-x^2+x+20$ and write $(x-5)(x+4)$, you end up deciding the range with the direction still reversed. Factor out $-1$ first, as in $-x^2+x+20=-(x^2-x-20)=-(x-5)(x+4)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The steps, and checking by substitution",
+        "fold": null,
+        "paragraphs": [
+          "The steps are: (1) make the right side 0, and if the coefficient of $x^2$ is negative, multiply by $-1$ to make it positive (flipping the direction); (2) solve the quadratic equation left side $=0$; (3) read whether the graph is above or below the $x$-axis, and decide about the ends from whether there is an equal sign.",
+          "If you're not sure of your answer, pick one number inside the range and one on each side outside it, and plug them into the original inequality. For $x^2-4x+3<0$: inside, $x=2$ gives $-1<0$ (true); outside, $x=0$ and $x=4$ give $3<0$ (false), so the inside answer is correct."
+        ]
+      },
+      {
+        "heading": "In word problems, also take into account the range the variable can take",
+        "fold": null,
+        "paragraphs": [
+          "For the ball at the start, divide both sides of $-5t^2+20t\\ge15$ by $-5$ to get $t^2-4t+3\\le0$, that is, $(t-1)(t-3)\\le0$, so $1\\le t\\le3$. From 1 second to 3 seconds after the throw, the height is 15 m or more.",
+          "However, the formula $h=-5t^2+20t$ only makes sense for $0\\le t\\le4$, from the throw until the ball lands ($h=0$ at $t=4$). Check the answer by overlapping it with this range. This time, $1\\le t\\le3$ lies completely inside it."
+        ],
+        "after": [
+          "Common mistake: when finding when \"the height is less than 15 m,\" if you give the inequality's solution $t<1$ or $t>3$ as is, you include times before the throw ($t<0$) and after landing ($t>4$). Overlapping with the range gives $0\\le t<1$ or $3<t\\le4$."
+        ]
+      },
+      {
+        "heading": "The condition for it to hold for every x",
+        "fold": "advanced",
+        "paragraphs": [
+          "Some problems ask not for the solution range but for a condition on a coefficient, such as \"the range of $k$ for which $x^2+kx+4>0$ holds for every real number $x$.\" The coefficient of $x^2$ is positive, so it's enough that the graph has no common point with the $x$-axis, which happens when $D<0$."
+        ],
+        "formulas": [
+          "D=k^2-4\\times1\\times4=k^2-16<0\\iff (k+4)(k-4)<0\\iff -4<k<4"
+        ],
+        "after": [
+          "In general, $ax^2+bx+c>0$ holds for every real number $x$ exactly when $a>0$ and $D<0$ (for a quadratic expression with $a\\neq0$). If $a<0$, it always becomes negative for large $x$, so it doesn't hold."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the inequality $2x^2-x-6>0$.",
+        "steps": [
+          "Solve $2x^2-x-6=0$. By the cross method, $(2x+3)(x-2)=0$, so $x=-\\frac{3}{2},\\ 2$.",
+          "The coefficient of $x^2$, 2, is positive, so the graph opens upward.",
+          "It's \"$>0$,\" so the solution is outside the two solutions, without the ends."
+        ],
+        "answer": "$x<-\\frac{3}{2}$ or $x>2$"
+      },
+      {
+        "prompt": "Solve the inequality $x^2+4x+1<0$.",
+        "steps": [
+          "$x^2+4x+1=0$ can't be factored over the integers, so complete the square: $(x+2)^2-3=0$.",
+          "From $(x+2)^2=3$, $x+2=\\pm\\sqrt3$, so $x=-2\\pm\\sqrt3$.",
+          "The graph opens upward and it's \"$<0$,\" so the solution is between the two solutions. $\\sqrt3$ is about 1.73, so this is about $-3.73<x<-0.27$."
+        ],
+        "answer": "$-2-\\sqrt3<x<-2+\\sqrt3$ (about $-3.73<x<-0.27$)"
+      },
+      {
+        "prompt": "Solve $x^2-2x+5>0$ and $x^2-2x+5\\le0$.",
+        "steps": [
+          "The discriminant is $D=(-2)^2-4\\times1\\times5=4-20=-16<0$, so the graph doesn't meet the $x$-axis.",
+          "Completing the square gives $x^2-2x+5=(x-1)^2+4$, which is always 4 or more.",
+          "So $>0$ holds for every $x$, and $\\le0$ holds for no $x$."
+        ],
+        "answer": "Since $D=-16<0$, the solution of $x^2-2x+5>0$ is all real numbers, and $x^2-2x+5\\le0$ has no solution."
+      }
+    ],
+    "summary": [
+      "Solve a quadratic inequality by asking whether the graph of $y=ax^2+bx+c$ is above or below the $x$-axis. The boundaries are the real solutions of $ax^2+bx+c=0$, found by factoring or with the quadratic formula.",
+      "If $a>0$ and there are two solutions $\\alpha<\\beta$, then $>0$ means outside ($x<\\alpha,\\ \\beta<x$) and $<0$ means inside ($\\alpha<x<\\beta$); with an equal sign, the ends are included too. If $a<0$, multiply by $-1$ and flip the direction first.",
+      "If $D=0$, only the point of tangency is special; if $D<0$, the expression is always positive, so the solution is either \"all real numbers\" or \"none.\" In word problems, overlap the answer with the range the variable can take."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "inequality/absolute": {
+    "hook": {
+      "title": "How do you write \"50 mm, with an error of at most 0.3 mm\" as a single expression?",
+      "lead": [
+        "Suppose a part made in a factory must be \"50 mm long, with an error within 0.3 mm.\" If the length is $x$ mm, the part passes when it is at least 49.7 and at most 50.3. Rephrase this as \"the deviation from 50 is at most 0.3,\" and you can write it as the single expression $|x-50|\\le0.3$.",
+        "Absolute value is a symbol for distance on the number line. If you read it as a distance, you can see roughly what the answer to an equation or inequality with absolute values is just by drawing a picture. When the expression is more complicated, split into cases by the sign of the inside and remove the absolute value bars. We'll learn to switch between these two ways of looking at it."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Absolute value is the distance from 0",
+        "paragraphs": [
+          "The absolute value $|a|$ of a number $a$ is the distance from the origin 0 to the point $a$ on the number line. $|3|=3$, $|-3|=3$, $|0|=0$; since it's a distance, it is never negative.",
+          "When computing, if the inside is 0 or more, just remove the bars; if it's negative, change its sign (multiply by $-1$) as you remove them. For $|2-6|$, first compute the inside: $|-4|=4$.",
+          "A distance is 0 or more, so a statement like $|x|=-2$, saying an absolute value equals a negative number, is false for every $x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the value of $|-7|+|2-6|$?",
+          "choices": null,
+          "answer": "11",
+          "why": "$|-7|=7$ and $|2-6|=|-4|=4$, so it's $7+4=11$."
+        }
+      },
+      {
+        "heading": "|x − a| is the distance from a",
+        "paragraphs": [
+          "As with $|5-2|=3$ and $|2-5|=3$, $|p-q|$ is the distance between the two points $p,\\ q$ on the number line. So $|x-a|$ can be read as \"the distance between the point $x$ and the point $a$.\"",
+          "$|x-2|=3$ means \"the points whose distance from 2 is exactly 3,\" so, as in this figure, the solutions are the two points 5 (3 to the right) and $-1$ (3 to the left). The $|x-50|\\le0.3$ from the start can also be read as \"the distance from 50 is at most 0.3.\""
+        ],
+        "figures": [
+          {
+            "caption": "On the number line, the points at distance 3 from the reference point 2 are 5 and $-1$. The solutions of $|x-2|=3$ are $x=5,\\ -1$; 2 itself is not a solution.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  7
+                ],
+                "y": [
+                  -1,
+                  1
+                ]
+              },
+              "points": [
+                {
+                  "x": -1,
+                  "y": 0,
+                  "label": "−1"
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "2 (reference)"
+                },
+                {
+                  "x": 5,
+                  "y": 0,
+                  "label": "5"
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the sum of the two solutions of the equation $|x-4|=2$?",
+          "choices": null,
+          "answer": "8",
+          "why": "The points at distance 2 from 4 are 6 and 2, so the sum is $6+2=8$. The two solutions always sit symmetrically on either side of 4."
+        }
+      },
+      {
+        "heading": "Closer than the distance means inside; farther means outside",
+        "paragraphs": [
+          "Let $c$ be a positive number. $|x|<c$ means \"the distance from 0 is less than $c$,\" so it's the part between $-c$ and $c$: $-c<x<c$. $|x|>c$ means \"the distance is greater than $c$,\" so it's to the left of $-c$ or to the right of $c$: $x<-c$ or $x>c$.",
+          "The same works when the center isn't 0. $|x-1|<2$ means \"the distance from 1 is less than 2,\" so $1-2<x<1+2$, that is, $-1<x<3$. In this figure, that's the part where the graph of $y=|x-1|$ is below the line $y=2$."
+        ],
+        "figures": [
+          {
+            "caption": "$y=|x-1|$ (a V-shaped graph) and the line $y=2$. The V is below the line on the shaded band $-1<x<3$, which is the solution of $|x-1|<2$. The intersection points $(-1,\\,2)$ and $(3,\\,2)$ are not included.",
+            "graph": {
+              "view": {
+                "x": [
+                  -3,
+                  5
+                ],
+                "y": [
+                  -1,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "y": "abs(x - 1)",
+                  "label": "|x − 1|",
+                  "labelAt": 4.2
+                },
+                {
+                  "y": "2",
+                  "label": "y = 2",
+                  "labelAt": -2.5,
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": -1,
+                  "y": 2,
+                  "label": "(−1, 2)",
+                  "on": [
+                    0,
+                    1
+                  ],
+                  "hollow": true
+                },
+                {
+                  "x": 3,
+                  "y": 2,
+                  "label": "(3, 2)",
+                  "on": [
+                    0,
+                    1
+                  ],
+                  "hollow": true
+                }
+              ],
+              "region": {
+                "lhs": "abs(x - 1)",
+                "op": "<",
+                "rhs": "2"
+              }
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $|x|\\ge4$?",
+          "choices": [
+            "$-4\\le x\\le4$",
+            "$x\\le-4$ or $x\\ge4$",
+            "$x\\ge-4$ or $x\\le4$"
+          ],
+          "answer": "$x\\le-4$ or $x\\ge4$",
+          "why": "It means \"the distance from 0 is 4 or more,\" so it's two ranges: left of $-4$ and right of 4. The equal sign means $\\pm4$ are included too. The third choice is also satisfied by, for example, $x=0$, and it turns out to be all real numbers."
+        }
+      },
+      {
+        "heading": "If the inside is an expression, remove the bars treating it as one block, then solve",
+        "paragraphs": [
+          "In $|2x-3|<5$, treat $2x-3$ as one block $X$ and rewrite $|X|<5$ as $-5<X<5$. This gives $-5<2x-3<5$, an inequality with three parts.",
+          "Add 3 to all three parts to get $-2<2x<8$, then divide all of them by the positive number 2 to get $-1<x<4$. When the coefficient of $x$ is negative, dividing flips both inequality signs. For example, dividing $-9<-3x<3$ by $-3$ gives $3>x>-1$; rewriting it with the smaller number on the left gives $-1<x<3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the solution of $|3x-6|\\le3$?",
+          "choices": [
+            "$1\\le x\\le3$",
+            "$-1\\le x\\le3$",
+            "$x\\le1$ or $x\\ge3$"
+          ],
+          "answer": "$1\\le x\\le3$",
+          "why": "Add 6 to each part of $-3\\le3x-6\\le3$ to get $3\\le3x\\le9$, then divide by 3 to get $1\\le x\\le3$."
+        }
+      },
+      {
+        "heading": "An error range extends the same amount to the left and right of the reference value",
+        "paragraphs": [
+          "The $|x-50|\\le0.3$ from the start means \"the distance from 50 is at most 0.3,\" so it's $49.7\\le x\\le50.3$, spreading 0.3 to the left and right of 50. Once you know the reference value and the allowed error, you can write the range right away.",
+          "Conversely, when you see \"$49.7\\le x\\le50.3$,\" read off the middle, 50, and the distance from the middle to an end, 0.3, and you can turn it back into an absolute value expression. A \"margin of error of ±3 points\" in a news poll is a range of the same form."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Among the $x$ satisfying $|x-20|\\le0.5$, what is the largest value?",
+          "choices": null,
+          "answer": "20.5",
+          "why": "Spreading 0.5 to the left and right of 20 gives $19.5\\le x\\le20.5$. Because of the equal sign, the end 20.5 is included."
+        }
+      },
+      {
+        "heading": "If it doesn't fit the pattern, split into cases by the sign of the inside",
+        "paragraphs": [
+          "$|x-3|$ is $x-3$ when $x\\ge3$, since the inside is 0 or more, and $-(x-3)=-x+3$ when $x<3$, since the inside is negative. Which expression you get depends on the range of $x$.",
+          "For expressions that can't be turned into the \"distance\" form, such as ones with $x$ on the right side, split the range like this, remove the absolute value bars, and solve each case. At the end, always check that each solution you found lies in the range for its case."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $x<3$, how do you write $|x-3|$ without absolute value bars?",
+          "choices": [
+            "$x-3$",
+            "$-x-3$",
+            "$-x+3$"
+          ],
+          "answer": "$-x+3$",
+          "why": "If $x<3$, $x-3$ is negative, so multiply by $-1$: $-(x-3)=-x+3$. For example, at $x=1$, $|1-3|=2=-1+3$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of absolute value, and distance",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"distance from 0\" is, precisely, the following definition. For a real number $a$, let $|a|=a$ if $a\\ge0$, and $|a|=-a$ if $a<0$.",
+          "From this definition, $|a|\\ge0$ always, and $|a|=0$ only when $a=0$. Also, $|-a|=|a|$, and the distance between two numbers $p,\\ q$ is $|p-q|$ ($=|q-p|$)."
+        ],
+        "formulas": [
+          "|a|=\\begin{cases}a&(a\\ge0)\\\\ -a&(a<0)\\end{cases}"
+        ],
+        "after": [
+          "When $a<0$, $-a$ is a positive number. If it feels odd that \"it has a minus sign but it's positive,\" plug in $a=-5$ and check: $-a=-(-5)=5$.",
+          "Also, $|ab|=|a||b|$ and $|a|^2=a^2$ hold. Squaring erases the difference in sign, so you can also write $|a|=\\sqrt{a^2}$.",
+          "Common mistake: don't write $|2-7|=-5$. Even though the inside is $-5$, the absolute value is a distance, so it's 5.",
+          "Common mistake: in $|3-\\pi|$, $\\pi$ is about 3.14, so the inside is negative. Don't just remove the bars to get $3-\\pi$; write $-(3-\\pi)=\\pi-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Equations with absolute values",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"points at distance exactly $c$\" is, precisely, as follows. With $X$ an expression, the solutions of the equation $|X|=c$ fall into three cases depending on the sign of $c$."
+        ],
+        "formulas": [
+          "|X|=c\\iff\\begin{cases}X=c\\ \\text{or}\\ X=-c&(c>0)\\\\ X=0&(c=0)\\\\ \\text{no solution}&(c<0)\\end{cases}"
+        ],
+        "after": [
+          "For example, $|2x+1|=5$ means $2x+1=5$ or $2x+1=-5$, so $x=2$ or $x=-3$. $|x+4|=-1$ has no solution, since a distance is never negative.",
+          "Common mistake: in the negative case $2x+1=-5$, transposing the 1 gives $2x=-5-1=-6$. Writing $2x=-4$ and getting $x=-2$ is wrong; the correct answer is $x=-3$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inequalities with absolute values",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"inside and outside\" is, precisely, as follows. When $c>0$ and $X$ is an expression, the following hold. With $\\le,\\ \\ge$, include the ends."
+        ],
+        "formulas": [
+          "|X|<c\\iff -c<X<c\\qquad |X|\\le c\\iff -c\\le X\\le c",
+          "|X|>c\\iff X<-c\\ \\text{or}\\ X>c\\qquad |X|\\ge c\\iff X\\le-c\\ \\text{or}\\ X\\ge c"
+        ],
+        "after": [
+          "When $c\\le0$, think separately. If $c<0$, $|X|<c$ and $|X|\\le c$ have no solution, and $|X|>c$ and $|X|\\ge c$ hold for every $x$. If $c=0$, $|X|<0$ has no solution, $|X|\\le0$ holds only when $X=0$, $|X|>0$ holds when $X\\neq0$, and $|X|\\ge0$ holds for every $x$.",
+          "Instead of \"or,\" the outside solution is sometimes written with a comma, as in $X<-c,\\ c<X$. The meaning is the same: \"satisfies one or the other.\"",
+          "Common mistake: don't chain the outside solution into one statement like $-c>X>c$. No number is less than $-c$ and at the same time greater than $c$, so no $X$ satisfies this.",
+          "Common mistake: when solving $-5<2x-3<5$, do the same operation to all three parts. Don't add 3 to only the middle or only one side."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Removing absolute value bars by splitting into cases",
+        "fold": null,
+        "paragraphs": [
+          "The earlier \"split into cases by the sign of the inside\" is a method that uses the definition directly. For an expression containing $|X|$, split into the range where $X\\ge0$ and the range where $X<0$, replace it with $X$ and $-X$ respectively, and solve each.",
+          "In each case, only the solutions that lie in that case's range are true solutions. Finally, combine the solutions from all the cases."
+        ],
+        "formulas": [
+          "|x-3|=\\begin{cases}x-3&(x\\ge3)\\\\ -x+3&(x<3)\\end{cases}"
+        ],
+        "after": [
+          "This method also works for expressions like $|x-2|=2x-1$, which have a variable on the right side and so aren't in the \"fixed distance\" form (Example 3). For $|X|<c$ ($c$ a positive constant), which can be put in distance form, splitting into cases gives the same answer, but the formula is faster.",
+          "The same goes for inequalities. For $|x-1|<2x+1$: when $x\\ge1$, $x-1<2x+1$ gives $x>-2$, and combined with the range, $x\\ge1$. When $x<1$, $-x+1<2x+1$ gives $x>0$, and combined with the range, $0<x<1$. Putting the two together, the solution is $x>0$.",
+          "Common mistake: don't give every value found in the cases as an answer without checking the range. A value outside its range doesn't satisfy the original expression when you plug it in."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Writing an error range with absolute value",
+        "fold": null,
+        "paragraphs": [
+          "\"Reference value $m$, error within $e$\" can always be written as $|x-m|\\le e$. Removing the bars with the formula gives $m-e\\le x\\le m+e$; for the part at the start, $m=50,\\ e=0.3$, so $49.7\\le x\\le50.3$.",
+          "Conversely, a range $a\\le x\\le b$ can be rephrased as \"the distance from the midpoint $\\frac{a+b}{2}$ is at most half the width, $\\frac{b-a}{2}$.\" For example, $2\\le x\\le8$ is $|x-5|\\le3$."
+        ],
+        "formulas": [
+          "|x-m|\\le e\\iff m-e\\le x\\le m+e\\qquad (e>0)"
+        ],
+        "after": [
+          "Common mistake: don't turn $|x-50|\\le0.3$ into just the upper end, $x\\le50.3$. An absolute value inequality expresses deviations both above and below the reference at once, so the lower end $49.7\\le x$ is needed at the same time."
+        ]
+      },
+      {
+        "heading": "When there are two absolute values",
+        "fold": "advanced",
+        "paragraphs": [
+          "When there are two absolute values, as in $|x-1|+|x+2|=5$, split the number line into three ranges at $x=1$ and $x=-2$, where the insides become 0.",
+          "For $x<-2$: $-(x-1)-(x+2)=-2x-1=5$, so $x=-3$ (in the range). For $-2\\le x<1$: $(1-x)+(x+2)=3$, and 3 is not 5, so no solution. For $x\\ge1$: $(x-1)+(x+2)=2x+1=5$, so $x=2$ (in the range). The solutions are $x=-3,\\ 2$."
+        ],
+        "after": [
+          "Read as distances, this says \"the distance from 1 plus the distance from $-2$ is 5.\" For any point between 1 and $-2$, this sum is always $1-(-2)=3$, so you can also see that the solutions can only be outside."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Solve the inequality $|x+3|\\ge4$.",
+        "steps": [
+          "$|x+3|=|x-(-3)|$, so it means \"the distance from $-3$ is 4 or more.\"",
+          "Removing the bars with the formula gives $x+3\\le-4$ or $x+3\\ge4$.",
+          "Transposing the 3 in each gives $x\\le-7$ or $x\\ge1$."
+        ],
+        "answer": "$x\\le-7$ or $x\\ge1$"
+      },
+      {
+        "prompt": "Solve the inequality $|4x-2|<6$.",
+        "steps": [
+          "Treat $4x-2$ as one block: $-6<4x-2<6$.",
+          "Add 2 to all three parts: $-4<4x<8$.",
+          "Divide all of them by the positive number 4: $-1<x<2$."
+        ],
+        "answer": "$-1<x<2$",
+        "figure": {
+          "caption": "$y=|4x-2|$ and the line $y=6$. The V is below the line on the shaded band $-1<x<2$. The corner of the V is at $x=\\frac{1}{2}$, in the middle of the band.",
+          "graph": {
+            "view": {
+              "x": [
+                -2,
+                3
+              ],
+              "y": [
+                -1,
+                9
+              ]
+            },
+            "curves": [
+              {
+                "y": "abs(4*x - 2)",
+                "label": "|4x − 2|",
+                "labelAt": 2.4
+              },
+              {
+                "y": "6",
+                "label": "y = 6",
+                "labelAt": -1.6,
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": -1,
+                "y": 6,
+                "label": "(−1, 6)",
+                "on": [
+                  0,
+                  1
+                ],
+                "hollow": true
+              },
+              {
+                "x": 2,
+                "y": 6,
+                "label": "(2, 6)",
+                "on": [
+                  0,
+                  1
+                ],
+                "hollow": true
+              }
+            ],
+            "region": {
+              "lhs": "abs(4*x - 2)",
+              "op": "<",
+              "rhs": "6"
+            }
+          }
+        }
+      },
+      {
+        "prompt": "Solve the equation $|x-2|=2x-1$.",
+        "steps": [
+          "When $x\\ge2$: $x-2=2x-1$ gives $x=-1$. This doesn't satisfy $x\\ge2$, so it's not a solution.",
+          "When $x<2$: $-(x-2)=2x-1$ gives $-x+2=2x-1$, $-3x=-3$, $x=1$. This satisfies $x<2$.",
+          "Check: at $x=1$, the left side is $|1-2|=1$ and the right side is $2\\times1-1=1$, so they are equal."
+        ],
+        "answer": "$x=1$"
+      }
+    ],
+    "summary": [
+      "$|a|$ is the distance from 0 to $a$: it's $a$ if $a\\ge0$ and $-a$ if $a<0$. $|x-a|$ can be read as the distance between $x$ and $a$.",
+      "When $c>0$: $|X|=c$ means $X=\\pm c$, $|X|<c$ means $-c<X<c$ (inside), and $|X|>c$ means $X<-c$ or $X>c$ (outside). When $c\\le0$, the answer becomes \"no solution,\" \"all real numbers,\" and so on.",
+      "For expressions not in distance form, split into cases by whether the inside is 0 or more or negative, remove the bars, and always check that each solution lies in its range."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

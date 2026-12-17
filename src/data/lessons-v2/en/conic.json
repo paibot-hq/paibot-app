@@ -1,0 +1,1148 @@
+{
+  "conic/parabola": {
+    "hook": {
+      "title": "Why can a parabolic antenna gather radio waves at a single point?",
+      "lead": [
+        "A satellite TV antenna is shaped like a bowl. Its cross section is a parabola, and radio waves arriving in parallel from a distant satellite reflect off the surface of the bowl and gather at one point. If you place a receiver at that point, it can collect even weak radio waves.",
+        "This one point is called the focus of the parabola. The graph of $y=x^2$ also has a focus, and it is at $\\left(0,\\,\\frac{1}{4}\\right)$. In this lesson, we redefine the parabola using two tools, the focus and the directrix, and learn how to read the position of the focus from the equation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The set of points at equal distances from the focus and the directrix",
+        "paragraphs": [
+          "Consider the point $\\mathrm{F}(1,\\,0)$ and the line $\\ell:\\ x=-1$. If you collect the points $\\mathrm{P}$ whose distance to $\\mathrm{F}$ equals their distance to $\\ell$, you get the parabola in this figure. This $\\mathrm{F}$ is called the focus, and $\\ell$ is called the directrix.",
+          "For example, at $\\mathrm{P}(4,\\,4)$, $\\mathrm{PF}=\\sqrt{(4-1)^2+4^2}=5$, and the distance to $\\ell$ is $\\mathrm{PH}=4-(-1)=5$, so they are indeed equal. The origin, exactly halfway between the focus and the directrix, is the vertex of the parabola.",
+          "The graphs of the quadratic functions $y=ax^2+bx+c$ you studied in Math I are all parabolas in this sense, and each has a focus and a directrix."
+        ],
+        "figures": [
+          {
+            "caption": "$y^2=4x$, the set of points at equal distances from the focus $\\mathrm{F}(1,\\,0)$ and the directrix $x=-1$ (dotted). At the point $\\mathrm{P}(4,\\,4)$, $\\mathrm{PF}=\\mathrm{PH}=5$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -2.5,
+                  6.5
+                ],
+                "y": [
+                  -5,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "y^2 = 4*x",
+                  "label": "y² = 4x"
+                },
+                {
+                  "x": "-1",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0,
+                  "label": "F(1, 0)"
+                },
+                {
+                  "x": 4,
+                  "y": 4,
+                  "label": "P(4, 4)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": -1,
+                  "y": 4,
+                  "label": "H(−1, 4)",
+                  "on": [
+                    1
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the distance from the point $(9,\\,6)$ on the parabola in this figure to the directrix $x=-1$?",
+          "choices": null,
+          "answer": "10",
+          "why": "The directrix is a vertical line, so the distance is the difference in $x$-coordinates: $9-(-1)=10$. The distance to the focus $(1,\\,0)$ is also $\\sqrt{8^2+6^2}=10$, so they are equal."
+        }
+      },
+      {
+        "heading": "Square the distance equation and simplify to get y² = 4px",
+        "paragraphs": [
+          "Let the focus be $\\mathrm{F}(p,\\,0)$ and the directrix $x=-p$ ($p\\neq0$), and write the condition on the point $\\mathrm{P}(x,\\,y)$ as an equation. $\\mathrm{PF}=\\sqrt{(x-p)^2+y^2}$ and the distance to the directrix is $|x+p|$, so $\\sqrt{(x-p)^2+y^2}=|x+p|$.",
+          "Squaring both sides gives $x^2-2px+p^2+y^2=x^2+2px+p^2$, which simplifies to $y^2=4px$. This is called the standard form of the equation of a parabola. If $p=1$, it is $y^2=4x$, the parabola in the figure from before."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $x$-coordinate of the focus of the parabola $y^2=6x$?",
+          "choices": null,
+          "answer": "3/2",
+          "why": "Comparing with $y^2=4px$, $4p=6$, so $p=\\frac{3}{2}$, and the focus is $\\left(\\frac{3}{2},\\,0\\right)$."
+        }
+      },
+      {
+        "heading": "The sign of p decides which way it opens",
+        "paragraphs": [
+          "If you move $p$ in this demo, the parabola opens to the right when $p>0$ and to the left when $p<0$. The focus is always on the inside of the parabola (the side where it opens), and the directrix is on the opposite side.",
+          "For example, for $y^2=-20x$, $4p=-20$ so $p=-5$; the focus is $(-5,\\,0)$, the directrix is $x=5$, and the parabola opens to the left. Divide the coefficient of $x$ in the equation by $4$, and you can read off $p$.",
+          "$|p|$ is the distance from the vertex to the focus, and the larger $|p|$ is, the wider the parabola opens. $y^2=8x$ is a parabola that opens wider than $y^2=x$."
+        ],
+        "demo": {
+          "id": "conic/parabola:focus-directrix"
+        },
+        "quick": {
+          "q": "What is the directrix of the parabola $y^2=-2x$?",
+          "choices": [
+            "$x=\\frac{1}{2}$",
+            "$x=-\\frac{1}{2}$",
+            "$y=\\frac{1}{2}$"
+          ],
+          "answer": "$x=\\frac{1}{2}$",
+          "why": "From $4p=-2$, $p=-\\frac{1}{2}$. The directrix is $x=-p$, so it is $x=\\frac{1}{2}$."
+        }
+      },
+      {
+        "heading": "Swap x and y, and you get a parabola that opens up or down",
+        "paragraphs": [
+          "If the focus is $\\mathrm{F}(0,\\,p)$ on the $y$-axis and the directrix is $y=-p$, the same calculation gives $x^2=4py$. It is a parabola that opens upward if $p>0$ and downward if $p<0$.",
+          "$y=x^2$ can be written $x^2=y$, so $4p=1$ and $p=\\frac{1}{4}$. This is how we get the focus $\\left(0,\\,\\frac{1}{4}\\right)$ mentioned at the start. The directrix is $y=-\\frac{1}{4}$.",
+          "Solving $x^2=4py$ for $y$ gives $y=\\frac{1}{4p}x^2$, so the $a$ of the quadratic function $y=ax^2$ corresponds to $\\frac{1}{4p}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the focus of the parabola $x^2=-16y$?",
+          "choices": [
+            "$(0,\\,4)$",
+            "$(-4,\\,0)$",
+            "$(0,\\,-4)$"
+          ],
+          "answer": "$(0,\\,-4)$",
+          "why": "From $4p=-16$, $p=-4$, and the focus is $(0,\\,-4)$ on the $y$-axis. It is a parabola that opens downward."
+        }
+      },
+      {
+        "heading": "Work backward from the focus or directrix to the equation",
+        "paragraphs": [
+          "When the vertex is at the origin, the equation has the form $y^2=4px$ if the focus is on the $x$-axis and $x^2=4py$ if it is on the $y$-axis. Read $p$ from the coordinates of the focus and use $4p$ as the coefficient.",
+          "For example, if the focus is $\\left(0,\\,-\\frac{5}{2}\\right)$, then $p=-\\frac{5}{2}$ and the equation is $x^2=-10y$. If the directrix is $x=-\\frac{3}{4}$, then from the directrix $x=-p$, $p=\\frac{3}{4}$ and the equation is $y^2=3x$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the equation of the parabola with focus $\\left(0,\\,\\frac{7}{4}\\right)$ and directrix $y=-\\frac{7}{4}$?",
+          "choices": [
+            "$y^2=7x$",
+            "$x^2=7y$",
+            "$x^2=\\frac{7}{4}y$"
+          ],
+          "answer": "$x^2=7y$",
+          "why": "The focus is on the $y$-axis, so it has the form $x^2=4py$; from $p=\\frac{7}{4}$, $4p=7$, so $x^2=7y$."
+        }
+      },
+      {
+        "heading": "Read a parabola whose vertex is not the origin as a translation",
+        "paragraphs": [
+          "If you translate the parabola $y^2=4x$ by $2$ in the $x$-direction and by $3$ in the $y$-direction, the $x$ in the equation becomes $x-2$ and the $y$ becomes $y-3$, giving $(y-3)^2=4(x-2)$. The vertex moves to $(2,\\,3)$.",
+          "The focus and directrix move by the same amount. The original focus $(1,\\,0)$ moves to $(3,\\,3)$, and the directrix $x=-1$ becomes $x=1$. You read $4p$ the same way as before, and the focus is the point shifted from the vertex by $p$ in the direction the parabola opens."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the vertex of the parabola $(y-1)^2=4(x+2)$?",
+          "choices": [
+            "$(2,\\,-1)$",
+            "$(-2,\\,1)$",
+            "$(1,\\,-2)$"
+          ],
+          "answer": "$(-2,\\,1)$",
+          "why": "It is $y^2=4x$ translated by $-2$ in the $x$-direction and by $1$ in the $y$-direction, so the vertex is $(-2,\\,1)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and standard form of a parabola",
+        "fold": null,
+        "paragraphs": [
+          "\"The set of points at equal distances from the focus and the directrix\" from earlier is precisely as follows. In a plane, the locus of points at equal distances from a fixed point $\\mathrm{F}$ and a fixed line $\\ell$ not passing through $\\mathrm{F}$ is called a parabola; $\\mathrm{F}$ is called the focus and $\\ell$ the directrix."
+        ],
+        "formulas": [
+          "y^2=4px\\quad(p\\neq0):\\quad \\text{focus}\\ (p,\\,0),\\quad \\text{directrix}\\ x=-p",
+          "x^2=4py\\quad(p\\neq0):\\quad \\text{focus}\\ (0,\\,p),\\quad \\text{directrix}\\ y=-p"
+        ],
+        "after": [
+          "The line through the focus perpendicular to the directrix is called the axis of the parabola, and the point where the axis meets the parabola is called the vertex. In standard form the vertex is the origin, and the axis is the $x$-axis for $y^2=4px$ and the $y$-axis for $x^2=4py$.",
+          "The distance to the directrix is the length of the perpendicular dropped from the point to the directrix. Find it as $|x+p|$ if the directrix is $x=-p$, and as $|y+p|$ if it is $y=-p$.",
+          "Solving $y^2=4px$ for $x$ gives $x=\\frac{1}{4p}y^2$, which is the graph of a quadratic function from Math I turned sideways."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the standard form",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's look closely at the squaring-and-simplifying calculation from earlier. Let the focus be $\\mathrm{F}(p,\\,0)$ and the directrix $\\ell:\\ x=-p$, and let $\\mathrm{H}(-p,\\,y)$ be the foot of the perpendicular dropped from the point $\\mathrm{P}(x,\\,y)$ to $\\ell$."
+        ],
+        "formulas": [
+          "\\mathrm{PF}=\\mathrm{PH}\\iff\\sqrt{(x-p)^2+y^2}=|x+p|",
+          "\\iff (x-p)^2+y^2=(x+p)^2\\iff y^2=4px"
+        ],
+        "after": [
+          "Both sides are at least $0$, so squaring gives an equivalent equation. Expanding $(x-p)^2$ and $(x+p)^2$, the $x^2$ and $p^2$ cancel, and only the difference between $-2px$ and $2px$, namely $4px$, remains.",
+          "Common mistake: Don't take the distance to the directrix to be $(x-p)$. The directrix is $x=-p$, so the distance is $|x-(-p)|=|x+p|$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Reading the focus and directrix from the equation",
+        "fold": null,
+        "paragraphs": [
+          "The way of reading from earlier is, precisely, the following procedure. (1) Decide whether the axis is the $x$-axis or the $y$-axis by whether $y$ or $x$ is squared, (2) set the coefficient of the first-degree term equal to $4p$ and find $p$, (3) write the focus and the directrix."
+        ],
+        "after": [
+          "If $p>0$, the focus is on the positive side of the axis; if $p<0$, it is on the negative side; and the parabola opens toward the side where the focus is. The directrix is on the opposite side of the vertex from the focus, and the distance from the vertex to the directrix and the distance from the vertex to the focus are both $|p|$.",
+          "Common mistake: Don't take the focus of $y^2=8x$ to be $(8,\\,0)$. The coefficient $8$ is $4p$, so $p=2$ and the focus is $(2,\\,0)$.",
+          "Common mistake: The directrix of $x^2=4py$ is $y=-p$, not $x=-p$. The directrix is a line perpendicular to the axis, so if the axis is the $y$-axis, it is a horizontal line."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Translated parabolas",
+        "fold": null,
+        "paragraphs": [
+          "The parabolas so far have had their vertex at the origin, but if we translate by $h$ in the $x$-direction and by $k$ in the $y$-direction, the $x$ in the equation becomes $x-h$ and the $y$ becomes $y-k$. The focus and the directrix are translated by the same amount."
+        ],
+        "formulas": [
+          "(y-k)^2=4p(x-h):\\quad \\text{vertex}\\ (h,\\,k),\\quad \\text{focus}\\ (h+p,\\,k),\\quad \\text{directrix}\\ x=h-p"
+        ],
+        "after": [
+          "An equation of the form $y^2+Ay+Bx+C=0$ takes this form when you complete the square in $y$. From there you can read the vertex, focus, and directrix.",
+          "The same holds for the $x^2$ form: $(x-h)^2=4p(y-k)$ has vertex $(h,\\,k)$, focus $(h,\\,k+p)$, and directrix $y=k-p$. The $y=ax^2$ ($a\\neq0$) of Math I is $x^2=\\frac{1}{a}y$, so from $4p=\\frac{1}{a}$ the focus is $\\left(0,\\,\\frac{1}{4a}\\right)$. For example, the focus of $y=2x^2$ is $\\left(0,\\,\\frac{1}{8}\\right)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Length of the chord through the focus",
+        "fold": null,
+        "paragraphs": [
+          "Once you know the focus by the method from earlier, you can also find where the parabola meets the line through the focus perpendicular to the axis. For $y^2=4px$, the intersections with the line $x=p$ through the focus $(p,\\,0)$ are $(p,\\,\\pm2p)$, from $y^2=4p^2$."
+        ],
+        "formulas": [
+          "\\text{length of the chord through the focus perpendicular to the axis}=4|p|"
+        ],
+        "after": [
+          "The distance from an intersection point to the directrix is $|p-(-p)|=2|p|$, which equals its distance to the focus, $2|p|$. For $y^2=4x$, this chord has length $4$, and the intersection points are $(1,\\,\\pm2)$.",
+          "When sketching the rough shape of a parabola, drawing it through the vertex and these two points gets the width of the opening right."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common points of a parabola and a line",
+        "fold": null,
+        "paragraphs": [
+          "So far we have looked at the parabola itself, but its common points with a line can also be studied by solving the equations simultaneously. For the parabola $y^2=4x$ and the line $y=x+k$, eliminating $y$ gives $(x+k)^2=4x$, that is, $x^2+(2k-4)x+k^2=0$."
+        ],
+        "after": [
+          "Let $D$ be the discriminant of this quadratic equation; then $\\frac{D}{4}=(k-2)^2-k^2=4-4k$. If $k<1$ there are 2 common points, if $k=1$ there is 1 (the line is tangent), and if $k>1$ there are no common points.",
+          "When $k=1$, $x^2-2x+1=0$ gives $x=1$, and the line $y=x+1$ is tangent to the parabola at the point $(1,\\,2)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Tangent lines and reflection",
+        "fold": "advanced",
+        "paragraphs": [
+          "The tangent line to the parabola $y^2=4px$ at the point $(x_1,\\,y_1)$ on it is given by the following equation."
+        ],
+        "formulas": [
+          "y_1y=2p(x+x_1)"
+        ],
+        "after": [
+          "For example, the tangent line at the point $\\mathrm{P}(4,\\,4)$ on $y^2=4x$ ($p=1$) is $4y=2(x+4)$, that is, $y=\\frac{1}{2}x+2$. This tangent line meets the $x$-axis at $\\mathrm{T}(-4,\\,0)$, and $\\mathrm{FT}=1-(-4)=5$ equals $\\mathrm{FP}=5$.",
+          "Triangle $\\mathrm{FPT}$ is isosceles with $\\mathrm{FP}=\\mathrm{FT}$, so $\\angle\\mathrm{FPT}=\\angle\\mathrm{FTP}$. The angle between the tangent line and the line through $\\mathrm{P}$ parallel to the axis equals $\\angle\\mathrm{FTP}$, as corresponding angles of parallel lines, so it also equals $\\angle\\mathrm{FPT}$. Since the angle between the incoming line and the tangent line equals the angle between $\\mathrm{PF}$ and the tangent line, radio waves coming in parallel to the axis reflect toward the focus."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the focus and directrix of the parabola $y^2=10x$, and give the intersection point with $y>0$ of the parabola and the line through the focus perpendicular to the axis.",
+        "steps": [
+          "Comparing with $y^2=4px$, $4p=10$, so $p=\\frac{5}{2}$.",
+          "The focus is $\\left(\\frac{5}{2},\\,0\\right)$ and the directrix is $x=-\\frac{5}{2}$.",
+          "Substituting $x=\\frac{5}{2}$ gives $y^2=25$, and from $y>0$, $y=5$.",
+          "The distance from this point to the directrix is $\\frac{5}{2}-\\left(-\\frac{5}{2}\\right)=5$, and its distance to the focus is also $5$, so they are equal, just as the definition says."
+        ],
+        "answer": "Focus $\\left(\\frac{5}{2},\\,0\\right)$, directrix $x=-\\frac{5}{2}$, intersection point $\\left(\\frac{5}{2},\\,5\\right)$"
+      },
+      {
+        "prompt": "Find the vertex, focus, and directrix of the parabola $y^2-4y-8x+12=0$.",
+        "steps": [
+          "Completing the square in $y$ gives $(y-2)^2-4-8x+12=0$, that is, $(y-2)^2=8(x-1)$.",
+          "This is $y^2=8x$ translated by $1$ in the $x$-direction and by $2$ in the $y$-direction, so the vertex is $(1,\\,2)$.",
+          "From $4p=8$, $p=2$, so the focus is $(3,\\,2)$, $2$ to the right of the vertex, and the directrix is $x=-1$, $2$ to the left.",
+          "Checking with the point $(3,\\,6)$ on the parabola: the distance to the focus is $4$ and the distance to the directrix is $3-(-1)=4$, so they are equal."
+        ],
+        "answer": "Vertex $(1,\\,2)$, focus $(3,\\,2)$, directrix $x=-1$",
+        "figure": {
+          "caption": "The parabola $(y-2)^2=8(x-1)$. The vertex is $(1,\\,2)$, the focus is $(3,\\,2)$, and the directrix is $x=-1$ (dotted). The point $(3,\\,6)$ is at the same distance, $4$, from the focus and the directrix.",
+          "graph": {
+            "view": {
+              "x": [
+                -2,
+                7
+              ],
+              "y": [
+                -4,
+                8
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "(y - 2)^2 = 8*(x - 1)"
+              },
+              {
+                "x": "-1",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 1,
+                "y": 2,
+                "label": "vertex (1, 2)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 3,
+                "y": 2,
+                "label": "focus (3, 2)"
+              },
+              {
+                "x": 3,
+                "y": 6,
+                "label": "(3, 6)",
+                "on": [
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Find the equation of the parabola with focus $(0,\\,3)$ and directrix $y=-1$.",
+        "steps": [
+          "For a point $(x,\\,y)$, the distance to the focus equals the distance to the directrix, so $\\sqrt{x^2+(y-3)^2}=|y+1|$.",
+          "Squaring both sides gives $x^2+y^2-6y+9=y^2+2y+1$.",
+          "Simplifying gives $x^2=8y-8$, that is, $x^2=8(y-1)$.",
+          "The vertex is $(0,\\,1)$, halfway between the focus and the directrix, and $4p=8$, $p=2$ matches the distance from the vertex to the focus, $3-1=2$."
+        ],
+        "answer": "$x^2=8(y-1)$"
+      }
+    ],
+    "summary": [
+      "A parabola is the locus of points at equal distances from a focus $\\mathrm{F}$ and a directrix $\\ell$.",
+      "$y^2=4px$ has focus $(p,\\,0)$ and directrix $x=-p$, and $x^2=4py$ has focus $(0,\\,p)$ and directrix $y=-p$ ($p\\neq0$); read $p$ by setting the coefficient of the first-degree term equal to $4p$.",
+      "The sign of $p$ decides which way it opens; the focus is on the side where it opens and the directrix is on the opposite side. For a translated equation, complete the square to find the vertex first, then read it."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "conic/ellipse-hyperbola": {
+    "hook": {
+      "title": "With a string and two pins, you can draw a perfect ellipse",
+      "lead": [
+        "Stick two pins into a sheet of paper and hook a loop of string around them. Pull the string tight with a pencil and move it all the way around, and you draw a squashed circle shape, an ellipse. The length of the string doesn't change, so at every point on the curve, the sum of the distances to the two pins is the same.",
+        "The orbits of the planets are ellipses too, and the Sun sits at one of the two \"pin positions.\" In this lesson, we learn how to describe with equations, and read, the curve where the sum of the distances to two points is constant (the ellipse) and the curve where the difference of the distances is constant (the hyperbola)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "If the sum of the distances to two points is constant, it's an ellipse",
+        "paragraphs": [
+          "If you collect the points whose distances from the two points $\\mathrm{F}(2,\\,0)$ and $\\mathrm{F'}(-2,\\,0)$ add up to $6$, you get the ellipse $\\frac{x^2}{9}+\\frac{y^2}{5}=1$ in this figure. $\\mathrm{F},\\ \\mathrm{F'}$ are called the foci of the ellipse.",
+          "Checking with the point $\\mathrm{P}\\left(2,\\,\\frac{5}{3}\\right)$ on the ellipse: $\\mathrm{PF}=\\frac{5}{3}$ and $\\mathrm{PF'}=\\sqrt{4^2+\\left(\\frac{5}{3}\\right)^2}=\\frac{13}{3}$, so the sum is $\\frac{18}{3}=6$.",
+          "In terms of the string from the start, the distance between the pins is $\\mathrm{FF'}=4$, and what remains after subtracting this $4$ from the length of the string loop corresponds to the sum of the distances, $6$ (the loop of string has length $10$). The longer you make the string without moving the pins, the closer the ellipse gets to a circle."
+        ],
+        "figures": [
+          {
+            "caption": "The ellipse $\\frac{x^2}{9}+\\frac{y^2}{5}=1$, whose distances from the foci $\\mathrm{F}(2,\\,0)$ and $\\mathrm{F'}(-2,\\,0)$ add up to $6$. At the point $\\mathrm{P}\\left(2,\\,\\frac{5}{3}\\right)$, $\\frac{5}{3}+\\frac{13}{3}=6$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -3,
+                  3
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2/9 + y^2/5 = 1"
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "F"
+                },
+                {
+                  "x": -2,
+                  "y": 0,
+                  "label": "F'"
+                },
+                {
+                  "x": 2,
+                  "y": 1.6666666666666667,
+                  "label": "P(2, 5/3)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "(3, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For the point $(3,\\,0)$ on the ellipse in this figure, what is the sum of the distances to the two foci?",
+          "choices": null,
+          "answer": "6",
+          "why": "From $(3,\\,0)$ the distance to $\\mathrm{F}(2,\\,0)$ is $1$ and to $\\mathrm{F'}(-2,\\,0)$ is $5$, so the sum is $6$. It's the same for every point on the ellipse."
+        }
+      },
+      {
+        "heading": "The relationship among a, b, c: c² = a² − b²",
+        "paragraphs": [
+          "If the foci are $(\\pm c,\\,0)$ and the sum of the distances is $2a$, the equation of the ellipse has the form $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ ($a>b>0$), with $b^2=a^2-c^2$. The ellipse from before has $a=3$ and $c=2$, so $b^2=9-4=5$.",
+          "You can see this relationship by looking at the point $(0,\\,b)$ on the $y$-axis. This point is at equal distances from the two foci, and the sum is $2a$, so the distance to each is $a$. The three sides of the right triangle are $b,\\ c,\\ a$, so $b^2+c^2=a^2$.",
+          "If you move $a$ and $c$ in this demo, you can see that the closer $c$ is to $0$, the closer the ellipse is to a circle, and the closer $c$ is to $a$, the longer and thinner the ellipse."
+        ],
+        "demo": {
+          "id": "conic/ellipse-hyperbola:foci"
+        },
+        "quick": {
+          "q": "If the foci of the ellipse $\\frac{x^2}{49}+\\frac{y^2}{24}=1$ are $(\\pm c,\\,0)$, what is the value of $c$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$c^2=a^2-b^2=49-24=25$, and from $c>0$, $c=5$."
+        }
+      },
+      {
+        "heading": "Major axis, minor axis, and tall ellipses",
+        "paragraphs": [
+          "The ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ ($a>b>0$) meets the $x$-axis at $(\\pm a,\\,0)$ and the $y$-axis at $(0,\\,\\pm b)$. These four points are called the vertices. Of the two segments joining opposite vertices, the longer one, through the foci (length $2a$), is called the major axis, and the shorter one (length $2b$) is called the minor axis.",
+          "When the denominator under $y^2$ is larger, the ellipse is tall, and the foci are on the $y$-axis. For $\\frac{x^2}{4}+\\frac{y^2}{9}=1$, $c=\\sqrt{9-4}=\\sqrt{5}$, so the foci are $(0,\\,\\pm\\sqrt{5})$, the major axis has length $6$, and the minor axis has length $4$. Remember that the foci lie on the axis of the larger denominator."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the length of the minor axis of the ellipse $\\frac{x^2}{36}+\\frac{y^2}{100}=1$?",
+          "choices": null,
+          "answer": "12",
+          "why": "The larger denominator is the $100$ under $y^2$, so the ellipse is tall; the minor axis is on the $x$-axis, and its length is $2\\times\\sqrt{36}=12$."
+        }
+      },
+      {
+        "heading": "An ellipse is a circle squeezed vertically",
+        "paragraphs": [
+          "Take a point $(x,\\,Y)$ on the circle $x^2+y^2=9$ and consider the point $(x,\\,y)$ obtained by multiplying only its $y$-coordinate by $\\frac{\\sqrt{5}}{3}$. Substituting $Y=\\frac{3}{\\sqrt{5}}y$ into the equation of the circle gives $x^2+\\frac{9}{5}y^2=9$, and dividing both sides by $9$ gives $\\frac{x^2}{9}+\\frac{y^2}{5}=1$, the first ellipse.",
+          "In general, the ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ is the circle $x^2+y^2=a^2$ scaled by $\\frac{b}{a}$ in the $y$-direction, relative to the $x$-axis. Since it is a squashed circle, the ellipse is symmetric about both the $x$-axis and the $y$-axis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The ellipse $\\frac{x^2}{16}+\\frac{y^2}{4}=1$ is the circle $x^2+y^2=16$ scaled by what factor in the $y$-direction?",
+          "choices": null,
+          "answer": "1/2",
+          "why": "$a=4$ and $b=2$, so the factor is $\\frac{b}{a}=\\frac{2}{4}=\\frac{1}{2}$. The intersections with the $y$-axis go from $(0,\\,\\pm4)$ to $(0,\\,\\pm2)$."
+        }
+      },
+      {
+        "heading": "If the difference of the distances is constant, it's a hyperbola",
+        "paragraphs": [
+          "If you collect the points whose distances from two points have a constant \"difference,\" you get a curve split into two parts. This is called a hyperbola. If the foci are $(\\pm c,\\,0)$ and the difference of the distances is $2a$ ($c>a>0$), the equation is $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$, with $b^2=c^2-a^2$, that is, $c^2=a^2+b^2$.",
+          "The hyperbola $\\frac{x^2}{4}-\\frac{y^2}{5}=1$ in this figure has $a=2$ and $c=\\sqrt{4+5}=3$. At the point $\\mathrm{P}\\left(3,\\,\\frac{5}{2}\\right)$, $\\mathrm{PF}=\\frac{5}{2}$ and $\\mathrm{PF'}=\\sqrt{6^2+\\left(\\frac{5}{2}\\right)^2}=\\frac{13}{2}$, so the difference is $4=2a$.",
+          "A hyperbola is split into two parts. The right part is the set of points closer to $\\mathrm{F}$ ($\\mathrm{PF'}-\\mathrm{PF}=2a$), and the left part is the set of points closer to $\\mathrm{F'}$."
+        ],
+        "figures": [
+          {
+            "caption": "The hyperbola $\\frac{x^2}{4}-\\frac{y^2}{5}=1$, whose distances from the foci $\\mathrm{F}(3,\\,0)$ and $\\mathrm{F'}(-3,\\,0)$ differ by $4$. The dotted lines are the asymptotes $y=\\pm\\frac{\\sqrt{5}}{2}x$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -6,
+                  6
+                ],
+                "y": [
+                  -5,
+                  5
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2/4 - y^2/5 = 1"
+                },
+                {
+                  "y": "sqrt(5)/2*x",
+                  "dashed": true
+                },
+                {
+                  "y": "-sqrt(5)/2*x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "F"
+                },
+                {
+                  "x": -3,
+                  "y": 0,
+                  "label": "F'"
+                },
+                {
+                  "x": 3,
+                  "y": 2.5,
+                  "label": "P(3, 5/2)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 2,
+                  "y": 0,
+                  "label": "(2, 0)",
+                  "on": [
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the foci of the hyperbola $\\frac{x^2}{7}-\\frac{y^2}{9}=1$ are $(\\pm c,\\,0)$, what is the value of $c$?",
+          "choices": null,
+          "answer": "4",
+          "why": "For a hyperbola, $c^2=a^2+b^2=7+9=16$, and from $c>0$, $c=4$. Unlike the ellipse, it's an addition."
+        }
+      },
+      {
+        "heading": "A hyperbola approaches two asymptotes",
+        "paragraphs": [
+          "As it moves away from the origin, the hyperbola $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$ gets closer and closer to the two lines $y=\\frac{b}{a}x$ and $y=-\\frac{b}{a}x$. These are called the asymptotes of the hyperbola. You can also remember them as the lines obtained by solving $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=0$ for $y$.",
+          "For $\\frac{x^2}{4}-\\frac{y^2}{5}=1$ from before, $a=2$ and $b=\\sqrt{5}$, so the asymptotes are $y=\\pm\\frac{\\sqrt{5}}{2}x$. When drawing the graph, sketching the asymptotes and the vertices $(\\pm a,\\,0)$ first makes it easier to get the shape."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the asymptotes of the hyperbola $\\frac{x^2}{36}-\\frac{y^2}{9}=1$, what is the slope of the one with positive slope?",
+          "choices": [
+            "$2$",
+            "$\\frac{1}{2}$",
+            "$\\frac{1}{4}$"
+          ],
+          "answer": "$\\frac{1}{2}$",
+          "why": "$a=6$ and $b=3$, so the slope is $\\frac{b}{a}=\\frac{3}{6}=\\frac{1}{2}$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition and standard form of an ellipse",
+        "fold": null,
+        "paragraphs": [
+          "\"The sum of the distances is constant\" from earlier is precisely as follows. The locus of points in a plane whose distances from two distinct fixed points $\\mathrm{F},\\ \\mathrm{F'}$ have a constant sum $2a$ ($2a>\\mathrm{FF'}$) is called an ellipse, and $\\mathrm{F},\\ \\mathrm{F'}$ are called its foci."
+        ],
+        "formulas": [
+          "\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1\\quad(a>b>0)",
+          "\\text{foci}\\ (\\pm c,\\,0),\\qquad c=\\sqrt{a^2-b^2}"
+        ],
+        "after": [
+          "The length of the major axis is $2a$ and the length of the minor axis is $2b$. When $b>a>0$, the ellipse is tall, the foci are $(0,\\,\\pm\\sqrt{b^2-a^2})$, and the major axis has length $2b$. When $a=b$, it is a circle (the case where the two foci coincide at the center).",
+          "The condition $2a>\\mathrm{FF'}$ comes from the fact that the sum of two sides of a triangle is greater than the third side. If $2a=\\mathrm{FF'}$, the locus is the segment $\\mathrm{FF'}$ itself; if $2a<\\mathrm{FF'}$, no points satisfy the condition.",
+          "The ellipse is the circle $x^2+y^2=a^2$ scaled by $\\frac{b}{a}$ in the $y$-direction, so the area it encloses is also $\\frac{b}{a}$ times the area of the circle, $\\pi a^2$, which is $\\pi ab$.",
+          "Common mistake: $c$ is not $a-b$. For $\\frac{x^2}{169}+\\frac{y^2}{25}=1$, $c=\\sqrt{169-25}=12$, not $13-5=8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deriving the equation of an ellipse",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let's check how the relationship $b^2=a^2-c^2$ from earlier shows up in the equation. Let the foci be $\\mathrm{F}(c,\\,0)$ and $\\mathrm{F'}(-c,\\,0)$ ($c>0$), let the sum of the distances be $2a$ ($a>c$), and write the condition on the point $\\mathrm{P}(x,\\,y)$ as an equation."
+        ],
+        "formulas": [
+          "\\sqrt{(x-c)^2+y^2}+\\sqrt{(x+c)^2+y^2}=2a",
+          "\\iff a\\sqrt{(x-c)^2+y^2}=a^2-cx",
+          "\\iff (a^2-c^2)x^2+a^2y^2=a^2(a^2-c^2)"
+        ],
+        "after": [
+          "Move the radical on the left of the first line to the right side, square, and simplify to get the second line. Square again and simplify to get the third line. Setting $b^2=a^2-c^2$ and dividing both sides by $a^2b^2$ gives $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$. Both squarings are done when both sides are at least $0$. Conversely, a point satisfying the third line has $|x|\\le a$, and from $a>c$ we get $a^2-cx>0$ and $a^2+cx>0$, so both sides before squaring are also positive; the steps can be traced in reverse, and the equations are equivalent.",
+          "For the hyperbola, too, changing the sum to the difference $\\pm2a$ and doing the same calculation gives $(c^2-a^2)x^2-a^2y^2=a^2(c^2-a^2)$, and setting $b^2=c^2-a^2$ gives $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Definition and standard form of a hyperbola",
+        "fold": null,
+        "paragraphs": [
+          "\"The difference of the distances is constant\" from earlier is precisely as follows. The locus of points in a plane for which the absolute value of the difference of the distances from two distinct fixed points $\\mathrm{F},\\ \\mathrm{F'}$ is a constant $2a$ ($0<2a<\\mathrm{FF'}$) is called a hyperbola, and $\\mathrm{F},\\ \\mathrm{F'}$ are called its foci."
+        ],
+        "formulas": [
+          "\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1\\quad(a>0,\\ b>0)",
+          "\\text{foci}\\ (\\pm c,\\,0),\\quad c=\\sqrt{a^2+b^2},\\qquad \\text{asymptotes}\\ y=\\pm\\frac{b}{a}x"
+        ],
+        "after": [
+          "The vertices are $(\\pm a,\\,0)$. $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=-1$ is a hyperbola that opens up and down, with foci $(0,\\,\\pm\\sqrt{a^2+b^2})$, vertices $(0,\\,\\pm b)$, and the same asymptotes $y=\\pm\\frac{b}{a}x$.",
+          "For example, for $\\frac{x^2}{5}-\\frac{y^2}{4}=1$, $c=\\sqrt{5+4}=3$, so the foci are $(\\pm3,\\,0)$, the vertices are $(\\pm\\sqrt{5},\\,0)$, and the asymptotes are $y=\\pm\\frac{2}{\\sqrt{5}}x$.",
+          "A hyperbola with $a=b$, whose asymptotes are perpendicular, is called a rectangular hyperbola. The graph of inverse variation $xy=k$ ($k\\neq0$) that you studied in junior high is also a rectangular hyperbola rotated by $45^\\circ$.",
+          "Common mistake: For an ellipse $c^2=a^2-b^2$, and for a hyperbola $c^2=a^2+b^2$. If you think of it as \"in a hyperbola the foci are outside the vertices, so $c>a$,\" you won't mix them up.",
+          "Common mistake: The slope of the asymptotes is $\\frac{b}{a}$, not $\\frac{a}{b}$. The square root of the denominator under $y^2$ goes in the numerator, and the square root of the denominator under $x^2$ goes in the denominator."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Translated ellipses and hyperbolas",
+        "fold": null,
+        "paragraphs": [
+          "The ellipses and hyperbolas so far have been centered at the origin, but if we translate by $h$ in the $x$-direction and by $k$ in the $y$-direction, the $x$ in the equation becomes $x-h$ and the $y$ becomes $y-k$. The foci, vertices, and asymptotes move by the same amount."
+        ],
+        "formulas": [
+          "\\frac{(x-h)^2}{a^2}+\\frac{(y-k)^2}{b^2}=1,\\qquad \\frac{(x-h)^2}{a^2}-\\frac{(y-k)^2}{b^2}=1"
+        ],
+        "after": [
+          "For example, $\\frac{(x-1)^2}{25}+\\frac{(y+2)^2}{9}=1$ has center $(1,\\,-2)$ and $c=\\sqrt{25-9}=4$, so the foci are $(1\\pm4,\\,-2)$, that is, $(5,\\,-2)$ and $(-3,\\,-2)$.",
+          "The same goes for hyperbolas. $\\frac{(x+1)^2}{4}-\\frac{(y-3)^2}{12}=1$ has center $(-1,\\,3)$ and $c=\\sqrt{4+12}=4$, so the foci are $(3,\\,3)$ and $(-5,\\,3)$.",
+          "For an equation that mixes $x^2,\\ y^2,\\ x,\\ y$ terms, complete the square in $x$ and in $y$, rewrite it in this form, and then read it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Eccentricity and directrices",
+        "fold": "advanced",
+        "paragraphs": [
+          "The ellipses and hyperbolas so far and the parabola from the previous lesson can be brought together under one point of view. The locus of points for which the ratio $e$ of the distance to a fixed point $\\mathrm{F}$ to the distance to a fixed line $\\ell$ not passing through $\\mathrm{F}$ is constant is as follows, depending on the value of $e$. This $e$ is called the eccentricity."
+        ],
+        "formulas": [
+          "0<e<1:\\ \\text{ellipse},\\qquad e=1:\\ \\text{parabola},\\qquad e>1:\\ \\text{hyperbola}"
+        ],
+        "after": [
+          "For an ellipse or hyperbola in standard form, $e=\\frac{c}{a}$, and the directrix corresponding to the focus $(c,\\,0)$ is $x=\\frac{a^2}{c}$. For the ellipse $\\frac{x^2}{9}+\\frac{y^2}{5}=1$, $e=\\frac{2}{3}$ and the directrix is $x=\\frac{9}{2}$.",
+          "For an ellipse $c<a$, so $0<e<1$; for a hyperbola $c>a$, so $e>1$. The closer an ellipse's $e$ is to $0$, the closer it is to a circle, and the closer to $1$, the longer and thinner it is."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the coordinates of the foci of the ellipse $9x^2+y^2=36$ and the lengths of its major and minor axes.",
+        "steps": [
+          "Dividing both sides by $36$ gives $\\frac{x^2}{4}+\\frac{y^2}{36}=1$.",
+          "The denominator $36$ under $y^2$ is larger, so the ellipse is tall, and the foci are on the $y$-axis.",
+          "$c=\\sqrt{36-4}=\\sqrt{32}=4\\sqrt{2}$, so the foci are $(0,\\,\\pm4\\sqrt{2})$.",
+          "The major axis has length $2\\times6=12$, and the minor axis has length $2\\times2=4$."
+        ],
+        "answer": "Foci $(0,\\,4\\sqrt{2})$ and $(0,\\,-4\\sqrt{2})$ ($4\\sqrt{2}$ is about $5.66$); major axis length $12$, minor axis length $4$"
+      },
+      {
+        "prompt": "Find the vertices, foci, and asymptotes of the hyperbola $\\frac{x^2}{3}-y^2=1$.",
+        "steps": [
+          "$a^2=3$ and $b^2=1$, so $a=\\sqrt{3}$ and $b=1$.",
+          "The vertices are $(\\pm\\sqrt{3},\\,0)$.",
+          "$c=\\sqrt{3+1}=2$, so the foci are $(\\pm2,\\,0)$.",
+          "The asymptotes are $y=\\pm\\frac{1}{\\sqrt{3}}x$; rationalizing the denominator gives $y=\\pm\\frac{\\sqrt{3}}{3}x$."
+        ],
+        "answer": "Vertices $(\\pm\\sqrt{3},\\,0)$, foci $(\\pm2,\\,0)$, asymptotes $y=\\pm\\frac{\\sqrt{3}}{3}x$",
+        "figure": {
+          "caption": "The hyperbola $\\frac{x^2}{3}-y^2=1$ and the asymptotes $y=\\pm\\frac{\\sqrt{3}}{3}x$ (dotted). The foci $(\\pm2,\\,0)$ lie outside the vertices $(\\pm\\sqrt{3},\\,0)$.",
+          "graph": {
+            "view": {
+              "x": [
+                -5,
+                5
+              ],
+              "y": [
+                -3,
+                3
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "x^2/3 - y^2 = 1"
+              },
+              {
+                "y": "x/sqrt(3)",
+                "dashed": true
+              },
+              {
+                "y": "-x/sqrt(3)",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "x": 1.7320508075688772,
+                "y": 0,
+                "label": "(√3, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": -1.7320508075688772,
+                "y": 0,
+                "label": "(−√3, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 2,
+                "y": 0,
+                "label": "F(2, 0)"
+              },
+              {
+                "x": -2,
+                "y": 0,
+                "label": "F'"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "prompt": "Find the equation of the locus of points whose distances from the two points $(5,\\,0)$ and $(-5,\\,0)$ add up to $26$.",
+        "steps": [
+          "The sum of the distances is constant, so it is an ellipse, and the foci are $(\\pm5,\\,0)$, so $c=5$.",
+          "From the sum $2a=26$, $a=13$. Since $26>10$, the condition for an ellipse is satisfied.",
+          "$b^2=a^2-c^2=169-25=144$.",
+          "So the equation is $\\frac{x^2}{169}+\\frac{y^2}{144}=1$. From the point $(0,\\,12)$ to each focus the distance is $\\sqrt{25+144}=13$, and the sum is $26$."
+        ],
+        "answer": "$\\frac{x^2}{169}+\\frac{y^2}{144}=1$"
+      }
+    ],
+    "summary": [
+      "An ellipse is the locus of points whose distances from two foci have a constant sum: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ ($a>b>0$), foci $(\\pm\\sqrt{a^2-b^2},\\,0)$, major axis $2a$, minor axis $2b$.",
+      "A hyperbola is the locus of points whose distances from two foci have a constant difference: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$, foci $(\\pm\\sqrt{a^2+b^2},\\,0)$, asymptotes $y=\\pm\\frac{b}{a}x$.",
+      "The foci lie on the axis of the larger denominator (for a hyperbola, the term with the same sign as the $1$ on the right side), and $c$ is the square root of $a^2-b^2$ for an ellipse and of $a^2+b^2$ for a hyperbola."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "conic/polar": {
+    "hook": {
+      "title": "Where is the point \"3 km in the direction 60° from east\"?",
+      "lead": [
+        "When a lighthouse reports a ship's position, \"so many km in this direction\" can be more natural than \"so many km east and so many km north.\" A ship $3\\,\\mathrm{km}$ away in the direction $60^\\circ$ counterclockwise from east is at the position $3\\cos60^\\circ=1.5\\,\\mathrm{km}$ east and $3\\sin60^\\circ$ (about $2.6\\,\\mathrm{km}$) north.",
+        "Describing a point in this way by its \"distance from the origin\" and the \"angle of its direction\" is what polar coordinates do. In this lesson, we look at going back and forth between polar coordinates and $xy$-coordinates, equations of curves written in polar coordinates, and parametric equations, which describe a curve with a single variable."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Describe the position of a point with a distance and an angle",
+        "paragraphs": [
+          "Fix a point $\\mathrm{O}$ in the plane and a ray $\\mathrm{OX}$ starting from $\\mathrm{O}$. The position of a point $\\mathrm{P}$ is determined by the length $r$ of $\\mathrm{OP}$ and the angle $\\theta$ measured counterclockwise from $\\mathrm{OX}$ to $\\mathrm{OP}$. We write this as $\\mathrm{P}(r,\\,\\theta)$ and call it the polar coordinates of the point $\\mathrm{P}$. $\\mathrm{O}$ is called the pole, and $\\mathrm{OX}$ is called the polar axis.",
+          "If we place the pole at the origin and the polar axis along the positive part of the $x$-axis, the ship from the start is the point with polar coordinates $\\left(3,\\,\\frac{\\pi}{3}\\right)$. As in this figure, it is where the circle of radius $3$ meets the ray in the direction $\\frac{\\pi}{3}$ from the $x$-axis.",
+          "Adding $2\\pi$ to the angle gives the same direction, so $\\left(3,\\,\\frac{7\\pi}{3}\\right)$ also represents the same point $\\mathrm{P}$."
+        ],
+        "figures": [
+          {
+            "caption": "The point $\\mathrm{P}$ with polar coordinates $\\left(3,\\,\\frac{\\pi}{3}\\right)$. It is the intersection, in the first quadrant, of the circle of radius $3$ (dotted) and the line in the direction $\\frac{\\pi}{3}$ from the $x$-axis. In $xy$-coordinates it is $\\left(\\frac{3}{2},\\,\\frac{3\\sqrt{3}}{2}\\right)$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -4,
+                  4
+                ],
+                "y": [
+                  -4,
+                  4
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "x^2 + y^2 = 9",
+                  "dashed": true
+                },
+                {
+                  "y": "sqrt(3)*x"
+                }
+              ],
+              "points": [
+                {
+                  "x": 1.5,
+                  "y": 2.598076211353316,
+                  "label": "P(3, π/3)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 3,
+                  "y": 0,
+                  "label": "(3, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What are the $xy$-coordinates of the point with polar coordinates $(5,\\,\\pi)$?",
+          "choices": [
+            "$(5,\\,0)$",
+            "$(-5,\\,0)$",
+            "$(0,\\,-5)$"
+          ],
+          "answer": "$(-5,\\,0)$",
+          "why": "It is at distance $5$ in the direction rotated $\\pi$ from the polar axis, that is, the negative direction of the $x$-axis, so it is $(-5,\\,0)$."
+        }
+      },
+      {
+        "heading": "From polar to xy-coordinates: r cos θ and r sin θ",
+        "paragraphs": [
+          "The point with polar coordinates $(r,\\,\\theta)$ is at the position of the unit-circle point $(\\cos\\theta,\\,\\sin\\theta)$ multiplied by $r$. So its $xy$-coordinates are $x=r\\cos\\theta$, $y=r\\sin\\theta$.",
+          "For $\\left(3,\\,\\frac{\\pi}{3}\\right)$, $x=3\\cos\\frac{\\pi}{3}=\\frac{3}{2}$ and $y=3\\sin\\frac{\\pi}{3}=\\frac{3\\sqrt{3}}{2}$. $\\cos$ goes with $x$ and $\\sin$ goes with $y$, just as on the unit circle."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $x$-coordinate of the point with polar coordinates $\\left(4,\\,\\frac{5\\pi}{6}\\right)$?",
+          "choices": [
+            "$2\\sqrt{3}$",
+            "$-2$",
+            "$-2\\sqrt{3}$"
+          ],
+          "answer": "$-2\\sqrt{3}$",
+          "why": "$x=4\\cos\\frac{5\\pi}{6}=4\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-2\\sqrt{3}$."
+        }
+      },
+      {
+        "heading": "From xy-coordinates to polar: find the distance and the direction",
+        "paragraphs": [
+          "Going the other way, to find polar coordinates from $xy$-coordinates, find the distance with $r=\\sqrt{x^2+y^2}$ and look for a $\\theta$ that satisfies $\\cos\\theta=\\frac{x}{r}$ and $\\sin\\theta=\\frac{y}{r}$. For the point $(\\sqrt{3},\\,-1)$, $r=2$, $\\cos\\theta=\\frac{\\sqrt{3}}{2}$, $\\sin\\theta=-\\frac{1}{2}$, so it is the fourth-quadrant angle $\\theta=\\frac{11\\pi}{6}$.",
+          "Adding $2\\pi$ to $\\theta$ still represents the same point, so we usually take $r>0$ and $0\\le\\theta<2\\pi$ to make the representation unique. Only the pole $\\mathrm{O}$ has $r=0$, and its $\\theta$ is not determined."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How is the point with $xy$-coordinates $(-3,\\,0)$ written in polar coordinates with $r>0$, $0\\le\\theta<2\\pi$?",
+          "choices": [
+            "$(3,\\,\\pi)$",
+            "$(3,\\,0)$",
+            "$(-3,\\,\\pi)$"
+          ],
+          "answer": "$(3,\\,\\pi)$",
+          "why": "Its distance from the origin is $3$, and its direction is the negative direction of the $x$-axis, $\\theta=\\pi$, so it is $(3,\\,\\pi)$. Since we have decided on $r>0$, we don't use a form with $r=-3$."
+        }
+      },
+      {
+        "heading": "Describe a curve with an equation relating r and θ",
+        "paragraphs": [
+          "An equation of a curve written as a relation between the polar coordinates $r$ and $\\theta$ is called a polar equation. $r=2$ is the set of points always at distance $2$ from the pole, that is, the circle with center at the pole and radius $2$. $\\theta=\\frac{\\pi}{4}$ is the line through the pole that makes an angle of $\\frac{\\pi}{4}$ with the polar axis.",
+          "For $r=4\\cos\\theta$, multiply both sides by $r$ to get $r^2=4r\\cos\\theta$; using $r^2=x^2+y^2$ and $r\\cos\\theta=x$ gives $x^2+y^2=4x$, that is, $(x-2)^2+y^2=4$. As in this figure, it is the circle with center $(2,\\,0)$ and radius $2$, and at $\\theta=\\frac{\\pi}{4}$ it passes through the point $(2,\\,2)$, where $r=2\\sqrt{2}$. As $\\theta$ moves from $-\\frac{\\pi}{2}$ to $\\frac{\\pi}{2}$, it goes once around this circle with $r\\ge0$ the whole time. How to handle angles where $r$ becomes negative is settled in the precise layer.",
+          "Some curves that are hard to draw in $xy$-coordinates become simple as polar equations. $r=\\theta$ ($\\theta\\ge0$) is a spiral curve that moves away from the pole at a steady rate as it turns."
+        ],
+        "figures": [
+          {
+            "caption": "The curve of the polar equation $r=4\\cos\\theta$ is the circle $(x-2)^2+y^2=4$ with center $(2,\\,0)$ and radius $2$. The point corresponding to $\\theta=\\frac{\\pi}{4}$ is $(2,\\,2)$, whose distance from the pole is $2\\sqrt{2}$.",
+            "graph": {
+              "view": {
+                "x": [
+                  -1.5,
+                  5
+                ],
+                "y": [
+                  -2.8,
+                  2.8
+                ]
+              },
+              "curves": [
+                {
+                  "implicit": "(x - 2)^2 + y^2 = 4"
+                },
+                {
+                  "y": "x",
+                  "dashed": true
+                }
+              ],
+              "points": [
+                {
+                  "x": 2,
+                  "y": 2,
+                  "label": "(2, 2)",
+                  "on": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 0,
+                  "label": "(4, 0)",
+                  "on": [
+                    0
+                  ]
+                },
+                {
+                  "x": 0,
+                  "y": 0,
+                  "label": "O",
+                  "on": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the polar equation $r=6\\sin\\theta$ written as an equation in $x,\\ y$?",
+          "choices": [
+            "$x^2+y^2=6x$",
+            "$x^2+y^2=6$",
+            "$x^2+y^2=6y$"
+          ],
+          "answer": "$x^2+y^2=6y$",
+          "why": "Multiply both sides by $r$ to get $r^2=6r\\sin\\theta$, and use $r^2=x^2+y^2$ and $r\\sin\\theta=y$ to get $x^2+y^2=6y$."
+        }
+      },
+      {
+        "heading": "Write x and y in terms of another variable t",
+        "paragraphs": [
+          "Writing both $x$ and $y$ of a point on a curve as expressions in another variable $t$ is called a parametric representation, and $t$ is called the parameter. $x=3\\cos t$, $y=3\\sin t$ goes once around the circle with center at the origin and radius $3$ as $t$ moves. From $\\cos^2t+\\sin^2t=1$ we get $x^2+y^2=9$.",
+          "Eliminating $t$ takes you back to a relation between $x$ and $y$. For $x=1+2t$, $y=3-t$, substitute $t=\\frac{x-1}{2}$ into the expression for $y$ to get $y=3-\\frac{x-1}{2}$, which simplifies to the line $x+2y=7$.",
+          "Ellipses can be written the same way. For $x=4\\cos t$, $y=2\\sin t$, substitute $\\cos t=\\frac{x}{4}$ and $\\sin t=\\frac{y}{2}$ into $\\cos^2t+\\sin^2t=1$ to get $\\frac{x^2}{16}+\\frac{y^2}{4}=1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the equation in $x,\\ y$ of the curve given by $x=t+1$, $y=t^2$?",
+          "choices": [
+            "$y=(x+1)^2$",
+            "$y=(x-1)^2$",
+            "$y=x^2-1$"
+          ],
+          "answer": "$y=(x-1)^2$",
+          "why": "Substituting $t=x-1$ into $y=t^2$ gives $y=(x-1)^2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Polar coordinates and rectangular coordinates",
+        "fold": null,
+        "paragraphs": [
+          "\"Describing with a distance and an angle\" from earlier is precisely as follows. Once the pole $\\mathrm{O}$ and the polar axis $\\mathrm{OX}$ are fixed, a point $\\mathrm{P}$ other than $\\mathrm{O}$ is represented by the pair $(r,\\,\\theta)$ of $r=\\mathrm{OP}>0$ and the angle of rotation $\\theta$ (the argument) from the polar axis to the ray $\\mathrm{OP}$. The pole $\\mathrm{O}$ is taken to be $(0,\\,\\theta)$ (with $\\theta$ arbitrary)."
+        ],
+        "formulas": [
+          "x=r\\cos\\theta,\\qquad y=r\\sin\\theta",
+          "r=\\sqrt{x^2+y^2},\\qquad \\cos\\theta=\\frac{x}{r},\\quad \\sin\\theta=\\frac{y}{r}"
+        ],
+        "after": [
+          "$(r,\\,\\theta)$ and $(r,\\,\\theta+2n\\pi)$ ($n$ an integer) represent the same point. If we fix the ranges $r>0$, $0\\le\\theta<2\\pi$ (or $-\\pi<\\theta\\le\\pi$), the polar coordinates of any point other than the pole are uniquely determined.",
+          "If you take the range $-\\pi<\\theta\\le\\pi$, the value of $\\theta$ changes even for the same point. The point $(\\sqrt{3},\\,-1)$ is $\\left(2,\\,\\frac{11\\pi}{6}\\right)$ with $0\\le\\theta<2\\pi$ and $\\left(2,\\,-\\frac{\\pi}{6}\\right)$ with $-\\pi<\\theta\\le\\pi$. Which range to answer in follows the instructions of the problem.",
+          "At points with $x=0$, $\\tan\\theta=\\frac{y}{x}$ can't be used, but from $\\cos\\theta=0$ and the sign of $\\sin\\theta$, $\\theta=\\frac{\\pi}{2}$ if $y>0$ and $\\theta=\\frac{3\\pi}{2}$ if $y<0$.",
+          "Common mistake: If you decide $\\theta$ from $\\tan\\theta=\\frac{y}{x}$ alone, you may pick the angle pointing in the opposite direction. The point $(-2,\\,-2\\sqrt{3})$ has $\\tan\\theta=\\sqrt{3}$, but it is in the third quadrant, so the angle is $\\frac{4\\pi}{3}$, not $\\theta=\\frac{\\pi}{3}$, and its polar coordinates are $\\left(4,\\,\\frac{4\\pi}{3}\\right)$.",
+          "Common mistake: Don't swap the $\\cos$ and $\\sin$ for $x$ and $y$. $\\left(6,\\,\\frac{\\pi}{6}\\right)$ is $(6\\cos\\frac{\\pi}{6},\\,6\\sin\\frac{\\pi}{6})=(3\\sqrt{3},\\,3)$, not $(3,\\,3\\sqrt{3})$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Polar equations",
+        "fold": null,
+        "paragraphs": [
+          "Like $r=2$ and $r=4\\cos\\theta$ from earlier, an equation of a curve written as a relation $F(r,\\,\\theta)=0$ between polar coordinates $(r,\\,\\theta)$ is called a polar equation. Using $x=r\\cos\\theta$, $y=r\\sin\\theta$, $r^2=x^2+y^2$, you can go back and forth with equations in $x,\\ y$."
+        ],
+        "formulas": [
+          "r=a\\ (a>0):\\ \\text{circle with center at the pole and radius}\\ a,\\qquad \\theta=\\alpha:\\ \\text{line through the pole}",
+          "r=2a\\cos\\theta\\iff (x-a)^2+y^2=a^2"
+        ],
+        "after": [
+          "In polar equations, we agree that even when $r$ is negative, $(r,\\,\\theta)$ is the same point as $(|r|,\\,\\theta+\\pi)$. With this agreement, $\\theta=\\alpha$ represents not a ray but the entire line through the pole.",
+          "To make a polar equation from an equation in $x,\\ y$, substitute $x=r\\cos\\theta$, $y=r\\sin\\theta$. For example, the line $x=2$ is $r\\cos\\theta=2$.",
+          "In the same way, multiplying both sides of $r=2a\\sin\\theta$ by $r$ gives $x^2+y^2=2ay$, that is, $x^2+(y-a)^2=a^2$, the circle with center $(0,\\,a)$ and radius $|a|$.",
+          "Common mistake: When converting $r=4\\cos\\theta$ to $x$, don't write $r=4x$. Multiply both sides by $r$ to create the forms $r\\cos\\theta$ and $r^2$, and then substitute."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Polar equations of lines",
+        "fold": null,
+        "paragraphs": [
+          "The $\\theta=\\alpha$ from earlier was a line through the pole, but lines that don't pass through the pole can also be written as polar equations. Let $d$ ($d>0$) be the length of the perpendicular dropped from the pole to the line and $\\alpha$ the angle of the direction of the perpendicular; then for a point $(r,\\,\\theta)$ on the line, the following holds."
+        ],
+        "formulas": [
+          "r\\cos(\\theta-\\alpha)=d"
+        ],
+        "after": [
+          "If you join a point $\\mathrm{P}$ on the line to the foot $\\mathrm{H}$ of the perpendicular, triangle $\\mathrm{OHP}$ is a right triangle with the right angle at $\\mathrm{H}$, and this equation follows from $\\mathrm{OP}\\cos\\angle\\mathrm{HOP}=\\mathrm{OH}$.",
+          "For example, the line $x+y=2$ is $r\\cos\\theta+r\\sin\\theta=2$. Since $\\cos\\left(\\theta-\\frac{\\pi}{4}\\right)=\\frac{\\sqrt{2}}{2}(\\cos\\theta+\\sin\\theta)$, the left side can be written $\\sqrt{2}\\,r\\cos\\left(\\theta-\\frac{\\pi}{4}\\right)$, so $r\\cos\\left(\\theta-\\frac{\\pi}{4}\\right)=\\sqrt{2}$. You can read off that the distance from the pole to the line is $\\sqrt{2}$ and the direction of the perpendicular is $\\frac{\\pi}{4}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Parametric representation",
+        "fold": null,
+        "paragraphs": [
+          "Like $x=3\\cos t$, $y=3\\sin t$ from earlier, writing the coordinates of points on a curve as a pair of functions of a variable $t$, $x=f(t)$, $y=g(t)$, is called a parametric representation of the curve. Conic sections can be represented as follows."
+        ],
+        "formulas": [
+          "x^2+y^2=a^2:\\ x=a\\cos t,\\ y=a\\sin t",
+          "\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1:\\ x=a\\cos t,\\ y=b\\sin t,\\qquad \\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1:\\ x=\\frac{a}{\\cos t},\\ y=b\\tan t"
+        ],
+        "after": [
+          "A parametric representation is not unique. $y^2=4px$ can also be written as $x=pt^2$, $y=2pt$.",
+          "The circle with center $(a,\\,b)$ and radius $r$ can be written $x=a+r\\cos t$, $y=b+r\\sin t$. Think of it as a circle centered at the origin translated, and the ellipse in Example 3 is also one moved to center $(1,\\,0)$ in this way.",
+          "Common mistake: The curve may be only part of the graph of the equation you get by eliminating $t$. $x=t^2$, $y=t^2+1$ becomes $y=x+1$, but since $x=t^2\\ge0$, the figure it represents is only the part with $x\\ge0$ (a ray). Check the range of values that $x$ and $y$ can take."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The cycloid",
+        "fold": "advanced",
+        "paragraphs": [
+          "When a circle of radius $a$ rolls without slipping along the $x$-axis, the curve traced by a point on the circle is called a cycloid. The position of the point when the circle has turned through an angle $t$ is given as follows."
+        ],
+        "formulas": [
+          "x=a(t-\\sin t),\\qquad y=a(1-\\cos t)"
+        ],
+        "after": [
+          "The center of the circle is at $(at,\\,a)$, and the offset from there to the point is $(-a\\sin t,\\,-a\\cos t)$. At $t=\\pi$ the point is highest, at $(a\\pi,\\,2a)$; at $t=2\\pi$ it returns to $(2a\\pi,\\,0)$, and the same shape repeats.",
+          "The cycloid is an example of a curve that is hard to write directly as a relation between $x$ and $y$, and the parametric representation is useful for it."
+        ]
+      },
+      {
+        "heading": "Polar equations of conic sections",
+        "fold": "advanced",
+        "paragraphs": [
+          "If we take the focus as the pole and the directrix as the line $x=-p$ ($p>0$), a conic section with eccentricity $e$ ($e$ is the ratio of the distance to the focus to the distance to the directrix) can be written as a single polar equation."
+        ],
+        "formulas": [
+          "r=\\frac{ep}{1-e\\cos\\theta}"
+        ],
+        "after": [
+          "The distance from a point $(r,\\,\\theta)$ to the right of the directrix to the directrix is $r\\cos\\theta+p$, so solving $r=e(r\\cos\\theta+p)$ for $r$ gives this equation. If $0<e<1$ it is an ellipse, if $e=1$ a parabola, and if $e>1$ a hyperbola (the branch of the hyperbola to the left of the directrix appears as the points for values of $\\theta$ where this equation gives $r<0$).",
+          "For example, if $e=1$ and $p=2$, then $r=\\frac{2}{1-\\cos\\theta}$; from $r-r\\cos\\theta=2$ we get $\\sqrt{x^2+y^2}=x+2$, and squaring both sides gives the parabola $y^2=4(x+1)$. The focus is the pole $(0,\\,0)$, and the parabola is $y^2=4x$ shifted $1$ to the left."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the $xy$-coordinates of the point with polar coordinates $\\left(6,\\,\\frac{7\\pi}{6}\\right)$.",
+        "steps": [
+          "$x=6\\cos\\frac{7\\pi}{6}$ and $y=6\\sin\\frac{7\\pi}{6}$.",
+          "$\\frac{7\\pi}{6}$ is a third-quadrant angle, with $\\cos\\frac{7\\pi}{6}=-\\frac{\\sqrt{3}}{2}$ and $\\sin\\frac{7\\pi}{6}=-\\frac{1}{2}$.",
+          "$x=6\\times\\left(-\\frac{\\sqrt{3}}{2}\\right)=-3\\sqrt{3}$ and $y=6\\times\\left(-\\frac{1}{2}\\right)=-3$.",
+          "The distance from the origin is $\\sqrt{27+9}=6$, which matches the original $r$."
+        ],
+        "answer": "$(-3\\sqrt{3},\\,-3)$"
+      },
+      {
+        "prompt": "Write the point with $xy$-coordinates $(-2,\\,-2)$ in polar coordinates with $r>0$, $0\\le\\theta<2\\pi$.",
+        "steps": [
+          "$r=\\sqrt{(-2)^2+(-2)^2}=\\sqrt{8}=2\\sqrt{2}$.",
+          "$\\cos\\theta=\\frac{-2}{2\\sqrt{2}}=-\\frac{\\sqrt{2}}{2}$ and $\\sin\\theta=-\\frac{\\sqrt{2}}{2}$.",
+          "Both are negative, so it is a third-quadrant angle: $\\theta=\\frac{5\\pi}{4}$."
+        ],
+        "answer": "$\\left(2\\sqrt{2},\\,\\frac{5\\pi}{4}\\right)$ ($2\\sqrt{2}$ is about $2.83$)"
+      },
+      {
+        "prompt": "Find the equation of the curve given by $x=2\\cos t+1$, $y=3\\sin t$ with parameter $t$, and describe what figure it is.",
+        "steps": [
+          "$\\cos t=\\frac{x-1}{2}$ and $\\sin t=\\frac{y}{3}$.",
+          "Substituting into $\\cos^2t+\\sin^2t=1$ gives $\\frac{(x-1)^2}{4}+\\frac{y^2}{9}=1$.",
+          "This is the ellipse $\\frac{x^2}{4}+\\frac{y^2}{9}=1$ translated by $1$ in the $x$-direction, a tall ellipse with center $(1,\\,0)$.",
+          "When $t=\\frac{\\pi}{2}$, the point is $(1,\\,3)$, which satisfies $\\frac{0}{4}+\\frac{9}{9}=1$."
+        ],
+        "answer": "$\\frac{(x-1)^2}{4}+\\frac{y^2}{9}=1$ (an ellipse with center $(1,\\,0)$)",
+        "figure": {
+          "caption": "The curve $\\frac{(x-1)^2}{4}+\\frac{y^2}{9}=1$. It passes through the point $(3,\\,0)$ at $t=0$ and the point $(1,\\,3)$ at $t=\\frac{\\pi}{2}$, and as $t$ increases it goes once around counterclockwise.",
+          "graph": {
+            "view": {
+              "x": [
+                -2.5,
+                4.5
+              ],
+              "y": [
+                -4,
+                4
+              ]
+            },
+            "curves": [
+              {
+                "implicit": "(x - 1)^2/4 + y^2/9 = 1"
+              }
+            ],
+            "points": [
+              {
+                "x": 3,
+                "y": 0,
+                "label": "(3, 0)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1,
+                "y": 3,
+                "label": "(1, 3)",
+                "on": [
+                  0
+                ]
+              },
+              {
+                "x": 1,
+                "y": 0,
+                "label": "center (1, 0)"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "summary": [
+      "Go back and forth between polar coordinates $(r,\\,\\theta)$ and $xy$-coordinates with $x=r\\cos\\theta$, $y=r\\sin\\theta$, $r=\\sqrt{x^2+y^2}$; choose $\\theta$ by deciding the quadrant from the signs of $\\cos\\theta$ and $\\sin\\theta$.",
+      "A polar equation is a relation between $r$ and $\\theta$, and it can be rewritten as an equation in $x,\\ y$ using $r^2=x^2+y^2$, $r\\cos\\theta=x$, $r\\sin\\theta=y$.",
+      "For a parametric representation $x=f(t)$, $y=g(t)$, eliminate $t$ to get the equation of the curve, and also check the ranges that $x,\\ y$ can take."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}
