@@ -42,8 +42,17 @@ export interface Workshop {
 }
 
 export const WORKSHOPS: readonly Workshop[] = [rent as Workshop];
-// Workshops planned next, shown as "準備中" without a page.
-export const WORKSHOPS_PLANNED: readonly { number: number; title: string }[] = [{ number: 2, title: '予測を良くする' }];
+// The AI workshops planned next (教材設計案), shown on /workshop as "準備中" without a page: what each builds on.
+export const WORKSHOPS_PLANNED: readonly { number: number; title: string; math: string; ai: string }[] = [
+  { number: 2, title: '予測を良くする', math: '微分', ai: '勾配降下法' },
+  { number: 3, title: 'スパムを見分ける', math: '確率・対数', ai: 'ロジスティック回帰' },
+  { number: 4, title: '手書き数字を読む', math: 'ベクトル・行列・連鎖律', ai: 'ニューラルネット' },
+  { number: 5, title: '似ている文章を探す', math: '内積・コサイン', ai: '埋め込み' },
+  { number: 6, title: '次の言葉を選ぶ', math: 'softmax', ai: 'Transformer' },
+  { number: 7, title: 'データを要約する', math: '分散・固有値', ai: '主成分分析' },
+  { number: 8, title: '結果を信じていいか', math: '推定・検定', ai: '評価指標・過学習' },
+];
+export const WORKSHOPS_NAME = 'AIワークショップ';
 
 export const WORKSHOP_BASE = '/workshop';
 export const workshopPath = (id: string, session?: number) => `${WORKSHOP_BASE}/${id}${session ? `/${session}` : ''}`;

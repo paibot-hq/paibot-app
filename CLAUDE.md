@@ -111,8 +111,9 @@ is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`
 
 ## Workshops
 
+「AIワークショップ」: `/workshop` (`home.tsx`, the list: workshops that exist, then 課題2-8 as 準備中 from `WORKSHOPS_PLANNED`),
 `/workshop/<id>` and `/workshop/<id>/<n>` (`src/tools/workshop/`): workshop-style lessons for adults who want to learn AI but
-are not sure of their math, the main entrance for them on `/learn` ("AIを作りながら学ぶ", above the textbooks, marked 試作中).
+are not sure of their math. `/learn` shows only a small banner to `/workshop` above the textbooks (`entry.tsx`, marked 試作中).
 Each workshop builds one small AI in about five ten-minute sessions and teaches the math just before it is needed; the
 textbooks (`/math`, `/ai-ds`) stay as they are. A session (`<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
 question, three steps (paragraphs, a guess to make before the demo, a demo from the workshop's lab, a quick check drawn by

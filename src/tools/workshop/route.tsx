@@ -27,7 +27,7 @@ export default function WorkshopPage() {
   const finished = workshop.sessions.filter(s => isDone(s.n)).length;
   const title = `課題${workshop.number} ${workshop.title}`;
   return <>
-    <title>{`${title} | AIを作りながら学ぶ | PAIBOT.app`}</title>
+    <title>{`${title} | AIワークショップ | PAIBOT.app`}</title>
     <ToolLayout title={title} about={false} aboveTitle={<WorkshopBreadcrumb crumbs={[{ label: title }]} />}>
       <div lang="ja">
         <p className={styles.lead}>{workshop.tagline}{workshop.goal}<span className={styles.trial}>試作中</span></p>

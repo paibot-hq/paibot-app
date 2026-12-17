@@ -49,6 +49,7 @@ export default [
     route('cs/:unit/:item', 'tools/cs/item.tsx'),
     route('cs/:unit/:item/:set', 'tools/cs/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
+    route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),
     route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
     route('favorites', 'routes/favorites.ts'),

@@ -8,7 +8,7 @@ export default function WorkshopLinks({ href }: { href: string }) {
   const using = workshopsUsing(href);
   if (using.length === 0) return null;
   return <aside className={styles.backlinks} lang="ja" aria-labelledby="workshop-links-heading">
-    <h2 id="workshop-links-heading">この単元を使うワークショップ</h2>
+    <h2 id="workshop-links-heading">この単元を使うAIワークショップ</h2>
     <ul>{using.map(({ workshop, session }) => <li key={`${workshop.id}/${session.n}`}>
       <Link href={workshopPath(workshop.id, session.n)}>課題{workshop.number}「{workshop.title}」第{session.n}回 {session.title}</Link>
     </li>)}</ul>

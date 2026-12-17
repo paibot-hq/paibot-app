@@ -43,3 +43,15 @@
 .backlinks { width: min(100%, 720px); margin: 1rem auto 0; padding: .7rem 1rem; border: 1px dashed var(--accent); border-radius: var(--radius); }
 .backlinks h2 { margin: 0; font-size: .95rem; }
 .backlinks ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+
+/* /workshop (./home.tsx) and its banner on /learn (./entry.tsx). */
+.cards { width: min(100%, 720px); margin: 1.2rem auto 0; grid-template-columns: 1fr; }
+.plannedHeading { width: min(100%, 720px); margin: 2rem auto 0; font-size: 1.1rem; }
+.session[data-planned] { opacity: .75; }
+.session[data-planned] .sessionNumber { background: var(--muted); }
+.plannedWhat { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; }
+.banner { display: grid; gap: .3rem; padding: .9rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); text-decoration: none; line-height: 1.6; }
+.banner:hover, .banner:focus-visible { border-width: 2px; padding: calc(.9rem - 1px) calc(1.1rem - 1px); }
+.bannerTitle { font-size: 1.1rem; font-weight: 700; }
+.bannerCta { color: var(--accent); font-weight: 700; }

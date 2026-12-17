@@ -35,7 +35,7 @@ export default function WorkshopSessionPage() {
   const title = `第${n}回 ${session.title}`;
   const planned = WORKSHOPS_PLANNED.find(p => p.number === workshop.number + 1);
   return <>
-    <title>{`${title} | ${workshopTitle} | PAIBOT.app`}</title>
+    <title>{`${title} | ${workshopTitle} | AIワークショップ | PAIBOT.app`}</title>
     <ToolLayout title={title} about={false} aboveTitle={<WorkshopBreadcrumb crumbs={[{ label: workshopTitle, href: workshopPath(id) }, { label: `第${n}回` }]} />}>
       <div className={lessonStyles.lesson} lang="ja">
         <p className={styles.meta}>{workshopTitle}・全{workshop.sessions.length}回の{n}回目・約{session.minutes}分<span className={styles.trial}>試作中</span></p>
