@@ -11,11 +11,14 @@ import own from './practice.module.css';
 
 // A five-problem, four-choice set, as math's quiz (components/math-set-quiz.tsx): a tap on a choice is the answer (keys 1-4 on a
 // keyboard), the verdict and the explanation follow, then the score. This browser remembers the set as the one to go back to, and
-// once finished, marks it done (lib/practice-progress.ts) and makes the next set the one to go back to.
-export default function PracticeQuiz({ book, title, setLabel, questions, crumbs, next, progress }: {
-  book: PracticeBook; title: string; setLabel: string; questions: PracticeQuestion[]; crumbs: PracticeCrumb[];
+// once finished, marks it done (lib/practice-progress.ts) and makes the next set the one to go back to. A test (test.tsx) has no
+// progress: its questions carry the item they come from, listed with the result as on math's tests, and retrying draws new ones.
+export default function PracticeQuiz({ book, title, setLabel, questions, crumbs, next, progress, onRetry, retryLabel }: {
+  book: PracticeBook; title: string; setLabel: string; questions: (PracticeQuestion & { source?: { label: string; href: string } })[]; crumbs: PracticeCrumb[];
   next: { href: string; label: string; set: string } | null;
   progress?: PracticeResume;
+  onRetry?: () => void;
+  retryLabel?: string;
 }) {
   const t = useTranslations('App.practice');
   const [index, setIndex] = useState(0);
@@ -64,7 +67,7 @@ export default function PracticeQuiz({ book, title, setLabel, questions, crumbs,
 
   if (finished) {
     const perfect = correctCount === total;
-    const retryButton = <button type="button" className={perfect && next ? styles.secondary : styles.primary} onClick={restart}>{t('quiz.retry')}</button>;
+    const retryButton = <button type="button" className={perfect && next ? styles.secondary : styles.primary} onClick={onRetry ?? restart}>{retryLabel ?? t('quiz.retry')}</button>;
     const nextLink = next && <Link href={next.href} className={perfect ? styles.primary : styles.secondary}>
       <span>{t('quiz.nextSet')}</span><span className={styles.nextLabel}>{next.label}</span>
     </Link>;
@@ -72,7 +75,16 @@ export default function PracticeQuiz({ book, title, setLabel, questions, crumbs,
       <div className={styles.quiz}>
         <p className={styles.setName}>{setLabel}</p>
         <p className={styles.score} aria-live="polite" data-perfect={perfect || undefined}>{t('quiz.resultCorrect', { correct: correctCount, total })}</p>
-        <ol className={styles.marks}>
+        {questions.some(q => q.source) ? <ol className={styles.review} data-practice-review>
+          {questions.map((q, at) => {
+            const right = answers[at] === q.answerIndex;
+            return <li key={q.id} data-correct={right || undefined}>
+              <span className={styles.reviewMark} aria-hidden="true">{right ? '○' : '×'}</span>
+              <span className={styles.srOnly}>{t('quiz.questionNumber', { number: at + 1 })} {right ? t('quiz.correct') : t('quiz.incorrect')}</span>
+              {q.source && <Link href={q.source.href}>{q.source.label}</Link>}
+            </li>;
+          })}
+        </ol> : <ol className={styles.marks}>
           {questions.map((q, at) => {
             const right = answers[at] === q.answerIndex;
             return <li key={q.id} data-correct={right || undefined}>
@@ -80,7 +92,7 @@ export default function PracticeQuiz({ book, title, setLabel, questions, crumbs,
               <span className={styles.srOnly}>{t('quiz.questionNumber', { number: at + 1 })} {right ? t('quiz.correct') : t('quiz.incorrect')}</span>
             </li>;
           })}
-        </ol>
+        </ol>}
         <div className={styles.resultActions}>{perfect ? <>{nextLink}{retryButton}</> : <>{retryButton}{nextLink}</>}</div>
       </div>
     </ToolLayout>;

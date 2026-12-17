@@ -40,6 +40,8 @@ export default [
     // AI and data science practice is not in the app catalog yet (src/tools/ai-ds/catalog.ts), so its top page is routed here too;
     // drop that line when it is registered in src/lib/app-catalog.ts.
     route('ai-ds', 'tools/ai-ds/route.tsx'),
+    route('ai-ds/test', 'tools/ai-ds/tests.tsx'),
+    route('ai-ds/test/:test', 'tools/ai-ds/test.tsx'),
     route('ai-ds/:unit/:item', 'tools/ai-ds/item.tsx'),
     route('ai-ds/:unit/:item/:set', 'tools/ai-ds/set.tsx'),
     // Computer science practice, the same (src/tools/cs/catalog.ts).

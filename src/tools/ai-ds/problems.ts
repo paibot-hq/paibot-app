@@ -8,3 +8,4 @@ export type AiDsProblem = PracticeProblem;
 const banks = practiceBanks(import.meta.glob<{ problems: PracticeProblem[] }>('./data/*.json', { eager: true, import: 'default' }));
 export const getAiDsSet = banks.set;
 export const getPlayableAiDsSets = banks.playable;
+export const getAiDsTestPool = banks.pool;

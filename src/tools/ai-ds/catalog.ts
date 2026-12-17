@@ -142,7 +142,7 @@ export const AI_DS_CATALOG: readonly AiDsUnit[] = [
 export const findAiDsItem = (unit: string | undefined, item: string | undefined) => findPracticeItem(AI_DS_CATALOG, unit, item) as AiDsItem | undefined;
 
 // What the shared pages (components/practice/) need of this book.
-export const AI_DS_BOOK: PracticeBook<AiDsExam> = { base: '/ai-ds', messages: 'aiDs', exams: AI_DS_EXAMS, catalog: AI_DS_CATALOG };
+export const AI_DS_BOOK: PracticeBook<AiDsExam> = { base: '/ai-ds', messages: 'aiDs', exams: AI_DS_EXAMS, catalog: AI_DS_CATALOG, tests: true };
 
 // Not yet in the app catalog, the top page or the sitemap: every /ai-ds page is kept out of search results (the HTML robots tag in
 // root.tsx and the Worker's X-Robots-Tag, .data requests included) until it is registered in src/lib/app-catalog.ts.

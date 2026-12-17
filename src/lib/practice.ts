@@ -14,6 +14,8 @@ export interface PracticeBook<E extends string = string> {
   messages: string;
   exams: readonly E[];
   catalog: readonly PracticeUnit<E>[];
+  // Whether the book has tests (<base>/test), as math has: problems drawn at random from every item or from one exam's.
+  tests?: boolean;
 }
 
 // A problem as a bank keeps it: a question with four choices in Japanese, $...$ marking TeX. A calculation carries `check`,
@@ -33,6 +35,7 @@ export interface PracticeProblem {
   check?: { expr: string; values: [number, number, number, number]; tol?: number };
 }
 export interface PracticeQuestion { id: string; tier: number; question: string; choices: string[]; answerIndex: number; explanation: string }
+export interface PracticeTestProblem { unit: string; item: string; question: PracticeQuestion }
 
 // The textbook text of an item page, in two layers (Japanese for the books; math has it in ja, en and zh). つかむ: a hook (a concrete question), then 3-7 steps of one idea
 // each, each with a quick check and at most one demo. きっちり: the precise definitions, conditions and formulas, a section per
@@ -103,6 +106,14 @@ export function practiceBanks(banks: Record<string, { problems: PracticeProblem[
       return bankOf(unit).filter(p => p.item === item && p.setId === setId && p.published).sort((a, b) => a.position - b.position)
         .map(({ id, tier, question, choices, answerIndex, explanation }) => ({ id, tier, question, choices, answerIndex, explanation }));
     },
+    // Every published problem, with the unit and item it belongs to, for the tests (testData).
+    pool(): PracticeTestProblem[] {
+      return Object.entries(banks).flatMap(([path, bank]) => {
+        const unit = path.slice('./data/'.length, -'.json'.length);
+        return bank.problems.filter(p => p.published).map(({ id, item, tier, question, choices, answerIndex, explanation }) =>
+          ({ unit, item, question: { id, tier, question, choices, answerIndex, explanation } }));
+      });
+    },
     // "unit/item/set" of every set with published problems; the rest are shown as being prepared.
     playable(): string[] {
       const out = new Set<string>();
@@ -152,4 +163,23 @@ export function setData<E extends string>(book: PracticeBook<E>, params: { unit?
   if (!item || at < 0) throw new Response('Not Found', { status: 404 });
   const set = item.sets[at];
   return { unit: params.unit!, item: item.id, set: set.id, next: item.sets[at + 1]?.id ?? null, questions: questions(params.unit!, item.id, set.id) };
+}
+
+// A book's test (<base>/test/<exam>, 'all' for the whole book): TEST_SIZE problems drawn anew on every visit from the published ones
+// of the exam's items, in the catalog's order, as math's tests; nothing is saved. The tests page lists 'all' and each exam.
+export const TEST_SIZE = 20;
+export function testData<E extends string>(book: PracticeBook<E>, params: { test?: string }, pool: PracticeTestProblem[]) {
+  const exam = params.test === 'all' ? null : book.exams.find(key => key === params.test);
+  if (!book.tests || (params.test !== 'all' && !exam)) throw new Response('Not Found', { status: 404 });
+  const order = book.catalog.flatMap(unit => unit.items.filter(item => !exam || (item.exams as readonly string[]).includes(exam)).map(item => `${unit.id}/${item.id}`));
+  const candidates = pool.filter(problem => order.includes(`${problem.unit}/${problem.item}`));
+  // A partial Fisher-Yates shuffle, then the drawn problems put back in the order of the book.
+  const drawn = [...candidates];
+  const size = Math.min(TEST_SIZE, drawn.length);
+  for (let at = 0; at < size; at++) {
+    const pick = at + Math.floor(Math.random() * (drawn.length - at));
+    [drawn[at], drawn[pick]] = [drawn[pick], drawn[at]];
+  }
+  const picked = drawn.slice(0, size).sort((a, b) => order.indexOf(`${a.unit}/${a.item}`) - order.indexOf(`${b.unit}/${b.item}`));
+  return { test: params.test!, exam: exam ?? null, problems: picked };
 }
