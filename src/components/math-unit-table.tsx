@@ -76,7 +76,7 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
     return { domain, rows };
   }).filter(section => section.rows.length);
 
-  // A unit in one line: its name, how many items (and how many done) and its stage; it links to its page.
+  // A unit as a card: its name, its stage, how many items (and how many done); it links to its page.
   const unitLine = ({ unit, title, items }: (typeof sections)[number]['rows'][number]) => {
     const unitDone = items.filter(item => item.done).length;
     const playableItems = items.filter(item => item.playable).length;
@@ -84,10 +84,10 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
       <Link href={`/math/${unit.id}`} className={styles.unitLink} data-playable={playableItems > 0 || undefined} data-done={(playableItems > 0 && unitDone === playableItems) || undefined}>
         <span className={styles.unitName}>{title}</span>
         <span className={styles.unitMeta}>
-          {t('unitList.itemCount', { count: items.length })}
-          {unitDone > 0 && <> · <span className={styles.done}>{t('unitList.doneCount', { done: unitDone, total: items.length })}</span></>}
+          <span className={styles.badge}>{t(`stages.${unit.stage}`)}</span>
+          <span>{t('unitList.itemCount', { count: items.length })}
+            {unitDone > 0 && <> · <span className={styles.done}>{t('unitList.doneCount', { done: unitDone, total: items.length })}</span></>}</span>
         </span>
-        <span className={styles.badge}>{t(`stages.${unit.stage}`)}</span>
       </Link>
     </li>;
   };
@@ -137,6 +137,7 @@ export default function MathUnitTable({ playable, done: finished }: { playable: 
               folded but in the page as it is sent (search engines read the links). */}
           <h2 className={styles.domainHeading} id={`math-domain-${domain}`}>
             <button type="button" className={styles.domainButton} data-done={(areaPlayable > 0 && areaDone === areaPlayable) || undefined} aria-expanded={open} aria-controls={`math-domain-units-${domain}`} onClick={() => toggle(domain, !open)}>
+              <span className={styles.domainIndex} aria-hidden="true">{String(MATH_DOMAINS.indexOf(domain) + 1).padStart(2, '0')}</span>
               <span className={styles.domainName} data-math-domain-name>{t(`domains.${domain}`)}</span>
               <span className={styles.domainCount}>
                 {t('unitCount', { count: rows.length })} · {t('unitList.itemCount', { count: items.length })}

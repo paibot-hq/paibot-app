@@ -5,6 +5,7 @@ import { Link } from '../../i18n/navigation';
 import { useBookT } from './use-book-t';
 import type { PracticeBook, PracticeLesson } from '../../lib/practice';
 import PracticeBreadcrumb from './breadcrumb';
+import { usePracticeDone } from '../../lib/practice-progress';
 import ExamTags from './exam-tags';
 import PracticeLessonView from './lesson';
 import page from '../../routes/math-item.module.css';
@@ -27,7 +28,10 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, neig
   const tl = useTranslations('App.practice.lesson');
   const locale = useLocale();
   const title = t(`units.${unit}.items.${item}.title`);
-  const start = sets.find(set => set.ready);
+  // Sets finished in this browser are green, as on math's item page; "Start practice" opens the first ready one not yet finished.
+  const done = usePracticeDone(book.messages);
+  const isDone = (id: string) => done.includes(`${unit}/${item}/${id}`);
+  const start = sets.find(set => set.ready && !isDone(set.id)) ?? sets.find(set => set.ready);
   return <>
     <title>{`${title} | ${t('title')} | PAIBOT.app`}</title>
     <ToolLayout title={title} aboveTitle={<PracticeBreadcrumb book={book} crumbs={[{ label: title }]} />}>
@@ -51,10 +55,11 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, neig
       <h2 id="practice" className={page.choose}>{tp('chooseSet')}</h2>
       <ul className={page.sets}>
         {sets.map(set => <li key={set.id}>
-          <Link href={`${book.base}/${unit}/${item}/${set.id}`} className={page.card} data-playable={set.ready || undefined}>
+          <Link href={`${book.base}/${unit}/${item}/${set.id}`} className={page.card} data-playable={set.ready || undefined} data-done={isDone(set.id) || undefined}>
             <span className={page.cardTitle}>
               {tp('setLabel', { n: set.id })}
               {!set.ready && <span className={page.badge}>{tp('comingSoon')}</span>}
+              {isDone(set.id) && <span className={page.done}>{tp('done')}</span>}
             </span>
           </Link>
         </li>)}

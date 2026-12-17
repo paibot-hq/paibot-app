@@ -4,15 +4,18 @@ import ToolLayout from '../tool-layout';
 import MathText from '../math-text';
 import { Link } from '../../i18n/navigation';
 import type { PracticeBook, PracticeQuestion } from '../../lib/practice';
+import { markPracticeDone, savePracticeResume, type PracticeResume } from '../../lib/practice-progress';
 import PracticeBreadcrumb, { type PracticeCrumb } from './breadcrumb';
 import styles from '../math-set-quiz.module.css';
 import own from './practice.module.css';
 
 // A five-problem, four-choice set, as math's quiz (components/math-set-quiz.tsx): a tap on a choice is the answer (keys 1-4 on a
-// keyboard), the verdict and the explanation follow, then the score. Nothing is saved.
-export default function PracticeQuiz({ book, title, setLabel, questions, crumbs, next }: {
+// keyboard), the verdict and the explanation follow, then the score. This browser remembers the set as the one to go back to, and
+// once finished, marks it done (lib/practice-progress.ts) and makes the next set the one to go back to.
+export default function PracticeQuiz({ book, title, setLabel, questions, crumbs, next, progress }: {
   book: PracticeBook; title: string; setLabel: string; questions: PracticeQuestion[]; crumbs: PracticeCrumb[];
-  next: { href: string; label: string } | null;
+  next: { href: string; label: string; set: string } | null;
+  progress?: PracticeResume;
 }) {
   const t = useTranslations('App.practice');
   const [index, setIndex] = useState(0);
@@ -30,8 +33,16 @@ export default function PracticeQuiz({ book, title, setLabel, questions, crumbs,
     setSelected(choiceIndex);
     setAnswers(previous => [...previous, choiceIndex]);
   }
+  useEffect(() => { if (progress) savePracticeResume(book.messages, progress); }, [book.messages, progress?.unit, progress?.item, progress?.set]);
   function advance() {
-    if (index + 1 >= total) { setFinished(true); return; }
+    if (index + 1 >= total) {
+      setFinished(true);
+      if (progress) {
+        markPracticeDone(book.messages, `${progress.unit}/${progress.item}/${progress.set}`);
+        if (next) savePracticeResume(book.messages, { ...progress, set: next.set });
+      }
+      return;
+    }
     setIndex(index + 1);
     setSelected(null);
   }

@@ -28,6 +28,6 @@ export default function PracticeSetPage({ book, unit, item, set, next, questions
     {head}
     {/* key: moving to the next set starts a fresh quiz. */}
     <PracticeQuiz key={`${unit}/${item}/${set}`} book={book} title={itemTitle} setLabel={title} questions={questions} crumbs={crumbs}
-      next={next ? { href: `${book.base}/${unit}/${item}/${next}`, label: tp('setLabel', { n: next }) } : null} />
+      next={next ? { href: `${book.base}/${unit}/${item}/${next}`, label: tp('setLabel', { n: next }), set: next } : null} progress={{ unit, item, set }} />
   </>;
 }
