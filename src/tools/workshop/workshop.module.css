@@ -1,0 +1,45 @@
+/* The workshop pages (./route.tsx, ./session.tsx) and the workshop entry on /learn (components/learn-hub.tsx). The lesson
+   body uses the books' lesson styles (components/practice/lesson.module.css); these are what a workshop adds around them. */
+.trial { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  vertical-align: middle; color: var(--accent); border: 1px solid var(--accent); }
+.lead { width: min(100%, 720px); margin: .6rem auto 0; line-height: 1.8; }
+.facts { width: min(100%, 720px); margin: 1rem auto 0; display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; font-size: .95rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.preview { width: min(100%, 720px); margin: 1rem auto 0; padding: .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.sessions { list-style: none; width: min(100%, 720px); margin: 1.4rem auto 0; padding: 0; display: grid; gap: .6rem; }
+.session { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: .6rem .9rem; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; }
+.session:hover, .session:focus-visible { border-color: var(--accent); }
+.session[data-done] { border-color: var(--success); }
+.sessionNumber { flex: 0 0 auto; width: 2rem; height: 2rem; display: inline-grid; place-items: center; border-radius: 999px;
+  background: var(--accent); color: var(--bg); font-weight: 700; }
+.session[data-done] .sessionNumber { background: var(--success); }
+.sessionTitle { flex: 1 1 auto; font-weight: 600; }
+.sessionMeta { flex: 0 0 auto; color: var(--muted); font-size: .85rem; }
+.start { display: block; width: min(100%, 720px); margin: 1.2rem auto 0; box-sizing: border-box; padding: .8rem 1rem; border-radius: var(--radius);
+  background: var(--accent); color: var(--bg); font-weight: 700; text-align: center; text-decoration: none; }
+.note { width: min(100%, 720px); margin: 1rem auto 0; color: var(--muted); font-size: .9rem; }
+
+.meta { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+.predict { margin: .8rem 0 0; padding: .5rem .8rem; border-left: 3px solid var(--accent); background: var(--surface); }
+.predictLabel { display: block; font-size: .8rem; font-weight: 700; color: var(--accent); }
+.textbook { margin: 2rem 0 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.textbook ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.textbook li { margin: .3rem 0 0; }
+.textbook small { display: block; color: var(--muted); }
+.finish { margin: 2rem 0 0; padding: 1rem; border: 2px solid var(--accent); border-radius: var(--radius); text-align: center; }
+.finish p { margin: .3rem 0 0; }
+.finishButton { min-height: 48px; padding: .6rem 1.4rem; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--bg);
+  font: inherit; font-weight: 700; cursor: pointer; }
+.finished { color: var(--success); font-weight: 700; }
+.nav { display: flex; justify-content: space-between; gap: .8rem; margin: 1.4rem 0 0; }
+.nav a { flex: 1 1 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.nav a:hover, .nav a:focus-visible { border-color: var(--accent); }
+.nav a[rel='next'] { text-align: right; }
+.nav small { display: block; color: var(--muted); }
+
+/* Backlinks on a textbook page (./links.tsx). */
+.backlinks { width: min(100%, 720px); margin: 1rem auto 0; padding: .7rem 1rem; border: 1px dashed var(--accent); border-radius: var(--radius); }
+.backlinks h2 { margin: 0; font-size: .95rem; }
+.backlinks ul { margin: .3rem 0 0; padding-left: 1.2rem; }

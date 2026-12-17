@@ -91,7 +91,7 @@ function FormalSection({ section, figures }: { section: PracticeLessonFormal; fi
 
 // A quick check: tap a choice, or type a short answer; then whether it is right, the answer and why. The answer can also be
 // opened without trying.
-function QuickCheck({ quick }: { quick: PracticeLessonQuick }) {
+export function QuickCheck({ quick }: { quick: PracticeLessonQuick }) {
   const t = useTranslations('App.practice.lesson');
   const id = useId();
   const [picked, setPicked] = useState<number | null>(null);

@@ -1,5 +1,6 @@
 import PracticeItemPage from '../../components/practice/item-page';
 import LearnConnections from '../../components/learn-connections';
+import WorkshopLinks from '../workshop/links';
 import { useTranslations } from 'use-intl';
 import { Link } from '../../i18n/navigation';
 import { GRADIENT_DESCENT_PATH } from '../../lib/app-catalog';
@@ -27,6 +28,7 @@ export default function AiDsItem({ loaderData }: Route.ComponentProps) {
     : undefined;
   const connections = <>
     <LearnConnections nodeId={learnNodeId('ai-ds', loaderData.unit, loaderData.item)} />
+    <WorkshopLinks href={`/ai-ds/${loaderData.unit}/${loaderData.item}`} />
     {!loaderData.lesson && <AiDsDemo unit={loaderData.unit} item={loaderData.item} />}
   </>;
   return <PracticeItemPage book={AI_DS_BOOK} {...loaderData} related={related} connections={connections} renderDemo={renderDemo} />;

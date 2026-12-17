@@ -2,6 +2,7 @@ import { redirect } from 'react-router';
 import { useLocale, useTranslations } from 'use-intl';
 import { useMathQuestions } from '../components/math-questions';
 import LearnConnections from '../components/learn-connections';
+import WorkshopLinks from '../tools/workshop/links';
 import MathText from '../components/math-text';
 import LessonFigureView from '../components/math-lesson-figure';
 import MathLessonDemo from '../components/math-lesson-demos';
@@ -102,6 +103,7 @@ export default function MathItem({ loaderData: { unitId, itemId, published, grad
         {ti('start')}{sets.length > 1 && <span className={styles.startSet}>{tq('practice', { number: start.id })}</span>}
       </Link>}
       <LearnConnections nodeId={learnNodeId('math', unitId, itemId)} />
+      <WorkshopLinks href={`/math/${unitId}/${itemId}`} />
       {twoLayer && <PracticeLessonView lesson={twoLayer} lang={locale} renderDemo={renderDemo} renderFigure={renderFigure} />}
       {lesson?.sections.map((section, index) => <section key={index} id={index === 0 ? 'explanation' : undefined} className={styles.lesson}>
         <h2 className={styles.lessonHeading}>{text(section.heading)}</h2>

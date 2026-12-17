@@ -109,6 +109,19 @@ is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`
 `src/routes.ts`, its noindex check in `root.tsx` and `response-headers.server.ts`, and its names under `App.<book>`; what every book says is under
 `App.practice`. `/cs` has its catalog (15 units, 84 items) but no problems or lessons yet.
 
+## Workshops
+
+`/workshop/<id>` and `/workshop/<id>/<n>` (`src/tools/workshop/`): workshop-style lessons for adults who want to learn AI but
+are not sure of their math, the main entrance for them on `/learn` ("AIを作りながら学ぶ", above the textbooks, marked 試作中).
+Each workshop builds one small AI in about five ten-minute sessions and teaches the math just before it is needed; the
+textbooks (`/math`, `/ai-ds`) stay as they are. A session (`<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
+question, three steps (paragraphs, a guess to make before the demo, a demo from the workshop's lab, a quick check drawn by
+`components/practice/lesson.tsx`'s `QuickCheck`), links to the textbook pages it leans on (those pages link back,
+`links.tsx`), a three-line summary and a teaser. Progress is kept in this browser (`progress.ts`). Only 課題1「家賃を予測する」
+(`rent.json`, data in `rent-math.ts`, demos in `rent-lab.tsx`) exists; `workshop.test.mjs` checks its shape, the textbook
+links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
+shape is meant for computer science later.
+
 ## Math project
 
 Math is organized unit → learning item → practice set, all in
