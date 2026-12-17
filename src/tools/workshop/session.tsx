@@ -6,7 +6,7 @@ import MathText from '../../components/math-text';
 import { QuickCheck } from '../../components/practice/lesson';
 import lessonStyles from '../../components/practice/lesson.module.css';
 import { Link } from '../../i18n/navigation';
-import { WORKSHOPS_PLANNED, findSession, workshopPath } from './catalog';
+import { WORKSHOPS_NAME, WORKSHOPS_PLANNED, findSession, workshopPath } from './catalog';
 import WorkshopBreadcrumb from './breadcrumb';
 import { markSessionDone, useWorkshopDone } from './progress';
 import RentLab from './rent-lab';
@@ -35,7 +35,7 @@ export default function WorkshopSessionPage() {
   const title = `第${n}回 ${session.title}`;
   const planned = WORKSHOPS_PLANNED.find(p => p.number === workshop.number + 1);
   return <>
-    <title>{`${title} | ${workshopTitle} | AIワークショップ | PAIBOT.app`}</title>
+    <title>{`${title} | ${workshopTitle} | ${WORKSHOPS_NAME} | PAIBOT.app`}</title>
     <ToolLayout title={title} about={false} aboveTitle={<WorkshopBreadcrumb crumbs={[{ label: workshopTitle, href: workshopPath(id) }, { label: `第${n}回` }]} />}>
       <div className={lessonStyles.lesson} lang="ja">
         <p className={styles.meta}>{workshopTitle}・全{workshop.sessions.length}回の{n}回目・約{session.minutes}分<span className={styles.trial}>試作中</span></p>

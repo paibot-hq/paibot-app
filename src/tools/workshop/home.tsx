@@ -8,7 +8,7 @@ import { RentPreview } from './rent-lab';
 import hub from '../../components/learn-hub.module.css';
 import styles from './workshop.module.css';
 
-// /workshop: the AI workshops (AIワークショップ), one card per workshop that exists, with what it builds, its length and how
+// /workshop: the AI workshops (作って学ぶAI), one card per workshop that exists, with what it builds, its length and how
 // far this browser has got, then the ones planned (課題2-8) as 準備中 with the math each uses and the AI it reaches.
 export default function WorkshopHome() {
   const locale = useLocale();

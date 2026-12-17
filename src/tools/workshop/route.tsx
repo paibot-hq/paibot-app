@@ -3,7 +3,7 @@ import { useLocale } from 'use-intl';
 import ToolLayout from '../../components/tool-layout';
 import MathText from '../../components/math-text';
 import { Link } from '../../i18n/navigation';
-import { findWorkshop, workshopPath } from './catalog';
+import { WORKSHOPS_NAME, findWorkshop, workshopPath } from './catalog';
 import WorkshopBreadcrumb from './breadcrumb';
 import { useWorkshopDone } from './progress';
 import { RentPreview } from './rent-lab';
@@ -27,7 +27,7 @@ export default function WorkshopPage() {
   const finished = workshop.sessions.filter(s => isDone(s.n)).length;
   const title = `課題${workshop.number} ${workshop.title}`;
   return <>
-    <title>{`${title} | AIワークショップ | PAIBOT.app`}</title>
+    <title>{`${title} | ${WORKSHOPS_NAME} | PAIBOT.app`}</title>
     <ToolLayout title={title} about={false} aboveTitle={<WorkshopBreadcrumb crumbs={[{ label: title }]} />}>
       <div lang="ja">
         <p className={styles.lead}>{workshop.tagline}{workshop.goal}<span className={styles.trial}>試作中</span></p>

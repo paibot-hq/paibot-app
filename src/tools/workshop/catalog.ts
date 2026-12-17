@@ -52,7 +52,10 @@ export const WORKSHOPS_PLANNED: readonly { number: number; title: string; math: 
   { number: 7, title: 'データを要約する', math: '分散・固有値', ai: '主成分分析' },
   { number: 8, title: '結果を信じていいか', math: '推定・検定', ai: '評価指標・過学習' },
 ];
-export const WORKSHOPS_NAME = 'AIワークショップ';
+// Shown names: the 学ぶ section is 作って学ぶ (one box per subject), the AI one is 作って学ぶAI; a statistics one is planned.
+export const WORKSHOPS_SECTION = '作って学ぶ';
+export const WORKSHOPS_NAME = '作って学ぶAI';
+export const WORKSHOPS_STATS_NAME = '作って学ぶ統計';
 
 export const WORKSHOP_BASE = '/workshop';
 export const workshopPath = (id: string, session?: number) => `${WORKSHOP_BASE}/${id}${session ? `/${session}` : ''}`;
@@ -64,7 +67,7 @@ export function findSession(id: string | undefined, n: string | undefined) {
   return session ? { workshop, session } : null;
 }
 
-// The sessions that link a textbook page (its path without the locale), for the page's "この単元を使うワークショップ".
+// The sessions that link a textbook page (its path without the locale), for the page's "この単元を使う課題".
 export function workshopsUsing(href: string) {
   return WORKSHOPS.flatMap(workshop => workshop.sessions
     .filter(session => session.textbook.some(link => link.href === href))
