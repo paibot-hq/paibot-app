@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { HOLD_LABEL, releaseGate } from './lib/release-gate.mjs';
 
-// Run by App (development) once dev has this commit: prints `gate=auto|approval|none` for $GITHUB_OUTPUT, which picks the
-// environment App (production) releases it in (rules in lib/release-gate.mjs, docs/plans/production-deploy.md).
+// Run by App (development) once dev has this commit: prints `gate=approval|none` for $GITHUB_OUTPUT. `approval` releases it
+// with App (production) in the production-approval environment, once a reviewer approves; `none` releases nothing
+// (rules in lib/release-gate.mjs, docs/plans/production-deploy.md).
 // Needs the whole history (fetch-depth: 0) and GH_TOKEN. A gate of approval needs the production-approval environment to
 // have a required reviewer: without one it would release with no one asked, so this fails instead and nothing is released.
 const head = process.env.GITHUB_SHA;
@@ -66,7 +67,6 @@ const summary = [
   `Production serves ${deployed ?? 'an unknown commit'}; this is ${head}.`,
   ...reasons.map(reason => `- ${reason}`),
   ...notes.map(note => `- (${note})`),
-  ...(gate === 'auto' ? ['- nothing held: released with no approval'] : []),
 ].join('\n');
 console.error(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);

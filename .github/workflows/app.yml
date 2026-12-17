@@ -5,6 +5,8 @@ on:
     # src/data/breaches.json: the daily update commits the published list back; the page reads the database, so it needs no deploy.
     paths-ignore: ['**/*.md', 'docs/**', 'infra/**', '.github/workflows/infra-*.yml', 'src/data/breaches.json']
   pull_request:
+    # ready_for_review: a draft gets no branch preview, so its preview is made once it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ['**/*.md', 'docs/**', 'infra/**', '.github/workflows/infra-*.yml']
 # A newer push to a pull request stops the run before it. Runs on main are not queued as a whole, or one whose release
 # waits for approval would hold every later one back: the deploys take turns instead (deploy-dev, and App
@@ -149,6 +151,62 @@ jobs:
           enable-cache: true
       - if: steps.affected.outputs.run == 'true'
         run: npm run test:sympy
+  # A pull request's branch preview: the branch built for dev and put under the dev Worker as a Cloudflare Worker Preview
+  # (scripts/branch-preview.mjs), with dev's database and behind dev's Cloudflare Access, its URL posted on the pull
+  # request. It never touches production's Worker or database, and never migrates: a change to the schema is tried on dev
+  # after the merge. Not for drafts (marking one ready makes it) or forks (no secrets). It does not wait for the checks,
+  # so a page can be looked at while they run. App (preview cleanup) deletes the preview when the pull request closes.
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Shared with App (preview cleanup), so a closing pull request's preview is deleted only after one being made has finished.
+    concurrency:
+      group: app-preview-${{ github.head_ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      # Posts the preview's URL on the pull request.
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - uses: ./.github/actions/verify-setup
+        with:
+          clerk-publishable-key: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
+          clerk-secret-key: ${{ secrets.CLERK_SECRET_KEY }}
+      # The dev target with Workers AI, as dev's own deploy builds it.
+      - run: npm run build
+        env:
+          PAIBOT_APP_TARGET: dev
+          PAIBOT_APP_WORKERS_AI: '1'
+      - id: preview
+        name: Deploy the branch preview (under paibot-app-dev)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          PAIBOT_APP_VERSION: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/branch-preview.mjs deploy "$HEAD_REF"
+      # One comment per pull request, updated on every push.
+      - name: Post the preview's URL on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.preview.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- paibot-branch-preview -->'
+          body="$(printf '%s\n**Preview:** %s\n\nCommit %s. Dev database, behind Cloudflare Access; deleted when this pull request closes.' "$marker" "$URL" "${SHA:0:7}")"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty")
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null; fi
+          echo "### Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
   # The browser checks do not hold the deploy back: their flows drive whole pages and now and then time out on CI for reasons
   # of their own, and dev is where a page is looked at anyway. A failure still shows on the run.
   deploy-dev:
@@ -219,9 +277,9 @@ jobs:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/wait-for-deploy.mjs
-  # Once dev has a commit, production gets it too: with no one asked, or, when scripts/release-check.mjs finds a change
-  # held for approval (a migration, a pull request labelled hold-release), after a reviewer approves it on the
-  # production-approval environment. docs/plans/production-deploy.md.
+  # Merging to main releases to dev only. Production gets a commit dev has only once a reviewer approves it on the
+  # production-approval environment (December 2026): scripts/release-check.mjs finds whether production lacks it and
+  # names what in the change needs care (a migration, a pull request labelled hold-release). docs/plans/production-deploy.md.
   release-check:
     needs: deploy-dev
     if: needs.deploy-dev.outputs.deployed == 'true'
@@ -254,7 +312,7 @@ jobs:
         run: node scripts/release-check.mjs >> "$GITHUB_OUTPUT"
   production:
     needs: release-check
-    if: needs.release-check.outputs.gate == 'auto' || needs.release-check.outputs.gate == 'approval'
+    if: needs.release-check.outputs.gate == 'approval'
     permissions:
       # Tags the release.
       contents: write
@@ -262,5 +320,5 @@ jobs:
       actions: read
     uses: ./.github/workflows/app-production.yml
     with:
-      environment: ${{ needs.release-check.outputs.gate == 'auto' && 'production' || 'production-approval' }}
+      environment: production-approval
     secrets: inherit

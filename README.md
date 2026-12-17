@@ -191,11 +191,17 @@ build output are ignored and must not be committed.
 The preview target tries a deploy without touching dev or production: it shares dev's database, so deploy it only
 after dev's migrations (`npm run deploy -- preview`, with the Clerk test keys in the environment).
 
-The development workflow verifies then deploys on main (the browser checks run beside the deploy, not before it), then
-releases the same commit to production (`App (production)`, with post-deploy smoke tests and release tagging): with no
-approval, or after a reviewer approves it when the change since the commit production serves holds a migration, the
-Worker config, the app's workflows, the deploy script or dependencies, or a pull request labelled `hold-release`
-(`scripts/release-check.mjs`; [docs/plans/production-deploy.md](docs/plans/production-deploy.md#自動リリース2026年12月)).
+Every pull request opened from a branch in this repository gets its own preview on `paibot-app-dev`
+(`scripts/branch-preview.mjs`, `wrangler preview`): one Worker, one preview per branch, at
+`<branch>-paibot-app-dev.proud-leaf-50e3.workers.dev` behind the same Access app as dev, with dev's database and
+noindex. The link is posted on the pull request and the preview is deleted when it closes. Draft pull requests get
+none. A preview never migrates, so a schema change is tried on dev after it merges.
+
+The development workflow verifies then deploys main to dev (the browser checks run beside the deploy, not before it).
+Production gets the same commit only after a reviewer approves it on the `production-approval` environment
+(`App (production)`, with post-deploy smoke tests and release tagging); the approval page names a migration or a pull
+request labelled `hold-release` in the change (`scripts/release-check.mjs`;
+[docs/plans/production-deploy.md](docs/plans/production-deploy.md#承認してから本番2026年12月)).
 `App (production)` can still be run by hand for a release, a redeploy or a rollback.
 The one exception is the daily incident list update, which writes the list into dev's
 and production's databases with no release ([docs/breaches.md](docs/breaches.md#releasing)).
