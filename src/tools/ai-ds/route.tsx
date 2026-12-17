@@ -4,7 +4,7 @@ import { AI_DS_BOOK } from './catalog';
 import { getPlayableAiDsSets } from './problems';
 import type { Route } from './+types/route';
 
-// /ai-ds: every learning item by unit (components/practice/home.tsx). Not yet in the app catalog: noindex (see catalog.ts).
+// /ai-ds: every learning item by unit (components/practice/home.tsx). Indexed in Japanese only (see catalog.ts).
 export const loader = ({ request }: Route.LoaderArgs) => homeData(AI_DS_BOOK, request, getPlayableAiDsSets());
 
 export default function AiDs({ loaderData }: Route.ComponentProps) {

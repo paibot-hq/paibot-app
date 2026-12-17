@@ -32,6 +32,7 @@ export const GRADIENT_DESCENT_PATH = "/gradient-descent";
 export const APP_CATALOG = [
   // 学習 / Study
   { slug: "math", href: "/math", tags: ["learn", "math"], status: "published", messageKey: "math" },
+  { slug: "ai-ds", href: "/ai-ds", tags: ["learn", "ai"], status: "published", messageKey: "aiDs" },
   { slug: "quiz", href: "/quiz", tags: ["learn", "game"], status: "published", messageKey: "quiz" },
   { slug: "arith", href: "/arith", tags: ["learn", "math"], status: "published", messageKey: "arith", localOnly: true },
 

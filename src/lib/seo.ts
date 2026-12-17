@@ -2,6 +2,7 @@ import { locales, defaultLocale, isLocale, type Locale } from "../i18n/routing.t
 import { APP_CATALOG, type AppData } from "./app-catalog.ts";
 import { HOME_SECTIONS } from "./home-sections.ts";
 import { MATH_CATALOG } from "./math-catalog.ts";
+import { AI_DS_CATALOG } from "../tools/ai-ds/catalog.ts";
 import { articleLocales } from "../articles/types.ts";
 
 // Pure helpers only — no env access here. This module is reachable from
@@ -18,20 +19,29 @@ const sitePaths = ["", ...HOME_SECTIONS.map(section => `/${section}`), "/apps", 
 // The math drills' public pages: each published unit and each of its learning items (a coming-soon unit stays out;
 // practice sets are not listed, they are reached from the item).
 const mathSetPaths = MATH_CATALOG.filter(unit => unit.status === "published").flatMap(unit => [`/math/${unit.id}`, ...unit.items.map(item => `/math/${unit.id}/${item.id}`)]);
+// The AI and data science book's learning items (Japanese only, see pathLocales; the tests are drawn anew and not listed).
+const aiDsItemPaths = AI_DS_CATALOG.flatMap(unit => unit.items.map(item => `/ai-ds/${unit.id}/${item.id}`));
 export const publicPaths: readonly string[] = [
   ...sitePaths,
   ...(APP_CATALOG as readonly AppData[]).filter(app => app.status === "published" && app.href && !app.private).map(app => app.href!),
   ...mathSetPaths,
+  ...aiDsItemPaths,
 ];
 
 export function localizedUrl(origin: string, locale: Locale, path: string) {
   return `${origin}/${locale}${path}`;
 }
 
-// The locales a public path is served in, for hreflang and the sitemap.
+// For hreflang and the sitemap.
+// The locales a public path is indexed in. A path not served in some locale 404s there, except the AI and data science book's,
+// whose English and Chinese pages are served (a translated frame around Japanese text) but kept out of search results.
+export const isAiDsPath = (path: string) => path === "/ai-ds" || path.startsWith("/ai-ds/");
 export function pathLocales(path: string): readonly Locale[] {
+  if (isAiDsPath(path)) return aiDsLocales;
   return path.startsWith("/articles/") ? articleLocales : locales;
 }
+// The AI and data science book's explanations and problems are in Japanese only (src/tools/ai-ds/catalog.ts).
+const aiDsLocales: readonly Locale[] = ["ja"];
 
 // x-default is the locale-less URL (e.g. https://paibot.app/), which
 // routes/redirect.ts sends to the visitor's language - what Google recommends

@@ -60,10 +60,12 @@ test('every lesson belongs to an item and is shown only once reviewed', () => {
   }
 });
 
-test('the pages stay out of search results until the tool is registered', () => {
-  assert.ok(isUnpublishedAiDsPath('/ja/ai-ds'));
+test('the Japanese pages are in search results; the English and Chinese ones, a frame around Japanese text, are not', () => {
+  assert.ok(!isUnpublishedAiDsPath('/ja/ai-ds'));
+  assert.ok(!isUnpublishedAiDsPath('/ja/ai-ds/stats/descriptive'));
   assert.ok(isUnpublishedAiDsPath('/en/ai-ds/stats/descriptive/1'));
   assert.ok(isUnpublishedAiDsPath('/zh/ai-ds.data'));
-  assert.ok(!isUnpublishedAiDsPath('/ja/ai-dsx'));
+  assert.ok(isUnpublishedAiDsPath('/en/ai-ds'));
+  assert.ok(!isUnpublishedAiDsPath('/en/ai-dsx'));
   assert.ok(!isUnpublishedAiDsPath('/ja/math'));
 });

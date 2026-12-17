@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { launchBrowser } from './lib/browser.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 import { locales } from '../../src/i18n/routing.ts';
-import { pathLocales, publicPaths } from '../../src/lib/seo.ts';
+import { isAiDsPath, pathLocales, publicPaths } from '../../src/lib/seo.ts';
 import { APP_CATALOG, GRADIENT_DESCENT_PATH } from '../../src/lib/app-catalog.ts';
 
 const base = new URL(process.env.CHECK_BROWSER_BASE_URL ?? 'http://localhost:3002').origin;
@@ -12,7 +12,9 @@ const siteOrigin = new URL(process.env.CHECK_SITE_URL ?? 'https://dev.paibot.app
 // Every public page but the math drills' unit and item pages (hundreds, covered by the math flow and the catalog check):
 // the math list and a few of them stand for the rest.
 const MATH_SAMPLE = ['/math', '/math/arith', '/math/signed', '/math/factorization', '/math/pythagoras', '/math/arith/order-of-operations', '/math/signed/four-operations', '/math/factorization/trinomial', '/math/pythagoras/sides'];
-const paths = publicPaths.filter(path => !path.startsWith('/math/') || MATH_SAMPLE.includes(path));
+// The AI and data science book's 89 item pages, the same way.
+const AI_DS_SAMPLE = ['/ai-ds/stats/probability', '/ai-ds/arch/transformer'];
+const paths = publicPaths.filter(path => (!path.startsWith('/math/') || MATH_SAMPLE.includes(path)) && (!path.startsWith('/ai-ds/') || AI_DS_SAMPLE.includes(path)));
 const indexable = process.env.CHECK_SITE_INDEXABLE === 'true';
 // Clerk settings are independent of Worker releases. Production uses Google only;
 // the development instance retains email authentication for isolated test users.
@@ -92,9 +94,15 @@ try {
     for (const path of paths) {
       const pathname = `/${locale}${path}`;
       if (!pathLocales(path).includes(locale)) {
-        // A page served in other locales only (a Japan-only exam) 404s here.
         const res = await request(pathname);
-        assert.equal(res.status, 404, pathname);
+        if (isAiDsPath(path)) {
+          // The AI and data science book's English and Chinese pages: served, never indexed.
+          assert.equal(res.status, 200, pathname);
+          assert.match(res.headers.get('x-robots-tag') ?? '', /noindex/, `${pathname}: kept out of search`);
+        } else {
+          // A page served in other locales only (a Japan-only exam) 404s here.
+          assert.equal(res.status, 404, pathname);
+        }
         await res.body?.cancel();
         continue;
       }

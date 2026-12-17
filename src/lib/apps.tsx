@@ -708,6 +708,18 @@ function BackpropIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+function AiDsIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" {...props}>
+      <path d="M4 20h16 M7 20v-5 M11 20v-9 M15 20v-6 M19 20V7" />
+      <circle cx="7" cy="9" r="1.5" />
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="17" cy="8" r="1.5" />
+      <path d="M8.2 8.1 10.8 5.9 M13.3 5.8 15.8 7.3" />
+    </svg>
+  );
+}
+
 function AttentionIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" {...props}>
@@ -726,7 +738,7 @@ const APP_ICONS: Record<AppSlug, Icon> = {
   backprop: BackpropIcon,
   transformer: TransformerIcon,
   attention: AttentionIcon,
-  math: MathIcon, quiz: QuizIcon, arith: ArithIcon,
+  math: MathIcon, "ai-ds": AiDsIcon, quiz: QuizIcon, arith: ArithIcon,
   linux: CodeRunnerIcon, json: JsonIcon, base64: Base64Icon, urlencode: UrlencodeIcon, "llm-memory": LlmMemoryIcon, "code-runner": CodeRunnerIcon, sql: SqlIcon, "browser-ai": BrowserAiIcon,
   wc: WcIcon, password: PasswordIcon, "mosaic": MosaicIcon, stopwatch: StopwatchIcon, "business-card": CardIcon, resignation: ResignationIcon,
   ip: IpIcon, domain: DomainIcon, cidr: CidrIcon, "site-check": PulseIcon,
