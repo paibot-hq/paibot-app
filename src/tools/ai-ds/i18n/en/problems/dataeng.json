@@ -1,0 +1,302 @@
+{
+  "dataeng-001": {
+    "question": "We run \"SELECT name FROM employees WHERE age >= 30 ORDER BY age DESC;\" on the following table. Choose the correct result. The result rows are listed from top to bottom. Table employees: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{Tanaka} & \\text{Sales} & 28 \\\\ \\hline 2 & \\text{Sato} & \\text{Dev} & 35 \\\\ \\hline 3 & \\text{Suzuki} & \\text{Sales} & 30 \\\\ \\hline 4 & \\text{Takahashi} & \\text{Admin} & 42 \\\\ \\hline 5 & \\text{Ito} & \\text{Dev} & 25 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "3 rows: Suzuki, Sato, Takahashi (in this order)",
+      "2 rows: Takahashi, Sato (in this order)",
+      "3 rows: Takahashi, Sato, Suzuki (in this order)",
+      "5 rows: Takahashi, Sato, Suzuki, Tanaka, Ito (in this order)"
+    ],
+    "explanation": "WHERE age >= 30 includes exactly 30, so 3 rows remain: Sato (35), Suzuki (30) and Takahashi (42). ORDER BY age DESC sorts by age from largest to smallest, giving Takahashi, Sato, Suzuki. Suzuki, Sato, Takahashi is the result of confusing it with ascending order (ASC), and the 2 rows Takahashi and Sato come from reading >= as > and dropping the 30-year-old. Listing all 5 rows is the result of dropping the WHERE condition and only sorting."
+  },
+  "dataeng-002": {
+    "question": "From the following table products, we want the name of products whose price is between 500 and 1000 inclusive, from lowest price to highest. Choose the SQL that does this. Table products: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{price} \\\\ \\hline 1 & \\text{pen} & 120 \\\\ \\hline 2 & \\text{notebook} & 500 \\\\ \\hline 3 & \\text{folder} & 800 \\\\ \\hline 4 & \\text{calculator} & 1000 \\\\ \\hline 5 & \\text{bag} & 2500 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "\"SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price;\"",
+      "\"SELECT name FROM products WHERE price > 500 AND price < 1000 ORDER BY price;\"",
+      "\"SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price DESC;\"",
+      "\"SELECT name FROM products WHERE price >= 500 OR price <= 1000 ORDER BY price;\""
+    ],
+    "explanation": "BETWEEN 500 AND 1000 includes both ends and means the same as 500 <= price AND price <= 1000. ORDER BY price uses the default ascending order, so it returns notebook, folder, calculator in that order. Using > and < drops the 500-yen and 1000-yen ends, leaving only folder. DESC sorts from largest to smallest. Joining with OR returns all 5 rows, since every price satisfies one of the 2 conditions."
+  },
+  "dataeng-003": {
+    "question": "We run \"SELECT name FROM employees WHERE dept = 'Sales' OR dept = 'Dev' AND age >= 30 ORDER BY id;\" on the following table. Choose the correct result. The result rows are listed from top to bottom. Table employees: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{Tanaka} & \\text{Sales} & 28 \\\\ \\hline 2 & \\text{Sato} & \\text{Dev} & 35 \\\\ \\hline 3 & \\text{Suzuki} & \\text{Sales} & 30 \\\\ \\hline 4 & \\text{Takahashi} & \\text{Admin} & 42 \\\\ \\hline 5 & \\text{Ito} & \\text{Dev} & 25 \\\\ \\hline 6 & \\text{Watanabe} & \\text{Sales} & 24 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "2 rows: Sato, Suzuki (in this order)",
+      "3 rows: Tanaka, Suzuki, Watanabe (in this order)",
+      "5 rows: Tanaka, Sato, Suzuki, Ito, Watanabe (in this order)",
+      "4 rows: Tanaka, Sato, Suzuki, Watanabe (in this order)"
+    ],
+    "explanation": "AND is evaluated before OR, so the condition reads as dept = 'Sales' OR (dept = 'Dev' AND age >= 30). Tanaka, Suzuki and Watanabe from Sales, plus Sato from Dev who is 30 or older, remain, giving Tanaka, Sato, Suzuki, Watanabe in id order. Getting only Sato and Suzuki is what happens if you read it as (Sales OR Dev) AND age >= 30. Ignoring the age condition lets Ito in too, and dropping the Dev condition leaves only the 3 people in Sales. To make the intent clear, add parentheses."
+  },
+  "dataeng-004": {
+    "question": "We run \"SELECT name FROM results ORDER BY team, score DESC;\" on the following table. Choose the correct result. The result rows are listed from top to bottom. Table results: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{team} & \\text{score} \\\\ \\hline 1 & \\text{Aoki} & 1 & 72 \\\\ \\hline 2 & \\text{Ishii} & 2 & 85 \\\\ \\hline 3 & \\text{Ueda} & 1 & 90 \\\\ \\hline 4 & \\text{Endo} & 2 & 64 \\\\ \\hline 5 & \\text{Ono} & 1 & 81 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "5 rows: Ueda, Ishii, Ono, Aoki, Endo (in this order)",
+      "5 rows: Ueda, Ono, Aoki, Ishii, Endo (in this order)",
+      "5 rows: Ishii, Endo, Ueda, Ono, Aoki (in this order)",
+      "5 rows: Aoki, Ono, Ueda, Endo, Ishii (in this order)"
+    ],
+    "explanation": "When ORDER BY has several columns, rows are first sorted by the first column, and rows with the same value there are sorted by the second column. DESC applies only to score, right before it, and team gets the default ascending order. That gives Ueda (90), Ono (81) and Aoki (72) of team 1, followed by Ishii (85) and Endo (64) of team 2. Sorting by score alone gives Ueda, Ishii, …, and applying DESC to team as well puts team 2 first."
+  },
+  "dataeng-005": {
+    "question": "In the following table, a NULL in city means no address has been registered. We run \"SELECT name FROM members WHERE city <> 'Tokyo' ORDER BY id;\" on this table. Choose the correct result. The result rows are listed from top to bottom. Table members: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{city} \\\\ \\hline 1 & \\text{Aoki} & \\text{Tokyo} \\\\ \\hline 2 & \\text{Ishii} & \\text{NULL} \\\\ \\hline 3 & \\text{Ueda} & \\text{Osaka} \\\\ \\hline 4 & \\text{Endo} & \\text{NULL} \\\\ \\hline 5 & \\text{Ono} & \\text{Tokyo} \\\\ \\hline 6 & \\text{Kato} & \\text{Nagoya} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "4 rows: Ishii, Ueda, Endo, Kato (in this order)",
+      "It gives an error",
+      "2 rows: Ueda, Kato (in this order)",
+      "2 rows: Aoki, Ono (in this order)"
+    ],
+    "explanation": "The comparison with NULL, city <> 'Tokyo', is neither true nor false but UNKNOWN, and WHERE keeps only rows where the condition is TRUE. So Ishii and Endo, whose address is NULL, aren't returned, and the result is 2 rows, Ueda and Kato. To include the NULL rows too, add OR city IS NULL. A comparison with NULL doesn't give an error. Aoki and Ono are the rows where city = 'Tokyo'."
+  },
+  "dataeng-006": {
+    "question": "We run \"SELECT store, SUM(amount) FROM sales GROUP BY store ORDER BY store;\" on the following table. Choose the correct result. The result rows are listed from top to bottom. Table sales: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{store} & \\text{amount} \\\\ \\hline 1 & \\text{A} & 300 \\\\ \\hline 2 & \\text{B} & 500 \\\\ \\hline 3 & \\text{A} & 200 \\\\ \\hline 4 & \\text{C} & 400 \\\\ \\hline 5 & \\text{B} & 100 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "3 rows: (A, 2), (B, 2), (C, 1) (in this order)",
+      "3 rows: (A, 500), (B, 600), (C, 400) (in this order)",
+      "3 rows: (A, 250), (B, 300), (C, 400) (in this order)",
+      "3 rows: (A, 1500), (B, 1500), (C, 1500) (in this order)"
+    ],
+    "explanation": "GROUP BY store bundles the rows by store, and SUM(amount) totals each store's amount. A is 300 + 200 = 500, B is 500 + 100 = 600, and C is 400. (A, 2) and so on are COUNT, which counts rows; (A, 250) and so on are AVG, the average; and (A, 1500) and so on are the mistake of attaching the whole table's total of 1500 to each store without splitting by store."
+  },
+  "dataeng-007": {
+    "question": "In the following table, a NULL in rating means no answer. We run \"SELECT COUNT(*), COUNT(rating), COUNT(DISTINCT rating) FROM survey;\" on this table. Choose the correct result. Table survey: $\\begin{array}{|c|c|}\\hline \\text{id} & \\text{rating} \\\\ \\hline 1 & 4 \\\\ \\hline 2 & \\text{NULL} \\\\ \\hline 3 & 5 \\\\ \\hline 4 & 4 \\\\ \\hline 5 & \\text{NULL} \\\\ \\hline 6 & 3 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "1 row: (6, 6, 3)",
+      "1 row: (4, 4, 3)",
+      "1 row: (6, 4, 4)",
+      "1 row: (6, 4, 3)"
+    ],
+    "explanation": "COUNT(*) counts the number of rows including NULL, so it's 6. COUNT(rating) counts only the rows where rating isn't NULL, so it's 4. COUNT(DISTINCT rating) is the number of different values excluding NULL, 3, 4 and 5, so it's 3. (6, 6, 3) is the mistake of thinking COUNT(column) also counts NULL, (4, 4, 3) is the mistake of thinking COUNT(*) also excludes NULL rows, and (6, 4, 4) is the mistake of counting NULL as a kind of value too."
+  },
+  "dataeng-008": {
+    "question": "From the following table orders, we want cid and the total amount for customers (cid) with 2 or more orders, from smallest cid to largest. Choose the SQL that does this. Table orders: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{cid} & \\text{amount} \\\\ \\hline 1 & 101 & 1200 \\\\ \\hline 2 & 102 & 800 \\\\ \\hline 3 & 101 & 500 \\\\ \\hline 4 & 103 & 300 \\\\ \\hline 5 & 102 & 700 \\\\ \\hline 6 & 101 & 400 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "\"SELECT cid, SUM(amount) FROM orders WHERE COUNT(*) >= 2 GROUP BY cid ORDER BY cid;\"",
+      "\"SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;\"",
+      "\"SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING SUM(amount) >= 2 ORDER BY cid;\"",
+      "\"SELECT cid, COUNT(*) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;\""
+    ],
+    "explanation": "To filter by the count per group, use HAVING COUNT(*) >= 2 after GROUP BY. The result is (101, 2100) and (102, 1500). WHERE is evaluated one row at a time before the groups are made, so writing the aggregate function COUNT(*) there gives an error. HAVING SUM(amount) >= 2 filters by amount, so every customer remains. Writing COUNT(*) in SELECT returns the count instead of the total amount."
+  },
+  "dataeng-009": {
+    "question": "In the following table, a NULL in stars means a review with no star rating. We run \"SELECT item, AVG(stars) FROM reviews GROUP BY item ORDER BY item;\" on this table. Choose the correct result. The result rows are listed from top to bottom. Table reviews: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{item} & \\text{stars} \\\\ \\hline 1 & \\text{X} & 4 \\\\ \\hline 2 & \\text{X} & \\text{NULL} \\\\ \\hline 3 & \\text{Y} & 3 \\\\ \\hline 4 & \\text{X} & 2 \\\\ \\hline 5 & \\text{Y} & \\text{NULL} \\\\ \\hline 6 & \\text{Y} & 5 \\\\ \\hline 7 & \\text{X} & \\text{NULL} \\\\ \\hline 8 & \\text{Y} & 4 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "2 rows: (X, 1.5), (Y, 3) (in this order)",
+      "2 rows: (X, 6), (Y, 12) (in this order)",
+      "2 rows: (X, 3), (Y, 4) (in this order)",
+      "2 rows: (X, 2), (Y, 3) (in this order)"
+    ],
+    "explanation": "AVG excludes the NULL rows and divides the sum of the non-NULL values by the number of non-NULL values. X is (4 + 2) / 2 = 3, and Y is (3 + 5 + 4) / 3 = 4. (X, 1.5), (Y, 3) is the mistake of treating NULL as 0 and dividing by 4 rows, giving 6 / 4 for X and 12 / 4 for Y. (X, 6), (Y, 12) is the total, SUM, and (X, 2), (Y, 3) is the result of COUNT(stars), which counts the non-NULL values."
+  },
+  "dataeng-010": {
+    "question": "We run \"SELECT room, COUNT(*) FROM students WHERE score >= 60 GROUP BY room HAVING COUNT(*) >= 2 ORDER BY room;\" on the following table. Choose the correct result. The result rows are listed from top to bottom. Table students: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{room} & \\text{score} \\\\ \\hline 1 & \\text{A} & 80 \\\\ \\hline 2 & \\text{B} & 70 \\\\ \\hline 3 & \\text{C} & 90 \\\\ \\hline 4 & \\text{A} & 55 \\\\ \\hline 5 & \\text{C} & 62 \\\\ \\hline 6 & \\text{B} & 50 \\\\ \\hline 7 & \\text{A} & 65 \\\\ \\hline 8 & \\text{C} & 58 \\\\ \\hline 9 & \\text{B} & 40 \\\\ \\hline 10 & \\text{C} & 45 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "2 rows: (A, 2), (C, 2) (in this order)",
+      "3 rows: (A, 2), (B, 1), (C, 2) (in this order)",
+      "3 rows: (A, 3), (B, 3), (C, 4) (in this order)",
+      "2 rows: (B, 2), (C, 2) (in this order)"
+    ],
+    "explanation": "Processing goes WHERE, GROUP BY, HAVING, in that order. First, keeping only the rows with score >= 60 leaves 2 rows for A, 80 and 65; 1 row for B, 70; and 2 rows for C, 90 and 62. Next, HAVING COUNT(*) >= 2 removes B, which has only 1 row, giving (A, 2), (C, 2). The result that keeps B is the mistake of ignoring HAVING, and (A, 3) and so on are the mistake of ignoring WHERE and counting every row. (B, 2), (C, 2) is the mistake of counting the rows under 60 points."
+  },
+  "dataeng-011": {
+    "question": "We run \"SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON c.cid = o.cid;\" on the following 2 tables. Choose the correct number of result rows. Table customers: $\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{Aoki} \\\\ \\hline 2 & \\text{Ishii} \\\\ \\hline 3 & \\text{Ueda} \\\\ \\hline \\end{array}$, table orders: $\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 101 & 1 & 500 \\\\ \\hline 102 & 3 & 800 \\\\ \\hline 103 & 1 & 300 \\\\ \\hline 104 & 4 & 200 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "4 rows",
+      "3 rows",
+      "12 rows",
+      "5 rows"
+    ],
+    "explanation": "INNER JOIN returns only the pairs that satisfy the ON condition c.cid = o.cid. Aoki (cid 1) connects to 2 rows, orders 101 and 103, and Ueda (cid 3) to 1 row, order 102, for a total of 3 rows. Ishii, who has no orders, and order 104 with cid 4, which isn't in customers, aren't returned. 4 rows is a LEFT JOIN that also keeps Ishii, 5 rows is a FULL OUTER JOIN that also keeps order 104, and 12 rows is the number of rows of every combination with no condition ($3 \\times 4$)."
+  },
+  "dataeng-012": {
+    "question": "We run \"SELECT c.name, o.amount FROM customers c LEFT JOIN orders o ON c.cid = o.cid ORDER BY c.cid, o.oid;\" on the following 2 tables. Choose the correct result. The result rows are listed from top to bottom. Table customers: $\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{Mori} \\\\ \\hline 2 & \\text{Hayashi} \\\\ \\hline 3 & \\text{Hara} \\\\ \\hline \\end{array}$, table orders: $\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 201 & 1 & 400 \\\\ \\hline 202 & 1 & 600 \\\\ \\hline 203 & 3 & 900 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "4 rows: (Mori, 400), (Mori, 600), (Hayashi, NULL), (Hara, 900) (in this order)",
+      "3 rows: (Mori, 400), (Mori, 600), (Hara, 900) (in this order)",
+      "4 rows: (Mori, 400), (Mori, 600), (Hayashi, 0), (Hara, 900) (in this order)",
+      "3 rows: (Mori, 400), (Hayashi, NULL), (Hara, 900) (in this order)"
+    ],
+    "explanation": "LEFT JOIN keeps every row of the left table customers, and if there's no corresponding row in the right table, it sets the right columns to NULL. Mori has 2 orders, so becomes 2 rows, and Hayashi, with no orders, becomes 1 row with amount NULL. Hayashi disappearing is the result of an INNER JOIN. What goes in when there's no corresponding row is NULL, not 0. Also, if 1 customer has several corresponding orders, the rows increase by that number."
+  },
+  "dataeng-013": {
+    "question": "From the following 2 tables, we want the name of customers who have never ordered, from smallest cid to largest. Choose the SQL that does this. Table customers: $\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{Aoki} \\\\ \\hline 2 & \\text{Ishii} \\\\ \\hline 3 & \\text{Ueda} \\\\ \\hline 4 & \\text{Endo} \\\\ \\hline \\end{array}$, table orders: $\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 301 & 1 & 1000 \\\\ \\hline 302 & 3 & 500 \\\\ \\hline 303 & 1 & 700 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "\"SELECT c.name FROM customers c INNER JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;\"",
+      "\"SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NOT NULL ORDER BY c.cid;\"",
+      "\"SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;\"",
+      "\"SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid AND o.oid IS NULL ORDER BY c.cid;\""
+    ],
+    "explanation": "When LEFT JOIN keeps every customer, o.oid is NULL only for customers with no orders. Filtering with WHERE o.oid IS NULL after the join returns Ishii and Endo. With INNER JOIN, customers with no orders disappear at the join itself, so you get 0 rows. With IS NOT NULL, the customers with orders, Aoki (2 rows) and Ueda, are returned. Writing o.oid IS NULL in ON only means no orders get connected, and because of the LEFT JOIN all 4 customers are returned."
+  },
+  "dataeng-014": {
+    "question": "We run \"SELECT c.name, COUNT(*) FROM customers c LEFT JOIN orders o ON c.cid = o.cid GROUP BY c.cid, c.name ORDER BY c.cid;\" on the following 2 tables. Choose the correct result. The result rows are listed from top to bottom. Table customers: $\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{Aoki} \\\\ \\hline 2 & \\text{Ishii} \\\\ \\hline 3 & \\text{Ueda} \\\\ \\hline \\end{array}$, table orders: $\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 401 & 1 & 300 \\\\ \\hline 402 & 3 & 900 \\\\ \\hline 403 & 1 & 600 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "3 rows: (Aoki, 2), (Ishii, 0), (Ueda, 1) (in this order)",
+      "2 rows: (Aoki, 2), (Ueda, 1) (in this order)",
+      "3 rows: (Aoki, 1), (Ishii, 1), (Ueda, 1) (in this order)",
+      "3 rows: (Aoki, 2), (Ishii, 1), (Ueda, 1) (in this order)"
+    ],
+    "explanation": "The LEFT JOIN result is 2 rows for Aoki, 1 row for Ishii (with the order columns NULL) and 1 row for Ueda. COUNT(*) counts rows including those with NULL, so Ishii, who has no orders, also gets 1. To get 0 as the number of orders, use COUNT(o.oid), which doesn't count NULL. Ishii disappearing is what happens with an INNER JOIN. Even with LEFT JOIN, a customer with several orders isn't merged into 1 row; there's 1 row per order."
+  },
+  "dataeng-015": {
+    "question": "There's a sales table sales and a price table prices. For product A, prices still holds 2 rows, the price before a price change (100) and after it (120), with no column to tell them apart. Choose the value of the result when we run \"SELECT SUM(s.qty * p.price) FROM sales s INNER JOIN prices p ON s.code = p.code;\" on these 2 tables. Table sales: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{code} & \\text{qty} \\\\ \\hline 1 & \\text{A} & 2 \\\\ \\hline 2 & \\text{B} & 1 \\\\ \\hline 3 & \\text{A} & 3 \\\\ \\hline \\end{array}$, table prices: $\\begin{array}{|c|c|}\\hline \\text{code} & \\text{price} \\\\ \\hline \\text{A} & 100 \\\\ \\hline \\text{A} & 120 \\\\ \\hline \\text{B} & 500 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "1000",
+      "1100",
+      "1600",
+      "1050"
+    ],
+    "explanation": "prices has 2 rows with code A, so each sales row for A connects to 2 rows, and the number of rows after the join increases. The A rows give $2 \\times 100 + 2 \\times 120 + 3 \\times 100 + 3 \\times 120 = 1100$, and B gives $1 \\times 500 = 500$, for a total of 1600. 1000 is the value using only the price before the change, 1100 the value using only the price after it, and 1050 the value using 110, the average of A's 2 prices. Before joining, you need to check whether the join key is unique in the right table."
+  },
+  "dataeng-016": {
+    "question": "Which of the following best describes a primary key (PRIMARY KEY) in a relational database?",
+    "choices": [
+      "A column that refers to the primary key values of another table, allowing only values that exist in the referenced table.",
+      "A column constraint that doesn't allow duplicate values but allows NULL, and can be set on any number of columns in 1 table.",
+      "A column (or set of columns) for uniquely identifying each row of a table, allowing neither duplicate values nor NULL.",
+      "A structure that keeps a mapping from column values to row positions separately from the table, to speed up searches."
+    ],
+    "explanation": "A primary key is a column or set of columns for uniquely identifying each row of a table; it allows neither duplicate values nor NULL, and you define just 1 per table. Referring to another table's primary key is a foreign key, and forbidding duplicates while allowing NULL and being attachable to several columns is the UNIQUE constraint. The structure that speeds up searches is an index, a different concept from the primary key (many databases automatically create an index on the primary key)."
+  },
+  "dataeng-017": {
+    "question": "The following table clubs records students (id, name) and the clubs they belong to (club), and it doesn't satisfy first normal form. Which of the following best describes the reason and how to fix it? $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{club} \\\\ \\hline 1 & \\text{Aoki} & \\text{soccer, photography} \\\\ \\hline 2 & \\text{Ishii} & \\text{shogi} \\\\ \\hline 3 & \\text{Ueda} & \\text{photography, cooking} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "There's a column determined by just part of the primary key, so split that column into another table together with that part of the primary key.",
+      "There's a column determined by a non-key column, so split that column into another table.",
+      "The same club name appears in several rows, so replace club names with numeric club codes.",
+      "1 cell holds multiple values, so split it into a table that holds 1 student-club pair per row."
+    ],
+    "explanation": "First normal form is the state where every cell holds only 1 value (a value not split any further). When 1 cell holds multiple values, like \"soccer, photography\" in the club column, even writing a condition to pull out \"students in the photography club\" becomes hard. Split it into a students table (id, name) and a table that holds 1 student-club pair per row (id, club). Removing partial functional dependencies is about second normal form, and removing transitive functional dependencies is about third normal form. Replacing names with codes doesn't fix the problem of 1 cell holding multiple values."
+  },
+  "dataeng-018": {
+    "question": "The primary key of the following table orderitems is the pair orderid and code. Which of the following best explains why this table doesn't satisfy second normal form? $\\begin{array}{|c|c|c|c|}\\hline \\text{orderid} & \\text{code} & \\text{pname} & \\text{qty} \\\\ \\hline 1 & \\text{P1} & \\text{pen} & 3 \\\\ \\hline 1 & \\text{P2} & \\text{notebook} & 1 \\\\ \\hline 2 & \\text{P1} & \\text{pen} & 5 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "pname is determined by code alone, which is part of the primary key (there's a partial functional dependency).",
+      "qty is determined by the whole primary key, the pair orderid and code (neither one alone determines it).",
+      "The same orderid value (order number 1) appears in 2 rows, so the primary key values are duplicated.",
+      "pname is determined by qty, a non-key column (there's a transitive functional dependency)."
+    ],
+    "explanation": "Second normal form is the state where first normal form is satisfied and no non-key column depends on just part of the primary key (there's no partial functional dependency). pname is determined by code alone, regardless of the order number, so there's a partial functional dependency. Splitting it into a products table (code, pname) and an order line items table (orderid, code, qty) gives second normal form. qty being determined by the whole primary key is the correct form, not a problem. The primary key is the pair orderid and code, so orderid alone repeating isn't a duplicate primary key. And pname isn't determined by qty either."
+  },
+  "dataeng-019": {
+    "question": "The primary key of the following table employees is empid, and it satisfies second normal form but not third normal form. Which of the following best pairs a problem that occurs in this table with the fix that brings it to third normal form? $\\begin{array}{|c|c|c|c|}\\hline \\text{empid} & \\text{name} & \\text{deptid} & \\text{deptname} \\\\ \\hline 1 & \\text{Aoki} & \\text{D1} & \\text{Sales Dept.} \\\\ \\hline 2 & \\text{Ishii} & \\text{D2} & \\text{Dev Dept.} \\\\ \\hline 3 & \\text{Ueda} & \\text{D1} & \\text{Sales Dept.} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "1 employee can't belong to 2 departments, so allow multiple department IDs to be put together in the deptid column.",
+      "empid alone can't tell rows apart, so change the primary key to the pair of 2 columns empid and deptid so that rows can be uniquely identified.",
+      "When a department name changes, all the D1 rows must be fixed or a contradiction arises, so split out a departments table (deptid, deptname).",
+      "deptname is the same information you can get from deptid, so just deleting the deptname column is enough; the department name information isn't lost even without splitting the table."
+    ],
+    "explanation": "deptname is determined not by the primary key empid but by deptid, a non-key column (the transitive functional dependency empid → deptid → deptname). So when a department name changes, forgetting to fix even 1 of the D1 rows creates a contradiction (an update anomaly), and deleting D2's only employee also deletes the name of the Dev Dept. (a deletion anomaly). Splitting out a departments table (deptid, deptname) and keeping only deptid in the employees table gives third normal form. Putting multiple values in 1 column breaks first normal form. empid already uniquely tells rows apart, and deleting the deptname column puts the table in the shape of third normal form, but the department name information itself is lost."
+  },
+  "dataeng-020": {
+    "question": "The table members, created with \"CREATE TABLE members (id INTEGER PRIMARY KEY, email VARCHAR(100) NOT NULL UNIQUE, age INTEGER CHECK (age >= 0));\", holds only the row (1, 'tanaka@example.com', 30). Choose the INSERT statement that adds a row without an error when run next.",
+    "choices": [
+      "\"INSERT INTO members VALUES (2, 'tanaka@example.com', 25);\"",
+      "\"INSERT INTO members VALUES (4, 'ito@example.com', NULL);\"",
+      "\"INSERT INTO members VALUES (3, NULL, 40);\"",
+      "\"INSERT INTO members VALUES (1, 'mori@example.com', 20);\""
+    ],
+    "explanation": "A CHECK constraint rejects only rows where the condition is false (FALSE). When age is NULL, age >= 0 is UNKNOWN, so the row with id 4 is added. For columns where you want to reject NULL, add NOT NULL too. The row with id 2 violates the UNIQUE constraint because its email duplicates the existing row's, the row with id 3 violates the NOT NULL constraint because its email is NULL, and the row with id 1 violates the PRIMARY KEY constraint because the primary key is duplicated."
+  },
+  "dataeng-021": {
+    "question": "What is the storage place called that stores large amounts of data in different formats, such as access logs, images and JSON, without processing and in their original format, before their use is decided? Choose the best answer.",
+    "choices": [
+      "Data warehouse (DWH)",
+      "Data lake",
+      "Data mart",
+      "A database for business processing such as ordering (OLTP)"
+    ],
+    "explanation": "A place that stores both structured and unstructured data in its original format is called a data lake. A data warehouse is a place that integrates and cleans data from several systems for analysis and stores it over time, in a format (schema) decided in advance. A data mart is a part cut out of a DWH or similar for what a particular department or purpose needs. A database for OLTP is for recording and updating daily transactions 1 at a time, and isn't suited to storing and analyzing large amounts of data."
+  },
+  "dataeng-022": {
+    "question": "Among the cloud service models, choose the one where the user deploys and runs applications they built themselves on top of programming languages and a runtime environment provided by the provider, and the provider manages the infrastructure such as servers, the OS, storage and the network.",
+    "choices": [
+      "IaaS (Infrastructure as a Service)",
+      "SaaS (Software as a Service)",
+      "PaaS (Platform as a Service)",
+      "On-premises (running on your own company's equipment)"
+    ],
+    "explanation": "In the definition of NIST SP 800-145 (The NIST Definition of Cloud Computing), PaaS is where the user deploys their own applications with the languages and tools the provider offers and doesn't manage the infrastructure below. With IaaS, the user installs and manages the OS and applications themselves, and the provider manages the physical infrastructure below that. SaaS is the form where you use an application the provider has prepared. On-premises means running on your own company's equipment, and it isn't a cloud service model."
+  },
+  "dataeng-023": {
+    "question": "A system mainly runs analyses that, from a sales table of hundreds of millions of rows, each time read just a few columns (date, region, amount and so on) and aggregate them by month and region. Which of the following best explains why column-oriented (columnar) storage suits this use?",
+    "choices": [
+      "You only need to read the columns the aggregation needs, and since the values of the same column are stored together, it's also easy to compress.",
+      "All the columns of 1 row are stored together, so adding or updating 1 order is fast.",
+      "The more finely you normalize the tables and the more joins you make, the less data is read during aggregation.",
+      "It's a structure that keeps all data in memory, so aggregation finishes in a constant time regardless of table size."
+    ],
+    "explanation": "Column-oriented storage stores values grouped by column, so you can read out only the few columns used for aggregation, and since similar values follow one another in the same column, compression works well too. Many DWHs for analysis (OLAP) use this approach. Storing all the columns of a row together and being good at adding or updating 1 record is row-oriented storage, which suits business processing (OLTP). More joins tend to make aggregation heavier, if anything, and even with column-oriented storage the amount of data read grows with the size of the table, so aggregation time doesn't become constant."
+  },
+  "dataeng-024": {
+    "question": "Which of the following best describes ETL and ELT, methods of data integration?",
+    "choices": [
+      "ETL and ELT are different names for the same process; there's no difference in where or when data is transformed, and they're only called differently depending on the product.",
+      "ELT is a method that loads data into the DWH as it is without transforming it, and does no processing to clean up the data before analysis.",
+      "ETL is a method that integrates data in real time, and ELT is a batch method that integrates data in bulk, such as at night.",
+      "ETL transforms data and then writes it to the DWH; ELT writes it to the DWH and then transforms it inside the DWH."
+    ],
+    "explanation": "ETL goes in the order Extract, Transform, Load, transforming the data on a dedicated server or similar before putting it into the DWH. ELT first writes the extracted data to the DWH or data lake and does the transformation inside it with SQL or similar, so the DWH's processing power can be used for transformation. ELT is often used with powerful cloud DWHs, and since the original data can be kept, the transformation can also be redone later. ELT still transforms the data; only the order differs. Real-time versus batch is not the difference between ETL and ELT."
+  },
+  "dataeng-025": {
+    "question": "With Hadoop MapReduce, we count how often words appear across many documents. The Map processing outputs a (word, 1) pair for each word of each document, and the Reduce processing totals the values per word. Which of the following best describes the role of the shuffle, which happens between Map and Reduce?",
+    "choices": [
+      "Adds up each Map task's output per word within that node before sending it over the network, reducing the amount of data sent to Reduce.",
+      "Routes Map's output by word (key) and passes it on so that all pairs with the same word reach the same Reduce task.",
+      "Splits the input documents into blocks of a fixed size, makes copies of each and stores them on multiple nodes.",
+      "Copies the aggregated results output by Reduce to every node in the cluster, so the same aggregated results can be read from any node."
+    ],
+    "explanation": "The shuffle is the stage that sorts Map's output and routes it by key, so that all the values for the same key arrive together at 1 Reduce task. This lets Reduce receive, for example, every (cat, 1) for \"cat\" and total them. Adding up values within a node before sending is an optional optimization called a combiner. Splitting into blocks and storing copies is the role of the distributed file system HDFS, and Reduce's results are usually written to HDFS, not copied to every node."
+  },
+  "dataeng-026": {
+    "question": "An online shop was hit by an attack that flooded it with traffic, its servers stopped responding, and legitimate users couldn't shop for several hours. No information was leaked or altered. Choose the element of information security mainly compromised in this event.",
+    "choices": [
+      "Confidentiality",
+      "Integrity",
+      "Non-repudiation",
+      "Availability"
+    ],
+    "explanation": "Availability is the property that authorized users can use information and systems when they need them, and it's compromised by a service outage. Confidentiality is the property of not disclosing information to the unauthorized, and integrity is the property that information is accurate and complete (not altered); this time, nothing was leaked or altered. Non-repudiation is the property of being able to prove afterward that an event or action occurred and who caused it. The definitions follow the terminology of JIS Q 27000 (the Japanese Industrial Standard corresponding to ISO/IEC 27000)."
+  },
+  "dataeng-027": {
+    "question": "A sends a file to B using public-key encryption. Even if a third party snoops on it along the way, only B should be able to read the contents. What should A encrypt the file with? Choose the best answer.",
+    "choices": [
+      "A's private key",
+      "B's public key",
+      "A's public key",
+      "B's private key"
+    ],
+    "explanation": "In public-key encryption, data encrypted with a public key can be decrypted only with the matching private key. If it's encrypted with B's public key, only B, who holds the private key, can decrypt it. Data processed with A's private key can be verified and decrypted by anyone with A's public key, which is public, so it can't be used to hide the contents (this is the idea behind digital signatures). Encrypting with A's public key means only A can read it, and B's private key is held by no one but B."
+  },
+  "dataeng-028": {
+    "question": "Which of the following combinations of identity checks counts as multi-factor authentication?",
+    "choices": [
+      "Entering a password and reading an IC card the user holds",
+      "Entering a password and answering a pre-registered secret question",
+      "Fingerprint authentication and face authentication",
+      "Entering 2 different passwords in a row"
+    ],
+    "explanation": "Authentication factors fall into 3 kinds: something you know (knowledge: a password and so on), something you have (possession: an IC card and so on) and a feature of your body (biometrics: a fingerprint and so on). Multi-factor authentication is a method that combines factors of different kinds. A password and an IC card combine knowledge and possession, so it's multi-factor authentication. A password and a secret question, or 2 passwords, are both knowledge only, and a fingerprint and a face are both biometrics only; even if you authenticate twice, it's a single kind of factor."
+  },
+  "dataeng-029": {
+    "question": "An analytics team is going to use the production customer database. Which of the following is the setup most in line with the principles of access control?",
+    "choices": [
+      "To save setup effort, the whole team shares 1 administrator account and changes its password regularly.",
+      "The analysts are employees whose identities are verified, so give them read and write permissions on every table and let them use these as needed.",
+      "Issue an individual account for each analyst, give only read permission on the tables needed for analysis, and keep access records.",
+      "Strong authentication is enough, so make multi-factor authentication mandatory for everyone and then give them all permissions on the database."
+    ],
+    "explanation": "The basis of access control is the principle of least privilege, giving only the minimum permissions the work requires. Analysis doesn't need writing, so allow only reading on the tables needed. With individual accounts, you can record and trace who did what and when. With a shared account, you can't identify who performed an operation. Even with strong authentication (confirming identity), if authorization (what someone may do) isn't narrowed, the damage from mistakes or account takeovers becomes large."
+  },
+  "dataeng-030": {
+    "question": "Which of the following best describes anonymously processed information and pseudonymously processed information under Japan's Act on the Protection of Personal Information (APPI)?",
+    "choices": [
+      "Data with only the names deleted can be provided to third parties without the individuals' consent as anonymously processed information, even if the individual can be identified by matching it with other information.",
+      "Pseudonymously processed information has been processed so that individuals can't be identified directly, so the business that created it can freely provide it to third parties without the individuals' consent.",
+      "When providing anonymously processed information to third parties without consent, the items it contains and the method of provision are publicly announced in advance, and the recipient is explicitly told that it is anonymously processed information.",
+      "A business that received anonymously processed information may match it against other information to identify the original individuals, if the purpose is to check the data's quality."
+    ],
+    "explanation": "Anonymously processed information is information processed according to the standards in the Rules so that a specific individual can't be identified and the original personal information can't be restored (Article 2(6), Article 43(1)). It can be provided to third parties without the individual's consent, but public announcement of the items it contains and the method of provision, and an explicit statement to the recipient, are required (Article 43(4), Article 44). Data with only the names deleted, from which the individual can be identified by matching, isn't anonymously processed information. Pseudonymously processed information can't be provided to third parties except in cases such as those based on laws and regulations (Article 41(6), Article 42(1)). A business that received it may not match it against other information to identify the individual for any reason, including checking its quality (Article 45)."
+  }
+}

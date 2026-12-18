@@ -1,0 +1,502 @@
+{
+  "nn-001": {
+    "question": "The derivative of the sigmoid function $\\sigma(x) = \\frac{1}{1+e^{-x}}$ can be written as $\\sigma'(x) = \\sigma(x)(1-\\sigma(x))$. Which of the following is the correct value of $\\sigma'(0)$ at $x = 0$?",
+    "choices": [
+      "$0.5$",
+      "$1$",
+      "$0.25$",
+      "$0$"
+    ],
+    "explanation": "Since $\\sigma(0) = 0.5$, $\\sigma'(0) = 0.5 \\times (1-0.5) = 0.25$. This is also the maximum value of the derivative of the sigmoid function. $0.5$ is not the derivative but the value of $\\sigma(0)$ itself. $1$ confuses it with the derivative of tanh at $x=0$."
+  },
+  "nn-002": {
+    "question": "Define Leaky ReLU as $f(x) = x\\ (x > 0)$, $f(x) = 0.01x\\ (x \\le 0)$. Which of the following is the correct output $f(-3)$ for the input $x = -3$?",
+    "choices": [
+      "$-0.03$",
+      "$0$",
+      "$-3$",
+      "$0.03$"
+    ],
+    "explanation": "Since $x = -3 \\le 0$, $f(-3) = 0.01 \\times (-3) = -0.03$. $0$ confuses it with the output of ordinary ReLU. $-3$ passes the negative input through unchanged, and $0.03$ gets the sign wrong."
+  },
+  "nn-003": {
+    "question": "The derivative of the activation function $\\tanh$ can be written as $\\frac{d}{dx}\\tanh(x) = 1 - \\tanh^2(x)$. For some input $x$, $\\tanh(x) = 0.6$. Which of the following is the correct value of the derivative of $\\tanh$ at that point?",
+    "choices": [
+      "$0.24$",
+      "$0.4$",
+      "$0.36$",
+      "$0.64$"
+    ],
+    "explanation": "The derivative is $1 - 0.6^2 = 1 - 0.36 = 0.64$. $0.24$ computes $0.6 \\times (1-0.6)$, confusing it with the form of the sigmoid's derivative. $0.4$ forgets to square and computes $1 - 0.6$, and $0.36$ is $\\tanh^2(x)$ itself."
+  },
+  "nn-004": {
+    "question": "Consider a network that stacks 5 layers using the sigmoid function as the activation function. When the gradient passes through the 5 layers in backpropagation, what is approximately the largest possible value of the product of the derivatives of the activation function applied at each layer? Ignore the effect of the weights (take all weights to be $1$), and answer to 2 significant figures.",
+    "choices": [
+      "$1.25$",
+      "$9.8 \\times 10^{-4}$",
+      "$3.1 \\times 10^{-2}$",
+      "$1.0$"
+    ],
+    "explanation": "The maximum value of the sigmoid's derivative is $0.25$, so the largest product over 5 layers is $0.25^5 \\approx 9.8 \\times 10^{-4}$, which shows that the vanishing gradient problem occurs. $1.25$ adds instead of multiplying, and $3.1 \\times 10^{-2}$ multiplies $\\sigma(0) = 0.5$, not the derivative, 5 times. $1.0$ confuses it with the maximum value $1$ of the derivative of tanh."
+  },
+  "nn-005": {
+    "question": "For a scalar input $x$, a 2-layer network computes $h = \\mathrm{ReLU}(w_1 x + b_1)$ and $y = \\sigma(w_2 h + b_2)$ ($\\sigma$ is the sigmoid function). With $w_1 = 2,\\ b_1 = -1,\\ w_2 = 3,\\ b_2 = -3$, which of the following is the correct value of $\\frac{dy}{dx}$ at $x = 1$?",
+    "choices": [
+      "$0.75$",
+      "$3.0$",
+      "$1.5$",
+      "$0.5$"
+    ],
+    "explanation": "Since $w_1 x + b_1 = 1 > 0$, $h = 1$ and the derivative of ReLU is $1$. Since $w_2 h + b_2 = 0$, $\\sigma'(0) = 0.25$, and by the chain rule $\\frac{dy}{dx} = 0.25 \\times 3 \\times 1 \\times 2 = 1.5$. $3.0$ uses $\\sigma(0) = 0.5$ instead of $\\sigma'(0)$; $0.75$ forgets to multiply by $w_1$, and $0.5$ forgets to multiply by $w_2$."
+  },
+  "nn-006": {
+    "question": "A simple perceptron is given the input $\\boldsymbol{x} = (1, 0, 1)$. The weights are $\\boldsymbol{w} = (0.5, -0.4, 0.3)$ and the bias is $b = -0.6$. What is the value of the total input $u = \\boldsymbol{w}^\\top \\boldsymbol{x} + b$ before it is passed through the activation function?",
+    "choices": [
+      "$1.4$",
+      "$0.2$",
+      "$-0.2$",
+      "$0.8$"
+    ],
+    "explanation": "$u = 0.5 \\times 1 + (-0.4) \\times 0 + 0.3 \\times 1 + (-0.6) = 0.2$. $0.8$ forgets to add the bias, and $1.4$ adds the bias with the opposite sign. $-0.2$ computes the $x_2 = 0$ term as if $x_2 = 1$."
+  },
+  "nn-007": {
+    "question": "A fully connected layer has a $784$-dimensional input and $128$ output units. If each output unit has 1 bias, what is the total number of learnable parameters (weights and biases) of this layer?",
+    "choices": [
+      "$100352$",
+      "$101136$",
+      "$100480$",
+      "$912$"
+    ],
+    "explanation": "There are $784 \\times 128 = 100352$ weights. There is 1 bias per output unit, so $128$ biases, for a total of $100480$. $100352$ forgets to count the biases, and $101136$ mistakes the biases for the $784$ on the input side. $912$ just adds the numbers of units."
+  },
+  "nn-008": {
+    "question": "A multilayer perceptron has a $20$-dimensional input, $64$ units in hidden layer 1, $32$ units in hidden layer 2, and $3$ units in the output layer. All adjacent layers are fully connected, and each unit in the hidden layers and the output layer has 1 bias. What is the total number of learnable parameters?",
+    "choices": [
+      "$3424$",
+      "$3540$",
+      "$3427$",
+      "$3523$"
+    ],
+    "explanation": "The number of parameters of each layer is (number of inputs × number of outputs + number of outputs). $(20 \\times 64 + 64) + (64 \\times 32 + 32) + (32 \\times 3 + 3) = 1344 + 2080 + 99 = 3523$. $3424$ does not count the biases, and $3427$ wrongly assumes 1 bias per layer. $3540$ counts the biases by the number of units on the input side of each layer ($20 + 64 + 32$)."
+  },
+  "nn-009": {
+    "question": "The input $\\boldsymbol{x} = (x_1, x_2) = (2, -1)$ is passed through a multilayer perceptron with 2 hidden units and 1 output unit. The hidden units are $h_1 = \\mathrm{ReLU}(0.5x_1 + 1.0x_2 + 0.5)$ and $h_2 = \\mathrm{ReLU}(-1.0x_1 + 0.5x_2 + 1.0)$, and the output, with no activation function, is $y = 2h_1 - h_2 + 0.3$. What is the value of $y$?",
+    "choices": [
+      "$1.3$",
+      "$2.8$",
+      "$1.0$",
+      "$0.3$"
+    ],
+    "explanation": "$h_1 = \\mathrm{ReLU}(1 - 1 + 0.5) = 0.5$ and $h_2 = \\mathrm{ReLU}(-2 - 0.5 + 1) = \\mathrm{ReLU}(-1.5) = 0$, so $y = 2 \\times 0.5 - 0 + 0.3 = 1.3$. $2.8$ does not apply ReLU and keeps $h_2 = -1.5$. $1.0$ forgets the bias of the output layer, and $0.3$ forgets the biases of the hidden layer, taking $h_1 = h_2 = 0$."
+  },
+  "nn-010": {
+    "question": "Model A is a multilayer perceptron \"input $784$ → hidden layer $256$ → output $10$,\" and model B is \"input $784$ → hidden layer $128$ → hidden layer $64$ → output $10$.\" In both, all adjacent layers are fully connected, and each unit in the hidden layers and the output layer has 1 bias. What is the total number of parameters of model A minus the total number of parameters of model B?",
+    "choices": [
+      "$94080$",
+      "$94144$",
+      "$92224$",
+      "$109386$"
+    ],
+    "explanation": "Model A has $(784 \\times 256 + 256) + (256 \\times 10 + 10) = 203530$. Model B has $(784 \\times 128 + 128) + (128 \\times 64 + 64) + (64 \\times 10 + 10) = 109386$, so the difference is $94144$. $94080$ takes the difference without counting the biases, and $92224$ forgets to count the output layers of both models. $109386$ is model B's total, not the difference asked for."
+  },
+  "nn-011": {
+    "question": "The true values of a regression model are $y = (3, 5, 2, 6)$, and the predictions are $\\hat{y} = (2.5, 5.5, 3, 4)$. What is the mean squared error $\\mathrm{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2$ ($n=4$, to 3 decimal places)?",
+    "choices": [
+      "$1.000$",
+      "$5.500$",
+      "$1.375$",
+      "$1.173$"
+    ],
+    "explanation": "The errors are $0.5, -0.5, -1, 2$, and the sum of their squares is $0.25+0.25+1+4=5.5$. Dividing by $n=4$ gives $\\mathrm{MSE}=1.375$. $1.000$ is the mean of the absolute errors (MAE), $5.500$ is the sum of squared errors without dividing by $n$, and $1.173$ is the RMSE, with the square root taken."
+  },
+  "nn-012": {
+    "question": "In binary classification, for a sample with the true label $y=1$, the model outputs a probability of the positive class of $p=0.8$. What is the binary cross-entropy $L = -\\{y\\log p + (1-y)\\log(1-p)\\}$? Use the natural logarithm and answer to 3 decimal places.",
+    "choices": [
+      "$1.609$",
+      "$0.223$",
+      "$0.322$",
+      "$0.097$"
+    ],
+    "explanation": "Since $y=1$, the second term vanishes and $L=-\\ln 0.8 \\approx 0.223$. $1.609$ is $-\\ln(1-p)=-\\ln 0.2$, the value with the label mixed up. $0.322$ is the mistake of using the base-2 logarithm, and $0.097$ the base-10 logarithm."
+  },
+  "nn-013": {
+    "question": "A neural network for 3-class classification outputs the logits $z = (2, 1, 0)$ for a sample. The output layer converts them to probabilities with the softmax function, and the loss is the multiclass cross-entropy (natural logarithm). The correct class is the 2nd class (corresponding to the logit $1$; $(0, 1, 0)$ in one-hot representation). What is the loss for this sample (to 3 decimal places)?",
+    "choices": [
+      "$0.408$",
+      "$2.408$",
+      "$1.099$",
+      "$1.408$"
+    ],
+    "explanation": "The denominator of the softmax is $e^2+e^1+e^0\\approx 11.107$. The loss is $-\\ln\\frac{e^1}{11.107}=\\ln 11.107-1\\approx 1.408$. $0.408$ and $2.408$ are the values when the correct class is mistaken for the 1st and the 3rd class, respectively. $1.099$ is $-\\ln\\frac{1}{3}$, treating the probabilities as uniform without using the logits."
+  },
+  "nn-014": {
+    "question": "A Siamese network uses the contrastive loss $L = \\frac{1}{2}\\left\\{y\\,d^2 + (1-y)\\max(0,\\, m-d)^2\\right\\}$. $y=1$ means a pair from the same class and $y=0$ a pair from different classes; $d$ is the Euclidean distance between the 2 embeddings, and the margin is $m=2$. What is the loss for a pair from different classes ($y=0$) whose embeddings are $(1, 1)$ and $(1.3, 1.4)$ (to 3 decimal places)?",
+    "choices": [
+      "$1.125$",
+      "$0.125$",
+      "$2.250$",
+      "$0.750$"
+    ],
+    "explanation": "The distance is $d=\\sqrt{0.3^2+0.4^2}=0.5$. Since $y=0$, the loss is $\\frac{1}{2}\\max(0, 2-0.5)^2=\\frac{1}{2}\\times 2.25=1.125$. $0.125$ computes $\\frac{1}{2}d^2$ as if it were a pair from the same class. $2.250$ forgets the factor $\\frac{1}{2}$, and $0.750$ forgets to square the hinge term."
+  },
+  "nn-015": {
+    "question": "The triplet loss $L = \\max\\left(0,\\, \\|a-p\\|_2^2 - \\|a-n\\|_2^2 + \\alpha\\right)$ (the distances are squared Euclidean distances) is applied with margin $\\alpha=1$ to 2 triplets, and their mean is the mini-batch loss. Triplet 1 has anchor $a=(0,0)$, positive $p=(1,0)$, and negative $n=(2,1)$. Triplet 2 has anchor $a=(1,1)$, positive $p=(2,3)$, and negative $n=(2,1)$. What is the mini-batch loss (to 3 decimal places)?",
+    "choices": [
+      "$1.000$",
+      "$1.118$",
+      "$2.500$",
+      "$5.000$"
+    ],
+    "explanation": "For triplet 1, $1-5+1=-3$, so the $\\max$ makes its loss $0$. It is already separated by more than the margin, so it does not contribute to training. For triplet 2, $5-1+1=5$, and the mean is $(0+5)/2=2.5$. $1.000$ drops the $\\max(0,\\cdot)$ and computes $(-3+5)/2$, $5.000$ takes the sum instead of the mean, and $1.118$ uses distances that are not squared."
+  },
+  "nn-016": {
+    "question": "Differentiate the composite function $y = (3x+1)^2$ with respect to $x$ using the chain rule. Which of the following is the correct value of $\\frac{dy}{dx}$ at $x = 1$?",
+    "choices": [
+      "$8$",
+      "$16$",
+      "$24$",
+      "$6$"
+    ],
+    "explanation": "Letting $u = 3x+1$, the chain rule gives $\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx} = 2u \\cdot 3$. At $x=1$, $u=4$, so $2\\cdot4\\cdot3 = 24$. $8$ forgets to multiply by the inner derivative $\\frac{du}{dx}=3$, $16$ computes $u^2$ without differentiating, and $6$ forgets to substitute $u$."
+  },
+  "nn-017": {
+    "question": "A computational graph has a multiplication node $z = x \\times y$. In forward propagation, $x = 3$ and $y = -2$ were input. When $\\frac{\\partial L}{\\partial z} = 5$ arrives from upstream in backpropagation, which of the following is the correct value of $\\frac{\\partial L}{\\partial x}$?",
+    "choices": [
+      "$-10$",
+      "$15$",
+      "$5$",
+      "$-30$"
+    ],
+    "explanation": "A multiplication node passes back the upstream gradient multiplied by \"the other input.\" So $\\frac{\\partial L}{\\partial x} = 5 \\times y = 5 \\times (-2) = -10$. $15$ is the mistake of multiplying by its own input $x$, and $5$ is the mistake of passing the gradient through unchanged, as an addition node would."
+  },
+  "nn-018": {
+    "question": "A computational graph computes $L = x \\cdot y + x \\cdot z$. The variable $x$ branches and is input to 2 multiplication nodes. With $x = 2$, $y = 3$, $z = -1$, which of the following is the correct value of $\\frac{\\partial L}{\\partial x}$ obtained by backpropagation?",
+    "choices": [
+      "$3$",
+      "$-3$",
+      "$2$",
+      "$-1$"
+    ],
+    "explanation": "When 1 variable branches into several paths, its gradient is the sum of the gradients coming back along each path. So $\\frac{\\partial L}{\\partial x} = y + z = 3 + (-1) = 2$. $3$ and $-1$ are mistakes that use the gradient of only one path, and $-3$ takes the product $y \\cdot z$ instead of the sum."
+  },
+  "nn-019": {
+    "question": "There is a simple RNN whose activation function is the identity function. In backpropagation, every time the gradient goes back 1 time step, it is multiplied once by the recurrent weight $w = 1.5$. When the gradient has gone back 10 time steps, how many times its original size is it? Ignore other factors and round to the nearest whole number.",
+    "choices": [
+      "$15$",
+      "$38$",
+      "$86$",
+      "$58$"
+    ],
+    "explanation": "Going back 10 time steps multiplies by $w$ 10 times, so the gradient becomes $1.5^{10} \\approx 57.7$ times, which rounds to $58$ times. Repeatedly multiplying by a weight with $|w| > 1$ makes the gradient grow exponentially; this is the exploding gradient. $15$ is the mistake of computing $1.5 \\times 10$ instead of a power, and $38$ and $86$ miscount the number of multiplications as 9 and 11, respectively."
+  },
+  "nn-020": {
+    "question": "Consider logistic regression. The model is $z = wx + b$, $p = \\sigma(z)$ ($\\sigma$ is the sigmoid function), and the loss is the binary cross-entropy with the natural logarithm, $L = -\\{y \\log p + (1-y)\\log(1-p)\\}$. With $x = 2$, $y = 1$, $w = 0.5$, $b = -1$, you find $\\frac{\\partial L}{\\partial w}$ by backpropagation and update $w$ once by gradient descent with learning rate $0.1$. Which of the following is the correct $w$ after the update?",
+    "choices": [
+      "$0.55$",
+      "$0.6$",
+      "$0.4$",
+      "$0.525$"
+    ],
+    "explanation": "Combining the sigmoid function with cross-entropy gives $\\frac{\\partial L}{\\partial z} = p - y$. Since $z=0$, $p=0.5$, so $\\frac{\\partial L}{\\partial w} = (p-y)\\,x = -0.5 \\times 2 = -1$. After the update, $w = 0.5 - 0.1 \\times (-1) = 0.6$. $0.55$ forgets to multiply by $\\frac{\\partial z}{\\partial w} = x$, $0.4$ updates with the sign of the gradient reversed, and $0.525$ multiplies by an extra $\\sigma'(z) = 0.25$, as with squared error."
+  },
+  "nn-021": {
+    "question": "A parameter $w$ is updated by gradient descent as $w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}$. If the current value is $w = 2.0$, the learning rate is $\\eta = 0.1$, and the gradient of the loss is $\\frac{\\partial L}{\\partial w} = 3$, what is the value of $w$ after 1 update?",
+    "choices": [
+      "$2.3$",
+      "$1.7$",
+      "$-1.0$",
+      "$1.97$"
+    ],
+    "explanation": "Substituting into the update rule gives $w = 2.0 - 0.1 \\times 3 = 1.7$. $2.3$ is a sign mistake that moves in the direction of the gradient, and $-1.0$ is the mistake of forgetting to multiply by the learning rate. $1.97$ mistakes the learning rate for $0.01$."
+  },
+  "nn-022": {
+    "question": "There are $50000$ training data points. You do mini-batch training with a mini-batch size of $200$, updating the parameters once per mini-batch. Assume the number of data points is divisible by the batch size. After training for $10$ epochs, how many parameter updates are there in total?",
+    "choices": [
+      "$500000$ updates",
+      "$250$ updates",
+      "$2000$ updates",
+      "$2500$ updates"
+    ],
+    "explanation": "The number of mini-batches per epoch is $50000 / 200 = 250$, so over 10 epochs there are $250 \\times 10 = 2500$ updates. $250$ is the count for just 1 epoch. $500000$ treats it as SGD with batch size 1, and $2000$ is the mistake of multiplying the batch size by the number of epochs."
+  },
+  "nn-023": {
+    "question": "With the momentum method, a parameter $w$ is updated in the order $v \\leftarrow \\alpha v - \\eta g$, $w \\leftarrow w + v$ ($g$ is the gradient at that point). Let $\\alpha = 0.9$, $\\eta = 0.1$, with initial values $v = 0$ and $w = 1.0$. If the gradient is $g = 2$ in both the 1st and 2nd updates, what is the value of $w$ after 2 updates?",
+    "choices": [
+      "$0.42$",
+      "$0.60$",
+      "$0.94$",
+      "$0.62$"
+    ],
+    "explanation": "In the 1st update, $v = -0.2$ and $w = 0.8$; in the 2nd, $v = 0.9 \\times (-0.2) - 0.2 = -0.38$ and $w = 0.8 - 0.38 = 0.42$. $0.60$ is the result of ordinary gradient descent ignoring the momentum term, and $0.62$ is the mistake of forgetting to add the gradient term in the 2nd update and moving only by the inertia part $-0.18$. $0.94$ is computed with a different form, $v \\leftarrow \\alpha v + (1-\\alpha) g$, $w \\leftarrow w - \\eta v$, which differs from the update rule in the problem."
+  },
+  "nn-024": {
+    "question": "With AdaGrad, a parameter $w$ is updated in the order $h \\leftarrow h + g^2$, $w \\leftarrow w - \\eta \\frac{g}{\\sqrt{h}}$ ($g$ is the gradient at that point; ignore the small constant that prevents division by zero). Let $\\eta = 0.1$, with initial values $h = 0$ and $w = 1.0$. If the 1st gradient is $g = 3$ and the 2nd gradient is $g = 4$, what is the value of $w$ after 2 updates (to 2 decimal places)?",
+    "choices": [
+      "$0.80$",
+      "$0.95$",
+      "$0.82$",
+      "$0.30$"
+    ],
+    "explanation": "In the 1st update, $h = 9$ and $w = 1.0 - 0.1 \\times 3/3 = 0.9$; in the 2nd, $h = 9 + 16 = 25$ and $w = 0.9 - 0.1 \\times 4/5 = 0.82$. $0.80$ is the mistake of not accumulating past gradients in $h$ and dividing only by this step's $g^2$, and $0.95$ is the mistake of dividing by $h$ instead of $\\sqrt{h}$. $0.30$ is the value of ordinary gradient descent without AdaGrad's adjustment."
+  },
+  "nn-025": {
+    "question": "With Adam, you update $m \\leftarrow \\beta_1 m + (1-\\beta_1) g$ and $v \\leftarrow \\beta_2 v + (1-\\beta_2) g^2$, apply the bias corrections $\\hat{m} = \\frac{m}{1-\\beta_1^t}$ and $\\hat{v} = \\frac{v}{1-\\beta_2^t}$, and then set $w \\leftarrow w - \\eta \\frac{\\hat{m}}{\\sqrt{\\hat{v}}}$ ($t$ is the update count starting from 1; ignore the small constant that prevents division by zero). With $\\beta_1 = 0.9$, $\\beta_2 = 0.999$, $\\eta = 0.001$, initial values $m = v = 0$, and a 1st ($t = 1$) gradient of $g = 0.5$, what is the size of the 1st update, $|\\Delta w|$ (to 2 significant figures)?",
+    "choices": [
+      "$3.2 \\times 10^{-3}$",
+      "$1.0 \\times 10^{-4}$",
+      "$1.0 \\times 10^{-3}$",
+      "$3.2 \\times 10^{-2}$"
+    ],
+    "explanation": "$m = 0.05$ and $v = 0.00025$, and the bias correction gives $\\hat{m} = 0.5$ and $\\hat{v} = 0.25$, so $|\\Delta w| = 0.001 \\times 0.5 / 0.5 = 1.0 \\times 10^{-3}$. Without correction it would be $0.001 \\times 0.05/\\sqrt{0.00025} \\approx 3.2 \\times 10^{-3}$; correcting only $m$ gives $3.2 \\times 10^{-2}$, and correcting only $v$ gives $1.0 \\times 10^{-4}$. The first update is about the same size as the learning rate because the corrected $\\hat{m}/\\sqrt{\\hat{v}}$ equals $g/|g|$."
+  },
+  "nn-026": {
+    "question": "When adding L1 regularization to the loss function of a neural network, which of the following best pairs the regularization term added (with coefficient $\\lambda > 0$) and its main effect?",
+    "choices": [
+      "The regularization term is $\\lambda \\sum_i w_i^2$; many weights become exactly $0$, and sparse solutions are easily obtained.",
+      "The regularization term is $\\lambda \\sum_i |w_i|$; many weights become exactly $0$, and sparse solutions are easily obtained.",
+      "The regularization term is $\\lambda \\sum_i |w_i|$; the weights become smaller overall, but almost no weights become exactly $0$.",
+      "The regularization term is $\\lambda \\sum_i w_i^2$; the weights become smaller overall, but almost no weights become exactly $0$."
+    ],
+    "explanation": "L1 regularization adds the sum of the absolute values of the weights, $\\lambda \\sum_i |w_i|$, to the loss and tends to make unneeded weights exactly $0$, so sparse solutions are obtained. Adding the sum of squares $\\lambda \\sum_i w_i^2$ is L2 regularization, which makes the weights smaller overall but rarely exactly $0$. The choices that mix up the formulas or effects of L1 and L2 are wrong."
+  },
+  "nn-027": {
+    "question": "Which of the following best describes dropout as used in training neural networks?",
+    "choices": [
+      "During both training and inference, each unit is randomly disabled with a fixed probability, and the output is computed with a different network every time.",
+      "After training, weights with small absolute values are permanently deleted to make the model smaller.",
+      "During training, some of the training samples in a mini-batch are randomly removed with a fixed probability and not used to compute the loss.",
+      "During training, each unit is randomly disabled with a fixed probability, and at inference time all units are used to compute the output."
+    ],
+    "explanation": "Dropout randomly disables units during training to prevent dependence on particular units (co-adaptation), and uses all units at inference time. Disabling units at inference time too would make the output change every time, so that is not the usual use. Permanently deleting weights is pruning, and removing samples is an operation separate from dropout."
+  },
+  "nn-028": {
+    "question": "Which of the following best describes the procedure of early stopping?",
+    "choices": [
+      "Measure the loss on the validation data every epoch; when it stops improving for a certain number of epochs, stop training and use the parameters from the point where the validation loss was smallest.",
+      "Measure the loss on the training data every epoch; when it stops decreasing for a certain number of epochs, stop training and use the parameters from the last point.",
+      "Measure the loss on the test data every epoch; when it stops improving for a certain number of epochs, stop training and use the parameters from the point where the test loss was smallest.",
+      "Measure the loss on the validation data every epoch; stop training the first time the validation loss decreases, and use the parameters from that point."
+    ],
+    "explanation": "Early stopping treats the start of a worsening validation loss, even while the training loss keeps going down, as the start of overfitting, and adopts the model from the point where the validation loss was smallest. Looking only at the training loss cannot detect overfitting. Deciding when to stop with the test data means using data meant for evaluating generalization performance in training, which makes the evaluation optimistic. Stopping the first time the validation loss decreases would stop just as training has begun, which is wrong."
+  },
+  "nn-029": {
+    "question": "An objective function that adds an L2 regularization term $\\frac{\\lambda}{2}\\|\\boldsymbol{w}\\|_2^2$ ($\\lambda > 0$) to the loss function $L(\\boldsymbol{w})$ is minimized by stochastic gradient descent (SGD) with learning rate $\\eta > 0$. Which of the following is the correct rule for 1 update?",
+    "choices": [
+      "$\\boldsymbol{w} \\leftarrow (1 + \\eta\\lambda)\\boldsymbol{w} - \\eta \\nabla L(\\boldsymbol{w})$",
+      "$\\boldsymbol{w} \\leftarrow \\boldsymbol{w} - \\eta\\lambda\\,\\mathrm{sign}(\\boldsymbol{w}) - \\eta \\nabla L(\\boldsymbol{w})$",
+      "$\\boldsymbol{w} \\leftarrow (1 - \\eta\\lambda)\\boldsymbol{w} - \\eta \\nabla L(\\boldsymbol{w})$",
+      "$\\boldsymbol{w} \\leftarrow (1 - \\lambda)\\boldsymbol{w} - \\eta \\nabla L(\\boldsymbol{w})$"
+    ],
+    "explanation": "The gradient of the regularization term $\\frac{\\lambda}{2}\\|\\boldsymbol{w}\\|_2^2$ is $\\lambda\\boldsymbol{w}$, so the update is $\\boldsymbol{w} - \\eta(\\nabla L + \\lambda\\boldsymbol{w}) = (1 - \\eta\\lambda)\\boldsymbol{w} - \\eta\\nabla L$, which shrinks the weights by a fixed proportion every step (weight decay). $(1+\\eta\\lambda)$ gets the sign wrong and makes the weights larger. Using $\\mathrm{sign}(\\boldsymbol{w})$ is the (sub)gradient of L1 regularization, and $(1-\\lambda)$ forgets to multiply the gradient by the learning rate $\\eta$."
+  },
+  "nn-030": {
+    "question": "Which of the following statements about regularization of neural networks is incorrect?",
+    "choices": [
+      "The constraint region of L1 regularization has corners on the coordinate axes, so the contours of the loss tend to touch the constraint region at a corner, and solutions in which some weights are exactly $0$ are easily obtained.",
+      "Even with an adaptive-learning-rate optimizer like Adam, adding an L2 regularization term to the loss and directly applying weight decay, which shrinks the weights by a fixed proportion every step, are always equivalent.",
+      "With the scheme that disables units with probability $p$ during training and multiplies the outputs of the remaining units by $\\frac{1}{1-p}$ (inverted dropout), there is no need to rescale the outputs at inference time.",
+      "Early stopping limits, through the number of training iterations, how far the weights can move from their initial values, so when the loss can be approximated by a quadratic function it has an effect close to L2 regularization."
+    ],
+    "explanation": "With SGD, L2 regularization and weight decay are equivalent (apart from how the learning rate is chosen), but with Adam and similar methods the gradient of the L2 regularization term is also divided by the adaptive learning rate, so the amount of shrinkage differs from weight to weight and the two are not equivalent (this is why AdamW separates weight decay). That sparse solutions are easily obtained at the corners of the L1 constraint region, that inverted dropout needs no rescaling at inference time, and that early stopping has an effect close to L2 regularization are all correct statements."
+  },
+  "nn-031": {
+    "question": "The weights of a fully connected layer with $n_{\\mathrm{in}} = 100$ input units and $n_{\\mathrm{out}} = 300$ output units are generated from a normal distribution with mean $0$ using Xavier (Glorot) initialization. The variance is $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}$. What is the value of this variance?",
+    "choices": [
+      "$0.01$",
+      "$0.0025$",
+      "$0.005$",
+      "$0.02$"
+    ],
+    "explanation": "The variance for Xavier initialization (normal version) is $\\frac{2}{n_{\\mathrm{in}}+n_{\\mathrm{out}}} = \\frac{2}{400} = 0.005$. $0.01$ confuses it with $\\frac{1}{n_{\\mathrm{in}}}$, and $0.02$ with He initialization's $\\frac{2}{n_{\\mathrm{in}}}$. $0.0025$ drops the $2$ in the numerator, giving $\\frac{1}{n_{\\mathrm{in}}+n_{\\mathrm{out}}}$."
+  },
+  "nn-032": {
+    "question": "The weights of a fully connected layer with $200$ input units and $100$ output units (activation function: ReLU) are generated from a normal distribution with mean $0$ using He (Kaiming) initialization. The variance uses the number of input units (fan_in): $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}}}$. What is the standard deviation of the weights (to 3 decimal places)?",
+    "choices": [
+      "$0.141$",
+      "$0.010$",
+      "$0.071$",
+      "$0.100$"
+    ],
+    "explanation": "With He initialization the variance is $\\frac{2}{200} = 0.01$, so the standard deviation is $\\sqrt{0.01} = 0.100$. $0.010$ is the mistake of answering with the variance. $0.141$ is $\\sqrt{2/100}$, using the $100$ output units, and $0.071$ is $\\sqrt{1/200}$, dropping the factor $2$."
+  },
+  "nn-033": {
+    "question": "The weights of a fully connected layer with $256$ input units and $128$ output units are generated with the uniform version $U(-a, a)$ of Xavier (Glorot) initialization. When the range $a$ is chosen so that the variance of the weights is $\\frac{2}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}$, what is the value of $a$? Note that the variance of $U(-a, a)$ is $\\frac{a^2}{3}$ (to 3 decimal places).",
+    "choices": [
+      "$0.125$",
+      "$0.072$",
+      "$0.153$",
+      "$0.016$"
+    ],
+    "explanation": "From $\\frac{a^2}{3} = \\frac{2}{384}$, $a = \\sqrt{\\frac{6}{384}} = \\sqrt{0.015625} = 0.125$. $0.072$ mistakes the standard deviation of the normal version, $\\sqrt{2/384}$, for the range. $0.153$ is $\\sqrt{6/256}$, using only $n_{\\mathrm{in}}$, and $0.016$ is $\\frac{6}{384}$, forgetting the square root."
+  },
+  "nn-034": {
+    "question": "The weights of a 2D convolutional layer with $8$ input channels, $16$ output channels, and a kernel size of $5 \\times 5$ (activation function: ReLU) are generated from a normal distribution with mean $0$ using He (Kaiming) initialization (fan_in mode). The variance is $\\mathrm{Var}(w) = \\frac{2}{\\mathrm{fan\\_in}}$, where fan_in is the number of inputs used to compute 1 output value. What is the standard deviation of the weights (to 3 decimal places)?",
+    "choices": [
+      "$0.500$",
+      "$0.100$",
+      "$0.071$",
+      "$0.058$"
+    ],
+    "explanation": "The fan_in of a convolutional layer is number of input channels × kernel height × width $= 8 \\times 5 \\times 5 = 200$, so the standard deviation is $\\sqrt{2/200} = 0.100$. $0.500$ is $\\sqrt{2/8}$, forgetting to multiply by the kernel size. $0.071$ uses the output side, $16 \\times 25 = 400$, and $0.058$ uses the Xavier formula $\\sqrt{2/(200+400)}$."
+  },
+  "nn-035": {
+    "question": "A network stacks fully connected layers, each with $n = 256$ units, and uses ReLU as the activation function. The weights are initialized independently with mean $0$ and variance $\\mathrm{Var}(w) = \\frac{1}{n}$ (not He initialization), and the biases are $0$. Assume the pre-activation $z_l$ of layer $l$ has mean $0$ and is distributed symmetrically about $0$, and that $\\mathrm{Var}(z_{l}) = n\\,\\mathrm{Var}(w)\\,E[\\mathrm{ReLU}(z_{l-1})^2]$ and $E[\\mathrm{ReLU}(z)^2] = \\frac{1}{2}\\mathrm{Var}(z)$ hold. If the variance of the pre-activation of layer 1 is $v_1$, how many times $v_1$ is the variance $v_6$ of the pre-activation of layer 6?",
+    "choices": [
+      "$1$",
+      "$\\frac{1}{16}$",
+      "$\\frac{1}{32}$",
+      "$\\frac{1}{64}$"
+    ],
+    "explanation": "Each layer gives $\\mathrm{Var}(z_l) = n \\cdot \\frac{1}{n} \\cdot \\frac{1}{2}\\mathrm{Var}(z_{l-1})$, so the variance halves. From layer 1 to layer 6 there are 5 transformations, so it is $\\left(\\frac{1}{2}\\right)^5 = \\frac{1}{32}$ times. $1$ is the value for He initialization, whose variance is $\\frac{2}{n}$; canceling the halving by ReLU with the factor $2$ is exactly what He initialization aims for. $\\frac{1}{16}$ and $\\frac{1}{64}$ are mistakes that miscount the layers by 1."
+  },
+  "nn-036": {
+    "question": "In training a neural network, which of the following is best described as a \"hyperparameter\"?",
+    "choices": [
+      "The weights of a fully connected layer, updated using gradients computed by backpropagation",
+      "The bias of each unit, updated using gradients computed by backpropagation",
+      "The learning rate, set by a person before training starts and not updated by gradient descent",
+      "The scale coefficient $\\gamma$ learned by gradient descent in a batch normalization layer"
+    ],
+    "explanation": "Hyperparameters are values a person decides before training, such as the learning rate, batch size, number of epochs, and number of layers. Weights and biases are parameters updated from the training data by gradient descent. The $\\gamma$ of batch normalization is also a parameter updated in training, so it is not a hyperparameter."
+  },
+  "nn-037": {
+    "question": "Which of the following best describes \"grid search,\" a hyperparameter search method?",
+    "choices": [
+      "Decide candidate values for each hyperparameter in advance, evaluate every combination of them, and pick the best.",
+      "Pick the value of each hyperparameter at random from a specified range or distribution, evaluate a set number of times, and pick the best.",
+      "Build a model that predicts performance from the evaluation results so far, and choose the next value to evaluate based on its predictions.",
+      "Update the hyperparameters directly with the gradient of the loss function, learning their optimal values together with the weights."
+    ],
+    "explanation": "Grid search exhaustively evaluates every combination on the grid of candidate values. The 2nd choice describes random search, and the 3rd describes Bayesian optimization. The 4th is not how ordinary grid search works, and hyperparameters are basically not updated by gradients."
+  },
+  "nn-038": {
+    "question": "Suppose there are several hyperparameters, of which only some strongly affect performance. When searching with the same number of trials, which of the following best explains why random search tends to have the edge over grid search?",
+    "choices": [
+      "Random search uses the results of past trials to choose the next candidate, so it can approach the optimum with few trials.",
+      "Random search always evaluates every combination in the search range, so it never misses the optimum.",
+      "Random search cannot handle continuous values like the learning rate, so the search space is smaller and computation is faster.",
+      "In random search, the value of each hyperparameter changes with every trial, so it can try many different values of the important hyperparameters."
+    ],
+    "explanation": "In grid search, many trials change only the unimportant hyperparameters while the important one stays at the same value, so the number of distinct values tried for the important one is limited to the number of grid points. In random search every value changes with each trial, so with the same number of trials it can try many values of the important hyperparameters. Using past results is Bayesian optimization, and evaluating every combination is grid search. Also, random search can handle continuous values."
+  },
+  "nn-039": {
+    "question": "When training a neural network by gradient descent, which of the following best describes how the setting of the learning rate affects training?",
+    "choices": [
+      "If the learning rate is too small, the size of 1 update is large, and the loss tends to oscillate or diverge.",
+      "If the learning rate is too large, updates tend to jump past the minimum, and the loss tends to oscillate or diverge.",
+      "If the learning rate is too large, the updates are small, so many epochs are needed to converge.",
+      "The learning rate has nothing to do with the size of the updates; the speed of convergence is decided only by the shape of the loss function."
+    ],
+    "explanation": "The size of an update is the product of the learning rate and the gradient, so if the learning rate is too large, updates jump past the minimum and the loss oscillates or diverges. Conversely, if the learning rate is too small, updates are small, and convergence tends to be slow or to stall at a local solution. The 1st and 3rd choices mix up the effects of a large and a small learning rate."
+  },
+  "nn-040": {
+    "question": "Which of the following best describes Bayesian optimization as used for hyperparameter search?",
+    "choices": [
+      "It suits cases where 1 evaluation takes little time and many trials are possible, and each trial is run in parallel independently of earlier results.",
+      "The acquisition function chooses only around the best-performing point evaluated so far, and unevaluated regions are not explored.",
+      "It estimates predicted performance and its uncertainty with a surrogate model such as a Gaussian process, and chooses the next point to evaluate with an acquisition function that balances exploitation and exploration.",
+      "It evaluates the performance of all candidate points in advance to build the surrogate model, so the number of trials is the same as grid search."
+    ],
+    "explanation": "Bayesian optimization builds a surrogate model such as a Gaussian process from the evaluated results, and chooses the next point by combining the predicted value (exploiting promising points) and the uncertainty (exploring unknown regions) in an acquisition function (such as the Expected Improvement). So it suits cases where each evaluation takes a long time and you want to keep the number of trials down. Trying in parallel without using earlier results is a property of random search. The acquisition function also targets unevaluated regions with large uncertainty for exploration."
+  },
+  "nn-041": {
+    "question": "In batch normalization, the values of a feature in a mini-batch were $(2, 4, 6, 8)$. Using the mini-batch mean $\\mu_B$ and variance $\\sigma_B^2$ (dividing by the number of data points $n$), they are normalized as $\\hat{x} = \\frac{x - \\mu_B}{\\sqrt{\\sigma_B^2}}$ (ignore $\\epsilon$). What is the normalized value $\\hat{x}$ of $x = 8$ (rounded to 2 decimal places)?",
+    "choices": [
+      "$3.58$",
+      "$1.16$",
+      "$1.34$",
+      "$0.60$"
+    ],
+    "explanation": "The mean is $5$ and the variance is $(9+1+1+9)/4 = 5$, so $\\hat{x} = 3/\\sqrt{5} \\approx 1.34$. $1.16$ is the mistake of dividing the variance by $n-1$, $0.60$ of dividing by the variance instead of the standard deviation, and $3.58$ of dividing by the standard deviation without subtracting the mean."
+  },
+  "nn-042": {
+    "question": "Layer normalization is applied to an 8-dimensional feature vector of 1 sample, $(2, 4, 4, 4, 5, 5, 7, 9)$. It is normalized as $\\hat{x} = \\frac{x-\\mu}{\\sqrt{\\sigma^2}}$ with the mean and variance within this vector (dividing by the number of elements, $8$) (ignore $\\epsilon$), and then $y = \\gamma\\hat{x} + \\beta$ is output with scale $\\gamma = 3$ and shift $\\beta = 0.5$. What is the output $y$ for the element with value $9$ (rounded to 2 decimal places)?",
+    "choices": [
+      "$6.00$",
+      "$7.50$",
+      "$6.11$",
+      "$6.50$"
+    ],
+    "explanation": "The mean is $5$, the variance is $32/8 = 4$, and the standard deviation is $2$, so $\\hat{x} = (9-5)/2 = 2$ and $y = 3 \\times 2 + 0.5 = 6.50$. $6.00$ is the mistake of forgetting to add the shift $\\beta$, $7.50$ of mixing up the order as $\\gamma(\\hat{x}+\\beta)$, and $6.11$ of dividing the variance by $n-1$."
+  },
+  "nn-043": {
+    "question": "The output tensor of a convolutional layer has shape $(N, C, H, W) = (16, 32, 16, 16)$ (batch size, number of channels, height, width). Group normalization with $G = 4$ groups is applied to it (splitting the channels evenly into 4 groups). How many elements are used to compute 1 mean (and variance)?",
+    "choices": [
+      "$256$",
+      "$2048$",
+      "$4096$",
+      "$8192$"
+    ],
+    "explanation": "Group normalization computes the statistics for each sample over 1 group's channels, $C/G = 8$, and the spatial directions, $H \\times W = 256$, so it uses $8 \\times 256 = 2048$ elements. $256$ is the case of instance normalization (1 sample, 1 channel), $4096$ of batch normalization ($N \\times H \\times W$), and $8192$ of layer normalization ($C \\times H \\times W$)."
+  },
+  "nn-044": {
+    "question": "Right after a convolutional layer with $32$ input channels, $64$ output channels, and a kernel size of $3 \\times 3$ (each output channel has 1 bias), a batch normalization layer that normalizes per channel is placed. The batch normalization layer has a scale $\\gamma$ and a shift $\\beta$ per channel, and also keeps a running mean and running variance for inference. What is the total number of learnable parameters of the 2 layers together (the running mean and running variance are not learned by gradients, so do not count them)?",
+    "choices": [
+      "$18624$",
+      "$18496$",
+      "$18752$",
+      "$18560$"
+    ],
+    "explanation": "The convolutional layer has $3 \\times 3 \\times 32 \\times 64 + 64 = 18496$, and the learnable parameters of the batch normalization layer are $\\gamma, \\beta$, $2 \\times 64 = 128$, for a total of $18624$. $18496$ is the case of forgetting to count the batch normalization parameters, $18752$ of also including the running mean and running variance, and $18560$ of forgetting to count the convolution biases given in the conditions."
+  },
+  "nn-045": {
+    "question": "The inference statistics of batch normalization are updated with the moving averages $\\mu_{\\mathrm{run}} \\leftarrow 0.9\\,\\mu_{\\mathrm{run}} + 0.1\\,\\mu_B$ and $\\sigma^2_{\\mathrm{run}} \\leftarrow 0.9\\,\\sigma^2_{\\mathrm{run}} + 0.1\\,\\sigma^2_B$ ($\\mu_B, \\sigma^2_B$ are the mean and variance of the mini-batch, with the variance dividing by the number of data points $n$). The initial values are $\\mu_{\\mathrm{run}} = 0$ and $\\sigma^2_{\\mathrm{run}} = 1$, and they were updated only once, with the mini-batch $(1, 3, 5, 7)$. Afterward, at inference time, what is the output $y = \\gamma \\frac{x - \\mu_{\\mathrm{run}}}{\\sqrt{\\sigma^2_{\\mathrm{run}}}} + \\beta$ for the input $x = 2.4$? Take $\\gamma = 2$ and $\\beta = 1$, ignore $\\epsilon$, and round to 2 decimal places.",
+    "choices": [
+      "$-0.43$",
+      "$4.38$",
+      "$3.86$",
+      "$-0.12$"
+    ],
+    "explanation": "The mini-batch mean is $4$ and its variance is $5$, so $\\mu_{\\mathrm{run}} = 0.4$ and $\\sigma^2_{\\mathrm{run}} = 0.9 + 0.5 = 1.4$, giving $y = 2 \\times 2/\\sqrt{1.4} + 1 \\approx 4.38$. $-0.43$ is the mistake of using the mini-batch statistics at inference time too, $-0.12$ of swapping the coefficients $0.9$ and $0.1$, and $3.86$ of dividing by the variance instead of the standard deviation."
+  },
+  "nn-046": {
+    "question": "Which of the following best explains why GPUs are often used to train deep learning models?",
+    "choices": [
+      "They have a few high-performance cores and are good at quickly handling complex processing with many conditional branches, 1 step at a time.",
+      "They are designed to handle the general-purpose processing of the whole computer, such as controlling the OS and managing peripherals.",
+      "They have many compute cores and are good at processing large amounts of the same kind of simple calculation, like matrix operations, in parallel.",
+      "They are circuits made only for neural network inference; they can't be used for training computations, but they are fast at inference."
+    ],
+    "explanation": "GPUs were originally designed for graphics, doing the same calculation in parallel on many cores, which fits the huge number of matrix operations in neural networks well. Being good at complex sequential processing with a few high-performance cores is a characteristic of the CPU, and it is also the CPU that handles general-purpose processing such as controlling the OS and peripherals. GPUs are widely used for both training and inference."
+  },
+  "nn-047": {
+    "question": "Which of the following best describes the TPU (Tensor Processing Unit)?",
+    "choices": [
+      "A dedicated processor developed by Google to quickly process the tensor operations (especially matrix multiplication) used heavily in neural networks.",
+      "A processor for parallel processing that was developed to draw images on the screen and later came to be used for general-purpose computation as well.",
+      "The general-purpose processor at the center of a computer, which runs every kind of program, such as the OS and applications.",
+      "A kind of fast read/write storage device developed to store large amounts of training data for long periods."
+    ],
+    "explanation": "The TPU is a processor (ASIC) developed by Google that specializes in the tensor operations (especially matrix multiplication) used heavily in machine learning. A processor developed for drawing images that came to be used for general-purpose computation is the GPU, and a general-purpose processor that runs every program describes the CPU. The TPU is a computing device, not a storage device."
+  },
+  "nn-048": {
+    "question": "Which of the following best describes the difference between the CPU and the GPU?",
+    "choices": [
+      "The CPU has more cores than the GPU, so when processing large numbers of matrix operations in parallel, the CPU is generally faster.",
+      "Taken 1 by 1, each GPU core is more powerful than 1 CPU core, so the GPU is generally faster than the CPU even at sequential processing with many conditional branches.",
+      "The GPU can run a computer on its own, so training is generally done on computers without a CPU.",
+      "The CPU is good at varied sequential processing with a few high-performance cores, and the GPU is good at processing the same kind of calculation in parallel with many cores."
+    ],
+    "explanation": "The CPU has fewer cores but higher performance per core and is good at working through complex processing with many branches in order, while the GPU is good at large-scale parallel processing with many cores. It is the GPU that has more cores and the CPU that has higher performance per core, so the first 2 choices mix up the characteristics. The GPU is generally used as an auxiliary computing device that runs under the CPU's control."
+  },
+  "nn-049": {
+    "question": "Which of the following statements about the CPU, GPU, and TPU is incorrect?",
+    "choices": [
+      "Using a GPU for general-purpose computation other than graphics is called GPGPU, and training deep learning models is its best-known use.",
+      "The TPU is a dedicated processor for machine learning, designed to run faster than a CPU at every kind of general-purpose computation.",
+      "Much of the computation in deep learning is matrix products and sums, and the ease of parallelizing this computation is 1 reason GPUs and TPUs are effective.",
+      "Even when training on a GPU, the CPU is used for loading and preprocessing data, instructing the GPU what to process, and so on."
+    ],
+    "explanation": "The TPU is a dedicated processor specialized for tensor operations and is not built to be faster than a CPU at general-purpose computation in general, so this statement is the incorrect one. Using a GPU for general-purpose computation is called GPGPU, and deep learning is its best-known example. The ease of parallelizing matrix operations is the basis for the effectiveness of GPUs and TPUs, and even when a GPU is used, the CPU handles data processing and control."
+  },
+  "nn-050": {
+    "question": "A large convolutional neural network was trained on a machine with 1 GPU. Monitoring showed that GPU utilization stayed low, at around 30%, while the CPU was constantly pinned at 100% utilization loading the training data and doing data augmentation (rotating and cropping images, etc.). Which of the following is the most appropriate interpretation of and countermeasure for this situation?",
+    "choices": [
+      "The GPU doesn't have enough cores to keep up with the matrix operations, so replacing it with a GPU with higher compute performance is the most effective.",
+      "The CPU is processing the matrix operations faster, so switching the training computation itself to the CPU is the most effective.",
+      "Data preparation is not keeping up with the training computation, so it is effective to speed up the data supply, for example by parallelizing the preprocessing or doing it in advance.",
+      "Replacing the GPU with a TPU will solve the problem, because the TPU will quickly run not only the tensor operations but also the data augmentation."
+    ],
+    "explanation": "GPU utilization is low and the CPU is saturated with preprocessing, so this can be interpreted as the data supply on the CPU side being the bottleneck, with the GPU kept waiting; speeding up the data supply, for example by parallelizing the preprocessing, is appropriate. Since the GPU is waiting for work, a more powerful GPU is unlikely to help. The CPU is inferior to the GPU at large numbers of matrix operations, so moving the computation to the CPU is also inappropriate. The TPU specializes in tensor operations, so it won't remove the bottleneck in the data augmentation done on the CPU."
+  }
+}

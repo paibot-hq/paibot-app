@@ -1,0 +1,402 @@
+{
+  "arch-001": {
+    "question": "When a convolution with kernel size $5 \\times 5$, padding $p = 0$, and stride $s = 1$ is applied to a feature map of input size $32 \\times 32$, what is the side length of the output feature map?",
+    "choices": [
+      "$29$",
+      "$28$",
+      "$27$",
+      "$32$"
+    ],
+    "explanation": "The output size of a convolution is $\\lfloor \\frac{H + 2p - K}{s} \\rfloor + 1$. This gives $\\frac{32 + 0 - 5}{1} + 1 = 28$. $27$ is the value when you forget to add the final $+1$, $32$ is the size with padding $p=2$, and $29$ is the value when you mistake the kernel width for $4$."
+  },
+  "arch-002": {
+    "question": "When a convolution with kernel size $3 \\times 3$, padding $p = 1$, and stride $s = 2$ is applied to an input of size $28 \\times 28$, what is the side length of the output?",
+    "choices": [
+      "$14$",
+      "$15$",
+      "$13$",
+      "$28$"
+    ],
+    "explanation": "$\\lfloor \\frac{28 + 2(1) - 3}{2} \\rfloor + 1 = \\lfloor \\frac{27}{2} \\rfloor + 1 = 13 + 1 = 14$. $15$ is the mistake of rounding up ($\\lceil 27/2 \\rceil + 1$), $13$ is the value when you forget to add $+1$, and $28$ is the value for stride $s=1$."
+  },
+  "arch-003": {
+    "question": "What is the total number of learnable parameters of a 2D convolutional layer with $3$ input channels (an RGB image), $16$ output channels, kernel size $3 \\times 3$, and biases?",
+    "choices": [
+      "$432$",
+      "$160$",
+      "$144$",
+      "$448$"
+    ],
+    "explanation": "The number of weights is $C_{\\text{in}} \\times C_{\\text{out}} \\times K_h \\times K_w = 3 \\times 16 \\times 3 \\times 3 = 432$, and there is 1 bias per output channel, so $16$ biases. The total is $432 + 16 = 448$. $432$ is the value when you forget to add the biases, $160$ is the value when you forget to multiply by the $3$ input channels ($16\\times 9 + 16$), and $144$ is the mistake of counting only the weights and also leaving out $C_{\\text{in}}$."
+  },
+  "arch-004": {
+    "question": "When a dilated convolution with kernel size $3 \\times 3$, padding $p = 0$, stride $s = 1$, and dilation (dilation rate) $d = 2$ is applied to an input of size $16 \\times 16$, what is the side length of the output?",
+    "choices": [
+      "$11$",
+      "$10$",
+      "$12$",
+      "$14$"
+    ],
+    "explanation": "With dilation $d$, the effective kernel size is $d(K - 1) + 1 = 2(3 - 1) + 1 = 5$. So the output size is $\\lfloor \\frac{16 + 0 - 5}{1} \\rfloor + 1 = 12$. $14$ is the value computed with $d=1$, ignoring the dilation, $11$ is the value when you forget to add $+1$, and $10$ is the value when you mistake the effective kernel for $d\\cdot K = 6$."
+  },
+  "arch-005": {
+    "question": "Compare a $1 \\times 1$ convolutional layer (no biases) with $64$ input channels and $16$ output channels to a $3 \\times 3$ convolutional layer (no biases) with the same numbers of input and output channels. How many times as many parameters as the $1 \\times 1$ layer does the $3 \\times 3$ layer have?",
+    "choices": [
+      "$16$",
+      "$9$",
+      "$3$",
+      "$6$"
+    ],
+    "explanation": "The $1 \\times 1$ convolution has $64 \\times 16 \\times 1 \\times 1 = 1024$ parameters, and the $3 \\times 3$ convolution has $64 \\times 16 \\times 3 \\times 3 = 9216$. The ratio is $9216 / 1024 = 9$ times. In ResNet's bottleneck structure, a $1 \\times 1$ convolution reduces the number of channels before the $3 \\times 3$ convolution, which greatly cuts the computation. $3$ is the mistake of taking only the ratio of the side lengths, $6$ is the mistake of $3+3$, and $16$ is a confusion with the number of output channels."
+  },
+  "arch-006": {
+    "question": "When max pooling with a $2 \\times 2$ window and stride $2$ is applied to the feature map $\\begin{pmatrix} 1 & 4 & 2 & 0 \\\\ 3 & 2 & 5 & 1 \\\\ 0 & 6 & 1 & 3 \\\\ 2 & 1 & 4 & 2 \\end{pmatrix}$, what is the sum of all elements of the $2 \\times 2$ output matrix?",
+    "choices": [
+      "$19$",
+      "$15$",
+      "$16$",
+      "$37$"
+    ],
+    "explanation": "The maxima of the 4 $2 \\times 2$ regions are: top left $\\max(1,4,3,2)=4$, top right $\\max(2,0,5,1)=5$, bottom left $\\max(0,6,2,1)=6$, bottom right $\\max(1,3,4,2)=4$. Their sum is $4 + 5 + 6 + 4 = 19$. $15$ is the mistake of taking the bottom-right maximum as $0$ or some other wrong value instead of $4$, $16$ is a mistake close to adding up the averages of the 4 regions, and $37$ is the sum of all the original elements."
+  },
+  "arch-007": {
+    "question": "What is the output of average pooling applied to the $2 \\times 2$ region $\\begin{pmatrix} 2 & 6 \\\\ 4 & 8 \\end{pmatrix}$?",
+    "choices": [
+      "$8$",
+      "$20$",
+      "$4$",
+      "$5$"
+    ],
+    "explanation": "It's the arithmetic mean of the 4 elements in the region, so $(2 + 6 + 4 + 8) / 4 = 20 / 4 = 5$. $8$ is the result of max pooling, $20$ is the total when you forget to divide by the $4$ elements, and $4$ is a mistake leaning toward the median or the minimum."
+  },
+  "arch-008": {
+    "question": "When a max pooling layer with a $2 \\times 2$ kernel, stride $2$, and padding $0$ is applied to a feature map of shape $(64, 28, 28)$ ($64$ channels, height $28$, width $28$), what is the sum of the output's spatial size (height) and the number of learnable parameters?",
+    "choices": [
+      "$270$",
+      "$28$",
+      "$14$",
+      "$18$"
+    ],
+    "explanation": "The output height is $\\lfloor (28 - 2)/2 \\rfloor + 1 = 14$. A pooling layer only performs a fixed max or average operation, so it has $0$ learnable parameters. So the sum is $14 + 0 = 14$. $18$ is the value when you mistake the $4$ kernel elements for parameters and add them, $270$ is the value when you mistake $64\\times 4 = 256$ for parameters and add them, and $28$ is the mistake corresponding to stride $1$."
+  },
+  "arch-009": {
+    "question": "After applying Global Average Pooling (GAP) to a feature map of shape $(512, 7, 7)$ ($512$ channels, spatial size $7 \\times 7$), you connect it to a fully connected layer (with biases) for $10$ classes. How many parameters does this fully connected layer have?",
+    "choices": [
+      "$500$",
+      "$5130$",
+      "$5120$",
+      "$250890$"
+    ],
+    "explanation": "GAP collapses each channel's whole $7 \\times 7$ spatial area into a single average, so the output is a $512$-dimensional vector. A fully connected layer mapping this to $10$ classes has $512 \\times 10 + 10 = 5130$ parameters. $5120$ is the value when you forget to add the $10$ biases, $250890$ is the huge number of parameters if you flatten instead of using GAP ($512\\times 7\\times 7\\times 10 + 10$), and $500$ is the mistake of using only the spatial size $7\\times 7=49$."
+  },
+  "arch-010": {
+    "question": "When max pooling with a $3 \\times 3$ kernel, stride $2$, and padding $0$ is applied to a feature map of size $15 \\times 15$, what is the side length of the output?",
+    "choices": [
+      "$7$",
+      "$8$",
+      "$6$",
+      "$13$"
+    ],
+    "explanation": "The output size of pooling is found with the same formula as convolution: $\\lfloor \\frac{15 + 0 - 3}{2} \\rfloor + 1 = \\lfloor 6 \\rfloor + 1 = 7$. $8$ is the value when you mistake it for $\\lceil 15/2 \\rceil$, $6$ is the value when you forget to add $+1$, and $13$ is the value for stride $s=1$."
+  },
+  "arch-011": {
+    "question": "Which of the following best describes the \"degradation problem,\" the background against which ResNet was proposed?",
+    "choices": [
+      "A phenomenon in which the training error goes down enough, but only the error on test data gets worse.",
+      "A phenomenon in which the weight parameters approach zero over time during inference.",
+      "A phenomenon in which increasing the batch size runs out of GPU memory and stops training.",
+      "A phenomenon in which, when a network is made too deep, the training error itself (not overfitting) becomes worse than that of a shallower model."
+    ],
+    "explanation": "The degradation problem is an optimization problem in which, when layers are made deeper, it's not \"overfitting (low training error but high test error)\" but the **training error itself** that becomes worse than in a shallower network. Just learning the identity mapping should give a training error at least as good as the shallower model, yet ordinary stacking makes that difficult, so residual learning was introduced."
+  },
+  "arch-012": {
+    "question": "With the output of a residual block written as $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$, which of the following best explains why the gradient $\\frac{\\partial L}{\\partial \\mathbf{x}}$ in backpropagation is less prone to vanishing?",
+    "choices": [
+      "Because with addition, the gradient keeps being amplified 2 times during backpropagation.",
+      "Because a sigmoid function is always inserted as the activation function on the path through the skip connection.",
+      "Because $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = \\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I$, so the upstream gradient passes downstream unchanged through the identity path ($+I$).",
+      "Because the derivative of $\\mathcal{F}(\\mathbf{x})$ is always fixed at the constant $1$."
+    ],
+    "explanation": "Differentiating $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$ with respect to $\\mathbf{x}$ gives $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = \\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I$. By the chain rule, $\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{y}}\\left(\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I\\right)$, so even if $\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}}$ is very small, $\\frac{\\partial L}{\\partial \\mathbf{y}}$ reaches the shallow layers without vanishing."
+  },
+  "arch-013": {
+    "question": "In a ResNet residual block, when the input $\\mathbf{x}$ and the residual output $\\mathcal{F}(\\mathbf{x})$ differ in number of channels or spatial size, which of the following is the typical way to make the addition $\\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$ possible?",
+    "choices": [
+      "Randomly thin out the output-side channels to match the size of the input.",
+      "Put a $1 \\times 1$ convolution (with stride 2 if needed) in the shortcut path to match the dimensions and size.",
+      "Remove the skip connection for that block only and make it an ordinary convolution.",
+      "Combine $\\mathcal{F}(\\mathbf{x})$ and $\\mathbf{x}$ by element-wise product (Hadamard product) instead of addition."
+    ],
+    "explanation": "In blocks at the boundaries where the number of channels or the resolution changes, a $1 \\times 1$ convolution (projection shortcut, $W_s \\mathbf{x}$) or stride $2$ is applied on the shortcut side to match the shapes before adding. Another method is to fill in the channels with zero padding."
+  },
+  "arch-014": {
+    "question": "Which of the following correctly describes the \"bottleneck structure\" adopted from ResNet-50 onward?",
+    "choices": [
+      "A $1 \\times 1$ convolution compresses the number of channels, a $3 \\times 3$ convolution is applied, and then another $1 \\times 1$ convolution restores the number of channels.",
+      "$5 \\times 5$ convolutions are stacked 3 layers in a row, and max pooling compresses the result at the end.",
+      "A fully connected layer is inserted after a $3 \\times 3$ convolution to increase the number of channels.",
+      "All convolutions are replaced with $1 \\times 1$ convolutions only, abolishing spatial convolutions."
+    ],
+    "explanation": "The bottleneck structure is a 3-layer arrangement: \"$1\\times 1$ (reduce channels) → $3\\times 3$ (extract spatial features) → $1\\times 1$ (restore channels).\" Since the expensive $3\\times 3$ convolution runs with fewer channels, even deep models (ResNet-50/101/152) keep the computation and number of parameters down."
+  },
+  "arch-015": {
+    "question": "Regarding the placement of residual connections and LayerNorm in a Transformer block, which of the following best describes the \"Pre-LN (Pre-Norm)\" structure?",
+    "choices": [
+      "It is the $\\text{LN}(\\mathbf{x} + \\text{Sublayer}(\\mathbf{x}))$ structure, which puts LayerNorm after the residual addition, and it is always stable even without warmup.",
+      "It is a structure that omits LayerNorm completely and trains with residual connections only.",
+      "It is a structure that applies LayerNorm only to the first embedding layer and uses no skip connections after that.",
+      "It puts LayerNorm just before the input of each sublayer (Attention or FFN) and lets the residual path $\\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))$ pass straight through, so training tends to be stable even in deep layers."
+    ],
+    "explanation": "In the original paper's Post-LN ($\\text{LN}(\\mathbf{x} + \\text{Sublayer}(\\mathbf{x}))$), LayerNorm sits on the residual trunk, so deep models tend to require learning-rate warmup. In contrast, Pre-LN ($\\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))$), like ResNet v2, keeps the identity-mapping trunk intact, so it is widely adopted in modern LLMs."
+  },
+  "arch-016": {
+    "question": "What is the total number of learnable parameters of a simple RNN layer ($\\mathbf{h}_t = \\tanh(W_{xh}\\mathbf{x}_t + W_{hh}\\mathbf{h}_{t-1} + \\mathbf{b}_h)$, with bias) with input dimension $d_x = 10$ and hidden state dimension $d_h = 20$?",
+    "choices": [
+      "$220$",
+      "$420$",
+      "$620$",
+      "$600$"
+    ],
+    "explanation": "$W_{xh}$ has $20 \\times 10 = 200$, $W_{hh}$ has $20 \\times 20 = 400$, and the bias $\\mathbf{b}_h$ has $20$, for a total of $200 + 400 + 20 = 620$. $600$ is the value when you forget to add the bias, $220$ is the value when you forget to count the recurrent weights $W_{hh}$, and $420$ is the value when you forget to count the input weights $W_{xh}$."
+  },
+  "arch-017": {
+    "question": "In the scalar simple RNN $h_t = \\tanh(w_x x_t + w_h h_{t-1})$, with $w_x = 0.5$, $w_h = 0.5$, initial state $h_0 = 0$, and input $x_1 = 2$, find the hidden state $h_1$ at time $t = 1$ to 2 decimal places.",
+    "choices": [
+      "$0.46$",
+      "$0.76$",
+      "$1.00$",
+      "$0.73$"
+    ],
+    "explanation": "The value before activation is $w_x x_1 + w_h h_0 = 0.5 \\times 2 + 0.5 \\times 0 = 1.0$. So $h_1 = \\tanh(1.0) \\approx 0.7616 \\approx 0.76$. $1.00$ is the value when you forget to apply $\\tanh$, $0.73$ is the mistake of computing the sigmoid function $\\sigma(1.0)$, and $0.46$ is the mistake of computing $\\tanh(0.5)$."
+  },
+  "arch-018": {
+    "question": "In BPTT (backpropagation through time) for a simple RNN, suppose the gradient is multiplied by a factor of $0.5$ for each step back. What is the factor on the gradient that reaches the time step $10$ steps earlier, to 4 decimal places (rounding at the 5th)?",
+    "choices": [
+      "$0.0010$",
+      "$0.0500$",
+      "$0.5000$",
+      "$0.0020$"
+    ],
+    "explanation": "Because the same weight matrix is multiplied in repeatedly, the gradient factor $10$ steps back decays exponentially: $0.5^{10} = \\frac{1}{1024} \\approx 0.0009766 \\approx 0.0010$ (vanishing gradient). $0.0500$ is the mistake of dividing linearly as $0.5 / 10$, $0.5000$ is the mistake of considering only 1 step, and $0.0020$ is the value of $0.5^9$ (9 steps)."
+  },
+  "arch-019": {
+    "question": "When a simple RNN (with bias) with input dimension $d_x = 16$ and hidden dimension $d_h = 32$ processes an input of sequence length $L = 100$, what is the total number of learnable parameters of the RNN layer, shared across all time steps?",
+    "choices": [
+      "$156800$",
+      "$1536$",
+      "$544$",
+      "$1568$"
+    ],
+    "explanation": "An important feature of RNNs is that all time steps $t = 1, \\dots, L$ share the same weights $W_{xh}, W_{hh}, \\mathbf{b}_h$ (parameter sharing). So regardless of the sequence length $L=100$, the number of parameters is $16 \\times 32 + 32 \\times 32 + 32 = 512 + 1024 + 32 = 1568$. $156800$ is the mistake of multiplying by the sequence length $100$, $1536$ leaves out the bias, and $544$ is the mistake of leaving out $W_{hh}$."
+  },
+  "arch-020": {
+    "question": "For a bidirectional RNN (with biases) with input dimension $d_x = 16$ and hidden dimension $d_h = 32$ in each direction, of the output dimension obtained by concatenating the forward and backward hidden states and the total number of parameters of the whole bidirectional RNN layer, what is the total number of parameters?",
+    "choices": [
+      "$3072$",
+      "$6272$",
+      "$3136$",
+      "$1568$"
+    ],
+    "explanation": "A bidirectional RNN has 2 independent RNNs, a forward RNN and a backward RNN. One direction has $16\\times 32 + 32\\times 32 + 32 = 1568$ parameters, so the whole bidirectional layer has $2 \\times 1568 = 3136$ (the concatenated output dimension is $64$). $1568$ is one direction only, $3072$ leaves out the biases, and $6272$ is a value confused with a unidirectional RNN with $d_h=64$."
+  },
+  "arch-021": {
+    "question": "What is the most fundamental reason that LSTM (Long Short-Term Memory) learns long-term dependencies more easily than a simple RNN?",
+    "choices": [
+      "Because it predicts using only the input at the current time step, without using the hidden states of past time steps at all.",
+      "Because the cell state $\\mathbf{c}_t = \\mathbf{f}_t \\odot \\mathbf{c}_{t-1} + \\mathbf{i}_t \\odot \\tilde{\\mathbf{c}}_t$ is updated by addition, giving a path where the gradient is less likely to vanish quickly through multiplication.",
+      "Because all activation functions are replaced with ReLU to remove nonlinearity.",
+      "Because it computes the inner products of all pairs of words in the sequence in parallel at once."
+    ],
+    "explanation": "LSTM has a cell state (memory cell) $\\mathbf{c}_t$ separate from the ordinary hidden state $\\mathbf{h}_t$, and passes information along by addition, as in $\\mathbf{c}_t = \\mathbf{f}_t \\odot \\mathbf{c}_{t-1} + \\mathbf{i}_t \\odot \\tilde{\\mathbf{c}}_t$. If the forget gate $\\mathbf{f}_t$ is close to $1$, the gradient can go back many time steps during backpropagation with hardly any decay (the idea of the CEC: Constant Error Carousel)."
+  },
+  "arch-022": {
+    "question": "Which function is used as the activation function of LSTM's 3 gates (forget gate, input gate, output gate), keeping the output in the range $(0, 1)$ to control \"how much to let through\"?",
+    "choices": [
+      "The sigmoid function ($\\sigma$)",
+      "The ReLU function",
+      "The Softmax function",
+      "The identity function"
+    ],
+    "explanation": "LSTM's forget gate $\\mathbf{f}_t$, input gate $\\mathbf{i}_t$, and output gate $\\mathbf{o}_t$ all use the sigmoid function $\\sigma$ to make each element a value between $0$ (fully closed) and $1$ (fully open), and control how much information passes through with the Hadamard product $\\odot$. The candidate cell state $\\tilde{\\mathbf{c}}_t$, on the other hand, uses $\\tanh$."
+  },
+  "arch-023": {
+    "question": "Which of the following best describes the role of LSTM's \"forget gate\" $\\mathbf{f}_t$?",
+    "choices": [
+      "It passes the current input $\\mathbf{x}_t$ unchanged to the next layer via a skip connection.",
+      "It normalizes the class probabilities of the output layer so that they sum to 1.",
+      "It cuts off the gradient norm at an upper limit to prevent exploding gradients.",
+      "It decides, element by element, which information in the cell state $\\mathbf{c}_{t-1}$ from 1 step earlier to keep and which to forget."
+    ],
+    "explanation": "The forget gate $\\mathbf{f}_t = \\sigma(W_f [\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_f)$ multiplies the previous cell state $\\mathbf{c}_{t-1}$ element-wise as $\\mathbf{f}_t \\odot \\mathbf{c}_{t-1}$. Elements close to $0$ are forgotten, and elements close to $1$ are kept. It does things like resetting the information about an old subject when the subject of the text changes."
+  },
+  "arch-024": {
+    "question": "Which of the following best describes the difference between GRU (Gated Recurrent Unit) and LSTM?",
+    "choices": [
+      "GRU uses Self-Attention, so it can be computed fully in parallel along the time direction.",
+      "GRU cannot be made bidirectional and is always used in the forward direction only.",
+      "GRU merges the cell state and hidden state into 1 and simplifies the gates to 2, a reset gate and an update gate, so it has fewer parameters than LSTM.",
+      "GRU has 4 gates and more parameters than LSTM."
+    ],
+    "explanation": "GRU is a model that abolishes LSTM's cell state $\\mathbf{c}_t$ and unifies everything into the hidden state $\\mathbf{h}_t$, merges the forget gate and input gate into the \"update gate $\\mathbf{z}_t$\" ($\\mathbf{h}_t = (1-\\mathbf{z}_t)\\odot\\mathbf{h}_{t-1} + \\mathbf{z}_t\\odot\\tilde{\\mathbf{h}}_t$), and adds a \"reset gate $\\mathbf{r}_t$,\" for a 2-gate structure. It cuts the computation and number of parameters to about 3/4 while performing close to LSTM."
+  },
+  "arch-025": {
+    "question": "Which of the following is a correct, typical remedy for \"exploding gradients\" in training RNNs and LSTMs?",
+    "choices": [
+      "Set the dropout rate to $0.99$ to disable almost all units.",
+      "Gradient clipping: when the norm of the gradient vector exceeds a threshold, shrink it while keeping its direction.",
+      "Make the learning rate extremely large to jump over to the minimum before diverging.",
+      "Fix all gates off ($0$) to stop backpropagation."
+    ],
+    "explanation": "LSTM/GRU gate structures are effective against vanishing gradients, but for exploding gradients (a phenomenon in which gradients blow up exponentially when the weights' eigenvalues are larger than $1$), gradient clipping (scaling as $\\mathbf{g} \\leftarrow \\frac{\\theta}{\\|\\mathbf{g}\\|_2}\\mathbf{g}$ when $\\|\\mathbf{g}\\|_2 > \\theta$) is used as the standard remedy."
+  },
+  "arch-026": {
+    "question": "What is the main reason that a conventional RNN-based seq2seq (encoder-decoder) model without Attention tends to lose accuracy when translating long sentences?",
+    "choices": [
+      "Because the information of the whole input sentence must be compressed into 1 fixed-length vector at the encoder's last time step, creating an information bottleneck.",
+      "Because the decoder outputs all the words at the same time instead of 1 word at a time.",
+      "Because the encoder and decoder cannot use word embeddings for different languages.",
+      "Because the number of parameters grows exponentially as the input sentence gets longer, running out of memory."
+    ],
+    "explanation": "In ordinary seq2seq, whether the input is 5 words or 100, everything is crammed into a single fixed-length context vector, the encoder's last hidden state. This becomes an information bottleneck, and in long sentences the information in the first half is easily lost. Attention solved this problem by having the decoder refer directly to the encoder's hidden states at all time steps, at each of its own time steps."
+  },
+  "arch-027": {
+    "question": "Which of the following best describes the combination of roles of the Query ($Q$), Key ($K$), and Value ($V$) in the Attention mechanism?",
+    "choices": [
+      "Take the inner product of $Q$ and $V$, and divide the result by $K$ to get the output.",
+      "$K$ and $V$ are always fixed as mutually orthogonal unit vectors, and only $Q$ is learned.",
+      "$Q$ is the symbol for the loss function, $K$ for the learning rate, and $V$ for the batch size.",
+      "Weights are computed from the relevance between $Q$ (the information you're looking for) and each $K$ (a label), and $V$ (the content) is averaged with those weights to make the context vector."
+    ],
+    "explanation": "Attention can be understood as \"a soft (differentiable) version of a dictionary lookup.\" It computes the similarity between the Query ($Q$), which represents the current state, and the Key ($K$), the label of each place being referred to, turns these into weights (summing to 1) with Softmax, and takes the weighted sum of the Values ($V$) with those weights."
+  },
+  "arch-028": {
+    "question": "Which of the following best compares Bahdanau Attention (additive attention) and Luong Attention (dot-product attention)?",
+    "choices": [
+      "Bahdanau is only for images, and Luong is only for natural language processing.",
+      "Luong's dot-product attention can take the inner product directly even if the Query and Key have different dimensions.",
+      "Bahdanau computes the score with a small neural network (a linear combination that includes $\\tanh$), while Luong's dot-product attention computes it with a vector inner product, so it is easy to speed up with matrix products.",
+      "Bahdanau does not use Softmax, and Luong does."
+    ],
+    "explanation": "Bahdanau (additive attention) computes the similarity score with a small fully connected layer, as in $\\mathbf{v}^\\top \\tanh(W_1 \\mathbf{q} + W_2 \\mathbf{k})$. Luong's dot-product attention, on the other hand, gets the score directly as $\\mathbf{q}^\\top \\mathbf{k}$, so it can be computed all at once with fast matrix products (GEMM) on a GPU, and it was later adopted in the Transformer."
+  },
+  "arch-029": {
+    "question": "Which of the following best describes the difference between \"Self-Attention\" and \"Cross-Attention\"?",
+    "choices": [
+      "Self-Attention can refer only to past tokens, and Cross-Attention can refer only to future tokens.",
+      "Self-Attention makes $Q, K, V$ all from the same sequence, while Cross-Attention makes them from different sequences, for example $Q$ from the decoder side and $K, V$ from the encoder side.",
+      "Self-Attention is used only in unsupervised learning, and Cross-Attention only in supervised learning.",
+      "Self-Attention uses only 1 head, and Cross-Attention is always multi-head."
+    ],
+    "explanation": "In Self-Attention, $Q, K, V$ are generated from the same input sequence $X$, capturing relationships between words in the sentence (e.g., which noun a pronoun refers to). In Cross-Attention, on the other hand, with the decoder side of translation as $Q$ and the encoder side's output as $K, V$, for example, the model refers to where in the original it should look when generating an output word."
+  },
+  "arch-030": {
+    "question": "Which of the following best describes the benefits and cautions of visualizing Attention weights?",
+    "choices": [
+      "You can intuitively check which input positions each output token put high weight on, but you need to be careful because information gets mixed in deep layers, so the weights alone can't be called a complete causal explanation.",
+      "Attention weights are always binary, 0 or 1, so they can prove the reasons for the model's decision with 100% rigor.",
+      "Attention weights are fixed values that are not updated during training, so it's enough to check them once before inference.",
+      "The sum of the Attention weights equals the length of the input sentence."
+    ],
+    "explanation": "Attention weights are normalized by Softmax to sum to $1$, so you can intuitively see with a heat map which input tokens get strong attention. However, in a multi-layer network, each token's representation already has the surrounding context mixed in, so it's also important that Attention weights are not necessarily the one and only basis as they stand (the \"Attention is not Explanation\" debate)."
+  },
+  "arch-031": {
+    "question": "In Scaled Dot-Product Attention, what is the scaled score $\\frac{\\mathbf{q}\\cdot\\mathbf{k}}{\\sqrt{d_k}}$ for the Query $\\mathbf{q} = (2, 1, 0, -1)$ and the Key $\\mathbf{k} = (3, 2, 1, 2)$ of dimension $d_k = 4$?",
+    "choices": [
+      "$6$",
+      "$1.5$",
+      "$5$",
+      "$3$"
+    ],
+    "explanation": "The inner product is $\\mathbf{q}\\cdot\\mathbf{k} = 2\\times 3 + 1\\times 2 + 0\\times 1 + (-1)\\times 2 = 6 + 2 + 0 - 2 = 6$. Dividing by $\\sqrt{d_k} = \\sqrt{4} = 2$ gives a score of $6 / 2 = 3$. $6$ is the value when you forget to divide by $\\sqrt{d_k}$, $1.5$ is the value when you divide by $d_k = 4$ as is, and $5$ is a sign error in the 4th component."
+  },
+  "arch-032": {
+    "question": "For a Query, the scaled scores of 2 Keys were $(2, 0)$, and the corresponding Values (scalars) were $v_1 = 10$ and $v_2 = 2$. Find the Attention output weighted with Softmax, to 2 decimal places.",
+    "choices": [
+      "$10.00$",
+      "$8.00$",
+      "$9.05$",
+      "$6.00$"
+    ],
+    "explanation": "The Softmax weights are $w_1 = \\frac{e^2}{e^2 + e^0} = \\frac{e^2}{e^2 + 1} \\approx 0.8808$ and $w_2 = 1 - w_1 \\approx 0.1192$. The weighted sum is $0.8808 \\times 10 + 0.1192 \\times 2 \\approx 8.808 + 0.238 = 9.046 \\approx 9.05$. $6.00$ is the simple average, $10.00$ is the value with argmax (hard attention), and $8.00$ is the mistake of weighting by the ratio of the scores."
+  },
+  "arch-033": {
+    "question": "In the Multi-Head Attention of the original paper's Transformer Base (embedding dimension $d_{\\text{model}} = 512$, $h = 8$ heads), what is the Key dimension per head, $d_k = d_{\\text{model}} / h$?",
+    "choices": [
+      "$4096$",
+      "$64$",
+      "$512$",
+      "$8$"
+    ],
+    "explanation": "In Multi-Head Attention, the $d_{\\text{model}} = 512$ dimensions are split evenly into $h = 8$ heads that compute Attention in parallel, so the dimension per head is $d_k = d_v = 512 / 8 = 64$. Concatenating the $8$ head outputs ($64$ dimensions each) gives back the original $512$ dimensions. $512$ is the whole dimension before splitting, $8$ is the number of heads, and $4096$ is the mistake of multiplying, $512\\times 8$."
+  },
+  "arch-034": {
+    "question": "In a Multi-Head Attention layer with embedding dimension $d_{\\text{model}} = 64$, what is the total number of parameters of the 4 weight matrices (no biases): the input projection matrices for $Q, K, V$ (each $64 \\times 64$) and the output projection matrix $W_O$ ($64 \\times 64$)?",
+    "choices": [
+      "$16384$",
+      "$12288$",
+      "$4096$",
+      "$8192$"
+    ],
+    "explanation": "One projection matrix has $d_{\\text{model}}^2 = 64 \\times 64 = 4096$ parameters. There are 4 of them, $W_Q, W_K, W_V, W_O$, so the total is $4 d_{\\text{model}}^2 = 4 \\times 4096 = 16{,}384$ (splitting into $h$ heads doesn't change the total). $12288$ is $3 d_{\\text{model}}^2$, forgetting to count the output projection $W_O$, $4096$ is 1 matrix's worth, and $8192$ is the mistake of 2 matrices' worth."
+  },
+  "arch-035": {
+    "question": "The computation and memory of standard Self-Attention are proportional to $O(L^2)$ in the sequence length $L$ (because $QK^\\top$ is an $L \\times L$ matrix). When the sequence length is made $4$ times longer, from $L = 512$ to $L = 2048$, how many times as many elements does the Attention score matrix have?",
+    "choices": [
+      "$4$",
+      "$8$",
+      "$2$",
+      "$16$"
+    ],
+    "explanation": "The number of elements of the Attention score matrix $QK^\\top$ is $L^2$, so when the sequence length becomes $4$ times longer, the number of elements becomes $4^2 = 16$ times larger (from $512^2 = 262{,}144$ to $2048^2 = 4{,}194{,}304$). This is why computation and memory become a bottleneck when processing long contexts, and it's the background for speed-up methods such as FlashAttention. $4$ is the value when you mistake it for linear $O(L)$, $8$ is the mistake of $2\\times 4$, and $2$ is the mistake of $\\sqrt{4}$."
+  },
+  "arch-036": {
+    "question": "Which of the following best describes \"MixUp\" in image classification?",
+    "choices": [
+      "A method that reduces the number of training images to shorten training time.",
+      "A method that flips images only at test time and runs inference only 1 time.",
+      "A method that makes new training samples by linearly interpolating 2 images and their correct labels (one-hot) with the same ratio $\\lambda$.",
+      "A method that hides a random rectangular region of the image by painting it black (0)."
+    ],
+    "explanation": "MixUp is a data augmentation that **softly mixes not only the inputs but also the labels**, as in $\\tilde{\\mathbf{x}} = \\lambda \\mathbf{x}_i + (1-\\lambda)\\mathbf{x}_j$ and $\\tilde{\\mathbf{y}} = \\lambda \\mathbf{y}_i + (1-\\lambda)\\mathbf{y}_j$ ($\\lambda \\sim \\text{Beta}(\\alpha, \\alpha)$). It smooths the decision boundary and helps curb overfitting and overconfidence (worse calibration)."
+  },
+  "arch-037": {
+    "question": "Which of the following best describes the difference between Cutout (Random Erasing) and CutMix?",
+    "choices": [
+      "CutMix overlays whole images semi-transparently and does not cut out regions.",
+      "Cutout only hides a rectangular region with a single color or noise, while CutMix pastes in a patch from another image and also mixes the correct labels according to the area ratio.",
+      "Cutout is only for audio, and CutMix is only for text.",
+      "Cutout mixes labels, but CutMix doesn't change the labels at all."
+    ],
+    "explanation": "Cutout masks part of the image to prevent reliance on specific local features, but the hidden region carries zero information. CutMix pastes another image into that region and mixes the labels by area ratio too, which wastes no pixels and also improves the ability to localize objects."
+  },
+  "arch-038": {
+    "question": "In handwritten digit recognition (MNIST: 0 to 9), why shouldn't \"vertical flip\" or \"180-degree rotation\" be applied unconditionally as data augmentation?",
+    "choices": [
+      "Because, as with \"6\" and \"9,\" the transformation can change the meaning of the original correct label (it breaks label preservation).",
+      "Because rotation cannot be defined mathematically for grayscale images.",
+      "Because rotating increases the number of image channels from 1 to 3.",
+      "Because a CNN cannot convolve rotated images at all."
+    ],
+    "explanation": "The cardinal principle of data augmentation is that \"the correct label doesn't change under the transformation (label preservation).\" A photo of a cat is still a cat when flipped horizontally, but rotating the digit \"6\" by 180 degrees turns it into a \"9,\" which would train the model on a wrong target label. Choosing augmentations that suit the nature of the task is essential."
+  },
+  "arch-039": {
+    "question": "Which of the following best describes \"SpecAugment,\" a data augmentation method widely used in speech recognition models?",
+    "choices": [
+      "A method that translates the words of a text into another language and then back into the original language.",
+      "A method that randomly changes the hue, saturation, and brightness of an image.",
+      "A method that plays the whole audio file backward and adds it to the training data.",
+      "A method that, on the mel spectrogram made from the audio waveform, stretches or squeezes along time and masks frequency bands and time intervals."
+    ],
+    "explanation": "SpecAugment applies Time Warping (stretching and squeezing along time), Frequency Masking (masking a particular frequency band), and Time Masking (masking a particular time interval) directly to the spectrogram (a 2-dimensional time × frequency representation) rather than to the raw waveform. Despite its simplicity, it greatly improves speech recognition accuracy."
+  },
+  "arch-040": {
+    "question": "Which of the following statements about when to apply data augmentation (at training time versus evaluation and inference time) is most appropriate?",
+    "choices": [
+      "Data augmentation is applied only to the test data, and the training data uses only the original data.",
+      "Before data augmentation, you should first duplicate and augment all the data, and then randomly split it into training and test sets.",
+      "As a rule, data augmentation is applied only to the training data and not to the validation or test data (although there is also a method called TTA that averages the predictions of several transformations at inference time).",
+      "To match the distributions of the training and test data, you must always apply random cropping and MixUp to the test data too when evaluating."
+    ],
+    "explanation": "If augmented images are mixed in before the training/test split, samples from the same original image end up split between both sides, causing data leakage (overestimated evaluation). Always apply augmentation only to the training data after the split. That said, as a trick to raise inference accuracy, TTA (Test-Time Augmentation), which averages the results of several transformation patterns, is sometimes used."
+  }
+}

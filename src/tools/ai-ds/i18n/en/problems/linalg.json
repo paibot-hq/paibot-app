@@ -1,0 +1,202 @@
+{
+  "linalg-001": {
+    "question": "What is the inner product $\\mathbf{a} \\cdot \\mathbf{b}$ of the 2 vectors $\\mathbf{a} = (2, -1, 3)$ and $\\mathbf{b} = (4, 5, -2)$?",
+    "choices": [
+      "$-1$",
+      "$-3$",
+      "$19$",
+      "$9$"
+    ],
+    "explanation": "The inner product multiplies corresponding components and adds them up: $2 \\times 4 + (-1) \\times 5 + 3 \\times (-2) = 8 - 5 - 6 = -3$. $19$ is what you get by adding with every sign taken as positive, $9$ comes from mistakenly taking the third component as $+6$, and $-1$ is the error of computing the second component as $-3$ instead of $-5$."
+  },
+  "linalg-002": {
+    "question": "For the vector $\\mathbf{v} = (3, -4, 0)$, what is the difference $\\|\\mathbf{v}\\|_1 - \\|\\mathbf{v}\\|_2$ between its $L_1$ norm $\\|\\mathbf{v}\\|_1$ and its $L_2$ norm $\\|\\mathbf{v}\\|_2$?",
+    "choices": [
+      "$2$",
+      "$-6$",
+      "$12$",
+      "$0$"
+    ],
+    "explanation": "The $L_1$ norm is the sum of absolute values, $|3| + |-4| + |0| = 7$, and the $L_2$ norm is the square root of the sum of squares, $\\sqrt{3^2 + (-4)^2 + 0^2} = \\sqrt{25} = 5$. So the difference is $7 - 5 = 2$. $-6$ is the error of not taking absolute values and using $3 - 4 = -1$, $12$ is the sum, and $0$ is the error of assuming the 2 norms are equal."
+  },
+  "linalg-003": {
+    "question": "For the matrices $A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ and $B = \\begin{pmatrix} 2 & 0 \\\\ 1 & 5 \\end{pmatrix}$, what is the $(2, 1)$ entry (row 2, column 1) of the matrix product $C = AB$?",
+    "choices": [
+      "$4$",
+      "$20$",
+      "$11$",
+      "$10$"
+    ],
+    "explanation": "The $(2, 1)$ entry of $C = AB$ is the inner product of row 2 of $A$, $(3, 4)$, and column 1 of $B$, $(2, 1)^\\top$: $3 \\times 2 + 4 \\times 1 = 6 + 4 = 10$. $4$ is the $(1, 1)$ entry, $20$ is the $(2, 2)$ entry, and $11$ is the $(2, 1)$ entry of $BA$ (the product in the reverse order)."
+  },
+  "linalg-004": {
+    "question": "What is the sum of all entries of the Hadamard product (element-wise product) $A \\odot B$ of the 2 matrices $A = \\begin{pmatrix} 2 & 3 \\\\ 1 & 4 \\end{pmatrix}$ and $B = \\begin{pmatrix} 5 & -1 \\\\ 2 & 0 \\end{pmatrix}$?",
+    "choices": [
+      "$15$",
+      "$11$",
+      "$9$",
+      "$21$"
+    ],
+    "explanation": "The Hadamard product $A \\odot B$ multiplies entries in the same position. $A \\odot B = \\begin{pmatrix} 2\\times 5 & 3\\times(-1) \\\\ 1\\times 2 & 4\\times 0 \\end{pmatrix} = \\begin{pmatrix} 10 & -3 \\\\ 2 & 0 \\end{pmatrix}$, so the sum of all entries is $10 + (-3) + 2 + 0 = 9$. $21$ is the sum of all entries of the ordinary matrix product $AB$ (a different calculation mistake from $16 - 2 + 13 - 1 = 26$, or an error of summing absolute values), $15$ is the error of taking $-3$ as $+3$, and $11$ is the error of forgetting to multiply the $(2,1)$ entry."
+  },
+  "linalg-005": {
+    "question": "A tensor $X$ with batch size $32$, sequence length $128$ and embedding dimension $512$ (shape $(32, 128, 512)$) is multiplied on the right by a weight matrix $W$ (shape $(512, 64)$) to form $XW$. What is the total number of elements of the output tensor divided by $1024$?",
+    "choices": [
+      "$64$",
+      "$256$",
+      "$2048$",
+      "$512$"
+    ],
+    "explanation": "The last dimension, $512$, is contracted with the weight matrix's $512$ rows, so the output tensor has shape $(32, 128, 64)$. The total number of elements is $32 \\times 128 \\times 64 = 262{,}144$, and dividing by $1024$ gives $262{,}144 / 1024 = 256$. $2048$ is the input-side element count (with the output dimension left at $512$) $/1024$; $512$ is a factor-of-$2$ calculation mistake; and $64$ is the error of forgetting to multiply by the batch size."
+  },
+  "linalg-006": {
+    "question": "What is the larger eigenvalue of the matrix $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$?",
+    "choices": [
+      "$5$",
+      "$2$",
+      "$7$",
+      "$10$"
+    ],
+    "explanation": "The characteristic equation is $\\det(A - \\lambda I) = (4 - \\lambda)(3 - \\lambda) - 2 = \\lambda^2 - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0$. The eigenvalues are $5$ and $2$, so the larger one is $5$. $2$ is the smaller eigenvalue, $7$ is the trace (the sum of the eigenvalues), and $10$ is the determinant (the product of the eigenvalues)."
+  },
+  "linalg-007": {
+    "question": "What is the product of all eigenvalues of the matrix $A = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}$?",
+    "choices": [
+      "$7$",
+      "$14$",
+      "$10$",
+      "$6$"
+    ],
+    "explanation": "The product of the eigenvalues of a square matrix equals its determinant $\\det(A)$. $\\det(A) = 5 \\times 2 - 2 \\times 2 = 10 - 4 = 6$ (the eigenvalues are $6$ and $1$, with product $6$). $7$ is the trace (the sum of the eigenvalues), $14$ is what you get by adding the off-diagonal product instead of subtracting it, and $10$ is the error of taking only the product of the diagonal entries."
+  },
+  "linalg-008": {
+    "question": "What is the largest singular value $\\sigma_1$ of the symmetric matrix $A = \\begin{pmatrix} 3 & 0 \\\\ 0 & -4 \\end{pmatrix}$?",
+    "choices": [
+      "$16$",
+      "$-4$",
+      "$4$",
+      "$3$"
+    ],
+    "explanation": "The singular values are the nonnegative square roots of the eigenvalues of $A^\\top A$. The eigenvalues of $A^\\top A = \\begin{pmatrix} 9 & 0 \\\\ 0 & 16 \\end{pmatrix}$ are $16$ and $9$, so the singular values are $\\sqrt{16}=4$ and $\\sqrt{9}=3$, and the largest singular value is $4$. $3$ is the error of picking the larger eigenvalue with its sign, $16$ is what you get by forgetting the square root, and $-4$ is the error of overlooking that singular values are nonnegative."
+  },
+  "linalg-009": {
+    "question": "In principal component analysis (PCA), the covariance matrix of 2-dimensional data was $\\Sigma = \\begin{pmatrix} 5 & 3 \\\\ 3 & 5 \\end{pmatrix}$. What is the explained variance ratio of the first principal component (the share of the largest eigenvalue in the total variance)?",
+    "choices": [
+      "$0.60$",
+      "$0.80$",
+      "$0.20$",
+      "$0.50$"
+    ],
+    "explanation": "From $\\det(\\Sigma - \\lambda I) = (5-\\lambda)^2 - 9 = \\lambda^2 - 10\\lambda + 16 = (\\lambda - 8)(\\lambda - 2) = 0$, the eigenvalues are $8$ and $2$. The total variance is the trace, $8 + 2 = 10$, so the explained variance ratio of the first principal component is $8 / 10 = 0.80$. $0.20$ is the explained variance ratio of the second principal component, $0.50$ is the value from mistaking it for the diagonal ratio $5/10$, and $0.60$ is the error of taking the off-diagonal ratio $3/5$."
+  },
+  "linalg-010": {
+    "question": "A weight matrix $W$ of shape $100 \\times 50$ is approximated at low rank using the top rank $r = 4$ of its singular value decomposition (SVD), $W \\approx U_r \\Sigma_r V_r^\\top$ ($U_r: 100\\times 4$, $\\Sigma_r$: $4$ diagonal entries, $V_r^\\top: 4\\times 50$). In total, how many numbers must be stored to keep the approximation?",
+    "choices": [
+      "$604$",
+      "$5000$",
+      "$600$",
+      "$400$"
+    ],
+    "explanation": "$U_r$ has $100 \\times 4 = 400$ numbers, $\\Sigma_r$ has $4$ diagonal singular values, and $V_r^\\top$ has $4 \\times 50 = 200$, for a total of $400 + 4 + 200 = 604$ (a big compression from the original $5000$). $5000$ is the number of entries of the original matrix; $600$ is the value you get by forgetting to count the $4$ entries of $\\Sigma_r$ (it would be $600$ if $\\Sigma_r$ were absorbed into $U_r \\Sigma_r$, but the question keeps the 3 separate); and $400$ is the number of entries of $U_r$ alone."
+  },
+  "linalg-011": {
+    "question": "For the 2-variable function $f(x, y) = 3x^2 y + 2y^3$, what is the value of the partial derivative $\\frac{\\partial f}{\\partial x}$ at the point $(x, y) = (2, 1)$?",
+    "choices": [
+      "$18$",
+      "$6$",
+      "$14$",
+      "$12$"
+    ],
+    "explanation": "When taking the partial derivative with respect to $x$, treat $y$ as a constant. $\\frac{\\partial f}{\\partial x} = 6xy$, so substituting $(x, y) = (2, 1)$ gives $6 \\times 2 \\times 1 = 12$. $18$ is the partial derivative with respect to $y$ ($3x^2 + 6y^2 = 12 + 6 = 18$), $6$ is what you get by forgetting to substitute $x$, and $14$ is what you get by mistakenly adding the coefficient $2$ of the $2y^3$ term."
+  },
+  "linalg-012": {
+    "question": "For the function $L(w_1, w_2) = (w_1 - 3)^2 + 2(w_2 + 1)^2$, what is the $L_2$ norm $\\|\\nabla L\\|_2$ of the gradient vector $\\nabla L = \\left(\\frac{\\partial L}{\\partial w_1}, \\frac{\\partial L}{\\partial w_2}\\right)$ at the point $(w_1, w_2) = (5, 0)$, to 2 decimal places?",
+    "choices": [
+      "$8.00$",
+      "$4.47$",
+      "$5.66$",
+      "$4.00$"
+    ],
+    "explanation": "$\\frac{\\partial L}{\\partial w_1} = 2(w_1 - 3) = 4$ and $\\frac{\\partial L}{\\partial w_2} = 4(w_2 + 1) = 4$, so the gradient vector is $(4, 4)$. Its $L_2$ norm is $\\sqrt{4^2 + 4^2} = \\sqrt{32} \\approx 5.66$. $4.00$ is the value of just 1 component, $8.00$ is the $L_1$ norm (the sum of absolute values), and $4.47$ is the norm $\\sqrt{20}$ you get if you forget the coefficient $2$ and take the second component as $2(w_2+1)=2$."
+  },
+  "linalg-013": {
+    "question": "For the composite function $L = (z - 5)^2$, $z = 3w + 1$, use the chain rule to find the derivative $\\frac{dL}{dw}$ at $w = 2$.",
+    "choices": [
+      "$-12$",
+      "$12$",
+      "$4$",
+      "$6$"
+    ],
+    "explanation": "At $w = 2$, $z = 3(2) + 1 = 7$. By the chain rule, $\\frac{dL}{dw} = \\frac{dL}{dz} \\cdot \\frac{dz}{dw} = 2(z - 5) \\cdot 3 = 2(7 - 5) \\cdot 3 = 12$. $4$ is what you get by forgetting to multiply by the inner derivative $\\frac{dz}{dw}=3$, $6$ by dropping the outer coefficient $2$, and $-12$ by getting the sign wrong."
+  },
+  "linalg-014": {
+    "question": "For the loss $L(w) = \\frac{1}{2}(2w - 6)^2$, with initial value $w_0 = 1$ and learning rate $\\eta = 0.2$, what is $w_1 = w_0 - \\eta \\frac{dL}{dw}(w_0)$ after 1 step of gradient descent?",
+    "choices": [
+      "$2.6$",
+      "$-0.6$",
+      "$1.8$",
+      "$1.4$"
+    ],
+    "explanation": "$\\frac{dL}{dw} = (2w - 6) \\cdot 2 = 4w - 12$. The gradient at $w_0 = 1$ is $4(1) - 12 = -8$, so $w_1 = 1 - 0.2 \\times (-8) = 1 + 1.6 = 2.6$. $-0.6$ is what you get by adding the gradient instead of subtracting it (gradient ascent), $1.8$ is the case where you forget the chain rule's coefficient $2$, and $1.4$ is what you get by mistaking the learning rate for $0.05$."
+  },
+  "linalg-015": {
+    "question": "With input $x = 2$ and weight $w = 1$, let $z = wx$, $y = \\sigma(z) = \\frac{1}{1+e^{-z}}$, and the loss $L = -\\ln y$ (the cross-entropy for the correct label $1$). Find the gradient $\\frac{\\partial L}{\\partial w}$ to 2 decimal places.",
+    "choices": [
+      "$0.24$",
+      "$-0.12$",
+      "$-1.76$",
+      "$-0.24$"
+    ],
+    "explanation": "By the chain rule, $\\frac{\\partial L}{\\partial z} = \\frac{\\partial (-\\ln \\sigma(z))}{\\partial z} = -(1 - \\sigma(z)) = \\sigma(z) - 1$. Since $z = 2$, $\\sigma(2) \\approx 0.8808$, so $\\frac{\\partial L}{\\partial z} \\approx -0.1192$; multiplying further by $\\frac{\\partial z}{\\partial w} = x = 2$ gives $\\frac{\\partial L}{\\partial w} = 2(\\sigma(2) - 1) \\approx -0.2384 \\approx -0.24$. $0.24$ has the wrong sign, $-0.12$ is what you get by forgetting to multiply by $x=2$, and $-1.76$ is the error of computing $-x\\sigma(2)$."
+  },
+  "linalg-016": {
+    "question": "What is the Euclidean distance ($L_2$ distance) between the 2 points $\\mathbf{p} = (1, 5)$ and $\\mathbf{q} = (4, 1)$?",
+    "choices": [
+      "$25$",
+      "$4$",
+      "$5$",
+      "$7$"
+    ],
+    "explanation": "The difference vector is $\\mathbf{p} - \\mathbf{q} = (-3, 4)$. The Euclidean distance is $\\sqrt{(-3)^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$. $7$ is the Manhattan distance ($L_1$ distance: $|-3|+|4|=7$), $25$ is the squared distance with the square root forgotten, and $4$ is the Chebyshev distance ($L_\\infty$ distance: $\\max(3, 4)=4$)."
+  },
+  "linalg-017": {
+    "question": "What is the Manhattan distance ($L_1$ distance) between the 2 points $\\mathbf{p} = (2, -3, 1)$ and $\\mathbf{q} = (-1, 1, 6)$?",
+    "choices": [
+      "$2$",
+      "$12$",
+      "$7.07$",
+      "$5$"
+    ],
+    "explanation": "The Manhattan distance is the sum of the absolute differences of the components: $|2 - (-1)| + |-3 - 1| + |1 - 6| = 3 + 4 + 5 = 12$. $7.07$ is the Euclidean distance ($\\sqrt{50}$), $5$ is the Chebyshev distance ($\\max(3, 4, 5)$), and $2$ is the error of adding the differences without taking absolute values (for example, a slip with the absolute value of $3 - 4 - 5 = -6$)."
+  },
+  "linalg-018": {
+    "question": "What is the cosine similarity $\\cos\\theta = \\frac{\\mathbf{u} \\cdot \\mathbf{v}}{\\|\\mathbf{u}\\|_2 \\|\\mathbf{v}\\|_2}$ of the 2 embedding vectors $\\mathbf{u} = (3, 4)$ and $\\mathbf{v} = (4, 3)$?",
+    "choices": [
+      "$0.96$",
+      "$24$",
+      "$0.04$",
+      "$0.75$"
+    ],
+    "explanation": "The inner product is $3 \\times 4 + 4 \\times 3 = 24$, and the norms are $\\|\\mathbf{u}\\|_2 = 5$ and $\\|\\mathbf{v}\\|_2 = 5$, so the cosine similarity is $\\frac{24}{5 \\times 5} = \\frac{24}{25} = 0.96$. $24$ is the inner product itself, without dividing by the norms; $0.04$ is the cosine distance ($1 - 0.96$); and $0.75$ is the value from mistaking it for $3/4$."
+  },
+  "linalg-019": {
+    "question": "What is the cosine similarity of the vectors $\\mathbf{a} = (1, 2, 2)$ and $\\mathbf{b} = (2, 4, 4)$?",
+    "choices": [
+      "$0.5$",
+      "$3.0$",
+      "$18.0$",
+      "$1.0$"
+    ],
+    "explanation": "Since $\\mathbf{b} = 2\\mathbf{a}$, the 2 vectors point in exactly the same direction. The inner product is $1\\cdot 2 + 2\\cdot 4 + 2\\cdot 4 = 18$, and $\\|\\mathbf{a}\\|_2 = 3$ and $\\|\\mathbf{b}\\|_2 = 6$, so $\\frac{18}{3 \\times 6} = 1.0$. Cosine similarity does not depend on the vectors' lengths (scale); it is determined by direction alone. $0.5$ is the ratio of the lengths, $3.0$ is the Euclidean distance, and $18.0$ is the inner product."
+  },
+  "linalg-020": {
+    "question": "Consider a distribution of 2 uncorrelated variables with mean $\\boldsymbol{\\mu} = (10, 50)$ and standard deviations $\\sigma_1 = 2$, $\\sigma_2 = 10$ (covariance matrix $\\Sigma = \\operatorname{diag}(4, 100)$). What is the Mahalanobis distance $\\sqrt{(\\mathbf{x}-\\boldsymbol{\\mu})^\\top \\Sigma^{-1} (\\mathbf{x}-\\boldsymbol{\\mu})}$ of the point $\\mathbf{x} = (14, 80)$, to 2 decimal places?",
+    "choices": [
+      "$13.00$",
+      "$5.00$",
+      "$3.61$",
+      "$30.27$"
+    ],
+    "explanation": "When the variables are uncorrelated, the Mahalanobis distance is the standardized distance, with each axis divided by its standard deviation. $z_1 = (14-10)/2 = 2$ and $z_2 = (80-50)/10 = 3$, so $\\sqrt{2^2 + 3^2} = \\sqrt{13} \\approx 3.61$. $30.27$ is the Euclidean distance ignoring scale, $\\sqrt{4^2+30^2}$; $13.00$ is the squared Mahalanobis distance with the square root forgotten; and $5.00$ is the error of adding $2+3$."
+  }
+}

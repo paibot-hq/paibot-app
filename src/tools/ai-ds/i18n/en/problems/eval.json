@@ -1,0 +1,302 @@
+{
+  "eval-001": {
+    "question": "When data for machine learning is split into 3 parts, training data, validation data, and test data, which of the following best describes the main role of the validation data?",
+    "choices": [
+      "It is used to update the model's parameters (such as weights) with gradient methods.",
+      "It is used to evaluate, just once, the generalization performance of the final model after all tuning is done.",
+      "It is used to choose hyperparameters and to compare and choose among several models.",
+      "It is used only to find missing values and outliers and to preprocess the data."
+    ],
+    "explanation": "Validation data is used to choose hyperparameters and models with data that isn't used directly for training. Updating the weights is done with the training data. Evaluating the final model just once is the role of the test data; note that this is easy to confuse with validation data."
+  },
+  "eval-002": {
+    "question": "Which of the following best describes the holdout method?",
+    "choices": [
+      "A method that splits the available data just once into a training part and an evaluation part, and evaluates the model trained on the training part with the evaluation part.",
+      "A method that splits the data into $k$ parts and repeats training and evaluation $k$ times, swapping which group is used for evaluation.",
+      "A method that repeatedly draws samples from the data with replacement and evaluates on the data that wasn't drawn.",
+      "A method that uses just 1 item for evaluation and repeats this as many times as there are items."
+    ],
+    "explanation": "The holdout method is the simplest method: it splits the data just once into a training part and an evaluation part and evaluates. Swapping the evaluation part and repeating $k$ times is $k$-fold cross-validation, using 1 item at a time for evaluation is leave-one-out cross-validation (LOOCV), and drawing with replacement is the bootstrap method."
+  },
+  "eval-003": {
+    "question": "You perform $k$-fold cross-validation with $k=4$ on 1200 items of data. The data is split into 4 groups with the same number of items each. How many items are used for training in each round of training?",
+    "choices": [
+      "$300$ items",
+      "$900$ items",
+      "$1200$ items",
+      "$960$ items"
+    ],
+    "explanation": "Splitting into 4 makes each group $1200/4=300$ items; in each round, 1 of the groups is used for validation and the remaining 3 groups, $300\\times3=900$ items, are used for training. $300$ items is the number used for validation. $960$ items comes from confusing this with the 8:2 split often used in the holdout method, and it doesn't fit the condition $k=4$."
+  },
+  "eval-004": {
+    "question": "Which of the following statements about model evaluation methods is incorrect?",
+    "choices": [
+      "For data with heavily unbalanced class ratios, stratified $k$-fold cross-validation, which splits so that the class ratios are the same in each split, is effective.",
+      "For time series data, the basic approach is to split so that the model trains on past data and is evaluated on later data.",
+      "When the number of items is $n$, leave-one-out cross-validation (LOOCV), which holds out 1 item at a time, corresponds to $k=n$ in $k$-fold cross-validation.",
+      "If you tune the hyperparameters many times while looking at the performance on the test data, you get a more reliable generalization performance."
+    ],
+    "explanation": "Repeatedly tuning while looking at the test results fits the model to the test data and gives an optimistic estimate of performance. Tuning should use validation data or cross-validation, and test data should be used only for the final evaluation. The other 3 are all correct statements."
+  },
+  "eval-005": {
+    "question": "Because there is little data, you want to choose hyperparameters with 5-fold cross-validation and also estimate the model's performance. Which of the following is the most appropriate way to carry out the evaluation?",
+    "choices": [
+      "Computing the mean and standard deviation for standardization on all the data before splitting gives an unbiased evaluation, because the conditions of each split are the same.",
+      "The larger $k$ is, the more training data each round has, so both the spread of the performance estimate and the computational cost always get smaller.",
+      "The cross-validation score of the chosen hyperparameters can be optimistic because it was used for choosing, so you evaluate with something like nested cross-validation, which also sets up an outer split.",
+      "For data containing several records per patient, splitting randomly record by record keeps training and validation independent."
+    ],
+    "explanation": "The cross-validation score used to choose the best hyperparameters is optimistic by the amount of that choice, so nested cross-validation, which separates choosing and evaluating, is appropriate. Computing the statistics for standardization on all the data leaks information from the validation data into training (data leakage). Making $k$ larger increases the number of training rounds, so the computational cost goes up. If the same patient's records are divided between training and validation, performance is overestimated, so you need to split by patient."
+  },
+  "eval-006": {
+    "question": "A binary classification model was evaluated on 200 test items, and the confusion matrix was $TP=40$, $FN=10$, $FP=20$, $TN=130$. What is this model's accuracy? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.80$",
+      "$0.67$",
+      "$0.85$",
+      "$0.20$"
+    ],
+    "explanation": "Accuracy is the share of all data where the prediction was right: $(TP+TN)/(TP+TN+FP+FN)=(40+130)/200=0.85$. $0.80$ is the value from confusing it with recall $TP/(TP+FN)$, and $0.67$ with precision $TP/(TP+FP)$. $0.20$ is the value from forgetting to add $TN$ and dividing only $TP$ by the total."
+  },
+  "eval-007": {
+    "question": "A spam filter flagged 50 messages in a set of emails as \"spam.\" Of those 50, 45 were actually spam. The set contained 60 actual spam messages in total. With spam as positive, what is this filter's precision? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.75$",
+      "$0.90$",
+      "$0.10$",
+      "$0.83$"
+    ],
+    "explanation": "Precision is the share of items predicted positive that were actually positive: $45/50=0.90$. $0.75$ is the share relative to the 60 actual positives, confusing it with recall $45/60$. $0.10$ is the share of predicted positives that were wrong, $5/50$, and $0.83$ is the number of predicted positives divided by the number of actual positives, $50/60$; neither is the definition of precision."
+  },
+  "eval-008": {
+    "question": "The evaluation results of a binary classification model were $TP=30$, $FP=10$, $FN=20$. What is this model's F1 score (F-measure, the harmonic mean of precision and recall)? Give the answer to 3 decimal places, rounding at the 4th decimal place.",
+    "choices": [
+      "$0.675$",
+      "$0.450$",
+      "$0.750$",
+      "$0.667$"
+    ],
+    "explanation": "Precision is $30/40=0.75$ and recall is $30/50=0.6$, so the F1 score is $2\\times0.75\\times0.6/(0.75+0.6)=0.667$ (the same as $2TP/(2TP+FP+FN)=60/90$). $0.675$ is the mistake of taking the arithmetic mean instead of the harmonic mean. $0.450$ is the mistake of giving the product $0.75\\times0.6$ without dividing by the denominator, and $0.750$ is the precision itself."
+  },
+  "eval-009": {
+    "question": "Of 1000 items of data, 100 are actually positive. When a binary classification model was applied to this data, the recall was $0.8$ and the precision was $0.5$. What is this model's accuracy? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.90$",
+      "$0.65$",
+      "$0.82$",
+      "$0.80$"
+    ],
+    "explanation": "From the recall, $TP=0.8\\times100=80$ and $FN=20$. From the precision of $0.5$, the number predicted positive is $80/0.5=160$, so $FP=80$ and $TN=900-80=820$, and the accuracy is $(80+820)/1000=0.90$. $0.82$ is the value from forgetting to add $TP$ and dividing only $TN$ by the total, $0.65$ is the arithmetic mean of precision and recall, and $0.80$ is the recall itself."
+  },
+  "eval-010": {
+    "question": "In single-label classification with 3 classes (A, B, C), the confusion matrix (rows are actual classes, columns are predicted classes, in the order A, B, C) was as follows. Actual A: $[50, 10, 0]$, actual B: $[10, 20, 10]$, actual C: $[0, 0, 10]$. What is the macro-averaged F1, the simple average of the per-class F1 scores computed by treating each class as positive? Give the answer to 3 decimal places, rounding at the 4th decimal place.",
+    "choices": [
+      "$0.727$",
+      "$0.690$",
+      "$0.718$",
+      "$0.667$"
+    ],
+    "explanation": "The per-class F1 is $2\\cdot50/(100+10+10)=0.833$ for A, $40/(40+10+20)=0.571$ for B, and $20/(20+10+0)=0.667$ for C, and their average is $0.690$. $0.727$ is the micro-averaged F1, which in single-label classification equals the accuracy $80/110$. $0.718$ is the F1 computed from the macro-averaged precision $0.667$ and recall $0.778$, which differs from the average of the per-class F1 scores. $0.667$ is the macro-averaged precision."
+  },
+  "eval-011": {
+    "question": "A binary classification model was evaluated on 120 test items, and the confusion matrix was true positives $TP=36$, false negatives $FN=12$, false positives $FP=9$, true negatives $TN=63$. What is this model's true positive rate (TPR)? Give the answer to 3 decimal places.",
+    "choices": [
+      "$0.800$",
+      "$0.750$",
+      "$0.125$",
+      "$0.825$"
+    ],
+    "explanation": "The true positive rate is the share of actually positive data that was predicted positive: $TPR = \\frac{TP}{TP+FN} = \\frac{36}{48} = 0.750$. $0.800$ is $\\frac{TP}{TP+FP}$, the value from confusing it with precision. $0.125$ is the false positive rate $\\frac{FP}{FP+TN}$, and $0.825$ is the accuracy."
+  },
+  "eval-012": {
+    "question": "The confusion matrix of a binary classification model was true positives $TP=40$, false negatives $FN=10$, false positives $FP=15$, true negatives $TN=135$. What is the false positive rate (FPR), which is used on the horizontal axis of the ROC curve? Give the answer to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.900$",
+      "$0.273$",
+      "$0.200$",
+      "$0.100$"
+    ],
+    "explanation": "The false positive rate is the share of actually negative data that was wrongly predicted positive: $FPR = \\frac{FP}{FP+TN} = \\frac{15}{150} = 0.100$. $0.900$ is the specificity $\\frac{TN}{FP+TN}$ ($1-FPR$). $0.273$ is the mistake of using the number of predicted positives $TP+FP$ as the denominator, and $0.200$ is the false negative rate $\\frac{FN}{TP+FN}$."
+  },
+  "eval-013": {
+    "question": "A model that outputs a score for the positive class (the predicted probability of being positive) was evaluated on 7 items. The scores of the 3 actual positives are $0.9,\\ 0.7,\\ 0.4$, and the scores of the 4 actual negatives are $0.8,\\ 0.5,\\ 0.3,\\ 0.2$. Using the fact that the AUC equals \"the probability that, when 1 positive and 1 negative are chosen at random, the positive's score is greater than the negative's,\" find the AUC to 3 decimal places (rounding at the 4th; no pairs have the same score).",
+    "choices": [
+      "$0.571$",
+      "$0.667$",
+      "$0.750$",
+      "$0.250$"
+    ],
+    "explanation": "There are $3 \\times 4 = 12$ positive-negative pairs, and the pairs where the positive's score is greater are 4 for $0.9$, 3 for $0.7$, and 2 for $0.4$, 9 in all, so AUC $= \\frac{9}{12} = 0.750$. $0.250$ is the share of pairs where the negative's score is greater, the value from counting the comparison the wrong way. $0.667$ is the true positive rate at a threshold of $0.5$, and $0.571$ is the accuracy at a threshold of $0.5$; both confuse a metric at 1 threshold with the AUC."
+  },
+  "eval-014": {
+    "question": "A model's ROC curve is the polyline connecting the points $(FPR, TPR)$ $(0, 0)$, $(0.2, 0.6)$, $(0.5, 0.8)$, $(1, 1)$ in this order with line segments. Find the area under this ROC curve (AUC) as the sum of the areas of trapezoids. Give the answer to 2 decimal places.",
+    "choices": [
+      "$0.72$",
+      "$0.58$",
+      "$0.28$",
+      "$0.86$"
+    ],
+    "explanation": "The areas of the trapezoids for the intervals are $0.2 \\times \\frac{0+0.6}{2} = 0.06$, $0.3 \\times \\frac{0.6+0.8}{2} = 0.21$, and $0.5 \\times \\frac{0.8+1}{2} = 0.45$, totaling $0.72$. $0.58$ is the mistake of approximating with rectangles using the height at the left end of each interval, and $0.86$ using the height at the right end. $0.28$ is the area above the curve, $1-0.72$, which is not the AUC."
+  },
+  "eval-015": {
+    "question": "A model that outputs a score for the positive class was evaluated on 9 items. The scores of the 4 actual positives are $0.8,\\ 0.6,\\ 0.6,\\ 0.3$, and the scores of the 5 actual negatives are $0.7,\\ 0.6,\\ 0.4,\\ 0.2,\\ 0.1$. Find the AUC of the ROC curve drawn by moving the threshold continuously. Here, the AUC is \"the share of pairs, among all pairs of 1 positive and 1 negative, in which the positive's score is greater,\" with pairs of equal scores counted as $0.5$ pairs. Give the answer to 2 decimal places.",
+    "choices": [
+      "$0.65$",
+      "$0.70$",
+      "$0.75$",
+      "$0.30$"
+    ],
+    "explanation": "Of all $4 \\times 5 = 20$ pairs, $0.8$ wins 5 pairs, each of the 2 items at $0.6$ wins 3 pairs and ties 1 ($3.5$ pairs each), and $0.3$ wins 2 pairs, for a total of $5+3.5+3.5+2 = 14$ pairs, so AUC $= \\frac{14}{20} = 0.70$. Counting tied pairs as 0 gives $0.65$, and as 1 gives $0.75$; both are mistakes in handling ties. $0.30$ is the share where the negative's score is greater, the value with the comparison reversed."
+  },
+  "eval-016": {
+    "question": "For 4 items of data from a regression model, the actual values $y = (3, 5, 2, 8)$ and the predicted values $\\hat{y} = (4, 3, 2, 5)$ were obtained. What is the mean absolute error $\\mathrm{MAE} = \\frac{1}{n}\\sum_{i=1}^{n}|y_i - \\hat{y}_i|$ ($n$ is the number of items)?",
+    "choices": [
+      "$6$",
+      "$1.5$",
+      "$3.5$",
+      "$1$"
+    ],
+    "explanation": "The absolute values of the errors are $1, 2, 0, 3$; dividing the total $6$ by the number of items $4$ gives $\\mathrm{MAE} = 1.5$. $6$ is the value from forgetting to divide by $n$, and $3.5$ is the MSE, the average of the squared errors. $1$ is the average of the signed errors $-1, 2, 0, 3$; positives and negatives cancel out, so it isn't the MAE."
+  },
+  "eval-017": {
+    "question": "For 5 items of data, the actual values $y = (10, 12, 9, 7, 12)$ and the predicted values $\\hat{y} = (8, 13, 9, 10, 11)$ were obtained. What is the mean squared error $\\mathrm{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2$ ($n$ is the number of items)?",
+    "choices": [
+      "$15$",
+      "$1.4$",
+      "$3$",
+      "$3.75$"
+    ],
+    "explanation": "The errors are $2, -1, 0, -3, 1$; squared, they are $4, 1, 0, 9, 1$, and dividing the total $15$ by $n = 5$ gives $\\mathrm{MSE} = 3$. $15$ is the sum of squared errors with the division forgotten, and $1.4$ is the MAE, the average of the absolute values. $3.75$ is the value divided by $n-1 = 4$, not by $n$ as the definition says."
+  },
+  "eval-018": {
+    "question": "For 4 items of data, the actual values $y = (2, 4, 6, 8)$ and the predicted values $\\hat{y} = (3, 2, 7, 5)$ were obtained. Find the root mean squared error $\\mathrm{RMSE} = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2}$ ($n$ is the number of items) to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$3.75$",
+      "$1.75$",
+      "$2.24$",
+      "$1.94$"
+    ],
+    "explanation": "The errors are $-1, 2, -1, 3$, the sum of squares is $15$, and the MSE is $15/4 = 3.75$, so $\\mathrm{RMSE} = \\sqrt{3.75} \\approx 1.94$. $3.75$ is the MSE with the square root forgotten, and $1.75$ is the MAE. $2.24$ is the mistake of dividing by $n-1 = 3$ to get $\\sqrt{5}$."
+  },
+  "eval-019": {
+    "question": "For 5 items of data, the actual values $y = (20, 22, 18, 25, 30)$ and the predicted values $\\hat{y} = (21, 21, 19, 24, 20)$ were obtained. Only the 5th item has a large error. Find RMSE and MAE, both with the definition that divides by $n$ (the number of items), and give the difference $\\mathrm{RMSE} - \\mathrm{MAE}$ to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$1.76$",
+      "$18.00$",
+      "$2.30$",
+      "$4.56$"
+    ],
+    "explanation": "The absolute values of the errors are $1, 1, 1, 1, 10$, so $\\mathrm{MAE} = 14/5 = 2.8$; the sum of squared errors is $104$, so $\\mathrm{RMSE} = \\sqrt{20.8} \\approx 4.561$, and the difference is about $1.76$. RMSE strongly reflects large errors through squaring, so it is larger than MAE, and the larger this difference, the stronger the influence of large, outlier-like errors. $18.00$ is the MSE $20.8$ minus the MAE, and $4.56$ is the RMSE itself. $2.30$ is the mistake of dividing by $n-1$ when computing the RMSE."
+  },
+  "eval-020": {
+    "question": "A model was evaluated on 8 validation items, and the MSE (defined by dividing by $n$) was $4.0$. Then 1 validation item was added, and the error of that item (actual value $-$ predicted value) was $5$. Find the RMSE (defined by dividing by $n$) for all 9 items after the addition, to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$2.33$",
+      "$2.52$",
+      "$6.33$",
+      "$3.81$"
+    ],
+    "explanation": "The original sum of squared errors is $8 \\times 4.0 = 32$; adding the new item's $5^2 = 25$ gives $57$, so the MSE is $57/9 \\approx 6.33$ and the RMSE is $\\sqrt{57/9} \\approx 2.52$. $2.33$ is the average of the RMSE $2$ and the error $5$ weighted by the number of items; RMSEs can't be averaged directly like this. $6.33$ is the MSE with the square root forgotten. $3.81$ is the value from taking the simple average of the MSE $4$ and $25$, ignoring the number of items, and then the square root."
+  },
+  "eval-021": {
+    "question": "A model has maximum log-likelihood $\\ln L = -120$ and $k = 5$ estimated parameters. What is the value of the Akaike information criterion $\\mathrm{AIC} = -2\\ln L + 2k$?",
+    "choices": [
+      "$230$",
+      "$250$",
+      "$245$",
+      "$130$"
+    ],
+    "explanation": "$\\mathrm{AIC} = -2 \\times (-120) + 2 \\times 5 = 240 + 10 = 250$. $230$ is the mistake of subtracting the penalty term, $245$ is the mistake of using $k$ instead of $2k$ for the penalty, and $130$ is the mistake of multiplying the log-likelihood by $-1$ instead of $-2$."
+  },
+  "eval-022": {
+    "question": "The expected squared error can be decomposed into \"bias squared + variance + noise (irreducible error).\" When a model's bias is $0.3$, its variance is $0.05$, and the noise variance is $0.02$, what is the expected squared error?",
+    "choices": [
+      "$0.37$",
+      "$0.07$",
+      "$0.14$",
+      "$0.16$"
+    ],
+    "explanation": "$0.3^2 + 0.05 + 0.02 = 0.09 + 0.05 + 0.02 = 0.16$. $0.37$ is the mistake of adding the bias without squaring it, $0.07$ is the mistake of dropping the bias term, and $0.14$ is the mistake of dropping the noise term. Noise always remains as an error that can't be reduced whichever model you choose."
+  },
+  "eval-023": {
+    "question": "A model trained on $n = 100$ data points has maximum log-likelihood $\\ln L = -200$ and $k = 4$ parameters. Find the value of the Bayesian information criterion $\\mathrm{BIC} = -2\\ln L + k\\ln n$ ($\\ln$ is the natural logarithm), rounded to 1 decimal place.",
+    "choices": [
+      "$218.4$",
+      "$408.0$",
+      "$418.4$",
+      "$426.6$"
+    ],
+    "explanation": "$\\mathrm{BIC} = 400 + 4\\ln 100 \\approx 400 + 4 \\times 4.605 = 418.4$. $408.0$ is the mistake of using AIC's $2k$ for the penalty, $426.6$ is the mistake of using base 2 for the logarithm, and $218.4$ is the mistake of multiplying the log-likelihood by $-1$ instead of $-2$."
+  },
+  "eval-024": {
+    "question": "3 models were fit to the same data. Model A has $k=3$ and $\\ln L=-150$, model B has $k=6$ and $\\ln L=-146$, and model C has $k=10$ and $\\ln L=-143$ ($k$ is the number of parameters, $\\ln L$ the maximum log-likelihood). What is the AIC value of the model chosen by $\\mathrm{AIC} = -2\\ln L + 2k$?",
+    "choices": [
+      "$304$",
+      "$306$",
+      "$286$",
+      "$296$"
+    ],
+    "explanation": "The AIC is $306$ for A, $292+12=304$ for B, and $286+20=306$ for C, so B, the smallest ($304$), is chosen. $286$ is the value from ignoring the penalty and choosing by likelihood alone (a choice prone to overfitting), $296$ is the value from choosing C with the mistake of using $k$ as the penalty, and $306$ is the value for A or C."
+  },
+  "eval-025": {
+    "question": "With $n = 200$ data points, you compare model A ($k=3$, $\\ln L=-100$) and model B ($k=5$, $\\ln L=-96$). With $\\mathrm{BIC} = -2\\ln L + k\\ln n$ ($\\ln$ is the natural logarithm), find \"model B's BIC − model A's BIC,\" rounded to 1 decimal place. If this value is positive, BIC chooses model A.",
+    "choices": [
+      "$-4.0$",
+      "$10.6$",
+      "$-3.4$",
+      "$2.6$"
+    ],
+    "explanation": "The difference is $-2(-96-(-100)) + (5-3)\\ln 200 = -8 + 2 \\times 5.298 \\approx 2.6$, which is positive, so BIC chooses model A, the one with fewer parameters. $-4.0$ is the AIC difference ($-8+4$); AIC would choose model B. For $n \\ge 8$, where $\\ln n > 2$, BIC's penalty is heavier, so the choices can split like this. $-3.4$ is the mistake of using the common (base-10) logarithm, and $10.6$ is the mistake of forgetting to include the difference in likelihood."
+  },
+  "eval-026": {
+    "question": "In object detection, the true rectangle A and the predicted rectangle B are given by coordinates $[x_1, y_1, x_2, y_2]$ (the top-left and bottom-right corners; the area is $(x_2-x_1)(y_2-y_1)$) as follows: A $=[1, 1, 5, 4]$, B $=[3, 2, 7, 6]$. What is the IoU (Intersection over Union) of A and B? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.14$",
+      "$0.17$",
+      "$0.29$",
+      "$0.33$"
+    ],
+    "explanation": "The area of A is $4 \\times 3 = 12$, and the area of B is $4 \\times 4 = 16$. The overlap spans $3 \\sim 5$ in the $x$ direction and $2 \\sim 4$ in the $y$ direction, so it's $2 \\times 2 = 4$. The union is $12 + 16 - 4 = 24$, so the IoU is $4/24 \\approx 0.17$. $0.14$ is the mistake of not subtracting the overlap, giving $4/28$; $0.29$ is the Dice coefficient $2 \\times 4/28$; and $0.33$ is the mistake of dividing by the area of A alone."
+  },
+  "eval-027": {
+    "question": "A language model predicted a sentence made of 3 tokens. The probabilities it gave the correct answer for each token were $0.25$, $0.5$, and $0.125$, in order. What is the perplexity for this sentence (the reciprocal of the geometric mean of the per-token probabilities)? If needed, give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$2$",
+      "$64$",
+      "$4$",
+      "$4.67$"
+    ],
+    "explanation": "The product of the probabilities is $0.25 \\times 0.5 \\times 0.125 = 2^{-6}$. The perplexity is $(2^{-6})^{-1/3} = 2^{2} = 4$. $64$ is the mistake of not taking the cube root for the number of tokens, $2$ is the mistake of answering the cross-entropy in $\\log_2$ (the number of bits) as is, and $4.67$ is the mistake of taking the arithmetic mean of the reciprocals $4, 2, 8$."
+  },
+  "eval-028": {
+    "question": "In object detection for one class, there are 4 true objects in total in the test images. Sorting the detections from highest to lowest confidence, the judgments were \"TP, TP, FP, TP, FP, TP.\" When AP is defined as \"the sum of the precisions at each rank where a TP appears, divided by the total number of true objects,\" what is the AP for this class? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.57$",
+      "$0.67$",
+      "$0.78$",
+      "$0.85$"
+    ],
+    "explanation": "The precisions at ranks 1, 2, 4, 6, where TPs appear, are $1/1$, $2/2$, $3/4$, and $4/6$. Dividing their sum $3.417$ by the number of true objects, 4, gives $AP \\approx 0.85$. $0.57$ is the mistake of dividing by the number of detections, 6; $0.67$ is the mistake of answering only the precision at the last rank; and $0.78$ is the mistake of averaging the precisions at all ranks, including the FP ranks."
+  },
+  "eval-029": {
+    "question": "A language model was evaluated on a 50-token text, and the total negative log-likelihood (natural logarithm) over the tokens was $100$. What is the perplexity for this text? Give the answer to 2 decimal places, rounding at the 3rd decimal place (values in exponential notation to 3 significant figures).",
+    "choices": [
+      "$7.39$",
+      "$4.00$",
+      "$0.14$",
+      "$2.69 \\times 10^{43}$"
+    ],
+    "explanation": "The average negative log-likelihood per token is $100/50 = 2$ (natural logarithm). The perplexity is $e^{2} \\approx 7.39$. $4.00$ is the mistake of using base $2$ by mistake, giving $2^{2}$; $0.14$ is the mistake of flipping the sign, giving $e^{-2}$; and $2.69 \\times 10^{43}$ is the mistake of not averaging over the number of tokens, giving $e^{100}$."
+  },
+  "eval-030": {
+    "question": "You evaluate object detection for 2 classes (cat and dog). Each class has 2 true objects. Detections are processed in order of highest confidence. For each detection, the same-class true object it overlaps most and the IoU with it are shown below. The IoU between each detection and any other true object is below $0.5$. A detection is judged only against the true object it overlaps most. It is TP only if that true object has not yet been matched and the IoU is $0.5$ or more, in which case that true object is marked as matched. Otherwise (IoU below $0.5$, or that true object already matched) it is FP. Cat: rank 1, true object 1 with $0.7$; rank 2, true object 2 with $0.4$; rank 3, true object 2 with $0.6$. Dog: rank 1, true object 1 with $0.8$; rank 2, true object 1 with $0.9$; rank 3, true object 2 with $0.3$. AP is \"the sum of the precisions at each TP rank, divided by the total number of true objects of that class,\" and mAP is the average of the per-class APs. What is the mAP? Give the answer to 2 decimal places, rounding at the 3rd decimal place.",
+    "choices": [
+      "$0.44$",
+      "$0.50$",
+      "$0.67$",
+      "$0.92$"
+    ],
+    "explanation": "For cats, rank 1 is TP, rank 2 is FP for insufficient IoU, and rank 3 is TP with IoU $0.6$ against the still-unmatched true object 2, so $AP = (1/1 + 2/3)/2 \\approx 0.833$. For dogs, rank 1 is TP, rank 2 is FP as a duplicate of the already-matched true object 1 (its IoU with the other true object is below $0.5$), and rank 3 is FP for insufficient IoU, so $AP = (1/1)/2 = 0.5$. So the mAP is $(0.833 + 0.5)/2 \\approx 0.67$. $0.92$ is the mistake of counting the duplicate detection as TP, $0.44$ is the mistake of dividing by the number of detections, 3, instead of the number of true objects, and $0.50$ is the mistake of averaging the precision at each class's last rank."
+  }
+}

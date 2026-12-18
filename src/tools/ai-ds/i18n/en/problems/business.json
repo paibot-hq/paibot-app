@@ -1,0 +1,202 @@
+{
+  "business-001": {
+    "question": "Which of the following ways of categorizing the members of a membership service is MECE (no gaps, no overlaps)? Assume that every member's exact age (an integer) and address are registered.",
+    "choices": [
+      "\"19 or under,\" \"20 to 39,\" \"40 or over\"",
+      "\"Homemakers,\" \"office workers,\" \"people in their 30s\"",
+      "\"People in their 20s,\" \"people in their 30s,\" \"people in their 40s\"",
+      "\"Living in Tokyo,\" \"living in the Kanto region,\" \"living in the Kansai region\""
+    ],
+    "explanation": "\"19 or under,\" \"20 to 39,\" \"40 or over\" is MECE, because a member of any age goes into exactly 1 category. \"Homemakers,\" \"office workers,\" \"people in their 30s\" is not MECE, because an office worker in their 30s goes into 2 categories (an overlap) and people such as students in their 20s go into none (a gap). \"People in their 20s,\" \"30s,\" \"40s\" leaves out those 19 or under and 50 or over, and \"living in Tokyo\" overlaps with \"living in the Kanto region\" (Tokyo is part of Kanto), while regions other than Kanto and Kansai are also left out."
+  },
+  "business-002": {
+    "question": "Which of the following best describes the relationship between a KGI and KPIs?",
+    "choices": [
+      "A KPI is a metric that measures how far the final goal of the business has been achieved, and a KGI is a metric that measures the amount of work staff do each day to achieve the KPI.",
+      "A KGI is a metric that each department decides on its own, and a KPI is a metric of which only 1 is set for the whole company; there need not be any link between the two.",
+      "A KGI is a metric that measures how far the final goal of the business has been achieved, and a KPI is a metric that measures whether the process along the way toward that goal is going well.",
+      "Both a KGI and a KPI are qualitative goals that can't be measured in numbers, and once set, they must not be revised even if the business situation changes."
+    ],
+    "explanation": "A KGI (key goal indicator) measures how far the final goal, such as sales or profit, has been achieved, and a KPI (key performance indicator) measures the progress of the process along the way toward the KGI. A description that swaps their roles is wrong. KPIs are chosen so that their link to the KGI is clear, set as measurable numbers, and revised as the situation requires."
+  },
+  "business-003": {
+    "question": "For the problem \"member cancellations are increasing,\" a diagram was made that splits \"why have cancellations increased?\" into candidate causes such as \"dissatisfaction with the price,\" \"dissatisfaction with service quality,\" and \"switching to a competing service,\" and digs further into each. Which of the following best describes this type of logic tree?",
+    "choices": [
+      "A HOW tree, for listing solutions to the problem and comparing them with each other",
+      "A WHY tree, for digging into and identifying the causes of the problem",
+      "A WHAT tree, for breaking the whole down into its components",
+      "A decision tree, for splitting data by conditions and predicting a class"
+    ],
+    "explanation": "Splitting into candidate causes while asking \"why\" and digging deeper is a WHY tree (a tree for tracing causes). A HOW tree lists measures for \"how can it be solved,\" and a WHAT tree breaks the whole down into its components. A decision tree is a machine learning prediction model, not a logic tree for organizing a problem."
+  },
+  "business-004": {
+    "question": "An e-commerce site's monthly sales are broken down as sales = visitors × purchase rate × average spend per customer. Currently there are 40,000 visitors, a purchase rate of 2.5%, and an average spend per customer of 8,000 yen. If the number of visitors and the average spend per customer stay the same, what purchase rate (in %) is needed to make monthly sales 11 million yen? Give the answer to 2 decimal places (round the 3rd decimal place).",
+    "choices": [
+      "$0.94\\%$",
+      "$2.88\\%$",
+      "$34.38\\%$",
+      "$3.44\\%$"
+    ],
+    "explanation": "The purchase rate needed is $11000000 \\div (40000 \\times 8000) = 0.034375$, or about $3.44\\%$. Current sales are $40000 \\times 0.025 \\times 8000 = 800$ (in units of 10,000 yen), that is, 8 million yen, so thinking of it as making the purchase rate $1100/800 = 1.375$ times as large gives the same result. $0.94\\%$ is the value obtained by dividing only the 3 million yen you want to add by the number of visitors and the average spend per customer, $2.88\\%$ is the value obtained by adding the 37.5% increase as 0.375 points, and $34.38\\%$ is the value calculated with an average spend per customer of 800 yen."
+  },
+  "business-005": {
+    "question": "A flat-rate video streaming service set its KGI as \"annual recurring subscription revenue\" and set \"monthly new sign-ups\" as its only KPI. As a result of repeated first-month-free campaigns, new sign-ups far exceeded the target, but many sign-ups canceled in the first month, and annual recurring subscription revenue went down. Which of the following is the most appropriate way to revise the KPIs in this situation?",
+    "choices": [
+      "New sign-ups far exceeded the target and the KPI was achieved, so conclude that the drop in the KGI was due to external factors unrelated to the KPI.",
+      "In addition to new sign-ups, also set as KPIs metrics that let you check the link to the KGI (recurring subscription revenue), such as the retention rate after a certain period, and judge by looking at both.",
+      "Prioritizing ease of measurement, narrow the KPIs down to just 1, the number of site visitors, and check sign-ups and retention all together when the KGI is finalized.",
+      "The KGI is finalized only 1 time a year, so set no intermediate KPIs, and judge whether measures are good or bad only from the annual revenue figure finalized at the end of the fiscal year."
+    ],
+    "explanation": "If new sign-ups is the only KPI, even a measure that brings in sign-ups who cancel right away achieves the KPI and hurts the KGI. Also set as KPIs metrics whose link to the KGI can be checked, such as the retention rate, and judge by looking at both. If the KPI is achieved but the KGI is going down, you should suspect how the KPI was chosen. Using only the number of visitors, or setting no KPIs and waiting until the end of the fiscal year, makes it impossible to correct course along the way."
+  },
+  "business-006": {
+    "question": "2 versions of a web page were compared. With version A, 90 out of 3,000 visitors converted, and with version B, 90 out of 2,500 visitors converted. How many points higher is version B's conversion rate than version A's?",
+    "choices": [
+      "$0$ points",
+      "$20$ points",
+      "$0.6$ points",
+      "$0.006$ points"
+    ],
+    "explanation": "Version A is $90/3000 = 3.0\\%$ and version B is $90/2500 = 3.6\\%$, so the difference is $3.6 - 3.0 = 0.6$ points. $0$ is the value from comparing only the number of conversions, ignoring the difference in the number of visitors. $20$ is the relative improvement with version A as the baseline ($0.6/3.0 = 20\\%$), not points. $0.006$ is the value from calculating $0.036 - 0.030$ with the proportions as they are and calling it points without converting to percentages."
+  },
+  "business-007": {
+    "question": "In an A/B test of email subject lines, the click-through rate of version A (current) was $4.0\\%$ and that of version B was $5.0\\%$. What is the relative improvement (lift) of version B, in %, with version A as the baseline?",
+    "choices": [
+      "$1\\%$",
+      "$25\\%$",
+      "$20\\%$",
+      "$125\\%$"
+    ],
+    "explanation": "The lift divides the difference by the baseline, version A, so it's $(5.0 - 4.0)/4.0 = 0.25$, that is, $25\\%$. $1\\%$ is the difference by subtraction (1 point), not the relative improvement. $20\\%$ is the value divided by version B, which mistakes the baseline. $125\\%$ is the ratio $5.0/4.0$, showing how many times as large version B is as version A, not the proportion of just the improvement."
+  },
+  "business-008": {
+    "question": "Because 2 page versions, A and B, were published in different periods, the device makeup of their visitors differed as follows (CVR is the conversion rate). $\\begin{array}{|c|c|c|c|c|}\\hline \\text{Version} & \\text{PC visitors} & \\text{PC CVR} & \\text{Smartphone visitors} & \\text{Smartphone CVR} \\\\ \\hline \\text{A} & 1000 & 5.0\\% & 3000 & 2.0\\% \\\\ \\hline \\text{B} & 3000 & 4.4\\% & 1000 & 1.8\\% \\\\ \\hline\\end{array}$ To compare with matched device makeup, take the average of version B's CVR by device, weighted by version A's device makeup (25% PC, 75% smartphone). What is this value in %?",
+    "choices": [
+      "$3.75\\%$",
+      "$3.10\\%$",
+      "$2.75\\%$",
+      "$2.45\\%$"
+    ],
+    "explanation": "Weighting by version A's makeup gives $0.25 \\times 4.4 + 0.75 \\times 1.8 = 1.10 + 1.35 = 2.45\\%$, which is below version A's overall $2.75\\%$. Version B's overall CVR, $(132 + 18)/4000 = 3.75\\%$, looks higher than version A's, but that's because it has many PC visitors, whose CVR is high; looked at by device, version B is lower than version A on both. $3.10\\%$ is the simple average of the 2 CVRs, and $2.75\\%$ is version A's overall CVR."
+  },
+  "business-009": {
+    "question": "A retail chain tried a new store layout in only some of its stores. The monthly sales per store (in units of 10,000 yen) for the group of stores with the measure and the group without it are as follows. $\\begin{array}{|c|c|c|}\\hline \\text{Store group} & \\text{Before} & \\text{After} \\\\ \\hline \\text{Stores with the measure} & 200 & 230 \\\\ \\hline \\text{Stores without the measure} & 180 & 198 \\\\ \\hline\\end{array}$ Assuming that without the measure both groups would have changed by the same amount, find the effect of the measure by difference in differences (DID). How much is it per store per month, in units of 10,000 yen?",
+    "choices": [
+      "$12$ (120,000 yen)",
+      "$30$ (300,000 yen)",
+      "$32$ (320,000 yen)",
+      "$-12$ (-120,000 yen)"
+    ],
+    "explanation": "The change for the stores with the measure is $230 - 200 = 30$ (300,000 yen), and the change for the stores without it is $198 - 180 = 18$ (180,000 yen), so the effect is $30 - 18 = 12$, that is, 120,000 yen. $30$ is the value from comparing only before and after the measure, which includes changes common to both groups, such as the season. $32$ is the difference between the 2 groups after the measure, which includes the original sales difference of 20 (200,000 yen). $-12$ is the value from subtracting the change for the stores with the measure from the change for the stores without it, which reverses the order of subtraction."
+  },
+  "business-010": {
+    "question": "The current conversion rate is $p_A = 0.10$. You want to design an A/B test that can detect it if a new version makes it $p_B = 0.12$. With a two-sided test at a significance level of 5% ($z_{1-\\alpha/2} = 1.96$) and a power of 80% ($z_{1-\\beta} = 0.84$), find the number of people needed per group with $n = \\dfrac{(z_{1-\\alpha/2} + z_{1-\\beta})^2 \\{p_A(1-p_A) + p_B(1-p_B)\\}}{(p_B - p_A)^2}$. What is $n$ rounded up to an integer?",
+    "choices": [
+      "$7668$ people",
+      "$1879$ people",
+      "$3834$ people",
+      "$19600$ people"
+    ],
+    "explanation": "$(1.96 + 0.84)^2 = 7.84$, $0.10 \\times 0.90 + 0.12 \\times 0.88 = 0.1956$, and $(0.12 - 0.10)^2 = 0.0004$, so $n = 7.84 \\times 0.1956 / 0.0004 = 3833.76$, which rounds up to $3834$ people. $7668$ people is the total for the 2 groups, not per group. $1879$ people is the value calculated with only $1.96^2$, leaving out the power term $z_{1-\\beta}$. $19600$ people is the value $7.84/0.0004$, forgetting to multiply by $p_A(1-p_A) + p_B(1-p_B)$ in the numerator."
+  },
+  "business-011": {
+    "question": "In manufacturing, which of the following terms best describes the practice of detecting signs of failure from vibration and temperature data from sensors attached to equipment, and replacing parts before a failure occurs?",
+    "choices": [
+      "Corrective maintenance",
+      "Predictive maintenance",
+      "Time-based maintenance",
+      "Demand forecasting"
+    ],
+    "explanation": "Catching signs of failure from sensor data and acting before something breaks is predictive maintenance. Corrective maintenance is the method of repairing after a failure, and time-based maintenance is the method of replacing parts on a predetermined cycle regardless of the equipment's condition; neither catches signs from sensor data. Demand forecasting is the practice of estimating things like future sales volume, not a response to equipment failure."
+  },
+  "business-012": {
+    "question": "A retail chain predicts next week's sales for each store and product from POS data (past sales) and the weather, the day of the week, and scheduled events, and uses the predictions to decide order quantities. Which of the following is the main effect this aims for?",
+    "choices": [
+      "Reducing both lost sales opportunities from stockouts and waste or markdowns from unsold stock.",
+      "Automatically finding scratches and dirt on incoming products in inspection images and removing them before they reach the sales floor.",
+      "Confirming from images of customers' faces that they are the registered members, and completing checkout at the register automatically.",
+      "Changing the order in which delivery trucks travel to make the delivery distance to the stores as short as possible."
+    ],
+    "explanation": "Predicting sales to decide order quantities is a use of demand forecasting, and it aims to reduce both waste or markdowns from ordering too much and stockouts from ordering too little. Detecting scratches is inspection by image, identity confirmation from face images is authentication, and deciding the delivery order is delivery route optimization; none of these is the same as predicting sales."
+  },
+  "business-013": {
+    "question": "In a service that connects different groups of users, sellers and buyers, like a flea market app, more sellers make it more valuable to buyers, and more buyers make it more valuable to sellers too. Which of the following terms best describes this property?",
+    "choices": [
+      "Economies of scale",
+      "Economies of scope",
+      "Network effect",
+      "Switching costs"
+    ],
+    "explanation": "The property that a service becomes more valuable as it gains users is called a network effect, and when different groups raise each other's value, it's also called an indirect network effect. Economies of scale means the cost per 1 unit falls as production volume grows, and economies of scope means costs fall by sharing resources across several businesses; these are not about the value to users. Switching costs are the effort and expense users face when moving to another service, not the property itself that a service becomes more valuable as it gains users."
+  },
+  "business-014": {
+    "question": "An industrial machinery maker switched from selling machines to a service where it installs machines at customers' factories and keeps owning them, tracks their operation with sensors attached to the machines, and receives fees according to operating hours. Which of the following best describes this business model?",
+    "choices": [
+      "It is a sell-outright model in which the transaction is complete when the product is sold, and the maker doesn't need to collect operating data from machines after selling them.",
+      "It is a sharing model that provides a place where users can lend and borrow the machines they own during idle hours, receiving a brokerage fee for each transaction.",
+      "It is a freemium model that provides basic features for free and charges only some users who want to use advanced features.",
+      "It is servitization, which charges according to the amount of use or results of a product instead of selling it outright, and the operating data is used to calculate fees and plan maintenance."
+    ],
+    "explanation": "Instead of selling the product, it charges according to the amount of use, operating hours, so it is servitization. The operating data becomes the basis for the fees, and since the maker keeps owning the machines, it is also used for maintenance that catches signs of failure. It is not a sell-outright model, not a broker for lending between users, and not freemium starting from free basic features."
+  },
+  "business-015": {
+    "question": "A hospital is introducing an AI that flags suspected lung lesions in chest X-ray images, using another hospital's case as a reference. Which of the following is the most appropriate approach to the introduction?",
+    "choices": [
+      "If the accuracy at the other hospital is high, the same performance will show up at this hospital even if the imaging equipment and patient population differ, so there's no need to evaluate it on this hospital's images or to monitor it after introduction.",
+      "Use the AI as an aid that reduces oversights, and always have a doctor make the diagnosis. Before introduction, evaluate the rate of missed findings on this hospital's images, and keep monitoring after introduction.",
+      "If the accuracy is high enough, the desirable use is to take the AI's judgment as the diagnosis itself and skip the doctor's check to shorten the time diagnosis takes.",
+      "Images with lesions are only a tiny fraction of the total, so using accuracy alone for evaluation is enough to judge whether many lesions are being missed."
+    ],
+    "explanation": "The notice from Japan's Ministry of Health, Labour and Welfare (MHLW), \"On the relationship between the use of programs that support diagnosis, treatment, etc. using artificial intelligence (AI) and the provisions of Article 17 of the Medical Practitioners' Act\" (December 19, 2018 (Heisei 30), Isei-Ihatsu 1219 No. 1), states that even when AI is used, the doctor is the one who makes the diagnosis and gives treatment, and the doctor bears responsibility for the final decision. Missing a lesion has a big impact on the patient, and performance can change if the imaging equipment or patient population differs, so you evaluate the rate of missed findings on your own hospital's data and keep monitoring after introduction. In data with few lesions, labeling everything \"no lesion\" still gives high accuracy, so accuracy alone can't tell you how many are missed."
+  },
+  "business-016": {
+    "question": "Which of the following is the most appropriate way to turn the results of data analysis into business value?",
+    "choices": [
+      "Analyze as much of the data at hand as possible, and after finding an interesting trend, look for a business problem that the trend could be used for and think of measures.",
+      "Since the goal is to build a highly accurate model, call the project complete once the model's accuracy reaches the target level, before carrying out any measure.",
+      "The effect of a measure usually shows up once it's carried out, so the way to measure the effect and what to compare against can be decided after the measure has been carried out, when they become necessary.",
+      "First decide the business problem and whose decisions or actions the analysis results will change, then carry out the measure, measure the effect, and improve based on the results."
+    ],
+    "explanation": "The value of using data appears when the analysis results are used and decisions or actions change. So you decide the problem and how the results will be used first, then repeat carrying out the measure, measuring the effect, and improving. Looking at data first and then searching for a problem tends to produce analysis that doesn't get used, and model accuracy alone can't confirm business value. Unless you decide what to compare against before the measure, you can't measure the effect correctly."
+  },
+  "business-017": {
+    "question": "Introducing a demand forecasting system costs 4 million yen a year, and it brought a benefit of 5.2 million yen a year (an increase in profit before subtracting the cost) through things like reduced waste. Calculated as ROI = (benefit − cost) ÷ cost × 100%, what is the ROI in %?",
+    "choices": [
+      "$130\\%$",
+      "$23\\%$",
+      "$30\\%$",
+      "$120\\%$"
+    ],
+    "explanation": "The profit, the benefit minus the cost, is $520 - 400 = 120$ (in units of 10,000 yen), that is, 1.2 million yen; dividing this by the cost of 4 million yen gives $0.3$, that is, $30\\%$. $130\\%$ is the multiple $520/400$, the benefit divided by the cost, without subtracting the cost. $23\\%$ is the profit divided by the benefit of 5.2 million yen, which mistakes the denominator. $120\\%$ mistakes the profit amount, 120 (in units of 10,000 yen), for a percentage as it is."
+  },
+  "business-018": {
+    "question": "An e-commerce site tested, with an A/B test, a measure that changes how recommended products are displayed, and the main metric, \"click-through rate of recommended products,\" went up with statistical significance. Which of the following is the most appropriate way to proceed with measuring the effect?",
+    "choices": [
+      "In addition to the click-through rate, always check metrics that must not get worse because of the measure, such as purchase amount, return rate, and cancellation rate, and judge by the impact on the business as a whole.",
+      "Since the main metric, the click-through rate, went up significantly, roll it out to all users right away without checking other metrics, and finish measuring the effect.",
+      "Click-through rates tend to rise temporarily right after a display change, so regard it as having had no effect and immediately go back to the original display.",
+      "The A/B test result may be due to chance, so without a comparison group, judge again by comparing only all users' click-through rates before and after the measure."
+    ],
+    "explanation": "Even if the main metric improves, changes that hurt the business, such as more returns or more cancellations, may be happening. So you also check the metrics that must not get worse (guardrail metrics). Rolling out without looking at other metrics is risky, and concluding there was no effect just because rates tend to rise right after a change has no basis. If you drop the comparison group and compare before and after, you can no longer separate the effect from things like the season."
+  },
+  "business-019": {
+    "question": "A video app launched a new screen design, and in the first 1 week, viewing time per user grew a lot, but after that the growth got smaller. Which of the following is the most appropriate way to handle this result?",
+    "choices": [
+      "The growth in the first 1 week is the true effect of the design change, so multiply that growth by 52 and report it as the annual effect.",
+      "It may be a temporary jump due to newness (the novelty effect), so keep measuring until it settles down and judge by the long-term effect.",
+      "The growth getting smaller is probably because the design got worse, so immediately go back to the original design and stop measuring.",
+      "After 1 week, the number of users increases and measurement error gets larger, so judge the effect using only the data from the first 1 week."
+    ],
+    "explanation": "A new design may be used temporarily just because it's new; this is called the novelty effect. Stretching the growth right after launch over a whole year overestimates the effect, so keep measuring until the effect settles down, then judge. Growth merely getting smaller doesn't mean things have gotten worse, and more users generally make the estimation error smaller, so that's no reason to use only the first 1 week either."
+  },
+  "business-020": {
+    "question": "A retail chain with 300 stores nationwide is about to introduce AI demand forecasting into its ordering work. Management wants to confirm that the effect justifies the investment before expanding the introduction. Which of the following is the most appropriate way to proceed?",
+    "choices": [
+      "Introduce it in all 300 stores at once; comparing the waste rate in the year before and the year after introduction measures the effect of the introduction correctly, unaffected by the weather or the economy.",
+      "If the prediction accuracy is high, business effects should mostly follow, so keep reporting only the prediction accuracy to management every month without checking how the predictions are used in the stores.",
+      "Do a trial introduction in some stores, compare the changes in waste and stockout rates with comparison stores that don't introduce it to check cost-effectiveness, and then expand.",
+      "Cost-effectiveness can't be known until it's introduced, so first decide to introduce it in all stores without deciding how to measure the effect."
+    ],
+    "explanation": "When the effect is uncertain, the basic approach is to try it in part, measure the effect by comparing with comparison stores that don't introduce it, compare it with the cost, and then expand. If you introduce it in all stores at once and compare with the previous year, you can't separate year-to-year differences such as the weather and the economy from the effect of the introduction. Even if prediction accuracy is high, waste and stockouts won't go down unless the people in charge of ordering use the predictions, and introducing it without deciding how to measure the effect makes it impossible to judge the investment. During the trial, you also shape a way of operating that the people in charge of ordering can keep using."
+  }
+}
