@@ -9,7 +9,7 @@ import { itemData } from '../../lib/practice';
 import { AI_DS_BOOK } from './catalog';
 import AiDsDemo from './item-demos';
 import AiDsLessonDemo from './lesson-demos';
-import { getAiDsLesson } from './lessons';
+import { aiDsLesson } from './i18n.server';
 import { getPlayableAiDsSets } from './problems';
 import type { Route } from './+types/item';
 
@@ -18,8 +18,12 @@ const renderDemo = (id: string) => <AiDsLessonDemo id={id} />;
 const GRADIENT_DESCENT_ITEMS = new Set(['linalg/gradients', 'nn/backpropagation', 'nn/optimizers']);
 
 // /ai-ds/<unit>/<item>: the item's lesson and practice sets (components/practice/item-page.tsx). The lesson's steps draw their
-// demos (./lesson-demos); an item without a lesson shows its old demo under the topics instead.
-export const loader = ({ params }: Route.LoaderArgs) => itemData(AI_DS_BOOK, params, getPlayableAiDsSets(), getAiDsLesson);
+// demos (./lesson-demos); an item without a lesson shows its old demo under the topics instead. The lesson is in the page's
+// language where it has been translated (./i18n.server.ts), else in Japanese.
+export async function loader({ params }: Route.LoaderArgs) {
+  const { lesson, lessonLang } = await aiDsLesson(params.locale, params.unit, params.item);
+  return { ...itemData(AI_DS_BOOK, params, getPlayableAiDsSets(), () => lesson), lessonLang };
+}
 
 export default function AiDsItem({ loaderData }: Route.ComponentProps) {
   const t = useTranslations('App.gradientDescent');
