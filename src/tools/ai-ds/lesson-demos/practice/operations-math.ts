@@ -1,6 +1,7 @@
 // The numbers behind practice/operations' drift-monitor demo (./operations.tsx). The input x is N(mu, 1) now (N(0, 1) when
 // the model was trained); the answer is 1 when c < x < 3 (c = 0 at training); the model says 1 when x > 0. Apart so that the
 // tests can check them (../../operations-demo.test.mjs).
+import type { Lang } from '../lang';
 
 export const MU_RANGE = { min: -2, max: 2, step: 0.1, start: 0 };
 export const C_RANGE = { min: -1.5, max: 1.5, step: 0.1, start: 0 };
@@ -44,9 +45,9 @@ export const inputShift = (mu: number): 'none' | 'small' | 'alarm' =>
 // never beside a large fall such as mu = −1, c = −1 (65.9%).
 export const noDropNote = (mu: number, c: number) => shiftedDown(mu) && accuracyPct(mu, c) >= accuracyPct(0, 0);
 
-export const PRESETS = [
-  { label: '学習時のまま', mu: 0, c: 0 },
-  { label: 'データドリフト', mu: 2, c: 0 },
-  { label: 'コンセプトドリフト', mu: 0, c: 0.8 },
-  { label: '両方', mu: 1, c: 0.5 },
+export const PRESETS: { label: Record<Lang, string>; mu: number; c: number }[] = [
+  { label: { ja: '学習時のまま', en: 'As at training', zh: '与训练时相同' }, mu: 0, c: 0 },
+  { label: { ja: 'データドリフト', en: 'Data drift', zh: '数据漂移' }, mu: 2, c: 0 },
+  { label: { ja: 'コンセプトドリフト', en: 'Concept drift', zh: '概念漂移' }, mu: 0, c: 0.8 },
+  { label: { ja: '両方', en: 'Both', zh: '两者' }, mu: 1, c: 0.5 },
 ];

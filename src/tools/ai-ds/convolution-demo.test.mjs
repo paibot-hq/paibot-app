@@ -55,3 +55,19 @@ test('slide: the text under the outputs before and after the shift', () => {
   assert.match(shiftText(...pair('vertical', 0, 1)), /出力の模様も 1 マス右へずれます/);
   assert.match(shiftText(...pair('blur', 1, 2)), /同じ形でずれるとは限りません/);
 });
+
+test('slide: the shift text and the filter names in English and Chinese', () => {
+  const JA = /[\u3040-\u30ff]/, CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
+  const pair = (k, p, s) => [convolve(INPUT, FILTERS[k].w, p, s), convolve(shiftRight(INPUT), FILTERS[k].w, p, s), s];
+  const cases = [['horizontal', 0, 1], ['vertical', 0, 2], ['vertical', 0, 1], ['blur', 1, 2]];
+  const texts = lang => cases.map(c => shiftText(...pair(...c), lang));
+  assert.deepEqual(texts(), texts('ja'), 'ja by default');
+  assert.equal(new Set(texts('en')).size, 4);
+  for (const t of texts('en')) assert.ok(!CJK.test(t), t);
+  for (const t of texts('zh')) assert.ok(!JA.test(t), t);
+  assert.match(texts('en')[0], /all 0/);
+  assert.match(texts('en')[1], /stride 2/);
+  assert.match(texts('en')[2], /1 cell right/);
+  assert.match(texts('zh')[2], /向右移动 1 格/);
+  for (const k of Object.keys(FILTERS)) { assert.ok(!CJK.test(FILTERS[k].label.en)); assert.ok(!JA.test(FILTERS[k].label.zh)); }
+});

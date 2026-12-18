@@ -1,0 +1,1866 @@
+{
+  "arch/convolution": {
+    "hook": {
+      "title": "Why can you still recognize the same \"cat ear\" when the cat in a photo shifts a little to the right?",
+      "lead": [
+        "If you feed a $224 \\times 224$ RGB image straight into a fully connected layer (1000 output units), the weights alone number $224 \\times 224 \\times 3 \\times 1000 = 150{,}528{,}000$, about 150 million. On top of that, if the cat shifts by just 1 pixel, the fully connected layer sees a completely different input.",
+        "A convolutional layer slides a small filter over the image and computes with the same weights at every location. With 64 filters of size $3 \\times 3$, there are 1,792 parameters, bias included. On this page, you'll learn how that computation works and how to count the output size and the number of parameters."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Slide a small filter over the image",
+        "paragraphs": [
+          "In a convolutional layer, you lay a small table of weights such as $3 \\times 3$ (a filter, or kernel) over part of the image. Multiply the overlapping cells pair by pair, add them all up, then add the bias, and you get the number for 1 cell of the output.",
+          "Repeat the same computation while shifting the filter 1 cell at a time, and you get a table of outputs. This is called a feature map. Press \"Next\" in this figure and check that each time the filter moves, one more output cell gets filled in."
+        ],
+        "demo": {
+          "id": "arch/convolution:slide"
+        },
+        "quick": {
+          "q": "You lay the filter $\\begin{pmatrix}1&-1\\\\0&2\\end{pmatrix}$ over the image patch $\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$ (bias 0). What is the output value?",
+          "choices": null,
+          "answer": "3",
+          "why": "$1\\cdot1+0\\cdot(-1)+2\\cdot0+1\\cdot2=3$."
+        }
+      },
+      {
+        "heading": "Use the same weights everywhere",
+        "paragraphs": [
+          "A single filter computes with the same weights at every location in the image (weight sharing). So the number of parameters depends only on the filter's size, and it doesn't grow when the image gets bigger.",
+          "What's more, if a pattern in the input shifts to the right, the response in the output feature map shifts to the right by the same amount. This is called translation equivariance, and it's why the same filter can find a cat ear in the top left and a cat ear in the bottom right in the same way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You change the input image from $224 \\times 224$ to $448 \\times 448$. What happens to the number of parameters of the same convolutional layer?",
+          "choices": [
+            "It doesn't change",
+            "It becomes 4 times larger",
+            "It becomes 2 times larger"
+          ],
+          "answer": "It doesn't change",
+          "why": "The parameters are only the filter's weights and biases; they have nothing to do with the image's height and width."
+        }
+      },
+      {
+        "heading": "Padding and stride determine the output size",
+        "paragraphs": [
+          "If you do nothing, the filter can't stick out past the image, so the output is smaller than the input. Adding cells of 0 around the edges is padding $p$, and how many cells the filter moves at a time is the stride $s$.",
+          "When the input side length is $H$ and the filter is $K$, the output side length is $\\lfloor (H+2p-K)/s \\rfloor + 1$ ($\\lfloor\\ \\rfloor$ means rounding down). Use the sliders in this figure to check that with $K=3,\\ p=1,\\ s=1$ the size stays the same, and that setting $s=2$ halves it (when the input side length is odd, it ends up a little more than half because of the rounding down)."
+        ],
+        "demo": {
+          "id": "site:arch/convolution"
+        },
+        "quick": {
+          "q": "With $H=10,\\ K=3,\\ p=0,\\ s=1$, what is the output side length?",
+          "choices": null,
+          "answer": "8",
+          "why": "$\\lfloor(10+0-3)/1\\rfloor+1=8$."
+        }
+      },
+      {
+        "heading": "A filter spans the full depth of the channels",
+        "paragraphs": [
+          "A color image is 3 tables, R, G and B, stacked on top of each other, and each of these is called a channel. One filter is shaped like $3 \\times 3$ plates stacked as many times as there are input channels; it multiplies and adds across all the channels to make 1 output channel.",
+          "If you prepare $C_{\\text{out}}$ filters, the output has $C_{\\text{out}}$ channels. The number of parameters is the weights $C_{\\text{in}} \\times C_{\\text{out}} \\times K_h \\times K_w$ plus 1 bias per output channel, $C_{\\text{out}}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many parameters does a convolutional layer with $C_{\\text{in}}=3,\\ C_{\\text{out}}=8$, a $3 \\times 3$ kernel and bias have?",
+          "choices": null,
+          "answer": "224",
+          "why": "$3 \\times 8 \\times 3 \\times 3 + 8 = 216 + 8 = 224$."
+        }
+      },
+      {
+        "heading": "1×1 convolutions and convolutions with gaps",
+        "paragraphs": [
+          "A $1 \\times 1$ filter mixes nothing across height and width; it only mixes the channels of the same pixel. It's often used in ResNet and other networks as a cheap part for reducing or increasing the number of channels.",
+          "Dilation $d$ is a setting that leaves a gap of $d-1$ cells between the filter's elements. With $K=3,\\ d=2$, the filter covers a $5 \\times 5$ area while still having 9 weights."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You set dilation $d=3$ on a filter with $K=3$. What is the side length of the area it covers (the effective kernel size)?",
+          "choices": null,
+          "answer": "7",
+          "why": "$d(K-1)+1=3 \\times 2+1=7$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Precise definition: the computation of a convolutional layer",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we described it as \"overlay, multiply and add.\" Precisely, the following formula computes each element of the output $Y$ from the input $X$ ($C_{\\text{in}}$ channels, after padding), the weights $W$ and the bias $b$.",
+          "$o$ is the output channel, $c$ is the input channel (counted from 1), $(i, j)$ is the position in the output, and $(u, v)$ is the position within the filter; position indices are counted from 0. $s$ is the stride and $d$ is the dilation (normally $d=1$)."
+        ],
+        "formulas": [
+          "Y_{o,i,j} = b_o + \\sum_{c=1}^{C_{\\text{in}}} \\sum_{u=0}^{K_h-1} \\sum_{v=0}^{K_w-1} W_{o,c,u,v}\\, X_{c,\\ s i + d u,\\ s j + d v}"
+        ],
+        "after": [
+          "Each output channel $o$ is made from a sum over all input channels. It's not the case that each channel produces its own separate output.",
+          "Common mistake: a convolution in mathematics flips the filter vertically and horizontally before overlaying it. A convolutional layer in deep learning overlays it without flipping (a computation called cross-correlation), and by convention it's still called a convolution. Since the weights are determined by learning, whether or not they're flipped doesn't affect how good the learned result is."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Local receptive fields, weight sharing and translation equivariance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"use the same weights everywhere\"; precisely, this is weight sharing. Each output is computed only from a small area of the input (its local receptive field), and the $W$ and $b$ used in that computation are the same at every position $(i, j)$.",
+          "Earlier we said \"if the input shifts, the output shifts by the same amount\"; precisely, this is translation equivariance. If $T$ is the operation that shifts the input, then for a convolution $f$ with stride 1, the following holds (ignoring effects at the edges of the image)."
+        ],
+        "formulas": [
+          "f(T x) = T f(x)"
+        ],
+        "after": [
+          "Equivariance is the property that \"the output shifts by the same amount,\" and it's different from invariance, where \"the output doesn't change.\" The property that the output barely changes for small shifts (local invariance) comes mainly from pooling, the next topic.",
+          "When the stride is $s>1$, equivariance doesn't hold in this exact form for shifts that aren't multiples of $s$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The output size formula",
+        "fold": null,
+        "paragraphs": [
+          "The formula for the output side length from earlier, extended to include dilation $d$, takes the following form. $H$ is the input side length, $K$ is the kernel size, $p$ is the padding width on one side, and $s$ is the stride."
+        ],
+        "formulas": [
+          "H_{\\text{out}} = \\left\\lfloor \\frac{H + 2p - d(K - 1) - 1}{s} \\right\\rfloor + 1",
+          "d = 1\\ \\text{gives}\\quad H_{\\text{out}} = \\left\\lfloor \\frac{H + 2p - K}{s} \\right\\rfloor + 1"
+        ],
+        "after": [
+          "The width $W_{\\text{out}}$ follows the same formula; if $K, p, s$ differ between height and width, use each one's own values. If $K$ is odd, $p=(K-1)/2$ and $s=1$, then $H_{\\text{out}}=H$ and the size is preserved (example: $K=3,\\ p=1$).",
+          "Common mistake: the division rounds down. When $(H+2p-K)$ isn't divisible by $s$, rounding up gives an answer 1 too large. The final $+1$ is also easy to forget."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Number of parameters and amount of computation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a filter spans the full depth\"; precisely, this means one filter has the shape $(C_{\\text{in}}, K_h, K_w)$. There are $C_{\\text{out}}$ of them, and each output channel gets 1 bias, so the number of parameters is as follows."
+        ],
+        "formulas": [
+          "\\text{Params} = C_{\\text{in}} \\times C_{\\text{out}} \\times K_h \\times K_w + C_{\\text{out}}"
+        ],
+        "after": [
+          "In a setting without bias, the final $+ C_{\\text{out}}$ goes away. The number of parameters doesn't depend at all on the input's height and width $H, W$.",
+          "Common mistake: the number of parameters doesn't depend on $H, W$, but the number of multiplications (the amount of computation) is proportional to the number of output pixels: roughly $C_{\\text{in}} C_{\\text{out}} K_h K_w H_{\\text{out}} W_{\\text{out}}$. A bigger image means heavier computation, even with the same weights."
+        ],
+        "back": true
+      },
+      {
+        "heading": "1×1 convolution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"it only mixes the channels of the same pixel\"; precisely, this is a convolution with $K_h = K_w = 1$: it multiplies each pixel's $C_{\\text{in}}$-dimensional vector by the same $C_{\\text{out}} \\times C_{\\text{in}}$ matrix and adds the bias."
+        ],
+        "formulas": [
+          "Y_{o,i,j} = b_o + \\sum_{c=1}^{C_{\\text{in}}} W_{o,c}\\, X_{c,i,j}"
+        ],
+        "after": [
+          "It leaves the height and width unchanged (when $p=0,\\ s=1$) and changes only the number of channels, from $C_{\\text{in}}$ to $C_{\\text{out}}$. In ResNet's bottleneck structure, a $1 \\times 1$ convolution reduces the number of channels, then a $3 \\times 3$ convolution is computed, and another $1 \\times 1$ convolution restores the channels.",
+          "With the same numbers of input and output channels, a $K \\times K$ convolution has $K^2$ times the weights of a $1 \\times 1$ one (9 times for $3 \\times 3$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dilation (dilated convolution)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"leave gaps between the elements\"; precisely, this means taking the input index in steps of $d$, as in $s i + d u$ in the first formula. The side length of the area the filter covers (the effective kernel size) is as follows."
+        ],
+        "formulas": [
+          "K_{\\text{eff}} = d(K - 1) + 1"
+        ],
+        "after": [
+          "The number of weights stays $K \\times K$; only the area covered gets wider. The $d(K-1)+1$ in the output size formula is this $K_{\\text{eff}}$ used as the kernel size.",
+          "Common mistake: the effective kernel size is not $d \\times K$. With $K=3,\\ d=2$, it's $5$, not $6$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the output size when a convolution with a $3 \\times 3$ kernel, padding $p = 1$ and stride $s = 2$ is applied to a feature map of input size $64 \\times 64$.",
+        "steps": [
+          "Substitute $H=64,\\ p=1,\\ K=3,\\ s=2$ into the formula $H_{\\text{out}} = \\lfloor (H + 2p - K) / s \\rfloor + 1$.",
+          "The numerator is $64 + 2 - 3 = 63$; dividing by $2$ and rounding down gives $\\lfloor 63/2 \\rfloor = 31$.",
+          "Adding $1$ gives $H_{\\text{out}} = 32$. The width is the same, so the output is $32 \\times 32$."
+        ],
+        "answer": "The output size is $32 \\times 32$ (side length $32$)."
+      },
+      {
+        "prompt": "Find the total number of parameters of a convolutional layer with $32$ input channels, $64$ output channels, a $3 \\times 3$ kernel and bias.",
+        "steps": [
+          "The weights number $C_{\\text{in}} \\times C_{\\text{out}} \\times K_h \\times K_w = 32 \\times 64 \\times 3 \\times 3 = 18{,}432$.",
+          "The biases number $64$, the same as the number of output channels.",
+          "The total is $18{,}432 + 64 = 18{,}496$. The input image's height and width never appear in the calculation."
+        ],
+        "answer": "The total number of parameters is $18{,}496$."
+      },
+      {
+        "prompt": "A convolution with a $3 \\times 3$ kernel, dilation $d = 2$, padding $p = 2$ and stride $s = 1$ is applied to an input of size $32 \\times 32$. Find the effective kernel size and the side length of the output.",
+        "steps": [
+          "The effective kernel size is $d(K-1)+1 = 2 \\times 2 + 1 = 5$.",
+          "Substituting into the output size formula gives $\\lfloor (32 + 2 \\times 2 - 2 \\times (3-1) - 1)/1 \\rfloor + 1 = \\lfloor 31 \\rfloor + 1 = 32$.",
+          "Since we set $p = (5-1)/2 = 2$ for the effective kernel of $5$, the size was preserved."
+        ],
+        "answer": "The effective kernel size is $5$, and the output side length is $32$ (the same as the input)."
+      }
+    ],
+    "summary": [
+      "A convolutional layer slides a small filter and computes \"overlay, multiply and add (+ bias),\" sharing the same weights at all positions, so it has few parameters, and when the input shifts, the output shifts by the same amount (translation equivariance).",
+      "The output side length is $\\lfloor (H + 2p - d(K-1) - 1)/s \\rfloor + 1$ (for $d=1$, $\\lfloor (H+2p-K)/s \\rfloor + 1$); the division rounds down, and the effective kernel size is $d(K-1)+1$.",
+      "The number of parameters is $C_{\\text{in}} C_{\\text{out}} K_h K_w + C_{\\text{out}}$ and doesn't depend on the image's height and width; a $1 \\times 1$ convolution mixes only along the channel direction and changes the number of channels."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/pooling": {
+    "hook": {
+      "title": "If you shrink a feature map to half its height and width, do the important features survive?",
+      "lead": [
+        "The output of a convolutional layer (a feature map) is a row of large tables, one per channel. If you just keep stacking layers on it, the computation gets heavy, and the area that 1 output can see is slow to grow.",
+        "Pooling is an operation that shrinks a feature map by keeping just 1 representative value for each small window. It has not a single weight to learn, yet it cuts computation and makes the network robust to small shifts in position. At the end, we go as far as GAP, which sums up each channel as a single number."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Keep the largest value in each window",
+        "paragraphs": [
+          "Max pooling divides a feature map into $2 \\times 2$ windows and keeps only the maximum value in each window. If you move the window 2 cells at a time (stride 2), the height and width are each halved.",
+          "A large value is a sign that a filter responded strongly, such as \"there's an edge here.\" Keeping the maximum preserves the information that the feature was somewhere in the window. Check in this figure that each window's maximum moves to the output."
+        ],
+        "demo": {
+          "id": "arch/pooling:grid"
+        },
+        "quick": {
+          "q": "What is the output when you apply max pooling to the window $\\begin{pmatrix}1&5\\\\3&2\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "5",
+          "why": "The maximum of the 4 values $1, 5, 3, 2$ is $5$."
+        }
+      },
+      {
+        "heading": "There's also pooling that takes the average",
+        "paragraphs": [
+          "Average pooling outputs the average of the values in the window. Even if just 1 spot responds strongly, averaging dilutes it.",
+          "In this figure, as you make the bottom-right cell larger, once it exceeds the other values (at most 3), the max pooling output becomes that value itself, while the average pooling output only rises by 0.25 for each 1 you add to the bottom-right cell. Max is suited to keeping whether a strong feature is present, and average is suited to keeping the smooth overall picture."
+        ],
+        "demo": {
+          "id": "site:arch/pooling"
+        },
+        "quick": {
+          "q": "What is the output when you apply average pooling to the window $\\begin{pmatrix}1&5\\\\3&3\\end{pmatrix}$?",
+          "choices": null,
+          "answer": "3",
+          "why": "$(1+5+3+3)/4 = 12/4 = 3$."
+        }
+      },
+      {
+        "heading": "A small shift tends to give the same answer",
+        "paragraphs": [
+          "With max pooling, even if the strong value moves 1 cell within the window, the output doesn't change as long as it stays in the same window. This is called local translation invariance.",
+          "However, if it shifts into the neighboring window, the output changes. It doesn't mean the output stays the same no matter how far things shift. Another role of pooling is that, because it shrinks the map, 1 cell in the next layer can see a wider area of the original image (the receptive field grows)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is the correct description of max pooling's \"local translation invariance\"?",
+          "choices": [
+            "It always stays the same no matter how far things shift",
+            "Small shifts within a window barely change it"
+          ],
+          "answer": "Small shifts within a window barely change it",
+          "why": "If the strong value shifts far enough to move into another window, the output changes."
+        }
+      },
+      {
+        "heading": "Zero weights, and the number of channels stays the same",
+        "paragraphs": [
+          "Pooling just does a fixed computation, \"take the max\" or \"take the average,\" so it has 0 parameters to learn. It computes each channel separately, so the number of channels doesn't change either.",
+          "The output side length is given by the same formula as convolution, $\\lfloor (H+2p-K)/s \\rfloor + 1$. With $2 \\times 2$ and stride 2, $(C, H, W)$ becomes $(C, H/2, W/2)$ (when $H, W$ are even)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you apply $2 \\times 2$, stride 2 max pooling to a feature map of shape $(32, 16, 16)$, what is the output shape?",
+          "choices": [
+            "$(16, 8, 8)$",
+            "$(32, 16, 16)$",
+            "$(32, 8, 8)$"
+          ],
+          "answer": "$(32, 8, 8)$",
+          "why": "The 32 channels stay the same, and the height and width are halved to 8."
+        }
+      },
+      {
+        "heading": "GAP: one average over the whole map, per channel",
+        "paragraphs": [
+          "Global Average Pooling (GAP) turns the average over the whole $H \\times W$ of each channel into a single number. A feature map of shape $(C, H, W)$ becomes a vector of length $C$.",
+          "At the end of a classifier, if you flatten the feature map and feed it into a fully connected layer, you need as many as $C \\times H \\times W \\times \\text{number of classes}$ weights. With GAP in between, $C \\times \\text{number of classes}$ is enough, which greatly reduces the parameters and also makes overfitting less likely."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you apply GAP to a feature map of shape $(128, 7, 7)$, what is the length of the output vector?",
+          "choices": null,
+          "answer": "128",
+          "why": "Each channel gives 1 average, so the length is the number of channels, 128."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Precise definition: max pooling and average pooling",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"keep 1 representative from each window\"; precisely, it's the following formulas. $x$ is the input feature map (after padding), $c$ is the channel, $(i, j)$ is the position in the output, $K$ is the window size and $s$ is the stride; indices are counted from 0."
+        ],
+        "formulas": [
+          "\\text{Max: }\\ y_{c,i,j} = \\max_{0 \\le u, v < K} x_{c,\\ s i + u,\\ s j + v}",
+          "\\text{Average: }\\ y_{c,i,j} = \\frac{1}{K^2} \\sum_{u=0}^{K-1} \\sum_{v=0}^{K-1} x_{c,\\ s i + u,\\ s j + v}"
+        ],
+        "after": [
+          "Both are computed independently for each channel $c$ and don't mix across channels. They're often used with the window and the stride the same size ($s = K$) so that windows don't overlap, but they can also be used with $s < K$ so that windows overlap.",
+          "When padding is added to pooling, max pooling treats the added cells as $-\\infty$ rather than 0, so that they're never chosen as the maximum (as in PyTorch's MaxPool2d)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Output size, number of parameters and number of channels",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the same formula as convolution\"; precisely, it's the following formula ($p$ is the padding width)."
+        ],
+        "formulas": [
+          "H_{\\text{out}} = \\left\\lfloor \\frac{H + 2p - K}{s} \\right\\rfloor + 1"
+        ],
+        "after": [
+          "The number of output channels is the same as the number of input channels. There are 0 learnable parameters; the window size $K$ and the stride are settings that aren't learned (hyperparameters).",
+          "Common mistake: don't count the number of window elements $K^2$ or the number of channels as parameters. Also, as with convolution, the division rounds down by default (some libraries offer a setting to round up instead)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How gradients flow in backpropagation",
+        "fold": null,
+        "paragraphs": [
+          "Since, as we said earlier, \"there are zero weights to learn,\" backpropagation is precisely just the computation of handing the output-side gradient $\\partial L / \\partial y_{c,i,j}$ back to the input side. How it's handed out depends on the type (when windows don't overlap)."
+        ],
+        "formulas": [
+          "\\text{Max: }\\ \\frac{\\partial L}{\\partial x_{c,\\ s i + u,\\ s j + v}} = \\begin{cases} \\dfrac{\\partial L}{\\partial y_{c,i,j}} & (u, v)\\ \\text{is the position of the max} \\\\ 0 & \\text{otherwise} \\end{cases}",
+          "\\text{Average: }\\ \\frac{\\partial L}{\\partial x_{c,\\ s i + u,\\ s j + v}} = \\frac{1}{K^2}\\,\\frac{\\partial L}{\\partial y_{c,i,j}}"
+        ],
+        "after": [
+          "In max pooling, the position chosen as the maximum in forward propagation is remembered, and the gradient flows only there. When windows overlap, 1 input belongs to several windows, so the gradients coming from each window are added together."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Local translation invariance and the receptive field",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a small shift gives the same answer\"; precisely, this is local translation invariance. If the maximum only moves within the same window, the value of $\\max$ doesn't change, so the output doesn't change.",
+          "This is an approximate property: if a shift moves the maximum across a window boundary, the output changes. It's a different property from the \"equivariance\" of convolution in the previous topic (the output shifts by as much as the input shifts)."
+        ],
+        "after": [
+          "Inserting pooling with stride $s$ widens the area on the input that 1 cell of a later layer covers (the receptive field). Since the height and width shrink, the computation in later layers also goes down."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Global Average Pooling (GAP)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"one average over the whole map, per channel\"; precisely, it's average pooling with the window set to the whole feature map $H \\times W$, given by the following formula."
+        ],
+        "formulas": [
+          "y_c = \\frac{1}{HW} \\sum_{i=1}^{H} \\sum_{j=1}^{W} x_{c,i,j}, \\qquad (C, H, W) \\to (C,)",
+          "\\text{Flatten, then fully connected: }\\ CHW \\cdot n + n, \\qquad \\text{fully connected after GAP: }\\ C \\cdot n + n"
+        ],
+        "after": [
+          "The second formula compares the number of parameters of a fully connected layer (with bias) to $n$ classes. With GAP, the weights shrink to 1 over $H \\times W$.",
+          "The length of GAP's output depends only on $C$, not on $H, W$, so even if the input image size changes, the fully connected layer after it can be used as is."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the output side length when $2 \\times 2$ max pooling with stride $2$ is applied twice in a row to a feature map of size $32 \\times 32$.",
+        "steps": [
+          "First time: $\\lfloor (32 - 2)/2 \\rfloor + 1 = 15 + 1 = 16$.",
+          "Second time: $\\lfloor (16 - 2)/2 \\rfloor + 1 = 7 + 1 = 8$.",
+          "The number of channels and the number of parameters (0) don't change."
+        ],
+        "answer": "The output size is $8 \\times 8$ (side length $8$)."
+      },
+      {
+        "prompt": "Global Average Pooling is applied to a feature map of shape $(256, 7, 7)$, which is then connected to a fully connected layer (with bias) for $100$ classes. Find the number of parameters of this fully connected layer, and compare it with the case where the map is flattened without GAP.",
+        "steps": [
+          "GAP's output is a $256$-dimensional vector, the same as the number of channels.",
+          "The fully connected layer has $256 \\times 100 = 25{,}600$ weights and $100$ biases, $25{,}700$ in total.",
+          "If flattened, the input is $256 \\times 7 \\times 7 = 12{,}544$-dimensional, so there are $12{,}544 \\times 100 + 100 = 1{,}254{,}500$ parameters. GAP needs about 1/49 as many."
+        ],
+        "answer": "The number of parameters is $25{,}700$ ($1{,}254{,}500$ when flattened)."
+      },
+      {
+        "prompt": "Apply $2 \\times 2$, stride $2$ max pooling and average pooling separately to the feature map $\\begin{pmatrix} 2 & 1 & 0 & 3 \\\\ 4 & 0 & 1 & 1 \\\\ 1 & 1 & 5 & 2 \\\\ 0 & 3 & 2 & 6 \\end{pmatrix}$, find each $2 \\times 2$ output, and give the sum of the 4 elements of the max pooling output.",
+        "steps": [
+          "There are 4 windows: top left $(2, 1, 4, 0)$, top right $(0, 3, 1, 1)$, bottom left $(1, 1, 0, 3)$ and bottom right $(5, 2, 2, 6)$.",
+          "Max pooling: $\\begin{pmatrix} 4 & 3 \\\\ 3 & 6 \\end{pmatrix}$, with sum $4 + 3 + 3 + 6 = 16$.",
+          "Average pooling: $\\begin{pmatrix} 1.75 & 1.25 \\\\ 1.25 & 3.75 \\end{pmatrix}$ (example: top left $(2+1+4+0)/4 = 1.75$).",
+          "In the bottom-right window, the gap between the maximum $6$ and the average $3.75$ is large; max pooling keeps the strong response as it is."
+        ],
+        "answer": "The max pooling output is $\\begin{pmatrix} 4 & 3 \\\\ 3 & 6 \\end{pmatrix}$ (sum $16$), and the average pooling output is $\\begin{pmatrix} 1.75 & 1.25 \\\\ 1.25 & 3.75 \\end{pmatrix}$."
+      }
+    ],
+    "summary": [
+      "Pooling shrinks a feature map by keeping 1 representative value per window: max pooling outputs the window's maximum and average pooling its average, and the output side length is $\\lfloor (H+2p-K)/s \\rfloor + 1$, the same as convolution.",
+      "It has 0 learnable parameters and computes each channel separately, so the number of channels doesn't change; in backpropagation the gradient flows only to the position of the maximum (or $1/K^2$ to each cell for average), and the output barely changes for small shifts within a window.",
+      "GAP averages the whole $H \\times W$ of each channel, turning $(C, H, W) \\to (C,)$, and cuts the weights of the classification fully connected layer to 1 over $H \\times W$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/skip-connections": {
+    "hook": {
+      "title": "You made a network deeper by adding layers, and even its score on the training data got worse. Why?",
+      "lead": [
+        "\"The deeper the layers, the more expressive the model\" was supposed to hold. Yet it turned out that when an ordinary CNN is made deeper than 20 layers, not only the test score but the error on the training data itself gets worse. If the model were memorizing too much (overfitting), the training error should go down, so this is a different problem.",
+        "What solved it was the skip connection of ResNet (He et al., 2015). All it does is \"add the input straight to the output,\" but today it's built into almost every deep model, including the Transformer."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Deeper didn't turn out to be better",
+        "paragraphs": [
+          "The phenomenon where making a network deeper makes the training error itself worse than a shallower model's, rather than causing overfitting, is called the degradation problem. The cause is that deep layers can't be optimized well.",
+          "In principle, even if the added layers just pass the input through unchanged (learning the identity mapping $\\mathcal{H}(\\mathbf{x}) = \\mathbf{x}$), the model should be able to match the shallow model's score. However, building an exact identity mapping by stacking many nonlinear layers turns out to be surprisingly hard to learn."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the degradation problem, in what way does the deep model do worse than the shallow one?",
+          "choices": [
+            "Only the test error gets worse",
+            "It gets worse starting from the training error"
+          ],
+          "answer": "It gets worse starting from the training error",
+          "why": "Only the test error being worse is overfitting. In the degradation problem, the training error itself gets worse."
+        }
+      },
+      {
+        "heading": "Learn only the difference: residual learning",
+        "paragraphs": [
+          "ResNet stops learning the target mapping $\\mathcal{H}(\\mathbf{x})$ directly and instead has the layers learn the difference from the input (the residual), $\\mathcal{F}(\\mathbf{x}) = \\mathcal{H}(\\mathbf{x}) - \\mathbf{x}$. The output is the layers' result plus the input, $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$.",
+          "The path that takes the input around the outside of the layers and adds it to the output is called a skip connection (shortcut, residual connection). If the layers aren't needed, simply bringing the weights of $\\mathcal{F}$ close to 0 makes the block nearly an identity mapping."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the residual block $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$, what is the output when $\\mathcal{F}(\\mathbf{x}) = \\mathbf{0}$?",
+          "choices": [
+            "$\\mathbf{0}$",
+            "$\\mathbf{x}$",
+            "$2\\mathbf{x}$"
+          ],
+          "answer": "$\\mathbf{x}$",
+          "why": "The input is output as is, giving an identity mapping."
+        }
+      },
+      {
+        "heading": "Gradients get a shortcut too",
+        "paragraphs": [
+          "Differentiating $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$ with respect to $\\mathbf{x}$ adds the identity matrix $I$ to the derivative of $\\mathcal{F}$. In backpropagation this gives $\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{y}}\\left(\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I\\right)$, so even if the derivative of $\\mathcal{F}$ is small, a path remains along which the upstream gradient arrives at full size (this holds when nothing is applied after the addition; we check the exact conditions in the formal part).",
+          "For example, if $\\frac{\\partial L}{\\partial y} = 2.0$ and the derivative of $\\mathcal{F}$ is $0.05$, then without a skip it shrinks to $0.1$, and with a skip it's $2.0 \\times 1.05 = 2.1$. In this figure, compare the gradient multipliers for each combination of paths through the blocks and shortcuts."
+        ],
+        "demo": {
+          "id": "arch/skip-connections:paths"
+        },
+        "quick": {
+          "q": "In a scalar residual block with $\\frac{\\partial L}{\\partial y} = 1$ and a derivative of $\\mathcal{F}$ of $0.1$, what is $\\frac{\\partial L}{\\partial x}$?",
+          "choices": null,
+          "answer": "1.1",
+          "why": "$1 \\times (0.1 + 1) = 1.1$."
+        }
+      },
+      {
+        "heading": "When the shapes differ, match them on the shortcut side",
+        "paragraphs": [
+          "To add them, $\\mathcal{F}(\\mathbf{x})$ and $\\mathbf{x}$ must have the same shape (number of channels and height and width). In a block that halves the resolution and increases the number of channels, a $1 \\times 1$ convolution (stride 2) is put on the shortcut side to match them.",
+          "Also, deeper models from ResNet-50 on (ResNet-50, 101 and 152) use a bottleneck structure that reduces the number of channels with a $1 \\times 1$ convolution, computes a $3 \\times 3$ convolution and restores the channels with a $1 \\times 1$ convolution, keeping the computation down."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which part is commonly put on the shortcut side to match the number of channels and the height and width?",
+          "choices": [
+            "Max pooling alone",
+            "Dropout",
+            "$1 \\times 1$ convolution"
+          ],
+          "answer": "$1 \\times 1$ convolution",
+          "why": "The $1 \\times 1$ convolution matches the number of channels, and stride 2 matches the height and width."
+        }
+      },
+      {
+        "heading": "It's inside the Transformer too",
+        "paragraphs": [
+          "Residual connections aren't just for CNNs; they also surround every Attention layer and FFN layer in the Transformer. There, they come in 2 kinds depending on where LayerNorm (LN) is placed.",
+          "Post-LN, which places LN after the addition, $\\text{LN}(\\mathbf{x} + \\text{Sublayer}(\\mathbf{x}))$, and Pre-LN, which places LN at the entrance of the sublayer, $\\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))$. Pre-LN puts nothing on the shortcut and lets it pass straight through, so training tends to be stable even in deep models, and it's widely used in today's LLMs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In which one is there no LayerNorm on the shortcut (the residual main line)?",
+          "choices": [
+            "Pre-LN",
+            "Post-LN"
+          ],
+          "answer": "Pre-LN",
+          "why": "Pre-LN is $\\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))$, so $\\mathbf{x}$ is added as is."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Precise definition: the residual block",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"add the input to the layers' result\"; precisely, this is the residual block in the following formula. $\\mathcal{F}(\\mathbf{x}, \\{W_i\\})$ is the mapping of a few layers (convolution, batch normalization, ReLU and so on) with weights $W_i$, called the residual function."
+        ],
+        "formulas": [
+          "\\mathbf{y} = \\mathcal{F}(\\mathbf{x}, \\{W_i\\}) + \\mathbf{x}"
+        ],
+        "after": [
+          "The addition is element-wise, so $\\mathcal{F}(\\mathbf{x})$ and $\\mathbf{x}$ must have the same shape. This identity shortcut adds almost no parameters or computation.",
+          "In the original ResNet, the result goes through ReLU once more after the addition ($\\mathbf{y} = \\mathrm{ReLU}(\\mathcal{F}(\\mathbf{x}) + \\mathbf{x})$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The degradation problem",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"deeper didn't turn out to be better\"; precisely, this is the degradation problem. A model made deeper by adding identity-mapping layers to a shallow model can achieve the same training error as the shallow model. In other words, the deep model's training error should be able to get no worse than the shallow model's.",
+          "That the deeper one still ends up with a larger training error when actually trained is due neither to a lack of expressive power nor to overfitting, but to optimization (training) not going well. Residual learning solves this by putting the identity mapping in the easy-to-learn form \"$\\mathcal{F} = 0$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Backpropagation: the $+I$ of the identity path",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"gradients get a shortcut too\"; precisely, this is the $+I$ in the following formula, which comes from the chain rule."
+        ],
+        "formulas": [
+          "\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = \\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I, \\qquad \\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{y}}\\left(\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I\\right)"
+        ],
+        "after": [
+          "Even if $\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}}$ is very small, the term $\\frac{\\partial L}{\\partial \\mathbf{y}} I = \\frac{\\partial L}{\\partial \\mathbf{y}}$ remains undiminished. Without a skip connection, $\\mathbf{y} = \\mathcal{F}(\\mathbf{x})$ has no $+I$, and small derivatives get multiplied together once per layer, so the gradient tends to vanish.",
+          "Common mistake: it's not that \"the gradient doubles because it's an addition,\" nor that \"the derivative of $\\mathcal{F}$ is fixed at 1.\" The correct understanding is that a path with multiplier 1 is added, separate from the path through $\\mathcal{F}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the term that remains however many blocks you stack",
+        "fold": "derivation",
+        "paragraphs": [
+          "When blocks are stacked with only identity shortcuts that apply nothing after the addition (the pre-activation type, as in ResNet v2), chaining $\\mathbf{x}_{i+1} = \\mathbf{x}_i + \\mathcal{F}(\\mathbf{x}_i)$ from block $l$ to block $L$ gives the following formula, and differentiating it gives the second formula."
+        ],
+        "formulas": [
+          "\\mathbf{x}_L = \\mathbf{x}_l + \\sum_{i=l}^{L-1} \\mathcal{F}(\\mathbf{x}_i)",
+          "\\frac{\\partial L}{\\partial \\mathbf{x}_l} = \\frac{\\partial L}{\\partial \\mathbf{x}_L}\\left(I + \\frac{\\partial}{\\partial \\mathbf{x}_l} \\sum_{i=l}^{L-1} \\mathcal{F}(\\mathbf{x}_i)\\right)"
+        ],
+        "after": [
+          "The first term on the right, $\\frac{\\partial L}{\\partial \\mathbf{x}_L}$, reaches $\\mathbf{x}_l$ as is, multiplied by no weight, however many blocks lie in between. The overall gradient becomes 0 only when the second term exactly cancels it.",
+          "In the scalar case, if the derivative of each block's $\\mathcal{F}$ is $a_i$, the gradient multiplier is $\\prod_i (1 + a_i)$; expanded, it's the sum of the multipliers of each path that \"chooses either the shortcut or $\\mathcal{F}$ at each block.\" The path that takes every shortcut has multiplier 1."
+        ]
+      },
+      {
+        "heading": "Shortcuts when the dimensions change",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"match them on the shortcut side\"; precisely, it's the following form, with a linear mapping $W_s$ on the shortcut."
+        ],
+        "formulas": [
+          "\\mathbf{y} = \\mathcal{F}(\\mathbf{x}, \\{W_i\\}) + W_s \\mathbf{x}"
+        ],
+        "after": [
+          "In CNNs, a $1 \\times 1$ convolution (a projection shortcut) is used for $W_s$, with stride 2 where the height and width are halved. As a way that adds no parameters, there's also the method of filling the added channels with 0 (zero padding).",
+          "Where the shapes match, the parameter-free identity shortcut $\\mathbf{x}$ is used as is."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The bottleneck structure",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"reduce with $1 \\times 1$, compute $3 \\times 3$, restore with $1 \\times 1$\"; precisely, this is the bottleneck structure used in ResNet-50/101/152, in which the residual function $\\mathcal{F}$ is made of the following 3 layers."
+        ],
+        "formulas": [
+          "1 \\times 1\\ (\\text{reduce channels}) \\ \\to\\ 3 \\times 3\\ (\\text{extract features across height and width}) \\ \\to\\ 1 \\times 1\\ (\\text{restore channels})"
+        ],
+        "after": [
+          "The computationally heavy $3 \\times 3$ convolution runs on fewer channels, so the computation and the number of parameters stay down even in deep models (Example 2)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Residual connections in the Transformer and the position of LayerNorm",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw Post-LN and Pre-LN; precisely, with the sublayer (Multi-Head Attention or FFN) written as $\\text{Sublayer}$, they're the following 2 forms."
+        ],
+        "formulas": [
+          "\\text{Post-LN: }\\ \\mathbf{y} = \\text{LN}(\\mathbf{x} + \\text{Sublayer}(\\mathbf{x}))",
+          "\\text{Pre-LN: }\\ \\mathbf{y} = \\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))"
+        ],
+        "after": [
+          "The original Transformer is Post-LN, and because LN sits on the residual main line, deep models tend to need learning rate warm-up (starting with a small learning rate and gradually raising it) almost without exception.",
+          "Pre-LN, like ResNet v2, keeps the main line as an identity mapping, so training tends to be stable even with deep layers, and it's widely used in modern LLMs."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a residual block, $\\mathcal{F}(x) = 0.05 x$ and the output-side gradient is $\\frac{\\partial L}{\\partial y} = 2.0$. Compare the gradient $\\frac{\\partial L}{\\partial x}$ passed to the input without a skip connection ($y = \\mathcal{F}(x)$) and with one ($y = \\mathcal{F}(x) + x$).",
+        "steps": [
+          "The derivative of $\\mathcal{F}$ is $\\frac{d\\mathcal{F}}{dx} = 0.05$.",
+          "Without a skip connection: $\\frac{\\partial L}{\\partial x} = 2.0 \\times 0.05 = 0.1$, shrinking to 1/20 in a single layer.",
+          "With a skip connection: $\\frac{\\partial L}{\\partial x} = 2.0 \\times (0.05 + 1) = 2.1$, passing through almost undiminished."
+        ],
+        "answer": "Without a skip connection it's $0.1$; with one it's $2.1$."
+      },
+      {
+        "prompt": "A bottleneck structure (no bias) compresses $256$ input channels to $64$ with a $1 \\times 1$ convolution, passes them through a $3 \\times 3$ convolution ($64 \\to 64$), and then restores them to $256$ with a $1 \\times 1$ convolution. Find its total number of parameters and compare it with 2 layers of $3 \\times 3$ convolution ($256 \\to 256$).",
+        "steps": [
+          "Bottleneck: $256 \\times 64 \\times 1 \\times 1 + 64 \\times 64 \\times 3 \\times 3 + 64 \\times 256 \\times 1 \\times 1 = 16{,}384 + 36{,}864 + 16{,}384 = 69{,}632$.",
+          "2 layers of $3 \\times 3$ convolution: $2 \\times (256 \\times 256 \\times 9) = 1{,}179{,}648$.",
+          "$1{,}179{,}648 / 69{,}632 \\approx 16.9$, so the bottleneck structure has about 1/17 as many."
+        ],
+        "answer": "The bottleneck structure has $69{,}632$ parameters (versus $1{,}179{,}648$ for the ordinary 2 layers; about 1/17 as many)."
+      },
+      {
+        "prompt": "You stack 3 scalar residual blocks (nothing is applied after the addition). When the derivatives of each block's $\\mathcal{F}$ are $a_1 = 0.1,\\ a_2 = -0.2,\\ a_3 = 0.05$, find the gradient multiplier from the final output to the first input, with and without skip connections.",
+        "steps": [
+          "With skip connections: each block's multiplier is $1 + a_i$, so it's $(1 + 0.1)(1 - 0.2)(1 + 0.05) = 1.1 \\times 0.8 \\times 1.05 = 0.924$.",
+          "Expanded, it's the sum over 8 paths, and of these, the path that takes every shortcut has a multiplier of exactly 1.",
+          "Without skip connections: $a_1 a_2 a_3 = 0.1 \\times (-0.2) \\times 0.05 = -0.001$, so its size shrinks to 1/1000."
+        ],
+        "answer": "With skip connections it's $0.924$; without them it's $-0.001$."
+      }
+    ],
+    "summary": [
+      "The degradation problem is an optimization problem in which going deeper makes the training error itself worse, not overfitting; ResNet has the layers learn the residual $\\mathcal{F}(\\mathbf{x}) = \\mathcal{H}(\\mathbf{x}) - \\mathbf{x}$ with $\\mathbf{y} = \\mathcal{F}(\\mathbf{x}) + \\mathbf{x}$, so the identity mapping can be expressed as $\\mathcal{F} = 0$.",
+      "Backpropagation gives $\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{y}}\\left(\\frac{\\partial \\mathcal{F}}{\\partial \\mathbf{x}} + I\\right)$, and through the $+I$ identity path the upstream gradient reaches shallow layers undiminished.",
+      "When the shapes differ, a $1 \\times 1$ convolution (stride 2) goes on the shortcut; from ResNet-50 on, a $1 \\times 1 \\to 3 \\times 3 \\to 1 \\times 1$ bottleneck structure is used; and in the Transformer, Pre-LN $\\mathbf{x} + \\text{Sublayer}(\\text{LN}(\\mathbf{x}))$ stabilizes the training of deep models."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/rnn": {
+    "hook": {
+      "title": "When you read a sentence 1 word at a time, how do you keep in mind what you've already read?",
+      "lead": [
+        "To guess the word that comes after \"Yesterday, at the shop by the station, I ate a bowl of,\" you need to remember the earlier words. What's more, sentences differ in length every time, and the order of the words carries meaning too.",
+        "An RNN (recurrent neural network) moves from the start of a sentence to the end, rewriting a \"summary so far\" each time it reads 1 word. On this page, we look at how it computes, how it's trained (BPTT), and the 2 weaknesses RNNs have."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Read 1 word at a time while holding one summary",
+        "paragraphs": [
+          "An RNN makes a new summary $\\mathbf{h}_t$ from the input at time $t$, $\\mathbf{x}_t$ (a vector representing 1 word), and the summary up to the previous step, $\\mathbf{h}_{t-1}$. Picture reading along with a single sheet of notepaper and rewriting the note after every word.",
+          "Formally this note is called the hidden state, and the formula is $\\mathbf{h}_t = \\tanh(W_{xh}\\mathbf{x}_t + W_{hh}\\mathbf{h}_{t-1} + \\mathbf{b}_h)$. In this figure, step through the inputs one at a time and see how the influence of the first input remains in later hidden states."
+        ],
+        "demo": {
+          "id": "arch/rnn:unroll"
+        },
+        "quick": {
+          "q": "What is used to compute the hidden state $\\mathbf{h}_t$?",
+          "choices": [
+            "Only $\\mathbf{x}_t$",
+            "$\\mathbf{x}_t$ and $\\mathbf{h}_{t-1}$",
+            "$\\mathbf{x}_t$ and $\\mathbf{h}_{t+1}$"
+          ],
+          "answer": "$\\mathbf{x}_t$ and $\\mathbf{h}_{t-1}$",
+          "why": "It's made from 2 things: the current input and the previous hidden state."
+        }
+      },
+      {
+        "heading": "Use the same weights at every time step",
+        "paragraphs": [
+          "An RNN reuses the same $W_{xh}$, $W_{hh}$ and $\\mathbf{b}_h$ at every time step (parameter sharing). So whether a sentence has 10 words or 1000, the number of parameters doesn't change.",
+          "If the input dimension is $d_x$ and the hidden state dimension is $d_h$, then $W_{xh}$ has $d_h \\times d_x$, $W_{hh}$ has $d_h \\times d_h$ and $\\mathbf{b}_h$ has $d_h$, for a total of $d_h d_x + d_h^2 + d_h$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many parameters does a simple RNN (with bias) with $d_x = 4$ and $d_h = 8$ have?",
+          "choices": null,
+          "answer": "104",
+          "why": "$8 \\times 4 + 8 \\times 8 + 8 = 32 + 64 + 8 = 104$."
+        }
+      },
+      {
+        "heading": "Backpropagate back through time (BPTT)",
+        "paragraphs": [
+          "To train an RNN, you unroll the loop along the time axis, treat it as a deep network in which each time step is one layer, and run backpropagation from the end back to the start. This is called BPTT (Backpropagation Through Time).",
+          "Every step back multiplies by the same $W_{hh}$ and the derivative of $\\tanh$. Thinking in scalars, if the multiplier per step is $w$, then only $w^k$ times the gradient reaches $k$ steps back. In this figure, set $w=0.95$ and 30 steps, and check that even though it's only a little less than 1, $w^T$ shrinks to about 0.21."
+        ],
+        "demo": {
+          "id": "site:arch/rnn"
+        },
+        "quick": {
+          "q": "When the gradient multiplier for each step back is $0.9$, what multiplier reaches 3 steps back?",
+          "choices": null,
+          "answer": "0.729",
+          "why": "$0.9^3 = 0.729$."
+        }
+      },
+      {
+        "heading": "The distant past doesn't get through, and sometimes things explode",
+        "paragraphs": [
+          "If the multiplier is less than 1, the gradient shrinks exponentially toward 0, and the information at the start of the sentence can no longer be used to correct the weights (vanishing gradient). Conversely, if it's greater than 1, the gradient can blow up exponentially and break training (exploding gradient).",
+          "The derivative of $\\tanh$ is at most 1, so when $W_{hh}$ also works to shrink the gradient, vanishing becomes especially likely. This is why the beginning of a long sentence can't be carried to the end, and the LSTM and GRU in the next topic are the remedy."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the multiplier per step is $1.3$, what tends to happen to a gradient that goes back many steps?",
+          "choices": [
+            "It tends to vanish",
+            "It approaches 1",
+            "It tends to explode"
+          ],
+          "answer": "It tends to explode",
+          "why": "$1.3^k$ grows exponentially with $k$."
+        }
+      },
+      {
+        "heading": "It can only move forward 1 word at a time",
+        "paragraphs": [
+          "Computing $\\mathbf{h}_t$ requires $\\mathbf{h}_{t-1}$, so the time steps within a single sentence can't be computed all at once on a GPU. A sentence of length $L$ needs $L$ rounds of waiting in line.",
+          "This \"wall of sequential processing\" was a major motivation for the Transformer, which drops the RNN and processes sequences with Self-Attention alone."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Why can't an RNN compute the time steps within a single sentence in parallel?",
+          "choices": [
+            "Because $\\mathbf{h}_t$ needs $\\mathbf{h}_{t-1}$",
+            "Because it has too many parameters",
+            "Because the weights differ at each time step"
+          ],
+          "answer": "Because $\\mathbf{h}_t$ needs $\\mathbf{h}_{t-1}$",
+          "why": "The next time step can't be computed until the previous one is finished."
+        }
+      },
+      {
+        "heading": "Read from the front and from the back: bidirectional RNNs",
+        "paragraphs": [
+          "In tasks where the whole sentence is available from the start, such as filling in blanks or named entity recognition, you can run an RNN that reads left to right alongside one that reads right to left and concatenate the 2 hidden states at each time step. This is called a bidirectional RNN.",
+          "The 2 RNNs each have their own weights, so the number of parameters doubles, and the concatenated output has dimension $2d_h$. Because it uses future words, it can't be used for tasks that predict the next word on the spot."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a bidirectional RNN whose hidden dimension in each direction is $d_h = 50$, what is the dimension of the concatenated output at each time step?",
+          "choices": null,
+          "answer": "100",
+          "why": "Concatenating $50$ dimensions each from the forward and backward directions gives $2d_h = 100$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Precise definition: forward propagation in a simple RNN",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"read while rewriting the summary\"; precisely, it's the following recurrence. With input $\\mathbf{x}_t \\in \\mathbb{R}^{d_x}$, hidden state $\\mathbf{h}_t \\in \\mathbb{R}^{d_h}$, weights $W_{xh} \\in \\mathbb{R}^{d_h \\times d_x}$ and $W_{hh} \\in \\mathbb{R}^{d_h \\times d_h}$, and bias $\\mathbf{b}_h \\in \\mathbb{R}^{d_h}$, it's computed in order for $t = 1, \\dots, L$."
+        ],
+        "formulas": [
+          "\\mathbf{h}_t = \\tanh(W_{xh}\\mathbf{x}_t + W_{hh}\\mathbf{h}_{t-1} + \\mathbf{b}_h)"
+        ],
+        "after": [
+          "The initial state $\\mathbf{h}_0$ is often set to the zero vector. If an output is needed at each time step, a separate output layer such as $\\mathbf{y}_t = W_{hy}\\mathbf{h}_t + \\mathbf{b}_y$ is attached.",
+          "$\\tanh$ is applied to each element separately, and its values stay between $-1$ and $1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Parameter sharing and the number of parameters",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the same weights at every time step\"; precisely, this means $W_{xh}, W_{hh}, \\mathbf{b}_h$ are common values that don't depend on $t$. The number of learnable parameters of an RNN layer is as follows."
+        ],
+        "formulas": [
+          "\\text{Params} = d_h d_x + d_h^2 + d_h"
+        ],
+        "after": [
+          "The sequence length $L$ doesn't appear in the formula. If an output layer $W_{hy}, \\mathbf{b}_y$ is attached, count it separately.",
+          "Common mistake: there aren't separate weights for each time step, so don't multiply the number of parameters by $L$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "BPTT (Backpropagation Through Time)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"unroll along the time axis and backpropagate\"; precisely, this means applying the chain rule to the unrolled computation graph. The loss is often the sum of the losses at each time step, $L_{\\text{total}} = \\sum_t L_t$, and writing $\\mathbf{a}_t = W_{xh}\\mathbf{x}_t + W_{hh}\\mathbf{h}_{t-1} + \\mathbf{b}_h$, the derivative between adjacent time steps is as follows."
+        ],
+        "formulas": [
+          "\\frac{\\partial \\mathbf{h}_t}{\\partial \\mathbf{h}_{t-1}} = \\operatorname{diag}\\!\\left(1 - \\mathbf{h}_t^2\\right) W_{hh}, \\qquad \\frac{\\partial \\mathbf{h}_t}{\\partial \\mathbf{h}_{t-k}} = \\prod_{j=t-k+1}^{t} \\operatorname{diag}\\!\\left(1 - \\mathbf{h}_j^2\\right) W_{hh}"
+        ],
+        "after": [
+          "$1 - \\mathbf{h}_t^2$ lines up the derivative of $\\tanh$ ($\\tanh'(a) = 1 - \\tanh^2(a)$) element by element, and the product multiplies from the left in decreasing order of $j$. Since the weights are shared across all time steps, the gradient of $W_{hh}$, for example, is the sum of its contributions at each time step over all $t$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions for vanishing and exploding gradients",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"if the multiplier is less than 1 it vanishes, and if it's greater it blows up\"; precisely, this is the following bound using the largest singular value $\\sigma_{\\max}$ of $W_{hh}$. Since $|\\tanh'| \\le 1$, the size of the product over $k$ steps is bounded from above by the following formula."
+        ],
+        "formulas": [
+          "\\left\\| \\frac{\\partial \\mathbf{h}_t}{\\partial \\mathbf{h}_{t-k}} \\right\\|_2 \\le \\left( \\sigma_{\\max}(W_{hh}) \\right)^k"
+        ],
+        "after": [
+          "If $\\sigma_{\\max}(W_{hh}) < 1$, the right side approaches 0 exponentially, so the gradient reaching distant time steps (large $k$) always vanishes (a sufficient condition). $\\sigma_{\\max}(W_{hh}) > 1$ is a necessary condition for exploding gradients: when it holds, the gradient can explode, but it doesn't always.",
+          "Common mistake: \"if it's greater than 1, it always explodes\" goes too far. When the derivative of $\\tanh$ is small (the values are saturated), the gradient can vanish even with $\\sigma_{\\max} > 1$. For exploding gradients, gradient clipping, which caps the size of the gradient, is used (next topic)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: truncated BPTT",
+        "fold": "advanced",
+        "paragraphs": [
+          "When a sequence is very long, backpropagating from the end all the way to the start takes a lot of memory and computation. So truncated BPTT, which cuts off backpropagation every fixed number of steps, is often used. The values of the hidden state are carried over to the next segment, but the gradient doesn't flow back past the segment boundary. Dependencies farther apart than the truncation length can no longer be learned directly."
+        ]
+      },
+      {
+        "heading": "Sequential processing and parallelization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"it can only move forward 1 word at a time\"; precisely, since $\\mathbf{h}_t$ is a function of $\\mathbf{h}_{t-1}$, forward propagation over a sequence of length $L$ needs $L$ stages of sequential computation."
+        ],
+        "after": [
+          "What can be computed at the same time is limited to separate sequences within a batch and the matrix operations within a single time step. This constraint led to Self-Attention (the Transformer), which can compute all time steps at once with matrix products."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bidirectional RNNs",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"read from the front and from the back\"; precisely, this means concatenating the outputs of 2 independent RNNs at each time step. The forward direction is computed in the order $t = 1, \\dots, L$, and the backward direction in the order $t = L, \\dots, 1$."
+        ],
+        "formulas": [
+          "\\overrightarrow{\\mathbf{h}}_t = \\tanh(\\overrightarrow{W}_{xh}\\mathbf{x}_t + \\overrightarrow{W}_{hh}\\overrightarrow{\\mathbf{h}}_{t-1} + \\overrightarrow{\\mathbf{b}}_h), \\qquad \\overleftarrow{\\mathbf{h}}_t = \\tanh(\\overleftarrow{W}_{xh}\\mathbf{x}_t + \\overleftarrow{W}_{hh}\\overleftarrow{\\mathbf{h}}_{t+1} + \\overleftarrow{\\mathbf{b}}_h)",
+          "\\mathbf{h}_t = \\left[\\overrightarrow{\\mathbf{h}}_t;\\ \\overleftarrow{\\mathbf{h}}_t\\right] \\in \\mathbb{R}^{2d_h}"
+        ],
+        "after": [
+          "It has 2 separate sets of weights, so the number of parameters is twice that of one direction, $2(d_h d_x + d_h^2 + d_h)$. Each time step's output contains information from the whole sequence, but in exchange it can't be computed until the whole sequence has been read to the end, so it can't be used for tasks where the future isn't visible, such as real-time next-word prediction."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the total number of parameters of a simple RNN (with bias) with input dimension $d_x = 8$ and hidden dimension $d_h = 16$.",
+        "steps": [
+          "The input weights $W_{xh}$ number $16 \\times 8 = 128$.",
+          "The recurrent weights $W_{hh}$ number $16 \\times 16 = 256$, and the bias $\\mathbf{b}_h$ has $16$.",
+          "The total is $128 + 256 + 16 = 400$. It has nothing to do with the sequence length."
+        ],
+        "answer": "The total number of parameters is $400$."
+      },
+      {
+        "prompt": "When the gradient multiplier for each step back is $0.8$, find the multiplier of the gradient that reaches $5$ steps back, to 2 decimal places.",
+        "steps": [
+          "The same multiplier is applied 5 times, so compute $0.8^5$.",
+          "$0.8^5 = 0.32768 \\approx 0.33$, so in just 5 steps it drops to about 1/3."
+        ],
+        "answer": "The multiplier is about $0.33$."
+      },
+      {
+        "prompt": "For the scalar RNN $h_t = \\tanh(w_x x_t + w_h h_{t-1})$ with $w_x = 1.0$, $w_h = 0.5$, $h_0 = 0$ and inputs $x_1 = 1$, $x_2 = -1$, find $h_1$ and $h_2$ to 3 decimal places.",
+        "steps": [
+          "$t = 1$: the argument of $\\tanh$ is $1.0 \\times 1 + 0.5 \\times 0 = 1.0$, so $h_1 = \\tanh(1.0) \\approx 0.762$.",
+          "$t = 2$: the argument is $1.0 \\times (-1) + 0.5 \\times 0.7616 \\approx -0.619$.",
+          "$h_2 = \\tanh(-0.619) \\approx -0.551$. $x_2$ is $-1$, but because of $h_1$, the value is closer to 0 than $\\tanh(-1) \\approx -0.762$."
+        ],
+        "answer": "$h_1 \\approx 0.762$ and $h_2 \\approx -0.551$."
+      }
+    ],
+    "summary": [
+      "A simple RNN processes a sequence in order from the start, updating its hidden state with $\\mathbf{h}_t = \\tanh(W_{xh}\\mathbf{x}_t + W_{hh}\\mathbf{h}_{t-1} + \\mathbf{b}_h)$, and since the weights are shared across all time steps, its number of parameters, $d_h d_x + d_h^2 + d_h$, doesn't depend on the sequence length.",
+      "It's trained with BPTT, which unrolls it along the time axis and backpropagates; since the same $W_{hh}$ and $\\tanh'$ are multiplied in again and again, the gradient reaching distant time steps always vanishes if $\\sigma_{\\max}(W_{hh}) < 1$, and can explode if it's greater than 1.",
+      "Because $\\mathbf{h}_t$ needs $\\mathbf{h}_{t-1}$, it can't be parallelized along the time axis (the motivation for the Transformer); a bidirectional RNN concatenates the outputs of 2 RNNs, giving dimension $2d_h$ and twice the parameters, and can't be used for predictions where the future isn't visible."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/lstm-gru": {
+    "hook": {
+      "title": "How do you remember a subject that appeared 50 words ago, all the way to the end of the sentence?",
+      "lead": [
+        "In the simple RNN of the previous item, every step back in time multiplied the gradient by the same factor, so the gradient vanished the further into the past you went. That way the model can't learn long-range dependencies, such as choosing the verb at the end of a sentence to match the subject at its start.",
+        "LSTM eased this problem by adding a dedicated lane that carries memory: instead of multiplying by the same matrix again and again, it updates the memory by \"adding\" new information to the old. On this page we look at the 3 gates of LSTM, at GRU, a simplified version of it, and at gradient clipping, the remedy for exploding gradients."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Add 1 lane just for memory",
+        "paragraphs": [
+          "LSTM (Long Short-Term Memory) has, apart from the ordinary hidden state $\\mathbf{h}_t$, a cell state $\\mathbf{c}_t$ that carries long-term memory. $\\mathbf{h}_t$ becomes the output at each time step and is also used to compute the gates at the next time step. $\\mathbf{c}_t$ has the job of passing long-term memory from one time step to the next.",
+          "The key point is that no large matrix multiplies $\\mathbf{c}_t$ directly: it's updated only by element-wise multiplication and addition. This is why, as we'll see in the following steps, \"the gradient gets through.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What state does LSTM have, in addition to what a simple RNN has, to carry long-term memory?",
+          "choices": [
+            "The output gate $\\mathbf{o}_t$",
+            "The cell state $\\mathbf{c}_t$",
+            "The reset gate $\\mathbf{r}_t$"
+          ],
+          "answer": "The cell state $\\mathbf{c}_t$",
+          "why": "Apart from the hidden state $\\mathbf{h}_t$, it passes memory along in the cell state $\\mathbf{c}_t$."
+        }
+      },
+      {
+        "heading": "3 gates decide what goes into and out of memory",
+        "paragraphs": [
+          "LSTM has 3 regulators called gates. Each one is computed from $\\mathbf{h}_{t-1}$ and $\\mathbf{x}_t$, and the sigmoid function $\\sigma$ turns each element into an \"opening\" between 0 and 1.",
+          "The forget gate $\\mathbf{f}_t$ decides how much of the old memory to keep, the input gate $\\mathbf{i}_t$ decides how much of the new candidate $\\tilde{\\mathbf{c}}_t$ (made with $\\tanh$) to write in, and the output gate $\\mathbf{o}_t$ decides how much of the memory to send out to $\\mathbf{h}_t$. Elements whose opening is close to 0 are shut, and elements close to 1 pass through almost unchanged."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When an element of the forget gate $\\mathbf{f}_t$ is close to 0, what happens to the old memory in that element?",
+          "choices": [
+            "It stays almost unchanged",
+            "It almost disappears"
+          ],
+          "answer": "It almost disappears",
+          "why": "The multiplication $\\mathbf{f}_t \\odot \\mathbf{c}_{t-1}$ brings that element close to 0."
+        }
+      },
+      {
+        "heading": "Memory is rewritten by addition",
+        "paragraphs": [
+          "The cell state is updated by $\\mathbf{c}_t = \\mathbf{f}_t \\odot \\mathbf{c}_{t-1} + \\mathbf{i}_t \\odot \\tilde{\\mathbf{c}}_t$ ($\\odot$ is the element-wise product). It keeps as much of the old memory as the forget gate allows, and adds as much of the new candidate as the input gate allows.",
+          "The output is $\\mathbf{h}_t = \\mathbf{o}_t \\odot \\tanh(\\mathbf{c}_t)$. In this figure, set $f = 1,\\ i = 0$ and check that the previous memory stays without shrinking at all."
+        ],
+        "demo": {
+          "id": "site:arch/lstm-gru"
+        },
+        "quick": {
+          "q": "When $c_{t-1} = 2$, $f_t = 0.5$, $i_t = 1$, and $\\tilde{c}_t = 0.5$, what is $c_t$?",
+          "choices": null,
+          "answer": "1.5",
+          "why": "$0.5 \\times 2 + 1 \\times 0.5 = 1 + 0.5 = 1.5$."
+        }
+      },
+      {
+        "heading": "Because it's addition, the gradient reaches far back",
+        "paragraphs": [
+          "If you go 1 step back by following the cell-state lane directly, the only thing that multiplies the gradient is the forget gate value $\\mathbf{f}_t$. Unlike in a simple RNN, the same $W_{hh}$ and the derivative of $\\tanh$ aren't multiplied in every time.",
+          "So while you want to remember something, setting $\\mathbf{f}_t \\approx 1$ lets the gradient reach dozens of steps back with hardly any shrinking. When the topic changes, you can also set $\\mathbf{f}_t \\approx 0$ to throw the old memory away."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the forget gate stays at $\\mathbf{f}_t = 1$, what factor multiplies the gradient along the path that follows the cell state directly?",
+          "choices": [
+            "It stays at 1",
+            "It halves at each step"
+          ],
+          "answer": "It stays at 1",
+          "why": "Each step only multiplies by $\\mathbf{f}_t = 1$, so no matter how many steps you go back, it's 1."
+        }
+      },
+      {
+        "heading": "GRU: a version with the gates cut to 2",
+        "paragraphs": [
+          "GRU (Gated Recurrent Unit) is a simplified LSTM that merges the cell state and the hidden state into a single $\\mathbf{h}_t$. It has 2 gates: the update gate $\\mathbf{z}_t$, which combines forgetting and input into one, and the reset gate $\\mathbf{r}_t$, which decides how much of the past to use when making the candidate.",
+          "The update is $\\mathbf{h}_t = (1 - \\mathbf{z}_t) \\odot \\mathbf{h}_{t-1} + \\mathbf{z}_t \\odot \\tilde{\\mathbf{h}}_t$, which mixes the old state and the new candidate in the proportion $\\mathbf{z}_t$. It has 3 sets of linear transformations against LSTM's 4, so it needs only 3/4 of LSTM's parameters."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the same $d_x, d_h$, how many times LSTM's number of parameters does GRU have?",
+          "choices": [
+            "$4/3$ times",
+            "$3/4$ times",
+            "The same"
+          ],
+          "answer": "$3/4$ times",
+          "why": "LSTM has 4 sets of linear transformations, and GRU has 3."
+        }
+      },
+      {
+        "heading": "For explosions, gradient clipping",
+        "paragraphs": [
+          "Gates help against vanishing gradients, but exploding gradients can still happen in LSTM and GRU. So the standard practice is to also use gradient clipping: if the length (norm) of the gradient vector $\\mathbf{g}$ exceeds a threshold $\\theta$, shrink its length to $\\theta$ while keeping its direction.",
+          "For example, $\\mathbf{g} = (9, 12)$ has length $15$, so with $\\theta = 5$ you multiply it by $5/15$ and get $(3, 4)$. If it's at or below the threshold, you do nothing. In this figure, move the arrow outside the circle and back inside, and check that its direction doesn't change."
+        ],
+        "demo": {
+          "id": "arch/lstm-gru:clip"
+        },
+        "quick": {
+          "q": "What happens if you apply gradient clipping to $\\mathbf{g} = (0.3, 0.4)$ with threshold $\\theta = 1$?",
+          "choices": [
+            "It becomes $(0.6, 0.8)$",
+            "It becomes $(3, 4)$",
+            "It stays unchanged"
+          ],
+          "answer": "It stays unchanged",
+          "why": "Its length is $0.5$, at or below the threshold $1$, so it isn't shrunk."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The precise definition: the LSTM equations",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"3 gates and a candidate move memory in and out\"; precisely, it's the following equations. $[\\mathbf{h}_{t-1}, \\mathbf{x}_t]$ is the $d_h + d_x$-dimensional vector made by stacking the 2 vectors vertically, $W_* \\in \\mathbb{R}^{d_h \\times (d_h + d_x)}$, $\\mathbf{b}_* \\in \\mathbb{R}^{d_h}$, $\\sigma$ and $\\tanh$ act element-wise, and $\\odot$ is the element-wise product (Hadamard product)."
+        ],
+        "formulas": [
+          "\\mathbf{f}_t = \\sigma(W_f[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_f), \\quad \\mathbf{i}_t = \\sigma(W_i[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_i), \\quad \\mathbf{o}_t = \\sigma(W_o[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_o)",
+          "\\tilde{\\mathbf{c}}_t = \\tanh(W_c[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_c)",
+          "\\mathbf{c}_t = \\mathbf{f}_t \\odot \\mathbf{c}_{t-1} + \\mathbf{i}_t \\odot \\tilde{\\mathbf{c}}_t, \\qquad \\mathbf{h}_t = \\mathbf{o}_t \\odot \\tanh(\\mathbf{c}_t)"
+        ],
+        "after": [
+          "The 3 gates take values in $(0, 1)$ through the sigmoid, and the candidate $\\tilde{\\mathbf{c}}_t$ takes values in $(-1, 1)$ through $\\tanh$. The cell state $\\mathbf{c}_t$ builds up by addition, so it doesn't necessarily stay within $(-1, 1)$.",
+          "Common mistake: the activation function of the gates is the sigmoid, and $\\tanh$ is used for the candidate and just before the output. ReLU and Softmax are not used for the gates."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why the gradient is less likely to vanish",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"following the cell-state lane directly, only the forget gate multiplies in\"; precisely, it's the following term, obtained by differentiating the equation for $\\mathbf{c}_t$ directly with respect to $\\mathbf{c}_{t-1}$ (paths that return to $\\mathbf{c}_{t-1}$ through the gates and the candidate are added separately)."
+        ],
+        "formulas": [
+          "\\frac{\\partial \\mathbf{c}_t}{\\partial \\mathbf{c}_{t-1}}\\Big|_{\\text{direct}} = \\operatorname{diag}(\\mathbf{f}_t), \\qquad \\frac{\\partial \\mathbf{c}_t}{\\partial \\mathbf{c}_{t-k}}\\Big|_{\\text{direct}} = \\operatorname{diag}\\!\\left(\\mathbf{f}_t \\odot \\mathbf{f}_{t-1} \\odot \\cdots \\odot \\mathbf{f}_{t-k+1}\\right)"
+        ],
+        "after": [
+          "In a simple RNN, the same $W_{hh}$ and $\\tanh'$ multiplied in at every step, but here only $\\mathbf{f}_t$, which depends on the data, multiplies in. As long as $\\mathbf{f}_t \\approx 1$ continues, the gradient flows with hardly any shrinking. This idea is called the CEC (Constant Error Carousel).",
+          "Common mistake: it doesn't completely prevent vanishing gradients. If $\\mathbf{f}_t$ keeps taking small values, the gradient along this path vanishes too. It also doesn't prevent exploding gradients."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of LSTM parameters",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"4 sets\"; precisely, these are the 4 groups $W_f, W_i, W_o, W_c$ with their biases. Each group has as many parameters as one simple RNN ($d_h d_x + d_h^2 + d_h$), so the total is as follows."
+        ],
+        "formulas": [
+          "\\text{Params}_{\\text{LSTM}} = 4\\left(d_h(d_h + d_x) + d_h\\right) = 4\\left(d_x d_h + d_h^2 + d_h\\right)"
+        ],
+        "after": [
+          "That's exactly 4 times a simple RNN with the same $d_h$.",
+          "Common mistake: some implementations, like PyTorch's LSTM, have separate biases on the input side and the hidden-state side. In that case the number of parameters is $4(d_x d_h + d_h^2 + 2d_h)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The GRU equations and number of parameters",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"2 gates: an update gate and a reset gate\"; precisely, it's the following equations. The reset gate $\\mathbf{r}_t$ decides how much of the past state $\\mathbf{h}_{t-1}$ to use when making the candidate $\\tilde{\\mathbf{h}}_t$."
+        ],
+        "formulas": [
+          "\\mathbf{z}_t = \\sigma(W_z[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_z), \\qquad \\mathbf{r}_t = \\sigma(W_r[\\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_r)",
+          "\\tilde{\\mathbf{h}}_t = \\tanh(W_h[\\mathbf{r}_t \\odot \\mathbf{h}_{t-1}, \\mathbf{x}_t] + \\mathbf{b}_h), \\qquad \\mathbf{h}_t = (1 - \\mathbf{z}_t) \\odot \\mathbf{h}_{t-1} + \\mathbf{z}_t \\odot \\tilde{\\mathbf{h}}_t",
+          "\\text{Params}_{\\text{GRU}} = 3\\left(d_x d_h + d_h^2 + d_h\\right)"
+        ],
+        "after": [
+          "It has no cell state and no output gate. Its parameters are 3 times those of a simple RNN and 3/4 of LSTM's, and on medium-sized data it often performs as well as LSTM or better.",
+          "Common mistake: depending on the literature or implementation, the roles of $\\mathbf{z}_t$ and $1 - \\mathbf{z}_t$ are sometimes swapped, written as $\\mathbf{h}_t = \\mathbf{z}_t \\odot \\mathbf{h}_{t-1} + (1 - \\mathbf{z}_t) \\odot \\tilde{\\mathbf{h}}_t$. Either way, the point is the same: \"mix the old state and the candidate in the gate's proportion.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gradient clipping",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"if the length exceeds the threshold, shrink it while keeping its direction\"; precisely, it's the following operation using the $L_2$ norm of the gradient vector $\\mathbf{g}$."
+        ],
+        "formulas": [
+          "\\text{if } \\|\\mathbf{g}\\|_2 > \\theta, \\quad \\mathbf{g} \\leftarrow \\frac{\\theta}{\\|\\mathbf{g}\\|_2}\\,\\mathbf{g}"
+        ],
+        "after": [
+          "After shrinking, the length is exactly $\\theta$ and the direction doesn't change. If $\\|\\mathbf{g}\\|_2 \\le \\theta$, nothing is done.",
+          "The roles are divided: the gate structure of LSTM and GRU handles vanishing gradients, and gradient clipping handles exploding gradients. There's also a method that cuts each element at upper and lower limits, but then the direction of the gradient can change."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "With input dimension $d_x = 10$ and hidden dimension $d_h = 20$ (1 bias per set), find the total number of parameters of an LSTM layer and of a GRU layer.",
+        "steps": [
+          "One set has $10 \\times 20 + 20 \\times 20 + 20 = 200 + 400 + 20 = 620$ parameters.",
+          "LSTM has 4 sets (forget, input, output, candidate), so $4 \\times 620 = 2{,}480$.",
+          "GRU has 3 sets (update, reset, candidate), so $3 \\times 620 = 1{,}860$."
+        ],
+        "answer": "LSTM has $2{,}480$ and GRU has $1{,}860$."
+      },
+      {
+        "prompt": "In a 1-dimensional LSTM cell, the previous cell state is $c_{t-1} = 4.0$, the forget gate is $f_t = 0.8$, the input gate is $i_t = 0.5$, and the candidate value is $\\tilde{c}_t = 0.6$. Find the new cell state $c_t$.",
+        "steps": [
+          "Substitute into the update equation $c_t = f_t c_{t-1} + i_t \\tilde{c}_t$.",
+          "$c_t = 0.8 \\times 4.0 + 0.5 \\times 0.6 = 3.2 + 0.3 = 3.5$.",
+          "This is the result of keeping 80% of the old memory and adding half of the new candidate."
+        ],
+        "answer": "The new cell state is $c_t = 3.5$."
+      },
+      {
+        "prompt": "Find the gradient after applying gradient clipping ($L_2$ norm) with threshold $\\theta = 5$ to the gradient $\\mathbf{g} = (9, 12)$.",
+        "steps": [
+          "The norm is $\\|\\mathbf{g}\\|_2 = \\sqrt{9^2 + 12^2} = \\sqrt{225} = 15$, which exceeds $\\theta = 5$.",
+          "Multiply by $\\frac{\\theta}{\\|\\mathbf{g}\\|_2} = \\frac{5}{15} = \\frac{1}{3}$: $(9, 12) \\times \\frac{1}{3} = (3, 4)$.",
+          "Check: the length of $(3, 4)$ is $5$, and its direction is the same as the original $(9, 12)$."
+        ],
+        "answer": "The gradient after clipping is $(3, 4)$ (length $5$)."
+      }
+    ],
+    "summary": [
+      "LSTM has a cell state $\\mathbf{c}_t$ separate from the hidden state $\\mathbf{h}_t$, and with 3 sigmoid gates (forget, input, output) and a $\\tanh$ candidate it updates by $\\mathbf{c}_t = \\mathbf{f}_t \\odot \\mathbf{c}_{t-1} + \\mathbf{i}_t \\odot \\tilde{\\mathbf{c}}_t$ and $\\mathbf{h}_t = \\mathbf{o}_t \\odot \\tanh(\\mathbf{c}_t)$.",
+      "Because the cell state is updated by addition and only $\\mathbf{f}_t$ multiplies along the direct path, the gradient reaches far back when $\\mathbf{f}_t \\approx 1$; the number of parameters is $4(d_x d_h + d_h^2 + d_h)$, 4 times a simple RNN.",
+      "GRU merges the states into one and uses 2 gates, update and reset, to cut the parameters to 3/4 of LSTM's; with either model, gradient clipping (multiply by $\\theta / \\|\\mathbf{g}\\|$ when the norm exceeds $\\theta$) is used as well against exploding gradients."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/attention": {
+    "hook": {
+      "title": "When you translate a long sentence, do you memorize the whole original before translating?",
+      "lead": [
+        "When people translate a long English sentence, they don't memorize the whole thing and then write it all out in one go. Every time they translate a word, they look back at \"the part I want to translate now\" in the original.",
+        "Early neural translation models (seq2seq) squeezed the whole original sentence into a single vector before translating, so the longer the sentence, the lower the accuracy. The mechanism that looks back at the needed part of the original at each word is Attention (the attention mechanism), and it's also the core component of the Transformer in the next item."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A reader, a writer, and the limit of squeezing everything into 1 vector",
+        "paragraphs": [
+          "A mechanism that, like translation, turns an input sequence of no fixed length into an output sequence of no fixed length is called seq2seq (a sequence-to-sequence model). The RNN (such as an LSTM) that reads the input is called the encoder, and the RNN that produces the output one word at a time is called the decoder.",
+          "In seq2seq without Attention, only the single hidden state that the encoder outputs at the last time step is passed to the decoder as a summary of the original. Using it as a clue, the decoder produces the translation one word at a time, taking the word it produced before as input. The length of this vector is the same whether the original is 5 words or 100, so the longer the sentence, the more easily the content of its first half drops out. This is called the information bottleneck."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How does the length of the vector passed from the encoder compare when the original is 5 words and when it's 100 words?",
+          "choices": [
+            "It's longer for 100 words",
+            "It's the same"
+          ],
+          "answer": "It's the same",
+          "why": "It has a fixed length, so the longer the sentence, the more information has to be squeezed into that 1 vector."
+        }
+      },
+      {
+        "heading": "Look back at the original for every word you translate",
+        "paragraphs": [
+          "With Attention, the encoder's hidden states at all time steps are handed to the decoder. Every time the decoder outputs a word, it computes a score for how relevant each position of the original is \"right now,\" and Softmax turns the scores into weights $\\alpha_i$ that sum to 1.",
+          "The weighted average of the vectors at each position of the original, using those weights, is the context vector. In this figure, move the scores and see how the weight of the high-scoring word and the output (the weighted average) change. If you lay the weights out in a table, you can check by eye where the model looked at each time step."
+        ],
+        "demo": {
+          "id": "site:arch/attention"
+        },
+        "quick": {
+          "q": "What do you get when you add up the Attention weights $\\alpha_i$ made by Softmax over all positions?",
+          "choices": null,
+          "answer": "1",
+          "why": "Softmax outputs are 0 or more and sum to exactly 1."
+        }
+      },
+      {
+        "heading": "Search, label, content: Query, Key, Value",
+        "paragraphs": [
+          "Attention can be organized with 3 kinds of vectors: the Query ($\\mathbf{q}$), which represents what you're looking for now; the Key ($\\mathbf{k}_i$), the label of each position; and the Value ($\\mathbf{v}_i$), the content of each position.",
+          "You compare $\\mathbf{q}$ with each $\\mathbf{k}_i$ to get scores, turn them into weights $\\alpha_i$ with Softmax, and take the weighted sum of the $\\mathbf{v}_i$ as $\\sum_i \\alpha_i \\mathbf{v}_i$. Searching by label and pulling out the content is like looking something up in a dictionary, but the difference is that instead of choosing one entry, it mixes all of them with weights."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With weights $(\\alpha_1, \\alpha_2) = (0.5, 0.5)$ and Values $v_1 = 2,\\ v_2 = 6$, what is the output?",
+          "choices": null,
+          "answer": "4",
+          "why": "$0.5 \\times 2 + 0.5 \\times 6 = 1 + 3 = 4$."
+        }
+      },
+      {
+        "heading": "How to compute scores: additive attention and dot-product attention",
+        "paragraphs": [
+          "There are 2 families of score computation: Bahdanau Attention (additive attention), which computes the score with a small fully connected layer $\\mathbf{w}^\\top \\tanh(W_1\\mathbf{q} + W_2\\mathbf{k}_i)$, and Luong Attention (dot-product attention), which computes it with the inner product $\\mathbf{q}^\\top \\mathbf{k}_i$.",
+          "Dot-product attention can compute the scores for all positions at once with a single matrix multiplication, so it runs fast on a GPU. That's why it was adopted in the Transformer of the next item. To take an inner product, though, $\\mathbf{q}$ and $\\mathbf{k}_i$ must have the same dimension."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the dot-product attention score $\\mathbf{q}^\\top \\mathbf{k}$ for $\\mathbf{q} = (1, 2)$ and $\\mathbf{k} = (3, 1)$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$1 \\times 3 + 2 \\times 1 = 5$."
+        }
+      },
+      {
+        "heading": "Look at another sentence, or within the same sentence?",
+        "paragraphs": [
+          "The way it's used in translation, making the Query from the decoder side and the Key and Value from the encoder side, is called Cross-Attention. It connects 2 separate sequences.",
+          "In contrast, making the Query, Key, and Value all from within one sentence is Self-Attention. Every word in the sentence can interact directly with every other word, so even distant words, like the 1st and the 50th, can be related in 1 step."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which one makes $Q, K, V$ all from the same single sequence?",
+          "choices": [
+            "Self-Attention",
+            "Cross-Attention"
+          ],
+          "answer": "Self-Attention",
+          "why": "Cross-Attention makes $Q$ and $K, V$ from separate sequences."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The precise definition: seq2seq (encoder-decoder)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"a reader and a writer\"; precisely, it's the following setup. The encoder reads the input sequence $\\mathbf{x}_1, \\dots, \\mathbf{x}_{T_x}$ and produces hidden states $\\mathbf{h}_1, \\dots, \\mathbf{h}_{T_x}$, and the decoder generates the outputs $y_1, y_2, \\dots$ one at a time while updating its own hidden state $\\mathbf{s}_t$."
+        ],
+        "formulas": [
+          "\\text{Without Attention: }\\ \\mathbf{c} = \\mathbf{h}_{T_x}\\ (\\text{the same at every time step}), \\qquad \\text{With Attention: }\\ \\mathbf{c}_t = \\sum_{i=1}^{T_x} \\alpha_{t,i}\\,\\mathbf{h}_i\\ (\\text{recomputed for each time step } t)"
+        ],
+        "after": [
+          "Without Attention, the information in the original is compressed into a single fixed-length vector $\\mathbf{c}$, and its dimension doesn't change even when $T_x$ grows. This is the \"limit of squeezing everything into 1 vector\" (the information bottleneck) from earlier.",
+          "The output length doesn't have to match the input, and the decoder stops generating when it outputs the symbol that marks the end."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Attention weights and the context vector",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"turn the scores into weights that sum to 1 with Softmax and take the weighted average\"; precisely, it's the following formula. $e_{t,i}$ is the score of position $i$ of the original at decoder time step $t$, computed from the decoder's state and $\\mathbf{h}_i$."
+        ],
+        "formulas": [
+          "\\alpha_{t,i} = \\frac{\\exp(e_{t,i})}{\\sum_{j=1}^{T_x} \\exp(e_{t,j})}, \\qquad \\mathbf{c}_t = \\sum_{i=1}^{T_x} \\alpha_{t,i}\\,\\mathbf{h}_i"
+        ],
+        "after": [
+          "Since $\\alpha_{t,i} > 0$ and $\\sum_i \\alpha_{t,i} = 1$, $\\mathbf{c}_t$ is a weighted average of the $\\mathbf{h}_i$. The decoder uses this $\\mathbf{c}_t$ to predict the next word.",
+          "The weights $\\alpha_{t,i}$ themselves are not learned parameters; they are values computed from the scores for each input. What's learned are the parameters of the part that computes the scores, and since Softmax is differentiable, everything can be learned together from the translation error by backpropagation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The general form with Query, Key, and Value",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"search, label, content\"; precisely, it's the operation that makes the following output from one Query $\\mathbf{q}$ and $n$ Key-Value pairs $(\\mathbf{k}_i, \\mathbf{v}_i)$."
+        ],
+        "formulas": [
+          "\\alpha_i = \\frac{\\exp(\\operatorname{score}(\\mathbf{q}, \\mathbf{k}_i))}{\\sum_{j=1}^{n} \\exp(\\operatorname{score}(\\mathbf{q}, \\mathbf{k}_j))}, \\qquad \\operatorname{Attention}(\\mathbf{q}, \\{\\mathbf{k}_i\\}, \\{\\mathbf{v}_i\\}) = \\sum_{i=1}^{n} \\alpha_i \\mathbf{v}_i"
+        ],
+        "after": [
+          "In seq2seq Attention, the Query is the decoder's state, and the Key and Value are both the encoder's hidden states $\\mathbf{h}_i$. In the Transformer, the Key and Value are made with separate weight matrices.",
+          "The output isn't one chosen $\\mathbf{v}_i$ but a weighted sum of all the $\\mathbf{v}_i$. You can think of it as looking up a dictionary \"softly\" (in a differentiable way)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Score functions: additive attention and dot-product attention",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw 2 families of scores; precisely, they're the following formulas. $W_1, W_2, \\mathbf{w}$ are learned parameters."
+        ],
+        "formulas": [
+          "\\text{Additive attention (Bahdanau): }\\ \\operatorname{score}(\\mathbf{q}, \\mathbf{k}) = \\mathbf{w}^\\top \\tanh(W_1\\mathbf{q} + W_2\\mathbf{k})",
+          "\\text{Dot-product attention (Luong): }\\ \\operatorname{score}(\\mathbf{q}, \\mathbf{k}) = \\mathbf{q}^\\top \\mathbf{k}"
+        ],
+        "after": [
+          "Additive attention works even if $\\mathbf{q}$ and $\\mathbf{k}$ have different dimensions. Dot-product attention can't be computed unless the dimensions are the same; when they differ, a form with a matrix $W$ in between, like $\\mathbf{q}^\\top W \\mathbf{k}$, is used.",
+          "Dot-product attention can compute all the scores at once as the product $QK^\\top$ of the matrix $Q$ of stacked Queries and the matrix $K$ of stacked Keys, so it's fast with GPU matrix operations. Adding an adjustment that divides this by $\\sqrt{d_k}$ gives the Transformer's Scaled Dot-Product Attention.",
+          "Common mistake: both methods use Softmax to turn the scores into weights. The only difference is how the scores are computed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cross-Attention and Self-Attention",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"look at another sentence, or within the same sentence?\"; precisely, it's a difference in which sequences $Q$ and $K, V$ are made from. For matrices whose rows are the elements of sequences $X$ and $Y$, they're made as follows ($W_Q, W_K, W_V$ are learned weight matrices)."
+        ],
+        "formulas": [
+          "\\text{Cross-Attention: }\\ Q = Y W_Q,\\ \\ K = X W_K,\\ \\ V = X W_V",
+          "\\text{Self-Attention: }\\ Q = X W_Q,\\ \\ K = X W_K,\\ \\ V = X W_V"
+        ],
+        "after": [
+          "In Self-Attention, any 2 positions in the sequence are connected directly by a single Attention operation (a path length of 1). In an RNN, as many steps as the distance lie between 2 distant positions.",
+          "Common mistake: whether it's Self-Attention or Cross-Attention is decided by \"the same sequence or a different one\"; it has nothing to do with whether it looks only at the past or also at the future (masking), or with the number of heads."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cautions when visualizing Attention weights",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"if you lay the weights out in a table, you can check by eye where the model looked\"; precisely, this means visualizing Attention weights. Since the weights are normalized to sum to 1, you can make a heat map and intuitively check where in the input each output word put a large weight. In translation, you often see the weight concentrate on corresponding words."
+        ],
+        "after": [
+          "However, in a model with stacked layers, each position's representation already has the surrounding context mixed in. So you can't say flatly that the size of a weight is itself the basis of the model's decision (this point has been debated under the title \"Attention is not Explanation\"). Read the weights as one clue to the decision."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "At a certain decoder time step, the Attention scores for 3 encoder positions were $(0, 1, 0)$. Find the Attention weight $\\alpha_2$ of the 2nd position after Softmax, to 2 decimal places.",
+        "steps": [
+          "The exponentials of the scores are $e^0 = 1$, $e^1 \\approx 2.718$, and $e^0 = 1$.",
+          "Their sum is $1 + 2.718 + 1 = 4.718$.",
+          "$\\alpha_2 = 2.718 / 4.718 \\approx 0.576 \\approx 0.58$. The other 2 are $1/4.718 \\approx 0.212$ each, and the 3 add up to 1."
+        ],
+        "answer": "The weight of the 2nd position is about $0.58$."
+      },
+      {
+        "prompt": "The Attention weights of 3 words are $(0.2, 0.7, 0.1)$, and the 1st components of their Values are $(5, 10, 0)$. Find the 1st component of the context vector.",
+        "steps": [
+          "Compute the weighted sum $0.2 \\times 5 + 0.7 \\times 10 + 0.1 \\times 0$.",
+          "$1.0 + 7.0 + 0 = 8.0$. The value $10$ of the 2nd word, which has the largest weight, is reflected most strongly."
+        ],
+        "answer": "The 1st component of the context vector is $8.0$."
+      },
+      {
+        "prompt": "There's a Query $\\mathbf{q} = (1, 0)$, 3 Keys $\\mathbf{k}_1 = (1, 0)$, $\\mathbf{k}_2 = (0, 1)$, $\\mathbf{k}_3 = (1, 1)$, and their scalar Values $v_1 = 4$, $v_2 = 0$, $v_3 = 2$. Find the output of dot-product attention to 2 decimal places.",
+        "steps": [
+          "The scores are inner products: $\\mathbf{q}^\\top\\mathbf{k}_1 = 1$, $\\mathbf{q}^\\top\\mathbf{k}_2 = 0$, $\\mathbf{q}^\\top\\mathbf{k}_3 = 1$.",
+          "Softmax: the denominator is $e^1 + e^0 + e^1 = 2e + 1 \\approx 6.437$, so $\\alpha_1 = \\alpha_3 = e / 6.437 \\approx 0.422$ and $\\alpha_2 = 1 / 6.437 \\approx 0.155$.",
+          "The output is $0.422 \\times 4 + 0.155 \\times 0 + 0.422 \\times 2 = 0.422 \\times 6 \\approx 2.53$."
+        ],
+        "answer": "The output is about $2.53$."
+      }
+    ],
+    "summary": [
+      "seq2seq without Attention squeezes the whole original into the encoder's single last hidden state (fixed length), so accuracy drops on long sentences; Attention solved this information bottleneck by referring to the encoder's hidden states at all time steps at each decoder time step.",
+      "The scores between the Query and each Key are turned by Softmax into weights $\\alpha_i$ that sum to 1, and the Values are summed with weights as $\\sum_i \\alpha_i \\mathbf{v}_i$ to make the context vector; the scores are computed with additive attention $\\mathbf{w}^\\top \\tanh(W_1\\mathbf{q} + W_2\\mathbf{k})$ or dot-product attention $\\mathbf{q}^\\top\\mathbf{k}$ (same dimension needed, fast as a matrix product).",
+      "Making $Q$ and $K, V$ from different sequences is Cross-Attention, and making them from the same sequence is Self-Attention; visualizing the weights gives clues, but you can't say flatly that they are the basis of the decision."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/transformer": {
+    "hook": {
+      "title": "It threw away the RNN completely, so how did it get faster and smarter?",
+      "lead": [
+        "An RNN couldn't compute the next time step until the computation for the previous one was done. The Transformer, proposed in the 2017 paper \"Attention Is All You Need,\" uses neither RNNs nor CNNs: it processes sequences with only Self-Attention, fully connected layers (FFN), residual connections, and LayerNorm.",
+        "Since the computation for all the words can be done together as matrix multiplications, it can be trained in parallel even on long sentences, and it became the foundation of large language models such as GPT, BERT, and Gemini. On this page we assemble its parts one at a time."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Everyone looks at everyone at once",
+        "paragraphs": [
+          "In the Transformer, from the matrix $X$ whose rows are the vectors of the words in the sentence, we make $Q = XW_Q$, $K = XW_K$, and $V = XW_V$ by multiplying by learned weight matrices. Each word compares its own Query with everyone's Keys and takes a weighted average of the Values (this is the Self-Attention of the previous item).",
+          "The scores for all the words can be obtained with a single matrix multiplication, $QK^\\top$. There's no need to wait for one word at a time, as in an RNN."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a sentence of length $L$, how many rows and columns does $QK^\\top$, which holds the scores between all pairs of words, have?",
+          "choices": [
+            "$L \\times 1$",
+            "$d_k \\times d_k$",
+            "$L \\times L$"
+          ],
+          "answer": "$L \\times L$",
+          "why": "$Q$ is $L \\times d_k$ and $K^\\top$ is $d_k \\times L$, so the product is $L \\times L$."
+        }
+      },
+      {
+        "heading": "Why the scores are divided by $\\sqrt{d_k}$",
+        "paragraphs": [
+          "Let $d_k$ be the dimension of the Query and Key. If each component is set independently with mean 0 and variance 1, the variance of the inner product $\\mathbf{q} \\cdot \\mathbf{k}$ is $d_k$, so the larger the dimension, the more widely the score values swing.",
+          "When the scores are extreme, the Softmax outputs get stuck near 0 and 1, the gradient becomes almost 0, and learning doesn't progress. So we divide by $\\sqrt{d_k}$ to bring the variance back to 1. In this figure, the inner product values stay the same even when you change $d_k$, so at $d_k = 64$, raise the top inner product to 12 and compare how lopsided the attention is with and without dividing."
+        ],
+        "demo": {
+          "id": "site:arch/transformer"
+        },
+        "quick": {
+          "q": "When $d_k = 16$ and $\\mathbf{q} \\cdot \\mathbf{k} = 8$, what is the score after scaling?",
+          "choices": null,
+          "answer": "2",
+          "why": "$8 / \\sqrt{16} = 8 / 4 = 2$."
+        }
+      },
+      {
+        "heading": "A mask so it can't see future words",
+        "paragraphs": [
+          "In a model that predicts the next word, like GPT, it must not see the answer (the future words) during training. So in the score table, we add $-\\infty$ at the places for \"words after itself\" before passing through Softmax, which makes those weights 0.",
+          "This is called a causal mask. In this figure, turn the mask on and check that the upper-right half of the table disappears and that each row sums to 1 using only itself and the words before it."
+        ],
+        "demo": {
+          "id": "arch/transformer:causal-mask"
+        },
+        "quick": {
+          "q": "When you apply a causal mask to a 4-word sentence, how many words can the 2nd word put weight on (including itself)?",
+          "choices": null,
+          "answer": "2",
+          "why": "Only the 1st word and itself (the 2nd word); the weights for the 3rd and 4th words become 0."
+        }
+      },
+      {
+        "heading": "Many ways of looking: Multi-Head Attention",
+        "paragraphs": [
+          "With only one set of Attention, it's hard to capture different relationships at the same time, such as \"the relationship between subject and verb\" and \"what a pronoun refers to.\" So we split the $d_{\\text{model}}$ dimensions into $h$ heads, and each head computes Attention separately in $d_k = d_{\\text{model}} / h$ dimensions.",
+          "Finally, we concatenate the $h$ outputs back into $d_{\\text{model}}$ dimensions and multiply by an output matrix $W_O$. The weights are the 4 matrices $W_Q, W_K, W_V, W_O$ (each $d_{\\text{model}} \\times d_{\\text{model}}$), so without biases there are $4d_{\\text{model}}^2$ of them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $d_{\\text{model}} = 256$ and the number of heads is $h = 4$, what is the dimension $d_k$ of 1 head?",
+          "choices": null,
+          "answer": "64",
+          "why": "$256 / 4 = 64$."
+        }
+      },
+      {
+        "heading": "Word order is added afterward",
+        "paragraphs": [
+          "Self-Attention without a causal mask is a computation that mixes everyone with weights, so on its own it can't tell the order of the words. If you swap the words of \"the cat ate the fish\" into \"the fish ate the cat,\" each word's output is just the same thing, rearranged.",
+          "So we add position information to each word's embedding vector. This is called positional encoding: the original paper uses $\\sin$ and $\\cos$ waves, and today's LLMs use rotary position embedding (RoPE) and similar methods."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Without positional encoding, what can't Self-Attention tell apart?",
+          "choices": [
+            "The order of the words",
+            "Differences in the meanings of words",
+            "The length of the whole sentence"
+          ],
+          "answer": "The order of the words",
+          "why": "Even if you swap the words, the output is just the same things rearranged."
+        }
+      },
+      {
+        "heading": "Assemble the block and stack it many times",
+        "paragraphs": [
+          "One Transformer block consists of 2 sublayers: Multi-Head Attention and a 2-layer fully connected network (FFN) applied to each word separately. Each one is wrapped in a residual connection and LayerNorm, and this block is stacked many times."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The 2 sublayers in one Transformer block are Multi-Head Attention and what?",
+          "choices": [
+            "RNN",
+            "FFN (fully connected)",
+            "Convolutional layer"
+          ],
+          "answer": "FFN (fully connected)",
+          "why": "It's a 2-layer fully connected network applied to each word separately."
+        }
+      },
+      {
+        "heading": "The longer the sentence, the heavier it gets",
+        "paragraphs": [
+          "Its weak point is that the score table $QK^\\top$ is $L \\times L$, so the computation and memory grow in proportion to the square of the sequence length $L$. Make the sentence 2 times longer and the table becomes 4 times bigger."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the sequence length is made 3 times longer, how many times as many elements does the score table $QK^\\top$ have?",
+          "choices": null,
+          "answer": "9",
+          "why": "The number of elements is $L^2$, so it's $3^2 = 9$ times."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The precise definition: Scaled Dot-Product Attention",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"everyone looks at everyone at once\"; precisely, it's the following single formula. The input $X$ is an $L \\times d_{\\text{model}}$ matrix ($L$ is the sequence length), and $W_Q, W_K$ ($d_{\\text{model}} \\times d_k$) and $W_V$ ($d_{\\text{model}} \\times d_v$) are learned weight matrices."
+        ],
+        "formulas": [
+          "Q = XW_Q,\\quad K = XW_K,\\quad V = XW_V",
+          "\\operatorname{Attention}(Q, K, V) = \\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right) V"
+        ],
+        "after": [
+          "$\\operatorname{softmax}$ is applied row by row, and row $i$ becomes \"the weights on all words as seen from the Query of word $i$\" (summing to 1). The output is an $L \\times d_v$ matrix, and its row $i$ is the new representation of word $i$.",
+          "In Cross-Attention, $Q$ is made from the decoder side and $K, V$ from the encoder side, so $Q$ and $K$ may have different numbers of rows (sequence lengths)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why we divide by $\\sqrt{d_k}$",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the variance of the inner product is $d_k$\"; precisely, it's the following. If each component of $\\mathbf{q}, \\mathbf{k}$ is an independent random variable with mean 0 and variance 1, the inner product has the following mean and variance."
+        ],
+        "formulas": [
+          "\\mathbb{E}[\\mathbf{q}\\cdot\\mathbf{k}] = 0, \\qquad \\operatorname{Var}(\\mathbf{q}\\cdot\\mathbf{k}) = d_k, \\qquad \\operatorname{Var}\\!\\left(\\frac{\\mathbf{q}\\cdot\\mathbf{k}}{\\sqrt{d_k}}\\right) = 1"
+        ],
+        "after": [
+          "The standard deviation is $\\sqrt{d_k}$, so dividing by $\\sqrt{d_k}$ brings the variance back to 1. Without dividing, the differences between scores grow when $d_k$ is large, Softmax saturates (its outputs pile up near 0 and 1), and the gradient becomes extremely small.",
+          "Common mistake: you divide by $\\sqrt{d_k}$, not by $d_k$. Also, $d_k$ is not $d_{\\text{model}}$ but the dimension of the Key per head."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the variance of the inner product is $d_k$",
+        "fold": "derivation",
+        "paragraphs": [
+          "$\\mathbf{q}\\cdot\\mathbf{k} = \\sum_{i=1}^{d_k} q_i k_i$. If $q_i$ and $k_i$ are independent with mean 0, then $\\mathbb{E}[q_i k_i] = \\mathbb{E}[q_i]\\,\\mathbb{E}[k_i] = 0$, and the variance is $\\operatorname{Var}(q_i k_i) = \\mathbb{E}[q_i^2]\\,\\mathbb{E}[k_i^2] = 1 \\times 1 = 1$."
+        ],
+        "formulas": [
+          "\\operatorname{Var}\\!\\left(\\sum_{i=1}^{d_k} q_i k_i\\right) = \\sum_{i=1}^{d_k} \\operatorname{Var}(q_i k_i) = d_k"
+        ],
+        "after": [
+          "The variance of the sum equals the sum of the variances of the terms because the terms $q_i k_i$ are independent of each other (and therefore uncorrelated)."
+        ]
+      },
+      {
+        "heading": "The causal mask",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"add $-\\infty$ at the places for words after itself\"; precisely, it means adding the following mask matrix $M$ to the scores before applying Softmax ($i$ is the position of the Query, $j$ the position of the Key)."
+        ],
+        "formulas": [
+          "M_{ij} = \\begin{cases} 0 & (j \\le i) \\\\ -\\infty & (j > i) \\end{cases}, \\qquad \\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}} + M\\right) V"
+        ],
+        "after": [
+          "Since $\\exp(-\\infty) = 0$, the weights for $j > i$ become exactly 0, and the remaining weights for $j \\le i$ alone sum to 1. $M$ has $-\\infty$ in its upper triangle (excluding the diagonal).",
+          "It's used in autoregressive models like GPT and in the Self-Attention of the decoder in encoder-decoder models. Encoders like BERT, which look at the whole sentence from both directions, don't use a causal mask."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multi-Head Attention and the number of parameters",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"split into heads, compute separately, concatenate, and multiply by $W_O$\"; precisely, it's the following formula. Head $i$ has its own projections $W_i^Q, W_i^K \\in \\mathbb{R}^{d_{\\text{model}} \\times d_k}$ and $W_i^V \\in \\mathbb{R}^{d_{\\text{model}} \\times d_v}$."
+        ],
+        "formulas": [
+          "\\operatorname{head}_i = \\operatorname{Attention}(XW_i^Q,\\ XW_i^K,\\ XW_i^V), \\qquad \\operatorname{MultiHead}(X) = \\operatorname{Concat}(\\operatorname{head}_1, \\dots, \\operatorname{head}_h)\\,W_O",
+          "d_k = d_v = \\frac{d_{\\text{model}}}{h}, \\qquad \\text{Params} = 4d_{\\text{model}}^2\\ (\\text{no biases})"
+        ],
+        "after": [
+          "Placing the $W_i^Q$ of all heads side by side gives a single $d_{\\text{model}} \\times d_{\\text{model}}$ matrix $W_Q$ (the same goes for $K, V$), so splitting into heads doesn't change the total number of parameters. $W_O$ is also $d_{\\text{model}} \\times d_{\\text{model}}$, for 4 matrices in total. With biases, add $+4d_{\\text{model}}$.",
+          "The base model of the original paper has $d_{\\text{model}} = 512$ and $h = 8$, so $d_k = d_v = 64$.",
+          "Common mistake: don't forget to count the output projection $W_O$ and end up with $3d_{\\text{model}}^2$. Also, $d_k$ is $d_{\\text{model}}$ divided by the number of heads, not multiplied by it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Computational cost $O(L^2)$",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the longer the sentence, the heavier it gets\"; precisely, this comes from $QK^\\top$ being an $L \\times L$ matrix. Per head, computing the scores takes about $L^2 d_k$ multiplications, and holding the whole score table uses $L^2$ units of memory."
+        ],
+        "formulas": [
+          "\\text{Computation: }\\ O(L^2 d), \\qquad \\text{Memory for the score table: }\\ O(L^2)"
+        ],
+        "after": [
+          "When the sequence length becomes $k$ times longer, the number of elements in the score table becomes $k^2$ times larger. An RNN did $O(L)$ sequential computations, proportional to the sequence length; you can sum it up as the Transformer doing $O(L^2)$ computation in exchange for being parallelizable.",
+          "Going further: there are methods like FlashAttention that rearrange the order of computation to reduce reads and writes to GPU memory, and they are used to handle long contexts."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Positional encoding",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"word order is added afterward\"; precisely, it's the following. In Self-Attention with no positional encoding and no causal mask, if you rearrange the rows of the input $X$ (multiply by a permutation matrix $P$), the output is just rearranged in the same way (permutation equivariance)."
+        ],
+        "formulas": [
+          "\\operatorname{SelfAttn}(PX) = P\\,\\operatorname{SelfAttn}(X)",
+          "PE_{(pos,\\,2i)} = \\sin\\!\\left(\\frac{pos}{10000^{2i/d_{\\text{model}}}}\\right), \\qquad PE_{(pos,\\,2i+1)} = \\cos\\!\\left(\\frac{pos}{10000^{2i/d_{\\text{model}}}}\\right)"
+        ],
+        "after": [
+          "A causal mask decides which words can be seen by comparing positions, so with a mask this equivariance doesn't hold. The second formula is the sinusoidal positional encoding of the original paper, where $pos$ is the word's position and $i$ is the dimension index. It's added to the embedding vectors before they enter the first block.",
+          "Today's LLMs often use rotary position embedding (RoPE), which rotates the Query and Key by an angle that depends on the position, and similar methods."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The structure of a block and the overall shape",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"wrap the 2 sublayers in a residual connection and LayerNorm\"; precisely, it's the following structure. The encoder block of the original paper wraps each sublayer in the form $\\text{LN}(\\mathbf{x} + \\text{Sublayer}(\\mathbf{x}))$ (Post-LN)."
+        ],
+        "formulas": [
+          "\\mathbf{z} = \\text{LN}(\\mathbf{x} + \\operatorname{MultiHead}(\\mathbf{x})), \\qquad \\mathbf{y} = \\text{LN}(\\mathbf{z} + \\operatorname{FFN}(\\mathbf{z}))",
+          "\\operatorname{FFN}(\\mathbf{x}) = \\max(0,\\ \\mathbf{x}W_1 + \\mathbf{b}_1)\\,W_2 + \\mathbf{b}_2"
+        ],
+        "after": [
+          "The FFN is a 2-layer fully connected network applied separately to each position (each word) with the same weights; in the original paper its intermediate dimension is $d_{\\text{ff}} = 2048$. Today's LLMs often use Pre-LN, which puts the LN at the entrance of each sublayer (see the item on skip connections).",
+          "A decoder block consists of 3 sublayers: Self-Attention with a causal mask, Cross-Attention that uses the encoder's output as $K, V$, and the FFN. Models that use only one side are also widely used, like BERT, which uses only the encoder, and GPT, which uses only the decoder."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "With $d_k = 9$, find the Scaled Dot-Product Attention score $\\frac{\\mathbf{q}\\cdot\\mathbf{k}}{\\sqrt{d_k}}$ for $\\mathbf{q} = (3, 0, 3, 0, 0, 0, 0, 0, 0)$ and $\\mathbf{k} = (2, 1, 1, 0, 0, 0, 0, 0, 0)$.",
+        "steps": [
+          "The inner product is $\\mathbf{q}\\cdot\\mathbf{k} = 3 \\times 2 + 0 \\times 1 + 3 \\times 1 = 9$ (the components from the 4th on are 0).",
+          "The scaling factor is $\\sqrt{d_k} = \\sqrt{9} = 3$.",
+          "Dividing gives $9 / 3 = 3$."
+        ],
+        "answer": "The score after scaling is $3$."
+      },
+      {
+        "prompt": "With embedding dimension $d_{\\text{model}} = 768$ and $h = 12$ heads (as in BERT Base), find the dimension $d_k$ of 1 head and the total number of parameters of the 4 projection matrices (no biases) of Multi-Head Attention.",
+        "steps": [
+          "The dimension of 1 head is $d_k = 768 / 12 = 64$.",
+          "There are 4 projection matrices, $W_Q, W_K, W_V, W_O$, each with $768 \\times 768 = 589{,}824$ parameters.",
+          "The total is $4 \\times 589{,}824 = 2{,}359{,}296$. This number doesn't change even if you change the number of heads."
+        ],
+        "answer": "$d_k = 64$, and the total number of parameters is $2{,}359{,}296$."
+      },
+      {
+        "prompt": "For the Query of the 2nd word in a 3-word sentence, the scaled scores are $(1, 0, 4)$ in order from the 1st word, and the Values (scalars) are $(6, 2, 50)$. Find the Attention output with a causal mask, to 2 decimal places.",
+        "steps": [
+          "Since this is the 2nd word's Query, $-\\infty$ is added to the score for the 3rd word ($j = 3 > 2$), and its weight becomes 0. Neither the score 4 nor the Value 50 is used.",
+          "Applying Softmax to the remaining scores $(1, 0)$ gives $\\alpha_1 = \\frac{e}{e + 1} \\approx 0.731$ and $\\alpha_2 = \\frac{1}{e + 1} \\approx 0.269$.",
+          "The output is $0.731 \\times 6 + 0.269 \\times 2 \\approx 4.386 + 0.538 = 4.924 \\approx 4.92$."
+        ],
+        "answer": "The output is about $4.92$."
+      }
+    ],
+    "summary": [
+      "The Transformer uses no RNN: it stacks blocks that wrap Self-Attention $\\operatorname{softmax}(QK^\\top / \\sqrt{d_k})\\,V$ and an FFN in residual connections and LayerNorm, and computes all words together in parallel with matrix products.",
+      "Dividing by $\\sqrt{d_k}$ brings the inner product's variance $d_k$ back to 1 to prevent Softmax saturation; an autoregressive decoder hides the future with a causal mask that adds $-\\infty$ where $j > i$; and Multi-Head splits into $d_k = d_{\\text{model}}/h$ and has $4d_{\\text{model}}^2$ parameters, the size of 4 projections.",
+      "Self-Attention can't tell word order apart, so positional encoding (sinusoidal or RoPE) is added; since the score table is $L \\times L$, computation and memory grow with the square of the sequence length, $O(L^2)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "arch/augmentation": {
+    "hook": {
+      "title": "You only have 1000 training photos. Can you get more without taking new ones?",
+      "lead": [
+        "Deep learning models have many parameters, so with little training data they quickly memorize the training data (overfit). On the other hand, collecting tens of thousands of photos and labeling them is a lot of work.",
+        "So you take the photos you have, rotate them a little, flip them, or change their brightness, and use each result in training as \"another photo.\" This is data augmentation. However, some transformations are fine and some aren't. On this page we look at how to tell them apart, at methods like MixUp and CutMix that mix even the labels, and at augmentation for audio and language."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Change the orientation or brightness a little to make another photo",
+        "paragraphs": [
+          "Data augmentation means applying realistic transformations to existing training data to effectively increase the variety of the data. For images, the basics are random cropping, horizontal flipping, and changes in color tone and brightness.",
+          "The transformations are chosen at random each time the model trains, so the model rarely sees the same photo in exactly the same form. That makes it harder to memorize, which curbs overfitting. There are also AutoAugment and RandAugment, which automatically decide which transformations to combine and how strongly."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the main purpose of data augmentation?",
+          "choices": [
+            "To pad the test score",
+            "To shorten training time",
+            "To curb overfitting"
+          ],
+          "answer": "To curb overfitting",
+          "why": "It increases the variety of the data and prevents the model from memorizing the training data."
+        }
+      },
+      {
+        "heading": "The correct label must not change, even after the transformation",
+        "paragraphs": [
+          "The most important principle is that the correct label doesn't change when you transform the data (label preservation). A photo of a dog is still a dog when flipped horizontally, but rotating the digit \"6\" by 180 degrees turns it into a \"9,\" and you'd be training the model on data with the wrong label.",
+          "Whether the same transformation can be used depends on the task. In this figure, choose a task and a transformation, and check whether the label is preserved."
+        ],
+        "demo": {
+          "id": "arch/augmentation:label-check"
+        },
+        "quick": {
+          "q": "Is it OK to flip a photo of a \"No right turn\" sign horizontally and use it for training with the same label?",
+          "choices": [
+            "It's fine",
+            "It's not appropriate"
+          ],
+          "answer": "It's not appropriate",
+          "why": "The arrow points the other way, so it looks like a left-turn sign, and the label no longer matches the content."
+        }
+      },
+      {
+        "heading": "Overlay 2 images and mix the labels too: MixUp",
+        "paragraphs": [
+          "From here on, we look at augmentations that change even the labels. MixUp overlays 2 images pixel by pixel in the ratio $\\lambda$, and mixes the correct labels in the same ratio.",
+          "In this figure, move $\\lambda$ and check that the label becomes a soft label like \"cat 0.7, dog 0.3\" instead of \"cat 1, dog 0.\""
+        ],
+        "demo": {
+          "id": "site:arch/augmentation"
+        },
+        "quick": {
+          "q": "With MixUp, you mixed image A (class A) and image B (class B) with $\\lambda = 0.6$. What is the value for class B in the new label?",
+          "choices": null,
+          "answer": "0.4",
+          "why": "The labels are mixed too, as $0.6\\,\\mathbf{y}_A + 0.4\\,\\mathbf{y}_B$, so B gets $1 - 0.6 = 0.4$."
+        }
+      },
+      {
+        "heading": "Hide a rectangle, or paste one: Cutout and CutMix",
+        "paragraphs": [
+          "Cutout (Random Erasing) paints over a rectangle in part of the image to hide it, so the model doesn't rely on just some of the features. It only hides, so the label stays the same.",
+          "CutMix, instead of painting over a rectangle, pastes in a rectangle cut out of another image, and mixes the labels by the proportion of area pasted. For example, if you paste a dog photo over 25% of the area of a cat photo, the label is \"cat 0.75, dog 0.25.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You painted a rectangle in part of a cat photo gray (Cutout). What is the label of this image?",
+          "choices": [
+            "Still cat 1",
+            "Reduce the cat value by the painted area"
+          ],
+          "answer": "Still cat 1",
+          "why": "Cutout only hides and doesn't change the label. Mixing labels by area is CutMix, which pastes another image."
+        }
+      },
+      {
+        "heading": "You can augment audio and text too",
+        "paragraphs": [
+          "For audio, the standard is SpecAugment, which works on the mel spectrogram made from the waveform (a 2-dimensional table of time × frequency): it stretches or squeezes along time and masks out certain frequency bands and time intervals.",
+          "With text, changing a single word can reverse the meaning, so it's not as simple as with images. Still, people use replacement with synonyms and random deletion (EDA), back-translation (translating into another language and back), paraphrasing with an LLM, and so on."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What does SpecAugment hide (mask) parts of?",
+          "choices": [
+            "Color tone and brightness",
+            "Words and sentence boundaries",
+            "Time and frequency"
+          ],
+          "answer": "Time and frequency",
+          "why": "It hides frequency bands and time intervals of the mel spectrogram."
+        }
+      },
+      {
+        "heading": "Augment only the training data, after splitting",
+        "paragraphs": [
+          "Data augmentation is used only on the training data, after splitting into training, validation, and test sets. If you augment before splitting, siblings made from the same original image end up split between the training side and the test side, and the test results look better than the model's true ability (data leakage).",
+          "On the other hand, there's also a usage called TTA (Test-Time Augmentation): at prediction time, you transform 1 test image in several ways and average the predictions to improve accuracy. This doesn't increase the data used for evaluation; it's a trick to make the predictions more stable."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is data augmentation done before or after splitting into training and test?",
+          "choices": [
+            "After the split (training data only)",
+            "Before the split (all the data together)"
+          ],
+          "answer": "After the split (training data only)",
+          "why": "If you augment before the split, the same original data ends up in both training and test."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The precise definition: data augmentation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"change it a little to make another photo\"; precisely, it's the following. For a training pair $(\\mathbf{x}, y)$, you use $(T(\\mathbf{x}), y)$, obtained by applying a randomly chosen transformation $T$, for training, and keep the label $y$ as it is."
+        ],
+        "formulas": [
+          "(\\mathbf{x}, y) \\ \\longmapsto\\ (T(\\mathbf{x}), y), \\qquad T \\sim \\mathcal{T}\\ (\\text{chosen at random from a set of transformations})"
+        ],
+        "after": [
+          "The transformation is usually chosen at random on the spot each time a mini-batch is made. There's no need to actually store many times as much data.",
+          "Data augmentation is a kind of regularization that teaches the model the knowledge that \"this transformation doesn't change the answer\" (invariance). It increases the apparent variety of the training data and curbs overfitting."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Label preservation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the correct label doesn't change, even after the transformation\"; precisely, it means that the transformation $T$ doesn't change the correct answer for the task: if the correct answer for $\\mathbf{x}$ is $y$, the correct answer for $T(\\mathbf{x})$ is also $y$."
+        ],
+        "after": [
+          "Whether it's preserved is decided by the task. In object classification of photos, horizontal flipping is fine in most cases, but a 180-degree rotation in digit recognition (6 and 9), or a horizontal flip of a sign whose meaning depends on left and right, changes the label.",
+          "Using a transformation that breaks label preservation means training the model on data with wrong labels (noisy labels). MixUp and CutMix do change the labels, but they correctly reflect the change on the label side as well, so they don't violate this principle."
+        ],
+        "back": true
+      },
+      {
+        "heading": "MixUp",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"overlay 2 images in the ratio $\\lambda$ and mix the labels in the same ratio\"; precisely, it's the following formula. $\\mathbf{y}_1, \\mathbf{y}_2$ are one-hot labels, and $\\lambda$ is drawn each time from the beta distribution $\\mathrm{Beta}(\\alpha, \\alpha)$ ($\\alpha$ is a hyperparameter)."
+        ],
+        "formulas": [
+          "\\tilde{\\mathbf{x}} = \\lambda\\,\\mathbf{x}_1 + (1 - \\lambda)\\,\\mathbf{x}_2, \\qquad \\tilde{\\mathbf{y}} = \\lambda\\,\\mathbf{y}_1 + (1 - \\lambda)\\,\\mathbf{y}_2, \\qquad \\lambda \\sim \\mathrm{Beta}(\\alpha, \\alpha)"
+        ],
+        "after": [
+          "Since the labels are mixed in the same ratio as the inputs, the target labels are not hard labels of only 0 and 1 but soft labels that share out the probability. This smooths the decision boundary and helps curb overfitting and overconfidence.",
+          "Common mistake: MixUp does not mix only the images and keep the label of one of them. The labels are mixed with the same $\\lambda$ too."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cutout (Random Erasing) and CutMix",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw the difference between Cutout and CutMix; precisely, it's what goes into the hidden rectangle and what happens to the label. Cutout paints the rectangle with a single color or noise, and the label stays the same. CutMix pastes the same region of another image B into the rectangle and mixes the labels by the proportion of area."
+        ],
+        "formulas": [
+          "\\tilde{\\mathbf{x}} = M \\odot \\mathbf{x}_A + (1 - M) \\odot \\mathbf{x}_B, \\qquad \\tilde{\\mathbf{y}} = \\lambda\\,\\mathbf{y}_A + (1 - \\lambda)\\,\\mathbf{y}_B, \\qquad \\lambda = 1 - \\frac{\\text{area of the pasted rectangle}}{\\text{area of the whole image}}"
+        ],
+        "after": [
+          "$M$ is a mask that is 0 inside the pasted rectangle and 1 outside, and $\\odot$ is the pixel-wise product. $\\lambda$ is the proportion of the area where image A remains.",
+          "With Cutout, the information in the hidden part is lost, but CutMix puts meaningful pixels there too, so no pixels are wasted; you can call it a method that combines the strengths of MixUp and Cutout."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Automating the combination of augmentations: AutoAugment and RandAugment",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"automatically decide the combination\"; precisely, this means choosing the combination of transformation types and strengths (the policy) to fit the data, which, if decided by hand, takes trial and error for each task. AutoAugment is a method that decides this combination (policy) automatically by search.",
+          "RandAugment is a method that greatly simplifies the search, and it has only 2 hyperparameters: the number $N$ of transformations applied in a row at once, and a strength $M$ shared by all transformations. Each time, the transformations are chosen at random from the candidates."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Data augmentation for audio and text",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we mentioned SpecAugment; precisely, it's a method that applies, not to the raw waveform but to the mel spectrogram (a 2-dimensional time × frequency representation), stretching and squeezing along time (Time Warping), Frequency Masking, which hides a frequency band, and Time Masking, which hides a time interval.",
+          "For text, synonym replacement, random deletion and the like (EDA), back-translation, generating paraphrases with an LLM, and so on are used. With all of them, you need to watch whether the meaning (label) of the transformed sentence has changed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "When to apply it, and data leakage",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"only the training data, after splitting\"; precisely, it means keeping the following order. First split the data into training, validation, and test, and only after that apply data augmentation to the training data alone."
+        ],
+        "after": [
+          "If you augment before the split, very similar samples made from the same original data end up in both training and test, and the test results come out higher than the model's true ability (data leakage). The validation and test data are not augmented; they're used for evaluation as they are.",
+          "As an exception, there's TTA (Test-Time Augmentation), which at prediction time applies several transformations to 1 input and averages the predictions. This doesn't increase the number of test data points; it's a method to make the prediction for 1 input more stable."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "With MixUp, an image of class A (one-hot: $(1, 0)$) and an image of class B (one-hot: $(0, 1)$) are combined with $\\lambda = 0.7$. Find the class A component and the class B component of the new target label.",
+        "steps": [
+          "The labels are mixed in the same ratio as the images, so $\\tilde{\\mathbf{y}} = 0.7 \\cdot (1, 0) + (1 - 0.7) \\cdot (0, 1)$.",
+          "Computing gives $(0.7, 0) + (0, 0.3) = (0.7, 0.3)$. It's a soft label, not a hard label of only 0 and 1."
+        ],
+        "answer": "The new label is $(0.7, 0.3)$ (class A is $0.7$, class B is $0.3$)."
+      },
+      {
+        "prompt": "You perform CutMix, pasting a $50 \\times 40$ patch cut out of image B into image A of size $100 \\times 100$. Find the weight of image B in the new target label.",
+        "steps": [
+          "The area of the whole image is $100 \\times 100 = 10{,}000$ pixels.",
+          "The area of the pasted patch is $50 \\times 40 = 2{,}000$ pixels.",
+          "The proportion of image B is $2{,}000 / 10{,}000 = 0.20$, so $\\lambda = 0.80$, and the label is $0.80\\,\\mathbf{y}_A + 0.20\\,\\mathbf{y}_B$."
+        ],
+        "answer": "The weight of image B's label is $0.20$ (image A's is $0.80$)."
+      },
+      {
+        "prompt": "With MixUp at $\\lambda = 0.25$, the brightness of the pixel at the same position is $200$ in image 1 and $40$ in image 2. Find the brightness of that pixel in the combined image.",
+        "steps": [
+          "Substitute into $\\tilde{x} = \\lambda x_1 + (1 - \\lambda) x_2$.",
+          "$0.25 \\times 200 + 0.75 \\times 40 = 50 + 30 = 80$.",
+          "Since $\\lambda$ is small, it leans toward image 2's value of $40$. The labels likewise are $0.25$ for image 1 and $0.75$ for image 2."
+        ],
+        "answer": "The brightness of the pixel in the combined image is $80$."
+      }
+    ],
+    "summary": [
+      "Data augmentation applies realistic transformations $T$ at random to the training data and uses the results as $(T(\\mathbf{x}), y)$ to curb overfitting; the most important principle is that the correct label doesn't change under the transformation (label preservation; e.g., rotating a 6 by 180 degrees makes a 9).",
+      "MixUp linearly interpolates 2 inputs and their labels with the same $\\lambda \\sim \\mathrm{Beta}(\\alpha, \\alpha)$, Cutout only hides a rectangle, and CutMix pastes a rectangle from another image and mixes the labels by area ratio; for automating the combination there are AutoAugment and RandAugment (just 2 parameters, $N$ and $M$).",
+      "For audio, SpecAugment applies time warping and frequency and time masking to the mel spectrogram; for text, synonym replacement, back-translation, LLM paraphrasing and so on are used; all of them are applied only to the training data after splitting (TTA, which averages predictions, is a different use)."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

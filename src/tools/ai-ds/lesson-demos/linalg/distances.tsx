@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { A_POINT, B_POINT, RHO_MAX, clampRho, correlate, ellipsePoint, euclid, mahalanobis, normalPairs } from './distances-math';
 
 // linalg/distances' demos. mahalanobis-ellipse (step 4): a cloud of 200 points with correlation ρ (the same pairs, moved
@@ -9,9 +10,46 @@ import { A_POINT, B_POINT, RHO_MAX, clampRho, correlate, ellipsePoint, euclid, m
 
 const PAIRS = normalPairs(200);
 const RANGE = 4;
-const PRESETS = [{ label: '無相関（Σ = I）', rho: 0 }, { label: '相関 0.8', rho: 0.8 }, { label: '相関 −0.8', rho: -0.8 }];
+const PRESETS = [
+  { label: { ja: '無相関（Σ = I）', en: 'No correlation (Σ = I)', zh: '无相关（Σ = I）' }, rho: 0 },
+  { label: { ja: '相関 0.8', en: 'Correlation 0.8', zh: '相关 0.8' }, rho: 0.8 },
+  { label: { ja: '相関 −0.8', en: 'Correlation −0.8', zh: '相关 −0.8' }, rho: -0.8 },
+] satisfies { label: Record<Lang, string>; rho: number }[];
+
+const T_JA = {
+  title: '相関を変えて、A と B のどちらが外れているか比べる',
+  euclid: 'ユークリッド', mahal: 'マハラノビス',
+  aria: (r: string) => `相関 ${r} の点の雲と、マハラノビス距離 1・2・3 の楕円`,
+  zero: 'ρ = 0：楕円が円と一致し、2つの距離が等しくなります。',
+  rho: (r: string) => `ρ = ${r}：雲の伸びる向きへのずれは小さく、横切る向きへのずれは大きく数えます。`,
+  stepper: '相関 ρ', circles: 'ユークリッド距離の円も表示',
+  note: '青い楕円はマハラノビス距離 1・2・3、点線の円はユークリッド距離 1・2・3 です。丸をつかむと P を動かせます。|ρ| は 0.9 までにしています（|ρ| = 1 では共分散行列に逆行列がなく、マハラノビス距離が定義できません）。',
+};
+
+const T: Record<Lang, typeof T_JA> = {
+  ja: T_JA,
+  en: {
+    title: 'Change the correlation and compare: is A or B more out of place?',
+    euclid: 'Euclidean', mahal: 'Mahalanobis',
+    aria: (r: string) => `A cloud of points with correlation ${r}, and the ellipses at Mahalanobis distance 1, 2, 3`,
+    zero: 'ρ = 0: the ellipses match the circles, and the 2 distances are equal.',
+    rho: (r: string) => `ρ = ${r}: a shift along the direction the cloud stretches counts as small, a shift across it as large.`,
+    stepper: 'Correlation ρ', circles: 'Also show the Euclidean distance circles',
+    note: 'The blue ellipses are Mahalanobis distance 1, 2, 3; the dotted circles are Euclidean distance 1, 2, 3. Grab the dot to move P. |ρ| goes up to 0.9 (at |ρ| = 1 the covariance matrix has no inverse, and the Mahalanobis distance is not defined).',
+  },
+  zh: {
+    title: '改变相关性，比较 A 和 B 哪个更偏离',
+    euclid: '欧氏', mahal: '马氏',
+    aria: (r: string) => `相关为 ${r} 的点云，以及马氏距离为 1、2、3 的椭圆`,
+    zero: 'ρ = 0：椭圆与圆重合，2 种距离相等。',
+    rho: (r: string) => `ρ = ${r}：沿数据云伸展方向的偏离算得小，横穿数据云方向的偏离算得大。`,
+    stepper: '相关 ρ', circles: '同时显示欧氏距离的圆',
+    note: '蓝色椭圆是马氏距离 1、2、3，虚线圆是欧氏距离 1、2、3。抓住圆点可以移动 P。|ρ| 最大取到 0.9（|ρ| = 1 时协方差矩阵没有逆矩阵，马氏距离无法定义）。',
+  },
+};
 
 function MahalanobisEllipse() {
+  const lang = useLang(), t = T[lang];
   const [rho, setRho] = useState(0.8);
   const [P, setP] = useState<[number, number]>([2, 0]);
   const [circles, setCircles] = useState(false);
@@ -58,9 +96,9 @@ function MahalanobisEllipse() {
   const zero = Math.abs(rho) < 1e-9;
 
   return (
-    <DemoCard title="相関を変えて、A と B のどちらが外れているか比べる">
+    <DemoCard title={t.title}>
       <div className={f.readout} aria-live="polite" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', columnGap: '.8rem' }}>
-        <span /><span>ユークリッド</span><span>マハラノビス</span>
+        <span /><span>{t.euclid}</span><span>{t.mahal}</span>
         {rows.map(([name, [x, y]]) => <span key={name} style={{ display: 'contents' }}>
           <span><b>{name}</b> ({fmt(x, 1)}, {fmt(y, 1)})</span>
           <span><b>{fmt(euclid(x, y))}</b></span>
@@ -68,7 +106,7 @@ function MahalanobisEllipse() {
         </span>)}
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`相関 ${fmt(rho)} の点の雲と、マハラノビス距離 1・2・3 の楕円`}
+        <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t.aria(fmt(rho))}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           {[-4, -2, 2, 4].map(v => <g key={v}>
             <line x1={X(v)} y1={0} x2={X(v)} y2={size} className={f.sLine} />
@@ -95,17 +133,17 @@ function MahalanobisEllipse() {
         </svg>
       </div>
       <p className={f.status} data-tone={zero ? 'ok' : undefined} aria-live="polite">
-        {zero ? 'ρ = 0：楕円が円と一致し、2つの距離が等しくなります。' : `ρ = ${fmt(rho)}：雲の伸びる向きへのずれは小さく、横切る向きへのずれは大きく数えます。`}
+        {zero ? t.zero : t.rho(fmt(rho))}
       </p>
-      <DemoStepper label="相関 ρ" valueText={fmt(rho)} min={-RHO_MAX} max={RHO_MAX} step={0.05} value={rho} onChange={x => setRho(clampRho(x))} />
+      <DemoStepper label={t.stepper} valueText={fmt(rho)} min={-RHO_MAX} max={RHO_MAX} step={0.05} value={rho} onChange={x => setRho(clampRho(x))} />
       <div className={f.row}>
-        {PRESETS.map(p => <button key={p.label} type="button" className={f.button} aria-pressed={Math.abs(rho - p.rho) < 1e-9} onClick={() => setRho(p.rho)}>{p.label}</button>)}
+        {PRESETS.map(p => <button key={p.rho} type="button" className={f.button} aria-pressed={Math.abs(rho - p.rho) < 1e-9} onClick={() => setRho(p.rho)}>{p.label[lang]}</button>)}
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minHeight: 44, cursor: 'pointer' }}>
         <input type="checkbox" checked={circles} onChange={event => setCircles(event.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--accent)' }} />
-        ユークリッド距離の円も表示
+        {t.circles}
       </label>
-      <p className={f.readout}>青い楕円はマハラノビス距離 1・2・3、点線の円はユークリッド距離 1・2・3 です。丸をつかむと P を動かせます。|ρ| は 0.9 までにしています（|ρ| = 1 では共分散行列に逆行列がなく、マハラノビス距離が定義できません）。</p>
+      <p className={f.readout}>{t.note}</p>
     </DemoCard>
   );
 }

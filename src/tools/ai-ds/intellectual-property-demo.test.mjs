@@ -34,3 +34,25 @@ test('stage-check: the lesson\'s word, クリエイター', () => {
   const off = learningVerdicts({ analysis: false, mimic: false, database: false });
   for (const mimic of [false, true]) for (const database of [false, true]) assert.deepEqual(learningVerdicts({ analysis: false, mimic, database }), off);
 });
+
+// English and Chinese: no Japanese left, the same rules, the article numbers kept.
+const NOT_EN = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/, NOT_ZH = /[\u3040-\u30ff]/;
+
+test('stage-check in English and Chinese', () => {
+  for (const [lang, bad] of [['en', NOT_EN], ['zh', NOT_ZH]]) {
+    const all = [];
+    for (const analysis of [true, false]) for (const mimic of [true, false]) for (const database of [true, false]) {
+      const c = { analysis, mimic, database };
+      assert.deepEqual(learningVerdicts(c, lang).map(v => [v.rule, v.tone]), learningVerdicts(c).map(v => [v.rule, v.tone]));
+      all.push(...learningVerdicts(c, lang));
+    }
+    for (const similarity of ['expression', 'style', 'none']) for (const knew of [true, false]) for (const inData of ['yes', 'no', 'unknown']) {
+      const c = { similarity, knew, inData };
+      assert.equal(outputVerdict(c, lang).rule, outputVerdict(c).rule);
+      all.push(outputVerdict(c, lang));
+    }
+    for (const v of all) for (const text of [v.text, v.ground]) { assert.ok(text); assert.doesNotMatch(text, bad, `${lang}: ${text}`); }
+    assert.match(learningVerdicts(LEARNING_START, lang)[0].text, /30/);
+    assert.match(learningVerdicts({ analysis: false, mimic: false, database: false }, lang)[0].text, /47/);
+  }
+});

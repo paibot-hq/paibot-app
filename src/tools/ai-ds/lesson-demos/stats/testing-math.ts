@@ -1,6 +1,8 @@
 // The numbers behind stats/testing's demos (./testing.tsx), apart so that the tests can check them
 // (../../testing-demo.test.mjs): the standard normal distribution, p values, and the power of a one-sided z test.
 
+import type { Lang } from '../lang';
+
 // erfc(x) to a relative error below 1.2e-7 (Numerical Recipes' erfcc, Chebyshev fit).
 export function erfc(x: number) {
   const z = Math.abs(x);
@@ -28,8 +30,9 @@ export const CRITICAL: Record<Sides, Record<'0.05' | '0.01', number>> = {
 export const P_FLOOR = 0.0001;
 // A p value to four decimals, or "0.0001 未満" below that. Given α, a p that is not α but would read the same as α at four
 // decimals (two-sided z = 1.96: 0.049996, not "0.0500") gets more decimals, until it reads apart from α.
-export function formatP(p: number, alpha?: number) {
-  if (p < P_FLOOR) return '0.0001 未満';
+const BELOW_FLOOR: Record<Lang, string> = { ja: '0.0001 未満', en: 'below 0.0001', zh: '小于 0.0001' };
+export function formatP(p: number, alpha?: number, lang: Lang = 'ja') {
+  if (p < P_FLOOR) return BELOW_FLOOR[lang];
   if (alpha !== undefined && p !== alpha) {
     for (let d = 4; d <= 10; d++) if (p.toFixed(d) !== alpha.toFixed(d)) return p.toFixed(d);
   }

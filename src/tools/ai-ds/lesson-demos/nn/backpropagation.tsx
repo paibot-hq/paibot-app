@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DemoCard, figureStyles as f, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { V_MAX, V_MIN, backwardSteps, clampV, forward, graphLayout, inputGrads, num, placeLabels, type Edge, type GraphEdge, type Inputs, type Mode } from './backpropagation-math';
 
 // nn/backpropagation's demos. graph-walker (step 2): the computational graph L = (x + y) × z. "順伝播" writes each edge's value
@@ -10,16 +11,60 @@ import { V_MAX, V_MIN, backwardSteps, clampV, forward, graphLayout, inputGrads, 
 
 const START: Inputs = { x: 1, y: 2, z: -3 };
 
+interface Words {
+  valueAria: (name: string) => string; title: string; branch: string; clamped: (name: string, typed: string, used: string) => string;
+  formula: (basic: boolean) => string; redo: string; graphAria: (f: string) => string; legend: string; forward: string;
+  stepBack: string; restart: string; pressFirst: string; forwardDone: string; colon: string; sep: string;
+}
+const T = {
+  ja: {
+    valueAria: n => `${n} の値（−5〜5）`,
+    title: '計算グラフを、1ノードずつ逆伝播でたどる',
+    branch: '分岐を追加',
+    clamped: (n, typed, used) => `${n} は −5〜5 の範囲です（${typed} ではなく ${used} として計算しています）。`,
+    formula: basic => basic ? 'L = (x + y) × z（a = x + y）' : 'L = (x + y) × z + x × z（a = x + y、b = a × z、c = x × z）',
+    redo: '。値を変えると、表示を消して順伝播からやり直します。',
+    graphAria: f => `計算グラフ ${f}。辺の上に値、下に勾配`,
+    legend: '辺の上が順伝播の値、下（太字）が逆伝播で流れてきた勾配 ∂L/∂(その値) です。',
+    forward: '順伝播', stepBack: '逆伝播を1歩進める', restart: '最初から',
+    pressFirst: 'まず「順伝播」を押してください。', forwardDone: '順伝播', colon: '：', sep: '、',
+  },
+  en: {
+    valueAria: n => `Value of ${n} (−5 to 5)`,
+    title: 'Follow the backward pass through a computational graph, 1 node at a time',
+    branch: 'Add a branch',
+    clamped: (n, typed, used) => `${n} must be within −5 to 5 (it is computed as ${used}, not ${typed}).`,
+    formula: basic => basic ? 'L = (x + y) × z (a = x + y)' : 'L = (x + y) × z + x × z (a = x + y, b = a × z, c = x × z)',
+    redo: '. Changing a value clears the graph and starts again from the forward pass.',
+    graphAria: f => `Computational graph ${f}. Values above the edges, gradients below`,
+    legend: 'Above each edge is its value from the forward pass; below it (bold) is the gradient ∂L/∂(that value) that flowed back in the backward pass.',
+    forward: 'Forward pass', stepBack: 'Backward 1 step', restart: 'Start over',
+    pressFirst: 'Press "Forward pass" first.', forwardDone: 'Forward pass', colon: ': ', sep: ', ',
+  },
+  zh: {
+    valueAria: n => `${n} 的值（−5～5）`,
+    title: '在计算图上逐个节点地追踪反向传播',
+    branch: '添加分支',
+    clamped: (n, typed, used) => `${n} 的范围是 −5～5（按 ${used} 而不是 ${typed} 计算）。`,
+    formula: basic => basic ? 'L = (x + y) × z（a = x + y）' : 'L = (x + y) × z + x × z（a = x + y，b = a × z，c = x × z）',
+    redo: '。改变数值后，会清除显示，从前向传播重新开始。',
+    graphAria: f => `计算图 ${f}。边的上方是值，下方是梯度`,
+    legend: '边的上方是前向传播的值，下方（粗体）是反向传播传回来的梯度 ∂L/∂(该值)。',
+    forward: '前向传播', stepBack: '反向传播前进 1 步', restart: '从头开始',
+    pressFirst: '请先按“前向传播”。', forwardDone: '前向传播', colon: '：', sep: '，',
+  },
+} satisfies Record<Lang, Words>;
+
 // A box for one input's value: typing may leave it empty for a moment; the value stays within −5 to 5. A number typed
 // outside that range is put back to the end it passed (the box then shows what the graph computes with), and onClamp says so.
-function ValueField({ name, value, onChange, onClamp }: {
-  name: string; value: number; onChange: (v: number) => void; onClamp: (typed: number | null) => void;
+function ValueField({ name, ariaLabel, value, onChange, onClamp }: {
+  name: string; ariaLabel: string; value: number; onChange: (v: number) => void; onClamp: (typed: number | null) => void;
 }) {
   const [draft, setDraft] = useState(num(value).replace('−', '-'));
   useEffect(() => setDraft(num(value).replace('−', '-')), [value]);
   return <label style={{ display: 'flex', alignItems: 'center', gap: '.3rem', fontSize: '.95rem' }}>
     <b>{name}</b> =
-    <input type="number" inputMode="numeric" min={V_MIN} max={V_MAX} step={1} value={draft} aria-label={`${name} の値（−5〜5）`}
+    <input type="number" inputMode="numeric" min={V_MIN} max={V_MAX} step={1} value={draft} aria-label={ariaLabel}
       style={{ width: '4.2em', minHeight: 44, font: 'inherit', padding: '0 .4rem', border: '1px solid var(--line)', borderRadius: 8,
         background: 'var(--bg)', color: 'var(--text)' }}
       onChange={e => {
@@ -35,6 +80,7 @@ function ValueField({ name, value, onChange, onClamp }: {
 }
 
 function GraphWalker() {
+  const lang = useLang(), t: Words = T[lang];
   const [v, setV] = useState<Inputs>(START);
   const [mode, setMode] = useState<Mode>('basic');
   const [shown, setShown] = useState(false); // forward done
@@ -46,7 +92,7 @@ function GraphWalker() {
   const setInput = (key: keyof Inputs, x: number) => { if (x !== v[key]) { setV({ ...v, [key]: x }); reset(); } };
 
   const fwd = forward(mode, v);
-  const steps = backwardSteps(mode, v);
+  const steps = backwardSteps(mode, v, lang);
   const grads: Partial<Record<Edge, number>> = Object.assign({}, ...steps.slice(0, step).map(s => s.grads));
   const done = step >= steps.length;
   const totals = inputGrads(mode, v);
@@ -63,22 +109,22 @@ function GraphWalker() {
   }, r);
 
   return (
-    <DemoCard title="計算グラフを、1ノードずつ逆伝播でたどる">
+    <DemoCard title={t.title}>
       <div className={f.row}>
         <button type="button" className={f.button} aria-pressed={mode === 'basic'} onClick={() => { setMode('basic'); reset(); }}>L = (x + y) × z</button>
-        <button type="button" className={f.button} aria-pressed={mode === 'branch'} onClick={() => { setMode('branch'); reset(); }}>分岐を追加</button>
+        <button type="button" className={f.button} aria-pressed={mode === 'branch'} onClick={() => { setMode('branch'); reset(); }}>{t.branch}</button>
       </div>
       <div className={f.row} style={{ alignItems: 'center' }}>
-        {(['x', 'y', 'z'] as const).map(k => <ValueField key={k} name={k} value={v[k]} onChange={x => setInput(k, x)}
+        {(['x', 'y', 'z'] as const).map(k => <ValueField key={k} name={k} ariaLabel={t.valueAria(k)} value={v[k]} onChange={x => setInput(k, x)}
           onClamp={typed => setClamped(typed === null ? (clamped?.name === k ? null : clamped) : { name: k, typed })} />)}
       </div>
       {clamped && <p className={f.readout} aria-live="polite">
-        {clamped.name} は −5〜5 の範囲です（{num(clamped.typed)} ではなく {num(clampV(clamped.typed))} として計算しています）。
+        {t.clamped(clamped.name, num(clamped.typed), num(clampV(clamped.typed)))}
       </p>}
-      <p className={f.readout}>{mode === 'basic' ? 'L = (x + y) × z（a = x + y）' : 'L = (x + y) × z + x × z（a = x + y、b = a × z、c = x × z）'}。値を変えると、表示を消して順伝播からやり直します。</p>
+      <p className={f.readout}>{t.formula(mode === 'basic')}{t.redo}</p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
-          aria-label={`計算グラフ ${mode === 'basic' ? 'L = (x + y) × z' : 'L = (x + y) × z + x × z'}。辺の上に値、下に勾配`}>
+          aria-label={t.graphAria(mode === 'basic' ? 'L = (x + y) × z' : 'L = (x + y) × z + x × z')}>
           {edges.map(e => {
             const p = at(e.from), q = at(e.to);
             const len = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
@@ -101,19 +147,19 @@ function GraphWalker() {
           </g>)}
         </svg>
       </div>
-      <p className={f.readout}>辺の上が順伝播の値、下（太字）が逆伝播で流れてきた勾配 ∂L/∂(その値) です。</p>
+      <p className={f.readout}>{t.legend}</p>
       <div className={f.row}>
-        <button type="button" className={f.button} disabled={shown} onClick={() => setShown(true)}>順伝播</button>
-        <button type="button" className={f.button} disabled={!shown || done} onClick={() => setStep(step + 1)}>逆伝播を1歩進める</button>
-        <button type="button" className={f.button} disabled={!shown} onClick={reset}>最初から</button>
+        <button type="button" className={f.button} disabled={shown} onClick={() => setShown(true)}>{t.forward}</button>
+        <button type="button" className={f.button} disabled={!shown || done} onClick={() => setStep(step + 1)}>{t.stepBack}</button>
+        <button type="button" className={f.button} disabled={!shown} onClick={reset}>{t.restart}</button>
       </div>
       <div className={f.readout} aria-live="polite">
-        {!shown && <p className={f.status}>まず「順伝播」を押してください。</p>}
-        {shown && <span className={f.line}><b>順伝播</b>：L = {num(fwd.L)}</span>}
+        {!shown && <p className={f.status}>{t.pressFirst}</p>}
+        {shown && <span className={f.line}><b>{t.forwardDone}</b>{t.colon}L = {num(fwd.L)}</span>}
         {steps.slice(0, step).map((s, i) => <span key={i} className={f.line} style={i === step - 1 ? { color: 'var(--text)', fontWeight: 600 } : undefined}>
           {i + 1}. {s.rule}</span>)}
         {done && <p className={f.status} data-tone="ok">
-          ∂L/∂x = {num(totals.dx)}、∂L/∂y = {num(totals.dy)}、∂L/∂z = {num(totals.dz)}
+          ∂L/∂x = {num(totals.dx)}{t.sep}∂L/∂y = {num(totals.dy)}{t.sep}∂L/∂z = {num(totals.dz)}
         </p>}
       </div>
     </DemoCard>

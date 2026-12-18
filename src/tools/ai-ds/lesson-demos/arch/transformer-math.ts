@@ -1,7 +1,15 @@
 // The numbers behind arch/transformer's causal-mask demo (./transformer.tsx), apart so that the tests can check them
 // (../../transformer-demo.test.mjs). Scaled attention scores of a five-word sentence; row = query, column = key.
 
-export const WORDS = ['猫', 'が', '魚', 'を', '食べた'] as const;
+import type { Lang } from '../lang';
+
+// The sentence, one token a column, in each language (the lesson's 「猫が魚を食べた」, "the cat ate the fish", 猫吃了鱼); the
+// scores below stay the same whatever the words.
+export const WORDS = {
+  ja: ['猫', 'が', '魚', 'を', '食べた'],
+  en: ['The', 'cat', 'ate', 'a', 'fish'],
+  zh: ['猫', '把', '鱼', '吃', '了'],
+} as const satisfies Record<Lang, readonly string[]>;
 export const SCORES: number[][] = [[2, 1, 0, 0, 3], [1, 2, 0, 3, 0], [0, 1, 2, 0, 3], [1, 0, 1, 2, 2], [0, 3, 1, 1, 2]];
 export const SCORE_MIN = -3;
 export const SCORE_MAX = 3;

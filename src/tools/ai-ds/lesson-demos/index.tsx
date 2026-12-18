@@ -1,5 +1,7 @@
 import { Suspense, lazy, type ComponentType } from 'react';
+import { DemoLangContext } from '../demos/shared';
 import { renderSiteDemo } from '../item-demos';
+import { useLang } from './lang';
 import { lessonDemoFile } from './ids';
 
 // The demos of the lessons' steps (lessons.json, steps[].demo.id). "site:<unit>/<item>" is the demo the item page had before
@@ -25,7 +27,12 @@ function lazyDemo(id: string, file: string, name: string) {
   return demo;
 }
 
+// The demos' shared parts (../demos/shared.tsx: the card's badge, the stepper) speak the page's language, as their own text does.
 export default function AiDsLessonDemo({ id }: { id: string }) {
+  return <DemoLangContext.Provider value={useLang()}><LessonDemo id={id} /></DemoLangContext.Provider>;
+}
+
+function LessonDemo({ id }: { id: string }) {
   if (id.startsWith('site:')) return renderSiteDemo(id.slice('site:'.length));
   const at = lessonDemoFile(id);
   if (!at || !files[at.file]) return null;

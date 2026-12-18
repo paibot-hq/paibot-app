@@ -1,0 +1,1369 @@
+{
+  "dataeng/sql-basics": {
+    "hook": {
+      "title": "From a table of 7 products, how do you pull out just \"fruit costing 100 yen or more, most expensive first\"?",
+      "lead": [
+        "In a spreadsheet, you'd use a filter to pick the fruit, narrow it down by price, and hit the sort button. In a database, you ask for the same thing in a single statement. The language you write that statement in is SQL, and the statement for pulling data out is the SELECT statement.",
+        "In analysis work, you pull just the rows and columns you need out of tables with millions of rows almost every day. On this page, we'll see how to use 4 parts, FROM, SELECT, WHERE and ORDER BY, to say \"from which table, which columns, only which rows, and in what order,\" along with the order of AND and OR, which trips people up, and how to handle NULL."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Choose the table, then pick columns: FROM and SELECT",
+        "paragraphs": [
+          "A relational database holds data in tables made of rows (records) and columns. Let's use this table items as an example. Table items: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{category} & \\text{price} \\\\ \\hline 1 & \\text{apple} & \\text{fruit} & 150 \\\\ \\hline 2 & \\text{carrot} & \\text{vegetable} & 80 \\\\ \\hline 3 & \\text{banana} & \\text{fruit} & 90 \\\\ \\hline 4 & \\text{melon} & \\text{fruit} & 980 \\\\ \\hline 5 & \\text{onion} & \\text{vegetable} & 60 \\\\ \\hline 6 & \\text{pumpkin} & \\text{vegetable} & 300 \\\\ \\hline 7 & \\text{tea} & \\text{drink} & 90 \\\\ \\hline \\end{array}$",
+          "When you write \"SELECT name, price FROM items;\", FROM chooses the table items and SELECT pulls out just the 2 columns name and price. Since we haven't filtered any rows, all 7 rows come back with 2 columns. When you want every column, write * as in \"SELECT * FROM items;\".",
+          "In this diagram, when you add or remove WHERE or ORDER BY, the SQL statement and the result table change together. First, without adding any conditions, just try choosing columns."
+        ],
+        "demo": {
+          "id": "dataeng/sql-basics:query-builder"
+        },
+        "quick": {
+          "q": "Which columns does \"SELECT * FROM items;\" return?",
+          "choices": [
+            "All columns",
+            "Only the id column",
+            "Only column 1"
+          ],
+          "answer": "All columns",
+          "why": "The * after SELECT means \"all columns.\" No rows are filtered either, so the table comes back as it is."
+        }
+      },
+      {
+        "heading": "Filtering rows: WHERE",
+        "paragraphs": [
+          "In WHERE, you write a condition that's checked one row at a time. Only the rows where the condition is true remain. For comparisons, you use = (equal), <> (not equal), <, <=, > and >=, and you put strings in single quotes, like 'fruit'.",
+          "For example, \"SELECT name FROM items WHERE price >= 100;\" leaves 3 rows: apple (150), melon (980) and pumpkin (300). >= includes exactly 100 too.",
+          "For a range, you can use BETWEEN. price BETWEEN 100 AND 500 includes both ends and means the same as price >= 100 AND price <= 500. For any one of several values, write category IN ('vegetable', 'fruit'), and for names starting with \"o\", write name LIKE 'o%'."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In table items, how many rows satisfy \"price BETWEEN 90 AND 150\"?",
+          "choices": null,
+          "answer": "3",
+          "why": "The 3 rows are banana (90), tea (90) and apple (150). BETWEEN includes both ends, 90 and 150."
+        }
+      },
+      {
+        "heading": "AND binds before OR",
+        "paragraphs": [
+          "You combine conditions with AND, OR and NOT. The thing to watch out for is that AND binds before OR. It's the same rule as multiplication being calculated before addition.",
+          "If you mean \"vegetables or fruit, costing 500 yen or more\" and write \"SELECT name FROM items WHERE category = 'vegetable' OR category = 'fruit' AND price >= 500;\", the condition is read as category = 'vegetable' OR (category = 'fruit' AND price >= 500). The result is 4 rows, carrot, melon, onion and pumpkin, with every vegetable under 500 yen mixed in.",
+          "To make it work as intended, put parentheses around (category = 'vegetable' OR category = 'fruit'), or combine them with IN. Then only melon remains. It's safest to make a habit of adding parentheses to any condition that contains OR. In this diagram, turn the parentheses switch on and off and check that the 4 rows change to the single melon row."
+        ],
+        "demo": {
+          "id": "dataeng/sql-basics:query-builder-andor"
+        },
+        "quick": {
+          "q": "Which one means the same as \"A OR B AND C\"?",
+          "choices": [
+            "A OR (B AND C)",
+            "(A OR B) AND C"
+          ],
+          "answer": "A OR (B AND C)",
+          "why": "AND binds first, so B AND C becomes one group."
+        }
+      },
+      {
+        "heading": "You can't find NULL with =",
+        "paragraphs": [
+          "NULL is a special marker meaning \"there is no value (not decided yet, or unknown).\" In this table staff, Mori's branch hasn't been decided, so it's NULL. Table staff: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{branch} \\\\ \\hline 1 & \\text{Hara} & \\text{Sapporo} \\\\ \\hline 2 & \\text{Mori} & \\text{NULL} \\\\ \\hline 3 & \\text{Hayashi} & \\text{Fukuoka} \\\\ \\hline 4 & \\text{Hori} & \\text{Sapporo} \\\\ \\hline 5 & \\text{Tsuji} & \\text{Sendai} \\\\ \\hline \\end{array}$",
+          "A comparison with NULL, whether with = or <>, is neither true nor false: it's UNKNOWN. WHERE keeps only true rows, so \"SELECT name FROM staff WHERE branch = NULL;\" returns no rows at all.",
+          "To pick the people whose branch hasn't been decided, write \"SELECT name FROM staff WHERE branch IS NULL;\", and Mori's 1 row comes back. To pick the rows that aren't NULL, use branch IS NOT NULL."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which condition picks only the rows where branch is NULL?",
+          "choices": [
+            "branch = NULL",
+            "branch IS NULL",
+            "branch <> NULL"
+          ],
+          "answer": "branch IS NULL",
+          "why": "= or <> with NULL gives UNKNOWN, so no rows remain. To test for NULL, you use IS NULL."
+        }
+      },
+      {
+        "heading": "Sorting is ORDER BY. Without it, the order isn't fixed",
+        "paragraphs": [
+          "ORDER BY decides the order of the results. ASC is smallest first (ascending), DESC is largest first (descending), and if you leave it out, it's ASC. The result of \"SELECT name, price FROM items WHERE category = 'vegetable' ORDER BY price DESC;\" is 3 rows: (pumpkin, 300), (carrot, 80), (onion, 60), in this order.",
+          "Without ORDER BY, the order of the rows isn't guaranteed. Even if they happen to come out in the table's order, you shouldn't rely on it.",
+          "When you write 2 columns, the rows are sorted by the first one, and rows with the same value there are sorted by the second. ASC or DESC applies only to the column right before it, so ORDER BY category, price DESC sorts category in ascending order and, within the same category, price in descending order. For just the top 3 rows, use LIMIT, as in \"SELECT name FROM items ORDER BY price DESC LIMIT 3;\". The result is 3 rows: melon, pumpkin, apple, in this order."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In \"ORDER BY category, price DESC\", which column does DESC apply to?",
+          "choices": [
+            "Only category",
+            "Both columns",
+            "Only price"
+          ],
+          "answer": "Only price",
+          "why": "DESC applies only to the column right before it. category gets the default ASC (ascending)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The shape of a SELECT statement",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we talked about \"4 parts\"; precisely, these are the clauses that make up a SELECT statement (the FROM clause, SELECT clause, WHERE clause and ORDER BY clause).",
+          "SQL is a language for retrieving data from a relational database and for inserting, updating and deleting it. The basic shape of the SELECT statement, which retrieves data, is as follows."
+        ],
+        "formulas": [
+          "\\text{SELECT column FROM table WHERE condition ORDER BY column;}"
+        ],
+        "after": [
+          "After SELECT, you list the columns to retrieve, separated by commas, and for all columns you write *. Using AS, as in \"SELECT name AS product_name FROM items;\", you can give a result column a different name (an alias).",
+          "Adding DISTINCT, as in \"SELECT DISTINCT category FROM items;\", merges duplicate rows into one (for this table, 3 rows: fruit, vegetable, drink).",
+          "SQL keywords mean the same in uppercase or lowercase. On the other hand, whether string values like 'Apple' and 'apple' are treated as different depends on the database product and its settings."
+        ]
+      },
+      {
+        "heading": "The order you write it in, and the order it's processed in",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we explained the clauses in the order you write them. Precisely, you can predict results correctly if you think of a SELECT statement as being processed in an order different from the written one (the logical processing order). That order is as follows."
+        ],
+        "formulas": [
+          "\\text{FROM (choose the table)} \\to \\text{WHERE (filter rows)} \\to \\text{SELECT (pick columns)} \\to \\text{ORDER BY (sort)}"
+        ],
+        "after": [
+          "WHERE is evaluated before SELECT, so in standard SQL you can't use an alias given in SELECT in a WHERE condition (some products allow it as an extension). ORDER BY, on the other hand, is processed last, so you can sort by an alias."
+        ],
+        "back": true
+      },
+      {
+        "heading": "WHERE conditions and operators",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"only rows where the condition is true remain\"; precisely, only rows for which the WHERE clause's condition is TRUE go into the result, and rows where it's FALSE or UNKNOWN are removed.",
+          "The comparison operators are =, <>, <, <=, > and >=. Among the logical operators, NOT binds most strongly, then AND, and finally OR. For ranges and lists of candidates, you can write the following."
+        ],
+        "formulas": [
+          "x\\ \\text{BETWEEN}\\ a\\ \\text{AND}\\ b \\iff a \\le x\\ \\text{AND}\\ x \\le b",
+          "x\\ \\text{IN}\\ (a, b) \\iff x = a\\ \\text{OR}\\ x = b"
+        ],
+        "after": [
+          "BETWEEN includes both ends. LIKE compares strings against a pattern: % matches any string of 0 or more characters, and _ matches any 1 character (name LIKE 'o%' means names starting with \"o\").",
+          "Common mistake: \"A OR B AND C\" is \"A OR (B AND C)\". If you mean \"(A OR B) AND C\", always add the parentheses."
+        ],
+        "back": true
+      },
+      {
+        "heading": "NULL and three-valued logic",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a comparison with NULL is neither true nor false\"; precisely, SQL conditions take 3 values, TRUE, FALSE and UNKNOWN (three-valued logic).",
+          "NULL means there is no value, and every comparison involving NULL (= NULL, <> NULL, > NULL and so on) gives UNKNOWN. To test whether something is NULL, you use the following predicates instead of a comparison."
+        ],
+        "formulas": [
+          "x\\ \\text{IS NULL},\\qquad x\\ \\text{IS NOT NULL}"
+        ],
+        "after": [
+          "Common mistake: with branch <> 'Sapporo' alone, rows where branch is NULL become UNKNOWN and are removed. If you want to keep the NULL rows too, add OR branch IS NULL (Example 3)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: AND, OR and NOT with UNKNOWN",
+        "fold": "advanced",
+        "paragraphs": [
+          "Logical operations involving UNKNOWN are defined by the tables below. If you think of UNKNOWN as \"either TRUE or FALSE, but we don't know which,\" it's easier to remember the combinations whose result is still decided (FALSE AND UNKNOWN is FALSE, TRUE OR UNKNOWN is TRUE)."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccc} \\text{AND} & \\text{T} & \\text{F} & \\text{U} \\\\ \\hline \\text{T} & \\text{T} & \\text{F} & \\text{U} \\\\ \\text{F} & \\text{F} & \\text{F} & \\text{F} \\\\ \\text{U} & \\text{U} & \\text{F} & \\text{U} \\end{array}\\qquad \\begin{array}{c|ccc} \\text{OR} & \\text{T} & \\text{F} & \\text{U} \\\\ \\hline \\text{T} & \\text{T} & \\text{T} & \\text{T} \\\\ \\text{F} & \\text{T} & \\text{F} & \\text{U} \\\\ \\text{U} & \\text{T} & \\text{U} & \\text{U} \\end{array}"
+        ],
+        "after": [
+          "T is TRUE, F is FALSE and U is UNKNOWN. NOT UNKNOWN stays UNKNOWN. WHERE keeps only the rows that end up TRUE."
+        ]
+      },
+      {
+        "heading": "ORDER BY and LIMIT",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"sorting\"; precisely, this is ordering the result rows with the ORDER BY clause. For a SELECT statement without ORDER BY, the order of the results isn't guaranteed in any product."
+        ],
+        "formulas": [
+          "\\text{ORDER BY}\\ \\text{column}_1\\ [\\text{ASC}|\\text{DESC}],\\ \\text{column}_2\\ [\\text{ASC}|\\text{DESC}],\\ \\dots"
+        ],
+        "after": [
+          "The default is ASC. Rows are first sorted by column 1, and rows with the same value in column 1 are sorted by column 2. ASC and DESC apply only to the column right before them.",
+          "When you want only the top few rows, many databases use LIMIT, as in ORDER BY price DESC LIMIT 3. In standard SQL, you write FETCH FIRST 3 ROWS ONLY.",
+          "Common mistake: whether NULLs come first or last when sorting depends on the database product."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "From the following table items, we want to show name and price for the fruit whose price is 100 or more, from highest price to lowest. Write the SQL and find the result. Table items: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{category} & \\text{price} \\\\ \\hline 1 & \\text{apple} & \\text{fruit} & 150 \\\\ \\hline 2 & \\text{carrot} & \\text{vegetable} & 80 \\\\ \\hline 3 & \\text{banana} & \\text{fruit} & 90 \\\\ \\hline 4 & \\text{melon} & \\text{fruit} & 980 \\\\ \\hline 5 & \\text{onion} & \\text{vegetable} & 60 \\\\ \\hline 6 & \\text{pumpkin} & \\text{vegetable} & 300 \\\\ \\hline 7 & \\text{tea} & \\text{drink} & 90 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "FROM items chooses the table. The rows to keep are the ones satisfying both category = 'fruit' and price >= 100, so we join the 2 conditions with AND.",
+          "The fruit are apple (150), banana (90) and melon (980), and of these, apple and melon are 100 or more. Banana is removed by the price condition.",
+          "SELECT picks name and price, and ORDER BY price DESC sorts from highest price to lowest. The SQL is \"SELECT name, price FROM items WHERE category = 'fruit' AND price >= 100 ORDER BY price DESC;\"."
+        ],
+        "answer": "The result is the following 2 rows, with melon first. $\\begin{array}{|c|c|}\\hline \\text{name} & \\text{price} \\\\ \\hline \\text{melon} & 980 \\\\ \\hline \\text{apple} & 150 \\\\ \\hline \\end{array}$"
+      },
+      {
+        "prompt": "From the same table items, we want the name of the vegetables or fruit whose price is under 100, in id order. Someone wrote \"SELECT name FROM items WHERE category = 'vegetable' OR category = 'fruit' AND price < 100 ORDER BY id;\". Does this SQL work as intended? Table items: $\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{category} & \\text{price} \\\\ \\hline 1 & \\text{apple} & \\text{fruit} & 150 \\\\ \\hline 2 & \\text{carrot} & \\text{vegetable} & 80 \\\\ \\hline 3 & \\text{banana} & \\text{fruit} & 90 \\\\ \\hline 4 & \\text{melon} & \\text{fruit} & 980 \\\\ \\hline 5 & \\text{onion} & \\text{vegetable} & 60 \\\\ \\hline 6 & \\text{pumpkin} & \\text{vegetable} & 300 \\\\ \\hline 7 & \\text{tea} & \\text{drink} & 90 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "AND is evaluated before OR, so this condition is interpreted as category = 'vegetable' OR (category = 'fruit' AND price < 100).",
+          "So every vegetable remains regardless of price, and the result is 4 rows: carrot, banana, onion, pumpkin, in this order. The 300-yen pumpkin has slipped in.",
+          "To group the vegetable-or-fruit condition first and then join it with AND, add parentheses or use IN, rewriting it as \"SELECT name FROM items WHERE category IN ('vegetable', 'fruit') AND price < 100 ORDER BY id;\".",
+          "The result of the rewritten SQL is 3 rows: carrot, banana, onion, in this order. Tea, a drink, costs 90 yen but is removed by the category condition."
+        ],
+        "answer": "It doesn't work as intended. Because AND is evaluated first, vegetables costing 100 yen or more (pumpkin) are returned too. Group the type condition with category IN ('vegetable', 'fruit') or parentheses first, then join the price condition with AND."
+      },
+      {
+        "prompt": "In the following table staff, a NULL in branch means the employee's branch hasn't been decided yet. We want the employees outside the Sapporo branch, including those whose branch is undecided, in id order. What WHERE should we write? Table staff: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{branch} \\\\ \\hline 1 & \\text{Hara} & \\text{Sapporo} \\\\ \\hline 2 & \\text{Mori} & \\text{NULL} \\\\ \\hline 3 & \\text{Hayashi} & \\text{Fukuoka} \\\\ \\hline 4 & \\text{Hori} & \\text{Sapporo} \\\\ \\hline 5 & \\text{Tsuji} & \\text{Sendai} \\\\ \\hline \\end{array}$",
+        "steps": [
+          "If you write \"SELECT name FROM staff WHERE branch <> 'Sapporo' ORDER BY id;\", then in Mori's row NULL <> 'Sapporo' is UNKNOWN, and the row is removed by WHERE. The result is 2 rows: Hayashi, Tsuji, in this order.",
+          "To keep the NULL rows too, add an IS NULL condition with OR. The SQL is \"SELECT name FROM staff WHERE branch <> 'Sapporo' OR branch IS NULL ORDER BY id;\".",
+          "The result of this SQL is 3 rows: Mori, Hayashi, Tsuji, in this order, and it includes Mori, whose branch is undecided."
+        ],
+        "answer": "Write WHERE branch <> 'Sapporo' OR branch IS NULL. With <> alone, the comparison with NULL is UNKNOWN, and Mori, whose branch is undecided, is left out."
+      }
+    ],
+    "summary": [
+      "A SELECT statement specifies the table with FROM, the columns with SELECT, the rows to keep with WHERE and the order with ORDER BY, and it's logically processed in the order FROM → WHERE → SELECT → ORDER BY.",
+      "WHERE keeps only rows where the condition is TRUE. AND binds before OR, so put parentheses around conditions that contain OR. BETWEEN includes both ends.",
+      "A comparison with NULL gives UNKNOWN, so test with IS NULL and IS NOT NULL. Without ORDER BY, the order of the results isn't guaranteed, and DESC applies only to the column right before it."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "dataeng/sql-aggregation": {
+    "hook": {
+      "title": "For the average score on a test someone missed, how many people does AVG divide by?",
+      "lead": [
+        "In a class of 4, there are 3 people who scored 70, 90 and 80, and 1 person who was absent. In the database, the absent person's score was recorded as NULL, \"no value.\" When you compute the average with SQL's AVG, you get back 80 points, not 60.",
+        "Aggregation, which condenses many rows into a few rows like \"total sales per shop\" or \"average rating per product,\" is the operation used most in data analysis. On this page, we'll look at how to use aggregate functions, GROUP BY and HAVING, and how the numbers change when there are NULLs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Aggregate functions turn many rows into one value",
+        "paragraphs": [
+          "The main aggregate functions are COUNT, which counts rows; SUM, the total; AVG, the average; MAX, the largest value; and MIN, the smallest value. Let's use this table sales as an example. Table sales: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{shop} & \\text{amount} \\\\ \\hline 1 & \\text{Shinjuku} & 1200 \\\\ \\hline 2 & \\text{Shibuya} & 800 \\\\ \\hline 3 & \\text{Shinjuku} & 500 \\\\ \\hline 4 & \\text{Ikebukuro} & 1500 \\\\ \\hline 5 & \\text{Shibuya} & 300 \\\\ \\hline 6 & \\text{Shinjuku} & 900 \\\\ \\hline \\end{array}$",
+          "The result of \"SELECT COUNT(*), SUM(amount), MAX(amount) FROM sales;\" is 1 row: (6, 5200, 1500). When you use aggregate functions without writing GROUP BY, the whole table (all rows left after WHERE) becomes one group, so the result is 1 row."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You wrote only aggregate functions in SELECT, with no GROUP BY. How many rows is the result?",
+          "choices": [
+            "1 row",
+            "The same number of rows as the original table",
+            "As many as there are columns"
+          ],
+          "answer": "1 row",
+          "why": "The whole table becomes one group, so the aggregated result is 1 row."
+        }
+      },
+      {
+        "heading": "GROUP BY bundles rows with the same value together",
+        "paragraphs": [
+          "When you write GROUP BY shop, rows with the same shop value are bundled into one group, and the aggregate functions are calculated per group. The result is 1 row per group. Think of it as building a spreadsheet's pivot table inside a SELECT statement.",
+          "With \"SELECT shop, MAX(amount) FROM sales GROUP BY shop;\", Shinjuku gives 1200, Shibuya 800 and Ikebukuro 1500, and 3 rows come back. In this diagram, press the buttons in order and watch the 6 rows gather into 3 boxes and each shrink to 1 row.",
+          "When you write 2 columns, as in GROUP BY shop, month, you get one group for each combination of shop and month."
+        ],
+        "demo": {
+          "id": "dataeng/sql-aggregation:group-steps"
+        },
+        "quick": {
+          "q": "In table sales, shop has 3 kinds: Shinjuku, Shibuya and Ikebukuro. How many rows does GROUP BY shop give?",
+          "choices": null,
+          "answer": "3",
+          "why": "One group forms for each shop value, so there are 3 groups and the result is also 3 rows."
+        }
+      },
+      {
+        "heading": "What you can write in SELECT with GROUP BY",
+        "paragraphs": [
+          "When you use GROUP BY, as a rule, the only things you can write in SELECT are the columns written in GROUP BY and aggregate functions.",
+          "For example, the Shinjuku group has 3 amounts: 1200, 500 and 900. Even if you write \"SELECT shop, amount FROM sales GROUP BY shop;\", Shinjuku's amount can't be settled as just one of them. In many databases this statement is an error, and even in products where it isn't, which row's value comes out has no meaning."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Why is \"SELECT shop, amount FROM sales GROUP BY shop;\" a problem?",
+          "choices": [
+            "amount is a number, so it can't be written in SELECT",
+            "1 group has more than one amount"
+          ],
+          "answer": "1 group has more than one amount",
+          "why": "Once rows are bundled into a group, an individual row's value isn't settled as one value. If you aggregate it, as in SUM(amount), it is."
+        }
+      },
+      {
+        "heading": "COUNT(*) counts NULL rows too. COUNT(column) and AVG don't",
+        "paragraphs": [
+          "COUNT(*) counts rows including those with NULL, while COUNT(column) counts only the rows where that column isn't NULL. SUM, AVG, MAX and MIN also ignore NULL values when calculating. In this table tests, Ishii was absent, so the score is NULL. Table tests: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{score} \\\\ \\hline 1 & \\text{Aoki} & 70 \\\\ \\hline 2 & \\text{Ishii} & \\text{NULL} \\\\ \\hline 3 & \\text{Ueda} & 90 \\\\ \\hline 4 & \\text{Endo} & 80 \\\\ \\hline \\end{array}$",
+          "So AVG(score) is the average of the 3 people who aren't NULL, $(70+90+80)/3=80$, and not $240/4=60$, which would treat NULL as 0 points and divide by 4 people. If you want to treat an absence as 0 points, use COALESCE, a function that replaces NULL with another value.",
+          "The result of \"SELECT AVG(score), AVG(COALESCE(score, 0)) FROM tests;\" is 1 row: (80, 60). Which one is correct isn't decided by SQL but by the purpose of the analysis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 3 rows with scores 60, NULL and 80. What is AVG(score)?",
+          "choices": null,
+          "answer": "70",
+          "why": "It's the average of the 2 values left after removing NULL: $(60+80)/2=70$."
+        }
+      },
+      {
+        "heading": "Row conditions go in WHERE, group conditions in HAVING",
+        "paragraphs": [
+          "WHERE checks a condition one row at a time before the groups are made, while HAVING checks a condition group by group after the groups are made and aggregated. That's why a condition that uses an aggregate function, like COUNT(*) >= 2, goes in HAVING. Writing an aggregate function in WHERE gives an error.",
+          "With \"SELECT shop, COUNT(*) FROM sales GROUP BY shop HAVING COUNT(*) >= 2;\", Ikebukuro, with just 1 order, is removed, and Shinjuku (3 orders) and Shibuya (2 orders) remain. In this diagram, move the WHERE amount and the HAVING count, and compare which one makes rows or groups disappear."
+        ],
+        "demo": {
+          "id": "dataeng/sql-aggregation:group-steps-having"
+        },
+        "quick": {
+          "q": "Where do you write the condition \"only shops with 2 or more orders\"?",
+          "choices": [
+            "WHERE",
+            "HAVING",
+            "ORDER BY"
+          ],
+          "answer": "HAVING",
+          "why": "The count is only known after the rows are bundled into groups and counted, so it goes in HAVING as a group condition."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of the aggregate functions",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we said \"many rows into one value\"; precisely, these are aggregate functions, which return one value from the values of multiple rows.",
+          "COUNT returns the number of rows, SUM the total, AVG the average, MAX the largest value and MIN the smallest value. COUNT's meaning changes with how you write it: COUNT(*) counts rows including those with NULL, COUNT(column) counts only the rows where that column isn't NULL, and COUNT(DISTINCT column) counts the number of different values, excluding NULL. AVG is calculated by the following formula."
+        ],
+        "formulas": [
+          "\\text{AVG}(x) = \\frac{\\text{sum of the non-NULL } x}{\\text{number of non-NULL } x}"
+        ],
+        "after": [
+          "This differs from an average that treats NULL as 0. COALESCE(a, b) is a function that returns a if a isn't NULL, and b if it is NULL.",
+          "When all the target values are NULL (or there are 0 target rows), SUM, AVG, MAX and MIN return NULL, and COUNT(column) returns 0.",
+          "Common mistake: COUNT(DISTINCT column) doesn't count NULL as a kind of value. If the values are 4, NULL, 5, 4, it's 2."
+        ]
+      },
+      {
+        "heading": "GROUP BY",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"bundle rows with the same value together\"; precisely, rows whose values in the column (or set of columns) written in the GROUP BY clause are equal form one group, and the aggregate functions are evaluated per group. The result is 1 row per group."
+        ],
+        "formulas": [
+          "\\text{SELECT column, aggregate function(column) FROM table GROUP BY column;}"
+        ],
+        "after": [
+          "When you use GROUP BY, as a rule, the only things you can write in SELECT are the columns written in GROUP BY and aggregate functions (and expressions using them). That's because the values of the individual rows in a group aren't settled as one value.",
+          "Rows where the GROUP BY column is NULL are bundled together into one group of NULLs. When you use aggregate functions without GROUP BY, all rows left after WHERE become one group."
+        ],
+        "back": true
+      },
+      {
+        "heading": "WHERE and HAVING, and the processing order",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"row conditions go in WHERE, group conditions in HAVING\"; precisely, WHERE is evaluated row by row before grouping, and HAVING is evaluated group by group after grouping and aggregation. A SELECT statement containing GROUP BY and HAVING is logically processed in the following order."
+        ],
+        "formulas": [
+          "\\text{FROM} \\to \\text{WHERE} \\to \\text{GROUP BY} \\to \\text{HAVING} \\to \\text{SELECT} \\to \\text{ORDER BY}"
+        ],
+        "after": [
+          "At the time of WHERE there are no groups yet, so you can't write aggregate functions in WHERE (it's an error). In HAVING, you write conditions that use aggregate functions.",
+          "\"Count only orders of 900 yen or more each\" is a condition on each row, so it goes in WHERE; \"keep only shops with 2 or more such orders\" is a group condition, so it goes in HAVING (Example 3). Putting conditions that only need rows in WHERE reduces the rows to aggregate before grouping.",
+          "ORDER BY is processed last, so you can sort by aggregated results, as in ORDER BY SUM(amount) DESC."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the result of running \"SELECT shop, COUNT(*), SUM(amount) FROM sales GROUP BY shop ORDER BY SUM(amount) DESC;\" on the following table sales. Table sales: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{shop} & \\text{amount} \\\\ \\hline 1 & \\text{Shinjuku} & 1200 \\\\ \\hline 2 & \\text{Shibuya} & 800 \\\\ \\hline 3 & \\text{Shinjuku} & 500 \\\\ \\hline 4 & \\text{Ikebukuro} & 1500 \\\\ \\hline 5 & \\text{Shibuya} & 300 \\\\ \\hline 6 & \\text{Shinjuku} & 900 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "GROUP BY shop bundles rows with the same shop value. Shinjuku is the rows with id 1, 3, 6, Shibuya id 2, 5, and Ikebukuro id 4.",
+          "For each group, calculate COUNT(*) and SUM(amount). Shinjuku has 3 orders, $1200 + 500 + 900 = 2600$; Shibuya has 2, $800 + 300 = 1100$; Ikebukuro has 1, 1500.",
+          "ORDER BY SUM(amount) DESC sorts from the largest total, so the order is Shinjuku, Ikebukuro, Shibuya."
+        ],
+        "answer": "The result is the following 3 rows, and Shinjuku's total is 2600. $\\begin{array}{|c|c|c|}\\hline \\text{shop} & \\text{COUNT(*)} & \\text{SUM(amount)} \\\\ \\hline \\text{Shinjuku} & 3 & 2600 \\\\ \\hline \\text{Ikebukuro} & 1 & 1500 \\\\ \\hline \\text{Shibuya} & 2 & 1100 \\\\ \\hline \\end{array}$"
+      },
+      {
+        "prompt": "In the following table tests, a NULL in score means the person was absent. Find the result of \"SELECT COUNT(*), COUNT(score), AVG(score) FROM tests;\", and explain what AVG(score) is the average of. Table tests: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{score} \\\\ \\hline 1 & \\text{Aoki} & 70 \\\\ \\hline 2 & \\text{Ishii} & \\text{NULL} \\\\ \\hline 3 & \\text{Ueda} & 90 \\\\ \\hline 4 & \\text{Endo} & 80 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "COUNT(*) is the number of rows including NULL, so it's 4; COUNT(score) is the number of rows where score isn't NULL, so it's 3.",
+          "AVG(score) is the average of the 3 people left after removing NULL: $(70 + 90 + 80) / 3 = 80$.",
+          "If you treated the absent Ishii as 0 points and divided by 4 people, you'd get $240 / 4 = 60$, but AVG doesn't calculate it that way."
+        ],
+        "answer": "The result is $\\begin{array}{|c|c|c|}\\hline \\text{COUNT(*)} & \\text{COUNT(score)} & \\text{AVG(score)} \\\\ \\hline 4 & 3 & 80 \\\\ \\hline \\end{array}$, and AVG(score) is 80 points, the average score of the 3 people who took the test (whose score isn't NULL)."
+      },
+      {
+        "prompt": "From the same table sales, we want the shops that have 2 or more orders of 900 yen or more each, along with that count. Write the SQL and find the result. Table sales: $\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{shop} & \\text{amount} \\\\ \\hline 1 & \\text{Shinjuku} & 1200 \\\\ \\hline 2 & \\text{Shibuya} & 800 \\\\ \\hline 3 & \\text{Shinjuku} & 500 \\\\ \\hline 4 & \\text{Ikebukuro} & 1500 \\\\ \\hline 5 & \\text{Shibuya} & 300 \\\\ \\hline 6 & \\text{Shinjuku} & 900 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "\"Orders of 900 yen or more\" is a condition on each row, so it goes in WHERE amount >= 900; \"shops with 2 or more\" is a group condition, so it goes in HAVING COUNT(*) >= 2.",
+          "The SQL is \"SELECT shop, COUNT(*) FROM sales WHERE amount >= 900 GROUP BY shop HAVING COUNT(*) >= 2;\".",
+          "WHERE leaves 3 rows: Shinjuku's 1200 and 900, and Ikebukuro's 1500. Bundled by shop, Shinjuku has 2 and Ikebukuro has 1, and no Shibuya rows remain. HAVING removes Ikebukuro, which has 1."
+        ],
+        "answer": "The result is 1 row: $\\begin{array}{|c|c|}\\hline \\text{shop} & \\text{COUNT(*)} \\\\ \\hline \\text{Shinjuku} & 2 \\\\ \\hline \\end{array}$."
+      }
+    ],
+    "summary": [
+      "COUNT, SUM, AVG, MAX and MIN condense multiple rows into one value; with GROUP BY they return 1 row per group, and without it, 1 row for the whole table.",
+      "COUNT(*) counts NULL rows too, while COUNT(column), SUM, AVG and the others ignore NULL, so AVG differs from an average that treats NULL as 0; if needed, replace NULL with COALESCE.",
+      "Processing goes FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. Row conditions go in WHERE and group conditions using aggregate functions go in HAVING, and with GROUP BY, as a rule, SELECT can contain only the grouping columns and aggregate functions."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "dataeng/sql-joins": {
+    "hook": {
+      "title": "The orders table has no customer names. How do you build \"orders by name\"?",
+      "lead": [
+        "In a database, it's normal to keep information split up: customer names in the customers table, orders in the orders table. The orders table holds only the customer number, so to see \"Morita's orders,\" you need to connect the 2 tables. That's a join (JOIN).",
+        "Joins are handy, but get one thing wrong in how you write them and customers with no orders silently disappear, or totals come out larger than they really are. On this page, we'll look at the difference between INNER JOIN and LEFT JOIN, and at how joins make rows multiply or disappear."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Connect 2 tables through a shared column (key)",
+        "paragraphs": [
+          "These 2 tables share a column called cid. Table customers: $\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{Morita} \\\\ \\hline 2 & \\text{Kaneko} \\\\ \\hline 3 & \\text{Nishimura} \\\\ \\hline \\end{array}$, table orders: $\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 201 & 1 & 1200 \\\\ \\hline 202 & 3 & 400 \\\\ \\hline 203 & 1 & 700 \\\\ \\hline 204 & 5 & 300 \\\\ \\hline \\end{array}$",
+          "You write a join in the form \"FROM table1 JOIN table2 ON join condition\". FROM customers c INNER JOIN orders o ON c.cid = o.cid combines the 2 tables, pairing rows whose cid is equal. c and o are aliases for the tables, and as in c.cid, they show which table a column belongs to."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In \"ON c.cid = o.cid\", what does c stand for?",
+          "choices": [
+            "Short for the column cid",
+            "Short for the function COUNT",
+            "An alias for customers"
+          ],
+          "answer": "An alias for customers",
+          "why": "As in FROM customers c, the c written after the table name is that table's alias."
+        }
+      },
+      {
+        "heading": "INNER JOIN: only rows with a partner remain",
+        "paragraphs": [
+          "INNER JOIN returns only the pairs of left and right rows that satisfy the ON condition. As a mechanism, it's easiest to think of it as making every combination of left and right rows (the Cartesian product) and keeping only the pairs that satisfy the condition. With 3 customers and 4 orders, there are 12 combinations.",
+          "The result of \"SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON c.cid = o.cid ORDER BY o.oid;\" is 3 rows: (Morita, 1200), (Nishimura, 400), (Morita, 700), in this order. Both Kaneko, who has no orders, and order 204 with cid 5, which isn't in the customers table, disappear from the result."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With tables of 3 customers and 4 orders, how many combinations (the Cartesian product) are there?",
+          "choices": null,
+          "answer": "12",
+          "why": "There are $3 \\times 4 = 12$ combinations. INNER JOIN keeps only the pairs among them that satisfy the condition."
+        }
+      },
+      {
+        "heading": "LEFT JOIN: the left table's rows always remain",
+        "paragraphs": [
+          "LEFT JOIN (left outer join) keeps every row of the left table (the table right after FROM). If there's no partner in the right table, it returns 1 row with the right columns filled with NULL.",
+          "The result of \"SELECT c.name, o.amount FROM customers c LEFT JOIN orders o ON c.cid = o.cid ORDER BY c.cid, o.oid;\" is 4 rows: (Morita, 1200), (Morita, 700), (Kaneko, NULL), (Nishimura, 400), in this order. In this diagram, switch between INNER and LEFT and check that Kaneko's row appears and disappears.",
+          "If you filter with WHERE o.oid IS NULL after a LEFT JOIN, only the rows with no partner remain. \"SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL;\" returns 1 row, Kaneko, who has never ordered."
+        ],
+        "demo": {
+          "id": "dataeng/sql-joins:join-rows"
+        },
+        "quick": {
+          "q": "In a LEFT JOIN, a row has no partner in the right table. What goes in the right table's columns?",
+          "choices": [
+            "NULL",
+            "0",
+            "An empty string"
+          ],
+          "answer": "NULL",
+          "why": "The absence of a partner is shown by NULL, not by 0 or an empty string."
+        }
+      },
+      {
+        "heading": "Writing a condition in ON or in WHERE",
+        "paragraphs": [
+          "In a LEFT JOIN, where you write a condition on the right table's columns changes the result. A condition written in ON only chooses \"which partners to connect to,\" and the left rows always remain. A condition written in WHERE filters the rows after the join is finished.",
+          "If you write the condition o.amount >= 1000 in ON, the result is 3 rows: (Morita, 1200), (Kaneko, NULL), (Nishimura, NULL). If you write it in WHERE, of the 4 rows after the join, the 700-yen and 400-yen rows are removed because the condition is false, and Kaneko's row, where amount is NULL, is removed because the comparison is UNKNOWN, leaving just 1 row: (Morita, 1200). Use the switch in this diagram to toggle between the 2."
+        ],
+        "demo": {
+          "id": "dataeng/sql-joins:join-rows-onwhere"
+        },
+        "quick": {
+          "q": "You want to keep every customer and connect only orders of 1000 yen or more. Where do you write the condition?",
+          "choices": [
+            "ON",
+            "WHERE"
+          ],
+          "answer": "ON",
+          "why": "If you write it in WHERE, the rows of customers with no partner (NULL) are removed, and you get the same result as an INNER JOIN."
+        }
+      },
+      {
+        "heading": "Joins make rows multiply, or silently disappear",
+        "paragraphs": [
+          "The number of rows in a join's result isn't necessarily the same as in the original tables. When several right rows correspond to 1 left row, the left row is repeated that many times (a one-to-many join). Morita has 2 orders, so they became 2 rows in the result.",
+          "If you aggregate without knowing this, you count the left table's values more than once. Conversely, with INNER JOIN, rows with no partner silently disappear.",
+          "After a LEFT JOIN, COUNT(*) counts the rows filled with NULL as 1 too. To count the number of orders per customer, specify a column of the right table, as in COUNT(o.oid), and Kaneko gets 0 orders."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "1 customer has 3 orders. When you INNER JOIN the 2 tables, how many rows does that customer become?",
+          "choices": null,
+          "answer": "3",
+          "why": "In a one-to-many join, the left row is repeated as many times as there are partner rows."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of a join",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we said \"keep the pairs that satisfy the condition out of every combination\"; precisely, this is the operation of choosing, from the Cartesian product of 2 tables, the pairs of rows that satisfy the join condition, and that is an inner join (INNER JOIN).",
+          "When the left table $A$ has $m$ rows and the right table $B$ has $n$ rows, the number of rows in the Cartesian product is as follows. Returning the Cartesian product as it is, with no condition, is CROSS JOIN."
+        ],
+        "formulas": [
+          "|A \\times B| = m \\times n"
+        ],
+        "after": [
+          "You write a join as \"FROM table1 [INNER] JOIN table2 ON condition\", and plain JOIN is also an INNER JOIN. A normalized database keeps information split across separate tables, so you use joins to connect them through a shared column (key)."
+        ]
+      },
+      {
+        "heading": "Outer joins: LEFT, RIGHT and FULL OUTER",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"always keep the left rows, and fill with NULL if there's no partner\"; precisely, that's the definition of a left outer join (LEFT [OUTER] JOIN). An outer join is the inner join's result plus the rows with no partner, filled with NULL.",
+          "RIGHT JOIN keeps every row of the right table, and FULL OUTER JOIN keeps every row of both tables. A RIGHT JOIN B returns the same rows as B LEFT JOIN A (the column order differs)."
+        ],
+        "formulas": [
+          "\\text{LEFT JOIN} = \\text{INNER JOIN result} + \\text{left rows with no partner on the right (right columns NULL)}"
+        ],
+        "after": [
+          "If you FULL OUTER JOIN the customers and orders from earlier, Kaneko's row with no orders and the row for order 204 with cid 5, which isn't in the customers table, are added to the INNER JOIN's 3 rows, giving 5 rows."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditions in ON and conditions in WHERE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"ON only chooses partners, WHERE filters after the join\"; precisely, an ON condition decides which partners are connected in an outer join, and a WHERE condition is applied to the rows of the finished join result.",
+          "In an outer join, if you write a comparison on a right table's column (like o.amount >= 1000 earlier) in WHERE, the comparison is UNKNOWN for the rows filled with NULL, and they're removed. The result is then the same as putting that condition on an INNER JOIN."
+        ],
+        "after": [
+          "In an inner join, the result is the same whether you write the condition in ON or in WHERE. The difference shows up only with outer joins."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of rows in a join's result",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"rows multiply or silently disappear\"; precisely, this can be expressed by the following formulas. When the left table has $a_k$ rows with key value $k$ and the right table has $b_k$ such rows, the number of rows in a join on equal keys is as follows (a row whose key is NULL isn't equal to any row, so it's counted as a row with 0 partners)."
+        ],
+        "formulas": [
+          "n_{\\text{INNER}} = \\sum_k a_k\\, b_k,\\qquad n_{\\text{LEFT}} = \\sum_k a_k \\max(b_k, 1)"
+        ],
+        "after": [
+          "If the key is unique in the right table ($b_k \\le 1$ for every $k$), a LEFT JOIN has the same number of rows as the left table. If there's a key with $b_k \\ge 2$, rows multiply, and keys with $b_k = 0$ disappear in an INNER JOIN.",
+          "In the earlier example, cid 1 has $a=1, b=2$, cid 2 has $a=1, b=0$ and cid 3 has $a=1, b=1$, so the INNER JOIN has $2+0+1=3$ rows and the LEFT JOIN has $2+1+1=4$ rows."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cautions when combining with aggregation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"you count values more than once\"; precisely, if you SUM a column of the left table after a one-to-many join, each value is added as many times as there are corresponding right rows.",
+          "If you join the orders table with a shipments table, where 1 order can have several rows, and then total the amounts, each order amount is repeated as many times as it has shipment rows (Example 3). Check whether the join key is unique in the other table, and if needed, aggregate first and then join."
+        ],
+        "after": [
+          "With INNER JOIN, gaps can occur, such as sales for product codes not registered in the master table dropping out of the totals. It's important to make a habit of comparing row counts before and after a join.",
+          "Common mistake: after a LEFT JOIN, COUNT(*) counts the rows filled with NULL as 1 too. Count the number of orders per customer with a column of the right table, as in COUNT(o.oid), which doesn't count NULL."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "On the following 2 tables, we run \"SELECT u.name, p.likes FROM users u INNER JOIN posts p ON u.uid = p.uid ORDER BY p.pid;\" and \"SELECT u.name, p.likes FROM users u LEFT JOIN posts p ON u.uid = p.uid ORDER BY u.uid, p.pid;\". Find each result. Table users: $\\begin{array}{|c|c|}\\hline \\text{uid} & \\text{name} \\\\ \\hline 1 & \\text{Sasaki} \\\\ \\hline 2 & \\text{Nakamura} \\\\ \\hline 3 & \\text{Kobayashi} \\\\ \\hline \\end{array}$, table posts: $\\begin{array}{|c|c|c|}\\hline \\text{pid} & \\text{uid} & \\text{likes} \\\\ \\hline 11 & 1 & 5 \\\\ \\hline 12 & 3 & 2 \\\\ \\hline 13 & 1 & 8 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "In the INNER JOIN, only pairs with matching uid remain. Posts 11 and 13 connect to Sasaki (uid 1), and post 12 to Kobayashi (uid 3). Nakamura, who has no posts, disappears.",
+          "In the LEFT JOIN, all 3 people in the left table users remain. Sasaki has 2 posts, so becomes 2 rows, and Nakamura, with no posts, becomes 1 row with likes NULL."
+        ],
+        "answer": "The INNER JOIN result is $\\begin{array}{|c|c|}\\hline \\text{name} & \\text{likes} \\\\ \\hline \\text{Sasaki} & 5 \\\\ \\hline \\text{Kobayashi} & 2 \\\\ \\hline \\text{Sasaki} & 8 \\\\ \\hline \\end{array}$, and the LEFT JOIN result is $\\begin{array}{|c|c|}\\hline \\text{name} & \\text{likes} \\\\ \\hline \\text{Sasaki} & 5 \\\\ \\hline \\text{Sasaki} & 8 \\\\ \\hline \\text{Nakamura} & \\text{NULL} \\\\ \\hline \\text{Kobayashi} & 2 \\\\ \\hline \\end{array}$."
+      },
+      {
+        "prompt": "With the same 2 tables, we want to keep every user and connect only posts with 5 or more likes. How does the result change between writing the condition p.likes >= 5 in WHERE and writing it in ON? Table users: $\\begin{array}{|c|c|}\\hline \\text{uid} & \\text{name} \\\\ \\hline 1 & \\text{Sasaki} \\\\ \\hline 2 & \\text{Nakamura} \\\\ \\hline 3 & \\text{Kobayashi} \\\\ \\hline \\end{array}$, table posts: $\\begin{array}{|c|c|c|}\\hline \\text{pid} & \\text{uid} & \\text{likes} \\\\ \\hline 11 & 1 & 5 \\\\ \\hline 12 & 3 & 2 \\\\ \\hline 13 & 1 & 8 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "Written in WHERE, it's \"SELECT u.name, p.likes FROM users u LEFT JOIN posts p ON u.uid = p.uid WHERE p.likes >= 5 ORDER BY u.uid, p.pid;\". Rows are filtered after the join, so both Nakamura's row, where likes is NULL, and Kobayashi's row, where likes is 2, are removed, and the result is 2 rows: (Sasaki, 5), (Sasaki, 8), in this order.",
+          "Written in ON, it's \"SELECT u.name, p.likes FROM users u LEFT JOIN posts p ON u.uid = p.uid AND p.likes >= 5 ORDER BY u.uid, p.pid;\". The condition only chooses the partners to connect, so Nakamura and Kobayashi, who have no partner, also remain as NULL rows.",
+          "Written in ON, the result is 4 rows: (Sasaki, 5), (Sasaki, 8), (Nakamura, NULL), (Kobayashi, NULL), in this order."
+        ],
+        "answer": "For the goal of keeping every user, write the condition in ON. If you write it in WHERE, the NULL rows are removed, and just like an INNER JOIN, only Sasaki's 2 rows remain."
+      },
+      {
+        "prompt": "There's an orders table orders and a shipments table shipments. Order 1 was shipped split into 2 packages. We tried to find the total order amount with \"SELECT SUM(o.amount) FROM orders o INNER JOIN shipments s ON o.oid = s.oid;\". Is the result correct? Table orders: $\\begin{array}{|c|c|}\\hline \\text{oid} & \\text{amount} \\\\ \\hline 1 & 3000 \\\\ \\hline 2 & 5000 \\\\ \\hline \\end{array}$, table shipments: $\\begin{array}{|c|c|}\\hline \\text{sid} & \\text{oid} \\\\ \\hline 1 & 1 \\\\ \\hline 2 & 1 \\\\ \\hline 3 & 2 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "2 rows of shipments correspond to order 1, so after the join, order 1's row appears twice. After the join, amount has 3 rows: 3000, 3000, 5000.",
+          "So the total after the join is $3000 \\times 2 + 5000 = 11000$.",
+          "The correct total order amount is 8000, found without joining by \"SELECT SUM(amount) FROM orders;\". If you need the shipment information, aggregate shipments per order first and then join."
+        ],
+        "answer": "It's not correct. The join doubles order 1's row, so the result is 11000, 3000 more than the correct total of 8000."
+      }
+    ],
+    "summary": [
+      "A join connects 2 tables through a shared key. INNER JOIN keeps only the pairs from the Cartesian product that satisfy the ON condition, and rows with no partner disappear on both sides.",
+      "LEFT JOIN keeps every row of the left table and fills the right columns with NULL when there's no partner. A condition on a right column only chooses partners when written in ON, but also removes the NULL rows when written in WHERE (there are also RIGHT JOIN and FULL OUTER JOIN).",
+      "In a one-to-many join, the left row is repeated once per partner, so watch out for double-counted totals and for COUNT(*) counting NULL rows, and check row counts before and after a join."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "dataeng/table-design": {
+    "hook": {
+      "title": "When a customer moves, how many rows of the orders table do you have to fix?",
+      "lead": [
+        "Writing the customer's address into the orders table with every order looks handy at first glance. But when the customer moves, you have to fix every one of that customer's order rows. Forget to fix even 1 row, and the table has 2 addresses for the same customer.",
+        "Table design is deciding which columns each table should have. On this page, we'll look at the primary key, which tells rows apart; the foreign key, which connects tables; normalization, which keeps each fact in only 1 place; and constraints, which stop wrong data from getting into the database."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Write the same fact in many places, and they'll disagree",
+        "paragraphs": [
+          "This table writes the customer's address caddress with every order. $\\begin{array}{|c|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{caddress} & \\text{amount} \\\\ \\hline 1 & \\text{C1} & \\text{Yokohama} & 1200 \\\\ \\hline 2 & \\text{C1} & \\text{Yokohama} & 800 \\\\ \\hline 3 & \\text{C2} & \\text{Chiba} & 500 \\\\ \\hline 4 & \\text{C1} & \\text{Yokohama} & 300 \\\\ \\hline \\end{array}$",
+          "Customer C1 has 3 orders, so when C1 moves, 3 rows need fixing. If you fix only 2 rows, the table contradicts itself, with 2 addresses for C1. This is called an update anomaly.",
+          "If you write the address only once, in the customers table, and give the orders table just the customer number cid, there's only 1 place to fix. Splitting tables like this so that each fact is kept in only 1 place is called normalization."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In this table, how many rows do you fix when customer C2 moves?",
+          "choices": null,
+          "answer": "1",
+          "why": "C2 has only 1 order, oid 3, so you fix 1 row (for C1, it would be 3 rows)."
+        }
+      },
+      {
+        "heading": "Primary keys and foreign keys",
+        "paragraphs": [
+          "A primary key is a column (or set of columns) for uniquely telling apart each row of a table. Its values must not repeat, NULL isn't allowed either, and you choose just 1 per table. You pick something unique whose value doesn't change, like an employee number or an order number.",
+          "Names aren't suited to be primary keys because 2 people can share the same name, and email addresses can change. In a table like order line items, where 1 row is determined by the pair of order number and product code, the pair of 2 columns becomes the primary key (a composite primary key).",
+          "A foreign key is a column that refers to another table's primary key. If you make cid in the orders table a foreign key to cid in the customers table, orders for customers who don't exist can no longer be registered. This is how consistency between tables (referential integrity) is maintained."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which column is least suited to be the primary key of an employees table?",
+          "choices": [
+            "Employee number",
+            "Name"
+          ],
+          "answer": "Name",
+          "why": "2 people can have the same name, so a name can't uniquely tell rows apart."
+        }
+      },
+      {
+        "heading": "First normal form (1NF): 1 value per cell",
+        "paragraphs": [
+          "In this table, 1 cell holds 2 qualifications, \"Bookkeeping, Eiken\" (Eiken is a Japanese English test). $\\begin{array}{|c|c|c|}\\hline \\text{empid} & \\text{name} & \\text{licenses} \\\\ \\hline 1 & \\text{Hara} & \\text{Bookkeeping, Eiken} \\\\ \\hline 2 & \\text{Mori} & \\text{Bookkeeping} \\\\ \\hline \\end{array}$",
+          "This makes it hard to write a condition that pulls out \"employees with Bookkeeping,\" and removing 1 qualification is a chore too. The state where every cell holds only 1 value is called first normal form.",
+          "To fix it, split it into an employees table (empid, name) and a table that holds 1 employee-qualification pair per row (empid, license). A layout that repeats columns of the same kind, like qualification 1 and qualification 2, is fixed the same way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A table has multiple values in 1 cell. Which normal form does it fail to satisfy?",
+          "choices": [
+            "Second normal form (2NF)",
+            "First normal form (1NF)",
+            "Third normal form (3NF)"
+          ],
+          "answer": "First normal form (1NF)",
+          "why": "First normal form is the state where every cell holds only 1 value."
+        }
+      },
+      {
+        "heading": "Second normal form (2NF): split out columns determined by just part of the primary key",
+        "paragraphs": [
+          "When knowing the value of column $A$ determines exactly 1 value of column $B$, we say $B$ is functionally dependent on $A$ and write $A \\to B$. Normalization is the work of splitting tables by following these arrows.",
+          "If a table whose primary key is (order number, product code) has a product name, the product name is determined by the product code alone. The state with no columns determined by just part of the primary key (partial functional dependency) is second normal form, and the product name is split out into a products table. In this diagram, press the buttons and watch the order slip table split apart and the number of rows to fix change."
+        ],
+        "demo": {
+          "id": "dataeng/table-design:normalize"
+        },
+        "quick": {
+          "q": "In a table whose primary key is (order number, product code), what determines the product name?",
+          "choices": [
+            "Just the product code",
+            "The pair of order number and product code"
+          ],
+          "answer": "Just the product code",
+          "why": "It's determined by just part of the primary key, so it's a partial functional dependency. You split it out into a products table."
+        }
+      },
+      {
+        "heading": "Third normal form (3NF): split out columns determined through a non-key column",
+        "paragraphs": [
+          "If in an employees table employee number → department ID → department name, then the department name is determined through department ID, which isn't the primary key (a transitive functional dependency). The state without this is third normal form, and the department name is split out into a departments table.",
+          "In the order slip in the diagram earlier, order number → customer number → customer name, so pressing \"Split out transitive dependencies\" splits off a customers table."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Employee number → department ID → department name. What is the department name's dependency on the employee number called?",
+          "choices": [
+            "A partial functional dependency on part of the primary key",
+            "A transitive functional dependency"
+          ],
+          "answer": "A transitive functional dependency",
+          "why": "It's determined through department ID, which isn't the primary key, so it's a transitive functional dependency. Removing these is third normal form."
+        }
+      },
+      {
+        "heading": "Constraints stop wrong data at the door",
+        "paragraphs": [
+          "You create a table with a CREATE TABLE statement, setting a name, a data type and constraints for each column. The main constraints are PRIMARY KEY (primary key), NOT NULL (forbids NULL), UNIQUE (forbids duplicates), CHECK (forbids values that don't satisfy a condition), DEFAULT (the default value when one is left out) and FOREIGN KEY (foreign key).",
+          "When the database itself holds the constraints, it rejects data that violates them, no matter which program registers it. In this diagram, press the INSERT statement buttons and check which ones go in and which are rejected by which constraint.",
+          "The one to watch out for is CHECK. CHECK rejects only rows where the condition is false; if the value is NULL, the condition is UNKNOWN, so it doesn't reject it. For columns where you don't want to allow NULL either, add NOT NULL too."
+        ],
+        "demo": {
+          "id": "dataeng/table-design:insert-tester"
+        },
+        "quick": {
+          "q": "What happens if you insert NULL into a column defined as \"age INTEGER CHECK (age >= 0)\"?",
+          "choices": [
+            "The row is registered",
+            "It's rejected by the CHECK constraint"
+          ],
+          "answer": "The row is registered",
+          "why": "NULL >= 0 is UNKNOWN, not false, so it isn't rejected. To reject NULL, add NOT NULL."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Primary keys, foreign keys and UNIQUE",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we talked about \"a column that uniquely tells rows apart\"; precisely, this is the primary key (PRIMARY KEY), a column or set of columns that uniquely identifies each row of a table. Neither duplicate values nor NULL are allowed, and you define just 1 per table.",
+          "A foreign key (FOREIGN KEY) is a column that refers to another table's primary key (or a unique column), and it maintains referential integrity by rejecting values that don't exist in the referenced table."
+        ],
+        "after": [
+          "A UNIQUE constraint also forbids duplicates, but unlike a primary key it allows NULL and can be put on several columns (or sets of columns) of 1 table (many products don't treat any number of NULL rows as duplicates, but the handling varies by product).",
+          "An index is a structure kept separately from the table for quickly finding rows from column values, and it's a different concept from a constraint. Many databases automatically create an index on primary key and UNIQUE columns.",
+          "For a primary key, choose a column that is unique, always has a value and doesn't change. If a primary key value changes, every foreign key that refers to it has to be fixed too. When there's no suitable natural key, use a surrogate key, and when only a set of 2 or more columns is unique, make it a composite primary key."
+        ]
+      },
+      {
+        "heading": "Functional dependency",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"arrows showing what determines what\"; precisely, this is functional dependency. When rows with the same value in column (or set of columns) $X$ always also have the same value in column $Y$, we say $Y$ is functionally dependent on $X$."
+        ],
+        "formulas": [
+          "X \\to Y"
+        ],
+        "after": [
+          "Functional dependency is judged not by whether the current rows happen to be that way, but by whether it holds as a business rule. For example, \"the same product code means the same product name\" is a rule, so code → pname."
+        ],
+        "back": true
+      },
+      {
+        "heading": "First, second and third normal forms",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the 3 stages from earlier are defined as follows. Each one assumes the previous normal form is satisfied.",
+          "First normal form: every cell holds only 1 value (a value not split any further), and there are no repeated columns of the same kind. Second normal form: first normal form is satisfied, and no non-key column is functionally dependent on just part of the primary key (no partial functional dependency). Third normal form: second normal form is satisfied, and no non-key column is functionally dependent through a column that isn't the primary key (no transitive functional dependency)."
+        ],
+        "formulas": [
+          "\\text{Partial functional dependency: }(A, B) \\text{ is the primary key and } A \\to C",
+          "\\text{Transitive functional dependency: }X \\to Y \\to Z \\ (Y \\text{ is not the primary key})"
+        ],
+        "after": [
+          "You only need to think about second normal form when the primary key is a set of 2 or more columns (a composite primary key). If the primary key is 1 column, there's no \"part of the primary key,\" so a partial functional dependency in this definition can't occur.",
+          "Common mistake: deleting columns to remove contradictions is not normalization. Normalization means splitting tables without losing information (joining the split tables gets you back the original table)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Anomalies normalization prevents, and denormalization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"forgetting to fix the address\"; precisely, this is called an update anomaly, one of 3 anomalies that occur in tables that aren't normalized.",
+          "An update anomaly is when only some rows of the same fact get fixed and a contradiction arises. An insertion anomaly is when you can't register something without another fact, like being unable to register a new department that has no employees. A deletion anomaly is when facts you didn't want to delete disappear too, like the department name vanishing when you delete the department's last employee."
+        ],
+        "after": [
+          "On the other hand, after normalizing, you need joins every time you aggregate. In data warehouses built for analysis, tables are sometimes deliberately un-normalized (denormalized) for readability and faster aggregation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Table definitions and constraints",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"stop it at the door\"; precisely, these are the constraints you put on columns in a CREATE TABLE statement. For each column, you specify a name, a data type and constraints."
+        ],
+        "formulas": [
+          "\\text{CREATE TABLE table (column datatype constraint, \\dots);}"
+        ],
+        "after": [
+          "Data types include INTEGER for integers, VARCHAR(n) for strings with a given maximum length, DATE for dates, and DECIMAL for decimal numbers with a given number of digits.",
+          "A CHECK constraint rejects only rows where the condition is false (FALSE), and doesn't reject rows where the condition is UNKNOWN.",
+          "The tables you design are shared in a table specification document that lists column names, data types, constraints and meanings (units and possible values). For analysts too, it's an important reference for checking what columns mean and how NULL is handled."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Here is an order slip turned directly into a single table. The primary key is the pair oid and code. Normalize this table up to third normal form. $\\begin{array}{|c|c|c|c|c|c|c|}\\hline \\text{oid} & \\text{odate} & \\text{cid} & \\text{cname} & \\text{code} & \\text{pname} & \\text{qty} \\\\ \\hline 1 & \\text{2026-04-01} & \\text{C1} & \\text{Aoki} & \\text{P1} & \\text{pen} & 3 \\\\ \\hline 1 & \\text{2026-04-01} & \\text{C1} & \\text{Aoki} & \\text{P2} & \\text{notebook} & 1 \\\\ \\hline 2 & \\text{2026-04-03} & \\text{C2} & \\text{Ishii} & \\text{P1} & \\text{pen} & 5 \\\\ \\hline \\end{array}$",
+        "steps": [
+          "First, write out the functional dependencies: oid → odate, cid (the order date and customer are determined by the order), cid → cname, code → pname, and (oid, code) → qty.",
+          "Every cell holds 1 value, so first normal form is satisfied.",
+          "odate and cid are determined by oid alone, part of the primary key, and pname by code alone (partial functional dependencies). So splitting it into an orders table (oid, odate, cid, cname), a products table (code, pname) and a line items table (oid, code, qty) gives second normal form.",
+          "In the orders table, cname is determined through cid (the transitive functional dependency oid → cid → cname). So splitting off a customers table (cid, cname) and making the orders table (oid, odate, cid) gives third normal form."
+        ],
+        "answer": "Split it into 4 tables: customers (cid, cname), products (code, pname), orders (oid, odate, cid) and line items (oid, code, qty). Their primary keys are cid, code, oid and the pair (oid, code), respectively, and cid in orders and oid and code in line items become foreign keys."
+      },
+      {
+        "prompt": "We're creating a members table members. The requirements are as follows. id uniquely identifies a member. email must always be entered and must not duplicate another member's. age is 0 or more, and may be empty if not answered. plan is the subscription plan, and if none is specified, 'free' goes in. Write a table definition that meets these requirements.",
+        "steps": [
+          "id is the column that uniquely identifies rows, so make it PRIMARY KEY. For email, \"must always be entered\" is NOT NULL and \"must not duplicate\" is UNIQUE.",
+          "Put CHECK (age >= 0) on age. When it's not answered (NULL), the condition is UNKNOWN and the CHECK constraint doesn't reject it, so don't add NOT NULL.",
+          "Put DEFAULT 'free' on plan, so that 'free' goes in when the plan value is left out of an INSERT.",
+          "Putting it together: \"CREATE TABLE members (id INTEGER PRIMARY KEY, email VARCHAR(255) NOT NULL UNIQUE, age INTEGER CHECK (age >= 0), plan VARCHAR(20) DEFAULT 'free');\"."
+        ],
+        "answer": "The definition puts PRIMARY KEY on id, NOT NULL and UNIQUE on email, CHECK (age >= 0) on age, and DEFAULT 'free' on plan. With this definition, rows with a duplicate email, rows where email is NULL and rows with a negative age can't be registered, while rows where age is NULL can."
+      },
+      {
+        "prompt": "We're choosing the primary key of an employees table. The candidate columns are 4: name, email address, employee number (assigned on joining and never reused even after the employee leaves) and extension number (changes with transfers). Which column is best suited to be the primary key?",
+        "steps": [
+          "A primary key must not repeat, must never be NULL, and should change as little as possible.",
+          "2 people can have the same name, so names aren't unique. Email addresses can change with marriage or reorganization, and extension numbers change with transfers. If a primary key value changes, every foreign key that refers to it has to be fixed too.",
+          "The employee number is unique, always assigned on joining, and never changes."
+        ],
+        "answer": "Make the employee number the primary key. It's unique, always has a value and never changes."
+      }
+    ],
+    "summary": [
+      "A primary key is a column (or set of columns) that uniquely identifies rows, allows neither duplicates nor NULL and is 1 per table; a foreign key refers to another table's primary key and maintains referential integrity.",
+      "Normalization splits tables by following functional dependencies: first normal form gives 1 value per cell, second normal form removes partial functional dependencies, and third normal form removes transitive functional dependencies, preventing update, insertion and deletion anomalies.",
+      "CREATE TABLE gives columns data types and constraints (PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, FOREIGN KEY); CHECK doesn't reject NULL, so add NOT NULL too if needed."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "dataeng/platforms": {
+    "hook": {
+      "title": "Checkout records, 5 years of sales totals and logs with no use yet: can they all go in the same database?",
+      "lead": [
+        "A retail chain has sales records arriving 1 at a time from each store's checkout, 5 years of aggregated sales used in management meetings, and web click logs and product images whose use hasn't been decided yet. Put all of it in 1 database, and heavy aggregation slows down the checkouts. The logs and images with no decided use need a separate place where they can sit in their raw form, before being shaped to fit tables of rows and columns.",
+        "The whole system for gathering data (collection), storing it (storage), shaping it into a usable form (processing) and handing it to analysis or machine learning (use) is called a data platform. On this page, we'll look at choosing storage places by purpose, distributed processing for when 1 machine isn't enough, the cloud, and ways of moving data."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Separate the job of recording transactions from the job of aggregating",
+        "paragraphs": [
+          "The databases of business systems like ordering or checkouts are built for recording and updating individual transactions quickly and accurately (OLTP). If you run analytical processing that aggregates years of data (OLAP) on the same database, heavy aggregation gets in the way of business processing.",
+          "So for analysis, a separate place is built that integrates and cleans data from several business systems and stores it over time. This is the data warehouse (DWH).",
+          "Many DWHs use column-oriented (columnar) storage, which stores values grouped column by column. You only need to read the columns the aggregation needs, and since similar values line up in the same column, compression works well too, so large amounts of data can be aggregated quickly."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You aggregate a table of hundreds of millions of rows, each time reading just 3 columns. Which storage format suits this?",
+          "choices": [
+            "Row-oriented",
+            "Column-oriented"
+          ],
+          "answer": "Column-oriented",
+          "why": "It stores values grouped by column, so you can read only the columns you need, and it compresses easily."
+        }
+      },
+      {
+        "heading": "DWH, data marts and data lakes",
+        "paragraphs": [
+          "A part cut out of a DWH for what a particular department or purpose needs is called a data mart. A data lake, by contrast, is a place that stores logs, images, JSON and so on without processing, in their original format, and it can also hold data before its use is decided.",
+          "Tables in a DWH are often arranged with a table of figures such as sales surrounded by tables of attributes such as date, product and store (a star schema).",
+          "Try sorting the cards in this diagram into the box of the storage place that fits each one best."
+        ],
+        "demo": {
+          "id": "dataeng/platforms:where-to-store"
+        },
+        "quick": {
+          "q": "Where do you store data in mixed formats, whose use isn't decided yet, in its original form?",
+          "choices": [
+            "Data mart",
+            "DWH",
+            "Data lake"
+          ],
+          "answer": "Data lake",
+          "why": "A data lake is a place for storing data in its original, unprocessed format."
+        }
+      },
+      {
+        "heading": "If 1 machine isn't enough, add more machines",
+        "paragraphs": [
+          "As data grows, 1 computer can no longer keep up with storing or computing it. There's a limit to making 1 machine more powerful (scaling up), so the work is split across many computers (nodes) and processed in parallel (scaling out).",
+          "The best-known example is Hadoop, built around the distributed file system HDFS and the distributed processing framework MapReduce. HDFS splits files into blocks of a fixed size and stores copies of each block on multiple nodes (3 by default). Even if 1 machine fails, no data is lost, and computation is done on the nodes that hold the data whenever possible, which also reduces the data carried over the network."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is raising processing capacity by adding more nodes called?",
+          "choices": [
+            "Scaling out",
+            "Scaling up"
+          ],
+          "answer": "Scaling out",
+          "why": "Making 1 machine more powerful is scaling up; adding more machines is scaling out."
+        }
+      },
+      {
+        "heading": "MapReduce: hand out, gather, combine",
+        "paragraphs": [
+          "MapReduce processes in 3 stages. Map turns the input into (key, value) pairs, the shuffle gathers pairs with the same key into the same Reduce task, and Reduce combines the values for each key. For counting how often words appear, Map emits (word, 1) and Reduce totals them per word.",
+          "In this diagram, press Map, Shuffle and Reduce in order. \"cat,\" which was split across 2 nodes, is gathered in 1 place by the shuffle, so it's counted correctly."
+        ],
+        "demo": {
+          "id": "dataeng/platforms:mapreduce"
+        },
+        "quick": {
+          "q": "What is the shuffle's role?",
+          "choices": [
+            "Splitting each node's documents into (word, 1) pairs",
+            "Gathering pairs with the same key into the same Reduce"
+          ],
+          "answer": "Gathering pairs with the same key into the same Reduce",
+          "why": "Splitting documents into (word, 1) pairs is Map's role."
+        }
+      },
+      {
+        "heading": "MapReduce struggles with iteration; Spark keeps data in memory",
+        "paragraphs": [
+          "MapReduce writes its results to disk (HDFS) after every job, and the next job reads them back in. So for iterative processing that uses the same data many times (such as training a machine learning model), it tends to be slow.",
+          "Apache Spark can keep intermediate data in memory and reuse it, so iterative processing and interactive analysis run fast."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Training a machine learning model that rereads the same data many times. Which one does it faster?",
+          "choices": [
+            "Apache Spark",
+            "Hadoop MapReduce"
+          ],
+          "answer": "Apache Spark",
+          "why": "It can keep intermediate data in memory and reuse it. MapReduce writes to disk after every job."
+        }
+      },
+      {
+        "heading": "The cloud: rent only what you need",
+        "paragraphs": [
+          "The cloud is a way of renting resources like servers and storage over a network, as much as you need. You can scale resources up and down right away and pay only for what you use, so it suits analysis platforms where data volume and load vary a lot.",
+          "The ways of renting fall into 3 types. With IaaS, you rent infrastructure such as virtual servers, and the user manages everything from the OS up. With PaaS, the provider manages everything up to the runtime environment, and the user deploys their own applications. With SaaS, you use the application itself.",
+          "However, there's the idea that the provider and the user divide up what each one protects (the shared responsibility model), and the user manages their own side, such as access permission settings."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You put an application you built yourself on the provider's runtime environment and run it. Which service is this?",
+          "choices": [
+            "PaaS",
+            "IaaS",
+            "SaaS"
+          ],
+          "answer": "PaaS",
+          "why": "PaaS is where the provider manages the OS and runtime environment and the user deploys applications."
+        }
+      },
+      {
+        "heading": "Moving data: ETL and ELT, batch and stream",
+        "paragraphs": [
+          "Ways of putting collected data into a DWH include ETL, which transforms the data and then writes it, and ELT, which writes it and then transforms it inside the DWH. Both transform the data. What differs is the order.",
+          "As for timing, there's batch processing, which processes accumulated data in bulk at regular intervals, and stream processing, which processes data one piece at a time as it arrives; you choose based on how soon you need the results."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Data is first written to the DWH, and transformation is done inside the DWH with SQL or similar. Which method is this?",
+          "choices": [
+            "ETL",
+            "ELT"
+          ],
+          "answer": "ELT",
+          "why": "The order is Extract, Load, Transform, so it's ELT. ETL transforms and then writes."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of the data platform and storage places",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we talked about \"the job of recording transactions and the job of aggregating\"; precisely, these are OLTP (online transaction processing) and OLAP (online analytical processing). A data platform refers to the whole system for collecting, storing, processing and using data.",
+          "A data warehouse (DWH) is a place that integrates and cleans data from several business systems for analysis and stores it over time, in a format (schema) decided in advance. A data mart is a part cut out of a DWH or similar for what a particular department or purpose needs. A data lake is a place that stores both structured and unstructured data (images, audio, documents and so on) without processing, in their original format."
+        ],
+        "after": [
+          "Row-oriented storage stores all the columns of a row together and is good at adding or updating 1 record, so it suits OLTP. Column-oriented storage stores values grouped by column, so you can read only the columns you need and compression works well, and many DWHs for OLAP use it.",
+          "Common mistake: even with column-oriented storage, the amount of data read grows with the size of the table. Aggregation time doesn't become constant regardless of table size."
+        ]
+      },
+      {
+        "heading": "Star schema",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"a table of figures surrounded by tables of attributes\"; precisely, this is a star schema. The central fact table holds measurements such as sales amount and quantity along with foreign keys to each dimension, and the surrounding dimension tables hold attributes such as date, product and store."
+        ],
+        "after": [
+          "By joining the fact table and dimension tables and doing GROUP BY on dimension attributes, you can produce aggregates like \"sales by month and region.\" Dimension tables are sometimes deliberately un-normalized (denormalized) to make aggregation conditions easier to write."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Distributed processing: HDFS and MapReduce",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"hand out, gather, combine\"; precisely, this is a processing model expressed by the following 2 functions with a shuffle between them. Map turns a key-value pair into a list of other key-value pairs, and Reduce combines the list of values for the same key."
+        ],
+        "formulas": [
+          "\\text{Map}: (k_1, v_1) \\to \\text{list}(k_2, v_2)",
+          "\\text{Reduce}: (k_2, \\text{list}(v_2)) \\to \\text{list}(v_2)"
+        ],
+        "after": [
+          "The shuffle is the stage that sorts Map's output and routes it by key, so that all the values for the same key arrive together at 1 Reduce task. Reduce's results are usually written to HDFS.",
+          "HDFS splits files into blocks and places copies of each block on multiple nodes (the default number of copies is 3). Computation is done on the nodes that hold the data, reducing transfers over the network.",
+          "Scaling up means making 1 machine more powerful, and scaling out means adding more machines. Apache Spark is a distributed processing framework that can keep intermediate data in memory and reuse it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: combiners",
+        "fold": "advanced",
+        "paragraphs": [
+          "In MapReduce, before sending data in the shuffle, you can first add up the values for the same key within the same node. This is called a combiner, and it's an optional optimization for reducing the data carried over the network."
+        ],
+        "after": [
+          "For node 1's \"dog cat dog,\" (dog, 1) and (dog, 1) are combined into (dog, 2) before sending. It can be used for processing like totals, where adding up part of the values first doesn't change the final result."
+        ]
+      },
+      {
+        "heading": "Cloud service models",
+        "fold": null,
+        "paragraphs": [
+          "Precisely, the 3 ways of renting from earlier are the service models of NIST SP 800-145 (the definition of cloud computing by the US National Institute of Standards and Technology). The following table is a rough guide to who manages which layer."
+        ],
+        "formulas": [
+          "\\begin{array}{c|ccc} & \\text{IaaS} & \\text{PaaS} & \\text{SaaS} \\\\ \\hline \\text{Application} & \\text{User} & \\text{User} & \\text{Provider} \\\\ \\text{Runtime} & \\text{User} & \\text{Provider} & \\text{Provider} \\\\ \\text{OS} & \\text{User} & \\text{Provider} & \\text{Provider} \\\\ \\text{Servers, storage, network} & \\text{Provider} & \\text{Provider} & \\text{Provider} \\end{array}"
+        ],
+        "after": [
+          "With IaaS, the user installs and manages the OS and applications themselves, and the provider manages the physical infrastructure below that. With PaaS, the user deploys applications built with the languages and tools the provider offers, and doesn't manage the infrastructure below. With SaaS, the provider manages everything up to the application, except for limited per-user settings.",
+          "Running systems on your own company's equipment is called on-premises, and it isn't a cloud service model. Even in the cloud, under the shared responsibility model, the user manages their own side, such as access permission settings."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Collecting and integrating data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"ways of moving data\"; precisely, these are data integration methods (ETL and ELT) and processing timing (batch and stream).",
+          "Ways of collecting data include extracting from business databases, collecting web and app logs, receiving transmissions from IoT devices, and using external services' APIs. Scraping, which automatically collects data from websites, should be done with care for the site's terms of use and the load on its servers.",
+          "ETL goes in the order Extract, Transform, Load, transforming the data on a dedicated server or similar before putting it into the DWH. ELT first writes the extracted data to the DWH or data lake and does the transformation inside it with SQL or similar, so the DWH's processing power can be used for transformation, and the original data is kept so the transformation can be redone later."
+        ],
+        "after": [
+          "Batch processing is the method of processing accumulated data in bulk at regular intervals, and stream processing is the method of processing data one piece at a time as it arrives. The same data is sometimes used for both, with stream processing for immediate detection and batch processing for long-term aggregation.",
+          "Common mistake: real-time versus batch is not the difference between ETL and ELT. The difference between ETL and ELT is the order of transformation and loading."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A retail chain is deciding where to put the following 3 kinds of data. (1) Sales records arising 1 at a time at each store's checkout. (2) Data that aggregates 5 years of sales across all stores by product, region and month for use in management meetings. (3) Web click logs and product images whose use isn't decided yet but which they want to keep for future analysis. Give the suitable storage place for each.",
+        "steps": [
+          "(1) is processing that reliably records and updates checkout transactions 1 at a time, so a business system database (OLTP) is suitable.",
+          "(2) is analytical processing that integrates data from several systems and aggregates it over a long period, so a data warehouse (DWH) is suitable. Just the aggregates for management meetings can be cut out and prepared as a data mart.",
+          "(3) is data in various formats whose use isn't decided yet. A data lake, which can store data in its original format without processing, is suitable."
+        ],
+        "answer": "(1) suits a business system database (OLTP), (2) a data warehouse (cutting out a data mart as needed), and (3) a data lake."
+      },
+      {
+        "prompt": "Using MapReduce on 2 nodes, we count how often words appear. Node 1's document is \"dog cat dog\" and node 2's document is \"cat bird cat\". What happens at each stage, Map, shuffle and Reduce, and how many times does \"cat\" appear?",
+        "steps": [
+          "Map: node 1 outputs (dog, 1), (cat, 1), (dog, 1), and node 2 outputs (cat, 1), (bird, 1), (cat, 1). Each node processes only the data it holds.",
+          "Shuffle: pairs are routed by key (word), and pairs with the same word are gathered into the same Reduce task. dog arrives as [1, 1], cat as [1, 1, 1] and bird as [1].",
+          "Reduce: the values are totaled per word, outputting (dog, 2), (cat, 3), (bird, 1). cat was split across 2 nodes, but the shuffle gathers it in 1 place, so it's correctly totaled as $1 + 1 + 1 = 3$."
+        ],
+        "answer": "\"cat\" appears 3 times. Map makes (word, 1) on each node, the shuffle gathers the same word into 1 Reduce task, and Reduce totals them."
+      },
+      {
+        "prompt": "At a factory, data arrives every second from the sensors of hundreds of machines. (1) They want to detect abnormal temperatures within a few seconds and alert the workers. (2) They want to aggregate the monthly operating rate and produce a report. Give the suitable processing method for each.",
+        "steps": [
+          "(1) won't make it within a few seconds unless data is processed each time it arrives. Stream processing, which processes data one piece at a time as it arrives, is suitable.",
+          "(2) only needs the accumulated data aggregated in bulk once a month. Batch processing, which regularly processes data stored in the DWH in bulk, is suitable.",
+          "The same data is used for both purposes, and the method is chosen by how soon the results are needed: stream processing for immediate detection, batch processing for long-term aggregation."
+        ],
+        "answer": "(1) suits stream processing, and (2) suits batch processing."
+      }
+    ],
+    "summary": [
+      "Keep OLTP, which records transactions 1 at a time, separate from OLAP, which aggregates large amounts of data; for analysis, use a DWH (usually column-oriented) that integrates, cleans and stores data over time, data marts cut out from it, and a data lake that stores data in its original format.",
+      "Large amounts of data are processed by scaling out (adding machines). Hadoop combines HDFS (which keeps 3 copies of each block by default) and MapReduce (Map → shuffle → Reduce), and Spark keeps intermediate data in memory to speed up iterative processing.",
+      "In the cloud, how much the provider manages differs among IaaS, PaaS and SaaS (the shared responsibility model). Data integration splits into ETL and ELT by the order of transformation and loading, and into batch and stream by processing timing."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "dataeng/security": {
+    "hook": {
+      "title": "A customer list emailed to the wrong person, data overwritten, a server down. What failed to be protected in each case?",
+      "lead": [
+        "3 incidents happened on an analytics team. An email with a customer list attached was sent outside the company by mistake. Through unauthorized access, the source data for the totals was overwritten. A storage device with no backup broke, and no analysis could be done for 2 days. All of them are \"security incidents,\" but what was lost is different.",
+        "When you work with data, you need to name precisely what you're protecting, and choose tools such as encryption, authentication and access control to fit the purpose. On this page, we'll look at the 3 elements of information security, encryption and digital signatures, authentication and authorization, and the legal rules for processing personal information so it can be used."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "3 things to protect: confidentiality, integrity and availability",
+        "paragraphs": [
+          "In information security, protecting confidentiality, integrity and availability is considered the foundation, and from their initials they're called the CIA triad.",
+          "Confidentiality means not showing information to people who aren't authorized; integrity means information is accurate and hasn't been lost or altered; availability means authorized people can use it when they need it. The 3 incidents at the start are, in order, examples of confidentiality, integrity and availability being compromised.",
+          "In terms of tools, encryption mainly supports confidentiality, and backups support availability and integrity."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A flood of traffic took a site down for several hours. Nothing leaked and nothing was altered. What was compromised?",
+          "choices": [
+            "Confidentiality",
+            "Availability",
+            "Integrity"
+          ],
+          "answer": "Availability",
+          "why": "It couldn't be used when needed, so it's availability. A leak would be confidentiality, and alteration would be integrity."
+        }
+      },
+      {
+        "heading": "Encryption with 1 key, and with a pair of 2 keys",
+        "paragraphs": [
+          "Symmetric-key encryption uses the same key for encryption and decryption, and AES is the best-known example. It's fast, but the challenge is how to share the key safely with the other party (key distribution).",
+          "Public-key encryption uses a pair: a public key that can be given to anyone, and a private key that only its owner holds. RSA and elliptic curve cryptography are the best-known examples. Data encrypted with a public key can be decrypted only with the matching private key. So if you encrypt with the recipient's public key, only the recipient can read it.",
+          "In this diagram, try choosing which key A should use to encrypt a file sent to B. In real communication (such as TLS), the computationally heavy public-key techniques are used to share a symmetric key safely, and the data itself is encrypted with symmetric-key encryption."
+        ],
+        "demo": {
+          "id": "dataeng/security:key-picker"
+        },
+        "quick": {
+          "q": "A sends a file to B. To make it so that only B can read it, what do you encrypt it with?",
+          "choices": [
+            "A's private key",
+            "B's private key",
+            "B's public key"
+          ],
+          "answer": "B's public key",
+          "why": "Only B, who holds the matching private key, can decrypt it. B's private key is held by no one but B."
+        }
+      },
+      {
+        "heading": "Sign with the private key, verify with the public key",
+        "paragraphs": [
+          "With a digital signature, the sender creates the signature with their own private key, and the recipient verifies it with the sender's public key. Encryption used the recipient's key, but signing uses the sender's key.",
+          "If verification succeeds, you can confirm that the sender really created it (authenticity) and that it wasn't altered along the way (integrity). That's because only the sender holds the private key, so no one else can create the same signature. However, this holds only when you know that the public key used for verification really belongs to the sender.",
+          "In this diagram, try which key to sign with and which key to verify with for it to succeed."
+        ],
+        "demo": {
+          "id": "dataeng/security:key-picker-sign"
+        },
+        "quick": {
+          "q": "Which key does B use to verify \"A's signature\"?",
+          "choices": [
+            "A's public key",
+            "A's private key",
+            "B's private key"
+          ],
+          "answer": "A's public key",
+          "why": "The signature is created with A's private key and verified with A's public key, which anyone can have."
+        }
+      },
+      {
+        "heading": "A hash is a summary that can't be reversed",
+        "paragraphs": [
+          "A hash function makes a value of fixed length (a hash value) from any data, such as SHA-256. Finding the original data from a hash value is computationally infeasible, and if the data changes even slightly, the value changes a lot. That's why it can be used to detect tampering.",
+          "Passwords are stored not as they are but as hash values. In doing so, a random value for each user (a salt) is added, and a password hash function that takes time to compute is used. That way, even the same password gives a different value for each user, and checking by brute force takes a long time too."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Can you find the original data from a hash value?",
+          "choices": [
+            "It's computationally infeasible",
+            "You can, if you have the private key"
+          ],
+          "answer": "It's computationally infeasible",
+          "why": "A hash function has no key, and it's built so that reversing it at all is infeasible."
+        }
+      },
+      {
+        "heading": "Verifying identity combines different kinds of factors",
+        "paragraphs": [
+          "Authentication is confirming that a user is who they say they are. There are 3 kinds of factors to go on: something you know (knowledge: a password), something you have (possession: an IC card, a smartphone) and a feature of your body (biometrics: fingerprint, face).",
+          "Combining different kinds of factors is multi-factor authentication, and even if the password leaks, no one can get in without the possession factor. Using 2 of the same kind, like a password and a secret question, isn't multi-factor authentication."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is the combination of \"password\" and \"secret question\" multi-factor authentication?",
+          "choices": [
+            "Yes (2 factors)",
+            "No"
+          ],
+          "answer": "No",
+          "why": "Both are \"something you know (knowledge),\" so there's only 1 kind of factor."
+        }
+      },
+      {
+        "heading": "Keep permissions to the minimum, and 1 account per person",
+        "paragraphs": [
+          "Authorization is deciding and controlling what an authenticated user may do with which data (access control). The basis is the principle of least privilege, giving only the minimum permissions the work requires, and granting permissions bundled by role is called role-based access control (RBAC).",
+          "If accounts aren't shared, 1 per person, and access records (logs) are kept, you can trace who did what and when."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "An analyst is to use the production database. Which permission is appropriate to give?",
+          "choices": [
+            "Read-only on the tables they need",
+            "Read, write and delete on every table"
+          ],
+          "answer": "Read-only on the tables they need",
+          "why": "The principle of least privilege is giving only the minimum permissions the work requires."
+        }
+      },
+      {
+        "heading": "Processing personal information for use: pseudonymously and anonymously processed information",
+        "paragraphs": [
+          "Japan's Act on the Protection of Personal Information (APPI) defines pseudonymously processed information and anonymously processed information as personal information processed to make it easier to use. Pseudonymously processed information is information processed so that a specific individual can't be identified unless it's matched against other information; it's mainly used for analysis inside the business, and as a rule it can't be provided to third parties.",
+          "Anonymously processed information is information processed so that a specific individual can't be identified and, moreover, so that the original personal information can't be restored. If it's processed according to the set standards and procedures such as publicly announcing the items are followed, it can be provided to third parties without the individual's consent. For both, matching against other information to identify the individual is prohibited."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You want to give data to a partner company without the individuals' consent. Which kind of processed information can be used?",
+          "choices": [
+            "Pseudonymously processed information",
+            "Anonymously processed information"
+          ],
+          "answer": "Anonymously processed information",
+          "why": "As a rule, pseudonymously processed information can't be provided to third parties. Anonymously processed information can be, if it's processed according to the standards and procedures such as public announcement are followed."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The 3 elements of information security (JIS Q 27000)",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Precisely, the confidentiality, integrity and availability from earlier are defined as follows in JIS Q 27000 (the Japanese standard for information security management system terminology, corresponding to ISO/IEC 27000). An entity is anything that handles information, such as a person, an organization, a device or software.",
+          "Confidentiality is \"the property that information is not made available or disclosed to unauthorized individuals, entities, or processes\"; integrity is \"the property of accuracy and completeness\"; and availability is \"the property of being accessible and usable on demand by an authorized entity.\""
+        ],
+        "after": [
+          "Besides these, authenticity (being what it claims to be), accountability (being able to trace who did something), non-repudiation (being able to prove afterward that an event or action occurred and who caused it) and reliability are sometimes added."
+        ]
+      },
+      {
+        "heading": "Symmetric-key and public-key encryption",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"1 key\" and \"a pair of 2\"; precisely, these are symmetric-key encryption and public-key encryption. Writing the plaintext as $m$, encryption as $E$ and decryption as $D$, each has the following relationship ($K$ is the shared key, and $pk_B$ and $sk_B$ are B's public key and private key)."
+        ],
+        "formulas": [
+          "D_K(E_K(m)) = m",
+          "D_{sk_B}(E_{pk_B}(m)) = m"
+        ],
+        "after": [
+          "Symmetric-key encryption (AES and others) is fast, but key distribution is a challenge. Public-key encryption (RSA, elliptic curve cryptography and others) solves the key distribution problem but is computationally heavy, so in TLS and similar, public-key techniques are used to share a symmetric key safely, and the data itself is encrypted with symmetric-key encryption (a hybrid scheme).",
+          "The number of keys also differs. For $n$ people to communicate secretly with one another, symmetric-key encryption needs 1 key per pair of people, $n(n-1)/2$ keys, while public-key encryption needs 1 pair per person, $n$ pairs ($2n$ keys).",
+          "Common mistake: data processed with the sender's private key can be reversed by anyone with the sender's public key, which is public, so it can't be used to hide the contents. To hide the contents, encrypt with the recipient's public key."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Digital signatures and hash functions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"sign with the private key, verify with the public key\"; precisely, it's the following procedure. In many schemes, what's signed isn't the message $m$ itself but its hash value $h(m)$."
+        ],
+        "formulas": [
+          "s = \\mathrm{Sign}_{sk_A}(h(m)),\\qquad \\mathrm{Verify}_{pk_A}(m, s) \\in \\{\\text{success}, \\text{failure}\\}"
+        ],
+        "after": [
+          "If verification succeeds, you can confirm that the signature was created with A's private key (authenticity) and that $m$ hasn't changed since it was signed (integrity).",
+          "A hash function $h$ is a function that makes a value of fixed length (256 bits for SHA-256) from data of any length, and for which getting back the original data is computationally infeasible.",
+          "Passwords are stored as values processed with a password hash function that takes time to compute, after adding a random value for each user (a salt)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Authentication and authorization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"verifying identity\" and \"permissions\"; precisely, these are authentication and authorization. Authentication is confirming that a user is who they say they are, and authorization is deciding and controlling what an authenticated user may do with which resources (access control).",
+          "The factors of authentication are of 3 kinds: knowledge (password, PIN), possession (IC card, smartphone) and biometrics (fingerprint, face). Multi-factor authentication is a method that combines factors of different kinds."
+        ],
+        "after": [
+          "Common mistake: using factors of the same kind twice (a password and a secret question, a fingerprint and a face) isn't multi-factor authentication. Also, even with strong authentication, if authorization isn't narrowed, the damage from mistakes or account takeovers becomes large.",
+          "The principle of least privilege is giving only the minimum permissions the work requires. Granting permissions bundled by role is called role-based access control (RBAC). Issuing 1 account per person and keeping access records (logs) lets you trace who did what and when, which also helps detect misconduct and mistakes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Pseudonymously processed information",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"can't be identified unless it's matched\"; precisely, this is the definition of pseudonymously processed information in Article 2(5) of the APPI (the Act on the Protection of Personal Information): information made by processing personal information so that a specific individual can't be identified unless it's matched against other information."
+        ],
+        "after": [
+          "It's mainly used for analysis inside the business, and except in cases such as those based on laws and regulations, it can't be provided to third parties (Article 41(6), Article 42(1)). Matching it against other information to identify the individual is also prohibited (Article 41(7)).",
+          "With processing such as deleting names and replacing member IDs with other codes that can't be guessed, you can analyze it inside the company while keeping detailed information."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Anonymously processed information",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"can't be identified and can't be restored\"; precisely, this is the definition of anonymously processed information in Article 2(6) of the same Act: information made by processing personal information so that a specific individual can't be identified, and so that the personal information can't be restored. The business that creates it processes it according to the standards in the Rules of the Personal Information Protection Commission (Article 34 of the Enforcement Rules) (Article 43(1)).",
+          "The main points of the standards are deleting or replacing descriptions that can identify an individual, such as names; deleting individual identification codes; deleting codes that link to the original data; deleting unusual descriptions; and taking appropriate measures according to the nature of the data. Individual identification codes are codes that can identify a specific individual by themselves, such as data converted from fingerprint or facial features, passport numbers, driver's license numbers and My Number (Japan's national ID number). Processing such as grouping dates of birth into age brackets and addresses into prefectures is often used."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & \\text{Pseudonymously processed} & \\text{Anonymously processed} \\\\ \\hline \\text{Processing} & \\text{Not identifiable without matching} & \\text{Neither identifiable nor restorable} \\\\ \\text{Third-party provision} & \\text{Not allowed, as a rule} & \\text{Allowed without consent (announce, state)} \\\\ \\text{Matching to identify} & \\text{Prohibited} & \\text{Prohibited} \\end{array}"
+        ],
+        "after": [
+          "Anonymously processed information can be provided to third parties without the individual's consent. However, when it's created, the items of information it contains must be publicly announced; when it's provided, the items and the method of provision must be publicly announced, and the recipient must be explicitly told that it is anonymously processed information (Article 43(3) and (4), Article 44).",
+          "Neither the business that created it nor a business that received it may match it against other information to identify the individual (Article 43(5), Article 45). A business that received it can't match it for any reason, including checking its quality.",
+          "Common mistake: if merely deleting names leaves information from which the individual can be identified by matching with other information, it isn't anonymously processed information."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The following 3 events happened on an analytics team. For each, say which of the 3 elements of information security was compromised. (1) An email with a customer list attached was sent to someone outside the company by mistake. (2) Through unauthorized access, part of the source data for the sales totals was overwritten. (3) A storage device with no backup failed, and the analysis environment couldn't be used for 2 days.",
+        "steps": [
+          "In (1), information was disclosed to someone not authorized, so confidentiality was compromised. Checking recipients before sending and encrypting attachments are countermeasures.",
+          "In (2), the information stopped being accurate, so integrity was compromised. Aggregating with overwritten data gives wrong analysis results. Restricting access permissions, recording changes and detecting tampering with hash values are countermeasures.",
+          "In (3), the information and systems couldn't be used when needed, so availability was compromised. Backups and redundant equipment are countermeasures."
+        ],
+        "answer": "(1) compromised confidentiality, (2) integrity and (3) availability."
+      },
+      {
+        "prompt": "A is sending a contract file to B. Two things are needed: third parties must not be able to read the contents, and B must be able to confirm that \"A sent it and it wasn't altered along the way.\" How should the public-key encryption keys be used?",
+        "steps": [
+          "To make the contents readable only by B, encrypt with B's public key. Only B, who holds the matching private key, can decrypt it.",
+          "To make it possible to confirm the sender and whether it was altered, A attaches a digital signature with their own private key. B verifies the signature with A's public key, and if it succeeds, B can confirm that A created it and that it didn't change along the way.",
+          "In practice, a combination is often used where the file itself is encrypted with symmetric-key encryption and that symmetric key is encrypted with B's public key and sent (a hybrid scheme)."
+        ],
+        "answer": "Encrypt with B's public key (B decrypts with B's own private key), and attach a digital signature with A's private key (B verifies it with A's public key)."
+      },
+      {
+        "prompt": "A company holds members' purchase histories. (1) It wants to analyze them in detail inside the company for new product planning, in a form that doesn't directly identify individuals. (2) It wants to provide the data to a partner company without obtaining the individuals' consent. Under the APPI, which kind of processed information is it appropriate to treat each as?",
+        "steps": [
+          "(1) is analysis inside the company. By deleting names and replacing member IDs with other codes that can't be guessed, the data can be treated as pseudonymously processed information. With processing to the extent that individuals can't be identified without matching, detailed information can be kept. However, pseudonymously processed information can't be provided to third parties, and matching to identify the individual is prohibited (Article 41(6) and (7)).",
+          "(2) is provision to a third party without the individuals' consent. Pseudonymously processed information can't be provided to third parties, so if it's provided as processed information, it must be anonymously processed information, processed according to the standards in the Rules so that a specific individual can't be identified and it can't be restored (Article 2(6), Article 43(1)).",
+          "To make it anonymously processed information, for example, delete names and member IDs, group dates of birth into age brackets and addresses into prefectures, and delete unusual purchase records that only a very few people have. Also make the public announcements on creation and provision, and the explicit statement to the recipient (Article 43, Article 44)."
+        ],
+        "answer": "It's appropriate to treat (1), the analysis inside the company, as pseudonymously processed information, and (2), the provision without consent, as anonymously processed information. Anonymously processed information requires processing that follows the Rules, public announcement of the items and so on, and an explicit statement to the recipient."
+      }
+    ],
+    "summary": [
+      "The foundation of information security is its 3 elements: confidentiality (not disclosing to the unauthorized), integrity (accurate and complete) and availability (usable when needed); encryption mainly supports confidentiality, and backups support availability and integrity.",
+      "Symmetric-key encryption uses the same key and is fast, but key distribution is a challenge; public-key encryption encrypts with the recipient's public key and decrypts with the recipient's private key; a digital signature is created with the sender's private key and verified with the public key; and hash functions are used to detect tampering.",
+      "Multi-factor authentication combines factors of different kinds, and authorization is based on least privilege. Under the APPI, pseudonymously processed information can't, as a rule, be provided to third parties, while anonymously processed information can be provided without consent if processed according to the standards with public announcement and explicit statement; for both, matching to identify the individual is prohibited."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

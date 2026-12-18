@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { CLOUD, S, eigSym, mod180, projectedVariance, snapPhi } from './dimensionality-reduction-math';
 
 // ml/dimensionality-reduction's demo. project-cloud (step 1): sixty points with covariance S = [[7, 2], [2, 4]] and a line
@@ -10,7 +11,42 @@ import { CLOUD, S, eigSym, mod180, projectedVariance, snapPhi } from './dimensio
 const E = eigSym(S); // l1 = 8, l2 = 3, angle ≈ 26.57°
 const RANGE = 9.5; // the view: −9.5 to 9.5 both ways
 
+const JA = {
+  title: '直線を回して、射影した分散がいちばん大きい向きを探す',
+  aria: '点の雲と、中心を通る直線、各点から直線へ下ろした垂線と射影点',
+  pc1: (l1: string) => `第1主成分：分散 = 最大固有値 λ₁ = ${l1}`,
+  pc2: (l2: string) => `第2主成分：分散 = λ₂ = ${l2}（射影した分散がいちばん小さい向き）`,
+  look: '直線を回して、射影した分散がいちばん大きくなる向きを探してください。',
+  angle: '直線の角度', projected: '射影した分散', across: 'はみ出す分', acrossNote: '（直線に垂直な方向の分散）',
+  total: '合計', always: '（= tr S、いつも同じ）', stepper: '角度 φ', toPc1: '主成分の向きへ', toPc2: '第2主成分へ',
+  eig: (l1: string, l2: string) => `（固有値 ${l1} と ${l2}）。第1主成分の寄与率`,
+};
+const T: Record<Lang, typeof JA> = {
+  ja: JA,
+  en: {
+    title: 'Rotate the line and find the direction where the projected variance is largest',
+    aria: 'A cloud of points, a line through its center, and the perpendiculars from each point to the line with the projected points',
+    pc1: (l1: string) => `First principal component: variance = largest eigenvalue λ₁ = ${l1}`,
+    pc2: (l2: string) => `Second principal component: variance = λ₂ = ${l2} (the direction where the projected variance is smallest)`,
+    look: 'Rotate the line and find the direction where the projected variance is largest.',
+    angle: 'Angle of the line', projected: 'Projected variance', across: 'Sticking out', acrossNote: ' (variance perpendicular to the line) ',
+    total: 'Total', always: ' (= tr S, always the same)', stepper: 'Angle φ', toPc1: 'Go to the principal component', toPc2: 'Go to the second principal component',
+    eig: (l1: string, l2: string) => ` (eigenvalues ${l1} and ${l2}). Explained variance ratio of the first principal component`,
+  },
+  zh: {
+    title: '转动直线，找出投影后方差最大的方向',
+    aria: '点云、穿过中心的直线，以及从各点向直线作的垂线和投影点',
+    pc1: (l1: string) => `第 1 主成分：方差 = 最大特征值 λ₁ = ${l1}`,
+    pc2: (l2: string) => `第 2 主成分：方差 = λ₂ = ${l2}（投影后方差最小的方向）`,
+    look: '请转动直线，找出投影后方差最大的方向。',
+    angle: '直线的角度', projected: '投影后的方差', across: '偏离的部分', acrossNote: '（垂直于直线方向的方差）',
+    total: '合计', always: '（= tr S，始终不变）', stepper: '角度 φ', toPc1: '转到主成分方向', toPc2: '转到第 2 主成分',
+    eig: (l1: string, l2: string) => `（特征值 ${l1} 和 ${l2}）。第 1 主成分的贡献率`,
+  },
+};
+
 function ProjectCloud() {
+  const tx = T[useLang()];
   const [raw, setRaw] = useState(90); // where the slider or the finger is
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const size = Math.max(220, Math.min(width, 420));
@@ -62,17 +98,17 @@ function ProjectCloud() {
   };
 
   let status: string, tone: 'ok' | undefined;
-  if (snapped.on === 1) { status = `第1主成分：分散 = 最大固有値 λ₁ = ${fmt(E.l1, 0)}`; tone = 'ok'; }
-  else if (snapped.on === 2) status = `第2主成分：分散 = λ₂ = ${fmt(E.l2, 0)}（射影した分散がいちばん小さい向き）`;
-  else status = '直線を回して、射影した分散がいちばん大きくなる向きを探してください。';
+  if (snapped.on === 1) { status = tx.pc1(fmt(E.l1, 0)); tone = 'ok'; }
+  else if (snapped.on === 2) status = tx.pc2(fmt(E.l2, 0));
+  else status = tx.look;
   const lineClass = snapped.on === 1 ? f.sOk : f.sAccent;
   const phiText = Math.abs(phi * 2 - Math.round(phi * 2)) < 1e-9 ? fmt(phi, 1) : fmt(phi, 2);
 
   return (
-    <DemoCard title="直線を回して、射影した分散がいちばん大きい向きを探す">
+    <DemoCard title={tx.title}>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
-          aria-label="点の雲と、中心を通る直線、各点から直線へ下ろした垂線と射影点"
+          aria-label={tx.aria}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           <line x1={0} y1={cy} x2={size} y2={cy} className={f.sLine} />
           <line x1={cx} y1={0} x2={cx} y2={size} className={f.sLine} />
@@ -95,18 +131,18 @@ function ProjectCloud() {
         </svg>
       </div>
       <p className={f.readout} aria-live="polite">
-        <span className={f.line}><b>直線の角度</b> φ = {phiText}°</span>
-        <span className={f.big}>射影した分散 = {v.along.toFixed(3)}</span>
-        <span className={f.line}><b>はみ出す分</b>（直線に垂直な方向の分散）= {v.across.toFixed(3)}</span>
-        <span className={f.line}><b>合計</b> = {v.total.toFixed(3)}（= tr S、いつも同じ）</span>
+        <span className={f.line}><b>{tx.angle}</b> φ = {phiText}°</span>
+        <span className={f.big}>{tx.projected} = {v.along.toFixed(3)}</span>
+        <span className={f.line}><b>{tx.across}</b>{tx.acrossNote}= {v.across.toFixed(3)}</span>
+        <span className={f.line}><b>{tx.total}</b> = {v.total.toFixed(3)}{tx.always}</span>
       </p>
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
-      <DemoStepper label="角度 φ" valueText={`${phiText}°`} min={0} max={180} step={0.5} value={raw} onChange={(x, from) => setRaw(from === 'button' ? stepFrom(Math.sign(x - raw)) : Math.min(180, Math.max(0, x)))} />
+      <DemoStepper label={tx.stepper} valueText={`${phiText}°`} min={0} max={180} step={0.5} value={raw} onChange={(x, from) => setRaw(from === 'button' ? stepFrom(Math.sign(x - raw)) : Math.min(180, Math.max(0, x)))} />
       <div className={f.row}>
-        <button type="button" className={f.button} aria-pressed={snapped.on === 1} onClick={() => setRaw(E.angle)}>主成分の向きへ</button>
-        <button type="button" className={f.button} aria-pressed={snapped.on === 2} onClick={() => setRaw(mod180(E.angle + 90))}>第2主成分へ</button>
+        <button type="button" className={f.button} aria-pressed={snapped.on === 1} onClick={() => setRaw(E.angle)}>{tx.toPc1}</button>
+        <button type="button" className={f.button} aria-pressed={snapped.on === 2} onClick={() => setRaw(mod180(E.angle + 90))}>{tx.toPc2}</button>
       </div>
-      <p className={f.readout}>S = [[7, 2], [2, 4]]（固有値 {fmt(E.l1, 0)} と {fmt(E.l2, 0)}）。第1主成分の寄与率 λ₁/(λ₁ + λ₂) = {fmt(E.l1, 0)}/{fmt(E.l1 + E.l2, 0)} ≈ {fmt(E.l1 / (E.l1 + E.l2), 3)}</p>
+      <p className={f.readout}>S = [[7, 2], [2, 4]]{tx.eig(fmt(E.l1, 0), fmt(E.l2, 0))} λ₁/(λ₁ + λ₂) = {fmt(E.l1, 0)}/{fmt(E.l1 + E.l2, 0)} ≈ {fmt(E.l1 / (E.l1 + E.l2), 3)}</p>
     </DemoCard>
   );
 }

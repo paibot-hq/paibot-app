@@ -5,6 +5,115 @@ import {
   SWIN_CUTS, SWIN_GRID, SWIN_M, VIT_FINE, VIT_PATCHES, VIT_SIZES, swinGlobalWeights, swinWindowOf, swinWindowWeights, swinWindows, vitCounts, vitToken,
   type SwinMode,
 } from './image-recognition-math';
+import { type Lang, useLang } from '../lang';
+
+const T = {
+  ja: {
+    picked: (n: number, r: number, c: number) => `トークン ${n} 番（上から ${r} 行目、左から ${c} 列目）`,
+    tooFine: 'マスが細かいのでタップは使えません。トークン番号で選んでください。',
+    tapHint: 'マスをタップするか番号を選ぶと、そのパッチのトークン番号を出します。',
+    vTitle: '画像とパッチの大きさを選んで、トークンの数を見る',
+    sizeGroup: '画像サイズ',
+    size: '画像サイズ H',
+    patch: 'パッチサイズ P',
+    vAria: (h: number, p: number, n: number) => `${h}×${h} 画素の猫の画像を ${p}×${p} 画素のパッチ ${n} 枚に区切った図`,
+    token: 'トークン番号',
+    side: '1辺のパッチ数',
+    count: 'パッチ数',
+    values: 'パッチ1枚の値の数',
+    later: 'この先で使う数',
+    seq: '系列長',
+    seqNote: '（パッチの列の先頭に、どのパッチにも対応しないクラストークンを 1 個足す）',
+    weights: '注意の重みの数',
+    weightsNote: '（すべてのトークンの組）',
+    sNormal: (r: number, c: number, n: number) => `パッチ (${r}, ${c}) と同じ窓の ${n} 枚を色付けしました。色は太線の窓の中に収まります。`,
+    sCross: (r: number, c: number, h: number, w: number) => `パッチ (${r}, ${c}) の窓（${h}×${w}）は、通常の区切りの境界（点線）をまたいで広がっています。`,
+    sEdge: (r: number, c: number, h: number, w: number) => `パッチ (${r}, ${c}) の窓は端の ${h}×${w} の小さな窓です。中央寄りのパッチをタップすると、境界をまたぐ窓が見えます。`,
+    sTitle: 'パッチをタップして、同じ窓に入るパッチを見る',
+    normal: '通常の区切り',
+    shifted: 'ずらした区切り',
+    sAria: (normal: boolean, r: number, c: number) => `8×8 パッチの格子を${normal ? '4×4 の窓 4 つ' : 'ずらした区切りの窓 9 つ'}に分けた図。選んだパッチ (${r}, ${c})`,
+    nWindows: '窓の数',
+    perWindow: '1つの窓のパッチ数',
+    edgeNote: '（ずらした区切りでは、端の窓は 4 か 8）',
+    global: '全体で Self-Attention',
+    globalW: '：注意の重み 64² = ',
+    windowW: '窓ごとの注意の重みの合計',
+    colon: '：',
+    real: '実際の Swin Transformer は端の小さな窓をまとめて計算するので、計算量は通常の区切りと同じです。',
+    coords: '座標は左上を (0, 0) とする（行, 列）。点線は通常の区切りの境界です。',
+  },
+  en: {
+    picked: (n: number, r: number, c: number) => `Token ${n} (row ${r} from the top, column ${c} from the left)`,
+    tooFine: "The cells are too small to tap. Choose by token number.",
+    tapHint: "Tap a cell or choose a number to see that patch's token number.",
+    vTitle: 'Choose the image and patch sizes, and see the number of tokens',
+    sizeGroup: 'Image size',
+    size: 'Image size H',
+    patch: 'Patch size P',
+    vAria: (h: number, p: number, n: number) => `A ${h}×${h}-pixel image of a cat divided into ${n} patches of ${p}×${p} pixels`,
+    token: 'Token number',
+    side: 'Patches per side',
+    count: 'Number of patches',
+    values: 'Values in 1 patch',
+    later: 'Numbers used later',
+    seq: 'Sequence length',
+    seqNote: ' (1 class token, matching no patch, is added at the start of the sequence of patches)',
+    weights: 'Number of attention weights',
+    weightsNote: ' (every pair of tokens)',
+    sNormal: (r: number, c: number, n: number) => `The ${n} patches in the same window as patch (${r}, ${c}) are colored. The color stays inside a window with a thick border.`,
+    sCross: (r: number, c: number, h: number, w: number) => `The window of patch (${r}, ${c}) (${h}×${w}) spreads across the boundaries of the normal division (dotted lines).`,
+    sEdge: (r: number, c: number, h: number, w: number) => `The window of patch (${r}, ${c}) is a small ${h}×${w} window at the edge. Tap a patch nearer the center to see a window that crosses a boundary.`,
+    sTitle: 'Tap a patch and see the patches in the same window',
+    normal: 'Normal division',
+    shifted: 'Shifted division',
+    sAria: (normal: boolean, r: number, c: number) => `An 8×8 grid of patches divided into ${normal ? '4 windows of 4×4' : '9 windows of the shifted division'}. Chosen patch (${r}, ${c})`,
+    nWindows: 'Number of windows',
+    perWindow: 'Patches in 1 window',
+    edgeNote: ' (in the shifted division, windows at the edge have 4 or 8)',
+    global: 'Self-Attention over everything',
+    globalW: ': attention weights 64² = ',
+    windowW: 'Total attention weights over the windows',
+    colon: ': ',
+    real: 'The real Swin Transformer computes the small windows at the edges together, so the computation is the same as with the normal division.',
+    coords: 'Coordinates are (row, column) with the top left at (0, 0). The dotted lines are the boundaries of the normal division.',
+  },
+  zh: {
+    picked: (n: number, r: number, c: number) => `第 ${n} 号 token（从上数第 ${r} 行，从左数第 ${c} 列）`,
+    tooFine: '格子太小，无法点击。请用 token 编号选择。',
+    tapHint: '点击格子或选择编号，就会显示该图块的 token 编号。',
+    vTitle: '选择图像和图块的大小，看 token 的数量',
+    sizeGroup: '图像大小',
+    size: '图像大小 H',
+    patch: '图块大小 P',
+    vAria: (h: number, p: number, n: number) => `把 ${h}×${h} 像素的猫的图像划分成 ${n} 个 ${p}×${p} 像素图块的图`,
+    token: 'token 编号',
+    side: '每边的图块数',
+    count: '图块数',
+    values: '1 个图块中值的个数',
+    later: '后面要用到的数',
+    seq: '序列长度',
+    seqNote: '（在图块序列的开头加上 1 个不对应任何图块的类别 token）',
+    weights: '注意力权重的个数',
+    weightsNote: '（所有 token 的组合）',
+    sNormal: (r: number, c: number, n: number) => `给与图块 (${r}, ${c}) 在同一窗口中的 ${n} 个图块上了色。颜色都落在粗线窗口之内。`,
+    sCross: (r: number, c: number, h: number, w: number) => `图块 (${r}, ${c}) 的窗口（${h}×${w}）跨越了常规划分的边界（点线）。`,
+    sEdge: (r: number, c: number, h: number, w: number) => `图块 (${r}, ${c}) 的窗口是边上 ${h}×${w} 的小窗口。点击靠近中央的图块，就能看到跨越边界的窗口。`,
+    sTitle: '点击图块，看同一窗口中的图块',
+    normal: '常规划分',
+    shifted: '移动后的划分',
+    sAria: (normal: boolean, r: number, c: number) => `把 8×8 图块的网格分成${normal ? ' 4 个 4×4 窗口' : '移动后划分的 9 个窗口'}的图。选中的图块 (${r}, ${c})`,
+    nWindows: '窗口数',
+    perWindow: '1 个窗口的图块数',
+    edgeNote: '（移动后的划分中，边上的窗口为 4 或 8）',
+    global: '在整体上做 Self-Attention',
+    globalW: '：注意力权重 64² = ',
+    windowW: '各窗口注意力权重的合计',
+    colon: '：',
+    real: '实际的 Swin Transformer 会把边上的小窗口合在一起计算，所以计算量与常规划分相同。',
+    coords: '坐标以左上为 (0, 0)，表示为（行, 列）。点线是常规划分的边界。',
+  },
+} satisfies Record<Lang, unknown>;
 
 // apps/image-recognition's demos. vit-patches (step 1): a cat cut into P×P patches, the counts ViT gets from them, and a
 // patch's token number, picked by a tap (up to VIT_TAP_MAX patches a side) or by number. The class token, the sequence
@@ -42,6 +151,7 @@ function Cat({ s }: { s: number }) {
 }
 
 function VitPatches() {
+  const t = T[useLang()];
   const [h, setH] = useState<number>(224);
   const [p, setP] = useState<number>(16);
   const [picked, setPicked] = useState<number | null>(null); // a token number, 1..N
@@ -65,21 +175,21 @@ function VitPatches() {
   const pr = picked ? Math.floor((picked - 1) / c.side) : -1, pc = picked ? (picked - 1) % c.side : -1;
 
   let status: string;
-  if (picked !== null) status = `トークン ${picked} 番（上から ${pr + 1} 行目、左から ${pc + 1} 列目）`;
-  else if (!c.tappable) status = 'マスが細かいのでタップは使えません。トークン番号で選んでください。';
-  else status = 'マスをタップするか番号を選ぶと、そのパッチのトークン番号を出します。';
+  if (picked !== null) status = t.picked(picked, pr + 1, pc + 1);
+  else if (!c.tappable) status = t.tooFine;
+  else status = t.tapHint;
 
   return (
-    <DemoCard title="画像とパッチの大きさを選んで、トークンの数を見る">
+    <DemoCard title={t.vTitle}>
       <div className={f.row} style={{ flexWrap: 'nowrap' }}>
-        <div role="group" aria-label="画像サイズ" style={groupStyle}>
-          <span style={legend}>画像サイズ H</span>
+        <div role="group" aria-label={t.sizeGroup} style={groupStyle}>
+          <span style={legend}>{t.size}</span>
           <div style={groupButtons}>
             {VIT_SIZES.map(x => <button key={x} type="button" className={f.button} style={tightButton} aria-pressed={h === x} onClick={() => choose(x, p)}>{x}</button>)}
           </div>
         </div>
-        <div role="group" aria-label="パッチサイズ P" style={groupStyle}>
-          <span style={legend}>パッチサイズ P</span>
+        <div role="group" aria-label={t.patch} style={groupStyle}>
+          <span style={legend}>{t.patch}</span>
           <div style={groupButtons}>
             {VIT_PATCHES.map(x => <button key={x} type="button" className={f.button} style={tightButton} aria-pressed={p === x} onClick={() => choose(h, x)}>{x}</button>)}
           </div>
@@ -87,7 +197,7 @@ function VitPatches() {
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" onClick={onClick} style={{ cursor: c.tappable ? 'pointer' : 'default' }}
-          aria-label={`${h}×${h} 画素の猫の画像を ${p}×${p} 画素のパッチ ${c.n} 枚に区切った図`}>
+          aria-label={t.vAria(h, p, c.n)}>
           <g transform={`translate(${ox},${oy})`}>
             <svg width={s} height={s} overflow="hidden"><Cat s={s} /></svg>
             {lines.map(x => <g key={x}>
@@ -104,18 +214,18 @@ function VitPatches() {
         </svg>
       </div>
       <p className={f.status} aria-live="polite">{status}</p>
-      <DemoStepper label="トークン番号" valueText={picked === null ? '—' : `${picked}`} min={1} max={c.n} step={1} value={picked ?? 1}
+      <DemoStepper label={t.token} valueText={picked === null ? '—' : `${picked}`} min={1} max={c.n} step={1} value={picked ?? 1}
         onChange={x => setPicked(Math.min(c.n, Math.max(1, Math.round(x))))} />
       <div className={f.readout}>
-        <span className={f.line}><b>1辺のパッチ数</b> H/P = {h}/{p} = {c.side}</span>
-        <span className={f.line}><b>パッチ数</b> N = {c.side}² = {c.n}</span>
-        <span className={f.line}><b>パッチ1枚の値の数</b> P×P×3 = {p}×{p}×3 = {c.values}</span>
+        <span className={f.line}><b>{t.side}</b> H/P = {h}/{p} = {c.side}</span>
+        <span className={f.line}><b>{t.count}</b> N = {c.side}² = {c.n}</span>
+        <span className={f.line}><b>{t.values}</b> P×P×3 = {p}×{p}×3 = {c.values}</span>
       </div>
       <details className={f.more}>
-        <summary>この先で使う数</summary>
+        <summary>{t.later}</summary>
         <div className={f.readout}>
-          <span className={f.line}><b>系列長</b> N + 1 = {c.seq}（パッチの列の先頭に、どのパッチにも対応しないクラストークンを 1 個足す）</span>
-          <span className={f.line}><b>注意の重みの数</b> (N + 1)² = {c.weights}（すべてのトークンの組）</span>
+          <span className={f.line}><b>{t.seq}</b> N + 1 = {c.seq}{t.seqNote}</span>
+          <span className={f.line}><b>{t.weights}</b> (N + 1)² = {c.weights}{t.weightsNote}</span>
         </div>
       </details>
     </DemoCard>
@@ -123,6 +233,7 @@ function VitPatches() {
 }
 
 function SwinWindows() {
+  const t = T[useLang()];
   const [mode, setMode] = useState<SwinMode>('normal');
   const [sel, setSel] = useState<[number, number]>([2, 2]);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -140,10 +251,10 @@ function SwinWindows() {
 
   const crosses = mode === 'shifted' && SWIN_CUTS.normal.slice(1, -1).some(b => (win.r0 < b && win.r1 > b) || (win.c0 < b && win.c1 > b));
   const status = mode === 'normal'
-    ? `パッチ (${sel[0]}, ${sel[1]}) と同じ窓の ${win.patches} 枚を色付けしました。色は太線の窓の中に収まります。`
+    ? t.sNormal(sel[0], sel[1], win.patches)
     : crosses
-      ? `パッチ (${sel[0]}, ${sel[1]}) の窓（${win.r1 - win.r0}×${win.c1 - win.c0}）は、通常の区切りの境界（点線）をまたいで広がっています。`
-      : `パッチ (${sel[0]}, ${sel[1]}) の窓は端の ${win.r1 - win.r0}×${win.c1 - win.c0} の小さな窓です。中央寄りのパッチをタップすると、境界をまたぐ窓が見えます。`;
+      ? t.sCross(sel[0], sel[1], win.r1 - win.r0, win.c1 - win.c0)
+      : t.sEdge(sel[0], sel[1], win.r1 - win.r0, win.c1 - win.c0);
 
   const cells = [];
   for (let r = 0; r < SWIN_GRID; r++) {
@@ -157,14 +268,14 @@ function SwinWindows() {
   for (let k = 1; k < SWIN_GRID; k++) gridLines.push(2 + k * cell);
 
   return (
-    <DemoCard title="パッチをタップして、同じ窓に入るパッチを見る">
+    <DemoCard title={t.sTitle}>
       <div className={f.row}>
-        <button type="button" className={f.button} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')}>通常の区切り</button>
-        <button type="button" className={f.button} aria-pressed={mode === 'shifted'} onClick={() => setMode('shifted')}>ずらした区切り</button>
+        <button type="button" className={f.button} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')}>{t.normal}</button>
+        <button type="button" className={f.button} aria-pressed={mode === 'shifted'} onClick={() => setMode('shifted')}>{t.shifted}</button>
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="img" onClick={onClick} style={{ cursor: 'pointer' }}
-          aria-label={`8×8 パッチの格子を${mode === 'normal' ? '4×4 の窓 4 つ' : 'ずらした区切りの窓 9 つ'}に分けた図。選んだパッチ (${sel[0]}, ${sel[1]})`}>
+          aria-label={t.sAria(mode === 'normal', sel[0], sel[1])}>
           {cells}
           {gridLines.map(x => <g key={x}>
             <line x1={x} y1={2} x2={x} y2={2 + s} className={f.sLine} />
@@ -182,12 +293,12 @@ function SwinWindows() {
       </div>
       <p className={f.status} aria-live="polite">{status}</p>
       <div className={f.readout}>
-        <span className={f.line}><b>窓の数</b> {windows.length}</span>
-        <span className={f.line}><b>1つの窓のパッチ数</b> M² = {SWIN_M}² = {SWIN_M * SWIN_M}{mode === 'shifted' && '（ずらした区切りでは、端の窓は 4 か 8）'}</span>
-        <span className={f.line}><b>全体で Self-Attention</b>：注意の重み 64² = {swinGlobalWeights()}</span>
-        <span className={f.line}><b>窓ごとの注意の重みの合計</b>：{mode === 'normal' ? `4×16² = ${swinWindowWeights('normal')}` : `4×4² + 4×8² + 16² = ${swinWindowWeights('shifted')}`}</span>
-        {mode === 'shifted' && <span className={f.line}>実際の Swin Transformer は端の小さな窓をまとめて計算するので、計算量は通常の区切りと同じです。</span>}
-        <span className={f.line}>座標は左上を (0, 0) とする（行, 列）。点線は通常の区切りの境界です。</span>
+        <span className={f.line}><b>{t.nWindows}</b> {windows.length}</span>
+        <span className={f.line}><b>{t.perWindow}</b> M² = {SWIN_M}² = {SWIN_M * SWIN_M}{mode === 'shifted' && t.edgeNote}</span>
+        <span className={f.line}><b>{t.global}</b>{t.globalW}{swinGlobalWeights()}</span>
+        <span className={f.line}><b>{t.windowW}</b>{t.colon}{mode === 'normal' ? `4×16² = ${swinWindowWeights('normal')}` : `4×4² + 4×8² + 16² = ${swinWindowWeights('shifted')}`}</span>
+        {mode === 'shifted' && <span className={f.line}>{t.real}</span>}
+        <span className={f.line}>{t.coords}</span>
       </div>
     </DemoCard>
   );

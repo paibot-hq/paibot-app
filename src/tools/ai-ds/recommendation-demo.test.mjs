@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addItem, addUser, collaborative, contentBased, declareGenre, initialMatrix } from './lesson-demos/ml/recommendation-math.ts';
+import { addItem, addUser, collaborative, contentBased, declareGenre, genreText, initialMatrix, joinText } from './lesson-demos/ml/recommendation-math.ts';
 
 test('cold-start: U1 × M3 can use both methods at the start', () => {
   const m = initialMatrix();
@@ -37,4 +37,34 @@ test('cold-start: content-based works for M6, and for U5 once a genre is chosen'
     assert.equal(collaborative(m, 4, i).ok, false, 'still no history');
   }
   assert.equal(declareGenre(initialMatrix()).declared.length, 4, 'no U5: unchanged');
+});
+
+const JA_RE = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/;
+const KANA_RE = /[\u3040-\u30ff]/;
+
+test('cold-start: the reasons in English and Chinese (no Japanese; the same verdicts, users and items)', () => {
+  let m = addItem(addUser(initialMatrix()));
+  const cases = [[0, 2], [4, 0], [0, 5], [4, 5]];
+  const check = mm => {
+    for (const [u, i] of cases.filter(([u, i]) => u < mm.users.length && i < mm.items.length)) for (const f of [collaborative, contentBased]) {
+      const ja = f(mm, u, i), en = f(mm, u, i, 'en'), zh = f(mm, u, i, 'zh');
+      assert.equal(en.ok, ja.ok); assert.equal(zh.ok, ja.ok);
+      assert.ok(!JA_RE.test(en.reason), en.reason);
+      assert.ok(!KANA_RE.test(zh.reason), zh.reason);
+      for (const r of [en.reason, zh.reason]) assert.ok(r.includes(mm.users[u]) || r.includes(mm.items[i]), r);
+      assert.equal(f(mm, u, i).reason, f(mm, u, i, 'ja').reason, 'Japanese by default');
+    }
+  };
+  check(initialMatrix());
+  check(m);
+  m = declareGenre(m);
+  check(m);
+  assert.ok(collaborative(initialMatrix(), 0, 2, 'en').reason.includes('U2, U3, U4'));
+  assert.ok(collaborative(initialMatrix(), 0, 2, 'zh').reason.includes('U2、U3、U4'));
+  assert.ok(contentBased(m, 4, 0, 'en').reason.includes('(Action)'));
+  assert.ok(contentBased(m, 4, 0, 'zh').reason.includes('（动作）'));
+  assert.equal(contentBased(m, 0, 1, 'en').reason.includes('Action, Sci-fi'), true);
+  assert.equal(genreText('恋愛', 'en'), 'Romance');
+  assert.equal(genreText('SF'), 'SF');
+  assert.equal(joinText(['a', 'b']), 'a・b');
 });

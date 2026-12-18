@@ -1,0 +1,2467 @@
+{
+  "stats/descriptive": {
+    "hook": {
+      "title": "Two ramen shops both sell \"100 bowls a day on average.\" Should they prep the same amount?",
+      "lead": [
+        "Over 5 days, shop A sold 98, 101, 100, 99, and 102 bowls, and shop B sold 60, 140, 100, 40, and 160 bowls. Both average exactly 100 bowls. But only shop A can get by with prepping a little over 100 bowls every day; shop B has days when it sells out and days when lots is left over.",
+        "When you sum up data with numbers, you need both \"roughly how much\" (a measure of central tendency) and \"how much it varies\" (a measure of spread). Machine learning uses these 2 kinds of numbers all the time too: when standardizing features, detecting outliers, choosing a value to fill in missing values, and so on."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "There are 3 ways to describe the \"middle\"",
+        "paragraphs": [
+          "A single number that describes the \"middle\" of the data is called a measure of central tendency. The most common is the mean: add everything up and divide by the count. The value that lands in the middle when you sort the data from smallest to largest is the median, and the value that appears most often is the mode.",
+          "The mean of 2, 4, 9, 100 is 28.75, but the median is 6.5, the mean of 4 and 9 (with an even count, you average the middle 2 values). The mean gets pulled hard by the extreme value 100, while the median is barely affected. In this figure, raise the 5th person's annual income and see how differently the mean and the median move."
+        ],
+        "demo": {
+          "id": "site:stats/descriptive"
+        },
+        "quick": {
+          "q": "In the data 1, 2, 3, 4, 100, if you change 100 to 1000, what happens to the median?",
+          "choices": [
+            "It gets larger",
+            "It doesn't change",
+            "It gets smaller"
+          ],
+          "answer": "It doesn't change",
+          "why": "The median is set by the 3rd value in sorted order, 3, and doesn't depend on how large the end values are."
+        }
+      },
+      {
+        "heading": "Measure spread by the square of the \"distance from the mean\"",
+        "paragraphs": [
+          "Each data value minus the mean is called a deviation. If you just add up the deviations, the pluses and minuses cancel out and the total is always 0, so that can't measure how big the spread is.",
+          "So you square the deviations to make the signs match, and take their mean. That's the variance, and its square root, which brings you back to the original units, is the standard deviation. Shop A from the opening has a variance of 2 and a standard deviation of about 1.41 bowls; shop B has a variance of 2080 and a standard deviation of about 45.6 bowls. Same mean, very different spread."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the deviations are $-3,\\ -1,\\ 1,\\ 3$, what is the mean of the squared deviations (the variance dividing by $n$)?",
+          "choices": null,
+          "answer": "5",
+          "why": "$(9+1+1+9)/4=5$."
+        }
+      },
+      {
+        "heading": "To estimate the whole population's variance from a sample, divide by $n-1$",
+        "paragraphs": [
+          "If the data you have is the entire group you want to study (the population), divide the sum of squared deviations by the count $n$ (the population variance). When you want to estimate the variance of the whole from a sample, a part taken out of it, use the unbiased variance, which divides by $n-1$.",
+          "The sample mean is the value that ends up closest to that sample itself. So deviations measured from the sample mean tend to come out smaller than deviations measured from the true mean, and dividing by $n-1$ corrects for exactly this shortfall. For 2, 4, 6, the sum of squared deviations is 8; dividing by $n$ gives about 2.67, and dividing by $n-1$ gives 4."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You estimate the population variance from the sample 1, 4, 7. What is the unbiased variance (dividing by $n-1$)?",
+          "choices": null,
+          "answer": "9",
+          "why": "The mean is 4 and the sum of squared deviations is $9+0+9=18$; dividing by $n-1=2$ gives 9."
+        }
+      },
+      {
+        "heading": "See the \"shape\" with a frequency distribution and a histogram",
+        "paragraphs": [
+          "A frequency distribution is a table that splits the range of values into intervals (classes) and counts how many values fall in each (the frequency). Dividing a frequency by the total count gives the relative frequency, and adding up from the lowest class gives the cumulative frequency.",
+          "A histogram draws a frequency distribution as rectangular bars. When the classes aren't all the same width, set each bar's height to \"frequency ÷ class width\" so that the rectangle's area is proportional to the frequency. You can see at a glance where the peak is, whether the shape has a long tail to the right (is skewed right), and any values far from the rest."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a histogram whose classes have different widths, what do you use as the height of each rectangle?",
+          "choices": [
+            "The frequency itself",
+            "Frequency × class width",
+            "Frequency ÷ class width"
+          ],
+          "answer": "Frequency ÷ class width",
+          "why": "So that the area (height × width) is proportional to the frequency."
+        }
+      },
+      {
+        "heading": "Find outliers with a box plot",
+        "paragraphs": [
+          "The values at the points that split sorted data into 4 equal parts are called quartiles: the 25% point is the first quartile $Q_1$, and the 75% point is the third quartile $Q_3$ (the 50% point is the median). $Q_3-Q_1$ is called the interquartile range (IQR), and it shows how wide the middle half of the data is spread.",
+          "A box plot draws a box from $Q_1$ to $Q_3$, with the median as a line inside the box. Under a commonly used rule, values greater than $Q_3+1.5\\times\\mathrm{IQR}$ and values less than $Q_1-1.5\\times\\mathrm{IQR}$ are drawn as dots, as outliers. In this figure, move one dot farther to the right and check where it turns red (an outlier). An outlier isn't necessarily an error, so decide how to handle it after checking the cause."
+        ],
+        "demo": {
+          "id": "stats/descriptive:box-strip"
+        },
+        "quick": {
+          "q": "If $Q_1=4$ and $Q_3=10$, what is the upper boundary $Q_3+1.5\\times\\mathrm{IQR}$?",
+          "choices": null,
+          "answer": "19",
+          "why": "The IQR is $10-4=6$, so the boundary is $10+1.5\\times6=19$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of the measures of central tendency",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw 3 numbers that describe the \"middle.\" Precisely, they are defined as follows. The mean (arithmetic mean) $\\bar{x}$ of data $x_1,\\dots,x_n$ is the total divided by the count $n$."
+        ],
+        "formulas": [
+          "\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n}x_i"
+        ],
+        "after": [
+          "The median is the value that lands in the middle when the data is sorted from smallest to largest. If $n$ is odd, it's the $\\frac{n+1}{2}$th value; if $n$ is even, it's the mean of the $\\frac{n}{2}$th and $\\frac{n}{2}+1$th values. Example: the median of 2, 4, 9, 100 is $(4+9)/2=6.5$.",
+          "The mode is the value that appears most often (example: for 1, 3, 3, 5 it's 3). It's a measure of central tendency you can use even for unordered categorical data like blood type (a nominal scale). When several values tie for most frequent, the mode isn't a single value.",
+          "Because the median is found from the value at the middle rank, it is hardly affected when the size of an extreme value far from the middle changes. This property is called being \"robust to outliers.\" The mean uses every value, so it reflects information from the whole data set, but it gets pulled by extreme values.",
+          "In right-skewed distributions such as income, the mean is often larger than the median, but how the measures of central tendency compare depends on the distribution. Look at the shape of the distribution to choose which measure to use.",
+          "Common mistake: to find the median, sort first and then take the middle. If you forget to sort, you'll get it wrong."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Deviation, variance, and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about the \"distance from the mean.\" Precisely, this is the deviation $x_i-\\bar{x}$, and its sum is always 0, as the first formula below shows. So we define the mean of the squared deviations as the population variance $\\sigma^2$, and its nonnegative square root as the standard deviation $\\sigma$. These definitions treat the data you have as the population itself."
+        ],
+        "formulas": [
+          "\\sum_{i=1}^{n}(x_i-\\bar{x})=0",
+          "\\sigma^2=\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^2=\\frac{1}{n}\\sum_{i=1}^{n}x_i^2-\\bar{x}^2,\\qquad \\sigma=\\sqrt{\\sigma^2}"
+        ],
+        "after": [
+          "The right-hand side of the second formula (mean of the squares − square of the mean) is a form for computation, obtained by expanding the left-hand side.",
+          "The unit of the variance is the original unit squared (yen² for yen). The standard deviation has the same unit as the mean, so you can read them together, as in \"mean ± standard deviation.\"",
+          "Example: 2, 4, 6 has mean 4, deviations $-2,0,2$, and sum of squared deviations 8, so the population variance is $8/3\\approx2.67$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Unbiased variance and sample standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"to estimate the whole population's variance from a sample, divide by $n-1$.\" Precisely, this means the unbiased variance $s^2$ below."
+        ],
+        "formulas": [
+          "s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2,\\qquad E[s^2]=\\sigma^2"
+        ],
+        "after": [
+          "Assumption: you have a sample $x_1,\\dots,x_n$ ($n\\ge2$) drawn independently from the same distribution, from a population with a finite population variance $\\sigma^2$. Then the expected value of $s^2$ equals the population variance (unbiasedness). The expected value of the version that divides by $n$ is $\\frac{n-1}{n}\\sigma^2$, which on average comes out smaller than the population variance.",
+          "The square root $s$ of the unbiased variance is often called the sample standard deviation.",
+          "Common mistake: for the same data 2, 4, 6, the variance is $8/3\\approx2.67$ if you treat it as the population, and the unbiased variance is $8/2=4$ if you treat it as a sample. Always check whether the problem says to \"divide by $n$\" or \"divide by $n-1$.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why dividing by $n-1$ makes it unbiased",
+        "fold": "derivation",
+        "paragraphs": [
+          "Earlier we said \"deviations measured from the sample mean come out smaller.\" Precisely, this can be written as the identity below. With population mean $\\mu$, the first formula holds for any data, and taking the expected value of both sides gives the second formula."
+        ],
+        "formulas": [
+          "\\sum_{i=1}^{n}(x_i-\\bar{x})^2=\\sum_{i=1}^{n}(x_i-\\mu)^2-n(\\bar{x}-\\mu)^2",
+          "E\\left[\\sum_{i=1}^{n}(x_i-\\bar{x})^2\\right]=n\\sigma^2-n\\cdot\\frac{\\sigma^2}{n}=(n-1)\\sigma^2"
+        ],
+        "after": [
+          "In the second formula, we used $E[(x_i-\\mu)^2]=\\sigma^2$ and $E[(\\bar{x}-\\mu)^2]=\\sigma^2/n$, which follow from the assumption of independent, identically distributed data. Dividing both sides by $n-1$ gives $E[s^2]=\\sigma^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The variance of several groups combined",
+        "fold": null,
+        "paragraphs": [
+          "The variance earlier was the spread within one group. When you combine several groups whose means and variances are known, the variance of the whole is, precisely, the sum of \"the mean of the within-group variances\" and \"the spread of the group means.\" Let group $g$ have $n_g$ people, mean $\\bar{x}_g$, and variance $\\sigma_g^2$ (dividing by $n_g$), and let the total number of people be $N=\\sum_g n_g$."
+        ],
+        "formulas": [
+          "\\bar{x}=\\frac{1}{N}\\sum_g n_g\\bar{x}_g",
+          "\\sigma^2_{\\text{total}}=\\underbrace{\\frac{1}{N}\\sum_g n_g\\sigma_g^2}_{\\text{within groups}}+\\underbrace{\\frac{1}{N}\\sum_g n_g(\\bar{x}_g-\\bar{x})^2}_{\\text{between groups}}"
+        ],
+        "after": [
+          "Example: if group 1 is 3, 5 (mean 4, variance 1) and group 2 is 7, 9 (mean 8, variance 1), the overall mean is 6. The within-group term is $(2\\cdot1+2\\cdot1)/4=1$ and the between-group term is $\\{2(4-6)^2+2(8-6)^2\\}/4=4$, so the overall variance is 5. Computing directly from 3, 5, 7, 9 also gives $(9+1+1+9)/4=5$, which matches.",
+          "You can also get the same value by taking each group's mean of squares $\\sigma_g^2+\\bar{x}_g^2$, averaging them weighted by group size, and subtracting the square of the overall mean $\\bar{x}^2$ (mean of the squares − square of the mean).",
+          "Common mistake: if you only average the group variances weighted by group size, you miss the part due to the groups having different means (the between-group term)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Frequency distributions and histograms",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw frequency distributions and histograms. Precisely, you build them as follows. Split the range of values into non-overlapping intervals (classes), and let the frequency $f_j$ be the number of data values that fall in class $j$."
+        ],
+        "formulas": [
+          "\\text{relative frequency}=\\frac{f_j}{n},\\qquad \\text{cumulative frequency}=f_1+f_2+\\cdots+f_j,\\qquad \\text{rectangle height}=\\frac{f_j}{\\text{class width}_j}"
+        ],
+        "after": [
+          "When the classes have equal widths, you can draw adjacent rectangles with classes on the horizontal axis and frequency on the vertical axis (the ratio of heights then equals the ratio of areas). When the class widths differ, set the height to frequency ÷ class width so that each rectangle's area is proportional to its frequency.",
+          "A frequency distribution shows you where the peak is, how lopsided the distribution is, and whether there are values far from the rest."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find quartiles",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the values at the points that split the data into 4 equal parts.\" There are several definitions of these; precisely, here we use the following method. Number the sorted data starting from 0 as $x_{(0)}\\le x_{(1)}\\le\\cdots\\le x_{(n-1)}$, take the position of the $q$ quantile as $h=(n-1)q$, and linearly interpolate between the values on either side."
+        ],
+        "formulas": [
+          "Q(q)=x_{(\\lfloor h\\rfloor)}+(h-\\lfloor h\\rfloor)\\left(x_{(\\lfloor h\\rfloor+1)}-x_{(\\lfloor h\\rfloor)}\\right),\\qquad h=(n-1)q"
+        ],
+        "after": [
+          "$Q_1=Q(0.25)$, median $=Q(0.5)$, and $Q_3=Q(0.75)$, and the interquartile range is $\\mathrm{IQR}=Q_3-Q_1$. When $h$ is an integer, there's no interpolation: it's just $x_{(h)}$.",
+          "Example: for 1, 2, 4, 7, 9, the position of $Q_1$ is $4\\times0.25=1$, so its value is 2; the position of $Q_3$ is 3, so its value is 7. If the position were 2.25, you'd interpolate 0.25 of the way between the values at positions 2 and 3 (the 3rd and 4th values).",
+          "Common mistake: software and textbooks compute quartiles in several different ways, and with little data the values can differ slightly. Follow the method the problem specifies."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Box plots and the outlier rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the boundary where a dot turns red.\" Precisely, these are the following 2 values."
+        ],
+        "formulas": [
+          "\\text{lower boundary}=Q_1-1.5\\times\\mathrm{IQR},\\qquad \\text{upper boundary}=Q_3+1.5\\times\\mathrm{IQR}"
+        ],
+        "after": [
+          "A box plot draws a box from $Q_1$ to $Q_3$, with the median as a line inside the box. Under a commonly used rule, values below the lower boundary and values above the upper boundary are drawn as dots, as outliers, and the whiskers extend to the smallest and largest data values within the two boundaries.",
+          "The IQR is used because quartiles, unlike the mean or standard deviation, are hard for the outliers themselves to pull around.",
+          "An outlier isn't necessarily an error. If it's a typo, you fix or remove it, but if it's a genuinely rare event, it's important information. Check the cause before deciding how to handle it."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The monthly overtime hours of 8 people in a department were 3, 7, 30, 4, 5, 3, 6, 2. Find the mean, median, and mode, and consider which one is suitable for describing this department's \"typical overtime.\"",
+        "steps": [
+          "The mean is the total $3+7+30+4+5+3+6+2=60$ divided by 8, which is 7.5 hours.",
+          "Sorted from smallest to largest: 2, 3, 3, 4, 5, 6, 7, 30. Since $n=8$ is even, the median is the mean of the 4th and 5th values, $(4+5)/2=4.5$.",
+          "The value that appears most often is 3 (twice), so the mode is 3.",
+          "7 of the 8 people worked 7 hours or less, yet the mean is 7.5 hours. The mean is being pulled up by the one person with 30 hours. To describe a typical value, the median, which is robust to outliers, is suitable."
+        ],
+        "answer": "The mean is 7.5 hours, the median is 4.5 hours, and the mode is 3 hours. The median (4.5 hours), which is hardly affected by outliers, is suitable as the typical value."
+      },
+      {
+        "prompt": "At a factory, 5 randomly chosen parts weighed 5, 7, 8, 10, 10 (g). Treating this as a sample, find the sample standard deviation as the square root of the unbiased variance, which divides the sum of squared deviations by $n-1$ (to 2 decimal places). Also find the variance when the data is treated as the population.",
+        "steps": [
+          "The mean is $40/5=8$. The deviations are $-3,\\ -1,\\ 0,\\ 2,\\ 2$.",
+          "The squared deviations are 9, 1, 0, 4, 4, and their sum is 18.",
+          "Treating the data as the population, divide by $n=5$: the variance is $18/5=3.6$.",
+          "Estimating the population from the sample, divide by $n-1=4$: the unbiased variance is $18/4=4.5$. Its square root, $\\sqrt{4.5}\\approx2.121$, is the sample standard deviation."
+        ],
+        "answer": "The sample standard deviation is about 2.12 g (the variance treating the data as the population is 3.6)."
+      },
+      {
+        "prompt": "A website's number of inquiries over 10 days was 1, 3, 4, 6, 7, 8, 9, 11, 12, 40 (sorted). Find the quartiles by linear interpolation at the 0-based position $(n-1)q$. Taking \"$Q_3+1.5\\times\\mathrm{IQR}$\" as the upper boundary, find the boundary value and decide whether any day is an outlier.",
+        "steps": [
+          "Since $n=10$, the position of $Q_1$ is $9\\times0.25=2.25$. The value at position 2 is 4 and the value at position 3 is 6, so $Q_1=4+0.25\\times(6-4)=4.5$.",
+          "The position of $Q_3$ is $9\\times0.75=6.75$. The value at position 6 is 9 and the value at position 7 is 11, so $Q_3=9+0.75\\times(11-9)=10.5$.",
+          "The IQR is $10.5-4.5=6$. The upper boundary is $10.5+1.5\\times6=19.5$.",
+          "40 inquiries exceeds 19.5, so it's an outlier. In a box plot, the upper whisker extends to 12, the largest value within the boundary, and 40 is drawn as a dot. Check whether there was a cause, such as a campaign."
+        ],
+        "answer": "The upper boundary is 19.5, and the day with 40 inquiries is an outlier."
+      }
+    ],
+    "summary": [
+      "The 3 measures of central tendency are the mean (total ÷ count), the median (the middle after sorting), and the mode (the most frequent value); the median is robust to outliers.",
+      "The variance is the mean of the squared deviations, and the standard deviation is its square root. Divide by $n$ if you treat the data as the population, and by $n-1$ to estimate the population variance from a sample (unbiased variance).",
+      "In a box plot built from quartiles, values below $Q_1-1.5\\,\\mathrm{IQR}$ and above $Q_3+1.5\\,\\mathrm{IQR}$ are drawn as dots, as outliers, and you decide how to handle them after checking the cause."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/correlation": {
+    "hook": {
+      "title": "If sales are higher in months with more ad spending, will doubling the ads raise sales?",
+      "lead": [
+        "Looking at one shop's records, the months with more ad spending also had more visitors. How strongly two things \"move together\" like this can be measured with numbers called covariance and the correlation coefficient.",
+        "But maybe ads and sales just both went up together during busy seasons like the end of the year. Moving together and one causing the other are different things, and if you mix them up, you end up spending money on measures that don't work. On this page, we'll look in turn at how to measure the strength of a relationship and how to think so you aren't fooled by relationships that only look real."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Whether they move together shows in the \"product of deviations\"",
+        "paragraphs": [
+          "If you draw a vertical and a horizontal line on a scatter plot at the mean of $x$ and the mean of $y$, the plane is split into 4 sections. For points in the upper right (both above their means) and lower left (both below their means), the product of deviations $(x_i-\\bar{x})(y_i-\\bar{y})$ is positive. For points in the upper left and lower right, it's negative.",
+          "The mean of this product over all the points is the covariance. If it's positive, there's an upward-sloping trend; if negative, a downward-sloping trend. In this figure, move the points and check which section a point should go in to increase the covariance."
+        ],
+        "demo": {
+          "id": "stats/correlation:scatter-drag"
+        },
+        "quick": {
+          "q": "For a point where $x$ is below its mean and $y$ is above its mean, what is the product of deviations?",
+          "choices": [
+            "Positive",
+            "Negative",
+            "0"
+          ],
+          "answer": "Negative",
+          "why": "The deviation of $x$ is negative and the deviation of $y$ is positive, so the product is negative."
+        }
+      },
+      {
+        "heading": "Remove the units and you get the correlation coefficient",
+        "paragraphs": [
+          "Covariance has a weakness. Just changing height from cm to m makes its value 1/100 as large, so you can't judge the strength of a relationship from the size of the value.",
+          "So you divide the covariance by the standard deviations of $x$ and $y$ to remove the units. This is Pearson's correlation coefficient $r$, and it is always at least $-1$ and at most $1$. The closer it is to $1$, the more the points gather along an upward-sloping line; the closer to $-1$, the more they gather along a downward-sloping line."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you change height from cm to m, what happens to the correlation coefficient between height and weight?",
+          "choices": [
+            "It becomes 1/100",
+            "It becomes 100 times larger",
+            "It doesn't change"
+          ],
+          "answer": "It doesn't change",
+          "why": "Both the covariance and the standard deviation of height become 1/100 as large, and they cancel out in the division."
+        }
+      },
+      {
+        "heading": "$r$ only measures \"straight-line\" relationships",
+        "paragraphs": [
+          "If you take $y=x^2$ for $x=-2,-1,0,1,2$, $y$ is completely determined by $x$, yet the correlation coefficient comes out exactly 0. That's because the downward slope of the left half of the U and the upward slope of the right half cancel out.",
+          "Conversely, adding just 1 stray point to a cloud of unrelated points can make $r$ large. Press \"U shape\" and \"Random + 1 outlier\" in this figure to check. Don't judge a correlation coefficient by the number alone; always look at the scatter plot too."
+        ],
+        "demo": {
+          "id": "stats/correlation:scatter-drag:presets"
+        },
+        "quick": {
+          "q": "If the correlation coefficient is 0, can you say that $x$ and $y$ have no relationship at all?",
+          "choices": [
+            "Yes, definitely",
+            "No, you can't"
+          ],
+          "answer": "No, you can't",
+          "why": "It only means there's no straight-line relationship; a relationship like a U shape is still possible."
+        }
+      },
+      {
+        "heading": "A third variable drives both",
+        "paragraphs": [
+          "Ice cream sales and the number of people taken to the hospital for heatstroke are positively correlated, but ice cream doesn't cause heatstroke. Temperature increases both. A correlation like this, which appears because of a third variable even though there's no causal relationship, is called a spurious correlation (an apparent correlation).",
+          "A third variable that affects both the variable you think of as the cause and the outcome is called a confounder. If you remove the part that temperature can explain with a straight line from both ice cream sales and heatstroke cases, and then measure the correlation between what's left, you get the partial correlation coefficient."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you call a third variable that affects both the variable you think of as the cause and the outcome?",
+          "choices": [
+            "Confounder",
+            "Mediator",
+            "Target variable"
+          ],
+          "answer": "Confounder",
+          "why": "When there's a confounder, you can't read causation from correlation."
+        }
+      },
+      {
+        "heading": "The whole and its breakdown can lead to opposite conclusions",
+        "paragraphs": [
+          "When you compare ad designs A and B, A can have the higher purchase rate on both PC and smartphone, and yet when you total everything up, B comes out higher. This happens when B was shown mostly to PC viewers, who have a higher purchase rate to begin with.",
+          "When which option is better flips like this between the overall totals and the totals by subgroup (stratum), it's called Simpson's paradox. In this figure, change the share of B shown on PC and see how the overall purchase rate changes. Which totals to trust is decided by thinking about what the confounder is."
+        ],
+        "demo": {
+          "id": "stats/correlation:simpson"
+        },
+        "quick": {
+          "q": "The device is related both to where the ads were shown and to the purchase rate. Which comparison is appropriate?",
+          "choices": [
+            "The overall totals",
+            "Either is the same",
+            "Comparing by device"
+          ],
+          "answer": "Comparing by device",
+          "why": "The device is a confounder, so you look at the difference between designs in a comparison that holds the device fixed."
+        }
+      },
+      {
+        "heading": "To check causation, assign by lottery",
+        "paragraphs": [
+          "Estimating \"how $y$ changes if you change $x$\" is causal inference. The most reliable method is a randomized controlled trial (RCT): if you split the subjects into a treatment group and a control group by lottery, the distributions of confounders, known and unknown, are balanced in expectation. A/B tests on the web follow the same idea.",
+          "With observational data, where you can't run an experiment, you split into strata by the confounder and compare, as in the previous step, then re-average the results of each stratum using each stratum's share of the whole (backdoor adjustment). However, this method can't remove confounders you didn't measure."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you split subjects into treatment and control groups by lottery, what happens to the distribution of confounders between the groups?",
+          "choices": [
+            "Always matches exactly",
+            "Balanced in expectation",
+            "Skewed toward the treatment group"
+          ],
+          "answer": "Balanced in expectation",
+          "why": "Because it's a lottery, no bias gets in, and on average the two groups have the same distribution (differences due to chance remain)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Covariance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the mean of the products of deviations.\" Precisely, this is the covariance $s_{xy}$ below (here we use $n$ as the denominator)."
+        ],
+        "formulas": [
+          "s_{xy}=\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})(y_i-\\bar{y})"
+        ],
+        "after": [
+          "If the sum of the products of deviations is positive, the covariance is positive; if negative, negative. The sign is set by the total size of the products, not by the number of points.",
+          "Example: for $x=[1,2,3]$ and $y=[2,3,7]$, $\\bar{x}=2$ and $\\bar{y}=4$, and the deviations are $-1,0,1$ for $x$ and $-2,-1,3$ for $y$. The products are $2,0,3$, which sum to 5, so the covariance is $5/3\\approx1.67$.",
+          "If $x$ and $y$ are independent and have finite variances, the population covariance is 0. However, the sample covariance you compute from your data varies from sample to sample, so it won't necessarily be exactly 0. Also, a covariance of 0 doesn't necessarily mean independence."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Pearson's correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"removed the units.\" Precisely, this is the value below, the covariance divided by the product of the 2 standard deviations, defined when $s_x>0$ and $s_y>0$."
+        ],
+        "formulas": [
+          "r_{xy}=\\frac{s_{xy}}{s_x s_y}=\\frac{\\sum_{i}(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum_{i}(x_i-\\bar{x})^2}\\sqrt{\\sum_{i}(y_i-\\bar{y})^2}},\\qquad -1\\le r_{xy}\\le1"
+        ],
+        "after": [
+          "A variable whose values are all the same has a standard deviation of 0, so its correlation coefficient with another variable can't be defined. $r=1$ ($-1$) happens when all the points lie on 1 straight line with a positive (negative) slope.",
+          "Some conventions use $n-1$ instead of $n$ in the denominator. If you use the same denominator for the covariance and the standard deviations, it cancels out, so the correlation coefficient is the same either way. The value of the covariance itself does depend on the denominator, so follow what the problem specifies.",
+          "For constants $a,c\\neq0$ and $b,d$, the correlation coefficient of $ax+b$ and $cy+d$ is $r_{xy}$ if $ac>0$ and $-r_{xy}$ if $ac<0$. This is why changing units (cm → m) doesn't change the correlation coefficient."
+        ],
+        "back": true
+      },
+      {
+        "heading": "What the correlation coefficient doesn't show",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"$r$ only measures straight-line relationships.\" Precisely, Pearson's correlation coefficient is a measure of only the strength of a straight-line (linear) association. For a U-shaped relationship like $y=x^2$, $r$ can be close to 0 even though there's a strong relationship (if the $x$ values are placed symmetrically around 0, it's exactly 0).",
+          "A few outliers can change $r$ a lot. Don't judge by the number alone; check the scatter plot too. Also, a large $r$ doesn't necessarily mean there's a causal relationship."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Partial correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the correlation between what's left after removing the part a third variable can explain with a straight line.\" Precisely, this is the partial correlation coefficient $r_{xy\\cdot z}$ below. When the 3 correlation coefficients are defined and $|r_{xz}|<1$ and $|r_{yz}|<1$, it can be computed with the following formula."
+        ],
+        "formulas": [
+          "r_{xy\\cdot z}=\\frac{r_{xy}-r_{xz}\\,r_{yz}}{\\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}"
+        ],
+        "after": [
+          "The $r_{xz}r_{yz}$ in the numerator is the covariance between the predicted parts when standardized $x$ and $y$ are each linearly regressed on $z$. It's subtracted from $r_{xy}$, and the result is divided by the product of the standard deviations of what's left (the residuals), bringing it back to the $-1$ to $1$ scale. When $|r_{xz}|=1$ or the like, the residual variance is 0 and it can't be defined.",
+          "If the partial correlation is close to 0 even though the original correlation was high, you can say that \"once the part linearly explained by $z$ is removed, the straight-line association weakens.\" However, that alone doesn't let you conclude that $z$ is a confounder and that the original correlation was spurious."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Spurious correlation, confounding, mediators, and colliders",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a third variable drives both.\" Precisely, this is confounding. A variable that affects both the variable you think of as the cause, $x$, and the outcome, $y$, is called a confounder, and a correlation that appears because of a confounder even though there's no causal relationship is called a spurious correlation (an apparent correlation). When there's confounding, you can't read causation from correlation.",
+          "A third variable isn't always a confounder. When you want to estimate the total effect of $x$ on $y$, adjusting for a mediator $z$ along the way ($x\\to z\\to y$) removes the effect that passes through $z$, and you can no longer capture the total effect. When estimating a direct effect, you consider adjusting for the mediator, under the additional assumptions that requires.",
+          "Also, adjusting for a collider $z$ that is influenced by both $x$ and $y$ ($x\\to z\\leftarrow y$) can create a non-causal association and bias the estimate. Deciding whether there's spurious correlation or confounding requires thinking through the causal relationships among the variables. Furthermore, partial correlation can't remove confounders you didn't measure."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Simpson's paradox",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the whole and its breakdown can lead to opposite conclusions.\" Precisely, this is the phenomenon called Simpson's paradox. When you split into strata by a confounder and compare (stratification), which option is better can flip compared with the overall totals. With observational data, where you can't run an experiment, you adjust for confounding with methods like this stratification.",
+          "The flip is caused by lopsided allocation of people to each group. For example, if a treatment is used mostly on severely ill patients, its overall recovery rate can look low even if it does well within each stratum. Which totals to trust is judged by thinking about what the confounder is."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Causal inference and randomized controlled trials",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"assign by lottery.\" Precisely, this is a randomized controlled trial (RCT). Causal inference is the approach of estimating \"how $y$ changes if you change $x$,\" and the typical ways of wrongly reading causation from correlation are (1) confounding, (2) reverse causation ($y$ causes $x$), and (3) chance.",
+          "If you split the subjects into a treatment group and a control group by lottery, the distributions of confounders, known and unknown, are balanced in expectation. In a properly conducted trial, you can estimate the causal effect of the treatment from the difference in average outcomes between the groups. However, because of chance variation, you also evaluate the uncertainty of the estimate with tools such as confidence intervals. A/B tests are also based on this idea."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Backdoor adjustment",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"re-average the results of each stratum using each stratum's share of the whole.\" Precisely, this is the first formula below (backdoor adjustment). We write the probability of $Y$ when the treatment $X$ is fixed to $x$ from outside as $P(Y=y\\mid do(X=x))$. For comparison, the ordinary conditional probability is shown as the second formula (there, the stratum weights are $P(Z=z\\mid X=x)$)."
+        ],
+        "formulas": [
+          "P(Y=y\\mid do(X=x))=\\sum_{z}P(Y=y\\mid X=x,Z=z)\\,P(Z=z)",
+          "P(Y=y\\mid X=x)=\\sum_{z}P(Y=y\\mid X=x,Z=z)\\,P(Z=z\\mid X=x)"
+        ],
+        "after": [
+          "Condition: the adjustment variables $Z$ must satisfy the backdoor criterion. That is, no variable in $Z$ is a descendant of $X$ (a variable determined under the influence of $X$), and $Z$ blocks every path between $X$ and $Y$ that starts with an arrow into $X$ (backdoor paths). In addition, $P(X=x,Z=z)>0$ is needed for each $z$ you use.",
+          "The average treatment effect is $P(Y=1\\mid do(X=1))-P(Y=1\\mid do(X=0))$. When people with the confounder are concentrated in the treatment group, the simple difference built from the second formula and the adjusted difference built from the first formula differ a lot, and can even have opposite signs.",
+          "Example: if $P(Z=1)=0.5$ and the improvement rates are $P(Y=1\\mid X=1,Z=1)=0.4$, $P(Y=1\\mid X=1,Z=0)=0.9$, $P(Y=1\\mid X=0,Z=1)=0.2$, and $P(Y=1\\mid X=0,Z=0)=0.8$, then $P(Y=1\\mid do(X=1))=0.4\\cdot0.5+0.9\\cdot0.5=0.65$ and $P(Y=1\\mid do(X=0))=0.2\\cdot0.5+0.8\\cdot0.5=0.5$, so the average treatment effect is $0.15$.",
+          "Common mistake: the weights are each stratum's share of the whole, $P(Z=z)$, not its share within the treatment group, $P(Z=z\\mid X=x)$. Also, if there are confounders you didn't measure, this adjustment can't remove them."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A shop recorded its ad spending $x$ (in 10,000 yen) and number of visitors $y$ (in hundreds) over 4 weeks and got $x=[2,4,6,8]$ and $y=[1,3,2,6]$ (the same position is the same week). Find the covariance with denominator $n$, and from it find the correlation coefficient. Round the correlation coefficient at the 3rd decimal place and write it to 2 decimal places.",
+        "steps": [
+          "The means are $\\bar{x}=5$ and $\\bar{y}=3$.",
+          "The deviations are $-3,-1,1,3$ for $x$ and $-2,0,-1,3$ for $y$. The products are $6,0,-1,9$, which sum to 14. The covariance is $14/4=3.5$.",
+          "The variance of $x$ is $(9+1+1+9)/4=5$, so $s_x=\\sqrt{5}$. The variance of $y$ is $(4+0+1+9)/4=3.5$, so $s_y=\\sqrt{3.5}$.",
+          "$r=3.5/\\sqrt{5\\times3.5}=3.5/\\sqrt{17.5}\\approx0.8367$."
+        ],
+        "answer": "The covariance is 3.5 and the correlation coefficient is about 0.84, a strong positive correlation."
+      },
+      {
+        "prompt": "In a school survey, the correlation coefficient between sleep time $x$ and grades $y$ was $r_{xy}=0.5$. Their correlation coefficients with a household lifestyle score $z$ were $r_{xz}=0.6$ and $r_{yz}=0.5$. Find the partial correlation coefficient $r_{xy\\cdot z}$, which removes the influence of $z$, rounding at the 3rd decimal place to 2 decimal places.",
+        "steps": [
+          "The numerator is $0.5-0.6\\times0.5=0.5-0.3=0.2$.",
+          "The denominator is $\\sqrt{(1-0.36)(1-0.25)}=\\sqrt{0.64\\times0.75}=\\sqrt{0.48}\\approx0.6928$.",
+          "$0.2/0.6928\\approx0.2887$. It dropped from the original 0.5, so you can say that once the part linearly explained by lifestyle $z$ is removed, the straight-line association between sleep time and grades weakens. Whether $z$ is a confounder is judged not from this number alone but by thinking through the causal relationships among the variables."
+        ],
+        "answer": "The partial correlation coefficient is about 0.29."
+      },
+      {
+        "prompt": "An online shop compared the purchase rates of 2 ad designs, A and B. Each viewer's device (PC or smartphone) was determined before the ad was shown, and within each device, viewers were randomly assigned to A or B (the assignment ratio differs by device). For A, 50 of 200 PC viewers and 96 of 800 smartphone viewers made a purchase. For B, 184 of 800 PC viewers and 22 of 200 smartphone viewers made a purchase. Find A's overall purchase rate (%) without distinguishing devices, and consider which design should be rated higher.",
+        "steps": [
+          "The purchase rates by device are PC 25% and smartphone 12% for A, and PC 23% and smartphone 11% for B. A is higher on both devices.",
+          "A's overall purchase rate is $(50+96)/1000=14.6\\%$. B's overall purchase rate is $(184+22)/1000=20.6\\%$. Overall, B is higher, so the ranking flips (Simpson's paradox).",
+          "The flip happens because B was shown mostly to PC viewers, who have a high purchase rate. Within each device, viewers were assigned at random, so a comparison that holds the device mix fixed (comparing by device) lets you compare the designs. However, the observed differences include sampling variation."
+        ],
+        "answer": "A's overall purchase rate is 14.6%. Overall, B looks better, but in a comparison that holds the device mix fixed, A has the higher purchase rate on both devices, so A can be rated higher. However, since the observed differences include sampling variation, you should also check the uncertainty with tools such as confidence intervals."
+      }
+    ],
+    "summary": [
+      "Covariance is the mean of the products of deviations, and the correlation coefficient $r$, which divides it by the product of the 2 standard deviations, satisfies $-1\\le r\\le1$ regardless of units. $r$ only measures straight-line relationships.",
+      "Confounders create correlation without causation (spurious correlation). Partial correlation is the correlation after removing the part a third variable can linearly explain, but that alone can't establish confounding, and adjusting for a mediator or a collider introduces bias.",
+      "The most reliable way to estimate a causal effect is a randomized controlled trial (A/B test). With observational data, you adjust for confounding by stratification or backdoor adjustment $\\sum_z P(Y\\mid X=x,Z=z)P(Z=z)$, and the phenomenon where which option is better flips depending on how you total the data is called Simpson's paradox."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/probability": {
+    "hook": {
+      "title": "Can \"75% of buyers use a smartphone\" and \"30% of smartphone visitors buy\" come from the same data?",
+      "lead": [
+        "Counting 100 visitors to an online shop, 15 used a smartphone and bought, 35 used a smartphone and didn't buy, 5 used a PC and bought, and 45 used a PC and didn't buy. From this table you can say both \"75% of the people who bought used a smartphone\" and \"30% of the smartphone users bought.\"",
+        "The same table gives different numbers because the \"share of whom\" is different. Conditional probability is what handles this \"of whom\" properly, and together with random variables, expected value, and variance, it forms the foundation for Bayes' theorem, estimation and testing, and machine learning models that output probabilities."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Match outcomes to numbers: random variables",
+        "paragraphs": [
+          "If $X$ is the number that comes up when you roll a die once, $X$ is one of 1 to 6, and for a fair die each value has a probability, as in $P(X=3)=\\frac{1}{6}$. A variable like this, whose value is determined by the outcome of a trial and whose values each have a probability, is called a random variable.",
+          "A random variable that takes separate, gapped values, like a die roll or a count of defective items, is a discrete random variable; one that takes continuous values, like height or waiting time, is a continuous random variable. For a discrete random variable, the probabilities of all possible values always add up to 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With a fair die, what is the probability that the number $X$ that comes up is even?",
+          "choices": [
+            "$\\frac{1}{6}$",
+            "$\\frac{1}{2}$",
+            "$\\frac{2}{3}$"
+          ],
+          "answer": "$\\frac{1}{2}$",
+          "why": "$P(X=2)+P(X=4)+P(X=6)=3/6=1/2$."
+        }
+      },
+      {
+        "heading": "Count with a table: joint and marginal probability",
+        "paragraphs": [
+          "Turn the 100 people from the opening into proportions (probabilities) and put them in a table. The probability that 2 things happen at the same time, such as \"smartphone\" and \"purchase,\" is called a joint probability, written $P(\\text{smartphone},\\text{purchase})=0.15$.",
+          "$\\begin{array}{c|cc|c} & \\text{purchase} & \\text{no purchase} & \\text{total}\\\\ \\hline \\text{smartphone} & 0.15 & 0.35 & 0.50\\\\ \\text{PC} & 0.05 & 0.45 & 0.50\\\\ \\hline \\text{total} & 0.20 & 0.80 & 1\\end{array}$",
+          "A probability that looks at only one of the two is called a marginal probability, and you get it by adding up a row or column of the table. For example, $P(\\text{smartphone})=0.15+0.35=0.50$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the weather is only ever rain or sun, and $P(\\text{rain},\\text{traffic jam})=0.1$ and $P(\\text{sun},\\text{traffic jam})=0.2$, what is $P(\\text{traffic jam})$? (as a decimal)",
+          "choices": null,
+          "answer": "0.3",
+          "why": "Add up the traffic-jam column: $0.1+0.2=0.3$."
+        }
+      },
+      {
+        "heading": "Conditional probability: \"narrow the world\" and divide",
+        "paragraphs": [
+          "For \"the share of smartphone users among the people who bought,\" you narrow the world down to just the people who bought ($0.15+0.05=0.20$) and look at the share within it who also used a smartphone (0.15). $P(\\text{smartphone}\\mid\\text{purchase})=0.15/0.20=0.75$.",
+          "The other direction, \"the share who bought among smartphone users,\" narrows to smartphone (0.50), so $P(\\text{purchase}\\mid\\text{smartphone})=0.15/0.50=0.30$. The numerator is the same joint probability, but what you divide by (the condition) is different, so the value changes. In this figure, tap a row or column heading and watch the denominator switch."
+        ],
+        "demo": {
+          "id": "stats/probability:joint-table"
+        },
+        "quick": {
+          "q": "If $P(B)=0.4$ and the probability that $A$ and $B$ happen together is $P(A\\cap B)=0.1$, what is $P(A\\mid B)$? (as a decimal)",
+          "choices": null,
+          "answer": "0.25",
+          "why": "You narrow to $B$ and divide, so it's $0.1/0.4=0.25$."
+        }
+      },
+      {
+        "heading": "If knowing doesn't change anything, it's \"independent\"",
+        "paragraphs": [
+          "When $P(A\\cap B)=P(A)P(B)$ holds, $A$ and $B$ are said to be independent. Then, if $P(B)>0$, $P(A\\mid B)=P(A)$: knowing that $B$ happened doesn't change how likely $A$ is.",
+          "When you roll a die twice, the 1st roll doesn't affect the 2nd, so the probability of getting 6 both times is $\\frac{1}{6}\\times\\frac{1}{6}=\\frac{1}{36}$. In the table from the opening, $P(\\text{purchase}\\mid\\text{smartphone})=0.30$ differs from $P(\\text{purchase})=0.20$, so device and purchase are not independent."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $A$ and $B$ are independent with $P(A)=0.5$ and $P(B)=0.4$, what is $P(A\\cap B)$? (as a decimal)",
+          "choices": null,
+          "answer": "0.2",
+          "why": "They're independent, so you multiply: $0.5\\times0.4=0.2$."
+        }
+      },
+      {
+        "heading": "Expected value is \"the average if you repeat many times\"",
+        "paragraphs": [
+          "The expected value $E[X]$ is the average of the possible values, weighted by their probabilities. For a die, $E[X]=(1+2+3+4+5+6)\\times\\frac{1}{6}=3.5$, a value that never comes up on a single roll.",
+          "If you roll the same die many times and average the results, the average gets closer to 3.5 as the number of rolls grows. Try increasing the number of rolls in this figure. For the first few rolls the average swings a lot, but after a few hundred it settles near 3.5."
+        ],
+        "demo": {
+          "id": "stats/probability:dice-average"
+        },
+        "quick": {
+          "q": "What is the expected value of $X$, which takes the values 0 and 10 with probabilities 0.8 and 0.2?",
+          "choices": null,
+          "answer": "2",
+          "why": "$0\\times0.8+10\\times0.2=2$."
+        }
+      },
+      {
+        "heading": "Variance and \"adding or multiplying by a constant\"",
+        "paragraphs": [
+          "The variance $V[X]$ shows how widely the values are spread around the expected value; it's the expected value of the squared distance from the expected value. For calculation, the form \"expected value of the square − square of the expected value,\" that is, $E[X^2]-(E[X])^2$, is handy.",
+          "Adding a constant $b$ to $X$ just shifts the whole distribution, so the expected value goes up by $b$ but the spread doesn't change, and no $b$ remains in the variance. Multiplying by $a$ multiplies the distance from the expected value by $a$ too, and since that gets squared, the variance becomes $a^2$ times as large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $V[X]=5$, what is $V[X+100]$?",
+          "choices": null,
+          "answer": "5",
+          "why": "Adding a constant doesn't change the spread, so the variance stays 5."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Random variables and probability distributions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a variable whose value is determined by the outcome and whose values each have a probability.\" Precisely, this is a random variable. If a discrete random variable $X$ can take the values $x_1,x_2,\\dots$, each value's probability is 0 or more and they total 1 (since some value always comes up)."
+        ],
+        "formulas": [
+          "P(X=x_i)\\ge0,\\qquad \\sum_{i} P(X=x_i) = 1"
+        ],
+        "after": [
+          "For a continuous random variable, the probability that, say, a height is exactly 170.0 cm is 0, and the probability of falling in an interval is expressed as the area under the probability density function $f(x)$: $P(a\\le X\\le b)=\\int_a^b f(x)\\,dx$ ($f(x)\\ge0$, and the integral over everything is 1). The shapes of distributions are covered in detail in the \"Probability distributions\" item.",
+          "Machine learning models also handle chance variation in data in the language of probability. For example, a classification model that outputs probabilities predicts \"the probability that this image is a cat,\" but whether those predicted probabilities match the actual rates of occurrence needs to be evaluated separately."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Joint and marginal probability",
+        "fold": null,
+        "paragraphs": [
+          "Each cell of the earlier table is, precisely, a joint probability $P(X=x,Y=y)$ ($P(A\\cap B)$ for events), and the row and column totals are marginal probabilities. You get a marginal probability by adding up the joint probabilities over all values of the other variable."
+        ],
+        "formulas": [
+          "P(X=x)=\\sum_{y}P(X=x,Y=y)"
+        ],
+        "after": [
+          "Example: if $Y$ takes only 0 and 1, then $P(X=1)=P(X=1,Y=0)+P(X=1,Y=1)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditional probability and the multiplication rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"narrow the world and divide.\" Precisely, this is the definition of conditional probability below: the probability that $A$ happens when you know $B$ has happened, defined when $P(B)>0$. The second formula is the definition with both sides multiplied by $P(B)$ (the multiplication rule)."
+        ],
+        "formulas": [
+          "P(A\\mid B) = \\frac{P(A\\cap B)}{P(B)} \\quad (P(B)>0)",
+          "P(A\\cap B) = P(A\\mid B)\\,P(B) \\quad (P(B)>0)"
+        ],
+        "after": [
+          "Example: if $P(B)=0.5$ and $P(A\\cap B)=0.1$, then $P(A\\mid B)=0.1\\div0.5=0.2$. What sets it apart from the joint probability is that the denominator is $P(B)$ rather than the whole, 1.",
+          "Common mistake: when $P(A)>0$ and $P(B)>0$, $P(A\\mid B)$ and $P(B\\mid A)$ are generally different values, because the former divides by $P(B)$ and the latter by $P(A)$. What connects the two is \"Bayes' theorem.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The law of total probability",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"added up a column of the table to get a marginal probability.\" Using conditional probability, this becomes, precisely, the law of total probability below. When $B_1,\\dots,B_m$ are mutually exclusive and cover everything (exactly 1 of them always happens), and each has $P(B_j)>0$, the following holds."
+        ],
+        "formulas": [
+          "P(A)=\\sum_{j=1}^{m}P(A\\mid B_j)\\,P(B_j)"
+        ],
+        "after": [
+          "Example: if a disease has a prevalence of 1%, a patient tests positive with probability 0.9, and a non-patient tests positive with probability 0.05, then $P(\\text{positive})=0.9\\times0.01+0.05\\times0.99=0.0585$. By the definition of conditional probability, the share of patients among those who test positive is $0.009/0.0585\\approx0.154$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Independence",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"knowing doesn't change how likely it is.\" Precisely, this means the following formula holds, and then $A$ and $B$ are said to be independent."
+        ],
+        "formulas": [
+          "P(A\\cap B)=P(A)\\,P(B)"
+        ],
+        "after": [
+          "Then, if $P(B)>0$, $P(A\\mid B)=P(A)$. Discrete random variables $X$ and $Y$ are independent when $P(X=x,Y=y)=P(X=x)P(Y=y)$ holds for all $x,y$.",
+          "Common mistake: independent and mutually exclusive are different things. If $P(A)>0$, $P(B)>0$, and $A$ and $B$ are mutually exclusive (can't happen at the same time), then $P(A\\cap B)=0\\neq P(A)P(B)$, so they are not independent."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Expected value",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the average weighted by probability.\" Precisely, this is the expected value $E[X]$ below. Here we deal with the case $E[|X|]<\\infty$ (the expected value exists). For a discrete random variable, you add up the products of values and probabilities; for a continuous random variable with density function $f(x)$, you use an integral."
+        ],
+        "formulas": [
+          "E[X] = \\sum_i x_i P(X=x_i) \\quad (\\text{discrete}),\\qquad E[X]=\\int_{-\\infty}^{\\infty} x f(x)\\,dx \\quad (\\text{continuous})"
+        ],
+        "after": [
+          "Example: if $X$ takes the values 1, 2 with probabilities 0.4, 0.6, then $E[X]=1\\times0.4+2\\times0.6=1.6$.",
+          "If you repeat independent trials that follow the same distribution, the average of the values you get approaches the expected value as the number of trials grows (the law of large numbers). That's why the die average earlier approached 3.5."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Variance and standard deviation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the spread around the expected value.\" Precisely, this is the variance $V[X]$ below, defined when $E[X^2]<\\infty$. With $\\mu=E[X]$, you square the distance from the expected value and take its expected value. The nonnegative square root of the variance is called the standard deviation."
+        ],
+        "formulas": [
+          "V[X] = E[(X-\\mu)^2] = E[X^2] - (E[X])^2"
+        ],
+        "after": [
+          "We square so that positive and negative distances don't cancel out. The second equality comes from expanding the definition: $E[X^2]-2\\mu E[X]+\\mu^2=E[X^2]-\\mu^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties of constant multiples and sums",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"adding a constant doesn't change the variance, and multiplying by $a$ multiplies it by $a^2$.\" Precisely, these are the following formulas ($a,b$ are constants)."
+        ],
+        "formulas": [
+          "E[aX+b] = aE[X] + b, \\qquad V[aX+b] = a^2 V[X]"
+        ],
+        "after": [
+          "Example: if $V[X]=4$, then $V[3X+1]=9\\times4=36$.",
+          "For sums, if the expected values of $X$ and $Y$ are finite, $E[X+Y]=E[X]+E[Y]$ holds whether or not they are independent. On the other hand, $V[X+Y]=V[X]+V[Y]$ holds, given that $E[X^2]$ and $E[Y^2]$ are finite, only in cases such as when $X$ and $Y$ are independent. In general, $V[X+Y]=V[X]+V[Y]+2\\,\\mathrm{Cov}(X,Y)$, and if they are independent, the covariance $\\mathrm{Cov}(X,Y)$ is 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: $V[aX+b]=a^2V[X]$",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier formula follows right away when you put the property of expected values $E[aX+b]=a\\mu+b$ into the definition of variance."
+        ],
+        "formulas": [
+          "V[aX+b]=E\\left[\\{(aX+b)-(a\\mu+b)\\}^2\\right]=E\\left[a^2(X-\\mu)^2\\right]=a^2V[X]"
+        ],
+        "after": [
+          "$b$ disappears in the subtraction, and $a$ is squared and comes outside."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The number $X$ of defective items a factory produces in a day is 0, 1, or 2, with probabilities $0.5$, $0.3$, and $0.2$, respectively. Find the expected value and variance of $X$.",
+        "steps": [
+          "First check that the probabilities total $0.5+0.3+0.2=1$.",
+          "The expected value is the sum of the products of values and probabilities: $E[X]=0\\times0.5+1\\times0.3+2\\times0.2=0.7$.",
+          "Next find the expected value of the square: $E[X^2]=0^2\\times0.5+1^2\\times0.3+2^2\\times0.2=0.3+0.8=1.1$.",
+          "The variance is $V[X]=E[X^2]-(E[X])^2=1.1-0.7^2=1.1-0.49=0.61$."
+        ],
+        "answer": "The expected value is 0.7 items and the variance is 0.61."
+      },
+      {
+        "prompt": "For visitors to an online shop, let $X$ be \"1 if they accessed from a smartphone, 0 if from a PC,\" and $Y$ be \"1 if they made a purchase, 0 if not.\" The joint probabilities are $P(X=1,Y=1)=0.15$, $P(X=1,Y=0)=0.35$, $P(X=0,Y=1)=0.05$, and $P(X=0,Y=0)=0.45$. Find the probability $P(X=1\\mid Y=1)$ that a person who made a purchase accessed from a smartphone.",
+        "steps": [
+          "The condition is \"made a purchase,\" so use the marginal probability $P(Y=1)$ as the denominator. Adding up the $Y=1$ column gives $P(Y=1)=0.15+0.05=0.2$.",
+          "The numerator is the joint probability of \"smartphone\" and \"purchase,\" $P(X=1,Y=1)=0.15$.",
+          "$P(X=1\\mid Y=1)=0.15\\div0.2=0.75$.",
+          "For comparison, find the other direction too: $P(X=1)=0.15+0.35=0.5$, so $P(Y=1\\mid X=1)=0.15\\div0.5=0.3$. You can see that reversing the direction of the condition changes the value."
+        ],
+        "answer": "$P(X=1\\mid Y=1)$ is 0.75."
+      },
+      {
+        "prompt": "The temperature $X$ (Celsius) measured by a sensor has expected value $E[X]=10$ and variance $V[X]=9$. Find the expected value and variance of $Y=1.8X+32$, the temperature converted to Fahrenheit.",
+        "steps": [
+          "For the expected value, $E[aX+b]=aE[X]+b$ gives $E[Y]=1.8\\times10+32=50$.",
+          "In the variance, the added constant 32 disappears and the coefficient is squared: $V[Y]=1.8^2\\times9=3.24\\times9=29.16$.",
+          "Looking at the standard deviations, which are in matching units, $\\sqrt{9}=3$ has become $\\sqrt{29.16}=5.4=1.8\\times3$, confirming that the width of the spread is exactly 1.8 times as large."
+        ],
+        "answer": "$Y$ has expected value 50 and variance 29.16."
+      }
+    ],
+    "summary": [
+      "A random variable is a variable whose value is determined by the outcome of a trial; if it's discrete, its probabilities total 1. Adding up a row or column of a joint probability table gives a marginal probability.",
+      "Conditional probability $P(A\\mid B)=P(A\\cap B)/P(B)$ is the proportion after narrowing the world to the condition $B$, and $P(A\\mid B)$ and $P(B\\mid A)$ are generally different values. If $P(A\\cap B)=P(A)P(B)$, they are independent.",
+      "The expected value is the average weighted by probability, the variance is $E[X^2]-(E[X])^2$, and $E[aX+b]=aE[X]+b$ and $V[aX+b]=a^2V[X]$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/bayes": {
+    "hook": {
+      "title": "You test positive on a test with 90% sensitivity. Is the chance you're actually sick also 90%?",
+      "lead": [
+        "A test for a certain disease flags 90% of patients as positive, and wrongly flags only 5% of healthy people as positive. 2% of the whole population has this disease. If you're told you tested positive, how likely is it that you really have the disease?",
+        "Bayes' theorem is the formula that recomputes the probability of a cause (sick or not) from an observation (a positive result). It underlies naive Bayes classifiers that detect spam email and Bayesian estimation, which updates probabilities each time new data arrives. You'll get the answer in the first step just by counting people."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Turn it into numbers of people and count",
+        "paragraphs": [
+          "Think of 1000 people. 2% of them, 20 people, are sick, and 90% of those, 18 people, test positive. Of the 980 healthy people, 5%, or 49 people, also test positive by mistake.",
+          "That's $18+49=67$ positive people in total, and only 18 of them are actually sick. So the probability of being sick given a positive result is $18/67\\approx0.27$, about 27%. Healthy people vastly outnumber sick people, so even a 5% error rate produces more people than the sick group does.",
+          "In this figure, change the prevalence and the false positive rate, and look at the share of red dots among the positive people (the dots inside frames)."
+        ],
+        "demo": {
+          "id": "stats/bayes:population-grid"
+        },
+        "quick": {
+          "q": "Out of 1000 people, 18 are sick and positive, and 49 are healthy and positive. Which is closest to the probability of being sick given a positive result?",
+          "choices": [
+            "About 90%",
+            "About 27%",
+            "About 2%"
+          ],
+          "answer": "About 27%",
+          "why": "Of the 67 positives, 18 are sick, so it's $18/67\\approx0.27$."
+        }
+      },
+      {
+        "heading": "\"Positive if sick\" and \"sick if positive\" are different things",
+        "paragraphs": [
+          "The test's 90% performance is $P(\\text{positive}\\mid\\text{sick})$, the share of sick people who test positive. What you want to know is the reverse, $P(\\text{sick}\\mid\\text{positive})$, the share of positive people who are sick.",
+          "The former divides by the 20 sick people and the latter by the 67 positive people, so the values are completely different. $P(\\text{positive}\\mid\\text{sick})$ is called sensitivity, the probability of judging a healthy person negative is called specificity, and the probability of wrongly judging a healthy person positive (the false positive rate) is $1-\\text{specificity}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the probability of correctly judging a healthy person negative called?",
+          "choices": [
+            "Sensitivity",
+            "Prevalence",
+            "Specificity"
+          ],
+          "answer": "Specificity",
+          "why": "Specificity $=P(\\text{negative}\\mid\\text{healthy})$, and the false positive rate is $1-$ specificity."
+        }
+      },
+      {
+        "heading": "As a formula: \"posterior ∝ likelihood × prior\"",
+        "paragraphs": [
+          "Writing the earlier calculation as a formula gives $P(\\text{sick}\\mid\\text{positive})=\\dfrac{P(\\text{positive}\\mid\\text{sick})\\,P(\\text{sick})}{P(\\text{positive})}$. This is Bayes' theorem, and the denominator $P(\\text{positive})$ is the same thing as the first step's 67 positive people ÷ 1000 people $=0.067$.",
+          "How plausible it is before seeing the data, $P(\\text{sick})=0.02$, is called the prior probability; the value after seeing it, $P(\\text{sick}\\mid\\text{positive})$, is the posterior probability; and $P(\\text{positive}\\mid\\text{sick})$, which expresses \"how likely a positive result is if the person is sick,\" is called the likelihood. The posterior probability is proportional to the product of the likelihood and the prior probability."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $P(A)=0.5$, $P(B\\mid A)=0.4$, and $P(B)=0.5$, what is $P(A\\mid B)$?",
+          "choices": null,
+          "answer": "0.4",
+          "why": "$0.4\\times0.5/0.5=0.4$."
+        }
+      },
+      {
+        "heading": "The result changes a lot depending on the prior probability",
+        "paragraphs": [
+          "With the same test, if it's flu season and the prevalence is 20%, then of 1000 people, 200 are sick and 180 of them test positive, and 40 of the 800 healthy people are false positives. The probability of being sick given a positive result rises to $180/220\\approx0.82$.",
+          "The test's performance is the same, yet just changing the prior probability moved the posterior probability from about 27% to about 82%. When testing for a rare disease, even a high-performing test can produce positives who are mostly healthy people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If the test's performance stays the same and only the prevalence goes up, what happens to the posterior probability given a positive result?",
+          "choices": [
+            "It goes up",
+            "It goes down",
+            "It doesn't change"
+          ],
+          "answer": "It goes up",
+          "why": "There are more sick people, so the share of sick people among the positives goes up."
+        }
+      },
+      {
+        "heading": "Test again, and the posterior becomes the next prior",
+        "paragraphs": [
+          "A person who tested positive takes the same test once more and is positive again. If we assume the 2 results don't affect each other once we know whether the person is sick (conditional independence), we just take the 1st posterior probability, about 0.269, as the prior probability and do the same calculation again.",
+          "Working it out gives $\\dfrac{0.9\\times0.269}{0.9\\times0.269+0.05\\times0.731}\\approx0.87$, so if both tests are positive, the probability of being sick is about 87%. Updating like this, using the posterior probability as the next prior probability each time data arrives, is the Bayesian way of thinking. Press \"Test again\" in this figure to check."
+        ],
+        "demo": {
+          "id": "stats/bayes:population-grid:retest"
+        },
+        "quick": {
+          "q": "In the 2nd calculation, what is the posterior probability from the 1st test used as?",
+          "choices": [
+            "Likelihood",
+            "Prior probability",
+            "Constant in the denominator"
+          ],
+          "answer": "Prior probability",
+          "why": "You take the posterior probability as the next prior probability and use Bayes' theorem again."
+        }
+      },
+      {
+        "heading": "Naive Bayes: multiply the likelihood of each word",
+        "paragraphs": [
+          "To detect junk email (spam), you compute for each class a score of \"prior probability × the product of how likely each word is (its likelihood),\" compare them, and predict the class with the larger score. Because it makes the simple (naive) assumption that words are independent once the class is fixed, it's called a naive Bayes classifier.",
+          "One thing to watch out for: if a word never appears in the spam in the training data, that word's probability becomes 0, and the whole spam score becomes 0. Laplace smoothing, which adds 1 to each word's count, prevents this. In this figure, add and remove words, and see how the result changes with and without smoothing."
+        ],
+        "demo": {
+          "id": "stats/bayes:naive-words"
+        },
+        "quick": {
+          "q": "Without smoothing, what is the spam score of an email containing a word that never appears in the spam training data?",
+          "choices": [
+            "It becomes 1",
+            "It doesn't change",
+            "It becomes 0"
+          ],
+          "answer": "It becomes 0",
+          "why": "That word's probability is 0, so the whole product becomes 0."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Bayes' theorem",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the share of sick people among the positive people.\" Precisely, this is the conditional probability $P(A\\mid B)=P(A\\cap B)/P(B)$, which can be defined only when $P(B)>0$. Below, we assume $P(A)>0$ and $P(B)>0$.",
+          "The joint probability $P(A\\cap B)$ can be written both as $P(A)P(B\\mid A)$ and as $P(B)P(A\\mid B)$ (the probability that both happen, broken down in a different order). Setting these 2 equal and dividing both sides by $P(B)$ gives Bayes' theorem (Bayes' rule) below."
+        ],
+        "formulas": [
+          "P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B)}"
+        ],
+        "after": [
+          "$P(A)$, how plausible $A$ is before seeing the data, is called the prior probability, and $P(A\\mid B)$, how plausible it is after observing $B$, is called the posterior probability. $P(B\\mid A)$ expresses \"how likely the observation $B$ is, assuming $A$,\" and is called the likelihood.",
+          "In other words, the content of the theorem is that \"the posterior probability is proportional to the product of the likelihood and the prior probability.\" The denominator $P(B)$ is the value that makes the posterior probabilities add up to 1.",
+          "A typical application is inferring a cause from an observed result (sick or not from a positive test; which machine made a defective item). However, you can't judge causal relationships from conditional probabilities alone.",
+          "Common mistake: $P(A\\mid B)$ and $P(B\\mid A)$ are different things. Even if \"the probability of testing positive if sick\" is 0.99, \"the probability of being sick if positive\" isn't necessarily 0.99. Bayes' theorem is the formula for swapping the two."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to find the denominator (the law of total probability)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we built \"the denominator by splitting into sick and healthy and adding up.\" Precisely, this is the law of total probability. When $A_1,A_2,\\dots$ are a finite or countable number of mutually exclusive events that together cover everything, the following holds. The second formula is the posterior probability with that as its denominator."
+        ],
+        "formulas": [
+          "P(B) = \\sum_{i:\\,P(A_i)>0} P(B \\mid A_i)\\,P(A_i)",
+          "P(A_k \\mid B) = \\frac{P(B \\mid A_k)\\,P(A_k)}{\\sum_{i:\\,P(A_i)>0} P(B \\mid A_i)\\,P(A_i)}"
+        ],
+        "after": [
+          "For candidates with $P(A_i)=0$, $P(B\\mid A_i)$ can't be defined as an ordinary conditional probability, so they are left out of the sum. Leaving them out doesn't change the value of $P(B)$. The second formula can be used when $P(A_k)>0$ and the denominator $P(B)$ is positive.",
+          "Example: suppose factory X makes 70% of the products and factory Y makes 30%, with defect rates of 1% at X and 4% at Y. The overall share of defective items is $0.7\\times0.01+0.3\\times0.04=0.019$, and the probability that a defective item came from Y is $0.012/0.019\\approx0.63$. Y produces less but has a high defect rate, so among defective items alone, it's the majority."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing terms and false positives",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we used \"sensitivity,\" \"specificity,\" and \"false positive rate.\" Precisely, these are the following conditional probabilities."
+        ],
+        "formulas": [
+          "\\text{sensitivity}=P(\\text{positive}\\mid\\text{patient}),\\quad \\text{specificity}=P(\\text{negative}\\mid\\text{non-patient}),\\quad \\text{false positive rate}=P(\\text{positive}\\mid\\text{non-patient})=1-\\text{specificity}"
+        ],
+        "after": [
+          "With prevalence $p$, sensitivity $s$, and false positive rate $f$, the share of true positives in the whole population is $ps$ and the share of false positives is $(1-p)f$. If $(1-p)f>ps$, the share of false positives exceeds the share of true positives.",
+          "In terms of people, this means the expected number of false positives exceeds the expected number of true positives. When $p$ is very small, this condition is easy to meet even if $f$ is small. However, if $f=0$, false positives don't happen.",
+          "Common mistake: for \"the probability that a non-patient tests positive\" in the denominator, use the false positive rate $1-\\text{specificity}$. Be careful not to plug in the specificity itself."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sequential updating",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"used the 1st posterior probability as the 2nd prior probability.\" Precisely, this is the calculation below. If observations $B_1$ and $B_2$ are conditionally independent given $A$ or $A^c$ (not $A$), then taking $P(A\\mid B_1)$, updated with $B_1$, as the prior probability and applying Bayes' theorem again gives the posterior probability that uses both observations together. The second formula computes the same value in one go from the original prior probability $P(A)$."
+        ],
+        "formulas": [
+          "P(A\\mid B_1,B_2)=\\frac{P(B_2\\mid A)\\,P(A\\mid B_1)}{P(B_2\\mid A)\\,P(A\\mid B_1)+P(B_2\\mid A^c)\\,P(A^c\\mid B_1)}",
+          "P(A\\mid B_1,B_2)=\\frac{P(B_1\\mid A)P(B_2\\mid A)P(A)}{P(B_1\\mid A)P(B_2\\mid A)P(A)+P(B_1\\mid A^c)P(B_2\\mid A^c)P(A^c)}"
+        ],
+        "after": [
+          "Example: with prevalence 2%, sensitivity 0.9, and false positive rate 0.05, if you test positive twice, the 1st posterior probability is $0.018/0.067\\approx0.269$ and the 2nd is $0.9\\times0.269/(0.9\\times0.269+0.05\\times0.731)\\approx0.869$.",
+          "Common mistake: when conditional independence doesn't hold, for example when the 2 results tend to be wrong together for some reason other than whether the person is sick, you can't use this multiplication."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: Bayes' theorem in terms of odds",
+        "fold": "advanced",
+        "paragraphs": [
+          "Written in terms of odds (probability it happens ÷ probability it doesn't), the earlier update is just a multiplication. When the denominators aren't 0, the following holds."
+        ],
+        "formulas": [
+          "\\frac{P(A\\mid B)}{P(A^c\\mid B)}=\\frac{P(B\\mid A)}{P(B\\mid A^c)}\\cdot\\frac{P(A)}{P(A^c)}"
+        ],
+        "after": [
+          "The $\\frac{P(B\\mid A)}{P(B\\mid A^c)}$ on the right-hand side is called the likelihood ratio. In the test example, the likelihood ratio is $0.9/0.05=18$; multiplying the prior odds $0.02/0.98$ by 18 gives posterior odds of about 0.367, which converts back to a probability of $0.367/1.367\\approx0.269$. If conditionally independent observations keep coming, you just keep multiplying by their likelihood ratios."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Naive Bayes classifier",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we used \"prior probability × the product of each word's likelihood.\" Precisely, this is the score of a naive Bayes classifier. Here we deal with the case where the features $x_1,\\dots,x_n$ take discrete values, such as whether a word is present or how many times it appears. The posterior probability of class $C$ is proportional to $P(C)P(x_1,\\dots,x_n\\mid C)$.",
+          "Estimating the joint probability of the features directly would require a huge amount of data. So if you assume that \"once the class is fixed, the features are conditionally independent,\" you can split the likelihood into a product of conditional probabilities, one per feature."
+        ],
+        "formulas": [
+          "P(C \\mid x_1, \\dots, x_n) \\propto P(C) \\prod_{i=1}^{n} P(x_i \\mid C)",
+          "\\hat{C}=\\operatorname*{arg\\,max}_{C}\\ P(C) \\prod_{i=1}^{n} P(x_i \\mid C)"
+        ],
+        "after": [
+          "If you only need to decide which class it is, you just pick the class with the largest score. If you need the probability values, then, when the total of the scores is positive, divide each score by that total to get the model's posterior probabilities. If all the scores are 0, you can't normalize, and you need a fix such as the smoothing described below.",
+          "For continuous features, the probability of taking exactly some value is usually 0, so you use the conditional probability density $p(x_i\\mid C)$ instead of $P(x_i\\mid C)$. For example, Gaussian naive Bayes uses the density of a normal distribution estimated for each class in computing the score.",
+          "The independence assumption often doesn't hold in reality, but the method is fast to compute, can learn from little data, and gives practical accuracy in document classification."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Zero probabilities and Laplace smoothing",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"added 1 to each word's count.\" Precisely, this is Laplace smoothing, below. In multinomial naive Bayes, let $n_{C,w}$ be the number of times word $w$ appears in class $C$, $N_C$ the total number of word occurrences in class $C$, and $|V|$ the vocabulary size."
+        ],
+        "formulas": [
+          "P(w \\mid C) = \\frac{n_{C,w}+1}{N_C+|V|}",
+          "P(w \\mid C) = \\frac{n_{C,w}+\\alpha}{N_C+\\alpha|V|}\\qquad(\\alpha>0)"
+        ],
+        "after": [
+          "If a word in the vocabulary never appears in a class's training data, maximum likelihood estimation (count ÷ total) makes that word's conditional probability 0, and for any document containing the word, the class's whole product becomes 0.",
+          "Since you add 1 to each word's count, you also add the vocabulary size to the denominator, so the probabilities still total 1. The second formula, which adds a general positive value $\\alpha$ instead of 1, is called additive smoothing.",
+          "Unknown words that never appear anywhere in the training data aren't in the vocabulary in the first place. How to handle them, for example ignoring them or giving the vocabulary a special word for unknown words, is decided separately as part of designing the vocabulary."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A product is made at several factories. For a randomly chosen product, let $A$ be \"made at factory X\" and $B$ be \"defective.\" The share of all products made at factory X is $P(A)=0.2$, the probability that a product from factory X is defective is $P(B\\mid A)=0.05$, and the overall defect rate is $P(B)=0.025$. When a defective item is found, find the probability $P(A\\mid B)$ that it was made at factory X.",
+        "steps": [
+          "Substitute into Bayes' theorem $P(A\\mid B)=P(B\\mid A)P(A)/P(B)$. $P(A)$ is the prior probability, and $P(B\\mid A)$ is the likelihood.",
+          "The numerator is $0.05\\times0.2=0.01$.",
+          "Dividing this by $P(B)=0.025$ gives $0.01/0.025=0.4$. The observation \"it's defective\" has updated the probability that it was made at factory X from the prior probability $0.2$ to the posterior probability $0.4$."
+        ],
+        "answer": "The probability that a defective item was made at factory X is $P(A\\mid B)=0.4$."
+      },
+      {
+        "prompt": "An infectious disease has a prevalence of $2\\%$. The test's sensitivity is $90\\%$ and its specificity is $90\\%$. When a randomly chosen person is judged positive, find the posterior probability that the person is actually infected, to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "The prior probabilities are $P(\\text{infected})=0.02$ and $P(\\text{not infected})=0.98$. The likelihood is $P(\\text{positive}\\mid\\text{infected})=0.9$. The false positive rate is $P(\\text{positive}\\mid\\text{not infected})=1-0.9=0.1$.",
+          "Find the probability of a positive result with the law of total probability: $P(\\text{positive})=0.9\\times0.02+0.1\\times0.98=0.018+0.098=0.116$.",
+          "The posterior probability is $0.018/0.116\\approx0.155$.",
+          "Most of the positives are false positives coming from the much larger group of uninfected people. So even though the test is $90\\%$ accurate, the posterior probability stays low."
+        ],
+        "answer": "The probability of actually being infected given a positive result is about $0.16$."
+      },
+      {
+        "prompt": "You classify emails as spam or not spam with naive Bayes. The prior probabilities are $P(\\text{spam})=0.3$ and $P(\\text{not spam})=0.7$. For the word \"prize,\" $P(\\text{prize}\\mid\\text{spam})=0.4$ and $P(\\text{prize}\\mid\\text{not spam})=0.05$. For the word \"invoice,\" $P(\\text{invoice}\\mid\\text{spam})=0.2$ and $P(\\text{invoice}\\mid\\text{not spam})=0.3$. Find the posterior probability that an email containing both words is spam, to 2 decimal places (rounding at the 3rd). Assume the words are conditionally independent given the class, and use only these 2 words as features.",
+        "steps": [
+          "The spam score is \"prior probability × each word's conditional probability\": $0.3\\times0.4\\times0.2=0.024$.",
+          "The not-spam score is $0.7\\times0.05\\times0.3=0.0105$.",
+          "Divide by the total of the scores, $0.024+0.0105=0.0345$, to convert to a probability: $0.024/0.0345\\approx0.696$.",
+          "The spam score is larger, so the email is classified as spam. \"Invoice\" leans toward not spam, but the likelihood ratio of \"prize\" has a bigger effect."
+        ],
+        "answer": "The posterior probability that it's spam is about $0.70$."
+      }
+    ],
+    "summary": [
+      "Bayes' theorem $P(A\\mid B)=P(B\\mid A)P(A)/P(B)$ updates a prior probability to a posterior probability using an observation $B$, and the posterior probability is proportional to likelihood × prior probability. $P(A\\mid B)$ and $P(B\\mid A)$ are different things.",
+      "The denominator $P(B)$ is found with the law of total probability by adding over the candidates. When prevalence is low, many of the positives are false positives even with a high-performing test, and if conditionally independent observations keep coming, you can update by using the posterior probability as the next prior probability.",
+      "Naive Bayes is a classifier that assumes the features are conditionally independent and picks the class with the largest $P(C)\\prod_i P(x_i\\mid C)$; the problem of a probability of 0 is prevented with Laplace smoothing $(n_{C,w}+1)/(N_C+|V|)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/distributions": {
+    "hook": {
+      "title": "If you show an ad with a 4% click-through rate to 100 people, how many will click?",
+      "lead": [
+        "On average it's 4 people, but it won't be exactly 4 every time. Some days it's 2, some days 7. So what's the probability of 0 clicks? Of more than 10?",
+        "A summary of \"which values come up with what probability\" is a probability distribution. Common distributions have names and formulas, and if you know them, you can quickly compute the mean, the spread, and \"the probability of getting at least some value.\" Machine learning uses them too: to interpret outputs as probabilities, to assume how the data was generated, and to evaluate the error of estimates."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Number of hits: the Bernoulli and binomial distributions",
+        "paragraphs": [
+          "A single trial that is either a success (1) or a failure (0), with success probability $p$, follows the Bernoulli distribution. Its expected value is $p$ and its variance is $p(1-p)$.",
+          "The number of successes when you run a trial with success probability $p$ independently $n$ times follows the binomial distribution $B(n,p)$. It's the sum of $n$ Bernoulli variables, so its expected value is $np$ and its variance is $np(1-p)$. The number of clicks when you show an ad with a 4% click-through rate to 100 people is $B(100,0.04)$; the expected value is 4 people, but the probability of exactly 4 is only about 0.20.",
+          "The answers to the opening questions: the probability of 0 clicks is about 1.7%, and the probability of more than 10 is about 0.2%. Press the 0 bar in this figure to check."
+        ],
+        "demo": {
+          "id": "stats/distributions:binom-poisson"
+        },
+        "quick": {
+          "q": "What is the expected value of $B(20,\\ 0.5)$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$np=20\\times0.5=10$."
+        }
+      },
+      {
+        "heading": "Counts of rare events: the Poisson distribution",
+        "paragraphs": [
+          "The number of events that happen in a fixed time or range, like the number of inquiries per hour, can sometimes be described by the Poisson distribution, which is determined by the average count $\\lambda$ alone. $P(X=k)=\\dfrac{\\lambda^k e^{-\\lambda}}{k!}$, and both its expected value and its variance are $\\lambda$.",
+          "The Poisson distribution can also be obtained as the limit of the binomial distribution when you make $n$ large and $p$ small while keeping $np=\\lambda$. In this figure, overlay the Poisson distribution with $\\lambda=4$ on the binomial distribution $B(100,0.04)$, and they have almost the same shape."
+        ],
+        "demo": {
+          "id": "stats/distributions:binom-poisson:overlay"
+        },
+        "quick": {
+          "q": "What is the variance of the Poisson distribution with $\\lambda=3$?",
+          "choices": null,
+          "answer": "3",
+          "why": "For the Poisson distribution, both the expected value and the variance are $\\lambda$."
+        }
+      },
+      {
+        "heading": "The bell shape and standardization: the normal distribution",
+        "paragraphs": [
+          "A distribution that spreads out in a symmetric bell shape centered on the mean $\\mu$, like height or measurement error, is the normal distribution $N(\\mu,\\sigma^2)$. About 68% falls within the mean $\\pm1\\sigma$, about 95% within $\\pm2\\sigma$, and about 99.7% within $\\pm3\\sigma$.",
+          "To find probabilities, you convert to the standard normal distribution $N(0,1)$ by standardizing: subtract the mean and divide by the standard deviation, $Z=(X-\\mu)/\\sigma$. For example, in a normal distribution with mean 50 and standard deviation 10, 70 is $z=2$, and the probability of 70 or more is about 2.3%."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a normal distribution with mean 100 and standard deviation 15, what is $z$ when you standardize 130?",
+          "choices": null,
+          "answer": "2",
+          "why": "$(130-100)/15=2$."
+        }
+      },
+      {
+        "heading": "Take averages and you get a bell shape: the central limit theorem",
+        "paragraphs": [
+          "The distribution of a die roll is flat, not bell-shaped. But if you repeatedly take the average of several dice, the distribution of that average gets closer to a bell shape (a normal distribution) as the number of dice grows.",
+          "This is the central limit theorem, and it holds regardless of the shape of the original distribution (as long as the mean and variance are finite). The sample mean $\\bar{X}$ can be approximated by a normal distribution with mean $\\mu$ and variance $\\sigma^2/n$, and when standardizing it, you divide by $\\sigma/\\sqrt{n}$. In this figure, change the original distribution and $n$, and look at the shape of the histogram of sample means."
+        ],
+        "demo": {
+          "id": "stats/distributions:clt-sampler"
+        },
+        "quick": {
+          "q": "When you take a sample of $n=100$ from a population with a population standard deviation of 20, what is the standard deviation of the sample mean, $\\sigma/\\sqrt{n}$?",
+          "choices": null,
+          "answer": "2",
+          "why": "$20/\\sqrt{100}=20/10=2$."
+        }
+      },
+      {
+        "heading": "When you don't know $\\sigma$, standardize the sample mean with $s$ and get the $t$ distribution",
+        "paragraphs": [
+          "In the previous step, we standardized the deviation of the sample mean $\\bar{X}$ by dividing by $\\sigma/\\sqrt{n}$. But the population standard deviation $\\sigma$ is usually unknown. So you replace it with $s$ computed from the sample (the square root of the unbiased variance, which divides by $n-1$) and use $T=(\\bar{X}-\\mu)/(s/\\sqrt{n})$; when the population is normally distributed, $T$ follows the $t$ distribution with $n-1$ degrees of freedom.",
+          "Since $s$ itself also varies from sample to sample, the $t$ distribution has heavier tails than the normal distribution. As the degrees of freedom grow, the $t$ distribution approaches the standard normal distribution."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "As the degrees of freedom grow, what does the $t$ distribution approach?",
+          "choices": [
+            "The uniform distribution",
+            "The Poisson distribution",
+            "The standard normal distribution"
+          ],
+          "answer": "The standard normal distribution",
+          "why": "The variation in $s$ gets smaller, so it becomes almost the same as dividing by $\\sigma$."
+        }
+      },
+      {
+        "heading": "If there are 2 peaks, use a Gaussian mixture",
+        "paragraphs": [
+          "A distribution with 2 peaks, like height data that mixes adults and children, can't be described by a single normal distribution. Combining several normal distributions with weights (mixing coefficients) $\\pi_k$ gives a Gaussian mixture distribution. The mixing coefficients are 0 or more and total 1.",
+          "Think of it as \"choose component $k$ with probability $\\pi_k$, then draw a value from that normal distribution.\" The probability that an observed value $x$ came from each component (its responsibility) is found with Bayes' theorem by dividing \"$\\pi_k\\times$ the density of component $k$\" by the total over all components, and it's used for soft clustering."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do the mixing coefficients $\\pi_1,\\ \\pi_2$ add up to?",
+          "choices": null,
+          "answer": "1",
+          "why": "The mixing coefficients are the probabilities of choosing each component, so they're 0 or more and total 1."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Probability distributions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"which values come up with what probability.\" Precisely, this is the probability distribution of a random variable. A discrete distribution is described by a probability mass function $P(X=k)$, and a continuous distribution by a probability density function $f(x)$.",
+          "This item covers discrete distributions, whose values are separate (Bernoulli, binomial, Poisson), and the normal distribution, which takes continuous values. It then covers the central limit theorem, which gives the distribution of the sample mean; the $t$ distribution, for the sample mean standardized with $s$; and the Gaussian mixture distribution, which combines several normal distributions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bernoulli distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a single hit or miss.\" Precisely, this is the distribution of a random variable $X$ with $P(X=1)=p$ and $P(X=0)=1-p$ ($0\\le p\\le1$), called the Bernoulli distribution."
+        ],
+        "formulas": [
+          "E[X]=p,\\qquad V[X]=p(1-p)"
+        ],
+        "after": [
+          "The expected value is $E[X]=1\\cdot p+0\\cdot(1-p)=p$. Like $X$, $X^2$ is also 0 or 1, so $E[X^2]=p$, and the variance is $V[X]=E[X^2]-(E[X])^2=p-p^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Binomial distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the number of successes in $n$ trials.\" Precisely, this is the binomial distribution $B(n,p)$ below. The number of successes $X$ when you run a trial with success probability $p$ independently $n$ times follows it, and for $k=0,1,\\dots,n$ it's given by the following formula."
+        ],
+        "formulas": [
+          "P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k},\\qquad E[X]=np,\\qquad V[X]=np(1-p)"
+        ],
+        "after": [
+          "$\\binom{n}{k}$ is the number of ways to choose which $k$ of the $n$ trials are successes. $X$ is the sum of $n$ independent Bernoulli variables, so by the properties of sums of independent variables, both the expected value and the variance are multiplied by $n$, giving $np$ and $np(1-p)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Poisson distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the distribution of a count determined by the average count $\\lambda$ alone.\" Precisely, this is the Poisson distribution below, with parameter $\\lambda>0$, taking the values $k=0,1,2,\\dots$."
+        ],
+        "formulas": [
+          "P(X=k)=\\frac{\\lambda^k e^{-\\lambda}}{k!},\\qquad E[X]=V[X]=\\lambda"
+        ],
+        "after": [
+          "The Poisson distribution is used to describe the number of events that occur in a fixed time or range. It can be used when, for example, the rate of occurrence is constant, the counts in non-overlapping intervals are independent of each other, and the probability of more than one event in a very short interval is small enough.",
+          "Being rare isn't enough on its own: counts of events that cluster together or influence each other generally don't follow the Poisson distribution. It can also be obtained as the limit of the binomial distribution when you make $n$ large and $p$ small while keeping $np=\\lambda$.",
+          "To find the probability of \"$k$ or fewer,\" add up $P(X=0)$ through $P(X=k)$. Note that $P(X=0)=e^{-\\lambda}$, since $0!=1$ and $\\lambda^0=1$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: from the binomial distribution to the Poisson distribution",
+        "fold": "derivation",
+        "paragraphs": [
+          "Earlier we mentioned \"the limit while keeping $np=\\lambda$.\" Precisely, this is the calculation below. Set $p=\\lambda/n$ and let $n\\to\\infty$ while keeping $k$ fixed."
+        ],
+        "formulas": [
+          "\\binom{n}{k}\\left(\\frac{\\lambda}{n}\\right)^k\\left(1-\\frac{\\lambda}{n}\\right)^{n-k}=\\frac{\\lambda^k}{k!}\\cdot\\frac{n(n-1)\\cdots(n-k+1)}{n^k}\\cdot\\left(1-\\frac{\\lambda}{n}\\right)^{n}\\left(1-\\frac{\\lambda}{n}\\right)^{-k}",
+          "\\frac{n(n-1)\\cdots(n-k+1)}{n^k}\\to1,\\qquad\\left(1-\\frac{\\lambda}{n}\\right)^{n}\\to e^{-\\lambda},\\qquad\\left(1-\\frac{\\lambda}{n}\\right)^{-k}\\to1"
+        ],
+        "after": [
+          "The 3 factors approach 1, $e^{-\\lambda}$, and 1, respectively, so the whole thing approaches $\\frac{\\lambda^k}{k!}e^{-\\lambda}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The normal distribution and standardization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a symmetric bell shape.\" Precisely, this is the normal distribution $N(\\mu,\\sigma^2)$ ($\\sigma>0$) with the probability density function below; its mean is $\\mu$ and its variance is $\\sigma^2$. The standardized $Z$ follows the standard normal distribution $N(0,1)$."
+        ],
+        "formulas": [
+          "f(x)=\\frac{1}{\\sqrt{2\\pi}\\,\\sigma}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)",
+          "Z=\\frac{X-\\mu}{\\sigma}\\sim N(0,1),\\qquad P(X\\ge a)=1-\\Phi\\left(\\frac{a-\\mu}{\\sigma}\\right)"
+        ],
+        "after": [
+          "$\\Phi(z)$ is the probability that $Z\\le z$ (the cumulative distribution function of the standard normal distribution): $\\Phi(1)\\approx0.841$, $\\Phi(1.5)\\approx0.933$, and $\\Phi(1.96)\\approx0.975$.",
+          "The probability of falling within the mean $\\pm1\\sigma$ is about 68%, within $\\pm2\\sigma$ about 95%, and within $\\pm3\\sigma$ about 99.7%. It's exactly 95% for $\\pm1.96\\sigma$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The central limit theorem",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"take averages and you get a bell shape.\" Precisely, this is the central limit theorem below. For an independent, identically distributed sample with a finite mean $\\mu$ and variance $0<\\sigma^2<\\infty$, regardless of the shape of the population distribution, the standardized sample mean converges in distribution to the standard normal distribution $N(0,1)$ as $n\\to\\infty$."
+        ],
+        "formulas": [
+          "Z_n=\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}\\xrightarrow{d}N(0,1)\\ (n\\to\\infty),\\qquad \\bar{X}\\approx N\\left(\\mu,\\frac{\\sigma^2}{n}\\right)"
+        ],
+        "after": [
+          "As a consequence, when $n$ is large, the sample mean $\\bar{X}$ can be approximated by $N(\\mu,\\sigma^2/n)$. The variance is $\\sigma^2/n$ because the variance of the sum of $n$ independent values is $n\\sigma^2$, and dividing by $n$ multiplies it by $1/n^2$.",
+          "Common mistake: when standardizing the sample mean, divide by the standard error $\\sigma/\\sqrt{n}$, not by $\\sigma$. Also, the sample size needed for the approximation depends on the shape of the population distribution; distributions with strong skew or rare extreme values may need larger samples."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The $t$ distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the distribution of the sample mean standardized by $s/\\sqrt{n}$.\" Precisely, this is the $t$ distribution with $n-1$ degrees of freedom that $T$ below follows. The assumptions are that $X_1,\\dots,X_n$ independently follow the normal distribution $N(\\mu,\\sigma^2)$ and that $\\sigma$ is unknown."
+        ],
+        "formulas": [
+          "s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(X_i-\\bar{X})^2,\\qquad T=\\frac{\\bar{X}-\\mu}{s/\\sqrt{n}}\\sim t(n-1)"
+        ],
+        "after": [
+          "Because $s$ itself varies, the $t$ distribution has heavier tails than the normal distribution.",
+          "As for which to use: with a normal population, use the standard normal distribution if $\\sigma$ is known and the $t$ distribution if it's unknown. With a normal population, this relationship holds even for large samples, and with many degrees of freedom the $t$ distribution approaches the standard normal distribution.",
+          "Common mistake: for small samples from a non-normal population, there's generally no guarantee that $T$ follows the $t$ distribution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gaussian mixture distributions and responsibilities",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a distribution that combines several normal distributions with weights.\" Precisely, this is the Gaussian mixture distribution in the first formula below. The weights satisfy $\\pi_k\\ge0$ and $\\sum_k\\pi_k=1$, and each component's variance is $\\sigma_k^2>0$. The second formula is the posterior probability (responsibility) $\\gamma_k(x)$ that the observed value $x$ was generated by component $k$."
+        ],
+        "formulas": [
+          "p(x)=\\sum_{k}\\pi_k\\,\\mathcal{N}(x\\mid\\mu_k,\\sigma_k^2)",
+          "\\gamma_k(x)=\\frac{\\pi_k\\,\\mathcal{N}(x\\mid\\mu_k,\\sigma_k^2)}{\\sum_{j}\\pi_j\\,\\mathcal{N}(x\\mid\\mu_j,\\sigma_j^2)}"
+        ],
+        "after": [
+          "The responsibility is Bayes' theorem with the mixing coefficient $\\pi_k$ as the prior probability and the component's density $\\mathcal{N}(x\\mid\\mu_k,\\sigma_k^2)$ as the likelihood. The parameters are usually estimated with the EM algorithm: the E step computes each data point's responsibilities, and the M step updates $\\pi_k,\\mu_k,\\sigma_k^2$ using the responsibilities as weights.",
+          "Example: for $p(x)=0.2\\,\\mathcal{N}(x\\mid0,1)+0.8\\,\\mathcal{N}(x\\mid4,1)$ and $x=1$, with $\\phi$ the density of the standard normal distribution, $\\phi(1)\\approx0.2420$ and $\\phi(3)\\approx0.0044$, so $\\gamma_1=0.2\\times0.2420/(0.2\\times0.2420+0.8\\times0.0044)\\approx0.93$. If you take the ratio of the densities alone without multiplying by the mixing coefficients, you get about 0.98, a different value.",
+          "It can describe data with several peaks and is used for soft clustering.",
+          "Common mistake: this is different from \"the sum of normally distributed variables.\" The sum of independent normal variables is a single normal distribution, but a mixture \"chooses component $k$ with probability $\\pi_k$ and then generates a value,\" so it can have several peaks."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A web ad has a click-through rate of $0.4$. When it's shown independently to $10$ people, the number of people who click, $X$, follows the binomial distribution $B(10,0.4)$. Find the expected value and variance of $X$.",
+        "steps": [
+          "The binomial distribution is the sum of $n$ Bernoulli variables, so $E[X]=np$ and $V[X]=np(1-p)$.",
+          "The expected value is $10\\times0.4=4$ people.",
+          "The variance is $10\\times0.4\\times0.6=2.4$. You get the same result by multiplying the variance of a single trial, $0.4\\times0.6=0.24$, by 10."
+        ],
+        "answer": "The expected value is 4 people and the variance is 2.4."
+      },
+      {
+        "prompt": "Complaint calls to a call center follow a Poisson distribution with an average of $\\lambda=3$ calls per 10 minutes. Find the probability that a given 10-minute period has at most 1 complaint, to 3 decimal places (rounding at the 4th).",
+        "steps": [
+          "At most 1 means 0 or 1, so compute $P(X=0)+P(X=1)$.",
+          "$P(X=0)=\\frac{3^0e^{-3}}{0!}=e^{-3}\\approx0.0498$.",
+          "$P(X=1)=\\frac{3^1e^{-3}}{1!}=3e^{-3}\\approx0.1494$.",
+          "The total is $4e^{-3}\\approx0.1991$."
+        ],
+        "answer": "The probability is about 0.199."
+      },
+      {
+        "prompt": "A part's weight has a population mean of $100$ g and a population standard deviation of $20$ g (the shape of the distribution is unknown). Assume each part's weight is independent and identically distributed, and that the normal approximation is good enough at $n=64$. When $n=64$ parts are drawn at random, find the probability that the sample mean $\\bar{X}$ is $104$ g or more, using the normal approximation from the central limit theorem, to 3 decimal places (rounding at the 4th).",
+        "steps": [
+          "Under these assumptions, the central limit theorem gives the normal approximation $\\bar{X}\\approx N(100,20^2/64)$.",
+          "The standard error is $20/\\sqrt{64}=20/8=2.5$. Be careful not to divide by the population standard deviation 20.",
+          "Standardizing gives $z=(104-100)/2.5=1.6$.",
+          "$P(\\bar{X}\\ge104)=1-\\Phi(1.6)\\approx1-0.9452=0.0548$."
+        ],
+        "answer": "The probability is about 0.055."
+      }
+    ],
+    "summary": [
+      "The Bernoulli distribution has $E=p$ and $V=p(1-p)$, the binomial distribution $B(n,p)$ has $E=np$ and $V=np(1-p)$, and the Poisson distribution has $E=V=\\lambda$; a binomial distribution with large $n$ and small $p$ can be approximated by the Poisson distribution with $\\lambda=np$.",
+      "For the normal distribution, you find probabilities by standardizing, $Z=(X-\\mu)/\\sigma$, to convert to $N(0,1)$; with a normal population and unknown $\\sigma$, the sample mean standardized by $s/\\sqrt{n}$, $T$, follows the $t$ distribution with $n-1$ degrees of freedom.",
+      "By the central limit theorem, the sample mean can be approximated by $N(\\mu,\\sigma^2/n)$. In a Gaussian mixture distribution $\\sum_k\\pi_k\\mathcal{N}(x\\mid\\mu_k,\\sigma_k^2)$, each component's responsibility is found with Bayes' theorem."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/sampling": {
+    "hook": {
+      "title": "42% approval among 1000 people asked. Can we say it's 42% for all of Japan?",
+      "lead": [
+        "You can't ask every voter in the country, so opinion polls ask some people and infer the whole from them. But if a different 1000 people are asked, the result could just as well be 41% or 44%.",
+        "This \"inferring the whole from a part\" involves 3 problems: whom to pick, how to estimate the value for the whole, and how much that estimate wobbles. Many situations in data analysis, such as quality control, surveys and A/B tests, rest on this way of thinking."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "You can't check everything, so you check a part",
+        "paragraphs": [
+          "The whole group you want to study is called the population, and the part you take from it and actually examine is called the sample. We do this because examining everything can cost too much money or time, or, as with destructive testing of products, examining everything would leave nothing behind.",
+          "A value that describes a property of the population, such as the population mean $\\mu$, is called a parameter. A parameter is a fixed, unknown value, but a statistic computed from a sample, such as the sample mean $\\bar{x}$, changes depending on which sample you draw."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of the population mean $\\mu$ and the sample mean $\\bar{x}$, which one changes when you draw a new sample?",
+          "choices": [
+            "The population mean",
+            "The sample mean",
+            "Both"
+          ],
+          "answer": "The sample mean",
+          "why": "The parameter $\\mu$ is fixed, while the statistic $\\bar{x}$ changes from sample to sample."
+        }
+      },
+      {
+        "heading": "A biased way of choosing isn't fixed by asking more people",
+        "paragraphs": [
+          "If you only ask people who are easy to approach on the street, you bring in a skew (bias) particular to those people. This bias doesn't go away even if you make the sample 10 times bigger.",
+          "So the sample is chosen at random, so that it's a miniature of the population. The basic method is simple random sampling, drawing names from a list by lottery. Other methods are systematic sampling, which picks at a fixed interval; cluster sampling, which picks groups such as schools and examines everyone in them; and multistage sampling, which works in stages, for example first picking municipalities and then picking households within them. Stratified sampling, which splits the population into strata and picks from each stratum, is covered in the next step."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which method picks schools by lottery and examines every student at the chosen schools?",
+          "choices": [
+            "Stratified sampling",
+            "Systematic sampling",
+            "Cluster sampling"
+          ],
+          "answer": "Cluster sampling",
+          "why": "Examining everyone in each chosen group (cluster) is cluster sampling. Stratified sampling picks some members from each stratum."
+        }
+      },
+      {
+        "heading": "Split into strata and allocate in proportion to size",
+        "paragraphs": [
+          "In stratified sampling, you split the population into strata, such as by gender or region, and pick at random from each stratum. The smaller the variation within strata and the larger the differences between strata, for the quantity you want to estimate, the more accurate the estimate becomes compared with simple random sampling.",
+          "Making the number picked from each stratum proportional to the stratum's size is called proportional allocation: with stratum size $N_h$, total $N$ and overall sample size $n$, it is $n_h=n\\times N_h/N$. From a stratum of 300 people out of 1000 in total, a sample of 100 picks 30 people."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Out of 500 people in total, there is a stratum of 100 people. With proportional allocation of a sample of 50, how many come from this stratum?",
+          "choices": null,
+          "answer": "10",
+          "why": "$50\\times100/500=10$ people."
+        }
+      },
+      {
+        "heading": "How much the sample mean wobbles = standard error",
+        "paragraphs": [
+          "The sample mean varies depending on which sample you draw. That variation (the standard deviation of the sample mean) is called the standard error, and for independent samples it is $\\sigma/\\sqrt{n}$. When $\\sigma$ is unknown, you substitute $s$ computed from the data (the square root of the unbiased variance, which divides the sum of squared deviations by $n-1$), and use $s/\\sqrt{n}$ as the estimate of the standard error.",
+          "Because you divide by $\\sqrt{n}$, halving the standard error takes not 2 times but 4 times as large a sample. Check this in the figure by multiplying $n$ by 4 each time. Note that the variation of the individual data points (the population standard deviation $\\sigma$) doesn't get smaller as the sample grows."
+        ],
+        "demo": {
+          "id": "site:stats/sampling"
+        },
+        "quick": {
+          "q": "With $\\sigma=30$ and $n=100$, what is the standard error of the sample mean?",
+          "choices": null,
+          "answer": "3",
+          "why": "$30/\\sqrt{100}=30/10=3$."
+        }
+      },
+      {
+        "heading": "Answering with a range: the confidence interval",
+        "paragraphs": [
+          "The sample mean alone doesn't tell you how far it may be from the true value. So, if the population is normally distributed and $\\sigma$ is known, you build the range \"sample mean ± 1.96 × standard error.\" This is called the 95% confidence interval for the population mean.",
+          "The 95% means: \"if you repeat many times the process of drawing a sample and building an interval the same way, about 95% of those intervals contain the true $\\mu$.\" In this figure, build 100 intervals and count how many red intervals miss the true value (the vertical line)."
+        ],
+        "demo": {
+          "id": "stats/sampling:ci-rain"
+        },
+        "quick": {
+          "q": "If you build a 95% confidence interval the same way 200 times, about how many intervals contain the true $\\mu$?",
+          "choices": null,
+          "answer": "190",
+          "why": "About 95% of the intervals contain it, so roughly $200\\times0.95=190$."
+        }
+      },
+      {
+        "heading": "Confidence intervals for proportions, and how many people you need",
+        "paragraphs": [
+          "For a proportion $\\hat{p}$ such as an approval rating, too, if $n$ is large you can approximate with the normal distribution, and the 95% confidence interval is $\\hat{p}\\pm1.96\\sqrt{\\hat{p}(1-\\hat{p})/n}$. For the opening example of 42% among 1000 people, $1.96\\sqrt{0.42\\times0.58/1000}\\approx0.031$, so it's about 38.9% to 45.1%.",
+          "The width is inversely proportional to $\\sqrt{n}$, so to halve the width you need 4 times as many people. When deciding before a survey how many people you need, if you have no idea what $p$ is, assume $p=0.5$, where $p(1-p)$ is largest."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you make the sample 4 times larger, what happens to the width of the confidence interval for a proportion?",
+          "choices": [
+            "It halves",
+            "It becomes 1/4 as wide",
+            "It becomes 2 times as wide"
+          ],
+          "answer": "It halves",
+          "why": "The width is proportional to $1/\\sqrt{n}$, so it becomes $1/\\sqrt{4}=1/2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Population, sample, parameter and statistic",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the whole\" and \"a part\"; precisely, these are the population and the sample. A value that describes a property of the population, such as its mean or variance, is called a parameter; the population mean is written $\\mu$ and the population variance $\\sigma^2$.",
+          "A value computed from a sample (such as the sample mean $\\bar{x}$) is called a statistic. Estimating a parameter from a sample is called estimation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sampling methods",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"pick at random\"; precisely, the methods are distinguished as follows. Sampling without replacement in which every possible combination forming a sample of size $n$ is equally likely to be chosen is called simple random sampling.",
+          "In systematic sampling, when the population size $N$ is an integer multiple of the sample size $n$, you set the sampling interval $k=N/n$, choose a random starting position among the first $k$ people on the list, and then pick every $k$-th person after that. Cluster sampling picks groups such as schools or districts at random and examines everyone in the chosen groups. Multistage sampling samples in stages, for example picking municipalities and then picking households within them.",
+          "Stratified sampling splits the population into strata, such as by gender or department, and samples at random from each stratum. If you form the strata so that, for the quantity you want to estimate, variation within strata is small and differences between strata are large, and allocate the sample sizes appropriately, you can estimate more precisely than with simple random sampling.",
+          "Common mistake: Bias from a skewed way of choosing doesn't go away even if you increase the sample size. Also, cluster sampling examines everyone in whole groups, while stratified sampling picks some members from each stratum."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Proportional allocation and estimation with stratified sampling",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"allocate in proportion to size\"; precisely, this is the following proportional allocation. $N$ is the population size, $N_h$ the size of stratum $h$, $n$ the overall sample size, and $n_h$ the number sampled from stratum $h$."
+        ],
+        "formulas": [
+          "n_h = n \\times \\frac{N_h}{N}",
+          "\\hat{\\mu}=\\sum_h \\frac{N_h}{N}\\,\\bar{x}_h"
+        ],
+        "after": [
+          "To estimate the population mean with stratified sampling, you use the second formula, a weighted average of each stratum's sample mean $\\bar{x}_h$ weighted by the stratum's share of the population $N_h/N$. With proportional allocation, this equals the simple mean of the whole sample."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Point estimation and unbiasedness",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"estimating the value for the whole\"; giving that estimate as a single value is, precisely, called point estimation. Below, unless stated otherwise, we consider samples drawn independently from the same population and following the same distribution, with finite population variance and $n\\ge2$. It is standard to estimate the population mean $\\mu$ with the sample mean $\\bar{x}$, and the population variance $\\sigma^2$ with the unbiased variance $s^2$."
+        ],
+        "formulas": [
+          "s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2,\\qquad E[s^2]=\\sigma^2"
+        ],
+        "after": [
+          "The sample variance, which divides the sum of squared deviations by $n$, is on average smaller than the population variance. This is because the deviations are measured not from the population mean but from the sample mean, which is the point closest to the data themselves. Dividing by $n-1$ makes the expected value of the estimate exactly $\\sigma^2$. This property, where the expected value equals the parameter, is called unbiasedness."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Standard error",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"how much the sample mean wobbles\"; precisely, this is the standard deviation of the sample mean, called the standard error (SE). The variance of the mean of $n$ mutually independent values that all have a common variance $\\sigma^2$ is $\\sigma^2/n$, so the standard error is its square root."
+        ],
+        "formulas": [
+          "\\mathrm{SE}(\\bar{X}) = \\frac{\\sigma}{\\sqrt{n}}"
+        ],
+        "after": [
+          "Example: with $\\sigma=20$ and $n=100$, the standard error is $20/10=2$. When $\\sigma$ is unknown, you use $s$ obtained from the unbiased variance and take $s/\\sqrt{n}$ as the estimate of the standard error.",
+          "Common mistake: The standard deviation is the variation of individual data points; the standard error is the variation of an estimate. As long as you sample from the same population, the population standard deviation $\\sigma$ doesn't change with the sample size. The standard error of the mean of an i.i.d. sample, $\\sigma/\\sqrt{n}$, on the other hand, gets smaller as the sample size grows, and halving it takes 4 times the sample size."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: the finite population correction",
+        "fold": "advanced",
+        "paragraphs": [
+          "The earlier $\\sigma/\\sqrt{n}$ is the formula for when the sampled values are independent. When you take a sample of size $n$ by simple random sampling without replacement from a finite population of size $N$, the sampled values are not independent. Defining the population variance as $\\sigma^2=\\frac{1}{N}\\sum_{i=1}^{N}(x_i-\\mu)^2$, the standard error of the sample mean is given by the following formula."
+        ],
+        "formulas": [
+          "\\mathrm{SE}(\\bar{X})=\\frac{\\sigma}{\\sqrt{n}}\\sqrt{\\frac{N-n}{N-1}}"
+        ],
+        "after": [
+          "The trailing factor is called the finite population correction. If the sampling fraction $n/N$ is small enough, you ignore the correction and approximate with $\\sigma/\\sqrt{n}$. Stratified and cluster sampling need a variance calculation that matches the sampling design."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval for the population mean ($\\sigma$ known)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we used \"sample mean ± 1.96 × standard error\"; precisely, this is the following 95% confidence interval for the population mean. When the population follows a normal distribution, the sample is drawn independently and $\\sigma$ is known, $\\bar{X}$ follows a normal distribution with mean $\\mu$ and standard deviation $\\sigma/\\sqrt{n}$. In the standard normal distribution, the probability that a value falls between $-1.96$ and $1.96$ is 95%, which gives the following interval."
+        ],
+        "formulas": [
+          "\\bar{x} - 1.96\\frac{\\sigma}{\\sqrt{n}} \\le \\mu \\le \\bar{x} + 1.96\\frac{\\sigma}{\\sqrt{n}}"
+        ],
+        "after": [
+          "This way of giving a range around the point estimate is called interval estimation. A 99% confidence interval uses the upper 0.5% point, 2.576, as the coefficient, so the interval is wider. A 90% confidence interval has 10% in both tails combined, so it uses the upper 5% point, 1.645. Choose the right upper percentage point for the confidence level you want.",
+          "Common mistake: A 95% confidence interval means \"if you repeat the sampling and the interval calculation many times by the same method, about 95% of the intervals you build contain the true $\\mu$.\" Since $\\mu$ is a fixed constant, it does not mean that $\\mu$ lies in one already-computed interval with 95% probability."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence interval when $\\sigma$ is unknown",
+        "fold": null,
+        "paragraphs": [
+          "The earlier interval was for the case where $\\sigma$ is known. For an independent sample from a normal population with $\\sigma$ unknown, precisely, you use $s$ and the $t$ distribution and compute the interval with the following formula."
+        ],
+        "formulas": [
+          "\\bar{x} \\pm t_{0.975,\\,n-1}\\,\\frac{s}{\\sqrt{n}}"
+        ],
+        "after": [
+          "$t_{0.975,\\,n-1}$ is the upper 2.5% point of the $t$ distribution with $n-1$ degrees of freedom. As the sample size grows, this coefficient approaches 1.96."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Confidence intervals for proportions and the required sample size",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we used \"the confidence interval for a proportion $\\hat{p}$\"; precisely, this is the first formula below, based on the normal approximation. Let $p$ be the probability that each of $n$ people independently answers \"yes\"; the standard error of the sample proportion $\\hat{p}$, $\\sqrt{p(1-p)/n}$, is estimated by $\\sqrt{\\hat{p}(1-\\hat{p})/n}$. The assumption is that $n\\hat{p}$ and $n(1-\\hat{p})$ are both large enough for the normal approximation to be good.",
+          "When you want the half-width (the error on one side) of the 95% confidence interval to be at most $E$, use the second formula, obtained by solving $1.96\\sqrt{p(1-p)/n}\\le E$ for $n$, and round up if it is not an integer."
+        ],
+        "formulas": [
+          "\\hat{p}\\pm1.96\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}",
+          "n\\ \\ge\\ \\left(\\frac{1.96}{E}\\right)^2 p(1-p)"
+        ],
+        "after": [
+          "$p(1-p)$ takes its maximum value 0.25 at $p=0.5$, so when you have no idea what $p$ is, assuming $p=0.5$ gives a number of people that is enough for any $p$. Example: for a half-width $E=0.05$, $(1.96/0.05)^2\\times0.25=384.16$, so you need 385 people or more.",
+          "Common mistake: When the full width of the confidence interval (upper limit − lower limit) is given, halve it before plugging it in as $E$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A retail chain has 600 stores in the East district, 900 in the West district and 300 in the South district, 1800 stores in total. Using stratified sampling with the districts as strata, 120 stores in total will be surveyed. With proportional allocation, find the number of stores to sample from the West district.",
+        "steps": [
+          "In proportional allocation, each stratum's sample size is proportional to the stratum's share of the population. So we compute $n_h=n\\times N_h/N$.",
+          "The West district's share is $900/1800=0.5$.",
+          "So the number sampled from the West district is $120\\times0.5=60$ stores. To check, computing the East and South districts too: East is $120\\times600/1800=40$ and South is $120\\times300/1800=20$, for a total of 120 stores."
+        ],
+        "answer": "Sample 60 stores from the West district."
+      },
+      {
+        "prompt": "The machining time (minutes) of a new part was measured 5 times under the same conditions, giving $4,\\ 6,\\ 8,\\ 10,\\ 12$. Treat the measurements as an independent sample from the same distribution. Estimating the population variance with the unbiased variance, find the estimated standard error of the sample mean to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "The sample mean is $(4+6+8+10+12)/5=8$.",
+          "The deviations of the values are $-4,-2,0,2,4$, and the sum of their squares is $16+4+0+4+16=40$.",
+          "The unbiased variance divides the sum of squares by $n-1=4$: $s^2=40/4=10$. Note that you don't divide by $n=5$ here.",
+          "The estimated standard error is $s/\\sqrt{n}=\\sqrt{s^2/n}=\\sqrt{10/5}=\\sqrt{2}\\approx1.414$."
+        ],
+        "answer": "The estimated standard error is about 1.41."
+      },
+      {
+        "prompt": "From a normal population with population standard deviation $\\sigma=8$, an independent sample of size $n=16$ was drawn, and the sample mean was $\\bar{x}=70$. Find the 95% confidence interval for the population mean $\\mu$ to 2 decimal places (rounding at the 3rd). Take the upper 2.5% point of the standard normal distribution as 1.96.",
+        "steps": [
+          "First find the standard error: $\\sigma/\\sqrt{n}=8/\\sqrt{16}=8/4=2$.",
+          "For a 95% confidence interval, the two tails together make 5%, so we use the upper 2.5% point, 1.96. Half the width of the interval is $1.96\\times2=3.92$.",
+          "The lower limit is $70-3.92=66.08$ and the upper limit is $70+3.92=73.92$."
+        ],
+        "answer": "The 95% confidence interval is from 66.08 to 73.92 (the lower limit is 66.08)."
+      }
+    ],
+    "summary": [
+      "You estimate parameters from a sample chosen at random from part of the population. Bias from a skewed way of choosing doesn't go away with a larger sample, and proportional allocation in stratified sampling is $n_h=n\\times N_h/N$.",
+      "The population variance is estimated with the unbiased variance $s^2$ (dividing by $n-1$). The standard error, how much the sample mean wobbles, is $\\sigma/\\sqrt{n}$ ($s/\\sqrt{n}$ if $\\sigma$ is unknown), and halving it takes 4 times the sample.",
+      "The 95% confidence interval for the population mean is $\\bar{x}\\pm1.96\\,\\sigma/\\sqrt{n}$, and for a proportion it is $\\hat{p}\\pm1.96\\sqrt{\\hat{p}(1-\\hat{p})/n}$; it means \"about 95% of intervals built by the same method contain the true value.\""
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/testing": {
+    "hook": {
+      "title": "A new button raised the click rate from 10% to 12%. Just chance?",
+      "lead": [
+        "In an A/B test of a web page button, 100 of the 1000 people who saw the old design (A) clicked, and 120 of the 1000 people who saw the new design (B) clicked. That looks like a 20% increase.",
+        "But even when you compare the same design against itself, the numbers wobble when different people see it. Hypothesis testing is the procedure for judging with probability whether \"this difference is small enough to be explained by chance wobble.\" The answer for this example comes in a later step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Assume \"there's no difference\" and put it to the test",
+        "paragraphs": [
+          "In a hypothesis test, you first set up the hypothesis \"there's no difference\" or \"there's no effect.\" This is called the null hypothesis $H_0$, and the claim you actually want to show, \"there is a difference,\" is called the alternative hypothesis $H_1$.",
+          "Then you ask, \"if $H_0$ were true, how unusual would the data we have be?\" If it's so unusual that it would rarely happen, you doubt $H_0$ and throw it out (reject it). It's a way of thinking similar to proof by contradiction."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is \"the new design changed the click rate\" the null hypothesis or the alternative hypothesis?",
+          "choices": [
+            "The null hypothesis",
+            "The alternative hypothesis"
+          ],
+          "answer": "The alternative hypothesis",
+          "why": "The claim you want to show is the alternative hypothesis $H_1$; the null hypothesis $H_0$ is \"it doesn't change.\""
+        }
+      },
+      {
+        "heading": "Measure the difference in \"how many standard errors\"",
+        "paragraphs": [
+          "When the population standard deviation $\\sigma$ is known, a test of the population mean uses $z=\\dfrac{\\bar{x}-\\mu_0}{\\sigma/\\sqrt{n}}$, the difference between the sample mean and the hypothesized value $\\mu_0$ divided by the standard error $\\sigma/\\sqrt{n}$. A value used for the decision like this is called a test statistic.",
+          "For example, with $\\sigma=6$, $n=9$, $\\bar{x}=54$ and $\\mu_0=50$, the standard error is $6/3=2$ and $z=4/2=2$. If the population is normally distributed, $z$ follows the standard normal distribution under $H_0$ ($\\mu=\\mu_0$), so you can measure how unusual the result is by how many standard errors the difference amounts to."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With a standard error of 2 and $\\bar{x}-\\mu_0=5$, what is $z$?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "$5/2=2.5$, so the difference is 2.5 standard errors."
+        }
+      },
+      {
+        "heading": "The $p$-value is \"the probability of a result at least this extreme\"",
+        "paragraphs": [
+          "Assuming $H_0$ is true, the probability of getting a test statistic as extreme as the one observed or more so is called the $p$-value. In a two-sided test (a test that doesn't care about the direction of the difference), it is the sum of the areas of both the left and right tails at $|z|$ or beyond.",
+          "For $z=2$, $p\\approx0.046$, and for $z=1.96$ it is almost exactly $p=0.05$. In this figure, move the observed $z$ and see how the tail area (the $p$-value) changes."
+        ],
+        "demo": {
+          "id": "stats/testing:null-tail"
+        },
+        "quick": {
+          "q": "In a two-sided test, how does the $p$-value for $z=-2$ compare with that for $z=2$?",
+          "choices": [
+            "Larger",
+            "Smaller",
+            "The same"
+          ],
+          "answer": "The same",
+          "why": "A two-sided test depends on $|z|$, and the standard normal distribution is symmetric, so the value is the same."
+        }
+      },
+      {
+        "heading": "Draw the line at $\\alpha$. But it's not \"proof of no difference\"",
+        "paragraphs": [
+          "The threshold you decide on in advance is called the significance level $\\alpha$ (often 0.05); if $p<\\alpha$, you reject $H_0$ and conclude \"there is a significant difference.\" If $p\\ge\\alpha$, you don't reject it, but that doesn't mean \"it has been proven that there's no difference.\"",
+          "Also, the $p$-value is not \"the probability that $H_0$ is true.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $p=0.21$ and $\\alpha=0.05$, what can you say?",
+          "choices": [
+            "The probability that $H_0$ is true is 21%",
+            "It's proven that there's no difference",
+            "No significant difference was detected"
+          ],
+          "answer": "No significant difference was detected",
+          "why": "You just can't reject it; it's neither proof of no difference nor the probability of $H_0$."
+        }
+      },
+      {
+        "heading": "The 2 kinds of errors, and power",
+        "paragraphs": [
+          "Rejecting $H_0$ when it's true is called a Type I error (a false positive), and its probability is kept at or below the significance level $\\alpha$. Failing to reject when $H_1$ is true is called a Type II error (a false negative), and its probability is written $\\beta$.",
+          "The probability $1-\\beta$ of correctly rejecting when $H_1$ is true is called power. In this figure, making $\\alpha$ smaller reduces Type I errors, but $\\beta$ increases and power goes down. Increasing the sample size $n$ moves the centers of the 2 humps apart so they overlap less, letting you make $\\beta$ smaller while keeping $\\alpha$ the same."
+        ],
+        "demo": {
+          "id": "stats/testing:alpha-beta"
+        },
+        "quick": {
+          "q": "Keeping the effect size and $n$ the same, if you lower $\\alpha$ from 0.05 to 0.01, what happens to power?",
+          "choices": [
+            "It goes down",
+            "It goes up",
+            "It doesn't change"
+          ],
+          "answer": "It goes down",
+          "why": "The rejection boundary moves to the right, so $\\beta$ increases and power $1-\\beta$ goes down."
+        }
+      },
+      {
+        "heading": "Testing the opening A/B test",
+        "paragraphs": [
+          "For the opening A/B test, under $H_0$ \"the 2 click rates are equal,\" you find the standard error using the proportion of both groups combined, $\\hat{p}=220/2000=0.11$. $z=\\dfrac{0.12-0.10}{\\sqrt{0.11\\times0.89\\times(1/1000+1/1000)}}\\approx1.43$ and $p\\approx0.15$, so it isn't significant at $\\alpha=0.05$. Even though it looks like a 20% increase, with this many people it's within what chance wobble can explain."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In A, 40 of 500 people clicked; in B, 60 of 500 people clicked. What is the combined proportion $\\hat{p}$ of both groups? (as a decimal)",
+          "choices": null,
+          "answer": "0.1",
+          "why": "$(40+60)/(500+500)=100/1000=0.1$."
+        }
+      },
+      {
+        "heading": "Repeat tests, and one of them turns significant by chance",
+        "paragraphs": [
+          "If you test many times, changing the metric or the time period, it becomes likely that one of them is \"significant\" by chance. If you run $m$ independent tests (with $H_0$ true for all of them and a Type I error probability of $\\alpha$ each time), the probability of at least 1 error is $1-(1-\\alpha)^m$; you keep this down with methods such as the Bonferroni correction, which sets each test's significance level to $\\alpha/m$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you run 2 independent tests (each with $\\alpha=0.05$, and $H_0$ true in both), what is the probability of wrongly rejecting at least once?",
+          "choices": null,
+          "answer": "0.0975",
+          "why": "$1-(1-0.05)^2=1-0.9025=0.0975$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Null and alternative hypotheses, and the idea of a test",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"assume there's no difference and put it to the test\"; precisely, the procedure is as follows. The null hypothesis $H_0$ is the hypothesis set as the reference point of the test; in a test that looks at a difference, it is set as \"there's no difference,\" \"there's no effect\" and so on. The claim you want to show is the alternative hypothesis $H_1$. Assuming $H_0$ is true, you examine how unusual the observed data are.",
+          "A test that considers a difference in both directions, as in $H_1:\\mu\\neq\\mu_0$, is called a two-sided test, and one that considers only one direction, as in $H_1:\\mu>\\mu_0$, is called a one-sided test. In a one-sided test, for example, against $H_1:\\mu>\\mu_0$ you set $H_0:\\mu\\le\\mu_0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The $z$-test for a population mean",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"measure the difference in how many standard errors\"; precisely, this is the following test statistic $z$. The assumptions are that the sample is drawn independently and at random from the same population, the population follows a normal distribution, and the population standard deviation $\\sigma$ is known."
+        ],
+        "formulas": [
+          "z=\\dfrac{\\bar{x}-\\mu_0}{\\sigma/\\sqrt{n}}"
+        ],
+        "after": [
+          "Under these conditions, $z$ follows the standard normal distribution when $\\mu=\\mu_0$. Dividing by the standard error reflects the fact that the larger $n$ is, the smaller the variation of the sample mean.",
+          "For the one-sided test with $H_0:\\mu\\le\\mu_0$, when $\\mu<\\mu_0$ the mean of the distribution of $z$ is negative. The probability of rejection is largest at the boundary $\\mu=\\mu_0$, so you use the standard normal distribution at that point to find the $p$-value and the rejection region.",
+          "When the population is not normally distributed, under conditions such as independent samples and with a large enough sample size, you can treat $z$ as approximately following the standard normal distribution."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The $p$-value",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the probability of a result at least this extreme\"; precisely, this is the following $p$-value. The $p$-value is the probability, assuming $H_0$ is true, of getting a test statistic as extreme as the observed one or more so; the smaller it is, the more it means \"a result unlikely to occur under $H_0$.\" With $\\Phi$ the cumulative distribution function of the standard normal distribution, for the $z$-test it is given by the following formulas."
+        ],
+        "formulas": [
+          "p=2\\left(1-\\Phi(|z|)\\right)\\quad(\\text{two-sided}),\\qquad p=1-\\Phi(z)\\quad(\\text{one-sided},\\ H_1:\\mu>\\mu_0)"
+        ],
+        "after": [
+          "In a two-sided test, the standard normal distribution is symmetric, so you double the upper-tail probability of $|z|$ or beyond. Example: for $z=1.5$, $\\Phi(1.5)\\approx0.9332$, so $p\\approx2\\times0.0668=0.134$.",
+          "Values of $\\Phi$ are found with a standard normal table or software. As reference points, $\\Phi(1)\\approx0.8413$, $\\Phi(1.645)\\approx0.95$, $\\Phi(1.96)\\approx0.975$ and $\\Phi(2)\\approx0.9772$. For example, if $z$ is between 1.645 and 1.96, the two-sided $p$-value is between 0.10 and 0.05."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Significance level and the decision",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"draw the line at $\\alpha$\"; precisely, this means comparing the $p$-value with a significance level $\\alpha$ decided in advance. If $p<\\alpha$, you reject $H_0$ and conclude \"there is a significant difference.\" For a two-sided $z$-test with $\\alpha=0.05$, this is the same as $|z|$ exceeding the upper 2.5% point of the standard normal distribution (about 1.96), that is, $z$ falling in the rejection region."
+        ],
+        "formulas": [
+          "p<\\alpha\\ \\Longrightarrow\\ H_0\\ \\text{rejected},\\qquad p\\ge\\alpha\\ \\Longrightarrow\\ H_0\\ \\text{not rejected}"
+        ],
+        "after": [
+          "Common mistake: Not rejecting when $p\\ge\\alpha$ does not mean \"it has been proven that there's no difference.\" Nor is the $p$-value \"the probability that $H_0$ is true.\" And even if the $p$-value is small, the size of the difference isn't necessarily large enough to matter in practice."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Type I and Type II errors, and power",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the 2 kinds of errors\"; precisely, they can be organized as in the following table. The probability of a Type I error (a false positive) is controlled to be at most the significance level $\\alpha$, and the probability of a Type II error (a false negative) is written $\\beta$."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & H_0\\ \\text{true} & H_1\\ \\text{true}\\\\ \\hline H_0\\ \\text{rejected} & \\text{Type I error (probability}\\ \\alpha\\text{)} & \\text{Correct (power}\\ 1-\\beta\\text{)}\\\\ H_0\\ \\text{not rejected} & \\text{Correct (probability}\\ 1-\\alpha\\text{)} & \\text{Type II error (probability}\\ \\beta\\text{)}\\end{array}",
+          "\\text{Power}=1-\\beta"
+        ],
+        "after": [
+          "$\\beta$ is considered for each specific value of the alternative hypothesis, for example \"the true mean is 2 g larger than $\\mu_0$.\" Even for the same test, $\\beta$ changes with the true effect size, the sample size and the variation.",
+          "When $H_1$ is true, the result is either \"reject\" or \"don't reject (probability $\\beta$),\" so power is $1-\\beta$. You don't directly add it to or subtract it from $\\alpha$.",
+          "If you fix the sample size, the true effect size, the variation and so on, and narrow the rejection region by lowering the significance level for the same test, $\\beta$ generally increases and power goes down. If you fix the significance level and increase the sample size, you can usually make $\\beta$ smaller. When you want both $\\alpha$ and $\\beta$ to be small, set $\\alpha$ low and also increase the sample size enough to secure the power you need."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: the power of a one-sided $z$-test",
+        "fold": "advanced",
+        "paragraphs": [
+          "The \"2 humps\" in the earlier figure are, precisely, the following calculation. When you run the one-sided test $H_1:\\mu>\\mu_0$ at significance level $\\alpha$ and the true mean is $\\mu_1>\\mu_0$, $z$ follows a normal distribution with mean $\\delta=\\frac{\\mu_1-\\mu_0}{\\sigma/\\sqrt{n}}$ and variance 1. With the rejection boundary at $z_{1-\\alpha}$ (the upper $\\alpha$ point of the standard normal distribution), power is given by the following formula."
+        ],
+        "formulas": [
+          "1-\\beta=P(z>z_{1-\\alpha})=1-\\Phi\\left(z_{1-\\alpha}-\\delta\\right)"
+        ],
+        "after": [
+          "Example: with $\\alpha=0.05$ ($z_{0.95}\\approx1.645$) and $\\delta=2$, power is $1-\\Phi(-0.355)\\approx0.639$. Increasing $n$ makes $\\delta$ larger in proportion to $\\sqrt{n}$, which raises power."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Testing the difference between 2 proportions (A/B tests)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"find the standard error with the proportion of both groups combined\"; precisely, this is the following test statistic. Let the sizes of groups A and B be $n_A,n_B$, the numbers of successes $x_A,x_B$, and the proportions $\\hat{p}_A=x_A/n_A$ and $\\hat{p}_B=x_B/n_B$; under $H_0$, \"the 2 proportions are equal,\" you use the pooled proportion $\\hat{p}$ of both groups combined."
+        ],
+        "formulas": [
+          "\\hat{p}=\\frac{x_A+x_B}{n_A+n_B}",
+          "z=\\frac{\\hat{p}_B-\\hat{p}_A}{\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\frac{1}{n_A}+\\frac{1}{n_B}\\right)}}"
+        ],
+        "after": [
+          "The assumptions are that each person's outcome is independent and that the numbers of successes and failures in each group are large enough for the normal approximation to be good. Under $H_0$, $z$ approximately follows the standard normal distribution, so you find the $p$-value the same way as in the $z$-test for a mean.",
+          "In an A/B test, visitors are randomly assigned to version A or version B, so you can narrow the cause of a difference down to the difference between the versions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multiple testing and the Bonferroni correction",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"if you test many times, one of them turns significant by chance\"; precisely, this is the following probability. If you run $m$ independent tests in a situation where $H_0$ is true for all of them, and each test's actual Type I error probability is $\\alpha$, the probability of at least 1 error is as follows."
+        ],
+        "formulas": [
+          "1-(1-\\alpha)^m"
+        ],
+        "after": [
+          "If each test's Type I error probability is at most $\\alpha$, this is an upper bound. Example: with $\\alpha=0.05$ and $m=5$, it is $1-0.95^5\\approx0.226$.",
+          "To keep this down, you use methods such as the Bonferroni correction, which sets each test's significance level to $\\alpha/m$."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "At a factory, the weight of a part follows a normal distribution with a known population standard deviation of $\\sigma=5$ g. After a change in the manufacturing process, $n=25$ parts were drawn independently at random and weighed, and the sample mean was $52.2$ g. For the two-sided $z$-test of the null hypothesis $H_0:\\mu=50$ against the alternative hypothesis $H_1:\\mu\\neq50$, find the $p$-value to 3 decimal places (rounding at the 4th) and make a decision at significance level $0.05$.",
+        "steps": [
+          "The standard error is $\\sigma/\\sqrt{n}=5/5=1$.",
+          "The test statistic is $z=(52.2-50)/1=2.2$.",
+          "$\\Phi(2.2)\\approx0.9861$, so one tail is $0.0139$; since the test is two-sided, double it: $p\\approx0.0278$.",
+          "$p<0.05$, so we reject $H_0$ and conclude that the mean weight has changed."
+        ],
+        "answer": "The $p$-value is about $0.028$, and the null hypothesis is rejected at significance level $0.05$."
+      },
+      {
+        "prompt": "An analyst ran mutually independent tests, each at significance level $\\alpha=0.05$, on 5 measures that have no effect. All 5 null hypotheses are true, and each test's actual Type I error probability is exactly $0.05$. Find the probability of wrongly concluding \"significant\" in at least 1 test, to 3 decimal places (rounding at the 4th).",
+        "steps": [
+          "The probability that a Type I error does not occur in 1 test is $1-0.05=0.95$.",
+          "Since the tests are independent, the probability that no error occurs in any of the 5 is $0.95^5\\approx0.7738$.",
+          "The probability of at least 1 error is the complement of that, so $1-0.7738=0.2262$."
+        ],
+        "answer": "About $0.226$. Even at 5% per test, running 5 tests gives a false positive with a probability of over 20%."
+      },
+      {
+        "prompt": "An online store ran an A/B test changing the color of its purchase button. Visitors were randomly assigned to version A or version B, and testing the difference in purchase rates at significance level $0.05$ gave $p=0.21$. The person in charge is about to report that \"it has been proven that the 2 versions have the same purchase rate.\" Is this interpretation appropriate?",
+        "steps": [
+          "In the A/B test, $H_0$ is \"the 2 versions have equal purchase rates\" and $H_1$ is \"the purchase rates differ.\" Random assignment lets you narrow the cause of a difference down to the difference between the versions.",
+          "$p=0.21\\ge0.05$, so $H_0$ is not rejected.",
+          "But failing to reject is not proof that $H_0$ is true. If the sample is small and the power $1-\\beta$ is low, a Type II error, missing a difference that really exists, can occur."
+        ],
+        "answer": "It is not appropriate. Report that \"no significant difference was detected,\" and if you want to confirm the difference, consider re-testing with a larger sample size to increase power."
+      }
+    ],
+    "summary": [
+      "In a hypothesis test, you assume the null hypothesis $H_0$ (no difference) and measure how unusual the observed data are with a test statistic (e.g. $z=(\\bar{x}-\\mu_0)/(\\sigma/\\sqrt{n})$).",
+      "The $p$-value is the probability under $H_0$ of a value at least as extreme; if $p<\\alpha$, you reject. Not rejecting is not proof of no difference, and the $p$-value is not the probability that $H_0$ is true.",
+      "The probability of a Type I error is at most $\\alpha$, the probability of a Type II error is $\\beta$, and power is $1-\\beta$. The difference between proportions in an A/B test is tested with the pooled proportion, and repeating a test $m$ times increases false positives, so you keep them down with methods such as the Bonferroni correction ($\\alpha/m$)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/estimation": {
+    "hook": {
+      "title": "A coin landed heads 3 times out of 3 tosses. Is the probability of heads 100%?",
+      "lead": [
+        "If you read only the data at face value, \"the proportion of heads, 3/3 = 100%\" is the most plausible answer. But tossing an ordinary coin 3 times and getting heads all 3 times happens with probability 1/8.",
+        "Determining from data an unknown parameter of the probability distribution the data are assumed to follow (here, the probability of heads $p$) is called parameter estimation. On this page, we compare maximum likelihood estimation, which uses only the data, with MAP estimation and Bayesian estimation, which also take in prior knowledge. Learning a model's weights in machine learning, and regularization, can be read in the same framework."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Choose the value that makes the data most likely: maximum likelihood estimation",
+        "paragraphs": [
+          "Suppose you toss a coin 10 times and get heads 3 times. If the probability of heads is $p$, the probability of this sequence of heads and tails is $L(p)=p^3(1-p)^7$. This value, viewed as a function of $p$ with the data fixed, is called the likelihood.",
+          "Taking the $p$ that maximizes the likelihood as the estimate is maximum likelihood estimation (MLE). If you move $p$ in this figure, $L(p)$ is highest at $p=0.3$, which matches the proportion of heads, $3/10$."
+        ],
+        "demo": {
+          "id": "stats/estimation:likelihood-curve"
+        },
+        "quick": {
+          "q": "With 2 heads in 8 tosses, what is the maximum likelihood estimate of $p$?",
+          "choices": null,
+          "answer": "0.25",
+          "why": "It's the proportion of heads, $2/8=0.25$."
+        }
+      },
+      {
+        "heading": "Turning multiplication into addition: the log-likelihood",
+        "paragraphs": [
+          "With a lot of data, the likelihood becomes a product of small probabilities, which is hard to compute and gives extremely small numbers. So you take the natural logarithm to get the log-likelihood $\\log L(p)=3\\log p+7\\log(1-p)$, turning multiplication into addition.",
+          "The logarithm is monotonically increasing, so the $p$ that maximizes $L$ and the $p$ that maximizes $\\log L$ are the same. Differentiating and setting it to 0, $\\frac{3}{p}-\\frac{7}{1-p}=0$ gives $p=0.3$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you maximize $\\log L$ instead of the likelihood $L$, what happens to the $p$ that gives the maximum?",
+          "choices": [
+            "It gets smaller",
+            "It doesn't change",
+            "It gets larger"
+          ],
+          "answer": "It doesn't change",
+          "why": "The logarithm is monotonically increasing, so the order of values is preserved and the location of the maximum is the same."
+        }
+      },
+      {
+        "heading": "The MLE of a normal distribution's variance divides by $n$",
+        "paragraphs": [
+          "If you assume the data follow a normal distribution and estimate the mean $\\mu$ and the variance $\\sigma^2$ together by maximum likelihood, $\\hat{\\mu}$ is the sample mean and $\\hat{\\sigma}^2$ is the sum of squared deviations divided by $n$. Unlike the unbiased variance, which divides by $n-1$, it comes out slightly small on average.",
+          "Likewise, the maximum likelihood estimate of the Poisson distribution's $\\lambda$ is also the sample mean. The proportion for a coin and the means of the normal and Poisson distributions come out as familiar values under maximum likelihood estimation too. Where a difference shows up is the variance, which divides by $n$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "From the data 1, 3, you estimate a normal distribution's $\\mu$ and $\\sigma^2$ together by maximum likelihood. What is the estimate of $\\sigma^2$?",
+          "choices": null,
+          "answer": "1",
+          "why": "The mean is 2, the sum of squared deviations is $1+1=2$, and dividing by $n=2$ gives 1."
+        }
+      },
+      {
+        "heading": "Multiply in your prior belief: MAP estimation",
+        "paragraphs": [
+          "With heads 3 times out of 3 tosses, the maximum likelihood estimate is $\\hat{p}=1$. So you express the prior belief \"a coin's probability of heads is probably around 0.5\" as a prior distribution, and multiply it by the likelihood using Bayes' theorem.",
+          "The posterior distribution is proportional to \"likelihood × prior distribution,\" and taking the point where it is largest as the estimate is MAP estimation (maximum a posteriori estimation). If the prior distribution is the beta distribution $\\mathrm{Beta}(2,2)$, even with heads 3 times out of 3, the MAP estimate is $\\frac{3+2-1}{3+2+2-2}=0.8$, pulled back from 1 toward 0.5. Change the prior distribution in this figure and see how it pulls the estimate back."
+        ],
+        "demo": {
+          "id": "stats/estimation:likelihood-curve:prior"
+        },
+        "quick": {
+          "q": "When the prior distribution is the uniform distribution $\\mathrm{Beta}(1,1)$, what is the MAP estimate?",
+          "choices": [
+            "Always 0.5",
+            "Always 1",
+            "Same as the maximum likelihood estimate"
+          ],
+          "answer": "Same as the maximum likelihood estimate",
+          "why": "A uniform prior distribution doesn't change the likelihood, so it is $\\frac{k+1-1}{n+1+1-2}=\\frac{k}{n}$."
+        }
+      },
+      {
+        "heading": "MAP estimation is regularization",
+        "paragraphs": [
+          "MAP estimation is the same as minimizing \"negative log-likelihood + negative log prior distribution.\" It has the form of a loss function with a penalty term coming from the prior distribution added to it.",
+          "For example, if you put a normal prior distribution with mean 0 on a model's weights, the penalty term is proportional to the sum of the squared weights, which is L2 regularization. The prior belief that \"the weights should be near 0\" holds back weights that are too large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "MAP estimation with a normal prior distribution with mean 0 on the weights corresponds to which regularization?",
+          "choices": [
+            "L2 regularization",
+            "L1 regularization",
+            "Early stopping"
+          ],
+          "answer": "L2 regularization",
+          "why": "Because $-\\log$ (the density of the normal distribution) is proportional to the sum of the squared weights."
+        }
+      },
+      {
+        "heading": "Bayesian estimation: keep the whole distribution",
+        "paragraphs": [
+          "Bayesian estimation is a framework that finds the posterior distribution from the prior distribution and the likelihood, and estimates parameters based on it. If you present the whole posterior distribution as the result, you can express uncertainty such as \"probably somewhere around 0.6 to 0.9\" as the spread of the distribution.",
+          "When you need a single value, you use a point estimate such as MAP (the mode of the posterior distribution) or the posterior mean. The mode and the mean generally don't coincide: with the earlier $\\mathrm{Beta}(2,2)$ and heads 3 times out of 3, the posterior distribution $\\mathrm{Beta}(5,2)$ has mode 0.8 and mean $5/7\\approx0.71$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Can you say that the mode of the posterior distribution (MAP) and the posterior mean always coincide?",
+          "choices": [
+            "They always coincide",
+            "You can't say that"
+          ],
+          "answer": "You can't say that",
+          "why": "In general they are different values, as with $\\mathrm{Beta}(5,2)$, whose mode is 0.8 and mean about 0.71."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Likelihood and maximum likelihood estimation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the probability viewed as a function of $p$ with the data fixed\"; precisely, this is the likelihood $L(\\theta)$. The joint probability (for a discrete distribution) or joint probability density (for a continuous distribution) of the observed data, viewed as a function of the parameter $\\theta$ with the observed values fixed, is called the likelihood, and taking the $\\theta$ that maximizes it as the estimate is maximum likelihood estimation (MLE).",
+          "If the observations $x_1,\\dots,x_n$ are independent, the likelihood is the product of the probabilities (densities) of the individual observations."
+        ],
+        "formulas": [
+          "L(\\theta)=\\prod_{i=1}^{n}f(x_i\\mid\\theta),\\qquad \\hat{\\theta}_{\\mathrm{MLE}}=\\operatorname*{arg\\,max}_{\\theta}\\ L(\\theta)"
+        ],
+        "back": true
+      },
+      {
+        "heading": "Maximum likelihood estimation for a coin (Bernoulli distribution)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"3 out of 10 gives 0.3\"; precisely, this is the following calculation. Suppose you toss a coin $n$ times ($n\\ge1$), observe the whole sequence of heads and tails, and get heads $k$ times. If the tosses are independent, the likelihood is $L(p)=p^k(1-p)^{n-k}$ ($0\\le p\\le1$)."
+        ],
+        "formulas": [
+          "\\log L(p)=k\\log p+(n-k)\\log(1-p)\\quad\\left(\\text{if the count is the data, }+\\log\\binom{n}{k}\\right)",
+          "\\frac{d}{dp}\\log L(p)=\\frac{k}{p}-\\frac{n-k}{1-p}=0\\ \\Rightarrow\\ \\hat{p}=\\frac{k}{n}\\quad(0<k<n)"
+        ],
+        "after": [
+          "When only the count $k$ is the data, the likelihood gets a binomial coefficient: $L(p)=\\binom{n}{k}p^k(1-p)^{n-k}$. The binomial coefficient is a constant that doesn't contain $p$, so the value of the likelihood changes, but the $p$ that maximizes it doesn't.",
+          "The derivation by differentiating and setting to 0 covers the case $0<k<n$. If $k=0$, $L(p)=(1-p)^n$ is largest at $p=0$, and if $k=n$, $L(p)=p^n$ is largest at $p=1$. So in the boundary cases too, $\\hat{p}=k/n$, and the maximum likelihood estimate for the Bernoulli distribution is \"the proportion of heads.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "Log-likelihood",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"turn multiplication into addition\"; precisely, this means maximizing the log-likelihood $\\log L(\\theta)$, the natural logarithm of the likelihood. A product of many terms is hard to compute and can become extremely small, so you convert it into a sum."
+        ],
+        "formulas": [
+          "\\log L(\\theta)=\\sum_{i=1}^{n}\\log f(x_i\\mid\\theta)"
+        ],
+        "after": [
+          "The logarithm is monotonically increasing, so the $\\theta$ that gives the maximum doesn't change.",
+          "Common mistake: When you need the value of the log-likelihood itself, plug in the estimate and don't forget to add constant terms that don't contain $\\theta$, such as the Poisson distribution's $-\\log x!$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Maximum likelihood estimation for the normal and Poisson distributions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the MLE of the variance divides by $n$\"; precisely, it is as follows. When you estimate both the mean and the variance as unknowns from an i.i.d. normal sample, and the observed values are not all the same, the maximum likelihood estimates are the following."
+        ],
+        "formulas": [
+          "\\hat{\\mu}=\\bar{x},\\qquad \\hat{\\sigma}^2=\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^2",
+          "\\hat{\\lambda}=\\bar{x}\\quad(\\text{Poisson distribution})"
+        ],
+        "after": [
+          "$\\hat{\\sigma}^2$ divides by $n$, so unlike the unbiased variance, which divides by $n-1$, it comes out slightly small on average (it is not unbiased).",
+          "The log-likelihood of the Poisson distribution is $\\log L(\\lambda)=\\sum x_i\\log\\lambda-n\\lambda-\\sum\\log x_i!$; when $\\sum x_i>0$, differentiating with respect to $\\lambda$ and setting it to 0 gives $\\hat{\\lambda}=\\bar{x}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: maximum likelihood estimation for the normal distribution",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier $\\hat{\\mu}$ and $\\hat{\\sigma}^2$ come out when you take the partial derivatives of the normal distribution's log-likelihood with respect to $\\mu$ and $\\sigma^2$ and set them to 0."
+        ],
+        "formulas": [
+          "\\log L(\\mu,\\sigma^2)=-\\frac{n}{2}\\log(2\\pi\\sigma^2)-\\frac{1}{2\\sigma^2}\\sum_{i=1}^{n}(x_i-\\mu)^2",
+          "\\frac{\\partial\\log L}{\\partial\\mu}=\\frac{1}{\\sigma^2}\\sum_{i=1}^{n}(x_i-\\mu)=0,\\qquad \\frac{\\partial\\log L}{\\partial\\sigma^2}=-\\frac{n}{2\\sigma^2}+\\frac{1}{2\\sigma^4}\\sum_{i=1}^{n}(x_i-\\mu)^2=0"
+        ],
+        "after": [
+          "The first gives $\\hat{\\mu}=\\bar{x}$, and putting that into the second gives $\\hat{\\sigma}^2=\\frac{1}{n}\\sum(x_i-\\bar{x})^2$ (when the observed values are not all the same)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: when the MLE doesn't exist, and when the mean is known",
+        "fold": "advanced",
+        "paragraphs": [
+          "The earlier maximum likelihood estimation for the normal distribution came with the condition \"the observed values are not all the same.\" When the observed values are all the same (including $n=1$), setting $\\mu$ to that value and letting $\\sigma^2$ approach 0 makes the likelihood increase without bound, so within the usual range $\\sigma^2>0$ no maximum likelihood estimate exists.",
+          "Note that if the mean $\\mu$ is known and $\\sum(x_i-\\mu)^2>0$, the maximum likelihood estimate of the variance is $\\frac{1}{n}\\sum(x_i-\\mu)^2$, and the estimator defined by this formula is unbiased. When the observed values all equal $\\mu$, no maximum likelihood estimate exists within the range $\\sigma^2>0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The posterior distribution and MAP estimation (beta prior)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"likelihood × prior distribution\"; precisely, this is the posterior distribution $P(\\theta\\mid D)$ from Bayes' theorem, and taking its mode as the estimate is MAP estimation (maximum a posteriori estimation). With little data, maximum likelihood estimation is unstable, so you express your prior belief about the parameter as a prior distribution $P(\\theta)$ and combine it with the data."
+        ],
+        "formulas": [
+          "P(\\theta\\mid D)\\propto P(D\\mid\\theta)\\,P(\\theta)",
+          "\\hat{p}_{\\mathrm{MAP}}=\\frac{k+a-1}{n+a+b-2}\\quad(k+a>1,\\ n-k+b>1),\\qquad \\text{posterior mean}=\\frac{k+a}{n+a+b}\\quad(a,b>0)"
+        ],
+        "after": [
+          "In the coin example, if the prior distribution is the beta distribution $\\mathrm{Beta}(a,b)$ ($a,b>0$), the posterior distribution is $\\mathrm{Beta}(k+a,\\ n-k+b)$. If $k+a>1$ and $n-k+b>1$, its unique mode is the MAP estimate. If these conditions don't hold, the maximum can be at the boundary $p=0$ or $p=1$, or the mode may not be unique, so check the shape of the posterior distribution. The formula for the posterior mean can be used as is when $a,b>0$.",
+          "When $a,b\\ge1$, the prior distribution acts the same as multiplying the likelihood by \"having already seen $a-1$ heads and $b-1$ tails\" (the pseudo-count view). With $\\mathrm{Beta}(1,1)$ (the uniform distribution), the MAP estimate is $k/n$, which matches maximum likelihood estimation.",
+          "In this beta prior example, if you keep $a,b$ fixed and make $n$ larger, the difference between the MAP estimate and the maximum likelihood estimate approaches 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "MAP estimation of a normal mean (normal prior)",
+        "fold": null,
+        "paragraphs": [
+          "With the earlier coin, the prior distribution pulled the estimate back from 1 toward 0.5. The same thing happens when estimating a mean, and precisely it takes the following form. If the observations $x_1,\\dots,x_n$ independently follow a normal distribution with mean $\\mu$ and known variance $\\sigma^2$, and the prior distribution of $\\mu$ is the normal distribution $N(\\mu_0,\\tau^2)$, the posterior distribution is also normal, and its mode (= its mean) is the MAP estimate."
+        ],
+        "formulas": [
+          "\\hat{\\mu}_{\\mathrm{MAP}}=\\frac{\\dfrac{\\mu_0}{\\tau^2}+\\dfrac{n\\bar{x}}{\\sigma^2}}{\\dfrac{1}{\\tau^2}+\\dfrac{n}{\\sigma^2}}"
+        ],
+        "after": [
+          "The precision on the data side is $n/\\sigma^2$ rather than $1/\\sigma^2$ because the variance of the sample mean $\\bar{x}$ is $\\sigma^2/n$. It is the average of the prior mean $\\mu_0$ and the sample mean $\\bar{x}$, weighted by their respective precisions (reciprocals of the variance), $1/\\tau^2$ and $n/\\sigma^2$. The larger $n$ is, the closer it gets to $\\bar{x}$; the smaller the prior variance $\\tau^2$ is, the closer it gets to $\\mu_0$.",
+          "Example: with $\\sigma^2=1$, $n=4$, $\\bar{x}=3$ and prior distribution $N(0,1)$, $\\hat{\\mu}_{\\mathrm{MAP}}=\\frac{0/1+4\\times3/1}{1/1+4/1}=\\frac{12}{5}=2.4$. It is pulled back from the maximum likelihood estimate 3 toward the prior mean 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "MAP estimation and regularization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"MAP estimation is regularization\"; precisely, this refers to the following formula. MAP estimation amounts to minimizing the negative log-likelihood plus the negative log prior distribution, and the negative log prior distribution is a penalty term added to the loss."
+        ],
+        "formulas": [
+          "\\hat{\\theta}_{\\mathrm{MAP}}=\\operatorname*{arg\\,min}_{\\theta}\\left\\{-\\log P(D\\mid\\theta)-\\log P(\\theta)\\right\\}"
+        ],
+        "after": [
+          "For example, if you put a Gaussian prior distribution with mean vector $0$ and covariance matrix $s^2I$ on the weight vector $w$ (putting $N(0,s^2)$ independently on each component), then $-\\log P(w)=\\frac{1}{2s^2}\\|w\\|^2+\\text{constant}$, which corresponds to a penalty on the sum of the squared weights, that is, L2 regularization."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bayesian estimation and point estimates",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"keep the whole distribution\"; precisely, this is Bayesian estimation, which expresses uncertainty with the whole posterior distribution obtained from the prior distribution and the likelihood. When you need a single value, you use MAP (the mode of the posterior distribution) or, if it exists, the posterior mean as a point estimate.",
+          "Common mistake: The mode and the mean generally don't coincide, and in the beta distribution example they are different values too ($\\mathrm{Beta}(11,5)$ has mode $10/14\\approx0.714$ and mean $11/16=0.6875$)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The weights (g) of 5 parts were measured as $2,\\ 4,\\ 4,\\ 5,\\ 10$. Assuming the weights independently follow a normal distribution with mean $\\mu$ and variance $\\sigma^2$, you estimate $\\mu$ and $\\sigma^2$ together by maximum likelihood. Find the maximum likelihood estimate of $\\sigma^2$.",
+        "steps": [
+          "The maximum likelihood estimate of $\\mu$ is the sample mean: $(2+4+4+5+10)/5=25/5=5$.",
+          "The deviations are $-3,\\ -1,\\ -1,\\ 0,\\ 5$, and the sum of the squared deviations is $9+1+1+0+25=36$.",
+          "Maximum likelihood estimation divides by $n=5$, so $36/5=7.2$ (this differs from the unbiased variance 9, which divides by $n-1=4$)."
+        ],
+        "answer": "The maximum likelihood estimate of $\\sigma^2$ is $7.2$."
+      },
+      {
+        "prompt": "A new ad was shown to 12 people, and 9 of them clicked. Assume each person clicks independently with a common probability $p$. Take the prior distribution of the click rate $p$ to be $\\mathrm{Beta}(2,2)$. Find the MAP estimate of $p$ to 3 decimal places (rounding at the 4th). Also compare it with the maximum likelihood estimate and the posterior mean.",
+        "steps": [
+          "The posterior distribution is $\\mathrm{Beta}(9+2,\\ 3+2)=\\mathrm{Beta}(11,5)$.",
+          "The MAP estimate is its mode: $(9+2-1)/(12+2+2-2)=10/14\\approx0.714$.",
+          "The maximum likelihood estimate is $9/12=0.75$ and the posterior mean is $11/16=0.6875$. Because the prior distribution assumes values around 0.5, the MAP estimate and the posterior mean are pulled toward 0.5 compared with the maximum likelihood estimate."
+        ],
+        "answer": "The MAP estimate is $0.714$ (the maximum likelihood estimate is $0.75$ and the posterior mean is $0.6875$)."
+      },
+      {
+        "prompt": "The number of customers who came to a service counter in 1 hour was recorded 3 times: $2,\\ 2,\\ 5$ people. Assuming the number of customers independently follows a Poisson distribution with parameter $\\lambda$, find the log-likelihood (natural log) at the maximum likelihood estimate of $\\lambda$, including the constant term, to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "The maximum likelihood estimate of $\\lambda$ is the sample mean: $\\hat{\\lambda}=(2+2+5)/3=3$.",
+          "The log-likelihood is $\\log L(\\lambda)=\\sum x_i\\log\\lambda-n\\lambda-\\sum\\log x_i!$.",
+          "Substitute $\\sum x_i=9$, $n=3$ and $\\sum\\log x_i!=\\log2+\\log2+\\log120\\approx6.1738$.",
+          "$9\\log3-9-6.1738\\approx9.8875-9-6.1738=-5.2863$."
+        ],
+        "answer": "The log-likelihood at the maximum likelihood estimate $\\hat{\\lambda}=3$ is about $-5.29$."
+      }
+    ],
+    "summary": [
+      "Maximum likelihood estimation picks the value that maximizes the likelihood $L(\\theta)$ (the probability of the data viewed as a function of $\\theta$), and the calculation is done with the log-likelihood. For a coin, $\\hat{p}=k/n$; for a normal distribution, $\\hat{\\mu}=\\bar{x}$ and $\\hat{\\sigma}^2=\\frac{1}{n}\\sum(x_i-\\bar{x})^2$ (dividing by $n$).",
+      "MAP estimation takes the mode of the posterior distribution, which is proportional to \"likelihood × prior distribution\"; with a beta prior it is $\\frac{k+a-1}{n+a+b-2}$. The negative log prior distribution becomes a penalty term, and a normal prior distribution with mean 0 corresponds to L2 regularization.",
+      "Bayesian estimation expresses uncertainty with the whole posterior distribution, and when a single value is needed you use MAP or the posterior mean. The two generally don't coincide."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "stats/time-series": {
+    "hook": {
+      "title": "Sales jumped in the year-end quarter. Did popularity rise, or does this happen every year?",
+      "lead": [
+        "In a store's quarterly sales, the October–December quarter came in 20% higher than the quarter before. That alone doesn't tell you whether the store's underlying strength grew or this time of year is simply always high.",
+        "Observations lined up in time order, such as daily sales or monthly temperatures, are called time series data. The order itself carries meaning, and today's sales are often related to yesterday's, so shuffling the order erases that information. On this page, you'll learn how to smooth out \"what happens every year\" with moving averages to extract the trend, and autoregressive models that predict the next value from past values."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Smoothing with a moving average",
+        "paragraphs": [
+          "A moving average is a technique that computes the average of a run of consecutive periods, shifting the window one period at a time. Random ups and downs cancel each other out, so you can see the smoother movement.",
+          "Averaging the past $k$ periods, including the current one, with equal weights is called a trailing simple moving average. Because it averages only past values, it reacts later than the actual movement. If you increase $k$ from 1 to 4 in this figure, the line becomes smoother, but it rises later than the original line. You'll see 2 steps from now why the waves almost vanish at $k=4$ and come back at 5."
+        ],
+        "demo": {
+          "id": "stats/time-series:decompose"
+        },
+        "quick": {
+          "q": "When sales run $5,\\ 7,\\ 9$, what is the 3-period trailing moving average at period 3?",
+          "choices": null,
+          "answer": "7",
+          "why": "$(5+7+9)/3=21/3=7$."
+        }
+      },
+      {
+        "heading": "Trend, seasonality and irregular variation",
+        "paragraphs": [
+          "A time series can be thought of as split into a long-term upward or downward tendency (the trend), variation that repeats with a fixed period (seasonality), and the remaining irregular variation. Expressing it as a sum is called an additive model, and as a product, a multiplicative model.",
+          "If the opening store's sales are high only in the October–December quarter every year, that's seasonality. Whether popularity has risen is judged from the trend, with the seasonality removed."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which component is sales being high only in the October–December quarter every year?",
+          "choices": [
+            "Trend",
+            "Seasonality",
+            "Irregular variation"
+          ],
+          "answer": "Seasonality",
+          "why": "It's variation that repeats with a fixed period (here, 1 year), so it's seasonality."
+        }
+      },
+      {
+        "heading": "Average over the same length as the period, and seasonality disappears",
+        "paragraphs": [
+          "With quarterly data (period 4), averaging 4 periods includes each quarter exactly once, so the seasonal highs and lows cancel out. But when the period is even, the center of a 4-period average falls between 2 periods.",
+          "So you average 2 neighboring 4-period averages once more, lining the center up exactly on that period. This is the centered moving average ($2\\times4$ moving average). If you press and compare \"Trailing moving average (k = 4)\" and \"Centered moving average (2×4)\" in this figure, with the centered one both the seasonal waves and the lag disappear, and a line that sits on the trend appears."
+        ],
+        "demo": {
+          "id": "stats/time-series:decompose:centered"
+        },
+        "quick": {
+          "q": "If you apply a centered moving average ($2\\times4$) to 8 periods of quarterly data, how many periods in total can't be computed?",
+          "choices": null,
+          "answer": "4",
+          "why": "It uses the values of 2 periods on each side, so the first 2 periods and the last 2 periods can't be computed."
+        }
+      },
+      {
+        "heading": "Predicting the next value from your own past: AR(1)",
+        "paragraphs": [
+          "An autoregressive (AR) model expresses the current value as a linear expression of its own past values. AR(1), which uses only the previous period, is $x_t=c+\\phi\\,x_{t-1}+\\varepsilon_t$, where $c$ is a constant, $\\phi$ is a coefficient, and $\\varepsilon_t$ is an error term with mean 0.",
+          "The forecast 1 period ahead is $c+\\phi\\,x_t$, and for 2 periods ahead you put that forecast into the same formula once more. If $|\\phi|<1$, the forecasts approach the fixed level $c/(1-\\phi)$ the further ahead you go. Move $\\phi$ in this figure and watch how fast they approach and how they oscillate."
+        ],
+        "demo": {
+          "id": "stats/time-series:ar1"
+        },
+        "quick": {
+          "q": "What is the mean of the stationary solution of $x_t=2+0.5\\,x_{t-1}+\\varepsilon_t$ (where $\\varepsilon_t$ is white noise with mean 0)?",
+          "choices": null,
+          "answer": "4",
+          "why": "Solving $\\mu=2+0.5\\mu$ gives $\\mu=2/(1-0.5)=4$."
+        }
+      },
+      {
+        "heading": "Several series at once: VAR",
+        "paragraphs": [
+          "A vector autoregressive (VAR) model is an extension of AR that handles several time series at once. For example, sales and ad spending are each explained by \"their own past values\" and \"the other's past values.\" Written as formulas, there is one equation per variable, such as sales $=c_1+a_{11}\\times$ last period's sales $+a_{12}\\times$ last period's ad spending $+$ error. To forecast 2 periods ahead, just as with AR(1), you put both 1-period-ahead forecasts back into the next equations.",
+          "It can express relationships where variables influence each other with a time lag, but the fact that the other's past helps with forecasting doesn't by itself mean causation. That's because there may be some other factor, such as the season or a campaign, that moves both."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In a VAR, past values of ad spending helped forecast sales. Can you say that ad spending caused sales to increase?",
+          "choices": [
+            "You always can",
+            "You can if it helps forecasting",
+            "Not necessarily"
+          ],
+          "answer": "Not necessarily",
+          "why": "Helping with forecasting and causation are different things; the possibility of, for example, a common factor that moves both remains."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Time series data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"observations lined up in time order\"; precisely, this is the sequence of observations $x_1,x_2,\\dots,x_T$ at each time point $t=1,2,\\dots,T$, called a time series. The order itself carries meaning, and $x_t$ is often related to past values such as $x_{t-1}$.",
+          "To smooth out small fluctuations and read the overall movement, you use moving averages and decomposition into trend and seasonality; to predict future values from past values, you use autoregressive models. They're used in situations such as deciding inventory order quantities, estimating next month's electricity demand, and evaluating a campaign's effect separately from seasonal factors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The trailing simple moving average",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the average of the past $k$ periods\"; precisely, this is the following trailing simple moving average $\\bar{x}_t$. It averages the past $k$ periods, including the current one, with equal weights."
+        ],
+        "formulas": [
+          "\\bar{x}_t=\\frac{1}{k}\\left(x_{t-k+1}+x_{t-k+2}+\\cdots+x_t\\right)"
+        ],
+        "after": [
+          "Example: when sales are $10,\\ 14,\\ 12,\\ 16$, the 3-period trailing moving average is $(10+14+12)/3=12$ at period 3 and $(14+12+16)/3=14$ at period 4.",
+          "A trailing moving average can be computed using only the data up to that point, so it suits real-time monitoring. But because it averages only past values, it reacts later than the actual movement. For example, if the values lie along a linear trend $a+bt$, then $\\bar{x}_t=a+b\\left(t-\\frac{k-1}{2}\\right)$, a lag of exactly $\\frac{k-1}{2}$ periods.",
+          "Making the averaging window $k$ longer makes the line smoother, but its reaction to changes lags even more.",
+          "Common mistake: The \"MA (moving average) model\" in ARMA models is a model that expresses the current value with past error terms, and is a different thing from the smoothing technique here."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Additive and multiplicative models",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"split into trend, seasonality and irregular variation\"; precisely, this is expressed with models like the following. Let the trend component be $T_t$, the seasonal component $S_t$, and the irregular component $I_t$."
+        ],
+        "formulas": [
+          "x_t=T_t+S_t+I_t\\quad(\\text{additive model})",
+          "x_t=T_t\\times S_t\\times I_t\\quad(\\text{multiplicative model})"
+        ],
+        "after": [
+          "In the additive model, the seasonal effect acts as a fixed amount, such as \"so many yen higher\"; in the multiplicative model, it acts as a ratio, such as \"so many percent higher.\""
+        ],
+        "back": true
+      },
+      {
+        "heading": "The centered moving average ($2\\times4$ moving average)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"average 2 neighboring 4-period averages once more\"; precisely, this is the following formula. To remove seasonality and look at the trend, you take a moving average over the same length as the period (4 for quarterly data), and since the period is even, you line the center up exactly on period $t$."
+        ],
+        "formulas": [
+          "\\frac{1}{2}\\left(\\frac{x_{t-2}+x_{t-1}+x_t+x_{t+1}}{4}+\\frac{x_{t-1}+x_t+x_{t+1}+x_{t+2}}{4}\\right)=\\frac{1}{4}\\left(0.5\\,x_{t-2}+x_{t-1}+x_t+x_{t+1}+0.5\\,x_{t+2}\\right)"
+        ],
+        "after": [
+          "The values at the two ends, $x_{t-2}$ and $x_{t+2}$, are from the same season, and their weights add up to 1. Each season enters with the same weight, so in an additive model where the seasonal effect is the same every cycle and sums to 0 within a cycle, the seasonal component cancels out. However, the smoothed trend and part of the irregular component remain, so the result is an estimate of the trend.",
+          "In a multiplicative model, the seasonal effect acts by multiplication, so the same cancellation argument doesn't apply as is. Also, because it uses values before and after, the first and last 2 periods of the data can't be computed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "White noise and autoregressive models",
+        "fold": null,
+        "paragraphs": [
+          "The model we described earlier as \"predicting the next value from your own past\" is, precisely, the autoregressive (AR) model. It expresses the current value as a linear expression of its own past values; the one that uses only the previous period is called AR(1), and the one that uses up to $p$ periods back is called AR($p$). $c$ is a constant, $\\phi_1,\\dots,\\phi_p$ are coefficients, and $\\varepsilon_t$ is the error term."
+        ],
+        "formulas": [
+          "x_t=c+\\phi_1x_{t-1}+\\phi_2x_{t-2}+\\cdots+\\phi_px_{t-p}+\\varepsilon_t"
+        ],
+        "after": [
+          "For the error term, we consider white noise. White noise is a series with mean 0, a finite and constant variance, and no correlation between different time points.",
+          "Being uncorrelated alone doesn't guarantee that the expected value of the error, conditional on past observations, is 0. So for the forecasts on this page, we assume that the conditional expected value of the error term given past observed information is 0. This holds, for example, if the error is independent of past observations and has mean 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "AR(1) forecasts and the mean of the stationary solution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the forecasts approach a fixed level\"; precisely, this is the following property of AR(1) $x_t=c+\\phi\\,x_{t-1}+\\varepsilon_t$. Under the assumption above, the forecast (conditional expected value) $\\hat{x}_{T+h}$ given observations up to time $T$ is as follows."
+        ],
+        "formulas": [
+          "\\hat{x}_{T+1}=c+\\phi\\,x_T,\\qquad \\hat{x}_{T+h}=c+\\phi\\,\\hat{x}_{T+h-1}\\quad(h\\ge2)",
+          "\\mu=\\frac{c}{1-\\phi}\\quad(|\\phi|<1),\\qquad \\hat{x}_{T+h}=\\mu+\\phi^{h}\\,(x_T-\\mu)"
+        ],
+        "after": [
+          "Example: with $x_t=1+0.5\\,x_{t-1}+\\varepsilon_t$ and $x_T=6$, the next forecast is $1+3=4$. For 2 periods ahead, put this forecast into the same formula once more: $1+0.5\\times4=3$.",
+          "If $|\\phi|<1$, a causal stationary solution exists under white noise with finite variance, and its mean $\\mu$ is the same at every time point. Taking the expected value of both sides gives $\\mu=c+\\phi\\,\\mu$, and solving gives $\\mu=c/(1-\\phi)$.",
+          "However, a process started from an arbitrary initial value is not necessarily stationary from the start. If $|\\phi|<1$, then $\\phi^h\\to0$, so the forecasts approach the mean of this stationary solution the further ahead you go. If $\\phi<0$, they approach it while alternating above and below $\\mu$.",
+          "Common mistake: $\\phi$ is \"the coefficient on the previous period's value,\" not the mean itself."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the $h$-step-ahead forecast formula",
+        "fold": "derivation",
+        "paragraphs": [
+          "The earlier $\\hat{x}_{T+h}=\\mu+\\phi^h(x_T-\\mu)$ comes out when you subtract $\\mu=c+\\phi\\,\\mu$ from the forecast recurrence (assuming $|\\phi|<1$)."
+        ],
+        "formulas": [
+          "\\hat{x}_{T+h}-\\mu=\\left(c+\\phi\\,\\hat{x}_{T+h-1}\\right)-\\left(c+\\phi\\,\\mu\\right)=\\phi\\left(\\hat{x}_{T+h-1}-\\mu\\right)",
+          "\\hat{x}_{T+h}-\\mu=\\phi^{h-1}\\left(\\hat{x}_{T+1}-\\mu\\right)=\\phi^{h}\\left(x_T-\\mu\\right)"
+        ],
+        "after": [
+          "Each step forward multiplies the deviation from $\\mu$ by $\\phi$. The last equality uses $\\hat{x}_{T+1}-\\mu=(c+\\phi\\,x_T)-(c+\\phi\\,\\mu)=\\phi(x_T-\\mu)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The vector autoregressive (VAR) model",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"handle sales and ad spending at once\"; precisely, this is the vector autoregressive (VAR) model. The vector $\\mathbf{y}_t$ that bundles $m$ time series is expressed with a constant vector $\\mathbf{c}$, an $m\\times m$ coefficient matrix $A$ and an error vector $\\boldsymbol{\\varepsilon}_t$. The one that uses only the previous period is VAR(1)."
+        ],
+        "formulas": [
+          "\\mathbf{y}_t=\\mathbf{c}+A\\,\\mathbf{y}_{t-1}+\\boldsymbol{\\varepsilon}_t",
+          "\\hat{\\mathbf{y}}_{T+1}=\\mathbf{c}+A\\,\\mathbf{y}_T,\\qquad \\hat{\\mathbf{y}}_{T+2}=\\mathbf{c}+A\\,\\hat{\\mathbf{y}}_{T+1}"
+        ],
+        "after": [
+          "Row $i$ of the matrix $A$ holds the coefficients of variable $i$'s equation. As with AR(1), if you assume that the conditional expected value of the error vector given past observed information is 0, you forecast by putting the error in as 0, and for 2 periods ahead you put that forecast in once more.",
+          "Example: with $\\mathbf{c}=\\begin{pmatrix}2\\\\1\\end{pmatrix}$, $A=\\begin{pmatrix}0.5&0.1\\\\0.2&0.3\\end{pmatrix}$ and $\\mathbf{y}_T=\\begin{pmatrix}10\\\\20\\end{pmatrix}$, $\\hat{\\mathbf{y}}_{T+1}=\\begin{pmatrix}2+5+2\\\\1+2+6\\end{pmatrix}=\\begin{pmatrix}9\\\\9\\end{pmatrix}$ and $\\hat{\\mathbf{y}}_{T+2}=\\begin{pmatrix}2+4.5+0.9\\\\1+1.8+2.7\\end{pmatrix}=\\begin{pmatrix}7.4\\\\5.5\\end{pmatrix}$.",
+          "It can express relationships where variables influence each other with a time lag, but the fact that the other's past helps with forecasting doesn't by itself mean causation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: stationarity of VAR(1)",
+        "fold": "advanced",
+        "paragraphs": [
+          "What corresponds to the earlier AR(1) condition $|\\phi|<1$ in VAR(1) is the eigenvalues of the coefficient matrix $A$. When the error vector has mean $\\mathbf{0}$, a finite and constant covariance matrix, and no correlation between different time points, if all eigenvalues of $A$ have absolute value less than 1, a causal stationary solution exists, and its mean is the following."
+        ],
+        "formulas": [
+          "\\boldsymbol{\\mu}=(I-A)^{-1}\\mathbf{c}"
+        ],
+        "after": [
+          "The eigenvalues of $A$ in the example above are about 0.57 and about 0.23, both with absolute value less than 1, so the forecasts approach $\\boldsymbol{\\mu}\\approx\\begin{pmatrix}4.55\\\\2.73\\end{pmatrix}$ the further ahead you go."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A website's weekly visitor counts (in hundreds of people) were, from week 1 on, $120,\\ 130,\\ 110,\\ 140,\\ 150,\\ 160$. At week 6, find the trailing moving average of the most recent 4 weeks (weeks 3 to 6).",
+        "steps": [
+          "A trailing moving average is the average of the values of the past $k$ periods, including the current one. Here $k=4$, and we use the values for weeks 3 to 6: 110, 140, 150, 160.",
+          "The total is $110+140+150+160=560$. Dividing by 4 gives $560/4=140$."
+        ],
+        "answer": "The 4-week trailing moving average at week 6 is 140 (hundred people)."
+      },
+      {
+        "prompt": "Quarterly sales (periods 1 to 8) are $12,\\ 20,\\ 28,\\ 16,\\ 14,\\ 22,\\ 30,\\ 18$. To remove seasonality (period 4), you use the centered moving average $\\frac{1}{4}\\left(0.5\\,x_{t-2}+x_{t-1}+x_t+x_{t+1}+0.5\\,x_{t+2}\\right)$. Find its value at period 3.",
+        "steps": [
+          "For period 3, we use $x_1$ to $x_5$: $x_1=12$, $x_2=20$, $x_3=28$, $x_4=16$ and $x_5=14$.",
+          "Multiply the two ends by the weight 0.5: $0.5\\times12=6$ and $0.5\\times14=7$.",
+          "The total is $6+20+28+16+7=77$, and dividing by 4 gives $77/4=19.25$. The raw value at period 3, 28, is a seasonally high period, but once smoothed you can see the level is about 19.25."
+        ],
+        "answer": "The centered moving average at period 3 is 19.25."
+      },
+      {
+        "prompt": "A time series follows the AR(1) model $x_t=3+0.5\\,x_{t-1}+\\varepsilon_t$. The error term $\\varepsilon_t$ has mean 0 and is independent of past observations. Given the observation $x_{20}=10$, find the forecast of $x_{22}$, 2 periods ahead.",
+        "steps": [
+          "Using the error term's expected value of 0, the 1-period-ahead forecast is $3+0.5\\times10=8$.",
+          "For 2 periods ahead, put this forecast 8 into the same formula in place of $x_{21}$: $3+0.5\\times8=7$.",
+          "Since $|0.5|<1$, a stationary solution exists, and the mean of the stationary solution (the level the forecasts approach in the long run) is $3/(1-0.5)=6$. The forecasts go 10 → 8 → 7, approaching this level of 6."
+        ],
+        "answer": "The forecast of $x_{22}$ is 7."
+      }
+    ],
+    "summary": [
+      "A time series is data whose order carries meaning, and you think of it as split into trend, seasonality and irregular variation (in an additive model, $x_t=T_t+S_t+I_t$).",
+      "A trailing moving average is the average of the past $k$ periods; the longer $k$ is, the smoother it is and the more it lags. Seasonality with period 4 can be canceled out with the centered moving average $\\frac{1}{4}(0.5x_{t-2}+x_{t-1}+x_t+x_{t+1}+0.5x_{t+2})$, and the first and last 2 periods can't be computed.",
+      "Forecasts of AR(1) $x_t=c+\\phi x_{t-1}+\\varepsilon_t$ are found by repeating $c+\\phi x_T$, and if $|\\phi|<1$ they approach the mean of the stationary solution $c/(1-\\phi)$. VAR is the extension to several series, and helping with forecasting doesn't mean causation."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

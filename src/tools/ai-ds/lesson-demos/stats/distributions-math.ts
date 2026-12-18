@@ -1,6 +1,8 @@
 // The numbers behind stats/distributions's demos (./distributions.tsx), apart so that the tests can check them
 // (../../distributions-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // ln k! for k = 0..m, grown as needed.
 const logFacts = [0];
 export function logFact(k: number) {
@@ -56,10 +58,10 @@ export function maxDiff(n: number, p: number) {
 
 // clt-sampler: the three populations.
 export type DistKey = 'dice' | 'lottery' | 'exp';
-export const POPULATIONS: Record<DistKey, { label: string; mu: number; var: number; discrete: boolean }> = {
-  dice: { label: 'サイコロ', mu: 3.5, var: 35 / 12, discrete: true },
-  lottery: { label: '当たりくじ', mu: 0.1, var: 0.09, discrete: true },
-  exp: { label: '待ち時間', mu: 1, var: 1, discrete: false },
+export const POPULATIONS: Record<DistKey, { label: Record<Lang, string>; mu: number; var: number; discrete: boolean }> = {
+  dice: { label: { ja: 'サイコロ', en: 'Die', zh: '骰子' }, mu: 3.5, var: 35 / 12, discrete: true },
+  lottery: { label: { ja: '当たりくじ', en: 'Lottery', zh: '抽奖' }, mu: 0.1, var: 0.09, discrete: true },
+  exp: { label: { ja: '待ち時間', en: 'Waiting time', zh: '等待时间' }, mu: 1, var: 1, discrete: false },
 };
 export const SIZES = [1, 2, 5, 30] as const;
 export const MAX_DRAWS = 10000;

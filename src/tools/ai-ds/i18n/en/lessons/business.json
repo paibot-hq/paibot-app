@@ -1,0 +1,912 @@
+{
+  "business/problem-definition": {
+    "hook": {
+      "title": "\"Sales are falling.\" So what should you analyze?",
+      "lead": [
+        "A department head at an e-commerce site asks you: \"Sales are falling, so use the data to find out why.\" You have order history, access logs, and member data. So, which table do you open first?",
+        "If you start while it's still vague what decision the analysis is meant to inform, the results won't be used no matter how much effort you put in. \"Sales are falling\" is a symptom; once you narrow it down to \"what is decreasing, for which customer group, and since when,\" you can see what to check and what action to take. On this page, we cover the tools for that narrowing down: MECE, logic trees, hypotheses, and KGIs and KPIs."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A problem is a gap between the ideal and the current state",
+        "paragraphs": [
+          "Data analysis is a means of improving business decisions and actions. A problem is a gap between the ideal state and the current state that is worth working on.",
+          "\"Sales are falling\" is a symptom. Once you narrow it down to \"since last month, the purchase rate of new members in their 30s has dropped,\" you can see which data to look at and what you could do to change it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is \"sales are falling\" narrowed down enough to be a problem?",
+          "choices": [
+            "It's still just a symptom",
+            "It's enough to be a problem"
+          ],
+          "answer": "It's still just a symptom",
+          "why": "It becomes a problem once you narrow it down to what decreased, for whom, and since when."
+        }
+      },
+      {
+        "heading": "Split with no gaps and no overlaps (MECE)",
+        "paragraphs": [
+          "MECE (pronounced \"mee-see\") means \"no gaps, no overlaps\": every element goes into exactly 1 category, and no element is left out of all of them. Since the categories add up to the whole, it prevents gaps in your review and double counting.",
+          "Dividing members into \"29 or under,\" \"30 to 49,\" and \"50 or over\" is MECE, as long as everyone's age is known. \"Students,\" \"office workers,\" and \"people in their 20s\" is not MECE, because a student in their 20s goes into 2 categories and a self-employed person in their 40s goes into none. In this demo, switch between ways of splitting and check for overlaps and gaps."
+        ],
+        "demo": {
+          "id": "business/problem-definition:mece-check"
+        },
+        "quick": {
+          "q": "The exact age of every member is known. Is splitting into \"teens or younger,\" \"20s,\" \"30s,\" and \"40s or older\" MECE?",
+          "choices": [
+            "It's not MECE",
+            "It's MECE"
+          ],
+          "answer": "It's MECE",
+          "why": "A member of any age goes into exactly 1 category."
+        }
+      },
+      {
+        "heading": "Dig deeper while splitting: logic trees",
+        "paragraphs": [
+          "Digging into a problem in the shape of a tree while splitting it in a MECE way is called a logic tree. A WHY tree digs into causes, a HOW tree lists solutions, and a WHAT tree breaks the whole into its components.",
+          "If you split \"why have cancellations increased?\" into \"dissatisfaction with the price,\" \"dissatisfaction with the quality,\" and \"switching to a competitor\" and dig further, that's a WHY tree. If you split \"how can we reduce cancellations?\" into measures, it's a HOW tree. If you break the company's costs down into what they consist of, such as personnel, advertising, and logistics costs, it's a WHAT tree."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You split \"how can we get more new members?\" into candidate measures. Which tree is this?",
+          "choices": [
+            "HOW tree",
+            "WHY tree",
+            "WHAT tree"
+          ],
+          "answer": "HOW tree",
+          "why": "A HOW tree lists solutions to \"how can we...\""
+        }
+      },
+      {
+        "heading": "Break numerical targets into a product",
+        "paragraphs": [
+          "An e-commerce site's sales can be broken down into \"number of visitors × purchase rate × average spend per customer.\" In a multiplicative breakdown, if you multiply 1 element by $r$, sales also become $r$ times as large, as long as the others don't change.",
+          "In this demo, move the 3 elements and check which element gets you to the sales target. You can allocate the target to the elements: for example, to increase sales by 20%, you can increase the purchase rate by 20%."
+        ],
+        "demo": {
+          "id": "business/problem-definition:kpi-tree"
+        },
+        "quick": {
+          "q": "The number of visitors and the average spend per customer stay the same, and the purchase rate goes from 2.0% to 2.4%. How many times as large are sales?",
+          "choices": null,
+          "answer": "1.2",
+          "why": "The purchase rate is $2.4/2.0 = 1.2$ times as large, so sales are also 1.2 times as large."
+        }
+      },
+      {
+        "heading": "Write a hypothesis in a form you can check with data",
+        "paragraphs": [
+          "A hypothesis is \"the most likely answer\" you come up with from the information you have now. If you form a hypothesis before analyzing, it determines which data to look at, and you get closer to a conclusion faster than by staring at data aimlessly.",
+          "Instead of \"customer satisfaction is low,\" write it to include who, what, when, and how much, as in \"since the price change, cancellations have increased among young users who use the service few times a month.\" If you check it and it's wrong, revise it and form the next hypothesis."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which hypothesis is easier to check with data?",
+          "choices": [
+            "Recently, customer satisfaction has dropped overall",
+            "Cancellations among young users increased after the price change"
+          ],
+          "answer": "Cancellations among young users increased after the price change",
+          "why": "It includes who, when, and what changed, so it determines which data to look at."
+        }
+      },
+      {
+        "heading": "The KGI for the final goal, and KPIs that measure the progress along the way",
+        "paragraphs": [
+          "A KGI (key goal indicator) is a metric that measures how far the final goal of the business, such as sales or profit, has been achieved, and a KPI (key performance indicator) is a metric that measures whether the process along the way toward that goal is going well. A tree that breaks the KGI down into its elements is called a KPI tree; if sales is the KGI, the number of visitors, purchase rate, and average spend per customer are candidate KPIs.",
+          "Chasing only KPIs can hurt the KGI. If you make the number of new sign-ups the only KPI and keep running free campaigns, you mostly get sign-ups who cancel right away, and revenue goes down. Check the link to the KGI regularly, and revise the KPIs if needed."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The KPI was achieved, but the KGI went down. What should you suspect first?",
+          "choices": [
+            "How the KPI was chosen",
+            "How the KGI is calculated"
+          ],
+          "answer": "How the KPI was chosen",
+          "why": "You may be chasing a KPI with a weak link to the KGI."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Defining a problem",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we saw \"a gap between the ideal and the current state\"; precisely, this is the definition of a problem itself. A problem is a gap between the ideal state and the current state that is worth working on."
+        ]
+      },
+      {
+        "heading": "MECE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"no gaps, no overlaps\"; precisely, it means that when the whole $U$ is divided into categories $A_1, \\dots, A_n$, the following 2 conditions hold. The first is that there are no overlaps, and the second is that there are no gaps."
+        ],
+        "formulas": [
+          "A_i \\cap A_j = \\varnothing \\quad (i \\ne j), \\qquad A_1 \\cup A_2 \\cup \\cdots \\cup A_n = U"
+        ],
+        "after": [
+          "If you split things in a MECE way (Mutually Exclusive and Collectively Exhaustive), the categories add up to the whole, which prevents gaps in your review and double counting.",
+          "Common mistake: if you mix separate dimensions, such as purpose and age, into 1 way of splitting, overlaps and gaps tend to occur. Splitting along 1 dimension makes it easier to be MECE."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Logic trees",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"dig deeper while splitting\"; precisely, this is a logic tree. Digging into a problem in the shape of a tree while splitting it in a MECE way is called a logic tree, and you use different kinds depending on the purpose, as follows.",
+          "A WHY tree keeps asking \"why\" and splits into candidate causes, digging deeper to identify the cause. A HOW tree lists measures for \"how can it be solved.\" A WHAT tree breaks the whole down into its components."
+        ],
+        "after": [
+          "Common mistake: a decision tree in machine learning is a model that splits data by conditions to make predictions; it is different from a logic tree, which is for organizing a problem."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Breaking down a numerical target",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"break it into a product\"; precisely, this means breaking a target number down into a product or sum of elements. An e-commerce site's sales can be broken down as follows, which lets you think about which element to move to change sales."
+        ],
+        "formulas": [
+          "\\text{Sales} = \\text{Visitors} \\times \\text{Purchase rate} \\times \\text{Average spend per customer}"
+        ],
+        "after": [
+          "In a multiplicative breakdown, if you multiply 1 element by $r$, sales also become $r$ times as large, as long as the others don't change. If the sales target is $S^*$ and you don't change the number of visitors $V$ or the average spend per customer $P$, the purchase rate you need is $S^*/(V \\times P)$.",
+          "Common mistake: \"increasing\" a current purchase rate of 2.0% \"by 25%\" does not mean adding 0.25 percentage points to get 2.25%; it means making it $2.0\\% \\times 1.25 = 2.5\\%$. A rate of increase is multiplied, not added."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Hypotheses and testing them",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a form you can check with data\"; precisely, this is the following way of writing hypotheses. A hypothesis is the most likely answer you come up with from the information you have now; if you write it to include who, what, when, and how much, it determines the data and the analysis method you need.",
+          "If you check it and it's wrong, revise it and form the next hypothesis; by repeating hypothesis and testing, you narrow down the problem."
+        ],
+        "back": true
+      },
+      {
+        "heading": "KGI and KPI",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the final goal\" and \"metrics that measure the progress along the way\"; precisely, these are the KGI and KPIs. A KGI (key goal indicator) is a metric that measures how far the final goal of the business has been achieved, such as sales or profit. A KPI (key performance indicator) is a metric that measures whether the process along the way toward achieving the KGI is going well.",
+          "A tree that breaks the KGI down into its elements is called a KPI tree. Choose KPIs that can be measured, can be moved by your measures, and have a clear link to the KGI, and set deadlines and target values for them.",
+          "Chasing only KPIs can hurt the KGI. Check the link to the KGI regularly; include among the KPIs metrics that let you check that link, for example tracking the retention rate after a certain period in addition to the number of new sign-ups; and revise the KPIs if needed."
+        ],
+        "after": [
+          "Common mistake: KPIs are not higher-level metrics above the KGI; the KGI is the final goal and KPIs are metrics along the way. If the KPIs are achieved but the KGI is going down, suspect how the KPIs were chosen."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A travel agency is considering ways to categorize answers to a customer survey: (1) \"used domestic travel only,\" \"used overseas travel only,\" \"used both\"; (2) \"family trips,\" \"business trips,\" \"trips by people in their 20s.\" Which one is MECE? Assume every respondent has used domestic or overseas travel at least 1 time.",
+        "steps": [
+          "(1) has 3 categories: domestic only, overseas only, and both. Since everyone has used one or the other at least 1 time, every respondent goes into exactly 1 category. There are no gaps and no overlaps.",
+          "In (2), a family trip by someone in their 20s goes into both \"family trips\" and \"trips by people in their 20s,\" so there are overlaps. There are also gaps, because some trips, such as a solo trip by someone in their 30s, go into none of them.",
+          "The cause in (2) is mixing separate dimensions: the purpose of the trip and age. Splitting along 1 dimension makes it easier to be MECE."
+        ],
+        "answer": "(1) is MECE. (2) mixes the dimensions of purpose and age, and has overlaps and gaps."
+      },
+      {
+        "prompt": "An e-commerce site's monthly sales come from 50,000 visitors, a purchase rate of 2%, and an average spend per customer of 6,000 yen. Break it down as sales = visitors × purchase rate × average spend per customer. If the number of visitors and the average spend per customer stay the same and only the purchase rate rises to 2.5%, what are the monthly sales?",
+        "steps": [
+          "Current sales are $50000 \\times 0.02 \\times 6000 = 6{,}000{,}000$ yen, that is, 6 million yen.",
+          "If only the purchase rate becomes 2.5%, sales are $50000 \\times 0.025 \\times 6000 = 7{,}500{,}000$ yen.",
+          "The purchase rate became $2.5/2 = 1.25$ times as large, so if the other elements stay the same, sales also become 1.25 times as large. Calculating in units of 10,000 yen, $600 \\times 1.25 = 750$, gives the same result.",
+          "Conversely, if you want sales of 9 million yen, the purchase rate you need is $9000000 \\div (50000 \\times 6000) = 0.03$, that is, 3%. Convert amounts given in units of 10,000 yen into yen before dividing."
+        ],
+        "answer": "Monthly sales become 7.5 million yen."
+      },
+      {
+        "prompt": "Someone in charge at a video streaming service says, \"I want to analyze things to raise customer satisfaction.\" Restate this problem as a hypothesis that can be checked with data. It's known that the cancellation rate has gone up over the most recent half year.",
+        "steps": [
+          "\"I want to raise customer satisfaction\" doesn't determine whose problem it is, what the problem is, or which data to look at. Start from the known fact (the rise in the cancellation rate).",
+          "List candidate groups in which cancellations increased, and candidate reasons. For example, you could form the hypothesis \"cancellations are increasing among users who watched a lot of anime, a genre in which the number of titles available dropped half a year ago.\"",
+          "With this hypothesis, you can check it by comparing each user's viewing genres and whether they canceled, before and after the number of titles dropped. If it's wrong, move on to another hypothesis, such as price or image quality."
+        ],
+        "answer": "Example: \"Among users who often watched the anime genre, in which the number of titles dropped, cancellations have increased since that time.\" Check it by comparing the cancellation rate by viewing genre before and after."
+      }
+    ],
+    "summary": [
+      "A problem is a gap between the ideal and the current state that is worth working on; you define it by narrowing a symptom down to \"what, for whom, and since when.\"",
+      "MECE means splitting with no gaps and no overlaps, and logic trees, which dig deeper while splitting in a MECE way, come as WHY (causes), HOW (solutions), and WHAT (components). In a multiplicative breakdown such as sales = visitors × purchase rate × average spend per customer, multiplying an element by $r$ also multiplies the whole by $r$.",
+      "Write hypotheses in a form you can check with data, and repeat testing and revising them. The KGI is the metric for the final goal and KPIs measure the process along the way; choose KPIs that can be measured, can be moved by your measures, and have a clear link to the KGI, and check that link regularly."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "business/analysis-design": {
+    "hook": {
+      "title": "Should a new coupon go to all members? How do you compare to find out?",
+      "lead": [
+        "A drugstore tried handing out a new coupon in its app, and the next month's purchase amount was 15% higher than the month before. The person in charge says, \"It works. Let's give it to all members.\"",
+        "But what if the next month just happened to be a seasonal peak? What if the people who got it were mostly people who buy a lot anyway? If you compare the wrong way, you spend budget on measures that don't work and throw away measures that do. On this page, we cover everything from how to frame the question, to how to compare rates, comparing under matched conditions, and designing A/B tests."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Put what you compare, the metric, and the period into the question",
+        "paragraphs": [
+          "Designing an analysis starts with deciding \"what decision is this analysis meant to inform?\" If you want to decide \"should we hand out the coupon?\", make the question concrete, like \"is there a difference in purchase amount per person over 4 weeks between members who got the coupon and members who didn't?\"",
+          "Decide the metric and the criterion for the decision before the analysis. If you pick a convenient metric after seeing the results, you're more likely to mistake a chance difference for an effect."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When do you decide the metric for judging the effect?",
+          "choices": [
+            "After seeing the results",
+            "Before the analysis"
+          ],
+          "answer": "Before the analysis",
+          "why": "If you choose after seeing the results, you're more likely to mistake a chance difference for an effect."
+        }
+      },
+      {
+        "heading": "Compare rates, and distinguish points from lift",
+        "paragraphs": [
+          "The effect of a website is compared using rates such as the conversion rate (CVR), the number of people who bought divided by the number of visitors. That's because comparing counts between 2 versions with different numbers of visitors is meaningless.",
+          "A difference in rates can be expressed in 2 ways: the difference by subtraction (in points), and the relative improvement, that difference divided by the baseline value (lift). If the CVR goes from 2.0% to 3.0%, the difference is 1.0 point and the lift is $1.0/2.0 = 50\\%$. If you write \"a 1% improvement,\" nobody can tell which you mean, so state which one."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The CVR went from 8.0% to 10.0%. What is the lift, in %, with 8.0% as the baseline?",
+          "choices": null,
+          "answer": "25",
+          "why": "$(10.0 - 8.0)/8.0 = 0.25$, so it's 25%. The difference is 2 points."
+        }
+      },
+      {
+        "heading": "Winning overall can still mean losing in every group",
+        "paragraphs": [
+          "The 2 groups you compare can differ in makeup, for example by device. Suppose version A's visitors are half PC and half smartphone, and version B's are 90% PC. The CVR for version A is 6.0% on PC and 2.0% on smartphones, and for version B it's 5.5% on PC and 1.5% on smartphones, so version A is higher on both devices.",
+          "But overall, it reverses: version A is 4.0% and version B is 5.1%. That's because version B has more PC visitors, whose CVR is high. In this demo, change the makeup and watch the reversal appear and disappear."
+        ],
+        "demo": {
+          "id": "business/analysis-design:simpson"
+        },
+        "quick": {
+          "q": "If you weight version B (PC 5.5%, smartphone 1.5%) by a makeup of 30% PC and 70% smartphone, what is its CVR in %?",
+          "choices": null,
+          "answer": "2.7",
+          "why": "It's $0.3 \\times 5.5 + 0.7 \\times 1.5 = 2.7\\%$. Even if the CVR in each group is the same, changing the makeup (the weights) changes the overall CVR."
+        }
+      },
+      {
+        "heading": "If the starting levels differ, compare the difference in changes",
+        "paragraphs": [
+          "Just comparing before and after a measure can't separate its effect from the effects of the season, the economy, or other campaigns. The \"15% increase the next month\" from the start of this page can't be called an effect as it stands either. So you compare with a group that didn't get the measure, but the starting levels may differ. In that case, you use difference in differences (DID), which treats the difference between the 2 groups' before-and-after changes as the effect.",
+          "If the average monthly number of store visits went from 3.0 to 3.6 in the region with the measure, and from 2.8 to 3.1 in the region without it, the effect is $(3.6 - 3.0) - (3.1 - 2.8) = 0.3$ visits. This is an estimate based on the assumption that without the measure, both groups would have changed by the same amount."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Stores with the measure went from 10 to 13, and stores without it went from 9 to 11. What is the DID effect?",
+          "choices": null,
+          "answer": "1",
+          "why": "$(13 - 10) - (11 - 9) = 3 - 2 = 1$."
+        }
+      },
+      {
+        "heading": "Split at random and compare: A/B testing",
+        "paragraphs": [
+          "An A/B test is a method that randomly assigns users to version A or version B and compares the results. When you split at random, conditions such as age and device become balanced between the 2 groups on average, so you can attribute the difference to the difference between the versions.",
+          "The basic approach is to assign by user, so the same person doesn't see both versions. The main metric, the significance level, the power, and the smallest difference you want to detect are decided before you start."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In an A/B test, what's the main reason for random assignment?",
+          "choices": [
+            "To balance conditions other than the version between the groups",
+            "To automate the assignment work and save effort"
+          ],
+          "answer": "To balance conditions other than the version between the groups",
+          "why": "Conditions become balanced on average, so you can attribute the difference to the difference between the versions."
+        }
+      },
+      {
+        "heading": "Confirming a small difference takes a lot of people",
+        "paragraphs": [
+          "With few people, you're more likely to miss a difference that really exists (low power). The number of people needed is inversely proportional to the square of the difference you want to detect, so if you halve the difference, you need roughly 4 times as many people.",
+          "In this demo, make the difference you want to detect smaller and smaller, and watch the number of people shoot up. Also, if you look at the results many times along the way and stop as soon as it's significant, the probability of a false positive becomes larger than the significance level, so keep going until you reach the number of people you decided on."
+        ],
+        "demo": {
+          "id": "business/analysis-design:ab-sample-size"
+        },
+        "quick": {
+          "q": "With all other conditions the same, you halved the difference you want to detect. Roughly how many times as many people do you need?",
+          "choices": [
+            "2 times",
+            "Half as many",
+            "4 times"
+          ],
+          "answer": "4 times",
+          "why": "The number of people is inversely proportional to the square of the difference, so if the difference is halved, you need about $2^2 = 4$ times as many."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The purpose of the analysis and the question",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we saw \"a question that includes what you compare, the metric, and the period\"; precisely, this is the starting point of analysis design: turning what decision the analysis is meant to inform into a question that includes what you compare, the metric you use, the period, and the people or stores it covers.",
+          "Decide the metric and the criterion for the decision before the analysis."
+        ]
+      },
+      {
+        "heading": "Rates and how to express their differences",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"points and lift\"; precisely, they are the following 2 quantities. The conversion rate (CVR) is the number of conversions (the target action, such as a purchase or sign-up) divided by the number of visitors."
+        ],
+        "formulas": [
+          "\\text{CVR} = \\dfrac{\\text{Conversions}}{\\text{Visitors}}",
+          "\\text{Difference (points)} = \\text{CVR}_B - \\text{CVR}_A, \\qquad \\text{Lift} = \\dfrac{\\text{CVR}_B - \\text{CVR}_A}{\\text{CVR}_A}"
+        ],
+        "after": [
+          "The denominator of the lift is the baseline side (here, A). When the CVR goes from 2.0% to 3.0%, the difference is 1.0 point and the lift is 50%.",
+          "Common mistake: don't confuse the difference by subtraction (points) with the relative improvement (lift), don't put the non-baseline side (B) in the denominator of the lift, and don't confuse the ratio $\\text{CVR}_B/\\text{CVR}_A$ (such as 125%) with the lift. Subtracting the rates as proportions, $0.036 - 0.030 = 0.006$, means 0.6 points, not 0.006 points."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Differences in makeup and Simpson's paradox",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"winning overall can still mean losing in every group\"; precisely, this is Simpson's paradox. If the groups you compare differ in makeup, for example by device, you can't tell whether the difference in overall CVR comes from the difference between the versions or from the difference in makeup. Comparing group by group can lead to the opposite conclusion from the overall comparison.",
+          "To match the makeup, compare the CVR within each group, or take a weighted average using one group's makeup proportions $w_k$. For example, to match a group whose makeup is 40% PC and 60% smartphone, compute the following value."
+        ],
+        "formulas": [
+          "\\sum_k w_k\\, \\text{CVR}_k = 0.4 \\times \\text{CVR}_{\\text{PC}} + 0.6 \\times \\text{CVR}_{\\text{smartphone}}"
+        ],
+        "after": [
+          "Common mistake: just comparing before and after a measure can't separate the measure's effect from the effects of the season, the economy, or other campaigns. Compare the group that got the measure with a group that didn't, so that conditions other than the measure are matched."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Difference in differences (DID)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"compare the difference in changes\"; precisely, this is difference in differences (DID). When the treatment group and the comparison group start at different levels, the difference between the 2 groups' before-and-after changes is treated as the effect."
+        ],
+        "formulas": [
+          "\\text{Effect} = (\\text{After}_{\\text{treatment}} - \\text{Before}_{\\text{treatment}}) - (\\text{After}_{\\text{comparison}} - \\text{Before}_{\\text{comparison}})"
+        ],
+        "after": [
+          "This estimate is based on the assumption that without the measure, both groups would have changed by the same amount (the parallel trends assumption). If this assumption doesn't hold, the estimate is biased."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Designing an A/B test",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"split at random and compare\"; precisely, this is an A/B test (a randomized comparison). When users are randomly assigned to version A or version B, conditions such as age and device become balanced between the 2 groups on average, so you can attribute the difference to the difference between the versions. The basic approach is to assign by user, so the same person doesn't see both versions.",
+          "In advance, decide the main metric, the significance level $\\alpha$ (the upper limit on the probability of concluding there is a difference when there really isn't one), the power $1 - \\beta$ (the probability of detecting a difference when one really exists; $\\beta$ is the probability of missing it), and the smallest difference you want to detect, and calculate the number of people needed (the ideas behind testing are covered under hypothesis testing in the unit on statistics and probability)."
+        ],
+        "after": [
+          "It's common to set the period in whole weeks so that it includes variation by day of the week. Also, if you look at the results many times along the way and stop as soon as it's significant, the probability of a false positive becomes larger than the significance level. Keep going until you reach the number of people you decided on, then decide."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of people needed",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"confirming a small difference takes a lot of people\"; precisely, you estimate it with the following formula. It is one approximate formula for the number of people per group when comparing CVRs. $z_{1-\\alpha/2}$ is the critical value of a two-sided test (1.96 for $\\alpha = 0.05$), and $z_{1-\\beta}$ is the value corresponding to the power (about 0.84 for a power of 80%)."
+        ],
+        "formulas": [
+          "n = \\dfrac{(z_{1-\\alpha/2} + z_{1-\\beta})^2 \\{p_A(1 - p_A) + p_B(1 - p_B)\\}}{(p_B - p_A)^2}"
+        ],
+        "after": [
+          "The denominator is the square of the difference, so if you halve the difference you want to detect, you need roughly 4 times as many people (the $p_B(1 - p_B)$ in the numerator also changes slightly, so it isn't exactly 4 times). Confirming a small improvement takes many visitors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the approximate formula for the number of people needed",
+        "fold": "derivation",
+        "paragraphs": [
+          "The approximate formula we saw earlier, \"inversely proportional to the square of the difference,\" comes from the following reasoning. With $n$ people per group, the standard error of the difference in CVR between the 2 groups, $\\hat{p}_B - \\hat{p}_A$, is approximately $\\sqrt{\\{p_A(1 - p_A) + p_B(1 - p_B)\\}/n}$. In a two-sided test, the threshold for significance is where the difference is $z_{1-\\alpha/2}$ standard errors; for a true difference $p_B - p_A$ to exceed this threshold with probability $1 - \\beta$, we approximate that the true difference only needs to be $z_{1-\\beta}$ standard errors larger than the threshold."
+        ],
+        "formulas": [
+          "p_B - p_A = (z_{1-\\alpha/2} + z_{1-\\beta}) \\sqrt{\\frac{p_A(1 - p_A) + p_B(1 - p_B)}{n}}"
+        ],
+        "after": [
+          "Solving this for $n$ gives the formula in the main text. Here the standard error when there's no difference and the standard error when there is a difference are treated as the same, so it is one approximate formula."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In an A/B test of a product page, 50 out of 2,000 people bought with version A, and 60 out of 2,000 people bought with version B. How many points higher is version B's CVR than version A's, and what is the lift, in %, with version A as the baseline?",
+        "steps": [
+          "Version A's CVR is $50/2000 = 0.025$, that is, 2.5%. Version B's CVR is $60/2000 = 0.03$, that is, 3.0%.",
+          "The difference is $3.0 - 2.5 = 0.5$ points.",
+          "The lift is divided by the baseline, version A, so it's $0.5/2.5 = 0.2$, that is, 20%. It is not $0.5/3.0 \\approx 16.7\\%$, divided by version B."
+        ],
+        "answer": "The difference is 0.5 points, and the lift is 20%."
+      },
+      {
+        "prompt": "The current CVR is 5%. You want to run an A/B test that can detect it if a new design raises the CVR to 6%. With a two-sided test at a significance level of 5% ($z = 1.96$) and a power of 80% ($z = 0.84$), find the number of people needed per group using the approximate formula from the main text (round up to an integer).",
+        "steps": [
+          "$(z_{1-\\alpha/2} + z_{1-\\beta})^2 = (1.96 + 0.84)^2 = 2.8^2 = 7.84$.",
+          "The variance term is $0.05 \\times 0.95 + 0.06 \\times 0.94 = 0.0475 + 0.0564 = 0.1039$.",
+          "The square of the difference is $(0.06 - 0.05)^2 = 0.0001$, so $n = 7.84 \\times 0.1039/0.0001 = 8145.76$. Rounding up gives 8146 people.",
+          "For the 2 groups together, about 16,300 people are needed. If the difference you want to detect is 0.5 points, you need roughly 4 times as many people."
+        ],
+        "answer": "8146 people are needed per group."
+      },
+      {
+        "prompt": "An app notification measure was run only for members in one region. The average monthly number of store visits for members in the region with the measure went from 3.0 before the measure to 3.6 after it, and for members in a region without the measure, from 2.8 to 3.1. What is the effect of the measure, in visits, by difference in differences (DID)?",
+        "steps": [
+          "The change in the region with the measure is $3.6 - 3.0 = 0.6$ visits. But this also includes changes common to both regions, such as the season.",
+          "The change in the region without the measure is $3.1 - 2.8 = 0.3$ visits, which is treated as the change that would have happened even without the measure.",
+          "The effect is $0.6 - 0.3 = 0.3$ visits. This is an estimate under the assumption that without the measure, both regions would have changed by the same amount."
+        ],
+        "answer": "The effect of the measure is estimated at 0.3 visits per month."
+      }
+    ],
+    "summary": [
+      "Frame the question from \"what decision it informs,\" put what you compare, the metric, and the period into it, and decide the metric and the criterion for the decision before the analysis. For a difference in rates, distinguish the difference by subtraction (points) from the lift, divided by the baseline, $(\\text{CVR}_B - \\text{CVR}_A)/\\text{CVR}_A$.",
+      "A before-and-after comparison alone can't be separated from things like the season, and when groups differ in makeup, the overall and group-by-group conclusions can be opposite (Simpson's paradox), so match the conditions by comparing within each group or weighting by makeup proportions. Compare groups at different levels with difference in differences (DID), assuming parallel trends.",
+      "An A/B test balances conditions by random assignment per user, and the number of people needed, $n$, is decided in advance from the significance level, the power, and the difference you want to detect. $n$ is inversely proportional to the square of the difference, and stopping after looking at results along the way increases false positives."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "business/use-cases": {
+    "hook": {
+      "title": "Convenience store ordering, card fraud detection, factory inspection: what is AI doing?",
+      "lead": [
+        "A convenience store has AI estimate how many rice balls to order for tomorrow, a card company finds cards being used in unusual ways, and a factory finds scratches on products in camera images. The industries and how they look are all different, but if you look at \"what the AI is doing,\" they fall into a few types.",
+        "Once you know the types, you can take examples from other industries and think about how they'd apply to your own workplace. On this page, we cover the types of use, typical uses in each industry, and new business models that make use of data."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Uses fall into 6 types by what the AI does",
+        "paragraphs": [
+          "Uses of data and AI fall into 6 types by what the AI outputs. There's \"prediction,\" which estimates future quantities; \"detection,\" which finds anomalies and fraud; and \"recognition,\" which classifies images and text. In addition, there's \"optimization,\" which chooses the best plan under given conditions; \"recommendation,\" which shows users products that suit them; and \"automation,\" which does routine work in place of people.",
+          "With the spread of generative AI, support for work that deals with text, such as drafting answers to inquiries and summarizing documents, is also being done in many industries. In this demo, try sorting the example cards into the 6 types. The trick is to sort not by the industry on the surface but by what the AI outputs."
+        ],
+        "demo": {
+          "id": "business/use-cases:type-sort"
+        },
+        "quick": {
+          "q": "A supermarket estimates tomorrow's sales of boxed lunches from the temperature and the day of the week. Which type is this?",
+          "choices": [
+            "Prediction",
+            "Detection",
+            "Optimization"
+          ],
+          "answer": "Prediction",
+          "why": "Because the output is a future quantity (the number sold)."
+        }
+      },
+      {
+        "heading": "Manufacturing: visual inspection and predictive maintenance",
+        "paragraphs": [
+          "In manufacturing, well-known uses are visual inspection, which finds scratches and chips in product images, and predictive maintenance, which finds signs of failure from the vibration and temperature measured by sensors on equipment and replaces parts before they break.",
+          "Compared with corrective maintenance, which repairs after a failure, and time-based maintenance, which replaces parts on a fixed cycle regardless of their condition, it can potentially reduce downtime and replacement costs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the method of replacing parts on a predetermined cycle, regardless of their condition?",
+          "choices": [
+            "Predictive maintenance",
+            "Time-based maintenance",
+            "Corrective maintenance"
+          ],
+          "answer": "Time-based maintenance",
+          "why": "Deciding by a cycle is time-based maintenance. Catching signs with sensors is predictive maintenance."
+        }
+      },
+      {
+        "heading": "Retail and finance: demand forecasting, recommendation, fraud detection, credit",
+        "paragraphs": [
+          "In retail and e-commerce, there's demand forecasting, which predicts sales of each product from past sales, the weather, the day of the week, and events, and uses it for ordering; it aims to reduce both stockouts and unsold stock. Product recommendations based on purchase history and dynamic pricing, which changes prices according to demand, are also used.",
+          "In finance, AI is used to detect fraudulent card use by finding unusual usage in transaction data, and for credit screening. For decisions with a big impact on people, like screening, it's also required that the reasons for a decision can be explained and that decisions are not unfair to people with particular attributes."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What does demand forecasting, which predicts sales to decide order quantities, mainly aim to reduce?",
+          "choices": [
+            "Only stockouts",
+            "Only the costs of unsold stock and markdowns",
+            "Both stockouts and unsold stock"
+          ],
+          "answer": "Both stockouts and unsold stock",
+          "why": "Because ordering too little leads to stockouts, and ordering too much leads to waste or markdowns."
+        }
+      },
+      {
+        "heading": "Healthcare, logistics, infrastructure: who makes the decision?",
+        "paragraphs": [
+          "In healthcare, a typical example is support for diagnostic imaging. AI is an aid that reduces what doctors overlook; the doctor is the one who makes the diagnosis and also bears responsibility for the final decision. Because a wrong judgment has a big impact, evaluation on the data of the facility introducing it and monitoring after introduction are essential.",
+          "In logistics, AI is used to optimize staffing, delivery routes, and vehicle dispatch; in agriculture, to predict harvest amounts and timing; and in infrastructure, to detect cracks in inspection images."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "At a hospital that has introduced AI to support diagnostic imaging, who makes the diagnosis?",
+          "choices": [
+            "The AI",
+            "The doctor"
+          ],
+          "answer": "The doctor",
+          "why": "AI is an aid that reduces oversights; the diagnosis and the responsibility for the final decision lie with the doctor."
+        }
+      },
+      {
+        "heading": "Earn from usage or results instead of one-time sales",
+        "paragraphs": [
+          "Instead of selling a product outright, charging a flat fee by the period of use is a subscription, and charging by the amount of use or by results is usage-based pricing. When a manufacturer attaches sensors to machines, collects operating data, and provides pricing and maintenance based on operating hours, this is called servitization (turning products into services).",
+          "Here, data is both the basis for calculating the charges and the material for catching signs of failure and planning maintenance."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A company places a copier and receives fees according to the number of pages printed. What kind of pricing is this?",
+          "choices": [
+            "Usage-based pricing",
+            "A flat-rate subscription"
+          ],
+          "answer": "Usage-based pricing",
+          "why": "Because it charges according to the amount of use (the number of pages printed)."
+        }
+      },
+      {
+        "heading": "The more users, the more value",
+        "paragraphs": [
+          "On a platform that connects different groups of users, such as sellers and buyers, more sellers make it more valuable to buyers, and more buyers make it more valuable to sellers too. The property that a service becomes more valuable as it gains users is called a network effect, and when different groups raise each other's value, it's also called an indirect network effect.",
+          "Other models include sharing, where unused assets are lent and borrowed, and freemium, where basic features are free and revenue comes from some paying users. In this demo, try matching each description of a business model with its name."
+        ],
+        "demo": {
+          "id": "business/use-cases:model-sort"
+        },
+        "quick": {
+          "q": "The number of sellers on a flea market app went up. What happens to its value for buyers?",
+          "choices": [
+            "It doesn't change",
+            "It goes up"
+          ],
+          "answer": "It goes up",
+          "why": "Because there are more products to choose from. Different groups raising each other's value is an indirect network effect."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Types of use",
+        "fold": null,
+        "paragraphs": [
+          "From here on is the precise overview. Earlier we saw \"6 types\"; precisely, it is the following classification by what the AI outputs.",
+          "Prediction is estimating future quantities (demand, sales, harvest amounts, and so on); detection is finding anomalies or fraud among a lot of data (anomaly detection); recognition is classifying images, text, and so on into fixed classes; optimization is choosing the best plan under given conditions; recommendation is showing users products or content that suit them; and automation is doing routine work in place of people.",
+          "When you look at an example, besides which type it is, check what data it uses, who uses the AI's output for which decision, how the effect is measured, and what is lost when it's wrong; that makes it easier to think about applying it to other industries."
+        ]
+      },
+      {
+        "heading": "Types of maintenance in manufacturing",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we compared \"predictive maintenance\" with 2 other methods; precisely, they are as follows. Corrective maintenance is the method of repairing after a failure. Time-based maintenance is the method of replacing parts on a predetermined cycle, regardless of the equipment's condition.",
+          "Predictive maintenance is the method of catching signs of failure from data such as vibration and temperature from sensors attached to the equipment, and replacing parts before a failure; it can potentially reduce downtime and replacement costs. Visual inspection, which finds scratches and chips in product images, is a use of recognition."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Retail and finance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw examples from retail and finance; precisely, they are uses like the following. Demand forecasting in retail and e-commerce predicts sales of each product from past sales, the weather, the day of the week, and events, and uses it for ordering; it aims to reduce both lost sales opportunities from stockouts and waste or markdowns from unsold stock. Recommendations based on purchase history and dynamic pricing, which changes prices according to demand, are also used.",
+          "In finance, AI is used to detect fraudulent card use and for credit screening. For decisions with a big impact on people, like screening, it's required that the reasons for a decision can be explained and that you check whether decisions are unfair to people with particular attributes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Healthcare (an official notice and evaluation at your own facility)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"who makes the decision?\"; in healthcare, this is set out in a notice from Japan's Ministry of Health, Labour and Welfare (MHLW). The notice \"On the relationship between the use of programs that support diagnosis, treatment, etc. using artificial intelligence (AI) and the provisions of Article 17 of the Medical Practitioners' Act\" (December 19, 2018 (Heisei 30), Isei-Ihatsu 1219 No. 1) states that even when AI is used, the doctor is the one who makes the diagnosis and gives treatment, and the doctor bears responsibility for the final decision. Even for support of diagnostic imaging, performance can change if the imaging equipment or patient population differs, so you evaluate things like the rate of missed findings on the data of the facility introducing it, and keep monitoring after introduction."
+        ],
+        "after": [
+          "Common mistake: even if performance is high in another company's or hospital's example, the same performance won't necessarily show up on your own data. If the customer base, region, or equipment differs, the distribution of the data differs. Also, for data in which positives are only a tiny fraction, such as lesions, answering negative for everything still gives high accuracy, so accuracy alone can't tell you how many cases are missed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Business models that make use of data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"earn instead of one-time sales\"; precisely, these are the following business models. A subscription is a model that charges a flat fee for a product or service according to the period of use. Usage-based pricing is a model that charges according to the amount of use or the results.",
+          "Servitization (turning products into services) is a form in which, instead of selling products outright, a manufacturer attaches sensors to products, collects operating data, and provides pricing and maintenance based on operating hours or results. The data becomes the basis for calculating the charges, and because the manufacturer keeps owning the product, it is also used for predictive maintenance that catches signs of failure.",
+          "Sharing is a model where unused assets are lent and borrowed, and freemium is a model where basic features are free and revenue comes from some paying users."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Platforms and network effects",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the more users, the more value\"; precisely, this is the network effect. The property that a service becomes more valuable as it gains users is called a network effect. On a platform that connects different groups of users, such as sellers and buyers, the more one group grows, the more valuable it becomes to the other; this is also called an indirect network effect.",
+          "Sometimes the aim is a virtuous cycle: more users bring in more data, which improves the service, which brings in even more users. However, if the data is skewed or of low quality, no improvement happens, so it doesn't work automatically.",
+          "In any of these models, when you collect and use users' data, you need to check how the purpose of use is explained, consent, and how personal information is handled (this is covered in detail in the unit on law and ethics)."
+        ],
+        "after": [
+          "Common mistake: economies of scale means the cost per unit falls as production volume grows, and economies of scope means costs fall by sharing resources across several businesses; both are about costs. Switching costs are the effort and expense users face when moving to another service. None of these is the property itself that a service becomes more valuable as it gains users."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Which type (prediction, detection, or optimization) does each of the following 3 efforts belong to? (1) A power company estimates the next day's electricity demand from the temperature forecast and past usage. (2) An insurance company finds claims with unusual patterns in its claims data and sends them for investigation. (3) A delivery company decides the delivery order with the shortest driving distance from the destinations and road congestion.",
+        "steps": [
+          "(1) estimates a future quantity, the next day's electricity demand, so it's prediction.",
+          "(2) finds unusual ones among many claims, so it's detection (anomaly detection).",
+          "(3) chooses the delivery order with the shortest driving distance from among candidate plans, so it's optimization."
+        ],
+        "answer": "(1) Prediction, (2) detection, (3) optimization."
+      },
+      {
+        "prompt": "An air-conditioning equipment maker launches a service where, instead of selling air conditioners for buildings, it installs the equipment and receives a monthly fee based on \"the time a comfortable room temperature was maintained.\" What role does data play in this business model?",
+        "steps": [
+          "It charges not by selling the product outright but for the results the product produces, so it's servitization.",
+          "To calculate the fees, it needs to keep collecting data on room temperature and operating hours. The data becomes the basis for charging.",
+          "Because the maker keeps owning the equipment, a breakdown reduces its revenue. Finding signs of failure in the operating data and doing predictive maintenance reduces downtime and also keeps costs down."
+        ],
+        "answer": "Data plays both roles: the basis for calculating results-based fees, and the material for catching signs of failure and planning maintenance."
+      },
+      {
+        "prompt": "A regional bank wants to introduce AI into loan screening, using another bank's example as a reference. List what it should check when adopting the example at its own bank.",
+        "steps": [
+          "The other bank's model performance won't necessarily show up at this bank. If the customer base or the local industries differ, the distribution of the data differs. It needs to evaluate on its own data.",
+          "Screening decisions have a big impact on applicants, so check that it can explain why a decision was made and whether decisions are unfair to people with particular attributes.",
+          "Decide how staff will use the AI's output (as reference information, or letting it decide automatically within a certain range), and after introduction, monitor performance and bias in its decisions."
+        ],
+        "answer": "Check the performance on its own data, how easily decisions can be explained and whether they are fair, how staff will use it, and monitoring after introduction."
+      }
+    ],
+    "summary": [
+      "Looked at by the AI's output, uses of data and AI fall into the types prediction, detection, recognition, optimization, recommendation, and automation, and support for text work by generative AI is also spreading. Look at examples in terms of the data used, who uses the output for which decision, how the effect is measured, and what is lost when it's wrong.",
+      "Typical examples are visual inspection and predictive maintenance in manufacturing (and how it differs from corrective and time-based maintenance), demand forecasting (reducing both stockouts and unsold stock), recommendation, and dynamic pricing in retail, fraud detection and credit in finance (explainability and fairness), and support for diagnostic imaging in healthcare (the doctor makes the decision; evaluation and monitoring at your own facility).",
+      "Subscriptions, usage-based pricing and servitization, platforms (network effects), sharing, and freemium are business models that make use of data; the virtuous cycle of data doesn't happen automatically, and you also check consent and the handling of personal information."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "business/value-creation": {
+    "hook": {
+      "title": "The predictions got more accurate, but food waste didn't go down. Why?",
+      "lead": [
+        "A supermarket introduced demand forecasting AI, and its predictions of how much would sell became more accurate than before. Yet even after half a year, the amount of prepared deli food thrown away has hardly gone down. On investigation, it turned out that the people in charge of ordering never opened the prediction screen and kept ordering from experience as before.",
+        "Analysis results and models are not value in themselves. Value, such as higher sales or lower costs, only appears when they're used and decisions or actions change. On this page, we cover designing backward from value, deciding on investments, and how to measure effects and keep improving."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Value appears when decisions or actions change",
+        "paragraphs": [
+          "The value of using data shows up as higher sales, lower costs, avoided losses, a better customer experience, and so on. Even if prediction accuracy improves, there's no effect unless you also change the workflow that uses the predictions.",
+          "So the overall flow is a cycle: decide the business problem, design how data will be used, carry out the measure, measure the effect, and improve based on the results. If any part is missing, even a good analysis doesn't lead to business results."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The model's accuracy reached the target. Can you call the project complete at this point?",
+          "choices": [
+            "It's not complete yet",
+            "Yes, it's complete (accuracy reached the target)"
+          ],
+          "answer": "It's not complete yet",
+          "why": "The whole flow runs through carrying out the measure, measuring the effect, and improving."
+        }
+      },
+      {
+        "heading": "Work backward from \"who changes what, and how\"",
+        "paragraphs": [
+          "Design works backward from who changes which decision and how, for example \"the person in charge of ordering at each store looks at the predicted sales and decides each morning's order quantity.\" Once that's decided, it settles the unit of prediction needed (store, product, day), the data you can use, and the time the prediction has to be ready.",
+          "Sometimes the data you need isn't being collected yet. In that case, the design also includes setting up a system in which records such as actual orders and stockouts are captured naturally as part of the work, and the business staff and the data staff move it forward together."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you decide first in the design?",
+          "choices": [
+            "The type and accuracy of the machine learning model to use",
+            "Whose decision you'll change, and which one"
+          ],
+          "answer": "Whose decision you'll change, and which one",
+          "why": "From that, the unit of prediction, the data, and the time it's needed are worked out backward."
+        }
+      },
+      {
+        "heading": "Judge whether an investment pays off with ROI and the payback period",
+        "paragraphs": [
+          "Return on investment (ROI) is the profit, the benefit minus the cost, divided by the cost. With a cost of 6 million yen and a benefit of 7.5 million yen, the ROI is $(750 - 600)/600 = 25\\%$ (in units of 10,000 yen). The benefit divided by the cost, 125%, is a multiple, not the ROI.",
+          "You also use the payback period, which looks at how many years it takes to recover the initial investment. With an initial cost of 10 million yen and a profit of 4 million yen a year, it takes about 2.5 years to recover. In this demo, move the cost and the benefit and check the ROI and the payback period."
+        ],
+        "demo": {
+          "id": "business/value-creation:roi-calc"
+        },
+        "quick": {
+          "q": "The annual cost is 2.5 million yen, and the annual benefit (before subtracting the cost) is 3 million yen. What is the ROI in %?",
+          "choices": null,
+          "answer": "20",
+          "why": "$(300 - 250)/250 = 0.2$ (in units of 10,000 yen), so it's 20%."
+        }
+      },
+      {
+        "heading": "Don't roll out company-wide at once; try it in part first, then expand",
+        "paragraphs": [
+          "Expected effects are uncertain, so the basic approach is to try it in some stores or departments, confirm the effect and the cost, and then expand. If you keep comparison stores that don't introduce it, you can separate the effect of the introduction from the effects of the weather and the economy.",
+          "Some value is hard to put a money figure on, such as customer satisfaction or safety, so you judge it together with the numbers. It's also important to shape, during the trial, a way of operating that the business staff can keep using."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You introduced it in all stores at once and compared the waste rate with the previous year. Can you correctly measure just the effect of the introduction?",
+          "choices": [
+            "No, you can't",
+            "Yes (just compare with the previous year)"
+          ],
+          "answer": "No, you can't",
+          "why": "Because you can't separate year-to-year differences, such as the weather and the economy, from the effect of the introduction."
+        }
+      },
+      {
+        "heading": "Also watch the metrics that must not get worse",
+        "paragraphs": [
+          "As covered in the section on analysis design, decide how you'll compare before the measure.",
+          "Even if the main metric improves, things may be getting worse in other ways. Even if changing the recommendations raises the click-through rate, it's a loss for the business if returns or cancellations increase. Also check the metrics that must not get worse because of the measure (guardrail metrics)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "After changing the recommendations, the number of plays went up, but so did the cancellation rate. What is a metric like this cancellation rate called?",
+          "choices": [
+            "The main target metric",
+            "A guardrail metric"
+          ],
+          "answer": "A guardrail metric",
+          "why": "It's a metric that must not get worse because of the measure."
+        }
+      },
+      {
+        "heading": "Discount the jump right after launch, and keep measuring and improving",
+        "paragraphs": [
+          "A new screen or feature may get used temporarily just because it's new; this is called the novelty effect. If you move the period used for the decision in this demo, you can see that data from right after launch alone leads you to overestimate the effect.",
+          "The cycle of measuring and revising is called PDCA (Plan, Do, Check, Act)."
+        ],
+        "demo": {
+          "id": "business/value-creation:novelty"
+        },
+        "quick": {
+          "q": "Usage jumped in the 3 days right after a new feature was launched. Can you estimate the annual effect from the figures for these 3 days alone?",
+          "choices": [
+            "No",
+            "Yes (it really did go up)"
+          ],
+          "answer": "No",
+          "why": "It may be a temporary jump due to newness (the novelty effect), so you measure until it settles down."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "What it means to create value with data",
+        "fold": null,
+        "paragraphs": [
+          "From here on is the precise overview. Earlier we saw \"value appears when decisions or actions change\"; precisely, it means the following. The value of using data shows up as higher sales, lower costs, avoided losses, a better customer experience, and so on. Analysis results and models are not value in themselves; value only appears when they're used and decisions or actions change."
+        ],
+        "after": [
+          "Common mistake: analyzing the data at hand first and looking for a use only after finding an interesting trend makes the results less likely to be used for business decisions. Decide the problem, and the decisions or actions to change, first."
+        ]
+      },
+      {
+        "heading": "Designing the business and the use of data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"work backward\"; precisely, this is the following design procedure. Design works backward from who changes which decision or action, and how. Once that's decided, it settles the unit of prediction needed, the data you can use, and the time the prediction has to be ready."
+        ],
+        "back": true
+      },
+      {
+        "heading": "ROI",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"whether an investment pays off\"; precisely, this means comparing the expected benefit with the cost, and one metric for it is return on investment (ROI). It is the profit, the benefit minus the cost, divided by the cost."
+        ],
+        "formulas": [
+          "\\text{ROI} = \\dfrac{\\text{Benefit} - \\text{Cost}}{\\text{Cost}} \\times 100\\,\\%"
+        ],
+        "after": [
+          "Common mistake: the multiple obtained by dividing the benefit by the cost (such as 750/600 = 125%) is not the ROI. The numerator of the ROI is the profit, the benefit minus the cost, and the denominator is the cost, not the benefit."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Payback period",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"how many years it takes to recover\"; precisely, this is the payback period. You divide the initial investment by the profit per 1 year (the benefit each year minus the cost each year)."
+        ],
+        "formulas": [
+          "\\text{Payback period} = \\dfrac{\\text{Initial investment}}{\\text{Profit per 1 year}}"
+        ],
+        "after": [
+          "With an initial cost of 10 million yen and a profit of 4 million yen a year, it's $1000 \\div 400 = 2.5$ years (in units of 10,000 yen). If the profit per 1 year is 0 or less, the investment can't be recovered. Some value is hard to put a money figure on, such as customer satisfaction or safety, so you judge it together with the numbers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Try it first, then expand",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"try it in part first, then expand\"; precisely, this is the following approach. Expected effects are uncertain, so the basic approach is not to roll out company-wide at once, but to try it in some stores or departments, confirm the effect and the cost, and then expand."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Measuring the effect",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"keep comparison stores that don't introduce it\" and \"decide how you'll compare before the measure\"; precisely, this means measuring the effect by comparing with what would happen without the measure. Just comparing before and after the measure can't separate it from effects such as the season, so you decide how to compare before the measure, for example by keeping a comparison group that doesn't get the measure or by running an A/B test (the details of how to compare are covered in the section on analysis design).",
+          "Even if the main metric improves, things may be getting worse in other ways. Metrics that must not get worse because of the measure are called guardrail metrics; you check things like purchase amount, return rate, and cancellation rate together with the main metric, and judge by the impact on the business as a whole.",
+          "A new screen or feature may get used temporarily just because it's new (the novelty effect). Don't judge from the figures right after launch alone; keep measuring until the effect settles down."
+        ],
+        "after": [
+          "Common mistake: stretching the jump right after launch over a whole year overestimates the effect. Also, a jump merely getting smaller doesn't mean things have gotten worse."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The improvement cycle (PDCA)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"keep measuring and improving\"; precisely, this is PDCA. You repeat Plan, Do, Check, and Act, revise the measure based on the results of measurement, and measure again.",
+          "Even from a measure that didn't produce the expected effect, you can learn which part of the hypothesis was wrong."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A hotel introduced a system that changes room rates based on demand forecasts. The annual cost was 6 million yen, and the profit from increased room revenue was 7.5 million yen a year (before subtracting the cost). What is the ROI in %?",
+        "steps": [
+          "The profit, the benefit minus the cost, is $750 - 600 = 150$ (in units of 10,000 yen), that is, 1.5 million yen.",
+          "The ROI divides this by the cost, so it's $150/600 = 0.25$, that is, 25%.",
+          "Taking the benefit divided by the cost, $750/600 = 1.25$, as 125% is wrong, because that's a multiple of the benefit, not of the profit.",
+          "If introducing this system had an initial cost of 4.5 million yen, the payback period would be $450 \\div 150 = 3$ years."
+        ],
+        "answer": "The ROI is 25%. Recovering an initial cost of 4.5 million yen takes 3 years."
+      },
+      {
+        "prompt": "A mail-order company is starting a measure that predicts which customers are likely to stop buying and sends them a coupon. If it sends coupons to all the customers flagged by the prediction, it can't measure the effect correctly. How should it be designed?",
+        "steps": [
+          "If you send to everyone, you can't tell customers who would have bought even without a coupon from customers who bought thanks to the coupon. That's because there's nothing to compare against.",
+          "Randomly split the flagged customers into 2 groups, send coupons to one, and keep the other as a comparison group that gets none. The difference in purchase rates between the 2 groups is the effect of the coupon.",
+          "Also record the cost of the coupon discounts, compare it with the profit from the increase in purchases to check cost-effectiveness, and then decide whether to roll it out fully."
+        ],
+        "answer": "Randomly split the targeted customers and keep a comparison group that gets no coupon, measure the effect by the difference in purchase rates between the 2 groups, and judge by comparing it with the cost of the discounts."
+      },
+      {
+        "prompt": "A video service changed how recommendations are arranged on its home screen, and in the 1 week after launch, plays of recommended titles went up a lot. Can you conclude from this result alone that \"the improvement succeeded\"?",
+        "steps": [
+          "Right after launch, plays may go up just because it's new (the novelty effect). You need to keep measuring for several weeks to check whether the effect lasts.",
+          "Even if plays of recommended titles went up, if total viewing time went down or more plays were abandoned partway, user satisfaction may have dropped. Also check guardrail metrics such as the cancellation rate.",
+          "Furthermore, a before-and-after comparison alone can't separate it from the effects of the season or new releases, so it's better to compare with a comparison group that keeps the old arrangement."
+        ],
+        "answer": "It's too early to conclude that. Check for several weeks whether the effect lasts, and judge by comparing with a comparison group to see whether metrics such as the cancellation rate have gotten worse."
+      }
+    ],
+    "summary": [
+      "Analysis results and models only create value when decisions or actions change because of them. Run the cycle of deciding the problem, designing the use, carrying it out, measuring the effect, and improving.",
+      "Design works backward from \"who changes which decision, and how\"; judge investments by ROI $= (\\text{Benefit} - \\text{Cost})/\\text{Cost} \\times 100\\%$ and the payback period, and try things in part first before expanding.",
+      "Measure the effect by comparing with no measure, using a comparison group or an A/B test, watch out for guardrail metrics getting worse and for the novelty effect, and keep improving with PDCA."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

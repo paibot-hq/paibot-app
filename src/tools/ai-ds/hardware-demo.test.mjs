@@ -39,3 +39,14 @@ test('parallel-workers: halving and doubling the cores', () => {
   assert.equal(coreStep(0, -1, A_CORES.length), 0);
   assert.equal(coreStep(A_CORES.length - 1, 1, A_CORES.length), A_CORES.length - 1);
 });
+
+test('cpu-gpu-sort: every card has its English and Chinese text and reason, with no Japanese', () => {
+  const kana = /[\u3040-\u30ff]/, cjk = /[\u3040-\u30ff\u3400-\u9fff]/;
+  for (const c of CARDS) {
+    assert.ok(c.text.ja && c.why.ja);
+    for (const k of ['text', 'why']) {
+      assert.ok(c[k].en && !cjk.test(c[k].en), c[k].en);
+      assert.ok(c[k].zh && !kana.test(c[k].zh), c[k].zh);
+    }
+  }
+});

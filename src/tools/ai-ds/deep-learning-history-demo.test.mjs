@@ -39,3 +39,16 @@ test('timeline-sort: years, sets and grading', () => {
   assert.deepEqual(move(['a', 'b', 'c'], 0, 2), ['b', 'c', 'a']);
   assert.deepEqual(move(['a', 'b', 'c'], 2, 5), ['a', 'b', 'c'], 'out of range: unchanged');
 });
+
+test('timeline-sort: en and zh text', () => {
+  const JA = /[\u3040-\u30ff]/, CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
+  for (const e of EVENTS) for (const key of ['label', 'novelty']) {
+    assert.match(e[key].ja, /[\u3040-\u30ff\u3400-\u9fff]/, `${e.id} ${key} ja`);
+    assert.doesNotMatch(e[key].en, CJK, `${e.id} ${key} en`);
+    assert.doesNotMatch(e[key].zh, JA, `${e.id} ${key} zh`);
+  }
+  // the numbers in the novelty texts are kept (1750 億 = 175 billion)
+  assert.ok(EVENTS.find(e => e.id === 'gpt3').novelty.en.includes('175 billion'));
+  assert.ok(EVENTS.find(e => e.id === 'resnet').novelty.en.includes('100 layers'));
+  assert.ok(EVENTS.find(e => e.id === 'resnet').novelty.zh.includes('100 层'));
+});

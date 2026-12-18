@@ -1,6 +1,8 @@
 // The GROUP BY behind dataeng/sql-aggregation's group-steps demo (./sql-aggregation.tsx): the table sales, WHERE amount >= w,
 // GROUP BY shop, HAVING COUNT(*) >= k and one aggregate per group. Apart so that the tests can check it against SQLite
-// (../../sql-aggregation-demo.test.mjs).
+// (../../sql-aggregation-demo.test.mjs). The shops are kept in Japanese (the data); shopName shows one in the page's language.
+
+import type { Lang } from '../lang';
 
 export interface Sale { id: number; shop: string; amount: number }
 export const SALES: Sale[] = [
@@ -11,6 +13,14 @@ export const SALES: Sale[] = [
   { id: 5, shop: '渋谷', amount: 300 },
   { id: 6, shop: '新宿', amount: 900 },
 ];
+
+// The shops' names as the translated lesson writes them.
+const SHOP_NAMES: Record<string, Record<Lang, string>> = {
+  新宿: { ja: '新宿', en: 'Shinjuku', zh: '新宿' },
+  渋谷: { ja: '渋谷', en: 'Shibuya', zh: '涩谷' },
+  池袋: { ja: '池袋', en: 'Ikebukuro', zh: '池袋' },
+};
+export const shopName = (shop: string, lang: Lang = 'ja') => SHOP_NAMES[shop]?.[lang] ?? shop;
 
 export type Agg = 'COUNT' | 'SUM' | 'AVG' | 'MAX' | 'MIN';
 export const AGGS: Agg[] = ['COUNT', 'SUM', 'AVG', 'MAX', 'MIN'];
