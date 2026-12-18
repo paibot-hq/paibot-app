@@ -1,22 +1,130 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth, useReducedMotion } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { NEAR_DEG, SNAP_DEG, basePoints, circDiff, cloud, covariance, eigTargets, eigen2, judge, lineAngle, mod, pcaEig, snapAngle, svd2, type Matrix2 } from './eigen-math';
 
 // linalg/eigen's demos, from the approved sample page. eigen-circle: the unit circle, its image under A (an ellipse), v and
 // Av; Av turns green when v lies on an eigenvector's line, and the stretch shown is the eigenvalue. "find" (step 1) is for
 // looking for the eigenvectors (they are not drawn); "axes" (step 4) draws them with the ellipse's axes (the singular values).
 
-interface Preset { label: string; m: Matrix2; angle: number }
+interface Preset { label: Record<Lang, string>; m: Matrix2; angle: number }
 const PRESETS = {
-  start: { label: '最初の行列', m: [1.5, 1, 0.5, 1], angle: 90 },
-  symmetric: { label: '対称', m: [2, 1, 1, 2], angle: 100 },
-  rotate: { label: '90° 回転', m: [0, -1, 1, 0], angle: 30 },
-  shear: { label: 'せん断', m: [1, 1, 0, 1], angle: 70 },
-  flip: { label: '裏返し', m: [0, 1, 1, 0], angle: 20 },
-  squash: { label: 'つぶす', m: [1, 2, 0.5, 1], angle: 60 },
+  start: { label: { ja: '最初の行列', en: 'First matrix', zh: '最初的矩阵' }, m: [1.5, 1, 0.5, 1], angle: 90 },
+  symmetric: { label: { ja: '対称', en: 'Symmetric', zh: '对称' }, m: [2, 1, 1, 2], angle: 100 },
+  rotate: { label: { ja: '90° 回転', en: '90° rotation', zh: '旋转 90°' }, m: [0, -1, 1, 0], angle: 30 },
+  shear: { label: { ja: 'せん断', en: 'Shear', zh: '剪切' }, m: [1, 1, 0, 1], angle: 70 },
+  flip: { label: { ja: '裏返し', en: 'Flip', zh: '翻转' }, m: [0, 1, 1, 0], angle: 20 },
+  squash: { label: { ja: 'つぶす', en: 'Squash', zh: '压扁' }, m: [1, 2, 0.5, 1], angle: 60 },
 } satisfies Record<string, Preset>;
 const AXES_PRESETS = [PRESETS.symmetric, PRESETS.shear, PRESETS.flip, PRESETS.squash, PRESETS.start];
+
+const T_JA = {
+  aria: '単位円とその像の楕円、ベクトル v と Av の図',
+  all: (l: string) => `どの向きでも同じ直線に乗ります（A = λI の形、λ = ${l}）。`,
+  zeroExact: 'Av = 0 になりました。固有値 0 の固有ベクトルです。',
+  zeroNear: 'Av がほぼ 0 になりました（固有値 0 の固有ベクトルの向き）。',
+  aligned: (l: string, neg: boolean) => `同じ直線に乗りました。固有ベクトルです。倍率（固有値）λ = ${l}${neg ? '（逆向き）' : ''}`,
+  offComplex: (deg: number) => `v の直線と Av のずれ：${deg}°（この行列には緑になる向きがありません）`,
+  near: (deg: number) => `あと少し：固有ベクトルの向きまで ${deg}°`,
+  off: (deg: number) => `v の直線と Av のずれ：${deg}°`,
+  sep: '　', colon: '：', list: '、', eigs: '固有値',
+  complex: (re: string, im: string) => `実数ではありません（${re} ± ${im}i）`,
+  repeated: (l: string, all: boolean) => `${l}（重解）${all ? '。すべての向きが固有ベクトル' : '。固有ベクトルの向きは1本だけ'}`,
+  radii: '楕円の半径（特異値）',
+  round: '楕円が円のままなので、軸の向きは決まりません（どの向きも軸）。',
+  symmetric: '対称なので、楕円の軸（青の線）は固有ベクトルの直線（緑の点線）に重なります。',
+  notSymmetric: '対称でないので、楕円の軸と固有ベクトルの直線は一般に重なりません。',
+  clipped: '楕円が大きいので、図には一部だけ表示しています。',
+  avOut: 'Av は図の外まで伸びています（矢印は図の端で止めています）。',
+  angle: '角度',
+  findTitle: '丸をドラッグするか、図を横になぞって v を回す',
+  stop: '止める', spin: 'ゆっくり一周', back: '最初の行列に戻す', rotate: '90° 回転にする',
+  stuck: '見つからないとき', toEig: '固有ベクトルへ', toFirst: '1本目へ', toSecond: '2本目へ',
+  axesTitle: 'ボタンで行列を切り替えて、楕円の軸と固有ベクトルを見比べる',
+  entries: '行列の数字を変える', layout: 'a b ／ c d の並びは行列 A = [a b; c d] と同じです。',
+  pcaTitle: 'いちばん伸びている向きを予想してから表示する',
+  pcaAria: '点の雲と主成分の矢印', pc1: '第1', pc2: '第2',
+  cov: '共分散行列 S', symm: '（対称）',
+  pcaHint: '固有値と寄与率は「主成分を表示」で出ます。',
+  equal: '広がりがどの向きも同じなので、主成分の向きは決まりません。',
+  spreads: (big: string, small: string) => `（広がり ${big}² と ${small}²、その向きの分散）`,
+  ratio: '第1主成分の寄与率',
+  show: '主成分を表示', direction: '雲の向き', changeSpread: '広がりを変える', spread1: '広がり1', spread2: '広がり2',
+  spreadNote: '広がり1 は「雲の向き」の方向、広がり2 はそれと直角の方向の標準偏差です。',
+};
+
+const T: Record<Lang, typeof T_JA> = {
+  ja: T_JA,
+  en: {
+    aria: 'The unit circle, its image (an ellipse), and the vectors v and Av',
+    all: (l: string) => `Every direction stays on its own line (A has the form λI, λ = ${l}).`,
+    zeroExact: 'Av = 0. This is an eigenvector with eigenvalue 0.',
+    zeroNear: 'Av is almost 0 (the direction of an eigenvector with eigenvalue 0).',
+    aligned: (l: string, neg: boolean) => `On the same line: an eigenvector. Scale factor (eigenvalue) λ = ${l}${neg ? ' (reversed)' : ''}`,
+    offComplex: (deg: number) => `Angle between v's line and Av: ${deg}° (this matrix has no direction that turns green)`,
+    near: (deg: number) => `Almost there: ${deg}° to an eigenvector's direction`,
+    off: (deg: number) => `Angle between v's line and Av: ${deg}°`,
+    sep: '\u2003', colon: ': ', list: ', ', eigs: 'Eigenvalues',
+    complex: (re: string, im: string) => `Not real (${re} ± ${im}i)`,
+    repeated: (l: string, all: boolean) => `${l} (repeated)${all ? '. Every direction is an eigenvector' : '. Only 1 eigenvector direction'}`,
+    radii: 'Ellipse radii (singular values)',
+    round: 'The ellipse is still a circle, so the axis directions are not determined (every direction is an axis).',
+    symmetric: "It's symmetric, so the ellipse's axes (blue lines) lie on the eigenvector lines (green dotted lines).",
+    notSymmetric: "It's not symmetric, so the ellipse's axes and the eigenvector lines generally don't coincide.",
+    clipped: 'The ellipse is large, so only part of it is shown. ',
+    avOut: 'Av reaches beyond the figure (the arrow stops at the edge).',
+    angle: 'Angle',
+    findTitle: 'Drag the dot, or swipe sideways across the figure, to turn v',
+    stop: 'Stop', spin: 'Go round slowly', back: 'Back to the first matrix', rotate: 'Make it a 90° rotation',
+    stuck: "If you can't find them", toEig: 'Go to the eigenvector', toFirst: 'Go to the 1st', toSecond: 'Go to the 2nd',
+    axesTitle: "Switch matrices with the buttons and compare the ellipse's axes with the eigenvectors",
+    entries: 'Change the matrix entries', layout: 'The order a b / c d is the same as in the matrix A = [a b; c d].',
+    pcaTitle: 'Guess the direction it stretches most, then show it',
+    pcaAria: 'A cloud of points and the principal component arrows', pc1: '1st', pc2: '2nd',
+    cov: 'Covariance matrix S', symm: ' (symmetric)',
+    pcaHint: 'The eigenvalues and the explained variance ratio appear when you tick "Show principal components."',
+    equal: 'The spread is the same in every direction, so the principal component directions are not determined.',
+    spreads: (big: string, small: string) => ` (spread ${big}² and ${small}²: the variance in each direction)`,
+    ratio: 'Explained variance ratio of the 1st principal component',
+    show: 'Show principal components', direction: 'Cloud direction', changeSpread: 'Change the spread', spread1: 'Spread 1', spread2: 'Spread 2',
+    spreadNote: 'Spread 1 is the standard deviation along the "Cloud direction," spread 2 the one at right angles to it.',
+  },
+  zh: {
+    aria: '单位圆及其像（椭圆），以及向量 v 与 Av 的图',
+    all: (l: string) => `任何方向都落在同一条直线上（A 是 λI 的形式，λ = ${l}）。`,
+    zeroExact: 'Av = 0。这是特征值为 0 的特征向量。',
+    zeroNear: 'Av 几乎为 0（特征值为 0 的特征向量的方向）。',
+    aligned: (l: string, neg: boolean) => `落在同一条直线上了，这是特征向量。倍率（特征值）λ = ${l}${neg ? '（反向）' : ''}`,
+    offComplex: (deg: number) => `v 所在直线与 Av 的偏差：${deg}°（这个矩阵没有会变绿的方向）`,
+    near: (deg: number) => `差一点：离特征向量的方向还有 ${deg}°`,
+    off: (deg: number) => `v 所在直线与 Av 的偏差：${deg}°`,
+    sep: '　', colon: '：', list: '，', eigs: '特征值',
+    complex: (re: string, im: string) => `不是实数（${re} ± ${im}i）`,
+    repeated: (l: string, all: boolean) => `${l}（重根）${all ? '。所有方向都是特征向量' : '。特征向量的方向只有 1 条'}`,
+    radii: '椭圆的半径（奇异值）',
+    round: '椭圆仍是圆，所以轴的方向不确定（任何方向都是轴）。',
+    symmetric: '因为对称，椭圆的轴（蓝线）与特征向量所在的直线（绿色虚线）重合。',
+    notSymmetric: '因为不对称，椭圆的轴与特征向量所在的直线一般不重合。',
+    clipped: '椭圆太大，图中只显示了一部分。',
+    avOut: 'Av 伸到了图外（箭头在图的边缘截断）。',
+    angle: '角度',
+    findTitle: '拖动圆点，或在图上横向滑动，来转动 v',
+    stop: '停止', spin: '慢慢转一圈', back: '回到最初的矩阵', rotate: '旋转 90°',
+    stuck: '找不到时', toEig: '转到特征向量', toFirst: '转到第 1 条', toSecond: '转到第 2 条',
+    axesTitle: '用按钮切换矩阵，比较椭圆的轴与特征向量',
+    entries: '修改矩阵中的数', layout: 'a b ／ c d 的排列与矩阵 A = [a b; c d] 相同。',
+    pcaTitle: '先预测伸展得最长的方向，再显示出来',
+    pcaAria: '点云与主成分的箭头', pc1: '第 1', pc2: '第 2',
+    cov: '协方差矩阵 S', symm: '（对称）',
+    pcaHint: '勾选“显示主成分”后，会显示特征值和贡献率。',
+    equal: '各个方向的展开程度都相同，所以主成分的方向不确定。',
+    spreads: (big: string, small: string) => `（展开程度 ${big}² 与 ${small}²，即该方向的方差）`,
+    ratio: '第一主成分的贡献率',
+    show: '显示主成分', direction: '点云的方向', changeSpread: '改变展开程度', spread1: '展开程度 1', spread2: '展开程度 2',
+    spreadNote: '展开程度 1 是沿“点云的方向”的标准差，展开程度 2 是与之垂直方向的标准差。',
+  },
+};
 
 const fmt1 = (x: number) => fmt(x, 1);
 
@@ -35,6 +143,7 @@ function Arrow({ x1, y1, x2, y2, tone }: { x1: number; y1: number; x2: number; y
 }
 
 function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
+  const lang = useLang(), t_ = T[lang];
   const first = variant === 'find' ? PRESETS.start : PRESETS.symmetric;
   const [m, setM] = useState<Matrix2>(first.m);
   const [raw, setRaw] = useState(first.angle); // where the slider and the finger are
@@ -167,15 +276,15 @@ function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
   const offLine = avLength < 1e-12 ? 0 : Math.asin(Math.min(1, Math.abs(vx * ay - vy * ax) / avLength)) * 180 / Math.PI;
 
   let status: string, ok = false;
-  if (e.all) { status = `どの向きでも同じ直線に乗ります（A = λI の形、λ = ${fmt(e.l1!)}）。`; ok = true; }
+  if (e.all) { status = t_.all(fmt(e.l1!)); ok = true; }
   else if (j.aligned && Math.abs(j.lam!) < 1e-9) {
     // Says Av = 0 only when the numbers under the figure read (0.00, 0.00).
-    status = fmt(ax) === '0.00' && fmt(ay) === '0.00' ? 'Av = 0 になりました。固有値 0 の固有ベクトルです。' : 'Av がほぼ 0 になりました（固有値 0 の固有ベクトルの向き）。';
+    status = fmt(ax) === '0.00' && fmt(ay) === '0.00' ? t_.zeroExact : t_.zeroNear;
     ok = true;
-  } else if (j.aligned) { status = `同じ直線に乗りました。固有ベクトルです。倍率（固有値）λ = ${fmt(j.lam!)}${j.lam! < 0 ? '（逆向き）' : ''}`; ok = true; }
-  else if (e.kind === 'complex') status = `v の直線と Av のずれ：${Math.round(offLine)}°（この行列には緑になる向きがありません）`;
-  else if (j.diff !== null && j.diff <= NEAR_DEG) status = `あと少し：固有ベクトルの向きまで ${Math.max(1, Math.round(j.diff))}°`;
-  else status = `v の直線と Av のずれ：${Math.round(offLine)}°`;
+  } else if (j.aligned) { status = t_.aligned(fmt(j.lam!), j.lam! < 0); ok = true; }
+  else if (e.kind === 'complex') status = t_.offComplex(Math.round(offLine));
+  else if (j.diff !== null && j.diff <= NEAR_DEG) status = t_.near(Math.max(1, Math.round(j.diff)));
+  else status = t_.off(Math.round(offLine));
 
   const goTo = (index: number) => {
     const vec = eigen2(m).vecs?.[index];
@@ -187,7 +296,7 @@ function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
   const symmetric = Math.abs(b - c) < 1e-9;
 
   const figure = <div ref={wrapRef} className={f.svgWrap}>
-    <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="単位円とその像の楕円、ベクトル v と Av の図"
+    <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t_.aria}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
       {grid.map(k => <g key={k}>
         <line x1={X(k)} y1={0} x2={X(k)} y2={size} className={f.sLine} />
@@ -218,39 +327,39 @@ function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
   const numbers = <>
     <p className={f.status} data-tone={ok ? 'ok' : undefined} aria-live="polite">{status}</p>
     <div className={f.readout}>
-      <div>{variant === 'axes' && <><b>A</b> = [{fmt1(a)}, {fmt1(b)}; {fmt1(c)}, {fmt1(d)}]　</>}<b>v</b> = ({fmt(vx)}, {fmt(vy)}) → <b>Av</b> = ({fmt(ax)}, {fmt(ay)})</div>
+      <div>{variant === 'axes' && <><b>A</b> = [{fmt1(a)}, {fmt1(b)}; {fmt1(c)}, {fmt1(d)}]{t_.sep}</>}<b>v</b> = ({fmt(vx)}, {fmt(vy)}) → <b>Av</b> = ({fmt(ax)}, {fmt(ay)})</div>
       {variant === 'axes' && <>
-        <div><b>固有値</b>：{e.kind === 'complex' ? `実数ではありません（${fmt(e.re!)} ± ${fmt(e.im!)}i）`
-          : e.kind === 'repeated' ? `${fmt(e.l1!)}（重解）${e.all ? '。すべての向きが固有ベクトル' : '。固有ベクトルの向きは1本だけ'}`
-            : `λ₁ = ${fmt(e.l1!)}、λ₂ = ${fmt(e.l2!)}`}</div>
-        <div><b>楕円の半径（特異値）</b>：σ₁ = {fmt(sv.s1)}、σ₂ = {fmt(sv.s2)}</div>
-        <div>{sv.round ? '楕円が円のままなので、軸の向きは決まりません（どの向きも軸）。'
-          : symmetric ? '対称なので、楕円の軸（青の線）は固有ベクトルの直線（緑の点線）に重なります。'
-            : '対称でないので、楕円の軸と固有ベクトルの直線は一般に重なりません。'}</div>
+        <div><b>{t_.eigs}</b>{t_.colon}{e.kind === 'complex' ? t_.complex(fmt(e.re!), fmt(e.im!))
+          : e.kind === 'repeated' ? t_.repeated(fmt(e.l1!), !!e.all)
+            : `λ₁ = ${fmt(e.l1!)}${t_.list}λ₂ = ${fmt(e.l2!)}`}</div>
+        <div><b>{t_.radii}</b>{t_.colon}σ₁ = {fmt(sv.s1)}{t_.list}σ₂ = {fmt(sv.s2)}</div>
+        <div>{sv.round ? t_.round
+          : symmetric ? t_.symmetric
+            : t_.notSymmetric}</div>
       </>}
-      {(clipped || avOut) && <div>{clipped && '楕円が大きいので、図には一部だけ表示しています。'}{avOut && 'Av は図の外まで伸びています（矢印は図の端で止めています）。'}</div>}
+      {(clipped || avOut) && <div>{clipped && t_.clipped}{avOut && t_.avOut}</div>}
     </div>
   </>;
 
-  const angleControl = <DemoStepper label="角度" valueText={`${Math.round(th * 2) / 2}°`} min={0} max={360} step={0.5} bump={1} wrap value={raw}
+  const angleControl = <DemoStepper label={t_.angle} valueText={`${Math.round(th * 2) / 2}°`} min={0} max={360} step={0.5} bump={1} wrap value={raw}
     onChange={(x, from) => { setSpinning(false); setAngle(from === 'button' ? th + Math.sign(x - raw) : x, from === 'range'); }} />;
 
   if (variant === 'find') return (
-    <DemoCard title="丸をドラッグするか、図を横になぞって v を回す">
+    <DemoCard title={t_.findTitle}>
       {figure}
       {numbers}
       {angleControl}
       <div className={`${f.row} ${f.strip}`}>
-        {!reducedMotion && <button type="button" className={f.button} onClick={() => setSpinning(!spinning)}>{spinning ? '止める' : 'ゆっくり一周'}</button>}
+        {!reducedMotion && <button type="button" className={f.button} onClick={() => setSpinning(!spinning)}>{spinning ? t_.stop : t_.spin}</button>}
         <button type="button" className={f.button} onClick={() => { setRotated(!rotated); load(rotated ? PRESETS.start : PRESETS.rotate); }}>
-          {rotated ? '最初の行列に戻す' : '90° 回転にする'}
+          {rotated ? t_.back : t_.rotate}
         </button>
       </div>
       <details className={f.more}>
-        <summary>見つからないとき</summary>
+        <summary>{t_.stuck}</summary>
         <div className={f.row}>
-          <button type="button" className={f.button} disabled={vecCount === 0} onClick={() => goTo(0)}>{vecCount === 1 ? '固有ベクトルへ' : '1本目へ'}</button>
-          {vecCount !== 1 && <button type="button" className={f.button} disabled={vecCount < 2} onClick={() => goTo(1)}>2本目へ</button>}
+          <button type="button" className={f.button} disabled={vecCount === 0} onClick={() => goTo(0)}>{vecCount === 1 ? t_.toEig : t_.toFirst}</button>
+          {vecCount !== 1 && <button type="button" className={f.button} disabled={vecCount < 2} onClick={() => goTo(1)}>{t_.toSecond}</button>}
         </div>
       </details>
     </DemoCard>
@@ -264,21 +373,21 @@ function EigenCircle({ variant }: { variant: 'find' | 'axes' }) {
     setAngle(raw, false, next);
   };
   return (
-    <DemoCard title="ボタンで行列を切り替えて、楕円の軸と固有ベクトルを見比べる">
+    <DemoCard title={t_.axesTitle}>
       <div className={f.row}>
-        {AXES_PRESETS.map(preset => <button key={preset.label} type="button" className={f.button}
-          aria-pressed={preset.m.every((x, i) => x === m[i])} onClick={() => load(preset)}>{preset.label}</button>)}
+        {AXES_PRESETS.map(preset => <button key={preset.label.ja} type="button" className={f.button}
+          aria-pressed={preset.m.every((x, i) => x === m[i])} onClick={() => load(preset)}>{preset.label[lang]}</button>)}
       </div>
       {figure}
       {numbers}
       {angleControl}
       <details className={f.more}>
-        <summary>行列の数字を変える</summary>
+        <summary>{t_.entries}</summary>
         <div className={f.pair}>
           {(['a', 'b', 'c', 'd'] as const).map((name, i) => <DemoStepper key={name} label={name} valueText={fmt1(m[i])} min={-4} max={4} step={0.1}
             value={m[i]} onChange={x => setEntry(i, x)} />)}
         </div>
-        <p className={f.readout}>a b ／ c d の並びは行列 A = [a b; c d] と同じです。</p>
+        <p className={f.readout}>{t_.layout}</p>
       </details>
     </DemoCard>
   );
@@ -306,6 +415,7 @@ function PcaArrow({ v, len, R, X, Y, tone, name }: {
 }
 
 function PcaCloud() {
+  const t_ = T[useLang()];
   const [th, setTh] = useState(35);
   const [s1, setS1] = useState(1.5);
   const [s2, setS2] = useState(0.6);
@@ -319,39 +429,39 @@ function PcaCloud() {
   const pe = pcaEig(sxx, sxy, syy);
   const big = Math.max(s1, s2), small = Math.min(s1, s2);
   return (
-    <DemoCard title="いちばん伸びている向きを予想してから表示する">
+    <DemoCard title={t_.pcaTitle}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="点の雲と主成分の矢印">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t_.pcaAria}>
           <line x1={0} y1={cy} x2={size} y2={cy} className={f.sLine} />
           <line x1={cx} y1={0} x2={cx} y2={size} className={f.sLine} />
           <g className={f.fMuted}>{points.map(([x, y], i) => <circle key={i} cx={X(x).toFixed(1)} cy={Y(y).toFixed(1)} r={2.6} />)}</g>
           {show && pe.e1 && pe.e2 && <>
-            <PcaArrow v={pe.e2} len={2 * Math.sqrt(pe.l2)} R={R} X={X} Y={Y} tone="ok" name="第2" />
-            <PcaArrow v={pe.e1} len={2 * Math.sqrt(pe.l1)} R={R} X={X} Y={Y} tone="accent" name="第1" />
+            <PcaArrow v={pe.e2} len={2 * Math.sqrt(pe.l2)} R={R} X={X} Y={Y} tone="ok" name={t_.pc2} />
+            <PcaArrow v={pe.e1} len={2 * Math.sqrt(pe.l1)} R={R} X={X} Y={Y} tone="accent" name={t_.pc1} />
           </>}
         </svg>
       </div>
       <div className={f.readout} aria-live="polite">
-        <div><b>共分散行列 S</b> = [{fmt(sxx)}, {fmt(sxy)}; {fmt(sxy)}, {fmt(syy)}]（対称）</div>
-        {!show ? <div>固有値と寄与率は「主成分を表示」で出ます。</div>
+        <div><b>{t_.cov}</b> = [{fmt(sxx)}, {fmt(sxy)}; {fmt(sxy)}, {fmt(syy)}]{t_.symm}</div>
+        {!show ? <div>{t_.pcaHint}</div>
           : !pe.e1 ? <>
-            <div><b>固有値</b>：λ₁ = λ₂ = {fmt(pe.l1)}</div>
-            <div>広がりがどの向きも同じなので、主成分の向きは決まりません。</div>
+            <div><b>{t_.eigs}</b>{t_.colon}λ₁ = λ₂ = {fmt(pe.l1)}</div>
+            <div>{t_.equal}</div>
           </> : <>
-            <div><b>固有値</b>：λ₁ = {fmt(pe.l1)}、λ₂ = {fmt(pe.l2)}（広がり {fmt(big)}² と {fmt(small)}²、その向きの分散）</div>
-            <div><b>第1主成分の寄与率</b> = λ₁ /(λ₁ + λ₂) = {(100 * pe.l1 / (pe.l1 + pe.l2)).toFixed(1)}%</div>
+            <div><b>{t_.eigs}</b>{t_.colon}λ₁ = {fmt(pe.l1)}{t_.list}λ₂ = {fmt(pe.l2)}{t_.spreads(fmt(big), fmt(small))}</div>
+            <div><b>{t_.ratio}</b> = λ₁ /(λ₁ + λ₂) = {(100 * pe.l1 / (pe.l1 + pe.l2)).toFixed(1)}%</div>
           </>}
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', minHeight: 44, cursor: 'pointer' }}>
         <input type="checkbox" checked={show} onChange={event => setShow(event.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--accent)' }} />
-        主成分を表示
+        {t_.show}
       </label>
-      <DemoStepper label="雲の向き" valueText={`${Math.round(th)}°`} min={0} max={180} step={1} value={th} onChange={setTh} />
+      <DemoStepper label={t_.direction} valueText={`${Math.round(th)}°`} min={0} max={180} step={1} value={th} onChange={setTh} />
       <details className={f.more}>
-        <summary>広がりを変える</summary>
-        <DemoStepper label="広がり1" valueText={s1.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s1} onChange={setS1} />
-        <DemoStepper label="広がり2" valueText={s2.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s2} onChange={setS2} />
-        <p className={f.readout}>広がり1 は「雲の向き」の方向、広がり2 はそれと直角の方向の標準偏差です。</p>
+        <summary>{t_.changeSpread}</summary>
+        <DemoStepper label={t_.spread1} valueText={s1.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s1} onChange={setS1} />
+        <DemoStepper label={t_.spread2} valueText={s2.toFixed(2)} min={0.3} max={1.5} step={0.05} value={s2} onChange={setS2} />
+        <p className={f.readout}>{t_.spreadNote}</p>
       </details>
     </DemoCard>
   );

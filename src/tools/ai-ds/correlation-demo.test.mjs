@@ -38,3 +38,11 @@ test('simpson: the overall rates', () => {
   for (let t = 0; t <= 10; t++) assert.ok(buyers(RATES.A, t) > buyers(RATES.B, t), 'with the same mix, A is always ahead');
   assert.equal(buyers(RATES.A, 2), buyers(RATES.B, 3), 'A at 20% and B at 30% tie');
 });
+
+test('scatter-drag:presets: the preset labels in en and zh have no Japanese', () => {
+  for (const p of PRESETS) {
+    assert.ok(p.label.ja && p.label.en && p.label.zh);
+    assert.ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(p.label.en) && !/[\u3040-\u30ff]/.test(p.label.zh));
+  }
+  assert.equal(PRESETS.find(p => p.key === 'scatter').label.en.includes('1'), true);
+});

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aggShow, groupSales, sqlText } from './lesson-demos/dataeng/sql-aggregation-math.ts';
+import { aggShow, groupSales, shopName, sqlText } from './lesson-demos/dataeng/sql-aggregation-math.ts';
 
 // The results below were run in SQLite (python3 sqlite3) on the same table.
 const rows = (agg, w, k) => groupSales(agg, w, k).result.map(g => [g.shop, aggShow(agg, g.value)]);
@@ -25,4 +25,12 @@ test('group-steps-having: WHERE before the groups, HAVING after', () => {
   assert.equal(groupSales('AVG', 1600, 1).groups.length, 0);
   assert.deepEqual(rows('COUNT', 1500, 1), [['池袋', '1']]);
   assert.deepEqual(rows('COUNT', 1500, 2), []);
+});
+
+test('shopName: the shops in English and Chinese, as the lesson writes them', () => {
+  const shops = [...new Set(groupSales('COUNT').groups.map(g => g.shop))];
+  assert.deepEqual(shops.map(s => shopName(s, 'en')), ['Shinjuku', 'Shibuya', 'Ikebukuro']);
+  assert.deepEqual(shops.map(s => shopName(s, 'zh')), ['新宿', '涩谷', '池袋']);
+  assert.deepEqual(shops.map(s => shopName(s)), shops, 'Japanese by default');
+  for (const s of shops) assert.ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(shopName(s, 'en')));
 });

@@ -1,6 +1,8 @@
 // The numbers behind stats/sampling's ci-rain demo (./sampling.tsx), apart so that the tests can check them
 // (../../sampling-demo.test.mjs). The population is N(50, 10²) with σ = 10 known; each interval is x̄ ± z·σ/√n.
 
+import type { Lang } from '../lang';
+
 export const MU = 50;
 export const SIGMA = 10;
 export const MAX_SHOWN = 100; // intervals drawn (the newest)
@@ -59,9 +61,12 @@ export function addIntervals(state: RainState, count: number, rng: () => number,
 }
 
 // "真の平均を含んだ区間：累計 187 / 200 本（93.5%）。図は最新の 100 本", or that there are none yet.
-export function rainSummary({ shown, total, hits }: RainState) {
-  if (total === 0) return 'まだ区間がありません';
+export const NO_INTERVALS: Record<Lang, string> = { ja: 'まだ区間がありません', en: 'No intervals yet', zh: '还没有区间' };
+export function rainSummary({ shown, total, hits }: RainState, lang: Lang = 'ja') {
+  if (total === 0) return NO_INTERVALS[lang];
   const pct = (100 * hits / total).toFixed(1);
-  const drawn = total > shown.length ? `。図は最新の ${shown.length} 本` : '';
-  return `真の平均を含んだ区間：累計 ${hits} / ${total} 本（${pct}%）${drawn}`;
+  const many = total > shown.length;
+  if (lang === 'en') return `Intervals containing the true mean: ${hits} / ${total} in all (${pct}%)${many ? `. The figure shows the newest ${shown.length}` : ''}`;
+  if (lang === 'zh') return `包含真实平均的区间：累计 ${hits} / ${total} 个（${pct}%）${many ? `。图中为最新的 ${shown.length} 个` : ''}`;
+  return `真の平均を含んだ区間：累計 ${hits} / ${total} 本（${pct}%）${many ? `。図は最新の ${shown.length} 本` : ''}`;
 }

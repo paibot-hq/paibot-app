@@ -74,3 +74,23 @@ test('bfs-dfs: what each step says it put in', () => {
     }
   }
 });
+
+const JA = /[\u3040-\u30ff]/, CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
+
+test('bfs-dfs: each step in en and zh', () => {
+  const t = searchTrace(MAZE_MAIN, 'bfs');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[1], 'en'), 'Took out S and checked it (#1). Children A, B went in at the right end of the queue.');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[4], 'en'), 'Took out C and checked it (#4). Child G is already in the queue, so it isn\'t put in.');
+  assert.equal(stepText(MAZE_MAIN, 'bfs', t[5], 'zh'), '取出 D 进行了检查（第 5 个）。没有子节点（死路）。');
+  assert.equal(stepText(MAZE_MAIN, 'dfs', searchTrace(MAZE_MAIN, 'dfs')[1], 'zh'), '取出 S 进行了检查（第 1 个）。把子节点 A, B 压入了栈。');
+  for (const maze of [MAZE_MAIN, MAZE_OTHER]) for (const kind of ['bfs', 'dfs']) {
+    const ts = searchTrace(maze, kind);
+    for (let i = 1; i < ts.length; i++) {
+      const en = stepText(maze, kind, ts[i], 'en'), zh = stepText(maze, kind, ts[i], 'zh');
+      assert.doesNotMatch(en, CJK);
+      assert.doesNotMatch(zh, JA);
+      assert.ok(en.includes(`(#${ts[i].visited.length})`) && zh.includes(`第 ${ts[i].visited.length} 个`), 'the number of the node');
+      assert.equal(stepText(maze, kind, ts[i], 'ja'), stepText(maze, kind, ts[i]), 'ja by default');
+    }
+  }
+});

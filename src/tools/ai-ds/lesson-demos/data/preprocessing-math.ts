@@ -1,11 +1,12 @@
 // The numbers behind data/preprocessing's scaler demo (./preprocessing.tsx), apart so that the tests can check them
 // (../../preprocessing-demo.test.mjs).
+import type { Lang } from '../lang';
 
 export type Method = 'minmax' | 'standard' | 'robust';
-export const METHOD_LABEL: Record<Method, string> = {
-  minmax: 'min-max 正規化',
-  standard: '標準化（n で割る標準偏差）',
-  robust: 'ロバストスケーリング（中央値と四分位範囲）',
+export const METHOD_LABEL: Record<Method, Record<Lang, string>> = {
+  minmax: { ja: 'min-max 正規化', en: 'Min-max normalization', zh: 'min-max 归一化' },
+  standard: { ja: '標準化（n で割る標準偏差）', en: 'Standardization (std. dev. dividing by n)', zh: '标准化（除以 n 的标准差）' },
+  robust: { ja: 'ロバストスケーリング（中央値と四分位範囲）', en: 'Robust scaling (median and IQR)', zh: '稳健缩放（中位数和四分位距）' },
 };
 export const TRAIN_FIRST = [20, 35, 50, 65] as const; // the first four training values; the fifth is a slider (80-400)
 

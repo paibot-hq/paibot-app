@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CARDS, feedback, mapPhase, place, reduce, score, shuffle, splitWords, transported } from './lesson-demos/dataeng/platforms-math.ts';
+import { CARDS, STORES, feedback, mapPhase, place, reduce, score, shuffle, splitWords, transported } from './lesson-demos/dataeng/platforms-math.ts';
 
 test('where-to-store: two cards per box, a wrong placement gives both definitions', () => {
   for (const box of ['oltp', 'dwh', 'mart', 'lake']) assert.equal(CARDS.filter(c => c.answer === box).length, 2, box);
@@ -31,4 +31,21 @@ test('mapreduce: spaces, the 20-word limit and empty input', () => {
   assert.equal(long.dropped, 5);
   assert.deepEqual(splitWords('').words, []);
   assert.deepEqual(reduce(shuffle(mapPhase([[], []], true))), []);
+});
+
+test('where-to-store in English and Chinese: no Japanese left in the cards, boxes and feedback', () => {
+  const kana = /[\u3040-\u30ff]/, cjk = /[\u3040-\u30ff\u3400-\u9fff]/;
+  for (const lang of ['en', 'zh']) {
+    const bad = lang === 'en' ? cjk : kana;
+    for (const c of CARDS) assert.ok(!bad.test(c.text[lang]), c.text[lang]);
+    for (const s of STORES) assert.ok(!bad.test(s.name[lang] + s.def[lang]), s.name[lang]);
+    for (const c of CARDS) for (const box of ['oltp', 'dwh', 'mart', 'lake']) {
+      const lines = feedback(place(c, box), lang);
+      assert.equal(lines.length, c.answer === box ? 1 : 2);
+      for (const line of lines) assert.ok(!bad.test(line), line);
+    }
+    assert.match(feedback(place(CARDS[1], 'mart'), lang)[1], /DWH/);
+  }
+  assert.equal(feedback(place(CARDS[0], 'oltp')).join(), feedback(place(CARDS[0], 'oltp'), 'ja').join(), 'Japanese by default');
+  assert.equal(CARDS[1].text.ja.includes('5'), CARDS[1].text.en.includes('5'), 'the number kept');
 });

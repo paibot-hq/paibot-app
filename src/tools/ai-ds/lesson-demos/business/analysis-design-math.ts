@@ -18,8 +18,8 @@ const winner = (a: number, b: number): Winner => (a > b ? 'a' : b > a ? 'b' : nu
 export function simpson(a: Arm, b: Arm) {
   const na = armNumbers(a), nb = armNumbers(b);
   const layers = [
-    { name: 'PC', has: na.nPc > 0 && nb.nPc > 0, win: winner(a.cvrPc, b.cvrPc) },
-    { name: 'スマホ', has: na.nSp > 0 && nb.nSp > 0, win: winner(a.cvrSp, b.cvrSp) },
+    { id: 'pc' as const, has: na.nPc > 0 && nb.nPc > 0, win: winner(a.cvrPc, b.cvrPc) },
+    { id: 'sp' as const, has: na.nSp > 0 && nb.nSp > 0, win: winner(a.cvrSp, b.cvrSp) },
   ];
   const counted = layers.filter(l => l.has);
   const overall = winner(na.overall, nb.overall);

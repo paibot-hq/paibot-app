@@ -1,13 +1,15 @@
 // The numbers behind stats/descriptive's box-strip demo (./descriptive.tsx), apart so that the tests can check them
 // (../../descriptive-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 export const LINE_MIN = 0, LINE_MAX = 50;
 export const START = [4, 6, 7, 8, 9, 10, 11, 12, 14, 15];
-export const PRESETS = [
-  { label: 'そろった10個', values: START },
-  { label: '1つだけ遠くへ', values: [4, 6, 7, 8, 9, 10, 11, 12, 14, 40] },
-  { label: '右に裾が長い', values: [2, 3, 3, 4, 4, 5, 6, 8, 12, 20] },
-] as const;
+export const PRESETS: readonly { label: Record<Lang, string>; values: readonly number[] }[] = [
+  { label: { ja: 'そろった10個', en: '10 even values', zh: '整齐的 10 个' }, values: START },
+  { label: { ja: '1つだけ遠くへ', en: 'Just 1 far away', zh: '只有 1 个离得远' }, values: [4, 6, 7, 8, 9, 10, 11, 12, 14, 40] },
+  { label: { ja: '右に裾が長い', en: 'Long right tail', zh: '右侧拖尾长' }, values: [2, 3, 3, 4, 4, 5, 6, 8, 12, 20] },
+];
 
 // The q-quantile of sorted values: position (n − 1)q from 0, linearly interpolated. 0 for no values.
 export function quantile(sorted: readonly number[], q: number) {

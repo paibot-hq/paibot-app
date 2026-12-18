@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { DemoCard, figureStyles as f } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { seededOrder } from '../ethics/privacy-law-math';
 import { LEVEL_CARDS, LEVEL_SEED, QUESTIONS, SPAM_ONLY, firstMismatch, levelOf, rightLevel, type Answers } from './what-is-ai-math';
 
@@ -8,17 +9,43 @@ import { LEVEL_CARDS, LEVEL_SEED, QUESTIONS, SPAM_ONLY, firstMismatch, levelOf, 
 // then the answers are checked, with the first question that went wrong and why the card belongs where it does.
 
 const LEVELS = [
-  { n: 1, name: 'レベル1', note: '単純な制御' },
-  { n: 2, name: 'レベル2', note: '古典的な人工知能' },
-  { n: 3, name: 'レベル3', note: '機械学習' },
-  { n: 4, name: 'レベル4', note: 'ディープラーニング' },
-] as const;
+  { n: 1, name: { ja: 'レベル1', en: 'Level 1', zh: '等级 1' }, note: { ja: '単純な制御', en: 'Simple control', zh: '简单控制' } },
+  { n: 2, name: { ja: 'レベル2', en: 'Level 2', zh: '等级 2' }, note: { ja: '古典的な人工知能', en: 'Classical AI', zh: '经典人工智能' } },
+  { n: 3, name: { ja: 'レベル3', en: 'Level 3', zh: '等级 3' }, note: { ja: '機械学習', en: 'Machine learning', zh: '机器学习' } },
+  { n: 4, name: { ja: 'レベル4', en: 'Level 4', zh: '等级 4' }, note: { ja: 'ディープラーニング', en: 'Deep learning', zh: '深度学习' } },
+] as const satisfies readonly { n: number; name: Record<Lang, string>; note: Record<Lang, string> }[];
+
+const JA = {
+  title: '「AI 搭載」製品を4つのレベルに振り分ける', set: 'カードの組', all: '8枚すべて', spam: '迷惑メール3種だけ', yes: 'はい', no: 'いいえ',
+  cancel: 'やめる', tapHint: 'カードをタップすると質問が出ます。', tag: 'AI 搭載', back: 'タップで戻す',
+  placed: (title: string, checked: boolean, ok: boolean) => `${title}（タップで戻す）${checked ? (ok ? '。正しい' : '。違う') : ''}`,
+  result: (n: number, right: number) => `${n} 枚中 ${right} 枚が正しい箱です。`, allIn: '全部入りました。答え合わせができます。',
+  left: (n: number) => `あと ${n} 枚`, check: '答え合わせ', again: 'やり直す',
+};
+const T: Record<Lang, typeof JA> = {
+  ja: JA,
+  en: {
+    title: 'Sort "AI-powered" products into the 4 levels', set: 'Card set', all: 'All 8 cards', spam: 'Only the 3 spam filters', yes: 'Yes', no: 'No',
+    cancel: 'Cancel', tapHint: 'Tap a card to see the questions.', tag: 'AI-powered', back: 'Tap to put back',
+    placed: (title: string, checked: boolean, ok: boolean) => `${title} (tap to put back)${checked ? (ok ? '. Correct' : '. Wrong') : ''}`,
+    result: (n: number, right: number) => `${right} of ${n} cards are in the right box.`, allIn: 'All cards are placed. You can check the answers.',
+    left: (n: number) => `${n} left`, check: 'Check answers', again: 'Start over',
+  },
+  zh: {
+    title: '把“搭载 AI”的产品分到 4 个等级', set: '卡片组', all: '全部 8 张', spam: '只看 3 种垃圾邮件判断', yes: '是', no: '否',
+    cancel: '取消', tapHint: '点击卡片就会出现问题。', tag: '搭载 AI', back: '点击放回',
+    placed: (title: string, checked: boolean, ok: boolean) => `${title}（点击放回）${checked ? (ok ? '。正确' : '。错误') : ''}`,
+    result: (n: number, right: number) => `${n} 张中有 ${right} 张放在了正确的框里。`, allIn: '全部放好了，可以核对答案了。',
+    left: (n: number) => `还剩 ${n} 张`, check: '核对答案', again: '重新开始',
+  },
+};
 const tag: CSSProperties = { display: 'inline-block', fontSize: '.72rem', fontWeight: 700, padding: '0 .35rem', borderRadius: 4,
   border: '1px solid var(--accent)', color: 'var(--accent)', marginRight: '.35rem' };
 const cardButton: CSSProperties = { display: 'block', width: '100%', textAlign: 'left', minHeight: 44, padding: '.4rem .55rem',
   borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: '.9rem', cursor: 'pointer' };
 
 function LevelSorter() {
+  const lang = useLang(), t = T[lang], q = QUESTIONS[lang];
   const [subset, setSubset] = useState<'all' | 'spam'>('all');
   const [placed, setPlaced] = useState<Record<string, Answers>>({});
   const [picking, setPicking] = useState<{ id: string; learns?: boolean } | null>(null);
@@ -38,29 +65,29 @@ function LevelSorter() {
   const right = cards.filter(c => placed[c.id] && levelOf(placed[c.id]) === rightLevel(c)).length;
 
   const yesNo = (onAnswer: (yes: boolean) => void) => <div className={f.row}>
-    <button type="button" className={f.button} onClick={() => onAnswer(true)}>はい</button>
-    <button type="button" className={f.button} onClick={() => onAnswer(false)}>いいえ</button>
+    <button type="button" className={f.button} onClick={() => onAnswer(true)}>{t.yes}</button>
+    <button type="button" className={f.button} onClick={() => onAnswer(false)}>{t.no}</button>
   </div>;
 
   return (
-    <DemoCard title="「AI 搭載」製品を4つのレベルに振り分ける">
-      <div className={f.row} role="group" aria-label="カードの組">
-        <button type="button" className={f.button} aria-pressed={subset === 'all'} onClick={() => reset('all')}>8枚すべて</button>
-        <button type="button" className={f.button} aria-pressed={subset === 'spam'} onClick={() => reset('spam')}>迷惑メール3種だけ</button>
+    <DemoCard title={t.title}>
+      <div className={f.row} role="group" aria-label={t.set}>
+        <button type="button" className={f.button} aria-pressed={subset === 'all'} onClick={() => reset('all')}>{t.all}</button>
+        <button type="button" className={f.button} aria-pressed={subset === 'spam'} onClick={() => reset('spam')}>{t.spam}</button>
       </div>
       {current && <div ref={askRef} style={{ border: '2px solid var(--accent)', borderRadius: 8, padding: '.5rem .6rem', display: 'grid', gap: '.35rem' }} aria-live="polite">
-        <div><b>{current.title}</b>：{current.text}</div>
-        {picking!.learns === undefined && <><div>{QUESTIONS.learns}</div>{yesNo(yes => yes ? setPicking({ ...picking!, learns: true }) : setPicking({ ...picking!, learns: false }))}</>}
-        {picking!.learns === false && <><div>{QUESTIONS.rules}</div>{yesNo(yes => put({ learns: false, rules: yes }))}</>}
-        {picking!.learns === true && <><div>{QUESTIONS.features}</div>{yesNo(yes => put({ learns: true, features: yes }))}</>}
-        <div className={f.row}><button type="button" className={f.button} onClick={() => setPicking(null)}>やめる</button></div>
+        <div><b>{current.title[lang]}</b>{lang === 'en' ? ': ' : '：'}{current.text[lang]}</div>
+        {picking!.learns === undefined && <><div>{q.learns}</div>{yesNo(yes => yes ? setPicking({ ...picking!, learns: true }) : setPicking({ ...picking!, learns: false }))}</>}
+        {picking!.learns === false && <><div>{q.rules}</div>{yesNo(yes => put({ learns: false, rules: yes }))}</>}
+        {picking!.learns === true && <><div>{q.features}</div>{yesNo(yes => put({ learns: true, features: yes }))}</>}
+        <div className={f.row}><button type="button" className={f.button} onClick={() => setPicking(null)}>{t.cancel}</button></div>
       </div>}
       {waiting.length > 0 && <>
-        <p className={f.readout}>カードをタップすると質問が出ます。</p>
+        <p className={f.readout}>{t.tapHint}</p>
         <div style={{ display: 'grid', gap: '.35rem', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
           {waiting.map(c => <button key={c.id} type="button" style={{ ...cardButton, borderColor: picking?.id === c.id ? 'var(--accent)' : 'var(--line)', borderWidth: picking?.id === c.id ? 2 : 1 }}
             aria-pressed={picking?.id === c.id} onClick={() => setPicking({ id: c.id })}>
-            <span style={tag}>AI 搭載</span><b>{c.title}</b><br /><span style={{ color: 'var(--muted)' }}>{c.text}</span>
+            <span style={tag}>{t.tag}</span><b>{c.title[lang]}</b><br /><span style={{ color: 'var(--muted)' }}>{c.text[lang]}</span>
           </button>)}
         </div>
       </>}
@@ -68,19 +95,19 @@ function LevelSorter() {
         {LEVELS.map(level => {
           const inBox = cards.filter(c => placed[c.id] && levelOf(placed[c.id]) === level.n);
           return <div key={level.n} style={{ border: '1px dashed var(--line)', borderRadius: 8, padding: '.4rem', minHeight: 60 }}>
-            <div style={{ fontWeight: 700 }}>{level.name} <small style={{ color: 'var(--muted)', fontWeight: 400 }}>{level.note}</small></div>
+            <div style={{ fontWeight: 700 }}>{level.name[lang]} <small style={{ color: 'var(--muted)', fontWeight: 400 }}>{level.note[lang]}</small></div>
             {inBox.map(c => {
               const ok = levelOf(placed[c.id]) === rightLevel(c);
               const tone = checked ? (ok ? 'var(--success)' : 'var(--error)') : 'var(--line)';
               return <div key={c.id} style={{ marginTop: '.3rem' }}>
                 <button type="button" style={{ ...cardButton, borderColor: tone, borderWidth: checked ? 2 : 1 }} onClick={() => takeBack(c.id)}
-                  aria-label={`${c.title}（タップで戻す）${checked ? (ok ? '。正しい' : '。違う') : ''}`}>
-                  <b>{c.title}</b>{checked && <span style={{ color: tone, marginLeft: '.3rem' }}>{ok ? '✓' : '✗'}</span>}
-                  <br /><small style={{ color: 'var(--muted)' }}>タップで戻す</small>
+                  aria-label={t.placed(c.title[lang], checked, ok)}>
+                  <b>{c.title[lang]}</b>{checked && <span style={{ color: tone, marginLeft: '.3rem' }}>{ok ? '✓' : '✗'}</span>}
+                  <br /><small style={{ color: 'var(--muted)' }}>{t.back}</small>
                 </button>
                 {checked && !ok && <div style={{ fontSize: '.85rem', marginTop: '.2rem' }}>
-                  <div style={{ color: 'var(--error)' }}>{firstMismatch(c, placed[c.id])}</div>
-                  <div>{c.reason}</div>
+                  <div style={{ color: 'var(--error)' }}>{firstMismatch(c, placed[c.id], lang)}</div>
+                  <div>{c.reason[lang]}</div>
                 </div>}
               </div>;
             })}
@@ -88,11 +115,11 @@ function LevelSorter() {
         })}
       </div>
       <p className={f.status} data-tone={checked ? (right === cards.length ? 'ok' : 'warn') : undefined} aria-live="polite">
-        {checked ? `${cards.length} 枚中 ${right} 枚が正しい箱です。` : allIn ? '全部入りました。答え合わせができます。' : `あと ${waiting.length} 枚`}
+        {checked ? t.result(cards.length, right) : allIn ? t.allIn : t.left(waiting.length)}
       </p>
       <div className={f.row}>
-        <button type="button" className={f.button} disabled={!allIn || checked} onClick={() => setChecked(true)}>答え合わせ</button>
-        <button type="button" className={f.button} onClick={() => reset('all', true)}>やり直す</button>
+        <button type="button" className={f.button} disabled={!allIn || checked} onClick={() => setChecked(true)}>{t.check}</button>
+        <button type="button" className={f.button} onClick={() => reset('all', true)}>{t.again}</button>
       </div>
     </DemoCard>
   );

@@ -1,6 +1,8 @@
 // The numbers behind arch/pooling's grid demo (./pooling.tsx), apart so that the tests can check them
 // (../../pooling-demo.test.mjs). A 4×4 feature map, 2×2 windows with stride 2.
 
+import type { Lang } from '../lang';
+
 export type Grid = number[][];
 export type Mode = 'max' | 'avg' | 'gap';
 
@@ -35,9 +37,16 @@ export function backward(x: Grid, mode: Mode): number[][] {
   return g;
 }
 
+// GAP's formula, its words in each language.
+const GAP_SUM: Record<Lang, (s: number) => string> = {
+  ja: s => `（16 マスの合計 ${s}）/ 16`,
+  en: s => `(sum of the 16 cells ${s}) / 16`,
+  zh: s => `（16 个格子之和 ${s}）/ 16`,
+};
+
 // "max(2, 1, 4, 0) = 4", "(2 + 1 + 4 + 0) / 4 = 1.75", "(… 16 values …) / 16 = 1.88".
-export function formula(x: Grid, mode: Mode, wr = 0, wc = 0) {
-  if (mode === 'gap') { const s = x.flat().reduce((a, b) => a + b, 0); return `（16 マスの合計 ${s}）/ 16 = ${num(s / 16)}`; }
+export function formula(x: Grid, mode: Mode, wr = 0, wc = 0, lang: Lang = 'ja') {
+  if (mode === 'gap') { const s = x.flat().reduce((a, b) => a + b, 0); return `${GAP_SUM[lang](s)} = ${num(s / 16)}`; }
   const v = windowCells(wr, wc).map(([r, c]) => x[r][c]);
   return mode === 'max' ? `max(${v.join(', ')}) = ${Math.max(...v)}` : `(${v.join(' + ')}) / 4 = ${num(v.reduce((a, b) => a + b, 0) / 4)}`;
 }

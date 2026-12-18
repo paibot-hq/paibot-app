@@ -1,16 +1,48 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { LINE_MAX, LINE_MIN, PRESETS, START, boxStats, snapValue, stackLevels } from './descriptive-math';
 
 // stats/descriptive's demos. box-strip (step 4): ten points on a number line 0-50, dragged sideways (whole numbers; equal or
 // near values stacked so that every dot can be grabbed), with their box plot right under them; a point beyond a fence
 // (Q1 − 1.5·IQR, Q3 + 1.5·IQR) turns red, and the mean (▲) moves with it while the median stays.
 
+const T = {
+  ja: {
+    collapsed: '箱がつぶれているので、少しの違いでも外れ値になります。',
+    outliers: (list: string, upper: string | null, lower: string | null) => `赤い点（${list}）は外れ値：${upper !== null ? `上側の境界 ${upper} より大きい` : ''}${upper !== null && lower !== null ? '・' : ''}${lower !== null ? `下側の境界 ${lower} より小さい` : ''}値です。`,
+    listSep: '、', none: (lo: string, hi: string) => `外れ値はありません（境界 ${lo} 〜 ${hi} の内側）。`,
+    title: '点を横にドラッグして、箱ひげ図と外れ値の変化を見る', aria: (n: number) => `数直線上の ${n} 個の点と、その箱ひげ図`,
+    outlier: '外れ値', mean: '平均（▲）', median: '中央値', sd: '標準偏差', byN: '（n で割る）', gap: '　',
+    quartiles: (q1: string, q3: string, lo: string, hi: string) => `Q1 = ${q1}、Q3 = ${q3}、境界 Q1 − 1.5·IQR = ${lo}、Q3 + 1.5·IQR = ${hi}`,
+    move: '選んだ点をボタンで動かす', tap: '図の点をタップすると選べます。', selected: '選んだ点',
+  },
+  en: {
+    collapsed: 'The box has collapsed, so even a small difference makes an outlier.',
+    outliers: (list: string, upper: string | null, lower: string | null) => `The red points (${list}) are outliers: values ${upper !== null ? `greater than the upper fence ${upper}` : ''}${upper !== null && lower !== null ? ' or ' : ''}${lower !== null ? `less than the lower fence ${lower}` : ''}.`,
+    listSep: ', ', none: (lo: string, hi: string) => `No outliers (all within the fences ${lo} to ${hi}).`,
+    title: 'Drag the points sideways and watch the box plot and the outliers', aria: (n: number) => `${n} points on a number line, and their box plot`,
+    outlier: 'Outlier', mean: 'Mean (▲)', median: 'Median', sd: 'Standard deviation', byN: ' (divided by n)', gap: '   ',
+    quartiles: (q1: string, q3: string, lo: string, hi: string) => `Q1 = ${q1}, Q3 = ${q3}, fences Q1 − 1.5·IQR = ${lo}, Q3 + 1.5·IQR = ${hi}`,
+    move: 'Move the selected point with buttons', tap: 'Tap a point in the figure to select it.', selected: 'Selected point',
+  },
+  zh: {
+    collapsed: '箱子被压扁了，所以即使很小的差别也会成为离群值。',
+    outliers: (list: string, upper: string | null, lower: string | null) => `红色的点（${list}）是离群值：${upper !== null ? `大于上侧界限 ${upper}` : ''}${upper !== null && lower !== null ? '或' : ''}${lower !== null ? `小于下侧界限 ${lower}` : ''}的值。`,
+    listSep: '、', none: (lo: string, hi: string) => `没有离群值（都在界限 ${lo} ～ ${hi} 之内）。`,
+    title: '横向拖动点，看箱线图和离群值如何变化', aria: (n: number) => `数轴上的 ${n} 个点及其箱线图`,
+    outlier: '离群值', mean: '平均数（▲）', median: '中位数', sd: '标准差', byN: '（除以 n）', gap: '　',
+    quartiles: (q1: string, q3: string, lo: string, hi: string) => `Q1 = ${q1}，Q3 = ${q3}，界限 Q1 − 1.5·IQR = ${lo}，Q3 + 1.5·IQR = ${hi}`,
+    move: '用按钮移动选中的点', tap: '点击图中的点即可选中。', selected: '选中的点',
+  },
+} satisfies Record<Lang, Record<string, unknown>>;
+
 const DOT = 6, LEVEL = 16, GRAB = 24;
 const sameValues = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 function BoxStrip() {
+  const lang = useLang(), t = T[lang];
   const [values, setValues] = useState<number[]>([...START]);
   const [selected, setSelected] = useState<number | null>(null);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -82,25 +114,25 @@ function BoxStrip() {
 
   const outlierList = values.filter((_, i) => s.outlier[i]).sort((a, b) => a - b);
   let status: string, tone: 'ok' | 'warn' | undefined;
-  if (s.collapsed) { status = '箱がつぶれているので、少しの違いでも外れ値になります。'; tone = 'warn'; }
+  if (s.collapsed) { status = t.collapsed; tone = 'warn'; }
   else if (outlierList.length) {
     const above = outlierList.some(x => x > s.upper), below = outlierList.some(x => x < s.lower);
-    status = `赤い点（${outlierList.join('、')}）は外れ値：${above ? `上側の境界 ${fmt(s.upper)} より大きい` : ''}${above && below ? '・' : ''}${below ? `下側の境界 ${fmt(s.lower)} より小さい` : ''}値です。`;
+    status = t.outliers(outlierList.join(t.listSep), above ? fmt(s.upper) : null, below ? fmt(s.lower) : null);
     tone = 'warn';
-  } else { status = `外れ値はありません（境界 ${fmt(s.lower)} 〜 ${fmt(s.upper)} の内側）。`; tone = 'ok'; }
+  } else { status = t.none(fmt(s.lower), fmt(s.upper)); tone = 'ok'; }
 
   const sel = selected === null ? null : Math.min(selected, values.length - 1);
   const setOne = (idx: number, v: number) => setValues(values.map((x, i) => (i === idx ? snapValue(v) : x)));
 
   return (
-    <DemoCard title="点を横にドラッグして、箱ひげ図と外れ値の変化を見る">
+    <DemoCard title={t.title}>
       <div className={f.row}>
-        {PRESETS.map(preset => <button key={preset.label} type="button" className={f.button} aria-pressed={sameValues(values, preset.values)}
-          onClick={() => { setValues([...preset.values]); setSelected(null); }}>{preset.label}</button>)}
+        {PRESETS.map(preset => <button key={preset.label.ja} type="button" className={f.button} aria-pressed={sameValues(values, preset.values)}
+          onClick={() => { setValues([...preset.values]); setSelected(null); }}>{preset.label[lang]}</button>)}
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
-          aria-label={`数直線上の ${values.length} 個の点と、その箱ひげ図`}
+          aria-label={t.aria(values.length)}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           {/* the number line */}
           <line x1={X(LINE_MIN)} x2={X(LINE_MAX)} y1={yAxis} y2={yAxis} className={f.sMuted} strokeWidth={1.2} />
@@ -125,19 +157,19 @@ function BoxStrip() {
           {values.map((v, i) => <circle key={i} cx={X(v)} cy={dotY(levels[i])} r={DOT}
             style={{ fill: s.outlier[i] ? 'var(--error)' : 'var(--text)', fillOpacity: s.outlier[i] ? 1 : 0.8 }}
             stroke={i === sel ? 'var(--accent)' : 'none'} strokeWidth={3} />)}
-          {labels.map(({ v, top }) => <text key={v} x={clampX(X(v))} y={dotY(top) - 11} textAnchor="middle" className={f.tError}>外れ値</text>)}
+          {labels.map(({ v, top }) => <text key={v} x={clampX(X(v))} y={dotY(top) - 11} textAnchor="middle" className={f.tError}>{t.outlier}</text>)}
         </svg>
       </div>
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
       <div className={f.readout}>
-        <div><b>平均（▲）</b> {fmt(s.mean)}　<b>中央値</b> {fmt(s.median)}</div>
-        <div><b>標準偏差</b> {fmt(s.sd)}（n で割る）　<b>IQR</b> {fmt(s.iqr)}</div>
-        <div>Q1 = {fmt(s.q1)}、Q3 = {fmt(s.q3)}、境界 Q1 − 1.5·IQR = {fmt(s.lower)}、Q3 + 1.5·IQR = {fmt(s.upper)}</div>
+        <div><b>{t.mean}</b> {fmt(s.mean)}{t.gap}<b>{t.median}</b> {fmt(s.median)}</div>
+        <div><b>{t.sd}</b> {fmt(s.sd)}{t.byN}{t.gap}<b>IQR</b> {fmt(s.iqr)}</div>
+        <div>{t.quartiles(fmt(s.q1), fmt(s.q3), fmt(s.lower), fmt(s.upper))}</div>
       </div>
       <details className={f.more}>
-        <summary>選んだ点をボタンで動かす</summary>
-        {sel === null ? <p className={f.readout}>図の点をタップすると選べます。</p>
-          : <DemoStepper label="選んだ点" valueText={String(values[sel])} min={LINE_MIN} max={LINE_MAX} step={1}
+        <summary>{t.move}</summary>
+        {sel === null ? <p className={f.readout}>{t.tap}</p>
+          : <DemoStepper label={t.selected} valueText={String(values[sel])} min={LINE_MIN} max={LINE_MAX} step={1}
             value={values[sel]} onChange={v => setOne(sel, v)} />}
       </details>
     </DemoCard>

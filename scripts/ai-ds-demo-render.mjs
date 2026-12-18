@@ -64,17 +64,21 @@ try {
   const messages = JSON.parse(readFileSync(join(root, `messages/${locale}.json`), 'utf8'));
   const bad = locale === 'en' ? /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]+/g : locale === 'zh' ? /[\u3040-\u30ff]+/g : null;
   let problems = 0;
+  const dump = {};
   for (const id of ids) {
     let html;
     try { html = mod.render(locale, messages, id); }
     catch (error) { problems++; console.log(`ERROR ${id}: render failed: ${error.message.split('\n')[0]}`); continue; }
     if (html === null) { console.log(`skip  ${id}: no such demo`); continue; }
+    dump[id] = html;
     const text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
     const attrs = [...html.matchAll(/(?:aria-label|title|alt|placeholder)="([^"]*)"/g)].map(m => m[1]).join(' ');
     const found = bad ? [...new Set([...(text + ' ' + attrs).matchAll(bad)].map(m => m[0]))] : [];
     if (found.length) { problems++; console.log(`JA    ${id}: ${found.slice(0, 12).join(' | ')}${found.length > 12 ? ` … (+${found.length - 12})` : ''}`); }
     else if (show) console.log(`ok    ${id}`);
   }
+  // AIDS_DUMP=<file> writes every demo's HTML, to compare two versions' renders.
+  if (process.env.AIDS_DUMP) writeFileSync(process.env.AIDS_DUMP, JSON.stringify(dump));
   console.log(`${locale}${unit ? `/${unit}` : ''}: ${ids.length} demos, ${problems} with problems`);
   process.exitCode = problems ? 1 : 0;
 } finally { rmSync(dir, { recursive: true, force: true }); }

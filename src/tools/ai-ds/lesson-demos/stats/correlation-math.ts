@@ -1,16 +1,18 @@
 // The numbers behind stats/correlation's demos (./correlation.tsx), apart so that the tests can check them
 // (../../correlation-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 export type Pt = readonly [number, number];
 
 export const RANGE = 10; // x and y both 0-10
 export const START: Pt[] = [[1, 2], [2, 2.5], [3, 4], [4, 3.5], [5, 5.5], [6, 5], [7, 7], [8, 7.5]];
 export const SCATTER: Pt[] = [[4, 5], [5, 4], [6, 6], [4.5, 6], [5.5, 4.5], [6, 4], [4, 4.5], [9.5, 9.5]];
-export const PRESETS: { key: string; label: string; points: Pt[] }[] = [
-  { key: 'up', label: '右上がり', points: START },
-  { key: 'down', label: '右下がり', points: START.map(([x, y]) => [x, 10 - y] as Pt) },
-  { key: 'u', label: 'U 字', points: [1, 2, 3, 4, 6, 7, 8, 9].map(x => [x, (x - 5) ** 2 / 2] as Pt) },
-  { key: 'scatter', label: 'ばらばら＋外れ値1つ', points: SCATTER },
+export const PRESETS: { key: string; label: Record<Lang, string>; points: Pt[] }[] = [
+  { key: 'up', label: { ja: '右上がり', en: 'Upward', zh: '向右上升' }, points: START },
+  { key: 'down', label: { ja: '右下がり', en: 'Downward', zh: '向右下降' }, points: START.map(([x, y]) => [x, 10 - y] as Pt) },
+  { key: 'u', label: { ja: 'U 字', en: 'U shape', zh: 'U 形' }, points: [1, 2, 3, 4, 6, 7, 8, 9].map(x => [x, (x - 5) ** 2 / 2] as Pt) },
+  { key: 'scatter', label: { ja: 'ばらばら＋外れ値1つ', en: 'Random + 1 outlier', zh: '杂乱＋1 个离群值' }, points: SCATTER },
 ];
 
 // A dragged coordinate: 0.1 steps within 0-10.

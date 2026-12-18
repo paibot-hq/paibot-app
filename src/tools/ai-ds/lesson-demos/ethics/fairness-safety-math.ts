@@ -1,12 +1,20 @@
 // The numbers behind ethics/fairness-safety's demos (./fairness-safety.tsx), apart so that the tests can check them
 // (../../fairness-safety-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // --- parity-ratio: pass rates, true positive rates and false positive rates of two groups -------------------------------
 
 export interface Group { n: number; q: number; p: number; tp: number } // applicants, suited, passed, suited and passed
 export type GroupKey = keyof Group;
 export const GROUP_KEYS: readonly GroupKey[] = ['n', 'q', 'p', 'tp'];
-export const KEY_NAME: Record<GroupKey, string> = { n: '応募者数', q: '職務に適した人数', p: '通過者数', tp: '適した人のうちの通過者数' };
+const KEY_NAMES: Record<Lang, Record<GroupKey, string>> = {
+  ja: { n: '応募者数', q: '職務に適した人数', p: '通過者数', tp: '適した人のうちの通過者数' },
+  en: { n: 'applicants', q: 'people suited to the job', p: 'people who passed', tp: 'suited people who passed' },
+  zh: { n: '应聘人数', q: '适合该职位的人数', p: '通过人数', tp: '适合者中的通过人数' },
+};
+export const KEY_NAME: Record<GroupKey, string> = KEY_NAMES.ja;
+export const keyNames = (lang: Lang = 'ja'): Record<GroupKey, string> => KEY_NAMES[lang];
 export const N_MIN = 10, N_MAX = 200;
 
 // The range each count may take, given the others: tp between max(0, p − (n − q)) (the unsuited who passed cannot
@@ -57,9 +65,15 @@ export const closeness = (r: number) => (r <= 0 ? 0 : Math.min(r, 1 / r));
 // The ratio as shown (two decimals, the same rounding as fmt), and the words for it: decided from the shown value, so
 // that the same "0.80" always gets the same words (0.9 and 0.8 are the borders, both included).
 export const shownRatio = (r: number) => Number(r.toFixed(2));
-export const ratioWords = (r: number) => {
+const RATIO_WORDS: Record<Lang, readonly [string, string, string]> = {
+  ja: ['ほぼ1（そろっている）', '1からやや離れている', '1から大きく離れている'],
+  en: ['about 1 (equal)', 'a little away from 1', 'far from 1'],
+  zh: ['接近1（一致）', '与1稍有差距', '与1相差很远'],
+};
+export const ratioWords = (r: number, lang: Lang = 'ja') => {
   const c = closeness(shownRatio(r));
-  return c >= 0.9 ? 'ほぼ1（そろっている）' : c >= 0.8 ? '1からやや離れている' : '1から大きく離れている';
+  const [near, some, far] = RATIO_WORDS[lang];
+  return c >= 0.9 ? near : c >= 0.8 ? some : far;
 };
 
 export const START: { a: Group; b: Group } = { a: { n: 100, q: 40, p: 30, tp: 24 }, b: { n: 100, q: 40, p: 15, tp: 12 } };
@@ -68,6 +82,13 @@ export const PARITY_PRESETS: readonly { label: string; a: Group; b: Group }[] = 
   { label: '通過率はそろっているが真陽性率が違う', a: { n: 100, q: 40, p: 30, tp: 28 }, b: { n: 100, q: 40, p: 30, tp: 14 } },
   { label: '基準率が違う', a: { n: 100, q: 50, p: 45, tp: 40 }, b: { n: 100, q: 20, p: 24, tp: 16 } },
 ];
+// The presets' labels in each language, in PARITY_PRESETS's order.
+const PRESET_LABELS: Record<Lang, readonly string[]> = {
+  ja: PARITY_PRESETS.map(p => p.label),
+  en: ['The opening example', 'Equal pass rates, different true positive rates', 'Different base rates'],
+  zh: ['开头的例子', '通过率一致，但真阳性率不同', '基础率不同'],
+};
+export const presetLabel = (i: number, lang: Lang = 'ja') => PRESET_LABELS[lang][i];
 
 // --- attack-match: attacks on AI and what they aim at -------------------------------------------------------------------
 
@@ -90,4 +111,44 @@ export const SCENES: readonly { id: string; text: string; answer: string }[] = [
 // beside each scene is not its answer.
 export const ATTACK_ORDER: readonly string[] = ['extraction', 'inversion', 'membership', 'poisoning', 'adversarial'];
 export const attackById = (id: string) => ATTACKS.find(a => a.id === id)!;
+
+// The attacks' and scenes' words in English and Chinese (Japanese: ATTACKS and SCENES themselves), by id.
+type AttackWords = { name: string; stage: string; aims: string; defense: string };
+const ATTACK_WORDS: Record<Exclude<Lang, 'ja'>, Record<string, AttackWords>> = {
+  en: {
+    adversarial: { name: 'Adversarial example (evasion attack)', stage: 'inference', aims: 'one that makes a small change to the input at inference time to cause misclassification', defense: 'adversarial training' },
+    poisoning: { name: 'Data poisoning', stage: 'training', aims: 'one that mixes doctored data into the training data to change the behavior after training', defense: 'verifying where the data comes from' },
+    extraction: { name: 'Model extraction attack', stage: 'inference', aims: 'one that builds a look-alike model from the outputs of a huge number of queries', defense: 'limiting the number of queries' },
+    membership: { name: 'Membership inference attack', stage: 'inference', aims: 'one that infers whether particular data was used in training', defense: 'differential privacy, reducing the information output, limiting the number of queries' },
+    inversion: { name: 'Model inversion attack', stage: 'inference', aims: 'one that infers features of the training data from the outputs', defense: 'differential privacy, reducing the information output, limiting the number of queries' },
+  },
+  zh: {
+    adversarial: { name: '对抗样本（规避攻击）', stage: '推理时', aims: '在推理时的输入上做微小的手脚，使模型误分类的攻击', defense: '对抗训练' },
+    poisoning: { name: '数据投毒', stage: '训练时', aims: '在训练数据中混入做了手脚的数据，改变训练后行为的攻击', defense: '核实数据的来源' },
+    extraction: { name: '模型提取攻击', stage: '推理时', aims: '根据大量查询的输出，做出一个几乎一样的模型的攻击', defense: '限制查询次数' },
+    membership: { name: '成员推理攻击', stage: '推理时', aims: '推断某条数据是否被用于训练的攻击', defense: '差分隐私、减少输出的信息、限制查询次数' },
+    inversion: { name: '模型反演攻击', stage: '推理时', aims: '从输出推断训练数据特征的攻击', defense: '差分隐私、减少输出的信息、限制查询次数' },
+  },
+};
+export function attackText(id: string, lang: Lang = 'ja'): AttackWords {
+  if (lang === 'ja') { const { name, stage, aims, defense } = attackById(id); return { name, stage, aims, defense }; }
+  return ATTACK_WORDS[lang][id];
+}
+const SCENE_WORDS: Record<Exclude<Lang, 'ja'>, Record<string, string>> = {
+  en: {
+    s1: 'Putting a small sticker on a road sign makes it recognized as a different sign',
+    s2: 'Mixing doctored data into public data to change the behavior after training',
+    s3: 'Sending a huge number of inputs to an API and building a look-alike model from the outputs',
+    s4: 'Entering a person\'s data and inferring from how high the confidence is whether that person was in the training data',
+    s5: 'Inferring features of the training data from the outputs',
+  },
+  zh: {
+    s1: '在交通标志上贴一张小贴纸，它就被误认成别的标志',
+    s2: '在公开数据中混入做了手脚的数据，改变训练后的行为',
+    s3: '向 API 发送大量输入，根据输出做出一个几乎一样的模型',
+    s4: '输入某个人的数据，根据置信度的高低，推断这个人是否包含在训练数据中',
+    s5: '从输出推断训练数据的特征',
+  },
+};
+export const sceneText = (id: string, lang: Lang = 'ja') => (lang === 'ja' ? SCENES.find(s => s.id === id)!.text : SCENE_WORDS[lang][id]);
 export const isMatch = (scene: string, attack: string) => SCENES.find(s => s.id === scene)?.answer === attack;
