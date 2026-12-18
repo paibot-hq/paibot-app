@@ -144,7 +144,6 @@ export const findAiDsItem = (unit: string | undefined, item: string | undefined)
 // What the shared pages (components/practice/) need of this book.
 export const AI_DS_BOOK: PracticeBook<AiDsExam> = { base: '/ai-ds', messages: 'aiDs', exams: AI_DS_EXAMS, catalog: AI_DS_CATALOG, tests: true };
 
-// The book is in the app catalog, and its Japanese pages are in search results and the sitemap (src/lib/seo.ts). Its explanations
-// and problems are written in Japanese only, so the English and Chinese pages, which show them under a translated frame, are kept
-// out of search results (the HTML robots tag in root.tsx and the Worker's X-Robots-Tag, .data requests included).
-export const isUnpublishedAiDsPath = (pathname: string) => /^\/(?:en|zh)\/ai-ds(?:\.data|\/|$)/.test(pathname);
+// The book is in the app catalog, and its pages are in search results and the sitemap in every locale (src/lib/seo.ts). Its
+// explanations and problems are written in Japanese (lessons.json, data/*.json) and translated into English and Chinese
+// (i18n/<locale>/, read by i18n.server.ts; i18n.test.mjs checks that every lesson and problem has its translation).

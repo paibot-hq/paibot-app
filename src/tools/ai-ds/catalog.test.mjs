@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { AI_DS_CATALOG, AI_DS_EXAMS, findAiDsItem, isUnpublishedAiDsPath } from './catalog.ts';
+import { AI_DS_CATALOG, AI_DS_EXAMS, findAiDsItem } from './catalog.ts';
 
 const messages = Object.fromEntries(['ja', 'en', 'zh'].map(locale =>
   [locale, JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), 'utf8')).App.aiDs]));
@@ -58,14 +58,4 @@ test('every lesson belongs to an item and is shown only once reviewed', () => {
     assert.match(lesson.reviewedAt ?? '', /^\d{4}-\d{2}-\d{2}$/, `${key}: only reviewed lessons are kept`);
     assert.ok(lesson.hook && lesson.steps.length >= 3 && lesson.formal.length >= 2 && lesson.examples.length >= 2 && lesson.summary.length === 3, `${key}: hook, steps, formal sections, examples and summary`);
   }
-});
-
-test('the Japanese pages are in search results; the English and Chinese ones, a frame around Japanese text, are not', () => {
-  assert.ok(!isUnpublishedAiDsPath('/ja/ai-ds'));
-  assert.ok(!isUnpublishedAiDsPath('/ja/ai-ds/stats/descriptive'));
-  assert.ok(isUnpublishedAiDsPath('/en/ai-ds/stats/descriptive/1'));
-  assert.ok(isUnpublishedAiDsPath('/zh/ai-ds.data'));
-  assert.ok(isUnpublishedAiDsPath('/en/ai-ds'));
-  assert.ok(!isUnpublishedAiDsPath('/en/ai-dsx'));
-  assert.ok(!isUnpublishedAiDsPath('/ja/math'));
 });
