@@ -1,7 +1,111 @@
 {
- "asOf": "2026-12-16",
+ "asOf": "2026-12-18",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "trendmicro-partner-portal",
+   "date": "2026-12-15",
+   "name": "トレンドマイクロ(パートナーポータル)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数の公表なし(影響を受け得る資産は5万台超、漏えいはIISサーバー1台から)",
+   "data": "パートナーポータルに関する氏名・会社名・メールアドレス・ユーザー名・ログイン用パスワード。影響を受けたパスワードはリセット済みで、不正ログインは確認されていない",
+   "cause": "IISの脆弱性「NemesIIS」(.NET Frameworkの脆弱性)を悪用した攻撃",
+   "note": "公式発表(https://www.trendmicro.com/ja_jp/about/announce/announces-20261215-01.html)は読んでおらず、Security NEXT(12月15日)、Internet Watch(12月15日)、sbbit(12月16日)の報道による。脆弱性の公表日はSecurity NEXTが12月8日、Internet Watchが12月9日とし食い違う。",
+   "verification": "reported",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "Security NEXT(12月15日)",
+     "url": "https://www.security-next.com/194244",
+     "kind": "press"
+    },
+    {
+     "name": "Internet Watch(12月15日)",
+     "url": "https://internet.watch.impress.co.jp/docs/news/2165089.html",
+     "kind": "press"
+    },
+    {
+     "name": "ビジネスネットワーク(sbbit、12月16日)",
+     "url": "https://www.sbbit.jp/article/cont1/189308",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "golfdo-online-shop",
+   "date": "2026-12-15",
+   "name": "ゴルフ・ドゥ(中古ゴルフ用品通販「ゴルフドゥ!オンラインショップ」)",
+   "type": "leak",
+   "count": 29750,
+   "countNote": "重複を除き29,750人分(マイページからの問い合わせ29,740人、商品詳細画面からの問い合わせ14,230人)",
+   "data": "氏名・メールアドレス・問い合わせ内容",
+   "cause": "問い合わせ機能に使われているプログラムの脆弱性を突いた不正アクセス。12月14日に顧客から身に覚えのないパスワード再設定メールが届いたとの連絡で発覚",
+   "note": "公式お知らせ(https://www.golfdo.co.jp/corporate/c_news/other/20261215-826/、12月15日)は題名と日付だけ読め、本文(PDF)は読み出せなかった。件数はSecurity NEXTによる(内訳の合計が総数を超えるのは重複を除いているため)。公式の本文か、独立した報道がもう1つ見つかれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "Security NEXT(12月16日)",
+     "url": "https://www.security-next.com/194275",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "justsystems-justmyshop",
+   "date": "2026-12-14",
+   "name": "ジャストシステム(直営EC「Just MyShop」)",
+   "type": "leak",
+   "count": 1485216,
+   "countNote": "最大148万5216件(閲覧可能な状態だった会員情報。閲覧の事実は未確認)",
+   "data": "氏名・生年月日・住所・電話番号・メールアドレス・会員種別・法人名など。パスワードとクレジットカード情報は含まない",
+   "cause": "外部の第三者によるサイトへの不正アクセス(12月8日に把握)。手口・原因・閲覧可能だった期間は未公表",
+   "note": "公式お知らせの日付は12月14日。公式ページは性別も項目に挙げる。対象者へは個別に連絡済み。",
+   "verification": "official",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "ジャストシステム(12月14日発表)",
+     "url": "https://www.justmyshop.com/top/info/info_2026121401.html",
+     "kind": "official"
+    },
+    {
+     "name": "テクノエッジ(12月15日)",
+     "url": "https://www.techno-edge.net/article/2026/12/15/6018.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月17日)",
+     "url": "https://www.security-next.com/194213",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "nissen-online",
+   "date": "2026-12-14",
+   "name": "ニッセン(通販サイト「ニッセンオンライン」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数の公表なし(調査中)",
+   "data": "2026年11月26日〜12月8日にログイン状態で閲覧した一部顧客の氏名・住所・電話番号・生年月日・メールアドレス、クレジットカード番号の一部・有効期限・名義、内部管理用の訪問者ID、スマートフォンアプリの一部認証トークン",
+   "cause": "第三者によるアクセスで、サイト内の一部機能が悪用された。12月7〜8日にQ&A関連の自動通知を受け取った一部顧客へ不審なメール・プッシュ通知が届いた",
+   "note": "日付はSecurity NEXTの掲載日。個人ブログは公表を12月9日とするが、公式ページは読めておらず確認できていない。公式か独立した報道が見つかれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "Security NEXT(12月14日)",
+     "url": "https://www.security-next.com/194015",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "kakaku-tabelog-dev-environment",
    "date": "2026-12-10",
@@ -127,6 +231,32 @@
     {
      "name": "Impress Watch(モンベルに不正アクセス、個人情報が漏えい 対象は延べ約439万件)",
      "url": "https://watch.impress.co.jp/docs/news/2163319.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "seibu-prince-club",
+   "date": "2026-12-07",
+   "name": "西武ホールディングス・西武・プリンスホテルズワールドワイド(「SEIBU PRINCE CLUB」会員情報)",
+   "type": "leak",
+   "count": 2860000,
+   "countNote": "会員約286万人",
+   "data": "お客さま番号・氏名・生年月日・性別・配偶者の有無・住所・電話番号・メールアドレス・ポイント数・PASMO番号など(会員が登録していた項目のみ)。ログインパスワードとクレジットカード番号は含まない",
+   "cause": "会員情報を照会する仕組みに、第三者がアプリを介さず外部から直接アクセスを繰り返した(11月19日〜12月1日)。12月4日に不審なアクセスを把握し機能を停止",
+   "note": "公式PDF(https://www.seibuholdings.co.jp//file/20261207_spcweb_jp.pdf)は本文を読み出せず、テクノエッジ(12月8日)とSecurity NEXT(12月16日)、ScanNetSecurity(12月14日)の報道による。公式を読めたら official に上げる。実際に取得された件数は未公表。",
+   "verification": "reported",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "テクノエッジ(12月8日)",
+     "url": "https://www.techno-edge.net/article/2026/12/08/5930.html",
+     "kind": "press"
+    },
+    {
+     "name": "Security NEXT(12月16日)",
+     "url": "https://www.security-next.com/193896",
      "kind": "press"
     }
    ],
@@ -414,6 +544,37 @@
     {
      "name": "ScanNetSecurity(12月16日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/16/57067.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "kanken-group-book-order-site",
+   "date": "2026-12-01",
+   "name": "日本漢字能力検定協会(団体向けWeb書籍注文サイト、委託先フライトソリューションズの管理サイト経由)",
+   "type": "leak",
+   "count": 206740,
+   "countNote": "団体の会場情報 206,740件",
+   "data": "会場番号・会場名・会場名カナ・郵便番号・所在地・電話番号・FAX番号(団体の会場情報)。受検者の個人情報・決済情報の漏えいは現時点で確認されていない",
+   "cause": "委託先の管理サイトの脆弱性を突かれ、サーバーの認証情報を盗まれて協会サーバーに不正アクセスされた(11月27日未明に侵入)。協会側の再設定用キーフレーズの管理不十分、接続元制限の不足も原因に挙げている",
+   "note": "12月1日の第1報は不正アクセスの確認とサービス停止のみで件数なし。件数と原因は12月4日の公式お知らせによる。ScanNetSecurity(12月18日)も報じる。",
+   "verification": "official",
+   "checkedAt": "2026-12-18",
+   "sources": [
+    {
+     "name": "日本漢字能力検定協会(12月4日お詫びとお知らせ)",
+     "url": "https://www.kanken.or.jp/topics/2026/120415933.html",
+     "kind": "official"
+    },
+    {
+     "name": "日本漢字能力検定協会(12月1日第1報)",
+     "url": "https://www.kanken.or.jp/topics/2026/120115865.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月18日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/18/57095.html",
      "kind": "press"
     }
    ],
@@ -775,6 +936,36 @@
     }
    ],
    "origin": "attack"
+  },
+  {
+   "id": "sapporo-drug-satudora-cyberagent",
+   "date": "2026-11-25",
+   "name": "サッポロドラッグストアー(アプリ開発・運営委託先 サイバーエージェントのクラウド保管領域)",
+   "type": "leak",
+   "count": 229026,
+   "countNote": "229,026アカウント(2023年6月1日〜2025年7月15日にLINE公式アカウントを友だち追加した一部の顧客)。12月4日の第2報",
+   "data": "メールアドレス、性別、生年月日、名、EZOCA会員番号、店舗での購入金額合計(商品明細なし)、端末機種・キャリア・LINE公式アカウント固有のユーザー識別子・広告識別子。姓・住所・電話番号・暗証番号・クレジットカード情報・パスワードは含まれない",
+   "cause": "システム移行の際、非公開にすべきファイルを開発環境の公開状態の保管領域に誤って置いた(委託先の誤り)。2025年7月16日頃から2026年11月18日頃まで公開状態。外部のサイバー攻撃ではないと説明",
+   "note": "第1報は11月25日、第2報は12月4日。公開期間中に第三者による取得が9件(2026年1月3日〜10月31日)確認され、2025年7月16日〜12月11日はログが無く取得を否定できない。お詫びとして500円相当のEZOポイントを付与。",
+   "verification": "official",
+   "checkedAt": "2026-12-17",
+   "sources": [
+    {
+     "name": "サッポロドラッグストアー(第1報11月25日、第2報12月4日)",
+     "url": "https://satudora.co.jp/news/ps_information_1125",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月17日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57076.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "mistake",
+   "originBasis": "委託先が非公開にすべきファイルを誤って公開状態の保管領域に置いたもので、外部からの攻撃ではない",
+   "originProof": [
+    "誤って"
+   ]
   },
   {
    "id": "gdo-credential-stuffing",
@@ -1891,13 +2082,13 @@
    "date": "2026-10-29",
    "name": "アララ(メール配信サービス「アララメッセージ」)",
    "type": "leak",
-   "count": 81329467,
-   "countNote": "メールアドレス等 8,132万9,467件(11月6日の第3報を伝える報道。第1報の公式発表は約301万件)",
+   "count": 82035384,
+   "countNote": "重複を除いて 8,203万5,384件(12月4日の調査結果報告。共有環境経由 7,882万3,475件、クラウド環境 284万2,400件と第3報の別クラウド環境 324万9,492件。契約企業369社。第3報時点は8,132万9,467件)",
    "data": "契約企業が保有するメールアドレス、契約企業の会員情報等。クレジットカード番号は含まれないと報じられている",
-   "cause": "Webサーバーの脆弱性を第三者に悪用された(10月28日に不正アクセスを確認)",
-   "note": "10月29日の第1報では約301万件。11月2日の第2報で約7,700万件に拡大し、11月6日の第3報で約8,133万件。件数は精査中で、第3報の件数はアララ自身のPDFを読めず、報道による。サービスは10月31日から停止中で再開未定。流出したアドレスにカード会社を装う不審メールが送られた。",
+   "cause": "WebサーバーのシステムのSQLインジェクション脆弱性を第三者に悪用され、各サーバーの接続情報を奪われて顧客環境のデータベースの内容を持ち出された。窃取した認証情報による正規ログインで検知をすり抜けた。10月27〜28日に共有環境、29〜30日に専用環境が攻撃され、10月31日にサービスを全面停止",
+   "note": "10月29日の第1報では約301万件。11月2日の第2報で約7,700万件、11月6日の第3報で約8,133万件、12月4日の調査結果で重複除き約8,204万件。不審メールは最大約713万通送信されたと報じられている。12月4日のアララ自身のPDF(https://www.arara.com/dcms_media/other/arara_20261204.pdf)は本文を読めず、件数はScanNetSecurity(12月17日)による。サービスは10月31日から停止中で、サーバーは作り直し中。",
    "verification": "official",
-   "checkedAt": "2026-11-24",
+   "checkedAt": "2026-12-17",
    "sources": [
     {
      "name": "アララ(第1報・10月29日)",
@@ -1907,6 +2098,11 @@
     {
      "name": "ScanNetSecurity(第3報)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/11/12/56759.html",
+     "kind": "press"
+    },
+    {
+     "name": "ScanNetSecurity(12月4日の調査結果、12月17日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57079.html",
      "kind": "press"
     }
    ],
