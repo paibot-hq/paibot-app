@@ -1,7 +1,28 @@
 {
- "asOf": "2026-12-18",
+ "asOf": "2026-12-19",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "konami-style",
+   "date": "2026-12-18",
+   "name": "コナミデジタルエンタテインメント(通販サイト「コナミスタイル」)",
+   "type": "leak",
+   "count": 2240000,
+   "countNote": "登録者情報 最大約224万件(配送先情報は最大約600万件で、登録者情報と重複する可能性がある)",
+   "data": "登録者: 氏名・住所・電話番号・生年月日・メールアドレス・購入履歴・ログインID。配送先: 氏名・住所・電話番号",
+   "cause": "原因・範囲は調査中。12月16日に把握し、外部からのアクセスを遮断してサービスを停止。12月17日に個人情報保護委員会へ報告",
+   "note": "日付はSecurity NEXTの掲載日(12月18日)。コナミ自身の発表ページは見つけられず、独立した報道ももう1つ見つかっていない。公式の本文か第2の報道が見つかれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-19",
+   "sources": [
+    {
+     "name": "Security NEXT(12月18日)",
+     "url": "https://www.security-next.com/194414",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "trendmicro-partner-portal",
    "date": "2026-12-15",
@@ -49,6 +70,37 @@
     {
      "name": "Security NEXT(12月16日)",
      "url": "https://www.security-next.com/194275",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "hitomile-kakuyasu-shop",
+   "date": "2026-12-14",
+   "name": "ひとまいる(通販サイト「カクヤスネットショッピング」)",
+   "type": "leak",
+   "count": 1291116,
+   "countNote": "1,291,116アカウント",
+   "data": "氏名・生年月日・性別・住所・電話番号・メールアドレス。法人アカウントは会社名と請求書払いに関する情報も。パスワード・クレジットカード情報・口座情報は含まない",
+   "cause": "顧客情報を管理するシステムのプログラムの不備を第三者に悪用された。12月11日20時40分に不正アクセス、22時27分に検知、22時47分までに遮断。2026年7月の外部テストでは検出できなかったとTechno-Edgeが伝える",
+   "note": "公式ページは12月18日9時に追記された版を読んだ(元の公表日は本文に明記がなく、Techno-Edgeの記事とNHKの報道から12月14日とした)。法人の会社名・請求書払い情報は12月15日の追記で加わった。対象者へは12月16日までに個別にメールで連絡。",
+   "verification": "official",
+   "checkedAt": "2026-12-19",
+   "sources": [
+    {
+     "name": "ひとまいる(12月14日発表、12月18日追記版)",
+     "url": "https://www.hitomile.co.jp/topics/20261214_notice.html",
+     "kind": "official"
+    },
+    {
+     "name": "Techno-Edge(12月15日)",
+     "url": "https://www.techno-edge.net/article/2026/12/15/6015.html",
+     "kind": "press"
+    },
+    {
+     "name": "NHK NEWS WEB(12月14日)",
+     "url": "https://news.web.nhk/newsweb/na/nd-20261214de91511",
      "kind": "press"
     }
    ],
@@ -190,6 +242,27 @@
    "origin": "attack"
   },
   {
+   "id": "rikuden-nw-meter-service",
+   "date": "2026-12-09",
+   "name": "北陸電力送配電(電力メーター情報発信サービス申込システム)",
+   "type": "leak",
+   "count": 339,
+   "countNote": "339件(Security NEXTによる。公式PDFの本文は読めていない)",
+   "data": "2025年7月1日以降にサービスを申し込んだ人が提出した運転免許証・マイナンバーカードの写し(本人確認書類)",
+   "cause": "申込システムへの不正アクセス。12月3日に不正な申込があり、12月4日にシステムを停止、12月8日のログ解析で漏えいを確認。手口は未公表で、調査中",
+   "note": "公式発表(https://www.rikuden.co.jp/nw_press/attach/26120901.pdf、12月9日付)は一覧で題名と日付だけ確認でき、PDF本文は読み出せなかった。件数と経過はSecurity NEXT(12月18日)による。公式本文が読めれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-19",
+   "sources": [
+    {
+     "name": "Security NEXT(12月18日)",
+     "url": "https://www.security-next.com/194020",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "nikkan-sports-production-system",
    "date": "2026-12-08",
    "name": "日刊スポーツ新聞社(日刊スポーツ新聞東京本社の新聞制作システム)",
@@ -283,6 +356,32 @@
     {
      "name": "Security NEXT(複数の臨床研究関連システムで侵害、個人情報流出の可能性)",
      "url": "https://www.security-next.com/193894",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "menicon-clickmiru",
+   "date": "2026-12-04",
+   "name": "メニコン(コンタクトレンズ注文サービス「ClickMiru」)",
+   "type": "leak",
+   "count": 813,
+   "countNote": "最大813件",
+   "data": "顧客ID・メニコンID・氏名(カナ含む)・生年月日・性別・郵便番号・住所・電話番号・メールアドレス・レンズの処方情報。クレジットカード情報・パスワードは含まない",
+   "cause": "外部からの不正アクセス。12月2日にサーバーへの外部アクセスを検知し、サーバーを停止して遮断。原因は調査中、再開時期は未定",
+   "note": "公式お知らせの日付は12月4日。ScanNetSecurity(12月18日)の記事は件数を伝えておらず、件数は公式による。二次被害は未確認。",
+   "verification": "official",
+   "checkedAt": "2026-12-19",
+   "sources": [
+    {
+     "name": "メニコン(12月4日お知らせ)",
+     "url": "https://www.menicon.co.jp/company/news/vol1312.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月18日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/18/57093.html",
      "kind": "press"
     }
    ],
