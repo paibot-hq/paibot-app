@@ -17,6 +17,7 @@ import { buildContentSecurityPolicy } from './security-headers.server';
 // Pages kept out of search results: the signed-in ones, and the notice under the Specified Commercial Transactions Act
 // (it names the seller; it stays reachable by its link and from the footer).
 const AUTH_PATH = new RegExp(`^/(${locales.join('|')})/(sign-in|sign-up|diary|profile|legal/commerce)(/|\\.data$|$)`);
+const PRIVATE_PATH = new RegExp(`^/(${locales.join('|')})/(sign-in|sign-up|diary|clock|profile|life-calendar)(?:\\.data|/|$)`);
 const csp = buildContentSecurityPolicy();
 
 export function secureResponse(request: Request, response: Response): Response {
@@ -25,16 +26,26 @@ export function secureResponse(request: Request, response: Response): Response {
   if (!isIndexable || response.status >= 400 || AUTH_PATH.test(url.pathname) || isComingSoonMathPath(url.pathname) || isUnpublishedAiDsPath(url.pathname) || isUnpublishedCsPath(url.pathname) || isUnpublishedWorkshopPath(url.pathname)) {
     secured.headers.set('X-Robots-Tag', 'noindex');
   }
-  // Math pages carry a signed-in user's scores (the set list) or save them (set pages).
-  if (/^\/(ja|en|zh)\/(diary|clock|profile|life-calendar|math)(?:\.data|\/|$)/.test(url.pathname)) {
-    secured.headers.set('Cache-Control', 'private, no-store');
-  }
-  // Every page, and the data the client router fetches for it, carries who is signed in (src/root.tsx) and their
-  // favourites and theme (routes/locale.tsx), so none is kept by a shared cache or stored by the browser. Not a list of
-  // paths: a new page is covered without being named here. A response that gives its own Cache-Control keeps it.
+  const isSignedOut = response.headers.get('x-clerk-auth-status') === 'signed-out';
+  const hasSetCookie = secured.headers.has('Set-Cookie');
   const type = response.headers.get('Content-Type') ?? '';
-  if (!secured.headers.has('Cache-Control') && (type.startsWith('text/html') || url.pathname.endsWith('.data'))) {
+  const isHtmlOrData = type.startsWith('text/html') || url.pathname.endsWith('.data');
+
+  // Always-private routes (user data or auth screens).
+  if (PRIVATE_PATH.test(url.pathname)) {
     secured.headers.set('Cache-Control', 'private, no-store');
+  } else if (!secured.headers.has('Cache-Control') && isHtmlOrData) {
+    if (isSignedOut && !hasSetCookie && type.startsWith('text/html')) {
+      // Signed-out public HTML has no user-specific data, but still carries a per-request CSP nonce.
+      // Revalidate on every request instead of sending `private, no-store` so external crawlers/fetchers can read it.
+      secured.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      if (!(secured.headers.get('Vary') ?? '').toLowerCase().includes('cookie')) {
+        secured.headers.append('Vary', 'Cookie');
+      }
+    } else {
+      // Signed-in pages and `.data` responses carry user state (favourites, theme, math scores), so never cache them.
+      secured.headers.set('Cache-Control', 'private, no-store');
+    }
   }
   // Lets CI tell when a deploy has reached the edge (scripts/wait-for-deploy.mjs).
   secured.headers.set('X-App-Version', env.APP_VERSION);
