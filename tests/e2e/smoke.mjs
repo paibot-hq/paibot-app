@@ -88,12 +88,11 @@ try {
   async function request(path, options) {
     return appFetch(base, path, options);
   }
-  // x-default is the locale-less URL, which redirects to the visitor's language; a page indexed in only some locales
-  // (the AI and data science book, Japanese only) points it at a served locale instead, Japanese where it has one.
+  // x-default is the Japanese page, or the first locale served: never the locale-less URL, which redirects (src/lib/seo.ts).
   const alternatesOf = path => {
     const served = pathLocales(path);
     const fallback = served.includes('ja') ? 'ja' : served[0];
-    return [...served.map(l => [l, `${siteOrigin}/${l}${path}`]), ['x-default', served.length === locales.length ? `${siteOrigin}${path || '/'}` : `${siteOrigin}/${fallback}${path}`]];
+    return [...served.map(l => [l, `${siteOrigin}/${l}${path}`]), ['x-default', `${siteOrigin}/${fallback}${path}`]];
   };
   let publicPages = 0;
   for (const locale of locales) {
