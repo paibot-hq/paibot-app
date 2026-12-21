@@ -8,8 +8,8 @@ import { isArticleLocale } from '../articles/types';
 
 // A locale-less URL goes to, in order: the signed-in profile's language, the
 // language last picked in the header menu (cookie), the browser's language,
-// then Japanese — also what crawlers get. These locale-less URLs are
-// hreflang's x-default (src/lib/seo.ts).
+// then Japanese — also what crawlers get. These locale-less URLs are in no
+// sitemap or hreflang: x-default is the Japanese page (src/lib/seo.ts).
 // Only locale-less URLs are negotiated; /ja/... never redirects by language,
 // so crawlers reach every locale through hreflang and the sitemap.
 export async function loader(args: Route.LoaderArgs) {
