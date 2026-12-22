@@ -95,13 +95,13 @@
         "spec": "入る人のカードを「働く人」と「アプリの利用者」に分け、選ぶ道具が入る人で決まると分かる"
       },
       "quick": {
-        "q": "レシピのアプリに、一般の人が自分のメールアドレスで登録する。使うのは？",
+        "q": "会社の開発者が、このアプリのサーバーを直すために AWS の画面に入る。開発者を通すのは？",
         "choices": [
           "Amazon Cognito",
           "AWS IAM Identity Center"
         ],
-        "answer": "Amazon Cognito",
-        "why": "Identity Center は会社で働く人のため、Cognito は作ったアプリの利用者のためのものです。"
+        "answer": "AWS IAM Identity Center",
+        "why": "同じアプリの仕事でも、開発者は会社で働く人です。Cognito が通すのは、アプリを使うお客さんです。"
       }
     },
     {
@@ -112,13 +112,13 @@
       ],
       "demo": null,
       "quick": {
-        "q": "会社の Active Directory はそのまま使い続け、AWS に写しを置きたくない。どちら？",
+        "q": "会社には Active Directory がまだない。業務ソフトのために、本物を AWS に置いて運用も任せたい。どちら？",
         "choices": [
           "AWS Managed Microsoft AD",
           "AD Connector"
         ],
-        "answer": "AD Connector",
-        "why": "AD Connector は取り次ぎ役で、名簿を持ちません。"
+        "answer": "AWS Managed Microsoft AD",
+        "why": "AD Connector は取り次ぎ役なので、取り次ぐ先の Active Directory がないと使えません。"
       }
     }
   ],
@@ -219,7 +219,7 @@
         }
       ],
       "after": [
-        "サインインだけのアプリなら、ユーザープールで足ります。アプリから直接 Amazon S3 に写真を置かせたいときは、ID プールで一時的な認証情報に引きかえます。2つは、片方だけでも、組み合わせても使えます。",
+        "サインインだけのアプリなら、ユーザープールで足ります。アプリから直接 Amazon S3 に写真を置かせたいときは、ID プールで一時的な認証情報に引きかえます。本人の確認をほかの ID プロバイダーで済ませているアプリなら、ID プールだけを足して使えます。",
         "取り違えやすい点：ユーザープールにサインインできても、それだけで S3 を直接使えるわけではありません。"
       ]
     },
@@ -279,5 +279,6 @@
     "働く人は、会社の名簿を生かして IAM Identity Center で通す。1回のサインインで、許されたアカウントに仮の鍵で入れる。",
     "別のアカウントへは、見せる側に作ったロールを引き受けて入る。信頼する側と、引き受ける側の両方の許可が要る。",
     "アプリの利用者は Amazon Cognito。Windows の Active Directory が要るなら AWS Directory Service。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

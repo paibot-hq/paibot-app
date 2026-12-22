@@ -120,7 +120,7 @@ is opened): two imitated computers, Ubuntu 24.04 and AlmaLinux 9, that connect t
 `src/tools/infra/cases/*.json` keep a real Ubuntu's output (`scripts/infra/compare.mjs --record`), and `npm test` compares. The
 guides are `scripts/infra/commands.md` (a command), `write.md` and `review.md` (an item); `scripts/verify_infra.py` checks shape and
 wording, `scripts/infra/verify.mjs [--real]` runs every command that the lessons, labs and problems show. Change a problem through
-`scripts/infra/bank.py`, run both, and have it reviewed blind before it is published. An AWS book is to go beside it.
+`scripts/infra/bank.py`, run both, and have it reviewed blind before it is published.
 
 ## Network practice
 
@@ -132,6 +132,17 @@ network in plain TypeScript (`src/tools/infra/net/`: `Topology` in `device.ts`, 
 `npm test` compares. Guides: `scripts/infra/net/write.md` and `review.md`; try commands with `scripts/infra/net/try.mjs`. After a change
 to the simulator, a lesson, a lab or a problem run `scripts/verify_infra.py --book network` and `node scripts/infra/net/verify.mjs`;
 change a problem through `scripts/infra/bank.py --book network`, and have it reviewed blind before it is published.
+
+## Cloud practice
+
+`/infra/cloud` (`src/tools/infra/cloud/`; plan: `docs/plans/cloud-practice.md`) teaches the cloud with AWS as the example, over the
+published exam guide of AWS's entry-level certification. AWS's marks may not be part of a product's name: keep them, and any exam's name,
+out of the title and address, and exam names out of lessons, labs and problems. Its labs (`lab/types.ts`, drawn by `lab/view.tsx`) are data: a
+sorting game, or a small model with controls (`policy.ts` who may do what, `vpc.ts` what connects, `cost.ts` a bill, `capacity.ts` servers
+against demand). Nothing reaches a real cloud, and prices are made up. Guides: `scripts/infra/cloud/write.md`, `review.md` and `facts.md`
+(what changes often: support plans, free tier, renamed and closed services; look there first when a fact seems old). After a change run
+`scripts/verify_infra.py --book cloud` and `node scripts/infra/cloud/verify.mjs`; change a problem through `scripts/infra/bank.py --book cloud`,
+and have it reviewed blind before it is published.
 
 ## Workshops
 

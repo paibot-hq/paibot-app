@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "写真館の仮想サーバー（EC2）が、ときどきメモリ不足で止まる。Amazon CloudWatch の画面には CPU の使用率は出ているが、メモリの使用率が見当たらない。メモリの使用率も CloudWatch で見るには、何をするか。",
       "choices": [
         "詳細モニタリングにして、1分ごとに測る",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "英会話教室のサイトでは、予約のボタンを押すと、5つの小さなプログラムが順に呼ばれる。返事に8秒かかるようになったが、どのプログラムで時間を使っているのか分からない。1件の予約が通った道と、区間ごとの時間を見るにはどれを使うか。",
       "choices": [
         "AWS X-Ray",
@@ -40,7 +42,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "文房具の卸の会社は、仮想サーバーの CPU の使用率を5分ごとに測り、「3回続けて80%を超えたら」担当者にメールを送る CloudWatch のアラームを作った。ある日の記録が次のとき、メールが送られるきっかけになるのは何時の値か。始めの状態は `OK` とする。",
       "blocks": [
         {
@@ -99,7 +102,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "旅行会社の係が、予約サイトのデータベースについて「AWS が来月予定している手入れの日時と、影響を受ける自社のデータベースの名前」を確かめたい。どこを見るか。",
       "choices": [
         "CloudWatch のメトリクスのグラフ",
@@ -116,7 +120,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "弁当の配達サービスのアプリは、支払いに失敗すると「PAYMENT FAILED」という行をログに書く。ログはすでに CloudWatch Logs に届いている。この行が5分間に10回を超えたら、担当者にメールで知らせたい。サーバーやプログラムは足さずに済ませるには、どうするか。",
       "choices": [
         "CloudTrail の証跡を作り、支払いに失敗した利用者の操作を S3 に送って通知につなぐ",
@@ -133,7 +138,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "音楽教室の会社は、組織の「教室」の OU に、全部の操作を許す `FullAWSAccess` の SCP だけを付けている。教室のアカウントに中村さんの IAM ユーザーを作ったが、IAM のポリシーはまだ何も付けておらず、グループにも入れていない。中村さんが S3 のバケットを作ろうとすると、どうなるか。",
       "choices": [
         "通る。SCP が全部の操作を許しているから",
@@ -196,7 +202,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "介護施設を運営する会社は、これから毎月、施設ごとの AWS アカウントを増やす。記録の集め方やログインの入口を手で組み立てずに、AWS のよいやり方に沿った土台を用意し、決まりの付いたアカウントを作って、外れたものを1つの画面で見たい。どれを使うか。",
       "choices": [
         "AWS Control Tower",
@@ -213,7 +220,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "研究用の OU には、`FullAWSAccess` の代わりに次の SCP だけが付いている。OU の上の段と、アカウント自身に付いた SCP は、全部の操作を許している。このアカウントの伊藤さんには、`s3:*` と `rds:*` を許す IAM のポリシーだけが付いている。伊藤さんができる操作はどれか。",
       "blocks": [
         {
@@ -331,7 +339,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "出版社が、40の AWS アカウントを1つの組織にまとめている。次の3つの困りごとに合うサービスの組み合わせはどれか。",
       "blocks": [
         {
@@ -370,7 +379,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "専門学校が、「実習」の OU に入った全部のメンバーアカウントで、EC2 のインスタンスの起動を東京リージョンだけに限りたい。相手には、管理者の権限を持つ人も、各アカウントのルートユーザーも含む。東京では今までどおり起動できるようにする。いまは、OU に `FullAWSAccess` の SCP だけが付いている。次の文を使って、どう設定すればよいか。",
       "blocks": [
         {
@@ -520,7 +530,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "研修会社が、週に3回、サーバー5台とネットワークの練習環境を朝に作り、夕方に全部消している。毎回同じ形にして、作るのも消すのも手間を減らしたい。どれが合うか。",
       "choices": [
         "作り方を写真入りの手順書にして、当番を2人に増やす",
@@ -537,7 +548,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "スーパーの会社が、EC2 のサーバー300台と、店に置いたサーバー60台を使っている。月に一度、同じ安全のための更新を、1台ずつ入らずに当て、当たっていない台を一覧で知りたい。どのサービスを使うか。",
       "choices": [
         "AWS CodePipeline",
@@ -554,7 +566,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "保険会社の本番のデータベースを含むスタックがある。担当者はテンプレートを書きかえたが、更新でデータベースが作り直しにならないか心配している。本番に何の変更も加えずに、それを前もって知る方法はどれか。",
       "choices": [
         "ドリフトを検出して、いまの実物とテンプレートのずれを見る",
@@ -571,7 +584,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "地図アプリの開発で、直しを保管場所に送ると、AWS CodeBuild がビルドと検査をするところまではできている。このあと「試す環境に置く、責任者が承認する、本番に置く」までを決まった順でつなぎ、検査に落ちた直しは止めたい。足すものはどれか。",
       "choices": [
         "AWS CodePipeline",
@@ -588,7 +602,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "宿の予約サイトは CloudFormation で作られている。混んだ夜、当番がコンソールでサーバーを大きい種類に変え、遅さは直った。翌月、同じテンプレートで別のリージョンに2組目を作ると、混む時間にまた遅くなった。原因と、これからの手の打ち方の組み合わせで正しいものはどれか。",
       "choices": [
         "テンプレートはリージョンをまたいで使えない。2組目からはコンソールで作る",

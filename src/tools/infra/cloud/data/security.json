@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図書館が、貸し出しの仕組みを AWS で動かしている。使っているのは Amazon EC2 と Amazon S3 である。次の仕事のうち、AWS の受け持ちはどれか。",
       "choices": [
         "EC2 の OS に出た修正を当てる",
@@ -23,16 +24,17 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "EC2 で動かしている予約サイトの OS に、重大な弱点が見つかり、修正が公開された。このあとの対応として正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "EC2 で動く予約サイトを点検したら、管理用の入口が、インターネットのどこからでもつなげる設定になっていた。このあとの対応として正しいものはどれか。",
       "choices": [
-        "サイトの運営者が、仮想サーバーの OS に修正を当てる",
-        "AWS が仮想サーバーの中に入って修正を当てるので、待つ",
-        "セキュリティグループがあるので、修正は当てなくてよい",
-        "AWS がデータセンターの機械を取りかえるので、待つ"
+        "サイトの運営者が、セキュリティグループの設定を直す",
+        "AWS が利用者の設定を見て直すので、連絡を待つ",
+        "運営者が OS に修正を当てれば、入口の設定も直る",
+        "AWS がデータセンターの機械を替えるので、待つ"
       ],
       "answerIndex": 0,
-      "explanation": "EC2 では、仮想サーバーの中の OS は利用者の受け持ちです。AWS は載せている機械と仮想化の仕組みを守りますが、中の OS は直しません。セキュリティグループは通信をしぼる道具で、弱点そのものは残ります。"
+      "explanation": "仮想サーバーに外からの通信をどこまで通すかは、利用者が決めて管理します。セキュリティグループという道具は AWS が用意しますが、開けた所を閉じるのは運営者です。OS に修正を当てても、機械を取りかえても、開いた設定はそのまま残ります。"
     },
     {
       "id": "security-003",
@@ -40,7 +42,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "宅配の会社が、EC2 に自分で入れていたデータベースを Amazon RDS に移した。移したあとも、会社が自分で続けなければならない仕事はどれか。",
       "choices": [
         "データベースのソフトに、弱点の修正を当てる",
@@ -57,7 +60,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ある会社は、次の3つの仕組みを動かしている。この会社が、OS のパッチを自分で当てなければならないものはどれか。",
       "blocks": [
         {
@@ -76,7 +80,7 @@
             ],
             [
               "C 写真を小さくする処理",
-              "AWS Lambda。用意された実行環境を使う"
+              "AWS Lambda。用意された実行環境を、標準の設定で使う"
             ]
           ]
         }
@@ -96,7 +100,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "EC2 と S3 を使う会社が、取引先から「パッチ管理はどちらの責任か」と聞かれた。責任共有モデルに合う答えはどれか。",
       "choices": [
         "「クラウドを使っているので、すべて AWS が行います」",
@@ -113,7 +118,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "病院の予約サイトを作る会社に、開発の担当が6人いる。6人には同じ権限が要り、来月は2人入れかわる。権限の付け方として、手間が少なく、だれの操作かも分かるものはどれか。",
       "choices": [
         "6人で1つのIAMユーザーを使い、入れかわったらパスワードを変える",
@@ -130,7 +136,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "受付の人には、次のポリシーだけが付いている。受付の人ができる操作はどれか。",
       "blocks": [
         {
@@ -219,7 +226,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "配送会社の社員の田中さんは、配送グループと夜勤グループに入っている。配送グループには「伝票を消してよい」、夜勤グループには「伝票を消すのは拒む」というポリシーが付いている。田中さんが伝票を消そうとすると、どうなるか。",
       "choices": [
         "通る。先に入ったグループのポリシーが使われる",
@@ -294,7 +302,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "仮想サーバーで動く集計プログラムが、売上のファイルを毎晩読む。いまは、担当者のアクセスキーがプログラムの設定ファイルに書いてある。もれて困る長く使える鍵を置かずに済むのはどれか。",
       "choices": [
         "売上のファイルを読めるIAMロールを作り、仮想サーバーに付ける",
@@ -311,7 +320,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図書館の司書グループには、次のように本の目録を読む許可だけがある。司書の山本さんだけが目録を直せるようにしたい。ほかの司書はいまのまま読むだけにし、山本さんにも消すことは許さない。どうすればよいか。",
       "blocks": [
         {
@@ -427,7 +437,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "小さな旅館が AWS アカウントを作った。女将が毎日、予約の画面を管理し、写真の担当が1人いる。最初に整えることとして、もっともよいものはどれか。",
       "choices": [
         "ルートユーザーのアクセスキーを作り、2人のパソコンに入れる",
@@ -444,16 +455,17 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "AWS Organizations の組織に入っていない、1つだけのアカウントがある。ルートユーザーで入らなければできない作業はどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "AWS Organizations の組織に入っていない、ルートユーザーのあるアカウントがある。ルートユーザーで入らなければできない作業はどれか。",
       "choices": [
-        "アカウントの連絡先の電話番号を変える",
-        "IAMグループを作り、ポリシーを付ける",
-        "仮想サーバーを止める",
-        "アカウントを閉じる"
+        "アカウントの連絡先の電話番号を、新しいものに変える",
+        "IAMグループを作り、請求を見るポリシーを付ける",
+        "動いている仮想サーバーを、全部止めて消す",
+        "請求の画面を IAMユーザーにも見せる設定を有効にする"
       ],
       "answerIndex": 3,
-      "explanation": "組織に入っていないアカウントを閉じるには、ルートユーザーで入る必要があります。連絡先の変更、グループの作成、仮想サーバーの停止は、その権限を持つ管理者でできます。"
+      "explanation": "請求の画面を IAM のユーザーにも見せる設定は、はじめにルートユーザーで有効にします。そのあと、だれに見せるかをポリシーで決めるのは管理者でできます。連絡先の変更や仮想サーバーの削除も、その権限を持つ管理者でできます。"
     },
     {
       "id": "security-013",
@@ -461,7 +473,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "EC2 の上で動く通販のプログラムが、Amazon RDS のパスワードを使う。パスワードはプログラムに書かず、動くときに受け取りたい。さらに30日ごとに新しいものへ自動で替えたいが、替える仕組みは預け先の機能で済ませたい。どれを使うか。",
       "choices": [
         "AWS Secrets Manager",
@@ -478,16 +491,17 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "開発の担当者が、アクセスキーを書いたファイルを、だれでも見られる場所に1時間置いてしまった。ファイルはもう消した。このキーを使うプログラムは、しばらく止まってもよい。次にすることとして正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "辞めた担当者のパソコンから、会社のアクセスキーが外にもれたと分かった。このキーを使うプログラムは、しばらく止まってもよい。まずすることとして正しいものはどれか。",
       "choices": [
         "パスワードポリシーの期限を短くして、キーが切れるのを待つ",
-        "担当者に MFA を登録してもらい、同じキーを使い続ける",
+        "全員に MFA を登録してもらい、同じキーを使い続ける",
         "そのキーを無効にし、操作の記録で使われていないか確かめる",
-        "ファイルを消したので、キーはそのままにして様子を見る"
+        "担当者のパソコンからキーを消してもらい、様子を見る"
       ],
       "answerIndex": 2,
-      "explanation": "公開していた間に写された前提で、まずキーを使えなくし、何をされたかを確かめます。パスワードポリシーはアクセスキーには効かず、期限も付きません。MFA を登録しただけでは、もれたキーでの操作は止まりません。"
+      "explanation": "もれたキーは、だれかの手元に写しがある前提で、まず使えなくし、何をされたかを確かめます。パソコンから消しても、写しは使えます。パスワードポリシーはアクセスキーには効かず、期限も付きません。MFA を登録しただけでは、もれたキーでの操作は止まりません。"
     },
     {
       "id": "security-015",
@@ -495,7 +509,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "病院の受付の担当者に、次のポリシーだけを付けた。`Condition` は、MFA で確かめた印があるときだけ許す、という意味である。通らない操作はどれか。",
       "blocks": [
         {
@@ -595,7 +610,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "小さな出版社が、本の感想を投稿するスマートフォンのアプリを作る。読者は、自分のメールアドレスか、ふだん使う外部のサービスのアカウントで登録する。登録とサインインの仕組みに合うものはどれか。",
       "choices": [
         "AWS IAM Identity Center",
@@ -612,7 +628,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "社員200人の会社が、5つの AWS アカウントを使っている。社員の名簿は、すでに外部の ID プロバイダーにある。社員は1回のサインインで許されたアカウントに入り、管理者はアカウントごとの権限を1か所で決めたい。どれを使うか。",
       "choices": [
         "AWS IAM Identity Center",
@@ -629,7 +646,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "開発用アカウントの田中さんが、本番用アカウントのファイルを、期限のある認証情報で読めるようにしたい。必要な準備の組み合わせはどれか。",
       "choices": [
         "開発用に読むロールを作り、本番用で田中さんの IAMユーザーを作る",
@@ -646,7 +664,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "市役所は、庁舎の中の Microsoft Active Directory で職員を管理している。AWS に置く Windows の仮想サーバーも、このドメインに参加させたい。名簿の写しは AWS に置かず、問い合わせを庁舎に取り次ぐだけにする。どれを選ぶか。",
       "choices": [
         "AWS Managed Microsoft AD",
@@ -655,7 +674,7 @@
         "AD Connector"
       ],
       "answerIndex": 3,
-      "explanation": "AD Connector は、いまある Active Directory へ問い合わせを取り次ぎ、名簿を持ちません。AWS Managed Microsoft AD は、AWS の上に別の Active Directory を置く形です。ユーザープールと Identity Center の中の名簿は、どちらも Windows のドメインではありません。"
+      "explanation": "AD Connector は、いまある Active Directory へ問い合わせを取り次ぎ、名簿を持ちません。AWS Managed Microsoft AD は、AWS の上に Active Directory そのものを置く形です。ユーザープールと Identity Center の中の名簿は、どちらも Windows のドメインではありません。"
     },
     {
       "id": "security-020",
@@ -663,16 +682,17 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "フィットネスのアプリは、Cognito のユーザープールで会員のサインインを済ませている。こんどは、会員がアプリから直接、自分の記録を Amazon S3 に置けるようにしたい。アプリに長く使う鍵は入れない。足すものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "フィットネスのアプリは、会員の登録とサインインを、外部の ID プロバイダーで済ませている。この仕組みは変えない。こんどは、会員がアプリから直接、自分の記録を Amazon S3 に置けるようにしたい。アプリに長く使う鍵は入れない。足すものはどれか。",
       "choices": [
         "S3 に置けるアクセスキーを1つ作り、アプリの中に隠す",
         "IAM Identity Center に、会員を全員登録する",
-        "Cognito の ID プールで、トークンを一時的な認証情報に替える",
-        "ユーザープールをもう1つ作り、同じ会員を登録する"
+        "Cognito の ID プールで、一時的な認証情報に引きかえる",
+        "Cognito のユーザープールに、会員を登録し直してもらう"
       ],
       "answerIndex": 2,
-      "explanation": "ユーザープールが渡すのはアプリ用のトークンで、S3 を使うための認証情報ではありません。ID プールが、それを期限のある AWS の認証情報に引きかえます。アプリに入れた鍵は取り出されるおそれがあり、長く使える鍵を入れない条件にも合いません。"
+      "explanation": "本人の確認はもう済んでいるので、足りないのは S3 を使うための AWS の認証情報です。ID プールは、外部の ID プロバイダーの証明を受け取り、期限のある認証情報に引きかえます。ユーザープールは登録とサインインの仕組みで、それだけでは S3 を直接使えず、いまの仕組みも変わってしまいます。アプリに入れた鍵は、取り出されるおそれがあります。"
     },
     {
       "id": "security-021",
@@ -680,7 +700,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次の守り方のうち、転送中の暗号化にあたるものはどれか。",
       "choices": [
         "S3 に置いた写真を、KMS の鍵で暗号化する",
@@ -697,7 +718,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "図書館の検索サイトは、ロードバランサーで利用者の通信を受けている。HTTPS にするための証明書を用意し、期限が来る前の更新も任せたい。どれを使うか。",
       "choices": [
         "AWS KMS",
@@ -714,7 +736,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "決済の会社に、次の決まりがある。「鍵は、ほかの会社と共用しない専有の HSM に置く。HSM を使う人の登録と削除も自社で行う」。どれを選ぶか。",
       "choices": [
         "AWS CloudHSM",
@@ -731,7 +754,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "映画の会社が、KMS のカスタマー管理キーで守った映像を保管している。編集の委託が終わったので、いますぐ、だれもこの鍵を使えないようにしたい。ただし3か月後に再開し、同じ映像を使うかもしれない。どうするか。",
       "choices": [
         "鍵の削除を、いちばん長い待ち時間で予約する",
@@ -748,7 +772,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "旅行会社の会計係には、次の許可だけがある。請求書は、KMS のカスタマー管理キー `invoice-key` で暗号化して `tour-invoices` に置いてある。会計係が請求書を開こうとすると断られた。鍵の側の設定では、このアカウントの IAM ポリシーで許可できるようにしてある。会計係に足すものはどれか。",
       "blocks": [
         {
@@ -844,7 +869,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "市民マラソンの申し込みサイトを Amazon CloudFront で公開した。よくある、回線や接続の受付をふさぐDDoS攻撃が心配だが、申し込みや追加の料金はなしで済ませたい。はじめから働いている守りはどれか。",
       "choices": [
         "AWS Shield Advanced",
@@ -861,7 +887,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "地域の図書館の蔵書検索に、検索の言葉ではなくデータベースへの命令を書き込む要求が、1日に数件だけ来るようになった。ほかの利用者の検索は止めずに、この要求だけを入口で断りたい。どれを使うか。",
       "choices": [
         "検索サイトの入口に AWS WAF を付け、入力の中身を調べるルールを入れる",
@@ -878,7 +905,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "学習塾の会社に、次の3つの相談が来た。ア・イ・ウに合う道具の組み合わせはどれか。",
       "blocks": [
         {
@@ -917,7 +945,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "不動産の会社は、支店ごとの60のアカウントを AWS Organizations でまとめている。どの支店の公開サイトにも同じ AWS WAF のルールを付け、来月できる支店にも付け忘れがないようにしたい。支店の担当者には作業をさせたくない。どうするか。",
       "choices": [
         "ルールの手順書を作り、支店の担当者が毎月1回見直す",
@@ -934,8 +963,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "チケット販売のサイトの AWS WAF に「`/login` への要求だけを数え、同じ送信元から5分間に300回を超えたら断る」というレートベースのルールを1つだけ入れた。次の5分間の記録で、このルールに断られる送信元はどれか。ほかの要求はすべて許す設定とする。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "チケット販売のサイトの AWS WAF に「`/login` への要求だけを数え、同じ送信元から5分間に300回を超えたら断る」というレートベースのルールを1つだけ入れた。次の5分間の記録で、このルールに断られる送信元はどれか。ほかの要求はすべて許す設定とする。実際の判定はおよその値で行われるが、ここでは決めたとおりに数えるものとする。",
       "blocks": [
         {
           "table": [
@@ -988,7 +1018,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "地域の新聞社が、記事を配る仮想サーバーを12台動かしている。入れてあるソフトウェアに、公表された弱点が残っていないかを調べ、新しい弱点が公表されたときも調べ直してほしい。どれを使うか。",
       "choices": [
         "Amazon Macie",
@@ -1005,8 +1036,9 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "人材紹介の会社は、10年分の書類を Amazon S3 の25個のバケットに置いている。氏名や口座番号の入ったファイルがどのバケットにあるかを、人が開かずに洗い出したい。どれを使うか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "人材紹介の会社は、10年分の経費の書類を Amazon S3 の25個のバケットに置いている。クレジットカードの番号が書かれたファイルがどのバケットにあるかを、人が開かずに洗い出したい。どれを使うか。",
       "choices": [
         "Amazon GuardDuty",
         "Amazon Inspector",
@@ -1014,7 +1046,7 @@
         "Amazon Macie"
       ],
       "answerIndex": 3,
-      "explanation": "S3 のファイルの中身を調べ、個人情報や口座の情報を含むものを見つけるのは Macie です。GuardDuty は怪しい動き、Inspector はソフトウェアの弱点を見つけます。Security Hub はほかのサービスの結果を集めるもので、自分でファイルの中身は読みません。"
+      "explanation": "S3 のファイルの中身を調べ、カードの番号のような大事な情報を含むものを見つけるのは Macie です。GuardDuty は怪しい動き、Inspector はソフトウェアの弱点を見つけます。Security Hub はほかのサービスの結果を集めるもので、自分でファイルの中身は読みません。"
     },
     {
       "id": "security-033",
@@ -1022,7 +1054,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "花の通販の会社は、Amazon GuardDuty だけを有効にしている。日曜の夜、盗まれたアクセスキーが海外から使われたという検出結果が出た。担当者は休みで、ほかの仕組みは何も作っていない。月曜の朝の状態として正しいものはどれか。",
       "choices": [
         "GuardDuty が検出と同時に無効にしたので、そのキーはもう使えない",
@@ -1039,7 +1072,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "バス会社の情報の係には、毎日 GuardDuty・Inspector・Macie から合わせて数百件の検出結果が届く。別々の画面を開くのをやめ、結果どうしのつながりを見て、危険の大きい順に直したい。中心に使うものはどれか。",
       "choices": [
         "AWS Security Hub",
@@ -1056,8 +1090,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "スポーツ教室の予約サービスで不正な操作が見つかり、使われた鍵は無効にした。翌日にしたいことは次の3つである。それぞれに合うサービスの組み合わせはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "スポーツ教室の予約サービスで不正な操作が見つかり、使われた鍵は無効にした。この会社は、GuardDuty・Inspector・Macie・Detective を半年前から有効にしている。翌日にしたいことは次の3つである。それぞれに合うサービスの組み合わせはどれか。",
       "blocks": [
         {
           "table": [
@@ -1095,7 +1130,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "給与計算のサービスを始める会社が、取引先から「使っているデータセンターについて、外部の監査人が確かめた報告書を見せてほしい」と頼まれた。報告書を受け取る場所はどれか。",
       "choices": [
         "AWS CloudTrail",
@@ -1112,7 +1148,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "釣り具の店の AWS アカウントで、昨日の午後、仮想サーバーが1台終了されていた。店には管理者が4人いる。だれの操作だったかと、どの IP アドレスから行われたかを知りたい。何を見るか。",
       "choices": [
         "AWS CloudTrail のイベント履歴",
@@ -1129,7 +1166,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "家具の店が、AWS の仮想サーバーに自分で作ったカード決済の画面を載せる。店長は「AWS は PCI DSS の評価を受けているから、店の対応は要らない」と考えている。正しい説明はどれか。",
       "choices": [
         "店の対応は要らない。AWS の評価が、その上で動く画面にも及ぶ",
@@ -1146,7 +1184,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "大学の研究室では、研究用のディスクをすべて暗号化する決まりがある。学生が作ったディスクの中に、決まりから外れたものがあれば一覧で分かるようにし、過去にどんな設定だったかも後で見たい。どれを使うか。",
       "choices": [
         "Amazon GuardDuty を有効にする",
@@ -1163,7 +1202,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "保険の代理店が、サーバーの設定を変えた管理の操作を調べている。CloudTrail の証跡は150日前に作り、S3 に送られた記録は1つも消していない。証跡を作る前は、ほかの場所に記録を残していない。次の操作のうち、今日、だれが行ったかを CloudTrail の記録で確かめられるものはどれか。",
       "blocks": [
         {

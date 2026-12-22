@@ -80,7 +80,7 @@ export function trace(state: VpcState, test: { from: string; to: string; port: n
     if (back === 'vgw') { /* reached by its private address */ } else {
       if (!state.igw) return no('VPC にインターネットゲートウェイが付いていません。');
       if (!to.publicIp) return no(`${nameOf(test.to)}にパブリックIPアドレスがないので、外からは届きません。`);
-      if (back !== 'igw') return no(`${subnetName(to.subnet)}のルートテーブルに、インターネットゲートウェイへの道がありません。`);
+      if (back !== 'igw') return no(`${subnetName(to.subnet)}のルートテーブルに、インターネットゲートウェイへの道がないので、返事を返せません。`);
     }
   }
   if (to) {
