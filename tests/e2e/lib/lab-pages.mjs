@@ -37,7 +37,8 @@ export const drawn = async (lab, where) => {
     const out = [], box = card.getBoundingClientRect();
     const parts = [...card.children].map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.height > 1);
     for (let i = 1; i < parts.length; i++) if (parts[i][1].top < parts[i - 1][1].bottom - 1) out.push(`${parts[i][0].className} over ${parts[i - 1][0].className}`);
-    for (const button of card.querySelectorAll('button')) { const r = button.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) out.push(`a small button ${button.textContent} ${Math.round(r.width)}x${Math.round(r.height)}`); }
+    // The consoles of the other devices are there but hidden.
+    for (const button of card.querySelectorAll('button')) { if (button.closest('[hidden]')) continue; const r = button.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) out.push(`a small button ${button.textContent} ${Math.round(r.width)}x${Math.round(r.height)}`); }
     const numbers = text => (text.match(/[\d.]+/g) ?? []).map(Number);
     const light = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
     const behind = el => { for (let at = el; at; at = at.parentElement) { const c = getComputedStyle(at).backgroundColor; if (/^rgb/.test(c) && (numbers(c)[3] ?? 1) > 0.9) return numbers(c); } return [255, 255, 255]; };
