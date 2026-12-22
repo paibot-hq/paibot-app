@@ -1,6 +1,7 @@
-import { useId, useState, type ReactElement } from 'react';
-import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../ai-ds/demos/shared';
+import { useId, useState } from 'react';
+import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../ai-ds/demos/shared';
 import { BEST, MEAN_RENT, ROOMS, errors, mean, mse, predict, total } from './rent-math';
+import type { WorkshopLab } from './index';
 
 // 課題1「家賃を予測する」's demos, one chart in six uses (the session's step names one by id):
 //   predictor  the finished predictor: move the area, read the predicted rent (session 1)
@@ -19,7 +20,7 @@ function Chart({ a, b, line = true, residuals = false, marker }: { a: number; b:
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const clip = `rent-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const w = Math.max(280, width), h = Math.round(Math.min(340, w * 0.68));
-  const g = { l: 40, r: 12, t: 14, b: 36 };
+  const g = { l: 40, r: 12, t: 26, b: 36 };
   const X = (x: number) => g.l + (x - X_MIN) / (X_MAX - X_MIN) * (w - g.l - g.r);
   const Y = (y: number) => h - g.b - (clamp(y, Y_MIN - 2, Y_MAX + 2) - Y_MIN) / (Y_MAX - Y_MIN) * (h - g.t - g.b);
   const e = errors(a, b);
@@ -33,7 +34,7 @@ function Chart({ a, b, line = true, residuals = false, marker }: { a: number; b:
       </g>)}
       {[10, 20, 30, 40, 50, 60].map(x => <text key={x} x={X(x)} y={h - g.b + 16} textAnchor="middle" className={f.tMuted}>{x}</text>)}
       <text x={w - g.r} y={h - 4} textAnchor="end" className={f.tMuted}>広さ（m²）</text>
-      <text x={4} y={g.t - 2} className={f.tMuted}>万円</text>
+      <text x={2} y={13} className={f.tMuted}>万円</text>
       <g clipPath={`url(#${clip})`}>
         {residuals && ROOMS.map((room, i) => <line key={i} x1={X(room.area)} x2={X(room.area)} y1={Y(room.rent)} y2={Y(predict(a, b, room.area))}
           className={e[i] >= 0 ? f.sOk : f.sError} strokeWidth={2.5} />)}
@@ -147,16 +148,8 @@ function Fit() {
   </DemoCard>;
 }
 
-const DEMOS: Record<string, () => ReactElement> = {
-  predictor: Predictor, data: Data, line: Line, errors: Errors, squares: Squares, fit: Fit,
+export const lab: WorkshopLab = {
+  demos: { predictor: Predictor, data: Data, line: Line, errors: Errors, squares: Squares, fit: Fit },
+  // The finished predictor as a still picture.
+  Preview: () => <Chart a={BEST.a} b={BEST.b} />,
 };
-
-export default function RentLab({ id }: { id: string }) {
-  const Demo = DEMOS[id];
-  return Demo ? <Demo /> : null;
-}
-
-// The finished predictor as a still picture, for the workshop's card and page.
-export function RentPreview() {
-  return <Chart a={BEST.a} b={BEST.b} />;
-}

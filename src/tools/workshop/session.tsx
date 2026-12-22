@@ -6,24 +6,27 @@ import MathText from '../../components/math-text';
 import { QuickCheck } from '../../components/practice/lesson';
 import lessonStyles from '../../components/practice/lesson.module.css';
 import { Link } from '../../i18n/navigation';
-import { WORKSHOPS_NAME, WORKSHOPS_PLANNED, findSession, workshopPath } from './catalog';
+import { WORKSHOPS_NAME, WORKSHOPS_PLANNED, findWorkshop, nextWorkshop, workshopPath } from './catalog';
+import { loadSession } from './content.server';
 import WorkshopBreadcrumb from './breadcrumb';
 import { markSessionDone, useWorkshopDone } from './progress';
-import RentLab from './rent-lab';
+import { WorkshopDemo } from './labs';
 import styles from './workshop.module.css';
 
 // /workshop/<id>/<n>: one session of about ten minutes. The question that starts it, then numbered steps (each: paragraphs,
 // a guess to make before the demo, the demo, a quick check), the textbook pages to go further, a three-line summary, a button
 // that marks the session finished in this browser, and the previous and next sessions.
-export function loader({ params }: LoaderFunctionArgs) {
-  const found = findSession(params.workshop, params.session);
-  if (!found) throw new Response('Not Found', { status: 404 });
-  return { id: found.workshop.id, n: found.session.n };
+export async function loader({ params }: LoaderFunctionArgs) {
+  const workshop = findWorkshop(params.workshop);
+  const session = workshop && /^\d+$/.test(params.session ?? '') ? await loadSession(workshop.id, Number(params.session)) : null;
+  if (!workshop || !session) throw new Response('Not Found', { status: 404 });
+  return { id: workshop.id, session };
 }
 
 export default function WorkshopSessionPage() {
-  const { id, n } = useLoaderData<typeof loader>();
-  const { workshop, session } = findSession(id, String(n))!;
+  const { id, session } = useLoaderData<typeof loader>();
+  const { n } = session;
+  const workshop = findWorkshop(id)!;
   const locale = useLocale();
   const done = useWorkshopDone();
   const [justFinished, setJustFinished] = useState<number | null>(null);
@@ -33,6 +36,7 @@ export default function WorkshopSessionPage() {
   const last = !next;
   const workshopTitle = `課題${workshop.number} ${workshop.title}`;
   const title = `第${n}回 ${session.title}`;
+  const following = nextWorkshop(workshop.number);
   const planned = WORKSHOPS_PLANNED.find(p => p.number === workshop.number + 1);
   return <>
     <title>{`${title} | ${workshopTitle} | ${WORKSHOPS_NAME} | PAIBOT.app`}</title>
@@ -45,7 +49,7 @@ export default function WorkshopSessionPage() {
           <h2 className={lessonStyles.hookTitle}><MathText text={session.question.title} /></h2>
           {session.question.lead.map((p, at) => <p key={at}><MathText text={p} /></p>)}
         </section>
-        <ol className={lessonStyles.steps}>
+        <ol className={lessonStyles.steps} key={n}>
           {session.steps.map((step, index) => <li key={index} id={`step-${index + 1}`} className={lessonStyles.step}>
             <h3 className={lessonStyles.stepHeading}>
               <span className={lessonStyles.stepNumber}>{index + 1}</span>
@@ -54,7 +58,7 @@ export default function WorkshopSessionPage() {
             {step.paragraphs.map((p, at) => <div key={at} className={lessonStyles.paragraph}>
               <p><MathText text={p} /></p>
               {at === 0 && step.predict && <p className={styles.predict}><span className={styles.predictLabel}>予想してから動かす</span><MathText text={step.predict} /></p>}
-              {at === 0 && step.demo && <div className={lessonStyles.demo}><RentLab id={step.demo} /></div>}
+              {at === 0 && step.demo && <div className={lessonStyles.demo}><WorkshopDemo workshop={id} demo={step.demo} /></div>}
             </div>)}
             <QuickCheck quick={step.quick} />
           </li>)}
@@ -81,7 +85,8 @@ export default function WorkshopSessionPage() {
         <nav className={styles.nav} aria-label="前後の回">
           {previous ? <Link href={workshopPath(id, previous.n)} rel="prev"><small>← 前の回</small>第{previous.n}回 {previous.title}</Link> : <span />}
           {next ? <Link href={workshopPath(id, next.n)} rel="next"><small>次の回 →</small>第{next.n}回 {next.title}</Link>
-            : <Link href={workshopPath(id)} rel="up"><small>課題の一覧へ</small>{workshopTitle}</Link>}
+            : following ? <Link href={workshopPath(following.id)} rel="next"><small>次の課題 →</small>課題{following.number} {following.title}</Link>
+              : <Link href={workshopPath(id)} rel="up"><small>課題の一覧へ</small>{workshopTitle}</Link>}
         </nav>
       </div>
     </ToolLayout>

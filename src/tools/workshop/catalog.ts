@@ -1,10 +1,11 @@
 import type { PracticeLessonQuick } from '../../lib/practice';
-import rent from './rent.json';
+import index from './index.json';
 
 // Workshops (ワークショップ): new lessons for adults who want to learn AI but are not sure of their math. Each workshop
 // builds one small AI in about five ten-minute sessions, and teaches the math just before it is needed; the textbooks
 // (/math, /ai-ds) stay as they are, and each session links the textbook pages it leans on (which link back, WorkshopLinks).
-// The same shape is meant for computer science later. Text is Japanese only, plain with $...$ TeX. A trial (試作中): not in
+// The same shape is meant for computer science later. The lessons are data/<id>.json (./content.server.ts sends a page the one
+// session it shows); here is only the index of them (index.json, written by scripts/workshop-index.mjs). Text is Japanese only, plain with $...$ TeX. A trial (試作中): not in
 // the app catalog, and kept out of search results like the books not yet published.
 
 export interface WorkshopStep {
@@ -12,7 +13,7 @@ export interface WorkshopStep {
   paragraphs: string[];
   // A guess to make before touching the demo (予想してから動かす).
   predict?: string;
-  // A demo of this workshop's lab (rent-lab.tsx), drawn after the first paragraph.
+  // A demo of this workshop's lab (labs/<id>.tsx), drawn after the first paragraph.
   demo?: string;
   quick: PracticeLessonQuick;
 }
@@ -41,7 +42,11 @@ export interface Workshop {
   sessions: WorkshopSession[];
 }
 
-export const WORKSHOPS: readonly Workshop[] = [rent as Workshop];
+// What a page that lists or links a workshop needs of it.
+export type WorkshopSessionEntry = Pick<WorkshopSession, 'n' | 'title' | 'minutes'> & { textbook: string[] };
+export type WorkshopEntry = Omit<Workshop, 'sessions'> & { sessions: WorkshopSessionEntry[] };
+
+export const WORKSHOPS: readonly WorkshopEntry[] = index;
 // The AI workshops planned next (教材設計案), shown on /workshop as "準備中" without a page: what each builds on.
 export const WORKSHOPS_PLANNED: readonly { number: number; title: string; math: string; ai: string }[] = [
   { number: 2, title: '予測を良くする', math: '微分', ai: '勾配降下法' },
@@ -51,7 +56,7 @@ export const WORKSHOPS_PLANNED: readonly { number: number; title: string; math: 
   { number: 6, title: '次の言葉を選ぶ', math: 'softmax', ai: 'Transformer' },
   { number: 7, title: 'データを要約する', math: '分散・固有値', ai: '主成分分析' },
   { number: 8, title: '結果を信じていいか', math: '推定・検定', ai: '評価指標・過学習' },
-];
+].filter(planned => !WORKSHOPS.some(w => w.number === planned.number));
 // Shown names: the 学ぶ section is 作って学ぶ (one box per subject), the AI one is 作って学ぶAI; a statistics one is planned.
 export const WORKSHOPS_SECTION = '作って学ぶ';
 export const WORKSHOPS_NAME = '作って学ぶAI';
@@ -60,17 +65,12 @@ export const WORKSHOPS_STATS_NAME = '作って学ぶ統計';
 export const WORKSHOP_BASE = '/workshop';
 export const workshopPath = (id: string, session?: number) => `${WORKSHOP_BASE}/${id}${session ? `/${session}` : ''}`;
 export const findWorkshop = (id: string | undefined) => WORKSHOPS.find(w => w.id === id) ?? null;
-export function findSession(id: string | undefined, n: string | undefined) {
-  const workshop = findWorkshop(id);
-  if (!workshop || !n || !/^\d+$/.test(n)) return null;
-  const session = workshop.sessions.find(s => s.n === Number(n));
-  return session ? { workshop, session } : null;
-}
+export const nextWorkshop = (number: number) => WORKSHOPS.find(w => w.number === number + 1) ?? null;
 
 // The sessions that link a textbook page (its path without the locale), for the page's "この単元を使う課題".
 export function workshopsUsing(href: string) {
   return WORKSHOPS.flatMap(workshop => workshop.sessions
-    .filter(session => session.textbook.some(link => link.href === href))
+    .filter(session => session.textbook.some(link => link === href))
     .map(session => ({ workshop, session })));
 }
 

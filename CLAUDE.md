@@ -113,19 +113,21 @@ is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`
 
 ## Workshops
 
-「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then 課題2-8 as 準備中 from `WORKSHOPS_PLANNED`),
+「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then any still planned as 準備中 from `WORKSHOPS_PLANNED`),
 `/workshop/<id>` and `/workshop/<id>/<n>` (`src/tools/workshop/`): workshop-style lessons for adults who want to learn AI but
 are not sure of their math. `/learn` has a 作って学ぶ section above the textbooks, one box per subject in the textbooks' card style (`entry.tsx`,
 marked 試作中; AI open, 作って学ぶ統計 準備中, CS later). Shown names live in `catalog.ts`; don't call them ワークショップ
 (in Japanese that reads as a scheduled event).
 Each workshop builds one small AI in about five ten-minute sessions and teaches the math just before it is needed; the
-textbooks (`/math`, `/ai-ds`) stay as they are. A session (`<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
+textbooks (`/math`, `/ai-ds`) stay as they are. A session (in `data/<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
 question, three steps (paragraphs, a guess to make before the demo, a demo from the workshop's lab, a quick check drawn by
 `components/practice/lesson.tsx`'s `QuickCheck`), links to the textbook pages it leans on (those pages link back,
-`links.tsx`), a three-line summary and a teaser. Progress is kept in this browser (`progress.ts`). Only 課題1「家賃を予測する」
-(`rent.json`, data in `rent-math.ts`, demos in `rent-lab.tsx`) exists; `workshop.test.mjs` checks its shape, the textbook
-links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
-shape is meant for computer science later.
+`links.tsx`), a three-line summary and a teaser. A summary says only what the session taught. Progress is kept in this browser (`progress.ts`).
+Words and pages are apart: a workshop is `data/<id>.json` (the lessons), `labs/<id>.tsx` (its demos, exported as `lab`, loaded lazily;
+shared parts in `labs/parts.tsx`), `labs/<id>-math.ts` (the numbers) and `<id>.test.mjs`, which checks every typed answer and quoted
+number against those sums (`checks.mjs`). Pages get one session from the server (`content.server.ts`); lists and links use `index.json`,
+written by `node scripts/workshop-index.mjs` after any change to `data/`. `workshop.test.mjs` checks every workshop's shape, demos and
+textbook links, `formulas.test.mjs` the TeX. Not in the app catalog: noindex (`paths.ts`). The same shape is meant for computer science later.
 
 ## Math project
 

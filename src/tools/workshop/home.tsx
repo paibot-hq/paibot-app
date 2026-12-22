@@ -4,12 +4,12 @@ import { Link } from '../../i18n/navigation';
 import { WORKSHOPS, WORKSHOPS_NAME, WORKSHOPS_PLANNED, workshopPath } from './catalog';
 import WorkshopBreadcrumb from './breadcrumb';
 import { useWorkshopDone } from './progress';
-import { RentPreview } from './rent-lab';
+import { WorkshopPreview } from './labs';
 import hub from '../../components/learn-hub.module.css';
 import styles from './workshop.module.css';
 
 // /workshop: the AI workshops (作って学ぶAI), one card per workshop that exists, with what it builds, its length and how
-// far this browser has got, then the ones planned (課題2-8) as 準備中 with the math each uses and the AI it reaches.
+// far this browser has got, then the ones planned, if any, as 準備中 with the math each uses and the AI it reaches.
 export default function WorkshopHome() {
   const locale = useLocale();
   const done = useWorkshopDone();
@@ -31,7 +31,7 @@ export default function WorkshopHome() {
                 </div>
               </div>
               <h2 className={hub.courseTitle}><Link href={workshopPath(workshop.id)}>{workshop.title}</Link></h2>
-              <RentPreview />
+              <WorkshopPreview workshop={workshop.id} />
               <p className={hub.courseDesc}>{workshop.tagline}</p>
               <p className={hub.courseDesc}>{workshop.math.join('・')} → {workshop.ai}</p>
               <div className={hub.courseFooter}>
@@ -40,6 +40,7 @@ export default function WorkshopHome() {
             </article>;
           })}
         </div>
+        {WORKSHOPS_PLANNED.length > 0 && <>
         <h2 className={styles.plannedHeading}>これから作る課題</h2>
         <ol className={styles.sessions}>
           {WORKSHOPS_PLANNED.map(planned => <li key={planned.number} className={styles.session} data-planned="">
@@ -48,6 +49,7 @@ export default function WorkshopHome() {
             <span className={styles.sessionMeta}>準備中</span>
           </li>)}
         </ol>
+        </>}
         <p className={styles.note}>課題は順につながっています。課題1〜4で、小さなニューラルネットを自分で1回学習させるところまで進みます。</p>
       </div>
     </ToolLayout>
