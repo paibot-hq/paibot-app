@@ -30,10 +30,7 @@
           }
         }
       ],
-      "demo": {
-        "id": "operations/files:backup",
-        "spec": "R1 の設定を SCP でサーバーに写し、flash に取り戻して、中身が読めることを確かめる。"
-      },
+      "demo": null,
       "quick": {
         "q": "今動いている `R1` の設定を、サーバーに写したい。`copy` の後ろの順番は？",
         "choices": [
@@ -97,27 +94,46 @@
     {
       "heading": "戻すときは、「重ねる」か「置き換える」か",
       "paragraphs": [
-        "控えを戻すとき、`copy scp: running-config` と打ちたくなります。通ることは通りますが、注意が要ります。これは今の設定を消さずに、控えの行を上から重ねる命令だからです。控えに書いていない行は、そのまま残ります。",
-        "たとえば、作業中に足したまちがいの `ip route` は、控えを重ねても消えません。きれいに戻したいなら `configure replace` です。今の設定と控えを比べて、余分な行は消し、足りない行は足してくれます。",
-        "空の機器に入れるときは、`startup-config` に写してから `reload` する方法もあります。こちらは重ならず、丸ごと入れ替わります。"
+        "控えを戻すとき、`copy` で `running-config` に写したくなります。通ることは通りますが、注意が要ります。これは今の設定を消さずに、控えの行を上から重ねる命令だからです。控えに書いていない行は、そのまま残ります。",
+        "この `R1` では、控えを取ったあとに、まちがいの `ip route 172.16.0.0 …` を足してしまいました。控えを重ねても、その行は残っています。`configure replace` なら、今の設定と控えを比べて、余分な行は消し、足りない行は足してくれます。",
+        "空の機器に入れるときは、`startup-config` に写してから `reload` する方法もあります。重ならず、丸ごと入れ替わります。途中で保存するか聞かれたら `no` と答えてください。`yes` だと、写した控えが今の設定で上書きされます。"
       ],
       "blocks": [
         {
-          "code": "copy flash:before.cfg running-config\nconfigure replace flash:before.cfg",
-          "lang": "text",
-          "caption": "上は重ねる、下は置き換える。どちらも特権モードで打つ"
+          "code": "R1#copy flash:before.cfg running-config\nDestination filename [running-config]?\n339 bytes copied in 0.312 secs (1087 bytes/sec)\nR1#show running-config | include ip route\nip route 192.168.50.0 255.255.255.0 10.0.12.2\nip route 172.16.0.0 255.255.0.0 10.0.12.9\nR1#configure replace flash:before.cfg force\n…\nRollback Done\nR1#show running-config | include ip route\nip route 192.168.50.0 255.255.255.0 10.0.12.2",
+          "lang": "shell",
+          "caption": "上は重ねただけ、下は置き換えた。`force` を付けないと、始めてよいか聞かれるので `y` と答える",
+          "run": {
+            "topology": "office",
+            "before": [
+              [
+                "R1",
+                "copy running-config flash:before.cfg",
+                "> ",
+                "configure terminal",
+                "ip route 172.16.0.0 255.255.0.0 10.0.12.9",
+                "end"
+              ]
+            ],
+            "ignore": [
+              "\\d+ bytes copied.*$"
+            ]
+          }
         }
       ],
-      "demo": null,
+      "demo": {
+        "id": "operations/files:backup",
+        "spec": "R1 の設定を SCP でサーバーに写し、flash に取り戻す。わざと設定をこわして、重ねたときと置き換えたときの違いを確かめる。"
+      },
       "quick": {
-        "q": "作業の前に控えを取った。作業中に `ip route 172.16.0.0 255.255.0.0 10.0.12.9` を足したが、まちがいだった。控えを `copy` で `running-config` に写すと、この行は？",
+        "q": "控えを取ったあとに、要る `ip route` を1行、まちがえて消してしまった。控えを `copy` で `running-config` に写すと、消した行は？",
         "choices": [
-          "残る",
-          "消える",
-          "`10.0.12.2` に直る"
+          "戻る",
+          "消えたまま",
+          "同じ行が2つになる"
         ],
-        "answer": "残る",
-        "why": "`copy` は重ねるだけです。控えにこの行がないことは「消せ」という意味になりません。`no ip route …` と打つか、`configure replace` を使います。"
+        "answer": "戻る",
+        "why": "控えに書いてある行は、今の設定に足されます。重ねる方法で直らないのは、控えに書いていない余分な行のほうです。"
       }
     },
     {
@@ -226,7 +242,7 @@
             ],
             [
               "次に何で起動するか",
-              "`show boot`、`show running-config`"
+              "`show bootvar`（スイッチは `show boot`）"
             ],
             [
               "止まってよい時間か",
@@ -309,6 +325,7 @@
       "after": [
         "この向きでは、特権レベル15の利用者だけがファイルをやりとりできます。レベルが足りないと、接続はすぐに切れます。",
         "取り違えやすい点：IOS XE の `sftp:` は、お客の側だけです。機器をSFTPのサーバーにすることはできないので、機器が受ける側になるならSCPを使います。",
+        "取り違えやすい点：新しい OpenSSH の `scp` は、中では SFTP のやり方で運びます。そのままでは機器の側が受け付けず失敗するので、`scp -O` と打って、もとからある SCP のやり方を選びます。",
         "発展：機器のSSHがどの口のアドレスで出ていくかは、`ip ssh source-interface` で固定できます。サーバーの側で、相手のアドレスをしぼっているときに使います。"
       ]
     },
@@ -343,7 +360,7 @@
       "after": [
         "`configure replace` に渡す控えは、機器の設定を丸ごと写したファイルでなければいけません。何行かだけを書いたファイルを渡すと、書いていない設定が全部消えます。",
         "取り違えやすい点：新品のルーターに `copy 控え running-config` で重ねると、口が止まったままになります。控えには `no shutdown` という行が書かれないからです。口ごとに `no shutdown` を打つか、`startup-config` に写して再起動します。",
-        "`configure replace flash:before.cfg time 10` のように分の数を付けると、その間に `configure confirm` と打たないかぎり、自動でもとに戻ります。遠くの機器を直していて、自分がつながらなくなるまちがいに備えられます。",
+        "`configure replace flash:before.cfg time 10` のように分の数を付けると、その間に `configure confirm` と打たないかぎり、自動でもとに戻ります。遠くの機器を直していて、自分がつながらなくなるまちがいに備えられます。もとの設定を控える場所が要るので、先に `archive` の設定をしておきます。",
         "発展：`archive` の設定をしておくと、機器が控えをためてくれます。`path` で置き場所を、`time-period` で間隔（分）を決め、`show archive` で一覧を見ます。"
       ]
     },
@@ -463,5 +480,6 @@
     "設定は `copy running-config scp:` で機器の外にも置く。`tftp:` は暗号化しないので、`scp:` か `sftp:` を選ぶ。",
     "控えを `running-config` に `copy` すると重なるだけで、余分な行は残る。置き換えるなら `configure replace`。",
     "ソフトウェアは、空きを見て、写して、`verify /md5` で公式の値と比べる。保存と控えを確かめてから `reload` する。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

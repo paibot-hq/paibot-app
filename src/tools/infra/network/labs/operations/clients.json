@@ -466,6 +466,21 @@
           "done": "`default via 192.168.1.1` が出口です。`PC1` と同じ番号でした。"
         },
         {
+          "ask": "同じ `PC2` で、設定されている DNSサーバーを表示しましょう。",
+          "hint": "`resolvectl dns` か `resolvectl status` です。",
+          "answer": [
+            [
+              "PC2",
+              "resolvectl dns"
+            ]
+          ],
+          "check": {
+            "on": "PC2",
+            "ran": "^(resolvectl( (dns|status).*)?$|cat /etc/resolv\\.conf)"
+          },
+          "done": "`eth0` の相手は `192.168.1.53` です。これも `PC1` と同じでした。"
+        },
+        {
           "ask": "Mac の `PC3` で、`Ethernet` という接続の設定を表示しましょう。",
           "hint": "`networksetup -getinfo` のあとに、接続の名前を書きます。",
           "answer": [
@@ -644,23 +659,24 @@
         "done": "マスクが `/28` だったので、ゲートウェイまで無理に合わせてありました。1つめのまちがいが、2つめを呼んでいたのです。"
       },
       {
-        "ask": "Mac の `PC3` は、`ping 203.0.113.80` は通るのに、`www.example.com` だと見つかりません。名前をだれに聞いているかを調べましょう。",
-        "hint": "`nslookup www.example.com` を打ちます。返事がなくても、下の作業に進めます。",
+        "ask": "Mac の `PC3` は、`ping 203.0.113.80` は通るのに、`www.example.com` だと見つかりません。`PC3` に設定されている DNSサーバーを調べましょう。接続の名前は `Ethernet` です。",
+        "hint": "手で入れた設定なので、`networksetup -getdnsservers 接続名` で見られます。`scutil --dns` でもかまいません。",
         "answer": [
           [
             "PC3",
             "ping 203.0.113.80",
-            "nslookup www.example.com"
+            "nslookup www.example.com",
+            "networksetup -getdnsservers Ethernet"
           ]
         ],
         "check": {
           "on": "PC3",
-          "ran": "^nslookup "
+          "ran": "^(networksetup -getdnsservers \"?Ethernet\"?$|scutil --dns)"
         },
-        "done": "だれも答えません。手で入れたDNSサーバーは `192.168.1.35` でした。`53` を `35` と打ちまちがえたようです。"
+        "done": "`192.168.1.35` でした。`53` を `35` と打ちまちがえたようです。その番号の機器はいないので、だれも名前を教えてくれません。"
       },
       {
-        "ask": "`PC3` のDNSサーバーを、正しい `192.168.1.53` に直しましょう。接続の名前は `Ethernet` です。",
+        "ask": "`PC3` のDNSサーバーを、正しい `192.168.1.53` に直しましょう。",
         "hint": "`networksetup -setdnsservers 接続名 アドレス` の形です。",
         "answer": [
           [

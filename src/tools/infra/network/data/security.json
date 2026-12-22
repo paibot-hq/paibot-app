@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` には利用者、ドメイン名、`line vty 0 15` の `login local` と `transport input ssh` を設定済み。`PC1` から SSH でつなぐと `Connection refused` になり、`R1` の表示は次のとおり。次に打つのは？",
       "blocks": [
         {
@@ -56,11 +57,12 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "機器の設定を印刷した紙をなくした。載っていた次の3行から、拾った人がパスワードを簡単に読み戻せるのは？",
       "blocks": [
         {
-          "code": "username admin secret 9 $9$4CbNSmDpCCk7XW$kRPSsN8kHJuAH/uM2zf6\nusername old password 0 hello\nusername kato password 7 050303032D43",
+          "code": "username admin secret 9 $9$4CbNSmDpCCk7XW$kRPSsN8kHJuAH…\nusername old password 0 hello\nusername kato password 7 050303032D43",
           "lang": "text"
         }
       ],
@@ -79,7 +81,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`access-list 20 permit 192.168.1.0 0.0.0.255` を作った。`R1` の画面に SSH で入れるのを `192.168.1.0/24` からだけにしたい。来客用の部屋（`g0/0/1` の先）から外のサーバーへの通信は、今までどおり通す。続けて打つのは？",
       "choices": [
         "`interface g0/0/1` と `ip access-group 20 in`",
@@ -133,7 +136,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`R1` の設定は次のとおり。TACACS+ のサーバーは動いていて、`R1` と話せている。`R1` の中にだけいる利用者 `admin` が、正しいパスワードで SSH に入ろうとすると？",
       "blocks": [
         {
@@ -177,7 +181,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "利用者 `admin` は作ってある。`PC1` から SSH をすると、パスワードは聞かれるのに、正しいものを打っても断られる。`R1` の設定から分かる、直し方は？",
       "blocks": [
         {
@@ -790,7 +795,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "会議室の口 `g1/0/1` の表示は次のとおり。この口のいまの様子として正しいのは？",
       "blocks": [
         {
@@ -884,7 +890,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "買ったままの設定に `switchport access vlan 10` だけを足した口 `g1/0/2` で、`switchport port-security` と打つと、次のように断られた。この口でポートセキュリティを始めるには、どの順に打てばよいか。",
       "blocks": [
         {
@@ -926,7 +933,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`g1/0/1` に次の設定を入れて、`copy running-config startup-config` で保存した。そのあとで初めて `PC1` をつなぐと、`mac-address sticky` の後ろに `PC1` のMACアドレスが付いた行が増えた。保存し直さないうちに停電があり、`SW1` が再起動した。起動したあとの `g1/0/1` は？",
       "blocks": [
         {
@@ -949,7 +957,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "受付の `g1/0/2` のパソコンを `PC3` に交換した。`PC3` が通信すると口が `err-disabled` になる。設定は次のとおり。知らない機器は断れるまま、`PC3` を使えるようにするには、口の設定で何を打てばよいか。",
       "blocks": [
         {
@@ -1005,7 +1014,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "1Gbpsの口に、次の設定だけがある。この口に入ってくる全員あてのデータの量が、口の速さに対して5%、25%、15%、8%の順に変わった。スイッチの動きは？",
       "blocks": [
         {
@@ -1028,7 +1038,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` で DHCPスヌーピングを VLAN 10 に始めたところ、だれもアドレスをもらえなくなった。`g1/0/1` と `g1/0/2` はパソコン、`g1/0/5` は持ちこみの箱、`g1/0/7` は DHCPサーバー、`g1/0/8` はルーター。DHCPサーバーから正しくもらえるようにするには？",
       "choices": [
         "`interface g1/0/8` と `ip dhcp snooping trust`",
@@ -1064,7 +1075,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "DHCPスヌーピングを設定したのに、にせのサーバーの返事が止まらない。`SW1` の表示は次のとおりで、サーバーの口は正しく信頼してある。足りない1行は？",
       "blocks": [
         {
@@ -1112,7 +1124,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`SW1` は VLAN 10 で DHCPスヌーピングと DAI を使っていて、`g1/0/7` と `g1/0/8` は ARP についても信頼してある。控えは次の表のとおり。DAI が捨てる ARP は？",
       "blocks": [
         {
@@ -1150,7 +1163,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "DAI を VLAN 10 に始めた直後から、どのパソコンも出口の `192.168.10.1` に届かない。アドレスは DHCP で正しくもらえていて、控えにも全員が載っている。ルーターは `g1/0/8` にいる。次の設定のうち、守りを弱めずに直すのは？",
       "blocks": [
         {
@@ -1220,7 +1234,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`g1/0/1` から `g1/0/6` はパソコン、`g1/0/8` は IPv6 のルーターへ向かう口。パソコンの側から流れるにせのルーター広告だけを止め、本物のルーターの広告は届くままにしたい。ポリシー `P1` の作り方と付ける口は？",
       "choices": [
         "`device-role host` にして、`g1/0/8` に付ける",
@@ -1254,7 +1269,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "設計事務所の10人が、それぞれの自宅や工事現場から、会社の図面サーバーを使いたい。自宅のルーターは家族のもので、会社は設定できない。現場では毎回ちがう回線を使う。合う組み方は？",
       "choices": [
         "会社と10人の自宅のルーターの間に、拠点間VPNを張る",
@@ -1271,7 +1287,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "拠点間VPNが、ESP のトンネルモードで動いている。支店の `172.16.5.20` から本社の `172.16.1.8` へ送った荷物を、インターネットの途中で録音した。いちばん外側のIPヘッダーから分かるのは？",
       "choices": [
         "送信元が支店のルーター、宛先が本社のルーターだということ",
@@ -1288,7 +1305,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "支店のルーターは、ビルの共用ルーターのPATの内側にいる。本社との IKEv2 は、はじめの1往復だけ成功し、その先へ進まない。両側の暗号の候補も事前共有鍵も同じと確かめた。共用ルーターの記録には、`UDP 500番は許可、ほかのUDPは拒否` とある。許可してもらうのは？",
       "choices": [
         "TCP 443番",
@@ -1305,7 +1323,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "本社と支店の IKEv2 が「候補が合わない」と出てつながらない。両側の設定は次のとおり。そろえなければならない行は？",
       "blocks": [
         {
@@ -1358,7 +1377,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "支店の `PC2` から、本社のサーバーへ `ping` を送ったが返事がない。両方のルーターで、VPNの数は次のように変わった。`ping` を送る前は、どれも 0 だった。原因として考えられるのは？",
       "blocks": [
         {

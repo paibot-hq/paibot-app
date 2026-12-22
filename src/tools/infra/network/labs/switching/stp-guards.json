@@ -368,7 +368,7 @@
       },
       {
         "ask": "PortFastが効いている口すべてで、BPDUガードが働くようにしましょう。`SW1` への線は落とさないようにします。",
-        "hint": "設定モードの1行、`spanning-tree portfast bpduguard default` が近道です。",
+        "hint": "口ごとに書くより、設定モードの1行が近道です。`spanning-tree portfast` の後ろに、ガードの名前と `default` を続けます。",
         "answer": [
           [
             "SW2",
@@ -435,6 +435,11 @@
             "config": "SW2",
             "in": "interface GigabitEthernet1/0/3",
             "not": "^shutdown$"
+          },
+          {
+            "config": "SW9",
+            "in": "interface GigabitEthernet1/0/1",
+            "has": "^shutdown$"
           }
         ],
         "done": "口は元に戻りました。次に社員がパソコンを挿せば、すぐに使えます。"

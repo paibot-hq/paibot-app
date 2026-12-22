@@ -233,6 +233,7 @@
       ],
       "after": [
         "取り違えやすい点：口に書く `bpduguard enable` は、スイッチどうしの線に付けても効きます。ほかのスイッチへの口まで `interface range` でまとめて設定すると、その線が落ちてしまいます。",
+        "止まるのは、BPDUが届いたときです。練習用のネットワークでは設定した瞬間に止まりますが、本物では、前からつながっていた相手がBPDUを出すまで止まらないことがあります。だから、機器をつなぐ前に付けておきます。",
         "発展：似た名前の `spanning-tree bpdufilter enable` は、守る設定ではありません。口に書くとBPDUを送りも受けもしなくなり、その口でスパニングツリーを切ったのと同じになります。輪に気づけなくなるので、ふつうは使いません。"
       ]
     },
@@ -397,5 +398,6 @@
     "端末用の口には `spanning-tree portfast` と `spanning-tree bpduguard enable`。すぐ使えて、スイッチを持ち込まれたら止まる。",
     "よそのスイッチへの口は `spanning-tree guard root` で中心を守り、自社の線は `spanning-tree loopguard default` でBPDUの途絶えに備える。",
     "`err-disabled` は、`show interfaces status err-disabled` で理由を見る。原因を除いてから、`shutdown` と `no shutdown` で戻す。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

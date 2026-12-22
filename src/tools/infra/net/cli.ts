@@ -285,7 +285,7 @@ export class Session {
   }
   // A configuration from a file: laid over what runs, put in its place, or kept for the next start.
   private typed(dev: Device, net: Net, text: string) { const heard = [...dev.log]; configure(net, dev, text.split('\n').filter(line => !/^\s*(!|end$|version |Building|Current configuration)/.test(line)).join('\n')); dev.log = heard; }
-  private whole(text: string): Section[] { const net = this.net.clone(), dev = net.device(this.top.dev.name)!; factory(dev); for (const port of dev.run) if (text.includes(`${port.head}\n`) && port.head.startsWith('interface ')) port.lines = []; net.changed(); this.typed(dev, net, text); return dev.run; }
+  private whole(text: string): Section[] { const net = this.net.clone(), dev = net.device(this.top.dev.name)!; factory(dev); for (const port of dev.run) if (text.includes(`${port.head}\n`) && port.head.startsWith('interface ')) port.lines = port.lines.filter(line => line.key !== 'shutdown'); net.changed(); this.typed(dev, net, text); return dev.run; }
   merge(text: string): string { this.typed(this.top.dev, this.net, text); this.net.changed(); this.settle(); return `${text.length} bytes copied in 0.312 secs (${Math.round(text.length / .312)} bytes/sec)`; }
   private restore(text: string, to: string): string { if (to === 'running-config') return this.merge(text); this.top.dev.saved = this.whole(text); return `[OK]\n${text.length} bytes copied in 0.412 secs (${Math.round(text.length / .412)} bytes/sec)`; }
   swap(text: string) { this.top.dev.run = this.whole(text); this.net.changed(); this.settle(); }

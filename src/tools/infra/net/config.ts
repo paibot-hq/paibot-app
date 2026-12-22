@@ -177,7 +177,7 @@ const GLOBAL: Conf[] = [
   c(102, 'logging source-interface <if>', { key: 'logging source-interface' }),
   c(110, 'snmp-server community <word> (ro|rw) [<acl=word>]', { key: '3', text: (_, words) => words.map(word => word === 'ro' ? 'RO' : word === 'rw' ? 'RW' : word).join(' ') }),
   c(111, 'snmp-server location <line>', { key: 'snmp-server location' }), c(111, 'snmp-server contact <line>', { key: 'snmp-server contact' }),
-  c(112, 'snmp-server enable traps [<line>]'), c(113, 'snmp-server host <ip> [version 2c] <word>'), c(113, 'snmp-server host <ip> version 3 (auth|noauth|priv) <word>'),
+  c(112, 'snmp-server enable traps [<line>]'), c(113, 'snmp-server host <ip> [traps] [version 2c] <word>', { text: (_, words) => words.filter(word => word !== 'traps').join(' ') }), c(113, 'snmp-server host <ip> [traps] version 3 (auth|noauth|priv) <word>', { text: (_, words) => words.filter(word => word !== 'traps').join(' ') }),
   c(109, 'snmp-server group <word> v3 (auth|noauth|priv) [read <view=word>]'),
   c(109, 'snmp-server user <word> <group=word> v3 auth sha <a=word> priv aes 128 <b=word>', { run(w) { if (w.no) return; w.dev.files['nvram:snmp'] = 'user'; return true; } }),
   c(140, 'ntp server <ip>'),

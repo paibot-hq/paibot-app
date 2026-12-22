@@ -710,7 +710,7 @@
           {
             "config": "R1",
             "in": "ip access-list extended GUARD",
-            "not": "permit (ip|udp) any any$"
+            "not": "permit (ip|udp) any any( eq domain)?$"
           }
         ],
         "done": "`PC1` で社内サイトの名前が引けるようになりました。ほかの UDP は、止まったままです。"

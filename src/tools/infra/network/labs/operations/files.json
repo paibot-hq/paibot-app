@@ -112,7 +112,7 @@
   },
   "demos": {
     "backup": {
-      "title": "設定を、外へ写して取り戻す",
+      "title": "控えを取って、2つの戻し方を比べる",
       "intro": "`R1` の設定を、保管用のサーバー `SRV1`（`192.168.50.10`）に写します。サーバーの利用者は `backup`、パスワードは `Copy-2027` です。",
       "topology": "office",
       "start": "R1",
@@ -155,22 +155,65 @@
             "show": "flash:",
             "has": "r1-20270118\\.cfg"
           },
-          "done": "今度は、サーバーから `R1` へ運ばれました。"
+          "done": "今度は、サーバーから `R1` へ運ばれました。手元の控えがあれば、道が切れても戻せます。"
         },
         {
-          "ask": "写したファイルの中身を、`more` で表示しましょう。",
-          "hint": "`more flash:r1-20270118.cfg` です。",
+          "ask": "作業中のまちがいを、わざと作ります。設定モードで、要る道 `ip route 192.168.50.0 255.255.255.0 10.0.12.2` を消し、まちがった道 `ip route 172.16.0.0 255.255.0.0 10.0.12.9` を足しましょう。",
+          "hint": "`configure terminal` のあと、消すほうは行の頭に `no` を付けます。足すほうは、そのまま打ちます。",
           "answer": [
             [
               "R1",
-              "more flash:r1-20270118.cfg"
+              "configure terminal",
+              "no ip route 192.168.50.0 255.255.255.0 10.0.12.2",
+              "ip route 172.16.0.0 255.255.0.0 10.0.12.9"
             ]
           ],
           "check": {
-            "on": "R1",
-            "ran": "^more (flash:/?)?r1-20270118\\.cfg"
+            "config": "R1",
+            "has": "^ip route 172\\.16\\.0\\.0 ",
+            "not": "^ip route 192\\.168\\.50\\.0 "
           },
-          "done": "いつもの設定が、文字で書かれているだけです。だから、別の機器にも流しこめます。"
+          "done": "1行足りず、1行余分な設定になりました。サーバーへの道も切れたので、使えるのは `flash:` の控えです。"
+        },
+        {
+          "ask": "特権モードに戻り、`flash:` の `r1-20270118.cfg` を、`copy` で今の設定に重ねましょう。",
+          "hint": "`end` のあと、`copy flash:r1-20270118.cfg running-config` です。聞かれたら Enter を押します。",
+          "answer": [
+            [
+              "R1",
+              "end",
+              "copy flash:r1-20270118.cfg running-config",
+              "> "
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "has": "^ip route 192\\.168\\.50\\.0 "
+            },
+            {
+              "config": "R1",
+              "has": "^ip route 172\\.16\\.0\\.0 "
+            }
+          ],
+          "done": "消した道は戻りました。でも `show running-config | include ip route` で見ると、まちがった道も残っています。"
+        },
+        {
+          "ask": "今度は `configure replace` で、控えとまったく同じ設定に置き換えましょう。",
+          "hint": "`configure replace flash:r1-20270118.cfg` と打ち、`[no]:` には `y` と答えます。",
+          "answer": [
+            [
+              "R1",
+              "configure replace flash:r1-20270118.cfg",
+              "> y"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^ip route 192\\.168\\.50\\.0 ",
+            "not": "^ip route 172\\.16\\.0\\.0 "
+          },
+          "done": "余分な行だけが消えました。再起動もしていないので、通信は止まりません。"
         }
       ]
     },
@@ -273,7 +316,7 @@
         "check": {
           "on": "R1",
           "show": "clock ; copy scp://backup@192.168.50.10/r1-before.cfg flash:zz.tmp ;  ;  ; Copy-2027 ; more flash:zz.tmp",
-          "has": "^hostname R1$"
+          "has": "^ip route 0\\.0\\.0\\.0 "
         },
         "done": "何があっても、作業前の設定に戻せるようになりました。"
       },

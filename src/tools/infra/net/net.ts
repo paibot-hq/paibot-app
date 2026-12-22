@@ -251,7 +251,7 @@ export class Net {
             if (barred.has(peer)) return { ...base, role: 'Desg', state: 'FWD', edge: false };
             // The end nearer to the root serves the cable.
             const wins = less({ ...mine, from: bid(d), far: id(p, vlan), near: 0, port: null }, { ...theirs, from: bid(peer.dev), far: id(peer, vlan), near: 0, port: null });
-            return { ...base, role: wins ? 'Desg' : 'Altn', state: wins ? 'FWD' : 'BLK', edge: false };
+            return { ...base, role: wins ? 'Desg' : peer.dev === d ? 'Back' : 'Altn', state: wins ? 'FWD' : 'BLK', edge: false };
           });
           for (const entry of list) if (value(section(d, `interface ${entry.port.name}`), 'spanning-tree guard') === 'root' && (entry.role === 'Root' || entry.role === 'Altn')) { barred.add(entry.port); again = true; }
           const views = view.stp.get(d.name)!;
@@ -421,11 +421,12 @@ export class Net {
   // Connected, local and static routes, with what other protocols found (`more`).
   private fixed(dev: Device, more: Route[]): Route[] {
     const out: Route[] = [];
+    let added = false;
     const add = (route: Route) => {
       const same = out.filter(r => r.net === route.net && r.length === route.length && !r.local === !route.local);
-      if (same.some(r => r.ad < route.ad || (r.ad === route.ad && r.metric < route.metric) || (r.via === route.via && r.iface === route.iface))) return;
+      if (same.some(r => r.ad < route.ad || (r.ad === route.ad && (r.metric < route.metric || (r.via === route.via && r.iface === route.iface))))) return;
       for (const r of same) if (r.ad > route.ad || (r.ad === route.ad && r.metric > route.metric)) out.splice(out.indexOf(r), 1);
-      out.push(route);
+      out.push(route); added = true;
     };
     for (const i of this.l3(dev)) if (i.up && i.ip !== null) for (const a of [{ ip: i.ip, length: i.length }, ...i.more]) {
       add({ code: 'C', net: networkOf(a.ip, a.length), length: a.length, ad: 0, metric: 0, via: null, iface: i.name });
@@ -447,13 +448,13 @@ export class Net {
     for (const [name, lease] of Object.entries(dev.got)) if (lease.gateway && this.l3(dev, name)[0]?.up) statics.push({ net: 0, length: 0, iface: null, via: lease.gateway, ad: 254 });
     // A next hop may itself be reached through another static route, so until nothing is added.
     for (let round = 0; round < 6; round++) {
-      const before = out.length;
+      added = false;
       for (const s of statics) {
         if (s.iface) { if (this.l3(dev, s.iface)[0]?.up) add({ code: 'S', net: s.net, length: s.length, ad: s.ad, metric: 0, via: s.via, iface: s.iface }); continue; }
         const way = longest(out.filter(r => r.length > 0 && !(r.net === s.net && r.length === s.length && r.code === 'S')), r => inNet(s.via!, r.net, r.length));
         if (way && !way.local) add({ code: 'S', net: s.net, length: s.length, ad: s.ad, metric: 0, via: s.via, iface: '' });
       }
-      if (out.length === before) break;
+      if (!added) break;
     }
     return out;
   }
@@ -461,7 +462,7 @@ export class Net {
     const out: Route6[] = [];
     const add = (route: Route6) => {
       const same = out.filter(r => r.net === route.net && r.length === route.length && r.code !== 'L');
-      if (same.some(r => r.ad < route.ad || (r.ad === route.ad && r.metric < route.metric) || (r.via === route.via && r.iface === route.iface))) return;
+      if (same.some(r => r.ad < route.ad || (r.ad === route.ad && (r.metric < route.metric || (r.via === route.via && r.iface === route.iface))))) return;
       for (const r of same) if (r.ad > route.ad || (r.ad === route.ad && r.metric > route.metric)) out.splice(out.indexOf(r), 1);
       out.push(route);
     };
@@ -549,17 +550,21 @@ export class Net {
         && (six || (a.link.l3.length === b.link.l3.length && inNet(a.link.l3.ip!, b.link.l3.ip!, a.link.l3.length))));
     };
     const mateOf = new Map(everyone.map(a => [a, mates(a)]));
-    // The designated router of each segment: whoever holds the place keeps it, otherwise the highest priority, then router ID.
+    // The designated router of each segment: whoever holds the place keeps it, otherwise the highest priority, then router ID. A neighbour
+    // whose own type is point-to-point counts in the election without knowing it (RFC 2328 9.4: it never says that it holds a place, so
+    // the best one is backup and designated router at once); then nobody describes the segment, and nothing is reached across it.
+    const lost = new Set<OspfLink>();
     for (const a of everyone) {
       const { link, dev, v } = a, slot = `${six ? 'v6-' : ''}${link.l3.name}`;
       if (link.point) { link.state = 'P2P'; delete dev.dr[slot]; continue; }
       if (link.state === 'LOOP') continue;
-      const all = [a, ...mateOf.get(a)!.filter(b => !b.link.point)], able = all.filter(b => b.link.priority > 0);
+      const all = [a, ...mateOf.get(a)!], able = all.filter(b => b.link.priority > 0);
       const rank = (x: typeof a, y: typeof a) => y.link.priority - x.link.priority || y.v.rid - x.v.rid;
-      const held = (which: 'dr' | 'bdr') => { const known = new Set(all.flatMap(b => b.dev.dr[`${six ? 'v6-' : ''}${b.link.l3.name}`]?.[which] ?? [])); return able.filter(b => known.has(b.v.rid) && b.dev.dr[`${six ? 'v6-' : ''}${b.link.l3.name}`]?.[which] === b.v.rid).sort(rank)[0]; };
+      const held = (which: 'dr' | 'bdr') => { const known = new Set(all.flatMap(b => b.dev.dr[`${six ? 'v6-' : ''}${b.link.l3.name}`]?.[which] ?? [])); return able.filter(b => !b.link.point && known.has(b.v.rid) && b.dev.dr[`${six ? 'v6-' : ''}${b.link.l3.name}`]?.[which] === b.v.rid).sort(rank)[0]; };
       let dr: typeof a | undefined = held('dr'), bdr: typeof a | undefined = held('bdr');
       if (bdr === dr) bdr = undefined;
       if (!dr) { dr = bdr ?? [...able].sort(rank)[0]; if (dr === bdr) bdr = undefined; }
+      if (dr?.link.point) { bdr ??= dr; lost.add(link); }
       if (!bdr) bdr = able.filter(b => b !== dr).sort(rank)[0];
       link.dr = dr?.v.rid ?? 0; link.bdr = bdr?.v.rid ?? 0;
       link.state = link.dr === v.rid ? 'DR' : link.bdr === v.rid ? 'BDR' : 'DROTH';
@@ -569,10 +574,13 @@ export class Net {
     for (const a of everyone) a.link.neighbors = mateOf.get(a)!.map(b => {
       const role = a.link.point ? '-' : b.v.rid === a.link.dr ? 'DR' : b.v.rid === a.link.bdr ? 'BDR' : 'DROTHER';
       const mtu = (x: typeof a) => value(section(x.dev, `interface ${x.link.l3.name}`), 'ip mtu') ?? '1500';
-      const state = mtu(a) !== mtu(b) ? 'EXSTART' : a.link.point || a.link.state === 'DR' || a.link.state === 'BDR' || role === 'DR' || role === 'BDR' ? 'FULL' : '2WAY';
+      // A point-to-point end wants to be adjacent, but a broadcast one only with its designated routers: then it waits for an answer.
+      const deaf = a.link.point && !b.link.point && b.link.state === 'DROTH' && b.link.dr !== a.v.rid && b.link.bdr !== a.v.rid;
+      const state = mtu(a) !== mtu(b) || deaf ? 'EXSTART' : a.link.point || a.link.state === 'DR' || a.link.state === 'BDR' || role === 'DR' || role === 'BDR' ? 'FULL' : '2WAY';
       return { rid: b.v.rid, dev: b.dev, l3: b.link.l3, priority: a.link.point ? 0 : b.link.priority, state, role };
     });
-    // Shortest paths. Two routers count each other as neighbours on a link when its type is the same at both ends.
+    // Shortest paths. A way counts when the other router tells of one back: over the same segment, or for point-to-point links over any
+    // link of that type between the two (RFC 2328 16.1).
     for (const dev of routers) for (const v of views.get(dev.name)!) {
       const distance = new Map<OspfView, { cost: number; hops: { iface: L3; next: L3 | null }[] }>([[v, { cost: 0, hops: [] }]]);
       const waiting = new Set<OspfView>([v]);
@@ -582,7 +590,7 @@ export class Net {
         waiting.delete(at);
         for (const link of at.links) for (const n of link.neighbors) {
           const next = byRid(n.rid, n.dev), back = next.links.find(l => l.l3 === n.l3)!;
-          if (back.point !== link.point || n.state === 'EXSTART' || (!link.point && !link.dr)) continue;
+          if (!(link.point ? next.links.some(l => l.point && l.neighbors.some(m => m.rid === at.rid && m.state === 'FULL')) : !back.point) || n.state === 'EXSTART' || (!link.point && (!link.dr || lost.has(link)))) continue;
           const cost = distance.get(at)!.cost + link.cost, hops = at === v ? [{ iface: link.l3, next: n.l3 }] : distance.get(at)!.hops;
           const old = distance.get(next);
           if (!old || cost < old.cost) { distance.set(next, { cost, hops: [...hops] }); waiting.add(next); }
@@ -596,16 +604,21 @@ export class Net {
         else if (metric < old.metric) Object.assign(old, { metric, hops: [...hops], code });
         else if (metric === old.metric) for (const hop of hops) if (!old.hops.some(h => h.iface === hop.iface && h.next === hop.next)) old.hops.push(hop);
       };
+      const gates: { cost: number; hops: { iface: L3; next: L3 | null }[] }[] = [];
       for (const [other, way] of distance) {
         if (other === v) continue;
         for (const link of other.links) {
+          if (lost.has(link)) continue;
           const loop = link.state === 'LOOP';
           if (six) for (const a of link.l3.v6) offer(loop ? a.ip : network6(a.ip, a.length), loop ? 128 : a.length, way.cost + link.cost - (loop ? link.cost : 0), way.hops, 'O');
           else offer(BigInt(loop ? link.l3.ip! : networkOf(link.l3.ip!, link.l3.length)), loop ? 32 : link.l3.length, way.cost + link.cost, way.hops, 'O');
         }
         const owner = this.data.devices.find(d => views.get(d.name)?.includes(other))!, s = section(owner, `${head}${other.pid}`), origin = value(s, 'default-information originate') ?? (has(s, 'default-information originate') ? '' : undefined);
-        if (origin !== undefined && (origin.startsWith('always') || (six ? view.routes6.get(owner.name)!.some(r => r.length === 0) : view.routes.get(owner.name)!.some(r => r.length === 0 && r.code === 'S')))) offer(0n, 0, 1, way.hops, 'O*E2');
+        if (origin !== undefined && (origin.startsWith('always') || (six ? view.routes6.get(owner.name)!.some(r => r.length === 0) : view.routes.get(owner.name)!.some(r => r.length === 0 && r.code === 'S')))) gates.push(way);
       }
+      // Default routes of the same metric: the nearest router that offers one (RFC 2328 16.4). Who always offers one itself takes nobody's
+      // (IOS, debug ip ospf spf external: "We originate default always. Don't install default from others").
+      if (!value(section(dev, `${head}${v.pid}`), 'default-information originate')?.startsWith('always')) for (const way of gates) if (way.cost === Math.min(...gates.map(g => g.cost))) offer(0n, 0, 1, way.hops, 'O*E2');
       if (six) view.routes6.set(dev.name, this.fixed6(dev, found.flatMap(r => r.hops.map(hop => ({ code: r.code === 'O*E2' ? 'OE2' : r.code, net: r.net, length: r.length, ad: 110, metric: r.metric, via: hop.next!.ll, iface: hop.iface.name })))));
       else view.routes.set(dev.name, this.fixed(dev, found.flatMap(r => r.hops.map(hop => ({ code: r.code, net: Number(r.net), length: r.length, ad: Number(value(section(dev, `${head}${v.pid}`), 'distance') ?? 110), metric: r.metric, via: hop.next!.ip, iface: hop.iface.name })))));
     }

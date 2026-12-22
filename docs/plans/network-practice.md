@@ -26,7 +26,7 @@ Cisco の商標の手引きは、自社の商標を製品名・サービス名�
 `src/tools/infra/net/`。設定（IOS 風の行）だけを持ち、状態は毎回そこから計算する。時間の流れ・無線の電波・IPsec・QoS はない。本物の機器とは比べていないので、確かめ方は次の3つ。
 
 1. 表示の形を、公開されている読み取り用テンプレート（ntc-templates）で読む: `scripts/infra/net/formats.mjs`・`formats.py`
-2. 経路は FRR、スパニングツリーは Linux のブリッジと、同じ構成で比べる（`src/tools/infra/net.test.mjs` に結果を残す）
+2. 経路は FRR 8.4 と350通り、スパニングツリーは Linux のブリッジと355通りの構成で比べ、違いを直した（`scripts/infra/net/compare/`。一部を `src/tools/infra/net/real.json` に残し、`npm test` で比べる）。IPv6 の経路は、比べる環境に IPv6 がなく、IPv4 の結果との突き合わせだけ
 3. 授業・実技・問題に出る操作は、`scripts/infra/net/verify.mjs` が全部打って確かめる
 
 ## 書く・確かめる
