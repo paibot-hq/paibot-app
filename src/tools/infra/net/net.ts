@@ -651,7 +651,7 @@ export class Net {
       const inside = arrived && section(at, `interface ${arrived.name}`);
       if (arrived && isNetwork(at)) {
         if (!this.filter(at, value(inside!, 'ip access-group in'), p)) return end(false, 'prohibited', arrived.ip ?? undefined);
-        if (has(inside!, 'ip nat outside')) this.natIn(at, p);
+        if (value(inside!, 'ip nat') === 'outside') this.natIn(at, p);
       }
       if (this.owns(at, p.dst)) { if (!arrived) return end(true); hops.push(p.dst); return end(true); }
       if (arrived && (isHostKind(at) || !this.routing(at))) return end(false, 'timeout');
@@ -662,7 +662,7 @@ export class Net {
       if (!out?.up) return end(false, arrived ? 'unreachable' : 'timeout', arrived?.ip ?? undefined);
       const outside = section(at, `interface ${out.name}`);
       if (arrived && isNetwork(at)) {
-        if (has(inside!, 'ip nat inside') && has(outside, 'ip nat outside') && !this.natOut(at, p, out)) return end(false, 'unreachable', arrived.ip ?? undefined);
+        if (value(inside!, 'ip nat') === 'inside' && value(outside, 'ip nat') === 'outside' && !this.natOut(at, p, out)) return end(false, 'unreachable', arrived.ip ?? undefined);
         if (!this.filter(at, value(outside, 'ip access-group out'), p)) return end(false, 'prohibited', arrived.ip ?? undefined);
         hops.push(arrived.ip!);
       }

@@ -10015,6 +10015,222 @@
           }
         }
       }
+    },
+    "infraNetwork": {
+      "title": "ネットワーク問題集",
+      "description": "ページの中の練習用ルーターとスイッチに命令を打ちながら、ネットワークを学びます。項目ごとの授業と実技、4択の練習問題、何問でも出るサブネット計算ドリルつき。",
+      "exams": {
+        "a1": "基盤と接続",
+        "a2": "スイッチ",
+        "a3": "ルーティング",
+        "a4": "サービスと安全",
+        "a5": "AIと運用"
+      },
+      "problemsInJapanese": "授業・実技・問題は日本語です。",
+      "examNote": "範囲は、Cisco Systems が公開している CCNA® 認定試験（200-301 v2.0、2027年2月3日開始）の出題トピックを本サイトが読んで参考にしたものです。Cisco、CCNA、Cisco IOS は、米国およびその他の国における Cisco Systems, Inc. またはその関連会社の登録商標または商標です。このページは非公式で、Cisco Systems とは関係がなく、承認も受けていません。実際の試験問題や市販の教材は使っていません。",
+      "drill": "サブネット計算ドリル（何問でも出ます）",
+      "units": {
+        "basics": {
+          "title": "つなぐ・入る",
+          "items": {
+            "devices": {
+              "title": "ネットワークの部品",
+              "topics": "スイッチとルーターの役割、フレームとパケット、MACアドレスの表（show mac address-table）、ARP"
+            },
+            "cli": {
+              "title": "機器の画面に入る",
+              "topics": "ユーザーモード・特権モード・設定モード、? と Tab、短い書き方、running-config と startup-config、保存"
+            },
+            "cables": {
+              "title": "ケーブルと差し込み口のトラブル",
+              "topics": "銅線と光ファイバー、距離とケーブルの種類、ピンの並び、速度とデュプレックス、エラーと衝突の数の読み方（show interfaces）"
+            }
+          }
+        },
+        "addressing": {
+          "title": "アドレスの計算",
+          "items": {
+            "ipv4": {
+              "title": "IPv4アドレスとマスク",
+              "topics": "32ビットと2進数、プレフィックス長とサブネットマスク、ネットワーク部とホスト部、プライベートとパブリック"
+            },
+            "subnets": {
+              "title": "サブネットを計算する",
+              "topics": "区切りの幅、ネットワークアドレスとブロードキャスト、使えるアドレスの数、同じサブネットかの見分け方"
+            },
+            "design": {
+              "title": "アドレスを割り振る",
+              "topics": "必要な台数から長さを決める、大きさの違うサブネットに分ける（VLSM）、ワイルドカードマスク、重なりとまちがいの見つけ方"
+            },
+            "ipv6": {
+              "title": "IPv6アドレス",
+              "topics": "短い書き方、グローバルユニキャストとリンクローカル、/64、EUI-64、ルーターへの設定と確かめ方"
+            }
+          }
+        },
+        "switching": {
+          "title": "スイッチ",
+          "items": {
+            "vlans": {
+              "title": "VLANで分ける",
+              "topics": "VLANの作成、アクセスポート、show vlan brief、分けると届かなくなる理由"
+            },
+            "trunks": {
+              "title": "トランク",
+              "topics": "802.1Q のタグ、許可するVLAN、ネイティブVLANとその食い違い、モードの組み合わせ"
+            },
+            "inter-vlan": {
+              "title": "VLANの間をつなぐ",
+              "topics": "サブインターフェイス（1本のトランクでつなぐ方法）、SVIとL3スイッチ、スイッチのルーティング用の口（no switchport）"
+            },
+            "etherchannel": {
+              "title": "線を束ねる（EtherChannel）",
+              "topics": "LACP の active と passive、L2とL3のポートチャネル、show etherchannel summary、束にならない原因"
+            },
+            "spanning-tree": {
+              "title": "スパニングツリー",
+              "topics": "輪になると起きること、ルートブリッジ、ポートの役割と状態、コスト、優先度で決める（Rapid PVST+）"
+            },
+            "stp-guards": {
+              "title": "スパニングツリーを守る",
+              "topics": "PortFast、BPDUガード、ルートガード、ループガード、err-disabled からの戻し方"
+            },
+            "edge-ports": {
+              "title": "機器をつなぐ口の設定",
+              "topics": "パソコン・プリンター、電話機と音声VLAN、無線アクセスポイント、仮想化したサーバー、PoE"
+            },
+            "neighbors": {
+              "title": "隣の機器を調べる（CDPとLLDP）",
+              "topics": "show cdp neighbors、show lldp neighbors、図面と実物の食い違いを見つける、止めておく口"
+            }
+          }
+        },
+        "wireless": {
+          "title": "無線LAN",
+          "items": {
+            "radio": {
+              "title": "電波とチャネル",
+              "topics": "2.4GHz・5GHz・6GHz、重ならないチャネル、強さと雑音（RSSI・SNR）、干渉の原因"
+            },
+            "security": {
+              "title": "無線の守りとつながらない原因",
+              "topics": "WPA2とWPA3、事前共有鍵と802.1X、SSID、自律型とコントローラー型、つながらないときの切り分け"
+            }
+          }
+        },
+        "routing": {
+          "title": "ルーティング",
+          "items": {
+            "table": {
+              "title": "ルーティングテーブルを読む",
+              "topics": "コードの意味、いちばん長く一致する経路、アドミニストレーティブディスタンスとメトリック、デフォルトルート"
+            },
+            "static": {
+              "title": "静的ルート",
+              "topics": "ネットワーク・ホスト・デフォルトのルート、フローティングスタティック、行きと帰りの両方、まちがいの直し方"
+            },
+            "static-ipv6": {
+              "title": "IPv6の静的ルート",
+              "topics": "ipv6 unicast-routing、次のルーターの書き方（リンクローカルなら口も書く）、デフォルトルート、近隣探索"
+            },
+            "ospf": {
+              "title": "OSPFの基本",
+              "topics": "ネイバーになる条件、エリア0、network と ip ospf、パッシブインターフェイス、コスト"
+            },
+            "ospf-tuning": {
+              "title": "OSPFのDRとルーターID",
+              "topics": "DRとBDRの選ばれ方、優先度、ルーターID、ポイントツーポイント、デフォルトルートを配る"
+            },
+            "ospfv3": {
+              "title": "OSPFv3（IPv6）",
+              "topics": "ルーターIDが要る理由、口ごとに始める、リンクローカルで結ぶネイバー、OSPFv2との違い"
+            },
+            "redundancy": {
+              "title": "ゲートウェイを二重にする（HSRPとVRRP）",
+              "topics": "仮想IPと仮想MAC、アクティブとスタンバイ、優先度とプリエンプト、show standby brief と show vrrp brief の読み方"
+            }
+          }
+        },
+        "services": {
+          "title": "ネットワークのサービス",
+          "items": {
+            "dhcp": {
+              "title": "DHCP",
+              "topics": "アドレスが配られる順番、サーバーの設定、除外、リレー（ip helper-address）、もらえないときの調べ方"
+            },
+            "dns": {
+              "title": "DNSのレコード",
+              "topics": "A・AAAA・CNAME・MX・NS・PTR、nslookup での引き方、名前で届かない原因"
+            },
+            "nat": {
+              "title": "NATとPAT",
+              "topics": "静的NAT、アドレスのプール、1つのアドレスを分け合うPAT、内側と外側、変換の表の読み方"
+            }
+          }
+        },
+        "security": {
+          "title": "守る",
+          "items": {
+            "device-access": {
+              "title": "機器へのログインを守る",
+              "topics": "利用者とパスワード、SSHの設定、VTYの制限、AAAとRADIUS・TACACS+"
+            },
+            "standard-acl": {
+              "title": "アクセスリストの基本",
+              "topics": "上から順に見る、書いていない最後の拒否、ワイルドカード、番号付きと名前付き、付ける場所と向き"
+            },
+            "extended-acl": {
+              "title": "拡張アクセスリスト",
+              "topics": "宛先とポートで絞る、行の足し方と直し方、返事の通信、当たった数で確かめる"
+            },
+            "port-security": {
+              "title": "ポートセキュリティとストーム制御",
+              "topics": "つなげる機器を限る、sticky、違反したときの3つの動き、err-disabled、ストーム制御"
+            },
+            "snooping": {
+              "title": "にせのサーバーを防ぐ",
+              "topics": "DHCPスヌーピング、信用する口、Dynamic ARP Inspection、RAガード"
+            },
+            "vpn": {
+              "title": "IPsec VPN",
+              "topics": "拠点間とリモートアクセス、IKEとESP・AH、トンネルモードとトランスポートモード"
+            }
+          }
+        },
+        "operations": {
+          "title": "運用とトラブル対応",
+          "items": {
+            "troubleshooting": {
+              "title": "つながらない原因を探す",
+              "topics": "下の層から順に見る、拡張ping、traceroute、パケットキャプチャの読み方"
+            },
+            "clients": {
+              "title": "パソコン側の調べ方",
+              "topics": "Windows・macOS・Linux でのアドレス、ゲートウェイ、DNSの確かめ方と、よくあるまちがい"
+            },
+            "files": {
+              "title": "設定とソフトウェアのファイル",
+              "topics": "SCPとSFTPで写す、バックアップと戻し、MD5で確かめる、再起動の前に見ること"
+            },
+            "monitoring": {
+              "title": "ログとSNMP",
+              "topics": "syslog の書式・重大度・ファシリティ、送り先の設定、SNMPの役割と版の違い"
+            },
+            "automation": {
+              "title": "管理のしかたと自動化",
+              "topics": "1台ずつ・クラウド・コントローラー・コードによる管理、Ansible のプレイブックを読む"
+            },
+            "ai": {
+              "title": "AIにネットワークを手伝わせる",
+              "topics": "自分で動くAI（エージェント）の役割と人の確認、頼み方の書き方、渡してよい情報の見分け方"
+            },
+            "virtualization": {
+              "title": "仮想マシンとコンテナ",
+              "topics": "ハイパーバイザーの2つの型、仮想マシンとコンテナの違い、仮想スイッチ"
+            }
+          }
+        }
+      }
     }
   }
 }

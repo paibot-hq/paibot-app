@@ -10015,6 +10015,222 @@
           }
         }
       }
+    },
+    "infraNetwork": {
+      "title": "网络题库",
+      "description": "在网页内的练习用路由器和交换机上输入命令来学习网络。每个项目都有讲解、实操和四选一练习题，另有无限出题的子网计算练习。",
+      "exams": {
+        "a1": "基础设施",
+        "a2": "交换",
+        "a3": "路由",
+        "a4": "服务与安全",
+        "a5": "AI 与运维"
+      },
+      "problemsInJapanese": "讲解、实操和题目均为日语。",
+      "examNote": "范围参考了 Cisco Systems 公布的 CCNA® 认证考试（200-301 v2.0，2027 年 2 月 3 日起）考试主题，由本站自行整理。Cisco、CCNA、Cisco IOS 是 Cisco Systems, Inc. 及/或其关联公司在美国和其他一些国家/地区的注册商标或商标。本页为非官方页面，与 Cisco Systems 无关，也未获其认可，不使用真实考题或市售教材。",
+      "drill": "子网计算练习（可无限出题）",
+      "units": {
+        "basics": {
+          "title": "接线与登录",
+          "items": {
+            "devices": {
+              "title": "网络的部件",
+              "topics": "交换机与路由器、帧与数据包、MAC 地址表、ARP"
+            },
+            "cli": {
+              "title": "命令行",
+              "topics": "用户/特权/配置模式、? 与 Tab、running-config 与 startup-config"
+            },
+            "cables": {
+              "title": "线缆与端口故障",
+              "topics": "铜缆与光纤、距离、线序、速率与双工、错误与冲突计数"
+            }
+          }
+        },
+        "addressing": {
+          "title": "地址计算",
+          "items": {
+            "ipv4": {
+              "title": "IPv4 地址与掩码",
+              "topics": "32 位与二进制、前缀长度与子网掩码、私有与公有"
+            },
+            "subnets": {
+              "title": "计算子网",
+              "topics": "块大小、网络地址与广播地址、可用主机数、是否同一子网"
+            },
+            "design": {
+              "title": "规划地址",
+              "topics": "按主机数选前缀、VLSM、通配符掩码、重叠与错误"
+            },
+            "ipv6": {
+              "title": "IPv6 地址",
+              "topics": "缩写、全局单播与链路本地、/64、EUI-64、在路由器上配置"
+            }
+          }
+        },
+        "switching": {
+          "title": "交换",
+          "items": {
+            "vlans": {
+              "title": "VLAN",
+              "topics": "创建 VLAN、接入端口、show vlan brief"
+            },
+            "trunks": {
+              "title": "中继",
+              "topics": "802.1Q 标签、允许的 VLAN、本征 VLAN 不一致、模式"
+            },
+            "inter-vlan": {
+              "title": "VLAN 间路由",
+              "topics": "子接口、SVI 与三层交换机、路由端口"
+            },
+            "etherchannel": {
+              "title": "链路聚合（EtherChannel）",
+              "topics": "LACP active/passive、二层与三层端口通道、聚合失败的原因"
+            },
+            "spanning-tree": {
+              "title": "生成树",
+              "topics": "环路、根桥、端口角色与状态、开销、优先级（Rapid PVST+）"
+            },
+            "stp-guards": {
+              "title": "保护生成树",
+              "topics": "PortFast、BPDU 防护、根防护、环路防护、从 err-disabled 恢复"
+            },
+            "edge-ports": {
+              "title": "终端接入端口",
+              "topics": "电脑与打印机、电话与语音 VLAN、无线接入点、虚拟化主机、PoE"
+            },
+            "neighbors": {
+              "title": "CDP 与 LLDP",
+              "topics": "用邻居信息核对网络图"
+            }
+          }
+        },
+        "wireless": {
+          "title": "无线局域网",
+          "items": {
+            "radio": {
+              "title": "射频与信道",
+              "topics": "2.4/5/6 GHz、不重叠信道、RSSI 与 SNR、干扰来源"
+            },
+            "security": {
+              "title": "无线安全与故障",
+              "topics": "WPA2 与 WPA3、预共享密钥与 802.1X、自治型与控制器型、排障"
+            }
+          }
+        },
+        "routing": {
+          "title": "路由",
+          "items": {
+            "table": {
+              "title": "阅读路由表",
+              "topics": "代码、最长匹配、管理距离与度量、默认路由"
+            },
+            "static": {
+              "title": "静态路由",
+              "topics": "网络、主机、默认与浮动静态路由、往返路径、纠错"
+            },
+            "static-ipv6": {
+              "title": "IPv6 静态路由",
+              "topics": "ipv6 unicast-routing、下一跳与链路本地地址、默认路由、邻居发现"
+            },
+            "ospf": {
+              "title": "OSPF 基础",
+              "topics": "邻居建立条件、区域 0、network 语句、被动接口、开销"
+            },
+            "ospf-tuning": {
+              "title": "OSPF：DR 与路由器 ID",
+              "topics": "DR/BDR 选举、优先级、路由器 ID、点到点、下发默认路由"
+            },
+            "ospfv3": {
+              "title": "OSPFv3（IPv6）",
+              "topics": "为何需要路由器 ID、按接口启用、链路本地邻居、与 OSPFv2 的区别"
+            },
+            "redundancy": {
+              "title": "网关冗余（HSRP 与 VRRP）",
+              "topics": "虚拟 IP 与 MAC、活动与备用、优先级与抢占、状态解读"
+            }
+          }
+        },
+        "services": {
+          "title": "网络服务",
+          "items": {
+            "dhcp": {
+              "title": "DHCP",
+              "topics": "租约过程、路由器上的服务器、排除地址、中继、排障"
+            },
+            "dns": {
+              "title": "DNS 记录",
+              "topics": "A、AAAA、CNAME、MX、NS、PTR，nslookup，名称无法访问的原因"
+            },
+            "nat": {
+              "title": "NAT 与 PAT",
+              "topics": "静态 NAT、地址池、PAT、内部与外部、转换表"
+            }
+          }
+        },
+        "security": {
+          "title": "安全",
+          "items": {
+            "device-access": {
+              "title": "保护设备登录",
+              "topics": "本地用户、SSH、VTY 限制、AAA 与 RADIUS/TACACS+"
+            },
+            "standard-acl": {
+              "title": "访问控制列表基础",
+              "topics": "自上而下、隐含拒绝、通配符、编号与命名、应用位置与方向"
+            },
+            "extended-acl": {
+              "title": "扩展访问控制列表",
+              "topics": "匹配目的与端口、编辑条目、返回流量、匹配计数"
+            },
+            "port-security": {
+              "title": "端口安全与风暴控制",
+              "topics": "限制接入设备、sticky、违规模式、风暴控制"
+            },
+            "snooping": {
+              "title": "防范伪造服务器",
+              "topics": "DHCP 侦听、信任端口、动态 ARP 检测、RA 防护"
+            },
+            "vpn": {
+              "title": "IPsec VPN",
+              "topics": "站点到站点与远程访问、IKE、ESP 与 AH、隧道与传输模式"
+            }
+          }
+        },
+        "operations": {
+          "title": "运维",
+          "items": {
+            "troubleshooting": {
+              "title": "查找故障原因",
+              "topics": "逐层排查、扩展 ping、traceroute、阅读抓包"
+            },
+            "clients": {
+              "title": "检查电脑端",
+              "topics": "在 Windows、macOS、Linux 上检查地址、网关与 DNS"
+            },
+            "files": {
+              "title": "配置与软件文件",
+              "topics": "用 SCP/SFTP 复制、备份、MD5 校验、重启前检查"
+            },
+            "monitoring": {
+              "title": "日志与 SNMP",
+              "topics": "syslog 格式、严重级别与设施、发送日志、SNMP 的作用与版本"
+            },
+            "automation": {
+              "title": "管理方式与自动化",
+              "topics": "逐台、云、控制器、基础设施即代码、阅读 Ansible 剧本"
+            },
+            "ai": {
+              "title": "用 AI 协助网络运维",
+              "topics": "AI 代理的作用与人工确认、提示词写法、可共享的信息"
+            },
+            "virtualization": {
+              "title": "虚拟机与容器",
+              "topics": "两类虚拟机监控器、虚拟机与容器、虚拟交换机"
+            }
+          }
+        }
+      }
     }
   }
 }

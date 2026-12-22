@@ -402,7 +402,7 @@ export function configure(net: Net, dev: Device, text: string): string[] {
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     const command = /^!exec (.+)$/.exec(line.trim());
-    if (command) { const { mode, at } = s.top; s.top.mode = null; let out = s.input(command[1]); for (let asked = s.waiting(); asked !== null; asked = s.waiting()) out += s.input(/no\]/.test(asked) ? 'yes' : ''); s.top.mode = mode; s.top.at = at; if (/^%|\n%/.test(out)) wrong.push(`${line}: ${out.trim()}`); continue; }
+    if (command) { const mode: Mode | null = s.top.mode, { at } = s.top; s.top.mode = null; let out = s.input(command[1]); for (let asked = s.waiting(); asked !== null; asked = s.waiting()) out += s.input(/no\]/.test(asked) ? 'yes' : ''); s.top.mode = mode; s.top.at = at; if (/^%|\n%/.test(out)) wrong.push(`${line}: ${out.trim()}`); continue; }
     const out = s.input(line);
     if (/(^|\n)\s*(\^\n)?% ?(Invalid|Incomplete|Ambiguous|Bad|IP addr)|Command rejected/.test(out)) wrong.push(`${line}: ${out.trim()}`);
     if (s.pending) s.input('');
