@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import type { MiddlewareFunction } from 'react-router';
 import { isComingSoonMathPath } from './math-catalog';
 import { isUnpublishedCsPath } from '../tools/cs/catalog';
+import { isUnpublishedInfraPath } from '../tools/infra/linux/catalog';
 import { isUnpublishedWorkshopPath } from '../tools/workshop/paths';
 import { locales } from '../i18n/routing';
 import { isIndexable } from './seo.server';
@@ -21,7 +22,7 @@ const csp = buildContentSecurityPolicy();
 export function secureResponse(request: Request, response: Response): Response {
   const url = new URL(request.url);
   const secured = new Response(response.body, response);
-  if (!isIndexable || response.status >= 400 || AUTH_PATH.test(url.pathname) || isComingSoonMathPath(url.pathname) || isUnpublishedCsPath(url.pathname) || isUnpublishedWorkshopPath(url.pathname)) {
+  if (!isIndexable || response.status >= 400 || AUTH_PATH.test(url.pathname) || isComingSoonMathPath(url.pathname) || isUnpublishedCsPath(url.pathname) || isUnpublishedInfraPath(url.pathname) || isUnpublishedWorkshopPath(url.pathname)) {
     secured.headers.set('X-Robots-Tag', 'noindex');
   }
   // Math pages carry a signed-in user's scores (the set list) or save them (set pages).

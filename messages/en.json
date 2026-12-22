@@ -9770,6 +9770,251 @@
           }
         }
       }
+    },
+    "infraLinux": {
+      "title": "Linux Practice",
+      "description": "Learn Linux by typing commands on a practice computer inside your browser: a lesson, hands-on tasks and four-choice problems for each topic. The answers are run on a real Linux before they are published.",
+      "exams": {
+        "x101": "LinuC 101",
+        "x102": "LinuC 102"
+      },
+      "problemsInJapanese": "The lessons, tasks and problems are in Japanese.",
+      "examNote": "The exam tags are this site's own reading of the published scope of LinuC Level 1 Version 11.0 (from January 2027). LinuC is a certification of LPI-Japan. This page is unofficial and not connected with LPI-Japan, and uses no past exam questions or published textbooks.",
+      "units": {
+        "shell": {
+          "title": "Command line basics",
+          "items": {
+            "first-steps": {
+              "title": "First steps",
+              "topics": "Reading the prompt, where you are (pwd), looking (ls), moving (cd), reading (cat, less), absolute and relative paths"
+            },
+            "command-line": {
+              "title": "Using the shell",
+              "topics": "Variables and the environment (export, env, set, unset), quoting, history, Tab completion, using man"
+            },
+            "redirects": {
+              "title": "Redirection and pipes",
+              "topics": "Standard input, output and error, > >> < 2> 2>&1, pipes, tee, xargs"
+            },
+            "filters": {
+              "title": "Text filters",
+              "topics": "head, tail, sort, uniq, wc, cut, tr, sed, counting with pipes, hexdump"
+            },
+            "regex": {
+              "title": "Searching with regular expressions",
+              "topics": "grep, grep -E and grep -F, the basic symbols (. * ^ $ [ ]), replacing with sed"
+            },
+            "editor": {
+              "title": "Editing files with vi",
+              "topics": "Modes, moving and searching, inserting, deleting and copying, saving and quitting, the default editor (EDITOR, nano)"
+            }
+          }
+        },
+        "files": {
+          "title": "Files and directories",
+          "items": {
+            "operations": {
+              "title": "Working with files",
+              "topics": "Creating, copying, moving, removing (touch, mkdir, cp, mv, rm, rmdir), -r and -i, wildcards, reading ls -l, file"
+            },
+            "permissions": {
+              "title": "Permissions and owners",
+              "topics": "What rwx means, chmod (numbers and letters), chown and chgrp, permissions of directories"
+            },
+            "special-permissions": {
+              "title": "umask and special permissions",
+              "topics": "umask, SUID, SGID, the sticky bit"
+            },
+            "links": {
+              "title": "Hard and symbolic links",
+              "topics": "Inodes, ln and ln -s, telling them apart (ls -li), links and copies, broken links"
+            },
+            "locations": {
+              "title": "Where things are and how to find them",
+              "topics": "The role of each directory (FHS), find, locate and updatedb, which, whereis, type"
+            },
+            "archives": {
+              "title": "Archiving and compressing",
+              "topics": "tar (create, list, extract), gzip, bzip2, xz, points for backups"
+            }
+          }
+        },
+        "processes": {
+          "title": "Processes and booting",
+          "items": {
+            "processes": {
+              "title": "Watching and stopping processes",
+              "topics": "ps, top, pstree, uptime, PIDs, signals (TERM, KILL, HUP), kill, pkill, killall, pgrep"
+            },
+            "jobs": {
+              "title": "Jobs and the background",
+              "topics": "&, Ctrl+Z, jobs, fg, bg, nohup, tmux"
+            },
+            "systemd": {
+              "title": "Booting and systemd",
+              "topics": "From UEFI to login, units and targets, systemctl (status, start, enable, mask, isolate, set-default)"
+            }
+          }
+        },
+        "scripting": {
+          "title": "Shell set-up and scripts",
+          "items": {
+            "environment": {
+              "title": "Setting up your shell",
+              "topics": "~/.bashrc and ~/.profile, the order they are read in, PATH, alias, source, ; && ||"
+            },
+            "basics": {
+              "title": "Writing a shell script",
+              "topics": "#!, making it executable, arguments ($1, $#, $@, $0, shift), exit status ($?, exit), bash -x and bash -v"
+            },
+            "control": {
+              "title": "Conditions, loops, functions",
+              "topics": "if and test, case, for, while, functions, trap, differences between shells"
+            }
+          }
+        },
+        "accounts": {
+          "title": "Users and privileges",
+          "items": {
+            "users": {
+              "title": "Users and groups",
+              "topics": "useradd, usermod, userdel, groupadd, passwd, id, /etc/passwd, /etc/shadow, /etc/group, /etc/skel"
+            },
+            "privileges": {
+              "title": "sudo and protecting accounts",
+              "topics": "su and sudo, visudo, password ageing (chage), locking accounts, login history (last, w), ulimit, TMOUT"
+            }
+          }
+        },
+        "packages": {
+          "title": "Managing software",
+          "items": {
+            "debian": {
+              "title": "apt and dpkg (Debian family)",
+              "topics": "Repositories and keys, apt update and upgrade, searching, installing, removing, apt-cache, apt-file, dpkg, dpkg-reconfigure"
+            },
+            "rpm": {
+              "title": "dnf and rpm (RHEL family)",
+              "topics": "Setting up repositories, using dnf, epel-release, asking rpm, signatures and dependencies"
+            }
+          }
+        },
+        "disks": {
+          "title": "Hardware and disks",
+          "items": {
+            "hardware": {
+              "title": "Hardware and kernel modules",
+              "topics": "lspci, lsusb, /proc, /sys, /dev, udev, lsmod, modprobe, rmmod, kinds of storage"
+            },
+            "partitions": {
+              "title": "Partitions and LVM",
+              "topics": "MBR and GPT, UEFI and the ESP, fdisk, gdisk, parted, how to divide a disk, how LVM works"
+            },
+            "filesystems": {
+              "title": "File systems and mounting",
+              "topics": "ext4, XFS and others, mkfs, mount and umount, /etc/fstab and UUIDs, df, du, swap"
+            }
+          }
+        },
+        "network": {
+          "title": "Networking",
+          "items": {
+            "protocols": {
+              "title": "Addresses and ports",
+              "topics": "MAC and IP addresses, subnets and CIDR, the default gateway, TCP, UDP, ICMP, well-known ports"
+            },
+            "configuration": {
+              "title": "Configuring the network",
+              "topics": "ip, NetworkManager (nmcli), Netplan, ifupdown, checking wireless (iw), /etc/hosts and /etc/resolv.conf"
+            },
+            "troubleshooting": {
+              "title": "When it does not connect",
+              "topics": "Narrowing it down in order, ping, ip route, dig, host, ss, nc, traceroute, tracepath, fixing the default route"
+            },
+            "transfer": {
+              "title": "Sending and fetching files",
+              "topics": "scp, curl and wget, checking with sha256sum and md5sum"
+            }
+          }
+        },
+        "operations": {
+          "title": "Running a system",
+          "items": {
+            "scheduling": {
+              "title": "Running things on time",
+              "topics": "Writing a crontab, /etc/crontab and cron.d, anacron, at, systemd timers, who may use them"
+            },
+            "logging": {
+              "title": "Reading and keeping logs",
+              "topics": "/var/log, journalctl, setting up and forwarding with rsyslog, logger, systemd-cat, logrotate"
+            },
+            "time": {
+              "title": "Keeping time",
+              "topics": "The system clock and the RTC (hwclock), timedatectl, time zones (/etc/localtime, TZ), chrony, systemd-timesyncd"
+            },
+            "localization": {
+              "title": "Languages and character codes",
+              "topics": "LANG and LC_ALL, locale, localectl, why LANG=C is used, UTF-8, ISO-2022-JP and others, iconv"
+            }
+          }
+        },
+        "security": {
+          "title": "Security",
+          "items": {
+            "services": {
+              "title": "Closing open ports",
+              "topics": "ss, nmap, lsof, fuser, stopping unused services, firewalld (firewall-cmd), ufw"
+            },
+            "ssh-keys": {
+              "title": "SSH public keys",
+              "topics": "Public and private keys, ssh-keygen, ssh-copy-id, what is in ~/.ssh, ssh-agent, port forwarding"
+            },
+            "gpg": {
+              "title": "Encrypting and signing with GnuPG",
+              "topics": "Making and exchanging keys, encrypting and decrypting, signing and verifying, kinds of public-key algorithms"
+            }
+          }
+        },
+        "setup": {
+          "title": "Getting a system ready",
+          "items": {
+            "access": {
+              "title": "Connecting and shutting down",
+              "topics": "The console and SSH, passwords and public keys, logout, exit, shutdown, reboot, poweroff, halt"
+            },
+            "install": {
+              "title": "Installing Linux",
+              "topics": "ISO images and the boot order, what the installer asks, checking with uname, lsblk and hostnamectl"
+            },
+            "desktop": {
+              "title": "Desktop environments",
+              "topics": "Wayland and X11, XWayland, display managers (GDM, SDDM), GNOME and KDE Plasma, DISPLAY and WAYLAND_DISPLAY"
+            }
+          }
+        },
+        "cloud": {
+          "title": "Virtualization and the cloud",
+          "items": {
+            "containers": {
+              "title": "Virtual machines and containers",
+              "topics": "Physical machines, virtual machines and containers, hypervisor and hosted types, systemd-detect-virt, docker container run and ls"
+            },
+            "cloud": {
+              "title": "Linux in the cloud",
+              "topics": "Differences from on-premises, disks that vanish, regions, maintenance and restarts, multi-factor authentication and ways in"
+            }
+          }
+        },
+        "culture": {
+          "title": "Open source",
+          "items": {
+            "licenses": {
+              "title": "Open source and licences",
+              "topics": "The open source definition, GPL, AGPL, LGPL, MPL, BSD, MIT and Apache, taking part in a community"
+            }
+          }
+        }
+      }
     }
   }
 }

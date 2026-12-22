@@ -9770,6 +9770,251 @@
           }
         }
       }
+    },
+    "infraLinux": {
+      "title": "Linux 問題集",
+      "description": "ブラウザの中の練習用コンピューターで、コマンドを打ちながら Linux を学びます。項目ごとの授業と実技、4択の練習問題つき。コマンドの答えは、本物の Linux で動かして確かめてから載せます。",
+      "exams": {
+        "x101": "LinuC 101",
+        "x102": "LinuC 102"
+      },
+      "problemsInJapanese": "授業・実技・問題は日本語です。",
+      "examNote": "試験との対応は、LPI-Japan が公開している「LinuC レベル1 Version 11.0」（2027年1月開始）の出題範囲を本サイトが読んで付けた目安です。LinuC は LPI-Japan の認定試験です。このページは非公式で、LPI-Japan とは関係がなく、過去の試験問題や市販の教材は使っていません。",
+      "units": {
+        "shell": {
+          "title": "コマンドの基本",
+          "items": {
+            "first-steps": {
+              "title": "はじめの一歩",
+              "topics": "プロンプトの読み方、今いる場所（pwd）、中を見る（ls）、移動する（cd）、読む（cat・less）、絶対パスと相対パス"
+            },
+            "command-line": {
+              "title": "シェルの使い方",
+              "topics": "変数と環境変数（export・env・set・unset）、クォート、コマンド履歴、Tab の補完、man の引き方"
+            },
+            "redirects": {
+              "title": "リダイレクトとパイプ",
+              "topics": "標準入力・標準出力・標準エラー出力、> >> < 2> 2>&1、パイプ、tee、xargs"
+            },
+            "filters": {
+              "title": "文字を加工するコマンド",
+              "topics": "head・tail・sort・uniq・wc・cut・tr・sed、パイプでつないで集計する、hexdump"
+            },
+            "regex": {
+              "title": "正規表現で探す",
+              "topics": "grep、grep -E と grep -F、基本の記号（. * ^ $ [ ]）、sed での置き換え"
+            },
+            "editor": {
+              "title": "vi でファイルを編集する",
+              "topics": "モード、移動と検索、入力・削除・コピー、保存と終了、標準エディタ（EDITOR・nano）"
+            }
+          }
+        },
+        "files": {
+          "title": "ファイルとディレクトリ",
+          "items": {
+            "operations": {
+              "title": "ファイルの操作",
+              "topics": "作る・写す・動かす・消す（touch・mkdir・cp・mv・rm・rmdir）、-r と -i、ワイルドカード、ls -l の読み方、file"
+            },
+            "permissions": {
+              "title": "パーミッションと所有者",
+              "topics": "rwx の意味、chmod（数字と記号）、chown・chgrp、ディレクトリの権限"
+            },
+            "special-permissions": {
+              "title": "umask と特別な権限",
+              "topics": "umask、SUID、SGID、スティッキービット"
+            },
+            "links": {
+              "title": "ハードリンクとシンボリックリンク",
+              "topics": "inode、ln と ln -s、見分け方（ls -li）、コピーとの違い、切れたリンク"
+            },
+            "locations": {
+              "title": "置き場所の決まりと探し方",
+              "topics": "ディレクトリの役割（FHS）、find、locate と updatedb、which・whereis・type"
+            },
+            "archives": {
+              "title": "まとめる・圧縮する",
+              "topics": "tar（作る・見る・取り出す）、gzip・bzip2・xz、バックアップの注意"
+            }
+          }
+        },
+        "processes": {
+          "title": "プロセスと起動",
+          "items": {
+            "processes": {
+              "title": "プロセスを見る・止める",
+              "topics": "ps・top・pstree・uptime、PID、シグナル（TERM・KILL・HUP）、kill・pkill・killall・pgrep"
+            },
+            "jobs": {
+              "title": "ジョブとバックグラウンド",
+              "topics": "&、Ctrl+Z、jobs・fg・bg、nohup、tmux"
+            },
+            "systemd": {
+              "title": "起動の流れと systemd",
+              "topics": "UEFI からログインまで、ユニットとターゲット、systemctl（status・start・enable・mask・isolate・set-default）"
+            }
+          }
+        },
+        "scripting": {
+          "title": "シェルの設定とスクリプト",
+          "items": {
+            "environment": {
+              "title": "シェルの環境を整える",
+              "topics": "~/.bashrc と ~/.profile、読まれる順番、PATH、alias、source、; && ||"
+            },
+            "basics": {
+              "title": "シェルスクリプトを作る",
+              "topics": "#!、実行権、引数（$1・$#・$@・$0・shift）、終了ステータス（$?・exit）、bash -x と bash -v"
+            },
+            "control": {
+              "title": "条件・くり返し・関数",
+              "topics": "if と test、case、for、while、関数、trap、シェルの種類による違い"
+            }
+          }
+        },
+        "accounts": {
+          "title": "ユーザーと権限の管理",
+          "items": {
+            "users": {
+              "title": "ユーザーとグループ",
+              "topics": "useradd・usermod・userdel・groupadd、passwd、id、/etc/passwd・/etc/shadow・/etc/group、/etc/skel"
+            },
+            "privileges": {
+              "title": "sudo とアカウントの守り方",
+              "topics": "su と sudo、visudo、パスワードの期限（chage）、アカウントのロック、ログイン履歴（last・w）、ulimit、TMOUT"
+            }
+          }
+        },
+        "packages": {
+          "title": "ソフトウェアの管理",
+          "items": {
+            "debian": {
+              "title": "apt と dpkg（Debian系）",
+              "topics": "リポジトリと鍵、apt update と upgrade、検索・導入・削除、apt-cache・apt-file、dpkg、dpkg-reconfigure"
+            },
+            "rpm": {
+              "title": "dnf と rpm（RHEL系）",
+              "topics": "リポジトリの設定、dnf の使い方、epel-release、rpm での問い合わせ、署名と依存関係"
+            }
+          }
+        },
+        "disks": {
+          "title": "ハードウェアとディスク",
+          "items": {
+            "hardware": {
+              "title": "ハードウェアとカーネルモジュール",
+              "topics": "lspci・lsusb、/proc・/sys・/dev、udev、lsmod・modprobe・rmmod、記憶装置の種類"
+            },
+            "partitions": {
+              "title": "パーティションと LVM",
+              "topics": "MBR と GPT、UEFI と ESP、fdisk・gdisk・parted、分け方の考え方、LVM の仕組み"
+            },
+            "filesystems": {
+              "title": "ファイルシステムとマウント",
+              "topics": "ext4・XFS などの違い、mkfs、mount・umount、/etc/fstab と UUID、df・du、スワップ"
+            }
+          }
+        },
+        "network": {
+          "title": "ネットワーク",
+          "items": {
+            "protocols": {
+              "title": "アドレスとポート",
+              "topics": "MAC アドレスと IP アドレス、サブネットと CIDR、デフォルトゲートウェイ、TCP・UDP・ICMP、主なポート番号"
+            },
+            "configuration": {
+              "title": "ネットワークの設定",
+              "topics": "ip、NetworkManager（nmcli）、Netplan、ifupdown、無線の確認（iw）、/etc/hosts と /etc/resolv.conf"
+            },
+            "troubleshooting": {
+              "title": "つながらないときの調べ方",
+              "topics": "順番に切り分ける、ping、ip route、dig・host、ss、nc、traceroute・tracepath、デフォルトルートの直し方"
+            },
+            "transfer": {
+              "title": "ファイルを送る・取ってくる",
+              "topics": "scp、curl・wget、sha256sum・md5sum での確認"
+            }
+          }
+        },
+        "operations": {
+          "title": "システムの運用",
+          "items": {
+            "scheduling": {
+              "title": "決まった時刻に動かす",
+              "topics": "crontab の書き方、/etc/crontab と cron.d、anacron、at、systemd タイマー、使える人の制限"
+            },
+            "logging": {
+              "title": "ログを読む・まとめる",
+              "topics": "/var/log、journalctl、rsyslog の設定と転送、logger・systemd-cat、logrotate"
+            },
+            "time": {
+              "title": "時刻を合わせる",
+              "topics": "システムクロックと RTC（hwclock）、timedatectl、タイムゾーン（/etc/localtime・TZ）、chrony、systemd-timesyncd"
+            },
+            "localization": {
+              "title": "言語と文字コード",
+              "topics": "LANG・LC_ALL、locale・localectl、LANG=C を使う理由、UTF-8 と ISO-2022-JP など、iconv"
+            }
+          }
+        },
+        "security": {
+          "title": "セキュリティ",
+          "items": {
+            "services": {
+              "title": "開いているポートを閉じる",
+              "topics": "ss・nmap・lsof・fuser、使わないサービスを止める、firewalld（firewall-cmd）、ufw"
+            },
+            "ssh-keys": {
+              "title": "SSH の公開鍵認証",
+              "topics": "公開鍵と秘密鍵、ssh-keygen、ssh-copy-id、~/.ssh の中身、ssh-agent、ポート転送"
+            },
+            "gpg": {
+              "title": "GnuPG で暗号化と署名",
+              "topics": "鍵の作成と交換、暗号化と復号、署名と検証、公開鍵アルゴリズムの違い"
+            }
+          }
+        },
+        "setup": {
+          "title": "はじめるための準備",
+          "items": {
+            "access": {
+              "title": "つなぐ・切る・電源を切る",
+              "topics": "コンソールと SSH、パスワード認証と公開鍵認証、logout・exit、shutdown・reboot・poweroff・halt"
+            },
+            "install": {
+              "title": "Linux を入れる",
+              "topics": "ISO と起動順、インストールで決めること、uname・lsblk・hostnamectl での確認"
+            },
+            "desktop": {
+              "title": "デスクトップ環境",
+              "topics": "Wayland と X11、XWayland、ディスプレイマネージャ（GDM・SDDM）、GNOME と KDE Plasma、DISPLAY と WAYLAND_DISPLAY"
+            }
+          }
+        },
+        "cloud": {
+          "title": "仮想化とクラウド",
+          "items": {
+            "containers": {
+              "title": "仮想マシンとコンテナ",
+              "topics": "物理マシン・仮想マシン・コンテナの違い、ハイパーバイザー型とホスト型、systemd-detect-virt、docker container run・ls"
+            },
+            "cloud": {
+              "title": "クラウドで Linux を使う",
+              "topics": "オンプレミスとの違い、消えるディスク、リージョン、メンテナンスと再起動、多要素認証とアクセス経路"
+            }
+          }
+        },
+        "culture": {
+          "title": "オープンソース",
+          "items": {
+            "licenses": {
+              "title": "オープンソースとライセンス",
+              "topics": "オープンソースの定義、GPL・AGPL・LGPL・MPL・BSD・MIT・Apache の違い、コミュニティへの参加"
+            }
+          }
+        }
+      }
     }
   }
 }

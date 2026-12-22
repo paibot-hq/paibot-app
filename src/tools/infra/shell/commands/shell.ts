@@ -63,6 +63,8 @@ async function bash(ctx: Ctx, args: string[]): Promise<number> {
 
 programs({
   bash, sh: bash, dash: bash,
+  clear: ctx => { ctx.out('\x1b[H\x1b[2J\x1b[3J'); },
+  reset: ctx => { ctx.out('\x1b[H\x1b[2J\x1b[3J'); },
   async sleep(ctx, args) {
     if (!args.length) { ctx.err("sleep: missing operand\nTry 'sleep --help' for more information.\n"); return 1; }
     await ctx.sh.wait(args.reduce((n, arg) => n + duration(ctx, arg), 0));

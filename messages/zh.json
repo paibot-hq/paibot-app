@@ -9770,6 +9770,251 @@
           }
         }
       }
+    },
+    "infraLinux": {
+      "title": "Linux 题库",
+      "description": "在浏览器中的练习用电脑上边输入命令边学习 Linux。每个项目配有讲解、实操和四选一练习题。命令的答案都在真实的 Linux 上运行确认后才刊载。",
+      "exams": {
+        "x101": "LinuC 101",
+        "x102": "LinuC 102"
+      },
+      "problemsInJapanese": "讲解、实操和题目为日语。",
+      "examNote": "与考试的对应关系，是本站阅读 LPI-Japan 公布的“LinuC 1 级 Version 11.0”（2027 年 1 月开始）考试范围后标注的参考。LinuC 是 LPI-Japan 的认证考试。本页为非官方内容，与 LPI-Japan 无关，也未使用历年试题或市售教材。",
+      "units": {
+        "shell": {
+          "title": "命令行基础",
+          "items": {
+            "first-steps": {
+              "title": "第一步",
+              "topics": "提示符的读法、当前位置（pwd）、查看（ls）、移动（cd）、阅读（cat、less）、绝对路径与相对路径"
+            },
+            "command-line": {
+              "title": "使用 Shell",
+              "topics": "变量与环境变量（export、env、set、unset）、引号、命令历史、Tab 补全、man 的用法"
+            },
+            "redirects": {
+              "title": "重定向与管道",
+              "topics": "标准输入、标准输出、标准错误、> >> < 2> 2>&1、管道、tee、xargs"
+            },
+            "filters": {
+              "title": "文本过滤命令",
+              "topics": "head、tail、sort、uniq、wc、cut、tr、sed、用管道统计、hexdump"
+            },
+            "regex": {
+              "title": "用正则表达式搜索",
+              "topics": "grep、grep -E 与 grep -F、基本符号（. * ^ $ [ ]）、用 sed 替换"
+            },
+            "editor": {
+              "title": "用 vi 编辑文件",
+              "topics": "模式、移动与搜索、输入・删除・复制、保存与退出、默认编辑器（EDITOR、nano）"
+            }
+          }
+        },
+        "files": {
+          "title": "文件与目录",
+          "items": {
+            "operations": {
+              "title": "文件操作",
+              "topics": "创建・复制・移动・删除（touch、mkdir、cp、mv、rm、rmdir）、-r 与 -i、通配符、ls -l 的读法、file"
+            },
+            "permissions": {
+              "title": "权限与所有者",
+              "topics": "rwx 的含义、chmod（数字与符号）、chown・chgrp、目录的权限"
+            },
+            "special-permissions": {
+              "title": "umask 与特殊权限",
+              "topics": "umask、SUID、SGID、粘滞位"
+            },
+            "links": {
+              "title": "硬链接与符号链接",
+              "topics": "inode、ln 与 ln -s、区分方法（ls -li）、与复制的区别、失效的链接"
+            },
+            "locations": {
+              "title": "目录规范与查找",
+              "topics": "各目录的作用（FHS）、find、locate 与 updatedb、which・whereis・type"
+            },
+            "archives": {
+              "title": "打包与压缩",
+              "topics": "tar（创建・查看・解包）、gzip・bzip2・xz、备份注意事项"
+            }
+          }
+        },
+        "processes": {
+          "title": "进程与启动",
+          "items": {
+            "processes": {
+              "title": "查看与停止进程",
+              "topics": "ps・top・pstree・uptime、PID、信号（TERM・KILL・HUP）、kill・pkill・killall・pgrep"
+            },
+            "jobs": {
+              "title": "作业与后台",
+              "topics": "&、Ctrl+Z、jobs・fg・bg、nohup、tmux"
+            },
+            "systemd": {
+              "title": "启动流程与 systemd",
+              "topics": "从 UEFI 到登录、单元与目标、systemctl（status・start・enable・mask・isolate・set-default）"
+            }
+          }
+        },
+        "scripting": {
+          "title": "Shell 设置与脚本",
+          "items": {
+            "environment": {
+              "title": "配置 Shell 环境",
+              "topics": "~/.bashrc 与 ~/.profile、读取顺序、PATH、alias、source、; && ||"
+            },
+            "basics": {
+              "title": "编写 Shell 脚本",
+              "topics": "#!、执行权限、参数（$1・$#・$@・$0・shift）、退出状态（$?・exit）、bash -x 与 bash -v"
+            },
+            "control": {
+              "title": "条件、循环、函数",
+              "topics": "if 与 test、case、for、while、函数、trap、不同 Shell 的差异"
+            }
+          }
+        },
+        "accounts": {
+          "title": "用户与权限管理",
+          "items": {
+            "users": {
+              "title": "用户与用户组",
+              "topics": "useradd・usermod・userdel・groupadd、passwd、id、/etc/passwd・/etc/shadow・/etc/group、/etc/skel"
+            },
+            "privileges": {
+              "title": "sudo 与账户保护",
+              "topics": "su 与 sudo、visudo、密码期限（chage）、锁定账户、登录历史（last・w）、ulimit、TMOUT"
+            }
+          }
+        },
+        "packages": {
+          "title": "软件管理",
+          "items": {
+            "debian": {
+              "title": "apt 与 dpkg（Debian 系）",
+              "topics": "软件源与密钥、apt update 与 upgrade、搜索・安装・删除、apt-cache・apt-file、dpkg、dpkg-reconfigure"
+            },
+            "rpm": {
+              "title": "dnf 与 rpm（RHEL 系）",
+              "topics": "软件源设置、dnf 的用法、epel-release、用 rpm 查询、签名与依赖关系"
+            }
+          }
+        },
+        "disks": {
+          "title": "硬件与磁盘",
+          "items": {
+            "hardware": {
+              "title": "硬件与内核模块",
+              "topics": "lspci・lsusb、/proc・/sys・/dev、udev、lsmod・modprobe・rmmod、存储设备的种类"
+            },
+            "partitions": {
+              "title": "分区与 LVM",
+              "topics": "MBR 与 GPT、UEFI 与 ESP、fdisk・gdisk・parted、分区方案、LVM 的原理"
+            },
+            "filesystems": {
+              "title": "文件系统与挂载",
+              "topics": "ext4・XFS 等的区别、mkfs、mount・umount、/etc/fstab 与 UUID、df・du、交换空间"
+            }
+          }
+        },
+        "network": {
+          "title": "网络",
+          "items": {
+            "protocols": {
+              "title": "地址与端口",
+              "topics": "MAC 地址与 IP 地址、子网与 CIDR、默认网关、TCP・UDP・ICMP、常用端口号"
+            },
+            "configuration": {
+              "title": "网络设置",
+              "topics": "ip、NetworkManager（nmcli）、Netplan、ifupdown、查看无线（iw）、/etc/hosts 与 /etc/resolv.conf"
+            },
+            "troubleshooting": {
+              "title": "连不上时的排查",
+              "topics": "逐步排查、ping、ip route、dig・host、ss、nc、traceroute・tracepath、修复默认路由"
+            },
+            "transfer": {
+              "title": "传输与获取文件",
+              "topics": "scp、curl・wget、用 sha256sum・md5sum 校验"
+            }
+          }
+        },
+        "operations": {
+          "title": "系统运维",
+          "items": {
+            "scheduling": {
+              "title": "定时执行",
+              "topics": "crontab 的写法、/etc/crontab 与 cron.d、anacron、at、systemd 定时器、使用者限制"
+            },
+            "logging": {
+              "title": "查看与管理日志",
+              "topics": "/var/log、journalctl、rsyslog 的设置与转发、logger・systemd-cat、logrotate"
+            },
+            "time": {
+              "title": "时间同步",
+              "topics": "系统时钟与 RTC（hwclock）、timedatectl、时区（/etc/localtime・TZ）、chrony、systemd-timesyncd"
+            },
+            "localization": {
+              "title": "语言与字符编码",
+              "topics": "LANG・LC_ALL、locale・localectl、使用 LANG=C 的原因、UTF-8 与 ISO-2022-JP 等、iconv"
+            }
+          }
+        },
+        "security": {
+          "title": "安全",
+          "items": {
+            "services": {
+              "title": "关闭开放的端口",
+              "topics": "ss・nmap・lsof・fuser、停止不用的服务、firewalld（firewall-cmd）、ufw"
+            },
+            "ssh-keys": {
+              "title": "SSH 公钥认证",
+              "topics": "公钥与私钥、ssh-keygen、ssh-copy-id、~/.ssh 的内容、ssh-agent、端口转发"
+            },
+            "gpg": {
+              "title": "用 GnuPG 加密与签名",
+              "topics": "创建与交换密钥、加密与解密、签名与验证、公钥算法的区别"
+            }
+          }
+        },
+        "setup": {
+          "title": "系统准备",
+          "items": {
+            "access": {
+              "title": "连接、断开与关机",
+              "topics": "控制台与 SSH、密码认证与公钥认证、logout・exit、shutdown・reboot・poweroff・halt"
+            },
+            "install": {
+              "title": "安装 Linux",
+              "topics": "ISO 与启动顺序、安装时的选项、用 uname・lsblk・hostnamectl 确认"
+            },
+            "desktop": {
+              "title": "桌面环境",
+              "topics": "Wayland 与 X11、XWayland、显示管理器（GDM・SDDM）、GNOME 与 KDE Plasma、DISPLAY 与 WAYLAND_DISPLAY"
+            }
+          }
+        },
+        "cloud": {
+          "title": "虚拟化与云",
+          "items": {
+            "containers": {
+              "title": "虚拟机与容器",
+              "topics": "物理机・虚拟机・容器的区别、Hypervisor 型与宿主型、systemd-detect-virt、docker container run・ls"
+            },
+            "cloud": {
+              "title": "在云上使用 Linux",
+              "topics": "与本地部署的区别、易失性磁盘、区域、维护与重启、多因素认证与访问路径"
+            }
+          }
+        },
+        "culture": {
+          "title": "开源",
+          "items": {
+            "licenses": {
+              "title": "开源与许可证",
+              "topics": "开源的定义、GPL・AGPL・LGPL・MPL・BSD・MIT・Apache 的区别、参与社区"
+            }
+          }
+        }
+      }
     }
   }
 }
