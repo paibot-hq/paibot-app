@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "use-intl";
+import CodeEditor from "./code-editor";
+import CodeOutput from "./code-output";
 import ToolLayout from "./tool-layout";
 import controls from "./tool-controls.module.css";
 import styles from "./code-playground.module.css";
@@ -51,10 +53,7 @@ export default function CodePlayground({ title, intro, storageKey, languages }: 
   const [elapsed, setElapsed] = useState(0);
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-  const editorRef = useRef<HTMLTextAreaElement | null>(null);
-  const gutterRef = useRef<HTMLDivElement | null>(null);
   const stoppedRef = useRef(false);
-  const tabLeaves = useRef(false);
   const loaded = useRef(new Set<string>());
   const selection = useRef(0);
 
@@ -155,49 +154,7 @@ export default function CodePlayground({ title, intro, storageKey, languages }: 
     } catch { /* clipboard refused */ }
   }
 
-  // Typing that keeps the browser's undo history: execCommand where it works, else a plain replacement.
-  function type(editor: HTMLTextAreaElement, text: string, from = editor.selectionStart, to = editor.selectionEnd) {
-    editor.setSelectionRange(from, to);
-    if (!document.execCommand("insertText", false, text)) {
-      editor.setRangeText(text, from, to, "end");
-      edit(editor.value);
-    }
-  }
-
-  function keys(event: KeyboardEvent<HTMLTextAreaElement>) {
-    const editor = event.currentTarget;
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); run(); return; }
-    if (event.key === "Escape") { tabLeaves.current = true; return; }
-    if (event.key === "Tab" && !tabLeaves.current) {
-      event.preventDefault();
-      const { selectionStart: start, selectionEnd: end, value } = editor;
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      if (start === end && !event.shiftKey) { type(editor, indent); return; }
-      // Several lines (or Shift+Tab): indent or unindent each whole line.
-      // A selection that ends just after a line break does not take in the next line.
-      const lineEnd = value.indexOf("\n", end > start && value[end - 1] === "\n" ? end - 1 : end);
-      const stop = lineEnd === -1 ? value.length : lineEnd;
-      const lines = value.slice(lineStart, stop).split("\n");
-      const changed = lines.map(line => (event.shiftKey ? line.replace(new RegExp(`^( {1,${indent.length}}|\\t)`), "") : indent + line)).join("\n");
-      type(editor, changed, lineStart, stop);
-      editor.setSelectionRange(lineStart, lineStart + changed.length);
-      return;
-    }
-    tabLeaves.current = false;
-    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.nativeEvent.isComposing) {
-      // A new line keeps the indentation of the one before, one step more after a line that opens a block.
-      const { selectionStart: start, value } = editor;
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      const before = value.slice(lineStart, start);
-      const current = /^[ \t]*/.exec(before)![0];
-      event.preventDefault();
-      type(editor, `\n${current}${opensBlock.test(before.trimEnd()) ? indent : ""}`);
-    }
-  }
-
-  const lineCount = code.split("\n").length;
   const busy = status === "running";
-  const shown = merge(output);
 
   return (
     <ToolLayout title={title}>
@@ -221,25 +178,7 @@ export default function CodePlayground({ title, intro, storageKey, languages }: 
         <button type="button" className={styles.secondary} onClick={copyLink}>{copied ? t("copied") : t("copyLink")}</button>
       </div>
       <div className={styles.workspace}>
-        <div className={styles.editor}>
-          <div ref={gutterRef} className={styles.gutter} aria-hidden="true">
-            {Array.from({ length: lineCount }, (_, i) => <div key={i} data-error={errorLine === i + 1 || undefined}>{i + 1}</div>)}
-          </div>
-          <textarea
-            ref={editorRef}
-            className={styles.code}
-            value={code}
-            onChange={event => edit(event.target.value)}
-            onKeyDown={keys}
-            onScroll={event => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            autoComplete="off"
-            wrap="off"
-            aria-label={t("editorLabel")}
-          />
-        </div>
+        <CodeEditor value={code} onChange={edit} onRun={run} indent={indent} opensBlock={opensBlock} errorLine={errorLine} label={t("editorLabel")} />
         <div className={styles.side}>
           {language.aside}
           {language.stdin && (
@@ -262,13 +201,8 @@ export default function CodePlayground({ title, intro, storageKey, languages }: 
               </span>
             </div>
             <div className={styles.result} data-playground="output">
-              {shown.length === 0 && status !== "running" && <p className={styles.empty}>{t("empty")}</p>}
-              {shown.map((item, index) => {
-                if (item.kind === "table") return <ResultTable key={index} item={item} />;
-                if (item.kind === "changed") return <p key={index} className={styles.note}>{t("changed", { count: item.count })}</p>;
-                if (item.kind === "limit") return <p key={index} className={styles.note}>{t("limit")}</p>;
-                return <pre key={index} className={styles.text} data-kind={item.kind}>{item.text}</pre>;
-              })}
+              {output.length === 0 && status !== "running" && <p className={styles.empty}>{t("empty")}</p>}
+              <CodeOutput items={output} />
             </div>
           </section>
         </div>
@@ -276,31 +210,5 @@ export default function CodePlayground({ title, intro, storageKey, languages }: 
       <p className={controls.label}>{t("keys")}</p>
       {language.hint && <div className={styles.hint}>{language.hint}</div>}
     </ToolLayout>
-  );
-}
-
-// Text written in many small pieces reads as one block per stream.
-function merge(items: OutputItem[]) {
-  const list: OutputItem[] = [];
-  for (const item of items) {
-    const last = list[list.length - 1];
-    if (last && (item.kind === "stdout" || item.kind === "stderr") && last.kind === item.kind) list[list.length - 1] = { kind: item.kind, text: last.text + item.text };
-    else list.push(item);
-  }
-  return list;
-}
-
-function ResultTable({ item }: { item: Extract<OutputItem, { kind: "table" }> }) {
-  const t = useTranslations("App.codePlayground");
-  return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead><tr>{item.columns.map((column, i) => <th key={i} scope="col">{column}</th>)}</tr></thead>
-        <tbody>
-          {item.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} data-null={cell === null || undefined}>{cell === null ? "NULL" : String(cell)}</td>)}</tr>)}
-        </tbody>
-      </table>
-      <p className={styles.note}>{item.total > item.rows.length ? t("rowsShown", { total: item.total, count: item.rows.length }) : t("rows", { count: item.total })}</p>
-    </div>
   );
 }

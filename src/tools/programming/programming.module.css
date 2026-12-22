@@ -1,0 +1,77 @@
+/* The programming lessons (/programming). The lesson body uses the books' lesson styles (components/practice/lesson.module.css) and the
+   cells the code runner's (components/code-playground.module.css); these are what they add. */
+.code { padding: .05rem .35rem; border-radius: 5px; background: color-mix(in srgb, var(--line) 55%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+.make { margin: 1rem 0 0; padding: .7rem 1rem; border: 1px solid var(--accent); border-radius: var(--radius); }
+.make span, .helpLabel, .tipLabel, .guessLabel, .exerciseLabel { display: block; font-size: .8rem; font-weight: 700; color: var(--accent); }
+.block { margin: .8rem 0 0; }
+.tip { margin: .8rem 0 0; padding: .1rem 0 .1rem .75rem; border-left: 3px solid var(--accent); }
+.trap { margin: .8rem 0 0; padding: .1rem 0 .1rem .75rem; border-left: 3px solid var(--error); }
+.trap .tipLabel { color: var(--error); }
+.list { margin: .6rem 0 0; padding-left: 1.4rem; }
+.scroll { overflow-x: auto; margin: .8rem 0 0; }
+.table { border-collapse: collapse; font-size: .95rem; }
+.table th, .table td { padding: .35rem .7rem; border: 1px solid var(--line); text-align: left; }
+.table th { background: var(--surface); }
+.guess { margin: 1rem 0 0; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.guess pre { margin: .5rem 0; padding: .6rem .8rem; overflow-x: auto; border-radius: 8px; background: var(--surface-strong); border: 1px solid var(--line);
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* A cell: editor, the row of keys (touch screens only), the run bar, the output and what it means. */
+.cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin: .9rem 0 0; }
+.cell textarea { font-size: 16px; line-height: 1.6; }
+.cell textarea, .cell [aria-hidden='true'] { overflow-wrap: normal; }
+.cell > div:first-child { font-size: 16px; }
+.keys { display: none; gap: .3rem; overflow-x: auto; }
+.keys button { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--text); font: 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (pointer: coarse) { .keys { display: flex; } }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.bar button { min-height: 44px; }
+.status { color: var(--muted); font-size: .88rem; }
+.output { max-height: 24rem; }
+.help { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--error); background: var(--surface); }
+.helpLabel { color: var(--error); }
+
+.exercise { margin: 1.2rem 0 0; padding: .9rem 1rem 1rem; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: var(--radius); background: var(--surface); }
+.exercise[data-done] { border-color: var(--success); }
+.exerciseHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
+.exerciseHead h3 { margin: 0; font-size: 1.05rem; }
+.exerciseLabel { display: inline; }
+.done { margin-left: auto; font-size: .85rem; font-weight: 700; color: var(--success); }
+.report { padding: .7rem .9rem; border: 1px solid var(--error); border-radius: 8px; }
+.report[data-ok] { border-color: var(--success); }
+.report p { margin: .2rem 0 0; }
+.report .verdict { margin: 0; font-weight: 700; color: var(--error); }
+.report[data-ok] .verdict { color: var(--success); }
+.compare { margin: .6rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+.compare pre, .compare > div > div { margin: .15rem 0 0; padding: .45rem .7rem; overflow-x: auto; border-radius: 6px; background: #0b1020; color: #e2e8f0;
+  font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare > div > div { white-space: normal; }
+.compare > div > span { font-size: .82rem; color: var(--muted); }
+.report .compareLabel { font-weight: 600; }
+.report .small, .small { font-size: .85rem; color: var(--muted); }
+.aids ul { margin: .2rem 0 .3rem; padding-left: 1.2rem; }
+.link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.answer { margin: .3rem 0 0; padding: .7rem .9rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-strong);
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.practice { margin-top: 2.6rem; padding-top: 1rem; border-top: 3px double var(--line); scroll-margin-top: 1.5rem; }
+.level { padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+
+/* The tables of the SQL lessons, folded, above the first step and kept at hand while scrolling. */
+.tables { margin: 1rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-strong); }
+.tables > summary { padding: 0 1rem; }
+.tablesBody { padding: 0 1rem .9rem; }
+.switch { display: flex; flex-wrap: wrap; gap: .4rem; }
+.switch button { min-height: 44px; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
+.switch button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.data { max-height: 18rem; overflow: auto; margin: .6rem 0 0; }
+.data .table { font-size: .85rem; }
+.data th small { display: block; font-weight: 400; color: var(--muted); }
+.data td { white-space: nowrap; }
+.data td[data-null] { color: var(--muted); font-style: italic; }
+
+.chapter { width: min(100%, 720px); margin: 1.8rem auto 0; }
+.chapter h2 { margin: 0; font-size: 1.1rem; }
+.lessonAbout { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; }

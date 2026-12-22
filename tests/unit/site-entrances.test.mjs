@@ -6,7 +6,7 @@ test('an entrance is kept for every public page of the site, without a trailing 
   const cases = {
     '/ja': '/ja', '/en/': '/en', '/ja/noise': '/ja/noise', '/ja/articles/llm-models/': '/ja/articles/llm-models',
     '/ja/math/linear-function/slope': '/ja/math/linear-function/slope', '/ja/learn': '/ja/learn',
-    '/ja/workshop/rent/2': '/ja/workshop/rent/2', '/ja/ai-ds/stats/mean': '/ja/ai-ds/stats/mean', '/zh/about': '/zh/about',
+    '/ja/workshop/rent/2': '/ja/workshop/rent/2', '/ja/programming/python/variables': '/ja/programming/python/variables', '/ja/ai-ds/stats/mean': '/ja/ai-ds/stats/mean', '/zh/about': '/zh/about',
   };
   for (const [path, page] of Object.entries(cases)) assert.equal(entrancePage(path), page, path);
 });
