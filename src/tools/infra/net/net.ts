@@ -404,6 +404,8 @@ export class Net {
     const near = this.segment(from);
     for (const l3 of near.keys()) if (l3.ip === ip || l3.more.some(m => m.ip === ip)) { to = l3; mac = l3.mac; break; }
     if (!to) { const group = this.view.groups.find(g => g.vip === ip && g.active && near.has(g.active)); if (group) { to = group.active!; mac = this.virtualMac(group); } }
+    // A router answers for the addresses it translates to, when they belong to this segment.
+    if (!to) for (const l3 of near.keys()) if (isNetwork(l3.dev) && l3.ip !== null && inNet(ip, l3.ip, l3.length) && this.natOwns(l3.dev, ip)) { to = l3; mac = l3.mac; break; }
     // Proxy ARP: a router on the segment that knows a way elsewhere answers in the owner's place.
     if (!to) for (const l3 of near.keys()) if (isNetwork(l3.dev) && this.routing(l3.dev) && l3.ip !== null && !has(section(l3.dev, `interface ${l3.name}`), 'no ip proxy-arp')) { const route = this.lookup(l3.dev, ip); if (route && route.iface !== l3.name) { to = l3; mac = l3.mac; break; } }
     if (!to || !this.carry(from, to, 'arp') || !this.carry(to, from, 'arp')) return null;
@@ -562,6 +564,7 @@ export class Net {
       link.dr = dr?.v.rid ?? 0; link.bdr = bdr?.v.rid ?? 0;
       link.state = link.dr === v.rid ? 'DR' : link.bdr === v.rid ? 'BDR' : 'DROTH';
     }
+    for (const dev of routers) for (const slot of Object.keys(dev.dr)) if (slot.startsWith('v6-') === six) delete dev.dr[slot];
     for (const { dev, link } of everyone) if (link.dr) dev.dr[`${six ? 'v6-' : ''}${link.l3.name}`] = { dr: link.dr, bdr: link.bdr };
     for (const a of everyone) a.link.neighbors = mateOf.get(a)!.map(b => {
       const role = a.link.point ? '-' : b.v.rid === a.link.dr ? 'DR' : b.v.rid === a.link.bdr ? 'BDR' : 'DROTHER';
@@ -712,7 +715,7 @@ export class Net {
     const src = this.source(dev, dst) ?? this.l3(dev).find(i => i.up && i.ip !== null)?.ip ?? 0;
     const result = this.exchange(dev, { src, dst, proto: 'tcp', sport: 49152 + dev.index * 100 + (this.data.clock % 90), dport: port, ttl: 255 });
     if (!result.ok) return result.why === 'prohibited' ? 'prohibited' : 'timeout';
-    return this.listens(result.at ?? dev, port, result.packet.src) ? 'open' : 'refused';
+    return this.listens(result.at ?? dev, result.packet.dport, result.packet.src) ? 'open' : 'refused';
   }
   listens(dev: Device, port: number, from: number): boolean {
     if (isHostKind(dev)) return Boolean(dev.spec.tcp?.includes(port));
@@ -756,7 +759,15 @@ export class Net {
   }
 
   // ---- NAT
-  private natRules(dev: Device) { return globals(dev).lines.filter(line => line.text.startsWith('ip nat inside source ')).map(line => line.text.slice(21)); }
+  private natRules(dev: Device) { return globals(dev).lines.filter(line => line.text.startsWith('ip nat inside source ')).map(line => line.text.slice(21).replace(' interface ', line.text.includes(' static ') ? ' ' : ' interface ')); }
+  private natOwns(dev: Device, ip: number) {
+    return this.natRules(dev).some(rule => {
+      const fixed = /^static (?:(?:tcp|udp) \S+ \d+|\d\S+) (\d\S+)/.exec(rule), pool = /^list \S+ pool (\S+)/.exec(rule);
+      if (fixed) return parseIp(fixed[1]) === ip;
+      const [first, last] = pool ? (value(globals(dev), `ip nat pool ${pool[1]}`) ?? '').split(' ').map(text => parseIp(text) ?? -1) : [-1, -1];
+      return first >= 0 && ip >= first && ip <= last;
+    });
+  }
   private natOut(dev: Device, p: Packet, out: L3): boolean {
     const text = (ip: number, port: number) => p.proto === 'icmp' || port ? `${ipText(ip)}:${port}` : ipText(ip);
     for (const rule of this.natRules(dev)) {

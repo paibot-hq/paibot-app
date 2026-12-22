@@ -122,7 +122,7 @@ export function vlans(net: Net, dev: Device, full: boolean): string {
   const members = (id: number) => switchPorts(dev).filter(name => { const s = section(dev, `interface ${name}`); if (has(s, 'no switchport') || net.view.bundled.has(`${dev.name} ${name}`)) return false; const port = ports.find(p => p.name === name); return !(port?.mode === 'trunk' && (port.up || value(s, 'switchport mode') === 'trunk')) && (Number(value(s, 'switchport access vlan') ?? 1) === id || value(s, 'switchport voice vlan') === String(id)); }).map(shortName);
   const rows = [...all, ...([[1002, 'fddi-default'], [1003, 'token-ring-default'], [1004, 'fddinet-default'], [1005, 'trnet-default']] as [number, string][])].flatMap(([id, name]) => {
     const list = id > 1001 && id < 1006 ? [] : members(id), first = `${pad(id, 4)} ${pad(name, 32)} ${pad(id > 1001 && id < 1006 ? 'act/unsup' : 'active', 9)}`;
-    const groups = Array.from({ length: Math.ceil(list.length / 4) }, (_, i) => list.slice(i * 4, i * 4 + 4).join(', '));
+    const wide = list.some(name => name.length > 6) ? 3 : 4, groups = Array.from({ length: Math.ceil(list.length / wide) }, (_, i) => list.slice(i * wide, i * wide + wide).join(', '));
     return [`${first} ${groups[0] ?? ''}`.trimEnd(), ...groups.slice(1).map(text => `${' '.repeat(48)}${text}`)];
   });
   return lines('', 'VLAN Name                             Status    Ports', '---- -------------------------------- --------- -------------------------------', rows, full && ['', 'VLAN Type  SAID       MTU   Parent RingNo BridgeNo Stp  BrdgMode Trans1 Trans2', '---- ----- ---------- ----- ------ ------ -------- ---- -------- ------ ------', ...[...all.keys()].map(id => `${pad(id, 4)} enet  ${100000 + id}     1500  -      -      -        -    -        0      0   `), '']);
@@ -301,7 +301,7 @@ export function accessLists(dev: Device, only?: string): string {
   }));
 }
 export function nat(net: Net, dev: Device): string {
-  const fixed = globals(dev).lines.map(line => /^ip nat inside source static (?:(tcp|udp) )?(\S+) (?:(\d+) )?(\S+)(?: (\d+))?$/.exec(line.text)).filter(m => m !== null).map(m => ({ proto: m[1] ?? '---', insideGlobal: `${/^\d/.test(m[4]) ? m[4] : ipText(net.l3(dev, m[4])[0]?.ip ?? 0)}${m[5] ? `:${m[5]}` : ''}`, insideLocal: `${m[2]}${m[3] ? `:${m[3]}` : ''}`, outsideLocal: '---', outsideGlobal: '---' }));
+  const fixed = globals(dev).lines.map(line => /^ip nat inside source static (?:(tcp|udp) )?(\S+) (?:(\d+) )?(\S+)(?: (\d+))?$/.exec(line.text.replace(' interface ', ' '))).filter(m => m !== null).map(m => ({ proto: m[1] ?? '---', insideGlobal: `${/^\d/.test(m[4]) ? m[4] : ipText(net.l3(dev, m[4])[0]?.ip ?? 0)}${m[5] ? `:${m[5]}` : ''}`, insideLocal: `${m[2]}${m[3] ? `:${m[3]}` : ''}`, outsideLocal: '---', outsideGlobal: '---' }));
   const list = [...dev.nat, ...fixed];
   return list.length ? lines('Pro  Inside global         Inside local          Outside local         Outside global', list.map(e => `${pad(e.proto, 3)}  ${pad(e.insideGlobal, 21)} ${pad(e.insideLocal, 21)} ${pad(e.outsideLocal, 21)} ${e.outsideGlobal}`), `Total number of translations: ${list.length}`) : 'Total number of translations: 0';
 }

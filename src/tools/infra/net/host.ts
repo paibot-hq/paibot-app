@@ -118,6 +118,7 @@ function ping({ net, dev }: HostTalk, args: string[]): string {
   const ip = resolveName(net, dev, target);
   if (ip === null) return os === 'windows' ? `ping 要求ではホスト ${target} が見つかりませんでした。ホスト名を確認してもう一度実行してください。` : `ping: ${target}: ${os === 'mac' ? 'Unknown host' : 'Name or service not known'}`;
   const shown = ipText(ip), named = target === shown, r = net.ping(dev, ip), i = me(net, dev), ttl = ttlOf(r.at, r.back?.hops.length ?? 1);
+  for (let i = 1; i < Math.min(count, 5); i++) net.ping(dev, ip);
   if (os === 'windows') {
     const row = r.ok ? `${shown} からの応答: バイト数 =32 時間 <1ms TTL=${ttl}` : r.from !== undefined && r.at !== dev ? `${ipText(r.from)} からの応答: ${r.why === 'prohibited' ? '宛先ネットワークに到達できません。' : r.why === 'ttl' ? '転送中に TTL が期限切れになりました。' : '宛先ホストに到達できません。'}` : i?.ip == null || !i.up || r.why === 'source' ? 'PING: 転送に失敗しました。一般エラーです。' : inNet(ip, i.ip, i.length) || !net.segment(i).size ? `${ipText(i.ip)} からの応答: 宛先ホストに到達できません。` : r.at === dev ? `${ipText(i.ip)} からの応答: 宛先ホストに到達できません。` : '要求がタイムアウトしました。';
     const heard = r.ok || / からの応答/.test(row);
@@ -182,7 +183,7 @@ function ipconfig({ net, dev }: HostTalk, args: string[]): string {
   const row = (label: string, text: string) => `   ${label}: ${text}`;
   if (!i?.up) return ['', 'Windows IP 構成', '', '', 'イーサネット アダプター イーサネット:', '', row('メディアの状態. . . . . . . . . . . .', 'メディアは接続されていません'), row('接続固有の DNS サフィックス . . . . .', '')].join('\n');
   // Without an answer from a DHCP server Windows gives itself an address.
-  const auto = dev.spec.ip === 'dhcp' && !lease, own = i.ip !== null ? ipText(i.ip) : `169.254.${20 + dev.index}.${100 + dev.index}`;
+  const auto = i.ip === null, own = i.ip !== null ? ipText(i.ip) : `169.254.${20 + dev.index}.${100 + dev.index}`;
   return ['', 'Windows IP 構成', '', ...(all ? [row('ホスト名. . . . . . . . . . . . . . . .', dev.name), row('プライマリ DNS サフィックス . . . . .', ''), ''] : []), '', 'イーサネット アダプター イーサネット:', '', row('接続固有の DNS サフィックス . . . . .', lease?.domain ?? ''), ...(all ? [row('説明. . . . . . . . . . . . . . . . . .', 'Ethernet Adapter'), row('物理アドレス. . . . . . . . . . . . . .', colons(mac, '-').toUpperCase()), row('DHCP 有効 . . . . . . . . . . . . . .', dev.spec.ip === 'dhcp' ? 'はい' : 'いいえ'), row('自動構成有効. . . . . . . . . . . . . .', 'はい')] : []),
     ...i.v6.map(a => row('IPv6 アドレス . . . . . . . . . . . .', ip6Text(a.ip, false))), row('リンクローカル IPv6 アドレス. . . . .', `${ip6Text(i.ll!, false)}%11`), row(auto ? '自動構成 IPv4 アドレス. . . . . . . .' : 'IPv4 アドレス . . . . . . . . . . . .', own), row('サブネット マスク . . . . . . . . . .', auto ? '255.255.0.0' : ipText(maskOf(i.length))), row('デフォルト ゲートウェイ . . . . . . .', gateway ? ipText(gateway) : ''),
     ...(all ? [...(lease ? [row('DHCP サーバー . . . . . . . . . . . .', ipText(lease.server))] : []), row('DNS サーバー. . . . . . . . . . . . . .', dns ? ipText(dns) : '')] : [])].join('\n');

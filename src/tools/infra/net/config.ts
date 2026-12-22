@@ -86,7 +86,7 @@ function entry(w: Work, s: Section, words: string[], seq?: number): boolean {
   s.lines.push({ key: String(rank), text: list[0] === 'remark' ? text : `${rank} ${text}`, rank });
   return true;
 }
-const numbered = (kind: 'standard' | 'extended'): Conf['run'] => (w, v, _, words) => { const s = newSection(w.dev, `ip access-list ${kind} ${v.id}`); return words.length < 3 && w.no ? (removeSection(w.dev, s.head), true) : entry(w, s, words.slice(2)); };
+const numbered = (kind: 'standard' | 'extended'): Conf['run'] => (w, v, _, words) => { const s = newSection(w.dev, `ip access-list ${kind} ${v.id}`); return entry(w, s, words.slice(2)); };
 const inside: Conf['run'] = (w, v, _, words) => entry(w, w.at[0], v.seq ? words.slice(1) : words, v.seq ? Number(v.seq) : undefined);
 
 const login: Conf['run'] = (w, v, _, words) => {
@@ -164,7 +164,7 @@ const GLOBAL: Conf[] = [
   c(103, 'ip access-list resequence <word> <from=n> <step=n>', { run(w, v) { const s = sections(w.dev, 'ip access-list ').find(x => x.head.endsWith(` ${v.word}`)); if (s) [...s.lines].sort((a, b) => a.rank - b.rank).forEach((line, i) => { line.rank = Number(v.from) + i * Number(v.step); line.key = String(line.rank); line.text = line.text.replace(/^\d+/, String(line.rank)); }); return true; } }),
   c(98, 'ip nat pool <word> <ip> <to=ip> (netmask <mask>|prefix-length <n:1-32>)', { key: '4' }),
   c(99, 'ip nat inside source static <ip> <to=ip>'),
-  c(99, 'ip nat inside source static (tcp|udp) <ip> <a=n:1-65535> (<to=ip>|interface <if>) <b=n:1-65535>', { text: (_, words) => words.filter(word => word !== 'interface').join(' ') }),
+  c(99, 'ip nat inside source static (tcp|udp) <ip> <a=n:1-65535> (<to=ip>|interface <if>) <b=n:1-65535>'),
   c(99, 'ip nat inside source list <word> (interface <if>|pool <pool=word>) [overload]', { run(w, v, text) { if (w.no) { w.dev.nat = []; return; } put(globals(w.dev), { key: `ip nat inside source list ${v.word}`, text: v.if && !text.endsWith(' overload') ? `${text} overload` : text, rank: 99 }); return true; } }),
   c(12, 'logging buffered [<n:4096-2147483647>]', { key: 'logging buffered' }),
   c(12, 'logging console [emergencies|alerts|critical|errors|warnings|notifications|informational|debugging]', { neg: true, key: 'logging console' }),
@@ -403,17 +403,21 @@ export function grammarOf(mode: Mode, dev: Device): Grammar<Conf> {
 
 // Carries out one line already read. `short`: it stopped early, after "no".
 export function perform(entry: Conf | undefined, w: Work, text: string, words: string[], v: Values) {
+  // A numbered list goes as a whole, whichever of its lines is named.
+  const list = w.no && /^access-list (\d+)/.exec(text);
+  if (list) { for (const kind of ['standard', 'extended']) removeSection(w.dev, `ip access-list ${kind} ${list[1]}`); return; }
   if (!entry) { for (const s of w.at) if (!drop(s, line => line.text === text || line.text.startsWith(`${text} `))) removeSection(w.dev, text); return; }
   const line = entry.text?.(v, words) ?? text;
-  if (entry.run?.(w, v, line, words)) return;
+  // What is set on a bundle is set on its ports.
+  const copy = () => { for (const s of w.at) if (s.head.startsWith('interface Port-channel') && /^(no )?switchport/.test(line)) for (const m of members(w.dev, s.head.slice(10))) { m.lines = m.lines.filter(old => !old.text.startsWith('switchport')); for (const old of s.lines) if (old.text.startsWith('switchport')) put(m, { ...old }); } };
+  if (entry.run?.(w, v, line, words)) { copy(); return; }
   const id = entry.key === undefined ? line : /^\d$/.test(entry.key) ? line.split(' ').slice(0, Number(entry.key)).join(' ') : entry.key;
   for (const s of w.at) {
     if (entry.neg) { drop(s, old => old.key === id || old.key === `no ${id}`); if (w.no) put(s, { key: `no ${id}`, text: `no ${id}`, rank: entry.rank }); else if (line !== id) put(s, { key: id, text: line, rank: entry.rank }); }
     else if (w.no) drop(s, old => old.key === id || old.text === line || old.text.startsWith(`${line} `));
     else put(s, { key: id, text: line, rank: entry.rank });
-    // What is set on a bundle is set on its ports.
-    if (s.head.startsWith('interface Port-channel') && /^(no )?switchport/.test(line)) for (const m of members(w.dev, s.head.slice(10))) { m.lines = m.lines.filter(old => !old.text.startsWith('switchport')); for (const old of s.lines) if (old.text.startsWith('switchport')) put(m, { ...old }); }
   }
+  copy();
 }
 
 // The configuration a device comes with.
