@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../ai-ds/demos/shared';
 import type { WorkshopLab } from '../../workshop/labs';
 import { Bar, Choices, DataTable } from '../../workshop/labs/parts';
-import { BAGS, EXAMPLE, MAIL, after, answers, bagOdds, groups, toShare, type Test } from './positive-math';
+import { BAGS, BAG_SEED, EXAMPLE, MAIL, after, answers, bagOdds, groups, pickBag, toShare, wholeOdds, type Bag, type Test } from './positive-math';
 import { seeded, type Random } from './random';
 
 // 課題6「陽性なら本当に病気？」's demos:
@@ -70,6 +70,7 @@ function Wholes() {
     <p className={f.status} aria-live="polite">{whole === 'all' ? '割合を考える前に、全体を選んでください'
       : whole === 'ill' ? `病気の人 ${fmt(g.ill, 0)}人のうち、陽性は ${fmt(g.hit, 0)}人：${percent(g.hit / g.ill, 0)}`
         : `陽性の人 ${fmt(g.hit + g.alarm, 0)}人のうち、病気は ${fmt(g.hit, 0)}人：${percent(g.hit / (g.hit + g.alarm))}`}</p>
+    <p className={f.readout}>{NOTE}</p>
   </DemoCard>;
 }
 
@@ -83,17 +84,17 @@ function Prior() {
     <Bar labelWidth="9em" label="陽性 → 病気" share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
     <Bar labelWidth="9em" label="陰性 → 病気でない" share={a.ifNegative} value={percent(a.ifNegative)} tone="success" />
     <p className={f.status} aria-live="polite">陽性 {fmt(g.hit + g.alarm, 0)}人のうち、病気の人は {fmt(g.hit, 0)}人（{percent(a.ifPositive)}）</p>
-    <p className={f.readout}>棒は、陽性の人が病気である割合と、陰性の人が病気でない割合。検査の性能は変えていません。見つける割合は 90%、間違えて陽性にする割合は 10% のままです。</p>
+    <p className={f.readout}>棒は、陽性の人が病気である割合と、陰性の人が病気でない割合。検査の性能は変えていません。見つける割合は 90%、間違えて陽性にする割合は 10% のままです。{NOTE}</p>
   </DemoCard>;
 }
 
-const against = (odds: number) => (odds >= 1 ? `${fmt(odds, odds >= 10 ? 0 : 1)} 対 1` : `1 対 ${fmt(1 / odds, 1 / odds >= 10 ? 0 : 1)}`);
+const against = (results: readonly boolean[]) => wholeOdds(results).join(' 対 ');
 function Again() {
   const [results, setResults] = useState<readonly boolean[]>([]);
   const odds = after(EXAMPLE, results);
-  const rows = [['検査の前', '', against(after(EXAMPLE, [])), percent(EXAMPLE.prior)], ...results.map((positive, i) => {
+  const rows = [['検査の前', '', against([]), percent(EXAMPLE.prior)], ...results.map((positive, i) => {
     const o = after(EXAMPLE, results.slice(0, i + 1));
-    return [`${i + 1}回目：${positive ? '陽性' : '陰性'}`, positive ? '× 9' : '÷ 9', against(o), percent(toShare(o))];
+    return [`${i + 1}回目：${positive ? '陽性' : '陰性'}`, positive ? '× 9' : '÷ 9', against(results.slice(0, i + 1)), percent(toShare(o))];
   })];
   return <DemoCard title="結果が出るたびに、オッズを更新する">
     <DataTable head={['', '倍率', 'オッズ', '確率']} rows={rows} marked={rows.length - 1} />
@@ -103,18 +104,18 @@ function Again() {
       <button type="button" className={f.button} onClick={() => setResults([])}>はじめから</button>
     </div>
     <Bar label="病気の確率" share={toShare(odds)} value={percent(toShare(odds))} tone="error" strong />
-    <p className={f.status} aria-live="polite">{results.length === 0 ? '検査の前：1000人に10人なので 1 対 99' : `${results.length}回の検査のあと：${against(odds)}、確率 ${percent(toShare(odds))}`}</p>
+    <p className={f.status} aria-live="polite">{results.length === 0 ? '検査の前：1000人に10人なので 1 対 99' : `${results.length}回の検査のあと：${against(results)}、確率 ${percent(toShare(odds))}`}</p>
     <p className={f.readout}>オッズは「病気 対 病気でない」の比です。1回ごとの間違いが、前の間違いと無関係に起こる場合の計算です。</p>
+    <p className={f.readout}>{NOTE}</p>
   </DemoCard>;
 }
 
-function useRandom(seed: number) {
-  const random = useRef<Random | null>(null);
-  return () => (random.current ??= seeded(seed));
-}
+const FIRST_BAG = pickBag(seeded(BAG_SEED));
 function Bags() {
-  const next = useRandom(17);
-  const [bag, setBag] = useState<'red' | 'blue'>('red');
+  const random = useRef<Random | null>(null);
+  // The generator goes on from the coin that picked the first bag.
+  const next = () => { if (!random.current) { random.current = seeded(BAG_SEED); pickBag(random.current); } return random.current; };
+  const [bag, setBag] = useState<Bag>(FIRST_BAG);
   const [draws, setDraws] = useState<readonly boolean[]>([]);
   const [open, setOpen] = useState(false);
   const p = toShare(bagOdds(draws));
@@ -122,7 +123,7 @@ function Bags() {
     <div className={f.row}>
       <button type="button" className={f.button} disabled={open || draws.length >= 12} onClick={() => setDraws([...draws, next()() < BAGS[bag]])}>玉を1個引いて、戻す</button>
       <button type="button" className={f.button} disabled={open || draws.length === 0} onClick={() => setOpen(true)}>袋の正体を見る</button>
-      <button type="button" className={f.button} onClick={() => { setBag(next()() < 0.5 ? 'red' : 'blue'); setDraws([]); setOpen(false); }}>別の袋で遊ぶ</button>
+      <button type="button" className={f.button} onClick={() => { setBag(pickBag(next())); setDraws([]); setOpen(false); }}>別の袋で遊ぶ</button>
     </div>
     <p className={f.readout} style={{ minHeight: '1.8em' }}>引いた玉：{draws.length === 0 ? 'まだありません' : draws.map((isRed, i) => <span key={i} title={isRed ? '赤' : '青'} style={{ display: 'inline-block', width: 20, height: 20, lineHeight: '20px', margin: '0 2px', borderRadius: 999, textAlign: 'center', fontSize: 11, color: 'var(--bg)', background: isRed ? 'var(--error)' : 'var(--accent)' }}>{isRed ? '赤' : '青'}</span>)}</p>
     <Bar labelWidth="7em" label="赤い袋の確率" share={p} value={percent(p)} tone="error" strong />
@@ -152,7 +153,7 @@ function Judge() {
     ]} />
     <Bar labelWidth="6em" label={truth} share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
     <p className={f.status} aria-live="polite">{sign}とき、本当に「{truth}」である確率は {percent(a.ifPositive)}</p>
-    <p className={f.readout}>最初に入っている数字は、どれも練習用に作ったものです。</p>
+    <p className={f.readout}>最初に入っている数字は、どれも練習用に作ったものです。実際の検査の結果を判断するためのものではありません。</p>
   </DemoCard>;
 }
 

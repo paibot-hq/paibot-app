@@ -27,6 +27,6 @@ export const STEADY = [-5, 5, -5, 5] as const;
 export const JUMPY = [0, 0, -10, 10] as const;
 
 // Days of a line that is late by the normal distribution with A線's mean and standard deviation (lesson 4).
-export const bellDays = (days: number, seed = 5) => { const random = seeded(seed); return Array.from({ length: days }, () => normal(random, 5, 2)); };
+export const bellDays = (days: number, seed = 10) => { const random = seeded(seed); return Array.from({ length: days }, () => normal(random, 5, 2)); };
 export const share = (values: readonly number[], times: number) => values.filter(v => Math.abs(v - 5) <= 2 * times).length / values.length;
 export const bellShare = (times: number) => 2 * normalBelow(times) - 1;

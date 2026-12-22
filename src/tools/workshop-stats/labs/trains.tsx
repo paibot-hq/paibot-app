@@ -115,10 +115,10 @@ function Shape() {
   const bell = (x: number) => 10 * 2 * Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
   return <DemoCard title="釣り鐘の形に、合っている？">
     <Choices label="路線" options={[['A線', 0], ['B線', 1]] as const} isPicked={v => v === at} onPick={setAt} />
-    <Plot label={`${name}の10日分と、平均5分・標準偏差${s}分の釣り鐘形`} x={[-8, 20]} y={[0, 5.4]} xTicks={[-5, 0, 5, 10, 15, 20]} yTicks={[0, 1, 2, 3, 4, 5]} xLabel="遅れ（分）" tick={v => fmt(v, 0)} yLabel="日数（2分ごと）" ratio={0.5}>
+    <Plot label={`${name}の10日分と、平均5分・標準偏差${s}分の釣り鐘形`} x={[-8, 21]} y={[0, 5.4]} xTicks={[-5, 0, 5, 10, 15, 20]} yTicks={[0, 1, 2, 3, 4, 5]} xLabel="遅れ（分）" tick={v => fmt(v, 0)} yLabel="日数（2分ごと）" ratio={0.5}>
       {scale => <>
-        {count(late, 0, 2, 10).map((c, i) => <rect key={i} x={scale.X(2 * i) + 1} width={scale.X(2) - scale.X(0) - 2} y={scale.Y(c)} height={scale.Y(0) - scale.Y(c)} className={f.fAccent} opacity={0.75} />)}
-        <path d={curve(bell, -8, 20, scale)} className={f.sError} strokeWidth={2.5} />
+        {count(late, -1, 2, 11).map((c, i) => <rect key={i} x={scale.X(2 * i - 1) + 1} width={scale.X(2) - scale.X(0) - 2} y={scale.Y(c)} height={scale.Y(0) - scale.Y(c)} className={f.fAccent} opacity={0.75} />)}
+        <path d={curve(bell, -8, 21, scale)} className={f.sError} strokeWidth={2.5} />
       </>}
     </Plot>
     <p className={f.readout}>赤い曲線は、平均 5分、標準偏差 {fmt(s, 0)}分の釣り鐘の形です。</p>
@@ -128,7 +128,7 @@ function Shape() {
 
 function Rare() {
   const [late, setLate] = useState(9);
-  return <DemoCard title="その遅れ、どれくらい珍しい？">
+  return <DemoCard title="その遅れ、ふだんからどれくらい外れている？">
     <DemoStepper label="今日の遅れ" valueText={`${late}分`} min={0} max={20} step={1} value={late} onChange={setLate} />
     <DataTable head={['', '平均との差', '標準得点', '偏差値']} rows={LINES.map(line => {
       const z = standard(late, line.late);
@@ -150,6 +150,7 @@ function Own() {
       <p className={f.status} aria-live="polite">{values.length}個　平均 {fmt(m, 1)}　標準偏差 {fmt(s, 1)}</p>
       <p className={f.readout}>平均から標準偏差1つ分の範囲：{fmt(m - s, 1)} 〜 {fmt(m + s, 1)}。ここに {values.filter(v => Math.abs(v - m) <= s + 1e-9).length}個が入っています。</p>
       {s > 0 && <p className={f.readout}>平均からいちばん遠いのは {fmt(farthest, Number.isInteger(farthest) ? 0 : 1)}。標準偏差 {fmt(Math.abs(farthest - m) / s, 1)}個分、離れています。</p>}
+      <p className={f.readout}>分散は、二乗の合計を個数で割って計算しています。表計算ソフトの STDEV.S は「個数 − 1」で割るので、少し大きい値になります。</p>
     </> : <p className={f.status}>数字を2個以上入れてください。</p>}
     <p className={f.readout}>入れた数字はこの画面の中だけで使い、どこにも送りません。</p>
   </DemoCard>;

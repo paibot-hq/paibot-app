@@ -14,7 +14,7 @@ test('two lines with the same mean', () => {
   assert.deepEqual([onTime(A, 9), onTime(B, 9), onTime(A, 5), onTime(B, 5), onTime(B, 18), onTime(B, 19)], [10, 7, 6, 7, 9, 10]);
   assert.equal(sum(B.filter(v => v >= 10)), 40);
   assert.deepEqual([within(A, 1), within(B, 1)], [8, 9]);
-  assert.ok(14 ** 2 > sum(B.map(v => (v - 5) ** 2)) / 2);
+  assert.deepEqual([(9 - 5) ** 2, (19 - 5) ** 2, 10 - onTime(B, 7)], [16, 196, 3]);
 });
 
 test('the same distance on average, twice the variance', () => {
@@ -26,7 +26,7 @@ test('the same distance on average, twice the variance', () => {
 test('the bell: 68% and 95%, and the simulated days come to them', () => {
   assert.ok(close(bellShare(1), 0.6827, 1e-4) && close(bellShare(2), 0.9545, 1e-4));
   const days = bellDays(10000);
-  assert.ok(close(share(days, 1), 0.683, 0.01) && close(share(days, 2), 0.954, 0.01));
+  assert.ok(close(share(days, 1), 0.683, 0.005) && close(share(days, 2), 0.954, 0.002));
 });
 
 test('the quick checks give what the sums give', () => {
@@ -34,9 +34,9 @@ test('the quick checks give what the sums give', () => {
   assert.equal(hensachi((85 - 70) / 15), 60);
   assert.ok(close(standard(9, A), 2) && close(standard(9, B), 0.667, 0.001) && close(standard(17, B), 2));
   checkAnswers(readStats('trains'), {
-    '1-1': sum(B), '1-2': Math.max(...A),
-    '2-1': 1 - 5, '2-2': (19 - 5) ** 2, '2-3': variance([1, 1, 5, 5]),
-    '3-1': Math.sqrt(9), '3-2': 20 + 4, '3-3': variance(JUMPY),
+    '1-1': sum(B), '1-2': 10 - onTime(A, 7),
+    '2-1': 1 - 5, '2-2': (11 - 5) ** 2, '2-3': variance([1, 1, 5, 5]),
+    '3-1': Math.sqrt(9), '3-2': 20 + 4, '3-3': variance([0, 0, -6, 6]),
     '4-2': 30 + 3 * 2, '5-1': standard(17, B), '5-2': hensachi((50 - 60) / 20),
   });
 });

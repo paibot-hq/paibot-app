@@ -32,11 +32,13 @@ test('two companies with a mean of 600', () => {
 test('the quick checks give what the sums give', () => {
   assert.equal(mean([200, 300, 360, 2000]), 715);
   assert.equal(mean([3000, 3200, 3400, 3600, 16800]), 6000);
+  const R = [280, 300, 330, 350, 390, 410, 430, 480, 900, 2130];
+  assert.equal(mean(R), 600);
   checkAnswers(readStats('income'), {
-    '1-1': summary(PARTY).below, '1-2': mean([300, 400, 800]),
+    '1-1': summary(FRIENDS).below, '1-2': mean([300, 400, 800]),
     '2-1': 800 / 4, '2-2': 0 - (-7 - 2),
     '3-1': median([500, 300, 900, 350, 400]), '3-2': median([200, 300, 360, 2000]),
     '4-2': 100 - HOUSEHOLD_BELOW_MEAN,
-    '5-1': median(COMPANIES[1].pay), '5-3': median([3000, 3200, 3400, 3600, 16800]),
+    '5-1': median(R), '5-3': median([3000, 3200, 3400, 3600, 16800]),
   });
 });

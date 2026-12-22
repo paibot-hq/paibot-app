@@ -143,7 +143,7 @@ function Own() {
   const m = values.length > 0 ? mean(values) : 0, mid = values.length > 0 ? median(values) : 0;
   const low = Math.min(...values), high = Math.max(...values), width = (high - low) / 10;
   const digits = values.every(Number.isInteger) && Math.abs(m) >= 100 ? 0 : 1;
-  const verdict = Math.abs(m - mid) < 0.05 * (high - low) ? '平均と中央値は近く、どちらを使っても印象は大きく変わりません。'
+  const verdict = Math.abs(m - mid) <= 0.1 * Math.max(Math.abs(mid), 0.05 * (high - low)) ? '平均と中央値は近く、どちらを使っても答えはあまり変わりません。'
     : m > mid ? '平均のほうが大きめ。飛び抜けて大きい数が、平均を引き上げていそうです。' : '平均のほうが小さめ。飛び抜けて小さい数が、平均を引き下げていそうです。';
   return <DemoCard title="平均と中央値を、いっしょに出す計算機">
     <NumbersField label="数字を入れる（スペースか改行で区切る。1,200 のような桁のコンマは入れない）" value={text} onChange={setText} />

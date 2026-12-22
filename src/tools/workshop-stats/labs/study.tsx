@@ -30,20 +30,21 @@ function Students({ scale: { X, Y }, picked, onPick }: { scale: PlotScale; picke
 const points = (at: readonly Point[], { X, Y }: PlotScale, className = f.fText, r = 5) => at.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={r} className={className} />);
 
 function Scatter() {
-  const [picked, setPicked] = useState(0);
-  const s = STUDENTS[picked];
+  const [picked, setPicked] = useState<number | null>(null);
+  const s = picked === null ? null : STUDENTS[picked];
   return <DemoCard title="1人を、1つの点にする">
-    <Plot {...TEST} label="8人の勉強時間と点数の散布図" over={scale => <Students scale={scale} picked={picked} onPick={setPicked} />}>
-      {({ X, Y }) => <><line x1={X(s.hours)} x2={X(s.hours)} y1={Y(40)} y2={Y(s.score)} className={`${f.sMuted} ${f.dash}`} /><line x1={X(0)} x2={X(s.hours)} y1={Y(s.score)} y2={Y(s.score)} className={`${f.sMuted} ${f.dash}`} /></>}
+    <Plot {...TEST} label="8人の勉強時間と点数の散布図" over={scale => <Students scale={scale} picked={picked ?? undefined} onPick={setPicked} />}>
+      {({ X, Y }) => s && <><line x1={X(s.hours)} x2={X(s.hours)} y1={Y(40)} y2={Y(s.score)} className={`${f.sMuted} ${f.dash}`} /><line x1={X(0)} x2={X(s.hours)} y1={Y(s.score)} y2={Y(s.score)} className={`${f.sMuted} ${f.dash}`} /></>}
     </Plot>
     <Choices label="生徒" options={STUDENTS.map((student, i) => [`${student.name}さん`, i] as const)} isPicked={v => v === picked} onPick={setPicked} />
-    <p className={f.status} aria-live="polite">{s.name}さん：{s.hours}時間 勉強して、{s.score}点</p>
+    <p className={f.status} aria-live="polite">{s ? `${s.name}さん：${s.hours}時間 勉強して、${s.score}点` : '生徒を選ぶと、時間と点数が出ます'}</p>
     <p className={f.readout}>8人のデータは、練習用に作ったものです。</p>
   </DemoCard>;
 }
 
 function Quadrants() {
   const [picked, setPicked] = useState(7);
+  const [all, setAll] = useState(false);
   const s = STUDENTS[picked], dx = s.hours - HOURS, dy = s.score - SCORE;
   const tone = dx * dy > 0 ? '同じ向き' : dx * dy < 0 ? '逆向き' : 'どちらでもない';
   return <DemoCard title="平均で、4つの部屋に分ける">
@@ -57,7 +58,8 @@ function Quadrants() {
     <Choices label="生徒" options={STUDENTS.map((student, i) => [student.name, i] as const)} isPicked={v => v === picked} onPick={setPicked} />
     <p className={f.status} aria-live="polite">{s.name}さん：時間の差 {fmt(dx, 0)}　点数の差 {fmt(dy, 0)}　かけると {fmt(dx * dy, 0)}（{tone}）</p>
     <p className={f.readout}>点線は平均（5時間と 60点）。色のついた部屋では、かけ算がプラスになります。</p>
-    <p className={f.readout}>8人のかけ算：{STUDENTS.map(t => fmt((t.hours - HOURS) * (t.score - SCORE), 0)).join('、')}。平均は <b>{fmt(covariance(HOURS_SCORES), 0)}</b>。</p>
+    <div className={f.row}><button type="button" className={f.button} aria-pressed={all} onClick={() => setAll(!all)}>8人全員の答えを見る</button></div>
+    {all && <p className={f.readout}>8人のかけ算：{STUDENTS.map(t => fmt((t.hours - HOURS) * (t.score - SCORE), 0)).join('、')}。平均は <b>{fmt(covariance(HOURS_SCORES), 0)}</b>。</p>}
   </DemoCard>;
 }
 
@@ -111,7 +113,7 @@ function Anscombe() {
       {scale => <path d={curve(x => 3 + 0.5 * x, 2, 20, scale, 2)} className={f.sMuted} strokeWidth={2} />}
     </Plot>
     <p className={f.status} aria-live="polite">横の平均 {fmt(mean(xs(data)), 1)}　縦の平均 {fmt(mean(ys(data)), 1)}　相関係数 {fmt(correlation(data))}</p>
-    <p className={f.readout}>統計学者のアンスコムが1973年の論文で示した、実際に使われている例です。灰色の線は、4組とも同じ y = 3 + 0.5x。</p>
+    <p className={f.readout}>統計学者のアンスコムが1973年の論文で、図の大切さを示すために作ったデータです。灰色の線は、点の間を通る直線。4組とも、ほぼ同じ直線になります。</p>
   </DemoCard>;
 }
 
@@ -151,9 +153,11 @@ function Own() {
 }
 
 function Bills() {
+  const [shown, setShown] = useState(false);
   return <DemoCard title="気温と、1か月の電気代">
-    <Plot label="気温と電気代の散布図。U の字の形で、相関係数は 0" x={[-2, 32]} y={[0, 17]} xTicks={[0, 10, 20, 30]} yTicks={[0, 5, 10, 15]} xLabel="平均気温（℃）" yLabel="電気代（千円）" over={scale => points(BILLS, scale, f.fAccent, 6)} />
-    <p className={f.status}>相関係数 {fmt(correlation(BILLS))}</p>
+    <Plot label={`気温と電気代の散布図。U の字の形${shown ? '。相関係数は 0' : ''}`} x={[-2, 32]} y={[0, 17]} xTicks={[0, 10, 20, 30]} yTicks={[0, 5, 10, 15]} xLabel="平均気温（℃）" yLabel="電気代（千円）" over={scale => points(BILLS, scale, f.fAccent, 6)} />
+    <div className={f.row}><button type="button" className={f.button} aria-pressed={shown} onClick={() => setShown(!shown)}>相関係数を見る</button></div>
+    <p className={f.status} aria-live="polite">{shown ? `相関係数 ${fmt(correlation(BILLS))}` : '図の形を見て、予想してから押してください'}</p>
     <p className={f.readout}>考え方を見るために作った数字です。</p>
   </DemoCard>;
 }

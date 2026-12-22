@@ -33,5 +33,6 @@ test('mistakes: about 5% false alarms, what is missed, and what looking every da
 });
 
 test('the quick checks give what the sums give', () => {
-  checkAnswers(readStats('button'), { '1-3': 100 * difference(SHOP), '2-2': 100 * 90 / 1000, '2-3': 44 + 45, '4-1': 60 * 0.05 });
+  assert.ok(effect(HUGE).from > 0, 'the interval of the example of 100,000 leaves 0 out');
+  checkAnswers(readStats('button'), { '1-3': 100 * difference({ na: 500, a: 40, nb: 500, b: 55 }), '2-2': 100 * 90 / 1000, '2-3': 44 + 45, '4-1': 60 * 0.05 });
 });

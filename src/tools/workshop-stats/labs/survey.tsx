@@ -69,10 +69,11 @@ const SIZES = [25, 100, 400, 2400] as const;
 function Size() {
   const [n, setN] = useState<number>(100);
   const e = standardError(TRUTH, n), shares = surveys(seeded(n), 1000, n).map(yes => 100 * yes / n);
-  const counts = count(shares, 30, 1, 60), top = Math.max(...counts);
+  // 25 people give a share every 4%, so their bars are as wide.
+  const width = n === 25 ? 4 : 1, counts = count(shares, 30, width, 60 / width), top = Math.max(...counts);
   return <DemoCard title="聞く人数を増やすと、結果のばらつきは？">
     <Choices label="1回の調査で聞く人数" options={SIZES.map(v => [`${v}人`, v] as const)} isPicked={v => v === n} onPick={setN} />
-    <Histogram label={`${n}人の調査を1000回した結果の分布`} from={30} width={1} counts={counts} top={top} xTicks={[30, 40, 50, 60, 70, 80, 90]} xLabel="パン派の割合（%）" yLabel="1000回の調査" />
+    <Histogram label={`${n}人の調査を1000回した結果の分布`} from={30} width={width} counts={counts} top={top} xTicks={[30, 40, 50, 60, 70, 80, 90]} xLabel="パン派の割合（%）" yLabel="1000回の調査" />
     <p className={f.readout}>√(0.6 × 0.4 ÷ {n}) = {fmt(e, 3)}</p>
     <p className={f.status} aria-live="polite">{n}人に聞くと、標準誤差は {fmt(100 * e, 1)}ポイント</p>
   </DemoCard>;
@@ -103,7 +104,7 @@ function Bias() {
   const [fair, setFair] = useState(false);
   const p = fair ? TRUTH : FOLLOWERS, yes = Math.round(n * p), { from, to } = interval(yes, n);
   return <DemoCard title="だれに聞くか、何人に聞くか">
-    <Choices label="聞く相手" options={[['パン屋のSNSで募集する', false], ['町の全員からくじで選ぶ', true]] as const} isPicked={v => v === fair} onPick={setFair} />
+    <Choices label="聞く相手" options={[['パン屋のSNSで募集する', false], ['全国からくじで選ぶ', true]] as const} isPicked={v => v === fair} onPick={setFair} />
     <Choices label="人数" options={[100, 1000, 10000].map(v => [`${v}人`, v] as const)} isPicked={v => v === n} onPick={setN} />
     <Plot label={`信頼区間 ${percent(from, 1)}から${percent(to, 1)}`} x={[45, 95]} y={[0, 3]} ratio={0.24} xTicks={[50, 60, 70, 80, 90]} xLabel="パン派の割合（%）"
       over={({ X, Y }) => <>
