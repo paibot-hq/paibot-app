@@ -1106,7 +1106,10 @@
   "lines": [
    "hostnamectl set-hostname foo",
    "hostnamectl hostname",
-   "sudo hostnamectl set-hostname pc02; hostname; sudo hostnamectl set-hostname pc01; sudo true"
+   {
+    "run": "sudo hostnamectl set-hostname pc02; hostname; sudo hostnamectl set-hostname pc01; sudo true",
+    "skip": "the container does not ask systemd-resolved, which answers the computer's own name, so sudo complains there"
+   }
   ],
   "real": [
    {

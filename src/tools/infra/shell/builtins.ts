@@ -600,7 +600,13 @@ builtins({
   times: ctx => ctx.out('0m0.012s 0m0.008s\n0m0.031s 0m0.019s\n'),
   async mapfile(ctx, args) { const strip = args.includes('-t'), name = args.filter(arg => !arg.startsWith('-'))[0] ?? 'MAPFILE'; const text = await ctx.in.all(); ctx.sh.vars.set(name, { value: '', list: text === '' ? [] : text.replace(/\n$/, '').split('\n').map(line => strip ? line : `${line}\n`) }); },
   help(ctx, args) {
-    if (args.length) { ctx.out(`${args[0]}: シェルの組み込みコマンドです。「man bash」に説明があります。\n`); return; }
+    const brief = args.includes('-s'), names = args.filter(arg => !/^-[dms]+$/.test(arg));
+    for (const name of names) {
+      if (USE[name]) ctx.out(`${name}: ${USE[name][0]}\n${brief ? '' : `    ${USE[name][1]}\n`}`);
+      else if (BUILTINS.has(name)) ctx.out(`${name}: シェルの組み込みコマンドです。「man bash」に説明があります。\n`);
+      else { ctx.err(`${ctx.sh.name}: help: no help topics match \`${name}'.  Try \`help help' or \`man -k ${name}' or \`info ${name}'.\n`); if (names.length === 1) return 1; }
+    }
+    if (names.length) return;
     ctx.out('シェルの組み込みコマンド:\n');
     ctx.out(`${[...BUILTINS.keys()].filter(name => /^[a-z]/.test(name)).sort().join(' ')}\n`);
   },
@@ -608,6 +614,61 @@ builtins({
 builtins({ readarray: BUILTINS.get('mapfile')! });
 
 const tilde = (sh: Shell, path: string) => { const home = sh.get('HOME') ?? ''; return home && (path === home || path.startsWith(`${home}/`)) ? `~${path.slice(home.length)}` : path; };
+
+// `help name`: how it is written, as bash says it, and what it does.
+const USE: Record<string, [string, string]> = {
+  '.': ['. filename [arguments]', 'ファイルのコマンドを、今のシェルの中で実行する。'],
+  '[': ['[ arg... ]', '条件を調べる。test と同じで、最後に ] が要る。'],
+  'alias': ['alias [-p] [name[=value] ... ]', 'コマンドに別名を付ける。引数がなければ、付いている別名を出す。'],
+  'bg': ['bg [job_spec ...]', '止まっているジョブを裏で動かす。'],
+  'break': ['break [n]', 'for や while のくり返しから抜ける。'],
+  'case': ['case WORD in [PATTERN [| PATTERN]...) COMMANDS ;;]... esac', '言葉が合う形のコマンドを実行する。'],
+  'cd': ['cd [-L|[-P [-e]] [-@]] [dir]', '今いる場所を dir に変える。省くとホーム、- なら前にいた場所。'],
+  'command': ['command [-pVv] command [arg ...]', '関数をとばしてコマンドを実行する。-v なら、何が実行されるかを出す。'],
+  'continue': ['continue [n]', 'くり返しの次の回へ進む。'],
+  'declare': ['declare [-aAfFgiIlnrtux] [name[=value] ...] or declare -p [-aAfFilnrtux] [name ...]', '変数に値や性質を付ける。-p なら中身を出す。'],
+  'echo': ['echo [-neE] [arg ...]', '引数を1行にして出す。-n で改行なし、-e で \\n などを読みかえる。'],
+  'eval': ['eval [arg ...]', '引数をつなげて、コマンドとして実行する。'],
+  'exec': ['exec [-cl] [-a name] [command [argument ...]] [redirection ...]', 'シェルをそのコマンドに置きかえる。'],
+  'exit': ['exit [n]', 'シェルを終える。n が終了ステータスになる。'],
+  'export': ['export [-fn] [name[=value] ...] or export -p', '変数を環境変数にして、このあと実行するコマンドへ渡す。'],
+  'false': ['false', '何もせずに失敗（1）を返す。'],
+  'fc': ['fc [-e ename] [-lnr] [first] [last] or fc -s [pat=rep] [command]', '履歴のコマンドを出したり、もう一度実行したりする。'],
+  'fg': ['fg [job_spec]', 'ジョブを前に出す。'],
+  'for': ['for NAME [in WORDS ... ] ; do COMMANDS; done', '言葉を1つずつ変数に入れて、くり返す。'],
+  'getopts': ['getopts optstring name [arg ...]', 'スクリプトに渡されたオプションを1つずつ読む。'],
+  'hash': ['hash [-lr] [-p pathname] [-dt] [name ...]', 'コマンドの場所の覚えを見る。-r で忘れる。'],
+  'help': ['help [-dms] [pattern ...]', '組み込みコマンドの説明を出す。'],
+  'history': ['history [-c] [-d offset] [n] or history -anrw [filename] or history -ps arg [arg...]', '打ったコマンドの履歴を出す。-c で消す。'],
+  'if': ['if COMMANDS; then COMMANDS; [ elif COMMANDS; then COMMANDS; ]... [ else COMMANDS; ] fi', 'コマンドが成功したかどうかで、実行するものを変える。'],
+  'jobs': ['jobs [-lnprs] [jobspec ...] or jobs -x command [args]', 'このシェルのジョブを出す。-l で PID も出す。'],
+  'kill': ['kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]', 'プロセスやジョブにシグナルを送る。省くと TERM。'],
+  'let': ['let arg [arg ...]', '引数を式として計算する。'],
+  'local': ['local [option] name[=value] ...', '関数の中だけの変数を作る。'],
+  'logout': ['logout [n]', 'ログインシェルを終える。'],
+  'popd': ['popd [-n] [+N | -N]', 'pushd で積んだ場所へもどる。'],
+  'printf': ['printf [-v var] format [arguments]', '形を決めて出す。'],
+  'pushd': ['pushd [-n] [+N | -N | dir]', '今いる場所を積んでから移動する。'],
+  'pwd': ['pwd [-LP]', '今いる場所を出す。-P ならリンクをたどった本当の場所。'],
+  'read': ['read [-ers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]', '標準入力から1行読み、変数に入れる。'],
+  'readonly': ['readonly [-aAf] [name[=value] ...] or readonly -p', '変数を、あとから変えられないようにする。'],
+  'return': ['return [n]', '関数を終える。n が終了ステータスになる。'],
+  'set': ['set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]', 'シェルの動きや $1 からの引数を変える。引数がなければ、変数を全部出す。'],
+  'shift': ['shift [n]', '$2 を $1 に、と引数を前へずらす。'],
+  'shopt': ['shopt [-pqsu] [-o] [optname ...]', 'bash の追加の動きを見る・変える。'],
+  'source': ['source filename [arguments]', 'ファイルのコマンドを、今のシェルの中で実行する。'],
+  'test': ['test [expr]', '条件を調べ、合えば 0、合わなければ 1 を返す。'],
+  'times': ['times', '使った CPU の時間を出す。'],
+  'trap': ['trap [-lp] [[arg] signal_spec ...]', 'シグナルが来たときに実行するコマンドを決める。'],
+  'true': ['true', '何もせずに成功（0）を返す。'],
+  'type': ['type [-afptP] name [name ...]', 'その名前で何が実行されるかを出す。'],
+  'ulimit': ['ulimit [-SHabcdefiklmnpqrstuvxPRT] [limit]', '使える資源の上限を見る・変える。-a で全部出す。'],
+  'umask': ['umask [-p] [-S] [mode]', '新しいファイルから外す許可を見る・変える。'],
+  'unalias': ['unalias [-a] name [name ...]', '別名を消す。'],
+  'unset': ['unset [-f] [-v] [-n] [name ...]', '変数や関数を消す。'],
+  'wait': ['wait [-fn] [-p var] [id ...]', '裏のジョブが終わるのを待つ。'],
+  'while': ['while COMMANDS; do COMMANDS-2; done', '成功するあいだ、くり返す。'],
+};
 
 export function signalNumber(spec: string): number {
   if (/^\d+$/.test(spec)) return Number(spec) < 65 ? Number(spec) : -1;

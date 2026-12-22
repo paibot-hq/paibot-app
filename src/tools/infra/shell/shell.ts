@@ -1078,7 +1078,7 @@ export class Shell {
       if (this.m.fs.can(node, 1, this.cred)) return usable(node, path);
       denied ||= path;
     }
-    return denied ? `${denied}: Permission denied` : `${name}: command not found`;
+    return denied ? `${denied}: Permission denied` : this.get('PATH') ? `${name}: command not found` : `${name}: No such file or directory`;
   }
   async call(body: Command, name: string, args: string[]): Promise<number> {
     if (this.scopes.length > 500) throw new Fault(`${name}: maximum function nesting level exceeded`);

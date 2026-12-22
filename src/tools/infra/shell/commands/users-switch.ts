@@ -231,8 +231,8 @@ async function sudo(ctx: Ctx, args: string[]): Promise<number> {
   while (!has('l') && !edit && /^[A-Za-z_]\w*=/.test(rest[0] ?? '')) { const word = rest.shift()!, at = word.indexOf('='); vars.push([word.slice(0, at), word.slice(at + 1)]); }
   if (!rest.length && !['l', 'v', 'i', 's'].some(has)) return usage();
 
-  // (AlmaLinux finds its own name through systemd.)
-  if (!rhel && !lookup(m, m.hostname)) ctx.err(`sudo: unable to resolve host ${m.hostname}: Name or service not known\n`);
+  // (AlmaLinux finds its own name through systemd, and so does Ubuntu while it asks systemd-resolved.)
+  if (!rhel && !m.fs.text(m.fs.has('/etc/resolv.conf') ?? m.fs.has('/etc/passwd')!).includes('nameserver 127.0.0.53') && !lookup(m, m.hostname)) ctx.err(`sudo: unable to resolve host ${m.hostname}: Name or service not known\n`);
   // The rules, whatever is wrong in them told first.
   const rules = readSudoers(m), policy = new Policy(m, rules);
   for (const line of rules.refused) ctx.err(`sudo: ${line}\n`);
