@@ -33,7 +33,7 @@ export class TermBuffer {
       else if (ch === '\r') this.col = 0;
       else if (ch === '\b') this.col = Math.max(0, this.col - 1);
       else if (ch === '\t') { const to = (Math.floor(this.width(line, this.col) / 8) + 1) * 8 - this.width(line, this.col); for (let n = 0; n < to; n++) this.put(' '); }
-      else if (point >= 0x20 && point !== 0x7f) this.put(ch);
+      else if (point >= 0x20 && point !== 0x7f) this.put(point >= 0xd800 && point <= 0xdfff ? '\ufffd' : ch); // a byte that is no character
     }
   }
   private width(line: Cell[], col: number) { return line.slice(0, col).reduce((n, cell) => n + (isWide(cell.ch) ? 2 : 1), 0); }

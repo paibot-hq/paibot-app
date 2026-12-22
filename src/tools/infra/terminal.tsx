@@ -11,7 +11,7 @@ import styles from './terminal.module.css';
 // sent anywhere, and closing the page forgets it. The shell is loaded when the terminal is first opened.
 
 type Ask = { prompt: string; secret: boolean; shell: Shell | null; resolve: (line: string | null) => void; reject: (error: unknown) => void };
-interface View { lines: Piece[][]; screen: { lines: Piece[][]; cursor?: [number, number] } | null; asking: { prompt: Piece[]; secret: boolean } | null }
+interface View { lines: Piece[][]; screen: { lines: Piece[][]; cursor?: [number, number] } | null; asking: { prompt: Piece[]; secret: boolean; tmux: boolean } | null }
 
 const ROWS = 18;
 const COLOUR: Record<string, string> = { black: 'c0', red: 'c1', green: 'c2', yellow: 'c3', blue: 'c4', magenta: 'c5', cyan: 'c6', white: 'c7' };
@@ -86,8 +86,8 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
-  const live = useRef<{ run: LabRun | null; buffer: TermBuffer; ask: Ask | null; app: Screen | null; leave: (() => void) | null; back: number; draft: string; complete: typeof import('./shell/complete').complete | null; killed: ((signal: number) => Error) | null; columns: number }>(
-    { run: null, buffer: new TermBuffer(), ask: null, app: null, leave: null, back: 0, draft: '', complete: null, killed: null, columns: 80 });
+  const live = useRef<{ run: LabRun | null; buffer: TermBuffer; ask: Ask | null; app: Screen | null; leave: (() => void) | null; back: number; draft: string; complete: typeof import('./shell/complete').complete | null; killed: ((signal: number) => Error) | null; columns: number; prefix: boolean }>(
+    { run: null, buffer: new TermBuffer(), ask: null, app: null, leave: null, back: 0, draft: '', complete: null, killed: null, columns: 80, prefix: false });
   const drawing = useRef(0);
   const label = useId();
 
@@ -104,7 +104,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
         // The unfinished last line stands before what is typed.
         lines: lines.slice(0, -1).concat(ask ? prompt.lines.slice(0, -1).map((cells, i) => i === 0 ? [...lines.at(-1)!, ...pieces(cells)] : pieces(cells)) : [lines.at(-1)!]),
         screen: shown ? { lines: shown.lines.map(screenPieces), cursor: shown.cursor } : null,
-        asking: ask ? { prompt: prompt.lines.length > 1 ? pieces(prompt.lines.at(-1)!) : [...lines.at(-1)!, ...pieces(prompt.lines[0])], secret: ask.secret } : null,
+        asking: ask ? { prompt: prompt.lines.length > 1 ? pieces(prompt.lines.at(-1)!) : [...lines.at(-1)!, ...pieces(prompt.lines[0])], secret: ask.secret, tmux: Boolean(ask.shell?.root().detach) } : null,
       });
     });
   }, []);
@@ -154,8 +154,19 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
     ask.resolve(text);
     draw();
   };
+  // Ctrl+b d in tmux: the shell inside goes on, and what was being typed there is dropped.
+  const leaveTmux = () => {
+    const state = live.current, inner = state.ask?.shell?.root();
+    state.prefix = false;
+    if (!inner?.detach) return;
+    state.ask = null;
+    setLine('');
+    inner.detach();
+    draw();
+  };
   const press = (key: string): boolean => {
     const state = live.current;
+    if (state.prefix && !state.app) { if (key === 'd') { leaveTmux(); return true; } state.prefix = false; }
     if (state.app) {
       state.app.key(key);
       if (state.app.done) { state.app = null; const { leave } = state; state.leave = null; leave?.(); }
@@ -181,6 +192,10 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       case 'C-d': if (line === '') { state.ask = null; state.buffer.write(ask.prompt); ask.resolve(null); draw(); } return true;
       case 'C-l': state.buffer.lines = [[]]; state.buffer.col = 0; draw(); return true;
       case 'C-u': setLine(''); return true;
+      case 'C-b': if (!ask.shell?.root().detach) return false; state.prefix = true; return true;
+      case 'C-a': input.current?.setSelectionRange(0, 0); return true;
+      case 'C-e': input.current?.setSelectionRange(line.length, line.length); return true;
+      case 'C-k': setLine(line.slice(0, input.current?.selectionStart ?? line.length)); return true;
       case 'Up': case 'Down': {
         if (!ask.shell) return true;
         const next = Math.max(0, Math.min(history.length, state.back + (key === 'Up' ? 1 : -1)));
@@ -209,10 +224,10 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
       key = `C-${event.key.toLowerCase()}`;
       // Copying a selection stays copying.
       if (key === 'C-c' && window.getSelection()?.toString()) return;
-      if (!app && !['C-c', 'C-z', 'C-d', 'C-l', 'C-u', 'C-\\'].includes(key)) return;
+      if (!app && !['C-c', 'C-z', 'C-d', 'C-l', 'C-u', 'C-a', 'C-e', 'C-k', 'C-b', 'C-\\'].includes(key)) return;
       if (key === 'C-v') return;
     }
-    if (!key) { if (app && event.key.length === 1) { event.preventDefault(); press(event.key); } return; }
+    if (!key) { if ((app || live.current.prefix) && event.key.length === 1) { if (!app && event.key !== 'd') { live.current.prefix = false; return; } event.preventDefault(); press(event.key); } return; }
     // Shift+Tab leaves the terminal, so that a keyboard is never caught in it.
     if (key === 'Tab' && event.shiftKey) return;
     if (!app && ['Left', 'Right', 'Backspace', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'Esc'].includes(key)) return;
@@ -235,7 +250,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
   };
   const keys: [string, () => void][] = view.screen
     ? [['Esc', () => press('Esc')], ['Enter', () => press('Enter')], ['←', () => press('Left')], ['↓', () => press('Down')], ['↑', () => press('Up')], ['→', () => press('Right')], [':', () => type(':')], ['/', () => type('/')], ['Ctrl+C', () => press('C-c')]]
-    : [['Tab', () => press('Tab')], ['↑', () => press('Up')], ['↓', () => press('Down')], ['Ctrl+C', () => press('C-c')], ['Ctrl+Z', () => press('C-z')], ['Ctrl+D', () => press('C-d')], ...['|', '>', '/', '~', '-', '*', '$', '"', "'", '&'].map((c): [string, () => void] => [c, () => type(c)])];
+    : [['Tab', () => press('Tab')], ['↑', () => press('Up')], ['↓', () => press('Down')], ['Ctrl+C', () => press('C-c')], ['Ctrl+Z', () => press('C-z')], ['Ctrl+D', () => press('C-d')], ...(view.asking?.tmux ? [['Ctrl+B D', leaveTmux] as [string, () => void]] : []), ...['|', '>', '/', '~', '-', '*', '$', '"', "'", '&'].map((c): [string, () => void] => [c, () => type(c)])];
 
   return <div className={styles.terminal}>
     <div ref={box} className={styles.screen} onClick={() => { if (!window.getSelection()?.toString()) input.current?.focus({ preventScroll: true }); }}>
@@ -248,7 +263,7 @@ function Terminal({ lab, onTask, onOpen, onEnd, onFail, onReset, ended }: {
         <input id={label} ref={input} type="text" value={view.screen ? '' : line} data-secret={view.asking?.secret || undefined} disabled={ended}
           autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-label={view.asking ? 'コマンド' : 'キー入力'}
           onKeyDown={onKeyDown}
-          onChange={event => { const { value } = event.target; if (live.current.app) { if (!(event.nativeEvent as InputEvent).isComposing) for (const c of value) press(c); } else setLine(value); }}
+          onChange={event => { const { value } = event.target; if (live.current.app) { if (!(event.nativeEvent as InputEvent).isComposing) for (const c of value) press(c); } else if (live.current.prefix && value === `${line}d`) leaveTmux(); else setLine(value); }}
           onPaste={event => {
             const text = event.clipboardData.getData('text');
             if (!text.includes('\n') || live.current.app) return;
