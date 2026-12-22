@@ -52,13 +52,16 @@ export function CodeSession({ course, setup, children }: { course: CourseId; set
         setRunning(cell);
         try {
           const ready = await load();
-          return await ready.runner.run(code, '', emit, exercise && ready.check(exercise, setup));
+          const result = await ready.runner.run(code, '', emit, exercise && ready.check(exercise, setup));
+          if (result.timedOut) setLoading('idle');
+          return result;
         } catch { return null; } finally {
           busy.current = false;
           setRunning(null);
         }
       },
-      stop: () => { engine.current?.then(e => e.runner.stop(), () => {}); },
+      // The engine's worker ends with the code it runs, so the next run loads it again.
+      stop: () => { engine.current?.then(e => e.runner.stop(), () => {}); setLoading('idle'); },
     };
   }, [course, setup]);
 

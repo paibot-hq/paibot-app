@@ -61,6 +61,8 @@ export function outputBuffer(post: (item: OutputItem) => void) {
 export function workerRunner(create: () => Worker, message: (code: string, stdin: string, check?: unknown) => unknown, { limit }: { limit?: number } = {}): Runner {
   let worker: Worker | null = null;
   let ready: Promise<void> | null = null;
+  let giveUp: ((error: Error) => void) | null = null;
+  const stopped = new Error("stopped");
   let finish: ((result: RunResult) => void) | null = null;
   let emit: ((item: OutputItem) => void) | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -68,6 +70,7 @@ export function workerRunner(create: () => Worker, message: (code: string, stdin
   function start() {
     worker = create();
     ready = new Promise((resolve, reject) => {
+      giveUp = reject;
       worker!.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
         if (data.type === "ready") resolve();
         else if (data.type === "output") emit?.(data.item);
@@ -88,12 +91,14 @@ export function workerRunner(create: () => Worker, message: (code: string, stdin
     worker?.terminate();
     worker = null;
     ready = null;
+    // Stopped while still loading: whoever waits for it is told (nothing happens when it had loaded).
+    giveUp?.(stopped);
     settle(result);
   }
   const runner: Runner = {
     prepare: () => ready ?? start(),
     async run(code, stdin, onOutput, check) {
-      await runner.prepare!();
+      try { await runner.prepare!(); } catch (error) { if (error === stopped) return { ok: false }; throw error; }
       emit = onOutput;
       return new Promise(resolve => {
         finish = resolve;

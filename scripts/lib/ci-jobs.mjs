@@ -3,7 +3,7 @@
 // changed; anything not recognised there is "all", so an unknown file runs everything.
 //   e2e:     the server checks (routing, environments, Access) and the two tools whose flows start their own server
 //            (domain, site-check), tests/e2e/{access,environments,whois,site-check}.mjs
-//   browser: the preview checks (smoke, catalog, tools, quiz-browser) and the local D1 imports they use
+//   browser: the preview checks (smoke, catalog, tools, quiz-browser, programming) and the local D1 imports they use
 //   sympy:   SymPy re-deriving every math answer (scripts/verify_math.py) and the lessons' math (verify_lessons.py), and the AI and data
 //            science answers recomputed (verify_ds.py), which read only the banks, the lessons, the ai-ds catalog, themselves and their Python setup
 export const SERVER_TOOLS = ['domain', 'site-check'];
