@@ -9,9 +9,9 @@ export type Loop = { left: Float32Array; right: Float32Array };
 export const LOOP_LENGTH = 2 ** 19; // samples: about 12 seconds at 44.1 kHz
 // The strength (root mean square) each loop is brought to: high or sparse sounds are heard as louder than they measure.
 export const LEVELS: Record<Sound, number> = {
-  white: 0.036, pink: 0.058, brown: 0.085, rain: 0.05, drips: 0.028, waves: 0.065, lake: 0.05, stream: 0.046, wind: 0.07, fire: 0.055, insects: 0.024, aircon: 0.066, cabin: 0.08, bowl: 0.055,
+  white: 0.036, pink: 0.058, brown: 0.085, rain: 0.05, drips: 0.028, waves: 0.065, lake: 0.05, stream: 0.046, wind: 0.07, fire: 0.055, insects: 0.030, aircon: 0.066, cabin: 0.08, bowl: 0.055,
 };
-export const PEAK = 0.75;
+export const PEAK = 9; // no moment is more than this many times as strong as the loop's level (19 dB)
 
 type Random = () => number;
 // Mulberry32: a small generator, so that the same seed gives the same sound.
@@ -237,6 +237,7 @@ export const DOUBLED: ReadonlySet<Sound> = new Set<Sound>(["drips", "waves", "la
 export function makeLoop(sound: Sound, rate: number, length = LOOP_LENGTH, seed = 1): Loop {
   const loop = level(MAKERS[sound](length, rate, random(seed * 7919 + SOUNDS.indexOf(sound) * 104729 + 13)), LEVELS[sound]);
   // A loop never jumps out: strong peaks are rounded off.
-  for (const side of [loop.left, loop.right]) for (let i = 0; i < length; i++) { const x = Math.abs(side[i]) / PEAK; if (x > 0.5) side[i] = Math.sign(side[i]) * PEAK * (0.5 + 0.5 * Math.tanh((x - 0.5) / 0.5)); }
+  const top = LEVELS[sound] * PEAK;
+  for (const side of [loop.left, loop.right]) for (let i = 0; i < length; i++) { const x = Math.abs(side[i]) / top; if (x > 0.5) side[i] = Math.sign(side[i]) * top * (0.5 + 0.5 * Math.tanh((x - 0.5) / 0.5)); }
   return loop;
 }

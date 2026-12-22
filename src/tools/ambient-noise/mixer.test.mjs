@@ -21,7 +21,7 @@ test('every sound is made: finite, at its level, without strong peaks, and diffe
     for (let i = 0; i < LENGTH; i++) { power += left[i] ** 2 + right[i] ** 2; peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i])); apart += Math.abs(left[i] - right[i]); }
     const level = Math.sqrt(power / LENGTH / 2);
     assert.ok(Number.isFinite(level) && level > LEVELS[sound] * 0.7 && level < LEVELS[sound] * 1.05, `${sound}: level ${level}`);
-    assert.ok(peak <= PEAK, `${sound}: peak ${peak}`);
+    assert.ok(peak <= LEVELS[sound] * PEAK, `${sound}: peak ${peak}`);
     assert.ok(apart > 0, sound);
   }
 });
