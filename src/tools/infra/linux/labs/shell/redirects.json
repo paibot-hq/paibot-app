@@ -1,0 +1,127 @@
+{
+  "demos": {
+    "save": {
+      "title": "上書きと追記",
+      "tasks": [
+        {
+          "ask": "`date` の出力を、`time.txt` に書き込んでみましょう。",
+          "hint": "コマンド、`>`、ファイル名の順に並べます。",
+          "answer": "date > time.txt",
+          "check": {
+            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 1 ]"
+          },
+          "done": "画面には何も出ませんでしたね。日時は `time.txt` の中にあります。"
+        },
+        {
+          "ask": "もう一度、同じように `>` で書いてから、`cat time.txt` で中を見てみましょう。",
+          "hint": "`date > time.txt` と打ち、次の行で `cat time.txt` と打ちます。",
+          "answer": [
+            "date > time.txt",
+            "cat time.txt"
+          ],
+          "check": {
+            "ran": "^cat\\s+\\S*time\\.txt$",
+            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 1 ]"
+          },
+          "done": "2回書いたのに1行だけ。`>` は、書く前に中身を空にします。"
+        },
+        {
+          "ask": "今度は消さずに、`date` の出力を後ろに足してみましょう。",
+          "hint": "記号を2つ重ねた `>>` を使います。",
+          "answer": "date >> time.txt",
+          "check": {
+            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 2 ]"
+          },
+          "done": "これで2行になりました。`cat time.txt` で確かめられます。"
+        }
+      ]
+    },
+    "pipe": {
+      "title": "記録からエラーを数える",
+      "setup": "cd /home/student; printf '%s\\n' '10:01 ok login' '10:02 error disk' '10:03 ok login' '10:04 error net' '10:05 error disk' > app.log; chown student: app.log",
+      "tasks": [
+        {
+          "ask": "`app.log` から、`error` を含む行だけを取り出してみましょう。",
+          "hint": "`grep` のあとに、探す言葉とファイル名を書きます。",
+          "answer": "grep error app.log",
+          "check": {
+            "out": true
+          },
+          "done": "5行のうち、エラーの行だけが出ました。"
+        },
+        {
+          "ask": "その出力を `wc -l` につないで、エラーの件数を出しましょう。",
+          "hint": "`↑` で前の行を呼び出し、後ろに `| wc -l` を足すと早いです。",
+          "answer": "grep error app.log | wc -l",
+          "check": {
+            "out": true
+          },
+          "done": "3件です。途中のファイルを1つも作らずに数えられました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "記録を整理する",
+    "intro": "ホームに、アプリの記録 `app.log` があります。リダイレクトとパイプだけで、必要なものを取り出してください。",
+    "setup": "cd /home/student; printf '%s\\n' '10:01 ok login' '10:02 error disk' '10:03 ok login' '10:04 error net' '10:05 error disk' > app.log; chown student: app.log",
+    "tasks": [
+      {
+        "ask": "`app.log` の行数を、ファイル名を出さずに数だけ表示してください。",
+        "hint": "`wc -l` に、ファイル名ではなく標準入力で渡します。",
+        "answer": "wc -l < app.log",
+        "check": {
+          "out": true
+        },
+        "done": "`<` で渡すと、`wc` はファイル名を知らないまま数えるので、数だけになります。"
+      },
+      {
+        "ask": "`error` の行だけを、`errors.txt` に保存してください。",
+        "hint": "`grep error app.log` の行き先を変えます。",
+        "answer": "grep error app.log > errors.txt",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat errors.txt)\" = \"$(grep error app.log)\" ]"
+        },
+        "done": "3行のエラーが、別のファイルに残りました。"
+      },
+      {
+        "ask": "`ls app.log missing` を実行し、エラーの文だけを `ls-err.txt` に入れてください。結果は画面に出たままにします。",
+        "hint": "標準エラー出力の番号は2です。",
+        "answer": "ls app.log missing 2> ls-err.txt",
+        "check": {
+          "state": "cd /home/student; [ \"$(wc -l < ls-err.txt)\" = 1 ] && grep -q missing ls-err.txt",
+          "fails": true
+        },
+        "done": "画面には `app.log` だけが出て、エラーの文はファイルに入りました。"
+      },
+      {
+        "ask": "同じ `ls app.log missing` の、結果とエラーの両方を `both.txt` に入れてください。",
+        "hint": "先に1番をファイルへ向けて、それから2番を1番に合わせます。",
+        "answer": "ls app.log missing > both.txt 2>&1",
+        "check": {
+          "state": "cd /home/student; [ \"$(wc -l < both.txt)\" = 2 ] && grep -q cannot both.txt"
+        },
+        "done": "2行とも入りました。順番を逆にすると、エラーは画面に出てしまいます。"
+      },
+      {
+        "ask": "`errors.txt` を並べ替えた結果を、画面に出しながら `sorted.txt` にも保存してください。並べ替えは、逆順の `sort -r` で。",
+        "hint": "`sort -r errors.txt` の出力を `tee` に流します。",
+        "answer": "sort -r errors.txt | tee sorted.txt",
+        "check": {
+          "out": true,
+          "state": "cd /home/student; [ \"$(cat sorted.txt)\" = \"$(sort -r errors.txt)\" ]"
+        },
+        "done": "画面とファイルの両方に、同じ内容が届きました。"
+      },
+      {
+        "ask": "`jan`、`feb`、`mar` という3つのディレクトリを、`echo` と `xargs` を使って作ってください。",
+        "hint": "`echo` で3つの名前を流し、`xargs mkdir` で受けます。",
+        "answer": "echo jan feb mar | xargs mkdir",
+        "check": {
+          "state": "cd /home/student; [ -d jan ] && [ -d feb ] && [ -d mar ]"
+        },
+        "done": "`mkdir jan feb mar` を実行したのと同じ結果です。名前がファイルや別のコマンドから来るときに役立ちます。"
+      }
+    ]
+  }
+}

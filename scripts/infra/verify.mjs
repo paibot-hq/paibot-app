@@ -1,8 +1,8 @@
 // Runs every command the Linux book shows (src/tools/infra/linux): the labs' model answers, the commands and outputs printed in the
-// lessons, and the problems' checks. On the practice shell, and with --real <container> on a real Ubuntu too (./real/Dockerfile),
-// whose output must be the same.
+// lessons, and the problems' checks. On the practice shell, and with --real on a real Ubuntu too, a new container for each run
+// (docker build -t linux-real scripts/infra/real), whose output must be the same.
 //
-//   node scripts/infra/verify.mjs [--real <container>] [unit | unit/item ...]
+//   node scripts/infra/verify.mjs [--real] [unit | unit/item ...]
 //
 // A lab (labs/<unit>/<item>.json; src/tools/infra/lab-types.ts): each task must not count as done before its answer, and must after
 // the answer's last line. `unreal`: why it is not tried on the real one; `ignore`: regular expressions of what may differ there.
@@ -19,15 +19,14 @@
 //       the answer's leaves the test (run by root) true. "out": "text" instead: only the answer prints this. "shell": a test run in the
 //       same shell instead
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { asRoot, linesOf, newWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
+import { execFile, spawn } from 'node:child_process';
+import { asRoot, judge, linesOf, newWorld, openLab, twin } from '../../src/tools/infra/lab.ts';
 import { openScript, runLines, ScriptHost } from '../../src/tools/infra/shell/driver.ts';
 import { LINUX_CATALOG } from '../../src/tools/infra/linux/catalog.ts';
 import { normal } from './normal.mjs';
 
 const argv = process.argv.slice(2);
-let container = '';
-if (argv[0] === '--real') { container = argv[1]; argv.splice(0, 2); }
+const real = argv[0] === '--real' && !!argv.shift();
 const wanted = (unit, item) => !argv.length || argv.includes(unit) || argv.includes(`${unit}/${item}`);
 const book = new URL('../../src/tools/infra/linux/', import.meta.url);
 const read = path => { const url = new URL(path, book); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null; };
@@ -37,14 +36,49 @@ const bad = (where, message) => errors.push(`${where}: ${message}`);
 const same = (a, b, ignore) => normal(a, ignore).trimEnd() === normal(b, ignore).trimEnd();
 const quote = text => `'${text.replace(/'/g, "'\\''")}'`;
 
-const RESET = "pkill -KILL -u student 2>/dev/null; rm -rf /home/student /tmp/* ; mkdir /home/student; cp -r /etc/skel/. /home/student; touch /home/student/.sudo_as_admin_successful; chown -R student:student /home/student; chmod 750 /home/student; cd /root; ";
-function onReal(where, { setup = '', user = 'student', cwd = '', lines }) {
-  count.real++;
-  const r = spawnSync('docker', ['exec', '-i', container, 'python3', '/drive.py'], { input: JSON.stringify({ setup: RESET + (typeof setup === 'string' ? setup : setup.pc01 ?? ''), user, cwd, lines }), encoding: 'utf8', maxBuffer: 1 << 26 });
-  if (r.stderr.trim()) bad(where, `the real setup printed: ${r.stderr.trim().slice(0, 300)}`);
-  try { return JSON.parse(r.stdout); } catch { bad(where, `no result from the real Linux: ${r.stdout.slice(0, 200)}`); return []; }
+// Containers are started ahead of their use, as systemd needs a few seconds.
+const ready = { init: [], plain: [] }, started = [], ATONCE = Number(process.env.ATONCE ?? 3);
+const docker = (...args) => new Promise((resolve, reject) => execFile('docker', args, { encoding: 'utf8' }, (error, out, err) => error ? reject(new Error(err || error.message)) : resolve(out.trim())));
+const NEEDS_INIT = /ctl\b|journal|systemd|service|logger|syslog|\bat[dqr]?\b|cron|nmcli|firewall|ufw|shutdown|reboot|poweroff|halt|\bw(ho)?\b|uptime|\blast\b|\bps\b|pstree|\btop\b|p?kill|pgrep|jobs|nohup|tmux|ssh|chrony|udev|lsof|\bss\b|\bip\b|\/run\b|\/proc/;
+async function boot(kind) {
+  // The machine's inotify limit allows only so many systemds at once, whoever runs them.
+  if (kind === 'init') for (let n = 0; n < 150 && (await docker('ps', '-q', '--filter', 'label=linux-verify=init')).split('\n').filter(Boolean).length >= 7; n++) await new Promise(resolve => setTimeout(resolve, 200 + Math.random() * 400));
+  const id = await docker('run', '-d', '--rm', '--label', `linux-verify=${kind}`, '--hostname', 'pc01', '--privileged', '--cgroupns=private', '--tmpfs', '/run', process.env.LINUX_REAL ?? 'linux-real', ...(kind === 'plain' ? ['sleep', '1000'] : []));
+  started.push(id);
+  if (kind === 'plain') return id;
+  for (let n = 0; n < 200; n++) {
+    const state = await docker('exec', id, 'sh', '-c', 'systemctl is-system-running 2>/dev/null; true').catch(() => '');
+    if (/running|degraded/.test(state)) return id;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  throw new Error('the container did not start');
 }
-const realOf = part => container && !part.unreal && (part.machine ?? 'pc01') === 'pc01' && (part.setup === undefined || typeof part.setup === 'string');
+// The real runs go on beside the practice ones, a few at a time.
+const later = [];
+const clean = () => Promise.allSettled(started.map(id => docker('rm', '-f', id)));
+for (const signal of ['SIGINT', 'SIGTERM', 'uncaughtException', 'unhandledRejection']) process.once(signal, error => { console.error(error); void clean().then(() => process.exit(1)); });
+let running = 0;
+const waiting = [];
+async function onReal(where, { setup = '', user = 'student', cwd = '', lines }) {
+  count.real++;
+  if (running >= ATONCE) await new Promise(resolve => waiting.push(resolve));
+  running++;
+  const kind = NEEDS_INIT.test(JSON.stringify([setup, lines])) ? 'init' : 'plain';
+  while (ready[kind].length < 2) ready[kind].push(boot(kind));
+  const id = await ready[kind].shift();
+  const r = await new Promise(resolve => {
+    const child = spawn('docker', ['exec', '-i', id, 'python3', '/drive.py']);
+    let out = '', err = '';
+    child.stdout.on('data', data => { out += data; }); child.stderr.on('data', data => { err += data; });
+    child.on('close', () => resolve({ out, err }));
+    child.stdin.end(JSON.stringify({ setup: typeof setup === 'string' ? setup : setup.pc01 ?? '', user, cwd, lines }));
+  });
+  docker('rm', '-f', id).catch(() => {});
+  running--; waiting.shift()?.();
+  if (r.err.trim()) bad(where, `the real setup printed: ${r.err.trim().slice(0, 300)}`);
+  try { return JSON.parse(r.out); } catch { bad(where, `no result from the real Linux: ${r.out.slice(0, 200)}`); return []; }
+}
+const realOf = part => real && !part.unreal && (part.machine ?? 'pc01') === 'pc01' && (part.setup === undefined || typeof part.setup === 'string');
 
 async function lab(where, l, most) {
   count.labs++;
@@ -62,7 +96,6 @@ async function lab(where, l, most) {
     if (!task.check || !Object.keys(task.check).some(key => ['state', 'shell', 'out', 'ran'].includes(key))) { bad(at, 'needs a check'); return; }
     if (task.check.state || task.check.shell) {
       const idle = { ...task, check: { ...task.check, out: undefined, ran: undefined } };
-      const { judge } = await import('../../src/tools/infra/lab.ts');
       if (!task.check.ran && !task.check.out && await judge(idle.check, idle, ':', '', run.sh, null)) bad(at, 'counts as done before anything is typed');
     }
     const lines = linesOf(task);
@@ -82,13 +115,12 @@ async function lab(where, l, most) {
     if (task.check.state) lines.push({ run: `${l.user === 'root' ? '' : 'sudo '}bash -c ${quote(task.check.state)} >/dev/null 2>&1`, test: 'state' });
     if (task.check.shell) lines.push({ run: `( ${task.check.shell}\n) >/dev/null 2>&1`, test: 'shell' });
   }
-  const real = onReal(where, { ...l, lines });
   let k = 0;
-  real.forEach((r, i) => {
+  later.push(onReal(where, { ...l, lines }).then(results => results.forEach((r, i) => {
     if (lines[i].test) { if (r.status !== 0) bad(where, `on the real Linux the ${lines[i].test} test fails after the answer: ${lines[i].run}`); return; }
     const mine = outputs[k++];
     if (mine && (!same(mine.out, r.out, l.ignore) || mine.status !== r.status)) bad(mine.at, `differs from the real Linux: $ ${mine.run}\n[practice ${mine.status}]\n${normal(mine.out, l.ignore)}\n[real ${r.status}]\n${normal(r.out, l.ignore)}`);
-  });
+  })));
 }
 
 // "$ command" lines and what is shown under each.
@@ -119,7 +151,7 @@ async function blocks(where, list) {
     const lines = shown.map((s, i) => ({ run: s.run, ...(part.type?.[i] && { type: part.type[i] }) }));
     const mine = await play(at, part, lines);
     shown.forEach((s, i) => { if (mine[i] && !fits(s.out, mine[i].out, part.ignore)) bad(at, `$ ${s.run} prints\n${normal(mine[i].out, part.ignore).trimEnd()}\nnot\n${s.out.trimEnd()}`); });
-    if (realOf(part)) onReal(at, { ...part, lines }).forEach((r, i) => { if (!fits(shown[i].out, r.out, part.ignore)) bad(at, `on the real Linux $ ${shown[i].run} prints\n${normal(r.out, part.ignore).trimEnd()}\nnot\n${shown[i].out.trimEnd()}`); });
+    if (realOf(part)) later.push(onReal(at, { ...part, lines }).then(results => results.forEach((r, i) => { if (!fits(shown[i].out, r.out, part.ignore)) bad(at, `on the real Linux $ ${shown[i].run} prints\n${normal(r.out, part.ignore).trimEnd()}\nnot\n${shown[i].out.trimEnd()}`); })));
   }
 }
 async function play(where, part, lines) {
@@ -147,11 +179,11 @@ async function check(where, c, choices, answer) {
       if (hits.length !== 1 || hits[0] !== answer) bad(where, `${who} $ ${c.run} gives ${JSON.stringify(got)}, which is choice ${hits.map(i => i + 1).join(',') || 'none'}, not ${answer + 1}`);
     };
     judge(mine, 'the practice shell:');
-    if (realOf(c)) { const r = onReal(where, { ...c, lines }).at(-1); if (r) judge(r, 'the real Linux:'); }
+    if (realOf(c)) later.push(onReal(where, { ...c, lines }).then(results => { const r = results.at(-1); if (r) judge(r, 'the real Linux:'); }));
   } else if (c.kind === 'choice') {
     if (!c.test && c.out === undefined && !c.shell) { bad(where, 'a choice check needs test, shell or out'); return; }
     const commands = (c.commands ?? choices).map(text => text.replace(/^`|`$/g, ''));
-    const hits = [], real = [];
+    const hits = [], there = [], beside = [];
     for (const [i, run] of commands.entries()) {
       const lines = [...pre, { run, ...(c.type && { type: c.type }) }];
       const results = await play(where, c, lines);
@@ -163,11 +195,10 @@ async function check(where, c, choices, answer) {
       if (ok) hits.push(i);
       if (!realOf(c)) continue;
       const tests = [...(c.test ? [{ run: `${c.user === 'root' ? '' : 'sudo '}bash -c ${quote(c.test)} >/dev/null 2>&1` }] : []), ...(c.shell ? [{ run: `( ${c.shell}\n) >/dev/null 2>&1` }] : [])];
-      const r = onReal(where, { ...c, lines: [...lines, ...tests] });
-      if (r.slice(lines.length).every(t => t.status === 0) && (c.out === undefined || flat(r[lines.length - 1]?.out ?? '') === flat(c.out))) real.push(i);
+      beside.push(onReal(where, { ...c, lines: [...lines, ...tests] }).then(r => { if (r.length !== lines.length + tests.length) bad(where, `the real Linux ran only ${r.length} lines of ${run}`); else if (r.slice(lines.length).every(t => t.status === 0) && (c.out === undefined || flat(r[lines.length - 1]?.out ?? '') === flat(c.out))) there.push(i); }));
     }
     if (hits.length !== 1 || hits[0] !== answer) bad(where, `on the practice shell choices ${hits.map(i => i + 1).join(',') || 'none'} pass, not only ${answer + 1}`);
-    if (realOf(c) && (real.length !== 1 || real[0] !== answer)) bad(where, `on the real Linux choices ${real.map(i => i + 1).join(',') || 'none'} pass, not only ${answer + 1}`);
+    if (realOf(c)) later.push(Promise.all(beside).then(() => { if (there.length !== 1 || there[0] !== answer) bad(where, `on the real Linux choices ${there.map(i => i + 1).join(',') || 'none'} pass, not only ${answer + 1}`); }));
   } else bad(where, `unknown check.kind ${c.kind}`);
 }
 
@@ -192,6 +223,9 @@ for (const unit of LINUX_CATALOG) {
     } catch (error) { bad(key, `crashed: ${error.stack}`); }
   }
 }
+await Promise.all(later);
 for (const error of errors) console.log(`✗ ${error}\n`);
-console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${container ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
+console.log(`${count.labs} labs (${count.tasks} tasks), ${count.blocks} sessions, ${count.checks} checks${real ? `, ${count.real} runs on the real Linux` : ''}: ${errors.length ? `${errors.length} errors` : 'PASS'}`);
+await Promise.allSettled([...ready.init, ...ready.plain]);
+await clean();
 process.exit(errors.length ? 1 : 0);

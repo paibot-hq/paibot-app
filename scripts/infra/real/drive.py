@@ -3,7 +3,7 @@
 import json, os, pty, re, select, subprocess, sys, time, termios, struct, fcntl, signal
 job = json.load(sys.stdin)
 if job.get('setup'):
-    r = subprocess.run(['bash', '-c', job['setup']], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd='/root', stdin=subprocess.DEVNULL, text=True)
+    r = subprocess.run(['bash', '-c', 'umask 022\n' + job['setup']], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd='/root', stdin=subprocess.DEVNULL, text=True)
     if r.stdout.strip(): print(json.dumps({'setup': r.stdout}), file=sys.stderr)
 MARK = '@@%d@@' % os.getpid()
 rc = '/tmp/.driverc'

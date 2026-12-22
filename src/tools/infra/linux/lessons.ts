@@ -13,8 +13,8 @@ export async function getLinuxLesson(unit = '', item = '') {
   const clean = <T extends { blocks?: PracticeBlock[] }>(part: T): T => part.blocks ? { ...part, blocks: shownBlocks(part.blocks) } : part;
   return { ...lesson, steps: lesson.steps.map(clean), formal: lesson.formal.map(clean), examples: lesson.examples.map(clean) };
 }
-// Blocks without `run`, which only the checks read.
-export const shownBlocks = (blocks: PracticeBlock[]) => blocks.map(({ run: _, ...block }: PracticeBlock & { run?: unknown }) => block as PracticeBlock);
+// Blocks without `run`, which only the checks read. A shell session is drawn as text: numbering the lines of a screen means nothing.
+export const shownBlocks = (blocks: PracticeBlock[]) => blocks.map(({ run: _, ...block }: PracticeBlock & { run?: unknown }) => ('lang' in block && block.lang === 'shell' ? { ...block, lang: 'text' } : block) as PracticeBlock);
 export async function getLinuxLabs(unit = '', item = ''): Promise<ItemLabs | null> {
   return await labs[`./labs/${unit}/${item}.json`]?.() ?? null;
 }

@@ -1,3 +1,139 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "shell-011",
+      "item": "redirects",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "空のディレクトリで、次の3行を順に実行した。最後に表示される行数はいくつか。",
+      "blocks": [
+        {
+          "code": "printf 'a\\nb\\n' > memo\nprintf 'c\\n' >> memo\nwc -l < memo",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answerIndex": 2,
+      "explanation": "`>` で a と b の2行を書き、`>>` で c の1行を後ろに足すので、3行です。2行目が `>` だったら、前の2行が消えて1行になります。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "printf 'a\\nb\\n' > memo",
+          "printf 'c\\n' >> memo"
+        ],
+        "run": "wc -l < memo"
+      }
+    },
+    {
+      "id": "shell-012",
+      "item": "redirects",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`backup.sh` の実行結果は画面で見たいが、標準エラー出力だけを `err.log` の末尾に追記したい。適切なものはどれか。",
+      "choices": [
+        "`./backup.sh > err.log`",
+        "`./backup.sh 2> err.log`",
+        "`./backup.sh >> err.log`",
+        "`./backup.sh 2>> err.log`"
+      ],
+      "answerIndex": 3,
+      "explanation": "標準エラー出力の番号は2で、追記は `>>` なので、`2>>` と書きます。`2>` では、前に書いた記録が消えてしまいます。番号を省いた `>` と `>>` は、標準出力のほうを付け替えます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; printf '#!/bin/bash\\necho done\\necho failed >&2\\n' > backup.sh; chmod +x backup.sh; echo old > err.log; chown student: backup.sh err.log",
+        "test": "[ \"$(cat /home/student/err.log)\" = \"$(printf 'old\\nfailed')\" ]",
+        "out": "done"
+      }
+    },
+    {
+      "id": "shell-013",
+      "item": "redirects",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`a.txt` はあり、`b.txt` は無い。次のコマンドを実行したとき、`out.txt` に入るものと画面に出るものの組み合わせとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "ls a.txt b.txt 2>&1 > out.txt",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`out.txt` に `a.txt` の行だけ、画面にエラーの行",
+        "`out.txt` にエラーの行だけ、画面に `a.txt` の行",
+        "`out.txt` に両方の行、画面には何も出ない",
+        "`out.txt` は空、画面に両方の行"
+      ],
+      "answerIndex": 0,
+      "explanation": "リダイレクトは左から順に処理されます。`2>&1` の時点で標準出力は画面を向いているので、標準エラー出力は画面のままです。そのあと標準出力だけが `out.txt` へ移ります。両方をファイルに入れるなら `> out.txt 2>&1` の順に書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; touch a.txt; chown student: a.txt",
+        "lines": [
+          "ls a.txt b.txt 2>&1 > out.txt"
+        ],
+        "run": "cat out.txt; [ -n \"$(ls a.txt b.txt 2>&1 > /dev/null)\" ] && echo screen",
+        "values": [
+          "a.txt screen",
+          "ls: cannot access 'b.txt': No such file or directory screen",
+          "a.txt ls: cannot access 'b.txt': No such file or directory",
+          "screen"
+        ]
+      }
+    },
+    {
+      "id": "shell-014",
+      "item": "redirects",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`dirs.txt` に、作りたいディレクトリの名前が1行に1つずつ書かれている（名前に空白は含まない）。これらをまとめて作るコマンドはどれか。",
+      "choices": [
+        "`cat dirs.txt | mkdir`",
+        "`xargs mkdir < dirs.txt`",
+        "`mkdir < dirs.txt`",
+        "`tee mkdir < dirs.txt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`mkdir` は、作る名前を引数で受け取り、標準入力は読みません。`xargs` は標準入力の文字を引数に並べて `mkdir` を実行します。`tee mkdir` は、`mkdir` という名前のファイルに中身を書き写すだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; printf 'x\\ny\\nz\\n' > dirs.txt; chown student: dirs.txt",
+        "test": "cd /home/student; [ -d x ] && [ -d y ] && [ -d z ]"
+      }
+    },
+    {
+      "id": "shell-015",
+      "item": "redirects",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "一般ユーザーが、管理者しか書き込めないファイル `/etc/app.conf` の末尾に `mode=fast` という行を足したい。`sudo` は使える。目的どおりに動くものはどれか。",
+      "choices": [
+        "`sudo echo mode=fast >> /etc/app.conf`",
+        "`echo mode=fast | sudo tee /etc/app.conf`",
+        "`echo mode=fast | sudo tee -a /etc/app.conf`",
+        "`sudo echo mode=fast | tee -a /etc/app.conf`"
+      ],
+      "answerIndex": 2,
+      "explanation": "書き込むコマンド自身が管理者の権限で動く必要があり、追記なので `tee` に `-a` を付けます。`sudo echo … >> ファイル` の `>>` は、`sudo` の外にいる元のシェルが処理するので、権限が足りずに失敗します。`-a` の無い `tee` は、元の中身を消してしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "echo size=1 > /etc/app.conf",
+        "test": "[ \"$(cat /etc/app.conf)\" = \"$(printf 'size=1\\nmode=fast')\" ]"
+      }
+    }
+  ]
 }
