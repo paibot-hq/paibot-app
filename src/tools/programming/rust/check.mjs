@@ -1,6 +1,6 @@
 // Checks the Rust lessons: every program prints what the text says, every answer (and other right way) passes, and the starting code and
-// the usual mistakes do not. As a worker thread it does so in the interpreter the page uses, for ../rust.test.mjs; run by itself, with the
-// computer's own rustc (which the tests do not need):
+// the usual mistakes do not. For ../rust.test.mjs it does so in the interpreter the page uses (all of it takes minutes, so what is run each
+// time is the samples and the answers); run by itself, all of it with the computer's own rustc, which the tests do not need:
 //   node src/tools/programming/rust/check.mjs [lesson ...]
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
@@ -14,11 +14,12 @@ const LESSONS = new URL('../lessons/rust/', import.meta.url);
 export const lessonIds = () => readdirSync(LESSONS).map(name => name.replace(/\.ts$/, '')).sort();
 
 // The programs of a lesson, each a job of its own.
-async function jobsOf(id) {
+async function jobsOf(id, all) {
   const lesson = (await import(new URL(`${id}.ts`, LESSONS))).default;
   const list = lesson.steps.flatMap((step, at) => step.blocks.filter(block => block.code).map(block => ({ where: `${id} step ${at + 1}`, block })));
   for (const one of [...lesson.steps.map(step => step.exercise), ...lesson.practice]) {
-    const codes = [['answer', one.answer], ['start', one.start], ...(one.right ?? []).map(code => ['right', code]), ...(one.wrong ?? []).map(code => ['wrong', code])];
+    const codes = [['answer', one.answer]];
+    if (all) codes.push(['start', one.start], ...(one.right ?? []).map(code => ['right', code]), ...(one.wrong ?? []).map(code => ['wrong', code]));
     list.push({ where: `${id}/${one.id}`, one, codes });
   }
   return list;
@@ -63,8 +64,8 @@ function rustc(edition) {
 }
 
 // Every job of these lessons, shared out over the processors. `files`: the interpreter and the library, for the page's machine.
-export async function checkLessons(ids, given) {
-  const jobs = (await Promise.all(ids.map(jobsOf))).flat(), wrong = [];
+export async function checkLessons(ids, given, all = true) {
+  const jobs = (await Promise.all(ids.map(id => jobsOf(id, all)))).flat(), wrong = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(availableParallelism(), jobs.length) }, () => new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: given, resourceLimits: { maxOldGenerationSizeMb: 4096 } });

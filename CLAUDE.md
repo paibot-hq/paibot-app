@@ -130,9 +130,9 @@ shape is meant for computer science later.
 ## Programming lessons
 
 `/programming`, `/programming/<course>` and `/programming/<course>/<lesson>` (`src/tools/programming/`, Japanese, noindex, not in the app catalog;
-`/learn` links them): Python (22 lessons), SQL (13), JavaScript (20) and TypeScript (12), where every sample runs in the page and every exercise is written and judged there.
-The learner's code runs only in a worker of their own browser (Pyodide and sql.js, the ones of `/code-runner` and `/sql`; `lesson.worker.ts` for JavaScript, the TypeScript compiler of `/code-runner`), loaded when a cell is
-first touched, and is stopped after 15 seconds (`engines.ts`).
+`/learn` links them): Python (22 lessons), SQL (13), JavaScript (20), TypeScript (12) and Rust (23), where every sample runs in the page and every exercise is written and judged there.
+The learner's code runs only in a worker of their own browser (Pyodide and sql.js, the ones of `/code-runner` and `/sql`; `lesson.worker.ts` for JavaScript, the TypeScript compiler of `/code-runner`, Miri for Rust), loaded when a cell is
+first touched (Rust: first run), and is stopped after 15 seconds (`engines.ts`).
 A lesson (`lessons/<course>/<id>.ts`, shape in `types.ts`) has three steps, each with an exercise, then three problems and a three-line summary.
 An exercise is judged by results, never by its text: the reference `answer` runs beside the learner's code and what they give is compared, so another
 right way passes and no expected value is written down. Python (`judge.py`): the output, `check.tests` (expressions) and `check.set` (other values for the
@@ -145,6 +145,11 @@ JavaScript and TypeScript (`src/lib/js-program.ts` runs, `src/lib/js-judge.ts` j
 (`src/lib/mini-dom.ts`, only what the lessons use: add there what a new lesson needs), drawn and clicked in `page-view.tsx`; `check.visits` are what a visitor
 does, and the page is compared after each. TypeScript code with a type error still runs but is not right (`code-runner/ts-check.ts`, messages in Japanese), and `check.types`
 holds lines its types must allow (`ok`) and refuse (`no`), so `any` everywhere does not pass.
+Rust (`rust/`): Miri, the Rust project's interpreter with the real compiler's checks, compiled to WebAssembly (npm `@live-codes/wasm-rustc`, a build of mid-2024, about Rust 1.80, so lessons use
+nothing newer), with the standard library's descriptions packed by `scripts/lib/rust-files.mjs` and served at `/rust/<version>/` (`vite.config.ts`; some 45 MB, kept in the browser's cache storage). It needs only the
+small WASI of `wasi.ts` and no special headers. `judge.ts` compares `check.out`, `check.tests` (compared as `{:?}` writes them; the learner's `main` is set aside, so a test that goes on using what it lent also checks the borrowing)
+and `check.set` (values given by `let`). A program that panics ends there: panics cannot be caught. `rust.test.mjs` runs samples and answers in it, `LESSONS=<lesson,...|all>` the usual mistakes too, and
+`node src/tools/programming/rust/check.mjs [lesson ...]` everything with the computer's own rustc.
 To add a language: the course in `catalog.ts`, its lessons, an engine in `engines.ts` (a `Runner` and what its worker needs to judge), its editor's facts in `cell.tsx`, its errors in `explain-error.ts`, and its samples in a test.
 `npm run e2e -- programming` (`tests/e2e/programming.mjs`) uses the pages in a browser.
 

@@ -35,6 +35,7 @@ fn main() {
 }`, prints: 'ワン\nワタシハ 7 号デス' },
         '`trait Speak { … }` は約束です。「`Speak` できるものは、`speak` を呼ぶと `String` を返す」とだけ決めます。',
         '`impl Speak for Dog { … }` で、「Dog は、こうやって約束を守ります」と書きます。',
+        '`struct Dog;` は、項目を1つも持たない型です。',
         '約束した関数を書き忘れると、エラーになります。',
         { code: `trait Speak {
     fn speak(&self) -> String;
@@ -136,6 +137,7 @@ fn main() {
     twice(&Dog);
     twice(&Cat);
 }`, prints: 'ワン ワン\nニャー ニャー' },
+        '`{0} {0}` は、「1つ目の値を2回入れる」という書き方です。',
         '同じことを、型に名前をつけて `fn twice<T: Speak>(animal: &T)` とも書けます。`T` は「あとで決まる型」、`: Speak` は「ただし `Speak` できるもの」です。こういう「型をあとで決める」書き方を**ジェネリクス**といいます。',
         '約束のない型を渡すと、呼び出したところで教えてくれます。',
         { code: `trait Speak {
@@ -173,7 +175,7 @@ fn main() {
       ],
       exercise: {
         id: 'discount', title: '値段のあるもの',
-        task: ['`Priced` は「値段がある」という約束です。`Priced` できるものを何でも借りて、2割引の値段を返す関数 `sale_price` を作ってください（小数点の下は切り捨て）。'],
+        task: ['`Priced` は「値段がある」という約束です。`Priced` できるものを何でも借りて、2割引の値段（元の値段の8割）を返す関数 `sale_price` を作ってください。小数点の下は切り捨てます。たとえば、123円なら 98円です。'],
         start: `trait Priced {
     fn price(&self) -> i32;
 }
@@ -262,7 +264,7 @@ fn main() {
           ['`Clone`', '`.clone()` で複製', '`derive`'],
           ['`Copy`', '渡すと自動でコピー', '`derive`（`Clone` もいる）'],
           ['`PartialEq`', '`==` で比べる', '`derive`'],
-          ['`PartialOrd`', '`<` や `>` で比べる', '`derive`'],
+          ['`PartialOrd`', '`<` や `>` で比べる', '`derive`（`PartialEq` もいる）'],
         ] } },
         '`#[derive( )]` は「決まりきった中身だから、自動で書いておいて」というお願いです。',
         { code: `#[derive(Debug, Clone, PartialEq)]

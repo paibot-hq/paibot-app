@@ -76,20 +76,28 @@ export default {
     let average = total as f64 / people as f64;
     println!("平均 {average}");
 }`, prints: '平均 4.6' },
+        '小数は長く続くことがあります。穴の中に `:.1` と書くと小数点の下1けたまで、`:.2` なら2けたまでを、四捨五入して見せます。',
+        { code: `fn main() {
+    let rate = 2.0 / 3.0;
+    println!("{rate}");
+    println!("{rate:.1} {rate:.2}");
+}`, prints: '0.6666666666666666\n0.7 0.67' },
         { guess: '次の2つ、結果は同じでしょうか。', code: `fn main() {
     let total = 23;
     println!("{} {}", total as f64 / 5.0, (total / 5) as f64);
 }`, choices: ['4.6 4', '4.6 4.6', '4 4'], answer: '4.6 4', why: '右は、先に整数のまま割って 4 になってから、小数に変えています。切り捨てられた 0.6 は、もう戻りません。変えるのは、割る前です。' },
-        '小数を整数に変えると、小数点の下は切り捨てられます。四捨五入したいときは、先に `.round()` を使います。',
+        '小数を整数に変えると、小数点の下は切り捨てられます。四捨五入したいときは `.round()`、切り上げたいときは `.ceil()` を、先に使います。',
         { code: `fn main() {
-    let price = 480;
-    let sale = price as f64 * 0.85 + 0.6;
+    let sale: f64 = 487.0 * 0.8;
     println!("{sale} {} {}", sale as i32, sale.round() as i32);
-}`, prints: '408.6 408 409' },
+    let boxes: f64 = 4.2;
+    println!("{}", boxes.ceil() as i32);
+}`, prints: '389.6 389 390\n5' },
+        '小数にこうしたメソッドを使うときは、`: f64` と型を書いておきます。',
       ],
       exercise: {
         id: 'accuracy', title: '正解率を出す',
-        task: ['AIが `total` 問のうち `correct` 問に正解しました。正解率をパーセントで計算し、`正解率 87.5%` のように、小数点の下1けたまで表示してください。'],
+        task: ['AIが `total` 問のうち `correct` 問に正解しました。正解率をパーセントで計算し、`正解率 87.5%` のように、四捨五入して小数点の下1けたまで表示してください（`{rate:.1}` を使います）。'],
         start: `fn main() {
     let correct = 35;
     let total = 40;
@@ -142,11 +150,12 @@ export default {
     let people: i64 = 8_100_000_000;
     println!("{people}");
 }`, prints: '255\n8100000000' },
+        { trap: 'この「止めてくれる」は、開発中のふつうの動かし方のときの話です。速さを優先する「リリース用」の作り方では、止まらずに別の数になります。こえるかもしれない計算では、`saturating_add` などをはっきり書きましょう。' },
         { tip: '`8_100_000_000` の `_` は、読みやすくするための区切りです。計算には関係ありません。' },
       ],
       exercise: {
         id: 'brighten', title: '画像を明るくする',
-        task: ['画像の点の明るさ `pixel` は `u8`（0〜255）です。`plus` だけ明るくした値を `brighter` に入れてください。255 をこえるときは、255 にします。'],
+        task: ['画像の点の明るさ `pixel` は `u8`（0〜255）です。`plus` だけ明るくした値を `brighter` に入れてください。255 をこえるときは、255 にします。', '今のコードは、動かす前に `this arithmetic operation will overflow`（この計算は範囲をこえます）と止められます。値が先に分かるときは、コンパイルで見つけてくれるのです。'],
         start: `fn main() {
     let pixel: u8 = 230;
     let plus: u8 = 40;
@@ -215,7 +224,7 @@ export default {
     },
     {
       id: 'normalize', title: '明るさを 0〜1 にする', level: 2,
-      task: ['AIに画像を渡すときは、0〜255 の明るさを 0〜1 の小数に直します。`pixel` を 255 で割った値を、小数点の下2けたまで表示してください。'],
+      task: ['AIに画像を渡すときは、0〜255 の明るさを 0〜1 の小数に直します。`pixel` を 255 で割った値を、四捨五入して小数点の下2けたまで表示してください。'],
       start: `fn main() {
     let pixel: u8 = 128;
 
@@ -237,7 +246,7 @@ export default {
     },
     {
       id: 'boxes', title: '何箱いるか', level: 3,
-      task: ['りんごが `apples` 個あり、1箱に `per_box` 個入ります。全部を入れるのに必要な箱の数を表示してください。', 'あまりが出たら、箱はもう1つ必要です。ぴったりのときは増やしません。'],
+      task: ['りんごが `apples` 個あり、1箱に `per_box` 個入ります。全部を入れるのに必要な箱の数を表示してください。', 'あまりが出たら、箱はもう1つ必要です。ぴったりのときは増やしません。小数でわり算をして、`.ceil()` で切り上げてみましょう。'],
       start: `fn main() {
     let apples = 50;
     let per_box = 12;
@@ -248,16 +257,16 @@ export default {
     let apples = 50;
     let per_box = 12;
 
-    let boxes = (apples + per_box - 1) / per_box;
+    let boxes = (apples as f64 / per_box as f64).ceil();
     println!("{boxes}");
 }`,
-      explain: '「1箱分より1少ない数」を足してから割ると、切り上げになります。小数に変えて `.ceil()`（切り上げ）を使う方法もあります。',
-      hints: ['50 ÷ 12 は 4 あまり 2。ほしい答えは 5 です。', '小数で割って `.ceil()` を使うと、切り上げられます。'],
+      explain: '50 ÷ 12 は 4.16…なので、切り上げて 5 です。整数のまま `(apples + per_box - 1) / per_box` と計算する方法もあります。',
+      hints: ['50 ÷ 12 は 4 あまり 2。ほしい答えは 5 です。', '`apples as f64 / per_box as f64` を `( )` で囲んで、`.ceil()` をつけます。'],
       check: { out: true, set: [{ apples: '48' }, { apples: '1' }] },
       right: [`fn main() {
     let apples = 50;
     let per_box = 12;
-    let boxes = (apples as f64 / per_box as f64).ceil();
+    let boxes = (apples + per_box - 1) / per_box;
     println!("{boxes}");
 }`],
       wrong: [`fn main() {
@@ -270,7 +279,7 @@ export default {
   summary: [
     '整数（`i32`）と小数（`f64`）は別の型。まぜて計算するには `as f64` でそろえる。',
     '整数どうしのわり算は切り捨て。平均や割合は、割る前に小数へ変える。',
-    '型の範囲をこえると、おかしな数で続けずに、その場で止まる。',
+    '型の範囲をこえると、開発中はその場で止まって教えてくれる。`saturating_add` なら限界で止めておける。',
   ],
   next: '次は、場合によって動きを変えます。Rust の `if` は、それ自体が値になります。',
 } satisfies Lesson;

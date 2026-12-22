@@ -137,7 +137,7 @@ fn main() {
     {
       heading: '返すだけのために、渡すのは大変',
       blocks: [
-        '文字の長さを知りたいだけの関数を考えます。渡すと持ち主が移ってしまうので、使い続けたいなら、返してもらうしかありません。',
+        '文字の長さを知りたいだけの関数を考えます。渡すと持ち主が移ってしまいます。長さを知るだけのために複製するのももったいないので、返してもらうことにします。',
         '値を2つ返すには、`( )` でまとめます。これを**タプル**といいます。',
         { code: `fn length(text: String) -> (String, usize) {
     let count = text.chars().count();
@@ -236,7 +236,7 @@ fn main() {
     },
     {
       id: 'repeat', title: '何度もつなげる', level: 2,
-      task: ['`String` と回数を受け取り、その文字を回数分つなげた `String` を返す関数 `repeat_text` を、くり返しを使って作ってください。型は `fn repeat_text(text: String, times: i32) -> String` です。'],
+      task: ['`String` と回数を受け取り、その文字を回数分つなげた `String` を返す関数 `repeat_text` を、くり返しを使って作ってください。型は `fn repeat_text(text: String, times: i32) -> String` です。回数が 0 なら、空の文字列を返します。', '`push_str` に `String` を足すときは、`result.push_str(&text);` と `&` をつけます。「貸すだけ」という印で、次の回でくわしく習います。'],
       start: `fn main() {
     println!("{}", repeat_text(String::from("ワン"), 3));
 }
@@ -274,7 +274,7 @@ fn main() {
     },
     {
       id: 'chain', title: '順番に手を加える', level: 3,
-      task: ['2つの関数を作り、`main` を完成させてください。', '`trim_text` は、前後の空白を取った `String` を返します。`add_san` は、うしろに `さん` をつけた `String` を返します。どちらも `String` を受け取ります。', '`name` を2つの関数に順番に通し、`佐藤さん` と表示します。'],
+      task: ['2つの関数を作り、`main` を完成させてください。', '`trim_text` は、前後の空白を取った `String` を返します。`add_san` は、うしろに `さん` をつけた `String` を返します。どちらも `String` を受け取ります。', '`.trim()` が返すのは `&str` なので、`text.trim().to_string()` として `String` を作り直します。', '`name` を2つの関数に順番に通し、`佐藤さん` と表示します。'],
       start: `fn main() {
     let name = String::from("  佐藤 ");
 

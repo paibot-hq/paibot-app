@@ -201,7 +201,7 @@ fn main() {
     let a = Item { price: 100 };
     let b = a;
     println!("{}", a.price + b.price);
-}`, choices: ['200', '100', 'エラーになる'], answer: 'エラーになる', why: '自分で作った型は、中身が数だけでも、ふつうは移ります。複製したいなら `#[derive(Clone)]` をつけて `.clone()`、数のように自動でコピーしたいなら `#[derive(Clone, Copy)]` をつけます。' },
+}`, choices: ['200', '100', 'エラーになる'], answer: 'エラーになる', why: '自分で作った型は、中身が数だけでも、ふつうは移ります。複製したいなら `#[derive(Clone)]` をつけて `.clone()`、数のように自動でコピーしたいなら `#[derive(Clone, Copy)]` をつけます（`Copy` をつけられるのは、中身が全部、数のような自動でコピーされる型のときだけです）。' },
       ],
       exercise: {
         id: 'player', title: 'ゲームのキャラクター',

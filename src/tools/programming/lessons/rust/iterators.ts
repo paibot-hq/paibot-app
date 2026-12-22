@@ -22,7 +22,7 @@ export default {
     let prices = vec![100, 250, 400];
     let taxed = prices.iter().map(|p| p * 2).collect();
     println!("{taxed:?}");
-}`, fails: 'E028' },
+}`, fails: 'E0283' },
         { tip: '中身の型はおまかせして、`Vec<_>` と書くこともできます。' },
       ],
       exercise: {
@@ -78,7 +78,7 @@ export default {
     let best = scores.iter().max();
     println!("{total} {best:?} {}", scores.iter().filter(|&&s| s < 60).count());
 }`, prints: '[72, 90, 60]\n267 Some(90) 1' },
-        '`.sum()` は合計、`.count()` は個数、`.max()` は最大（空かもしれないので `Option`）です。',
+        '`.sum()` は合計、`.count()` は個数、`.max()` は最大（空かもしれないので `Option`）です。`|&s|` は「借りたものの `&` をはずして、中の値を `s` と呼ぶ」書き方で、二重に借りているときは `|&&s|` です。',
         { guess: 'つないだ順に動きます。結果は？', code: `fn main() {
     let total: i32 = (1..=5).filter(|n| n % 2 == 1).map(|n| n * 10).sum();
     println!("{total}");
@@ -235,7 +235,7 @@ fn main() {
 }`],
     },
     {
-      id: 'names', title: 'おとなの名前だけ', level: 3,
+      id: 'names', title: '20さい以上の人の名前', level: 3,
       task: ['`Person` のならびを借りて、20さい以上の人の名前を、年れいの小さい順に集めた `Vec<String>` を返す関数 `adults` を作ってください。同じ年れいの人は、いないものとします。', '途中でいったん `Vec` に集めてから、`sort_by_key(|p| p.age)` でならべられます。'],
       start: `struct Person {
     name: String,

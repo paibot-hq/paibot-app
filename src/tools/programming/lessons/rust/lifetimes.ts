@@ -1,7 +1,7 @@
 import type { Lesson } from '../../types';
 
 export default {
-  make: '2つの文字のうち長いほうを、複製せずに返す関数',
+  make: '2つの文字列のうち長いほうを、複製せずに返す関数',
   lead: [
     '`\'a` という見なれない記号が出てくるので、ここで止まってしまう人がたくさんいます。でも、新しい仕組みではありません。',
     '「借りたものは、持ち主がいなくなったら使えない」。このことを、関数の1行目にも書いておくための**名札**です。',
@@ -33,7 +33,7 @@ fn main() {
       ],
       exercise: {
         id: 'own', title: '借りて返せないときは',
-        task: ['`title` は関数の中で作られているので、借りた形では返せません。持ち主ごと返すように直してください。`第3回 所有権` と表示されれば正解です。'],
+        task: ['`title` は関数の中で作られているので、借りた形では返せません。持ち主ごと返すように直してください。`第3回 所有権` と表示されれば正解です。', '返す型に `&str` と書いてある今のままなら、`E0515`（関数の中の変数を、借りた形では返せない）と出ます。原因は、上の例と同じです。'],
         start: `fn heading(number: i32, name: &str) -> &str {
     let title = format!("第{number}回 {name}");
     &title
@@ -94,7 +94,7 @@ fn main() {
       ],
       exercise: {
         id: 'first-nonempty', title: '空でないほうを返す',
-        task: ['1つ目の文字が空でなければそれを、空なら2つ目を返す関数 `or_default` に、名札をつけて動くようにしてください。'],
+        task: ['1つ目の文字列が空でなければそれを、空なら2つ目を返す関数 `or_default` に、名札をつけて動くようにしてください。'],
         start: `fn or_default(text: &str, default: &str) -> &str {
     if text.is_empty() { default } else { text }
 }
@@ -169,14 +169,14 @@ fn main() {
       ],
       exercise: {
         id: 'split-pair', title: '分けて、しまう',
-        task: ['`"名前=値"` の形の文字を、複製せずに `Setting` に分ける関数 `parse` を完成させてください。`struct` にも名札が必要です。', '`=` がなければ `None` を返します。`text.split_once(\'=\')` は `Some((前, 後))` か `None` を返すので、`?` が使えます。'],
+        task: ['`"名前=値"` の形の文字を、複製せずに `Setting` に分ける関数 `parse` を完成させてください。`struct` には、名札を自分でつけます。返す型の `Setting<\'_>` は「名札はおまかせ」という意味です。', '`=` がなければ `None` を返します。`text.split_once(\'=\')` は `Some((前, 後))` か `None` を返すので、`?` が使えます。'],
         start: `#[derive(Debug)]
 struct Setting {
     key: &str,
     value: &str,
 }
 
-fn parse(text: &str) -> Option<Setting> {
+fn parse(text: &str) -> Option<Setting<'_>> {
     None
 }
 
@@ -202,7 +202,7 @@ fn main() {
     println!("{:?}", parse(&line));
     println!("{:?}", parse("color"));
 }`,
-        explain: '`parse` が借りるのは `text` の1つだけなので、名札は省けます。`Setting<\'_>` の `\'_` は「名札はおまかせ」の意味で、`Setting` とだけ書いても動きます。',
+        explain: '`parse` が借りるのは `text` の1つだけなので、名札はおまかせの `\'_` で済みます。',
         hints: ['`struct Setting<\'a> { key: &\'a str, value: &\'a str }` とします。', '`let (key, value) = text.split_once(\'=\')?;` で2つに分けます。'],
         check: { out: true, tests: ['parse("a=b=c")', 'parse("=")', 'parse("")'] },
         right: [`#[derive(Debug)]
@@ -327,7 +327,7 @@ fn main() {
     },
     {
       id: 'longest-list', title: 'いちばん長い文', level: 3,
-      task: ['`&str` のならびを借りて、いちばん文字数の多いものを `Option<&str>` で返す関数 `longest` を作ってください。空なら `None`、同じ長さなら先に出てきたほうです。', '返すのは「ならび」からではなく「中の文字」から借りたものなので、`fn longest<\'a>(texts: &[&\'a str]) -> Option<&\'a str>` と書きます。'],
+      task: ['`&str` のならびを借りて、いちばん文字数の多い文字列を `Option<&str>` で返す関数 `longest` を作ってください。空なら `None`、同じ長さなら先に出てきたほうです。', '返すのは「ならび」からではなく「中の文字」から借りたものなので、`fn longest<\'a>(texts: &[&\'a str]) -> Option<&\'a str>` と書きます。'],
       start: `fn main() {
     let a = String::from("こんにちは");
     let b = String::from("おはようございます");

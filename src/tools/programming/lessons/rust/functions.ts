@@ -32,7 +32,7 @@ fn main() {
       ],
       exercise: {
         id: 'discount', title: '割引後の値段',
-        task: ['値段 `price` と、割引のパーセント `percent` を受け取り、割引後の値段を返す関数 `discount` を作ってください。どちらも `i32` で、返すのも `i32` です（小数点の下は切り捨て）。'],
+        task: ['値段 `price` と、割引のパーセント `percent` を受け取り、割引後の値段を返す関数 `discount` を作ってください。どちらも `i32` で、返すのも `i32` です。', '割引後の値段に小数が出たら、小数点の下を切り捨てます。たとえば 198円の30%引きは 138.6 なので、138 を返します。'],
         start: `// ここに fn discount を書く
 
 fn main() {
@@ -48,7 +48,7 @@ fn main() {
 }`,
         explain: '30%引きは「70%の値段」なので、70 をかけて 100 で割ります。先に割ると切り捨てが起きやすいので、かけ算を先にします。',
         hints: ['1行目は `fn discount(price: i32, percent: i32) -> i32 {` です。', '30%引きなら、`100 - percent` は 70 です。'],
-        check: { out: true, tests: ['discount(1000, 0)', 'discount(990, 50)', 'discount(150, 10)'] },
+        check: { out: true, tests: ['discount(1000, 0)', 'discount(198, 30)', 'discount(150, 10)'] },
         right: [`fn discount(price: i32, percent: i32) -> i32 {
     let rate = 100 - percent;
     return price * rate / 100;

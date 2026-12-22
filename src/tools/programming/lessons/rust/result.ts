@@ -85,7 +85,7 @@ fn main() {
       ],
       exercise: {
         id: 'password', title: 'パスワードの検査',
-        task: ['パスワードを借りて検査する関数 `check` を作ってください。成功なら `Ok(())`、失敗なら理由の `String` を返します。`()` は「返す中身はない」という意味です。', '8文字より少なければ `8文字以上にしてください`、数字が1つもなければ `数字を入れてください` です。長さを先に調べます。', '数字があるかは `password.chars().any(|c| c.is_numeric())` で分かります。'],
+        task: ['パスワードを借りて検査する関数 `check` を作ってください。成功なら `Ok(())`、失敗なら理由の `String` を返します。`()` は「返す中身はない」という意味です。', '8文字より少なければ `8文字以上にしてください`、数字が1つもなければ `数字を入れてください` です。長さを先に調べます。', '文字数は `password.chars().count()` で数えます（`.len()` は、文字数ではなくデータの大きさです）。数字があるかは `password.chars().any(|c| c.is_numeric())` で分かります。`|c| …` は「1文字を `c` として受け取って調べる」という意味です。'],
         start: `fn check(password: &str) -> Result<(), String> {
     Ok(())
 }
@@ -147,7 +147,7 @@ fn main() {
     println!("{:?}", add("3", "x"));
 }`, prints: 'Ok(7)\nErr(ParseIntError { kind: InvalidDigit })' },
         '`use` は、別の場所にある名前を短く使えるようにする行です。`parse` の失敗の型が `ParseIntError` なので、返す型に書いています。',
-        '自分の言葉の理由に変えてから渡したいときは、`.map_err( )` を使います。',
+        '自分の言葉の理由に変えてから渡したいときは、`.map_err( )` を使います。中の `|_| …` は「受け取ったものは使わずに、… を返す」という、名前のない小さな関数です（くわしくは「くり返しを、つないで書く」の回で）。',
         { code: `fn read_age(text: &str) -> Result<i32, String> {
     let age = text.parse::<i32>().map_err(|_| format!("「{text}」は数ではありません"))?;
     if age < 0 {
@@ -162,7 +162,7 @@ fn main() {
         { guess: '`?` を、何も返さない `main` の中で使うと？', code: `fn main() {
     let n = "5".parse::<i32>()?;
     println!("{n}");
-}`, choices: ['5', 'エラーになる'], answer: 'エラーになる', why: '`?` は「失敗したら `Err` を返す」ので、`Result` を返せる関数の中でしか使えません。`main` でも、`fn main() -> Result<(), 失敗の型>` とすれば使えます。' },
+}`, choices: ['5', 'エラーになる'], answer: 'エラーになる', why: '`?` は、失敗したらその `Err` を返します。だから、`Result` を返す関数の中でしか使えません（`Option` に使う `?` なら、`Option` を返す関数の中です）。`main` でも、`fn main() -> Result<(), 失敗の型>` とすれば使えます。' },
       ],
       exercise: {
         id: 'price', title: '代金を計算する',
@@ -297,7 +297,7 @@ fn main() {
     },
     {
       id: 'own-error', title: '失敗の種類を enum にする', level: 3,
-      task: ['AIの返事 `"確率,ラベル"`（例 `"0.92,spam"`）を読む関数 `read_answer` を完成させてください。成功なら `(f64, String)` を返します。', '`,` がなければ `BadFormat`、確率が数でなければ `NotNumber`、0〜1 の範囲になければ `OutOfRange(その数)` を `Err` で返します。', '`text.split_once(\',\')` は、最初の `,` で2つに分けて `Some((前, 後))` を返し、なければ `None` です。`.ok_or(失敗)?` で、`None` を `Err` に変えられます。'],
+      task: ['AIの返事 `"確率,ラベル"`（例 `"0.92,spam"`）を読む関数 `read_answer` を完成させてください。成功なら `(f64, String)` を返します。', '`,` がなければ `BadFormat`、`,` の前後に空白はないものとします。確率が数でなければ `NotNumber`、0〜1 の範囲になければ `OutOfRange(その数)` を `Err` で返します。', '`text.split_once(\',\')` は、最初の `,` で2つに分けて `Some((前, 後))` を返し、なければ `None` です。`.ok_or(失敗)?` で、`None` を `Err` に変えられます。'],
       start: `#[derive(Debug)]
 enum AnswerError {
     BadFormat,

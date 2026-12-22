@@ -142,6 +142,8 @@ const RUST: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/error\[E0063\]: missing (?:field|structure field)s? (.+?) in/, m => `${m[1].replaceAll('`', '')} の値が足りません。struct を作るときは、全部の項目に値を入れます。`],
   [/error\[E0061\]/, '関数に渡す値の数が合っていません。'],
   [/error\[E0046\]/, 'トレイトで約束した関数が、まだ全部書かれていません。'],
+  [/error\[E0689\]/, '小数の種類（f64 か f32）が決まらないので、メソッドを使えません。let の名前のあとに : f64 と書きます。'],
+  [/error\[E0571\]/, 'break に値をつけられるのは loop の中だけです。for や while では break; とだけ書きます。'],
   [/error\[E0282\]|error\[E0283\]/, 'これだけでは型が決まりません。let の名前のあとに : をつけて、型を書きます。'],
   [/error\[E0317\]/, 'if を値として使うときは、else も必要です。'],
   [/error\[E0601\]/, 'プログラムの始まりの fn main() がありません。'],

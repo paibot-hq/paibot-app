@@ -24,6 +24,13 @@ export default {
     println!("{:?} {:?}", &temps[..2], &temps[3..]);
 }`, prints: '[21, 25]\n[18, 21] [23, 19]' },
         '`..2` は「はじめから2番の手前まで」、`3..` は「3番から終わりまで」です。',
+        '番号も必要なときは、`0..長さ` でくり返して、`temps[i]` で取り出します。',
+        { code: `fn main() {
+    let temps = [18, 21, 25];
+    for i in 0..temps.len() {
+        println!("{i}番は{}度", temps[i]);
+    }
+}`, prints: '0番は18度\n1番は21度\n2番は25度' },
       ],
       exercise: {
         id: 'middle', title: '両端をのぞく',
@@ -67,7 +74,21 @@ fn main() {
     let sales = [120, 80, 200, 150];
     println!("{} {}", sum(&sales), sum(&sales[..2]));
 }`, prints: '550 200' },
-        '`for n in numbers` で、1つずつ取り出せます。',
+        '`for n in numbers` で、1つずつ**借りて**取り出せます。`n` は「借りた数」なので、足し算はそのままできますが、ふつうの数と比べたり、変数に入れたりするときは `*n`（指している先の値）と書きます。',
+        { code: `fn count_big(numbers: &[i32]) -> i32 {
+    let mut count = 0;
+    for n in numbers {
+        if *n >= 100 {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    println!("{}", count_big(&[120, 80, 200]));
+}`, prints: '2' },
+        '`for &n in numbers` と書くと、はじめから `&` をはずした、ふつうの数として受け取れます。どちらでもかまいません。',
         { trap: '範囲が長さをこえると、動いている途中で止まります（パニック）。空かもしれないときは、`is_empty()` で先に確かめます。' },
         { code: `fn first_two(numbers: &[i32]) -> &[i32] {
     &numbers[..2]
@@ -159,6 +180,7 @@ fn main() {
     }
     println!("{word}");
 }`, fails: 'E0597' },
+        '1行目の `let word;` は、名前だけ先に用意して、あとで値を入れる書き方です。',
         '`line does not live long enough`、「`line` のほうが先にいなくなります」。貸した本が捨てられたのに、まだ読もうとしている状態です。',
         { trap: '日本語は1文字が3バイトなどになるので、`&text[..1]` のように途中で切ると止まります。文字の番号で切るのは避けて、`find`、`split`、`chars` を使いましょう。' },
       ],
@@ -297,14 +319,14 @@ fn main() {
 }`],
     },
     {
-      id: 'moving', title: '3日ごとの平均', level: 3,
-      task: ['売上のならびを借りて、続いた3日間の平均を、はじめから順に1行ずつ、小数点の下1けたまで表示する関数 `moving_average` を作ってください。', '4日分なら、「1〜3日目」と「2〜4日目」の2行になります。3日分に足りないときは、何も表示しません。'],
+      id: 'moving', title: '3日間の平均を、1日ずつずらして', level: 3,
+      task: ['売上のならびを借りて、続いた3日間の平均を、はじめから順に1行ずつ、小数点の下1けたまで表示する関数 `moving_average` を作ってください。', '4日分なら、「1〜3日目」と「2〜4日目」の2行になります。3日分に足りないときは、何も表示しません。', '長さ（`len()`）は 0以上の整数なので、`sales.len() - 2` は、長さが2より小さいと、0より小さくなって止まります。気をつけましょう。'],
       start: `fn moving_average(sales: &[f64]) {
 
 }
 
 fn main() {
-    moving_average(&[100.0, 130.0, 160.0, 100.0]);
+    moving_average(&[100.0, 130.0, 160.0, 190.0]);
 }
 `,
       answer: `fn moving_average(sales: &[f64]) {
@@ -318,7 +340,7 @@ fn main() {
 }
 
 fn main() {
-    moving_average(&[100.0, 130.0, 160.0, 100.0]);
+    moving_average(&[100.0, 130.0, 160.0, 190.0]);
 }`,
       explain: '`windows(3)` は、3つ続きのスライスを1つずつずらしながら貸してくれます。番号で `&sales[i..i + 3]` と書く方法もありますが、範囲をこえないように気をつける必要があります。',
       hints: ['`sales.windows(3)` を `for` でくり返すと、3つ続きのスライスが順に出てきます。', '`part[0] + part[1] + part[2]` で合計できます。'],
@@ -332,7 +354,7 @@ fn main() {
     }
 }
 fn main() {
-    moving_average(&[100.0, 130.0, 160.0, 100.0]);
+    moving_average(&[100.0, 130.0, 160.0, 190.0]);
 }`],
       wrong: [`fn moving_average(sales: &[f64]) {
     for i in 0..sales.len() - 2 {
@@ -343,14 +365,14 @@ fn main() {
     }
 }
 fn main() {
-    moving_average(&[100.0, 130.0, 160.0, 100.0]);
+    moving_average(&[100.0, 130.0, 160.0, 190.0]);
 }`, `fn moving_average(sales: &[f64]) {
     for part in sales.chunks(3) {
         println!("{:.1}", part[0]);
     }
 }
 fn main() {
-    moving_average(&[100.0, 130.0, 160.0, 100.0]);
+    moving_average(&[100.0, 130.0, 160.0, 190.0]);
 }`],
     },
   ],

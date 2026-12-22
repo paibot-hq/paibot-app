@@ -1,5 +1,6 @@
 // The Rust lessons (programming.test.mjs checks the shape of every course): every program runs as in the learner's browser, in the same
-// interpreter, prints what the text says, and the judge tells right answers from mistakes (./rust/check.mjs). LESSONS=borrow,slices: these only.
+// interpreter, and prints what the text says, and every answer passes (./rust/check.mjs). LESSONS=borrow,slices also gives the judge the
+// starting code, the other right ways and the usual mistakes of these lessons; LESSONS=all does so for every one (minutes).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rustLibrary, rustMiri } from '../../../scripts/lib/rust-files.mjs';
@@ -12,8 +13,9 @@ const miri = new WebAssembly.Module(rustMiri()), library = rustLibrary().map(([n
 function shared(bytes) { const kept = new Uint8Array(new SharedArrayBuffer(bytes.length)); kept.set(bytes); return kept; }
 const machine = rust(miri, library);
 
-test('Rust: every program prints what the text says, and the judge tells right answers from mistakes', async () => {
-  const { wrong } = await checkLessons(process.env.LESSONS?.split(',') ?? lessonIds(), { miri, library });
+test('Rust: every program prints what the text says, and every answer passes', async () => {
+  const only = process.env.LESSONS;
+  const { wrong } = await checkLessons(!only || only === 'all' ? lessonIds() : only.split(','), { miri, library }, Boolean(only));
   assert.equal(wrong.length, 0, `\n${wrong.join('\n')}`);
 });
 

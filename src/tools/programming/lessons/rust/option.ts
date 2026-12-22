@@ -150,7 +150,7 @@ fn main() {
     println!("{best}");
 }`, fails: 'called `Option::unwrap()` on a `None` value' },
         { trap: '`unwrap()` は、試しに書くときには便利ですが、本番では事故のもとです。「なければどうするか」を決められないか、まず考えましょう。' },
-        '関数の中なら、`?` も使えます。`Some` なら中身を取り出し、`None` なら、その場で関数から `None` を返します。',
+        '返す型が `Option` の関数の中なら、`?` も使えます。`Some` なら中身を取り出し、`None` なら、その場で関数から `None` を返します。',
         { code: `fn first_length(words: &[&str]) -> Option<usize> {
     let first = words.first()?;
     Some(first.chars().count())
@@ -318,7 +318,7 @@ fn main() {
     },
     {
       id: 'change', title: '伸び率を計算する', level: 3,
-      task: ['売上のならびを借りて、「最後 ÷ 最初」を `Option<f64>` で返す関数 `growth` を、`?` を使って作ってください。', 'ならびが空のとき、または最初が 0 のときは `None` です。最初は `.first()`、最後は `.last()` で、どちらも `Option` を返します。'],
+      task: ['売上のならびを借りて、「最後 ÷ 最初」を `Option<f64>` で返す関数 `growth` を、`?` を使って作ってください。', 'ならびが空のとき、または最初が 0 のときは `None` です。最初は `.first()`、最後は `.last()` で、どちらも `Option` を返します。取り出したものは借りた数なので、0 と比べるときは `*first == 0.0` と書きます。'],
       start: `fn main() {
     println!("{:?}", growth(&[200.0, 180.0, 300.0]));
     println!("{:?}", growth(&[]));
@@ -364,7 +364,7 @@ fn main() {
   summary: [
     '「ないかもしれない」値は `Option`。あれば `Some(値)`、なければ `None`。',
     '`match` や `if let`、`unwrap_or` で、「ない場合」を決めてから中身を使う。',
-    '`unwrap()` は、ないと止まる。関数の中では `?` で、`None` をそのまま返せる。',
+    '`unwrap()` は、ないと止まる。`Option` を返す関数の中なら、`?` で `None` をそのまま返せる。',
   ],
   next: '次は「失敗したとき、その理由も返す」`Result` です。',
 } satisfies Lesson;
