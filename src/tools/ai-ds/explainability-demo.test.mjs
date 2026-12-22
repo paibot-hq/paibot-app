@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bilinear, gradCam, integratedGradients } from './lesson-demos/apps/explainability-math.ts';
+import { bilinear, gradCam, integratedGradients, where } from './lesson-demos/apps/explainability-math.ts';
 
 const A1 = [[0, 1, 2], [0, 2, 3], [0, 1, 1]], A2 = [[2, 1, 0], [3, 1, 0], [1, 0, 0]];
 const cat = [[[0.2, 0.3, 0.4], [0.2, 0.3, 0.4], [0.2, 0.3, 0.4]], [[-0.1, -0.1, -0.1], [-0.1, -0.1, -0.1], [-0.1, -0.1, -0.1]]];
@@ -45,4 +45,17 @@ test('ig-saturation: the spec\'s numbers', () => {
   assert.equal(integratedGradients(10, 10).gradient, 0, 'x = 1 counts as 0');
   assert.equal(integratedGradients(0, 10).approx, 0);
   assert.equal(integratedGradients(20, 1).approx, 0, 'm = 1: gradient × input');
+});
+
+test('grad-cam-grid: where a cell is, in words, in each language', () => {
+  assert.equal(where([1, 2]), '右中央');
+  assert.equal(where([1, 1]), '中央');
+  assert.equal(where([0, 1]), '中央上');
+  assert.equal(where([1, 2], 'en'), 'the middle right');
+  assert.equal(where([1, 2], 'zh'), '右侧中间');
+  for (const lang of ['en', 'zh']) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const text = where([i, j], lang);
+    assert.ok(text && !/[\u3040-\u30ff]/.test(text), `${lang}: ${text}`);
+    if (lang === 'en') assert.ok(!/[\u3400-\u9fff]/.test(text), text);
+  }
 });

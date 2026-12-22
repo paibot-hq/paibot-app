@@ -1,0 +1,502 @@
+{
+  "apps-001": {
+    "question": "Which of the following best describes the typical processing flow of a model that classifies images with a CNN (convolutional neural network)?",
+    "choices": [
+      "It first converts the input image into the probability of each class with the softmax function, then gradually corrects those probabilities with convolutional and pooling layers before outputting them.",
+      "It compresses the input image into a 1-dimensional vector with a fully connected layer, then feeds it into convolutional and pooling layers, and takes the position of the maximum value in the last pooling layer's output as the class label as is.",
+      "It repeats convolutional and pooling layers to build feature maps, converts them into a score for each class with fully connected layers or similar, and outputs the probability of each class with the softmax function.",
+      "It restores the feature maps made by the convolutional layers to the same size as the input with transposed convolution, and takes a majority vote of the classes predicted for each pixel as the class of the whole image."
+    ],
+    "explanation": "An image-classification CNN extracts features step by step with convolution and pooling, from local features to global ones, and finally turns them into a score for each class with fully connected layers or similar and into probabilities with the softmax function. The softmax function is placed right before the output; it is never used first. Also, flattening to 1 dimension with a fully connected layer first loses the vertical and horizontal arrangement of the pixels, so convolution can no longer pick up local patterns. Outputting a class for each pixel is the setup of semantic segmentation, not the typical flow of image classification."
+  },
+  "apps-002": {
+    "question": "Which of the following best describes how a Vision Transformer (ViT) feeds an image into the Transformer encoder?",
+    "choices": [
+      "It lines up each pixel of the image as 1 token, making a sequence as long as the number of pixels, and feeds it in as is without adding positional embeddings.",
+      "It splits the image into non-overlapping fixed-size patches, and feeds in the sequence of vectors obtained by linearly projecting each patch, with a class token and positional embeddings added.",
+      "It first passes the image through a pre-trained CNN to get the probability of each class, and feeds that probability vector into the Transformer encoder as 1 token.",
+      "It treats each row of the image as 1 time series and summarizes it with an RNN, then adds positional embeddings to the sequence of hidden states obtained for each row and feeds it into the Transformer encoder."
+    ],
+    "explanation": "ViT divides the image into $P \\times P$ patches and treats each patch like 1 \"word.\" It linearly projects the flattened patches, prepends a learnable class token, adds positional embeddings, feeds the result into the Transformer encoder, and classifies from the class token's output. What sets ViT apart is that it feeds in the patches themselves, not a CNN's classification result or rows summarized by an RNN. With 1 token per pixel the sequence would be far too long, and Self-Attention can't tell the order apart without positional embeddings."
+  },
+  "apps-003": {
+    "question": "A $224 \\times 224$-pixel RGB image is fed into a Vision Transformer with a patch size of $16 \\times 16$. The patches are cut out without overlap, exactly 1 class token is added at the beginning of the sequence of patches, and no other special tokens are used. What is the length of the sequence (the number of tokens) fed into the Transformer encoder?",
+    "choices": [
+      "$196$",
+      "$15$",
+      "$3137$",
+      "$197$"
+    ],
+    "explanation": "The number of patches per side is $224 / 16 = 14$, so there are $14 \\times 14 = 196$ patches. 1 class token is added at the beginning, so the sequence length is $197$. $196$ is the value if you forget to count the class token, $15$ is just the number of patches per side, $14$, plus 1, and $3137$ is $3136$, the area divided by $16$ instead of by the patch area $16^2$, plus 1."
+  },
+  "apps-004": {
+    "question": "Which of the following best describes a comparison between the Vision Transformer (ViT) and CNNs?",
+    "choices": [
+      "ViT has weaker inductive biases, such as locality, than a CNN; trained from scratch on medium-sized data it tends to fall behind CNNs, but it tends to perform well when pre-trained on large-scale data.",
+      "Because ViT gathers features with convolution starting from nearby pixels, it has stronger inductive biases than a CNN, and even trained from scratch on a small amount of data it usually outperforms a CNN of the same size.",
+      "The computation of ViT's Self-Attention only grows in proportion to the number of patches, so the higher the image resolution, the lighter its computation tends to be compared with a CNN of similar accuracy.",
+      "In ViT, the order in which the patches are lined up itself contains positional information, so even without adding positional embeddings, Self-Attention can tell where in the image each patch was."
+    ],
+    "explanation": "A CNN builds into its structure the assumptions that \"nearby pixels are related\" and \"the same feature is detected with the same weights wherever it appears,\" so it's easier to train even with little data. ViT relates patches across the whole image from the very first layer, so its assumptions are weaker and it has to learn those relationships from data, which is why pre-training on large-scale data pays off. The computation of Self-Attention is proportional to the square of the number of patches, and without positional embeddings it can't tell the order apart."
+  },
+  "apps-005": {
+    "question": "Which of the following best explains the shifted window mechanism used in the Swin Transformer?",
+    "choices": [
+      "After computing Self-Attention among the patches of the whole image, it shifts the input image by a few pixels at a time and repeats the same computation, getting the same effect as data augmentation for translation.",
+      "Every time it shifts the windows, it merges adjacent $2 \\times 2$ patches to halve the resolution, raising accuracy at the cost of making the computation proportional to the 2nd power of the number of patches.",
+      "It computes Self-Attention only within non-overlapping local windows, and in the next block it shifts where the windows are divided, so information also flows between neighboring windows.",
+      "It doesn't use Self-Attention within the windows; instead, it applies a $3 \\times 3$ convolution just 1 time to each window with shifted divisions, blending the features of neighboring windows."
+    ],
+    "explanation": "The Swin Transformer limits Self-Attention to local windows of $M \\times M$ patches, so that if the window size is fixed, the computation is proportional to the number of patches in the image. But on its own, that exchanges no information with anything outside a window, so in the next block it shifts the divisions by $\\lfloor M/2 \\rfloor$ patches, creating windows that straddle the previous layer's boundaries. Merging $2 \\times 2$ patches (Patch Merging) is a separate mechanism that lowers the resolution to build hierarchical features, and it doesn't make the computation quadratic."
+  },
+  "apps-006": {
+    "question": "Which of the following best describes 2-stage (two-stage) and 1-stage (one-stage) object detection methods?",
+    "choices": [
+      "Faster R-CNN is a 1-stage method that outputs positions and classes in a single inference without producing candidate regions, and YOLO and SSD are 2-stage methods that produce candidate regions with a region proposal network (RPN) and then classify them.",
+      "Faster R-CNN is a 2-stage method that produces candidate regions with a region proposal network (RPN) and then classifies and refines the position of each candidate, and YOLO and SSD are 1-stage methods that output positions and classes in a single inference.",
+      "Faster R-CNN is a 2-stage method that makes candidate regions with an image-processing algorithm called Selective Search, and the only difference from YOLO and SSD is the upper limit on the number of classes they can handle at once.",
+      "Because 2-stage methods narrow down the candidate regions first, they are generally faster at inference than 1-stage methods, so in situations that need real-time processing, the 2-stage Faster R-CNN is often chosen."
+    ],
+    "explanation": "Faster R-CNN is a 2-stage method in which an RPN on the feature map produces object-like candidate regions, and each candidate is classified and its box refined. YOLO and SSD are 1-stage methods that don't separate out a stage for producing candidates, predicting boxes and classes from the feature map all at once; they are generally fast and suited to real-time processing. Making candidates with Selective Search is what R-CNN and Fast R-CNN do; Faster R-CNN replaced it with the RPN to speed things up."
+  },
+  "apps-007": {
+    "question": "Which of the following best describes the difference between semantic segmentation and instance segmentation?",
+    "choices": [
+      "Semantic segmentation separates even objects of the same class into separate regions for each individual, while instance segmentation only assigns a class to each pixel and doesn't distinguish individuals of the same class.",
+      "Semantic segmentation only surrounds objects with rectangular boxes and labels them with classes, while instance segmentation paints in the shapes of objects pixel by pixel.",
+      "Instance segmentation is a method that gives every pixel of the image a label that distinguishes individuals, including uncountable background regions such as the sky and roads, leaving no pixel unlabeled.",
+      "Semantic segmentation assigns a class to each pixel but doesn't distinguish individuals of the same class at all, while instance segmentation separates even objects of the same class into separate regions for each individual."
+    ],
+    "explanation": "In an image with 3 people, semantic segmentation labels all 3 people's pixels \"person,\" while instance segmentation separates them as \"person 1,\" \"person 2,\" and \"person 3.\" Both produce pixel-level output; surrounding objects with rectangular boxes is object detection. Labeling every pixel, background included, with a class and also distinguishing individuals for countable objects is panoptic segmentation; instance segmentation mainly outputs only the regions of individual objects."
+  },
+  "apps-008": {
+    "question": "Represent 2 rectangles on an image as $[x_1, y_1, x_2, y_2]$, using the top-left coordinates $(x_1, y_1)$ and the bottom-right coordinates $(x_2, y_2)$. What is the IoU (Intersection over Union) of the predicted box $A = [10, 10, 50, 50]$ and the ground-truth box $B = [30, 20, 70, 60]$? Round to 2 decimal places.",
+    "choices": [
+      "$0.23$",
+      "$0.19$",
+      "$0.38$",
+      "$0.77$"
+    ],
+    "explanation": "The overlap is $50 - 30 = 20$ wide and $50 - 20 = 30$ tall, so its area is $600$. Both boxes have area $40 \\times 40 = 1600$, so the area of the union is $1600 + 1600 - 600 = 2600$, and the IoU is $600 / 2600 \\approx 0.23$. $0.19$ is the value from dividing by $3200$ without subtracting the overlap, $0.38$ is the value from dividing by the area of only one box, and $0.77$ is $1$ minus the IoU."
+  },
+  "apps-009": {
+    "question": "Which of the following best describes how SSD (Single Shot MultiBox Detector) detects objects of different sizes in a single inference?",
+    "choices": [
+      "It makes an image pyramid by scaling the input image up and down to many magnifications, runs a 2-stage detector on each image, and outputs the detected boxes averaged over the magnifications.",
+      "It uses only the 1 feature map of the last layer and has each grid cell predict only 1 box, so objects can be detected with the same processing regardless of their size.",
+      "It places default boxes of different sizes and aspect ratios on each of several feature maps with different resolutions, assigning small objects to the high-resolution feature maps and large objects to the low-resolution ones.",
+      "It uses several feature maps with different resolutions, assigning small objects to the low-resolution feature maps and large objects to the high-resolution ones, and places no reference boxes such as default boxes."
+    ],
+    "explanation": "SSD predicts from several feature maps partway through the network. In a high-resolution (shallow) feature map, 1 cell corresponds to a small area of the image, so it suits small objects; in a low-resolution (deep) feature map, a cell corresponds to a large area, so it suits large objects. It places default boxes of different sizes and aspect ratios at each position and predicts the class and the positional offset relative to them. A design that uses only the single last feature map tends to miss small objects."
+  },
+  "apps-010": {
+    "question": "Which of the following best describes FCN (Fully Convolutional Network) and U-Net?",
+    "choices": [
+      "U-Net's skip connections are residual connections that add the encoder's feature maps element-wise to the decoder's feature maps, and like ResNet, their only purpose is to prevent vanishing gradients.",
+      "FCN replaces all fully connected layers with convolutional layers to output a prediction map for each pixel, and U-Net concatenates the feature maps of each encoder stage to the decoder stage of the same resolution, filling in positional detail.",
+      "FCN adds more fully connected layers at the end, matching the number of output units to the number of input pixels times the number of classes to output a class for each pixel, so it can't take images of a different size from those used in training.",
+      "U-Net uses no downsizing at all, such as pooling, and stacks convolutions while keeping the same resolution as the input, so it has no distinction between an encoder and a decoder."
+    ],
+    "explanation": "FCN removes the fully connected layers and is built from convolutions only, enlarging the downsized prediction map with transposed convolution or similar to output a class for each pixel. U-Net arranges an encoder that shrinks and a decoder that enlarges symmetrically, connecting stages of the same resolution by concatenating feature maps (joining along the channel dimension) to restore details such as object boundaries. This differs both in how things are joined and in purpose from residual connections, which add."
+  },
+  "apps-011": {
+    "question": "Which of the following best explains word2vec's skip-gram?",
+    "choices": [
+      "It learns to predict the word in the center from the surrounding words (the context within a window of fixed width), and uses the resulting weights as word embeddings.",
+      "It applies singular value decomposition to a matrix of word occurrence counts per document, and uses the resulting low-dimensional row vectors as word embeddings.",
+      "It assigns each word a one-hot vector as long as the vocabulary size and, without any training, measures how close the meanings of words are by the inner product of those vectors.",
+      "It learns to predict the words that appear around it (within a window of fixed width) from just the 1 center word, and uses the resulting weights as word embeddings."
+    ],
+    "explanation": "Skip-gram predicts the surrounding words from the center word; the reverse, predicting the center word from the surrounding words, is CBOW. Words that appear in similar contexts are trained to make similar predictions, so words with similar meanings get similar embeddings. Applying singular value decomposition to a matrix of occurrence counts is the method of LSA (latent semantic analysis). With one-hot vectors, the inner product between any 2 different words is $0$, so they can't represent closeness of meaning."
+  },
+  "apps-012": {
+    "question": "Which of the following best describes the difference between BERT and GPT?",
+    "choices": [
+      "BERT uses the Transformer's decoder to predict the next word, and GPT uses the Transformer's encoder to guess hidden words in a sentence from the context on both sides.",
+      "BERT learns, with the Transformer's encoder, to guess hidden words from the context on both the left and right, and GPT learns, with the Transformer's decoder, to predict the next word from the words so far.",
+      "BERT is a language model using an RNN and GPT is a language model using a CNN, and neither uses the Transformer, which is centered on Self-Attention.",
+      "Both BERT and GPT are models that read sentences only in one direction, from left to right; they differ only in that BERT learns to predict the following sentence and GPT the following word."
+    ],
+    "explanation": "BERT is an encoder-type model pre-trained with a masked language model, which hides part of the input and guesses it from the context on both sides; it's used by adding an output layer for classification or extraction tasks and fine-tuning. GPT is a decoder-type model trained to predict the next word with a mask that keeps it from seeing future words, and it suits text generation. BERT's pre-training also includes a task of guessing whether one sentence follows another, but that's not all it does; using the context on both sides is the big difference from GPT."
+  },
+  "apps-013": {
+    "question": "Which of the following best describes the training and text generation of a decoder-type language model such as GPT?",
+    "choices": [
+      "In training, it hides some of the input tokens and guesses them from the context on both sides; in generation, it makes the whole text by filling in all the hidden tokens at once.",
+      "In both training and generation, it must always choose the token with the highest probability as the next token, and it can't sample from the probability distribution by changing the temperature.",
+      "In training, at each position it predicts the next token only from the tokens before it; in generation, it adds each output token to the input and predicts the next one, 1 at a time.",
+      "In training, it predicts the next token without a mask, also looking at the later tokens; in generation, it outputs all the tokens of the sentence in parallel at once to make the text."
+    ],
+    "explanation": "A decoder-type model is trained by next-token prediction: a causal mask keeps it from seeing later tokens, and it minimizes the cross-entropy loss of the next token at each position. At generation time, it repeats an autoregressive process of appending the predicted token to the input and predicting the next one. Ways of choosing the next token include picking the most probable one, and also sampling after changing the sharpness of the distribution with the temperature. Guessing hidden tokens is BERT's masked language model."
+  },
+  "apps-014": {
+    "question": "Which of the following best explains RAG (Retrieval-Augmented Generation)?",
+    "choices": [
+      "It's a method that searches an external document collection for documents related to the question, adds them to the input, and has the language model generate the answer; by updating the document collection, new information is easy to reflect without retraining.",
+      "It's a method that additionally trains (fine-tunes) the language model's weights on documents such as internal company documents so it memorizes their content; when generating answers, it doesn't search external documents and answers only from the knowledge in its weights.",
+      "It's a method that adds retrieved documents to the input; since it passes along supporting documents, the model no longer answers with content that differs from the facts (hallucination), and checking the answers becomes unnecessary.",
+      "It's a method that makes several rephrasings of the question's words using a dictionary and combines the language model's answers to each by majority vote; it neither searches nor refers to external documents."
+    ],
+    "explanation": "RAG has the model answer with external documents retrieved by search placed in the input (the prompt), in addition to the knowledge in the model's weights. Because the knowledge lives in an external document collection, up-to-date or internal information is easy to reflect just by swapping documents, and it can also show the documents that support an answer. However, the search may return the wrong documents, and the model may state things that differ from the documents, so it doesn't mean hallucinations stop happening."
+  },
+  "apps-015": {
+    "question": "You built a RAG system that answers questions about company regulations, and it often gave answers based on old provisions from before a revision. On investigation, the documents retrieved by search were a mix of the pre-revision and post-revision versions. Which of the following is the most appropriate fix?",
+    "choices": [
+      "If you raise the generation temperature to increase the diversity of answers, both the pre-revision and post-revision provisions become answer candidates, so answers based on the old provisions will naturally decrease.",
+      "Remove the pre-revision versions from the document collection, or use version or effective-date information to search only the latest versions, and check with sample questions that the search results are now correct.",
+      "If you increase the number of retrieved documents and put as many as possible into the prompt, the post-revision version is more likely to be included, so the answers will be based on the latest version even if old versions are mixed in.",
+      "If you switch to a larger, newer language model, it will in most cases answer based on the latest provisions, regardless of the content of the retrieved documents."
+    ],
+    "explanation": "RAG's answers depend heavily on the documents retrieved by search, so if the cause is that old versions get retrieved, narrowing the search to the latest versions is the direct fix. Temperature only changes how much the output varies; it doesn't fix errors in the supporting documents. Retrieving more documents still leaves the old versions in, with no guarantee of which one the answer will be based on. Even a larger model won't necessarily have the latest regulations in its weights, and it keeps being influenced by the documents it's given."
+  },
+  "apps-016": {
+    "question": "Audio is sampled at a sampling frequency of $16$ kHz. How many kHz is the Nyquist frequency, the upper limit of frequencies that can be represented without aliasing?",
+    "choices": [
+      "$4$ kHz",
+      "$32$ kHz",
+      "$8$ kHz",
+      "$16$ kHz"
+    ],
+    "explanation": "By the sampling theorem, if the highest frequency contained in the original signal is less than half the sampling frequency, the original signal can be reconstructed from the samples. This half frequency is the Nyquist frequency: $16 / 2 = 8$ kHz. $32$ kHz is the value from doubling where you should have divided by 2, $16$ kHz is the sampling frequency itself, and $4$ kHz is the value from halving once more."
+  },
+  "apps-017": {
+    "question": "Which of the following best explains the mel scale used for audio features?",
+    "choices": [
+      "It's a frequency scale matched to the pitch people perceive, divided more finely at lower frequencies and more coarsely at higher frequencies.",
+      "It's a scale that divides frequency in Hz into equal intervals as is, treating low and high bands with the same fineness.",
+      "It's a frequency scale matched to the pitch people perceive, divided more finely at higher frequencies and more coarsely at lower frequencies to match the sensitivity of the human ear.",
+      "It's a scale that expresses loudness (sound pressure) as the logarithm of its ratio to a reference sound pressure; its unit is the decibel (dB), and it has nothing to do with how frequencies are divided."
+    ],
+    "explanation": "People are sensitive to differences in pitch between low sounds, while for high sounds the same difference in Hz is harder to hear. The mel scale matches this perception, being almost proportional at low frequencies and compressed logarithmically at high frequencies, for example as $m = 2595 \\log_{10}(1 + f/700)$. So a filter bank spaced evenly on the mel scale has filters that get wider in Hz at higher frequencies. Expressing sound pressure as a logarithm is the decibel, which is not a frequency scale."
+  },
+  "apps-018": {
+    "question": "You apply a short-time Fourier transform to $1$ second of audio ($16000$ samples) recorded at a sampling frequency of $16$ kHz. The window length is $25$ ms ($400$ samples) and the shift (hop length) is $10$ ms ($160$ samples); no padding is added at the ends of the signal, and frames are made only at positions where the window doesn't extend past the signal. The first frame starts at the beginning of the signal. How many frames are there?",
+    "choices": [
+      "$100$",
+      "$98$",
+      "$97$",
+      "$40$"
+    ],
+    "explanation": "The window start positions are $0, 160, 320, \\dots$, and the last start position for which the window's end doesn't exceed $16000$ is $15520$, the largest multiple of $160$ that is at most $16000 - 400 = 15600$. The number of frames is $\\lfloor (16000 - 400) / 160 \\rfloor + 1 = 97 + 1 = 98$. $100$ is just the signal length divided by the shift, $97$ is the value if you forget the $+1$ for the first frame, and $40$ is the value from dividing by the window length."
+  },
+  "apps-019": {
+    "question": "Without changing the sampling frequency, you make the window length of the short-time Fourier transform longer. Which of the following best describes the change?",
+    "choices": [
+      "Both time resolution and frequency resolution go up, making fine changes in both easier to tell apart.",
+      "Time resolution goes up (you can track the timing of changes in the sound finely), but frequency resolution goes down.",
+      "The window length affects neither time resolution nor frequency resolution; only the number of frames produced changes.",
+      "Frequency resolution goes up (close frequencies are easier to tell apart), but time resolution goes down."
+    ],
+    "explanation": "With a window length of $N$ samples, the frequency step of the discrete Fourier transform is $f_s / N$, so a longer window lets you tell apart finer differences in frequency. In exchange, each frame lumps together a longer stretch of time, so temporal changes such as the onset of a short sound get blurred. Time and frequency resolution can't both be had in this way, and in speech recognition windows of about $20$ to $40$ ms are commonly used."
+  },
+  "apps-020": {
+    "question": "In CTC (Connectionist Temporal Classification), write the blank symbol as $\\epsilon$. If the sequence of the most probable symbol at each frame was $(\\epsilon, a, a, \\epsilon, a, b, b, \\epsilon, \\epsilon)$, which is the correct label sequence after collapsing it by CTC's rules?",
+    "choices": [
+      "$(a, b)$",
+      "$(a, a, b, b)$",
+      "$(a, a, b)$",
+      "$(a, a, a, b)$"
+    ],
+    "explanation": "CTC collapsing is done in the order \"merge consecutive identical symbols into 1\" → \"remove the blank symbols.\" Merging gives $(\\epsilon, a, \\epsilon, a, b, \\epsilon)$, and removing the blanks gives $(a, a, b)$. The 2 $a$'s with a blank between them remain as separate symbols, so the blank symbol makes it possible to represent repeated letters too. Removing the blanks first and then merging would give $(a, b)$, the result of getting the order of the rules wrong."
+  },
+  "apps-021": {
+    "question": "Which of the following best describes how a VAE (variational autoencoder) differs from an ordinary autoencoder?",
+    "choices": [
+      "A VAE has no decoder and uses the latent variables output by the encoder as the generated data as is, so its structure is simpler than an ordinary autoencoder's.",
+      "A VAE's encoder outputs a distribution over the latent variables (the mean and variance of a normal distribution), and it learns to make small not only the reconstruction error but also the KL divergence between that distribution and the prior distribution.",
+      "A VAE has a separate discriminator that tells real data from generated data, and makes the generated data realistic by training the encoder-decoder and the discriminator against each other in turns.",
+      "A VAE doesn't use the reconstruction error; it learns to make small only the KL divergence between the distribution of latent variables output by the encoder and the prior distribution (such as the standard normal distribution)."
+    ],
+    "explanation": "An ordinary autoencoder only maps the input to a single point in the latent space and reconstructs it, so you can't tell where in the latent space to sample from to get good data. In a VAE, the encoder outputs a mean and variance, and the KL divergence term pulls the distribution toward a prior such as the standard normal distribution, so passing latent variables drawn from the prior through the decoder generates new data. Training in turns against a discriminator is the GAN mechanism, and the KL term alone doesn't train the model to reconstruct the input."
+  },
+  "apps-022": {
+    "question": "Which of the following best describes how a GAN (generative adversarial network) is trained?",
+    "choices": [
+      "The generator and discriminator learn at the same time, cooperating with each other to jointly minimize the same loss function.",
+      "The generator compresses the input data into latent variables and then reconstructs it, learning to minimize only that reconstruction error, without using a discriminator.",
+      "A discriminator pre-trained to tell real from fake is frozen and used as is, and only the generator is trained to fool that discriminator.",
+      "They learn in turns: the generator learns to make data the discriminator judges as real, and the discriminator learns to tell real data from generated data."
+    ],
+    "explanation": "In a GAN, the discriminator $D$ learns to raise the probability of judging real data as real and generated data as fake, and the generator $G$ learns to fool $D$; it's a minimax game in which $D$ maximizes the objective function and $G$ minimizes it. The 2 compete rather than cooperate. Compressing and reconstructing the input is autoencoder training, and if the discriminator is frozen, the generator only exploits that discriminator's weaknesses and can't learn a realistic distribution."
+  },
+  "apps-023": {
+    "question": "Which of the following best explains the reparameterization trick used in training a VAE?",
+    "choices": [
+      "It skips sampling the latent variable, always setting $z = \\mu$, and doesn't learn the variance $\\sigma^2$, which simplifies the gradient computation and stabilizes training.",
+      "It treats the random noise $\\epsilon \\sim \\mathcal{N}(0, I)$ as a learnable parameter updated by backpropagation, and freezes the $\\mu$ and $\\sigma$ output by the encoder, so the gradient of $z$ can be computed.",
+      "It rewrites the latent variable as $z = \\mu + \\sigma \\odot \\epsilon$ (with $\\epsilon \\sim \\mathcal{N}(0, I)$), separating the randomness into $\\epsilon$ so that gradients can flow to $\\mu$ and $\\sigma$.",
+      "It draws the latent variable from a uniform distribution $\\mathcal{U}(0, 1)$ instead of the standard normal distribution, so the KL divergence term doesn't need to be computed."
+    ],
+    "explanation": "If you sample $z$ directly from $\\mathcal{N}(\\mu, \\sigma^2)$, gradients can't flow through that operation to $\\mu$ and $\\sigma$. If you supply standard normal noise $\\epsilon$ from outside and write $z = \\mu + \\sigma \\odot \\epsilon$, then $z$ becomes a differentiable function of $\\mu$ and $\\sigma$, and you can backpropagate all the way to the encoder. $\\epsilon$ isn't something learned but random noise drawn anew each time, and always setting $z = \\mu$ doesn't give a probabilistic latent space for generating data."
+  },
+  "apps-024": {
+    "question": "Which of the following best explains diffusion models (denoising diffusion models such as DDPM)?",
+    "choices": [
+      "They define a process that gradually adds noise to data, have a network learn the reverse process of removing noise, and at generation time repeatedly remove noise starting from noise.",
+      "They learn to remove noise through adversarial training that pits a generator against a discriminator, and after training the generator turns noise into an image in 1 computation, so there's no need to repeat the removal.",
+      "At generation time it's enough to pass through the trained network just 1 time, so they generally generate faster than GANs and at lower computational cost.",
+      "They learn the process of adding noise with a neural network, and don't learn the reverse process of removing noise, computing it with a fixed formula obtained by inverting the forward formula."
+    ],
+    "explanation": "In a diffusion model, the diffusion process that adds noise (the forward process) follows a predetermined formula, and what is learned is the reverse process that removes noise. In DDPM, the network is made to predict the noise $\\epsilon$ added at each step, and the squared error between the prediction and the actual noise is made small. At generation time, the noise-removal step is repeated many times ($1000$ times in the original DDPM paper), so generation is generally slower than with a GAN, which passes through the network only once."
+  },
+  "apps-025": {
+    "question": "Which of the following best describes autoregressive models (autoregressive generative models)?",
+    "choices": [
+      "They sample latent variables 1 time and make all elements of the data at the same time, so generation can be done in parallel, but the data's likelihood $p(x)$ can't be computed directly.",
+      "They treat the elements of the data as mutually independent and factor the joint probability as $p(x) = \\prod_t p(x_t)$, so they aren't affected by the order of the elements, and generation can produce all elements in parallel at once.",
+      "Autoregressive models are statistical models that handle only time-series data such as stock prices or temperatures, and can't be used for tasks such as generating images or audio waveforms.",
+      "They factor the joint probability as $p(x) = \\prod_t p(x_t \\mid x_{<t})$ and predict in order from the earlier elements, so the likelihood can be computed directly, but generation is always sequential."
+    ],
+    "explanation": "An autoregressive model factors the joint probability with the chain rule of probability and represents each conditional probability with a neural network. Since each factor can be computed, the likelihood can be obtained directly and maximized; GPT for language, PixelCNN for images, and WaveNet for audio waveforms all take this form. On the other hand, at generation time the next element can't be predicted until the previous ones are fixed, so generation is sequential. A factorization that treats elements as independent can't represent relationships between elements, and making all elements with a single sampling is the form of GANs and the like."
+  },
+  "apps-026": {
+    "question": "Which of the following best explains the experience replay used in DQN?",
+    "choices": [
+      "A mechanism that improves the quality of rewards by having people check the obtained rewards later and correct errors before they're used for training.",
+      "A mechanism that stores each episode's transitions still lined up in time order and, every time an episode ends, retrains on them all again from oldest to newest.",
+      "A mechanism that stores transitions in a buffer and trains on randomly drawn mini-batches, weakening the correlation between consecutive transitions and reusing experience.",
+      "A mechanism that doesn't store transitions, computes the gradient each time from only the 1 most recent transition, and uses only data obtained with the latest policy for training."
+    ],
+    "explanation": "In experience replay, transitions $(s, a, r, s')$ are stored in a replay buffer, and the $Q$ network is trained on mini-batches chosen at random from it. This weakens the bias of using similar, temporally consecutive transitions all together, and because 1 transition can be used for training many times, data efficiency also improves. Retraining in time order or using only the most recent transition biases the gradient with strongly correlated data. No mechanism for people to correct rewards is involved."
+  },
+  "apps-027": {
+    "question": "Which of the following best explains DQN's target network?",
+    "choices": [
+      "It computes the TD target with a separate network whose weights are copied from the network being trained every fixed number of steps, keeping the target value from moving every time.",
+      "It shares the same weights as the network being trained at every step, computing the TD target and the current $Q$ value with the same weights at the same time, keeping the target value always up to date to speed up training.",
+      "It's a network trained separately to imitate an expert's play, which outputs the correct action the agent should aim for and serves as a teaching signal.",
+      "It's a small network that outputs only the state value $V(s)$, whose output is used as the TD target in place of the action value $Q(s,a)$."
+    ],
+    "explanation": "DQN computes the TD target $y = r + \\gamma \\max_{a'} Q(s', a'; \\theta^-)$ not with the weights being trained, $\\theta$, but with weights $\\theta^-$ that are a copy of $\\theta$ taken every fixed number of steps and held fixed. That's because if the target is built with the weights being trained, the target moves every time the weights are updated, and training tends to oscillate or diverge. Sharing the weights at every step leaves this \"moving target\" problem as it is. Imitating an expert or substituting $V(s)$ is not the role of the target network."
+  },
+  "apps-028": {
+    "question": "In DQN, you train on a transition $(s, a, r, s')$. The reward is $r = 1$, the discount rate is $\\gamma = 0.9$, and $s'$ is not a terminal state. The action values of actions $a_1, a_2, a_3$ in state $s'$ were $(4.0,\\ 3.0,\\ 6.0)$, in order, from the network being trained (the online network), and $(2.0,\\ 5.0,\\ 3.0)$, in order, from the target network. What is the TD target $y$ of standard DQN (not Double DQN)?",
+    "choices": [
+      "$6.4$",
+      "$3.7$",
+      "$6.0$",
+      "$5.5$"
+    ],
+    "explanation": "The TD target of standard DQN is $y = r + \\gamma \\max_{a'} Q(s', a'; \\theta^-)$; both choosing the action that gives the maximum and evaluating its value are done with the target network. So $y = 1 + 0.9 \\times 5.0 = 5.5$. $6.4$ is the value using the online network's maximum, $6.0$; $3.7$ is the Double DQN value, which evaluates with the target network the $a_3$ chosen by the online network; and $6.0$ is the value if you forget to multiply by the discount rate."
+  },
+  "apps-029": {
+    "question": "DQN's network takes a state as input and outputs the $Q$ values of all actions together. Which of the following best explains this design?",
+    "choices": [
+      "Because the number of outputs is matched to the number of kinds of actions, even for continuous-valued actions such as a steering angle, the action with the largest $Q$ value can be found as is.",
+      "1 forward pass gives the $Q$ values of all actions, making the $\\max$ easy to find, but it's hard to apply as is to problems where actions are continuous-valued.",
+      "It prepares a separate network for each action and repeats the forward pass once per action to get the $Q$ values, so the fewer kinds of actions there are, the heavier the computation.",
+      "The outputs are the probabilities of choosing each action, normalized with the softmax function so that they sum to 1."
+    ],
+    "explanation": "DQN has 1 output unit per action and gets $Q(s, a)$ for all actions in a single forward pass. That makes $\\max_{a'} Q(s', a')$ and choosing the greedy action easy, but since the number of output units is finite, maximization can't be done as is for continuous-valued actions (policy gradient or actor-critic methods are used instead). It's not a design that runs a separate network for each action. The outputs aren't probabilities but estimates of the expected discounted return, and there's no constraint that they sum to 1."
+  },
+  "apps-030": {
+    "question": "Which of the following is the most appropriate pairing of an improvement to DQN and the problem it mainly addresses?",
+    "choices": [
+      "Double DQN ― the problem that too many transitions stored in the replay buffer tend to exhaust GPU memory",
+      "Prioritized experience replay ― the problem that, because of the $\\max$ operation, $Q$ values tend to be overestimated",
+      "Double DQN ― the problem that $Q$ values tend to be overestimated because choosing and evaluating the action use the same estimates",
+      "Dueling Network ― the problem that $\\max_{a'}$ can't be computed in the output layer when actions are continuous-valued"
+    ],
+    "explanation": "When estimates have errors, $\\max$ tends to pick actions whose errors came out positive, so $Q$ values tend to be overestimated. Double DQN curbs this bias by choosing the action with the online network and evaluating the chosen action with the target network. Prioritized experience replay is a method that makes training efficient by replaying transitions with large TD errors more often; it's not a countermeasure against overestimation. Dueling Network is an architecture that estimates $Q$ by splitting it into the state value $V(s)$ and the advantage $A(s,a)$; it's not a method for handling continuous-valued actions."
+  },
+  "apps-031": {
+    "question": "You use a CNN pre-trained on ImageNet for a new classification task with only a few hundred labeled images per class. Which of the following is the most appropriate reason for freezing the weights of the pre-trained part and training only the newly replaced output layer?",
+    "choices": [
+      "Because the weights of the frozen layers are automatically rewritten during training to fit the new classes, so there's no need to train anything but the output layer.",
+      "Because features gained in pre-training, such as edges and textures, are useful for many image tasks, and retraining the whole network on little data is prone to overfitting.",
+      "Because if you freeze the weights of the pre-trained part, the output layer can be used with its number of classes unchanged at the original 1000 classes.",
+      "Because if you freeze the weights of the pre-trained part, you can usually get high accuracy even when the distribution of the new task's images differs greatly from the original data."
+    ],
+    "explanation": "The layers of a CNN trained on large-scale data, especially the shallow ones, capture features common to many images, such as edges, colors, and textures, so they're useful as is as a feature extractor for new tasks too. Retraining all layers on little data means too many parameters and easy overfitting. Frozen weights don't change during training, and the output layer is replaced to match the new number of classes. When the distribution differs greatly from the original data, keeping the layers frozen may not give enough accuracy, and more layers are fine-tuned."
+  },
+  "apps-032": {
+    "question": "Which of the following is the best example of self-supervised learning?",
+    "choices": [
+      "Training a classification model that judges whether a lesion is present in medical images, using presence-or-absence labels that experts attached 1 image at a time.",
+      "Trying actions in a game and learning a policy that makes the total reward obtained large.",
+      "Dividing unlabeled customer data into 5 groups with k-means, based on the closeness of features made from purchase histories.",
+      "Having the model solve a task of hiding words in sentences and guessing them from context, learning representations of language from large amounts of text without using any human labels."
+    ],
+    "explanation": "Self-supervised learning learns useful representations by having the model solve tasks (pretext tasks) with correct answers made from the data itself instead of human labels. In the task of hiding words and guessing them, the word before hiding is the correct answer, so it can learn from unlabeled text alone (BERT's masked language model). Using experts' labels is supervised learning, learning a policy from rewards is reinforcement learning, and grouping with k-means is clustering, a form of unsupervised learning."
+  },
+  "apps-033": {
+    "question": "In active learning for 3-class classification, the model's predicted probabilities for unlabeled samples P, Q, R, and S were as follows. P: $(0.50,\\ 0.45,\\ 0.05)$, Q: $(0.40,\\ 0.30,\\ 0.30)$, R: $(0.90,\\ 0.05,\\ 0.05)$, S: $(0.55,\\ 0.25,\\ 0.20)$. With margin sampling, which picks the sample with the smallest difference between the probabilities of the most probable and second most probable classes, which sample should be sent for labeling next?",
+    "choices": [
+      "Sample P",
+      "Sample Q",
+      "Sample R",
+      "Sample S"
+    ],
+    "explanation": "The differences between the probabilities of the top 2 classes (the margins) are $0.50 - 0.45 = 0.05$ for P, $0.10$ for Q, $0.85$ for R, and $0.30$ for S, so P, with the smallest, is chosen. P is torn between 2 classes, so knowing its label helps learning near the boundary. Q has the lowest maximum probability, so it would be chosen by the method that selects by maximum probability (least confidence) or by the entropy of the prediction, but not by margin sampling. R has high confidence, a sample from which little information is gained even if labeled."
+  },
+  "apps-034": {
+    "question": "You are building a face recognition system for employees. Employees change frequently, and there are only a few registration images per person. Which of the following is the most appropriate advantage of using metric learning (deep metric learning)?",
+    "choices": [
+      "If you train a softmax classifier that treats each employee (1 person) as 1 class and rebuild and retrain the output layer every time an employee is added, matching accuracy goes up.",
+      "Since it uses the Euclidean distance between the pixel values of face images as is, there's no longer any need to train a neural network.",
+      "If you learn an embedding in which the same person is close and different people are far apart, new employees can also be matched by distance to their registration images and added without retraining.",
+      "Using the triplet loss, it can learn so that the anchor-negative distance becomes smaller than the anchor-positive distance."
+    ],
+    "explanation": "Metric learning learns an embedding space in which data of the same class are close and data of different classes are far apart. With a learned embedding, a new person can be added just by storing the embeddings of their registration images, and matching can be done with a distance threshold. Classifying with a class per employee requires rebuilding the output layer every time someone is added, and with a few images per person, training is also hard. Distances between pixel values are strongly affected by lighting and orientation. The triplet loss learns to make the anchor-positive distance smaller than the anchor-negative distance by at least the margin, so the direction in that choice is reversed."
+  },
+  "apps-035": {
+    "question": "Which of the following best explains the meta-learning method MAML (Model-Agnostic Meta-Learning)?",
+    "choices": [
+      "It combines the data of many tasks into 1 set and trains 1 model all at once with ordinary supervised learning, handling any task without additional training.",
+      "It learns the pre-update initial parameters so that the query set's loss after a few steps of updates on each task's support set becomes small.",
+      "It takes the mean of the embeddings of each class's support examples as the prototype, and classifies a query into the class of the prototype closest to its embedding.",
+      "It's an improved version of k-nearest neighbors that does no gradient-based learning on a new task and classifies only by distance to examples stored during training."
+    ],
+    "explanation": "MAML learns \"initial parameters that can adapt well to a new task with few gradient updates.\" In the inner loop, it updates the parameters for a few steps using each task's support set; in the outer loop, it updates the pre-update initial parameters so that the query set's loss with the updated parameters becomes small. Learning from all tasks' data together is ordinary multi-task learning. Classifying by distance to prototypes is Prototypical Networks, a distance-based meta-learning method different from MAML. MAML adapts to a new task with gradient updates."
+  },
+  "apps-036": {
+    "question": "Among tasks that combine images and language, which one \"takes an image and a question about that image as input and outputs the answer to the question\"?",
+    "choices": [
+      "Image captioning",
+      "Text-to-image generation",
+      "Image-text retrieval",
+      "Visual question answering (VQA)"
+    ],
+    "explanation": "Taking an image and a question as input and outputting the answer is visual question answering (VQA). Image captioning takes only an image as input and outputs a description, and text-to-image generation takes a sentence as input and outputs an image. Image-text retrieval is the task of searching for images with a sentence (or the reverse), returning the matching ones from many candidates, ranked."
+  },
+  "apps-037": {
+    "question": "Which of the following best describes how CLIP is pre-trained?",
+    "choices": [
+      "On a large number of image-text pairs, it does contrastive learning that raises the similarity between the embeddings of matching pairs and lowers the similarity of non-matching pairs.",
+      "It trains the image encoder as a softmax classifier on images labeled by hand with 1000 classes, and then adds a layer that outputs class names.",
+      "It takes an image as input and trains the image encoder and a text decoder only with a language-model loss that predicts the matching caption 1 word at a time from the first word.",
+      "It trains a diffusion model that generates images conditioned on text, and uses the pixel difference between the generated image and the input image as the similarity."
+    ],
+    "explanation": "CLIP trains an image encoder and a text encoder at the same time on a large number of image-text pairs collected from the web. It's contrastive learning that computes the similarities of the $N \\times N$ combinations in a mini-batch of $N$ pairs, making the similarity of the $N$ truly matching pairs high and that of the remaining pairs low. Since it isn't classification training with fixed class labels, by turning class names into sentences and embedding them, it can classify zero-shot even into classes not decided at training time. Predicting captions word by word and generating images are not how CLIP is trained."
+  },
+  "apps-038": {
+    "question": "With an image-text model like CLIP, you do zero-shot classification of an image into the 3 classes \"dog,\" \"cat,\" and \"bird.\" The cosine similarities between the image embedding and the embedding of each class's prompt sentence are $0.30,\\ 0.26,\\ 0.22$, in order. When each similarity is divided by a temperature $\\tau = 0.04$ and fed into the softmax function to get probabilities, what is the probability of \"dog\"? Round to 2 decimal places.",
+    "choices": [
+      "$0.38$",
+      "$1.00$",
+      "$0.67$",
+      "$0.35$"
+    ],
+    "explanation": "Dividing by the temperature gives $7.5,\\ 6.5,\\ 5.5$, and the softmax value is $\\frac{e^{7.5}}{e^{7.5} + e^{6.5} + e^{5.5}} = \\frac{1}{1 + e^{-1} + e^{-2}} \\approx 0.665$, so it's $0.67$. $0.38$ is the value from dividing the similarity by the total as is ($0.30 / 0.78$), and $0.35$ is the value from applying softmax without dividing by the temperature. $1.00$ assigns all the probability to the class with the highest similarity, which is not the output of softmax. The smaller the temperature, the more the differences in similarity are magnified and the sharper the distribution becomes."
+  },
+  "apps-039": {
+    "question": "You build a model (such as LLaVA) that answers questions about images in sentences by connecting a pre-trained image encoder to a large language model (LLM). Which of the following is the most appropriate description of a typical way to connect them?",
+    "choices": [
+      "Convert the image into a string with optical character recognition (OCR), and add only the text read from the image to the prompt as input to the LLM.",
+      "Convert the image encoder's features to the same dimension as the LLM's word embeddings with a projection layer, and feed them into the LLM lined up with the sequence of text tokens.",
+      "Line up the image's pixel values in 1 row, treat them as is as word IDs from the LLM's vocabulary, and feed them in before the sequence of text tokens.",
+      "Classify the image into 1 class with the image encoder, and append just the 1-word class name to the end of the text the LLM outputs."
+    ],
+    "explanation": "In models that handle vision and language (VLMs), a typical approach maps the feature vectors of an image encoder (such as CLIP's image encoder) to the same dimension as the LLM's word embeddings with a projection layer, such as a linear layer or a small MLP, and feeds them into the LLM lined up in the same sequence as the text tokens. This way, the LLM's language abilities can be used as they are to answer questions about images and describe them. OCR loses content other than text, and a 1-word class name can't convey the details of an image. Pixel values are not word IDs from a vocabulary."
+  },
+  "apps-040": {
+    "question": "You want to quickly search 1 million product images for those that match a sentence a user types. Which of the following best compares the approach that embeds images and text with separate encoders (a dual encoder) and the approach that processes an image-text pair together with cross-attention to output a matching score (a cross encoder)?",
+    "choices": [
+      "A cross encoder can compute the image embeddings in advance, so the computation needed for each search is much less than with a dual encoder.",
+      "A dual encoder finely matches image regions with the words of the sentence, so its matching accuracy is generally higher than a cross encoder's.",
+      "Both approaches need to pass all of the 1 million (100 × 10,000) image-sentence pairs through the network for each search, so there's no difference in computation.",
+      "A dual encoder can compute the image embeddings in advance, and at search time only compares their similarity with the sentence's embedding, so it suits large-scale search."
+    ],
+    "explanation": "In a dual encoder (such as CLIP), images and text are embedded separately, so if you compute and store the embeddings of the 1 million images in advance, at search time you only embed the sentence once and compare inner products or cosine similarities. A cross encoder needs to pass each image-sentence pair through the network, so with many candidates the computation becomes enormous, but because it can finely match words and image regions, its matching accuracy is generally higher. For that reason, a combination that narrows down candidates with a dual encoder and re-ranks only the top ones with a cross encoder is also widely used."
+  },
+  "apps-041": {
+    "question": "Around a single input you want to explain, you make data by changing the input little by little and get the model's predictions. You then approximate those predictions with a simple model, such as a linear model weighted by closeness to the input, and show the basis for the prediction. Which method is this?",
+    "choices": [
+      "Grad-CAM",
+      "LIME",
+      "Integrated Gradients",
+      "Permutation importance"
+    ],
+    "explanation": "LIME locally approximates the model's predictions on data changed little by little around the input to be explained (perturbed data) with an easy-to-interpret model (such as a linear model) weighted by closeness, and presents its coefficients as the basis. It's a model-agnostic local explanation that doesn't use the model's internals. Grad-CAM and Integrated Gradients are methods that use the model's gradients: Grad-CAM uses a CNN's feature maps, and Integrated Gradients uses the integral of gradients from the baseline to the input. Permutation importance is a global explanation of the model as a whole that measures the drop in performance when a feature's values are shuffled."
+  },
+  "apps-042": {
+    "question": "Which of the following best describes the computation steps of Grad-CAM for an image-classification CNN?",
+    "choices": [
+      "Cover each position of the input image in turn with a gray square and feed it back into the model, record for each position how much the predicted probability of the class of interest drops, and make that into the importance map.",
+      "Compute the gradient of the class score for each pixel of the input image by backpropagation, arrange its absolute values at the same resolution as the input, and use that as is as the importance map.",
+      "Add up the feature maps of the first convolutional layer weighted by the softmax output probabilities, and take the absolute value to make the map.",
+      "For each feature map of the last convolutional layer, take the spatial average of the class score's gradient as the weight, and apply ReLU to the weighted sum of the feature maps to make the map."
+    ],
+    "explanation": "For the feature maps $A^k$ of the last convolutional layer, Grad-CAM takes as weights $\\alpha_k^c$, the spatial averages of the gradients of class $c$'s score $y^c$ (before the softmax), and makes $\\mathrm{ReLU}\\left(\\sum_k \\alpha_k^c A^k\\right)$ the map. ReLU is there to keep only the regions with a positive effect on that class. Covering each position and watching the change in probability is the occlusion method, and using the input pixels' gradients as is as the map is a gradient saliency map. Shallow layers' feature maps, though fine in positional information, carry little semantic information that distinguishes classes, so they aren't used."
+  },
+  "apps-043": {
+    "question": "In an image-classification model, the output for the class of interest was $F(x) = 0.86$ for the input image $x$ and $F(x') = 0.06$ for the baseline black image $x'$. The input was divided into 3 regions A, B, and C, and summing the Integrated Gradients attributions by region gave $0.42$ for A and $-0.10$ for B. Assuming the integral is computed accurately enough, what is the total attribution of C?",
+    "choices": [
+      "$0.48$",
+      "$0.54$",
+      "$0.28$",
+      "$0.68$"
+    ],
+    "explanation": "Integrated Gradients has completeness, so the total of all features' attributions equals $F(x) - F(x') = 0.86 - 0.06 = 0.80$. The total attribution of C is $0.80 - (0.42 - 0.10) = 0.48$. $0.54$ is the value computed from $F(x)$ when you forget to subtract the baseline's output, and $0.28$ is the value from adding B's negative attribution as a positive. $0.68$ is the mistake of thinking the attributions sum to 1."
+  },
+  "apps-044": {
+    "question": "Which of the following is the most appropriate advantage of Integrated Gradients over taking the gradient at the input as is as the attribution (a gradient saliency map)?",
+    "choices": [
+      "It never computes a gradient and obtains attributions only from the changes in output when the input is varied little by little, so it can be applied as is even to non-differentiable models.",
+      "It determines attributions from the values at the input alone, without using a baseline, so users don't need to think about what the explanation is relative to.",
+      "Even when the output is saturated and the gradient at the input is almost 0, it integrates the gradient from the baseline to the input, so it can give attribution to features that changed the output.",
+      "It uses only the feature maps of the last convolutional layer, so it gets a map at a coarser resolution than the input with less computation than integrating gradients."
+    ],
+    "explanation": "If you look only at the gradient at the input, then in regions where the output is saturated the gradient is almost 0, and even features that changed the output a lot look unimportant. Integrated Gradients integrates the gradient along the straight line from the baseline $x'$ to the input $x$ and multiplies by $(x_i - x'_i)$, so it also picks up changes that mattered along the way, and the total of the attributions equals $F(x) - F(x')$. Since it uses gradients, it assumes a differentiable model, and the result depends on the choice of baseline. Obtaining attributions only from changes in output when the input is varied is a perturbation method such as LIME, and using the last convolutional layer's feature maps is Grad-CAM."
+  },
+  "apps-045": {
+    "question": "You explain the prediction of the function $F(x_1, x_2) = x_1^2 x_2$ for the input $x = (2, 3)$ with Integrated Gradients along the straight path from the baseline $x' = (0, 0)$, $\\mathrm{IG}_i(x) = (x_i - x'_i) \\int_0^1 \\frac{\\partial F}{\\partial x_i}\\left(x' + \\alpha (x - x')\\right) d\\alpha$. What is the attribution $\\mathrm{IG}_1(x)$ of feature $x_1$? Compute the integral exactly.",
+    "choices": [
+      "$12$",
+      "$8$",
+      "$24$",
+      "$6$"
+    ],
+    "explanation": "Points on the path are $(2\\alpha, 3\\alpha)$, and $\\frac{\\partial F}{\\partial x_1} = 2 x_1 x_2 = 12\\alpha^2$. Multiplying $\\int_0^1 12\\alpha^2 d\\alpha = 4$ by $x_1 - x'_1 = 2$ gives $\\mathrm{IG}_1 = 8$. Likewise, $\\mathrm{IG}_2 = 3 \\times \\int_0^1 4\\alpha^2 d\\alpha = 4$, and the total, $12$, equals $F(x) - F(x') = 12$ (completeness). $12$ is the value from taking the gradient at the input $x$, $\\frac{\\partial F}{\\partial x_1} = 12$, as is as the attribution, $24$ is the gradient multiplied by the input, and $6$ is the difference in output split equally between the 2 features."
+  },
+  "apps-046": {
+    "question": "Which of the following best explains knowledge distillation?",
+    "choices": [
+      "It sets to 0 and removes the weights of a trained model that have small absolute values, reducing the number of parameters.",
+      "It converts the weights of a trained model from 32-bit floating-point numbers to 8-bit integers, reducing memory and computation.",
+      "It trains a small student model using, as part of its targets, the probability distribution (soft targets) output by a large teacher model.",
+      "Multiple devices train the model on their local data, and only the weight updates are collected and combined into 1 model."
+    ],
+    "explanation": "In knowledge distillation, the smooth probability distribution that the teacher model outputs with a softmax at temperature $T$ is added to the student model's targets. Information that the correct labels lack, \"which classes resemble which,\" is passed on, so even a small model can more easily reach higher accuracy than when trained on correct labels alone. Removing weights is pruning, reducing the number of bits is quantization, and collecting the devices' updates is federated learning."
+  },
+  "apps-047": {
+    "question": "You quantize the weights of a language model with 7 billion ($7 \\times 10^9$) parameters from 16-bit floating-point numbers (FP16) to 4-bit integers (INT4). How many GB of memory do the weights take after quantization? Take 1 GB to be $10^9$ bytes, and ignore extra information such as the quantization scales.",
+    "choices": [
+      "$3.5$ GB",
+      "$7$ GB",
+      "$28$ GB",
+      "$10.5$ GB"
+    ],
+    "explanation": "4 bits is $0.5$ bytes, so after quantization it's $7 \\times 10^9 \\times 0.5 = 3.5 \\times 10^9$ bytes, that is, $3.5$ GB ($\\frac{1}{4}$ of the $14$ GB in FP16). $7$ GB is the value for INT8, at 1 byte per parameter, and $28$ GB is the value from mistaking 4 bits for 4 bytes. $10.5$ GB is the amount of memory saved by quantization ($14 - 3.5$), not the amount after quantization."
+  },
+  "apps-048": {
+    "question": "Which of the following best describes pruning of neural networks?",
+    "choices": [
+      "With unstructured pruning, which sets individual weights to 0, inference speeds up roughly in proportion to the fraction of weights removed, even without machinery for handling sparse matrices.",
+      "Pruning is an operation done only before training begins, and it can't be applied to a trained model.",
+      "The weights removed by pruning are restored to their original values for computation at inference, so accuracy doesn't drop, but memory doesn't go down either.",
+      "With structured pruning, which removes whole channels or filters, small dense layers remain, so inference is easier to speed up even on ordinary hardware."
+    ],
+    "explanation": "Structured pruning removes whole channels or filters, so the remaining layers can be computed as small dense matrices, and computation and memory go down without any special machinery. Unstructured pruning sets individual weights to 0, which makes it easy to remove a large fraction, but without libraries or hardware that handle sparse matrices efficiently, the multiplications by 0 can't be skipped, and it's hard to get a speedup. Pruning is often applied to trained models, and the lost accuracy is recovered by retraining (fine-tuning). The removed weights aren't used in inference."
+  },
+  "apps-049": {
+    "question": "Among forms of distributed training using multiple GPUs, which of the following best explains data parallelism?",
+    "choices": [
+      "Each GPU takes charge of different layers of the model, and mini-batches are processed in order while each GPU passes its output on to the next GPU.",
+      "Each GPU holds a copy of the whole model, the mini-batch is split so each computes gradients, and the gradients are averaged so that all GPUs make the same update.",
+      "The weight matrix of 1 layer is split so that each GPU takes charge of a part, and the GPUs' partial results are gathered to form that layer's output.",
+      "Each GPU trains a separate model with different hyperparameters, and only the model that did best on the validation data is kept."
+    ],
+    "explanation": "In data parallelism, the whole model is copied onto each GPU, the mini-batch is split so each computes gradients, and the gradients are averaged with All-Reduce or similar before the same update is made. It assumes that the model fits in the memory of 1 GPU. Splitting layers across GPUs and processing in order is pipeline parallelism, and splitting a single layer's matrix computation is tensor parallelism; both are kinds of model parallelism, which splits the model itself. Training separate models for different hyperparameters is a parallelized hyperparameter search, not distributed training of 1 model."
+  },
+  "apps-050": {
+    "question": "You train a next-word prediction model for smartphone text input with FedAvg, a typical federated learning method. Which of the following best explains this approach?",
+    "choices": [
+      "It gathers each device's input history on the server and trains in 1 place, so differences in data between devices don't affect training.",
+      "Since devices send only updates, not raw data, there's no risk of the input content being inferred from the updates, and no additional protections are needed.",
+      "The server averages the received weights with weights proportional to each device's amount of data, but differences in data between devices (non-IID) tend to make training unstable.",
+      "The server takes a simple average of the weights received from each device, all with equal weight regardless of the devices' amounts of data, curbing the influence of devices with a lot of data."
+    ],
+    "explanation": "In FedAvg, each device trains for a few epochs on its local data, and the server takes a weighted average of the received weights by $\\frac{n_k}{n}$ (device $k$'s share of the data). Raw data never leaves the devices, but because input tendencies differ greatly from device to device (non-IID), the directions of the devices' updates scatter, and a challenge is that training tends to become unstable. Also, attacks that infer part of the original data from the sent updates are known, so differential privacy, secure aggregation, and the like are sometimes combined with it. Gathering input histories on the server is not federated learning."
+  }
+}

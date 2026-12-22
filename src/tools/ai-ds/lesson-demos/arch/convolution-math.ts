@@ -1,6 +1,8 @@
 // The numbers behind arch/convolution's slide demo (./convolution.tsx), apart so that the tests can check them
 // (../../convolution-demo.test.mjs). A 6×6 input, a 3×3 filter, padding 0/1, stride 1/2, bias 0.
 
+import type { Lang } from '../lang';
+
 export type Grid = number[][];
 
 export const SIZE = 6;
@@ -11,10 +13,10 @@ export const BIAS = 0;
 export const INPUT: Grid = Array.from({ length: SIZE }, () => [0, 0, 0, 3, 3, 3]);
 
 export type FilterKey = 'vertical' | 'horizontal' | 'blur';
-export const FILTERS: Record<FilterKey, { label: string; w: Grid }> = {
-  vertical: { label: '縦エッジ', w: [[1, 0, -1], [1, 0, -1], [1, 0, -1]] },
-  horizontal: { label: '横エッジ', w: [[1, 1, 1], [0, 0, 0], [-1, -1, -1]] },
-  blur: { label: 'ぼかし', w: [[1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9]] },
+export const FILTERS: Record<FilterKey, { label: Record<Lang, string>; w: Grid }> = {
+  vertical: { label: { ja: '縦エッジ', en: 'Vertical edge', zh: '竖直边缘' }, w: [[1, 0, -1], [1, 0, -1], [1, 0, -1]] },
+  horizontal: { label: { ja: '横エッジ', en: 'Horizontal edge', zh: '水平边缘' }, w: [[1, 1, 1], [0, 0, 0], [-1, -1, -1]] },
+  blur: { label: { ja: 'ぼかし', en: 'Blur', zh: '模糊' }, w: [[1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9]] },
 };
 
 // ⌊(H + 2p − K)/s⌋ + 1 (at least 0).
@@ -74,13 +76,33 @@ export function termText([x, w]: [number, number]) {
 export const allZero = (g: Grid) => g.every(r => r.every(v => clean(v) === 0));
 export const sameGrid = (a: Grid, b: Grid) => a.length === b.length && a.every((r, i) => r.every((v, j) => clean(v) === clean(b[i][j])));
 
-// Under the outputs before and after "入力を 1 マス右へずらす".
-export function shiftText(before: Grid, after: Grid, s: number) {
-  const head = '同じ色のマスが同じ値です。';
+// Under the outputs before and after "入力を 1 マス右へずらす" (Shift the input 1 cell right), in the given language.
+const SHIFT_TEXT = {
+  ja: {
+    head: '同じ色のマスが同じ値です。', zero: 'ずらす前と後で出力は同じです（どちらもすべて 0）。',
+    same: (s2: boolean) => `ずらす前と後で出力は同じです${s2 ? '（ストライド 2 では、1 マスのずれが出力に現れないこともあります）' : ''}。`,
+    moved: '入力を 1 マス右へずらすと、出力の模様も 1 マス右へずれます（端は入りきらずに欠けたり、0 で埋まったりします）。',
+    stride2: 'ストライド 2 では、1 マスのずれでは模様が同じ形でずれるとは限りません。',
+  },
+  en: {
+    head: 'Cells of the same color have the same value. ', zero: 'The output is the same before and after the shift (all 0 in both).',
+    same: (s2: boolean) => `The output is the same before and after the shift${s2 ? ' (with stride 2, a 1-cell shift may not show up in the output)' : ''}.`,
+    moved: 'Shift the input 1 cell right, and the pattern in the output also shifts 1 cell right (at the edges, cells drop off or fill with 0).',
+    stride2: 'With stride 2, a 1-cell shift doesn\'t necessarily move the pattern in the same shape.',
+  },
+  zh: {
+    head: '颜色相同的格子数值相同。', zero: '移动前后输出相同（都全是 0）。',
+    same: (s2: boolean) => `移动前后输出相同${s2 ? '（步幅为 2 时，1 格的偏移有时不会反映在输出中）' : ''}。`,
+    moved: '把输入向右移动 1 格，输出的图案也向右移动 1 格（边缘处有的格子放不下而缺失，有的用 0 填补）。',
+    stride2: '步幅为 2 时，移动 1 格并不一定让图案以同样的形状移动。',
+  },
+} satisfies Record<Lang, { head: string; zero: string; same: (s2: boolean) => string; moved: string; stride2: string }>;
+
+export function shiftText(before: Grid, after: Grid, s: number, lang: Lang = 'ja') {
+  const t = SHIFT_TEXT[lang];
   if (sameGrid(before, after)) {
-    if (allZero(before)) return 'ずらす前と後で出力は同じです（どちらもすべて 0）。';
-    return `${head}ずらす前と後で出力は同じです${s === 2 ? '（ストライド 2 では、1 マスのずれが出力に現れないこともあります）' : ''}。`;
+    if (allZero(before)) return t.zero;
+    return t.head + t.same(s === 2);
   }
-  return s === 1 ? `${head}入力を 1 マス右へずらすと、出力の模様も 1 マス右へずれます（端は入りきらずに欠けたり、0 で埋まったりします）。`
-    : `${head}ストライド 2 では、1 マスのずれでは模様が同じ形でずれるとは限りません。`;
+  return t.head + (s === 1 ? t.moved : t.stride2);
 }

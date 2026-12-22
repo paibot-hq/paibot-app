@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SCORES, bump, maskRow, masked, softmax, weights } from './lesson-demos/arch/transformer-math.ts';
+import { SCORES, WORDS, bump, maskRow, masked, softmax, weights } from './lesson-demos/arch/transformer-math.ts';
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) < tol;
 
@@ -25,4 +25,14 @@ test('causal-mask: no NaN, the score steps', () => {
   assert.equal(bump(3, 1), 3);
   assert.equal(bump(-3, -1), -3);
   assert.equal(bump(0, 1), 0.5);
+});
+
+test('causal-mask: the sentence in each language, one word a column', () => {
+  assert.deepEqual(WORDS.ja, ['猫', 'が', '魚', 'を', '食べた']);
+  for (const lang of ['ja', 'en', 'zh']) {
+    assert.equal(WORDS[lang].length, SCORES.length);
+    assert.equal(new Set(WORDS[lang]).size, 5, `${lang}: no word twice`);
+  }
+  assert.ok(WORDS.en.every(w => !/[\u3040-\u30ff\u3400-\u9fff]/.test(w)));
+  assert.ok(WORDS.zh.every(w => !/[\u3040-\u30ff]/.test(w)));
 });

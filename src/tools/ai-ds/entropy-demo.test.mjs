@@ -3,7 +3,7 @@ import test from 'node:test';
 import { ENTROPY_PRESETS, MI_PRESETS, cellText, cellsAddUp, chainAddsUp, compareText, entropies, independent, miDigits, miFormulaAddsUp, miText, table } from './lesson-demos/info/entropy-math.ts';
 
 const near = (a, b, tol = 0.0005) => Math.abs(a - b) < tol;
-const preset = (list, label) => list.find(p => p.label.startsWith(label)).j;
+const preset = (list, label) => list.find(p => p.label.ja.startsWith(label)).j;
 
 test('joint-table: the presets', () => {
   const coins = entropies(preset(ENTROPY_PRESETS, '独立'));
@@ -52,7 +52,7 @@ test('venn-band: the presets and the independence rule', () => {
 });
 
 test('joint-table: the lesson\'s own example is the first preset (H(X) = 1, H(Y|X) = 0.5, H(X, Y) = 1.5)', () => {
-  assert.equal(ENTROPY_PRESETS[0].label, '本文の例');
+  assert.equal(ENTROPY_PRESETS[0].label.ja, '本文の例');
   const e = entropies(ENTROPY_PRESETS[0].j);
   assert.ok(near(e.hx, 1, 1e-12) && near(e.hyGx, 0.5, 1e-12) && near(e.hxy, 1.5, 1e-12));
   assert.deepEqual(table(ENTROPY_PRESETS[0].j).flat(), [0.5, 0, 0.25, 0.25]);
@@ -94,7 +94,7 @@ test('joint-table: the cells are exact at the 0.01 steps (0.485 and 0.015, not 0
   assert.equal(cellText(0.125), '0.125');
   for (let a = 0; a <= 100; a += 7) for (let b0 = 0; b0 <= 100; b0 += 3) for (let b1 = 0; b1 <= 100; b1 += 3)
     assert.ok(cellsAddUp({ a: a / 100, b0: b0 / 100, b1: b1 / 100 }));
-  for (const p of ENTROPY_PRESETS) assert.ok(cellsAddUp(p.j), p.label);
+  for (const p of ENTROPY_PRESETS) assert.ok(cellsAddUp(p.j), p.label.ja);
 });
 
 test('venn-band: tiny I is never shown as 0.00000, and the formula uses as many digits as I', () => {
@@ -114,4 +114,36 @@ test('venn-band: tiny I is never shown as 0.00000, and the formula uses as many 
   const coupon = preset(MI_PRESETS, '会員');
   assert.equal(miFormulaAddsUp(coupon, entropies(coupon)), true);
   assert.equal(entropies(coupon).i.toFixed(4), '0.1245');
+});
+
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/;
+const KANA = /[\u3040-\u30ff]/;
+
+test('the text helpers in English and Chinese: no Japanese, the same numbers', () => {
+  const ad = preset(ENTROPY_PRESETS, '広告'), adE = entropies(ad);
+  const ind = preset(ENTROPY_PRESETS, '独立');
+  const near = { a: 0.5, b0: 0.5, b1: 0.48 };
+  for (const j of [ad, ind, near]) {
+    const e = entropies(j);
+    assert.ok(!JAPANESE.test(compareText(j, e, 'en')), compareText(j, e, 'en'));
+    assert.ok(!KANA.test(compareText(j, e, 'zh')), compareText(j, e, 'zh'));
+  }
+  assert.equal(compareText(ad, adE, 'ja'), compareText(ad, adE));
+  for (const lang of ['en', 'zh']) {
+    assert.match(compareText(ad, adE, lang), /0\.158/);
+    assert.match(compareText(ind, entropies(ind), lang), /^H\(Y\|X\) = H\(Y\)/);
+    assert.match(compareText(near, entropies(near), lang), /0\.001/);
+  }
+  const tiny = { a: 0.01, b0: 0.17, b1: 0.18 }, ti = entropies(tiny).i;
+  assert.equal(miText(tiny, ti, 'ja'), '0.00001 未満');
+  for (const lang of ['en', 'zh']) {
+    assert.ok(!KANA.test(miText(tiny, ti, lang)) && /0\.00001/.test(miText(tiny, ti, lang)));
+    const coupon = preset(MI_PRESETS, '会員');
+    assert.equal(miText(coupon, entropies(coupon).i, lang), '0.125');
+  }
+  assert.ok(!JAPANESE.test(miText(tiny, ti, 'en')));
+  for (const p of [...ENTROPY_PRESETS, ...MI_PRESETS]) {
+    assert.ok(!JAPANESE.test(p.label.en), p.label.en);
+    assert.ok(!KANA.test(p.label.zh), p.label.zh);
+  }
 });

@@ -30,3 +30,11 @@ test('drift-monitor: a small shift is told apart, and the note only where the ac
   assert.equal(noDropNote(-0.4, 0), false, 'no alarm, no note');
   for (let m = -20; m <= -5; m++) assert.equal(noDropNote(m / 10, 0), true, 'every downward shift with c = 0');
 });
+
+test('drift-monitor: the presets\' labels in English and Chinese (no Japanese)', () => {
+  for (const p of PRESETS) {
+    assert.doesNotMatch(p.label.en, /[\u3040-\u30ff\u3400-\u9fff]/);
+    assert.doesNotMatch(p.label.zh, /[\u3040-\u30ff]/);
+  }
+  assert.deepEqual(PRESETS.map(p => p.label.ja), ['学習時のまま', 'データドリフト', 'コンセプトドリフト', '両方']);
+});

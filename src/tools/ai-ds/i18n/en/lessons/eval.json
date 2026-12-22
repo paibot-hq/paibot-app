@@ -1,0 +1,1391 @@
+{
+  "eval/validation": {
+    "hook": {
+      "title": "If a model gets a perfect score on the practice problems, will it get a perfect score on the real test?",
+      "lead": [
+        "Someone who has gone through the same workbook again and again and memorized the answers can get a perfect score on that workbook. But whether they'll score the same on the real exam, you can't tell until you have them solve problems they haven't seen yet.",
+        "Machine learning models are the same: the score on the data used for training can't be trusted. On this page, we'll go step by step through how to split the data you have so you can correctly estimate \"how well it does on data it hasn't seen yet.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Measuring on the training data gives a score that's too generous",
+        "paragraphs": [
+          "The goal of a model is to predict correctly on new data that wasn't used for training. Performance on this unseen data is called generalization performance.",
+          "If you score a model on the very data it was trained on, even a model that just memorized the answers gets a high score. So you set aside part of your data, don't use it for training, and score the model with that."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Generalization performance is performance on what kind of data?",
+          "choices": [
+            "The data used for training",
+            "New, unseen data"
+          ],
+          "answer": "New, unseen data",
+          "why": "On the training data, even a model that just memorized gets a high score, so you can't measure generalization performance there."
+        }
+      },
+      {
+        "heading": "Split into 3: training, validation, and test",
+        "paragraphs": [
+          "The basic approach is to split the data into 3 parts by purpose. Training data is used to learn the model's parameters (such as weights). Validation data is used to choose hyperparameters, like the learning rate or the depth of a tree, and to compare and choose among several models.",
+          "Test data is used only once, at the very end, to estimate the final generalization performance after all choices are made. For example, you train with tree depths of 3, 5, and 10, pick the depth with the highest accuracy on the validation data, and then measure just once on the test data."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which data do you use to decide whether the tree depth should be 3, 5, or 10?",
+          "choices": [
+            "Training data",
+            "Test data",
+            "Validation data"
+          ],
+          "answer": "Validation data",
+          "why": "Choosing hyperparameters is the job of the validation data. Test data is used only once, after the choosing is done."
+        }
+      },
+      {
+        "heading": "Choosing while looking at the test data makes the score too generous",
+        "paragraphs": [
+          "If you change the settings over and over while looking at the test score, you end up choosing a setting that happens to fit the test data. The test data has effectively been used for choosing, and its score is biased in the optimistic direction.",
+          "In this figure, try increasing the number of settings you try. Every setting has the same true accuracy, yet the best score on the test data tends to come out higher the more settings you try. If you press \"Re-measure on new test data\" a few times, the re-measured scores scatter around the true value of 0.80, and the more settings you tried, the lower their average comes out compared with the \"best on the test\" score."
+        ],
+        "demo": {
+          "id": "eval/validation:test-peek"
+        },
+        "quick": {
+          "q": "You changed the settings 20 times while looking at the test score and reported the best one, 88%. This 88% is:",
+          "choices": [
+            "Possibly biased upward",
+            "Usable without bias"
+          ],
+          "answer": "Possibly biased upward",
+          "why": "Because the test data was used for choosing, the score of the chosen setting is biased in the optimistic direction."
+        }
+      },
+      {
+        "heading": "The holdout method: split just once",
+        "paragraphs": [
+          "The holdout method splits the data just once into a part for training and a part for evaluation. For example, you split 1000 items 8:2, train on 800, and evaluate on 200.",
+          "Training happens only once, but the evaluation depends on that one split. With little data, the score can change a lot just because the evaluation part happened to get easy items, and whatever you set aside for evaluation is data you can't use for training."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you split 1500 items 8:2 with the holdout method, how many items are for evaluation?",
+          "choices": null,
+          "answer": "300",
+          "why": "$1500 \\times 0.2 = 300$ items. You train on the remaining 1200 items."
+        }
+      },
+      {
+        "heading": "k-fold cross-validation: swap the evaluation part, k times",
+        "paragraphs": [
+          "$k$-fold cross-validation splits the data into $k$ groups (folds), and trains and evaluates using 1 of them for evaluation and the remaining $k-1$ for training. You swap which group is for evaluation in turn, repeat $k$ times, and use the average of the $k$ evaluation scores as the final evaluation.",
+          "Every item is used for evaluation exactly once, so this can reduce the effect of chance in a single split. In exchange, you train $k$ times, so the computation is about $k$ times as much. In this figure, change $k$ and look at the number of training items per round and the number of training rounds."
+        ],
+        "demo": {
+          "id": "site:eval/validation"
+        },
+        "quick": {
+          "q": "If you do cross-validation with $k = 3$ on 600 items, how many items does each round of training use?",
+          "choices": null,
+          "answer": "400",
+          "why": "One group is $600 / 3 = 200$ items, and you train on the remaining 2 groups, 400 items."
+        }
+      },
+      {
+        "heading": "Care when splitting: time, the same person, and class ratios",
+        "paragraphs": [
+          "For data that can be treated as mutually independent, the basic approach is to shuffle randomly before splitting. Time series data, however, is split in time order, so that you train on the past and evaluate on the future. If there are several records for the same patient, keep that patient's records on the same side.",
+          "For classification with unbalanced class ratios, use stratified splitting, which keeps the class ratio the same in each group. Also, preprocessing values such as the mean and standard deviation used for standardization are computed from the training data only. If you compute them from all the data, information from the evaluation data leaks into training (data leakage), and the score becomes too generous."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If data with several records per patient is split randomly record by record, what happens?",
+          "choices": [
+            "Performance tends to be underestimated",
+            "Performance tends to be overestimated",
+            "The evaluation isn't affected"
+          ],
+          "answer": "Performance tends to be overestimated",
+          "why": "Records from the same patient end up in both training and evaluation, and the score goes up just by predicting very similar data."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: generalization performance and the 3 datasets",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"how well it does on data it hasn't seen yet\"; precisely, this is generalization performance, that is, the model's performance on new data that wasn't used for training. You can't measure it directly with the data you have, so you estimate it with the evaluation score on data that was never used for training.",
+          "The roles of the data are as follows. Training data is used to learn the parameters (such as weights). Validation data is used to choose hyperparameters and to compare and choose among several models. Test data is used only once, after all choices are made, to estimate the final generalization performance."
+        ],
+        "after": [
+          "Common mistake: If you choose settings by looking at the test score, the test data effectively becomes validation data. The score of the chosen setting has an optimistic bias, and it can't be treated as a final evaluation independent of the choice. Test data that has once been used for choosing can't be undone, so to evaluate the performance of the chosen model, you need new, unused test data."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The holdout method",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"splitting just once\"; precisely, this is the method of splitting the data you have just once into a training part and an evaluation part, and evaluating the model trained on the training part with the evaluation part (the holdout method).",
+          "Training happens only once, so it suits cases with a lot of data or where training takes a long time. On the other hand, the evaluation score depends on that one split, and with little data it can change a lot by chance depending on how the split falls. Also, whatever you set aside for evaluation is data you can't use for training."
+        ],
+        "back": true
+      },
+      {
+        "heading": "k-fold cross-validation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"swapping the evaluation part, $k$ times\"; precisely, it's the following procedure. Split the data into $k$ folds; using the $i$-th fold ($i = 1, \\dots, k$) for evaluation and the remaining $k-1$ for training, train and evaluate the model, and call that evaluation score $s_i$. In ordinary $k$-fold cross-validation, every item is used for evaluation exactly once and for training $k-1$ times.",
+          "With $N$ items and folds of equal size, the number of items used in each round of training and evaluation, and the final evaluation (the CV score), are as follows."
+        ],
+        "formulas": [
+          "\\text{number of training items} = N \\times \\frac{k-1}{k},\\qquad \\text{number of evaluation items} = \\frac{N}{k}",
+          "\\text{CV score} = \\frac{1}{k}\\sum_{i=1}^{k} s_i"
+        ],
+        "after": [
+          "Because all the data is used for evaluation and the scores are averaged, this can reduce the effect of chance in the split compared with a single holdout evaluation. With little data, though, even the cross-validation estimate can vary a lot. Because you train $k$ times, the amount of computation is about $k$ times that of the holdout method.",
+          "Making $k$ larger increases the training data in each round, but the number of training rounds goes up and the computation gets heavier. The method with $k$ equal to the number of items $N$ is called leave-one-out cross-validation (LOOCV).",
+          "Cross-validation is mainly used in place of validation data, to choose hyperparameters and models. The basic approach is to keep test data for the final evaluation separate from the cross-validation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to make the split, and data leakage",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"care when splitting\"; precisely, this is the principle of splitting so that the training part and the evaluation part have the same relationship as when new data comes in during real use.",
+          "If the samples can be treated as mutually independent, shuffle them randomly before splitting. For time series data where you predict the future, train only on data from before the evaluation period, for example by moving the evaluation period forward step by step; ordinary $k$-fold cross-validation isn't used. Records that belong to the same unit, such as the same patient, are kept on the same side (in the same fold). For classification, use stratified splitting (stratified $k$-fold cross-validation), which keeps the class ratios, when needed.",
+          "Information from the evaluation data getting into training is called data leakage, and it causes performance to be overestimated. Preprocessing values computed from the data, such as the mean and standard deviation for standardization, are found using the training data only, and those values are applied as they are to the evaluation data. In cross-validation, you redo this computation for each fold."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Nested cross-validation",
+        "fold": "advanced",
+        "paragraphs": [
+          "Earlier we saw that \"choosing while looking at the test data makes the score too generous\"; the same thing happens with cross-validation. The cross-validation score used to pick the best hyperparameters can be optimistic because of that choice, so you can't use it as is as an estimate of performance.",
+          "When you have little data and can't set aside separate test data, use nested cross-validation. The outer cross-validation sets aside 1 fold for evaluation; inside the remaining data, an inner cross-validation chooses the hyperparameters; and the model trained with the chosen settings is evaluated on the outer evaluation fold. Repeating this for each outer fold and averaging gives an estimate in which choosing and evaluating are kept separate."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The bootstrap method",
+        "fold": "advanced",
+        "paragraphs": [
+          "Besides the holdout method and cross-validation above, there's another evaluation method called the bootstrap method. Precisely, it's a method that repeats many times the procedure of randomly drawing $N$ items with replacement from $N$ items of data to use for training, and evaluating on the data that was never drawn.",
+          "The probability that a given item is never picked in $N$ draws is given by the following formula, and when $N$ is large it's about 0.368. In other words, on average about 36.8% of the whole is used for evaluation."
+        ],
+        "formulas": [
+          "\\left(1 - \\frac{1}{N}\\right)^{N} \\to \\frac{1}{e} \\approx 0.368 \\quad (N \\to \\infty)"
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "To avoid mixing up the names and contents of the methods so far, here's how they match up. Splitting the data just once is the holdout method; swapping the evaluation part and repeating $k$ times is $k$-fold cross-validation; using 1 item at a time for evaluation is leave-one-out cross-validation; and drawing with replacement and evaluating on the data that wasn't drawn is the bootstrap method.",
+          "The size of $k$: making $k$ larger doesn't necessarily make the spread of the estimate smaller, and the computational cost goes up.",
+          "Preprocessing: computing statistics such as those for standardization on all the data and then splitting is data leakage."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You do $k$-fold cross-validation with $k=5$ on 1000 items of data. The data is split into 5 groups with the same number of items each. How many items are used for training in each round of training?",
+        "steps": [
+          "Each group has $1000 \\div 5 = 200$ items.",
+          "In each round of training, 1 group (200 items) is used for evaluation, and the remaining 4 groups are used for training.",
+          "The number of training items is $1000 \\times \\frac{4}{5} = 800$. You evaluate 5 times, and the average of the 5 evaluation scores is the CV score."
+        ],
+        "answer": "800 items are used for training."
+      },
+      {
+        "prompt": "You're building a classification model with medical data that has only 300 items. Each item is an independent record of a different patient, and the computational cost of training is small. When you evaluated with the holdout method using a 7:3 split, the accuracy changed a lot every time you changed the random seed for the split. Which evaluation method is appropriate?",
+        "steps": [
+          "The evaluation part is small at 90 items, and the accuracy may be swinging because the contents of the evaluation and training parts change every time the random seed changes. The evaluation depending on one split is a weakness of the holdout method.",
+          "With $k$-fold cross-validation, all the data is used for evaluation once each and the $k$ evaluation scores are averaged, so it can reduce the effect of chance in the split compared with a single holdout evaluation. Even with cross-validation, though, some variation from the split remains. Since this is classification, stratified $k$-fold cross-validation, which keeps the class ratio the same in each fold, is a candidate.",
+          "Each item is an independent record of a different patient, so it's fine to split into folds record by record, and the computational cost of training is small, so the burden of training $k$ times is acceptable."
+        ],
+        "answer": "It's appropriate to use $k$-fold cross-validation (stratified as needed, since this is classification) and estimate performance with the average of the $k$ evaluation scores."
+      },
+      {
+        "prompt": "A team trained a model on training data, tried 50 hyperparameter settings while looking at the accuracy on the test data, and reported the highest, 92%, as \"the performance we can expect in real use.\" What's the problem with this procedure?",
+        "steps": [
+          "Because they chose settings by looking at the test results, the test data has effectively been used as validation data.",
+          "Out of the 50 settings, one that happened to fit the test data may have been chosen. Choosing the setting with the highest test score gives the evaluation score an optimistic bias, so 92% can't be treated as a final evaluation independent of the choice.",
+          "Hyperparameters should be chosen with validation data or cross-validation, and the test data should be used only once at the end. This test data has already been used for choosing, so to evaluate the performance after the choice, new, unused test data is needed."
+        ],
+        "answer": "Because the test data was used for choosing, 92% can't be treated as a final evaluation independent of the choice. The choosing should be done with validation data (or cross-validation), and the chosen model's performance needs to be evaluated just once on new, unused test data."
+      }
+    ],
+    "summary": [
+      "Generalization performance is estimated with data not used for training. Training data is used to learn the parameters, validation data to choose hyperparameters and models, and test data is used only once, after the choosing.",
+      "The holdout method splits just once and is easy, but it depends on chance in the split. $k$-fold cross-validation swaps the evaluation part, trains $k$ times, and averages the evaluation scores (training on $N(k-1)/k$ items, with about $k$ times the computation).",
+      "Split time series in time order, keep the same patient on the same side, stratify unbalanced classification, and compute preprocessing values from the training data only. Reporting performance with the test data or a CV score that was used for choosing gives an optimistic bias."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eval/classification-metrics": {
+    "hook": {
+      "title": "Is a test that's right 99% of the time really a good test?",
+      "lead": [
+        "Consider a test where only 10 out of 1000 people have the disease, and the test simply answers \"negative\" for everyone. The share it gets right is $990/1000 = 0.99$, but it hasn't found a single person with the disease.",
+        "\"What share did it get right\" alone doesn't tell you whether a classifier is useful. On this page, we'll look at a table that counts errors by type, and at the metrics computed from it, connecting them to which errors you want to take more seriously."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Sort hits and misses into 4 cells",
+        "paragraphs": [
+          "In binary classification, the class you're interested in is called positive, and the other one negative. There are 4 combinations of prediction and reality, and the table that lists the count for each is called the confusion matrix.",
+          "Correctly predicting a positive as positive is a true positive $TP$; wrongly predicting a positive as negative is a false negative $FN$ (a miss); wrongly predicting a negative as positive is a false positive $FP$ (a false alarm); and correctly predicting a negative as negative is a true negative $TN$. The second half of the name (Positive / Negative) is the model's prediction, and the first half (True / False) says whether that prediction was right."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which class does a false negative $FN$ actually belong to?",
+          "choices": [
+            "Positive",
+            "Negative"
+          ],
+          "answer": "Positive",
+          "why": "It was \"predicted negative and wrong,\" so it's actually positive."
+        }
+      },
+      {
+        "heading": "Accuracy can be fooled by unbalanced data",
+        "paragraphs": [
+          "Accuracy is the share of all items where the prediction was right, $(TP + TN) / \\text{total count}$. It's easy to understand, but on data where positives are rare, it comes out high even without finding a single positive.",
+          "In this figure, try pressing \"Predict all negative.\" The accuracy is 95%, but since it didn't get a single positive right, the F1 score is 0%."
+        ],
+        "demo": {
+          "id": "site:eval/classification-metrics"
+        },
+        "quick": {
+          "q": "On data with 20 positives and 980 negatives, everything was predicted negative. What is the accuracy?",
+          "choices": [
+            "0.02",
+            "0.50",
+            "0.98"
+          ],
+          "answer": "0.98",
+          "why": "The ones it got right are the 980 negatives, so it's $980/1000 = 0.98$."
+        }
+      },
+      {
+        "heading": "Precision and recall: same numerator, different denominator",
+        "paragraphs": [
+          "Precision is \"the share of items predicted positive that were really positive,\" $TP/(TP+FP)$, and recall is \"the share of the real positives that were predicted positive,\" $TP/(TP+FN)$. Both have $TP$ as the numerator; the denominator of precision is the number predicted positive, and the denominator of recall is the number actually positive.",
+          "More false alarms $FP$ lower precision, and more misses $FN$ lower recall. For spam filtering, where you don't want to delete normal mail, you weigh precision more; for a disease test, where you want to avoid misses, you weigh recall more."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of 40 items predicted positive, 30 were really positive, and there are 60 actual positives in total. What is the recall?",
+          "choices": null,
+          "answer": "0.5",
+          "why": "It's $30/60 = 0.5$. The denominator is not the 40 predicted, but the 60 actual positives."
+        }
+      },
+      {
+        "heading": "Lowering the threshold doesn't lower recall",
+        "paragraphs": [
+          "Many models output a score for how positive an item looks, and predict positive if it's at or above a threshold. Lowering the threshold makes the number predicted positive go up or stay the same, so misses don't increase and recall doesn't go down.",
+          "In exchange, false alarms also tend to increase, and precision may go down. Precision and recall tend to have a relationship where raising one lowers the other."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the same model, the threshold was lowered from 0.7 to 0.3. What happens to recall?",
+          "choices": [
+            "It goes down or stays the same",
+            "It goes up or stays the same",
+            "It can move either way"
+          ],
+          "answer": "It goes up or stays the same",
+          "why": "The number predicted positive only increases, so $TP$ doesn't decrease and $FN$ doesn't increase."
+        }
+      },
+      {
+        "heading": "The F1 score: high only when both are high",
+        "paragraphs": [
+          "Combining precision and recall into one number gives the F1 score (F-measure), the harmonic mean of the 2. Written with counts, it's $2TP/(2TP + FP + FN)$.",
+          "The harmonic mean is pulled strongly toward the lower value. With precision 1.0 and recall 0.1, the ordinary average (arithmetic mean) is 0.55, but the F1 score stays at about 0.18."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With precision 0.6 and recall 0.6, what is the F1 score?",
+          "choices": null,
+          "answer": "0.6",
+          "why": "It's $2 \\times 0.6 \\times 0.6 / (0.6 + 0.6) = 0.6$. If the 2 are equal, the F1 score is that value too."
+        }
+      },
+      {
+        "heading": "3 or more classes: macro average and micro average",
+        "paragraphs": [
+          "With 3 or more classes, you treat each class in turn as positive and the rest as negative, and count $TP$, $FP$, and $FN$ for each class. The macro average computes the metric for each class and then takes a simple average, so classes with few items count with the same weight. In a 3-class confusion matrix (rows are actual, columns are predicted), the diagonal cell is that class's $TP$, the rest of the same row is $FN$, and the rest of the same column is $FP$.",
+          "The micro average first adds up $TP$, $FP$, and $FN$ over all classes and then computes once, so classes with many items have a bigger effect. If every item's true label and prediction are each exactly 1 class, and you tally all classes, the micro-averaged precision, recall, and F1 score equal the accuracy."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When performance on a class with few items is poor, which tends to drop a lot?",
+          "choices": [
+            "Macro average",
+            "Micro average"
+          ],
+          "answer": "Macro average",
+          "why": "The macro average gives every class the same weight, so a minority class's low score has its full effect."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: the confusion matrix",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"4 cells\"; precisely, in binary classification, with the class of interest as positive (Positive) and the other as negative (Negative), it's the table of counts for each combination of actual class and prediction (the confusion matrix)."
+        ],
+        "formulas": [
+          "\\begin{array}{c|cc} & \\text{Predicted: positive} & \\text{Predicted: negative} \\\\ \\hline \\text{Actual: positive} & TP & FN \\\\ \\text{Actual: negative} & FP & TN \\end{array}"
+        ],
+        "after": [
+          "Adding along each row gives the number of actual positives $TP + FN$ and actual negatives $FP + TN$; adding along each column gives the number predicted positive $TP + FP$ and the number predicted negative $FN + TN$. The 4 cells add up to the total number of items.",
+          "The second half of the name (Positive / Negative) is the prediction, and the first half (True / False) says whether the prediction was right. For example, $FN$ is \"predicted negative and wrong,\" so it's actually positive."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Accuracy, precision, and recall",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the share it got right,\" \"the share among predicted positives,\" and \"the share among actual positives\"; precisely, they're the following 3 formulas."
+        ],
+        "formulas": [
+          "\\text{accuracy} = \\frac{TP+TN}{TP+FP+FN+TN}",
+          "\\text{precision} = \\frac{TP}{TP+FP}, \\qquad \\text{recall} = \\frac{TP}{TP+FN}"
+        ],
+        "after": [
+          "The denominator of precision is the total on the prediction side (column), and the denominator of recall is the total on the actual side (row). The share of false alarms among positive predictions is $1 - \\text{precision}$, and the share of misses among actual positives is $1 - \\text{recall}$. If $TP > 0$ is fixed, the fewer $FP$, the higher the precision, and the fewer $FN$, the higher the recall.",
+          "For the same data and prediction scores, lowering the threshold for calling something positive doesn't increase misses, so recall doesn't go down. If new actual positives get detected, recall goes up. On the other hand, false alarms also tend to increase, and precision may go down. A plot of the relationship between precision and recall as you move the threshold is called a PR curve, and a plot of the relationship between recall and the false positive rate is called an ROC curve (the ROC curve and its area, AUC, are covered in the next item).",
+          "Each metric is defined when its denominator is positive. If there are 0 positive predictions ($TP + FP = 0$), precision is undefined; if there are 0 actual positives ($TP + FN = 0$), recall is undefined."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The F1 score (F-measure)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"high only when both are high\"; precisely, it's the harmonic mean of precision and recall, and rewritten with counts it takes the form on the right."
+        ],
+        "formulas": [
+          "F = \\frac{2 \\cdot \\text{precision} \\cdot \\text{recall}}{\\text{precision}+\\text{recall}} = \\frac{2TP}{2TP+FP+FN}"
+        ],
+        "after": [
+          "The harmonic mean doesn't rate a state where only one is high as high. With precision 1.0 and recall 0.1, the arithmetic mean is 0.55, but the F1 score is $2 \\times 1.0 \\times 0.1 / 1.1 \\approx 0.18$.",
+          "If precision and recall are both 0, the harmonic mean formula becomes $0/0$. The count formula $2TP/(2TP + FP + FN)$ can be computed if $2TP + FP + FN > 0$, and if $TP = 0$ and $FP + FN > 0$, the F1 score is 0. Whether to assign 0 to an undefined value or leave it out of an average is a separate convention; on this page, undefined precision, recall, and F1 scores are assigned 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Macro average and micro average",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"computing per class, then averaging\" and \"adding up first, then computing\"; precisely, they're the following 2 formulas ($K$ is the number of classes, and $TP_k$ and $FP_k$ are the counts when class $k$ is treated as positive)."
+        ],
+        "formulas": [
+          "\\text{macro-averaged precision} = \\frac{1}{K}\\sum_{k=1}^{K} \\frac{TP_k}{TP_k+FP_k}",
+          "\\text{micro-averaged precision} = \\frac{\\sum_k TP_k}{\\sum_k TP_k + \\sum_k FP_k}"
+        ],
+        "after": [
+          "In a multiclass confusion matrix (rows are actual classes, columns are predicted classes), class $k$'s $TP_k$ is the diagonal cell, $FN_k$ is the sum of the off-diagonal cells in its row, and $FP_k$ is the sum of the off-diagonal cells in its column. For example, if the rows are actual A $[40, 10, 0]$, actual B $[5, 30, 5]$, and actual C $[0, 5, 5]$, then class B has $TP = 30$, $FN = 5 + 5 = 10$, and $FP = 10 + 5 = 15$.",
+          "Recall and the F1 score are built the same way. The macro-averaged F1 score is the simple average of the per-class F1 scores. In general it doesn't equal the F1 score computed from the macro-averaged precision and recall.",
+          "The macro average formula assumes each class's denominator $TP_k + FP_k$ is positive. If a class is never predicted positive, that class's precision is undefined, and the result changes depending on whether you assign it 0 and divide by $K$, or leave it out and average the rest. On this page, we assign 0 and include it in the average.",
+          "When every item's true label and prediction are each always exactly 1 class and all classes are tallied, the micro-averaged precision, recall, and F1 score all equal the accuracy. When predictions can be rejected or only some classes are tallied, they don't equal it in general."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the micro average equals accuracy",
+        "fold": "derivation",
+        "paragraphs": [
+          "Earlier we said \"the micro average equals accuracy\"; this comes from how wrong predictions are counted. If every true label and prediction is exactly 1 class, each wrong prediction is at the same time an $FP$ of the predicted class and an $FN$ of the true class."
+        ],
+        "formulas": [
+          "\\sum_k FP_k = \\sum_k FN_k = \\text{number of errors}, \\qquad \\sum_k TP_k = \\text{number correct}"
+        ],
+        "after": [
+          "Then the denominators of micro-averaged precision and recall are both \"number correct + number of errors,\" that is, the total number of items, and the numerator is the number correct, so both equal the accuracy. Since the 2 are equal, the micro-averaged F1 score, their harmonic mean, also has the same value as the accuracy."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Here are the easy-to-confuse points about the metrics we've seen. F1 score: it's the harmonic mean, not the arithmetic mean. Also, don't mistake the product of precision and recall for the F1 score.",
+          "Multiclass: the macro-averaged F1 score is \"the average of the per-class F1 scores,\" not \"the F1 score made from the macro-averaged precision and recall.\""
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "An image inspection model for a certain part was evaluated on 200 test images. With defective items as positive, the confusion matrix was $TP=45$, $FN=15$, $FP=5$, $TN=135$. Find this model's F1 score to 3 decimal places, rounding at the 4th decimal place.",
+        "steps": [
+          "Precision is the share of the $TP+FP=50$ images predicted positive that were really defective, so it's $45/50=0.9$.",
+          "Recall is the share of the $TP+FN=60$ actually defective images that were detected, so it's $45/60=0.75$.",
+          "The F1 score is the harmonic mean, so $2 \\times 0.9 \\times 0.75 / (0.9+0.75) = 1.35/1.65 \\approx 0.8182$. $2TP/(2TP+FP+FN) = 90/110$ gives the same value.",
+          "For reference, the accuracy is $(45+135)/200 = 0.90$. Even though the accuracy looks high, you can't tell that it misses a quarter of the defective items unless you look at recall."
+        ],
+        "answer": "The F1 score is 0.818."
+      },
+      {
+        "prompt": "Out of 2000 transactions, 200 are actually fraudulent. When a fraud detection model was applied, with fraud as positive, the recall was $0.6$ and the precision was $0.75$. Find this model's accuracy to 2 decimal places, rounding at the 3rd decimal place.",
+        "steps": [
+          "From the definition of recall, $TP = 0.6 \\times 200 = 120$. The misses are $FN = 200-120 = 80$.",
+          "From the definition of precision, $TP/(TP+FP)=0.75$, the number predicted positive is $120/0.75 = 160$, so $FP = 160-120 = 40$.",
+          "There are $2000-200=1800$ actual negatives, so $TN = 1800-40 = 1760$.",
+          "The accuracy is $(TP+TN)/2000 = (120+1760)/2000 = 0.94$. Even though it misses 40% of the fraud, the accuracy comes out high because there are so many negatives."
+        ],
+        "answer": "The accuracy is 0.94."
+      },
+      {
+        "prompt": "A model that sorts inquiry emails into 3 classes, \"billing,\" \"technical,\" and \"other,\" was evaluated on 100 emails. The counts when each class is treated as positive were $TP=50, FP=10, FN=10$ for billing, $TP=20, FP=10, FN=5$ for technical, and $TP=5, FP=5, FN=10$ for other. Find the macro average and micro average of precision to 3 decimal places, rounding at the 4th decimal place.",
+        "steps": [
+          "The per-class precision is $50/60 \\approx 0.833$ for billing, $20/30 \\approx 0.667$ for technical, and $5/10 = 0.5$ for other.",
+          "The macro average is their simple average, $(0.8333+0.6667+0.5)/3 \\approx 0.667$.",
+          "The micro average adds up first. The total of $TP$ is 75 and the total of $FP$ is 25, so it's $75/(75+25) = 0.75$.",
+          "The micro average is pulled up by the high precision of the billing class, which has many items, while the macro average strongly reflects the low score of \"other,\" which has few items. Also, the totals of $FP$ and $FN$ are both 25, and the micro average equals the accuracy $75/100$."
+        ],
+        "answer": "The macro average of precision is 0.667, and the micro average is 0.750."
+      }
+    ],
+    "summary": [
+      "The confusion matrix is the 4 cells $TP$, $FN$ (misses), $FP$ (false alarms), and $TN$; accuracy $(TP+TN)/\\text{total}$ comes out high on data where positives are rare.",
+      "Precision $TP/(TP+FP)$ is how correct the predicted positives are, recall $TP/(TP+FN)$ is how few actual positives are missed, and the F1 score is their harmonic mean $2TP/(2TP+FP+FN)$. Lowering the threshold doesn't lower recall.",
+      "With multiple classes, the macro average computes per class and averages (minority classes get the same weight), while the micro average adds up the counts and then computes; with single labels and all classes tallied, it equals the accuracy."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eval/roc-auc": {
+    "hook": {
+      "title": "Can you compare models before you decide on a threshold?",
+      "lead": [
+        "A fraud detection model outputs a \"how fraudulent it looks\" score for each transaction. Where to draw the line for calling something fraud (the threshold) is often decided later by the people running the system, weighing the work caused by false alarms against the loss from misses.",
+        "Even so, you'd like to choose between model A and model B before the threshold is decided. The ROC curve sums up the results of trying every threshold in one figure, and the area under it, AUC, is one number for that purpose."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The score and the threshold decide the call",
+        "paragraphs": [
+          "Many binary classification models output a score for how positive an item looks (such as the predicted probability of being positive). An item is called positive if its score is at or above the threshold and negative if below, so the confusion matrix changes depending on which threshold you choose."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With a threshold of 0.6, what is an item with a score of 0.6 called?",
+          "choices": [
+            "Positive",
+            "Negative"
+          ],
+          "answer": "Positive",
+          "why": "Scores \"at or above\" the threshold are positive, so exactly 0.6 is positive."
+        }
+      },
+      {
+        "heading": "True positive rate and false positive rate: the denominator is the actual class",
+        "paragraphs": [
+          "The true positive rate TPR is \"the share of actual positives that were called positive,\" $TP/(TP+FN)$, the same thing as recall. The false positive rate FPR is \"the share of actual negatives that were wrongly called positive,\" $FP/(FP+TN)$.",
+          "Both have the count of an actual class as the denominator. The one whose denominator is the number predicted positive, $TP+FP$, is precision, and it isn't used for the ROC curve."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Of 200 actual negatives, 30 were wrongly called positive. What is the FPR?",
+          "choices": null,
+          "answer": "0.15",
+          "why": "It's $30/200 = 0.15$. The denominator is the number of actual negatives."
+        }
+      },
+      {
+        "heading": "Lowering the threshold raises both TPR and FPR",
+        "paragraphs": [
+          "Lowering the threshold makes the number of items called positive go up or stay the same, so neither TPR nor FPR goes down. In other words, trying to reduce misses tends to increase false alarms.",
+          "In this figure, as you lower the threshold, the 2 bars each grow or stay the same, and never shrink. With this data, lowering by 1 tick never makes both bars grow at once; only one of them grows."
+        ],
+        "demo": {
+          "id": "site:eval/roc-auc"
+        },
+        "quick": {
+          "q": "As you lower the threshold, what can generally be said about the FPR?",
+          "choices": [
+            "It never increases",
+            "It never decreases"
+          ],
+          "answer": "It never decreases",
+          "why": "The number called positive goes up or stays the same, so $FP$ doesn't decrease."
+        }
+      },
+      {
+        "heading": "Connecting the points gives the ROC curve",
+        "paragraphs": [
+          "With FPR on the horizontal axis and TPR on the vertical axis, connecting the points for each threshold gives the ROC curve. If you set the threshold above the highest score, everything is negative, giving $(0, 0)$; if you set it at or below the lowest score, everything is positive, giving $(1, 1)$.",
+          "To draw it, sort the data from highest to lowest score, and move up $1/(\\text{number of positives})$ for a positive and right $1/(\\text{number of negatives})$ for a negative. In this figure, change the order of the scores, and the shape and area of the curve change."
+        ],
+        "demo": {
+          "id": "eval/roc-auc:roc-builder"
+        },
+        "quick": {
+          "q": "What is the point (FPR, TPR) for a threshold that calls everything positive?",
+          "choices": [
+            "(0, 0)",
+            "(0, 1)",
+            "(1, 1)"
+          ],
+          "answer": "(1, 1)",
+          "why": "If everything is positive, $FN = 0$ and $TN = 0$, so both TPR and FPR are 1."
+        }
+      },
+      {
+        "heading": "AUC: the area under the curve is the share of correctly ordered pairs",
+        "paragraphs": [
+          "AUC is the area under the ROC curve and takes values from 0 to 1. It equals the probability that, when you pick 1 positive and 1 negative, the positive has the higher score, with tied pairs counted as half.",
+          "If the classes are separated perfectly it's 1, and if the score has nothing to do with the class it's 0.5 in the population. AUC measures how good the ordering of the scores is, without fixing a single threshold."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With 2 positives and 2 negatives, the positive's score is higher in 3 of the 4 pairs, and there are no ties. What is the AUC?",
+          "choices": null,
+          "answer": "0.75",
+          "why": "It's $3/4 = 0.75$."
+        }
+      },
+      {
+        "heading": "Even with a high AUC, you choose the threshold to use separately",
+        "paragraphs": [
+          "When you actually put the model into use, you settle on one threshold. Depending on how much weight you give to misses versus false alarms, you choose an operating point from the achievable points on the ROC curve."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When putting a model with an AUC of 0.9 into use, how is the threshold set?",
+          "choices": [
+            "It's determined automatically from the AUC",
+            "It's chosen separately according to the purpose"
+          ],
+          "answer": "It's chosen separately according to the purpose",
+          "why": "AUC is a metric that doesn't fix a threshold. The operating point is chosen by the weights of misses and false alarms."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: true positive rate and false positive rate",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the share among actual positives\" and \"the share among actual negatives\"; precisely, they're the following 2 quantities. Here we assume the evaluation data contains at least 1 actual positive and at least 1 actual negative. If one of the classes is missing, the denominator of TPR or FPR is 0, and the usual ROC curve and AUC can't be defined."
+        ],
+        "formulas": [
+          "\\mathrm{TPR}=\\frac{TP}{TP+FN}, \\qquad \\mathrm{FPR}=\\frac{FP}{FP+TN}"
+        ],
+        "after": [
+          "TPR is the same quantity as recall (sensitivity). Using specificity $TN/(FP+TN)$, FPR can be written as $1 - \\text{specificity}$. Both are shares within an actual class, so their meaning tends not to change even when the ratio of positives to negatives changes.",
+          "Common mistake: The denominator of TPR is the number of actual positives $TP+FN$, and the denominator of FPR is the number of actual negatives $FP+TN$. The one whose denominator is the number predicted positive, $TP+FP$, is precision, and it isn't used for the ROC curve."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The threshold and the ROC curve",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the line connecting the points for each threshold\"; precisely, it's the curve (the ROC curve) obtained by placing the points $(\\mathrm{FPR}(t), \\mathrm{TPR}(t))$, as the threshold $t$ moves, on a plane with FPR on the horizontal axis and TPR on the vertical axis, and connecting them.",
+          "Lowering the threshold makes the items called positive go up or stay the same, so neither TPR nor FPR decreases. If the items that newly become positive are only actual positives, only TPR goes up; if only negatives, only FPR goes up; and sometimes neither changes. Setting the threshold above the highest score gives the point $(0, 0)$, and setting it at or below the lowest score gives the point $(1, 1)$.",
+          "With finite data, you add items to the positive side in order of highest score, moving up $1/(\\text{number of positives})$ for 1 positive and right $1/(\\text{number of negatives})$ for 1 negative. Items with the same score can't be separated by a single threshold, so they're added to the positive side together, and the resulting points are connected with line segments. A group of tied positives and negatives becomes a diagonal line segment."
+        ],
+        "after": [
+          "An ideal model gives every positive a higher score than every negative, so the curve passes through the top-left corner $(0, 1)$. If the score is independent of the actual class, the population ROC curve is the diagonal $\\mathrm{TPR} = \\mathrm{FPR}$. With finite evaluation data there's sampling variation, and especially with few items, it can stray far from the diagonal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "AUC and the area of trapezoids",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the area under the curve\"; precisely, it's the area between the ROC curve and the horizontal axis (Area Under the Curve), which takes values from 0 to 1. When the ROC curve is a polyline connecting the points $(x_0, y_0), (x_1, y_1), \\dots$ with line segments in order of increasing FPR, you find it by adding up the areas of the trapezoids formed by each 2 neighboring points and the horizontal axis."
+        ],
+        "formulas": [
+          "\\mathrm{AUC}=\\sum_i \\frac{(x_{i+1}-x_i)(y_i+y_{i+1})}{2}"
+        ],
+        "back": true
+      },
+      {
+        "heading": "AUC as a probability",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the share of correctly ordered pairs\"; precisely, it's the following probability when you randomly pick 1 positive and 1 negative and compare them ($s_{+}$ is the positive's score and $s_{-}$ is the negative's score)."
+        ],
+        "formulas": [
+          "\\mathrm{AUC}=P(s_{+} > s_{-})+\\tfrac{1}{2}P(s_{+} = s_{-})"
+        ],
+        "after": [
+          "If there are no ties between positives and negatives, AUC is $P(s_{+} > s_{-})$. When counting pairs, add 1 for each pair where the positive is higher and 0.5 for each tied pair, and divide by the total number of pairs (number of positives × number of negatives). If every item is tied, the AUC is 0.5.",
+          "A model that separates the classes perfectly has 1. If the score is independent of the actual class, the population AUC is 0.5, but with finite evaluation data there's sampling variation, and with few items it can stray far. With 1 positive and 1 negative and no tie, the AUC is either 0 or 1.",
+          "If the AUC on the evaluation data is below 0.5, then on that data there's a tendency to rank positives lower than negatives. However, this can also happen by sampling chance, so you can't conclude that the population has the reverse tendency too.",
+          "AUC is computed without fixing a single threshold, so it evaluates how good the ordering of the scores is. In use, you choose an operating point from the points achievable at each threshold, according to the weights of misses and false alarms. On the line segments connecting the points, there are also points that no single threshold can achieve, such as the interior of a diagonal segment connecting a tied group."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the area equals the share of pairs",
+        "fold": "derivation",
+        "paragraphs": [
+          "Consider the case with no ties between positives and negatives. The curve moves right by the same width $1/(\\text{number of negatives})$ for each negative, and the height at that moment is \"the share of positives with a higher score than that negative.\"",
+          "The area is this share averaged over all the negatives, so it equals the share of positive-negative pairs in which the positive is higher. A tied pair becomes a diagonal segment, and the triangle under it adds exactly half to the area, which corresponds to counting a tie as 0.5 pairs."
+        ]
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Here are the easy-to-confuse points so far. Axes: the ROC curve has FPR on the horizontal axis and TPR on the vertical axis.",
+          "AUC versus a single-threshold metric: don't mistake the accuracy or TPR at some threshold for AUC. AUC is a metric of ordering that sums up all thresholds.",
+          "Direction of comparison and ties: AUC is the share of pairs where \"the positive's score is greater than the negative's\"; counting the other way gives $1 - \\mathrm{AUC}$. A tied pair counts as 0.5 pairs.",
+          "Area: AUC is the area below the curve, not the area above it, $1 - \\mathrm{AUC}$. When adding trapezoids, multiply the width by the average of the left and right heights."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A defect detection model for a certain part was evaluated on 200 test items, and the confusion matrix was $TP=42$, $FN=18$, $FP=21$, $TN=119$. Find the true positive rate (TPR) and false positive rate (FPR), and state which point on the ROC plane this corresponds to.",
+        "steps": [
+          "The denominator of TPR is the number of actual positives (defective items). $TP+FN=42+18=60$, so $\\mathrm{TPR}=42/60=0.70$.",
+          "The denominator of FPR is the number of actual negatives (good items). $FP+TN=21+119=140$, so $\\mathrm{FPR}=21/140=0.15$.",
+          "The ROC curve has FPR on the horizontal axis and TPR on the vertical axis, so the calls at this threshold correspond to the point $(0.15, 0.70)$."
+        ],
+        "answer": "TPR is 0.70 and FPR is 0.15, which corresponds to the point $(0.15, 0.70)$ on the ROC plane."
+      },
+      {
+        "prompt": "A model's ROC curve is the polyline connecting the points $(\\mathrm{FPR}, \\mathrm{TPR})$ $(0,0)$, $(0.1, 0.4)$, $(0.3, 0.8)$, $(1,1)$ in this order with line segments. Find the AUC as the sum of the areas of trapezoids.",
+        "steps": [
+          "For each interval, compute \"width × (left height + right height) ÷ 2.\"",
+          "The interval from $(0,0)$ to $(0.1,0.4)$ is $0.1\\times(0+0.4)/2=0.02$.",
+          "The interval from $(0.1,0.4)$ to $(0.3,0.8)$ is $0.2\\times(0.4+0.8)/2=0.12$.",
+          "The interval from $(0.3,0.8)$ to $(1,1)$ is $0.7\\times(0.8+1)/2=0.63$.",
+          "Adding them up gives $0.02+0.12+0.63=0.77$."
+        ],
+        "answer": "The AUC is 0.77."
+      },
+      {
+        "prompt": "A model that outputs the probability of being positive was evaluated on 7 items. The scores of the 3 actual positives are $0.95,\\ 0.6,\\ 0.45$, and the scores of the 4 actual negatives are $0.7,\\ 0.4,\\ 0.3,\\ 0.1$. Find the AUC to 3 decimal places (rounding at the 4th).",
+        "steps": [
+          "There are $3\\times4=12$ positive-negative pairs in total. For each positive, count the negatives with a lower score.",
+          "The positive 0.95 is above all the negatives, so 4 pairs; the positive 0.6 is above 0.4, 0.3, and 0.1, so 3 pairs; and the positive 0.45 is above the same 3, so 3 pairs. The total is 10 pairs.",
+          "AUC is the share of pairs where the positive is above the negative, so it's $10/12\\approx0.8333$.",
+          "To check, draw the ROC curve: in score order it's 0.95 (positive), 0.7 (negative), 0.6 and 0.45 (positive), and the rest are negative. The height is $1/3$ for FPR from 0 to 0.25 and 1 from 0.25 to 1, so the area is $0.25\\times1/3+0.75\\times1\\approx0.833$, which matches."
+        ],
+        "answer": "The AUC is 0.833."
+      }
+    ],
+    "summary": [
+      "The true positive rate $\\mathrm{TPR}=TP/(TP+FN)$ (the same as recall) and the false positive rate $\\mathrm{FPR}=FP/(FP+TN)$ both have the count of an actual class as the denominator, and neither goes down when you lower the threshold.",
+      "The ROC curve connects the points for each threshold (FPR on the horizontal axis, TPR on the vertical axis) from $(0, 0)$ to $(1, 1)$; a perfect model passes through the top-left corner, and if the score has nothing to do with the class, it's the diagonal in the population.",
+      "AUC is the area under the curve, equal to $P(s_{+} > s_{-}) + \\frac{1}{2}P(s_{+} = s_{-})$, and it expresses how good the ordering of the scores is, independent of the threshold. The threshold for use is chosen separately, by the weights of misses and false alarms."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eval/regression-metrics": {
+    "hook": {
+      "title": "If a prediction's errors average out to 0, is it a perfect prediction?",
+      "lead": [
+        "A store's forecast of its number of customers was 3 people too high on day 1 and 3 people too low on day 2. The errors, actual minus predicted, are $-3$ and $+3$; averaged as they are, they come to 0, and the forecast looks as if it never missed.",
+        "In regression, where you predict continuous numbers such as sales or temperature, you need to sum up the size of the errors in one number, in a form where the signs don't cancel out. The standard ones are MAE, MSE, and RMSE, and which one you use changes how much weight \"big misses\" get."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Averaging the errors as they are makes them cancel out",
+        "paragraphs": [
+          "The miss for each item is expressed by the error (residual) $y_i - \\hat{y}_i$. $y_i$ is the actual value, and $\\hat{y}_i$ is the predicted value.",
+          "Errors can be positive or negative, so averaging them as they are makes them cancel out. So you take the absolute value or the square first, and then average."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 2 items with errors $+2$ and $-2$. What do you get if you average the errors as they are?",
+          "choices": null,
+          "answer": "0",
+          "why": "It's $(2 + (-2))/2 = 0$. Both are misses, yet it comes out 0."
+        }
+      },
+      {
+        "heading": "MAE: the average of absolute values",
+        "paragraphs": [
+          "The mean absolute error, MAE, is the average of the absolute values of the errors. Its unit is the same as the original data, and it directly expresses \"how much it missed by on average.\"",
+          "If the errors are $(1, -2, 0)$, the absolute values are $(1, 2, 0)$, totaling 3; dividing by the 3 items, the MAE is 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the errors are $(2, -4)$, what is the MAE?",
+          "choices": null,
+          "answer": "3",
+          "why": "It's $(2 + 4)/2 = 3$."
+        }
+      },
+      {
+        "heading": "MSE: the average of squares, where bigger misses count much more",
+        "paragraphs": [
+          "The mean squared error, MSE, is the average of the errors after squaring them. An error of 1 stays 1, but an error of 10 becomes 100, so the bigger a prediction's miss, the more heavily it's penalized.",
+          "The unit of MSE is the square of the original unit (yen² for a prediction in yen). It's smooth and easy to differentiate, so it's also often used as the loss function for regression models."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the errors are $(2, -4)$, what is the MSE?",
+          "choices": null,
+          "answer": "10",
+          "why": "It's $(2^2 + 4^2)/2 = (4 + 16)/2 = 10$."
+        }
+      },
+      {
+        "heading": "RMSE: the square root brings back the original unit",
+        "paragraphs": [
+          "Taking the square root of MSE gives RMSE (root mean squared error). The unit goes back to the original, so you can read it as \"roughly how much it misses by.\"",
+          "The square root doesn't change the order of sizes, so whether you compare with MSE or RMSE, the ranking of the models is the same."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the MSE of a prediction measured in yen is 9 (yen²), what is the RMSE in yen?",
+          "choices": null,
+          "answer": "3",
+          "why": "It's $\\sqrt{9} = 3$ yen."
+        }
+      },
+      {
+        "heading": "RMSE is at least MAE, and a big gap is a sign of big misses",
+        "paragraphs": [
+          "On the same data, it's always true that $\\mathrm{RMSE} \\ge \\mathrm{MAE}$. They're equal only when all the errors have the same absolute value.",
+          "In this figure, try making the error of just 1 item larger. MAE increases only a little, but RMSE jumps up a lot. Where big misses are especially costly, weigh RMSE more; where you want to evaluate while limiting the effect of a few big misses, weigh MAE more."
+        ],
+        "demo": {
+          "id": "eval/regression-metrics:residuals"
+        },
+        "quick": {
+          "q": "On data where every error is either $+2$ or $-2$, how do MAE and RMSE compare?",
+          "choices": [
+            "They're equal: the 2 values are both 2",
+            "RMSE is larger",
+            "MAE is larger"
+          ],
+          "answer": "They're equal: the 2 values are both 2",
+          "why": "All the errors have the same absolute value, so both MAE and RMSE are 2."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: errors and notation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the miss for each item\"; precisely, for the $i$-th of $n$ items of data, it's the error (residual) $e_i = y_i - \\hat{y}_i$, the actual value $y_i$ minus the predicted value $\\hat{y}_i$. All the metrics below are defined by dividing by the number of items $n$ (not by $n - 1$)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "MSE and RMSE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the average of squares\" and \"its square root\"; precisely, they're the following 2 formulas."
+        ],
+        "formulas": [
+          "\\mathrm{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2",
+          "\\mathrm{RMSE} = \\sqrt{\\mathrm{MSE}} = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2}"
+        ],
+        "after": [
+          "The unit of MSE is the square of the original unit, and RMSE goes back to the original unit. Squaring makes bigger errors count much more, so MSE and RMSE penalize predictions with big misses heavily. MSE is smooth and easy to differentiate, so it's also often used as the loss function for regression models.",
+          "The square root is monotonically increasing, so whether you compare with MSE or RMSE, the ranking of the models doesn't change."
+        ],
+        "back": true
+      },
+      {
+        "heading": "MAE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the average of absolute values\"; precisely, it's the following mean absolute error."
+        ],
+        "formulas": [
+          "\\mathrm{MAE} = \\frac{1}{n}\\sum_{i=1}^{n}|y_i - \\hat{y}_i|"
+        ],
+        "after": [
+          "Its unit is the same as the original data. Every error is added in as is, in proportion to its size, so even if there's one big error, its contribution is held down compared with squaring."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Comparing RMSE and MAE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"RMSE is at least MAE\"; precisely, it's the following relationship. $\\mathrm{Var}(|e|)$ in the equation on the left is the variance (dividing by $n$) of the absolute errors $|e_1|, \\dots, |e_n|$."
+        ],
+        "formulas": [
+          "\\mathrm{RMSE}^2 - \\mathrm{MAE}^2 = \\mathrm{Var}(|e|) \\ge 0 \\quad\\Longrightarrow\\quad \\mathrm{RMSE} \\ge \\mathrm{MAE}"
+        ],
+        "after": [
+          "Equality holds only when the variance of the absolute errors is 0, that is, when all the errors have the same absolute value. For the same MAE, the more the absolute values of the errors vary, the larger RMSE gets.",
+          "When RMSE is large compared with MAE, the sizes of the errors are uneven, and big errors may be strongly affecting the metric. To see which items it misses on, also check the individual errors."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why $\\mathrm{RMSE}^2 - \\mathrm{MAE}^2$ is a variance",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let $a_i = |e_i|$. Since $a_i^2 = e_i^2$, $\\mathrm{RMSE}^2 = \\frac{1}{n}\\sum a_i^2$ and $\\mathrm{MAE} = \\frac{1}{n}\\sum a_i = \\bar{a}$. Using the variance formula \"mean of the squares − square of the mean\" gives the following."
+        ],
+        "formulas": [
+          "\\frac{1}{n}\\sum_{i=1}^{n}(a_i - \\bar{a})^2 = \\frac{1}{n}\\sum_{i=1}^{n}a_i^2 - \\bar{a}^2 = \\mathrm{RMSE}^2 - \\mathrm{MAE}^2"
+        ]
+      },
+      {
+        "heading": "Choosing between them",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"RMSE if big misses are costly, MAE if you want to limit them\"; precisely, it means choosing the metric by how you want to weight the size of the errors.",
+          "Where big misses are especially costly, such as a severe stockout, emphasize RMSE (or MSE), which penalizes big errors heavily. Where you want to evaluate while limiting the effect of a few big errors, MAE is a good fit."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Here are the easy-to-confuse points about the metrics so far. What you divide by: MSE, RMSE, and MAE all divide by the number of items $n$. They're not the sum of squared errors without dividing by $n$, or a value divided by $n - 1$.",
+          "Square root: RMSE is the square root of MSE. If you forget the square root, you get MSE.",
+          "Sign: the average of the errors as they are is not MAE. Positives and negatives cancel out.",
+          "Adding data: when combining the RMSEs of 2 sets of data, don't average the RMSEs; first convert back to the sum of squared errors $n \\times \\mathrm{MSE}$, add, divide by the total number of items, and then take the square root. For example, adding 1 item with error 4 to 4 items with $\\mathrm{MSE} = 2.5$ makes the sum of squared errors $4 \\times 2.5 + 4^2 = 26$, the MSE of the 5 items $26/5 = 5.2$, and the RMSE $\\sqrt{5.2} \\approx 2.28$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You predicted a store's daily number of customers (in hundreds). For 4 days, the actual values are $y = (5, 7, 4, 10)$ and the predicted values are $\\hat{y} = (6, 7, 2, 9)$. Find the MAE and MSE.",
+        "steps": [
+          "First find the errors $y_i - \\hat{y}_i$. The result is $(-1, 0, 2, 1)$.",
+          "Compute the MAE. The absolute values are $(1, 0, 2, 1)$, totaling 4. Dividing by $n = 4$, $\\mathrm{MAE} = 1$.",
+          "Compute the MSE. Squaring gives $(1, 0, 4, 1)$, totaling 6. Dividing by $n = 4$, $\\mathrm{MSE} = 1.5$.",
+          "In the total of absolute errors, the 1 item with error 2 makes up 2/4 of the whole, but in the total of squared errors it makes up 4/6. In this way, squaring relatively increases the contribution of big errors."
+        ],
+        "answer": "The MAE is 1, and the MSE is 1.5."
+      },
+      {
+        "prompt": "For 3 items of data, the actual values $y = (3, 6, 9)$ and the predicted values $\\hat{y} = (4, 4, 9)$ were obtained. Find the RMSE to 2 decimal places, rounding at the 3rd decimal place.",
+        "steps": [
+          "The errors are $(-1, 2, 0)$.",
+          "Squaring gives $(1, 4, 0)$, totaling 5. Dividing by 3 gives $\\mathrm{MSE} = 5/3 \\approx 1.667$.",
+          "Take the square root. $\\sqrt{1.667} \\approx 1.291$."
+        ],
+        "answer": "The RMSE is about 1.29."
+      },
+      {
+        "prompt": "4 items of data whose actual values are all 10 were predicted by 2 models. Model A's predictions are $(12, 8, 12, 8)$, and every error has size 2. Model B's predictions are $(10, 10, 10, 18)$, missing by 8 on just 1 item. Compare the MAE and RMSE of the two models, and give model B's RMSE.",
+        "steps": [
+          "Compute model A. The absolute errors are all 2, so $\\mathrm{MAE} = 2$. The squared errors are all 4, so $\\mathrm{MSE} = 4$ and $\\mathrm{RMSE} = 2$.",
+          "Compute model B. The absolute errors are $(0, 0, 0, 8)$, so $\\mathrm{MAE} = 8/4 = 2$.",
+          "Model B's squared errors are $(0, 0, 0, 64)$. $\\mathrm{MSE} = 64/4 = 16$, so $\\mathrm{RMSE} = 4$.",
+          "The 2 models have the same MAE. But in RMSE, model B, which contains a big miss, is 2 times as large.",
+          "In model A the sizes of the errors are all the same, so RMSE and MAE are equal."
+        ],
+        "answer": "Model B's RMSE is 4 (the MAE is 2 for both). If you want to avoid big misses, choose model A, which has the smaller RMSE."
+      }
+    ],
+    "summary": [
+      "Regression errors $y_i - \\hat{y}_i$ cancel out if averaged as they are, so you use MAE, the average of absolute values, or MSE, the average of squares (all divide by $n$).",
+      "MSE has a squared unit, penalizes big misses heavily, and is often used as a loss function too. RMSE $= \\sqrt{\\mathrm{MSE}}$ goes back to the original unit and gives the same ranking as MSE.",
+      "It's always true that $\\mathrm{RMSE} \\ge \\mathrm{MAE}$, with equality only when all the errors have the same absolute value. If big misses are costly, weigh RMSE more; if you want to limit the effect of a few big misses, weigh MAE more."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eval/overfitting": {
+    "hook": {
+      "title": "Is a curve that passes through all 10 points a good model?",
+      "lead": [
+        "Suppose you have 10 points made of a smooth curve with noise added. If the input values all differ, a polynomial of degree 9 or less can pass through all 10 points (interpolate them), and the error on the training data is 0.",
+        "But that curve traces even the ups and downs of the noise, so it's actually more likely to miss the next new point. On this page, we'll look at how to tell a model that fits the training data too closely from one that doesn't fit it enough, how to break down the causes, and how to choose a model in between."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Overfitting and underfitting",
+        "paragraphs": [
+          "Overfitting is the state where the model has memorized even the chance variation (noise) in the training data, so the training error is small but the error on unseen data is large. Underfitting is the state where the model hasn't learned the trend in the data well enough, so both the training error and the error on unseen data are large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Training error 0.02, validation error 0.85. What do you suspect?",
+          "choices": [
+            "Overfitting",
+            "Underfitting"
+          ],
+          "answer": "Overfitting",
+          "why": "Only the training error is small, and the gap from the validation error is large."
+        }
+      },
+      {
+        "heading": "Tell them apart by putting training error and validation error side by side",
+        "paragraphs": [
+          "To tell them apart, put the training error and the validation error side by side. If both are large, suspect underfitting; if only the training error is small and the gap from the validation error is large, suspect overfitting.",
+          "In this figure, try raising the degree of the polynomial. The training error keeps going down, but the validation error goes down for a while and then goes back up."
+        ],
+        "demo": {
+          "id": "site:eval/overfitting"
+        },
+        "quick": {
+          "q": "As you raise the degree of the polynomial, which one typically keeps going down?",
+          "choices": [
+            "Training error",
+            "Validation error"
+          ],
+          "answer": "Training error",
+          "why": "A lower degree is a special case of a higher degree, so if you minimize well enough, the training error doesn't increase. The validation error can start going up partway."
+        }
+      },
+      {
+        "heading": "Remedies for overfitting and underfitting",
+        "paragraphs": [
+          "For overfitting, remedies include adding data, making the model simpler, applying regularization, and stopping training early with early stopping. For underfitting, consider the opposite direction: increasing the model's expressive power, continuing training, or loosening regularization."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which remedy fits underfitting?",
+          "choices": [
+            "Strengthen regularization",
+            "Loosen regularization"
+          ],
+          "answer": "Loosen regularization",
+          "why": "With underfitting, expressive power is lacking, so you think in the direction of loosening the penalty and increasing flexibility."
+        }
+      },
+      {
+        "heading": "Split the error into bias and variance",
+        "paragraphs": [
+          "Imagine keeping the same way of building the model, redrawing only the training data, and training many times. How far the average prediction is from the true value without noise is the bias, and how much the prediction scatters each time the training data changes is the variance.",
+          "The expected squared error on new data splits into \"bias squared + variance + noise variance.\" The noise part can't be reduced by any model."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Bias 0.1, variance 0.02, noise variance 0.01. What is the expected squared error?",
+          "choices": null,
+          "answer": "0.04",
+          "why": "It's $0.1^2 + 0.02 + 0.01 = 0.01 + 0.02 + 0.01 = 0.04$. Only the bias is squared."
+        }
+      },
+      {
+        "heading": "The bias-variance tradeoff",
+        "paragraphs": [
+          "A simple model's predictions don't change much even when the data changes (small variance), but if the true relationship is complex, it can't fully capture it (large bias). A complex model tends to be the opposite, which leads to overfitting.",
+          "This relationship, where lowering one tends to raise the other, is called the bias-variance tradeoff. However, it's a typical tendency, and it changes with the true relationship, the amount of data, and regularization."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A model whose predictions change a lot every time the training data is redrawn. What is large?",
+          "choices": [
+            "Bias",
+            "Variance"
+          ],
+          "answer": "Variance",
+          "why": "The scatter of predictions caused by changes in the training data is the variance."
+        }
+      },
+      {
+        "heading": "AIC and BIC: add a complexity penalty to the fit",
+        "paragraphs": [
+          "Ways to compare models without setting aside separate validation data include AIC (Akaike information criterion) and BIC (Bayesian information criterion). Both add a penalty for the number of parameters to the fit term $-2\\ln L$, and you choose the model with the smaller value.",
+          "The penalty per parameter is 2 for AIC and $\\ln n$ for BIC ($n$ is the number of data points). In this figure, change the number of data points and compare the models AIC and BIC choose on the same data. If $n \\ge 8$, BIC's penalty is heavier, so it chooses the same model as AIC or a simpler one. When the more complex model really does fit better, as in this figure's setup, the difference in fit also widens as the data grows, so both gradually come to choose more complex models."
+        ],
+        "demo": {
+          "id": "eval/overfitting:aic-bic"
+        },
+        "quick": {
+          "q": "When $n = 100$, how does BIC's penalty per parameter compare with AIC's?",
+          "choices": [
+            "The same",
+            "Smaller",
+            "Larger"
+          ],
+          "answer": "Larger",
+          "why": "$\\ln 100 \\approx 4.6 > 2$. If $n \\ge 8$, then $\\ln n > 2$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: generalization performance, overfitting, and underfitting",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"fitting too closely\" and \"not fitting enough\"; precisely, they're the following states, defined by the gap between generalization performance (how well the model fits new data it hasn't seen yet) and how well it fits the training data.",
+          "Overfitting is the state where the model has memorized even the chance variation (noise) in the training data, so the training error is small but the error on unseen data is large. Underfitting is the state where the model can't learn the trend in the data well enough, so both the training error and the error on unseen data are large. Comparing candidate models of different complexity and choosing the one that looks likely to have the highest generalization performance is called model selection."
+        ],
+        "after": [
+          "$m$ points with distinct input values can be passed through exactly (interpolated) by a polynomial of degree $m - 1$ or less. For 10 points made of a smooth curve plus noise, a polynomial of degree 9 or less can make the training error 0, but because it picks up even the noise, it can make predictions worse. A straight line may have trouble capturing the curvature, and the right degree is judged by validation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How training error and validation error behave",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the training error keeps going down, and the validation error starts going up partway\"; precisely, this is the typical behavior under the following conditions.",
+          "If the candidate models are nested (a lower-degree polynomial is a special case of a higher-degree one) and the same training loss can be minimized well enough, making the model more complex doesn't increase the training error. The validation error, on the other hand, typically goes down as complexity increases and then can go up due to overfitting."
+        ],
+        "after": [
+          "How to tell: if both the training error and the validation error are large, suspect underfitting; if only the training error is small and the gap from the validation error is large, suspect overfitting.",
+          "Remedies: for overfitting, there's adding data, making the model simpler, penalizing the size of the parameters with regularization, early stopping, and so on. For underfitting, depending on the cause, consider increasing expressive power, continuing training, loosening regularization, and so on."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The bias-variance decomposition",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"how far the average prediction is off\" and \"how much the predictions scatter\"; precisely, they're defined as follows. For a fixed input $x$, write the observed value as $y = f(x) + \\varepsilon$, with $f(x) = E[y \\mid x]$ and $E[\\varepsilon \\mid x] = 0$, and let $\\hat{f}(x)$ be the prediction learned from independently obtained training data $D$.",
+          "The bias is $\\mathrm{Bias}(x) = E_D[\\hat{f}(x)] - f(x)$, the gap between $f(x)$ and the average prediction when the training data is redrawn. The variance is $\\mathrm{Var}(x) = \\mathrm{Var}_D[\\hat{f}(x)]$, the scatter of predictions caused by changes in the training data.",
+          "Taking the expected squared error against a new observation $y$, independent of the training data, over the training data $D$ and the new observation's noise $\\varepsilon$, it can be decomposed as follows."
+        ],
+        "formulas": [
+          "E_{D,\\varepsilon}\\left[(y-\\hat{f}(x))^2\\right] = \\mathrm{Bias}(x)^2 + \\mathrm{Var}(x) + \\sigma^2(x)"
+        ],
+        "after": [
+          "$\\sigma^2(x) = \\mathrm{Var}(\\varepsilon \\mid x)$ is the noise variance, an error no model can reduce. If you assume the noise variance is constant regardless of $x$, you can write it simply as $\\sigma^2$.",
+          "Typically, a simple model has small variance, and if the true relationship is complex, its bias is large. A complex model tends to be the opposite, which leads to overfitting. However, if the true relationship is simple, even a simple model has small bias; how complexity relates to bias and variance depends on the true relationship, the amount of data, regularization, and so on.",
+          "This relationship, where lowering one tends to raise the other, is called the bias-variance tradeoff. In model selection, you aim to make the sum of the squared bias and the variance small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the decomposition formula",
+        "fold": "derivation",
+        "paragraphs": [
+          "Let $\\bar{f}(x) = E_D[\\hat{f}(x)]$, and split the error into 3 parts (we drop $x$ below)."
+        ],
+        "formulas": [
+          "y - \\hat{f} = \\underbrace{(f - \\bar{f})}_{-\\mathrm{Bias}} + \\underbrace{(\\bar{f} - \\hat{f})}_{\\text{mean }0} + \\varepsilon"
+        ],
+        "after": [
+          "Square both sides and take the expected value. Since $E_D[\\bar{f} - \\hat{f}] = 0$, the expected value of the $(f - \\bar{f})(\\bar{f} - \\hat{f})$ term is 0. The new observation's noise $\\varepsilon$ is independent of $D$ and $E[\\varepsilon] = 0$, so the expected values of the cross terms containing $\\varepsilon$ are also 0. What remains are the 3 terms $(f - \\bar{f})^2 = \\mathrm{Bias}^2$, $E_D[(\\bar{f} - \\hat{f})^2] = \\mathrm{Var}$, and $E[\\varepsilon^2] = \\sigma^2$."
+        ]
+      },
+      {
+        "heading": "AIC and BIC",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"adding a penalty for the number of parameters to the fit term\"; precisely, they're the following 2 formulas. Both are model selection criteria that use the likelihood and complexity, and a model with a smaller value is judged better."
+        ],
+        "formulas": [
+          "\\mathrm{AIC} = -2\\ln L + 2k",
+          "\\mathrm{BIC} = -2\\ln L + k\\ln n"
+        ],
+        "after": [
+          "$L$ is the maximum likelihood, $k$ is the number of estimated parameters, $n$ is the number of data points, and $\\ln$ is the natural logarithm. $k$ counts not only the regression coefficients but also things like the error variance, if they're estimated too. The larger the maximum log-likelihood, the smaller $-2\\ln L$, which means a better fit to the data. The sign of the value itself doesn't tell you good or bad.",
+          "When nested models are fit by maximum likelihood estimation, adding parameters doesn't lower the maximum likelihood, so fit alone tends to pick complex models. The penalty plays the role of holding back complexity, but it doesn't always prevent overfitting."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How AIC and BIC differ, and their assumptions",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"BIC's penalty is heavier\"; precisely, the penalty per parameter is 2 for AIC and $\\ln n$ for BIC. If $n \\ge 8$, then $\\ln n > 2$, so on the same data BIC's penalty is larger, and it chooses the same model as AIC or a simpler one.",
+          "AIC comes from predictive fit based on the expected log-likelihood on new data, and BIC comes from Bayesian model comparison based on the marginal likelihood; their derivations and goals differ."
+        ],
+        "after": [
+          "When you increase the number of data points $n$, not only the penalty but also the fit term changes. The maximum log-likelihood is the sum of each data point's log-likelihood, so if there's a per-item difference in fit between models, the difference in $-2\\ln L$ widens roughly in proportion to $n$, growing faster than the difference in penalties (proportional to $\\ln n$). So the more data you have, the more readily both AIC and BIC choose complex models; \"BIC tends to choose simpler models\" is about comparing it with AIC on the same data.",
+          "These formulas are approximate criteria for standard maximum likelihood models, and they assume certain regularity conditions and large-sample approximations. In particular, the usual form of BIC is based on standard settings such as independent and identically distributed data. Care is needed with small samples, non-regular models, and the like.",
+          "Comparisons are made between models computed with likelihoods that are consistent for the same observed data, including constant terms. The absolute size of the value has no meaning."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Here are the easy-to-confuse points so far. The decomposition formula: the bias is squared and added, while the variance and noise variance are added as they are. Don't drop the noise term.",
+          "The coefficients of AIC and BIC: the fit term is $-2\\ln L$, not $-\\ln L$. The penalty is $2k$ for AIC and $k\\ln n$ for BIC, and $\\ln$ is the natural logarithm.",
+          "How to choose: smaller AIC and BIC are better, and choosing by likelihood alone is biased toward complex models. Even on the same data, AIC and BIC can choose different models."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For a regression model, redrawing the training data and training many times gave estimates of bias $0.2$ and variance $0.03$. The noise variance of the data is $0.01$. Find this model's expected squared error.",
+        "steps": [
+          "The expected squared error can be decomposed into \"bias squared + variance + noise variance.\"",
+          "The bias is squared, so $0.2^2 = 0.04$. The variance and the noise are added as they are.",
+          "That gives $0.04 + 0.03 + 0.01 = 0.08$."
+        ],
+        "answer": "The expected squared error is $0.08$."
+      },
+      {
+        "prompt": "2 models were fit to the same sales data. Model A has $k=2$ parameters and maximum log-likelihood $\\ln L=-100$; model B has $k=4$ and $\\ln L=-96$. Find which model AIC chooses, and its AIC value.",
+        "steps": [
+          "Substitute each into $\\mathrm{AIC} = -2\\ln L + 2k$.",
+          "Model A: $-2 \\times (-100) + 2 \\times 2 = 200 + 4 = 204$.",
+          "Model B: $-2 \\times (-96) + 2 \\times 4 = 192 + 8 = 200$.",
+          "Smaller AIC is better, so model B is chosen: it has more parameters, but its improvement in fit outweighs the penalty."
+        ],
+        "answer": "Model B is chosen, and its AIC is $200$."
+      },
+      {
+        "prompt": "A model trained on $n=200$ data points has maximum log-likelihood $\\ln L=-150$ and $k=3$ parameters. Find the BIC, rounded to 1 decimal place ($\\ln$ is the natural logarithm).",
+        "steps": [
+          "Use $\\mathrm{BIC} = -2\\ln L + k\\ln n$.",
+          "The fit term is $-2 \\times (-150) = 300$.",
+          "The penalty term is $3 \\times \\ln 200 \\approx 3 \\times 5.298 = 15.895$. You can see it's much larger than AIC's penalty $2k = 6$.",
+          "Adding them gives $300 + 15.895 = 315.895$, which rounded to 1 decimal place is $315.9$."
+        ],
+        "answer": "The BIC is about $315.9$."
+      }
+    ],
+    "summary": [
+      "Overfitting is the state where only the training error is small and the error on unseen data is large; underfitting is where both are large. You tell them apart by putting the training error and validation error side by side.",
+      "The expected squared error against a new observation splits into $\\mathrm{Bias}^2 + \\mathrm{Var} + \\sigma^2$, and the noise variance $\\sigma^2$ can't be reduced by any model. Simple models tend to have high bias and low variance.",
+      "Smaller $\\mathrm{AIC} = -2\\ln L + 2k$ and $\\mathrm{BIC} = -2\\ln L + k\\ln n$ are better; comparing on the same data, with $n \\ge 8$ BIC's penalty is heavier, so it chooses the same model as AIC or a simpler one."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "eval/task-metrics": {
+    "hook": {
+      "title": "If the class is right but the box is off, is it a correct detection?",
+      "lead": [
+        "An object detection model surrounds each object in an image with a rectangle (a bounding box) and also answers its class, such as \"pedestrian.\" Even if the class is right, if the box is far off the object, you can't call it a correct detection. So how far off can it be and still count as correct?",
+        "Language models are similar: what matters is less whether they got the next token right than how high a probability they gave the right answer. On this page, we'll look in order at IoU, which measures how boxes overlap; AP and mAP, which sum up detection as a whole; and perplexity, which measures how unsure a language model is."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "IoU: overlapping area ÷ combined area",
+        "paragraphs": [
+          "IoU is the area of the part where the true rectangle and the predicted rectangle overlap, divided by the area of the 2 combined. It's a value from 0 to 1: 1 if they overlap exactly, and 0 if they don't overlap at all.",
+          "The combined area is the 2 areas added together, minus the overlap once (because adding them counts the overlap 2 times). In this figure, change the overlap and look for where IoU goes above 0.5."
+        ],
+        "demo": {
+          "id": "site:eval/task-metrics"
+        },
+        "quick": {
+          "q": "2 rectangles with areas 10 and 14 overlap by an area of 4. What is the IoU?",
+          "choices": null,
+          "answer": "0.2",
+          "why": "It's $4/(10 + 14 - 4) = 4/20 = 0.2$."
+        }
+      },
+      {
+        "heading": "A box that's too big lowers the IoU",
+        "paragraphs": [
+          "Even if the predicted box completely contains the true box, the combined area is the area of the predicted box, so the IoU is \"true area ÷ predicted area.\" Making the box big enough to enclose the whole object doesn't make it good.",
+          "In evaluation, a detection counts as TP if its IoU is at or above a threshold (0.5 is common) and the class is also right. Detections below the threshold, and the 2nd and later detections of the same object, are FP, and true objects that weren't found are FN."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A predicted box of area 16 completely contains a true box of area 4. What is the IoU?",
+          "choices": null,
+          "answer": "0.25",
+          "why": "The overlap is the true box's 4 and the combined area is the predicted box's 16, so it's $4/16 = 0.25$."
+        }
+      },
+      {
+        "heading": "AP: sort by confidence and add up the precisions",
+        "paragraphs": [
+          "A detector attaches a confidence to each detection. You sort one class's detections from highest to lowest confidence, judge each one from the top as TP or FP, and compute the precision and recall up to each rank. The denominator of recall is not the number of detections but the total number of true objects.",
+          "Non-interpolated AP is the sum of the precision at each rank where a TP appears, divided by the total number of true objects. A missed object adds nothing to the sum and only enters the denominator, so it lowers AP. In this figure, swap TPs and FPs and see how AP changes."
+        ],
+        "demo": {
+          "id": "eval/task-metrics:ap-ranking"
+        },
+        "quick": {
+          "q": "There are 5 true objects, and the detections in order of confidence are just the 2 items \"TP, TP.\" What is the non-interpolated AP?",
+          "choices": null,
+          "answer": "0.4",
+          "why": "It's $(1/1 + 2/2)/5 = 0.4$. The denominator is not the 2 detections but the 5 true objects."
+        }
+      },
+      {
+        "heading": "mAP: average the AP over classes",
+        "paragraphs": [
+          "AP is a value for 1 class, and averaging it over all classes gives mAP. The value computed with an IoU threshold of 0.5 is written mAP@0.5.",
+          "There are several schemes that differ in how the IoU threshold is set and how interpolation is done, so when comparing, check that the scheme is the same."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The AP for cats is 0.8 and the AP for dogs is 0.6. What is the mAP for the 2 classes?",
+          "choices": null,
+          "answer": "0.7",
+          "why": "It's $(0.8 + 0.6)/2 = 0.7$."
+        }
+      },
+      {
+        "heading": "Perplexity: how many choices it's torn between, on average",
+        "paragraphs": [
+          "A language model looks at the correct tokens so far and outputs probabilities for the next token. The reciprocal of the geometric mean of the probabilities $p_i$ it gave each correct token of an evaluation text is the perplexity (PPL).",
+          "If it assigns the same probability $1/V$ to $V$ candidates every time, the PPL is exactly $V$. You can read it as \"how many choices it's torn between, on average,\" and if it gives every correct answer probability 1, it reaches its minimum of 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the PPL of a model that assigns 0.25 to each of 4 candidates every time?",
+          "choices": null,
+          "answer": "4",
+          "why": "It's $1/4$ every time, so the geometric mean is also $1/4$, and its reciprocal is 4."
+        }
+      },
+      {
+        "heading": "PPL is the exponential of cross-entropy, so compare with care",
+        "paragraphs": [
+          "PPL is the negative log-likelihood per token (the cross-entropy) brought back with $\\exp$. If you're given the total negative log-likelihood, divide by the number of tokens first, then take $\\exp$. Moving \"Language model cross-entropy\" in the first figure lets you check how the PPL, brought back with $\\exp$, changes.",
+          "Only when comparing on the same evaluation text, with the same tokenization and the same conditions, can you say smaller PPL is better. If the evaluation text or the tokenizer differs, you can't simply compare them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With 20 tokens, the total negative log-likelihood (natural log) is 20. What is the PPL?",
+          "choices": [
+            "20",
+            "$e^{20}$",
+            "$e$"
+          ],
+          "answer": "$e$",
+          "why": "The average is $20/20 = 1$, so it's $\\exp(1) = e \\approx 2.72$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: IoU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"overlapping area ÷ combined area\"; precisely, it's the quantity (Intersection over Union) defined by the following formula for a true rectangle $A$ and a predicted rectangle $B$."
+        ],
+        "formulas": [
+          "\\mathrm{IoU}(A,B)=\\frac{|A\\cap B|}{|A\\cup B|}=\\frac{|A\\cap B|}{|A|+|B|-|A\\cap B|}"
+        ],
+        "after": [
+          "When a rectangle is written as $[x_1, y_1, x_2, y_2]$ (the top-left and bottom-right corners), the width of the overlap is $\\max(0,\\ \\min(x_2^A, x_2^B) - \\max(x_1^A, x_1^B))$. The height is found the same way, and width × height is the area of the intersection. If they don't overlap, the width or height is 0, and the IoU is 0 too.",
+          "For the area of the union, adding the 2 areas counts the intersection 2 times, so you subtract the intersection once. When the predicted rectangle completely contains the true rectangle, the IoU is true area ÷ predicted area, and making the predicted rectangle even bigger from there lowers the IoU. It gets close to 1 only when both position and size match."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Judging TP, FP, and FN",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"TP if the IoU is at or above the threshold and the class is right\"; precisely, it's a procedure that processes detections in order of highest confidence and judges them while matching them to true objects.",
+          "Each detection tries to match the true object of the same class that it overlaps most. If that true object hasn't been matched yet and the IoU is at or above the threshold (0.5 is common), the detection is TP, and the true object is marked as matched. Detections with IoU below the threshold, and duplicate detections of a true object that's already matched, are FP. True objects that are still unmatched at the end are FN. What's written here is one typical procedure. The detailed matching rules differ between evaluation schemes, so when comparing values, check that the scheme is the same."
+        ],
+        "back": true
+      },
+      {
+        "heading": "AP (non-interpolated)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"adding up the precision at each rank where a TP appears and dividing by the total number of true objects\"; precisely, it's the following formula. $N_{\\mathrm{GT}}$ is the total number of true objects of that class, and $\\mathrm{Precision}@k$ is the share of TPs among the top $k$ items."
+        ],
+        "formulas": [
+          "\\mathrm{AP}_{\\text{non-interpolated}}=\\frac{1}{N_{\\mathrm{GT}}}\\sum_{k:\\ \\text{rank }k\\text{ is a TP}}\\mathrm{Precision}@k"
+        ],
+        "after": [
+          "The recall up to the top $k$ items is \"number of TPs ÷ $N_{\\mathrm{GT}}$,\" and the denominator is not the number of detections. As you add detections from the top, a TP increases recall, while an FP leaves recall unchanged and lowers precision.",
+          "This formula corresponds to the area of the staircase-shaped precision-recall curve in which recall increases by $1/N_{\\mathrm{GT}}$ at each TP. A missed object adds nothing to the sum and only enters the denominator, so it lowers AP."
+        ],
+        "back": true
+      },
+      {
+        "heading": "mAP",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"averaging the AP over classes\"; precisely, it's the arithmetic mean of the AP of $C$ classes."
+        ],
+        "formulas": [
+          "\\mathrm{mAP}=\\frac{1}{C}\\sum_{c=1}^{C}\\mathrm{AP}_c"
+        ],
+        "after": [
+          "AP is a value for 1 class, and mAP is the average over all classes. The value at an IoU threshold of 0.5 is written mAP@0.5. There's also a scheme that varies the threshold from 0.5 to 0.95 in steps of 0.05 and averages, which demands positional precision more strictly."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: interpolated AP",
+        "fold": "advanced",
+        "paragraphs": [
+          "A typical example of \"AP has different schemes,\" mentioned earlier, is interpolated AP. In typical object detection evaluations, at each recall you use the maximum precision at any recall at or above it (the interpolated precision), and compute AP by averaging over set recall points.",
+          "The value changes depending on whether interpolation is used and how the recall points are chosen, so when comparing AP or mAP, check that the values were computed with the same evaluation scheme."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Perplexity",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the reciprocal of the geometric mean of the probabilities\"; precisely, it's as follows. For an autoregressive language model, which predicts the next token from the previous ones, find for each token of an evaluation text $x_1, \\dots, x_N$ the probability $p_i = P(x_i \\mid x_1, \\dots, x_{i-1})$ conditioned on the preceding correct tokens, and define the PPL by the following formula."
+        ],
+        "formulas": [
+          "\\mathrm{PPL}=\\left(\\prod_{i=1}^{N}p_i\\right)^{-\\frac{1}{N}}=\\exp\\left(-\\frac{1}{N}\\sum_{i=1}^{N}\\ln p_i\\right)"
+        ],
+        "after": [
+          "$-\\frac{1}{N}\\sum \\ln p_i$ is the negative log-likelihood per token, that is, the cross-entropy, and PPL is its exponential. If you're given the total negative log-likelihood, divide by $N$ and then compute $\\exp$. For a cross-entropy $H$ measured in base 2 (in bits), the PPL is $2^{H}$.",
+          "If the model assigns the equal probability $1/V$ to $V$ candidates every time, the PPL is exactly $V$. If it gives every correct answer probability 1, it's at its minimum of 1.",
+          "When comparing on the same evaluation text, tokenization, and evaluation conditions, the smaller the PPL, the higher the probability it gives the correct sequence. Normalizing for length puts things on a per-token basis, but it doesn't even out differences in the content or difficulty of the text, so you can't directly judge which model is better from PPLs on different evaluation texts. If the tokenizer or vocabulary differs, the unit of 1 token changes, so the PPLs of those models can't simply be compared either."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the geometric mean is used, and why the 2 formulas are equal",
+        "fold": "derivation",
+        "paragraphs": [
+          "By the chain rule, the product of the conditional probabilities is the probability of the whole sequence. PPL puts this on a per-token basis by taking the $N$-th root."
+        ],
+        "formulas": [
+          "\\prod_{i=1}^{N}p_i = P(x_1,\\dots,x_N), \\qquad \\ln\\left(\\prod_{i=1}^{N}p_i\\right)^{-\\frac{1}{N}} = -\\frac{1}{N}\\sum_{i=1}^{N}\\ln p_i"
+        ],
+        "after": [
+          "The formula on the right takes the logarithm of the left side and turns the product into a sum. Taking $\\exp$ of both sides shows that the 2 ways of writing PPL are equal."
+        ]
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Here are the easy-to-confuse points about the metrics so far. The denominator of IoU: the area of the union is $|A| + |B| - |A \\cap B|$; don't forget to subtract the overlap, and don't divide by just one of the areas.",
+          "The denominator of AP: non-interpolated AP divides the sum of the precisions at TP ranks by the total number of true objects, not by the number of detections. The precisions at FP ranks are not added.",
+          "Duplicate detections: the 2nd and later detections of a true object that's already matched are FP, even if their IoU is high.",
+          "PPL: average over the number of tokens, then take $\\exp$. For natural logarithms bring it back with $\\exp$, and for base 2 with $2^{H}$; don't mix up the base. Don't mistake the cross-entropy value itself for the PPL."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You're evaluating a detection model for parts. The true rectangle is A $=[0, 0, 4, 4]$ and the predicted rectangle is B $=[1, 1, 5, 5]$ ($[x_1,y_1,x_2,y_2]$, the top-left and bottom-right corners). Find the IoU and judge whether it's a TP at a threshold of 0.5. Round at the 3rd decimal place.",
+        "steps": [
+          "The width of the intersection is $\\min(4,5)-\\max(0,1)=4-1=3$, and the height is also $\\min(4,5)-\\max(0,1)=3$. The area of the intersection is $3\\times3=9$.",
+          "The area of A is $4\\times4=16$, and the area of B is also $16$. The area of the union is $16+16-9=23$.",
+          "The IoU is $9/23\\approx0.391$. It doesn't reach 0.5, so even though the class is right, this detection is treated as FP."
+        ],
+        "answer": "The IoU is 0.39, which is below the threshold of 0.5, so it isn't a TP (it's FP)."
+      },
+      {
+        "prompt": "You're evaluating detections for the pedestrian class. There are 5 pedestrians in total in the test images. Sorting the detections from highest to lowest confidence, the judgments were \"TP, FP, TP, TP, FP, FP, TP.\" Find the non-interpolated AP, that is, \"the sum of the precisions at each rank where a TP appears, divided by the total number of true objects.\" Round at the 3rd decimal place.",
+        "steps": [
+          "Count the ranks where a TP appears and the precision at that point. Rank 1 is $1/1=1$, rank 3 is $2/3\\approx0.667$, rank 4 is $3/4=0.75$, and rank 7 is $4/7\\approx0.571$.",
+          "The total is $1+0.667+0.75+0.571\\approx2.988$.",
+          "There are 4 TPs, but the denominator is not the number of detections; it's the total number of true objects, 5. That gives $2.988/5\\approx0.598$. The AP is lower by the share of the 1 missed person."
+        ],
+        "answer": "The non-interpolated AP for this class is 0.60."
+      },
+      {
+        "prompt": "To evaluate a language model, you looked at the conditional probabilities it gave each correct token in a 3-token sentence. The model gave $0.2$, $0.5$, and $0.1$, in order. Find the perplexity for this sentence. Round at the 3rd decimal place.",
+        "steps": [
+          "The product of the probabilities is $0.2\\times0.5\\times0.1=0.01$.",
+          "The geometric mean is $0.01^{1/3}\\approx0.2154$. The PPL is its reciprocal, so $1/0.2154\\approx4.64$.",
+          "Check with logarithms. The total negative log-likelihood is $-\\ln0.01\\approx4.605$. Dividing by 3 gives $1.535$, and $\\exp(1.535)\\approx4.64$, which matches. You can interpret this as the model being torn between about 4.6 candidates each time."
+        ],
+        "answer": "The perplexity is 4.64."
+      }
+    ],
+    "summary": [
+      "IoU $= |A \\cap B| / (|A| + |B| - |A \\cap B|)$ is the degree of overlap of the boxes; a detection is TP if it's at or above the threshold (often 0.5) and the class is right, duplicates and insufficient IoU are FP, and misses are FN.",
+      "Non-interpolated AP is the sum of the precisions at TP ranks divided by the total number of true objects, and mAP is the average of the per-class APs. The value changes with the interpolation scheme and the threshold, so compare values from the same scheme.",
+      "Perplexity is the reciprocal of the geometric mean of the probabilities of the correct tokens, equal to $\\exp(\\text{cross-entropy})$, and expresses \"how many choices it's torn between, on average.\" It can only be compared under the same text and tokenization conditions."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

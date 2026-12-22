@@ -1,0 +1,1057 @@
+{
+  "linalg/matrices": {
+    "hook": {
+      "title": "推荐功能是怎样计算你和电影的“契合度”的？",
+      "lead": [
+        "在视频平台的推荐中，你的喜好和电影的特点都用“动作度 2、爱情度 1”这样的一串数来表示。把同一位置上的数相乘再相加，就得到 1 个契合度分数。",
+        "即使有 100 万名用户、1 万部电影，用矩阵乘法也能把这些计算一次性写出来。神经网络的一层 $W\\mathbf x+\\mathbf b$，LLM 的 Attention，内部都是这种“相乘再相加”的组合。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "同一位置相乘再相加：内积",
+        "paragraphs": [
+          "设你的喜好为 $\\mathbf a=(2,1)$（动作度 2、爱情度 1），某部电影的特点为 $\\mathbf b=(3,-1)$（动作偏多，爱情偏少）。这样的一串数叫作向量。",
+          "把同一位置相乘再相加得到的 $\\mathbf a\\cdot\\mathbf b=2\\times3+1\\times(-1)=5$ 叫作内积。符号一致的分量会提高分数，符号相反的分量会降低分数。请用这个滑块调整 $\\mathbf a$ 和 $\\mathbf b$ 的分量，看看内积如何变化。"
+        ],
+        "demo": {
+          "id": "site:linalg/matrices"
+        },
+        "quick": {
+          "q": "$(1,2)\\cdot(3,4)$ 等于多少？",
+          "choices": null,
+          "answer": "11",
+          "why": "$1\\times3+2\\times4=3+8=11$。"
+        }
+      },
+      {
+        "heading": "测量箭头的长度：范数",
+        "paragraphs": [
+          "向量也可以看作从原点伸出的箭头。它的长度叫作 $L_2$ 范数，由勾股定理得 $\\|\\mathbf a\\|_2=\\sqrt{2^2+1^2}=\\sqrt5\\approx2.24$。向量与自身的内积 $\\mathbf a\\cdot\\mathbf a=5$ 正好等于这个长度的平方。",
+          "只把各分量的绝对值相加得到的 $\\|\\mathbf a\\|_1=|2|+|1|=3$ 叫作 $L_1$ 范数。作为加到损失上、防止权重过大的惩罚项（正则化），$L_2$ 用于 Ridge 回归，$L_1$ 用于 Lasso 回归。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(-6,8)$ 的 $L_2$ 范数是多少？",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\sqrt{(-6)^2+8^2}=\\sqrt{100}=10$。负号在平方后就消失了。"
+        }
+      },
+      {
+        "heading": "矩阵乘法就是一次性做出一张内积表",
+        "paragraphs": [
+          "考虑把 3 个人的喜好按行排列的 $3\\times2$ 矩阵 $A$，以及把 4 部电影的特点按列排列的 $2\\times4$ 矩阵 $B$。乘积 $AB$ 第 $i$ 行第 $j$ 列的数，是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积，也就是“第 $i$ 个人与第 $j$ 部电影的契合度”。",
+          "所以 $AB$ 是一张 $3\\times4$ 的契合度表。从形状来看，$(m,k)$ 与 $(k,n)$ 的乘积是 $(m,n)$，中间的 $k$ 不一致就不能相乘。交换顺序后的 $BA$ 一般是另一个东西，有时形状对不上，根本无法计算。请在这张图中点击格子，确认它是哪一行和哪一列的内积。"
+        ],
+        "demo": {
+          "id": "linalg/matrices:shape-checker"
+        },
+        "quick": {
+          "q": "形状为 $(2,3)$ 的矩阵右乘一个 $(3,5)$ 的矩阵，乘积的形状是？",
+          "choices": [
+            "$(3,3)$",
+            "$(2,5)$",
+            "不能相乘"
+          ],
+          "answer": "$(2,5)$",
+          "why": "中间的 3 一致，所以可以相乘，剩下外侧的 $2$ 和 $5$。"
+        }
+      },
+      {
+        "heading": "跟踪形状，就能读懂小批量和张量",
+        "paragraphs": [
+          "神经网络的全连接层就是给输入 $\\mathbf x$ 乘上权重矩阵 $W$ 再加上偏置 $\\mathbf b$：$\\mathbf y=W\\mathbf x+\\mathbf b$。如果用把 $N$ 个数据按行排列的矩阵 $X$，只需一次乘法 $XW^\\top$（$W^\\top$ 是把 $W$ 的行和列互换后的矩阵）就能一次性算完整个小批量。",
+          "3 维及以上的数组叫作张量。把语言模型的输入（批大小、序列长度、嵌入维度）$(B,L,d)$ 乘上 $(d,d_k)$ 的权重，最后的 $d$ 被求和消去，得到 $(B,L,d_k)$。请把前面的图切换到“张量 × 矩阵”，改变形状来确认一下。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(8,10,64)$ 的张量右乘一个 $(64,16)$ 的矩阵，结果的形状是？",
+          "choices": [
+            "$(8,64,16)$",
+            "$(8,10,64)$",
+            "$(8,10,16)$"
+          ],
+          "answer": "$(8,10,16)$",
+          "why": "最后的维度 64 被求和消去，换成了权重的列数 16。"
+        }
+      },
+      {
+        "heading": "只把同一位置相乘：阿达马积",
+        "paragraphs": [
+          "对形状相同的两个矩阵，把同一位置的数直接相乘得到的矩阵叫作阿达马积（逐元素积），记作 $A\\odot B$。因为不做求和，形状保持不变。",
+          "Dropout 用与由 0 和 1 组成的掩码做阿达马积，来去掉一部分值。LSTM 的门也是通过与 0〜1 之间的值做阿达马积，逐个分量决定“让多少通过”。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$(1,2)\\odot(3,4)$ 是？",
+          "choices": [
+            "$(3,8)$",
+            "$11$",
+            "$(4,6)$"
+          ],
+          "answer": "$(3,8)$",
+          "why": "同一位置相乘，得 $(1\\times3,\\ 2\\times4)$。再相加就是内积 11。"
+        }
+      },
+      {
+        "heading": "真正独立的方向有几个：秩",
+        "paragraphs": [
+          "矩阵 $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$ 的第 2 行正好是第 1 行的 2 倍，不含新的信息。无法由其他行的常数倍之和构成的行的最大个数叫作秩（按列来数也是同一个值），这个矩阵的秩是 1。",
+          "即使是 $100\\times50$ 的矩阵，只要秩为 4，就能拆成 $100\\times4$ 与 $4\\times50$ 的乘积，5000 个数只需 $400+200=600$ 个。LLM 的轻量微调方法 LoRA，就是把权重的更新量 $\\Delta W$ 限制为这种低秩矩阵的乘积 $BA$ 的思路。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$\\begin{pmatrix}1&3\\\\2&6\\end{pmatrix}$ 的秩是？",
+          "choices": [
+            "$2$",
+            "$1$",
+            "$0$"
+          ],
+          "answer": "$1$",
+          "why": "第 2 列是第 1 列的 3 倍，所以独立的列只有 1 列。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "向量、矩阵、张量的定义与记号",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“一串数”，严格地说，是把 $d$ 个实数排成一列的向量 $\\mathbf a=(a_1,\\dots,a_d)^\\top\\in\\mathbb R^d$。本节把向量当作竖着排列的列向量，横着书写时加上转置记号 $\\top$。",
+          "把数排成 $m$ 行 $n$ 列的东西叫作 $m\\times n$ 矩阵，第 $i$ 行第 $j$ 列的元素记作 $A_{ij}$。转置 $A^\\top$ 是把行和列互换后的 $n\\times m$ 矩阵，$(A^\\top)_{ij}=A_{ji}$。",
+          "用 3 个及以上的下标来指定元素的数组叫作张量，把各下标的取值范围排在一起的东西（例：$(B,L,d)$）叫作形状（shape）。向量是 1 个下标的情形，矩阵是 2 个下标的情形。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "内积",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“同一位置相乘再相加”，严格地说，就是下面的内积（标准内积）。它只对维度相同的向量定义。"
+        ],
+        "formulas": [
+          "\\mathbf a\\cdot\\mathbf b=\\sum_{i=1}^{d}a_ib_i=\\mathbf a^\\top\\mathbf b"
+        ],
+        "after": [
+          "内积与顺序无关（$\\mathbf a\\cdot\\mathbf b=\\mathbf b\\cdot\\mathbf a$），向量与自身的内积是 $L_2$ 范数的平方（$\\mathbf a\\cdot\\mathbf a=\\|\\mathbf a\\|_2^2$）。",
+          "从几何上看，设两个非零向量的夹角为 $\\theta$，则 $\\mathbf a\\cdot\\mathbf b=\\|\\mathbf a\\|_2\\|\\mathbf b\\|_2\\cos\\theta$。内积为正时夹角小于 90°，为 0 时正交，为负时大于 90°。把这个式子对 $\\cos\\theta$ 求解，就得到“距离与相似度”一节中讲的余弦相似度。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "范数",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“箭头的长度”和“绝对值之和”，严格地说，是下面的 $L_p$ 范数（$p\\ge1$）在 $p=2$ 和 $p=1$ 时的情形。"
+        ],
+        "formulas": [
+          "\\|\\mathbf a\\|_p=\\Bigl(\\sum_{i=1}^{d}|a_i|^p\\Bigr)^{1/p}",
+          "\\|\\mathbf a\\|_1=\\sum_{i=1}^{d}|a_i|,\\qquad \\|\\mathbf a\\|_2=\\sqrt{\\sum_{i=1}^{d}a_i^2},\\qquad \\|\\mathbf a\\|_\\infty=\\max_i|a_i|"
+        ],
+        "after": [
+          "$\\|\\mathbf a\\|_\\infty$ 是 $p\\to\\infty$ 时的极限，即各分量绝对值的最大值。任何范数都满足 $\\|\\mathbf a\\|\\ge0$（只有 $\\mathbf a=\\mathbf 0$ 时为 0）、$\\|c\\mathbf a\\|=|c|\\,\\|\\mathbf a\\|$ 以及三角不等式 $\\|\\mathbf a+\\mathbf b\\|\\le\\|\\mathbf a\\|+\\|\\mathbf b\\|$。",
+          "在正则化中，Ridge 回归在损失上加 $\\lambda\\|\\mathbf w\\|_2^2$，Lasso 回归加 $\\lambda\\|\\mathbf w\\|_1$（$\\lambda>0$ 表示惩罚的强度）。区别在于：Ridge 把所有权重整体往 0 的方向收缩，而 Lasso 容易让一部分权重恰好变为 0（容易得到稀疏解）。",
+          "易错点：Ridge 的惩罚不是范数本身，而是它的平方 $\\|\\mathbf w\\|_2^2$。另外，$\\mathbf a\\cdot\\mathbf a=\\|\\mathbf a\\|_2^2$ 是平方值，长度 $\\|\\mathbf a\\|_2$ 是它的平方根。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "矩阵乘法",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“契合度表”，严格地说，就是下面的矩阵乘积 $C=AB$。只有当 $A$ 为 $m\\times k$、$B$ 为 $k\\times n$ 时（$A$ 的列数等于 $B$ 的行数时）才有定义，$C$ 是 $m\\times n$ 矩阵。"
+        ],
+        "formulas": [
+          "C_{ij}=(AB)_{ij}=\\sum_{l=1}^{k}A_{il}B_{lj}\\qquad(1\\le i\\le m,\\ 1\\le j\\le n)"
+        ],
+        "after": [
+          "也就是说，$C_{ij}$ 是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积。矩阵与向量的乘积 $W\\mathbf x$ 是右边矩阵只有 1 列（$n=1$）的情形。",
+          "成立的性质：结合律 $(AB)C=A(BC)$，分配律 $A(B+C)=AB+AC$，转置 $(AB)^\\top=B^\\top A^\\top$（顺序颠倒）。",
+          "易错点：交换律一般不成立，$AB\\ne BA$。若形状为 $(m,k)$ 和 $(k,n)$ 且 $m\\ne n$，则 $BA$ 根本没有定义；即使都是方阵，值通常也不同（例题 2）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "小批量与张量的乘法",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“跟踪形状”，严格地说，就是套用下面的形状规则。全连接层可以用权重 $W$（$d_{\\text{out}}\\times d_{\\text{in}}$）和偏置 $\\mathbf b\\in\\mathbb R^{d_{\\text{out}}}$ 写成如下形式。"
+        ],
+        "formulas": [
+          "\\mathbf y=W\\mathbf x+\\mathbf b\\quad(\\mathbf x\\in\\mathbb R^{d_{\\text{in}}}),\\qquad Y=XW^\\top+\\mathbf 1\\mathbf b^\\top\\quad(X:\\ N\\times d_{\\text{in}},\\ \\ Y:\\ N\\times d_{\\text{out}})"
+        ],
+        "after": [
+          "$X$ 是把 $N$ 个输入按行排列的矩阵，$Y$ 的第 $n$ 行是对第 $n$ 个输入的输出。$\\mathbf 1\\mathbf b^\\top$ 是每一行都是同一个 $\\mathbf b^\\top$ 的矩阵，在实现中用自动把 $\\mathbf b$ 加到每一行的机制（广播）来写。",
+          "张量 $(B,L,d)$ 右乘矩阵 $(d,d_k)$，相当于对 $B\\times L$ 个长度为 $d$ 的向量逐个乘上同一个矩阵，结果是 $(B,L,d_k)$。被求和消去的维度（这里是 $d$）必须在两边一致。元素总数是形状中各数的乘积 $B\\times L\\times d_k$。",
+          "在 Transformer 的 Attention 中，给输入乘上权重 $W_Q,W_K,W_V$（做投影），得到查询 $Q$、键 $K$、值 $V$，再由 $Q$（$L\\times d_k$）和 $K$（$L\\times d_k$）计算 $QK^\\top$（$L\\times L$）。它的元素就是每个查询与每个键的内积。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "阿达马积",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只把同一位置相乘”，严格地说，是形状相同的矩阵（张量）之间的下述运算。"
+        ],
+        "formulas": [
+          "(A\\odot B)_{ij}=A_{ij}B_{ij}"
+        ],
+        "after": [
+          "结果的形状与输入相同，并且交换律 $A\\odot B=B\\odot A$ 成立。无论是形状条件还是结果，它都是与矩阵乘法完全不同的运算。它用于 Dropout 的掩码，以及 LSTM 的遗忘门等各种门。",
+          "易错点：$A\\odot B$ 要求形状完全相同才能计算，这与 $(m,k)$ 和 $(k,n)$ 这样的矩阵乘法条件不同。另外，$A\\odot B$ 的元素之和一般也不等于 $AB$ 的元素之和。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "秩",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“真正独立的方向有几个”，严格地说，就是下面的秩。矩阵 $A$ 的列向量中线性无关的（任何一个都不能用其他列的常数倍之和表示）最大个数记作 $\\operatorname{rank}(A)$，它也等于线性无关的行的最大个数，因此下面的不等式成立。"
+        ],
+        "formulas": [
+          "\\operatorname{rank}(A)\\le\\min(m,n)\\qquad(A:\\ m\\times n)"
+        ],
+        "after": [
+          "秩为 $r$ 的 $m\\times n$ 矩阵可以拆成 $m\\times r$ 矩阵与 $r\\times n$ 矩阵的乘积（能这样拆分的最小中间宽度就是 $r$）。需要保存的数从 $mn$ 个变为 $r(m+n)$ 个，当 $r$ 远小于 $m,n$ 时大幅减少（只有 $r(m+n)<mn$ 时才划算）。",
+          "LoRA 把权重的更新量 $\\Delta W$（$d\\times k$）限制为 $\\Delta W=BA$（$B$ 为 $d\\times r$，$A$ 为 $r\\times k$，$r$ 远小于 $d,k$）的形式来学习。此时 $\\operatorname{rank}(\\Delta W)\\le r$。",
+          "秩与奇异值的关系（非零奇异值的个数就是秩），以及利用奇异值的低秩近似，将在“特征值与奇异值”一节中讲解。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 Attention 中查询 $\\mathbf q=(1,2,-1)$ 与键 $\\mathbf k=(3,-1,2)$ 的内积，并计算 $\\mathbf q$ 的 $L_2$ 范数的平方 $\\|\\mathbf q\\|_2^2$ 和长度 $\\|\\mathbf q\\|_2$。",
+        "steps": [
+          "内积是对应分量乘积之和，所以 $1\\times3+2\\times(-1)+(-1)\\times2=3-2-2=-1$。",
+          "$\\|\\mathbf q\\|_2^2=1^2+2^2+(-1)^2=1+4+1=6$（等于与自身的内积 $\\mathbf q\\cdot\\mathbf q$）。",
+          "长度是它的平方根，$\\|\\mathbf q\\|_2=\\sqrt6\\approx2.449$。"
+        ],
+        "answer": "内积为 $-1$，$\\|\\mathbf q\\|_2^2=6$，$\\|\\mathbf q\\|_2=\\sqrt6\\approx2.449$。"
+      },
+      {
+        "prompt": "对于矩阵 $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ 和 $B=\\begin{pmatrix}1&4\\\\2&-1\\end{pmatrix}$，求矩阵乘积 $AB$ 的 $(1,2)$ 元素，以及交换顺序后 $BA$ 的 $(1,2)$ 元素。",
+        "steps": [
+          "$AB$ 的 $(1,2)$ 元素是 $A$ 的第 1 行 $(2,1)$ 与 $B$ 的第 2 列 $(4,-1)^\\top$ 的内积，即 $2\\times4+1\\times(-1)=8-1=7$。",
+          "$BA$ 的 $(1,2)$ 元素是 $B$ 的第 1 行 $(1,4)$ 与 $A$ 的第 2 列 $(1,3)^\\top$ 的内积，即 $1\\times1+4\\times3=13$。",
+          "完整计算可得 $AB=\\begin{pmatrix}4&7\\\\6&-3\\end{pmatrix}$，$BA=\\begin{pmatrix}2&13\\\\4&-1\\end{pmatrix}$，所以 $AB\\ne BA$。"
+        ],
+        "answer": "$AB$ 的 $(1,2)$ 元素为 $7$，$BA$ 的 $(1,2)$ 元素为 $13$，相乘的顺序不同，结果也不同。"
+      },
+      {
+        "prompt": "给批大小 $16$、序列长度 $64$、维度 $256$ 的张量右乘一个形状为 $(256,32)$ 的权重矩阵。求输出张量的形状和元素总数。",
+        "steps": [
+          "最后的维度 $256$ 与权重的行数 $256$ 一致，所以可以相乘，并且这一维被求和消去。",
+          "输出的形状是 $(16,64,32)$。",
+          "元素总数是 $16\\times64\\times32=32{,}768$。"
+        ],
+        "answer": "输出的形状是 $(16,64,32)$，元素总数是 $32{,}768$。"
+      }
+    ],
+    "summary": [
+      "内积 $\\mathbf a\\cdot\\mathbf b=\\sum_i a_ib_i$ 是同一位置相乘再相加的值；$L_2$ 范数是 $\\sqrt{\\sum a_i^2}$，$L_1$ 范数是 $\\sum|a_i|$（Ridge 用 $L_2$ 的平方、Lasso 用 $L_1$ 作为惩罚）。",
+      "矩阵乘法由 $(m,k)$ 和 $(k,n)$ 得到 $(m,n)$，$(AB)_{ij}$ 是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积，通常 $AB\\ne BA$。张量 $(B,L,d)$ 乘上 $(d,d_k)$ 得到 $(B,L,d_k)$。",
+      "阿达马积 $A\\odot B$ 是形状相同的矩阵逐元素相乘。秩是线性无关的列（行）的最大个数，秩为 $r$ 的矩阵可以拆成 $m\\times r$ 与 $r\\times n$ 的乘积（LoRA 的思路）。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/eigen": {
+    "hook": {
+      "title": "数据伸展得最长的方向，要怎么求？",
+      "lead": [
+        "把身高和体重这样的两个数的数据画成点，大多会形成一片斜着伸展的云。它伸展得最长的方向（主成分分析 PCA 的第一主成分），可以作为“乘上矩阵后方向不变的箭头”算出来。",
+        "在 E资格现行的考试大纲中，数学部分考的是概率统计和信息论，线性代数本身并不在出题范围内。即便如此还要读这一页，是因为它是读懂 PCA（降维）和神经网络公式的基础。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "寻找方向不变的箭头",
+        "paragraphs": [
+          "用 2×2 矩阵 $A$ 乘箭头（向量）$\\mathbf v$，会得到另一个箭头 $A\\mathbf v$。乘法只是把 $A$ 的上一行与 $\\mathbf v$、下一行与 $\\mathbf v$ 分别相乘再相加（例：$\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix}\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}2\\cdot1+0\\cdot1\\\\0\\cdot1+1\\cdot1\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}$）。请在这张图中转动 $\\mathbf v$，找出让 $A\\mathbf v$ 与 $\\mathbf v$ 落在同一条直线上、变成绿色的 $\\mathbf v$ 所在的 2 条直线（反方向算同一条直线）。",
+          "变成绿色时的 $\\mathbf v$ 叫作特征向量，$A\\mathbf v$ 是 $\\mathbf v$ 的几倍（倍率）叫作特征值 $\\lambda$，用式子写作 $A\\mathbf v=\\lambda\\mathbf v$。反方向落在上面时也是同一条直线，所以也是特征向量，此时倍率为负。",
+          "按下图中的“旋转 90°”，任何箭头都恰好转过 90°，所以没有会变绿的方向。这时特征值不是实数，而是复数 $\\pm i$。"
+        ],
+        "demo": {
+          "id": "linalg/eigen:eigen-circle:find"
+        },
+        "quick": {
+          "q": "对某个 $\\mathbf v\\neq\\mathbf 0$，有 $A\\mathbf v=-2\\mathbf v$。$\\mathbf v$ 是特征向量吗？",
+          "choices": [
+            "是（特征值为 −2）",
+            "不是（因为方向相反）"
+          ],
+          "answer": "是（特征值为 −2）",
+          "why": "即使方向相反，也在同一条直线上，所以是特征向量，倍率（特征值）为 $-2$。"
+        }
+      },
+      {
+        "heading": "用“被压扁”的条件来找特征值",
+        "paragraphs": [
+          "把 $A\\mathbf v=\\lambda\\mathbf v$ 移项得 $(A-\\lambda I)\\mathbf v=\\mathbf 0$（$I$ 是单位矩阵）。也就是说，矩阵 $A-\\lambda I$ 会把一个非零箭头 $\\mathbf v$ 变成 $\\mathbf 0$。",
+          "哪怕只把 1 个箭头变成 $\\mathbf 0$ 的矩阵，也会把整个平面压扁成一条线（或一个点）。行列式是表示这个矩阵把面积变为几倍的数（2×2 时为 $ad-bc$），所以这时 $\\det(A-\\lambda I)=0$。因此，解这个方程（特征方程）就能求出特征值。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "当 $\\lambda$ 是 $A$ 的特征值时，$\\det(A-\\lambda I)$ 等于多少？",
+          "choices": [
+            "1",
+            "0",
+            "λ"
+          ],
+          "answer": "0",
+          "why": "$A-\\lambda I$ 会把平面压扁，所以面积的倍率（行列式）为 0。"
+        }
+      },
+      {
+        "heading": "以特征向量为轴，矩阵只是拉伸",
+        "paragraphs": [
+          "如果有 2 个方向不同的特征向量，就可以把它们当作新的坐标轴。从这组轴来看，$A$ 只是把第 1 条轴的方向放大 $\\lambda_1$ 倍，把第 2 条轴放大 $\\lambda_2$ 倍。",
+          "用矩阵来说，就是把特征值排在对角线上的对角矩阵（除左上到右下的斜线外都是 0 的矩阵）。这叫作对角化。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "把特征向量的方向重新取作坐标轴后，$A$ 看起来是什么样的矩阵？",
+          "choices": [
+            "单位矩阵",
+            "零矩阵",
+            "对角矩阵"
+          ],
+          "answer": "对角矩阵",
+          "why": "对角线上排着特征值 $\\lambda_1,\\lambda_2$，其余都是 0。"
+        }
+      },
+      {
+        "heading": "椭圆的半径是奇异值，对称时轴就是特征向量",
+        "paragraphs": [
+          "圆变成的椭圆的长半径和短半径叫作奇异值 $\\sigma_1,\\sigma_2$。对右上和左下是同一个数的矩阵（对称矩阵）来说，特征向量的 2 条直线垂直相交，并与椭圆的长轴、短轴重合（椭圆仍是圆时，轴的方向不确定）。",
+          "按下“剪切”（横向错开的变换），两个特征值都是 1，椭圆却被拉长，$\\sigma_1\\approx1.618$。对一般的矩阵来说，奇异值和特征值是不同的东西。",
+          "长方形的矩阵也有奇异值，利用它的分解就是奇异值分解（SVD）。只保留奇异值大的轴，就能用较少的数来近似矩阵（低秩近似），可用于压缩神经网络的权重等。"
+        ],
+        "demo": {
+          "id": "linalg/eigen:eigen-circle:axes"
+        },
+        "quick": {
+          "q": "剪切 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 的两个特征值都是 1。椭圆的长半径 $\\sigma_1$ 是？",
+          "choices": [
+            "大于 1",
+            "恰好为 1",
+            "小于 1"
+          ],
+          "answer": "大于 1",
+          "why": "约为 1.618。奇异值不一定等于特征值。"
+        }
+      },
+      {
+        "heading": "数据云伸展得最长的方向＝第一主成分",
+        "paragraphs": [
+          "数据的分散情况可以用协方差矩阵 $S$（列出各变量的离散程度以及 2 个变量一起变化的程度的表）来表示，它总是对称矩阵。它最大特征值对应的特征向量，就是数据云伸展得最长的方向（第一主成分）。请在这张图中先预测方向，再按“显示主成分”。",
+          "特征值就是该方向上的方差（展开程度的平方）。它占总体的比例 $\\lambda_1/(\\lambda_1+\\lambda_2)$ 叫作第一主成分的贡献率。"
+        ],
+        "demo": {
+          "id": "linalg/eigen:pca-cloud"
+        },
+        "quick": {
+          "q": "协方差矩阵的特征值为 4 和 1 时，第一主成分的贡献率是？（小数、分数、% 均可）",
+          "choices": null,
+          "answer": "0.8",
+          "why": "$4/(4+1)=0.8$，即 80%。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "特征值与特征向量的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“乘上矩阵后仍落在同一条直线上的箭头”，严格地说，是满足 $A\\mathbf v=\\lambda\\mathbf v$ 的非 $\\mathbf 0$ 向量 $\\mathbf v$，前面说的“倍率”就是 $\\lambda$（方向相反时 $\\lambda<0$，变成 $\\mathbf 0$ 时 $\\lambda=0$）。",
+          "设 $A$ 为 $n\\times n$ 方阵。当非 $\\mathbf 0$ 向量 $\\mathbf v$ 与数 $\\lambda$ 满足下式时，称 $\\lambda$ 为 $A$ 的特征值，$\\mathbf v$ 为属于 $\\lambda$ 的特征向量。"
+        ],
+        "formulas": [
+          "A\\mathbf v=\\lambda\\mathbf v,\\qquad \\mathbf v\\neq\\mathbf 0"
+        ],
+        "after": [
+          "若 $\\mathbf v$ 是特征向量，则它的非零常数倍 $c\\mathbf v$ 也是同一特征值的特征向量。确定的只是方向（直线），长度并不确定。属于特征值 $\\lambda$ 的全体特征向量再加上 $\\mathbf 0$ 构成的集合，叫作 $\\lambda$ 的特征空间。",
+          "即使是实矩阵，特征值也可能是复数（如 90° 旋转矩阵）。",
+          "易错点：$\\mathbf v=\\mathbf 0$ 不算特征向量（因为 $A\\mathbf 0=\\lambda\\mathbf 0$ 对任何 $\\lambda$ 都成立）。另一方面，特征值为 $0$ 是允许的。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "特征方程",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“$A-\\lambda I$ 把平面压扁成一条线”，严格地说，是指 $A-\\lambda I$ 不是可逆矩阵（没有逆矩阵）。",
+          "$A\\mathbf v=\\lambda\\mathbf v$ 与 $(A-\\lambda I)\\mathbf v=\\mathbf 0$ 相同。它有 $\\mathbf v\\neq\\mathbf 0$ 的解，当且仅当 $A-\\lambda I$ 不可逆，这又等价于行列式为 0。"
+        ],
+        "formulas": [
+          "(A-\\lambda I)\\mathbf v=\\mathbf 0\\ \\text{有}\\ \\mathbf v\\neq\\mathbf 0\\ \\text{的解}\\iff\\det(A-\\lambda I)=0",
+          "\\det\\begin{pmatrix}a-\\lambda&b\\\\c&d-\\lambda\\end{pmatrix}=\\lambda^2-(a+d)\\lambda+(ad-bc)=0"
+        ],
+        "after": [
+          "$n$ 阶方阵的特征方程是关于 $\\lambda$ 的 $n$ 次方程，所以在复数范围内，计入重根恰好有 $n$ 个特征值。求出特征值后，对每个 $\\lambda$ 解 $(A-\\lambda I)\\mathbf v=\\mathbf 0$，就得到特征向量。",
+          "在 2×2 的情形下，判别式 $(a+d)^2-4(ad-bc)$ 为负时没有实特征值，为 0 时是重根。此外，$\\det A=0$ 与 $0$ 是 $A$ 的特征值等价。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "特征值之和、之积与迹、行列式",
+        "fold": null,
+        "paragraphs": [
+          "观察前面特征方程 $\\lambda^2-(a+d)\\lambda+(ad-bc)=0$ 的系数，可以得到下面的关系，求出特征值后可用来验算。"
+        ],
+        "formulas": [
+          "\\lambda_1+\\lambda_2+\\cdots+\\lambda_n=\\operatorname{tr}(A)=a_{11}+a_{22}+\\cdots+a_{nn}",
+          "\\lambda_1\\lambda_2\\cdots\\lambda_n=\\det(A)"
+        ],
+        "after": [
+          "迹 $\\operatorname{tr}(A)$ 是对角元素之和。2×2 时由根与系数的关系立刻可知；对 $n\\times n$ 矩阵，它对包括重根和复数在内的全部特征值也成立。",
+          "易错点：不是只把实特征值相加。90° 旋转矩阵 $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ 的特征值 $\\pm i$ 也满足和 $0=\\operatorname{tr}$、积 $i\\cdot(-i)=1=\\det$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "对角化（特征值分解）及其条件",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“以特征向量为轴，矩阵只是拉伸”，严格地说，是指可以写成 $P^{-1}AP=\\Lambda$（对角矩阵）。",
+          "把 $A$ 的特征向量 $\\mathbf p_1,\\dots,\\mathbf p_n$ 按列排成矩阵 $P$，把对应的特征值按同样的顺序排在对角线上得到矩阵 $\\Lambda$，则 $AP=P\\Lambda$ 成立。若 $P$ 可逆（$\\mathbf p_1,\\dots,\\mathbf p_n$ 线性无关），两边乘以 $P^{-1}$，就得到下面的形式。"
+        ],
+        "formulas": [
+          "P=\\begin{pmatrix}\\mathbf p_1&\\cdots&\\mathbf p_n\\end{pmatrix},\\qquad \\Lambda=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)",
+          "A=P\\Lambda P^{-1}\\iff P^{-1}AP=\\Lambda,\\qquad A^k=P\\Lambda^kP^{-1}"
+        ],
+        "after": [
+          "条件：$n$ 阶方阵 $A$ 可对角化 $\\iff$ 能取到 $n$ 个线性无关的特征向量。若 $n$ 个特征值互不相同，则一定可以对角化（充分条件）。",
+          "有重根时，有可以对角化的情形（例：$2I$），也有不能对角化的情形（例：剪切 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$，特征值是 1 的重根，特征向量的方向却只有 1 条）。90° 旋转矩阵（一般地，除 0°、180° 以外的旋转）在实数范围内不能对角化（在复数范围内可以）。",
+          "易错点：$P$ 的列的顺序与 $\\Lambda$ 对角线的顺序必须一致。另外，$P$ 一般不是正交矩阵，所以 $P^{-1}=P^\\top$ 不一定成立（例题 1）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "实对称矩阵可以用正交矩阵对角化",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“对称矩阵的特征向量直线垂直相交，并与椭圆的轴重合”，严格地说，就是下面的定理（实对称矩阵的谱定理）。",
+          "若 $A$ 是实对称矩阵（$A^\\top=A$），则 (1) 特征值全是实数，(2) 属于不同特征值的特征向量互相正交，(3) 一定可以用由长度为 1 且两两正交的特征向量 $\\mathbf q_1,\\dots,\\mathbf q_n$ 排成的正交矩阵 $Q$ 来对角化。"
+        ],
+        "formulas": [
+          "A=Q\\Lambda Q^\\top,\\qquad Q^\\top Q=QQ^\\top=I\\ \\ (Q^{-1}=Q^\\top)"
+        ],
+        "after": [
+          "即使有重根，对称矩阵也能用正交矩阵对角化。特征值全为正的叫正定，全为 0 以上的叫半正定；协方差矩阵是实对称且半正定的，所以它的特征值是 0 以上的实数。",
+          "对称矩阵的奇异值就是把 $|\\lambda_i|$ 按从大到小排列的结果，椭圆的轴与特征向量的直线重合（$|\\lambda_1|=|\\lambda_2|$、椭圆仍是圆时，轴的方向不确定）。",
+          "易错点：“可对角化矩阵的特征向量互相正交”是错误的。能保证正交的是对称矩阵的情形。",
+          "拓展：把 $A=Q\\Lambda Q^\\top$ 按列改写，得到 $A=\\sum_{i=1}^{n}\\lambda_i\\,\\mathbf q_i\\mathbf q_i^\\top$（特征值 × 该方向投影之和）。反过来，实矩阵能用实正交矩阵对角化，只限于对称矩阵的情形。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "与主成分分析（PCA）的联系",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“数据云伸展得最长的方向”，严格地说，是协方差矩阵最大特征值对应的长度为 1 的特征向量的方向（第一主成分的方向）。",
+          "从含 $d$ 个变量的 $N$ 条数据中减去各变量的平均数（中心化），排成 $N\\times d$ 矩阵 $X$。协方差矩阵为 $S=\\frac1N X^\\top X$（若用无偏协方差则除以 $\\frac1{N-1}$，但特征向量和贡献率相同），数据投影到长度为 1 的向量 $\\mathbf w$ 方向上的方差是 $\\mathbf w^\\top S\\mathbf w$。"
+        ],
+        "formulas": [
+          "\\max_{\\|\\mathbf w\\|=1}\\ \\mathbf w^\\top S\\mathbf w=\\lambda_1\\quad(\\text{此时 } S\\mathbf w=\\lambda_1\\mathbf w)",
+          "\\text{第}k\\text{主成分的贡献率}=\\frac{\\lambda_k}{\\lambda_1+\\cdots+\\lambda_d},\\qquad \\text{累积贡献率}=\\frac{\\lambda_1+\\cdots+\\lambda_k}{\\lambda_1+\\cdots+\\lambda_d}"
+        ],
+        "after": [
+          "特征值按从大到小的顺序 $\\lambda_1\\ge\\lambda_2\\ge\\cdots\\ge\\lambda_d\\ge0$ 排列。分母的特征值之和是 $\\operatorname{tr}(S)$，即各变量方差的总和。第二主成分是与第一主成分正交的方向中方差最大的方向，即 $\\lambda_2$ 的特征向量。",
+          "易错点：先把变量标准化再做 PCA，就变成相关矩阵的特征值分解，主成分和贡献率都会改变。混合单位不同的变量时，通常要先标准化。另外，忘记中心化就得不到协方差矩阵。",
+          "推导：用拉格朗日乘数法，把 $L=\\mathbf w^\\top S\\mathbf w-\\lambda(\\mathbf w^\\top\\mathbf w-1)$ 对 $\\mathbf w$ 求导并令其为 0，得 $2S\\mathbf w-2\\lambda\\mathbf w=\\mathbf 0$，即 $S\\mathbf w=\\lambda\\mathbf w$。此时 $\\mathbf w^\\top S\\mathbf w=\\lambda\\mathbf w^\\top\\mathbf w=\\lambda$，所以最大值是最大特征值 $\\lambda_1$。",
+          "拓展：对中心化后的 $X$ 做奇异值分解 $X=U\\Sigma V^\\top$，则 $S=\\frac1N X^\\top X=V\\frac{\\Sigma^\\top\\Sigma}{N}V^\\top$，所以主成分的方向是 $V$ 的列，特征值是 $\\lambda_i=\\sigma_i^2/N$。实际计算中常用这种方法。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "奇异值分解（SVD）",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“圆变成的椭圆的半径”，严格地说，就是 $A$ 的奇异值。2×2 矩阵把单位圆变成长半径 $\\sigma_1$、短半径 $\\sigma_2$ 的椭圆（$\\sigma_2=0$ 时压扁成线段）。",
+          "任意实矩阵 $A$（$m\\times n$，不必是方阵）都可以分解成下面的形式。"
+        ],
+        "formulas": [
+          "A=U\\Sigma V^\\top,\\qquad \\sigma_i=\\sqrt{\\lambda_i(A^\\top A)}"
+        ],
+        "after": [
+          "$U$ 是 $m\\times m$、$V$ 是 $n\\times n$ 的正交矩阵，$\\Sigma$ 是除对角元素 $\\sigma_1\\ge\\sigma_2\\ge\\cdots\\ge\\sigma_p\\ge0$（$p=\\min(m,n)$）以外都为 0 的 $m\\times n$ 矩阵。奇异值总是 0 以上的实数。",
+          "对剪切 $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$，$A^\\top A=\\begin{pmatrix}1&1\\\\1&2\\end{pmatrix}$ 的特征值为 $\\frac{3\\pm\\sqrt5}{2}$，所以 $\\sigma_1=\\frac{1+\\sqrt5}{2}\\approx1.618$，$\\sigma_2=\\frac{\\sqrt5-1}{2}\\approx0.618$。",
+          "易错点：奇异值与特征值不同（剪切的特征值是 1 的重根，奇异值约为 1.618 和 0.618）。若 $A$ 是实对称矩阵，$\\sigma_i$ 是把 $|\\lambda_i|$ 按从大到小排列的结果；只有当特征值全都在 0 以上（半正定）时，奇异值才与特征值完全一致。另外，$\\sigma_i$ 是 $A^\\top A$ 的特征值的平方根，而不是 $A$ 的特征值的平方根。",
+          "拓展：$V$ 的列 $\\mathbf v_i$（右奇异向量）是 $A^\\top A$ 的特征向量，$U$ 的列 $\\mathbf u_i$（左奇异向量）是 $AA^\\top$ 的特征向量，并且 $A\\mathbf v_i=\\sigma_i\\mathbf u_i$。$A^\\top A$ 与 $AA^\\top$ 的非零特征值相同，非零奇异值的个数等于 $\\operatorname{rank}(A)$（矩阵所具有的独立方向的个数）。2×2 时 $\\sigma_1\\sigma_2=|\\det A|$，剪切的情形为 $1$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "低秩近似",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只保留奇异值大的轴”，严格地说，是构造只保留从大到小前 $k$ 个奇异值的矩阵 $A_k$。"
+        ],
+        "formulas": [
+          "A_k=\\sum_{i=1}^{k}\\sigma_i\\,\\mathbf u_i\\mathbf v_i^\\top=U_k\\Sigma_kV_k^\\top"
+        ],
+        "after": [
+          "$U_k$、$V_k$ 是 $U$、$V$ 的前 $k$ 列，$\\Sigma_k=\\operatorname{diag}(\\sigma_1,\\dots,\\sigma_k)$。$A_k$ 的秩为 $k$（$k\\le\\operatorname{rank}A$），需要保存的数从 $mn$ 个减少到 $k(m+n+1)$ 个。",
+          "拓展：误差为 $\\|A-A_k\\|_F=\\sqrt{\\sigma_{k+1}^2+\\cdots+\\sigma_r^2}$（$r=\\operatorname{rank}A$），$\\|A-A_k\\|_2=\\sigma_{k+1}$。在秩不超过 $k$ 的矩阵中，无论用弗罗贝尼乌斯范数还是 2 范数衡量，$A_k$ 都是与 $A$ 最接近的矩阵之一（埃卡特－杨定理）。"
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求 $A=\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$ 的特征值和特征向量，并用迹和行列式验算。",
+        "steps": [
+          "特征方程：$\\det(A-\\lambda I)=(4-\\lambda)(3-\\lambda)-1\\cdot2=\\lambda^2-7\\lambda+10=0$。",
+          "因式分解得 $(\\lambda-5)(\\lambda-2)=0$，所以 $\\lambda_1=5,\\ \\lambda_2=2$。",
+          "验算：$\\lambda_1+\\lambda_2=7=4+3=\\operatorname{tr}(A)$，$\\lambda_1\\lambda_2=10=4\\cdot3-1\\cdot2=\\det(A)$。结果一致。",
+          "$\\lambda_1=5$：由 $(A-5I)\\mathbf v=\\begin{pmatrix}-1&1\\\\2&-2\\end{pmatrix}\\mathbf v=\\mathbf 0$ 得 $-x+y=0$，$\\mathbf v_1=(1,1)^\\top$（及其非零常数倍）。",
+          "$\\lambda_2=2$：由 $(A-2I)\\mathbf v=\\begin{pmatrix}2&1\\\\2&1\\end{pmatrix}\\mathbf v=\\mathbf 0$ 得 $2x+y=0$，$\\mathbf v_2=(1,-2)^\\top$（及其非零常数倍）。",
+          "确认：$A\\mathbf v_1=(5,5)^\\top=5\\mathbf v_1$，$A\\mathbf v_2=(2,-4)^\\top=2\\mathbf v_2$。另外，内积 $\\mathbf v_1\\cdot\\mathbf v_2=1-2=-1\\neq0$，这 2 个向量不正交（因为 $A$ 不对称）。"
+        ],
+        "answer": "特征值为 $5$（特征向量为 $(1,1)^\\top$ 的常数倍）和 $2$（$(1,-2)^\\top$ 的常数倍）。取 $P=\\begin{pmatrix}1&1\\\\1&-2\\end{pmatrix}$，可对角化为 $A=P\\begin{pmatrix}5&0\\\\0&2\\end{pmatrix}P^{-1}$。"
+      },
+      {
+        "prompt": "某个含 2 个变量的数据的协方差矩阵为 $S=\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$。求第一主成分的方向（长度为 1 的向量）及其贡献率。",
+        "steps": [
+          "特征方程：$(5-\\lambda)(2-\\lambda)-2\\cdot2=\\lambda^2-7\\lambda+6=0$，由 $(\\lambda-6)(\\lambda-1)=0$ 得 $\\lambda_1=6,\\ \\lambda_2=1$。",
+          "验算：和 $7=5+2=\\operatorname{tr}(S)$，积 $6=5\\cdot2-2\\cdot2=\\det(S)$。",
+          "$\\lambda_1=6$：由 $(S-6I)\\mathbf w=\\begin{pmatrix}-1&2\\\\2&-4\\end{pmatrix}\\mathbf w=\\mathbf 0$ 得 $x=2y$。把长度化为 1，得 $\\mathbf w_1=\\frac{1}{\\sqrt5}(2,1)^\\top$（方向相反的 $-\\mathbf w_1$ 也在同一条直线上）。",
+          "贡献率 $=\\frac{\\lambda_1}{\\lambda_1+\\lambda_2}=\\frac{6}{7}\\approx0.857$。分母的 $7$ 是 $\\operatorname{tr}(S)$，即 2 个变量的方差 $5$ 与 $2$ 之和。",
+          "第二主成分是 $\\lambda_2=1$ 的特征向量 $\\frac{1}{\\sqrt5}(1,-2)^\\top$，与 $\\mathbf w_1$ 正交（$2\\cdot1+1\\cdot(-2)=0$）。"
+        ],
+        "answer": "第一主成分的方向为 $\\frac{1}{\\sqrt5}(2,1)^\\top$，贡献率为 $\\frac67\\approx0.857$（约 $85.7\\%$）。"
+      }
+    ],
+    "summary": [
+      "特征向量是乘上 $A$ 后仍落在同一条直线上的非零向量，特征值是它的倍率；通过解 $\\det(A-\\lambda I)=0$ 求得，并用和 $=\\operatorname{tr}A$、积 $=\\det A$ 验算。",
+      "若有 $n$ 个线性无关的特征向量，就能对角化为 $A=P\\Lambda P^{-1}$；实对称矩阵可以用正交矩阵写成 $A=Q\\Lambda Q^\\top$，协方差矩阵最大特征值的特征向量就是第一主成分。",
+      "任何矩阵都能做奇异值分解 $A=U\\Sigma V^\\top$，只保留奇异值 $\\sigma_i=\\sqrt{\\lambda_i(A^\\top A)}$（2×2 时即圆变成的椭圆的半径）中较大的那些，就得到低秩近似。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/gradients": {
+    "hook": {
+      "title": "几亿个旋钮，往哪边拧才能让损失下降？",
+      "lead": [
+        "神经网络的学习，就是一点点调整几亿个权重（参数），让预测的偏离程度（损失）降下来的工作。哪怕只有 2 个权重，要是把所有组合都试一遍，也得试到天黑。",
+        "我们想要的信息是：“从当前位置出发，把哪个权重往哪边调，损失下降得最快？”把它汇总成 1 个向量，就是梯度。深度学习的训练几乎都是靠计算它来推进的。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "只动一个，测量变化：偏导数",
+        "paragraphs": [
+          "设损失是 2 个权重的函数 $L(w_1,w_2)=(w_1-3)^2+2(w_2+1)^2$。保持 $w_2$ 不动、只把 $w_1$ 稍微动一点时 $L$ 的变化率，叫作 $L$ 对 $w_1$ 的偏导数，记作 $\\frac{\\partial L}{\\partial w_1}$。",
+          "计算时只需把其他变量看作常数，照常求导即可。$\\frac{\\partial L}{\\partial w_1}=2(w_1-3)$，$\\frac{\\partial L}{\\partial w_2}=4(w_2+1)$，在点 $(4,1)$ 处分别为 $2$ 和 $8$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$L=3w_1+w_2^2$ 对 $w_1$ 求偏导数，结果是？",
+          "choices": [
+            "$3+2w_2$",
+            "$3$",
+            "$2w_2$"
+          ],
+          "answer": "$3$",
+          "why": "从 $w_1$ 来看，$w_2^2$ 是常数，求导后为 0。"
+        }
+      },
+      {
+        "heading": "把偏导数排起来的梯度，指向最陡的上坡",
+        "paragraphs": [
+          "把偏导数竖着排列得到的向量 $\\nabla L=\\bigl(\\frac{\\partial L}{\\partial w_1},\\frac{\\partial L}{\\partial w_2}\\bigr)^\\top$ 叫作梯度。在点 $(4,1)$ 处，$\\nabla L=(2,8)^\\top$。",
+          "梯度指向从该点出发 $L$ 增加得最快的方向，它的长度 $\\|\\nabla L\\|_2$ 就是坡的陡峭程度。想让损失下降，就往相反方向 $-\\nabla L$ 走。这个演示从点 $(4,1)$ 开始，梯度为 $(2,8)$。请用滑块移到最小点 $(3,-1)$，确认梯度变为 $(0,0)$（学习率和更新一步后的栏在下一步使用）。"
+        ],
+        "demo": {
+          "id": "site:linalg/gradients"
+        },
+        "quick": {
+          "q": "梯度向量 $\\nabla L$ 指向的方向是？",
+          "choices": [
+            "$L$ 下降得最快的方向",
+            "$L$ 不变的方向",
+            "$L$ 增加得最快的方向"
+          ],
+          "answer": "$L$ 增加得最快的方向",
+          "why": "梯度指向上坡。想往下走时，要朝 $-\\nabla L$ 的方向前进。"
+        }
+      },
+      {
+        "heading": "朝梯度的反方向走一小步：梯度下降法",
+        "paragraphs": [
+          "梯度下降法先确定学习率 $\\eta>0$，然后反复进行更新 $\\mathbf w\\leftarrow\\mathbf w-\\eta\\nabla L(\\mathbf w)$。从点 $(4,1)$ 以 $\\eta=0.1$ 走一步，得到 $(4-0.1\\times2,\\ 1-0.1\\times8)=(3.8,\\ 0.2)$，损失从 $9$ 降到 $3.52$。",
+          "$\\eta$ 太小则前进缓慢，太大则会越过谷底来回摆动，再大就会飞出去（发散）。请在这张图中改变 $\\eta$ 并按“前进一步”，看看路径有什么不同。"
+        ],
+        "demo": {
+          "id": "linalg/gradients:contour-steps"
+        },
+        "quick": {
+          "q": "当 $w=2$、$\\frac{dL}{dw}=6$、$\\eta=0.5$ 时，更新一步后的 $w$ 是？",
+          "choices": [
+            "$-1$",
+            "$5$",
+            "$1.5$"
+          ],
+          "answer": "$-1$",
+          "why": "$2-0.5\\times6=-1$。如果加上梯度，就会得到 5，变成往上坡走了。"
+        }
+      },
+      {
+        "heading": "相连的函数，把变化率相乘来追踪：链式法则",
+        "paragraphs": [
+          "当函数像 $u=2w+1$、$L=u^2$ 这样相连时，$w$ 稍微一动，$u$ 就动它的 2 倍；$u$ 一动，$L$ 就动它的 $2u$ 倍。所以 $\\frac{dL}{dw}=\\frac{dL}{du}\\cdot\\frac{du}{dw}=2u\\times2$，当 $w=0.5$（$u=2$）时为 $8$。",
+          "这种把中间的变化率相乘的规则叫作链式法则。深度神经网络是把线性变换和激活函数叠加几十层得到的复合函数，所以中间权重的梯度要靠这种乘法来求。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y$ 的变化速度是 $w$ 的 3 倍，$L$ 的变化速度是 $y$ 的 2 倍。$L$ 的变化速度是 $w$ 的几倍？",
+          "choices": null,
+          "answer": "6",
+          "why": "由链式法则，$\\frac{dL}{dw}=\\frac{dL}{dy}\\cdot\\frac{dy}{dw}=2\\times3=6$。"
+        }
+      },
+      {
+        "heading": "路径分岔就相加：误差反向传播",
+        "paragraphs": [
+          "当 1 个变量 $u$ 经过 2 条路径 $y_1,y_2$ 影响 $L$ 时，把每条路径用链式法则相乘得到的值加起来。在 ResNet 和 Transformer 的跳跃连接 $y=u+f(u)$ 中，多亏了 $\\frac{dy}{du}=1+f'(u)$ 里“1”这条路径，梯度更容易传到深层。",
+          "误差反向传播法是从输出端向输入端，把传来的梯度乘上各层的变化率（在路径分岔处相加）往回传的计算步骤。由于重复利用中间值，只需大约前向传播常数倍的工作量，就能求出所有权重的梯度。对于输入和输出都是向量的层，反向传播就是用由偏导数排成的雅可比矩阵的转置去乘传来的梯度向量。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "从 $u$ 到 $L$ 有 2 条路径，每条路径的导数（相乘后的值）分别为 $2$ 和 $3$。$\\frac{\\partial L}{\\partial u}$ 是？",
+          "choices": [
+            "$6$",
+            "$1$",
+            "$5$"
+          ],
+          "answer": "$5$",
+          "why": "路径分岔时，把各条路径的值相加。只有在 1 条路径内部才相乘。"
+        }
+      },
+      {
+        "heading": "表示弯曲程度的是黑塞矩阵",
+        "paragraphs": [
+          "由二阶偏导数排成的矩阵叫作黑塞矩阵，它表示损失曲面的弯曲程度（曲率）。在 $L=(w_1-3)^2+2(w_2+1)^2$ 中，$w_2$ 方向的弯曲是 $w_1$ 方向的 2 倍陡；在前面的图中选择预设“锯齿 $\\eta=0.45$”，只有 $w_2$ 方向会来回摆动。在弯曲程度随方向差异很大的山谷中，SGD 容易振荡，而 Adam 等按每个权重调整步幅的方法就能发挥作用。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "在 $L=(w_1-3)^2+2(w_2+1)^2$ 中，弯曲（二阶偏导数）更陡的是哪个方向？",
+          "choices": [
+            "$w_1$ 方向",
+            "$w_2$ 方向",
+            "两者相同"
+          ],
+          "answer": "$w_2$ 方向",
+          "why": "$\\frac{\\partial^2L}{\\partial w_1^2}=2$，$\\frac{\\partial^2L}{\\partial w_2^2}=4$，所以是 $w_2$ 方向。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "偏导数的定义",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只动一个时的变化率”，严格地说，是由下面的极限定义的偏导数。设 $f$ 是 $n$ 个变量 $\\mathbf w=(w_1,\\dots,w_n)$ 的函数，$\\mathbf e_i$ 是只有第 $i$ 个分量为 1、其余为 0 的向量。"
+        ],
+        "formulas": [
+          "\\frac{\\partial f}{\\partial w_i}(\\mathbf w)=\\lim_{h\\to0}\\frac{f(\\mathbf w+h\\mathbf e_i)-f(\\mathbf w)}{h}"
+        ],
+        "after": [
+          "只要把其他变量当作常数处理，就可以直接套用一元函数求导的规则。例：若 $f=x^2y+y^3$，则 $\\frac{\\partial f}{\\partial x}=2xy$，$\\frac{\\partial f}{\\partial y}=x^2+3y^2$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "梯度向量与方向导数",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把偏导数排起来的向量”和“最陡的上坡”，严格地说，是下面的梯度与方向导数的性质。以下假设 $L$ 可微（在每一点附近都能用一次式近似）。"
+        ],
+        "formulas": [
+          "\\nabla L(\\mathbf w)=\\Bigl(\\frac{\\partial L}{\\partial w_1},\\dots,\\frac{\\partial L}{\\partial w_n}\\Bigr)^\\top",
+          "D_{\\mathbf u}L(\\mathbf w)=\\lim_{h\\to0}\\frac{L(\\mathbf w+h\\mathbf u)-L(\\mathbf w)}{h}=\\nabla L(\\mathbf w)\\cdot\\mathbf u\\qquad(\\|\\mathbf u\\|_2=1)"
+        ],
+        "after": [
+          "$D_{\\mathbf u}L$ 是朝长度为 1 的方向 $\\mathbf u$ 前进时的变化率（方向导数）。设 $\\nabla L$ 与 $\\mathbf u$ 的夹角为 $\\theta$，则 $\\nabla L\\cdot\\mathbf u=\\|\\nabla L\\|_2\\cos\\theta$；所以当 $\\nabla L\\ne\\mathbf 0$ 时，变化率在 $\\mathbf u$ 与 $\\nabla L$ 同向时最大，最大值为 $\\|\\nabla L\\|_2$，最小（最陡的下坡）是 $-\\nabla L$ 的方向。",
+          "在 $\\nabla L\\ne\\mathbf 0$ 的点，梯度与等高线（$L$ 取相同值的线）正交。$\\nabla L=\\mathbf 0$ 的点叫作驻点，它不只包括极小点，也包括极大点和鞍点（某个方向是上坡，另一个方向是下坡）。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "梯度下降法",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“朝梯度的反方向走一小步”，严格地说，就是反复进行下面的更新。$\\eta>0$ 叫作学习率。"
+        ],
+        "formulas": [
+          "\\mathbf w_{t+1}=\\mathbf w_t-\\eta\\,\\nabla L(\\mathbf w_t)"
+        ],
+        "after": [
+          "不用全部数据损失的梯度，而改用随机选出的部分数据（小批量）算出的梯度，这种方法叫作随机梯度下降（SGD）。",
+          "易错点：符号是减号（如果加上，就会朝损失增加的方向前进）。另外，梯度下降法停下来的地方是驻点，不一定是最小点。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "链式法则",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把变化率相乘来追踪”和“路径分岔就相加”，严格地说，是下面 2 个链式法则。假设出现的函数全都可微。"
+        ],
+        "formulas": [
+          "\\frac{dL}{dw}=\\frac{dL}{dy}\\cdot\\frac{dy}{dz}\\cdot\\frac{dz}{dw}\\qquad\\bigl(L=L(y),\\ y=y(z),\\ z=z(w)\\bigr)",
+          "\\frac{\\partial L}{\\partial u}=\\sum_{j=1}^{m}\\frac{\\partial L}{\\partial y_j}\\,\\frac{\\partial y_j}{\\partial u}\\qquad\\bigl(L=L(y_1,\\dots,y_m),\\ y_j=y_j(u)\\bigr)"
+        ],
+        "after": [
+          "第 2 个是多元函数的链式法则，把从 $u$ 到 $L$ 的每条路径（经过 $y_1,\\dots,y_m$ 中的哪一个）上的乘积加起来。误差反向传播法的数学实质就是这 2 个式子。",
+          "易错点：在 1 条路径内部相乘，路径分岔就相加。在跳跃连接 $y=u+f(u)$ 中，从 $u$ 到 $y$ 有“直接通过”和“经过 $f$”2 条路径，所以 $\\frac{dy}{du}=1+f'(u)$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "雅可比矩阵与反向传播",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“乘上雅可比矩阵的转置”，严格地说，是指下面的内容。$\\mathbf y=f(\\mathbf x)$（$\\mathbf x\\in\\mathbb R^n$，$\\mathbf y\\in\\mathbb R^m$）的雅可比矩阵 $J$ 是由 $J_{ij}=\\frac{\\partial y_i}{\\partial x_j}$ 排成的 $m\\times n$ 矩阵；当损失 $L$ 通过 $\\mathbf y$ 依赖于 $\\mathbf x$ 时，多元函数的链式法则成为下面的形式。"
+        ],
+        "formulas": [
+          "\\nabla_{\\mathbf x}L=J^\\top\\,\\nabla_{\\mathbf y}L\\qquad\\Bigl(\\frac{\\partial L}{\\partial x_j}=\\sum_{i=1}^{m}\\frac{\\partial L}{\\partial y_i}\\,\\frac{\\partial y_i}{\\partial x_j}\\Bigr)"
+        ],
+        "after": [
+          "对全连接层 $\\mathbf y=W\\mathbf x+\\mathbf b$，$J=W$，所以 $\\nabla_{\\mathbf x}L=W^\\top\\nabla_{\\mathbf y}L$。对权重和偏置，有 $\\frac{\\partial L}{\\partial W_{ij}}=\\frac{\\partial L}{\\partial y_i}x_j$，即 $\\frac{\\partial L}{\\partial W}=(\\nabla_{\\mathbf y}L)\\,\\mathbf x^\\top$，$\\nabla_{\\mathbf b}L=\\nabla_{\\mathbf y}L$。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "sigmoid 与交叉熵的梯度",
+        "fold": null,
+        "paragraphs": [
+          "把前面的链式法则用到二分类中常用的组合上。sigmoid 函数 $\\sigma(z)=\\frac{1}{1+e^{-z}}$ 的导数，以及对标签 $y\\in\\{0,1\\}$ 的二元交叉熵 $L=-\\{y\\ln\\sigma(z)+(1-y)\\ln(1-\\sigma(z))\\}$ 对 $z$ 的导数如下。"
+        ],
+        "formulas": [
+          "\\sigma'(z)=\\sigma(z)\\bigl(1-\\sigma(z)\\bigr)",
+          "\\frac{\\partial L}{\\partial z}=\\sigma(z)-y"
+        ],
+        "after": [
+          "正确标签为 1 时，$L=-\\ln\\sigma(z)$，$\\frac{\\partial L}{\\partial z}=\\sigma(z)-1$（不大于 0）。标签为 0 时，$L=-\\ln(1-\\sigma(z))$，$\\frac{\\partial L}{\\partial z}=\\sigma(z)$。",
+          "若 $z=wx$（$x$ 为输入），再乘上 $\\frac{\\partial z}{\\partial w}=x$，得 $\\frac{\\partial L}{\\partial w}=(\\sigma(z)-y)\\,x$（例题 3）。交叉熵本身将在“交叉熵与散度”一节中讲解。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "推导：σ' 与 σ(z) − y",
+        "fold": "derivation",
+        "paragraphs": [
+          "对 $\\sigma(z)=(1+e^{-z})^{-1}$ 求导，得 $\\sigma'(z)=\\frac{e^{-z}}{(1+e^{-z})^2}=\\frac{1}{1+e^{-z}}\\cdot\\frac{e^{-z}}{1+e^{-z}}=\\sigma(z)(1-\\sigma(z))$（用到了 $\\frac{e^{-z}}{1+e^{-z}}=1-\\sigma(z)$）。",
+          "接着，$\\frac{d}{dz}\\ln\\sigma(z)=\\frac{\\sigma'(z)}{\\sigma(z)}=1-\\sigma(z)$，$\\frac{d}{dz}\\ln(1-\\sigma(z))=\\frac{-\\sigma'(z)}{1-\\sigma(z)}=-\\sigma(z)$，所以 $\\frac{\\partial L}{\\partial z}=-\\{y(1-\\sigma(z))-(1-y)\\sigma(z)\\}=\\sigma(z)-y$。"
+        ]
+      },
+      {
+        "heading": "黑塞矩阵与曲率",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“弯曲程度”，严格地说，是用下面的黑塞矩阵来表示的。"
+        ],
+        "formulas": [
+          "H_{ij}=\\frac{\\partial^2L}{\\partial w_i\\,\\partial w_j}"
+        ],
+        "after": [
+          "若二阶偏导数连续，则 $\\frac{\\partial^2L}{\\partial w_i\\partial w_j}=\\frac{\\partial^2L}{\\partial w_j\\partial w_i}$，所以 $H$ 是对称矩阵。对 $L=(w_1-3)^2+2(w_2+1)^2$，$H=\\begin{pmatrix}2&0\\\\0&4\\end{pmatrix}$。",
+          "在驻点（$\\nabla L=\\mathbf 0$）处，若 $H$ 的特征值全为正（正定）则是极小点，全为负则是极大点，正负混杂则是鞍点（有为 0 的特征值时，仅凭这一点无法判定）。特征值的大小表示对应特征向量方向上的弯曲程度（见“特征值与奇异值”一节）。",
+          "当特征值的大小相差悬殊（细长的山谷）时，梯度下降法容易在陡峭方向上振荡，而在平缓方向上迟迟前进不了。Adam 等自适应优化方法为每个参数调整步幅，以缓解这个问题。",
+          "易错点：雅可比矩阵是“向量值函数的一阶导数”，黑塞矩阵是“标量值函数的二阶导数”。标量值函数的梯度的雅可比矩阵，就是黑塞矩阵。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "拓展：学习率的上限与曲率",
+        "fold": "advanced",
+        "paragraphs": [
+          "对于 $L(\\mathbf w)=\\frac12(\\mathbf w-\\mathbf w^*)^\\top H(\\mathbf w-\\mathbf w^*)$（$H$ 为正定对称矩阵）这样的二次函数，梯度为 $H(\\mathbf w-\\mathbf w^*)$，所以偏差 $\\mathbf e_t=\\mathbf w_t-\\mathbf w^*$ 按 $\\mathbf e_{t+1}=(I-\\eta H)\\mathbf e_t$ 变化。在 $H$ 的每个特征向量方向上，偏差每次变为 $1-\\eta\\lambda_i$ 倍，所以无论从哪里出发都能收敛的条件如下。"
+        ],
+        "formulas": [
+          "0<\\eta<\\frac{2}{\\lambda_{\\max}}"
+        ],
+        "after": [
+          "正文中的例子 $H=\\operatorname{diag}(2,4)$，所以 $\\eta<0.5$。当 $0.25<\\eta<0.5$ 时，$1-4\\eta$ 为负，在 $w_2$ 方向上呈锯齿状逼近；当 $\\eta>0.5$ 时，在 $w_2$ 方向上发散。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "求函数 $L(w_1,w_2)=2w_1^2+w_1w_2+3w_2^2$ 在点 $(w_1,w_2)=(1,2)$ 处的梯度 $\\nabla L$。",
+        "steps": [
+          "把 $w_2$ 看作常数，对 $w_1$ 求偏导数，得 $\\frac{\\partial L}{\\partial w_1}=4w_1+w_2$。代入 $(1,2)$，得 $4\\times1+2=6$。",
+          "把 $w_1$ 看作常数，对 $w_2$ 求偏导数，得 $\\frac{\\partial L}{\\partial w_2}=w_1+6w_2$。代入 $(1,2)$，得 $1+6\\times2=13$。",
+          "排在一起，$\\nabla L(1,2)=(6,13)^\\top$。"
+        ],
+        "answer": "$\\nabla L(1,2)=(6,13)^\\top$（$w_1$ 分量为 $6$，$w_2$ 分量为 $13$）。"
+      },
+      {
+        "prompt": "对 $L(w)=(w-4)^2$，取 $w_0=1$、学习率 $\\eta=0.25$，用梯度下降法更新 1 步，求更新后的值 $w_1$。",
+        "steps": [
+          "导数为 $\\frac{dL}{dw}=2(w-4)$，所以在 $w_0=1$ 处为 $2\\times(1-4)=-6$。",
+          "代入更新式 $w_1=w_0-\\eta\\frac{dL}{dw}$，得 $w_1=1-0.25\\times(-6)=1+1.5=2.5$。",
+          "梯度为负（越往右越低），所以 $w$ 朝增大的方向前进，接近了最小点 $4$。"
+        ],
+        "answer": "$w_1=2.5$。"
+      },
+      {
+        "prompt": "设输入 $x=3$、权重 $w=0$，$z=wx$，预测 $\\hat y=\\sigma(z)$，考虑对正确标签 $y=0$ 的二元交叉熵 $L=-\\{y\\ln\\hat y+(1-y)\\ln(1-\\hat y)\\}$。求 $\\frac{\\partial L}{\\partial w}$，并给出用学习率 $\\eta=0.1$ 更新 1 次后的 $w$。",
+        "steps": [
+          "$z=0\\times3=0$，所以 $\\hat y=\\sigma(0)=\\frac{1}{1+e^{0}}=0.5$。",
+          "$\\frac{\\partial L}{\\partial z}=\\sigma(z)-y=0.5-0=0.5$。",
+          "由链式法则乘上 $\\frac{\\partial z}{\\partial w}=x=3$，得 $\\frac{\\partial L}{\\partial w}=0.5\\times3=1.5$。",
+          "更新后 $w=0-0.1\\times1.5=-0.15$。$z=wx$ 变为负数，$\\hat y$ 朝小于 0.5（更接近正确答案 0）的方向移动。"
+        ],
+        "answer": "$\\frac{\\partial L}{\\partial w}=1.5$，更新后的 $w$ 为 $-0.15$。"
+      }
+    ],
+    "summary": [
+      "偏导数是固定其他变量、只动一个变量时的变化率；把它们排起来的梯度 $\\nabla L$ 指向 $L$ 增加最快的方向，梯度下降法按 $\\mathbf w\\leftarrow\\mathbf w-\\eta\\nabla L$ 朝反方向前进。",
+      "链式法则在 1 条路径上把变化率相乘，路径分岔就相加。反向传播是 $\\nabla_{\\mathbf x}L=J^\\top\\nabla_{\\mathbf y}L$，sigmoid 与交叉熵的组合有 $\\frac{\\partial L}{\\partial z}=\\sigma(z)-y$。",
+      "黑塞矩阵 $H_{ij}=\\frac{\\partial^2L}{\\partial w_i\\partial w_j}$ 表示弯曲程度，在驻点处若正定则为极小点。弯曲程度随方向差异很大时，梯度下降法容易振荡；对二次函数，$\\eta<2/\\lambda_{\\max}$ 是收敛的条件。"
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/distances": {
+    "hook": {
+      "title": "和问题“最接近”的资料，要怎么找？",
+      "lead": [
+        "在让 AI 检索公司内部资料的 RAG 中，会把问题和每份资料分别变成几百维的一串数（嵌入向量），然后挑出与问题向量“接近”的资料交给 LLM。",
+        "但“接近”的衡量方法不止一种：是直线距离，是方向的接近程度，还是连数据的离散程度也考虑进去的距离？选法不同，挑出的资料就不同，$k$ 近邻法、$k$-means 和异常检测的结果也会不同。"
+      ]
+    },
+    "steps": [
+      {
+        "heading": "直线测量，还是沿着道路测量",
+        "paragraphs": [
+          "2 个点 $(1,1)$ 与 $(4,5)$ 之差是横向 3、纵向 4。连成直线的长度 $\\sqrt{3^2+4^2}=5$ 就是欧氏距离。",
+          "如果像棋盘格状的街道那样只能横向、纵向走，走过的距离就是 $3+4=7$。把差的绝对值直接相加得到的这种距离叫作曼哈顿距离。两者都是把“向量与矩阵的计算”一节中的范数用到两点之差上得到的，欧氏距离是 $L_2$，曼哈顿距离是 $L_1$。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "2 个点 $(0,0)$ 与 $(2,-3)$ 的曼哈顿距离是？",
+          "choices": null,
+          "answer": "5",
+          "why": "$|2-0|+|-3-0|=2+3=5$。"
+        }
+      },
+      {
+        "heading": "改变 p，就能统一看到一族距离",
+        "paragraphs": [
+          "把差的绝对值取 $p$ 次方后相加，再取 $\\frac1p$ 次方，得到的叫作 $L_p$ 距离（闵可夫斯基距离）。$p=1$ 是曼哈顿距离，$p=2$ 是欧氏距离；$p$ 越大，最大的那个差影响越大，取极限 $p\\to\\infty$ 时就是差的绝对值的最大值（切比雪夫距离）。",
+          "若差为 $(3,4)$，则 $L_1$ 是 7，$L_2$ 是 5，$L_\\infty$ 是 4。$L_2$ 要把差平方，所以容易被 1 个大的差（离群值）拉偏，而 $L_1$ 受到的影响较小。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "差为 $(1,-6,2)$ 时的切比雪夫距离（$L_\\infty$）是？",
+          "choices": [
+            "$9$",
+            "$6$",
+            "$2$"
+          ],
+          "answer": "$6$",
+          "why": "它是差的绝对值的最大值，所以是 $|-6|=6$。全部相加则是曼哈顿距离 9。"
+        }
+      },
+      {
+        "heading": "不看长度，只比较方向：余弦相似度",
+        "paragraphs": [
+          "在由单词出现次数排成的向量中，即使话题相同，文章越长，向量也越长。于是把内积除以 2 个向量的长度，只取出夹角 $\\theta$ 的 $\\cos\\theta$，这就是余弦相似度。",
+          "方向相同时为 $1$，正交时为 $0$，方向完全相反时为 $-1$；把向量放大正数倍，值也不变。请用这个滑块调整“长度倍率”和“夹角”，看看距离与余弦相似度的反应有何不同。"
+        ],
+        "demo": {
+          "id": "site:linalg/distances"
+        },
+        "quick": {
+          "q": "当 $\\mathbf b=3\\mathbf a$（$\\mathbf a\\ne\\mathbf 0$）时，$\\mathbf a$ 与 $\\mathbf b$ 的余弦相似度是？",
+          "choices": [
+            "$3$",
+            "$0$",
+            "$1$"
+          ],
+          "answer": "$1$",
+          "why": "是正数倍，所以方向相同，夹角为 0°，$\\cos0^\\circ=1$。"
+        }
+      },
+      {
+        "heading": "把相似度换算成距离",
+        "paragraphs": [
+          "相似度越大越接近，距离越小越接近，方向正好相反。$1-\\cos\\theta$ 叫作余弦距离，方向相同时为 0，方向完全相反时为 2。",
+          "对于长度都统一为 1（归一化）的向量，欧氏距离的平方是 $2(1-\\cos\\theta)$。这时，按欧氏距离从近到远排序，和按余弦相似度排序，顺序是一样的。"
+        ],
+        "demo": null,
+        "quick": {
+          "q": "余弦相似度为 $0.8$ 时，余弦距离是？",
+          "choices": null,
+          "answer": "0.2",
+          "why": "$1-0.8=0.2$。"
+        }
+      },
+      {
+        "heading": "把离散程度和相关性也考虑进去：马氏距离",
+        "paragraphs": [
+          "设身高（平均数 170 cm，标准差 5 cm）和体重（平均数 60 kg，标准差 10 kg）之间没有相关性。一个偏离平均“身高 +10 cm、体重 +10 kg”的人，在身高上偏离了 2 个标准差，在体重上偏离了 1 个标准差。把各变量除以标准差后再测量，得到 $\\sqrt{2^2+1^2}\\approx2.24$，这就是没有相关性时的马氏距离。",
+          "实际上身高和体重是相关的，数据云是一个倾斜的椭圆。马氏距离用协方差矩阵按这个椭圆来测量，所以沿着数据云伸展方向的偏离算得小，横穿数据云方向的偏离算得大。请在这张图中改变相关性，比较点 A 和点 B 哪个更“偏离”。"
+        ],
+        "demo": {
+          "id": "linalg/distances:mahalanobis-ellipse"
+        },
+        "quick": {
+          "q": "没有相关性，把各变量除以标准差后的偏离为 $(3,4)$。马氏距离是？",
+          "choices": null,
+          "answer": "5",
+          "why": "没有相关性时，就是标准化后偏离的欧氏距离 $\\sqrt{3^2+4^2}=5$。"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "距离的定义（距离公理）",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“衡量接近程度的方法”，严格地说，是用对任意 $\\mathbf x,\\mathbf y,\\mathbf z$ 都满足下面 4 个条件（距离公理）的函数 $d$ 来表示的。"
+        ],
+        "formulas": [
+          "d(\\mathbf x,\\mathbf y)\\ge0,\\qquad d(\\mathbf x,\\mathbf y)=0\\iff\\mathbf x=\\mathbf y,\\qquad d(\\mathbf x,\\mathbf y)=d(\\mathbf y,\\mathbf x)",
+          "d(\\mathbf x,\\mathbf z)\\le d(\\mathbf x,\\mathbf y)+d(\\mathbf y,\\mathbf z)"
+        ],
+        "after": [
+          "第 2 个式子叫作三角不等式。$L_p$ 距离（$p\\ge1$）以及在 2 个点 $\\mathbf x,\\mathbf y$ 之间测量的马氏距离 $\\sqrt{(\\mathbf x-\\mathbf y)^\\top\\Sigma^{-1}(\\mathbf x-\\mathbf y)}$（协方差矩阵 $\\Sigma$ 正定时）满足全部 4 个条件。",
+          "易错点：余弦距离 $1-\\cos\\theta$ 和欧氏距离的平方，即使被叫作“距离”来使用，也不是这个意义上的距离。平方距离在数轴上的 0、1、2 处有 $2^2=4>1^2+1^2$，违反三角不等式；余弦距离对 $\\mathbf y=2\\mathbf x$ 这样不同的点也会为 0。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "Lp 距离（闵可夫斯基距离）",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“改变 $p$ 得到的一族距离”，严格地说，是用两点差向量的 $L_p$ 范数（$p\\ge1$）定义的下述 $L_p$ 距离。"
+        ],
+        "formulas": [
+          "d_p(\\mathbf x,\\mathbf y)=\\|\\mathbf x-\\mathbf y\\|_p=\\Bigl(\\sum_{i=1}^{d}|x_i-y_i|^p\\Bigr)^{1/p}",
+          "d_1=\\sum_{i=1}^{d}|x_i-y_i|,\\qquad d_2=\\sqrt{\\sum_{i=1}^{d}(x_i-y_i)^2},\\qquad d_\\infty=\\max_i|x_i-y_i|"
+        ],
+        "after": [
+          "$d_1$ 是曼哈顿距离，$d_2$ 是欧氏距离，$d_\\infty$（$p\\to\\infty$ 的极限）是切比雪夫距离。对同样的 2 个点，$d_\\infty\\le d_2\\le d_1$ 成立。$0<p<1$ 时的式子不满足三角不等式，所以不是距离。",
+          "易错点：$L_1$ 是曼哈顿距离，$L_2$ 是欧氏距离。另外，如果各变量的单位或大小不同，数值大的变量几乎会决定整个距离，所以在 $k$ 近邻法等中通常要先做标准化。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "余弦相似度",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“只比较方向”，严格地说，是对 2 个非零向量用下式定义的余弦相似度。"
+        ],
+        "formulas": [
+          "\\cos\\theta=\\frac{\\mathbf x\\cdot\\mathbf y}{\\|\\mathbf x\\|_2\\,\\|\\mathbf y\\|_2}\\in[-1,1]\\qquad(\\mathbf x\\ne\\mathbf 0,\\ \\mathbf y\\ne\\mathbf 0)"
+        ],
+        "after": [
+          "值落在 $[-1,1]$ 内，是由于柯西－施瓦茨不等式 $|\\mathbf x\\cdot\\mathbf y|\\le\\|\\mathbf x\\|_2\\|\\mathbf y\\|_2$。$1$ 对应方向相同（正数倍），$0$ 对应正交，$-1$ 对应方向完全相反（负数倍）。",
+          "把 $\\mathbf x$ 换成 $c\\mathbf x$（$c>0$），值不变；若 $c<0$，则符号反转。零向量的范数为 0，所以没有定义。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "余弦距离与归一化向量",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把相似度换算成距离”，严格地说，是余弦距离 $1-\\cos\\theta$（介于 0 与 2 之间），对归一化为长度 1 的向量有下面的关系。"
+        ],
+        "formulas": [
+          "\\|\\mathbf x\\|_2=\\|\\mathbf y\\|_2=1\\ \\Longrightarrow\\ \\|\\mathbf x-\\mathbf y\\|_2^2=2-2\\,\\mathbf x\\cdot\\mathbf y=2(1-\\cos\\theta)"
+        ],
+        "after": [
+          "这是把长度 1 代入 $\\|\\mathbf x-\\mathbf y\\|_2^2=\\|\\mathbf x\\|_2^2+\\|\\mathbf y\\|_2^2-2\\,\\mathbf x\\cdot\\mathbf y$ 得到的式子。对归一化后的向量，无论用欧氏距离、余弦相似度还是内积来排列接近程度，顺序都相同。",
+          "有时也直接把未归一化的内积 $\\mathbf x\\cdot\\mathbf y$ 当作相似度使用（如 Attention 的分数）。这时不只是方向，长度也会影响值。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "马氏距离",
+        "fold": null,
+        "paragraphs": [
+          "前面说的“把离散程度和相关性也考虑进去的距离”，严格地说，是从平均为 $\\boldsymbol\\mu$、协方差矩阵为 $\\Sigma$（正定、有逆矩阵）的分布来看点 $\\mathbf x$ 的下述马氏距离。"
+        ],
+        "formulas": [
+          "d_M(\\mathbf x,\\boldsymbol\\mu)=\\sqrt{(\\mathbf x-\\boldsymbol\\mu)^\\top\\Sigma^{-1}(\\mathbf x-\\boldsymbol\\mu)}",
+          "\\Sigma=\\operatorname{diag}(\\sigma_1^2,\\dots,\\sigma_d^2)\\ \\Longrightarrow\\ d_M(\\mathbf x,\\boldsymbol\\mu)=\\sqrt{\\sum_{i=1}^{d}\\Bigl(\\frac{x_i-\\mu_i}{\\sigma_i}\\Bigr)^2}"
+        ],
+        "after": [
+          "若 $\\Sigma=I$（不相关且方差都为 1），则与欧氏距离一致。如第 2 个式子所示，不相关（$\\Sigma$ 为对角矩阵）时，它就是把各变量除以标准差（标准化）后偏离的欧氏距离。",
+          "$d_M$ 为定值的点的集合，是以 $\\Sigma$ 的特征向量方向为轴的椭圆（3 维及以上为椭球）。即使改变单位（例：把 cm 换成 m），只要用同样的单位重新求平均和协方差矩阵，值就不变；所以在异常检测中，它被用来衡量“从分布的形状来看偏离了多少”。",
+          "易错点：夹在中间的不是 $\\Sigma$，而是逆矩阵 $\\Sigma^{-1}$。另外，注意不要把它与开平方之前的 $d_M^2$（马氏距离的平方）混淆。"
+        ],
+        "back": true
+      },
+      {
+        "heading": "推导：马氏距离是“白化”之后的欧氏距离",
+        "fold": "derivation",
+        "paragraphs": [
+          "$\\Sigma$ 是实对称正定矩阵，所以如“特征值与奇异值”一节所述，可以写成 $\\Sigma=Q\\Lambda Q^\\top$（$Q$ 为正交矩阵，$\\Lambda=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_d)$，$\\lambda_i>0$），并且 $\\Sigma^{-1}=Q\\Lambda^{-1}Q^\\top$。令 $\\mathbf z=\\Lambda^{-1/2}Q^\\top(\\mathbf x-\\boldsymbol\\mu)$，则下式成立。"
+        ],
+        "formulas": [
+          "d_M(\\mathbf x,\\boldsymbol\\mu)^2=(\\mathbf x-\\boldsymbol\\mu)^\\top Q\\Lambda^{-1/2}\\Lambda^{-1/2}Q^\\top(\\mathbf x-\\boldsymbol\\mu)=\\mathbf z^\\top\\mathbf z=\\|\\mathbf z\\|_2^2"
+        ],
+        "after": [
+          "也就是说，旋转到特征向量的轴上（$Q^\\top$），再把每条轴除以该方向的标准差 $\\sqrt{\\lambda_i}$（$\\Lambda^{-1/2}$），离散程度在所有方向上都变为 1，相关性变为 0（白化）。在那里的欧氏距离就是马氏距离；$d_M=1$ 的椭圆在各特征向量方向上的半径为 $\\sqrt{\\lambda_i}$。"
+        ]
+      },
+      {
+        "heading": "拓展：与多元正态分布的联系",
+        "fold": "advanced",
+        "paragraphs": [
+          "当 $\\mathbf x$ 服从 $d$ 维多元正态分布 $\\mathcal N(\\boldsymbol\\mu,\\Sigma)$ 时，概率密度为下面的形式，$d_M$ 相同的点，密度也相同。"
+        ],
+        "formulas": [
+          "f(\\mathbf x)=\\frac{1}{(2\\pi)^{d/2}\\,(\\det\\Sigma)^{1/2}}\\exp\\Bigl(-\\frac12\\,d_M(\\mathbf x,\\boldsymbol\\mu)^2\\Bigr)"
+        ],
+        "after": [
+          "这时 $d_M^2$ 服从自由度为 $d$ 的卡方分布。在异常检测中，有时会这样确定阈值：若 $d_M^2$ 超过卡方分布的上侧分位点（例如上侧 1% 分位点），就判为异常。"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "分别求 2 个点 $\\mathbf a=(0,3)$ 与 $\\mathbf b=(4,0)$ 的欧氏距离、曼哈顿距离和切比雪夫距离。",
+        "steps": [
+          "各分量之差的绝对值为 $|0-4|=4$，$|3-0|=3$。",
+          "欧氏距离为 $\\sqrt{4^2+3^2}=\\sqrt{25}=5$。",
+          "曼哈顿距离为 $4+3=7$，切比雪夫距离为 $\\max(4,3)=4$。符合 $d_\\infty\\le d_2\\le d_1$ 的顺序。"
+        ],
+        "answer": "欧氏距离为 $5$，曼哈顿距离为 $7$，切比雪夫距离为 $4$。"
+      },
+      {
+        "prompt": "求向量 $\\mathbf u=(1,1)$ 与 $\\mathbf v=(1,0)$ 的余弦相似度（保留到小数点后第2位）。另外，把 $\\mathbf u$ 换成 $(5,5)$，值会怎样？",
+        "steps": [
+          "内积为 $1\\times1+1\\times0=1$。",
+          "范数为 $\\|\\mathbf u\\|_2=\\sqrt2$，$\\|\\mathbf v\\|_2=1$。",
+          "余弦相似度为 $\\frac{1}{\\sqrt2}\\approx0.71$（夹角 $45^\\circ$）。",
+          "$(5,5)=5\\mathbf u$ 是正数倍，所以方向不变，余弦相似度仍约为 0.71（欧氏距离会改变）。"
+        ],
+        "answer": "余弦相似度约为 $0.71$，把 $\\mathbf u$ 换成 $(5,5)$ 也不变。"
+      },
+      {
+        "prompt": "2 个变量的平均为 $\\boldsymbol\\mu=(0,0)$，协方差矩阵为 $\\Sigma=\\begin{pmatrix}1&0.5\\\\0.5&1\\end{pmatrix}$。求点 $A=(1,1)$ 和 $B=(1,-1)$ 的马氏距离，并与欧氏距离比较。",
+        "steps": [
+          "由 2×2 逆矩阵公式 $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$，得 $\\det\\Sigma=1-0.25=0.75$，$\\Sigma^{-1}=\\frac{1}{0.75}\\begin{pmatrix}1&-0.5\\\\-0.5&1\\end{pmatrix}$。",
+          "对偏离 $\\mathbf v=(v_1,v_2)$，$\\mathbf v^\\top\\Sigma^{-1}\\mathbf v=\\frac{v_1^2-v_1v_2+v_2^2}{0.75}$。",
+          "$A$：$\\frac{1-1+1}{0.75}=\\frac43$，所以 $d_M=\\sqrt{4/3}\\approx1.155$。",
+          "$B$：$\\frac{1+1+1}{0.75}=4$，所以 $d_M=\\sqrt4=2$。",
+          "两者的欧氏距离都是 $\\sqrt2\\approx1.414$。由于正相关，数据云向右上方伸展，所以位于该方向的 $A$ 偏离较小，横穿数据云的 $B$ 被判定为偏离较大。"
+        ],
+        "answer": "$A$ 的马氏距离约为 $1.155$，$B$ 为 $2$（两者的欧氏距离都约为 1.414）。"
+      }
+    ],
+    "summary": [
+      "$L_p$ 距离 $d_p=(\\sum|x_i-y_i|^p)^{1/p}$ 中，$p=1$ 是曼哈顿距离，$p=2$ 是欧氏距离，$p\\to\\infty$ 是切比雪夫距离（最大的差）；$L_2$ 对大的差（离群值）很敏感。",
+      "余弦相似度 $\\frac{\\mathbf x\\cdot\\mathbf y}{\\|\\mathbf x\\|_2\\|\\mathbf y\\|_2}\\in[-1,1]$ 只比较方向，放大正数倍也不变。余弦距离是 $1-\\cos\\theta$，对归一化向量有 $\\|\\mathbf x-\\mathbf y\\|_2^2=2(1-\\cos\\theta)$。",
+      "马氏距离 $\\sqrt{(\\mathbf x-\\boldsymbol\\mu)^\\top\\Sigma^{-1}(\\mathbf x-\\boldsymbol\\mu)}$ 是校正了离散程度和相关性的距离；$\\Sigma=I$ 时就是欧氏距离，不相关时就是标准化后偏离的欧氏距离。"
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -39,3 +39,28 @@ test('info-sorter: every card states an intent, and the first deal mixes the kin
   assert.equal(INFO_CARDS.find(c => c.id === 'deepfake').sub, '発信者の意図：有権者をだます目的で、ディープフェイクで作って流した');
   assert.equal(runs(seededOrder(INFO_CARDS, INFO_SEED).map(c => c.answer)), 0);
 });
+
+// English and Chinese: no Japanese left, the same cards, kinds and stops.
+import { INFO_BOXES, KINDS, STAGES, beforeSharing, defenseNames, infoBoxes, infoCards, kinds, stageNames } from './lesson-demos/ethics/generative-ai-risks-math.ts';
+const NOT_EN = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/, NOT_ZH = /[\u3040-\u30ff]/;
+
+test('info-sorter and injection-sim in English and Chinese', () => {
+  assert.deepEqual(infoCards(), INFO_CARDS);
+  assert.deepEqual(kinds(), KINDS);
+  assert.equal(simulate(1, { ...NO_DEFENSES, confirm: true }, 'ja').stops[0].text, '利用者に確認を求めて停止');
+  for (const [lang, bad] of [['en', NOT_EN], ['zh', NOT_ZH]]) {
+    const cards = infoCards(lang);
+    assert.deepEqual(cards.map(c => [c.id, c.answer]), INFO_CARDS.map(c => [c.id, c.answer]));
+    assert.deepEqual(seededOrder(cards, INFO_SEED).map(c => c.id), seededOrder(INFO_CARDS, INFO_SEED).map(c => c.id), 'the same deal');
+    assert.deepEqual(infoBoxes(lang).map(b => b.id), INFO_BOXES.map(b => b.id));
+    const sims = [1, 2, 3].flatMap(k => [simulate(k, { data: true, permission: true, confirm: true }, lang), simulate(k, NO_DEFENSES, lang)]);
+    const texts = [
+      ...cards.flatMap(c => [c.text, c.sub, c.why]), ...infoBoxes(lang).map(b => b.label), beforeSharing(lang),
+      ...Object.values(kinds(lang)).flatMap(k => [k.name, k.hidden]), ...Object.values(defenseNames(lang)), ...stageNames(lang),
+      ...sims.flatMap(s => s.stops.map(x => x.text)),
+    ];
+    for (const text of texts) { assert.ok(text, `${lang}: every text there`); assert.doesNotMatch(text, bad, `${lang}: ${text}`); }
+    assert.equal(stageNames(lang).length, STAGES.length);
+    assert.deepEqual(simulate(3, { ...NO_DEFENSES, data: true }, lang).stages, simulate(3, { ...NO_DEFENSES, data: true }).stages);
+  }
+});

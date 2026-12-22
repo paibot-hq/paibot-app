@@ -1,6 +1,35 @@
 // The reasoning behind history/knowledge-representation's demos (./knowledge-representation.tsx), apart so that the tests
 // can check it (../../knowledge-representation-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
+// The facts, conclusions, concepts and properties are named in Japanese inside (they are the ids the reasoning compares);
+// termText gives the words shown on the page in each language.
+const TERMS: Readonly<Record<string, Readonly<Record<'en' | 'zh', string>>>> = {
+  羽毛がある: { en: 'has feathers', zh: '有羽毛' },
+  泳ぐ: { en: 'swims', zh: '会游泳' },
+  飛べない: { en: 'cannot fly', zh: '不会飞' },
+  毛がある: { en: 'has fur', zh: '有毛' },
+  縞模様がある: { en: 'has stripes', zh: '有条纹' },
+  ひづめがある: { en: 'has hooves', zh: '有蹄' },
+  鳥である: { en: 'is a bird', zh: '是鸟' },
+  ペンギンである: { en: 'is a penguin', zh: '是企鹅' },
+  哺乳類である: { en: 'is a mammal', zh: '是哺乳动物' },
+  シマウマである: { en: 'is a zebra', zh: '是斑马' },
+  動物: { en: 'animal', zh: '动物' },
+  鳥: { en: 'bird', zh: '鸟' },
+  哺乳類: { en: 'mammal', zh: '哺乳动物' },
+  カナリア: { en: 'canary', zh: '金丝雀' },
+  ペンギン: { en: 'penguin', zh: '企鹅' },
+  犬: { en: 'dog', zh: '狗' },
+  柴犬: { en: 'Shiba Inu', zh: '柴犬' },
+  呼吸する: { en: 'breathes', zh: '会呼吸' },
+  翼を持つ: { en: 'has wings', zh: '有翅膀' },
+  飛べる: { en: 'can fly', zh: '会飞' },
+  黄色い: { en: 'is yellow', zh: '是黄色的' },
+};
+export const termText = (term: string, lang: Lang = 'ja'): string => (lang === 'ja' ? term : TERMS[term]?.[lang] ?? term);
+
 // --- inference-chain: forward and backward chaining over four rules ------------------------------------------------------
 
 export interface Rule { id: string; if: readonly string[]; then: string }
@@ -107,9 +136,33 @@ export function goalView(node: GoalNode, step: number): 'hidden' | 'pending' | '
   return node.status;
 }
 
+const STEP_TEXT = {
+  ja: {
+    expanded: (step: number, goal: string, rule: string, n: number) => `${step} 手目：「${goal}」を ${rule} でさかのぼり、条件${n}つをサブゴールにしました。`,
+    fact: (step: number, goal: string, ok: boolean) => `${step} 手目：「${goal}」は事実に${ok ? 'あります（成り立つ）' : 'ありません（不成立）'}。`,
+    holds: (goal: string) => `これで「${goal}」も成り立ちます。`,
+    cut: (goal: string) => `「${goal}」は成り立たないので、残りの条件は確かめません。`,
+    fails: (goal: string) => `「${goal}」は成り立ちません。`,
+  },
+  en: {
+    expanded: (step: number, goal: string, rule: string, n: number) => `Step ${step}: worked back from "${goal}" with ${rule} and made its ${n} conditions subgoals.`,
+    fact: (step: number, goal: string, ok: boolean) => `Step ${step}: "${goal}" is ${ok ? 'among the facts (holds)' : 'not among the facts (fails)'}.`,
+    holds: (goal: string) => ` So "${goal}" holds too.`,
+    cut: (goal: string) => ` "${goal}" doesn't hold, so the remaining conditions aren't checked.`,
+    fails: (goal: string) => ` "${goal}" doesn't hold.`,
+  },
+  zh: {
+    expanded: (step: number, goal: string, rule: string, n: number) => `第 ${step} 步：用 ${rule} 从“${goal}”回溯，把 ${n} 个条件作为子目标。`,
+    fact: (step: number, goal: string, ok: boolean) => `第 ${step} 步：“${goal}”${ok ? '在事实中（成立）' : '不在事实中（不成立）'}。`,
+    holds: (goal: string) => `这样“${goal}”也成立了。`,
+    cut: (goal: string) => `“${goal}”不成立，所以剩下的条件不再确认。`,
+    fails: (goal: string) => `“${goal}”不成立。`,
+  },
+} satisfies Record<Lang, Record<'expanded' | 'fact' | 'holds' | 'cut' | 'fails', unknown>>;
+
 // What backward chaining did at a step (1 … steps), in words: the goal handled at that step, expanded by its rule or looked
 // up among the facts, then what that settled above it (a rule's conclusion now known, the rest of its conditions skipped).
-export function backwardStepText(result: BackwardResult, step: number, rules: readonly Rule[] = RULES): string {
+export function backwardStepText(result: BackwardResult, step: number, rules: readonly Rule[] = RULES, lang: Lang = 'ja'): string {
   const path: GoalNode[] = [];
   const find = (n: GoalNode): boolean => {
     path.push(n);
@@ -118,21 +171,20 @@ export function backwardStepText(result: BackwardResult, step: number, rules: re
     return false;
   };
   if (!find(result.tree)) return '';
+  const t = STEP_TEXT[lang], word = (g: string) => termText(g, lang);
   const node = path[path.length - 1];
   let text: string;
   if (node.rule !== null) {
     const r = rules[node.rule];
-    text = `${step} 手目：「${node.goal}」を ${r.id} でさかのぼり、条件${r.if.length}つをサブゴールにしました。`;
+    text = t.expanded(step, word(node.goal), r.id, r.if.length);
   } else {
-    text = `${step} 手目：「${node.goal}」は事実に${node.status === 'ok' ? 'あります（成り立つ）' : 'ありません（不成立）'}。`;
+    text = t.fact(step, word(node.goal), node.status === 'ok');
   }
   // the conclusions above it that this step settled, nearest first
   for (const up of path.slice(0, -1).reverse()) {
     if (up.settledAt !== step) break;
-    if (up.status === 'ok') text += `これで「${up.goal}」も成り立ちます。`;
-    else text += up.children.some(c => c.status === 'skip')
-      ? `「${up.goal}」は成り立たないので、残りの条件は確かめません。`
-      : `「${up.goal}」は成り立ちません。`;
+    if (up.status === 'ok') text += t.holds(word(up.goal));
+    else text += up.children.some(c => c.status === 'skip') ? t.cut(word(up.goal)) : t.fails(word(up.goal));
   }
   return text;
 }

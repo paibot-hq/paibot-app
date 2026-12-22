@@ -2,8 +2,75 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
 import {
-  LOGITS, TOKENS, T_MAX, T_MIN, WORDS, angleDeg, argmax, clampLength, cosine, oneHot, pct, sampleIndex, softmaxT, type Vec2,
+  LOGITS, PROMPT, TOKENS, T_MAX, T_MIN, WORDS, angleDeg, argmax, clampLength, cosine, oneHot, pct, sampleIndex, softmaxT, type Vec2,
 } from './nlp-math';
+import { type Lang, useLang } from '../lang';
+
+const WV_T = {
+  ja: {
+    hot: 'one-hot では4単語が互いに直交するので、異なる単語どうしの類似度はすべて 0 です。',
+    pair: (a: string, b: string, cs: string, deg: number) => `${a} と ${b}：cos θ = ${cs}（θ = ${deg}°）`,
+    one: (a: string) => `${a} を選びました。もう1つ単語をタップしてください。`,
+    none: '単語を2つタップすると、間の角度とコサイン類似度を出します。',
+    title: '単語の矢印を動かして、コサイン類似度を見る',
+    aria: (r: number, status: string) => `4つの単語のベクトルを原点からの矢印で描いた図（範囲 −${r}〜${r}）。${status}`,
+    hotAria: 'one-hot 表現のベクトル',
+    axis: (j: number) => `軸 ${j}`,
+    simAria: 'one-hot 表現でのコサイン類似度の表',
+    simCaption: 'コサイン類似度（one-hot）',
+    doubled: (a: string) => `${a} の矢印は長さだけ2倍です（向きは同じ）。コサイン類似度は変わりません。`,
+    colon: '：',
+    gap: '　',
+    pick: '単語を選ぶ',
+    undouble: '2倍に戻す',
+    double: '長さだけ2倍にする',
+    toEmbed: '埋め込みに戻す',
+    toHot: 'one-hot にする',
+    reset: '最初に戻す',
+  },
+  en: {
+    hot: 'In one-hot encoding the 4 words are orthogonal to each other, so the similarity between any 2 different words is 0.',
+    pair: (a: string, b: string, cs: string, deg: number) => `${a} and ${b}: cos θ = ${cs} (θ = ${deg}°)`,
+    one: (a: string) => `You chose ${a}. Tap one more word.`,
+    none: 'Tap 2 words to see the angle between them and their cosine similarity.',
+    title: 'Move the word arrows and see the cosine similarity',
+    aria: (r: number, status: string) => `The vectors of 4 words drawn as arrows from the origin (range −${r} to ${r}). ${status}`,
+    hotAria: 'Vectors in one-hot encoding',
+    axis: (j: number) => `Axis ${j}`,
+    simAria: 'Table of cosine similarities in one-hot encoding',
+    simCaption: 'Cosine similarity (one-hot)',
+    doubled: (a: string) => `Only the length of the ${a} arrow is doubled (same direction). The cosine similarity doesn't change.`,
+    colon: ': ',
+    gap: '  ',
+    pick: 'Choose words',
+    undouble: 'Undo double',
+    double: 'Double the length only',
+    toEmbed: 'Back to embeddings',
+    toHot: 'Switch to one-hot',
+    reset: 'Reset',
+  },
+  zh: {
+    hot: '在 one-hot 表示中，4 个单词彼此正交，所以不同单词之间的相似度全都是 0。',
+    pair: (a: string, b: string, cs: string, deg: number) => `${a} 和 ${b}：cos θ = ${cs}（θ = ${deg}°）`,
+    one: (a: string) => `已选择 ${a}。请再点击 1 个单词。`,
+    none: '点击 2 个单词，就会显示它们之间的角度和余弦相似度。',
+    title: '移动单词的箭头，看余弦相似度',
+    aria: (r: number, status: string) => `把 4 个单词的向量画成从原点出发的箭头的图（范围 −${r}～${r}）。${status}`,
+    hotAria: 'one-hot 表示的向量',
+    axis: (j: number) => `轴 ${j}`,
+    simAria: 'one-hot 表示下的余弦相似度表',
+    simCaption: '余弦相似度（one-hot）',
+    doubled: (a: string) => `${a} 的箭头只是长度变为 2 倍（方向相同）。余弦相似度不变。`,
+    colon: '：',
+    gap: '　',
+    pick: '选择单词',
+    undouble: '恢复原长',
+    double: '只把长度变为 2 倍',
+    toEmbed: '回到嵌入',
+    toHot: '切换为 one-hot',
+    reset: '恢复初始状态',
+  },
+} satisfies Record<Lang, unknown>;
 
 // apps/nlp's demos. word-vectors (step 0): four words as arrows; drag a tip, tap two words for the angle and the cosine
 // similarity; double an arrow's length (the cosine stays), or switch to one-hot (every pair 0). next-token-temperature
@@ -28,6 +95,7 @@ function Arrow({ x1, y1, x2, y2, accent }: { x1: number; y1: number; x2: number;
 const GRIP_R = 22; // px round a tip that grabs it
 
 function WordVectors() {
+  const lang = useLang(), t = WV_T[lang];
   const [vs, setVs] = useState<Vec2[]>(WORDS.map(w => w.v));
   const [sel, setSel] = useState<number[]>([0, 1]); // in the order picked; the first is the one "2倍" acts on
   const [doubled, setDoubled] = useState<number | null>(null);
@@ -107,23 +175,23 @@ function WordVectors() {
     </g>;
   }
 
-  const name = (i: number) => WORDS[i].word;
+  const name = (i: number) => WORDS[i].word[lang];
   const vec = (v: Vec2) => `(${fmt(v[0], 1)}, ${fmt(v[1], 1)})`;
   let status: string;
-  if (hot) status = 'one-hot では4単語が互いに直交するので、異なる単語どうしの類似度はすべて 0 です。';
+  if (hot) status = t.hot;
   else if (pair) {
     const cs = cosine(drawn[pair[0]], drawn[pair[1]]);
-    status = `${name(pair[0])} と ${name(pair[1])}：cos θ = ${fmt(cs)}（θ = ${Math.round(angleDeg(drawn[pair[0]], drawn[pair[1]]))}°）`;
-  } else status = sel.length === 1 ? `${name(sel[0])} を選びました。もう1つ単語をタップしてください。` : '単語を2つタップすると、間の角度とコサイン類似度を出します。';
+    status = t.pair(name(pair[0]), name(pair[1]), fmt(cs), Math.round(angleDeg(drawn[pair[0]], drawn[pair[1]])));
+  } else status = sel.length === 1 ? t.one(name(sel[0])) : t.none;
 
   const pairs: [number, number][] = [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [1, 2]];
   const hotTable = oneHot(WORDS.length);
 
   return (
-    <DemoCard title="単語の矢印を動かして、コサイン類似度を見る">
+    <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap} hidden={hot}>
         <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
-          aria-label={`4つの単語のベクトルを原点からの矢印で描いた図（範囲 −${R}〜${R}）。${status}`}
+          aria-label={t.aria(R, status)}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           {ticks.map(k => <g key={k}>
             <line x1={X(k)} y1={pad} x2={X(k)} y2={size - pad} className={f.sLine} />
@@ -147,14 +215,14 @@ function WordVectors() {
         </svg>
       </div>
       {hot && <div className={f.readout}>
-        <table style={tableStyle} aria-label="one-hot 表現のベクトル">
-          <thead><tr><th style={cellStyle}></th>{WORDS.map((w, j) => <th key={j} style={cellStyle}>軸 {j + 1}</th>)}</tr></thead>
-          <tbody>{WORDS.map((w, i) => <tr key={i}><th style={cellStyle}>{w.word}</th>{hotTable[i].map((x, j) => <td key={j} style={cellStyle}>{x}</td>)}</tr>)}</tbody>
+        <table style={tableStyle} aria-label={t.hotAria}>
+          <thead><tr><th style={cellStyle}></th>{WORDS.map((w, j) => <th key={j} style={cellStyle}>{t.axis(j + 1)}</th>)}</tr></thead>
+          <tbody>{WORDS.map((w, i) => <tr key={i}><th style={cellStyle}>{w.word[lang]}</th>{hotTable[i].map((x, j) => <td key={j} style={cellStyle}>{x}</td>)}</tr>)}</tbody>
         </table>
-        <table style={{ ...tableStyle, marginTop: '.6rem' }} aria-label="one-hot 表現でのコサイン類似度の表">
-          <caption style={{ fontSize: '.85rem', color: 'var(--muted)' }}>コサイン類似度（one-hot）</caption>
-          <thead><tr><th style={cellStyle}></th>{WORDS.map((w, j) => <th key={j} style={cellStyle}>{w.word}</th>)}</tr></thead>
-          <tbody>{WORDS.map((w, i) => <tr key={i}><th style={cellStyle}>{w.word}</th>{WORDS.map((_, j) => <td key={j} style={cellStyle}>
+        <table style={{ ...tableStyle, marginTop: '.6rem' }} aria-label={t.simAria}>
+          <caption style={{ fontSize: '.85rem', color: 'var(--muted)' }}>{t.simCaption}</caption>
+          <thead><tr><th style={cellStyle}></th>{WORDS.map((w, j) => <th key={j} style={cellStyle}>{w.word[lang]}</th>)}</tr></thead>
+          <tbody>{WORDS.map((w, i) => <tr key={i}><th style={cellStyle}>{w.word[lang]}</th>{WORDS.map((_, j) => <td key={j} style={cellStyle}>
             {i === j ? '1.00' : <b>0.00</b>}</td>)}</tr>)}</tbody>
         </table>
       </div>}
@@ -162,34 +230,96 @@ function WordVectors() {
       {!hot && <div className={f.readout}>
         {pair && <span className={f.line}>a·b / (|a||b|) = {fmt(drawn[pair[0]][0] * drawn[pair[1]][0] + drawn[pair[0]][1] * drawn[pair[1]][1])} ÷
           ({fmt(Math.hypot(...drawn[pair[0]]))} × {fmt(Math.hypot(...drawn[pair[1]]))})</span>}
-        {doubled !== null && <span className={f.line}>{name(doubled)} の矢印は長さだけ2倍です（向きは同じ）。コサイン類似度は変わりません。</span>}
-        {pairs.map(([i, j]) => <span key={`${i}${j}`} className={f.line}>{name(i)}–{name(j)}：<b>{fmt(cosine(drawn[i], drawn[j]))}</b></span>)}
-        <span className={f.line}>{WORDS.map((w, i) => `${w.word} ${vec(drawn[i])}`).join('　')}</span>
+        {doubled !== null && <span className={f.line}>{t.doubled(name(doubled))}</span>}
+        {pairs.map(([i, j]) => <span key={`${i}${j}`} className={f.line}>{name(i)}–{name(j)}{t.colon}<b>{fmt(cosine(drawn[i], drawn[j]))}</b></span>)}
+        <span className={f.line}>{WORDS.map((w, i) => `${w.word[lang]} ${vec(drawn[i])}`).join(t.gap)}</span>
       </div>}
-      {!hot && <div className={f.row} role="group" aria-label="単語を選ぶ">
-        {WORDS.map((w, i) => <button key={w.word} type="button" className={f.button} aria-pressed={sel.includes(i)} onClick={() => pick(i)}>{w.word}</button>)}
+      {!hot && <div className={f.row} role="group" aria-label={t.pick}>
+        {WORDS.map((w, i) => <button key={w.word.ja} type="button" className={f.button} aria-pressed={sel.includes(i)} onClick={() => pick(i)}>{w.word[lang]}</button>)}
       </div>}
       <div className={f.row}>
         {!hot && <button type="button" className={f.button} disabled={first === null && doubled === null}
           onClick={() => setDoubled(doubled !== null && (first === null || doubled === first) ? null : first)}>
-          {doubled !== null && (first === null || doubled === first) ? '2倍に戻す' : '長さだけ2倍にする'}</button>}
-        <button type="button" className={f.button} aria-pressed={hot} onClick={() => setHot(!hot)}>{hot ? '埋め込みに戻す' : 'one-hot にする'}</button>
-        {!hot && <button type="button" className={f.button} onClick={() => { setVs(WORDS.map(w => w.v)); setDoubled(null); setSel([0, 1]); }}>最初に戻す</button>}
+          {doubled !== null && (first === null || doubled === first) ? t.undouble : t.double}</button>}
+        <button type="button" className={f.button} aria-pressed={hot} onClick={() => setHot(!hot)}>{hot ? t.toEmbed : t.toHot}</button>
+        {!hot && <button type="button" className={f.button} onClick={() => { setVs(WORDS.map(w => w.v)); setDoubled(null); setSel([0, 1]); }}>{t.reset}</button>}
       </div>
     </DemoCard>
   );
 }
 
-const T_PRESETS = [['ほぼ貪欲（T = 0.1）', 0.1], ['標準（T = 1.0）', 1.0], ['平ら（T = 3.0）', 3.0]] as const;
+const T_PRESETS = [
+  [{ ja: 'ほぼ貪欲（T = 0.1）', en: 'Almost greedy (T = 0.1)', zh: '近乎贪心（T = 0.1）' }, 0.1],
+  [{ ja: '標準（T = 1.0）', en: 'Standard (T = 1.0)', zh: '标准（T = 1.0）' }, 1.0],
+  [{ ja: '平ら（T = 3.0）', en: 'Flat (T = 3.0)', zh: '平坦（T = 3.0）' }, 3.0],
+] as const satisfies readonly (readonly [Record<Lang, string>, number])[];
+
+const NT_T = {
+  ja: {
+    cold: (t: string, tok: string) => `T = ${t}：「${tok}」がほぼ 100% です（貪欲に選ぶのとほぼ同じ）。`,
+    flat: (t: string) => `T = ${t}：順位は同じまま差が縮み、平らに近づきます。`,
+    mid: (t: string, tok: string, p: string) => `T = ${t}：1位は「${tok}」（${p}）。T を動かしても順位は変わりません。`,
+    title: '温度 T を動かして、次のトークンの確率を見る',
+    greedy: (t: string, tok: string, p: string) => `T = ${t} の分布で確率が最大の「${tok}」（確率 ${p}）を選びました（貪欲）。`,
+    sampled: (t: string, tok: string, p: string) => `T = ${t} の分布から「${tok}」（確率 ${p}）を引きました。`,
+    none: '次のトークンはまだ選んでいません。',
+    aria: (t: string, list: string) => `温度 ${t} のときの次のトークンの確率：${list}`,
+    listSep: '、',
+    temp: '温度 T',
+    sample: '1つサンプリング',
+    pickMax: '最大を選ぶ（貪欲）',
+    again: 'やり直す',
+    drawn: (n: number, list: string) => `これまでに引いた ${n} 回：${list}`,
+    countSep: '・',
+    formulaNote: '。T = 0 は割り算ができないので選べません（代わりに「最大を選ぶ」）。',
+  },
+  en: {
+    cold: (t: string, tok: string) => `T = ${t}: "${tok}" is almost 100% (almost the same as choosing greedily).`,
+    flat: (t: string) => `T = ${t}: the order stays the same while the differences shrink, and it gets close to flat.`,
+    mid: (t: string, tok: string, p: string) => `T = ${t}: first place is "${tok}" (${p}). Moving T doesn't change the order.`,
+    title: 'Move the temperature T and see the probabilities of the next token',
+    greedy: (t: string, tok: string, p: string) => `Chose "${tok}", the most probable in the distribution at T = ${t} (probability ${p}) (greedy).`,
+    sampled: (t: string, tok: string, p: string) => `Drew "${tok}" (probability ${p}) from the distribution at T = ${t}.`,
+    none: "The next token hasn't been chosen yet.",
+    aria: (t: string, list: string) => `Probabilities of the next token at temperature ${t}: ${list}`,
+    listSep: ', ',
+    temp: 'Temperature T',
+    sample: 'Sample one',
+    pickMax: 'Choose the max (greedy)',
+    again: 'Start over',
+    drawn: (n: number, list: string) => `Drawn so far, ${n} times: ${list}`,
+    countSep: ', ',
+    formulaNote: '. T = 0 can\'t be chosen because you can\'t divide by it (use "Choose the max" instead).',
+  },
+  zh: {
+    cold: (t: string, tok: string) => `T = ${t}：“${tok}”几乎是 100%（与贪心选择几乎相同）。`,
+    flat: (t: string) => `T = ${t}：顺序不变，差距缩小，接近平坦。`,
+    mid: (t: string, tok: string, p: string) => `T = ${t}：第 1 名是“${tok}”（${p}）。调节 T，顺序也不会变。`,
+    title: '调节温度 T，看下一个 token 的概率',
+    greedy: (t: string, tok: string, p: string) => `在 T = ${t} 的分布中选了概率最大的“${tok}”（概率 ${p}）（贪心）。`,
+    sampled: (t: string, tok: string, p: string) => `从 T = ${t} 的分布中抽到了“${tok}”（概率 ${p}）。`,
+    none: '还没有选下一个 token。',
+    aria: (t: string, list: string) => `温度为 ${t} 时下一个 token 的概率：${list}`,
+    listSep: '，',
+    temp: '温度 T',
+    sample: '采样 1 个',
+    pickMax: '选最大的（贪心）',
+    again: '重来',
+    drawn: (n: number, list: string) => `到目前为止抽了 ${n} 次：${list}`,
+    countSep: '、',
+    formulaNote: '。T = 0 无法做除法，所以不能选（可以改用“选最大的”）。',
+  },
+} satisfies Record<Lang, unknown>;
 
 function NextTokenTemperature() {
+  const lang = useLang(), tx = NT_T[lang], tokens = TOKENS[lang];
   const [t, setT] = useState(1.0);
   // What was picked, with the T and the probability at that moment (moving T afterwards does not change them).
   const [chosen, setChosen] = useState<{ index: number; how: 'sample' | 'greedy'; t: number; p: number } | null>(null);
-  const [counts, setCounts] = useState<number[]>(TOKENS.map(() => 0));
+  const [counts, setCounts] = useState<number[]>(LOGITS.map(() => 0));
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const p = softmaxT(LOGITS, t);
-  const w = Math.max(240, Math.min(width, 480)), rowH = 34, labelW = 108, pctW = 58, h = rowH * TOKENS.length + 4;
+  const w = Math.max(240, Math.min(width, 480)), rowH = 34, labelW = 108, pctW = 58, h = rowH * LOGITS.length + 4;
   const barMax = w - labelW - pctW;
   const top = argmax(p);
   const drawn = counts.reduce((a, b) => a + b, 0);
@@ -199,25 +329,25 @@ function NextTokenTemperature() {
     setChosen({ index: i, how: 'sample', t, p: p[i] });
     setCounts(old => old.map((x, j) => (j === i ? x + 1 : x)));
   };
-  const reset = () => { setChosen(null); setCounts(TOKENS.map(() => 0)); };
+  const reset = () => { setChosen(null); setCounts(LOGITS.map(() => 0)); };
 
   let note: string;
-  if (t <= 0.15) note = `T = ${fmt(t, 1)}：「${TOKENS[top]}」がほぼ 100% です（貪欲に選ぶのとほぼ同じ）。`;
-  else if (t >= 2.5) note = `T = ${fmt(t, 1)}：順位は同じまま差が縮み、平らに近づきます。`;
-  else note = `T = ${fmt(t, 1)}：1位は「${TOKENS[top]}」（${pct(p[top])}）。T を動かしても順位は変わりません。`;
+  if (t <= 0.15) note = tx.cold(fmt(t, 1), tokens[top]);
+  else if (t >= 2.5) note = tx.flat(fmt(t, 1));
+  else note = tx.mid(fmt(t, 1), tokens[top], pct(p[top]));
 
   return (
-    <DemoCard title="温度 T を動かして、次のトークンの確率を見る">
+    <DemoCard title={tx.title}>
       <p className={f.readout} aria-live="polite">
-        <span className={f.big}>今日はとても{chosen ? <span style={{ color: 'var(--accent)' }}>{TOKENS[chosen.index]}</span> : '…'}</span>
-        <span className={f.line}>{chosen ? (chosen.how === 'greedy' ? `T = ${fmt(chosen.t, 1)} の分布で確率が最大の「${TOKENS[chosen.index]}」（確率 ${pct(chosen.p)}）を選びました（貪欲）。`
-          : `T = ${fmt(chosen.t, 1)} の分布から「${TOKENS[chosen.index]}」（確率 ${pct(chosen.p)}）を引きました。`) : '次のトークンはまだ選んでいません。'}</span>
+        <span className={f.big}>{PROMPT[lang]}{chosen ? <span style={{ color: 'var(--accent)' }}>{tokens[chosen.index]}</span> : '…'}</span>
+        <span className={f.line}>{chosen ? (chosen.how === 'greedy' ? tx.greedy(fmt(chosen.t, 1), tokens[chosen.index], pct(chosen.p))
+          : tx.sampled(fmt(chosen.t, 1), tokens[chosen.index], pct(chosen.p))) : tx.none}</span>
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`温度 ${fmt(t, 1)} のときの次のトークンの確率：${TOKENS.map((x, i) => `${x} ${pct(p[i])}`).join('、')}`}>
-          {TOKENS.map((token, i) => {
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={tx.aria(fmt(t, 1), tokens.map((x, i) => `${x} ${pct(p[i])}`).join(tx.listSep))}>
+          {tokens.map((token, i) => {
             const y = 2 + i * rowH, bw = Math.max(p[i] > 0 ? 1.5 : 0, p[i] * barMax);
-            return <g key={token}>
+            return <g key={i}>
               <text x={0} y={y + rowH / 2 + 4} className={i === chosen?.index ? f.tAccent : f.tText}>{token}</text>
               <text x={labelW - 6} y={y + rowH / 2 + 4} textAnchor="end" className={f.tMuted}>z = {fmt(LOGITS[i], 1)}</text>
               <rect x={labelW} y={y + 6} width={barMax} height={rowH - 12} className={f.fSoft} />
@@ -228,18 +358,18 @@ function NextTokenTemperature() {
         </svg>
       </div>
       <p className={f.status} aria-live="polite">{note}</p>
-      <DemoStepper label="温度 T" valueText={fmt(t, 1)} min={T_MIN} max={T_MAX} step={0.1} value={t}
+      <DemoStepper label={tx.temp} valueText={fmt(t, 1)} min={T_MIN} max={T_MAX} step={0.1} value={t}
         onChange={x => setT(clamp(Math.round(x * 10) / 10, T_MIN, T_MAX))} />
       <div className={f.row}>
-        {T_PRESETS.map(([label, x]) => <button key={label} type="button" className={f.button} aria-pressed={t === x} onClick={() => setT(x)}>{label}</button>)}
+        {T_PRESETS.map(([label, x]) => <button key={x} type="button" className={f.button} aria-pressed={t === x} onClick={() => setT(x)}>{label[lang]}</button>)}
       </div>
       <div className={f.row}>
-        <button type="button" className={f.button} onClick={sample}>1つサンプリング</button>
-        <button type="button" className={f.button} onClick={() => setChosen({ index: argmax(p), how: 'greedy', t, p: p[argmax(p)] })}>最大を選ぶ（貪欲）</button>
-        <button type="button" className={f.button} disabled={!chosen && drawn === 0} onClick={reset}>やり直す</button>
+        <button type="button" className={f.button} onClick={sample}>{tx.sample}</button>
+        <button type="button" className={f.button} onClick={() => setChosen({ index: argmax(p), how: 'greedy', t, p: p[argmax(p)] })}>{tx.pickMax}</button>
+        <button type="button" className={f.button} disabled={!chosen && drawn === 0} onClick={reset}>{tx.again}</button>
       </div>
-      {drawn > 0 && <p className={f.readout}>これまでに引いた {drawn} 回：{TOKENS.map((x, i) => `${x} ${counts[i]}`).join('・')}</p>}
-      <p className={f.readout}>p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T)。T = 0 は割り算ができないので選べません（代わりに「最大を選ぶ」）。</p>
+      {drawn > 0 && <p className={f.readout}>{tx.drawn(drawn, tokens.map((x, i) => `${x} ${counts[i]}`).join(tx.countSep))}</p>}
+      <p className={f.readout}>p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T){tx.formulaNote}</p>
     </DemoCard>
   );
 }

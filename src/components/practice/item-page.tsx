@@ -15,10 +15,11 @@ import styles from './practice.module.css';
 
 // <book>/<unit>/<item>: as math's item page (routes/math-item.tsx), top to bottom: what you learn (the topics), links within
 // the page, the lesson (./lesson.tsx: つかむ, きっちり, worked examples, summary) if it has passed review, the practice sets
-// (練習1, 2, ...) and the previous and next items of the unit. The lesson, problems and explanations are in Japanese. A book
+// (練習1, 2, ...) and the previous and next items of the unit. The lesson, problems and explanations are in Japanese, or in
+// lessonLang where the book has translated them (AI・DS: tools/ai-ds/i18n.server.ts). A book
 // with demos draws them in the lesson's steps through renderDemo.
-export default function PracticeItemPage({ book, unit, item, exams, lesson, neighbors, sets, related, connections, renderDemo }: {
-  book: PracticeBook; unit: string; item: string; exams: readonly string[]; lesson: PracticeLesson | null;
+export default function PracticeItemPage({ book, unit, item, exams, lesson, lessonLang = 'ja', neighbors, sets, related, connections, renderDemo }: {
+  book: PracticeBook; unit: string; item: string; exams: readonly string[]; lesson: PracticeLesson | null; lessonLang?: string;
   neighbors: { previous: string | null; next: string | null }; sets: { id: string; ready: boolean }[];
   related?: ReactNode;
   connections?: ReactNode;
@@ -55,8 +56,8 @@ export default function PracticeItemPage({ book, unit, item, exams, lesson, neig
         {ti('start')}{sets.length > 1 && <span className={page.startSet}>{tp('setLabel', { n: start.id })}</span>}
       </Link>}
       {connections}
-      {locale !== 'ja' && <p className={page.description}><small>{t('problemsInJapanese')}</small></p>}
-      {lesson && <PracticeLessonView lesson={lesson} renderDemo={renderDemo} />}
+      {locale !== lessonLang && <p className={page.description}><small>{t('problemsInJapanese')}</small></p>}
+      {lesson && <PracticeLessonView lesson={lesson} lang={lessonLang} renderDemo={renderDemo} />}
       <h2 id="practice" className={page.choose}>{tp('chooseSet')}</h2>
       <ul className={page.sets}>
         {sets.map(set => <li key={set.id}>

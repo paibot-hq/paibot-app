@@ -1,10 +1,20 @@
 // The joins behind dataeng/sql-joins' join-rows demo (./sql-joins.tsx): customers and orders joined on cid (INNER, LEFT,
 // RIGHT, FULL OUTER), the cross product, and the condition o.amount >= 1000 written nowhere, in ON or in WHERE. Apart so
-// that the tests can check it against SQLite (../../sql-joins-demo.test.mjs).
+// that the tests can check it against SQLite (../../sql-joins-demo.test.mjs). The names are kept in Japanese (the data);
+// customerName shows one in the page's language.
+
+import type { Lang } from '../lang';
 
 export interface Customer { cid: number; name: string }
 export interface Order { oid: number; cid: number; amount: number }
 export const CUSTOMERS: Customer[] = [{ cid: 1, name: '森田' }, { cid: 2, name: '金子' }, { cid: 3, name: '西村' }];
+// The customers' names as the translated lesson writes them.
+const NAMES: Record<string, Record<Lang, string>> = {
+  森田: { ja: '森田', en: 'Morita', zh: '森田' },
+  金子: { ja: '金子', en: 'Kaneko', zh: '金子' },
+  西村: { ja: '西村', en: 'Nishimura', zh: '西村' },
+};
+export const customerName = (name: string, lang: Lang = 'ja') => NAMES[name]?.[lang] ?? name;
 export const ORDERS: Order[] = [
   { oid: 201, cid: 1, amount: 1200 },
   { oid: 202, cid: 3, amount: 400 },

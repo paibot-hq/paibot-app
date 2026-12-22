@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LOGITS, WORDS, argmax, clampLength, cosine, cosineMatrix, oneHot, pct, sampleIndex, softmaxT } from './lesson-demos/apps/nlp-math.ts';
+import { LOGITS, PROMPT, TOKENS, WORDS, argmax, clampLength, cosine, cosineMatrix, oneHot, pct, sampleIndex, softmaxT } from './lesson-demos/apps/nlp-math.ts';
 
-const v = word => WORDS.find(w => w.word === word).v;
+const v = word => WORDS.find(w => w.word.ja === word).v;
 
 test('word-vectors: the starting cosine similarities', () => {
   const want = [['犬', '猫', '0.98'], ['犬', '車', '0.00'], ['犬', '走る', '0.76'], ['猫', '走る', '0.88'], ['車', '走る', '0.65'], ['猫', '車', '0.22']];
@@ -56,4 +56,15 @@ test('next-token-temperature: greedy and sampling', () => {
   assert.equal(sampleIndex(p, 0.5), 1);
   assert.equal(sampleIndex(p, 0.85), 2);
   assert.equal(sampleIndex(p, 0.9999999), 2);
+});
+
+test('the words in English and Chinese: no Japanese, one per word or logit', () => {
+  const kana = /[\u3040-\u30ff]/, cjk = /[\u3040-\u30ff\u3400-\u9fff]/;
+  for (const lang of ['en', 'zh']) {
+    const bad = lang === 'en' ? cjk : kana;
+    assert.equal(TOKENS[lang].length, LOGITS.length);
+    for (const text of [...TOKENS[lang], PROMPT[lang], ...WORDS.map(w => w.word[lang])]) assert.ok(text && !bad.test(text), `${lang}: ${text}`);
+  }
+  assert.deepEqual(TOKENS.ja, ['暑い', '寒い', '眠い', '楽しい', '静か']);
+  assert.equal(PROMPT.ja, '今日はとても');
 });

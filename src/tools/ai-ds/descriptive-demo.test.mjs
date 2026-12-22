@@ -48,3 +48,12 @@ test('box-strip: stacks and snapping', () => {
   assert.equal(snapValue(-3), 0);
   assert.equal(snapValue(51), 50);
 });
+
+test('box-strip: the preset labels in en and zh have no Japanese', () => {
+  assert.equal(PRESETS[0].label.ja, 'そろった10個');
+  for (const p of PRESETS) {
+    assert.ok(p.label.en && p.label.zh);
+    assert.ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(p.label.en) && !/[\u3040-\u30ff]/.test(p.label.zh));
+  }
+  assert.ok(PRESETS[0].label.en.includes('10') && PRESETS[0].label.zh.includes('10'));
+});

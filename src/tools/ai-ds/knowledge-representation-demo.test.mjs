@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  INITIAL_FACTS, RULES, backward, backwardStepText, derivedIsa, forwardTrace, goalView, inherit,
+  BASE_FACTS, INITIAL_FACTS, ISA, NET_NODES, OWN_PROPS, RULES, backward, backwardStepText, derivedIsa, forwardTrace, goalView, inherit, termText,
 } from './lesson-demos/history/knowledge-representation-math.ts';
 
 const end = states => states[states.length - 1];
@@ -71,4 +71,33 @@ test('inference-chain: what each backward step says', () => {
     const b = backward(g, on);
     for (let t = 1; t <= b.steps; t++) assert.match(backwardStepText(b, t), new RegExp(`^${t} 手目：`));
   }
+});
+
+const JA = /[\u3040-\u30ff]/, CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
+
+test('inference-chain and semantic-net: en and zh words', () => {
+  const words = [...BASE_FACTS, ...RULES.map(r => r.then), ...NET_NODES, ...Object.values(OWN_PROPS).flat(), '飛べない'];
+  for (const w of words) {
+    assert.equal(termText(w), w, 'ja: the word itself');
+    assert.doesNotMatch(termText(w, 'en'), CJK, w);
+    assert.doesNotMatch(termText(w, 'zh'), JA, w);
+  }
+  assert.equal(termText('ペンギン', 'en'), 'penguin');
+  const r = backward('ペンギンである', INITIAL_FACTS);
+  assert.equal(backwardStepText(r, 1, RULES, 'en'), 'Step 1: worked back from "is a penguin" with R2 and made its 3 conditions subgoals.');
+  assert.equal(backwardStepText(r, 3, RULES, 'en'), 'Step 3: "has feathers" is among the facts (holds). So "is a bird" holds too.');
+  assert.equal(backwardStepText(r, 3, RULES, 'zh'), '第 3 步：“有羽毛”在事实中（成立）。这样“是鸟”也成立了。');
+  const no = backward('ペンギンである', ['羽毛がある', '飛べない']);
+  assert.equal(backwardStepText(no, 4, RULES, 'en'), 'Step 4: "swims" is not among the facts (fails). "is a penguin" doesn\'t hold, so the remaining conditions aren\'t checked.');
+  for (const g of ['ペンギンである', 'シマウマである']) for (const on of [INITIAL_FACTS, [], ['毛がある', '縞模様がある', 'ひづめがある']]) {
+    const b = backward(g, on);
+    for (let t = 1; t <= b.steps; t++) {
+      const en = backwardStepText(b, t, RULES, 'en'), zh = backwardStepText(b, t, RULES, 'zh');
+      assert.match(en, new RegExp(`^Step ${t}: `));
+      assert.match(zh, new RegExp(`^第 ${t} 步：`));
+      assert.doesNotMatch(en, CJK);
+      assert.doesNotMatch(zh, JA);
+    }
+  }
+  assert.ok(Object.keys(ISA).every(n => !JA.test(termText(n, 'zh'))));
 });

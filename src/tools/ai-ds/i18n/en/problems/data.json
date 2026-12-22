@@ -1,0 +1,252 @@
+{
+  "data-001": {
+    "question": "Which of the following is the most appropriate example of structured data? Choose 1.",
+    "choices": [
+      "Audio files of calls between customers and agents, recorded at a call center",
+      "An HR table with columns for employee ID, department, year of hire, and base salary",
+      "Image files of products photographed on the production line for visual inspection",
+      "The subject lines and body text of inquiry emails received from customers"
+    ],
+    "explanation": "Structured data is data whose items (columns) and their types are fixed in advance, like a table of rows and columns; the HR table is an example. Audio, images, and email text are unstructured data without a fixed column shape, and analyzing them requires converting them into numeric representations."
+  },
+  "data-002": {
+    "question": "Of the data a retail company gathered to plan a new store opening, which is the most appropriate example of secondary data for this company? Choose 1.",
+    "choices": [
+      "Survey answers that participants filled in on the spot at a tasting event the company held",
+      "The number of passersby by time of day, counted by the company's own staff standing in front of a candidate site",
+      "Population statistics by area that the government collected to understand the population and has published",
+      "Results of an experiment the company's own research lab ran to test the effect of a new display method"
+    ],
+    "explanation": "Secondary data means using existing data that another person or organization collected for a different purpose. Population statistics published by the government are an example. The tasting-event survey, the count of passersby, and the display-method experiment are all primary data that this company newly collected for its own purpose."
+  },
+  "data-003": {
+    "question": "Japan's \"Basic Guidelines on Open Data\" (decided May 30, 2017 (Heisei 29); revised July 5, 2024 (Reiwa 6)) define open data as data published in a form to which rules allowing secondary use, whether for commercial or non-commercial purposes, apply, that is suitable for machine reading, and that can be used free of charge. Of the following statistical data published by a city, choose the 1 that meets all of this definition.",
+    "choices": [
+      "A CSV file published free of charge, with terms of use that allow secondary use, whether commercial or non-commercial",
+      "Data published free of charge that allows secondary use, whether commercial or non-commercial, but is provided only as a PDF of a scanned paper report",
+      "A CSV file with terms of use that allow secondary use, whether commercial or non-commercial, but which requires paying a usage fee to obtain",
+      "A CSV file published free of charge, but whose terms of use prohibit commercial use"
+    ],
+    "explanation": "The source is Section 2, \"Definition of Open Data,\" of the \"Basic Guidelines on Open Data\" (decided May 30, 2017 (Heisei 29) by the Strategic Headquarters for the Promotion of an Advanced Information and Telecommunications Network Society (IT Strategic Headquarters) and the Strategic Council for the Promotion of Public and Private Data Utilization; revised July 5, 2024 (Reiwa 6)), and all 3 are required: rules allowing secondary use, suitability for machine reading, and being free of charge. An image PDF can't be processed automatically by a program, so it isn't suitable for machine reading; paid data fails the free-of-charge condition; and data that prohibits commercial use fails the secondary-use condition."
+  },
+  "data-004": {
+    "question": "Which of the following statements about data formats is incorrect? Choose 1.",
+    "choices": [
+      "A CSV file where every row has the same number of columns and each column means the same thing can be read directly as a table of rows and columns, so it can be treated as structured data.",
+      "JSON and XML show their structure with keys or tags, but records may differ in which items they have; they're called semi-structured data.",
+      "To feed text into a machine learning model, you need to convert it into a numeric representation, such as word counts or embedding vectors.",
+      "Images are stored as sequences of numbers called pixel values, so they're classified as structured data that a spreadsheet can aggregate item by item as they are."
+    ],
+    "explanation": "Inside, an image is a sequence of pixel values, but what each pixel represents differs from image to image, and it can't be aggregated as an item with a fixed meaning like \"age,\" so it's classified as unstructured data. A CSV with consistent columns is structured data, and JSON and XML are semi-structured data. Feeding text into a model requires converting it into a numeric representation."
+  },
+  "data-005": {
+    "question": "To build a segmentation model that estimates tumor regions in medical images pixel by pixel, 3 doctors drew the correct regions on the same images, but each doctor drew the tumor boundaries very differently, and agreement was low. Which is the most appropriate way to proceed with annotation? Choose 1.",
+    "choices": [
+      "Write a specification showing the judgment criteria and confusing cases, have several doctors label some of the images to check agreement, and resolve disagreements by discussion before continuing.",
+      "To simplify the work, attach just 1 label per image, \"tumor / no tumor.\" This gives the same information as the correct region at the pixel level.",
+      "Don't set criteria; instead, increase the number of images each doctor labels. With enough images, the differences in criteria between doctors average out and disappear, and the correct boundaries are learned.",
+      "Adopt as correct only the annotations of the doctor who finished fastest, and don't use the other doctors' results, so that the criteria are unified into 1 set."
+    ],
+    "explanation": "A model learns label differences as they are, so the basic approach is to write a specification setting out the judgment criteria and borderline cases, check agreement among several people (with the kappa coefficient or similar), and resolve disagreements. A whole-image tumor/no-tumor label doesn't give the correct region at the pixel level. Systematic differences in criteria between doctors don't disappear with more images, and speed of work is no evidence of correctness."
+  },
+  "data-006": {
+    "question": "The training data for a feature is $15,\\ 23,\\ 30,\\ 47,\\ 55$. When you apply min-max normalization (mapping the minimum to 0 and the maximum to 1) using the training data's minimum and maximum, find the transformed value of $30$. (If needed, round to 3 decimal places.)",
+    "choices": [
+      "$0.545$",
+      "$0.625$",
+      "$0.375$",
+      "$-0.100$"
+    ],
+    "explanation": "The minimum is $15$ and the maximum is $55$, so $(30-15)/(55-15)=15/40=0.375$. $0.545$ is $30/55$, just dividing by the maximum, and $0.625$ is the mistake of using the distance from the maximum, $(55-30)/40$. $-0.1$ is the value obtained by subtracting the mean $34$ and then dividing by the range, which isn't min-max normalization."
+  },
+  "data-007": {
+    "question": "You standardize the 5 values $4,\\ 8,\\ 10,\\ 12,\\ 16$ using the mean and the standard deviation (the square root of the variance obtained by dividing the sum of squared deviations by $n$). Find the standardized value of $16$. (If needed, round to 2 decimal places.)",
+    "choices": [
+      "$1.5$",
+      "$1.34$",
+      "$0.38$",
+      "$4$"
+    ],
+    "explanation": "The mean is $10$, the sum of squared deviations is $36+4+0+4+36=80$, the variance dividing by $n=5$ is $16$, and the standard deviation is $4$. So it's $(16-10)/4=1.5$. $1.34$ uses the standard deviation dividing by $n-1$, $\\sqrt{20}\\approx4.47$; $0.38$ divides by the variance $16$ instead of the standard deviation; and $4$ is $16/4$ without subtracting the mean."
+  },
+  "data-008": {
+    "question": "A column has 2 missing values out of 7, and the observed values are $6,\\ 9,\\ 12,\\ 15,\\ 18$. After filling each of the 2 missing values with the mean of the observed values, find the variance of all 7 values (the sum of squared deviations divided by $n=7$). (If needed, round to 2 decimal places.)",
+    "choices": [
+      "$18$",
+      "$15$",
+      "$22.5$",
+      "$12.86$"
+    ],
+    "explanation": "The mean of the observed values is $12$, and the 2 filled values have deviations of $0$, so the sum of squared deviations stays at the observed values' $36+9+0+9+36=90$. Dividing this by $7$ gives about $12.86$, smaller than the variance before filling, $90/5=18$. Note that mean imputation makes the spread look smaller. $15$ is the value after filling divided by $n-1=6$, and $22.5$ is the unbiased variance of the 5 observed values, dividing by $n-1=4$."
+  },
+  "data-009": {
+    "question": "A table has, as explanatory variables, 3 numeric columns and the nominal variables \"sex\" (2 categories), \"region\" (4 categories), and \"payment method\" (5 categories) (the target variable is in a separate column). To use them in linear regression with an intercept, you convert the nominal variables into dummy variables that drop 1 reference category ($k-1$ columns of 0/1 for $k$ categories) and use the numeric columns as they are. Find the number of explanatory-variable columns after conversion.",
+    "choices": [
+      "$14$",
+      "$11$",
+      "$6$",
+      "$8$"
+    ],
+    "explanation": "There are $(2-1)+(4-1)+(5-1)=8$ dummy-variable columns, and adding the 3 numeric columns gives $11$ columns. $14$ is the case of making $k$ columns each without dropping a reference category ($3+2+4+5$), which causes multicollinearity that completely overlaps with the intercept. $6$ is the case of label encoding, turning each nominal variable into 1 integer column, and $8$ forgets to count the numeric columns."
+  },
+  "data-010": {
+    "question": "You standardize a feature, train a model, and evaluate it by applying the same transform to the test data. The training data's values are $20,\\ 24,\\ 28,\\ 32,\\ 36$, and one value in the test data is $44$. Using the correct procedure, which doesn't make the evaluation optimistic, find the standardized value of the test value $44$. Use as the standard deviation the square root of the variance obtained by dividing the sum of squared deviations by $n$. (If needed, round to 2 decimal places.)",
+    "choices": [
+      "$1.69$",
+      "$2.53$",
+      "$2.83$",
+      "$1.5$"
+    ],
+    "explanation": "Compute the mean and standard deviation from the training data only, and transform the test data with those values. The training data's mean is $28$, the sum of squared deviations is $160$, and the standard deviation is $\\sqrt{32}\\approx5.66$, so it's $(44-28)/5.66\\approx2.83$. $1.69$ is the value when the mean and standard deviation are computed from 6 values including the test value, which is leakage: information from the evaluation data leaks into the transform. $2.53$ uses the standard deviation dividing by $n-1$, and $1.5$ is the training data's min-max normalization, $(44-20)/16$."
+  },
+  "data-011": {
+    "question": "Which is the most appropriate description of feature engineering? Choose 1.",
+    "choices": [
+      "The work of searching for hyperparameters such as the learning rate or tree depth so that performance on the validation data is highest.",
+      "The work of making a trained model smaller and lighter without losing much accuracy, so that inference runs faster.",
+      "The work of having people attach correct labels or tags to data such as images and text to create training data.",
+      "The work of creating variables useful for prediction by transforming, combining, or aggregating the original data, and of selecting them."
+    ],
+    "explanation": "Feature engineering is the work of creating variables that extract information related to the goal, transforming them, and selecting them. Hyperparameter search is tuning the model's settings, making a model smaller and lighter is model compression, and attaching correct labels is annotation; all of these are separate tasks."
+  },
+  "data-012": {
+    "question": "Which is the most appropriate description of the curse of dimensionality? Choose 1.",
+    "choices": [
+      "As the number of features (the dimension) grows, data becomes sparse in the space, and the amount of data needed to get the same accuracy increases sharply.",
+      "Adding features usually makes the fit to the training data worse, and underfitting tends to occur regardless of the type of model.",
+      "The deeper the layers of a neural network, the smaller the gradients of the layers near the input become during backpropagation, and the weights stop being updated.",
+      "As the number of features grows, the number of records (rows) automatically grows with it, so memory quickly runs out."
+    ],
+    "explanation": "As the dimension grows, the size of the space increases exponentially and the data becomes sparse, so the amount of data needed increases sharply, and distance-based methods also stop working well. Adding features tends to make the fit to the training data better, not worse; the problem is overfitting. Gradients becoming small as layers get deeper is the vanishing gradient. Adding features doesn't increase the number of records."
+  },
+  "data-013": {
+    "question": "You want to use the hour of the day $h$ (an integer from 0 to 23) as a feature. Which transform is most appropriate for letting the model handle the periodicity that 23:00 and 0:00 are only 1 hour apart? Choose 1.",
+    "choices": [
+      "Apply min-max normalization to $h$ using the training data's minimum and maximum, and replace it with a value in the range 0 to 1.",
+      "Convert it into the 2 columns $\\sin(2\\pi h/24)$ and $\\cos(2\\pi h/24)$.",
+      "Add 1 to $h$, take the natural log, and use the value $\\log(h+1)$ as 1 column in its place.",
+      "Standardize $h$ using the training data's mean and standard deviation, and use the value with mean 0 and standard deviation 1 in its place."
+    ],
+    "explanation": "With the 2 columns $\\sin$ and $\\cos$, the hour becomes a point on a circle, and 23:00 and 0:00 become nearby points only 15 degrees apart in angle. Min-max normalization, the log transform, and standardization all preserve order, so 23:00 and 0:00 stay at opposite ends, and periodicity can't be represented."
+  },
+  "data-014": {
+    "question": "Which of the following statements about feature selection methods is incorrect? Choose 1.",
+    "choices": [
+      "Filter methods evaluate features 1 at a time with the correlation coefficient, mutual information, and so on, so they're light to compute but tend to miss features that only help in combination.",
+      "Wrapper methods select by actually training and evaluating the model while changing the combination of features, so they can account for the effect of combinations but are computationally expensive.",
+      "L1 regularization (Lasso) sets the coefficients of some features to exactly 0, so it can be used as an embedded method that selects features during training.",
+      "A feature whose correlation coefficient with the target variable is 0 can never help prediction, even combined with other features, so it can be dropped for any model."
+    ],
+    "explanation": "The correlation coefficient measures only the straight-line relationship between 1 feature and the target variable. When the target is determined by a combination of 2 features (for example, whether both are positive or only one is), or when the relationship is curved, a feature can help prediction even with a correlation coefficient of 0. The other 3 are correct descriptions of filter, wrapper, and embedded methods."
+  },
+  "data-015": {
+    "question": "You predict whether patients have a disease from data with 10,000 features for 100 patients. An analyst first examined the relationship between each feature and disease status using the data of all 100 patients, selected the top 50, and then ran 5-fold cross-validation using those 50, getting an accuracy of 95%. Which is the most appropriate statement about how this procedure was evaluated? Choose 1.",
+    "choices": [
+      "The feature selection was done only 1 time, outside the cross-validation, and all 5 rounds of cross-validation used the same 50 features, so no bias from the selection enters the evaluation, and the 95% can be trusted as is.",
+      "The features were cut from 10,000 down to 50 (1/200 as many), so the curse of dimensionality is resolved, and even with only 100 data points, the performance estimate from cross-validation isn't biased.",
+      "The selection used the target variable of all the data, so information from each round's evaluation data leaked into the selection, and the 95% is optimistic. The selection should be done within each round's training data only.",
+      "The selection does introduce bias, but if you increase the number of cross-validation folds from 5 to 10, the effect of evaluation-data information leaking into the selection disappears, and the evaluation becomes accurate."
+    ],
+    "explanation": "If you select features using the target variable of all the data, features that happen to fit the evaluation data well get chosen, and the cross-validation evaluation becomes optimistic (leakage). Feature selection must also be treated as part of training and done within each round's training data only. Even if all 5 rounds of cross-validation use the same 50 features, the target variable of the evaluation data was looked at when choosing those 50, so bias gets in. Reducing the number of features doesn't remove the bias from how they were chosen, and increasing the number of folds doesn't stop the leak as long as the selection uses the target variable of all the data."
+  },
+  "data-016": {
+    "question": "Which is the most appropriate example of survivorship bias? Choose 1.",
+    "choices": [
+      "Studying only companies still in business and concluding that \"companies that borrowed heavily at their founding are more successful.\"",
+      "A questionnaire asks, \"Do you use this convenient feature?\", steering respondents toward a positive answer.",
+      "A scale is miscalibrated, so everyone's measurement is recorded 1 kg heavier than it actually is.",
+      "Because the survey was done only as a web survey, people who don't use the internet are left out of its scope from the start."
+    ],
+    "explanation": "Survivorship bias is the bias that arises because things that dropped out along the way aren't observed. Companies that borrowed in the same way and went bankrupt don't get into the study, so the conclusion is wrong. A leading question is bias from how the question is asked, a miscalibrated scale is measurement bias, and leaving out people who don't use the internet is coverage bias."
+  },
+  "data-017": {
+    "question": "Which is the most appropriate statement about sampling bias? Choose 1.",
+    "choices": [
+      "If you make the sample large enough, the bias in the estimate gradually gets smaller even if the way the sample is selected is biased.",
+      "With random sampling, the sample mean always exactly matches the population mean, regardless of the sample size.",
+      "If the way the sample is selected is skewed so that it doesn't represent the population, the bias in the estimate doesn't get smaller no matter how large the sample is.",
+      "Sampling bias is the error caused by typos or transcription mistakes when entering data into a table."
+    ],
+    "explanation": "A systematic skew built into the way the sample is selected stays just as large even when you add records. What gets smaller with more records is the variation that happens by chance from sample to sample. Even with random sampling, the sample mean varies from sample to sample and doesn't necessarily match the population mean exactly. Typos when entering data are recording errors, not a matter of how the sample is selected."
+  },
+  "data-018": {
+    "question": "A company mailed a satisfaction questionnaire to 1000 people chosen at random from its customer list, and 200 responded. It's known that busier people tend not to respond, and that busy people also tend to be less satisfied. Which bias appears most strongly in the results of this survey? Choose 1.",
+    "choices": [
+      "Measurement bias",
+      "Nonresponse bias",
+      "Survivorship bias",
+      "Coverage bias"
+    ],
+    "explanation": "The people who were sent the questionnaire were chosen at random, but those who responded differ in character from those who didn't, so totaling only the respondents makes satisfaction come out high. This is nonresponse bias. Measurement bias is a systematic shift in values due to how they're measured or recorded, survivorship bias is when things that dropped out along the way aren't observed, and coverage bias is when some people are left out of the list or channel the survey targets; none of these is the main cause in this situation, where the questionnaire was sent to people chosen at random from the list."
+  },
+  "data-019": {
+    "question": "A loan-screening model is trained using past screening results (approved / rejected) as the correct answers. It's known that past screening treated applicants from a particular region harshly, regardless of their ability to repay. Which is the most appropriate response? Choose 1.",
+    "choices": [
+      "If you remove the region column from the features, the bias won't be learned, even if features strongly related to region, such as postal code or employer, remain.",
+      "If you increase the amount of training data, the bias in past screening decisions averages out and disappears, so you just need to collect more data.",
+      "If accuracy on the test data as a whole is high enough and better than other models, you don't need to go as far as checking predictions and error rates by region.",
+      "The correct labels themselves contain the bias of past decisions, so review the labels and check by comparing predictions and error rates by region."
+    ],
+    "explanation": "This is historical bias, where the bias of past decisions remains in the correct labels, so you need to review the labels and check by comparing results by group. Even if you remove the region column, the model can learn the same bias through strongly related features such as postal code. Adding more data that contains the same bias doesn't remove it, and even when overall accuracy is high, there can be large differences between groups."
+  },
+  "data-020": {
+    "question": "A web survey got responses from 1000 people. The number of respondents in each age group and the share \"in favor\" within each were: young, 600 people, 62%; middle-aged, 300 people, 45%; older, 100 people, 28%. In the population, the age groups make up: young 25%, middle-aged 40%, older 35%. Treating the respondents in each age group as representative of that group, weight by the population's proportions and estimate the share in favor for the whole population.",
+    "choices": [
+      "$53.5\\%$",
+      "$45.0\\%$",
+      "$43.3\\%$",
+      "$46.7\\%$"
+    ],
+    "explanation": "Weighting each group's share in favor by its share of the population gives $0.25\\times0.62+0.40\\times0.45+0.35\\times0.28=0.433$, that is, $43.3\\%$. $53.5\\%$ is the value from totaling the respondents as they are, which keeps the effect of a respondent makeup skewed toward the young. $45.0\\%$ is the unweighted average of the 3 shares, and $46.7\\%$ mixes up the young and older groups' population shares. Note, though, that weighting can only correct the skew in the makeup by age group; differences within the same group between people who answer the web survey and people who don't remain."
+  },
+  "data-021": {
+    "question": "You want to show how a product's monthly sales have risen and fallen over the past 24 months. Which is the most appropriate chart? Choose 1.",
+    "choices": [
+      "Pie chart",
+      "Line chart",
+      "Histogram",
+      "Radar chart"
+    ],
+    "explanation": "To see how values ordered in time change, a line chart, which connects points with lines in time order, is suitable. A pie chart shows the breakdown of a single whole, a histogram the shape of the distribution of 1 quantity, and a radar chart compares the values of several items for 1 subject on axes arranged in a radial pattern; none of these suits showing the change over 24 months."
+  },
+  "data-022": {
+    "question": "For the ages of 1000 members, you want to see the shape of the distribution: around which ages there are many people, how many peaks there are, and whether it's skewed to the left or right. Which is the most appropriate chart? Choose 1.",
+    "choices": [
+      "Bubble chart",
+      "Line chart",
+      "Scatter plot",
+      "Histogram"
+    ],
+    "explanation": "A histogram divides the range of 1 quantitative variable into intervals and shows each interval's frequency as adjacent rectangles, so you can see the number of peaks and the skew. A bubble chart represents a 3rd quantity by the size of the points in a scatter plot, a line chart shows change over time, and a scatter plot shows the relationship between 2 quantitative variables."
+  },
+  "data-023": {
+    "question": "A document showed the average satisfaction scores of 2 products, $A=95$ and $B=100$, in a bar chart whose vertical axis started at $90$. In this chart, how many times the visible height of A's bar is the visible height of B's bar? (If needed, round to 2 decimal places.)",
+    "choices": [
+      "$2$ times",
+      "$1.05$ times",
+      "$1.11$ times",
+      "$0.5$ times"
+    ],
+    "explanation": "The visible heights are $95-90=5$ for A and $100-90=10$ for B, so B's bar looks $2$ times as tall as A's. The actual ratio of the values is only $100/95\\approx1.05$ times; by not starting the vertical axis at 0, the difference is exaggerated. $1.11$ is $100/90$, the mistake of comparing the value with the axis's starting point, and $0.5$ is the ratio of A to B."
+  },
+  "data-024": {
+    "question": "Which of the following statements about choosing charts is incorrect? Choose 1.",
+    "choices": [
+      "To compare the composition of sales across several years, lining up band charts that treat the whole as 100% makes comparison easier than lining up a pie chart for each year.",
+      "To compare the distributions of overtime hours by department, lining up a box plot for each department makes it easy to compare medians, spreads, and outliers.",
+      "If you sort the items of a pie chart from largest share to smallest, you can accurately compare differences between small items even when there are more than 20 items.",
+      "To give an overview of the correlation matrix between features, a heat map, which represents the value for each row and column pair by shades of color, is suitable."
+    ],
+    "explanation": "In a pie chart with many items, the small slices become thin, and you can't compare differences in angle or area. Sorting doesn't solve this, so when there are many items, use something like a bar chart sorted from largest to smallest. Band charts make it easy to compare composition by where the divisions fall, box plots suit comparing the distributions of several groups, and heat maps suit giving an overview of a correlation matrix."
+  },
+  "data-025": {
+    "question": "A document showed a 2-axis line chart with monthly ice cream sales on the left vertical axis and the monthly average temperature on the right vertical axis, and, on the grounds that the 2 lines nearly overlap, concluded that \"temperature determines sales.\" Which is the most appropriate criticism of this chart and conclusion? Choose 1.",
+    "choices": [
+      "How the lines overlap changes depending on the ranges of the left and right vertical axes, so the relationship should be checked with a scatter plot or similar, and even if there's correlation, it's not necessarily causation.",
+      "In a 2-axis chart, even if the left and right axes have different units, the values of the 2 quantities can be said to be equal if the 2 lines overlap, so there's nothing to criticize in this conclusion.",
+      "Since the 2 lines appear to overlap, the 2 quantities are strongly correlated, and you can conclude as is that temperature is the cause of sales.",
+      "If you redraw the line chart as a bar chart, the way the lines or bars look will no longer change depending on how the ranges of the left and right vertical axes are set."
+    ],
+    "explanation": "In a 2-axis chart, just widening or narrowing the range of one axis can make the 2 lines overlap or separate. Quantities with different units overlapping doesn't mean their values are equal, and since how they overlap changes with the axis ranges, you can't accurately read the strength of correlation from how they appear to overlap either. Even as a bar chart, the problem of appearance depending on the axis ranges remains. Check relationships with a scatter plot or the correlation coefficient; even if there's correlation, there may be a third factor such as the season, so it's not necessarily causation."
+  }
+}

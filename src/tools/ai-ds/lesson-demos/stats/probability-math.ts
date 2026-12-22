@@ -1,10 +1,15 @@
 // The numbers behind stats/probability's demos (./probability.tsx), apart so that the tests can check them
 // (../../probability-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // joint-table: counts [[phone & bought, phone & not], [PC & bought, PC & not]].
 export type Counts = readonly [readonly [number, number], readonly [number, number]];
 export const ROWS = ['スマホ', 'PC'] as const;
 export const COLS = ['購入', '購入なし'] as const;
+// ROWS and COLS as the reader sees them (as in P(purchase | smartphone): lower case in English, the demo capitalizes headings).
+export const ROW_LABELS: Record<Lang, readonly string[]> = { ja: ROWS, en: ['smartphone', 'PC'], zh: ['手机', 'PC'] };
+export const COL_LABELS: Record<Lang, readonly string[]> = { ja: COLS, en: ['purchase', 'no purchase'], zh: ['购买', '未购买'] };
 export const START_COUNTS: Counts = [[15, 35], [5, 45]];
 export const INDEPENDENT_COUNTS: Counts = [[10, 40], [10, 40]];
 export const MIN_TOTAL = 1, MAX_TOTAL = 200;

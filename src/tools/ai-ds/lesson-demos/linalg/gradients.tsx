@@ -1,16 +1,60 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { useLang, type Lang } from '../lang';
 import { MIN, RANGE, START, clipSegment, eta, grad, isZero, loss, run, step, type W } from './gradients-math';
 
 // linalg/gradients' demos. contour-steps (step 2): the contours of L(w₁, w₂) = (w₁ − 3)² + 2(w₂ + 1)², the current point
 // (dragged by its 22px grip only), an arrow to where one step of gradient descent goes (−η∇L, cut at the figure's edge), the
 // path so far, and "1歩進む" / "10歩進む" / "最初から". η is the integer k (1-12) times 0.05, so that η = 0.5 is k = 10 exactly.
 
-const PRESETS = [{ label: 'ゆっくり η = 0.1', k: 2 }, { label: 'ジグザグ η = 0.45', k: 9 }, { label: '発散 η = 0.55', k: 11 }];
+const PRESETS = [
+  { label: { ja: 'ゆっくり η = 0.1', en: 'Slow η = 0.1', zh: '缓慢 η = 0.1' }, k: 2 },
+  { label: { ja: 'ジグザグ η = 0.45', en: 'Zigzag η = 0.45', zh: '之字形 η = 0.45' }, k: 9 },
+  { label: { ja: '発散 η = 0.55', en: 'Diverge η = 0.55', zh: '发散 η = 0.55' }, k: 11 },
+] satisfies { label: Record<Lang, string>; k: number }[];
 const LEVELS = [0.25, 1, 2.5, 5, 10, 20, 40, 70];
 
+const T_JA = {
+  title: '学習率 η を変えて、1歩ずつ坂を下る',
+  sep: '　', aria: '損失 L の等高線と、勾配降下法の道すじ',
+  outside: (off: string, rest: string) => `点は図の外にあります（${off}）。${rest}`,
+  willDiverge: 'このまま進めると発散します', bounceHalf: 'η = 0.5 では同じ幅で行ったり来たりします',
+  divergedAt: (t: number) => `${t} 歩目で発散しました（この関数では η < 0.5 が必要です）`,
+  diverged: '発散しました（この関数では η < 0.5 が必要です）',
+  zero: '勾配が 0：ここが最小点です', almost: '最小点にほぼ着きました', bounce: 'w₂ が同じ幅で行ったり来たりしています',
+  one: '1歩進む', ten: '10歩進む', reset: '最初から', stepper: '学習率 η',
+  note: '丸をつかむと、点を動かして別の場所から始められます。赤い線がたどった道、緑の × が最小点 (3, −1) です。',
+};
+
+const T: Record<Lang, typeof T_JA> = {
+  ja: T_JA,
+  en: {
+    title: 'Change the learning rate η and walk down the slope 1 step at a time',
+    sep: '\u2003', aria: 'Contours of the loss L and the path of gradient descent',
+    outside: (off: string, rest: string) => `The point is outside the figure (${off}).${rest ? ` ${rest}` : ''}`,
+    willDiverge: 'Keep going and it will diverge', bounceHalf: 'At η = 0.5 it bounces back and forth by the same amount',
+    divergedAt: (t: number) => `Diverged at step ${t} (this function needs η < 0.5)`,
+    diverged: 'Diverged (this function needs η < 0.5)',
+    zero: 'The gradient is 0: this is the minimum', almost: 'Almost at the minimum', bounce: 'w₂ is bouncing back and forth by the same amount',
+    one: 'Take 1 step', ten: 'Take 10 steps', reset: 'Start over', stepper: 'Learning rate η',
+    note: 'Grab the dot to move the point and start from somewhere else. The red line is the path taken; the green × is the minimum (3, −1).',
+  },
+  zh: {
+    title: '改变学习率 η，一步一步走下坡',
+    sep: '　', aria: '损失 L 的等高线与梯度下降法的路径',
+    outside: (off: string, rest: string) => `点在图外（${off}）。${rest}`,
+    willDiverge: '继续前进就会发散', bounceHalf: 'η = 0.5 时会以相同的幅度来回摆动',
+    divergedAt: (t: number) => `在第 ${t} 步发散了（这个函数需要 η < 0.5）`,
+    diverged: '发散了（这个函数需要 η < 0.5）',
+    zero: '梯度为 0：这里就是最小点', almost: '几乎到达最小点', bounce: 'w₂ 正以相同的幅度来回摆动',
+    one: '前进一步', ten: '前进 10 步', reset: '从头开始', stepper: '学习率 η',
+    note: '抓住圆点可以移动这个点，从别的位置开始。红线是走过的路径，绿色的 × 是最小点 (3, −1)。',
+  },
+};
+
 function ContourSteps() {
+  const lang = useLang(), t_ = T[lang];
   const [k, setK] = useState(2);
   const [path, setPath] = useState<W[]>([START]);
   const [t, setT] = useState(0);
@@ -98,22 +142,22 @@ function ContourSteps() {
   let status = '', tone: 'ok' | 'warn' | undefined;
   if (!blown && !inside) {
     const off = w[1] < RANGE.w2[0] || w[1] > RANGE.w2[1] ? `w₂ = ${fmt(w[1])}` : `w₁ = ${fmt(w[0])}`;
-    status = `点は図の外にあります（${off}）。` + (eta(k) > 0.5 ? 'このまま進めると発散します' : eta(k) === 0.5 ? 'η = 0.5 では同じ幅で行ったり来たりします' : '');
+    status = t_.outside(off, eta(k) > 0.5 ? t_.willDiverge : eta(k) === 0.5 ? t_.bounceHalf : '');
     tone = 'warn';
-  } else if (blown) { status = blown === 'ten' ? `${t} 歩目で発散しました（この関数では η < 0.5 が必要です）` : '発散しました（この関数では η < 0.5 が必要です）'; tone = 'warn'; }
-  else if (zero) { status = '勾配が 0：ここが最小点です'; tone = 'ok'; }
-  else if (L < 0.001) { status = '最小点にほぼ着きました'; tone = 'ok'; }
-  else if (k === 10 && Math.abs(w[1] + 1) > 0.001) { status = 'w₂ が同じ幅で行ったり来たりしています'; tone = 'warn'; }
+  } else if (blown) { status = blown === 'ten' ? t_.divergedAt(t) : t_.diverged; tone = 'warn'; }
+  else if (zero) { status = t_.zero; tone = 'ok'; }
+  else if (L < 0.001) { status = t_.almost; tone = 'ok'; }
+  else if (k === 10 && Math.abs(w[1] + 1) > 0.001) { status = t_.bounce; tone = 'warn'; }
 
   const pts = path.map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`).join(' ');
   return (
-    <DemoCard title="学習率 η を変えて、1歩ずつ坂を下る">
+    <DemoCard title={t_.title}>
       <div className={f.readout} aria-live="polite">
-        <div><b>t</b> = {t}　<b>w</b> = ({fmt(w[0])}, {fmt(w[1])})　<b>L</b> = {fmt(L, 3)}</div>
-        <div><b>∇L</b> = (2(w₁ − 3), 4(w₂ + 1)) = ({fmt(g[0])}, {fmt(g[1])})　<b>η</b> = {fmt(eta(k))}</div>
+        <div><b>t</b> = {t}{t_.sep}<b>w</b> = ({fmt(w[0])}, {fmt(w[1])}){t_.sep}<b>L</b> = {fmt(L, 3)}</div>
+        <div><b>∇L</b> = (2(w₁ − 3), 4(w₂ + 1)) = ({fmt(g[0])}, {fmt(g[1])}){t_.sep}<b>η</b> = {fmt(eta(k))}</div>
       </div>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg ref={svgRef} width={W_} height={H_} viewBox={`0 0 ${W_} ${H_}`} role="img" aria-label="損失 L の等高線と、勾配降下法の道すじ"
+        <svg ref={svgRef} width={W_} height={H_} viewBox={`0 0 ${W_} ${H_}`} role="img" aria-label={t_.aria}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           <defs><clipPath id={clip}><rect x={pad.l} y={pad.t} width={plotW} height={plotH} /></clipPath></defs>
           <rect x={pad.l} y={pad.t} width={plotW} height={plotH} className={f.sLine} />
@@ -140,15 +184,15 @@ function ContourSteps() {
       </div>
       <p className={f.status} data-tone={tone} aria-live="polite">{status}</p>
       <div className={f.row}>
-        <button type="button" className={f.button} disabled={!!blown} onClick={() => advance(1)}>1歩進む</button>
-        <button type="button" className={f.button} disabled={!!blown} onClick={() => advance(10)}>10歩進む</button>
-        <button type="button" className={f.button} onClick={() => reset()}>最初から</button>
+        <button type="button" className={f.button} disabled={!!blown} onClick={() => advance(1)}>{t_.one}</button>
+        <button type="button" className={f.button} disabled={!!blown} onClick={() => advance(10)}>{t_.ten}</button>
+        <button type="button" className={f.button} onClick={() => reset()}>{t_.reset}</button>
       </div>
-      <DemoStepper label="学習率 η" valueText={fmt(eta(k))} min={1} max={12} step={1} value={k} onChange={x => setK(Math.min(12, Math.max(1, Math.round(x))))} />
+      <DemoStepper label={t_.stepper} valueText={fmt(eta(k))} min={1} max={12} step={1} value={k} onChange={x => setK(Math.min(12, Math.max(1, Math.round(x))))} />
       <div className={f.row}>
-        {PRESETS.map(p => <button key={p.k} type="button" className={f.button} aria-pressed={k === p.k} onClick={() => { setK(p.k); reset(); }}>{p.label}</button>)}
+        {PRESETS.map(p => <button key={p.k} type="button" className={f.button} aria-pressed={k === p.k} onClick={() => { setK(p.k); reset(); }}>{p.label[lang]}</button>)}
       </div>
-      <p className={f.readout}>丸をつかむと、点を動かして別の場所から始められます。赤い線がたどった道、緑の × が最小点 (3, −1) です。</p>
+      <p className={f.readout}>{t_.note}</p>
     </DemoCard>
   );
 }

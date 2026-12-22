@@ -2,6 +2,8 @@
 // (./mutual-information.tsx): a 2×2 joint distribution of binary X (rows) and Y (columns) made from P(X=1), P(Y=1 | X=0)
 // and P(Y=1 | X=1). Bits (base 2), 0 log 0 = 0. Apart so that the tests can check them (../../entropy-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 export interface Joint { a: number; b0: number; b1: number } // P(X=1), P(Y=1 | X=0), P(Y=1 | X=1)
 
 const unit = (x: number) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
@@ -50,9 +52,10 @@ export function independent(j: Joint) {
 
 // I(X;Y) as shown: 0 when independent, 5 decimals when below 0.0005 ("0.00001 未満" below 0.000005, never 0.00000 for a
 // dependent pair), else 3.
-export function miText(j: Joint, i: number) {
+const BELOW: Record<Lang, string> = { ja: '0.00001 未満', en: 'less than 0.00001', zh: '小于 0.00001' };
+export function miText(j: Joint, i: number, lang: Lang = 'ja') {
   if (independent(j)) return '0.000';
-  if (i < 0.000005) return '0.00001 未満';
+  if (i < 0.000005) return BELOW[lang];
   return i < 0.0005 ? i.toFixed(5) : i.toFixed(3);
 }
 
@@ -91,23 +94,42 @@ export function chainAddsUp(e: Entropies) {
 
 // joint-table's last line, comparing H(Y|X) with H(Y). "=" only when X and Y are independent (as venn-band); the difference
 // is taken between the numbers as shown, so it matches them.
-export function compareText(j: Joint, e: Entropies) {
-  if (independent(j)) return 'H(Y|X) = H(Y)：X を知っても Y の迷いは減りません。';
+const COMPARE = {
+  ja: {
+    same: 'H(Y|X) = H(Y)：X を知っても Y の迷いは減りません。',
+    less: (d: string) => `H(Y|X) は H(Y) より ${d} 小さい：X を知ると Y の迷いが減ります。`,
+    slightly: 'H(Y|X) は H(Y) よりわずかに小さい（差は 0.001 未満）：独立ではありません。',
+  },
+  en: {
+    same: "H(Y|X) = H(Y): knowing X doesn't reduce the uncertainty about Y.",
+    less: (d: string) => `H(Y|X) is ${d} smaller than H(Y): knowing X reduces the uncertainty about Y.`,
+    slightly: 'H(Y|X) is slightly smaller than H(Y) (by less than 0.001): not independent.',
+  },
+  zh: {
+    same: 'H(Y|X) = H(Y)：知道 X 也不会减少 Y 的不确定性。',
+    less: (d: string) => `H(Y|X) 比 H(Y) 小 ${d}：知道 X 会减少 Y 的不确定性。`,
+    slightly: 'H(Y|X) 比 H(Y) 略小（差小于 0.001）：不是独立的。',
+  },
+} satisfies Record<Lang, { same: string; less: (d: string) => string; slightly: string }>;
+export function compareText(j: Joint, e: Entropies, lang: Lang = 'ja') {
+  const t = COMPARE[lang];
+  if (independent(j)) return t.same;
   const d = rounded(e.hy, 3) - rounded(e.hyGx, 3);
-  if (d >= 0.0005 && e.hy - e.hyGx >= 0.0005) return `H(Y|X) は H(Y) より ${d.toFixed(3)} 小さい：X を知ると Y の迷いが減ります。`;
+  if (d >= 0.0005 && e.hy - e.hyGx >= 0.0005) return t.less(d.toFixed(3));
   // The true difference is below 0.0005, or the shown numbers are the same: either way below 0.001.
-  return 'H(Y|X) は H(Y) よりわずかに小さい（差は 0.001 未満）：独立ではありません。';
+  return t.slightly;
 }
 
-export interface Preset { label: string; j: Joint; fractions?: [[string, string], [string, string]] }
+// A preset's label in each language (label.ja is the original, which the tests look presets up by).
+export interface Preset { label: Record<Lang, string>; j: Joint; fractions?: [[string, string], [string, string]] }
 export const ENTROPY_PRESETS: Preset[] = [
-  { label: '本文の例', j: { a: 0.5, b0: 0, b1: 0.5 }, fractions: [['1/2', '0'], ['1/4', '1/4']] },
-  { label: '独立な2枚のコイン', j: { a: 0.5, b0: 0.5, b1: 0.5 }, fractions: [['1/4', '1/4'], ['1/4', '1/4']] },
-  { label: 'Y = X', j: { a: 0.5, b0: 0, b1: 1 }, fractions: [['1/2', '0'], ['0', '1/2']] },
-  { label: '広告と購入（例題3）', j: { a: 3 / 8, b0: 1 / 5, b1: 2 / 3 }, fractions: [['1/2', '1/8'], ['1/8', '1/4']] },
+  { label: { ja: '本文の例', en: 'Example in the text', zh: '正文中的例子' }, j: { a: 0.5, b0: 0, b1: 0.5 }, fractions: [['1/2', '0'], ['1/4', '1/4']] },
+  { label: { ja: '独立な2枚のコイン', en: '2 independent coins', zh: '2 枚独立的硬币' }, j: { a: 0.5, b0: 0.5, b1: 0.5 }, fractions: [['1/4', '1/4'], ['1/4', '1/4']] },
+  { label: { ja: 'Y = X', en: 'Y = X', zh: 'Y = X' }, j: { a: 0.5, b0: 0, b1: 1 }, fractions: [['1/2', '0'], ['0', '1/2']] },
+  { label: { ja: '広告と購入（例題3）', en: 'Ads and purchases (Example 3)', zh: '广告与购买（例题 3）' }, j: { a: 3 / 8, b0: 1 / 5, b1: 2 / 3 }, fractions: [['1/2', '1/8'], ['1/8', '1/4']] },
 ];
 export const MI_PRESETS: Preset[] = [
-  { label: '独立', j: { a: 0.5, b0: 0.5, b1: 0.5 } },
-  { label: 'Y = X', j: { a: 0.5, b0: 0, b1: 1 } },
-  { label: '会員とクーポン（例題2）', j: { a: 0.5, b0: 0.4, b1: 0.8 } },
+  { label: { ja: '独立', en: 'Independent', zh: '独立' }, j: { a: 0.5, b0: 0.5, b1: 0.5 } },
+  { label: { ja: 'Y = X', en: 'Y = X', zh: 'Y = X' }, j: { a: 0.5, b0: 0, b1: 1 } },
+  { label: { ja: '会員とクーポン（例題2）', en: 'Members and coupons (Example 2)', zh: '会员与优惠券（例题 2）' }, j: { a: 0.5, b0: 0.4, b1: 0.8 } },
 ];

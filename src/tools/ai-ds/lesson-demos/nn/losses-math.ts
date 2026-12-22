@@ -1,6 +1,8 @@
 // The numbers behind nn/losses's triplet-plane demo (./losses.tsx), apart so that the tests can check them
 // (../../losses-demo.test.mjs). Points on the plane, both coordinates within −2 to 2.
 
+import type { Lang } from '../lang';
+
 export type Pt = readonly [number, number];
 export const LIM = 2;
 
@@ -19,9 +21,10 @@ export function triplet(a: Pt, p: Pt, n: Pt, m: number, squared = false) {
 
 // A loss as shown: two decimals, but a positive loss that would read 0.00 gets three (0.003), or "0.0005 未満" below that,
 // so that a red circle never sits beside "0.00".
-export function lossText(loss: number) {
+const TINY: Record<Lang, string> = { ja: '0.0005 未満（正）', en: 'below 0.0005 (positive)', zh: '小于 0.0005（正值）' };
+export function lossText(loss: number, lang: Lang = 'ja') {
   if (loss <= 0 || loss >= 0.005) return loss.toFixed(2).replace('-', '−');
-  return loss >= 0.0005 ? loss.toFixed(3) : '0.0005 未満（正）';
+  return loss >= 0.0005 ? loss.toFixed(3) : TINY[lang];
 }
 
 // Contrastive loss of one pair: ½·d² for the same class, ½·max(0, m − d)² for different classes.

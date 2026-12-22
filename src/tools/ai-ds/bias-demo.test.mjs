@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BIAS_FIRST_ORDER, BIAS_KINDS, BIAS_SCENES, binomial, rng, shuffled, survey } from './lesson-demos/data/bias-math.ts';
+
+// Text shown in English has no Japanese (kana or kanji); text shown in Chinese has no kana.
+const JA_IN_EN = /[\u3040-\u30ff\u3400-\u9fff]/, KANA = /[\u3040-\u30ff]/;
+const checkText = (text, where) => {
+  assert.ok(text.en && !JA_IN_EN.test(text.en), `${where}: en "${text.en}"`);
+  assert.ok(text.zh && !KANA.test(text.zh), `${where}: zh "${text.zh}"`);
+};
+import { BIAS_FIRST_ORDER, BIAS_KINDS, BIAS_KIND_LABEL, BIAS_SCENES, binomial, rng, shuffled, survey } from './lesson-demos/data/bias-math.ts';
 
 test('survey-sim: the bias stays however many answer', () => {
   const first = survey(80, 1000, false, 1);
@@ -42,4 +49,9 @@ test('bias-sort: eight scenes, one of each kind', () => {
   const answers = BIAS_FIRST_ORDER.map(i => BIAS_KINDS.indexOf(BIAS_SCENES[i].answer));
   assert.ok(answers.every((a, k) => k === 0 || a !== answers[k - 1] + 1), 'never the button right after the last answer');
   assert.ok(answers.some((a, k) => a !== k), 'not the buttons\' order');
+});
+
+test('bias-sort: every word shown is in English and Chinese too', () => {
+  for (const kind of BIAS_KINDS) { checkText(BIAS_KIND_LABEL[kind], kind); assert.equal(BIAS_KIND_LABEL[kind].ja, kind); }
+  for (const scene of BIAS_SCENES) { checkText(scene.text, scene.answer); checkText(scene.why, scene.answer); }
 });

@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FEATURES, angleDiff, circleDistance, clockPoint, leakScore, rawDiff } from './lesson-demos/data/features-math.ts';
+
+// Text shown in English has no Japanese (kana or kanji); text shown in Chinese has no kana.
+const JA_IN_EN = /[\u3040-\u30ff\u3400-\u9fff]/, KANA = /[\u3040-\u30ff]/;
+const checkText = (text, where) => {
+  assert.ok(text.en && !JA_IN_EN.test(text.en), `${where}: en "${text.en}"`);
+  assert.ok(text.zh && !KANA.test(text.zh), `${where}: zh "${text.zh}"`);
+};
+import { CLOCK_PRESETS, FEATURES, angleDiff, circleDistance, clockPoint, leakScore, rawDiff } from './lesson-demos/data/features-math.ts';
 
 test('clock-encoding: 23 and 0 are close on the circle', () => {
   assert.equal(rawDiff(23, 0), 23);
@@ -25,4 +32,12 @@ test('leak-check: the made-up accuracies', () => {
   assert.deepEqual(leakScore({ next: true }), { count: 1, leak: true, valid: 87, prod: 53 });
   assert.equal(leakScore({}), null, 'no feature: no bars');
   assert.equal(FEATURES.filter(x => x.leak).length, 3);
+});
+
+test('clock-encoding and leak-check: every word shown is in English and Chinese too', () => {
+  for (const p of CLOCK_PRESETS) {
+    checkText(p.label, p.label.ja);
+    for (const lang of ['en', 'zh']) assert.ok(p.label[lang].includes(String(p.a)) && p.label[lang].includes(String(p.b)), 'the same hours');
+  }
+  for (const x of FEATURES) { checkText(x.label, x.id); checkText(x.why, x.id); }
 });

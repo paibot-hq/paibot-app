@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { type Lang, useLang } from '../lang';
 import { IOU_SIDE, NMS_BOXES, intersection, iouShifted, nmsSteps, type Box } from './detection-segmentation-math';
 
 // apps/detection-segmentation's demos. iou-overlap (step 1): the true box and a prediction moved by two sliders, their
@@ -11,9 +12,59 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x
 const num = (x: number) => String(Number(x.toFixed(2)));
 
 const IOU_VIEW = 22.5; // the boxes move within 0..22 (10 + 12)
-const IOU_PRESETS = [['ぴったり', 0, 0], ['半分ずれ', 5, 0], ['重ならない', 12, 0]] as const;
+const IOU_PRESETS = [
+  [{ ja: 'ぴったり', en: 'Exact match', zh: '完全重合' }, 0, 0],
+  [{ ja: '半分ずれ', en: 'Half off', zh: '错开一半' }, 5, 0],
+  [{ ja: '重ならない', en: 'No overlap', zh: '不重叠' }, 12, 0],
+] as const satisfies readonly (readonly [Record<Lang, string>, number, number])[];
+
+const IOU_T = {
+  ja: {
+    good: (v: string) => `IoU = ${v} ≥ 0.5：しきい値 0.5 なら正しい検出です。`,
+    almost: (v: string) => `IoU = ${v} で 0.5 にわずかに届かず、しきい値 0.5 では外れ扱いです。`,
+    bad: (v: string) => `IoU = ${v} < 0.5：しきい値 0.5 では外れ扱いです。`,
+    title: 'スライダーで予測の枠をずらして、IoU を見る',
+    aria: (dx: number, dy: number, v: string) => `正解の枠と、右に ${dx}、下に ${dy} ずらした予測の枠。IoU ${v}`,
+    truth: '正解（実線）',
+    pred: '予測（破線）',
+    overlap: '重なり',
+    noOverlap: '0（ずれが 10 以上で重なりません）',
+    union: '合わせた面積',
+    dx: '横のずれ',
+    dy: '縦のずれ',
+  },
+  en: {
+    good: (v: string) => `IoU = ${v} ≥ 0.5: at a threshold of 0.5, this is a correct detection.`,
+    almost: (v: string) => `IoU = ${v}, just short of 0.5: at a threshold of 0.5, it counts as a miss.`,
+    bad: (v: string) => `IoU = ${v} < 0.5: at a threshold of 0.5, it counts as a miss.`,
+    title: 'Move the predicted box with the sliders and see the IoU',
+    aria: (dx: number, dy: number, v: string) => `The correct box, and the predicted box moved ${dx} right and ${dy} down. IoU ${v}`,
+    truth: 'Correct (solid)',
+    pred: 'Predicted (dashed)',
+    overlap: 'Overlap',
+    noOverlap: "0 (shifted by 10 or more, they don't overlap)",
+    union: 'Combined area',
+    dx: 'Horizontal shift',
+    dy: 'Vertical shift',
+  },
+  zh: {
+    good: (v: string) => `IoU = ${v} ≥ 0.5：阈值为 0.5 时，这是正确的检测。`,
+    almost: (v: string) => `IoU = ${v}，差一点不到 0.5，阈值为 0.5 时算作错误。`,
+    bad: (v: string) => `IoU = ${v} < 0.5：阈值为 0.5 时算作错误。`,
+    title: '用滑块移动预测框，看 IoU',
+    aria: (dx: number, dy: number, v: string) => `正确框，以及向右移动 ${dx}、向下移动 ${dy} 的预测框。IoU ${v}`,
+    truth: '正确（实线）',
+    pred: '预测（虚线）',
+    overlap: '重叠部分',
+    noOverlap: '0（偏移 10 以上就不重叠）',
+    union: '合起来的面积',
+    dx: '水平偏移',
+    dy: '垂直偏移',
+  },
+} satisfies Record<Lang, unknown>;
 
 function IouOverlap() {
+  const lang = useLang(), t = IOU_T[lang];
   const [dx, setDx] = useState(2);
   const [dy, setDy] = useState(0);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -23,16 +74,16 @@ function IouOverlap() {
   const r = iouShifted(dx, dy), over = intersection(truth, pred);
   const shown = fmt(r.iou);
   const good = r.iou >= 0.5;
-  const status = good ? `IoU = ${shown} ≥ 0.5：しきい値 0.5 なら正しい検出です。`
-    : shown === '0.50' ? `IoU = ${r.iou.toFixed(3)} で 0.5 にわずかに届かず、しきい値 0.5 では外れ扱いです。`
-      : `IoU = ${shown} < 0.5：しきい値 0.5 では外れ扱いです。`;
+  const status = good ? t.good(shown)
+    : shown === '0.50' ? t.almost(r.iou.toFixed(3))
+      : t.bad(shown);
   const set = (x: number, y: number) => { setDx(x); setDy(y); };
   const rect = (b: Box) => ({ x: PX(b[0]), y: PY(b[1]), width: (b[2] - b[0]) * sc, height: (b[3] - b[1]) * sc });
 
   return (
-    <DemoCard title="スライダーで予測の枠をずらして、IoU を見る">
+    <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`正解の枠と、右に ${dx}、下に ${dy} ずらした予測の枠。IoU ${shown}`}>
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(dx, dy, shown)}>
           {[2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(k => <g key={k}>
             <line x1={PX(k)} y1={PY(0)} x2={PX(k)} y2={PY(IOU_VIEW)} className={f.sLine} strokeWidth={0.6} />
             <line x1={PX(0)} y1={PY(k)} x2={PX(IOU_VIEW)} y2={PY(k)} className={f.sLine} strokeWidth={0.6} />
@@ -40,23 +91,23 @@ function IouOverlap() {
           {over && <rect {...rect(over)} className={f.fAccent} fillOpacity={0.35} />}
           <rect {...rect(truth)} className={f.sText} strokeWidth={2.5} />
           <rect {...rect(pred)} className={`${f.sAccent} ${f.dash}`} strokeWidth={2.5} />
-          <text x={PX(0)} y={PY(0) - 6} className={f.tText}>正解（実線）</text>
-          <text x={PX(pred[2])} y={PY(pred[3]) + 16} textAnchor="end" className={f.tAccent}>予測（破線）</text>
+          <text x={PX(0)} y={PY(0) - 6} className={f.tText}>{t.truth}</text>
+          <text x={PX(pred[2])} y={PY(pred[3]) + 16} textAnchor="end" className={f.tAccent}>{t.pred}</text>
           {over && (over[2] - over[0]) * sc > 40 && (over[3] - over[1]) * sc > 22 &&
-            <text x={PX((over[0] + over[2]) / 2)} y={PY((over[1] + over[3]) / 2) + 4} textAnchor="middle" className={f.tText}>重なり</text>}
+            <text x={PX((over[0] + over[2]) / 2)} y={PY((over[1] + over[3]) / 2) + 4} textAnchor="middle" className={f.tText}>{t.overlap}</text>}
         </svg>
       </div>
       <p className={f.status} data-tone={good ? 'ok' : undefined} aria-live="polite">{status}</p>
       <div className={f.readout}>
-        <span className={f.line}><b>重なり</b> = {over ? `(${IOU_SIDE} − ${num(dx)}) × (${IOU_SIDE} − ${num(dy)}) = ${num(r.inter)}` : '0（ずれが 10 以上で重なりません）'}</span>
-        <span className={f.line}><b>合わせた面積</b> = 100 + 100 − {num(r.inter)} = {num(r.union)}</span>
+        <span className={f.line}><b>{t.overlap}</b> = {over ? `(${IOU_SIDE} − ${num(dx)}) × (${IOU_SIDE} − ${num(dy)}) = ${num(r.inter)}` : t.noOverlap}</span>
+        <span className={f.line}><b>{t.union}</b> = 100 + 100 − {num(r.inter)} = {num(r.union)}</span>
         <span className={f.line}><b>IoU</b> = {num(r.inter)} ÷ {num(r.union)} = {shown}</span>
       </div>
-      <DemoStepper label="横のずれ" valueText={num(dx)} min={0} max={12} step={0.5} value={dx} onChange={x => setDx(clamp(x, 0, 12))} />
-      <DemoStepper label="縦のずれ" valueText={num(dy)} min={0} max={12} step={0.5} value={dy} onChange={y => setDy(clamp(y, 0, 12))} />
+      <DemoStepper label={t.dx} valueText={num(dx)} min={0} max={12} step={0.5} value={dx} onChange={x => setDx(clamp(x, 0, 12))} />
+      <DemoStepper label={t.dy} valueText={num(dy)} min={0} max={12} step={0.5} value={dy} onChange={y => setDy(clamp(y, 0, 12))} />
       <div className={f.row}>
-        {IOU_PRESETS.map(([label, x, y]) => <button key={label} type="button" className={f.button} aria-pressed={dx === x && dy === y}
-          onClick={() => set(x, y)}>{label}</button>)}
+        {IOU_PRESETS.map(([label, x, y]) => <button key={label.ja} type="button" className={f.button} aria-pressed={dx === x && dy === y}
+          onClick={() => set(x, y)}>{label[lang]}</button>)}
       </div>
     </DemoCard>
   );
@@ -73,11 +124,89 @@ const NMS_LABEL: Record<string, { x: number; y: number; anchor: 'start' | 'end' 
 // The people the boxes are drawn round (image units): person 1 in A, B and C, person 2 (standing next to them) in D,
 // person 3 in E. Drawn faintly under the boxes so that one can see which boxes are the same person.
 const PEOPLE = [
-  { name: '人1', x: 22, y: 13 },
-  { name: '人2', x: 30, y: 13 },
-  { name: '人3', x: 80, y: 18 },
+  { n: 1, x: 22, y: 13 },
+  { n: 2, x: 30, y: 13 },
+  { n: 3, x: 80, y: 18 },
 ] as const;
-const PERSON_OF: Record<string, string> = { A: '人1', B: '人1', C: '人1', D: '人2', E: '人3' };
+const PERSON_OF: Record<string, number> = { A: 1, B: 1, C: 1, D: 2, E: 3 };
+
+const NMS_T = {
+  ja: {
+    person: (n: number) => `人${n}`,
+    start: '「1手ずつ進める」で、スコアの高い枠から順に処理します。',
+    stepKept: (k: number, name: string, score: string) => `${k} 手目：未処理で最もスコアが高い ${name}（${score}）を採用。`,
+    stepDropped: (names: string[]) => `${names.join('・')} を捨てました。`,
+    stepNone: '重なりがしきい値以上の枠はありません。',
+    left: (names: string[]) => `残った枠：${names.join('・')}`,
+    title: 'しきい値を決めて、NMS を1手ずつ進める',
+    aria: (thr: string, state: string) => `100×60 の画像に「人」の検出枠 5 つ。しきい値 ${thr}、${state}`,
+    before: '処理前',
+    leftAria: (names: string[]) => `残った枠 ${names.join('、')}`,
+    nth: (k: number) => `${k} 手目`,
+    row: (person: string, score: string) => `（${person}、スコア ${score}）：`,
+    kept: (k: number) => `採用（${k} 手目）`,
+    dropped: (k: number, by: string, v: string, thr: string) => `捨てた（${k} 手目）— ${by} との IoU ${v} ≥ しきい値 ${thr}`,
+    pending: '未処理',
+    lostD: '人2（D）まで A の重複として捨てられ、見落としています。',
+    twice: '同じ人に枠が2つ以上残っています。',
+    clean: '重複が消え、それぞれの人に枠が1つずつ残りました。',
+    people: '灰色の人の形は左から人1・人2・人3 です。A・B・C は人1、D はその隣に立つ人2、E は人3 を囲んだ枠です。',
+    lines: '実線の枠は採用、細かい点線は捨てた枠、破線は未処理の枠です。',
+    thr: 'IoU しきい値',
+    next: '1手ずつ進める',
+    restart: '最初から',
+  },
+  en: {
+    person: (n: number) => `person ${n}`,
+    start: 'Press "One step at a time" to handle the boxes in order, highest score first.',
+    stepKept: (k: number, name: string, score: string) => `Step ${k}: keep ${name} (${score}), the highest-scoring box not yet handled. `,
+    stepDropped: (names: string[]) => `Discarded ${names.join(', ')}.`,
+    stepNone: 'No box overlaps it at or above the threshold.',
+    left: (names: string[]) => `Boxes left: ${names.join(', ')}`,
+    title: 'Set the threshold and run NMS one step at a time',
+    aria: (thr: string, state: string) => `5 "person" detection boxes in a 100×60 image. Threshold ${thr}, ${state}`,
+    before: 'before processing',
+    leftAria: (names: string[]) => `boxes left: ${names.join(', ')}`,
+    nth: (k: number) => `step ${k}`,
+    row: (person: string, score: string) => ` (${person}, score ${score}): `,
+    kept: (k: number) => `kept (step ${k})`,
+    dropped: (k: number, by: string, v: string, thr: string) => `discarded (step ${k}): IoU with ${by} ${v} ≥ threshold ${thr}`,
+    pending: 'not handled yet',
+    lostD: 'Even person 2 (D) was discarded as a duplicate of A and is missed.',
+    twice: 'One person still has 2 or more boxes.',
+    clean: 'The duplicates are gone, and each person has 1 box left.',
+    people: 'The gray figures are, from the left, person 1, person 2 and person 3. A, B and C are boxes around person 1, D around person 2 standing next to them, and E around person 3.',
+    lines: 'Solid boxes are kept, finely dotted boxes are discarded, and dashed boxes are not handled yet.',
+    thr: 'IoU threshold',
+    next: 'One step at a time',
+    restart: 'Start over',
+  },
+  zh: {
+    person: (n: number) => `人${n}`,
+    start: '按“一步一步前进”，从得分高的框开始依次处理。',
+    stepKept: (k: number, name: string, score: string) => `第 ${k} 步：采用未处理中得分最高的 ${name}（${score}）。`,
+    stepDropped: (names: string[]) => `丢弃了 ${names.join('、')}。`,
+    stepNone: '没有重叠达到阈值以上的框。',
+    left: (names: string[]) => `留下的框：${names.join('、')}`,
+    title: '设定阈值，一步一步执行 NMS',
+    aria: (thr: string, state: string) => `100×60 的图像中有 5 个“人”的检测框。阈值 ${thr}，${state}`,
+    before: '处理前',
+    leftAria: (names: string[]) => `留下的框 ${names.join('、')}`,
+    nth: (k: number) => `第 ${k} 步`,
+    row: (person: string, score: string) => `（${person}，得分 ${score}）：`,
+    kept: (k: number) => `采用（第 ${k} 步）`,
+    dropped: (k: number, by: string, v: string, thr: string) => `丢弃（第 ${k} 步）— 与 ${by} 的 IoU ${v} ≥ 阈值 ${thr}`,
+    pending: '未处理',
+    lostD: '连人2（D）也被当作 A 的重复框丢弃，造成了漏检。',
+    twice: '同一个人身上留下了 2 个以上的框。',
+    clean: '重复消失了，每个人各留下 1 个框。',
+    people: '灰色人形从左到右是人1、人2、人3。A、B、C 是框住人1 的框，D 是框住站在旁边的人2 的框，E 是框住人3 的框。',
+    lines: '实线框是采用的框，细点线是丢弃的框，虚线是未处理的框。',
+    thr: 'IoU 阈值',
+    next: '一步一步前进',
+    restart: '从头开始',
+  },
+} satisfies Record<Lang, unknown>;
 function Person({ x, y, sc }: { x: number; y: number; sc: number }) {
   const P = (dx: number, dy: number) => `${((x + dx) * sc).toFixed(1)},${((y + dy) * sc).toFixed(1)}`;
   return <g className={f.sMuted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.55}>
@@ -90,6 +219,7 @@ function Person({ x, y, sc }: { x: number; y: number; sc: number }) {
 const scoreOf = (name: string) => NMS_BOXES.find(b => b.name === name)!.score;
 
 function Nms() {
+  const t = NMS_T[useLang()];
   const [thr, setThr] = useState(0.5);
   const [step, setStep] = useState(0);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -111,21 +241,21 @@ function Nms() {
   const lostD = !finalKept.includes('D');
   const twice = finalKept.includes('B') || finalKept.includes('C');
   let status: string, tone: 'ok' | 'warn' | undefined;
-  if (step === 0) status = '「1手ずつ進める」で、スコアの高い枠から順に処理します。';
+  if (step === 0) status = t.start;
   else if (!done) {
-    status = `${step} 手目：未処理で最もスコアが高い ${last.kept}（${scoreOf(last.kept).toFixed(2)}）を採用。`
-      + (last.dropped.length ? `${last.dropped.map(d => d.name).join('・')} を捨てました。` : '重なりがしきい値以上の枠はありません。');
+    status = t.stepKept(step, last.kept, scoreOf(last.kept).toFixed(2))
+      + (last.dropped.length ? t.stepDropped(last.dropped.map(d => d.name)) : t.stepNone);
   } else {
-    status = `残った枠：${finalKept.join('・')}`;
+    status = t.left(finalKept);
     tone = lostD || twice ? 'warn' : 'ok';
   }
 
   return (
-    <DemoCard title="しきい値を決めて、NMS を1手ずつ進める">
+    <DemoCard title={t.title}>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`100×60 の画像に「人」の検出枠 5 つ。しきい値 ${thr.toFixed(2)}、${step === 0 ? '処理前' : done ? `残った枠 ${finalKept.join('、')}` : `${step} 手目`}`}>
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.aria(thr.toFixed(2), step === 0 ? t.before : done ? t.leftAria(finalKept) : t.nth(step))}>
           <rect x={0.5} y={0.5} width={w - 1} height={h - 1} className={f.sLine} />
-          {PEOPLE.map(p => <Person key={p.name} x={p.x} y={p.y} sc={sc} />)}
+          {PEOPLE.map(p => <Person key={p.n} x={p.x} y={p.y} sc={sc} />)}
           {NMS_BOXES.map(({ name, box }) => {
             const isKept = kept.has(name), isDropped = dropped.has(name), isNew = last?.kept === name && !done;
             const cls = isKept ? f.sAccent : isDropped ? f.sMuted : f.sText;
@@ -142,19 +272,19 @@ function Nms() {
       <div className={f.readout}>
         {[...NMS_BOXES].sort((a, b) => b.score - a.score).map(({ name, score }) => {
           const k = kept.get(name), d = dropped.get(name);
-          return <span key={name} className={f.line}><b>{name}</b>（{PERSON_OF[name]}、スコア {score.toFixed(2)}）：{k ? `採用（${k} 手目）`
-            : d ? `捨てた（${d.at} 手目）— ${d.by} との IoU ${d.iou.toFixed(3)} ≥ しきい値 ${thr.toFixed(2)}` : '未処理'}</span>;
+          return <span key={name} className={f.line}><b>{name}</b>{t.row(t.person(PERSON_OF[name]), score.toFixed(2))}{k ? t.kept(k)
+            : d ? t.dropped(d.at, d.by, d.iou.toFixed(3), thr.toFixed(2)) : t.pending}</span>;
         })}
-        {done && lostD && <span className={f.warnLine}>人2（D）まで A の重複として捨てられ、見落としています。</span>}
-        {done && twice && <span className={f.warnLine}>同じ人に枠が2つ以上残っています。</span>}
-        {done && !lostD && !twice && <span className={f.line}>重複が消え、それぞれの人に枠が1つずつ残りました。</span>}
-        <span className={f.line}>灰色の人の形は左から人1・人2・人3 です。A・B・C は人1、D はその隣に立つ人2、E は人3 を囲んだ枠です。</span>
-        <span className={f.line}>実線の枠は採用、細かい点線は捨てた枠、破線は未処理の枠です。</span>
+        {done && lostD && <span className={f.warnLine}>{t.lostD}</span>}
+        {done && twice && <span className={f.warnLine}>{t.twice}</span>}
+        {done && !lostD && !twice && <span className={f.line}>{t.clean}</span>}
+        <span className={f.line}>{t.people}</span>
+        <span className={f.line}>{t.lines}</span>
       </div>
-      <DemoStepper label="IoU しきい値" valueText={thr.toFixed(2)} min={0.1} max={0.9} step={0.05} value={thr} onChange={changeThr} />
+      <DemoStepper label={t.thr} valueText={thr.toFixed(2)} min={0.1} max={0.9} step={0.05} value={thr} onChange={changeThr} />
       <div className={f.row}>
-        <button type="button" className={f.button} disabled={done} onClick={() => setStep(Math.min(step + 1, steps.length))}>1手ずつ進める</button>
-        <button type="button" className={f.button} disabled={step === 0} onClick={() => setStep(0)}>最初から</button>
+        <button type="button" className={f.button} disabled={done} onClick={() => setStep(Math.min(step + 1, steps.length))}>{t.next}</button>
+        <button type="button" className={f.button} disabled={step === 0} onClick={() => setStep(0)}>{t.restart}</button>
       </div>
     </DemoCard>
   );

@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fit, minmaxLeakChange, quantile, scaler, stdPop, transform } from './lesson-demos/data/preprocessing-math.ts';
+
+// Text shown in English has no Japanese (kana or kanji); text shown in Chinese has no kana.
+const JA_IN_EN = /[\u3040-\u30ff\u3400-\u9fff]/, KANA = /[\u3040-\u30ff]/;
+const checkText = (text, where) => {
+  assert.ok(text.en && !JA_IN_EN.test(text.en), `${where}: en "${text.en}"`);
+  assert.ok(text.zh && !KANA.test(text.zh), `${where}: zh "${text.zh}"`);
+};
+import { METHOD_LABEL, fit, minmaxLeakChange, quantile, scaler, stdPop, transform } from './lesson-demos/data/preprocessing-math.ts';
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`);
 
@@ -40,4 +47,8 @@ test('scaler: the leak moves min-max only for a new value outside the training r
   assert.deepEqual(minmaxLeakChange(80, 5), { minFrom: 20, minTo: 5, maxFrom: 80, maxTo: 80, changed: true });
   near(scaler(80, 50, 'minmax', true).newScaled, 0.5); // same scale as without the leak
   near(scaler(80, 86, 'minmax', true).newScaled, 1);
+});
+
+test('scaler: the method names in English and Chinese', () => {
+  for (const m of ['minmax', 'standard', 'robust']) checkText(METHOD_LABEL[m], m);
 });

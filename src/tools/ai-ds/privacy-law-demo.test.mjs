@@ -49,3 +49,40 @@ test('anonymize: the note under the table about the oldest two', () => {
   assert.equal(oldNote({ ...RECOMMENDED, cap90: false }), '※ 92歳は「90代」、105歳は「100代」で、それぞれ1人だけです。「90歳以上にまとめる」で同じ組にできます。');
   assert.equal(oldNote({ ...RECOMMENDED, address: 'city' }), null, 'together in age but not in address: nothing to say');
 });
+
+// English and Chinese: no Japanese left, the same cards, groups and numbers.
+import { CONSENT_BOXES, band as bandOf, consentBoxes, consentCards, yen } from './lesson-demos/ethics/privacy-law-math.ts';
+const NOT_EN = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/, NOT_ZH = /[\u3040-\u30ff]/;
+
+test('third-party-sorter and anonymize in English and Chinese', () => {
+  assert.deepEqual(consentCards(), CONSENT_CARDS);
+  assert.equal(band(4999, 'ja'), '5,000円未満');
+  assert.equal(yen(310000), '310,000円');
+  assert.equal(yen(310000, 'en'), '¥310,000');
+  assert.equal(yen(3200, 'zh'), '3,200日元');
+  assert.equal(bandOf(5000, 'en'), '¥5,000 to under ¥20,000');
+  assert.equal(oldNote(RECOMMENDED, MEMBERS, 'en'), '* Grouped as "90 and over", so the 2 people aged 92 and 105 are now in the same group.');
+  const all = [NO_PROCESSING, NAME_ONLY, RECOMMENDED, { ...RECOMMENDED, cap90: false }, { ...RECOMMENDED, address: 'city', birth: 'year' },
+    { ...RECOMMENDED, address: 'street', amount: 'raw', name: 'keep' }];
+  for (const [lang, bad] of [['en', NOT_EN], ['zh', NOT_ZH]]) {
+    const cards = consentCards(lang);
+    assert.deepEqual(cards.map(c => [c.id, c.answer]), CONSENT_CARDS.map(c => [c.id, c.answer]));
+    assert.deepEqual(seededOrder(cards, CONSENT_SEED).map(c => c.id), seededOrder(CONSENT_CARDS, CONSENT_SEED).map(c => c.id), 'the same deal');
+    assert.deepEqual(consentBoxes(lang).map(b => b.id), CONSENT_BOXES.map(b => b.id));
+    const texts = [...cards.flatMap(c => [c.text, c.why]), ...consentBoxes(lang).map(b => b.label)];
+    for (const p of all) {
+      const rows = MEMBERS.map(m => shown(m, p, lang));
+      // the same people share a combination in every language
+      const keys = rows.map(s => `${s.birth}|${s.address}|${s.amount}`);
+      assert.deepEqual(keys.map(k => keys.filter(x => x === k).length), groupSizes(p));
+      texts.push(...rows.flatMap(s => Object.values(s)));
+      const note = oldNote(p, MEMBERS, lang);
+      assert.equal(note === null, oldNote(p) === null);
+      if (note) texts.push(note);
+    }
+    for (const text of texts) { assert.ok(text, `${lang}: every text there`); assert.doesNotMatch(text, bad, `${lang}: ${text}`); }
+    const alone = oldNote({ ...RECOMMENDED, cap90: false }, MEMBERS, lang);
+    for (const n of ['92', '105', '90', '100']) assert.ok(alone.includes(n), `${lang}: ${n} kept`);
+    assert.ok(shown(MEMBERS[4], NO_PROCESSING, lang).amount.includes('310,000'));
+  }
+});

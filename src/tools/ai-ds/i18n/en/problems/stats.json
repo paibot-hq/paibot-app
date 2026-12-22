@@ -1,0 +1,452 @@
+{
+  "stats-001": {
+    "question": "For events $A$ and $B$, $P(A)=0.3$, $P(B \\mid A)=0.6$ and $P(B)=0.4$. Use Bayes' theorem to find the posterior probability $P(A \\mid B)$.",
+    "choices": [
+      "$0.18$",
+      "$0.60$",
+      "$0.45$",
+      "$0.80$"
+    ],
+    "explanation": "By Bayes' theorem, $P(A \\mid B)=\\frac{P(B \\mid A)P(A)}{P(B)}=\\frac{0.6 \\times 0.3}{0.4}=0.45$. $0.18$ is the joint probability $P(A \\cap B)$ without dividing by $P(B)$. $0.60$ confuses $P(B \\mid A)$ with $P(A \\mid B)$. $0.80$ swaps $P(A)$ in the numerator and $P(B)$ in the denominator, computing $\\frac{0.6 \\times 0.4}{0.3}$."
+  },
+  "stats-002": {
+    "question": "At a factory, machine A makes $60\\%$ of the products and machine B makes $40\\%$. The proportion of defective products is $2\\%$ for machine A and $5\\%$ for machine B. A product chosen at random turned out to be defective. Find the posterior probability that this product was made by machine B, to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.625$",
+      "$0.400$",
+      "$0.020$",
+      "$0.714$"
+    ],
+    "explanation": "By the law of total probability, the probability of a defective product is $0.6 \\times 0.02 + 0.4 \\times 0.05 = 0.032$, and the posterior probability is $\\frac{0.4 \\times 0.05}{0.032}=0.625$. $0.400$ is just the prior probability before the observation. $0.714$ ignores the prior probabilities and uses only the defect rates, computing $\\frac{0.05}{0.02+0.05}$. $0.020$ is the joint probability $P(\\text{B} \\cap \\text{defective})$ and forgets to normalize."
+  },
+  "stats-003": {
+    "question": "The prevalence of a disease is $1\\%$. A test for this disease judges a patient positive with probability $99\\%$ (sensitivity) and a non-patient negative with probability $95\\%$ (specificity). When a randomly chosen person tests positive, find the posterior probability that the person actually has the disease, to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.99$",
+      "$0.95$",
+      "$0.01$",
+      "$0.17$"
+    ],
+    "explanation": "The false positive rate is $1-0.95=0.05$, so $P(\\text{patient} \\mid \\text{positive})=\\frac{0.01 \\times 0.99}{0.01 \\times 0.99 + 0.99 \\times 0.05}=\\frac{0.0099}{0.0594} \\approx 0.17$. $0.99$ confuses the sensitivity $P(\\text{positive} \\mid \\text{patient})$ with the posterior probability. $0.95$ ignores the prior probability (prevalence) and computes $\\frac{0.99}{0.99+0.05}$. $0.01$ is computed by mistaking the specificity $0.95$ for the false positive rate."
+  },
+  "stats-004": {
+    "question": "A naive Bayes classifier classifies emails as spam or not spam. The prior probabilities are $P(\\text{spam})=0.4$ and $P(\\text{not spam})=0.6$. The word occurrence probabilities are $P(\\text{free} \\mid \\text{spam})=0.5$ and $P(\\text{free} \\mid \\text{not spam})=0.1$ for \"free,\" and $P(\\text{meeting} \\mid \\text{spam})=0.1$ and $P(\\text{meeting} \\mid \\text{not spam})=0.4$ for \"meeting.\" The words are conditionally independent given the class, and only these 2 words are used as features. Find the posterior probability that an email containing both \"free\" and \"meeting\" is spam, to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.56$",
+      "$0.45$",
+      "$0.02$",
+      "$0.40$"
+    ],
+    "explanation": "By the conditional independence assumption, spam gives $0.4 \\times 0.5 \\times 0.1=0.020$ and not spam gives $0.6 \\times 0.1 \\times 0.4=0.024$; normalizing gives $\\frac{0.020}{0.044} \\approx 0.45$. $0.56$ forgets to multiply by the prior probabilities and normalizes only the likelihoods $0.05$ and $0.04$. $0.02$ takes the spam-side product as the probability without normalizing. $0.40$ is the prior probability, which doesn't reflect the observation."
+  },
+  "stats-005": {
+    "question": "The prevalence of a disease is $2\\%$. A test has a sensitivity of $90\\%$ and a false positive rate (the probability of judging a non-patient positive) of $10\\%$. The same person takes this test 2 times and is positive both times. The 2 test results are conditionally independent given whether the person has the disease. If you update sequentially, using the posterior probability from the 1st result as the prior probability for the 2nd, find the final posterior probability that this person has the disease, to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.16$",
+      "$0.99$",
+      "$0.62$",
+      "$0.81$"
+    ],
+    "explanation": "By conditional independence, the likelihood of 2 positives is $0.9^2=0.81$ for a patient and $0.1^2=0.01$ for a non-patient, so $\\frac{0.02 \\times 0.81}{0.02 \\times 0.81 + 0.98 \\times 0.01}=\\frac{0.0162}{0.026} \\approx 0.62$. This matches the result of using the 1st posterior probability $\\frac{0.018}{0.116} \\approx 0.155$ as the prior probability and updating with the 2nd. $0.16$ stops after the 1st update. $0.99$ ignores the prevalence and computes $\\frac{0.81}{0.81+0.01}$. $0.81$ confuses the likelihood $P(\\text{2 positives} \\mid \\text{patient})$ with the posterior probability."
+  },
+  "stats-006": {
+    "question": "Find the median of the following 6 data values.\n$2,\\ 9,\\ 4,\\ 15,\\ 6,\\ 11$\n(If needed, answer with the value rounded to 2 decimal places.)",
+    "choices": [
+      "$6$",
+      "$7.5$",
+      "$9.5$",
+      "$7.83$"
+    ],
+    "explanation": "Sorted in ascending order, the data are $2, 4, 6, 9, 11, 15$; the number of values is even, so the median is the mean of the middle 2 (the 3rd and 4th), $\\frac{6+9}{2}=7.5$. $9.5$ is the mistake of averaging the middle 2 in the original order, $(4+15)/2$, without sorting, and $6$ is the mistake of taking only one of the middle 2. $7.83$ is the arithmetic mean $47/6$, a different measure of central tendency from the median."
+  },
+  "stats-007": {
+    "question": "Treating the following 5 data values as a population, find the variance (the sum of squared deviations divided by $n$).\n$4,\\ 6,\\ 8,\\ 10,\\ 12$\n(If needed, answer with the value rounded to 2 decimal places.)",
+    "choices": [
+      "$10$",
+      "$2.83$",
+      "$40$",
+      "$8$"
+    ],
+    "explanation": "The mean is $8$, the squared deviations are $16, 4, 0, 4, 16$, and their sum is $40$. Dividing by $n=5$ gives the variance $40/5=8$. $10$ is the unbiased variance, divided by $n-1=4$; $2.83$ is the standard deviation, the square root of the variance; and $40$ is the sum of squared deviations before dividing."
+  },
+  "stats-008": {
+    "question": "The following 5 data values were obtained from a sample. Find the sample standard deviation, as the square root of the unbiased variance, which divides the sum of squared deviations by $n-1$.\n$3,\\ 7,\\ 7,\\ 9,\\ 14$\n(If needed, answer with the value rounded to 2 decimal places.)",
+    "choices": [
+      "$3.58$",
+      "$16$",
+      "$4$",
+      "$12.8$"
+    ],
+    "explanation": "The mean is $40/5=8$, the squared deviations are $25, 1, 1, 1, 36$, and their sum is $64$. The unbiased variance, divided by $n-1=4$, is $16$, and its square root, $4$, is the standard deviation we want. $16$ forgets to take the square root, $12.8$ is the variance divided by $n$, and $3.58$ is the square root of the variance divided by $n$, $12.8$, which doesn't fit the condition (dividing by $n-1$)."
+  },
+  "stats-009": {
+    "question": "You draw a box plot of the following 9 data values and treat values exceeding \"third quartile $+\\ 1.5 \\times$ interquartile range\" as outliers. Quartiles are found by linear interpolation at position $(n-1)q$ (0-based) in the data sorted in ascending order ($q=0.25, 0.75$). Find the upper boundary value for this outlier rule.\n$2,\\ 4,\\ 5,\\ 7,\\ 8,\\ 10,\\ 12,\\ 13,\\ 30$",
+    "choices": [
+      "$22.5$",
+      "$19$",
+      "$33$",
+      "$24.5$"
+    ],
+    "explanation": "Since $n=9$, the first quartile is $5$ at position $2$ and the third quartile is $12$ at position $6$, so the interquartile range is $7$. The upper boundary is $12+1.5\\times 7=22.5$, and $30$ is judged an outlier. $19$ is the mistake of using a coefficient of $1$, $33$ is the mistake of using a coefficient of $3$ (the criterion for extreme outliers), and $24.5$ is the value from a different method that finds the quartiles as the medians of the lower and upper halves excluding the median ($4.5$ and $12.5$), which doesn't match the specified calculation method."
+  },
+  "stats-010": {
+    "question": "Group A has $10$ people, mean $50$ and variance $16$. Group B has $30$ people, mean $60$ and variance $36$. Both variances are the sum of squared deviations divided by the number of people $n$ (population variance). Find the variance of all $40$ people in the 2 groups combined (dividing by $n=40$).\n(If needed, answer with the value rounded to 2 decimal places.)",
+    "choices": [
+      "$31$",
+      "$49.75$",
+      "$26$",
+      "$51$"
+    ],
+    "explanation": "The overall mean is $(10\\times50+30\\times60)/40=57.5$. Each group's mean of squares is variance $+$ mean$^2$, so $16+2500=2516$ and $36+3600=3636$; the overall mean of squares is $(10\\times2516+30\\times3636)/40=3356$, so the overall variance is $3356-57.5^2=49.75$ (this also equals the sum of the weighted average of within-group variances, $31$, and the between-group variance, $18.75$). $31$ is the mistake of using only the weighted average of within-group variances and overlooking the variation between groups, $26$ is the mistake of taking a simple average of the variances without weighting by the number of people, and $51$ is the mistake of ignoring the weights by number of people for both the within-group and between-group parts, giving $26+25$."
+  },
+  "stats-011": {
+    "question": "A discrete random variable $X$ takes the values $1, 2, 3$ with probabilities $P(X=1)=0.2$, $P(X=2)=0.5$ and $P(X=3)=0.3$. What is the expected value $E[X]$ of $X$?",
+    "choices": [
+      "$2.0$",
+      "$2.1$",
+      "$4.9$",
+      "$6.0$"
+    ],
+    "explanation": "The expected value is the sum of the products of each value and its probability: $E[X]=1\\times0.2+2\\times0.5+3\\times0.3=2.1$. $2.0$ is the simple average of the values, ignoring the probabilities. $4.9$ is $E[X^2]$, and $6.0$ is just the sum of the values."
+  },
+  "stats-012": {
+    "question": "For events $A$ and $B$, $P(A)=0.2$, $P(B)=0.4$ and $P(A\\cap B)=0.12$. What is the conditional probability $P(A\\mid B)$?",
+    "choices": [
+      "$0.08$",
+      "$0.12$",
+      "$0.6$",
+      "$0.3$"
+    ],
+    "explanation": "From the definition of conditional probability, $P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}=\\frac{0.12}{0.4}=0.3$. $0.6$ is $P(B\\mid A)$, with $P(A)$ as the denominator. $0.12$ is the joint probability itself, and $0.08$ is $P(A)P(B)$, assuming independence."
+  },
+  "stats-013": {
+    "question": "The joint probabilities of random variables $X, Y$ (each taking $0$ or $1$) are given by $P(X=0,Y=0)=0.1$, $P(X=0,Y=1)=0.3$, $P(X=1,Y=0)=0.2$ and $P(X=1,Y=1)=0.4$. Find $P(X=1\\mid Y=1)$ to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.400$",
+      "$0.667$",
+      "$0.571$",
+      "$0.700$"
+    ],
+    "explanation": "The marginal probability is $P(Y=1)=0.3+0.4=0.7$, so $P(X=1\\mid Y=1)=\\frac{0.4}{0.7}=0.5714\\ldots\\approx0.571$. $0.667$ is $P(Y=1\\mid X=1)=\\frac{0.4}{0.6}$, with the condition reversed. $0.400$ is the joint probability $P(X=1,Y=1)$, and $0.700$ is the marginal probability $P(Y=1)$."
+  },
+  "stats-014": {
+    "question": "A random variable $X$ has expected value $E[X]=3$ and variance $V[X]=4$. If you define $Y=2X-5$, what is the variance $V[Y]$ of $Y$?",
+    "choices": [
+      "$16$",
+      "$8$",
+      "$11$",
+      "$3$"
+    ],
+    "explanation": "For variance, $V[aX+b]=a^2V[X]$ holds, and the constant $b$ doesn't affect the variance. So $V[Y]=2^2\\times4=16$. $8$ forgets to square the coefficient, and $11$ and $3$ are values that wrongly subtract the constant $5$ from $a^2V[X]$ and $aV[X]$, respectively."
+  },
+  "stats-015": {
+    "question": "The prevalence of a disease is $2\\%$. A test judges a person with the disease positive with probability $95\\%$, and wrongly judges a person without the disease positive with probability $10\\%$. When 1 randomly chosen person tests positive, find the conditional probability that the person actually has the disease, to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.950$",
+      "$0.019$",
+      "$0.117$",
+      "$0.162$"
+    ],
+    "explanation": "The joint probability is $P(\\text{disease},\\text{positive})=0.02\\times0.95=0.019$, and the marginal probability is $P(\\text{positive})=0.019+0.98\\times0.10=0.117$. By Bayes' theorem, $\\frac{0.019}{0.117}=0.1623\\ldots\\approx0.162$. $0.950$ is $P(\\text{positive}\\mid\\text{disease})$, with the condition reversed; $0.019$ is the joint probability; and $0.117$ is the marginal probability of a positive result."
+  },
+  "stats-016": {
+    "question": "For 5 students, study time $x$ (hours) and test score $y$ (out of 10) were recorded, giving $x = [1, 2, 3, 4, 5]$ and $y = [2, 4, 5, 4, 5]$ (values in the same position belong to the same student). Find the covariance of $x$ and $y$, using the definition that divides the sum of the products of deviations by $n$ (the number of data points).",
+    "choices": [
+      "$1.5$",
+      "$1.2$",
+      "$6$",
+      "$0.77$"
+    ],
+    "explanation": "The means are $\\bar{x}=3$ and $\\bar{y}=4$, and the sum of the products of deviations is $4+0+0+0+2=6$; dividing by $n=5$ gives $1.2$. $1.5$ is the sample covariance divided by $n-1=4$, $6$ forgets to divide the sum, and $0.77$ is the correlation coefficient, divided by the standard deviations."
+  },
+  "stats-017": {
+    "question": "For 2 variables $x$ and $y$, the covariance was $12$, the standard deviation of $x$ was $4$, and the standard deviation of $y$ was $5$ (the covariance was computed by dividing the sum of products of deviations by $n$, and the standard deviations were computed with $n$ as the denominator of the variance). Find the Pearson correlation coefficient of $x$ and $y$. Write the answer to 2 decimal places, rounding at the 3rd.",
+    "choices": [
+      "$0.03$",
+      "$0.15$",
+      "$0.60$",
+      "$2.68$"
+    ],
+    "explanation": "The correlation coefficient is $r = \\frac{s_{xy}}{s_x s_y} = \\frac{12}{4 \\times 5} = 0.60$. $0.03$ is the mistake of dividing by $400$, the product of the variances ($16$ and $25$) rather than the standard deviations, and $0.15$ is the mistake of getting the product wrong, for example dividing by $80$ instead of $4 \\times 5$. $2.68$ is the mistake of dividing by $\\sqrt{4 \\times 5}$, and it is clearly wrong because it goes beyond the range $-1$ to $1$ that a correlation coefficient takes."
+  },
+  "stats-018": {
+    "question": "In a survey of a region, the correlation coefficient between ice cream sales $x$ and the number of drowning accidents $y$ was $r_{xy}=0.6$. Their correlation coefficients with temperature $z$ were $r_{xz}=0.8$ and $r_{yz}=0.7$. Find the partial correlation coefficient $r_{xy\\cdot z}$ of $x$ and $y$ with the influence of temperature $z$ removed. Write the answer to 2 decimal places, rounding at the 3rd.",
+    "choices": [
+      "$0.22$",
+      "$0.60$",
+      "$0.04$",
+      "$0.09$"
+    ],
+    "explanation": "The partial correlation coefficient is $r_{xy\\cdot z} = \\frac{r_{xy} - r_{xz}r_{yz}}{\\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}} = \\frac{0.6-0.56}{\\sqrt{0.36 \\times 0.51}} \\approx 0.0934$, which rounds to $0.09$. This shows that most of the apparent correlation is a spurious correlation due to temperature. $0.22$ forgets to take the square root in the denominator, $0.04$ is the numerator alone, and $0.60$ is the simple correlation before removing the influence of temperature."
+  },
+  "stats-019": {
+    "question": "2 treatments, A and B, were compared. With treatment A, $72$ of $80$ mild cases and $10$ of $20$ severe cases recovered. With treatment B, $19$ of $20$ mild cases and $48$ of $80$ severe cases recovered. When split by severity, B has the higher recovery rate in both groups. Find treatment B's overall recovery rate, without distinguishing severity.",
+    "choices": [
+      "$67\\%$",
+      "$77.5\\%$",
+      "$82\\%$",
+      "$95\\%$"
+    ],
+    "explanation": "B's overall recovery rate is $\\frac{19+48}{20+80} = 67\\%$, lower than A's overall recovery rate of $\\frac{72+10}{100} = 82\\%$ (Simpson's paradox). The cause is confounding: severe cases are concentrated in B. $77.5\\%$ is the mistake of averaging the group recovery rates $95\\%$ and $60\\%$ without weighting by the number of people, $82\\%$ is A's value, and $95\\%$ is the value for the mild group alone."
+  },
+  "stats-020": {
+    "question": "You examine the effect of a treatment $X$ ($1$: given, $0$: not given) on an outcome $Y$ ($1$: improved). The confounder $Z$ ($1$: elderly, $0$: not elderly) is the only adjustment variable that satisfies the backdoor criterion. $P(Z=1)=0.3$, $P(Z=1 \\mid X=1)=0.8$ and $P(Z=1 \\mid X=0)=0.2$, and the conditional improvement rates are $P(Y=1 \\mid X=1, Z=1)=0.5$, $P(Y=1 \\mid X=1, Z=0)=0.8$, $P(Y=1 \\mid X=0, Z=1)=0.3$ and $P(Y=1 \\mid X=0, Z=0)=0.7$. Find the average treatment effect $P(Y=1 \\mid do(X=1)) - P(Y=1 \\mid do(X=0))$ obtained by backdoor adjustment. Write the answer to 2 decimal places, rounding at the 3rd.",
+    "choices": [
+      "$0.15$",
+      "$-0.06$",
+      "$0.13$",
+      "$0.17$"
+    ],
+    "explanation": "Backdoor adjustment weights by the marginal distribution of $Z$: $P(Y=1 \\mid do(X=1)) = 0.3 \\times 0.5 + 0.7 \\times 0.8 = 0.71$ and $P(Y=1 \\mid do(X=0)) = 0.3 \\times 0.3 + 0.7 \\times 0.7 = 0.58$, so the average treatment effect is $0.71 - 0.58 = 0.13$. $-0.06$ is the difference of the simple conditional probabilities weighted by $P(Z \\mid X)$, $0.56 - 0.62$, which doesn't adjust for confounding. $0.15$ is the mistake of taking a simple average of the stratum differences $0.2$ and $0.1$, and $0.17$ is the mistake of swapping the weights $0.3$ and $0.7$."
+  },
+  "stats-021": {
+    "question": "A random variable $X$ follows a Bernoulli distribution with success probability $p=0.3$ (the probability of $X=1$ is $0.3$ and the probability of $X=0$ is $0.7$). Find the variance $V[X]$ of $X$ to 2 decimal places.",
+    "choices": [
+      "$0.30$",
+      "$0.09$",
+      "$0.21$",
+      "$0.70$"
+    ],
+    "explanation": "The variance of a Bernoulli distribution is $p(1-p)$, so it is $0.3 \\times 0.7 = 0.21$. $0.30$ confuses the expected value $p$ with the variance. $0.09$ is the mistake of taking $p^2$, and $0.70$ the mistake of taking the failure probability $1-p$, as the variance."
+  },
+  "stats-022": {
+    "question": "From a production line with a defect rate of $15\\%$, $20$ products are taken independently, and $X$ is the number of defective ones. $X$ follows the binomial distribution $B(20, 0.15)$. Find the variance $V[X]$ of $X$ to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$3.00$",
+      "$1.60$",
+      "$0.13$",
+      "$2.55$"
+    ],
+    "explanation": "The variance of a binomial distribution $B(n,p)$ is $np(1-p)$, so it is $20 \\times 0.15 \\times 0.85 = 2.55$. $3.00$ confuses it with the expected value $np$, and $1.60$ answers with the square root of the variance (the standard deviation). $0.13$ is the variance of a single trial, $p(1-p)$, and forgets to multiply by $n$."
+  },
+  "stats-023": {
+    "question": "The number of anomaly alerts for a server follows a Poisson distribution with a mean of $\\lambda=2$ alerts per hour. Find the probability that $1$ or fewer alerts occur in a given hour, to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.406$",
+      "$0.271$",
+      "$0.135$",
+      "$0.594$"
+    ],
+    "explanation": "From the Poisson probability function $P(X=k)=\\frac{\\lambda^k e^{-\\lambda}}{k!}$, $P(X \\le 1) = e^{-2}(1+2) = 3e^{-2} \\approx 0.406$. $0.271$ computes only $P(X=1)$, and $0.135$ only $P(X=0)$. $0.594$ is the mistake of answering with the complement $P(X \\ge 2)$."
+  },
+  "stats-024": {
+    "question": "A random sample of size $n=36$ is drawn from a population with population mean $50$ and population standard deviation $12$. When the sample mean $\\bar{X}$ can be approximated by a normal distribution by the central limit theorem, find $P(\\bar{X} \\ge 53)$ to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.401$",
+      "$0.067$",
+      "$0.227$",
+      "$0.000$"
+    ],
+    "explanation": "The standard deviation of the sample mean (the standard error) is $\\sigma/\\sqrt{n} = 12/6 = 2$, so $z = (53-50)/2 = 1.5$, and $P(Z \\ge 1.5) \\approx 0.067$. $0.401$ uses the population standard deviation $12$ as is ($z=0.25$), and $0.227$ mistakes $4$, the variance $144$ divided by $n$, for the standard deviation ($z=0.75$). $0.000$ is the mistake of dividing by $\\sigma/n$."
+  },
+  "stats-025": {
+    "question": "Consider the 1-dimensional Gaussian mixture distribution $p(x) = 0.3\\,\\mathcal{N}(x \\mid 0, 1^2) + 0.7\\,\\mathcal{N}(x \\mid 3, 1^2)$ (1st component: mixing coefficient $0.3$, mean $0$, standard deviation $1$; 2nd component: mixing coefficient $0.7$, mean $3$, standard deviation $1$). Find the posterior probability that the observation $x=1$ was generated by the 1st component (the responsibility computed in the E step of the EM algorithm), to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.82$",
+      "$0.34$",
+      "$0.66$",
+      "$0.30$"
+    ],
+    "explanation": "The responsibility is $\\gamma_1 = \\frac{0.3\\,\\phi(1;0,1)}{0.3\\,\\phi(1;0,1) + 0.7\\,\\phi(1;3,1)} \\approx \\frac{0.0726}{0.0726+0.0378} \\approx 0.66$. $0.82$ forgets to multiply by the mixing coefficients and takes the ratio of the likelihoods alone, and $0.34$ answers with the 2nd component's responsibility. $0.30$ is the mistake of ignoring the observation and answering with the prior mixing coefficient as is."
+  },
+  "stats-026": {
+    "question": "A sample of size $n=36$ was drawn at random from a population whose population standard deviation is known to be $\\sigma=12$. Find the standard error of the sample mean $\\bar{X}$ (the standard deviation of the sample mean).",
+    "choices": [
+      "$2$",
+      "$4$",
+      "$\\frac{1}{3}$",
+      "$0.5$"
+    ],
+    "explanation": "The standard error of the sample mean is $\\sigma/\\sqrt{n}=12/\\sqrt{36}=12/6=2$. $4$ finds the variance $\\sigma^2/n=144/36$ and forgets to take the square root. $\\frac{1}{3}$ is the mistake of dividing by $n$ instead of $\\sqrt{n}$, as in $\\sigma/n$, and $0.5$ is the mistake of flipping the numerator and denominator, $\\sqrt{n}/\\sigma$."
+  },
+  "stats-027": {
+    "question": "A company has $1200$ employees in department A, $800$ in department B and $500$ in department C, $2500$ in total. Using stratified sampling with the departments as strata, a sample of $200$ people in total is drawn. With proportional allocation, which makes each stratum's sample size proportional to the stratum's size, find the number of people to sample from department B.",
+    "choices": [
+      "$96$",
+      "$67$",
+      "$64$",
+      "$40$"
+    ],
+    "explanation": "Proportional allocation assigns sample sizes by each stratum's share of the people. Department B gets $200 \\times 800/2500 = 64$ people. $67$ is $200/3$ rounded, assigning equally to the 3 strata, which isn't proportional allocation. $96$ is department A's allocation and $40$ is department C's."
+  },
+  "stats-028": {
+    "question": "A sample of size $n=25$ was drawn from a normal population with population standard deviation $\\sigma=10$, and the sample mean was $\\bar{x}=50$. Find the upper limit of the $95\\%$ confidence interval for the population mean $\\mu$. Take the upper $2.5\\%$ point of the standard normal distribution as $1.96$ and the upper $5\\%$ point as $1.645$, and answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$50.78$",
+      "$53.29$",
+      "$69.60$",
+      "$53.92$"
+    ],
+    "explanation": "Since $\\sigma$ is known, the upper limit is $\\bar{x}+1.96\\,\\sigma/\\sqrt{n}=50+1.96\\times 10/5=53.92$. $53.29$ is the mistake of using the upper $5\\%$ point $1.645$ for a two-sided $95\\%$ interval (confusing one-sided and two-sided). $50.78$ is the mistake of dividing by $\\sigma/n$, and $69.60$ is the mistake of using $\\sigma$ as is instead of the standard error."
+  },
+  "stats-029": {
+    "question": "A sample of size $5$ was drawn from a population, giving the following data. The population variance is estimated with the unbiased variance, which divides the sum of squared deviations by $n-1$. Find the estimated standard error of the sample mean. Answer to 2 decimal places (rounding at the 3rd).\n$5,\\ 9,\\ 11,\\ 13,\\ 17$",
+    "choices": [
+      "$1.79$",
+      "$2.00$",
+      "$4.00$",
+      "$4.47$"
+    ],
+    "explanation": "The mean is $11$ and the sum of squared deviations is $36+4+0+4+36=80$. The unbiased variance is $80/4=20$, and the standard error is $\\sqrt{20/5}=2.00$. $1.79$ is the mistake of using the variance divided by $n$, $16$; $4.00$ forgets to take the square root of $s^2/n$; and $4.47$ is the sample standard deviation $\\sqrt{20}$ itself, not divided by $\\sqrt{n}$."
+  },
+  "stats-030": {
+    "question": "The approval rate $p$ of a policy is estimated with an opinion poll. You want the full width (upper limit $-$ lower limit) of the confidence interval with confidence level $95\\%$ to be $0.06$ or less. Since there is no prior information, assume $p=0.5$, which makes the required sample size largest, and use the normal approximation. Take the upper $2.5\\%$ point of the standard normal distribution as $1.96$ and the upper $5\\%$ point as $1.645$. Find the smallest sample size $n$ that meets the condition (round up if the result is not an integer).",
+    "choices": [
+      "$267$",
+      "$752$",
+      "$1068$",
+      "$33$"
+    ],
+    "explanation": "The full width is $0.06$, so the margin of error on one side is $E=0.03$. Solving $1.96\\sqrt{p(1-p)/n}\\le 0.03$ gives $n \\ge 1.96^2\\times 0.25/0.03^2 \\approx 1067.1$, which rounds up to $1068$. $267$ mistakes the full width $0.06$ for the one-sided margin of error, and $752$ is the mistake of using $1.645$ for $95\\%$. $33$ forgets the square, as in $1.96\\times 0.5/0.03$."
+  },
+  "stats-031": {
+    "question": "In a hypothesis test, the probability $\\beta$ of failing to reject the null hypothesis when the alternative hypothesis is true (the probability of a Type II error) is $0.15$. The significance level is $\\alpha=0.05$. What is the power of this test?",
+    "choices": [
+      "$0.15$",
+      "$0.05$",
+      "$0.85$",
+      "$0.95$"
+    ],
+    "explanation": "Power is the probability of correctly rejecting the null hypothesis when the alternative hypothesis is true: $1-\\beta=1-0.15=0.85$. $0.15$ is the Type II error probability $\\beta$ itself. $0.95$ is $1-\\alpha$, the probability of not rejecting when the null hypothesis is true, which is not power."
+  },
+  "stats-032": {
+    "question": "A sample of size $n=16$ was taken from a population whose population standard deviation is known to be $\\sigma=4$, and the sample mean was $52$. Find the value of the test statistic $z=\\dfrac{\\bar{x}-\\mu_0}{\\sigma/\\sqrt{n}}$ for testing the null hypothesis $H_0: \\mu=50$.",
+    "choices": [
+      "$0.5$",
+      "$2$",
+      "$8$",
+      "$0.125$"
+    ],
+    "explanation": "The standard error is $\\sigma/\\sqrt{n}=4/\\sqrt{16}=1$, so $z=(52-50)/1=2$. $0.5$ forgets the $\\sqrt{n}$ and divides by $\\sigma$, and $8$ divides by $\\sigma/n=4/16$. $0.125$ is the difference divided by $n$; all of these get the standard error wrong."
+  },
+  "stats-033": {
+    "question": "A two-sided $z$-test of the null hypothesis $H_0: \\mu=\\mu_0$ against the alternative hypothesis $H_1: \\mu \\neq \\mu_0$ gave the test statistic $z=1.8$. The test statistic follows the standard normal distribution under the null hypothesis. Find the $p$-value of this test to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.036$",
+      "$0.964$",
+      "$0.928$",
+      "$0.072$"
+    ],
+    "explanation": "The $p$-value of a two-sided test is $2\\{1-\\Phi(1.8)\\}=2(1-0.9641)\\approx 0.072$. $0.036$ is the one-sided $p$-value, forgetting to double it even though the test is two-sided. $0.964$ is the cumulative probability $\\Phi(1.8)$ itself, and $0.928$ is $1-p$; neither is the $p$-value."
+  },
+  "stats-034": {
+    "question": "You run $10$ mutually independent hypothesis tests, each at significance level $\\alpha=0.05$. When all $10$ null hypotheses are true, find the probability that a Type I error occurs in at least 1 test, to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.401$",
+      "$0.500$",
+      "$0.050$",
+      "$0.599$"
+    ],
+    "explanation": "The probability that no test makes an error is $0.95^{10}\\approx 0.599$, so the probability of at least 1 error is $1-0.95^{10}\\approx 0.401$. $0.500$ simply adds $10 \\times 0.05$ and doesn't account for overlap. $0.050$ is the probability for a single test, and $0.599$ is the probability of no errors at all."
+  },
+  "stats-035": {
+    "question": "An A/B test of a web page was run. With pattern A, $200$ of $2000$ visitors converted; with pattern B, $240$ of $2000$ visitors converted. Under the null hypothesis \"the 2 conversion rates are equal,\" using the pooled proportion $\\hat{p}$ of both groups combined, compute the test statistic\n$z=\\dfrac{\\hat{p}_B-\\hat{p}_A}{\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\frac{1}{n_A}+\\frac{1}{n_B}\\right)}}$\nFind the value of $z$ to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$2.86$",
+      "$4.04$",
+      "$2.02$",
+      "$1.43$"
+    ],
+    "explanation": "The pooled proportion is $\\hat{p}=440/4000=0.11$, and the standard error is $\\sqrt{0.11 \\times 0.89 \\times (1/2000+1/2000)}\\approx 0.00989$, so $z=0.02/0.00989\\approx 2.02$, which is judged significant in a two-sided test at the $5\\%$ significance level (critical value $1.96$). $2.86$ uses only $1/2000$ instead of $1/n_A+1/n_B$, and $4.04$ uses $1/4000$ for the total. $1.43$ wrongly multiplies the standard error by $\\sqrt{2}$."
+  },
+  "stats-036": {
+    "question": "A coin was tossed $20$ times and came up heads $6$ times. Each toss is independent and follows a Bernoulli distribution with probability of heads $p$. Find the maximum likelihood estimate of $p$ (if needed, answer to 2 decimal places, rounding at the 3rd).",
+    "choices": [
+      "$0.7$",
+      "$0.5$",
+      "$0.3$",
+      "$0.43$"
+    ],
+    "explanation": "Taking the log of the likelihood $L(p)=p^{6}(1-p)^{14}$, differentiating with respect to $p$ and setting it to $0$ gives $\\hat{p}=6/20=0.3$. $0.7$ is the mistake of answering with the proportion of tails, and $0.43$ is the mistake of taking the ratio of heads to tails, $6/14$, as the probability. $0.5$ assumes a fair coin without using the data."
+  },
+  "stats-037": {
+    "question": "Suppose the following 5 data values were obtained independently from a normal distribution with mean $\\mu$ and variance $\\sigma^2$.\n$1,\\ 3,\\ 4,\\ 6,\\ 11$\nWhen you estimate $\\mu$ and $\\sigma^2$ together by maximum likelihood, find the maximum likelihood estimate of $\\sigma^2$ (if needed, answer to 2 decimal places, rounding at the 3rd).",
+    "choices": [
+      "$11.6$",
+      "$14.5$",
+      "$3.41$",
+      "$5$"
+    ],
+    "explanation": "The maximum likelihood estimator of a normal distribution's variance is the sum of squared deviations from the sample mean $5$, which is $58$, divided by $n=5$. So it is $11.6$. $14.5$ is the unbiased variance, divided by $n-1=4$; $3.41$ is the standard deviation; and $5$ is the estimate of the mean $\\mu$. None of them is the quantity asked for."
+  },
+  "stats-038": {
+    "question": "A coin was tossed $10$ times and came up heads $7$ times. The prior distribution of the probability of heads $p$ is the beta distribution $\\mathrm{Beta}(3, 3)$. Find the MAP estimate of $p$, taken as the mode of the posterior distribution (answer to 3 decimal places, rounding at the 4th).",
+    "choices": [
+      "$0.7$",
+      "$0.5$",
+      "$0.625$",
+      "$0.643$"
+    ],
+    "explanation": "The posterior distribution is $\\mathrm{Beta}(7+3,\\ 3+3)=\\mathrm{Beta}(10, 6)$. Its mode is $(10-1)/(10+6-2)=9/14\\approx0.643$. $0.625=10/16$ is the posterior mean (the mean in Bayesian estimation), $0.7$ is the maximum likelihood estimate, which ignores the prior distribution, and $0.5$ is the mode of the prior distribution."
+  },
+  "stats-039": {
+    "question": "Suppose the data $1,\\ 2,\\ 3$ were obtained independently from a Poisson distribution with parameter $\\lambda$, $P(X=x)=\\dfrac{\\lambda^x e^{-\\lambda}}{x!}$. Find the value of the log-likelihood (natural log) at the maximum likelihood estimate of $\\lambda$. Include the constant term $-\\log x!$ without leaving it out (answer to 2 decimal places, rounding at the 3rd).",
+    "choices": [
+      "$-1.84$",
+      "$-4.33$",
+      "$1.67$",
+      "$-4.89$"
+    ],
+    "explanation": "The maximum likelihood estimate is the sample mean, $\\hat{\\lambda}=2$. The log-likelihood is $\\sum x_i\\log\\hat{\\lambda}-n\\hat{\\lambda}-\\sum\\log x_i!=6\\log2-6-\\log12\\approx-4.33$. $-1.84$ leaves out the $-\\log x!$ term, and $1.67$ drops the $-n\\lambda$ term. $-4.89$ is evaluated at $\\lambda=3$, which is not the maximum likelihood estimate."
+  },
+  "stats-040": {
+    "question": "Observations $x_1, \\dots, x_4$ were obtained independently from a normal distribution with mean $\\mu$ and variance $\\sigma^2=4$ (known), and the sample mean was $\\bar{x}=4$. The prior distribution of $\\mu$ is the normal distribution $N(1, 1)$ (mean $1$, variance $1$). Find the MAP estimate of $\\mu$.",
+    "choices": [
+      "$3.4$",
+      "$4$",
+      "$2.5$",
+      "$3$"
+    ],
+    "explanation": "By conjugacy between normal distributions, the posterior distribution is also normal. Its mean is the average weighted by precision (the reciprocal of the variance): $\\dfrac{1\\cdot1+(4/4)\\cdot4}{1+4/4}=2.5$. For a normal distribution the mode and the mean coincide, so the MAP estimate is also $2.5$. $4$ is the maximum likelihood estimate, which ignores the prior distribution; $3.4$ is the mistake of taking the data-side precision as $n$ instead of $n/\\sigma^2$; and $3$ is the mistake of using $\\sigma$ instead of $\\sigma^2$."
+  },
+  "stats-041": {
+    "question": "A product's daily sales (in units of 10,000 yen) were, from day 1 on, $10,\\ 14,\\ 12,\\ 16,\\ 20,\\ 18$. At day 6, find the simple moving average (trailing moving average) of the most recent 3 days (days 4 to 6).",
+    "choices": [
+      "$15$",
+      "$19$",
+      "$18$",
+      "$12$"
+    ],
+    "explanation": "The simple moving average of the most recent 3 days is $(16+20+18)/3=18$. $15$ is the average of all 6 days, and $12$ is the average of the first 3 days (days 1 to 3); both get the period wrong. $19$ is the average of the most recent 2 days, $(20+18)/2$."
+  },
+  "stats-042": {
+    "question": "A time series $x_t$ follows the autoregressive model AR(1) $x_t = 2 + 0.6\\,x_{t-1} + \\varepsilon_t$. The error terms $\\varepsilon_t$ are independent and identically distributed with mean $0$. Also, each $\\varepsilon_t$ is independent of the earlier observations $x_{t-1}, x_{t-2}, \\dots$ (so $E[\\varepsilon_{11} \\mid x_{10}] = 0$). Given the observation $x_{10}=15$, find the forecast of $x_{11}$, 1 period ahead (the conditional expected value $E[x_{11} \\mid x_{10}=15]$).",
+    "choices": [
+      "$9$",
+      "$11$",
+      "$5$",
+      "$7.8$"
+    ],
+    "explanation": "$\\varepsilon_{11}$ is independent of $x_{10}$ and has mean $0$, so its conditional expected value is also $0$, and the forecast is $2 + 0.6 \\times 15 = 11$. $9$ forgets to add the constant term $2$. $5$ is the long-run mean of the process, $2/(1-0.6)$, which doesn't use the latest observation. $7.8$ is $(15-2)\\times 0.6$, the mistake of subtracting the constant term before multiplying by the coefficient."
+  },
+  "stats-043": {
+    "question": "A time series $x_t$ follows the stationary AR(1) model $x_t = 4 + 0.75\\,x_{t-1} + \\varepsilon_t$. The error term $\\varepsilon_t$ is white noise with mean $0$. Find the mean $E[x_t]$ of this process (the same for all $t$). (If needed, answer to 2 decimal places, rounding at the 3rd.)",
+    "choices": [
+      "$16$",
+      "$4$",
+      "$5.33$",
+      "$3$"
+    ],
+    "explanation": "If the process is stationary, $E[x_t]=E[x_{t-1}]=\\mu$, so from $\\mu = 4 + 0.75\\mu$, $\\mu = 4/(1-0.75) = 16$. $4$ is the mistake of taking the constant term itself as the mean. $5.33$ is $4/0.75$, the mistake of dividing by $\\phi$ instead of $1-\\phi$. $3$ is $4 \\times 0.75$."
+  },
+  "stats-044": {
+    "question": "Quarterly data (periods 1 to 8) are $20,\\ 30,\\ 40,\\ 26,\\ 24,\\ 34,\\ 44,\\ 30$. To remove seasonality (period 4) and look at the trend, you use the centered moving average ($2\\times4$ moving average). The value at period $t$ is $\\dfrac{1}{4}\\left(0.5\\,x_{t-2} + x_{t-1} + x_t + x_{t+1} + 0.5\\,x_{t+2}\\right)$ (periods are numbered from 1). Find the centered moving average at period 3.",
+    "choices": [
+      "$29$",
+      "$30$",
+      "$28$",
+      "$29.5$"
+    ],
+    "explanation": "The value at period 3 is $(0.5\\times20 + 30 + 40 + 26 + 0.5\\times24)/4 = 118/4 = 29.5$. A moving average over an even period has its center shifted between 2 periods, so the $2\\times4$ moving average, with a weight of $0.5$ on both ends, lines the center up on period 3. $29$ is the simple 4-period average of periods 1 to 4 and $30$ that of periods 2 to 5; neither is centered. $28$ is the equally weighted average of periods 1 to 5."
+  },
+  "stats-045": {
+    "question": "A 2-variable time series $\\mathbf{y}_t = (y_{1,t},\\ y_{2,t})^\\top$ follows the VAR(1) model $\\mathbf{y}_t = \\mathbf{c} + A\\,\\mathbf{y}_{t-1} + \\boldsymbol{\\varepsilon}_t$. Here $\\mathbf{c} = \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}$ and $A = \\begin{pmatrix} 0.5 & 0.2 \\\\ 0.3 & 0.4 \\end{pmatrix}$, read row by row, as in $y_{1,t} = 1 + 0.5\\,y_{1,t-1} + 0.2\\,y_{2,t-1} + \\varepsilon_{1,t}$. The error vectors $\\boldsymbol{\\varepsilon}_t$ are independent across time points and identically distributed with mean $\\mathbf{0}$. Also, each $\\boldsymbol{\\varepsilon}_t$ is independent of the earlier observations $\\mathbf{y}_{t-1}, \\mathbf{y}_{t-2}, \\dots$ (so the conditional expected values of $\\boldsymbol{\\varepsilon}_{T+1}, \\boldsymbol{\\varepsilon}_{T+2}$ given the information up to time $T$ are $\\mathbf{0}$). Given the observation $\\mathbf{y}_T = (10,\\ 5)^\\top$ at time $T$, find the forecast of $y_{1,T+2}$, 2 periods ahead (the conditional expected value given the information up to time $T$). (If needed, answer to 2 decimal places, rounding at the 3rd.)",
+    "choices": [
+      "$7$",
+      "$5.95$",
+      "$5.5$",
+      "$4$"
+    ],
+    "explanation": "The conditional expected value of future errors is $\\mathbf{0}$, so the 1-period-ahead forecasts are $y_{1,T+1} = 1 + 0.5\\times10 + 0.2\\times5 = 7$ and $y_{2,T+1} = 0.3\\times10 + 0.4\\times5 = 5$. Using these, the 2-period-ahead forecast is $y_{1,T+2} = 1 + 0.5\\times7 + 0.2\\times5 = 5.5$. $7$ stops at 1 period ahead. $4$ ignores the influence from the other variable (the off-diagonal entries), and $5.95$ reads the matrix $A$ transposed."
+  }
+}

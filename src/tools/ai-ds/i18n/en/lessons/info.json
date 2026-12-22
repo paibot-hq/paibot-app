@@ -1,0 +1,903 @@
+{
+  "info/entropy": {
+    "hook": {
+      "title": "How many yes-or-no questions does it take to guess a number from 1 to 8?",
+      "lead": [
+        "A friend thinks of one number from 1 to 8. If you cut the candidates in half each time, with questions like \"Is it 5 or more?\" and \"Is it 7 or more?\", you can guess any number in exactly 3 questions.",
+        "But what if you knew your friend tends to pick \"1\" an awful lot? Then you could get by with fewer questions on average. Entropy is the quantity that measures, from probabilities, roughly \"how many questions it takes on average to guess the answer.\" It underlies decision tree splits, the cross-entropy loss, and the evaluation of language models."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "One question that halves the candidates is 1 bit",
+        "paragraphs": [
+          "With 8 equally likely candidates, 3 questions that each halve the candidates narrow it down to one. With $2^k$ candidates it takes $k$ questions, and this count is $\\log_2(\\text{number of candidates})$.",
+          "Restated in terms of each candidate's probability: pinning down an answer with probability $\\frac18$ takes $\\log_2 8=3$ questions. This unit, \"one yes-or-no question's worth,\" is called a bit."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With 32 equally likely candidates, how many halving questions are enough?",
+          "choices": null,
+          "answer": "5",
+          "why": "$32=2^5$, so $\\log_2 32=5$ questions."
+        }
+      },
+      {
+        "heading": "The rarer the news, the bigger the surprise (information content)",
+        "paragraphs": [
+          "We define the surprise of learning that an event with probability $p$ happened as $I=-\\log_2 p=\\log_2\\frac1p$. This is called self-information (information content): it's 1 bit for $p=\\frac12$, 2 bits for $p=\\frac14$, and 0 bits for an event that always happens, $p=1$.",
+          "We use a logarithm because the probability that two independent events both happen is a product, $p_1p_2$, but we want the surprises to add, $I_1+I_2$. With base-2 logarithms the unit is the bit; with natural logarithms (base $e$) the unit is the nat."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How many bits of self-information does an event with probability $\\frac14$ carry when it happens?",
+          "choices": [
+            "$4$",
+            "$2$",
+            "$0.25$"
+          ],
+          "answer": "$2$",
+          "why": "$-\\log_2\\frac14=\\log_2 4=2$ bits."
+        }
+      },
+      {
+        "heading": "The average surprise is entropy",
+        "paragraphs": [
+          "Think of a quantity whose value varies, like a die roll or tomorrow's weather: a random variable $X$. Take each value's surprise $-\\log_2 p(x)$ and average it, weighting by the probability $p(x)$ that the value comes up. The result is called the entropy $H(X)$, and it expresses how hard the outcome is to predict.",
+          "Suppose the friend from before picks 1 with probability $\\frac12$, 2 with $\\frac14$, and 3 and 4 with $\\frac18$ each (never 5 to 8). The surprises are 1, 2, 3, and 3 bits, and the average is $\\frac12\\times1+\\frac14\\times2+\\frac18\\times3+\\frac18\\times3=1.75$ bits. If you ask \"Is it 1?\", \"Is it 2?\", \"Is it 3?\" in that order, the average number of questions is also exactly 1.75 (when the probabilities have the form $\\frac12,\\frac14,\\frac18$ they match exactly; otherwise, the entropy is a lower bound on the average number of questions)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the entropy, in bits, of a coin that lands heads or tails with probability $\\frac12$ each?",
+          "choices": [
+            "$0.5$",
+            "$2$",
+            "$1$"
+          ],
+          "answer": "$1$",
+          "why": "Either way, the surprise is 1 bit, so the average is 1 bit too."
+        }
+      },
+      {
+        "heading": "Smaller when lopsided, larger when even",
+        "paragraphs": [
+          "If one value always comes up with probability 1, there's no surprise, and the entropy is at its minimum, 0. If $n$ values are equally likely, it's at its maximum, $\\log_2 n$: for the 8 numbers at the start, 3 bits.",
+          "For a coin with probability $p$ of heads, the entropy is at its maximum of 1 bit at $p=\\frac12$ and drops to about 0.81 bits at $p=\\frac34$. Move $p$ with this slider and see for yourself that the more lopsided the coin, the lower the entropy."
+        ],
+        "demo": {
+          "id": "site:info/entropy"
+        },
+        "quick": {
+          "q": "When is the entropy of a random variable with 6 possible values at its maximum?",
+          "choices": [
+            "When only 1 value has probability 1",
+            "When all 6 values are equally likely",
+            "When only 2 values come up, half and half"
+          ],
+          "answer": "When all 6 values are equally likely",
+          "why": "It's largest when the values are equally likely, at $\\log_2 6\\approx2.58$ bits."
+        }
+      },
+      {
+        "heading": "The uncertainty of two together, and what's left after learning one",
+        "paragraphs": [
+          "The entropy of a pair of random variables $(X,Y)$, viewed as a single random variable, is called the joint entropy $H(X,Y)$. The uncertainty left about $Y$ after learning $X$, found for each value of $X$ and then averaged, is the conditional entropy $H(Y|X)$.",
+          "For example, suppose $X$ is 0 or 1, half and half; if $X=0$, $Y$ is always 0, and if $X=1$, $Y$ is 0 or 1, half and half. When $X=0$ the uncertainty left is 0 bits, and when $X=1$ it's 1 bit, so on average $H(Y|X)=\\frac12\\times0+\\frac12\\times1=0.5$ bits.",
+          "These two are related by $H(X,Y)=H(X)+H(Y|X)$ (the chain rule). \"The uncertainty in guessing both\" is the sum of \"the uncertainty in guessing $X$ first\" and \"the uncertainty in guessing $Y$ once you know $X$\"; in our example, $1+0.5=1.5$ bits. Change the probabilities in the table in this diagram and check it with the lengths of the bars."
+        ],
+        "demo": {
+          "id": "info/entropy:joint-table"
+        },
+        "quick": {
+          "q": "If $H(X)=1.2$ and $H(X,Y)=2$, how many bits is $H(Y|X)$?",
+          "choices": null,
+          "answer": "0.8",
+          "why": "By the chain rule, $H(Y|X)=H(X,Y)-H(X)=2-1.2=0.8$."
+        }
+      },
+      {
+        "heading": "On average, knowing more never increases uncertainty",
+        "paragraphs": [
+          "Learning $X$ never increases the uncertainty about $Y$ on average: $H(Y|X)\\le H(Y)$. Equality holds when $X$ and $Y$ are independent, that is, when $X$ tells you nothing about $Y$.",
+          "The amount of the decrease, $H(Y)-H(Y|X)$, is the amount of information $X$ gives about $Y$, and it's called mutual information. In the next item we'll use entropy to build cross-entropy, which measures how far off a prediction is, and in the item after that we'll cover mutual information."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $X$ and $Y$ are independent, what is $H(Y|X)$?",
+          "choices": [
+            "$H(Y)$",
+            "$0$",
+            "$H(X)$"
+          ],
+          "answer": "$H(Y)$",
+          "why": "If they're independent, learning $X$ doesn't reduce the uncertainty about $Y$, so $H(Y|X)=H(Y)$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Setup, notation, and the base of the logarithm",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the bit was \"one question's worth\"; precisely, it's the unit you get when you measure with base-2 logarithms. In this item we deal with a discrete random variable $X$ taking finitely many values, and we write $p(x)$ for the probability that $X=x$ (with $p(x)\\ge0$ for all $x$ and $\\sum_x p(x)=1$).",
+          "The base of the logarithm determines the unit: base 2 gives bits, and base $e$ (the natural logarithm $\\ln$) gives nats. They convert as follows; changing the base only multiplies the value by a constant."
+        ],
+        "formulas": [
+          "\\log_2 x=\\frac{\\ln x}{\\ln 2},\\qquad 1\\ \\text{nat}=\\frac{1}{\\ln 2}\\ \\text{bit}\\approx1.443\\ \\text{bit}"
+        ],
+        "after": [
+          "The formulas below are written with $\\log$ and hold for any base. Unless stated otherwise, numbers are computed in base 2 (bits). For the same distribution, the value in nats is $\\ln 2\\approx0.693$ times the value in bits (for example, $\\log_2 3\\approx1.585$ bits $=\\ln 3\\approx1.099$ nats)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Self-information",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"surprise\"; precisely, it's the following self-information (information content) of an event that occurs with probability $p$."
+        ],
+        "formulas": [
+          "I=-\\log p=\\log\\frac1p\\qquad(0<p\\le1)"
+        ],
+        "after": [
+          "The smaller $p$, the larger $I$; $I=0$ at $p=1$, and always $I\\ge0$. As $p\\to+0$, $I\\to+\\infty$, so the definition is sometimes extended to give $p=0$ a self-information of $+\\infty$.",
+          "The probability that independent events occur together is $p_1p_2$, and $-\\log(p_1p_2)=-\\log p_1-\\log p_2$, so self-information adds.",
+          "If $p=\\frac{1}{2^k}$, then $I=k$ bits. When $k$ is a nonnegative integer and you ask yes-or-no questions so that you can identify any of $2^k$ equally likely candidates, the smallest possible worst-case number of questions is $k$, achieved by questions that each split the candidates in half."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Entropy",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the average surprise\"; precisely, it's the following entropy (the expected value of self-information). For values with probability 0, since $x\\log x\\to0\\ (x\\to+0)$, we agree that $0\\log0=0$ and leave them out of the sum."
+        ],
+        "formulas": [
+          "H(X)=-\\sum_{x:\\,p(x)>0}p(x)\\log p(x)=\\mathbb E\\bigl[-\\log p(X)\\bigr]"
+        ],
+        "after": [
+          "$H(X)$ depends only on the distribution of $X$, not on the labels of the values (sunny/rainy, 1/2, and so on) or their sizes, so it's also written $H(p)$, the entropy of the distribution $p$. It's a different quantity from \"how spread out the values are,\" like variance.",
+          "The entropy of a two-valued variable (probabilities $p$ and $1-p$) is sometimes written $h(p)=-p\\log_2p-(1-p)\\log_2(1-p)$. We have $h(p)=h(1-p)$, $h(\\frac12)=1$, $h(\\frac34)\\approx0.811$, and $h(0)=h(1)=0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Minimum and maximum",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"smaller when lopsided, larger when even\"; precisely, it's the following inequality for an $X$ that takes $n$ values."
+        ],
+        "formulas": [
+          "0\\le H(X)\\le\\log n"
+        ],
+        "after": [
+          "The left equality holds when (and only when) one value has probability 1. The right equality holds when (and only when) the distribution is uniform, with all $n$ values having probability $\\frac1n$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the maximum is log n",
+        "fold": "derivation",
+        "paragraphs": [
+          "$H(X)\\ge0$ follows because each term $p(x)\\log\\frac{1}{p(x)}$ is 0 or more when $0<p(x)\\le1$. For the upper bound, let $m\\ (\\le n)$ be the number of values with $p(x)>0$; since $\\log$ is concave, Jensen's inequality gives the following."
+        ],
+        "formulas": [
+          "H(X)=\\sum_{x:\\,p(x)>0}p(x)\\log\\frac{1}{p(x)}\\le\\log\\sum_{x:\\,p(x)>0}p(x)\\cdot\\frac{1}{p(x)}=\\log m\\le\\log n"
+        ],
+        "after": [
+          "The first inequality is an equality when all the $\\frac{1}{p(x)}$ are equal, and the second when $m=n$. Both hold only for the uniform distribution. Using the KL divergence from the next item, this can also be written as a gap from the uniform distribution $u$: $\\log n-H(p)=D_{\\mathrm{KL}}(p\\|u)\\ge0$."
+        ]
+      },
+      {
+        "heading": "Joint entropy",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the uncertainty of two together\"; precisely, it's the entropy of the pair $(X,Y)$ viewed as a single random variable, defined from the joint probability $p(x,y)=P(X=x,\\,Y=y)$ as follows."
+        ],
+        "formulas": [
+          "H(X,Y)=-\\sum_{(x,y):\\,p(x,y)>0}p(x,y)\\log p(x,y)"
+        ],
+        "after": [
+          "You just add up $-p\\log p$ over every cell of the joint probability table (skipping cells with probability 0). It's defined the same way for three or more random variables.",
+          "A note on notation: the joint entropy $H(X,Y)$ is the entropy of a pair of random variables, and it's a different thing from the cross-entropy $H(p,q)$ in the next item (a function of two distributions)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Conditional entropy",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the average uncertainty left after learning $X$\"; precisely, it's the following conditional entropy. The conditional distribution $p(y|x)=\\frac{p(x,y)}{p(x)}$ is defined only for $x$ with $p(x)>0$; for each such $x$ we find $H(Y|X=x)$ and average these, weighted by $p(x)$."
+        ],
+        "formulas": [
+          "H(Y|X=x)=-\\sum_{y:\\,p(y|x)>0}p(y|x)\\log p(y|x)",
+          "H(Y|X)=\\sum_{x:\\,p(x)>0}p(x)\\,H(Y|X=x)=-\\sum_{(x,y):\\,p(x,y)>0}p(x,y)\\log p(y|x)"
+        ],
+        "after": [
+          "If you take the double sum only over pairs with $p(x,y)>0$, undefined terms like $0/0$ or $\\log0$ never appear.",
+          "Common mistake: $H(Y|X=x)$ is a value for one particular $x$, while $H(Y|X)$ is the average of those values. Also, $H(Y|X)$ and $H(X|Y)$ are generally not equal."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Chain rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"uncertainty about both = uncertainty about $X$ first + remaining uncertainty about $Y$\"; precisely, it's the following chain rule. You get it by multiplying both sides of $\\log p(x,y)=\\log p(x)+\\log p(y|x)$ by $-p(x,y)$ and summing over pairs with $p(x,y)>0$."
+        ],
+        "formulas": [
+          "H(X,Y)=H(X)+H(Y|X)=H(Y)+H(X|Y)"
+        ],
+        "after": [
+          "From this you can also compute $H(Y|X)=H(X,Y)-H(X)$. The same formula holds when $X$ or $Y$ is itself a tuple of random variables; for example, $H(X_1,X_2\\mid Z)=H(X_1,X_2,Z)-H(Z)$.",
+          "If $Z$ is determined by a function of $X$, as in $Z=f(X)$, then knowing $X$ leaves no uncertainty about $Z$, so $H(Z|X)=0$ and $H(X,Z)=H(X)$. Adding a value determined by a function to the tuple doesn't increase the entropy."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Independence, and how conditioning reduces entropy",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"on average, knowing more never increases uncertainty\"; precisely, it's the following inequalities."
+        ],
+        "formulas": [
+          "H(Y|X)\\le H(Y),\\qquad H(X,Y)\\le H(X)+H(Y)"
+        ],
+        "after": [
+          "In both, equality holds when (and only when) $X$ and $Y$ are independent. If they're independent, $H(Y|X)=H(Y)$ and $H(X,Y)=H(X)+H(Y)$.",
+          "Common mistake: the averaged $H(Y|X)$ never exceeds $H(Y)$, but $H(Y|X=x)$ for a particular value $x$ can be larger than $H(Y)$. The difference $H(Y)-H(Y|X)$ is the mutual information $I(X;Y)$, which we cover in the mutual information item."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: entropy and the average number of questions",
+        "fold": "advanced",
+        "paragraphs": [
+          "The \"number of questions\" story from the beginning can be stated precisely as a story about the lengths of codes that represent each value as a sequence of yes-or-no answers. Among codes in which no value's answer sequence is the beginning of another value's answer sequence (prefix codes), the one with the shortest average length $\\bar\\ell$ satisfies the following, in base 2."
+        ],
+        "formulas": [
+          "H(X)\\le\\min\\bar\\ell<H(X)+1"
+        ],
+        "after": [
+          "If every probability has the form $\\frac{1}{2^k}$, the best average length is exactly $H(X)$ (the 1.75 questions in the friend example earlier)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "On a production line, the probability that a product is defective is $\\frac{1}{32}$. How many bits of self-information do you get when you learn that \"the inspected product was defective\"?",
+        "steps": [
+          "Self-information is $I=-\\log_2 p=\\log_2\\frac1p$.",
+          "Since $\\frac1p=32=2^5$, $I=\\log_2 2^5=5$.",
+          "Because it's a rare event, this is far more information than learning the product was fine ($-\\log_2\\frac{31}{32}\\approx0.046$ bits)."
+        ],
+        "answer": "The self-information is 5 bits."
+      },
+      {
+        "prompt": "At a store, 5 kinds of products sell in the proportions $\\frac14,\\frac14,\\frac14,\\frac18,\\frac18$. What is the entropy, in bits, of \"the next product sold\"? Also compare it with the maximum, when all 5 kinds are equally likely ($\\log_2 5\\approx2.32$).",
+        "steps": [
+          "The surprise is $\\log_2 4=2$ bits for a product with probability $\\frac14$ and $\\log_2 8=3$ bits for a product with probability $\\frac18$.",
+          "Weighting by probability and adding gives $3\\times\\frac14\\times2+2\\times\\frac18\\times3=1.5+0.75=2.25$ bits.",
+          "If all 5 kinds were equally likely, the entropy would be at its maximum, $\\log_2 5\\approx2.32$ bits. Because the sales are a little lopsided, it's smaller, at 2.25 bits."
+        ],
+        "answer": "The entropy is 2.25 bits, a little less than the maximum of about 2.32 bits."
+      },
+      {
+        "prompt": "For a web service, we looked at whether an ad was shown, $X$ (0: no, 1: yes), and whether a purchase was made, $Y$ (0: no, 1: yes). The joint probabilities are $P(0,0)=\\frac12$, $P(0,1)=\\frac18$, $P(1,0)=\\frac18$, $P(1,1)=\\frac14$. How many bits is the conditional entropy $H(Y|X)$? Give your answer to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "First find the joint entropy: $H(X,Y)=\\frac12\\times1+\\frac18\\times3+\\frac18\\times3+\\frac14\\times2=1.75$ bits.",
+          "The marginal probabilities are $P(X=0)=\\frac12+\\frac18=\\frac58$ and $P(X=1)=\\frac18+\\frac14=\\frac38$.",
+          "$H(X)=\\frac58\\log_2\\frac85+\\frac38\\log_2\\frac83\\approx0.4238+0.5306=0.9544$ bits.",
+          "By the chain rule, $H(Y|X)=H(X,Y)-H(X)\\approx1.75-0.9544=0.7956$ bits.",
+          "As a check, compute it from the definition too. When $X=0$, the distribution of $Y$ is $(\\frac45,\\frac15)$ with entropy about 0.722; when $X=1$, it's $(\\frac13,\\frac23)$ with entropy about 0.918. Then $\\frac58\\times0.722+\\frac38\\times0.918\\approx0.796$, which matches."
+        ],
+        "answer": "The conditional entropy $H(Y|X)$ is about 0.80 bits."
+      }
+    ],
+    "summary": [
+      "Self-information $I=-\\log p$ is the surprise of learning that an event with probability $p$ happened; in base 2 it's measured in bits (one yes-or-no question's worth), in base $e$ in nats. For independent events it adds.",
+      "Entropy $H(X)=-\\sum_x p(x)\\log p(x)$ is the average surprise (how hard the outcome is to predict). We agree that $0\\log0=0$, and $0\\le H(X)\\le\\log n$ (0 if some value has probability 1, maximum for the uniform distribution).",
+      "Joint entropy $H(X,Y)$ and conditional entropy $H(Y|X)$ are related by the chain rule $H(X,Y)=H(X)+H(Y|X)$; also $H(Y|X)\\le H(Y)$ (equality when independent), and the difference is the mutual information."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "info/cross-entropy": {
+    "hook": {
+      "title": "How hard should you scold a forecaster who was confidently wrong?",
+      "lead": [
+        "Two forecasters predict tomorrow's weather as one of 3 options, \"sunny, cloudy, rain,\" with a probability for each. Forecaster A is supremely confident: \"sunny 0.90, cloudy 0.08, rain 0.02.\" Forecaster B is a bit unsure: \"sunny 0.40, cloudy 0.30, rain 0.30.\"",
+        "The next day, it rained. Both were wrong, but which one deserves the harsher scolding? And roughly how many times harsher?",
+        "Cross-entropy is this \"scolding\" pinned down as a formula. In image classification, and in training an LLM (large language model) to guess the next word, the model receives this penalty every time and is nudged, little by little, in the direction that makes it smaller. The answer comes in the first step."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The penalty depends only on the probability given to the right answer",
+        "paragraphs": [
+          "In the previous item, the less likely an event, the bigger the surprise (information content) when it happens, and its size was $-\\log(\\text{probability})$. Here we use that directly as the penalty.",
+          "Let $q$ be the probability the forecaster or model gave to the right answer, and make the penalty $-\\log q$. Computing with natural logarithms, A's penalty is $-\\ln 0.02 \\approx 3.91$ and B's is $-\\ln 0.30 \\approx 1.20$. A, who was confidently wrong, gets a penalty more than 3 times heavier.",
+          "Trace the graph left and right, or move $q$ with the buttons below. At the right end ($q = 1$, a perfect hit) the penalty is 0, and as you approach the left end, the point shoots up."
+        ],
+        "demo": {
+          "id": "info/cross-entropy:loss-curve"
+        },
+        "quick": {
+          "q": "What is the penalty $-\\log 1$ when you give the right answer probability 1 and hit it?",
+          "choices": [
+            "0",
+            "1",
+            "Infinity"
+          ],
+          "answer": "0",
+          "why": "$\\log 1 = 0$, so a perfect hit gets no penalty."
+        }
+      },
+      {
+        "heading": "Each time the probability halves, the penalty grows by the same amount",
+        "paragraphs": [
+          "$-\\log q$ grows with the \"ratio\" of $q$, not the \"difference.\" Each time you halve $q$, the penalty grows by $\\ln 2 \\approx 0.69$, and each time you divide it by 10, by $\\ln 10 \\approx 2.30$.",
+          "As you push $q$ toward 0, through 0.1, 0.01, 0.001, the penalty keeps growing, 2.30, 4.61, 6.91, and as $q \\to 0$ it grows without bound. If $q = 0$, that is, you flatly declare \"it absolutely won't rain\" and you're wrong, the penalty is infinite."
+        ],
+        "demo": {
+          "id": "info/cross-entropy:halving-ladder"
+        },
+        "quick": {
+          "q": "If the probability given to the right answer drops from 0.2 to 0.1, what happens to the penalty $-\\ln q$?",
+          "choices": [
+            "It grows by 0.1",
+            "It grows by about 0.69",
+            "It becomes 2 times as large"
+          ],
+          "answer": "It grows by about 0.69",
+          "why": "The probability was halved, so it grows by $-\\ln 0.1 - (-\\ln 0.2) = \\ln 2 \\approx 0.69$."
+        }
+      },
+      {
+        "heading": "If the answer varies, average the penalty",
+        "paragraphs": [
+          "The weather isn't decided in advance. Suppose that in this season, tomorrow's weather truly happens with probabilities sunny 0.5, cloudy 0.3, rain 0.2. We write this true distribution as $p$ and the forecaster's forecast as $q$.",
+          "If the forecaster keeps forecasting day after day, they get a penalty of $-\\log q_{\\text{sunny}}$ on sunny days and $-\\log q_{\\text{rain}}$ on rainy days. Averaging these in the proportions of $p$ gives \"the average penalty per day\": the cross-entropy $H(p, q)$.",
+          "It starts with confident forecaster A's forecast, and the average penalty is 1.59. Grab the circles on top of the blue bars, move them up and down, and look for the forecast with the smallest average penalty. Switch to \"next word\" and you get the case where there is exactly one right answer."
+        ],
+        "demo": {
+          "id": "info/cross-entropy:forecast-bars"
+        },
+        "quick": {
+          "q": "When there is exactly one right answer ($p = 1$ for the right answer only, $p = 0$ for the rest), what does $H(p, q)$ become?",
+          "choices": [
+            "The sum of −log q over all candidates",
+            "Always 0",
+            "Only −log q(correct) remains"
+          ],
+          "answer": "Only −log q(correct) remains",
+          "why": "The terms with $p = 0$ vanish, leaving only $1 \\times (-\\log q_{\\text{correct}})$. This is the same as the penalty $-\\log q$ we set up first."
+        }
+      },
+      {
+        "heading": "Some of it no expert can erase",
+        "paragraphs": [
+          "In the weather example, even if you set $q$ exactly equal to $p$, the average penalty doesn't become 0. About 1.03 remains. Since the weather itself varies, this is the part no forecaster can avoid, and it's the entropy of $p$, $H(p)$.",
+          "What's left after subtracting this \"unerasable part\" from the average penalty is the difference in the forecaster's skill. This is called the KL divergence and written $D_{\\mathrm{KL}}(p \\| q) = H(p, q) - H(p)$.",
+          "In the strip, gray is $H(p)$ and red is KL. Move the blue bars toward the dotted lines and only the red shrinks; when they line up, it disappears. If it's hard to match them exactly, open \"Buttons and sliders\" below the graph and press \"Set q to p.\""
+        ],
+        "demo": {
+          "id": "info/cross-entropy:forecast-bars-split"
+        },
+        "quick": {
+          "q": "In the weather example ($p = (0.5, 0.3, 0.2)$), what is $H(p, q)$ when $q = p$?",
+          "choices": [
+            "About 1.03 (= H(p))",
+            "0",
+            "Infinity"
+          ],
+          "answer": "About 1.03 (= H(p))",
+          "why": "If $q = p$, KL is 0, so $H(p, q) = H(p) \\approx 1.03$ remains."
+        }
+      },
+      {
+        "heading": "KL changes with direction, and is infinite if you assign 0",
+        "paragraphs": [
+          "KL is \"the loss from forecasting as if it were $q$ when it's really $p$,\" and swapping $p$ and $q$, $D_{\\mathrm{KL}}(q \\| p)$, generally gives a different value. For forecaster A's forecast, $D_{\\mathrm{KL}}(p \\| q) \\approx 0.56$, whereas $D_{\\mathrm{KL}}(q \\| p) \\approx 0.38$. $D_{\\mathrm{KL}}(p \\| q)$ counts misses on events that happen often under $p$ heavily, while $D_{\\mathrm{KL}}(q \\| p)$ counts misses where $q$ put its probability heavily: the weighting is different.",
+          "Also, if you assign $q_i = 0$ to an event that can really happen ($p_i > 0$), the penalty on a day it happens is infinite, so KL is infinite too. Try lowering the rain bar to 0 in the demo."
+        ],
+        "demo": {
+          "id": "info/cross-entropy:forecast-bars-direction"
+        },
+        "quick": {
+          "q": "The true probability of rain is 0.2, but the forecast gave rain 0. What is $D_{\\mathrm{KL}}(p \\| q)$?",
+          "choices": [
+            "0.2",
+            "Infinity",
+            "0"
+          ],
+          "answer": "Infinity",
+          "why": "$p_{\\text{rain}} > 0$ but $q_{\\text{rain}} = 0$, so the rain term is $+\\infty$."
+        }
+      },
+      {
+        "heading": "Learning means lowering the average penalty",
+        "paragraphs": [
+          "In training a model, the distribution of right answers $p$ (the data) can't be changed; only the prediction $q$ can move. In $H(p, q) = H(p) + D_{\\mathrm{KL}}(p \\| q)$, $H(p)$ doesn't move, so lowering the cross-entropy is the same as lowering KL.",
+          "That's why classification models and LLMs use cross-entropy as their loss. The loss can't go below $H(p)$. If the right answer is one-hot (one entry is 1, the rest 0), then $H(p) = 0$, so cross-entropy and KL have the same value."
+        ],
+        "demo": {
+          "id": "info/cross-entropy:train-curves"
+        },
+        "quick": {
+          "q": "With $p$ held fixed, training lowered $H(p, q)$ from 1.50 to 1.20. What happened to KL?",
+          "choices": [
+            "It didn't change",
+            "It went up by 0.30",
+            "It went down by 0.30"
+          ],
+          "answer": "It went down by 0.30",
+          "why": "$H(p)$ is a constant, so the change in $H(p, q)$ is exactly the change in KL."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Setup, notation, and the base of the logarithm",
+        "fold": null,
+        "paragraphs": [
+          "In this item we deal with discrete probability distributions over finitely many values $1, \\dots, n$. $p = (p_1, \\dots, p_n)$ and $q = (q_1, \\dots, q_n)$ are both probability distributions, satisfying $p_i \\ge 0$ for all $i$ and $\\sum_{i} p_i = 1$ (likewise for $q$). In machine learning, $p$ is the distribution of right answers (the data), and $q$ is the model's predicted distribution.",
+          "The base of the logarithm determines the unit: base $e$ (the natural logarithm $\\ln$) gives nats, and base $2$ gives bits, converted by the formula below. Changing the base only multiplies values by a constant, so it changes neither which value is larger nor the $q$ that minimizes a value. Losses in deep learning are usually computed with natural logarithms."
+        ],
+        "formulas": [
+          "\\log_2 x = \\frac{\\ln x}{\\ln 2}, \\qquad 1\\ \\text{nat} = \\frac{1}{\\ln 2}\\ \\text{bit} \\approx 1.443\\ \\text{bit}"
+        ],
+        "after": [
+          "Earlier we talked about \"the penalty $-\\log q$\"; precisely, it's the self-information of the probability $q$ given to the right answer (the same form as $I = -\\log p$ in the previous item).",
+          "Earlier we said \"each time it halves, it grows by the same amount\"; precisely, that's $-\\log(q/2) = -\\log q + \\log 2$ (logarithms turn multiplication into addition)."
+        ]
+      },
+      {
+        "heading": "Conventions for zero and the logarithm",
+        "fold": null,
+        "paragraphs": [
+          "We fix how to handle probability 0. Since $x \\log x$ approaches 0 as $x \\to +0$ (the formula below), we define $0 \\log 0 = 0$."
+        ],
+        "formulas": [
+          "\\lim_{x \\to +0} x \\log x = 0 \\quad\\Longrightarrow\\quad 0 \\log 0 = 0"
+        ],
+        "after": [
+          "The sums below are taken only over terms with $p_i > 0$; terms with $p_i = 0$ count as 0 whatever $q_i$ is. A term with $p_i > 0$ but $q_i = 0$ counts as $+\\infty$.",
+          "Earlier we said \"as $q \\to 0$ the penalty grows without bound, and at $q = 0$ it's infinite\"; precisely, that's $\\lim_{q \\to +0}(-\\log q) = +\\infty$ together with the convention for $q_i = 0$ above."
+        ]
+      },
+      {
+        "heading": "Cross-entropy",
+        "fold": null,
+        "paragraphs": [
+          "The cross-entropy $H(p, q)$ of distributions $p$ and $q$ is the expected value when events occurring according to $p$ are measured by the self-information $-\\log q_i$ computed from $q$. It's defined by the following formula."
+        ],
+        "formulas": [
+          "H(p, q) = -\\sum_{i:\\, p_i > 0} p_i \\log q_i"
+        ],
+        "after": [
+          "When the right answer is one-hot, that is, $p_c = 1$ for the correct class $c$ only and 0 elsewhere, only the $i = c$ term remains in the sum, so $H(p, q) = -\\log q_c$.",
+          "Mind the notation. The cross-entropy $H(p, q)$ is a function of two distributions, and it's a different thing from the joint entropy $H(X, Y)$ in the previous item (the entropy of a pair of random variables).",
+          "Earlier we talked about \"the average penalty per day\"; precisely, it's $H(p, q)$, the expected value of $-\\log q_i$ under $p$.",
+          "Earlier we said \"when there's exactly one right answer, only $-\\log q_{\\text{correct}}$ remains\"; precisely, it's the one-hot formula $H(p, q) = -\\log q_c$."
+        ]
+      },
+      {
+        "heading": "Binary cross-entropy (BCE)",
+        "fold": null,
+        "paragraphs": [
+          "In binary classification, for a label $y \\in \\{0, 1\\}$ and the model's output \"probability of being 1\" $\\hat{y}$ ($0 < \\hat{y} < 1$, usually the output of a sigmoid), setting $p = (y, 1 - y)$ and $q = (\\hat{y}, 1 - \\hat{y})$ gives the binary cross-entropy (BCE), which is the following formula. $\\hat{y}$ is a probability (the value after the sigmoid), not the logit before it."
+        ],
+        "formulas": [
+          "L_{\\mathrm{BCE}} = -\\{\\, y \\log \\hat{y} + (1 - y) \\log (1 - \\hat{y}) \\,\\}"
+        ]
+      },
+      {
+        "heading": "The loss for N data points",
+        "fold": null,
+        "paragraphs": [
+          "When there are $N$ data points, the loss is the average of the cross-entropies of the individual points, as below ($c_k$ is the correct class of the $k$-th data point, and $q^{(k)}$ is the predicted distribution for that point)."
+        ],
+        "formulas": [
+          "L = -\\frac{1}{N} \\sum_{k=1}^{N} \\log q^{(k)}_{c_k}"
+        ],
+        "after": [
+          "This formula is the average log-likelihood of the correct labels with a minus sign attached (the negative log-likelihood). If we assume the data were obtained independently, minimizing the cross-entropy loss is the same as maximizing the likelihood (maximum likelihood estimation)."
+        ]
+      },
+      {
+        "heading": "KL divergence",
+        "fold": null,
+        "paragraphs": [
+          "The KL divergence (Kullback-Leibler divergence) $D_{\\mathrm{KL}}(p \\| q)$ of distributions $p$ and $q$ is defined by the following formula, and it equals the difference between the cross-entropy and the entropy. To the left of $\\|$ is the reference distribution (the data), and to the right is the distribution being compared (the model)."
+        ],
+        "formulas": [
+          "D_{\\mathrm{KL}}(p \\| q) = \\sum_{i:\\, p_i > 0} p_i \\log \\frac{p_i}{q_i} = H(p, q) - H(p)"
+        ],
+        "after": [
+          "It equals the difference because, if you substitute $\\log \\frac{p_i}{q_i} = \\log p_i - \\log q_i$ and split the sum, you get $\\sum_{i:\\, p_i > 0} p_i \\log p_i = -H(p)$ and $-\\sum_{i:\\, p_i > 0} p_i \\log q_i = H(p, q)$.",
+          "Nonnegativity: $D_{\\mathrm{KL}}(p \\| q) \\ge 0$, and it's 0 only when $p = q$ (Gibbs' inequality). From this we also get $H(p, q) \\ge H(p)$.",
+          "Asymmetry: in general, $D_{\\mathrm{KL}}(p \\| q) \\ne D_{\\mathrm{KL}}(q \\| p)$. Neither symmetry nor the triangle inequality holds, so KL is not a distance in the mathematical sense.",
+          "Infinity: if there is even one $i$ with $p_i > 0$ and $q_i = 0$, then $D_{\\mathrm{KL}}(p \\| q) = +\\infty$. Conversely, if $q_i > 0$ where $p_i = 0$, that term is 0, so it doesn't become infinite.",
+          "Earlier, \"the unerasable part\" was $H(p)$, and \"the difference in skill\" was $D_{\\mathrm{KL}}(p \\| q) = H(p, q) - H(p)$.",
+          "Earlier we said \"it changes with direction\" and \"assigning 0 to an event that can happen makes it infinite\"; precisely, those are the asymmetry and the convention that a term with $p_i > 0$ and $q_i = 0$ is $+\\infty$."
+        ]
+      },
+      {
+        "heading": "Derivation: why KL is 0 or more",
+        "fold": "derivation",
+        "paragraphs": [
+          "If there is a term with $p_i > 0$ and $q_i = 0$, KL is $+\\infty$, so it's enough to consider the case where $q_i > 0$ for every $p_i > 0$. Since $\\log$ is concave, Jensen's inequality gives the following."
+        ],
+        "formulas": [
+          "-D_{\\mathrm{KL}}(p \\| q) = \\sum_{i:\\, p_i > 0} p_i \\log \\frac{q_i}{p_i} \\le \\log \\sum_{i:\\, p_i > 0} q_i \\le \\log 1 = 0"
+        ],
+        "after": [
+          "The first inequality is an equality when $q_i / p_i$ is the same wherever $p_i > 0$, and the second when the total of $q$ over just the places where $p_i > 0$ is 1. Both hold only when $q = p$."
+        ]
+      },
+      {
+        "heading": "Minimizing cross-entropy and minimizing KL",
+        "fold": null,
+        "paragraphs": [
+          "In training, only the model's $q$ moves; $p$ is fixed. Since $H(p)$ is a constant determined by $p$ alone, minimizing over $q$ gives the following 2 formulas."
+        ],
+        "formulas": [
+          "\\operatorname*{arg\\,min}_{q} H(p, q) = \\operatorname*{arg\\,min}_{q} \\{\\, H(p) + D_{\\mathrm{KL}}(p \\| q) \\,\\} = \\operatorname*{arg\\,min}_{q} D_{\\mathrm{KL}}(p \\| q)",
+          "\\min_{q} H(p, q) = H(p, p) = H(p)"
+        ],
+        "after": [
+          "As the second formula shows, the minimum is not 0 but $H(p)$, achieved only when $q = p$. If the right answer is one-hot, $H(p) = 0$, so in that case the cross-entropy and $D_{\\mathrm{KL}}(p \\| q)$ have the same value.",
+          "What's being minimized is $D_{\\mathrm{KL}}(p \\| q)$ (with the data $p$ on the left), not the reverse, $D_{\\mathrm{KL}}(q \\| p)$.",
+          "Earlier we said \"lowering the average penalty is the same as lowering the difference in skill\"; precisely, that's the first $\\arg\\min$ equation."
+        ]
+      },
+      {
+        "heading": "JS divergence",
+        "fold": null,
+        "paragraphs": [
+          "Put the average of the two distributions (the mixture distribution) $m = \\frac{1}{2}(p + q)$ in between, and average the KL from each of $p$ and $q$ to $m$: the result is the JS divergence (Jensen-Shannon divergence). Jensen is the same name as in Jensen's inequality, which appeared in the KL derivation; in Japanese the name happens to be written in 2 different ways."
+        ],
+        "formulas": [
+          "D_{\\mathrm{JS}}(p \\| q) = \\tfrac{1}{2} D_{\\mathrm{KL}}(p \\| m) + \\tfrac{1}{2} D_{\\mathrm{KL}}(q \\| m)"
+        ],
+        "after": [
+          "Symmetric: swapping $p$ and $q$ in the formula doesn't change $m$, so $D_{\\mathrm{JS}}(p \\| q) = D_{\\mathrm{JS}}(q \\| p)$.",
+          "Bounded: $0 \\le D_{\\mathrm{JS}}(p \\| q) \\le \\log 2$, so unlike KL, it never becomes infinite. The upper bound $\\log 2$ is $\\ln 2 \\approx 0.693$ nats with natural logarithms, or 1 bit in base 2. It's 0 only when $p = q$, and it reaches the upper bound when $p$ and $q$ share no place where they're nonzero ($p_i q_i = 0$ for all $i$).",
+          "The green bar labeled JS in the earlier demo is, precisely, this symmetric and bounded $D_{\\mathrm{JS}}$. Even if you put a 0 in $q$ in the demo, JS never exceeds $\\ln 2$."
+        ]
+      },
+      {
+        "heading": "Derivation and going further: the JS upper bound and GANs",
+        "fold": "derivation",
+        "paragraphs": [
+          "If $p_i > 0$, then $m_i \\ge \\frac{1}{2} p_i > 0$, so $D_{\\mathrm{KL}}(p \\| m)$ never becomes infinite. Moreover, $\\frac{p_i}{m_i} = \\frac{2 p_i}{p_i + q_i} \\le 2$ gives $D_{\\mathrm{KL}}(p \\| m) \\le \\log 2$ (likewise for the $q$ side), so their average, $D_{\\mathrm{JS}}$, is also at most $\\log 2$.",
+          "Going further: in the original formulation of the GAN (Goodfellow et al., 2014), when the discriminator is optimal, the quantity the generator minimizes is $2 D_{\\mathrm{JS}}(p_{\\mathrm{data}} \\| p_g) - \\log 4$."
+        ]
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Order of arguments: the loss is $H(p, q) = -\\sum_i p_i \\log q_i$, and what goes inside the $\\log$ is the model's prediction $q$. If you reverse it to $-\\sum_i q_i \\log p_i$, the $\\log$ gets applied to the 0s of the one-hot vector.",
+          "Minimum: the minimum of cross-entropy isn't necessarily 0; it's $H(p)$. It drops to 0 only when $H(p) = 0$ (one-hot) and, on top of that, $q = p$.",
+          "Handling zero: a term with $p_i = 0$ is 0 whatever $q_i$ is (including $0 \\log 0 = 0$). Only a term with $p_i > 0$ and $q_i = 0$ becomes $+\\infty$.",
+          "Base and unit: for the same distributions, the value in bits is $\\frac{1}{\\ln 2} \\approx 1.443$ times the value in nats. Always check the base of the logarithm in the problem statement."
+        ]
+      },
+      {
+        "heading": "Going further: perplexity, the LLM report card",
+        "fold": "advanced",
+        "paragraphs": [
+          "To evaluate a language model, we use the probabilities $q(w_t \\mid w_{<t})$ that the model assigns to the tokens $w_1, \\dots, w_N$ of a test text (predictions made after seeing the preceding tokens). The average cross-entropy, measured with natural logarithms and turned back with $\\exp$, is the perplexity."
+        ],
+        "formulas": [
+          "\\mathrm{PPL} = \\exp\\left( -\\frac{1}{N} \\sum_{t=1}^{N} \\ln q(w_t \\mid w_{<t}) \\right)"
+        ],
+        "after": [
+          "For a model that always gives the correct token probability $\\frac{1}{k}$, it's exactly $k$, so you can read it as \"on average, the model is torn among $k$ choices.\" The minimum is 1, and smaller means a better model. If you measure in base 2, turning it back with $2^{(\\cdot)}$ instead of $\\exp$ gives the same value.",
+          "The value depends on the vocabulary, how text is split into tokens, and the test text, so be careful when comparing models evaluated under different conditions."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "An LLM predicts the next word of \"Today I'm very ___\" from 4 candidates and outputs the probabilities $q = (0.60, 0.25, 0.10, 0.05)$ for (hot, cold, sleepy, happy), in that order. The actual next word in the training text is \"cold.\" Find the cross-entropy loss for this one word, using natural logarithms.",
+        "steps": [
+          "Written as one-hot, the right answer is $p = (0, 1, 0, 0)$.",
+          "In the definition $H(p, q) = -\\sum_{i:\\, p_i > 0} p_i \\ln q_i$, only \"cold\" has $p_i > 0$, so $H(p, q) = -1 \\times \\ln 0.25$. Terms such as \"hot,\" which got 0.60, are 0 because $p_i = 0$.",
+          "$-\\ln 0.25 = \\ln 4 = 2 \\ln 2 \\approx 2 \\times 0.693 = 1.386$ nats.",
+          "For reference: if the model had given \"cold\" 0.60, the loss would have been only $-\\ln 0.60 \\approx 0.511$ nats. The probabilities given to wrong answers don't appear directly in the formula, but since the probabilities add up to 1, the more probability goes to wrong answers, the smaller $q$ for the right answer becomes, and the larger the loss."
+        ],
+        "answer": "The loss is $2 \\ln 2 \\approx 1.386$ nats."
+      },
+      {
+        "prompt": "In a certain region, the true probabilities of (sunny, rain) are $p = (\\frac{1}{2}, \\frac{1}{2})$, and a forecasting model's probabilities are $q = (\\frac{1}{4}, \\frac{3}{4})$. Using base-2 logarithms, find $D_{\\mathrm{KL}}(p \\| q)$ and $D_{\\mathrm{KL}}(q \\| p)$ and compare them. You may use $\\log_2 3 \\approx 1.585$.",
+        "steps": [
+          "$D_{\\mathrm{KL}}(p \\| q) = \\frac{1}{2} \\log_2 \\frac{1/2}{1/4} + \\frac{1}{2} \\log_2 \\frac{1/2}{3/4} = \\frac{1}{2} \\log_2 2 + \\frac{1}{2} \\log_2 \\frac{2}{3}$.",
+          "Since $\\log_2 2 = 1$ and $\\log_2 \\frac{2}{3} = 1 - \\log_2 3$, we get $D_{\\mathrm{KL}}(p \\| q) = \\frac{1}{2} + \\frac{1}{2}(1 - \\log_2 3) = 1 - \\frac{1}{2} \\log_2 3 \\approx 1 - 0.7925 = 0.2075$, about 0.208 bits.",
+          "Check: $H(p, q) = \\frac{1}{2} \\log_2 4 + \\frac{1}{2} \\log_2 \\frac{4}{3} = 1 + \\frac{1}{2}(2 - \\log_2 3) \\approx 1.208$ and $H(p) = 1$, so the difference is about 0.208 bits, which matches.",
+          "The other direction: $D_{\\mathrm{KL}}(q \\| p) = \\frac{1}{4} \\log_2 \\frac{1/4}{1/2} + \\frac{3}{4} \\log_2 \\frac{3/4}{1/2} = \\frac{1}{4} \\times (-1) + \\frac{3}{4} (\\log_2 3 - 1) = \\frac{3}{4} \\log_2 3 - 1 \\approx 0.189$ bits.",
+          "The values differ, 0.208 and 0.189, so KL is asymmetric. Both are greater than 0 because $p \\ne q$."
+        ],
+        "answer": "$D_{\\mathrm{KL}}(p \\| q) \\approx 0.208$ bits and $D_{\\mathrm{KL}}(q \\| p) \\approx 0.189$ bits; the value depends on the direction."
+      }
+    ],
+    "summary": [
+      "Cross-entropy $H(p, q) = -\\sum_i p_i \\log q_i$ is the penalty $-\\log q$ averaged over the distribution of right answers $p$. For one-hot, it's $-\\log q_{\\text{correct}}$, and it shoots up as the probability given to the right answer approaches 0.",
+      "$H(p, q) = H(p) + D_{\\mathrm{KL}}(p \\| q)$. KL is 0 or more and 0 only when $p = q$; it's asymmetric, and it's infinite if $q_i = 0$ even though $p_i > 0$. If $p$ is fixed, minimizing cross-entropy is the same as minimizing KL.",
+      "JS is the average of the KLs to the mixture distribution $m$; it's symmetric and $0 \\le D_{\\mathrm{JS}} \\le \\log 2$. Base $e$ gives nats and base 2 gives bits, and we agree that $0 \\log 0 = 0$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "info/mutual-information": {
+    "hook": {
+      "title": "If you see someone carrying an umbrella, how much do you learn about the weather?",
+      "lead": [
+        "You're in a room with no windows and can't tell whether it's sunny or raining outside. But if someone walks in carrying an umbrella, you can guess it's probably raining. On the other hand, if they tell you what they rolled on a die, you learn nothing about the weather.",
+        "Mutual information is the quantity that measures \"how much learning one thing reduces the uncertainty about the other.\" It's used for choosing features that matter for the target variable, choosing decision tree splits, and measuring how much gets through a noisy communication channel, and unlike the correlation coefficient, it also captures relationships that aren't linear."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "The difference in uncertainty before and after you learn",
+        "paragraphs": [
+          "If the weather $X$ is sunny or rainy, half and half, the uncertainty is $H(X)=1$ bit. Suppose whether there's an umbrella, $Y$, matches the weather 75% of the time (umbrella if rainy, no umbrella if sunny). Then even after seeing the umbrella, an average uncertainty of $H(X|Y)\\approx0.81$ bits remains.",
+          "The decrease, $I(X;Y)=H(X)-H(X|Y)\\approx1-0.81=0.19$ bits, is how much the umbrella told you about the weather, and it's called mutual information. Change the matching rate with this slider and see how the mutual information and the remaining uncertainty change."
+        ],
+        "demo": {
+          "id": "site:info/mutual-information"
+        },
+        "quick": {
+          "q": "If $H(X)=1.5$ and $H(X|Y)=0.9$, how many bits is $I(X;Y)$?",
+          "choices": null,
+          "answer": "0.6",
+          "why": "$I(X;Y)=H(X)-H(X|Y)=1.5-0.9=0.6$."
+        }
+      },
+      {
+        "heading": "0 if unrelated, everything if one gives away the other",
+        "paragraphs": [
+          "If $X$ and $Y$ are independent, like the weather and a die roll, learning $Y$ doesn't reduce the uncertainty, so $H(X|Y)=H(X)$ and $I(X;Y)=0$. Conversely, if $I(X;Y)=0$, then $X$ and $Y$ are independent.",
+          "At the other extreme, if $Y$ completely determines $X$, as with $Y=X$, the remaining uncertainty is $H(X|Y)=0$, and everything gets through: $I(X;Y)=H(X)$. Note that a correlation coefficient of 0 doesn't necessarily mean independence (for example, a relationship like $Y=X^2$). You can say \"there's no relationship at all\" only when the mutual information is 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $X$ and $Y$ are independent, what is $I(X;Y)$?",
+          "choices": [
+            "$H(X)$",
+            "$0$",
+            "$1$"
+          ],
+          "answer": "$0$",
+          "why": "If they're independent, $H(X|Y)=H(X)$, so the difference is 0."
+        }
+      },
+      {
+        "heading": "Seeing it as overlap: a Venn diagram",
+        "paragraphs": [
+          "In a diagram of 2 overlapping circles, if the sizes of the circles are $H(X)$ and $H(Y)$ and the whole area they cover is $H(X,Y)$, then the overlap is $I(X;Y)$. The part of the $X$ circle outside the overlap is $H(X|Y)$.",
+          "$H(X)+H(Y)$ counts the overlap twice, so subtracting the whole, $H(X,Y)$, leaves the overlap counted once. That is, $I(X;Y)=H(X)+H(Y)-H(X,Y)$: if you know the 3 entropies, you can find it by subtraction alone. In this diagram (bars with exact lengths instead of circles), change the probabilities in the table and check the lengths of the 3 parts."
+        ],
+        "demo": {
+          "id": "info/mutual-information:venn-band"
+        },
+        "quick": {
+          "q": "If $H(X)=1$, $H(Y)=1$, and $H(X,Y)=1.5$, how many bits is $I(X;Y)$?",
+          "choices": null,
+          "answer": "0.5",
+          "why": "$1+1-1.5=0.5$ bits."
+        }
+      },
+      {
+        "heading": "The same from either side, and never negative",
+        "paragraphs": [
+          "$H(X)+H(Y)-H(X,Y)$ stays the same if you swap $X$ and $Y$, so $I(X;Y)=I(Y;X)$. \"How much $Y$ tells you about $X$\" and \"how much $X$ tells you about $Y$\" are equal, and you can also write $I(X;Y)=H(Y)-H(Y|X)$.",
+          "The overlap can't be bigger than either circle, so $0\\le I(X;Y)\\le\\min(H(X),H(Y))$. Seeing a particular $y$ can actually increase the uncertainty, but the mutual information, being the average decrease, is never negative."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If $H(X)=2$ and $H(Y)=0.5$, what is the largest value $I(X;Y)$ can take?",
+          "choices": [
+            "$2$",
+            "$2.5$",
+            "$0.5$"
+          ],
+          "answer": "$0.5$",
+          "why": "$I(X;Y)\\le\\min(H(X),H(Y))=0.5$."
+        }
+      },
+      {
+        "heading": "Measuring the gap from \"if they were independent\" with KL",
+        "paragraphs": [
+          "The KL divergence from the previous item measured the gap between 2 distributions. If you use KL to measure the gap between the true joint distribution $p(x,y)$ and the distribution $p(x)p(y)$ you'd have if they were independent, you get exactly the mutual information.",
+          "If they're independent, these 2 distributions are exactly the same, so KL is 0; the stronger the relationship, the bigger the gap. With this form, you can compute $I(X;Y)$ directly from the joint probability table."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Mutual information is the KL divergence between which 2 distributions?",
+          "choices": [
+            "The joint distribution and the product of the marginal distributions",
+            "The distribution of X and the distribution of Y",
+            "The product of the marginal distributions and the uniform distribution"
+          ],
+          "answer": "The joint distribution and the product of the marginal distributions",
+          "why": "$I(X;Y)=D_{\\mathrm{KL}}\\bigl(p(x,y)\\,\\|\\,p(x)p(y)\\bigr)$."
+        }
+      },
+      {
+        "heading": "Where it's used: information gain and communication",
+        "paragraphs": [
+          "In a decision tree, when you split the data with some question (a split on a feature), the amount by which the entropy of the label $Y$ decreases is called the information gain, and you choose the split that decreases it the most. The information gain is exactly the mutual information between the label and the result of the split. In feature selection too, you keep the features with large mutual information with the target variable.",
+          "In communication, the mutual information between the signal sent, $X$, and the signal received, $Y$, is the amount of information that gets through despite the noise. If you send 0 or 1, half and half, and each is flipped with probability 5%, then of the receiver's uncertainty $H(Y)=1$ bit, about 0.29 bits is due to noise, so what gets through is $H(Y)-H(Y|X)\\approx0.71$ bits (Example 3)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What does \"large information gain\" mean for a decision tree split?",
+          "choices": [
+            "There are many nodes after the split",
+            "The uncertainty about the label actually increases",
+            "The uncertainty about the label decreases a lot"
+          ],
+          "answer": "The uncertainty about the label decreases a lot",
+          "why": "Information gain is the difference in the label's entropy before and after the split, $H(Y)-H(Y|A)$; the larger it is, the more the uncertainty is reduced."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Setup and definition",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the difference in uncertainty before and after you learn\"; precisely, it's the following mutual information $I(X;Y)$. $X,Y$ are discrete random variables taking finitely many values; we write the joint probability as $p(x,y)$ and the marginal probabilities as $p(x)=\\sum_y p(x,y)$ and $p(y)=\\sum_x p(x,y)$ (the row and column sums of the table)."
+        ],
+        "formulas": [
+          "I(X;Y)=H(X)-H(X|Y)"
+        ],
+        "after": [
+          "$H(X|Y)=\\sum_{y:\\,p(y)>0}p(y)\\,H(X|Y=y)$ is the conditional entropy: the uncertainty about $X$ left for each value of $Y$, averaged (see the information content and entropy item). The unit is determined by the base of the logarithm; base 2 gives bits."
+        ],
+        "back": true
+      },
+      {
+        "heading": "3 forms written with entropies",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we did a subtraction with a Venn diagram; precisely, it's the following relationship, obtained by substituting the chain rule $H(X|Y)=H(X,Y)-H(Y)$ into the definition."
+        ],
+        "formulas": [
+          "I(X;Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)=H(X)+H(Y)-H(X,Y)"
+        ],
+        "after": [
+          "Common mistake: $H(X)+H(Y)$ counts the overlap twice, so it's not the joint entropy (they're equal only when independent).",
+          "In practice, the quickest and most reliable way is to find $H(X)$ and $H(Y)$ from the marginal probabilities, $H(X,Y)$ from the joint probability table, and compute $H(X)+H(Y)-H(X,Y)$. Subtract the unrounded values, not values rounded along the way. For communication channel problems, $H(Y)-H(Y|X)$ is convenient."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula straight from the joint probabilities, and KL",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the gap from the distribution you'd have if they were independent\"; precisely, it's the following formula. The sum is taken only over pairs with $p(x,y)>0$, and terms with $p(x,y)=0$ count as 0."
+        ],
+        "formulas": [
+          "I(X;Y)=\\sum_{(x,y):\\,p(x,y)>0}p(x,y)\\log\\frac{p(x,y)}{p(x)\\,p(y)}=D_{\\mathrm{KL}}\\bigl(p_{XY}\\,\\big\\|\\,p_Xp_Y\\bigr)"
+        ],
+        "after": [
+          "$p_{XY}$ is the joint distribution, and $p_Xp_Y$ is the product of the marginal distributions (the distribution assuming independence). If $p(x,y)>0$, then $p(x)>0$ and $p(y)>0$, so the \"infinity from $q_i=0$\" we saw in the cross-entropy and divergence item never happens.",
+          "If they're independent, then $p(x,y)=p(x)p(y)$ for pairs with $p(x,y)>0$, so the ratio inside the logarithm is 1 and every term is 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Properties",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the same from either side,\" \"never negative,\" and \"0 if unrelated, everything if one gives away the other\"; precisely, these are the following properties."
+        ],
+        "formulas": [
+          "I(X;Y)=I(Y;X),\\qquad 0\\le I(X;Y)\\le\\min\\bigl(H(X),H(Y)\\bigr)"
+        ],
+        "after": [
+          "$I(X;Y)\\ge0$ follows from the KL divergence being 0 or more (Gibbs' inequality), and $I(X;Y)=0$ holds when, and only when, $X$ and $Y$ are independent.",
+          "The upper bound follows from $H(X|Y)\\ge0$ and $H(Y|X)\\ge0$. If $Y=X$, then $I(X;X)=H(X)$: the mutual information of a variable with itself is its entropy. If $Y$ is determined by $X$, as in $Y=f(X)$, then $H(Y|X)=0$ and $I(X;Y)=H(Y)$.",
+          "Common mistake: $H(X|Y=y)$ for a particular value $y$ can exceed $H(X)$, but the average $H(X|Y)$ never exceeds $H(X)$. That's why mutual information is never negative."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the subtraction form and the KL form agree",
+        "fold": "derivation",
+        "paragraphs": [
+          "For pairs with $p(x,y)>0$, using $p(x|y)=\\frac{p(x,y)}{p(y)}$ gives $\\frac{p(x,y)}{p(x)p(y)}=\\frac{p(x|y)}{p(x)}$, so you can split the logarithm and compute as follows (every sum is over pairs with $p(x,y)>0$)."
+        ],
+        "formulas": [
+          "\\sum p(x,y)\\log\\frac{p(x|y)}{p(x)}=-\\sum p(x,y)\\log p(x)+\\sum p(x,y)\\log p(x|y)=H(X)-H(X|Y)"
+        ],
+        "after": [
+          "For the first sum, summing over $y$ first gives $\\sum_y p(x,y)=p(x)$, so it's $-\\sum_x p(x)\\log p(x)=H(X)$. The second is $-H(X|Y)$ by the definition of conditional entropy."
+        ]
+      },
+      {
+        "heading": "How it differs from the correlation coefficient",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a correlation coefficient of 0 doesn't necessarily mean independence\"; here is an example. Let $X$ take $-1,0,1$ with probability $\\frac13$ each, and let $Y=X^2$ ($h$ is the two-valued entropy)."
+        ],
+        "formulas": [
+          "\\operatorname{Cov}(X,Y)=E[X^3]-E[X]\\,E[X^2]=0-0=0,\\qquad I(X;Y)=H(Y)=h\\bigl(\\tfrac13\\bigr)\\approx0.918\\ \\text{bit}"
+        ],
+        "after": [
+          "The covariance is 0, so the correlation coefficient is 0 too, but $Y$ is completely determined by $X$ (it's 1 with probability $\\frac23$ and 0 with $\\frac13$), so $I(X;Y)=H(Y)>0$. The correlation coefficient measures only linear relationships, while mutual information measures independence itself.",
+          "Note that for two-valued random variables (both taking 2 values), a correlation coefficient of 0 does imply independence."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Information gain and feature selection",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"information gain in decision trees\"; precisely, it's the following quantity for the label $Y$ and the result of the split $A$ (which child node a point goes to), computed by treating proportions in the training data as probabilities. $n$ is the number of data points in the parent node, and $n_v$ is the number that went into child node $v$."
+        ],
+        "formulas": [
+          "\\mathrm{IG}=H(Y)-\\sum_{v}\\frac{n_v}{n}\\,H(Y\\mid A=v)=H(Y)-H(Y|A)=I(Y;A)"
+        ],
+        "after": [
+          "In other words, information gain is the mutual information measured with proportions in the training data. Decision trees can also use Gini impurity instead of entropy.",
+          "In feature selection, you find the mutual information between each feature and the target variable and keep the large ones. Its advantage is that it also picks up relationships that aren't linear."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: noisy channels and channel capacity",
+        "fold": "advanced",
+        "paragraphs": [
+          "Consider a channel that sends 0 or 1 and, regardless of the value of $X$, delivers it flipped with probability $\\varepsilon$ (the binary symmetric channel). If you send $X$ half and half, $Y$ is also half and half, so $H(Y)=1$; the uncertainty from flipping is $H(Y|X)=h(\\varepsilon)$, giving the following."
+        ],
+        "formulas": [
+          "I(X;Y)=H(Y)-H(Y|X)=1-h(\\varepsilon)"
+        ],
+        "after": [
+          "The largest mutual information you can get by changing the input distribution is called the channel capacity; for this channel, the capacity is $1-h(\\varepsilon)$ bits, achieved with half-and-half input. If $\\varepsilon=\\frac12$, it's 0, and nothing gets through."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A store recorded each visitor's \"age group\" $X$ and \"product category purchased\" $Y$. From the tallies, $H(X)=1.0$ bits, $H(Y)=1.5$ bits, and $H(X,Y)=2.2$ bits. How many bits are the mutual information $I(X;Y)$ and the conditional entropy $H(X|Y)$ (logarithms in base 2)?",
+        "steps": [
+          "Mutual information can be written as $I(X;Y)=H(X)+H(Y)-H(X,Y)$.",
+          "Substituting the values gives $1.0+1.5-2.2=0.3$ bits.",
+          "In Venn diagram terms, the overlap is 0.3: the total size of the 2 circles, 2.5, minus the whole, 2.2. It's greater than 0, so age group and purchase category are not independent.",
+          "$H(X|Y)=H(X)-I(X;Y)=1.0-0.3=0.7$ bits (the chain rule, $H(X,Y)-H(Y)$, gives the same)."
+        ],
+        "answer": "$I(X;Y)=0.3$ bits and $H(X|Y)=0.7$ bits."
+      },
+      {
+        "prompt": "The joint probabilities of membership registration $X$ (0: no, 1: yes) and coupon use $Y$ (0: no, 1: yes) were $P(0,0)=0.3$, $P(0,1)=0.2$, $P(1,0)=0.1$, $P(1,1)=0.4$. How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "First find the marginal probabilities: $P(X=0)=0.3+0.2=0.5$, $P(X=1)=0.5$, $P(Y=0)=0.3+0.1=0.4$, $P(Y=1)=0.6$.",
+          "$H(X)=1$ bit. $H(Y)=-(0.4\\log_2 0.4+0.6\\log_2 0.6)\\approx0.970951$ bits.",
+          "From the 4 joint probabilities, the joint entropy is $H(X,Y)=-(0.3\\log_2 0.3+0.2\\log_2 0.2+0.1\\log_2 0.1+0.4\\log_2 0.4)\\approx0.521090+0.464386+0.332193+0.528771=1.846439$ bits.",
+          "Compute with the unrounded values, not the approximations shown along the way (0.971, 1.846, and so on). $I(X;Y)\\approx1+0.970951-1.846439\\approx0.124511$ bits, so to 2 decimal places it's 0.12 bits."
+        ],
+        "answer": "$I(X;Y)\\approx0.12$ bits."
+      },
+      {
+        "prompt": "A sensor sends a signal $X$ of 0 or 1 with equal probability $\\frac12$. The received value $Y$ is the same as $X$ with probability 0.95 and flipped with probability 0.05 (flipping doesn't depend on the value of $X$). How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+        "steps": [
+          "Here we use $I(X;Y)=H(Y)-H(Y|X)$.",
+          "Since $X$ is equally likely and the flipping is symmetric, $Y$ also takes 0 and 1 with equal probability, so $H(Y)=1$ bit.",
+          "Even if you know $X$, the uncertainty about whether it flips (probability 0.05) remains. It's the same for either value of $X$, so $H(Y|X)=-(0.05\\log_2 0.05+0.95\\log_2 0.95)\\approx0.286$ bits.",
+          "$I(X;Y)\\approx1-0.286=0.714$ bits. Because of the noise, sending 1 bit gets only about 0.71 bits of information across."
+        ],
+        "answer": "$I(X;Y)\\approx0.71$ bits."
+      }
+    ],
+    "summary": [
+      "Mutual information $I(X;Y)=H(X)-H(X|Y)$ is how much learning $Y$ reduces the uncertainty about $X$ on average; it can also be written $I(X;Y)=H(Y)-H(Y|X)=H(X)+H(Y)-H(X,Y)$ (the overlap in the Venn diagram).",
+      "$I(X;Y)=I(Y;X)$ and $0\\le I(X;Y)\\le\\min(H(X),H(Y))$; it's 0 only when they're independent, and if $Y=X$, $I(X;Y)=H(X)$. A correlation coefficient of 0 doesn't necessarily mean independence.",
+      "$I(X;Y)=D_{\\mathrm{KL}}(p_{XY}\\|p_Xp_Y)$, which can be computed directly from the joint probability table. Information gain in a decision tree is the mutual information between the label and the split, and for the binary symmetric channel it's $1-h(\\varepsilon)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

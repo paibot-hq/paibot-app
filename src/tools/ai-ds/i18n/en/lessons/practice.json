@@ -1,0 +1,704 @@
+{
+  "practice/projects": {
+    "hook": {
+      "title": "If you're asked to \"get some results with AI,\" what do you do first?",
+      "lead": [
+        "The management of a supermarket chain comes to the data analysis team with a request: \"We want you to get some results with AI.\" It's tempting to start building a model right away, but then nobody has decided what counts as success, and even a highly accurate model tends to end up unused.",
+        "An AI project is the whole effort of deciding on a business problem, collecting data, building a model, and building it into the work so it keeps being used. On this page, we'll look at how to decide on the problem, a framework for running the work called CRISP-DM, the PoC that checks the prospects before full-scale development, and how to divide roles between people and AI."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "With AI, you can't predict the accuracy until you build it",
+        "paragraphs": [
+          "In ordinary system development, once you decide on the specifications, you can often build exactly that. A machine learning model, on the other hand, has this feature: it's hard to foresee how accurate it will be until you actually train and evaluate it on real data. That's because the accuracy depends on the amount and quality of the data and on how hard the problem is.",
+          "So in an AI project, the basic approach is not to make a big investment up front and build everything at once, but to proceed in stages: try something small, check the results, and decide whether to continue."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What's the main reason to run an AI project in stages?",
+          "choices": [
+            "The accuracy is hard to foresee until you try",
+            "All the specifications can be fixed at the start"
+          ],
+          "answer": "The accuracy is hard to foresee until you try",
+          "why": "You don't know the accuracy until you train and evaluate, so you check the prospects with a small investment before going further."
+        }
+      },
+      {
+        "heading": "First decide the problem, the success criteria, and how the results will be used",
+        "paragraphs": [
+          "\"Do something with AI\" is a means, not a problem. First, talk with the people who do the work, pin down a problem such as \"we throw away too many prepared deli foods,\" and set a success criterion such as \"cut the value of food thrown away by 20% compared with last year.\"",
+          "Then go further and decide who will use the predictions for which decision, for example \"the cooks at each store will use them the day before to decide how much to prepare.\" That settles what data you need and the unit of prediction (per store, per day, and so on).",
+          "Some problems can be solved without AI, by sorting out the rules or rethinking the workflow. It's important not to make using AI a goal in itself."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You're asked to \"get some results with AI.\" What do you do first?",
+          "choices": [
+            "Choose the type of model",
+            "Decide on the problem and the success criteria",
+            "Start by collecting as much data as possible"
+          ],
+          "answer": "Decide on the problem and the success criteria",
+          "why": "Until the problem and the criteria are decided, you can't decide what data you need or how to evaluate the results."
+        }
+      },
+      {
+        "heading": "CRISP-DM: 6 stages, going back and forth",
+        "paragraphs": [
+          "A widely used framework for running data analysis and machine learning work is CRISP-DM. It consists of 6 stages: business understanding, data understanding, data preparation, modeling, evaluation, and deployment. Depending on the evaluation results, you go back to earlier stages and repeat.",
+          "In the deli-food example, even if the error of the demand forecast gets smaller, the evaluation doesn't pass unless the value of food thrown away is actually likely to go down. In \"evaluation,\" you check not only the model's accuracy but also whether the business goal can be achieved. Also, after a model is put into use, its performance can drop when trends in the data change, so you plan ahead for monitoring and retraining after deployment."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the first stage of CRISP-DM?",
+          "choices": [
+            "The stage of preparing the data",
+            "Modeling",
+            "Business understanding"
+          ],
+          "answer": "Business understanding",
+          "why": "The starting point is understanding the problem (the business). Building a model first and then looking for a problem is backwards."
+        }
+      },
+      {
+        "heading": "PoC: try small, then decide whether to go ahead",
+        "paragraphs": [
+          "A PoC (proof of concept) is the stage before full-scale development where you build a trial model with limited data in a limited time, and check whether it's likely to reach the target performance and have the intended effect on the business. It often takes a few months, and based on the results you decide whether to move on to production development.",
+          "The key is that, before starting, everyone involved agrees on \"what we're checking, and which metric has to reach what level for us to move on.\" Decisions are easier if the criterion can be compared with how accurately people do the job now, such as the rate at which skilled workers miss defects.",
+          "In this diagram, set the pass criterion first, then open the PoC results. If you open them without setting a criterion, you can't make a decision whatever the results are."
+        ],
+        "demo": {
+          "id": "practice/projects:poc-gate"
+        },
+        "quick": {
+          "q": "Before starting a PoC, what should everyone involved agree on?",
+          "choices": [
+            "The number and configuration of servers for production",
+            "The metric and level needed to move on"
+          ],
+          "answer": "The metric and level needed to move on",
+          "why": "Without criteria set in advance, you can't decide whether to move on even when the results are in."
+        }
+      },
+      {
+        "heading": "Stuck at PoC, and features you won't have in production",
+        "paragraphs": [
+          "If you repeat PoCs without setting criteria for the decision, you tend to end up in a state of \"the accuracy is there, but we can't tell whether it's usable,\" never reaching production. This is called being \"stuck at PoC\" or \"PoC fatigue.\"",
+          "Another pitfall is whether the features used in the PoC will really be available at the moment you make a prediction in production. For example, if you predict the next day's number of customers at 15:00 the day before and include \"the number of customers up to noon the next day\" as a feature, the error on past data looks very small. But that information doesn't exist yet at 15:00 the day before, so you won't get the same accuracy in production. When information that isn't available at prediction time gets into training or evaluation like this, it's called data leakage."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a prediction made at 15:00 the day before, may you use \"actual figures up to noon the next day\" as a feature?",
+          "choices": [
+            "No, you may not",
+            "Yes (it raises the accuracy)"
+          ],
+          "answer": "No, you may not",
+          "why": "That information isn't available yet at prediction time, so the evaluation looks better than reality."
+        }
+      },
+      {
+        "heading": "Sign contracts stage by stage, too",
+        "paragraphs": [
+          "Proceeding in stages is also recommended when it comes to contracts. Japan's Ministry of Economy, Trade and Industry (METI), in its \"Contract Guidelines on Utilization of AI and Data (AI Section),\" presents an \"exploratory multi-stage\" development approach in which a separate contract is signed for each stage: assessment, PoC, development, and additional training."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the name of the development approach that splits contracts by stage?",
+          "choices": [
+            "Waterfall",
+            "Exploratory multi-stage"
+          ],
+          "answer": "Exploratory multi-stage",
+          "why": "A contract is signed for each stage (assessment, PoC, development, additional training), and the work goes ahead while checking the prospects."
+        }
+      },
+      {
+        "heading": "Involve the people who do the work, and divide roles between AI and people",
+        "paragraphs": [
+          "An AI project involves people who know the business, data scientists, engineers who build the systems, and others. If the people who do the work don't take part in defining the problem and evaluating the results, the model tends not to fit the work and goes unused.",
+          "You also decide how far to trust the AI's output. If you divide roles, as in an inspection where \"people check only the items with a high suspicion of being defective,\" people can make up for the AI's mistakes while the workload goes down. The bigger the cost of a mistake in a decision, the wider the range that people check."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The bigger the cost of a mistake in a decision, what do you do with the range people check?",
+          "choices": [
+            "Make it wider",
+            "Make it narrower"
+          ],
+          "answer": "Make it wider",
+          "why": "Because the cost of the AI's mistakes is large, you widen the range in which people check and make up for them."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "AI projects and CRISP-DM",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we saw \"6 stages, going back and forth\"; precisely, this is the process model of CRISP-DM (CRoss-Industry Standard Process for Data Mining), which consists of the following 6 stages."
+        ],
+        "formulas": [
+          "\\text{Business understanding} \\to \\text{Data understanding} \\to \\text{Data preparation} \\to \\text{Modeling} \\to \\text{Evaluation} \\to \\text{Deployment}"
+        ],
+        "after": [
+          "The stages are not one-way: you repeat them while going back to earlier ones, for example from data understanding back to revising the problem, or from evaluation back to business understanding. Even after deployment, you plan ahead for monitoring the model's performance and retraining it. CRISP-ML(Q) is a framework that adds monitoring and maintenance as a separate stage.",
+          "In business understanding, you decide the problem you want to solve, the criteria for counting it a success, and where in the work and by whom the predictions will be used. In evaluation, you check not only the model's accuracy but also whether the business goal can be achieved."
+        ]
+      },
+      {
+        "heading": "PoC (proof of concept)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"try small, then decide whether to go ahead\"; precisely, this is a PoC (proof of concept): the stage before full-scale development where you build a trial model with limited data in a limited time and check whether the target performance and the intended business effect can be expected."
+        ],
+        "after": [
+          "Before the PoC, everyone involved decides what to check and which metric has to reach what level to move on. For visual inspection, you set levels for both the rate of missed defective items and the rate at which good items are wrongly judged defective, and compare them with the accuracy of the current inspectors. The evaluation data is collected under the same conditions as production (camera, lighting, product types, and so on).",
+          "Repeating PoCs without setting criteria for the decision, and never reaching production, is called being \"stuck at PoC\" or \"PoC fatigue.\" Depending on the PoC results, deciding not to go ahead with development is also a possible outcome.",
+          "Common mistake: running and monitoring the system in production is operations, and retraining on new data is maintenance or additional training during operations; neither is a PoC."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Is the information available at prediction time?",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"features you won't have in production\"; precisely, this is a kind of data leakage, where information that isn't yet available at the moment of prediction is used for training or evaluation."
+        ],
+        "after": [
+          "Such features are often strongly related to the value you want to predict, so the evaluation on past data looks better than reality. You redo training and evaluation using only the information available at prediction time, compare the result with, for example, the current human forecasts, and then decide."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The exploratory multi-stage development approach",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"sign contracts stage by stage, too\"; precisely, this is the \"exploratory multi-stage\" development approach presented in METI's \"Contract Guidelines on Utilization of AI and Data (AI Section).\" A contract is signed for each stage (assessment, PoC, development, and additional training) as the work proceeds."
+        ],
+        "after": [
+          "A model's performance is hard to foresee until you train and evaluate it, so you check the prospects with a small investment before moving to the next stage. Even when the work is split into stages, the final performance can't be fixed at the time of the contract."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Who's involved, and dividing roles between people and AI",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"divide roles\"; precisely, this means that the people who do the work, data scientists, and engineers each take part in the stages, and that you decide how far to trust the AI's output and from where people check it."
+        ],
+        "after": [
+          "The people who do the work take part in defining the problem and in evaluation. How to handle the AI's output is decided by how costly a mistake would be: the bigger the cost of a mistake in a decision, the wider the range that people check."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "The management of a hotel chain asks, \"We want you to get some results with AI.\" What should the data analysis team work on first?",
+        "steps": [
+          "\"Do something with AI\" is a means, and the problem to solve hasn't been decided. If you start building a model in this state, you don't know what counts as success, so you can't evaluate the results.",
+          "First, talk with the people who do the work and pin down a problem such as \"same-day cancellations leave rooms empty, and we lose sales.\" Then set a success criterion such as \"cut lost sales from empty rooms by 10% compared with last year.\"",
+          "Going further, if you decide who will use the predictions for which decision, for example \"the reservation staff at each hotel will use them the day before to decide how many bookings to accept,\" that settles what data you need and the unit of prediction (per hotel, per day, and so on)."
+        ],
+        "answer": "First decide the problem (e.g., reducing empty rooms from same-day cancellations), the success criterion, and where in the work and by whom the predictions will be used. Building the model comes after that."
+      },
+      {
+        "prompt": "A factory will run a 3-month PoC to automate visual inspection of its products with image recognition. Right now, skilled inspectors check by eye and miss about 1 out of every 100 defective items. What should be decided before the PoC starts?",
+        "steps": [
+          "The current miss rate is the share of defective items that are missed, so it's $1 / 100 = 0.01$, or about 1%.",
+          "So that you can decide from the PoC results whether to move on, set the evaluation metric and the pass level first. In visual inspection, missing a defective item is costly, so it's natural to make the miss rate for defective items the main metric.",
+          "The baseline to compare against is the accuracy of the current manual inspection. Set levels for both kinds of error, for example: \"go ahead with development if the miss rate is 1% or less, the same as the inspectors, and the rate at which good items are wrongly judged defective is 5% or less.\"",
+          "The images used for evaluation should be taken with the same camera, lighting, and product types as in production. If the conditions differ, the PoC results don't represent production performance."
+        ],
+        "answer": "Decide the evaluation metric (such as the miss rate) and the pass level for moving on to development, using the current inspectors' miss rate of 0.01 (about 1%) as the baseline. Collect the evaluation data under the same conditions as production."
+      },
+      {
+        "prompt": "A restaurant chain ran a PoC to predict the next day's number of customers. The prediction is to be made at 15:00 the day before. When evaluated on past data, the error was very small, but the features included \"the number of customers up to noon on the day being predicted (the next day).\" How should this result be handled?",
+        "steps": [
+          "At 15:00 the day before, when the prediction is made, the number of customers up to noon the next day isn't known yet. So information that can't be used in production was used for training and evaluation.",
+          "This information is strongly related to the value being predicted (the next day's number of customers), so the evaluation error looks smaller than it really is. If you go ahead with development based on this result, you won't get the expected accuracy in production.",
+          "Redo training and evaluation using only the information available by 15:00 the day before (past customer numbers, the weather forecast, the number of reservations, and so on), compare the result with the store manager's current forecasts, and then decide."
+        ],
+        "answer": "This result doesn't represent production performance, so it can't be used as grounds for going ahead with development as it is. Re-evaluate using only the information available at prediction time, then decide."
+      }
+    ],
+    "summary": [
+      "A machine learning model's accuracy is hard to foresee until you try it, so you first decide the problem, the success criteria, and how the predictions will be used, then proceed in stages while trying things on a small scale.",
+      "CRISP-DM is a framework that repeats 6 stages (business understanding, data understanding, data preparation, modeling, evaluation, deployment) while going back to earlier ones, and it plans ahead for monitoring and retraining after deployment.",
+      "A PoC is the stage that checks the prospects before full-scale development; if you don't set pass criteria in advance, you get \"stuck at PoC,\" and if you use features that aren't available at prediction time, the evaluation looks better than reality (contracts, too, proceed stage by stage under the exploratory multi-stage approach)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "practice/data-pipeline": {
+    "hook": {
+      "title": "Can a camera trained on 20,000 photos from sunny days find cars at night in the rain?",
+      "lead": [
+        "You're building a model that finds cars in images from road surveillance cameras. You have 20,000 images taken in the daytime on sunny days. But the system runs 24 hours a day in all weather. How well will this model work on dark nighttime images, or images with raindrops on them? The answer is: \"We don't know, because we haven't tried.\"",
+        "A machine learning model's performance often depends much more on the amount and quality of the data than on the method. On this page, we'll follow the flow of the work and look at how to collect data, labeling (annotation), checking the data before training, and data leakage, which can ruin an evaluation."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Data matters more than the method for performance",
+        "paragraphs": [
+          "More data isn't automatically better. If there are many label errors or skewed conditions, adding more data hardly improves performance. On the other hand, if the evaluation shows which conditions the model is weak at, you can improve it efficiently by adding data for those conditions in particular.",
+          "The usual flow is collecting the data, processing it (labeling, fixing errors, preprocessing), analyzing it (checking what's in the data), and training and evaluation. After training and evaluation, you look at the examples that were predicted wrongly: if it's a label error, you go back to processing; if data for some condition is missing, you go back to collecting. So it's not a one-way flow but a repeating one."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You simply doubled the amount of data that has many label errors. What tends to happen to performance?",
+          "choices": [
+            "It always gets 2 times better",
+            "It hardly improves"
+          ],
+          "answer": "It hardly improves",
+          "why": "Before the amount, you need to fix quality problems such as label errors and skew."
+        }
+      },
+      {
+        "heading": "Collect evenly across the conditions that occur in production",
+        "paragraphs": [
+          "You get data from your company's business systems and logs, sensors, open data, purchases from other companies, collection from the web, and so on; if it doesn't exist, you take new measurements or photos. When you use other people's data, check the terms of use, licenses, copyright, and how personal information is handled.",
+          "The data you collect needs to cover the conditions of production use as fully as possible. A model trained only on images taken in the daytime may not work well on nighttime images. List the conditions that can occur in operation, such as season, time of day, weather, type of device, and the kinds of users, and also record the number of images for each condition to check for skew. Include each condition in the evaluation data as well, and check the accuracy for each condition."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "How does a model trained only on images from sunny daytimes perform at night?",
+          "choices": [
+            "You don't know until you check",
+            "You can assume it's the same as on sunny days"
+          ],
+          "answer": "You don't know until you check",
+          "why": "Nighttime images were used for neither training nor evaluation, so the performance is unknown. Collect nighttime images and check."
+        }
+      },
+      {
+        "heading": "Labels are human judgments: make the criteria consistent",
+        "paragraphs": [
+          "Supervised learning needs annotation, which attaches the correct answer information to the data. People label things such as the position and type of objects in images, or the category of a piece of text. If the criteria for judging differ from person to person, the labels vary, and the model can't learn a consistent rule.",
+          "So you write the criteria for judging, along with examples that are easy to get wrong, into annotation guidelines, have several people label the same data, and check how well they agree. Data they disagree on is a cue to revise the criteria."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "2 people labeled the same 100 images, and they disagreed on 30. What do you do first?",
+          "choices": [
+            "Keep working as is",
+            "Improve the annotation guidelines"
+          ],
+          "answer": "Improve the annotation guidelines",
+          "why": "The criteria aren't consistent, so add borderline examples and judging criteria, and confirm that agreement goes up before going on."
+        }
+      },
+      {
+        "heading": "Look at the data before training",
+        "paragraphs": [
+          "Before training, you do exploratory data analysis (EDA), checking what's in the data with summaries and graphs. You look at the distributions, missing values and outliers, the class proportions, label errors, and so on, to find problems in the data and clues to useful features.",
+          "For example, if you find that defective items are only 2% of the total, you can notice that \"just predicting every item as good gives 98% accuracy.\" In that case, accuracy alone can't evaluate the model, so you use metrics such as the recall for defective items (the share of actual defective items that are found)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "On data where 5% of items are defective, what is the accuracy of a model that predicts every item as good? (in %)",
+          "choices": null,
+          "answer": "95",
+          "why": "The 95% that are good are all correct, and the 5% that are defective are all wrong, so the accuracy is 95%."
+        }
+      },
+      {
+        "heading": "Don't mix test information into training",
+        "paragraphs": [
+          "Before training, you split the data into training, validation, and test sets. When information from the evaluation data gets into training, it's called data leakage, and the evaluation looks better than reality.",
+          "For example, if you compute the mean and standard deviation for standardization on all the data and then split, information from the test data gets into the preprocessing for training. The right way is to split first, compute the mean and standard deviation from the training data only, and transform the test data with the same values. Oversampling, which increases a minority class by duplicating or synthesizing examples, is also done after the split, on the training data only.",
+          "In this diagram, rearrange the cards and check which order avoids leakage."
+        ],
+        "demo": {
+          "id": "practice/data-pipeline:pipeline-order"
+        },
+        "quick": {
+          "q": "The training data has a mean of 40 and a standard deviation of 8. What is a test data value of 60 after standardization?",
+          "choices": null,
+          "answer": "2.5",
+          "why": "The test data is also transformed with the training data's statistics, so it's $(60-40)/8=2.5$."
+        }
+      },
+      {
+        "heading": "Don't use information that isn't known yet at prediction time",
+        "paragraphs": [
+          "Another typical kind of leakage is using, as a feature, information that isn't available at the moment of prediction. An example is putting \"the date the cancellation was processed\" into a cancellation prediction: during training it's a clue that gives away the answer, but in production it can't be used.",
+          "In this diagram, move the line for the moment of prediction and check that the features that become available after the line turn red."
+        ],
+        "demo": {
+          "id": "practice/data-pipeline:feature-timeline"
+        },
+        "quick": {
+          "q": "A membership service predicts every Monday who will quit that week. Which feature must not be used?",
+          "choices": [
+            "Answers to the exit survey",
+            "Total logins last week"
+          ],
+          "answer": "Answers to the exit survey",
+          "why": "The exit survey is answered during the process of quitting, so it doesn't exist yet at the time of Monday's prediction."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "The flow from data to training",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we saw \"a repeating flow\"; precisely, it means repeating the steps of collecting the data, processing it (annotation, fixing errors, preprocessing), analyzing it (exploratory data analysis), and training and evaluation, while going back to earlier steps depending on the evaluation results."
+        ],
+        "formulas": [
+          "\\text{Collect} \\to \\text{Process} \\to \\text{Analyze} \\to \\text{Train and evaluate} \\to (\\text{back to collect or process})"
+        ],
+        "after": [
+          "You examine the examples that were wrong in the evaluation: if it's a label error, go back to processing; if data for some condition is missing, go back to collecting. Before increasing the amount of data, check its quality (label errors, skewed conditions)."
+        ]
+      },
+      {
+        "heading": "Collecting the data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"collect evenly\"; precisely, it means collecting the training data and evaluation data so that they cover the conditions that can occur in the input during operation (season, time of day, weather, devices, the kinds of users, and so on)."
+        ],
+        "after": [
+          "Sources include your company's business systems and logs, sensors, open data, purchases from or partnerships with other companies, collection from the web, and new measurements or photos. When you use other people's data, check the terms of use, licenses, copyright, and how personal information is handled (this is covered in detail in the unit on law and ethics).",
+          "Common mistake: if you remove inconvenient conditions from the evaluation data, the evaluation no longer represents production performance. Increasing the number of images by flipping them left to right and so on doesn't teach differences in conditions such as darkness or raindrops."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Annotation and annotation guidelines",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"labels are human judgments\"; precisely, this is the work of annotation, which attaches the correct answer information (labels) for supervised learning."
+        ],
+        "after": [
+          "You write the criteria for judging labels, along with examples that are easy to get wrong, into annotation guidelines, have several people label the same data, and check how well they agree. Data they disagree on becomes a cue to revise the criteria. If you throw away data that's hard to tell apart, the model can't learn the borderline cases that matter in production, and the evaluation becomes too lenient."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Exploratory data analysis (EDA)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"look at the data before training\"; precisely, this is exploratory data analysis (EDA): examining the data itself with summaries and visualizations before training, to find problems in the data and clues to features.",
+          "Treat defective items as positive and good items as negative. Let $TP$ be the number of positives correctly predicted positive, $TN$ the number of negatives correctly predicted negative, $FP$ the number of negatives wrongly predicted positive, and $FN$ the number of positives wrongly predicted negative. Then the accuracy is given by the following formula."
+        ],
+        "formulas": [
+          "\\text{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN}"
+        ],
+        "after": [
+          "What you examine includes the distributions, missing values and outliers, the class proportions, and label errors. The details of preprocessing, such as how to fill in missing values, are covered in the unit on data.",
+          "When the class proportions are very skewed, accuracy can't be relied on. If 2% of items are defective, predicting every item as good still gives $TN = 98$ and $FN = 2$ (per 100 items), so the accuracy is $98/100 = 0.98$. Here the recall for defective items, $TP/(TP+FN)$ (the share of actual defective items that were predicted defective), is $0/2 = 0$, which shows that not a single one was found."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Data leakage (information from the evaluation data getting in)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"don't mix test information into training\"; precisely, this means preventing data leakage, where information from the data used for evaluation gets into training (including preprocessing). The statistics for preprocessing are computed from the training data only. Let $\\mu_{\\text{train}}$ be the mean of the training data and $\\sigma_{\\text{train}}$ its standard deviation; then a value $x$ from any of the data is transformed into $x'$ by the following formula."
+        ],
+        "formulas": [
+          "x' = \\dfrac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}"
+        ],
+        "after": [
+          "Oversampling (increasing a minority class by duplication or synthesis) is also done after the split, on the training data only. If you do it first, the validation data ends up containing duplicates of training data, or data synthesized from it, and the evaluation becomes optimistic. The validation data is left with its original distribution.",
+          "Common mistake: standardizing on all the data and then splitting sometimes has only a small effect, but as a procedure you avoid it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Data leakage (information not available at prediction time)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"information that isn't known yet\"; precisely, this is leakage from using, as a feature, information that isn't available at the moment the prediction is made."
+        ],
+        "after": [
+          "Information whose value only gets filled in after the answer is settled, such as the date a cancellation was processed, the desk that took the cancellation, or the answers to an exit survey, is a clue that almost gives away the answer during training, so the evaluation looks better than reality. For each feature, check \"when its value becomes available,\" and use only those available by the time of prediction."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You're building a model that detects cars in images from road surveillance cameras. You have 20,000 images taken in the daytime on sunny days. The system will run 24 hours a day in all weather. What should you watch out for when collecting data?",
+        "steps": [
+          "In production, images from nighttime and rainy or snowy days will also be input. If you train only on images from sunny daytimes, you don't know the performance on dark images or images with raindrops.",
+          "Plan to collect and annotate images for the conditions that can occur in operation, such as nighttime, rain, and backlighting. If you also record the number of images for each condition, you can check for skew.",
+          "Include images for each condition in the evaluation data as well, and check the accuracy for each condition. Even if the overall accuracy is high, if it's low for a particular condition, add data for that condition."
+        ],
+        "answer": "Collect data so that it covers the conditions in operation, not only sunny daytimes but also nighttime, bad weather, and so on, and evaluate by condition too."
+      },
+      {
+        "prompt": "A team standardized the features using the mean and standard deviation of all 10,000 records, then split them into 8,000 training records and 2,000 test records. Explain the problem with this procedure and give the correct procedure.",
+        "steps": [
+          "The mean and standard deviation used for standardization include information from the 2,000 test records. Information from data that should be invisible during training has gotten into the preprocessing for training.",
+          "This is a kind of data leakage, and the evaluation on the test data may look better than reality. The effect is sometimes small, but as a procedure it should be avoided.",
+          "The correct way is to split into 8,000 training and 2,000 test records first, and compute the mean $\\mu_{\\text{train}}$ and standard deviation $\\sigma_{\\text{train}}$ from the training data only. Then transform both the training data and the test data with those values."
+        ],
+        "answer": "The problem is leakage: information from the test data gets into preprocessing. Split first, compute the statistics from the training data only, and transform the test data with the same values."
+      },
+      {
+        "prompt": "3 people split the work of labeling pieces of text as \"complaint,\" \"request,\" or \"other.\" As a trial, all 3 labeled the same 100 items, and their labels agreed on only about 60% of them. Is it OK to keep working like this?",
+        "steps": [
+          "60% agreement means that people's judgments often differ even for the same text. As it is, the model would be learning a different standard for each worker at the same time.",
+          "Compare the texts where judgments differed, and add borderline examples and judging criteria to the annotation guidelines, for example whether \"a complaint asking for an improvement\" counts as a complaint or a request.",
+          "After fixing the criteria, label the same data again, and confirm that the agreement has gone up enough before starting the full work."
+        ],
+        "answer": "No, you shouldn't go on. Improve the judging criteria and borderline examples in the annotation guidelines, and confirm that the agreement has gone up before continuing the work."
+      }
+    ],
+    "summary": [
+      "A model's performance depends heavily on the amount and quality of the data, and you repeat collecting, processing, analyzing, and training and evaluation, going back to earlier steps depending on the evaluation results.",
+      "Collect data to cover the conditions in production, make annotators' judgments consistent with annotation guidelines and check their agreement, and before training, use EDA to examine the distributions, missing values, class proportions, and label errors.",
+      "To prevent data leakage, split first, compute the standardization statistics from the training data only, do oversampling on the training data only too, and don't use information that isn't available at prediction time as a feature."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "practice/operations": {
+    "hook": {
+      "title": "A prediction model that was accurate last year keeps missing this year. What happened?",
+      "lead": [
+        "An online bookstore runs a purchase prediction model and a model that detects fraudulent orders. Both were accurate when they were first launched. But after the store was featured on TV and the number of teenage users suddenly grew, the purchase predictions started to miss, and at another time the tactics of fraudulent orders changed and the detector began missing more of them. And this happened without changing a single line of the models themselves.",
+        "A machine learning model makes predictions on the assumption that the trends in the data it was trained on will continue. On this page, we'll look at the approach for monitoring models in production and keep replacing them (MLOps), how to tell apart the causes of a drop in performance (drift and skew), and AutoML, which automates building models."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A model isn't done once it's built",
+        "paragraphs": [
+          "In production, user behavior, the product lineup, the seasons, the state of society, and so on change, and prediction performance can drop as time goes on.",
+          "So in operations, you need not only to put the model into production (deployment) but also a system for monitoring its performance and, when needed, retraining it on new data and replacing it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the main cause of a drop in the performance of a model in production?",
+          "choices": [
+            "The model file gets old and breaks",
+            "The trends in the data change from training time"
+          ],
+          "answer": "The trends in the data change from training time",
+          "why": "A model predicts on the assumption that the trends at training time continue, so when the trends change, performance drops."
+        }
+      },
+      {
+        "heading": "MLOps: keep the cycle from training to retraining running",
+        "paragraphs": [
+          "MLOps applies the ideas of DevOps from software development to machine learning. It treats the development and operation of models as one, and it is the approach and the systems for running data preparation, training, evaluation, deployment, monitoring, and retraining continuously and as automatically as possible.",
+          "Its main elements are pipelines that run the training steps automatically, continuous training that automatically retrains on new data, and version control of data, code, and models along with records of experiments. You make it possible to reproduce later which data and which settings a model was built with."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "MLOps keeps running the work from where to where?",
+          "choices": [
+            "From data preparation to retraining",
+            "From data preparation to deployment"
+          ],
+          "answer": "From data preparation to retraining",
+          "why": "It doesn't end with deployment: it keeps running everything through monitoring and retraining, continuously and as automatically as possible."
+        }
+      },
+      {
+        "heading": "Replace a new model while checking it",
+        "paragraphs": [
+          "When releasing a new model, you replace the old one while checking the impact, using methods such as shadow deployment, which has the new model only make predictions on production inputs so you can compare the results; canary release, which switches over gradually starting with some users; and A/B testing, which splits users into groups to compare."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which method has a new model only make predictions on production inputs, without using the results, to compare them?",
+          "choices": [
+            "Shadow deployment",
+            "Canary release",
+            "A/B testing"
+          ],
+          "answer": "Shadow deployment",
+          "why": "A canary release actually switches some users over, and an A/B test splits users into groups to compare."
+        }
+      },
+      {
+        "heading": "Is it the input that changes, or the relationship?",
+        "paragraphs": [
+          "When the distribution of the inputs changes from training time, it's called data drift (covariate shift); when the relationship between input and answer itself changes, it's called concept drift. A sudden increase in teenage users is data drift; when fraud tactics change so that, even for orders that look the same, the share that are fraudulent changes, that's concept drift.",
+          "In this diagram, try moving the 2 sliders separately. When you shift the input distribution, the input warning appears right away. When you change how the answer is determined, the input distribution stays the same, so no warning appears; you only notice when the answers arrive and you measure the accuracy."
+        ],
+        "demo": {
+          "id": "practice/operations:drift-monitor"
+        },
+        "quick": {
+          "q": "The input distribution is almost the same, but for the same input, the share of answers has changed. What is this?",
+          "choices": [
+            "Data drift (covariate shift)",
+            "Concept drift"
+          ],
+          "answer": "Concept drift",
+          "why": "What changed is the relationship $P(y \\mid x)$ between input and answer, so it's concept drift."
+        }
+      },
+      {
+        "heading": "Monitoring when the answers arrive late",
+        "paragraphs": [
+          "What you monitor includes the state of the system, such as response time and errors, the distribution of the input data, the distribution of the predictions, and, once the answers are available, prediction performance.",
+          "In some cases, like loan repayment, it takes months or more before the answer is known. In the meantime, you compare the distributions of the inputs and prediction scores with those at training time to look for signs of change, and you evaluate performance once the answers are available. Retraining can be done on a regular schedule, or when monitoring finds a drop in performance."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The answers will be known in 1 year. What can you look at when monitoring until then?",
+          "choices": [
+            "The distributions of inputs and scores",
+            "This month's prediction accuracy"
+          ],
+          "answer": "The distributions of inputs and scores",
+          "why": "There are no answers yet, so you can't measure accuracy, but changes in the distributions of inputs and scores can be observed earlier."
+        }
+      },
+      {
+        "heading": "A feature with the same name differs between training and production",
+        "paragraphs": [
+          "If the way a feature is calculated differs between training and inference in production, the accuracy that looked good offline won't show up in production. This is called training-serving skew.",
+          "For example, \"number of views in the past 7 days\" was counted at training time in periods cut off at midnight, but in production it was counted over the 168 hours going back from the current time. The trends in the data didn't change, so retraining won't fix it. The remedies are to share the definition and calculation of features, or to manage them in one place with a feature store."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The way features were calculated differed between training and production. Which remedy fits?",
+          "choices": [
+            "Retrain on new data",
+            "Share the calculation code"
+          ],
+          "answer": "Share the calculation code",
+          "why": "The cause of the mismatch is the calculation method, so retraining won't fix the mismatch in what the production inputs mean."
+        }
+      },
+      {
+        "heading": "AutoML: trying is automatic, deciding is human",
+        "paragraphs": [
+          "AutoML is a general term for the techniques and tools that automate the laborious parts of building a model. It automatically tries feature processing, choosing the type of model, searching hyperparameters, searching neural network architectures (NAS), and so on, and picks a good combination.",
+          "On the other hand, people still need to set the problem to solve and the evaluation metric, check whether the data contains information that isn't available at prediction time, interpret the results, and decide how to use them in the business. If you give AutoML data with leakage, it will exploit it and pick a model whose accuracy only looks high."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of these can't be left to AutoML?",
+          "choices": [
+            "Checking for leakage",
+            "Searching hyperparameters"
+          ],
+          "answer": "Checking for leakage",
+          "why": "Which features are available at prediction time is for someone who knows the business to judge."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Operations and MLOps",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the precise definitions. Earlier we saw \"keep the cycle from training to retraining running\"; precisely, this is MLOps: the approach and the systems that treat the development and operation of models as one and run data preparation, training, evaluation, deployment, monitoring, and retraining continuously and as automatically as possible."
+        ],
+        "after": [
+          "Its main elements include pipelines that run the training steps automatically, continuous training that automatically retrains on new data, and version control of data, code, and models along with records of experiments (so you can reproduce which data and which settings a model was built with).",
+          "Common mistake: automating the choice of model type and hyperparameters is AutoML, which is a different term from MLOps. The technique of crafting the instructions (prompts) given to a large language model to get output that fits your purpose is called prompt engineering, and that is also different from MLOps."
+        ]
+      },
+      {
+        "heading": "Ways to release a new model",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"replace while checking the impact\"; precisely, these are deployment methods like the following."
+        ],
+        "after": [
+          "Shadow deployment runs the new model in parallel on production inputs, records its predictions without returning them to users, and compares them with the current model. A canary release switches some users or requests over to the new model first, and widens the range if there are no problems. An A/B test splits users randomly into groups that use different models and compares business metrics."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Data drift and concept drift",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the input changes\" and \"the relationship changes\"; precisely, this distinguishes which part of the joint distribution $P(x, y) = P(x)\\,P(y \\mid x)$ of input $x$ and answer $y$ has changed."
+        ],
+        "formulas": [
+          "P_{\\text{training}}(x) \\neq P_{\\text{now}}(x) \\quad (\\text{data drift})",
+          "P_{\\text{training}}(y \\mid x) \\neq P_{\\text{now}}(y \\mid x) \\quad (\\text{concept drift})"
+        ],
+        "after": [
+          "Data drift is also called covariate shift. Concept drift sometimes can't be noticed just by watching the input distribution; you need to get the answers and measure performance. Both can happen at the same time.",
+          "Common mistake: training-serving skew and overfitting are not changes in distributions or relationships that happen over time, so they are distinguished from drift."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Monitoring and retraining",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"monitoring when the answers arrive late\"; precisely, this means combining the things you monitor while taking into account the delay before the answers (labels) are available."
+        ],
+        "after": [
+          "What you monitor is the state of the system (response time, errors), the distribution of the input data, the distribution of the predictions, and prediction performance once the answers are available. When the answers become known late, you compare the distributions of the inputs and prediction scores with those at training time to catch signs of change, and you evaluate performance once the answers are available.",
+          "Even if the mean of the scores doesn't change, the shape of the distribution and the relationship between input and answer can change. Also, if you retrain by treating the model's own predictions as the answers, you risk reinforcing the model's mistakes. Retraining can be done on a regular schedule, or when monitoring finds a drop in performance."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Training-serving skew",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"a feature with the same name differs between training and production\"; precisely, this is training-serving skew: a gap between offline evaluation and production performance because the way features are calculated, or the way data is handled, differs between training and inference."
+        ],
+        "after": [
+          "The remedy is to share the definition and calculation of features between training and inference, and to manage them in one place, for example with a feature store. Monitoring that records production inputs and compares them with the distribution of values at training time is also effective. The cause is not a change in the data, so retraining or regularization won't fix it."
+        ],
+        "back": true
+      },
+      {
+        "heading": "AutoML",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"trying is automatic, deciding is human\"; precisely, this is about the scope of AutoML (automated machine learning), a general term for the techniques and tools that automate feature processing, choosing the type of model, searching hyperparameters, searching neural network architectures (NAS), and so on."
+        ],
+        "after": [
+          "What to predict, which metric to evaluate with, whether features with leakage are included, and how to interpret the results and use them in the business are decided by people. AutoML picks the model with the highest validation accuracy within the data it's given, so if there is leakage, it will exploit it.",
+          "Even non-experts can build a model of a certain standard in a short time, and for experts too, it reduces the effort of trial and error."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You operate a purchase prediction model for an online bookstore. After the store was featured on TV, new teenage users, who had been few until then, suddenly increased. What is this change called, and how do you deal with it in operations?",
+        "steps": [
+          "The distribution of the input, namely the users' age groups, has changed greatly from training time. This is a change in the distribution $P(x)$ of the input $x$, so it's data drift.",
+          "There were few teenage users in the training data, so predictions for this group may be inaccurate. If you monitor the input distribution, you can notice the change early.",
+          "Once purchase results for teenage users have accumulated, check prediction performance by group, and if it has dropped, retrain with the new data included."
+        ],
+        "answer": "It's data drift (a change in the input distribution). You notice the change by monitoring the input distribution, check performance on the new group, and retrain if needed."
+      },
+      {
+        "prompt": "A delivery time prediction model that was highly accurate in offline evaluation on past data was released to production, and its accuracy dropped sharply. At training time, \"number of orders in the last 1 hour\" was aggregated from the analytics database, but in production, a different system was counting orders including those not yet fully accepted. What is happening?",
+        "steps": [
+          "The feature has the same name, but it's calculated differently at training and at inference. The model predicts assuming values defined as at training time, so in production the meaning of the input is off.",
+          "This is training-serving skew. It's solved not by retraining the model but by sharing the feature calculation between training and inference.",
+          "Using a feature store that manages feature definitions and calculations in 1 place, or adding monitoring that records production inputs and compares them with the values at training time, prevents the same problem."
+        ],
+        "answer": "It's training-serving skew. It's solved by sharing the way features are calculated between training and inference and managing it in one place."
+      },
+      {
+        "prompt": "The marketing department used AutoML to build a model that predicts customer cancellations. The model AutoML chose had very high accuracy on the validation data, but the most important feature was \"whether the customer answered the exit survey.\" Is it OK to use this model as it is?",
+        "steps": [
+          "The exit survey is answered during the cancellation process, so it isn't available at the time you want to predict (before cancellation). This is data leakage from information that isn't available at prediction time.",
+          "AutoML picks the model with the highest validation accuracy within the data it's given, so if there's a feature with leakage, it exploits it and inflates the apparent accuracy.",
+          "Narrow the data down to features available at prediction time, run AutoML again, and evaluate again. The decision about which data to use must be made by people."
+        ],
+        "answer": "No, it must not be used. It's leakage from information not available at prediction time, so remove that feature, rebuild the model, and evaluate it again."
+      }
+    ],
+    "summary": [
+      "In production, trends in the data change and performance can drop, so with MLOps you run data preparation, training, evaluation, deployment, monitoring, and retraining continuously and as automatically as possible, and you replace models while checking them with shadow deployment, canary releases, and A/B tests.",
+      "A change in the input distribution $P(x)$ is data drift (covariate shift), and a change in the relationship $P(y \\mid x)$ between input and answer is concept drift; when answers arrive late, you monitor the distributions of inputs and prediction scores and evaluate performance once the answers are available.",
+      "Training-serving skew, where feature calculation differs between training and inference, is fixed by sharing the calculation code; AutoML automates model selection and search, but setting the problem and metric and checking for leakage are done by people."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

@@ -66,3 +66,12 @@ test('null-tail: a p that rounds to α reads apart from it', () => {
     assert.equal(Number(text) < a, p < a, `z = ${i / 100}, ${sides}, α ${a}: ${text}`);
   }
 });
+
+test('formatP in en and zh: no Japanese, the same numbers', () => {
+  assert.equal(formatP(pValue(4, 'two'), undefined, 'en'), 'below 0.0001');
+  assert.equal(formatP(pValue(4, 'two'), undefined, 'zh'), '小于 0.0001');
+  assert.equal(formatP(pValue(1.96, 'two'), 0.05, 'en'), '0.049996');
+  assert.equal(formatP(pValue(2, 'two'), 0.05, 'zh'), '0.0455');
+  for (const lang of ['en', 'zh']) assert.ok(!/[\u3040-\u30ff]/.test(formatP(1e-6, 0.05, lang)));
+  assert.ok(!/[\u3400-\u9fff]/.test(formatP(1e-6, 0.05, 'en')));
+});

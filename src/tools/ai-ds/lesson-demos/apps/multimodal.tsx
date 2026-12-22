@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt, useElementWidth } from '../../demos/shared';
 import type { LessonDemos } from '../index';
+import { type Lang, useLang } from '../lang';
 import { argmax, fitView, guide, guide1, softmaxT, type Vec } from './multimodal-math';
 
 // apps/multimodal's demos. clip-zero-shot (steps[2]): an image's cosine similarities to three prompts, divided by the
@@ -18,17 +19,73 @@ const paren = (s: string) => s.startsWith('−') ? `(${s})` : s;
 
 // ---------- clip-zero-shot ----------
 
-const PROMPTS = [
-  { text: 'a photo of a dog.', name: '犬' },
-  { text: 'a photo of a cat.', name: '猫' },
-  { text: 'a photo of a bird.', name: '鳥' },
+const PROMPTS: { text: string; name: Record<Lang, string> }[] = [
+  { text: 'a photo of a dog.', name: { ja: '犬', en: 'dog', zh: '狗' } },
+  { text: 'a photo of a cat.', name: { ja: '猫', en: 'cat', zh: '猫' } },
+  { text: 'a photo of a bird.', name: { ja: '鳥', en: 'bird', zh: '鸟' } },
 ];
 const SIM0 = [0.28, 0.24, 0.2], TAU0 = 0.02;
-const TAU_PRESETS = [{ label: 'τ = 0.02', tau: 0.02 }, { label: 'τ = 0.1', tau: 0.1 }, { label: 'τ = 1（ほぼ平ら）', tau: 1 }];
+const TAU_PRESETS: { label: Record<Lang, string>; tau: number }[] = [
+  { label: { ja: 'τ = 0.02', en: 'τ = 0.02', zh: 'τ = 0.02' }, tau: 0.02 },
+  { label: { ja: 'τ = 0.1', en: 'τ = 0.1', zh: 'τ = 0.1' }, tau: 0.1 },
+  { label: { ja: 'τ = 1（ほぼ平ら）', en: 'τ = 1 (almost flat)', zh: 'τ = 1（几乎平坦）' }, tau: 1 },
+];
+
+const CLIP_T = {
+  ja: {
+    dogAria: '犬の写真（模式図）',
+    same: 'すべての類似度が同じなので、確率は 1/3 ずつです（類似度に差がなければ温度は効きません）。',
+    topTie: '類似度が最大の文が2つあるので、その2クラスの確率は同じです。',
+    answer: (text: string, name: string, p: string) => `答え：「${text}」（${name}）、確率 ${p}`,
+    flat: (tau: string) => `τ = ${tau} では類似度の差がほとんど効かず、3クラスがほぼ 1/3 ずつです。`,
+    sharp: (tau: string) => `τ = ${tau} で割ると類似度の差が大きく広がり、分布が鋭くなります。`,
+    title: '類似度と温度 τ を動かして、クラスの確率を見る',
+    explain: '画像の埋め込みと、3つの文の埋め込みのコサイン類似度 s を τ で割り、ソフトマックスで確率 p にします。',
+    barsAria: '3つの文のクラスの確率の棒グラフ',
+    presets: '温度のプリセット',
+    sim: (name: string) => `s（${name}）`,
+    temp: '温度 τ',
+    swap: '犬と猫の類似度を入れ替える',
+    reset: '初期値に戻す',
+  },
+  en: {
+    dogAria: 'A photo of a dog (schematic)',
+    same: "All the similarities are equal, so the probabilities are 1/3 each (if the similarities don't differ, the temperature has no effect).",
+    topTie: 'Two sentences share the largest similarity, so those 2 classes have the same probability.',
+    answer: (text: string, name: string, p: string) => `Answer: "${text}" (${name}), probability ${p}`,
+    flat: (tau: string) => `At τ = ${tau}, the differences in similarity hardly matter, and the 3 classes get about 1/3 each.`,
+    sharp: (tau: string) => `Dividing by τ = ${tau} widens the differences in similarity a lot, and the distribution becomes sharp.`,
+    title: 'Move the similarities and the temperature τ, and see the class probabilities',
+    explain: "The cosine similarities s between the image's embedding and the embeddings of the 3 sentences are divided by τ and turned into probabilities p with softmax.",
+    barsAria: 'Bar chart of the class probabilities of the 3 sentences',
+    presets: 'Temperature presets',
+    sim: (name: string) => `s (${name})`,
+    temp: 'Temperature τ',
+    swap: 'Swap the dog and cat similarities',
+    reset: 'Reset',
+  },
+  zh: {
+    dogAria: '狗的照片（示意图）',
+    same: '所有相似度都相同，所以概率各为 1/3（相似度没有差别时，温度不起作用）。',
+    topTie: '相似度最大的句子有 2 个，所以这 2 个类别的概率相同。',
+    answer: (text: string, name: string, p: string) => `答案：“${text}”（${name}），概率 ${p}`,
+    flat: (tau: string) => `τ = ${tau} 时，相似度的差别几乎不起作用，3 个类别差不多各占 1/3。`,
+    sharp: (tau: string) => `除以 τ = ${tau} 后，相似度的差别被大大拉开，分布变得尖锐。`,
+    title: '调整相似度和温度 τ，看各类别的概率',
+    explain: '把图像嵌入与 3 个句子嵌入的余弦相似度 s 除以 τ，再用 softmax 变成概率 p。',
+    barsAria: '3 个句子对应类别概率的柱状图',
+    presets: '温度的预设',
+    sim: (name: string) => `s（${name}）`,
+    temp: '温度 τ',
+    swap: '交换狗和猫的相似度',
+    reset: '恢复初始值',
+  },
+} satisfies Record<Lang, unknown>;
 
 // The picture: a dog's face, drawn plainly (the "photo" the prompts are compared with).
 function DogPicture() {
-  return <svg width={76} height={76} viewBox="0 0 76 76" role="img" aria-label="犬の写真（模式図）" style={{ flex: '0 0 auto' }}>
+  const t = CLIP_T[useLang()];
+  return <svg width={76} height={76} viewBox="0 0 76 76" role="img" aria-label={t.dogAria} style={{ flex: '0 0 auto' }}>
     <rect x={1} y={1} width={74} height={74} rx={8} className={f.sLine} strokeWidth={2} />
     <ellipse cx={20} cy={30} rx={8} ry={16} transform="rotate(20 20 30)" className={f.fMuted} />
     <ellipse cx={56} cy={30} rx={8} ry={16} transform="rotate(-20 56 30)" className={f.fMuted} />
@@ -41,6 +98,7 @@ function DogPicture() {
 }
 
 function ClipZeroShot() {
+  const lang = useLang(), t = CLIP_T[lang];
   const [sims, setSims] = useState(SIM0);
   const [tau, setTau] = useState(TAU0);
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -54,23 +112,23 @@ function ClipZeroShot() {
   const valueW = 50, barW = w - valueW - 8;
 
   let status: string;
-  if (same) status = 'すべての類似度が同じなので、確率は 1/3 ずつです（類似度に差がなければ温度は効きません）。';
-  else if (topTie) status = '類似度が最大の文が2つあるので、その2クラスの確率は同じです。';
-  else status = `答え：「${PROMPTS[best].text}」（${PROMPTS[best].name}）、確率 ${probs[best].toFixed(3)}`;
+  if (same) status = t.same;
+  else if (topTie) status = t.topTie;
+  else status = t.answer(PROMPTS[best].text, PROMPTS[best].name[lang], probs[best].toFixed(3));
   const note = same ? '' : flat
-    ? `τ = ${tau.toFixed(2)} では類似度の差がほとんど効かず、3クラスがほぼ 1/3 ずつです。`
-    : tau <= 0.05 ? `τ = ${tau.toFixed(2)} で割ると類似度の差が大きく広がり、分布が鋭くなります。` : '';
+    ? t.flat(tau.toFixed(2))
+    : tau <= 0.05 ? t.sharp(tau.toFixed(2)) : '';
   const swap = () => setSims(prev => [prev[1], prev[0], prev[2]]);
 
   return (
-    <DemoCard title="類似度と温度 τ を動かして、クラスの確率を見る">
+    <DemoCard title={t.title}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <DogPicture />
-        <p className={f.readout} style={{ margin: 0 }}>画像の埋め込みと、3つの文の埋め込みのコサイン類似度 s を τ で割り、ソフトマックスで確率 p にします。</p>
+        <p className={f.readout} style={{ margin: 0 }}>{t.explain}</p>
       </div>
       <p className={f.status} data-tone={same || topTie ? undefined : 'ok'} aria-live="polite">{status}</p>
       <div ref={wrapRef} className={f.svgWrap}>
-        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="3つの文のクラスの確率の棒グラフ">
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.barsAria}>
           {PROMPTS.map((prompt, i) => {
             const y0 = i * rowH;
             return <g key={prompt.text}>
@@ -85,18 +143,18 @@ function ClipZeroShot() {
         </svg>
       </div>
       {note && <p className={f.readout}>{note}</p>}
-      <div className={`${f.row} ${f.strip}`} role="group" aria-label="温度のプリセット">
-        {TAU_PRESETS.map(x => <button key={x.label} type="button" className={f.button} aria-pressed={Math.abs(tau - x.tau) < 1e-9}
-          onClick={() => setTau(x.tau)}>{x.label}</button>)}
+      <div className={`${f.row} ${f.strip}`} role="group" aria-label={t.presets}>
+        {TAU_PRESETS.map(x => <button key={x.tau} type="button" className={f.button} aria-pressed={Math.abs(tau - x.tau) < 1e-9}
+          onClick={() => setTau(x.tau)}>{x.label[lang]}</button>)}
       </div>
-      {PROMPTS.map((prompt, i) => <DemoStepper key={prompt.text} label={`s（${prompt.name}）`} valueText={sims[i].toFixed(2).replace('-', '−')}
+      {PROMPTS.map((prompt, i) => <DemoStepper key={prompt.text} label={t.sim(prompt.name[lang])} valueText={sims[i].toFixed(2).replace('-', '−')}
         min={-0.2} max={0.5} step={0.01} value={sims[i]}
         onChange={x => setSims(prev => prev.map((v, k) => k === i ? clamp(Math.round(x * 100) / 100, -0.2, 0.5) : v))} />)}
-      <DemoStepper label="温度 τ" valueText={tau.toFixed(2)} min={0.01} max={1} step={0.01} value={tau}
+      <DemoStepper label={t.temp} valueText={tau.toFixed(2)} min={0.01} max={1} step={0.01} value={tau}
         onChange={x => setTau(clamp(Math.round(x * 100) / 100, 0.01, 1))} />
       <div className={f.row}>
-        <button type="button" className={f.button} onClick={swap}>犬と猫の類似度を入れ替える</button>
-        <button type="button" className={f.button} onClick={() => { setSims(SIM0); setTau(TAU0); }}>初期値に戻す</button>
+        <button type="button" className={f.button} onClick={swap}>{t.swap}</button>
+        <button type="button" className={f.button} onClick={() => { setSims(SIM0); setTau(TAU0); }}>{t.reset}</button>
       </div>
     </DemoCard>
   );
@@ -107,6 +165,69 @@ function ClipZeroShot() {
 const U0: Vec = [0.2, 0.1], C0: Vec = [0.5, 0.4], W0 = 1;
 const onGrid = ([x, y]: Vec): [number, number] => [Math.round(clamp(x, -1, 1) * 100) / 100, Math.round(clamp(y, -1, 1) * 100) / 100];
 const niceStep = (span: number) => [0.1, 0.2, 0.5, 1, 2].find(s => span / s <= 6) ?? 5;
+
+const CFG_T = {
+  ja: {
+    eSame: 'ε̂（= ε(∅) = ε(c)）',
+    eW0: 'ε̂ = ε(∅)（文を無視）',
+    eW: (w: string) => `ε̂（w = ${w}）`,
+    title: 'w を動かして、合成した予測 ε̂ がどこへ押し出されるかを見る',
+    xOnly: 'x 座標だけで見ると：',
+    same: 'ε(∅) と ε(c) が重なっているので、ε̂ も同じ点です（条件の方向がないので w は効きません）。',
+    w0: 'w = 0：ε̂ = ε(∅)。文の条件を無視した予測です。',
+    w1: 'w = 1：ε̂ = ε(c)。条件ありの予測そのものです。',
+    beyond: (w: string) => `w = ${w}：ε(c) を越えて、条件の方向へ ${w} 倍に延ばした位置です。`,
+    between: (w: string) => `w = ${w}：ε(∅) と ε(c) の間の点です。`,
+    aria: '条件なしの予測 ε(∅)、条件ありの予測 ε(c)、合成した予測 ε̂ の平面図',
+    uncond: 'ε(∅) 条件なし',
+    cond: 'ε(c) 条件あり',
+    note: 'w を上げると文に忠実になりやすいが、多様性は下がる傾向があります（ここでは画像は作らず、予測の位置だけを見ます）。表示の範囲は3点が収まるように自動で変わります。',
+    strength: 'ガイダンスの強さ w',
+    more: '座標を数字で動かす・初期位置に戻す',
+    coord: (point: string, axis: string) => `${point} の ${axis}`,
+    reset: '初期位置に戻す',
+  },
+  en: {
+    eSame: 'ε̂ (= ε(∅) = ε(c))',
+    eW0: 'ε̂ = ε(∅) (sentence ignored)',
+    eW: (w: string) => `ε̂ (w = ${w})`,
+    title: 'Move w and see where the combined prediction ε̂ gets pushed',
+    xOnly: 'Looking only at the x coordinate: ',
+    same: "ε(∅) and ε(c) are on top of each other, so ε̂ is the same point too (there's no direction for the condition, so w has no effect).",
+    w0: 'w = 0: ε̂ = ε(∅). This is the prediction that ignores the sentence condition.',
+    w1: 'w = 1: ε̂ = ε(c). This is exactly the conditional prediction.',
+    beyond: (w: string) => `w = ${w}: past ε(c), stretched ${w} times in the direction of the condition.`,
+    between: (w: string) => `w = ${w}: a point between ε(∅) and ε(c).`,
+    aria: 'A plane with the unconditional prediction ε(∅), the conditional prediction ε(c) and the combined prediction ε̂',
+    uncond: 'ε(∅) unconditional',
+    cond: 'ε(c) conditional',
+    note: "Raising w tends to make the result more faithful to the sentence, but diversity tends to go down (no image is made here; we only look at where the prediction is). The view range changes automatically so the 3 points fit.",
+    strength: 'Guidance strength w',
+    more: 'Move the coordinates by number or reset',
+    coord: (point: string, axis: string) => `${axis} of ${point}`,
+    reset: 'Reset',
+  },
+  zh: {
+    eSame: 'ε̂（= ε(∅) = ε(c)）',
+    eW0: 'ε̂ = ε(∅)（忽略句子）',
+    eW: (w: string) => `ε̂（w = ${w}）`,
+    title: '调整 w，看组合后的预测 ε̂ 被推向哪里',
+    xOnly: '只看 x 坐标：',
+    same: 'ε(∅) 与 ε(c) 重合，所以 ε̂ 也是同一个点（没有条件的方向，w 不起作用）。',
+    w0: 'w = 0：ε̂ = ε(∅)。这是忽略句子条件的预测。',
+    w1: 'w = 1：ε̂ = ε(c)。就是有条件的预测本身。',
+    beyond: (w: string) => `w = ${w}：越过 ε(c)，沿条件的方向延长到 ${w} 倍的位置。`,
+    between: (w: string) => `w = ${w}：ε(∅) 与 ε(c) 之间的点。`,
+    aria: '无条件预测 ε(∅)、有条件预测 ε(c) 与组合后的预测 ε̂ 的平面图',
+    uncond: 'ε(∅) 无条件',
+    cond: 'ε(c) 有条件',
+    note: '调高 w，往往更忠实于句子，但多样性往往会下降（这里不生成图像，只看预测的位置）。显示范围会自动变化，让 3 个点都能放下。',
+    strength: '引导强度 w',
+    more: '用数字移动坐标或恢复初始位置',
+    coord: (point: string, axis: string) => `${point} 的 ${axis}`,
+    reset: '恢复初始位置',
+  },
+} satisfies Record<Lang, unknown>;
 
 function Arrow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
   const dx = x2 - x1, dy = y2 - y1, length = Math.hypot(dx, dy);
@@ -120,6 +241,7 @@ function Arrow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: num
 }
 
 function CfgGuidance() {
+  const t = CFG_T[useLang()];
   const [u, setU] = useState<Vec>(U0);
   const [c, setC] = useState<Vec>(C0);
   const [w, setW] = useState(W0);
@@ -181,7 +303,7 @@ function CfgGuidance() {
   const through = dl > 1e-9
     ? [[u[0] - dir[0] / dl * far, u[1] - dir[1] / dl * far], [u[0] + dir[0] / dl * far, u[1] + dir[1] / dl * far]] : null;
 
-  const eLabel = same ? 'ε̂（= ε(∅) = ε(c)）' : w === 0 ? 'ε̂ = ε(∅)（文を無視）' : w === 1 ? 'ε̂ = ε(c)' : `ε̂（w = ${trim(w, 1)}）`;
+  const eLabel = same ? t.eSame : w === 0 ? t.eW0 : w === 1 ? 'ε̂ = ε(c)' : t.eW(trim(w, 1));
   const place = (q: Vec, text: string, cls: string, below: boolean) => {
     const right = X(q[0]) < size * 0.6;
     return <text x={X(q[0]) + (right ? 12 : -12)} y={Y(q[1]) + (below ? 22 : -12)} textAnchor={right ? 'start' : 'end'} className={cls}>{text}</text>;
@@ -196,21 +318,21 @@ function CfgGuidance() {
   };
 
   return (
-    <DemoCard title="w を動かして、合成した予測 ε̂ がどこへ押し出されるかを見る">
+    <DemoCard title={t.title}>
       <p className={f.readout} aria-live="polite">
         <span className={f.big}>ε̂ = ε(∅) + w (ε(c) − ε(∅)) = ({fmt(e[0])}, {fmt(e[1])})</span>
-        <span className={f.line}>x 座標だけで見ると：{paren(trim(u[0]))} + {trim(w, 1)} × ({trim(c[0])} − {paren(trim(u[0]))}) = <b>{trim(guide1(u[0], c[0], w))}</b></span>
+        <span className={f.line}>{t.xOnly}{paren(trim(u[0]))} + {trim(w, 1)} × ({trim(c[0])} − {paren(trim(u[0]))}) = <b>{trim(guide1(u[0], c[0], w))}</b></span>
       </p>
       <p className={f.status} data-tone={same ? 'warn' : undefined}>
-        {same ? 'ε(∅) と ε(c) が重なっているので、ε̂ も同じ点です（条件の方向がないので w は効きません）。'
-          : w === 0 ? 'w = 0：ε̂ = ε(∅)。文の条件を無視した予測です。'
-            : w === 1 ? 'w = 1：ε̂ = ε(c)。条件ありの予測そのものです。'
-              : w > 1 ? `w = ${trim(w, 1)}：ε(c) を越えて、条件の方向へ ${trim(w, 1)} 倍に延ばした位置です。`
-                : `w = ${trim(w, 1)}：ε(∅) と ε(c) の間の点です。`}
+        {same ? t.same
+          : w === 0 ? t.w0
+            : w === 1 ? t.w1
+              : w > 1 ? t.beyond(trim(w, 1))
+                : t.between(trim(w, 1))}
       </p>
       <div ref={wrapRef} className={f.svgWrap}>
         <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
-          aria-label="条件なしの予測 ε(∅)、条件ありの予測 ε(c)、合成した予測 ε̂ の平面図"
+          aria-label={t.aria}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
           {lines(view.x0, view.x1).map(v => <g key={`x${v}`}>
             <line x1={X(v)} y1={0} x2={X(v)} y2={size} className={Math.abs(v) < 1e-9 ? f.sMuted : f.sLine} strokeWidth={Math.abs(v) < 1e-9 ? 1 : 0.8} />
@@ -224,8 +346,8 @@ function CfgGuidance() {
             className={`${f.sMuted} ${f.dash}`} strokeWidth={1.2} />}
           <Arrow x1={X(u[0])} y1={Y(u[1])} x2={X(e[0])} y2={Y(e[1])} />
           {place(e, eLabel, f.tAccent, true)}
-          {!same && place(u, 'ε(∅) 条件なし', f.tMuted, false)}
-          {!same && place(c, 'ε(c) 条件あり', f.tText, false)}
+          {!same && place(u, t.uncond, f.tMuted, false)}
+          {!same && place(c, t.cond, f.tText, false)}
           <g ref={gripsRef}>
             {grip(u, 'u')}
             {grip(c, 'c')}
@@ -234,20 +356,20 @@ function CfgGuidance() {
           <circle cx={X(e[0])} cy={Y(e[1])} r={12} className={f.sAccent} fill="none" strokeWidth={3} pointerEvents="none" />
         </svg>
       </div>
-      <p className={f.readout}>w を上げると文に忠実になりやすいが、多様性は下がる傾向があります（ここでは画像は作らず、予測の位置だけを見ます）。表示の範囲は3点が収まるように自動で変わります。</p>
-      <DemoStepper label="ガイダンスの強さ w" valueText={trim(w, 1)} min={0} max={10} step={0.5} value={w} onChange={x => setW(clamp(x, 0, 10))} />
+      <p className={f.readout}>{t.note}</p>
+      <DemoStepper label={t.strength} valueText={trim(w, 1)} min={0} max={10} step={0.5} value={w} onChange={x => setW(clamp(x, 0, 10))} />
       <details className={f.more}>
-        <summary>座標を数字で動かす・初期位置に戻す</summary>
+        <summary>{t.more}</summary>
         {/* Two columns only where each stepper keeps a usable slider (the stepper puts its label on a row of its own). */}
         <div className={width >= 480 ? f.pair : undefined}>
           {(['u', 'c'] as const).flatMap(which => ([0, 1] as const).map(k => {
             const q = which === 'u' ? u : c;
-            return <DemoStepper key={`${which}${k}`} label={`${which === 'u' ? 'ε(∅)' : 'ε(c)'} の ${k ? 'y' : 'x'}`} valueText={fmt(q[k])}
+            return <DemoStepper key={`${which}${k}`} label={t.coord(which === 'u' ? 'ε(∅)' : 'ε(c)', k ? 'y' : 'x')} valueText={fmt(q[k])}
               min={-1} max={1} step={0.01} bump={0.05} value={q[k]} onChange={x => setCoord(which, k, x)} />;
           }))}
         </div>
         <div className={f.row}>
-          <button type="button" className={f.button} onClick={() => { setU(U0); setC(C0); setW(W0); }}>初期位置に戻す</button>
+          <button type="button" className={f.button} onClick={() => { setU(U0); setC(C0); setW(W0); }}>{t.reset}</button>
         </div>
       </details>
     </DemoCard>
