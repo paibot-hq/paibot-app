@@ -22,9 +22,9 @@ export default function WorkshopHome() {
         <div className={`${hub.courseGrid} ${styles.cards}`}>
           {WORKSHOPS.map(workshop => {
             const finished = workshop.sessions.filter(s => done.includes(`${workshop.id}/${s.n}`)).length;
-            return <article key={workshop.id} className={hub.courseCard}>
+            return <article key={workshop.id} className={hub.courseCard} data-course="ai-ds">
               <div className={hub.courseTop}>
-                <span className={hub.courseBadge}>課題{workshop.number}</span>
+                <span className={hub.courseBadge} data-course="ai-ds">課題{workshop.number}</span>
                 <div className={hub.metaRow}>
                   <span className={hub.metaChip}>全{workshop.sessions.length}回・1回10分</span>
                   {finished > 0 && <span className={hub.metaChip}>{finished}/{workshop.sessions.length} 終了</span>}

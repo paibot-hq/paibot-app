@@ -88,9 +88,10 @@ export function DataTable({ head, rows, marked }: { head: readonly string[]; row
   </div>;
 }
 
-// A labelled bar, `share` of the full width (0 to 1), its value at the right.
-export function Bar({ label, share, value, tone = 'accent', strong = false }: { label: ReactNode; share: number; value: string; tone?: 'accent' | 'success' | 'error' | 'muted'; strong?: boolean }) {
-  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(4.5em, max-content) 1fr 3.8em', alignItems: 'center', gap: '.5rem', fontSize: '.92rem', fontWeight: strong ? 700 : 400 }}>
+// A labelled bar, `share` of the full width (0 to 1), its value at the right. Bars in a column with long labels take the same
+// `labelWidth`, so that they start together.
+export function Bar({ label, share, value, tone = 'accent', strong = false, labelWidth = 'minmax(4.5em, max-content)' }: { label: ReactNode; share: number; value: string; labelWidth?: string; tone?: 'accent' | 'success' | 'error' | 'muted'; strong?: boolean }) {
+  return <div style={{ display: 'grid', gridTemplateColumns: `${labelWidth} 1fr 3.8em`, alignItems: 'center', gap: '.5rem', fontSize: '.92rem', fontWeight: strong ? 700 : 400 }}>
     <span>{label}</span>
     <span aria-hidden="true" style={{ height: 14, borderRadius: 7, background: 'var(--line)', overflow: 'hidden' }}>
       <span style={{ display: 'block', height: '100%', width: `${clamp(100 * share, 0, 100)}%`, background: `var(--${tone})` }} />

@@ -1,4 +1,7 @@
 import { Suspense, lazy, type ComponentType } from 'react';
+// The demos' styles come with the page, not with the lab loaded later, so that the server's markup is styled from the start.
+import '../../ai-ds/item-demos.module.css';
+import '../../ai-ds/demos/figure.module.css';
 
 // The demos of the workshops. Each workshop has a lab, ./<workshop>.tsx, which exports `lab`: its demos by the name a step
 // gives (data/<workshop>.json, steps[].demo) and a still picture of what it builds, for its card and page. A lab is loaded

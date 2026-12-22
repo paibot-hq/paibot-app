@@ -27,7 +27,7 @@ function Search() {
     <Choices label="探し方" options={[['同じ言葉で探す', 'word'], ['意味の近さで探す', 'meaning']] as const} isPicked={v => v === mode} onPick={setMode} />
     <p className={f.status} aria-live="polite">「{question}」　→　{found.length === 0 ? '見つかりませんでした' : `「${found[0].title}」`}</p>
     {mode === 'word' && found.length > 0 && <p className={f.readout}>同じ言葉：{found[0].shared.join('、')}</p>}
-    {mode === 'meaning' && found.map((h, i) => <Bar key={h.title} label={<span style={{ display: 'inline-block', width: '9em' }}>{h.title}</span>} share={Math.max(0, h.cos)} value={fmt(h.cos)} strong={i === 0} tone={i === 0 ? 'accent' : 'muted'} />)}
+    {mode === 'meaning' && found.map((h, i) => <Bar key={h.title} label={h.title} labelWidth="9em" share={Math.max(0, h.cos)} value={fmt(h.cos)} strong={i === 0} tone={i === 0 ? 'accent' : 'muted'} />)}
     <p className={f.readout}>{mode === 'meaning' ? '数は「意味の近さ」で、1 に近いほど近い意味です。本物の言語AIで計算した値です。' : `探している質問集：${FAQ.join(' / ')}`}</p>
   </DemoCard>;
 }
@@ -94,15 +94,17 @@ function Ranking() {
   return <DemoCard title="並べ方を変えると、順位が変わる">
     <p className={f.readout}>「{WANTED.name}」に似ている順</p>
     <Choices label="並べ方" options={[['内積で並べる', 'dot'], ['コサインで並べる', 'cosine']] as const} isPicked={v => v === by} onPick={setBy} />
-    {order.map((item, i) => <Bar key={item.name} label={<span style={{ display: 'inline-block', width: '10em' }}>{i + 1}. {item.name}</span>} share={value(item.at) / top} value={fmt(value(item.at), by === 'dot' ? 0 : 2)} strong={i === 0} tone={i === 0 ? 'accent' : 'muted'} />)}
+    {order.map((item, i) => <Bar key={item.name} label={<>{i + 1}. {item.name}</>} labelWidth="10em" share={value(item.at) / top} value={fmt(value(item.at), by === 'dot' ? 0 : 2)} strong={i === 0} tone={i === 0 ? 'accent' : 'muted'} />)}
     <p className={f.status} aria-live="polite">1位：{order[0].name}</p>
   </DemoCard>;
 }
 
+const GROUP_NAMES = [['食べ物', -0.35, 0.5], ['天気', 0.46, 0.4], ['お金', 0.02, -0.7]] as const;
 const GROUP_TONE: Record<string, string> = { 食べ物: f.fAccent, 天気: f.fOk, お金: f.fMuted, '?': f.fText };
 function MeaningMap({ picked, near, onPick }: { picked?: number; near?: number; onPick?: (at: number) => void }) {
   return <Plot label="13の短い文を、意味の近さで並べた地図" x={[-0.72, 0.72]} y={[-0.72, 0.56]} ratio={0.8} maxHeight={420}
     over={({ X, Y }) => <>
+      {GROUP_NAMES.map(([name, x, y]) => <text key={name} x={X(x)} y={Y(y)} textAnchor="middle" className={f.tText}>{name}</text>)}
       {picked !== undefined && near !== undefined && <line x1={X(SENTENCES[picked].at[0])} y1={Y(SENTENCES[picked].at[1])} x2={X(SENTENCES[near].at[0])} y2={Y(SENTENCES[near].at[1])} className={f.sAccent} strokeWidth={2} />}
       {SENTENCES.map((s, i) => <circle key={s.text} cx={X(s.at[0])} cy={Y(s.at[1])} r={i === picked ? 10 : 7} className={GROUP_TONE[s.group]} style={onPick && { cursor: 'pointer' }} onClick={onPick && (() => onPick(i))} />)}
     </>} />;
@@ -115,7 +117,7 @@ function MapDemo() {
     <p className={f.readout}>青は食べ物、緑は天気、灰色はお金、黒は「金魚」の文。点を押すか、下から選んでください。</p>
     <Choices label="文を選ぶ" options={SENTENCES.map((s, i) => [s.text, i] as const)} isPicked={v => v === picked} onPick={setPicked} />
     <p className={f.status} aria-live="polite">「{SENTENCES[picked].text}」にいちばん近い文は「{SENTENCES[near[0].i].text}」</p>
-    {near.map(({ cos, i }) => <Bar key={i} label={<span style={{ display: 'inline-block', width: '10em' }}>{SENTENCES[i].text}</span>} share={Math.max(0, cos)} value={fmt(cos)} />)}
+    {near.map(({ cos, i }) => <Bar key={i} label={SENTENCES[i].text} labelWidth="10em" share={Math.max(0, cos)} value={fmt(cos)} />)}
     <p className={f.readout}>384個の数を2つに縮めて描いた地図なので、点の近さは目安です。棒の数が、縮める前のコサインです。</p>
   </DemoCard>;
 }
