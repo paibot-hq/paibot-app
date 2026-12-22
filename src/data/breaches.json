@@ -1,7 +1,28 @@
 {
- "asOf": "2026-12-19",
+ "asOf": "2026-12-22",
  "note": "各社・各機関の公表と報道にもとづく。件数は「最大」「可能性」を含む公表値で、調査が進むと変わることがある。出典どうしで日付や件数が食い違う場合は、備考に書いた。",
  "items": [
+  {
+   "id": "lacoste-japan-online-store",
+   "date": "2026-12-21",
+   "name": "ラコステジャパン(公式通販サイト)",
+   "type": "leak",
+   "count": 26701,
+   "countNote": "26,701人分(2011年5月9日〜2026年11月1日の購入者。うちカード関連情報は19,612人分)",
+   "data": "氏名・住所・電話番号・生年月日・性別・メールアドレス・会員ID・購入商品。19,612人はカード下4桁・ブランド・名義、2025〜2026年の8件の注文はセキュリティコードも",
+   "cause": "第三者による不正アクセス(12月8日に確認)。手口の詳細は未公表。流出データの約99%は2011〜2013年の注文",
+   "note": "日付はSecurity NEXTの掲載日。ラコステの公式発表は見つけられず、独立した報道ももう1つ見つかっていない。公式か第2の報道が見つかれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "Security NEXT(12月21日)",
+     "url": "https://www.security-next.com/194208",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
   {
    "id": "konami-style",
    "date": "2026-12-18",
@@ -242,6 +263,32 @@
    "origin": "attack"
   },
   {
+   "id": "jetro-customer-info-page",
+   "date": "2026-12-10",
+   "name": "日本貿易振興機構(JETRO、お客様情報の登録・確認・変更ページ)",
+   "type": "leak",
+   "count": 16215,
+   "countNote": "16,215人分の個人情報を不正に閲覧された形跡",
+   "data": "氏名・メールアドレス・会社名・会社住所・支店名・所属・役職・会社電話番号・携帯電話番号(人により項目は異なる)",
+   "cause": "11月15日に第三者による不正アクセスがあり、個人情報が閲覧された形跡を確認。侵入経路は未公表で、専門家と調査中",
+   "note": "公式お知らせ(12月10日)を読み、件数と項目を確認した。ScanNetSecurity(12月22日)も同内容。",
+   "verification": "official",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "JETRO お知らせ(12月10日)",
+     "url": "https://www.jetro.go.jp/news/announcement/2026/3e7313960ca231e7.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月22日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/22/57123.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "rikuden-nw-meter-service",
    "date": "2026-12-09",
    "name": "北陸電力送配電(電力メーター情報発信サービス申込システム)",
@@ -304,6 +351,32 @@
     {
      "name": "Impress Watch(モンベルに不正アクセス、個人情報が漏えい 対象は延べ約439万件)",
      "url": "https://watch.impress.co.jp/docs/news/2163319.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "niigata-heartmatch",
+   "date": "2026-12-08",
+   "name": "新潟県(婚活マッチングシステム「ハートマッチにいがた」)",
+   "type": "leak",
+   "count": 6529,
+   "countNote": "会員データ6,529件(退会者を含む)",
+   "data": "氏名・生年月日・性別・住所・メールアドレス・電話番号・身長・最終学歴・職業・家族構成・婚歴・勤務先・年収。写真などの画像データは含まない",
+   "cause": "保守を担う愛媛電算が12月7日18時30分ごろにシステムサーバへの不正アクセスを感知。原因は調査中",
+   "note": "県の第1報(12月8日更新)を読んだ。ScanNetSecurity(12月22日)も同内容。",
+   "verification": "official",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "新潟県(第1報)",
+     "url": "https://www.pref.niigata.lg.jp/sec/kodomokatei/0873307.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月22日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/22/57120.html",
      "kind": "press"
     }
    ],
@@ -649,6 +722,32 @@
    "origin": "attack"
   },
   {
+   "id": "palcloset-members",
+   "date": "2026-12-02",
+   "name": "パル(ECサイト「PAL CLOSET」)",
+   "type": "leak",
+   "count": 9600000,
+   "countNote": "会員情報 約960万件(アカウント件数、退会者を含む)、うち注文情報 約408万件。件数は調査で変わる可能性あり",
+   "data": "会員番号・氏名・メールアドレス・ハッシュ化されたパスワード・生年月日・購入履歴・住所・郵便番号・電話番号・届け先情報・注文データ。クレジットカード情報は含まないとされる",
+   "cause": "システムの一部に存在した脆弱性を悪用した第三者による不正アクセス",
+   "note": "第一報は12月2日、公式の第二報(12月8日)で件数を約960万件と公表。公式ページの第二報を読んだ。ScanNetSecurityは12月21日掲載。",
+   "verification": "official",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "パル お詫びとお知らせ(第二報、12月8日)",
+     "url": "https://www.palcloset.jp/display/article/detail/?acd=261208all_001&b=&bg=outlet",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月21日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/21/57108.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
    "id": "kanken-group-book-order-site",
    "date": "2026-12-01",
    "name": "日本漢字能力検定協会(団体向けWeb書籍注文サイト、委託先フライトソリューションズの管理サイト経由)",
@@ -953,6 +1052,32 @@
     {
      "name": "ScanNetSecurity(「ロリポップ!レンタルサーバー」への不正アクセス)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/08/56989.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "confetti-members",
+   "date": "2026-11-27",
+   "name": "ロングランプランニング(チケット販売サービス「カンフェティ」)",
+   "type": "leak",
+   "count": null,
+   "countNote": "件数の公表なし(全会員(退会者を含む)の情報が対象の可能性)",
+   "data": "全会員: メールアドレス・ログインID・氏名・氏名カナ・電話番号・郵便番号・生年月日。一部の会員: 住所・性別・カード番号の一部・ブランド・有効期限・名義。カンフェティカード会員の一部: パスワード",
+   "cause": "サーバへの第三者による不正アクセス。システムの脆弱性に対策済み",
+   "note": "第一報11月27日、第二報12月4日、第三報12月7日。公式第三報は件数・項目を載せておらず、項目はScanNetSecurity(12月21日)の記載による。",
+   "verification": "official",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "ロングランプランニング 第三報(12月7日)",
+     "url": "https://longrun.biz/important/1242/",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月21日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/21/57107.html",
      "kind": "press"
     }
    ],
@@ -1380,6 +1505,27 @@
      "name": "キヤノンMJ(11月20日発表)",
      "url": "https://corporate.jp.canon/info/2026/20261120",
      "kind": "official"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "ragtag-online",
+   "date": "2026-11-20",
+   "name": "ティンパンアレイ(オンラインショップ「RAGTAG Online」)",
+   "type": "leak",
+   "count": 1200000,
+   "countNote": "延べ約120万件の顧客情報が流出した可能性",
+   "data": "顧客情報(項目の詳細は読めた出典に記載なし)",
+   "cause": "10月17日、同じ環境のブログ記事掲載用ソフトウェアの脆弱性を悪用されて侵入され、管理用の認証情報で顧客情報を取得された可能性が高い",
+   "note": "日付は ScanNetSecurity(12月2日)が書く公表日。公式ページ(https://www.ragtag.jp/info/261120/)は応答がなく読めていない。公式を読めれば上げる。",
+   "verification": "single",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "ScanNetSecurity(12月2日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/02/56948.html",
+     "kind": "press"
     }
    ],
    "origin": "attack"
@@ -2202,6 +2348,37 @@
     {
      "name": "ScanNetSecurity(12月4日の調査結果、12月17日)",
      "url": "https://scan.netsecurity.ne.jp/article/2026/12/17/57079.html",
+     "kind": "press"
+    }
+   ],
+   "origin": "attack"
+  },
+  {
+   "id": "token-corp-ransomware",
+   "date": "2026-10-28",
+   "name": "東建コーポレーション(社内ネットワーク・基幹システム)",
+   "type": "ransomware",
+   "count": null,
+   "countNote": "件数の公表なし(調査中)",
+   "data": "顧客および関係者の個人情報の一部(氏名・住所・電話番号・生年月日)が外部へ流出した形跡。クレジットカード情報は確認されていない",
+   "cause": "10月27日に社内インフラで障害が起き、外部からのサイバー攻撃と判明。12月10日に決算発表の延期を公表",
+   "note": "公式の10月28日・11月12日のお知らせを読んだ。公式ページ自体は「ランサムウェア」とは書かず、ScanNetSecurity(12月22日)の見出しがランサムウェア攻撃としている。",
+   "verification": "official",
+   "checkedAt": "2026-12-22",
+   "sources": [
+    {
+     "name": "東建コーポレーション お知らせ(11月12日)",
+     "url": "https://www.token.co.jp/update/20261112.html",
+     "kind": "official"
+    },
+    {
+     "name": "東建コーポレーション お知らせ(10月28日)",
+     "url": "https://www.token.co.jp/update/20261028.html",
+     "kind": "official"
+    },
+    {
+     "name": "ScanNetSecurity(12月22日)",
+     "url": "https://scan.netsecurity.ne.jp/article/2026/12/22/57124.html",
      "kind": "press"
     }
    ],
