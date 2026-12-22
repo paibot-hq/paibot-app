@@ -6,6 +6,7 @@ import { run, type CapacityState } from './capacity.ts';
 import { amounts, total, type CostState } from './cost.ts';
 import { starting, stateOf, wantHolds, type Chosen } from './lab.ts';
 import { decide, type PolicyState } from './policy.ts';
+import { flow, type QueueState } from './queue.ts';
 import { trace, type VpcState } from './vpc.ts';
 import type { AnyModelLab, CloudLab, SortLab } from './types.ts';
 import styles from './lab.module.css';
@@ -93,6 +94,7 @@ function Model({ lab, finish }: { lab: AnyModelLab; finish: () => void }) {
       {lab.kind === 'vpc' && <Vpc state={state as VpcState} />}
       {lab.kind === 'cost' && <Cost state={state as CostState} />}
       {lab.kind === 'capacity' && <Capacity state={state as CapacityState} />}
+      {lab.kind === 'queue' && <Queue state={state as QueueState} />}
     </div>
     <div className={shared.actions}><button type="button" onClick={again}>最初からやり直す</button></div>
     <p className={shared.note}>{NOTES[lab.kind]}</p>
@@ -103,13 +105,14 @@ const NOTES: Record<AnyModelLab['kind'], string> = {
   vpc: 'このページの中だけで動く練習用のネットワークです。本物のクラウドにはつながらず、料金もかかりません。',
   cost: '値段は、計算の練習のために作ったきりのよい数字です。本物の料金は、リージョンや時期で変わります。',
   capacity: 'このページの中だけで動く練習用の計算です。台数がすぐに切りかわるなど、本物より単純にしてあります。',
+  queue: 'このページの中だけで動く練習用のキューです。1分ごとに区切って数えるなど、本物より単純にしてあります。',
 };
 
 const Result = ({ ok, text, why }: { ok: boolean; text: string; why: string }) => <li data-ok={ok || undefined}><span className={styles.sign} aria-hidden="true">{ok ? '○' : '×'}</span><div><p><Code text={text} /><span className={shared.hidden}>{ok ? '（通る）' : '（通らない）'}</span></p><p className={styles.why}><Code text={why} /></p></div></li>;
 
 function Policies({ state }: { state: PolicyState }) {
   const on = Object.entries(state.policies).filter(([, p]) => p.on !== false);
-  const to = (name: string) => name === 'org' ? '組織全体（SCP）' : name === 'resource' ? 'リソース自身' : name.startsWith('boundary:') ? `${name.slice(9)}の境界` : name;
+  const to = (name: string) => name === 'org' ? '組織全体（SCP）' : name.startsWith('org:') ? `${name.slice(4)}（SCP）` : name === 'resource' ? 'リソース自身' : name.startsWith('boundary:') ? `${name.slice(9)}の境界` : name;
   return <>
     <h4>頼んだ操作の結果</h4>
     <ul className={styles.results}>{state.requests.map((r, n) => { const d = decide(state, r); return <Result key={n} ok={d.verdict === 'allow'} text={r.text} why={d.why} />; })}</ul>
@@ -121,7 +124,7 @@ function Policies({ state }: { state: PolicyState }) {
   </>;
 }
 
-const VIA: [RegExp, string][] = [[/^igw$/, 'インターネットゲートウェイ'], [/^nat:/, 'NATゲートウェイ'], [/^vgw$/, 'VPNの出入り口'], [/^endpoint$/, 'VPCエンドポイント']];
+const VIA: [RegExp, string][] = [[/^igw$/, 'インターネットゲートウェイ'], [/^nat:/, 'NATゲートウェイ'], [/^vgw$/, 'VPNの出入り口'], [/^pcx$/, 'VPCピアリング'], [/^tgw$/, 'Transit Gateway'], [/^endpoint$/, 'VPCエンドポイント']];
 function Vpc({ state }: { state: VpcState }) {
   const nats = new Set(Object.values(state.subnets).flatMap(s => (s.routes ?? []).filter(r => r.via.startsWith('nat:')).map(r => r.via.slice(4))));
   return <>
@@ -175,6 +178,27 @@ function Capacity({ state }: { state: CapacityState }) {
       <div><dt>サーバーの台数</dt><dd>{Math.min(...stretches.map(s => s.servers))}〜{Math.max(...stretches.map(s => s.servers))}台（{state.zones}か所のAZ）{state.fail && '、AZが1か所停止中'}</dd></div>
       <div><dt>足りない時間帯</dt><dd>{short ? `${short}つ` : 'なし'}</dd></div>
       <div><dt>動かした量</dt><dd>のべ{amount(serverHours)}時間{state.price !== undefined && `（${amount(cost)}ドル）`}</dd></div>
+    </dl>
+  </>;
+}
+
+function Queue({ state }: { state: QueueState }) {
+  const f = flow(state), top = Math.max(...f.minutes.map(m => m.waiting + m.done), 1), W = 320, H = 120, step = W / f.minutes.length;
+  return <>
+    <h4>キューで待っている件数</h4>
+    <svg className={styles.chart} viewBox={`0 0 ${W} ${H + 20}`} role="img" aria-label={f.minutes.map(m => `${m.label}: 届いた ${m.arrived}件、終わった ${m.done}件、待ち ${m.waiting}件`).join('。')}>
+      {f.minutes.map((m, n) => <g key={n}>
+        <rect x={n * step + 2} width={step - 4} y={H - m.done / top * H} height={m.done / top * H} className={styles.demand} />
+        <rect x={n * step + 2} width={step - 4} y={H - (m.done + m.waiting) / top * H} height={m.waiting / top * H} className={styles.over} />
+        {(f.minutes.length <= 8 || n % 4 === 0) && <text x={n * step + step / 2} y={H + 15} textAnchor="middle">{m.label}</text>}
+      </g>)}
+    </svg>
+    <p className={styles.legend}><span><i className={styles.demandKey} />終わった件数</span><span><i className={styles.overKey} />待っている件数</span></p>
+    <dl className={styles.traits}>
+      <div><dt>いちばん長い列</dt><dd>{f.waitMax}件（最後に{f.left}件）</dd></div>
+      <div><dt>働き手</dt><dd>{Math.min(...f.minutes.map(m => m.workers))}〜{Math.max(...f.minutes.map(m => m.workers))}台、のべ{f.workerMinutes}分</dd></div>
+      <div><dt>同じ仕事が2回</dt><dd>{f.twice ? state.safe ? '始まるが、害はない' : '始まってしまう' : '起きない'}</dd></div>
+      {state.broken !== undefined && <div><dt>こわれた知らせ</dt><dd>{f.stuck ? `${f.stuck}件が何度も戻ってくる` : 'デッドレターキューに分けた'}</dd></div>}
     </dl>
   </>;
 }

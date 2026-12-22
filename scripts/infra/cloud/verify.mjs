@@ -14,18 +14,19 @@
 //                                                          only the answer's makes `want` hold
 //   {"kind": "which", "model", "state", "wants"}           `wants`: one for each choice, and only the answer's holds
 //   {"kind": "holds", "model", "state", "want"}            (an example's, a quick check's) it holds
-// `model`: policy, vpc, cost or capacity; `state` and `want` as in a lab of that kind.
+// `model`: policy, vpc, cost, capacity or queue; `state` and `want` as in a lab of that kind.
 import { existsSync, readFileSync } from 'node:fs';
 import { CLOUD_CATALOG } from '../../../src/tools/infra/cloud/catalog.ts';
 import { run } from '../../../src/tools/infra/cloud/lab/capacity.ts';
 import { amounts, total } from '../../../src/tools/infra/cloud/lab/cost.ts';
 import { starting, stateOf, wantHolds } from '../../../src/tools/infra/cloud/lab/lab.ts';
 import { decide } from '../../../src/tools/infra/cloud/lab/policy.ts';
+import { flow } from '../../../src/tools/infra/cloud/lab/queue.ts';
 import { trace } from '../../../src/tools/infra/cloud/lab/vpc.ts';
 
 const root = new URL('../../../src/tools/infra/cloud/', import.meta.url);
 const read = path => { const url = new URL(path, root); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null; };
-const MODELS = ['policy', 'vpc', 'cost', 'capacity'];
+const MODELS = ['policy', 'vpc', 'cost', 'capacity', 'queue'];
 const CALC = {
   ceil: Math.ceil, floor: Math.floor, round: (x, n = 0) => Math.round(x * 10 ** n) / 10 ** n, max: Math.max, min: Math.min, sum: (...list) => list.flat().reduce((a, b) => a + b, 0),
   // Both up, if each is up for the given share of the time and they fail independently; either one up.
@@ -46,6 +47,7 @@ if (argv[0] === '--try') {
   if (lab.kind === 'vpc') for (const t of state.tests) { const r = trace(state, t); console.log(r.ok ? '○' : '×', t.text, '-', r.why); }
   if (lab.kind === 'cost') { for (const l of amounts(state)) console.log(l.label, l.qty, '×', l.price, '=', l.amount); console.log('total', total(state), Object.values(state.traits ?? {}).map(t => `${t.label}: ${t.value}`).join(', ')); }
   if (lab.kind === 'capacity') { const r = run(state); console.log(r.stretches.map(s => `${s.label} ${s.demand}/${s.capacity} (${s.servers})${s.short ? '!' : ''}`).join('  ')); console.log('short', r.short, 'hours', r.serverHours, 'cost', r.cost); }
+  if (lab.kind === 'queue') { const f = flow(state); console.log(f.minutes.map(m => `${m.label} +${m.arrived} -${m.done} =${m.waiting} (${m.workers})`).join('  ')); console.log('longest', f.waitMax, 'left', f.left, 'twice', f.twice, 'stuck', f.stuck, 'worker minutes', f.workerMinutes); }
   lab.tasks.forEach((t, n) => console.log(wantHolds(lab, chosen, n) ? 'done    ' : 'not yet ', t.ask));
   process.exit();
 }

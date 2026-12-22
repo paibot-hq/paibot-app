@@ -4,7 +4,7 @@
 
 ## 範囲
 
-第1部は、AWS が公開している AWS Certified Cloud Practitioner（CLF-C02）の試験ガイドに合わせた。2026-12-23 に docs.aws.amazon.com のガイド（4つの分野、範囲に入るサービス、入らないサービス）を要約を通して読んだ。次の版（CLF-C03）の発表は見つからなかった。試験の画面と実際の問題は見ていない。第2部（ソリューションアーキテクト アソシエイト、SAA-C03）はこのあと作る。
+第1部は、AWS が公開している AWS Certified Cloud Practitioner（CLF-C02）の試験ガイドに合わせた。2026-12-23 に docs.aws.amazon.com のガイド（4つの分野、範囲に入るサービス、入らないサービス）を要約を通して読んだ。次の版（CLF-C03）の発表は見つからなかった。試験の画面と実際の問題は見ていない。第2部「設計編」は次の節。
 
 | 番号 | 中身（要約） | 項目 |
 | --- | --- | --- |
@@ -27,6 +27,29 @@
 | 4.1 | オンデマンド・RI（柔軟性、組織での共有）・スポット・Savings Plans・専有・キャパシティ予約、データ転送、ストレージの料金 | billing/purchasing・charges、storage/storage-classes |
 | 4.2 | Budgets・Cost Explorer・Pricing Calculator、一括請求、コスト配分タグ、使用状況レポート | billing/cost-tools、operations/organizations |
 | 4.3 | 文書、規範的ガイダンス、ナレッジセンター、re:Post、サポートプラン、Trusted Advisor・Health Dashboard・Health API、悪用の報告、パートナー、マーケットプレイス、プロフェッショナルサービス、ソリューションアーキテクト | billing/support・resources、operations/monitoring |
+
+### 設計編（第2部）
+
+AWS Certified Solutions Architect - Associate（SAA-C03）の試験ガイドに合わせた（2026-12-23 に同じ方法で読んだ。4つの分野は 30・26・24・20%。次の版の発表は見つからなかった）。第1部の知識を前提に、条件を読んで作りを選ぶことを練習する。項目と番号の対応は `src/tools/infra/cloud/catalog.ts`（`s1.1` は分野1の課題1）。
+
+| 番号 | 中身（要約） |
+| --- | --- |
+| s1.1 | 複数アカウントの権限、フェデレーション、最小権限、責任共有、ルートと MFA、ロール・STS・切りかえ・アカウントまたぎ、Control Tower と SCP、リソースポリシー、ディレクトリの連携 |
+| s1.2 | 認証情報の守り方、エンドポイント、ポートと通信、Cognito・GuardDuty・Macie、DDoS・SQLインジェクション、VPC の部品と層分け、Shield・WAF・Identity Center・Secrets Manager、VPN・Direct Connect |
+| s1.3 | データの統制・復旧・保存期間と分類、保管中と転送中の暗号化、鍵のポリシーとローテーション、証明書の更新、バックアップと複製、ライフサイクル |
+| s2.1 | API、マネージドサービス、キャッシュ、マイクロサービス（ステートレス）、イベント駆動、縦横のスケーリング、エッジ、コンテナ、ロードバランサー、多層、キューと配信、サーバーレス、ストレージの種類、リードレプリカ、ワークフロー |
+| s2.2 | AZ・リージョン・Route 53、災害への4つの備えと RPO・RTO、フェイルオーバー、イミュータブル、RDS Proxy、クォータとスロットリング、耐久性と複製、X-Ray、指標、単一障害点、直せない古いアプリ |
+| s3.1 | S3・EFS・EBS・FSx の速さと伸び、ハイブリッドのストレージ |
+| s3.2 | Batch・EMR・Fargate、Auto Scaling の指標と条件、独立に伸ばす、インスタンスタイプ、Lambda のメモリ |
+| s3.3 | 読み書きの型、容量ユニット・Provisioned IOPS、接続とプロキシ、エンジン、同種・異種の移行、レプリカ、キャッシュ |
+| s3.4 | CloudFront・Global Accelerator、サブネットの層・ルーティング・アドレス、ALB、VPN・Direct Connect・PrivateLink、世界・ハイブリッド・多層の作り |
+| s3.5 | Athena・Lake Formation・Quick、取り込みの頻度、DataSync・Storage Gateway、Glue、Kinesis、大きさと速さ、データレイク、形式の変換（csv → parquet） |
+| s4.1 | ストレージのクラスと階層、HDD と SSD、ライフサイクル、控えと保管、移し方、大きさ |
+| s4.2 | 買い方、ファミリーと大きさ、サーバーレスとコンテナ、スケーリング、ロードバランサーの種類、本番とそれ以外の稼働の差 |
+| s4.3 | エンジンと種類、控えと保存期間、キャッシュ、接続プロキシ、容量、移行 |
+| s4.4 | NAT の置き方、つなぎ方、転送料を減らす道（AZ・リージョン・外・エンドポイント）、CDN、帯域 |
+
+範囲に入るサービスのうち、受け付けや提供を終えたもの（Data Pipeline、Application Discovery Service、Proton、Snow Family の一部など）は、いまの状態を確かめて一言だけ触れる。
 
 ## 名前
 

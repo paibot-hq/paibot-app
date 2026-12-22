@@ -11,7 +11,7 @@ export interface CapacityState {
   zones: number; fail?: boolean;
   price?: number;
 }
-export interface CapacityWant { short?: 0; shortMin?: number; hoursMax?: number; zonesMin?: number; auto?: boolean; fail?: boolean }
+export interface CapacityWant { short?: 0; shortMin?: number; hoursMax?: number; zonesMin?: number; zonesMax?: number; auto?: boolean; fail?: boolean }
 export interface Stretch { label: string; demand: number; servers: number; alive: number; capacity: number; short: number }
 export function run(state: CapacityState): { stretches: Stretch[]; short: number; serverHours: number; cost: number } {
   const hours = state.hours ?? 1;
@@ -26,5 +26,5 @@ export function run(state: CapacityState): { stretches: Stretch[]; short: number
 export function capacityHolds(state: CapacityState, want: CapacityWant) {
   const { short, serverHours } = run(state);
   return (want.short === undefined || short === 0) && (want.shortMin === undefined || short >= want.shortMin) && (want.hoursMax === undefined || serverHours <= want.hoursMax)
-    && (want.zonesMin === undefined || state.zones >= want.zonesMin) && (want.auto === undefined || state.auto === want.auto) && (want.fail === undefined || Boolean(state.fail) === want.fail);
+    && state.zones >= (want.zonesMin ?? 0) && state.zones <= (want.zonesMax ?? Infinity) && (want.auto === undefined || state.auto === want.auto) && (want.fail === undefined || Boolean(state.fail) === want.fail);
 }

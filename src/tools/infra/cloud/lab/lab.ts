@@ -1,6 +1,7 @@
 import { capacityHolds } from './capacity.ts';
 import { costHolds } from './cost.ts';
 import { policyHolds } from './policy.ts';
+import { queueHolds } from './queue.ts';
 import { vpcHolds } from './vpc.ts';
 import type { AnyModelLab, Control } from './types.ts';
 
@@ -22,5 +23,6 @@ export function wantHolds(lab: AnyModelLab, chosen: Chosen, n: number): boolean 
   if (lab.kind === 'policy') return policyHolds(state as typeof lab.state, lab.tasks[n].want);
   if (lab.kind === 'vpc') return vpcHolds(state as typeof lab.state, lab.tasks[n].want);
   if (lab.kind === 'cost') return costHolds(state as typeof lab.state, lab.tasks[n].want);
+  if (lab.kind === 'queue') return queueHolds(state as typeof lab.state, lab.tasks[n].want);
   return capacityHolds(state as typeof lab.state, lab.tasks[n].want);
 }

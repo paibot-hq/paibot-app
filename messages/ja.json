@@ -10234,15 +10234,19 @@
     },
     "infraCloud": {
       "title": "クラウド問題集",
-      "description": "仕分けたり、設定を切りかえて結果を見たりしながら、AWS を例にクラウドを学びます。項目ごとの授業と実技、4択の練習問題つき。アカウントも料金もいりません。",
+      "description": "仕分けたり、設定を切りかえて結果を見たりしながら、AWS を例にクラウドを学びます。入門から、安全・止まりにくさ・速さ・費用を考える設計編まで、項目ごとの授業と実技、4択の練習問題つき。アカウントも料金もいりません。",
       "exams": {
         "c1": "クラウドの考え方",
         "c2": "セキュリティ",
         "c3": "技術とサービス",
-        "c4": "料金とサポート"
+        "c4": "料金とサポート",
+        "s1": "設計：安全",
+        "s2": "設計：止まりにくさ",
+        "s3": "設計：速さ",
+        "s4": "設計：費用"
       },
       "problemsInJapanese": "授業・実技・問題は日本語です。",
-      "examNote": "範囲は、Amazon Web Services が公開している認定試験 AWS Certified Cloud Practitioner（CLF-C02）の試験ガイドを、2026年12月に本サイトが読んで参考にしたものです。Amazon Web Services、AWS と各サービスの名前は、Amazon.com, Inc. またはその関連会社の商標です。このページは非公式で、Amazon とは関係がなく、承認も受けていません。実際の試験問題や市販の教材は使っていません。サービスの名前や料金は変わることがあります。",
+      "examNote": "範囲は、Amazon Web Services が公開している認定試験 AWS Certified Cloud Practitioner（CLF-C02）と、設計編は AWS Certified Solutions Architect - Associate（SAA-C03）の試験ガイドを、2026年12月に本サイトが読んで参考にしたものです。Amazon Web Services、AWS と各サービスの名前は、Amazon.com, Inc. またはその関連会社の商標です。このページは非公式で、Amazon とは関係がなく、承認も受けていません。実際の試験問題や市販の教材は使っていません。サービスの名前や料金は変わることがあります。",
       "units": {
         "concepts": {
           "title": "クラウドのきほん",
@@ -10451,6 +10455,211 @@
             "resources": {
               "title": "調べる・頼む・知らせる",
               "topics": "公式ドキュメント、AWS re:Post、ナレッジセンター、規範的ガイダンス、AWS Marketplace、パートナーと専門家、悪用の報告先"
+            }
+          }
+        },
+        "secure-access": {
+          "title": "設計編：権限を設計する",
+          "items": {
+            "cross-account": {
+              "title": "アカウントをまたいで任せる",
+              "topics": "IAMロールと信頼ポリシー、AWS STS の一時的な認証情報、ロールの切りかえ、外部ID、混乱した代理の問題"
+            },
+            "resource-policies": {
+              "title": "物のほうに付けるポリシー",
+              "topics": "バケットポリシーの書き方、条件キー（送信元・組織・暗号化・HTTPS）、パブリックアクセスのブロック、アクセスポイント、リソースポリシーとロールの使い分け"
+            },
+            "guardrails": {
+              "title": "たくさんのアカウントに柵を付ける",
+              "topics": "アカウントを分ける理由、OU の分け方と SCP の重なり、アクセス許可の境界、AWS Control Tower のコントロール、記録用・監査用のアカウント"
+            },
+            "federation": {
+              "title": "いまある名簿で入ってもらう",
+              "topics": "SAML と OIDC、IAM Identity Center と社内の名簿、AWS Directory Service の選び方、Cognito のユーザープールと ID プール、属性によるアクセス制御"
+            }
+          }
+        },
+        "secure-workloads": {
+          "title": "設計編：通信とアプリを守る",
+          "items": {
+            "segmentation": {
+              "title": "層に分けたネットワーク",
+              "topics": "Web・アプリ・データの3層、セキュリティグループの参照、NATゲートウェイの置き方、踏み台を置かない管理（Session Manager）、ネットワークACLの出番"
+            },
+            "endpoints": {
+              "title": "インターネットに出ずにサービスを使う",
+              "topics": "ゲートウェイ型とインターフェイス型のVPCエンドポイント、AWS PrivateLink でのサービスの公開、エンドポイントポリシー、費用と到達範囲の違い"
+            },
+            "edge-protection": {
+              "title": "外からの攻撃に層で備える",
+              "topics": "AWS WAF と AWS Shield Advanced の置き場所、CloudFront のオリジンを隠す（OAC）、AWS Network Firewall、AWS Firewall Manager、攻撃の種類からの選び方"
+            },
+            "app-secrets": {
+              "title": "アプリに秘密を持たせない",
+              "topics": "Secrets Manager の自動ローテーション、Parameter Store との使い分け、データベースへの IAM 認証、サーバー・コンテナ・Lambda へのロールの渡し方"
+            }
+          }
+        },
+        "secure-data": {
+          "title": "設計編：データを守る",
+          "items": {
+            "key-policies": {
+              "title": "鍵の持ち方と使わせ方",
+              "topics": "キーポリシー、KMS キーの3種類、エンベロープ暗号化、鍵のローテーション、マルチリージョンキー、S3 の暗号化の選び方（SSE-S3・SSE-KMS・SSE-C）"
+            },
+            "tls": {
+              "title": "通信の暗号化と証明書",
+              "topics": "ACM の証明書を付けられる所、自動更新の条件、ロードバランサーでの復号と通し、CloudFront の証明書のリージョン、AWS Private CA、専用線の上の暗号化"
+            },
+            "retention": {
+              "title": "消させない・残しすぎない",
+              "topics": "S3 のバージョニングとオブジェクトロック、レプリケーション、ライフサイクルでの削除、AWS Backup のボールトロック、データの分類（Macie）と保存期間"
+            },
+            "audit": {
+              "title": "気づいて、自動で直す",
+              "topics": "組織全体の CloudTrail、AWS Config ルールと修復、GuardDuty の検出を EventBridge で動かす、Security Hub での集約、どの記録がどの問いに答えるか"
+            }
+          }
+        },
+        "decoupling": {
+          "title": "設計編：つなぎをゆるくする",
+          "items": {
+            "queues": {
+              "title": "キューで波をならす",
+              "topics": "標準キューと FIFO キュー、可視性タイムアウト、デッドレターキュー、ロングポーリング、待ちの件数でのスケーリング、二重に処理しても困らない作り"
+            },
+            "events": {
+              "title": "出来事でつなぐ",
+              "topics": "SNS とキューの組み合わせ（ファンアウト）、EventBridge のルール、Step Functions の標準と Express、Amazon MQ、Amazon AppFlow、キューとストリームの違い"
+            },
+            "api": {
+              "title": "APIの入口を作る",
+              "topics": "API Gateway の種類（REST・HTTP・WebSocket）、スロットリングとクォータ、キャッシュ、認証のしかた、Lambda の同時実行数、長い処理の受け方"
+            },
+            "stateless": {
+              "title": "サーバーに覚えさせない",
+              "topics": "ステートレスとステートフル、セッションの置き場所、スティッキーセッションの弱点、ファイルの置き場所、マイクロサービスと多層の作り"
+            },
+            "containers-or-functions": {
+              "title": "コンテナか、関数か",
+              "topics": "Lambda・Fargate・EC2 の選び方、ECS と EKS、今あるアプリの移し方、ECS Anywhere と EKS Anywhere、Spot を混ぜる、動かす時間と形からの判断"
+            }
+          }
+        },
+        "resilience": {
+          "title": "設計編：止まりにくくする",
+          "items": {
+            "multi-az": {
+              "title": "AZが1つ止まっても足りるように",
+              "topics": "必要な台数の決め方、AZ の数と余分の関係、単一障害点の探し方、Auto Scaling の最小台数、稼働率の計算"
+            },
+            "load-balancers": {
+              "title": "ロードバランサーを選ぶ",
+              "topics": "ALB・NLB・GWLB の違い、パスとホストでの振り分け、ヘルスチェック、クロスゾーン負荷分散、固定IPが要るとき、登録解除の待ち時間"
+            },
+            "dns-failover": {
+              "title": "名前の案内で切りかえる",
+              "topics": "Route 53 のルーティングポリシー、ヘルスチェックとフェイルオーバー、TTL と切りかえの時間、エイリアスレコード、重み付けでの少しずつの切りかえ"
+            },
+            "database-availability": {
+              "title": "データベースを止めない",
+              "topics": "マルチAZ とリードレプリカの目的の違い、Aurora の仕組みとグローバルデータベース、DynamoDB グローバルテーブル、RDS Proxy、切りかえの間に起きること"
+            },
+            "disaster-recovery": {
+              "title": "災害にどこまで備えるか",
+              "topics": "4つの備え方（バックアップと復元・パイロットライト・ウォームスタンバイ・マルチサイト）、RPO と RTO からの選び方、費用との釣り合い、リージョンをまたぐ写し"
+            },
+            "operability": {
+              "title": "こわさずに変え、こわれたら気づく",
+              "topics": "作りかえるサーバー（イミュータブル）、CloudFormation のドリフト、サービスクォータと待機側の枠、再試行とバックオフ、どの数字を見張るか、X-Ray、直せない古いアプリの守り方"
+            }
+          }
+        },
+        "performance": {
+          "title": "設計編：速くする",
+          "items": {
+            "storage-performance": {
+              "title": "ディスクとファイルの速さ",
+              "topics": "IOPS とスループット、EBS の種類（gp3・io2・st1・sc1）、インスタンスストア、EFS のモード、FSx の種類、S3 の並列の読み書き"
+            },
+            "compute-performance": {
+              "title": "計算の力を合わせる",
+              "topics": "インスタンスファミリーの選び方、プレイスメントグループ、スケーリングポリシーの4種類、Lambda のメモリと時間、AWS Batch と Amazon EMR の使いどころ"
+            },
+            "database-choice": {
+              "title": "データベースを選ぶ",
+              "topics": "読み方・書き方からの選び方、Aurora と RDS のエンジン、Aurora Serverless、Redshift、DocumentDB・Neptune・Keyspaces、同じ種類への移行と違う種類への移行"
+            },
+            "dynamodb": {
+              "title": "DynamoDB を設計する",
+              "topics": "パーティションキーの選び方と偏り、容量ユニットの計算、オンデマンドとプロビジョンド、グローバルセカンダリインデックス、DAX、TTL とストリーム"
+            },
+            "caching": {
+              "title": "控えを置いて速く返す",
+              "topics": "置く場所（CloudFront・API Gateway・ElastiCache・DAX）、読むときに入れる・書くときに入れる、TTL と古さ、ヒット率の計算、消したいときのやり方"
+            },
+            "global-delivery": {
+              "title": "世界の利用者に近づける",
+              "topics": "CloudFront と Global Accelerator の選び方、S3 Transfer Acceleration、エッジでの処理、位置とレイテンシーでの振り分け、限定公開（署名付きURLとCookie）"
+            }
+          }
+        },
+        "network-design": {
+          "title": "設計編：ネットワークを設計する",
+          "items": {
+            "address-plan": {
+              "title": "アドレスを割り振る",
+              "topics": "VPC の大きさ、サブネットで使えない5つのアドレス、AZ と層ごとの割り振り、重なりを避ける、あとから足す方法、IPv6 と Egress-only インターネットゲートウェイ"
+            },
+            "vpc-connectivity": {
+              "title": "VPCどうしをつなぐ",
+              "topics": "VPCピアリングと「先へは通れない」決まり、AWS Transit Gateway、PrivateLink との使い分け、サブネットの共有（AWS RAM）、つなぐ数と費用"
+            },
+            "hybrid": {
+              "title": "会社とクラウドをつなぐ",
+              "topics": "VPN と Direct Connect の選び方、VPN を控えにする、Direct Connect ゲートウェイ、二重にする、Route 53 Resolver での名前解決、専用線の上の暗号化"
+            }
+          }
+        },
+        "data-pipelines": {
+          "title": "設計編：データを集めて変える",
+          "items": {
+            "streaming": {
+              "title": "流れてくるデータを受ける",
+              "topics": "Kinesis Data Streams のシャードの計算、Amazon Data Firehose との違い、Amazon MSK、Managed Service for Apache Flink、順番と読み直し、Kinesis Video Streams"
+            },
+            "data-lake": {
+              "title": "データレイクを作って守る",
+              "topics": "S3 を中心にした作り、AWS Glue のカタログと変換、列形式（Parquet）とパーティションで読む量を減らす、AWS Lake Formation の権限、AWS Quick Sight、AWS Data Exchange"
+            },
+            "transfer": {
+              "title": "大きなデータを運ぶ",
+              "topics": "運ぶ時間の計算、AWS DataSync、AWS Transfer Family、AWS Storage Gateway、物で運ぶ方法のいま、AWS DMS での移し続け、オンラインか物かの判断"
+            }
+          }
+        },
+        "cost-design": {
+          "title": "設計編：費用を抑える",
+          "items": {
+            "storage-costs": {
+              "title": "しまう費用を減らす",
+              "topics": "アクセスのしかたからのクラス選び、ライフサイクルの損得の計算、EBS の見直し（種類・余り・スナップショット）、EFS の低頻度アクセス、中途半端なアップロードの片づけ"
+            },
+            "compute-costs": {
+              "title": "動かす費用を減らす",
+              "topics": "いつも動く分・波の分・止まってよい分の借り分け、Spot の使い方、Graviton、使わない時間に止める、大きさの見直し、Lambda・Fargate・EC2 の損得の分かれ目"
+            },
+            "database-costs": {
+              "title": "データベースの費用を減らす",
+              "topics": "Aurora Serverless と決まった大きさの比べ方、DynamoDB のオンデマンドとプロビジョンド、リードレプリカかキャッシュか、バックアップの保存期間、使わない時間"
+            },
+            "network-costs": {
+              "title": "通信の費用を減らす",
+              "topics": "NATゲートウェイの費用とエンドポイントでの節約、AZ ごとに置くか1つにするか、AZ とリージョンをまたぐ通信、CloudFront でのまとめ、専用線の損得"
+            },
+            "cost-governance": {
+              "title": "費用を見つけて直す仕組み",
+              "topics": "タグと Cost Categories、AWS Budgets の動作、Cost Explorer と使用状況レポートの使い分け、コスト異常検出、Compute Optimizer と Trusted Advisor の役割分担"
             }
           }
         }

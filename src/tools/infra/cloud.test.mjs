@@ -7,6 +7,7 @@ import { CLOUD_AREAS, CLOUD_CATALOG, findCloudItem } from './cloud/catalog.ts';
 import { run } from './cloud/lab/capacity.ts';
 import { costHolds, total } from './cloud/lab/cost.ts';
 import { decide } from './cloud/lab/policy.ts';
+import { flow } from './cloud/lab/queue.ts';
 import { trace } from './cloud/lab/vpc.ts';
 
 // The cloud book's models, and its names, lessons, labs and problems as the pages use them. Wording is checked by
@@ -39,6 +40,33 @@ test('policies are weighed as in one account: a deny wins, an SCP only limits, a
   assert.equal(ask(outside, { context: { 'aws:SourceIp': '198.51.100.7' } }), 'allow');
   assert.equal(ask(outside, { context: { 'aws:SourceIp': '192.0.2.7' } }), 'deny');
   assert.equal(ask({ p: { to: 'a', statements: [allow('*', '*', { StringNotEquals: { 'aws:RequestedRegion': 'us-east-1' } })] } }, { context: { 'aws:RequestedRegion': 'us-east-1' } }), 'none');
+});
+
+test('another account needs both sides, a key or role its own policy, and every level of SCPs must allow', () => {
+  const allow = (Action, Condition) => ({ Effect: 'Allow', Action, Resource: '*', ...(Condition && { Condition }) }), people = { a: { account: '1', levels: ['org', 'org:dev'] } };
+  const ask = (policies, request) => decide({ people, policies, requests: [] }, { who: 'a', action: 'sts:AssumeRole', resource: 'arn:aws:iam::2:role/r', text: '', account: '2', ...request }).verdict;
+  const own = { to: 'a', statements: [allow('sts:AssumeRole')] }, trust = { to: 'resource', principal: ['a'], statements: [allow('sts:AssumeRole', { StringEquals: { 'sts:ExternalId': 'x1' } })] };
+  assert.equal(ask({ own }), 'none');
+  assert.equal(ask({ trust }, { context: { 'sts:ExternalId': 'x1' } }), 'none');
+  assert.equal(ask({ own, trust }, { context: { 'sts:ExternalId': 'x1' } }), 'allow');
+  assert.equal(ask({ own, trust }, { context: { 'sts:ExternalId': 'x2' } }), 'none');
+  assert.equal(ask({ own, trust, edge: { to: 'boundary:a', statements: [allow('s3:*')] } }, { context: { 'sts:ExternalId': 'x1' } }), 'none');
+  const key = { action: 'kms:Decrypt', resource: 'key', account: '1', mustAllow: true }, wide = { to: 'a', statements: [allow('kms:*')] };
+  assert.equal(ask({ wide }, key), 'none');
+  assert.equal(ask({ wide, k: { to: 'resource', resource: 'other', statements: [allow('kms:*')] } }, key), 'none', 'another key\'s policy');
+  assert.equal(ask({ wide, k: { to: 'resource', resource: 'key', statements: [allow('kms:*')] } }, key), 'allow');
+  const s3 = { action: 's3:GetObject', resource: 'b', account: '1' }, mine = { to: 'a', statements: [allow('*')] }, full = { to: 'org', statements: [allow('*')] };
+  assert.equal(ask({ mine, full, dev: { to: 'org:dev', statements: [allow('ec2:*')] } }, s3), 'none');
+  assert.equal(ask({ mine, full, dev: { to: 'org:dev', statements: [allow('*')] } }, s3), 'allow');
+  assert.equal(ask({ mine, full, prod: { to: 'org:prod', statements: [allow('ec2:*')] } }, s3), 'allow', 'an SCP of another OU');
+});
+
+test('a queue: backlog, work done twice, broken messages', () => {
+  const q = { arrivals: [60, 0, 0], labels: ['1', '2', '3'], auto: false, workers: 2, seconds: 6, timeout: 30 };
+  assert.deepEqual([flow(q).waitMax, flow(q).left, flow(q).twice], [40, 0, false]);
+  assert.deepEqual([flow({ ...q, timeout: 3 }).left, flow({ ...q, timeout: 3 }).twice], [30, true]);
+  assert.equal(flow({ ...q, auto: true, min: 1, max: 4, per: 10 }).waitMax, 20);
+  assert.ok(flow({ ...q, broken: 5 }).stuck === 5 && flow({ ...q, broken: 5, deadLetter: true, tries: 2 }).stuck === 0);
 });
 
 test('a connection in a VPC needs a way, both guards and a way back', () => {
@@ -76,6 +104,8 @@ test('bills and servers against demand add up', () => {
   const bill = { months: 12, lines: { a: { label: 'a', qty: 730, unit: '時間', price: 0.1 }, b: null }, traits: { stop: { label: '止まってよいか', value: 'いいえ' } } };
   assert.equal(total(bill), 876);
   assert.ok(costHolds(bill, { max: 876, traits: { stop: 'いいえ' } }) && !costHolds(bill, { max: 875 }) && !costHolds(bill, { traits: { stop: ['はい'] } }));
+  assert.equal(total({ factors: { hours: 100, servers: 3 }, lines: { a: { label: 'a', qty: 'hours * servers', unit: '時間', price: 0.5 } } }), 150);
+  assert.throws(() => total({ lines: { a: { label: 'a', qty: 'days', unit: '', price: 1 } } }));
   const day = { demand: [10, 100, 40], labels: ['朝', '昼', '夜'], unit: '人', each: 20, hours: 8, count: 2, zones: 2, price: 0.5 };
   assert.deepEqual([run({ ...day, auto: false }).short, run({ ...day, auto: false }).serverHours], [1, 48]);
   const auto = run({ ...day, auto: true, min: 2, max: 10 });

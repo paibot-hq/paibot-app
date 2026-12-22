@@ -1,20 +1,28 @@
 // Who may do what: the order in which AWS weighs policies within one account, as its IAM User Guide describes it ("Policy evaluation
 // logic"). An explicit deny anywhere wins; an organization's policy (SCP) must allow it too, and gives nothing by itself; a permissions
 // boundary likewise; then one allow, from the caller's or the resource's own policy, is enough; otherwise it is refused.
-// Left out: requests from another account, session policies, and most condition operators.
+// A request into another account needs both sides: the caller's own policy and the resource's (a role's trust policy counts as one), and only
+// the caller's organization limits it. A key's policy or a role's trust policy (`mustAllow`) has to allow even within one account.
+// Left out: session policies, resource control policies, and most condition operators.
 export interface Statement { Effect: 'Allow' | 'Deny'; Action: string | string[]; Resource?: string | string[]; Condition?: Record<string, Record<string, string | string[]>> }
 export interface Policy {
-  // Whom it is attached to: a user, group or role of `people`, 'org' (an SCP), 'boundary:<name>', or 'resource' (a resource's own policy).
+  // Whom it is attached to: a user, group or role of `people`, 'org' (an SCP; 'org:<OU or account>' for one lower down, and each level that
+  // has any must allow), 'boundary:<name>', or 'resource' (a resource's own policy; `resource` says whose, when there are several).
   to: string;
   statements: Statement[];
   // A resource's policy: whom it speaks of (names, or '*').
   principal?: string[];
+  resource?: string;
   // Left out: attached.
   on?: boolean;
 }
-export interface Request { who: string; action: string; resource: string; text: string; context?: Record<string, string>; service?: string }
+export interface Request { who: string; action: string; resource: string; text: string; context?: Record<string, string>;
+  // The account that holds the resource, when it is not the caller's; and whether the resource's own policy must allow in any case.
+  account?: string; mustAllow?: boolean;
+}
 export interface PolicyState {
-  people: Record<string, { groups?: string[]; root?: boolean }>;
+  // `account`: left out, everyone and everything is in one. `levels`: the SCPs above the person ('org', 'org:開発'); left out, all of them.
+  people: Record<string, { groups?: string[]; root?: boolean; account?: string; levels?: string[] }>;
   policies: Record<string, Policy>;
   requests: Request[];
 }
@@ -54,16 +62,25 @@ export function decide(state: PolicyState, request: Request): Decision {
   const on = Object.entries(state.policies).filter(([, p]) => p.on !== false);
   const of = (test: (p: Policy) => boolean) => on.filter(([, p]) => test(p));
   const says = (policies: [string, Policy][], effect: Statement['Effect']) => policies.filter(([, p]) => p.statements.some(s => s.Effect === effect && matches(s, request))).map(([name]) => name);
-  const scp = of(p => p.to === 'org'), boundary = of(p => p.to === `boundary:${request.who}`);
+  const scp = of(p => /^org(:|$)/.test(p.to) && (person.levels?.includes(p.to) ?? true)), boundary = of(p => p.to === `boundary:${request.who}`);
   const own = person.root ? [] : of(p => p.to === request.who || (person.groups ?? []).includes(p.to));
-  const resource = of(p => p.to === 'resource' && (p.principal ?? ['*']).some(name => name === '*' || name === request.who));
+  const resource = of(p => p.to === 'resource' && (!p.resource || like(p.resource, request.resource)) && (p.principal ?? ['*']).some(name => name === '*' || name === request.who));
   const denied = says([...scp, ...boundary, ...own, ...resource], 'Deny');
   if (denied.length) return { verdict: 'deny', by: denied, why: `「${denied[0]}」がはっきり拒否しています。` };
-  if (scp.length && !says(scp, 'Allow').length) return { verdict: 'none', by: [], why: '組織のポリシー（SCP）が、この操作を許していません。' };
-  if (person.root) return { verdict: 'allow', by: [], why: 'ルートユーザーは、アカウントの中のことを何でもできます。' };
+  const levels = [...new Set(scp.map(([, p]) => p.to))];
+  if (levels.some(level => !says(scp.filter(([, p]) => p.to === level), 'Allow').length)) return { verdict: 'none', by: [], why: '組織のポリシー（SCP）が、この操作を許していません。' };
+  const far = request.account !== undefined && request.account !== person.account;
+  if (person.root && !far) return { verdict: 'allow', by: [], why: 'ルートユーザーは、アカウントの中のことを何でもできます。' };
   const granted = says(own, 'Allow'), byResource = says(resource, 'Allow');
+  const limited = boundary.length > 0 && !says(boundary, 'Allow').length;
+  if (far || request.mustAllow) {
+    if (!byResource.length) return { verdict: 'none', by: [], why: far ? '相手のアカウントのリソースの側に、許可がありません。' : 'リソースの側のポリシーが、許可していません。' };
+    if (far && !granted.length) return { verdict: 'none', by: [], why: '頼む人の側に、許可がありません。' };
+    if (far && limited) return { verdict: 'none', by: [], why: 'アクセス許可の境界の外の操作です。' };
+    return { verdict: 'allow', by: [...granted, ...byResource], why: far ? '頼む人の側と、リソースの側の、両方が許可しています。' : `「${byResource[0]}」が許可しています。` };
+  }
   if (byResource.length) return { verdict: 'allow', by: byResource, why: `「${byResource[0]}」が許可しています。` };
-  if (granted.length && boundary.length && !says(boundary, 'Allow').length) return { verdict: 'none', by: [], why: 'アクセス許可の境界の外の操作です。' };
+  if (granted.length && limited) return { verdict: 'none', by: [], why: 'アクセス許可の境界の外の操作です。' };
   if (granted.length) return { verdict: 'allow', by: granted, why: `「${granted[0]}」が許可しています。` };
   return { verdict: 'none', by: [], why: '許可するポリシーが1つもありません。' };
 }

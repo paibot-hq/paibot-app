@@ -8,7 +8,7 @@ export interface Rule { port: number | string; cidr: string }
 export interface AclRule extends Rule { n: number; allow: boolean }
 export interface Subnet {
   label?: string; cidr: string; az?: string;
-  // Besides the route inside the VPC, which is always there: `via` is igw, nat:<subnet's id>, vgw (an office behind a VPN), endpoint (a gateway endpoint; `to` is then the service's name in `outside`).
+  // Besides the route inside the VPC, which is always there: `via` is igw, nat:<subnet's id>, vgw (an office behind a VPN), pcx (a peered VPC), tgw (whatever a transit gateway joins), endpoint (a gateway endpoint; `to` is then the service's name in `outside`).
   routes?: { to: string; via: string }[];
   // Left out: the default one, which lets everything through. Rules are read from the smallest number; the rest is refused.
   acl?: { in: AclRule[]; out: AclRule[] };
@@ -32,6 +32,8 @@ export type VpcWant = Record<string, 'ok' | 'no'>;
 const portIn = (rule: Rule, port: number) => { if (rule.port === 'all') return true; const [low, high = low] = String(rule.port).split('-').map(Number); return port >= low && port <= high; };
 // The port a computer calls from: any of the high ones. The model uses one in the middle.
 const HIGH = 40000;
+// Ways that carry private addresses, each with what it is called.
+const PRIVATE: Record<string, string> = { vgw: 'VPN', pcx: 'VPCピアリング', tgw: 'Transit Gateway' };
 
 export function trace(state: VpcState, test: { from: string; to: string; port: number }): Trace {
   const { hosts, subnets, groups, outside = {} } = state;
@@ -72,12 +74,12 @@ export function trace(state: VpcState, test: { from: string; to: string; port: n
         if (!acl(place, 'in', from.ip, test.port) || !acl(place, 'out', dest, test.port) || !acl(place, 'in', dest, HIGH) || !acl(place, 'out', from.ip, HIGH)) return no(`${subnetName(place)}のネットワークACLが、NATゲートウェイの通信を止めました。`);
       }
       if (crossing && !acl(from.subnet, 'in', dest, HIGH)) return no(`返事が、${subnetName(from.subnet)}のネットワークACLで止まりました。`);
-      return { ok: true, why: via === 'igw' ? 'インターネットゲートウェイを通って届きました。' : via.startsWith('nat:') ? 'NATゲートウェイを通って届きました。' : via === 'vgw' ? 'VPNを通って届きました。' : via === 'endpoint' ? 'VPCエンドポイントを通って、インターネットに出ずに届きました。' : '届きました。' };
+      return { ok: true, why: via === 'igw' ? 'インターネットゲートウェイを通って届きました。' : via.startsWith('nat:') ? 'NATゲートウェイを通って届きました。' : PRIVATE[via] ? `${PRIVATE[via]}を通って届きました。` : via === 'endpoint' ? 'VPCエンドポイントを通って、インターネットに出ずに届きました。' : '届きました。' };
     }
   } else if (to) {
     // From outside: through the internet gateway to a public address, or through the VPN from an office's private one.
     const back = route(to.subnet, outside[test.from]);
-    if (back === 'vgw') { /* reached by its private address */ } else {
+    if (back && PRIVATE[back]) { /* reached by its private address */ } else {
       if (!state.igw) return no('VPC にインターネットゲートウェイが付いていません。');
       if (!to.publicIp) return no(`${nameOf(test.to)}にパブリックIPアドレスがないので、外からは届きません。`);
       if (back !== 'igw') return no(`${subnetName(to.subnet)}のルートテーブルに、インターネットゲートウェイへの道がないので、返事を返せません。`);

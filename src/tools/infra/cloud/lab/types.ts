@@ -1,11 +1,12 @@
 // The hands-on part of the cloud book: small models of how a cloud decides, counts and connects, as data. Nothing here reaches a
 // real cloud or needs an account. A lab is either a sorting game (`sort`) or a model with controls: each control sets some values of
-// the model's state, the model is worked out again at once (./policy.ts, ./vpc.ts, ./cost.ts, ./capacity.ts), and a task is done when
+// the model's state, the model is worked out again at once (./policy.ts, ./vpc.ts, ./cost.ts, ./capacity.ts, ./queue.ts), and a task is done when
 // everything in its `want` holds.
 import type { PolicyState, PolicyWant } from './policy.ts';
 import type { VpcState, VpcWant } from './vpc.ts';
 import type { CostState, CostWant } from './cost.ts';
 import type { CapacityState, CapacityWant } from './capacity.ts';
+import type { QueueState, QueueWant } from './queue.ts';
 
 export interface SortLab {
   kind: 'sort'; title: string; intro?: string;
@@ -28,7 +29,8 @@ export type PolicyLab = ModelLab<'policy', PolicyState, PolicyWant>;
 export type VpcLab = ModelLab<'vpc', VpcState, VpcWant>;
 export type CostLab = ModelLab<'cost', CostState, CostWant>;
 export type CapacityLab = ModelLab<'capacity', CapacityState, CapacityWant>;
-export type AnyModelLab = PolicyLab | VpcLab | CostLab | CapacityLab;
+export type QueueLab = ModelLab<'queue', QueueState, QueueWant>;
+export type AnyModelLab = PolicyLab | VpcLab | CostLab | CapacityLab | QueueLab;
 export type CloudLab = SortLab | AnyModelLab;
 // The labs of an item: those its lesson's steps show, by name, and the one before the practice sets.
 export interface CloudLabs { demos: Record<string, CloudLab>; drill?: CloudLab }
