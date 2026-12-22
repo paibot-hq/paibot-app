@@ -1,0 +1,850 @@
+{
+  "hook": {
+    "title": "「いちばん聴いたアーティスト」は、本当に好きな人？",
+    "lead": [
+      "年末になると、音楽アプリが「今年いちばん聴いたアーティスト」を教えてくれます。ところが、押してすぐ飛ばした曲まで1回と数えると、順位はあっさり入れ替わります。同じ記録から、別の1位が出てくるのです。",
+      "順位を決めているのは、データベースへの数行の頼みごとです。その言葉が SQL で、ここでは8回分の再生記録から、納得のいく1位を自分の手で出してみます。",
+      "日本語で頼めばAIが SQL を書いてくれる時代ですが、「何を1回と数えたのか」は、書かれた文を読まないと分かりません。読める人になるのが、このページの目標です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ほしい表の姿を書く",
+      "paragraphs": [
+        "これは、アプリに登録された曲の表 songs です。ここからナギの曲名だけがほしいときは、続く3行を書きます。",
+        "「SELECT」に残す列、「FROM」に元の表、「WHERE」に残す行の条件を書きました。返ってくるのは「花火」と「雪道」の2行です。どの順に調べるかは書いていません。ほしい結果だけを書き、取り出し方はデータベースに任せるのが SQL の流儀です。",
+        "同じ値を1つにまとめたいときは「SELECT DISTINCT artist」のように書きます。DISTINCT を付けなければ、同じ名前が曲の数だけ並びます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "title",
+              "artist"
+            ],
+            [
+              "1",
+              "夜空",
+              "ミナト"
+            ],
+            [
+              "2",
+              "海風",
+              "ミナト"
+            ],
+            [
+              "3",
+              "花火",
+              "ナギ"
+            ],
+            [
+              "4",
+              "雪道",
+              "ナギ"
+            ],
+            [
+              "5",
+              "星屑",
+              "トワ"
+            ],
+            [
+              "6",
+              "朝霧",
+              "トワ"
+            ]
+          ],
+          "caption": "表 songs（曲）"
+        },
+        {
+          "code": "SELECT title\nFROM songs\nWHERE artist = 'ナギ';",
+          "lang": "sql"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "「SELECT DISTINCT artist FROM songs;」の結果は何行？",
+        "choices": null,
+        "answer": "3",
+        "why": "ミナト、ナギ、トワの3行です。DISTINCT が無ければ、曲の数と同じ6行が返ります。",
+        "check": {
+          "expr": "sql_music_count('SELECT DISTINCT artist FROM songs')"
+        }
+      }
+    },
+    {
+      "heading": "番号の向こうの名前を連れてくる",
+      "paragraphs": [
+        "再生の記録は、別の表 plays にあります。1行が1回の再生で、song は曲の番号、sec は聴いた秒数です。",
+        "この表だけでは、だれの曲か分かりません。そこで「FROM plays JOIN songs ON song = id」と書きます。plays の song と songs の id が等しい行どうしをつなげ、という意味です。1行目の再生には「夜空」と「ミナト」が、2行目には「花火」と「ナギ」が付きます。",
+        "これが結合で、つなぐ条件は「ON」に書きます。2つの表に同じ名前の列があるときは、「songs.id」のように、表の名前を前に付けて区別します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "member",
+              "song",
+              "sec"
+            ],
+            [
+              "ユイ",
+              "1",
+              "215"
+            ],
+            [
+              "ユイ",
+              "3",
+              "180"
+            ],
+            [
+              "ケン",
+              "4",
+              "25"
+            ],
+            [
+              "ユイ",
+              "2",
+              "205"
+            ],
+            [
+              "ケン",
+              "4",
+              "12"
+            ],
+            [
+              "ケン",
+              "1",
+              "198"
+            ],
+            [
+              "ユイ",
+              "4",
+              "8"
+            ],
+            [
+              "ケン",
+              "5",
+              "240"
+            ]
+          ],
+          "caption": "表 plays（再生の記録）"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "8行の plays を songs とこのようにつなぐと、何行になる？ どの再生の song にも、同じ番号の曲が1つある。",
+        "choices": null,
+        "answer": "8",
+        "why": "再生1行につき、番号の合う曲がちょうど1つ付くので、行数は再生の数のままです。一度も再生されていない朝霧は出てきません。",
+        "check": {
+          "expr": "sql_music_count('SELECT * FROM plays JOIN songs ON song = id')"
+        }
+      }
+    },
+    {
+      "heading": "まとめてから、数える",
+      "paragraphs": [
+        "つないだ8行を、アーティストごとの山に分けて数えます。山に分ける言葉が「GROUP BY」、山の行数を数えるのが「COUNT(*)」です。「AS n」は、数えた列に n という名前を付けています。",
+        "1位はナギの4回です。でも、もとの記録を見てください。4回のうち3回は 25 秒、12 秒、8 秒で、すぐに飛ばしています。",
+        "1つの山から出てくるのは1行だけです。そのため SELECT に書けるのは、山を分けた列と、山ごとに1つに決まる集計だけ。ここに sec をそのまま書くと、ナギの4つの秒数のどれを出せばよいのか決まりません。"
+      ],
+      "blocks": [
+        {
+          "code": "SELECT artist,\n  COUNT(*) AS n\nFROM plays\n  JOIN songs ON song = id\nGROUP BY artist\nORDER BY n DESC;",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "artist",
+              "n"
+            ],
+            [
+              "ナギ",
+              "4"
+            ],
+            [
+              "ミナト",
+              "3"
+            ],
+            [
+              "トワ",
+              "1"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "「GROUP BY artist」を「GROUP BY member」に変え、SELECT も「member, COUNT(*)」にした。結果は何行？",
+        "choices": null,
+        "answer": "2",
+        "why": "member の値はユイとケンの2種類なので、山は2つ、結果も2行です。",
+        "check": {
+          "expr": "sql_music_count('SELECT member, COUNT(*) FROM plays JOIN songs ON song = id GROUP BY member')"
+        }
+      }
+    },
+    {
+      "heading": "数える前に落とすか、数えた後に落とすか",
+      "paragraphs": [
+        "「30 秒以上聴いた再生だけを数えて、2回以上のアーティストを出す」と決めましょう。条件が2つあり、1つは再生1行ごとの条件、もう1つは山ごとの条件です。それぞれを、いつ当てはめることになるでしょう。この図で、文が実行される順に1手ずつ追ってみてください。",
+        "行の条件は「WHERE」に書き、山を作る前に当てはめます。山の条件は「HAVING」に書き、数えた後に当てはめます。30 秒未満を先に落とすと、ナギの山は1行に減り、残るのは3回のミナトだけ。納得のいく1位が出ました。",
+        "実行は書いた順ではなく、FROM から始まり、SELECT は終わりのほうです。だから「WHERE COUNT(*) >= 2」とは書けません。WHERE の時点では、まだ山ができていないからです。"
+      ],
+      "demo": {
+        "id": "databases/sql-queries:order",
+        "spec": "アーティスト別の再生回数を出す SELECT 文を、論理的な評価順（FROM・JOIN、WHERE、GROUP BY、HAVING、SELECT、ORDER BY）に1手ずつ進める。いま評価している句が光り、途中の表が変わる。落ちた行と山は薄く残る。WHERE の秒数と HAVING の回数を切り替えると、1位が入れ替わる。"
+      },
+      "quick": {
+        "q": "「聴いた秒数の合計が 300 秒を超えるアーティストだけ」を残したい。書くのは？",
+        "choices": [
+          "WHERE sec > 300",
+          "WHERE SUM(sec) > 300",
+          "HAVING SUM(sec) > 300"
+        ],
+        "answer": "HAVING SUM(sec) > 300",
+        "why": "合計は山ができてから決まるので、HAVING に書きます。「WHERE sec > 300」は、1回で 300 秒を超えた再生だけを残す条件です。"
+      }
+    },
+    {
+      "heading": "問合せの答えを、そのまま条件に使う",
+      "paragraphs": [
+        "「平均より長く聴いた再生」を出したいとします。平均は、先に計算しないと分かりません。そこで、平均を求める SELECT 文をかっこに入れて、条件の中に置きます。",
+        "かっこの中が先に計算されて 135.375 になり、外側は「sec > 135.375」を調べたのと同じです。文の中に入れた SELECT 文を副問合せ（サブクエリ）といいます。",
+        "答えが何行もある副問合せには「IN」を使います。「WHERE id IN (SELECT song FROM plays WHERE member = 'ケン')」なら、ケンが再生した番号 4、1、5 のどれかに当てはまる曲、つまり夜空、雪道、星屑が残ります。"
+      ],
+      "blocks": [
+        {
+          "code": "SELECT member, song, sec\nFROM plays\nWHERE sec >\n  (SELECT AVG(sec) FROM plays);",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "member",
+              "song",
+              "sec"
+            ],
+            [
+              "ユイ",
+              "1",
+              "215"
+            ],
+            [
+              "ユイ",
+              "3",
+              "180"
+            ],
+            [
+              "ユイ",
+              "2",
+              "205"
+            ],
+            [
+              "ケン",
+              "1",
+              "198"
+            ],
+            [
+              "ケン",
+              "5",
+              "240"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "「SELECT title FROM songs WHERE id IN (SELECT song FROM plays WHERE member = 'ユイ');」の結果は何行？",
+        "choices": null,
+        "answer": "4",
+        "why": "ユイが再生した番号は 1、3、2、4 なので、曲は4つです。IN は「どれかに当てはまるか」を見るだけなので、同じ番号が何度あっても曲は1行ずつです。",
+        "check": {
+          "expr": "sql_music_count(\"SELECT title FROM songs WHERE id IN (SELECT song FROM plays WHERE member = 'ユイ')\")"
+        }
+      }
+    },
+    {
+      "heading": "「一度も無い」を、1曲ずつ聞いて回る",
+      "paragraphs": [
+        "最後は、一度も再生されていない曲です。曲を1行ずつ取り上げて「この番号の再生は、ある？」と聞き、無ければ残します。この「外側の1行ごとに中を調べ直す」副問合せを相関副問合せといい、有る無しを聞くには「EXISTS」と「NOT EXISTS」を使います。",
+        "「NOT IN」でも同じことができそうです。では、曲名の分からない再生が1行あり、その song が NULL だったら、2つの書き方の答えはどうなるでしょう。この図で両方を試してください。",
+        "NOT EXISTS は朝霧を見つけますが、NOT IN は1曲も返しません。番号が分からない再生があるせいで「6番は再生されていない」と言い切れなくなるからです。エラーも出ないので、間違いに気づきにくいところです。"
+      ],
+      "demo": {
+        "id": "databases/sql-queries:missing",
+        "spec": "一度も再生されていない曲を探す NOT EXISTS と NOT IN を、曲1行ごとに1手ずつ実行する。中の問合せが何と答え、条件が真・偽・不明のどれになるかを示す。plays に song が NULL の行を混ぜると、NOT IN だけ結果が0行になる。"
+      },
+      "quick": {
+        "q": "「WHERE id NOT IN (SELECT song FROM plays)」で、song に NULL が1つ混じっている。何が返る？",
+        "choices": [
+          "1行も返らない",
+          "再生されていない曲だけ",
+          "NULL の行を除いた正しい結果"
+        ],
+        "answer": "1行も返らない",
+        "why": "再生された番号は条件が偽、再生されていない番号は「分からない」になります。WHERE が残すのは真の行だけなので、どちらも残りません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "SELECT 文の評価順",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「文が実行される順」は、正確には SELECT 文の論理的な評価順です。結果がどうなるかは、この順に表を作り替えていったものとして定められています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順",
+              "句",
+              "すること"
+            ],
+            [
+              "1",
+              "FROM、JOIN … ON",
+              "元の表をつなぐ"
+            ],
+            [
+              "2",
+              "WHERE",
+              "条件が真の行だけを残す"
+            ],
+            [
+              "3",
+              "GROUP BY",
+              "値の等しい行をグループにする"
+            ],
+            [
+              "4",
+              "HAVING",
+              "条件が真のグループだけを残す"
+            ],
+            [
+              "5",
+              "SELECT",
+              "列や式を計算する。DISTINCT は重複を除く"
+            ],
+            [
+              "6",
+              "ORDER BY",
+              "並べ替える"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ORDER BY の「ASC」は昇順、「DESC」は降順で、書かなければ昇順です。ORDER BY の無い結果や、並べ替えの値が同じ行どうしの順番は決まっていません。",
+        "取り違えやすい点：SELECT で「AS」を使って付けた別名は、評価が後の ORDER BY では使えますが、標準の SQL では、先に評価される WHERE や HAVING では使えません。使える製品もありますが、頼らないほうが安全です。",
+        "発展：これは意味を決めるための順で、データベースが本当にこの順で動くとは限りません。結果が同じになる範囲で、より速い手順に組み替えます。"
+      ]
+    },
+    {
+      "heading": "条件と NULL",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「WHERE に残す行の条件を書く」は、正確には、条件が真になる行だけを残すことです。SQL の条件は、真・偽・不明（UNKNOWN）の3つの値をとります。NULL との比較は「=」でも「<>」でも不明になり、偽と同じように行は残りません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "sec BETWEEN 30 AND 200",
+              "30 以上 200 以下（両端を含む）"
+            ],
+            [
+              "song IN (1, 3)",
+              "1 か 3 に等しい"
+            ],
+            [
+              "title LIKE '%風'",
+              "「風」で終わる。% は0文字以上の並び"
+            ],
+            [
+              "title LIKE '夜_'",
+              "「夜」で始まる2文字。_ はちょうど1文字"
+            ],
+            [
+              "song IS NULL",
+              "NULL である"
+            ],
+            [
+              "song IS NOT NULL",
+              "NULL でない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "不明が混じると、「不明 AND 偽」は偽、「不明 OR 真」は真、「不明 AND 真」と「不明 OR 偽」は不明です。「NOT 不明」も不明のままです。",
+        "取り違えやすい点：「song = NULL」はいつも不明なので、NULL の行を見つけられません。「song IS NULL」と書きます。"
+      ]
+    },
+    {
+      "heading": "結合の種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「等しい行どうしをつなぐ」は、正確には内結合（INNER JOIN）です。「INNER」は省略できます。相手の見つからない行も残したいときは、外結合を使います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "結合",
+              "残る行"
+            ],
+            [
+              "INNER JOIN",
+              "条件の合う組だけ"
+            ],
+            [
+              "LEFT OUTER JOIN",
+              "加えて、左の表の相手のない行"
+            ],
+            [
+              "RIGHT OUTER JOIN",
+              "加えて、右の表の相手のない行"
+            ],
+            [
+              "FULL OUTER JOIN",
+              "加えて、両方の相手のない行"
+            ],
+            [
+              "CROSS JOIN",
+              "すべての組（直積）"
+            ]
+          ]
+        },
+        {
+          "code": "SELECT title,\n  COUNT(member) AS n\nFROM songs\n  LEFT JOIN plays\n    ON song = id\nGROUP BY id, title\nORDER BY id;",
+          "lang": "sql",
+          "caption": "再生が0回の曲も出す"
+        },
+        {
+          "table": [
+            [
+              "title",
+              "n"
+            ],
+            [
+              "夜空",
+              "2"
+            ],
+            [
+              "海風",
+              "1"
+            ],
+            [
+              "花火",
+              "1"
+            ],
+            [
+              "雪道",
+              "3"
+            ],
+            [
+              "星屑",
+              "1"
+            ],
+            [
+              "朝霧",
+              "0"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ],
+      "after": [
+        "「OUTER」は省略できます。外結合で相手がいない行では、相手の表の列がすべて NULL になります。",
+        "取り違えやすい点：ここを「COUNT(*)」にすると、朝霧が 1 になります。COUNT(*) は行の数を数えるので、相手のいない1行も数えてしまいます。「COUNT(member)」は、member が NULL でない行だけを数えます。",
+        "発展：同じ表どうしをつなぐこともできます。これを自己結合といい、「plays AS p JOIN plays AS q ON p.song = q.song」のように別の名前を付けて区別します。"
+      ]
+    },
+    {
+      "heading": "グループ化と集計関数",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「山」は、正確にはグループといいます。GROUP BY に並べた列の値が、すべて等しい行の集まりです。集計関数は、グループごとに1つの値を計算します。GROUP BY を書かずに集計関数だけを使うと、全体が1つのグループになります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "集計関数",
+              "値"
+            ],
+            [
+              "COUNT(*)",
+              "行の数"
+            ],
+            [
+              "COUNT(列)",
+              "列が NULL でない行の数"
+            ],
+            [
+              "COUNT(DISTINCT 列)",
+              "NULL を除いた、異なる値の数"
+            ],
+            [
+              "SUM(列)、AVG(列)",
+              "NULL を除いた合計、平均"
+            ],
+            [
+              "MAX(列)、MIN(列)",
+              "NULL を除いた最大、最小"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "グループ化した問合せの SELECT に書けるのは、原則として、GROUP BY に書いた列と集計関数、それらを組み合わせた式だけです。HAVING の条件も同じです。",
+        "取り違えやすい点：AVG が割る数には、NULL の行は入りません。0 を入れたときと NULL を入れたときとでは、平均が変わります。値のある行が1つも無いとき、COUNT は 0 を返しますが、SUM、AVG、MAX、MIN は NULL を返します。"
+      ]
+    },
+    {
+      "heading": "副問合せ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「かっこに入れた SELECT 文」は、正確には副問合せです。何を返すかによって、置ける場所と使う言葉が変わります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "返すもの",
+              "使い方"
+            ],
+            [
+              "1つの値",
+              "sec > (SELECT AVG(sec) …) のように、値の代わりに置く"
+            ],
+            [
+              "1列の表",
+              "id IN (SELECT song …)、sec > ALL (SELECT …) のように比べる"
+            ],
+            [
+              "行があるか",
+              "EXISTS (SELECT * …) で、1行でもあれば真"
+            ],
+            [
+              "表",
+              "FROM (SELECT …) AS t のように、元の表の代わりに置く"
+            ]
+          ]
+        },
+        {
+          "code": "SELECT member, song, sec\nFROM plays AS p\nWHERE sec = (\n  SELECT MAX(sec)\n  FROM plays AS q\n  WHERE q.member =\n        p.member\n);",
+          "lang": "sql",
+          "caption": "会員ごとに、いちばん長い再生"
+        },
+        {
+          "table": [
+            [
+              "member",
+              "song",
+              "sec"
+            ],
+            [
+              "ユイ",
+              "1",
+              "215"
+            ],
+            [
+              "ケン",
+              "5",
+              "240"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ],
+      "after": [
+        "7行目の「p.member」は、外側の行の値です。このように外側の列を参照する副問合せを、相関副問合せといいます。意味の上では、外側の行ごとに中を計算し直します。外側を参照しない副問合せなら、1度計算すれば済みます。",
+        "取り違えやすい点：1つの値が必要な場所に置いた副問合せが2行以上を返すと、標準の SQL ではエラーです。答えが1行に決まらないときは、「=」ではなく IN を使います。1行も返さなければ、値は NULL になります。"
+      ]
+    },
+    {
+      "heading": "NOT EXISTS と NOT IN",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「一度も無い」は、正確には、条件に合う行の集合が空だということです。NOT EXISTS は、副問合せの結果が0行のとき真、1行以上のとき偽で、不明にはなりません。"
+      ],
+      "blocks": [
+        {
+          "code": "SELECT title\nFROM songs AS s\nWHERE NOT EXISTS (\n  SELECT *\n  FROM plays AS p\n  WHERE p.song = s.id\n);",
+          "lang": "sql",
+          "caption": "一度も再生されていない曲"
+        }
+      ],
+      "after": [
+        "「x NOT IN (a, b, NULL)」は「x <> a AND x <> b AND x <> NULL」と同じ意味です。最後の比較がいつも不明なので、全体は偽か不明にしかならず、真になる行はありません。NOT IN を使うなら、副問合せに「WHERE song IS NOT NULL」を足します。",
+        "取り違えやすい点：NOT EXISTS の中に「合格でない行」を探す条件を書くと、「すべてが合格」を調べられます。このとき、調べる行が1行も無いものも「合格でない行が無い」ので真になります。"
+      ]
+    },
+    {
+      "heading": "結果どうしの集合演算",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「再生された番号」のような1つの問合せの結果は、正確には行の集まりなので、2つの問合せの結果どうしで、和・共通部分・差をとれます。列の数が等しく、対応する列の型がそろっていることが条件です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "演算",
+              "残る行"
+            ],
+            [
+              "A UNION B",
+              "A か B にある行。重複は除く"
+            ],
+            [
+              "A UNION ALL B",
+              "A と B の行を全部。重複も残す"
+            ],
+            [
+              "A INTERSECT B",
+              "A と B の両方にある行。重複は除く"
+            ],
+            [
+              "A EXCEPT B",
+              "A にあって B にない行。重複は除く"
+            ]
+          ]
+        },
+        {
+          "code": "SELECT song FROM plays\nWHERE member = 'ユイ'\nEXCEPT\nSELECT song FROM plays\nWHERE member = 'ケン'\nORDER BY song;",
+          "lang": "sql",
+          "caption": "ユイだけが再生した曲の番号"
+        },
+        {
+          "table": [
+            [
+              "song"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ]
+    },
+    {
+      "heading": "途中の表に名前を付ける",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「1位」を求める文は、正確に書こうとすると、同率1位の扱いで長くなります。並べ替えて先頭の1行だけを取ると、同じ回数のアーティストがもう1人いても落ちてしまうからです。「WITH」を使うと、途中の表に名前を付けて、何度も使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "WITH counts AS (\n  SELECT artist,\n    COUNT(*) AS n\n  FROM plays\n    JOIN songs\n    ON song = id\n  WHERE sec >= 30\n  GROUP BY artist\n)\nSELECT artist, n\nFROM counts\nWHERE n = (\n  SELECT MAX(n)\n  FROM counts\n);",
+          "lang": "sql",
+          "caption": "同率も含めた1位"
+        },
+        {
+          "table": [
+            [
+              "artist",
+              "n"
+            ],
+            [
+              "ミナト",
+              "3"
+            ]
+          ],
+          "caption": "結果"
+        }
+      ],
+      "after": [
+        "WITH で名前を付けた問合せを、共通表式（CTE）といいます。長い文を上から読める部品に分けられるので、AIが書いた SQL を確かめるときも、部品ごとに実行して見比べられます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "prompt": "表 reviews は、パン屋の口コミです。次の文の結果を、上から順に答えてください。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "shop",
+              "star"
+            ],
+            [
+              "麦",
+              "5"
+            ],
+            [
+              "空",
+              "5"
+            ],
+            [
+              "麦",
+              "4"
+            ],
+            [
+              "空",
+              "1"
+            ],
+            [
+              "窓",
+              "5"
+            ],
+            [
+              "麦",
+              "3"
+            ],
+            [
+              "空",
+              "4"
+            ]
+          ],
+          "caption": "表 reviews"
+        },
+        {
+          "code": "SELECT shop,\n  AVG(star) AS a\nFROM reviews\nWHERE star >= 2\nGROUP BY shop\nHAVING COUNT(*) >= 2\nORDER BY a DESC;",
+          "lang": "sql"
+        }
+      ],
+      "steps": [
+        "まず WHERE で、星が 2 未満の (空, 1) を落とします。",
+        "shop ごとのグループは、麦が 5、4、3、空が 5、4、窓が 5 です。",
+        "HAVING で、行が1つしかない窓のグループを落とします。",
+        "平均は、麦が $12 \\div 3 = 4$、空が $9 \\div 2 = 4.5$ です。大きい順に並べます。"
+      ],
+      "answer": "(空, 4.5)、(麦, 4) の順に2行です。",
+      "check": {
+        "expr": "sql_shown([['reviews', 'shop, star', ['麦', 5], ['空', 5], ['麦', 4], ['空', 1], ['窓', 5], ['麦', 3], ['空', 4]]], 'SELECT shop, AVG(star) AS a FROM reviews WHERE star >= 2 GROUP BY shop HAVING COUNT(*) >= 2 ORDER BY a DESC')",
+        "text": "(空, 4.5)、(麦, 4)"
+      }
+    },
+    {
+      "prompt": "表 runs は、2つのチームの走った距離です。次の文で返る名前をすべて答えてください。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "name",
+              "team",
+              "km"
+            ],
+            [
+              "原",
+              "赤",
+              "8"
+            ],
+            [
+              "林",
+              "赤",
+              "4"
+            ],
+            [
+              "辻",
+              "赤",
+              "6"
+            ],
+            [
+              "東",
+              "白",
+              "3"
+            ],
+            [
+              "北",
+              "白",
+              "5"
+            ],
+            [
+              "南",
+              "白",
+              "7"
+            ]
+          ],
+          "caption": "表 runs"
+        },
+        {
+          "code": "SELECT name\nFROM runs AS r\nWHERE km > (\n  SELECT AVG(km)\n  FROM runs AS t\n  WHERE t.team = r.team\n);",
+          "lang": "sql"
+        }
+      ],
+      "steps": [
+        "6行目が外側の r.team を参照しているので、相関副問合せです。比べる平均は、全員の平均ではなく、その人のチームの平均です。",
+        "赤の平均は $(8 + 4 + 6) \\div 3 = 6$、白の平均は $(3 + 5 + 7) \\div 3 = 5$ です。",
+        "赤で 6 を超えるのは 8 の原、白で 5 を超えるのは 7 の南です。6 の辻と 5 の北は、平均と等しいので残りません。"
+      ],
+      "answer": "原、南 の2人です。",
+      "check": {
+        "expr": "sql_shown([['runs', 'name, team, km', ['原', '赤', 8], ['林', '赤', 4], ['辻', '赤', 6], ['東', '白', 3], ['北', '白', 5], ['南', '白', 7]]], 'SELECT name FROM runs AS r WHERE km > (SELECT AVG(km) FROM runs AS t WHERE t.team = r.team)')",
+        "text": "原、南"
+      }
+    },
+    {
+      "prompt": "表 staff の boss は、上司の id です。部下が1人もいない人を探すつもりで次の文を実行したら、1行も返りませんでした。原因を説明し、正しい結果を答えてください。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "name",
+              "boss"
+            ],
+            [
+              "1",
+              "林",
+              "NULL"
+            ],
+            [
+              "2",
+              "原",
+              "1"
+            ],
+            [
+              "3",
+              "辻",
+              "1"
+            ],
+            [
+              "4",
+              "東",
+              "2"
+            ]
+          ],
+          "caption": "表 staff"
+        },
+        {
+          "code": "SELECT name\nFROM staff\nWHERE id NOT IN\n  (SELECT boss FROM staff);",
+          "lang": "sql"
+        }
+      ],
+      "steps": [
+        "副問合せが返すのは NULL、1、1、2 です。いちばん上の林には上司がいないので、NULL が混じっています。",
+        "3番の辻では「3 <> 1」も「3 <> 2」も真ですが、「3 <> NULL」が不明なので、全体も不明になります。4番の東も同じです。",
+        "副問合せに「WHERE boss IS NOT NULL」を足すと、比べる相手は 1 と 2 だけになり、3番と4番が残ります。"
+      ],
+      "answer": "原因は副問合せの NULL です。取り除けば、辻、東 の2行が返ります。",
+      "check": {
+        "expr": "sql_shown([['staff', 'id, name, boss', [1, '林', 'NULL'], [2, '原', 1], [3, '辻', 1], [4, '東', 2]]], 'SELECT name FROM staff WHERE id NOT IN (SELECT boss FROM staff WHERE boss IS NOT NULL)')",
+        "text": "辻、東"
+      }
+    }
+  ],
+  "summary": [
+    "SELECT 文は、FROM と JOIN、WHERE、GROUP BY、HAVING、SELECT、ORDER BY の順に評価されます。書く順番とは違います。",
+    "行の条件は WHERE、グループの条件は HAVING に書きます。グループ化したあとの SELECT に書けるのは、分けた列と集計関数です。",
+    "副問合せは、1つの値、1列の表、行の有無として条件に使えます。「一度も無い」は NOT EXISTS が安全で、NOT IN は NULL が混じると何も返しません。"
+  ],
+  "reviewedAt": "2026-12-22"
+}
