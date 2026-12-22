@@ -22,10 +22,14 @@ async function load(page, path) {
   await page.waitForFunction(() => document.documentElement.dataset.theme);
 }
 const fits = async (page, where) => {
-  const wide = await page.evaluate(() => {
-    const width = document.documentElement.clientWidth;
-    if (document.documentElement.scrollWidth <= width) return null;
-    return [...document.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > width + 1 && !el.closest('pre,[role=group],[data-scroll]')).slice(0, 4).map(el => `${el.tagName}.${el.className} "${el.textContent.slice(0, 40)}"`);
+  const wide = await page.evaluate(async () => {
+    const width = document.documentElement.clientWidth, over = () => document.documentElement.scrollWidth > width;
+    if (!over()) return null;
+    await document.fonts.ready; await new Promise(resolve => setTimeout(resolve, 300));
+    if (!over()) return null;
+    // Those that hang over the edge and not merely inside a box that scrolls.
+    const boxed = el => { for (let at = el.parentElement; at; at = at.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(at).overflowX) && at.getBoundingClientRect().right <= width + 1) return true; return false; };
+    return [`${document.documentElement.scrollWidth}px`, ...[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > width + .5 && !boxed(el)).slice(0, 5).map(el => `${el.tagName}.${el.getAttribute('class')} ${Math.round(el.getBoundingClientRect().right)} "${el.textContent.slice(0, 40)}"`)];
   });
   if (wide) errors.push(`${where}: wider than the screen: ${wide.join(' | ')}`);
 };
