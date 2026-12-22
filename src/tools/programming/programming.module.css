@@ -74,3 +74,26 @@
 .chapter { width: min(100%, 720px); margin: 1.8rem auto 0; }
 .chapter h2 { margin: 0; font-size: 1.1rem; }
 .lessonAbout { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; }
+
+/* The page a JavaScript lesson's code works on: its HTML, folded, then the page. A few looks are ready for the lessons to put on. */
+.pageBox { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.pageBox p { margin: 0; }
+.pageSource .answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pageLabel { font-size: .85rem; font-weight: 700; color: var(--muted); }
+.pageLabel span { font-weight: 400; }
+.page { min-height: 4rem; padding: .9rem 1rem; overflow-x: auto; contain: paint; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-strong); color: var(--text); }
+.page h1, .page h2, .page h3 { margin: 0 0 .5rem; font-size: 1.2rem; }
+.page h2, .page h3 { font-size: 1.05rem; }
+.page p { margin: .5rem 0 0; }
+.page ul, .page ol { margin: .5rem 0 0; padding-left: 1.4rem; }
+.page button { min-height: 44px; margin: .3rem .4rem .3rem 0; padding: .35rem 1rem; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.page button:disabled { opacity: .55; cursor: default; }
+.page input:not([type='checkbox'], [type='range']), .page textarea, .page select { min-height: 44px; max-width: 100%; margin: .3rem .4rem .3rem 0; padding: .35rem .7rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; }
+.page input[type='checkbox'] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+.page [hidden] { display: none; }
+.page :global(.done) { text-decoration: line-through; color: var(--muted); }
+.page :global(.on) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; }
+.page :global(.warn) { color: color-mix(in srgb, var(--error) 82%, var(--text)); font-weight: 700; }
+.page :global(.card) { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.page :global(.me), .page :global(.ai) { width: fit-content; max-width: 85%; margin: .5rem 0 0; padding: .45rem .8rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.page :global(.me) { margin-left: auto; border-color: var(--accent); }

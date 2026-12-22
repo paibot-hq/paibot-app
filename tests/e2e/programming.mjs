@@ -125,6 +125,107 @@ async function sql() {
   await page.context().close();
 }
 
+// JavaScript: a page that answers the visitor, an error's line, a loop that never ends, and the practice server.
+async function javascript() {
+  const page = await newPage({ viewport: { width: 1100, height: 900 } });
+  const { exercise, run } = cells(page);
+  await open(page, '/programming/javascript/events');
+  // The page is there before anything runs, and does nothing yet.
+  const counter = exercise('counter');
+  const screen = counter.locator('[data-programming="page"]');
+  assert.match(await screen.textContent(), /0\s*\+1\s*-1/);
+  await counter.locator('textarea').fill(await counter.locator('details pre').last().textContent());
+  await run(counter);
+  await counter.getByText('正解です', { exact: true }).waitFor();
+  await screen.getByRole('button', { name: '+1' }).click();
+  await screen.getByRole('button', { name: '+1' }).click();
+  await screen.getByText('2', { exact: true }).waitFor();
+  await screen.getByRole('button', { name: '-1' }).click();
+  await screen.getByText('1', { exact: true }).waitFor();
+  await picture(page, 'js-counter');
+  assert.deepEqual(await lookAt(page), []);
+  // A wrong one says after what the page differs.
+  await counter.locator('textarea').fill('document.querySelector("#plus").addEventListener("click", () => {});');
+  await run(counter);
+  await counter.getByText('「+1」を押したあとの画面').first().waitFor();
+  await picture(page, 'js-wrong');
+  assert.deepEqual(await lookAt(page), []);
+  // What a listener gets wrong is told when it happens.
+  await counter.locator('textarea').fill('document.querySelector("#plus").addEventListener("click", () => { nope(); });');
+  await run(counter);
+  await screen.getByRole('button', { name: '+1' }).click();
+  await counter.getByText(/ReferenceError: nope is not defined/).first().waitFor();
+
+  // Typing in the page's field, letter by letter, and what the program does with it.
+  await open(page, '/programming/javascript/input');
+  const post = exercise('remaining');
+  await post.locator('textarea').fill(await post.locator('details pre').last().textContent());
+  await run(post);
+  await post.locator('[data-programming="page"] input').pressSequentially('hello world');
+  await post.locator('[data-programming="page"]').getByText('あと9文字').waitFor();
+  assert.equal(await post.locator('[data-programming="page"] input').inputValue(), 'hello world');
+
+  // Errors: the line of one while it runs, and of one in the grammar.
+  await open(page, '/programming/javascript/first-line');
+  const cell = page.locator('[data-cell]').first();
+  await cell.locator('textarea').fill('const a = 1;\n\nnope(a);');
+  await run(cell);
+  assert.match(await cell.locator('[data-programming="output"]').textContent(), /ReferenceError: nope is not defined \(3行目\)/);
+  assert.equal(await cell.locator('[data-error]').textContent(), '3');
+  await cell.getByText('エラーの意味').waitFor();
+  await cell.locator('textarea').fill('const a = 1;\nconst b = = 2;\nconsole.log(a);');
+  await run(cell);
+  assert.match(await cell.locator('[data-programming="output"]').textContent(), /SyntaxError.*\(2行目\)/);
+  assert.equal(await cell.locator('[data-error]').textContent(), '2');
+  await picture(page, 'js-error');
+  assert.deepEqual(await lookAt(page), []);
+  // A loop that never ends stops by itself, and the next run works.
+  await cell.locator('textarea').fill('while (true) {}');
+  await cell.getByRole('button', { name: /^▶/ }).click();
+  await cell.getByText('終わらないので止めました').waitFor({ timeout: 30000 });
+  await cell.locator('textarea').fill('console.log(1 + 1);');
+  await run(cell);
+  assert.equal(await cell.locator('[data-programming="output"]').textContent(), '2\n');
+  for (const id of ['page', 'render', 'async', 'fetch', 'ai-chat']) await answers(page, `/programming/javascript/${id}`);
+  await page.context().close();
+}
+
+async function typescript() {
+  const page = await newPage({ viewport: { width: 1100, height: 900 } });
+  const { run } = cells(page);
+  await open(page, '/programming/typescript/first-types');
+  const cell = page.locator('[data-cell]').first();
+  await cell.locator('textarea').fill('type A = { n: number };\nconst a: A = { n: "1" };\nconsole.log(a.n);');
+  await run(cell);
+  assert.match(await cell.locator('[data-programming="output"]').textContent(), /2: TS2322: 型 'string' を型 'number' に割り当てることはできません。/);
+  assert.equal(await cell.locator('[data-error]').textContent(), '2');
+  await cell.getByText('エラーの意味').waitFor();
+  // A mistake while it runs names the line that was written, not the compiled one's.
+  await cell.locator('textarea').fill('type A = {\n  n: number;\n};\nconst list: A[] = [];\nconsole.log(list[0].n);');
+  await run(cell);
+  assert.match(await cell.locator('[data-programming="output"]').textContent(), /TypeError.*\(5行目\)/);
+  // Right results with types that let anything through are not enough.
+  await open(page, '/programming/typescript/functions');
+  const split = page.locator('[data-exercise="type-split"]');
+  await split.locator('textarea').fill('function split(total: any, people: any): any {\n  return Math.ceil(total / people);\n}\nconsole.log(split(10000, 3));');
+  await run(split);
+  await split.getByText('型の確認：split("10000", 3);').waitFor();
+  await picture(page, 'ts-wrong');
+  assert.deepEqual(await lookAt(page), []);
+  for (const id of ['functions', 'generics', 'ai-answer']) await answers(page, `/programming/typescript/${id}`);
+  await page.context().close();
+}
+
+// Every exercise of a lesson with its own answer, in the page.
+async function answers(page, path) {
+  await open(page, path);
+  for (const one of await page.locator('[data-exercise]').all()) {
+    await one.locator('textarea').first().fill(await one.locator('details pre').last().textContent());
+    await cells(page).run(one);
+    await one.getByText('正解です', { exact: true }).waitFor({ timeout: 10000 }).catch(async () => { throw new Error(`${path} ${await one.getAttribute('data-exercise')}: ${await one.locator('[data-cell]').textContent()}`); });
+  }
+}
+
 // What cannot be seen in a log: line numbers beside their lines, code that fits its box, buttons a finger can hit, text that stands out
 // from what is behind it (WCAG's 4.5, 3 for large text), and nothing drawn over its neighbour. Returns what is wrong.
 const lookAt = page => page.evaluate(() => {
@@ -184,7 +285,7 @@ async function phone(course, theme) {
 
 try {
   // All of them run to their end, so that one log shows everything that fails.
-  const results = await Promise.allSettled([python(), sql(), phone(COURSES[0], 'light'), phone(COURSES[1], 'dark')]);
+  const results = await Promise.allSettled([python(), sql(), javascript(), typescript(), ...COURSES.map((course, at) => phone(course, at % 2 ? 'dark' : 'light'))]);
   const failed = results.filter(result => result.status === 'rejected').map(result => result.reason);
   for (const reason of failed) console.error(reason);
   if (failed.length) throw failed[0];

@@ -8,6 +8,7 @@ export default function CodeOutput({ items }: { items: OutputItem[] }) {
   return <>{merge(items).map((item, index) => {
     if (item.kind === "table") return <ResultTable key={index} item={item} />;
     if (item.kind === "changed") return <p key={index} className={styles.note}>{t("changed", { count: item.count })}</p>;
+    if (item.kind === "page") return null; // drawn by whoever runs pages (src/tools/programming)
     if (item.kind === "limit") return <p key={index} className={styles.note}>{t("limit")}</p>;
     return <pre key={index} className={styles.text} data-kind={item.kind}>{item.text}</pre>;
   })}</>;

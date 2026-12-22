@@ -12,7 +12,7 @@ interface Session {
   loading: Loading;
   running: string | null; // the cell whose code is running
   prepare: () => void;
-  run: (cell: string, code: string, exercise: Exercise | undefined, emit: (item: OutputItem) => void) => Promise<RunResult | null>;
+  run: (cell: string, code: string, about: { exercise?: Exercise; page?: string }, emit: (item: OutputItem) => void) => Promise<RunResult | null>;
   stop: () => void;
 }
 const Context = createContext<Session | null>(null);
@@ -46,13 +46,13 @@ export function CodeSession({ course, setup, children }: { course: CourseId; set
     return {
       course, loading: 'idle', running: null,
       prepare: () => { load().catch(() => {}); },
-      async run(cell, code, exercise, emit) {
+      async run(cell, code, about, emit) {
         if (busy.current) return null;
         busy.current = true;
         setRunning(cell);
         try {
           const ready = await load();
-          const result = await ready.runner.run(code, '', emit, exercise && ready.check(exercise, setup));
+          const result = await ready.runner.run(code, '', emit, ready.check(about, setup));
           if (result.timedOut) setLoading('idle');
           return result;
         } catch { return null; } finally {
