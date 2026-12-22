@@ -1,3 +1,5 @@
+import type { Levels } from "../../lib/ambient/player.client";
+
 // The weather and the season as the numbers the picture is drawn from.
 
 export const WEATHERS = ["clear", "fair", "cap", "cloudy", "mist", "rain", "snow"] as const;
@@ -54,4 +56,14 @@ export function windowsLit(minute: number): number {
     return x + (y - x) * (minute - a) / (b - a);
   }
   return points[0][1];
+}
+
+// What is heard on the shore: the lake, the wind and the rain, and on autumn evenings the insects.
+export function soundsFor(weather: Weather, wind: number, month: number, sunAlt: number): Levels {
+  const night = Math.max(0, Math.min(1, (1 - sunAlt) / 6)), autumn = Math.max(0, 1 - Math.abs(month - 9.3) / 1.7);
+  const dry = weather !== "rain" && weather !== "snow";
+  return {
+    lake: 0.42 + 0.4 * wind, wind: wind > 0.1 ? 0.15 + 0.6 * wind : 0, rain: weather === "rain" ? 0.8 : 0, drips: weather === "rain" ? 0.35 : 0,
+    insects: dry && wind < 0.75 ? 0.6 * Math.sqrt(night * autumn) : 0,
+  };
 }

@@ -23,17 +23,18 @@ export const FINE: Quality = { land: [3072, 448], clouds: [1280, 560], steps: 56
 export const LIGHT: Quality = { land: [2048, 320], clouds: [832, 384], steps: 40, parts: 28, ratio: 1.25 };
 
 type Target = { fb: WebGLFramebuffer; tex: WebGLTexture[]; w: number; h: number };
-type Program = { p: WebGLProgram; at: Map<string, WebGLUniformLocation | null> };
+type Program = { p: WebGLProgram; parts: WebGLShader[]; checked: boolean; at: Map<string, WebGLUniformLocation | null> };
 type Value = number | readonly number[] | Float32Array | { tex: WebGLTexture; d3?: boolean } | { int: number };
 
 const NOISE_SIZE = 64;
 
-export function createScene(canvas: HTMLCanvasElement, start: SceneState, quality: Quality, onReady: () => void): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, start: SceneState, quality: Quality, onReady: () => void, onFail: () => void): Scene | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "low-power" });
   const full = Boolean(gl?.getExtension("EXT_color_buffer_float"));
   if (!gl || !(full || gl.getExtension("EXT_color_buffer_half_float"))) return null;
   gl.getExtension("OES_texture_float_linear");
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const textures: WebGLTexture[] = [], buffers: WebGLFramebuffer[] = [], programs = new Map<string, Program>();
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
@@ -44,19 +45,28 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     gl!.compileShader(s);
     return s;
   }
-  function program(source: string): Program {
+  // Compiling is only started here; the browser can do several at once while the page goes on.
+  function compile(source: string): Program {
     let found = programs.get(source);
     if (found) return found;
     const p = gl!.createProgram()!;
     const parts = [shader(gl!.VERTEX_SHADER, VERTEX), shader(gl!.FRAGMENT_SHADER, source)];
     for (const s of parts) gl!.attachShader(p, s);
     gl!.linkProgram(p);
-    if (!gl!.getProgramParameter(p, gl!.LINK_STATUS)) throw new Error(`${gl!.getShaderInfoLog(parts[1]) ?? ""}${gl!.getProgramInfoLog(p) ?? ""}` || "link");
-    for (const s of parts) gl!.deleteShader(s);
-    found = { p, at: new Map() };
+    found = { p, parts, checked: false, at: new Map() };
     programs.set(source, found);
     return found;
   }
+  function program(source: string): Program {
+    const found = compile(source);
+    if (!found.checked) {
+      if (!gl!.getProgramParameter(found.p, gl!.LINK_STATUS)) throw new Error(`${gl!.getShaderInfoLog(found.parts[1]) ?? ""}${gl!.getProgramInfoLog(found.p) ?? ""}` || "link");
+      for (const s of found.parts) gl!.deleteShader(s);
+      found.checked = true;
+    }
+    return found;
+  }
+  const compiled = () => !parallel || [...programs.values()].every(({ p }) => gl!.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR));
 
   function texture(w: number, h: number, options: { repeat?: boolean; mips?: boolean; nearest?: boolean; exact?: boolean } = {}) {
     const t = gl!.createTexture()!;
@@ -112,8 +122,9 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
   }
   const tex = (t: Target, i = 0) => ({ tex: t.tex[i] });
 
+  for (const source of [NOISE, TRANSMITTANCE, MULTI, SKY, AMBIENT, HEIGHTS, RIDGE, GROUND, SHADOW, LIT, CLOUDS, WAVES, VIEW]) compile(source);
   const [LW, LH] = quality.land, [CW, CH] = quality.clouds;
-  let state = { ...start }, lost = false, disposed = false, handle = 0;
+  let state = { ...start }, scale = 1, lost = false, disposed = false, handle = 0;
   let trans: Target, multi: Target, sky: Target, ambient: Target, heights: Target, ridge: Target, ground: Target, shadow: Target, lit: Target, waves: Target;
   let clouds: Target[] = [], noise: WebGLTexture;
   try {
@@ -130,20 +141,22 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, axis, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const fb = gl.createFramebuffer()!;
-    buffers.push(fb);
-    for (let i = 0; i < NOISE_SIZE; i++) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-      gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, noise, 0, i);
-      run(NOISE, { fb, tex: [], w: NOISE_SIZE, h: NOISE_SIZE }, { slice: i });
-    }
   } catch (error) {
     console.error(error);
     release();
     return null;
   }
 
-  // The small waves: lengths from the whole square down to 1/40 of it, spread about the wind, taller when longer.
+  // The waves: lengths from the whole square down to 1/40 of it, spread about the wind, taller when longer.
+  function makeNoise() {
+    const fb = gl!.createFramebuffer()!;
+    buffers.push(fb);
+    for (let i = 0; i < NOISE_SIZE; i++) {
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER, fb);
+      gl!.framebufferTextureLayer(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, noise, 0, i);
+      run(NOISE, { fb, tex: [], w: NOISE_SIZE, h: NOISE_SIZE }, { slice: i });
+    }
+  }
   const wave = Array.from({ length: WAVE_COUNT }, (_, i) => {
     const r = (n: number) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); };
     const k = 2 * 20 ** ((i + r(12.9)) / WAVE_COUNT), a = (r(78.2) + r(39.4) + r(11.1) - 1.5) * 1.5;
@@ -230,7 +243,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     const r = Math.min(window.devicePixelRatio || 1, quality.ratio);
     const w = Math.max(2, Math.round(canvas.clientWidth * r)), h = Math.max(2, Math.round(canvas.clientHeight * r));
     const most = Math.min(1, Math.sqrt(2.3e6 / (w * h)));
-    const W = Math.round(w * most), H = Math.round(h * most);
+    const W = Math.round(w * most * scale), H = Math.round(h * most * scale);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   }
   function advance(dt: number) {
@@ -239,32 +252,52 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     drift = [drift[0] - speed * dt, drift[1] - speed * 0.35 * dt];
   }
 
-  relight();
-  let last = 0, still = false;
+  let last = 0, still = false, begun = false, slow = 0, seen = 0;
+  // Everything but the land and the picture itself, once the shaders are ready.
+  function begin() { makeNoise(); relight(); begun = true; }
+  function first() { castShadows(); lightLand(); mips(lit); drawClouds(clouds[from]); drawClouds(clouds[to]); ready = true; stale = false; onReady(); }
   function frame(now: number) {
     handle = requestAnimationFrame(frame);
-    if (lost || now - last < 30) return; // about thirty pictures a second is enough for slow scenery
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    if (!buildLand(1)) return;
-    fit();
-    if (stale) { relight(); castShadows(); stale = false; part = 0; still = false; if (!ready) { lightLand(); mips(lit); drawClouds(clouds[from]); drawClouds(clouds[to]); ready = true; onReady(); } else { lightLand(); mips(lit); } }
-    if (state.moving) advance(dt);
-    if (state.moving || part > 0 || fade < 1 || !still) {
-      // While the time is being changed the clouds catch up quickly; then a piece per frame is enough.
-      for (let k = still || state.moving && fade >= 1 && part > 0 && quick <= 0 ? 1 : 4; k > 0 && fade >= 1; k--) {
-        drawClouds(clouds[spare], pieceOf(part));
-        if (++part >= quality.parts) { part = 0; [from, to, spare] = [to, spare, from]; fade = 0; if (!state.moving) still = true; if (quick > 0) quick--; }
+    if (lost) return;
+    try {
+      if (!begun) { if (compiled()) begin(); return; }
+      if (!buildLand(2)) return;
+      if (now - last < 30) return; // about thirty pictures a second is enough for slow scenery
+      const real = now - last, dt = Math.min(real / 1000, 0.1);
+      last = now;
+      pace(real);
+      fit();
+      if (!ready) first();
+      else if (stale) { relight(); castShadows(); lightLand(); mips(lit); stale = false; still = false; }
+      if (state.moving) advance(dt);
+      if (state.moving || fade < 1 || !still) {
+        // While the time is being changed the clouds catch up quickly; then a piece per frame is enough.
+        for (let k = quick > 0 || !state.moving ? 4 : 1; k > 0 && fade >= 1; k--) {
+          drawClouds(clouds[spare], pieceOf(part));
+          if (++part >= quality.parts) { part = 0; [from, to, spare] = [to, spare, from]; fade = 0; if (quick > 0) quick--; else if (!state.moving) still = true; }
+        }
+        if (fade < 1) fade = Math.min(1, fade + (quick > 0 || !state.moving ? 0.34 : 0.045));
+        const w = Math.floor(LW / 8);
+        if (state.moving) { lightLand([strip * w, 0, w, LH]); strip = (strip + 1) % 8; if (strip === 0) mips(lit); }
       }
-      if (fade < 1) fade = Math.min(1, fade + (quick > 0 || !state.moving ? 0.34 : 0.045));
-      const w = Math.floor(LW / 8);
-      if (state.moving) { lightLand([strip * w, 0, w, LH]); strip = (strip + 1) % 8; if (strip === 0) mips(lit); }
+      draw();
+    } catch (error) {
+      cancelAnimationFrame(handle);
+      console.error(error);
+      onFail();
     }
-    draw();
+  }
+  // Where pictures come too slowly, draw fewer dots.
+  function pace(real: number) {
+    if (real > 400) return;
+    slow += real;
+    if (++seen < 40) return;
+    if (slow / seen > 48 && scale > 0.45) scale *= 0.8;
+    slow = seen = 0;
   }
   let quick = 2;
 
-  const onLost = (event: Event) => { event.preventDefault(); lost = true; };
+  const onLost = (event: Event) => { event.preventDefault(); lost = true; onFail(); };
   canvas.addEventListener("webglcontextlost", onLost);
   // Nothing is drawn while the page is hidden or the picture is out of sight.
   let inView = true;
@@ -290,7 +323,8 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     maxYaw: () => lens().max,
     picture(done) { if (ready) draw(); canvas.toBlob(done, "image/png"); },
     settle(t) {
-      buildLand(1e6); fit(); clock = 0; drift = [0, 0]; advance(t); relight(); castShadows(); lightLand(); mips(lit); drawClouds(clouds[from]); drawClouds(clouds[to]); stale = false; ready = true; draw();
+      if (!begun) begin();
+      buildLand(1e6); fit(); clock = 0; drift = [0, 0]; advance(t); relight(); castShadows(); lightLand(); mips(lit); drawClouds(clouds[from]); drawClouds(clouds[to]); stale = false; still = true; if (!ready) { ready = true; onReady(); } draw();
     },
     dispose() {
       disposed = true;

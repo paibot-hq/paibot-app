@@ -1,0 +1,127 @@
+.deck {
+  display: grid;
+  grid-template-columns: minmax(260px, 5fr) 7fr;
+  gap: 1.2rem 2rem;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.main { display: grid; gap: .8rem; }
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .85rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: light-dark(#fff, #0d1117);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+.play[aria-pressed="true"] { background: transparent; color: var(--text); }
+.volume, .timer {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 4.2rem;
+  align-items: center;
+  gap: .6rem;
+  font-size: .92rem;
+}
+.volume input { width: 100%; min-width: 0; accent-color: var(--accent); }
+.volume output, .timer output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.timer select {
+  padding: .4rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+}
+.graph { min-width: 0; margin: 0; }
+.graph div { position: relative; }
+.graph canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+.graph p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: center;
+}
+.graph figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }
+.chip {
+  padding: .5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: .92rem;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.group { width: 100%; }
+.group h2 { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: .55rem;
+}
+.sound {
+  display: grid;
+  grid-template-columns: 8.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem .8rem .35rem .35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sound[data-on] { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.sound input { width: 100%; min-width: 0; accent-color: var(--accent); }
+.sound:not([data-on]) input { opacity: .55; }
+.name {
+  padding: .5rem .6rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: .92rem;
+  text-align: left;
+  cursor: pointer;
+}
+.name[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.play:focus-visible, .chip:focus-visible, .name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { width: 100%; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+@media (max-width: 640px) {
+  .deck { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .graph canvas { height: 110px; }
+}
