@@ -9,7 +9,7 @@ import { HOME_SECTIONS } from "./home-sections.ts";
 // nothing about who came. Pure functions, so they are tested without a Worker.
 
 // The site's own pages outside the app catalog (an app's page is found by toolOf).
-const SITE_SEGMENTS = new Set<string>([...HOME_SECTIONS, "apps", "about", "ranking", "articles", "math", "ai-ds", "cs", "workshop", "legal"]);
+const SITE_SEGMENTS = new Set<string>([...HOME_SECTIONS, "apps", "about", "ranking", "articles", "math", "ai-ds", "cs", "english", "workshop", "legal"]);
 const PAGE = /^\/(ja|en|zh)((?:\/[a-z0-9][a-z0-9-]{0,63}){0,4})\/?$/;
 
 // The page an entrance landed on, as its path without a trailing slash (/ja, /ja/articles/llm-models), or null when the

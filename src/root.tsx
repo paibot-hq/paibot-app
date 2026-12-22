@@ -15,6 +15,7 @@ import { responseHeadersMiddleware } from './lib/response-headers.server';
 import { isComingSoonMathPath } from './lib/math-catalog';
 import { isUnpublishedAiDsPath } from './tools/ai-ds/catalog';
 import { isUnpublishedCsPath } from './tools/cs/catalog';
+import { isUnpublishedEnglishPath } from './tools/english/paths';
 import { isUnpublishedWorkshopPath } from './tools/workshop/paths';
 import { hasAdFreeAccess } from './lib/ad-free';
 import './styles/theme.css';
@@ -80,7 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const error = useRouteError();
   const excluded = matches.some(match => (match.handle as { noindex?: boolean } | undefined)?.noindex
     || (match.loaderData as { pageIndexable?: boolean } | undefined)?.pageIndexable === false);
-  const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedAiDsPath(pathname) && !isUnpublishedCsPath(pathname) && !isUnpublishedWorkshopPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
+  const indexPage = isIndexable && !error && !excluded && !isComingSoonMathPath(pathname) && !isUnpublishedAiDsPath(pathname) && !isUnpublishedCsPath(pathname) && !isUnpublishedEnglishPath(pathname) && !isUnpublishedWorkshopPath(pathname) && !/^\/(ja|en|zh)\/(sign-in|sign-up|diary|profile|legal\/commerce)(\/|$)/.test(pathname);
   const showAds = indexPage && !adFree;
   useAdFreeNavigation(showAds);
   return <html lang={isLocale(locale) ? locale : 'ja'}><head>

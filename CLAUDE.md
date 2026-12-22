@@ -127,6 +127,16 @@ question, three steps (paragraphs, a guess to make before the demo, a demo from 
 links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
 shape is meant for computer science later.
 
+## English
+
+`/english` (`src/tools/english/`; plan: `docs/plans/english.md`): English for speakers of Japanese, a trial (試作中) kept out of the app catalog and search results
+(`paths.ts`). Steps → items in `catalog.ts` (names inline, Japanese only); an item is one file, `data/<step>/<item>.json` (`types.ts`), bundled with the server
+(`content.server.ts`) and shown only with `reviewedAt`. Pages: `/english` (`home.tsx`), `/english/<step>` (`step.tsx`), the lesson `/english/<step>/<item>` (`item.tsx`),
+`.../drill` (`drill.tsx`: Japanese shown, English said aloud) and `.../quiz` (`quiz.tsx`: choices, word order, listening, a text); `<item>` `mix` draws from the whole step.
+Lessons say what a wording means to a listener, never that it is wrong. `[brackets]` in a text mark what to highlight (`text.ts`). Sound is the device's own voice
+(`speech.tsx`). Written and reviewed with `scripts/english-prompts/` and `node scripts/english-review.mjs check|blind|grade|pass`; `check.ts` runs in `npm test`. The
+pages never name the Eiken test (a registered trademark; see the plan).
+
 ## Math project
 
 Math is organized unit → learning item → practice set, all in
