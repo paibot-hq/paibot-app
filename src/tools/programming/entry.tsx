@@ -2,7 +2,7 @@ import { useLocale } from 'use-intl';
 import hub from '../../components/learn-hub.module.css';
 import workshop from '../workshop/workshop.module.css';
 import { Link } from '../../i18n/navigation';
-import { COURSES, COURSES_PLANNED, PROGRAMMING_BASE, PROGRAMMING_NAME, coursePath, lessonsOf } from './catalog';
+import { COURSES, PROGRAMMING_BASE, PROGRAMMING_NAME, coursePath, lessonsOf } from './catalog';
 
 // /learn: the programming lessons, one card per language.
 export default function ProgrammingEntry() {
@@ -30,6 +30,5 @@ export default function ProgrammingEntry() {
         </article>;
       })}
     </div>
-    <p className={hub.courseDesc}>{COURSES_PLANNED.map(planned => planned.name).join('、')}は準備中です。</p>
   </section>;
 }

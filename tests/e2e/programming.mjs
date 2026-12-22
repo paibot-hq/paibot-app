@@ -216,6 +216,53 @@ async function typescript() {
   await page.context().close();
 }
 
+// Rust: nothing large is loaded before a run is asked for, the compiler's own errors, a panic, the judge, an endless loop, and what was
+// loaded is kept.
+async function rust() {
+  const page = await newPage({ viewport: { width: 1100, height: 900 } });
+  const { exercise, run } = cells(page);
+  const requests = [];
+  page.on('request', request => requests.push(request.url()));
+  await open(page, '/programming/rust/ownership');
+  const [first, second] = [page.locator('[data-cell]').nth(0), page.locator('[data-cell]').nth(1)];
+  await first.locator('textarea').click();
+  assert.ok(!requests.some(url => url.includes('/rust/0')), 'Rust is not loaded before a run');
+  await run(first);
+  assert.equal(await first.locator('[data-programming="output"]').textContent(), 'Rust入門\n');
+  await run(second);
+  assert.match(await second.locator('[data-programming="output"]').textContent(), /^error\[E0382\]: borrow of moved value: `book`/);
+  assert.equal(await second.locator('[data-error]').textContent(), '4');
+  await second.getByText('book の値は、もう別の持ち主に移っています').waitFor();
+  await picture(page, 'rust-error');
+  assert.deepEqual(await lookAt(page), []);
+
+  // Not right with other results, right with another way of writing it.
+  const one = exercise('draft');
+  await one.locator('textarea').fill('fn main() {\n    println!("企画書");\n}');
+  await run(one);
+  await one.getByText('あと少しです').waitFor();
+  await picture(page, 'rust-wrong');
+  await one.locator('textarea').fill('fn main() {\n    let draft = String::from("企画書");\n    let finished = format!("{draft}（完成）");\n    println!("{draft}\\n{finished}");\n}');
+  await run(one);
+  await one.getByText('正解です', { exact: true }).waitFor();
+  assert.deepEqual(await lookAt(page), []);
+
+  // A program that gives up, and one that never ends; the next run works.
+  await first.locator('textarea').fill('fn main() {\n    let list = vec![1, 2, 3];\n    let at = list.len();\n    println!("はい");\n    println!("{}", list[at]);\n}');
+  await run(first);
+  assert.match(await first.locator('[data-programming="output"]').textContent(), /^はい\n.*panicked at main\.rs:5:\nindex out of bounds/s);
+  await first.getByText('長さをこえた番号を使って').waitFor();
+  await first.locator('textarea').fill('fn main() {\n    loop {}\n}');
+  await first.getByRole('button', { name: /^▶/ }).click();
+  await first.getByText('終わらないので止めました').waitFor({ timeout: 60000 });
+  await first.locator('textarea').fill('fn main() {\n    println!("{}", 1 + 1);\n}');
+  await run(first);
+  assert.equal(await first.locator('[data-programming="output"]').textContent(), '2\n');
+  assert.equal(await page.evaluate(async () => (await (await caches.open((await caches.keys()).find(name => name.startsWith('rust-')))).keys()).length), 3);
+  for (const id of ['borrow-mut', 'traits', 'threads', 'learn']) await answers(page, `/programming/rust/${id}`);
+  await page.context().close();
+}
+
 // Every exercise of a lesson with its own answer, in the page.
 async function answers(page, path) {
   await open(page, path);
@@ -285,7 +332,7 @@ async function phone(course, theme) {
 
 try {
   // All of them run to their end, so that one log shows everything that fails.
-  const results = await Promise.allSettled([python(), sql(), javascript(), typescript(), ...COURSES.map((course, at) => phone(course, at % 2 ? 'dark' : 'light'))]);
+  const results = await Promise.allSettled([python(), sql(), javascript(), typescript(), rust(), ...COURSES.map((course, at) => phone(course, at % 2 ? 'dark' : 'light'))]);
   const failed = results.filter(result => result.status === 'rejected').map(result => result.reason);
   for (const reason of failed) console.error(reason);
   if (failed.length) throw failed[0];

@@ -29,6 +29,8 @@
 .bar button { min-height: 44px; }
 .status { color: var(--muted); font-size: .88rem; }
 .output { max-height: 24rem; }
+/* The Rust compiler points at the code with marks under it: its lines must not wrap. */
+.output[data-course='rust'] pre[data-kind='error'] { width: max-content; min-width: 100%; white-space: pre; overflow-wrap: normal; }
 .help { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--error); background: var(--surface); }
 .helpLabel { color: color-mix(in srgb, var(--error) 82%, var(--text)); }
 

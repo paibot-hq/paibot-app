@@ -1,6 +1,6 @@
 // The courses and their lessons, in order; the lessons themselves are in ./lessons (loaded only by the page that shows one).
 // To add a language: a course here, its lessons, its engine in ./engines.ts, and its own check in the tests.
-export type CourseId = 'python' | 'sql' | 'javascript' | 'typescript';
+export type CourseId = 'python' | 'sql' | 'javascript' | 'typescript' | 'rust';
 export interface LessonEntry { id: string; title: string; about: string }
 export interface Course {
   id: CourseId;
@@ -8,7 +8,7 @@ export interface Course {
   tagline: string;
   about: string;
   reaches: string; // where it leads
-  playground: { href: string; label: string };
+  playground?: { href: string; label: string };
   chapters: { title: string; lessons: LessonEntry[] }[];
 }
 
@@ -146,12 +146,47 @@ export const COURSES: readonly Course[] = [
       ] },
     ],
   },
+  {
+    id: 'rust', name: 'Rust', tagline: '「持ち主」を知って、速くて壊れないプログラムを書く。',
+    about: '速さと安全さを両立させた言葉で、AIを動かす道具の中でもよく使われています。いちばんつまずきやすい「所有権」に5回かけてゆっくり進み、最後は文を番号に変える部品と、家賃を予測するAIを自分で書きます。',
+    reaches: '所有権と借用・enum と Result・トレイト・AIの部品',
+    chapters: [
+      { title: 'はじめの一歩', lessons: [
+        lesson('first-line', 'はじめてのプログラム', 'fn main と println!'),
+        lesson('variables', '値に名前をつける', 'let と mut'),
+        lesson('numbers', '数の種類を選ぶ', 'i32・f64・as・あふれ'),
+        lesson('decide', '場合で動きを変える', 'if は値になる'),
+        lesson('repeat', '同じことをくり返す', 'for・while・loop'),
+        lesson('functions', '自分の命令を作る', '引数の型と戻り値'),
+      ] },
+      { title: '所有権：Rustのいちばん大事な考え方', lessons: [
+        lesson('ownership', '値の持ち主は1人だけ', 'ムーブと clone'),
+        lesson('pass', '関数に渡すと、持ち主が変わる', '渡す・返す・コピーされる型'),
+        lesson('borrow', 'あげずに、貸す', '参照 &'),
+        lesson('borrow-mut', '貸して、書きかえてもらう', '&mut と「書く人は1人」'),
+        lesson('slices', '一部だけを借りる', '&str と &[T]'),
+      ] },
+      { title: 'データの形を作る', lessons: [
+        lesson('vectors', 'たくさんの値をならべる', 'Vec'),
+        lesson('structs', '名前つきでまとめる', 'struct と impl'),
+        lesson('enums', '「どれか1つ」を型にする', 'enum と match'),
+        lesson('option', '「ないかもしれない」を型にする', 'Option'),
+        lesson('result', '失敗を、値として返す', 'Result と ?'),
+        lesson('hashmap', '名前で引ける表を作る', 'HashMap'),
+      ] },
+      { title: '使いこなす', lessons: [
+        lesson('iterators', 'くり返しを、つないで書く', 'iter・map・filter・collect'),
+        lesson('traits', '「できること」に名前をつける', 'トレイトとジェネリクス'),
+        lesson('lifetimes', '借りたものは、いつまで使える？', 'ライフタイム'),
+        lesson('threads', '同時に動かしても壊れない', 'スレッド・move・Mutex'),
+      ] },
+      { title: 'AIの部品を書く', lessons: [
+        lesson('tokens', '文を番号の列に変える', 'トークンと語彙'),
+        lesson('learn', '家賃を予測するAIを書く', '勾配降下法'),
+      ] },
+    ],
+  },
 ];
-
-// Shown as 準備中.
-export const COURSES_PLANNED = [
-  { name: 'Rust', about: '速さと安全さを両立させた言葉' },
-] as const;
 
 export const PROGRAMMING_NAME = 'プログラミング';
 export const PROGRAMMING_BASE = '/programming';

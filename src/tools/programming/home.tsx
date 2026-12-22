@@ -4,10 +4,10 @@ import hub from '../../components/learn-hub.module.css';
 import workshop from '../workshop/workshop.module.css';
 import { Link } from '../../i18n/navigation';
 import ProgrammingBreadcrumb from './breadcrumb';
-import { COURSES, COURSES_PLANNED, PROGRAMMING_NAME, coursePath, lessonsOf } from './catalog';
+import { COURSES, PROGRAMMING_NAME, coursePath, lessonsOf } from './catalog';
 import { solvedIn, useSolved } from './progress';
 
-// /programming: the courses, one card each, then the languages to come.
+// /programming: the courses, one card each.
 export default function ProgrammingHome() {
   const locale = useLocale();
   const solved = useSolved();
@@ -38,13 +38,6 @@ export default function ProgrammingHome() {
             </article>;
           })}
         </div>
-        <h2 className={workshop.plannedHeading}>これから作る言語</h2>
-        <ul className={workshop.sessions}>
-          {COURSES_PLANNED.map(planned => <li key={planned.name} className={workshop.session} data-planned="">
-            <span className={workshop.sessionTitle}>{planned.name}<small className={workshop.plannedWhat}>{planned.about}</small></span>
-            <span className={workshop.sessionMeta}>準備中</span>
-          </li>)}
-        </ul>
       </div>
     </ToolLayout>
   </>;
