@@ -26,7 +26,9 @@ const EXEC: Exec[] = [
   x('traceroute [ip] <word> [source (<if>|<from=ip>)] [numeric]', (s, v) => s.traceroute(v.word, v), 1), x('traceroute ipv6 <word>', (s, v) => s.trace6(v.word), 1),
   x('ssh -l <user=word> [-p <n>] <word>', (s, v) => s.connect(v.user, v.word, 22), 1), x('telnet <word>', (s, v) => s.connect(null, v.word, 23), 1),
   x('copy running-config startup-config', s => { s.ask('Destination filename [startup-config]? ', () => s.save()); }), x('write [memory]', s => s.save()),
-  x('copy startup-config running-config', s => { s.ask('Destination filename [running-config]? ', () => `${written(s.top.dev.saved ?? []).join('\n').length} bytes copied in 0.312 secs`); }),
+  x('copy startup-config running-config', s => { s.ask('Destination filename [running-config]? ', () => s.merge(written(s.top.dev.saved ?? []).join('\n'))); }),
+  x('configure replace <word> [force]', (s, v, text) => { const name = v.word.replace(/^flash:\/?/, ''), data = s.top.dev.files[name]; if (data === undefined) return `%Error opening ${v.word} (No such file or directory)`; const go = () => { s.swap(data); return 'Total number of passes: 1\nRollback Done'; }; if (text.endsWith(' force')) return go(); s.ask('This will apply all necessary additions and deletions\nto replace the current running configuration with the\ncontents of the specified configuration file, which is\nassumed to be a complete configuration, not a partial\nconfiguration. Enter Y if you are sure you want to proceed. ? [no]: ', line => /^y/i.test(line) ? go() : '')
+  }),
   x('copy (running-config|startup-config) <to=word>', (s, v, _, words) => s.copyOut(words[1], v.to)), x('copy <from=word> <to=word>', (s, v) => s.copy(v.from, v.to)),
   x('dir [<word>]', s => s.dir()), x('delete <word>', (s, v) => { const name = v.word.replace(/^flash:\/?/, ''); s.ask(`Delete filename [${name}]? `, () => { s.ask(`Delete flash:/${name}? [confirm]`, () => { if (!(name in s.top.dev.files)) return `%Error deleting flash:/${name} (No such file or directory)`; delete s.top.dev.files[name]; }); }); }),
   x('more <word>', (s, v) => { const name = v.word.replace(/^flash:\/?/, ''); return s.top.dev.files[name] ?? `%Error opening ${v.word} (No such file or directory)`; }),
@@ -147,7 +149,7 @@ export class Session {
     if ('error' in result && mode !== 'config') { const wider = read('config'); if (!('error' in wider)) { mode = 'config'; result = wider; } }
     if ('error' in result) return this.wrong(result.error === 'invalid' ? { error: 'invalid', at: result.at + lead + (no?.[0].length ?? 0) } : result, line);
     this.understood = `${no ? 'no ' : ''}${result.text}`;
-    const work: Work = { net: this.net, dev: f.dev, at: mode === 'config' ? [globals(f.dev)] : f.at, no: Boolean(no), say: text => this.say.push(text), enter: (next, at) => { f.mode = next; f.at = at; }, ask: (prompt, next, secret) => this.ask(prompt, answer => { next(answer); return undefined; }, secret) };
+    const work: Work = { net: this.net, dev: f.dev, at: mode === 'config' ? [globals(f.dev)] : f.at, no: Boolean(no), reset: /^default/i.test(no?.[1] ?? ''), say: text => this.say.push(text), enter: (next, at) => { f.mode = next; f.at = at; }, ask: (prompt, next, secret) => this.ask(prompt, answer => { next(answer); return undefined; }, secret) };
     if (mode === 'config') { f.mode = 'config'; f.at = []; }
     perform(result.command, work, result.text, result.words, result.values);
     this.net.changed();
@@ -277,9 +279,16 @@ export class Session {
   copy(from: string, to: string): string | void {
     const { dev } = this.top, source = this.remote(from);
     if (source && /^flash:/.test(to)) return this.transfer(from, source.path ?? '', (server, name) => { const data = server.files[name]; if (data === undefined) return `%Error opening ${source.scheme}://${this.address(server)}/${name} (No such file or directory)`; dev.files[to.replace(/^flash:\/?/, '') || name.split('/').at(-1)!] = data; return `!!!!!!!!!!!!!!!!\n${size(name, data)} bytes copied in 12.318 secs (${Math.round(size(name, data) / 12.318)} bytes/sec)`; }, 'Source filename');
-    if (/^flash:/.test(from)) { const name: string = from.replace(/^flash:\/?/, ''), data = dev.files[name]; if (data === undefined) return `%Error opening flash:/${name} (No such file or directory)`; if (this.remote(to)) return this.transfer(to, name, (server, file) => { server.files[file] = data; return `Writing ${file} !\n${size(name, data)} bytes copied in 8.112 secs`; }); if (/^(running-config|startup-config)$/.test(to)) return '% 練習用の環境では、flash から設定への書き戻しは使えません。'; }
+    if (/^flash:/.test(from)) { const name: string = from.replace(/^flash:\/?/, ''), data = dev.files[name]; if (data === undefined) return `%Error opening flash:/${name} (No such file or directory)`; if (this.remote(to)) return this.transfer(to, name, (server, file) => { server.files[file] = data; return `Writing ${file} !\n${size(name, data)} bytes copied in 8.112 secs`; }); if (/^(running-config|startup-config)$/.test(to)) { this.ask(`Destination filename [${to}]? `, () => this.restore(data, to)); return; } }
+    if (source && /^(running-config|startup-config)$/.test(to)) return this.transfer(from, source.path ?? '', (server, name) => { const data = server.files[name]; return data === undefined ? `%Error opening ${source.scheme}://${this.address(server)}/${name} (No such file or directory)` : `!\n${this.restore(data, to)}`; }, 'Source filename');
     return `${' '.repeat(this.promptWas.length + 5)}^\n% Invalid input detected at '^' marker.\n`;
   }
+  // A configuration from a file: laid over what runs, put in its place, or kept for the next start.
+  private typed(dev: Device, net: Net, text: string) { const heard = [...dev.log]; configure(net, dev, text.split('\n').filter(line => !/^\s*(!|end$|version |Building|Current configuration)/.test(line)).join('\n')); dev.log = heard; }
+  private whole(text: string): Section[] { const net = this.net.clone(), dev = net.device(this.top.dev.name)!; factory(dev); for (const port of dev.run) if (text.includes(`${port.head}\n`) && port.head.startsWith('interface ')) port.lines = []; net.changed(); this.typed(dev, net, text); return dev.run; }
+  merge(text: string): string { this.typed(this.top.dev, this.net, text); this.net.changed(); this.settle(); return `${text.length} bytes copied in 0.312 secs (${Math.round(text.length / .312)} bytes/sec)`; }
+  private restore(text: string, to: string): string { if (to === 'running-config') return this.merge(text); this.top.dev.saved = this.whole(text); return `[OK]\n${text.length} bytes copied in 0.412 secs (${Math.round(text.length / .412)} bytes/sec)`; }
+  swap(text: string) { this.top.dev.run = this.whole(text); this.net.changed(); this.settle(); }
   private transfer(url: string, base: string, act: (server: Device, name: string) => string, asked = 'Destination filename'): string | void {
     const r = this.remote(url), { net } = this, { dev } = this.top;
     if (!r) return `${' '.repeat(this.promptWas.length + 5)}^\n% Invalid input detected at '^' marker.\n`;

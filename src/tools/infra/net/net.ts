@@ -310,10 +310,10 @@ export class Net {
   // ---- one broadcast domain
   // Everything that hears a broadcast from this interface, each with the switches on the way: [switch, VLAN, port in, port out].
   segment(from: L3): Map<L3, { sw: Device; vlan: number; in: Port | null; out: Port | null }[]> {
-    interface Step { sw: Device; vlan: number; in: Port | null; before: Step | null; left: Port | null }
+    interface Step { sw: Device; vlan: number; in: Port | null; before: Step | null; out: Port | null }
     const found = new Map<L3, { sw: Device; vlan: number; in: Port | null; out: Port | null }[]>();
     const seen = new Set<string>(), queue: Step[] = [];
-    const path = (step: Step | null, out: Port | null) => { const list = []; for (let at = step, exit = out; at; exit = at.left, at = at.before) list.unshift({ sw: at.sw, vlan: at.vlan, in: at.in, out: exit }); return list; };
+    const path = (step: Step | null, out: Port | null) => { const list = []; for (let at = step, exit = out; at; exit = at.before?.out ?? null, at = at.before) list.unshift({ sw: at.sw, vlan: at.vlan, in: at.in, out: exit }); return list; };
     const arrive = (dev: Device, name: string, tag: number, before: Step | null, left: Port | null) => {
       const logical = this.view.bundled.get(key(dev, name)) ?? name;
       const port = this.view.ports.get(dev.name)?.find(p => p.name === logical);
@@ -321,14 +321,14 @@ export class Net {
         const vlan = this.vlanOf(port, tag);
         if (vlan === null || !port.up || (dev.spec.kind === 'switch' && !this.forwards(port, vlan)) || seen.has(`${dev.name} ${vlan}`)) return;
         seen.add(`${dev.name} ${vlan}`);
-        queue.push({ sw: dev, vlan, in: port, before: before && { ...before, left }, left: null });
+        queue.push({ sw: dev, vlan, in: port, before: before && { ...before, out: left }, out: null });
         return;
       }
-      for (const l3 of this.l3(dev)) if (l3 !== from && l3.up && l3.port === logical && (l3.tag ?? 0) === tag && !found.has(l3)) found.set(l3, path(before, left));
+      for (const l3 of this.l3(dev)) if (l3 !== from && l3.up && l3.port === logical && (dev.spec.kind === 'phone' ? this.voice(dev, this.view.link.get(key(dev, 'eth0'))!.peer) : l3.tag ?? 0) === tag && !found.has(l3)) found.set(l3, path(before, left));
     };
     const leave = (port: Port, tag: number, before: Step | null) => { const link = port.members[0] && this.view.link.get(key(port.dev, port.members[0])); if (link && link.up) arrive(this.device(link.peer[0])!, link.peer[1], tag, before, port); };
     if (!from.up) return found;
-    if (from.svi !== undefined) { seen.add(`${from.dev.name} ${from.svi}`); queue.push({ sw: from.dev, vlan: from.svi, in: null, before: null, left: null }); }
+    if (from.svi !== undefined) { seen.add(`${from.dev.name} ${from.svi}`); queue.push({ sw: from.dev, vlan: from.svi, in: null, before: null, out: null }); }
     else if (from.port === 'eth0') { const link = this.view.link.get(key(from.dev, 'eth0')); if (link?.up) arrive(this.device(link.peer[0])!, link.peer[1], this.voice(from.dev, link.peer), null, null); }
     else if (from.port) { const port = this.view.ports.get(from.dev.name)!.find(p => p.name === from.port)!; leave(port, from.tag ?? 0, null); }
     for (let step = queue.shift(); step; step = queue.shift()) {
@@ -894,7 +894,7 @@ export class Net {
         now.set(`${dev.name}|link|${name}`, `${status.line}`); now.set(`${dev.name}|proto|${name}`, status.protocol);
       }
       for (const v of view.ospf.get(dev.name) ?? []) for (const link of v.links) for (const n of link.neighbors) now.set(`${dev.name}|ospf|${v.pid}, Nbr ${ipText(n.rid)} on ${link.l3.name}`, n.state);
-      for (const g of view.groups) if (g.l3.dev === dev) now.set(`${dev.name}|hsrp|${g.kind === 'vrrp' ? `Vrrp|${g.l3.name} Grp ${g.id}` : `Hsrp|${g.l3.name} Grp ${g.id}`}`, g.active === g.l3 ? 'Active' : g.standby === g.l3 ? 'Standby' : 'Listen');
+      for (const g of view.groups) if (g.l3.dev === dev) now.set(`${dev.name}|hsrp|${g.kind === 'vrrp' ? `Vrrp|${g.l3.name} Grp ${g.id}` : `Hsrp|${g.l3.name} Grp ${g.id}`}`, g.active === g.l3 ? 'Active' : g.standby === g.l3 ? 'Standby' : g.l3.up ? 'Listen' : 'Init');
     }
     const { told } = this;
     this.told = now;

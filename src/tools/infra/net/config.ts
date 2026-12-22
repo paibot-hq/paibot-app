@@ -2,14 +2,14 @@
 // away what it begins with. `rank` is the place in `show running-config`.
 import { Grammar, shortName, vlanList, vlanText, type Values } from './grammar.ts';
 import { drop, globals, has, put, section, sections, value, type Device, type Section } from './device.ts';
-import { inNet, ipText, isHost, lengthOf, maskOf, networkOf, parseIp } from './ip.ts';
+import { inNet, ipText, isHost, lengthOf, maskOf, networkOf, parseIp, parseIp6 } from './ip.ts';
 import type { Net } from './net.ts';
 import { portText } from './acl.ts';
 
 export type Mode = 'config' | 'if' | 'subif' | 'range' | 'router' | 'router6' | 'vlan' | 'std' | 'ext' | 'dhcp' | 'line' | 'radius' | 'tacacs' | 'group' | 'raguard' | 'track';
 export const MODES: Record<Mode, string> = { config: 'config', if: 'config-if', subif: 'config-subif', range: 'config-if-range', router: 'config-router', router6: 'config-rtr', vlan: 'config-vlan', std: 'config-std-nacl', ext: 'config-ext-nacl', dhcp: 'dhcp-config', line: 'config-line', radius: 'config-radius-server', tacacs: 'config-server-tacacs', group: 'config-sg', raguard: 'config-nd-raguard', track: 'config-track' };
 
-export interface Work { net: Net; dev: Device; at: Section[]; no: boolean; say(text: string): void; enter(mode: Mode, at: Section[]): void; ask(prompt: string, next: (line: string) => void, secret?: boolean): void }
+export interface Work { net: Net; dev: Device; at: Section[]; no: boolean; reset?: boolean; say(text: string): void; enter(mode: Mode, at: Section[]): void; ask(prompt: string, next: (line: string) => void, secret?: boolean): void }
 export interface Conf {
   pattern: string; key?: string; rank: number; on?: 'router' | 'switch';
   // Written "no ..." when it is off, and not at all when it is on.
@@ -127,6 +127,7 @@ const GLOBAL: Conf[] = [
   c(79, 'interface <if>', { run(w, v) {
     const { dev, net } = w, name = v.if, kind = /^[A-Za-z-]+/.exec(name)![0], head = `interface ${name}`, physical = dev.ports.includes(name.replace(/\..*$/, ''));
     if ((kind.endsWith('Ethernet') && !physical) || (kind === 'Vlan' && (dev.spec.kind !== 'switch' || Number(name.slice(4)) > 4094 || name === 'Vlan0')) || (name.includes('.') && dev.spec.kind !== 'router')) { w.say("% Invalid input detected at '^' marker."); return true; }
+    if (w.no && dev.ports.includes(name) && w.reset) { const s = section(dev, head)!; s.lines = dev.spec.kind === 'router' ? [{ key: 'no ip address', text: 'no ip address', rank: 10 }, { key: 'shutdown', text: 'shutdown', rank: 90 }] : []; delete dev.down[name]; delete dev.portSecurity[name]; w.say(`Interface ${name} set to default configuration`); return true; }
     if (w.no) { if (dev.ports.includes(name)) w.say('% Cannot remove a physical interface'); else { removeSection(dev, head); if (kind === 'Port-channel') for (const s of sections(dev, 'interface ')) if (value(s, 'channel-group')?.startsWith(`${name.slice(12)} `)) { drop(s, line => line.key === 'channel-group'); put(s, { key: 'shutdown', text: 'shutdown', rank: 90 }); } } net.changed(); return true; }
     const fresh = !section(dev, head), s = newSection(dev, head);
     if (fresh && kind !== 'Port-channel') put(s, { key: 'no ip address', text: 'no ip address', rank: 10 });
@@ -150,10 +151,11 @@ const GLOBAL: Conf[] = [
   c(100, 'ip route <ip> <mask> (<if> [<via=ip>]|<via=ip>) [<n:1-255>] [name <word>]', { run(w, v, text) {
     if (networkOf(parseIp(v.ip)!, lengthOf(parseIp(v.mask)!)!) !== parseIp(v.ip)) { w.say('%Inconsistent address and mask'); return true; }
     if (!w.no && v.if && !section(w.dev, `interface ${v.if}`)) { w.say("% Invalid input detected at '^' marker."); return true; }
+    if (!w.no && v.via && w.net.owns(w.dev, parseIp(v.via)!)) { w.say("%Invalid next hop address (it's this router)"); return true; }
     if (!w.no && v.if && !v.via && /Ethernet/.test(v.if)) w.say('%Default route without gateway, if not a point-to-point interface, may impact performance');
     if (!w.no) { put(globals(w.dev), { key: `ip route ${v.ip} ${v.mask}${v.if ? ` ${v.if}` : ''}${v.via ? ` ${v.via}` : ''}`, text: v.n === '1' ? text.replace(/ 1( name .*)?$/, '$1') : text, rank: 100 }); return true; }
   } }),
-  c(101, 'ipv6 route <prefix6> (<if> [<via=ip6>]|<via=ip6>) [<n:1-254>]'),
+  c(101, 'ipv6 route <prefix6> (<if> [<via=ip6>]|<via=ip6>) [<n:1-254>]', { run(w, v) { if (!w.no && !v.if && v.via && parseIp6(v.via)! >> 118n === 0x3fan) { w.say('% Interface has to be specified for a link-local nexthop'); return true; } } }),
   c(90, 'router ospf <n:1-65535>', { run: open('router', v => `router ospf ${v.n}`) }),
   c(104, 'ipv6 router ospf <n:1-65535>', { run(w, v, text) { if (!w.no && !has(globals(w.dev), 'ipv6 unicast-routing')) { w.say('% IPv6 routing not enabled'); return true; } return open('router6', () => text)!(w, v, text, []); } }),
   c(103, `access-list <id=n:1-99> (permit|deny) ${STD}`, { run: numbered('standard') }),
@@ -170,10 +172,12 @@ const GLOBAL: Conf[] = [
   c(12, 'logging console [emergencies|alerts|critical|errors|warnings|notifications|informational|debugging]', { neg: true, key: 'logging console' }),
   c(102, 'logging trap (emergencies|alerts|critical|errors|warnings|notifications|informational|debugging|<n:0-7>)', { key: 'logging trap', text: v => `logging trap ${v.n ? LEVELS[Number(v.n)] : v.word ?? ''}`.trim(), run(w, v, _, words) { if (w.no) return; put(globals(w.dev), { key: 'logging trap', text: `logging trap ${v.n ? LEVELS[Number(v.n)] : words[2]}`, rank: 102 }); return true; } }),
   c(102, 'logging host <ip>'), c(102, 'logging <ip>', { text: v => `logging host ${v.ip}` }),
+  c(102, 'logging facility (local0|local1|local2|local3|local4|local5|local6|local7|syslog|sys9)', { key: 'logging facility' }),
+  c(1, 'service timestamps (log|debug) (datetime [msec] [localtime] [show-timezone]|uptime)', { key: '3' }), c(1.5, 'service sequence-numbers'),
   c(102, 'logging source-interface <if>', { key: 'logging source-interface' }),
   c(110, 'snmp-server community <word> (ro|rw) [<acl=word>]', { key: '3', text: (_, words) => words.map(word => word === 'ro' ? 'RO' : word === 'rw' ? 'RW' : word).join(' ') }),
   c(111, 'snmp-server location <line>', { key: 'snmp-server location' }), c(111, 'snmp-server contact <line>', { key: 'snmp-server contact' }),
-  c(112, 'snmp-server enable traps [<line>]'), c(113, 'snmp-server host <ip> [version 2c] <word>'),
+  c(112, 'snmp-server enable traps [<line>]'), c(113, 'snmp-server host <ip> [version 2c] <word>'), c(113, 'snmp-server host <ip> version 3 (auth|noauth|priv) <word>'),
   c(109, 'snmp-server group <word> v3 (auth|noauth|priv) [read <view=word>]'),
   c(109, 'snmp-server user <word> <group=word> v3 auth sha <a=word> priv aes 128 <b=word>', { run(w) { if (w.no) return; w.dev.files['nvram:snmp'] = 'user'; return true; } }),
   c(140, 'ntp server <ip>'),
@@ -256,7 +260,7 @@ const address: Conf['run'] = (w, v) => {
   for (const other of sections(w.dev, 'interface ')) if (other !== s) for (const line of other.lines) {
     const m = /^ip address (\d\S+) (\d\S+)/.exec(line.text); if (!m) continue;
     const theirs = parseIp(m[1])!, size = lengthOf(parseIp(m[2])!)!, least = Math.min(size, length);
-    if (inNet(ip, theirs, least) && !has(other, 'shutdown')) { w.say(`% ${ipText(networkOf(theirs, size))} overlaps with ${other.head.slice(10)}`); return true; }
+    if (inNet(ip, theirs, least) && !has(other, 'shutdown')) { w.say(`% ${ipText(networkOf(ip, length))} overlaps with ${other.head.slice(10)}`); return true; }
   }
   drop(s, line => line.key === 'no ip address');
   put(s, { key: 'ip address', text: `ip address ${v.ip} ${v.mask}`, rank: 10 });
@@ -285,7 +289,7 @@ const INTERFACE: Conf[] = [
   c(11, 'ip address <ip> <mask> secondary', { run(w, v, text) { if (!w.no) { put(w.at[0], { key: text, text, rank: 11 }); return true; } } }),
   c(10, 'ip address dhcp', { run(w) { const [s] = w.at; drop(s, line => line.text.startsWith('ip address') || line.key === 'no ip address'); if (!w.no) { put(s, { key: 'ip address', text: 'ip address dhcp', rank: 10 }); w.net.changed(); w.net.lease(w.dev, s.head.slice(10)); } return true; } }),
   c(60, 'ipv6 address <prefix6> [eui-64]', { run: six }), c(60, 'ipv6 address <ip6> link-local', { run: six }), c(61, 'ipv6 enable'),
-  c(90, 'shutdown', { run(w) { for (const s of w.at) { const name = s.head.slice(10); if (w.no) drop(s, line => line.key === 'shutdown'); else { put(s, { key: 'shutdown', text: 'shutdown', rank: 90 }); } delete w.dev.down[name]; if (name.startsWith('Port-channel')) for (const m of members(w.dev, name)) { if (w.no) drop(m, line => line.key === 'shutdown'); else put(m, { key: 'shutdown', text: 'shutdown', rank: 90 }); delete w.dev.down[m.head.slice(10)]; } if (!w.no) { w.dev.macs = w.dev.macs.filter(entry => entry.port !== name); if (w.dev.portSecurity[name]) w.dev.portSecurity[name].macs = []; } } return true; } }),
+  c(90, 'shutdown', { run(w) { for (const s of w.at) { const name = s.head.slice(10); if (w.no) drop(s, line => line.key === 'shutdown'); else { put(s, { key: 'shutdown', text: 'shutdown', rank: 90 }); delete w.dev.down[name]; } if (name.startsWith('Port-channel')) for (const m of members(w.dev, name)) { if (w.no) drop(m, line => line.key === 'shutdown'); else put(m, { key: 'shutdown', text: 'shutdown', rank: 90 }); delete w.dev.down[m.head.slice(10)]; } if (!w.no) { w.dev.macs = w.dev.macs.filter(entry => entry.port !== name); if (w.dev.portSecurity[name]) w.dev.portSecurity[name].macs = []; } } return true; } }),
   c(40, 'speed (10|100|1000|auto)', { key: 'speed', run: auto('speed') }), c(41, 'duplex (auto|full|half)', { key: 'duplex', run: auto('duplex') }),
   c(5, 'bandwidth <n:1-10000000>', { key: 'bandwidth' }), c(12, 'ip mtu <n:68-1500>', { key: 'ip mtu' }),
   c(13, 'ip helper-address <ip>'), c(14, 'ip proxy-arp', { neg: true }),
@@ -353,7 +357,7 @@ const INTERFACE: Conf[] = [
       for (const s of w.at) put(s, { key: words.slice(0, 3).join(' '), text: `${words.slice(0, 3).join(' ')} ${levels.map(level => level.toFixed(2)).join(' ')}`, rank: 86 });
       return true;
     } }),
-    c(87, 'storm-control action (shutdown|trap)'),
+    c(87, 'storm-control action (shutdown|trap)', { key: 'storm-control action' }),
     c(88, 'ipv6 nd raguard [attach-policy <word>]', { key: 'ipv6 nd raguard' }),
     c(6, 'power inline (auto|never|static)', { key: 'power inline', run(w, _, text) { if (text.endsWith('auto')) { for (const s of w.at) drop(s, line => line.key === 'power inline'); return true; } } }),
   ]),

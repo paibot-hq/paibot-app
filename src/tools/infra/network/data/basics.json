@@ -514,8 +514,7 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": true,
-      "reviewedAt": "2026-12-23",
+      "published": false,
       "question": "事務所のスイッチと、4 km 離れた工場のスイッチを、途中に機器を置かずに 1000 Mb/s で結びたい。選ぶ組み合わせは？",
       "choices": [
         "カテゴリ6Aの銅線と 10GBASE-T",
@@ -532,8 +531,7 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": true,
-      "reviewedAt": "2026-12-23",
+      "published": false,
       "question": "`SW1` の `Gi1/0/1`〜`Gi1/0/4` には、電源の入ったパソコンが1台ずつ線で結んである。`SW1` の設定を変えるだけで、1台だけつながるようになる。打つのは？",
       "blocks": [
         {
@@ -585,12 +583,11 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": true,
-      "reviewedAt": "2026-12-23",
+      "published": false,
       "question": "`SW1` と `SW2` を `g1/0/5` どうしで結んでいる。`SW2` は管理者が別で、`speed 100` と `duplex full` に固定されていて変えられない。`SW1` の口は次のとおり。`SW1` の `g1/0/5` に打つのは？",
       "blocks": [
         {
-          "code": "SW1#show interfaces g1/0/5 | include uplex|runts|CRC|collision\n  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n     0 runts, 0 giants, 0 throttles\n     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n     0 output errors, 12 collisions, 1 interface resets\n     0 babbles, 12 late collision, 0 deferred",
+          "code": "SW1#show interfaces g1/0/5 | include uplex|runts|CRC|collision\n  Half-duplex, 100Mb/s, media type is 10/100/1000BaseTX\n     0 runts, 0 giants, 0 throttles\n     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n     0 output errors, 24 collisions, 1 interface resets\n     0 babbles, 24 late collision, 0 deferred",
           "lang": "shell",
           "run": {
             "topology": "link",
@@ -647,8 +644,7 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": true,
-      "reviewedAt": "2026-12-23",
+      "published": false,
       "question": "auto-MDIX のない古い 100 Mb/s のスイッチを2台、銅線で結んだ。両方の口に `no shutdown` を入れ、速さの設定もそろえたが、どちらも `notconnect` のまま。線を調べると、`1`-`1`、`2`-`2`、`3`-`3`、`6`-`6` が正しく通じていて、長さは20 m だった。どう直す？",
       "choices": [
         "`1`-`3`、`2`-`6`、`3`-`1`、`6`-`2` と結ばれた線に替える",
@@ -665,12 +661,11 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": true,
-      "reviewedAt": "2026-12-23",
+      "published": false,
       "question": "`clear counters` を打ってしばらくしてから、`SW1` で次の2つを見た。どの口も、反対側の設定は見ていない。線の傷みを疑って、まず線を替えてみるべき口は？",
       "blocks": [
         {
-          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         connected    1          a-full a-1000\nGi1/0/2                         connected    1          a-full a-1000\nGi1/0/3                         disabled     1            auto   auto\nGi1/0/4                         connected    1          a-full a-1000\nGi1/0/5                         connected    1          a-half  a-100\nSW1#show interfaces counters errors\n\nPort        Align-Err     FCS-Err    Xmit-Err     Rcv-Err  UnderSize\nGi1/0/1             0           0           0           0          0\nGi1/0/2             0          12           0          12          0\nGi1/0/3             0           0           0           0          0\nGi1/0/4             0           0           0           0          0\nGi1/0/5             0           0           0           0          0\n\nPort      Single-Col  Multi-Col   Late-Col  Excess-Col  Carri-Sen      Runts\nGi1/0/1            0          0          0           0          0          0\nGi1/0/2            0          0          0           0          0          0\nGi1/0/3            0          0          0           0          0          0\nGi1/0/4            0          0          0           0          0          0\nGi1/0/5           24          0         24           0          0          0",
+          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         connected    1          a-full a-1000\nGi1/0/2                         connected    1          a-full a-1000\nGi1/0/3                         disabled     1            auto   auto\nGi1/0/4                         connected    1          a-full a-1000\nGi1/0/5                         connected    1          a-half  a-100\nSW1#show interfaces counters errors\n\nPort        Align-Err     FCS-Err    Xmit-Err     Rcv-Err  UnderSize\nGi1/0/1             0           0           0           0          0\nGi1/0/2             0          12           0          12          0\nGi1/0/3             0           0           0           0          0\nGi1/0/4             0           0           0           0          0\nGi1/0/5             0           0           0           0          0\n\nPort      Single-Col  Multi-Col   Late-Col  Excess-Col  Carri-Sen      Runts\nGi1/0/1            0          0          0           0          0          0\nGi1/0/2            0          0          0           0          0          0\nGi1/0/3            0          0          0           0          0          0\nGi1/0/4            0          0          0           0          0          0\nGi1/0/5           48          0         48           0          0          0",
           "lang": "shell",
           "caption": "右端の `Type` の中身と、`OutDiscards` の列は省いた",
           "run": {

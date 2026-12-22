@@ -79,15 +79,21 @@ export function hostCommand(talk: HostTalk, line: string): string {
     if (name === 'ipconfig' && args[0] === 'getifaddr') return i?.ip != null ? ipText(i.ip) : '';
     if (name === 'ipconfig' && args[0] === 'getpacket') return dev.got.eth0 ? `op = BOOTREPLY\nyiaddr = ${ipText(dev.got.eth0.ip)}\nserver_identifier (ip): ${ipText(dev.got.eth0.server)}\nsubnet_mask (ip): ${ipText(maskOf(dev.got.eth0.length))}\nrouter (ip_mult): {${ipText(dev.got.eth0.gateway)}}\ndomain_name_server (ip_mult): {${ipText(dev.got.eth0.dns)}}` : '';
     if (name === 'netstat' && /r/.test(args[0] ?? '')) return ['Routing tables', '', 'Internet:', 'Destination        Gateway            Flags               Netif Expire', ...(gatewayOf(dev) ? [`default            ${ipText(gatewayOf(dev)!).padEnd(18)} UGScg                 en0`] : []), '127                127.0.0.1          UCS                   lo0', ...(i?.ip != null ? [`${ipText(networkOf(i.ip, i.length)).replace(/(\.0)+$/, '').padEnd(18)} link#4             UCS                   en0      !`] : [])].join('\n');
+    if (name === 'scutil' && args[0] === '--dns') { const dns = dnsOf(dev); return dns ? `DNS configuration\n\nresolver #1\n  nameserver[0] : ${ipText(dns)}\n  if_index : 4 (en0)\n  flags    : Request A records, Request AAAA records\n  reach    : 0x00020002 (Reachable,Directly Reachable Address)` : 'No DNS configuration available'; }
     if (name === 'networksetup') {
       const [what, , ip, mask, gateway] = args;
       if (/^-getinfo$/i.test(what ?? '')) return [dev.spec.ip === 'dhcp' ? 'DHCP Configuration' : 'Manual Configuration', `IP address: ${i?.ip != null ? ipText(i.ip) : 'none'}`, `Subnet mask: ${i?.ip != null ? ipText(maskOf(i.length)) : '(null)'}`, `Router: ${gatewayOf(dev) ? ipText(gatewayOf(dev)!) : '(null)'}`, 'IPv6: Automatic', `Ethernet Address: ${mac}`].join('\n');
       if (/^-setmanual$/i.test(what ?? '')) return setAddress(net, dev, ip, mask, gateway) ? '' : '** Error: The parameters were not valid.';
       if (/^-setdhcp$/i.test(what ?? '')) { dhcp(net, dev); return ''; }
+      if (/^-getdnsservers$/i.test(what ?? '')) return dev.spec.dns && dev.spec.ip !== 'dhcp' ? dev.spec.dns : `There aren't any DNS Servers set on ${ip ? args[1] : args[1] ?? 'Ethernet'}.`;
       if (/^-setdnsservers$/i.test(what ?? '')) { dev.spec.dns = ip; return ''; }
     }
     return `zsh: command not found: ${command}`;
   }
+  const dns = dnsOf(dev);
+  if (name === 'cat' && args[0] === '/etc/resolv.conf') return dns ? `nameserver ${ipText(dns)}` : '# No DNS servers known.';
+  if (name === 'resolvectl' && (!args[0] || args[0] === 'status')) return ['Global', '       Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported', '', 'Link 2 (eth0)', `    Current Scopes: ${dns ? 'DNS' : 'none'}`, '         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported', ...(dns ? [`Current DNS Server: ${ipText(dns)}`, `       DNS Servers: ${ipText(dns)}`] : [])].join('\n');
+  if (name === 'resolvectl' && args[0] === 'dns') return `Global:\nLink 2 (eth0):${dns ? ` ${ipText(dns)}` : ''}`;
   if (name === 'ip') return ipCommand(talk, args);
   if (name === 'dig') return dig(talk, args);
   if (name === 'dhclient') { const renew = !args.includes('-r'); if (renew) dhcp(net, dev); else { delete dev.got.eth0; net.changed(); } return ''; }
