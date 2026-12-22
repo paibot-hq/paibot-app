@@ -1,5 +1,7 @@
 // The steps behind history/search's demos (./search.tsx), apart so that the tests can check them (../../search-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // --- bfs-dfs: breadth-first and depth-first search on a small maze -------------------------------------------------------
 
 export interface Maze {
@@ -67,20 +69,46 @@ export function searchTrace(maze: Maze, kind: SearchKind): SearchState[] {
   return states;
 }
 
+const STEP_TEXT = {
+  ja: {
+    taken: (node: string, n: number) => `${node} を取り出して調べました（${n} 番目）。`,
+    deadEnd: '子はありません（行き止まり）。',
+    added: (kids: string[], kind: SearchKind) => `子 ${kids.join(', ')} を${kind === 'bfs' ? 'キューの右に入れました' : 'スタックに積みました'}。`,
+    inside: (kids: string[], kind: SearchKind) => `子 ${kids.join(', ')} はもう${kind === 'bfs' ? 'キュー' : 'スタック'}に入っているので、入れません。`,
+    done: (kids: string[]) => `子 ${kids.join(', ')} はもう調べたので、入れません。`,
+  },
+  en: {
+    taken: (node: string, n: number) => `Took out ${node} and checked it (#${n}). `,
+    deadEnd: 'It has no children (dead end).',
+    added: (kids: string[], kind: SearchKind) => `${kids.length === 1 ? 'Child' : 'Children'} ${kids.join(', ')} ${kind === 'bfs' ? 'went in at the right end of the queue' : `went onto the stack`}. `,
+    inside: (kids: string[], kind: SearchKind) => kids.length === 1
+      ? `Child ${kids[0]} is already in the ${kind === 'bfs' ? 'queue' : 'stack'}, so it isn't put in. `
+      : `Children ${kids.join(', ')} are already in the ${kind === 'bfs' ? 'queue' : 'stack'}, so they aren't put in. `,
+    done: (kids: string[]) => kids.length === 1 ? `Child ${kids[0]} was already checked, so it isn't put in. ` : `Children ${kids.join(', ')} were already checked, so they aren't put in. `,
+  },
+  zh: {
+    taken: (node: string, n: number) => `取出 ${node} 进行了检查（第 ${n} 个）。`,
+    deadEnd: '没有子节点（死路）。',
+    added: (kids: string[], kind: SearchKind) => `把子节点 ${kids.join(', ')} ${kind === 'bfs' ? '放进了队列的右端' : '压入了栈'}。`,
+    inside: (kids: string[], kind: SearchKind) => `子节点 ${kids.join(', ')} 已经在${kind === 'bfs' ? '队列' : '栈'}里了，所以不放入。`,
+    done: (kids: string[]) => `子节点 ${kids.join(', ')} 已经检查过了，所以不放入。`,
+  },
+} satisfies Record<Lang, Record<'taken' | 'deadEnd' | 'added' | 'inside' | 'done', unknown>>;
+
 // What the last step did, in words: the node taken out, then which of its children went in and which did not (already
 // in the queue or stack, or already taken out). Before the first step and after the goal it is not used.
-export function stepText(maze: Maze, kind: SearchKind, s: SearchState): string {
+export function stepText(maze: Maze, kind: SearchKind, s: SearchState, lang: Lang = 'ja'): string {
   if (!s.taken) return '';
-  const where = kind === 'bfs' ? 'キュー' : 'スタック';
+  const t = STEP_TEXT[lang];
   const kids = maze.children[s.taken] ?? [];
-  let text = `${s.taken} を取り出して調べました（${s.visited.length} 番目）。`;
-  if (kids.length === 0) return text + '子はありません（行き止まり）。';
-  if (s.added.length) text += `子 ${s.added.join(', ')} を${kind === 'bfs' ? 'キューの右に入れました' : 'スタックに積みました'}。`;
+  let text = t.taken(s.taken, s.visited.length);
+  if (kids.length === 0) return text + t.deadEnd;
+  if (s.added.length) text += t.added(s.added, kind);
   const skipped = kids.filter(c => !s.added.includes(c));
   const inside = skipped.filter(c => s.frontier.includes(c)), done = skipped.filter(c => !s.frontier.includes(c));
-  if (inside.length) text += `子 ${inside.join(', ')} はもう${where}に入っているので、入れません。`;
-  if (done.length) text += `子 ${done.join(', ')} はもう調べたので、入れません。`;
-  return text;
+  if (inside.length) text += t.inside(inside, kind);
+  if (done.length) text += t.done(done);
+  return text.trimEnd();
 }
 
 // --- alphabeta: Mini-Max and αβ on a root (MAX) over three MIN nodes of two leaves each ----------------------------------

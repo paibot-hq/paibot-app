@@ -1,0 +1,302 @@
+{
+  "dataeng-001": {
+    "question": "对下面的表执行“SELECT name FROM employees WHERE age >= 30 ORDER BY age DESC;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 employees：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{田中} & \\text{销售} & 28 \\\\ \\hline 2 & \\text{佐藤} & \\text{开发} & 35 \\\\ \\hline 3 & \\text{铃木} & \\text{销售} & 30 \\\\ \\hline 4 & \\text{高桥} & \\text{总务} & 42 \\\\ \\hline 5 & \\text{伊藤} & \\text{开发} & 25 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "铃木、佐藤、高桥这 3 行（按此顺序）",
+      "高桥、佐藤这 2 行（按此顺序）",
+      "高桥、佐藤、铃木这 3 行（按此顺序）",
+      "高桥、佐藤、铃木、田中、伊藤这 5 行（按此顺序）"
+    ],
+    "explanation": "WHERE age >= 30 包含恰好 30 岁，所以留下佐藤（35）、铃木（30）、高桥（42）这 3 行。ORDER BY age DESC 是按 age 从大到小，所以顺序是高桥、佐藤、铃木。铃木、佐藤、高桥是误当成升序（ASC）的结果；高桥和佐藤这 2 行是把 >= 读成 > 而漏掉 30 岁的结果。5 行全部排列出来，是漏掉 WHERE 的条件、只做了排序的结果。"
+  },
+  "dataeng-002": {
+    "question": "想从下面的表 products 中，按 price 从小到大取出 price 在 500 以上、1000 以下的商品的 name。选出 1 条符合目的的 SQL。表 products：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{price} \\\\ \\hline 1 & \\text{笔} & 120 \\\\ \\hline 2 & \\text{笔记本} & 500 \\\\ \\hline 3 & \\text{文件夹} & 800 \\\\ \\hline 4 & \\text{计算器} & 1000 \\\\ \\hline 5 & \\text{包} & 2500 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "“SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price;”",
+      "“SELECT name FROM products WHERE price > 500 AND price < 1000 ORDER BY price;”",
+      "“SELECT name FROM products WHERE price BETWEEN 500 AND 1000 ORDER BY price DESC;”",
+      "“SELECT name FROM products WHERE price >= 500 OR price <= 1000 ORDER BY price;”"
+    ],
+    "explanation": "BETWEEN 500 AND 1000 包含两端，与 500 <= price AND price <= 1000 意思相同。ORDER BY price 是省略时的升序，所以按笔记本、文件夹、计算器的顺序返回。使用 > 和 < 会漏掉两端的 500 日元和 1000 日元，只剩文件夹。DESC 是从大到小。用 OR 连接的话，任何价格都满足 2 个条件中的某一个，所以 5 行全部返回。"
+  },
+  "dataeng-003": {
+    "question": "对下面的表执行“SELECT name FROM employees WHERE dept = '销售' OR dept = '开发' AND age >= 30 ORDER BY id;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 employees：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{dept} & \\text{age} \\\\ \\hline 1 & \\text{田中} & \\text{销售} & 28 \\\\ \\hline 2 & \\text{佐藤} & \\text{开发} & 35 \\\\ \\hline 3 & \\text{铃木} & \\text{销售} & 30 \\\\ \\hline 4 & \\text{高桥} & \\text{总务} & 42 \\\\ \\hline 5 & \\text{伊藤} & \\text{开发} & 25 \\\\ \\hline 6 & \\text{渡边} & \\text{销售} & 24 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "佐藤、铃木这 2 行（按此顺序）",
+      "田中、铃木、渡边这 3 行（按此顺序）",
+      "田中、佐藤、铃木、伊藤、渡边这 5 行（按此顺序）",
+      "田中、佐藤、铃木、渡边这 4 行（按此顺序）"
+    ],
+    "explanation": "AND 比 OR 先求值，所以条件读作 dept = '销售' OR (dept = '开发' AND age >= 30)。销售的田中、铃木、渡边，以及 30 岁以上的开发的佐藤留下，按 id 顺序是田中、佐藤、铃木、渡边。只剩佐藤和铃木，是读成 (销售 OR 开发) AND age >= 30 的情况。忽略年龄的条件，伊藤也会进来；漏掉开发的条件，就只剩销售的 3 人。要让意图明确，就加上括号。"
+  },
+  "dataeng-004": {
+    "question": "对下面的表执行“SELECT name FROM results ORDER BY team, score DESC;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 results：$\\begin{array}{|c|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{team} & \\text{score} \\\\ \\hline 1 & \\text{青木} & 1 & 72 \\\\ \\hline 2 & \\text{石井} & 2 & 85 \\\\ \\hline 3 & \\text{上田} & 1 & 90 \\\\ \\hline 4 & \\text{远藤} & 2 & 64 \\\\ \\hline 5 & \\text{小野} & 1 & 81 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "上田、石井、小野、青木、远藤这 5 行（按此顺序）",
+      "上田、小野、青木、石井、远藤这 5 行（按此顺序）",
+      "石井、远藤、上田、小野、青木这 5 行（按此顺序）",
+      "青木、小野、上田、远藤、石井这 5 行（按此顺序）"
+    ],
+    "explanation": "在 ORDER BY 中写多个列时，先按第 1 个列排序，值相同的行再按第 2 个列排序。DESC 只作用于紧挨在它前面的 score，team 是省略时的升序。先是 team 1 的上田（90）、小野（81）、青木（72），接着是 team 2 的石井（85）、远藤（64）。只按 score 排序，会成为上田、石井、……；把 DESC 也加在 team 上，team 2 会排在前面。"
+  },
+  "dataeng-005": {
+    "question": "在下面的表中，city 的 NULL 表示没有登记住址。对这张表执行“SELECT name FROM members WHERE city <> '东京' ORDER BY id;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 members：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{city} \\\\ \\hline 1 & \\text{青木} & \\text{东京} \\\\ \\hline 2 & \\text{石井} & \\text{NULL} \\\\ \\hline 3 & \\text{上田} & \\text{大阪} \\\\ \\hline 4 & \\text{远藤} & \\text{NULL} \\\\ \\hline 5 & \\text{小野} & \\text{东京} \\\\ \\hline 6 & \\text{加藤} & \\text{名古屋} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "石井、上田、远藤、加藤这 4 行（按此顺序）",
+      "会报错",
+      "上田、加藤这 2 行（按此顺序）",
+      "青木、小野这 2 行（按此顺序）"
+    ],
+    "explanation": "与 NULL 的比较 city <> '东京' 既不是真也不是假，而是 UNKNOWN，WHERE 只留下条件为 TRUE 的行。因此住址为 NULL 的石井和远藤不会返回，结果是上田和加藤这 2 行。想把 NULL 的行也包括进来时，加上 OR city IS NULL。与 NULL 的比较不会报错。青木和小野是 city = '东京' 的行。"
+  },
+  "dataeng-006": {
+    "question": "对下面的表执行“SELECT store, SUM(amount) FROM sales GROUP BY store ORDER BY store;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 sales：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{store} & \\text{amount} \\\\ \\hline 1 & \\text{A} & 300 \\\\ \\hline 2 & \\text{B} & 500 \\\\ \\hline 3 & \\text{A} & 200 \\\\ \\hline 4 & \\text{C} & 400 \\\\ \\hline 5 & \\text{B} & 100 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（A, 2）、（B, 2）、（C, 1）这 3 行（按此顺序）",
+      "（A, 500）、（B, 600）、（C, 400）这 3 行（按此顺序）",
+      "（A, 250）、（B, 300）、（C, 400）这 3 行（按此顺序）",
+      "（A, 1500）、（B, 1500）、（C, 1500）这 3 行（按此顺序）"
+    ],
+    "explanation": "用 GROUP BY store 按店归组，用 SUM(amount) 求各店 amount 的合计。A 是 300 + 200 = 500，B 是 500 + 100 = 600，C 是 400。(A, 2) 等是计数行数的 COUNT，(A, 250) 等是求平均的 AVG，(A, 1500) 等是不按店分组、把整张表的合计 1500 加到每家店上的错误。"
+  },
+  "dataeng-007": {
+    "question": "在下面的表中，rating 的 NULL 表示未作答。对这张表执行“SELECT COUNT(*), COUNT(rating), COUNT(DISTINCT rating) FROM survey;”。选出 1 个正确的结果。表 survey：$\\begin{array}{|c|c|}\\hline \\text{id} & \\text{rating} \\\\ \\hline 1 & 4 \\\\ \\hline 2 & \\text{NULL} \\\\ \\hline 3 & 5 \\\\ \\hline 4 & 4 \\\\ \\hline 5 & \\text{NULL} \\\\ \\hline 6 & 3 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（6, 6, 3）这 1 行",
+      "（4, 4, 3）这 1 行",
+      "（6, 4, 4）这 1 行",
+      "（6, 4, 3）这 1 行"
+    ],
+    "explanation": "COUNT(*) 计数包括 NULL 在内的行数，所以是 6。COUNT(rating) 只计数 rating 不为 NULL 的行，所以是 4。COUNT(DISTINCT rating) 是除去 NULL 后不同值 3, 4, 5 的个数，所以是 3。(6, 6, 3) 是以为 COUNT(列) 也计数 NULL 的错误，(4, 4, 3) 是以为 COUNT(*) 也排除 NULL 的行的错误，(6, 4, 4) 是把 NULL 也算作 1 种值的错误。"
+  },
+  "dataeng-008": {
+    "question": "想从下面的表 orders 中，对有 2 笔以上订单的顾客（cid），按 cid 从小到大求出 cid 和合计金额。选出 1 条符合目的的 SQL。表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{cid} & \\text{amount} \\\\ \\hline 1 & 101 & 1200 \\\\ \\hline 2 & 102 & 800 \\\\ \\hline 3 & 101 & 500 \\\\ \\hline 4 & 103 & 300 \\\\ \\hline 5 & 102 & 700 \\\\ \\hline 6 & 101 & 400 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "“SELECT cid, SUM(amount) FROM orders WHERE COUNT(*) >= 2 GROUP BY cid ORDER BY cid;”",
+      "“SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;”",
+      "“SELECT cid, SUM(amount) FROM orders GROUP BY cid HAVING SUM(amount) >= 2 ORDER BY cid;”",
+      "“SELECT cid, COUNT(*) FROM orders GROUP BY cid HAVING COUNT(*) >= 2 ORDER BY cid;”"
+    ],
+    "explanation": "要按每组的笔数筛选，使用 GROUP BY 之后的 HAVING COUNT(*) >= 2。结果是 (101, 2100) 和 (102, 1500)。WHERE 在分组之前逐行求值，所以写聚合函数 COUNT(*) 会报错。HAVING SUM(amount) >= 2 是按金额筛选，所以所有顾客都会留下。在 SELECT 中写 COUNT(*)，返回的不是合计金额而是笔数。"
+  },
+  "dataeng-009": {
+    "question": "在下面的表中，stars 的 NULL 表示没有打星评价的评论。对这张表执行“SELECT item, AVG(stars) FROM reviews GROUP BY item ORDER BY item;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 reviews：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{item} & \\text{stars} \\\\ \\hline 1 & \\text{X} & 4 \\\\ \\hline 2 & \\text{X} & \\text{NULL} \\\\ \\hline 3 & \\text{Y} & 3 \\\\ \\hline 4 & \\text{X} & 2 \\\\ \\hline 5 & \\text{Y} & \\text{NULL} \\\\ \\hline 6 & \\text{Y} & 5 \\\\ \\hline 7 & \\text{X} & \\text{NULL} \\\\ \\hline 8 & \\text{Y} & 4 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（X, 1.5）、（Y, 3）这 2 行（按此顺序）",
+      "（X, 6）、（Y, 12）这 2 行（按此顺序）",
+      "（X, 3）、（Y, 4）这 2 行（按此顺序）",
+      "（X, 2）、（Y, 3）这 2 行（按此顺序）"
+    ],
+    "explanation": "AVG 除去 NULL 的行，用非 NULL 值的合计除以非 NULL 值的个数。X 是 (4 + 2) / 2 = 3，Y 是 (3 + 5 + 4) / 3 = 4。(X, 1.5), (Y, 3) 是把 NULL 视为 0、除以行数 4 的错误，X 是 6 / 4，Y 是 12 / 4。(X, 6), (Y, 12) 是合计 SUM，(X, 2), (Y, 3) 是计数非 NULL 值个数的 COUNT(stars) 的结果。"
+  },
+  "dataeng-010": {
+    "question": "对下面的表执行“SELECT room, COUNT(*) FROM students WHERE score >= 60 GROUP BY room HAVING COUNT(*) >= 2 ORDER BY room;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 students：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{room} & \\text{score} \\\\ \\hline 1 & \\text{A} & 80 \\\\ \\hline 2 & \\text{B} & 70 \\\\ \\hline 3 & \\text{C} & 90 \\\\ \\hline 4 & \\text{A} & 55 \\\\ \\hline 5 & \\text{C} & 62 \\\\ \\hline 6 & \\text{B} & 50 \\\\ \\hline 7 & \\text{A} & 65 \\\\ \\hline 8 & \\text{C} & 58 \\\\ \\hline 9 & \\text{B} & 40 \\\\ \\hline 10 & \\text{C} & 45 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（A, 2）、（C, 2）这 2 行（按此顺序）",
+      "（A, 2）、（B, 1）、（C, 2）这 3 行（按此顺序）",
+      "（A, 3）、（B, 3）、（C, 4）这 3 行（按此顺序）",
+      "（B, 2）、（C, 2）这 2 行（按此顺序）"
+    ],
+    "explanation": "处理按 WHERE、GROUP BY、HAVING 的顺序进行。先只留下 score >= 60 的行，A 是 80 和 65 这 2 行，B 是 70 这 1 行，C 是 90 和 62 这 2 行。接着用 HAVING COUNT(*) >= 2 排除只有 1 行的 B，得到 (A, 2), (C, 2)。留下 B 的结果是忽略了 HAVING 的错误，(A, 3) 等是忽略 WHERE、计数全部行的错误。(B, 2), (C, 2) 是计数了不到 60 分的行的错误。"
+  },
+  "dataeng-011": {
+    "question": "对下面 2 张表执行“SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON c.cid = o.cid;”。选出 1 个正确的结果行数。表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 101 & 1 & 500 \\\\ \\hline 102 & 3 & 800 \\\\ \\hline 103 & 1 & 300 \\\\ \\hline 104 & 4 & 200 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "4 行",
+      "3 行",
+      "12 行",
+      "5 行"
+    ],
+    "explanation": "INNER JOIN 只返回满足 ON 条件 c.cid = o.cid 的组合。青木（cid 1）与订单 101 和 103 配成 2 行，上田（cid 3）与订单 102 配成 1 行，共 3 行。没有订单的石井，以及 customers 中没有的 cid 4 的订单 104 不会返回。4 行是也保留石井的 LEFT JOIN，5 行是再保留订单 104 的 FULL OUTER JOIN，12 行是没有条件的全部组合（$3 \\times 4$）的行数。"
+  },
+  "dataeng-012": {
+    "question": "对下面 2 张表执行“SELECT c.name, o.amount FROM customers c LEFT JOIN orders o ON c.cid = o.cid ORDER BY c.cid, o.oid;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{森} \\\\ \\hline 2 & \\text{林} \\\\ \\hline 3 & \\text{原} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 201 & 1 & 400 \\\\ \\hline 202 & 1 & 600 \\\\ \\hline 203 & 3 & 900 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（森, 400）、（森, 600）、（林, NULL）、（原, 900）这 4 行（按此顺序）",
+      "（森, 400）、（森, 600）、（原, 900）这 3 行（按此顺序）",
+      "（森, 400）、（森, 600）、（林, 0）、（原, 900）这 4 行（按此顺序）",
+      "（森, 400）、（林, NULL）、（原, 900）这 3 行（按此顺序）"
+    ],
+    "explanation": "LEFT JOIN 留下左表 customers 的所有行，右表中没有对应的行时，把右表的列设为 NULL。森有 2 笔订单，所以成为 2 行；没有订单的林成为 amount 为 NULL 的 1 行。林消失是 INNER JOIN 的结果。没有对应的行时放入的不是 0，而是 NULL。另外，1 位顾客对应多笔订单时，行数会按订单数增加。"
+  },
+  "dataeng-013": {
+    "question": "想从下面 2 张表中，按 cid 从小到大取出一次也没有下过订单的顾客的 name。选出 1 条符合目的的 SQL。表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline 4 & \\text{远藤} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 301 & 1 & 1000 \\\\ \\hline 302 & 3 & 500 \\\\ \\hline 303 & 1 & 700 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "“SELECT c.name FROM customers c INNER JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;”",
+      "“SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NOT NULL ORDER BY c.cid;”",
+      "“SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid WHERE o.oid IS NULL ORDER BY c.cid;”",
+      "“SELECT c.name FROM customers c LEFT JOIN orders o ON c.cid = o.cid AND o.oid IS NULL ORDER BY c.cid;”"
+    ],
+    "explanation": "用 LEFT JOIN 留下所有顾客，只有没有订单的顾客 o.oid 为 NULL。连接之后用 WHERE o.oid IS NULL 筛选，返回石井和远藤。在 INNER JOIN 中，没有订单的顾客在连接时就消失了，所以是 0 行。改成 IS NOT NULL，会返回有订单的青木（2 行）和上田。把 o.oid IS NULL 写在 ON 中，只是不再配上任何订单，由于 LEFT JOIN，4 人全部返回。"
+  },
+  "dataeng-014": {
+    "question": "对下面 2 张表执行“SELECT c.name, COUNT(*) FROM customers c LEFT JOIN orders o ON c.cid = o.cid GROUP BY c.cid, c.name ORDER BY c.cid;”。选出 1 个正确的结果。结果的行按从上到下的顺序书写。 表 customers：$\\begin{array}{|c|c|}\\hline \\text{cid} & \\text{name} \\\\ \\hline 1 & \\text{青木} \\\\ \\hline 2 & \\text{石井} \\\\ \\hline 3 & \\text{上田} \\\\ \\hline \\end{array}$、表 orders：$\\begin{array}{|c|c|c|}\\hline \\text{oid} & \\text{cid} & \\text{amount} \\\\ \\hline 401 & 1 & 300 \\\\ \\hline 402 & 3 & 900 \\\\ \\hline 403 & 1 & 600 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "（青木, 2）、（石井, 0）、（上田, 1）这 3 行（按此顺序）",
+      "（青木, 2）、（上田, 1）这 2 行（按此顺序）",
+      "（青木, 1）、（石井, 1）、（上田, 1）这 3 行（按此顺序）",
+      "（青木, 2）、（石井, 1）、（上田, 1）这 3 行（按此顺序）"
+    ],
+    "explanation": "LEFT JOIN 的结果是青木 2 行、石井 1 行（订单的列为 NULL）、上田 1 行。COUNT(*) 也计数含 NULL 的行，所以没有订单的石井也是 1。想得到订单笔数 0 时，使用不计数 NULL 的 COUNT(o.oid)。石井消失是 INNER JOIN 的情况。即使是 LEFT JOIN，有多笔订单的顾客的行也不会合成 1 行，而是按订单数留下。"
+  },
+  "dataeng-015": {
+    "question": "有销售表 sales 和价格表 prices。prices 中，商品 A 在价格调整前（100）和调整后（120）的 2 行都留着，没有区分它们的列。对这 2 张表执行“SELECT SUM(s.qty * p.price) FROM sales s INNER JOIN prices p ON s.code = p.code;”，选出 1 个结果的值。表 sales：$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{code} & \\text{qty} \\\\ \\hline 1 & \\text{A} & 2 \\\\ \\hline 2 & \\text{B} & 1 \\\\ \\hline 3 & \\text{A} & 3 \\\\ \\hline \\end{array}$、表 prices：$\\begin{array}{|c|c|}\\hline \\text{code} & \\text{price} \\\\ \\hline \\text{A} & 100 \\\\ \\hline \\text{A} & 120 \\\\ \\hline \\text{B} & 500 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "1000",
+      "1100",
+      "1600",
+      "1050"
+    ],
+    "explanation": "prices 中 code A 有 2 行，所以 A 的每 1 行销售都与这 2 行配对，连接后的行数增加。A 的行是 $2 \\times 100 + 2 \\times 120 + 3 \\times 100 + 3 \\times 120 = 1100$，B 是 $1 \\times 500 = 500$，合计是 1600。1000 是只用调整前价格的值，1100 是只用调整后价格的值，1050 是使用 A 的 2 个价格的平均 110 的值。连接之前，需要确认连接键在右表中是否唯一。"
+  },
+  "dataeng-016": {
+    "question": "关于关系数据库的主键（PRIMARY KEY）的说明，选出 1 个最恰当的。",
+    "choices": [
+      "是引用其他表主键值的列，使其中只能放入被引用表中存在的值。",
+      "是不允许值重复但可以放入 NULL、1 张表可以设置任意多个的列约束。",
+      "是用来唯一标识表中每一行的列（或列的组合），值既不允许重复也不允许 NULL。",
+      "是为了加快检索，在表之外另行保存列的值与行的位置之间对应关系的机制。"
+    ],
+    "explanation": "主键是用来唯一标识表中每一行的列或列的组合，值既不允许重复也不允许 NULL，1 张表只定 1 个。引用其他表主键的是外键；禁止重复但允许 NULL、可以加在多个列上的是 UNIQUE 约束。加快检索的机制是索引，是与主键不同的概念（很多数据库会自动为主键创建索引）。"
+  },
+  "dataeng-017": {
+    "question": "下面的表 clubs 记录了学生（id, name）及其所属的社团（club），不满足第 1 范式。选出 1 个最恰当的理由和修正方法。$\\begin{array}{|c|c|c|}\\hline \\text{id} & \\text{name} & \\text{club} \\\\ \\hline 1 & \\text{青木} & \\text{足球, 摄影} \\\\ \\hline 2 & \\text{石井} & \\text{将棋} \\\\ \\hline 3 & \\text{上田} & \\text{摄影, 烹饪} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "有只由主键的一部分决定的列，所以把这个列和主键的那一部分一起拆到另一张表中。",
+      "有由主键以外的列决定的列，所以把这个列拆到另一张表中。",
+      "同一个社团的名称出现在多行中，所以把社团的名称换成数字的社团代码。",
+      "1 个单元格中放了多个值，所以拆成学生与社团的组合各占 1 行的表。"
+    ],
+    "explanation": "第 1 范式是所有单元格都只有 1 个值（不能再拆分的值）的状态。像 club 列的“足球, 摄影”这样 1 个单元格中有多个值，取出“摄影社的学生”的条件也很难写。拆成学生表 (id, name) 和每行存放一组学生与社团的表 (id, club)。消除部分函数依赖是第 2 范式的话题，消除传递函数依赖是第 3 范式的话题。把名称换成代码，也解决不了 1 个单元格中有多个值的问题。"
+  },
+  "dataeng-018": {
+    "question": "下面的表 orderitems 的主键是 orderid 与 code 的组合。选出 1 个最恰当的、说明这张表不满足第 2 范式的理由。$\\begin{array}{|c|c|c|c|}\\hline \\text{orderid} & \\text{code} & \\text{pname} & \\text{qty} \\\\ \\hline 1 & \\text{P1} & \\text{笔} & 3 \\\\ \\hline 1 & \\text{P2} & \\text{笔记本} & 1 \\\\ \\hline 2 & \\text{P1} & \\text{笔} & 5 \\\\ \\hline \\end{array}$",
+    "choices": [
+      "pname 只由主键的一部分 code 决定（存在部分函数依赖）。",
+      "qty 由主键 orderid 与 code 的组合整体决定（只靠其中一个无法决定）。",
+      "orderid 的同一个值（订单编号 1）出现在 2 行中，主键的值重复了。",
+      "pname 由非主键的列 qty 决定（存在传递函数依赖）。"
+    ],
+    "explanation": "第 2 范式是满足第 1 范式，并且主键以外的列不依赖于主键的一部分（没有部分函数依赖）的状态。pname 与订单编号无关，只由 code 决定，所以存在部分函数依赖。拆成商品表 (code, pname) 和订单明细表 (orderid, code, qty)，就成为第 2 范式。qty 由主键整体决定是正确的形式，不是问题。主键是 orderid 与 code 的组合，所以即使只有 orderid 重复，也不是主键重复。另外，pname 也不是由 qty 决定的关系。"
+  },
+  "dataeng-019": {
+    "question": "下面的表 employees 的主键是 empid，满足第 2 范式但不满足第 3 范式。选出 1 个最恰当的、这张表会出现的问题与改成第 3 范式的方法的组合。$\\begin{array}{|c|c|c|c|}\\hline \\text{empid} & \\text{name} & \\text{deptid} & \\text{deptname} \\\\ \\hline 1 & \\text{青木} & \\text{D1} & \\text{销售部} \\\\ \\hline 2 & \\text{石井} & \\text{D2} & \\text{开发部} \\\\ \\hline 3 & \\text{上田} & \\text{D1} & \\text{销售部} \\\\ \\hline \\end{array}$",
+    "choices": [
+      "1 名员工不能属于 2 个部门，所以让 deptid 列可以放入多个部门 ID。",
+      "只靠 empid 无法区分行，所以把主键改成 empid 与 deptid 这 2 列的组合，使行能被唯一标识。",
+      "修改部门名时，如果不把 D1 的行全部改掉就会产生矛盾，所以拆出部门表 (deptid, deptname)。",
+      "deptname 是能从 deptid 得知的同一信息，所以只要删除 deptname 列即可，不拆表也不会丢失部门名的信息。"
+    ],
+    "explanation": "deptname 不是由主键 empid 决定，而是由非主键的列 deptid 决定（empid → deptid → deptname 的传递函数依赖）。因此修改部门名时，只要漏改 D1 的某一行就会产生矛盾（更新异常）；删除 D2 唯一的员工，开发部的名称也会消失（删除异常）。拆出部门表 (deptid, deptname)，员工表中只保留 deptid，就成为第 3 范式。在 1 个列中放入多个值会破坏第 1 范式。empid 已经能唯一区分行；删除 deptname 列，表的形式会成为第 3 范式，但部门名的信息本身就丢失了。"
+  },
+  "dataeng-020": {
+    "question": "用“CREATE TABLE members (id INTEGER PRIMARY KEY, email VARCHAR(100) NOT NULL UNIQUE, age INTEGER CHECK (age >= 0));”创建的表 members 中，只有行 (1, 'tanaka@example.com', 30)。接着执行时，选出 1 条不会报错、能添加行的 INSERT 语句。",
+    "choices": [
+      "“INSERT INTO members VALUES (2, 'tanaka@example.com', 25);”",
+      "“INSERT INTO members VALUES (4, 'ito@example.com', NULL);”",
+      "“INSERT INTO members VALUES (3, NULL, 40);”",
+      "“INSERT INTO members VALUES (1, 'mori@example.com', 20);”"
+    ],
+    "explanation": "CHECK 约束只拒绝条件为假（FALSE）的行。age 为 NULL 时 age >= 0 是 UNKNOWN，所以 id 4 的行会被添加。想拒绝 NULL 的列还要加上 NOT NULL。id 2 的行 email 与已有的行重复，违反 UNIQUE 约束；id 3 的行 email 为 NULL，违反 NOT NULL 约束；id 1 的行主键重复，违反 PRIMARY KEY 约束。"
+  },
+  "dataeng-021": {
+    "question": "把访问日志、图片、JSON 等格式不同的数据，在决定用途之前不加工、以原始格式大量存放的存储位置叫什么？选出 1 个最恰当的。",
+    "choices": [
+      "数据仓库（DWH）",
+      "数据湖",
+      "数据集市",
+      "用于接单发货等业务处理（OLTP）的数据库"
+    ],
+    "explanation": "把结构化数据和非结构化数据都以原始格式存放的地方叫作数据湖。数据仓库是为了分析而把多个系统的数据整合、整理后按时间序列积累的地方，按照预先确定的格式（模式）存放。数据集市是从 DWH 等中切出特定部门或目的所需的部分。OLTP 用的数据库是用来逐笔记录和更新日常交易的，不适合大量数据的存储和分析。"
+  },
+  "dataeng-022": {
+    "question": "在云的服务模型中，选出 1 个这样的模型：用户在服务商准备的编程语言和运行环境上部署并运行自己开发的应用程序，服务器、OS、存储、网络等基础设施由服务商管理。",
+    "choices": [
+      "IaaS（Infrastructure as a Service）",
+      "SaaS（Software as a Service）",
+      "PaaS（Platform as a Service）",
+      "本地部署（在本公司设备上运行）"
+    ],
+    "explanation": "按 NIST SP 800-145（The NIST Definition of Cloud Computing）的定义，用户用服务商提供的语言和工具部署自己的应用程序、不管理其下基础设施的是 PaaS。在 IaaS 中，用户自己安装并管理 OS 和应用程序，服务商管理其下的物理基础设施。SaaS 是直接使用服务商准备的应用程序本身的形式。本地部署是在本公司的设备上运行，不是云的服务模型。"
+  },
+  "dataeng-023": {
+    "question": "有一个以这样的分析为主的系统：从几亿行的销售表中，每次只读取几个列（日期、地区、金额等），按月、按地区汇总。选出 1 个最恰当的、说明列式（列存储）存储适合这种用途的理由。",
+    "choices": [
+      "只需读取汇总所需的列，并且同一列的值排在一起存放，所以也容易压缩。",
+      "1 行的所有列排在一起存放，所以能快速进行 1 笔订单的添加或更新。",
+      "把表规范化得越细、连接的次数越多，汇总时读取的数据量就越少。",
+      "这是把数据全部放在内存中的机制，所以不管表有多大，汇总都能在固定的时间内完成。"
+    ],
+    "explanation": "列式存储按列集中存放值，所以能只读出汇总所用的几个列，同一列中相似的值连续排列，压缩效果也好。很多面向分析（OLAP）的 DWH 都采用这种方式。把 1 行的所有列集中存放、擅长 1 条记录的添加和更新的是行式存储，适合业务处理（OLTP）。增加连接反而容易使汇总处理变重；即使是列式存储，读取的数据量也会随表的大小而增加，所以汇总的时间并不会保持不变。"
+  },
+  "dataeng-024": {
+    "question": "关于数据对接方式 ETL 与 ELT 的说明，选出 1 个最恰当的。",
+    "choices": [
+      "ETL 与 ELT 是同一处理的不同名称，转换数据的地点和时机没有差别，只是不同产品叫法不同。",
+      "ELT 是不转换数据、直接读入 DWH 的方式，不进行分析前整理数据的处理。",
+      "ETL 是实时对接数据的方式，ELT 是在夜间等时段集中对接的批处理方式。",
+      "ETL 先转换再写入 DWH，ELT 先写入 DWH 再在 DWH 内部转换。"
+    ],
+    "explanation": "ETL 按抽取（Extract）、转换（Transform）、写入（Load）的顺序，在放入 DWH 之前用专用服务器等进行转换。ELT 先把抽取的数据写入 DWH 或数据湖，转换在其中用 SQL 等进行，所以能把 DWH 的处理能力用于转换。在处理能力强的云 DWH 中常用 ELT，而且可以保留原始数据，之后也能重新转换。ELT 同样要进行转换，只是顺序不同。实时还是批处理，并不是 ETL 与 ELT 的区别。"
+  },
+  "dataeng-025": {
+    "question": "用 Hadoop MapReduce 统计大量文档中出现的单词的次数。Map 处理对各文档中的每个单词输出 (单词, 1) 对，Reduce 处理按单词合计值。选出 1 个最恰当的、在 Map 和 Reduce 之间进行的 Shuffle 的作用。",
+    "choices": [
+      "在发送到网络之前，先在各 Map 任务所在节点内按单词把输出加起来，减少送往 Reduce 的数据量。",
+      "把 Map 的输出按单词（键）分配，使相同单词的对全部送达同一个 Reduce 任务。",
+      "把输入的文档分成一定大小的块，制作各块的副本并保存到多个节点上。",
+      "把 Reduce 输出的汇总结果复制到集群的所有节点上，使从任何节点都能读取同样的汇总结果。"
+    ],
+    "explanation": "Shuffle 是把 Map 的输出按键分配并排序，使同一个键的值凑齐后送到 1 个 Reduce 任务的阶段。这样，Reduce 就能接收例如“猫”的全部 (猫, 1) 并求合计。在发送前先在节点内相加的是叫作 Combiner 的可选优化。分成块并保存副本是分布式文件系统 HDFS 的作用；Reduce 的结果通常写到 HDFS，并不会复制到所有节点。"
+  },
+  "dataeng-026": {
+    "question": "某购物网站遭受了发送大量访问的攻击，服务器无法响应，正规用户有几个小时无法购物。没有发生信息泄露或篡改。选出 1 个这起事件中主要受损的信息安全要素。",
+    "choices": [
+      "机密性",
+      "完整性",
+      "不可否认性",
+      "可用性"
+    ],
+    "explanation": "可用性是获得授权的用户在需要时能够使用信息和系统的性质，会因服务停止而受损。机密性是不向未获授权者披露信息的性质，完整性是信息准确且完整（未被篡改）的性质，这次既没有泄露也没有篡改。不可否认性是事后能证明某个事件或行为发生过以及引起它的人的性质。定义依据 JIS Q 27000（对应 ISO/IEC 27000 的日本工业标准）的术语。"
+  },
+  "dataeng-027": {
+    "question": "A 使用公钥加密向 B 发送文件。希望即使途中被第三方偷看，也只有 B 能读懂内容。A 应该用什么加密文件？选出 1 个最恰当的。",
+    "choices": [
+      "A 的私钥",
+      "B 的公钥",
+      "A 的公钥",
+      "B 的私钥"
+    ],
+    "explanation": "在公钥加密中，用公钥加密的数据只能用与之成对的私钥解密。用 B 的公钥加密，能解密的只有持有私钥的 B。用 A 的私钥处理过的数据，谁都能用公开的 A 的公钥验证或还原，所以不能用于隐藏内容（这是电子签名的思路）。用 A 的公钥加密的话只有 A 能读，B 的私钥只有 B 本人持有。"
+  },
+  "dataeng-028": {
+    "question": "下面的身份确认组合中，选出 1 个属于多因素认证的。",
+    "choices": [
+      "输入密码，并读取本人持有的 IC 卡",
+      "输入密码，并回答事先登记的密保问题",
+      "指纹认证和面部认证",
+      "连续输入 2 个不同的密码"
+    ],
+    "explanation": "认证的要素分为 3 种：知道的东西（知识：密码等）、拥有的东西（持有物：IC 卡等）、本人的身体特征（生物特征：指纹等）。多因素认证是组合不同种类要素的方法。密码和 IC 卡是知识与持有物的组合，所以是多因素认证。密码和密保问题、2 个密码都只是知识，指纹和面部都只是生物特征，即使认证 2 次，也只是单一种类的要素。"
+  },
+  "dataeng-029": {
+    "question": "要让分析团队使用生产环境的客户数据库。选出 1 个最符合访问控制思路的设置。",
+    "choices": [
+      "为了减少设置的工作量，全团队共用 1 个管理员账户，并定期更改其密码。",
+      "分析人员是身份可靠的员工，所以授予对所有表的读写权限，让他们按需使用。",
+      "为每位分析人员发放单独的账户，只授予分析所需表的读取权限，并留下访问记录。",
+      "只要加强认证就足够了，所以在要求所有人使用多因素认证的基础上，授予数据库的全部权限。"
+    ],
+    "explanation": "访问控制的基本是只给予业务所需最小限度权限的最小权限原则。分析不需要写入，所以只允许读取需要的表。使用单独的账户，就能记录并追踪谁在什么时候做了什么。共享账户无法确定是谁操作的。即使加强认证（确认是本人），如果不收紧授权（可以做什么），误操作或账户被盗用时的损害也会很大。"
+  },
+  "dataeng-030": {
+    "question": "关于日本《个人信息保护法》（《关于保护个人信息的法律》）中匿名加工信息和假名加工信息的说明，选出 1 个最恰当的。",
+    "choices": [
+      "只删除了姓名的数据，即使与其他信息核对就能知道本人，也可以作为匿名加工信息不经本人同意向第三方提供。",
+      "假名加工信息经过加工、无法直接识别本人，所以即使未得到本人同意，制作的事业者也可以自由地向第三方提供。",
+      "不经同意向第三方提供匿名加工信息时，要事先公开所含的项目和提供方法，并向接收方明示这是匿名加工信息。",
+      "接收匿名加工信息的事业者，如果是为了确认数据的质量，可以为识别原来的本人而与其他信息核对。"
+    ],
+    "explanation": "匿名加工信息是按照规则的标准加工、使其无法识别特定个人且无法复原为原来个人信息的信息（第2条第6款、第43条第1款）。可以不经本人同意向第三方提供，但需要公开所含的项目和提供方法，并向接收方明示（第43条第4款、第44条）。只删除了姓名、通过核对就能知道本人的信息，不属于匿名加工信息。假名加工信息除依据法令等情况外，不得向第三方提供（第41条第6款、第42条第1款）。接收的事业者无论出于确认质量等任何理由，都不得为识别本人而与其他信息核对（第45条）。"
+  }
+}

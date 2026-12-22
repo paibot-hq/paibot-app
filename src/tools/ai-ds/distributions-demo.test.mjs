@@ -52,3 +52,12 @@ test('clt-sampler: densities, the summary and the cap', () => {
   const st = summary(s);
   assert.ok(near(st.mean, 0.1, 0.01) && near(st.sd, 0.3 / Math.sqrt(30), 0.01));
 });
+
+test('clt-sampler: the population labels in en and zh have no Japanese', async () => {
+  const { POPULATIONS } = await import('./lesson-demos/stats/distributions-math.ts');
+  assert.equal(POPULATIONS.dice.label.ja, 'サイコロ');
+  for (const p of Object.values(POPULATIONS)) {
+    assert.ok(p.label.en && p.label.zh);
+    assert.ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(p.label.en) && !/[\u3040-\u30ff]/.test(p.label.zh));
+  }
+});

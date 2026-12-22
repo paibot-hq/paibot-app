@@ -1,6 +1,8 @@
 // The numbers behind apps/explainability's demos (./explainability.tsx), apart so that the tests can check them
 // (../../explainability-demo.test.mjs): Grad-CAM on a 3×3 feature map, and Integrated Gradients on F(x) = 1 − ReLU(1 − x).
 
+import type { Lang } from '../lang';
+
 export type Grid = readonly (readonly number[])[];
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
@@ -21,6 +23,15 @@ export function bilinear(g: Grid, u: number, v: number) {
   const top = g[i0][j0] * (1 - tx) + g[i0][j0 + 1] * tx, bottom = g[i0 + 1][j0] * (1 - tx) + g[i0 + 1][j0 + 1] * tx;
   return top * (1 - ty) + bottom * ty;
 }
+
+// Where a cell (row i, column j) of the 3×3 map is, in words: 右中央, "the middle right", 右侧中间.
+const ROWS = ['上', '中央', '下'], COLS = ['左', '中央', '右'];
+const WHERE: Record<'en' | 'zh', string[][]> = {
+  en: [['the top left', 'the top center', 'the top right'], ['the middle left', 'the center', 'the middle right'], ['the bottom left', 'the bottom center', 'the bottom right']],
+  zh: [['左上', '上方中间', '右上'], ['左侧中间', '中央', '右侧中间'], ['左下', '下方中间', '右下']],
+};
+export const where = ([i, j]: readonly [number, number], lang: Lang = 'ja') =>
+  lang === 'ja' ? (i === 1 && j === 1 ? '中央' : `${COLS[j]}${ROWS[i]}`).replace('中央中央', '中央') : WHERE[lang][i][j];
 
 // Grad-CAM for one class: the weights, the weighted sum, the map after ReLU, and its largest cell.
 export function gradCam(maps: readonly Grid[], grads: readonly Grid[]) {

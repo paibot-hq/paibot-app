@@ -1,0 +1,1057 @@
+{
+  "linalg/matrices": {
+    "hook": {
+      "title": "How does a recommender work out how well you \"match\" a movie?",
+      "lead": [
+        "On a video service, both your tastes and a movie's features are written as a list of numbers, like \"action 2, romance 1.\" Multiply the numbers in the same position and add them up, and you get 1 match score.",
+        "Even with 1 million users and 10,000 movies, matrix multiplication lets you write all of this calculation as a single operation. One layer of a neural network, $W\\mathbf x+\\mathbf b$, and the Attention in an LLM are, underneath, combinations of this same \"multiply and add.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiply matching positions and add: the inner product",
+        "paragraphs": [
+          "Say your tastes are $\\mathbf a=(2,1)$ (action 2, romance 1) and a movie's features are $\\mathbf b=(3,-1)$ (lots of action, little romance). A list of numbers like this is called a vector.",
+          "Multiplying matching positions and adding, $\\mathbf a\\cdot\\mathbf b=2\\times3+1\\times(-1)=5$, gives the inner (dot) product. Components whose signs agree raise the score, and components that disagree lower it. Move the components of $\\mathbf a$ and $\\mathbf b$ with these sliders and watch how the inner product changes."
+        ],
+        "demo": {
+          "id": "site:linalg/matrices"
+        },
+        "quick": {
+          "q": "What is $(1,2)\\cdot(3,4)$?",
+          "choices": null,
+          "answer": "11",
+          "why": "$1\\times3+2\\times4=3+8=11$."
+        }
+      },
+      {
+        "heading": "Measuring an arrow's length: the norm",
+        "paragraphs": [
+          "You can also see a vector as an arrow starting at the origin. Its length is called the $L_2$ norm, and by the Pythagorean theorem $\\|\\mathbf a\\|_2=\\sqrt{2^2+1^2}=\\sqrt5\\approx2.24$. The inner product of a vector with itself, $\\mathbf a\\cdot\\mathbf a=5$, equals the square of this length.",
+          "Simply adding up the absolute values of the components, $\\|\\mathbf a\\|_1=|2|+|1|=3$, gives the $L_1$ norm. As a penalty added to the loss to keep the weights from growing too large (regularization), $L_2$ is used in Ridge regression and $L_1$ in Lasso regression."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the $L_2$ norm of $(-6,8)$?",
+          "choices": null,
+          "answer": "10",
+          "why": "$\\sqrt{(-6)^2+8^2}=\\sqrt{100}=10$. The minus sign disappears when you square."
+        }
+      },
+      {
+        "heading": "Matrix multiplication builds a whole table of inner products",
+        "paragraphs": [
+          "Take a $3\\times2$ matrix $A$ whose rows are the tastes of 3 people, and a $2\\times4$ matrix $B$ whose columns are the features of 4 movies. The number in row $i$, column $j$ of the product $AB$ is the inner product of row $i$ of $A$ and column $j$ of $B$, that is, \"how well person $i$ matches movie $j$.\"",
+          "So $AB$ is a $3\\times4$ match table. In terms of shape, $(m,k)$ times $(k,n)$ gives $(m,n)$, and you can't multiply unless the inner $k$ values agree. Swapping the order to get $BA$ generally gives something different, and sometimes the shapes don't fit and it can't be computed at all. Tap a cell in this diagram to check which row and which column it is the inner product of."
+        ],
+        "demo": {
+          "id": "linalg/matrices:shape-checker"
+        },
+        "quick": {
+          "q": "If you multiply a matrix of shape $(2,3)$ on the right by a matrix of shape $(3,5)$, what is the shape of the product?",
+          "choices": [
+            "$(3,3)$",
+            "$(2,5)$",
+            "Can't be multiplied"
+          ],
+          "answer": "$(2,5)$",
+          "why": "The inner 3s agree, so you can multiply, and the outer $2$ and $5$ remain."
+        }
+      },
+      {
+        "heading": "Follow the shapes and you can read mini-batches and tensors",
+        "paragraphs": [
+          "A fully connected layer in a neural network multiplies the input $\\mathbf x$ by a weight matrix $W$ and adds a bias $\\mathbf b$: $\\mathbf y=W\\mathbf x+\\mathbf b$. If you stack $N$ data points as the rows of a matrix $X$, a single product $XW^\\top$ ($W^\\top$ is the matrix with the rows and columns of $W$ swapped) computes the whole mini-batch at once.",
+          "An array of numbers with 3 or more dimensions is called a tensor. If you multiply a language model's input $(B,L,d)$ (batch size, sequence length, embedding dimension) by a $(d,d_k)$ weight, the last $d$ is summed over and disappears, giving $(B,L,d_k)$. Switch the earlier diagram to \"tensor × matrix\" and change the shapes to check this."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you multiply an $(8,10,64)$ tensor on the right by a $(64,16)$ matrix, what is the shape of the result?",
+          "choices": [
+            "$(8,64,16)$",
+            "$(8,10,64)$",
+            "$(8,10,16)$"
+          ],
+          "answer": "$(8,10,16)$",
+          "why": "The last dimension, 64, is summed over and disappears, replaced by the weight's number of columns, 16."
+        }
+      },
+      {
+        "heading": "Just multiply matching positions: the Hadamard product",
+        "paragraphs": [
+          "For 2 matrices of the same shape, the matrix you get by multiplying the numbers in the same positions directly is called the Hadamard product (element-wise product), written $A\\odot B$. Since nothing is added up, the shape stays the same.",
+          "Dropout erases some values by taking the Hadamard product with a mask of 0s and 1s. The gates in an LSTM also use a Hadamard product with values between 0 and 1 to decide, component by component, \"how much to let through.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is $(1,2)\\odot(3,4)$?",
+          "choices": [
+            "$(3,8)$",
+            "$11$",
+            "$(4,6)$"
+          ],
+          "answer": "$(3,8)$",
+          "why": "Multiplying matching positions gives $(1\\times3,\\ 2\\times4)$. Adding these up as well would give the inner product, 11."
+        }
+      },
+      {
+        "heading": "The number of truly independent directions: rank",
+        "paragraphs": [
+          "In the matrix $\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$, row 2 is exactly 2 times row 1 and carries no new information. The largest number of rows none of which can be made as a sum of multiples of the other rows is called the rank (counting columns gives the same value), and the rank of this matrix is 1.",
+          "Even a $100\\times50$ matrix, if its rank is 4, can be split into the product of a $100\\times4$ and a $4\\times50$ matrix, so 5000 numbers shrink to $400+200=600$. LoRA, a lightweight fine-tuning method for LLMs, is the idea of restricting the weight update $\\Delta W$ to such a low-rank product of matrices, $BA$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the rank of $\\begin{pmatrix}1&3\\\\2&6\\end{pmatrix}$?",
+          "choices": [
+            "$2$",
+            "$1$",
+            "$0$"
+          ],
+          "answer": "$1$",
+          "why": "Column 2 is 3 times column 1, so there is only 1 independent column."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions and notation for vectors, matrices and tensors",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about a \"list of numbers.\" Precisely, this is a vector of $d$ real numbers, $\\mathbf a=(a_1,\\dots,a_d)^\\top\\in\\mathbb R^d$. In this item, vectors are treated as column vectors (written vertically), and when we write one horizontally we add the transpose symbol $\\top$.",
+          "Numbers arranged in $m$ rows and $n$ columns form an $m\\times n$ matrix, and the entry in row $i$, column $j$ is written $A_{ij}$. The transpose $A^\\top$ is the $n\\times m$ matrix with rows and columns swapped: $(A^\\top)_{ij}=A_{ji}$.",
+          "An array of numbers whose entries are picked out by 3 or more indices is called a tensor, and the list of each index's range (for example $(B,L,d)$) is called its shape. A vector is the case with 1 index, and a matrix the case with 2 indices."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Inner product",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"multiplied matching positions and added.\" Precisely, this is the following inner product (the standard inner product). It is defined only between vectors of the same dimension."
+        ],
+        "formulas": [
+          "\\mathbf a\\cdot\\mathbf b=\\sum_{i=1}^{d}a_ib_i=\\mathbf a^\\top\\mathbf b"
+        ],
+        "after": [
+          "The inner product does not depend on order ($\\mathbf a\\cdot\\mathbf b=\\mathbf b\\cdot\\mathbf a$), and the inner product of a vector with itself is the square of its $L_2$ norm ($\\mathbf a\\cdot\\mathbf a=\\|\\mathbf a\\|_2^2$).",
+          "Geometrically, if $\\theta$ is the angle between 2 nonzero vectors, then $\\mathbf a\\cdot\\mathbf b=\\|\\mathbf a\\|_2\\|\\mathbf b\\|_2\\cos\\theta$. If the inner product is positive, the angle is less than 90°; if it is 0, the vectors are orthogonal; if it is negative, the angle is greater than 90°. Solving this equation for $\\cos\\theta$ gives the cosine similarity covered in the item on distances and similarity."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Norms",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the length of an arrow\" and \"the sum of absolute values.\" Precisely, these are the cases $p=2$ and $p=1$ of the following $L_p$ norm ($p\\ge1$)."
+        ],
+        "formulas": [
+          "\\|\\mathbf a\\|_p=\\Bigl(\\sum_{i=1}^{d}|a_i|^p\\Bigr)^{1/p}",
+          "\\|\\mathbf a\\|_1=\\sum_{i=1}^{d}|a_i|,\\qquad \\|\\mathbf a\\|_2=\\sqrt{\\sum_{i=1}^{d}a_i^2},\\qquad \\|\\mathbf a\\|_\\infty=\\max_i|a_i|"
+        ],
+        "after": [
+          "$\\|\\mathbf a\\|_\\infty$ is the limit as $p\\to\\infty$: the largest absolute value among the components. Every norm satisfies $\\|\\mathbf a\\|\\ge0$ (equal to 0 only when $\\mathbf a=\\mathbf 0$), $\\|c\\mathbf a\\|=|c|\\,\\|\\mathbf a\\|$, and the triangle inequality $\\|\\mathbf a+\\mathbf b\\|\\le\\|\\mathbf a\\|+\\|\\mathbf b\\|$.",
+          "In regularization, Ridge regression adds $\\lambda\\|\\mathbf w\\|_2^2$ to the loss, and Lasso regression adds $\\lambda\\|\\mathbf w\\|_1$ ($\\lambda>0$ is the strength of the penalty). The difference is that Ridge shrinks all the weights toward 0, while Lasso tends to make some weights exactly 0 (it tends to give a sparse solution).",
+          "Common mistake: Ridge's penalty is not the norm itself but its square, $\\|\\mathbf w\\|_2^2$. Also, $\\mathbf a\\cdot\\mathbf a=\\|\\mathbf a\\|_2^2$ is a squared value; the length $\\|\\mathbf a\\|_2$ is its square root."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Matrix multiplication",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we built a \"match table.\" Precisely, this is the following matrix product $C=AB$. It is defined only when $A$ is $m\\times k$ and $B$ is $k\\times n$ (when the number of columns of $A$ equals the number of rows of $B$), and then $C$ is $m\\times n$."
+        ],
+        "formulas": [
+          "C_{ij}=(AB)_{ij}=\\sum_{l=1}^{k}A_{il}B_{lj}\\qquad(1\\le i\\le m,\\ 1\\le j\\le n)"
+        ],
+        "after": [
+          "In other words, $C_{ij}$ is the inner product of row $i$ of $A$ and column $j$ of $B$. The matrix-vector product $W\\mathbf x$ is the case where the matrix on the right has only 1 column ($n=1$).",
+          "What holds: the associative law $(AB)C=A(BC)$, the distributive law $A(B+C)=AB+AC$, and for transposes $(AB)^\\top=B^\\top A^\\top$ (the order is reversed).",
+          "Common mistake: the commutative law does not hold in general, so $AB\\ne BA$. If the shapes are $(m,k)$ and $(k,n)$ with $m\\ne n$, $BA$ isn't even defined, and even for 2 square matrices the values usually differ (Example 2)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mini-batches and tensor products",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"followed the shapes.\" Precisely, this means applying the following shape rules. A fully connected layer, with weight $W$ ($d_{\\text{out}}\\times d_{\\text{in}}$) and bias $\\mathbf b\\in\\mathbb R^{d_{\\text{out}}}$, can be written as follows."
+        ],
+        "formulas": [
+          "\\mathbf y=W\\mathbf x+\\mathbf b\\quad(\\mathbf x\\in\\mathbb R^{d_{\\text{in}}}),\\qquad Y=XW^\\top+\\mathbf 1\\mathbf b^\\top\\quad(X:\\ N\\times d_{\\text{in}},\\ \\ Y:\\ N\\times d_{\\text{out}})"
+        ],
+        "after": [
+          "$X$ is the matrix whose rows are the $N$ inputs, and row $n$ of $Y$ is the output for input $n$. $\\mathbf 1\\mathbf b^\\top$ is the matrix with the same $\\mathbf b^\\top$ in every row; in code you write it using the mechanism that automatically adds $\\mathbf b$ to each row (broadcasting).",
+          "Multiplying a tensor $(B,L,d)$ on the right by a matrix $(d,d_k)$ means multiplying each of the $B\\times L$ vectors of length $d$ by the same matrix, and the result is $(B,L,d_k)$. The dimension that is summed over and disappears (here $d$) must match on both sides. The total number of elements is the product of the shape's numbers, $B\\times L\\times d_k$.",
+          "In Transformer Attention, the input is multiplied by (projected with) weights $W_Q,W_K,W_V$ to make the queries $Q$, keys $K$ and values $V$, and from $Q$ ($L\\times d_k$) and $K$ ($L\\times d_k$) we compute $QK^\\top$ ($L\\times L$). Its entries are the inner products of each query with each key."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Hadamard product",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"just multiplied matching positions.\" Precisely, this is the following operation between matrices (tensors) of the same shape."
+        ],
+        "formulas": [
+          "(A\\odot B)_{ij}=A_{ij}B_{ij}"
+        ],
+        "after": [
+          "The result has the same shape as the inputs, and the commutative law $A\\odot B=B\\odot A$ holds. Both its shape condition and its result make it a completely different operation from the matrix product. It is used in dropout masks and in gates such as the LSTM's forget gate.",
+          "Common mistake: $A\\odot B$ can't be computed unless the shapes match, which is different from the matrix-product condition of $(m,k)$ and $(k,n)$. Also, the sum of the entries of $A\\odot B$ is in general different from the sum of the entries of $AB$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Rank",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the number of truly independent directions.\" Precisely, this is the following rank. The largest number of linearly independent column vectors of a matrix $A$ (none of which can be written as a sum of multiples of the other columns) is called $\\operatorname{rank}(A)$. It also equals the largest number of linearly independent rows, so the following inequality holds."
+        ],
+        "formulas": [
+          "\\operatorname{rank}(A)\\le\\min(m,n)\\qquad(A:\\ m\\times n)"
+        ],
+        "after": [
+          "An $m\\times n$ matrix of rank $r$ can be split into the product of an $m\\times r$ matrix and an $r\\times n$ matrix (and $r$ is the smallest inner width for which such a split is possible). The numbers to store become $r(m+n)$ instead of $mn$, a big saving when $r$ is much smaller than $m,n$ (it only pays off when $r(m+n)<mn$).",
+          "LoRA learns the weight update $\\Delta W$ ($d\\times k$) restricted to the form $\\Delta W=BA$ ($B$ is $d\\times r$, $A$ is $r\\times k$, and $r$ is much smaller than $d,k$). In this case $\\operatorname{rank}(\\Delta W)\\le r$.",
+          "The relationship between rank and singular values (the number of nonzero singular values is the rank) and low-rank approximation using singular values are covered in the item on eigenvalues and singular values."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the inner product of the Attention query $\\mathbf q=(1,2,-1)$ and the key $\\mathbf k=(3,-1,2)$, and then compute the squared $L_2$ norm $\\|\\mathbf q\\|_2^2$ and the length $\\|\\mathbf q\\|_2$ of $\\mathbf q$.",
+        "steps": [
+          "The inner product is the sum of the products of corresponding components: $1\\times3+2\\times(-1)+(-1)\\times2=3-2-2=-1$.",
+          "$\\|\\mathbf q\\|_2^2=1^2+2^2+(-1)^2=1+4+1=6$ (this equals the inner product with itself, $\\mathbf q\\cdot\\mathbf q$).",
+          "The length is its square root: $\\|\\mathbf q\\|_2=\\sqrt6\\approx2.449$."
+        ],
+        "answer": "The inner product is $-1$, $\\|\\mathbf q\\|_2^2=6$, and $\\|\\mathbf q\\|_2=\\sqrt6\\approx2.449$."
+      },
+      {
+        "prompt": "For the matrices $A=\\begin{pmatrix}2&1\\\\0&3\\end{pmatrix}$ and $B=\\begin{pmatrix}1&4\\\\2&-1\\end{pmatrix}$, find the $(1,2)$ entry of the matrix product $AB$ and the $(1,2)$ entry of $BA$, with the order swapped.",
+        "steps": [
+          "The $(1,2)$ entry of $AB$ is the inner product of row 1 of $A$, $(2,1)$, and column 2 of $B$, $(4,-1)^\\top$: $2\\times4+1\\times(-1)=8-1=7$.",
+          "The $(1,2)$ entry of $BA$ is the inner product of row 1 of $B$, $(1,4)$, and column 2 of $A$, $(1,3)^\\top$: $1\\times1+4\\times3=13$.",
+          "Computing the whole products gives $AB=\\begin{pmatrix}4&7\\\\6&-3\\end{pmatrix}$ and $BA=\\begin{pmatrix}2&13\\\\4&-1\\end{pmatrix}$, so $AB\\ne BA$."
+        ],
+        "answer": "The $(1,2)$ entry of $AB$ is $7$ and the $(1,2)$ entry of $BA$ is $13$: the result changes with the order of multiplication."
+      },
+      {
+        "prompt": "A tensor with batch size $16$, sequence length $64$ and dimension $256$ is multiplied on the right by a weight matrix of shape $(256,32)$. Find the shape of the output tensor and its total number of elements.",
+        "steps": [
+          "The last dimension, $256$, matches the weight's number of rows, $256$, so the multiplication works, and that dimension is summed over and disappears.",
+          "The output shape is $(16,64,32)$.",
+          "The total number of elements is $16\\times64\\times32=32{,}768$."
+        ],
+        "answer": "The output shape is $(16,64,32)$, and the total number of elements is $32{,}768$."
+      }
+    ],
+    "summary": [
+      "The inner product $\\mathbf a\\cdot\\mathbf b=\\sum_i a_ib_i$ is what you get by multiplying matching positions and adding. The $L_2$ norm is $\\sqrt{\\sum a_i^2}$ and the $L_1$ norm is $\\sum|a_i|$ (Ridge uses the square of $L_2$ as its penalty, Lasso uses $L_1$).",
+      "Matrix multiplication takes $(m,k)$ and $(k,n)$ to $(m,n)$; $(AB)_{ij}$ is the inner product of row $i$ of $A$ and column $j$ of $B$, and usually $AB\\ne BA$. Multiplying a tensor $(B,L,d)$ by $(d,d_k)$ gives $(B,L,d_k)$.",
+      "The Hadamard product $A\\odot B$ is the element-wise product of 2 matrices of the same shape. Rank is the largest number of linearly independent columns (rows), and a matrix of rank $r$ can be split into the product of $m\\times r$ and $r\\times n$ matrices (the idea behind LoRA)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/eigen": {
+    "hook": {
+      "title": "How do you find the direction in which data stretches out the most?",
+      "lead": [
+        "If you plot data made of 2 numbers, like height and weight, as points, you usually get a cloud stretched out diagonally. The direction in which it stretches the most (the first principal component of principal component analysis, PCA) can be computed as \"an arrow whose direction doesn't change when you multiply it by a matrix.\"",
+        "In the current syllabus of the E Certificate (E資格), the math questions cover probability, statistics and information theory, and linear algebra itself is not on the list of exam topics. You should still read this page, because it is the foundation for reading the formulas of PCA (dimensionality reduction) and neural networks."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Look for arrows whose direction doesn't change",
+        "paragraphs": [
+          "Multiplying a 2×2 matrix $A$ by an arrow (vector) $\\mathbf v$ produces another arrow, $A\\mathbf v$. The multiplication just means multiplying the top row of $A$ with $\\mathbf v$ and the bottom row with $\\mathbf v$, adding up each time (for example $\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix}\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}2\\cdot1+0\\cdot1\\\\0\\cdot1+1\\cdot1\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}$). Rotate $\\mathbf v$ in this diagram and find the 2 lines of $\\mathbf v$ for which $A\\mathbf v$ lies on the same line as $\\mathbf v$ and turns green (the opposite direction counts as the same line).",
+          "The $\\mathbf v$ at which it turns green is called an eigenvector, and how many times $\\mathbf v$ the arrow $A\\mathbf v$ has become (the scale factor) is called the eigenvalue $\\lambda$; as a formula, $A\\mathbf v=\\lambda\\mathbf v$. If it lands on the line pointing the opposite way, it is still the same line, so $\\mathbf v$ is still an eigenvector, and the scale factor is negative.",
+          "Press \"Make it a 90° rotation\" in the diagram: every arrow turns by exactly 90°, so no direction turns green. In this case the eigenvalues are not real numbers but the complex numbers $\\pm i$."
+        ],
+        "demo": {
+          "id": "linalg/eigen:eigen-circle:find"
+        },
+        "quick": {
+          "q": "For some $\\mathbf v\\neq\\mathbf 0$, we got $A\\mathbf v=-2\\mathbf v$. Is $\\mathbf v$ an eigenvector?",
+          "choices": [
+            "Yes (the eigenvalue is −2)",
+            "No (because it points the opposite way)"
+          ],
+          "answer": "Yes (the eigenvalue is −2)",
+          "why": "Even pointing the opposite way, it lies on the same line, so it is an eigenvector, and the scale factor (eigenvalue) is $-2$."
+        }
+      },
+      {
+        "heading": "Find eigenvalues from the \"squashing\" condition",
+        "paragraphs": [
+          "Moving terms in $A\\mathbf v=\\lambda\\mathbf v$ gives $(A-\\lambda I)\\mathbf v=\\mathbf 0$ ($I$ is the identity matrix). In other words, the matrix $A-\\lambda I$ turns a nonzero arrow $\\mathbf v$ into $\\mathbf 0$.",
+          "A matrix that turns even 1 arrow into $\\mathbf 0$ squashes the whole plane onto a line (or a point). The determinant is the number that tells you how many times the matrix scales areas ($ad-bc$ for a 2×2 matrix), so in this case $\\det(A-\\lambda I)=0$. That's why you can find the eigenvalues by solving this equation (the characteristic equation)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\lambda$ is an eigenvalue of $A$, what is $\\det(A-\\lambda I)$?",
+          "choices": [
+            "1",
+            "0",
+            "λ"
+          ],
+          "answer": "0",
+          "why": "$A-\\lambda I$ squashes the plane, so its area scale factor (the determinant) is 0."
+        }
+      },
+      {
+        "heading": "With eigenvectors as axes, the matrix only stretches",
+        "paragraphs": [
+          "If you have 2 eigenvectors pointing in different directions, you can use those 2 as new coordinate axes. Seen along those axes, $A$ just multiplies the direction of the first axis by $\\lambda_1$ and the second by $\\lambda_2$.",
+          "As a matrix, this is a diagonal matrix with the eigenvalues on the diagonal (a matrix that is 0 everywhere except the diagonal from top left to bottom right). This is called diagonalization."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you take the eigenvector directions as the new coordinate axes, what kind of matrix does $A$ look like?",
+          "choices": [
+            "The identity matrix",
+            "The zero matrix",
+            "A diagonal matrix"
+          ],
+          "answer": "A diagonal matrix",
+          "why": "The eigenvalues $\\lambda_1,\\lambda_2$ sit on the diagonal, and everything else is 0."
+        }
+      },
+      {
+        "heading": "The ellipse's radii are the singular values; for a symmetric matrix the axes are eigenvectors",
+        "paragraphs": [
+          "The long radius and short radius of the ellipse that the circle is mapped to are called the singular values $\\sigma_1,\\sigma_2$. For a matrix whose top-right and bottom-left entries are the same (a symmetric matrix), the 2 eigenvector lines cross at right angles and coincide with the long and short axes of the ellipse (when the ellipse stays a circle, the axis directions are not determined).",
+          "Press \"Shear\" (a transformation that slides things sideways): both eigenvalues are 1, yet the ellipse stretches and $\\sigma_1\\approx1.618$. For a general matrix, singular values and eigenvalues are different things.",
+          "Rectangular matrices also have singular values, and the decomposition that uses them is the singular value decomposition (SVD). Keeping only the axes with large singular values lets you approximate a matrix with fewer numbers (low-rank approximation), which is used for things like compressing the weights of neural networks."
+        ],
+        "demo": {
+          "id": "linalg/eigen:eigen-circle:axes"
+        },
+        "quick": {
+          "q": "Both eigenvalues of the shear $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ are 1. What about the ellipse's long radius $\\sigma_1$?",
+          "choices": [
+            "Greater than 1",
+            "Exactly 1",
+            "Less than 1"
+          ],
+          "answer": "Greater than 1",
+          "why": "It is about 1.618. Singular values don't necessarily equal the eigenvalues."
+        }
+      },
+      {
+        "heading": "The direction in which the data cloud stretches most = the first principal component",
+        "paragraphs": [
+          "The spread of data can be described by the covariance matrix $S$ (a table of how much each variable varies and how much 2 variables move together), and it is always a symmetric matrix. The eigenvector for its largest eigenvalue is the direction in which the cloud stretches the most (the first principal component). Guess the direction in this diagram, then press \"Show principal components.\"",
+          "An eigenvalue is the variance (the square of the spread) in that direction. Its share of the total, $\\lambda_1/(\\lambda_1+\\lambda_2)$, is called the explained variance ratio of the first principal component."
+        ],
+        "demo": {
+          "id": "linalg/eigen:pca-cloud"
+        },
+        "quick": {
+          "q": "If the eigenvalues of the covariance matrix are 4 and 1, what is the explained variance ratio of the first principal component? (A decimal, fraction or % is fine.)",
+          "choices": null,
+          "answer": "0.8",
+          "why": "$4/(4+1)=0.8$, that is, 80%."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of eigenvalues and eigenvectors",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"an arrow that stays on the same line after multiplication.\" Precisely, this is a nonzero vector $\\mathbf v$ (not $\\mathbf 0$) satisfying $A\\mathbf v=\\lambda\\mathbf v$, and the earlier \"scale factor\" is $\\lambda$ ($\\lambda<0$ if it flips to the opposite direction, $\\lambda=0$ if it is sent to $\\mathbf 0$).",
+          "Let $A$ be an $n\\times n$ square matrix. When a vector $\\mathbf v$ that is not $\\mathbf 0$ and a number $\\lambda$ satisfy the following, $\\lambda$ is called an eigenvalue of $A$, and $\\mathbf v$ an eigenvector for $\\lambda$."
+        ],
+        "formulas": [
+          "A\\mathbf v=\\lambda\\mathbf v,\\qquad \\mathbf v\\neq\\mathbf 0"
+        ],
+        "after": [
+          "If $\\mathbf v$ is an eigenvector, then any nonzero multiple $c\\mathbf v$ is also an eigenvector for the same eigenvalue. Only the direction (the line) is determined, not the length. The set of all eigenvectors for an eigenvalue $\\lambda$, together with $\\mathbf 0$, is called the eigenspace of $\\lambda$.",
+          "Even a real matrix can have complex eigenvalues (the 90° rotation matrix, for example).",
+          "Common mistake: $\\mathbf v=\\mathbf 0$ is not counted as an eigenvector (because $A\\mathbf 0=\\lambda\\mathbf 0$ would hold for any $\\lambda$). On the other hand, an eigenvalue of $0$ is allowed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The characteristic equation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"$A-\\lambda I$ squashes the plane onto a line.\" Precisely, this means that $A-\\lambda I$ is singular (has no inverse matrix).",
+          "$A\\mathbf v=\\lambda\\mathbf v$ is the same as $(A-\\lambda I)\\mathbf v=\\mathbf 0$. This has a solution with $\\mathbf v\\neq\\mathbf 0$ only when $A-\\lambda I$ is singular, which is equivalent to its determinant being 0."
+        ],
+        "formulas": [
+          "(A-\\lambda I)\\mathbf v=\\mathbf 0\\ \\text{has a solution with}\\ \\mathbf v\\neq\\mathbf 0\\ \\text{}\\iff\\det(A-\\lambda I)=0",
+          "\\det\\begin{pmatrix}a-\\lambda&b\\\\c&d-\\lambda\\end{pmatrix}=\\lambda^2-(a+d)\\lambda+(ad-bc)=0"
+        ],
+        "after": [
+          "The characteristic equation of a square matrix of order $n$ is a degree-$n$ equation in $\\lambda$, so over the complex numbers there are exactly $n$ eigenvalues, counting repeats. Once you have the eigenvalues, for each $\\lambda$ you solve $(A-\\lambda I)\\mathbf v=\\mathbf 0$ to find the eigenvectors.",
+          "In the 2×2 case, if the discriminant $(a+d)^2-4(ad-bc)$ is negative there are no real eigenvalues, and if it is 0 there is a repeated root. Also, $\\det A=0$ is equivalent to $0$ being an eigenvalue of $A$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Sum and product of eigenvalues, trace and determinant",
+        "fold": null,
+        "paragraphs": [
+          "Looking at the coefficients of the earlier characteristic equation $\\lambda^2-(a+d)\\lambda+(ad-bc)=0$ reveals the following relationships, which you can use to check your eigenvalues once you've found them."
+        ],
+        "formulas": [
+          "\\lambda_1+\\lambda_2+\\cdots+\\lambda_n=\\operatorname{tr}(A)=a_{11}+a_{22}+\\cdots+a_{nn}",
+          "\\lambda_1\\lambda_2\\cdots\\lambda_n=\\det(A)"
+        ],
+        "after": [
+          "The trace $\\operatorname{tr}(A)$ is the sum of the diagonal entries. For 2×2 matrices this follows directly from the relation between roots and coefficients, and for $n\\times n$ matrices it also holds over all eigenvalues, counting repeats and complex ones.",
+          "Common mistake: you don't add up only the real eigenvalues. The eigenvalues $\\pm i$ of the 90° rotation matrix $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ also satisfy sum $0=\\operatorname{tr}$ and product $i\\cdot(-i)=1=\\det$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Diagonalization (eigendecomposition) and when it is possible",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"with eigenvectors as axes, the matrix only stretches.\" Precisely, this means it can be written as $P^{-1}AP=\\Lambda$ (a diagonal matrix).",
+          "Let $P$ be the matrix whose columns are the eigenvectors $\\mathbf p_1,\\dots,\\mathbf p_n$ of $A$, and $\\Lambda$ the matrix with the corresponding eigenvalues on the diagonal in the same order. Then $AP=P\\Lambda$. If $P$ is invertible ($\\mathbf p_1,\\dots,\\mathbf p_n$ are linearly independent), multiplying both sides by $P^{-1}$ gives the following form."
+        ],
+        "formulas": [
+          "P=\\begin{pmatrix}\\mathbf p_1&\\cdots&\\mathbf p_n\\end{pmatrix},\\qquad \\Lambda=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)",
+          "A=P\\Lambda P^{-1}\\iff P^{-1}AP=\\Lambda,\\qquad A^k=P\\Lambda^kP^{-1}"
+        ],
+        "after": [
+          "Condition: a square matrix $A$ of order $n$ can be diagonalized $\\iff$ it has $n$ linearly independent eigenvectors. If all $n$ eigenvalues are different, it can always be diagonalized (a sufficient condition).",
+          "When there are repeated roots, sometimes it can be diagonalized (for example $2I$) and sometimes not (for example the shear $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, which has the repeated eigenvalue 1 but only 1 eigenvector direction). The 90° rotation matrix (and in general any rotation other than 0° or 180°) cannot be diagonalized over the real numbers (it can over the complex numbers).",
+          "Common mistake: always keep the order of the columns of $P$ and the order of the diagonal of $\\Lambda$ the same. Also, $P$ is not an orthogonal matrix in general, so $P^{-1}=P^\\top$ does not necessarily hold (Example 1)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "A real symmetric matrix can be diagonalized by an orthogonal matrix",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"for a symmetric matrix, the eigenvector lines cross at right angles and coincide with the ellipse's axes.\" Precisely, this is the following theorem (the spectral theorem for real symmetric matrices).",
+          "If $A$ is a real symmetric matrix ($A^\\top=A$), then (1) all its eigenvalues are real, (2) eigenvectors for different eigenvalues are orthogonal, and (3) it can always be diagonalized by an orthogonal matrix $Q$ whose columns are mutually orthogonal eigenvectors $\\mathbf q_1,\\dots,\\mathbf q_n$ of length 1."
+        ],
+        "formulas": [
+          "A=Q\\Lambda Q^\\top,\\qquad Q^\\top Q=QQ^\\top=I\\ \\ (Q^{-1}=Q^\\top)"
+        ],
+        "after": [
+          "Even with repeated roots, a symmetric matrix can be diagonalized by an orthogonal matrix. If all eigenvalues are positive the matrix is called positive definite, and if all are 0 or more, positive semidefinite. A covariance matrix is real symmetric and positive semidefinite, so its eigenvalues are real numbers that are 0 or more.",
+          "For a symmetric matrix, the singular values are the $|\\lambda_i|$ arranged from largest to smallest, and the ellipse's axes coincide with the eigenvector lines (when $|\\lambda_1|=|\\lambda_2|$ and the ellipse stays a circle, the axis directions are not determined).",
+          "Common mistake: \"the eigenvectors of a diagonalizable matrix are orthogonal\" is false. Orthogonality is guaranteed only for symmetric matrices.",
+          "Going further: writing $A=Q\\Lambda Q^\\top$ column by column gives $A=\\sum_{i=1}^{n}\\lambda_i\\,\\mathbf q_i\\mathbf q_i^\\top$ (a sum of eigenvalue × projection onto that direction). Conversely, a real matrix can be diagonalized by a real orthogonal matrix only when it is symmetric."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The connection to principal component analysis (PCA)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the direction in which the data cloud stretches the most.\" Precisely, this is the direction of the length-1 eigenvector for the largest eigenvalue of the covariance matrix (the direction of the first principal component).",
+          "Take $N$ data points with $d$ variables, subtract each variable's mean (centering), and arrange them in an $N\\times d$ matrix $X$. The covariance matrix is $S=\\frac1N X^\\top X$ (for the unbiased covariance you divide by $\\frac1{N-1}$ instead, but the eigenvectors and explained variance ratios are the same), and the variance of the data projected onto the direction of a length-1 vector $\\mathbf w$ is $\\mathbf w^\\top S\\mathbf w$."
+        ],
+        "formulas": [
+          "\\max_{\\|\\mathbf w\\|=1}\\ \\mathbf w^\\top S\\mathbf w=\\lambda_1\\quad(\\text{and then } S\\mathbf w=\\lambda_1\\mathbf w)",
+          "\\text{explained variance ratio of principal component }k\\text{}=\\frac{\\lambda_k}{\\lambda_1+\\cdots+\\lambda_d},\\qquad \\text{cumulative explained variance ratio}=\\frac{\\lambda_1+\\cdots+\\lambda_k}{\\lambda_1+\\cdots+\\lambda_d}"
+        ],
+        "after": [
+          "Arrange the eigenvalues from largest to smallest, $\\lambda_1\\ge\\lambda_2\\ge\\cdots\\ge\\lambda_d\\ge0$. The sum of eigenvalues in the denominator is $\\operatorname{tr}(S)$, that is, the total of the variances of the variables. The second principal component is the direction with the largest variance among the directions orthogonal to the first principal component, and it is the eigenvector for $\\lambda_2$.",
+          "Common mistake: if you standardize the variables before PCA, you get the eigendecomposition of the correlation matrix instead, and both the principal components and the explained variance ratios change. When mixing variables with different units, it is usual to standardize. Also, if you forget to center, you don't get the covariance matrix.",
+          "Derivation: using the method of Lagrange multipliers, differentiate $L=\\mathbf w^\\top S\\mathbf w-\\lambda(\\mathbf w^\\top\\mathbf w-1)$ with respect to $\\mathbf w$ and set it to 0: $2S\\mathbf w-2\\lambda\\mathbf w=\\mathbf 0$, that is, $S\\mathbf w=\\lambda\\mathbf w$. Then $\\mathbf w^\\top S\\mathbf w=\\lambda\\mathbf w^\\top\\mathbf w=\\lambda$, so the maximum is the largest eigenvalue $\\lambda_1$.",
+          "Going further: if you take the singular value decomposition of the centered $X$, $X=U\\Sigma V^\\top$, then $S=\\frac1N X^\\top X=V\\frac{\\Sigma^\\top\\Sigma}{N}V^\\top$, so the principal component directions are the columns of $V$ and the eigenvalues are $\\lambda_i=\\sigma_i^2/N$. In practice, this is the way it is usually computed."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Singular value decomposition (SVD)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the radii of the ellipse the circle is mapped to.\" Precisely, these are the singular values of $A$. A 2×2 matrix maps the unit circle to an ellipse with long radius $\\sigma_1$ and short radius $\\sigma_2$ (if $\\sigma_2=0$, it is squashed into a line segment).",
+          "Any real matrix $A$ ($m\\times n$, not necessarily square) can be decomposed into the following form."
+        ],
+        "formulas": [
+          "A=U\\Sigma V^\\top,\\qquad \\sigma_i=\\sqrt{\\lambda_i(A^\\top A)}"
+        ],
+        "after": [
+          "$U$ is an $m\\times m$ orthogonal matrix and $V$ an $n\\times n$ orthogonal matrix, and $\\Sigma$ is an $m\\times n$ matrix that is 0 everywhere except its diagonal entries $\\sigma_1\\ge\\sigma_2\\ge\\cdots\\ge\\sigma_p\\ge0$ ($p=\\min(m,n)$). Singular values are always real numbers that are 0 or more.",
+          "For the shear $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, the eigenvalues of $A^\\top A=\\begin{pmatrix}1&1\\\\1&2\\end{pmatrix}$ are $\\frac{3\\pm\\sqrt5}{2}$, so $\\sigma_1=\\frac{1+\\sqrt5}{2}\\approx1.618$ and $\\sigma_2=\\frac{\\sqrt5-1}{2}\\approx0.618$.",
+          "Common mistake: singular values are not the same as eigenvalues (the shear's eigenvalue is the repeated root 1, while its singular values are about 1.618 and 0.618). If $A$ is real symmetric, the $\\sigma_i$ are the $|\\lambda_i|$ arranged from largest to smallest, and only when, in addition, all eigenvalues are 0 or more (positive semidefinite) do the singular values equal the eigenvalues exactly. Also, $\\sigma_i$ is the square root of an eigenvalue of $A^\\top A$, not the square root of an eigenvalue of $A$.",
+          "Going further: the columns $\\mathbf v_i$ of $V$ (right singular vectors) are eigenvectors of $A^\\top A$, the columns $\\mathbf u_i$ of $U$ (left singular vectors) are eigenvectors of $AA^\\top$, and $A\\mathbf v_i=\\sigma_i\\mathbf u_i$. The nonzero eigenvalues of $A^\\top A$ and $AA^\\top$ are the same, and the number of nonzero singular values equals $\\operatorname{rank}(A)$ (the number of independent directions the matrix has). For 2×2 matrices $\\sigma_1\\sigma_2=|\\det A|$, which is $1$ for the shear."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Low-rank approximation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"keeping only the axes with large singular values.\" Precisely, this means building the matrix $A_k$ that keeps only the $k$ largest singular values."
+        ],
+        "formulas": [
+          "A_k=\\sum_{i=1}^{k}\\sigma_i\\,\\mathbf u_i\\mathbf v_i^\\top=U_k\\Sigma_kV_k^\\top"
+        ],
+        "after": [
+          "$U_k$ and $V_k$ are the first $k$ columns of $U$ and $V$, and $\\Sigma_k=\\operatorname{diag}(\\sigma_1,\\dots,\\sigma_k)$. The rank of $A_k$ is $k$ ($k\\le\\operatorname{rank}A$), and the numbers to store drop from $mn$ to $k(m+n+1)$.",
+          "Going further: the error is $\\|A-A_k\\|_F=\\sqrt{\\sigma_{k+1}^2+\\cdots+\\sigma_r^2}$ ($r=\\operatorname{rank}A$) and $\\|A-A_k\\|_2=\\sigma_{k+1}$. Among all matrices of rank $k$ or less, $A_k$ is one of those closest to $A$, in both the Frobenius norm and the 2-norm (the Eckart–Young theorem)."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the eigenvalues and eigenvectors of $A=\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$, and check them with the trace and the determinant.",
+        "steps": [
+          "Characteristic equation: $\\det(A-\\lambda I)=(4-\\lambda)(3-\\lambda)-1\\cdot2=\\lambda^2-7\\lambda+10=0$.",
+          "Factoring gives $(\\lambda-5)(\\lambda-2)=0$, so $\\lambda_1=5,\\ \\lambda_2=2$.",
+          "Check: $\\lambda_1+\\lambda_2=7=4+3=\\operatorname{tr}(A)$ and $\\lambda_1\\lambda_2=10=4\\cdot3-1\\cdot2=\\det(A)$. They match.",
+          "$\\lambda_1=5$: from $(A-5I)\\mathbf v=\\begin{pmatrix}-1&1\\\\2&-2\\end{pmatrix}\\mathbf v=\\mathbf 0$ we get $-x+y=0$, so $\\mathbf v_1=(1,1)^\\top$ (and its nonzero multiples).",
+          "$\\lambda_2=2$: from $(A-2I)\\mathbf v=\\begin{pmatrix}2&1\\\\2&1\\end{pmatrix}\\mathbf v=\\mathbf 0$ we get $2x+y=0$, so $\\mathbf v_2=(1,-2)^\\top$ (and its nonzero multiples).",
+          "Verify: $A\\mathbf v_1=(5,5)^\\top=5\\mathbf v_1$ and $A\\mathbf v_2=(2,-4)^\\top=2\\mathbf v_2$. Note that the inner product $\\mathbf v_1\\cdot\\mathbf v_2=1-2=-1\\neq0$, so the 2 vectors are not orthogonal (because $A$ is not symmetric)."
+        ],
+        "answer": "The eigenvalues are $5$ (eigenvectors: multiples of $(1,1)^\\top$) and $2$ (multiples of $(1,-2)^\\top$). With $P=\\begin{pmatrix}1&1\\\\1&-2\\end{pmatrix}$, $A$ can be diagonalized as $A=P\\begin{pmatrix}5&0\\\\0&2\\end{pmatrix}P^{-1}$."
+      },
+      {
+        "prompt": "The covariance matrix of data with 2 variables is $S=\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$. Find the direction of the first principal component (as a length-1 vector) and its explained variance ratio.",
+        "steps": [
+          "Characteristic equation: $(5-\\lambda)(2-\\lambda)-2\\cdot2=\\lambda^2-7\\lambda+6=0$, and $(\\lambda-6)(\\lambda-1)=0$ gives $\\lambda_1=6,\\ \\lambda_2=1$.",
+          "Check: sum $7=5+2=\\operatorname{tr}(S)$, product $6=5\\cdot2-2\\cdot2=\\det(S)$.",
+          "$\\lambda_1=6$: from $(S-6I)\\mathbf w=\\begin{pmatrix}-1&2\\\\2&-4\\end{pmatrix}\\mathbf w=\\mathbf 0$ we get $x=2y$. Scaling to length 1 gives $\\mathbf w_1=\\frac{1}{\\sqrt5}(2,1)^\\top$ (the flipped $-\\mathbf w_1$ lies on the same line).",
+          "Explained variance ratio $=\\frac{\\lambda_1}{\\lambda_1+\\lambda_2}=\\frac{6}{7}\\approx0.857$. The denominator $7$ is $\\operatorname{tr}(S)$, that is, the total of the 2 variables' variances $5$ and $2$.",
+          "The second principal component is the eigenvector for $\\lambda_2=1$, $\\frac{1}{\\sqrt5}(1,-2)^\\top$, which is orthogonal to $\\mathbf w_1$ ($2\\cdot1+1\\cdot(-2)=0$)."
+        ],
+        "answer": "The direction of the first principal component is $\\frac{1}{\\sqrt5}(2,1)^\\top$, and its explained variance ratio is $\\frac67\\approx0.857$ (about $85.7\\%$)."
+      }
+    ],
+    "summary": [
+      "An eigenvector is a nonzero vector that stays on the same line when multiplied by $A$, and the eigenvalue is its scale factor. You find them by solving $\\det(A-\\lambda I)=0$ and check them with sum $=\\operatorname{tr}A$ and product $=\\det A$.",
+      "If there are $n$ linearly independent eigenvectors, $A$ can be diagonalized as $A=P\\Lambda P^{-1}$; for a real symmetric matrix, an orthogonal matrix does it, $A=Q\\Lambda Q^\\top$, and the eigenvector for the largest eigenvalue of the covariance matrix is the first principal component.",
+      "Every matrix has a singular value decomposition $A=U\\Sigma V^\\top$, and keeping only the large singular values $\\sigma_i=\\sqrt{\\lambda_i(A^\\top A)}$ (for 2×2, the radii of the ellipse the circle is mapped to) gives a low-rank approximation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/gradients": {
+    "hook": {
+      "title": "With hundreds of millions of knobs, which way do you turn them to lower the loss?",
+      "lead": [
+        "Training a neural network means nudging hundreds of millions of weights (parameters) little by little to lower how far off its predictions are (the loss). Even with just 2 weights, trying every combination would take forever.",
+        "What you want is the information \"from where I am now, which weights should I move, and which way, to lower the loss fastest?\" Packed into a single vector, that is the gradient, and almost all deep learning training proceeds by computing it."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Move just 1 variable and measure the change: partial derivatives",
+        "paragraphs": [
+          "Say the loss is a function of 2 weights, $L(w_1,w_2)=(w_1-3)^2+2(w_2+1)^2$. The rate at which $L$ changes when you hold $w_2$ fixed and move only $w_1$ a tiny bit is called the partial derivative of $L$ with respect to $w_1$, written $\\frac{\\partial L}{\\partial w_1}$.",
+          "To compute it, you just treat the other variables as constants and differentiate as usual. $\\frac{\\partial L}{\\partial w_1}=2(w_1-3)$ and $\\frac{\\partial L}{\\partial w_2}=4(w_2+1)$, and at the point $(4,1)$ they are $2$ and $8$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the partial derivative of $L=3w_1+w_2^2$ with respect to $w_1$?",
+          "choices": [
+            "$3+2w_2$",
+            "$3$",
+            "$2w_2$"
+          ],
+          "answer": "$3$",
+          "why": "From $w_1$'s point of view, $w_2^2$ is a constant, so its derivative is 0."
+        }
+      },
+      {
+        "heading": "The gradient, a list of partial derivatives, points up the steepest slope",
+        "paragraphs": [
+          "The vector of partial derivatives stacked vertically, $\\nabla L=\\bigl(\\frac{\\partial L}{\\partial w_1},\\frac{\\partial L}{\\partial w_2}\\bigr)^\\top$, is called the gradient. At the point $(4,1)$, $\\nabla L=(2,8)^\\top$.",
+          "The gradient points in the direction in which $L$ increases most steeply from that point, and its length $\\|\\nabla L\\|_2$ is how steep the slope is. So if you want to lower the loss, you should head the opposite way, toward $-\\nabla L$. This demo starts at the point $(4,1)$, where the gradient is $(2,8)$. Use the sliders to move to the minimum $(3,-1)$ and check that it becomes $(0,0)$ (the learning rate and after-1-step fields are used in the next step)."
+        ],
+        "demo": {
+          "id": "site:linalg/gradients"
+        },
+        "quick": {
+          "q": "Which direction does the gradient vector $\\nabla L$ point?",
+          "choices": [
+            "The direction in which $L$ decreases most steeply",
+            "A direction in which $L$ doesn't change",
+            "The direction in which $L$ increases most steeply"
+          ],
+          "answer": "The direction in which $L$ increases most steeply",
+          "why": "The gradient points uphill. When you want to go down, you head in the direction of $-\\nabla L$."
+        }
+      },
+      {
+        "heading": "Take a small step against the gradient: gradient descent",
+        "paragraphs": [
+          "Gradient descent picks a learning rate $\\eta>0$ and repeats the update $\\mathbf w\\leftarrow\\mathbf w-\\eta\\nabla L(\\mathbf w)$. Taking 1 step from the point $(4,1)$ with $\\eta=0.1$ gives $(4-0.1\\times2,\\ 1-0.1\\times8)=(3.8,\\ 0.2)$, and the loss drops from $9$ to $3.52$.",
+          "If $\\eta$ is too small, progress is slow; if it is too large, you jump over the valley and bounce back and forth; and if it is larger still, you fly out of the valley (divergence). Change $\\eta$ in this diagram, press \"Take 1 step,\" and see how the paths differ."
+        ],
+        "demo": {
+          "id": "linalg/gradients:contour-steps"
+        },
+        "quick": {
+          "q": "At $w=2$, $\\frac{dL}{dw}=6$ and $\\eta=0.5$. What is $w$ after 1 update step?",
+          "choices": [
+            "$-1$",
+            "$5$",
+            "$1.5$"
+          ],
+          "answer": "$-1$",
+          "why": "$2-0.5\\times6=-1$. Adding the gradient would give 5, which moves you uphill."
+        }
+      },
+      {
+        "heading": "For linked functions, multiply the rates of change along the way: the chain rule",
+        "paragraphs": [
+          "When functions are linked, as in $u=2w+1$ and $L=u^2$, moving $w$ a little moves $u$ by 2 times as much, and moving $u$ moves $L$ by $2u$ times as much. So $\\frac{dL}{dw}=\\frac{dL}{du}\\cdot\\frac{du}{dw}=2u\\times2$, which is $8$ at $w=0.5$ ($u=2$).",
+          "This rule of multiplying the intermediate rates of change is called the chain rule. A deep neural network is a composite function that stacks dozens of layers of linear transformations and activation functions, so the gradients of the weights along the way are found by this multiplication."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$y$ changes 3 times as fast as $w$, and $L$ changes 2 times as fast as $y$. How many times as fast as $w$ does $L$ change?",
+          "choices": null,
+          "answer": "6",
+          "why": "By the chain rule, $\\frac{dL}{dw}=\\frac{dL}{dy}\\cdot\\frac{dy}{dw}=2\\times3=6$."
+        }
+      },
+      {
+        "heading": "When paths split, add: backpropagation",
+        "paragraphs": [
+          "When a single variable $u$ affects $L$ through 2 paths, $y_1,y_2$, you multiply along each path with the chain rule and add the results. In the skip connections of ResNet and Transformers, $y=u+f(u)$, the \"1\" path in $\\frac{dy}{du}=1+f'(u)$ helps the gradient reach deep layers.",
+          "Backpropagation is the procedure that goes from the output side back to the input side, multiplying the incoming gradient by each layer's rate of change (and adding where paths split). Because it reuses intermediate values, it finds the gradients of all the weights for about a constant multiple of the cost of the forward pass. For a layer whose input and output are both vectors, backpropagation multiplies the incoming gradient vector by the transpose of the Jacobian matrix, the matrix of partial derivatives."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "There are 2 paths from $u$ to $L$, and the derivative along each path (the multiplied value) is $2$ and $3$. What is $\\frac{\\partial L}{\\partial u}$?",
+          "choices": [
+            "$6$",
+            "$1$",
+            "$5$"
+          ],
+          "answer": "$5$",
+          "why": "When paths split, you add the values of the paths. You multiply only within a single path."
+        }
+      },
+      {
+        "heading": "The Hessian matrix describes how curved the surface is",
+        "paragraphs": [
+          "The matrix of second-order partial derivatives is called the Hessian matrix, and it describes how curved the loss surface is (its curvature). For $L=(w_1-3)^2+2(w_2+1)^2$, the curve in the $w_2$ direction is 2 times as sharp as in the $w_1$ direction, and if you choose the preset \"Zigzag $\\eta=0.45$\" in the earlier diagram, only the $w_2$ direction bounces back and forth. In a valley whose curvature differs greatly by direction, SGD tends to oscillate, and methods such as Adam, which adjust the step size for each weight, are effective."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $L=(w_1-3)^2+2(w_2+1)^2$, in which direction is the curvature (the second-order partial derivative) sharper?",
+          "choices": [
+            "The $w_1$ direction",
+            "The $w_2$ direction",
+            "Both are the same"
+          ],
+          "answer": "The $w_2$ direction",
+          "why": "$\\frac{\\partial^2L}{\\partial w_1^2}=2$ and $\\frac{\\partial^2L}{\\partial w_2^2}=4$, so it is the $w_2$ direction."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of the partial derivative",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the rate of change when you move just 1 variable.\" Precisely, this is the partial derivative, defined by the following limit. Let $f$ be a function of $n$ variables $\\mathbf w=(w_1,\\dots,w_n)$, and let $\\mathbf e_i$ be the vector whose $i$-th component is 1 and all others 0."
+        ],
+        "formulas": [
+          "\\frac{\\partial f}{\\partial w_i}(\\mathbf w)=\\lim_{h\\to0}\\frac{f(\\mathbf w+h\\mathbf e_i)-f(\\mathbf w)}{h}"
+        ],
+        "after": [
+          "If you treat the other variables as constants, you can use the rules of single-variable differentiation as they are. Example: for $f=x^2y+y^3$, $\\frac{\\partial f}{\\partial x}=2xy$ and $\\frac{\\partial f}{\\partial y}=x^2+3y^2$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The gradient vector and the directional derivative",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"a vector of partial derivatives\" and \"the steepest uphill slope.\" Precisely, these are the following properties of the gradient and the directional derivative. From here on, $L$ is assumed differentiable (near each point it can be approximated by a linear expression)."
+        ],
+        "formulas": [
+          "\\nabla L(\\mathbf w)=\\Bigl(\\frac{\\partial L}{\\partial w_1},\\dots,\\frac{\\partial L}{\\partial w_n}\\Bigr)^\\top",
+          "D_{\\mathbf u}L(\\mathbf w)=\\lim_{h\\to0}\\frac{L(\\mathbf w+h\\mathbf u)-L(\\mathbf w)}{h}=\\nabla L(\\mathbf w)\\cdot\\mathbf u\\qquad(\\|\\mathbf u\\|_2=1)"
+        ],
+        "after": [
+          "$D_{\\mathbf u}L$ is the rate of change when you move in the length-1 direction $\\mathbf u$ (the directional derivative). If $\\theta$ is the angle between $\\nabla L$ and $\\mathbf u$, then $\\nabla L\\cdot\\mathbf u=\\|\\nabla L\\|_2\\cos\\theta$, so when $\\nabla L\\ne\\mathbf 0$, the rate of change is largest when $\\mathbf u$ points the same way as $\\nabla L$, with maximum value $\\|\\nabla L\\|_2$, and smallest (the steepest descent) in the direction of $-\\nabla L$.",
+          "At a point where $\\nabla L\\ne\\mathbf 0$, the gradient is orthogonal to the contour line (the line where $L$ has the same value). A point where $\\nabla L=\\mathbf 0$ is called a stationary point, and it includes not only local minima but also local maxima and saddle points (uphill in some directions, downhill in others)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gradient descent",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"took a small step against the gradient.\" Precisely, this means repeating the following update. $\\eta>0$ is called the learning rate."
+        ],
+        "formulas": [
+          "\\mathbf w_{t+1}=\\mathbf w_t-\\eta\\,\\nabla L(\\mathbf w_t)"
+        ],
+        "after": [
+          "Using, instead of the gradient of the loss over all the data, a gradient computed on a randomly chosen part of the data (a mini-batch) is called stochastic gradient descent (SGD).",
+          "Common mistake: the sign is minus (adding moves you in the direction that increases the loss). Also, gradient descent stops at a stationary point, which is not necessarily the minimum."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The chain rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"multiply the rates of change along the way\" and \"when paths split, add.\" Precisely, these are the following 2 forms of the chain rule. All functions that appear are assumed differentiable."
+        ],
+        "formulas": [
+          "\\frac{dL}{dw}=\\frac{dL}{dy}\\cdot\\frac{dy}{dz}\\cdot\\frac{dz}{dw}\\qquad\\bigl(L=L(y),\\ y=y(z),\\ z=z(w)\\bigr)",
+          "\\frac{\\partial L}{\\partial u}=\\sum_{j=1}^{m}\\frac{\\partial L}{\\partial y_j}\\,\\frac{\\partial y_j}{\\partial u}\\qquad\\bigl(L=L(y_1,\\dots,y_m),\\ y_j=y_j(u)\\bigr)"
+        ],
+        "after": [
+          "The second is the multivariable chain rule: you add up the products along each path from $u$ to $L$ (which of $y_1,\\dots,y_m$ it passes through). These 2 formulas are the mathematical content of backpropagation.",
+          "Common mistake: multiply within a single path, and add when paths split. In the skip connection $y=u+f(u)$, there are 2 paths from $u$ to $y$, \"straight through\" and \"through $f$,\" so $\\frac{dy}{du}=1+f'(u)$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The Jacobian matrix and backpropagation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"multiply by the transpose of the Jacobian matrix.\" Precisely, it means the following. The Jacobian matrix $J$ of $\\mathbf y=f(\\mathbf x)$ ($\\mathbf x\\in\\mathbb R^n$, $\\mathbf y\\in\\mathbb R^m$) is the $m\\times n$ matrix of entries $J_{ij}=\\frac{\\partial y_i}{\\partial x_j}$, and when the loss $L$ depends on $\\mathbf x$ through $\\mathbf y$, the multivariable chain rule takes the following form."
+        ],
+        "formulas": [
+          "\\nabla_{\\mathbf x}L=J^\\top\\,\\nabla_{\\mathbf y}L\\qquad\\Bigl(\\frac{\\partial L}{\\partial x_j}=\\sum_{i=1}^{m}\\frac{\\partial L}{\\partial y_i}\\,\\frac{\\partial y_i}{\\partial x_j}\\Bigr)"
+        ],
+        "after": [
+          "For a fully connected layer $\\mathbf y=W\\mathbf x+\\mathbf b$, $J=W$, so $\\nabla_{\\mathbf x}L=W^\\top\\nabla_{\\mathbf y}L$. For the weights and bias, $\\frac{\\partial L}{\\partial W_{ij}}=\\frac{\\partial L}{\\partial y_i}x_j$, that is, $\\frac{\\partial L}{\\partial W}=(\\nabla_{\\mathbf y}L)\\,\\mathbf x^\\top$, and $\\nabla_{\\mathbf b}L=\\nabla_{\\mathbf y}L$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gradients of the sigmoid and cross-entropy",
+        "fold": null,
+        "paragraphs": [
+          "Let's apply the chain rule from before to a combination often used in binary classification. The derivative of the sigmoid function $\\sigma(z)=\\frac{1}{1+e^{-z}}$, and the derivative with respect to $z$ of the binary cross-entropy for a label $y\\in\\{0,1\\}$, $L=-\\{y\\ln\\sigma(z)+(1-y)\\ln(1-\\sigma(z))\\}$, are as follows."
+        ],
+        "formulas": [
+          "\\sigma'(z)=\\sigma(z)\\bigl(1-\\sigma(z)\\bigr)",
+          "\\frac{\\partial L}{\\partial z}=\\sigma(z)-y"
+        ],
+        "after": [
+          "If the correct label is 1, $L=-\\ln\\sigma(z)$ and $\\frac{\\partial L}{\\partial z}=\\sigma(z)-1$ (0 or less). If the label is 0, $L=-\\ln(1-\\sigma(z))$ and $\\frac{\\partial L}{\\partial z}=\\sigma(z)$.",
+          "If $z=wx$ ($x$ is the input), multiplying further by $\\frac{\\partial z}{\\partial w}=x$ gives $\\frac{\\partial L}{\\partial w}=(\\sigma(z)-y)\\,x$ (Example 3). Cross-entropy itself is covered in the item on cross-entropy and divergence."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: σ' and σ(z) − y",
+        "fold": "derivation",
+        "paragraphs": [
+          "Differentiating $\\sigma(z)=(1+e^{-z})^{-1}$ gives $\\sigma'(z)=\\frac{e^{-z}}{(1+e^{-z})^2}=\\frac{1}{1+e^{-z}}\\cdot\\frac{e^{-z}}{1+e^{-z}}=\\sigma(z)(1-\\sigma(z))$ (using $\\frac{e^{-z}}{1+e^{-z}}=1-\\sigma(z)$).",
+          "Next, $\\frac{d}{dz}\\ln\\sigma(z)=\\frac{\\sigma'(z)}{\\sigma(z)}=1-\\sigma(z)$ and $\\frac{d}{dz}\\ln(1-\\sigma(z))=\\frac{-\\sigma'(z)}{1-\\sigma(z)}=-\\sigma(z)$, so $\\frac{\\partial L}{\\partial z}=-\\{y(1-\\sigma(z))-(1-y)\\sigma(z)\\}=\\sigma(z)-y$."
+        ]
+      },
+      {
+        "heading": "The Hessian matrix and curvature",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"how curved the surface is.\" Precisely, this is described by the following Hessian matrix."
+        ],
+        "formulas": [
+          "H_{ij}=\\frac{\\partial^2L}{\\partial w_i\\,\\partial w_j}"
+        ],
+        "after": [
+          "If the second-order partial derivatives are continuous, $\\frac{\\partial^2L}{\\partial w_i\\partial w_j}=\\frac{\\partial^2L}{\\partial w_j\\partial w_i}$, so $H$ is a symmetric matrix. For $L=(w_1-3)^2+2(w_2+1)^2$, $H=\\begin{pmatrix}2&0\\\\0&4\\end{pmatrix}$.",
+          "At a stationary point ($\\nabla L=\\mathbf 0$), if all eigenvalues of $H$ are positive (positive definite) it is a local minimum, if all are negative a local maximum, and if positive and negative are mixed a saddle point (if there is an eigenvalue of 0, this alone can't decide). The size of an eigenvalue describes how curved the surface is in the direction of its eigenvector (see the item on eigenvalues and singular values).",
+          "When the eigenvalues differ enormously in size (a long, narrow valley), gradient descent tends to oscillate in the steep direction and makes little progress in the gentle direction. Adaptive optimization methods such as Adam ease this problem by adjusting the step size for each parameter.",
+          "Common mistake: the Jacobian matrix is \"the first derivative of a vector-valued function,\" and the Hessian matrix is \"the second derivative of a scalar-valued function.\" The Jacobian matrix of the gradient of a scalar-valued function is the Hessian matrix."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: the upper limit on the learning rate and curvature",
+        "fold": "advanced",
+        "paragraphs": [
+          "For a quadratic function like $L(\\mathbf w)=\\frac12(\\mathbf w-\\mathbf w^*)^\\top H(\\mathbf w-\\mathbf w^*)$ ($H$ is a positive definite symmetric matrix), the gradient is $H(\\mathbf w-\\mathbf w^*)$, so the error $\\mathbf e_t=\\mathbf w_t-\\mathbf w^*$ changes as $\\mathbf e_{t+1}=(I-\\eta H)\\mathbf e_t$. In the direction of each eigenvector of $H$, the error is multiplied by $1-\\eta\\lambda_i$ each time, so the condition for converging from any starting point is as follows."
+        ],
+        "formulas": [
+          "0<\\eta<\\frac{2}{\\lambda_{\\max}}"
+        ],
+        "after": [
+          "In the example in the text, $H=\\operatorname{diag}(2,4)$, so $\\eta<0.5$. For $0.25<\\eta<0.5$, $1-4\\eta$ becomes negative and you approach while zigzagging in the $w_2$ direction; for $\\eta>0.5$, you diverge in the $w_2$ direction."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the gradient $\\nabla L$ of the function $L(w_1,w_2)=2w_1^2+w_1w_2+3w_2^2$ at the point $(w_1,w_2)=(1,2)$.",
+        "steps": [
+          "Treating $w_2$ as a constant and taking the partial derivative with respect to $w_1$ gives $\\frac{\\partial L}{\\partial w_1}=4w_1+w_2$. Substituting $(1,2)$ gives $4\\times1+2=6$.",
+          "Treating $w_1$ as a constant and taking the partial derivative with respect to $w_2$ gives $\\frac{\\partial L}{\\partial w_2}=w_1+6w_2$. Substituting $(1,2)$ gives $1+6\\times2=13$.",
+          "Putting them together, $\\nabla L(1,2)=(6,13)^\\top$."
+        ],
+        "answer": "$\\nabla L(1,2)=(6,13)^\\top$ (the $w_1$ component is $6$ and the $w_2$ component is $13$)."
+      },
+      {
+        "prompt": "For $L(w)=(w-4)^2$, with $w_0=1$ and learning rate $\\eta=0.25$, find the value $w_1$ after 1 step of gradient descent.",
+        "steps": [
+          "The derivative is $\\frac{dL}{dw}=2(w-4)$, so at $w_0=1$ it is $2\\times(1-4)=-6$.",
+          "Substituting into the update rule $w_1=w_0-\\eta\\frac{dL}{dw}$ gives $w_1=1-0.25\\times(-6)=1+1.5=2.5$.",
+          "Since the gradient is negative (downhill as you go right), $w$ moved in the increasing direction and got closer to the minimum, $4$."
+        ],
+        "answer": "$w_1=2.5$."
+      },
+      {
+        "prompt": "With input $x=3$ and weight $w=0$, let $z=wx$ and the prediction $\\hat y=\\sigma(z)$, and consider the binary cross-entropy $L=-\\{y\\ln\\hat y+(1-y)\\ln(1-\\hat y)\\}$ for the correct label $y=0$. Find $\\frac{\\partial L}{\\partial w}$, and give $w$ after 1 update with learning rate $\\eta=0.1$.",
+        "steps": [
+          "$z=0\\times3=0$, so $\\hat y=\\sigma(0)=\\frac{1}{1+e^{0}}=0.5$.",
+          "$\\frac{\\partial L}{\\partial z}=\\sigma(z)-y=0.5-0=0.5$.",
+          "By the chain rule, multiplying by $\\frac{\\partial z}{\\partial w}=x=3$ gives $\\frac{\\partial L}{\\partial w}=0.5\\times3=1.5$.",
+          "The update gives $w=0-0.1\\times1.5=-0.15$. $z=wx$ becomes negative, so $w$ moved in the direction that makes $\\hat y$ smaller than 0.5 (closer to the correct answer, 0)."
+        ],
+        "answer": "$\\frac{\\partial L}{\\partial w}=1.5$, and $w$ after the update is $-0.15$."
+      }
+    ],
+    "summary": [
+      "A partial derivative is the rate of change when you hold the other variables fixed and move just 1. The gradient $\\nabla L$, the list of them, points in the direction in which $L$ increases most steeply, and gradient descent moves the opposite way: $\\mathbf w\\leftarrow\\mathbf w-\\eta\\nabla L$.",
+      "The chain rule multiplies the rates of change along a single path and adds when paths split. Backpropagation is $\\nabla_{\\mathbf x}L=J^\\top\\nabla_{\\mathbf y}L$, and for the sigmoid with cross-entropy, $\\frac{\\partial L}{\\partial z}=\\sigma(z)-y$.",
+      "The Hessian matrix $H_{ij}=\\frac{\\partial^2L}{\\partial w_i\\partial w_j}$ describes the curvature, and a stationary point where it is positive definite is a local minimum. When the curvature differs greatly by direction, gradient descent tends to oscillate; for a quadratic function, $\\eta<2/\\lambda_{\\max}$ is the condition for convergence."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "linalg/distances": {
+    "hook": {
+      "title": "How do you find the documents \"closest\" to a question?",
+      "lead": [
+        "In RAG, where an AI searches a company's internal documents, the question and each document are each turned into a list of a few hundred numbers (an embedding vector). Then the documents \"close\" to the question's vector are picked up and passed to the LLM.",
+        "But there's more than 1 way to measure \"close.\" Straight-line distance, closeness of direction, or a distance that even takes the spread of the data into account? Your choice changes which documents get picked, and it also changes the results of $k$-nearest neighbors, $k$-means and anomaly detection."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Measure in a straight line, or along the streets?",
+        "paragraphs": [
+          "The difference between the 2 points $(1,1)$ and $(4,5)$ is 3 across and 4 up. The length of the straight line connecting them, $\\sqrt{3^2+4^2}=5$, is the Euclidean distance.",
+          "If you can only move along a grid, like the streets of a city laid out in blocks, the walking distance is $3+4=7$. This distance, where you just add up the absolute values of the differences, is called the Manhattan distance. Both are the norms from the item on vector and matrix calculations applied to the difference of 2 points: Euclidean is $L_2$, and Manhattan is $L_1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the Manhattan distance between the 2 points $(0,0)$ and $(2,-3)$?",
+          "choices": null,
+          "answer": "5",
+          "why": "$|2-0|+|-3-0|=2+3=5$."
+        }
+      },
+      {
+        "heading": "Change p and you see the whole family of distances",
+        "paragraphs": [
+          "Raising the absolute values of the differences to the power $p$, adding them, and taking the $\\frac1p$ power gives the $L_p$ distance (Minkowski distance). $p=1$ is Manhattan and $p=2$ is Euclidean; the larger $p$ gets, the more the single largest difference dominates, and in the limit $p\\to\\infty$ it becomes the largest absolute difference (the Chebyshev distance).",
+          "If the difference is $(3,4)$, $L_1$ is 7, $L_2$ is 5, and $L_\\infty$ is 4. Because $L_2$ squares the differences, it is easily pulled by 1 large difference (an outlier), while $L_1$ is less affected by it."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the difference is $(1,-6,2)$, what is the Chebyshev distance ($L_\\infty$)?",
+          "choices": [
+            "$9$",
+            "$6$",
+            "$2$"
+          ],
+          "answer": "$6$",
+          "why": "It is the largest absolute difference, so $|-6|=6$. Adding them up gives the Manhattan distance, 9."
+        }
+      },
+      {
+        "heading": "Ignore length and compare only direction: cosine similarity",
+        "paragraphs": [
+          "With vectors that list how often each word appears, a longer text gives a longer vector even on the same topic. So we divide the inner product by the 2 lengths, keeping only $\\cos\\theta$ of the angle $\\theta$ between them; this is cosine similarity.",
+          "It is $1$ for the same direction, $0$ for orthogonal, and $-1$ for opposite directions, and stretching a vector by a positive factor doesn't change the value. Move the \"length multiplier\" and \"angle\" sliders and see how distance and cosine similarity respond differently."
+        ],
+        "demo": {
+          "id": "site:linalg/distances"
+        },
+        "quick": {
+          "q": "When $\\mathbf b=3\\mathbf a$ ($\\mathbf a\\ne\\mathbf 0$), what is the cosine similarity of $\\mathbf a$ and $\\mathbf b$?",
+          "choices": [
+            "$3$",
+            "$0$",
+            "$1$"
+          ],
+          "answer": "$1$",
+          "why": "It is a positive multiple, so the direction is the same: the angle is 0°, and $\\cos0^\\circ=1$."
+        }
+      },
+      {
+        "heading": "Turning similarity into a distance",
+        "paragraphs": [
+          "With similarity, larger means closer; with distance, smaller means closer, so they run in opposite directions. $1-\\cos\\theta$ is called the cosine distance: it is 0 for the same direction and 2 for opposite directions.",
+          "For vectors scaled to length 1 (normalized), the squared Euclidean distance is $2(1-\\cos\\theta)$. In this case, ranking by Euclidean distance (closest first) gives the same order as ranking by cosine similarity."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When the cosine similarity is $0.8$, what is the cosine distance?",
+          "choices": null,
+          "answer": "0.2",
+          "why": "$1-0.8=0.2$."
+        }
+      },
+      {
+        "heading": "Measuring with spread and correlation in mind: the Mahalanobis distance",
+        "paragraphs": [
+          "Take height (mean 170 cm, standard deviation 5 cm) and weight (mean 60 kg, standard deviation 10 kg), and assume the 2 are uncorrelated. A person who is \"+10 cm in height, +10 kg in weight\" from the mean is off by 2 standard deviations in height and 1 in weight. Dividing each variable by its standard deviation before measuring gives $\\sqrt{2^2+1^2}\\approx2.24$, and this is the Mahalanobis distance when there is no correlation.",
+          "Real heights and weights are correlated, and the data cloud is a tilted ellipse. The Mahalanobis distance uses the covariance matrix to measure in a way that fits this ellipse, so it counts deviations along the direction the cloud stretches as small, and deviations across the cloud as large. Change the correlation in this diagram and compare which of points A and B is more \"out of place.\""
+        ],
+        "demo": {
+          "id": "linalg/distances:mahalanobis-ellipse"
+        },
+        "quick": {
+          "q": "With no correlation, the deviation after dividing each variable by its standard deviation is $(3,4)$. What is the Mahalanobis distance?",
+          "choices": null,
+          "answer": "5",
+          "why": "With no correlation, it is the Euclidean distance of the standardized deviation, $\\sqrt{3^2+4^2}=5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definition of a distance (the axioms of a metric)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"ways of measuring closeness.\" Precisely, these are described by a function $d$ that satisfies the following 4 conditions (the axioms of a metric) for every $\\mathbf x,\\mathbf y,\\mathbf z$."
+        ],
+        "formulas": [
+          "d(\\mathbf x,\\mathbf y)\\ge0,\\qquad d(\\mathbf x,\\mathbf y)=0\\iff\\mathbf x=\\mathbf y,\\qquad d(\\mathbf x,\\mathbf y)=d(\\mathbf y,\\mathbf x)",
+          "d(\\mathbf x,\\mathbf z)\\le d(\\mathbf x,\\mathbf y)+d(\\mathbf y,\\mathbf z)"
+        ],
+        "after": [
+          "The second formula is called the triangle inequality. The $L_p$ distance ($p\\ge1$) and the Mahalanobis distance measured between 2 points $\\mathbf x,\\mathbf y$, $\\sqrt{(\\mathbf x-\\mathbf y)^\\top\\Sigma^{-1}(\\mathbf x-\\mathbf y)}$ (when the covariance matrix $\\Sigma$ is positive definite), satisfy all 4.",
+          "Common mistake: the cosine distance $1-\\cos\\theta$ and the squared Euclidean distance are used and called \"distances,\" but they are not distances in this sense. For 0, 1 and 2 on the number line, the squared distance breaks the triangle inequality, $2^2=4>1^2+1^2$, and the cosine distance is 0 even for different points, as in $\\mathbf y=2\\mathbf x$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Lp distance (Minkowski distance)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we saw \"the family of distances you get by changing $p$.\" Precisely, this is the following $L_p$ distance, defined by the $L_p$ norm ($p\\ge1$) of the difference vector of 2 points."
+        ],
+        "formulas": [
+          "d_p(\\mathbf x,\\mathbf y)=\\|\\mathbf x-\\mathbf y\\|_p=\\Bigl(\\sum_{i=1}^{d}|x_i-y_i|^p\\Bigr)^{1/p}",
+          "d_1=\\sum_{i=1}^{d}|x_i-y_i|,\\qquad d_2=\\sqrt{\\sum_{i=1}^{d}(x_i-y_i)^2},\\qquad d_\\infty=\\max_i|x_i-y_i|"
+        ],
+        "after": [
+          "$d_1$ is the Manhattan distance, $d_2$ the Euclidean distance, and $d_\\infty$ (the limit as $p\\to\\infty$) the Chebyshev distance. For the same 2 points, $d_\\infty\\le d_2\\le d_1$. The formula with $0<p<1$ does not satisfy the triangle inequality, so it is not a distance.",
+          "Common mistake: $L_1$ is Manhattan and $L_2$ is Euclidean. Also, if the variables have different units or scales, the variable with large values nearly decides the distance on its own, so in methods like $k$-nearest neighbors it is usual to standardize first."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cosine similarity",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"compared only direction.\" Precisely, this is cosine similarity, defined for 2 nonzero vectors by the following formula."
+        ],
+        "formulas": [
+          "\\cos\\theta=\\frac{\\mathbf x\\cdot\\mathbf y}{\\|\\mathbf x\\|_2\\,\\|\\mathbf y\\|_2}\\in[-1,1]\\qquad(\\mathbf x\\ne\\mathbf 0,\\ \\mathbf y\\ne\\mathbf 0)"
+        ],
+        "after": [
+          "The value lies in $[-1,1]$ because of the Cauchy–Schwarz inequality $|\\mathbf x\\cdot\\mathbf y|\\le\\|\\mathbf x\\|_2\\|\\mathbf y\\|_2$. It is $1$ for the same direction (a positive multiple), $0$ for orthogonal, and $-1$ for the opposite direction (a negative multiple).",
+          "Replacing $\\mathbf x$ by $c\\mathbf x$ ($c>0$) doesn't change the value, but if $c<0$ the sign flips. For the zero vector the norm is 0, so it is not defined."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Cosine distance and normalized vectors",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we \"turned similarity into a distance.\" Precisely, this is the cosine distance $1-\\cos\\theta$ (between 0 and 2), and for vectors normalized to length 1 the following relationship holds."
+        ],
+        "formulas": [
+          "\\|\\mathbf x\\|_2=\\|\\mathbf y\\|_2=1\\ \\Longrightarrow\\ \\|\\mathbf x-\\mathbf y\\|_2^2=2-2\\,\\mathbf x\\cdot\\mathbf y=2(1-\\cos\\theta)"
+        ],
+        "after": [
+          "This is $\\|\\mathbf x-\\mathbf y\\|_2^2=\\|\\mathbf x\\|_2^2+\\|\\mathbf y\\|_2^2-2\\,\\mathbf x\\cdot\\mathbf y$ with the lengths set to 1. For normalized vectors, ranking by closeness gives the same order whether you use Euclidean distance, cosine similarity or the inner product.",
+          "Sometimes the unnormalized inner product $\\mathbf x\\cdot\\mathbf y$ is used directly as a similarity (for example, Attention scores). In that case not only direction but also length affects the value."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mahalanobis distance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"a distance that takes spread and correlation into account.\" Precisely, this is the following Mahalanobis distance of a point $\\mathbf x$ as seen from a distribution with mean $\\boldsymbol\\mu$ and covariance matrix $\\Sigma$ (positive definite, with an inverse)."
+        ],
+        "formulas": [
+          "d_M(\\mathbf x,\\boldsymbol\\mu)=\\sqrt{(\\mathbf x-\\boldsymbol\\mu)^\\top\\Sigma^{-1}(\\mathbf x-\\boldsymbol\\mu)}",
+          "\\Sigma=\\operatorname{diag}(\\sigma_1^2,\\dots,\\sigma_d^2)\\ \\Longrightarrow\\ d_M(\\mathbf x,\\boldsymbol\\mu)=\\sqrt{\\sum_{i=1}^{d}\\Bigl(\\frac{x_i-\\mu_i}{\\sigma_i}\\Bigr)^2}"
+        ],
+        "after": [
+          "If $\\Sigma=I$ (uncorrelated, with every variance 1), it equals the Euclidean distance. As the second formula shows, if the variables are uncorrelated ($\\Sigma$ is diagonal), it is the Euclidean distance of the deviation with each variable divided by its standard deviation (standardized).",
+          "The set of points with a constant $d_M$ is an ellipse (an ellipsoid in 3 or more dimensions) whose axes point along the eigenvectors of $\\Sigma$. Changing units (for example, cm to m) doesn't change the value as long as you recompute the mean and covariance matrix in the same units, so it is used in anomaly detection to measure \"how far out of place a point is, given the shape of the distribution.\"",
+          "Common mistake: what goes in the middle is not $\\Sigma$ but its inverse $\\Sigma^{-1}$. Also, don't confuse it with $d_M^2$ (the squared Mahalanobis distance), before the square root is taken."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the Mahalanobis distance is the Euclidean distance after \"whitening\"",
+        "fold": "derivation",
+        "paragraphs": [
+          "$\\Sigma$ is real symmetric and positive definite, so as in the item on eigenvalues and singular values it can be written $\\Sigma=Q\\Lambda Q^\\top$ ($Q$ is an orthogonal matrix, $\\Lambda=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_d)$, $\\lambda_i>0$), and $\\Sigma^{-1}=Q\\Lambda^{-1}Q^\\top$. Setting $\\mathbf z=\\Lambda^{-1/2}Q^\\top(\\mathbf x-\\boldsymbol\\mu)$, the following holds."
+        ],
+        "formulas": [
+          "d_M(\\mathbf x,\\boldsymbol\\mu)^2=(\\mathbf x-\\boldsymbol\\mu)^\\top Q\\Lambda^{-1/2}\\Lambda^{-1/2}Q^\\top(\\mathbf x-\\boldsymbol\\mu)=\\mathbf z^\\top\\mathbf z=\\|\\mathbf z\\|_2^2"
+        ],
+        "after": [
+          "In other words, if you rotate onto the eigenvector axes ($Q^\\top$) and divide each axis by the standard deviation in that direction, $\\sqrt{\\lambda_i}$ ($\\Lambda^{-1/2}$), the spread becomes 1 in every direction and the correlation 0 (whitening). The Euclidean distance there is the Mahalanobis distance, and the ellipse $d_M=1$ has radius $\\sqrt{\\lambda_i}$ in the direction of each eigenvector."
+        ]
+      },
+      {
+        "heading": "Going further: the connection to the multivariate normal distribution",
+        "fold": "advanced",
+        "paragraphs": [
+          "When $\\mathbf x$ follows the $d$-dimensional multivariate normal distribution $\\mathcal N(\\boldsymbol\\mu,\\Sigma)$, the probability density has the following form, and points with the same $d_M$ have the same density."
+        ],
+        "formulas": [
+          "f(\\mathbf x)=\\frac{1}{(2\\pi)^{d/2}\\,(\\det\\Sigma)^{1/2}}\\exp\\Bigl(-\\frac12\\,d_M(\\mathbf x,\\boldsymbol\\mu)^2\\Bigr)"
+        ],
+        "after": [
+          "In this case $d_M^2$ follows a chi-squared distribution with $d$ degrees of freedom. In anomaly detection, a threshold is sometimes set this way: a point is considered anomalous if $d_M^2$ exceeds an upper point of the chi-squared distribution (for example, the upper 1% point)."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "Find the Euclidean distance, Manhattan distance and Chebyshev distance between the 2 points $\\mathbf a=(0,3)$ and $\\mathbf b=(4,0)$.",
+        "steps": [
+          "The absolute differences component by component are $|0-4|=4$ and $|3-0|=3$.",
+          "The Euclidean distance is $\\sqrt{4^2+3^2}=\\sqrt{25}=5$.",
+          "The Manhattan distance is $4+3=7$, and the Chebyshev distance is $\\max(4,3)=4$. They are in the order $d_\\infty\\le d_2\\le d_1$."
+        ],
+        "answer": "The Euclidean distance is $5$, the Manhattan distance is $7$, and the Chebyshev distance is $4$."
+      },
+      {
+        "prompt": "Find the cosine similarity of the vectors $\\mathbf u=(1,1)$ and $\\mathbf v=(1,0)$ to 2 decimal places. Also, what happens to the value if you replace $\\mathbf u$ with $(5,5)$?",
+        "steps": [
+          "The inner product is $1\\times1+1\\times0=1$.",
+          "The norms are $\\|\\mathbf u\\|_2=\\sqrt2$ and $\\|\\mathbf v\\|_2=1$.",
+          "The cosine similarity is $\\frac{1}{\\sqrt2}\\approx0.71$ (the angle is $45^\\circ$).",
+          "$(5,5)=5\\mathbf u$ is a positive multiple, so the direction doesn't change and the cosine similarity stays at about 0.71 (the Euclidean distance does change)."
+        ],
+        "answer": "The cosine similarity is about $0.71$, and it doesn't change if you replace $\\mathbf u$ with $(5,5)$."
+      },
+      {
+        "prompt": "The mean of 2 variables is $\\boldsymbol\\mu=(0,0)$ and the covariance matrix is $\\Sigma=\\begin{pmatrix}1&0.5\\\\0.5&1\\end{pmatrix}$. Find the Mahalanobis distances of the points $A=(1,1)$ and $B=(1,-1)$, and compare them with the Euclidean distances.",
+        "steps": [
+          "From the formula for the inverse of a 2×2 matrix, $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$, we get $\\det\\Sigma=1-0.25=0.75$ and $\\Sigma^{-1}=\\frac{1}{0.75}\\begin{pmatrix}1&-0.5\\\\-0.5&1\\end{pmatrix}$.",
+          "For a deviation $\\mathbf v=(v_1,v_2)$, $\\mathbf v^\\top\\Sigma^{-1}\\mathbf v=\\frac{v_1^2-v_1v_2+v_2^2}{0.75}$.",
+          "$A$: $\\frac{1-1+1}{0.75}=\\frac43$, so $d_M=\\sqrt{4/3}\\approx1.155$.",
+          "$B$: $\\frac{1+1+1}{0.75}=4$, so $d_M=\\sqrt4=2$.",
+          "The Euclidean distance is $\\sqrt2\\approx1.414$ for both. With a positive correlation the cloud stretches up and to the right, so $A$, lying in that direction, is judged only slightly off, while $B$, cutting across the cloud, is judged far off."
+        ],
+        "answer": "The Mahalanobis distance of $A$ is about $1.155$, and that of $B$ is $2$ (the Euclidean distance is about 1.414 for both)."
+      }
+    ],
+    "summary": [
+      "For the $L_p$ distance $d_p=(\\sum|x_i-y_i|^p)^{1/p}$, $p=1$ is Manhattan, $p=2$ is Euclidean, and $p\\to\\infty$ is Chebyshev (the largest difference); $L_2$ is sensitive to large differences (outliers).",
+      "Cosine similarity $\\frac{\\mathbf x\\cdot\\mathbf y}{\\|\\mathbf x\\|_2\\|\\mathbf y\\|_2}\\in[-1,1]$ compares only direction and doesn't change under positive multiples. The cosine distance is $1-\\cos\\theta$, and for normalized vectors $\\|\\mathbf x-\\mathbf y\\|_2^2=2(1-\\cos\\theta)$.",
+      "The Mahalanobis distance $\\sqrt{(\\mathbf x-\\boldsymbol\\mu)^\\top\\Sigma^{-1}(\\mathbf x-\\boldsymbol\\mu)}$ corrects for spread and correlation: if $\\Sigma=I$ it is the Euclidean distance, and if the variables are uncorrelated it is the Euclidean distance of the standardized deviation."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

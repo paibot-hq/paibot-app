@@ -1,0 +1,1133 @@
+{
+  "data/data-types": {
+    "hook": {
+      "title": "An online store's 4 kinds of data: which can you total as they are?",
+      "lead": [
+        "An online retailer has a table of orders, the text of customer inquiry emails, JSON returned by a product-info API, and product photos. If your boss said, \"Put it all together and figure out why the best sellers sell,\" where would you start?",
+        "You can total the order table right away with something like \"SUM(amount),\" but you can't add up or average emails or photos as they are. On top of that, whether you collected the data yourself or the government or another company collected it for a different purpose changes how far you can trust it and on what terms you may use it. This page sorts data by its \"shape\" and its \"source,\" and goes as far as annotation, which creates the correct answers for machine learning."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A table with fixed columns and types can be totaled right away",
+        "paragraphs": [
+          "A table whose items (columns) and their types are fixed in advance, such as order ID, product ID, quantity, and amount, is called structured data. Because each column's meaning is fixed, you can sort, filter, and aggregate it directly with SQL or a spreadsheet.",
+          "In this demo, try sorting the online store's data cards into 3 boxes. When you're done, you'll see how many can be totaled as they are, how many need to be reshaped into a table, and how many need converting into numbers."
+        ],
+        "demo": {
+          "id": "data/data-types:sort-cards"
+        },
+        "quick": {
+          "q": "A sales table in CSV where every row has the same number of columns and each column means the same thing. Which kind is it?",
+          "choices": [
+            "Structured data",
+            "Semi-structured data",
+            "Unstructured data"
+          ],
+          "answer": "Structured data",
+          "why": "If the columns and their meanings are the same in every row, it's structured data that you can total as a table directly."
+        }
+      },
+      {
+        "heading": "Text, images, and audio are turned into numbers before use",
+        "paragraphs": [
+          "Data without a fixed column shape, such as email text, photos, and call audio, is called unstructured data. Inside, an image is a sequence of pixel values, but what each pixel represents differs from image to image, and you can't aggregate it as an item with a fixed meaning like \"age,\" so it's unstructured data.",
+          "To use it in analysis or a model, you convert it into a numeric representation: for text, word counts or embedding vectors; for images, arrays of pixel values or features extracted from them."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Images are stored as sequences of numbers called pixel values. Which kind are they, classified by shape?",
+          "choices": [
+            "Structured data",
+            "Unstructured data",
+            "Semi-structured data"
+          ],
+          "answer": "Unstructured data",
+          "why": "What a pixel means differs from image to image, and you can't aggregate it as an item, so it's unstructured data."
+        }
+      },
+      {
+        "heading": "In-between data whose shape is shown by keys",
+        "paragraphs": [
+          "In the product API's JSON, the structure is shown by keys like \"name\" and \"price.\" But records may differ in which items they have and how deeply they're nested (clothes have a \"size\" while books don't, for example), so the columns aren't fixed.",
+          "JSON and XML like this are called semi-structured data. They're widely used for data exchanged by web services and for app logs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the product API's JSON, books have no \"size\" item. Is that OK for semi-structured data?",
+          "choices": [
+            "It's fine",
+            "It's a format error"
+          ],
+          "answer": "It's fine",
+          "why": "In semi-structured data, records may differ in which items they have."
+        }
+      },
+      {
+        "heading": "Who collected it, and why, splits data into primary and secondary",
+        "paragraphs": [
+          "Data you newly collect for your own purpose through surveys, experiments, or observation is called primary data; using existing data that another person or organization collected for a different purpose is called secondary data. With primary data you can collect the items that fit your purpose, but it takes time and money. Secondary data is cheap and quick to get, but its definitions of terms, units of aggregation, and survey dates may not fit your purpose.",
+          "Whether data is primary or secondary depends not on the data itself but on its relationship to the person using it. Census results are primary data for the government that ran the census, and secondary data for a company using them to plan where to open stores."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "An online retailer surveys buyers on its own site and uses the answers to improve its products. For this company, the answers are…?",
+          "choices": [
+            "Secondary data (2nd-hand)",
+            "Primary data (1st-hand)"
+          ],
+          "answer": "Primary data (1st-hand)",
+          "why": "It's data newly collected for the company's own purpose."
+        }
+      },
+      {
+        "heading": "Being free alone doesn't make data open data",
+        "paragraphs": [
+          "Japan's national Basic Guidelines on Open Data define open data as data published in a form that meets all 3 of these: \"rules that allow secondary use, whether commercial or not,\" \"suitable for machine reading,\" and \"free of charge.\" Suitable for machine reading means a program can automatically process and edit the data.",
+          "The same statistical table can meet the conditions as a CSV, but as a PDF of a scanned paper image it isn't suitable for machine reading. In this demo, flip the switches and see which missing condition takes the data outside the definition."
+        ],
+        "demo": {
+          "id": "data/data-types:open-data-check"
+        },
+        "quick": {
+          "q": "If data meets 2 of the 3 conditions, can it be called open data under the guidelines' definition?",
+          "choices": [
+            "No (all 3 are required)",
+            "Yes (2 are enough)"
+          ],
+          "answer": "No (all 3 are required)",
+          "why": "The guidelines define it as data published in a form that meets all 3 conditions."
+        }
+      },
+      {
+        "heading": "Attaching the correct answers is annotation",
+        "paragraphs": [
+          "Supervised learning needs pairs of inputs and correct answers. The work of attaching correct answers or clues to them (labels, tags) to images, text, audio, and so on is called annotation, and the attached information is also called annotation. What you attach is decided by the task: if you want to predict where objects are, you won't get correct positions unless you go as far as drawing rectangles around the objects.",
+          "A model learns label errors and differences in judgment between annotators exactly as they are. So you write a specification that sets out the judgment criteria and the confusing cases, have several people label part of the data to check how well they agree, and resolve disagreements by discussion before moving on."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Annotators judge scratches by different criteria. Will the difference disappear if you label more items?",
+          "choices": [
+            "Yes, with enough items it disappears",
+            "No, more items won't remove it"
+          ],
+          "answer": "No, more items won't remove it",
+          "why": "A systematic difference in criteria doesn't average out with more items. You align it by writing a specification."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Definitions of the classification by shape",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the exact definitions. Earlier we talked about \"a table with fixed columns and types,\" \"data without a column shape,\" and \"in-between data whose shape is shown by keys\"; precisely, these are structured data, unstructured data, and semi-structured data.",
+          "Structured data is data whose items (columns) and their types are fixed in advance, like a table of rows and columns. Tables in a relational database and CSV files where every row has the same number of columns and each column means the same thing are examples, and you can sort, filter, and aggregate them directly with SQL or a spreadsheet.",
+          "Unstructured data is data without a fixed column shape, such as text (emails, social media posts, meeting minutes), images, audio, and video. To use it in analysis or a model, you need to convert it into a numeric representation (word counts, embedding vectors, arrays of pixel values or extracted features, and so on). Since deep learning made it possible to learn directly from images, audio, and text, the use of unstructured data has expanded greatly.",
+          "Semi-structured data is data such as JSON or XML whose structure is shown by keys or tags, but whose records may differ in which items they have and how deeply they're nested, so its columns aren't fixed the way a table's are."
+        ],
+        "after": [
+          "Common mistake: as with the image example earlier, images are unstructured data, not structured data, even though they're stored as sequences of numbers called pixel values."
+        ]
+      },
+      {
+        "heading": "Classification by source: primary and secondary data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"who collected it, and why\"; precisely, that's the following distinction. Primary data is data that the analyst newly collects for their own purpose by conducting surveys, experiments, or observations. Secondary data means using existing data that another person or organization collected for a different purpose, such as government statistics, survey results from industry associations, and purchased data.",
+          "When you use secondary data, check its definitions of terms, units of aggregation, survey dates, and collection method and target, and decide whether it fits your purpose before using it."
+        ],
+        "after": [
+          "Common mistake: whether data is primary or secondary isn't a property of the data itself; it depends on its relationship to the person using it. The same census results are primary data for the government that ran the census, and secondary data for a company that uses them."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The definition of open data",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"meets all 3\"; precisely, that's the definition in Japan's Basic Guidelines on Open Data (decided May 30, 2017 (Heisei 29); revised July 5, 2024 (Reiwa 6)). These guidelines define open data as public and private data held by the national government, local governments, and businesses that is published in a form meeting all 3 of the following: (1) rules allowing secondary use, whether for commercial or non-commercial purposes, apply; (2) it is suitable for machine reading; (3) it can be used free of charge.",
+          "Machine reading means a program can automatically process and edit the data. A statistical table published as a CSV can be loaded as is, but a PDF of a scanned paper image needs manual work or character recognition to read, so it can't be called suitable for machine reading. Paid data and data that prohibits commercial use also don't count as open data under this definition.",
+          "Open data published by government agencies can be searched across agencies on the \"e-Gov Data Portal,\" and government statistics are available on \"e-Stat.\" Even open data comes with terms of use that you must follow. The \"Public Data License (Version 1.0),\" which applies in principle to the websites of each ministry and agency, allows commercial use but requires you to credit the source and, if you edit or process the data, to say so."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Annotation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"attaching the correct answers\"; precisely, that's annotation. The work of attaching correct answers, or information that serves as clues to them (labels, tags), to data such as images, text, and audio is called annotation, and the attached information itself is also called annotation. This is how the input–answer pairs for supervised learning are made.",
+          "What you attach is decided by the task. For image classification you attach the class name of the whole image; for object detection, rectangles enclosing the objects (bounding boxes) and their classes; for segmentation, a class for every pixel. For text, you attach the document's category, or the spans and types of words such as personal names and place names; for audio, a transcription of the speech.",
+          "A model learns label errors and differences in judgment between annotators exactly as they are. So you write an annotation specification (guidelines) that sets out the judgment criteria and the confusing cases, have several people label part of the data to check how well they agree, and resolve disagreements by discussion or similar means. The kappa coefficient is commonly used as a measure of agreement that subtracts chance agreement.",
+          "Annotation involves a large number of items, and some data, like medical images, can only be labeled by experts, so it costs money and time. Ways to lighten the load include outsourcing or crowdsourcing, having a model suggest candidate labels that people correct, and letting the model choose which data would be most worth labeling (active learning)."
+        ],
+        "after": [
+          "Common mistake: if you want to predict positions but only attach a label for the whole image, you won't get correct positions. Also, differences in criteria between annotators are systematic, so labeling more items won't average them out and make them disappear."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: computing the kappa coefficient",
+        "fold": "advanced",
+        "paragraphs": [
+          "A typical measure for the \"checking how well they agree\" from earlier is the following kappa coefficient. Suppose 2 annotators label the same $N$ items from the same set of options. Let $p_o$ be the fraction of items where their labels agree, and $p_e$ the fraction that would agree by chance if each labeled at random, independently, in their own proportions. Then Cohen's kappa coefficient is the following."
+        ],
+        "formulas": [
+          "\\kappa = \\frac{p_o - p_e}{1 - p_e}, \\qquad p_e = \\sum_{k} a_k b_k"
+        ],
+        "after": [
+          "$a_k$ and $b_k$ are the fractions of items to which each annotator gave label $k$. Perfect agreement gives $\\kappa = 1$, agreement no better than chance gives $\\kappa = 0$, and agreement worse than chance makes it negative. Looking only at the agreement rate $p_o$, it can look high through chance agreement when almost everything has the majority label, so this measure subtracts that."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "An online retailer has the following 4 kinds of data. (A) An order table with columns for order ID, product ID, quantity, and amount; (B) the text of inquiry emails from customers; (C) JSON data returned by a product-info API (the items differ by product type, and color and size information is nested); (D) product photos. Is each one structured, semi-structured, or unstructured data?",
+        "steps": [
+          "(A) is a table with fixed columns and types, so it's structured data. You can aggregate it directly with SQL.",
+          "The text in (B) and the images in (D) have no fixed column shape, so they're unstructured data. To analyze them, you need to convert them into numeric representations such as word counts, embedding vectors, or arrays of pixel values.",
+          "(C) has its structure shown by keys, but which items exist and how they're nested differ from product to product, so it isn't a table with fixed columns. Therefore it's semi-structured data."
+        ],
+        "answer": "(A) is structured data, (B) and (D) are unstructured data, and (C) is semi-structured data."
+      },
+      {
+        "prompt": "To consider candidate sites for a new store, a beverage maker gathered the following data. (1) The number of passersby by time of day, counted by the company's own staff in front of the candidate sites; (2) population statistics by area, obtained as a CSV from the government statistics portal; (3) results of a shopping-street survey that a city publishes for free. However, (3) is only available as a PDF of a scanned paper report, and its terms of use prohibit commercial use. Is each of (1)–(3) primary or secondary data, and does (3) meet the definition in the Basic Guidelines on Open Data?",
+        "steps": [
+          "(1) was newly collected by this company for its own purpose, so it's primary data.",
+          "(2) and (3) use data that the government or the city collected for different purposes, so for this company they're secondary data.",
+          "The definition of open data requires all 3 of \"rules for secondary use regardless of commercial or non-commercial purpose,\" \"suitable for machine reading,\" and \"free of charge.\" (3) is free, but commercial use is prohibited, and as an image PDF it isn't suitable for machine reading either."
+        ],
+        "answer": "(1) is primary data, and (2) and (3) are secondary data. (3) doesn't meet the conditions on secondary-use rules or machine reading, so it isn't open data by the definition."
+      },
+      {
+        "prompt": "To build a model that finds scratches on product surfaces in a factory, annotators A and B labeled the same 100 images as \"scratched / not scratched.\" Both said scratched for 20 images, both said not scratched for 60, only A said scratched for 10, and only B said scratched for 10. Check their agreement with the kappa coefficient (the formula in \"Going further: computing the kappa coefficient\" in the formal part), and say what should be done.",
+        "steps": [
+          "(The calculation is advanced material. It's fine to read only the steps for what to do.) The fraction that agrees is $p_o = (20 + 60)/100 = 0.8$.",
+          "The fraction labeled scratched is $(20 + 10)/100 = 0.3$ for A, and also $(20 + 10)/100 = 0.3$ for B. The fraction of chance agreement is $p_e = 0.3 \\times 0.3 + 0.7 \\times 0.7 = 0.09 + 0.49 = 0.58$.",
+          "$\\kappa = (0.8 - 0.58)/(1 - 0.58) = 0.22/0.42 \\approx 0.524$. Even though the agreement rate is 80%, 58% would agree even if the 2 labeled at random, independently, in their own proportions. Of the 42 points of room to agree beyond chance, they actually gained only 22 points (about half).",
+          "If you train on this as is, similar scratches will carry both \"scratched\" and \"not scratched\" as correct answers, and the model will learn the fuzzy boundary of the criteria. Labeling more items won't remove the difference in criteria between annotators.",
+          "Write the judgment criteria, such as \"how many mm counts as a scratch\" and \"how to tell it apart from shadows and dirt,\" into an annotation specification along with example images of confusing cases, and decide the correct answer for the images they disagreed on by discussion. Continue with the rest only after agreement has risen enough, and review the labels already attached against the new criteria."
+        ],
+        "answer": "The kappa coefficient is about 0.524. Write an annotation specification showing the judgment criteria and borderline examples, resolve the disagreements and raise agreement before continuing, and review the existing labels too."
+      }
+    ],
+    "summary": [
+      "By shape, a table with fixed columns and types is structured data; data such as JSON and XML whose structure is shown by keys but whose columns aren't fixed is semi-structured data; and text, images, and audio are unstructured data, which you convert into numeric representations before use.",
+      "Primary data is newly collected for your own purpose, and secondary data means using data others collected for a different purpose; which one it is depends on its relationship to the user. Open data is data published in a form meeting all 3 of \"rules for secondary use regardless of commercial or non-commercial purpose,\" \"suitable for machine reading,\" and \"free of charge.\"",
+      "Annotation is the work of attaching the correct answers for training data, and what you attach is decided by the task. Differences in judgment are learned as they are, so you write a specification and check agreement, with the kappa coefficient or similar, before continuing."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "data/preprocessing": {
+    "hook": {
+      "title": "Blanks and \"age 999\" in member data: how do you clean them up?",
+      "lead": [
+        "A membership service has decided to build a model that predicts which members are likely to cancel. When you open the table you received, the annual income column has blanks here and there, the age column has some 999s mixed in, age runs from 20 to 80 while income runs from 2 million to 20 million yen (totally different magnitudes), and the region column holds text like \"Tokyo\" and \"Osaka.\"",
+        "Many machine learning models assume a table that is all numbers with nothing missing, so as it is, the model either can't be trained or, if it can, performs worse. This cleanup is preprocessing, and it affects the results as much as the choice of model does."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Turn a table the model can't read into one it can",
+        "paragraphs": [
+          "Real data mixes in missing values from fields left blank, input errors and extreme values (outliers), columns with different units or magnitudes, and categories written as text. Preprocessing is the work of removing or fixing these before training.",
+          "For example, if you put age (20 to 80) and income (2 million to 20 million yen) side by side and measure distances, income, with its large differences, almost entirely decides the distance, and age has hardly any effect. Putting the columns on the same scale is also part of preprocessing."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you put age and annual income (in yen) side by side as they are and measure distances, which one almost entirely decides the distance?",
+          "choices": [
+            "Income",
+            "Age",
+            "Both equally"
+          ],
+          "answer": "Income",
+          "why": "Differences in income are orders of magnitude larger, so income almost entirely decides the distance."
+        }
+      },
+      {
+        "heading": "Handle missing values according to why they're missing",
+        "paragraphs": [
+          "Ways of handling missing values divide into deletion, which removes rows or columns, and imputation, which fills in values. If values are missing completely at random, unrelated to any values, deleting rows is unlikely to introduce bias.",
+          "The trouble comes in 2 cases. One is when values go missing depending on the values of other columns, as when older people are less likely to report their income. The other is when values go missing depending on the missing value itself, as when people with higher incomes are less likely to report their income. In both cases, deletion or simple imputation can bias the results.",
+          "Also check whether values like 0 or 999 have been entered in place of missing values."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "People with higher incomes tend to leave the income field blank. If you delete those rows and compute the mean income, it comes out…?",
+          "choices": [
+            "Too high",
+            "Too low",
+            "Unbiased"
+          ],
+          "answer": "Too low",
+          "why": "The higher incomes drop out, so the mean of the remaining rows comes out low."
+        }
+      },
+      {
+        "heading": "Filling with the mean makes the spread look smaller",
+        "paragraphs": [
+          "Common choices for imputation are the column's mean, median, or mode. But if you fill with the mean, the filled values have a deviation of 0, so the sum of squared deviations stays the same while the count goes up, and the variance looks smaller.",
+          "In this demo, try making the income of just 1 of 5 people large. The mean moves a lot, but the median hardly moves. For imputing data with a long right tail or data that includes outlying values, the median, which is robust to outliers, is the better fit."
+        ],
+        "demo": {
+          "id": "site:stats/descriptive"
+        },
+        "quick": {
+          "q": "You fill the missing value in 2, 4, (missing), 6, 8 with 5, the mean of the observed values. What is the variance, dividing by $n$? (Before filling it was 5.)",
+          "choices": null,
+          "answer": "4",
+          "why": "The sum of squared deviations stays at 20 while the count becomes 5, so it's $20/5 = 4$."
+        }
+      },
+      {
+        "heading": "Find outliers first, then sort them by the reason",
+        "paragraphs": [
+          "Sort the data from smallest to largest. The value 25% of the way up is called $Q_1$ and the value 75% of the way up is called $Q_3$, and the width between them, $\\mathrm{IQR} = Q_3 - Q_1$ (the interquartile range), is the spread of the middle half of the data. Values below $Q_1 - 1.5\\,\\mathrm{IQR}$ or above $Q_3 + 1.5\\,\\mathrm{IQR}$ are treated as outliers. Another rule of thumb is whether the absolute value of the standardized value exceeds 3.",
+          "Once you find them, sort them by the reason. If it's an input error like an age of 999, fix it or exclude it; if it's a rare value that really happened, keep it. If you keep it, you can replace it with an upper or lower limit (clipping), weaken its effect with a log transform, or use a robust quantity like the median."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $Q_1 = 10$ and $Q_3 = 20$, what is the upper cutoff above which a value is treated as an outlier?",
+          "choices": null,
+          "answer": "35",
+          "why": "$\\mathrm{IQR} = 10$, so it's $20 + 1.5 \\times 10 = 35$."
+        }
+      },
+      {
+        "heading": "Putting columns on the same scale: normalization and standardization",
+        "paragraphs": [
+          "Normalization (min-max normalization) maps the minimum to 0 and the maximum to 1, and standardization subtracts the mean and divides by the standard deviation to get mean 0 and standard deviation 1. A standardized value tells you \"how many standard deviations it is from the mean.\"",
+          "Compute the minimum and maximum, or the mean and standard deviation, from the training data only, and transform the test data with those same values. Computing them from all the data is leakage: information from the evaluation data leaks in (you can confirm this with the check in the demo). In this demo, enter a value outside the training data's range and see that the normalized value falls outside 0 to 1."
+        ],
+        "demo": {
+          "id": "data/preprocessing:scaler"
+        },
+        "quick": {
+          "q": "You apply min-max normalization using the training data's minimum of 20 and maximum of 80. What does a new value of 95 become?",
+          "choices": null,
+          "answer": "1.25",
+          "why": "$(95 - 20)/60 = 1.25$. It's outside the training data's range, so it exceeds 1."
+        }
+      },
+      {
+        "heading": "For text categories, choose the conversion by whether they have an order",
+        "paragraphs": [
+          "For an ordinal variable with an order, like S, M, L, assigning integers S=0, M=1, L=2 (label encoding) keeps the order. If you do the same to a nominal variable with no order, like payment method, linear models and the like will treat the sizes and gaps in \"cash=0, card=1, e-money=2\" as meaningful.",
+          "Convert a nominal variable with one-hot encoding, which turns $k$ categories into $k$ columns of 0/1. In linear regression with an intercept, if you include all $k$ columns, they always add up to 1 and completely overlap with the intercept, so you use $k - 1$ dummy-variable columns, dropping 1 reference category."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You have 1 numeric column, sex (2 categories), and region (5 categories). If you turn them into $k - 1$ dummy-variable columns for linear regression with an intercept, how many columns of explanatory variables do you get?",
+          "choices": null,
+          "answer": "6",
+          "why": "$1 + (2 - 1) + (5 - 1) = 6$ columns."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "How values go missing (MCAR, MAR, MNAR)",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the exact definitions. Earlier we looked at 3 cases of \"why they're missing\"; precisely, these are the following 3 missing-data mechanisms.",
+          "MCAR (Missing Completely At Random) is when values go missing completely at random, unrelated to any values. MAR (Missing At Random) is when values go missing depending on other observable variables, as when older people are less likely to report their income. MNAR (Missing Not At Random) is when values go missing depending on the missing value itself, as when people with higher incomes are less likely to report their income.",
+          "Under MCAR, removing the rows with missing values is unlikely to introduce bias, but under MAR or MNAR, deletion or simple imputation can bias the results. Also check whether values like 0 or 999 have been entered in place of missing values."
+        ]
+      },
+      {
+        "heading": "Methods of deletion and imputation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we mentioned \"deletion and imputation\"; precisely, these are umbrella terms for the following methods. Deletion includes removing rows with missing values (listwise deletion) and removing columns with many missing values.",
+          "For imputation, besides filling with the column's mean, median, or mode, you can fill with values predicted from other columns by regression or the $k$-nearest neighbors method, or, for a time series, fill with the previous value. Sometimes you also add a 0/1 column marking which values were missing, to keep the information that they were missing."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why mean imputation makes the variance smaller",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the spread looks smaller\"; precisely, that's the following relationship. Let $\\bar{x}$ be the mean of the $n$ observed values and $s^2$ their variance dividing by $n$, and fill all $m$ missing values with $\\bar{x}$. The filled values have a deviation of 0, so the sum of squared deviations $n s^2$ doesn't change and the mean stays $\\bar{x}$; only the count increases, to $n + m$."
+        ],
+        "formulas": [
+          "s^2_{\\text{after imputation}} = \\frac{n s^2}{n + m} = \\frac{n}{n + m}\\, s^2 < s^2 \\quad (m \\ge 1,\\ s^2 > 0)"
+        ],
+        "after": [
+          "For example, if you fill 1 missing value in 2, 4, 6, 8 ($n = 4$, $s^2 = 5$) with the mean 5, the variance drops to $\\frac{4}{5} \\times 5 = 4$. This side effect of making the spread look smaller also affects later analyses that use the imputed values (hypothesis tests, interval estimation, and so on)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Detecting and handling outliers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"below $Q_1 - 1.5\\,\\mathrm{IQR}$ or above $Q_3 + 1.5\\,\\mathrm{IQR}$\"; that's the following rule used in box plots (the 1.5 IQR rule). With the first quartile $Q_1$, the third quartile $Q_3$, and the interquartile range $\\mathrm{IQR} = Q_3 - Q_1$, values outside the following range are treated as outliers."
+        ],
+        "formulas": [
+          "x < Q_1 - 1.5\\,\\mathrm{IQR} \\quad \\text{or} \\quad x > Q_3 + 1.5\\,\\mathrm{IQR}"
+        ],
+        "after": [
+          "Another rule of thumb is whether the absolute value of the standardized value, $|z|$, exceeds 3. However, the mean and standard deviation themselves get pulled by outliers, so when there are many extreme values, $|z|$ can miss them.",
+          "If it's an input error, fix it or exclude it; if it's a rare value that really happened, keep it. If you keep it, you can replace it with an upper or lower limit (clipping), weaken its effect with a log transform, or use a quantity that is robust to outliers, like the median."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Normalization and standardization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"map to 0 to 1\" and \"make the mean 0 and the standard deviation 1\"; precisely, these are min-max normalization and standardization, given by the following formulas ($\\mu$ is the mean and $\\sigma$ the standard deviation)."
+        ],
+        "formulas": [
+          "x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}}",
+          "z = \\frac{x - \\mu}{\\sigma}"
+        ],
+        "after": [
+          "There are standard deviations that divide by $n$ and ones that divide by $n - 1$, and the value depends on which you use. scikit-learn's StandardScaler uses the standard deviation that divides by $n$, but some implementations, such as pandas' std, divide by $n - 1$ by default, so check which one you computed with.",
+          "Normalization is determined by the minimum and maximum alone, so a single extreme value squeezes the rest of the values into a narrow range. When there are many outliers, consider standardization, or robust scaling $x' = (x - \\text{median})/\\mathrm{IQR}$, which uses the median and the interquartile range."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Models that need the columns on the same scale",
+        "fold": null,
+        "paragraphs": [
+          "The problem from earlier, where \"income alone decides the distance,\" arises in models that use distances or the sizes of coefficients. Methods that need the columns on the same scale are those that use distances, such as $k$-nearest neighbors, $k$-means, and SVMs; linear models and neural networks trained by gradient descent; and methods that use regularization.",
+          "Decision trees and the ensembles built on them split based only on the order of values, so a transform that preserves the order (normalization and standardization are examples) basically doesn't change the result."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Decide the transform's values from the training data only",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"compute them from the training data only\"; this applies to every value used in a transform. Besides the minimum and maximum or the mean and standard deviation, compute the mean or median used for imputation from the training data only, and transform the validation and test data with the same values. Computing them from all the data leaks information from the evaluation data into training (leakage), and the evaluation becomes optimistic."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Converting categorical variables",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"whether they have an order\"; precisely, that's the distinction between nominal and ordinal variables. Variables with no order, like blood type or payment method, are called nominal variables, and variables with an order, like S, M, L or a 5-level satisfaction rating, are called ordinal variables.",
+          "Label encoding assigns an integer to each category. For an ordinal variable it keeps the order, but if you use it on a nominal variable, linear models and the like will treat the sizes and gaps of the integers as meaningful.",
+          "One-hot encoding turns $k$ categories into $k$ columns of 0/1 and sets only the matching column to 1. It avoids bringing in an order, but with many categories the number of columns grows a lot. In linear regression with an intercept, the $k$ columns always add up to 1 and completely overlap with the intercept column (perfect multicollinearity), so you use $k - 1$ dummy-variable columns, dropping 1 reference category.",
+          "For variables with a very large number of categories, there are also methods that replace each category with how often it appears (count encoding) or with the mean of the target variable for that category (target encoding). Target encoding uses the target variable, so compute the means within the training data only, so that the evaluation data's target values don't get in."
+        ],
+        "formulas": [
+          "\\text{number of dummy-variable columns} = \\sum_{j} (k_j - 1) \\quad (k_j \\text{ is the number of categories of nominal variable } j \\text{})"
+        ],
+        "after": [
+          "Common mistake: in linear regression with an intercept, you need to distinguish one-hot encoding with all $k$ columns from $k - 1$ dummy-variable columns. Numeric columns are counted separately."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a membership service's training data, the age column was 20, 35, 50, 65, 80. When you apply min-max normalization using the training data's minimum and maximum, what does a new member's age of 44 become? What about a member aged 86?",
+        "steps": [
+          "The training data's minimum is 20 and maximum is 80, so the range is $80 - 20 = 60$.",
+          "Age 44 becomes $(44 - 20)/60 = 24/60 = 0.4$.",
+          "Age 86 becomes $(86 - 20)/60 = 1.1$, which exceeds 1. It's a value outside the training data's range, so not fitting in 0 to 1 is the correct result. Recomputing the maximum from all the data would be leakage, so you don't change the values used in the transform."
+        ],
+        "answer": "Age 44 becomes 0.4 (age 86 becomes 1.1, which is outside the range 0 to 1)."
+      },
+      {
+        "prompt": "The training data for height (cm) is 150, 160, 165, 170, 180. When you standardize using the mean and the standard deviation that divides the sum of squared deviations by $n$, what does a height of 183 cm become?",
+        "steps": [
+          "The mean is $825/5 = 165$. The deviations are $-15, -5, 0, 5, 15$.",
+          "The sum of squared deviations is $225 + 25 + 0 + 25 + 225 = 500$. Dividing by $n = 5$ gives a variance of 100, so the standard deviation is 10.",
+          "183 cm becomes $(183 - 165)/10 = 1.8$. This says it's 1.8 standard deviations above the mean."
+        ],
+        "answer": "A height of 183 cm becomes 1.8 after standardization."
+      },
+      {
+        "prompt": "You collected the annual incomes (in units of 10,000 yen) of 5 people and got 300, 350, 400, 2000, and 1 missing value. You know the missing value is a blank left by mistake, unrelated to how large the value is. Decide whether mean imputation or median imputation is more appropriate, and find the value to fill in.",
+        "steps": [
+          "The mean of the 4 observed people is $(300 + 350 + 400 + 2000)/4 = 762.5$. 3 of the 4 are at 400 or below, yet the mean is pulled up by the single large value of 2000.",
+          "In order from smallest, they're 300, 350, 400, 2000. The count is even, so the median is the mean of the middle 2, $(350 + 400)/2 = 375$.",
+          "The value is missing regardless of its size (MCAR), so the fill value should represent a typical observed value. For data that is skewed to the right and includes an outlying value, the median, which is robust to outliers, is the right fit."
+        ],
+        "answer": "Median imputation is appropriate, and the value to fill in is 375 (3.75 million yen). (Mean imputation would give 762.5, or 7.625 million yen, pulled up by the large value.)"
+      }
+    ],
+    "summary": [
+      "How to handle missing values depends on whether they're MCAR, MAR, or MNAR, and deletion or mean imputation can cause bias or underestimate the spread. Find outliers as values below $Q_1 - 1.5\\,\\mathrm{IQR}$ or above $Q_3 + 1.5\\,\\mathrm{IQR}$, or with $|z| > 3$, and handle them differently depending on whether they're input errors or real.",
+      "Min-max normalization $(x - x_{\\min})/(x_{\\max} - x_{\\min})$ and standardization $(x - \\mu)/\\sigma$ are needed for models that use distances, gradient descent, or regularization, and basically aren't needed for tree-based models. Compute the values used in a transform from the training data only.",
+      "Ordinal variables keep their order with integer label encoding; nominal variables get one-hot encoding, and for linear regression with an intercept, $k - 1$ dummy-variable columns that drop 1 reference category. Compute the means for target encoding within the training data only."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "data/features": {
+    "hook": {
+      "title": "Purchase time \"2026-03-31 21:15\": is it OK to feed that to a model as is?",
+      "lead": [
+        "A supermarket wants to predict whether each member will come back to the store next week. It has transaction records with purchase times, amounts, numbers of visits, and so on. If you put the purchase-time column, \"2026-03-31 21:15,\" in as a raw number, the model can't pick up a tendency like \"people who shop on evenings at the end of the month.\"",
+        "So you build columns that extract information related to what you want to predict, such as \"day of the week,\" \"end of month or not,\" \"evening hours or not,\" and \"days since the last purchase.\" This work of creating, transforming, and selecting is feature engineering."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Features are the columns that serve as clues for prediction",
+        "paragraphs": [
+          "Features are the variables you feed into a model as clues for prediction. In tabular data, each column is a candidate feature. Building variables that extract information related to the goal often improves performance more than feeding in the raw data as is.",
+          "Deep learning learns features from images and text automatically, so hand-designing features has decreased in areas like image recognition. For tabular data, on the other hand, building features using business knowledge still makes a big difference to performance."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is the work of creating an \"end of month or not\" column from the purchase time called?",
+          "choices": [
+            "Annotation",
+            "Hyperparameter search",
+            "Feature engineering"
+          ],
+          "answer": "Feature engineering",
+          "why": "It's the work of creating variables useful for prediction by transforming the original data."
+        }
+      },
+      {
+        "heading": "Combine, transform, aggregate",
+        "paragraphs": [
+          "You create ratios, differences, and products, like BMI from height and weight, or average spend per customer from sales and the number of customers. A linear model just adds up features with weights, so it can't represent a relationship where a ratio or product matters unless you create that variable and give it to the model.",
+          "For quantities with a long right tail, like amounts and counts, a log transform weakens the skew, and binning, such as dividing ages into age groups, captures rough trends. Aggregating transaction records per unit into a feature, like each customer's past number of purchases or average purchase amount, is aggregation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You compute \"each customer's past average purchase amount\" from the transaction records and make it a column. Which way of building features is this?",
+          "choices": [
+            "Aggregation",
+            "Combination",
+            "Binning"
+          ],
+          "answer": "Aggregation",
+          "why": "It totals the transaction records per unit (the customer), so it's aggregation."
+        }
+      },
+      {
+        "heading": "Put the time of day on a circle",
+        "paragraphs": [
+          "If you use the hour as a number from 0 to 23, 23:00 and 0:00 are only 1 hour apart, yet as values they're 23 apart, the 2 most distant points. For a periodic quantity, representing the hour $h$ as a point on a circle with the 2 columns $\\sin(2\\pi h/24)$ and $\\cos(2\\pi h/24)$ keeps the connection.",
+          "In this demo, pick 2 hours and compare the difference as plain numbers with the distance on the circle. On the circle, 23:00 and 0:00 are close points, only 15 degrees apart in angle."
+        ],
+        "demo": {
+          "id": "data/features:clock-encoding"
+        },
+        "quick": {
+          "q": "Represented with the 2 columns $\\sin$ and $\\cos$, how many degrees apart are 23:00 and 0:00 on the circle?",
+          "choices": null,
+          "answer": "15",
+          "why": "1 hour is $360/24 = 15$ degrees, so neighboring hours are 15 degrees apart."
+        }
+      },
+      {
+        "heading": "Check whether it's available when you predict",
+        "paragraphs": [
+          "Using information that isn't available at prediction time as a feature is called leakage (information leakage). If you put \"the date the cancellation procedure was completed\" into a cancellation prediction, it's the same as predicting while looking at the answer: you'll get high accuracy in validation, but it won't hold up in production.",
+          "In this demo, switch each candidate feature for cancellation prediction between \"use\" and \"don't use.\" If you use even 1 column that isn't known at prediction time, only the validation accuracy jumps up unnaturally."
+        ],
+        "demo": {
+          "id": "data/features:leak-check"
+        },
+        "quick": {
+          "q": "Is it OK to put \"survey answers on the reason for canceling\" into a model that predicts cancellations next month?",
+          "choices": [
+            "No (it's leakage)",
+            "Yes (it's useful information)"
+          ],
+          "answer": "No (it's leakage)",
+          "why": "It's information you can only get after someone cancels, so it's leakage."
+        }
+      },
+      {
+        "heading": "More isn't always better: 3 ways to select",
+        "paragraphs": [
+          "With many features that are unrelated to the prediction, or that carry nearly the same information as others, the model tends to learn chance relationships and overfit. So you select the useful features.",
+          "Filter methods measure each feature's relationship with the target variable one at a time, using the correlation coefficient or similar, and select based on that. They're light to compute but miss features that only help in combination. Wrapper methods select by actually training and evaluating the model while changing the combination of features. They can account for the effect of combinations but are heavy.",
+          "Embedded methods do the selection as part of training. For example, L1 regularization (Lasso) sets the coefficients of unneeded features to exactly 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You drop the features whose coefficients became 0 under Lasso. Which method is this?",
+          "choices": [
+            "Filter method",
+            "Wrapper method",
+            "Embedded method"
+          ],
+          "answer": "Embedded method",
+          "why": "The selection happens as part of training the model, so it's an embedded method."
+        }
+      },
+      {
+        "heading": "As dimensions grow, there are no points nearby",
+        "paragraphs": [
+          "The number of features is called the dimension. If you divide each feature's range into 10 intervals, there are $10^d$ combinations of intervals in $d$ dimensions, which is 10 billion in 10 dimensions. The phenomenon where the amount of data needed grows exponentially as the dimension increases, making learning and estimation hard, is called the curse of dimensionality.",
+          "\"Nearby points\" stop being near, too. If data is spread uniformly, the fraction of data inside a box equals the fraction of the volume it encloses. A box with side length $\\ell$ has volume $\\ell^d$ in $d$ dimensions, so enclosing a fraction $r$ of the data takes $\\ell = r^{1/d}$. For 1% of the data, that's $0.01^{1/2} = 0.1$ in 2 dimensions, but $0.01^{1/10} \\approx 0.63$ in 10 dimensions, that is, about 63% of each axis's range."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "As the dimension grows, the side of the box that encloses 1% of the data gets…?",
+          "choices": [
+            "Longer",
+            "Shorter",
+            "No change"
+          ],
+          "answer": "Longer",
+          "why": "$0.01^{1/d}$ gets closer to 1 as $d$ gets larger."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Features and feature engineering",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the exact definitions. Earlier we talked about \"the columns that serve as clues for prediction\"; precisely, these are features (explanatory variables), the variables fed into a model as clues for prediction.",
+          "The work of creating variables useful for prediction by transforming, combining, or aggregating the original data, and of selecting them, is collectively called feature engineering. It's separate from hyperparameter search (tuning the model's settings) and from annotation (labeling the correct answers)."
+        ]
+      },
+      {
+        "heading": "Ways to build features",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"combine, transform, aggregate\"; precisely, these are the following operations. Combination means creating ratios, differences, and products; BMI and average spend per customer are examples. A linear model is a weighted sum of features, so it can't represent a relationship where a ratio or product matters unless you create that variable and give it to the model.",
+          "Transformations include the log transform for quantities with a long right tail, and binning, which divides continuous values into intervals. Aggregation means totaling transaction-level data per unit into a feature, like each customer's past number of purchases or average purchase amount."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Encoding periodic quantities",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"putting the time of day on a circle\"; precisely, that's the following 2-column transform, which maps the hour $h$ (0 to 23) to the point on the unit circle at angle $\\theta = 2\\pi h/24$."
+        ],
+        "formulas": [
+          "x_{\\sin} = \\sin\\left(\\frac{2\\pi h}{24}\\right),\\quad x_{\\cos} = \\cos\\left(\\frac{2\\pi h}{24}\\right)",
+          "\\text{distance between the 2 points} = \\sqrt{(\\Delta x_{\\sin})^2 + (\\Delta x_{\\cos})^2} = 2\\left|\\sin\\left(\\frac{\\pi (h_1 - h_2)}{24}\\right)\\right|"
+        ],
+        "after": [
+          "23:00 and 0:00 are only 15 degrees apart in angle, and their distance is $2\\sin(\\pi/24) \\approx 0.261$, the same as for any 2 neighboring hours (8:00 and 9:00, for example). Days of the week (period 7) and months (period 12) can be handled the same way. For a quantity that changes irregularly from one time slot to the next, another option is to one-hot encode the hour as a category and have the model learn a separate level for each time slot.",
+          "Common mistake: min-max normalization, standardization, and the log transform all preserve order, so 23 and 0 stay at opposite ends, and periodicity can't be represented."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Leakage (information leakage)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"whether it's available when you predict\"; precisely, that's the check that prevents leakage. If you use information that isn't available at prediction time as a feature, such as \"the date of the cancellation procedure\" in cancellation prediction, or a value computed from the target variable, you'll get high accuracy in validation, but it won't hold up in production.",
+          "For each feature, check whether it's really known at prediction time. When accuracy jumps up unnaturally, suspect leakage first."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How to select features",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we mentioned \"3 ways to select\"; precisely, these are the following 3 methods. All of them are used to reduce overfitting, computational cost, and difficulty of interpretation caused by features that are unrelated to the prediction or that carry nearly the same information as others.",
+          "Filter methods measure, for each feature, the strength of its relationship with the target variable, using the correlation coefficient, mutual information, the chi-squared statistic, and so on, and select based on that. They're light to compute, but because they evaluate features one at a time, they miss features that don't help alone but help in combination.",
+          "Wrapper methods actually train and evaluate the model while changing the combination of features, and select the best-performing set. They include forward selection, which adds features one at a time, and backward elimination, which removes them one at a time. They can account for the effect of combinations, but they repeat training many times, so they're computationally heavy.",
+          "Embedded methods do the selection as part of training the model. L1 regularization (Lasso) sets the coefficients of unneeded features to exactly 0, and tree-based models output feature importances."
+        ],
+        "after": [
+          "Common mistake: a correlation coefficient of 0 with the target variable doesn't necessarily mean the feature is useless. The correlation coefficient only measures straight-line relationships, so when the target is determined by a curved relationship or by a combination of 2 features (whether both are positive or only one is, for example), a feature can be useful for prediction even with a correlation of 0.",
+          "Whatever the method, do the selection within the training data only. With cross-validation, redo the selection inside each round's training data. If you select using the target variable of all the data and then cross-validate, information from the evaluation data leaks into the selection, and the evaluation becomes optimistic."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The curse of dimensionality",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"as dimensions grow, there are no points nearby\"; precisely, that's the curse of dimensionality. The number of features is called the dimension, and as the dimension grows, the size of the space increases rapidly and the data becomes sparse. If you divide each feature's range into 10 intervals, there are $10^d$ combinations of intervals, so even putting 1 data point in each interval takes an enormous amount of data. The phenomenon where the amount of data needed grows exponentially as the dimension increases, making learning and estimation hard, is called the curse of dimensionality.",
+          "If you enclose a fraction $r$ of data spread uniformly over the unit hypercube $[0, 1]^d$ in a small cube with equal side lengths, the side length $\\ell$ is given by the following formula."
+        ],
+        "formulas": [
+          "\\ell = r^{1/d}"
+        ],
+        "after": [
+          "Enclosing 1% of the data in 10 dimensions takes $0.01^{0.1} \\approx 0.63$, that is, about 63% of each axis's range, which can no longer be called a local neighborhood.",
+          "Under conditions where the features are independent of each other and follow similar distributions, as the dimension grows, the difference between the distance from a point to its nearest point and to its farthest point becomes small compared with the distances themselves. Methods that decide by differences in distance, such as $k$-nearest neighbors and clustering, stop working well in high dimensions.",
+          "If you fix the amount of data and add features, performance may rise at first but then start to fall at some point. The remedies are a combination of reducing features by feature selection, condensing them by dimensionality reduction such as principal component analysis, limiting complexity with regularization, and adding more data.",
+          "Common mistake: adding features tends to make the fit to the training data better, not worse; the problem is overfitting. Also, this is a different phenomenon from the vanishing gradient, where gradients become small as layers get deeper."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the side length is $r^{1/d}$",
+        "fold": "derivation",
+        "paragraphs": [
+          "The \"side that encloses 1% is $r^{1/d}$\" from earlier comes from the following calculation. For a uniform distribution, the fraction of data inside a region equals its volume. A $d$-dimensional cube with side length $\\ell$ has volume $\\ell^d$, so solving $\\ell^d = r$ gives $\\ell = r^{1/d}$. If $0 < r < 1$, then $r^{1/d}$ gets closer to 1 as $d$ grows."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A power company is predicting hourly electricity demand with linear regression. When it put the hour $h$ (an integer from 0 to 23) into the features as is, predictions around midnight were especially bad. Give the cause and a way to improve the hour feature.",
+        "steps": [
+          "If you put the hour in as a number, linear regression can only use it in the form \"each 1 added to the hour changes demand by a fixed amount.\" 23:00 and 0:00 are actually neighbors, but as values they're 23 apart, so the model can't represent the continuous change around midnight.",
+          "If you turn the periodic quantity into the 2 columns $\\sin(2\\pi h/24)$ and $\\cos(2\\pi h/24)$, 23:00 and 0:00 become nearby points on the circle.",
+          "If demand changes irregularly from one time slot to the next, another option is to one-hot encode the hour as a category and have the model learn a separate level for each time slot."
+        ],
+        "answer": "The cause is that the hour was put in as a number, so 23:00 and 0:00 were treated as far-apart values. Convert it into the 2 columns $\\sin$ and $\\cos$ to represent its periodicity, or one-hot encode the hour."
+      },
+      {
+        "prompt": "In a model that predicts which members will cancel next month, adding the feature \"days from the last login to the date the cancellation procedure was completed\" made the validation accuracy jump from 65% to 99%. How should you judge this result?",
+        "steps": [
+          "The date the cancellation procedure was completed is information that only becomes known after the cancellation happens. At the time you make a prediction, this feature can't be computed.",
+          "This feature effectively contains whether the member canceled (the target variable), so in validation it's the same as predicting while looking at the answer. This is leakage.",
+          "It's a feature you can't use in production, so remove it, rebuild the model using only information known up to prediction time (trends in usage counts, number of inquiries, and so on), and evaluate again."
+        ],
+        "answer": "It's leakage from information not available at prediction time, and the 99% won't hold up in production. Remove this feature and re-evaluate using only information known at prediction time."
+      },
+      {
+        "prompt": "Using data that measured the expression levels of 20,000 genes for 120 patients, a team tried to classify whether each patient has a disease with $k$-nearest neighbors, but the accuracy was barely better than chance. Treating the features as uniformly spread, find what multiple of each axis's range the side of a cube enclosing 1% of the data is in 20,000 dimensions, and say how to improve the model.",
+        "steps": [
+          "The side length is $r^{1/d} = 0.01^{1/20000} = e^{\\ln 0.01 / 20000} \\approx e^{-0.00023} \\approx 0.9998$. Gathering just 1% of the data takes almost the whole range of every axis.",
+          "There are 20,000 dimensions for 120 data points, so the data is extremely sparse in the space. If many features are unrelated to the disease, their differences pile up in the distance, and it becomes hard to tell near points from far ones. The curse of dimensionality is at work.",
+          "Narrow the features down to those related to the disease with an embedded method, such as logistic regression with L1 regularization, or a filter method, or reduce the dimension with principal component analysis or similar before classifying.",
+          "Do the feature selection or dimensionality reduction only within the training data of each cross-validation round, so that the evaluation data isn't used for selection."
+        ],
+        "answer": "The side length is about 0.9998 times each axis's range, so the curse of dimensionality is the likely cause. Reduce the dimension with feature selection or dimensionality reduction done within the training data only, and evaluate the whole procedure with cross-validation."
+      }
+    ],
+    "summary": [
+      "Features are the variables that serve as clues for prediction, built by combining (ratios, differences, products), by log transforms and binning, and by aggregating transaction records. Turn a periodic quantity like the hour into the 2 columns $\\sin(2\\pi h/24)$ and $\\cos(2\\pi h/24)$, and don't include information that isn't available at prediction time (leakage).",
+      "There are 3 ways to select features: filter methods, which measure each feature's relationship one at a time; wrapper methods, which train and evaluate combinations; and embedded methods, which select during training (L1 regularization and so on). Do the selection within the training data only.",
+      "The curse of dimensionality is that as the dimension grows, data becomes sparse, the amount of data needed grows exponentially, and neighborhoods widen (the side enclosing 1% is $0.01^{1/d}$). Deal with it through feature selection, dimensionality reduction, regularization, and more data."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "data/bias": {
+    "hook": {
+      "title": "Is a web survey of 100,000 people more accurate than a survey of 1000?",
+      "lead": [
+        "A telecom company surveyed its users' satisfaction with a web survey. As many as 100,000 people responded, and 64% said they were satisfied. But when the company re-asked 1000 people chosen at random from its user list by phone, satisfaction was around 52%.",
+        "The web survey had 100 times as many responses, so why was it the one that missed? Data is a slice cut from the world you want to study, and if the way it was cut or recorded is off, the conclusion stays off no matter how many records you add. A model also learns the data it's given as if it were correct, so it can't fix that skew by itself."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Some skew doesn't go away with more records",
+        "paragraphs": [
+          "Errors that happen by chance from sample to sample get smaller as you add records. On the other hand, a systematic skew built into how data is selected or recorded (bias) stays just as large no matter how many times you multiply the number of records.",
+          "If 40% of users are young (70% satisfied) and 60% are older (40% satisfied), overall satisfaction is $0.4 \\times 0.7 + 0.6 \\times 0.4 = 0.52$. In a web survey where 80% of respondents are young, the estimate becomes $0.8 \\times 0.7 + 0.2 \\times 0.4 = 0.64$.",
+          "In this demo, change the makeup of the respondents and the number of responses, and confirm that adding responses doesn't bring the estimate closer to 52%."
+        ],
+        "demo": {
+          "id": "data/bias:survey-sim"
+        },
+        "quick": {
+          "q": "Same population, but in this web survey the respondents are half young and half older. What is the estimated satisfaction rate, in %?",
+          "choices": null,
+          "answer": "55",
+          "why": "$0.5 \\times 0.7 + 0.5 \\times 0.4 = 0.55$, so it comes out around 55% regardless of the number of responses."
+        }
+      },
+      {
+        "heading": "Who gets into the survey already skews it",
+        "paragraphs": [
+          "Bias that arises because a sample is selected in a way that doesn't represent the population is called sampling bias. When some people are left out of the survey's list or channel, that's coverage bias; a web survey doesn't reach people who don't use the internet.",
+          "When people decide for themselves whether to take part, self-selection bias arises; product reviews are more likely to be written by people who are very satisfied or very dissatisfied. When, among the people a questionnaire was sent to, those who answered differ in character from those who didn't, nonresponse bias arises. Collecting only from convenient subjects, such as asking only the people who are easy to approach in front of a station, also creates bias."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A TV show invited \"anyone with an opinion to send it in through the web form\" and reported the approval rate among the opinions received. What is the main bias?",
+          "choices": [
+            "Measurement bias",
+            "Self-selection bias",
+            "Survivorship bias"
+          ],
+          "answer": "Self-selection bias",
+          "why": "People decide for themselves whether to send one in, so those with strong opinions are overrepresented."
+        }
+      },
+      {
+        "heading": "Look only at what remains, and success looks common",
+        "paragraphs": [
+          "Bias that arises because things that dropped out along the way aren't observed is called survivorship bias. If you look for the keys to success by studying only companies still in business, you can't see the companies that did the same things and went bankrupt, so you reach the wrong conclusion.",
+          "In-app surveys are the same: they aren't shown to people who stopped using the app because they were unhappy, or to people who canceled."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You measured satisfaction with an in-app survey that isn't shown to people who canceled. Which way is the result likely to skew?",
+          "choices": [
+            "Likely to come out low",
+            "No skew",
+            "Likely to come out high"
+          ],
+          "answer": "Likely to come out high",
+          "why": "People who stopped using the app because they were unhappy, or who canceled, don't get into the survey."
+        }
+      },
+      {
+        "heading": "Even with correct selection, the content itself can be skewed",
+        "paragraphs": [
+          "When biases in past decisions by society or organizations remain in the records, that's called historical bias. If people with a certain attribute were unfairly hired in small numbers in the past, a model that learns those hiring decisions as correct answers will repeat the same judgments.",
+          "Having little data for a particular group is representation bias. If 90% of skin images show light skin tones, performance on the smaller group may be low even when overall accuracy is 95%. You can't see this unless you evaluate each group separately."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If overall accuracy is 95%, can you say it's about 95% for a group with little data too?",
+          "choices": [
+            "Yes (it should follow the same trend)",
+            "No"
+          ],
+          "answer": "No",
+          "why": "The overall figure is mostly the majority's performance. Evaluate each group separately."
+        }
+      },
+      {
+        "heading": "Bias also gets into measurements and labels",
+        "paragraphs": [
+          "When values deviate systematically from the true values because of how they're measured or recorded, that's measurement bias. For example, if hospitals use different equipment or measurement methods, the recorded values change even for the same patient. Bias that arises from the subjectivity or differing criteria of the people attaching the correct answers is label bias.",
+          "In this demo, try sorting the 8 types covered so far by scenario."
+        ],
+        "demo": {
+          "id": "data/bias:bias-sort"
+        },
+        "quick": {
+          "q": "A thermometer's settings were off, and only one hospital's records read 0.5 degrees high. Which bias is this?",
+          "choices": [
+            "Label bias",
+            "Measurement bias",
+            "Survivorship bias"
+          ],
+          "answer": "Measurement bias",
+          "why": "Because of how it was measured, the recorded values deviate systematically from the true values."
+        }
+      },
+      {
+        "heading": "Deleting the attribute column isn't enough",
+        "paragraphs": [
+          "Just deleting the column for the attribute that causes the bias is sometimes not enough. For example, suppose past screening was unfairly strict on a particular region. Even if you delete the region column, the model learns the same bias through other features strongly related to that attribute, such as address or purchase history."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You deleted the sex column from hiring-decision data. If columns for school attended and club activities remain, is bias by sex left unlearned?",
+          "choices": [
+            "It isn't learned",
+            "It can be learned"
+          ],
+          "answer": "It can be learned",
+          "why": "The model can learn the same bias through columns strongly related to sex."
+        }
+      },
+      {
+        "heading": "Find it and correct it with weights; some of it can't be corrected",
+        "paragraphs": [
+          "In collection, use random sampling as the basis, and reduce omissions with stratified sampling, which keeps the proportions of important attributes, or by combining several survey methods. After collecting, compare the makeup by age, region, and so on with population information such as government statistics.",
+          "If the makeup is off, weight by the proportions in the population. In the earlier example, weighting the young group's 70% and the older group's 40% by 0.4 and 0.6 brings the estimate back to 52%. But you can only correct skews in attributes you recorded; if, within the same age group, people who respond and people who don't differ in satisfaction, that bias remains."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What kind of skew can weighting correct?",
+          "choices": [
+            "A skew in the makeup of recorded attributes",
+            "A skew in characteristics that weren't recorded"
+          ],
+          "answer": "A skew in the makeup of recorded attributes",
+          "why": "Weights are based on the proportions of recorded attributes, so differences that weren't recorded remain."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Bias and random error",
+        "fold": null,
+        "paragraphs": [
+          "From here on are the exact definitions. Earlier we talked about \"skew that doesn't go away with more records\"; precisely, that's the bias of an estimator, the difference between the expected value of the estimate and the true value. Variation that happens by chance from sample to sample (random error) gets smaller as you add records, but bias remains regardless of the number of records.",
+          "Suppose the population is divided into several strata $g$, the true proportion (satisfaction rate and so on) in stratum $g$ is $p_g$, and the stratum's share of the population is $W_g$. When the stratum's share of respondents is $w_g$ and, within each stratum, the respondents represent that stratum, the expected value of the estimate obtained by totaling the respondents as they are, and the true value, are as follows."
+        ],
+        "formulas": [
+          "\\text{expected value of the estimate} = \\sum_g w_g\\, p_g, \\qquad \\text{true value} = \\sum_g W_g\\, p_g"
+        ],
+        "after": [
+          "If $w_g \\ne W_g$ and $p_g$ differs between strata, the two don't match, and the difference doesn't depend on the number of records. In the earlier example, they're $0.8 \\times 0.7 + 0.2 \\times 0.4 = 0.64$ and $0.4 \\times 0.7 + 0.6 \\times 0.4 = 0.52$, a bias of 12 points.",
+          "Common mistake: even with random sampling, the sample mean doesn't exactly match the population mean; it varies from sample to sample. What random sampling prevents is systematic bias from the way the sample is selected."
+        ]
+      },
+      {
+        "heading": "Sampling bias",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"who gets into the survey skews it\"; precisely, that's sampling bias, the bias that arises because a sample is selected in a way that doesn't represent the population. Divided by the stage where the bias enters, there's the stage where the sample is selected from a list or channel (coverage), the stage where it's decided whether people take part (self-selection, nonresponse), and the stage where observation continues (survivorship). The main types are as follows.",
+          "Coverage bias is when some people are left out of the list or channel that the survey targets. Self-selection bias arises when people decide for themselves whether to take part. Nonresponse bias arises when, among the people a questionnaire was sent to, those who answered differ in character from those who didn't.",
+          "Survivorship bias arises because things that dropped out along the way aren't observed. Collecting only from convenient subjects also creates bias."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Data bias",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the content itself can be skewed\"; precisely, this is bias contained in the content of the data itself, and it arises even when the sample is selected appropriately. Historical bias is when biases in past decisions by society or organizations remain in the records. Representation bias is having little data for a particular group, which lowers accuracy for the smaller group.",
+          "Measurement bias is when recorded values deviate systematically from the true values because of how they're measured or recorded. Sometimes everything shifts in the same direction, like a measuring instrument with an off scale; sometimes the equipment or definitions differ by group or period, and the shift differs from group to group. If you use a different record (a proxy variable) in place of the quantity you really want to know, you also bring in the biases in how that record is made. Label bias arises from the subjectivity or differing criteria of the people doing the annotation."
+        ],
+        "after": [
+          "Common mistake: just deleting the column for the attribute that causes the bias is sometimes not enough. That's because the model learns the same bias through other features strongly related to that attribute (address, postal code, purchase history, and so on)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Correction by weighting",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"weight by the proportions in the population\"; precisely, that's averaging the per-stratum estimates $\\hat{p}_g$, weighted by each stratum's share of the population $W_g$."
+        ],
+        "formulas": [
+          "\\hat{p} = \\sum_g W_g\\, \\hat{p}_g, \\qquad \\sum_g W_g = 1"
+        ],
+        "after": [
+          "This corrects only skews in the makeup of strata that were recorded as attributes. It assumes that within each stratum, the respondents represent that stratum (that within the same stratum, people who respond and people who don't don't differ in character). If this assumption breaks down, bias remains even after weighting."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Finding and reducing bias",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"find it and correct it\"; precisely, that means the following measures at each stage: collection, checking, and the model. At the collection stage, use random sampling as the basis, and reduce gaps in coverage with stratified sampling, which keeps the proportions of important attributes, or by combining several survey methods. After collecting, compare the makeup by age, region, and so on with population information such as government statistics, and check that missing data and dropouts aren't concentrated in particular groups.",
+          "For the model, the measures include collecting additional data for small groups, evaluating by comparing accuracy and error rates for each group, reviewing whether the correct labels are valid, and documenting where the training data came from and the conditions under which it was collected. The tendencies in the data can change between training and operation, so keep doing the same checks during operation."
+        ],
+        "after": [
+          "Common mistake: collecting more of the same biased data doesn't remove the bias. Also, even when overall accuracy is high, there can be large differences when you look group by group."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A company that runs a smartphone app shows a satisfaction survey inside the app and plans to announce the average satisfaction of the 10,000 people who answered as \"the satisfaction of all users.\" What biases might this data have?",
+        "steps": [
+          "Users decide for themselves whether to answer the survey, so there's self-selection bias: people with strong interest or feelings are more likely to answer.",
+          "The survey is shown only to people who open the app, so people who stopped using the app because they were unhappy, and people who have already canceled, aren't included. This is survivorship bias (a gap in coverage), and satisfaction tends to come out high.",
+          "Even with as many as 10,000 responses, these biases don't get smaller. If you want to know overall satisfaction, survey people chosen at random from the user list, including those who canceled, and raise the response rate by re-asking non-respondents and so on."
+        ],
+        "answer": "There's self-selection bias, and survivorship bias from not including people who stopped using the app or canceled, so satisfaction tends to come out high. Adding more responses won't remove the bias."
+      },
+      {
+        "prompt": "A company wants to build a model that predicts pass/fail from application documents, using the pass/fail results of its document screening over the past 10 years as the correct answers. It's known that during those 10 years, graduates of particular universities were unfairly rated highly. The person in charge said, \"If we delete the university-name column, there's no problem.\" Is this right?",
+        "steps": [
+          "The past pass/fail results used as correct answers themselves contain judgments that favored particular universities. This is historical bias, and if the model learns from them as they are, it will reproduce the past judgments.",
+          "Even if you delete the university-name column, if items strongly related to the university remain, such as clubs, qualifications, or area of residence, the model can learn the same bias through them.",
+          "You need to review whether the correct labels are valid, and check for bias by comparing predictions and error rates for each university, before deciding whether to use the model."
+        ],
+        "answer": "No. The correct labels themselves have historical bias, and even if the university name is deleted, the model may learn the bias through other strongly related items. You need to review the labels and check the results group by group."
+      },
+      {
+        "prompt": "A web survey got responses from 1000 people. Among the 700 young respondents, 60% were in favor; among the 300 older respondents, 30% were in favor. In the population, the young make up 40% and the older group 60%. Find the share in favor when you total the respondents as they are, and the estimate obtained by weighting with the population's proportions, treating the respondents in each stratum as representative of that stratum.",
+        "steps": [
+          "Totaled as they are, $700 \\times 0.6 + 300 \\times 0.3 = 420 + 90 = 510$ people are in favor, which is $510/1000 = 51\\%$. The young group, which makes up 70% of the respondents, has a strong influence.",
+          "Weighted by the population's proportions, it's $0.4 \\times 0.6 + 0.6 \\times 0.3 = 0.24 + 0.18 = 0.42$, that is, 42%.",
+          "The 9-point difference is bias caused by the respondents' makeup differing from the population. However, if within the same age group people who respond and people who don't differ in their opinion, that bias remains even after weighting."
+        ],
+        "answer": "Totaled as they are, it's 51%, but the estimate weighted by the population's proportions is 42%."
+      }
+    ],
+    "summary": [
+      "Bias is a systematic difference between the expected value of an estimate and the true value, and it doesn't go away with more records. What gets smaller with more records is the chance variation from sample to sample.",
+      "Sampling bias is bias from how the sample is selected, including coverage bias, self-selection, nonresponse, and survivorship bias. Data bias is bias in the content, including historical bias, representation bias, measurement bias (including proxy variables), and label bias; deleting the attribute column alone leaves it in place through strongly related columns.",
+      "The measures are random and stratified sampling, comparison with the population's makeup, weighting by the population's proportions $W_g$ as $\\sum_g W_g \\hat{p}_g$ (which can correct only skews in recorded attributes), evaluation by group, documenting sources, and monitoring during operation."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "data/visualization": {
+    "hook": {
+      "title": "Shares of 52% and 48%. Doesn't this bar chart make Company A look 3 times bigger?",
+      "lead": [
+        "An industry newspaper ran a bar chart comparing Company A's 52% share with Company B's 48%. Judging by the heights of the bars, Company A looks 3 times as large as Company B. The actual ratio is only $52/48 \\approx 1.08$ times.",
+        "The same data can tell a very different story depending on the type of chart and how the axes are set. This page covers how to choose a chart by what you want to show, and how to spot misleading charts. The power of visualization is that you notice outlying values and trends much faster than by staring at a table of numbers."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "First, pick \"what you want to show\" from 5 options",
+        "paragraphs": [
+          "Visualization has 2 roles: exploration, for the analyst to grasp the features of the data, and explanation, for communicating results to others. In both cases, you choose the type of chart by \"what you want to show.\"",
+          "If you divide it into 5 purposes (comparing amounts, change over time, the breakdown of a whole (composition), the distribution of 1 quantity, and the relationship between 2 quantities), the choice follows."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You want to line up this month's sales for 10 stores and show which sell more and which sell less. What do you want to show?",
+          "choices": [
+            "Change over time",
+            "Comparing amounts",
+            "The distribution of 1 quantity"
+          ],
+          "answer": "Comparing amounts",
+          "why": "You're comparing amounts for each category (store), so it's a comparison."
+        }
+      },
+      {
+        "heading": "Bars for comparison, lines for change, pies or bands for breakdown",
+        "paragraphs": [
+          "A bar chart compares amounts by category, and since it represents amounts by the length of the bars, the vertical axis starts at 0. A line chart shows how values ordered in time change; if you connect categories with no order (stores A, B, C) with a line, it looks like a continuous change that doesn't exist.",
+          "A pie chart suits showing the breakdown of a single whole when there are few items. To compare composition across several years, lining up band charts that treat the whole as 100% (100% stacked bar charts) makes comparison easier than lining up pie charts, because you can compare where the divisions fall."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You connected this month's sales for stores A, B, and C with a line chart. What's wrong?",
+          "choices": [
+            "It looks like a continuous change",
+            "You can no longer see the total"
+          ],
+          "answer": "It looks like a continuous change",
+          "why": "Stores have no order, so connecting them with a line makes it look like a rise or fall that doesn't exist. Use a bar chart."
+        }
+      },
+      {
+        "heading": "Histograms and box plots for distributions, scatter plots for relationships",
+        "paragraphs": [
+          "A histogram divides the range of 1 quantitative variable into intervals and shows each interval's frequency as adjacent rectangles, so you can see how many peaks there are and any skew. It's different from a bar chart, whose horizontal axis is categories and whose bars are separated. A box plot summarizes a distribution with quartiles and outliers, so it suits lining up and comparing the distributions of several groups, but a shape such as 2 peaks is hidden.",
+          "A scatter plot shows the relationship between 2 quantitative variables, revealing the direction and strength of correlation, curved relationships, outlying points, and clusters. A heat map represents the value for each row–column pair by shades of color, and is used for things like an overview of a correlation matrix. In this demo, try choosing among the 6 types so far to fit each scenario."
+        ],
+        "demo": {
+          "id": "data/visualization:chart-picker"
+        },
+        "quick": {
+          "q": "You lined up overtime hours by department as box plots. Can you tell whether one department's distribution has 2 peaks?",
+          "choices": [
+            "Yes, clearly",
+            "No"
+          ],
+          "answer": "No",
+          "why": "A box plot is a summary into quartiles and outliers, so the number of peaks is hidden. Look at a histogram."
+        }
+      },
+      {
+        "heading": "If the vertical axis doesn't start at 0, the difference looks many times bigger",
+        "paragraphs": [
+          "If you draw Company A's 52% and Company B's 48% with the vertical axis starting at 46%, the visible bar heights are 6 and 2, and Company A looks 3 times as big. The actual ratio is about 1.08, so the appearance exaggerates it about 2.8 times.",
+          "In this demo, move the start of the vertical axis and see how the ratio of visible heights changes. A bar chart represents amounts by length, so its vertical axis starts at 0. A line chart is for seeing change, so its axis often doesn't start at 0, but even then you state the axis range clearly."
+        ],
+        "demo": {
+          "id": "data/visualization:axis-start"
+        },
+        "quick": {
+          "q": "You drew bars for 60 points and 70 points with the vertical axis starting at 50 points. What is the ratio of visible heights (the 70-point bar ÷ the 60-point bar)?",
+          "choices": null,
+          "answer": "2",
+          "why": "The visible heights are $70 - 50 = 20$ and $60 - 50 = 10$, so it's 2 times. The actual ratio is about 1.17 times."
+        }
+      },
+      {
+        "heading": "Watch out for areas and 2 vertical axes, too",
+        "paragraphs": [
+          "If you show that sales doubled by drawing an illustration of a bag at 2 times the height and 2 times the width, its area looks 4 times as large.",
+          "In a chart with 2 vertical axes, the maker can freely choose the ranges of the left and right scales, so they can make 2 lines overlap or separate to make a relationship look strong. Check relationships with a scatter plot, and remember that correlation doesn't necessarily mean causation."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "You showed sales doubling by drawing an illustration at 2 times the height and 2 times the width. How many times larger does the area look?",
+          "choices": null,
+          "answer": "4",
+          "why": "Area is height × width, so it looks $2 \\times 2 = 4$ times as large."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Matching purposes to charts",
+        "fold": null,
+        "paragraphs": [
+          "From here on is the exact summary. Earlier we said \"pick what you want to show from 5 options\"; precisely, that's the following correspondence. The heat map in the 6th row of the table is used, apart from the 5 purposes, to give an overview of the value for each row–column pair. Visualization has 2 roles, exploration to grasp the features of the data and explanation to communicate results to others, and in both you choose by this correspondence."
+        ],
+        "formulas": [
+          "\\begin{array}{|l|l|}\\hline \\text{What you want to show} & \\text{Main charts} \\\\ \\hline \\text{Comparing amounts} & \\text{Bar chart} \\\\ \\text{Change over time} & \\text{Line chart} \\\\ \\text{Breakdown of a whole (composition)} & \\text{Pie chart, band chart} \\\\ \\text{Distribution of 1 quantity} & \\text{Histogram, box plot} \\\\ \\text{Relationship between 2 quantities} & \\text{Scatter plot} \\\\ \\text{Value for each row and column pair} & \\text{Heat map} \\\\ \\hline \\end{array}"
+        ]
+      },
+      {
+        "heading": "Charts for comparison, change, and composition",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"bars for comparison, lines for change, pies or bands for breakdown\"; these come with the following conditions. A bar chart represents amounts by the length of the bars, so its vertical axis starts at 0, and when there are many categories, sorting them from largest to smallest makes comparison easier.",
+          "A line chart lets you read rises, falls, and cycles by connecting points with lines, so use it for an axis with an order, like time, and not for categories with no order.",
+          "A pie chart shows the breakdown of a single whole when there are few items. When comparing composition across several years or groups, line up band charts that treat the whole as 100% (100% stacked bar charts) and compare where the divisions fall."
+        ],
+        "after": [
+          "Common mistake: even if you sort the items from largest to smallest, a pie chart with many items doesn't let you compare differences between small slices. When there are many items, use something like a bar chart sorted from largest to smallest."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Charts for distributions, relationships, and matrices",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"histograms and box plots for distributions, scatter plots for relationships\"; precisely, these are the following charts. A histogram shows the distribution of 1 quantitative variable. It divides the range of values into intervals and shows each interval's frequency as adjacent rectangles. You can see how many peaks there are, any skew, and values that are far away from the rest.",
+          "A box plot summarizes a distribution with quartiles and outliers, so it suits lining up and comparing the distributions of several groups, such as overtime hours by department. But it hides the shape of a distribution, such as having 2 peaks, so look at a histogram too if needed.",
+          "A scatter plot shows the relationship between 2 quantitative variables, such as advertising spend and sales. It draws each data point as 1 dot, so you can see the direction and strength of correlation, curved relationships, outlying points, and groupings (clusters).",
+          "A heat map represents the value for each row–column pair by shades of color. It's used to give an overview of things like the correlation matrix between features, or access counts by day of the week × time of day. For a quantity that can be positive or negative, like a correlation coefficient, use a color scheme with 0 as the middle color and different colors for positive and negative."
+        ],
+        "after": [
+          "Common mistake: in a histogram, the horizontal axis is a continuous quantity and the rectangles touch; in a bar chart, the horizontal axis is categories and the bars are separated. They look alike, but they're different charts."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Exaggeration from where the vertical axis starts",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the difference looks many times bigger\"; precisely, that's the following difference between ratios. If you draw 2 bars with values $a > b > 0$ from a vertical-axis starting point $c$ ($0 \\le c < b$), the ratio of visible heights is $(a - c)/(b - c)$, which is larger than the actual ratio $a/b$ (when $c > 0$)."
+        ],
+        "formulas": [
+          "\\frac{\\text{ratio of visible heights}}{\\text{ratio of actual values}} = \\frac{(a - c)/(b - c)}{a/b}",
+          "\\frac{(52 - 46)/(48 - 46)}{52/48} = \\frac{3}{1.083\\ldots} \\approx 2.8"
+        ],
+        "after": [
+          "Only when $c = 0$ do the visible ratio and the actual ratio match. A line chart is for seeing change, so its vertical axis often doesn't start at 0, but even then you state the axis range clearly."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Other misleading representations",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we mentioned \"areas and 2 vertical axes\"; precisely, these are the following misunderstandings. When you represent an amount by the area of a shape, scaling both the height and the width by $k$ multiplies the area by $k^2$, so it looks larger than the ratio of the amounts (by volume, $k^3$ times). In a 3D pie chart, the slices in front look bigger, and in a pie chart with too many items, you can't compare the small slices.",
+          "In a chart with 2 vertical axes, the maker can freely choose the ranges of the left and right scales, so just widening or narrowing one range can make the 2 lines overlap or separate. When lines for 2 quantities with different units overlap, it doesn't mean their values are equal, and you can't read the strength of correlation from how they appear to overlap. To check a relationship, use a scatter plot or the correlation coefficient, and even if there's correlation, there may be a third factor such as the season, so it's not necessarily causation.",
+          "Besides these, axes with unevenly spaced ticks, trends that show only a conveniently chosen period, and rainbow color schemes whose brightness doesn't change steadily are also misleading. Represent larger and smaller amounts with shades of a single color, and take color vision diversity into account."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "An analyst at a retail chain wants to show each of the following 4 things in its own chart. (A) A comparison of this month's sales for 10 stores; (B) the change in monthly visitor counts over the past 3 years; (C) the relationship between each store's advertising spend and sales; (D) a comparison of the distributions of monthly overtime hours per employee in 5 departments. Give a suitable chart for each.",
+        "steps": [
+          "(A) compares amounts by category (store), so a bar chart with the vertical axis starting at 0. Sorting from largest to smallest makes comparison easier.",
+          "(B) is the change in values ordered in time, so a line chart.",
+          "(C) is the relationship between 2 quantitative variables, so a scatter plot that draws each store as a dot. (D) compares the distributions of several groups, so line up box plots by department."
+        ],
+        "answer": "(A) a bar chart, (B) a line chart, (C) a scatter plot, and (D) box plots are suitable."
+      },
+      {
+        "prompt": "An internal document showed satisfaction with a new product as \"old product 76 points, new product 80 points\" in a bar chart, and the vertical axis started at 74 points. Explain what's wrong with this chart by comparing the visible ratio with the actual ratio.",
+        "steps": [
+          "The visible bar heights are $76 - 74 = 2$ for the old product and $80 - 74 = 6$ for the new product, so the new product's bar looks 3 times as tall as the old product's.",
+          "The actual ratio of the values is $80/76 \\approx 1.05$, a difference of only about 5%.",
+          "A bar chart represents amounts by length, so redraw it with the vertical axis starting at 0. If you want to emphasize the difference itself, show the difference (4 points) as a number, or state clearly that the chart shows the change."
+        ],
+        "answer": "Because the vertical axis starts at 74 points, a difference of about 1.05 times looks like 3 times. Redraw the bar chart with the vertical axis starting at 0."
+      },
+      {
+        "prompt": "You want an overview of the correlation coefficients (from $-1$ to $1$) between 12 features. Which chart should you use, and what color scheme?",
+        "steps": [
+          "You're giving an overview of every element of a 12×12 matrix, so a heat map, which represents the value for each row–column pair by color, is suitable.",
+          "Correlation coefficients can be positive or negative, and 0 is a meaningful middle value meaning \"no relationship.\" So make 0 a neutral color such as white, use one color for positive and another for negative, and make them darker as the absolute value grows.",
+          "Avoid rainbow color schemes whose brightness doesn't change steadily, because it's hard to read larger and smaller values from the colors."
+        ],
+        "answer": "Use a heat map with a color scheme that makes 0 a neutral middle color and shows positive and negative values as shades of different colors."
+      }
+    ],
+    "summary": [
+      "Choose a chart by what you want to show: a bar chart for comparison, a line chart for change over time, a pie chart or a 100% band chart for composition, a histogram or box plot for distributions, a scatter plot for the relationship between 2 quantities, and a heat map for an overview of a matrix.",
+      "A bar chart represents amounts by length, so its vertical axis starts at 0. Drawn from a starting point $c$, the visible ratio becomes $(a - c)/(b - c)$, which exaggerates the actual ratio $a/b$.",
+      "Representing amounts by area (which looks $k^2$ times as large), 3D pie charts or pie charts with too many items, 2-axis charts whose ranges can be chosen freely, unevenly spaced axes, conveniently chosen periods, and rainbow color schemes are all misleading. Check relationships with a scatter plot; correlation isn't necessarily causation."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

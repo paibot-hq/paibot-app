@@ -1,6 +1,10 @@
 // The SELECT statement behind dataeng/sql-basics' query-builder demo (./sql-basics.tsx): the tables items and staff, WHERE
 // with up to three conditions in SQL's three-valued logic (TRUE / FALSE / UNKNOWN), ORDER BY and LIMIT. Apart so that the
 // tests can check it against SQLite (../../sql-basics-demo.test.mjs).
+// The tables are written in Japanese (ITEMS, STAFF); in English and Chinese their words are the translated lesson's
+// (tablesFor, presets), and the query runs on those, so that its SQL, values and sort order are the page's own.
+
+import type { Lang } from '../lang';
 
 export type Value = number | string | null;
 export type TV = 'T' | 'F' | 'U';
@@ -49,6 +53,42 @@ export const STAFF: Table = {
 };
 
 export const TABLES: Record<TableName, Table> = { items: ITEMS, staff: STAFF };
+
+// The tables' words as the translated lesson writes them.
+const WORDS: Record<string, Record<Lang, string>> = {
+  りんご: { ja: 'りんご', en: 'apple', zh: '苹果' },
+  にんじん: { ja: 'にんじん', en: 'carrot', zh: '胡萝卜' },
+  バナナ: { ja: 'バナナ', en: 'banana', zh: '香蕉' },
+  メロン: { ja: 'メロン', en: 'melon', zh: '哈密瓜' },
+  たまねぎ: { ja: 'たまねぎ', en: 'onion', zh: '洋葱' },
+  かぼちゃ: { ja: 'かぼちゃ', en: 'pumpkin', zh: '南瓜' },
+  お茶: { ja: 'お茶', en: 'tea', zh: '茶' },
+  果物: { ja: '果物', en: 'fruit', zh: '水果' },
+  野菜: { ja: '野菜', en: 'vegetable', zh: '蔬菜' },
+  飲料: { ja: '飲料', en: 'drink', zh: '饮料' },
+  原: { ja: '原', en: 'Hara', zh: '原' },
+  森: { ja: '森', en: 'Mori', zh: '森' },
+  林: { ja: '林', en: 'Hayashi', zh: '林' },
+  堀: { ja: '堀', en: 'Hori', zh: '堀' },
+  辻: { ja: '辻', en: 'Tsuji', zh: '辻' },
+  札幌: { ja: '札幌', en: 'Sapporo', zh: '札幌' },
+  福岡: { ja: '福岡', en: 'Fukuoka', zh: '福冈' },
+  仙台: { ja: '仙台', en: 'Sendai', zh: '仙台' },
+};
+// A value of the Japanese tables in the page's language (numbers, NULL and unknown text as they are).
+export const word = (v: Value, lang: Lang = 'ja'): Value => (typeof v === 'string' ? WORDS[v]?.[lang] ?? v : v);
+
+const translateTable = (t: Table, lang: Lang): Table => ({
+  ...t,
+  rows: t.rows.map(row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, word(v, lang)]))),
+  values: Object.fromEntries(Object.entries(t.values).map(([k, vs]) => [k, vs.map(v => word(v, lang))])),
+});
+const TABLES_BY_LANG: Record<Lang, Record<TableName, Table>> = {
+  ja: TABLES,
+  en: { items: translateTable(ITEMS, 'en'), staff: translateTable(STAFF, 'en') },
+  zh: { items: translateTable(ITEMS, 'zh'), staff: translateTable(STAFF, 'zh') },
+};
+export const tablesFor = (lang: Lang = 'ja') => TABLES_BY_LANG[lang];
 export const OPS: Op[] = ['=', '<>', '<', '<=', '>', '>=', 'IS NULL', 'IS NOT NULL'];
 
 export interface Cond { col: string; op: Op; value: Value }
@@ -154,8 +194,9 @@ export interface QueryResult {
   ties: boolean; // ORDER BY: rows of the result with the same value (their order is not guaranteed)
 }
 
-export function runQuery(q: Query): QueryResult {
-  const table = TABLES[q.table];
+// The query on the tables in this language (its values are that language's too).
+export function runQuery(q: Query, lang: Lang = 'ja'): QueryResult {
+  const table = tablesFor(lang)[q.table];
   const tree = conditionTree(q.conds.length, q.join, parenActive(q));
   const all: RowResult[] = table.rows.map((row, index) => {
     const vals = q.conds.map(c => evalCond(row, c));
@@ -181,7 +222,7 @@ export function runQuery(q: Query): QueryResult {
 
 export interface Preset { key: string; label: string; query: Query }
 const base = { conds: [], join: 'AND', paren: false, orderBy: null, limit: null } satisfies Partial<Query>;
-export const PRESETS: Preset[] = [
+const PRESETS_JA: Preset[] = [
   { key: 'start', label: '条件なし', query: { ...base, table: 'items', columns: ['name', 'price'] } },
   {
     key: 'fruit', label: '100円以上の果物を高い順に', query: {
@@ -199,3 +240,24 @@ export const PRESETS: Preset[] = [
   { key: 'isnull', label: 'branch IS NULL（森の1行）', query: { ...base, table: 'staff', columns: ['name', 'branch'], conds: [{ col: 'branch', op: 'IS NULL', value: null }] } },
   { key: 'ne', label: "branch <> '札幌'（2行）", query: { ...base, table: 'staff', columns: ['name', 'branch'], conds: [{ col: 'branch', op: '<>', value: '札幌' }] } },
 ];
+type PresetKey = 'start' | 'fruit' | 'andor' | 'eqnull' | 'isnull' | 'ne';
+const PRESET_LABELS: Record<'en' | 'zh', Record<PresetKey, string>> = {
+  en: {
+    start: 'No conditions', fruit: 'Fruit costing 100 yen or more, most expensive first', andor: 'The order of AND and OR',
+    eqnull: 'branch = NULL (0 rows)', isnull: "branch IS NULL (Mori's 1 row)", ne: "branch <> 'Sapporo' (2 rows)",
+  },
+  zh: {
+    start: '无条件', fruit: '100 日元以上的水果，按价格从高到低', andor: 'AND 与 OR 的顺序',
+    eqnull: 'branch = NULL（0 行）', isnull: 'branch IS NULL（森这 1 行）', ne: "branch <> '札幌'（2 行）",
+  },
+};
+// A query with its values in this language.
+export const localizeQuery = (q: Query, lang: Lang): Query => ({ ...q, conds: q.conds.map(c => ({ ...c, value: word(c.value, lang) })) });
+const PRESETS_BY_LANG: Record<Lang, Preset[]> = {
+  ja: PRESETS_JA,
+  en: PRESETS_JA.map(p => ({ key: p.key, label: PRESET_LABELS.en[p.key as PresetKey], query: localizeQuery(p.query, 'en') })),
+  zh: PRESETS_JA.map(p => ({ key: p.key, label: PRESET_LABELS.zh[p.key as PresetKey], query: localizeQuery(p.query, 'zh') })),
+};
+// The presets in the page's language (labels and the queries' values).
+export const presets = (lang: Lang = 'ja') => PRESETS_BY_LANG[lang];
+export const PRESETS = PRESETS_JA;

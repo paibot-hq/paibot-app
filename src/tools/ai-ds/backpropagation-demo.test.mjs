@@ -72,3 +72,18 @@ test('graph-walker: no edge label touches a node, an edge or another label', () 
     }
   }
 });
+
+test('graph-walker: the rules in English and Chinese have no Japanese and keep the numbers and gradients', () => {
+  const kana = /[\u3040-\u30ff]/, cjk = /[\u3040-\u30ff\u3400-\u9fff]/;
+  const nums = s => (s.match(/[−\d.]+/g) ?? []).join(' ');
+  for (const mode of ['basic', 'branch']) for (const lang of ['en', 'zh']) {
+    const ja = backwardSteps(mode, v), tr = backwardSteps(mode, v, lang);
+    assert.equal(tr.length, ja.length);
+    tr.forEach((s, i) => {
+      assert.ok(!(lang === 'en' ? cjk : kana).test(s.rule), `${lang}: ${s.rule}`);
+      assert.deepEqual(s.grads, ja[i].grads);
+      assert.equal(nums(s.rule), nums(ja[i].rule), `${lang}: ${s.rule}`);
+    });
+  }
+  assert.match(backwardSteps('branch', v, 'en').at(-1).rule, /∂L\/∂x = −3 \+ \(−3\) = −6, ∂L\/∂z = 3 \+ 1 = 4/);
+});

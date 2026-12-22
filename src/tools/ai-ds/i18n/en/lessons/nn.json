@@ -1,0 +1,2558 @@
+{
+  "nn/perceptron": {
+    "hook": {
+      "title": "What's the smallest machine that looks at 3 numbers and decides \"pass\" or \"fail\"?",
+      "lead": [
+        "Say you're inspecting parts and want to decide pass or fail from 3 numbers: the weight, the number of scratches, and the amount of color unevenness. You multiply each number by a number that says \"how much it matters\" (a weight), add them up, and pass the part if the total goes over a certain line. This simple mechanism is the perceptron.",
+        "Image classification models and LLMs alike contain many layers of this \"multiply by weights and add\" calculation lined up side by side. In this item, we'll see what stacking layers lets you do, and how to count a model's size (its number of parameters)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Multiply by weights, add, and output 0 or 1",
+        "paragraphs": [
+          "A perceptron multiplies the inputs $x_1, \\dots, x_n$ by the weights $w_1, \\dots, w_n$, adds them up, and adds a bias $b$ to compute the total input $u = w_1 x_1 + \\cdots + w_n x_n + b$. Then it outputs 1 if $u \\ge 0$ and 0 if $u < 0$. This \"function that outputs 0 or 1 depending on whether the value is 0 or more\" is called the step function.",
+          "A weight says how much that input matters. The bias is a number that shifts the cutoff for where the output becomes 1."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With input $(1, 1)$, weights $(1, 1)$, and bias $b = -1.5$, what is the total input $u$?",
+          "choices": null,
+          "answer": "0.5",
+          "why": "$1 \\times 1 + 1 \\times 1 - 1.5 = 0.5$, which is 0 or more, so the output is 1."
+        }
+      },
+      {
+        "heading": "The same shape can be AND or OR",
+        "paragraphs": [
+          "Let the 2 inputs be 0 or 1, and use weights $(1, 1)$ and bias $-1.5$. Then only when both are 1 do you get $u = 0.5 \\ge 0$, and the output is 1. This is AND (logical conjunction). Change the bias to $-0.5$, and it outputs 1 if even one of them is 1: that's OR (logical disjunction).",
+          "Move the weights and bias in this demo and see how the outputs for the 4 possible inputs change. The shape stays the same; just the values of the numbers give you different decisions. Learning means deciding these weights and biases automatically from data."
+        ],
+        "demo": {
+          "id": "site:nn/perceptron"
+        },
+        "quick": {
+          "q": "Keeping the weights at $(1, 1)$, if you change the bias from $-1.5$ to $-0.5$, which decision do you get?",
+          "choices": [
+            "AND",
+            "OR",
+            "Neither"
+          ],
+          "answer": "OR",
+          "why": "Even $(0, 1)$ gives $u = 0.5 \\ge 0$, so it outputs 1 if either one is 1."
+        }
+      },
+      {
+        "heading": "A single straight line can't make XOR",
+        "paragraphs": [
+          "The boundary where the output switches, $u = 0$, is a straight line $w_1 x_1 + w_2 x_2 + b = 0$ on a plane when there are 2 inputs. A simple perceptron (a single perceptron on its own) can only output 1 on one side of this line and 0 on the other.",
+          "XOR (exclusive or), which outputs 1 only when the 2 inputs differ, needs $(0, 1)$ and $(1, 0)$ to be 1 and $(0, 0)$ and $(1, 1)$ to be 0. However you draw it, 1 straight line can't separate them, so a simple perceptron can't make XOR. A problem that can be separated by one straight line (in general, one hyperplane) is called linearly separable."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which decision can a single simple perceptron NOT make?",
+          "choices": [
+            "AND",
+            "OR",
+            "XOR"
+          ],
+          "answer": "XOR",
+          "why": "The 1s and 0s of XOR can't be separated by 1 straight line (it isn't linearly separable)."
+        }
+      },
+      {
+        "heading": "Stack layers, with a bent function in between",
+        "paragraphs": [
+          "So we put hidden layers between the input and the output, stacking perceptrons in several stages. This is a multilayer perceptron (MLP). A layer in which every unit in one layer connects by a weight to every unit in the next is called a fully connected layer (also a dense layer or linear layer).",
+          "Here it's essential to put a nonlinear activation function (for example, ReLU, which turns negative values into 0) between the layers. Without it, the 2-layer calculation $W_2(W_1 \\boldsymbol{x} + \\boldsymbol{b}_1) + \\boldsymbol{b}_2$ collapses into a single $W \\boldsymbol{x} + \\boldsymbol{b}$, and no matter how many layers you stack, you can do no more than 1 layer can. With a nonlinear function in between, you can represent problems like XOR too. For example, with $h_1 = \\mathrm{ReLU}(x_1 + x_2)$, $h_2 = \\mathrm{ReLU}(x_1 + x_2 - 1)$, and $y = h_1 - 2h_2$, the outputs for $(0,0), (0,1), (1,0), (1,1)$ are $0, 1, 1, 0$: that's XOR."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you stack 3 fully connected layers with no activation functions in between, what functions can you represent?",
+          "choices": [
+            "The same as 1 layer",
+            "3 layers' worth of complexity",
+            "XOR too"
+          ],
+          "answer": "The same as 1 layer",
+          "why": "$W_3(W_2(W_1\\boldsymbol{x}+\\boldsymbol{b}_1)+\\boldsymbol{b}_2)+\\boldsymbol{b}_3$ collapses into a single $W\\boldsymbol{x}+\\boldsymbol{b}$."
+        }
+      },
+      {
+        "heading": "The number of parameters is \"(inputs + 1) × outputs\"",
+        "paragraphs": [
+          "The values decided by learning (the parameters) are the weights and biases. In a fully connected layer with $n$ inputs and $m$ output units, each output unit has \"weights for the $n$ inputs\" and \"1 bias,\" so there are $(n + 1) \\times m$ in total. For example, with 100 inputs and 10 outputs, there are $101 \\times 10 = 1010$.",
+          "For the whole network, you calculate this for each pair of adjacent layers and add them up. The input layer only receives data and has no parameters, and the number of biases equals the number of units on the output side. Change the number of units in each layer in this demo and see which layers the parameters concentrate in."
+        ],
+        "demo": {
+          "id": "nn/perceptron:param-counter"
+        },
+        "quick": {
+          "q": "How many parameters does a fully connected layer (with biases) with 4 inputs and 3 output units have?",
+          "choices": null,
+          "answer": "15",
+          "why": "$(4 + 1) \\times 3 = 15$ (12 weights and 3 biases)."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: the simple perceptron",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"multiply by weights, add, and output 0 or 1\"; precisely, it's the following 2 formulas. From the input $\\boldsymbol{x} = (x_1, \\dots, x_n)^\\top$, the weights $\\boldsymbol{w} = (w_1, \\dots, w_n)^\\top$, and the bias $b$, we compute the total input $u$, then pass it through the step function to get the output $y$."
+        ],
+        "formulas": [
+          "u = \\boldsymbol{w}^\\top \\boldsymbol{x} + b = w_1 x_1 + w_2 x_2 + \\cdots + w_n x_n + b",
+          "y = \\begin{cases} 1 & (u \\ge 0) \\\\ 0 & (u < 0) \\end{cases}"
+        ],
+        "after": [
+          "The weight $w_i$ expresses the influence each input has on the total input. If you hold the other inputs fixed and increase $x_i$, $u$ increases when $w_i > 0$ and decreases when $w_i < 0$. The output changes when $u$ crosses 0.",
+          "The bias $b$ is a constant added regardless of the input, and since $u \\ge 0 \\iff \\boldsymbol{w}^\\top \\boldsymbol{x} \\ge -b$, $-b$ plays the role of the threshold."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Logic gates and linear separability",
+        "fold": null,
+        "paragraphs": [
+          "The AND and OR examples from earlier are, precisely, the following choices of weights and bias for inputs $x_1, x_2 \\in \\{0, 1\\}$."
+        ],
+        "formulas": [
+          "\\text{AND}: \\ \\boldsymbol{w} = (1, 1),\\ b = -1.5, \\qquad \\text{OR}: \\ \\boldsymbol{w} = (1, 1),\\ b = -0.5"
+        ],
+        "after": [
+          "For AND, only when $x_1 = x_2 = 1$ do we get $u = 0.5 \\ge 0$; for the other pairs, $u < 0$. By adjusting the weights and bias through learning, the same shape can make different decisions.",
+          "The boundary where the output switches, $\\{\\boldsymbol{x} : \\boldsymbol{w}^\\top \\boldsymbol{x} + b = 0\\}$, is a hyperplane in the input space (a straight line for 2 inputs). So a simple perceptron can only solve problems where one hyperplane separates the 2 classes (linearly separable problems).",
+          "Earlier we said \"a single straight line can't make XOR\"; precisely, this means XOR is not linearly separable."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why one straight line can't separate XOR",
+        "fold": "derivation",
+        "paragraphs": [
+          "Suppose XOR could be made with $\\boldsymbol{w} = (w_1, w_2)$ and $b$. Then we would need $b < 0$ from $(0,0) \\mapsto 0$, $w_1 + b \\ge 0$ from $(1,0) \\mapsto 1$, $w_2 + b \\ge 0$ from $(0,1) \\mapsto 1$, and $w_1 + w_2 + b < 0$ from $(1,1) \\mapsto 0$."
+        ],
+        "formulas": [
+          "(w_1 + b) + (w_2 + b) \\ge 0 \\ \\Longrightarrow\\ w_1 + w_2 + b \\ge -b > 0"
+        ],
+        "after": [
+          "This contradicts the 4th condition, $w_1 + w_2 + b < 0$. So no matter the weights and bias, a simple perceptron can't make XOR."
+        ]
+      },
+      {
+        "heading": "Multilayer perceptrons and fully connected layers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"stack layers\"; precisely, this means putting hidden layers between the input layer and the output layer, alternating fully connected layers with activation functions. In a fully connected layer with $n$-dimensional input and $m$ output units, each output unit computes one weighted sum of the whole input, so together they can be written as a matrix."
+        ],
+        "formulas": [
+          "\\boldsymbol{u} = W \\boldsymbol{x} + \\boldsymbol{b}, \\quad W \\in \\mathbb{R}^{m \\times n},\\ \\boldsymbol{b} \\in \\mathbb{R}^{m}",
+          "\\boldsymbol{h} = f(\\boldsymbol{u})"
+        ],
+        "after": [
+          "Row $j$ of $W$ is the list of weights of output unit $j$, and $f$ is the activation function (applied element by element). Repeating the same calculation, with each layer's output as the next layer's input, to compute from the input all the way to the output is called forward propagation.",
+          "Activation functions are covered in detail in another item. The ReLU used here is $\\mathrm{ReLU}(u) = \\max(0, u)$, which turns negative values into 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why nonlinear activation functions are needed",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"without it, you get the same as 1 layer\"; precisely, it's the following formula. If you stack 2 fully connected layers without an activation function, the whole thing becomes a single affine transformation."
+        ],
+        "formulas": [
+          "W_2 (W_1 \\boldsymbol{x} + \\boldsymbol{b}_1) + \\boldsymbol{b}_2 = (W_2 W_1) \\boldsymbol{x} + (W_2 \\boldsymbol{b}_1 + \\boldsymbol{b}_2)"
+        ],
+        "after": [
+          "However many layers you stack, they collapse the same way, so all you can represent is a 1-layer affine transformation. Putting a nonlinear activation function between the layers prevents this collapse, and then you can also represent problems that aren't linearly separable, like XOR.",
+          "Fully connected layers are conventionally called \"linear layers,\" but strictly speaking $W \\boldsymbol{x} + \\boldsymbol{b}$ with a bias is an affine transformation; it's a linear transformation only when $\\boldsymbol{b} = \\boldsymbol{0}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The number of parameters in a fully connected layer",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"(inputs + 1) × outputs\"; precisely, it's the following formula. In a fully connected layer with $n$-dimensional input and $m$ output units, the weight matrix has $m \\times n$ entries, and there are $m$ biases, one per output unit."
+        ],
+        "formulas": [
+          "(\\text{number of parameters}) = n \\times m + m = (n + 1) \\times m"
+        ],
+        "after": [
+          "The number of parameters of a whole multilayer perceptron is found by computing this formula for each pair of adjacent layers and adding them up.",
+          "Common mistake: The input layer has no parameters. The number of biases equals the number of units on the output side, not the input side. The total number of units and the number of parameters are completely different quantities."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a parts inspection, 3 features $\\boldsymbol{x} = (2, 1, 1)$ are fed into a simple perceptron. The weights are $\\boldsymbol{w} = (0.3, -0.5, 0.4)$, the bias is $b = -0.2$, and the activation function is a step function that outputs 1 when $u \\ge 0$. Find the total input $u$ and determine the output.",
+        "steps": [
+          "The products of each input and its weight are $0.3 \\times 2 = 0.6$, $-0.5 \\times 1 = -0.5$, and $0.4 \\times 1 = 0.4$.",
+          "Adding them gives $0.6 - 0.5 + 0.4 = 0.5$, and adding the bias gives $u = 0.5 - 0.2 = 0.3$.",
+          "Since $u = 0.3 \\ge 0$, the step function outputs 1."
+        ],
+        "answer": "The total input is $u = 0.3$, and the output is 1."
+      },
+      {
+        "prompt": "Pass the input $\\boldsymbol{x} = (x_1, x_2) = (1, 3)$ through a multilayer perceptron with 2 hidden units and 1 output unit. The hidden units are $h_1 = \\mathrm{ReLU}(1.0 x_1 - 0.5 x_2 + 1.0)$ and $h_2 = \\mathrm{ReLU}(-0.5 x_1 - 0.5 x_2 + 1.0)$, and the output, with no activation function, is $y = 3 h_1 + 2 h_2 - 0.5$. Find $y$.",
+        "steps": [
+          "The total input of $h_1$ is $1.0 \\times 1 - 0.5 \\times 3 + 1.0 = 0.5$. It's positive, so after ReLU it's still $h_1 = 0.5$.",
+          "The total input of $h_2$ is $-0.5 \\times 1 - 0.5 \\times 3 + 1.0 = -1.0$. It's negative, so ReLU gives $h_2 = 0$.",
+          "Passing these to the output layer gives $y = 3 \\times 0.5 + 2 \\times 0 - 0.5 = 1.0$.",
+          "A unit that ReLU has turned into 0 contributes nothing, whatever weight it gets in the output layer."
+        ],
+        "answer": "The output is $y = 1.0$."
+      },
+      {
+        "prompt": "You build a multilayer perceptron that classifies 2 classes from 30 features. The structure is a 30-dimensional input, 50 units in hidden layer 1, 20 units in hidden layer 2, and 2 units in the output layer; all layers are fully connected, and each unit in the hidden and output layers has 1 bias. Find the total number of trainable parameters.",
+        "steps": [
+          "Compute $(n + 1) \\times m$ for each pair of adjacent layers. The input layer itself has no parameters.",
+          "Input → hidden layer 1: $30 \\times 50 = 1500$ weights and 50 biases, 1550 in total.",
+          "Hidden layer 1 → hidden layer 2: $50 \\times 20 = 1000$ weights and 20 biases, 1020 in total.",
+          "Hidden layer 2 → output layer: $20 \\times 2 = 40$ weights and 2 biases, 42 in total.",
+          "Adding everything gives $1550 + 1020 + 42 = 2612$."
+        ],
+        "answer": "The total number of trainable parameters is 2612."
+      }
+    ],
+    "summary": [
+      "A perceptron computes the total input $u = \\boldsymbol{w}^\\top \\boldsymbol{x} + b$ and, with the step function, outputs 1 if $u \\ge 0$. Because its boundary is a hyperplane, a simple perceptron can only solve linearly separable problems and can't make XOR.",
+      "A multilayer perceptron stacks fully connected layers $W \\boldsymbol{x} + \\boldsymbol{b}$ and activation functions; without nonlinear functions in between, however many layers you stack, it's the same as a 1-layer affine transformation.",
+      "A fully connected layer with $n$ inputs and $m$ outputs has $(n + 1) \\times m$ parameters, and for the whole network you add them up for each pair of layers. The input layer has no parameters, and the number of biases equals the number of units on the output side."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/activations": {
+    "hook": {
+      "title": "Why do only the layers near the input stop learning in a deep network?",
+      "lead": [
+        "If you use the sigmoid function in the hidden layers of a 10-layer network, something happens: the weights in the layers near the output move a lot, but the weights in the layers near the input barely move. Swap in ReLU in the same network, and the layers on the input side learn more easily.",
+        "What makes the difference is the \"slope\" (derivative) of the activation function placed between the layers. In this item, we compare the shapes and slopes of the common activation functions and see why ReLU became the standard for hidden layers."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "An activation function bends the weighted sum",
+        "paragraphs": [
+          "A neuron computes the weighted sum $z = \\boldsymbol{w}^\\top \\boldsymbol{x} + b$, then passes it through the activation function $f$ and sends $a = f(z)$ on to the next layer. It's applied element by element to the output of a fully connected layer or a convolutional layer.",
+          "Because a bent (nonlinear) function sits in between, the more layers you stack, the more complex the functions you can represent. Without it, however many layers you stack, it's the same as multiplying by a single matrix (the reason is in the perceptron item)."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Two layers with no activation function, $W_2(W_1 \\boldsymbol{x})$, are the same as what?",
+          "choices": [
+            "A function bent by 2 layers",
+            "The same as 1 matrix",
+            "Always outputting 0"
+          ],
+          "answer": "The same as 1 matrix",
+          "why": "$W_2(W_1\\boldsymbol{x}) = (W_2 W_1)\\boldsymbol{x}$, so it's the same as multiplying just once by the matrix $W_2 W_1$."
+        }
+      },
+      {
+        "heading": "Sigmoid: an S-curve that squeezes values into 0 to 1",
+        "paragraphs": [
+          "The sigmoid function $\\sigma(x) = \\frac{1}{1 + e^{-x}}$ is an S-shaped function that squeezes any real number into the range between 0 and 1, with $\\sigma(0) = 0.5$. Since its output can be read as a probability, it's still widely used in the output layer for binary classification.",
+          "Its slope (derivative) can be written using only the output, $\\sigma'(x) = \\sigma(x)(1 - \\sigma(x))$, and it's largest at $x = 0$, where it's $0.5 \\times 0.5 = 0.25$. When $|x|$ is large, the output sticks to 0 or 1 and the slope becomes almost 0. This state is called saturation. Move $x$ in this demo and compare the outputs and derivatives of the 3 functions."
+        ],
+        "demo": {
+          "id": "site:nn/activations"
+        },
+        "quick": {
+          "q": "$x$ is large and $\\sigma(x) = 0.99$. About how big is the derivative $\\sigma(1-\\sigma)$?",
+          "choices": [
+            "About 0.25",
+            "About 0.99",
+            "About 0.01"
+          ],
+          "answer": "About 0.01",
+          "why": "$0.99 \\times 0.01 = 0.0099$, which is almost 0 (saturation)."
+        }
+      },
+      {
+        "heading": "tanh: from −1 to 1, centered at 0",
+        "paragraphs": [
+          "tanh (the hyperbolic tangent) is an S-shaped function whose output lies between $-1$ and $1$, and it's related to the sigmoid by $\\tanh(x) = 2\\sigma(2x) - 1$. Since it's symmetric about the origin, it can output both positive and negative values depending on the sign of the input.",
+          "Its derivative is $1 - \\tanh^2(x)$, which is largest at $x = 0$, where it's 1. That's 4 times the sigmoid's maximum of 0.25, so in hidden layers tanh is said to learn more easily than the sigmoid. However, when $|x|$ is large, it saturates in the same way."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When $\\tanh(x) = 0.8$, what is the derivative $1 - \\tanh^2(x)$ at that point?",
+          "choices": null,
+          "answer": "0.36",
+          "why": "$1 - 0.8^2 = 1 - 0.64 = 0.36$."
+        }
+      },
+      {
+        "heading": "Multiplying slopes makes the gradient vanish",
+        "paragraphs": [
+          "In training, backpropagation passes the gradient from the output side back to the input side. Along the way, the derivatives of each layer's activation function get multiplied together one after another. Ignoring the effect of the weights, the product through $n$ sigmoid layers is at most $0.25^n$; even with 3 layers it's $0.25^3 \\approx 0.016$.",
+          "As a result, the closer a layer is to the input, the more extremely small its gradient becomes, and its weights are barely updated. This is the vanishing gradient. Change the number of layers and the function in this demo and see how small the product of the derivatives gets."
+        ],
+        "demo": {
+          "id": "nn/activations:derivative-chain"
+        },
+        "quick": {
+          "q": "Going through 2 sigmoid layers, what is the maximum of the product of the activation functions' derivatives?",
+          "choices": null,
+          "answer": "0.0625",
+          "why": "Each layer is at most 0.25, so it's $0.25^2 = 0.0625$."
+        }
+      },
+      {
+        "heading": "ReLU and Leaky ReLU: a slope of 1 when positive",
+        "paragraphs": [
+          "ReLU is $\\mathrm{ReLU}(x) = \\max(0, x)$: it passes positive inputs through unchanged and turns negative inputs into 0. On the positive side its derivative is 1, so the gradient doesn't shrink because of the activation function's derivative. It's also cheap to compute, and it's the standard choice for hidden layers.",
+          "Its weak point: if the input is negative for every piece of training data, the gradient through that unit stays at 0 forever, and the weights along that path stop being updated (dying ReLU). Leaky ReLU makes the negative side $ax$ ($0 < a < 1$, for example $a = 0.01$), leaving a small slope so that the gradient flows even for negative inputs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What does Leaky ReLU ($a = 0.01$) output for $x = -5$?",
+          "choices": null,
+          "answer": "-0.05",
+          "why": "The negative side is $0.01 x$, so $0.01 \\times (-5) = -0.05$."
+        }
+      },
+      {
+        "heading": "GELU: a smooth ReLU",
+        "paragraphs": [
+          "GELU is $\\mathrm{GELU}(x) = x \\, \\Phi(x)$. $\\Phi(x)$ is the probability that a standard normal distribution gives a value of $x$ or less; it approaches 1 as the input gets larger and 0 as the input gets more negative. GELU multiplies $x$ by this as a weight.",
+          "It bends smoothly near 0 and outputs slightly negative values for negative inputs (for example, $\\mathrm{GELU}(1) \\approx 0.84$). It's widely used in Transformer-type models."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you feed GELU a large positive input $x = 5$, about what is the output?",
+          "choices": [
+            "Almost 5",
+            "Almost 0",
+            "Exactly 1"
+          ],
+          "answer": "Almost 5",
+          "why": "$\\Phi(5)$ is almost 1, so $5 \\times \\Phi(5) \\approx 5$."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: where the activation function sits",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a function that bends the weighted sum\"; precisely, it's the following $f$. A neuron computes the weighted sum $z$ and passes the value $a$, transformed by $f$, to the next layer. When a layer's output is a vector, $f$ is applied element by element."
+        ],
+        "formulas": [
+          "z = \\boldsymbol{w}^\\top \\boldsymbol{x} + b, \\qquad a = f(z)"
+        ],
+        "after": [
+          "If $f$ is linear, the 2-layer calculation $W_2(W_1 \\boldsymbol{x})$ becomes $(W_2 W_1)\\boldsymbol{x}$, no different from a single linear transformation (an affine transformation if there are biases). Putting a nonlinear $f$ in between lets you represent more complex functions the more layers you stack.",
+          "Training is done by computing gradients with backpropagation, so the shape of $f$'s derivative greatly affects how easy it is to train."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The sigmoid function",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"an S-curve that squeezes values into 0 to 1\"; precisely, it's the following function, and its derivative can be written using only the output $\\sigma(x)$."
+        ],
+        "formulas": [
+          "\\sigma(x) = \\frac{1}{1 + e^{-x}}, \\qquad \\sigma'(x) = \\sigma(x)\\bigl(1 - \\sigma(x)\\bigr)"
+        ],
+        "after": [
+          "Its range is $(0, 1)$, and $\\sigma(0) = 0.5$. The derivative takes its maximum value $0.5 \\times 0.5 = 0.25$ at $x = 0$. This is because $p(1 - p)$ is largest when $p = 0.5$.",
+          "When $|x|$ is large, $\\sigma(x)$ approaches 0 or 1 and the derivative becomes almost 0 (saturation)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the derivative of the sigmoid",
+        "fold": "derivation",
+        "paragraphs": [
+          "Differentiate $\\sigma(x) = (1 + e^{-x})^{-1}$ with the chain rule for composite functions, and simplify using $1 - \\sigma(x) = \\frac{e^{-x}}{1 + e^{-x}}$."
+        ],
+        "formulas": [
+          "\\sigma'(x) = \\frac{e^{-x}}{(1 + e^{-x})^2} = \\frac{1}{1 + e^{-x}} \\cdot \\frac{e^{-x}}{1 + e^{-x}} = \\sigma(x)\\bigl(1 - \\sigma(x)\\bigr)"
+        ]
+      },
+      {
+        "heading": "tanh (the hyperbolic tangent)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"an S-curve from −1 to 1, centered at 0\"; precisely, it's the following function. It's related to the sigmoid by $\\tanh(x) = 2\\sigma(2x) - 1$."
+        ],
+        "formulas": [
+          "\\tanh(x) = \\frac{e^{x} - e^{-x}}{e^{x} + e^{-x}}, \\qquad \\frac{d}{dx}\\tanh(x) = 1 - \\tanh^2(x)"
+        ],
+        "after": [
+          "Its range is $(-1, 1)$, and it's symmetric about the origin (an odd function). However, if all the inputs are positive, all the outputs are positive too, so there's no guarantee that the mean of the outputs is 0.",
+          "The derivative takes its maximum value 1 at $x = 0$, which is 4 times the sigmoid's maximum of 0.25. For example, if $\\tanh(x) = 0.5$, the derivative is $1 - 0.25 = 0.75$. It saturates in the region where $|x|$ is large."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The vanishing gradient",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"multiplying slopes makes the gradient vanish\"; precisely, it's the following. In backpropagation, the chain rule multiplies together the derivatives of each layer's activation function. Ignoring the effect of the weights, when $n$ sigmoid layers are stacked, that product has the following upper bound."
+        ],
+        "formulas": [
+          "\\prod_{l=1}^{n} \\sigma'(z_l) \\le 0.25^{\\,n}"
+        ],
+        "after": [
+          "The phenomenon where the closer a layer is to the input, the more extremely small its gradient becomes, so that its weights are barely updated, is called the vanishing gradient. tanh eases this because its derivative's maximum is 1, but the same problem occurs in its saturated regions. The weight matrices also affect the size of the gradient, so this is covered in detail in the backpropagation item."
+        ],
+        "back": true
+      },
+      {
+        "heading": "ReLU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a slope of 1 when positive\"; precisely, it means the following function and derivative."
+        ],
+        "formulas": [
+          "\\mathrm{ReLU}(x) = \\max(0, x), \\qquad \\mathrm{ReLU}'(x) = \\begin{cases} 1 & (x > 0) \\\\ 0 & (x < 0) \\end{cases}"
+        ],
+        "after": [
+          "In the positive region the derivative is 1, so the gradient doesn't shrink because of the activation function's derivative. However, this doesn't prevent vanishing gradients caused by things like the weight matrices.",
+          "If the input is negative for every piece of training data, the gradient through that unit becomes 0, and the weights and biases on the input side can no longer be updated through that path. This state is called dying ReLU. It can sometimes recover, for example through changes in earlier layers.",
+          "At $x = 0$ the slopes on the left and right differ, so the derivative doesn't exist. In implementations, the gradient value to use at the origin (0, 1, or the like) is fixed by convention."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Leaky ReLU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"leave a small slope on the negative side\"; precisely, it's the following function with a constant $a$ where $0 < a < 1$ (for example 0.01)."
+        ],
+        "formulas": [
+          "f(x) = \\begin{cases} x & (x > 0) \\\\ a x & (x \\le 0) \\end{cases}, \\qquad f'(x) = \\begin{cases} 1 & (x > 0) \\\\ a & (x < 0) \\end{cases}"
+        ],
+        "after": [
+          "Since the derivative isn't 0 even on the negative side, the gradient isn't cut off at the activation function. Like ReLU, the derivative doesn't exist at $x = 0$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "GELU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a smooth ReLU\"; precisely, it's the following function, which uses the cumulative distribution function of the standard normal distribution, $\\Phi(x) = P(Z \\le x)$ (where $Z$ is a random variable following the standard normal distribution)."
+        ],
+        "formulas": [
+          "\\mathrm{GELU}(x) = x \\, \\Phi(x)"
+        ],
+        "after": [
+          "In terms of probability, it can be read like this: pick a threshold $Z$ from the standard normal distribution, and output $x$ if $x \\ge Z$ and 0 otherwise; the expected value of that output is $x \\Phi(x)$. Computing GELU in the usual way doesn't generate any random numbers.",
+          "It bends smoothly near 0 and outputs slightly negative values for negative inputs (example: $\\mathrm{GELU}(1) \\approx 0.84$). It's widely used in Transformer-type models."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "The derivative of tanh is $1 - \\tanh^2(x)$ and the derivative of the sigmoid is $\\sigma(1 - \\sigma)$; both can be computed from the value of the function's output. What goes into the derivative formula is the output value, not the input $x$.",
+          "All ReLU avoids is the gradient shrinking because of the activation function's derivative; vanishing and exploding gradients caused by the size of the weights need separate countermeasures."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "In a hidden layer of an image classification model, a neuron's weighted sum came out as $z = -2.5$. Compare using ReLU as the activation function with using Leaky ReLU ($f(x) = 0.01x$ for $x \\le 0$). What does Leaky ReLU output?",
+        "steps": [
+          "With ReLU, since $z < 0$, the output is $\\max(0, -2.5) = 0$. The derivative is also 0, so no gradient flows through this unit.",
+          "Leaky ReLU computes $0.01x$ on the negative side, so the output is $0.01 \\times (-2.5) = -0.025$.",
+          "The derivative here is 0.01. Since it isn't 0, the gradient isn't cut off even for a negative input."
+        ],
+        "answer": "Leaky ReLU outputs $-0.025$ (ReLU would output 0)."
+      },
+      {
+        "prompt": "A binary classification model uses the sigmoid function in its output layer. For some input, the weighted sum came out as $z = 2$. Find the derivative of the sigmoid at this point, to 3 decimal places.",
+        "steps": [
+          "First find the output. Since $e^{-2} \\approx 0.1353$, $\\sigma(2) = 1/(1 + 0.1353) \\approx 0.8808$.",
+          "Substituting into the derivative $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$ gives $0.8808 \\times 0.1192 \\approx 0.105$.",
+          "That's less than half the maximum of 0.25 (at $z = 0$). The farther $z$ is from 0, the closer it gets to saturation and the smaller the derivative becomes."
+        ],
+        "answer": "The derivative is about $0.105$."
+      },
+      {
+        "prompt": "For a scalar input $x$, a 2-layer network computes $h = \\mathrm{ReLU}(2x - 1)$ and $y = \\sigma(0.5h - 1)$ ($\\sigma$ is the sigmoid function). Find $\\frac{dy}{dx}$ at $x = 1.5$.",
+        "steps": [
+          "Compute in order. Since $2 \\times 1.5 - 1 = 2 > 0$, $h = 2$, and the derivative of ReLU at this point is 1.",
+          "Since $0.5 \\times 2 - 1 = 0$, $y = \\sigma(0) = 0.5$, and the derivative of the sigmoid is $\\sigma'(0) = 0.5 \\times 0.5 = 0.25$.",
+          "By the chain rule, multiply the derivatives from the outside in: $\\frac{dy}{dx} = \\sigma'(0) \\times 0.5 \\times \\mathrm{ReLU}'(2) \\times 2 = 0.25 \\times 0.5 \\times 1 \\times 2 = 0.25$.",
+          "Watch out for the mistake of multiplying by the output value $\\sigma(0) = 0.5$ instead of $\\sigma'$."
+        ],
+        "answer": "$\\frac{dy}{dx} = 0.25$."
+      }
+    ],
+    "summary": [
+      "An activation function is a nonlinear function that turns the weighted sum $z$ into $a = f(z)$; without it, stacking layers is the same as a single linear (affine) transformation.",
+      "The sigmoid $\\sigma(x) = 1/(1 + e^{-x})$ has range $(0, 1)$ and its derivative $\\sigma(1 - \\sigma)$ is at most 0.25; tanh has range $(-1, 1)$ and its derivative $1 - \\tanh^2$ is at most 1. Both saturate when $|x|$ is large. The product of derivatives shrinking is one cause of the vanishing gradient.",
+      "ReLU $\\max(0, x)$ has derivative 1 on the positive side but suffers from dying ReLU; Leaky ReLU leaves a slope $a$ on the negative side. GELU $= x \\Phi(x)$ is widely used in Transformers."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/losses": {
+    "hook": {
+      "title": "Why do we count misses differently for \"guessing a number\" and \"guessing a kind\"?",
+      "lead": [
+        "For a model that predicts tomorrow's number of customers, you can measure a miss by \"how many people off it was.\" On the other hand, a model that guesses whether a photo shows a dog or a cat outputs probabilities like \"dog 0.7, cat 0.3.\" For this one, it's more natural to measure \"how much probability it put on the right answer.\"",
+        "Training a neural network is the work of making 1 number that expresses \"how big the miss is\" (the loss) smaller. What you choose as the loss decides what the model works hard at. In this item, we look at which loss to use, and what gradient it produces, in each setting: regression, classification, and learning \"whether things are similar.\""
+      ]
+    },
+    "steps": [
+      {
+        "heading": "A loss turns the miss into 1 number",
+        "paragraphs": [
+          "A loss function expresses, as 1 number, how far the model's output is from the right answer; the smaller it is, the better the prediction. Training is the work of moving the weights little by little in the direction that makes this value smaller.",
+          "The loss is computed for each sample, and the usual approach is to minimize its average over the mini-batch. Its gradient is found with backpropagation and used to update the weights."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The losses of a mini-batch of 4 were $1, 2, 0, 1$. What is the average loss used for minimization?",
+          "choices": null,
+          "answer": "1",
+          "why": "$(1 + 2 + 0 + 1)/4 = 1$."
+        }
+      },
+      {
+        "heading": "Regression uses squared error: bigger misses weigh more",
+        "paragraphs": [
+          "For regression, which guesses a number, the basic choice is the mean squared error (MSE): square the difference between the true value $y_i$ and the prediction $\\hat{y}_i$, then average. For example, with true values $(2, 4)$ and predictions $(3, 4)$, the squared differences are $1, 0$, and the MSE is 0.5.",
+          "We square so that positive and negative misses don't cancel each other out, and it also makes differentiating easier. In exchange, it punishes bigger misses much more strongly, so it's easily pulled around by outliers. Make the error bigger in this demo and compare how the squared error and the absolute error grow."
+        ],
+        "demo": {
+          "id": "site:nn/losses"
+        },
+        "quick": {
+          "q": "If the error doubles, how many times bigger does the squared error get?",
+          "choices": null,
+          "answer": "4",
+          "why": "$(2e)^2 = 4e^2$, so 4 times. The absolute error would stay at 2 times."
+        }
+      },
+      {
+        "heading": "Binary classification: −log of the probability given to the right answer",
+        "paragraphs": [
+          "In binary classification, a sigmoid function in the output layer outputs the \"probability of being 1,\" $\\hat{y}$, and the loss is binary cross-entropy (BCE). If the correct label is $y = 1$, the loss is $-\\log \\hat{y}$; if $y = 0$, it's $-\\log(1 - \\hat{y})$.",
+          "In other words, it's the $-\\log$ of \"the probability put on the correct side\" (the same thing the information theory item \"Cross-entropy and divergence\" calls the penalty $-\\log q$). With the natural logarithm, when $y = 1$, the loss is about 0.105 if $\\hat{y} = 0.9$ and about 2.303 if $\\hat{y} = 0.1$. The more confidently the model misses, the more heavily it's punished."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a sample whose correct label is $y = 0$, the model output $\\hat{y} = 0.9$. Which is the loss?",
+          "choices": [
+            "$-\\log 0.9$",
+            "$-\\log 0.1$",
+            "$-\\log 1$"
+          ],
+          "answer": "$-\\log 0.1$",
+          "why": "Since $y = 0$, it's $-\\log(1 - \\hat{y}) = -\\log 0.1 \\approx 2.303$."
+        }
+      },
+      {
+        "heading": "Multiclass: softmax and cross-entropy",
+        "paragraphs": [
+          "In $K$-class classification, the $K$ numbers output by the last layer (the logits) $z_k$ are turned into probabilities that sum to 1 by the softmax function $q_k = e^{z_k} / \\sum_j e^{z_j}$. If the correct class is $c$, the loss is $-\\log q_c$.",
+          "This combination has a nice property. The gradient with respect to the logit $z_k$ takes the simple form \"predicted probability − correct answer (one-hot)\": $q_k - p_k$. However low a probability the model gave the correct answer, that shortfall becomes a correspondingly large gradient."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The softmax output is $q = (0.7, 0.2, 0.1)$, and the correct answer is the 1st class. What is the gradient with respect to $z_1$, $q_1 - p_1$?",
+          "choices": null,
+          "answer": "-0.3",
+          "why": "It's the correct class, so $p_1 = 1$, and $0.7 - 1 = -0.3$. It's negative, so the update goes in the direction that makes $z_1$ larger."
+        }
+      },
+      {
+        "heading": "With several labels, use a sigmoid for each class",
+        "paragraphs": [
+          "Classification where 1 sample can belong to several classes at once, like a photo tagged both \"dog\" and \"outdoors,\" is called multi-label classification. Softmax forces the probabilities to sum to 1, so we don't use it here.",
+          "Instead, put a sigmoid on each output, compute for each class the binary cross-entropy of \"does this label apply?\", and add them up."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In classification where 1 photo can get several labels, what do you use in the output layer?",
+          "choices": [
+            "1 softmax over everything",
+            "Nothing (the identity function)",
+            "A sigmoid for each class"
+          ],
+          "answer": "A sigmoid for each class",
+          "why": "Each class is judged independently as a binary \"applies or not,\" so you use a sigmoid and BCE for each class."
+        }
+      },
+      {
+        "heading": "Learning similarity: contrastive and triplet",
+        "paragraphs": [
+          "In face recognition, inputs are turned into embedding vectors, and the model learns so that the same person ends up close and different people end up far apart (metric learning). Contrastive loss learns from pairs: for the same class it shrinks the distance $d$, and for different classes it pushes them apart only when the distance is smaller than the margin $m$.",
+          "Triplet loss learns from sets of 3: an anchor $a$ as the reference, a positive $p$ of the same class, and a negative $n$ of a different class; the loss is $\\max(0, d(a, p) - d(a, n) + m)$. If the other person is at least $m$ farther away than the same person, the loss is 0. Move the points in this demo and check."
+        ],
+        "demo": {
+          "id": "nn/losses:triplet-plane"
+        },
+        "quick": {
+          "q": "In triplet loss, with $d(a, p) = 1$, $d(a, n) = 3$, and $m = 1$, what is the loss?",
+          "choices": null,
+          "answer": "0",
+          "why": "$\\max(0, 1 - 3 + 1) = \\max(0, -1) = 0$; they're already far enough apart."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: the loss function and the average",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a loss turns the miss into 1 number\"; precisely, it's the following $L$, the average of the per-sample loss $\\ell$ over $N$ samples (for a mini-batch, the $N$ samples in the batch). $\\theta$ stands for all the model's weights and biases together."
+        ],
+        "formulas": [
+          "L(\\theta) = \\frac{1}{N} \\sum_{i=1}^{N} \\ell\\bigl(y_i, \\hat{y}_i(\\theta)\\bigr)"
+        ],
+        "after": [
+          "Training minimizes this $L$ with respect to $\\theta$, and the gradient $\\partial L / \\partial \\theta$ is found with backpropagation. The basic choices are squared error for regression, cross-entropy for classification (guessing a class), and contrastive loss or triplet loss for metric learning (learning similarity)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Mean squared error, mean absolute error, and RMSE",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"squared error\"; precisely, it's the following mean squared error (MSE). Along with it, we also define the mean absolute error (MAE), which averages the absolute values of the differences, and the RMSE, which takes the square root of the MSE."
+        ],
+        "formulas": [
+          "\\mathrm{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2, \\qquad \\mathrm{MAE} = \\frac{1}{n}\\sum_{i=1}^{n}|y_i - \\hat{y}_i|, \\qquad \\mathrm{RMSE} = \\sqrt{\\mathrm{MSE}}"
+        ],
+        "after": [
+          "MSE punishes bigger errors more strongly, so it's easily affected by outliers. MAE is relatively robust to outliers, and RMSE expresses the size of the error in the same units as the true values."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: the Huber loss",
+        "fold": "advanced",
+        "paragraphs": [
+          "The Huber loss grows quadratically while the error $e = y - \\hat{y}$ is small and linearly once it exceeds a threshold $\\delta > 0$; it's a middle ground between squared error and absolute error."
+        ],
+        "formulas": [
+          "\\ell_\\delta(e) = \\begin{cases} \\frac{1}{2} e^2 & (|e| < \\delta) \\\\ \\delta \\left(|e| - \\frac{1}{2}\\delta\\right) & (|e| \\ge \\delta) \\end{cases}"
+        ],
+        "after": [
+          "At $|e| = \\delta$, the values and slopes of the 2 formulas join up. With $\\delta = 1$ and $e = 5$, the loss is $1 \\times (5 - 0.5) = 4.5$, smaller than $\\frac{1}{2} e^2 = 12.5$, so the effect of outliers is held down more than with squared error. The demo's squared error is $e^2$, while the Huber loss is defined starting from $\\frac{1}{2}e^2$, so for small errors the demo's Huber value is exactly half the squared error."
+        ]
+      },
+      {
+        "heading": "Binary cross-entropy (BCE)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"−log of the probability put on the correct side\"; precisely, it's the following formula. It uses the label $y \\in \\{0, 1\\}$ and the model's \"probability of being 1,\" $\\hat{y}$ ($0 < \\hat{y} < 1$, usually the sigmoid's output). $\\hat{y}$ is the probability after the sigmoid, not the logit before it."
+        ],
+        "formulas": [
+          "L_{\\mathrm{BCE}} = -\\{\\, y \\log \\hat{y} + (1 - y) \\log (1 - \\hat{y}) \\,\\}"
+        ],
+        "after": [
+          "If $y = 1$, only $-\\log \\hat{y}$ remains; if $y = 0$, only $-\\log(1 - \\hat{y})$. The natural logarithm is the usual choice.",
+          "This is the cross-entropy $H(p, q) = -\\sum_i p_i \\log q_i$ from the information theory item \"Cross-entropy and divergence,\" with $p = (y, 1 - y)$ and $q = (\\hat{y}, 1 - \\hat{y})$ plugged in."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Softmax and multiclass cross-entropy",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"softmax and cross-entropy\"; precisely, it's the following 2 formulas. The logits $\\boldsymbol{z} = (z_1, \\dots, z_K)$ are turned into probabilities $q_k$ by softmax, and the loss is their cross-entropy with the one-hot representation $p$ of the correct answer ($p_c = 1$ only for the correct class $c$)."
+        ],
+        "formulas": [
+          "q_k = \\frac{e^{z_k}}{\\sum_{j=1}^{K} e^{z_j}}",
+          "L = -\\sum_{k=1}^{K} p_k \\log q_k = -\\log q_c"
+        ],
+        "after": [
+          "Since it's one-hot, only the term for the correct class remains in the sum. For $N$ samples, we minimize the average $-\\frac{1}{N}\\sum_i \\log q^{(i)}_{c_i}$ (the negative log-likelihood). This is the same as maximizing the likelihood of the correct labels (maximum likelihood estimation).",
+          "It can be written as $-\\log q_c = -z_c + \\log \\sum_j e^{z_j}$, so it can be computed directly from the logits."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: the gradient with respect to the logits",
+        "fold": "derivation",
+        "paragraphs": [
+          "Earlier we said \"the gradient is $q_k - p_k$\"; it comes from the following calculation. Differentiating $\\log q_c = z_c - \\log \\sum_j e^{z_j}$ with respect to $z_k$, and using $\\frac{\\partial}{\\partial z_k}\\log\\sum_j e^{z_j} = q_k$, gives the 1st formula below. In the binary case, in the same way, with $z$ as the sigmoid's input (the logit), the 2nd formula holds."
+        ],
+        "formulas": [
+          "\\frac{\\partial L}{\\partial z_k} = q_k - p_k",
+          "\\hat{y} = \\sigma(z),\\ L = L_{\\mathrm{BCE}} \\ \\Longrightarrow\\ \\frac{\\partial L}{\\partial z} = \\hat{y} - y"
+        ],
+        "after": [
+          "For comparison, if you use the squared error $\\frac{1}{2}(\\hat{y} - y)^2$ on the sigmoid's output, the gradient is $(\\hat{y} - y)\\,\\hat{y}(1 - \\hat{y})$, with an extra factor $\\hat{y}(1 - \\hat{y})$. When a wrong prediction pushes $\\hat{y}$ close to 0 or 1, this factor approaches 0 and the gradient becomes small. Cross-entropy has no such factor, so it has the advantage that the output layer's gradient is less likely to become small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Multi-label classification",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a sigmoid for each class\"; precisely, it means putting a sigmoid on each of the $K$ outputs to get $\\hat{y}_k = \\sigma(z_k)$, and using the following loss, which adds up the BCE for each label $y_k \\in \\{0, 1\\}$ (some implementations divide by the number of classes to average)."
+        ],
+        "formulas": [
+          "L = -\\sum_{k=1}^{K} \\{\\, y_k \\log \\hat{y}_k + (1 - y_k) \\log(1 - \\hat{y}_k) \\,\\}"
+        ],
+        "after": [
+          "The $\\hat{y}_k$ don't necessarily sum to 1. Use softmax for multiclass classification, where 1 sample belongs to only 1 class, and a sigmoid for each class for multi-label classification, where a sample can belong to several classes at once."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Metric learning and contrastive loss",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"learns from pairs\"; precisely, it's the following contrastive loss. The 2 inputs are passed through networks with the same weights (a Siamese network) to get embeddings, and their distance $d$ (usually the Euclidean distance) is used. Let $y = 1$ be a pair of the same class, $y = 0$ a pair of different classes, and $m > 0$ the margin (some literature uses the labels 0 and 1 the other way around)."
+        ],
+        "formulas": [
+          "L = \\frac{1}{2}\\left\\{\\, y\\, d^2 + (1 - y) \\max(0,\\, m - d)^2 \\,\\right\\}"
+        ],
+        "after": [
+          "The loss for a same-class pair is $d^2 / 2$, which pulls them together so the distance shrinks. A pair of different classes is punished only when $d < m$; if $d \\ge m$, the loss is 0. For example, for a different-class pair with $m = 1$ and $d = 0.5$, $L = \\frac{1}{2}(1 - 0.5)^2 = 0.125$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Triplet loss",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"learns from sets of 3\"; precisely, it's the following triplet loss. It uses an anchor $a$, a positive $p$ of the same class, a negative $n$ of a different class, and a margin $m > 0$. A 2nd form, which uses the squared Euclidean distance as the distance and writes the margin as $\\alpha$, is also common."
+        ],
+        "formulas": [
+          "L = \\max\\bigl(0,\\; d(a, p) - d(a, n) + m\\bigr)",
+          "L = \\max\\bigl(0,\\; \\|a - p\\|_2^2 - \\|a - n\\|_2^2 + \\alpha\\bigr)"
+        ],
+        "after": [
+          "If $d(a, n)$ is at least $m$ larger than $d(a, p)$, the loss is 0. When there are several triplets, their losses are averaged to give the mini-batch loss.",
+          "Contrastive loss targets the pair's distance itself (an absolute distance), while triplet loss targets a relative difference: \"how much farther the negative is than the positive.\" Without a margin, both easily escape to the trivial solution of shrinking all the embeddings to 1 point."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "What goes inside the $\\log$ is the model's predicted probability ($\\hat{y}$ or $q_k$), not the logit or the correct label.",
+          "Notation differs between texts and problems. Some write the predicted probability as $p$ and the correct answer as $t$, so for each formula, check which letter is \"the model's prediction\" and which is \"the correct answer.\" The $p$ in triplet loss is the positive (a sample of the same class), not a probability.",
+          "Always check the formula in the problem statement for whether the triplet loss distance is \"the distance itself\" or \"the squared distance,\" which way the contrastive loss labels go, and whether it's MSE or RMSE."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A regression model predicts a store's daily number of customers (in hundreds). For 3 days, the true values were $y = (4, 1, 3)$ and the predictions were $\\hat{y} = (3, 2, 5)$. Find the mean squared error.",
+        "steps": [
+          "Each day's error $y_i - \\hat{y}_i$ is $4 - 3 = 1$, $1 - 2 = -1$, and $3 - 5 = -2$.",
+          "Squaring gives $1, 1, 4$, which sum to 6.",
+          "Dividing by the number of samples $n = 3$ gives $6 / 3 = 2$. Because of the squaring, the 3rd day's error of $-2$ accounts for 2/3 of the total."
+        ],
+        "answer": "The mean squared error is 2."
+      },
+      {
+        "prompt": "A 3-class classification network that tells dogs, cats, and birds apart output the logits $\\boldsymbol{z} = (1, 0, -1)$ for an image. The correct answer is dog (the 1st class, $(1, 0, 0)$ in one-hot representation). Using softmax and multiclass cross-entropy (natural logarithm), find this sample's loss to 3 decimal places.",
+        "steps": [
+          "The numerators of the softmax are $e^{1} \\approx 2.718$, $e^{0} = 1$, and $e^{-1} \\approx 0.368$, which sum to about 4.086.",
+          "The probability of the correct class is $q_1 = 2.718 / 4.086 \\approx 0.665$.",
+          "Since the correct answer is one-hot, only $-\\log q_1$ remains in the loss.",
+          "$-\\log q_1 = -z_1 + \\log \\sum_j e^{z_j} = -1 + \\log 4.086 \\approx -1 + 1.408 = 0.408$."
+        ],
+        "answer": "The loss is about 0.408."
+      },
+      {
+        "prompt": "A face recognition model is trained with the triplet loss $L = \\max(0,\\, d(a, p) - d(a, n) + m)$. The margin is $m = 1$, and the distance is the Euclidean distance. For one triplet, the embeddings were anchor $a = (0, 0)$, same person $p = (0.6, 0.8)$, and different person $n = (1.2, 0.9)$. Find the loss.",
+        "steps": [
+          "$d(a, p) = \\sqrt{0.6^2 + 0.8^2} = \\sqrt{1} = 1$.",
+          "$d(a, n) = \\sqrt{1.2^2 + 0.9^2} = \\sqrt{2.25} = 1.5$.",
+          "$d(a, p) - d(a, n) + m = 1 - 1.5 + 1 = 0.5$, which is positive, so it becomes the loss as is.",
+          "The different person is farther away by 0.5, but that doesn't reach the margin of 1, so some loss remains. Training pushes the difference in distances to be at least the margin."
+        ],
+        "answer": "The loss is 0.5."
+      }
+    ],
+    "summary": [
+      "A loss function turns the prediction's miss into 1 number, and we minimize the average of the per-sample losses. For regression, MSE $\\frac{1}{n}\\sum(y_i - \\hat{y}_i)^2$ is the basic choice; MAE is robust to outliers, and RMSE reads in the same units.",
+      "Binary classification uses a sigmoid and BCE $-\\{y\\log\\hat{y} + (1-y)\\log(1-\\hat{y})\\}$, and multiclass uses softmax and $-\\log q_c$; the gradients with respect to the logits are $\\hat{y} - y$ and $q_k - p_k$. Multi-label uses a sigmoid and BCE for each class.",
+      "In metric learning, contrastive loss learns pair distances (for different classes, up to the margin $m$), and triplet loss learns a relative difference in distances with $\\max(0, d(a,p) - d(a,n) + m)$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/backpropagation": {
+    "hook": {
+      "title": "How do you find, all at once, \"how much each of 1 million weights matters\" when you move it?",
+      "lead": [
+        "In training, you need to know, for each weight, \"how much the loss changes if you increase it a little\" (the gradient). With 1 million weights, if you nudged them 1 at a time and measured the loss again each time, you'd redo the calculation of the whole network more than 1 million times.",
+        "Backpropagation passes \"multipliers of the derivatives\" in turn from the output side to the input side, and finds the gradients of all the weights together in a single backward calculation. All it takes is the derivative of a composite function you learn in high school (the chain rule) and 3 simple rules."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "What we want is the gradient for each weight",
+        "paragraphs": [
+          "The gradient with respect to a weight $w$, $\\frac{\\partial L}{\\partial w}$, is a number that says \"how much the loss $L$ changes if you increase $w$ a little.\" In training, you move the weights little by little in the direction that lowers the loss (opposite to the gradient).",
+          "Backpropagation has 2 stages. First, you compute from the input to the output to get the loss (forward propagation), remembering the intermediate values (because they're used when computing the derivatives in the backward pass). Next, you pass the gradient from the output back toward the input (backward propagation). How to update the weights using the gradients you found is covered in the \"Optimization\" item."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Why do you remember the intermediate values during forward propagation?",
+          "choices": [
+            "They're used for the derivatives in the backward pass",
+            "The loss is computed 2 times",
+            "The weights are re-initialized"
+          ],
+          "answer": "They're used for the derivatives in the backward pass",
+          "why": "In the backward pass, each stage's derivative is computed using the values that passed through in forward propagation."
+        }
+      },
+      {
+        "heading": "The chain rule: multipliers link up by multiplication",
+        "paragraphs": [
+          "For a composite function like $y = f(u)$, $u = g(x)$, we have $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$. When $x$ moves a little, $u$ moves $\\frac{du}{dx}$ times as much, and that movement of $u$ moves $y$ by $\\frac{dy}{du}$ times as much, so the multipliers multiply.",
+          "For example, for $y = (2x + 5)^2$, set $u = 2x + 5$; then $\\frac{dy}{du} = 2u$ and $\\frac{du}{dx} = 2$, so $\\frac{dy}{dx} = 4(2x + 5)$. However many layers there are, you can find the gradient by multiplying each stage's derivative in turn."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y = (x + 3)^2$, what is $\\frac{dy}{dx}$ at $x = 1$?",
+          "choices": null,
+          "answer": "8",
+          "why": "Setting $u = x + 3$, $\\frac{dy}{dx} = 2u \\cdot 1 = 2 \\times 4 = 8$."
+        }
+      },
+      {
+        "heading": "Addition passes it through; multiplication multiplies by the other value",
+        "paragraphs": [
+          "A diagram of a calculation, with operations as nodes and edges along which values flow, is called a computational graph. In the backward pass, the gradient arriving from the output side (upstream) is multiplied by each node's local derivative and passed on to the input side (downstream).",
+          "An addition node $z = x + y$ passes the upstream gradient unchanged to both sides. A multiplication node $z = x \\times y$ multiplies the upstream gradient by \"the other input's value\" and passes it on. With $x = 4$ and $y = -1$, if 2 arrives from upstream, $x$ gets $2 \\times (-1) = -2$ and $y$ gets $2 \\times 4 = 8$. Follow the backward pass 1 node at a time in this demo."
+        ],
+        "demo": {
+          "id": "nn/backpropagation:graph-walker"
+        },
+        "quick": {
+          "q": "A multiplication node $z = x \\times y$ receives $x = 2$ and $y = 5$, and 3 arrives from upstream. What is $\\frac{\\partial L}{\\partial y}$?",
+          "choices": null,
+          "answer": "6",
+          "why": "The gradient to $y$ is the upstream 3 times the other value $x = 2$, which is $6$."
+        }
+      },
+      {
+        "heading": "Gradients from paths that split are added together",
+        "paragraphs": [
+          "When 1 variable splits off and is used by several nodes, in the backward pass you add together the gradients coming back from each path. When the variable moves a little, the loss changes through every path, and the total of those is the overall change.",
+          "For example, with $a = 3x$, $b = x^2$, and $L = a + b$, at $x = 2$ the path through $a$ returns 3 and the path through $b$ returns $2x = 4$, so $\\frac{\\partial L}{\\partial x} = 7$. \"Add\" at a branch, \"multiply by the other value\" at a multiplication, and \"pass it through\" at an addition: with these 3, you can follow many computational graphs. In the previous step's demo, switch to \"Add a branch\" to see the 2 gradients coming back to $x$ being added."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "$x$ splits into 2 paths, and gradients of $2$ and $-5$ come back from them. What is $\\frac{\\partial L}{\\partial x}$?",
+          "choices": null,
+          "answer": "-3",
+          "why": "Gradients from paths that split are added together, so it's $2 + (-5) = -3$."
+        }
+      },
+      {
+        "heading": "Computing the gradient with 1 weight",
+        "paragraphs": [
+          "Take input $x = 2$ and correct answer $t = 6$, and consider a model with prediction $y = wx$ and loss $L = \\frac{1}{2}(y - t)^2$. By the chain rule, $\\frac{\\partial L}{\\partial w} = \\frac{\\partial L}{\\partial y} \\cdot \\frac{\\partial y}{\\partial w} = (y - t) \\cdot x$.",
+          "Move $w$ in this demo, and the forward values and the gradient change. When $w$ is smaller than the correct value 3, the gradient is negative, and updating in the opposite direction of the gradient brings $w$ closer to 3."
+        ],
+        "demo": {
+          "id": "site:nn/backpropagation"
+        },
+        "quick": {
+          "q": "In this model, when $w = 1$, what is $\\frac{\\partial L}{\\partial w} = (y - t) \\cdot x$?",
+          "choices": null,
+          "answer": "-8",
+          "why": "$y = 1 \\times 2 = 2$, so $(2 - 6) \\times 2 = -8$."
+        }
+      },
+      {
+        "heading": "A product of multipliers either vanishes or explodes",
+        "paragraphs": [
+          "The gradient of a layer near the input is the result of multiplying each stage's derivative together many times. If stages with a multiplier smaller than 1 keep coming, the product shrinks as the number of stages grows (vanishing gradient); if stages with a multiplier larger than 1 keep coming, it swells (exploding gradient). The derivative of the sigmoid is at most 0.25, so that factor alone makes it 0.25 times or less at each stage.",
+          "In an RNN, the same recurrent weight $w$ is multiplied in at every time step, so in the simplest case, going back $T$ time steps multiplies the gradient by $w^T$. It vanishes if $|w| < 1$ and explodes if $|w| > 1$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In the simplest linear RNN with recurrent weight $w = 0.5$, by what factor is the gradient multiplied when it goes back 3 time steps?",
+          "choices": null,
+          "answer": "0.125",
+          "why": "It's $0.5^3 = 0.125$ times."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: the gradient and backpropagation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"how much each weight matters\"; precisely, it's the partial derivative $\\frac{\\partial L}{\\partial w}$ of the loss $L$ with respect to the weight $w$ (lined up for all the weights, these form the gradient). Backpropagation (the error backpropagation method) applies the chain rule in turn from the output side to the input side, finding the gradients of all the weights together in a single backward calculation."
+        ],
+        "after": [
+          "The procedure has 2 stages: forward propagation, which computes from the input to the output to get the loss and saves the intermediate values, and backward propagation, which passes the gradient from the output to the input. Updating the weights using the gradients is the job of the optimization method (the optimizer)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The chain rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"multipliers link up by multiplication\"; precisely, it's the formula for the derivative of a composite function (the chain rule)."
+        ],
+        "formulas": [
+          "y = f(u),\\quad u = g(x) \\quad\\Longrightarrow\\quad \\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}"
+        ],
+        "after": [
+          "Example: for $y = (2x + 5)^2$, setting $u = 2x + 5$ gives $\\frac{dy}{dx} = 2u \\cdot 2 = 4(2x + 5)$, which is 20 at $x = 0$.",
+          "It's the same however many stages there are: by multiplying each stage's derivative starting from the output side, you can find the gradient with respect to the weights of any layer. This is the mathematical foundation of backpropagation."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Computational graphs and local derivatives",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"addition passes it through; multiplication multiplies by the other value\"; precisely, it means each node's local derivatives are as follows. In the backward pass, the $\\frac{\\partial L}{\\partial z}$ arriving from upstream is multiplied by these and passed downstream."
+        ],
+        "formulas": [
+          "z = x + y:\\quad \\frac{\\partial z}{\\partial x} = \\frac{\\partial z}{\\partial y} = 1",
+          "z = x \\times y:\\quad \\frac{\\partial z}{\\partial x} = y,\\quad \\frac{\\partial z}{\\partial y} = x"
+        ],
+        "after": [
+          "A multiplication node uses the other value, so the input values must be remembered during forward propagation. For example, if $x = 4$, $y = -1$, and $\\frac{\\partial L}{\\partial z} = 2$, then $\\frac{\\partial L}{\\partial x} = -2$ and $\\frac{\\partial L}{\\partial y} = 8$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Branches and sums of gradients",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"gradients from paths that split are added together\"; precisely, it's the multivariable chain rule. If $z_k$ is the output of each node that takes $x$ as input, the following holds."
+        ],
+        "formulas": [
+          "\\frac{\\partial L}{\\partial x} = \\sum_{k} \\frac{\\partial L}{\\partial z_k} \\cdot \\frac{\\partial z_k}{\\partial x}"
+        ],
+        "after": [
+          "Add at a branch, multiply by the other value at a multiplication, pass it through at an addition: with these 3 down, you can follow the backward pass of many computational graphs."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Example: 1 unit with a sigmoid and cross-entropy",
+        "fold": null,
+        "paragraphs": [
+          "Let's write \"computing the gradient with 1 weight\" from earlier precisely, for the classification case. With $z = wx + b$, $\\hat{y} = \\sigma(z)$, and the loss as binary cross-entropy $L = -\\{y \\log \\hat{y} + (1 - y)\\log(1 - \\hat{y})\\}$, we have $\\frac{\\partial L}{\\partial z} = \\hat{y} - y$ as in the \"Loss functions\" item, so the chain rule gives the following."
+        ],
+        "formulas": [
+          "\\frac{\\partial L}{\\partial w} = \\frac{\\partial L}{\\partial z} \\cdot \\frac{\\partial z}{\\partial w} = (\\hat{y} - y)\\, x, \\qquad \\frac{\\partial L}{\\partial b} = \\hat{y} - y"
+        ],
+        "after": [
+          "This is the gradient of logistic regression. With the gradient you found, you update $w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: writing the backward pass of a fully connected layer with matrices",
+        "fold": "advanced",
+        "paragraphs": [
+          "For a fully connected layer $\\boldsymbol{u} = W\\boldsymbol{x} + \\boldsymbol{b}$, when $\\boldsymbol{\\delta} = \\frac{\\partial L}{\\partial \\boldsymbol{u}}$ (an $m$-dimensional column vector) arrives from upstream, applying the chain rule to each component gives the following formulas."
+        ],
+        "formulas": [
+          "\\frac{\\partial L}{\\partial W} = \\boldsymbol{\\delta}\\, \\boldsymbol{x}^\\top, \\qquad \\frac{\\partial L}{\\partial \\boldsymbol{b}} = \\boldsymbol{\\delta}, \\qquad \\frac{\\partial L}{\\partial \\boldsymbol{x}} = W^\\top \\boldsymbol{\\delta}"
+        ],
+        "after": [
+          "$\\frac{\\partial L}{\\partial W}$ has the same $m \\times n$ shape as $W$, and its $(j, i)$ entry is $\\delta_j x_i$. $\\frac{\\partial L}{\\partial \\boldsymbol{x}}$ becomes the upstream gradient for the layer before."
+        ]
+      },
+      {
+        "heading": "Vanishing and exploding gradients",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a product of multipliers either vanishes or explodes\"; precisely, it's the following. For a scalar composite function with no branches, if the absolute value of each stage's derivative is at most some fixed $r$ ($0 < r < 1$), the product shrinks as the number of stages grows; if it's at least some fixed $r > 1$, it grows. The former is called the vanishing gradient, and the latter the exploding gradient."
+        ],
+        "after": [
+          "With vanishing gradients, the weights in the layers on the input side are barely updated, and training stalls. With exploding gradients, the update sizes become extremely large, and the loss diverges or the numbers overflow.",
+          "In a general network, the gradient is passed along as a product of Jacobian matrices. If each matrix's operator norm is at most some fixed $r < 1$, the upper bound on the gradient's norm decays as $r$ to the power of the number of stages, but you can't tell from the absolute values of the entries alone. For example, a 2×2 matrix whose entries are all 0.75 makes a vector in the $(1, 1)$ direction 1.5 times as long.",
+          "A product of small factors, like the derivative of the sigmoid (at most 0.25), is one cause of vanishing gradients."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Gradients in RNNs",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"in an RNN, it's multiplied by $w^T$\"; precisely, it's the following formula for the simplest scalar linear RNN $h_t = w h_{t-1}$, when the loss depends only on $h_T$. Each stage's derivative is $\\frac{\\partial h_t}{\\partial h_{t-1}} = w$."
+        ],
+        "formulas": [
+          "\\frac{\\partial L}{\\partial h_0} = \\frac{\\partial L}{\\partial h_T} \\prod_{t=1}^{T} \\frac{\\partial h_t}{\\partial h_{t-1}} = \\frac{\\partial L}{\\partial h_T}\\, w^T"
+        ],
+        "after": [
+          "It vanishes if $|w| < 1$ and explodes if $|w| > 1$. In a general RNN, Jacobian matrices made of the activation function's derivative and the recurrent weight matrix are multiplied repeatedly. Even in the scalar case, if $h_t = \\phi(w h_{t-1})$, each stage's factor is $w \\phi'(w h_{t-1})$, so you can't judge from $|w|$ alone. When there's a loss at each time step, the contributions from each loss are added together.",
+          "Countermeasures include using ReLU, which has a range where the derivative is 1; appropriate weight initialization; batch normalization; gradient clipping, which caps the size of the gradient; and, for RNNs, using LSTM or GRU. Each is covered in detail in its own item."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "What a multiplication node multiplies by is not \"its own value\" but \"the other input's value.\" Gradients from paths that split are summed, not averaged.",
+          "Backpropagation is a method for finding gradients; how the weights are updated (the learning rate, momentum, and so on) is decided by the optimization method.",
+          "Whether gradients vanish or explode is decided not by the value at 1 stage but by the product of the multipliers across the stacked stages."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A regression model's output is given by $y = (2x - 1)^3$. At input $x = 2$, use the chain rule to find $\\frac{dy}{dx}$, that is, how many times as fast $y$ changes when you increase $x$ slightly.",
+        "steps": [
+          "Setting the inside as $u = 2x - 1$, we have $y = u^3$.",
+          "The outer derivative is $\\frac{dy}{du} = 3u^2$, and the inner derivative is $\\frac{du}{dx} = 2$.",
+          "By the chain rule, $\\frac{dy}{dx} = 3u^2 \\cdot 2 = 6(2x - 1)^2$.",
+          "Substituting $x = 2$ gives $u = 3$, so it's $6 \\times 9 = 54$."
+        ],
+        "answer": "$\\frac{dy}{dx} = 54$."
+      },
+      {
+        "prompt": "A computational graph computes $L = (x + y) \\times z$. First an addition node finds $a = x + y$, then a multiplication node finds $L = a \\times z$. With $x = 1$, $y = 2$, and $z = -3$, find $\\frac{\\partial L}{\\partial x}$ by backpropagation.",
+        "steps": [
+          "In forward propagation, $a = 1 + 2 = 3$ and $L = 3 \\times (-3) = -9$.",
+          "The backward pass starts from $\\frac{\\partial L}{\\partial L} = 1$.",
+          "A multiplication node multiplies by the other input's value. $1 \\times z = -3$ flows to $a$, and $1 \\times a = 3$ flows to $z$.",
+          "An addition node passes the gradient through unchanged, so $-3$ reaches both $x$ and $y$."
+        ],
+        "answer": "$\\frac{\\partial L}{\\partial x} = -3$."
+      },
+      {
+        "prompt": "A logistic regression $z = wx + b$, $\\hat{y} = \\sigma(z)$ is trained with binary cross-entropy using the natural logarithm. With $x = 1$, correct answer $y = 0$, $w = 2$, and $b = -1$, find $\\frac{\\partial L}{\\partial w}$ to 3 decimal places.",
+        "steps": [
+          "Forward propagation: $z = 2 \\times 1 - 1 = 1$, and $\\hat{y} = \\sigma(1) = 1/(1 + e^{-1}) \\approx 0.7311$.",
+          "For the combination of a sigmoid and cross-entropy, $\\frac{\\partial L}{\\partial z} = \\hat{y} - y = 0.7311 - 0 = 0.7311$.",
+          "Since $\\frac{\\partial z}{\\partial w} = x = 1$, the chain rule gives $\\frac{\\partial L}{\\partial w} = 0.7311 \\times 1 \\approx 0.731$.",
+          "The gradient is positive, so gradient descent updates $w$ in the direction that decreases it, and $\\hat{y}$ moves closer to the correct answer 0."
+        ],
+        "answer": "$\\frac{\\partial L}{\\partial w} \\approx 0.731$."
+      }
+    ],
+    "summary": [
+      "Backpropagation saves the intermediate values during forward propagation, then passes derivatives back from the output side by multiplying them with the chain rule $\\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx}$, finding the gradients of all the weights together.",
+      "In a computational graph, an addition node passes the upstream gradient through unchanged, a multiplication node multiplies by the other input's value, and a variable that branches receives the sum of the gradients from each path.",
+      "The gradient on the input side is the product of each stage's multiplier, so if it shrinks you get vanishing gradients and if it swells you get exploding gradients. In a simple linear RNN it's multiplied by $w^T$; countermeasures include ReLU, initialization, normalization, gradient clipping, and LSTM/GRU."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/optimizers": {
+    "hook": {
+      "title": "If you can only feel the slope under your feet, how should you walk to reach the valley floor quickly?",
+      "lead": [
+        "If you think of the value of the loss function as \"height,\" training is the work of searching for the lowest spot over the coordinates given by the weights. But you can't see the whole landscape; all you know is the slope (the gradient) at the point where you're standing.",
+        "An optimization method (an optimizer) is a way of using that slope to decide which direction to walk and how big a step to take. Starting with basic gradient descent, we'll look in turn at momentum, AdaGrad, RMSProp, and Adam, which make up for its weak points."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Move opposite to the gradient, by the learning rate",
+        "paragraphs": [
+          "If the gradient $\\frac{\\partial L}{\\partial w}$ is positive, decreasing $w$ lowers the loss; if it's negative, increasing $w$ does. Written as a formula, this is gradient descent, $w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}$, where $\\eta$ is the learning rate, which sets how far to move each time.",
+          "For example, with $w = 1.0$, $\\eta = 0.1$, and a gradient of 2, $w$ becomes $1.0 - 0.1 \\times 2 = 0.8$. If the gradient is $-2$, it becomes $1.0 + 0.2 = 1.2$, moving in the increasing direction."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $w = 3$, $\\eta = 0.5$, and a gradient of $-2$, what is $w$ after 1 update?",
+          "choices": null,
+          "answer": "4",
+          "why": "$3 - 0.5 \\times (-2) = 3 + 1 = 4$."
+        }
+      },
+      {
+        "heading": "The learning rate can be neither too big nor too small",
+        "paragraphs": [
+          "If the learning rate is too big, you jump over the valley, and the loss oscillates or diverges. If it's too small, each move is tiny and training takes a long time. The learning rate is a hyperparameter that people decide, choosing it by trial.",
+          "There's 1 more thing to watch out for. At a point where the gradient is 0, updating stops. That isn't necessarily the lowest spot (the global optimum); it may be a local valley (a local optimum), or a saddle point, which is a valley in one direction and a peak in another."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The loss swings up and down while gradually getting bigger. What should you suspect first?",
+          "choices": [
+            "The learning rate is too small",
+            "The learning rate is too big",
+            "Too few epochs"
+          ],
+          "answer": "The learning rate is too big",
+          "why": "It's the typical symptom of each move being so big that it jumps over the valley."
+        }
+      },
+      {
+        "heading": "How many samples to measure the gradient on: batch, SGD, mini-batch",
+        "paragraphs": [
+          "Batch gradient descent finds the gradient as the average over all the training data; it's accurate, but each update requires computing on all of it. Stochastic gradient descent (SGD) finds it from 1 randomly chosen sample; it's fast, but the gradient fluctuates. That fluctuation can also be what helps it escape from a local optimum.",
+          "In between is mini-batch learning, which averages over a group of tens to hundreds of samples (a mini-batch); since it can be computed in parallel on a GPU, it's the mainstream today. One pass through all the data is called 1 epoch, and if you split $N$ samples by a batch size $B$ (when it divides evenly), the number of updates in 1 epoch is $N / B$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you train on 2000 samples with a batch size of 50, how many updates are there in 1 epoch?",
+          "choices": null,
+          "answer": "40",
+          "why": "$2000 / 50 = 40$ updates."
+        }
+      },
+      {
+        "heading": "Momentum: carrying the speed forward",
+        "paragraphs": [
+          "In a long, narrow valley, SGD zigzags back and forth across the valley and makes little progress along the valley floor. Momentum carries forward the speed of the moves so far (the velocity $v$) and updates with $v \\leftarrow \\alpha v - \\eta g$, $w \\leftarrow w + v$ (where $g$ is the gradient at that moment).",
+          "When gradients in the same direction keep coming, the velocity builds up and it speeds up, while swings whose direction flips every time cancel out. With $\\alpha = 0.9$ and the same gradient continuing, the step size approaches $1/(1 - \\alpha) = 10$ times that of SGD. Compare how they move in a long, narrow valley in this demo. If you raise $\\alpha$ to 0.9, you can also see it carry too much speed and overshoot the valley floor."
+        ],
+        "demo": {
+          "id": "nn/optimizers:valley-race"
+        },
+        "quick": {
+          "q": "With $\\alpha = 0.8$ and the same gradient continuing, the step size approaches how many times that of SGD?",
+          "choices": null,
+          "answer": "5",
+          "why": "$1/(1 - 0.8) = 5$ times."
+        }
+      },
+      {
+        "heading": "AdaGrad and RMSProp: a different learning rate for each component",
+        "paragraphs": [
+          "AdaGrad accumulates the squares of past gradients for each component of the weights, $h \\leftarrow h + g^2$, and updates by dividing by it: $w \\leftarrow w - \\eta \\frac{g}{\\sqrt{h}}$. The more large gradients a component has had, the smaller the learning rate actually applied to it.",
+          "But since $h$ only ever grows, the learning rate tends to get too small and training stalls. RMSProp uses an exponential moving average $h \\leftarrow \\rho h + (1 - \\rho) g^2$ ($\\rho$ around 0.9) instead of the running sum, preventing this by gradually forgetting old gradients."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In AdaGrad, starting from $h = 0$, the 1st gradient was $g = 3$. The size of the 1st update is how many times $\\eta$?",
+          "choices": null,
+          "answer": "1",
+          "why": "$h = 9$ and $\\sqrt{h} = 3$, so it's $\\eta \\times 3 / 3 = \\eta$, that is, 1 times."
+        }
+      },
+      {
+        "heading": "Adam: combining speed with learning-rate adjustment",
+        "paragraphs": [
+          "Adam uses both a moving average $m$ of the gradient (corresponding to momentum) and a moving average $v$ of the squared gradient (corresponding to RMSProp), and updates with $w \\leftarrow w - \\eta \\frac{m}{\\sqrt{v}}$. Since $m$ and $v$ start from 0, they're too small early on. So they're corrected by dividing by $1 - \\beta^t$ (bias correction).",
+          "The standard values are $\\beta_1 = 0.9$ and $\\beta_2 = 0.999$. In this demo, compare the size of 1 step of SGD, momentum, and Adam for the same gradient. While the same gradient continues, Adam's step stays at almost $\\eta$ even if you change the size of the gradient."
+        ],
+        "demo": {
+          "id": "site:nn/optimizers"
+        },
+        "quick": {
+          "q": "Are Adam's $v$ and momentum's $v$ the same thing?",
+          "choices": [
+            "The same (both are velocities)",
+            "Different (an average of squares, i.e. 2nd powers)"
+          ],
+          "answer": "Different (an average of squares, i.e. 2nd powers)",
+          "why": "Momentum's $v$ is a velocity with a direction, while Adam's $v$ is a moving average of the squared gradient."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: gradient descent",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"move opposite to the gradient, by the learning rate\"; precisely, it's the following update formula. $\\eta > 0$ is the learning rate, and when there are many weights, the same formula is used for each component."
+        ],
+        "formulas": [
+          "w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}"
+        ],
+        "after": [
+          "The gradient is the rate of change of the loss at that point, and for a small change in $w$ we can approximate $\\Delta L \\approx \\frac{\\partial L}{\\partial w} \\Delta w$. If the loss is differentiable and the gradient isn't 0, moving a small enough step in the negative gradient direction decreases the loss for which that gradient was computed.",
+          "However, when you update with a gradient computed from part of the data, there's no guarantee that the loss over the whole training set decreases every time. Also, in typical neural networks the nonlinearity makes it hard to find the optimal parameters analytically, so iterative updates like this are used."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The learning rate and stationary points",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"neither too big nor too small\"; this means that if the learning rate is too big, you jump over the valley and oscillate or diverge, and if it's too small, training doesn't progress enough within a limited number of updates. The learning rate is a hyperparameter that people decide.",
+          "In basic gradient descent, a small gradient means a small update, and a gradient of exactly 0 means an update of 0. Such a stationary point isn't necessarily the global optimum; it may be a local optimum or a saddle point."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Batch, stochastic, and mini-batch gradient descent",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we asked \"how many samples to measure the gradient on\"; precisely, the difference is which set $\\mathcal{B}$ the following average gradient $g$ is computed over ($\\ell_i$ is the loss of sample $i$, and $B = |\\mathcal{B}|$)."
+        ],
+        "formulas": [
+          "g = \\frac{1}{B} \\sum_{i \\in \\mathcal{B}} \\frac{\\partial \\ell_i}{\\partial w}"
+        ],
+        "after": [
+          "If $\\mathcal{B}$ is all the training data, it's batch gradient descent; if it's 1 random sample, stochastic gradient descent (SGD); if it's tens to hundreds of random samples, mini-batch learning. In practice, the name SGD is often used even when mini-batches are used.",
+          "The gradient from each single sample fluctuates a lot; this is a drawback, but it can also help escape from a local optimum. Mini-batches keep the fluctuation moderately in check while allowing parallel computation on a GPU."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Epochs and the number of updates",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the number of updates in 1 epoch is $N / B$\"; precisely, it's the following formula, for the case where the number of samples $N$ is divisible by the batch size $B$. One full pass through the training data is called 1 epoch, and 1 update is called an iteration."
+        ],
+        "formulas": [
+          "\\text{total updates} = \\frac{N}{B} \\times \\text{number of epochs} \\quad (\\text{when } N \\text{ is divisible by } B)"
+        ],
+        "after": [
+          "When it doesn't divide evenly, the number of updates in 1 epoch is $\\lceil N/B \\rceil$ if the leftover mini-batch is also used, and $\\lfloor N/B \\rfloor$ if the leftover is dropped. The total number of updates is that times the number of epochs."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Momentum",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"carrying the speed forward\"; precisely, it's the following update formula. $\\alpha$ ($0 \\le \\alpha < 1$) sets how much of the speed remains, with 0.9 commonly used, and $v$ is initialized to 0."
+        ],
+        "formulas": [
+          "v \\leftarrow \\alpha v - \\eta g, \\qquad w \\leftarrow w + v"
+        ],
+        "after": [
+          "With $\\alpha = 0.9$, $\\eta = 0.1$, and the gradient always $g = 1$, $v$ grows as $-0.1$, $-0.19$, $-0.271$, approaching $-\\eta g / (1 - \\alpha) = -1$. When the same direction continues, it speeds up to a step about 10 times that of SGD."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why momentum's step becomes $1/(1-\\alpha)$ times as big",
+        "fold": "derivation",
+        "paragraphs": [
+          "When the gradient is a constant $g$, the velocity after $t$ updates starting from $v_0 = 0$ is the sum of a geometric series. Since $0 \\le \\alpha < 1$, $\\alpha^t \\to 0$ as $t \\to \\infty$."
+        ],
+        "formulas": [
+          "v_t = -\\eta g\\,(1 + \\alpha + \\cdots + \\alpha^{t-1}) = -\\eta g\\,\\frac{1 - \\alpha^{t}}{1 - \\alpha} \\ \\longrightarrow\\ -\\frac{\\eta g}{1 - \\alpha}"
+        ]
+      },
+      {
+        "heading": "AdaGrad and RMSProp",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a different learning rate for each component\"; precisely, it's the following update formulas. Squaring, square roots, and division are done for each component of the parameters; $h$ is initialized to 0, $\\varepsilon$ is a small constant that prevents division by zero, and $\\rho$ ($0 \\le \\rho < 1$) is the decay rate."
+        ],
+        "formulas": [
+          "\\text{AdaGrad}: \\quad h \\leftarrow h + g^2, \\quad w \\leftarrow w - \\eta \\frac{g}{\\sqrt{h} + \\varepsilon}",
+          "\\text{RMSProp}: \\quad h \\leftarrow \\rho h + (1 - \\rho) g^2, \\quad w \\leftarrow w - \\eta \\frac{g}{\\sqrt{h} + \\varepsilon}"
+        ],
+        "after": [
+          "The larger a component's accumulated sum or moving average of past squared gradients, the smaller the effective learning rate $\\eta / (\\sqrt{h} + \\varepsilon)$ applied to its gradient. The actual size of the update also depends on the current gradient.",
+          "An AdaGrad example: with $\\eta = 0.1$, $w = 0$, ignoring $\\varepsilon$, and gradients of 6 then 8, the 1st update gives $h = 36$ and $w \\approx -0.1 \\times 6/6 = -0.1$, and the 2nd gives $h = 100$ and $w \\approx -0.1 - 0.1 \\times 8/10 = -0.18$.",
+          "In AdaGrad, $h$ keeps growing, so the effective learning rate can get too small; RMSProp holds this in check by replacing the running sum with an exponential moving average ($\\rho$ around 0.9)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Adam",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"combining speed with learning-rate adjustment\"; precisely, it's the following update formulas. $t$ is the number of updates counting from 1, $m_0 = v_0 = 0$, and $\\beta_1 = 0.9$ and $\\beta_2 = 0.999$ are standard."
+        ],
+        "formulas": [
+          "m_t = \\beta_1 m_{t-1} + (1 - \\beta_1) g_t, \\qquad v_t = \\beta_2 v_{t-1} + (1 - \\beta_2) g_t^2",
+          "\\hat{m}_t = \\frac{m_t}{1 - \\beta_1^t}, \\qquad \\hat{v}_t = \\frac{v_t}{1 - \\beta_2^t}, \\qquad w \\leftarrow w - \\eta \\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t} + \\varepsilon}"
+        ],
+        "after": [
+          "$\\hat{m}_t$ and $\\hat{v}_t$ are values corrected for the early bias toward the initial value of 0. For example, at the 1st update ($t = 1$), $m_1 = (1 - \\beta_1) g_1$ is divided by $1 - \\beta_1$, so $\\hat{m}_1 = g_1$, and likewise $\\hat{v}_1 = g_1^2$. Ignoring $\\varepsilon$, the size of the 1st update is $\\eta |g_1| / |g_1| = \\eta$, regardless of the size of the gradient."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Momentum's $v$ is a velocity (a quantity that includes the gradient's direction), but Adam's $v$ is a moving average of the squared gradient.",
+          "Momentum uses the history of the gradient's direction, while AdaGrad and RMSProp use the history of the gradient's size. Adam uses both.",
+          "The number of epochs and the number of updates (iterations) are different quantities. The number of updates is determined by the number of mini-batches."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A simple model with just 1 weight $w$ is being trained with gradient descent. Currently $w = 0.5$, the learning rate is $\\eta = 0.05$, and the gradient of the loss found by backpropagation was $\\frac{\\partial L}{\\partial w} = -4$. What is $w$ after 1 update?",
+        "steps": [
+          "Substitute the values into the update formula $w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}$.",
+          "$\\eta \\frac{\\partial L}{\\partial w} = 0.05 \\times (-4) = -0.2$.",
+          "$w = 0.5 - (-0.2) = 0.7$. The gradient was negative, so $w$ moved in the increasing direction."
+        ],
+        "answer": "After the update, $w$ is 0.7."
+      },
+      {
+        "prompt": "An image classification model is trained with mini-batch learning on 12000 training images. The batch size is 100, and the parameters are updated 1 time per mini-batch. After training for 5 epochs, how many parameter updates are there in total?",
+        "steps": [
+          "The number of updates in 1 epoch is $12000 / 100 = 120$.",
+          "For 5 epochs, it's $120 \\times 5 = 600$.",
+          "An epoch is the unit of one full pass through the data, while the number of updates is determined by the number of mini-batches; don't mix the two up."
+        ],
+        "answer": "There are 600 updates in total."
+      },
+      {
+        "prompt": "With the momentum method, the weight $w$ is updated by $v \\leftarrow \\alpha v - \\eta g$, then $w \\leftarrow w + v$. $\\alpha = 0.8$, $\\eta = 0.05$, and the initial values are $v = 0$ and $w = 2.0$. If the 1st gradient is $g = 4$ and the 2nd gradient is $g = 2$, what is $w$ after 2 updates?",
+        "steps": [
+          "1st update: $v = 0.8 \\times 0 - 0.05 \\times 4 = -0.2$, and $w = 2.0 + (-0.2) = 1.8$.",
+          "2nd update: $v = 0.8 \\times (-0.2) - 0.05 \\times 2 = -0.16 - 0.1 = -0.26$.",
+          "$w = 1.8 + (-0.26) = 1.54$.",
+          "With the 2nd gradient alone, the move would be 0.1, but the speed from the 1st update, $-0.16$, is added, so it moves further."
+        ],
+        "answer": "After 2 updates, $w$ is 1.54."
+      }
+    ],
+    "summary": [
+      "Gradient descent is $w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}$; if the learning rate $\\eta$ is too big it oscillates or diverges, and if too small it's slow. A point with gradient 0 may be a local optimum or a saddle point.",
+      "Measuring the gradient on all the data is batch, on 1 sample is SGD, and on tens to hundreds is mini-batch learning; the number of updates in 1 epoch is $N/B$ (when it divides evenly). Momentum carries the speed forward with $v \\leftarrow \\alpha v - \\eta g$ and speeds up to at most about $1/(1-\\alpha)$ times.",
+      "AdaGrad adjusts the learning rate for each component using the accumulated squared gradients and RMSProp using their exponential moving average; Adam combines the moving average $m$ of the gradient and the moving average $v$ of its square, with bias correction (the 1st update is about $\\eta$)."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/initialization": {
+    "hook": {
+      "title": "What happens if you start every weight at 0?",
+      "lead": [
+        "Training works by putting a first value (an initial value) into each weight and then updating it little by little. The easiest choice is to start everything at 0, but then the units in a hidden layer keep behaving exactly alike forever, and training doesn't get anywhere.",
+        "On the other hand, just using random numbers isn't enough either: depending on how big the random numbers are, the signal can blow up or die out from layer to layer. In this item, we'll look at Xavier and He initialization, which set the size (variance) of the random numbers from the number of units in a layer."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Start from the same value, and they stay the same",
+        "paragraphs": [
+          "If you start all the weights and biases of a network at the same value (say 0), every unit in a layer does the same calculation and receives the same gradient. So even after updates they keep the same values, and no matter how many units you line up, it's no different from having 1.",
+          "To break this \"symmetry between units,\" the weights are generated with random numbers so that each unit gets different values. The biases are usually initialized to 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "If you start all the weights and biases of a network at the same value, what happens to the units in a layer after training?",
+          "choices": [
+            "They naturally spread apart",
+            "Only 1 of them survives",
+            "They keep the same values"
+          ],
+          "answer": "They keep the same values",
+          "why": "They do the same calculation and receive the same gradient, so updates never break the symmetry."
+        }
+      },
+      {
+        "heading": "The size of the random numbers makes the signal grow or vanish",
+        "paragraphs": [
+          "Consider one output of a fully connected layer, $y = \\sum_i w_i x_i$. If the weights are independent random numbers with mean 0 and variance $\\mathrm{Var}(w)$ (also independent of the inputs), and the inputs have mean 0, then the variance of the output is $\\mathrm{Var}(y) = n_{\\mathrm{in}} \\, \\mathrm{Var}(w) \\, \\mathrm{Var}(x)$ (where $n_{\\mathrm{in}}$ is the number of input units).",
+          "With $n_{\\mathrm{in}} = 100$ and $\\mathrm{Var}(w) = 1$, the output variance is 100 times the input's. Ignoring the activation function, after 3 layers it has grown $100^3 = 10^6$ times. Conversely, with $\\mathrm{Var}(w) = 0.001$, it becomes 0.1 times at each layer, and the signal quickly approaches 0."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $n_{\\mathrm{in}} = 50$ and $\\mathrm{Var}(w) = 0.04$, the output variance is how many times the input's?",
+          "choices": null,
+          "answer": "2",
+          "why": "$50 \\times 0.04 = 2$ times."
+        }
+      },
+      {
+        "heading": "The condition for keeping the variance, and Xavier initialization",
+        "paragraphs": [
+          "To keep the variance the same from layer to layer, you need $n_{\\mathrm{in}} \\mathrm{Var}(w) = 1$, that is, $\\mathrm{Var}(w) = 1/n_{\\mathrm{in}}$. The number of input units is called fan_in, and the number of output units fan_out. By the same reasoning, the condition for keeping the variance of the gradients in backpropagation is $\\mathrm{Var}(w) = 1/n_{\\mathrm{out}}$.",
+          "Xavier (Glorot) initialization takes $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}$ as a compromise between these 2. It's based on the approximation that the activation function acts almost like a straight line with slope 1 near the origin, so it's often used with tanh and similar functions."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With Xavier initialization and $n_{\\mathrm{in}} = 100$, $n_{\\mathrm{out}} = 100$, what is the variance of the weights?",
+          "choices": null,
+          "answer": "0.01",
+          "why": "$2/(100 + 100) = 0.01$."
+        }
+      },
+      {
+        "heading": "ReLU zeroes out half, so double it: He",
+        "paragraphs": [
+          "ReLU turns negative inputs into 0, so if the inputs are distributed symmetrically around 0, the mean of the squared outputs is half the variance of the inputs. If you use $\\mathrm{Var}(w) = 1/n_{\\mathrm{in}}$ as is, the variance of the signal shrinks to about half at each layer.",
+          "He (Kaiming) initialization fixes this by doubling the variance: $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}}}$. In this demo, change the initialization method and the number of layers, and see how the size of the signal changes in a deep ReLU network. In this demo every layer has 256 input and 256 output units, so the Xavier variance is $2/(256+256) = 1/256$, the same value as $1/n_{\\mathrm{in}}$. You can see that with ReLU it becomes 0.5 times at each layer."
+        ],
+        "demo": {
+          "id": "site:nn/initialization"
+        },
+        "quick": {
+          "q": "If you use $\\mathrm{Var}(w) = 1/n_{\\mathrm{in}}$ for ReLU layers, what happens to the variance at each layer?",
+          "choices": [
+            "About half",
+            "No change",
+            "About 2 times"
+          ],
+          "answer": "About half",
+          "why": "ReLU zeroes out about half, so the variance roughly halves at each layer. He initialization makes up for this by doubling it."
+        }
+      },
+      {
+        "heading": "The formulas give the variance; the standard deviation is its square root",
+        "paragraphs": [
+          "What the Xavier and He formulas give you is the variance. When you generate weights from a normal distribution with mean 0, $N(0, \\sigma^2)$, the standard deviation you specify is its square root, $\\sigma = \\sqrt{\\mathrm{Var}(w)}$. If you generate them from a uniform distribution $U(-a, a)$, its variance is $a^2/3$, so you set $a = \\sqrt{3 \\, \\mathrm{Var}(w)}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "When generating weights from a normal distribution with variance 0.01, what standard deviation do you specify?",
+          "choices": null,
+          "answer": "0.1",
+          "why": "$\\sqrt{0.01} = 0.1$."
+        }
+      },
+      {
+        "heading": "For a convolutional layer, fan_in is channels × kernel height × width",
+        "paragraphs": [
+          "In a convolutional layer, fan_in is the number of inputs used to compute one output value: \"number of input channels × kernel height × width.\" For example, with 3 input channels and a $3 \\times 3$ kernel, fan_in is 27; the number of output channels is not included."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What is fan_in for a convolutional layer with 16 input channels, a $3 \\times 3$ kernel, and 32 output channels?",
+          "choices": null,
+          "answer": "144",
+          "why": "$16 \\times 3 \\times 3 = 144$. The 32 output channels are not included."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: initialization and symmetry",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"start from the same value, and they stay the same\"; precisely, this means the symmetry between units is preserved. If you initialize all the weights and biases of a network to the same value (more generally, if the units in a layer have the same incoming weights and bias and the same outgoing weights), every unit produces the same output and receives the same gradient, so they keep the same values even after updates.",
+          "So the weights are generated with random numbers, and the biases are usually initialized to 0. Weight initialization is the procedure for deciding the distribution (especially the variance) of these initial values."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The formula for the output variance",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the size of the random numbers makes the signal grow or vanish\"; precisely, it's the following formula. Let one output of a fully connected layer be $y = \\sum_{i=1}^{n_{\\mathrm{in}}} w_i x_i$, where the weights are independent of each other, have mean 0 and a common variance $\\mathrm{Var}(w)$, and are independent of the input vector. Assume the inputs have a common mean square $E[x_i^2]$ in every component."
+        ],
+        "formulas": [
+          "\\mathrm{Var}(y) = n_{\\mathrm{in}} \\, \\mathrm{Var}(w) \\, E[x_i^2]",
+          "\\mathrm{Var}(y) = n_{\\mathrm{in}} \\, \\mathrm{Var}(w) \\, \\mathrm{Var}(x) \\quad (\\text{when } E[x_i] = 0)"
+        ],
+        "after": [
+          "If the inputs have mean 0, then $E[x_i^2] = \\mathrm{Var}(x)$, which gives the second formula. When the bias is 0 and the activation function can be approximated by the identity map, the variance grows at every layer if $n_{\\mathrm{in}}\\mathrm{Var}(w) > 1$ and shrinks if it is $< 1$. Separately from this, tanh and the sigmoid saturate when the absolute value of the input gets large, which can also make the gradients small."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Derivation: why the variances add up",
+        "fold": "derivation",
+        "paragraphs": [
+          "$w_i$ has mean 0 and is independent of the other weights and the inputs, so the covariance between terms with $i \\ne j$ is 0. Therefore the variance of the sum is the sum of the variances of the terms, and the variance of each term can be computed as follows."
+        ],
+        "formulas": [
+          "\\mathrm{Var}(w_i x_i) = E[w_i^2 x_i^2] - \\bigl(E[w_i x_i]\\bigr)^2 = E[w_i^2]\\,E[x_i^2] - 0 = \\mathrm{Var}(w)\\,E[x_i^2]"
+        ],
+        "after": [
+          "Adding up $n_{\\mathrm{in}}$ of these gives the first formula, $\\mathrm{Var}(y) = n_{\\mathrm{in}} \\mathrm{Var}(w) E[x_i^2]$."
+        ]
+      },
+      {
+        "heading": "Conditions for keeping the variance in forward and backward propagation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"the condition for keeping the variance\"; precisely, there are the following 2. To keep the variance of the outputs in forward propagation you need the first, and to keep the variance of the gradients in backpropagation you need (by the same reasoning) the second."
+        ],
+        "formulas": [
+          "\\text{Forward}: \\ \\mathrm{Var}(w) = \\frac{1}{n_{\\mathrm{in}}}, \\qquad \\text{Backward}: \\ \\mathrm{Var}(w) = \\frac{1}{n_{\\mathrm{out}}}"
+        ],
+        "after": [
+          "The number of input units $n_{\\mathrm{in}}$ is called fan_in, and the number of output units $n_{\\mathrm{out}}$ is called fan_out.",
+          "These conditions are estimates that simplify away the effect of the activation function and the correlations between inputs. They do not guarantee that the variance is kept exactly in a real network."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Xavier (Glorot) initialization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a compromise between the 2 conditions\"; precisely, it's the following variance, which uses the average of fan_in and fan_out. It's based on the approximation that the activation function acts almost like the identity map (a straight line with slope 1) near the origin, and it's often used with tanh and similar functions."
+        ],
+        "formulas": [
+          "\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}"
+        ],
+        "after": [
+          "It's also used with the sigmoid, but the sigmoid's output is not centered at 0, and its slope near the origin is 1/4. So this formula alone doesn't necessarily keep the variance of sigmoid layers."
+        ],
+        "back": true
+      },
+      {
+        "heading": "He (Kaiming) initialization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"with ReLU, double it\"; precisely, it means the following. If you approximate the distribution of the input $z$ to ReLU at initialization as symmetric around 0, about half becomes 0, and $E[\\mathrm{ReLU}(z)^2] = E[z^2]/2$. The output of ReLU does not have mean 0, so you use the first formula for the output variance (the mean-square one); setting $n_{\\mathrm{in}} \\mathrm{Var}(w) / 2 = 1$ gives the following variance."
+        ],
+        "formulas": [
+          "\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}}}"
+        ],
+        "after": [
+          "Conversely, if you use $\\mathrm{Var}(w) = 1/n_{\\mathrm{in}}$ for ReLU layers, the variance of the pre-activations roughly halves at each layer, and at layer $l$ it is about $(1/2)^{l-1}$ times that of layer 1.",
+          "The factor 2 is for ordinary ReLU. For Leaky ReLU with slope $\\alpha$ on the negative side, the variance is $\\frac{2}{(1 + \\alpha^2) n_{\\mathrm{in}}}$. There is also a fan_out mode, $\\frac{2}{n_{\\mathrm{out}}}$, which keeps the backward side, so check which one the problem uses.",
+          "As a rule, choose He for ReLU and Xavier for tanh."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Generating from a uniform distribution",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"for a uniform distribution, $a = \\sqrt{3 \\, \\mathrm{Var}(w)}$\"; precisely, this comes from setting the variance of $U(-a, a)$, $a^2/3$, equal to the target variance."
+        ],
+        "formulas": [
+          "\\frac{a^2}{3} = \\mathrm{Var}(w) \\;\\Longrightarrow\\; a = \\sqrt{3\\,\\mathrm{Var}(w)}",
+          "\\text{Xavier}: \\ a = \\sqrt{\\frac{6}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}}, \\qquad \\text{He}: \\ a = \\sqrt{\\frac{6}{n_{\\mathrm{in}}}}"
+        ],
+        "back": true
+      },
+      {
+        "heading": "fan_in and fan_out in a convolutional layer",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"number of input channels × kernel height × width\"; precisely, these are the following quantities for an ordinary convolution without groups. You put them into the initialization formulas in place of the numbers of units of a fully connected layer."
+        ],
+        "formulas": [
+          "\\mathrm{fan\\_in} = C_{\\mathrm{in}} \\times k_h \\times k_w, \\qquad \\mathrm{fan\\_out} = C_{\\mathrm{out}} \\times k_h \\times k_w"
+        ],
+        "after": [
+          "$C_{\\mathrm{in}}$ and $C_{\\mathrm{out}}$ are the numbers of input and output channels, and $k_h \\times k_w$ is the kernel size. The number of output channels is not included in fan_in.",
+          "In grouped convolutions and depthwise convolutions, one output looks at only some of the input channels. In that case, use for $C_{\\mathrm{in}}$ not the number of input channels of the whole layer, but the number of input channels each output channel is actually connected to."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "He is usually in fan_in mode, $2/n_{\\mathrm{in}}$, and does not use the number of output units (output channels). Xavier uses both $n_{\\mathrm{in}}$ and $n_{\\mathrm{out}}$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A fully connected layer uses tanh as its activation function, with 400 input units and 100 output units. You generate the weights from a normal distribution with mean 0 using Xavier (Glorot) initialization. What standard deviation do you specify (to 3 decimal places)?",
+        "steps": [
+          "tanh is close to a straight line with slope 1 near the origin, so use Xavier initialization, $\\mathrm{Var}(w) = 2/(n_{\\mathrm{in}} + n_{\\mathrm{out}})$.",
+          "The variance is $2/(400 + 100) = 2/500 = 0.004$.",
+          "What you specify for a normal distribution is the standard deviation, so take the square root: $\\sqrt{0.004} \\approx 0.0632$."
+        ],
+        "answer": "The standard deviation is about 0.063."
+      },
+      {
+        "prompt": "A fully connected layer uses ReLU as its activation function, with 600 input units and 300 output units. You generate the weights with the uniform version $U(-a, a)$ of He (Kaiming) initialization (fan_in mode). If you choose the range $a$ so that the variance of the weights is $2/n_{\\mathrm{in}}$, what is $a$?",
+        "steps": [
+          "It's ReLU, so use He initialization; the target variance is $2/600 = 1/300$. The 300 output units are not used.",
+          "The variance of $U(-a, a)$ is $a^2/3$, so set $a^2/3 = 1/300$.",
+          "$a^2 = 3/300 = 0.01$, so $a = \\sqrt{0.01} = 0.1$."
+        ],
+        "answer": "$a$ is 0.1."
+      },
+      {
+        "prompt": "The first 2D convolutional layer takes a color image (3 input channels), has 64 output channels, a kernel size of $3 \\times 3$, and ReLU as its activation function. If you generate the weights from a normal distribution with mean 0 using He (Kaiming) initialization (fan_in mode), what is the standard deviation (to 3 decimal places)?",
+        "steps": [
+          "fan_in is \"number of input channels × kernel height × width,\" which is $3 \\times 3 \\times 3 = 27$. The 64 output channels are not included.",
+          "The variance for He initialization is $2/27 \\approx 0.0741$.",
+          "The standard deviation is its square root: $\\sqrt{2/27} \\approx 0.2722$."
+        ],
+        "answer": "The standard deviation is about 0.272."
+      }
+    ],
+    "summary": [
+      "If you initialize all the weights to the same value, the symmetry between units never breaks, so weights are generated with random numbers. The output variance is $\\mathrm{Var}(y) = n_{\\mathrm{in}}\\mathrm{Var}(w)E[x^2]$, and if $n_{\\mathrm{in}}\\mathrm{Var}(w)$ is off from 1, the variance grows or shrinks at every layer.",
+      "Xavier (Glorot) uses $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}} + n_{\\mathrm{out}}}$ and suits tanh; He (Kaiming) makes up for ReLU zeroing out about half with $\\mathrm{Var}(w) = \\frac{2}{n_{\\mathrm{in}}}$.",
+      "The formulas give the variance: for a normal distribution the standard deviation is $\\sqrt{\\mathrm{Var}(w)}$, and for a uniform distribution $U(-a,a)$, $a = \\sqrt{3\\mathrm{Var}(w)}$. For a convolution, fan_in is $C_{\\mathrm{in}} k_h k_w$."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/regularization": {
+    "hook": {
+      "title": "How do you retrain a model that aces the practice questions but fails the real exam?",
+      "lead": [
+        "The error on the training data is almost 0, yet it keeps missing on new data. A neural network with many parameters can end up memorizing even the fine noise in the training data. This is called overfitting.",
+        "Techniques that hold back overfitting and improve performance on unseen data (generalization performance) are called regularization as a group. In this item, we'll look at 4 of them: L1 and L2 regularization, which penalize the weights; weight decay, which shrinks the weights every time; dropout, which randomly rests units; and early stopping, which stops training early."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Overfitting and regularization",
+        "paragraphs": [
+          "Overfitting is when the error is small on the training data but large on unseen data. You need regularization when there's little data, the model is big, or the gap between the training error and the validation error is widening.",
+          "However, in the underfitting state, where both the training error and the validation error are large, the model already lacks expressive power. Strengthening regularization there only makes things worse."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Both the training error and the validation error are large. What usually happens if you strengthen regularization?",
+          "choices": [
+            "The validation error goes down",
+            "It gets even worse",
+            "Only the training error goes down"
+          ],
+          "answer": "It gets even worse",
+          "why": "When underfitting, tighter constraints reduce the model's expressive power even further."
+        }
+      },
+      {
+        "heading": "L2 regularization: add a penalty on large weights",
+        "paragraphs": [
+          "L2 regularization adds a penalty $\\frac{\\lambda}{2}\\sum_i w_i^2$ to the original loss $L(\\boldsymbol{w})$ and minimizes the sum ($\\lambda > 0$ is the strength of the penalty). Making a weight bigger increases the penalty, so weights are less likely to become larger than needed.",
+          "The gradient of the penalty is $\\lambda w_i$, so the smaller the weight, the weaker the pull back. As a result, weights approach 0 but rarely become exactly 0; that's the characteristic feature."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $\\lambda = 0.1$ and $w = 3$, what is the gradient of the L2 penalty, $\\lambda w$?",
+          "choices": null,
+          "answer": "0.3",
+          "why": "$0.1 \\times 3 = 0.3$."
+        }
+      },
+      {
+        "heading": "L1 regularization: push toward 0 with a constant force",
+        "paragraphs": [
+          "L1 regularization adds the penalty $\\lambda \\sum_i |w_i|$. Its gradient is $\\lambda \\, \\mathrm{sign}(w_i)$ for $w_i \\ne 0$, so it keeps pushing toward 0 with the same strength even when the weight is small. For example, with $\\lambda = 0.1$ and $w = 0.05$, the L2 pull back is $0.005$, but L1 stays at $0.1$.",
+          "Because of this constant force, L1 tends to produce sparse solutions in which many weights are exactly 0. In this demo, increase $\\lambda$ and check that the L1 weights become 0 while the L2 weights shrink without reaching 0."
+        ],
+        "demo": {
+          "id": "site:nn/regularization"
+        },
+        "quick": {
+          "q": "With $\\lambda = 0.2$ and $w = 0.01$, how strongly does the L1 penalty push the weight toward 0?",
+          "choices": [
+            "0.01",
+            "0.002",
+            "0.2"
+          ],
+          "answer": "0.2",
+          "why": "The L1 gradient is $\\lambda \\, \\mathrm{sign}(w) = 0.2$, regardless of the size of the weight (for L2 it would be $0.2 \\times 0.01 = 0.002$)."
+        }
+      },
+      {
+        "heading": "Weight decay: shrink a little every time",
+        "paragraphs": [
+          "If you minimize the L2-regularized loss with SGD at learning rate $\\eta$, the update can be rewritten as $\\boldsymbol{w} \\leftarrow (1 - \\eta\\lambda)\\boldsymbol{w} - \\eta \\nabla L(\\boldsymbol{w})$. Every time, the weights are multiplied by a factor $1 - \\eta\\lambda$ slightly smaller than 1, so this is called weight decay.",
+          "With SGD, L2 regularization and weight decay give the same update. However, with methods like Adam that rescale the gradient component by component, they don't match, so AdamW is used, which separates the decay from the gradient and applies it directly to the weights."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $\\eta = 0.1$ and $\\lambda = 0.01$, what is the factor $1 - \\eta\\lambda$ that weight decay multiplies the weights by?",
+          "choices": null,
+          "answer": "0.999",
+          "why": "$1 - 0.1 \\times 0.01 = 0.999$."
+        }
+      },
+      {
+        "heading": "Dropout: randomly rest units every time",
+        "paragraphs": [
+          "Dropout randomly sets the output of each unit to 0 with probability $p$ during training. Since each step trains a different subnetwork, the model is less likely to rely entirely on particular units, and it has an effect similar to an ensemble that averages many networks.",
+          "At inference time, all the units are used. During training only a fraction $1 - p$ is working on average, so the sizes need to be matched. The common choice is inverted dropout, which multiplies the outputs of the surviving units by $\\frac{1}{1-p}$ during training; in that case nothing is done at inference time. Move the dropout rate $p$ slider in the demo in the L1/L2 step to check this factor $\\frac{1}{1-p}$."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With inverted dropout at $p = 0.5$, by how many times are the outputs of the surviving units multiplied during training?",
+          "choices": null,
+          "answer": "2",
+          "why": "$1/(1 - 0.5) = 2$ times."
+        }
+      },
+      {
+        "heading": "Early stopping: stop before the validation score gets worse",
+        "paragraphs": [
+          "As training goes on, the training loss keeps going down, but the validation loss can level off partway and then start rising due to overfitting. Early stopping measures the validation loss every epoch and stops training once it no longer improves.",
+          "Since the loss fluctuates, the rule is \"stop if there is no improvement for a certain number of epochs (patience).\" Then you use the parameters not from the last point but from the point where the validation loss was smallest. In this demo, change patience and check where training stops and which parameters are used."
+        ],
+        "demo": {
+          "id": "nn/regularization:early-stopping"
+        },
+        "quick": {
+          "q": "In early stopping, from which point are the parameters you finally use taken?",
+          "choices": [
+            "The point with the smallest validation loss",
+            "The point with the smallest training loss",
+            "The last point, when training stopped"
+          ],
+          "answer": "The point with the smallest validation loss",
+          "why": "You save and use the parameters from the point where the validation loss was smallest, not from the point where you stopped."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: overfitting and regularization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"aces the practice, fails the real exam\"; precisely, this is the state where the training error is small but the error on unseen data (validation data, test data) is large, that is, overfitting. Regularization is the general name for techniques that add constraints or tweaks to training so that the model does not become too complex, improving generalization performance."
+        ],
+        "after": [
+          "Typical methods are L1 and L2 regularization, which add a penalty on the size of the weights to the loss function; weight decay, which shrinks the weights at every update; dropout, which randomly disables units during training; and early stopping, which stops training partway by watching the score on the validation data.",
+          "In the underfitting state, where both the training error and the validation error are large, strengthening regularization makes things worse."
+        ],
+        "back": true
+      },
+      {
+        "heading": "L1 regularization and L2 regularization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"add a penalty\"; precisely, it means minimizing the following objective function, which adds a penalty term expressing the size of the weights to the original loss $L(\\boldsymbol{w})$. $\\lambda > 0$ is a hyperparameter that sets the strength of the penalty."
+        ],
+        "formulas": [
+          "E_{\\mathrm{L1}}(\\boldsymbol{w}) = L(\\boldsymbol{w}) + \\lambda \\sum_i |w_i|",
+          "E_{\\mathrm{L2}}(\\boldsymbol{w}) = L(\\boldsymbol{w}) + \\frac{\\lambda}{2} \\|\\boldsymbol{w}\\|_2^2 = L(\\boldsymbol{w}) + \\frac{\\lambda}{2} \\sum_i w_i^2"
+        ],
+        "after": [
+          "Some write the L2 penalty without the factor $\\frac{1}{2}$, as $\\lambda\\sum_i w_i^2$. Its gradient is then $2\\lambda w_i$; only the scale of $\\lambda$ differs by a factor of 2, and the properties are the same.",
+          "If $\\lambda$ is too large, the weights are held down too much and the model underfits; if it is too small, it has no effect. $\\lambda$ is tuned by watching the score on the validation data."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How the gradients of the penalty terms differ",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"L2 is a weakening force, L1 a constant force\"; precisely, it means the derivatives of the penalty terms are as follows. $|w_i|$ is not differentiable at $w_i = 0$, and the subgradient of $\\lambda |w_i|$ there is the interval $[-\\lambda, \\lambda]$."
+        ],
+        "formulas": [
+          "\\frac{\\partial}{\\partial w_i}\\left(\\frac{\\lambda}{2} w_i^2\\right) = \\lambda w_i, \\qquad \\frac{\\partial}{\\partial w_i}\\bigl(\\lambda |w_i|\\bigr) = \\lambda \\, \\mathrm{sign}(w_i) \\quad (w_i \\ne 0)"
+        ],
+        "after": [
+          "The L2 penalty shrinks weights more strongly the larger their absolute value, and as a weight approaches 0 the pull back weakens, so it rarely becomes exactly 0. But since the gradient of the original loss is also added, the absolute value of each weight does not necessarily get smaller after an update.",
+          "The L1 penalty pulls toward 0 with a constant strength even when the weight is small, so it encourages sparse solutions in which many weights are 0. However, if you just add this gradient in ordinary SGD, a weight can oscillate back and forth across 0 and does not necessarily become exactly 0."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why L1 tends to make weights 0 (the shape of the constraint)",
+        "fold": null,
+        "paragraphs": [
+          "When the original loss $L$ is convex, minimizing with a penalty added gives the same solution, for a suitable $t$, as constrained minimization with an upper bound $t$ on the size of the weights. For L1 the constraint region is $\\sum_i |w_i| \\le t$, and for L2 it is $\\sum_i w_i^2 \\le t$."
+        ],
+        "formulas": [
+          "\\text{L1}: \\ \\min_{\\boldsymbol{w}} L(\\boldsymbol{w}) \\ \\ \\text{s.t.} \\ \\ \\sum_i |w_i| \\le t, \\qquad \\text{L2}: \\ \\min_{\\boldsymbol{w}} L(\\boldsymbol{w}) \\ \\ \\text{s.t.} \\ \\ \\sum_i w_i^2 \\le t"
+        ],
+        "after": [
+          "Drawn in 2 dimensions, the L2 constraint region is a circle with no corners, while the L1 constraint region is a diamond (a square rotated 45°) with corners on the coordinate axes. If the unconstrained minimum lies outside the region, the solution is the point where a contour of the loss touches the constraint region from outside, so with L1 it tends to touch at a corner, where some of the weights are exactly 0."
+        ]
+      },
+      {
+        "heading": "Proximal gradient method and soft thresholding",
+        "fold": "advanced",
+        "paragraphs": [
+          "To make weights exactly 0 with L1 regularization, you use the proximal gradient method. Let $z = w - \\eta \\frac{\\partial L}{\\partial w}$ be the value after an update using only the original loss, and apply the following soft thresholding."
+        ],
+        "formulas": [
+          "w \\leftarrow \\mathrm{sign}(z)\\,\\max\\bigl(|z| - \\eta\\lambda,\\ 0\\bigr)"
+        ],
+        "after": [
+          "Weights with $|z| \\le \\eta\\lambda$ become exactly 0, and larger weights move closer to 0 by $\\eta\\lambda$."
+        ]
+      },
+      {
+        "heading": "Weight decay and the update rule",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"shrink a little every time\"; precisely, it's the following calculation. The gradient of the objective function $L(\\boldsymbol{w}) + \\frac{\\lambda}{2}\\|\\boldsymbol{w}\\|_2^2$ is $\\nabla L(\\boldsymbol{w}) + \\lambda \\boldsymbol{w}$, so rearranging the SGD update with learning rate $\\eta$, $\\boldsymbol{w} \\leftarrow \\boldsymbol{w} - \\eta(\\nabla L + \\lambda \\boldsymbol{w})$, gives the following formula."
+        ],
+        "formulas": [
+          "\\boldsymbol{w} \\leftarrow (1 - \\eta\\lambda)\\boldsymbol{w} - \\eta \\nabla L(\\boldsymbol{w})"
+        ],
+        "after": [
+          "Usually the settings satisfy $0 < \\eta\\lambda < 1$, so looking at the decay term alone, it shrinks the weights by a fixed proportion every time. But since the update from the gradient of the loss is also added, the absolute value of a weight does not necessarily decrease after an update.",
+          "If you get the sign wrong and write $(1 + \\eta\\lambda)$, the decay term instead inflates the weights.",
+          "With SGD, L2 regularization and weight decay give the same update. With methods like Adam that adjust the gradient component by component, the two don't match, so a scheme that separates the decay from the gradient and applies it directly to the weights (AdamW) is used."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Dropout",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"randomly rest units every time\"; precisely, it's the following procedure. During training, the output $h_i$ of each unit for each sample is multiplied by a mask $r_i$ that is 1 with probability $1 - p$ and 0 with probability $p$ ($0 \\le p < 1$). Inverted dropout additionally multiplies by $\\frac{1}{1-p}$."
+        ],
+        "formulas": [
+          "\\text{Training}: \\ \\tilde{h}_i = \\frac{r_i\\, h_i}{1 - p}, \\qquad \\text{Inference}: \\ \\tilde{h}_i = h_i"
+        ],
+        "after": [
+          "Since $E[r_i] = 1 - p$, the expected output during training is $h_i$, which matches the size at inference time. The mask is usually generated separately for each sample.",
+          "In the original scheme without the factor, the output stays $r_i h_i$ during training, and at inference time the output is multiplied by $1 - p$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Early stopping",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"stop before it gets worse\"; precisely, it's the following procedure. Measure the loss on the validation data every epoch; if the validation loss does not improve for patience epochs, stop training and use the parameters from the point where the validation loss was smallest."
+        ],
+        "after": [
+          "What you base the decision on is the validation loss, not the training loss or the test loss. It requires computation for validation and saving the best parameters, but cutting off unnecessary training can shorten the total training time."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Going further: early stopping and L2 regularization",
+        "fold": "advanced",
+        "paragraphs": [
+          "Early stopping works by limiting, through the number of updates, how far the parameters can move from their initial values. If the loss can be approximated by a quadratic around its minimum, the initial values are at the origin, and you use gradient descent with a small enough learning rate, early stopping works almost the same as L2 regularization."
+        ],
+        "after": [
+          "In this case, the reciprocal of the product of the number of updates $\\tau$ and the learning rate $\\eta$, $\\frac{1}{\\tau\\eta}$, roughly corresponds to the L2 regularization coefficient $\\lambda$. The fewer the updates, the stronger the equivalent L2 regularization."
+        ]
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "The weight decay factor is $(1 - \\eta\\lambda)$. With SGD it is the same as L2 regularization, but with Adam it is not.",
+          "Dropout is not used at inference time. The early stopping decision is made on the validation data."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For a weight $w = 2$, the gradient of the original loss was $\\frac{\\partial L}{\\partial w} = 0.5$. Adding L2 regularization (coefficient $\\lambda = 0.01$), find $w$ after 1 update with SGD at learning rate $\\eta = 0.1$.",
+        "steps": [
+          "The SGD update with L2 regularization is $w \\leftarrow (1 - \\eta\\lambda)w - \\eta \\frac{\\partial L}{\\partial w}$.",
+          "The decay factor is $1 - 0.1 \\times 0.01 = 0.999$, so the weight after decay is $0.999 \\times 2 = 1.998$.",
+          "The update from the original loss is $0.1 \\times 0.5 = 0.05$; subtracting it gives $1.998 - 0.05 = 1.948$."
+        ],
+        "answer": "The weight after the update is $w = 1.948$."
+      },
+      {
+        "prompt": "You are training a neural network on tabular data with several thousand input features. You want many of the connection weights in the input layer to be 0, making the connection weights sparse. Should you use L1 regularization or L2 regularization?",
+        "steps": [
+          "The gradient of the L2 penalty is $\\lambda w_i$, and the pull back weakens as a weight approaches 0, so weights get small but rarely become exactly 0.",
+          "The gradient of the L1 penalty is $\\lambda \\, \\mathrm{sign}(w_i)$ for $w_i \\ne 0$ (at $w_i = 0$ the subgradient is $[-\\lambda, \\lambda]$), and it pushes toward 0 with a constant force regardless of the size of the weight, so it encourages sparse solutions.",
+          "With ordinary SGD they don't necessarily become exactly 0, but with soft thresholding, weights whose value $z$ after the update from the original loss satisfies $|z| \\le \\eta\\lambda$ can be made exactly 0.",
+          "The goal is \"to make many of the connection weights 0,\" so L1 regularization is the right choice.",
+          "However, to exclude an input from the prediction, all the connections coming out of that input have to be 0, and ordinary L1 does not guarantee this, so you can't necessarily tell which inputs matter from L1 alone."
+        ],
+        "answer": "Use L1 regularization. The penalty term $\\lambda \\sum_i |w_i|$ encourages sparse solutions in which many connection weights are 0."
+      },
+      {
+        "prompt": "You are training with inverted dropout at a dropout rate of $p = 0.2$. During training, a unit that was not disabled had an original output of 1.0. What value does this unit pass to the next layer? And how is it handled at inference time?",
+        "steps": [
+          "In inverted dropout, the outputs of the units that survive during training are multiplied by $\\frac{1}{1 - p}$ to make up for the size lost to disabling.",
+          "Since $p = 0.2$, the factor is $\\frac{1}{1 - 0.2} = 1.25$, and the value passed on is $1.0 \\times 1.25 = 1.25$.",
+          "At inference time, no units are disabled and all are used. The size has already been corrected during training, so there is no need to multiply by $1 - p$ at inference time."
+        ],
+        "answer": "The value passed to the next layer is 1.25. At inference time, all units are used and no extra scaling is applied."
+      }
+    ],
+    "summary": [
+      "Regularization is the general name for techniques that hold back overfitting and improve generalization performance. L2, with $\\frac{\\lambda}{2}\\sum_i w_i^2$, shrinks the weights overall; L1, with $\\lambda\\sum_i|w_i|$, pushes toward 0 with a constant force and, because it tends to touch at the corners of the constraint region, produces sparse solutions.",
+      "Minimizing with L2 regularization by SGD gives weight decay, $\\boldsymbol{w} \\leftarrow (1 - \\eta\\lambda)\\boldsymbol{w} - \\eta\\nabla L$. With Adam the two don't match, so AdamW is used.",
+      "Dropout disables units with probability $p$ during training (with inverted dropout, the rest are multiplied by $\\frac{1}{1-p}$) and uses all of them at inference time. Early stopping stops when the validation loss has not improved for patience epochs and uses the parameters from the best point."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/normalization": {
+    "hook": {
+      "title": "How do you line up a \"ruler\" that shifts every time the previous layer changes?",
+      "lead": [
+        "In a deep network, every time the weights of an earlier layer are updated, the mean and spread of the values reaching later layers change. Values that were around 0 at the start of training can drift to around 50 as updates go on; this kind of thing happens inside the layers.",
+        "A normalization layer is a mechanism that brings the values partway through the network to \"mean 0, variance 1\" every time before passing them on to the next layer. Every one of them just computes \"subtract the mean and divide by the standard deviation\"; the difference lies in \"which values are grouped together to take the mean.\" In this item, you'll learn to tell apart 4 kinds of normalization."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Standardize the values partway through the network",
+        "paragraphs": [
+          "A normalization layer takes the values (activations) partway through the network, subtracts the mean and divides by the standard deviation, bringing them to roughly mean 0 and variance 1. It does the same thing as standardizing the input data, but inside the network, every time.",
+          "When the range of values is consistent, the gradients become stable and training proceeds well even with a fairly large learning rate. It also makes training less dependent on the initial values of the weights."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What do you get if you subtract the mean from the values $(2, 4, 6)$?",
+          "choices": [
+            "(−1, 0, 1)",
+            "(−2, 0, 2)",
+            "(0, 2, 4)"
+          ],
+          "answer": "(−2, 0, 2)",
+          "why": "The mean is 4, so $(2 - 4, 4 - 4, 6 - 4) = (-2, 0, 2)$."
+        }
+      },
+      {
+        "heading": "Batch normalization: line up the same feature within the batch",
+        "paragraphs": [
+          "Batch normalization gathers the values of the same feature within a mini-batch, computes the mean $\\mu_B$ and variance $\\sigma_B^2$ (dividing by the count $n$), and normalizes as $\\hat{x} = (x - \\mu_B)/\\sqrt{\\sigma_B^2 + \\epsilon}$. $\\epsilon$ is a small constant that prevents division by 0.",
+          "For example, if a feature's values are $(1, 3, 5, 7)$, the mean is 4 and the variance is $(9 + 1 + 1 + 9)/4 = 5$. $x = 7$ becomes $(7 - 4)/\\sqrt{5} \\approx 1.34$, a value that tells how many standard deviations it is away from the mean."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With the same $(1, 3, 5, 7)$, what is the normalized value of $x = 1$ (ignore $\\epsilon$, to 2 decimal places)?",
+          "choices": null,
+          "answer": "-1.34",
+          "why": "$(1 - 4)/\\sqrt{5} \\approx -1.34$."
+        }
+      },
+      {
+        "heading": "Use γ and β to bring back just the right shape",
+        "paragraphs": [
+          "If you keep the values fixed at mean 0 and variance 1, the values the layer can represent are limited. So at the end, it transforms them as $y = \\gamma \\hat{x} + \\beta$ with a learnable scale $\\gamma$ and shift $\\beta$.",
+          "There is 1 pair of $\\gamma$ and $\\beta$ per feature (channel), so with $C$ channels there are $2C$ learnable parameters. In this demo, check that the normalized values line up even when you change the original mean and spread, and that $\\gamma$ and $\\beta$ can change the shape."
+        ],
+        "demo": {
+          "id": "site:nn/normalization"
+        },
+        "quick": {
+          "q": "How many learnable parameters ($\\gamma$ and $\\beta$) does a batch normalization layer with 48 channels have?",
+          "choices": null,
+          "answer": "96",
+          "why": "Each channel has 1 $\\gamma$ and 1 $\\beta$, so $2 \\times 48 = 96$."
+        }
+      },
+      {
+        "heading": "At inference, use the mean remembered during training",
+        "paragraphs": [
+          "If you computed the mean from the input batch at inference time, the output would change depending on which other data happened to be in the batch. So batch normalization records a moving average of the batch mean and variance during training, $\\mu_{\\mathrm{run}} \\leftarrow \\rho\\,\\mu_{\\mathrm{run}} + (1 - \\rho)\\,\\mu_B$, and uses it, fixed, at inference time. The variance is recorded the same way, $\\sigma^2_{\\mathrm{run}} \\leftarrow \\rho\\,\\sigma^2_{\\mathrm{run}} + (1 - \\rho)\\,\\sigma^2_B$, and at inference it computes $(x - \\mu_{\\mathrm{run}})/\\sqrt{\\sigma^2_{\\mathrm{run}} + \\epsilon}$.",
+          "The running mean and running variance are not learned by gradients, so they are not counted as learnable parameters."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "With $\\mu_{\\mathrm{run}} = 0$ and $\\rho = 0.9$, after 1 update with a batch whose mean is $\\mu_B = 10$, what is $\\mu_{\\mathrm{run}}$?",
+          "choices": null,
+          "answer": "1",
+          "why": "$0.9 \\times 0 + 0.1 \\times 10 = 1$."
+        }
+      },
+      {
+        "heading": "4 kinds, depending on what is grouped together",
+        "paragraphs": [
+          "Let the output of a convolutional layer have the shape $(N, C, H, W)$ (batch size, number of channels, height, width). Batch normalization groups together $N, H, W$ for each channel, and layer normalization groups together $C, H, W$ for each sample.",
+          "Instance normalization groups together only $H, W$, for each sample and each channel. Group normalization splits the channels into $G$ groups and groups values for each sample and each group. In this demo, switch between methods and compare the range of cells that share 1 set of mean and variance."
+        ],
+        "demo": {
+          "id": "nn/normalization:axes-cube"
+        },
+        "quick": {
+          "q": "For instance normalization with shape $(N, C, H, W) = (4, 8, 5, 5)$, how many elements are used for 1 mean?",
+          "choices": null,
+          "answer": "25",
+          "why": "Instance normalization groups together $H \\times W$, so $5 \\times 5 = 25$."
+        }
+      },
+      {
+        "heading": "Choosing one: whether to rely on the batch",
+        "paragraphs": [
+          "Batch normalization takes statistics across samples, so with a small batch size the statistics become unstable and performance can drop. It's mainly used in CNNs for image classification trained with a large enough batch size.",
+          "The other 3 compute only within 1 sample, so they aren't affected by other samples. Layer normalization is the standard in Transformers, instance normalization is used for style transfer, and group normalization is used in CNNs for object detection and segmentation, where the batch can't be made large."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "A CNN for object detection can only use a batch size of 2 because of memory limits. Which suits it?",
+          "choices": [
+            "Batch normalization",
+            "No normalization",
+            "Group normalization"
+          ],
+          "answer": "Group normalization",
+          "why": "Group normalization takes statistics within 1 sample, so it doesn't become unstable even with a small batch size."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: the common form of normalization layers",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"subtract the mean, divide by the standard deviation, and bring it back with γ and β\"; precisely, it's the following formula. $\\mu$ and $\\sigma^2$ are computed from a set of elements $\\mathcal{S}$ ($n$ of them) determined by each method."
+        ],
+        "formulas": [
+          "\\mu = \\frac{1}{n}\\sum_{i \\in \\mathcal{S}} x_i, \\qquad \\sigma^2 = \\frac{1}{n}\\sum_{i \\in \\mathcal{S}} (x_i - \\mu)^2",
+          "\\hat{x}_i = \\frac{x_i - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}}, \\qquad y_i = \\gamma \\hat{x}_i + \\beta"
+        ],
+        "after": [
+          "The variance divides by $n$. $\\epsilon$ is a small constant that prevents division by 0, and $\\gamma$ (scale) and $\\beta$ (shift) are learnable parameters. The statistics of batch, layer, instance, and group normalization differ in how $\\mathcal{S}$ is chosen (only batch normalization uses different statistics at inference time)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Statistics of batch normalization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"line up the same feature within the batch\"; precisely, it means computing $\\mu_B$ and $\\sigma_B^2$ over the following range. In a fully connected layer, they are computed for each feature from $N$ values, one per sample; in a convolutional layer, for each channel from $NHW$ values, grouping together the batch direction and the spatial directions."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Scale γ and shift β",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"use γ and β to bring back just the right shape\"; precisely, it means $y = \\gamma \\hat{x} + \\beta$. Keeping the values fixed at mean 0 and variance 1 would reduce expressive power, so the scale and center of the normalized values are learned, adjusting them into a representation that suits the later layers."
+        ],
+        "after": [
+          "In batch normalization there is 1 pair of $\\gamma$ and $\\beta$ per feature (channel), so with $C$ channels there are $2C$ learnable parameters.",
+          "The bias of the layer just before batch normalization is canceled out by the mean subtraction, so it effectively has no meaning. However, if a problem says the layer has a bias, count it in the number of parameters."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Statistics at inference time (moving averages)",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the mean remembered during training\"; precisely, these are the running mean and running variance, updated with the following formulas for each mini-batch during training ($0 \\le \\rho < 1$). At inference time they are fixed and used in place of $\\mu_B$ and $\\sigma_B^2$."
+        ],
+        "formulas": [
+          "\\mu_{\\mathrm{run}} \\leftarrow \\rho\\, \\mu_{\\mathrm{run}} + (1 - \\rho)\\, \\mu_B, \\qquad \\sigma^2_{\\mathrm{run}} \\leftarrow \\rho\\, \\sigma^2_{\\mathrm{run}} + (1 - \\rho)\\, \\sigma^2_B"
+        ],
+        "after": [
+          "It is possible to compute statistics from the input batch at inference time too, but normally the moving averages are used to avoid the output changing with the makeup of the input batch. The running mean and running variance are not learned by gradients, so they are not counted as learnable parameters.",
+          "How the coefficient is written, and whether the running variance uses the unbiased variance (dividing by $n - 1$), differ between implementations. For example, PyTorch calls the coefficient on the new value momentum (default 0.1, which corresponds to $\\rho = 0.9$) and uses the unbiased variance for the running variance. Calculate according to the formula given in the problem."
+        ],
+        "back": true
+      },
+      {
+        "heading": "How the normalized ranges differ",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"4 kinds, depending on what is grouped together\"; precisely, for an output of shape $(N, C, H, W)$, the set $\\mathcal{S}$ over which 1 set of mean and variance is taken differs as follows. BN is batch normalization, LN layer normalization, IN instance normalization, and GN group normalization."
+        ],
+        "formulas": [
+          "\\begin{array}{l|l|l} \\text{Method} & \\text{Unit per set} & \\text{Elements} \\\\ \\hline \\text{BN} & \\text{channel} & NHW \\\\ \\text{LN} & \\text{sample} & CHW \\\\ \\text{IN} & \\text{sample × channel} & HW \\\\ \\text{GN} & \\text{sample × group} & (C/G)HW \\end{array}"
+        ],
+        "after": [
+          "Group normalization splits the channels evenly into $G$ groups. With $G = 1$ the range over which the mean and variance are computed matches layer normalization, and with $G = C$ it matches instance normalization. Whether the layers as a whole are equivalent also depends on how $\\gamma$ and $\\beta$ are held.",
+          "When 1 sample is a single vector, as in a fully connected layer, layer normalization computes the mean and variance over all the elements of that vector. For example, for $(1, 2, 3, 6)$, the mean is 3 and the variance is $(4 + 1 + 0 + 9)/4 = 3.5$."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Differences between training and inference",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"whether to rely on the batch\"; precisely, the difference is whether the statistics depend on other samples. Batch normalization takes statistics across samples, so the statistics used during training (those of the mini-batch) and at inference time (the moving averages) differ.",
+          "Layer normalization, instance normalization, and group normalization compute only within 1 sample, so their statistics don't depend on other samples. Layer normalization, group normalization, and ordinary instance normalization (which uses per-input statistics) compute the statistics the same way during training and at inference time (a setting that uses running statistics in instance normalization is an exception)."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Choosing a method",
+        "fold": null,
+        "paragraphs": [
+          "With a small batch size, batch normalization's statistics become unstable and performance can drop. In convolutional layers it also aggregates over the spatial directions, so the number of those elements and their correlations matter too. It's mainly used in CNNs for image classification trained with a large enough batch size.",
+          "Layer normalization is the standard in Transformers and is also used in RNNs. In an ordinary Transformer, it normalizes over the dimensions of the hidden features for each token of each sample, and does not group along the sequence length. Instance normalization has the property of removing differences in contrast and color between images, and is used for style transfer. Group normalization is used in CNNs for object detection and segmentation, where memory limits prevent making the batch large."
+        ]
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Batch normalization computes \"for each feature (channel), across samples,\" and layer normalization computes \"for each sample, across features.\" You can tell them apart by checking which axes the mean is taken over against the shape $(N, C, H, W)$."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "For one feature of a fully connected layer's output, the values in a mini-batch of batch size 5 were $(3, 5, 7, 9, 11)$. With batch normalization, you normalize using the mean and variance (dividing by $n$) (ignore $\\epsilon$), then output $y = \\gamma\\hat{x} + \\beta$ with $\\gamma = 2$ and $\\beta = 1$. Find the output $y$ for the value 11, to 2 decimal places.",
+        "steps": [
+          "The mean is $\\mu_B = (3 + 5 + 7 + 9 + 11)/5 = 7$.",
+          "The differences from the mean are $-4, -2, 0, 2, 4$, and the sum of their squares is $16 + 4 + 0 + 4 + 16 = 40$, so the variance is $\\sigma_B^2 = 40/5 = 8$ and the standard deviation is $\\sqrt{8} \\approx 2.828$.",
+          "The normalized value is $\\hat{x} = (11 - 7)/2.828 \\approx 1.414$.",
+          "The output is $y = 2 \\times 1.414 + 1 \\approx 3.828$; rounding at the 3rd decimal place gives 3.83."
+        ],
+        "answer": "The output is $y \\approx 3.83$."
+      },
+      {
+        "prompt": "The output tensor of a convolutional layer has shape $(N, C, H, W) = (8, 64, 8, 8)$. When you apply group normalization with $G = 16$ groups (splitting the channels evenly into 16 groups), how many elements are used to compute 1 mean?",
+        "steps": [
+          "Group normalization computes the mean and variance for each sample and each group. It does not group along the batch direction $N$.",
+          "The number of channels in 1 group is $64 / 16 = 4$.",
+          "The number of elements in 1 group is $4 \\times 8 \\times 8 = 256$.",
+          "For comparison, batch normalization uses $N \\times H \\times W = 512$, layer normalization $64 \\times 8 \\times 8 = 4096$, and instance normalization $8 \\times 8 = 64$."
+        ],
+        "answer": "1 mean is computed from 256 elements."
+      },
+      {
+        "prompt": "There is a convolutional layer with 16 input channels, 32 output channels, and a kernel size of $3 \\times 3$ (each output channel has 1 bias). Right after it is a batch normalization layer that normalizes per channel. Find the total number of learnable parameters of the 2 layers together (do not count the running mean and running variance).",
+        "steps": [
+          "The number of weights in the convolutional layer is the number of input channels × the number of kernel elements × the number of output channels: $16 \\times 3 \\times 3 \\times 32 = 4608$.",
+          "There is 1 bias per output channel, 32 in all, so the convolutional layer has 4640 in total.",
+          "The batch normalization layer has 1 $\\gamma$ and 1 $\\beta$ for each of the 32 channels, so $2 \\times 32 = 64$. The running mean and running variance are not learned by gradients, so they are excluded.",
+          "The total is $4640 + 64 = 4704$."
+        ],
+        "answer": "The total number of learnable parameters is 4704."
+      }
+    ],
+    "summary": [
+      "A normalization layer brings the values partway through the network to mean 0 and variance 1 with $\\hat{x} = (x - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$, then restores them as $y = \\gamma\\hat{x} + \\beta$ with learnable $\\gamma$ and $\\beta$ (the variance divides by $n$). It stabilizes training and makes a fairly large learning rate easier to use.",
+      "For $(N, C, H, W)$, batch normalization takes the mean and variance over $NHW$ elements per channel, layer normalization over $CHW$ per sample, instance normalization over $HW$, and group normalization over $(C/G)HW$.",
+      "Batch normalization uses moving-average statistics at inference time and becomes unstable with small batches. The other 3 compute within 1 sample: LN is used in Transformers, IN in style transfer, and GN in detection and segmentation with small batches."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/hyperparameters": {
+    "hook": {
+      "title": "Learning rate 0.1 or 0.001: who decides which is right, and how?",
+      "lead": [
+        "Weights and biases are set automatically from the data by gradient descent. But settings for \"how to train,\" like the learning rate, the batch size, and the number of layers, are not decided by gradient descent. Even with the same data and model, accuracy and training time can change a lot depending on these values.",
+        "Good values can almost never be computed in advance, so you actually train with candidate values and compare. In this item, we'll look at what hyperparameters are, and 3 ways to find good values within a limited number of trials (grid search, random search, and Bayesian optimization)."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Parameters and hyperparameters",
+        "paragraphs": [
+          "Values like weights and biases, which are learned directly by gradient descent so as to make the training loss small, are called parameters. The $\\gamma$ and $\\beta$ of batch normalization are also learned by gradients, so they are parameters.",
+          "On the other hand, settings that decide the model's structure or how it is trained, like the learning rate, the batch size, the number of epochs, the number of hidden layers and units, and the strength of regularization, are called hyperparameters. They may be decided by a person before training, or chosen automatically by a search."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which of the following is a hyperparameter?",
+          "choices": [
+            "The number of units in a hidden layer",
+            "The bias of a fully connected layer",
+            "The γ of batch normalization"
+          ],
+          "answer": "The number of units in a hidden layer",
+          "why": "The number of units is a setting that decides the model's structure and is not updated by gradient descent. The other 2 are parameters learned by gradients."
+        }
+      },
+      {
+        "heading": "Learning rate: the step size of 1 update",
+        "paragraphs": [
+          "The learning rate decides the step size of 1 update. If it's too large, the update jumps past the minimum and the loss oscillates or diverges; if it's too small, training doesn't get far within a limited number of updates."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "The loss oscillated up and down wildly and eventually diverged. What do you do with the learning rate?",
+          "choices": [
+            "Make it smaller",
+            "Make it larger"
+          ],
+          "answer": "Make it smaller",
+          "why": "Oscillation and divergence are the symptoms of a step size so large that it jumps past the minimum."
+        }
+      },
+      {
+        "heading": "The batch size and number of epochs decide the number of updates",
+        "paragraphs": [
+          "The batch size is the number of data points used for 1 update; a larger one makes the gradient more stable but reduces the number of updates per epoch. The number of epochs is how many times you go through the training data; too few tends to cause underfitting, and too many overfitting. In this demo, check how the number of updates is determined by the number of data points, the batch size, and the number of epochs."
+        ],
+        "demo": {
+          "id": "site:nn/hyperparameters"
+        },
+        "quick": {
+          "q": "If you train on 10000 data points with a batch size of 100 for 3 epochs, how many updates are there in total?",
+          "choices": null,
+          "answer": "300",
+          "why": "$10000/100 = 100$ per epoch, so $300$ over 3 epochs."
+        }
+      },
+      {
+        "heading": "Grid search: try every combination",
+        "paragraphs": [
+          "Grid search decides candidate values for each hyperparameter in advance, trains and evaluates every combination of them, and picks the best. With 4 candidate learning rates and 3 candidate batch sizes, that's $4 \\times 3 = 12$ combinations.",
+          "It checks everything without gaps, but as the number of kinds grows, the number of combinations shoots up by multiplication. For a model that takes a long time to train once, you quickly can't try them all."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For a grid search with 3 kinds of hyperparameters and 5 candidates for each, how many combinations are there?",
+          "choices": null,
+          "answer": "125",
+          "why": "$5 \\times 5 \\times 5 = 125$ combinations."
+        }
+      },
+      {
+        "heading": "Random search: try many values along the important axis",
+        "paragraphs": [
+          "Random search picks the value of each hyperparameter at random from a chosen range and tries a chosen number of times. Even with many kinds, you decide the number of trials yourself.",
+          "When only some of the hyperparameters strongly affect performance, random search tends to have the edge. When trying 2 kinds 9 times, a $3 \\times 3$ grid only tries 3 values of the important one, but random search, picking from a continuous range, usually tries 9 different values. In this demo, compare how the points each method tries are scattered."
+        ],
+        "demo": {
+          "id": "nn/hyperparameters:grid-vs-random"
+        },
+        "quick": {
+          "q": "If you try 2 kinds of hyperparameters 9 times on a $3 \\times 3$ grid, how many values of the important one do you try?",
+          "choices": null,
+          "answer": "3",
+          "why": "On a grid, each axis is fixed to 3 values, so even with 9 trials the important axis gets only 3."
+        }
+      },
+      {
+        "heading": "Bayesian optimization: choose the next from the results so far",
+        "paragraphs": [
+          "Grid search and random search don't use the results of earlier trials when choosing the next candidate. Bayesian optimization uses the values tried and their performance to predict, with a surrogate model such as a Gaussian process, \"how well each value is likely to do\" together with how uncertain that is.",
+          "The next value to try is chosen with an acquisition function. An acquisition function balances places that look likely to perform well (exploitation) against places still not well understood (exploration). Its advantage is that when 1 training run is heavy and the number of trials is limited, it tends to get close to good values with few trials."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "In what situation is Bayesian optimization especially suitable?",
+          "choices": [
+            "1 run is cheap; you can try thousands",
+            "Training is heavy; trials are limited"
+          ],
+          "answer": "Training is heavy; trials are limited",
+          "why": "It uses past results to choose the next candidate, so it pays off most when evaluation is expensive and the number of trials is limited."
+        }
+      },
+      {
+        "heading": "What you compare is the score on the validation data",
+        "paragraphs": [
+          "Whatever the search method, candidate hyperparameters are compared by their performance on the validation data. If you compare and choose on the test data, you end up picking values that happen to fit that test data.",
+          "Then the score on the test data is no longer an estimate of performance on unseen data. The test data is kept aside to evaluate the final, chosen model just once."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which data do you use to compare candidate hyperparameters?",
+          "choices": [
+            "Test data",
+            "Validation data",
+            "Training data"
+          ],
+          "answer": "Validation data",
+          "why": "If you choose with the test data, you can no longer correctly estimate performance on unseen data."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: parameters and hyperparameters",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"settings not decided by gradient descent\"; precisely, these are hyperparameters. To distinguish them from values learned directly by minimizing the training loss, like weights and biases (parameters), the settings that control the model's structure and the training method are called hyperparameters."
+        ],
+        "after": [
+          "Having a person decide and fix the values before training starts is one way of setting them; they may also be chosen automatically by a search. The learning rate may also be changed during training according to a schedule.",
+          "Typical hyperparameters are the learning rate, the batch size, the number of epochs, the number of hidden layers and units, the strength of regularization, and so on. Good values can almost never be computed in advance, so you do a hyperparameter search (tuning): train with candidate values and compare their performance."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Learning rate",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"the step size of 1 update\"; precisely, it's the $\\eta$ in the following update rule. The amount a weight is updated is the gradient of the loss multiplied by the learning rate, with the sign flipped."
+        ],
+        "formulas": [
+          "w \\leftarrow w - \\eta \\frac{\\partial L}{\\partial w}"
+        ],
+        "after": [
+          "If the learning rate is too large, 1 update jumps past the minimum, and the loss oscillates up and down or keeps growing and diverges. If it is too small, the loss decreases slowly, and training may not get far enough within a limited number of updates. You search for a suitable size while watching how the loss changes."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Batch size and number of epochs",
+        "fold": null,
+        "paragraphs": [
+          "Earlier, the \"batch size\" was the number of data points $B$ used for 1 update, and the \"number of epochs\" was how many times you go through the training data. With $N$ data points, if the leftover partial mini-batch is also used, the number of updates in 1 epoch is given by the following formula, and the total number of updates is this times the number of epochs."
+        ],
+        "formulas": [
+          "(\\text{number of updates in 1 epoch}) = \\left\\lceil \\frac{N}{B} \\right\\rceil"
+        ],
+        "after": [
+          "If $N$ is divisible by $B$, it's $N/B$ updates. For example, splitting 1000 data points into batches of size 100 gives 10 updates per epoch.",
+          "A large batch size makes the gradient vary less and become stable, but reduces the number of updates; a small one adds noise to the gradient but increases the number of updates. Too few epochs tends to cause underfitting and too many overfitting; which value is right is judged by the performance on the validation data."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Grid search",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"try every combination\"; precisely, it means the following. You decide candidate values for each hyperparameter; if there are $n_1, n_2, \\dots, n_k$ candidates respectively, you train and evaluate all of the following number of combinations and pick the best."
+        ],
+        "formulas": [
+          "n_1 \\times n_2 \\times \\cdots \\times n_k"
+        ],
+        "after": [
+          "It checks everything without gaps, but as the number of kinds of hyperparameters grows, the number of combinations shoots up by multiplication, and the amount of computation becomes enormous."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Random search",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"try many values along the important axis\"; precisely, it means the following. Random search picks the value of each hyperparameter at random from a chosen range (or distribution), evaluates a chosen number of times, and picks the best. Since you decide the number of trials yourself, you can keep the computation down even with many kinds."
+        ],
+        "after": [
+          "When only some of the hyperparameters strongly affect performance, the values of all the hyperparameters change with each trial, so you can try many different values of the important ones. If the values of the important one are drawn from a continuous distribution, you usually try $T$ different values in $T$ trials. When choosing from discrete candidates, there may be repeats."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Bayesian optimization",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"choose the next from the results so far\"; precisely, it's a repetition of the following steps. From the pairs of hyperparameters $x$ evaluated so far and their performance, a surrogate model such as a Gaussian process estimates the predicted performance $\\mu(x)$ and the uncertainty $s(x)$ at values of $x$ not yet tried. Then the point where the acquisition function $a(x)$ is largest is evaluated next."
+        ],
+        "formulas": [
+          "x_{\\mathrm{next}} = \\operatorname*{arg\\,max}_{x}\\, a(x)"
+        ],
+        "after": [
+          "The acquisition function balances \"exploitation,\" looking where the predicted value is good, against \"exploration,\" looking at unevaluated regions with large uncertainty. For example, when maximizing performance, a form like $a(x) = \\mu(x) + \\kappa\\, s(x)$ ($\\kappa > 0$ adjusts how much to explore) or the Expected Improvement is used.",
+          "Its advantage is that when 1 evaluation takes a long time and the number of trials is limited, it tends to get close to good values with few trials. In its basic form it uses previous results to decide the next one, so it differs in nature from grid search and random search, where each trial can be run in parallel independently of earlier results."
+        ],
+        "back": true
+      },
+      {
+        "heading": "The data used for evaluation",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"what you compare is the validation data\"; precisely, whatever the search method, candidates' performance is compared on validation data separate from the training data. The test data is used to evaluate the finally chosen model."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Common mistakes",
+        "fold": null,
+        "paragraphs": [
+          "Only Bayesian optimization uses the results of past trials to choose the next candidate; random search does not. The advantage of random search is that it can try many different values of the important hyperparameters."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "You search for the hyperparameters of an image classification model with grid search. You prepared 4 candidate learning rates, 3 candidate batch sizes, and 2 candidates for the number of hidden layers. If you try every combination, how many times do you need to train?",
+        "steps": [
+          "Grid search evaluates every combination of the candidate values of each hyperparameter.",
+          "The number of combinations is the product of the numbers of candidates, so compute $4 \\times 3 \\times 2$.",
+          "$4 \\times 3 = 12$, and $12 \\times 2 = 24$. Adding even 1 candidate increases the count a lot."
+        ],
+        "answer": "You need to train 24 times."
+      },
+      {
+        "prompt": "When you trained a model, the loss did not go down as the epochs went on; it oscillated up and down wildly and then shot up rapidly. Assuming there is no problem with the data or the model structure, which hyperparameter should you review first, and in which direction should you adjust it?",
+        "steps": [
+          "A loss that oscillates or diverges is the typical symptom of weights moving too much in 1 update and jumping past the minimum of the loss.",
+          "What decides the step size of the weight updates is the learning rate, and when it's too large this behavior is likely.",
+          "Making the learning rate smaller makes each update smaller, so it settles and approaches the area around the minimum more easily."
+        ],
+        "answer": "Review the learning rate and make it smaller."
+      },
+      {
+        "prompt": "You are tuning a large language-processing model; 1 training run takes half a day, so you can try only about 20 times. There are 5 kinds of hyperparameters you want to tune. Among grid search, random search, and Bayesian optimization, which method is the strong choice for using trial results to pick the next candidate?",
+        "steps": [
+          "Even with just 3 candidates for each of the 5 kinds, grid search needs $3^5 = 243$ combinations, which can't possibly be tried in 20 runs.",
+          "Random search can fix the number of runs at 20, but it does not use past results to choose the next candidate.",
+          "Bayesian optimization predicts performance from the results so far with a surrogate model and chooses the next candidate with an acquisition function, so it's the strong choice in this situation, where you want to make use of trial results. However, which method suits best can change with the nature of the search space, the noise in the evaluations, and so on."
+        ],
+        "answer": "Bayesian optimization is the strong choice. Grid search needs 243 combinations even with 3 candidates each and can't try them all, and random search does not use past results. Since evaluation is expensive, the advantage of Bayesian optimization, which uses past results to choose the next candidate, pays off."
+      }
+    ],
+    "summary": [
+      "Hyperparameters are settings like the learning rate, batch size, number of epochs, number of layers, and strength of regularization, which are not learned by gradient descent and decide the model and how it is trained; they are distinguished from parameters such as weights, biases, and the $\\gamma$ and $\\beta$ of batch normalization.",
+      "Grid search tries all combinations of the candidates (the product of the numbers of candidates); random search picks at random from a range and tries a chosen number of times, so it can try many different values of the important hyperparameters.",
+      "Bayesian optimization estimates predicted performance and uncertainty with a surrogate model (such as a Gaussian process) and chooses the next point with an acquisition function that balances exploitation and exploration. Whatever the method, what you compare is the performance on the validation data."
+    ],
+    "reviewedAt": "2026-12-16"
+  },
+  "nn/hardware": {
+    "hook": {
+      "title": "The same training takes days on a CPU but hours on a GPU. What's the difference?",
+      "lead": [
+        "It's common for an image classification model to take days to train on a CPU-only server, yet finish in hours on a machine with a GPU. That's not because a GPU does each single calculation faster. In fact, each of its workers (cores) is weaker than a CPU's.",
+        "The reason it's still fast lies in the \"shape\" of deep learning computations. In this item, we'll look at what CPUs, GPUs, and TPUs are each good at, and how they share the work in real systems."
+      ]
+    },
+    "steps": [
+      {
+        "heading": "Computing resources, and what deep learning actually computes",
+        "paragraphs": [
+          "Computing resources are resources used for computation, such as processing power and memory. Here we focus on the differences between the CPU, GPU, and TPU, which do the computing.",
+          "Deep learning repeats the calculation of multiplying weights by inputs and adding them up hundreds of millions of times. Depending on which device does the computing, training can take days or just hours."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "What makes up most of the computation in deep learning?",
+          "choices": [
+            "Branching on conditions",
+            "Searching text strings",
+            "Multiplying and adding"
+          ],
+          "answer": "Multiplying and adding",
+          "why": "The core of fully connected and convolutional layers is the sum of products of weights and inputs (matrix multiplication)."
+        }
+      },
+      {
+        "heading": "CPU: a few strong cores, doing varied jobs in order",
+        "paragraphs": [
+          "The CPU (Central Processing Unit) is the general-purpose processor that controls the whole computer. It has relatively few cores, but each core is high-performance.",
+          "It's good at working through varied jobs in order, such as processing with many conditional branches or sequential processing that uses the previous result to take the next step. Controlling the OS, loading data, and preprocessing are also the CPU's jobs."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Which is suited to processing that can only proceed in order, using the previous result to take the next step?",
+          "choices": [
+            "CPU",
+            "GPU"
+          ],
+          "answer": "CPU",
+          "why": "Processing that can only proceed in order can't be parallelized, so the CPU, with its fast individual cores, is the better fit."
+        }
+      },
+      {
+        "heading": "GPU: thousands of simple cores, working at the same time",
+        "paragraphs": [
+          "The GPU (Graphics Processing Unit) was originally made for drawing images. To do the same calculation on many pixels of the screen at once, it has simple cores on the scale of thousands.",
+          "Each core is less powerful than a CPU's, but it's good at processing large amounts of the same kind of calculation in parallel. Using a GPU for general-purpose computation other than graphics is called GPGPU, and training deep learning models is its best-known use. In this demo, change the kind of job and the number of cores, and compare how long it takes."
+        ],
+        "demo": {
+          "id": "nn/hardware:parallel-workers"
+        },
+        "quick": {
+          "q": "What mainly makes GPUs fast for deep learning?",
+          "choices": [
+            "Each 1-by-1 calculation is fast",
+            "It can do many calculations at once"
+          ],
+          "answer": "It can do many calculations at once",
+          "why": "Even though each core is weaker than a CPU's, being able to compute with thousands of cores at once is the source of its speed."
+        }
+      },
+      {
+        "heading": "Matrix multiplication can be computed separately for each component",
+        "paragraphs": [
+          "If the computation of a fully connected layer (leaving out the bias and activation function) is $y = Wx$, each component is $y_i = \\sum_j w_{ij} x_j$. Computing $y_1$ doesn't need the result of $y_2$, and every one of them is the same calculation: \"multiply and add.\"",
+          "With 1000 input dimensions and 1000 output dimensions, it's 1000 multiplications for each of the 1000 components, $10^6$ in total. Having a huge number of independent calculations of the same shape is a perfect match for parallel processing, which hands the work out to the GPU's many cores."
+        ],
+        "demo": null,
+        "quick": {
+          "q": "For $y = Wx$ with 500 input dimensions and 200 output dimensions, how many multiplications are there in total?",
+          "choices": null,
+          "answer": "100000",
+          "why": "500 for each of the 200 components: $200 \\times 500 = 100000$."
+        }
+      },
+      {
+        "heading": "TPU: a dedicated processor specialized for matrix multiplication",
+        "paragraphs": [
+          "The TPU (Tensor Processing Unit) is a dedicated processor for machine learning developed by Google. It's designed to process the tensor operations used heavily in neural networks, especially matrix multiplication, quickly and with little power, and it's usually used through Google's cloud services.",
+          "It's precisely because it's designed for a narrow purpose that it's fast at that computation. \"Dedicated\" means \"specialized for that computation,\" not \"fast at everything.\""
+        ],
+        "demo": null,
+        "quick": {
+          "q": "Is a TPU also faster than a CPU at spreadsheet work or running a web server?",
+          "choices": [
+            "Not necessarily",
+            "Always, without fail"
+          ],
+          "answer": "Not necessarily",
+          "why": "A TPU is fast at tensor operations like matrix multiplication; general-purpose processing is handled by the CPU."
+        }
+      },
+      {
+        "heading": "Used together with a CPU",
+        "paragraphs": [
+          "In real systems, the CPU handles loading and preprocessing data and controlling the whole, and leaves the heavy matrix operations to the GPU or TPU. GPUs and TPUs don't replace the CPU; they are accelerators for computation that are used together with the CPU.",
+          "So if the CPU is slow to prepare the data, the GPU sits idle waiting for data to compute on. In this demo, try sorting various jobs between the CPU and the GPU/TPU."
+        ],
+        "demo": {
+          "id": "nn/hardware:cpu-gpu-sort"
+        },
+        "quick": {
+          "q": "When training on a GPU, which mainly handles loading and preprocessing the data?",
+          "choices": [
+            "CPU",
+            "GPU",
+            "TPU"
+          ],
+          "answer": "CPU",
+          "why": "GPUs and TPUs handle the heavy matrix operations, while the CPU prepares the data and controls the whole."
+        }
+      }
+    ],
+    "formal": [
+      {
+        "heading": "Now precisely: computing resources",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we talked about \"which device does the computing\"; precisely, this is the choice of computing resources (resources used for computation, such as processing power and memory). In this item, we deal with the differences between the CPU, GPU, and TPU, the processors that do the computing."
+        ],
+        "after": [
+          "Each is good at a different kind of computation, so you choose between them depending on the situation: training large models, work that handles large numbers of images, small experiments on your own computer, and so on."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Comparing the CPU and GPU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we contrasted \"a few strong cores\" with \"thousands of simple cores\"; precisely, the difference is as in the following table."
+        ],
+        "formulas": [
+          "\\begin{array}{l|l|l} & \\text{CPU} & \\text{GPU} \\\\ \\hline \\text{Number of cores} & \\text{relatively few} & \\text{thousands} \\\\ \\text{Performance per core} & \\text{high} & \\text{low} \\\\ \\text{Good at} & \\text{branching, sequential work} & \\text{parallel work of one kind} \\\\ \\text{Role} & \\text{overall control} & \\text{accelerating computation} \\end{array}"
+        ],
+        "after": [
+          "The CPU (Central Processing Unit) is the general-purpose processor that controls the whole computer, and the GPU (Graphics Processing Unit) is a processor originally made for drawing images.",
+          "Using a GPU for general-purpose computation other than graphics is called GPGPU (General-Purpose computing on Graphics Processing Units), and training deep learning models is its best-known use. GPUs are used for both training and inference.",
+          "A GPU's speed doesn't come from \"each calculation being fast\" but from \"being able to compute a lot at once.\" It struggles to show its strength on processing with many branches or processing that can only proceed in order, where the CPU is the better fit."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Why matrix multiplication is easy to parallelize",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"can be computed separately for each component\"; precisely, it's a property of the following formula. Leaving out the bias, let the computation of a fully connected layer before the activation function is applied be $y = Wx$ ($W$ is an $m \\times n$ matrix); each component is computed as follows."
+        ],
+        "formulas": [
+          "y_i = \\sum_{j=1}^{n} w_{ij} x_j \\qquad (i = 1, \\dots, m)"
+        ],
+        "after": [
+          "The components are independent of each other, and every one of them is the same sum-of-products calculation. There are $n$ multiplications per component, $m \\times n$ in total. This property suits parallel processing, which hands the work out to the GPU's many cores."
+        ],
+        "back": true
+      },
+      {
+        "heading": "TPU",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"a dedicated processor specialized for matrix multiplication\"; precisely, it means the following. The TPU (Tensor Processing Unit) is a dedicated processor for machine learning developed by Google, designed to process the tensor operations used heavily in neural networks, especially matrix multiplication, quickly and with little power. It's usually used through Google's cloud services."
+        ],
+        "after": [
+          "It's a device that is fast precisely because it's designed for a narrow purpose; it does not handle general-purpose computation beyond matrix multiplication faster than a CPU."
+        ],
+        "back": true
+      },
+      {
+        "heading": "Division of labor and bottlenecks",
+        "fold": null,
+        "paragraphs": [
+          "Earlier we said \"used together with a CPU\"; precisely, the work is divided as follows. The CPU handles loading and preprocessing data, controlling the whole, and instructing the GPU what to process, and leaves the heavy matrix operations to the GPU or TPU. GPUs and TPUs don't replace the CPU; they are accelerators for computation that are used together with the CPU."
+        ],
+        "after": [
+          "With this division, the slower side determines the overall speed. For example, if GPU utilization stays low while the CPU is pinned at 100% utilization loading and augmenting data, the data supply isn't keeping up with the training computation. In that case a stronger GPU won't make it faster; what works is to speed up the data supply, by parallelizing the preprocessing or doing it ahead of time.",
+          "When you want to shorten training time, first check the breakdown of the processing time, and also check whether the model and data fit in the GPU's memory."
+        ],
+        "back": true
+      }
+    ],
+    "examples": [
+      {
+        "prompt": "A company wants to train an image classification CNN using 100,000 images. It currently trains on a CPU-only server, and 1 training run takes several days. Which computing resource should it consider first to shorten the training time?",
+        "steps": [
+          "Training a CNN repeats huge numbers of \"multiply and add\" calculations, like matrix multiplication, for the convolutional and fully connected layers.",
+          "These calculations are independent for each component of the output, so the same kind of calculation can be processed in parallel.",
+          "If operations like convolution make up the main part of the training time, parallel processing on a GPU can be expected to shorten it. First check the breakdown of the processing time, and also check whether the model and data fit in the GPU's memory."
+        ],
+        "answer": "Consider adding a GPU, because its many cores can process the same kind of calculation, like matrix operations, in parallel."
+      },
+      {
+        "prompt": "Leaving out the bias, let the computation of a fully connected layer before the activation function is applied be $y = Wx$. When the input $x$ has 784 dimensions and the output $y$ has 100 dimensions, how many output components $y_i$ are there, and how many multiplications does each one take? Also, explain from this why a GPU is a good fit.",
+        "steps": [
+          "The output has 100 dimensions, so there are 100 components to compute, $y_1, \\dots, y_{100}$.",
+          "Each $y_i = \\sum_j w_{ij} x_j$ multiplies each of the 784 inputs by a weight and adds them up, so each component takes 784 multiplications.",
+          "The total number of multiplications is $100 \\times 784 = 78400$. Moreover, no component's calculation needs the results of any other component.",
+          "There are huge numbers of independent calculations of the same shape, so they can be split among many cores and run at the same time. That's why a GPU is a good fit."
+        ],
+        "answer": "There are 100 components, each computed with 784 multiplications, for 78400 multiplications in total. These are independent calculations of the same kind, so a GPU can process them in parallel."
+      },
+      {
+        "prompt": "A coworker says: \"A TPU is a dedicated processor for machine learning, so it should also be faster than a CPU at spreadsheets, data preprocessing, web server processing, and so on. We won't need CPUs anymore.\" Is this opinion correct?",
+        "steps": [
+          "A TPU is a dedicated processor designed to quickly process the tensor operations used heavily in neural networks, especially matrix multiplication.",
+          "It's precisely because it's designed narrowly for matrix operations that it's fast at that computation. That doesn't make it good at processing with many branches or at varied sequential processing.",
+          "In real systems, the work is divided so that the CPU handles loading and preprocessing data and controlling the whole, and only the heavy operations are left to the TPU or GPU."
+        ],
+        "answer": "It's not correct. A TPU is fast only at tensor operations like matrix multiplication. General-purpose processing is handled by the CPU, so CPUs are still needed."
+      }
+    ],
+    "summary": [
+      "The CPU is a general-purpose processor with a few high-performance cores, good at working through varied jobs in order, such as processing with many conditional branches and sequential processing.",
+      "The GPU has simple cores on the scale of thousands and is good at processing large amounts of the same kind of calculation in parallel (using it for general-purpose computation is GPGPU). Matrix multiplication, $y_i = \\sum_j w_{ij}x_j$, is independent for each component, so it suits the GPU's parallel processing.",
+      "The TPU is a dedicated processor for matrix multiplication (tensor operations) developed by Google, and it is not fast at everything. The CPU handles data loading, preprocessing, and control, and GPUs and TPUs are accelerators used together with the CPU."
+    ],
+    "reviewedAt": "2026-12-16"
+  }
+}

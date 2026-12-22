@@ -1,0 +1,502 @@
+{
+  "ml-001": {
+    "question": "Choose the 1 most appropriate description of supervised learning.",
+    "choices": [
+      "It trains a model using pairs of input data and the corresponding correct answers (labels), and predicts the output for unseen inputs.",
+      "It uses only input data without correct labels to discover groupings or structure in the data.",
+      "An agent chooses actions in an environment and learns better ways to choose actions using the rewards it receives as clues.",
+      "It trains a model by combining a small amount of labeled data with a large amount of unlabeled data."
+    ],
+    "explanation": "Supervised learning learns the correspondence between inputs and outputs from pairs of inputs and correct labels. Finding structure using only unlabeled data is unsupervised learning, and learning actions using rewards as clues is reinforcement learning. Using a small amount of labeled data together with a large amount of unlabeled data is semi-supervised learning."
+  },
+  "ml-002": {
+    "question": "Which 1 of the following machine learning tasks is \"regression\"?",
+    "choices": [
+      "Deciding whether a received email is spam.",
+      "Splitting unlabeled customers into groups of similar ones based on purchase history.",
+      "Predicting the value of tomorrow's high temperature (°C) from past weather data.",
+      "Deciding which digit from $0$ to $9$ an image of a handwritten digit shows."
+    ],
+    "explanation": "Regression is a task that predicts a continuous numerical value such as a temperature. Spam detection and handwritten digit recognition are classification, which guesses which of a set of predefined classes something belongs to. Splitting unlabeled customers into groups is clustering, a form of unsupervised learning."
+  },
+  "ml-003": {
+    "question": "Choose the 1 most appropriate situation in which semi-supervised learning is especially effective.",
+    "choices": [
+      "A situation where every data point has a correct label and the labeling contains almost no errors.",
+      "A situation where correct labels can't be used and the only goal is to split the data into several groups.",
+      "A situation where the correct answer is unknown, but rewards indicating how good actions were can be received from the environment.",
+      "A situation, as with medical images, where there's a large amount of data, but labeling by experts is costly, so labeled data is scarce."
+    ],
+    "explanation": "Semi-supervised learning improves performance by using both labeled and unlabeled data in situations where labeling is costly, so labeled data is scarce while unlabeled data is plentiful. If every data point has a label, ordinary supervised learning is enough. If the only goal is grouping, unsupervised learning applies, and if rewards can be received, reinforcement learning applies."
+  },
+  "ml-004": {
+    "question": "Choose the 1 incorrect statement about machine learning methods and their categories.",
+    "choices": [
+      "$k$-means is an unsupervised learning method that splits data into $k$ clusters without using correct labels.",
+      "Logistic regression, as the word \"regression\" in its name suggests, is a regression method that directly predicts continuous values such as house prices.",
+      "Principal component analysis (PCA) is an unsupervised learning method that reduces the dimensionality of data without using correct labels.",
+      "A decision tree can be used for classification when the target variable is categorical, and for regression when it is continuous."
+    ],
+    "explanation": "Logistic regression is a classification method that outputs the probability of belonging to a class using the sigmoid function. Although its name contains \"regression,\" it is not a regression method for predicting continuous values. $k$-means and PCA are both unsupervised learning methods that don't use labels. A decision tree can be used both as a classification tree and as a regression tree."
+  },
+  "ml-005": {
+    "question": "Choose the 1 most appropriate description of reinforcement learning compared with supervised learning.",
+    "choices": [
+      "In reinforcement learning too, the correct action to take in each state is given as a label, and learning reduces the error from it.",
+      "The goal of reinforcement learning is to keep choosing the action that maximizes the immediate reward received at each time step, without considering future rewards.",
+      "The agent aims to maximize cumulative reward, and since the data it obtains depends on its own actions, it needs to balance exploration and exploitation.",
+      "The data obtained from interacting with the environment is independent and identically distributed, so it can be learned directly in the same way as supervised learning."
+    ],
+    "explanation": "In reinforcement learning, no correct action is given; the agent learns a policy that maximizes the accumulated rewards (the return) obtained as a result of its actions. Since which data it obtains is determined by its own actions, balancing exploration, which tries unknown actions, and exploitation, which chooses actions known to be good, is important. Maximizing only the immediate reward misses rewards that come later. Also, consecutive experiences are correlated and not independent, so they can't be treated the same way as in supervised learning (experience replay in DQN is a technique for weakening this correlation)."
+  },
+  "ml-006": {
+    "question": "Fit a simple regression line $y = a + bx$ by least squares to the 5 data pairs $(x, y) = (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)$. Choose the 1 value of the slope $b$.",
+    "choices": [
+      "$1.0$",
+      "$1.2$",
+      "$0.6$",
+      "$2.2$"
+    ],
+    "explanation": "The least squares slope is $b = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}$. Since $\\bar{x}=3$ and $\\bar{y}=4$, the numerator is $6$ and the denominator is $10$, so $b = 0.6$. $1.2$ is the mistake of using the covariance $6/5$ directly as the slope. $1.0$ is the mistake of using the sum of squared deviations of $y$ in the denominator, and $2.2$ is the value of the intercept $a$."
+  },
+  "ml-007": {
+    "question": "Let the weight vector be $\\mathbf{w} = (3, -1, 2)$ and the regularization coefficient $\\lambda = 0.5$. If the penalty term of ridge regression (L2 regularization) is defined as $\\lambda \\sum_j w_j^2$, choose the 1 correct value of it.",
+    "choices": [
+      "$3$",
+      "$7$",
+      "$14$",
+      "$18$"
+    ],
+    "explanation": "The L2 penalty term is the sum of the squares of the weights multiplied by $\\lambda$: $0.5 \\times (9 + 1 + 4) = 7$. $3$ is the L1 (lasso) penalty term $0.5 \\times 6$, which uses the sum of absolute values. $14$ is the value with $\\lambda$ forgotten, and $18$ is $0.5 \\times 6^2$, which takes the sum first and then squares it."
+  },
+  "ml-008": {
+    "question": "You check for multicollinearity in a multiple regression analysis. When the explanatory variable $x_1$ was regressed on the remaining explanatory variables, the coefficient of determination was $R^2 = 0.9$. Choose the 1 VIF (variance inflation factor) of $x_1$. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$1.11$",
+      "$0.1$",
+      "$5.26$",
+      "$10$"
+    ],
+    "explanation": "VIF is defined as $\\frac{1}{1 - R^2}$, so it's $\\frac{1}{1 - 0.9} = 10$. A common rule of thumb treats a VIF of 10 or more as strong multicollinearity. $1.11$ is the value from confusing it with $\\frac{1}{R^2}$. $0.1$ is the denominator $1 - R^2$ itself (the tolerance), and $5.26$ is $\\frac{1}{1 - 0.81}$, which treats $0.9$ as a correlation coefficient and squares it."
+  },
+  "ml-009": {
+    "question": "You train a 1-variable model $y = wx$ with no intercept by ridge regression. The objective function is $\\sum_i (y_i - w x_i)^2 + \\lambda w^2$. With data $(x, y) = (1, 2), (2, 3), (3, 5)$ and $\\lambda = 2$, choose the 1 value of $w$ that minimizes the objective function. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$1.64$",
+      "$1.28$",
+      "$1.44$",
+      "$1.92$"
+    ],
+    "explanation": "Differentiating the objective function with respect to $w$ and setting it to $0$ gives $w = \\frac{\\sum x_i y_i}{\\sum x_i^2 + \\lambda} = \\frac{23}{14 + 2} = 1.4375$, which rounds to $1.44$. $1.64$ is the least squares solution without regularization, $\\frac{23}{14}$. $1.28$ is the mistake of adding $2\\lambda$ to the denominator, and $1.92$ is the mistake of subtracting $\\lambda$."
+  },
+  "ml-010": {
+    "question": "Suppose the design matrix $X$ satisfies $X^\\top X = I$ (orthonormal). The lasso objective function is $\\frac{1}{2}\\|\\mathbf{y} - X\\mathbf{w}\\|_2^2 + \\lambda \\|\\mathbf{w}\\|_1$ with $\\lambda = 1$, and $\\mathbf{z} = X^\\top \\mathbf{y} = (3, -0.5, -2)$. Choose the 1 correct L1 norm $\\|\\hat{\\mathbf{w}}\\|_1$ of the optimal solution $\\hat{\\mathbf{w}}$.",
+    "choices": [
+      "$3$",
+      "$2.75$",
+      "$5.5$",
+      "$4$"
+    ],
+    "explanation": "With an orthonormal design matrix, the lasso solution is the soft thresholding of each component, $\\hat{w}_j = \\mathrm{sign}(z_j)\\max(|z_j| - \\lambda, 0)$. So $\\hat{\\mathbf{w}} = (2, 0, -1)$, and the L1 norm is $3$. The second component becoming $0$ is the sparsity produced by the lasso. $2.75$ is the value from using ridge-style shrinkage $\\frac{z_j}{1 + \\lambda}$, and $5.5$ is the L1 norm of the unregularized solution $\\mathbf{z}$. $4$ is the value from mistaking the threshold for $\\frac{\\lambda}{2}$."
+  },
+  "ml-011": {
+    "question": "In a logistic regression for binary classification, there is a model whose logit is $z = 2 + 0.5x$. When $x = 2$, what is the probability of the positive class, $P(y=1 \\mid x) = \\sigma(z)$? Use $\\sigma(z) = \\frac{1}{1+e^{-z}}$, and give the answer to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.881$",
+      "$0.047$",
+      "$0.731$",
+      "$0.953$"
+    ],
+    "explanation": "The logit is $z = 2 + 0.5 \\times 2 = 3$, so $\\sigma(3) = \\frac{1}{1+e^{-3}} \\approx 0.953$. $0.047$ is $1-\\sigma(3)$, the mistake of giving the probability of the negative class. $0.881$ is $\\sigma(2)$ with only the intercept, and $0.731$ is $\\sigma(1)$ with only the slope term $0.5 \\times 2 = 1$; both are mistakes that drop part of the logit."
+  },
+  "ml-012": {
+    "question": "When the probability of an event is $p = 0.8$, what is the value of the logit $\\mathrm{logit}(p) = \\ln \\frac{p}{1-p}$? Use the natural logarithm (base $e$), and give the answer to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.602$",
+      "$4.000$",
+      "$1.386$",
+      "$-0.223$"
+    ],
+    "explanation": "The odds are $\\frac{0.8}{0.2} = 4$, so the logit is $\\ln 4 \\approx 1.386$. $0.602$ is $\\log_{10} 4$, with base 10, and $4.000$ is the odds themselves before taking the logarithm. $-0.223$ is $\\ln 0.8$, which takes the logarithm of the probability $p$ directly instead of the odds."
+  },
+  "ml-013": {
+    "question": "In a 3-class classification, the logits of classes 0, 1, and 2 are $(2, 1, 0)$. Using the softmax function with temperature $T = 2$, $p_i = \\frac{\\exp(z_i / T)}{\\sum_j \\exp(z_j / T)}$, what is the probability $p_0$ of class 0? Give the answer to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.506$",
+      "$0.665$",
+      "$0.333$",
+      "$0.867$"
+    ],
+    "explanation": "Dividing each logit by $T=2$ gives $(1, 0.5, 0)$, so $p_0 = \\frac{e^{1}}{e^{1}+e^{0.5}+e^{0}} \\approx \\frac{2.718}{5.367} \\approx 0.506$. $0.665$ is the value with $T=1$, ignoring the temperature, and $0.867$ is the value for $(4, 2, 0)$, where the logits were multiplied by $T$ instead of divided. $0.333$ is the value of the uniform distribution in the limit $T \\to \\infty$; at $T=2$ it isn't that flat yet."
+  },
+  "ml-014": {
+    "question": "In the logistic regression $\\ln \\frac{p}{1-p} = \\beta_0 + 0.4x$, by what factor do the odds change when the explanatory variable $x$ increases by 2 (the odds ratio)? Assume all other conditions stay the same, and give the answer to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$1.492$",
+      "$2.226$",
+      "$0.800$",
+      "$0.690$"
+    ],
+    "explanation": "When $x$ increases by 2, the logit (log-odds) increases by $0.4 \\times 2 = 0.8$, so the odds become $e^{0.8} \\approx 2.226$ times as large. $1.492$ is $e^{0.4}$, for an increase of 1 in $x$, a mistake about the size of the increase. $0.800$ confuses the change in log-odds with the factor, and $0.690$ computes $\\sigma(0.8)$, confusing it with a probability."
+  },
+  "ml-015": {
+    "question": "In the logistic regression $\\ln \\frac{p}{1-p} = \\beta_0 + \\beta_1 x$, the estimate was $\\beta_1 = \\ln 2$. When $x = 1$, the probability of the positive class is $p = 0.2$. What is the probability of the positive class when $x = 3$? Give the answer to 3 decimal places, rounding at the 4th.",
+    "choices": [
+      "$0.800$",
+      "$0.333$",
+      "$0.500$",
+      "$1.000$"
+    ],
+    "explanation": "The odds at $x=1$ are $\\frac{0.2}{0.8} = 0.25$, and when $x$ increases by 2 the odds become $e^{2\\ln 2} = 4$ times as large, that is, $1$, so $p = \\frac{1}{1+1} = 0.500$. $0.800$ is the mistake of multiplying the probability $0.2$ directly by 4; an odds ratio is not a ratio of probabilities. $0.333$ is $\\frac{0.5}{1.5}$, the value from taking the increase as 1 and doubling the odds, and $1.000$ confuses the odds with the probability."
+  },
+  "ml-016": {
+    "question": "In a decision tree for binary classification, a node contains 10 samples: 6 of class A and 4 of class B. Find the Gini impurity of this node, $G = 1 - \\sum_k p_k^2$ ($p_k$ is the proportion of class $k$ in the node). Give the answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.24$",
+      "$0.48$",
+      "$0.52$",
+      "$0.97$"
+    ],
+    "explanation": "The class proportions are $p_A = 0.6$ and $p_B = 0.4$, so $G = 1 - (0.6^2 + 0.4^2) = 1 - 0.52 = 0.48$. $0.52$ only finds the sum of squares without subtracting it from 1. $0.97$ is the entropy computed with $\\log_2$, not the Gini impurity. $0.24$ is the mistake of computing $p(1-p)$ for only 1 class."
+  },
+  "ml-017": {
+    "question": "A regression tree was trained with the criterion of minimizing squared error. A leaf node contains 4 training samples whose target values are $2, 4, 5, 13$. Find the prediction the regression tree outputs for new data that falls into this leaf node.",
+    "choices": [
+      "$4.5$",
+      "$7.5$",
+      "$6$",
+      "$24$"
+    ],
+    "explanation": "The constant that minimizes squared error is the mean, so the leaf's prediction is $(2+4+5+13)/4 = 6$. $4.5$ is the median, the value when minimizing absolute error. $7.5$ is the midpoint of the minimum and maximum, and $24$ is the value from forgetting to divide the total by the count."
+  },
+  "ml-018": {
+    "question": "In a decision tree for binary classification, a parent node has 20 samples (10 positive, 10 negative). A split puts 4 samples in the left child node (4 positive, 0 negative) and 16 in the right child node (6 positive, 10 negative). Using the Gini impurity $G = 1 - \\sum_k p_k^2$, find the value obtained by subtracting the sample-weighted average of the child nodes' impurities from the parent node's impurity (the decrease in impurity). Give the answer to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.375$",
+      "$0.266$",
+      "$0.031$",
+      "$0.125$"
+    ],
+    "explanation": "The parent node's impurity is $0.5$. The left child is $0$ and the right child is $1 - \\{(6/16)^2 + (10/16)^2\\} = 0.46875$, so the weighted average is $\\frac{4}{20} \\times 0 + \\frac{16}{20} \\times 0.46875 = 0.375$, and the decrease is $0.5 - 0.375 = 0.125$. $0.375$ is the weighted impurity after the split itself, not the decrease. $0.266$ is the mistake of taking a simple average of the child nodes' impurities, and $0.031$ is the mistake of comparing only the right child node with the parent."
+  },
+  "ml-019": {
+    "question": "In bagging (including random forests), a bootstrap sample is made by randomly sampling $n$ times with replacement from $n$ training data points. When $n = 10$, find the probability that a particular single data point is never chosen for a bootstrap sample (the probability that it is OOB). Assume each data point is chosen with equal probability $\\frac{1}{n}$ in each draw, and give the answer to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.349$",
+      "$0.651$",
+      "$0.368$",
+      "$0.900$"
+    ],
+    "explanation": "The probability of not being chosen in 1 draw is $1 - \\frac{1}{10} = 0.9$, and the probability that this happens 10 times in a row is $0.9^{10} \\approx 0.349$. $0.368$ is the limit $e^{-1}$ as $n \\to \\infty$, not the value for $n=10$. $0.651$ is the probability of being chosen at least once, and $0.900$ considers only 1 draw."
+  },
+  "ml-020": {
+    "question": "In AdaBoost, 10 training data points are initially given equal weights $w_i = 0.1$, and the first weak learner trained on them misclassified 2 data points (weighted error rate $\\varepsilon = 0.2$). The weight of this weak learner is $\\alpha = \\frac{1}{2}\\ln\\frac{1-\\varepsilon}{\\varepsilon}$ ($\\ln$ is the natural logarithm); the data weights are updated to $w_i e^{\\alpha}$ for misclassified points and $w_i e^{-\\alpha}$ for correctly classified points, and then normalized so they sum to 1. Find the normalized weight of 1 misclassified data point.",
+    "choices": [
+      "$\\frac{1}{5}$",
+      "$\\frac{1}{16}$",
+      "$\\frac{1}{4}$",
+      "$\\frac{1}{10}$"
+    ],
+    "explanation": "Since $\\alpha = \\frac{1}{2}\\ln 4 = \\ln 2$, misclassified points become $0.1 \\times 2 = 0.2$ and correctly classified points become $0.1 \\times \\frac{1}{2} = 0.05$, for a total of $2 \\times 0.2 + 8 \\times 0.05 = 0.8$. After normalizing, the weight of 1 misclassified point is $0.2 / 0.8 = \\frac{1}{4}$. $\\frac{1}{5}$ is the value with normalization forgotten, $\\frac{1}{16}$ is the normalized weight of a correctly classified point ($0.05/0.8$), and $\\frac{1}{10}$ is the weight without any update."
+  },
+  "ml-021": {
+    "question": "In k-nearest neighbors, the distance between the query point $\\mathbf{q} = (1, 2)$ and the training point $\\mathbf{x} = (4, 6)$ is measured by the Euclidean distance (L2 distance). Choose the 1 correct value.",
+    "choices": [
+      "$7$",
+      "$4$",
+      "$5$",
+      "$25$"
+    ],
+    "explanation": "The Euclidean distance is $\\sqrt{(4-1)^2 + (6-2)^2} = \\sqrt{9 + 16} = 5$. $7$ is the Manhattan distance (L1 distance), the sum of the absolute differences, and $4$ is the Chebyshev distance, the largest absolute difference. $25$ is the squared distance, with the square root forgotten."
+  },
+  "ml-022": {
+    "question": "You use k-nearest neighbors for 2-class (A, B) classification. The distances and labels from a query point to 7 training points, ordered from closest, were $0.5$(A), $0.8$(B), $1.1$(A), $1.3$(A), $1.7$(B), $2.0$(B), $2.2$(B). With $k = 5$, take the share of class A among the neighbors as the estimated probability of class A. Choose the 1 correct estimated probability. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$0.40$",
+      "$0.60$",
+      "$0.67$",
+      "$0.43$"
+    ],
+    "explanation": "Taking the 5 closest points gives A, B, A, A, B, so A is 3 of 5 points and the estimated probability is $3/5 = 0.60$. $0.67$ is the value computed with $k = 3$ ($2/3$). $0.43$ is the value using all 7 points ($3/7$), and $0.40$ is the share of class B."
+  },
+  "ml-023": {
+    "question": "You do regression with k-nearest neighbors ($k = 3$). The distances and target values of the 3 points closest to the query point are $(d, y) = (1, 10), (2, 4), (4, 7)$. Each neighbor is given the weight $w_i = 1/d_i$, and the prediction is the weighted average $\\sum_i w_i y_i / \\sum_i w_i$. Choose the 1 correct prediction. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$7.00$",
+      "$6.57$",
+      "$8.71$",
+      "$7.86$"
+    ],
+    "explanation": "The weights are $1, 0.5, 0.25$ (total $1.75$), and the weighted sum is $10 + 2 + 1.75 = 13.75$, so the prediction is $13.75 / 1.75 \\approx 7.86$. $7.00$ is the simple, unweighted average. $6.57$ is the value using the distance itself as the weight, the opposite treatment that gives more importance to farther points. $8.71$ is the value with weights $1/d^2$."
+  },
+  "ml-024": {
+    "question": "As preprocessing for k-nearest neighbors, each feature is standardized (subtract the mean, divide by the standard deviation) before measuring the Euclidean distance. The standard deviation of feature 1 is $5$, and that of feature 2 is $1$. Before standardization, the difference between 2 points was $10$ in feature 1 and $3$ in feature 2. Choose the 1 correct Euclidean distance after standardization. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$10.44$",
+      "$5.00$",
+      "$3.61$",
+      "$3.03$"
+    ],
+    "explanation": "After standardization, the differences in the features become $10/5 = 2$ and $3/1 = 3$, so the distance is $\\sqrt{2^2 + 3^2} = \\sqrt{13} \\approx 3.61$. $10.44$ is the distance $\\sqrt{109}$ measured without standardizing, in which feature 1, with its larger scale, dominates the distance. $3.03$ is the mistake of dividing by the variance ($25$) instead of the standard deviation. $5.00$ is the Manhattan distance after standardization."
+  },
+  "ml-025": {
+    "question": "Locality-sensitive hashing (LSH) with random hyperplanes is used for approximate nearest neighbor search. When the angle between 2 vectors is $\\theta$, the probability that the 1 hash bit from a single random hyperplane matches is $1 - \\theta/\\pi$. Each hash table uses $b = 3$ independent bits concatenated as its key, and $L = 2$ independent tables are prepared. A point becomes a candidate if its key matches exactly in at least 1 table. Choose the 1 correct probability that a point at an angle of $\\theta = 60^\\circ$ becomes a candidate. Values are rounded to 3 decimal places.",
+    "choices": [
+      "$0.505$",
+      "$0.296$",
+      "$0.234$",
+      "$0.593$"
+    ],
+    "explanation": "The probability that 1 bit matches is $1 - 1/3 = 2/3$, and the probability that the key matches in 1 table is $(2/3)^3 = 8/27$. So the probability of becoming a candidate is $1 - (1 - 8/27)^2 = 368/729 \\approx 0.505$. $0.296$ is the value computed with only 1 table. $0.593$ is $2 \\times 8/27$, simply adding the probabilities without subtracting the overlap where both tables match at the same time. $0.234$ is the mistake of using $\\cos\\theta = 0.5$ as the match probability."
+  },
+  "ml-026": {
+    "question": "Choose the 1 most appropriate description of \"margin maximization\" in a support vector machine (SVM).",
+    "choices": [
+      "It determines the decision boundary so that the average distance between all the training data and the decision boundary is maximized.",
+      "It determines the decision boundary so that the distance to the training point farthest from the decision boundary is maximized.",
+      "It determines the decision boundary so that the distance between the decision boundary and the training points closest to it is maximized.",
+      "It determines the position of the decision boundary so that only the number of misclassified training points is minimized."
+    ],
+    "explanation": "The margin is the distance between the decision boundary and the data points closest to it, and an SVM chooses the boundary that maximizes it. The average distance over all data or the distance to the farthest point is not the definition of the margin. Minimizing only the number of misclassifications doesn't determine the boundary uniquely, and it is different from margin maximization."
+  },
+  "ml-027": {
+    "question": "Choose the 1 most appropriate description of \"support vectors\" in a support vector machine.",
+    "choices": [
+      "The training data lying on or inside the margin boundaries, which are used to determine the position of the decision boundary.",
+      "All the training data used for learning; the decision boundary is determined by a weighted average of all of them.",
+      "The training data located farthest from the decision boundary, representing each class.",
+      "Only the misclassified training data; correctly classified data doesn't affect the decision boundary."
+    ],
+    "explanation": "The decision boundary is determined only by the data on or inside the margin boundaries (the support vectors), and removing the other data doesn't change the boundary. Not all the training data determines the boundary, and far-away data has no effect. With a soft margin, misclassified points can also be support vectors, but correctly classified points on the margin boundaries are included too, so \"only misclassified points\" is wrong."
+  },
+  "ml-028": {
+    "question": "Training a linear SVM (hard margin) gave the weight vector $\\boldsymbol{w} = (3, 4)^\\top$. Choose the 1 correct distance between the 2 hyperplanes $\\boldsymbol{w}^\\top \\boldsymbol{x} + b = 1$ and $\\boldsymbol{w}^\\top \\boldsymbol{x} + b = -1$ (the full width of the margin). The norm is the Euclidean norm.",
+    "choices": [
+      "$0.2$",
+      "$0.08$",
+      "$2.5$",
+      "$0.4$"
+    ],
+    "explanation": "The distance between the 2 parallel hyperplanes is $2/\\|\\boldsymbol{w}\\|$, and since $\\|\\boldsymbol{w}\\| = \\sqrt{3^2+4^2} = 5$, it's $2/5 = 0.4$. $0.2$ is $1/\\|\\boldsymbol{w}\\|$, the distance from the decision boundary to one of the hyperplanes; $0.08$ is $2/\\|\\boldsymbol{w}\\|^2$, with the norm squared; and $2.5$ is $\\|\\boldsymbol{w}\\|/2$, with numerator and denominator swapped."
+  },
+  "ml-029": {
+    "question": "Choose the 1 most appropriate description of the regularization parameter $C$ of a soft-margin SVM (the coefficient on the sum of the slack variables).",
+    "choices": [
+      "Making $C$ larger makes margin violations easier to allow, widening the margin and tending to improve generalization performance.",
+      "Making $C$ larger strengthens the penalty on margin violations, so the model puts more weight on suppressing violations, which can raise the risk of overfitting.",
+      "Making $C$ smaller means no margin violations are allowed at all, so it coincides with the hard-margin SVM.",
+      "$C$ is a parameter that sets the width of the RBF kernel and has nothing to do with how margin violations are handled."
+    ],
+    "explanation": "Since $C$ multiplies the sum of the slack variables in the objective function, the larger $C$ is, the heavier the cost of violations, which gives a narrow margin closely fitted to the training data and can raise the risk of overfitting. The statement that making $C$ larger widens the margin is backwards, and making $C$ smaller actually makes violations easier to allow (it approaches the hard margin when $C$ is made sufficiently large, in the case where the training data is linearly separable in the feature space). The width of the kernel is set by a different parameter, such as $\\gamma$."
+  },
+  "ml-030": {
+    "question": "Choose the 1 incorrect statement about the kernel method in SVMs. The RBF kernel is $K(\\boldsymbol{x}, \\boldsymbol{x}') = \\exp(-\\gamma \\|\\boldsymbol{x} - \\boldsymbol{x}'\\|^2)$ ($\\gamma > 0$).",
+    "choices": [
+      "The kernel trick computes the inner product after the mapping directly with a kernel function, without explicitly computing the feature map to a high-dimensional space.",
+      "In the SVM dual problem, the inputs appear only in the form of inner products between data points, so those inner products can be replaced by a kernel function.",
+      "Making $\\gamma$ larger in the RBF kernel makes the decision boundary smoother and strengthens the tendency to underfit (insufficient learning).",
+      "Even data that can't be linearly separated in the original input space can sometimes be linearly separated in the high-dimensional feature space that a kernel represents."
+    ],
+    "explanation": "Making $\\gamma$ larger narrows the range of influence of each data point, so the decision boundary becomes complicated and intricate and overfitting becomes more likely; this statement is backwards and so incorrect. The kernel trick is a technique for finding inner products without explicitly computing the mapping, and its premise is that the inputs appear only as inner products in the dual problem. That mapping to a high-dimensional feature space can make data linearly separable is also a main reason for using the kernel method."
+  },
+  "ml-031": {
+    "question": "In the update step of k-means, the points assigned to a cluster were the 3 points $(2, 1)$, $(3, 2)$, $(7, 12)$. Choose the 1 correct $y$-coordinate of this cluster's new centroid. The centroid is the arithmetic mean of each coordinate of the points that belong to it.",
+    "choices": [
+      "$4$",
+      "$6.5$",
+      "$5$",
+      "$2$"
+    ],
+    "explanation": "The k-means centroid averages the coordinates of its points axis by axis. The $y$-coordinate is $(1+2+12)/3 = 5$. $4$ is the mean of the $x$-coordinates, a mix-up of the axes. $2$ is the median and $6.5$ is the midpoint of the minimum and maximum; neither is the mean."
+  },
+  "ml-032": {
+    "question": "A cluster of one-dimensional data contains the 4 points $2, 4, 6, 8$. Choose the 1 correct within-cluster sum of squared errors (the total of the squared distances between each point and the cluster centroid) that k-means minimizes.",
+    "choices": [
+      "$8$",
+      "$20$",
+      "$5$",
+      "$\\frac{20}{3}$"
+    ],
+    "explanation": "The centroid is $5$, so the sum of squared errors is $(-3)^2 + (-1)^2 + 1^2 + 3^2 = 20$. $5$ is the variance divided by the number of points $n=4$, and $\\frac{20}{3}$ is the sample variance divided by $n-1$. Neither is a total. $8$ is the sum of the absolute deviations, without squaring."
+  },
+  "ml-033": {
+    "question": "Hierarchical clustering of one-dimensional data is done with Ward's method. When cluster $A = \\{1, 3\\}$ and cluster $B = \\{8\\}$ are merged, by how much does the overall within-cluster sum of squared errors (the total of the squared distances between each point and the centroid of its cluster) increase? Choose 1.",
+    "choices": [
+      "$26$",
+      "$36$",
+      "$18$",
+      "$24$"
+    ],
+    "explanation": "The centroid of the merged cluster $\\{1,3,8\\}$ is $4$, and its sum of squared errors is $9+1+16=26$. Before the merge, $A$ has $2$ and $B$ has $0$, so the increase is $26-2=24$. The formula $\\frac{n_A n_B}{n_A+n_B}\\|\\mathbf{c}_A-\\mathbf{c}_B\\|^2 = \\frac{2}{3}\\times 36$ gives the same value. $26$ is the total after the merge, without subtracting the part from before the merge. $36$ is only the squared distance between the centroids, without the coefficient. $18$ is the value with the coefficient mistaken as $\\frac{1}{2}$."
+  },
+  "ml-034": {
+    "question": "On a 2-dimensional plane there are cluster $A = \\{(0, 0), (0, 4)\\}$ and cluster $B = \\{(3, 0), (3, 4)\\}$. Using the Euclidean distance between points, choose the 1 correct inter-cluster distance by the group average method.",
+    "choices": [
+      "$4$",
+      "$5$",
+      "$3$",
+      "$16$"
+    ],
+    "explanation": "The group average method averages the distances of all pairs made by picking 1 point from each of the 2 clusters. The distances of the 4 pairs are $3, 5, 5, 3$, so the average is $16/4 = 4$. $5$ is the value of complete linkage (the furthest-neighbor method), which uses the maximum, and $3$ is the value of single linkage (the nearest-neighbor method), which uses the minimum. $16$ is the total of the distances, not divided by the number of pairs."
+  },
+  "ml-035": {
+    "question": "The one-dimensional data $0, 2, 5, 6, 12$ is put through agglomerative hierarchical clustering with the group average method. The distance between points is the absolute difference, and the inter-cluster distance is the average distance over all pairs made by picking 1 point from each of the 2 clusters. Each time, the pair of clusters with the smallest distance is merged. Choose the 1 correct height at which the last merge occurs in the dendrogram (the inter-cluster distance at the merge).",
+    "choices": [
+      "$6$",
+      "$12$",
+      "$8.75$",
+      "$6.5$"
+    ],
+    "explanation": "The merges happen in the order $\\{5,6\\}$ (height $1$), $\\{0,2\\}$ (height $2$), then $\\{0,2\\}$ and $\\{5,6\\}$ (average $(5+6+3+4)/4=4.5$). Finally $\\{0,2,5,6\\}$ and $\\{12\\}$ are merged, at height $(12+10+7+6)/4 = 8.75$. $6$ and $12$ are the values of the last merge computed with single linkage and complete linkage, respectively. $6.5$ is the intermediate distance between $\\{5,6\\}$ and $\\{12\\}$, a mistake in the order of the merges."
+  },
+  "ml-036": {
+    "question": "Among methods for recommendation (recommender systems), choose the 1 most appropriate description of collaborative filtering.",
+    "choices": [
+      "It computes how well an item's attributes, such as its genre and keywords, match the attributes the user likes, and recommends items with a high match.",
+      "It recommends to every user the items at the top of sales or view counts, in the same order.",
+      "From the rating and purchase histories of many users, it finds users who behave similarly or items that tend to be rated together, and recommends based on them.",
+      "It recommends according to rules decided in advance by the operator, such as \"show this product to people who bought that product.\""
+    ],
+    "explanation": "Collaborative filtering is a method that uses only the rating and purchase histories of users and items (the rating matrix) and recommends based on users who behave similarly or on similar items. Measuring the match with tastes using item attributes is content-based filtering. Showing the top sellers to everyone is popularity-based recommendation, and following rules decided by the operator is rule-based recommendation; neither learns similarity from histories."
+  },
+  "ml-037": {
+    "question": "Among recommendation methods, choose the 1 most appropriate description of content-based filtering.",
+    "choices": [
+      "It recommends based on the similarity between an item's features (attributes such as genre and description) and a taste profile built from the features of items the user rated highly in the past.",
+      "It looks for other users whose rating tendencies are similar to the user's, and recommends items those users rated highly.",
+      "It finds \"combinations of products that tend to be bought together\" in purchase data, and recommends the other product of the combination.",
+      "It shows recommendation candidates randomly to all users, and recommends to everyone the item with the highest click rate."
+    ],
+    "explanation": "Content-based filtering is a method that recommends by comparing the features of the items themselves with the user's own past preferences, and it doesn't need other users' histories. Recommending what similar users rated highly is collaborative filtering (user-based). Using combinations bought together is association analysis, and showing the item with the highest click rate to everyone is popularity-based recommendation, which doesn't use individual tastes."
+  },
+  "ml-038": {
+    "question": "A new user with no rating history at all signed up for a video streaming service that recommends with collaborative filtering. Choose the 1 most appropriate countermeasure to the cold start problem for this user.",
+    "choices": [
+      "Switch from user-based to item-based collaborative filtering. Similarities between items can be computed from existing users' histories, so it can recommend to the new user as is.",
+      "Fill all the missing parts of the rating matrix with 0, then compute the similarity between the new user and existing users.",
+      "Increase the number $k$ of neighboring users used for computing similarity, so that users similar to the new user are easier to find.",
+      "Fill in the recommendations until history builds up, for example by having the user choose favorite genres at sign-up, or recommending with popular titles or the titles' attribute information."
+    ],
+    "explanation": "A new user has no rating history, so collaborative filtering can't use the person's own tastes as clues; the basic countermeasure is to fill in with entered preferences, popularity-based or content-based recommendation, and so on. Even if you switch to item-based, you can't pick similar items if the user hasn't rated a single item. Filling missing entries with 0 just wrongly treats \"haven't watched\" as \"rated low,\" and increasing the number of neighbors $k$ doesn't change the fact that there's no material to compute similarity from."
+  },
+  "ml-039": {
+    "question": "Choose the 1 incorrect statement about the characteristics of collaborative filtering and content-based filtering.",
+    "choices": [
+      "Collaborative filtering can recommend from users' rating histories alone, even without attribute information describing the items' content.",
+      "Content-based filtering always requires other users' rating histories, so it can't recommend in a service with only 1 user.",
+      "Content-based filtering tends to recommend only things with attributes similar to items liked in the past, so surprising recommendations are rare.",
+      "In collaborative filtering, when most of the rating matrix is missing (sparse), it's hard to compute similarities between users or between items reliably."
+    ],
+    "explanation": "Content-based filtering can recommend using only the items' attributes and the user's own past preferences, so it doesn't need other users' histories and works even with 1 user. It's collaborative filtering that needs other users' histories, so this statement is incorrect. That attribute information isn't needed, that similarities become unstable when the rating matrix is sparse (the sparsity problem), and that it tends to lean toward items with similar attributes are all correct descriptions."
+  },
+  "ml-040": {
+    "question": "An e-commerce site adds many new products every day, and each product has a description and a category. Purchase histories from many users have accumulated for existing products. The site wants new products to appear in recommendations right after they're added, while making use of the accuracy of recommendations based on other users' behavior for existing products. Choose the 1 most appropriate recommendation policy for this situation.",
+    "choices": [
+      "Use only item-based collaborative filtering. Purchase histories are plentiful, so similarities with other products can be computed accurately even for new products right after they're added.",
+      "Recommend only popularity rankings to all users. New products get recommended if they enter the rankings, so there's no need to consider individual users' tastes.",
+      "Combine collaborative filtering and content-based filtering. Cover new products with little history by similarity based on descriptions and categories, and increase the weight of collaborative filtering as history accumulates.",
+      "Switch to user-based collaborative filtering. With an approach that looks for similar users, new products that nobody has bought yet can also be recommended."
+    ],
+    "explanation": "New products right after being added have no purchase history, so collaborative filtering can't handle them (item cold start), and a hybrid approach that covers them with content-based filtering, which can use the products' attribute information, is suitable. For products with accumulated history, collaborative filtering lets you make use of taste tendencies that are hard to capture with attributes alone. With either item-based or user-based filtering, a product nobody has bought has no ratings, so there's no basis for recommending it. Popularity rankings alone can't reflect individual tastes, and new products that haven't started selling won't rank at the top."
+  },
+  "ml-041": {
+    "question": "Principal component analysis (PCA) on 4-dimensional data gave covariance-matrix eigenvalues, in decreasing order, of $5,\\ 3,\\ 1.5,\\ 0.5$. Choose the 1 correct explained variance ratio of the second principal component. The explained variance ratio is \"that principal component's eigenvalue ÷ the sum of all eigenvalues,\" and values are rounded to 2 decimal places.",
+    "choices": [
+      "$0.80$",
+      "$0.60$",
+      "$0.25$",
+      "$0.30$"
+    ],
+    "explanation": "The explained variance ratio is the eigenvalue divided by the sum of the eigenvalues, so it's $3 / (5+3+1.5+0.5) = 3/10 = 0.30$. $0.80$ is the cumulative explained variance ratio up to the first and second principal components, $0.60$ is the mistake of dividing by the first principal component's eigenvalue $5$, and $0.25$ is $1/4$, an equal split over the 4 components that doesn't use the eigenvalues."
+  },
+  "ml-042": {
+    "question": "Take the singular value decomposition of the matrix $A = \\begin{pmatrix} 3 & 0 \\\\ 4 & 0 \\end{pmatrix}$. The singular values are the nonnegative square roots of the eigenvalues of $A^\\top A$. Choose the 1 correct largest singular value of $A$.",
+    "choices": [
+      "$5$",
+      "$25$",
+      "$7$",
+      "$4$"
+    ],
+    "explanation": "The eigenvalues of $A^\\top A = \\begin{pmatrix} 25 & 0 \\\\ 0 & 0 \\end{pmatrix}$ are $25, 0$, so taking square roots gives the singular values $5, 0$, and the largest is $5$. $25$ is the eigenvalue of $A^\\top A$ with the square root forgotten, $7$ is the sum of the entries, and $4$ is the largest entry; neither of the last 2 is a singular value."
+  },
+  "ml-043": {
+    "question": "The covariance matrix of 2-variable data is $\\Sigma = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}$. Choose the 1 correct explained variance ratio of the first principal component when PCA is applied to this data. The explained variance ratio is \"that principal component's eigenvalue ÷ the sum of all eigenvalues,\" and values are rounded to 3 decimal places.",
+    "choices": [
+      "$0.714$",
+      "$0.857$",
+      "$0.143$",
+      "$0.545$"
+    ],
+    "explanation": "The eigenvalues are the solutions of $\\lambda^2 - 7\\lambda + 6 = 0$, namely $6, 1$. The sum of the eigenvalues equals the trace $7$, so the explained variance ratio is $6/7 \\approx 0.857$. $0.714$ is the value from mistaking the diagonal entry $5$ for an eigenvalue, $0.143$ is the explained variance ratio of the second principal component, and $0.545$ is the mistake of taking as the total variance the sum $11$ of all entries, including the off-diagonal ones."
+  },
+  "ml-044": {
+    "question": "The singular values of a matrix $A$ are, in decreasing order, $10,\\ 6,\\ 3,\\ 1$. In the singular value decomposition, only the top 2 singular values are kept to build the rank-2 approximation $A_2$. Choose the 1 correct Frobenius norm of the approximation error, $\\|A - A_2\\|_F$. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$3.16$",
+      "$4.00$",
+      "$3.00$",
+      "$10.00$"
+    ],
+    "explanation": "By the Eckart–Young theorem, the Frobenius norm of the error is the square root of the sum of the squares of the discarded singular values. So it's $\\sqrt{3^2 + 1^2} = \\sqrt{10} \\approx 3.16$. $4.00$ is the mistake of adding the singular values without squaring, and $10.00$ is the value with the square root forgotten. $3.00$ is the error $\\sigma_3$ in the spectral norm (2-norm), not the Frobenius norm."
+  },
+  "ml-045": {
+    "question": "In t-SNE, the unnormalized similarities $\\exp(-\\|x_i - x_j\\|^2 / 2\\sigma_i^2)$ of a data point $i$ to its 4 neighboring points $j$ were $1,\\ 0.5,\\ 0.25,\\ 0.25$ (the similarities to other points are taken as $0$). These are normalized to sum to 1 to form the conditional probabilities $p_{j|i}$. When the perplexity is defined as $\\mathrm{Perp} = 2^{H}$ with $H = -\\sum_j p_{j|i} \\log_2 p_{j|i}$ (the base-2 Shannon entropy), choose the 1 correct value. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$1.75$",
+      "$4.00$",
+      "$3.36$",
+      "$5.75$"
+    ],
+    "explanation": "The similarities sum to $2$, so normalizing gives $p_{j|i} = (0.5, 0.25, 0.125, 0.125)$, and the entropy is $H = 0.5 + 0.5 + 0.375 + 0.375 = 1.75$ bits. So $\\mathrm{Perp} = 2^{1.75} \\approx 3.36$, which means the effective number of neighbors is about 3.4 points. $1.75$ is the entropy itself, and $5.75$ is $e^{1.75}$, from mistaking the base for $e$. $4.00$ is the value when the probabilities are equal, ignoring the imbalance."
+  },
+  "ml-046": {
+    "question": "A reinforcement learning agent received rewards $r_0 = 1,\\ r_1 = 2,\\ r_2 = 3$ at times $t=0, 1, 2$, and the episode ended there. With discount rate $\\gamma = 0.9$, find the discounted return from time $t=0$, $G_0 = \\sum_{k=0}^{2} \\gamma^k r_k$. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$6.00$",
+      "$4.71$",
+      "$5.23$",
+      "$5.61$"
+    ],
+    "explanation": "$G_0 = 1 + 0.9 \\times 2 + 0.9^2 \\times 3 = 1 + 1.8 + 2.43 = 5.23$. $6.00$ is just the sum of the rewards without discounting, and $4.71$ is the value from multiplying even the first reward by $\\gamma$ (using $\\gamma^{k+1}$). $5.61$ is the value from applying the discounting in order starting from the last reward, getting the direction backwards."
+  },
+  "ml-047": {
+    "question": "In a multi-armed bandit problem with 4 arms, the $\\varepsilon$-greedy method ($\\varepsilon = 0.2$) is used. With probability $1-\\varepsilon$ it chooses the arm with the largest current estimated value (assume it is exactly 1 arm), and with probability $\\varepsilon$ it chooses 1 arm uniformly from all 4 arms (including the arm with the largest estimated value). Find the probability that the arm with the largest estimated value is chosen.",
+    "choices": [
+      "$0.85$",
+      "$0.80$",
+      "$0.05$",
+      "$0.20$"
+    ],
+    "explanation": "Adding the probability $1 - 0.2 = 0.8$ of being chosen by exploitation and the probability $0.2 \\times \\frac{1}{4} = 0.05$ of being chosen by chance during exploration gives $0.85$. $0.80$ overlooks that the best arm can also be chosen during exploration. $0.05$ is only the share chosen during exploration, and $0.20$ is the mistake of giving the probability of exploring itself."
+  },
+  "ml-048": {
+    "question": "In Q-learning, you took action $a$ in state $s$, got reward $r = 1$, and moved to state $s'$. The current action value is $Q(s, a) = 2$, and the action values in state $s'$ are $Q(s', a_1) = 5,\\ Q(s', a_2) = 3$. The agent then actually chose action $a_2$ in $s'$. With learning rate $\\alpha = 0.1$ and discount rate $\\gamma = 0.9$, find $Q(s, a)$ after updating with $Q(s,a) \\leftarrow Q(s,a) + \\alpha \\left( r + \\gamma \\max_{a'} Q(s', a') - Q(s,a) \\right)$. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$2.17$",
+      "$2.55$",
+      "$5.50$",
+      "$2.35$"
+    ],
+    "explanation": "Q-learning uses the maximum value $5$ at $s'$, not the action actually chosen, so the TD error is $1 + 0.9 \\times 5 - 2 = 3.5$, and after the update it's $2 + 0.1 \\times 3.5 = 2.35$. $2.17$ is the SARSA update, which uses the value $3$ of the actually chosen $a_2$. $2.55$ is the value with $Q(s,a)$ forgotten in the TD error, and $5.50$ ignores the learning rate and substitutes the target $r + \\gamma \\max Q$ as is."
+  },
+  "ml-049": {
+    "question": "In a Markov decision process, actions $a_1, a_2$ can be taken in state $s$. Taking $a_1$ gives reward $2$ and always moves to state $s_1$; taking $a_2$ gives reward $5$ and always moves to state $s_2$. The policy $\\pi$ is $\\pi(a_1 \\mid s) = 0.6,\\ \\pi(a_2 \\mid s) = 0.4$, and the state values under $\\pi$ are $V^\\pi(s_1) = 10,\\ V^\\pi(s_2) = 4$. With discount rate $\\gamma = 0.9$, find $V^\\pi(s)$ from the Bellman equation $V^\\pi(s) = \\sum_a \\pi(a \\mid s) \\left( r + \\gamma V^\\pi(s') \\right)$. Values are rounded to 2 decimal places.",
+    "choices": [
+      "$11.00$",
+      "$10.04$",
+      "$10.80$",
+      "$3.20$"
+    ],
+    "explanation": "$V^\\pi(s) = 0.6 \\times (2 + 0.9 \\times 10) + 0.4 \\times (5 + 0.9 \\times 4) = 6.6 + 3.44 = 10.04$. $11.00$ takes the value of the better action instead of averaging with the policy's probabilities (confusing it with the idea of the optimal value). $10.80$ is the value with the discount rate forgotten, and $3.20$ averages only the immediate rewards, ignoring the values of the next states."
+  },
+  "ml-050": {
+    "question": "There are 2 actions, $a_1, a_2$, and the policy is represented by the softmax $\\pi(a_i) = \\frac{\\exp(h_i)}{\\exp(h_1) + \\exp(h_2)}$, starting with $h_1 = h_2 = 0$. In 1 episode, $a_1$ was chosen, and the episode ended after rewards $r_0 = 1,\\ r_1 = 2,\\ r_2 = 4$. With discount rate $\\gamma = 0.5$, find the discounted return $G = \\sum_k \\gamma^k r_k$, and with REINFORCE with baseline $b = 1$, update every $h_j$ once as $h_j \\leftarrow h_j + \\alpha (G - b) \\frac{\\partial \\log \\pi(a_1)}{\\partial h_j}$. Here $\\frac{\\partial \\log \\pi(a_1)}{\\partial h_j} = \\mathbb{1}[j = 1] - \\pi(a_j)$ (using the probabilities before the update), and the learning rate is $\\alpha = 0.25$. Find $\\pi(a_1)$ after the update. Values are rounded to 3 decimal places.",
+    "choices": [
+      "$0.679$",
+      "$0.562$",
+      "$0.622$",
+      "$0.818$"
+    ],
+    "explanation": "$G = 1 + 0.5 \\times 2 + 0.25 \\times 4 = 3$ and $G - b = 2$, so $h_1$ increases by $0.25 \\times 2 \\times 0.5 = 0.25$ and $h_2$ decreases by $0.25$. Then $\\pi(a_1) = \\sigma(h_1 - h_2) = \\sigma(0.5) \\approx 0.622$. $0.679$ is the value with the baseline forgotten, $0.562$ updates only $h_1$ of the chosen action and forgets to decrease $h_2$, and $0.818$ takes $G = 7$ without discounting the return."
+  }
+}

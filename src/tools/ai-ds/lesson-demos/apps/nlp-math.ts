@@ -1,13 +1,15 @@
 // The numbers behind apps/nlp's demos (./nlp.tsx), apart so that the tests can check them (../../nlp-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 export type Vec2 = readonly [number, number];
 
-// word-vectors: four words as arrows from the origin.
-export const WORDS: readonly { word: string; v: Vec2 }[] = [
-  { word: '犬', v: [3, 1] },
-  { word: '猫', v: [2.5, 1.5] },
-  { word: '車', v: [-1, 3] },
-  { word: '走る', v: [1.5, 2.5] },
+// word-vectors: four words as arrows from the origin (the word in each language).
+export const WORDS: readonly { word: Record<Lang, string>; v: Vec2 }[] = [
+  { word: { ja: '犬', en: 'dog', zh: '狗' }, v: [3, 1] },
+  { word: { ja: '猫', en: 'cat', zh: '猫' }, v: [2.5, 1.5] },
+  { word: { ja: '車', en: 'car', zh: '车' }, v: [-1, 3] },
+  { word: { ja: '走る', en: 'run', zh: '跑' }, v: [1.5, 2.5] },
 ];
 export const LEN_MIN = 0.5, LEN_MAX = 4;
 
@@ -36,8 +38,14 @@ export function clampLength(v: Vec2, lo = LEN_MIN, hi = LEN_MAX): [number, numbe
 export const cosineMatrix = (vs: readonly Vec2[]) => vs.map(a => vs.map(b => cosine(a, b)));
 export const oneHot = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 
-// next-token-temperature: the candidates after 「今日はとても」 and their logits.
-export const TOKENS = ['暑い', '寒い', '眠い', '楽しい', '静か'] as const;
+// next-token-temperature: the candidates after 「今日はとても」 ("Today is very", 今天非常) and their logits, in the same order
+// in every language.
+export const PROMPT: Record<Lang, string> = { ja: '今日はとても', en: 'Today is very ', zh: '今天非常' };
+export const TOKENS: Record<Lang, readonly string[]> = {
+  ja: ['暑い', '寒い', '眠い', '楽しい', '静か'],
+  en: ['hot', 'cold', 'sleepy', 'fun', 'quiet'],
+  zh: ['热', '冷', '困', '开心', '安静'],
+};
 export const LOGITS = [2.0, 1.0, 0.5, 0.0, -1.0] as const;
 export const T_MIN = 0.1, T_MAX = 3.0;
 

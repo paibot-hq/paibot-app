@@ -57,3 +57,14 @@ test('joint-table: the independence check reads apart when the counts are not in
   assert.deepEqual(iconGrid(101, 328), { cols: 20, c: 16 });
   assert.ok(Math.ceil(200 / iconGrid(200, 328).cols) * iconGrid(200, 328).c <= 260);
 });
+
+test('joint-table: the row and column labels in en and zh have no Japanese', async () => {
+  const { ROWS, COLS, ROW_LABELS, COL_LABELS } = await import('./lesson-demos/stats/probability-math.ts');
+  assert.deepEqual(ROW_LABELS.ja, ROWS);
+  assert.deepEqual(COL_LABELS.ja, COLS);
+  for (const lang of ['en', 'zh']) {
+    assert.equal(ROW_LABELS[lang].length, 2);
+    assert.equal(COL_LABELS[lang].length, 2);
+    for (const x of [...ROW_LABELS[lang], ...COL_LABELS[lang]]) assert.ok(!/[\u3040-\u30ff]/.test(x) && !(lang === 'en' && /[\u3400-\u9fff]/.test(x)), x);
+  }
+});

@@ -83,3 +83,27 @@ test('attack-match: the names are not shown in the scenes\' order', () => {
   assert.deepEqual([...ATTACK_ORDER].sort(), ATTACKS.map(a => a.id).sort());
   SCENES.forEach((s, i) => assert.notEqual(ATTACK_ORDER[i], s.answer, `${s.id}: the name beside it is not its answer`));
 });
+
+// English and Chinese: no Japanese left, the numbers kept.
+import { attackText, keyNames, presetLabel, sceneText } from './lesson-demos/ethics/fairness-safety-math.ts';
+const NOT_EN = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/, NOT_ZH = /[\u3040-\u30ff]/;
+
+test('parity-ratio and attack-match in English and Chinese', () => {
+  assert.equal(ratioWords(0.895), ratioWords(0.895, 'ja'));
+  assert.equal(presetLabel(0), '冒頭の例');
+  for (const [lang, bad] of [['en', NOT_EN], ['zh', NOT_ZH]]) {
+    const texts = [
+      ...Object.values(keyNames(lang)),
+      ...[0.5, 0.8, 0.895, 1, 1.25].map(r => ratioWords(r, lang)),
+      ...PARITY_PRESETS.map((_, i) => presetLabel(i, lang)),
+      ...ATTACKS.flatMap(a => Object.values(attackText(a.id, lang))),
+      ...SCENES.map(s => sceneText(s.id, lang)),
+    ];
+    for (const text of texts) { assert.ok(text, `${lang}: every text there`); assert.doesNotMatch(text, bad, `${lang}: ${text}`); }
+    // the same words for the same shown ratio, three kinds of words
+    assert.equal(ratioWords(ratio(44 / 100, 35 / 100), lang), ratioWords(0.8, lang));
+    assert.equal(new Set([0.5, 0.8, 1].map(r => ratioWords(r, lang))).size, 3);
+  }
+  assert.match(ratioWords(1, 'zh'), /1/);
+  assert.equal(attackText('poisoning').stage, '学習時');
+});

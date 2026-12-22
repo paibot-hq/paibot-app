@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EPIDEMIC, RARE, counts, isWhole, naiveBayes, posterior, rounded, showCount } from './lesson-demos/stats/bayes-math.ts';
+import { CLASS_LABELS, EPIDEMIC, RARE, WORD_LABELS, counts, isWhole, naiveBayes, posterior, rounded, showCount } from './lesson-demos/stats/bayes-math.ts';
 
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
@@ -41,4 +41,20 @@ test('naive-words: smoothing keeps an unseen word from zeroing the score', () =>
   assert.ok(smoothed[0].score > 0 && smoothed[0].likes[0].num === 9 && smoothed[0].likes[0].den === 20);
   const none = naiveBayes([false, false, false, false], false);
   assert.ok(near(none[0].posterior, 0.3, 1e-12) && near(none[1].posterior, 0.7, 1e-12), 'no words: the priors');
+});
+
+const JA = /[\u3040-\u30ff\u3400-\u9fff]/;
+const KANA = /[\u3040-\u30ff]/;
+
+test('showCount and the word labels in en and zh: no Japanese, same numbers', () => {
+  const half = counts({ prev: 5, sens: 90, fpr: 5 }, 1).sick;
+  assert.equal(showCount(half, 'en'), 'about 4.5');
+  assert.equal(showCount(half, 'zh'), '约 4.5');
+  assert.equal(showCount(counts(RARE, 1).sick, 'en'), '18');
+  assert.ok(!JA.test(showCount(counts(RARE, 2).healthy, 'en')) && showCount(counts(RARE, 2).healthy, 'en').includes('2.45'));
+  for (const lang of ['en', 'zh']) {
+    assert.equal(WORD_LABELS[lang].length, 4);
+    assert.equal(CLASS_LABELS[lang].length, 2);
+    assert.ok([...WORD_LABELS[lang], ...CLASS_LABELS[lang], showCount(half, lang)].every(x => !KANA.test(x) && !(lang === 'en' && JA.test(x))));
+  }
 });

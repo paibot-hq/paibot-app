@@ -1,0 +1,152 @@
+{
+  "info-001": {
+    "question": "An event occurs with probability $\\frac{1}{8}$. How many bits is the self-information $I = -\\log_2 p$ of this event?",
+    "choices": [
+      "$0.125$",
+      "$3$",
+      "$8$",
+      "$-3$"
+    ],
+    "explanation": "The self-information is $I = -\\log_2 \\frac{1}{8} = \\log_2 8 = 3$ bits. $0.125$ is the probability itself, and $8$ is $\\frac{1}{p}$ computed without taking the logarithm. $-3$ is $\\log_2 p$ computed by forgetting the leading minus sign; self-information is never negative."
+  },
+  "info-002": {
+    "question": "A random variable $X$ takes 3 values with probabilities $\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{4}$. How many bits is the entropy $H(X) = -\\sum p \\log_2 p$? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$1.04$",
+      "$1.58$",
+      "$1.50$",
+      "$5.00$"
+    ],
+    "explanation": "$H(X) = \\frac{1}{2}\\cdot 1 + \\frac{1}{4}\\cdot 2 + \\frac{1}{4}\\cdot 2 = 1.5$ bits. $1.04$ is the value computed with base $e$ (in nats). $1.58$ is $\\log_2 3$, treating the 3 values as equally likely. $5.00$ is the sum of each value's self-information, $1, 2, 2$, without weighting by probability."
+  },
+  "info-003": {
+    "question": "The joint probabilities of two-valued random variables $X, Y \\in \\{0, 1\\}$ are $P(0,0)=\\frac{1}{4}$, $P(0,1)=\\frac{1}{4}$, $P(1,0)=\\frac{1}{2}$, $P(1,1)=0$. How many bits is the joint entropy $H(X,Y)$ (logarithms in base 2, with $0\\log 0 = 0$)? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$2.00$",
+      "$0.50$",
+      "$1.81$",
+      "$1.50$"
+    ],
+    "explanation": "$H(X,Y) = \\frac{1}{4}\\cdot 2 + \\frac{1}{4}\\cdot 2 + \\frac{1}{2}\\cdot 1 = 1.5$ bits. $2.00$ is $\\log_2 4$, treating the 4 cells as equally likely. $1.81$ is $H(X)+H(Y) = 1 + 0.811$, assuming independence. $X$ and $Y$ are not independent, so this value does not equal the joint entropy. $0.50$ is the value of the conditional entropy $H(Y|X) = H(X,Y) - H(X)$."
+  },
+  "info-004": {
+    "question": "The joint probabilities of two-valued random variables $X, Y \\in \\{0, 1\\}$ are $P(0,0)=\\frac{3}{8}$, $P(0,1)=\\frac{1}{8}$, $P(1,0)=\\frac{1}{8}$, $P(1,1)=\\frac{3}{8}$. How many bits is the conditional entropy $H(Y|X)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.81$",
+      "$1.00$",
+      "$1.81$",
+      "$0.19$"
+    ],
+    "explanation": "Since $H(X)=1$ and $H(X,Y)\\approx 1.811$, $H(Y|X) = H(X,Y) - H(X) \\approx 0.81$ bits. For either value of $X$, the conditional distribution of $Y$ is $(\\frac{3}{4}, \\frac{1}{4})$, so $H(Y|X)$ equals the entropy of this distribution. $1.00$ is the unconditioned $H(Y)$, and $1.81$ is the joint entropy $H(X,Y)$. $0.19$ is the mutual information $I(X;Y) = H(Y) - H(Y|X)$."
+  },
+  "info-005": {
+    "question": "Two independent coins, each landing heads or tails with equal probability, are tossed. Counting heads as 1 and tails as 0, call the results $X_1, X_2$, and let $Z = X_1 + X_2$. How many bits is the conditional entropy $H(X_1, X_2 \\mid Z)$ of $(X_1, X_2)$ given $Z$ (logarithms in base 2)?",
+    "choices": [
+      "$1.5$",
+      "$1$",
+      "$0.5$",
+      "$2$"
+    ],
+    "explanation": "$Z$ is a function of $(X_1, X_2)$, so $H(X_1,X_2,Z) = H(X_1,X_2) = 2$. Therefore $H(X_1,X_2 \\mid Z) = 2 - H(Z)$. The distribution of $Z$ is $(\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4})$ with $H(Z) = 1.5$, so the answer is $0.5$ bits. $1.5$ is $H(Z)$, and $2$ is the unconditioned $H(X_1,X_2)$. $1$ comes from confusing it with a different conditional entropy, such as $H(Z \\mid X_1)$."
+  },
+  "info-006": {
+    "question": "For random variables $X, Y$, the entropies are $H(X)=1.6$ bits and $H(Y)=1.2$ bits, and the joint entropy is $H(X,Y)=2.3$ bits. How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)?",
+    "choices": [
+      "$0.7$",
+      "$0.5$",
+      "$2.8$",
+      "$1.1$"
+    ],
+    "explanation": "The mutual information is $I(X;Y)=H(X)+H(Y)-H(X,Y)=1.6+1.2-2.3=0.5$ bits. $0.7$ is $H(X,Y)-H(X)=H(Y|X)$ and $1.1$ is $H(X,Y)-H(Y)=H(X|Y)$; both come from confusing it with a conditional entropy. $2.8$ is $H(X)+H(Y)$, forgetting to subtract the joint entropy."
+  },
+  "info-007": {
+    "question": "A random variable $X$ takes 4 values, each with equal probability $\\frac{1}{4}$. $Y$ always takes the same value as $X$ ($Y=X$). How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)?",
+    "choices": [
+      "$0$",
+      "$1$",
+      "$4$",
+      "$2$"
+    ],
+    "explanation": "Since $Y=X$, $H(X|Y)=0$, so $I(X;Y)=H(X)-H(X|Y)=H(X)=\\log_2 4=2$ bits. Knowing $Y$ removes all uncertainty about $X$, so the mutual information is at its maximum, $H(X)$. $0$ is the value for independent variables, and $4$ is $H(X)+H(Y)$ simply added together."
+  },
+  "info-008": {
+    "question": "The joint probabilities of two-valued random variables $X, Y \\in \\{0, 1\\}$ are $P(0,0)=0.4$, $P(0,1)=0.1$, $P(1,0)=0.1$, $P(1,1)=0.4$. How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.28$",
+      "$0.72$",
+      "$1.72$",
+      "$2.00$"
+    ],
+    "explanation": "Both marginal distributions are $\\frac{1}{2}$ each, so $H(X)=H(Y)=1$ bit, and the joint entropy is $H(X,Y)=-2(0.4\\log_2 0.4+0.1\\log_2 0.1)\\approx 1.722$ bits. Therefore $I(X;Y)=1+1-1.722\\approx 0.28$ bits. $1.72$ is $H(X,Y)$, $0.72$ is $H(Y|X)=H(X,Y)-H(X)$, and $2.00$ is $H(X)+H(Y)$; none of them is the mutual information."
+  },
+  "info-009": {
+    "question": "In a communication channel, the input $X \\in \\{0,1\\}$ is sent with equal probability $\\frac{1}{2}$. The output $Y$ is the same value as $X$ with probability $0.9$ and the flipped value with probability $0.1$ (flipping does not depend on the value of $X$). How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.47$",
+      "$0.90$",
+      "$0.53$",
+      "$1.00$"
+    ],
+    "explanation": "Since the input is equally likely, $Y$ is also equally likely, so $H(Y)=1$ bit, and the uncertainty due to noise is $H(Y|X)=H(0.1)\\approx 0.469$ bits. Therefore $I(X;Y)=H(Y)-H(Y|X)\\approx 0.53$ bits. $0.47$ is $H(Y|X)$ itself, $0.90$ is the mistake of answering with the probability of correct transmission as is, and $1.00$ is $H(Y)$, ignoring the noise."
+  },
+  "info-010": {
+    "question": "$X, W \\in \\{0,1\\}$ are independent of each other, each with $P(1)=\\frac{1}{2}$. Let $Y = X \\cdot W$ (logical AND). How many bits is the mutual information $I(X;Y)$ (logarithms in base 2)? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.81$",
+      "$0.31$",
+      "$0.50$",
+      "$0.19$"
+    ],
+    "explanation": "Since $P(Y=1)=\\frac{1}{4}$, $H(Y)=H(\\frac{1}{4})\\approx 0.811$ bits. If $X=0$, then $Y=0$ for certain; if $X=1$, then $Y=W$, leaving 1 bit of uncertainty. So $H(Y|X)=\\frac{1}{2}\\cdot 0+\\frac{1}{2}\\cdot 1=0.5$ bits, and therefore $I(X;Y)=0.811-0.5\\approx 0.31$ bits. $0.81$ is $H(Y)$, $0.50$ is the value of $H(Y|X)$ given as the answer, and $0.19$ comes from confusing the formula with $H(X)-H(Y)$."
+  },
+  "info-011": {
+    "question": "In 3-class classification, the correct label for an input is class 2 (one-hot representation $p = (0, 1, 0)$). The model's predicted probabilities were $q = (0.2, 0.5, 0.3)$. What is the value of the cross-entropy $H(p, q) = -\\sum_i p_i \\log q_i$? Use natural logarithms and give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.69$",
+      "$1.00$",
+      "$0.50$",
+      "$1.20$"
+    ],
+    "explanation": "Since the correct label is one-hot, only the correct class's term remains in the sum, giving $H(p,q) = -\\ln 0.5 \\approx 0.69$. $1.00$ is the value computed with base 2, and $0.50$ is the predicted probability itself, forgetting to take the logarithm. $1.20$ is the mistake of computing $-\\ln 0.3$ using the probability $0.3$ of class 3, which is not the correct class."
+  },
+  "info-012": {
+    "question": "There are two-valued probability distributions $P = \\left(\\frac{1}{2}, \\frac{1}{2}\\right)$ and $Q = \\left(\\frac{1}{4}, \\frac{3}{4}\\right)$. How many bits is the KL divergence $D_{\\mathrm{KL}}(P \\| Q) = \\sum_i P_i \\log_2 \\frac{P_i}{Q_i}$? Give your answer to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$1.21$",
+      "$0.21$",
+      "$0.19$",
+      "$0.14$"
+    ],
+    "explanation": "$D_{\\mathrm{KL}}(P\\|Q) = \\frac{1}{2}\\log_2 2 + \\frac{1}{2}\\log_2 \\frac{2}{3} \\approx 0.5 - 0.29 = 0.21$ bits. $0.19$ is $D_{\\mathrm{KL}}(Q\\|P)$, with the arguments in reverse order; KL divergence is asymmetric, so the value changes. $1.21$ is the cross-entropy $H(P,Q)$, and $0.14$ is the value computed with natural logarithms (in nats)."
+  },
+  "info-013": {
+    "question": "4 kinds of symbols appear according to the true distribution $p = \\left(\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}, \\frac{1}{8}\\right)$. This symbol sequence is encoded with the optimal code designed assuming the uniform distribution $q = \\left(\\frac{1}{4}, \\frac{1}{4}, \\frac{1}{4}, \\frac{1}{4}\\right)$. Compared with using the code that is optimal for $p$, how many extra bits per symbol are needed on average (logarithms in base 2)?",
+    "choices": [
+      "$2.00$",
+      "$1.75$",
+      "$3.75$",
+      "$0.25$"
+    ],
+    "explanation": "The number of extra bits needed is the KL divergence $D_{\\mathrm{KL}}(p\\|q) = H(p,q) - H(p)$; from $H(p,q) = 2$ and $H(p) = 1.75$, it is $0.25$ bits. $2.00$ is the cross-entropy (the average code length of the code designed for $q$ itself), and $1.75$ is the entropy of the true distribution; neither is the \"extra\" amount. $3.75$ is the mistake of adding the two."
+  },
+  "info-014": {
+    "question": "There are two-valued probability distributions $P = \\left(\\frac{1}{2}, \\frac{1}{2}\\right)$ and $Q = (1, 0)$. Using the mixture distribution $M = \\frac{1}{2}(P + Q)$, the JS divergence is defined as $D_{\\mathrm{JS}}(P \\| Q) = \\frac{1}{2} D_{\\mathrm{KL}}(P \\| M) + \\frac{1}{2} D_{\\mathrm{KL}}(Q \\| M)$. With logarithms in base 2 and $0 \\log 0 = 0$, find $D_{\\mathrm{JS}}(P \\| Q)$ to 2 decimal places (rounding at the 3rd).",
+    "choices": [
+      "$0.62$",
+      "$1.00$",
+      "$0.31$",
+      "$0.42$"
+    ],
+    "explanation": "$M = \\left(\\frac{3}{4}, \\frac{1}{4}\\right)$, and $D_{\\mathrm{KL}}(P\\|M) \\approx 0.208$ and $D_{\\mathrm{KL}}(Q\\|M) = \\log_2 \\frac{4}{3} \\approx 0.415$, so averaging gives $D_{\\mathrm{JS}} \\approx 0.31$. $0.62$ is just the sum of the 2 KLs, forgetting to multiply by the coefficient $\\frac{1}{2}$, and $0.42$ is $D_{\\mathrm{KL}}(Q\\|M)$ alone. $1.00$ is the mistake of computing $D_{\\mathrm{KL}}(Q\\|P)$ without using $M$."
+  },
+  "info-015": {
+    "question": "In 3-class classification, the correct answer is class 2. Label smoothing ($\\varepsilon = 0.1$) is applied, making the target distribution $y = (1-\\varepsilon)\\,\\text{one-hot} + \\frac{\\varepsilon}{3}$, that is, $y = \\left(\\frac{1}{30}, \\frac{14}{15}, \\frac{1}{30}\\right)$. When the model's predicted distribution is $q = (0.1, 0.8, 0.1)$, find the KL divergence $D_{\\mathrm{KL}}(y \\| q) = \\sum_i y_i \\ln \\frac{y_i}{q_i}$. Use natural logarithms and give your answer to 3 decimal places (rounding at the 4th).",
+    "choices": [
+      "$0.096$",
+      "$0.362$",
+      "$0.071$",
+      "$0.291$"
+    ],
+    "explanation": "Subtracting the entropy of the target distribution, $H(y) \\approx 0.291$, from the cross-entropy $H(y,q) \\approx 0.362$ gives $D_{\\mathrm{KL}}(y\\|q) = H(y,q) - H(y) \\approx 0.071$. $0.362$ is the cross-entropy itself; with label smoothing, $H(y) \\neq 0$, so it does not equal KL. $0.291$ is $H(y)$, and $0.096$ is $D_{\\mathrm{KL}}(q\\|y)$, with the arguments reversed."
+  }
+}

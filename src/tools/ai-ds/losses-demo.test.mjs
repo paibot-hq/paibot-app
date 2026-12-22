@@ -34,3 +34,17 @@ test('triplet-plane: a small positive loss never reads 0.00', () => {
   assert.equal(lossText(0.0049), '0.005');
   assert.equal(lossText(0.0002), '0.0005 未満（正）');
 });
+
+test('triplet-plane: lossText in English and Chinese has no Japanese and keeps the numbers', () => {
+  const kana = /[\u3040-\u30ff]/;
+  for (const lang of ['en', 'zh']) {
+    for (const x of [0, 0.5, 0.0049, 0.0002]) {
+      const s = lossText(x, lang);
+      assert.ok(!kana.test(s), `${lang}: ${s}`);
+      assert.equal(s, x >= 0.0005 || x === 0 ? lossText(x) : s);
+    }
+    assert.ok(lossText(0.0002, lang).includes('0.0005'));
+  }
+  assert.equal(lossText(0.0002, 'en'), 'below 0.0005 (positive)');
+  assert.ok(!/[\u3400-\u9fff]/.test(lossText(0.0002, 'en')));
+});

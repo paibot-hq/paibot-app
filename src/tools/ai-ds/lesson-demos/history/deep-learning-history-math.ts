@@ -1,6 +1,8 @@
 // The numbers behind history/deep-learning-history's demos (./deep-learning-history.tsx), apart so that the tests can
 // check them (../../deep-learning-history-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // --- s-c-cells: a neocognitron's S layer (finds a line) and C layer (max over 3×3 blocks), on a 6×12 grid ---------------
 
 export const ROWS = 6, COLS = 12, BLOCK = 3;
@@ -49,19 +51,59 @@ export function changes(a: Response, b: Response) {
 
 // --- timeline-sort: ten events of deep learning's history, put in order ---------------------------------------------------
 
-export interface Event { id: string; label: string; year: number; novelty: string }
+export interface Event { id: string; label: Readonly<Record<Lang, string>>; year: number; novelty: Readonly<Record<Lang, string>> }
 
 export const EVENTS: readonly Event[] = [
-  { id: 'neocognitron', label: 'ネオコグニトロンの発表', year: 1980, novelty: 'S 細胞と C 細胞の層を重ね、位置がずれても同じパターンを認識できる階層型ネットワークを示した。' },
-  { id: 'lenet', label: 'LeNet の論文', year: 1998, novelty: '畳み込み層とプーリング層を誤差逆伝播法で学習させ、手書き数字の認識を実用の水準にした。' },
-  { id: 'pretraining', label: '層ごとの事前学習で深いネットワークを学習', year: 2006, novelty: '1層ずつ教師なしで学習してから全体を調整し、それまで難しかった深いネットワークの学習を可能にした。' },
-  { id: 'alexnet', label: 'AlexNet が ILSVRC で優勝', year: 2012, novelty: '特徴量を学習する深い CNN が、人の設計した特徴量の手法に大差をつけた。' },
-  { id: 'resnet', label: 'ResNet が ILSVRC で優勝', year: 2015, novelty: '入力を足し戻すスキップ接続で、100 層を超える深いネットワークでも学習できるようにした。' },
-  { id: 'alphago', label: 'AlphaGo がイ・セドルに勝つ', year: 2016, novelty: '深いネットワークとモンテカルロ木探索・強化学習を組み合わせ、囲碁でトップ棋士に勝った。' },
-  { id: 'transformer', label: 'Transformer の提案', year: 2017, novelty: '再帰を使わず Attention だけで系列を扱い、並列に学習できるようにした。' },
-  { id: 'bert', label: 'BERT の登場', year: 2018, novelty: '大量の文章で事前学習した Transformer を、少しの追加学習で多くの言語タスクに使えるようにした。' },
-  { id: 'gpt3', label: 'GPT-3 の発表', year: 2020, novelty: '1750 億個のパラメータを持ち、追加の学習なしに数個の例を示すだけで多くのタスクをこなした（few-shot）。' },
-  { id: 'chatgpt', label: 'ChatGPT の公開', year: 2022, novelty: '人間のフィードバックによる強化学習（RLHF）で対話向けに調整され、広く一般に使われた。' },
+  { id: 'neocognitron', year: 1980,
+    label: { ja: 'ネオコグニトロンの発表', en: 'The neocognitron is published', zh: '神经认知机发表' },
+    novelty: { ja: 'S 細胞と C 細胞の層を重ね、位置がずれても同じパターンを認識できる階層型ネットワークを示した。',
+      en: 'Stacked layers of S cells and C cells, showing a hierarchical network that recognizes the same pattern even when its position shifts.',
+      zh: '叠加 S 细胞层和 C 细胞层，展示了即使位置偏移也能识别相同模式的层次型网络。' } },
+  { id: 'lenet', year: 1998,
+    label: { ja: 'LeNet の論文', en: 'The LeNet paper', zh: 'LeNet 的论文' },
+    novelty: { ja: '畳み込み層とプーリング層を誤差逆伝播法で学習させ、手書き数字の認識を実用の水準にした。',
+      en: 'Trained convolutional and pooling layers with backpropagation, bringing handwritten digit recognition to a practical level.',
+      zh: '用误差反向传播训练卷积层和池化层，使手写数字识别达到了实用水平。' } },
+  { id: 'pretraining', year: 2006,
+    label: { ja: '層ごとの事前学習で深いネットワークを学習', en: 'Deep networks trained with layer-by-layer pre-training', zh: '通过逐层预训练来训练深层网络' },
+    novelty: { ja: '1層ずつ教師なしで学習してから全体を調整し、それまで難しかった深いネットワークの学習を可能にした。',
+      en: 'Trained one layer at a time without labels, then tuned the whole network, making deep networks trainable, which had been hard until then.',
+      zh: '先一层一层地进行无监督学习，再调整整体，使此前难以实现的深层网络训练成为可能。' } },
+  { id: 'alexnet', year: 2012,
+    label: { ja: 'AlexNet が ILSVRC で優勝', en: 'AlexNet wins ILSVRC', zh: 'AlexNet 在 ILSVRC 夺冠' },
+    novelty: { ja: '特徴量を学習する深い CNN が、人の設計した特徴量の手法に大差をつけた。',
+      en: 'A deep CNN that learns its own features beat the methods using human-designed features by a wide margin.',
+      zh: '学习特征的深层 CNN，大幅领先于使用人工设计特征的方法。' } },
+  { id: 'resnet', year: 2015,
+    label: { ja: 'ResNet が ILSVRC で優勝', en: 'ResNet wins ILSVRC', zh: 'ResNet 在 ILSVRC 夺冠' },
+    novelty: { ja: '入力を足し戻すスキップ接続で、100 層を超える深いネットワークでも学習できるようにした。',
+      en: 'Skip connections that add the input back made it possible to train networks deeper than 100 layers.',
+      zh: '通过把输入加回来的跳跃连接，使超过 100 层的深层网络也能训练。' } },
+  { id: 'alphago', year: 2016,
+    label: { ja: 'AlphaGo がイ・セドルに勝つ', en: 'AlphaGo beats Lee Sedol', zh: 'AlphaGo 战胜李世石' },
+    novelty: { ja: '深いネットワークとモンテカルロ木探索・強化学習を組み合わせ、囲碁でトップ棋士に勝った。',
+      en: 'Combined deep networks with Monte Carlo tree search and reinforcement learning, and beat a top player at Go.',
+      zh: '把深层网络与蒙特卡洛树搜索、强化学习结合起来，在围棋上战胜了顶尖棋手。' } },
+  { id: 'transformer', year: 2017,
+    label: { ja: 'Transformer の提案', en: 'The Transformer is proposed', zh: 'Transformer 被提出' },
+    novelty: { ja: '再帰を使わず Attention だけで系列を扱い、並列に学習できるようにした。',
+      en: 'Handled sequences with attention alone, without recurrence, so that training can run in parallel.',
+      zh: '不使用循环，只用注意力（Attention）处理序列，使训练可以并行进行。' } },
+  { id: 'bert', year: 2018,
+    label: { ja: 'BERT の登場', en: 'BERT appears', zh: 'BERT 问世' },
+    novelty: { ja: '大量の文章で事前学習した Transformer を、少しの追加学習で多くの言語タスクに使えるようにした。',
+      en: 'Made a Transformer pre-trained on large amounts of text usable for many language tasks with a little additional training.',
+      zh: '让用大量文本预训练过的 Transformer，只需少量追加训练就能用于许多语言任务。' } },
+  { id: 'gpt3', year: 2020,
+    label: { ja: 'GPT-3 の発表', en: 'GPT-3 is announced', zh: 'GPT-3 发布' },
+    novelty: { ja: '1750 億個のパラメータを持ち、追加の学習なしに数個の例を示すだけで多くのタスクをこなした（few-shot）。',
+      en: 'With 175 billion parameters, it handled many tasks without additional training, just by being shown a few examples (few-shot).',
+      zh: '拥有 1750 亿个参数，无需额外训练，只要给出几个示例就能完成许多任务（few-shot）。' } },
+  { id: 'chatgpt', year: 2022,
+    label: { ja: 'ChatGPT の公開', en: 'ChatGPT is released', zh: 'ChatGPT 公开发布' },
+    novelty: { ja: '人間のフィードバックによる強化学習（RLHF）で対話向けに調整され、広く一般に使われた。',
+      en: 'Tuned for conversation with reinforcement learning from human feedback (RLHF), it came into wide public use.',
+      zh: '通过基于人类反馈的强化学习（RLHF）针对对话进行了调整，被大众广泛使用。' } },
 ];
 
 export type TimelineSet = 'image' | 'language' | 'all';

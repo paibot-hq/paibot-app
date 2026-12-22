@@ -33,15 +33,10 @@ export function localizedUrl(origin: string, locale: Locale, path: string) {
 }
 
 // For hreflang and the sitemap.
-// The locales a public path is indexed in. A path not served in some locale 404s there, except the AI and data science book's,
-// whose English and Chinese pages are served (a translated frame around Japanese text) but kept out of search results.
-export const isAiDsPath = (path: string) => path === "/ai-ds" || path.startsWith("/ai-ds/");
+// The locales a public path is indexed in. A path not served in some locale 404s there.
 export function pathLocales(path: string): readonly Locale[] {
-  if (isAiDsPath(path)) return aiDsLocales;
   return path.startsWith("/articles/") ? articleLocales : locales;
 }
-// The AI and data science book's explanations and problems are in Japanese only (src/tools/ai-ds/catalog.ts).
-const aiDsLocales: readonly Locale[] = ["ja"];
 // Whether a page shared by several books (src/components/practice) is a public page in this locale, and so takes PublicHead.
 export function isPublicPage(locale: string, path: string) {
   return publicPaths.includes(path) && (pathLocales(path) as readonly string[]).includes(locale);

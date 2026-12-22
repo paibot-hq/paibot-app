@@ -1,0 +1,152 @@
+{
+  "practice-001": {
+    "question": "Which of the following best describes a PoC (proof of concept) in an AI project?",
+    "choices": [
+      "The stage where the finished system runs in production and the model's performance is continuously monitored while handling inquiries from users.",
+      "The stage before full-scale development where a trial model is built with limited data in a limited time to check whether the target performance and business effect can be expected.",
+      "The stage before development starts where all the functions and screens the system needs are fixed and the client and developer agree on a detailed specification.",
+      "The stage where a model in operation is retrained with newly collected data to maintain and improve performance that has dropped over time."
+    ],
+    "explanation": "A PoC is the stage, before investing in full-scale development, where you use a trial model to check whether the target performance and business effect can be expected, and decide whether to move on. Running and monitoring in production is operations, and retraining on new data is maintenance or additional training during operations. Fixing all the specifications before building is the opposite of how AI development, whose results are hard to foresee in advance, should proceed."
+  },
+  "practice-002": {
+    "question": "Which of the following best describes CRISP-DM, a framework for running data analysis and machine learning projects?",
+    "choices": [
+      "It starts with modeling, and once a highly accurate model is built, it looks for a business problem that the model can be used for, then moves on to evaluation and deployment.",
+      "Its principle is to complete each stage exactly once in a fixed order, and even if a problem is found at a later stage, to move forward without going back to earlier stages.",
+      "It is a procedure covering only the monitoring and retraining of models in operation; business understanding and data preparation are not covered by this framework.",
+      "It consists of 6 stages (business understanding, data understanding, data preparation, modeling, evaluation, and deployment) and proceeds while going back to earlier stages depending on the results."
+    ],
+    "explanation": "CRISP-DM consists of 6 stages (business understanding, data understanding, data preparation, modeling, evaluation, and deployment) and is repeated while going back to earlier stages depending on things like the evaluation results. The starting point is understanding the problem (the business); building a model first and then looking for a problem is backwards. It is not a one-way procedure that never goes back, nor a framework that only deals with monitoring in operation."
+  },
+  "practice-003": {
+    "question": "A company has run many AI PoCs, but every time an accuracy report comes out, the conclusion is \"we can't tell whether it's usable for the business,\" and not a single one has moved on to production development. Which of the following is the most appropriate combination of cause and remedy?",
+    "choices": [
+      "The people involved did not decide in advance the criteria for moving on to development. Before starting a PoC, agree on which metric has to reach what level.",
+      "The main cause is probably that the PoC period was too short. There is no need to set criteria; if you extend the period and keep building prototypes, you will eventually move on to production development naturally.",
+      "The cause is that the accuracy target was too low. Think about how to use it in the business after introduction, and focus only on raising accuracy in the PoC.",
+      "The cause is that what was built in the PoC was too small. If you complete a production-scale system at the PoC stage, the decision about whether to move on to development itself becomes unnecessary."
+    ],
+    "explanation": "If you repeat PoCs without setting criteria for the decision, you can't decide whether to move on even when results come out, ending up \"stuck at PoC.\" The remedy is for the people involved to agree before the PoC on a pass level, for example one compared with the accuracy of the current manual work. Extending the period, chasing accuracy alone, or building at production scale does not solve the cause, which is the lack of criteria for the decision."
+  },
+  "practice-004": {
+    "question": "For developing AI-based systems, an approach that splits the work into stages such as assessment, PoC, and development, and decides whether to move to the next stage after looking at each stage's results, is often recommended. Which of the following is the main reason for this?",
+    "choices": [
+      "Splitting into stages makes the model's performance foreseeable at each stage, so that the client can fix the final accuracy they will get at the time of the first contract.",
+      "There is a rule that all training data must be collected again for each stage, so separate data has to be prepared for each stage and trained on independently.",
+      "A model's performance is hard to foresee until it is actually trained and evaluated on real data, so the prospects are checked with a small investment before moving on.",
+      "As a rule, the work proceeds to the development stage regardless of the PoC results, so the budget for it is secured in advance for each stage."
+    ],
+    "explanation": "A machine learning model's performance varies with the amount and quality of the data and the difficulty of the problem, and the results are hard to foresee until you try, so you check at each stage and decide whether to move on. Japan's Ministry of Economy, Trade and Industry (METI), in its \"Contract Guidelines on Utilization of AI and Data (AI Section),\" also presents an \"exploratory multi-stage\" development approach that proceeds stage by stage through assessment, PoC, development, and additional training. Even when the work is split into stages, the final performance can't be fixed at the time of the contract, and depending on the PoC results, deciding not to go ahead with development is also possible."
+  },
+  "practice-005": {
+    "question": "A parts manufacturer ran a PoC to predict next month's demand for parts. Because of the lead time for ordering, the prediction must be made by the 10th of each month. In the evaluation on past data, the error was much smaller than that of the staff's forecasts, but the features included \"the number of firm orders for next month from customers, finalized at the end of the current month.\" Which of the following is the most appropriate decision before moving on to development?",
+    "choices": [
+      "Past data confirmed that the error is much smaller than the staff's forecasts, so it is fine to keep the features as they are and move on to production development right away.",
+      "The number of firm orders is an important feature that raises accuracy, so in production, wait until the order count is finalized at the end of the month, enter it, and then make the prediction.",
+      "The error is too small because of overfitting, so if you switch to a simpler model and make the error larger, you can move on to development with the features as they are.",
+      "The number of firm orders is not available on the 10th, so redo training and evaluation using only the information available at that point, compare with the staff's forecasts, and then decide."
+    ],
+    "explanation": "The number of firm orders is finalized at the end of the current month, so it is not available on the 10th, when the prediction is made. Because the evaluation used information that can't be used in production, the error looks smaller than it really is. The right approach is to re-evaluate using only the information available at prediction time, then decide. Waiting until the end of the month fails the requirement to predict by the 10th, and simplifying the model does not solve the problem of a feature that can't be used in production."
+  },
+  "practice-006": {
+    "question": "Which of the following best describes the purpose of exploratory data analysis (EDA), done before training a machine learning model?",
+    "choices": [
+      "Using the trained model after all choices are made, measure its performance on the held-out test data just 1 time, as the final evaluation.",
+      "Put the trained model into the production environment and keep monitoring changes in the distribution of the data input during operation, compared with training time.",
+      "Use summaries and visualizations to check the data's distributions, missing values and outliers, class proportions, and so on, looking for problems in the data and clues to features.",
+      "Automatically try candidate combinations of hyperparameters one after another and pick the 1 combination with the best performance on the validation data."
+    ],
+    "explanation": "Exploratory data analysis is the work of examining the data itself with summaries and graphs before training, to find problems such as missing values, outliers, class imbalance, and label errors, as well as clues to features that may be useful. The final evaluation on test data comes after training, monitoring input distributions is part of operations, and searching hyperparameters is part of tuning the model; none of these is the purpose of EDA."
+  },
+  "practice-007": {
+    "question": "The work of labeling images as \"good\" or \"defective\" was split among several workers. As a trial, everyone labeled the same images, and there were many images on which the workers' judgments differed. Which of the following is the most appropriate first response?",
+    "choices": [
+      "Write the judging criteria and examples of images that are easy to get wrong into annotation guidelines, and continue the work while checking how well the workers' labels agree.",
+      "For images where judgments differed, randomly pick one worker's label, prioritize the amount of data, and start training right away.",
+      "The model automatically corrects differences in labels between workers during training, so keep working as is without setting judging criteria.",
+      "Delete all images where judgments differed, and build the training and evaluation data only from easy-to-tell images on which everyone agreed."
+    ],
+    "explanation": "Judgments differ because the labeling criteria are not consistent among workers. The first response is to write the criteria and borderline examples into annotation guidelines and check the degree of agreement. Picking labels at random mixes in wrong labels, and the model will not correct them automatically. Throwing away images that are hard to tell apart means the model can't learn the borderline cases that matter in production, and the evaluation becomes too lenient."
+  },
+  "practice-008": {
+    "question": "A model that detects pedestrians in images from outdoor cameras was trained only on images taken in the daytime on sunny days. It achieved high accuracy on test data also made from sunny daytime images, but in production, which includes nighttime and rain, its accuracy dropped sharply. Which of the following is the most appropriate response?",
+    "choices": [
+      "The accuracy on the test data is high enough, so lower the learning rate, increase the number of training rounds, and fit the training data at hand even better.",
+      "A drop in accuracy at night and in rain is unavoidable, so removing nighttime and rainy images from the evaluation data will correctly show production performance.",
+      "If you flip the daytime images left to right to increase their number 2 times, accuracy under nighttime and rainy conditions will go up without collecting new images of those conditions.",
+      "Also collect and annotate images taken under conditions that can occur in production, such as nighttime and rain, and include them in both the training data and the evaluation data."
+    ],
+    "explanation": "The cause is that the training data did not cover the conditions in production (nighttime, rain), so you collect images of those conditions and include them in both training and evaluation. Fitting the daytime images more closely, or increasing the number of images by flipping them, doesn't teach differences in conditions such as darkness or raindrops. Removing inconvenient conditions from the evaluation makes an evaluation that does not correctly represent production performance."
+  },
+  "practice-009": {
+    "question": "A telecom company is building a model that predicts, using data as of the 1st of each month, whether a subscriber will cancel next month. Which of the following features is most likely to cause data leakage, bringing in information that isn't available at prediction time?",
+    "choices": [
+      "The average monthly bill over the past 6 months up to prediction time",
+      "The type of desk that accepted the cancellation (in store, by phone, on the web)",
+      "The number of months since the contract started, as of prediction time",
+      "The number of inquiries to the support desk in the most recent 3 months up to prediction time"
+    ],
+    "explanation": "The desk that accepted the cancellation is information that only becomes known after the cancellation process, so it isn't available at prediction time. Since only people who canceled have a value, it is a clue that almost gives away the answer during training, and the evaluation looks better than reality. The average of past bills, the number of months elapsed, and the number of recent inquiries are all information available by prediction time."
+  },
+  "practice-010": {
+    "question": "A classification model is being built on inspection data in which only 2% of items are defective. A team (1) did oversampling of the minority class (increasing the defective data by duplication or synthesis) on all the data, (2) then randomly split it into training and validation data, and (3) evaluated with recall on the validation data. Which of the following best describes this procedure?",
+    "choices": [
+      "Because the data was increased before splitting, duplicates of training data and synthetic data end up in the validation data, and the evaluation becomes optimistic. The increase should be done after splitting, on the training data only.",
+      "Oversampling is done so that the validation data has the same class proportions as the training data, so the procedure of doing it on all the data and then splitting is correct.",
+      "When the minority class is as small as 2%, the evaluation results on the validation data are essentially the same whether oversampling is done before or after the split.",
+      "The problem lies mainly in the choice of evaluation metric; if you evaluate with accuracy instead of recall, you can evaluate correctly while keeping oversampling before the split."
+    ],
+    "explanation": "If duplication or synthesis is done before splitting, duplicates of the same data, or similar data made from training data, also end up in the validation data, and the evaluation looks good just because the model recognizes what it memorized. Oversampling is done after splitting, on the training data only, and the validation data is left with its original distribution. Also, on data with only 2% defective items, predicting every item as good gives 98% accuracy, so switching to accuracy does not allow a correct evaluation either."
+  },
+  "practice-011": {
+    "question": "Which of the following best describes MLOps?",
+    "choices": [
+      "A development procedure and approach for completing the training of a machine learning model in 1 go, so that after it is released to production it can keep being used without any changes.",
+      "A general term for tools that automatically choose the type of model and tune hyperparameters, so that a model of a certain standard can be built without a machine learning expert.",
+      "A technique for crafting the instructions (prompts) given to a large language model so as to improve the quality of its output and get output that fits the purpose.",
+      "An approach and set of systems that treat the development and operation of models as one, running everything from data preparation through training, deployment, monitoring, and retraining continuously and as automatically as possible."
+    ],
+    "explanation": "MLOps applies the ideas of DevOps to machine learning: it is the approach and the systems that treat development and operation as one and run everything from training through deployment, monitoring, and retraining continuously and automatically. A model's performance can drop after release because the data changes, so assuming it can be used without changes is the opposite of MLOps. Automating model selection and the like describes AutoML, and crafting instructions describes prompt engineering."
+  },
+  "practice-012": {
+    "question": "Which of the following best describes AutoML?",
+    "choices": [
+      "It does almost all of model building automatically, including setting the problem, choosing the evaluation metric, and collecting and checking the data, so users basically don't need to check what's in the data.",
+      "It automates feature processing, choosing the type of model, searching hyperparameters, and so on, but setting the problem and checking for leakage are done by people.",
+      "It is a system that only learns parameters such as weights for 1 type of model decided by a person; the choice of hyperparameters and model type is not part of what it automates.",
+      "It is a system that monitors the distribution of input data during operation and automatically issues a warning when it changes greatly from training time."
+    ],
+    "explanation": "AutoML automates the parts that take a lot of trial and error, such as feature processing, model selection, and searching hyperparameters and network architectures. On the other hand, deciding what to predict, which metric to evaluate with, and whether features with leakage are included is the role of people. Monitoring input distributions and issuing warnings is the role of monitoring in operations (MLOps)."
+  },
+  "practice-013": {
+    "question": "For an online shop's fraudulent-order detection model, the distribution of the incoming order data (amount, time of day, product mix) has hardly changed since training. But because fraud tactics changed, the share of fraudulent orders among orders with similar features changed, and detection accuracy dropped. Which of the following terms best describes this phenomenon?",
+    "choices": [
+      "Data drift (covariate shift)",
+      "Training-serving skew",
+      "Concept drift",
+      "Overfitting"
+    ],
+    "explanation": "The distribution of the input $x$ is almost the same, but the relationship $P(y \\mid x)$ between input and answer has changed, so it is concept drift. Data drift (covariate shift) refers to a change in the input distribution $P(x)$. Training-serving skew is a mismatch in how features are calculated at training and inference, and overfitting is a state of fitting the training data too closely and not generalizing; neither is a change in a relationship that happened over time."
+  },
+  "practice-014": {
+    "question": "For a mortgage screening model, whether a prediction was correct (whether repayments fell behind) becomes known only months to years after the loan is made. Which of the following is the most appropriate monitoring for this screening model during operation?",
+    "choices": [
+      "Even before the answers are known, monitor the distributions of the input features and prediction scores against those at training time, investigate the cause if they change greatly, and also evaluate accuracy once the answers are available.",
+      "Accuracy can't be calculated until the answers are known, so do no monitoring in the meantime, and evaluate the accuracy of all past predictions together years later when the answers are all in.",
+      "If the mean prediction score is about the same as at training time, the input data and model performance can be assumed not to have changed much, so other monitoring can be skipped.",
+      "While the answers are unknown, treating the model's predictions as the answers and retraining every day will mostly prevent a drop in performance."
+    ],
+    "explanation": "Even when the answers become known late, changes in the distributions of inputs and prediction scores can be observed earlier, so you monitor them to catch signs of degradation, and evaluate accuracy once the answers are available. Not monitoring for years delays noticing degradation. Even if the mean score is the same, the shape of the distribution and the relationship between input and answer can change, so the mean alone is no guarantee. Retraining by treating predictions as answers risks reinforcing the model's mistakes."
+  },
+  "practice-015": {
+    "question": "A recommendation model that was highly accurate in offline evaluation on past data was released to production, and its accuracy dropped sharply. An investigation found that at training time, an analyst had calculated \"total purchase amount over the past 30 days\" including tax in batch processing, but in production's real-time processing, a different engineer calculated a feature with the same name excluding tax. Which of the following is the most appropriate combination of the name of this problem and its remedy?",
+    "choices": [
+      "Concept drift. The relationship between input and answer has changed, so retraining with the latest data added will solve it without changing the calculation method.",
+      "Overfitting. The model fits the training data too closely, so retraining with stronger regularization will solve it without changing the calculation method.",
+      "Training-serving skew. Share the feature definitions and calculations between training and inference, and manage them in one place, for example with a feature store.",
+      "Data drift. Users' purchasing behavior has changed, so training separate models for each season and switching between them will solve it without changing the calculation method."
+    ],
+    "explanation": "A feature with the same name is calculated in different ways at training and inference, so it is training-serving skew. The remedy is to share the feature definitions and calculations and manage them in one place, for example with a feature store. Neither user behavior nor the relationship between input and answer has changed, so retraining, switching models, or regularization won't fix the mismatch in what the inputs mean at inference."
+  }
+}

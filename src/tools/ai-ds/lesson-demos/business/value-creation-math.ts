@@ -1,12 +1,13 @@
 // The numbers behind business/value-creation's demos (./value-creation.tsx), apart so that the tests can check them
 // (../../value-creation-demo.test.mjs).
+import type { Lang } from '../lang';
 
 // roi-calc: yearly cost and effect (profit before the cost), and the initial cost, all in 万円.
 export const ROI_INITIAL = { cost: 600, effect: 750, initial: 1000 } as const;
-export const ROI_PRESETS: readonly { label: string; cost: number; effect: number; initial: number }[] = [
-  { label: '本文の例（費用600・効果750）', cost: 600, effect: 750, initial: 1000 },
-  { label: '赤字の例（費用500・効果450）', cost: 500, effect: 450, initial: 1000 },
-  { label: '回収2.5年の例（初期1000、費用600、効果1000）', cost: 600, effect: 1000, initial: 1000 },
+export const ROI_PRESETS: readonly { label: Record<Lang, string>; cost: number; effect: number; initial: number }[] = [
+  { label: { ja: '本文の例（費用600・効果750）', en: 'Example from the text (cost ¥6M, benefit ¥7.5M)', zh: '正文的例子（成本 600、效果 750）' }, cost: 600, effect: 750, initial: 1000 },
+  { label: { ja: '赤字の例（費用500・効果450）', en: 'A loss (cost ¥5M, benefit ¥4.5M)', zh: '亏损的例子（成本 500、效果 450）' }, cost: 500, effect: 450, initial: 1000 },
+  { label: { ja: '回収2.5年の例（初期1000、費用600、効果1000）', en: 'Payback in 2.5 years (initial ¥10M, cost ¥6M, benefit ¥10M)', zh: '2.5 年收回的例子（初期 1000、成本 600、效果 1000）' }, cost: 600, effect: 1000, initial: 1000 },
 ];
 
 export type Payback = { kind: 'never' } | { kind: 'none' } | { kind: 'over20' } | { kind: 'years'; years: number };

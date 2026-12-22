@@ -56,3 +56,21 @@ test('halving-ladder: ln 2 more each row', () => {
   const L = LADDER.map(([, q]) => -Math.log(q));
   assert.deepEqual(L.map(x => x.toFixed(2)), ['0.00', '0.69', '1.39', '2.08', '2.77']);
 });
+
+test('the text helpers and scenes in English and Chinese: no Japanese, the same numbers', () => {
+  const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/, KANA = /[\u3040-\u30ff]/;
+  assert.equal(qText(1e-7, 'ja'), '0.000001 未満');
+  assert.equal(termsText(SCENES.word.p, SCENES.word.A, 'ja'), termsText(SCENES.word.p, SCENES.word.A));
+  for (const lang of ['en', 'zh']) {
+    const no = lang === 'en' ? JAPANESE : KANA;
+    assert.ok(!no.test(qText(1e-7, lang)) && qText(1e-7, lang).includes('0.000001'));
+    assert.equal(qText(0.005, lang), '0.005');
+    assert.equal(termsText(SCENES.weather.p, [0.4, 0.3, 0.3], lang), '= 0.5×(−ln 0.40) + 0.3×(−ln 0.30) + 0.2×(−ln 0.30)');
+    const word = termsText(SCENES.word.p, SCENES.word.A, lang);
+    assert.ok(word.startsWith('= 1.0×(−ln 0.02)') && /p = 0/.test(word) && !no.test(word), word);
+    for (const s of Object.values(SCENES)) {
+      for (const text of [s.name[lang], ...s.labels[lang], s.note[lang]]) assert.ok(!no.test(text), text);
+      assert.equal(s.labels[lang].length, 3);
+    }
+  }
+});

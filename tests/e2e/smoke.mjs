@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { launchBrowser } from './lib/browser.mjs';
 import { appFetch, configureAccess } from '../../scripts/lib/access.mjs';
 import { locales } from '../../src/i18n/routing.ts';
-import { isAiDsPath, pathLocales, publicPaths } from '../../src/lib/seo.ts';
+import { pathLocales, publicPaths } from '../../src/lib/seo.ts';
 import { APP_CATALOG, GRADIENT_DESCENT_PATH } from '../../src/lib/app-catalog.ts';
 
 const base = new URL(process.env.CHECK_BROWSER_BASE_URL ?? 'http://localhost:3002').origin;
@@ -99,15 +99,9 @@ try {
     for (const path of paths) {
       const pathname = `/${locale}${path}`;
       if (!pathLocales(path).includes(locale)) {
+        // A page served in other locales only (a Japan-only exam) 404s here.
         const res = await request(pathname);
-        if (isAiDsPath(path)) {
-          // The AI and data science book's English and Chinese pages: served, never indexed.
-          assert.equal(res.status, 200, pathname);
-          assert.match(res.headers.get('x-robots-tag') ?? '', /noindex/, `${pathname}: kept out of search`);
-        } else {
-          // A page served in other locales only (a Japan-only exam) 404s here.
-          assert.equal(res.status, 404, pathname);
-        }
+        assert.equal(res.status, 404, pathname);
         await res.body?.cancel();
         continue;
       }

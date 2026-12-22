@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  BLANK, FS_CHOICES, chirpHz, ctcCollapse, ctcWrongOrder, mergeRepeats, nextSymbol, spectrogramTiles, stft, toSamples,
+  BLANK, FS_CHOICES, chirpHz, ctcCollapse, ctcWrongOrder, labelTuple, mergeRepeats, nextSymbol, spectrogramTiles, stft, toSamples,
 } from './lesson-demos/apps/speech-math.ts';
 
 const E = BLANK;
@@ -59,4 +59,15 @@ test('ctc-collapse: presets and taps', () => {
   const letters = ['a', 'b', 'c'];
   assert.deepEqual([E, 'a', 'b', 'c'].map(x => nextSymbol(x, letters)), ['a', 'b', 'c', E]);
   assert.equal(nextSymbol('z', letters), E);
+});
+
+test('ctc-collapse: the label sequence in words, in each language', () => {
+  assert.equal(labelTuple(['b', 'a']), '(b, a)');
+  assert.equal(labelTuple([]), '空の列');
+  for (const lang of ['en', 'zh']) {
+    assert.equal(labelTuple(['b', 'a', 'a'], lang), '(b, a, a)');
+    const empty = labelTuple([], lang);
+    assert.ok(empty && !/[\u3040-\u30ff]/.test(empty), `${lang}: ${empty}`);
+    if (lang === 'en') assert.ok(!/[\u3400-\u9fff]/.test(empty));
+  }
 });

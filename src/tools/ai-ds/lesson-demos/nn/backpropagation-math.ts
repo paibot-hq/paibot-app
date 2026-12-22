@@ -1,6 +1,8 @@
 // The numbers behind nn/backpropagation's graph-walker demo (./backpropagation.tsx), apart so that the tests can check them
 // (../../backpropagation-demo.test.mjs). The graph L = (x + y) × z, or with the branch L = (x + y) × z + x × z.
 
+import type { Lang } from '../lang';
+
 export type Mode = 'basic' | 'branch';
 export interface Inputs { x: number; y: number; z: number }
 export const V_MIN = -5, V_MAX = 5;
@@ -27,25 +29,49 @@ export const num = (v: number) => { const r = Number(v.toFixed(4)); return (r ==
 const s = num;
 const term = (v: number) => v < 0 && num(v) !== '0' ? `(${num(v)})` : num(v);
 
+// The rules' words: start at the output; a multiply sends the other value along (to p, 1 × q = gp; to q, 1 × p = gq); an add
+// passes it on (to p and q, g); the gradients of a split path add up.
+const RULES: Record<Lang, { start: string; mul: (p: string, q: string, gp: string, gq: string) => string; add: (p: string, q: string, g: string) => string; sum: (dx: string, dz: string) => string }> = {
+  ja: {
+    start: '出力から始める：∂L/∂L = 1',
+    mul: (p, q, gp, gq) => `乗算は相手の値を掛ける：${p} へ 1 × ${q} = ${gp}、${q} へ 1 × ${p} = ${gq}`,
+    add: (p, q, g) => `加算はそのまま流す：${p} と ${q} へ ${g}`,
+    sum: (dx, dz) => `分かれた道の勾配は足し合わせる：${dx}、${dz}`,
+  },
+  en: {
+    start: 'Start at the output: ∂L/∂L = 1',
+    mul: (p, q, gp, gq) => `Multiplication multiplies by the other value: ${p} gets 1 × ${q} = ${gp}, ${q} gets 1 × ${p} = ${gq}`,
+    add: (p, q, g) => `Addition passes it through: ${p} and ${q} get ${g}`,
+    sum: (dx, dz) => `The gradients of paths that split add up: ${dx}, ${dz}`,
+  },
+  zh: {
+    start: '从输出开始：∂L/∂L = 1',
+    mul: (p, q, gp, gq) => `乘法乘上对方的值：传给 ${p} 的是 1 × ${q} = ${gp}，传给 ${q} 的是 1 × ${p} = ${gq}`,
+    add: (p, q, g) => `加法原样传递：传给 ${p} 和 ${q} 的是 ${g}`,
+    sum: (dx, dz) => `分开的路径上的梯度要相加：${dx}，${dz}`,
+  },
+};
+
 // The backward pass a node at a time, from the output: what each step sends down which edge, and the rule it uses.
-export function backwardSteps(mode: Mode, { x, y, z }: Inputs): Step[] {
+export function backwardSteps(mode: Mode, { x, y, z }: Inputs, lang: Lang = 'ja'): Step[] {
+  const R = RULES[lang];
   const a = x + y;
   if (mode === 'basic') {
     const ga = 1 * z;
     return [
-      { rule: '出力から始める：∂L/∂L = 1', grads: { L: 1 } },
-      { rule: `乗算は相手の値を掛ける：a へ 1 × z = ${s(ga)}、z へ 1 × a = ${s(a)}`, grads: { a: ga, z: a } },
-      { rule: `加算はそのまま流す：x と y へ ${s(ga)}`, grads: { x: ga, y: ga } },
+      { rule: R.start, grads: { L: 1 } },
+      { rule: R.mul('a', 'z', s(ga), s(a)), grads: { a: ga, z: a } },
+      { rule: R.add('x', 'y', s(ga)), grads: { x: ga, y: ga } },
     ];
   }
   const ga = 1 * z;
   return [
-    { rule: '出力から始める：∂L/∂L = 1', grads: { L: 1 } },
-    { rule: '加算はそのまま流す：b と c へ 1', grads: { b: 1, c: 1 } },
-    { rule: `乗算は相手の値を掛ける：a へ 1 × z = ${s(ga)}、z へ 1 × a = ${s(a)}`, grads: { a: ga, z1: a } },
-    { rule: `乗算は相手の値を掛ける：x へ 1 × z = ${s(z)}、z へ 1 × x = ${s(x)}`, grads: { x2: z, z2: x } },
-    { rule: `加算はそのまま流す：x と y へ ${s(ga)}`, grads: { x1: ga, y: ga } },
-    { rule: `分かれた道の勾配は足し合わせる：∂L/∂x = ${s(ga)} + ${term(z)} = ${s(ga + z)}、∂L/∂z = ${s(a)} + ${term(x)} = ${s(a + x)}`, grads: {} },
+    { rule: R.start, grads: { L: 1 } },
+    { rule: R.add('b', 'c', '1'), grads: { b: 1, c: 1 } },
+    { rule: R.mul('a', 'z', s(ga), s(a)), grads: { a: ga, z1: a } },
+    { rule: R.mul('x', 'z', s(z), s(x)), grads: { x2: z, z2: x } },
+    { rule: R.add('x', 'y', s(ga)), grads: { x1: ga, y: ga } },
+    { rule: R.sum(`∂L/∂x = ${s(ga)} + ${term(z)} = ${s(ga + z)}`, `∂L/∂z = ${s(a)} + ${term(x)} = ${s(a + x)}`), grads: {} },
   ];
 }
 

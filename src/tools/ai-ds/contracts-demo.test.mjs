@@ -14,3 +14,17 @@ test('staged-dev: going on and stopping', () => {
   assert.ok(allDone(d));
   assert.deepEqual(stageStates(d), ['done', 'done', 'done', 'done']);
 });
+
+// English and Chinese: no Japanese left, the same stages in the same order.
+import { STAGES, stages } from './lesson-demos/ethics/contracts-math.ts';
+const NOT_EN = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/, NOT_ZH = /[\u3040-\u30ff]/;
+
+test('staged-dev: the stages in English and Chinese', () => {
+  assert.deepEqual(stages(), STAGES);
+  for (const [lang, bad] of [['en', NOT_EN], ['zh', NOT_ZH]]) {
+    const list = stages(lang);
+    assert.deepEqual(list.map(s => s.delegation), STAGES.map(s => s.delegation));
+    for (const s of list) for (const text of [s.name, s.purpose, s.contract]) assert.doesNotMatch(text, bad, `${lang}: ${text}`);
+  }
+  assert.equal(stages('en')[1].name, 'PoC');
+});

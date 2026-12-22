@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
 import { DemoCard, figureStyles as f } from '../../demos/shared';
 import type { LessonDemos } from '../index';
-import { MARK_MEANING, TASKS, TRANSFORMS, VERDICTS, type Mark, type TaskKey, type TransformKey } from './augmentation-math';
+import { useLang, type Lang } from '../lang';
+import { MARK_MEANING, TASKS, TRANSFORMS, VERDICTS, verdict, type Mark, type TaskKey, type TransformKey } from './augmentation-math';
 
 // arch/augmentation's demos. label-check (step 1): pick a task (dogs and cats, handwritten digits, traffic signs) and a
 // transform; the original and the transformed picture (simple icons) side by side, the verdict ○ / △ / × and one sentence
-// why. "まとめを見る" lists every pair, one task per column (one column on a phone).
+// why. "まとめを見る" (Show the summary) lists every pair, one task per column (one column on a phone).
 
 const TRANSFORM_SVG: Record<TransformKey, string | undefined> = {
   flipH: 'translate(100 0) scale(-1 1)',
@@ -15,6 +16,21 @@ const TRANSFORM_SVG: Record<TransformKey, string | undefined> = {
   bright: undefined,
   crop: 'translate(50 50) scale(1.45) translate(-58 -48)',
 };
+const T = {
+  ja: {
+    title: '作業と変換を選んで、ラベルが保たれるか確かめる', task: '作業', transform: '変換', original: '元の画像',
+    after: (label: string) => `変換後（${label}）`, colon: '：', open: 'まとめを見る', close: 'まとめを閉じる',
+  },
+  en: {
+    title: 'Pick a task and a transformation, and check whether the label is kept', task: 'Task', transform: 'Transformation',
+    original: 'Original image', after: (label: string) => `Transformed (${label})`, colon: ': ', open: 'Show the summary', close: 'Hide the summary',
+  },
+  zh: {
+    title: '选择任务和变换，确认标签是否保持不变', task: '任务', transform: '变换', original: '原图',
+    after: (label: string) => `变换后（${label}）`, colon: '：', open: '查看汇总', close: '收起汇总',
+  },
+} satisfies Record<Lang, { title: string; task: string; transform: string; original: string; after: (label: string) => string; colon: string; open: string; close: string }>;
+
 const markTone = (m: Mark) => (m === '○' ? 'var(--success)' : m === '△' ? 'var(--muted)' : 'var(--error)');
 
 // A dog seen from the side (facing right, on the ground), a handwritten 6, a no-right-turn sign.
@@ -59,42 +75,43 @@ function LabelCheck() {
   const [task, setTask] = useState<TaskKey>('pets');
   const [transform, setTransform] = useState<TransformKey>('flipH');
   const [summary, setSummary] = useState(false);
-  const [mark, why] = VERDICTS[task][transform];
-  const tLabel = TRANSFORMS.find(t => t.key === transform)!.label;
+  const lang = useLang(), t = T[lang], meaning = MARK_MEANING[lang];
+  const [mark, why] = verdict(task, transform, lang);
+  const tLabel = TRANSFORMS.find(tr => tr.key === transform)!.label[lang];
   return (
-    <DemoCard title="作業と変換を選んで、ラベルが保たれるか確かめる">
-      <div className={f.row} role="group" aria-label="作業">
-        {TASKS.map(t => <button key={t.key} type="button" className={f.button} aria-pressed={task === t.key} onClick={() => setTask(t.key)}>{t.label}</button>)}
+    <DemoCard title={t.title}>
+      <div className={f.row} role="group" aria-label={t.task}>
+        {TASKS.map(k => <button key={k.key} type="button" className={f.button} aria-pressed={task === k.key} onClick={() => setTask(k.key)}>{k.label[lang]}</button>)}
       </div>
-      <div className={f.row} role="group" aria-label="変換">
-        {TRANSFORMS.map(t => <button key={t.key} type="button" className={f.button} aria-pressed={transform === t.key} onClick={() => setTransform(t.key)}>{t.label}</button>)}
+      <div className={f.row} role="group" aria-label={t.transform}>
+        {TRANSFORMS.map(tr => <button key={tr.key} type="button" className={f.button} aria-pressed={transform === tr.key} onClick={() => setTransform(tr.key)}>{tr.label[lang]}</button>)}
       </div>
       <div className={f.row} style={{ justifyContent: 'center', alignItems: 'center', gap: '.6rem' }}>
-        <Picture task={task} transform={null} label="元の画像" />
+        <Picture task={task} transform={null} label={t.original} />
         <span aria-hidden="true" style={{ fontSize: '1.4rem', color: 'var(--muted)' }}>→</span>
-        <Picture task={task} transform={transform} label={`変換後（${tLabel}）`} />
+        <Picture task={task} transform={transform} label={t.after(tLabel)} />
       </div>
       <p className={f.status} aria-live="polite" style={{ fontWeight: 400 }}>
         <b style={{ color: markTone(mark), fontSize: '1.3rem', marginRight: '.4rem' }}>{mark}</b>
-        <b>{MARK_MEANING[mark]}</b>：{why}
+        <b>{meaning[mark]}</b>{t.colon}{why}
       </p>
       <div className={f.row}>
-        <button type="button" className={f.button} aria-pressed={summary} onClick={() => setSummary(!summary)}>{summary ? 'まとめを閉じる' : 'まとめを見る'}</button>
+        <button type="button" className={f.button} aria-pressed={summary} onClick={() => setSummary(!summary)}>{summary ? t.close : t.open}</button>
       </div>
       {summary && <>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '.8rem' }}>
-          {TASKS.map(t => <table key={t.key} style={{ borderCollapse: 'collapse', fontSize: '.85rem', width: '100%' }}>
-            <caption style={{ textAlign: 'left', fontWeight: 700, padding: '0 0 4px' }}>{t.label}</caption>
+          {TASKS.map(k => <table key={k.key} style={{ borderCollapse: 'collapse', fontSize: '.85rem', width: '100%' }}>
+            <caption style={{ textAlign: 'left', fontWeight: 700, padding: '0 0 4px' }}>{k.label[lang]}</caption>
             <tbody>{TRANSFORMS.map(tr => {
-              const m = VERDICTS[t.key][tr.key][0], on = t.key === task && tr.key === transform;
+              const m = VERDICTS[k.key][tr.key][0], on = k.key === task && tr.key === transform;
               return <tr key={tr.key} style={on ? { background: 'color-mix(in srgb, var(--accent) 14%, transparent)' } : undefined}>
-                <td style={{ padding: '3px 6px', borderBottom: '1px solid var(--line)' }}>{tr.label}</td>
+                <td style={{ padding: '3px 6px', borderBottom: '1px solid var(--line)' }}>{tr.label[lang]}</td>
                 <td style={{ padding: '3px 6px', borderBottom: '1px solid var(--line)', textAlign: 'center', fontWeight: 700, color: markTone(m) }}>{m}</td>
               </tr>;
             })}</tbody>
           </table>)}
         </div>
-        <p className={f.readout}>{(['○', '△', '×'] as const).map(m => <span key={m} className={f.line}><b style={{ color: markTone(m) }}>{m}</b>：{MARK_MEANING[m]}</span>)}</p>
+        <p className={f.readout}>{(['○', '△', '×'] as const).map(m => <span key={m} className={f.line}><b style={{ color: markTone(m) }}>{m}</b>{t.colon}{meaning[m]}</span>)}</p>
       </>}
     </DemoCard>
   );

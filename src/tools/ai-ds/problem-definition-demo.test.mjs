@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MEMBERS, SEGMENTATIONS, classify, needed, sales, salesMan } from './lesson-demos/business/problem-definition-math.ts';
+import { MEMBERS, SEGMENTATIONS, classify, memberText, needed, sales, salesMan } from './lesson-demos/business/problem-definition-math.ts';
 
 test('mece-check: overlaps and leaks of the four splits', () => {
   assert.equal(MEMBERS.length, 12);
@@ -8,7 +8,7 @@ test('mece-check: overlaps and leaks of the four splits', () => {
   assert.ok(MEMBERS.some(m => m.job === '自営業' && m.age >= 40 && m.age < 50), 'a self-employed member in their 40s');
   const got = Object.fromEntries(SEGMENTATIONS.map(s => { const c = classify(s); return [s.id, [c.overlap, c.leak, c.mece]]; }));
   assert.deepEqual(got, { age3: [0, 0, true], job: [3, 5, false], decade: [0, 4, false], area: [2, 6, false] });
-  for (const s of SEGMENTATIONS) assert.equal(classify(s).mece, s.mece, `${s.label}: the answer key`);
+  for (const s of SEGMENTATIONS) assert.equal(classify(s).mece, s.mece, `${s.label.ja}: the answer key`);
 });
 
 test('kpi-tree: sales and what reaches the target', () => {
@@ -25,4 +25,19 @@ test('kpi-tree: sales and what reaches the target', () => {
   assert.deepEqual(needed(k, 3000).inRange, { visitors: false, rate: false, price: false });
   assert.equal(needed(k, 0), null);
   assert.equal(needed(k, Number.NaN), null);
+});
+
+test('mece-check: the members and splits in English and Chinese', () => {
+  const kana = /[\u3040-\u30ff]/, cjk = /[\u3040-\u30ff\u3400-\u9fff]/;
+  assert.equal(memberText(MEMBERS[0]), '22歳 学生 東京');
+  assert.equal(memberText(MEMBERS[0], 'en'), '22, student, Tokyo');
+  assert.equal(memberText(MEMBERS[0], 'zh'), '22岁 学生 东京');
+  for (const lang of ['en', 'zh']) {
+    const bad = lang === 'en' ? cjk : kana;
+    for (const m of MEMBERS) {
+      const text = memberText(m, lang);
+      assert.ok(!bad.test(text) && text.startsWith(String(m.age)), `${lang}: ${text}`);
+    }
+    for (const s of SEGMENTATIONS) for (const text of [s.label[lang], ...s.boxes.map(b => b.label[lang])]) assert.ok(text && !bad.test(text), `${lang}: ${text}`);
+  }
 });

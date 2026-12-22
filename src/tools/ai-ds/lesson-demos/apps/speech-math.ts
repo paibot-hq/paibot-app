@@ -1,5 +1,7 @@
 // The numbers behind apps/speech's demos (./speech.tsx), apart so that the tests can check them (../../speech-demo.test.mjs).
 
+import type { Lang } from '../lang';
+
 // stft-frames: one second of sound (L = fs samples) cut into frames of N samples, S apart, with no padding.
 export const FS_CHOICES = [8000, 16000, 44100] as const;
 
@@ -56,3 +58,7 @@ export function nextSymbol(x: string, letters: readonly string[]) {
   const cycle = [BLANK, ...letters], i = cycle.indexOf(x);
   return cycle[(i + 1) % cycle.length];
 }
+
+// A label sequence as shown: "(b, a, a)", or the empty sequence in words.
+const EMPTY: Record<Lang, string> = { ja: '空の列', en: 'the empty sequence', zh: '空序列' };
+export const labelTuple = (xs: readonly string[], lang: Lang = 'ja') => (xs.length ? `(${xs.join(', ')})` : EMPTY[lang]);

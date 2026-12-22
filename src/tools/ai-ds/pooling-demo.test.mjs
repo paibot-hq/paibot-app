@@ -35,3 +35,11 @@ test('grid: ties take the cell nearest the top left; taps wrap 9 → 0; the shif
   assert.deepEqual(s[0], [0, 2, 1, 0]);
   assert.deepEqual(pool(s, 'max'), [[4, 1], [1, 5]], 'one window keeps its output, three change');
 });
+
+test('grid: the GAP formula in English and Chinese', () => {
+  assert.equal(formula(INITIAL, 'gap', 0, 0), formula(INITIAL, 'gap'), 'ja by default');
+  assert.equal(formula(INITIAL, 'gap', 0, 0, 'en'), '(sum of the 16 cells 32) / 16 = 2');
+  assert.equal(formula(INITIAL, 'gap', 0, 0, 'zh'), '（16 个格子之和 32）/ 16 = 2');
+  assert.equal(formula(INITIAL, 'max', 0, 0, 'en'), 'max(2, 1, 4, 0) = 4');
+  assert.equal(formula(INITIAL, 'avg', 1, 1, 'zh'), '(5 + 2 + 2 + 6) / 4 = 3.75');
+});

@@ -42,3 +42,13 @@ test('ci-rain: the summary line', () => {
   assert.equal(rainSummary({ shown, total: 200, hits: 187 }), '真の平均を含んだ区間：累計 187 / 200 本（93.5%）。図は最新の 100 本');
   assert.equal(rainSummary({ shown: shown.slice(0, 3), total: 3, hits: 2 }), '真の平均を含んだ区間：累計 2 / 3 本（66.7%）');
 });
+
+test('ci-rain: the summary line in en and zh has no Japanese and keeps the numbers', () => {
+  const shown = Array.from({ length: 100 }, () => ({ mean: 50, lo: 46, hi: 54, hit: true }));
+  const en = rainSummary({ shown, total: 200, hits: 187 }, 'en'), zh = rainSummary({ shown, total: 200, hits: 187 }, 'zh');
+  assert.equal(en, 'Intervals containing the true mean: 187 / 200 in all (93.5%). The figure shows the newest 100');
+  assert.equal(zh, '包含真实平均的区间：累计 187 / 200 个（93.5%）。图中为最新的 100 个');
+  assert.equal(rainSummary({ shown: shown.slice(0, 3), total: 3, hits: 2 }, 'en'), 'Intervals containing the true mean: 2 / 3 in all (66.7%)');
+  for (const s of [en, rainSummary(EMPTY, 'en')]) assert.ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(s));
+  for (const s of [zh, rainSummary(EMPTY, 'zh')]) assert.ok(!/[\u3040-\u30ff]/.test(s));
+});
