@@ -17,14 +17,14 @@ export default function WorkshopEntry() {
         <div className={hub.courseTop}>
           <span className={hub.courseBadge} data-course="ai-ds">AI</span>
           <div className={hub.metaRow}>
-            <span className={hub.metaChip}>課題{total}つ・{WORKSHOPS.length}つ公開中</span>
+            <span className={hub.metaChip}>課題{total}つ{total > WORKSHOPS.length && `・${WORKSHOPS.length}つ公開中`}</span>
             <span className={hub.metaChip}>1回10分</span>
           </div>
         </div>
         <h3 className={hub.courseTitle}><Link href={WORKSHOP_BASE}>{WORKSHOPS_NAME}</Link></h3>
         <p className={hub.courseDesc}>数学に自信がなくても大丈夫。小さなAIを1つずつ作りながら、要る数学をその場で学びます。{jaOnly}</p>
         <div className={hub.shortcutsBlock}>
-          <span className={hub.shortcutsLabel}>公開中の課題</span>
+          <span className={hub.shortcutsLabel}>課題から選ぶ</span>
           <div className={hub.shortcuts}>
             {WORKSHOPS.map(w => <Link key={w.id} href={workshopPath(w.id)} className={hub.shortcutPill}>課題{w.number} {w.title}</Link>)}
           </div>

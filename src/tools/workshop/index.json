@@ -1,0 +1,478 @@
+[
+ {
+  "id": "rent",
+  "number": 1,
+  "title": "家賃を予測する",
+  "tagline": "広さを入れると家賃の目安が出る予測器を、5回で自分で作ります。",
+  "goal": "完成すると、データにない部屋の家賃も式で予測できるようになります。",
+  "math": [
+   "一次関数",
+   "Σ（全部足す）",
+   "平均",
+   "二乗"
+  ],
+  "ai": "線形回帰（最小二乗法）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "完成形を見る",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/ml/learning-types"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "直線で予測する",
+    "minutes": 10,
+    "textbook": [
+     "/math/linear-function/slope",
+     "/math/linear-function/two-points"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "外れを測る",
+    "minutes": 10,
+    "textbook": [
+     "/math/data/average",
+     "/math/sequence/sigma"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "外れを二乗する理由",
+    "minutes": 10,
+    "textbook": [
+     "/math/square-function/graph",
+     "/ai-ds/eval/regression-metrics"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "一番合う直線を探す",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/ml/linear-regression",
+     "/math/quadratic-function/max-min"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "descent",
+  "number": 2,
+  "title": "予測を良くする",
+  "tagline": "手でスライダーを動かす代わりに、AIが自分で誤差を減らしていく仕組みを、5回で作ります。",
+  "goal": "完成すると、課題1の家賃の直線を、AIが自分で見つけられるようになります。",
+  "math": [
+   "傾き",
+   "微分",
+   "二次関数"
+  ],
+  "ai": "勾配降下法",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "誤差の谷を見る",
+    "minutes": 10,
+    "textbook": [
+     "/math/quadratic-function/graph"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "足元の傾きを測る",
+    "minutes": 10,
+    "textbook": [
+     "/math/derivative/tangent",
+     "/math/square-function/rate-of-change"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "傾きの式を見つける",
+    "minutes": 10,
+    "textbook": [
+     "/math/derivative/polynomial",
+     "/math/expansion/square"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "一歩ずつ下りる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/linalg/gradients",
+     "/ai-ds/nn/optimizers"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "AIに直線を探させる",
+    "minutes": 10,
+    "textbook": [
+     "/math/multivariable/partial",
+     "/ai-ds/ml/linear-regression"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spam",
+  "number": 3,
+  "title": "スパムを見分ける",
+  "tagline": "メールがスパムかどうかを、確率で答えるフィルターを、5回で作ります。",
+  "goal": "完成すると、「スパムの確率 90%」という答えの意味と、AIがそれをどう学んだかを説明できるようになります。",
+  "math": [
+   "確率",
+   "指数",
+   "対数"
+  ],
+  "ai": "ロジスティック回帰（シグモイド・交差エントロピー）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "答えを確率で出す",
+    "minutes": 10,
+    "textbook": [
+     "/math/probability/relative-frequency",
+     "/math/ratio/percent"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "点数を確率に変える",
+    "minutes": 10,
+    "textbook": [
+     "/math/exp-log/exponent",
+     "/ai-ds/nn/activations"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "確率を採点する",
+    "minutes": 10,
+    "textbook": [
+     "/math/exp-log/log",
+     "/ai-ds/info/cross-entropy"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "フィルターに学ばせる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/ml/logistic-regression",
+     "/math/derivative/transcendental"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "どこで線を引く？",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/eval/classification-metrics",
+     "/ai-ds/eval/roc-auc"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "digits",
+  "number": 4,
+  "title": "手書き数字を読む",
+  "tagline": "書いた数字を読みとる小さなニューラルネットの中身を、5回で組み立てます。",
+  "goal": "最後に、いちばん小さなネットを自分の手で1回学習させます。大きなAIの学習も、していることは同じです。",
+  "math": [
+   "ベクトル",
+   "行列の積",
+   "連鎖律（微分のかけ算）"
+  ],
+  "ai": "ニューラルネット（誤差逆伝播）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "AIの目に見えているもの",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/apps/image-recognition",
+     "/ai-ds/history/deep-learning-history"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "1個のニューロン",
+    "minutes": 10,
+    "textbook": [
+     "/math/vector/dot-product",
+     "/ai-ds/nn/perceptron"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "ニューロンを並べる",
+    "minutes": 10,
+    "textbook": [
+     "/math/matrix/operations",
+     "/ai-ds/nn/activations"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "責任を逆向きにたどる",
+    "minutes": 10,
+    "textbook": [
+     "/math/derivative/chain-rule",
+     "/ai-ds/nn/backpropagation"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "ネットを1回学習させる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/nn/optimizers",
+     "/ai-ds/arch/convolution"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "similar",
+  "number": 5,
+  "title": "似ている文章を探す",
+  "tagline": "言葉が違っても、意味の近い文章を見つける検索を、5回で組み立てます。",
+  "goal": "完成すると、2つの文章の近さを数で比べ、AIが「意味」をどう扱っているかを説明できるようになります。",
+  "math": [
+   "ベクトルの長さ",
+   "内積",
+   "コサイン"
+  ],
+  "ai": "埋め込み（意味の検索）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "言葉が違うのに、見つかる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/apps/nlp"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "文章を矢印にする",
+    "minutes": 10,
+    "textbook": [
+     "/math/vector/components",
+     "/math/pythagoras/sides"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "内積で比べる",
+    "minutes": 10,
+    "textbook": [
+     "/math/vector/dot-product"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "向きだけを比べる",
+    "minutes": 10,
+    "textbook": [
+     "/math/vector/angle",
+     "/ai-ds/linalg/distances"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "意味の地図",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/apps/nlp",
+     "/ai-ds/ml/knn"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nextword",
+  "number": 6,
+  "title": "次の言葉を選ぶ",
+  "tagline": "ChatGPTのような文章を書くAIの中身を、小さく作りながら5回でのぞきます。",
+  "goal": "完成すると、AIが次の言葉をどう選んでいるのか、なぜもっともらしい間違いをするのかを説明できるようになります。",
+  "math": [
+   "確率分布",
+   "指数",
+   "内積"
+  ],
+  "ai": "softmax・attention・Transformer",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "次に来る言葉を当てる",
+    "minutes": 10,
+    "textbook": [
+     "/math/combinatorics/probability",
+     "/ai-ds/stats/distributions"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "点数を確率の一覧にする",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/nn/activations",
+     "/ai-ds/info/cross-entropy"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "どう選ぶ？",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/apps/generative-models",
+     "/ai-ds/apps/nlp"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "まわりの言葉を見る",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/arch/attention",
+     "/math/vector/dot-product"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "小さなChatGPT",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/arch/transformer",
+     "/ai-ds/ethics/generative-ai-risks"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "summary",
+  "number": 7,
+  "title": "データを要約する",
+  "tagline": "列がたくさんある表を、大事な情報をなるべく残したまま、1枚の地図にまとめます。",
+  "goal": "完成すると、5つの列を2本の軸にまとめ、その軸が何を表しているかを自分で読みとれるようになります。",
+  "math": [
+   "分散",
+   "共分散",
+   "固有値・固有ベクトル"
+  ],
+  "ai": "主成分分析（PCA）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "列が多すぎる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/data/visualization",
+     "/math/data/average"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "散らばりは、情報",
+    "minutes": 10,
+    "textbook": [
+     "/math/statistics/variance",
+     "/ai-ds/stats/descriptive"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "いっしょに動く列",
+    "minutes": 10,
+    "textbook": [
+     "/math/statistics/correlation",
+     "/ai-ds/stats/correlation"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "いちばん散らばる向き",
+    "minutes": 10,
+    "textbook": [
+     "/math/eigen/eigenvectors",
+     "/ai-ds/linalg/eigen"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "5列を、2本の軸に",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/ml/dimensionality-reduction",
+     "/math/eigen/diagonalize"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trust",
+  "number": 8,
+  "title": "結果を信じていいか",
+  "tagline": "「精度95%」「売上2倍」。そんな数字の確かめ方を、5回で身につけます。",
+  "goal": "完成すると、AIや実験の結果を見て、「信じる前に何を聞けばいいか」を自分で言えるようになります。",
+  "math": [
+   "割合",
+   "標準誤差（推定）",
+   "仮説検定"
+  ],
+  "ai": "評価指標・過学習・A/Bテスト",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "「精度95%」のわな",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/eval/classification-metrics"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "丸暗記を見破る",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/eval/overfitting",
+     "/ai-ds/eval/validation"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "たまたまの幅",
+    "minutes": 10,
+    "textbook": [
+     "/math/inference/estimation",
+     "/ai-ds/stats/estimation"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "差は、本物か",
+    "minutes": 10,
+    "textbook": [
+     "/math/inference/testing",
+     "/ai-ds/stats/testing"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "数字に質問する",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/stats/correlation",
+     "/ai-ds/data/bias"
+    ]
+   }
+  ]
+ }
+]
