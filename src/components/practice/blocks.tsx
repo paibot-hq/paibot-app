@@ -26,7 +26,12 @@ function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
 }
 
 // A cell of a few letters or a number stays on one line; a longer one wraps, but not to a column one letter wide (the table scrolls).
-const isLong = (cell: string) => [...cell.replace(/\$[^$]*\$/g, '')].reduce((width, c) => width + (c.charCodeAt(0) > 255 ? 2 : 1), 0) > 10 || undefined;
+// The width is in half-width letters, with a formula counted roughly by the symbols it draws. A word of a middle length wraps on a phone only.
+const shown = (cell: string) => cell.replace(/\$([^$]*)\$/g, (_, tex: string) => tex.replace(/\\(?:overline|mathrm|text|mathrel|frac|sqrt)\b/g, '').replace(/\\[a-z]+/gi, 'x').replace(/[\s{}\\]/g, ''));
+const lengthOf = (cell: string) => {
+  const width = [...shown(cell)].reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2fff ? 2 : 1), 0);
+  return width > 10 ? 'long' : width > 6 && /[^\x20-\x7e−＋]|\$/.test(cell) ? 'middle' : undefined;
+};
 
 function Table({ block }: { block: Extract<PracticeBlock, { table: string[][] }> }) {
   const head = block.head === false ? null : block.table[0];
@@ -34,8 +39,8 @@ function Table({ block }: { block: Extract<PracticeBlock, { table: string[][] }>
   return <figure className={styles.block}>
     <Caption text={block.caption} />
     <div className={styles.scroll} tabIndex={0}><table className={styles.table}>
-      {head && <thead><tr>{head.map((cell, at) => <th key={at} scope="col" data-long={isLong(cell)}><MathText text={cell} /></th>)}</tr></thead>}
-      <tbody>{rows.map((row, at) => <tr key={at}>{row.map((cell, i) => <td key={i} data-long={isLong(cell)}><MathText text={cell} /></td>)}</tr>)}</tbody>
+      {head && <thead><tr>{head.map((cell, at) => <th key={at} scope="col" data-length={lengthOf(cell)}><MathText text={cell} /></th>)}</tr></thead>}
+      <tbody>{rows.map((row, at) => <tr key={at}>{row.map((cell, i) => <td key={i} data-length={lengthOf(cell)}><MathText text={cell} /></td>)}</tr>)}</tbody>
     </table></div>
   </figure>;
 }
