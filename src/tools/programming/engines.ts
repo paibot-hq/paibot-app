@@ -9,10 +9,10 @@ import type { CourseId } from './catalog';
 import { typeItem } from './type-item';
 import { OTHER_SHOP, SHOP } from './shop';
 import type { Exercise } from './types';
-import { createLessonWorker } from './worker.client';
+import { createLessonWorker, createRustWorker } from './worker.client';
 
 // How each course's code is run and judged: always in the learner's own browser, in a worker that loads when the first cell of a page
-// is about to run (Python's interpreter is some 12 MB) and is shared by the page's cells. Code that has not ended after LIMIT is
+// is about to run (Python's interpreter is some 12 MB, Rust's 45) and is shared by the page's cells. Code that has not ended after LIMIT is
 // stopped, an endless loop included. A language is added by an Engine here (and its editor's facts in
 // ./cell.tsx): `runner` from lib/code-runner.ts (or lib/js-runner.ts for JavaScript and TypeScript, a new worker each run), and `check`,
 // what its worker needs besides the code: the page the code works on (JavaScript) and, for an exercise, what to judge it by once the
@@ -51,4 +51,8 @@ export const ENGINES: Record<CourseId, (setup?: string) => Engine> = {
   }),
   javascript: () => ({ runner: jsRunner(undefined, { create: createLessonWorker, limit: LIMIT }), check: jsCheck }),
   typescript: () => ({ runner: jsRunner(lessonCompiler(), { create: createLessonWorker, limit: LIMIT }), check: jsCheck }),
+  rust: () => ({
+    runner: workerRunner(createRustWorker, (code, _stdin, check) => ({ code, check }), { limit: LIMIT }),
+    check: ({ exercise }) => { const { out, tests, set } = exercise?.check ?? {}; return exercise && { solution: exercise.answer, out, tests, set }; },
+  }),
 };

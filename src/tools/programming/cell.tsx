@@ -18,14 +18,17 @@ const EDITOR: Record<CourseId, { name: string; indent: string; opensBlock: RegEx
   python: { name: 'Python', indent: '    ', opensBlock: /:$/, keys: ['(', ')', '[', ']', '{', '}', '"', ':', '=', '_', '#'] },
   javascript: { name: 'JavaScript', indent: '  ', opensBlock: /[{[(]$|=>$/, keys: ['(', ')', '{', '}', '[', ']', '=', '>', '"', '`', '$', ';', ':', '.'] },
   typescript: { name: 'TypeScript', indent: '  ', opensBlock: /[{[(]$|=>$/, keys: ['(', ')', '{', '}', '[', ']', '<', '>', '=', ':', '|', '?', '"', '`', '$', ';', '.'] },
+  rust: { name: 'Rust', indent: '    ', opensBlock: /[{[(]$|=>$/, keys: ['(', ')', '{', '}', '&', '!', '"', ';', ':', '=', '<', '>', '|', '[', ']', '_', '.', '?', "'", '*'] },
   sql: { name: 'SQL', indent: '  ', opensBlock: /\($/, keys: ['*', ',', "'", '(', ')', '=', '<', '>', '.', '_', ';'] },
 };
 // Nothing printed by a program that ended, and one that did not end.
 const WORDS: Record<CourseId, { nothing: string; endless: string }> = (() => {
   const program = { nothing: '（画面には何も出ていません）', endless: 'くり返しが終わっていないようです。くり返しの中で、いつか条件が変わるようになっているか見てください。' };
   return { python: program, javascript: { nothing: '（console.log で表示したものはありません）', endless: 'くり返しが終わっていないようです。くり返しの中で、いつか条件が変わるようになっているか、setInterval を止めているか見てください。' },
-    typescript: { ...program, nothing: '（console.log で表示したものはありません）' }, sql: { nothing: '（結果の表はありません）', endless: '終わらない問い合わせになっているようです。表のつなぎ方を見直してください。' } };
+    rust: { ...program, nothing: '（println! で表示したものはありません）' }, typescript: { ...program, nothing: '（console.log で表示したものはありません）' }, sql: { nothing: '（結果の表はありません）', endless: '終わらない問い合わせになっているようです。表のつなぎ方を見直してください。' } };
 })();
+// What is loaded before the first run where that is a lot: said first, and loaded only once the learner asks for a run.
+export const HEAVY: Partial<Record<CourseId, string>> = { rust: 'はじめて実行するときだけ、Rust を動かす部品（約45MB）を読み込みます。Wi-Fi につないでおくと安心です。2回目からは、読み込んだものを使います。' };
 const storageKey = (id: string) => `programming:v1:${id}`;
 const read = (id: string) => { try { return localStorage.getItem(storageKey(id)); } catch { return null; } };
 const write = (id: string, code: string | null) => { try { if (code === null) localStorage.removeItem(storageKey(id)); else localStorage.setItem(storageKey(id), code); } catch { /* storage blocked */ } };
@@ -79,7 +82,7 @@ export default function CodeCell({ id, start, exercise, page, onSolved }: { id: 
   const words = error && 'text' in error ? explainError(session.course, error.text) : null;
   const report = outcome?.check;
   return <div className={styles.cell} data-cell={id} data-state={report ? (report.ok ? 'right' : 'wrong') : undefined}>
-    <CodeEditor value={code} onChange={edit} onRun={run} onFocus={session.prepare} indent={indent} opensBlock={opensBlock}
+    <CodeEditor value={code} onChange={edit} onRun={run} onFocus={HEAVY[session.course] ? undefined : session.prepare} indent={indent} opensBlock={opensBlock}
       errorLine={outcome?.line ?? null} label={exercise ? `${exercise.title}のコード` : 'コード'} rows={code.split('\n').length + 1} inputRef={editor} />
     <div className={styles.keys} aria-label="記号を入れる" role="group">
       <button type="button" onClick={() => insert(indent)}>字下げ</button>
@@ -90,14 +93,14 @@ export default function CodeCell({ id, start, exercise, page, onSolved }: { id: 
         : <button type="button" className={playground.run} onClick={run} disabled={session.running !== null}>▶ {exercise ? '実行して答え合わせ' : '実行'}</button>}
       {code !== start && !mine && <button type="button" className={playground.secondary} onClick={reset}>最初のコードに戻す</button>}
       <span className={styles.status} role="status" data-programming="status">
-        {mine ? (session.loading === 'loading' ? `${name} を準備しています…（最初だけ少しかかります）` : '実行中…')
+        {mine ? (session.loading === 'loading' ? `${name} を準備しています…（最初だけ${HEAVY[session.course] ? '、通信に時間がかかります' : '少しかかります'}）` : '実行中…')
           : result === 'failed' ? `${name} を読み込めませんでした。通信を確かめて、もう一度押してください。`
             : result === 'stopped' ? '停止しました'
               : outcome?.timedOut ? '終わらないので止めました' : ''}
       </span>
     </div>
     {page !== undefined && <PageView html={page} shown={shown} running={mine} />}
-    {output && (output.length > 0 || (outcome && page === undefined)) && <div className={`${playground.result} ${styles.output}`} data-programming="output" aria-label="実行結果" role="region">
+    {output && (output.length > 0 || (outcome && page === undefined)) && <div className={`${playground.result} ${styles.output}`} data-programming="output" data-course={session.course} aria-label="実行結果" role="region">
       <CodeOutput items={output} />
       {output.length === 0 && <p className={playground.empty}>{outcome?.ok ? WORDS[session.course].nothing : '（ここまでの出力はありません）'}</p>}
     </div>}

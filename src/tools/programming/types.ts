@@ -1,12 +1,12 @@
 // The programming lessons (/programming): short lessons in which the learner writes code and runs it on the page. A course is a
 // language; its lessons are listed in ./catalog.ts and written in ./lessons/<course>/<lesson>.ts. Text is Japanese, with `code`,
 // **bold** and $...$ TeX inline (./inline.tsx). Every sample and answer is run by programming.test.mjs (SQL, and the shape of all),
-// javascript.test.mjs (JavaScript, TypeScript) and scripts/verify_programming.py (Python), so what the text says a program prints is what it prints.
+// javascript.test.mjs (JavaScript, TypeScript), rust.test.mjs (Rust) and scripts/verify_programming.py (Python), so what the text says a program prints is what it prints.
 
 import type { Visit } from '../../lib/js-judge';
 
 // What an exercise's answer is compared by. The expected values are never written down: the reference answer is run beside the
-// learner's code (./judge.py, src/lib/sql-judge.ts, src/lib/js-judge.ts), so any other way of writing it that gives the same results is right.
+// learner's code (./judge.py, src/lib/sql-judge.ts, src/lib/js-judge.ts, ./rust/judge.ts), so any other way of writing it that gives the same results is right.
 
 export interface PythonCheck {
   out?: true; // what it prints

@@ -7,7 +7,7 @@ import workshop from '../workshop/workshop.module.css';
 import { Link } from '../../i18n/navigation';
 import ProgrammingBreadcrumb from './breadcrumb';
 import { PROGRAMMING_NAME, coursePath, findCourse, lessonsOf } from './catalog';
-import CodeCell from './cell';
+import CodeCell, { HEAVY } from './cell';
 import Inline from './inline';
 import { loadLesson } from './lessons.server';
 import { useSolved } from './progress';
@@ -53,6 +53,7 @@ export default function ProgrammingLesson() {
           {lesson.lead.map((text, i) => <p key={i}><Inline text={text} /></p>)}
           <p className={styles.make}><span>今日作るもの</span><Inline text={lesson.make} /></p>
           {course.id === 'sql' && <ShopTables />}
+          {HEAVY[course.id] && <p className={styles.tip}>{HEAVY[course.id]}</p>}
           <ol className={lessonStyles.steps}>
             {lesson.steps.map((step, index) => <li key={index} id={`step-${index + 1}`} className={lessonStyles.step}>
               <h2 className={lessonStyles.stepHeading}><span className={lessonStyles.stepNumber}>{index + 1}</span><span><Inline text={step.heading} /></span></h2>

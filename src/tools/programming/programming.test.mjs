@@ -74,7 +74,7 @@ test('the links lead to pages that exist, and the textbook pages and the lessons
     assert.ok(exists(href), href);
     assert.ok(list.some(([course, id]) => lessons[course][id].links?.some(link => link.href === href)), `no lesson of ${href} links back`);
   }
-  for (const course of COURSES) assert.ok(exists(course.playground.href));
+  for (const course of COURSES) if (course.playground) assert.ok(exists(course.playground.href));
 });
 
 const SQL = await initSqlJs();
@@ -154,6 +154,7 @@ test('the errors a beginner meets are explained', () => {
     ['python', "NameError: name 'pritn' is not defined", 'pritn'], ['python', "NameError: name 'true' is not defined", 'True'],
     ['python', "SyntaxError: '(' was never closed", '('], ['python', 'IndexError: list index out of range', '長さ'],
     ['python', "KeyError: 'x'", "'x'"], ['sql', 'no such column: nmae (line 1)', 'nmae'], ['sql', 'near "FORM": syntax error (line 2)', 'FORM'],
+    ['rust', 'error[E0382]: borrow of moved value: `name`\n --> main.rs:4:15', 'name'], ['rust', "thread 'main' panicked at main.rs:3:\nindex out of bounds: the len is 3 but the index is 3", '長さ'],
   ]) assert.ok(explainError(course, message)?.includes(words), message);
   assert.equal(explainError('python', 'SomethingElse: x'), null);
 });

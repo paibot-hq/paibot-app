@@ -44,7 +44,7 @@ export default function ProgrammingCourse() {
             </li>)}
           </ol>
         </section>)}
-        <p className={workshop.note}>自由に書いて試したいときは、<Link href={course.playground.href}>{course.playground.label}</Link>のページもあります。</p>
+        {course.playground && <p className={workshop.note}>自由に書いて試したいときは、<Link href={course.playground.href}>{course.playground.label}</Link>のページもあります。</p>}
       </div>
     </ToolLayout>
   </>;
