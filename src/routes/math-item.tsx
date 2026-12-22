@@ -2,6 +2,8 @@ import { redirect } from 'react-router';
 import { useLocale, useTranslations } from 'use-intl';
 import { useMathQuestions } from '../components/math-questions';
 import LearnConnections from '../components/learn-connections';
+import KakomonCheck from '../tools/kakomon/check';
+import { kakomonFor } from '../tools/kakomon/problems';
 import WorkshopLinks from '../tools/workshop/links';
 import MathText from '../components/math-text';
 import LessonFigureView from '../components/math-lesson-figure';
@@ -54,6 +56,7 @@ export async function loader(args: Route.LoaderArgs) {
   return {
     neighbors: { previous: entry.unit.items[entry.unit.items.indexOf(entry.item) - 1]?.id ?? null, next: entry.unit.items[entry.unit.items.indexOf(entry.item) + 1]?.id ?? null },
     kind: entry.unit.kind, example, twoLayer, lesson: lesson ? { sections: lesson.sections, examples: lesson.examples } : null, points: twoLayer || lesson?.sections.length ? [] : keyPoints(entry.unit.id, entry.item.id), unitId: entry.unit.id, itemId: entry.item.id, published: entry.unit.status === 'published', grade: jpGrade(entry.unit.id, entry.item.id),
+    kakomon: kakomonFor(params.locale, `/math/${entry.unit.id}/${entry.item.id}`),
     sets: entry.item.sets.map(set => ({ id: set.id, playable: playable.includes(`${entry.unit.id}/${entry.item.id}/${set.id}`), record: records[set.id], tiers: tiers[set.id] })),
   };
 }
@@ -61,7 +64,7 @@ export async function loader(args: Route.LoaderArgs) {
 const renderDemo = (id: string) => <MathLessonDemo id={id} />;
 const renderFigure = (figure: PracticeLessonFigure) => <LessonFigureView figure={figure as unknown as LessonFigureText} />;
 
-export default function MathItem({ loaderData: { unitId, itemId, published, grade, sets, kind, example, twoLayer, lesson, points, neighbors } }: Route.ComponentProps) {
+export default function MathItem({ loaderData: { unitId, itemId, published, grade, sets, kind, example, twoLayer, lesson, points, neighbors, kakomon } }: Route.ComponentProps) {
   const locale = useLocale();
   const t = useTranslations('App.math') as unknown as DynamicT;
   const tq = useTranslations('App.math.quiz');
@@ -139,6 +142,7 @@ export default function MathItem({ loaderData: { unitId, itemId, published, grad
           <p className={styles.exampleNote}><span className={styles.noteLabel}>{ti('explanation')}</span><MathText text={text(item.note)} /></p>
         </div>)}
       </section>}
+      <KakomonCheck views={kakomon} />
       <h2 id="practice" className={styles.choose}>{tq('chooseSet')}</h2>
       <ul className={styles.sets}>
         {sets.map(set => { const { id, playable, record, tiers } = set; const done = isDone(set); return (

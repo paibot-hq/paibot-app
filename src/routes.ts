@@ -50,6 +50,8 @@ export default [
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),
     route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
+    // Past questions of the 基本情報技術者試験 as the lessons' check questions (src/tools/kakomon/): a trial, not in the app catalog either.
+    route('kakomon', 'tools/kakomon/home.tsx'),
     route('favorites', 'routes/favorites.ts'),
     route('apps', 'routes/apps.tsx'),
     route('daily', 'routes/site-redirect.ts', { id: 'site-redirect/daily' }),

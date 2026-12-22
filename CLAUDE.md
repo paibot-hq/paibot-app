@@ -127,6 +127,15 @@ question, three steps (paragraphs, a guess to make before the demo, a demo from 
 links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
 shape is meant for computer science later.
 
+## Past questions
+
+`src/tools/kakomon/` (a trial, 試作中): twenty published questions of the 基本情報技術者試験, each tied to the lesson it checks (`lesson` in
+`problems.json`). They show on that lesson's Japanese page between the lesson and the practice sets (`check.tsx`, from the loaders of
+`tools/ai-ds/item.tsx` and `routes/math-item.tsx`) and all together on `/kakomon` (`home.tsx`; noindex, `paths.ts`; not in the app catalog).
+The questions are IPA's: copy them exactly as printed from the paper on ipa.go.jp, commas (，) included, never from another site;
+keep the source line as IPA's FAQ asks (year, term, exam, part, number), say any change in `changes` (a figure drawn again is one), and
+take the answer from IPA's answer sheet. The explanations are ours. `kakomon.test.mjs` checks all of this it can.
+
 ## Math project
 
 Math is organized unit → learning item → practice set, all in
