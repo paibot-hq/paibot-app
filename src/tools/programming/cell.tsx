@@ -7,6 +7,7 @@ import { markPracticeDone } from '../../lib/practice-progress';
 import { PROGRAMMING_PROGRESS, type CourseId } from './catalog';
 import { explainError } from './explain-error';
 import Inline from './inline';
+import PageView from './page-view';
 import { useSession } from './session';
 import type { Exercise } from './types';
 import styles from './programming.module.css';
@@ -15,25 +16,38 @@ import styles from './programming.module.css';
 // on a phone's keyboard.
 const EDITOR: Record<CourseId, { name: string; indent: string; opensBlock: RegExp; keys: string[] }> = {
   python: { name: 'Python', indent: '    ', opensBlock: /:$/, keys: ['(', ')', '[', ']', '{', '}', '"', ':', '=', '_', '#'] },
+  javascript: { name: 'JavaScript', indent: '  ', opensBlock: /[{[(]$|=>$/, keys: ['(', ')', '{', '}', '[', ']', '=', '>', '"', '`', '$', ';', ':', '.'] },
+  typescript: { name: 'TypeScript', indent: '  ', opensBlock: /[{[(]$|=>$/, keys: ['(', ')', '{', '}', '[', ']', '<', '>', '=', ':', '|', '?', '"', '`', '$', ';', '.'] },
   sql: { name: 'SQL', indent: '  ', opensBlock: /\($/, keys: ['*', ',', "'", '(', ')', '=', '<', '>', '.', '_', ';'] },
 };
+// Nothing printed by a program that ended, and one that did not end.
+const WORDS: Record<CourseId, { nothing: string; endless: string }> = (() => {
+  const program = { nothing: '（画面には何も出ていません）', endless: 'くり返しが終わっていないようです。くり返しの中で、いつか条件が変わるようになっているか見てください。' };
+  return { python: program, javascript: { nothing: '（console.log で表示したものはありません）', endless: 'くり返しが終わっていないようです。くり返しの中で、いつか条件が変わるようになっているか、setInterval を止めているか見てください。' },
+    typescript: { ...program, nothing: '（console.log で表示したものはありません）' }, sql: { nothing: '（結果の表はありません）', endless: '終わらない問い合わせになっているようです。表のつなぎ方を見直してください。' } };
+})();
 const storageKey = (id: string) => `programming:v1:${id}`;
 const read = (id: string) => { try { return localStorage.getItem(storageKey(id)); } catch { return null; } };
 const write = (id: string, code: string | null) => { try { if (code === null) localStorage.removeItem(storageKey(id)); else localStorage.setItem(storageKey(id), code); } catch { /* storage blocked */ } };
 
 // Code on the page that runs: a sample to try and change, or an exercise (`exercise`), whose code is then compared with the answer's
-// results. What is written is kept in this browser. `id` is "<course>/<lesson>/<cell>".
-export default function CodeCell({ id, start, exercise, onSolved }: { id: string; start: string; exercise?: Exercise; onSolved?: () => void }) {
+// results. What is written is kept in this browser. `id` is "<course>/<lesson>/<cell>"; `page` is the HTML the code works on.
+export default function CodeCell({ id, start, exercise, page, onSolved }: { id: string; start: string; exercise?: Exercise; page?: string; onSolved?: () => void }) {
   const session = useSession();
   const { name, indent, opensBlock, keys } = EDITOR[session.course];
   const [code, setCode] = useState(start);
   const [output, setOutput] = useState<OutputItem[] | null>(null);
   const [result, setResult] = useState<RunResult | 'failed' | 'stopped' | null>(null);
   const [hints, setHints] = useState(0);
+  const [shown, setShown] = useState<Extract<OutputItem, { kind: 'page' }> | null>(null);
+  const live = useRef<Extract<OutputItem, { kind: 'page' }>['page'] | null>(null);
   const editor = useRef<HTMLTextAreaElement | null>(null);
   const stopped = useRef(false);
   const mine = session.running === id;
 
+  // The page of the last run answers until the next one, or until the learner leaves.
+  const closePage = () => { live.current?.close(); live.current = null; setShown(null); };
+  useEffect(() => () => { live.current?.close(); live.current = null; }, [id]);
   useEffect(() => {
     setCode(read(id) ?? start);
     setOutput(null); setResult(null); setHints(0);
@@ -43,13 +57,16 @@ export default function CodeCell({ id, start, exercise, onSolved }: { id: string
   async function run() {
     if (session.running) return;
     stopped.current = false;
+    closePage();
     setOutput([]);
     setResult(null);
-    const outcome = await session.run(id, code, exercise, item => setOutput(list => [...(list ?? []), item]));
+    const outcome = await session.run(id, code, { exercise, page }, item => {
+      if (item.kind === 'page') { live.current = item.page; setShown(item); } else setOutput(list => [...(list ?? []), item]);
+    });
     setResult(stopped.current ? 'stopped' : outcome ?? 'failed');
     if (outcome?.check?.ok) { markPracticeDone(PROGRAMMING_PROGRESS, id); onSolved?.(); }
   }
-  const reset = () => { edit(start); setOutput(null); setResult(null); };
+  const reset = () => { edit(start); closePage(); setOutput(null); setResult(null); };
   const insert = (text: string) => {
     const element = editor.current;
     if (!element) return;
@@ -79,11 +96,12 @@ export default function CodeCell({ id, start, exercise, onSolved }: { id: string
               : outcome?.timedOut ? '終わらないので止めました' : ''}
       </span>
     </div>
-    {output && (output.length > 0 || outcome) && <div className={`${playground.result} ${styles.output}`} data-programming="output" aria-label="実行結果" role="region">
+    {page !== undefined && <PageView html={page} shown={shown} running={mine} />}
+    {output && (output.length > 0 || (outcome && page === undefined)) && <div className={`${playground.result} ${styles.output}`} data-programming="output" aria-label="実行結果" role="region">
       <CodeOutput items={output} />
-      {output.length === 0 && <p className={playground.empty}>{outcome?.ok ? (session.course === 'python' ? '（画面には何も出ていません）' : '（結果の表はありません）') : '（ここまでの出力はありません）'}</p>}
+      {output.length === 0 && <p className={playground.empty}>{outcome?.ok ? WORDS[session.course].nothing : '（ここまでの出力はありません）'}</p>}
     </div>}
-    {outcome?.timedOut && <p className={styles.help}>{session.course === 'python' ? 'くり返しが終わっていないようです。くり返しの中で、いつか条件が変わるようになっているか見てください。' : '終わらない問い合わせになっているようです。表のつなぎ方を見直してください。'}</p>}
+    {outcome?.timedOut && <p className={styles.help}>{WORDS[session.course].endless}</p>}
     {words && <p className={styles.help}><span className={styles.helpLabel}>エラーの意味</span>{words}</p>}
     {report && exercise && <Report ok={report.ok} items={report.items} note={report.note} explain={exercise.explain} />}
     {exercise && <div className={styles.aids}>

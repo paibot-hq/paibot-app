@@ -1,6 +1,6 @@
 // The courses and their lessons, in order; the lessons themselves are in ./lessons (loaded only by the page that shows one).
 // To add a language: a course here, its lessons, its engine in ./engines.ts, and its own check in the tests.
-export type CourseId = 'python' | 'sql';
+export type CourseId = 'python' | 'sql' | 'javascript' | 'typescript';
 export interface LessonEntry { id: string; title: string; about: string }
 export interface Course {
   id: CourseId;
@@ -84,11 +84,72 @@ export const COURSES: readonly Course[] = [
       ] },
     ],
   },
+  {
+    id: 'javascript', name: 'JavaScript', tagline: 'ボタンが動くページから、AIに質問するページまで。',
+    about: 'Webページを動かす言葉です。計算の1行から始めて、押すと変わるページを作り、最後はAIに質問して答えを表示するページを自分で書きます。',
+    reaches: 'ページの操作・サーバーとのやりとり・AIチャット',
+    playground: { href: '/code-runner', label: 'コード実行' },
+    chapters: [
+      { title: 'はじめの一歩', lessons: [
+        lesson('first-line', 'はじめての1行', 'console.log と計算'),
+        lesson('variables', '値に名前をつける', 'const・let・テンプレート文字列'),
+        lesson('text', '文字と数をあつかう', '文字列・Number・toFixed'),
+        lesson('decide', '場合で動きを変える', 'if・===・&& と ||'),
+        lesson('arrays', 'たくさんの値をならべる', '配列'),
+        lesson('repeat', '同じことをくり返す', 'for…of と while'),
+        lesson('objects', '名前つきでまとめる', 'オブジェクト'),
+      ] },
+      { title: '関数とデータを使いこなす', lessons: [
+        lesson('functions', '自分の命令を作る', '関数とアロー関数'),
+        lesson('array-methods', 'くり返しを書かずに済ませる', 'map・filter・find'),
+        lesson('sort-reduce', 'ならべて、まとめる', 'sort・reduce'),
+        lesson('copy', '取り出しとコピー', '分割代入・スプレッド・?. と ??'),
+        lesson('errors', 'エラーと仲よくなる', '読み方と try・throw'),
+        lesson('classes', '部品の設計図を書く', 'クラスとクロージャ'),
+      ] },
+      { title: 'ページを動かす', lessons: [
+        lesson('page', 'ページの文字を書きかえる', 'querySelector と textContent'),
+        lesson('events', 'ボタンに反応する', 'addEventListener と状態'),
+        lesson('input', '入力を受け取る', 'value と input イベント'),
+        lesson('render', 'データから一覧を作る', 'createElement と描き直し'),
+      ] },
+      { title: '待つ、つなぐ', lessons: [
+        lesson('async', '待っているあいだも止まらない', 'Promise と async・await'),
+        lesson('fetch', 'サーバーからデータをもらう', 'fetch と JSON'),
+        lesson('ai-chat', 'AIに質問するページを作る', '会話の記録と送受信'),
+      ] },
+    ],
+  },
+  {
+    id: 'typescript', name: 'TypeScript', tagline: '動かす前に、まちがいを見つける。',
+    about: 'JavaScriptに「型」を足した言葉です。値の種類を書いておくと、動かす前にまちがいを教えてくれます。JavaScriptのコースの続きで、最後はAIの返事を安全に受け取るコードを書きます。',
+    reaches: 'ユニオン型・ジェネリクス・外から来たデータの検査',
+    playground: { href: '/code-runner', label: 'コード実行' },
+    chapters: [
+      { title: '型の基本', lessons: [
+        lesson('first-types', '値の種類を書く', '型注釈と推論'),
+        lesson('functions', '関数に型をつける', '引数・戻り値・省略'),
+        lesson('objects', 'データの形に名前をつける', 'type と配列の型'),
+        lesson('unions', '「どれか」を型にする', 'リテラル型とユニオン型'),
+        lesson('missing', '「ないかもしれない」に備える', 'undefined と絞り込み'),
+      ] },
+      { title: '型で設計する', lessons: [
+        lesson('states', '状態を取りちがえない', '判別できるユニオンと never'),
+        lesson('extend', '形を足す、守る', 'interface・readonly・Record'),
+        lesson('generics', '中身を決めない型', 'ジェネリクス'),
+        lesson('derive', '型から型を作る', 'keyof・typeof・Pick・Partial'),
+      ] },
+      { title: '外の世界とつなぐ', lessons: [
+        lesson('unknown', '外から来たデータを確かめる', 'unknown と型ガード'),
+        lesson('promises', '待つ処理に型をつける', 'Promise と Result'),
+        lesson('ai-answer', 'AIの返事を安全に受け取る', '検査して、やり直す'),
+      ] },
+    ],
+  },
 ];
 
 // Shown as 準備中.
 export const COURSES_PLANNED = [
-  { name: 'JavaScript と TypeScript', about: 'Webページを動かす言葉と、型をつけて安全にした言葉' },
   { name: 'Rust', about: '速さと安全さを両立させた言葉' },
 ] as const;
 

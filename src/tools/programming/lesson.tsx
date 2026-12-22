@@ -88,7 +88,7 @@ export default function ProgrammingLesson() {
 function LessonBlock({ block, id }: { block: Block; id: string }) {
   if (typeof block === 'string') return <p><Inline text={block} /></p>;
   if ('guess' in block) return <Guess block={block} />;
-  if ('code' in block) return <><CodeCell id={id} start={block.code} />{block.note && <p className={styles.small}><Inline text={block.note} /></p>}</>;
+  if ('code' in block) return <><CodeCell id={id} start={block.code} page={block.page} />{block.note && <p className={styles.small}><Inline text={block.note} /></p>}</>;
   if ('tip' in block) return <p className={styles.tip}><Inline text={block.tip} /></p>;
   if ('trap' in block) return <p className={styles.trap}><span className={styles.tipLabel}>まちがえやすいところ</span><Inline text={block.trap} /></p>;
   if ('steps' in block) return <ol className={styles.list}>{block.steps.map((step, i) => <li key={i}><Inline text={step} /></li>)}</ol>;
@@ -103,6 +103,7 @@ function Guess({ block }: { block: Extract<Block, { guess: string }> }) {
   const [picked, setPicked] = useState<number | null>(null);
   return <div className={styles.guess} role="group">
     <p><span className={styles.guessLabel}>予想してみる</span><Inline text={block.guess} /></p>
+    {block.page && <><p className={styles.small}>ページのHTML</p><pre>{block.page}</pre></>}
     {block.code && <pre>{block.code}</pre>}
     <div className={lessonStyles.choices}>
       {block.choices.map((choice, index) => <button key={index} type="button" className={lessonStyles.choice} aria-pressed={picked === index}
@@ -122,6 +123,6 @@ function ExerciseCard({ exercise, id, label, level, done, onSolved }: { exercise
       {done && <span className={styles.done}>✓ 正解</span>}
     </div>
     {exercise.task.map((text, i) => <p key={i}><Inline text={text} /></p>)}
-    <CodeCell id={id} start={exercise.start} exercise={exercise} onSolved={onSolved} />
+    <CodeCell id={id} start={exercise.start} exercise={exercise} page={exercise.page} onSolved={onSolved} />
   </section>;
 }

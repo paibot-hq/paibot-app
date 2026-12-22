@@ -4,13 +4,20 @@
 // ending the worker. A worker is a same-origin file under /assets, which is served without the pages' CSP, so it can
 // compile WebAssembly and evaluate code that the page itself may not.
 
+import type { PageAct, ViewNode } from "./mini-dom";
+
+// The page a program made (the JavaScript lessons): what the visitor does is sent to it (the number of the act), until it is closed.
+export type PageShown = { send: (act: PageAct) => number; close: () => void };
+
 export type OutputItem =
   | { kind: "stdout" | "stderr" | "info"; text: string }
   | { kind: "error"; text: string; line?: number }
   | { kind: "table"; columns: string[]; rows: unknown[][]; total: number }
   // A statement that changed rows (SQL), and the mark that the rest of a long output was left out; the page words both.
   | { kind: "changed"; count: number }
-  | { kind: "limit" };
+  | { kind: "limit" }
+  // How the program's page looks now, once it has taken in the visitor's acts up to number `seen`.
+  | { kind: "page"; view: ViewNode[]; seen: number; page: PageShown };
 
 // How a run compared with the reference answer (the programming lessons' exercises, src/tools/programming): one item per thing
 // compared, with what was wanted and what the code gave. Made by the language's judge inside its worker.
@@ -29,7 +36,7 @@ export type Runner = {
 };
 
 // The messages a worker sends while it runs code; "begin" when everything is loaded and the code itself starts, "done" ends the run.
-export type WorkerMessage = { type: "ready" } | { type: "begin" } | { type: "output"; item: OutputItem } | { type: "done"; result: RunResult };
+export type WorkerMessage = { type: "ready" } | { type: "begin" } | { type: "output"; item: OutputItem } | { type: "page"; view: ViewNode[]; seen: number } | { type: "done"; result: RunResult };
 
 // At most this much text is kept from one run; a loop that prints forever is cut off rather than filling the page.
 export const MAX_OUTPUT = 200_000;

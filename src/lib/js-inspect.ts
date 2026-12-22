@@ -21,6 +21,8 @@ export function inspect(value: unknown, depth = 0, seen: unknown[] = []): string
   if (object instanceof Error) return object.stack && object.stack.includes(object.message) ? `${object.name}: ${object.message}` : String(object);
   if (object instanceof Date) return Number.isNaN(object.getTime()) ? "Invalid Date" : object.toISOString();
   if (object instanceof RegExp) return String(object);
+  // An element of a lesson's page (mini-dom.ts), as its HTML.
+  if (typeof (object as { outerHTML?: unknown }).outerHTML === "string") return (object as { outerHTML: string }).outerHTML;
   if (depth > 2) return Array.isArray(object) ? "[Array]" : "[Object]";
   const inner = (v: unknown) => inspect(v, depth + 1, [...seen, object]);
   const wrap = (open: string, parts: string[], close: string) => {
