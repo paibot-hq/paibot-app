@@ -25,7 +25,7 @@ export function useSpeech() {
     if (!synth || !voice.current) return;
     synth.cancel();
     for (const line of typeof lines === 'string' ? [lines] : lines) {
-      const utterance = new SpeechSynthesisUtterance(plain(line).replaceAll('...', ' '));
+      const utterance = new SpeechSynthesisUtterance(plain(line).replaceAll('...', ' ').replace(/\( ?\d* ?\)/g, ','));
       utterance.voice = voice.current;
       utterance.lang = voice.current.lang;
       utterance.rate = slow ? 0.6 : 0.9;
