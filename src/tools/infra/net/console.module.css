@@ -1,14 +1,14 @@
 /* What a lab on the practice network adds to the lessons' terminal (../terminal.module.css). */
-.map { margin: .8rem 0 0; }
-.map svg { display: block; width: 100%; height: auto; max-height: 24rem; }
-.map text { fill: var(--text); font-size: 13px; font-family: inherit; }
-.map .port { font-size: 11px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.map .own { font-size: 11px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.map { margin: .8rem 0 0; overflow-x: auto; }
+.map svg { display: block; width: 100%; height: auto; }
+.map text { fill: var(--text); font-size: 13px; font-family: inherit; paint-order: stroke; stroke: var(--surface-strong); stroke-width: 3px; stroke-linejoin: round; }
+.map .port { font-size: 12px; fill: var(--muted); }
+.map .own { font-size: 12px; fill: var(--muted); }
 .cable { stroke: var(--muted); stroke-width: 2; fill: none; }
 .cable[data-fiber] { stroke-dasharray: 6 3; }
 .cable[data-down] { opacity: .45; }
 .light { fill: #21844c; } .light[data-down] { fill: #c2410c; }
-.shape { fill: var(--surface); stroke: var(--text); stroke-width: 1.8; }
+.shape { fill: var(--surface-strong); stroke: var(--text); stroke-width: 1.8; }
 .sign { fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .device[data-chosen] .shape { stroke: var(--accent); stroke-width: 3; }
 .device[data-open] { cursor: pointer; }

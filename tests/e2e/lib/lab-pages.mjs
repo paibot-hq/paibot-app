@@ -49,7 +49,7 @@ export const drawn = async (lab, where) => {
       const r = range.getBoundingClientRect();
       if (r.width < 2 || !/^rgb/.test(style.color)) continue;
       if (parseFloat(style.fontSize) < 11.5) out.push(`small letters (${style.fontSize}) ${node.textContent.slice(0, 20)}`);
-      if (r.right > box.right + 1 && !el.closest('pre,[role=group],form')) out.push(`outside the card: ${node.textContent.slice(0, 30)}`);
+      if (r.right > box.right + 1 && !el.closest('pre,[role=group],form,svg')) out.push(`outside the card: ${node.textContent.slice(0, 30)}`);
       const [a, b] = [light(numbers(style.color)), light(behind(el))].sort((x, y) => y - x);
       if ((a + 0.05) / (b + 0.05) < 4) out.push(`faint (${((a + 0.05) / (b + 0.05)).toFixed(1)}): ${node.textContent.slice(0, 30)} ${style.color}`);
     }

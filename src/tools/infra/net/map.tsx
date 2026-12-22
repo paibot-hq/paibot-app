@@ -5,29 +5,42 @@ import styles from './console.module.css';
 
 // The drawing of a practice network: its devices where the topology puts them, the cables with the ports' names, and once it runs a
 // light at each end (green: up). Choosing a device by touching it is a shortcut for the tabs below it.
-const X = 104, Y = 92, PAD = 44;
+const X = 96, Y = 108, PAD = 48, FOOT = 56;
+// Half the width and height of each device's shape.
+const HALF: Record<Kind, [number, number]> = { router: [18, 18], switch: [24, 13], pc: [19, 16], server: [13, 18], hub: [20, 9], ap: [16, 12], phone: [15, 14] };
 const ends = (link: string) => link.split(',')[0].split(' - ').map(end => { const [name, ...port] = end.trim().split(/\s+/); return { name, port: port.length ? interfaceName(port.join(' ')) : null }; });
 const NAMES: Record<Kind, string> = { router: 'ルーター', switch: 'スイッチ', pc: 'パソコン', server: 'サーバー', hub: 'ハブ', ap: 'アクセスポイント', phone: '電話機' };
 
 export default function NetMap({ topology, net, chosen, onChoose, beat }: { topology: Topology; net: Net | null; chosen: string | null; onChoose?: (name: string) => void; beat: number }) {
   void beat;
-  const devices = Object.entries(topology.devices), right = Math.max(...devices.map(([, d]) => d.at[0])), low = Math.max(...devices.map(([, d]) => d.at[1]));
-  const place = (name: string) => { const [x, y] = topology.devices[name].at; return { x: PAD + x * X, y: 30 + y * Y }; };
+  const devices = Object.entries(topology.devices), first = Math.min(...devices.map(([, d]) => d.at[1])), right = Math.max(...devices.map(([, d]) => d.at[0])), low = Math.max(...devices.map(([, d]) => d.at[1])) - first;
+  const couples = topology.links.map(link => ends(link).map(end => end.name).sort().join(' '));
+  // Cables side by side carry their names in two rows, which need room above.
+  const TOP = new Set(couples).size < couples.length ? 46 : 28;
+  const place = (name: string) => { const [x, y] = topology.devices[name].at; return { x: PAD + x * X, y: TOP + (y - first) * Y }; };
   const open = (name: string) => onChoose && !topology.devices[name].locked && ['router', 'switch', 'pc', 'server'].includes(topology.devices[name].kind);
   const seen = new Map<string, number>();
   const words = `ネットワークの図。${devices.map(([name, d]) => `${d.label ?? name}（${NAMES[d.kind]}）`).join('、')}。${topology.links.map(link => ends(link).map(end => `${topology.devices[end.name].label ?? end.name}${end.port ? `の${shortName(end.port)}` : ''}`).join('と')).join('、')}がつながっています。`;
-  return <div className={styles.map}><svg viewBox={`0 0 ${PAD * 2 + right * X} ${64 + low * Y}`} role="img" aria-label={words} style={{ maxWidth: `${(PAD * 2 + right * X) * 1.25}px`, marginInline: 'auto' }}>
+  return <div className={styles.map}><svg viewBox={`0 0 ${PAD * 2 + right * X} ${TOP + FOOT + low * Y}`} role="img" aria-label={words} style={{ minWidth: `${(PAD * 2 + right * X) * .74}px`, maxWidth: `${(PAD * 2 + right * X) * 1.25}px`, marginInline: 'auto' }}>
     {topology.links.map((link, n) => {
-      const [a, b] = ends(link), from = place(a.name), to = place(b.name), pair = [a.name, b.name].sort().join(' '), nth = seen.get(pair) ?? 0, all = topology.links.filter(other => ends(other).map(e => e.name).sort().join(' ') === pair).length;
+      const [a, b] = ends(link), from = place(a.name), to = place(b.name), pair = couples[n], nth = seen.get(pair) ?? 0, all = couples.filter(other => other === pair).length;
       seen.set(pair, nth + 1);
-      const dx = to.x - from.x, dy = to.y - from.y, size = Math.hypot(dx, dy) || 1, side = (nth - (all - 1) / 2) * 20, ox = -dy / size * side, oy = dx / size * side;
-      const spot = (at: { x: number; y: number }, way: 1 | -1, far: number) => ({ x: at.x + ox + dx / size * far * way, y: at.y + oy + dy / size * far * way });
+      const dx = to.x - from.x, dy = to.y - from.y, size = Math.hypot(dx, dy) || 1, side = (nth - (all - 1) / 2) * 24, ox = -dy / size * side, oy = dx / size * side;
+      // One end of the cable, seen from its device: `ux`, `uy` point along the cable. The light sits just outside the shape. A name
+      // stands clear of the shape, of the device's own name below it and of the name at the other end.
+      const end = (name: string, at: { x: number; y: number }, ux: number, uy: number) => {
+        const d = topology.devices[name], [w, h] = HALF[d.kind], edge = Math.min(Math.abs(ux) > .01 ? w / Math.abs(ux) : 999, Math.abs(uy) > .01 ? h / Math.abs(uy) : 999) + 5, x = at.x + ox, y = at.y + oy;
+        const light = { cx: x + ux * edge, cy: y + uy * edge };
+        if (Math.abs(uy) < .01) return { light, text: { x: x + Math.sign(ux) * (w + (net ? 10 : 3)), y: y + (side < 0 ? ux > 0 ? -4 : -15 : side > 0 ? ux > 0 ? 12 : 23 : ux > 0 ? -4 : 12), textAnchor: ux > 0 ? 'start' as const : 'end' as const } };
+        const straight = Math.abs(ux) < .01, away = uy > 0 ? d.ip && d.ip !== 'dhcp' ? 62 : straight ? 46 : 58 : straight ? 20 : 36;
+        return { light, text: { x: x + ux / Math.abs(uy) * away + (straight ? 5 : 0), y: y + (uy > 0 ? away : -away) + 4, textAnchor: straight ? 'start' as const : 'middle' as const } };
+      };
       const real = net?.data.links[n], up = (end: 'a' | 'b') => Boolean(real && net!.lineUp(net!.device(real[end][0])!, real[end][1]));
       return <g key={n}>
         <line className={styles.cable} x1={from.x + ox} y1={from.y + oy} x2={to.x + ox} y2={to.y + oy} data-fiber={/fiber/.test(link) || undefined} data-down={net && !up('a') ? true : undefined} />
-        {([[a, from, 1], [b, to, -1]] as const).map(([end, at, way], k) => {
-          const light = spot(at, way, 25), text = spot(at, way, Math.min(size * .36, 44));
-          return <g key={k}>{net && <circle className={styles.light} data-down={!up(k ? 'b' : 'a') || undefined} cx={light.x} cy={light.y} r="3.5" />}{end.port && <text className={styles.port} x={text.x + (Math.abs(dx) < 8 ? 4 : 0)} y={text.y + (Math.abs(dy) < 8 ? (side > 0 ? 13 : -5) : 4)} textAnchor={Math.abs(dx) < 8 ? 'start' : 'middle'}>{shortName(end.port).replace('Gi', 'G')}</text>}</g>;
+        {([[a, from, 1], [b, to, -1]] as const).map(([{ name, port }, at, way], k) => {
+          const { light, text } = end(name, at, dx / size * way, dy / size * way);
+          return <g key={k}>{net && <circle className={styles.light} data-down={!up(k ? 'b' : 'a') || undefined} {...light} r="3.5" />}{port && <text className={styles.port} {...text}>{shortName(port).replace('Gi', 'G')}</text>}</g>;
         })}
       </g>;
     })}

@@ -29,7 +29,7 @@ try {
   await drawn(lab, 'open');
   await device('PC1');
   await type('ping 192.168.2.10');
-  assert.match(await log.textContent(), /要求がタイムアウトしました/);
+  await log.getByText('要求がタイムアウトしました').first().waitFor();
   await lab.getByText('2 / 3 できました').waitFor();
   await device('R2');
   await type('enable'); await type('configure terminal'); await type('ip route 192.168.1.0 255.255.255.0 10.0.12.1');
@@ -38,7 +38,7 @@ try {
   await input.press('ArrowUp');
   assert.equal(await input.inputValue(), 'ping 192.168.2.10');
   await input.press('Enter');
-  assert.match(await log.textContent(), /192\.168\.2\.10 からの応答/);
+  await log.getByText('192.168.2.10 からの応答').first().waitFor();
   await drawn(lab, 'done');
   await fits(phone, 'static, a lab open');
   await lab.getByRole('button', { name: '最初からやり直す' }).click();

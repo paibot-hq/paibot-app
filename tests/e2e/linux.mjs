@@ -28,7 +28,7 @@ try {
   await input.press('Enter');
   await lab.getByText('2 / 3 できました').waitFor();
   await type('ls /etc/hostname /nothing');
-  assert.match(await lab.getByRole('log').textContent(), /cannot access '\/nothing'/);
+  await phone.waitForFunction(() => /cannot access '\/nothing'/.test(document.querySelector('[data-lab] [role=log]')?.textContent));
   await input.press('ArrowUp'); await input.press('ArrowUp'); await input.press('ArrowUp');
   assert.equal(await input.inputValue(), 'whoami > time.txt');
   await type('date >> time.txt');
