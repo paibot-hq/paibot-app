@@ -40,15 +40,15 @@ function permutations(n: number): number[][] {
   return permutations(n - 1).flatMap(rest => Array.from({ length: n }, (_, at) => [...rest.slice(0, at), n - 1, ...rest.slice(at)]));
 }
 
-export function compareTables(want: Table, got: Table | null, order?: number[]): { ok: boolean; note?: string } {
+export function compareTables(want: Table, got: Table | null, order?: number[], columnsFixed = false): { ok: boolean; note?: string } {
   if (!got) return { ok: false, note: "結果の表が出ていません。SELECT で終わっているか確かめてください。" };
   if (got.columns.length !== want.columns.length) return { ok: false, note: `列の数が違います。正解は${want.columns.length}列、あなたの結果は${got.columns.length}列です。` };
   if (got.rows.length !== want.rows.length) return { ok: false, note: `行の数が違います。正解は${want.rows.length}行、あなたの結果は${got.rows.length}行です。` };
   const n = want.columns.length;
   const sorted = (rows: unknown[][]) => rows.map(rowKey).sort().join("\n");
   const wanted = sorted(want.rows);
-  // The learner's columns may be in another order; beyond five columns only the order asked for is tried.
-  const orders = n <= 5 ? permutations(n) : [Array.from({ length: n }, (_, i) => i)];
+  // The learner's columns may be in another order; beyond five columns, and for the rows of a `probe`, only the order asked for is tried.
+  const orders = n <= 5 && !columnsFixed ? permutations(n) : [Array.from({ length: n }, (_, i) => i)];
   let sameRows = false;
   for (const columns of orders) {
     const rows = got.rows.map(row => columns.map(at => row[at]));
@@ -77,7 +77,7 @@ export function judgeSql(open: () => SqlDatabase, code: string, check: SqlCheck)
     const want = run(setup, check.solution);
     try {
       const got = run(setup, code);
-      const { ok, note: why } = compareTables(want!, got, check.order);
+      const { ok, note: why } = compareTables(want!, got, check.order, check.probe !== undefined);
       if (!ok && !note) note = why ?? (at > 0 ? "ページの表では合っていますが、中身を変えた表では違う結果になりました。条件の書き方を見直してください。" : undefined);
       items.push({ label, ok, want: shown(want), got: shown(got) });
     } catch (error) {

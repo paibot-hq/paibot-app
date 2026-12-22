@@ -109,7 +109,7 @@ export default {
     '長くて読みにくくなったら、普通の `for` に戻します。',
   ],
   links: [
-    { href: '/math/vector/inner-product', label: 'ベクトルの内積', why: 'かけて足す計算の意味' },
+    { href: '/math/vector/dot-product', label: 'ベクトルの内積', why: 'かけて足す計算の意味' },
     { href: '/ai-ds/apps/nlp', label: '自然言語処理', why: '文章を番号に変えたあと、どうするか' },
   ],
   next: '次回は、エラーと仲よくなる回です。読み方がわかると、直すのが速くなります。',

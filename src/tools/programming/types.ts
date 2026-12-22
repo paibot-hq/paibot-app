@@ -32,7 +32,8 @@ export interface PracticeExercise extends Exercise { level: 1 | 2 | 3 }
 
 export type Block =
   | string // a paragraph
-  // A program to run and change. `prints` is what the text says it prints, `fails` the error it is there to show (both checked).
+  // A program to run and change. `prints` is what the text says it prints, `fails` the error it is there to show (both checked);
+  // for SQL it is the last table's rows, one a line with | between the cells.
   | { code: string; prints?: string; fails?: string; note?: string }
   | { tip: string }
   | { trap: string }

@@ -139,6 +139,12 @@ def show(value, limit=600):
     return text if len(text) <= limit else text[:limit] + " …"
 
 
+def _repr(value):
+    if _kind(value) == "numpy" and hasattr(value, "item") and getattr(value, "ndim", 1) == 0:
+        return repr(value.item())
+    return repr(value) if _kind(value) != "pandas" else str(value)
+
+
 def _error(error):
     return f"{type(error).__name__}: {error}"
 
@@ -169,16 +175,16 @@ def _judge(code, spec):
         label = expression
         try:
             got = eval(expression, names)
-            add(label, same(copy.copy(want), got), show(repr(want)), show(repr(got)))
+            add(label, same(copy.copy(want), got), show(_repr(want)), show(_repr(got)))
             if got is None and want is not None and note is None and "(" in expression:
                 note = "関数が None を返しています。return を書きましたか？"
         except NameError as error:
             missing = getattr(error, "name", None)
-            add(label, False, show(repr(want)), _error(error))
+            add(label, False, show(_repr(want)), _error(error))
             if note is None and missing and missing in expression:
                 note = f"{missing} という名前が見つかりません。問題文と同じ名前で作ってください。"
         except Exception as error:
-            add(label, False, show(repr(want)), _error(error))
+            add(label, False, show(_repr(want)), _error(error))
     for values in spec.get("set", []):
         changed = replace_values(code, values)
         if changed is None:
