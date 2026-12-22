@@ -88,7 +88,8 @@ function Drill({ name, cards, next, onFinish, onAgain }: {
       {!shown && <div key={turn} className={own.timer} aria-hidden="true"><span /></div>}
       {shown && <div aria-live="polite">
         <p className={own.cardEn}><span lang="en"><Marked text={card.en} /></span><SpeakButton speech={speech} text={card.en} /></p>
-        {card.alt && card.alt.length > 0 && <div className={own.alt}><p>これでも同じように伝わります</p><ul lang="en">{card.alt.map(alt => <li key={alt}>{alt}</li>)}</ul></div>}
+        {card.alt && card.alt.length > 0 && <div className={own.alt}><p>これでも同じように伝わります</p><ul lang="en">{card.alt.slice(0, 3).map(alt => <li key={alt}>{alt}</li>)}</ul>
+          {card.alt.length > 3 && <details key={turn}><summary>ほかの言い方も見る（{card.alt.length - 3}）</summary><ul lang="en">{card.alt.slice(3).map(alt => <li key={alt}>{alt}</li>)}</ul></details>}</div>}
         {card.note && <p className={own.cardNote}><Marked text={card.note} /></p>}
       </div>}
     </div>

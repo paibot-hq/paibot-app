@@ -67,7 +67,7 @@ function Quiz({ name, questions, passage, next, onFinish, onAgain }: {
   }
   return <div className={own.board} lang="ja">
     <p className={own.setName}>{name}</p>
-    <ol className={quizStyles.track} aria-hidden="true">{questions.map((_, at) => <li key={at} data-state={at < results.length ? (results[at] ? 'correct' : 'incorrect') : at === index ? 'current' : undefined} />)}</ol>
+    <ol className={`${quizStyles.track} ${own.track}`} aria-hidden="true">{questions.map((_, at) => <li key={at} data-state={at < results.length ? (results[at] ? 'correct' : 'other') : at === index ? 'current' : undefined} />)}</ol>
     <p className={own.count} aria-live="polite">{index + 1} / {questions.length}</p>
     {question.type === 'read' && passage && <Passage passage={passage} speech={speech} />}
     {question.type === 'order'
@@ -93,7 +93,7 @@ function Pick({ question, answered, onAnswer, speech }: { question: Choosing; an
     <Asked question={question} speech={speech} />
     <div className={quizStyles.choices} role="group" aria-label="答え">
       {question.choices.map(choice => <button key={choice.text} type="button" className={`${quizStyles.choice} ${own.choice}`} lang={english ? 'en' : undefined} disabled={answered}
-        aria-pressed={choice.text === picked} data-state={!answered ? undefined : choice.text === question.answer ? 'correct' : choice.text === picked ? 'incorrect' : undefined}
+        aria-pressed={choice.text === picked} data-state={!answered ? undefined : choice.text === question.answer ? 'correct' : choice.text === picked ? 'other' : undefined}
         onClick={() => { setPicked(choice.text); onAnswer(choice.text === question.answer); }}>{choice.text}</button>)}
     </div>
     {answered && <div aria-live="polite">

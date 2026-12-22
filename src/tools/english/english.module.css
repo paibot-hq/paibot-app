@@ -101,7 +101,7 @@ a.item:hover { border-color: var(--accent); }
 .writing h3 { margin-top: 1.2rem; }
 .checks { list-style: none; margin: .4rem 0 0; padding: 0; }
 .checks label { display: flex; gap: .6rem; align-items: center; min-height: 44px; }
-.checks input, .toggle input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+.checks input, .toggle input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 
 /* The drill and the quiz. */
 .board { width: min(100%, 520px); margin: 0 auto; }
@@ -116,6 +116,7 @@ a.item:hover { border-color: var(--accent); }
 .alt { margin: .7rem 0 0; text-align: center; font-size: .95rem; }
 .alt p { margin: 0; color: var(--muted); font-size: .8rem; }
 .alt ul { list-style: none; margin: .1rem 0 0; padding: 0; }
+.alt summary { min-height: 44px; display: grid; place-items: center; color: var(--accent); cursor: pointer; }
 .cardNote { margin: .8rem 0 0; padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--accent); font-size: .95rem; line-height: 1.7; }
 .timer { width: 60%; height: .35rem; margin: 1.2rem auto 0; border-radius: 999px; background: var(--line); overflow: hidden; }
 .timer span { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: english-timer 5s linear forwards; }
@@ -135,6 +136,9 @@ a.item:hover { border-color: var(--accent); }
 .talk span { font-size: 1.08rem; }
 .talk small { color: var(--muted); }
 .choice { min-height: 48px; padding: .6rem 1rem; line-height: 1.5; }
+/* An answer other than the key is not painted red: it says something else. */
+.choice[data-state='other'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); opacity: 1; }
+.track > li[data-state='other'] { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .verdict { margin: 1rem 0 0; text-align: center; font-size: 1.1rem; font-weight: 800; color: var(--accent); }
 .verdict[data-right] { color: var(--success); }
 .landed { margin: .6rem 0 0; padding: .7rem .9rem; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); line-height: 1.75; }
