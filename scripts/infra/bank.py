@@ -23,7 +23,7 @@ if sys.argv[1:2] == ['--book']:
 BOOK = ROOT / 'src' / 'tools' / 'infra' / NAME
 DRAFTS = ROOT / '.infra-work' / ('' if NAME == 'linux' else NAME)
 CATALOG = (BOOK / 'catalog.ts').read_text(encoding='utf-8')
-ITEMS = {m.group(1): re.findall(r"item\('([a-z-]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
+ITEMS = {m.group(1): re.findall(r"item\('([a-z0-9-]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
 FIELDS = ('id', 'item', 'setId', 'position', 'tier', 'published', 'reviewedAt', 'question', 'blocks', 'choices', 'answerIndex', 'explanation', 'check')
 
 

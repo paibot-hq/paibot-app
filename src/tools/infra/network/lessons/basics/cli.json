@@ -1,0 +1,405 @@
+{
+  "hook": {
+    "title": "ルーターには、ボタンも画面もない。どうやって設定する？",
+    "lead": [
+      "届いたばかりのルーターを箱から出しました。電源を入れるとランプが光りますが、押せるボタンも、見る画面もありません。",
+      "パソコンから線かネットワークでつなぐと、黒い画面に `Router>` のような1行が出ます。ここに言葉を打って、機器と話します。はじめは暗号のようですが、行の頭の記号の意味さえ分かれば、自分がどこにいて、何ができるのかはいつでも読み取れます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "行の頭の記号が、できることを教えてくれる",
+      "paragraphs": [
+        "カーソルの左に出ている `R1>` を「プロンプト」といいます。`R1` は機器の名前、`>` は「見るだけの場所にいる」という印です。ここでは打てる命令が限られていて、設定の中身を見ようとしても断られます。",
+        "`enable` と打つと、記号が `#` に変わります。管理する人の場所に入った印で、設定を見ることも変えることもできます。`>` のほうを「ユーザーモード」、`#` のほうを「特権モード」といいます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1>show running-config\n        ^\n% Invalid input detected at '^' marker.\n\nR1>enable\nR1#show running-config | include hostname\nhostname R1",
+          "lang": "shell",
+          "caption": "`| include hostname` は、`hostname` を含む行だけを出す書き方",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "画面に `SW3>` と出ている。`show running-config` を打つ前に、まず打つのは？",
+        "choices": [
+          "`enable`",
+          "`configure terminal`",
+          "`exit`"
+        ],
+        "answer": "`enable`",
+        "why": "`>` はユーザーモードです。`enable` で `SW3#` に変われば、設定の中身を見られます。`configure terminal` も、特権モードに入ってからでないと打てません。"
+      }
+    },
+    {
+      "heading": "変えるときは、もう1段奥へ",
+      "paragraphs": [
+        "`#` の場所は、見たり試したりする所です。機器の設定を変えるには、`configure terminal` でもう1段奥に入ります。記号の前に `(config)` が付けば「設定モード」です。",
+        "口（インターフェイス）の設定は、さらに `interface g0/0/1` で、その口の中に入ってから打ちます。プロンプトは `(config-if)#` になります。1つ戻るのが `exit`、`#` まで一気に戻るのが `end` です。",
+        "設定は、Enter を押した瞬間に効きます。「適用」ボタンはありません。取り消したいときは、同じ行の頭に `no` を付けて打ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#hostname Tokyo\nTokyo(config)#interface g0/0/1\nTokyo(config-if)#description LAN\nTokyo(config-if)#exit\nTokyo(config)#end\nTokyo#",
+          "lang": "shell",
+          "caption": "`hostname` を打つと、すぐ次の行から名前が変わる",
+          "run": {
+            "topology": "new",
+            "ignore": [
+              "^\\*Jan .*$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/cli:modes",
+        "spec": "enable、configure terminal、interface と段を進み、名前と口の説明を設定してプロンプトの変化を見る。"
+      },
+      "quick": {
+        "q": "`R1(config-if)#` で `end` と打った。次のプロンプトは？",
+        "choices": [
+          "`R1#`",
+          "`R1(config)#`",
+          "`R1>`"
+        ],
+        "answer": "`R1#`",
+        "why": "`end` は、設定モードのどこにいても特権モードまで戻ります。1段だけ戻って `R1(config)#` になるのは `exit` です。"
+      }
+    },
+    {
+      "heading": "覚えていなくても、`?` が教えてくれる",
+      "paragraphs": [
+        "命令を全部覚えている人はいません。迷ったら `?` を押します。何も打たずに押せば、その場所で使える命令の一覧が出ます。途中まで打って押せば、その続きの候補が出ます。",
+        "`Tab` キーは、続きが1つに決まるときに、残りの文字を書き足してくれます。`?` は「何があるか」を聞くとき、`Tab` は「続きを打つのが面倒」なときに使います。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#co?\nconfigure  copy\n\nR1#configure ?\n  terminal  端末から\n  <cr>",
+          "lang": "shell",
+          "caption": "この教室の練習用の画面。本物では候補がもっと多く、説明は英語で出る。`<cr>` は「ここで Enter を押してもよい」",
+          "run": {
+            "skip": "? は Enter を待たずに出るので、打つ行としては試せない（練習用の画面の help で出力を確かめた）"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ip address` の次に何を書くのか忘れた。どう打つ？",
+        "choices": [
+          "`ip address ?`（間に空白を入れる）",
+          "`ip address?`（空白を入れない）",
+          "`help ip address`"
+        ],
+        "answer": "`ip address ?`（間に空白を入れる）",
+        "why": "空白を入れると「次に来るもの」が出ます。空白を入れないと、「`address` で始まる言葉」を探すだけです。"
+      }
+    },
+    {
+      "heading": "短く打っても通じる。ただし、1つに決まるなら",
+      "paragraphs": [
+        "現場の人は `configure terminal` を `conf t` と打ちます。言葉の頭の何文字かで、ほかの命令と区別がつけば通じるからです。`show ip interface brief` なら `sh ip int br` です。",
+        "`co` だけでは、`configure` と `copy` のどちらか決まりません。このときは `% Ambiguous command` と返ってきます。つづりをまちがえると、`^` の印が「ここから分からない」と指してくれます。",
+        "どちらが出ても、命令は実行されていません。あわてずにその1行を読んでください。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#sh ip int br\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   unassigned      YES unset  administratively down down\nGigabitEthernet0/0/1   unassigned      YES unset  administratively down down\nGigabitEthernet0/0/2   unassigned      YES unset  administratively down down\nR1#co\n% Ambiguous command:  \"co\"\nR1#show ip rutoe\n            ^\n% Invalid input detected at '^' marker.",
+          "lang": "shell",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`show ip` まで打って Enter を押したら `% Incomplete command.` と出た。どういう意味？",
+        "choices": [
+          "言葉が足りないので、続きを書いてほしい",
+          "つづりがまちがっている",
+          "同じ頭文字の命令がいくつもある"
+        ],
+        "answer": "言葉が足りないので、続きを書いてほしい",
+        "why": "Incomplete は「まだ終わっていない」です。つづりの誤りは `Invalid input`、候補がいくつもあるときは `Ambiguous command` です。"
+      }
+    },
+    {
+      "heading": "動いている設定と、次に起動するときの設定",
+      "paragraphs": [
+        "設定は、打った瞬間に効きます。けれど、それは動いている間だけの話です。機器は「今動いている設定」と「次に起動するとき読む設定」を別々に持っていて、命令で変わるのは前のほうだけです。",
+        "今の設定を `running-config`、起動するときの設定を `startup-config` といいます。`copy running-config startup-config` で写しておかないと、停電や再起動で、変えた分がすべて消えます。この練習では、わざと消してみます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#hostname Osaka\nOsaka(config)#end\nOsaka#show running-config | include hostname\nhostname Osaka\nOsaka#show startup-config | include hostname\nhostname R1",
+          "lang": "shell",
+          "caption": "2つの設定が食い違っている",
+          "run": {
+            "topology": "new",
+            "ignore": [
+              "^\\*Jan .*$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "basics/cli:save",
+        "spec": "名前を変えて保存せずに再起動し、元に戻ることを見てから、今度は保存する。"
+      },
+      "quick": {
+        "q": "`hostname Osaka` と打ったあと、保存しないまま停電した。電気が戻ったときの名前は？",
+        "choices": [
+          "前に保存したときの名前",
+          "`Osaka`",
+          "名前のない状態"
+        ],
+        "answer": "前に保存したときの名前",
+        "why": "起動するときに読むのは `startup-config` です。`Osaka` は `running-config` にしか入っていませんでした。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "モードと、その行き来",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「場所」は、正確には「モード」といいます。モードごとに打てる命令が決まっていて、プロンプトの形で見分けます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "プロンプト",
+              "モード",
+              "入り方"
+            ],
+            [
+              "`R1>`",
+              "ユーザーモード",
+              "接続した直後"
+            ],
+            [
+              "`R1#`",
+              "特権モード",
+              "`enable`"
+            ],
+            [
+              "`R1(config)#`",
+              "グローバル設定モード",
+              "`configure terminal`"
+            ],
+            [
+              "`R1(config-if)#`",
+              "インターフェイス設定モード",
+              "`interface g0/0/1`"
+            ],
+            [
+              "`R1(config-line)#`",
+              "ライン設定モード",
+              "`line vty 0 4` など"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`exit` は1段だけ、`end` と `Ctrl+Z` は特権モードまで戻ります。特権モードからユーザーモードへは `disable` です。`(config-if)#` にいるまま `interface g0/0/2` と打てば、別の口へ直接移れます。",
+        "画面に入る道は2つあります。1つはコンソール用の差し込み口にパソコンを線でつなぐ方法で、IPアドレスがなくても使えます。もう1つはネットワーク越しのSSHなどで、先にIPアドレスと利用者の設定が要ります。",
+        "取り違えやすい点：同じ命令でも、モードが違えば断られます。`hostname` を `R1#` で打つと `% Invalid input` です。つづりを疑う前に、プロンプトを見てください。"
+      ]
+    },
+    {
+      "heading": "短く書ける条件と、断られたときの読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1つに決まるなら」は、正確には、そのモードで打てる言葉の中で、その頭文字で始まるものがただ1つ、ということです。言葉ごとに短くできます。だから、同じ短い書き方でもモードが違えば別の意味になることがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "表示",
+              "意味",
+              "次にすること"
+            ],
+            [
+              "`% Ambiguous command`",
+              "候補がいくつもある",
+              "もう1〜2文字足す"
+            ],
+            [
+              "`% Incomplete command.`",
+              "続きが足りない",
+              "空白と `?` で続きを聞く"
+            ],
+            [
+              "`% Invalid input detected`",
+              "`^` の所から読めない",
+              "つづりとモードを見直す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：短く打っても、設定には正式な綴りで残ります。`int g0/0/1` と打っても、`running-config` には `interface GigabitEthernet0/0/1` と出ます。",
+        "「↑」キーで前に打った行を呼び出せます。機器が覚えているのは、既定では直前の10行で、`show history` で見られます。"
+      ]
+    },
+    {
+      "heading": "`running-config` と `startup-config`",
+      "fold": null,
+      "paragraphs": [
+        "さっきの2つの設定は、正確には置き場所が違います。`running-config` は電源が切れると消えるメモリ（RAM）に、`startup-config` は電源が切れても残るメモリ（NVRAM）にあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "命令"
+            ],
+            [
+              "今の設定を見る",
+              "`show running-config`"
+            ],
+            [
+              "保存した設定を見る",
+              "`show startup-config`"
+            ],
+            [
+              "今の設定を保存する",
+              "`copy running-config startup-config`"
+            ],
+            [
+              "再起動する",
+              "`reload`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`copy` は「どこから、どこへ」の順です。`copy run start` と短く打てます。`Destination filename [startup-config]?` と聞かれたら、そのまま Enter を押します。昔からの `write memory` も同じ働きです。",
+        "取り違えやすい点：逆向きの `copy startup-config running-config` は、元に戻す命令ではありません。今の設定を消さずに、保存した設定を上から重ねるだけです。保存した状態にきれいに戻したいなら、保存せずに `reload` します。"
+      ]
+    },
+    {
+      "heading": "長い表示から、要る行だけを抜き出す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `| include` は、正確には、`show` の出力から条件に合う行を選ぶしくみです。`|` の後ろの言葉で選び方が変わり、大文字と小文字は区別されます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "出るもの"
+            ],
+            [
+              "`| include 文字`",
+              "その文字を含む行だけ"
+            ],
+            [
+              "`| exclude 文字`",
+              "その文字を含まない行だけ"
+            ],
+            [
+              "`| begin 文字`",
+              "はじめて出てきた行から後ろ全部"
+            ],
+            [
+              "`| section 文字`",
+              "その文字のある見出しと、中の行"
+            ]
+          ]
+        },
+        {
+          "code": "R1#show running-config | section interface GigabitEthernet0/0/1\ninterface GigabitEthernet0/0/1\n ip address 192.168.10.11 255.255.255.0",
+          "lang": "shell",
+          "run": {
+            "topology": "branch"
+          }
+        }
+      ],
+      "after": [
+        "`show` は特権モードで打つものですが、設定モードにいるときは頭に `do` を付ければ打てます。`do show ip interface brief` のように書き、いちいち `end` で戻らずに結果を確かめられます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "まちがえた設定を取り消す",
+      "prompt": "`g0/0/1` に付けるはずの説明 `PRINTER` を、`g0/0/0` に付けてしまった。今は `R1(config-if)#` で、`g0/0/0` の中にいる。正しい口に付け直したい。",
+      "steps": [
+        "まず、まちがえた口から消します。今いる `g0/0/0` の中で `no description` と打ちます。",
+        "`interface g0/0/1` と打って、正しい口の中へ移ります。`exit` で戻る必要はありません。",
+        "`description PRINTER` と打ちます。",
+        "`do show running-config interface g0/0/1` で、付いたことを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface g0/0/0\n no description\ninterface g0/0/1\n description PRINTER",
+          "lang": "conf",
+          "caption": "打つ行。字下げは見やすくするためで、打たなくてよい"
+        }
+      ],
+      "answer": "`no description`、`interface g0/0/1`、`description PRINTER` の順に打つ",
+      "check": {
+        "kind": "holds",
+        "topology": "new",
+        "setup": {
+          "R1": "interface g0/0/0\ndescription PRINTER"
+        },
+        "before": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/0",
+            "no description",
+            "interface g0/0/1",
+            "description PRINTER"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0",
+            "not": "description"
+          },
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^description PRINTER$"
+          }
+        ]
+      }
+    },
+    {
+      "title": "保存し忘れがないか、出かける前に確かめる",
+      "prompt": "作業を終えて帰る前に、`R1` の名前と口の設定が保存されているか確かめたい。",
+      "steps": [
+        "`show running-config` と `show startup-config` の、同じ所を見比べます。",
+        "長いので、`| include hostname` のように見たい言葉で絞ります。",
+        "食い違っていたら `copy running-config startup-config` で写します。迷ったら写してかまいませんが、試しに入れただけの設定がないかは先に見ておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#copy running-config startup-config\nDestination filename [startup-config]?\nBuilding configuration...\n[OK]",
+          "lang": "shell",
+          "caption": "2行目で聞かれたら、そのまま Enter",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "answer": "2つの設定を同じ条件で見比べ、違えば `copy running-config startup-config`"
+    }
+  ],
+  "summary": [
+    "プロンプトが今いる場所を教える。`>` は見るだけ、`#` は管理する人、`(config)#` は設定を変える所。",
+    "迷ったら `?`、続きは `Tab`。短い書き方は1つに決まれば通じ、`% Invalid input` などと断られたら実行されていない。",
+    "設定は打った瞬間に効くが、`copy running-config startup-config` で保存しないと再起動で消える。"
+  ]
+}

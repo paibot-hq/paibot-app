@@ -1,0 +1,454 @@
+{
+  "topologies": {
+    "stick": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ]
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24",
+          "gateway": "192.168.20.1"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - SW1 g1/0/8",
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/2 - PC2"
+      ]
+    },
+    "l3": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24",
+          "gateway": "192.168.20.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.0.2.1 255.255.255.0\nno shutdown\nip route 192.168.10.0 255.255.255.0 10.0.0.2\nip route 192.168.20.0 255.255.255.0 10.0.0.2"
+        },
+        "WEB": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "192.0.2.10/24",
+          "gateway": "192.0.2.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - WEB"
+      ]
+    },
+    "campus": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24",
+          "gateway": "192.168.20.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.0.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nno shutdown\ninterface g0/0/1.30\nencapsulation dot1q 3\nip address 192.168.30.1 255.255.255.0\nip route 192.168.10.0 255.255.255.0 10.0.0.2\nip route 192.168.20.0 255.255.255.0 10.0.0.2"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ],
+          "config": "vlan 30\nname STORE\nvlan 40\nname GUEST\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 30\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 40\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 30,40"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            3,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.30.11/24",
+          "gateway": "192.168.30.1"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.40.11/24",
+          "gateway": "192.168.40.1"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - R1 g0/0/0",
+        "R1 g0/0/1 - SW2 g1/0/8",
+        "SW2 g1/0/1 - PC3",
+        "SW2 g1/0/2 - PC4"
+      ]
+    }
+  },
+  "demos": {
+    "stick": {
+      "title": "1本の線で、2つのVLANの出入り口になる",
+      "intro": "`PC1` は営業（VLAN 10）、`PC2` は開発（VLAN 20）。`SW1` から `R1` への線は、トランクにしてあります。`R1` はまっさらです。",
+      "topology": "stick",
+      "start": "R1",
+      "setup": {
+        "SW1": "interface g1/0/8\nswitchport mode trunk"
+      },
+      "tasks": [
+        {
+          "ask": "`R1` にサブインターフェイス `g0/0/0.10` を作り、VLAN `10` のタグを受け持たせて、`192.168.10.1`（`/24`）を付けましょう。",
+          "hint": "`interface g0/0/0.10`、`encapsulation dot1q 10`、`ip address` の順です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/0.10",
+              "encapsulation dot1q 10",
+              "ip address 192.168.10.1 255.255.255.0"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0.10",
+            "has": "^encapsulation dot1Q 10\\nip address 192\\.168\\.10\\.1 255\\.255\\.255\\.0"
+          },
+          "done": "営業用の出入り口の設定ができました。"
+        },
+        {
+          "ask": "同じように `g0/0/0.20` を作り、VLAN `20` のタグと `192.168.20.1`（`/24`）を付けましょう。",
+          "hint": "番号を3か所変えるだけです。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/0.20",
+              "encapsulation dot1q 20",
+              "ip address 192.168.20.1 255.255.255.0"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/0.20",
+            "has": "^encapsulation dot1Q 20\\nip address 192\\.168\\.20\\.1 255\\.255\\.255\\.0"
+          },
+          "done": "2つ目の出入り口もできました。でも、もとの口 `g0/0/0` が止まったままです。"
+        },
+        {
+          "ask": "もとの口 `g0/0/0` を動かして、`PC1` から `PC2`（`192.168.20.11`）へ届くようにしましょう。",
+          "hint": "ルーターの口は、はじめは `shutdown` です。`interface g0/0/0` で `no shutdown` と打ちます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/0",
+              "no shutdown"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.20.11"
+            ]
+          },
+          "done": "線が動き、2つの出入り口もいっしょに動き出しました。`PC1` で `ping 192.168.20.11` を打つと、返事が来ます。"
+        }
+      ]
+    },
+    "svi": {
+      "title": "スイッチの中で、VLANの間をつなぐ",
+      "intro": "`PC1` は営業（VLAN 10）、`PC2` は開発（VLAN 20）。VLANと口の割り当ては済んでいます。今度は `SW1` に、ルーターの仕事もさせます。",
+      "topology": "l3",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` に、VLAN 10の出入り口（`192.168.10.1`）とVLAN 20の出入り口（`192.168.20.1`）を作りましょう。マスクはどちらも `/24` です。",
+          "hint": "`interface vlan 10` と打つと、VLAN 10の口の設定に入ります。続けて `ip address` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface vlan 10",
+              "ip address 192.168.10.1 255.255.255.0",
+              "interface vlan 20",
+              "ip address 192.168.20.1 255.255.255.0"
+            ]
+          ],
+          "check": [
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.1"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.20.1"
+              ]
+            }
+          ],
+          "done": "どちらのパソコンも、自分のゲートウェイまでは届きます。でも、VLANの向こうへはまだ行けません。"
+        },
+        {
+          "ask": "`SW1` のルーティングを動かして、`PC1` から `PC2`（`192.168.20.11`）へ届くようにしましょう。",
+          "hint": "設定モードで、2語の1行です。",
+          "answer": [
+            [
+              "SW1",
+              "ip routing"
+            ]
+          ],
+          "check": {
+            "ping": [
+              "PC1",
+              "192.168.20.11"
+            ]
+          },
+          "done": "`SW1` が経路の表を持ち、VLANの間を取り次ぐようになりました。`show ip route` で確かめられます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "本館と別館を、VLANの向こうまでつなぐ",
+    "intro": "本館はL3スイッチの `SW1`、別館はL2スイッチの `SW2` と、ルーター `R1` の組み合わせです。`PC1` はVLAN 10、`PC2` はVLAN 20、`PC3` はVLAN 30、`PC4` はVLAN 40。`R1` の別館側（`g0/0/1`）は前の担当者が途中まで設定しましたが、別館のパソコンはどこにも届きません。`SW2` の設定は正しいと確認できています。",
+    "topology": "campus",
+    "start": "SW1",
+    "tasks": [
+      {
+        "ask": "`SW1` に、VLAN 10の出入り口 `192.168.10.1` とVLAN 20の出入り口 `192.168.20.1`（どちらも `/24`）を作り、`PC1` から `PC2` へ届くようにしましょう。",
+        "hint": "`interface vlan` の設定が2つ。それだけではVLANの間は通りません。もう1行、ルーティングを動かす設定が要ります。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "interface vlan 10",
+            "ip address 192.168.10.1 255.255.255.0",
+            "interface vlan 20",
+            "ip address 192.168.20.1 255.255.255.0",
+            "ip routing"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.20.11"
+            ]
+          },
+          {
+            "on": "SW1",
+            "show": "ip interface brief",
+            "has": "^Vlan10 +192\\.168\\.10\\.1 "
+          },
+          {
+            "on": "SW1",
+            "show": "ip interface brief",
+            "has": "^Vlan20 +192\\.168\\.20\\.1 "
+          }
+        ],
+        "done": "本館の中は、`SW1` だけでつながりました。"
+      },
+      {
+        "ask": "`SW1` の `g1/0/8` を、`R1` とつなぐルーティング用の口にしましょう。アドレスは `10.0.0.2`、マスクは `255.255.255.252` です。",
+        "hint": "そのまま `ip address` を打つと断られます。先に、スイッチの口であることをやめさせます。",
+        "answer": [
+          [
+            "SW1",
+            "interface g1/0/8",
+            "no switchport",
+            "ip address 10.0.0.2 255.255.255.252"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "SW1",
+              "10.0.0.1"
+            ]
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^no switchport$"
+          }
+        ],
+        "done": "`g1/0/8` はVLANの口ではなくなり、`R1` と直接話せるようになりました。"
+      },
+      {
+        "ask": "`SW1` に、表にない宛先を全部 `R1`（`10.0.0.1`）へ渡すデフォルトルートを書きましょう。",
+        "hint": "宛先もマスクも `0.0.0.0` の `ip route` です。",
+        "answer": [
+          [
+            "SW1",
+            "ip route 0.0.0.0 0.0.0.0 10.0.0.1"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "ip route static",
+          "has": "^S\\* +0\\.0\\.0\\.0/0 \\[1/0\\] via 10\\.0\\.0\\.1"
+        },
+        "done": "本館から外へ出る道ができました。`R1` には、本館へ帰る道がもう書いてあります。"
+      },
+      {
+        "ask": "別館へ移ります。`R1` にサブインターフェイス `g0/0/1.40` を作り、VLAN `40` の出入り口 `192.168.40.1`（`/24`）にしましょう。",
+        "hint": "`encapsulation dot1q` でVLANの番号を決めてから、`ip address` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "interface g0/0/1.40",
+            "encapsulation dot1q 40",
+            "ip address 192.168.40.1 255.255.255.0"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC4",
+            "192.168.40.1"
+          ]
+        },
+        "done": "`PC4` は出入り口まで届くようになりました。"
+      },
+      {
+        "ask": "`PC3`（VLAN 30）は、まだ `192.168.30.1` に届きません。`R1` の `g0/0/1.30` の設定を見て、まちがいを直しましょう。",
+        "hint": "`do show running-config interface g0/0/1.30` で見られます。タグの番号とVLANの番号を見比べてください。",
+        "answer": [
+          [
+            "R1",
+            "do show running-config interface g0/0/1.30",
+            "interface g0/0/1.30",
+            "encapsulation dot1q 30"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC3",
+            "192.168.30.1"
+          ]
+        },
+        "done": "タグの番号が `3` になっていました。口の番号 `.30` が合っていても、受け持つVLANを決めるのは `encapsulation` の行です。"
+      },
+      {
+        "ask": "最後に、`PC1` から別館の `PC3`（`192.168.30.11`）まで、通る道を調べましょう。",
+        "hint": "Windows で道筋を調べる命令は `tracert` です。",
+        "answer": [
+          [
+            "PC1",
+            "tracert 192.168.30.11"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "ran": "^tracert"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.30.11"
+            ]
+          }
+        ],
+        "done": "`SW1` のVLAN 10の口、`R1`、そして `PC3` の順に通りました。本館も別館も、VLANの向こうまでつながっています。"
+      }
+    ]
+  }
+}

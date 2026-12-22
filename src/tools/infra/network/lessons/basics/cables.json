@@ -1,0 +1,401 @@
+{
+  "hook": {
+    "title": "線はちゃんと挿さっているのに、なぜこんなに遅い？",
+    "lead": [
+      "ランプは光っています。`ping` も返ってきます。なのに、大きなファイルを送ると、いつまでも終わりません。そんなとき、パソコンをいくら調べても答えは出ません。",
+      "原因は、線や差し込み口にあるかもしれないからです。スイッチは、傷んだデータが何個届いたかを、口ごとに黙って数えています。その数字の読み方を知っていると、床下に潜る前に、どの線を替えればよいかが分かります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "その線は、何メートルまで届く？",
+      "paragraphs": [
+        "机とスイッチを結ぶ灰色や青の線は、中に銅の線が入っています。安くて扱いやすいのですが、届くのは1本で100 m までです。それより長いと、信号が弱って正しく読めなくなります。",
+        "建物と建物の間のように遠い所には「光ファイバー」を使います。ガラスなどの細い芯に光を通すので、種類を選べば10 km でも届きます。スイッチの穴に「SFP」という小さな部品を挿し、そこへ光の線をつなぎます。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "隣の棟のスイッチまで 400 m ある。1本で直接つなぐなら？",
+        "choices": [
+          "光ファイバー",
+          "銅線の新しいもの",
+          "銅線を太くしたもの"
+        ],
+        "answer": "光ファイバー",
+        "why": "イーサネットの銅線は、種類を上げても1本100 m までです。太くしても、この決まりは変わりません。"
+      }
+    },
+    {
+      "heading": "銅線の中には、8本の芯がある",
+      "paragraphs": [
+        "銅線の先の透明な部品をよく見ると、金色の端子が8つ並んでいます。100 Mb/s までは、このうち `1`・`2`・`3`・`6` の4本を使います。片方の組で送り、もう片方の組で受け取ります。",
+        "パソコンとスイッチは、送る組と受け取る組が初めから逆に作ってあるので、同じ番号どうしを結ぶ「ストレートケーブル」でつながります。スイッチどうしは作りが同じなので、送る組が相手の受け取る組に届くよう、途中で入れ替えた「クロスケーブル」が要りました。",
+        "今のスイッチには、線の種類に合わせて口のほうが役割を入れ替える機能（auto-MDIX）があります。だから、ふだんはストレートだけで足ります。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "auto-MDIX が働くスイッチどうしを、ストレートケーブルで結んだ。どうなる？",
+        "choices": [
+          "つながる",
+          "線がこわれる",
+          "片方向だけ通じる"
+        ],
+        "answer": "つながる",
+        "why": "どちらか一方の口に auto-MDIX があれば、役割を入れ替えて合わせてくれます。昔の機器どうしだと、つながりません。"
+      }
+    },
+    {
+      "heading": "挿さっているのに、つながっていない口",
+      "paragraphs": [
+        "スイッチで `show interfaces status` と打つと、口の一覧が出ます。`connected` は、線の向こうの機器と信号が通じている印です。`notconnect` は、信号が来ていません。線が抜けている、切れている、相手の電源が落ちている、のどれかを疑います。",
+        "`disabled` は違います。だれかがスイッチの設定で、その口を `shutdown`（止める）にしています。線を何本替えても直りません。設定で `no shutdown` と打てば、すぐに戻ります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         connected    1          a-full a-1000 \nGi1/0/2                         connected    1          a-full a-1000 \nGi1/0/3                         notconnect   1            auto   auto \nGi1/0/4                         disabled     1            auto   auto \nGi1/0/5                         connected    1          a-full a-1000 ",
+          "lang": "shell",
+          "caption": "右端の `Type` の中身は省いた",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/4\nshutdown"
+            },
+            "ignore": [
+              "10/100/1000BaseTX"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "口が `disabled` と出ている。直すには？",
+        "choices": [
+          "その口の設定で `no shutdown` と打つ",
+          "線を新しいものに替える",
+          "相手の機器の電源を入れる"
+        ],
+        "answer": "その口の設定で `no shutdown` と打つ",
+        "why": "`disabled` は設定で止めてある印です。線や相手の機器を疑うのは、`notconnect` のときです。"
+      }
+    },
+    {
+      "heading": "速さと話し方は、両側でそろえる",
+      "paragraphs": [
+        "`a-1000` と `a-full` の `a` は、両側が自動で相談して決めた印です。`1000` は速さ（Mb/s）、`full` は「全二重」で、送るのと受け取るのを同時にできます。`half` の「半二重」は、トランシーバーのように、片方が話す間はもう片方が黙ります。",
+        "困るのは、片側だけ `speed 100` と `duplex full` に固定したときです。固定した側は相談に答えません。自動の側は、速さは信号から読み取れても、相手が全二重だとは分からず、`half` を選びます。",
+        "片方は遠慮なく話し、片方は相手が黙るのを待つ。これが「デュプレックスの不一致」です。つながってはいるので `ping` は通りますが、混むほど遅くなります。この練習で、両側の表示を見比べてください。"
+      ],
+      "demo": {
+        "id": "basics/cables:mismatch",
+        "spec": "片側だけ 100 Mb/s 全二重に固定された線で、ping は通るのに両側の Duplex とエラーの数が食い違うことを見る。"
+      },
+      "quick": {
+        "q": "片側を `speed 100` と `duplex full` に固定し、反対側は自動のまま。自動の側はどうなる？",
+        "choices": [
+          "100 Mb/s の半二重",
+          "100 Mb/s の全二重",
+          "1000 Mb/s の全二重"
+        ],
+        "answer": "100 Mb/s の半二重",
+        "why": "相談の返事がないときは、速さだけを信号から合わせ、話し方は `half` にする決まりだからです。"
+      }
+    },
+    {
+      "heading": "口が黙って数えている、4つの数字",
+      "paragraphs": [
+        "`show interfaces g1/0/2` のように口を1つ選ぶと、長い表示の中に数字が並びます。見るのは4つです。`CRC` は、中身が途中で変わってしまったデータの数。`runts` は、短すぎるデータの数です。",
+        "`collisions` は、半二重どうしで話し始めがぶつかった数です。`late collision` は、もうぶつかるはずのない、遅い時点でぶつかった数を表します。",
+        "`Full-duplex` なのに `CRC` だけが増えるなら、線や差し込み口の傷みを疑います。`late collision` が増えていたら、デュプレックスの不一致を疑います。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces g1/0/2 | include uplex|runts|CRC|collision\n  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX\n     0 runts, 0 giants, 0 throttles\n     3 input errors, 3 CRC, 0 frame, 0 overrun, 0 ignored\n     0 output errors, 0 collisions, 1 interface resets\n     0 babbles, 0 late collision, 0 deferred",
+          "lang": "shell",
+          "caption": "線が傷んだ口。`|` でつないだ言葉のどれかを含む行だけを出した",
+          "run": {
+            "topology": "floor",
+            "before": [
+              [
+                "PC2",
+                "ping 192.168.1.100"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Full-duplex` の口で、`CRC` だけが増え続けている。両側とも `Full-duplex` だった。まず試すのは？",
+        "choices": [
+          "線を別のものに替える",
+          "両側を `duplex half` にする",
+          "口を `shutdown` にする"
+        ],
+        "answer": "線を別のものに替える",
+        "why": "両側がそろっているので、不一致ではありません。中身がこわれて届くのは、線や差し込み口の傷み、まわりの雑音のせいであることが多いです。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ケーブルの種類と距離",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「種類を選べば」は、正確には、イーサネットの規格と線の種類の組で決まります。規格の名前は、はじめの数が速さ、後ろの文字が線の種類です。`T` はより対線（銅線）、`S` や `L` で始まるものは光です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "規格",
+              "線",
+              "最大の距離"
+            ],
+            [
+              "1000BASE-T",
+              "銅線（カテゴリ5e以上）",
+              "100 m"
+            ],
+            [
+              "1000BASE-SX",
+              "マルチモード光ファイバー",
+              "550 m（芯50 µm、OM2）"
+            ],
+            [
+              "1000BASE-LX/LH",
+              "シングルモード光ファイバー",
+              "10 km"
+            ],
+            [
+              "10GBASE-T",
+              "銅線（カテゴリ6A）",
+              "100 m"
+            ],
+            [
+              "10GBASE-SR",
+              "マルチモード光ファイバー",
+              "300 m（OM3）"
+            ],
+            [
+              "10GBASE-LR",
+              "シングルモード光ファイバー",
+              "10 km"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "マルチモードは芯が太く、建物の中の短い距離に使います。シングルモードは芯が細く、遠くまで届きます。マルチモードの距離は、芯の太さと品質（OM1、OM2 など）で変わります。",
+        "取り違えやすい点：光は、線とSFPと相手側の規格がそろって、はじめて通じます。片側がSX、反対側がLXでは、使う光の波長が違います。また、片側の送信を反対側の受信につなぎます。両側とも送信どうしになっていたら、線を左右入れ替えます。"
+      ]
+    },
+    {
+      "heading": "ピンの並びと、2種類の銅線",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「途中で入れ替えた」線は、正確には次のように結ばれています。8本の並び順には T568A と T568B の2つの決まりがあり、両端が同じならストレート、片方ずつ違えばクロスになります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ケーブル",
+              "ピンのつながり",
+              "昔の使い分け"
+            ],
+            [
+              "ストレート",
+              "`1`-`1`、`2`-`2`、`3`-`3`、`6`-`6`",
+              "スイッチと、パソコンやルーター"
+            ],
+            [
+              "クロス",
+              "`1`-`3`、`2`-`6`、`3`-`1`、`6`-`2`",
+              "スイッチどうし、パソコンどうし"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "1000BASE-T は、8本の全部（4組）を使います。だから、`4`・`5`・`7`・`8` のどれかが切れた線は、100 Mb/s なら通じても 1000 Mb/s では通じません。",
+        "auto-MDIX は、スイッチの銅線の口では、既定で働いています。両端のどちらか一方で働いていれば、線がストレートでもクロスでもつながります。",
+        "取り違えやすい点：auto-MDIX を使うには、口の速さを自動にしておく必要があります。`speed` を固定した口では、線の種類が合わないとつながらないことがあります。"
+      ]
+    },
+    {
+      "heading": "口の状態の読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「信号が通じている」は、`show interfaces` の1行目では、2つに分けて書かれます。前半が線の信号（レイヤー1）、後半がデータをやり取りできるか（レイヤー2）です。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces | include Gigabit.*line protocol\nGigabitEthernet1/0/1 is up, line protocol is up (connected)\nGigabitEthernet1/0/2 is up, line protocol is up (connected)\nGigabitEthernet1/0/3 is down, line protocol is down (notconnect)\nGigabitEthernet1/0/4 is administratively down, line protocol is down (disabled)\nGigabitEthernet1/0/5 is up, line protocol is up (connected)",
+          "lang": "shell",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/4\nshutdown"
+            }
+          }
+        },
+        {
+          "table": [
+            [
+              "1行目",
+              "疑うこと"
+            ],
+            [
+              "`up` / `up`",
+              "つながっている。遅いなら数字を見る"
+            ],
+            [
+              "`down` / `down`",
+              "線が抜けた、切れた。相手が止まっている。`speed` が両側で違う"
+            ],
+            [
+              "`administratively down` / `down`",
+              "この口に `shutdown` が入っている"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：相手の口が `shutdown` のとき、こちら側に出るのは `down` で、`administratively down` ではありません。止めた本人の側だけが `administratively down` になります。"
+      ]
+    },
+    {
+      "heading": "自動の相談（オートネゴシエーション）の結果",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「相談」は、正確にはオートネゴシエーションといいます。銅線の口で、両側の設定の組み合わせから決まる結果は次のとおりです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "こちら",
+              "相手",
+              "結果"
+            ],
+            [
+              "自動",
+              "自動",
+              "両方が使える、いちばん速い全二重"
+            ],
+            [
+              "自動",
+              "`speed 100` と `duplex full`",
+              "100 Mb/s。こちらだけ半二重（不一致）"
+            ],
+            [
+              "`speed 100` と `duplex full`",
+              "`speed 100` と `duplex full`",
+              "100 Mb/s の全二重"
+            ],
+            [
+              "`speed 1000`",
+              "`speed 100`",
+              "つながらない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "直し方は、両側とも自動にするか、両側とも同じ値に固定するかです。ふつうは自動をすすめます。IOS の口で固定をやめるには、`no speed` と `no duplex`（または `speed auto` と `duplex auto`）と打ちます。",
+        "取り違えやすい点：半二重があるのは 10 Mb/s と 100 Mb/s だけです。1000 Mb/s 以上で動く口は、いつも全二重です。"
+      ]
+    },
+    {
+      "heading": "エラーの数を読む",
+      "fold": null,
+      "paragraphs": [
+        "さっきの4つの数字は、正確には次のものを数えています。入ってきたフレームのエラーは `input errors` に合計されます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "数えるもの",
+              "多いときの疑い"
+            ],
+            [
+              "`CRC`",
+              "末尾の検査の値が合わないフレーム",
+              "線、差し込み口、雑音。不一致のこともある"
+            ],
+            [
+              "`runts`",
+              "64バイトより短い、こわれたフレーム",
+              "デュプレックスの不一致、線や部品の故障"
+            ],
+            [
+              "`giants`",
+              "長すぎるフレーム",
+              "相手の部品の故障、最大の長さの設定の違い"
+            ],
+            [
+              "`collisions`",
+              "半二重でぶつかった回数",
+              "半二重なら少しは正常。全二重なら出ない"
+            ],
+            [
+              "`late collision`",
+              "送り始めて64バイトを過ぎてからの衝突",
+              "不一致の半二重の側、長すぎる線"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "スイッチの全部の口をまとめて見るなら `show interfaces counters errors` です。`FCS-Err` が検査の値の合わないフレーム、`Late-Col` が遅い衝突、`Runts` が短いフレームの数です。",
+        "この数は、機器が起動してからの積み重ねです。昔のエラーかもしれないので、`clear counters` で0に戻し、しばらくしてまた増えるかを見ます。",
+        "取り違えやすい点：不一致では、両側で違う数が増えます。半二重の側では `late collision`、全二重の側では `runts` のような、途中で切れたフレームが増えます。片側だけを見て「線が悪い」と決めず、必ず反対側の `Duplex` も見ます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "倉庫までの線を選ぶ",
+      "prompt": "事務所のスイッチから、2 km 離れた倉庫のスイッチまで、1000 Mb/s でつなぎたい。どの線と規格を選ぶか。",
+      "steps": [
+        "銅線は100 m までなので、外れます。残るのは光ファイバーです。",
+        "1000BASE-SX とマルチモードの組は、数百 m までです。2 km には届きません。",
+        "1000BASE-LX/LH とシングルモードの組は10 km まで届きます。両側のスイッチに、同じ規格のSFPを挿します。"
+      ],
+      "answer": "シングルモード光ファイバーと、両側に 1000BASE-LX/LH のSFP"
+    },
+    {
+      "title": "同じ「つながらない」でも、直し方は違う",
+      "prompt": "`PC3` と `PC4` が、どちらもネットワークにつながらない。`SW1` の `show interfaces status` では、`PC3` の `Gi1/0/3` が `notconnect`、`PC4` の `Gi1/0/4` が `disabled` だった。",
+      "steps": [
+        "`Gi1/0/4` は設定で止めてあります。`interface g1/0/4` に入って `no shutdown` と打ちます。現場へ行く必要はありません。",
+        "`Gi1/0/3` には信号が来ていません。設定ではなく、線の抜けや断線、`PC3` の電源を、現場で確かめます。",
+        "線を替えて `connected` に変われば、線が原因だったと分かります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)#interface g1/0/4\nSW1(config-if)#no shutdown\nSW1(config-if)#do show interfaces | include net1/0/[34] is\nGigabitEthernet1/0/3 is down, line protocol is down (notconnect)\nGigabitEthernet1/0/4 is up, line protocol is up (connected)",
+          "lang": "shell",
+          "caption": "知らせの行（`%LINK` など）は省いた",
+          "run": {
+            "topology": "floor",
+            "setup": {
+              "SW1": "interface g1/0/4\nshutdown"
+            },
+            "ignore": [
+              "^\\*Jan .*$"
+            ]
+          }
+        }
+      ],
+      "answer": "`Gi1/0/4` は `no shutdown`、`Gi1/0/3` は線と相手の機器を調べる"
+    }
+  ],
+  "summary": [
+    "銅線は1本100 m まで。遠くへは光ファイバーで、線とSFPの規格を両側でそろえる。",
+    "`notconnect` は線か相手、`disabled` は `shutdown` の設定。まず `show interfaces status` で分ける。",
+    "`late collision` や片側だけの `half` はデュプレックスの不一致、全二重で増える `CRC` は線の傷みを疑う。"
+  ]
+}

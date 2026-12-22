@@ -1,0 +1,320 @@
+{
+  "topologies": {
+    "new": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1"
+      ]
+    },
+    "branch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.10/24",
+          "gateway": "192.168.10.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\ndescription to HQ\nip address 10.0.0.2 255.255.255.0\nno shutdown\ninterface g0/0/1\nip address 192.168.10.11 255.255.255.0\nno shutdown"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "label": "本社",
+          "ip": "10.0.0.1/24",
+          "gateway": "10.0.0.2"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "modes": {
+      "title": "1段ずつ奥へ入ってみる",
+      "intro": "新品のルーター `R1` の画面です。いつでも `?` を押してみてください。その場所で使える命令が出ます。",
+      "topology": "new",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "特権モードに入って、今の設定を `show running-config` で見ましょう。",
+          "hint": "先に `enable` です。プロンプトが `R1#` に変わったら、`show running-config` と打ちます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "show running-config"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show running-config"
+          },
+          "done": "設定の中身が見えました。口はどれも `shutdown`（止めてある）と書かれています。"
+        },
+        {
+          "ask": "設定モードに入って、機器の名前を `Tokyo` に変えましょう。",
+          "hint": "`configure terminal` のあと、`hostname Tokyo` です。",
+          "answer": [
+            [
+              "R1",
+              "configure terminal",
+              "hostname Tokyo"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^hostname Tokyo$"
+          },
+          "done": "Enter を押した瞬間に、プロンプトの名前が変わりました。"
+        },
+        {
+          "ask": "続けて `g0/0/1` の中に入り、`LAN` という説明を付けましょう。",
+          "hint": "`interface g0/0/1` で中に入り、`description LAN` と打ちます。",
+          "answer": [
+            [
+              "R1",
+              "interface g0/0/1",
+              "description LAN"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^description LAN$"
+          },
+          "done": "`(config-if)#` で打った説明は、その口だけに付きます。`end` で `#` まで戻れます。"
+        }
+      ]
+    },
+    "save": {
+      "title": "保存しないと、どうなる？",
+      "topology": "new",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "機器の名前を `Osaka` に変えてから、保存してある設定を `show startup-config` で見ましょう。",
+          "hint": "`enable`、`configure terminal`、`hostname Osaka`、`end` の順に進み、最後に `show startup-config` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "hostname Osaka",
+              "end",
+              "show startup-config"
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "has": "^hostname Osaka$"
+            },
+            {
+              "on": "R1",
+              "ran": "^show startup-config"
+            }
+          ],
+          "done": "保存してあるほうは、まだ `hostname R1` のままです。"
+        },
+        {
+          "ask": "わざと保存しないで再起動しましょう。`reload` と打ち、保存するか聞かれたら `no` と答えます。",
+          "hint": "`Save? [yes/no]` に `no`、`[confirm]` には Enter、最後にもう一度 Enter です。",
+          "answer": [
+            [
+              "R1",
+              "reload",
+              "> no",
+              "> ",
+              "> "
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^hostname R1$"
+          },
+          "done": "名前が `R1` に戻りました。`Osaka` は、動いている間だけの設定だったのです。"
+        },
+        {
+          "ask": "もう一度 `Osaka` に変えて、今度は保存しましょう。",
+          "hint": "設定を変えて `end` で戻ったら、`copy running-config startup-config` です。聞かれたら Enter を押します。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "hostname Osaka",
+              "end",
+              "copy running-config startup-config",
+              "> "
+            ]
+          ],
+          "check": [
+            {
+              "config": "R1",
+              "has": "^hostname Osaka$"
+            },
+            {
+              "saved": "R1"
+            }
+          ],
+          "done": "これで、再起動しても `Osaka` のままです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "営業所へ送るルーターを仕上げる",
+    "intro": "新しい営業所へ送るルーター `R1` の設定を、途中で引き継ぎました。`PC1` は営業所のパソコンの代わりで、ゲートウェイは `192.168.10.1` になる約束です。今は `PC1` から、そのアドレスへ `ping` が通りません。",
+    "topology": "branch",
+    "start": "R1",
+    "tasks": [
+      {
+        "ask": "まず、機器の名前を `BRANCH1` に変えましょう。",
+        "hint": "特権モード、設定モードと進んでから `hostname` です。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "hostname BRANCH1"
+          ]
+        ],
+        "check": {
+          "config": "R1",
+          "has": "^hostname BRANCH1$"
+        },
+        "done": "プロンプトの名前が変わりました。"
+      },
+      {
+        "ask": "`PC1` がつながっている `g0/0/1` のアドレスを見て、どこがおかしいか探しましょう。設定の中身でも、口の一覧でもかまいません。",
+        "hint": "特権モードに戻って `show running-config interface g0/0/1` か、`show ip interface brief` です。設定モードのままなら、頭に `do` を付けます。",
+        "answer": [
+          [
+            "R1",
+            "end",
+            "show running-config interface g0/0/1"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show (running-config|ip interface|interfaces|startup-config)"
+        },
+        "done": "`192.168.10.11` になっています。約束は `192.168.10.1` なので、1文字多く打ったようです。"
+      },
+      {
+        "ask": "`g0/0/1` のアドレスを `192.168.10.1`、マスク `255.255.255.0` に直しましょう。説明の `LAN` も付けます。",
+        "hint": "`interface g0/0/1` の中で `description LAN` と `ip address` を打ちます。新しいアドレスを打てば、前のものは置き換わります。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "description LAN",
+            "ip address 192.168.10.1 255.255.255.0"
+          ]
+        ],
+        "check": [
+          {
+            "config": "R1",
+            "in": "interface GigabitEthernet0/0/1",
+            "has": "^description LAN$"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          }
+        ],
+        "done": "`PC1` からゲートウェイまで届くようになりました。"
+      },
+      {
+        "ask": "ここまでの設定を保存しましょう。",
+        "hint": "`end` で特権モードに戻り、`copy running-config startup-config` です。",
+        "answer": [
+          [
+            "R1",
+            "end",
+            "copy running-config startup-config",
+            "> "
+          ]
+        ],
+        "check": {
+          "saved": "R1"
+        },
+        "done": "`startup-config` に写りました。"
+      },
+      {
+        "ask": "営業所に着いて電源を入れたときの様子を試します。`R1` を再起動して、`PC1` から `192.168.10.1` へ `ping` を送りましょう。",
+        "hint": "`reload` と打ち、`[confirm]` に Enter、起動したらもう一度 Enter です。そのあと `PC1` に切り替えます。",
+        "answer": [
+          [
+            "R1",
+            "reload",
+            "> ",
+            "> "
+          ],
+          [
+            "PC1",
+            "ping 192.168.10.1"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "ran": "^ping .*192\\.168\\.10\\.1( |$)"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.1"
+            ]
+          },
+          {
+            "config": "R1",
+            "has": "^hostname BRANCH1$"
+          },
+          {
+            "on": "R1",
+            "show": "logging",
+            "not": "CONFIG_I"
+          }
+        ],
+        "done": "名前もアドレスも残っていて、起動しただけでつながりました。これなら安心して送れます。"
+      }
+    ]
+  }
+}

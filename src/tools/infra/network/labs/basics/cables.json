@@ -1,0 +1,380 @@
+{
+  "topologies": {
+    "link": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 5
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "ports": 5
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "192.168.1.100/24"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/5 - SW2 g1/0/5",
+        "SW2 g1/0/1 - SV1"
+      ]
+    },
+    "floor": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.20/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.30/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.40/24"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "192.168.1.100/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 5
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "ports": 5
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2, crc",
+        "PC3 - SW1 g1/0/3, cut",
+        "PC4 - SW1 g1/0/4",
+        "SW1 g1/0/5 - SW2 g1/0/5",
+        "SW2 g1/0/1 - SV1"
+      ]
+    },
+    "desk": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.20/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.30/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.40/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 5
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1, cut",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "PC4 - SW1 g1/0/4, cut"
+      ]
+    }
+  },
+  "demos": {
+    "mismatch": {
+      "title": "線の両側を見比べる",
+      "intro": "`SW1` と `SW2` をつなぐ線（`g1/0/5` どうし）は、`SW2` の側だけが 100 Mb/s の全二重に固定されています。",
+      "topology": "link",
+      "start": "PC1",
+      "setup": {
+        "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+      },
+      "tasks": [
+        {
+          "ask": "`PC1` から、`SW2` の先のサーバー `192.168.1.100` へ `ping` を送りましょう。",
+          "hint": "`ping 192.168.1.100` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.1.100"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping .*192\\.168\\.1\\.100"
+          },
+          "done": "返事は来ます。これだけ見ると、何も問題がなさそうです。"
+        },
+        {
+          "ask": "`SW1` で、`g1/0/5` の様子を見ましょう。`show interfaces g1/0/5 | include uplex|runts|CRC|collision` と打つと、見たい行だけが出ます。",
+          "hint": "長いので、`show interfaces g1/0/5` とだけ打って、中から探してもかまいません。",
+          "answer": [
+            [
+              "SW1",
+              "show interfaces g1/0/5 | include uplex|runts|CRC|collision"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show interfaces GigabitEthernet1/0/5"
+          },
+          "done": "`SW1` は `Half-duplex` です。`late collision` が増えています。"
+        },
+        {
+          "ask": "線の反対側、`SW2` の `g1/0/5` も同じように見ましょう。",
+          "hint": "「SW2」を押してから、同じ行を打ちます。",
+          "answer": [
+            [
+              "SW2",
+              "show interfaces g1/0/5 | include uplex|runts|CRC|collision"
+            ]
+          ],
+          "check": {
+            "on": "SW2",
+            "ran": "^show interfaces GigabitEthernet1/0/5"
+          },
+          "done": "`SW2` は `Full-duplex` で、`CRC` と `runts` が増えています。両側の話し方が食い違っているのです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "床下に潜る前に、原因を絞る",
+    "intro": "月曜の朝、4つの相談が届きました。`PC4` と `PC3` は、まったくつながりません。`PC2` は、ときどき途切れます。そして全員が「サーバー `192.168.1.100` とのやり取りが遅い」と言っています。",
+    "topology": "floor",
+    "start": "SW1",
+    "setup": {
+      "SW1": "interface g1/0/4\nshutdown",
+      "SW2": "interface g1/0/5\nspeed 100\nduplex full"
+    },
+    "tasks": [
+      {
+        "ask": "`SW1` の口の一覧を見て、つながっていない口が、なぜつながっていないのかを見分けましょう。",
+        "hint": "`show interfaces status` です。`Status` の列を見ます。",
+        "answer": [
+          [
+            "SW1",
+            "show interfaces status"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show interfaces( status)?$"
+        },
+        "done": "`Gi1/0/3` は `notconnect`、`Gi1/0/4` は `disabled` です。それに `Gi1/0/5` だけ、`a-half` と `a-100` になっています。"
+      },
+      {
+        "ask": "設定だけで直せる `PC4` を、先につなぎましょう。`PC4` の線は `g1/0/4` に挿さっています。",
+        "hint": "`enable` と `configure terminal` のあと、`interface g1/0/4` の中で、止めてある設定を取り消します。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "interface g1/0/4",
+            "no shutdown"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC4",
+            "192.168.1.100"
+          ]
+        },
+        "done": "`PC4` がつながりました。床下に潜る必要はありませんでした。"
+      },
+      {
+        "ask": "次は全員の「遅い」です。`SW1` の `g1/0/5` は `SW2` の `g1/0/5` につながっています。`SW2` の側の設定を `show running-config interface g1/0/5` で見ましょう。",
+        "hint": "「SW2」に切り替え、`enable` のあとに打ちます。",
+        "answer": [
+          [
+            "SW2",
+            "enable",
+            "show running-config interface g1/0/5"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "ran": "^show (running-config|interfaces)"
+        },
+        "done": "`speed 100` と `duplex full` に固定されていました。`SW1` は自動なので、片側だけ半二重になっていたのです。"
+      },
+      {
+        "ask": "`SW2` の `g1/0/5` を自動に戻して、両側とも 1000 Mb/s の全二重にしましょう。",
+        "hint": "`interface g1/0/5` の中で、`no speed` と `no duplex` を打ちます。",
+        "answer": [
+          [
+            "SW2",
+            "configure terminal",
+            "interface g1/0/5",
+            "no speed",
+            "no duplex"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/5",
+            "has": "Full-duplex, 1000Mb/s"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces g1/0/5",
+            "has": "Full-duplex, 1000Mb/s"
+          },
+          {
+            "config": "SW2",
+            "in": "interface GigabitEthernet1/0/5",
+            "not": "speed|duplex"
+          }
+        ],
+        "done": "両側が `Full-duplex, 1000Mb/s` でそろいました。"
+      },
+      {
+        "ask": "残りは `PC2` です。`PC1` と `PC2` から、それぞれ `192.168.1.100` へ `ping` を送り、`SW1` で全部の口のエラーの数を見ましょう。",
+        "hint": "まとめて見る命令は `show interfaces counters errors` です。",
+        "answer": [
+          [
+            "PC1",
+            "ping 192.168.1.100"
+          ],
+          [
+            "PC2",
+            "ping 192.168.1.100"
+          ],
+          [
+            "SW1",
+            "end",
+            "show interfaces counters errors"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "ran": "^show interfaces( GigabitEthernet1/0/2| counters errors)?$"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces g1/0/2",
+            "has": " [1-9]\\d* CRC"
+          }
+        ],
+        "done": "`Gi1/0/2` だけ `FCS-Err` が増えています。`a-full` でそろっているので、線の傷みが疑われます。`Gi1/0/5` の `Late-Col` は、直す前の積み重ねです。"
+      },
+      {
+        "ask": "線の交換が要る `g1/0/2` と `g1/0/3` に、`CABLE NG` という説明を付けて、現場の人に引き継ぎましょう。",
+        "hint": "`description CABLE NG` です。`interface range g1/0/2 - 3` と打つと、2つの口をまとめて設定できます。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface range g1/0/2 - 3",
+            "description CABLE NG"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/2",
+            "has": "^description CABLE NG$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/3",
+            "has": "^description CABLE NG$"
+          }
+        ],
+        "done": "`show interfaces status` の `Name` の列にも出ます。替える線は、2本だけに絞れました。"
+      }
+    ]
+  }
+}

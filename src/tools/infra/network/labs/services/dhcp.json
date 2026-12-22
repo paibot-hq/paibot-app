@@ -1,0 +1,421 @@
+{
+  "topologies": {
+    "shop": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            2
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            1,
+            2
+          ],
+          "os": "linux",
+          "ip": "192.168.1.11/24",
+          "gateway": "192.168.1.1",
+          "tcp": [
+            9100
+          ],
+          "label": "プリンター"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            1
+          ]
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "ISP": {
+          "kind": "router",
+          "at": [
+            3,
+            1
+          ],
+          "label": "接続業者",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.0\nno shutdown\nip dhcp excluded-address 203.0.113.1 203.0.113.19\nip dhcp pool CUSTOMER\nnetwork 203.0.113.0 255.255.255.0\ndefault-router 203.0.113.1"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SV1 - SW1 g1/0/3",
+        "SW1 g1/0/8 - R1 g0/0/1",
+        "R1 g0/0/0 - ISP g0/0/0"
+      ]
+    },
+    "branch": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.20.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.10.1 255.255.255.0\nno shutdown\nip route 192.168.20.0 255.255.255.0 10.0.12.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R2 g0/0/1 - PC2"
+      ]
+    },
+    "lan": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.9.9.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.7.1 255.255.255.0\nno shutdown"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.9.9.2 255.255.255.252\nno shutdown\nip route 0.0.0.0 0.0.0.0 10.9.9.1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0"
+      ]
+    },
+    "floor": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "dhcp"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.1.0.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.40.1 255.255.255.0\nno shutdown\nip route 0.0.0.0 0.0.0.0 10.1.0.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.1.0.2 255.255.255.252\nno shutdown\nip route 172.16.40.0 255.255.255.0 10.1.0.1\nip dhcp excluded-address 172.16.40.1 172.16.40.10\nip dhcp pool FLOOR4\nnetwork 172.16.40.0 255.255.255.0\ndefault-router 172.16.40.1"
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0"
+      ]
+    }
+  },
+  "demos": {
+    "serve": {
+      "title": "店のルーターに、アドレスを配らせる",
+      "topology": "shop",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "先に、配らない番号を決めます。`R1` で、`192.168.1.1` から `192.168.1.20` までを配る対象から外しましょう。",
+          "hint": "`enable`、`configure terminal` のあと、`ip dhcp excluded-address はじめ おわり` の形で書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "ip dhcp excluded-address 192.168.1.1 192.168.1.20"
+            ]
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^ip dhcp excluded-address 192\\.168\\.1\\.1 192\\.168\\.1\\.20$"
+          },
+          "done": "ルーター自身の `.1` も、プリンターの `.11` も、これで配られません。"
+        },
+        {
+          "ask": "`SHOP` という名前のプールを作り、`192.168.1.0/24` を配ります。ゲートウェイは `192.168.1.1`、DNSサーバーは `192.0.2.53` と伝えましょう。",
+          "hint": "`ip dhcp pool SHOP` で入り、`network`、`default-router`、`dns-server` の3行を書きます。",
+          "answer": [
+            [
+              "R1",
+              "ip dhcp pool SHOP",
+              "network 192.168.1.0 255.255.255.0",
+              "default-router 192.168.1.1",
+              "dns-server 192.0.2.53"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "show": "ipconfig /renew ; ipconfig /all",
+            "has": "IPv4 アドレス.*192\\.168\\.1\\.2\\d[\\s\\S]*ゲートウェイ.*: 192\\.168\\.1\\.1$[\\s\\S]*DNS サーバー.*192\\.0\\.2\\.53"
+          },
+          "done": "配る用意ができました。待っていた `PC1` と `PC2` は、もう番号をもらい始めています。"
+        },
+        {
+          "ask": "`PC1` で、アドレスをもらい直してから、ゲートウェイとDNSサーバーも届いたことを `ipconfig /all` で確かめましょう。",
+          "hint": "`PC1` に切り替えて、`ipconfig /renew`、そのあと `ipconfig /all` です。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig /renew",
+              "ipconfig /all"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "show": "ipconfig /all",
+              "has": "ゲートウェイ.*: 192\\.168\\.1\\.1$[\\s\\S]*DNS サーバー.*192\\.0\\.2\\.53"
+            },
+            {
+              "on": "PC1",
+              "ran": "^ipconfig /all"
+            }
+          ],
+          "done": "アドレス、マスク、ゲートウェイ、DNSサーバーの4つが、一度にそろいました。"
+        }
+      ]
+    },
+    "relay": {
+      "title": "本社のサーバーから、支店のパソコンへ配る",
+      "intro": "`R2` には、支店の `192.168.20.0/24` を配るプールがもうあります。それでも支店の `PC1` は、アドレスをもらえていません。",
+      "topology": "branch",
+      "start": "PC1",
+      "setup": {
+        "R2": "ip dhcp excluded-address 192.168.20.1 192.168.20.20\nip dhcp pool BRANCH\nnetwork 192.168.20.0 255.255.255.0\ndefault-router 192.168.20.1"
+      },
+      "tasks": [
+        {
+          "ask": "支店の `PC1` で `ipconfig` を打って、いまのアドレスを見ましょう。",
+          "hint": "そのまま `ipconfig` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ipconfig"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ipconfig"
+          },
+          "done": "`169.254` で始まっています。呼びかけが `R1` で止まり、`R2` まで届いていないのです。"
+        },
+        {
+          "ask": "`R1` の `PC1` 側の口 `g0/0/1` に、呼びかけを `R2`（`10.0.12.2`）へ取りつぐ設定を入れましょう。",
+          "hint": "`interface g0/0/1` に入り、`ip helper-address` の後ろにサーバーのアドレスを書きます。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "configure terminal",
+              "interface g0/0/1",
+              "ip helper-address 10.0.12.2"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "show": "ipconfig /renew",
+            "has": "192\\.168\\.20\\.2\\d"
+          },
+          "done": "`PC1` が `192.168.20.21` をもらいました。`PC1` で `ipconfig` を打って見てみましょう。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "開店前の支店に、アドレスを配る",
+    "intro": "支店の `R1` と本社の `R2` を結びました。アドレスは本社の `R2` がまとめて配ります。支店の `PC1` は、まだ何ももらえていません。本社の `PC2` からは「隣の人とは話せるのに、支店につながらない」という声が届いています。",
+    "topology": "branch",
+    "start": "R2",
+    "setup": {
+      "R1": "interface g0/0/1\nip helper-address 10.0.12.6",
+      "R2": "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool HQ\nnetwork 192.168.10.0 255.255.255.0"
+    },
+    "tasks": [
+      {
+        "ask": "支店では `192.168.20.1` から `192.168.20.20` までを機器用に取っておきます。`R2` で、この範囲を配る対象から外しましょう。",
+        "hint": "設定モードで `ip dhcp excluded-address` のあとに、はじめとおわりを並べます。",
+        "answer": [
+          [
+            "R2",
+            "enable",
+            "configure terminal",
+            "ip dhcp excluded-address 192.168.20.1 192.168.20.20"
+          ]
+        ],
+        "check": {
+          "config": "R2",
+          "has": "^ip dhcp excluded-address 192\\.168\\.20\\.1 192\\.168\\.20\\.20$"
+        },
+        "done": "配る前に外しておけば、あとで番号がぶつかる心配がありません。"
+      },
+      {
+        "ask": "`R2` に、支店用のプールを `BRANCH` という名前で作りましょう。配るのは `192.168.20.0/24`、ゲートウェイは支店のルーターの `192.168.20.1` です。",
+        "hint": "ゲートウェイを伝える行は `default-router` です。",
+        "answer": [
+          [
+            "R2",
+            "ip dhcp pool BRANCH",
+            "network 192.168.20.0 255.255.255.0",
+            "default-router 192.168.20.1"
+          ]
+        ],
+        "check": {
+          "config": "R2",
+          "in": "ip dhcp pool BRANCH",
+          "has": "network 192\\.168\\.20\\.0 255\\.255\\.255\\.0[\\s\\S]*default-router 192\\.168\\.20\\.1$|default-router 192\\.168\\.20\\.1\\n[\\s\\S]*network 192\\.168\\.20\\.0 255\\.255\\.255\\.0"
+        },
+        "done": "台帳はできました。でも `PC1` は、まだ `169.254` のままです。"
+      },
+      {
+        "ask": "支店の `R1` には、取りつぎの設定がもう入っていると聞いています。`R1` の `g0/0/1` の設定を見てみましょう。",
+        "hint": "`R1` で `enable` のあと、`show running-config interface g0/0/1` です。`show ip interface g0/0/1` でも分かります。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "show running-config interface g0/0/1"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show (running-config|ip interface GigabitEthernet0/0/1$|ip interface$)"
+        },
+        "done": "取りつぎ先が `10.0.12.6` になっています。`R2` のアドレスは `10.0.12.2` です。"
+      },
+      {
+        "ask": "まちがった取りつぎ先を消して、正しい `10.0.12.2` に直しましょう。",
+        "hint": "`g0/0/1` で、消す行の頭に `no` を付け、そのあと正しい行を書きます。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "interface g0/0/1",
+            "no ip helper-address 10.0.12.6",
+            "ip helper-address 10.0.12.2"
+          ]
+        ],
+        "check": [
+          {
+            "on": "PC1",
+            "show": "ipconfig /renew",
+            "has": "192\\.168\\.20\\.2\\d"
+          },
+          {
+            "config": "R1",
+            "not": "10\\.0\\.12\\.6"
+          }
+        ],
+        "done": "`PC1` が `192.168.20.21` をもらいました。呼びかけが `R2` まで届いた証拠です。"
+      },
+      {
+        "ask": "次は本社の `PC2` です。アドレスはあるのに支店へ届きません。`R2` のプール `HQ` に足りない1行（ゲートウェイは `192.168.10.1`）を足して、`PC2` でもらい直しましょう。",
+        "hint": "`ip dhcp pool HQ` に入って `default-router` を書き、`PC2` で `ipconfig /renew` を打ちます。",
+        "answer": [
+          [
+            "R2",
+            "exit",
+            "ip dhcp pool HQ",
+            "default-router 192.168.10.1"
+          ],
+          [
+            "PC2",
+            "ipconfig /renew"
+          ]
+        ],
+        "check": {
+          "ping": [
+            "PC2",
+            "192.168.20.1"
+          ]
+        },
+        "done": "`PC2` にゲートウェイが付き、支店まで届くようになりました。プールを直しただけでは、もらい直すまで古いままです。"
+      },
+      {
+        "ask": "最後に、だれに何番を貸しているかの一覧を `R2` で見ましょう。",
+        "hint": "貸した番号の一覧は `show ip dhcp` に続けて `binding` です。",
+        "answer": [
+          [
+            "R2",
+            "end",
+            "show ip dhcp binding"
+          ]
+        ],
+        "check": {
+          "on": "R2",
+          "ran": "^show ip dhcp binding"
+        },
+        "done": "本社と支店の2行が並びました。配る仕事は `R2` の1か所にまとまっています。"
+      }
+    ]
+  }
+}

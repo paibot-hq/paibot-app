@@ -1,0 +1,538 @@
+{
+  "hook": {
+    "title": "192.168 のアドレスのまま、なぜ外のページが開くのか",
+    "lead": [
+      "家のパソコンのアドレスを見ると `192.168.1.10`。隣の家でも、会社でも、同じ番号がたくさん使われています。世界中に同じ番号の機械があるのに、開いたページはちゃんと自分のところへ届きます。",
+      "仕掛けは、出口のルーターです。荷物の差出人を、そこでこっそり書きかえています。その書きかえを自分で設定して、書きかえの控えを読めるようになりましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "行きは届いても、返事の宛先がない",
+      "paragraphs": [
+        "まだ何も仕掛けていないルーターの内側から、外のサーバーのページを開いてみます。待っても返事はありません。",
+        "荷物は外のサーバーまで着いています。でも差出人は `192.168.1.10` です。これは「プライベートアドレス」といって、だれでも自分の建物の中だけで使ってよい番号なので、インターネットの側には帰り道がありません。"
+      ],
+      "blocks": [
+        {
+          "code": "C:\\Users\\student>curl http://198.51.100.10\ncurl: (28) Failed to connect to 198.51.100.10 port 80: Connection timed out",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "on": "PC1"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "差出人が `192.168.1.10` のままの荷物に、外のサーバーが返事を出した。どうなる？",
+        "choices": [
+          "`192.168.1.10` を使う世界中の機械に届く",
+          "送り元の店のルーターまでは戻ってくる",
+          "外側のルーターに道がなく、途中で捨てられる"
+        ],
+        "answer": "外側のルーターに道がなく、途中で捨てられる",
+        "why": "プライベートアドレスへの道は、インターネット側のルーターの表にありません。店のルーターにさえ戻ってきません。"
+      }
+    },
+    {
+      "heading": "出口で、差出人を書きかえる",
+      "paragraphs": [
+        "店のルーター `R1` は、業者から外で通じるアドレスを1つもらっています。`203.0.113.2` です。そこで、荷物が出ていくときに、差出人をこのアドレスに書きかえます。この書きかえを「NAT」といいます。",
+        "設定で決めることは3つです。どの口が内側か、どの口が外側か、どの差出人を書きかえるか。差出人を選ぶのには、アクセスリストを使います。ここでは「`192.168.1` で始まるアドレスを選ぶ」という1行だと思ってください。",
+        "最後の行は「内側の差出人のうち、リスト `1` が選んだものを、`g0/0/0` のアドレスに書きかえる」と読みます。"
+      ],
+      "blocks": [
+        {
+          "code": "interface g0/0/1\n ip nat inside\ninterface g0/0/0\n ip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload",
+          "lang": "conf"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ip nat inside` を書くのは、どの口？",
+        "choices": [
+          "店のパソコンがいる側",
+          "業者につながる側",
+          "アドレスを1つしか持たない口"
+        ],
+        "answer": "店のパソコンがいる側",
+        "why": "書きかえる前のアドレスを使っている側が内側です。業者につながる側には `ip nat outside` を書きます。"
+      }
+    },
+    {
+      "heading": "1つのアドレスを、番号で分け合う",
+      "paragraphs": [
+        "2台が同時に外へ出たら、どちらの差出人も `203.0.113.2` になります。返事が来たとき、`R1` はどちらに渡せばよいのでしょうか。",
+        "見分けるのは、アドレスの後ろのポート番号です。`R1` は書きかえるたびに「この番号は、あのパソコンの分」と控えを残します。1つのアドレスを何台もで分け合うこの方法を「PAT」といい、設定の行では `overload` と書きます。",
+        "下の練習では、2台から同じサーバーへ話しかけて、控えの表を見ます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip nat translations\nPro  Inside global         Inside local          Outside local\ntcp  203.0.113.2:49316     192.168.1.10:49316    198.51.100.10:80\ntcp  203.0.113.2:49420     192.168.1.20:49420    198.51.100.10:80\nTotal number of translations: 2",
+          "lang": "shell",
+          "caption": "右端の `Outside global` の列は、左隣と同じなので省いた",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+            },
+            "before": [
+              [
+                "PC1",
+                "curl http://198.51.100.10"
+              ],
+              [
+                "PC2",
+                "curl http://198.51.100.10"
+              ]
+            ],
+            "ignore": [
+              "(?<=Outside local) +Outside global$",
+              "(?<=198\\.51\\.100\\.10:\\d{2,5}) +198\\.51\\.100\\.10:\\d+$",
+              "(?<= ---) +---$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "services/nat:share",
+        "spec": "R1 に PAT を設定し、PC1 と PC2 が同じアドレスの別のポートで出ていくことを変換の表で見る。"
+      },
+      "quick": {
+        "q": "外のサーバーから、`203.0.113.2` のポート `49420` あてに返事が来た。`R1` が渡す相手は？",
+        "choices": [
+          "`192.168.1.10`",
+          "`192.168.1.20`",
+          "2台の両方"
+        ],
+        "answer": "`192.168.1.20`",
+        "why": "表で `Inside global` が `203.0.113.2:49420` の行を探すと、`Inside local` は `192.168.1.20:49420` です。",
+        "check": {
+          "kind": "which",
+          "topology": "shop",
+          "setup": {
+            "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+          },
+          "before": [
+            [
+              "PC1",
+              "curl http://198.51.100.10"
+            ],
+            [
+              "PC2",
+              "curl http://198.51.100.10"
+            ]
+          ],
+          "checks": [
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": ":49420 +192\\.168\\.1\\.10:"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": ":49420 +192\\.168\\.1\\.20:"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": ":49420 +192\\.168\\.1\\.10:[\\s\\S]*:49420 +192\\.168\\.1\\.20:"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "外から先に話しかけてもらう",
+      "paragraphs": [
+        "控えの表の行は、内側から話しかけたときにできます。だから外の人が先に `203.0.113.2` へ話しかけても、渡す相手が分かりません。店のサーバーを公開したいときは、これでは困ります。",
+        "そこで、`192.168.1.80` は `203.0.113.17` だと、1対1で決めておきます。これが「静的NAT」です。だれも通信していなくても、表にいつも1行残ります。"
+      ],
+      "blocks": [
+        {
+          "code": "R1(config)#ip nat inside source static 192.168.1.80 203.0.113.17\nR1(config)#do show ip nat translations\nPro  Inside global         Inside local          Outside local\n---  203.0.113.17          192.168.1.80          ---\nTotal number of translations: 1",
+          "lang": "shell",
+          "caption": "内側、外から見せる番号の順に書く。右端の列は省いた",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload"
+            },
+            "ignore": [
+              "(?<=Outside local) +Outside global$",
+              "(?<=198\\.51\\.100\\.10:\\d{2,5}) +198\\.51\\.100\\.10:\\d+$",
+              "(?<= ---) +---$"
+            ]
+          }
+        }
+      ],
+      "demo": {
+        "id": "services/nat:publish",
+        "spec": "静的NATで SV1 を公開し、外の WEB から開けることを確かめる。"
+      },
+      "quick": {
+        "q": "静的NATの行を書いた。まだだれも通信していない。`show ip nat translations` には？",
+        "choices": [
+          "何も出ない",
+          "決めた1行が出ている",
+          "パソコンの台数だけ行が出ている"
+        ],
+        "answer": "決めた1行が出ている",
+        "why": "静的NATの対応は、通信がなくても表に載っています。使われるたびに、ポートの付いた行がそのつど足されます。",
+        "check": {
+          "kind": "which",
+          "topology": "shop",
+          "setup": {
+            "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\nip nat inside source static 192.168.1.80 203.0.113.17"
+          },
+          "checks": [
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": "translations: 0"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": "^--- +203\\.0\\.113\\.17 +192\\.168\\.1\\.80[\\s\\S]*translations: 1$"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat translations",
+              "has": "translations: [23]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "何個かのアドレスから、空いているものを貸す",
+      "paragraphs": [
+        "業者から外のアドレスをいくつかもらっているなら、束にして名前を付け、話しかけた順に貸すこともできます。この束を「プール」といい、`ip nat pool` で作ります。",
+        "ただし、`overload` を付けないプールは、1台に1つずつ貸します。2個の束なら、同時に出られるのは2台までです。3台目の荷物は、書きかえる番号がないので `R1` が捨てます。`overload` を付ければ、プールのアドレスもポート番号で分け合えます。"
+      ],
+      "blocks": [
+        {
+          "code": "ip nat pool OUT 203.0.113.18 203.0.113.19 netmask 255.255.255.240\nip nat inside source list 1 pool OUT",
+          "lang": "conf",
+          "caption": "はじめとおわり、そのネットワークのマスク"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "下の設定で、内側のパソコン5台が同時に外へ出ようとした。出られるのは何台？",
+        "choices": null,
+        "answer": "2",
+        "why": "`.18` と `.19` の2個だけで、`overload` がありません。先に使った2台がふさぎ、残りの3台の荷物は捨てられます。"
+      }
+    },
+    {
+      "heading": "外へ出られないときは、表と口を見る",
+      "paragraphs": [
+        "設定したのに出られないなら、まず内側から1回話しかけてから、変換の表を見ます。行ができていれば、書きかえは働いています。何もなければ、書きかえの条件のどれかが合っていません。",
+        "`show ip nat statistics` には、`R1` がどの口を内側・外側だと思っているかが出ます。この画面では、内側の口が空です。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip nat statistics\nTotal active translations: 0 (0 static, 0 dynamic; 0 extended)\nOutside interfaces:\n  GigabitEthernet0/0/0\nInside interfaces:\nHits: 0  Misses: 0\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\ninterface g0/0/1\nno ip nat inside"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この `R1` で、表に1行もできない理由は？",
+        "choices": [
+          "外側の口が決まっていない",
+          "内側の口が決まっていない",
+          "アクセスリストがない"
+        ],
+        "answer": "内側の口が決まっていない",
+        "why": "`Inside interfaces:` の下に何も出ていません。パソコン側の口に `ip nat inside` を書くと直ります。",
+        "check": {
+          "kind": "which",
+          "topology": "shop",
+          "setup": {
+            "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\ninterface g0/0/1\nno ip nat inside"
+          },
+          "checks": [
+            {
+              "on": "R1",
+              "show": "ip nat statistics",
+              "has": "Outside interfaces:\\n +\\n"
+            },
+            {
+              "on": "R1",
+              "show": "ip nat statistics",
+              "has": "Inside interfaces: ?\\n *\\n"
+            },
+            {
+              "on": "R1",
+              "show": "access-lists",
+              "not": "permit"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "4つのアドレスの名前",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「書きかえる前」と「書きかえた後」は、正確には、inside local と inside global です。inside は「内側の機械の」、local は「内側から見た」、global は「外側から見た」という意味です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "だれの、どこから見た番号",
+              "この授業の例"
+            ],
+            [
+              "Inside local",
+              "内側の機械の、内側での番号",
+              "`192.168.1.10`"
+            ],
+            [
+              "Inside global",
+              "内側の機械の、外から見た番号",
+              "`203.0.113.2`"
+            ],
+            [
+              "Outside global",
+              "外の機械の、本来の番号",
+              "`198.51.100.10`"
+            ],
+            [
+              "Outside local",
+              "外の機械の、内側から見た番号",
+              "`198.51.100.10`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "外側の機械の番号まで書きかえる設定をしなければ、outside local と outside global は同じです。この授業の書きかえは全部これで、最後の2列は同じ値になります。",
+        "取り違えやすい点：local と global は「プライベートかどうか」の意味ではありません。どちら側から見た番号かを表します。"
+      ]
+    },
+    {
+      "heading": "3つの方式と書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1対1」「貸し出し」「分け合う」は、正確には、静的NAT・動的NAT・PAT（NATオーバーロード）です。どれも、口に `ip nat inside` と `ip nat outside` が要ります。"
+      ],
+      "blocks": [
+        {
+          "code": "ip nat inside source static 内側 外から見せる番号\nip nat pool 名前 はじめ おわり netmask マスク\nip nat inside source list リスト pool 名前 [overload]\nip nat inside source list リスト interface 口 overload",
+          "lang": "text"
+        },
+        {
+          "table": [
+            [
+              "方式",
+              "対応",
+              "向いている場面"
+            ],
+            [
+              "静的NAT",
+              "1対1で固定",
+              "外へ公開するサーバー"
+            ],
+            [
+              "動的NAT",
+              "1対1、使う間だけ",
+              "外のアドレスが台数分あるとき"
+            ],
+            [
+              "PAT",
+              "多対1、ポートで区別",
+              "家や会社の出口"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "リストの `permit` は「通してよい」ではなく「書きかえる対象にする」の意味です。リストに合わない荷物は、止められるのではなく、書きかえられないまま送り出されます。選ぶのは内側のアドレスだけにし、`permit any` のような広い行は避けます。",
+        "取り違えやすい点：`overload` のないプールは、アドレスが足りなくなると、新しい相手を通せません。台数が多いなら `overload` を付けます。"
+      ]
+    },
+    {
+      "heading": "書きかえの順番と、行の寿命",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「出ていくときに書きかえる」は、正確には、内側から外側へは、道を選んだあとに書きかえる、という順番です。外側から内側へは逆に、書きかえてから道を選びます。"
+      ],
+      "after": [
+        "だから、外側の口に入ってくる荷物をアクセスリストで調べるなら、宛先は書きかえる前の番号、つまり inside global で書きます。",
+        "PATは、できるだけもとのポート番号を使い、ふさがっていれば別の番号にします。だから、`Inside global` と `Inside local` のポートが違う行もあります。`ping` にはポートがないので、代わりに問い合わせの識別番号を使います。",
+        "動的にできた行は、しばらく使われないと消えます。`overload` のない動的NATの行は、はじめの設定では24時間です。静的NATの行は消えません。"
+      ]
+    },
+    {
+      "heading": "調べる命令",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「表と口を見る」に使う命令をまとめます。表は、内側から1回通信させてから見ます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "命令",
+              "分かること"
+            ],
+            [
+              "`show ip nat translations`",
+              "いまの対応。だれがどの番号で出ているか"
+            ],
+            [
+              "`show ip nat statistics`",
+              "内側・外側の口、使っているリスト、行の数"
+            ],
+            [
+              "`show access-lists`",
+              "書きかえる対象が合っているか"
+            ],
+            [
+              "`clear ip nat translation *`",
+              "動的にできた行を全部消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "表に行ができているのに返事がないなら、NATより先の話です。デフォルトルートと、外側からの帰り道を見ます。",
+        "取り違えやすい点：`clear ip nat translation *` を打つと、通信中の人の行も消えて、つながりが切れます。使われていない時間に打ちます。設定の行を直す前に、消すように求められることもあります。"
+      ]
+    },
+    {
+      "heading": "発展：1つのポートだけを中へ通す",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの静的NATは、アドレスを丸ごと1つ使います。正確には、プロトコルとポートまで指定した静的NATもあり、外のアドレスが1つしかなくても、サーバーを公開できます。ポートフォワーディングとも呼びます。"
+      ],
+      "blocks": [
+        {
+          "code": "ip nat inside source static tcp 192.168.1.80 80 203.0.113.2 80",
+          "lang": "conf",
+          "caption": "プロトコル、内側の番号とポート、外から見せる番号とポート"
+        }
+      ],
+      "after": [
+        "この行は「`203.0.113.2` のTCPの80番に来たら、`192.168.1.80` の80番へ」という意味です。残りのポートは、これまでどおりPATで使えます。",
+        "取り違えやすい点：NATは番号を書きかえる仕組みで、だれを通すかを決めるものではありません。公開したサーバーを守るには、アクセスリストなどを別に用意します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "公開サーバーと社員を、一緒に出す",
+      "prompt": "外のアドレスは、ルーターの口の `203.0.113.2` と、公開用の `203.0.113.17`。`192.168.1.80` は公開し、残りの `192.168.1.0/24` は口のアドレスを分け合う。口の `inside`・`outside` は設定ずみ。",
+      "steps": [
+        "公開する1台は、固定の対応にします。`static` の行で、内側、外側の順に書きます。",
+        "残りは、リストで `192.168.1.0/24` を選び、`interface g0/0/0 overload` で分け合います。",
+        "`192.168.1.80` はリストにも合いますが、固定の対応が先に使われるので、いつも `203.0.113.17` で出ていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip nat translations | include 192.168\ntcp  203.0.113.17:49524    192.168.1.80:49524    198.51.100.10:80\ntcp  203.0.113.2:49316     192.168.1.10:49316    198.51.100.10:80\n---  203.0.113.17          192.168.1.80          ---",
+          "lang": "shell",
+          "caption": "右端の列は省いた",
+          "run": {
+            "topology": "shop",
+            "setup": {
+              "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\nip nat inside source static 192.168.1.80 203.0.113.17"
+            },
+            "before": [
+              [
+                "SV1",
+                "curl http://198.51.100.10"
+              ],
+              [
+                "PC1",
+                "curl http://198.51.100.10"
+              ]
+            ],
+            "ignore": [
+              "(?<=Outside local) +Outside global$",
+              "(?<=198\\.51\\.100\\.10:\\d{2,5}) +198\\.51\\.100\\.10:\\d+$",
+              "(?<= ---) +---$",
+              ":49\\d\\d\\d"
+            ]
+          }
+        }
+      ],
+      "answer": "`ip nat inside source static 192.168.1.80 203.0.113.17` と `ip nat inside source list 1 interface g0/0/0 overload`",
+      "check": {
+        "kind": "holds",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\nip nat inside source static 192.168.1.80 203.0.113.17"
+        },
+        "check": [
+          {
+            "tcp": [
+              "WEB",
+              "203.0.113.17",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "198.51.100.10",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "198.51.100.10",
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "外から来る荷物を、どの番号で調べるか",
+      "prompt": "外側の口 `g0/0/0` に、入ってくる荷物を調べるアクセスリストを付けたい。`203.0.113.17` で公開している `192.168.1.80` への通信を選ぶには、宛先に何を書く？",
+      "steps": [
+        "外側から入る荷物は、まず口のアクセスリストで調べられます。",
+        "書きかえは、そのあとです。調べる時点の宛先は、まだ `203.0.113.17` です。",
+        "`192.168.1.80` と書いた行には、合う荷物が来ません。"
+      ],
+      "answer": "書きかえる前の `203.0.113.17`",
+      "check": {
+        "kind": "holds",
+        "topology": "shop",
+        "setup": {
+          "R1": "interface g0/0/1\nip nat inside\ninterface g0/0/0\nip nat outside\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/0/0 overload\nip nat inside source static 192.168.1.80 203.0.113.17\naccess-list 100 permit tcp any host 203.0.113.17 eq 80\ninterface g0/0/0\nip access-group 100 in"
+        },
+        "check": {
+          "tcp": [
+            "WEB",
+            "203.0.113.17",
+            80
+          ]
+        }
+      }
+    }
+  ],
+  "summary": [
+    "出口のルーターが差出人を書きかえるのがNAT。`ip nat inside` と `ip nat outside` で、口の役割を決める。",
+    "家や会社の出口は、`overload` を付けて1つのアドレスをポート番号で分け合う。外へ公開する1台は `static` で固定する。",
+    "`show ip nat translations` の `Inside global` が外から見た番号、`Inside local` が本当の持ち主。行がなければ、口の役割とアクセスリストを見る。"
+  ]
+}

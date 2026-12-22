@@ -1,0 +1,467 @@
+{
+  "topologies": {
+    "office": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.20/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.30/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.40/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 7
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "PC4 - SW1 g1/0/4"
+      ]
+    },
+    "reception": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.12/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 7
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/3",
+        "PC4 - SW1 g1/0/4"
+      ]
+    },
+    "moved": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.20/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.30/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.40/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 6,
+          "config": "vlan 10\nname SALES\ninterface range g1/0/1 - 3\nswitchport mode access\nswitchport access vlan 10"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/6",
+        "PC3 - SW1 g1/0/3",
+        "PC4 - SW1 g1/0/4"
+      ]
+    },
+    "small": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "ports": 3
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.20/24"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "SW1 g1/0/2 - PC2"
+      ]
+    },
+    "wide": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.5.11/24"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.5.12/24"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.5.13/24"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            2,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.5.14/24"
+        },
+        "PC5": {
+          "kind": "pc",
+          "at": [
+            2,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.5.15/24"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2 , g1/0/5 , g1/0/7\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 , g1/0/6\nswitchport mode access\nswitchport access vlan 20"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "PC3 - SW1 g1/0/5",
+        "PC4 - SW1 g1/0/6",
+        "PC5 - SW1 g1/0/8"
+      ]
+    }
+  },
+  "demos": {
+    "split": {
+      "title": "同じ箱の中で、部屋を分ける",
+      "intro": "4台のパソコンが、設定をしていないスイッチ `SW1` につながっています。アドレスはどれも `192.168.1.0/24` の中です。",
+      "topology": "office",
+      "start": "PC1",
+      "tasks": [
+        {
+          "ask": "`PC1` から `PC3` の `192.168.1.30` へ、`ping` を送りましょう。",
+          "hint": "`ping 192.168.1.30` と打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.1.30"
+            ]
+          ],
+          "check": {
+            "on": "PC1",
+            "ran": "^ping .*192\\.168\\.1\\.30"
+          },
+          "done": "返事が来ました。全員が同じ `VLAN 1` にいるからです。"
+        },
+        {
+          "ask": "`SW1` に `VLAN 20` を作り、`PC3` が挿さっている `g1/0/3` を、`VLAN 20` のアクセスポートにしましょう。",
+          "hint": "`enable`、`configure terminal` のあと、`vlan 20`、`interface g1/0/3`、`switchport mode access`、`switchport access vlan 20` の順です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "vlan 20",
+              "interface g1/0/3",
+              "switchport mode access",
+              "switchport access vlan 20"
+            ]
+          ],
+          "check": [
+            {
+              "on": "SW1",
+              "show": "vlan brief",
+              "has": "^20 .* active +Gi1/0/3$"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/3",
+              "has": "^switchport mode access$"
+            }
+          ],
+          "done": "`PC3` だけが別の部屋に移りました。線もIPアドレスも、変えていません。"
+        },
+        {
+          "ask": "もう一度、`PC1` から `192.168.1.30` へ `ping` を送りましょう。",
+          "hint": "「PC1」に切り替えて、同じ行を打ちます。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.1.30"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "ran": "^ping .*192\\.168\\.1\\.30"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.1.30"
+              ],
+              "ok": false
+            }
+          ],
+          "done": "今度は届きません。`PC1` の全員あての声が、`VLAN 20` の口には出なくなったからです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "受付のスイッチを、社員用と来客用に分ける",
+    "intro": "受付のスイッチ `SW1` に、社員の `PC1`・`PC2`（`g1/0/1`・`g1/0/2`）と、来客用の `PC3`・`PC4`（`g1/0/3`・`g1/0/4`）がつながっています。来客用の設定は前の担当者が済ませたはずですが、`PC3` と `PC4` は互いに `ping` が通りません。",
+    "topology": "reception",
+    "start": "SW1",
+    "setup": {
+      "SW1": "vlan 20\nname GUEST\ninterface g1/0/3\nswitchport mode access\nswitchport access vlan 20\ninterface g1/0/4\nswitchport mode access\nswitchport access vlan 200"
+    },
+    "tasks": [
+      {
+        "ask": "社員用の `VLAN 10` を作り、`SALES` という名前を付けましょう。",
+        "hint": "設定モードで `vlan 10`、続けて `name SALES` です。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "vlan 10",
+            "name SALES"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "vlan brief",
+          "has": "^10 +SALES +active"
+        },
+        "done": "10番の部屋ができました。まだ、だれも入っていません。"
+      },
+      {
+        "ask": "`g1/0/1` と `g1/0/2` を、`VLAN 10` のアクセスポートにしましょう。方式も固定します。",
+        "hint": "`interface range g1/0/1 - 2` で2つまとめて入り、`switchport` で始まる2行を打ちます。",
+        "answer": [
+          [
+            "SW1",
+            "interface range g1/0/1 - 2",
+            "switchport mode access",
+            "switchport access vlan 10"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "has": "^10 +SALES +active +Gi1/0/1, Gi1/0/2$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/1",
+            "has": "^switchport mode access$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/2",
+            "has": "^switchport mode access$"
+          }
+        ],
+        "done": "社員の2台が、同じ部屋に入りました。"
+      },
+      {
+        "ask": "来客用の `PC3` と `PC4` が話せない理由を探します。`SW1` で、口がどの VLAN に入っているかを一覧で見ましょう。",
+        "hint": "`end` で戻って `show vlan brief` です。設定モードのままなら `do show vlan brief` でもかまいません。",
+        "answer": [
+          [
+            "SW1",
+            "end",
+            "show vlan brief"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show (vlan|interfaces status|running-config)"
+        },
+        "done": "`Gi1/0/3` は `VLAN 20`、`Gi1/0/4` は `VLAN 200` にいます。0を1つ多く打ったようです。"
+      },
+      {
+        "ask": "`g1/0/4` を、来客用の `VLAN 20` に入れ直しましょう。",
+        "hint": "`interface g1/0/4` で `switchport access vlan 20` と打てば、前の番号は置き換わります。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/4",
+            "switchport access vlan 20"
+          ]
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC3",
+              "192.168.20.12"
+            ]
+          },
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "has": "^20 +GUEST +active +Gi1/0/3, Gi1/0/4$"
+          }
+        ],
+        "done": "来客用の2台が、互いに届くようになりました。"
+      },
+      {
+        "ask": "打ちまちがいで生まれた `VLAN 200` には、もうだれもいません。消しておきましょう。",
+        "hint": "作るときの命令の頭に `no` を付けます。",
+        "answer": [
+          [
+            "SW1",
+            "no vlan 200"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "not": "^200 "
+          },
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "has": "^20 +GUEST +active +Gi1/0/3, Gi1/0/4$"
+          }
+        ],
+        "done": "片付きました。先に口を移してから消したので、行方不明になった口もありません。"
+      }
+    ]
+  }
+}

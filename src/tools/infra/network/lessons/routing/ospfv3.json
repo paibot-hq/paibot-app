@@ -1,0 +1,430 @@
+{
+  "hook": {
+    "title": "IPv6 のルーターに、IPv4 の形の名札が要る？",
+    "lead": [
+      "社内の線を IPv6 に切り替えることになりました。OSPF は使い慣れているし、`network` の行を IPv6 のアドレスに書きかえれば済みそうです。ところが、そんな書き方は受け付けてもらえません。",
+      "IPv6 用の OSPF は「OSPFv3」といい、考え方は IPv4 用の OSPFv2 とほとんど同じです。違うのは、始め方と、隣どうしの呼び方。IPv6 しか使わないのに、なぜか `1.1.1.1` のような番号まで要ります。その理由から見ていきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "まず、IPv6 の荷物を運べるようにする",
+      "paragraphs": [
+        "ルーターは、はじめは IPv6 の荷物を別の口へ渡しません。`ipv6 unicast-routing` と打って、IPv6 の経路制御を始めさせます。これがないと、OSPFv3 も始められません。",
+        "この端末では、先に OSPFv3 を始めようとして断られています。1行足してからは、プロンプトが変わって中に入れました。IPv4 用が `router ospf` なのに対して、こちらは `ipv6 router ospf` です。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#ipv6 router ospf 1\n% IPv6 routing not enabled\nR1(config)#ipv6 unicast-routing\nR1(config)#ipv6 router ospf 1",
+          "lang": "shell",
+          "run": {
+            "topology": "new"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ipv6 router ospf 1` と打つと `% IPv6 routing not enabled` と断られた。先に打つのは？",
+        "choices": [
+          "`ipv6 unicast-routing`",
+          "`router ospf 1`",
+          "`ipv6 enable`"
+        ],
+        "answer": "`ipv6 unicast-routing`",
+        "why": "ルーター全体で IPv6 の経路制御を有効にする命令です。`ipv6 enable` は、口にリンクローカルアドレスだけを付けるときに使います。",
+        "check": {
+          "kind": "try",
+          "topology": "new",
+          "on": "R1",
+          "commands": [
+            "ipv6 unicast-routing\nipv6 router ospf 1",
+            "router ospf 1\nipv6 router ospf 1",
+            "interface g0/0/0\nipv6 enable\nipv6 router ospf 1"
+          ],
+          "check": {
+            "config": "R1",
+            "has": "^ipv6 router ospf 1$"
+          }
+        }
+      }
+    },
+    {
+      "heading": "IPv6 だけのルーターは、自分の名前を決められない",
+      "paragraphs": [
+        "OSPF のルーターID は、IPv6 用でも32ビットのまま、つまり `1.1.1.1` のような IPv4 の形です。何も書かなければ、ルーターは自分の IPv4 アドレスから選びます。",
+        "ところが IPv6 だけのルーターには、選ぶもとになる IPv4 アドレスがありません。名乗れないので OSPFv3 は動かず、隣も見つかりません。そこで `router-id` を書いてやります。これは名札なので、`1.1.1.1` というアドレスがどこかに付いている必要はありません。"
+      ],
+      "blocks": [
+        {
+          "code": "ipv6 router ospf 1\n router-id 1.1.1.1",
+          "lang": "conf"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "IPv4 アドレスが1つもないルーターで、OSPFv3 を動かすのに欠かせない設定は？",
+        "choices": [
+          "`router-id`",
+          "`ip address`",
+          "`passive-interface`"
+        ],
+        "answer": "`router-id`",
+        "why": "名札をもらえれば動きます。IPv4 アドレスを付けても選べるようにはなりますが、IPv6 だけで使うなら `router-id` を書くほうが素直です。"
+      }
+    },
+    {
+      "heading": "`network` はない。口に入って始める",
+      "paragraphs": [
+        "OSPFv2 では、`network` でアドレスの範囲を書いて口を選べました。OSPFv3 にこの行はありません。動かしたい口に入り、`ipv6 ospf 1 area 0` と書きます。`1` はプロセス番号、`0` はエリアの番号です。",
+        "口を1つずつ指すので、ワイルドカードマスクの計算は要りません。その口に IPv6 のネットワークがいくつ付いていても、全部がまとめて知らされます。では、`R1` を OSPFv3 の仲間に入れてみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet0/0/0\n ipv6 ospf 1 area 0\ninterface GigabitEthernet0/0/1\n ipv6 ospf 1 area 0",
+          "lang": "conf"
+        }
+      ],
+      "demo": {
+        "id": "routing/ospfv3:start",
+        "spec": "R1 で ipv6 unicast-routing、ルーターID、口ごとの設定を順に打ち、R2 とネイバーになって PC1 から PC2 へ届くことを確かめる。"
+      },
+      "quick": {
+        "q": "`g0/0/1` を、プロセス `1` のエリア `0` で OSPFv3 に入れたい。どこで何と打つ？",
+        "choices": [
+          "`g0/0/1` の設定で `ipv6 ospf 1 area 0`",
+          "`ipv6 router ospf 1` の中で `network` の行",
+          "`g0/0/1` の設定で `ip ospf 1 area 0`"
+        ],
+        "answer": "`g0/0/1` の設定で `ipv6 ospf 1 area 0`",
+        "why": "OSPFv3 は口の側から始めます。`ip ospf` は IPv4 用の OSPFv2 の命令です。",
+        "check": {
+          "kind": "try",
+          "topology": "pair",
+          "setup": {
+            "R1": "interface g0/0/1\nno ipv6 ospf 1 area 0"
+          },
+          "on": "R1",
+          "commands": [
+            "interface g0/0/1\nipv6 ospf 1 area 0",
+            "ipv6 router ospf 1\nnetwork 2001:db8:1::/64 area 0",
+            "interface g0/0/1\nip ospf 1 area 0"
+          ],
+          "check": {
+            "on": "R1",
+            "show": "ipv6 ospf interface brief",
+            "has": "^Gi0/0/1 +1 +0 "
+          }
+        }
+      }
+    },
+    {
+      "heading": "隣とは、リンクローカルで話す",
+      "paragraphs": [
+        "`R1` と `R2` の間の線には、`fe80::1` と `fe80::2` しか付いていません。それでもネイバーになり、道も教わりました。OSPFv3 は、同じ線の中だけで通じるリンクローカルアドレスで話すからです。",
+        "だから、教わった道の `via` の後ろも `FE80::2` です。リンクローカルは線ごとに同じものを使い回せるので、どの口から出すかも必ず一緒に書いてあります。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ipv6 route ospf | include ^O|via\nO   2001:DB8:2::/64 [110/2]\n     via FE80::2, GigabitEthernet0/0/0\nR1#show ipv6 ospf interface g0/0/0 | include Local|Router|Adj\n  Link Local Address FE80::1, Interface ID 5\n  Area 0, Process ID 1, Instance ID 0, Router ID 1.1.1.1\n  Designated Router (ID) 2.2.2.2, local address FE80::2\n  Backup Designated Router (ID) 1.1.1.1, local address FE80::1\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 2.2.2.2  (Designated Router)",
+          "lang": "shell",
+          "caption": "`R1` が教わった道と、`g0/0/0` の OSPFv3 の状態",
+          "run": {
+            "topology": "pair"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`O 2001:DB8:2::/64 [110/2]` の下に `via FE80::2, GigabitEthernet0/0/0` とある。`FE80::2` は何？",
+        "choices": [
+          "隣のルーターの、この線の側のアドレス",
+          "宛先のパソコンのアドレス",
+          "自分の口のアドレス"
+        ],
+        "answer": "隣のルーターの、この線の側のアドレス",
+        "why": "`via` の後ろは次に渡す相手です。OSPFv3 では、隣のリンクローカルアドレスになります。"
+      }
+    },
+    {
+      "heading": "IPv4 と IPv6 は、別々の OSPF",
+      "paragraphs": [
+        "同じルーターで、IPv4 の道と IPv6 の道の両方を教え合うこともできます。そのときは OSPFv2 と OSPFv3 が並んで動き、ネイバーも経路の表も、それぞれが別に持ちます。",
+        "だから、見る命令も2つです。`show ip ospf` で始まるものは IPv4 だけ、`show ipv6 ospf` で始まるものは IPv6 だけを映します。IPv4 がつながっていても、IPv6 のほうの確認にはなりません。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.1/30       1     DR    1/1\nGi0/0/1      1     0               192.168.1.1/24     1     DR    0/0\nR1#show ipv6 ospf interface brief\nInterface    PID   Area            Intf ID    Cost  State Nbrs F/C\nGi0/0/0      1     0               5          1     BDR   1/1\nGi0/0/1      1     0               6          1     DR    0/0",
+          "lang": "shell",
+          "caption": "同じ `R1` の、IPv4 用と IPv6 用。口は同じでも別の一覧になる",
+          "run": {
+            "topology": "both"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "OSPFv2 と OSPFv3 が両方動くルーターで、`no router ospf 1` を打って OSPFv2 を消した。IPv6 の道は？",
+        "choices": [
+          "残る",
+          "消える",
+          "静的ルートになる"
+        ],
+        "answer": "残る",
+        "why": "別々に動いているので、OSPFv3 のネイバーも道もそのままです。",
+        "check": {
+          "kind": "which",
+          "topology": "both",
+          "setup": {
+            "R1": "no router ospf 1"
+          },
+          "checks": [
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "has": "^O +2001:DB8:2::/64"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "not": "2001:DB8:2::/64"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route static",
+              "has": "2001:DB8:2::/64"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "OSPFv3 を始める手順",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1行足してから始める」は、正確には次の4つがそろうことです。順に設定し、足りないものがあれば上から疑います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "やること",
+              "打つ所",
+              "命令"
+            ],
+            [
+              "IPv6 の経路制御",
+              "グローバル",
+              "`ipv6 unicast-routing`"
+            ],
+            [
+              "ルーターID",
+              "`ipv6 router ospf 1`",
+              "`router-id 1.1.1.1`"
+            ],
+            [
+              "口の IPv6 アドレス",
+              "口",
+              "`ipv6 address …`"
+            ],
+            [
+              "口を入れる",
+              "口",
+              "`ipv6 ospf 1 area 0`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "口に `ipv6 ospf 1 area 0` を先に書くと、`ipv6 router ospf 1` は自動で作られます。ただし、ルーターIDを選べないルーターでは、作られても動きません。`show ipv6 ospf interface` が `please configure a router-id` と知らせてくれる機器もあります。",
+        "グローバルアドレスを付けない線では、`ipv6 enable` と書くだけで、リンクローカルアドレスが自動で付きます。OSPFv3 のネイバーになるには、それで足ります。"
+      ]
+    },
+    {
+      "heading": "ルーターIDの選ばれ方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名札」は、正確には32ビットのルーターIDで、選ばれる順は OSPFv2 と同じです。まず `router-id`、次にループバックのいちばん大きい IPv4 アドレス、最後にほかの口のいちばん大きい IPv4 アドレスです。IPv6 アドレスは候補になりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ルーターの状態",
+              "ルーターID"
+            ],
+            [
+              "`router-id` を書いた",
+              "書いた値"
+            ],
+            [
+              "書かず、IPv4 アドレスがある",
+              "そこから自動で選ぶ"
+            ],
+            [
+              "書かず、IPv4 アドレスもない",
+              "決まらず、OSPFv3 は動かない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "動いている OSPFv3 の値を変えたら、`clear ipv6 ospf process` でやり直します。IPv4 用の `clear ip ospf process` では、OSPFv3 はやり直されません。",
+        "取り違えやすい点：ルーターIDが2台で重なると、ネイバーになれません。設定を丸ごと写して2台目を作ったときに起きやすいまちがいです。"
+      ]
+    },
+    {
+      "heading": "リンクローカルで結ぶネイバー",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「リンクローカルで話す」は、正確には、OSPFv3 の Hello などの送り元が口のリンクローカルアドレスになるということです。OSPFv3 は、サブネットではなくリンク（線）を単位に動きます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#show ipv6 interface brief | include 0/0/0|FE80|12:\nGigabitEthernet0/0/0   [up/up]\n    FE80::A8BB:CCFF:FE00:100\n    2001:DB8:12::1\nR2#show ipv6 interface brief | include 0/0/0|FE80|99:\nGigabitEthernet0/0/0   [up/up]\n    FE80::A8BB:CCFF:FE00:200\n    2001:DB8:99::2",
+          "lang": "shell",
+          "caption": "グローバルアドレスのネットワークが違う両端",
+          "run": {
+            "topology": "dup"
+          }
+        }
+      ],
+      "after": [
+        "この2台は、グローバルアドレスでは別のネットワークにいます。それでも、エリアと Hello・Dead の間隔が同じで、ルーターIDが別々なら、ネイバーになれます。",
+        "取り違えやすい点：OSPFv2 では、サブネットとマスクが両端でそろっていないとネイバーになれません。この条件は OSPFv3 にはありません。",
+        "OSPFv3 のネイバーの一覧には、相手の IP アドレスの列がなく、代わりに口の番号（`Interface ID`）が出ます。相手を見分けるのはルーターIDです。"
+      ]
+    },
+    {
+      "heading": "OSPFv2 との違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「考え方はほとんど同じ」を、正確に並べます。ネイバーを作って地図を交換し、コストの合計で道を選ぶところは変わりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "OSPFv2",
+              "OSPFv3"
+            ],
+            [
+              "運ぶ道",
+              "IPv4",
+              "IPv6"
+            ],
+            [
+              "プロセス",
+              "`router ospf 1`",
+              "`ipv6 router ospf 1`"
+            ],
+            [
+              "口の指定",
+              "`network` か `ip ospf`",
+              "`ipv6 ospf`"
+            ],
+            [
+              "隣と話すアドレス",
+              "口の IPv4 アドレス",
+              "リンクローカル"
+            ],
+            [
+              "サブネットの一致",
+              "要る",
+              "要らない"
+            ],
+            [
+              "ルーターID",
+              "32ビット",
+              "32ビット"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "変わらないもの",
+              "OSPFv3 での書き方"
+            ],
+            [
+              "コスト",
+              "`ipv6 ospf cost 50`"
+            ],
+            [
+              "DR の優先度",
+              "`ipv6 ospf priority 100`"
+            ],
+            [
+              "2台だけの線",
+              "`ipv6 ospf network point-to-point`"
+            ],
+            [
+              "パッシブ",
+              "`passive-interface`"
+            ],
+            [
+              "デフォルトルートを配る",
+              "`default-information originate`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "配られたデフォルトルートは、IPv6 の表では `OE2 ::/0` と出ます。",
+        "発展：認証のしくみも違います。OSPFv3 はもともと自分では認証を持たず、IPv6 の IPsec に任せる作りになっています。"
+      ]
+    },
+    {
+      "heading": "もう1つの書き方",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「IPv4 用と IPv6 用は別々」には、正確には例外があります。新しい書き方の `router ospfv3` では、1つの OSPFv3 のプロセスの中に、アドレスファミリーとして IPv4 と IPv6 の両方を入れられます。",
+        "この場合も、隣と話すのは IPv6 のリンクローカルアドレスで、すべての口で IPv6 が有効になっている必要があります。`show ospfv3 neighbor` のような、`ospfv3` で始まる命令で確かめます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "OSPFv2 の設定を、IPv6 に移す",
+      "prompt": "`R1` の `g0/0/0` では、IPv4 用に `router ospf 1` と `network 10.0.12.0 0.0.0.3 area 0` が動いている。同じ口で、IPv6 の道も教え合いたい。ルーターIDは `1.1.1.1` にする。",
+      "steps": [
+        "`network` の行は OSPFv3 にはないので、口に書く形に置きかえます。",
+        "グローバルで `ipv6 unicast-routing`、`ipv6 router ospf 1` の中で `router-id 1.1.1.1` を書きます。",
+        "`g0/0/0` に IPv6 アドレスを付けて（リンクローカルだけなら `ipv6 enable`）、`ipv6 ospf 1 area 0` を書きます。IPv4 の設定は、消さずにそのまま残します。"
+      ],
+      "blocks": [
+        {
+          "code": "ipv6 unicast-routing\nipv6 router ospf 1\n router-id 1.1.1.1\ninterface GigabitEthernet0/0/0\n ipv6 enable\n ipv6 ospf 1 area 0",
+          "lang": "conf"
+        }
+      ],
+      "answer": "`router-id` を書き、`g0/0/0` に `ipv6 ospf 1 area 0` を足す"
+    },
+    {
+      "title": "`fe80::` あての `ping` で、口を聞かれた",
+      "prompt": "`R1` の IPv6 の表に、`2001:DB8:2::/64` が `via FE80::2` と出ている。相手の `R2` が元気かを確かめようと `ping fe80::2` を打つと、`Output Interface:` と聞かれた。何と答える？",
+      "steps": [
+        "`FE80::2` は、1本の線の中でだけ通じるアドレスです。ほかの線にも、同じ `FE80::2` がいるかもしれません。",
+        "そのため、ルーターは「どの口から出すか」を聞き返します。",
+        "答えは、表の `via FE80::2, GigabitEthernet0/0/0` の後ろの部分にあります。`GigabitEthernet0/0/0` と省かずに答えます。"
+      ],
+      "blocks": [
+        {
+          "code": "R1#ping fe80::2\nOutput Interface: GigabitEthernet0/0/0\nType escape sequence to abort.\nSending 5, 100-byte ICMP Echos to FE80::2, timeout is 2 seconds:\n…\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms",
+          "lang": "shell",
+          "run": {
+            "topology": "pair"
+          }
+        }
+      ],
+      "answer": "`GigabitEthernet0/0/0`"
+    }
+  ],
+  "summary": [
+    "`ipv6 unicast-routing` と `router-id` を用意し、口ごとに `ipv6 ospf 1 area 0` で始める。`network` の行はない。",
+    "ルーターIDは IPv6 でも32ビット。IPv4 アドレスのないルーターでは、自分で書かないと動かない。",
+    "隣とはリンクローカルアドレスで話すので、サブネットの一致は要らない。`show ipv6 ospf` で始まる命令で確かめる。"
+  ]
+}

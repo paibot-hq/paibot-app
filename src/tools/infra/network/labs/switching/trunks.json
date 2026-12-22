@@ -1,0 +1,360 @@
+{
+  "topologies": {
+    "floors": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.11/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC2": {
+          "kind": "pc",
+          "at": [
+            0,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.11/24",
+          "gateway": "192.168.20.1"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface g1/0/1\nswitchport mode access\nswitchport access vlan 10\ninterface g1/0/2\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "PC3": {
+          "kind": "pc",
+          "at": [
+            3,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.10.12/24",
+          "gateway": "192.168.10.1"
+        },
+        "PC4": {
+          "kind": "pc",
+          "at": [
+            3,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.20.12/24",
+          "gateway": "192.168.20.1"
+        }
+      },
+      "links": [
+        "PC1 - SW1 g1/0/1",
+        "PC2 - SW1 g1/0/2",
+        "SW1 g1/0/8 - SW2 g1/0/8",
+        "SW2 g1/0/1 - PC3",
+        "SW2 g1/0/2 - PC4"
+      ]
+    }
+  },
+  "demos": {
+    "make-trunk": {
+      "title": "1本の線に、2つのVLANを通す",
+      "intro": "1階が `SW1`、2階が `SW2` です。`PC1` と `PC3` は営業（VLAN 10）、`PC2` と `PC4` は開発（VLAN 20）。スイッチどうしは、`g1/0/8` でつながっています。",
+      "topology": "floors",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` の `g1/0/8` を、トランクに固定しましょう。",
+          "hint": "`enable`、`configure terminal`、`interface g1/0/8` と進んで、`switchport mode trunk` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface g1/0/8",
+              "switchport mode trunk"
+            ]
+          ],
+          "check": {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport mode trunk$"
+          },
+          "done": "`SW1` の側は、荷札を付けて送るようになりました。"
+        },
+        {
+          "ask": "`SW2` の `g1/0/8` も、同じようにトランクに固定しましょう。",
+          "hint": "上の「SW2」を押して画面を切り替え、同じ手順で打ちます。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "configure terminal",
+              "interface g1/0/8",
+              "switchport mode trunk"
+            ]
+          ],
+          "check": {
+            "config": "SW2",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport mode trunk$"
+          },
+          "done": "両側がそろいました。"
+        },
+        {
+          "ask": "`PC1` から、2階の営業の `192.168.10.12` へ `ping` を送って、届くことを確かめましょう。",
+          "hint": "「PC1」に切り替えて、`ping 192.168.10.12` です。",
+          "answer": [
+            [
+              "PC1",
+              "ping 192.168.10.12"
+            ]
+          ],
+          "check": [
+            {
+              "on": "PC1",
+              "ran": "^ping 192\\.168\\.10\\.12"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ]
+            }
+          ],
+          "done": "届きました。`PC2` から `192.168.20.12` への `ping` も、同じ1本の線を通って届きます。"
+        }
+      ]
+    },
+    "allow": {
+      "title": "通すVLANを足す",
+      "intro": "スイッチの間はトランクで、通すVLANは `10` だけに絞ってあります。開発（VLAN 20）も通すことになりました。",
+      "topology": "floors",
+      "start": "SW1",
+      "setup": {
+        "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10",
+        "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10"
+      },
+      "tasks": [
+        {
+          "ask": "`SW1` の `g1/0/8` で、いまの `10` を残したまま、VLAN `20` も通せるようにしましょう。",
+          "hint": "`switchport trunk allowed vlan` の後ろに、足すという意味の1語を入れます。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "interface g1/0/8",
+              "switchport trunk allowed vlan add 20"
+            ]
+          ],
+          "check": {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport trunk allowed vlan 10,20$"
+          },
+          "done": "設定の行は `10,20` にまとまりました。でも、`SW2` がまだ通しません。"
+        },
+        {
+          "ask": "`SW2` の `g1/0/8` でも、同じように `20` を足しましょう。",
+          "hint": "両側で同じにします。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "configure terminal",
+              "interface g1/0/8",
+              "switchport trunk allowed vlan add 20"
+            ]
+          ],
+          "check": [
+            {
+              "config": "SW2",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^switchport trunk allowed vlan 10,20$"
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.20.12"
+              ]
+            }
+          ],
+          "done": "両側が許して、はじめて開発どうしもつながりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "動かない2階のスイッチを引き継ぐ",
+    "intro": "1階の `SW1` と2階の `SW2` が、`g1/0/8` どうしでつながっています。営業（`PC1` と `PC3`）はVLAN 10、開発（`PC2` と `PC4`）はVLAN 20。`SW2` は前の担当者が設定済みだと聞いていますが、`SW1` の線の口はまだ手つかずです。",
+    "topology": "floors",
+    "start": "SW1",
+    "setup": {
+      "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10\nswitchport trunk allowed vlan 10,30"
+    },
+    "tasks": [
+      {
+        "ask": "まず `SW1` の `g1/0/8` を、相手まかせにせず、トランクに固定しましょう。",
+        "hint": "口の設定に入って、`switchport mode` の後ろに書く言葉を選びます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "configure terminal",
+            "interface g1/0/8",
+            "switchport mode trunk"
+          ]
+        ],
+        "check": {
+          "config": "SW1",
+          "in": "interface GigabitEthernet1/0/8",
+          "has": "^switchport mode trunk$"
+        },
+        "done": "`SW1` はトランクになりました。ところが、営業も開発も、まだ2階へ届きません。"
+      },
+      {
+        "ask": "`SW2` で、トランクの状態の一覧を見ましょう。ネイティブVLANの番号と、許可しているVLANに注目します。",
+        "hint": "`show interfaces` の後ろに `trunk` です。",
+        "answer": [
+          [
+            "SW2",
+            "enable",
+            "show interfaces trunk"
+          ]
+        ],
+        "check": {
+          "on": "SW2",
+          "ran": "^show interfaces trunk$"
+        },
+        "done": "おかしな所が2つあります。許可の一覧に `20` がなく、ネイティブVLANが `10` です。`SW1` のほうは `1` のままです。"
+      },
+      {
+        "ask": "先に開発を通します。`SW2` の `g1/0/8` で許可するVLANを、`10` と `20` の2つだけにしましょう。使っていない `30` は外します。",
+        "hint": "一覧を丸ごと書き直すのが早道です。`add` と `remove` を1回ずつでもできます。",
+        "answer": [
+          [
+            "SW2",
+            "configure terminal",
+            "interface g1/0/8",
+            "switchport trunk allowed vlan 10,20"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW2",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport trunk allowed vlan 10,20$"
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.20.12"
+            ]
+          }
+        ],
+        "done": "開発どうしがつながりました。営業は、まだ届きません。"
+      },
+      {
+        "ask": "残る原因は、ネイティブVLANの食い違いです。両方のスイッチにVLAN `99` を作り、`g1/0/8` のネイティブVLANを両側とも `99` にそろえましょう。",
+        "hint": "`vlan 99` のあと、口の設定で `switchport trunk native vlan 99` です。`SW1` と `SW2` の両方で打ちます。",
+        "answer": [
+          [
+            "SW2",
+            "vlan 99",
+            "interface g1/0/8",
+            "switchport trunk native vlan 99"
+          ],
+          [
+            "SW1",
+            "vlan 99",
+            "interface g1/0/8",
+            "switchport trunk native vlan 99"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +99$"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +99$"
+          },
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "has": "^99 "
+          },
+          {
+            "on": "SW2",
+            "show": "vlan brief",
+            "has": "^99 "
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.12"
+            ]
+          }
+        ],
+        "done": "荷札なしの荷物の行き先が両側でそろい、営業どうしもつながりました。"
+      },
+      {
+        "ask": "仕上げです。`SW1` の `g1/0/8` でも、許可するVLANを `10` と `20` の2つだけにして、DTPのやりとりも止めましょう。",
+        "hint": "`switchport trunk allowed vlan` の行と、`switchport nonegotiate` の行です。",
+        "answer": [
+          [
+            "SW1",
+            "switchport trunk allowed vlan 10,20",
+            "switchport nonegotiate"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport trunk allowed vlan 10,20$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport nonegotiate$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "^switchport mode trunk$"
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.12"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "192.168.20.12"
+            ]
+          }
+        ],
+        "done": "`SW1` の線は、必要なVLANだけを通す、固定のトランクになりました。`SW2` にも同じ `switchport nonegotiate` を書けば、両側でDTPが止まります。"
+      }
+    ]
+  }
+}

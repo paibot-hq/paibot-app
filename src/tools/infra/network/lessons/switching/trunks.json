@@ -1,0 +1,518 @@
+{
+  "hook": {
+    "title": "2階にも同じVLANを作ったのに、1階の営業と話せない。なぜ？",
+    "lead": [
+      "1階のスイッチで、営業をVLAN 10、開発をVLAN 20に分けました。2階にも新しいスイッチを置いて、同じ番号のVLANを作ります。2台を線で結べば、営業どうし、開発どうしがつながるはずでした。",
+      "ところが、だれも届きません。線は1本、VLANは2つ。届いた荷物がどちらのVLANのものか、向こう側のスイッチには分からないのです。荷物に番号の札を付けて、1本の線にいくつものVLANを通すしくみが「トランク」です。会社のネットワークで、スイッチどうしをつなぐ線の多くはこれでできています。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "ただつないだだけの線は、1つのVLANしか運ばない",
+      "paragraphs": [
+        "`SW1` と `SW2` を、`g1/0/8` どうしでつないだ直後の様子です。この口（インターフェイス）は、はじめのままだとVLAN 1の口です。だからVLAN 10の荷物は、この線に出ていきません。",
+        "では、線の両側をVLAN 10の口にすればどうでしょう。営業はつながりますが、今度は開発が通れません。VLANの数だけ線を引くと、口がすぐに足りなくなります。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include SALES|DEV\n10   SALES                            active    Gi1/0/1\n20   DEV                              active    Gi1/0/2\nSW1#show interfaces g1/0/8 switchport | include Mode:|Access Mode\nAdministrative Mode: dynamic auto\nOperational Mode: static access\nAccess Mode VLAN: 1 (default)",
+          "lang": "shell",
+          "caption": "つないだ直後の `SW1`。`g1/0/8` は、いまはVLAN 1の口として動いている",
+          "run": {
+            "topology": "floors"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "スイッチの間の線を、両側とも `switchport access vlan 10` の口にした。通れるのは？",
+        "choices": [
+          "VLAN 10だけ",
+          "VLAN 10とVLAN 20",
+          "番号の付いたVLANすべて"
+        ],
+        "answer": "VLAN 10だけ",
+        "why": "1つのVLANに決めた口（アクセスポート）が運ぶのは、そのVLANの荷物だけです。VLAN 20のためには、もう1本の線か、別のやり方が要ります。",
+        "check": {
+          "kind": "which",
+          "topology": "floors",
+          "setup": {
+            "SW1": "interface g1/0/8\nswitchport mode access\nswitchport access vlan 10",
+            "SW2": "interface g1/0/8\nswitchport mode access\nswitchport access vlan 10"
+          },
+          "checks": [
+            [
+              {
+                "ping": [
+                  "PC1",
+                  "192.168.10.12"
+                ]
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.20.12"
+                ],
+                "ok": false
+              }
+            ],
+            [
+              {
+                "ping": [
+                  "PC1",
+                  "192.168.10.12"
+                ]
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.20.12"
+                ]
+              }
+            ],
+            [
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.20.12"
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "heading": "荷物に番号の札を付けて、1本で全部運ぶ",
+      "paragraphs": [
+        "口を `switchport mode trunk` にすると、スイッチは送り出す荷物（フレーム）に「これはVLAN 10」という札を付けます。受け取った側は札を見て、同じ番号のVLANにだけ配り、札を外してからパソコンに渡します。",
+        "この札を「タグ」、札を付けて運ぶ口を「トランクポート」といいます。タグの付け方は、IEEE 802.1Qという共通の決まりなので、作った会社の違うスイッチどうしでも通じます。",
+        "この端末で、両側をトランクにして、営業どうしがつながるところまでやってみてください。"
+      ],
+      "demo": {
+        "id": "switching/trunks:make-trunk",
+        "spec": "SW1 と SW2 の g1/0/8 をトランクにして、1本の線で営業どうしの ping が届くことを確かめる。"
+      },
+      "quick": {
+        "q": "トランクを通ったVLAN 10の荷物が、2階の `PC3` に届くとき、タグは？",
+        "choices": [
+          "付いたまま届く",
+          "スイッチが外してから届く",
+          "`PC3` のアドレスに書きかわって届く"
+        ],
+        "answer": "スイッチが外してから届く",
+        "why": "タグは、スイッチの間でVLANを見分けるための札です。アクセスポートから出るときに外すので、パソコンは何も知らなくてかまいません。"
+      }
+    },
+    {
+      "heading": "トランクかどうかは、4つの段で読む",
+      "paragraphs": [
+        "`show interfaces trunk` は、いまトランクとして動いている口だけを出します。何も出なければ、トランクは1つもできていません。1段目に、モードとネイティブVLAN（あとで出てきます）が並びます。",
+        "残りの3段は、VLANがふるいにかけられていく順番です。2段目は設定で許したもの、3段目はそのうちこのスイッチにあるもの、4段目は実際に荷物が流れているものです。どの段で番号が消えたかを見れば、原因の見当がつきます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk\n\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      1\n\nPort           Vlans allowed on trunk\nGi1/0/8        1-4094\n\nPort           Vlans allowed and active in management domain\nGi1/0/8        1,10,20\n\nPort           Vlans in spanning tree forwarding state and not pruned\nGi1/0/8        1,10,20",
+          "lang": "shell",
+          "caption": "両側をトランクにしたあとの `SW1`",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk",
+              "SW2": "interface g1/0/8\nswitchport mode trunk"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`show interfaces trunk` と打ったら、何も出ずにプロンプトが戻った。分かることは？",
+        "choices": [
+          "トランクで動いている口が1つもない",
+          "VLANが1つも作られていない",
+          "打った命令がまちがっている"
+        ],
+        "answer": "トランクで動いている口が1つもない",
+        "why": "この命令は、いまトランクとして動いている口だけを出します。命令のまちがいなら、`% Invalid input detected` と出ます。"
+      }
+    },
+    {
+      "heading": "通すVLANを絞る。足すときは `add` を忘れない",
+      "paragraphs": [
+        "はじめは、どのVLANも通します。2階に要らないVLANの騒ぎまで流したくなければ、`switchport trunk allowed vlan 10` のように、通すVLANを書いて絞ります。片側が許しただけでは通れないので、両側で同じにします。",
+        "気をつけたいのは、あとから足すときです。`switchport trunk allowed vlan 20` と打つと、一覧が `20` だけに置きかわり、いままで通っていた `10` が止まります。足すなら `add 20`、外すなら `remove 20` です。"
+      ],
+      "demo": {
+        "id": "switching/trunks:allow",
+        "spec": "許可が 10 だけのトランクに、両側で add 20 と打って、開発どうしもつながるようにする。"
+      },
+      "quick": {
+        "q": "許可の一覧が `10,20,30` の口で、`switchport trunk allowed vlan remove 20` と打った。一覧は？",
+        "choices": [
+          "`20`",
+          "`10,30`",
+          "空になる"
+        ],
+        "answer": "`10,30`",
+        "why": "`remove` は、書いた番号だけを外します。`remove` を付けずに番号だけを書くと、一覧ごと置きかわります。",
+        "check": {
+          "kind": "which",
+          "topology": "floors",
+          "setup": {
+            "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20,30\nswitchport trunk allowed vlan remove 20"
+          },
+          "checks": [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^switchport trunk allowed vlan 20$"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^switchport trunk allowed vlan 10,30$"
+            },
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^switchport trunk allowed vlan none$"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "heading": "1つだけ、札を付けないVLANがある",
+      "paragraphs": [
+        "トランクには、札なしで流すVLANが1つだけあります。これを「ネイティブVLAN」といい、はじめはVLAN 1です。札のない荷物を受け取ったスイッチは、自分のネイティブVLANのものとして扱います。",
+        "だから、両側で番号がそろっていないと困ります。`SW1` がVLAN 1のつもりで札なしで送った荷物を、`SW2` が自分のVLAN 10に入れてしまうからです。この結果は、`SW2` だけネイティブVLANを `10` にしたときのものです。スイッチは食い違いに気づいて、その2つのVLANをこの口で止めました。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk | include Native|trunking\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      1\nSW2#show interfaces trunk | include Native|trunking\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      10\nSW2#show spanning-tree inconsistentports\n\nName                 Interface                Inconsistency\n-------------------- ------------------------ ------------------\nVLAN0001              GigabitEthernet1/0/8     Port VLAN ID Mismatch\nVLAN0010              GigabitEthernet1/0/8     Port VLAN ID Mismatch\n\nNumber of inconsistent ports (segments) in the system : 2",
+          "lang": "shell",
+          "caption": "片側だけネイティブVLANを変えると、VLAN 1と10が止まる",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk",
+              "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10"
+            }
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ネイティブVLANが `99` のトランクから、VLAN 10の荷物が出ていく。タグは？",
+        "choices": [
+          "`99` のタグが付く",
+          "付かない",
+          "`10` のタグが付く"
+        ],
+        "answer": "`10` のタグが付く",
+        "why": "タグなしで出ていくのは、ネイティブVLANの荷物だけです。それ以外のVLANは、自分の番号のタグを付けて送り出されます。"
+      }
+    },
+    {
+      "heading": "「相手に合わせます」どうしでは、何も始まらない",
+      "paragraphs": [
+        "はじめのモードは `dynamic auto` です。これは「相手がトランクにしたがっていれば、合わせます」という待ちの姿勢です。両側とも待っているので、つないだだけではトランクになりませんでした。",
+        "片側を `trunk` にすれば、もう片側が `dynamic auto` でもトランクになります。でも、相手の設定が変わると結果も変わってしまいます。スイッチどうしをつなぐ線は、両側とも `switchport mode trunk` と書いて固定するのが確実です。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk\nSW1#configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)#interface g1/0/8\nSW1(config-if)#switchport mode trunk\nSW1(config-if)#do show interfaces trunk | include trunking\nGi1/0/8        on               802.1q         trunking      1\nSW2#show interfaces trunk | include trunking\nGi1/0/8        auto             802.1q         trunking      1",
+          "lang": "shell",
+          "caption": "`SW1` だけを固定すると、待っていた `SW2` は `auto` のまま合わせてくる",
+          "run": {
+            "topology": "floors"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "片側が `switchport mode access`、もう片側が `switchport mode trunk`。2つのVLANは通る？",
+        "choices": [
+          "通る。トランクの側が合わせさせる",
+          "通らない。両側の扱いが食い違う",
+          "通る。ただし速さが半分になる"
+        ],
+        "answer": "通らない。両側の扱いが食い違う",
+        "why": "`access` は、相手が何であってもトランクになりません。片側はタグを付けて送り、もう片側は1つのVLANの口として待つので、タグの付いた荷物は受け取ってもらえません。",
+        "check": {
+          "kind": "which",
+          "topology": "floors",
+          "setup": {
+            "SW1": "interface g1/0/8\nswitchport mode trunk",
+            "SW2": "interface g1/0/8\nswitchport mode access"
+          },
+          "checks": [
+            [
+              {
+                "ping": [
+                  "PC1",
+                  "192.168.10.12"
+                ]
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.20.12"
+                ]
+              }
+            ],
+            [
+              {
+                "ping": [
+                  "PC1",
+                  "192.168.10.12"
+                ],
+                "ok": false
+              },
+              {
+                "ping": [
+                  "PC2",
+                  "192.168.20.12"
+                ],
+                "ok": false
+              }
+            ],
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/8 .*half"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "802.1Q のタグ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「番号の札」は、正確には、イーサネットフレームの送信元MACアドレスのすぐ後ろに差し込む4バイトのタグです。中身を変えるので、フレームの最後にある誤り検査の値（FCS）も、スイッチが計算し直します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "タグの中身",
+              "長さ",
+              "役目"
+            ],
+            [
+              "TPID",
+              "16ビット",
+              "`0x8100`。タグ付きだと知らせる"
+            ],
+            [
+              "優先度（PCP）",
+              "3ビット",
+              "急ぐ荷物の区別"
+            ],
+            [
+              "DEI",
+              "1ビット",
+              "混んだときに捨ててよい印"
+            ],
+            [
+              "VLAN ID",
+              "12ビット",
+              "VLANの番号"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "VLAN IDは12ビットなので0から4095まで表せますが、両端の2つは特別な意味に使われ、VLANの番号になるのは1から4094です。",
+        "タグの分、フレームは最大1518バイトから1522バイトになります。トランクの間にタグを知らない機器をはさむと、長すぎるフレームとして捨てられることがあります。"
+      ]
+    },
+    {
+      "heading": "トランクの設定の行",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「両側とも書いて固定する」は、正確には次の4行です。通すVLANとネイティブVLANまで決めて、両側で同じにします。"
+      ],
+      "blocks": [
+        {
+          "code": "interface GigabitEthernet1/0/8\n switchport mode trunk\n switchport trunk allowed vlan 10,20\n switchport trunk native vlan 99\n switchport nonegotiate",
+          "lang": "conf",
+          "caption": "仕事で使う形。`SW1` と `SW2` の両方に書く"
+        },
+        {
+          "table": [
+            [
+              "書き方",
+              "許可の一覧はどうなるか"
+            ],
+            [
+              "`allowed vlan 10,20`",
+              "`10,20` に置きかわる"
+            ],
+            [
+              "`allowed vlan add 30`",
+              "いまの一覧に `30` を足す"
+            ],
+            [
+              "`allowed vlan remove 20`",
+              "いまの一覧から `20` を外す"
+            ],
+            [
+              "`allowed vlan except 99`",
+              "`99` 以外の全部になる"
+            ],
+            [
+              "`allowed vlan all`",
+              "1から4094の全部（はじめの状態）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "トランクがあるVLANを運ぶには、許可の一覧に入っていて、そのVLANがスイッチにあり、スパニングツリーで止められていないことが要ります。`show interfaces trunk` の2段目から4段目が、この3つの条件です。",
+        "取り違えやすい点：トランクで許可しても、VLANは作られません。`vlan 30` は、通り道にあるスイッチの1台ずつに要ります。",
+        "取り違えやすい点：`show vlan brief` の口の一覧に、トランクで動いている口は出ません。抜けているのではなく、1つのVLANのものではないからです。"
+      ]
+    },
+    {
+      "heading": "ネイティブVLANと食い違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「札を付けないVLAN」は、正確には、802.1Qのトランクでタグなしのフレームが属するVLANのことです。出ていく口のネイティブVLANと同じVLANのフレームは、タグなしで送られます。既定はVLAN 1です。",
+        "食い違うと、片方のVLANの荷物がもう片方のVLANに漏れ、輪ができる危険もあります。VLANごとにスパニングツリーを動かすスイッチ（PVST+ と Rapid PVST+）は、違うVLANから来た制御用のフレームに気づき、その口で両方のVLANを止めます。CDP（隣の機器を知らせ合うしくみ）が動いていれば、食い違いを知らせるログも出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW2#show spanning-tree vlan 10 | include Gi1/0\nGi1/0/1             Desg FWD 4         128.1    P2p \nGi1/0/8             Desg BKN*4         128.8    P2p *PVID_Inc \nSW2#show cdp neighbors detail | include Device|Native\nDevice ID: SW1\nNative VLAN: 1",
+          "lang": "shell",
+          "caption": "`SW2` のネイティブVLANだけが `10`。止まった口には `*PVID_Inc` と出る",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk",
+              "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10"
+            }
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：止まるのは、食い違った2つのVLANだけです。ほかのVLANは通り続けるので、「営業だけ届かない」という分かりにくい故障になります。",
+        "ネイティブVLANには、パソコンをつないでいない番号（この例の `99`）を使うのが無難です。はじめのVLAN 1のままだと、設定し忘れた口と同じVLANになってしまいます。",
+        "許可の一覧からVLAN 1を外すこともできます。外しても、CDPやDTPのような、スイッチどうしの制御用のやりとりは続きます。"
+      ]
+    },
+    {
+      "heading": "モードの組み合わせとDTP",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「相手に合わせます」は、正確には、DTP（Dynamic Trunking Protocol）という独自の方式で、口どうしがトランクにするかを相談する動きです。`dynamic auto` は待つだけ、`dynamic desirable` は自分から持ちかけます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "片側",
+              "もう片側",
+              "結果"
+            ],
+            [
+              "`dynamic auto`",
+              "`dynamic auto`",
+              "トランクにならない"
+            ],
+            [
+              "`dynamic auto`",
+              "`dynamic desirable`",
+              "トランク"
+            ],
+            [
+              "`dynamic auto` か `dynamic desirable`",
+              "`trunk`",
+              "トランク"
+            ],
+            [
+              "`dynamic desirable`",
+              "`dynamic desirable`",
+              "トランク"
+            ],
+            [
+              "`trunk`",
+              "`trunk`",
+              "トランク"
+            ],
+            [
+              "`access`",
+              "`dynamic` のどちらか",
+              "トランクにならない"
+            ],
+            [
+              "`access`",
+              "`trunk`",
+              "食い違い。使わない組み合わせ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`switchport nonegotiate` は、DTPのフレームを出さないようにします。相手に相談が届かなくなるので、相手の側も `switchport mode trunk` で固定しておく必要があります。`dynamic` のままの口には使えません。",
+        "取り違えやすい点：`dynamic auto` の口にパソコンがつながっているだけなら、アクセスポートとして動きます。でも、DTPを話す機器をつなげば、だれでもトランクにできてしまいます。パソコンの口は `switchport mode access` で固定します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "3つ目のVLANが2階に届かない",
+      "prompt": "電話用のVLAN 30を2階でも使うことにした。`SW1` と `SW2` の両方で `vlan 30` を作ったが、2階に届かない。`SW1` の `g1/0/8` は次のとおり。`SW2` の側は、すべてのVLANを許可している。何を打てばよいか。",
+      "steps": [
+        "2段目の「許可したVLAN」が `10,20` です。`30` はここで落ちています。",
+        "いまの2つは残したいので、`add` を使います。",
+        "`interface g1/0/8` に入って `switchport trunk allowed vlan add 30` と打ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk | begin allowed on\nPort           Vlans allowed on trunk\nGi1/0/8        10,20\n\nPort           Vlans allowed and active in management domain\nGi1/0/8        10,20\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "vlan 30\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20",
+              "SW2": "vlan 30\ninterface g1/0/8\nswitchport mode trunk"
+            }
+          }
+        }
+      ],
+      "answer": "`switchport trunk allowed vlan add 30`",
+      "check": {
+        "kind": "holds",
+        "topology": "floors",
+        "setup": {
+          "SW1": "vlan 30\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20\nswitchport trunk allowed vlan add 30",
+          "SW2": "vlan 30\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "check": {
+          "on": "SW1",
+          "show": "interfaces trunk",
+          "has": "^Gi1/0/8 +10,20,30$"
+        }
+      }
+    },
+    {
+      "title": "タグが付くのはどれ？",
+      "prompt": "トランク `g1/0/8` は、許可が `10,20,99`、ネイティブVLANが `99`。VLAN 10、VLAN 99、VLAN 50のフレームは、それぞれどんな形で出ていくか。",
+      "steps": [
+        "VLAN 10は許可の一覧にあり、ネイティブVLANではないので、`10` のタグが付きます。",
+        "VLAN 99も許可されていますが、ネイティブVLANなので、タグなしで出ていきます。",
+        "VLAN 50は許可の一覧にないので、この口からは出ていきません。"
+      ],
+      "answer": "VLAN 10は `10` のタグ付き、VLAN 99はタグなし、VLAN 50は出ていかない"
+    }
+  ],
+  "summary": [
+    "トランクは、フレームに802.1Qのタグを付けて、1本の線でいくつものVLANを運ぶ。両側を `switchport mode trunk` で固定する。",
+    "`allowed vlan` に番号だけを書くと一覧ごと置きかわる。足すときは `add`。`show interfaces trunk` は、番号がどの段で消えたかを見る。",
+    "ネイティブVLANだけはタグなしで流れる。両側で番号が違うと、その2つのVLANが止まる。"
+  ]
+}

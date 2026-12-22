@@ -1,3 +1,528 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "security-006",
+      "item": "standard-acl",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次のリストが口に付いている。通れる送り元は？",
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nStandard IP access list 40\n    10 deny 10.4.5.19\n    20 deny 10.4.7.0, wildcard bits 0.0.0.255\n    30 permit 10.4.4.0, wildcard bits 0.0.3.255",
+          "lang": "shell",
+          "run": {
+            "topology": "plant",
+            "setup": {
+              "R1": "access-list 40 deny host 10.4.5.19\naccess-list 40 deny 10.4.7.0 0.0.0.255\naccess-list 40 permit 10.4.4.0 0.0.3.255"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`10.4.0.200`",
+        "`10.4.7.1`",
+        "`10.4.5.19`",
+        "`10.4.6.77`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`0.0.3.255` は、3つめの数の下の2ビットと、最後の数を見ません。`10.4.4.0` から `10.4.7.255` までに合いますが、`10.4.5.19` と `10.4.7.0/24` は、それより上の行で先に断られます。`10.4.0.200` はどの行にも合わず、暗黙の拒否で断られます。",
+      "check": {
+        "kind": "calc",
+        "expr": "['10.4.0.200','10.4.7.1','10.4.5.19','10.4.6.77'].filter(ip => !matches(ip, '10.4.5.19', '0.0.0.0') && !matches(ip, '10.4.7.0', '0.0.0.255') && matches(ip, '10.4.4.0', '0.0.3.255')).join()"
+      }
+    },
+    {
+      "id": "security-007",
+      "item": "standard-acl",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`R2` の、サーバーへ出ていく口に次のリストを付けた。`10.4.2.0/24` だけを断るつもりだったのに、`10.4.1.0/24` の人まで届かなくなった。リスト `7` に足す行は？",
+      "blocks": [
+        {
+          "code": "R2#show access-lists\nStandard IP access list 7\n    10 deny 10.4.2.0, wildcard bits 0.0.0.255",
+          "lang": "shell",
+          "run": {
+            "topology": "plant",
+            "setup": {
+              "R2": "access-list 7 deny 10.4.2.0 0.0.0.255"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`access-list 7 deny any`",
+        "`access-list 7 permit any`",
+        "`access-list 7 permit 10.4.2.0 0.0.0.255`",
+        "`access-list 7 deny 10.4.1.0 0.0.0.255`"
+      ],
+      "answerIndex": 1,
+      "explanation": "どの行にも合わない荷物は、暗黙の拒否で断られます。`permit any` を最後に足すと、断る行に合わなかった人が通ります。`10.4.2.0` を通す行を足しても、その人たちは先に `10` の行で断られ、`10.4.1.0` の人は合う行がないままです。`deny` を増やしても、だれも通れません。",
+      "check": {
+        "kind": "try",
+        "topology": "plant",
+        "setup": {
+          "R2": "access-list 7 deny 10.4.2.0 0.0.0.255\ninterface g0/0/1\nip access-group 7 out"
+        },
+        "on": "R2",
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "10.4.3.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "10.4.3.10"
+            ],
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-008",
+      "item": "standard-acl",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R2` の `g0/0/0` の先に `R1` があり、その奥に `PC1`（`10.4.1.10`）と `PC2`（`10.4.2.10`）がいる。`R2` の `g0/0/1` には `SV1`、`g0/0/2` には `SV2` がつながる。`R2` には `access-list 9 deny 10.4.2.0 0.0.0.255` と `access-list 9 permit any` がある。`PC2` から `SV1` だけを止め、ほかの通信は全部通すには、リスト `9` をどこに付ける？",
+      "choices": [
+        "`g0/0/1` に `ip access-group 9 out`",
+        "`g0/0/0` に `ip access-group 9 in`",
+        "`g0/0/1` に `ip access-group 9 in`",
+        "`g0/0/2` に `ip access-group 9 out`"
+      ],
+      "answerIndex": 0,
+      "explanation": "標準アクセスリストは送り元しか見ないので、守りたい `SV1` のすぐ手前に付けます。`g0/0/0` の `in` では、`SV2` へ行く `PC2` の荷物も止まります。`g0/0/1` の `in` で調べられるのは `SV1` が送り出した荷物で、送り元が `10.4.2.0/24` ではないので素通りします。`g0/0/2` の `out` で止まるのは `SV2` 行きのほうです。",
+      "check": {
+        "kind": "try",
+        "topology": "plant",
+        "setup": {
+          "R2": "access-list 9 deny 10.4.2.0 0.0.0.255\naccess-list 9 permit any"
+        },
+        "on": "R2",
+        "commands": [
+          "interface g0/0/1\nip access-group 9 out",
+          "interface g0/0/0\nip access-group 9 in",
+          "interface g0/0/1\nip access-group 9 in",
+          "interface g0/0/2\nip access-group 9 out"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "10.4.3.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC2",
+              "10.4.4.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "10.4.3.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "10.4.4.10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-009",
+      "item": "standard-acl",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`g0/0/3` の `out` に付いているリスト `30` は次のとおり。`192.168.20.0/24` のうち `192.168.20.10` だけを断り、残りの人は今までどおり通したい。`ip access-list standard 30` に入って打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nStandard IP access list 30\n    10 permit 192.168.10.0, wildcard bits 0.0.0.255\n    20 permit 192.168.20.0, wildcard bits 0.0.0.255",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "R1": "access-list 30 permit 192.168.10.0 0.0.0.255\naccess-list 30 permit 192.168.20.0 0.0.0.255"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`deny host 192.168.20.10`",
+        "`25 deny host 192.168.20.10`",
+        "`15 deny host 192.168.20.10`",
+        "`no 20`"
+      ],
+      "answerIndex": 2,
+      "explanation": "断る行は、`192.168.20.0/24` を通す `20` の行より前に入れます。番号を書かないと最後に付き、`25` でも `20` のあとなので、先に `20` の行で通ってしまいます。`no 20` では、`192.168.20.0/24` の全員が暗黙の拒否で断られます。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "R1": "access-list 30 permit 192.168.10.0 0.0.0.255\naccess-list 30 permit 192.168.20.0 0.0.0.255\ninterface g0/0/3\nip access-group 30 out"
+        },
+        "on": "R1",
+        "commands": [
+          "ip access-list standard 30\ndeny host 192.168.20.10",
+          "ip access-list standard 30\n25 deny host 192.168.20.10",
+          "ip access-list standard 30\n15 deny host 192.168.20.10",
+          "ip access-list standard 30\nno 20"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "192.168.30.10"
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC3",
+              "192.168.30.10"
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.30.10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-010",
+      "item": "standard-acl",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "いまのリストは `permit 172.16.8.0 0.0.3.255` の1行だけ。`172.16.13.0/24` の部屋から「通れない」と言われた。`172.16.8.0/24` から `172.16.15.0/24` までの8個は全部通し、`172.16.7.0/24` と `172.16.16.0/24` は通さない1行に書きかえるなら？",
+      "choices": [
+        "`permit 172.16.8.0 0.0.15.255`",
+        "`permit 172.16.8.0 0.0.7.255`",
+        "`permit 172.16.8.0 0.0.8.255`",
+        "`permit 172.16.13.0 0.0.3.255`"
+      ],
+      "answerIndex": 1,
+      "explanation": "8から15までは、下の3ビットだけが変わります。その3ビットを見ないようにするので、3つめの数は 7 です。`0.0.15.255` は 0 から 15 までに合い、`172.16.7.0/24` も通してしまいます。`0.0.8.255` は 0 と 8 の2個だけ、`172.16.13.0 0.0.3.255` は 12 から 15 までの4個だけに合います。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['172.16.8.0','0.0.15.255'],['172.16.8.0','0.0.7.255'],['172.16.8.0','0.0.8.255'],['172.16.13.0','0.0.3.255']].filter(([b, w]) => Array.from({length: 32}, (_, i) => i).every(i => matches('172.16.' + i + '.5', b, w) === (i >= 8 && i <= 15))).map(x => 'permit ' + x.join(' ')).join()"
+      }
+    },
+    {
+      "id": "security-011",
+      "item": "extended-acl",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`10.20.1.0/24` のパソコンから、サーバー `10.20.9.5` のHTTPS（TCP 443番）だけを通したい。パソコン側の口の `in` に付ける番号 `150` のリストに書く行は？",
+      "choices": [
+        "`access-list 150 permit tcp host 10.20.9.5 10.20.1.0 0.0.0.255 eq 443`",
+        "`access-list 150 permit tcp 10.20.1.0 0.0.0.255 eq 443 host 10.20.9.5`",
+        "`access-list 150 permit tcp 10.20.1.0 0.0.0.255 host 10.20.9.5 eq 443`",
+        "`access-list 150 permit ip 10.20.1.0 0.0.0.255 host 10.20.9.5`"
+      ],
+      "answerIndex": 2,
+      "explanation": "種類、送信元、宛先、宛先のポートの順に書きます。1つめは送信元と宛先が逆です。2つめの `eq 443` は送信元のポートになり、パソコンの側のポートはふつう443番ではありません。`permit ip` では、SSHや `ping` も全部通ってしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "lab",
+        "on": "R1",
+        "commands": [
+          "access-list 150 permit tcp host 10.20.9.5 10.20.1.0 0.0.0.255 eq 443\ninterface g0/0/1\nip access-group 150 in",
+          "access-list 150 permit tcp 10.20.1.0 0.0.0.255 eq 443 host 10.20.9.5\ninterface g0/0/1\nip access-group 150 in",
+          "access-list 150 permit tcp 10.20.1.0 0.0.0.255 host 10.20.9.5 eq 443\ninterface g0/0/1\nip access-group 150 in",
+          "access-list 150 permit ip 10.20.1.0 0.0.0.255 host 10.20.9.5\ninterface g0/0/1\nip access-group 150 in"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              443
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              22
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC1",
+              "10.20.9.5"
+            ],
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-012",
+      "item": "extended-acl",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次のリストが、`10.20.1.0/24` のパソコンがいる口の `in` に付いている。通る通信は？",
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nExtended IP access list 150\n    10 permit tcp host 10.20.1.10 host 10.20.9.5 eq 22\n    20 permit tcp any host 10.20.9.5 eq 443",
+          "lang": "shell",
+          "run": {
+            "topology": "lab",
+            "setup": {
+              "R1": "access-list 150 permit tcp host 10.20.1.10 host 10.20.9.5 eq 22\naccess-list 150 permit tcp any host 10.20.9.5 eq 443"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`10.20.1.40` から `10.20.9.5` の22番へのTCP",
+        "`10.20.1.10` から `10.20.9.5` の22番へのTCP",
+        "`10.20.1.10` から `10.20.9.5` への `ping`",
+        "`10.20.1.40` から `10.20.9.5` への `ping`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`10` の行は、`10.20.1.10` の1台から、サーバーの22番へのTCPだけを通します。`.40` の22番は `10` にも `20` にも合いません。`ping` はICMPなので、`tcp` の行には合いません。合わなかったものは、暗黙の拒否で断られます。",
+      "check": {
+        "kind": "which",
+        "topology": "lab",
+        "setup": {
+          "R1": "access-list 150 permit tcp host 10.20.1.10 host 10.20.9.5 eq 22\naccess-list 150 permit tcp any host 10.20.9.5 eq 443\ninterface g0/0/1\nip access-group 150 in"
+        },
+        "checks": [
+          {
+            "tcp": [
+              "PC2",
+              "10.20.9.5",
+              22
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              22
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "10.20.9.5"
+            ]
+          },
+          {
+            "ping": [
+              "PC2",
+              "10.20.9.5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-013",
+      "item": "extended-acl",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "サーバー `10.20.9.5` へはHTTPSだけを通し、サーバーへのほかの通信は断り、サーバー以外への通信は全部通したい。リスト `APP-IN` は次のとおりで、HTTPSも届かない。`ip access-list extended APP-IN` に入って打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nExtended IP access list APP-IN\n    10 deny ip any host 10.20.9.5\n    20 permit tcp any host 10.20.9.5 eq 443\n    30 permit ip any any",
+          "lang": "shell",
+          "run": {
+            "topology": "lab",
+            "setup": {
+              "R1": "ip access-list extended APP-IN\ndeny ip any host 10.20.9.5\npermit tcp any host 10.20.9.5 eq 443\npermit ip any any\ninterface g0/0/1\nip access-group APP-IN in"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`no 10`",
+        "`no 20` と `5 permit tcp any host 10.20.9.5 eq 443`",
+        "`no 30` と `40 permit tcp any host 10.20.9.5 eq 443`",
+        "`15 permit tcp any host 10.20.9.5 eq 443`"
+      ],
+      "answerIndex": 1,
+      "explanation": "サーバー行きを全部断る `10` の行が先にあるので、HTTPSを通す行をその前へ動かします。同じ内容の行が残っていると足せないので、先に `20` を消します。`15` でも `10` のあとなので効きません。`no 10` だけだと、SSHなども `30` の行で通ってしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "lab",
+        "setup": {
+          "R1": "ip access-list extended APP-IN\ndeny ip any host 10.20.9.5\npermit tcp any host 10.20.9.5 eq 443\npermit ip any any\ninterface g0/0/1\nip access-group APP-IN in"
+        },
+        "on": "R1",
+        "commands": [
+          "ip access-list extended APP-IN\nno 10",
+          "ip access-list extended APP-IN\nno 20\n5 permit tcp any host 10.20.9.5 eq 443",
+          "ip access-list extended APP-IN\nno 30\n40 permit tcp any host 10.20.9.5 eq 443",
+          "ip access-list extended APP-IN\n15 permit tcp any host 10.20.9.5 eq 443"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              443
+            ]
+          },
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              22
+            ],
+            "ok": false
+          },
+          {
+            "ping": [
+              "PC1",
+              "10.20.9.1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-014",
+      "item": "extended-acl",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の `g0/0/1` の先にパソコン（`10.20.1.0/24`）、`g0/0/2` の先にサーバー `10.20.9.5` がある。サーバー側の `g0/0/2` の `in` に、番号 `150` のリストを付ける。パソコンから始めたサーバーのHTTP（80番）は使え、サーバーからパソコンへ新しく始める通信は断る。リストに書く行は？",
+      "choices": [
+        "`access-list 150 permit tcp host 10.20.9.5 eq 80 any established`",
+        "`access-list 150 permit tcp any host 10.20.9.5 eq 80 established`",
+        "`access-list 150 permit tcp host 10.20.9.5 any eq 80`",
+        "`access-list 150 permit tcp host 10.20.9.5 any`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`g0/0/2` に入ってくるのは、サーバーが送り出した返事です。だから送信元が `10.20.9.5` の80番になり、`established` で、始まっている会話だけに絞ります。2つめは行きの荷物の向きなので、返事に合いません。3つめの80番は宛先のポートです。4つめは、サーバーから新しく始める通信も通します。",
+      "check": {
+        "kind": "try",
+        "topology": "lab",
+        "on": "R1",
+        "commands": [
+          "access-list 150 permit tcp host 10.20.9.5 eq 80 any established\ninterface g0/0/2\nip access-group 150 in",
+          "access-list 150 permit tcp any host 10.20.9.5 eq 80 established\ninterface g0/0/2\nip access-group 150 in",
+          "access-list 150 permit tcp host 10.20.9.5 any eq 80\ninterface g0/0/2\nip access-group 150 in",
+          "access-list 150 permit tcp host 10.20.9.5 any\ninterface g0/0/2\nip access-group 150 in"
+        ],
+        "check": [
+          {
+            "tcp": [
+              "PC1",
+              "10.20.9.5",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "PC2",
+              "10.20.9.5",
+              80
+            ]
+          },
+          {
+            "tcp": [
+              "SV1",
+              "10.20.1.10",
+              22
+            ],
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-015",
+      "item": "extended-acl",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "管理者が「サーバー `10.20.9.5` にSSHできなくなった」と言っている。リスト `ADMIN-IN` は、管理者のパソコンがいる口の `in` に付いている。数を0に戻してから、SSHを1回だけ試してもらうと次のようになった。いちばん確からしい原因は？",
+      "blocks": [
+        {
+          "code": "R1#show access-lists\nExtended IP access list ADMIN-IN\n    10 permit tcp host 10.20.1.10 host 10.20.9.5 eq 22\n    20 permit tcp any host 10.20.9.5 eq www\n    30 deny ip any any (1 match)",
+          "lang": "shell",
+          "run": {
+            "topology": "lab",
+            "setup": {
+              "R1": "ip access-list extended ADMIN-IN\npermit tcp host 10.20.1.10 host 10.20.9.5 eq 22\npermit tcp any host 10.20.9.5 eq 80\ndeny ip any any\ninterface g0/0/1\nip access-group ADMIN-IN in"
+            },
+            "before": [
+              [
+                "PC2",
+                "nc -vz 10.20.9.5 22"
+              ]
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "リストが別の口に付いていて、荷物を調べていない",
+        "サーバーからの返事が、`30` の行で断られた",
+        "`20` の行が、SSHを先に断っている",
+        "パソコンのアドレスが `10.20.1.10` ではなくなった"
+      ],
+      "answerIndex": 3,
+      "explanation": "`30` の数が増えたので、荷物はこの口に来て、このリストで断られています。SSHなのに `10` の行に合わなかったのは、送信元が `10.20.1.10` ではないからです。`20` は許可の行で、数も増えていません。サーバーからの返事は、この口からは出ていくだけなので、`in` のリストには当たりません。",
+      "check": {
+        "kind": "try",
+        "topology": "lab",
+        "setup": {
+          "R1": "ip access-list extended ADMIN-IN\npermit tcp host 10.20.1.10 host 10.20.9.5 eq 22\npermit tcp any host 10.20.9.5 eq 80\ndeny ip any any\ninterface g0/0/1\nip access-group ADMIN-IN in"
+        },
+        "before": [
+          [
+            "PC2",
+            "nc -vz 10.20.9.5 22"
+          ]
+        ],
+        "on": "R1",
+        "commands": [
+          "interface g0/0/1\nip access-group ADMIN-IN in",
+          "ip access-list extended ADMIN-IN\n25 permit tcp host 10.20.9.5 eq 22 any",
+          "ip access-list extended ADMIN-IN\nno 20",
+          "ip access-list extended ADMIN-IN\n15 permit tcp host 10.20.1.40 host 10.20.9.5 eq 22"
+        ],
+        "check": {
+          "tcp": [
+            "PC2",
+            "10.20.9.5",
+            22
+          ]
+        }
+      }
+    }
+  ]
 }

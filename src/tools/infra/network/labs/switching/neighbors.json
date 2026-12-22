@@ -1,0 +1,439 @@
+{
+  "topologies": {
+    "closet": {
+      "devices": {
+        "ISP": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "label": "プロバイダー",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.2 255.255.255.0\nno shutdown"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.3 255.255.255.0\nno shutdown"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.4 255.255.255.0\nno shutdown"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.11/24",
+          "gateway": "192.168.1.1"
+        }
+      },
+      "links": [
+        "ISP g0/0/0 - R1 g0/0/0",
+        "R1 g0/0/1 - SW1 g1/0/1",
+        "SW1 g1/0/7 - SW2 g1/0/8",
+        "SW1 g1/0/3 - SW3 g1/0/8",
+        "SW2 g1/0/1 - PC1"
+      ]
+    },
+    "office": {
+      "devices": {
+        "ISP": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "label": "プロバイダー",
+          "locked": true,
+          "config": "interface g0/0/0\nip address 203.0.113.1 255.255.255.252\nno shutdown"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.2 255.255.255.0\nno shutdown"
+        },
+        "X1": {
+          "kind": "switch",
+          "at": [
+            3,
+            0
+          ],
+          "label": "見なれない機器",
+          "locked": true,
+          "config": "hostname SW-MEETING\ninterface vlan 1\nip address 192.168.1.4 255.255.255.0\nno shutdown"
+        },
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            1,
+            1
+          ],
+          "os": "windows",
+          "ip": "192.168.1.11/24",
+          "gateway": "192.168.1.1"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.3 255.255.255.0\nno shutdown"
+        },
+        "X2": {
+          "kind": "switch",
+          "at": [
+            3,
+            1
+          ],
+          "label": "別会社の機器",
+          "locked": true,
+          "config": "hostname LAB-SW\nno cdp run\nlldp run\ninterface vlan 1\nip address 192.168.1.5 255.255.255.0\nno shutdown"
+        }
+      },
+      "links": [
+        "ISP g0/0/0 - R1 g0/0/0",
+        "R1 g0/0/1 - SW1 g1/0/1",
+        "SW1 g1/0/7 - SW2 g1/0/8",
+        "SW1 g1/0/3 - X1 g1/0/8",
+        "SW1 g1/0/4 - X2 g1/0/1",
+        "SW2 g1/0/1 - PC1"
+      ]
+    },
+    "rack": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.2 255.255.255.0\nno shutdown"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.3 255.255.255.0\nno shutdown"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.4 255.255.255.0\nno shutdown"
+        }
+      },
+      "links": [
+        "R1 g0/0/1 - SW1 g1/0/1",
+        "SW1 g1/0/7 - SW2 g1/0/8",
+        "SW1 g1/0/8 - SW3 g1/0/7"
+      ]
+    },
+    "shop": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 203.0.113.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown"
+        },
+        "SW1": {
+          "kind": "switch",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.2 255.255.255.0\nno shutdown"
+        },
+        "SW2": {
+          "kind": "switch",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.3 255.255.255.0\nno shutdown"
+        },
+        "SW3": {
+          "kind": "switch",
+          "at": [
+            2,
+            1
+          ],
+          "config": "interface vlan 1\nip address 192.168.1.4 255.255.255.0\nno shutdown"
+        }
+      },
+      "links": [
+        "R1 g0/0/1 - SW1 g1/0/8",
+        "SW1 g1/0/2 - SW2 g1/0/1",
+        "SW1 g1/0/1 - SW3 g1/0/2"
+      ]
+    }
+  },
+  "demos": {
+    "cdp": {
+      "title": "隣の機器に、名乗ってもらう",
+      "intro": "あなたは `SW1` の前にいます。線の先に何があるかを、スイッチに聞いてみましょう。",
+      "topology": "closet",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` で、CDPで見える隣の機器の一覧を出しましょう。",
+          "hint": "`enable` のあと、`show cdp neighbors` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "show cdp neighbors"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^show cdp neighbors$"
+          },
+          "done": "`R1`、`SW2`、`SW3` の3台が見えました。左の口が自分の側、いちばん右の口が相手の側です。"
+        },
+        {
+          "ask": "同じ一覧をくわしく出して、`SW2` のアドレスを調べましょう。分かったら、`SW1` からそのアドレスへ `ping` を送ります。",
+          "hint": "`show cdp neighbors` の後ろに `detail` を付けます。`Device ID: SW2` のかたまりの `IP address` です。",
+          "answer": [
+            [
+              "SW1",
+              "show cdp neighbors detail",
+              "ping 192.168.1.3"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "ran": "^ping 192\\.168\\.1\\.3$"
+          },
+          "done": "返事が来ました。図面がなくても、隣の機器のアドレスまでたどり着けました。"
+        }
+      ]
+    },
+    "lldp": {
+      "title": "共通の決まりで名乗り合う",
+      "intro": "LLDPは、`SW1` でも `SW2` でも、まだ止まっています。",
+      "topology": "closet",
+      "start": "SW1",
+      "tasks": [
+        {
+          "ask": "`SW1` でLLDPを動かして、隣の一覧を見ましょう。",
+          "hint": "設定モードで `lldp run`。`end` で戻ってから `show lldp neighbors` です。",
+          "answer": [
+            [
+              "SW1",
+              "enable",
+              "configure terminal",
+              "lldp run",
+              "end",
+              "show lldp neighbors"
+            ]
+          ],
+          "check": [
+            {
+              "config": "SW1",
+              "has": "^lldp run$"
+            },
+            {
+              "on": "SW1",
+              "ran": "^show lldp neighbors"
+            }
+          ],
+          "done": "一覧は空のままです。`SW1` は名乗り始めましたが、隣がだれも名乗っていません。"
+        },
+        {
+          "ask": "`SW2` でもLLDPを動かして、`SW1` の一覧に `SW2` が出るようにしましょう。",
+          "hint": "「SW2」に切り替えて、同じ `lldp run` です。",
+          "answer": [
+            [
+              "SW2",
+              "enable",
+              "configure terminal",
+              "lldp run"
+            ]
+          ],
+          "check": {
+            "on": "SW1",
+            "show": "lldp neighbors",
+            "has": "^SW2 +Gi1/0/7 "
+          },
+          "done": "両側で動かすと見えるようになりました。`SW1` で `show lldp neighbors` を打って確かめてください。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "古い台帳と、実物の線を照らし合わせる",
+    "intro": "配線の台帳には、「`SW1` の `g1/0/1` は `R1`、`g1/0/2` は `SW2`、ほかは空き」と書いてあります。書いた人はもういません。台帳が正しいかを、`SW1` に聞きながら確かめて、直していきます。",
+    "topology": "office",
+    "start": "SW1",
+    "setup": {
+      "SW1": "interface g1/0/1\ndescription to R1\ninterface g1/0/2\ndescription to SW2"
+    },
+    "tasks": [
+      {
+        "ask": "`SW1` で、CDPで見える隣の機器の一覧を出しましょう。",
+        "hint": "`show cdp` の後ろに、隣の機器という意味の1語を付けます。",
+        "answer": [
+          [
+            "SW1",
+            "enable",
+            "show cdp neighbors"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^show cdp neighbors"
+        },
+        "done": "台帳と2か所違います。`SW2` は `g1/0/2` ではなく `g1/0/7`。空きのはずの `g1/0/3` には、`SW-MEETING` という機器がいます。"
+      },
+      {
+        "ask": "`SW-MEETING` の管理用のアドレスを調べて、`SW1` からそのアドレスへ `ping` を送りましょう。",
+        "hint": "くわしい一覧の中に `IP address` の行があります。",
+        "answer": [
+          [
+            "SW1",
+            "show cdp neighbors detail",
+            "ping 192.168.1.4"
+          ]
+        ],
+        "check": {
+          "on": "SW1",
+          "ran": "^ping 192\\.168\\.1\\.4$"
+        },
+        "done": "`192.168.1.4` が返事をしました。会議室に置かれたスイッチのようです。このアドレスから持ち主を探せます。"
+      },
+      {
+        "ask": "口の説明書きを、実物に合わせて直しましょう。`g1/0/2` の説明は消し、`g1/0/7` に `to SW2`、`g1/0/3` に `to SW-MEETING` と書きます。",
+        "hint": "口の設定で `description to SW2` のように打ちます。消すときは `no description` です。",
+        "answer": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/2",
+            "no description",
+            "interface g1/0/7",
+            "description to SW2",
+            "interface g1/0/3",
+            "description to SW-MEETING"
+          ]
+        ],
+        "check": [
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/2",
+            "not": "description"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/7",
+            "has": "^description to SW2$"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/3",
+            "has": "^description to SW-MEETING$"
+          }
+        ],
+        "done": "`show interfaces description` を見れば、次の人は線をたどらずに済みます。"
+      },
+      {
+        "ask": "`g1/0/4` も線はつながっているのに、CDPの一覧には出ません。別の会社の機器かもしれません。`SW1` でLLDPを動かして、相手の名前を調べましょう。",
+        "hint": "設定モードで `lldp run`。そのあと `show lldp neighbors` です。設定モードの中なら、頭に `do` を付けます。",
+        "answer": [
+          [
+            "SW1",
+            "lldp run",
+            "do show lldp neighbors"
+          ]
+        ],
+        "check": [
+          {
+            "on": "SW1",
+            "ran": "^show lldp neighbors"
+          },
+          {
+            "config": "SW1",
+            "has": "^lldp run$"
+          }
+        ],
+        "done": "`LAB-SW` と名乗りました。CDPを話さない機器でも、LLDPなら見つかります。"
+      },
+      {
+        "ask": "最後は `R1` です。プロバイダーにつながる `g0/0/0` だけ、CDPを止めましょう。社内の側（`g0/0/1`）では、CDPを動かしたままにします。",
+        "hint": "全体を止める命令ではなく、口の設定で打つほうです。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "configure terminal",
+            "interface g0/0/0",
+            "no cdp enable"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "cdp neighbors",
+            "not": "^ISP ",
+            "has": "^SW1 "
+          }
+        ],
+        "done": "外の会社へは名乗らなくなり、社内の `SW1` とは名乗り合ったままです。"
+      }
+    ]
+  }
+}

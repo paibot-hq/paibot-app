@@ -1,0 +1,373 @@
+{
+  "topologies": {
+    "hq": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.13.1 255.255.255.252\nno shutdown\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0\nip route 172.16.0.0 255.255.0.0 10.0.13.2\nip route 0.0.0.0 0.0.0.0 10.0.12.2"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.10.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 172.16.20.1 255.255.255.0\nno shutdown\ninterface loopback0\nip address 198.51.100.7 255.255.255.255\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 172.16.0.0 0.0.255.255 area 0"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "172.16.10.10/24",
+          "gateway": "172.16.10.1",
+          "tcp": [
+            80
+          ]
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.13.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.30.1 255.255.255.0\nno shutdown\nip route 192.168.1.0 255.255.255.0 10.0.13.1"
+        },
+        "SV3": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "172.16.30.10/24",
+          "gateway": "172.16.30.1",
+          "tcp": [
+            80
+          ]
+        },
+        "SV2": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "ip": "172.16.20.10/24",
+          "gateway": "172.16.20.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R3 g0/0/0",
+        "R2 g0/0/1 - SV1",
+        "R2 g0/0/2 - SV2",
+        "R3 g0/0/1 - SV3"
+      ]
+    },
+    "bare": {
+      "devices": {
+        "PC1": {
+          "kind": "pc",
+          "at": [
+            0,
+            0
+          ],
+          "os": "windows",
+          "ip": "192.168.1.10/24",
+          "gateway": "192.168.1.1"
+        },
+        "R1": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.13.1 255.255.255.252\nno shutdown\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            2,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.10.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 172.16.20.1 255.255.255.0\nno shutdown\ninterface loopback0\nip address 198.51.100.7 255.255.255.255\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 172.16.0.0 0.0.255.255 area 0"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            3,
+            0
+          ],
+          "ip": "172.16.10.10/24",
+          "gateway": "172.16.10.1",
+          "tcp": [
+            80
+          ]
+        },
+        "R3": {
+          "kind": "router",
+          "at": [
+            1,
+            1
+          ],
+          "config": "interface g0/0/0\nip address 10.0.13.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.30.1 255.255.255.0\nno shutdown\nip route 192.168.1.0 255.255.255.0 10.0.13.1"
+        },
+        "SV3": {
+          "kind": "server",
+          "at": [
+            2,
+            1
+          ],
+          "ip": "172.16.30.10/24",
+          "gateway": "172.16.30.1",
+          "tcp": [
+            80
+          ]
+        },
+        "SV2": {
+          "kind": "server",
+          "at": [
+            3,
+            1
+          ],
+          "ip": "172.16.20.10/24",
+          "gateway": "172.16.20.1",
+          "tcp": [
+            80
+          ]
+        }
+      },
+      "links": [
+        "PC1 - R1 g0/0/1",
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R3 g0/0/0",
+        "R2 g0/0/1 - SV1",
+        "R2 g0/0/2 - SV2",
+        "R3 g0/0/1 - SV3"
+      ]
+    },
+    "two-lines": {
+      "devices": {
+        "R1": {
+          "kind": "router",
+          "at": [
+            0,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.1 255.255.255.252\nno shutdown\ninterface g0/0/2\nip address 10.0.21.1 255.255.255.252\nno shutdown\nrouter ospf 1\nnetwork 10.0.0.0 0.0.255.255 area 0"
+        },
+        "R2": {
+          "kind": "router",
+          "at": [
+            1,
+            0
+          ],
+          "config": "interface g0/0/0\nip address 10.0.12.2 255.255.255.252\nno shutdown\ninterface g0/0/1\nip address 172.16.10.1 255.255.255.0\nno shutdown\ninterface g0/0/2\nip address 10.0.21.2 255.255.255.252\nno shutdown\nrouter ospf 1\nnetwork 10.0.0.0 0.0.255.255 area 0\nnetwork 172.16.10.0 0.0.0.255 area 0"
+        },
+        "SV1": {
+          "kind": "server",
+          "at": [
+            2,
+            0
+          ],
+          "ip": "172.16.10.10/24",
+          "gateway": "172.16.10.1"
+        }
+      },
+      "links": [
+        "R1 g0/0/0 - R2 g0/0/0",
+        "R1 g0/0/2 - R2 g0/0/2",
+        "R2 g0/0/1 - SV1"
+      ]
+    }
+  },
+  "demos": {
+    "which-row": {
+      "title": "この宛先は、どの行を使う？",
+      "topology": "hq",
+      "start": "R1",
+      "tasks": [
+        {
+          "ask": "`R1` の経路の表を出して、`172.16` で始まる行を見比べましょう。",
+          "hint": "`enable` のあと、`show ip route` です。",
+          "answer": [
+            [
+              "R1",
+              "enable",
+              "show ip route"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show ip route"
+          },
+          "done": "`172.16.0.0/16` の行と、それより細かい `/24` の行が並んでいます。"
+        },
+        {
+          "ask": "`172.16.10.10` あてに使われる行を、`R1` に選んでもらいましょう。",
+          "hint": "`show ip route` の後ろに、宛先のアドレスをそのまま書きます。",
+          "answer": [
+            [
+              "R1",
+              "show ip route 172.16.10.10"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show ip route 172\\.16\\.10\\.10"
+          },
+          "done": "1行目に `172.16.10.0/24` と出ました。`/16` の行も合いますが、長いほうの `/24` が選ばれています。"
+        },
+        {
+          "ask": "次は `172.16.30.10` です。どの行になるか、予想してから打ちましょう。",
+          "hint": "さっきのコマンドの、宛先だけを変えます。",
+          "answer": [
+            [
+              "R1",
+              "show ip route 172.16.30.10"
+            ]
+          ],
+          "check": {
+            "on": "R1",
+            "ran": "^show ip route 172\\.16\\.30\\.10"
+          },
+          "done": "`172.16.30.0/24` という行はないので、`172.16.0.0/16` の行が使われます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "サーバーが1台だけ開かない朝",
+    "intro": "本社の `R1` は、サーバー室の `R2` と倉庫の `R3` につながっています。昨日の作業のあとから、`PC1` でサーバー `SV1`（`172.16.10.10`）だけが開きません。`R1` の経路の表を読んで、原因を探しましょう。",
+    "topology": "bare",
+    "start": "R1",
+    "setup": {
+      "R1": "ip route 172.16.0.0 255.255.0.0 10.0.13.2\nip route 172.16.10.10 255.255.255.255 10.0.13.2\nip route 172.16.20.0 255.255.255.0 10.0.13.2"
+    },
+    "tasks": [
+      {
+        "ask": "`R1` が `172.16.10.10` あてに、どの行を使っているかを調べましょう。",
+        "hint": "`show ip route` の後ろに、宛先のアドレスを書きます。",
+        "answer": [
+          [
+            "R1",
+            "enable",
+            "show ip route 172.16.10.10"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show ip route 172\\.16\\.10\\.10"
+        },
+        "done": "`172.16.10.10/32` という、1台だけを指す静的ルートが選ばれていました。渡す相手は倉庫の `R3` です。`SV1` はそちらにいません。"
+      },
+      {
+        "ask": "そのまちがった `/32` の静的ルートを消しましょう。",
+        "hint": "`show running-config | include ip route` で行を確かめ、設定モードで同じ行の頭に `no` を付けます。",
+        "answer": [
+          [
+            "R1",
+            "configure terminal",
+            "no ip route 172.16.10.10 255.255.255.255 10.0.13.2"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route 172.16.10.10",
+            "has": "^Routing entry for 172\\.16\\.10\\.0/24[\\s\\S]*ospf 1"
+          },
+          {
+            "ping": [
+              "PC1",
+              "172.16.10.10"
+            ]
+          }
+        ],
+        "done": "OSPF で知った `172.16.10.0/24` の行が使われるようになり、`SV1` に届きました。"
+      },
+      {
+        "ask": "`172.16.20.0/24` にも似たまちがいがあります。OSPF も同じ `/24` の道を知っているのに、`10.0.13.2` 行きの静的ルートが勝っています。この静的ルートを消して、OSPF の行を表に出しましょう。",
+        "hint": "`no ip route 172.16.20.0 255.255.255.0 10.0.13.2` です。",
+        "answer": [
+          [
+            "R1",
+            "no ip route 172.16.20.0 255.255.255.0 10.0.13.2"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route 172.16.20.10",
+            "has": "^Routing entry for 172\\.16\\.20\\.0/24[\\s\\S]*ospf 1"
+          },
+          {
+            "ping": [
+              "PC1",
+              "172.16.20.10"
+            ]
+          }
+        ],
+        "done": "静的ルート（距離 `1`）が消えたので、隠れていた OSPF（距離 `110`）の行が表に載りました。"
+      },
+      {
+        "ask": "インターネットの `198.51.100.7` へは、まだ道がありません。`10.0.12.2` に渡すデフォルトルートを足しましょう。",
+        "hint": "宛先もマスクも `0.0.0.0` と書きます。",
+        "answer": [
+          [
+            "R1",
+            "ip route 0.0.0.0 0.0.0.0 10.0.12.2"
+          ]
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip route",
+            "has": "^Gateway of last resort is 10\\.0\\.12\\.2 to network 0\\.0\\.0\\.0"
+          },
+          {
+            "ping": [
+              "PC1",
+              "198.51.100.7"
+            ]
+          }
+        ],
+        "done": "表の頭の `Gateway of last resort` に `10.0.12.2` が入り、`PC1` から外へも届きます。"
+      },
+      {
+        "ask": "仕上げに、`172.16.30.10` あてがどの行を使うかを確かめましょう。",
+        "hint": "`end` で設定モードを出てから、`show ip route 172.16.30.10` です。",
+        "answer": [
+          [
+            "R1",
+            "end",
+            "show ip route 172.16.30.10"
+          ]
+        ],
+        "check": {
+          "on": "R1",
+          "ran": "^show ip route 172\\.16\\.30\\.10"
+        },
+        "done": "倉庫のサーバーへは `172.16.0.0/16` の静的ルートが使われます。デフォルトルートより `/16` のほうが長いからです。"
+      }
+    ]
+  }
+}

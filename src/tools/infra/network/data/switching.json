@@ -1,3 +1,1461 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "switching-001",
+      "item": "vlans",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`VLAN 40` を新しく作り、`CAMERA` という名前を付けたい。設定モードで打つのは？",
+      "choices": [
+        "`interface vlan 40` と `description CAMERA`",
+        "`vlan CAMERA` と `name 40`",
+        "`switchport access vlan 40` と `name CAMERA`",
+        "`vlan 40` と `name CAMERA`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`vlan` のあとには番号を書き、中に入って `name` で名前を付けます。`interface vlan 40` は、スイッチ自身がIPアドレスを持つための口を作る命令で、VLAN の名前は付きません。`switchport access vlan` は、口の設定に入ってから打つものです。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "on": "SW1",
+        "commands": [
+          "interface vlan 40\ndescription CAMERA",
+          "vlan CAMERA\nname 40",
+          "switchport access vlan 40\nname CAMERA",
+          "vlan 40\nname CAMERA"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "vlan brief",
+          "has": "^40 +CAMERA +active"
+        }
+      }
+    },
+    {
+      "id": "switching-002",
+      "item": "vlans",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`PC1`〜`PC4` は、`SW1` の `Gi1/0/1`〜`Gi1/0/4` に、この順で挿してある。アドレスは4台とも `192.168.1.0/24` の中で、正しく付いている。`PC2` から `ping` を送って返事が来るのは？",
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   SALES                            active    Gi1/0/1, Gi1/0/3\n20   DEV                              active    Gi1/0/2, Gi1/0/4",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 , g1/0/3\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/2 , g1/0/4\nswitchport mode access\nswitchport access vlan 20"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`PC1` だけ",
+        "`PC4` だけ",
+        "`PC1` と `PC3` と `PC4`",
+        "`PC3` と `PC4`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`PC2` の `Gi1/0/2` は `VLAN 20` で、同じ VLAN にいるのは `Gi1/0/4` の `PC4` だけです。アドレスが同じネットワークでも、VLAN が違う `PC1` と `PC3` には、全員あての問い合わせが届きません。",
+      "check": {
+        "kind": "which",
+        "topology": "office",
+        "setup": {
+          "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 , g1/0/3\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/2 , g1/0/4\nswitchport mode access\nswitchport access vlan 20"
+        },
+        "checks": [
+          [
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.10"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.30"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.40"
+              ],
+              "ok": false
+            }
+          ],
+          [
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.10"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.30"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.40"
+              ]
+            }
+          ],
+          [
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.10"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.30"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.40"
+              ]
+            }
+          ],
+          [
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.10"
+              ],
+              "ok": false
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.30"
+              ]
+            },
+            {
+              "ping": [
+                "PC2",
+                "192.168.1.40"
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "switching-003",
+      "item": "vlans",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`Gi1/0/3` の `PC3` と `Gi1/0/4` の `PC4` は、昨日まで `ping` が通っていたが、今日は通らない。線はどちらもつながっていて、`Gi1/0/4` の設定も `Gi1/0/3` と同じ。1行で2台とも元どおりにするには、設定モードで何を打つ？",
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/5, Gi1/0/6, Gi1/0/7\n10   SALES                            active    Gi1/0/1, Gi1/0/2\nSW1#show running-config | section interface GigabitEthernet1/0/3\ninterface GigabitEthernet1/0/3\n switchport access vlan 20\n switchport mode access",
+          "lang": "shell",
+          "run": {
+            "topology": "office",
+            "setup": {
+              "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 - 4\nswitchport mode access\nswitchport access vlan 20\nno vlan 20"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`vlan 20`",
+        "`no shutdown`",
+        "`interface vlan 20`",
+        "`switchport mode access`"
+      ],
+      "answerIndex": 0,
+      "explanation": "口は `VLAN 20` を指しているのに、`show vlan brief` に `20` の行がありません。だれかが `no vlan 20` で消したと考えられます。`vlan 20` で作り直せば、指したままだった口がすぐに戻ります。`interface vlan 20` はスイッチ自身の口を作るだけです。方式はすでに `access` で、`shutdown` もされていません。",
+      "check": {
+        "kind": "try",
+        "topology": "office",
+        "setup": {
+          "SW1": "vlan 10\nname SALES\nvlan 20\nname DEV\ninterface range g1/0/1 - 2\nswitchport mode access\nswitchport access vlan 10\ninterface range g1/0/3 - 4\nswitchport mode access\nswitchport access vlan 20\nno vlan 20"
+        },
+        "on": "SW1",
+        "check": {
+          "ping": [
+            "PC3",
+            "192.168.1.40"
+          ]
+        }
+      }
+    },
+    {
+      "id": "switching-004",
+      "item": "vlans",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`PC2` を `Gi1/0/2` から `Gi1/0/6` に挿し替えたら、`PC1`（`Gi1/0/1`）に届かなくなった。アドレスは変えていない。`PC1` の口の設定は変えずに、`PC2` が `PC1` と話せるようにするには？",
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include Gi1/\n1    default                          active    Gi1/0/4, Gi1/0/5, Gi1/0/6\n10   SALES                            active    Gi1/0/1, Gi1/0/2, Gi1/0/3",
+          "lang": "shell",
+          "run": {
+            "topology": "moved"
+          }
+        }
+      ],
+      "choices": [
+        "`interface g1/0/2` と `switchport access vlan 1`",
+        "`interface g1/0/2` と `no shutdown`",
+        "`interface g1/0/6` と `switchport access vlan 10`",
+        "`vlan 10` と `name OFFICE`"
+      ],
+      "answerIndex": 2,
+      "explanation": "VLAN は口に付いているので、挿し替えた `PC2` は `Gi1/0/6` の `VLAN 1` に入っています。`Gi1/0/6` を `PC1` と同じ `VLAN 10` に入れれば届きます。`Gi1/0/2` には、もう何も挿さっていません。`VLAN 10` はすでにあるので、名前を変えても何も起きません。",
+      "check": {
+        "kind": "try",
+        "topology": "moved",
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/2\nswitchport access vlan 1",
+          "interface g1/0/2\nno shutdown",
+          "interface g1/0/6\nswitchport access vlan 10",
+          "vlan 10\nname OFFICE"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC1",
+              "192.168.1.20"
+            ]
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/1",
+            "has": "^switchport access vlan 10$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-005",
+      "item": "vlans",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`Gi1/0/1` のパソコンが、全員あてのフレーム（宛先 `ffff.ffff.ffff`）を1つ送った。`SW1` がこのフレームを出す口は？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces status\n\nPort         Name               Status       Vlan       Duplex  Speed Type\nGi1/0/1                         connected    10         a-full a-1000\nGi1/0/2                         connected    10         a-full a-1000\nGi1/0/3                         notconnect   20           auto   auto\nGi1/0/4                         notconnect   1            auto   auto\nGi1/0/5                         connected    10         a-full a-1000\nGi1/0/6                         connected    20         a-full a-1000\nGi1/0/7                         notconnect   10           auto   auto\nGi1/0/8                         connected    1          a-full a-1000",
+          "lang": "shell",
+          "caption": "右端の `Type` の中身は省いた",
+          "run": {
+            "topology": "wide",
+            "ignore": [
+              "10/100/1000BaseTX"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`Gi1/0/2` と `Gi1/0/5` と `Gi1/0/7`",
+        "`Gi1/0/2` と `Gi1/0/5` と `Gi1/0/6` と `Gi1/0/8`",
+        "`Gi1/0/2` と `Gi1/0/5` と `Gi1/0/8`",
+        "`Gi1/0/2` と `Gi1/0/5`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Gi1/0/1` は `VLAN 10` です。出すのは、同じ `VLAN 10` で、届いた口以外の、つながっている口だけです。`Gi1/0/7` も `VLAN 10` ですが、`notconnect` なので出しようがありません。`Gi1/0/6` は `VLAN 20`、`Gi1/0/8` は `VLAN 1` なので、つながっていても届きません。",
+      "check": {
+        "kind": "which",
+        "topology": "wide",
+        "checks": [
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/2 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/5 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/7 +connected +10 "
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/2 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/5 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/6 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/8 +connected +10 "
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/2 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/5 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/8 +connected +10 "
+            }
+          ],
+          [
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/2 +connected +10 "
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/5 +connected +10 "
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "switching-006",
+      "item": "trunks",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`SW2` のトランク `g1/0/8` は次の状態で、VLAN 1・10・20・99がある。この口に、タグの付いていないフレームが届いた。`SW2` は、どのVLANのものとして扱う？",
+      "blocks": [
+        {
+          "code": "SW2#show interfaces trunk\n\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      99\n\nPort           Vlans allowed on trunk\nGi1/0/8        10,20,99\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "vlan 99\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 99\nswitchport trunk allowed vlan 10,20,99",
+              "SW2": "vlan 99\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 99\nswitchport trunk allowed vlan 10,20,99"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "VLAN 1",
+        "VLAN 99",
+        "VLAN 10・20・99のすべて",
+        "どのVLANでもないので捨てる"
+      ],
+      "answerIndex": 1,
+      "explanation": "タグのないフレームは、受け取った口のネイティブVLANのものになります。1段目の `Native vlan` は `99` です。VLAN 1は、設定を変えていないときのネイティブVLANです。許可の一覧は、どのVLANを通してよいかを決めるだけで、タグのないフレームを全部のVLANに配ることはありません。",
+      "check": {
+        "kind": "which",
+        "topology": "floors",
+        "setup": {
+          "SW1": "vlan 99\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 99\nswitchport trunk allowed vlan 10,20,99",
+          "SW2": "vlan 99\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 99\nswitchport trunk allowed vlan 10,20,99"
+        },
+        "checks": [
+          {
+            "on": "SW2",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +1$"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +99$"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +(10|20)$"
+          },
+          {
+            "on": "SW2",
+            "show": "interfaces trunk",
+            "has": "^Gi1/0/8 .*trunking +none$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-007",
+      "item": "trunks",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "新しい2台のスイッチを、`g1/0/8` どうしでつないだ。どちらの口も、モードははじめの `dynamic auto` のまま。`SW2` には手を付けず、`SW1` の `g1/0/8` に1行だけ足して、線をトランクにしたい。打つのは？",
+      "choices": [
+        "`switchport mode access`",
+        "`switchport trunk allowed vlan all`",
+        "`switchport mode dynamic auto`",
+        "`switchport mode dynamic desirable`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`dynamic auto` は待つだけなので、片側が自分から持ちかける `dynamic desirable` か、`trunk` になっている必要があります。`dynamic auto` どうしでは、トランクになりません。`allowed vlan all` は、トランクになったときに通すVLANを決める行で、モードは変えません。",
+      "check": {
+        "kind": "try",
+        "topology": "floors",
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/8\nswitchport mode access",
+          "interface g1/0/8\nswitchport trunk allowed vlan all",
+          "interface g1/0/8\nswitchport mode dynamic auto",
+          "interface g1/0/8\nswitchport mode dynamic desirable"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "interfaces trunk",
+          "has": "^Gi1/0/8 .*trunking"
+        }
+      }
+    },
+    {
+      "id": "switching-008",
+      "item": "trunks",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` にはVLAN 10・20・30がある。次の状態の `g1/0/8` で、VLAN 30も通そうとして、設定モードの口の中で `switchport trunk allowed vlan 30` と打った。このあと、この口が許可しているVLANは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk | begin allowed on\nPort           Vlans allowed on trunk\nGi1/0/8        10,20\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "vlan 30\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20",
+              "SW2": "interface g1/0/8\nswitchport mode trunk"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`30` だけ",
+        "`10,20,30`",
+        "`10,20`（トランクの口では、あとから変えられない）",
+        "1から4094のすべて"
+      ],
+      "answerIndex": 0,
+      "explanation": "`add` を付けずに番号を書くと、許可の一覧がその番号だけに置きかわります。だからVLAN 10と20は止まってしまいます。3つとも通すには、`switchport trunk allowed vlan add 30` か、`10,20,30` とすべてを書きます。すべてに戻るのは、`all` を書くか、行を `no` で消したときです。",
+      "check": {
+        "kind": "which",
+        "topology": "floors",
+        "setup": {
+          "SW1": "vlan 30\ninterface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20",
+          "SW2": "interface g1/0/8\nswitchport mode trunk"
+        },
+        "before": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/8",
+            "switchport trunk allowed vlan 30"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "interfaces trunk | begin allowed on",
+            "has": "^Port +Vlans allowed on trunk\\nGi1/0/8 +30$"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces trunk | begin allowed on",
+            "has": "^Port +Vlans allowed on trunk\\nGi1/0/8 +10,20,30$"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces trunk | begin allowed on",
+            "has": "^Port +Vlans allowed on trunk\\nGi1/0/8 +10,20$"
+          },
+          {
+            "on": "SW1",
+            "show": "interfaces trunk | begin allowed on",
+            "has": "^Port +Vlans allowed on trunk\\nGi1/0/8 +1-4094$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-009",
+      "item": "trunks",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "VLAN 30を `SW1` の先まで運びたい。線の向こうの `SW2` では、VLAN 30の作成もトランクの許可も済んでいる。`SW1` の表示は次のとおり。`SW1` に足りないのは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk | begin allowed on\nPort           Vlans allowed on trunk\nGi1/0/8        10,20,30\n\nPort           Vlans allowed and active in management domain\nGi1/0/8        10,20\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20,30",
+              "SW2": "vlan 30\ninterface g1/0/8\nswitchport mode trunk"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`interface g1/0/8` で `switchport trunk allowed vlan add 30`",
+        "設定モードで `vlan 30`",
+        "`interface g1/0/8` で `switchport trunk native vlan 30`",
+        "`interface g1/0/8` で `switchport access vlan 30` と `switchport mode access`"
+      ],
+      "answerIndex": 1,
+      "explanation": "許可の一覧には `30` があるのに、次の段の「許可されていて、このスイッチにあるもの」で消えています。`SW1` にVLAN 30がないということなので、`vlan 30` で作ります。許可はもう済んでいるので、`add 30` では何も変わりません。ネイティブVLANを変えてもVLANは作られず、アクセスポートにすると、ほかのVLANが通れなくなります。",
+      "check": {
+        "kind": "try",
+        "topology": "floors",
+        "setup": {
+          "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20,30",
+          "SW2": "vlan 30\ninterface g1/0/8\nswitchport mode trunk"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/8\nswitchport trunk allowed vlan add 30",
+          "vlan 30",
+          "interface g1/0/8\nswitchport trunk native vlan 30",
+          "interface g1/0/8\nswitchport access vlan 30\nswitchport mode access"
+        ],
+        "check": {
+          "on": "SW1",
+          "show": "interfaces trunk",
+          "has": "active in management domain\\nGi1/0/8 +10,20,30$"
+        }
+      }
+    },
+    {
+      "id": "switching-010",
+      "item": "trunks",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`SW1` と `SW2` は `g1/0/8` どうしのトランクでつながり、VLAN 10と20は両方のスイッチにある。スイッチをまたいだVLAN 10の通信は届くのに、VLAN 20だけが届かない。表示は次のとおり。`SW2` の `g1/0/8` に打って直すなら？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces trunk | include Native|trunking\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      1\nSW2#show interfaces trunk\n\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      20\n\nPort           Vlans allowed on trunk\nGi1/0/8        1-4094\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "floors",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk",
+              "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 20"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`switchport trunk allowed vlan add 20`",
+        "`switchport mode dynamic desirable`",
+        "`switchport trunk native vlan 1`",
+        "`switchport access vlan 20`"
+      ],
+      "answerIndex": 2,
+      "explanation": "1段目の `Native vlan` が、`SW1` は `1`、`SW2` は `20` と食い違っています。スイッチは食い違った2つのVLAN（1と20）をこの口で止めるので、VLAN 20だけが届きません。許可の一覧にはもう `20` が入っているので、`add 20` では変わりません。`dynamic desirable` にしてもトランクのままで、`access vlan` は、トランクで動いている間は使われない設定です。",
+      "check": {
+        "kind": "try",
+        "topology": "floors",
+        "setup": {
+          "SW1": "interface g1/0/8\nswitchport mode trunk",
+          "SW2": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 20"
+        },
+        "on": "SW2",
+        "commands": [
+          "interface g1/0/8\nswitchport trunk allowed vlan add 20",
+          "interface g1/0/8\nswitchport mode dynamic desirable",
+          "interface g1/0/8\nswitchport trunk native vlan 1",
+          "interface g1/0/8\nswitchport access vlan 20"
+        ],
+        "check": [
+          {
+            "ping": [
+              "PC2",
+              "192.168.20.12"
+            ]
+          },
+          {
+            "ping": [
+              "PC1",
+              "192.168.10.12"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-011",
+      "item": "inter-vlan",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "L3スイッチ `SW1` がVLANの間を取り次いでいる。SVIの一覧は次のとおりで、マスクはどれも `/24`。VLAN 20にいる `192.168.20.57` のパソコンに設定する、デフォルトゲートウェイは？",
+      "blocks": [
+        {
+          "code": "SW1#show ip interface brief | include manual\nVlan10                 192.168.10.1    YES manual up                    up\nVlan20                 192.168.20.1    YES manual up                    up\nGigabitEthernet1/0/8   10.0.0.2        YES manual up                    up",
+          "lang": "shell",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "interface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\nip routing\ninterface g1/0/8\nno switchport\nip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`192.168.10.1`",
+        "`192.168.20.1`",
+        "`192.168.20.0`",
+        "`10.0.0.2`"
+      ],
+      "answerIndex": 1,
+      "explanation": "ゲートウェイは、パソコンと同じネットワークにいる出入り口です。VLAN 20の出入り口は `Vlan20` の `192.168.20.1` です。`192.168.10.1` はVLAN 10の側、`10.0.0.2` はルーターへ向かう口のアドレスで、このパソコンからは直接渡せません。`192.168.20.0` は、ネットワークそのものの番号です。",
+      "check": {
+        "kind": "calc",
+        "expr": "['192.168.10.1','192.168.20.1','192.168.20.0','10.0.0.2'].filter(ip => same(ip, '192.168.20.57', 24) && ip !== network('192.168.20.57/24')).join(' ')"
+      }
+    },
+    {
+      "id": "switching-012",
+      "item": "inter-vlan",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "L3スイッチ `SW1` で、口の状態を見た。`Gi1/0/8` について正しいのは？",
+      "blocks": [
+        {
+          "code": "SW1#show interfaces g1/0/8 switchport\nName: Gi1/0/8\nSwitchport: Disabled\nSW1#show interfaces g1/0/8 | include line protocol\nGigabitEthernet1/0/8 is up, line protocol is up (connected)",
+          "lang": "shell",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "interface g1/0/8\nno switchport\nip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "VLANに属さない口で、アドレスを直接付けられる",
+        "すべてのVLANを通す、トランクの口になっている",
+        "はじめのままの、VLAN 1の口になっている",
+        "設定で止められていて、荷物が流れない"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Switchport: Disabled` は、口が止まっているという意味ではなく、スイッチの口であることをやめた、つまり `no switchport` を打ったという意味です。どのVLANにも入らず、`ip address` を直接付けられます。トランクやVLAN 1の口なら `Switchport: Enabled` です。口は `up` なので、荷物も流れます。",
+      "check": {
+        "kind": "which",
+        "topology": "l3",
+        "setup": {
+          "SW1": "interface g1/0/8\nno switchport\nip address 10.0.0.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 10.0.0.1"
+        },
+        "checks": [
+          [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/8",
+              "has": "^no switchport\\nip address"
+            },
+            {
+              "on": "SW1",
+              "show": "vlan brief",
+              "not": "Gi1/0/8"
+            }
+          ],
+          {
+            "on": "SW1",
+            "show": "interfaces trunk",
+            "has": "Gi1/0/8"
+          },
+          {
+            "on": "SW1",
+            "show": "vlan id 1",
+            "has": "Gi1/0/8"
+          },
+          {
+            "config": "SW1",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "shutdown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-013",
+      "item": "inter-vlan",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "L3スイッチ `SW1` にVLAN 10と20のSVIを作った。`PC1`（VLAN 10）は自分のゲートウェイに届くが、VLAN 20の `PC2` には届かない。表示は次のとおり。`SW1` の設定モードで打つのは？",
+      "blocks": [
+        {
+          "code": "SW1#show ip interface brief | include manual\nVlan10                 192.168.10.1    YES manual up                    up\nVlan20                 192.168.20.1    YES manual up                    up\nSW1#show ip route\nDefault gateway is not set\n\nHost               Gateway           Last Use    Total Uses  Interface\nICMP redirect cache is empty",
+          "lang": "shell",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "interface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`ip default-gateway 192.168.20.1`",
+        "`interface vlan 20` で `no shutdown`",
+        "`interface range g1/0/1 - 2` で `switchport mode trunk`",
+        "`ip routing`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`show ip route` に道が1つも出ず、`Default gateway is not set` と出ています。ルーティングが動いていない印なので、`ip routing` を打ちます。`ip default-gateway` は、ルーティングをしないスイッチ自身の出口を決める行で、パソコンの荷物の取り次ぎは始まりません。`Vlan20` はもう `up` です。パソコンの口をトランクにすると、かえってつながらなくなります。",
+      "check": {
+        "kind": "try",
+        "topology": "l3",
+        "setup": {
+          "SW1": "interface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0"
+        },
+        "on": "SW1",
+        "commands": [
+          "ip default-gateway 192.168.20.1",
+          "interface vlan 20\nno shutdown",
+          "interface range g1/0/1 - 2\nswitchport mode trunk",
+          "ip routing"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.20.11"
+          ]
+        }
+      }
+    },
+    {
+      "id": "switching-014",
+      "item": "inter-vlan",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "倉庫用にVLAN 30とそのSVIを用意した。いまの `SW1` の表示は次のとおり。`Vlan30` の回線プロトコルが `down` なのはなぜ？",
+      "blocks": [
+        {
+          "code": "SW1#show vlan brief | include STORE|SALES|DEV\n10   SALES                            active    Gi1/0/1\n20   DEV                              active    Gi1/0/2\n30   STORE                            active\nSW1#show ip interface brief | include manual\nVlan10                 192.168.10.1    YES manual up                    up\nVlan20                 192.168.20.1    YES manual up                    up\nVlan30                 192.168.30.1    YES manual up                    down",
+          "lang": "shell",
+          "run": {
+            "topology": "l3",
+            "setup": {
+              "SW1": "vlan 30\nname STORE\ninterface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\ninterface vlan 30\nip address 192.168.30.1 255.255.255.0"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "VLAN 30が `SW1` に作られていないから",
+        "`Vlan30` が `shutdown` になっているから",
+        "VLAN 30で動いている口が、まだ1つもないから",
+        "`Vlan30` のアドレスが、ほかのSVIと重なっているから"
+      ],
+      "answerIndex": 2,
+      "explanation": "VLAN 30は一覧にありますが、口が1つも割り当てられていません。SVIの回線プロトコルは、そのVLANで動いている口があってはじめて `up` になります。`shutdown` なら、`administratively down` と表示されます。`192.168.30.1` は、ほかのSVIとは別のネットワークです。",
+      "check": {
+        "kind": "which",
+        "topology": "l3",
+        "setup": {
+          "SW1": "vlan 30\nname STORE\ninterface vlan 10\nip address 192.168.10.1 255.255.255.0\ninterface vlan 20\nip address 192.168.20.1 255.255.255.0\ninterface vlan 30\nip address 192.168.30.1 255.255.255.0"
+        },
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "vlan brief",
+            "not": "^30 "
+          },
+          {
+            "config": "SW1",
+            "in": "interface Vlan30",
+            "has": "shutdown"
+          },
+          {
+            "on": "SW1",
+            "show": "vlan id 30",
+            "has": "^30 +STORE +active *$"
+          },
+          {
+            "on": "SW1",
+            "show": "ip interface brief",
+            "has": "^Vlan[12]0 +192\\.168\\.30\\."
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-015",
+      "item": "inter-vlan",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` の `g0/0/0` と `SW1` の `g1/0/8` をつなぎ、1本の線でVLAN 10と20のゲートウェイにしている。VLAN 20のパソコンは `192.168.20.1` に届くのに、VLAN 10のパソコンは `192.168.10.1` に届かない。`SW1` は変えずに直すとき、`R1` の `g0/0/0.10` に打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section interface GigabitEthernet0/0/0\ninterface GigabitEthernet0/0/0\n no ip address\ninterface GigabitEthernet0/0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\ninterface GigabitEthernet0/0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0\nSW1#show interfaces trunk | include Native|trunking\nPort           Mode             Encapsulation  Status        Native vlan\nGi1/0/8        on               802.1q         trunking      10",
+          "lang": "shell",
+          "run": {
+            "topology": "stick",
+            "setup": {
+              "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10",
+              "R1": "interface g0/0/0\nno shutdown\ninterface g0/0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0.20\nencapsulation dot1q 20\nip address 192.168.20.1 255.255.255.0"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`switchport trunk native vlan 10`",
+        "`encapsulation dot1q 10 native`",
+        "`no shutdown`",
+        "`ip address 192.168.10.11 255.255.255.0`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`SW1` のトランクは、ネイティブVLANが `10` です。VLAN 10の荷物はタグなしで `R1` に届くので、タグの付いた荷物を待つ `encapsulation dot1Q 10` では受け取れません。`native` を付けて、タグのない荷物を受け持たせます。`switchport` で始まる行は、スイッチの口の設定で、ルーターの口では使えません。口は止められておらず、アドレスもゲートウェイの `192.168.10.1` のままで正しい設定です。",
+      "check": {
+        "kind": "try",
+        "topology": "stick",
+        "setup": {
+          "SW1": "interface g1/0/8\nswitchport mode trunk\nswitchport trunk native vlan 10",
+          "R1": "interface g0/0/0\nno shutdown\ninterface g0/0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0/0.20\nencapsulation dot1q 20\nip address 192.168.20.1 255.255.255.0"
+        },
+        "on": "R1",
+        "commands": [
+          "interface g0/0/0.10\nswitchport trunk native vlan 10",
+          "interface g0/0/0.10\nencapsulation dot1q 10 native",
+          "interface g0/0/0.10\nno shutdown",
+          "interface g0/0/0.10\nip address 192.168.10.11 255.255.255.0"
+        ],
+        "check": {
+          "ping": [
+            "PC1",
+            "192.168.10.1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "switching-016",
+      "item": "etherchannel",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "別の部署が管理する `SW2` では、2つの口がどちらも `channel-group 1 mode passive` になっている。`SW1` の `g1/0/7` と `g1/0/8` をまとめて選んだところで打ち、2本を束にできるのは？",
+      "choices": [
+        "`channel-group 1 mode on`",
+        "`channel-group 1 mode passive`",
+        "`channel-group 1 mode desirable`",
+        "`channel-group 1 mode active`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`passive` はLACPで、相手から持ちかけられるのを待っています。持ちかけるのは `active` です。両側とも `passive` では相談が始まりません。`on` はLACPの相談をせず、`desirable` はPAgPという別の決まりを使うので、どちらも `passive` とはかみ合いません。",
+      "check": {
+        "kind": "try",
+        "topology": "pair",
+        "setup": {
+          "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode passive"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface range g1/0/7 - 8\nchannel-group 1 mode on",
+          "interface range g1/0/7 - 8\nchannel-group 1 mode passive",
+          "interface range g1/0/7 - 8\nchannel-group 1 mode desirable",
+          "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "etherchannel summary",
+          "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+        }
+      }
+    },
+    {
+      "id": "switching-017",
+      "item": "etherchannel",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`SW1` と `SW2` の間の束について、次のように表示された。いまの状態として正しいのは？",
+      "blocks": [
+        {
+          "code": "SW1#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)       LACP        Gi1/0/7(P)      Gi1/0/8(D)",
+          "lang": "shell",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active\ninterface g1/0/8\nshutdown"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "2本とも働いていて、`g1/0/8` のほうが主な線になっている",
+        "束は動いていて、`g1/0/8` の線だけが落ちている",
+        "束は止まっていて、`g1/0/7` だけが束の外で働いている",
+        "`g1/0/8` の設定が仲間と違うので、束から外されている"
+      ],
+      "answerIndex": 1,
+      "explanation": "`Po1(SU)` の `U` は使用中、`Gi1/0/7(P)` は束に入って働いている印です。`Gi1/0/8(D)` は、線か口が落ちていることを表します。束の外で1本だけ働く口は `(I)`、設定違いなどで止められた口は `(s)` と出ます。",
+      "check": {
+        "kind": "which",
+        "topology": "pair",
+        "setup": {
+          "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+          "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active\ninterface g1/0/8\nshutdown"
+        },
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "etherchannel summary",
+            "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+          },
+          [
+            {
+              "on": "SW1",
+              "show": "etherchannel summary",
+              "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(D\\)"
+            },
+            {
+              "on": "SW1",
+              "show": "interfaces status",
+              "has": "^Gi1/0/8 +notconnect"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ]
+            }
+          ],
+          {
+            "on": "SW1",
+            "show": "etherchannel summary",
+            "has": "Po1\\(SD\\)"
+          },
+          {
+            "on": "SW1",
+            "show": "etherchannel summary",
+            "has": "Gi1/0/8\\(s\\)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-018",
+      "item": "etherchannel",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` と `SW3` の間に、L3の束を作っている。`SW3` の側は `10.0.0.2/30` で設定済み。`SW1` では、次の設定まで打ち終わった。`10.0.0.2` に届くように、続けて打つのは？",
+      "blocks": [
+        {
+          "code": "interface range GigabitEthernet1/0/5 - 6\n no switchport\n channel-group 2 mode active",
+          "lang": "conf",
+          "caption": "`SW1` で打ち終わった設定"
+        }
+      ],
+      "choices": [
+        "`interface port-channel 2` で `ip address 10.0.0.1 255.255.255.252`",
+        "`interface g1/0/5` で `ip address 10.0.0.1 255.255.255.252`",
+        "`interface vlan 2` で `ip address 10.0.0.1 255.255.255.252`",
+        "`interface range g1/0/5 - 6` で `switchport mode trunk`"
+      ],
+      "answerIndex": 0,
+      "explanation": "束は1つの口として働くので、アドレスは `Port-channel2` に付けます。中の口に付けても、荷物は束の口で扱われるので届きません。`interface vlan 2` はVLAN 2の出入り口で、この束はどのVLANにも入っていません。トランクは、L2の口の設定です。",
+      "check": {
+        "kind": "try",
+        "topology": "core",
+        "setup": {
+          "SW1": "interface range g1/0/5 - 6\nno switchport\nchannel-group 2 mode active"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface port-channel 2\nip address 10.0.0.1 255.255.255.252",
+          "interface g1/0/5\nip address 10.0.0.1 255.255.255.252",
+          "interface vlan 2\nip address 10.0.0.1 255.255.255.252",
+          "interface range g1/0/5 - 6\nswitchport mode trunk"
+        ],
+        "check": {
+          "ping": [
+            "SW1",
+            "10.0.0.2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "switching-019",
+      "item": "etherchannel",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`SW2` の束に、1本しか入っていない。表示は次のとおりで、`SW1` の側は2本とも正しく設定されている。`interface g1/0/8` で打つのは？",
+      "blocks": [
+        {
+          "code": "SW2#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)       LACP        Gi1/0/7(P)      Gi1/0/8(s)\nSW2#show running-config | section net1/0/[78]\ninterface GigabitEthernet1/0/7\n switchport mode trunk\n channel-group 1 mode active\ninterface GigabitEthernet1/0/8\n switchport trunk native vlan 99\n switchport mode trunk\n channel-group 1 mode active",
+          "lang": "shell",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active\ninterface g1/0/8\nswitchport trunk native vlan 99"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`no shutdown`",
+        "`channel-group 1 mode passive`",
+        "`no switchport trunk native vlan`",
+        "`switchport mode access`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`g1/0/8` にだけ `switchport trunk native vlan 99` があり、束や `g1/0/7` と設定が違います。この行を消すとそろい、束に入れます。`shutdown` で止まっているなら、`(s)` ではなく `(D)` と出ます。モードは `active` のままで問題なく、アクセスポートにすると、トランクの仲間とますます食い違います。",
+      "check": {
+        "kind": "try",
+        "topology": "pair",
+        "setup": {
+          "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode active",
+          "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active\ninterface g1/0/8\nswitchport trunk native vlan 99"
+        },
+        "on": "SW2",
+        "commands": [
+          "interface g1/0/8\nno shutdown",
+          "interface g1/0/8\nchannel-group 1 mode passive",
+          "interface g1/0/8\nno switchport trunk native vlan",
+          "interface g1/0/8\nswitchport mode access"
+        ],
+        "check": {
+          "on": "SW2",
+          "show": "etherchannel summary",
+          "has": "^1 +Po1\\(SU\\) +LACP +Gi1/0/7\\(P\\) +Gi1/0/8\\(P\\)"
+        }
+      }
+    },
+    {
+      "id": "switching-020",
+      "item": "etherchannel",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`SW1` と `SW2` の間の2本を束ねたが、パソコンの通信が通らない。両側の表示は次のとおり。原因は？",
+      "blocks": [
+        {
+          "code": "SW1#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)       -           Gi1/0/7(P)      Gi1/0/8(P)\nSW2#show etherchannel summary | begin Group\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SD)       LACP        Gi1/0/7(s)      Gi1/0/8(s)",
+          "lang": "shell",
+          "run": {
+            "topology": "pair",
+            "setup": {
+              "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode on",
+              "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "両側とも `passive` で、どちらもLACPを持ちかけていない",
+        "`SW1` は `on` で束ね、`SW2` はLACPの返事を待っている",
+        "`SW2` の `g1/0/7` と `g1/0/8` で、許可するVLANが違っている",
+        "`SW1` はL3の束、`SW2` はL2の束になっている"
+      ],
+      "answerIndex": 1,
+      "explanation": "`SW1` の `Protocol` が `-` なのに、口は `(P)` です。相談なしで束ねる `on` の印です。`SW2` はLACPを使っていますが、返事が来ないので2本とも `(s)` で止まっています。両側とも `passive` なら `SW1` の列もLACPになり、束は動きません。口どうしの設定違いなら、仲間と違う口だけが `(s)` になります。束の記号はどちらも `S` なので、両側ともL2です。",
+      "check": {
+        "kind": "which",
+        "topology": "pair",
+        "setup": {
+          "SW1": "interface range g1/0/7 - 8\nchannel-group 1 mode on",
+          "SW2": "interface range g1/0/7 - 8\nchannel-group 1 mode active"
+        },
+        "checks": [
+          [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "mode passive"
+            },
+            {
+              "config": "SW2",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "mode passive"
+            }
+          ],
+          [
+            {
+              "config": "SW1",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "mode on$"
+            },
+            {
+              "config": "SW2",
+              "in": "interface GigabitEthernet1/0/7",
+              "has": "mode (active|passive)$"
+            },
+            {
+              "ping": [
+                "PC1",
+                "192.168.10.12"
+              ],
+              "ok": false
+            }
+          ],
+          {
+            "config": "SW2",
+            "in": "interface GigabitEthernet1/0/8",
+            "has": "allowed vlan"
+          },
+          {
+            "on": "SW1",
+            "show": "etherchannel summary",
+            "has": "Po1\\(R"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-036",
+      "item": "neighbors",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`SW1` の `g1/0/2` から出ている線は、どこに刺さっている？",
+      "blocks": [
+        {
+          "code": "SW1#show cdp neighbors | begin Device\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nSW3              Gig 1/0/1         152            S I       C9200CX-8 Gig 1/0/2\nSW2              Gig 1/0/2         152            S I       C9200CX-8 Gig 1/0/1\nR1               Gig 1/0/8         152            R S I     ISR4331/K Gig 0/0/1\n\nTotal cdp entries displayed : 3",
+          "lang": "shell",
+          "run": {
+            "topology": "shop"
+          }
+        }
+      ],
+      "choices": [
+        "`SW2` の `g1/0/1`",
+        "`SW2` の `g1/0/2`",
+        "`SW3` の `g1/0/2`",
+        "`R1` の `g0/0/1`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`Local Intrfce` は、命令を打った `SW1` の側の口です。`Gig 1/0/2` の行を見ると、相手は `SW2`、相手の側の口は右端の `Port ID` の `Gig 1/0/1` です。`SW3` の `g1/0/2` は `Port ID` の列にある口で、そちらへは `SW1` の `g1/0/1` からつながっています。",
+      "check": {
+        "kind": "which",
+        "topology": "shop",
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "cdp neighbors",
+            "has": "^SW2 +Gig 1/0/2 .*Gig 1/0/1$"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors",
+            "has": "^SW2 +Gig 1/0/2 .*Gig 1/0/2$"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors",
+            "has": "^SW3 +Gig 1/0/2 .*Gig 1/0/2$"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors",
+            "has": "^R1 +Gig 1/0/2 .*Gig 0/0/1$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-037",
+      "item": "neighbors",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`SW1` で、隣の機器をくわしく調べた。`SW1` の `g1/0/2` の先にいる機器へ `ping` を送って確かめたい。宛先は？",
+      "blocks": [
+        {
+          "code": "SW1#show cdp neighbors detail | include Device|IP|Interface\nDevice ID: SW3\n  IP address: 192.168.1.4\nInterface: GigabitEthernet1/0/1,  Port ID (outgoing port): GigabitEthernet1/0/2\n  IP address: 192.168.1.4\nDevice ID: SW2\n  IP address: 192.168.1.3\nInterface: GigabitEthernet1/0/2,  Port ID (outgoing port): GigabitEthernet1/0/1\n  IP address: 192.168.1.3\nDevice ID: R1\n  IP address: 192.168.1.1\n…",
+          "lang": "shell",
+          "run": {
+            "topology": "shop"
+          }
+        }
+      ],
+      "choices": [
+        "`192.168.1.1`",
+        "`192.168.1.2`",
+        "`192.168.1.3`",
+        "`192.168.1.4`"
+      ],
+      "answerIndex": 2,
+      "explanation": "かたまりごとに、`Interface` の行を見ます。`SW1` の側が `GigabitEthernet1/0/2` なのは `SW2` のかたまりで、その `IP address` は `192.168.1.3` です。`192.168.1.4` は `g1/0/1` の先の `SW3`、`192.168.1.1` は `R1` のアドレスです。`192.168.1.2` は表示にありません。`SW1` 自身のアドレスです。",
+      "check": {
+        "kind": "which",
+        "topology": "shop",
+        "checks": [
+          {
+            "on": "SW1",
+            "show": "cdp neighbors detail | include IP address|Interface",
+            "has": "IP address: 192\\.168\\.1\\.1\\nInterface: GigabitEthernet1/0/2,"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors detail | include IP address|Interface",
+            "has": "IP address: 192\\.168\\.1\\.2\\nInterface: GigabitEthernet1/0/2,"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors detail | include IP address|Interface",
+            "has": "IP address: 192\\.168\\.1\\.3\\nInterface: GigabitEthernet1/0/2,"
+          },
+          {
+            "on": "SW1",
+            "show": "cdp neighbors detail | include IP address|Interface",
+            "has": "IP address: 192\\.168\\.1\\.4\\nInterface: GigabitEthernet1/0/2,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-038",
+      "item": "neighbors",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` の `g1/0/7` と `SW2` の `g1/0/8` がつながっている。LLDPで `SW2` を見つけたいのに、`SW1` の表示は次のとおり。どちらの口にも、CDPやLLDPを止める設定は入れていない。直すために打つのは？",
+      "blocks": [
+        {
+          "code": "SW1#show lldp neighbors | begin Device ID\nDevice ID           Local Intf     Hold-time  Capability      Port ID\n\nTotal entries displayed: 0\nSW1#show cdp neighbors | include SW2\nSW2              Gig 1/0/7         152            S I       C9200CX-8 Gig 1/0/8",
+          "lang": "shell",
+          "run": {
+            "topology": "closet",
+            "setup": {
+              "SW1": "lldp run"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`SW2` の設定モードで `lldp run`",
+        "`SW1` の設定モードで `no cdp run`",
+        "`SW1` の `g1/0/7` で `lldp receive`",
+        "`SW2` の `g1/0/8` で `cdp enable`"
+      ],
+      "answerIndex": 0,
+      "explanation": "CDPでは `SW2` が見えているので、線はつながっています。`SW1` のLLDPも、`% LLDP is not enabled` と出ていないので動いています。残るのは `SW2` で、スイッチのLLDPは、はじめは止まっています。CDPとLLDPは同時に動くので、CDPを止める必要はありません。受け取る設定は、止めていなければ、はじめから有効です。",
+      "check": {
+        "kind": "which",
+        "topology": "closet",
+        "setup": {
+          "SW1": "lldp run"
+        },
+        "before": [
+          [
+            "SW2",
+            "configure terminal",
+            "lldp run"
+          ]
+        ],
+        "checks": [
+          [
+            {
+              "config": "SW2",
+              "has": "^lldp run$"
+            },
+            {
+              "on": "SW1",
+              "show": "lldp neighbors",
+              "has": "^SW2 "
+            }
+          ],
+          {
+            "config": "SW1",
+            "has": "^no cdp run$"
+          },
+          {
+            "config": "SW1",
+            "has": "no lldp receive"
+          },
+          {
+            "config": "SW2",
+            "has": "no cdp enable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-039",
+      "item": "neighbors",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`SW1` ではCDPとLLDPの両方が動いている。`g1/0/3` の先は、ほかの会社が管理する `SW3` になった。`g1/0/3` ではもう `no cdp enable` を打ったのに、`SW3` の側には、まだ `SW1` の名前とアドレスが見えている。社内の口はいまのまま変えずに、`g1/0/3` から名乗るのを止めるには？",
+      "choices": [
+        "`g1/0/3` の設定で `no lldp receive`",
+        "`g1/0/3` の設定で `no lldp transmit`",
+        "設定モードで `no lldp run`",
+        "設定モードで `no cdp run`"
+      ],
+      "answerIndex": 1,
+      "explanation": "CDPは止めたので、残っているのはLLDPの名乗りです。送るほうを止めるのが `no lldp transmit` です。`no lldp receive` は、相手の名乗りを聞かなくなるだけで、`SW1` の情報は出ていきます。`no lldp run` と `no cdp run` は機器全体で止まるので、社内の口まで変わってしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "closet",
+        "setup": {
+          "SW1": "lldp run\ninterface g1/0/3\nno cdp enable",
+          "SW2": "lldp run",
+          "SW3": "lldp run"
+        },
+        "on": "SW1",
+        "commands": [
+          "interface g1/0/3\nno lldp receive",
+          "interface g1/0/3\nno lldp transmit",
+          "no lldp run",
+          "no cdp run"
+        ],
+        "check": [
+          {
+            "on": "SW3",
+            "show": "lldp neighbors",
+            "not": "^SW1 "
+          },
+          {
+            "on": "SW2",
+            "show": "lldp neighbors",
+            "has": "^SW1 "
+          },
+          {
+            "on": "SW2",
+            "show": "cdp neighbors",
+            "has": "^SW1 "
+          }
+        ]
+      }
+    },
+    {
+      "id": "switching-040",
+      "item": "neighbors",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "図面をなくした配線棚で、`SW1` にはパスワードが分からず入れない。そこで、`SW1` とつながる3台で一覧を出した。どの機器とも、`SW1` との線は1本だけ。`SW1` の `g1/0/7` の線を抜くと、`SW1` と直接つながらなくなるのは？",
+      "blocks": [
+        {
+          "code": "R1#show cdp neighbors | include Device|SW1\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nSW1              Gig 0/0/1         152            S I       C9200CX-8 Gig 1/0/1\nSW2#show cdp neighbors | include SW1\nSW1              Gig 1/0/8         152            S I       C9200CX-8 Gig 1/0/7\nSW3#show cdp neighbors | include SW1\nSW1              Gig 1/0/7         152            S I       C9200CX-8 Gig 1/0/8",
+          "lang": "shell",
+          "run": {
+            "topology": "rack"
+          }
+        }
+      ],
+      "choices": [
+        "`SW3`",
+        "`R1`",
+        "`SW2`",
+        "どれも切れない（`g1/0/7` は空き）"
+      ],
+      "answerIndex": 2,
+      "explanation": "3台で打った一覧なので、`SW1` の側の口は、右端の `Port ID` に出ます。`Port ID` が `Gig 1/0/7` なのは `SW2` の一覧です。`SW3` の `Gig 1/0/7` は `Local Intrfce`、つまり `SW3` 自身の口で、`SW1` の側は `g1/0/8` です。`R1` は `SW1` の `g1/0/1` につながっています。",
+      "check": {
+        "kind": "which",
+        "topology": "rack",
+        "before": [
+          [
+            "SW1",
+            "configure terminal",
+            "interface g1/0/7",
+            "shutdown"
+          ]
+        ],
+        "checks": [
+          {
+            "on": "SW3",
+            "show": "cdp neighbors",
+            "not": "^SW1 "
+          },
+          {
+            "on": "R1",
+            "show": "cdp neighbors",
+            "not": "^SW1 "
+          },
+          {
+            "on": "SW2",
+            "show": "cdp neighbors",
+            "not": "^SW1 "
+          },
+          [
+            {
+              "on": "SW3",
+              "show": "cdp neighbors",
+              "has": "^SW1 "
+            },
+            {
+              "on": "R1",
+              "show": "cdp neighbors",
+              "has": "^SW1 "
+            },
+            {
+              "on": "SW2",
+              "show": "cdp neighbors",
+              "has": "^SW1 "
+            }
+          ]
+        ]
+      }
+    }
+  ]
 }

@@ -1,6 +1,234 @@
 {
   "problems": [
     {
+      "id": "routing-001",
+      "item": "table",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "あるルーターの経路の表に `O 10.40.0.0/16 [110/30] via 10.1.1.2, 00:05:12, GigabitEthernet0/0/1` という行がある。`30` が表しているのは？",
+      "choices": [
+        "宛先まで通るルーターの数",
+        "OSPF という知り方の信用の点数",
+        "OSPF の中で比べる、宛先までの遠さ",
+        "この道を教わってからの秒数"
+      ],
+      "answerIndex": 2,
+      "explanation": "角かっこの `/` の後ろはメトリックで、OSPF では口ごとのコストの合計です。信用の点数（アドミニストレーティブディスタンス）は前の `110` です。ルーターの数を数えるのは RIP で、教わってからの時間は `00:05:12` のほうです。"
+    },
+    {
+      "id": "routing-002",
+      "item": "table",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "経路の表に次の4行がある。`10.20.45.9` あての荷物は、どの相手に渡される？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "宛先",
+              "ネクストホップ"
+            ],
+            [
+              "`10.0.0.0/8`",
+              "`10.1.0.2`"
+            ],
+            [
+              "`10.20.0.0/16`",
+              "`10.1.0.10`"
+            ],
+            [
+              "`10.20.32.0/20`",
+              "`10.1.0.6`"
+            ],
+            [
+              "`10.20.40.0/24`",
+              "`10.1.0.14`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`10.1.0.6`",
+        "`10.1.0.14`",
+        "`10.1.0.2`",
+        "`10.1.0.10`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`10.20.32.0/20` は `10.20.32.0` から `10.20.47.255` までなので、`10.20.45.9` が入ります。`10.20.40.0/24` のほうが長いのですが、`10.20.40` で始まらないこの宛先には合いません。合う3行の中でいちばん長い `/20` の相手に渡されます。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['10.0.0.0/8','10.1.0.2'],['10.20.0.0/16','10.1.0.10'],['10.20.32.0/20','10.1.0.6'],['10.20.40.0/24','10.1.0.14']].filter(r=>inside('10.20.45.9',r[0])).sort((a,b)=>b[0].split('/')[1]-a[0].split('/')[1])[0][1]"
+      }
+    },
+    {
+      "id": "routing-003",
+      "item": "table",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の表は次のとおり。`R1` に届いた荷物のうち、行き先が決まらずに捨てられるのは、どの宛先のもの？",
+      "blocks": [
+        {
+          "code": "R1#show ip route | begin Gateway\nGateway of last resort is not set\n      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks\nC        10.0.12.0/30 is directly connected, GigabitEthernet0/0/0\nL        10.0.12.1/32 is directly connected, GigabitEthernet0/0/0\nC        10.0.13.0/30 is directly connected, GigabitEthernet0/0/2\nL        10.0.13.1/32 is directly connected, GigabitEthernet0/0/2\n      172.16.0.0/16 is variably subnetted, 3 subnets, 2 masks\nS        172.16.0.0/16 [1/0] via 10.0.13.2\nO        172.16.10.0/24 [110/2] via 10.0.12.2, 00:10:04, GigabitEthernet0/0/0\nO        172.16.20.0/24 [110/2] via 10.0.12.2, 00:10:04, GigabitEthernet0/0/0\n      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0/1\nL        192.168.1.1/32 is directly connected, GigabitEthernet0/0/1",
+          "lang": "shell",
+          "run": {
+            "topology": "bare",
+            "setup": {
+              "R1": "ip route 172.16.0.0 255.255.0.0 10.0.13.2"
+            },
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`192.168.1.77`",
+        "`10.0.13.2`",
+        "`172.16.99.5`",
+        "`172.17.10.10`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`Gateway of last resort is not set` なので、どの行にも合わない荷物は捨てられます。`172.17.10.10` は `172.16.0.0/16` に入りません。`172.16.99.5` は `/24` の行には合いませんが、`/16` の行に合います。残りの2つは、直接つながったネットワークの中です。",
+      "check": {
+        "kind": "which",
+        "topology": "bare",
+        "setup": {
+          "R1": "ip route 172.16.0.0 255.255.0.0 10.0.13.2"
+        },
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ip route 192.168.1.77",
+            "has": "not in table"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 10.0.13.2",
+            "has": "not in table"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 172.16.99.5",
+            "has": "not in table"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 172.17.10.10",
+            "has": "not in table"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-004",
+      "item": "table",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` は2本の線（`g0/0/0` どうし、`g0/0/2` どうし）でつながっていて、どちらの線でも OSPF を使っている。`172.16.10.0/24` は `R2` の先にある。`R1` の表に、`g0/0/2` を通る道が載らないのはなぜ？",
+      "blocks": [
+        {
+          "code": "R1#show ip route ospf | include 172|via\n      172.16.0.0/24 is subnetted, 1 subnets\nO        172.16.10.0 [110/2] via 10.0.12.2, 00:10:04, GigabitEthernet0/0/0\nR1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.1/30       1     DR    1/1\nGi0/0/2      1     0               10.0.21.1/30       10    DR    1/1",
+          "lang": "shell",
+          "run": {
+            "topology": "two-lines",
+            "setup": {
+              "R1": "interface g0/0/2\nip ospf cost 10"
+            },
+            "ignore": [
+              "\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "OSPF は、1つの宛先に1本の道しか載せないから",
+        "`g0/0/2` を通る道のほうが、メトリックが大きいから",
+        "`g0/0/2` を通る道のほうが、アドミニストレーティブディスタンスが大きいから",
+        "`g0/0/2` のネットワークが OSPF に入っていないから"
+      ],
+      "answerIndex": 1,
+      "explanation": "`g0/0/2` のコストは `10` なので、こちらを通る道のメトリックは `11` になり、`2` の道に負けます。どちらも OSPF なので距離は同じ `110` です。コストが同じなら、2本とも表に載ります。`g0/0/2` は OSPF の口の一覧に出ているので、OSPF には入っています。",
+      "check": {
+        "kind": "try",
+        "topology": "two-lines",
+        "setup": {
+          "R1": "interface g0/0/2\nip ospf cost 10"
+        },
+        "on": "R1",
+        "commands": [
+          "do show ip route ospf",
+          "interface g0/0/2\nip ospf cost 1",
+          "router ospf 1\ndistance 90",
+          "router ospf 1\nnetwork 10.0.21.0 0.0.0.3 area 0"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip route ospf",
+          "has": "172\\.16\\.10\\.0[\\s\\S]*via 10\\.0\\.21\\.2"
+        }
+      }
+    },
+    {
+      "id": "routing-005",
+      "item": "table",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` は OSPF で `172.16.10.0/24` を知っていて、静的ルートは次の3行がある。どの次の相手にも届く。`R1` が `172.16.10.10` あての荷物に使う道は？",
+      "blocks": [
+        {
+          "code": "ip route 172.16.0.0 255.255.0.0 10.0.13.2\nip route 172.16.10.0 255.255.255.0 10.0.13.2 150\nip route 172.16.10.11 255.255.255.255 10.0.13.2",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`172.16.0.0/16` の静的ルート",
+        "`172.16.10.0/24` の静的ルート",
+        "`172.16.10.0/24` の OSPF の道",
+        "`172.16.10.11/32` の静的ルート"
+      ],
+      "answerIndex": 2,
+      "explanation": "まず表に載る行を決めます。`172.16.10.0/24` では、距離 `110` の OSPF が距離 `150` の静的ルートに勝ちます。次に、載った行のうち `172.16.10.10` に合ういちばん長いものを選びます。`/32` は `172.16.10.11` だけの行なので合いません。`/16` の静的ルートは距離が `1` でも、長さで `/24` に負けます。",
+      "check": {
+        "kind": "which",
+        "topology": "bare",
+        "setup": {
+          "R1": "ip route 172.16.0.0 255.255.0.0 10.0.13.2\nip route 172.16.10.0 255.255.255.0 10.0.13.2 150\nip route 172.16.10.11 255.255.255.255 10.0.13.2"
+        },
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ip route 172.16.10.10",
+            "has": "entry for 172\\.16\\.0\\.0/16"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 172.16.10.10",
+            "has": "entry for 172\\.16\\.10\\.0/24[\\s\\S]*static"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 172.16.10.10",
+            "has": "entry for 172\\.16\\.10\\.0/24[\\s\\S]*ospf"
+          },
+          {
+            "on": "R1",
+            "show": "ip route 172.16.10.10",
+            "has": "entry for 172\\.16\\.10\\.11/32"
+          }
+        ]
+      }
+    },
+    {
       "id": "routing-006",
       "item": "static",
       "setId": "1",
@@ -204,6 +432,661 @@
             "has": "192\\.168\\.2\\.0 255\\.255\\.255\\.0 10\\.0\\.21\\.2"
           }
         ]
+      }
+    },
+    {
+      "id": "routing-016",
+      "item": "ospf",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` の `g0/0/0` は `10.4.16.1/28`、`g0/0/1` は `10.4.16.33/28`。`router ospf 1` の中で、`g0/0/0` だけをエリア `0` に入れる行は？",
+      "choices": [
+        "`network 10.4.16.0 0.0.0.255 area 0`",
+        "`network 10.4.16.32 0.0.0.15 area 0`",
+        "`network 10.4.16.0 0.0.0.16 area 0`",
+        "`network 10.4.16.0 0.0.0.15 area 0`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`/28` のワイルドカードマスクは `0.0.0.15` で、`10.4.16.0` から `10.4.16.15` までの口が選ばれます。`0.0.0.255` では `10.4.16.33` も入り、2つの口とも OSPF が動きます。`10.4.16.32` から始まる行は `g0/0/1` のほうです。`0.0.0.16` は `10.4.16.0` と `10.4.16.16` にしか合わず、どちらの口も選べません。",
+      "check": {
+        "kind": "try",
+        "topology": "two-lans",
+        "on": "R1",
+        "commands": [
+          "router ospf 1\nnetwork 10.4.16.0 0.0.0.255 area 0",
+          "router ospf 1\nnetwork 10.4.16.32 0.0.0.15 area 0",
+          "router ospf 1\nnetwork 10.4.16.0 0.0.0.16 area 0",
+          "router ospf 1\nnetwork 10.4.16.0 0.0.0.15 area 0"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip ospf interface brief",
+          "has": "^Gi0/0/0 +1 +0 ",
+          "not": "^Gi0/0/1"
+        }
+      }
+    },
+    {
+      "id": "routing-017",
+      "item": "ospf",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "2台のルーターを線で結び、どちらも OSPF をエリア `0` で動かした。ルーターIDは別々で、アドレスとマスク、Hello と Dead の間隔はそろっている。片方の `show ip ospf neighbor` に1行も出ないとき、原因として考えられるのは？",
+      "choices": [
+        "`router ospf` のプロセス番号が違う",
+        "どちらかの口がパッシブになっている",
+        "`ip ospf cost` の値が違う",
+        "両方の LAN のネットワークが違う"
+      ],
+      "answerIndex": 1,
+      "explanation": "パッシブの口は Hello を出さず、ネイバーも作らないので、片側だけでも1行も出なくなります。プロセス番号はルーターの中だけの番号、コストは自分の側の道の計算に使う数で、どちらも相手とそろえる必要はありません。LAN のネットワークは拠点ごとに違うのがふつうです。",
+      "check": {
+        "kind": "try",
+        "topology": "triangle",
+        "on": "R1",
+        "commands": [
+          "no router ospf 1\nrouter ospf 7\nnetwork 10.0.0.0 0.0.255.255 area 0",
+          "router ospf 1\npassive-interface g0/0/0",
+          "interface g0/0/0\nip ospf cost 77",
+          "interface g0/0/1\nip address 192.168.77.1 255.255.255.0"
+        ],
+        "check": {
+          "on": "R2",
+          "show": "ip ospf neighbor",
+          "not": "GigabitEthernet0/0/0$"
+        }
+      }
+    },
+    {
+      "id": "routing-018",
+      "item": "ospf",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` の `g0/0/0` どうしがつながっていて、OSPF を設定したのにネイバーにならない。両方の表示は次のとおりで、Hello と Dead の間隔は同じ、ルーターIDは別々。原因は？",
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.9.0.1/30        1     DR    0/0\nR2#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      20    0               10.9.0.2/29        10    DR    0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "mask"
+          }
+        }
+      ],
+      "choices": [
+        "`R1` と `R2` の `PID` が違う",
+        "`R1` と `R2` の `Cost` が違う",
+        "`R1` と `R2` のマスクの長さが違う",
+        "どちらの口も `DR` になっている"
+      ],
+      "answerIndex": 2,
+      "explanation": "`R1` は `/30`、`R2` は `/29` です。イーサネットでは Hello に書いたマスクが食い違うと捨てられるので、`R2` を `/30` にそろえます。`PID` と `Cost` は相手と違ってもかまいません。両方が `DR` なのは結果です。相手が見えないので、どちらも自分が代表だと思っています。",
+      "check": {
+        "kind": "try",
+        "topology": "mask",
+        "on": "R2",
+        "commands": [
+          "no router ospf 20\nrouter ospf 1\nrouter-id 2.2.2.2\nnetwork 10.9.0.0 0.0.0.255 area 0",
+          "interface g0/0/0\nip ospf cost 1",
+          "interface g0/0/0\nip address 10.9.0.2 255.255.255.252",
+          "interface g0/0/0\nip ospf priority 0"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip ospf neighbor",
+          "has": "^2\\.2\\.2\\.2 .*FULL"
+        }
+      }
+    },
+    {
+      "id": "routing-019",
+      "item": "ospf",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "全ルーターで `auto-cost reference-bandwidth 10000` を設定した。`R1` から宛先の LAN へは2つの道がある。道Aで荷物が出ていく口は、1 Gbps、100 Mbps、1 Gbps の順。道Bは、1 Gbps の口を4つ通る。`R1` の表に載るメトリックは？",
+      "choices": [
+        "`40`",
+        "`120`",
+        "`4`",
+        "`3`"
+      ],
+      "answerIndex": 0,
+      "explanation": "10000 を口の速さで割ると、1 Gbps は 10、100 Mbps は 100 です。道Aは 10 + 100 + 10 = 120、道Bは 10 × 4 = 40 なので、小さい道Bが載ります。通る口の数が少ないのは道Aですが、OSPF が比べるのはコストの合計です。`3` と `4` は、参照帯域幅が既定の 100 のときの合計です。",
+      "check": {
+        "kind": "calc",
+        "expr": "Math.min(10000/1000 + 10000/100 + 10000/1000, 4 * 10000/1000)"
+      }
+    },
+    {
+      "id": "routing-020",
+      "item": "ospf",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` と `R2` は `FULL` のネイバーなのに、`R2` の表に `R1` の LAN（`g0/0/1`、`192.168.1.1/24`）が出てこない。`R1` の設定は次のとおりで、`g0/0/1` は `up`。`R1` で直すには？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section router ospf\nrouter ospf 1\n router-id 1.1.1.1\n passive-interface GigabitEthernet0/0/1\n network 10.0.12.0 0.0.0.3 area 0\n network 192.168.1.0 0.0.0.0 area 0",
+          "lang": "shell",
+          "run": {
+            "topology": "triangle",
+            "setup": {
+              "R1": "no router ospf 1\nrouter ospf 1\nrouter-id 1.1.1.1\npassive-interface g0/0/1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.0 area 0"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`no passive-interface GigabitEthernet0/0/1` を打つ",
+        "`clear ip ospf process` で OSPF をやり直す",
+        "`network 192.168.1.0 0.0.0.255 area 0` を足す",
+        "`network 192.168.2.0 0.0.0.255 area 0` を足す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`0.0.0.0` は全部のビットを比べるので、`192.168.1.0` というアドレスの口だけを探します。`192.168.1.1` の口には合わず、`g0/0/1` は OSPF に入っていません。パッシブは Hello を止めるだけなので、外しても口は入りません。やり直しても同じ設定が読まれるだけです。`192.168.2.0` は `R1` の口のアドレスではありません。",
+      "check": {
+        "kind": "try",
+        "topology": "triangle",
+        "setup": {
+          "R1": "no router ospf 1\nrouter ospf 1\nrouter-id 1.1.1.1\npassive-interface g0/0/1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.0 area 0"
+        },
+        "on": "R1",
+        "commands": [
+          "router ospf 1\nno passive-interface g0/0/1",
+          "do clear ip ospf process\n> yes",
+          "router ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0",
+          "router ospf 1\nnetwork 192.168.2.0 0.0.0.255 area 0"
+        ],
+        "check": {
+          "on": "R2",
+          "show": "ip route ospf",
+          "has": "192\\.168\\.1\\.0/24"
+        }
+      }
+    },
+    {
+      "id": "routing-021",
+      "item": "ospf-tuning",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次の口がすべて `up` のルーター `R5` で、`router-id` を書かずに OSPF を始めた。ルーターIDになるのは？",
+      "blocks": [
+        {
+          "code": "R5#show ip interface brief | exclude down\nInterface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   192.168.50.1    YES manual up                    up\nLoopback0              10.1.1.1        YES manual up                    up\nLoopback1              172.16.0.9      YES manual up                    up",
+          "lang": "shell",
+          "run": {
+            "topology": "multi"
+          }
+        }
+      ],
+      "choices": [
+        "`192.168.50.1`",
+        "`172.16.0.9`",
+        "`10.1.1.1`",
+        "決まらないので、OSPF は動かない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`router-id` がなければ、ループバックの中でいちばん大きいアドレスが使われます。`172.16.0.9` と `10.1.1.1` では前者が大きいです。`192.168.50.1` は全体でいちばん大きいのですが、ループバックがあるときは候補になりません。IPv4 アドレスが1つでもあれば自動で決まり、OSPF は動きます。",
+      "check": {
+        "kind": "which",
+        "topology": "multi",
+        "checks": [
+          {
+            "on": "R5",
+            "show": "ip protocols",
+            "has": "Router ID 192\\.168\\.50\\.1$"
+          },
+          {
+            "on": "R5",
+            "show": "ip protocols",
+            "has": "Router ID 172\\.16\\.0\\.9$"
+          },
+          {
+            "on": "R5",
+            "show": "ip protocols",
+            "has": "Router ID 10\\.1\\.1\\.1$"
+          },
+          {
+            "on": "R5",
+            "show": "ip protocols",
+            "has": "Router ID 0\\.0\\.0\\.0$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-022",
+      "item": "ospf-tuning",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "4台のルーターが1台のスイッチにつながり、同時に起動した。口の OSPF の優先度とルーターIDは次のとおり。DR になるのは？",
+      "blocks": [
+        {
+          "table": [
+            [
+              "ルーター",
+              "優先度",
+              "ルーターID"
+            ],
+            [
+              "`RA`",
+              "`1`",
+              "`10.0.0.9`"
+            ],
+            [
+              "`RB`",
+              "`100`",
+              "`10.0.0.2`"
+            ],
+            [
+              "`RC`",
+              "`100`",
+              "`10.0.0.7`"
+            ],
+            [
+              "`RD`",
+              "`0`",
+              "`10.0.0.20`"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "`RA`",
+        "`RB`",
+        "`RC`",
+        "`RD`"
+      ],
+      "answerIndex": 2,
+      "explanation": "まず優先度を比べ、`100` の `RB` と `RC` が残ります。同じ優先度なら、ルーターIDの大きい `RC` が勝ちます。`RD` はルーターIDが最大ですが、優先度 `0` の口は DR にも BDR にもなれません。`RA` のルーターIDは `RC` より大きくても、先に比べる優先度で負けています。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['RA',1,9],['RB',100,2],['RC',100,7],['RD',0,20]].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]||b[2]-a[2])[0][0]"
+      }
+    },
+    {
+      "id": "routing-023",
+      "item": "ospf-tuning",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` の2台が `g0/0/0` どうしでつながっている。`R1` を DR にしたくて優先度を `255` にしたが、`R1` の表示は次のとおり変わらない。`R1` を DR にするために、`R2` で打つのは？",
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface g0/0/0 | include Priority|Designated\n  Transmit Delay is 1 sec, State BDR, Priority 255\n  Designated Router (ID) 2.2.2.2, Interface address 10.0.0.2\n  Backup Designated router (ID) 1.1.1.1, Interface address 10.0.0.1\n    Adjacent with neighbor 2.2.2.2  (Designated Router)",
+          "lang": "shell",
+          "run": {
+            "topology": "duo",
+            "setup": {
+              "R1": "interface g0/0/0\nip ospf priority 255"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`g0/0/0` の設定で `ip ospf cost 100`",
+        "特権モードで `clear ip ospf process`",
+        "`g0/0/0` の設定で `ip ospf priority 1`",
+        "`router ospf 1` の設定で `passive-interface g0/0/0`"
+      ],
+      "answerIndex": 1,
+      "explanation": "一度決まった DR は、優先度の高いルーターが現れても続きます。今の DR の `R2` で OSPF をやり直すと席が空き、`R1` が DR になります。`R2` の優先度はもともと既定の `1` なので、書いても変わりません。コストは道の計算に使う数で、選挙には関係しません。パッシブにすると、`R1` とのネイバーそのものがなくなってしまいます。",
+      "check": {
+        "kind": "try",
+        "topology": "duo",
+        "setup": {
+          "R1": "interface g0/0/0\nip ospf priority 255"
+        },
+        "on": "R2",
+        "commands": [
+          "interface g0/0/0\nip ospf cost 100",
+          "do clear ip ospf process\n> yes",
+          "interface g0/0/0\nip ospf priority 1",
+          "router ospf 1\npassive-interface g0/0/0"
+        ],
+        "check": [
+          {
+            "on": "R1",
+            "show": "ip ospf interface g0/0/0",
+            "has": "State DR,"
+          },
+          {
+            "on": "R1",
+            "show": "ip ospf neighbor",
+            "has": "^2\\.2\\.2\\.2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-024",
+      "item": "ospf-tuning",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` は OSPF のネイバー。`R1` の経路の表にはデフォルトルートがなく、`R2` にもない。`R1` の表がこのままでも、`R2` に `R1` 行きのデフォルトルートが載るようにしたい。`R1` の `router ospf 1` の中で打つのは？",
+      "choices": [
+        "`default-information originate`",
+        "`network 0.0.0.0 255.255.255.255 area 0`",
+        "`passive-interface default`",
+        "`default-information originate always`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`always` を付けると、自分の表にデフォルトルートがなくても配ります。付けない形は、`R1` がデフォルトルートを持っている間だけ配るので、この場面では何も起きません。`network 0.0.0.0 255.255.255.255` は、`R1` の口を全部 OSPF に入れる指定です。`passive-interface default` は全部の口で Hello を止め、`R2` とのネイバーまで消します。",
+      "check": {
+        "kind": "try",
+        "topology": "edge-bare",
+        "on": "R1",
+        "commands": [
+          "router ospf 1\ndefault-information originate",
+          "router ospf 1\nnetwork 0.0.0.0 255.255.255.255 area 0",
+          "router ospf 1\npassive-interface default",
+          "router ospf 1\ndefault-information originate always"
+        ],
+        "check": {
+          "on": "R2",
+          "show": "ip route",
+          "has": "^O\\*E2 +0\\.0\\.0\\.0/0 .* via 10\\.0\\.12\\.1"
+        }
+      }
+    },
+    {
+      "id": "routing-025",
+      "item": "ospf-tuning",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` と `R2` は互いに `FULL` のネイバーなのに、`R1` の表に `R2` の LAN への `O` の行が出てこない。両方の表示は次のとおりで、`R2` の LAN は OSPF に入っている。`R2` で直すには？",
+      "blocks": [
+        {
+          "code": "R1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.1/30       1     P2P   1/1\nR2#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nGi0/0/0      1     0               10.0.12.2/30       1     DR    1/1\nGi0/0/1      1     0               192.168.2.1/24     1     DR    0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "edge",
+            "setup": {
+              "R1": "interface g0/0/0\nip ospf network point-to-point"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "`g0/0/0` に `ip ospf network point-to-point` を書く",
+        "`g0/0/0` に `ip ospf priority 0` を書く",
+        "`g0/0/1` に `no shutdown` を打つ",
+        "`clear ip ospf process` でやり直す"
+      ],
+      "answerIndex": 0,
+      "explanation": "`R1` の口は `P2P`、`R2` の口は `DR` で、ネットワークの種類が食い違っています。`FULL` にはなっても地図のつじつまが合わず、道が計算されません。`R2` も `point-to-point` にすると両端がそろいます。優先度を変えても `R2` は `broadcast` のままで、やり直しても同じ設定が読まれます。`g0/0/1` は一覧に出ているので、すでに `up` です。",
+      "check": {
+        "kind": "try",
+        "topology": "edge",
+        "setup": {
+          "R1": "interface g0/0/0\nip ospf network point-to-point"
+        },
+        "on": "R2",
+        "commands": [
+          "interface g0/0/0\nip ospf network point-to-point",
+          "interface g0/0/0\nip ospf priority 0",
+          "interface g0/0/1\nno shutdown",
+          "do clear ip ospf process\n> yes"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ip route ospf",
+          "has": "192\\.168\\.2\\.0/24"
+        }
+      }
+    },
+    {
+      "id": "routing-026",
+      "item": "ospfv3",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "IPv6 だけを使うルーター `R1` には、`ipv6 unicast-routing` と、口ごとの `ipv6 ospf 1 area 0` を設定した。IPv4 アドレスはどの口にも付いていない。隣の `R2` は正しく設定されているのに、ネイバーが1台も見えない。`R1` に足すのは？",
+      "choices": [
+        "`ipv6 router ospf 1` の中で `router-id 1.1.1.1`",
+        "`ipv6 router ospf 1` の中で `passive-interface default`",
+        "つながっている口で `ipv6 enable`",
+        "つながっている口で `ipv6 ospf cost 1`"
+      ],
+      "answerIndex": 0,
+      "explanation": "OSPFv3 のルーターIDは IPv4 の形なので、IPv4 アドレスのないルーターは自分で選べず、OSPFv3 が動きません。`router-id` を書けば動き始めます。`passive-interface default` は Hello を止めるので逆効果です。口にはもう IPv6 アドレスがあるので `ipv6 enable` を足しても変わらず、コストは道の計算に使う数です。",
+      "check": {
+        "kind": "try",
+        "topology": "no-id",
+        "on": "R1",
+        "commands": [
+          "ipv6 router ospf 1\nrouter-id 1.1.1.1",
+          "ipv6 router ospf 1\npassive-interface default",
+          "interface g0/0/0\nipv6 enable",
+          "interface g0/0/0\nipv6 ospf cost 1"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ipv6 ospf neighbor",
+          "has": "^2\\.2\\.2\\.2 .*FULL"
+        }
+      }
+    },
+    {
+      "id": "routing-027",
+      "item": "ospfv3",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`R1` の IPv6 の経路の表に次の行がある。`2001:db8:2::10` あての荷物を、`R1` は次にどこへ渡す？",
+      "blocks": [
+        {
+          "code": "R1#show ipv6 route ospf | include ^O|via\nO   2001:DB8:2::/64 [110/2]\n     via FE80::2, GigabitEthernet0/0/0",
+          "lang": "shell",
+          "run": {
+            "topology": "pair"
+          }
+        }
+      ],
+      "choices": [
+        "`2001:db8:2::10` を持つパソコンへ直接",
+        "自分の `g0/0/0` に付いた `FE80::2` へ",
+        "`2001:db8:2::` を持つ、どこかのルーターへ",
+        "`g0/0/0` の線の先で、`FE80::2` を持つルーターへ"
+      ],
+      "answerIndex": 3,
+      "explanation": "`via` の後ろが次に渡す相手で、OSPFv3 では隣のルーターのリンクローカルアドレスになります。後ろの口の名前は、荷物を出す `R1` の側の口です。`O` は隣から教わった道なので、宛先のネットワークは `R1` に直接つながってはいません。",
+      "check": {
+        "kind": "which",
+        "topology": "pair",
+        "checks": [
+          {
+            "on": "R1",
+            "show": "ipv6 route connected",
+            "has": "2001:DB8:2::/64"
+          },
+          {
+            "on": "R1",
+            "show": "ipv6 interface brief",
+            "has": "FE80::2$"
+          },
+          {
+            "on": "R2",
+            "show": "ipv6 interface brief",
+            "has": "2001:DB8:2::$"
+          },
+          {
+            "on": "R2",
+            "show": "ipv6 interface brief",
+            "has": "^GigabitEthernet0/0/0 .*\\n    FE80::2$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "routing-028",
+      "item": "ospfv3",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` の `g0/0/1` には `2001:db8:1::1/64` が付いている。`R1` では OSPFv3 のプロセス `1` が動いていて、`R2` とは `FULL` のネイバー。`R2` の表に `2001:db8:1::/64` を載せるには、`R1` で何を打つ？",
+      "choices": [
+        "`router ospf 1` の中で `network 192.168.1.0 0.0.0.255 area 0`",
+        "`g0/0/1` の設定で `ip ospf 1 area 0`",
+        "`g0/0/1` の設定で `ipv6 ospf 1 area 0`",
+        "`ipv6 router ospf 1` の中で `passive-interface g0/0/1`"
+      ],
+      "answerIndex": 2,
+      "explanation": "OSPFv3 では、口の設定で `ipv6 ospf 1 area 0` と書いて初めて、その口のネットワークが知らされます。`router ospf` と `ip ospf` は IPv4 用の OSPFv2 の設定で、IPv6 の道は運びません。`passive-interface` は、入っている口の Hello を止めるだけです。口を OSPF に入れるはたらきはありません。",
+      "check": {
+        "kind": "try",
+        "topology": "pair",
+        "setup": {
+          "R1": "interface g0/0/1\nno ipv6 ospf 1 area 0"
+        },
+        "on": "R1",
+        "commands": [
+          "router ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0",
+          "interface g0/0/1\nip ospf 1 area 0",
+          "interface g0/0/1\nipv6 ospf 1 area 0",
+          "ipv6 router ospf 1\npassive-interface g0/0/1"
+        ],
+        "check": {
+          "on": "R2",
+          "show": "ipv6 route ospf",
+          "has": "^O +2001:DB8:1::/64"
+        }
+      }
+    },
+    {
+      "id": "routing-029",
+      "item": "ospfv3",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`R1` と `R2` の間で、IPv4 の道も IPv6 の道も OSPF で教え合っている。`R1` の `g0/0/0` で `no ipv6 ospf 1 area 0` を打った。`R1` の表はどうなる？",
+      "choices": [
+        "IPv4 の `O` の行だけが残る",
+        "IPv6 の `O` の行だけが残る",
+        "どちらの `O` の行も消える",
+        "どちらの `O` の行も残る"
+      ],
+      "answerIndex": 0,
+      "explanation": "`ipv6 ospf` は IPv6 用の OSPFv3 の設定です。この口が OSPFv3 から抜けるので、`R2` とのネイバーがなくなり、IPv6 の道だけが消えます。IPv4 用の OSPFv2 は別に動いているので、ネイバーも道もそのままです。",
+      "check": {
+        "kind": "which",
+        "topology": "both",
+        "setup": {
+          "R1": "interface g0/0/0\nno ipv6 ospf 1 area 0"
+        },
+        "checks": [
+          [
+            {
+              "on": "R1",
+              "show": "ip route ospf",
+              "has": "^O +192\\.168\\.2\\.0"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "not": "^O +2001:DB8:2::"
+            }
+          ],
+          [
+            {
+              "on": "R1",
+              "show": "ip route ospf",
+              "not": "^O +192\\.168\\.2\\.0"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "has": "^O +2001:DB8:2::"
+            }
+          ],
+          [
+            {
+              "on": "R1",
+              "show": "ip route ospf",
+              "not": "^O +192\\.168\\.2\\.0"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "not": "^O +2001:DB8:2::"
+            }
+          ],
+          [
+            {
+              "on": "R1",
+              "show": "ip route ospf",
+              "has": "^O +192\\.168\\.2\\.0"
+            },
+            {
+              "on": "R1",
+              "show": "ipv6 route ospf",
+              "has": "^O +2001:DB8:2::"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "routing-030",
+      "item": "ospfv3",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`R1` と `R2` の `g0/0/0` どうしをつないだが、OSPFv3 のネイバーにならない。両方の設定は次のとおりで、Hello と Dead の間隔は既定のまま、`ipv6 unicast-routing` もある。`R2` で直すのは？",
+      "blocks": [
+        {
+          "code": "R1#show running-config | section ospf|0/0/0\ninterface GigabitEthernet0/0/0\n no ip address\n ipv6 address 2001:DB8:12::1/64\n ipv6 ospf 1 area 0\nipv6 router ospf 1\n router-id 10.0.0.1\nR2#show running-config | section ospf|0/0/0\ninterface GigabitEthernet0/0/0\n no ip address\n ipv6 address 2001:DB8:99::2/64\n ipv6 ospf 5 area 0\n ipv6 ospf cost 20\nipv6 router ospf 5\n router-id 10.0.0.1",
+          "lang": "shell",
+          "run": {
+            "topology": "dup"
+          }
+        }
+      ],
+      "choices": [
+        "`g0/0/0` のアドレスを `2001:db8:12::2/64` にする",
+        "`router-id` を `10.0.0.2` にする",
+        "プロセス番号を `1` にして作り直す",
+        "`g0/0/0` のコストを `R1` と同じ値にする"
+      ],
+      "answerIndex": 1,
+      "explanation": "ルーターIDが2台とも `10.0.0.1` で重なっています。OSPFv3 はリンクローカルアドレスで話すので、グローバルアドレスのネットワークが違っていてもネイバーになれます。プロセス番号はルーターの中だけの番号、コストは道の計算に使う数で、相手とそろえる必要はありません。",
+      "check": {
+        "kind": "try",
+        "topology": "dup",
+        "on": "R2",
+        "commands": [
+          "interface g0/0/0\nno ipv6 address 2001:db8:99::2/64\nipv6 address 2001:db8:12::2/64",
+          "ipv6 router ospf 5\nrouter-id 10.0.0.2",
+          "no ipv6 router ospf 5\nipv6 router ospf 1\nrouter-id 10.0.0.1\ninterface g0/0/0\nipv6 ospf 1 area 0",
+          "interface g0/0/0\nipv6 ospf cost 1"
+        ],
+        "check": {
+          "on": "R1",
+          "show": "ipv6 ospf neighbor",
+          "has": "FULL"
+        }
       }
     }
   ]

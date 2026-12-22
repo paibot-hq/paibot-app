@@ -20,7 +20,7 @@ if sys.argv[1:2] == ['--book']:
     del sys.argv[1:3]
 BOOK = Path(__file__).resolve().parent.parent / 'src' / 'tools' / 'infra' / NAME
 CATALOG = (BOOK / 'catalog.ts').read_text(encoding='utf-8')
-ITEMS = {m.group(1): re.findall(r"item\('([a-z-]+)', '([a-z]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
+ITEMS = {m.group(1): re.findall(r"item\('([a-z0-9-]+)', '([a-z]+)'", m.group(2)) for m in re.finditer(r"\{ id: '([a-z-]+)', items: \[(.*?)\] \}", CATALOG, re.S)}
 UNITS = {unit: {item for item, _ in items} for unit, items in ITEMS.items()}
 LANGS = {'shell', 'text', 'bash', 'ini', 'conf', 'yaml'}
 FORMAL = ('LPI', 'LinuC', 'LPIC', '過去問', '本試験', 'CCNA', '200-301', 'シスコ')
