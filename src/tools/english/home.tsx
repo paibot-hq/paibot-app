@@ -3,12 +3,12 @@ import { useLocale } from 'use-intl';
 import ToolLayout from '../../components/tool-layout';
 import { Link } from '../../i18n/navigation';
 import { usePracticeDone } from '../../lib/practice-progress';
-import { ENGLISH_NAME, ENGLISH_PLANNED, ENGLISH_PROGRESS, ENGLISH_STEPS, englishPath } from './catalog';
+import { ENGLISH_NAME, ENGLISH_PROGRESS, ENGLISH_STEPS, englishPath } from './catalog';
 import { readyItems } from './content.server';
 import { EnglishBreadcrumb } from './parts';
 import own from './english.module.css';
 
-// /english: the steps, each with what it brings, how far this browser has got and its first few lessons; then those to come.
+// /english: the steps, each with what it brings, how far this browser has got and its first few lessons; those to come too.
 export const loader = () => ({ ready: Object.fromEntries(ENGLISH_STEPS.map(step => [step.id, readyItems(step.id).length])) });
 
 export default function EnglishHome() {
@@ -36,10 +36,6 @@ export default function EnglishHome() {
               </Link>
             </li>;
           })}
-          {ENGLISH_PLANNED.map(step => <li key={step.n} className={own.stepCard} data-planned="">
-            <span className={own.stepNumber} aria-hidden="true">{step.n}</span>
-            <span className={own.stepBody}><b>ステップ{step.n} {step.title}</b><span>{step.description}</span><small>準備中</small></span>
-          </li>)}
         </ol>
         <p className={own.small}>どこから始めても大丈夫です。迷ったら、ステップ1の最初の授業をのぞいてみてください。1つ10分ほどです。英文の読み上げは、お使いの端末に入っている声を使います。</p>
       </div>

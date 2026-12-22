@@ -24,8 +24,11 @@ never invent a rule of thumb that fails ("some は肯定文だけ" is false). Wh
   when there is an obvious emoji. Choose them yourself from everyday life; never follow a published word list. Group related ones together.
 - `passage` (kind `read` only): your own text. step2: notice 60-90 words, mail 70-110, story 90-130. step3: mail 100-150, story 140-190. One sentence or
   two per line, `ja` for each. Something worth reading: a small turn, a fact that surprises (true facts only, ones you are certain of), a problem someone solves.
+  step4: mail 180-220, story 230-280. step5: article 270-320, gap 170-220 (its own `reply` questions with a line of the text as context are fine). step6: article 330-380, research 330-380.
+  From step 4 on, a passage is on life, society, nature or technology, has an argument or a turn, and marks its paragraphs by beginning a new line entry.
 - `writing` (kind `write` only): the task, `prompt` (the mail or question to answer), `frame` (sentence starters, with `…` written as `...`), a `model`, `checks`
-  (what to look for in one's own text, in Japanese, "〜が入っている" style).
+  (what to look for in one's own text, in Japanese, "〜が入っている" style). Lengths: step4 mail 40-50 words, opinion 50-60; step5 summary 25-35 (of a text of 130-160 words
+  given in `prompt`), opinion 50-60; step6 summary 45-55 (text 140-170), opinion 80-100.
 - `drill`: 10 cards. Japanese to say in English aloud within a few seconds. Natural spoken Japanese, but clear about who and when; a needed word the learner
   may not know goes in （） at the end. `alt`: the other natural answers a learner might well say (contractions, a synonym, another structure): **missing alternatives make a right
   learner feel wrong, so think hard**. `note`: only where a likely other wording would say something different.
@@ -49,9 +52,10 @@ In a `listen` with English choices ask 「返事として合うのは？」. Spr
 ## Level and language
 
 - Use only grammar taught up to this item (earlier items and steps) plus set phrases, except where the item teaches it. Words: common and concrete; at step 1 about the first 600,
-  step 2 the first 1300, step 3 the first 2100. Anything rarer is glossed.
+  step 2 the first 1300, step 3 the first 2100, step 4 about 3600, step 5 about 4300, step 6 about 5100. Anything rarer is glossed.
 - American spelling. Natural, contemporary, everyday English as spoken: read each sentence aloud in your head. Vary the people (Ken, Yuki, Emma, Mr. Brown, …), places and topics
-  so that items do not repeat each other's sentences. A mix of adult life (work, shopping, trains, family, cooking) and things a child shares. No school-year talk.
+  so that items do not repeat each other's sentences. A mix of adult life (work, shopping, trains, family, cooking) and things a child shares. No school-year talk. From step 4 on the scenes are grown up: work, neighbours,
+  health, news, plans that go wrong; keep the wit.
 - Japanese: plain and warm です・ます, short sentences, no jargon in the つかみ; a grammar term at most once, in passing, after the idea is clear. No dashes (—, ―), no "→" chains,
   no exclamation storms, no 「間違い」「不正解」「×」. Do not call the reader あなた when it can be left out.
 - Everything is your own: never copy or closely follow sentences from tests, textbooks, songs, films or famous example sentences ("This is a pen." included). Never name a test.

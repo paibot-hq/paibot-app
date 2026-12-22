@@ -19,9 +19,9 @@ Adults coming back to English first of all, and children too. Japanese only. Eve
 | 1 | early junior high | 18 |
 | 2 | middle of junior high | 20 |
 | 3 | end of junior high | 22 |
-| 4 | middle of high school | planned |
-| 5 | upper high school | planned |
-| 6 | end of high school | planned |
+| 4 | middle of high school | 21 |
+| 5 | upper high school | 19 |
+| 6 | end of high school | 17 |
 
 The steps follow the levels the Eiken Foundation publishes for grades 5, 4, 3, Pre-2, Pre-2 Plus and 2 (<https://www.eiken.or.jp/eiken/exam/about/>, read
 2026-12-22), as this site reads them; which item belongs where is this site's choice. **The pages do not name the test.** Its name is a registered trademark, and the
