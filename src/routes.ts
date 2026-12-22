@@ -48,6 +48,10 @@ export default [
     route('cs/:unit/:item/:set', 'tools/cs/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
     route('workshop', 'tools/workshop/home.tsx'),
+    // The statistics ones (src/tools/workshop-stats/catalog.ts), under the same noindex path.
+    route('workshop/stats', 'tools/workshop-stats/home.tsx'),
+    route('workshop/stats/:workshop', 'tools/workshop-stats/route.tsx'),
+    route('workshop/stats/:workshop/:session', 'tools/workshop-stats/session.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),
     route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
     route('favorites', 'routes/favorites.ts'),

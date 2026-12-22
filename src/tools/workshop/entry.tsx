@@ -1,11 +1,12 @@
 import { useLocale } from 'use-intl';
 import { Link } from '../../i18n/navigation';
-import { WORKSHOPS, WORKSHOPS_NAME, WORKSHOPS_PLANNED, WORKSHOPS_SECTION, WORKSHOPS_STATS_NAME, WORKSHOP_BASE, workshopPath } from './catalog';
+import StatsEntry from '../workshop-stats/entry';
+import { WORKSHOPS, WORKSHOPS_NAME, WORKSHOPS_PLANNED, WORKSHOPS_SECTION, WORKSHOP_BASE, workshopPath } from './catalog';
 import hub from '../../components/learn-hub.module.css';
 import styles from './workshop.module.css';
 
-// /learn, above the textbooks: the 作って学ぶ section, laid out like the textbooks with one box per subject. AI is open;
-// statistics is planned (準備中); computer science gets a box here later. While it is a trial the section says 試作中.
+// /learn, above the textbooks: the 作って学ぶ section, laid out like the textbooks with one box per subject. AI, then
+// statistics (../workshop-stats/entry.tsx); computer science gets a box here later. While it is a trial the section says 試作中.
 export default function WorkshopEntry() {
   const locale = useLocale();
   const total = WORKSHOPS.length + WORKSHOPS_PLANNED.length;
@@ -33,14 +34,7 @@ export default function WorkshopEntry() {
           <Link href={WORKSHOP_BASE} className={hub.courseCta}>{WORKSHOPS_NAME}を見る →</Link>
         </div>
       </article>
-      <article className={`${hub.courseCard} ${styles.plannedCard}`} data-course="math">
-        <div className={hub.courseTop}>
-          <span className={hub.courseBadge} data-course="math">統計</span>
-          <div className={hub.metaRow}><span className={hub.metaChip}>準備中</span></div>
-        </div>
-        <h3 className={hub.courseTitle}>{WORKSHOPS_STATS_NAME}</h3>
-        <p className={hub.courseDesc}>身近な疑問を1つずつ、データで確かめながら統計の考え方を学びます。{jaOnly}</p>
-      </article>
+      <StatsEntry />
     </div>
   </section>;
 }
