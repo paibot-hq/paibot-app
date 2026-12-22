@@ -26,3 +26,8 @@ demos と drill の作業を、模範解答を見ずに ask と hint だけで�
 自分が見る項目のファイル以外は変えない（練習用のシェルの誤りは `.infra-work/issues.md` へ）。git のコマンドで変更を加えない。`mcp__hearthbot__` で始まるツールを使わない。パッケージを入れない。自分で docker の rm・stop をしない。
 
 報告は短く: publish した項目、解いた答えと違っていた問題とその決着、直した誤り（重いものから）、残る心配。
+
+## 補足
+
+- 練習用シェルは、書いたあとに大きく直した（`<( )`、dash の sh、`trap`、`Ctrl+Z`、`install`、`col`、`/usr/share/common-licenses`、xz の大きさ、nginx の `listen 住所:番号` など。`.infra-work/issues.md` の `[済]`）。`skip`・`unreal`・遠回りな書き方のうち、もう要らないものは外して、確かめられる形にする。
+- 作業用のファイルは `/tmp/<自分の担当の名前>/` に置く（ほかの人と名前がぶつかる）。try.mjs・verify.mjs は途中で止めない（コンテナが残る）。止まったときは待つか、`ATONCE=1` で打ち直す。
