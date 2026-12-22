@@ -40,6 +40,9 @@ export default [
     // AI and data science practice (src/tools/ai-ds/catalog.ts): its top page is the catalog entry's route; its other pages are here.
     route('ai-ds/test', 'tools/ai-ds/tests.tsx'),
     route('ai-ds/test/:test', 'tools/ai-ds/test.tsx'),
+    // The mocks of calculation and code (src/tools/ai-ds/mock/).
+    route('ai-ds/mock', 'tools/ai-ds/mock/home.tsx'),
+    route('ai-ds/mock/:mock', 'tools/ai-ds/mock/mock.tsx'),
     route('ai-ds/:unit/:item', 'tools/ai-ds/item.tsx'),
     route('ai-ds/:unit/:item/:set', 'tools/ai-ds/set.tsx'),
     // Computer science practice, the same (src/tools/cs/catalog.ts).
