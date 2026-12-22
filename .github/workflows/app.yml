@@ -120,19 +120,10 @@ jobs:
           tools="${{ steps.needed.outputs.tools }}"
           echo "Shared checks: ${catalog:-none}; flows: ${tools:-none}"
           export CHECK_SHARD="${{ matrix.shard }}/3" CHECK_BROWSER_BASE_URL=http://localhost:3003
-          mkdir -p /tmp/programming-shots; export CHECK_SHOTS=/tmp/programming-shots # TEMPORARY: see below
           # The checks that are not per tool run once, in the first shard.
           if [ "${{ matrix.shard }}" = 1 ]; then CHECK_TOOLS="" npm run e2e -- smoke quiz-browser programming; fi
           CHECK_TOOLS="$catalog" npm run e2e -- catalog
           if [ -n "$tools" ]; then CHECK_TOOLS="$tools" npm run e2e -- tools; fi
-      # TEMPORARY, to look at the new pages: removed before this branch is ready to merge.
-      - if: always() && matrix.shard == 1
-        uses: actions/upload-artifact@v7
-        with:
-          name: programming-shots
-          path: /tmp/programming-shots
-          if-no-files-found: ignore
-          retention-days: 3
   # SymPy re-derives every math answer (CPU only, no browser), so it runs beside
   # the other checks instead of before them. deploy-dev needs all of them, so only SymPy-verified
   # banks are imported and the deploy jobs do not need Python themselves.

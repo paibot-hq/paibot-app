@@ -50,7 +50,7 @@ export default {
       heading: '累計と、1つ前との差',
       blocks: [
         '`SUM(列) OVER (ORDER BY 日付)` は、**その行までの合計**、つまり累計になります。',
-        { code: 'SELECT id, ordered_on, quantity,\n       SUM(quantity) OVER (ORDER BY ordered_on, id) AS 累計\nFROM orders\nLIMIT 5;', prints: '1|2026-01-05|3|3\n2|2026-01-05|1|4\n3|2026-01-08|6|10\n4|2026-01-12|1|11\n5|2026-01-15|2|13' },
+        { code: 'SELECT id, ordered_on, quantity,\n       SUM(quantity) OVER (ORDER BY ordered_on, id) AS 累計\nFROM orders\nORDER BY ordered_on, id\nLIMIT 5;', prints: '1|2026-01-05|3|3\n2|2026-01-05|1|4\n3|2026-01-08|6|10\n4|2026-01-12|1|11\n5|2026-01-15|2|13' },
         '`LAG(列) OVER (ORDER BY 日付)` は**1つ前の行の値**です。引き算すれば「前回からどれだけ増えたか」がわかります。最初の行には前がないので、NULL になります。',
         { trap: '`ORDER BY ordered_on` だけだと、同じ日の行が「同着」になり、2行とも同じ累計になります。1行ずつ積み上げたいときは、`id` のような重ならない列も基準に足します。' },
       ],

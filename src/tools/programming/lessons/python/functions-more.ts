@@ -69,11 +69,11 @@ export default {
   ],
   practice: [
     {
-      id: 'round-to', level: 1, title: 'けた数を選べる四捨五入',
+      id: 'round-to', level: 1, title: 'けた数を選べる丸め',
       task: ['数 `x` と、けた数 `digits` を受け取り、`x` を小数点から下 `digits` けたに丸めて返す関数 `rounded` を作ってください。`digits` を省略したら2けたです。', '`round(3.14159, 2)` は 3.14 です。'],
       start: 'def rounded():\n    pass\n',
       answer: 'def rounded(x, digits=2):\n    return round(x, digits)',
-      explain: 'よく使う値を既定にしておくと、呼び出す側が短く書けます。',
+      explain: 'よく使う値を既定にしておくと、呼び出す側が短く書けます。なお `round` は、ちょうど真ん中のときは偶数のほうに丸めるので（`round(2.5)` は 2）、四捨五入とは少し違います。',
       hints: ['`digits=2` が既定の値です。', '中では `round(x, digits)` を返すだけです。'],
       check: { tests: ['rounded(3.14159)', 'rounded(3.14159, 4)', 'rounded(2.7182, digits=1)'] },
       wrong: ['def rounded(x, digits=2):\n    return round(x, 2)'],

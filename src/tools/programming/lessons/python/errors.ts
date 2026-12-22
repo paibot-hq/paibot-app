@@ -41,7 +41,7 @@ export default {
         start: 'answers = ["4", "5", "なし", "3", "", "４点"]\n\ntotal = 0\ncount = 0\n\n',
         answer: 'answers = ["4", "5", "なし", "3", "", "４点"]\n\ntotal = 0\ncount = 0\nfor text in answers:\n    try:\n        total += int(text)\n        count += 1\n    except ValueError:\n        pass\naverage = total / count\nprint(average)',
         explain: '`int(text)` でエラーになると、その下の `count += 1` も飛ばされるので、件数がずれません。何もしないときは `pass` と書きます。',
-        hints: ['`for` の中に `try` と `except ValueError:` を書きます。', '`total` を足すのと `count` を増やすのを、両方 `try` の中に置きます。'],
+        hints: ['`for` の中に `try` と `except ValueError:` を書きます。', '`total` を足すのと `count` を増やすのを、両方 `try` の中に置きます。', '読めなかったときに何もしないなら、`except ValueError:` の中に `pass` と書きます。'],
         check: { out: true, tests: ['average', 'count'], set: [{ answers: '["1", "x", "2"]' }] },
         right: ['answers = ["4", "5", "なし", "3", "", "４点"]\nnumbers = [int(a) for a in answers if a.isdigit()]\ncount = len(numbers)\naverage = sum(numbers) / count\nprint(average)'],
         wrong: ['answers = ["4", "5", "なし", "3", "", "４点"]\ntotal = 0\ncount = 0\nfor text in answers:\n    count += 1\n    try:\n        total += int(text)\n    except ValueError:\n        pass\naverage = total / count\nprint(average)'],

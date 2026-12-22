@@ -11,7 +11,7 @@ export default {
         { code: 'SELECT name, price\nFROM products\nWHERE price <= 120;', prints: 'バナナ|100\nみかん|80\nチョコレート|120' },
         '文字とくらべるときは、`\' \'`（シングルクォート）で囲みます。等しいは `=` 1つ、等しくないは `<>` です。',
         { code: "SELECT name, price\nFROM products\nWHERE category = 'パン';", prints: '食パン|230\nクロワッサン|160' },
-        { trap: '`" "` で囲むと、文字ではなく列の名前と見なされます。文字は必ず `\' \'` です。' },
+        { trap: '`" "` は、本来は列の名前を囲む記号です。このページでは文字として動くこともありますが、ほかのデータベースではエラーになります。文字は `\' \'` で囲みます。' },
       ],
       exercise: {
         id: 'expensive', title: '150円以上の商品',
@@ -44,7 +44,7 @@ export default {
         hints: ["街の条件は `(city = '東京' OR city = '大阪')` です。", "それに `AND joined_on >= '2025-06-01'` を足します。"],
         check: {},
         right: ["SELECT name, city, joined_on FROM customers WHERE city IN ('東京', '大阪') AND joined_on >= '2025-06-01'"],
-        wrong: ["SELECT name, city, joined_on FROM customers WHERE city = '東京' OR city = '大阪' AND joined_on >= '2025-06-01';"],
+        wrong: ["SELECT name, city, joined_on FROM customers WHERE city IN ('東京', '大阪') AND joined_on > '2025-06-01'", "SELECT name, city, joined_on FROM customers WHERE city = '東京' OR city = '大阪' AND joined_on >= '2025-06-01';"],
       },
     },
     {
@@ -78,7 +78,7 @@ export default {
       hints: ['始まりと終わりの2つの条件を `AND` でつなぎます。', "`ordered_on LIKE '2026-03%'` という手もあります。"],
       check: {},
       right: ["SELECT * FROM orders WHERE ordered_on LIKE '2026-03%';", "SELECT * FROM orders WHERE ordered_on BETWEEN '2026-03-01' AND '2026-03-31';"],
-      wrong: ["SELECT * FROM orders WHERE ordered_on >= '2026-03-01';", "SELECT * FROM orders WHERE ordered_on > '2026-03-01' AND ordered_on < '2026-04-01' AND quantity < 5;"],
+      wrong: ["SELECT * FROM orders WHERE ordered_on BETWEEN '2026-03-01' AND '2026-03-30';", "SELECT * FROM orders WHERE ordered_on >= '2026-03-01';", "SELECT * FROM orders WHERE ordered_on > '2026-03-01' AND ordered_on < '2026-04-01' AND quantity < 5;"],
     },
     {
       id: 'not-food', level: 2, title: '果物とお菓子以外',
@@ -99,7 +99,7 @@ export default {
       explain: '`AND` が先に計算されるので、この場合はかっこがなくても同じ結果です。それでも書いておくと、読む人が迷いません。',
       hints: ['2つ目の条件を `( )` でひとまとめにします。', 'まとまりどうしを `OR` でつなぎます。'],
       check: {},
-      wrong: ["SELECT * FROM orders WHERE (quantity >= 5 OR quantity >= 3) AND ordered_on >= '2026-03-01';", 'SELECT * FROM orders WHERE quantity >= 5;'],
+      wrong: ["SELECT * FROM orders WHERE quantity >= 5 OR (quantity >= 3 AND ordered_on > '2026-03-01');", "SELECT * FROM orders WHERE (quantity >= 5 OR quantity >= 3) AND ordered_on >= '2026-03-01';", 'SELECT * FROM orders WHERE quantity >= 5;'],
     },
   ],
   summary: [

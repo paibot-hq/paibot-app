@@ -48,7 +48,7 @@ export default {
     {
       heading: '確率の答えを採点する：交差エントロピー',
       blocks: [
-        '同じ正解でも、90% の自信と 40% の自信では、価値が違います。そこで「**正解の種類につけた確率**」だけを見て、`-log(確率)` を罰点にします。',
+        '同じ正解でも、90% の自信と 40% の自信では、価値が違います。そこで「**正解の種類につけた確率**」だけを見て、`-log(確率)` を罰点にします。`np.log` は、1 で 0 になり、0 に近づくほど大きなマイナスになる関数です。',
         { code: 'import numpy as np\n\nfor p in [0.99, 0.5, 0.01]:\n    print(p, (-np.log(p)).round(2))', prints: '0.99 0.01\n0.5 0.69\n0.01 4.61' },
         '自信を持って当てれば、ほぼ 0。自信を持って外すと、罰点が一気に大きくなります。この罰点を全件で平均したのが**交差エントロピー**です。',
         '正解の種類の確率を行ごとに取り出すには、番号の配列を2つならべて `p[np.arange(件数), y]` と書きます。「0行目の y[0] 列、1行目の y[1] 列…」という意味です。',
@@ -56,7 +56,7 @@ export default {
       ],
       exercise: {
         id: 'cross-entropy', title: '交差エントロピー',
-        task: ['確率の配列 `p`（件数, 種類）と、正解の番号 `y`（件数,）を受け取り、交差エントロピーの平均を返す関数 `cross_entropy` を書いてください。', '確率が 0 のとき `log(0)` が無限大になるのを防ぐため、確率に `1e-12` を足してから `np.log( )` に渡します。'],
+        task: ['確率の配列 `p`（件数, 種類）と、正解の番号 `y`（件数,）を受け取り、交差エントロピーの平均を返す関数 `cross_entropy` を書いてください。', '確率が 0 のとき `log(0)` が無限大になるのを防ぐため、確率に `1e-12`（0.000000000001）を足してから `np.log( )` に渡します。'],
         start: 'import numpy as np\n\ndef cross_entropy(p, y):\n    pass\n\np = np.array([[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]])\nprint(cross_entropy(p, np.array([0, 2])))\n',
         answer: 'import numpy as np\n\ndef cross_entropy(p, y):\n    n = len(y)\n    return -np.log(p[np.arange(n), y] + 1e-12).mean()\n\np = np.array([[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]])\nprint(cross_entropy(p, np.array([0, 2])))',
         explain: '−log(0.7) と −log(0.6) の平均で、約 0.434 です。正解以外の種類の確率は使いません。正解の確率を上げれば、ほかは自然に下がるからです。',
@@ -81,11 +81,11 @@ export default {
     },
     {
       id: 'temperature', level: 2, title: 'AIの答えのゆらぎを決める「温度」',
-      task: ['文章を作るAIは、点数を「温度」`t` で割ってからソフトマックスに通します。1次元の点数 `score`（種類,）と `t` を受け取り、確率を返す関数 `with_temperature` を書いてください。', '温度が低いほど1位に集中し、高いほど平らになります。'],
+      task: ['文章を作るAIは、点数を「温度」`t` で割ってからソフトマックスに通します。1次元の点数 `score`（種類,）と `t` を受け取り、確率を返す関数 `with_temperature` を書いてください。', '温度が低いほど1位に集中し、高いほど平らになります。`t` が 0.01 のように低いと点数がとても大きくなるので、いちばん大きい値を先に引いてから `np.exp` に渡します。'],
       start: 'import numpy as np\n\ndef with_temperature(score, t):\n    pass\n\nscore = np.array([2.0, 1.0, 0.0])\nfor t in [0.5, 1.0, 5.0]:\n    print(t, with_temperature(score, t).round(2))\n',
       answer: 'import numpy as np\n\ndef with_temperature(score, t):\n    s = score / t\n    e = np.exp(s - s.max())\n    return e / e.sum()\n\nscore = np.array([2.0, 1.0, 0.0])\nfor t in [0.5, 1.0, 5.0]:\n    print(t, with_temperature(score, t).round(2))',
       explain: '温度を下げると堅実で決まりきった文に、上げると意外性のある文になります。チャットAIの設定にある temperature が、これです。',
-      hints: ['`score / t` をソフトマックスに通すだけです。', '1次元なので `axis` はいりません。'],
+      hints: ['`s = score / t` としてから、`np.exp(s - s.max())` を使います。', '1次元なので `axis` はいりません。'],
       check: { tests: ['with_temperature(np.array([2.0, 1.0, 0.0]), 0.5)', 'with_temperature(np.array([2.0, 1.0, 0.0]), 5.0)', 'with_temperature(np.array([1.0, 1.0]), 1.0)', 'with_temperature(np.array([10.0, 0.0]), 0.01)'] },
       wrong: ['import numpy as np\ndef with_temperature(score, t):\n    e = np.exp(score * t - (score * t).max())\n    return e / e.sum()'],
     },

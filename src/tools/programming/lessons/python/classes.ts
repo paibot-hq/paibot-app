@@ -53,6 +53,7 @@ export default {
         'いよいよ機械学習の形です。`fit` はデータから学んで、結果を `self` に覚えます。`predict` は、覚えたものを使って答えます。',
         '慣習として、学んで覚えた値の名前には最後に `_` をつけます。渡された設定と見分けるためです。',
         { code: 'class AlwaysFirst:\n    def fit(self, y):\n        self.answer_ = y[0]\n        return self\n\n    def predict(self, n):\n        return [self.answer_] * n\n\nmodel = AlwaysFirst()\nmodel.fit([7, 8, 9])\nprint(model.predict(2))', prints: '[7, 7]' },
+        'リストに数をかけると、その回数くり返したリストになります。`[7] * 2` は `[7, 7]` です。',
         '「いつも最初の値を答える」という、役に立たないけれど立派なモデルです。',
       ],
       exercise: {

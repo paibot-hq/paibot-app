@@ -16,7 +16,7 @@ export default {
         '行の数が、お客さんの数とぴったり同じになっているか。これが最初の検算です。',
       ],
       exercise: {
-        id: 'base', title: '回数・金額・平均',
+        id: 'base', title: '回数と金額',
         task: ['お客さん全員について、`id`、注文の回数 `order_count`、買い上げ額の合計 `total_spent`（値段 × 個数の合計）を、1人1行で出してください。買っていない人は、どちらも 0 にします。'],
         start: 'SELECT c.id, COUNT(o.id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;\n',
         answer: 'SELECT c.id,\n       COUNT(o.id) AS order_count,\n       COALESCE(SUM(p.price * o.quantity), 0) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nLEFT JOIN products p ON o.product_id = p.id\nGROUP BY c.id;',

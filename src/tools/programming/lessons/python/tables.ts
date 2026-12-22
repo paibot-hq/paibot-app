@@ -17,11 +17,11 @@ export default {
         { code: 'import numpy as np\n\nx = np.arange(6)\nprint(x.reshape(2, 3))\nprint(x.reshape(-1, 2).shape)', prints: '[[0 1 2]\n [3 4 5]]\n(3, 2)' },
       ],
       exercise: {
-        id: 'flatten', title: '画像を1列にのばす',
+        id: 'flatten', title: '画像を1行にのばす',
         task: ['`images` は、4×4 の小さな白黒画像が3枚で、`shape` は (3, 4, 4) です。', '1枚を1行にのばした、形 (3, 16) の配列 `flat` を作り、`flat.shape` を表示してください。枚数が変わっても動くように、`images.shape[0]` か `-1` を使います。'],
         start: 'import numpy as np\n\nimages = np.arange(48).reshape(3, 4, 4)\n\n',
         answer: 'import numpy as np\n\nimages = np.arange(48).reshape(3, 4, 4)\n\nflat = images.reshape(images.shape[0], -1)\nprint(flat.shape)',
-        explain: '「枚数はそのまま、残りは1列に」という意味です。畳み込みの層から全結合の層へつなぐところで、必ず出てくる形の変え方です。',
+        explain: '「枚数はそのまま、残りは横1行に」という意味です。畳み込みの層から全結合の層へつなぐところで、必ず出てくる形の変え方です。',
         hints: ['`images.shape[0]` は 3（枚数）です。', '`reshape(枚数, -1)` とすると、残りは自動で決まります。'],
         check: { out: true, tests: ['flat'], set: [{ images: 'np.arange(32).reshape(2, 4, 4)' }] },
         right: ['import numpy as np\nimages = np.arange(48).reshape(3, 4, 4)\nflat = images.reshape(len(images), 16)\nprint(flat.shape)', 'import numpy as np\nimages = np.arange(48).reshape(3, 4, 4)\nflat = images.reshape(-1, 16)\nprint(flat.shape)'],

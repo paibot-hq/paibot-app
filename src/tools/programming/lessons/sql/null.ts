@@ -84,7 +84,7 @@ export default {
       start: 'SELECT id, score\nFROM reviews\nORDER BY score;\n',
       answer: 'SELECT id, score\nFROM reviews\nORDER BY score IS NULL, score;',
       explain: '`score IS NULL` は、ないなら 1、あれば 0 になります。これを1つ目の基準にすると、あるものが先に来ます。`ORDER BY score NULLS LAST` という書き方もあります。',
-      hints: ['1つ目の基準を「点数がないかどうか」にします。'],
+      hints: ['1つ目の基準を「点数がないかどうか」にします。', '`score IS NULL` は、点数がないなら 1、あれば 0 になります。'],
       check: { order: [1] },
       right: ['SELECT id, score FROM reviews ORDER BY score NULLS LAST;', 'SELECT id, score FROM reviews ORDER BY COALESCE(score, 999);'],
     },

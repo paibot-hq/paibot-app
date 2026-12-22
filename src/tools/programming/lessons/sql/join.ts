@@ -11,10 +11,10 @@ export default {
       heading: '番号を手がかりに、つなぐ',
       blocks: [
         '`JOIN つなぐ表 ON つなぐ条件` と書きます。「`orders` の `product_id` と、`products` の `id` が同じ行どうしを横にならべる」という意味です。',
-        { code: 'SELECT orders.id, products.name, orders.quantity\nFROM orders\nJOIN products ON orders.product_id = products.id\nLIMIT 3;', prints: '1|りんご|3\n2|牛乳|1\n3|バナナ|6' },
+        { code: 'SELECT orders.id, products.name, orders.quantity\nFROM orders\nJOIN products ON orders.product_id = products.id\nORDER BY orders.id\nLIMIT 3;', prints: '1|りんご|3\n2|牛乳|1\n3|バナナ|6' },
         '両方の表に同じ名前の列（`id` など）があるときは、`表.列` の形で、どちらのものかを書きます。',
         '毎回書くのは長いので、表に短い別名をつけるのがふつうです。',
-        { code: 'SELECT o.id, p.name, o.quantity\nFROM orders o\nJOIN products p ON o.product_id = p.id\nLIMIT 3;' },
+        { code: 'SELECT o.id, p.name, o.quantity\nFROM orders o\nJOIN products p ON o.product_id = p.id\nORDER BY o.id\nLIMIT 3;' },
       ],
       exercise: {
         id: 'who', title: 'だれの注文？',
@@ -32,9 +32,9 @@ export default {
       heading: 'つないだ表で、計算する',
       blocks: [
         'つないだあとは、1枚の大きな表だと思って使えます。別々の表にあった値段と個数をかければ、売上になります。',
-        { code: 'SELECT o.id, p.name, p.price * o.quantity AS sales\nFROM orders o\nJOIN products p ON o.product_id = p.id\nORDER BY sales DESC\nLIMIT 3;', prints: '8|みかん|800\n3|バナナ|600\n12|チョコレート|600' },
+        { code: 'SELECT o.id, p.name, p.price * o.quantity AS sales\nFROM orders o\nJOIN products p ON o.product_id = p.id\nORDER BY sales DESC, o.id\nLIMIT 4;', prints: '8|みかん|800\n3|バナナ|600\n12|チョコレート|600\n15|りんご|600' },
         '`JOIN` は何回でも続けられます。3枚の表をつなぐと、だれが・何を・いくらがそろいます。',
-        { code: 'SELECT c.name, p.name, p.price * o.quantity AS sales\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN products p ON o.product_id = p.id\nLIMIT 5;' },
+        { code: 'SELECT c.name, p.name, p.price * o.quantity AS sales\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN products p ON o.product_id = p.id\nORDER BY o.id\nLIMIT 5;' },
       ],
       exercise: {
         id: 'detail', title: '売上明細',

@@ -51,7 +51,7 @@ export default {
       heading: '半分ずつ、しぼりこむ',
       blocks: [
         '1〜1000 の数当てを考えます。「500より大きい？」と真ん中を聞けば、候補は1回で半分になります。これを**二分探索**といいます。',
-        '真ん中 `middle` が小さすぎたら、下の端 `low` を `middle + 1` に。大きすぎたら、上の端 `high` を `middle - 1` にします。',
+        '真ん中 `middle` が小さすぎたら、下の端 `low` を `middle + 1` に。大きすぎたら、上の端 `high` を `middle - 1` にします。`low, high = 1, 1000` は、2つの名前にまとめて値を入れる書き方です。',
         { code: 'secret = 700\nlow, high = 1, 1000\nmiddle = (low + high) // 2\nprint(middle)\nif middle < secret:\n    low = middle + 1\nelse:\n    high = middle - 1\nprint(low, high)', prints: '500\n501 1000' },
         'これを、当たるまでくり返せば完成です。',
       ],
@@ -95,7 +95,7 @@ export default {
       task: ['AIの学習を、いちばん小さな形で書いてみます。`w` を 0 から始めて、次の1歩を、`w` と `target` の差が 0.01 **以下**になるまでくり返してください。', '1歩：`w` に「`target` との差」の `rate` 倍を足す。', 'かかった歩数を `steps` という名前にし、表示します。差の大きさは `abs(target - w)` です。'],
       start: 'target = 5\nrate = 0.3\n\nw = 0\nsteps = 0\n\n',
       answer: 'target = 5\nrate = 0.3\n\nw = 0\nsteps = 0\nwhile abs(target - w) > 0.01:\n    w += rate * (target - w)\n    steps += 1\nprint(steps)',
-      explain: '差は1歩ごとに 0.7倍に縮みます。`rate` は学習率と呼ばれ、小さすぎると時間がかかり、大きすぎると行きすぎます。`rate` を 1.9 や 2.1 に変えて `w` を表示してみると、違いがよくわかります（2.1 では終わらなくなります）。',
+      explain: '差は1歩ごとに 0.7倍に縮みます。`rate` は学習率と呼ばれ、小さすぎると時間がかかり、大きすぎると行きすぎます。`rate` を 1.9 や 2.1 に変えて `w` を表示してみると、違いがよくわかります（2.1 では1歩ごとに正解から遠ざかり、最後は数として表せなくなります）。',
       hints: ['「差が 0.01 より大きい間」くり返します。', '1歩は `w += rate * (target - w)` です。'],
       check: { out: true, tests: ['steps', 'w'], set: [{ rate: '0.1' }, { rate: '1' }, { target: '-3', rate: '0.5' }] },
       wrong: ['target = 5\nrate = 0.3\nw = 0\nsteps = 0\nwhile target - w > 0.01:\n    w += rate * (target - w)\n    steps += 1\nprint(steps)'],

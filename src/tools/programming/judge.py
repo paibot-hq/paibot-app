@@ -155,6 +155,13 @@ def judge(code, spec):
         return _judge(code, spec)
 
 
+# A table by group as {group: value}, whichever way it was made: a Series, a table with the groups as its index, or as a column.
+def _by(key, table):
+    if hasattr(table, "columns"):
+        table = (table.set_index(key) if key in table.columns else table).iloc[:, -1]
+    return dict(table)
+
+
 def _judge(code, spec):
     spec = json.loads(spec)
     items = []
@@ -170,11 +177,13 @@ def _judge(code, spec):
         add("画面に出る文字", ok, show(answer_out.rstrip("\n")), show(out.rstrip("\n")))
         if not ok and not out.strip():
             note = "何も表示されていません。print( ) で表示しましたか？"
+        elif not ok and same_text("".join(answer_out.split(" ")), "".join(out.split(" "))):
+            note = "空白の入れ方だけが違います。print( ) に , でならべると、間に空白が入ります。"
     for expression in spec.get("tests", []):
-        want = eval(expression, answer)
-        label = expression
+        want = eval(expression, answer, {"_by": _by})
+        label = re.sub(r"^_by\(\"\w+\", (\w+)\)$", r"\1", expression)
         try:
-            got = eval(expression, names)
+            got = eval(expression, names, {"_by": _by})
             add(label, same(copy.copy(want), got), show(_repr(want)), show(_repr(got)))
             if got is None and want is not None and note is None and "(" in expression:
                 note = "関数が None を返しています。return を書きましたか？"

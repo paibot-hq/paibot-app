@@ -16,7 +16,7 @@
 .guess pre { margin: .5rem 0; padding: .6rem .8rem; overflow-x: auto; border-radius: 8px; background: var(--surface-strong); border: 1px solid var(--line);
   font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-/* A cell: editor, the row of keys (touch screens only), the run bar, the output and what it means. */
+/* A cell: editor, the row of keys (touch and narrow screens), the run bar, the output and what it means. */
 .cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin: .9rem 0 0; }
 .cell textarea { font-size: 16px; line-height: 1.6; }
 .cell textarea, .cell [aria-hidden='true'] { overflow-wrap: normal; }
@@ -24,7 +24,7 @@
 .keys { display: none; gap: .3rem; overflow-x: auto; }
 .keys button { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
   color: var(--text); font: 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-@media (pointer: coarse) { .keys { display: flex; } }
+@media (pointer: coarse), (max-width: 640px) { .keys { display: flex; } }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .bar button { min-height: 44px; }
 .status { color: var(--muted); font-size: .88rem; }

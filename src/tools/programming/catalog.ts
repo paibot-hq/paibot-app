@@ -62,10 +62,10 @@ export const COURSES: readonly Course[] = [
     playground: { href: '/sql', label: 'SQL を試す' },
     chapters: [
       { title: '取り出す', lessons: [
-        lesson('select', '表から取り出す', 'SELECT と FROM'),
+        lesson('select', '表から取り出す', 'SELECT・FROM・別名・DISTINCT'),
         lesson('where', '欲しい行だけにする', 'WHERE'),
-        lesson('order', 'ならべて上位を見る', 'ORDER BY・LIMIT・DISTINCT'),
-        lesson('calculate', '計算した列を作る', '別名・計算・CASE'),
+        lesson('order', 'ならべて上位を見る', 'ORDER BY・LIMIT'),
+        lesson('calculate', '計算した列を作る', '計算・CASE'),
         lesson('null', '「空っぽ」のわな', 'NULL'),
       ] },
       { title: 'まとめる', lessons: [

@@ -20,7 +20,7 @@ export default {
         explain: '`ORDER BY quantity DESC LIMIT 1` でも似た結果になりますが、同じ個数の注文が2件あったとき、1件しか出ません。',
         hints: ['最大の個数は `SELECT MAX(quantity) FROM orders` です。', 'それを `( )` で囲んで、`=` の右に置きます。'],
         check: {},
-        wrong: ['SELECT * FROM orders WHERE quantity = (SELECT MIN(quantity) FROM orders);'],
+        wrong: ['SELECT * FROM orders ORDER BY quantity DESC LIMIT 1;', 'SELECT * FROM orders WHERE quantity = (SELECT MIN(quantity) FROM orders);'],
       },
     },
     {

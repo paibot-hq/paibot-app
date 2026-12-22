@@ -20,7 +20,7 @@ export default {
         explain: 'もとの値段の7割を払うので `price * 0.7` です。',
         hints: ['3割引は、もとの何割を払いますか？', '`ROUND(price * 0.7) AS sale` です。'],
         check: {},
-        right: ['SELECT name, ROUND(price * 7 / 10.0) AS sale FROM products;'],
+        right: ['SELECT name, ROUND(price * 7 / 10.0) AS sale FROM products;', 'SELECT name, price - ROUND(price * 0.3) AS sale FROM products;'],
         wrong: ['SELECT name, ROUND(price * 0.3) AS sale FROM products;', 'SELECT name, price * 7 / 10 AS sale FROM products;'],
       },
     },
@@ -76,7 +76,7 @@ export default {
       wrong: ['SELECT id, substr(ordered_on, 1, 4) AS month FROM orders;', 'SELECT id, substr(ordered_on, 0, 7) AS month FROM orders;'],
     },
     {
-      id: 'sort-by-expr', level: 2, title: '値上げ幅の大きい順',
+      id: 'sort-by-expr', level: 2, title: '値上げ後の値段の高い順',
       task: ['飲み物は 20円、それ以外は 10円値上げします。商品の名前と新しい値段 `new_price` を、新しい値段の高い順に取り出してください。'],
       start: '',
       answer: "SELECT name,\n       price + CASE WHEN category = '飲み物' THEN 20 ELSE 10 END AS new_price\nFROM products\nORDER BY new_price DESC;",

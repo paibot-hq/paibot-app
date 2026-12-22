@@ -86,7 +86,7 @@ export default {
     },
     {
       id: 'dataloader', level: 3, title: '少しずつ取り出す',
-      task: ['データを `size` 件ずつの小分け（ミニバッチ）にして返す関数 `batches` を作ってください。最後の余りも、短いまま返します。', '`batches([1, 2, 3, 4, 5], 2)` は `[[1, 2], [3, 4], [5]]` です。`data` には、`len( )` と `[i]` だけを使います。スライスは使えないとします（上の `PairDataset` のような部品でも動くように、という意味です）。'],
+      task: ['データを `size` 件ずつの小分け（ミニバッチ）にして返す関数 `batches` を作ってください。最後の余りも、短いまま返します。', '`batches([1, 2, 3, 4, 5], 2)` は `[[1, 2], [3, 4], [5]]` です。`data` から取り出すのに `len(data)` と `data[i]` だけを使えば、上の `PairDataset` のような部品にも、そのまま使えます。'],
       start: 'def batches(data, size):\n    pass\n\nprint(batches([1, 2, 3, 4, 5], 2))\n',
       answer: 'def batches(data, size):\n    result = []\n    batch = []\n    for i in range(len(data)):\n        batch.append(data[i])\n        if len(batch) == size:\n            result.append(batch)\n            batch = []\n    if batch:\n        result.append(batch)\n    return result\n\nprint(batches([1, 2, 3, 4, 5], 2))',
       explain: '`if batch:` は「空でなければ」という意味です。これを書かないと、最後の半端な分が捨てられます。PyTorch の `DataLoader` も、この小分けをしてくれる部品です。',

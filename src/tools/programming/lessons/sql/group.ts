@@ -26,7 +26,7 @@ export default {
     {
       heading: '式でまとめる',
       blocks: [
-        '`GROUP BY` には式も書けます。注文日から月を取り出してまとめれば、「月ごと」になります。',
+        '`GROUP BY` には式も書けます。注文日から月を取り出してまとめれば、「月ごと」になります。`AS` でつけた名前を `GROUP BY` に使えるのは、SQLite や PostgreSQL、MySQL などが認めている便利な書き方です。',
         { code: 'SELECT substr(ordered_on, 1, 7) AS month, COUNT(*) AS cnt\nFROM orders\nGROUP BY month\nORDER BY month;', prints: '2026-01|6\n2026-02|6\n2026-03|6\n2026-04|2' },
         '4月だけ急に減ったように見えますが、4月6日までのデータしかないからです。最後の月が途中かどうかは、いつも確かめます。',
         '列を2つならべれば、「月ごと、商品ごと」のように細かく分けられます。',

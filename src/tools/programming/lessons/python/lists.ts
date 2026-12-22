@@ -31,7 +31,7 @@ export default {
     {
       heading: 'まとめて集計する',
       blocks: [
-        '`sum( )` は合計、`max( )` は最大、`min( )` は最小、`len( )` は個数です。平均は「合計 ÷ 個数」で出せます。',
+        '`sum( )` は合計、`max( )` は最大、`min( )` は最小、`len( )` は個数です。平均は「合計 ÷ 個数」で出せます。`print( )` に `,` でならべて渡すと、間に空白を入れて1行に表示します。',
         { code: 'steps = [5200, 8100, 3900, 12000, 7600]\nprint(sum(steps))\nprint(max(steps), min(steps))\nprint(sum(steps) / len(steps))', prints: '36800\n12000 3900\n7360.0' },
         '`sorted( )` はならべ替えた新しいリストを返します。`reverse=True` をつけると大きい順です。`index( )` は、その値が何番にあるかを教えてくれます。',
         { code: 'steps = [5200, 8100, 3900, 12000, 7600]\nprint(sorted(steps))\nprint(sorted(steps, reverse=True)[:2])\nprint(steps.index(12000))', prints: '[3900, 5200, 7600, 8100, 12000]\n[12000, 8100]\n3' },
