@@ -4,17 +4,21 @@ import { Plot, type PlotScale } from '../../workshop/labs/parts';
 
 // What the statistics labs share beyond the AI workshops' parts (../../workshop/labs/parts.tsx).
 
-// Values as dots stacked where they fall, drawn in `over` of a Plot whose y axis counts them (0 at the bottom).
+// Values as dots where they fall, piled up where they would cover each other, drawn in `over` of a Plot with 0 at the bottom.
 export function StackedDots({ values, scale: { X, Y }, r = 6, className = f.fAccent, marked, markedClass = f.fText }: {
   values: readonly number[]; scale: PlotScale; r?: number; className?: string; marked?: (value: number, index: number) => boolean; markedClass?: string;
 }) {
-  const seen = new Map<number, number>();
+  const placed: { x: number; up: number }[] = [];
   return <>{values.map((v, i) => {
-    const up = seen.get(v) ?? 0;
-    seen.set(v, up + 1);
+    let up = 0;
+    while (placed.some(dot => dot.up === up && Math.abs(dot.x - X(v)) < 2 * r)) up++;
+    placed.push({ x: X(v), up });
     return <circle key={i} cx={X(v)} cy={Y(0) - r - 2 - up * (2 * r + 2)} r={r} className={marked?.(v, i) ? markedClass : className} />;
   })}</>;
 }
+
+// A name written over lines stays readable: the card's background around its letters.
+export const halo = { paintOrder: 'stroke', stroke: 'var(--surface-strong)', strokeWidth: 5, strokeLinejoin: 'round' } as const;
 
 // Bars over equal classes: `counts[i]` covers [from + i·width, from + (i + 1)·width).
 export interface Mark { at: number; name: string; tone?: 'text' | 'accent' | 'ok' | 'error' }
@@ -23,16 +27,17 @@ export function Histogram({ label, from, width, counts, xTicks, yTicks = [], xLa
   // Classes drawn faintly (outside what the text is about).
   soft?: (left: number, right: number) => boolean; marks?: readonly Mark[]; top?: number; tick?: (value: number) => string; ratio?: number;
 }) {
-  const height = (top ?? Math.max(1, ...counts)) * (marks.length > 0 ? 1.12 + 0.1 * marks.length : 1.06);
+  // Room above the bars for the marks' names, a line each.
+  const height = (top ?? Math.max(1, ...counts)) * (marks.length > 0 ? 1.1 + 0.2 * marks.length : 1.06);
   const to = from + counts.length * width;
   const tones = { text: [f.sText, f.tText], accent: [f.sAccent, f.tAccent], ok: [f.sOk, f.tOk], error: [f.sError, f.tError] } as const;
   return <Plot label={label} x={[from, to]} y={[0, height]} xTicks={xTicks} yTicks={yTicks} xLabel={xLabel} yLabel={yLabel} ratio={ratio} tick={tick}
     over={({ X, Y, w }) => <>{marks.map((mark, i) => {
-      const x = X(mark.at), right = x > w * 0.6, level = Y(height) + 14 + 17 * i;
-      return <g key={mark.name}>
-        <line x1={x} x2={x} y1={Y(0)} y2={level - 10} className={tones[mark.tone ?? 'text'][0]} strokeWidth={2.5} />
-        <text x={x + (right ? -6 : 6)} y={level} textAnchor={right ? 'end' : 'start'} className={tones[mark.tone ?? 'text'][1]}>{mark.name}</text>
-      </g>;
+      const x = X(mark.at);
+      return <line key={mark.name} x1={x} x2={x} y1={Y(0)} y2={Y(height) + 4 + 17 * i} className={tones[mark.tone ?? 'text'][0]} strokeWidth={2.5} />;
+    })}{marks.map((mark, i) => {
+      const x = X(mark.at), right = x > w * 0.6;
+      return <text key={mark.name} x={x + (right ? -6 : 6)} y={Y(height) + 14 + 17 * i} textAnchor={right ? 'end' : 'start'} className={tones[mark.tone ?? 'text'][1]} style={halo}>{mark.name}</text>;
     })}</>}>
     {({ X, Y }) => <>{counts.map((count, i) => {
       const left = from + i * width;

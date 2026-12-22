@@ -116,7 +116,7 @@ is its folder (catalog with a `PracticeBook`, `data/<unit>.json`, `lessons.json`
 「作って学ぶAI」: `/workshop` (`home.tsx`, the list: workshops that exist, then any still planned as 準備中 from `WORKSHOPS_PLANNED`),
 `/workshop/<id>` and `/workshop/<id>/<n>` (`src/tools/workshop/`): workshop-style lessons for adults who want to learn AI but
 are not sure of their math. `/learn` has a 作って学ぶ section above the textbooks, one box per subject in the textbooks' card style (`entry.tsx`,
-marked 試作中; AI open, 作って学ぶ統計 準備中, CS later). Shown names live in `catalog.ts`; don't call them ワークショップ
+marked 試作中; AI and statistics, CS later). Shown names live in `catalog.ts`; don't call them ワークショップ
 (in Japanese that reads as a scheduled event).
 Each workshop builds one small AI in about five ten-minute sessions and teaches the math just before it is needed; the
 textbooks (`/math`, `/ai-ds`) stay as they are. A session (in `data/<id>.json`, Japanese, $...$ TeX; types in `catalog.ts`) is a
@@ -128,6 +128,13 @@ shared parts in `labs/parts.tsx`), `labs/<id>-math.ts` (the numbers) and `<id>.t
 number against those sums (`checks.mjs`). Pages get one session from the server (`content.server.ts`); lists and links use `index.json`,
 written by `node scripts/workshop-index.mjs` after any change to `data/`. `workshop.test.mjs` checks every workshop's shape, demos and
 textbook links, `formulas.test.mjs` the TeX. Not in the app catalog: noindex (`paths.ts`). The same shape is meant for computer science later.
+
+「作って学ぶ統計」: `/workshop/stats` (`src/tools/workshop-stats/`), six statistics workshops of the same kind, each starting from a
+question of daily life. The same split (`data/<id>.json`, `labs/<id>.tsx`, `labs/<id>-math.ts`, `<id>.test.mjs`, `index.json` written by
+`node scripts/workshop-stats-index.mjs`) with its own pages; it borrows the AI workshops' styles, `labs/parts.tsx` and `checks.mjs`.
+`labs/random.ts` holds the seeded chance and the basic statistics, `labs/parts.tsx` the histogram, dots and fields. Made-up data says
+so where it is shown; a session with real data lists it in `sources`, drawn under the textbook links. The illness and test of
+`positive` are made up and must stay so.
 
 ## Math project
 

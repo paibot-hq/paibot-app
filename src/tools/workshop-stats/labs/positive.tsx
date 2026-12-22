@@ -80,10 +80,10 @@ function Prior() {
     <People test={test} />
     <Legend test={test} />
     <DemoStepper label="1000人のうち、病気の人" valueText={`${ill}人`} min={10} max={500} step={10} bump={10} value={ill} onChange={setIll} />
-    <Bar labelWidth="13em" label="陽性の人が、病気である割合" share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
-    <Bar labelWidth="13em" label="陰性の人が、病気でない割合" share={a.ifNegative} value={percent(a.ifNegative)} tone="success" />
+    <Bar labelWidth="9em" label="陽性 → 病気" share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
+    <Bar labelWidth="9em" label="陰性 → 病気でない" share={a.ifNegative} value={percent(a.ifNegative)} tone="success" />
     <p className={f.status} aria-live="polite">陽性 {fmt(g.hit + g.alarm, 0)}人のうち、病気の人は {fmt(g.hit, 0)}人（{percent(a.ifPositive)}）</p>
-    <p className={f.readout}>検査の性能は変えていません。見つける割合は 90%、間違えて陽性にする割合は 10% のままです。</p>
+    <p className={f.readout}>棒は、陽性の人が病気である割合と、陰性の人が病気でない割合。検査の性能は変えていません。見つける割合は 90%、間違えて陽性にする割合は 10% のままです。</p>
   </DemoCard>;
 }
 
@@ -96,7 +96,7 @@ function Again() {
     return [`${i + 1}回目：${positive ? '陽性' : '陰性'}`, positive ? '× 9' : '÷ 9', against(o), percent(toShare(o))];
   })];
   return <DemoCard title="結果が出るたびに、オッズを更新する">
-    <DataTable head={['', '倍率', '病気 対 病気でない', '病気の確率']} rows={rows} marked={rows.length - 1} />
+    <DataTable head={['', '倍率', 'オッズ', '確率']} rows={rows} marked={rows.length - 1} />
     <div className={f.row}>
       <button type="button" className={f.button} disabled={results.length >= 5} onClick={() => setResults([...results, true])}>陽性が出た</button>
       <button type="button" className={f.button} disabled={results.length >= 5} onClick={() => setResults([...results, false])}>陰性が出た</button>
@@ -104,7 +104,7 @@ function Again() {
     </div>
     <Bar label="病気の確率" share={toShare(odds)} value={percent(toShare(odds))} tone="error" strong />
     <p className={f.status} aria-live="polite">{results.length === 0 ? '検査の前：1000人に10人なので 1 対 99' : `${results.length}回の検査のあと：${against(odds)}、確率 ${percent(toShare(odds))}`}</p>
-    <p className={f.readout}>1回ごとの間違いが、前の間違いと無関係に起こる場合の計算です。</p>
+    <p className={f.readout}>オッズは「病気 対 病気でない」の比です。1回ごとの間違いが、前の間違いと無関係に起こる場合の計算です。</p>
   </DemoCard>;
 }
 
@@ -147,10 +147,10 @@ function Judge() {
     <DemoStepper label={`もともと「${truth}」である割合`} valueText={percent(test.prior)} min={0.001} max={0.5} step={0.001} bump={0.01} value={test.prior} onChange={prior => setTest({ ...test, prior })} />
     <DemoStepper label={`「${truth}」のとき、${sign}割合`} valueText={percent(test.found, 0)} min={0.01} max={0.99} step={0.01} bump={0.05} value={test.found} onChange={found => setTest({ ...test, found })} />
     <DemoStepper label={`「${truth}」ではないのに、${sign}割合`} valueText={percent(test.wrong, 0)} min={0.01} max={0.99} step={0.01} bump={0.05} value={test.wrong} onChange={wrong => setTest({ ...test, wrong })} />
-    <DataTable head={[`${per}件のうち`, truth, 'それ以外', '合計']} rows={[
-      [sign, fmt(g.hit, digits(g.hit)), fmt(g.alarm, digits(g.alarm)), fmt(g.hit + g.alarm, digits(g.hit + g.alarm))],
+    <DataTable head={[`${sign}もの`, `${per}件中`]} rows={[
+      [`本物の${truth}`, fmt(g.hit, digits(g.hit))], ['空振り', fmt(g.alarm, digits(g.alarm))], ['合計', fmt(g.hit + g.alarm, digits(g.hit + g.alarm))],
     ]} />
-    <Bar labelWidth="9em" label={`本当に${truth}の確率`} share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
+    <Bar labelWidth="6em" label={truth} share={a.ifPositive} value={percent(a.ifPositive)} tone="error" strong />
     <p className={f.status} aria-live="polite">{sign}とき、本当に「{truth}」である確率は {percent(a.ifPositive)}</p>
     <p className={f.readout}>最初に入っている数字は、どれも練習用に作ったものです。</p>
   </DemoCard>;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DemoCard, DemoStepper, figureStyles as f, fmt } from '../../ai-ds/demos/shared';
 import type { WorkshopLab } from '../../workshop/labs';
 import { Bar, Choices, DataTable, Plot, clamp, curve, type PlotScale } from '../../workshop/labs/parts';
-import { NumbersField, readNumbers } from './parts';
+import { NumbersField, halo, readNumbers } from './parts';
 import { mean, sd } from './random';
 import { ALL_SUMMER, ANSCOMBE, BILLS, HOURS_SCORES, SQUARE, STUDENTS, SUMMER, cloud, correlation, covariance, xs, ys, type Point } from './study-math';
 
@@ -16,13 +16,15 @@ import { ALL_SUMMER, ANSCOMBE, BILLS, HOURS_SCORES, SQUARE, STUDENTS, SUMMER, cl
 //   summer    ice cream and swimmers in trouble, all days or days alike (lesson 5)
 //   own       the correlation of the reader's own two columns (lesson 5)
 
-const TEST = { x: [0, 10] as const, y: [40, 90] as const, xTicks: [0, 2, 4, 6, 8, 10], yTicks: [40, 50, 60, 70, 80, 90], xLabel: '勉強時間（時間）', yLabel: '点数' };
+const TEST = { x: [0, 10] as const, y: [40, 85] as const, ratio: 0.85, xTicks: [0, 2, 4, 6, 8, 10], yTicks: [40, 50, 60, 70, 80], xLabel: '勉強時間（時間）', yLabel: '点数' };
 const HOURS = mean(xs(HOURS_SCORES)), SCORE = mean(ys(HOURS_SCORES));
 
+// Students whose letter goes to the left of the point, where another is close by.
+const LEFT = ['B', 'D'];
 function Students({ scale: { X, Y }, picked, onPick }: { scale: PlotScale; picked?: number; onPick?: (i: number) => void }) {
   return <>{STUDENTS.map((s, i) => <g key={s.name} onClick={onPick && (() => onPick(i))} style={onPick && { cursor: 'pointer' }}>
     <circle cx={X(s.hours)} cy={Y(s.score)} r={i === picked ? 8 : 5.5} className={i === picked ? f.fAccent : f.fText} />
-    <text x={X(s.hours) + 9} y={Y(s.score) - 6} className={i === picked ? f.tAccent : f.tText}>{s.name}</text>
+    <text x={X(s.hours) + (LEFT.includes(s.name) ? -9 : 9)} y={Y(s.score) + 4} textAnchor={LEFT.includes(s.name) ? 'end' : 'start'} style={halo} className={i === picked ? f.tAccent : f.tText}>{s.name}</text>
   </g>)}</>;
 }
 const points = (at: readonly Point[], { X, Y }: PlotScale, className = f.fText, r = 5) => at.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={r} className={className} />);
@@ -47,9 +49,9 @@ function Quadrants() {
   return <DemoCard title="平均で、4つの部屋に分ける">
     <Plot {...TEST} label="平均の線で4つに分けた散布図" over={scale => <Students scale={scale} picked={picked} onPick={setPicked} />}>
       {({ X, Y }) => <>
-        <rect x={X(HOURS)} y={Y(90)} width={X(10) - X(HOURS)} height={Y(SCORE) - Y(90)} className={f.fSoft} />
+        <rect x={X(HOURS)} y={Y(85)} width={X(10) - X(HOURS)} height={Y(SCORE) - Y(85)} className={f.fSoft} />
         <rect x={X(0)} y={Y(SCORE)} width={X(HOURS) - X(0)} height={Y(40) - Y(SCORE)} className={f.fSoft} />
-        <line x1={X(HOURS)} x2={X(HOURS)} y1={Y(40)} y2={Y(90)} className={`${f.sText} ${f.dash}`} /><line x1={X(0)} x2={X(10)} y1={Y(SCORE)} y2={Y(SCORE)} className={`${f.sText} ${f.dash}`} />
+        <line x1={X(HOURS)} x2={X(HOURS)} y1={Y(40)} y2={Y(85)} className={`${f.sText} ${f.dash}`} /><line x1={X(0)} x2={X(10)} y1={Y(SCORE)} y2={Y(SCORE)} className={`${f.sText} ${f.dash}`} />
       </>}
     </Plot>
     <Choices label="生徒" options={STUDENTS.map((student, i) => [student.name, i] as const)} isPicked={v => v === picked} onPick={setPicked} />

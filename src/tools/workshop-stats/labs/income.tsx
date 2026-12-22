@@ -3,7 +3,7 @@ import { DemoCard, DemoStepper, figureStyles as f, fmt } from '../../ai-ds/demos
 import type { WorkshopLab } from '../../workshop/labs';
 import { Choices, Plot } from '../../workshop/labs/parts';
 import { COMPANIES, FRIENDS, HOUSEHOLDS, HOUSEHOLD_BELOW_MEAN, HOUSEHOLD_MEAN, HOUSEHOLD_MEDIAN, MIXED, PRESIDENT, pull, summary } from './income-math';
-import { Histogram, NumbersField, StackedDots, count, readNumbers, type Mark } from './parts';
+import { Histogram, NumbersField, StackedDots, count, halo, readNumbers, type Mark } from './parts';
 import { mean, median } from './random';
 
 // 課題1「年収の平均は実感より高い？」's demos:
@@ -49,7 +49,7 @@ function Balance() {
   return <DemoCard title="つり合う場所が、平均">
     <Plot label={`4人の年収 ${values.join('、')}万円。つり合う場所は ${man(m)}`} x={[0, 1700]} y={[0, 4]} ratio={0.34} xTicks={[0, 400, 800, 1200, 1600]} xLabel="年収（万円）"
       over={scale => <>
-        <StackedDots values={values} scale={{ ...scale, Y: v => scale.Y(v + 1.2) }} r={9} marked={(_, i) => i === 3} markedClass={f.fOk} />
+        <StackedDots values={values} scale={{ ...scale, Y: v => scale.Y(v + 1.2) }} r={7} marked={(_, i) => i === 3} markedClass={f.fOk} />
         <line x1={scale.X(0)} x2={scale.X(1700)} y1={scale.Y(1.2)} y2={scale.Y(1.2)} className={f.sText} strokeWidth={3} />
         <path d={`M${scale.X(m)} ${scale.Y(1.15)}l-11 18h22Z`} className={f.fText} />
       </>}>{() => null}</Plot>
@@ -85,13 +85,14 @@ function Top() {
   const [top, setTop] = useState(500);
   const pay = [...FRIENDS.slice(0, -1), top], s = summary(pay);
   return <DemoCard title="いちばん高い人の年収だけを上げる">
-    <Plot label={`9人の年収。平均 ${man(s.mean)}、中央値 ${man(s.median)}`} x={[200, 5200]} y={[0, 5]} ratio={0.36} xTicks={[1000, 2000, 3000, 4000, 5000]} xLabel="年収（万円）"
+    <Plot label={`9人の年収。平均 ${man(s.mean)}、中央値 ${man(s.median)}`} x={[200, 5200]} y={[0, 5]} ratio={0.5} maxHeight={190} xTicks={[1000, 2000, 3000, 4000, 5000]} xLabel="年収（万円）"
       over={scale => <>
-        {[[s.mean, f.sError, f.tError, `平均 ${fmt(s.mean, 0)}`, 4.4], [s.median, f.sOk, f.tOk, `中央値 ${fmt(s.median, 0)}`, 3.2]].map(([at, stroke, text, name, level]) => <g key={name}>
-          <line x1={scale.X(at as number)} x2={scale.X(at as number)} y1={scale.Y(0)} y2={scale.Y(level as number)} className={stroke as string} strokeWidth={2.5} />
-          <text x={scale.X(at as number) + 6} y={scale.Y(level as number) + 6} className={text as string}>{name}</text>
+        {([['平均', s.mean, f.sError, 4.4], ['中央値', s.median, f.sOk, 3.4]] as const).map(([name, at, stroke, level]) => <g key={name}>
+          <line x1={scale.X(at)} x2={scale.X(at)} y1={scale.Y(0)} y2={scale.Y(level)} className={stroke} strokeWidth={2.5} />
         </g>)}
-        <StackedDots values={pay} scale={scale} r={5} />
+        <StackedDots values={pay} scale={scale} r={4} />
+        <text x={scale.X(s.mean) + 6} y={scale.Y(4.4) + 6} className={f.tError} style={halo}>平均 {fmt(s.mean, 0)}</text>
+        <text x={scale.X(s.median) + 6} y={scale.Y(3.4) + 6} className={f.tOk} style={halo}>中央値 {fmt(s.median, 0)}</text>
       </>}>{({ X, Y }) => <line x1={X(200)} x2={X(5200)} y1={Y(0)} y2={Y(0)} className={f.sText} />}</Plot>
     <p className={f.status} aria-live="polite">平均 {man(s.mean)}　中央値 {man(s.median)}</p>
     <DemoStepper label="いちばん高い人の年収（万円）" valueText={`${top}`} min={500} max={5000} step={100} bump={500} value={top} onChange={setTop} />
@@ -124,7 +125,7 @@ function Ads() {
   return <DemoCard title="どちらも「平均年収 600万円」の会社">
     <Choices label="中をのぞく会社" options={COMPANIES.map((c, i) => [`${c.name}の中を見る`, i as 0 | 1] as const)} isPicked={v => v === at} onPick={setAt} />
     {company && s ? <>
-      <Plot label={`${company.name}の10人の年収。中央値 ${man(s.median)}`} x={[200, 2300]} y={[0, 3]} ratio={0.3} xTicks={[400, 800, 1200, 1600, 2000]} xLabel="年収（万円）"
+      <Plot label={`${company.name}の10人の年収。中央値 ${man(s.median)}`} x={[200, 2300]} y={[0, 3]} ratio={0.45} maxHeight={170} xTicks={[400, 800, 1200, 1600, 2000]} xLabel="年収（万円）"
         over={scale => <>
           <line x1={scale.X(s.mean)} x2={scale.X(s.mean)} y1={scale.Y(0)} y2={scale.Y(2.5)} className={f.sError} strokeWidth={2.5} />
           <text x={scale.X(s.mean) + 6} y={scale.Y(2.4)} className={f.tError}>平均 {fmt(s.mean, 0)}</text>
@@ -147,7 +148,7 @@ function Own() {
   return <DemoCard title="平均と中央値を、いっしょに出す計算機">
     <NumbersField label="数字を入れる（スペースか改行で区切る。1,200 のような桁のコンマは入れない）" value={text} onChange={setText} />
     {values.length < 2 ? <p className={f.status}>数字を2個以上入れてください。</p> : <>
-      {width > 0 && <Histogram label="入れた数字の分布" from={low} width={width} counts={count(values, low, width, 10)} xTicks={[low, (low + high) / 2, high]} yLabel="個数" ratio={0.42}
+      {width > 0 && <Histogram label="入れた数字の分布" from={low} width={width} counts={count(values, low, width, 10)} xTicks={[low, (low + high) / 2, high]} yLabel="個数" ratio={0.55}
         tick={v => fmt(v, digits)} marks={[{ at: m, name: `平均 ${fmt(m, digits)}`, tone: 'error' }, { at: mid, name: `中央値 ${fmt(mid, digits)}`, tone: 'ok' }]} />}
       <p className={f.status} aria-live="polite">{values.length}個　平均 {fmt(m, digits)}　中央値 {fmt(mid, digits)}</p>
       <p className={f.readout}>{verdict}</p>

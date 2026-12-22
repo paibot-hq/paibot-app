@@ -117,7 +117,7 @@ function Peek() {
   };
   const share = (n: number) => (tally.runs > 0 ? n / tally.runs : 0);
   return <DemoCard title="毎日のぞくと、何が起きる？">
-    <Plot label="差の大きさの、14日間の動き" x={[0, DAYS]} y={[-4, 4]} xTicks={[2, 4, 6, 8, 10, 12, 14]} xLabel="日目" yLabel="差の大きさ（標準誤差いくつ分か）" yTicks={[-2, 0, 2]} ratio={0.45}
+    <Plot label="差の大きさの、14日間の動き" x={[0, DAYS]} y={[-4, 4]} xTicks={[2, 4, 6, 8, 10, 12, 14]} xLabel="日目" yLabel="差の大きさ（標準誤差いくつ分か）" yTicks={[-2, 0, 2]} tick={v => fmt(v, 0)} ratio={0.45}
       over={scale => path.map((z, i) => <circle key={i} cx={scale.X(i + 1)} cy={scale.Y(Math.max(-3.9, Math.min(3.9, z)))} r={4.5} className={Math.abs(z) > 1.96 ? f.sError : f.fAccent} strokeWidth={3} />)}>
       {scale => <>
         {[-1.96, 1.96].map(v => <line key={v} x1={scale.X(0)} x2={scale.X(DAYS)} y1={scale.Y(v)} y2={scale.Y(v)} className={f.sError} strokeWidth={2} strokeDasharray="6 4" />)}
@@ -138,7 +138,7 @@ function Peek() {
 function Judge() {
   const [t, setT] = useState<Trial>(SHOP);
   const p = pValue(t), { d, from, to } = effect(t), low = p < 0.05;
-  const points = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, 1)}`;
+  const points = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, Math.abs(d) < 0.01 ? 2 : 1)}`;
   const few = Math.min(t.a, t.b, t.na - t.a, t.nb - t.b) < 10;
   return <DemoCard title="A/Bテスト判定機">
     <div className={f.pair}>

@@ -108,7 +108,7 @@ function Bias() {
     <Plot label={`信頼区間 ${percent(from, 1)}から${percent(to, 1)}`} x={[45, 95]} y={[0, 3]} ratio={0.24} xTicks={[50, 60, 70, 80, 90]} xLabel="パン派の割合（%）"
       over={({ X, Y }) => <>
         <line x1={X(60)} x2={X(60)} y1={Y(0)} y2={Y(2.6)} className={f.sOk} strokeWidth={2.5} /><text x={X(60) - 6} y={Y(2.35)} textAnchor="end" className={f.tOk}>本当は 60%</text>
-        <line x1={X(100 * from)} x2={X(100 * to)} y1={Y(1.2)} y2={Y(1.2)} className={fair ? f.sAccent : f.sError} strokeWidth={6} /><circle cx={X(100 * p)} cy={Y(1.2)} r={6} className={f.fText} />
+        <line x1={X(100 * from)} x2={X(100 * to)} y1={Y(1.2)} y2={Y(1.2)} className={fair ? f.sAccent : f.sError} strokeWidth={9} /><circle cx={X(100 * p)} cy={Y(1.2)} r={4} className={f.fText} />
       </>}>{({ X, Y }) => <line x1={X(45)} x2={X(95)} y1={Y(0)} y2={Y(0)} className={f.sText} />}</Plot>
     <p className={f.status} data-tone={fair ? 'ok' : 'warn'} aria-live="polite">{n}人に聞いた結果 {percent(p)}、信頼区間 {percent(from, 1)} 〜 {percent(to, 1)}</p>
     <p className={f.readout}>{fair ? '図は、ちょうど 60% という結果が出たときの区間です。くじで選べば、人数を増やすほど、本当の割合のまわりに絞られていきます。' : 'SNSを見るのはパン好きが多く、その8割がパン派だとします。人数を増やすほど、間違った場所に自信満々で絞られていきます。'}</p>
