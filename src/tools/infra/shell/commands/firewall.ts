@@ -1,7 +1,7 @@
 // The two firewalls: ufw on Ubuntu and firewalld's firewall-cmd on AlmaLinux. What they keep is state.ts's `firewall`, whose
 // `verdict` decides whether curl, ssh, nc and nmap from the other computer get through.
 import { programs, type Ctx } from '../shell.ts';
-import { firewall, isIp, LOG_LISTENERS, net, ON_BOOT, SERVICE_PORTS, startUnit, UNIT_CHECKS, findUnit, type Firewall, type FirewallRule, type Zone } from '../state.ts';
+import { firewall, isIp, net, ON_BOOT, SERVICE_PORTS, startUnit, UNIT_CHECKS, findUnit, type Firewall, type FirewallRule, type Zone } from '../state.ts';
 import type { Machine } from '../machine.ts';
 import { formatDate } from '../zone.ts';
 import { only, prepare, sbin } from '../world.ts';
@@ -350,7 +350,7 @@ function firewallCmd(ctx: Ctx, args: string[]): number {
         if ((kind === 'interface' || kind === 'source') && Object.entries(zones).some(([name, other]) => name !== chosen && (kind === 'interface' ? other.interfaces : other.sources)?.includes(word))) throw error(`ZONE_CONFLICT: '${word}' already bound to a zone`, 27);
         list.push(word);
         const seconds = parseSeconds(value('timeout'));
-        if (seconds && !permanent) m.world.at(m.now() + seconds * 1000, () => { const live = firewall(m).now[chosen]; if (kind === 'service') live.services = live.services.filter(entry => entry !== word); else if (kind === 'port') live.ports = live.ports.filter(entry => entry !== word); else if (kind === 'rich-rule') live.rich = live.rich?.filter(entry => entry !== word); });
+        if (seconds && !permanent) m.at(m.now() + seconds * 1000, () => { const live = firewall(m).now[chosen]; if (kind === 'service') live.services = live.services.filter(entry => entry !== word); else if (kind === 'port') live.ports = live.ports.filter(entry => entry !== word); else if (kind === 'rich-rule') live.rich = live.rich?.filter(entry => entry !== word); });
       }
     } else if (!had) warn(permanent ? `NOT_ENABLED: ${shown}` : `NOT_ENABLED: '${shown}' not in '${chosen}'`);
     else list.splice(list.indexOf(word), 1);
@@ -407,11 +407,4 @@ prepare(m => {
   m.put('/etc/default/ufw', '# /etc/default/ufw （練習用に短くしてあります）\n\nIPV6=yes\nDEFAULT_INPUT_POLICY="DROP"\nDEFAULT_OUTPUT_POLICY="ACCEPT"\nDEFAULT_FORWARD_POLICY="DROP"\nDEFAULT_APPLICATION_POLICY="SKIP"\nMANAGE_BUILTINS=no\n');
   for (const name of ['before.rules', 'after.rules', 'before6.rules', 'after6.rules']) m.put(`/etc/ufw/${name}`, `# /etc/ufw/${name} （練習用に短くしてあります）\n*filter\nCOMMIT\n`, { mode: 0o640 });
   saveUfw(m);
-});
-// What /etc/rsyslog.d/20-ufw.conf does.
-LOG_LISTENERS.push((m, entry) => {
-  const path = '/var/log/ufw.log';
-  if (m.distro !== 'ubuntu' || entry.ident !== 'kernel' || !entry.message.startsWith('[UFW ') || findUnit(m, 'rsyslog')?.active !== 'active') return;
-  const line = `${new Date(entry.at + 9 * 3600_000).toISOString().slice(0, -1)}000+09:00 ${entry.host} kernel: ${entry.message}\n`;
-  if (m.fs.has(path)) m.append(path, line); else m.put(path, line, { mode: 0o640, uid: m.user('syslog')?.uid ?? 0, gid: 4 });
 });

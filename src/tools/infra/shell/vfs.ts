@@ -30,7 +30,14 @@ const MESSAGES: Record<string, string> = {
 };
 export class FsError extends Error {
   code: string;
-  constructor(code: string) { super(MESSAGES[code] ?? code); this.code = code; }
+  constructor(code: string) {
+    // Thousands are made and caught while a computer is set up: without the stack trace each costs far less.
+    const { stackTraceLimit } = Error;
+    Error.stackTraceLimit = 0;
+    super(MESSAGES[code] ?? code);
+    Error.stackTraceLimit = stackTraceLimit;
+    this.code = code;
+  }
 }
 
 const PACKED = '\u0000packed:';

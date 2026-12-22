@@ -19,7 +19,8 @@ export class ScriptHost implements Host {
     if (command) { if (command.depth > 0 || command.origin) this.out += `${prompt}\n`; const more = this.answers.shift(); if (more === '<C-b>d' && command.root().detach) { command.root().detach!(); return new Promise(() => {}); } return more ?? null; }
     this.out += prompt;
     const answer = this.answers.shift();
-    if (answer === undefined) return null;
+    // Ctrl+D: the end of what is typed.
+    if (answer === undefined || answer === '<C-d>') return null;
     this.out += '\n';
     return answer;
   }

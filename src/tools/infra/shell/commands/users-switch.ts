@@ -2,7 +2,7 @@
 // a child Shell with the other user's numbers and the environment the real programs leave.
 import type { User } from '../machine.ts';
 import { programs, quoted, type Ctx, type Shell } from '../shell.ts';
-import { log } from '../state.ts';
+import { log, lookup } from '../state.ts';
 import { ROOT, type Cred } from '../vfs.ts';
 import { prepare, sbin, startup } from '../world.ts';
 import { absent, getopt } from './getopt.ts';
@@ -97,6 +97,9 @@ async function su(ctx: Ctx, args: string[]): Promise<number> {
   auth(ctx, `(to ${user.name}) ${me.name} on ${sh.tty}`, { priority: 5 });
   auth(ctx, `pam_unix(su${login ? '-l' : ''}:session): session opened for user ${user.name}(uid=${user.uid}) by ${me.name}(uid=${me.uid})`);
   const keep = has('m') || has('p'), env = login ? loginEnv(ctx, user) : new Map(sh.environment());
+  // The locale set for the whole system (update-locale, localectl).
+  const lang = login && /^LANG=["']?([^"'\n]+)/m.exec(m.text(m.distro === 'ubuntu' ? '/etc/default/locale' : '/etc/locale.conf'))?.[1];
+  if (lang) env.set('LANG', lang);
   if (!login && !keep) {
     env.set('HOME', user.home); env.set('SHELL', user.shell || '/bin/sh');
     if (user.uid !== 0) { env.set('USER', user.name); env.set('LOGNAME', user.name); }
@@ -169,6 +172,8 @@ async function sudo(ctx: Ctx, args: string[]): Promise<number> {
   while (!has('l') && !edit && /^[A-Za-z_]\w*=/.test(rest[0] ?? '')) { const word = rest.shift()!, at = word.indexOf('='); vars.push([word.slice(0, at), word.slice(at + 1)]); }
   if (!rest.length && !['l', 'v', 'i', 's'].some(has)) return usage();
 
+  // (AlmaLinux finds its own name through systemd.)
+  if (!rhel && !lookup(m, m.hostname)) ctx.err(`sudo: unable to resolve host ${m.hostname}: Name or service not known\n`);
   // The rules, whatever is wrong in them told first.
   const rules = readSudoers(m), policy = new Policy(m, rules);
   for (const line of rules.refused) ctx.err(`sudo: ${line}\n`);

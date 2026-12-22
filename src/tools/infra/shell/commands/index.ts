@@ -13,6 +13,10 @@ import './firewall.ts';
 import './ssh.ts';
 import './gpg.ts';
 import './disk.ts';
+import './services.ts';
+import './logs-rotate.ts';
+import './time.ts';
+import './schedule.ts';
 import './hardware.ts';
 import './container.ts';
 // Last: it tells which package each file above belongs to, and takes away what is not installed yet.

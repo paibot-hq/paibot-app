@@ -1,0 +1,1677 @@
+[
+ {
+  "name": "a service of the system",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "systemctl status cron | grep -v CPU: | head -n 10",
+   "systemctl is-active cron; echo $?; systemctl is-enabled cron; echo $?; systemctl is-failed cron; echo $?",
+   "systemctl stop cron; echo $?; systemctl is-active cron; echo $?; systemctl status cron | sed -n '1,5p'; systemctl status cron >/dev/null; echo $?",
+   "systemctl start cron; systemctl start cron; echo $?; systemctl is-active cron",
+   "systemctl restart cron; echo $?",
+   "systemctl reload cron; echo $?",
+   "systemctl reload-or-restart cron; echo $?; systemctl try-restart cron; echo $?",
+   "systemctl status cron.service -n 0 | tail -n 2",
+   "systemctl status -n 1 cron | tail -n 1",
+   "systemctl cat cron",
+   "systemctl show cron -p ActiveState -p SubState -p UnitFileState -p Restart",
+   "systemctl show -p FragmentPath --value cron",
+   "systemctl show cron --property=Type,ExecMainStatus,Description",
+   "systemctl show nosuch -p LoadState -p ActiveState",
+   "systemctl disable cron",
+   "systemctl is-enabled cron; echo $?",
+   "systemctl enable cron",
+   "systemctl disable atd 2>&1 | tail -n 1; systemctl enable atd 2>&1 | tail -n 1; systemctl reenable atd",
+   "ls -l /etc/systemd/system/multi-user.target.wants/atd.service | awk '{print $1,$9,$10,$11}'",
+   "systemctl mask cron",
+   "systemctl start cron; echo $?; systemctl is-enabled cron; echo $?; systemctl status cron | sed -n '1,3p'",
+   "systemctl enable cron; echo $?",
+   "systemctl stop cron; systemctl start cron; echo $?; systemctl restart cron; echo $?",
+   "systemctl unmask cron",
+   "systemctl unmask cron; echo $?; systemctl mask --now cron; systemctl is-active cron; systemctl unmask cron; systemctl start cron; systemctl is-active cron",
+   "service cron status | head -n 3 | cut -c1-60; service cron restart; echo $?; service nosuch start; echo $?; service; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "● cron.service - Regular background program processing daemon\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; enabled; preset: enabled)\n     Active: active (running) since WHEN\n       Docs: man:cron(8)\n   Main PID: N (cron)\n      Tasks: 1\n     Memory: X\n     CGroup: /system.slice/cron.service\n             └─N /usr/sbin/cron -f -P\n\n",
+    "status": 0
+   },
+   {
+    "out": "active\n0\nenabled\n0\nactive\n1\n",
+    "status": 0
+   },
+   {
+    "out": "0\ninactive\n3\n○ cron.service - Regular background program processing daemon\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; enabled; preset: enabled)\n     Active: inactive (dead) since WHEN\n   Duration: X\n       Docs: man:cron(8)\n3\n",
+    "status": 0
+   },
+   {
+    "out": "0\nactive\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to reload cron.service: Job type reload is not applicable for unit cron.service.\n3\n",
+    "status": 0
+   },
+   {
+    "out": "0\n0\n",
+    "status": 0
+   },
+   {
+    "out": "     CGroup: /system.slice/cron.service\n             └─N /usr/sbin/cron -f -P\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 cron[PID]: (CRON) INFO (Skipping @reboot jobs -- not system startup)\n",
+    "status": 0
+   },
+   {
+    "out": "# /usr/lib/systemd/system/cron.service\n[Unit]\nDescription=Regular background program processing daemon\nDocumentation=man:cron(8)\nAfter=remote-fs.target nss-user-lookup.target\n\n[Service]\nEnvironmentFile=-/etc/default/cron\nExecStart=/usr/sbin/cron -f -P $EXTRA_OPTS\nIgnoreSIGPIPE=false\nKillMode=process\nRestart=on-failure\nSyslogFacility=cron\n\n[Install]\nWantedBy=multi-user.target\n",
+    "status": 0
+   },
+   {
+    "out": "Restart=on-failure\nActiveState=active\nSubState=running\nUnitFileState=enabled\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/lib/systemd/system/cron.service\n",
+    "status": 0
+   },
+   {
+    "out": "Type=simple\nExecMainStatus=0\nDescription=Regular background program processing daemon\n",
+    "status": 0
+   },
+   {
+    "out": "LoadState=not-found\nActiveState=inactive\n",
+    "status": 0
+   },
+   {
+    "out": "Synchronizing state of cron.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.\nExecuting: /usr/lib/systemd/systemd-sysv-install disable cron\nRemoved \"/etc/systemd/system/multi-user.target.wants/cron.service\".\n",
+    "status": 0
+   },
+   {
+    "out": "disabled\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Synchronizing state of cron.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.\nExecuting: /usr/lib/systemd/systemd-sysv-install enable cron\nCreated symlink /etc/systemd/system/multi-user.target.wants/cron.service → /usr/lib/systemd/system/cron.service.\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/multi-user.target.wants/atd.service\".\nCreated symlink /etc/systemd/system/multi-user.target.wants/atd.service → /usr/lib/systemd/system/atd.service.\nRemoved \"/etc/systemd/system/multi-user.target.wants/atd.service\".\nCreated symlink /etc/systemd/system/multi-user.target.wants/atd.service → /usr/lib/systemd/system/atd.service.\n",
+    "status": 0
+   },
+   {
+    "out": "lrwxrwxrwx /etc/systemd/system/multi-user.target.wants/atd.service -> /usr/lib/systemd/system/atd.service\n",
+    "status": 0
+   },
+   {
+    "out": "Created symlink /etc/systemd/system/cron.service → /dev/null.\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start cron.service: Unit cron.service is masked.\n1\nmasked\n1\n● cron.service\n     Loaded: masked (Reason: Unit cron.service is masked.)\n     Active: active (running) since WHEN\n",
+    "status": 0
+   },
+   {
+    "out": "Synchronizing state of cron.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.\nExecuting: /usr/lib/systemd/systemd-sysv-install enable cron\nFailed to enable unit: Unit file /etc/systemd/system/cron.service is masked.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start cron.service: Unit cron.service is masked.\n1\nFailed to restart cron.service: Unit cron.service is masked.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/cron.service\".\n",
+    "status": 0
+   },
+   {
+    "out": "0\nCreated symlink /etc/systemd/system/cron.service → /dev/null.\ninactive\nRemoved \"/etc/systemd/system/cron.service\".\nactive\n",
+    "status": 0
+   },
+   {
+    "out": "● cron.service - Regular background program processing dae\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; e\n     Active: active (running) since WHEN\nJob for cron.service failed.\nSee \"systemctl status cron.service\" and \"journalctl -xeu cron.service\" for details.\n1\nFailed to start nosuch.service: Unit nosuch.service not found.\n5\nUsage: service < option > | --status-all | [ service_name [ command | --full-restart ] ]\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "mistakes",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "systemctl start nosuch; echo $?",
+   "systemctl stop nosuch; echo $?",
+   "systemctl restart nosuch.service; echo $?",
+   "systemctl status nosuch; echo $?",
+   "systemctl enable nosuch; echo $?",
+   "systemctl disable nosuch; echo $?",
+   "systemctl is-active nosuch; echo $?",
+   "systemctl is-enabled nosuch; echo $?",
+   "systemctl is-failed nosuch; echo $?",
+   "systemctl mask nosuch; echo $?; systemctl unmask nosuch; echo $?",
+   "systemctl reload nosuch; echo $?",
+   "systemctl cat nosuch; echo $?",
+   "systemctl statsu cron; echo $?",
+   "systemctl foo; echo $?",
+   "systemctl cron start; echo $?",
+   "systemctl start; echo $?",
+   "systemctl enable; echo $?",
+   "systemctl status cron nosuch | grep -c Loaded; echo $?",
+   "systemctl -t foo; echo $?",
+   "systemctl --nope; echo $?",
+   "systemctl -Z; echo $?",
+   "systemctl daemon-reload now; echo $?",
+   "systemctl kill -s FOO cron; echo $?",
+   "systemctl kill nosuch; echo $?",
+   "systemctl set-default nosuch; echo $?",
+   "systemctl isolate cron; echo $?",
+   "systemctl edit nosuch; echo $?",
+   "systemctl enable getty.target; echo $?",
+   "systemctl start -- ; echo $?",
+   "systemctl --type=service --state=nosuch --no-legend; echo $?",
+   "systemctl reset-failed nosuch; echo $?",
+   "systemctl -t help | head -n 4"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Failed to start nosuch.service: Unit nosuch.service not found.\n5\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to stop nosuch.service: Unit nosuch.service not loaded.\n5\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to restart nosuch.service: Unit nosuch.service not found.\n5\n",
+    "status": 0
+   },
+   {
+    "out": "Unit nosuch.service could not be found.\n4\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to enable unit: Unit file nosuch.service does not exist.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to disable unit: Unit file nosuch.service does not exist.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\n4\n",
+    "status": 0
+   },
+   {
+    "out": "not-found\n4\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\n4\n",
+    "status": 0
+   },
+   {
+    "out": "Unit nosuch.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/nosuch.service → /dev/null.\n0\nRemoved \"/etc/systemd/system/nosuch.service\".\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to reload nosuch.service: Unit nosuch.service not found.\n5\n",
+    "status": 0
+   },
+   {
+    "out": "No files found for nosuch.service.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb 'statsu', did you mean 'status'?\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb 'foo', did you mean 'stop'?\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb 'cron', did you mean 'stop'?\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Unit nosuch.service could not be found.\n1\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown unit type or load state 'foo'.\nUse -t help to see a list of allowed values.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "systemctl: unrecognized option '--nope'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "systemctl: invalid option -- 'Z'\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Too many arguments.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse signal string \"FOO\".\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to kill unit nosuch.service: Unit nosuch.service not loaded.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to set default target: Unit file nosuch.target does not exist.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start cron.target: Operation refused, unit may not be isolated.\nSee system logs and 'systemctl status cron.target' for details.\n4\n",
+    "status": 0
+   },
+   {
+    "out": "No files found for nosuch.service.\nRun 'systemctl edit --force --full nosuch.service' to create a new unit.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,\nAlso=, or Alias= settings in the [Install] section, and DefaultInstance= for\ntemplate units). This means they are not meant to be enabled or disabled using systemctl.\n\nPossible reasons for having these kinds of units are:\n• A unit may be statically enabled by being symlinked from another unit's\n  .wants/, .requires/, or .upholds/ directory.\n• A unit's purpose may be to act as a helper for some other unit which has\n  a requirement dependency on it.\n• A unit may be started when needed via activation (socket, path, timer,\n  D-Bus, udev, scripted systemctl call, ...).\n• In case of template units, the unit is meant to be enabled with some\n  instance name specified.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to reset failed state of unit nosuch.service: Unit nosuch.service not loaded.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Available unit types:\nservice\nmount\nswap\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "a user without rights",
+  "user": "student",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "systemctl start cron; echo $?",
+   "systemctl stop cron; echo $?",
+   "systemctl restart cron; echo $?",
+   "systemctl reload cron; echo $?",
+   "systemctl enable cron; echo $?",
+   "systemctl disable cron; echo $?",
+   "systemctl mask cron; echo $?",
+   "systemctl unmask cron; echo $?",
+   "systemctl daemon-reload; echo $?",
+   "systemctl set-default multi-user.target; echo $?",
+   "systemctl isolate multi-user.target; echo $?",
+   "systemctl kill cron; echo $?",
+   "systemctl reset-failed; echo $?",
+   "systemctl reset-failed cron; echo $?",
+   "systemctl get-default; echo $?",
+   "systemctl is-active cron; systemctl status cron | sed -n '1,2p'",
+   "sudo systemctl restart cron; echo $?; sudo systemctl is-active cron",
+   "systemctl start nosuch; echo $?",
+   "systemctl reboot; echo $?",
+   "systemctl edit cron; echo $?",
+   "echo x > /etc/systemd/system/my.service; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Failed to start cron.service: Interactive authentication required.\nSee system logs and 'systemctl status cron.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to stop cron.service: Interactive authentication required.\nSee system logs and 'systemctl status cron.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to restart cron.service: Interactive authentication required.\nSee system logs and 'systemctl status cron.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to reload cron.service: Interactive authentication required.\nSee system logs and 'systemctl status cron.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Synchronizing state of cron.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.\nExecuting: /usr/lib/systemd/systemd-sysv-install enable cron\nReload daemon failed: Interactive authentication required.\nReload daemon failed: Interactive authentication required.\nFailed to enable unit: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Synchronizing state of cron.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.\nExecuting: /usr/lib/systemd/systemd-sysv-install disable cron\nReload daemon failed: Interactive authentication required.\nupdate-rc.d: error: Permission denied\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to mask unit: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to unmask unit: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Reload daemon failed: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to set default target: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start multi-user.target: Interactive authentication required.\nSee system logs and 'systemctl status multi-user.target' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to kill unit cron.service: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to execute operation: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to reset failed state of unit cron.service: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "graphical.target\n0\n",
+    "status": 0
+   },
+   {
+    "out": "active\n● cron.service - Regular background program processing daemon\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; enabled; preset: enabled)\n",
+    "status": 0
+   },
+   {
+    "out": "0\nactive\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start nosuch.service: Interactive authentication required.\nSee system logs and 'systemctl status nosuch.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Call to Reboot failed: Interactive authentication required.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to create parent directories for '/etc/systemd/system/cron.service.d/override.conf': Permission denied\n1\n",
+    "status": 0
+   },
+   {
+    "out": "bash: /etc/systemd/system/my.service: Permission denied\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "a service of my own",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '#!/bin/bash\\necho \"app started: $GREETING $1\"\\nwhile true; do sleep 5; done\\n' > /usr/local/bin/app.sh; chmod +x /usr/local/bin/app.sh; printf '%s\\n' '[Unit]' 'Description=My application' 'After=network.target' '' '[Service]' 'Type=simple' 'ExecStart=/usr/local/bin/app.sh one' 'Environment=GREETING=hello' 'Restart=always' 'RestartSec=1' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/my.service",
+   "systemctl daemon-reload; systemctl status my | cat",
+   "systemctl enable --now my; sleep 0.5; systemctl status my",
+   "journalctl -u my -n 2; journalctl -u my -o cat -n 1; journalctl -t app.sh -n 1",
+   "systemctl is-active my; systemctl is-enabled my; ls -l /etc/systemd/system/multi-user.target.wants/my.service | awk '{print $1,$9,$10,$11}'",
+   "ps -o user=,args= -C app.sh; pgrep -fc app.sh",
+   "kill -9 $(systemctl show -p MainPID --value my); sleep 0.4; systemctl is-active my; systemctl status my | sed -n '1,5p'",
+   "sleep 1.5; systemctl is-active my; systemctl show my -p NRestarts -p Result; journalctl -u my -n 6 -o cat",
+   "sed -i 's/hello/bye/' /etc/systemd/system/my.service; systemctl restart my; sleep 0.3; journalctl -u my -n 1 -o cat",
+   "systemctl status my | head -n 3; systemctl show my -p NeedDaemonReload",
+   "systemctl daemon-reload; systemctl restart my; sleep 0.3; journalctl -u my -n 1 -o cat; systemctl show my -p NeedDaemonReload -p Environment",
+   "systemctl stop my; echo $?; systemctl is-active my; echo $?; systemctl status my; echo $?",
+   "journalctl -u my -n 3",
+   "systemctl disable my; systemctl is-enabled my; echo $?",
+   "systemctl enable my; systemctl start my; systemctl disable --now my; systemctl is-active my",
+   "rm /etc/systemd/system/my.service; systemctl daemon-reload; systemctl status my; echo $?; systemctl start my; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "○ my.service - My application\n     Loaded: loaded (/etc/systemd/system/my.service; disabled; preset: enabled)\n     Active: inactive (dead)\n",
+    "status": 0
+   },
+   {
+    "out": "Created symlink /etc/systemd/system/multi-user.target.wants/my.service → /etc/systemd/system/my.service.\n● my.service - My application\n     Loaded: loaded (/etc/systemd/system/my.service; enabled; preset: enabled)\n     Active: active (running) since WHEN\n   Main PID: N (app.sh)\n      Tasks: 2\n     Memory: X\n     CGroup: /system.slice/my.service\n             ├─N /bin/bash /usr/local/bin/app.sh one\n             └─N sleep 5\n\nDATE pc01 systemd[PID]: Started my.service - My application.\nDATE pc01 app.sh[PID]: app started: hello one\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 systemd[PID]: Started my.service - My application.\nDATE pc01 app.sh[PID]: app started: hello one\napp started: hello one\nDATE pc01 app.sh[PID]: app started: hello one\n",
+    "status": 0
+   },
+   {
+    "out": "active\nenabled\nlrwxrwxrwx /etc/systemd/system/multi-user.target.wants/my.service -> /etc/systemd/system/my.service\n",
+    "status": 0
+   },
+   {
+    "out": "root     /bin/bash /usr/local/bin/app.sh one\n1\n",
+    "status": 0
+   },
+   {
+    "out": "activating\n● my.service - My application\n     Loaded: loaded (/etc/systemd/system/my.service; enabled; preset: enabled)\n     Active: activating (auto-restart) (Result: signal) since WHEN\n    Process: N ExecStart=/usr/local/bin/app.sh one (code=killed, signal=KILL)\n   Main PID: N (code=killed, signal=KILL)\n",
+    "status": 0
+   },
+   {
+    "out": "active\nResult=success\nNRestarts=1\napp started: hello one\nmy.service: Main process exited, code=killed, status=9/KILL\nmy.service: Failed with result 'signal'.\nmy.service: Scheduled restart job, restart counter is at 1.\nStarted my.service - My application.\napp started: hello one\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: The unit file, source configuration file or drop-ins of my.service changed on disk. Run 'systemctl daemon-reload' to reload units.\napp started: hello one\n",
+    "status": 0
+   },
+   {
+    "out": "Warning: The unit file, source configuration file or drop-ins of my.service changed on disk. Run 'systemctl daemon-reload' to reload units.\n● my.service - My application\n     Loaded: loaded (/etc/systemd/system/my.service; enabled; preset: enabled)\n     Active: active (running) since WHEN\nNeedDaemonReload=yes\n",
+    "status": 0
+   },
+   {
+    "out": "app started: bye one\nEnvironment=GREETING=bye\nNeedDaemonReload=no\n",
+    "status": 0
+   },
+   {
+    "out": "0\ninactive\n3\n○ my.service - My application\n     Loaded: loaded (/etc/systemd/system/my.service; enabled; preset: enabled)\n     Active: inactive (dead) since WHEN\n   Duration: X\n    Process: N ExecStart=/usr/local/bin/app.sh one (code=killed, signal=TERM)\n   Main PID: N (code=killed, signal=TERM)\n\nDATE pc01 systemd[PID]: Started my.service - My application.\nDATE pc01 app.sh[PID]: app started: bye one\nDATE pc01 systemd[PID]: Stopping my.service - My application...\nDATE pc01 systemd[PID]: my.service: Deactivated successfully.\nDATE pc01 systemd[PID]: Stopped my.service - My application.\n3\n",
+    "status": 0
+   },
+   {
+    "out": "DATE pc01 systemd[PID]: Stopping my.service - My application...\nDATE pc01 systemd[PID]: my.service: Deactivated successfully.\nDATE pc01 systemd[PID]: Stopped my.service - My application.\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/multi-user.target.wants/my.service\".\ndisabled\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Created symlink /etc/systemd/system/multi-user.target.wants/my.service → /etc/systemd/system/my.service.\nRemoved \"/etc/systemd/system/multi-user.target.wants/my.service\".\ninactive\n",
+    "status": 3
+   },
+   {
+    "out": "Unit my.service could not be found.\n4\nFailed to start my.service: Unit my.service not found.\n5\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "services that fail",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStart=/usr/local/bin/none' > /etc/systemd/system/bad.service",
+   "systemctl start bad; echo $?; sleep 0.3; systemctl status bad; echo $?",
+   "systemctl is-active bad; echo $?; systemctl is-failed bad; echo $?; journalctl -u bad -n 3 -p 6..5 -o cat",
+   "systemctl --failed",
+   "systemctl list-units --failed --no-legend; systemctl is-system-running; echo $?",
+   "systemctl reset-failed bad; systemctl is-failed bad; echo $?; systemctl is-system-running",
+   "printf '#!/bin/bash\\necho broken >&2\\nexit 3\\n' > /usr/local/bin/bad.sh; printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStart=/usr/local/bin/bad.sh' > /etc/systemd/system/bad.service",
+   "systemctl daemon-reload; systemctl start bad; sleep 0.3; systemctl status bad",
+   "chmod +x /usr/local/bin/bad.sh; systemctl start bad; sleep 0.3; systemctl status bad; journalctl -u bad -n 3 -o cat",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'Type=oneshot' 'ExecStart=/usr/local/bin/bad.sh' > /etc/systemd/system/bad.service; systemctl daemon-reload",
+   "systemctl start bad; echo $?",
+   "systemctl status bad | grep -E 'Active|Process|PID'; journalctl -u bad -n 5 -o cat",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStart=/bin/true' 'User=nouser' > /etc/systemd/system/bad.service; systemctl daemon-reload; systemctl start bad; sleep 0.3; systemctl status bad | sed -n '1,6p'",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStart=/bin/true' 'WorkingDirectory=/nodir' > /etc/systemd/system/bad.service; systemctl daemon-reload; systemctl start bad; sleep 0.3; systemctl status bad | sed -n '1,6p'",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStrat=/bin/true' > /etc/systemd/system/bad2.service; systemctl daemon-reload; systemctl start bad2; echo $?; systemctl status bad2 | sed -n '1,3p'",
+   "printf '%s\\n' '[Unit]' 'Description=Bad service' '' '[Service]' 'ExecStart=bin/true' > /etc/systemd/system/bad3.service; systemctl daemon-reload; systemctl start bad3; echo $?",
+   "printf '%s\\n' '[Service]' 'ExecStart=/bin/false' > /etc/systemd/system/bad4.service; systemctl daemon-reload; systemctl start bad4; sleep 0.3; systemctl status bad4",
+   "systemd-analyze verify /etc/systemd/system/bad4.service; echo $?",
+   "printf '%s\\n' '[Unit]' 'Description=Bad' '[Service]' 'ExecStart=/usr/local/bin/none' '[Instal]' 'WantedBy=multi-user.target' > /etc/systemd/system/bad.service; systemd-analyze verify /etc/systemd/system/bad.service; echo $?; systemctl daemon-reload; systemctl enable bad 2>&1 | head -n 3"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\n× bad.service - Bad service\n     Loaded: loaded (/etc/systemd/system/bad.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/usr/local/bin/none (code=exited, status=203/EXEC)\n   Main PID: N (code=exited, status=203/EXEC)\n\nDATE pc01 systemd[PID]: Started bad.service - Bad service.\nDATE pc01 systemd[PID]: bad.service: Main process exited, code=ex…/EXEC\nDATE pc01 systemd[PID]: bad.service: Failed with result 'exit-code'.\nHint: Some lines were ellipsized, use -l to show in full.\n3\n",
+    "status": 0
+   },
+   {
+    "out": "failed\n3\nfailed\n0\nStarted bad.service - Bad service.\nbad.service: Main process exited, code=exited, status=203/EXEC\n",
+    "status": 0
+   },
+   {
+    "out": "  UNIT        LOAD   ACTIVE SUB    DESCRIPTION\n● bad.service loaded failed failed Bad service\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed.\n",
+    "status": 0
+   },
+   {
+    "out": "● bad.service loaded failed failed Bad service\ndegraded\n1\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\n1\nrunning\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "× bad.service - Bad service\n     Loaded: loaded (/etc/systemd/system/bad.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/usr/local/bin/bad.sh (code=exited, status=203/EXEC)\n   Main PID: N (code=exited, status=203/EXEC)\n\nDATE pc01 systemd[PID]: Started bad.service - Bad service.\nDATE pc01 systemd[PID]: bad.service: Main process exited, code=ex…/EXEC\nDATE pc01 systemd[PID]: bad.service: Failed with result 'exit-code'.\nHint: Some lines were ellipsized, use -l to show in full.\n",
+    "status": 3
+   },
+   {
+    "out": "× bad.service - Bad service\n     Loaded: loaded (/etc/systemd/system/bad.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/usr/local/bin/bad.sh (code=exited, status=3)\n   Main PID: N (code=exited, status=3)\n\nDATE pc01 systemd[PID]: Started bad.service - Bad service.\nDATE pc01 bad.sh[PID]: broken\nDATE pc01 systemd[PID]: bad.service: Main process exited, code=ex…ENTED\nDATE pc01 systemd[PID]: bad.service: Failed with result 'exit-code'.\nHint: Some lines were ellipsized, use -l to show in full.\nbroken\nbad.service: Main process exited, code=exited, status=3/NOTIMPLEMENTED\nbad.service: Failed with result 'exit-code'.\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Job for bad.service failed because the control process exited with error code.\nSee \"systemctl status bad.service\" and \"journalctl -xeu bad.service\" for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "     Active: failed (Result: exit-code) since WHEN\n    Process: N ExecStart=/usr/local/bin/bad.sh (code=exited, status=3)\n   Main PID: N (code=exited, status=3)\nStarting bad.service - Bad service...\nbroken\nbad.service: Main process exited, code=exited, status=3/NOTIMPLEMENTED\nbad.service: Failed with result 'exit-code'.\nFailed to start bad.service - Bad service.\n",
+    "status": 0
+   },
+   {
+    "out": "× bad.service - Bad service\n     Loaded: loaded (/etc/systemd/system/bad.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/bin/true (code=exited, status=217/USER)\n   Main PID: N (code=exited, status=217/USER)\n",
+    "status": 0
+   },
+   {
+    "out": "× bad.service - Bad service\n     Loaded: loaded (/etc/systemd/system/bad.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/bin/true (code=exited, status=200/CHDIR)\n   Main PID: N (code=exited, status=200/CHDIR)\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start bad2.service: Unit bad2.service has a bad unit file setting.\nSee system logs and 'systemctl status bad2.service' for details.\n1\n○ bad2.service - Bad service\n     Loaded: bad-setting (Reason: Unit bad2.service has a bad unit file setting.)\n     Active: inactive (dead)\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start bad3.service: Unit bad3.service has a bad unit file setting.\nSee system logs and 'systemctl status bad3.service' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "× bad4.service\n     Loaded: loaded (/etc/systemd/system/bad4.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/bin/false (code=exited, status=1/FAILURE)\n   Main PID: N (code=exited, status=1/FAILURE)\n\nDATE pc01 systemd[PID]: Started bad4.service.\nDATE pc01 systemd[PID]: bad4.service: Main process exited, code=e…ILURE\nDATE pc01 systemd[PID]: bad4.service: Failed with result 'exit-code'.\nHint: Some lines were ellipsized, use -l to show in full.\n",
+    "status": 3
+   },
+   {
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "out": "/etc/systemd/system/bad.service:5: Unknown section 'Instal'. Ignoring.\nbad.service: Command /usr/local/bin/none is not executable: No such file or directory\n1\nThe unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,\nAlso=, or Alias= settings in the [Install] section, and DefaultInstance= for\ntemplate units). This means they are not meant to be enabled or disabled using systemctl.\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "restarting",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '#!/bin/bash\\necho run\\nexit 1\\n' > /usr/local/bin/bad.sh; chmod +x /usr/local/bin/bad.sh; printf '%s\\n' '[Unit]' 'Description=Loop' '' '[Service]' 'ExecStart=/usr/local/bin/bad.sh' 'Restart=on-failure' > /etc/systemd/system/loop.service",
+   "systemctl daemon-reload; systemctl start loop; sleep 3; systemctl status loop",
+   "journalctl -u loop -n 4 -o cat; systemctl show loop -p NRestarts -p Result",
+   "systemctl start loop; echo $?",
+   "systemctl reset-failed loop; systemctl is-active loop",
+   "printf '%s\\n' '[Unit]' 'Description=Loop' '' '[Service]' 'ExecStart=/usr/local/bin/bad.sh' 'Restart=on-failure' 'RestartSec=5' > /etc/systemd/system/loop.service; systemctl daemon-reload; systemctl start loop; sleep 1; systemctl status loop | sed -n '1,5p'; systemctl is-active loop; echo $?",
+   "systemctl stop loop; systemctl is-active loop",
+   "printf '%s\\n' '[Unit]' 'Description=Loop' '' '[Service]' 'ExecStart=/bin/true' 'Restart=on-failure' > /etc/systemd/system/loop2.service; systemctl daemon-reload; systemctl start loop2; sleep 0.5; systemctl status loop2 | sed -n '1,3p'",
+   "printf '%s\\n' '[Unit]' 'Description=Loop' '' '[Service]' 'Type=oneshot' 'ExecStart=/bin/true' 'Restart=always' > /etc/systemd/system/loop.service; systemctl daemon-reload; systemctl start loop; echo $?; journalctl -u loop -n 1 -o cat"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "× loop.service - Loop\n     Loaded: loaded (/etc/systemd/system/loop.service; static)\n     Active: failed (Result: exit-code) since WHEN\n   Duration: X\n    Process: N ExecStart=/usr/local/bin/bad.sh (code=exited, status=1/FAILURE)\n   Main PID: N (code=exited, status=1/FAILURE)\n\nDATE pc01 systemd[PID]: loop.service: Scheduled restart job, rest…at 5.\nDATE pc01 systemd[PID]: loop.service: Start request repeated too …ckly.\nDATE pc01 systemd[PID]: loop.service: Failed with result 'exit-code'.\nDATE pc01 systemd[PID]: Failed to start loop.service - Loop.\nHint: Some lines were ellipsized, use -l to show in full.\n",
+    "status": 3
+   },
+   {
+    "out": "loop.service: Scheduled restart job, restart counter is at 5.\nloop.service: Start request repeated too quickly.\nloop.service: Failed with result 'exit-code'.\nFailed to start loop.service - Loop.\nResult=exit-code\nNRestarts=5\n",
+    "status": 0
+   },
+   {
+    "out": "Job for loop.service failed because the control process exited with error code.\nSee \"systemctl status loop.service\" and \"journalctl -xeu loop.service\" for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\n",
+    "status": 3
+   },
+   {
+    "out": "● loop.service - Loop\n     Loaded: loaded (/etc/systemd/system/loop.service; static)\n     Active: activating (auto-restart) (Result: exit-code) since WHEN\n    Process: N ExecStart=/usr/local/bin/bad.sh (code=exited, status=1/FAILURE)\n   Main PID: N (code=exited, status=1/FAILURE)\nactivating\n3\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\n",
+    "status": 3
+   },
+   {
+    "out": "○ loop2.service - Loop\n     Loaded: loaded (/etc/systemd/system/loop2.service; static)\n     Active: inactive (dead)\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start loop.service: Unit loop.service has a bad unit file setting.\nSee system logs and 'systemctl status loop.service' for details.\n1\nloop.service: Service has Restart= set to either always or on-success, which isn't allowed for Type=oneshot services. Refusing.\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "one-shots, settings and drop-ins",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '%s\\n' '[Unit]' 'Description=Once' '' '[Service]' 'Type=oneshot' 'ExecStart=/bin/echo first' 'ExecStart=/bin/echo second' 'RemainAfterExit=yes' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/once.service",
+   "systemctl daemon-reload; systemctl start once; systemctl status once",
+   "systemctl start once; journalctl -u once -n 9 -o cat; systemctl stop once; systemctl is-active once",
+   "printf '%s\\n' '[Unit]' 'Description=Once' '' '[Service]' 'Type=oneshot' 'EnvironmentFile=/etc/my.env' 'User=student' 'WorkingDirectory=/tmp' 'ExecStartPre=/bin/echo before' 'ExecStart=/bin/sh -c '\\''echo \"$NAME $(whoami) $(pwd) $HOME\"'\\''' 'ExecStartPost=/bin/echo after' 'StandardOutput=journal' > /etc/systemd/system/once.service",
+   "echo NAME=taro > /etc/my.env; systemctl daemon-reload; systemctl start once; echo $?; journalctl -u once -n 6 -o cat; systemctl status once | sed -n '1,7p'",
+   "rm /etc/my.env; systemctl start once; echo $?; systemctl show once -p Result; journalctl -u once -n 3 -o cat",
+   "printf '%s\\n' '[Service]' 'Type=oneshot' 'ExecStart=/bin/echo to file' 'StandardOutput=append:/var/log/app.out' > /etc/systemd/system/once.service; systemctl daemon-reload; systemctl start once; systemctl start once; cat /var/log/app.out; systemctl status once | head -n 1",
+   "mkdir -p /etc/systemd/system/cron.service.d; printf '[Service]\\nEnvironment=X=1\\nRestartSec=7\\n' > /etc/systemd/system/cron.service.d/override.conf; systemctl daemon-reload; systemctl restart cron; systemctl status cron | sed -n '1,5p'; systemctl show cron -p Environment -p RestartUSec -p DropInPaths",
+   "systemctl cat cron | tail -n 4",
+   "systemctl revert cron; systemctl show cron -p Environment",
+   "printf '%s\\n' '[Unit]' 'Description=Worker %i' '' '[Service]' 'ExecStart=/bin/sleep 10%i' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/w@.service; systemctl daemon-reload; systemctl start w@1 w@2; systemctl is-active w@1 w@2; systemctl status w@1 | sed -n '1,5p'; systemctl list-units 'w@*' --no-legend; systemctl enable w@1; systemctl disable w@1; systemctl stop w@1 w@2; systemctl enable w@.service 2>&1 | head -n 2"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "● once.service - Once\n     Loaded: loaded (/etc/systemd/system/once.service; disabled; preset: enabled)\n     Active: active (exited) since WHEN\n    Process: N ExecStart=/bin/echo first (code=exited, status=0/SUCCESS)\n    Process: N ExecStart=/bin/echo second (code=exited, status=0/SUCCESS)\n   Main PID: N (code=exited, status=0/SUCCESS)\n\nDATE pc01 systemd[PID]: Starting once.service - Once...\nDATE pc01 echo[PID]: first\nDATE pc01 echo[PID]: second\nDATE pc01 systemd[PID]: Finished once.service - Once.\n",
+    "status": 0
+   },
+   {
+    "out": "Starting once.service - Once...\nfirst\nsecond\nFinished once.service - Once.\ninactive\n",
+    "status": 3
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "0\nStarting once.service - Once...\nbefore\ntaro student /tmp /home/student\nafter\nonce.service: Deactivated successfully.\nFinished once.service - Once.\n○ once.service - Once\n     Loaded: loaded (/etc/systemd/system/once.service; static)\n     Active: inactive (dead)\n\nDATE pc01 echo[PID]: second\nDATE pc01 systemd[PID]: Finished once.service - Once.\nDATE pc01 systemd[PID]: once.service: Deactivated successfully.\n",
+    "status": 0
+   },
+   {
+    "out": "Job for once.service failed because of unavailable resources or another system error.\nSee \"systemctl status once.service\" and \"journalctl -xeu once.service\" for details.\n1\nResult=resources\nonce.service: Failed to spawn 'start-pre' task: No such file or directory\nonce.service: Failed with result 'resources'.\nFailed to start once.service - Once.\n",
+    "status": 0
+   },
+   {
+    "out": "to file\nto file\n○ once.service\n",
+    "status": 0
+   },
+   {
+    "out": "● cron.service - Regular background program processing daemon\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; enabled; preset: enabled)\n    Drop-In: /etc/systemd/system/cron.service.d\n             └─override.conf\n     Active: active (running) since WHEN\nRestartUSec=7s\nEnvironment=X=1\nDropInPaths=/etc/systemd/system/cron.service.d/override.conf\n",
+    "status": 0
+   },
+   {
+    "out": "# /etc/systemd/system/cron.service.d/override.conf\n[Service]\nEnvironment=X=1\nRestartSec=7\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/cron.service.d/override.conf\".\nRemoved \"/etc/systemd/system/cron.service.d\".\nEnvironment=\n",
+    "status": 0
+   },
+   {
+    "out": "active\nactive\n● w@1.service - Worker 1\n     Loaded: loaded (/etc/systemd/system/w@.service; disabled; preset: enabled)\n     Active: active (running) since WHEN\n   Main PID: N (sleep)\n      Tasks: 1\n  w@1.service loaded active running Worker 1\n  w@2.service loaded active running Worker 2\nCreated symlink /etc/systemd/system/multi-user.target.wants/w@1.service → /etc/systemd/system/w@.service.\nRemoved \"/etc/systemd/system/multi-user.target.wants/w@1.service\".\nFailed to enable unit: Destination unit multi-user.target is a non-template unit.\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "needs",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '%s\\n' '[Unit]' 'Description=First' '' '[Service]' 'Type=oneshot' 'RemainAfterExit=yes' 'ExecStart=/bin/echo one' > /etc/systemd/system/dep1.service; printf '%s\\n' '[Unit]' 'Description=Second' 'Requires=dep1.service' 'After=dep1.service' '' '[Service]' 'Type=oneshot' 'RemainAfterExit=yes' 'ExecStart=/bin/echo two' > /etc/systemd/system/dep2.service",
+   "systemctl daemon-reload; systemctl start dep2; systemctl is-active dep1 dep2",
+   "systemctl stop dep1; systemctl is-active dep1 dep2",
+   "printf '%s\\n' '[Unit]' 'Description=First' '' '[Service]' 'Type=oneshot' 'ExecStart=/bin/false' > /etc/systemd/system/dep1.service; systemctl daemon-reload; systemctl start dep2; echo $?; systemctl is-active dep2; journalctl -u dep2 -n 2 -o cat",
+   "systemctl list-dependencies dep2 | head -n 2",
+   "sed -i 's/^Requires/Wants/' /etc/systemd/system/dep2.service; systemctl daemon-reload; systemctl start dep2; echo $?; systemctl is-active dep2; systemctl stop dep2; systemctl reset-failed"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "active\nactive\n",
+    "status": 0
+   },
+   {
+    "out": "inactive\ninactive\n",
+    "status": 3
+   },
+   {
+    "out": "A dependency job for dep2.service failed. See 'journalctl -xe' for details.\n1\ninactive\nDependency failed for dep2.service - Second.\ndep2.service: Job dep2.service/start failed with result 'dependency'.\n",
+    "status": 0
+   },
+   {
+    "out": "dep2.service\n× ├─dep1.service\n",
+    "status": 0
+   },
+   {
+    "out": "0\nactive\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "timers of my own",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "printf '[Unit]\\nDescription=My job\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/echo tick\\n' > /etc/systemd/system/my.service; printf '%s\\n' '[Unit]' 'Description=My timer' '' '[Timer]' 'OnActiveSec=1' 'AccuracySec=1us' '' '[Install]' 'WantedBy=timers.target' > /etc/systemd/system/my.timer; systemctl daemon-reload",
+   "systemctl enable --now my.timer; systemctl is-active my.timer; systemctl list-timers my.timer | tail -n 1",
+   "sleep 1.5; journalctl -u my -n 3 -o cat; systemctl status my.timer | sed -n '1,5p'",
+   "systemctl status my | sed -n '1,4p'",
+   "systemctl disable --now my.timer; systemctl is-active my.timer",
+   "printf '%s\\n' '[Timer]' 'OnCalendar=*-*-* 03:00' > /etc/systemd/system/my.timer; systemctl daemon-reload; systemctl start my.timer; systemctl status my.timer | sed -n '1,2p'; systemctl list-timers my.timer --no-legend | awk '{print $3,$4,$5}' | wc -w; systemctl show my.timer -p Unit -p Persistent; systemctl stop my.timer",
+   "printf '%s\\n' '[Timer]' 'OnCalender=daily' > /etc/systemd/system/my.timer; systemctl daemon-reload; systemctl start my.timer; echo $?",
+   "printf '%s\\n' '[Timer]' 'OnCalendar=25:00' > /etc/systemd/system/my.timer; systemctl daemon-reload; systemctl start my.timer; echo $?; journalctl -n 20 -o cat _PID=1 | grep -m1 calendar",
+   "systemd-analyze calendar 'Mon..Fri 9:00' daily weekly '*:0/15' '*-*-01 3:0' hourly | grep Normal",
+   "systemd-analyze calendar 'foo'; echo $?; systemd-analyze calendar; echo $?",
+   "systemd-analyze timespan 90min 1d2h 500ms",
+   "systemd-analyze timespan foo; echo $?"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Created symlink /etc/systemd/system/timers.target.wants/my.timer → /etc/systemd/system/my.timer.\nactive\nPass --all to see loaded but inactive timers, too.\n",
+    "status": 0
+   },
+   {
+    "out": "tick\nmy.service: Deactivated successfully.\nFinished my.service - My job.\n● my.timer - My timer\n     Loaded: loaded (/etc/systemd/system/my.timer; enabled; preset: enabled)\n     Active: active (elapsed) since WHEN\n    Trigger: n/a\n   Triggers: ● my.service\n",
+    "status": 0
+   },
+   {
+    "out": "○ my.service - My job\n     Loaded: loaded (/etc/systemd/system/my.service; static)\n     Active: inactive (dead) since WHEN\nTriggeredBy: ● my.timer\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/timers.target.wants/my.timer\".\ninactive\n",
+    "status": 3
+   },
+   {
+    "out": "● my.timer\n     Loaded: loaded (/etc/systemd/system/my.timer; static)\n3\nUnit=my.service\nPersistent=no\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start my.timer: Unit my.timer has a bad unit file setting.\nSee system logs and 'systemctl status my.timer' for details.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to start my.timer: Unit my.timer has a bad unit file setting.\nSee system logs and 'systemctl status my.timer' for details.\n1\n/etc/systemd/system/my.timer:2: Failed to parse calendar specification, ignoring: 25:00\n",
+    "status": 0
+   },
+   {
+    "out": "Normalized form: Mon..Fri *-*-* 09:00:00\nNormalized form: *-*-* 00:00:00\nNormalized form: Mon *-*-* 00:00:00\nNormalized form: *-*-* *:00/15:00\nNormalized form: *-*-01 03:00:00\nNormalized form: *-*-* *:00:00\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse calendar specification 'foo': Invalid argument\n1\nToo few arguments.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "Original: 90min\n      μs: 5400000000\n   Human: 1h 30min\n\nOriginal: 1d2h\n      μs: 93600000000\n   Human: 1d 2h\n\nOriginal: 500ms\n      μs: 500000\n   Human: 500ms\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to parse time span 'foo': Invalid argument\n1\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "targets and lists",
+  "user": "root",
+  "setup": "{ systemctl stop my.service my.timer bad.service loop.service once.service 'w@1.service' 'w@2.service'; systemctl disable my.service my.timer once.service; systemctl unmask cron atd; systemctl start cron atd; systemctl enable cron atd; systemctl set-default graphical.target; cd /etc/systemd/system && rm -rf my.* bad*.service loop*.service once.* w@* dep*.service cron.service cron.service.d; rm -f /usr/local/bin/{app,bad}.sh /etc/my.env /var/log/app.out; systemctl daemon-reload; systemctl reset-failed; sleep 0.2; journalctl --rotate --vacuum-time=1us; } >/dev/null 2>&1; systemctl restart cron atd 2>/dev/null; systemctl reset-failed cron; sleep 0.3; true",
+  "lines": [
+   "export SYSTEMD_PAGER=cat SYSTEMD_URLIFY=0",
+   "systemctl get-default",
+   "systemctl set-default multi-user.target; systemctl get-default; ls -l /etc/systemd/system/default.target | awk '{print $9,$10,$11}'",
+   "systemctl set-default graphical; systemctl get-default",
+   "systemctl list-unit-files cron.service atd.service",
+   "systemctl list-unit-files cron.service --no-legend; systemctl list-unit-files nosuch.service; echo $?",
+   "systemctl list-units cron.service atd.service",
+   "systemctl list-units --type=service cron.service --no-legend; systemctl list-units -t target multi-user.target --no-legend",
+   "systemctl list-units nosuch.service; echo $?",
+   "systemctl list-units --all --type=service 'cro*' --plain --no-legend",
+   "systemctl is-active cron atd nosuch; echo $?",
+   "systemctl is-enabled cron getty.target systemd-journald default.target; echo $?",
+   "systemctl list-dependencies cron | head -n 3",
+   "systemctl list-jobs",
+   "systemctl show-environment | grep -c PATH",
+   "systemctl status 1 | head -n 1"
+  ],
+  "ignore": [
+   [
+    "\\d{4}-\\d\\d-\\d\\dT[\\d:.]+[+-]\\d\\d:?\\d\\d",
+    "<ISO>"
+   ],
+   [
+    "\\[\\d+\\]",
+    "[PID]"
+   ],
+   [
+    "; now$",
+    ""
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE [A-Z]+; .* ago",
+    "WHEN"
+   ],
+   [
+    "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE( [A-Z]{3})?",
+    "WHEN"
+   ],
+   [
+    "PID: \\d+",
+    "PID: N"
+   ],
+   [
+    "Process: \\d+",
+    "Process: N"
+   ],
+   [
+    "(├─|└─)\\d+ ",
+    "$1N "
+   ],
+   [
+    "Tasks: (\\d+) \\(limit: \\d+\\)",
+    "Tasks: $1"
+   ],
+   [
+    "Memory: .*",
+    "Memory: X"
+   ],
+   [
+    "^ +CPU: .*\n",
+    ""
+   ],
+   [
+    "^.*\\((none|bad\\.sh|true)\\)\\[PID\\].*\n",
+    ""
+   ],
+   [
+    "^bad.service: (Failed to (locate|execute)|Failed at step).*\n",
+    ""
+   ],
+   [
+    "^Binding to IPv6.*\n",
+    ""
+   ],
+   [
+    "Duration: [\\d.]+(m?s|us|min.*)",
+    "Duration: X"
+   ],
+   [
+    "PID=\\d+",
+    "PID=N"
+   ],
+   [
+    "process \\d+ \\(",
+    "process N ("
+   ]
+  ],
+  "real": [
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "graphical.target\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target.\nmulti-user.target\n/etc/systemd/system/default.target -> /usr/lib/systemd/system/multi-user.target\n",
+    "status": 0
+   },
+   {
+    "out": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/graphical.target.\ngraphical.target\n",
+    "status": 0
+   },
+   {
+    "out": "UNIT FILE    STATE   PRESET\natd.service  enabled enabled\ncron.service enabled enabled\n\n2 unit files listed.\n",
+    "status": 0
+   },
+   {
+    "out": "cron.service enabled enabled\nUNIT FILE STATE PRESET\n\n0 unit files listed.\n1\n",
+    "status": 0
+   },
+   {
+    "out": "  UNIT         LOAD   ACTIVE SUB     DESCRIPTION\n  atd.service  loaded active running Deferred execution scheduler\n  cron.service loaded active running Regular background program processing daem…\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n2 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.\n",
+    "status": 0
+   },
+   {
+    "out": "  cron.service loaded active running Regular background program processing daem…\n  multi-user.target loaded active active Multi-User System\n",
+    "status": 0
+   },
+   {
+    "out": "  UNIT LOAD ACTIVE SUB DESCRIPTION\n\n0 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.\n0\n",
+    "status": 0
+   },
+   {
+    "out": "cron.service loaded active running Regular background program processing daemon\n",
+    "status": 0
+   },
+   {
+    "out": "active\nactive\ninactive\n0\n",
+    "status": 0
+   },
+   {
+    "out": "enabled\nstatic\nstatic\nalias\n0\n",
+    "status": 0
+   },
+   {
+    "out": "cron.service\n● ├─system.slice\n● └─sysinit.target\n",
+    "status": 0
+   },
+   {
+    "out": "No jobs running.\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "● init.scope - System and Service Manager\n",
+    "status": 0
+   }
+  ]
+ }
+]

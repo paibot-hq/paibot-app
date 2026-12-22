@@ -1,0 +1,1184 @@
+[
+ {
+  "name": "date formats",
+  "lines": [
+   "TZ=UTC date -d @0; date -d @0; date -u -d @0; date --utc --date=@1800000000",
+   "date -d '2027-01-18 09:05:07' '+%Y %m %d|%H %M %S|%y %b %B %a %A|%j %u %w|%e %k %l|%I %p %P'",
+   "date -d '2027-01-18 09:05:07' +%F; date -d '2027-01-18 09:05:07' +%T; date -d '2027-01-18 09:05:07' +%D; date -d '2027-01-18 09:05:07' +%R; date -d '2027-01-18 09:05:07' +%r; date -d '2027-01-18 09:05:07' +%c; date -d '2027-01-18 09:05:07' '+%x %X'",
+   "date -d '2027-01-18 09:05:07' '+%s %z %:z %::z %:::z %Z %N %3N %C %G %g %V %U %W %q %h'",
+   "date -d '2027-01-05 09:05:07' '+[%-d] [%_d] [%05d] [%-m/%-d] [%^a] [%#Z] [%10Y] [%-H] [%_H] [%+4Y]'",
+   "date -d '2027-01-18' '+a%nb%tc%%d %Q %'; date -d 2027-01-18 '+backup_%Y%m%d_%H%M%S.tar.gz'",
+   "date +%Y | grep -c '^20[0-9][0-9]$'; date '+%Y-%m-%d %H:%M:%S'; date | cut -c 21-23",
+   "date -I -d 2027-01-18; date -Iseconds -d '2027-01-18 09:00'; date -Ihours -d 2027-01-18; date -Iminutes -d 2027-01-18; date -Ins -d 2027-01-18; date -Idate -d 2027-01-18; date --iso-8601=seconds -d 2027-01-18; date -Ifoo",
+   "date -R -d '2027-01-18 09:00'; date --rfc-email -d 2027-01-18; date --rfc-3339=date -d 2027-01-18; date --rfc-3339=seconds -d 2027-01-18; date --rfc-3339=ns -d 2027-01-18; date --rfc-3339=x",
+   "touch -d '2026-12-24 18:30' f; date -r f; date -r f +%F; date -r nofile; date -r f -d now; date -r",
+   "TZ=UTC date -d '2027-01-18 09:00 JST'; TZ=America/New_York date -d '2027-07-01 00:00 UTC'; TZ=Europe/London date -d '2027-07-01 00:00 UTC' '+%F %T %Z %z'; TZ=Asia/Kolkata date -d '2027-01-18 00:00 UTC' '+%T %Z'; TZ=America/Los_Angeles date -d '2027-01-18T00:00:00Z' '+%F %T %Z'",
+   "TZ=Nowhere/Land date -d '2027-01-18 00:00 UTC'; TZ='JST-9' date -d @0 '+%F %T %Z'; TZ= date -d @0; date -d 'TZ=\"America/New_York\" 2027-01-18 09:00' '+%F %T %Z'"
+  ],
+  "real": [
+   {
+    "out": "Thu DATE UTC 1970\nThu DATE JST 1970\nThu DATE UTC 1970\nFri DATE UTC 2027\n",
+    "status": 0
+   },
+   {
+    "out": "2027 01 18|09 05 07|27 Jan January Mon Monday|018 1 1|18  9  9|09 AM am\n",
+    "status": 0
+   },
+   {
+    "out": "2027-01-18\n09:05:07\n01/18/27\n09:05\n09:05:07 AM\nMon DATE 2027\n01/18/27 09:05:07\n",
+    "status": 0
+   },
+   {
+    "out": "1800230707 +0900 +09:00 +09:00:00 +09 JST 000000000 000 20 2027 27 03 03 03 1 Jan\n",
+    "status": 0
+   },
+   {
+    "out": "[5] [ 5] [00005] [1/5] [TUE] [jst] [0000002027] [9] [ 9] [2027]\n",
+    "status": 0
+   },
+   {
+    "out": "a\nb\tc%d %Q %\nbackup_20270118_000000.tar.gz\n",
+    "status": 0
+   },
+   {
+    "out": "1\nDATE\nJST\n",
+    "status": 0
+   },
+   {
+    "out": "2027-01-18\n2027-01-18T09:00:00+09:00\n2027-01-18T00+09:00\n2027-01-18T00:00+09:00\n2027-01-18T00:00:00,000000000+09:00\n2027-01-18\n2027-01-18T00:00:00+09:00\ndate: invalid argument ‘foo’ for ‘--iso-8601’\nValid arguments are:\n  - ‘hours’\n  - ‘minutes’\n  - ‘date’\n  - ‘seconds’\n  - ‘ns’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Mon, 18 Jan 2027 09:00:00 +0900\nMon, 18 Jan 2027 00:00:00 +0900\n2027-01-18\nDATE+09:00\nDATE+09:00\ndate: invalid argument ‘x’ for ‘--rfc-3339’\nValid arguments are:\n  - ‘date’\n  - ‘seconds’\n  - ‘ns’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Thu DATE JST 2026\n2026-12-24\ndate: nofile: No such file or directory\ndate: the options to specify dates for printing are mutually exclusive\nTry 'date --help' for more information.\ndate: option requires an argument -- 'r'\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Mon DATE UTC 2027\nWed DATE EDT 2027\nDATE BST +0100\n05:30:00 IST\nDATE PST\n",
+    "status": 0
+   },
+   {
+    "out": "Mon DATE Nowhere 2027\nDATE JST\nThu DATE UTC 1970\nDATE JST\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "date phrases",
+  "lines": [
+   "for d in '2027-01-31 +1 month' '2027-01-18 +3 days' '2027-01-18 -1 week' '2027-01-18 3 days ago' '2027-01-18 next year' '2027-01-18 12:00 +2 hours' '2027-01-18 last month'; do date -d \"$d\" '+%Y/%m/%d %H:%M'; done",
+   "for d in 'Jan 18 2027' '18 Jan 2027' '18-Jan-2027' '1/18/2027' '20270118' '2027/01/18' 'January 18, 2027' 'Mon, 18 Jan 2027 09:00:00 +0900' '20270118 0930' '2027-01-18T09:30' '2027-01-18T09:30:15+00:00' '18 January 2027 5pm' '2027-01-18 5:30 pm'; do date -d \"$d\" '+%Y/%m/%d %H:%M:%S'; done",
+   "[ $(date -d tomorrow +%s) -gt $(date +%s) ] && echo ok; [ $(date -d 'yesterday' +%F) = $(date -d '1 day ago' +%F) ] && echo ok; [ $(date -d 'next monday' +%u) = 1 ] && echo mon; [ $(date -d 'last friday' +%u) = 5 ] && echo fri; date -d 'tomorrow 09:00' +%H:%M; date -d 'noon' +%H:%M; date -d 'midnight' +%H:%M; date -d 'monday' +%a",
+   "date -d '2027-02-29'; date -d hogehoge; date -d '2027-13-01'; date -d '25:00'; date -d '2027-01-18 9:61'; date --date='32 Jan'",
+   "date -d ''  +%H:%M; date -d '@1700000000.5' '+%s'; date -d '@1700000000' +%F",
+   "date -d '2024-02-28 +1 day' +%F; date -d '2024-03-01 -1 day' +%F; date -d \"$(date -d '2027-02-01' +%Y-%m-01) -1 day\" +%d",
+   "a=$(date -d 2027-03-31 +%s); b=$(date -d 2027-01-18 +%s); echo $(( (a-b)/86400 ))",
+   "printf '2027-01-18\\n2027-02-03 10:00\\nbad\\n@0\\n' > l; date -f l '+%a %d'; echo $?; date --file=nofile; date -f - +%j < l",
+   "date -d '2027-01-18 09:00 next day' +%F; date -d '2027-01-18 09:00:00.123456789' +%T; date -d 'last day' +%H | grep -c :; date -d '1 fortnight ago 2027-01-18' +%F; date -d '2027-01-18 90 minutes' +%R; date -d '2027-01-18 -90 sec' +%T"
+  ],
+  "real": [
+   {
+    "out": "2027/03/03 00:00\n2027/01/21 00:00\n2027/01/11 00:00\n2027/01/15 00:00\n2028/01/18 00:00\n2027/01/18 20:00\n2026/12/18 00:00\n",
+    "status": 0
+   },
+   {
+    "out": "2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 00:00:00\n2027/01/18 09:00:00\n2027/01/18 09:30:00\n2027/01/18 09:30:00\n2027/01/18 18:30:15\n2027/01/18 17:00:00\n2027/01/18 17:30:00\n",
+    "status": 0
+   },
+   {
+    "out": "ok\nok\nmon\nfri\n09:00\ndate: invalid date ‘noon’\ndate: invalid date ‘midnight’\nMon\n",
+    "status": 0
+   },
+   {
+    "out": "date: invalid date ‘2027-02-29’\ndate: invalid date ‘hogehoge’\ndate: invalid date ‘2027-13-01’\ndate: invalid date ‘25:00’\ndate: invalid date ‘2027-01-18 9:61’\ndate: invalid date ‘32 Jan’\n",
+    "status": 1
+   },
+   {
+    "out": "00:00\n1700000000\n2023-11-15\n",
+    "status": 0
+   },
+   {
+    "out": "2024-02-29\n2024-02-29\n31\n",
+    "status": 0
+   },
+   {
+    "out": "72\n",
+    "status": 0
+   },
+   {
+    "out": "Mon 18\nWed 03\ndate: invalid date ‘bad’\nThu 01\n1\ndate: nofile: No such file or directory\n018\n034\ndate: invalid date ‘bad’\n001\n",
+    "status": 1
+   },
+   {
+    "out": "2027-01-19\n09:00:00\n0\n2027-01-04\n01:30\n23:58:30\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "date mistakes",
+  "lines": [
+   "date -x",
+   "date --foo",
+   "date 2027-01-18",
+   "date foo bar",
+   "date %Y",
+   "date + %Y",
+   "date +%Y +%m",
+   "date -d",
+   "date +%Y-%m-%d %H:%M",
+   "date -s '2027-01-18 09:00'",
+   "date 011809002027",
+   "date -d x -s y",
+   "date --set=foo",
+   "date -I -R -d 2027-01-18",
+   "date -s hogehoge; date +'%F %T' extra",
+   "date --version | head -n 1",
+   "date -d '2027-01-18' -d '2027-01-19' +%F",
+   "date --resolution"
+  ],
+  "real": [
+   {
+    "out": "date: invalid option -- 'x'\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: unrecognized option '--foo'\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: invalid date ‘2027-01-18’\n",
+    "status": 1
+   },
+   {
+    "out": "date: extra operand ‘bar’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: invalid date ‘%Y’\n",
+    "status": 1
+   },
+   {
+    "out": "date: extra operand ‘%Y’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: extra operand ‘+%m’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: option requires an argument -- 'd'\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: extra operand ‘%H:%M’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: cannot set date: Operation not permitted\nMon DATE JST 2027\n",
+    "status": 1
+   },
+   {
+    "out": "date: cannot set date: Operation not permitted\nMon DATE JST 2027\n",
+    "status": 1
+   },
+   {
+    "out": "date: the options to print and set the time may not be used together\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date: invalid date ‘foo’\n",
+    "status": 1
+   },
+   {
+    "out": "date: multiple output formats specified\n",
+    "status": 1
+   },
+   {
+    "out": "date: invalid date ‘hogehoge’\ndate: extra operand ‘extra’\nTry 'date --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "date (GNU coreutils) 9.4\n",
+    "status": 0
+   },
+   {
+    "out": "2027-01-19\n",
+    "status": 0
+   },
+   {
+    "out": "0.000000001\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "time zone",
+  "user": "root",
+  "setup": "ln -sf /usr/share/zoneinfo/Asia/Tokyo /etc/localtime; echo Asia/Tokyo > /etc/timezone",
+  "lines": [
+   "ls -l /etc/localtime | awk '{print $1,$3,$4,$9,$10,$11}'; cat /etc/timezone; readlink -f /etc/localtime; readlink /etc/localtime",
+   "timedatectl | sed 's/: .*//'; timedatectl | grep zone",
+   "timedatectl set-timezone UTC; echo $?; readlink /etc/localtime; cat /etc/timezone; timedatectl | grep zone; date +%Z",
+   "timedatectl set-timezone Asia/Tokio; timedatectl set-timezone; timedatectl set-timezone tokyo; timedatectl set-timezone Asia/Tokyo; date +%Z; cat /etc/timezone; readlink /etc/localtime",
+   "timedatectl set-timezone America/New_York; timedatectl show | grep -v -e NTPSync -e NTP= -e USec; date -d '2027-01-18 09:00 UTC' '+%T %Z'; timedatectl set-timezone Asia/Tokyo",
+   "timedatectl show -p Timezone; timedatectl show -p Timezone --value; ln -sf /usr/share/zoneinfo/Europe/London /etc/localtime; cat /etc/timezone; date -d '2027-01-18' +%Z; ln -sf /usr/share/zoneinfo/Asia/Tokyo /etc/localtime",
+   "timedatectl list-timezones | grep -c . | awk '{print ($1>300)}'; timedatectl list-timezones | grep Tokyo; timedatectl list-timezones | grep -i york; timedatectl list-timezones | head -n 5",
+   "ls /usr/share/zoneinfo/Asia/Tokyo; ls -d /usr/share/zoneinfo/Asia; TZ=:/usr/share/zoneinfo/Asia/Tokyo date -d @0 +%Z",
+   "timedatectl foo",
+   "timedatectl -x",
+   "timedatectl show --property=LocalRTC; timedatectl show -a | cut -d= -f1; timedatectl show -p Foo; timedatectl show foo; timedatectl set-ntp true --foo",
+   "timedatectl set-ntp maybe; timedatectl set-ntp; timedatectl set-time; timedatectl set-time foo; timedatectl set-local-rtc 5",
+   "timedatectl status foo; timedatectl list-timezones foo | head -n 1; timedatectl --version | head -n 1 | cut -c1-11",
+   {
+    "run": "timedatectl timesync-status",
+    "skip": "コンテナでは時刻合わせのサービスが動かない"
+   },
+   {
+    "run": "timedatectl show-timesync",
+    "skip": "コンテナでは時刻合わせのサービスが動かない"
+   },
+   "timedatectl set-local-rtc 1; timedatectl | tail -n 8; timedatectl set-local-rtc 0; timedatectl | tail -n 1",
+   "timedatectl set-ntp true"
+  ],
+  "real": [
+   {
+    "out": "lrwxrwxrwx root root /etc/localtime -> /usr/share/zoneinfo/Asia/Tokyo\nAsia/Tokyo\n/usr/share/zoneinfo/Asia/Tokyo\n/usr/share/zoneinfo/Asia/Tokyo\n",
+    "status": 0
+   },
+   {
+    "out": "               Local time\n           Universal time\n                 RTC time\n                Time zone\nSystem clock synchronized\n              NTP service\n          RTC in local TZ\n                Time zone: Asia/Tokyo (JST, +0900)\n",
+    "status": 0
+   },
+   {
+    "out": "0\n/usr/share/zoneinfo/UTC\nAsia/Tokyo\n                Time zone: UTC (UTC, +0000)\nUTC\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to set time zone: Invalid or not installed time zone 'Asia/Tokio'\nToo few arguments.\nFailed to set time zone: Invalid or not installed time zone 'tokyo'\nJST\nAsia/Tokyo\n/usr/share/zoneinfo/Asia/Tokyo\n",
+    "status": 0
+   },
+   {
+    "out": "Timezone=America/New_York\nLocalRTC=no\n04:00:00 EST\n",
+    "status": 0
+   },
+   {
+    "out": "Timezone=Asia/Tokyo\nAsia/Tokyo\nAsia/Tokyo\nGMT\n",
+    "status": 0
+   },
+   {
+    "out": "1\nAsia/Tokyo\nAmerica/New_York\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis_Ababa\nAfrica/Algiers\nAfrica/Asmara\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/share/zoneinfo/Asia/Tokyo\n/usr/share/zoneinfo/Asia\nJST\n",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb 'foo', did you mean 'show'?\n",
+    "status": 1
+   },
+   {
+    "out": "timedatectl: invalid option -- 'x'\n",
+    "status": 1
+   },
+   {
+    "out": "LocalRTC=no\nTimezone\nLocalRTC\nCanNTP\nNTP\nNTPSynchronized\nTimeUSec\nRTCTimeUSec\nToo many arguments.\ntimedatectl: unrecognized option '--foo'\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to parse NTP setting 'maybe': Invalid argument\nToo few arguments.\nToo few arguments.\nFailed to parse time specification 'foo': Invalid argument\nFailed to parse local RTC setting '5': Invalid argument\n",
+    "status": 1
+   },
+   {
+    "out": "Too many arguments.\nToo many arguments.\nsystemd 255\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to query server: The name org.freedesktop.timesync1 was not provided by any .service files\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to parse bus message: No route to host\n",
+    "status": 1
+   },
+   {
+    "out": "          RTC in local TZ: yes\n\nWarning: The system is configured to read the RTC time in the local time zone.\n         This mode cannot be fully supported. It will create various problems\n         with time zone changes and daylight saving time adjustments. The RTC\n         time is never updated, it relies on external facilities to maintain it.\n         If at all possible, use RTC in UTC by calling\n         'timedatectl set-local-rtc 0'.\n          RTC in local TZ: no\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "timedatectl as student",
+  "setup": "timedatectl set-timezone Asia/Tokyo; timedatectl set-ntp true",
+  "lines": [
+   "timedatectl set-timezone UTC",
+   "timedatectl set-ntp false",
+   "timedatectl set-time 12:00",
+   "sudo timedatectl set-timezone UTC; date +%Z; sudo timedatectl set-timezone Asia/Tokyo; date +%Z",
+   "timedatectl | grep zone",
+   "hwclock",
+   "hwclock -r",
+   {
+    "run": "sudo hwclock",
+    "skip": "コンテナからは時計の部品が見えない"
+   },
+   {
+    "run": "sudo hwclock --show",
+    "skip": "コンテナからは時計の部品が見えない"
+   },
+   "hwclock --foo",
+   "hwclock foo",
+   "hwclock -w",
+   "hwclock --version"
+  ],
+  "real": [
+   {
+    "out": "Failed to set time zone: Interactive authentication required.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to set ntp: Interactive authentication required.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to set time: Automatic time synchronization is enabled\n",
+    "status": 1
+   },
+   {
+    "out": "UTC\nJST\n",
+    "status": 0
+   },
+   {
+    "out": "                Time zone: Asia/Tokyo (JST, +0900)\n",
+    "status": 0
+   },
+   {
+    "out": "hwclock: Cannot access the Hardware Clock via any known method.\nhwclock: Use the --verbose option to see the details of our search for an access method.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: Cannot access the Hardware Clock via any known method.\nhwclock: Use the --verbose option to see the details of our search for an access method.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: Cannot access the Hardware Clock via any known method.\nhwclock: Use the --verbose option to see the details of our search for an access method.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: Cannot access the Hardware Clock via any known method.\nhwclock: Use the --verbose option to see the details of our search for an access method.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: unrecognized option '--foo'\nTry 'hwclock --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: 1 too many arguments given\nTry 'hwclock --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock: Cannot access the Hardware Clock via any known method.\nhwclock: Use the --verbose option to see the details of our search for an access method.\n",
+    "status": 1
+   },
+   {
+    "out": "hwclock from util-linux 2.39.3\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "cal",
+  "lines": [
+   "cal 1 2027",
+   "cal 2027",
+   "cal -3 1 2027",
+   "cal 2 2028 | cat",
+   "cal -y 2027 | head -n 10",
+   "ncal 1 2027",
+   "cal -m 1 2027",
+   "cal -m 3 | cat | tail -n +2 | head -n 1",
+   "cal 13 2027",
+   "cal 0",
+   "cal foo",
+   "cal 1 2 2027 4",
+   "cal -x",
+   "cal 9 1752",
+   "cal january 2027",
+   "cal jan 2027",
+   "cal -1 1 2027",
+   "cal -A 1 -B 1 1 2027",
+   "ncal -b 1 2027",
+   "ncal -M 1 2027",
+   "ncal -w 1 2027",
+   "cal | head -n 1 | grep -c \"$(date +'%B %Y')\"",
+   "cal -j 1 2027",
+   "cal 10000",
+   "cal -h 1 2027",
+   "cal -N 1 2027",
+   "ncal -bM 1 2027",
+   "ncal -e 2027",
+   "cal 2027 1",
+   "cal -3 5 2027 | head -n 4",
+   "cal -A 1 1 2027 | head -n 3",
+   "cal -A 5 10 2027 | tail -n 9",
+   "cal -B 2 5 2027 | head -n 2",
+   "ncal -3 5 2027",
+   "ncal 2027",
+   "ncal -A 2 1 2027",
+   "ncal -j 1 2027",
+   "cal -j 2027 | head -n 14",
+   "cal -j -3 5 2027",
+   "ncal -w 2027 | head -n 12",
+   "cal -d 2027-01; cal -d foo",
+   "cal -m foo; cal 1 foo; ncal foo; ncal 13 2027",
+   "ncal -H 2027-01-18 1 2027",
+   "LANG=ja_JP.UTF-8 cal 1 2027; LANG=ja_JP.UTF-8 ncal 1 2027; LANG=ja_JP.UTF-8 cal 2027 | head -n 4",
+   "cal -A; cal -S 1 2027",
+   "cal 2 1; cal 2 1900 | tail -n 3; cal 2 2000 | tail -n 3"
+  ],
+  "real": [
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "                            2027\n      January               February               March\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                1  2      1  2  3  4  5  6      1  2  3  4  5  6\n 3  4  5  6  7  8  9   7  8  9 10 11 12 13   7  8  9 10 11 12 13\n10 11 12 13 14 15 16  14 15 16 17 18 19 20  14 15 16 17 18 19 20\n17 18 19 20 21 22 23  21 22 23 24 25 26 27  21 22 23 24 25 26 27\n24 25 26 27 28 29 30  28                    28 29 30 31\n31\n\n       April                  May                   June\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n             1  2  3                     1         1  2  3  4  5\n 4  5  6  7  8  9 10   2  3  4  5  6  7  8   6  7  8  9 10 11 12\n11 12 13 14 15 16 17   9 10 11 12 13 14 15  13 14 15 16 17 18 19\n18 19 20 21 22 23 24  16 17 18 19 20 21 22  20 21 22 23 24 25 26\n25 26 27 28 29 30     23 24 25 26 27 28 29  27 28 29 30\n                      30 31\n\n        July                 August              September\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n             1  2  3   1  2  3  4  5  6  7            1  2  3  4\n 4  5  6  7  8  9 10   8  9 10 11 12 13 14   5  6  7  8  9 10 11\n11 12 13 14 15 16 17  15 16 17 18 19 20 21  12 13 14 15 16 17 18\n18 19 20 21 22 23 24  22 23 24 25 26 27 28  19 20 21 22 23 24 25\n25 26 27 28 29 30 31  29 30 31              26 27 28 29 30\n\n\n      October               November              December\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                1  2      1  2  3  4  5  6            1  2  3  4\n 3  4  5  6  7  8  9   7  8  9 10 11 12 13   5  6  7  8  9 10 11\n10 11 12 13 14 15 16  14 15 16 17 18 19 20  12 13 14 15 16 17 18\n17 18 19 20 21 22 23  21 22 23 24 25 26 27  19 20 21 22 23 24 25\n24 25 26 27 28 29 30  28 29 30              26 27 28 29 30 31\n31\n",
+    "status": 0
+   },
+   {
+    "out": "   December 2026          January 2027         February 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n       1  2  3  4  5                  1  2      1  2  3  4  5  6\n 6  7  8  9 10 11 12   3  4  5  6  7  8  9   7  8  9 10 11 12 13\n13 14 15 16 17 18 19  10 11 12 13 14 15 16  14 15 16 17 18 19 20\n20 21 22 23 24 25 26  17 18 19 20 21 22 23  21 22 23 24 25 26 27\n27 28 29 30 31        24 25 26 27 28 29 30  28\n                      31\n",
+    "status": 0
+   },
+   {
+    "out": "   February 2028\nSu Mo Tu We Th Fr Sa\n       1  2  3  4  5\n 6  7  8  9 10 11 12\n13 14 15 16 17 18 19\n20 21 22 23 24 25 26\n27 28 29\n\n",
+    "status": 0
+   },
+   {
+    "out": "                            2027\n      January               February               March\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                1  2      1  2  3  4  5  6      1  2  3  4  5  6\n 3  4  5  6  7  8  9   7  8  9 10 11 12 13   7  8  9 10 11 12 13\n10 11 12 13 14 15 16  14 15 16 17 18 19 20  14 15 16 17 18 19 20\n17 18 19 20 21 22 23  21 22 23 24 25 26 27  21 22 23 24 25 26 27\n24 25 26 27 28 29 30  28                    28 29 30 31\n31\n\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu     3 10 17 24 31\nMo     4 11 18 25\nTu     5 12 19 26\nWe     6 13 20 27\nTh     7 14 21 28\nFr  1  8 15 22 29\nSa  2  9 16 23 30\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "Su Mo Tu We Th Fr Sa\n",
+    "status": 0
+   },
+   {
+    "out": "cal: 13 is neither a month number (1..12) nor a name\n",
+    "status": 64
+   },
+   {
+    "out": "cal: year `0' not in range 1..9999\n",
+    "status": 64
+   },
+   {
+    "out": "cal: not a valid year foo\n",
+    "status": 64
+   },
+   {
+    "out": "Usage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\n",
+    "status": 64
+   },
+   {
+    "out": "cal: invalid option -- 'x'\nUsage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\n",
+    "status": 64
+   },
+   {
+    "out": "   September 1752\nSu Mo Tu We Th Fr Sa\n       1  2 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n\n\n\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "   December 2026          January 2027         February 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n       1  2  3  4  5                  1  2      1  2  3  4  5  6\n 6  7  8  9 10 11 12   3  4  5  6  7  8  9   7  8  9 10 11 12 13\n13 14 15 16 17 18 19  10 11 12 13 14 15 16  14 15 16 17 18 19 20\n20 21 22 23 24 25 26  17 18 19 20 21 22 23  21 22 23 24 25 26 27\n27 28 29 30 31        24 25 26 27 28 29 30  28\n                      31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nMo     4 11 18 25\nTu     5 12 19 26\nWe     6 13 20 27\nTh     7 14 21 28\nFr  1  8 15 22 29\nSa  2  9 16 23 30\nSu  3 10 17 24 31\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu     3 10 17 24 31\nMo     4 11 18 25\nTu     5 12 19 26\nWe     6 13 20 27\nTh     7 14 21 28\nFr  1  8 15 22 29\nSa  2  9 16 23 30\n   52  1  2  3  4  5\n",
+    "status": 0
+   },
+   {
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "out": "       January 2027\n Su  Mo  Tu  We  Th  Fr  Sa\n                      1   2\n  3   4   5   6   7   8   9\n 10  11  12  13  14  15  16\n 17  18  19  20  21  22  23\n 24  25  26  27  28  29  30\n 31\n",
+    "status": 0
+   },
+   {
+    "out": "cal: year `10000' not in range 1..9999\n",
+    "status": 64
+   },
+   {
+    "out": "Usage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\n",
+    "status": 64
+   },
+   {
+    "out": "cal: invalid option -- 'N'\nUsage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\n",
+    "status": 64
+   },
+   {
+    "out": "    January 2027\nMo Tu We Th Fr Sa Su\n             1  2  3\n 4  5  6  7  8  9 10\n11 12 13 14 15 16 17\n18 19 20 21 22 23 24\n25 26 27 28 29 30 31\n\n",
+    "status": 0
+   },
+   {
+    "out": "03/28/27\n",
+    "status": 0
+   },
+   {
+    "out": "cal: 2027 is neither a month number (1..12) nor a name\n",
+    "status": 64
+   },
+   {
+    "out": "                            2027\n       April                  May                   June\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n             1  2  3                     1         1  2  3  4  5\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027         February 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                1  2      1  2  3  4  5  6\n",
+    "status": 0
+   },
+   {
+    "out": "                            2028\n      January               February               March\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n                   1         1  2  3  4  5            1  2  3  4\n 2  3  4  5  6  7  8   6  7  8  9 10 11 12   5  6  7  8  9 10 11\n 9 10 11 12 13 14 15  13 14 15 16 17 18 19  12 13 14 15 16 17 18\n16 17 18 19 20 21 22  20 21 22 23 24 25 26  19 20 21 22 23 24 25\n23 24 25 26 27 28 29  27 28 29              26 27 28 29 30 31\n30 31\n",
+    "status": 0
+   },
+   {
+    "out": "     March 2027            April 2027             May 2027\nSu Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa  Su Mo Tu We Th Fr Sa\n",
+    "status": 0
+   },
+   {
+    "out": "    April 2027        May 2027          June 2027\nSu     4 11 18 25        2  9 16 23 30     6 13 20 27\nMo     5 12 19 26        3 10 17 24 31     7 14 21 28\nTu     6 13 20 27        4 11 18 25     1  8 15 22 29\nWe     7 14 21 28        5 12 19 26     2  9 16 23 30\nTh  1  8 15 22 29        6 13 20 27     3 10 17 24\nFr  2  9 16 23 30        7 14 21 28     4 11 18 25\nSa  3 10 17 24        1  8 15 22 29     5 12 19 26\n",
+    "status": 0
+   },
+   {
+    "out": "                                  2027\n    January           February          March             April\nSu     3 10 17 24 31     7 14 21 28        7 14 21 28        4 11 18 25\nMo     4 11 18 25     1  8 15 22        1  8 15 22 29        5 12 19 26\nTu     5 12 19 26     2  9 16 23        2  9 16 23 30        6 13 20 27\nWe     6 13 20 27     3 10 17 24        3 10 17 24 31        7 14 21 28\nTh     7 14 21 28     4 11 18 25        4 11 18 25        1  8 15 22 29\nFr  1  8 15 22 29     5 12 19 26        5 12 19 26        2  9 16 23 30\nSa  2  9 16 23 30     6 13 20 27        6 13 20 27        3 10 17 24\n\n    May               June              July              August\nSu     2  9 16 23 30     6 13 20 27        4 11 18 25     1  8 15 22 29\nMo     3 10 17 24 31     7 14 21 28        5 12 19 26     2  9 16 23 30\nTu     4 11 18 25     1  8 15 22 29        6 13 20 27     3 10 17 24 31\nWe     5 12 19 26     2  9 16 23 30        7 14 21 28     4 11 18 25\nTh     6 13 20 27     3 10 17 24        1  8 15 22 29     5 12 19 26\nFr     7 14 21 28     4 11 18 25        2  9 16 23 30     6 13 20 27\nSa  1  8 15 22 29     5 12 19 26        3 10 17 24 31     7 14 21 28\n\n    September         October           November          December\nSu     5 12 19 26        3 10 17 24 31     7 14 21 28        5 12 19 26\nMo     6 13 20 27        4 11 18 25     1  8 15 22 29        6 13 20 27\nTu     7 14 21 28        5 12 19 26     2  9 16 23 30        7 14 21 28\nWe  1  8 15 22 29        6 13 20 27     3 10 17 24        1  8 15 22 29\nTh  2  9 16 23 30        7 14 21 28     4 11 18 25        2  9 16 23 30\nFr  3 10 17 24        1  8 15 22 29     5 12 19 26        3 10 17 24 31\nSa  4 11 18 25        2  9 16 23 30     6 13 20 27        4 11 18 25\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027      February 2027     March 2027\nSu     3 10 17 24 31     7 14 21 28        7 14 21 28\nMo     4 11 18 25     1  8 15 22        1  8 15 22 29\nTu     5 12 19 26     2  9 16 23        2  9 16 23 30\nWe     6 13 20 27     3 10 17 24        3 10 17 24 31\nTh     7 14 21 28     4 11 18 25        4 11 18 25\nFr  1  8 15 22 29     5 12 19 26        5 12 19 26\nSa  2  9 16 23 30     6 13 20 27        6 13 20 27\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu       3  10  17  24  31\nMo       4  11  18  25\nTu       5  12  19  26\nWe       6  13  20  27\nTh       7  14  21  28\nFr   1   8  15  22  29\nSa   2   9  16  23  30\n",
+    "status": 0
+   },
+   {
+    "out": "                         2027\n          January                     February\n Su  Mo  Tu  We  Th  Fr  Sa   Su  Mo  Tu  We  Th  Fr  Sa\n                      1   2       32  33  34  35  36  37\n  3   4   5   6   7   8   9   38  39  40  41  42  43  44\n 10  11  12  13  14  15  16   45  46  47  48  49  50  51\n 17  18  19  20  21  22  23   52  53  54  55  56  57  58\n 24  25  26  27  28  29  30   59\n 31\n\n           March                        April\n Su  Mo  Tu  We  Th  Fr  Sa   Su  Mo  Tu  We  Th  Fr  Sa\n     60  61  62  63  64  65                   91  92  93\n 66  67  68  69  70  71  72   94  95  96  97  98  99 100\n",
+    "status": 0
+   },
+   {
+    "out": "        April 2027                    May 2027\n Su  Mo  Tu  We  Th  Fr  Sa   Su  Mo  Tu  We  Th  Fr  Sa\n                 91  92  93                          121\n 94  95  96  97  98  99 100  122 123 124 125 126 127 128\n101 102 103 104 105 106 107  129 130 131 132 133 134 135\n108 109 110 111 112 113 114  136 137 138 139 140 141 142\n115 116 117 118 119 120      143 144 145 146 147 148 149\n                             150 151\n\n         June 2027\n Su  Mo  Tu  We  Th  Fr  Sa\n        152 153 154 155 156\n157 158 159 160 161 162 163\n164 165 166 167 168 169 170\n171 172 173 174 175 176 177\n178 179 180 181\n\n",
+    "status": 0
+   },
+   {
+    "out": "                                  2027\n    January           February          March             April\nSu     3 10 17 24 31     7 14 21 28        7 14 21 28        4 11 18 25\nMo     4 11 18 25     1  8 15 22        1  8 15 22 29        5 12 19 26\nTu     5 12 19 26     2  9 16 23        2  9 16 23 30        6 13 20 27\nWe     6 13 20 27     3 10 17 24        3 10 17 24 31        7 14 21 28\nTh     7 14 21 28     4 11 18 25        4 11 18 25        1  8 15 22 29\nFr  1  8 15 22 29     5 12 19 26        5 12 19 26        2  9 16 23 30\nSa  2  9 16 23 30     6 13 20 27        6 13 20 27        3 10 17 24\n   52  1  2  3  4  5  5  6  7  8  9     9 10 11 12 13    13 14 15 16 17\n\n    May               June              July              August\n",
+    "status": 0
+   },
+   {
+    "out": "    January 2027\nSu Mo Tu We Th Fr Sa\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\ncal: year `0' not in range 1..9999\n",
+    "status": 64
+   },
+   {
+    "out": "cal: foo is neither a month number (1..12) nor a name\ncal: not a valid year foo\nncal: not a valid year foo\nncal: 13 is neither a month number (1..12) nor a name\n",
+    "status": 64
+   },
+   {
+    "out": "    January 2027\nSu     3 10 17 24 31\nMo     4 11 18 25\nTu     5 12 19 26\nWe     6 13 20 27\nTh     7 14 21 28\nFr  1  8 15 22 29\nSa  2  9 16 23 30\n",
+    "status": 0
+   },
+   {
+    "out": "      1月 2027\n日 月 火 水 木 金 土\n                1  2\n 3  4  5  6  7  8  9\n10 11 12 13 14 15 16\n17 18 19 20 21 22 23\n24 25 26 27 28 29 30\n31\n    1月 2027\n日      3 10 17 24 31\n月      4 11 18 25\n火      5 12 19 26\n水      6 13 20 27\n木      7 14 21 28\n金   1  8 15 22 29\n土   2  9 16 23 30\n                            2027\n         1月                    2月                    3月\n日 月 火 水 木 金 土  日 月 火 水 木 金 土  日 月 火 水 木 金 土\n                1  2      1  2  3  4  5  6      1  2  3  4  5  6\n",
+    "status": 0
+   },
+   {
+    "out": "cal: option requires an argument -- 'A'\nUsage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\nUsage: cal [general options] [-jy] [[month] year]\n       cal [general options] [-j] [-m month] [year]\n       ncal -C [general options] [-jy] [[month] year]\n       ncal -C [general options] [-j] [-m month] [year]\n       ncal [general options] [-bhJjpwySM] [-H yyyy-mm-dd] [-s country_code] [-W number of days] [[month] year]\n       ncal [general options] [-Jeo] [year]\nGeneral options: [-31] [-A months] [-B months] [-d yyyy-mm]\n",
+    "status": 64
+   },
+   {
+    "out": "     February 1\nSu Mo Tu We Th Fr Sa\n       1  2  3  4  5\n 6  7  8  9 10 11 12\n13 14 15 16 17 18 19\n20 21 22 23 24 25 26\n27 28\n\n18 19 20 21 22 23 24\n25 26 27 28\n\n20 21 22 23 24 25 26\n27 28 29\n\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locale",
+  "setup": "sed -i 's/^[a-z]/# &/' /etc/locale.gen; locale-gen >/dev/null 2>&1; echo LANG=C.UTF-8 > /etc/default/locale",
+  "lines": [
+   "locale",
+   "locale -a",
+   "locale -k LC_NUMERIC | head -n 2; locale -k LC_TIME | head -n 9; locale -c charmap; locale -ck charmap; locale decimal_point thousands_sep; LC_ALL=ja_JP.UTF-8 locale -k LC_TIME | head -n 9; LC_ALL=ja_JP.UTF-8 locale currency_symbol yesexpr date_fmt; locale d_fmt d_t_fmt t_fmt mon",
+   "LC_ALL=de_DE.UTF-8; echo $LC_ALL; unset LC_ALL; export LC_TIME=fr_FR.UTF-8; unset LC_TIME; export LANG=de_DE.UTF-8; locale | head -n 3; export LANG=C.UTF-8",
+   "locale charmap",
+   "locale LANG; locale -k LC_TIME | head -n 3; locale date_fmt",
+   "LC_ALL=ja_JP.UTF-8 locale; LC_ALL=ja_JP.UTF-8 locale charmap",
+   "LANG=ja_JP.UTF-8 LC_TIME=C locale",
+   "LANG= locale",
+   "LANG=de_DE.UTF-8 locale",
+   "LC_ALL=xx_YY locale | tail -n 1",
+   "LC_ALL=C locale charmap; LC_ALL=POSIX locale charmap; LC_ALL=C.utf8 locale charmap",
+   "locale -x",
+   "locale foo",
+   "locale -a foo",
+   "locale --version | head -n 1",
+   "LC_ALL=de_DE.UTF-8 ls",
+   "export LC_ALL=es_ES.UTF-8",
+   "locale",
+   "unset LC_ALL; LC_TIME=ja_JP.UTF-8 locale | grep TIME; locale LC_TIME | head -n 3",
+   "LC_ALL=ja_JP.UTF-8 date -d '2027-01-18 09:05:07'; LANG=ja_JP.UTF-8 date -d '2027-01-18 19:05:07' '+%a %A %b %B %p %c'; LANG=ja_JP.UTF-8 LC_TIME=C date -d '2027-01-18 09:05:07'; LANG=ja_JP.UTF-8 date -d '2027-01-18 09:05:07' '+%x %X %r'; LC_ALL=ja_JP.utf8 date -d 2027-01-18 +%A; LC_ALL=de_DE.UTF-8 date -d 2027-01-18 +%A",
+   "touch -d '2025-12-24 18:30' f; touch -d '2020-01-02 03:04' g; touch h; LC_ALL=ja_JP.UTF-8 ls -l | grep -v h | tail -n +2; LANG=ja_JP.UTF-8 LC_TIME=C.UTF-8 ls -l | tail -n +2 | tail -n 3",
+   "LANG=ja_JP.UTF-8 date -d '2027-01-18 09:05:07' -R; LANG=ja_JP.UTF-8 cal 1 2027 | head -n 3"
+  ],
+  "real": [
+   {
+    "out": "LANG=C.UTF-8\nLANGUAGE=\nLC_CTYPE=\"C.UTF-8\"\nLC_NUMERIC=\"C.UTF-8\"\nLC_TIME=\"C.UTF-8\"\nLC_COLLATE=\"C.UTF-8\"\nLC_MONETARY=\"C.UTF-8\"\nLC_MESSAGES=\"C.UTF-8\"\nLC_PAPER=\"C.UTF-8\"\nLC_NAME=\"C.UTF-8\"\nLC_ADDRESS=\"C.UTF-8\"\nLC_TELEPHONE=\"C.UTF-8\"\nLC_MEASUREMENT=\"C.UTF-8\"\nLC_IDENTIFICATION=\"C.UTF-8\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "C\nC.utf8\nPOSIX\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "decimal_point=\".\"\nthousands_sep=\"\"\nabday=\"Sun;Mon;Tue;Wed;Thu;Fri;Sat\"\nday=\"Sunday;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday\"\nabmon=\"Jan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec\"\nmon=\"January;February;March;April;May;June;July;August;September;October;November;December\"\nam_pm=\"AM;PM\"\nd_t_fmt=\"%a %b %e %H:%M:%S %Y\"\nd_fmt=\"%m/%d/%y\"\nt_fmt=\"%H:%M:%S\"\nt_fmt_ampm=\"%I:%M:%S %p\"\nLC_CTYPE\nUTF-8\nLC_CTYPE\ncharmap=\"UTF-8\"\n.\n\nabday=\"日;月;火;水;木;金;土\"\nday=\"日曜日;月曜日;火曜日;水曜日;木曜日;金曜日;土曜日\"\nabmon=\" 1月; 2月; 3月; 4月; 5月; 6月; 7月; 8月; 9月;10月;11月;12月\"\nmon=\"1月;2月;3月;4月;5月;6月;7月;8月;9月;10月;11月;12月\"\nam_pm=\"午前;午後\"\nd_t_fmt=\"%Y年%m月%d日 %H時%M分%S秒\"\nd_fmt=\"%Y年%m月%d日\"\nt_fmt=\"%H時%M分%S秒\"\nt_fmt_ampm=\"%p%I時%M分%S秒\"\n￥\n^([+1yYｙＹ]|はい|ハイ)\n%Y年 %b %e日 %A %H:%M:%S %Z\n%m/%d/%y\n%a %b %e %H:%M:%S %Y\n%H:%M:%S\nJanuary;February;March;April;May;June;July;August;September;October;November;December\n",
+    "status": 0
+   },
+   {
+    "out": "bash: warning: setlocale: LC_ALL: cannot change locale (de_DE.UTF-8): No such file or directory\nde_DE.UTF-8\nbash: warning: setlocale: LC_TIME: cannot change locale (fr_FR.UTF-8): No such file or directory\nlocale: Cannot set LC_CTYPE to default locale: No such file or directory\nlocale: Cannot set LC_MESSAGES to default locale: No such file or directory\nlocale: Cannot set LC_ALL to default locale: No such file or directory\nLANG=de_DE.UTF-8\nLANGUAGE=\nLC_CTYPE=\"de_DE.UTF-8\"\n",
+    "status": 0
+   },
+   {
+    "out": "UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "locale: unknown name \"LANG\"\nabday=\"Sun;Mon;Tue;Wed;Thu;Fri;Sat\"\nday=\"Sunday;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday\"\nabmon=\"Jan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec\"\n%a %b %e %H:%M:%S %Z %Y\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=C.UTF-8\nLANGUAGE=\nLC_CTYPE=\"ja_JP.UTF-8\"\nLC_NUMERIC=\"ja_JP.UTF-8\"\nLC_TIME=\"ja_JP.UTF-8\"\nLC_COLLATE=\"ja_JP.UTF-8\"\nLC_MONETARY=\"ja_JP.UTF-8\"\nLC_MESSAGES=\"ja_JP.UTF-8\"\nLC_PAPER=\"ja_JP.UTF-8\"\nLC_NAME=\"ja_JP.UTF-8\"\nLC_ADDRESS=\"ja_JP.UTF-8\"\nLC_TELEPHONE=\"ja_JP.UTF-8\"\nLC_MEASUREMENT=\"ja_JP.UTF-8\"\nLC_IDENTIFICATION=\"ja_JP.UTF-8\"\nLC_ALL=ja_JP.UTF-8\nUTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=ja_JP.UTF-8\nLANGUAGE=\nLC_CTYPE=\"ja_JP.UTF-8\"\nLC_NUMERIC=\"ja_JP.UTF-8\"\nLC_TIME=C\nLC_COLLATE=\"ja_JP.UTF-8\"\nLC_MONETARY=\"ja_JP.UTF-8\"\nLC_MESSAGES=\"ja_JP.UTF-8\"\nLC_PAPER=\"ja_JP.UTF-8\"\nLC_NAME=\"ja_JP.UTF-8\"\nLC_ADDRESS=\"ja_JP.UTF-8\"\nLC_TELEPHONE=\"ja_JP.UTF-8\"\nLC_MEASUREMENT=\"ja_JP.UTF-8\"\nLC_IDENTIFICATION=\"ja_JP.UTF-8\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=\nLANGUAGE=\nLC_CTYPE=\"POSIX\"\nLC_NUMERIC=\"POSIX\"\nLC_TIME=\"POSIX\"\nLC_COLLATE=\"POSIX\"\nLC_MONETARY=\"POSIX\"\nLC_MESSAGES=\"POSIX\"\nLC_PAPER=\"POSIX\"\nLC_NAME=\"POSIX\"\nLC_ADDRESS=\"POSIX\"\nLC_TELEPHONE=\"POSIX\"\nLC_MEASUREMENT=\"POSIX\"\nLC_IDENTIFICATION=\"POSIX\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "locale: Cannot set LC_CTYPE to default locale: No such file or directory\nlocale: Cannot set LC_MESSAGES to default locale: No such file or directory\nlocale: Cannot set LC_ALL to default locale: No such file or directory\nLANG=de_DE.UTF-8\nLANGUAGE=\nLC_CTYPE=\"de_DE.UTF-8\"\nLC_NUMERIC=\"de_DE.UTF-8\"\nLC_TIME=\"de_DE.UTF-8\"\nLC_COLLATE=\"de_DE.UTF-8\"\nLC_MONETARY=\"de_DE.UTF-8\"\nLC_MESSAGES=\"de_DE.UTF-8\"\nLC_PAPER=\"de_DE.UTF-8\"\nLC_NAME=\"de_DE.UTF-8\"\nLC_ADDRESS=\"de_DE.UTF-8\"\nLC_TELEPHONE=\"de_DE.UTF-8\"\nLC_MEASUREMENT=\"de_DE.UTF-8\"\nLC_IDENTIFICATION=\"de_DE.UTF-8\"\nLC_ALL=\n",
+    "status": 0
+   },
+   {
+    "out": "locale: Cannot set LC_CTYPE to default locale: No such file or directory\nlocale: Cannot set LC_MESSAGES to default locale: No such file or directory\nlocale: Cannot set LC_ALL to default locale: No such file or directory\nLC_ALL=xx_YY\n",
+    "status": 0
+   },
+   {
+    "out": "ANSI_X3.4-1968\nANSI_X3.4-1968\nUTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "locale: invalid option -- 'x'\nTry `locale --help' or `locale --usage' for more information.\n",
+    "status": 64
+   },
+   {
+    "out": "locale: unknown name \"foo\"\n",
+    "status": 1
+   },
+   {
+    "out": "C\nC.utf8\nPOSIX\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "locale (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39\n",
+    "status": 0
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "bash: warning: setlocale: LC_ALL: cannot change locale (es_ES.UTF-8): No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "locale: Cannot set LC_CTYPE to default locale: No such file or directory\nlocale: Cannot set LC_MESSAGES to default locale: No such file or directory\nlocale: Cannot set LC_ALL to default locale: No such file or directory\nLANG=C.UTF-8\nLANGUAGE=\nLC_CTYPE=\"es_ES.UTF-8\"\nLC_NUMERIC=\"es_ES.UTF-8\"\nLC_TIME=\"es_ES.UTF-8\"\nLC_COLLATE=\"es_ES.UTF-8\"\nLC_MONETARY=\"es_ES.UTF-8\"\nLC_MESSAGES=\"es_ES.UTF-8\"\nLC_PAPER=\"es_ES.UTF-8\"\nLC_NAME=\"es_ES.UTF-8\"\nLC_ADDRESS=\"es_ES.UTF-8\"\nLC_TELEPHONE=\"es_ES.UTF-8\"\nLC_MEASUREMENT=\"es_ES.UTF-8\"\nLC_IDENTIFICATION=\"es_ES.UTF-8\"\nLC_ALL=es_ES.UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "LC_TIME=ja_JP.UTF-8\nSun;Mon;Tue;Wed;Thu;Fri;Sat\nSunday;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday\nJan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec\n",
+    "status": 0
+   },
+   {
+    "out": "2027年  1月 18日 月曜日 09:05:07 JST\n月 月曜日  1月 1月 午後 2027年01月18日 19時05分07秒\nMon DATE JST 2027\n2027年01月18日 09時05分07秒 午前09時05分07秒\n月曜日\nMonday\n",
+    "status": 0
+   },
+   {
+    "out": "-rw-r--r-- 1 student student 0 12月 24  2025 f\n-rw-r--r-- 1 student student 0  1月  2  2020 g\n-rw-r--r-- 1 student student 0 DATE f\n-rw-r--r-- 1 student student 0 DATE g\n-rw-r--r-- 1 student student 0 DATE h\n",
+    "status": 0
+   },
+   {
+    "out": "Mon, 18 Jan 2027 09:05:07 +0900\n      1月 2027\n日 月 火 水 木 金 土\n                1  2\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locale-gen",
+  "user": "root",
+  "setup": "sed -i 's/^[a-z]/# &/' /etc/locale.gen; locale-gen >/dev/null 2>&1; echo LANG=C.UTF-8 > /etc/default/locale",
+  "lines": [
+   "locale-gen en_US.UTF-8",
+   "locale -a",
+   "locale-gen",
+   "locale-gen xx_YY.UTF-8",
+   "LC_ALL=en_US.UTF-8 date -d '2027-01-18 09:05:07'; LC_ALL=en_US.UTF-8 locale charmap; LC_ALL=en_US.UTF-8 date -d '2027-01-18 19:05:07' '+%c|%x|%X|%r'",
+   "grep -v '^#' /etc/locale.gen | grep .",
+   "update-locale LANG=en_US.UTF-8; cat /etc/default/locale; cat /etc/locale.conf; ls -l /etc/default/locale | awk '{print $9,$10,$11}'",
+   "update-locale LANG=xx_YY.UTF-8",
+   "update-locale foo",
+   "update-locale LC_TIME=C.UTF-8; cat /etc/default/locale; update-locale LC_TIME; cat /etc/default/locale",
+   "update-locale LANG=C.UTF-8; cat /etc/default/locale; update-locale; echo $?",
+   "sed -i 's/^# *de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen; locale-gen; locale -a",
+   "locale-gen --purge en_US.UTF-8; locale -a",
+   "locale-gen --foo",
+   "locale-gen --purge; locale -a; locale-gen ja_JP.UTF-8; locale -a",
+   "sed -i 's/^[a-z]/# &/' /etc/locale.gen; locale-gen; locale -a",
+   "locale-gen ja_JP; locale-gen ja; locale-gen en_US.utf8; locale-gen nope",
+   "update-locale LANGUAGE=ja; update-locale LC_MESSAGES=POSIX; cat /etc/default/locale; update-locale LC_MESSAGES LANGUAGE; cat /etc/default/locale; echo LANG=C.UTF-8 > /etc/default/locale",
+   "update-locale --no-checks LANG=de_DE.UTF-8; cat /etc/default/locale; echo LANG=C.UTF-8 > /etc/default/locale"
+  ],
+  "real": [
+   {
+    "out": "Generating locales (this might take a while)...\n  en_US.UTF-8... done\nGeneration complete.\n",
+    "status": 0
+   },
+   {
+    "out": "C\nC.utf8\nPOSIX\nen_US.utf8\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  en_US.UTF-8... done\n  ja_JP.UTF-8... done\nGeneration complete.\n",
+    "status": 0
+   },
+   {
+    "out": "Error: 'xx_YY.UTF-8' is not a supported language or locale\n",
+    "status": 1
+   },
+   {
+    "out": "Mon DATE AM JST 2027\nUTF-8\nMon 18 Jan 2027 07:05:07 PM JST|01/18/2027|07:05:07 PM|07:05:07 PM\n",
+    "status": 0
+   },
+   {
+    "out": "en_US.UTF-8 UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=en_US.UTF-8\nLANG=en_US.UTF-8\n/etc/default/locale -> ../locale.conf\n",
+    "status": 0
+   },
+   {
+    "out": "*** update-locale: Error: invalid locale settings:  LANG=xx_YY.UTF-8\n",
+    "status": 255
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "LANG=en_US.UTF-8\nLC_TIME=C.UTF-8\nLANG=en_US.UTF-8\n#LC_TIME=C.UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=C.UTF-8\n#LC_TIME=C.UTF-8\n0\n",
+    "status": 0
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  de_DE.UTF-8... done\n  en_US.UTF-8... done\n  ja_JP.UTF-8... done\nGeneration complete.\nC\nC.utf8\nPOSIX\nde_DE.utf8\nen_US.utf8\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  en_US.UTF-8... done\nGeneration complete.\nC\nC.utf8\nPOSIX\nde_DE.utf8\nen_US.utf8\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "locale-gen: invalid option -- --foo\nTry 'locale-gen --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  de_DE.UTF-8... done\n  en_US.UTF-8... done\n  ja_JP.UTF-8... done\nGeneration complete.\nC\nC.utf8\nPOSIX\nde_DE.utf8\nen_US.utf8\nja_JP.utf8\nGenerating locales (this might take a while)...\n  ja_JP.UTF-8... done\nGeneration complete.\nC\nC.utf8\nPOSIX\nde_DE.utf8\nen_US.utf8\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  ja_JP.UTF-8... done\nGeneration complete.\nC\nC.utf8\nPOSIX\nja_JP.utf8\n",
+    "status": 0
+   },
+   {
+    "out": "Generating locales (this might take a while)...\n  ja_JP.UTF-8... done\nGeneration complete.\nGenerating locales (this might take a while)...\n  ja_JP.UTF-8... done\nGeneration complete.\nGenerating locales (this might take a while)...\n  en_US.UTF-8... done\nGeneration complete.\nError: 'nope' is not a supported language or locale\n",
+    "status": 1
+   },
+   {
+    "out": "*** update-locale: Warning: LANGUAGE (ja) is not compatible with LANG (C.UTF-8). Disabling it.\nLANG=C.UTF-8\n#LC_TIME=C.UTF-8\n#LANGUAGE=ja\nLC_MESSAGES=POSIX\nLANG=C.UTF-8\n#LC_TIME=C.UTF-8\n#LANGUAGE=ja\n#LC_MESSAGES=POSIX\n",
+    "status": 0
+   },
+   {
+    "out": "LANG=de_DE.UTF-8\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "locale-gen as student",
+  "ignore": [
+   "etc/sed\\w+"
+  ],
+  "lines": [
+   "locale-gen en_US.UTF-8",
+   "update-locale LANG=ja_JP.UTF-8",
+   "sudo update-locale LANG=C.UTF-8",
+   "locale-gen nope_NOPE"
+  ],
+  "real": [
+   {
+    "out": "sed: couldn't open temporary file /IGN: Permission denied\n",
+    "status": 4
+   },
+   {
+    "out": "update-locale: Unable to write /etc/locale.conf: Permission denied\n",
+    "status": 13
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Error: 'nope_NOPE' is not a supported language or locale\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "localectl",
+  "user": "root",
+  "setup": "sed -i 's/^[a-z]/# &/' /etc/locale.gen; locale-gen >/dev/null 2>&1; echo LANG=C.UTF-8 > /etc/default/locale; rm -f /etc/vconsole.conf /etc/default/keyboard",
+  "lines": [
+   "localectl",
+   "localectl status",
+   "localectl list-locales | cat",
+   "localectl | cat; localectl list-locales foo; localectl set-locale ''; localectl set-locale xx",
+   "localectl set-locale ja_JP.UTF-8; cat /etc/default/locale /etc/locale.conf; localectl",
+   "localectl set-locale LANG=xx_YY.UTF-8",
+   "localectl set-locale LANG=en_DK.UTF-8",
+   "localectl set-locale",
+   "localectl set-locale LANG=ja_JP.UTF-8 LC_TIME=C.UTF-8; cat /etc/locale.conf; localectl",
+   "localectl set-locale FOO=bar",
+   "localectl list-keymaps | head -n 3",
+   "localectl set-keymap jp106; localectl; cat /etc/vconsole.conf /etc/default/keyboard",
+   "localectl set-keymap",
+   "localectl set-keymap nosuch",
+   "localectl set-x11-keymap jp; localectl; cat /etc/default/keyboard",
+   "localectl foo",
+   "localectl list-x11-keymap-layouts | head -n 2",
+   "localectl set-locale C.UTF-8; localectl"
+  ],
+  "real": [
+   {
+    "out": "System Locale: LANG=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "System Locale: LANG=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "C.UTF-8\nja_JP.UTF-8\n",
+    "status": 0
+   },
+   {
+    "out": "System Locale: LANG=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\nToo many arguments.\nFailed to issue method call: Invalid locale specification:\nFailed to issue method call: Cannot enable locale generation for invalid locale: xx\n",
+    "status": 1
+   },
+   {
+    "out": "LANG=ja_JP.UTF-8\nLANG=ja_JP.UTF-8\nSystem Locale: LANG=ja_JP.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to issue method call: Cannot enable locale generation for invalid locale: xx_YY.UTF-8\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "LANG=ja_JP.UTF-8\nLC_TIME=C.UTF-8\nSystem Locale: LANG=ja_JP.UTF-8\n               LC_TIME=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\n",
+    "status": 0
+   },
+   {
+    "out": "Failed to issue method call: Locale assignment FOO=bar not valid, refusing.\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to read list of keymaps: No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "Setting X11 and console keymaps is not supported in Debian.\nSystem Locale: LANG=ja_JP.UTF-8\n               LC_TIME=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\ncat: /etc/vconsole.conf: No such file or directory\ncat: /etc/default/keyboard: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "Setting X11 and console keymaps is not supported in Debian.\n",
+    "status": 1
+   },
+   {
+    "out": "Setting X11 and console keymaps is not supported in Debian.\nSystem Locale: LANG=ja_JP.UTF-8\n               LC_TIME=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\ncat: /etc/default/keyboard: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "out": "Unknown command verb 'foo', did you mean 'help'?\n",
+    "status": 1
+   },
+   {
+    "out": "Failed to open keyboard mapping list. No such file or directory\n",
+    "status": 0
+   },
+   {
+    "out": "System Locale: LANG=C.UTF-8\n    VC Keymap: (unset)\n   X11 Layout: (unset)\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "localectl as student",
+  "lines": [
+   "localectl set-locale LANG=ja_JP.UTF-8",
+   "localectl set-keymap jp"
+  ],
+  "real": [
+   {
+    "out": "Failed to issue method call: Interactive authentication required.\n",
+    "status": 1
+   },
+   {
+    "out": "Setting X11 and console keymaps is not supported in Debian.\n",
+    "status": 1
+   }
+  ]
+ },
+ {
+  "name": "hostnamectl",
+  "user": "root",
+  "setup": "umount /etc/hostname 2>/dev/null; hostnamectl set-hostname pc01; rm -f /etc/machine-info",
+  "lines": [
+   {
+    "run": "hostnamectl",
+    "skip": "本物はコンテナ、まねは仮想マシン"
+   },
+   "hostnamectl | grep -e Static -e Operating -e Archi | cut -c1-30",
+   "hostnamectl status | sed 's/:.*//' | grep -v -e Hardware -e Firmware",
+   "hostnamectl hostname; hostnamectl --static; hostnamectl --pretty; hostnamectl --transient",
+   "hostnamectl set-hostname web01.example.com; hostname; cat /etc/hostname; hostnamectl --static; hostname -s",
+   "hostnamectl hostname pc01; hostname",
+   "hostnamectl set-hostname 'bad name!'; hostnamectl --static; hostnamectl --pretty; cat /etc/machine-info",
+   "hostnamectl set-hostname",
+   "hostnamectl set-hostname a b",
+   "hostnamectl set-hostname pc01",
+   "hostnamectl foo",
+   "hostnamectl -x",
+   "hostnamectl set-chassis server; hostnamectl chassis; hostnamectl chassis foo; hostnamectl deployment production; hostnamectl location 'Tokyo Rack 3'; hostnamectl icon-name computer-server; cat /etc/machine-info; hostnamectl | head -n 6",
+   "hostnamectl set-hostname --pretty 'Web Server 1'; hostnamectl --pretty; hostnamectl set-hostname --static foo; hostname; cat /etc/hostname",
+   "umount /etc/hostname 2>/dev/null; hostnamectl set-hostname pc01; rm -f /etc/machine-info; hostnamectl set-hostname ''; hostnamectl | head -n 1; hostname; hostnamectl set-hostname pc01; hostname",
+   "echo tmp01 > /etc/hostname; hostname; hostnamectl --static; hostnamectl | head -n 2; echo pc01 > /etc/hostname",
+   "hostnamectl set-hostname -- -bad; hostnamectl set-hostname UPPER_case; hostname; hostnamectl set-hostname pc01"
+  ],
+  "real": [
+   {
+    "out": " Static hostname: pc01\n       Icon name: computer-container\n         Chassis: container ☐\n      Machine ID: 232f074873124de0aea3d62ce7100740\n         Boot ID: 6fb3ea626b7642d2bfe19d45edde9b8d\n  Virtualization: docker\nOperating System: \u001b]8;;https://www.ubuntu.com/\u0007Ubuntu 24.04.5 LTS\u001b]8;;\u0007\n          Kernel: Linux 6.18.44-fc-v4990\n    Architecture: x86-64\n",
+    "status": 0
+   },
+   {
+    "out": " Static hostname: pc01\nOperating System: Ubuntu 24.04\n    Architecture: x86-64\n",
+    "status": 0
+   },
+   {
+    "out": " Static hostname\n       Icon name\n         Chassis\n      Machine ID\n         Boot ID\n  Virtualization\nOperating System\n          Kernel\n    Architecture\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\npc01\n\npc01\n",
+    "status": 0
+   },
+   {
+    "out": "web01.example.com\nweb01.example.com\nweb01.example.com\nweb01\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "badname\nbad name!\nPRETTY_HOSTNAME=\"bad name!\"\n",
+    "status": 0
+   },
+   {
+    "out": "Too few arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "Too many arguments.\n",
+    "status": 1
+   },
+   {
+    "out": "",
+    "status": 0
+   },
+   {
+    "out": "Unknown command verb 'foo', did you mean 'help'?\n",
+    "status": 1
+   },
+   {
+    "out": "hostnamectl: invalid option -- 'x'\n",
+    "status": 1
+   },
+   {
+    "out": "server\nCould not set chassis: Invalid chassis 'foo'\nCHASSIS=server\nDEPLOYMENT=production\nLOCATION=\"Tokyo Rack 3\"\nICON_NAME=computer-server\n Static hostname: pc01\n       Icon name: computer-server\n         Chassis: server 🖳\n      Deployment: production\n        Location: Tokyo Rack 3\n      Machine ID: 232f074873124de0aea3d62ce7100740\n",
+    "status": 0
+   },
+   {
+    "out": "Web Server 1\nfoo\nfoo\n",
+    "status": 0
+   },
+   {
+    "out": "   Static hostname: (unset)\nlocalhost\npc01\n",
+    "status": 0
+   },
+   {
+    "out": "pc01\ntmp01\n   Static hostname: tmp01\nTransient hostname: pc01\n",
+    "status": 0
+   },
+   {
+    "out": "UPPERcase\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "hostnamectl as student",
+  "lines": [
+   "hostnamectl set-hostname foo",
+   "hostnamectl hostname",
+   "sudo hostnamectl set-hostname pc02; hostname; sudo hostnamectl set-hostname pc01; sudo true"
+  ],
+  "real": [
+   {
+    "out": "Could not set static hostname: Interactive authentication required.\n",
+    "status": 1
+   },
+   {
+    "out": "pc01\n",
+    "status": 0
+   },
+   {
+    "out": "pc02\nsudo: unable to resolve host pc02: Name or service not known\n",
+    "status": 0
+   }
+  ]
+ },
+ {
+  "name": "tzselect",
+  "ignore": [
+   [
+    "#\\? ?\\n*",
+    "#? "
+   ],
+   [
+    "is now:.*",
+    "is now"
+   ]
+  ],
+  "lines": [
+   {
+    "run": "tzselect",
+    "type": [
+     "4",
+     "24",
+     "1"
+    ]
+   },
+   {
+    "run": "tzselect",
+    "type": [
+     "99",
+     "4",
+     "",
+     "11",
+     "1",
+     "2",
+     "4",
+     "34",
+     "2",
+     "1"
+    ]
+   },
+   "tzselect --foo",
+   "tzselect --version"
+  ],
+  "real": [
+   {
+    "out": "Please identify a location so that time zone rules can be set correctly.\nPlease select a continent, ocean, \"coord\", or \"TZ\".\n 1) Africa\n 2) Americas\n 3) Antarctica\n 4) Asia\n 5) Atlantic Ocean\n 6) Australia\n 7) Europe\n 8) Indian Ocean\n 9) Pacific Ocean\n10) coord - I want to use geographical coordinates.\n11) TZ - I want to specify the timezone using the Posix TZ format.\n#? Please select a country whose clocks agree with yours.\n 1) Afghanistan\t\t     30) Kyrgyzstan\n 2) Antarctica\t\t     31) Laos\n 3) Armenia\t\t     32) Lebanon\n 4) Australia\t\t     33) Macau\n 5) Azerbaijan\t\t     34) Malaysia\n 6) Bahrain\t\t     35) Mongolia\n 7) Bangladesh\t\t     36) Myanmar (Burma)\n 8) Bhutan\t\t     37) Nepal\n 9) Brunei\t\t     38) Oman\n10) Cambodia\t\t     39) Pakistan\n11) China\t\t     40) Palestine\n12) Christmas Island\t     41) Philippines\n13) Cocos (Keeling) Islands  42) Qatar\n14) Cyprus\t\t     43) Russia\n15) East Timor\t\t     44) Réunion\n16) French S. Terr.\t     45) Saudi Arabia\n17) Georgia\t\t     46) Seychelles\n18) Hong Kong\t\t     47) Singapore\n19) India\t\t     48) Sri Lanka\n20) Indonesia\t\t     49) Syria\n21) Iran\t\t     50) Taiwan\n22) Iraq\t\t     51) Tajikistan\n23) Israel\t\t     52) Thailand\n24) Japan\t\t     53) Turkmenistan\n25) Jordan\t\t     54) United Arab Emirates\n26) Kazakhstan\t\t     55) Uzbekistan\n27) Korea (North)\t     56) Vietnam\n28) Korea (South)\t     57) Yemen\n29) Kuwait\n#? The following information has been given:\n\n\tJapan\n\tEyre Bird Observatory\n\nTherefore TZ='Asia/Tokyo' will be used.\nSelected time is now\nUniversal Time is now\nIs the above information OK?\n1) Yes\n2) No\n#? You can make this change permanent for yourself by appending the line\n\tTZ='Asia/Tokyo'; export TZ\nto the file '.profile' in your home directory; then log out and log in again.\n\nHere is that TZ value again, this time on standard output so that you\ncan use the /usr/bin/tzselect command in shell scripts:\nAsia/Tokyo\n",
+    "status": 0
+   },
+   {
+    "out": "Please identify a location so that time zone rules can be set correctly.\nPlease select a continent, ocean, \"coord\", or \"TZ\".\n 1) Africa\n 2) Americas\n 3) Antarctica\n 4) Asia\n 5) Atlantic Ocean\n 6) Australia\n 7) Europe\n 8) Indian Ocean\n 9) Pacific Ocean\n10) coord - I want to use geographical coordinates.\n11) TZ - I want to specify the timezone using the Posix TZ format.\n#? Please enter a number in range.\n#? Please select a country whose clocks agree with yours.\n 1) Afghanistan\t\t     30) Kyrgyzstan\n 2) Antarctica\t\t     31) Laos\n 3) Armenia\t\t     32) Lebanon\n 4) Australia\t\t     33) Macau\n 5) Azerbaijan\t\t     34) Malaysia\n 6) Bahrain\t\t     35) Mongolia\n 7) Bangladesh\t\t     36) Myanmar (Burma)\n 8) Bhutan\t\t     37) Nepal\n 9) Brunei\t\t     38) Oman\n10) Cambodia\t\t     39) Pakistan\n11) China\t\t     40) Palestine\n12) Christmas Island\t     41) Philippines\n13) Cocos (Keeling) Islands  42) Qatar\n14) Cyprus\t\t     43) Russia\n15) East Timor\t\t     44) Réunion\n16) French S. Terr.\t     45) Saudi Arabia\n17) Georgia\t\t     46) Seychelles\n18) Hong Kong\t\t     47) Singapore\n19) India\t\t     48) Sri Lanka\n20) Indonesia\t\t     49) Syria\n21) Iran\t\t     50) Taiwan\n22) Iraq\t\t     51) Tajikistan\n23) Israel\t\t     52) Thailand\n24) Japan\t\t     53) Turkmenistan\n25) Jordan\t\t     54) United Arab Emirates\n26) Kazakhstan\t\t     55) Uzbekistan\n27) Korea (North)\t     56) Vietnam\n28) Korea (South)\t     57) Yemen\n29) Kuwait\n#?  1) Afghanistan\t\t     30) Kyrgyzstan\n 2) Antarctica\t\t     31) Laos\n 3) Armenia\t\t     32) Lebanon\n 4) Australia\t\t     33) Macau\n 5) Azerbaijan\t\t     34) Malaysia\n 6) Bahrain\t\t     35) Mongolia\n 7) Bangladesh\t\t     36) Myanmar (Burma)\n 8) Bhutan\t\t     37) Nepal\n 9) Brunei\t\t     38) Oman\n10) Cambodia\t\t     39) Pakistan\n11) China\t\t     40) Palestine\n12) Christmas Island\t     41) Philippines\n13) Cocos (Keeling) Islands  42) Qatar\n14) Cyprus\t\t     43) Russia\n15) East Timor\t\t     44) Réunion\n16) French S. Terr.\t     45) Saudi Arabia\n17) Georgia\t\t     46) Seychelles\n18) Hong Kong\t\t     47) Singapore\n19) India\t\t     48) Sri Lanka\n20) Indonesia\t\t     49) Syria\n21) Iran\t\t     50) Taiwan\n22) Iraq\t\t     51) Tajikistan\n23) Israel\t\t     52) Thailand\n24) Japan\t\t     53) Turkmenistan\n25) Jordan\t\t     54) United Arab Emirates\n26) Kazakhstan\t\t     55) Uzbekistan\n27) Korea (North)\t     56) Vietnam\n28) Korea (South)\t     57) Yemen\n29) Kuwait\n#? Please select one of the following timezones.\n1) Beijing Time\n2) Xinjiang Time\n#? The following information has been given:\n\n\tChina\n\tBeijing Time\n\nTherefore TZ='Asia/Shanghai' will be used.\nSelected time is now\nUniversal Time is now\nIs the above information OK?\n1) Yes\n2) No\n#? Please identify a location so that time zone rules can be set correctly.\nPlease select a continent, ocean, \"coord\", or \"TZ\".\n 1) Africa\n 2) Americas\n 3) Antarctica\n 4) Asia\n 5) Atlantic Ocean\n 6) Australia\n 7) Europe\n 8) Indian Ocean\n 9) Pacific Ocean\n10) coord - I want to use geographical coordinates.\n11) TZ - I want to specify the timezone using the Posix TZ format.\n#? Please select a country whose clocks agree with yours.\n 1) Afghanistan\t\t     30) Kyrgyzstan\n 2) Antarctica\t\t     31) Laos\n 3) Armenia\t\t     32) Lebanon\n 4) Australia\t\t     33) Macau\n 5) Azerbaijan\t\t     34) Malaysia\n 6) Bahrain\t\t     35) Mongolia\n 7) Bangladesh\t\t     36) Myanmar (Burma)\n 8) Bhutan\t\t     37) Nepal\n 9) Brunei\t\t     38) Oman\n10) Cambodia\t\t     39) Pakistan\n11) China\t\t     40) Palestine\n12) Christmas Island\t     41) Philippines\n13) Cocos (Keeling) Islands  42) Qatar\n14) Cyprus\t\t     43) Russia\n15) East Timor\t\t     44) Réunion\n16) French S. Terr.\t     45) Saudi Arabia\n17) Georgia\t\t     46) Seychelles\n18) Hong Kong\t\t     47) Singapore\n19) India\t\t     48) Sri Lanka\n20) Indonesia\t\t     49) Syria\n21) Iran\t\t     50) Taiwan\n22) Iraq\t\t     51) Tajikistan\n23) Israel\t\t     52) Thailand\n24) Japan\t\t     53) Turkmenistan\n25) Jordan\t\t     54) United Arab Emirates\n26) Kazakhstan\t\t     55) Uzbekistan\n27) Korea (North)\t     56) Vietnam\n28) Korea (South)\t     57) Yemen\n29) Kuwait\n#? Please select one of the following timezones.\n1) Sabah, Sarawak\n2) peninsular Malaysia, Concordia\n#? The following information has been given:\n\n\tMalaysia\n\tpeninsular Malaysia, Concordia\n\nTherefore TZ='Asia/Singapore' will be used.\nSelected time is now\nUniversal Time is now\nIs the above information OK?\n1) Yes\n2) No\n#? You can make this change permanent for yourself by appending the line\n\tTZ='Asia/Singapore'; export TZ\nto the file '.profile' in your home directory; then log out and log in again.\n\nHere is that TZ value again, this time on standard output so that you\ncan use the /usr/bin/tzselect command in shell scripts:\nAsia/Singapore\n",
+    "status": 0
+   },
+   {
+    "out": "/usr/bin/tzselect: --foo: unknown option; try '/usr/bin/tzselect --help'\n",
+    "status": 1
+   },
+   {
+    "out": "tzselect (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39\n",
+    "status": 0
+   }
+  ]
+ }
+]

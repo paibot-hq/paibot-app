@@ -1,6 +1,7 @@
 // Dates as the commands show and read them: in the zone of TZ, or of the computer's /etc/localtime. The clock itself is
 // milliseconds since 1970 (`m.now()`).
 import type { Machine } from './machine.ts';
+import { packages } from './state.ts';
 
 // Whose TZ counts: a shell, or null for the system's own programs (daemons, the log).
 type Env = { env(name: string): string | undefined } | null;
@@ -29,10 +30,23 @@ export function zoneName(m: Machine, sh: Env): string {
 }
 // A zone's file under /usr/share/zoneinfo, which may be copied to /etc/localtime as well as linked.
 export const zoneFile = (name: string) => `TZif2\n${name}\n`;
-export const ZONE_NAMES: readonly string[] = ['Africa/Cairo', 'Africa/Johannesburg', 'Africa/Lagos', 'Africa/Nairobi', 'America/Anchorage', 'America/Argentina/Buenos_Aires', 'America/Bogota', 'America/Chicago', 'America/Denver', 'America/Halifax', 'America/Los_Angeles', 'America/Mexico_City', 'America/New_York', 'America/Sao_Paulo', 'America/Toronto', 'America/Vancouver',
-  'Asia/Bangkok', 'Asia/Dhaka', 'Asia/Dubai', 'Asia/Ho_Chi_Minh', 'Asia/Hong_Kong', 'Asia/Jakarta', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Manila', 'Asia/Seoul', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Taipei', 'Asia/Tokyo', 'Australia/Brisbane', 'Australia/Perth', 'Australia/Sydney',
-  'Etc/GMT', 'Etc/UTC', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Istanbul', 'Europe/London', 'Europe/Madrid', 'Europe/Moscow', 'Europe/Paris', 'Europe/Rome', 'Europe/Stockholm', 'Europe/Zurich', 'Pacific/Auckland', 'Pacific/Guam', 'Pacific/Honolulu', 'GMT', 'Japan', 'UTC'];
-export const validZone = (name: string) => /^[A-Za-z]/.test(name) && formatter(name) !== null;
+// Ubuntu's list (the tzdata package), by area.
+const AREAS: Record<string, string> = {
+  Africa: 'Abidjan Accra Addis_Ababa Algiers Asmara Bamako Bangui Banjul Bissau Blantyre Brazzaville Bujumbura Cairo Casablanca Ceuta Conakry Dakar Dar_es_Salaam Djibouti Douala El_Aaiun Freetown Gaborone Harare Johannesburg Juba Kampala Khartoum Kigali Kinshasa Lagos Libreville Lome Luanda Lubumbashi Lusaka Malabo Maputo Maseru Mbabane Mogadishu Monrovia Nairobi Ndjamena Niamey Nouakchott Ouagadougou Porto-Novo Sao_Tome Timbuktu Tripoli Tunis Windhoek',
+  America: 'Adak Anchorage Anguilla Antigua Araguaina Argentina/Buenos_Aires Argentina/Catamarca Argentina/Cordoba Argentina/Jujuy Argentina/La_Rioja Argentina/Mendoza Argentina/Rio_Gallegos Argentina/Salta Argentina/San_Juan Argentina/San_Luis Argentina/Tucuman Argentina/Ushuaia Aruba Asuncion Atikokan Atka Bahia Bahia_Banderas Barbados Belem Belize Blanc-Sablon Boa_Vista Bogota Boise Cambridge_Bay Campo_Grande Cancun Caracas Cayenne Cayman Chicago Chihuahua Ciudad_Juarez Coral_Harbour Costa_Rica Coyhaique Creston Cuiaba Curacao Danmarkshavn Dawson Dawson_Creek Denver Detroit Dominica Edmonton Eirunepe El_Salvador Ensenada Fort_Nelson Fortaleza Glace_Bay Goose_Bay Grand_Turk Grenada Guadeloupe Guatemala Guayaquil Guyana Halifax Havana Hermosillo Indiana/Indianapolis Indiana/Knox Indiana/Marengo Indiana/Petersburg Indiana/Tell_City Indiana/Vevay Indiana/Vincennes Indiana/Winamac Inuvik Iqaluit Jamaica Juneau Kentucky/Louisville Kentucky/Monticello Kralendijk La_Paz Lima Los_Angeles Lower_Princes Maceio Managua Manaus Marigot Martinique Matamoros Mazatlan Menominee Merida Metlakatla Mexico_City Miquelon Moncton Monterrey Montevideo Montreal Montserrat Nassau New_York Nipigon Nome Noronha North_Dakota/Beulah North_Dakota/Center North_Dakota/New_Salem Nuuk Ojinaga Panama Pangnirtung Paramaribo Phoenix Port-au-Prince Port_of_Spain Porto_Acre Porto_Velho Puerto_Rico Punta_Arenas Rainy_River Rankin_Inlet Recife Regina Resolute Rio_Branco Santa_Isabel Santarem Santiago Santo_Domingo Sao_Paulo Scoresbysund Shiprock Sitka St_Barthelemy St_Johns St_Kitts St_Lucia St_Thomas St_Vincent Swift_Current Tegucigalpa Thule Thunder_Bay Tijuana Toronto Tortola Vancouver Virgin Whitehorse Winnipeg Yakutat Yellowknife',
+  Antarctica: 'Casey Davis DumontDUrville Macquarie Mawson McMurdo Palmer Rothera Syowa Troll Vostok',
+  Arctic: 'Longyearbyen',
+  Asia: 'Aden Almaty Amman Anadyr Aqtau Aqtobe Ashgabat Atyrau Baghdad Bahrain Baku Bangkok Barnaul Beirut Bishkek Brunei Chita Choibalsan Chongqing Colombo Damascus Dhaka Dili Dubai Dushanbe Famagusta Gaza Harbin Hebron Ho_Chi_Minh Hong_Kong Hovd Irkutsk Istanbul Jakarta Jayapura Jerusalem Kabul Kamchatka Karachi Kashgar Kathmandu Khandyga Kolkata Krasnoyarsk Kuala_Lumpur Kuching Kuwait Macau Magadan Makassar Manila Muscat Nicosia Novokuznetsk Novosibirsk Omsk Oral Phnom_Penh Pontianak Pyongyang Qatar Qostanay Qyzylorda Riyadh Sakhalin Samarkand Seoul Shanghai Singapore Srednekolymsk Taipei Tashkent Tbilisi Tehran Tel_Aviv Thimphu Tokyo Tomsk Ulaanbaatar Urumqi Ust-Nera Vientiane Vladivostok Yakutsk Yangon Yekaterinburg Yerevan',
+  Atlantic: 'Azores Bermuda Canary Cape_Verde Faroe Jan_Mayen Madeira Reykjavik South_Georgia St_Helena Stanley',
+  Australia: 'Adelaide Brisbane Broken_Hill Canberra Currie Darwin Eucla Hobart Lindeman Lord_Howe Melbourne Perth Sydney Yancowinna',
+  '': 'CET CST6CDT EET EST EST5EDT Factory GMT HST MET MST MST7MDT PST8PDT UTC WET',
+  Etc: 'GMT GMT+0 GMT+1 GMT+10 GMT+11 GMT+12 GMT+2 GMT+3 GMT+4 GMT+5 GMT+6 GMT+7 GMT+8 GMT+9 GMT-0 GMT-1 GMT-10 GMT-11 GMT-12 GMT-13 GMT-14 GMT-2 GMT-3 GMT-4 GMT-5 GMT-6 GMT-7 GMT-8 GMT-9 GMT0 Greenwich UCT UTC Universal Zulu',
+  Europe: 'Amsterdam Andorra Astrakhan Athens Belfast Belgrade Berlin Bratislava Brussels Bucharest Budapest Busingen Chisinau Copenhagen Dublin Gibraltar Guernsey Helsinki Isle_of_Man Istanbul Jersey Kaliningrad Kirov Kyiv Lisbon Ljubljana London Luxembourg Madrid Malta Mariehamn Minsk Monaco Moscow Nicosia Oslo Paris Podgorica Prague Riga Rome Samara San_Marino Sarajevo Saratov Simferopol Skopje Sofia Stockholm Tallinn Tirane Tiraspol Ulyanovsk Vaduz Vatican Vienna Vilnius Volgograd Warsaw Zagreb Zurich',
+  Indian: 'Antananarivo Chagos Christmas Cocos Comoro Kerguelen Mahe Maldives Mauritius Mayotte Reunion',
+  Pacific: 'Apia Auckland Bougainville Chatham Chuuk Easter Efate Fakaofo Fiji Funafuti Galapagos Gambier Guadalcanal Guam Honolulu Johnston Kanton Kiritimati Kosrae Kwajalein Majuro Marquesas Midway Nauru Niue Norfolk Noumea Pago_Pago Palau Pitcairn Pohnpei Port_Moresby Rarotonga Saipan Samoa Tahiti Tarawa Tongatapu Wake Wallis Yap',
+};
+export const ZONE_NAMES: readonly string[] = Object.entries(AREAS).flatMap(([area, names]) => names.split(' ').map(name => area ? `${area}/${name}` : name)).sort((a, b) => a < b ? -1 : 1);
+export const validZone = (name: string) => ZONE_NAMES.includes(name) || (/^[A-Za-z]/.test(name) && formatter(name) !== null);
 
 // "JST-9", "UTC0", "<+09>-9": the offset is what to add to local time to get UTC, so its sign is turned.
 function posix(name: string): { letters: string; offset: number } | null {
@@ -100,11 +114,32 @@ function isoWeek(p: LocalParts): { year: number; week: number } {
   return { year, week: 1 + Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / (7 * 86400_000)) };
 }
 
+// The locales a computer has (locale -a), by the names it lists them under: what locale-gen made (./commands/time-locale.ts), and on
+// AlmaLinux those of the glibc-langpack packages.
+const LANGPACKS: Record<string, string[]> = { ja: ['ja_JP.eucjp', 'ja_JP.utf8'], en: ['en_AU.utf8', 'en_CA.utf8', 'en_GB.utf8', 'en_US.utf8'], de: ['de_DE.utf8'], fr: ['fr_FR.utf8'] };
+export const made = (m: Machine): string[] => m.part('locales', () => ({ list: m.distro === 'ubuntu' ? ['C.utf8', 'ja_JP.utf8'] : ['C.utf8'] })).list;
+export const locales = (m: Machine): string[] => m.distro === 'ubuntu' ? made(m) : [...made(m), ...packages(m).list.flatMap(({ name, installed }) => installed && name.startsWith('glibc-langpack-') ? LANGPACKS[name.slice(15)] ?? [] : [])];
+export const localeName = (name: string) => name.replace(/\.(.+)$/, (_, set: string) => `.${set.toLowerCase().replace(/[^a-z0-9]/g, '')}`);
+// Whose words dates are written in: LC_ALL, LC_TIME, then LANG, when the computer has that locale. Only Japanese and American
+// dates are known here; every other message of every command stays English (a real computer in Japanese says many of them in Japanese).
+export type Words = 'C' | 'ja' | 'en';
+export function dateWords(m: Machine, sh: Env): Words {
+  const name = sh?.env('LC_ALL') || sh?.env('LC_TIME') || sh?.env('LANG') || 'C';
+  return /^(C|POSIX)\b/.test(name) || !locales(m).includes(localeName(name)) ? 'C' : name.startsWith('ja_JP') ? 'ja' : name.startsWith('en_US') ? 'en' : 'C';
+}
+const WORDS: Record<Words, { c: string; x: string; X: string; r: string }> = {
+  C: { c: '%a %b %e %H:%M:%S %Y', x: '%m/%d/%y', X: '%H:%M:%S', r: '%I:%M:%S %p' },
+  ja: { c: '%Y年%m月%d日 %H時%M分%S秒', x: '%Y年%m月%d日', X: '%H時%M分%S秒', r: '%p%I時%M分%S秒' },
+  en: { c: '%a %d %b %Y %r %Z', x: '%m/%d/%Y', X: '%I:%M:%S %p', r: '%I:%M:%S %p' },
+};
+
 // strftime with GNU date's additions: %N, %s, %:z, and the flags - _ 0 ^ # with a width.
 export function formatDate(m: Machine, sh: Env, ms: number, format: string): string { return formatIn(zoneName(m, sh), ms, format); }
-export function formatIn(zone: string, ms: number, format: string): string {
-  const p = partsIn(zone, ms);
-  const sub = (f: string) => formatIn(zone, ms, f);
+// The same in the words of the user's locale (date, ls, cal).
+export function formatLocal(m: Machine, sh: Env, ms: number, format: string): string { return formatIn(zoneName(m, sh), ms, format, dateWords(m, sh)); }
+export function formatIn(zone: string, ms: number, format: string, words: Words = 'C'): string {
+  const p = partsIn(zone, ms), ja = words === 'ja';
+  const sub = (f: string) => formatIn(zone, ms, f, words);
   return format.replace(/%([-_0^#+]*)(\d*)(:{0,3}z|[A-Za-z%+])/g, (whole, flags: string, width: string, c: string) => {
     const num = (n: number, digits: number, pad = '0') => {
       const fill = flags.includes('-') ? '' : flags.includes('_') ? ' ' : flags.includes('0') ? '0' : pad;
@@ -113,17 +148,17 @@ export function formatIn(zone: string, ms: number, format: string): string {
     const text = (s: string) => { const v = flags.includes('^') ? s.toUpperCase() : flags.includes('#') ? (c === 'Z' || c === 'p' ? s.toLowerCase() : s.toUpperCase()) : s; return v.padStart(Number(width), flags.includes('0') ? '0' : ' '); };
     const hour12 = p.hour % 12 || 12;
     switch (c) {
-      case 'a': return text(DAYS[p.weekday].slice(0, 3)); case 'A': return text(DAYS[p.weekday]);
-      case 'b': case 'h': return text(MONTHS[p.month - 1].slice(0, 3)); case 'B': return text(MONTHS[p.month - 1]);
-      case 'c': return text(sub('%a %b %e %H:%M:%S %Y')); case 'C': return num(Math.floor(p.year / 100), 2);
-      case 'd': return num(p.day, 2); case 'D': case 'x': return text(sub('%m/%d/%y')); case 'e': return num(p.day, 2, ' ');
+      case 'a': return text(ja ? '日月火水木金土'[p.weekday] : DAYS[p.weekday].slice(0, 3)); case 'A': return text(ja ? `${'日月火水木金土'[p.weekday]}曜日` : DAYS[p.weekday]);
+      case 'b': case 'h': return text(ja ? `${String(p.month).padStart(2)}月` : MONTHS[p.month - 1].slice(0, 3)); case 'B': return text(ja ? `${p.month}月` : MONTHS[p.month - 1]);
+      case 'c': return text(sub(WORDS[words].c)); case 'C': return num(Math.floor(p.year / 100), 2);
+      case 'd': return num(p.day, 2); case 'D': return text(sub('%m/%d/%y')); case 'x': return text(sub(WORDS[words].x)); case 'e': return num(p.day, 2, ' ');
       case 'F': return text(sub('%Y-%m-%d')); case 'g': return num(isoWeek(p).year % 100, 2); case 'G': return num(isoWeek(p).year, 4);
       case 'H': return num(p.hour, 2); case 'I': return num(hour12, 2); case 'j': return num(p.yearDay, 3); case 'k': return num(p.hour, 2, ' '); case 'l': return num(hour12, 2, ' ');
       case 'm': return num(p.month, 2); case 'M': return num(p.minute, 2); case 'n': return '\n'; case 't': return '\t';
       case 'N': { const n = String(nanoseconds(ms)).padStart(9, '0'); return flags.includes('-') ? n.replace(/0+$/, '') : n.slice(0, Number(width) || 9); }
-      case 'p': return text(p.hour < 12 ? 'AM' : 'PM'); case 'P': return text(p.hour < 12 ? 'am' : 'pm');
-      case 'q': return String(Math.ceil(p.month / 3)); case 'r': return text(sub('%I:%M:%S %p')); case 'R': return text(sub('%H:%M'));
-      case 's': return String(Math.floor(ms / 1000)); case 'S': return num(p.second, 2); case 'T': case 'X': return text(sub('%H:%M:%S'));
+      case 'p': return text(ja ? p.hour < 12 ? '午前' : '午後' : p.hour < 12 ? 'AM' : 'PM'); case 'P': return text(ja ? p.hour < 12 ? '午前' : '午後' : p.hour < 12 ? 'am' : 'pm');
+      case 'q': return String(Math.ceil(p.month / 3)); case 'r': return text(sub(WORDS[words].r)); case 'R': return text(sub('%H:%M'));
+      case 's': return String(Math.floor(ms / 1000)); case 'S': return num(p.second, 2); case 'T': return text(sub('%H:%M:%S')); case 'X': return text(sub(WORDS[words].X));
       case 'u': return num(p.weekday || 7, 1); case 'w': return num(p.weekday, 1);
       case 'U': return num(Math.floor((p.yearDay + 6 - p.weekday) / 7), 2); case 'W': return num(Math.floor((p.yearDay + 6 - (p.weekday + 6) % 7) / 7), 2); case 'V': return num(isoWeek(p).week, 2);
       case 'y': return num(p.year % 100, 2); case 'Y': return num(p.year, 1);
@@ -160,7 +195,8 @@ export function parseDate(m: Machine, sh: Env, text: string, now = m.now()): num
       if (f[4] ? h < 1 || h > 12 : h > 24) return null;
       time = [f[4] ? h % 12 + (f[4] === 'pm' ? 12 : 0) : h, Number(f[2]), Number(f[3] ?? 0)];
     } else if ((f = take(/^(\d{1,2})\s*(am|pm)\b/))) { if (Number(f[1]) < 1 || Number(f[1]) > 12) return null; time = [Number(f[1]) % 12 + (f[2] === 'pm' ? 12 : 0), 0, 0]; }
-    else if (time && (f = take(/^([-+])(\d{2}):?(\d{2})?(?!\d|\s*[a-z])/))) zone = (f[1] === '-' ? -1 : 1) * (Number(f[2]) * 60 + Number(f[3] ?? 0));
+    // Right after a time, +2 is a time zone: "12:00 +2 hours" is an hour after 12:00 of the zone two hours east of UTC, as in GNU date.
+    else if (time && zone === null && (f = take(/^([-+])\s*(\d{1,2})(?::?(\d{2}))?(?!\d)/))) zone = (f[1] === '-' ? -1 : 1) * (Number(f[2]) * 60 + Number(f[3] ?? 0));
     else if ((f = take(/^(\d{1,2})[\s-]*([a-z]{3,9})\.?(?:[\s-]+(\d{4}))?(?=[\s,]|$)/)) && month(f[2])) { date = [f[3] ? Number(f[3]) : p.year, month(f[2]), Number(f[1])]; dated = Boolean(f[3]); }
     else if (f) {
       // "3 days": what looked like a day and a month is an amount.

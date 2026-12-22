@@ -5,6 +5,7 @@ import { arithmetic, ArithError, globRegex, hasGlob, unescapeGlob } from './expa
 import { SIGNALS, type Held, type Machine, type Process, type User, type Wake, type Work } from './machine.ts';
 import { parse, SyntaxFault, type AndOr, type Command, type Pipeline, type Redirect, type Script, type Seg, type Simple, type Word } from './parse.ts';
 import { dirname, FsError, joinPath, normalize, type Cred, type Inode } from './vfs.ts';
+import { localeName, locales } from './zone.ts';
 
 // What a command reads: text with a position, shared by the commands of a loop. The keyboard is read a line at a time.
 export class Input {
@@ -158,6 +159,8 @@ export class Shell {
     this.set('HOME', user.home, true); this.set('USER', user.name, true); this.set('LOGNAME', user.name, true); this.set('SHELL', user.shell || '/bin/bash', true);
     this.set('PATH', user.uid === 0 ? '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' : '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games', true);
     this.set('TERM', 'xterm-256color', true); this.set('LANG', 'C.UTF-8', true);
+    // The locale set for the whole system (update-locale, localectl).
+    for (const [, name, value] of this.m.text(this.m.distro === 'ubuntu' ? '/etc/default/locale' : '/etc/locale.conf').matchAll(/^(LANG|LANGUAGE|LC_\w+)=["']?([^"'\n]*)/gm)) this.set(name, value, true);
   }
   // A copy for ( ... ), $(...), pipelines and background jobs: its own variables and directory, the same computer.
   fork(): Shell {
@@ -221,7 +224,8 @@ export class Shell {
   get user() { return this.m.userName(this.cred.uid); }
   // bash -c: errors say "bash: line 1:".
   commandText = false;
-  prefix() { return this.script ? `${this.script}: line ${this.line}: ` : this.commandText || (!this.interactive && !this.root().interactive) ? `bash: line ${this.line}: ` : 'bash: '; }
+  // Ubuntu's sh is dash (the option 'dash' marks it), which words its errors in its own way.
+  prefix() { return this.options.has('dash') ? `${this.script || 'sh'}: ${this.line}: ` : this.script ? `${this.script}: line ${this.line}: ` : this.commandText || (!this.interactive && !this.root().interactive) ? `bash: line ${this.line}: ` : 'bash: '; }
   stderr(text: string) { (this.io.get(2) as Output | undefined)?.write(text); }
 
   // Expansion. A field keeps two forms: the text, and the pattern in which quoted characters are escaped.
@@ -435,7 +439,7 @@ export class Shell {
   }
 
   async pipeline(p: Pipeline): Promise<number> {
-    const started = this.m.now();
+    const started = this.m.now(), pids = this.m.nextPid;
     if (p.not) this.guarded++;
     let status = 0;
     try {
@@ -461,9 +465,10 @@ export class Shell {
     } finally { if (p.not) this.guarded--; }
     if (p.not) status = status === 0 ? 1 : 0;
     if (p.time) {
-      const real = (this.m.now() - started) / 1000 + 0.002;
+      // What the shell does itself takes no time to speak of; starting a program takes a little.
+      const cost = this.m.nextPid === pids ? 0 : 0.001, real = (this.m.now() - started) / 1000 + cost * 2;
       const show = (s: number) => `${Math.floor(s / 60)}m${(s % 60).toFixed(3)}s`;
-      this.stderr(`\nreal\t${show(real)}\nuser\t${show(0.001)}\nsys\t${show(0.001)}\n`);
+      this.stderr(`\nreal\t${show(real)}\nuser\t${show(cost)}\nsys\t${show(cost)}\n`);
     }
     return status;
   }
@@ -708,7 +713,7 @@ export class Shell {
         if (r.op.startsWith('&') || r.op === '>&') this.io.set(2, out);
       } catch (error) {
         if (!(error instanceof FsError)) throw error;
-        this.stderr(`${this.prefix()}${name}: ${error.message}\n`);
+        this.stderr(`${this.prefix()}${this.options.has('dash') ? `cannot ${r.op.includes('<') ? 'open' : 'create'} ${name}: ${error.code !== 'ENOENT' ? error.message : r.op.includes('<') ? 'No such file' : 'Directory nonexistent'}` : `${name}: ${error.message}`}\n`);
         return 1;
       }
     }
@@ -733,6 +738,12 @@ export class Shell {
     return input;
   }
 
+  // bash says so when it is told to use a locale the computer does not have.
+  checkLocale(name: string) {
+    const value = this.env(name) ?? this.get(name) ?? '';
+    if (!name.startsWith('LC_') || /^(C|POSIX)?$/.test(value) || locales(this.m).includes(localeName(value)) || (this.get('LC_ALL') && name !== 'LC_ALL')) return;
+    this.stderr(`${this.prefix()}warning: setlocale: ${name}: cannot change locale (${value}): No such file or directory\n${this.m.distro === 'rhel' && name === 'LC_ALL' ? `${this.prefix()}warning: setlocale: LC_ALL: cannot change locale (${value})\n` : ''}`);
+  }
   private async simple(c: Simple): Promise<number> {
     this.line = c.line;
     const substituted = this.status;
@@ -742,7 +753,7 @@ export class Shell {
       const saved = new Map(this.io);
       this.status = 0;
       try {
-        for (const assign of c.assigns) await this.assign(assign);
+        for (const assign of c.assigns) { await this.assign(assign); this.checkLocale(assign.name); }
         const failed = await this.redirect(c.redirects);
         if (failed !== null) return failed;
       } finally { this.io = saved; }
@@ -783,7 +794,7 @@ export class Shell {
     if (fn) return this.call(fn.body, name, args);
     if (builtin && BUILTINS.has(name)) return this.run(BUILTINS.get(name)!, name, args, name);
     const found = this.find(name);
-    if (typeof found === 'string') { this.stderr(`${this.prefix()}${found}\n`); return found.endsWith('not found') || found.endsWith('No such file or directory') ? 127 : 126; }
+    if (typeof found === 'string') { this.stderr(`${this.prefix()}${this.options.has('dash') ? found.replace(/(command not found|No such file or directory)$/, 'not found') : found}\n`); return found.endsWith('not found') || found.endsWith('No such file or directory') ? 127 : 126; }
     return this.exec(found.node, found.path, words);
   }
   // The program a name stands for, or what bash says when there is none.

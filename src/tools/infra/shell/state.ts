@@ -33,6 +33,8 @@ export const manager: { start?: (m: Machine, name: string) => void; stop?: (m: M
 export const UNIT_CHECKS: Record<string, (m: Machine, unit: Unit, action: 'start' | 'reload') => string[] | null> = {};
 // What a daemon's main process starts of its own (a web server's workers), by its unit's name.
 export const UNIT_STARTED: Record<string, (m: Machine, unit: Unit) => void> = {};
+// What a daemon does when its main process gets a HUP.
+export const UNIT_HUP: Record<string, (m: Machine, unit: Unit) => void> = {};
 // What each family does when a computer starts up again: what was only set in memory goes back to what its files say.
 export const ON_BOOT: ((m: Machine) => void)[] = [];
 export const services = (m: Machine): Services => m.part('services', () => ({ units: [], defaultTarget: m.distro === 'ubuntu' ? 'graphical.target' : 'multi-user.target' }));
@@ -110,16 +112,18 @@ const NOBODY: Unit = { name: '', description: '', path: '', type: 'simple', acti
 // The log: the journal, and the text files rsyslog writes from it.
 export interface LogEntry { at: number; host: string; ident: string; pid?: number; message: string; priority: number; facility: string; unit?: string; boot: number;
   // Which run of its unit wrote it.
-  run?: number }
+  run?: number;
+  // The program does not write its PID itself: only the journal knows it. And who ran it, its program, how it came to the journal.
+  bare?: boolean; uid?: number; comm?: string; via?: string }
 export interface Journal { entries: LogEntry[]; bootIds: string[] }
 export const journal = (m: Machine): Journal => m.part('journal', () => ({ entries: [], bootIds: ['4c1f0f6e2f0b4a5d9d3a7b1c8e2f6a10'] }));
-export function log(m: Machine, ident: string, message: string, { pid, priority = 6, facility = 'daemon', unit, at = m.now() }: { pid?: number; priority?: number; facility?: string; unit?: string; at?: number } = {}) {
+export function log(m: Machine, ident: string, message: string, { pid, priority = 6, facility = 'daemon', unit, at = m.now(), ...rest }: { pid?: number; priority?: number; facility?: string; unit?: string; at?: number } & Pick<LogEntry, 'bare' | 'uid' | 'comm' | 'via'> = {}) {
   const { entries, bootIds } = journal(m);
-  const entry: LogEntry = { at, host: m.hostname, ident, pid, message, priority, facility, unit, boot: bootIds.length - 1 };
+  const entry: LogEntry = { at, host: m.hostname, ident, pid, message, priority, facility, unit, boot: bootIds.length - 1, ...rest };
   entries.push(entry);
   for (const listener of LOG_LISTENERS) listener(m, entry);
 }
-// rsyslog's part (./commands/logs.ts) writes /var/log/syslog and the like from each entry.
+// rsyslog's part (./commands/logs-rsyslog.ts) writes /var/log/syslog and the like from each entry.
 export const LOG_LISTENERS: ((m: Machine, entry: LogEntry) => void)[] = [];
 
 // The network. Everything a lesson reaches is here: the two computers, the router, and a few made-up outside hosts.
@@ -147,7 +151,7 @@ export const net = (m: Machine): Net => m.part('net', () => {
 // nothing here is a real site. `pages`: what a web server there answers, by path.
 export interface Outside { ip: string; names: string[]; ports: number[]; pages?: Record<string, string>; mail?: string; hops?: number }
 export const OUTSIDE: Outside[] = [
-  { ip: '192.168.1.1', names: ['router.example.lan'], ports: [53, 80], hops: 1 },
+  { ip: '192.168.1.1', names: ['router.example.lan', 'ntp.example.lan'], ports: [53, 80], hops: 1 },
   { ip: '192.0.2.10', names: ['www.example.com', 'example.com'], ports: [80, 443], hops: 5, mail: 'mail.example.com',
     pages: { '/': '<!DOCTYPE html>\n<html>\n<head><title>Example</title></head>\n<body><h1>Example</h1><p>練習用のページです。</p></body>\n</html>\n' } },
   { ip: '192.0.2.25', names: ['mail.example.com'], ports: [25, 587], hops: 5 },

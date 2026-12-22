@@ -33,6 +33,7 @@ async function bash(ctx: Ctx, args: string[]): Promise<number> {
   }
   if (command !== null) command = args.shift() ?? '';
   const child = sh.child();
+  if (m.distro === 'ubuntu' && !/bash$/.test(ctx.name)) options.push('dash');
   for (const option of options) child.options.add(option);
   child.io = new Map(ctx.io);
   const run = async (args_: string, fn: () => Promise<number>) => {
@@ -42,7 +43,7 @@ async function bash(ctx: Ctx, args: string[]): Promise<number> {
   };
   if (command !== null) {
     if (args.length) { child.name = args[0]; child.args = args.slice(1); }
-    child.script = '';
+    child.script = options.includes('dash') ? args[0] ?? ctx.name : '';
     return run(`${ctx.name} -c ${command}`, async () => { child.line = 1; child.commandText = true; return child.runText(command!); });
   }
   if (args.length && !stdin) {

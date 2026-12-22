@@ -29,10 +29,7 @@ export function table(columns: Column[], rows: string[][], room: number, { heade
   const want = columns.map((column, i) => Math.max(header ? width(column.name) : 0, ...rows.map(row => width(row[i]))));
   const gaps = columns.length - 1, least = columns.length + gaps, total = want.reduce((a, b) => a + b, 0) + gaps;
   const widths = [...want];
-  if (room && room >= total) {
-    let extra = room - total;
-    for (let i = 0; i < widths.length; i++) { const more = Math.floor(extra / (widths.length - i)); widths[i] += more; extra -= more; }
-  } else if (room) {
+  if (room && room < total) {
     // Not enough: a column that needs less than its share leaves the rest to the others.
     let extra = Math.max(room, least) - least, weight = columns.length * 100, last = false;
     const set = widths.map(() => false);
@@ -61,7 +58,8 @@ export function table(columns: Column[], rows: string[][], room: number, { heade
 export async function page(ctx: Ctx, text: string, { pager = true, end = false } = {}): Promise<void> {
   const lines = text.split('\n').length - 1;
   const fits = lines <= 22 && text.split('\n').every(line => width(line) <= ctx.sh.host.columns);
-  if (!pager || !ctx.outTty || fits || !PROGRAMS.has('less')) { ctx.out(text); return; }
+  const chosen = ctx.sh.env('SYSTEMD_PAGER') ?? ctx.sh.env('PAGER');
+  if (!pager || !ctx.outTty || fits || chosen === '' || chosen === 'cat' || !PROGRAMS.has('less')) { ctx.out(text); return; }
   const less = PROGRAMS.get('less')!;
   await less({ ...ctx, name: 'less', in: new Input(text) }, [end ? '-RS+G' : '-RS'].flatMap(flag => flag.endsWith('+G') ? ['-RS', '+G'] : [flag]));
 }

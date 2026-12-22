@@ -16,7 +16,9 @@ export const ETC = '/etc/systemd/system', LIB = '/usr/lib/systemd/system', RUN =
 const DIRS = [ETC, RUN, LIB];
 export interface Entry { section: string; key: string; value: string; line: number; path: string }
 export interface Config { name: string; path: string; dropins: string[]; stamp: string; entries: Entry[]; warnings: string[]; pinned: boolean }
-export interface Exit { pid: number; command: string; status: number; signal?: number }
+export interface Exit { pid: number; command: string; status: number; signal?: number;
+  // It never began: something it needs is not there (EnvironmentFile=).
+  missing?: boolean }
 // How a service's last run went.
 export interface Run { serial: number;
   // Counts the runs a log line can belong to: a restart's lines begin before the start itself.
@@ -59,7 +61,7 @@ const dropinsOf = (m: Machine, name: string): string[] => {
   for (const dir of [...DIRS].reverse()) { const node = m.fs.has(`${dir}/${name}.d`); if (node?.type === 'd') for (const file of m.fs.list(node)) if (file.endsWith('.conf')) files.set(file, `${dir}/${name}.d/${file}`); }
   return [...files].sort(([a], [b]) => a < b ? -1 : 1).map(([, path]) => path);
 };
-const stampOf = (m: Machine, paths: string[]) => paths.map(path => { const node = m.fs.has(path); return `${path}:${node?.ino}:${node?.mtime}:${node?.data.length}`; }).join(' ');
+const stampOf = (m: Machine, paths: string[]) => paths.map(path => { const node = m.fs.has(path); let sum = 7; for (const c of node?.data ?? '') sum = (sum * 31 + c.charCodeAt(0)) % 1e9; return `${path}:${node?.ino}:${node?.mtime}:${sum}`; }).join(' ');
 
 const KNOWN: Record<string, RegExp> = {
   Unit: /^(Description|Documentation|Requires|Requisite|Wants|BindsTo|PartOf|Upholds|Conflicts|Before|After|OnFailure\w*|OnSuccess\w*|PropagatesReload\w*|ReloadPropagatedFrom|PropagatesStop\w*|StopPropagatedFrom|JoinsNamespaceOf|RequiresMountsFor|WantsMountsFor|IgnoreOnIsolate|StopWhenUnneeded|RefuseManualSt\w+|AllowIsolate|DefaultDependencies|CollectMode|FailureAction\w*|SuccessAction\w*|Job\w*Timeout\w*|StartLimit\w+|RebootArgument|SourcePath|Condition\w+|Assert\w+|SurviveFinalKillSignal)$/,
@@ -246,9 +248,10 @@ export function reloadQuietly(m: Machine) { const before = journal(m).entries.le
 export const labelOf = (m: Machine, unit: Unit) => m.distro === 'ubuntu' ? unit.description === unit.name ? unit.name : `${unit.name} - ${unit.description}` : unit.description;
 LOG_LISTENERS.push((m, entry) => { if (entry.unit) entry.run = systemd(m).runs[entry.unit]?.invocation; });
 const say = (m: Machine, unit: Unit, message: string, priority = 6) => log(m, 'systemd', message, { pid: 1, unit: unit.name, priority });
-const EXIT: Record<number, string> = { 0: 'SUCCESS', 1: 'FAILURE', 2: 'INVALIDARGUMENT', 3: 'NOTIMPLEMENTED', 4: 'NOPERMISSION', 5: 'NOTINSTALLED', 6: 'NOTCONFIGURED', 7: 'NOTRUNNING', 64: 'USAGE', 65: 'DATAERR', 66: 'NOINPUT', 67: 'NOUSER', 68: 'NOHOST', 69: 'UNAVAILABLE', 70: 'SOFTWARE', 71: 'OSERR', 72: 'OSFILE', 73: 'CANTCREAT', 74: 'IOERR', 75: 'TEMPFAIL', 76: 'PROTOCOL', 77: 'NOPERM', 78: 'CONFIG', 200: 'CHDIR', 203: 'EXEC', 209: 'STDOUT', 216: 'GROUP', 217: 'USER' };
-export const exitText = (exit: Exit) => exit.signal ? `code=killed, signal=${SIGNALS[exit.signal]}` : `code=exited, status=${exit.status}${exit.status in EXIT ? `/${EXIT[exit.status]}` : '/n/a'}`;
-const killedText = (exit: Exit) => exit.signal ? `code=killed, status=${exit.signal}/${SIGNALS[exit.signal]}` : exitText(exit);
+const EXIT: Record<number, string> = { 0: 'SUCCESS', 1: 'FAILURE', 2: 'INVALIDARGUMENT', 3: 'NOTIMPLEMENTED', 4: 'NOPERMISSION', 5: 'NOTINSTALLED', 6: 'NOTCONFIGURED', 7: 'NOTRUNNING', 64: 'USAGE', 65: 'DATAERR', 66: 'NOINPUT', 67: 'NOUSER', 68: 'NOHOST', 69: 'UNAVAILABLE', 70: 'SOFTWARE', 71: 'OSERR', 72: 'OSFILE', 73: 'CANTCREAT', 74: 'IOERR', 75: 'TEMPFAIL', 76: 'PROTOCOL', 77: 'NOPERM', 78: 'CONFIG', 200: 'CHDIR', 203: 'EXEC', 209: 'STDOUT', 216: 'GROUP', 217: 'USER', 255: 'EXCEPTION' };
+// As systemctl status shows it, which names only the codes that are systemd's own, and as the log has it.
+export const exitText = (exit: Exit) => exit.signal ? `code=killed, signal=${SIGNALS[exit.signal]}` : `code=exited, status=${exit.status}${exit.status in EXIT && (exit.status < 2 || exit.status >= 200) ? `/${EXIT[exit.status]}` : ''}`;
+const killedText = (exit: Exit) => exit.signal ? `code=killed, status=${exit.signal}/${SIGNALS[exit.signal]}` : `code=exited, status=${exit.status}/${EXIT[exit.status] ?? 'n/a'}`;
 
 // A shell for what runs with no terminal: its output goes line by line to `line`.
 export function silentShell(m: Machine, user: User, env: Record<string, string>, line: (text: string, error: boolean) => void): { sh: Shell; flush(): void } {
@@ -272,8 +275,9 @@ export async function runAs(sh: Shell, main: Process, command: string[] | string
   world.working.add(work);
   sh.work = work; sh.pid = main.pid; sh.process = main;
   let inner: Shell | null = null;
-  const script = (text: string, name: string, args: string[]) => {
+  const script = (text: string, name: string, args: string[], bash = false) => {
     const child = sh.child();
+    if (m.distro === 'ubuntu' && !bash) child.options.add('dash');
     child.pid = main.pid; child.process = main; child.name = name; child.script = name; child.args = args;
     inner = child;
     // A signal for the script reaches what it is waiting for.
@@ -287,15 +291,15 @@ export async function runAs(sh: Shell, main: Process, command: string[] | string
     const { bin } = found.node;
     if (bin && ['bash', 'sh', 'dash'].includes(bin)) {
       const c = args.findIndex(arg => /^-\w*c$/.test(arg));
-      if (c >= 0) return script(args[c + 1] ?? '', args[c + 2] ?? name, args.slice(c + 3));
+      if (c >= 0) return script(args[c + 1] ?? '', args[c + 2] ?? name, args.slice(c + 3), bin === 'bash');
       const file = args.findIndex(arg => !arg.startsWith('-')), text = file >= 0 ? m.fs.has(args[file], sh.cred, sh.cwd) : null;
-      if (text?.type === 'f') return script(m.fs.text(text), args[file], args.slice(file + 1));
+      if (text?.type === 'f') return script(m.fs.text(text), args[file], args.slice(file + 1), bin === 'bash');
       if (file >= 0) { sh.stderr(`${name}: ${args[file]}: No such file or directory\n`); return 127; }
     }
     if (!bin) {
       const text = m.fs.text(found.node), [, interpreter = '/bin/sh', option = ''] = /^#!\s*(\S+)[ \t]*([^\n]*)/.exec(text) ?? [];
       const runner = base(interpreter) === 'env' ? option.trim() : base(interpreter);
-      if (['bash', 'sh', 'dash'].includes(runner)) return script(text, found.path, args);
+      if (['bash', 'sh', 'dash'].includes(runner)) return script(text, found.path, args, runner === 'bash');
     }
     sh.only = main;
     return sh.invoke(command, { functions: false, builtin: false });
@@ -349,8 +353,8 @@ async function execute(m: Machine, unit: Unit, config: Config, line: string, mai
   const process = m.spawn({ args: command.join(' '), comm: name.slice(0, 15), uid: user?.uid ?? 0, stat: 'Ss', unit: unit.name, rss: 3400 });
   const done = (status: number, signal?: number) => { m.procs.delete(process.pid); return { pid: process.pid, command: text, status, signal, ignore }; };
   if (main) unit.pid = process.pid;
-  const fail = (status: number, ...why: string[]) => { for (const message of why) log(m, `(${name.slice(0, 13)})`, `${unit.name}: ${message}`, { pid: process.pid, unit: unit.name, priority: 3 }); return done(status); };
-  if (missing) { say(m, unit, `${unit.name}: Failed to load environment files: No such file or directory`, 4); return done(1); }
+  const fail = (status: number, ...why: string[]) => { for (const message of why) log(m, m.distro === 'ubuntu' ? `(${name.slice(0, 13)})` : 'systemd', `${unit.name}: ${message}`, { pid: process.pid, unit: unit.name, priority: 3 }); return done(status); };
+  if (missing) { say(m, unit, `${unit.name}: Failed to load environment files: No such file or directory`, 4); return { ...done(1), missing: true }; }
   if (!user) return fail(217, 'Failed to determine user credentials: No such process', `Failed at step USER spawning ${command[0]}: No such process`);
   let sh: Shell, flush: () => void;
   const streams = [value(config, 'Service', 'StandardOutput') ?? 'journal', value(config, 'Service', 'StandardError') ?? 'inherit'];
@@ -379,7 +383,7 @@ async function execute(m: Machine, unit: Unit, config: Config, line: string, mai
   return { pid: process.pid, command: text, status, signal, ignore };
 }
 
-export type Outcome = { ok: true } | { ok: false; why: 'missing' | 'masked' | 'bad' | 'failed' | 'signal' | 'dependency' | 'limit' | 'timer' | 'refused' };
+export type Outcome = { ok: true } | { ok: false; why: 'missing' | 'masked' | 'bad' | 'failed' | 'resources' | 'signal' | 'dependency' | 'limit' | 'timer' | 'refused' };
 // Whether the daemon behind a unit is one of the system's own, which only looks as if it ran.
 const isShown = (m: Machine, config: Config) => { const program = systemd(m).programs[config.name]; return program !== undefined && base(value(config, 'Service', 'ExecStart')?.replace(/^[-@:+!|]*/, '').split(/\s+/)[0] ?? '') === program; };
 const runnable = (m: Machine, config: Config) => { const program = value(config, 'Service', 'ExecStart')?.replace(/^[-@:+!|]*/, '').split(/\s+/)[0] ?? ''; return Boolean(m.fs.has(program)); };
@@ -419,6 +423,8 @@ export async function start(m: Machine, asked: string, seen: Set<string> = new S
     const outcome = await start(m, other, seen);
     if (!outcome.ok && key !== 'Wants') { say(m, unit, `Dependency failed for ${labelOf(m, unit)}.`, 4); say(m, unit, `${name}: Job ${name}/start failed with result 'dependency'.`, 5); return { ok: false, why: 'dependency' }; }
   }
+  // What it needs may have started it meanwhile (a socket that something waited in).
+  if ((unit as Unit).active === 'active') return { ok: true };
   const skipped = conditionFails(m, config);
   if (skipped) { say(m, unit, `${labelOf(m, unit)} was skipped because of an unmet condition check (${skipped}).`); return { ok: true }; }
   for (const other of words(config, 'Unit', 'Conflicts')) if (unitOf(m, other)?.active === 'active') await stop(m, other);
@@ -455,6 +461,8 @@ export async function start(m: Machine, asked: string, seen: Set<string> = new S
 const locatedName = (m: Machine, name: string) => { const found = locate(m, name); return found && found !== 'masked' ? found.name : name; };
 export const targetOf = (config: Config) => value(config, 'Timer', 'Unit') ?? config.name.replace(/\.timer$/, '.service');
 function up(m: Machine, unit: Unit, sub: string) { unit.active = 'active'; unit.sub = sub; unit.since = m.now(); }
+// AlmaLinux's sshd_config has SyslogFacility AUTHPRIV, so that only root reads its lines.
+const sshFacility = (m: Machine) => m.distro === 'rhel' ? 'authpriv' : 'auth';
 // A daemon of the system: its settings are checked, then its process and its lines in the log appear.
 function show(m: Machine, unit: Unit, config: Config): Outcome {
   const { name } = unit, run = runOf(m, name), slow = unit.type !== 'simple' || values(config, 'Service', 'ExecStartPre').length > 0;
@@ -487,8 +495,8 @@ function show(m: Machine, unit: Unit, config: Config): Outcome {
   UNIT_STARTED[name]?.(m, unit);
   if (!slow) say(m, unit, `Started ${labelOf(m, unit)}.`);
   for (const line of seed?.log ?? []) {
-    const text = line.replace('{port}', String(unit.ports?.find(port => port.proto === 'tcp')?.port ?? 22)).replace('{pid}', String(process.pid)).replace('{epoch}', (m.now() / 1000).toFixed(4)).replace('{now}', `${new Date(m.now()).toUTCString().slice(0, 25)} UTC`);
-    log(m, name === 'NetworkManager.service' ? 'NetworkManager' : base(unit.comm) === 'systemd-timesyn' ? 'systemd-timesyncd' : unit.comm === 'dbus-broker-lau' ? 'dbus-broker-launch' : unit.comm, text, { pid: process.pid, unit: name, facility: name.startsWith('cron') ? 'cron' : name.startsWith('ssh') ? 'auth' : name === 'rsyslog.service' ? 'syslog' : 'daemon' });
+    const text = line.replace('{port}', String(unit.ports?.find(port => port.proto === 'tcp')?.port ?? 22)).replace('{pid}', String(process.pid)).replace('{epoch}', (m.now() / 1000).toFixed(4)).replace('Running @reboot jobs', systemd(m).booting ? 'Running @reboot jobs' : 'Skipping @reboot jobs -- not system startup').replace('{now}', `${new Date(m.now()).toUTCString().slice(0, 25)} UTC`);
+    log(m, name === 'NetworkManager.service' ? 'NetworkManager' : base(unit.comm) === 'systemd-timesyn' ? 'systemd-timesyncd' : unit.comm === 'dbus-broker-lau' ? 'dbus-broker-launch' : unit.comm, text, { pid: process.pid, unit: name, facility: name.startsWith('cron') ? 'cron' : name.startsWith('ssh') ? sshFacility(m) : name === 'rsyslog.service' ? 'syslog' : 'daemon' });
   }
   if (slow) say(m, unit, `Started ${labelOf(m, unit)}.`);
   return { ok: true };
@@ -498,7 +506,7 @@ async function launch(m: Machine, unit: Unit, config: Config, run: Run): Promise
   const { name } = unit, { serial } = run, pre = [...values(config, 'Service', 'ExecStartPre')], waits = pre.length > 0 || unit.type !== 'simple';
   unit.active = 'activating'; unit.sub = pre.length ? 'start-pre' : 'start'; unit.since = m.now();
   if (waits) say(m, unit, `Starting ${labelOf(m, unit)}...`);
-  const giveUp = (exit: Exit, main: boolean): Outcome => { ended(m, unit, config, run, exit, main, true); return { ok: false, why: exit.signal ? 'signal' : 'failed' }; };
+  const giveUp = (exit: Exit, main: boolean): Outcome => { ended(m, unit, config, run, exit, main, true); return { ok: false, why: exit.missing ? 'resources' : exit.signal ? 'signal' : 'failed' }; };
   for (const line of pre) {
     const exit = await execute(m, unit, config, line, false);
     if (run.serial !== serial) return { ok: true };
@@ -512,6 +520,7 @@ async function launch(m: Machine, unit: Unit, config: Config, run: Run): Promise
       const exit = await execute(m, unit, config, line, true);
       if (run.serial !== serial) return { ok: true };
       run.main = exit; unit.pid = undefined;
+      if (line !== lines.at(-1) && !exit.status && !exit.signal) run.pre.push({ ...exit, key: 'ExecStart' });
       if ((exit.status || exit.signal) && !exit.ignore && !allowed(config, exit)) return giveUp(exit, true);
     }
     run.endedAt = m.now();
@@ -536,9 +545,10 @@ function ended(m: Machine, unit: Unit, config: Config, run: Run, exit: Exit, mai
   run.endedAt = m.now(); unit.pid = undefined; unit.since = m.now();
   if (exit.signal) unit.exitSignal = exit.signal; else unit.exitStatus = exit.status;
   const clean = exit.signal ? [1, 2, 13, 15].includes(exit.signal) && unit.type !== 'oneshot' || allowed(config, exit) : exit.status === 0 || allowed(config, exit);
-  if (!clean || exit.status) if (!(exit.signal && clean)) say(m, unit, `${name}: ${main ? 'Main' : 'Control'} process exited, ${killedText(exit)}`, clean ? 6 : 5);
+  if (exit.missing) { if (main) run.main = undefined; say(m, unit, `${name}: Failed to spawn '${main ? 'start' : 'start-pre'}' task: No such file or directory`, 4); }
+  else if (!clean || exit.status) if (!(exit.signal && clean)) say(m, unit, `${name}: ${main ? 'Main' : 'Control'} process exited, ${killedText(exit)}`, clean ? 6 : 5);
   if (run.stopping) return;
-  run.result = clean ? 'success' : exit.signal ? 'signal' : 'exit-code';
+  run.result = clean ? 'success' : exit.missing ? 'resources' : exit.signal ? 'signal' : 'exit-code';
   if (clean) say(m, unit, `${name}: Deactivated successfully.`); else say(m, unit, `${name}: Failed with result '${run.result}'.`, 4);
   if (starting) say(m, unit, `Failed to start ${labelOf(m, unit)}.`, 3);
   if (clean && yes(value(config, 'Service', 'RemainAfterExit'))) { up(m, unit, 'exited'); return; }
@@ -564,7 +574,7 @@ export async function stop(m: Machine, asked: string): Promise<Outcome> {
   run.restartAt = undefined;
   const kind = kindOf(unit.name), waiting = unit.active === 'activating';
   if (kind === 'service') {
-    if (!waiting || unit.pid) say(m, unit, `Stopping ${labelOf(m, unit)}...`);
+    if (unit.pid || (!waiting && config && (isShown(m, config) || values(config, 'Service', 'ExecStop').length))) say(m, unit, `Stopping ${labelOf(m, unit)}...`);
     run.stopping = true;
     if (config && !isShown(m, config)) for (const line of values(config, 'Service', 'ExecStop')) await execute(m, unit, config, line, false);
     const pid = unit.pid, main = pid === undefined ? undefined : m.procs.get(pid);
@@ -575,7 +585,8 @@ export async function stop(m: Machine, asked: string): Promise<Outcome> {
       if (m.procs.has(pid!)) main.signal?.(9);
     }
     for (const [id, process] of m.procs) if (process.unit === unit.name) m.procs.delete(id);
-    if (main && unit.comm === 'sshd') log(m, 'sshd', 'Received signal 15; terminating.', { pid, unit: unit.name, facility: 'auth' });
+    if (main && unit.comm === 'sshd') log(m, 'sshd', 'Received signal 15; terminating.', { pid, unit: unit.name, facility: sshFacility(m) });
+    if (main && unit.comm === 'rsyslogd') log(m, 'rsyslogd', `[origin software="rsyslogd" swVersion="${m.distro === 'ubuntu' ? '8.2312.0' : '8.2412.0-1.el9'}" x-pid="${pid}" x-info="https://www.rsyslog.com"] exiting on signal 15.`, { pid, unit: unit.name, facility: 'syslog' });
     if (main) run.main = { pid: pid!, command: value(config, 'Service', 'ExecStart') ?? unit.exec, status: 0, ...(!main.signal && !isShownName(m, unit.name) && { signal: 15 }) };
     run.serial++; run.endedAt = m.now(); run.stopping = false; run.result = 'success';
     unit.pid = undefined;
@@ -603,7 +614,7 @@ export async function reloadUnit(m: Machine, unit: Unit, config: Config): Promis
     return { ok: false, why: 'failed' };
   }
   if (!isShown(m, config)) for (const line of values(config, 'Service', 'ExecReload')) { const exit = await execute(m, unit, config, line, false); if (exit.status && !exit.ignore) { say(m, unit, `${unit.name}: Control process exited, ${killedText(exit)}`, 5); say(m, unit, `Reload failed for ${labelOf(m, unit)}.`, 3); return { ok: false, why: 'failed' }; } }
-  else if (unit.comm === 'sshd') { log(m, 'sshd', 'Received SIGHUP; restarting.', { pid: unit.pid, unit: unit.name, facility: 'auth' }); for (const address of ['0.0.0.0', '::']) log(m, 'sshd', `Server listening on ${address} port ${unit.ports?.[0]?.port ?? 22}.`, { pid: unit.pid, unit: unit.name, facility: 'auth' }); }
+  else if (unit.comm === 'sshd') { log(m, 'sshd', 'Received SIGHUP; restarting.', { pid: unit.pid, unit: unit.name, facility: sshFacility(m) }); for (const address of ['0.0.0.0', '::']) log(m, 'sshd', `Server listening on ${address} port ${unit.ports?.[0]?.port ?? 22}.`, { pid: unit.pid, unit: unit.name, facility: sshFacility(m) }); }
   say(m, unit, `Reloaded ${labelOf(m, unit)}.`);
   return { ok: true };
 }
@@ -625,11 +636,11 @@ export function arm(m: Machine) {
   let at = Infinity;
   for (const clock of CLOCKS) at = Math.min(at, clock.next(m) ?? Infinity);
   const now = armed.get(m);
-  if (now && now.at === at && m.world.timers.includes(now.timer)) return;
+  if (now && now.at === at - m.skew && m.world.timers.includes(now.timer)) return;
   if (now) m.world.cancel(now.timer);
   armed.delete(m);
   if (at === Infinity) return;
-  armed.set(m, { at, timer: m.world.at(at, () => {
+  armed.set(m, { at: at - m.skew, timer: m.at(at, () => {
     armed.delete(m);
     for (const clock of CLOCKS) if ((clock.next(m) ?? Infinity) <= m.now()) clock.fire(m);
     arm(m);
@@ -676,6 +687,7 @@ CLOCKS.push({
       const at = nextTrigger(m, unit.name);
       if (at === null || at > now) continue;
       s.timers[unit.name].last = now;
+      if (nextTrigger(m, unit.name) === null) unit.sub = 'elapsed';
       void start(m, targetOf(s.configs[unit.name]));
     }
   },
@@ -792,6 +804,7 @@ export function boot(m: Machine, disks: string[] = []) {
 // Turns the computer off and on again: what was only in memory is gone, and the units that are enabled start.
 export function restart(m: Machine, mode: Shutdown['mode'], keep: ReadonlySet<number> = new Set()) {
   const s = systemd(m), { world, fs } = m;
+  s.booting = true;
   log(m, 'systemd-logind', mode === 'reboot' ? 'The system will reboot now!' : mode === 'halt' ? 'The system will halt now!' : 'The system will power off now!', { pid: unitOf(m, 'systemd-logind.service')?.pid, unit: 'systemd-logind.service', facility: 'auth', priority: 5 });
   for (const unit of [...services(m).units].reverse()) {
     const run = runOf(m, unit.name);
@@ -813,7 +826,7 @@ export function restart(m: Machine, mode: Shutdown['mode'], keep: ReadonlySet<nu
   if (hostname) m.hostname = hostname;
   const j = journal(m);
   if (!persistent(m)) j.entries = [];
-  world.clock += 14_000;
+  world.clock += 14_000; m.skew = 0;
   m.bootedAt = world.clock - 6100;
   j.bootIds.push(Array.from({ length: 32 }, () => Math.floor(world.random() * 16).toString(16)).join(''));
   const init = m.procs.get(1);
@@ -821,6 +834,17 @@ export function restart(m: Machine, mode: Shutdown['mode'], keep: ReadonlySet<nu
   for (const name of unitFiles(m)) { const config = read(m, name); if (config && config !== 'masked' && !name.includes('@.')) { s.configs[config.name] = config; adopt(m, config); config.pinned = unitOf(m, config.name)?.enabled === 'enabled'; } }
   configOf(m, 'getty@tty1.service');
   boot(m, disksLog(m));
+}
+// What other families started and wrote while the computer was set up (a network service, a mount) belongs to its last start.
+export function settle(m: Machine) {
+  const j = journal(m), then = m.bootedAt + 4_300, before = m.bootedAt - 5 * 86400_000;
+  j.entries = j.entries.filter(entry => entry.at >= before || entry.ident !== 'systemd-networkd' || entry.pid !== undefined);
+  for (const entry of j.entries) if (entry.at < before) { entry.at = then; entry.boot = j.bootIds.length - 1; }
+  j.entries.sort((a, b) => a.boot - b.boot || a.at - b.at);
+  for (const unit of services(m).units) if (unit.active === 'active' && (unit.since ?? 0) < before) {
+    unit.since = then; if (systemd(m).runs[unit.name]) systemd(m).runs[unit.name].startedAt = then;
+    for (const process of m.procs.values()) if (process.unit === unit.name) process.start = then;
+  }
 }
 export const DISKS_LOG: ((m: Machine) => string[])[] = [];
 export const disksLog = (m: Machine) => DISKS_LOG[0]?.(m) ?? ['sd 2:0:0:0: [sda] 52428800 512-byte logical blocks: (26.8 GB/25.0 GiB)', ' sda: sda1 sda2'];

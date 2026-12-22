@@ -4,7 +4,7 @@ import { below, blockSize, canEnter, canList, child, curly, filePrograms, find, 
 import { WORDS } from './files-help.ts';
 import { Usage, type Ctx } from '../shell.ts';
 import { globRegex } from '../expand.ts';
-import { formatDate } from '../zone.ts';
+import { formatLocal } from '../zone.ts';
 import type { NodeType } from '../vfs.ts';
 
 const SPECS = ['a|all', 'A|almost-all', 'b|escape', 'B|ignore-backups', 'c', 'C', 'color=?', 'd|directory', 'f', 'F', 'classify=?', 'file-type', 'full-time', 'format=', 'g', 'group-directories-first', 'G|no-group',
@@ -109,7 +109,7 @@ function ls(ctx: Ctx, args: string[]): number {
   const sizeText = (bytes: number) => base ? human(bytes, base) : unit > 1 && !opts.has('k') ? `${Math.ceil(bytes / unit)}${suffix}` : String(bytes);
   const blockText = (kib: number) => base ? human(kib * 1024, base) : `${Math.ceil(kib * 1024 / (unit || 1024))}${suffix}`;
   const stamp = (node: Inode) => {
-    const at = node[time], f = (format_: string) => formatDate(m, sh, at, format_);
+    const at = node[time], f = (format_: string) => formatLocal(m, sh, at, format_);
     const age = now(ctx) - at, recent = age >= 0 && age < 31556952_000 / 2;
     if (style === 'full-iso') return f('%Y-%m-%d %H:%M:%S.%N %z');
     if (style === 'long-iso') return f('%Y-%m-%d %H:%M');
@@ -141,7 +141,7 @@ function ls(ctx: Ctx, args: string[]): number {
         let line = `${front(i, true)}${e.node ? modeString(e.node) + label : `${e.type === 'f' ? '-' : e.type}?????????`} ${c.links.padStart(w.links)} `;
         if (owner) line += `${id(c.owner, w.owner)} `;
         if (group) line += `${id(c.group, w.group)} `;
-        line += `${(c.major ? `${c.major.padStart(size - 2 - w.minor)}, ${c.minor.padStart(w.minor)}` : c.size.padStart(size))} ${c.time === '?' ? '?'.padStart(w.time) : c.time.padEnd(w.time)} ${before(e)}${named(e)}`;
+        line += `${(c.major ? `${c.major.padStart(size - 2 - w.minor)}, ${c.minor.padStart(w.minor)}` : c.size.padStart(size))} ${c.time === '?' ? '?'.padStart(w.time) : `${c.time}${' '.repeat(Math.max(0, w.time - textWidth(c.time)))}`} ${before(e)}${named(e)}`;
         if (e.type === 'l' && e.node) line += ` -> ${tint(e.target ? paint(basenameOf(e.node.target!), e.target) : paint('', { type: 'l', mode: 0 }, true), quote(e.node.target!))}${e.target ? mark(e.target.type, e.target.mode) : ''}`;
         else line += mark(e.type, e.node?.mode ?? 0);
         ctx.out(`${line}\n`);

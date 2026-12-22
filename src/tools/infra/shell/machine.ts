@@ -27,16 +27,20 @@ export class Machine {
   procs = new Map<number, Process>();
   nextPid = 1200;
   bootedAt: number;
+  // How far its clock was set from the true time (date -s), in milliseconds.
+  skew = 0;
   parts = new Map<string, object>();
   // Called when a service's main process ends (./commands/systemd.ts).
   onExit?: (process: Process, signal: number) => void;
+  // Called when one gets a HUP.
+  onHup?: (process: Process) => void;
 
   // Makes what /proc holds when it is read (./commands/hardware.ts).
   proc?: { text(m: Machine, gen: string): string; fill(m: Machine, dir: Inode): void };
 
   constructor(world: World, hostname: string, distro: 'ubuntu' | 'rhel') {
     this.world = world; this.hostname = hostname; this.distro = distro;
-    this.fs = new Vfs(() => world.now());
+    this.fs = new Vfs(() => this.now());
     this.wire();
     this.bootedAt = world.now() - 93 * 60_000;
   }
@@ -45,7 +49,7 @@ export class Machine {
     const copy = Object.create(Machine.prototype) as Machine;
     Object.assign(copy, this);
     copy.world = world;
-    copy.fs = this.fs.clone(() => world.now());
+    copy.fs = this.fs.clone(() => copy.now());
     copy.wire();
     copy.procs = new Map([...this.procs].map(([pid, process]) => [pid, { ...process, signal: undefined, look: undefined }]));
     copy.parts = new Map([...this.parts].map(([key, value]) => [key, structuredClone(value)]));
@@ -85,7 +89,15 @@ export class Machine {
     return { uid: user.uid, gid: user.gid, groups: [user.gid, ...extra] };
   }
 
-  now() { return this.world.now(); }
+  now() { return this.world.now() + this.skew; }
+  // World.at by this computer's clock.
+  at(when: number, fire: () => void) { return this.world.at(when - this.skew, fire); }
+  // Sets the clock: what is counted from the start (uptime, a process's age) stays as long as it was.
+  setClock(skew: number) {
+    const by = skew - this.skew;
+    this.skew = skew; this.bootedAt += by;
+    for (const process of this.procs.values()) process.start += by;
+  }
   spawn(p: Partial<Process> & { args: string }): Process {
     const pid = p.pid ?? this.nextPid++;
     const comm = p.comm ?? (p.args.split(' ')[0].split('/').pop() ?? '').slice(0, 15);
@@ -102,7 +114,7 @@ export class Machine {
     if (signal === 19 || signal === 20) { process.stat = 'T'; return true; }
     if (signal === 18) { process.stat = 'S'; return true; }
     // Daemons reload on HUP; CHLD, URG and WINCH are ignored.
-    if ([1, 17, 23, 28].includes(signal) && (process.unit || signal !== 1)) return true;
+    if ([1, 17, 23, 28].includes(signal) && (process.unit || signal !== 1)) { if (signal === 1) this.onHup?.(process); return true; }
     if (pid === 1) return true;
     this.procs.delete(pid);
     this.onExit?.(process, signal);
@@ -153,8 +165,10 @@ export class World {
   }
   // Lets the background work run until all of it waits or is done, so that it happens at the time it was started.
   async settle() {
+    let quiet = 0;
     for (let i = 1; i < 200_000; i++) {
-      if (![...this.working].some(work => work.waits === 0)) return;
+      // What follows from its end (starting a service again) may take a few more turns.
+      if ([...this.working].some(work => work.waits === 0)) quiet = 0; else if (++quiet > 20) return;
       if (i % 2000 === 0) await new Promise(resolve => { setTimeout(resolve); }); else await Promise.resolve();
     }
   }

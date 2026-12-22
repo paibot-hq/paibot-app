@@ -223,7 +223,7 @@ builtins({
     for (const arg of args) {
       const at = arg.indexOf('='), name = at < 0 ? arg : arg.slice(0, at);
       if (!NAME.test(name)) { status = complain(ctx, `\`${arg}': not a valid identifier`); continue; }
-      if (at >= 0) ctx.sh.set(name, arg.slice(at + 1), !drop);
+      if (at >= 0) { ctx.sh.set(name, arg.slice(at + 1), !drop); ctx.sh.checkLocale(name); }
       else { const v = ctx.sh.vars.get(name); if (v) v.exported = !drop; }
     }
     return status;

@@ -2,10 +2,10 @@
 import { SIGNALS, type Machine } from '../machine.ts';
 import { ExitShell, Usage, type Ctx, type Output } from '../shell.ts';
 import { globRegex } from '../expand.ts';
-import { journal, log, services, type Unit } from '../state.ts';
+import { journal, log, services, UNIT_HUP, type Unit } from '../state.ts';
 import { FsError, ROOT } from '../vfs.ts';
 import { prepare, sbin } from '../world.ts';
-import { entryLine } from './logs.ts';
+import { entryLine, seesLog } from './logs.ts';
 import { nextElapse, normalForm, parseCalendar } from './systemd-calendar.ts';
 import { ago, bold, ellipsize, green, grey, moment, NEEDS_AUTH, page, parseSpan, plainText, red, roughly, span, stamp, table, yellow, type Column } from './systemd-lib.ts';
 import {
@@ -13,11 +13,12 @@ import {
   reloadUnit, restart as restartMachine, runOf, start, stop, systemd, targetOf, unitFiles, unitOf, value, values, wants, words, type Config, type Outcome, type Shutdown,
 } from './systemd.ts';
 import { options, textPrograms, type Options } from './text-lib.ts';
+import { editText } from './vi.ts';
 
-const VERSION = (m: Machine) => m.distro === 'ubuntu' ? 'systemd 255 (255.4-1ubuntu8.12)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n'
+export const VERSION = (m: Machine) => m.distro === 'ubuntu' ? 'systemd 255 (255.4-1ubuntu8.12)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n'
   : 'systemd 252 (252-51.el9_6.1.alma.1)\n+PAM +AUDIT +SELINUX -APPARMOR +IMA +SMACK +SECCOMP +GCRYPT +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS -FIDO2 +IDN2 -IDN -IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT -QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK +XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n';
 const errTty = (ctx: Ctx) => Boolean((ctx.io.get(2) as Output | undefined)?.tty);
-const complain = (ctx: Ctx, text: string) => ctx.err(`${errTty(ctx) ? red(text) : text}\n`);
+export const complain = (ctx: Ctx, text: string) => ctx.err(`${errTty(ctx) ? red(text) : text}\n`);
 const warn = (ctx: Ctx, text: string) => ctx.err(`${errTty(ctx) ? yellow(text) : text}\n`);
 const isRoot = (ctx: Ctx) => ctx.sh.cred.uid === 0;
 const paint = (ctx: Ctx) => ctx.outTty ? { green, red, yellow, grey, bold } : { green: (t: string) => t, red: (t: string) => t, yellow: (t: string) => t, grey: (t: string) => t, bold: (t: string) => t };
@@ -43,7 +44,7 @@ const memoryText = (kib: number) => kib >= 1024 ? `${(kib / 1024).toFixed(1)}M` 
 const argsShown = (args: string) => /^[\w-]+: |^\(sd-pam\)/.test(args) ? args.startsWith('(') ? '"(sd-pam)"' : `"${args}"` : args;
 export const cgroupOf = (unit: Unit): string => /^session-/.test(unit.name) ? `/user.slice/user-1000.slice/${unit.name}` : unit.name.startsWith('getty@') ? `/system.slice/system-getty.slice/${unit.name}` : unit.name.startsWith('user@') ? `/user.slice/user-1000.slice/${unit.name}` : unit.name === 'init.scope' ? '/init.scope' : `/system.slice/${unit.name}`;
 const processesOf = (m: Machine, unit: Unit) => { const own = [...m.procs.values()].filter(p => p.unit === unit.name); return [...new Map([...own, ...own.flatMap(p => descendants(m, p.pid))].map(p => [p.pid, p])).values()].sort((a, b) => a.pid - b.pid); };
-const triggeredBy = (m: Machine, name: string) => services(m).units.filter(unit => unit.type === 'timer' && systemd(m).configs[unit.name] && targetOf(systemd(m).configs[unit.name]) === name && unit.active === 'active' || unit.type === 'socket' && unit.active === 'active' && unit.name.replace('.socket', '.service') === name);
+const triggeredBy = (m: Machine, name: string) => services(m).units.filter(unit => unit.type === 'timer' && systemd(m).configs[unit.name] && targetOf(systemd(m).configs[unit.name]) === name && unit.active === 'active' || unit.type === 'socket' && unit.active === 'active' && (unit.name.replace('.socket', '.service') === name || (unit.name === 'syslog.socket' && name === 'rsyslog.service')));
 const commandOf = (command: string, key = 'ExecStart') => `${key}=${command}`;
 
 function status(ctx: Ctx, name: string, o: Options, room: number): { text: string; code: number; cut: boolean } {
@@ -62,7 +63,8 @@ function status(ctx: Ctx, name: string, o: Options, room: number): { text: strin
     if (i === 0) out.push(`    Drop-In: ${dir}`); else out.push(`             ${dir}`);
     out.push(`             └─${c.dropins.filter(path => path.startsWith(`${dir}/`)).map(path => path.slice(dir.length + 1)).join(', ')}`);
   }
-  const since = unit?.since !== undefined && (state !== 'inactive' || c?.pinned) ? ` since ${stamp(m, sh, unit.since)}; ${ago(m.now() - unit.since)}` : '';
+  const kept = Boolean(c?.pinned) || triggeredBy(m, id).length > 0;
+  const since = unit?.since !== undefined && (state !== 'inactive' || kept) ? ` since ${stamp(m, sh, unit.since)}; ${ago(m.now() - unit.since)}` : '';
   const word = state === 'inactive' ? `inactive (${unit?.sub ?? 'dead'})` : `${state} (${unit!.sub})`, result = run && ['failed', 'activating'].includes(state) && run.result !== 'success' ? ` (Result: ${run.result})` : '';
   line('Active', `${state === 'failed' ? p.red(`failed`) : state === 'active' ? p.green(word) : state === 'activating' ? p.yellow(word) : word}${result}${since}`);
   if (kind === 'service' && run?.startedAt !== undefined && run.endedAt !== undefined && since && ['failed', 'inactive'].includes(state) && unit!.type !== 'oneshot' && !run.pre.some(exit => exit.status)) line('Duration', span(run.endedAt - run.startedAt).replace(/^0$/, '1ms'));
@@ -76,7 +78,7 @@ function status(ctx: Ctx, name: string, o: Options, room: number): { text: strin
     }
     (unit!.docs ?? []).forEach((doc, i) => i ? out.push(`             ${doc}`) : line('Docs', doc));
   }
-  const shown = run && (state !== 'inactive' || c?.pinned);
+  const shown = run && (state !== 'inactive' || kept);
   if (kind === 'service' && shown) {
     for (const exit of run.pre) line('Process', `${exit.pid} ${commandOf(exit.command, exit.key)} (${tint(exit)})`);
     if (unit!.pid === undefined && run.main) { line('Process', `${run.main.pid} ${commandOf(run.main.command)} (${tint(run.main)})`); line('Main PID', `${run.main.pid} (${tint(run.main)})`); }
@@ -96,15 +98,14 @@ function status(ctx: Ctx, name: string, o: Options, room: number): { text: strin
   function tint(exit: { status: number; signal?: number; pid: number; command: string }) { const text = exitText(exit); return exit.status || exit.signal && exit.signal !== 15 ? text.replace(/(status|signal)=.*$/, part => p.red(part)) : text; }
   const count = Number(o.get('lines') ?? 10), current = journal(m).bootIds.length - 1;
   let entries = journal(m).entries.filter(entry => entry.unit === id && entry.boot === current);
-  if (run && state !== 'inactive') { const own = entries.filter(entry => entry.run === run.invocation); if (own.length) entries = own; }
+  if (run && (state !== 'inactive' || kept)) { const own = entries.filter(entry => entry.run === run.invocation); if (own.length) entries = own; }
   let cut = false;
-  if (entries.length && count > 0 && readsLog(ctx)) {
+  if (entries.length && count > 0 && seesLog(ctx)) {
     out.push('');
     for (const entry of entries.slice(-count)) { const text = entryLine(ctx, entry, 'short', ctx.outTty, room); if (/…/.test(text) && !/…/.test(entry.message)) cut = true; out.push(text); }
   }
   return { text: out.map(row => `${row}\n`).join(''), code: state === 'active' ? 0 : 3, cut };
 }
-const readsLog = (ctx: Ctx) => isRoot(ctx) || ['adm', 'systemd-journal', 'wheel'].some(name => { const group = ctx.m.group(name); return group && ctx.sh.cred.groups.includes(group.gid); });
 const problem = (config: Config | null) => {
   if (!config) return '';
   if (config.entries.some(entry => entry.key === 'Bad')) return 'bad';
@@ -115,7 +116,7 @@ function wholeStatus(ctx: Ctx): string {
   const { m, sh } = ctx, p = paint(ctx), units = services(m).units, failed = units.filter(unit => unit.active === 'failed').length;
   const rows = [`${failed ? p.red('●') : p.green('●')} ${m.hostname}`, `    State: ${failed ? p.red('degraded') : p.green('running')}`, `    Units: ${units.length + 90} loaded (incl. loaded aliases)`, '     Jobs: 0 queued', `   Failed: ${failed} units`, `    Since: ${stamp(m, sh, m.bootedAt)}; ${ago(m.now() - m.bootedAt)}`, `  systemd: ${/\((.*)\)/.exec(VERSION(m))![1]}`, '   CGroup: /'];
   const pad = '           ', init = m.procs.get(1);
-  const running = units.filter(unit => unit.active === 'active' && processesOf(m, unit).length).sort((a, b) => order(a.name, b.name));
+  const running = units.filter(unit => unit.active === 'active' && unit.name !== 'init.scope' && processesOf(m, unit).length).sort((a, b) => order(a.name, b.name));
   rows.push(`${pad}├─init.scope`, `${pad}│ └─${p.grey(`1 ${init?.args ?? '/sbin/init'}`)}`);
   const user = [...m.procs.values()].filter(process => process.tty.startsWith('pts/') && process.pid !== sh.running?.pid);
   rows.push(`${pad}├─system.slice`);
@@ -145,7 +146,7 @@ function listUnits(ctx: Ctx, patterns: string[], o: Options, room: number): stri
     const cells = [failed || state !== 'loaded' ? failed ? p.red('●') : '○' : ' ', color(unit.name), state === 'loaded' ? state : p.red(state), color(unit.active), color(unit.sub), unit.description];
     return plain ? cells.slice(1) : cells;
   });
-  const columns: Column[] = ['', 'UNIT', 'LOAD', 'ACTIVE', 'SUB', 'DESCRIPTION'].slice(plain ? 1 : 0).map(name => ({ name }));
+  const columns: Column[] = [' ', 'UNIT', 'LOAD', 'ACTIVE', 'SUB', 'DESCRIPTION'].slice(plain ? 1 : 0).map(name => ({ name }));
   const legend = o.get('legend') !== 'false' && o.get('legend') !== 'no' && !o.has('no-legend');
   let text = table(columns, rows, room, { header: legend, color: ctx.outTty });
   if (!legend) return text;
@@ -167,8 +168,9 @@ function listFiles(ctx: Ctx, patterns: string[], o: Options, room: number): { te
 function listTimers(ctx: Ctx, patterns: string[], o: Options, room: number): string {
   const { m, sh } = ctx, fits = matcher(patterns), all = o.has('all');
   const timers = services(m).units.filter(unit => unit.type === 'timer' && fits(unit.name) && (all || unit.active === 'active') && systemd(m).configs[unit.name]).map(unit => ({ unit, next: nextTrigger(m, unit.name), last: systemd(m).timers[unit.name]?.last })).sort((a, b) => (a.next ?? Infinity) - (b.next ?? Infinity) || order(a.unit.name, b.unit.name));
+  const legend = !o.has('no-legend') && !/^(no|false)$/.test(o.get('legend') ?? '');
   const rows = timers.map(({ unit, next, last }) => [next === null ? '-' : stamp(m, sh, next), next === null ? '-' : roughly(next - m.now()), last ? stamp(m, sh, last) : '-', last ? m.now() - last < 1000 ? '-' : ago(m.now() - last) : '-', unit.name, targetOf(systemd(m).configs[unit.name])]);
-  return `${table([{ name: 'NEXT' }, { name: 'LEFT', right: true }, { name: 'LAST' }, { name: 'PASSED', right: true }, { name: 'UNIT' }, { name: 'ACTIVATES' }], rows, room, { color: ctx.outTty })}\n${rows.length} timers listed.\n${all ? '' : 'Pass --all to see loaded but inactive timers, too.\n'}`;
+  return `${table([{ name: 'NEXT' }, { name: 'LEFT', right: true }, { name: 'LAST' }, { name: 'PASSED', right: true }, { name: 'UNIT' }, { name: 'ACTIVATES' }], rows, room, { header: legend, color: ctx.outTty })}${legend ? `\n${rows.length} timers listed.\n${all ? '' : 'Pass --all to see loaded but inactive timers, too.\n'}` : ''}`;
 }
 function listSockets(ctx: Ctx, o: Options, room: number): string {
   const { m } = ctx, all = o.has('all');
@@ -235,6 +237,7 @@ function explain(ctx: Ctx, name: string, outcome: Outcome, verb = 'start'): numb
     case 'limit': if (runOf(m, name).result === 'start-limit-hit') { complain(ctx, `Job for ${name} failed.`); ctx.err(details); return 1; }
     // falls through
     case 'failed': complain(ctx, `Job for ${name} failed because the control process exited with error code.`); ctx.err(details); return 1;
+    case 'resources': complain(ctx, `Job for ${name} failed because of unavailable resources or another system error.`); ctx.err(details); return 1;
     case 'signal': complain(ctx, `Job for ${name} failed because a fatal signal was delivered to the control process.`); ctx.err(details); return 1;
     default: complain(ctx, `Failed to ${verb} ${name}: Operation refused, unit ${name} may be requested by dependency only${kind ? ' (it is configured to refuse manual start/stop)' : ''}.`); return 4;
   }
@@ -245,7 +248,10 @@ const realName = (m: Machine, name: string) => { const found = locate(m, name); 
 async function change(ctx: Ctx, verb: string, names: string[], o: Options): Promise<number> {
   const { m } = ctx, plain = verb.replace(/^try-/, '').replace(/^reload-or-/, '');
   let code = 0;
-  for (const asked of expandNames(ctx, names)) {
+  // What would start another one again (a socket, a timer) stops first.
+  const list = expandNames(ctx, names);
+  if (verb === 'stop') list.sort((a, b) => Number(kindOf(a) === 'service') - Number(kindOf(b) === 'service'));
+  for (const asked of list) {
     if (!isRoot(ctx)) { code = denied(ctx, verb === 'reload-or-restart' ? 'reload-or-restart' : plain === 'condrestart' ? 'restart' : plain, asked); continue; }
     const found = configOf(m, asked), name = realName(m, asked), unit = unitOf(m, name);
     if (verb === 'stop') {
@@ -258,7 +264,7 @@ async function change(ctx: Ctx, verb: string, names: string[], o: Options): Prom
     if (!found) { complain(ctx, `Failed to ${plain} ${asked}: Unit ${asked} not found.`); code = 5; continue; }
     if (changedOnDisk(m, name)) warn(ctx, reloadWarning(name));
     if (verb.startsWith('try-') && unit?.active !== 'active') continue;
-    if (found === 'masked') { code = explain(ctx, asked, { ok: false, why: 'masked' }, plain); continue; }
+    if (found === 'masked' || locate(m, name) === 'masked') { code = explain(ctx, asked, { ok: false, why: 'masked' }, plain); continue; }
     const reloads = values(found, 'Service', 'ExecReload').length > 0;
     if (verb === 'reload' || (verb.includes('reload-or') && reloads && unit?.active === 'active')) {
       if (!reloads) { complain(ctx, `Failed to reload ${name}: Job type reload is not applicable for unit ${name}.`); if (m.distro === 'rhel') ctx.err(`See system logs and 'systemctl status ${name}' for details.\n`); code = 3; continue; }
@@ -279,7 +285,8 @@ async function change(ctx: Ctx, verb: string, names: string[], o: Options): Prom
 const SPECIAL: Record<string, Shutdown['mode']> = { 'reboot.target': 'reboot', 'poweroff.target': 'poweroff', 'halt.target': 'halt' };
 function triggersLeft(ctx: Ctx, name: string, doing: string) {
   const by = triggeredBy(ctx.m, name).map(unit => unit.name);
-  if (!by.length) return;
+  // syslog.socket names rsyslog by its alias, which goes when it is disabled.
+  if (!by.length || (doing === 'Disabling' && name === 'rsyslog.service')) return;
   if (ctx.m.distro === 'ubuntu') { warn(ctx, `${doing} '${name}', but its triggering units are still active:`); warn(ctx, by.join(', ')); } else ctx.err(`Warning: ${doing} ${name}, but it can still be activated by:\n${by.map(other => `  ${other}\n`).join('')}`);
 }
 const NO_INSTALL = `The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,
@@ -299,7 +306,7 @@ Possible reasons for having these kinds of units are:
 async function install(ctx: Ctx, verb: string, names: string[], o: Options): Promise<number> {
   const { m } = ctx, quiet = o.has('quiet'), list = expandNames(ctx, names), say = (text: string) => { if (!quiet) ctx.err(`${text}\n`); };
   // Some still have a script of the older init, which Ubuntu keeps in step.
-  if (verb === 'enable' || verb === 'disable') for (const name of list) { const old = name.replace(/\.service$/, ''); if (name.endsWith('.service') && m.fs.has(`/etc/init.d/${old}`) && locate(m, name) && locate(m, name) !== 'masked') { say(`Synchronizing state of ${name} with SysV service script with /usr/lib/systemd/systemd-sysv-install.`); say(`Executing: /usr/lib/systemd/systemd-sysv-install ${verb} ${old}`); if (!isRoot(ctx)) complain(ctx, `Reload daemon failed: ${NEEDS_AUTH}`), complain(ctx, `Reload daemon failed: ${NEEDS_AUTH}`); } }
+  if (verb === 'enable' || verb === 'disable') for (const name of list) { const old = name.replace(/\.service$/, ''); if (name.endsWith('.service') && m.fs.has(`/etc/init.d/${old}`) && locate(m, name)) { say(`Synchronizing state of ${name} with SysV service script with /usr/lib/systemd/systemd-sysv-install.`); say(`Executing: /usr/lib/systemd/systemd-sysv-install ${verb} ${old}`); if (isRoot(ctx)) continue; complain(ctx, `Reload daemon failed: ${NEEDS_AUTH}`); if (verb === 'disable') { ctx.err('update-rc.d: error: Permission denied\n'); return 1; } complain(ctx, `Reload daemon failed: ${NEEDS_AUTH}`); } }
   if (!isRoot(ctx)) { complain(ctx, `Failed to ${verb === 'reenable' ? 'reenable' : verb} unit: ${NEEDS_AUTH}`); return 1; }
   if (verb !== 'mask' && verb !== 'unmask') for (const name of list) {
     const at = locate(m, name), node = m.fs.has(`${ETC}/${name}`, ROOT, '/', false);
@@ -308,6 +315,10 @@ async function install(ctx: Ctx, verb: string, names: string[], o: Options): Pro
     if (verb === 'enable' && node?.type === 'l' && at.name !== name) { complain(ctx, `Failed to enable unit: Refusing to operate on alias name or linked unit file: ${name}`); return 1; }
   }
   let bare = 0;
+  for (const name of verb === 'enable' || verb === 'reenable' ? list : []) {
+    const config = name.includes('@.') ? configOf(m, name) : null, target = config && config !== 'masked' && !value(config, 'Install', 'DefaultInstance') ? words(config, 'Install', 'WantedBy')[0] : undefined;
+    if (target) { complain(ctx, `Failed to ${verb} unit: Destination unit ${target} is a non-template unit.`); return 1; }
+  }
   for (const name of list) {
     const at = `${ETC}/${name}`, node = m.fs.has(at, ROOT, '/', false);
     if (verb === 'mask') {
@@ -375,9 +386,9 @@ async function editUnits(ctx: Ctx, names: string[], o: Options): Promise<number>
     const old = found ? m.text(found.path) : '', now = m.text(path);
     const shown = full ? now || old : `### Editing ${path}\n### Anything between here and the comment below will become the contents of the drop-in file\n\n${now ? `${now.replace(/\n$/, '')}\n` : ''}\n\n### Edits below this comment will be discarded\n\n\n${[found!.path, ...(configOf(m, name) as Config).dropins.filter(other => other !== path)].map(other => `### ${other}\n${m.text(other).replace(/\n$/, '').split('\n').map(line => `# ${line}`).join('\n')}\n`).join('\n')}`;
     // vi or nano, whichever EDITOR names, on a copy.
-    const { edit } = await import('./vi.ts');
-    const edited = await edit(ctx, shown, `.#${path.split('/').pop()}${Math.floor(m.world.random() * 1e8).toString(16)}`);
-    if (edited === null) continue;
+    m.fs.mkdirp(path.slice(0, path.lastIndexOf('/')));
+    const edited = await editText(ctx, shown, `.#${path.split('/').pop()}${Math.floor(m.world.random() * 1e8).toString(16)}`, path.slice(0, path.lastIndexOf('/')));
+    if (edited === null) { warn(ctx, `${path}: after editing, new contents are empty, not writing file.`); continue; }
     let text = edited;
     if (!full) {
       const from = text.indexOf('drop-in file\n'), to = text.indexOf('### Edits below this comment');
@@ -416,7 +427,8 @@ function near(word: string, from: string[]): string | null {
   const best = from.map(verb => ({ verb, d: verb.startsWith(word) ? 0 : distance(word, verb) })).sort((a, b) => a.d - b.d)[0];
   return best.d <= 5 ? best.verb : null;
 }
-const unknownVerb = (ctx: Ctx, verb: string, from: string[]) => { const guess = ctx.m.distro === 'ubuntu' ? near(verb, from) : null; complain(ctx, `Unknown command verb '${verb}'${guess ? `, did you mean '${guess}'?` : '.'}`); return 1; };
+// (AlmaLinux's systemd 252 says it without quotes, and guesses nothing.)
+export const unknownVerb = (ctx: Ctx, verb: string, from: string[]) => { const rhel = ctx.m.distro === 'rhel', guess = rhel ? null : near(verb, from); complain(ctx, `Unknown command verb ${rhel ? verb : `'${verb}'`}${guess ? `, did you mean '${guess}'?` : '.'}`); return 1; };
 
 async function systemctl(ctx: Ctx, args: string[]): Promise<number> {
   const { m, sh } = ctx;
@@ -431,7 +443,7 @@ async function systemctl(ctx: Ctx, args: string[]): Promise<number> {
   if (!VERBS.includes(verb)) return unknownVerb(ctx, verb, VERBS);
   if (NEEDS_NAME.has(verb) && !names.length) { complain(ctx, 'Too few arguments.'); return 1; }
   if (NO_NAME.has(verb) && names.length) { complain(ctx, 'Too many arguments.'); return 1; }
-  const pager = !o.has('no-pager'), full = o.has('full') || !ctx.outTty, columns = sh.host.columns;
+  const pager = !o.has('no-pager') && !['', 'cat'].includes(sh.env('SYSTEMD_PAGER') ?? sh.env('PAGER') ?? 'less'), full = o.has('full') || !ctx.outTty, columns = sh.host.columns;
   // Through the pager everything keeps its width; without it, tables and log lines are cut to the terminal's.
   const print = async (make: (room: number) => string) => { const whole = make(0); if (!ctx.outTty) ctx.out(whole); else if (pager) await page(ctx, whole); else ctx.out(full ? whole : make(columns)); };
   switch (verb) {
@@ -517,10 +529,11 @@ async function systemctl(ctx: Ctx, args: string[]): Promise<number> {
         const unit = unitOf(m, realName(m, name));
         if (!isRoot(ctx)) { complain(ctx, `Failed to kill unit ${name}: ${NEEDS_AUTH}`); code = 1; continue; }
         if (!unit) { complain(ctx, `Failed to kill unit ${name}: Unit ${name} not loaded.`); code = 1; continue; }
-        const own = processesOf(m, unit);
+        const own = processesOf(m, unit), main = own.find(process => process.pid === unit.pid);
+        // What a HUP does has begun before this is written.
+        if (main && signal === 1) m.kill(main.pid, signal);
         for (const process of own) log(m, 'systemd', `${unit.name}: ${process.pid === unit.pid ? `Sent signal SIG${SIGNALS[signal]} to main process ${process.pid}` : `Sending signal SIG${SIGNALS[signal]} to process ${process.pid}`} (${process.comm}) on client request.`, { pid: 1, unit: unit.name });
-        const main = own.find(process => process.pid === unit.pid);
-        if (main) m.kill(main.pid, signal);
+        if (main && signal !== 1) m.kill(main.pid, signal);
       }
       await during(ctx, Promise.resolve());
       return code;
@@ -646,7 +659,7 @@ async function analyze(ctx: Ctx, args: string[]): Promise<number> {
       });
       return code;
     }
-    case 'timespan': for (const text of rest) { const ms = parseSpan(text); if (ms === null) { complain(ctx, `Failed to parse time span '${text}': Invalid argument`); return 1; } ctx.out(`Original: ${text}\n${m.distro === 'ubuntu' ? '     ' : '     '} μs: ${ms * 1000}\n   Human: ${span(ms)}\n`); } return 0;
+    case 'timespan': for (const text of rest) { const ms = parseSpan(text); if (ms === null) { complain(ctx, `Failed to parse time span '${text}': Invalid argument`); return 1; } ctx.out(`${text === rest[0] ? '' : '\n'}Original: ${text}\n      μs: ${ms * 1000}\n   Human: ${span(ms)}\n`); } return 0;
     case 'verify': {
       if (!rest.length) { complain(ctx, 'Too few arguments.'); return 1; }
       let code = 0;
@@ -709,24 +722,26 @@ textPrograms({
     if (!name) { ctx.err('Usage: service < option > | --status-all | [ service_name [ command | --full-restart ] ]\n'); return 1; }
     if (!action) { ctx.err(`Usage: /etc/init.d/${name} {start|stop|status|reload|force-reload|restart}\n`); return 3; }
     if (ctx.m.distro === 'rhel') ctx.err(`Redirecting to /bin/systemctl ${action} ${name}.service\n`);
-    if (!locate(ctx.m, `${name}.service`)) { if (ctx.m.distro === 'ubuntu') { ctx.err(`${name}: unrecognized service\n`); return action === 'status' ? 4 : 1; } }
     return systemctl({ ...ctx, name: 'systemctl' }, [action, `${name}.service`, ...rest]);
   },
 });
 sbin('reboot', 'poweroff', 'halt', 'shutdown', 'init', 'telinit', 'runlevel', 'service');
 
 // When each of the system's timers last ran, on a computer that was off for the night.
-const LAST: Record<string, number> = { 'anacron.timer': 66, 'apt-daily.timer': -9.4 * 60, 'apt-daily-upgrade.timer': 0.1, 'dpkg-db-backup.timer': 0.1, 'e2scrub_all.timer': -28 * 60, 'fstrim.timer': 0.2, 'logrotate.timer': 0.1, 'man-db.timer': 0.1, 'motd-news.timer': 1, 'systemd-tmpfiles-clean.timer': 15, 'dnf-makecache.timer': 52 };
+const LAST: Record<string, number> = { 'anacron.timer': 68, 'apt-daily.timer': -9.4 * 60, 'apt-daily-upgrade.timer': 0.1, 'dpkg-db-backup.timer': 0.1, 'e2scrub_all.timer': -28 * 60, 'fstrim.timer': 0.2, 'logrotate.timer': 0.1, 'man-db.timer': 0.1, 'motd-news.timer': 1, 'systemd-tmpfiles-clean.timer': 15, 'dnf-makecache.timer': 52 };
 prepare(m => {
-  m.onExit = (process, signal) => onExit(m, process, signal);
-  if (!m.procs.has(1)) m.spawn({ pid: 1, ppid: 0, args: m.distro === 'ubuntu' ? '/sbin/init' : '/usr/lib/systemd/systemd --switched-root --system --deserialize 31', comm: 'systemd', stat: 'Ss', rss: 12800, vsz: 168000, start: m.bootedAt });
+  // Bound to the computer they are called on, so that a copy of it looks at its own units.
+  m.onExit = function (this: Machine, process, signal) { onExit(this, process, signal); };
+  m.onHup = function (this: Machine, process) { const unit = process.unit ? unitOf(this, process.unit) : undefined; if (unit && unit.pid === process.pid) UNIT_HUP[unit.name]?.(this, unit); };
+  if (!m.procs.has(1)) m.spawn({ pid: 1, ppid: 0, args: m.distro === 'ubuntu' ? '/sbin/init' : '/usr/lib/systemd/systemd --switched-root --system --deserialize 31', comm: 'systemd', stat: 'Ss', rss: 12800, vsz: 168000, start: m.bootedAt, unit: 'init.scope' });
+  m.procs.get(1)!.unit = 'init.scope';
   installUnits(m);
   earlier(m);
   const installed = m.world.clock;
   boot(m, disksLog(m));
   const s = systemd(m), now = m.bootedAt + 93 * 60_000;
   // What has happened since: timers and the hourly cron job.
-  for (const [name, minutes] of Object.entries(LAST)) if (s.timers[name]) {
+  for (const [name, minutes] of Object.entries(LAST).sort((a, b) => a[1] - b[1])) if (s.timers[name]) {
     const at = m.bootedAt + minutes * 60_000 + (minutes >= 1 ? 7_000 : 0);
     s.timers[name].last = at;
     const unit = unitOf(m, targetOf(s.configs[name]));
