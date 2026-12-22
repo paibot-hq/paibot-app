@@ -50,6 +50,12 @@ export default [
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),
     route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
+    // English lessons (src/tools/english/catalog.ts): a trial, not in the app catalog either. An item "mix" is the whole step.
+    route('english', 'tools/english/home.tsx'),
+    route('english/:step', 'tools/english/step.tsx'),
+    route('english/:step/:item', 'tools/english/item.tsx'),
+    route('english/:step/:item/drill', 'tools/english/drill.tsx'),
+    route('english/:step/:item/quiz', 'tools/english/quiz.tsx'),
     route('favorites', 'routes/favorites.ts'),
     route('apps', 'routes/apps.tsx'),
     route('daily', 'routes/site-redirect.ts', { id: 'site-redirect/daily' }),
