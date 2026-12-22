@@ -117,5 +117,65 @@
     ]
    }
   ]
+ },
+ {
+  "id": "spam",
+  "number": 3,
+  "title": "スパムを見分ける",
+  "tagline": "メールがスパムかどうかを、確率で答えるフィルターを、5回で作ります。",
+  "goal": "完成すると、「スパムの確率 90%」という答えの意味と、AIがそれをどう学んだかを説明できるようになります。",
+  "math": [
+   "確率",
+   "指数",
+   "対数"
+  ],
+  "ai": "ロジスティック回帰（シグモイド・交差エントロピー）",
+  "sessions": [
+   {
+    "n": 1,
+    "title": "答えを確率で出す",
+    "minutes": 10,
+    "textbook": [
+     "/math/probability/relative-frequency",
+     "/math/ratio/percent"
+    ]
+   },
+   {
+    "n": 2,
+    "title": "点数を確率に変える",
+    "minutes": 10,
+    "textbook": [
+     "/math/exp-log/exponent",
+     "/ai-ds/nn/activations"
+    ]
+   },
+   {
+    "n": 3,
+    "title": "確率を採点する",
+    "minutes": 10,
+    "textbook": [
+     "/math/exp-log/log",
+     "/ai-ds/info/cross-entropy"
+    ]
+   },
+   {
+    "n": 4,
+    "title": "フィルターに学ばせる",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/ml/logistic-regression",
+     "/math/derivative/transcendental"
+    ]
+   },
+   {
+    "n": 5,
+    "title": "どこで線を引く？",
+    "minutes": 10,
+    "textbook": [
+     "/ai-ds/eval/classification-metrics",
+     "/ai-ds/eval/roc-auc"
+    ]
+   }
+  ]
  }
 ]
