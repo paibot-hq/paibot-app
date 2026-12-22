@@ -1,0 +1,287 @@
+{
+  "demos": {
+    "size": {
+      "kind": "cost",
+      "title": "大きさと時間を変えてみる",
+      "intro": "予約サイトの控えを作るサーバーが1台あります。大きさと、動かす時間を変えて、1か月の請求を見てください。",
+      "state": {
+        "lines": {
+          "server": {
+            "label": "サーバー",
+            "qty": 720,
+            "unit": "時間",
+            "price": 0.4
+          }
+        },
+        "traits": {
+          "fit": {
+            "label": "いちばん混むとき",
+            "value": "かなり余る"
+          },
+          "time": {
+            "label": "動いている時間",
+            "value": "1日24時間"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "size",
+          "label": "サーバーの大きさ",
+          "options": [
+            {
+              "label": "大",
+              "set": {
+                "lines.server.price": 0.4,
+                "traits.fit.value": "かなり余る"
+              }
+            },
+            {
+              "label": "中",
+              "set": {
+                "lines.server.price": 0.2,
+                "traits.fit.value": "ちょうど足りる"
+              }
+            },
+            {
+              "label": "小",
+              "set": {
+                "lines.server.price": 0.1,
+                "traits.fit.value": "足りない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "time",
+          "label": "動かす時間",
+          "options": [
+            {
+              "label": "1日24時間",
+              "set": {
+                "lines.server.qty": 720,
+                "traits.time.value": "1日24時間"
+              }
+            },
+            {
+              "label": "1日12時間",
+              "set": {
+                "lines.server.qty": 360,
+                "traits.time.value": "1日12時間"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "混むときにも足りるまま、余らない大きさにしてください。",
+          "hint": "小さければ安くなりますが、足りなくなっては困ります。",
+          "answer": {
+            "size": 1
+          },
+          "want": {
+            "traits": {
+              "fit": "ちょうど足りる"
+            }
+          },
+          "done": "足りるまま、請求は288ドルから半分の144ドルになりました。"
+        },
+        {
+          "ask": "夜は使わないことが分かりました。大きさはそのままで、請求を80ドル以下にしてください。",
+          "hint": "動かした時間の分だけ払います。",
+          "answer": {
+            "time": 1
+          },
+          "want": {
+            "max": 80,
+            "traits": {
+              "fit": "ちょうど足りる"
+            }
+          },
+          "done": "時間が半分になり、請求も半分の72ドルです。大きさと時間の両方が効きます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "cost",
+    "title": "研修用のサーバーの請求を下げる",
+    "intro": "社員研修で使うサーバーです。使うのは平日の昼だけで、有料のデータベースのソフトが入っています。いまは、とりあえず大きいものを、一日中動かしています。",
+    "state": {
+      "lines": {
+        "server": {
+          "label": "サーバー",
+          "qty": 720,
+          "unit": "時間",
+          "price": 0.8
+        },
+        "license": {
+          "label": "ソフトの権利",
+          "qty": 720,
+          "unit": "時間",
+          "price": 0.3
+        },
+        "work": {
+          "label": "人が止める・起こす作業",
+          "qty": 0,
+          "unit": "時間",
+          "price": 20
+        }
+      },
+      "traits": {
+        "fit": {
+          "label": "研修のいちばん混む時間",
+          "value": "かなり余る"
+        },
+        "time": {
+          "label": "動いている時間",
+          "value": "夜も休日も"
+        },
+        "rights": {
+          "label": "ソフトの権利",
+          "value": "料金に込み"
+        }
+      }
+    },
+    "controls": [
+      {
+        "id": "size",
+        "label": "サーバーの大きさ",
+        "options": [
+          {
+            "label": "大",
+            "set": {
+              "lines.server.price": 0.8,
+              "traits.fit.value": "かなり余る"
+            }
+          },
+          {
+            "label": "中",
+            "set": {
+              "lines.server.price": 0.4,
+              "traits.fit.value": "ちょうど足りる"
+            }
+          },
+          {
+            "label": "小",
+            "set": {
+              "lines.server.price": 0.2,
+              "traits.fit.value": "足りない"
+            }
+          }
+        ]
+      },
+      {
+        "id": "time",
+        "label": "動かす時間",
+        "options": [
+          {
+            "label": "ずっと動かす",
+            "set": {
+              "lines.server.qty": 720,
+              "lines.license.qty": 720,
+              "lines.work.qty": 0,
+              "traits.time.value": "夜も休日も"
+            }
+          },
+          {
+            "label": "平日の昼だけ（人が止める）",
+            "set": {
+              "lines.server.qty": 264,
+              "lines.license.qty": 264,
+              "lines.work.qty": 11,
+              "traits.time.value": "平日の昼だけ"
+            }
+          },
+          {
+            "label": "平日の昼だけ（自動で止める）",
+            "set": {
+              "lines.server.qty": 264,
+              "lines.license.qty": 264,
+              "lines.work.qty": 1,
+              "traits.time.value": "平日の昼だけ"
+            }
+          }
+        ]
+      },
+      {
+        "id": "license",
+        "label": "データベースのソフトの権利",
+        "options": [
+          {
+            "label": "ライセンス込み",
+            "set": {
+              "lines.license.price": 0.3,
+              "traits.rights.value": "料金に込み"
+            }
+          },
+          {
+            "label": "BYOL（持ちこむ）",
+            "set": {
+              "lines.license.price": 0,
+              "traits.rights.value": "手持ちの権利"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "まず思いきって、いちばん安い大きさにしてみてください。研修は無事にできるでしょうか。",
+        "hint": "大きさだけを変えて、請求の下に出る説明を見ます。",
+        "answer": {
+          "size": 2
+        },
+        "want": {
+          "traits": {
+            "fit": "足りない"
+          }
+        },
+        "done": "請求は360ドルまで下がりましたが、混む時間に足りません。安さだけで選ぶと、仕事ができなくなります。"
+      },
+      {
+        "ask": "混む時間にも足りる中で、いちばん安い大きさにしてください。",
+        "hint": "余りすぎず、足りなくもならない大きさが1つあります。",
+        "answer": {
+          "size": 1
+        },
+        "want": {
+          "traits": {
+            "fit": "ちょうど足りる"
+          }
+        },
+        "done": "条件を満たす中でいちばん安いものを選ぶ。これが適正サイズ化です。"
+      },
+      {
+        "ask": "使わない夜と休日の分を止めて、請求を250ドル以下にしてください。",
+        "hint": "人が毎日止めると、その人の時間も費用になります。",
+        "answer": {
+          "time": 2
+        },
+        "want": {
+          "max": 250,
+          "traits": {
+            "fit": "ちょうど足りる",
+            "time": "平日の昼だけ"
+          }
+        },
+        "done": "人が止めると作業だけで220ドルかかっていました。自動にすると、止め忘れの心配もなくなります。"
+      },
+      {
+        "ask": "会社に、使っていないソフトの権利があり、契約も持ちこみを認めていると分かりました。請求を130ドル以下にしてください。",
+        "hint": "もう払った権利の分まで、料金に入れて払う必要はありません。",
+        "answer": {
+          "license": 1
+        },
+        "want": {
+          "max": 130,
+          "traits": {
+            "fit": "ちょうど足りる"
+          }
+        },
+        "done": "同じ権利を二度払わずに済みました。始めの792ドルから、125.6ドルまで下がりました。"
+      }
+    ]
+  }
+}

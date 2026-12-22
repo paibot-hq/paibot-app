@@ -1,3 +1,413 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "services-001",
+      "item": "messaging",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "写真のプリントの店で、受付のプログラムが加工のプログラムを直接呼んでいる。加工側は週に1回、点検で2時間止まり、その間は受付もできない。止まっている間の注文も受け付け、点検のあとで1件ずつ片づけるには、間に何を置けばよいか。",
+      "choices": [
+        "加工のプログラムを登録した Amazon SNS のトピック",
+        "加工の様子を見る Amazon CloudWatch のアラーム",
+        "注文をためる Amazon SQS のキュー",
+        "加工を順に呼び、返事を待つ別のプログラム"
+      ],
+      "answerIndex": 2,
+      "explanation": "キューに入れた注文は、加工側が取りにくるまで残るので、受付は止まりません。SNS は登録した相手に送るもので、2時間止まっている相手のために取っておくことはしません。返事を待つプログラムを挟んでも、加工側が止まれば同じように待たされます。"
+    },
+    {
+      "id": "services-002",
+      "item": "messaging",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "奨学金の申し込みを、書類の確認、金額の計算、担当者の承認（最長5日）、本人への通知の順に進めたい。計算に失敗したら3回までやり直し、いまどの申し込みがどの段にいるかも見たい。中心に置くサービスはどれか。",
+      "choices": [
+        "AWS Step Functions",
+        "Amazon SQS",
+        "Amazon SNS",
+        "Amazon EventBridge"
+      ],
+      "answerIndex": 0,
+      "explanation": "段の順番、やり直し、人の承認待ち、進み具合の見える化は、Step Functions のワークフローの仕事です。SQS は仕事をためるもの、SNS は知らせを配るもの、EventBridge は出来事を振り分けるもので、いくつもの段を通した進み具合は管理しません。"
+    },
+    {
+      "id": "services-003",
+      "item": "messaging",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "図書館で本が返されると、予約係・在庫係・統計係の3つのプログラムが、それぞれ同じ知らせを使って仕事をする。どの係も時々止まるが、止まっていた間の知らせも、あとで必ず処理したい。どうつなぐか。",
+      "choices": [
+        "SNS のトピックに、3つのプログラムを直接登録する",
+        "SQS のキューを1本作り、3つのプログラムが取り出す",
+        "SQS のキューを1本作り、可視性タイムアウトを3倍にする",
+        "SNS のトピックに、係ごとの SQS のキューを3本登録する"
+      ],
+      "answerIndex": 3,
+      "explanation": "トピックから3本のキューに1通ずつ入り、止まっている係の分も自分のキューで待っていてくれます。キューが1本だと、1件はどれか1つの係が処理して終わりです。直接の登録では、止まっている係の分を取っておく場所がありません。"
+    },
+    {
+      "id": "services-004",
+      "item": "messaging",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "市場の出荷の仕組みで、EventBridge に次のルールを書いた。このルールに合い、行き先へ送られる出来事はどれか。",
+      "blocks": [
+        {
+          "code": "{\n  \"source\": [\"market.shipping\"],\n  \"detail-type\": [\"Shipped\"],\n  \"detail\": {\n    \"fish\": [\"tuna\", \"squid\"],\n    \"express\": [true]\n  }\n}",
+          "lang": "json"
+        }
+      ],
+      "choices": [
+        "`Shipped` で、`fish` が `tuna`、`express` が `false`",
+        "`Shipped` で、`fish` が `squid`、`express` が `true`",
+        "`Shipped` で、`fish` が `salmon`、`express` が `true`",
+        "`Canceled` で、`fish` が `tuna`、`express` が `true`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`detail-type`、`fish`、`express` の3つが、全部ルールに合う必要があります。`[ ]` の中は、どれか1つに合えば足ります。`salmon` は中に書かれておらず、`express` が `false` のものと `Canceled` のものは、それぞれ1つの項目が合いません。"
+    },
+    {
+      "id": "services-005",
+      "item": "messaging",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "動画の教室が、SQS のキューから依頼を取り出して動画を変換している。1本の変換に約6分かかり、変換が終わるとメッセージを削除する。キューの設定は既定のままだ。最近、同じ動画が何度も変換されていることが分かった。変換する台は3台で、どれも故障していない。どう直すか。",
+      "choices": [
+        "可視性タイムアウトを、変換にかかる時間より長くする",
+        "メッセージの保持期間を、4日から14日に延ばす",
+        "変換する台を3台から6台に増やす",
+        "キューをやめて、SNS のトピックに3台を登録する"
+      ],
+      "answerIndex": 0,
+      "explanation": "可視性タイムアウトの既定は30秒なので、変換の途中でメッセージがまた見えるようになり、別の台が同じ動画を始めてしまいます。保持期間は、取り出されないものを取っておく長さです。台を増やしても重複は残り、トピックに変えると3台全部が毎回変換します。"
+    },
+    {
+      "id": "services-006",
+      "item": "analytics",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "動物病院のグループが、5年分の診察の記録を CSV にして Amazon S3 に置いている。年に2回の監査のときだけ、SQL で件数を数えたい。データをほかへ移さず、動かし続けるサーバーも持たない方法はどれか。",
+      "choices": [
+        "Amazon Redshift のクラスターを作り、データを読み込んでおく",
+        "Amazon RDS のデータベースに取り込んで聞く",
+        "Amazon Athena で、S3 の CSV に聞く",
+        "Amazon EMR のクラスターで、集計のプログラムを動かし続ける"
+      ],
+      "answerIndex": 2,
+      "explanation": "Athena は S3 のファイルに直接 SQL で聞け、サーバーの用意が要りません。Redshift のクラスターと RDS は、データを取り込んで動かしておく形です。EMR は、Spark などの自分のプログラムを大量のデータに動かすときに選びます。"
+    },
+    {
+      "id": "services-007",
+      "item": "analytics",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "レンタル自転車の会社で、1,200台の自転車が数秒ごとに位置を送ってくる。空き状況の地図と、盗難の見張りの2つのプログラムが、同じ記録をそれぞれすぐに読みたい。受け口として合うものはどれか。",
+      "choices": [
+        "Amazon Kinesis Data Streams",
+        "Amazon Athena",
+        "AWS Glue のデータカタログ",
+        "1本の Amazon SQS のキュー"
+      ],
+      "answerIndex": 0,
+      "explanation": "流れてくる記録を受け止め、いくつものプログラムがそれぞれ読めるのが Kinesis Data Streams です。1本の SQS キューでは、1件は片方のプログラムが処理して終わります。Athena はためたデータに聞くもの、データカタログは表の目録です。"
+    },
+    {
+      "id": "services-008",
+      "item": "analytics",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "農協が、6つの支所から集荷のファイルを毎晩 S3 に集めている。支所によって日付の書き方と列の名前が違い、集計が合わない。毎晩、形をそろえて別の場所に置き直す処理を、サーバーを管理せずに動かしたい。どれを使うか。",
+      "choices": [
+        "AWS Quick Sight",
+        "Amazon OpenSearch Service",
+        "Amazon Data Firehose",
+        "AWS Glue"
+      ],
+      "answerIndex": 3,
+      "explanation": "取り出して、形をそろえ、入れる ETL を、サーバーレスで動かすのが Glue です。Quick Sight は整ったデータをグラフにするもの、OpenSearch Service は言葉で探すものです。Data Firehose は流れてくる記録を届けるもので、すでに集まった支所ごとのファイルをそろえ直す役ではありません。"
+    },
+    {
+      "id": "services-009",
+      "item": "analytics",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "S3 にある2TB の記録を、Amazon Athena で月に40回調べている。いまは毎回2TB の全部を読む。日付ごとに分けて、必要な列だけ読める形に置き直すと、1回に読む量は0.1TB になる。練習用の値段で、調べた量1TB につき500円とすると、月の料金はいくら減るか。",
+      "choices": [
+        "2,000円",
+        "38,000円",
+        "40,000円",
+        "950円"
+      ],
+      "answerIndex": 1,
+      "explanation": "前は $2 \\times 40 \\times 500 = 40000$ 円、あとは $0.1 \\times 40 \\times 500 = 2000$ 円なので、差は38,000円です。40,000円は前の料金、2,000円はあとの料金、950円は1回分の差です。調べた量で料金が決まるので、読まずに済む置き方が効きます。",
+      "check": {
+        "kind": "calc",
+        "expr": "(2 - 0.1) * 40 * 500"
+      }
+    },
+    {
+      "id": "services-010",
+      "item": "analytics",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "水族館が、水温計の記録を絶えず受け取り、S3 にためている。ためた記録の形をそろえ、担当者が SQL で調べ、館長がグラフで見られるようにする。受け取って S3 へ届けるところには、読むプログラムを書きたくない。左から順に並べた組み合わせで正しいものはどれか。",
+      "choices": [
+        "Data Firehose → Athena → Quick Sight → Glue",
+        "Data Firehose → Glue → Athena → Quick Sight",
+        "Data Firehose → Quick Sight → Glue → Athena",
+        "Glue → Data Firehose → Quick Sight → Athena"
+      ],
+      "answerIndex": 1,
+      "explanation": "Data Firehose は、読むプログラムを書かずに S3 へ届けます。そのあと、Glue で形をそろえ、Athena で調べ、Quick Sight でグラフにします。整える前に調べたりグラフにしたりする順では、形の違う記録が混ざったままです。"
+    },
+    {
+      "id": "services-011",
+      "item": "ai",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "倉庫会社に、英語で書かれた紙の納品書が毎週500枚届く。スキャンした画像から、品名と数量の表を行と列の形のまま取り出し、在庫の仕組みに入れたい。どのサービスを使うか。",
+      "choices": [
+        "Amazon Rekognition",
+        "Amazon Textract",
+        "Amazon Transcribe",
+        "Amazon Comprehend"
+      ],
+      "answerIndex": 1,
+      "explanation": "Textract は書類の画像から文字を取り出し、表や欄の形も保って返します。Rekognition は写真に写った物や場面を答えるもの、Transcribe は音声を文章にするものです。Comprehend は文章の気持ちや大事な語句を読み取るもので、表を行と列の形で取り出す役ではありません。"
+    },
+    {
+      "id": "services-012",
+      "item": "ai",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "歯科医院が、サイトのチャットで予約の変更を受けたい。「来週に変えたい」と書かれたら、希望の曜日と時間を順に聞き返し、そろったら予約のプログラムを動かす。やり取りの中心になるサービスはどれか。",
+      "choices": [
+        "Amazon Polly",
+        "Amazon Translate",
+        "Amazon Comprehend",
+        "Amazon Lex"
+      ],
+      "answerIndex": 3,
+      "explanation": "Lex は用件を理解し、足りないことを聞き返し、そろったらプログラムを呼び出せます。Comprehend は1つの文章から気持ちや語句を読み取るもので、会話を進めはしません。Polly は文章を音声に、Translate は別の言葉にするものです。"
+    },
+    {
+      "id": "services-013",
+      "item": "ai",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "通信販売の会社に、日本語の電話の録音が4,000件ある。強い不満を話している通話を見つけ、先にかけ直したい。どちらも学習済みのサービスを使うとき、正しい順番はどれか。",
+      "choices": [
+        "Transcribe で文章にし、Comprehend で気持ちを読み取る",
+        "Comprehend で気持ちを読み取り、Transcribe で文章にする",
+        "Polly で文章にし、Comprehend で気持ちを読み取る",
+        "Transcribe で文章にし、Rekognition で気持ちを読み取る"
+      ],
+      "answerIndex": 0,
+      "explanation": "前の出力が、次の入力になるように並べます。録音は音声なので、まず Transcribe で文章にし、その文章を Comprehend に渡します。Polly は向きが逆で、文章を音声にします。Rekognition が見るのは写真や動画です。"
+    },
+    {
+      "id": "services-014",
+      "item": "ai",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "スポーツジムに頼みごとが2つある。1つ目は、案内の文章をベトナム語にすること。2つ目は、自社の来館の記録と自分たちで選んだ手法で、退会しそうな会員を当てるモデルを学習させること。手間の少ない組み合わせはどれか。",
+      "choices": [
+        "1つ目は SageMaker AI、2つ目は Comprehend",
+        "1つ目も2つ目も SageMaker AI",
+        "1つ目は Translate、2つ目は SageMaker AI",
+        "1つ目は Translate、2つ目は Lex"
+      ],
+      "answerIndex": 2,
+      "explanation": "翻訳はよくある仕事なので、学習の済んだ Translate をそのまま使えます。退会の予測は、このジムの記録で学習した独自のモデルが要るので、SageMaker AI で育てます。翻訳まで自分で育てるのは、手間が大きく増えます。"
+    },
+    {
+      "id": "services-015",
+      "item": "ai",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "役所が、書類1,000枚の文字を AI で読み取った。信頼度ごとの枚数と、あとで分かった読み誤りの枚数は表のとおり。いまは信頼度90%以上を自動で通し、90%未満を人が全部見直して誤りを直している。基準を95%に上げると、人が見直す枚数と、直されずに通る誤りの枚数はどうなるか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "信頼度",
+              "枚数",
+              "読み誤り"
+            ],
+            [
+              "95%以上",
+              "700枚",
+              "2枚"
+            ],
+            [
+              "90%以上95%未満",
+              "200枚",
+              "9枚"
+            ],
+            [
+              "90%未満",
+              "100枚",
+              "25枚"
+            ]
+          ],
+          "caption": "読み取りの結果"
+        }
+      ],
+      "choices": [
+        "見直しは200枚、通る誤りは9枚",
+        "見直しは300枚、通る誤りは2枚",
+        "見直しは100枚、通る誤りは11枚",
+        "見直しは700枚、通る誤りは2枚"
+      ],
+      "answerIndex": 1,
+      "explanation": "95%未満の $200 + 100 = 300$ 枚を人が見直すので、通ってしまう誤りは95%以上の中の2枚だけです。いまの基準では、見直しは100枚で、通る誤りは $2 + 9 = 11$ 枚です。見直しを200枚増やす代わりに、誤りが9枚減ります。",
+      "check": {
+        "kind": "calc",
+        "expr": "(200 + 100) * 1000 + 2",
+        "values": [
+          200009,
+          300002,
+          100011,
+          700002
+        ]
+      }
+    },
+    {
+      "id": "services-016",
+      "item": "applications",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "旅行会社が、代表番号にかかる電話を用件で振り分け、在宅の20人がブラウザで受けられるようにしたい。待たせている人数や、応対の記録も管理者が見たい。中心に置くサービスはどれか。",
+      "choices": [
+        "Amazon SNS",
+        "Amazon WorkSpaces",
+        "AWS IoT Core",
+        "Amazon Connect Customer"
+      ],
+      "answerIndex": 3,
+      "explanation": "電話やチャットの問い合わせを受けて振り分ける窓口は、Amazon Connect Customer（旧 Amazon Connect）で作れます。SNS は登録した相手に知らせを配るもの、WorkSpaces は仕事用のデスクトップを届けるもので、電話の振り分けはしません。"
+    },
+    {
+      "id": "services-017",
+      "item": "applications",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "学習塾が、保護者3,000人に、子どもごとに中身の違う成績のお知らせをメールで送りたい。差出人は塾のドメインにし、塾のプログラムから送る。どのサービスを使うか。",
+      "choices": [
+        "Amazon SQS",
+        "Amazon SES",
+        "Amazon SNS",
+        "Amazon Connect Customer"
+      ],
+      "answerIndex": 1,
+      "explanation": "宛先ごとに作ったメールを、自分のドメインの差出人で大量に送るのは SES です。SNS のトピックは、登録した全員に同じ知らせを配るものなので、1人ずつ違う成績には合いません。SQS はプログラムの間で仕事を受け渡すもので、人にメールは送りません。"
+    },
+    {
+      "id": "services-018",
+      "item": "applications",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "建築の学校が、自宅で学ぶ学生60人に、設計ソフトを1つだけ使わせたい。学生のパソコンにはソフトを入れず、ブラウザで開く。授業の時間だけ使えればよく、1人ずつの机の設定は残さない。合うものはどれか。",
+      "choices": [
+        "Amazon WorkSpaces Applications",
+        "Amazon WorkSpaces Personal を1人1台",
+        "AWS Amplify で公開したサイト",
+        "Amazon EC2 の1台に、60人が順番に入る"
+      ],
+      "answerIndex": 0,
+      "explanation": "アプリの画面だけを、使う間だけブラウザに届けるのが WorkSpaces Applications（旧 Amazon AppStream 2.0）です。WorkSpaces Personal は、設定やファイルが残る自分専用の机を1人ずつ用意するものです。Amplify は、自分で作るウェブなどのアプリを公開する道具です。"
+    },
+    {
+      "id": "services-019",
+      "item": "applications",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "牧場が、牛4,000頭の首輪から体温を受け取りたい。首輪は MQTT という軽い通信で送り、1個ずつ証明書で本物だと確かめる。39.5度を超えた値だけを、Lambda のプログラムに渡したい。首輪からの受け口はどれか。",
+      "choices": [
+        "Amazon SES",
+        "Amazon Connect Customer",
+        "AWS IoT Core",
+        "Amazon SQS"
+      ],
+      "answerIndex": 2,
+      "explanation": "IoT Core は MQTT のメッセージを受け、機器ごとの証明書で確かめ、ルールで選んだ値を Lambda などへ渡せます。SQS はプログラムの間で仕事をためておくキューで、MQTT の受け口も、機器ごとの証明書の仕組みも持ちません。"
+    },
+    {
+      "id": "services-020",
+      "item": "applications",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "2年前に書かれた構成のメモが残っている。新しい AWS アカウントで、2026年12月に同じ仕組みを作り直す。AWS の案内に沿った読みかえとして正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "使う場面",
+              "使うサービス"
+            ],
+            [
+              "A",
+              "会計ソフトの画面だけを、支店のブラウザに届ける",
+              "Amazon AppStream 2.0"
+            ],
+            [
+              "B",
+              "窓口の係が交代で使う、使い終わると残らない机",
+              "Amazon WorkSpaces Pools"
+            ]
+          ],
+          "caption": "2年前のメモ"
+        }
+      ],
+      "choices": [
+        "A は終わったので WorkSpaces Personal にし、B は Pools のまま新しく作る",
+        "A も B も WorkSpaces Applications で作る。A は名前が変わっただけ",
+        "A は終わったので AWS Amplify で作り直し、B は WorkSpaces Applications で作る",
+        "A は名前が変わった WorkSpaces Applications、B は Pools のまま新しく作る"
+      ],
+      "answerIndex": 1,
+      "explanation": "AppStream 2.0 は終わったのではなく、WorkSpaces Applications という名前になりました。Pools は新しい利用者の受け付けが終わっていて、AWS は代わりに WorkSpaces Applications を勧めています。使い終わると残らない共用の机も、WorkSpaces Applications で届けられます。"
+    }
+  ]
 }

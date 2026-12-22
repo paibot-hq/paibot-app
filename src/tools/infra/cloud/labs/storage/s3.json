@@ -1,0 +1,286 @@
+{
+  "demos": {
+    "versions": {
+      "kind": "cost",
+      "title": "前の版を残すと、料金はどう変わる？",
+      "intro": "10GBの写真集を、月に4回まるごと上書きしています。前の版の残し方を切りかえてみましょう。",
+      "state": {
+        "money": "円",
+        "lines": {
+          "now": {
+            "label": "いまの版",
+            "qty": 10,
+            "unit": "GB",
+            "price": 3
+          },
+          "old": null
+        },
+        "traits": {
+          "back": {
+            "label": "まちがえて上書きしたら",
+            "value": "戻せない"
+          }
+        }
+      },
+      "controls": [
+        {
+          "id": "v",
+          "label": "バージョニング",
+          "options": [
+            {
+              "label": "使わない",
+              "set": {
+                "lines.old": null,
+                "traits.back.value": "戻せない"
+              }
+            },
+            {
+              "label": "使う・前の版を全部残す",
+              "set": {
+                "lines.old": {
+                  "label": "前の版（1年分）",
+                  "qty": 480,
+                  "unit": "GB",
+                  "price": 3
+                },
+                "traits.back.value": "どの版にも戻せる"
+              }
+            },
+            {
+              "label": "使う・前の版は30日で消す",
+              "set": {
+                "lines.old": {
+                  "label": "前の版（30日分）",
+                  "qty": 40,
+                  "unit": "GB",
+                  "price": 3
+                },
+                "traits.back.value": "30日以内なら戻せる"
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "まず、去年のどの版にも戻せるようにしてください。",
+          "hint": "前の版を1つも消さない残し方を選びます。",
+          "answer": {
+            "v": 1
+          },
+          "want": {
+            "traits": {
+              "back": "どの版にも戻せる"
+            }
+          },
+          "done": "どの版にも戻せます。そのかわり、1年たつと前の版だけで480GBになり、料金の大部分を占めます。"
+        },
+        {
+          "ask": "戻したくなるのは、いつも数日以内だと分かりました。戻せる状態は残して、月に200円以下にしてください。",
+          "hint": "前の版に期限を付けます。",
+          "answer": {
+            "v": 2
+          },
+          "want": {
+            "max": 200,
+            "traits": {
+              "back": [
+                "30日以内なら戻せる",
+                "どの版にも戻せる"
+              ]
+            }
+          },
+          "done": "必要な日数だけ残すと、安心を残したまま料金が落ち着きました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "文具店のバケットを、見せる分だけ開ける",
+    "intro": "バケット `bungu-files` には、だれに見せてもよい商品カタログの写真（`catalog/`）と、外に出してはいけない注文の控え（`orders/`）が入っています。下の設定を切りかえて、だれが何をできるかを見てください。",
+    "state": {
+      "people": {
+        "お客": {},
+        "中村": {}
+      },
+      "policies": {
+        "全員に見せるポリシー": {
+          "to": "resource",
+          "on": false,
+          "principal": [
+            "*"
+          ],
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::bungu-files/*"
+            }
+          ]
+        },
+        "中村さんのポリシー": {
+          "to": "中村",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::bungu-files/orders/*"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "お客",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::bungu-files/catalog/pen.jpg",
+          "text": "お客が、カタログの写真を見る"
+        },
+        {
+          "who": "お客",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::bungu-files/orders/12.csv",
+          "text": "お客が、注文の控えを見る"
+        },
+        {
+          "who": "中村",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::bungu-files/orders/12.csv",
+          "text": "受注係の中村さんが、注文の控えを見る"
+        },
+        {
+          "who": "中村",
+          "action": "s3:DeleteObject",
+          "resource": "arn:aws:s3:::bungu-files/orders/12.csv",
+          "text": "中村さんが、注文の控えを消す"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "bpa",
+        "label": "ブロックパブリックアクセス（元栓）",
+        "options": [
+          {
+            "label": "オン（全員に見せるポリシーは効かない）",
+            "set": {
+              "policies.全員に見せるポリシー.on": false
+            }
+          },
+          {
+            "label": "オフ（全員に見せるポリシーが効く）",
+            "set": {
+              "policies.全員に見せるポリシー.on": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "range",
+        "label": "全員に見せるポリシーの範囲（`Resource`）",
+        "options": [
+          {
+            "label": "バケットの中身すべて",
+            "set": {
+              "policies.全員に見せるポリシー.statements.0.Resource": "arn:aws:s3:::bungu-files/*"
+            }
+          },
+          {
+            "label": "catalog/ の下だけ",
+            "set": {
+              "policies.全員に見せるポリシー.statements.0.Resource": "arn:aws:s3:::bungu-files/catalog/*"
+            }
+          },
+          {
+            "label": "orders/ の下だけ",
+            "set": {
+              "policies.全員に見せるポリシー.statements.0.Resource": "arn:aws:s3:::bungu-files/orders/*"
+            }
+          }
+        ]
+      },
+      {
+        "id": "staff",
+        "label": "中村さんに付けるIAMポリシー（注文の控え）",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.中村さんのポリシー.on": false
+            }
+          },
+          {
+            "label": "見るだけ",
+            "set": {
+              "policies.中村さんのポリシー.on": true,
+              "policies.中村さんのポリシー.statements.0.Action": "s3:GetObject"
+            }
+          },
+          {
+            "label": "何でもできる",
+            "set": {
+              "policies.中村さんのポリシー.on": true,
+              "policies.中村さんのポリシー.statements.0.Action": "s3:*"
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "受注係の中村さんが、注文の控えを見られるようにしてください。お客には見せず、中村さんにも消すことは許しません。",
+        "hint": "1人の社員に見せるだけなら、バケットを公開する必要はありません。人の側に、仕事に要る分だけを付けます。",
+        "answer": {
+          "staff": 1
+        },
+        "want": {
+          "1": "none",
+          "2": "allow",
+          "3": "none"
+        },
+        "done": "元栓は閉めたまま、中村さんだけが見られます。社員に見せることと、公開することは別です。"
+      },
+      {
+        "ask": "カタログの写真を、サイトに来た人みんなに見せます。まず、範囲を「バケットの中身すべて」にしたまま元栓を開けて、何が起きるか見てください。",
+        "hint": "ブロックパブリックアクセスをオフにします。",
+        "answer": {
+          "bpa": 1,
+          "range": 0
+        },
+        "want": {
+          "0": "allow",
+          "1": "allow"
+        },
+        "done": "カタログは見えましたが、注文の控えまで丸見えです。元栓を開けると、ポリシーに書いた範囲がそのまま公開されます。"
+      },
+      {
+        "ask": "カタログはみんなに見せたまま、注文の控えをお客から見えなくしてください。",
+        "hint": "全員に見せる文の `Resource` を、見せてよいキーの範囲だけにします。",
+        "answer": {
+          "range": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "none",
+          "2": "allow"
+        },
+        "done": "公開したのは `catalog/` の下だけになりました。中村さんの権限は別のポリシーなので、変わっていません。"
+      },
+      {
+        "ask": "サイトを休むことになりました。範囲の書き方は変えずに、バケット全体を公開できない状態へ戻してください。中村さんの仕事は続けます。",
+        "hint": "1か所で公開をまとめて止める仕組みがあります。",
+        "answer": {
+          "bpa": 0
+        },
+        "want": {
+          "0": "none",
+          "1": "none",
+          "2": "allow"
+        },
+        "done": "元栓を閉めると、全員に見せるポリシーは効かなくなります。社員に付けた許可はそのまま使えます。"
+      }
+    ]
+  }
+}

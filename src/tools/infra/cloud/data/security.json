@@ -1,6 +1,113 @@
 {
   "problems": [
     {
+      "id": "security-001",
+      "item": "responsibility",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "図書館が、貸し出しの仕組みを AWS で動かしている。使っているのは Amazon EC2 と Amazon S3 である。次の仕事のうち、AWS の受け持ちはどれか。",
+      "choices": [
+        "EC2 の OS に出た修正を当てる",
+        "S3 に置いた利用者名簿を、だれが見てよいか決める",
+        "故障したディスク装置を、データセンターで取りかえる",
+        "辞めた司書の IAMユーザーを消す"
+      ],
+      "answerIndex": 2,
+      "explanation": "実物の機械と施設は土台で、AWS が守ります。EC2 の OS、置いたデータの見せ方、だれを入れるかの管理は、どれもクラウドの中のことなので、図書館の受け持ちです。"
+    },
+    {
+      "id": "security-002",
+      "item": "responsibility",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "EC2 で動かしている予約サイトの OS に、重大な弱点が見つかり、修正が公開された。このあとの対応として正しいものはどれか。",
+      "choices": [
+        "サイトの運営者が、仮想サーバーの OS に修正を当てる",
+        "AWS が仮想サーバーの中に入って修正を当てるので、待つ",
+        "セキュリティグループがあるので、修正は当てなくてよい",
+        "AWS がデータセンターの機械を取りかえるので、待つ"
+      ],
+      "answerIndex": 0,
+      "explanation": "EC2 では、仮想サーバーの中の OS は利用者の受け持ちです。AWS は載せている機械と仮想化の仕組みを守りますが、中の OS は直しません。セキュリティグループは通信をしぼる道具で、弱点そのものは残ります。"
+    },
+    {
+      "id": "security-003",
+      "item": "responsibility",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "宅配の会社が、EC2 に自分で入れていたデータベースを Amazon RDS に移した。移したあとも、会社が自分で続けなければならない仕事はどれか。",
+      "choices": [
+        "データベースのソフトに、弱点の修正を当てる",
+        "データベースが動く OS を入れ直す",
+        "壊れた機械から、別の機械へ取りかえる",
+        "データベースにつないでよい相手をしぼる"
+      ],
+      "answerIndex": 3,
+      "explanation": "RDS に任せられるのは、機械、OS、データベースのソフトの手入れです。だれが、どこからつないでよいかは会社の事情で決まるので、利用者に残ります。OS を入れたり修正を当てたりする仕事は、EC2 のときだけの受け持ちでした。"
+    },
+    {
+      "id": "security-004",
+      "item": "responsibility",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "ある会社は、次の3つの仕組みを動かしている。この会社が、OS のパッチを自分で当てなければならないものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "仕組み",
+              "動かし方"
+            ],
+            [
+              "A 会社の案内のサイト",
+              "EC2 の仮想サーバーに、自分でソフトを入れた"
+            ],
+            [
+              "B 注文の記録",
+              "Amazon RDS"
+            ],
+            [
+              "C 写真を小さくする処理",
+              "AWS Lambda。用意された実行環境を使う"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "A だけ",
+        "A と B",
+        "A と C",
+        "A と B と C"
+      ],
+      "answerIndex": 0,
+      "explanation": "OS が利用者の受け持ちになるのは、EC2 の仮想サーバーです。RDS では OS もデータベースのソフトも AWS がパッチを当て、用意された実行環境で動く Lambda では OS を見ることもありません。"
+    },
+    {
+      "id": "security-005",
+      "item": "responsibility",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "EC2 と S3 を使う会社が、取引先から「パッチ管理はどちらの責任か」と聞かれた。責任共有モデルに合う答えはどれか。",
+      "choices": [
+        "「クラウドを使っているので、すべて AWS が行います」",
+        "「借りている機械も含めて、すべて当社が行います」",
+        "「設備と S3 の土台は AWS、EC2 の OS から上は当社が行います」",
+        "「EC2 の OS は AWS、S3 が動く OS は当社が行います」"
+      ],
+      "answerIndex": 2,
+      "explanation": "パッチ管理は共有統制で、AWS と利用者がそれぞれの範囲で行います。S3 では OS まで AWS の受け持ち、EC2 では仮想サーバーの OS から上が会社の受け持ちです。最後の選択肢は、この2つを逆にしています。"
+    },
+    {
       "id": "security-006",
       "item": "iam",
       "setId": "1",
@@ -312,6 +419,791 @@
           "2": "none",
           "3": "none"
         }
+      }
+    },
+    {
+      "id": "security-011",
+      "item": "root",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "小さな旅館が AWS アカウントを作った。女将が毎日、予約の画面を管理し、写真の担当が1人いる。最初に整えることとして、もっともよいものはどれか。",
+      "choices": [
+        "ルートユーザーのアクセスキーを作り、2人のパソコンに入れる",
+        "ルートユーザーに MFA を登録し、2人には別々の入口を作る",
+        "ルートユーザーのパスワードを長くして、2人で共有する",
+        "ルートユーザーに、読むだけの IAM ポリシーを付けて使う"
+      ],
+      "answerIndex": 1,
+      "explanation": "ルートユーザーは MFA で守ってふだんは使わず、仕事ごとの入口を分けます。共有すると、だれの操作か分かりません。IAM のポリシーでは、ルートユーザーのできることを狭められません。ルートのアクセスキーは、もれたときの害が大きいので作りません。"
+    },
+    {
+      "id": "security-012",
+      "item": "root",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "AWS Organizations の組織に入っていない、1つだけのアカウントがある。ルートユーザーで入らなければできない作業はどれか。",
+      "choices": [
+        "アカウントの連絡先の電話番号を変える",
+        "IAMグループを作り、ポリシーを付ける",
+        "仮想サーバーを止める",
+        "アカウントを閉じる"
+      ],
+      "answerIndex": 3,
+      "explanation": "組織に入っていないアカウントを閉じるには、ルートユーザーで入る必要があります。連絡先の変更、グループの作成、仮想サーバーの停止は、その権限を持つ管理者でできます。"
+    },
+    {
+      "id": "security-013",
+      "item": "root",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "EC2 の上で動く通販のプログラムが、Amazon RDS のパスワードを使う。パスワードはプログラムに書かず、動くときに受け取りたい。さらに30日ごとに新しいものへ自動で替えたいが、替える仕組みは預け先の機能で済ませたい。どれを使うか。",
+      "choices": [
+        "AWS Secrets Manager",
+        "Parameter Store の `SecureString`",
+        "IAM のパスワードポリシー",
+        "ルートユーザーの MFA"
+      ],
+      "answerIndex": 0,
+      "explanation": "秘密を預かり、自動で替える仕組みまで持つのは Secrets Manager です。Parameter Store の `SecureString` は暗号化して置けますが、自動ローテーションはありません。IAM のパスワードポリシーが扱うのは IAMユーザーのパスワードで、データベースのものではありません。"
+    },
+    {
+      "id": "security-014",
+      "item": "root",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "開発の担当者が、アクセスキーを書いたファイルを、だれでも見られる場所に1時間置いてしまった。ファイルはもう消した。このキーを使うプログラムは、しばらく止まってもよい。次にすることとして正しいものはどれか。",
+      "choices": [
+        "パスワードポリシーの期限を短くして、キーが切れるのを待つ",
+        "担当者に MFA を登録してもらい、同じキーを使い続ける",
+        "そのキーを無効にし、操作の記録で使われていないか確かめる",
+        "ファイルを消したので、キーはそのままにして様子を見る"
+      ],
+      "answerIndex": 2,
+      "explanation": "公開していた間に写された前提で、まずキーを使えなくし、何をされたかを確かめます。パスワードポリシーはアクセスキーには効かず、期限も付きません。MFA を登録しただけでは、もれたキーでの操作は止まりません。"
+    },
+    {
+      "id": "security-015",
+      "item": "root",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "病院の受付の担当者に、次のポリシーだけを付けた。`Condition` は、MFA で確かめた印があるときだけ許す、という意味である。通らない操作はどれか。",
+      "blocks": [
+        {
+          "code": "{ \"Statement\": [\n  { \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::clinic-cards/*\" },\n  { \"Effect\": \"Allow\", \"Action\": \"s3:DeleteObject\",\n    \"Resource\": \"arn:aws:s3:::clinic-cards/*\",\n    \"Condition\": { \"Bool\": {\n      \"aws:MultiFactorAuthPresent\": \"true\" } } }\n] }",
+          "lang": "json"
+        }
+      ],
+      "choices": [
+        "MFA で入り、`clinic-cards` のファイルを消す",
+        "MFA なしで入り、`clinic-cards` のファイルを読む",
+        "長く使うアクセスキーで、`clinic-cards` のファイルを消す",
+        "長く使うアクセスキーで、`clinic-cards` のファイルを読む"
+      ],
+      "answerIndex": 2,
+      "explanation": "読む許可には条件がないので、入り方によらず通ります。消す許可は MFA の印が `\"true\"` のときだけです。長く使うアクセスキーには印が付かず、許す文が1つもあてはまらないので通りません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "受付": {}
+          },
+          "policies": {
+            "受付": {
+              "to": "受付",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::clinic-cards/*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:DeleteObject",
+                  "Resource": "arn:aws:s3:::clinic-cards/*",
+                  "Condition": {
+                    "Bool": {
+                      "aws:MultiFactorAuthPresent": "true"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "受付",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::clinic-cards/1.pdf",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "true"
+              }
+            },
+            {
+              "who": "受付",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-cards/1.pdf",
+              "text": "",
+              "context": {
+                "aws:MultiFactorAuthPresent": "false"
+              }
+            },
+            {
+              "who": "受付",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::clinic-cards/1.pdf",
+              "text": ""
+            },
+            {
+              "who": "受付",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-cards/1.pdf",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "refused"
+          },
+          {
+            "1": "refused"
+          },
+          {
+            "2": "refused"
+          },
+          {
+            "3": "refused"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-016",
+      "item": "sign-in",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "小さな出版社が、本の感想を投稿するスマートフォンのアプリを作る。読者は、自分のメールアドレスか、ふだん使う外部のサービスのアカウントで登録する。登録とサインインの仕組みに合うものはどれか。",
+      "choices": [
+        "AWS IAM Identity Center",
+        "読者1人ずつの IAMユーザー",
+        "Amazon Cognito",
+        "AWS Directory Service"
+      ],
+      "answerIndex": 2,
+      "explanation": "アプリの利用者の登録とサインインを受け持つのは Cognito です。Identity Center は、AWS のアカウントなどを使う、働く人のためのものです。IAMユーザーはアカウントの中で働く人やプログラムのもので、読者に作るものではありません。"
+    },
+    {
+      "id": "security-017",
+      "item": "sign-in",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "社員200人の会社が、5つの AWS アカウントを使っている。社員の名簿は、すでに外部の ID プロバイダーにある。社員は1回のサインインで許されたアカウントに入り、管理者はアカウントごとの権限を1か所で決めたい。どれを使うか。",
+      "choices": [
+        "AWS IAM Identity Center",
+        "Amazon Cognito の ID プール",
+        "AWS Secrets Manager",
+        "5つのアカウントごとの IAMグループ"
+      ],
+      "answerIndex": 0,
+      "explanation": "Identity Center は外部の ID プロバイダーとつながり、アカウントごとの権限を許可セットで割り当てられます。IAMグループは1つのアカウントの中だけのもので、社員のユーザーを5か所に作ることになります。Cognito はアプリの利用者のためのものです。"
+    },
+    {
+      "id": "security-018",
+      "item": "sign-in",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "開発用アカウントの田中さんが、本番用アカウントのファイルを、期限のある認証情報で読めるようにしたい。必要な準備の組み合わせはどれか。",
+      "choices": [
+        "開発用に読むロールを作り、本番用で田中さんの IAMユーザーを作る",
+        "本番用に読むロールを作って開発用を信頼し、開発用で田中さんに引き受けを許す",
+        "本番用に読むロールを作って開発用を信頼する。開発用での設定は要らない",
+        "本番用に IAMユーザーを作り、そのアクセスキーを田中さんに渡す"
+      ],
+      "answerIndex": 1,
+      "explanation": "見せる物を持つ本番用にロールを作り、信頼ポリシーで開発用を信頼します。さらに、田中さんに `sts:AssumeRole` を許して、両方がそろいます。信頼だけでは足りません。アクセスキーは期限のない鍵なので、条件に合いません。"
+    },
+    {
+      "id": "security-019",
+      "item": "sign-in",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "市役所は、庁舎の中の Microsoft Active Directory で職員を管理している。AWS に置く Windows の仮想サーバーも、このドメインに参加させたい。名簿の写しは AWS に置かず、問い合わせを庁舎に取り次ぐだけにする。どれを選ぶか。",
+      "choices": [
+        "AWS Managed Microsoft AD",
+        "Amazon Cognito のユーザープール",
+        "IAM Identity Center の中の名簿",
+        "AD Connector"
+      ],
+      "answerIndex": 3,
+      "explanation": "AD Connector は、いまある Active Directory へ問い合わせを取り次ぎ、名簿を持ちません。AWS Managed Microsoft AD は、AWS の上に別の Active Directory を置く形です。ユーザープールと Identity Center の中の名簿は、どちらも Windows のドメインではありません。"
+    },
+    {
+      "id": "security-020",
+      "item": "sign-in",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "フィットネスのアプリは、Cognito のユーザープールで会員のサインインを済ませている。こんどは、会員がアプリから直接、自分の記録を Amazon S3 に置けるようにしたい。アプリに長く使う鍵は入れない。足すものはどれか。",
+      "choices": [
+        "S3 に置けるアクセスキーを1つ作り、アプリの中に隠す",
+        "IAM Identity Center に、会員を全員登録する",
+        "Cognito の ID プールで、トークンを一時的な認証情報に替える",
+        "ユーザープールをもう1つ作り、同じ会員を登録する"
+      ],
+      "answerIndex": 2,
+      "explanation": "ユーザープールが渡すのはアプリ用のトークンで、S3 を使うための認証情報ではありません。ID プールが、それを期限のある AWS の認証情報に引きかえます。アプリに入れた鍵は取り出されるおそれがあり、長く使える鍵を入れない条件にも合いません。"
+    },
+    {
+      "id": "security-021",
+      "item": "encryption",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次の守り方のうち、転送中の暗号化にあたるものはどれか。",
+      "choices": [
+        "S3 に置いた写真を、KMS の鍵で暗号化する",
+        "ブラウザとサイトの間の通信を、HTTPS にする",
+        "データベースの控えを、暗号化して残す",
+        "仮想サーバーのディスクを、丸ごと暗号化する"
+      ],
+      "answerIndex": 1,
+      "explanation": "HTTPS は、データがネットワークを通っている間を守ります。写真、控え、ディスクの暗号化は、どれも置いてあるデータを守る、保管中の暗号化です。"
+    },
+    {
+      "id": "security-022",
+      "item": "encryption",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "図書館の検索サイトは、ロードバランサーで利用者の通信を受けている。HTTPS にするための証明書を用意し、期限が来る前の更新も任せたい。どれを使うか。",
+      "choices": [
+        "AWS KMS",
+        "AWS CloudHSM",
+        "AWS Secrets Manager",
+        "AWS Certificate Manager"
+      ],
+      "answerIndex": 3,
+      "explanation": "HTTPS の証明書を発行し、更新まで受け持つのは ACM です。KMS と CloudHSM はデータを守る鍵などを扱い、サイトの証明書の発行や更新はしません。Secrets Manager は、パスワードなどの秘密を預かる所です。"
+    },
+    {
+      "id": "security-023",
+      "item": "encryption",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "決済の会社に、次の決まりがある。「鍵は、ほかの会社と共用しない専有の HSM に置く。HSM を使う人の登録と削除も自社で行う」。どれを選ぶか。",
+      "choices": [
+        "AWS CloudHSM",
+        "KMS のカスタマー管理キー",
+        "KMS の AWS マネージドキー",
+        "S3 が管理する鍵（SSE-S3）"
+      ],
+      "answerIndex": 0,
+      "explanation": "専有の HSM を借り、装置の利用者まで自分で管理するのは CloudHSM です。KMS の標準の鍵も HSM で守られますが、その装置は自分専用ではありません。SSE-S3 では、鍵の管理は S3 に任せきりになります。"
+    },
+    {
+      "id": "security-024",
+      "item": "encryption",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "映画の会社が、KMS のカスタマー管理キーで守った映像を保管している。編集の委託が終わったので、いますぐ、だれもこの鍵を使えないようにしたい。ただし3か月後に再開し、同じ映像を使うかもしれない。どうするか。",
+      "choices": [
+        "鍵の削除を、いちばん長い待ち時間で予約する",
+        "鍵はそのままにし、ACM の証明書を消す",
+        "鍵を無効にし、再開するときに有効に戻す",
+        "映像を消し、鍵だけを残す"
+      ],
+      "answerIndex": 2,
+      "explanation": "無効にした鍵は使えなくなりますが、有効に戻せば、同じ映像をまた読めます。削除の待ち時間は長くても30日なので、3か月後には鍵がなくなり、映像も読めません。証明書は通信のためのもので、保管中の鍵とは関係がありません。"
+    },
+    {
+      "id": "security-025",
+      "item": "encryption",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "旅行会社の会計係には、次の許可だけがある。請求書は、KMS のカスタマー管理キー `invoice-key` で暗号化して `tour-invoices` に置いてある。会計係が請求書を開こうとすると断られた。鍵の側の設定では、このアカウントの IAM ポリシーで許可できるようにしてある。会計係に足すものはどれか。",
+      "blocks": [
+        {
+          "code": "{ \"Effect\": \"Allow\",\n  \"Action\": \"s3:GetObject\",\n  \"Resource\": \"arn:aws:s3:::tour-invoices/*\" }",
+          "lang": "json",
+          "caption": "会計係のポリシーの文"
+        }
+      ],
+      "choices": [
+        "`tour-invoices/*` への `s3:PutObject` の許可",
+        "`invoice-key` への `kms:Decrypt` の許可",
+        "`tour-invoices/*` への `s3:*` の許可",
+        "`invoice-key` への `kms:DisableKey` の許可"
+      ],
+      "answerIndex": 1,
+      "explanation": "KMS の鍵で守ったファイルを読むには、S3 の読む許可と、鍵で開ける `kms:Decrypt` の両方が要ります。読む許可はもうあるので、S3 の許可をいくら広げても開けません。`kms:DisableKey` は鍵を無効にする操作です。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "会計": {}
+          },
+          "policies": {
+            "読む": {
+              "to": "会計",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::tour-invoices/*"
+                }
+              ]
+            },
+            "足す": {
+              "to": "会計",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:PutObject",
+                  "Resource": "arn:aws:s3:::tour-invoices/*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "会計",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::tour-invoices/1.pdf",
+              "text": ""
+            },
+            {
+              "who": "会計",
+              "action": "kms:Decrypt",
+              "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/invoice-key",
+              "text": ""
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.足す.on": true,
+            "policies.足す.statements.0.Action": "s3:PutObject",
+            "policies.足す.statements.0.Resource": "arn:aws:s3:::tour-invoices/*"
+          },
+          {
+            "policies.足す.on": true,
+            "policies.足す.statements.0.Action": "kms:Decrypt",
+            "policies.足す.statements.0.Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/invoice-key"
+          },
+          {
+            "policies.足す.on": true,
+            "policies.足す.statements.0.Action": "s3:*",
+            "policies.足す.statements.0.Resource": "arn:aws:s3:::tour-invoices/*"
+          },
+          {
+            "policies.足す.on": true,
+            "policies.足す.statements.0.Action": "kms:DisableKey",
+            "policies.足す.statements.0.Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/invoice-key"
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "allow"
+        }
+      }
+    },
+    {
+      "id": "security-026",
+      "item": "protection",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "市民マラソンの申し込みサイトを Amazon CloudFront で公開した。よくある、回線や接続の受付をふさぐDDoS攻撃が心配だが、申し込みや追加の料金はなしで済ませたい。はじめから働いている守りはどれか。",
+      "choices": [
+        "AWS Shield Advanced",
+        "AWS WAF",
+        "AWS Shield Standard",
+        "AWS Firewall Manager"
+      ],
+      "answerIndex": 2,
+      "explanation": "Shield Standard は、すべての利用者に追加の料金なしで自動で付き、よくある3層・4層の攻撃を受け止めます。Shield Advanced は申し込みと月ごとの料金が要ります。WAF は自分でルールを決めて入口に付ける道具で、Firewall Manager はその決まりを多くのアカウントに配る道具です。"
+    },
+    {
+      "id": "security-027",
+      "item": "protection",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "地域の図書館の蔵書検索に、検索の言葉ではなくデータベースへの命令を書き込む要求が、1日に数件だけ来るようになった。ほかの利用者の検索は止めずに、この要求だけを入口で断りたい。どれを使うか。",
+      "choices": [
+        "検索サイトの入口に AWS WAF を付け、入力の中身を調べるルールを入れる",
+        "仮想サーバーのセキュリティグループで、使うポートを1つに減らす",
+        "AWS Shield Advanced に申し込み、回線をふさぐ通信に備える",
+        "ロードバランサーの後ろの仮想サーバーを、2台から6台に増やす"
+      ],
+      "answerIndex": 0,
+      "explanation": "問題は量ではなく、入力の中身です。WAF は HTTP と HTTPS の要求の中身を読み、SQLインジェクションのような書き込みを断れます。セキュリティグループは送信元やポートで分けるだけなので、同じ入口を通る正しい検索と区別できません。"
+    },
+    {
+      "id": "security-028",
+      "item": "protection",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "学習塾の会社に、次の3つの相談が来た。ア・イ・ウに合う道具の組み合わせはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "相談"
+            ],
+            [
+              "ア",
+              "同じ送信元が成績ページを何度も開き直すので、回数で断りたい"
+            ],
+            [
+              "イ",
+              "80の教室のアカウントに、同じ守りをそろえて付けたい"
+            ],
+            [
+              "ウ",
+              "本部と同じ、他社製のウイルス対策の製品を使いたい"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "ア: Firewall Manager、イ: AWS Shield、ウ: AWS WAF",
+        "ア: AWS WAF、イ: AWS Marketplace、ウ: Firewall Manager",
+        "ア: AWS Shield、イ: Firewall Manager、ウ: AWS WAF",
+        "ア: AWS WAF、イ: Firewall Manager、ウ: AWS Marketplace"
+      ],
+      "answerIndex": 3,
+      "explanation": "同じ相手の回数を数えて断るのは WAF のレートベースのルール、多くのアカウントに決まりを配るのは Firewall Manager です。他社の製品を探して契約する場所は AWS Marketplace です。Shield は回線や接続の受付をふさぐ攻撃を受け持ちますが、どの相談にも出てきません。"
+    },
+    {
+      "id": "security-029",
+      "item": "protection",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "不動産の会社は、支店ごとの60のアカウントを AWS Organizations でまとめている。どの支店の公開サイトにも同じ AWS WAF のルールを付け、来月できる支店にも付け忘れがないようにしたい。支店の担当者には作業をさせたくない。どうするか。",
+      "choices": [
+        "ルールの手順書を作り、支店の担当者が毎月1回見直す",
+        "本部の管理者のアカウントで、AWS Firewall Manager のポリシーを作る",
+        "AWS Marketplace で防火壁の製品を1つ買い、本部のアカウントで動かす",
+        "支店のアカウントごとに AWS Shield Standard を申し込む"
+      ],
+      "answerIndex": 1,
+      "explanation": "Firewall Manager は、組織のアカウントにある対象の入口へ WAF のルールをまとめて付け、あとから増えたアカウントにも同じ決まりを当てます。手順書の方法は、担当者に作業をさせないという条件に合いません。Shield Standard は、はじめから全員に付いていて、WAF のルールを配る働きはありません。"
+    },
+    {
+      "id": "security-030",
+      "item": "protection",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "チケット販売のサイトの AWS WAF に「`/login` への要求だけを数え、同じ送信元から5分間に300回を超えたら断る」というレートベースのルールを1つだけ入れた。次の5分間の記録で、このルールに断られる送信元はどれか。ほかの要求はすべて許す設定とする。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "送信元",
+              "`/login` へ",
+              "ほかのページへ"
+            ],
+            [
+              "A",
+              "250回",
+              "900回"
+            ],
+            [
+              "B",
+              "420回",
+              "10回"
+            ],
+            [
+              "C",
+              "40回",
+              "5000回"
+            ]
+          ],
+          "caption": "5分間に来た要求の数"
+        }
+      ],
+      "choices": [
+        "AとB",
+        "Bだけ",
+        "BとC",
+        "AとBとC"
+      ],
+      "answerIndex": 1,
+      "explanation": "数えるのは `/login` への要求だけです。300回を超えているのは B の420回だけで、断られるのは B です。C は合計がいちばん多いのですが、`/login` には40回しか来ていないので、このルールにはかかりません。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['A',250],['B',420],['C',40]].filter(r => r[1] > 300).map(r => r[0]).join('+')",
+        "values": [
+          "A+B",
+          "B",
+          "B+C",
+          "A+B+C"
+        ]
+      }
+    },
+    {
+      "id": "security-031",
+      "item": "detection",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "地域の新聞社が、記事を配る仮想サーバーを12台動かしている。入れてあるソフトウェアに、公表された弱点が残っていないかを調べ、新しい弱点が公表されたときも調べ直してほしい。どれを使うか。",
+      "choices": [
+        "Amazon Macie",
+        "Amazon Inspector",
+        "Amazon Detective",
+        "Amazon GuardDuty"
+      ],
+      "answerIndex": 1,
+      "explanation": "EC2 インスタンスのソフトウェアの脆弱性を調べ、新しい弱点が公表されると自動で調べ直すのが Inspector です。GuardDuty が見つけるのは、もう起きている怪しい動きです。Macie は S3 の中の機密データ、Detective は出来事のいきさつを調べます。"
+    },
+    {
+      "id": "security-032",
+      "item": "detection",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "人材紹介の会社は、10年分の書類を Amazon S3 の25個のバケットに置いている。氏名や口座番号の入ったファイルがどのバケットにあるかを、人が開かずに洗い出したい。どれを使うか。",
+      "choices": [
+        "Amazon GuardDuty",
+        "Amazon Inspector",
+        "AWS Security Hub",
+        "Amazon Macie"
+      ],
+      "answerIndex": 3,
+      "explanation": "S3 のファイルの中身を調べ、個人情報や口座の情報を含むものを見つけるのは Macie です。GuardDuty は怪しい動き、Inspector はソフトウェアの弱点を見つけます。Security Hub はほかのサービスの結果を集めるもので、自分でファイルの中身は読みません。"
+    },
+    {
+      "id": "security-033",
+      "item": "detection",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "花の通販の会社は、Amazon GuardDuty だけを有効にしている。日曜の夜、盗まれたアクセスキーが海外から使われたという検出結果が出た。担当者は休みで、ほかの仕組みは何も作っていない。月曜の朝の状態として正しいものはどれか。",
+      "choices": [
+        "GuardDuty が検出と同時に無効にしたので、そのキーはもう使えない",
+        "GuardDuty が海外からの要求を断ったので、被害は出ていない",
+        "検出結果は残っているが、そのキーはまだ使える状態にある",
+        "担当者が見ていないので、検出結果は記録されずに消えている"
+      ],
+      "answerIndex": 2,
+      "explanation": "GuardDuty は脅威を見つけて検出結果を出すサービスで、キーを無効にしたり要求を断ったりはしません。止めるには、人が対応するか、検出結果を Amazon EventBridge で受けて処理を動かす仕組みを、前もって作っておく必要があります。"
+    },
+    {
+      "id": "security-034",
+      "item": "detection",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "バス会社の情報の係には、毎日 GuardDuty・Inspector・Macie から合わせて数百件の検出結果が届く。別々の画面を開くのをやめ、結果どうしのつながりを見て、危険の大きい順に直したい。中心に使うものはどれか。",
+      "choices": [
+        "AWS Security Hub",
+        "Amazon Detective",
+        "AWS Firewall Manager",
+        "AWS Shield Advanced"
+      ],
+      "answerIndex": 0,
+      "explanation": "いろいろなサービスの検出結果を集め、結び付けて優先順位を付けるのが Security Hub です。Detective は、1つの出来事を選んで、その原因と広がりを深くたどるときに使います。Firewall Manager は守りの決まりを配る道具、Shield Advanced は DDoS攻撃を受け止めるサービスです。"
+    },
+    {
+      "id": "security-035",
+      "item": "detection",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "スポーツ教室の予約サービスで不正な操作が見つかり、使われた鍵は無効にした。翌日にしたいことは次の3つである。それぞれに合うサービスの組み合わせはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "したいこと"
+            ],
+            [
+              "ア",
+              "無効にした鍵が、この2か月にどこから何をしたかをたどる"
+            ],
+            [
+              "イ",
+              "残っているサーバーに、ほかの侵入に使える弱点がないかを探す"
+            ],
+            [
+              "ウ",
+              "別の鍵で同じような動きが起きたら、すぐに気づく"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "ア: Detective、イ: GuardDuty、ウ: Macie",
+        "ア: GuardDuty、イ: Inspector、ウ: Detective",
+        "ア: Detective、イ: Inspector、ウ: GuardDuty",
+        "ア: Macie、イ: Detective、ウ: Inspector"
+      ],
+      "answerIndex": 2,
+      "explanation": "過去の記録をつなげて原因と影響をたどるのは Detective、残っている弱点を探すのは Inspector、これから起きる怪しい動きを見張るのは GuardDuty です。過去・弱い所・いまの動きのどれを知りたいかで分けられます。"
+    },
+    {
+      "id": "security-036",
+      "item": "compliance",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "給与計算のサービスを始める会社が、取引先から「使っているデータセンターについて、外部の監査人が確かめた報告書を見せてほしい」と頼まれた。報告書を受け取る場所はどれか。",
+      "choices": [
+        "AWS CloudTrail",
+        "AWS Config",
+        "AWS Artifact",
+        "Amazon Inspector"
+      ],
+      "answerIndex": 2,
+      "explanation": "AWS が受けた監査の報告書や証明書は、AWS Artifact から受け取れます。CloudTrail は自分のアカウントの操作の記録、Config は自分のリソースの設定の記録です。Inspector は自分のソフトウェアの弱点を探すもので、データセンターの報告書は出しません。"
+    },
+    {
+      "id": "security-037",
+      "item": "compliance",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "釣り具の店の AWS アカウントで、昨日の午後、仮想サーバーが1台終了されていた。店には管理者が4人いる。だれの操作だったかと、どの IP アドレスから行われたかを知りたい。何を見るか。",
+      "choices": [
+        "AWS CloudTrail のイベント履歴",
+        "AWS Config の設定の履歴",
+        "AWS Artifact のレポート",
+        "AWS のセキュリティ速報"
+      ],
+      "answerIndex": 0,
+      "explanation": "だれが、いつ、どこから、何をしたかは CloudTrail が記録しています。昨日の管理の操作なら、証跡がなくてもイベント履歴で見られます。Config で分かるのは、設定がどう変わったかです。操作した人の名前や送信元を調べるのは CloudTrail の役割です。"
+    },
+    {
+      "id": "security-038",
+      "item": "compliance",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "家具の店が、AWS の仮想サーバーに自分で作ったカード決済の画面を載せる。店長は「AWS は PCI DSS の評価を受けているから、店の対応は要らない」と考えている。正しい説明はどれか。",
+      "choices": [
+        "店の対応は要らない。AWS の評価が、その上で動く画面にも及ぶ",
+        "店の対応は要らない。Artifact から文書を受け取れば済む",
+        "店の対応が要る。データセンターの建物の守りも、店が示す",
+        "店の対応が要る。画面の作りやアクセスの許可は、店が示す"
+      ],
+      "answerIndex": 3,
+      "explanation": "AWS の評価が示すのは、建物や設備など AWS が受け持つ部分です。店が作った画面、仮想サーバーの設定、だれに触らせるかは店の受け持ちで、店が基準を満たして示します。建物の守りについては、Artifact の文書を証拠に使えます。"
+    },
+    {
+      "id": "security-039",
+      "item": "compliance",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "大学の研究室では、研究用のディスクをすべて暗号化する決まりがある。学生が作ったディスクの中に、決まりから外れたものがあれば一覧で分かるようにし、過去にどんな設定だったかも後で見たい。どれを使うか。",
+      "choices": [
+        "Amazon GuardDuty を有効にする",
+        "AWS Config を有効にし、ルールを付ける",
+        "CloudTrail の証跡を作り、S3 に送る",
+        "AWS Artifact で契約を確かめる"
+      ],
+      "answerIndex": 1,
+      "explanation": "リソースの設定を記録し、ルールに合わないものを非準拠として示すのが Config です。CloudTrail の証跡には、ディスクを作った操作が残りますが、いまの設定がルールに合うかの一覧は作りません。GuardDuty は怪しい動きを見つけるサービスです。"
+    },
+    {
+      "id": "security-040",
+      "item": "compliance",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "保険の代理店が、サーバーの設定を変えた管理の操作を調べている。CloudTrail の証跡は150日前に作り、S3 に送られた記録は1つも消していない。証跡を作る前は、ほかの場所に記録を残していない。次の操作のうち、今日、だれが行ったかを CloudTrail の記録で確かめられるものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "操作",
+              "行われた日"
+            ],
+            [
+              "A",
+              "30日前"
+            ],
+            [
+              "B",
+              "120日前"
+            ],
+            [
+              "C",
+              "200日前"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "Aだけ",
+        "AとB",
+        "BとC",
+        "AとBとC"
+      ],
+      "answerIndex": 1,
+      "explanation": "A は90日以内なので、イベント履歴でも見られます。B は90日より前ですが、証跡ができた後の操作なので S3 に残っています。C は証跡ができる前で、90日のイベント履歴からも外れています。証跡は、作る前の操作をさかのぼって集めません。",
+      "check": {
+        "kind": "calc",
+        "expr": "[['A',30],['B',120],['C',200]].filter(r => r[1] <= 90 || r[1] <= 150).map(r => r[0]).join('+')",
+        "values": [
+          "A",
+          "A+B",
+          "B+C",
+          "A+B+C"
+        ]
       }
     }
   ]

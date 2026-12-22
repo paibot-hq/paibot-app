@@ -1,0 +1,410 @@
+{
+  "demos": {
+    "ceiling": {
+      "kind": "policy",
+      "title": "SCP は、許可を配らない",
+      "intro": "田中さんは、組織に入った開発アカウントの人です。OU には、全部を許す `FullAWSAccess` という SCP がもう付いています。",
+      "state": {
+        "people": {
+          "田中": {}
+        },
+        "policies": {
+          "FullAWSAccess": {
+            "to": "org",
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "バケットを消さないSCP": {
+            "to": "org",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Deny",
+                "Action": "s3:DeleteBucket",
+                "Resource": "*"
+              }
+            ]
+          },
+          "S3の許可": {
+            "to": "田中",
+            "on": false,
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:*",
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "who": "田中",
+            "action": "s3:GetObject",
+            "resource": "arn:aws:s3:::dev-files/a.mp4",
+            "text": "田中さんが S3 のファイルを読む",
+            "context": {
+              "aws:RequestedRegion": "ap-northeast-1"
+            }
+          },
+          {
+            "who": "田中",
+            "action": "s3:DeleteBucket",
+            "resource": "arn:aws:s3:::dev-files",
+            "text": "田中さんが S3 のバケットを消す",
+            "context": {
+              "aws:RequestedRegion": "ap-northeast-1"
+            }
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "iam",
+          "label": "田中さんに付ける IAM のポリシー",
+          "options": [
+            {
+              "label": "なし",
+              "set": {
+                "policies.S3の許可.on": false
+              }
+            },
+            {
+              "label": "S3の全部を許可",
+              "set": {
+                "policies.S3の許可.on": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "scp",
+          "label": "OU に足す SCP",
+          "options": [
+            {
+              "label": "足さない",
+              "set": {
+                "policies.バケットを消さないSCP.on": false
+              }
+            },
+            {
+              "label": "バケットの削除を拒否",
+              "set": {
+                "policies.バケットを消さないSCP.on": true
+              }
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "ask": "SCP は全部を許しているのに、田中さんは何もできません。S3 のファイルを読めるようにしてください。",
+          "hint": "SCP は範囲を決めるだけです。実際の許可は、田中さんのほうに付けます。",
+          "answer": {
+            "iam": 1
+          },
+          "want": {
+            "0": "allow"
+          },
+          "done": "IAM の許可が付いて、初めて通りました。バケットを消すことまで通っています。"
+        },
+        {
+          "ask": "田中さんの IAM のポリシーはそのままで、バケットを消すことだけを止めてください。",
+          "hint": "外側から上限をかけます。",
+          "answer": {
+            "iam": 1,
+            "scp": 1
+          },
+          "want": {
+            "0": "allow",
+            "1": "deny"
+          },
+          "done": "IAM が許していても、SCP の拒否が勝ちました。OU の中の全員に、同じように効きます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "kind": "policy",
+    "title": "開発アカウントに、外側の決まりを付ける",
+    "intro": "あなたは組織の管理者です。開発用のメンバーアカウントには、全部の操作を許された責任者の鈴木さん、新人の佐藤さん、そしてルートユーザーがいます。付ける決まりを切りかえて、頼まれたとおりにします。",
+    "state": {
+      "people": {
+        "鈴木": {},
+        "佐藤": {},
+        "ルートユーザー": {
+          "root": true
+        }
+      },
+      "policies": {
+        "基本のSCP": {
+          "to": "org",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "東京だけのSCP": {
+          "to": "org",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "ec2:RunInstances",
+              "Resource": "*",
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:RequestedRegion": "ap-northeast-1"
+                }
+              }
+            }
+          ]
+        },
+        "記録を止めないSCP": {
+          "to": "org",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "cloudtrail:StopLogging",
+              "Resource": "*"
+            }
+          ]
+        },
+        "鈴木さんのIAMの拒否": {
+          "to": "鈴木",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Deny",
+              "Action": "cloudtrail:StopLogging",
+              "Resource": "*"
+            }
+          ]
+        },
+        "鈴木さんの管理者ポリシー": {
+          "to": "鈴木",
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "佐藤さんのEC2の許可": {
+          "to": "佐藤",
+          "on": false,
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": "ec2:*",
+              "Resource": "*"
+            }
+          ]
+        }
+      },
+      "requests": [
+        {
+          "who": "鈴木",
+          "action": "ec2:RunInstances",
+          "resource": "*",
+          "text": "鈴木さんが東京でサーバーを作る",
+          "context": {
+            "aws:RequestedRegion": "ap-northeast-1"
+          }
+        },
+        {
+          "who": "鈴木",
+          "action": "ec2:RunInstances",
+          "resource": "*",
+          "text": "鈴木さんが米国でサーバーを作る",
+          "context": {
+            "aws:RequestedRegion": "us-east-1"
+          }
+        },
+        {
+          "who": "鈴木",
+          "action": "cloudtrail:StopLogging",
+          "resource": "*",
+          "text": "鈴木さんが操作の記録を止める",
+          "context": {
+            "aws:RequestedRegion": "ap-northeast-1"
+          }
+        },
+        {
+          "who": "ルートユーザー",
+          "action": "cloudtrail:StopLogging",
+          "resource": "*",
+          "text": "ルートユーザーが操作の記録を止める",
+          "context": {
+            "aws:RequestedRegion": "ap-northeast-1"
+          }
+        },
+        {
+          "who": "佐藤",
+          "action": "ec2:RunInstances",
+          "resource": "*",
+          "text": "佐藤さんが東京でサーバーを作る",
+          "context": {
+            "aws:RequestedRegion": "ap-northeast-1"
+          }
+        },
+        {
+          "who": "鈴木",
+          "action": "rds:CreateDBInstance",
+          "resource": "*",
+          "text": "鈴木さんがデータベースを作る",
+          "context": {
+            "aws:RequestedRegion": "ap-northeast-1"
+          }
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "base",
+        "label": "OU の基本の SCP",
+        "options": [
+          {
+            "label": "FullAWSAccess（全部を許す）",
+            "set": {
+              "policies.基本のSCP.statements.0.Action": "*"
+            }
+          },
+          {
+            "label": "EC2 だけを許す",
+            "set": {
+              "policies.基本のSCP.statements.0.Action": "ec2:*"
+            }
+          }
+        ]
+      },
+      {
+        "id": "region",
+        "label": "東京のほかでサーバーを作るのを拒否する SCP",
+        "options": [
+          {
+            "label": "付けない",
+            "set": {
+              "policies.東京だけのSCP.on": false
+            }
+          },
+          {
+            "label": "付ける",
+            "set": {
+              "policies.東京だけのSCP.on": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "trail",
+        "label": "操作の記録を止めるのを拒否する文",
+        "options": [
+          {
+            "label": "付けない",
+            "set": {
+              "policies.記録を止めないSCP.on": false,
+              "policies.鈴木さんのIAMの拒否.on": false
+            }
+          },
+          {
+            "label": "鈴木さんの IAM に付ける",
+            "set": {
+              "policies.記録を止めないSCP.on": false,
+              "policies.鈴木さんのIAMの拒否.on": true
+            }
+          },
+          {
+            "label": "SCP として付ける",
+            "set": {
+              "policies.記録を止めないSCP.on": true,
+              "policies.鈴木さんのIAMの拒否.on": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "junior",
+        "label": "佐藤さんに付ける IAM のポリシー",
+        "options": [
+          {
+            "label": "なし",
+            "set": {
+              "policies.佐藤さんのEC2の許可.on": false
+            }
+          },
+          {
+            "label": "EC2 の許可",
+            "set": {
+              "policies.佐藤さんのEC2の許可.on": true
+            }
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "ask": "管理者の鈴木さんでも、東京のほかではサーバーを作れないようにしてください。東京では、今までどおり作れるようにします。",
+        "hint": "鈴木さんの権限は変えず、OU のほうから上限をかけます。",
+        "answer": {
+          "region": 1
+        },
+        "want": {
+          "0": "allow",
+          "1": "deny"
+        },
+        "done": "IAM では全部を許されていても、SCP の拒否が勝ちました。"
+      },
+      {
+        "ask": "操作の記録を、このアカウントのだれも止められないようにしてください。ルートユーザーもです。",
+        "hint": "まず鈴木さんの IAM に付けてみて、まだ記録を止められる人が残っていないかを見ます。",
+        "answer": {
+          "trail": 2
+        },
+        "want": {
+          "1": "deny",
+          "2": "deny",
+          "3": "deny"
+        },
+        "done": "IAM のポリシーはルートユーザーを止められませんが、SCP はメンバーアカウントのルートユーザーにも効きます。"
+      },
+      {
+        "ask": "佐藤さんも、東京でサーバーを作れるようにしてください。SCP はもう東京を止めていません。",
+        "hint": "SCP が止めていないことと、許可があることは別です。",
+        "answer": {
+          "junior": 1
+        },
+        "want": {
+          "1": "deny",
+          "3": "deny",
+          "4": "allow"
+        },
+        "done": "SCP の範囲の中で、IAM の許可が付いたので通りました。"
+      },
+      {
+        "ask": "このアカウントでは EC2 のほかのサービスを使わせないことになりました。鈴木さんの IAM は変えずに、データベースを作れないようにしてください。サーバーは東京で作れるままにします。",
+        "hint": "拒否を1つずつ足すのではなく、基本の SCP が許す範囲を狭めます。",
+        "answer": {
+          "base": 1
+        },
+        "want": {
+          "0": "allow",
+          "3": "deny",
+          "4": "allow",
+          "5": "none"
+        },
+        "done": "SCP に許すと書かれていない操作は、IAM で許されていても通らなくなりました。"
+      }
+    ]
+  }
+}

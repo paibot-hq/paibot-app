@@ -59,7 +59,10 @@ function Model({ lab, finish }: { lab: AnyModelLab; finish: () => void }) {
   const choose = (id: string, option: number) => {
     const next = { ...chosen, [id]: option };
     setChosen(next);
-    if (at < lab.tasks.length && wantHolds(lab, next, at)) { setAt(at + 1); if (at + 1 === lab.tasks.length) finish(); }
+    // One change can finish several tasks in a row.
+    let done = at;
+    while (done < lab.tasks.length && wantHolds(lab, next, done)) done++;
+    if (done > at) { setAt(done); if (done === lab.tasks.length) finish(); }
   };
   const again = () => { setChosen(starting(lab.controls)); setAt(0); setHelp({ task: 0, level: 0 }); };
   return <section className={shared.card} aria-label={lab.title} data-lab data-cloud={lab.kind}>
@@ -74,7 +77,7 @@ function Model({ lab, finish }: { lab: AnyModelLab; finish: () => void }) {
             {place === 'done' && <p className={shared.done}><Code text={task.done} /></p>}
             {place === 'now' && <div className={shared.help}>
               {level >= 1 && <p className={shared.hint}><b>ヒント</b><Code text={task.hint} /></p>}
-              {level >= 2 && <div className={shared.hint}><b>答えの例</b><ul className={styles.model}>{Object.entries(task.answer).map(([id, option]) => { const control = lab.controls.find(c => c.id === id)!; return <li key={id}>{control.label}: {control.options[option].label}</li>; })}</ul></div>}
+              {level >= 2 && <div className={shared.hint}><b>答えの例</b><ul className={styles.model}>{Object.entries(task.answer).map(([id, option]) => { const control = lab.controls.find(c => c.id === id)!; return <li key={id}><Code text={`${control.label}: ${control.options[option].label}`} /></li>; })}</ul></div>}
               {level < 2 && <button type="button" onClick={() => setHelp({ task: at, level: level + 1 })}>{level === 0 ? 'ヒントを見る' : '答えの例を見る'}</button>}
             </div>}
           </div>
@@ -83,7 +86,7 @@ function Model({ lab, finish }: { lab: AnyModelLab; finish: () => void }) {
       <p className={shared.progress} aria-live="polite">{at >= lab.tasks.length ? '全部できました。このまま自由に変えて試せます。' : `${at} / ${lab.tasks.length} できました`}</p>
     </div>
     <div className={styles.controls}>{lab.controls.map(control => <fieldset key={control.id}><legend><Code text={control.label} /></legend>
-      <div className={styles.options}>{control.options.map((option, n) => <button key={n} type="button" aria-pressed={chosen[control.id] === n} onClick={() => choose(control.id, n)}>{option.label}</button>)}</div>
+      <div className={styles.options}>{control.options.map((option, n) => <button key={n} type="button" aria-pressed={chosen[control.id] === n} onClick={() => choose(control.id, n)}><Code text={option.label} /></button>)}</div>
     </fieldset>)}</div>
     <div className={styles.result}>
       {lab.kind === 'policy' && <Policies state={state as PolicyState} />}
@@ -134,12 +137,13 @@ function Vpc({ state }: { state: VpcState }) {
         {nats.has(id) && <p className={styles.host}><b>NATゲートウェイ</b></p>}
         {Object.entries(state.hosts).filter(([, h]) => h.subnet === id).map(([name, h]) => <div key={name} className={styles.host}>
           <p><b>{h.label ?? name}</b> <code>{h.ip}</code></p>{h.publicIp && <p>パブリックIP <code>{h.publicIp}</code></p>}
-          {h.groups.map(g => <p key={g}><small>{g}（入り）</small> {state.groups[g].in.length ? state.groups[g].in.map(r => `${r.port === 'all' ? '全ポート' : r.port} ← ${r.cidr}`).join('、') : 'ルールなし'}</p>)}
+          {h.groups.map(g => <div key={g}><p><small>{g}（入り）</small> {rules(state.groups[g].in, '←')}</p>{state.groups[g].out && <p><small>{g}（出）</small> {rules(state.groups[g].out, '→')}</p>}</div>)}
         </div>)}
       </div>)}</div>
     </div>
   </>;
 }
+const rules = (list: { port: number | string; cidr: string }[], arrow: string) => list.length ? list.map(r => `${r.port === 'all' ? '全ポート' : r.port} ${arrow} ${r.cidr}`).join('、') : 'ルールなし';
 const Acl = ({ rules }: { rules: NonNullable<VpcState['subnets'][string]['acl']> }) => <ul className={styles.routes} aria-label="ネットワークACL">{(['in', 'out'] as const).flatMap(way => [...rules[way]].sort((a, b) => a.n - b.n).map(r => <li key={`${way}${r.n}`}>ACL {way === 'in' ? '入り' : '出'} {r.n}: {r.port === 'all' ? '全ポート' : r.port} <code>{r.cidr}</code> {r.allow ? '許可' : '拒否'}</li>))}</ul>;
 
 const amount = (value: number) => value.toLocaleString('ja-JP', { maximumFractionDigits: 4 });

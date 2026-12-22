@@ -7,3 +7,18 @@
 - **無料利用枠**（docs awsaccountbilling free-tier）: 新しい利用者は登録で100ドル、課題をこなすと最大100ドルのクレジット。無料プランは最長6か月かクレジットを使い切るまでで、請求は起きない。有料プランは従量課金。「いつでも無料」の枠（30以上のサービス）は両方で使える。「12か月無料」は新しい利用者向けの説明としては古い。
 - **新しい利用者の受け付けを終えたもの**（docs general/latest/gr/maintenance_services）: AWS Migration Hub、AWS Application Discovery Service、AWS Audit Manager、AWS App Runner、CloudTrail Lake、Amazon WorkSpaces Secure Browser（2026-09-29 発表）、Amazon Q Business、Amazon Kendra、Simple AD、AWS Cloud9、S3 Select、S3 Object Lambda、Systems Manager の Change Manager・Incident Manager・Application Manager、SageMaker の Clarify・Ground Truth・Model Monitor など。触れるなら「新しい利用者の受け付けは終わっている」と書き、主役や問題の正解にしない（試験ガイドに名前が残るものは役割を一言だけ）。
 - **名前の変更**: Amazon QuickSight → Amazon Quick Sight → **AWS Quick Sight**（2026-11-09 から。全体の製品は AWS Quick）。Amazon AppStream 2.0 → **Amazon WorkSpaces Applications**。Amazon SageMaker → **Amazon SageMaker AI**。AWS SSO → AWS IAM Identity Center。Security Hub は2つに分かれ、これまでの点検の機能は **AWS Security Hub CSPM**、つなげて優先順位を付けるほうが AWS Security Hub。
+
+書く途中で見つかったもの（2026-12-23。公式ページの要約で確認）
+
+- AWS Application Migration Service は 2026年6月から **AWS Transform MGN**。
+- AWS Lambda の1回の実行時間の上限は、2026-11-19 から**30分**（それまで15分）。
+- Amazon EBS に、2つの AZ に複製するマルチAZボリュームと、使った分だけ課金する種類が加わった。「EBS は必ず1つの AZ」「必ず用意した大きさで課金」と言い切らない（「ふつうの EBS ボリューム」と限定する）。
+- NATゲートウェイに、AZ をまたぐ「リージョナル」が加わり、勧められている。
+- AWS IQ は 2026-05-20 で終了。リザーブドインスタンスより Savings Plans が勧められている。
+- Amazon Connect の電話の窓口は **Amazon Connect Customer**（「Amazon Connect」は仕事向け AI の一群の名前になった）。
+- WorkSpaces Pools は 2026-07-31 で受け付け終了、2027-12-31 で終了。WorkSpaces Secure Browser の新しい利用者は 2026-10-29 まで。
+- Amazon Q Developer のコンソールのチャットは AWS assistant に改名。IDE の拡張は 2027-04-30 に終了。Amazon Q Business は 2026-07-31 で受け付け終了。
+- EventBridge に新しいカスタムイベントバスが出て、これまでのものは classic。
+- Kinesis Data Firehose → **Amazon Data Firehose**、Kinesis Data Analytics → **Amazon Managed Service for Apache Flink**。
+- X-Ray の SDK とデーモンのサポートは 2027-02-25 で終わる（後継は OpenTelemetry）。
+- ルートユーザーの MFA は、全種類のアカウントで必須。
