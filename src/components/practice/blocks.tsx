@@ -26,7 +26,7 @@ function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
 }
 
 // A cell of a few letters or a number stays on one line; a longer one wraps, but not to a column one letter wide (the table scrolls).
-const isLong = (cell: string) => !cell.includes('$') && [...cell].reduce((width, c) => width + (c.charCodeAt(0) > 255 ? 2 : 1), 0) > 10 || undefined;
+const isLong = (cell: string) => [...cell.replace(/\$[^$]*\$/g, '')].reduce((width, c) => width + (c.charCodeAt(0) > 255 ? 2 : 1), 0) > 10 || undefined;
 
 function Table({ block }: { block: Extract<PracticeBlock, { table: string[][] }> }) {
   const head = block.head === false ? null : block.table[0];

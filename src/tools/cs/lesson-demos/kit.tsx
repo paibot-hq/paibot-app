@@ -150,7 +150,9 @@ function Badge({ x, y, radius, width, text, at }: { x: number; y: number; radius
   const wide = [...text].reduce((sum, c) => sum + (c.charCodeAt(0) > 255 ? 13 : 8), 0);
   const side = at ?? (x + radius - 2 + wide > width ? 'left' : 'right');
   const middle = side === 'above' || side === 'below';
-  return <text x={middle ? x : side === 'left' ? x - radius + 2 : x + radius - 2} y={side === 'below' ? y + radius + 14 : side === 'above' ? y - radius - 6 : y - radius + 2}
+  // Words above or below stay inside the figure.
+  const centre = Math.max(wide / 2 + 2, Math.min(width - wide / 2 - 2, x));
+  return <text x={middle ? centre : side === 'left' ? x - radius + 2 : x + radius - 2} y={side === 'below' ? y + radius + 14 : side === 'above' ? y - radius - 6 : y - radius + 2}
     textAnchor={middle ? 'middle' : side === 'left' ? 'end' : 'start'} className={f.tAccent} paintOrder="stroke" stroke="var(--surface)" strokeWidth={4}>{text}</text>;
 }
 function Head({ x, y, angle, tone }: { x: number; y: number; angle: number; tone?: Tone }) {

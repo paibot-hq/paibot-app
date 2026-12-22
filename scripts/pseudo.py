@@ -111,7 +111,9 @@ def tokenize(text):
 
 
 class Parser:
-    """Expressions, by precedence: or, and, comparison, + -, * / mod, unary, then . [] () and の要素数."""
+    """Expressions, by precedence: or, and, comparison, + -, * / mod, unary (not, -), then . [] () and の要素数, as the exams'
+    notation: not binds before a comparison, so "not (x ＝ 5)" needs its brackets."""
+    COMPARE = ('=', '!=', '<', '>', '<=', '>=')
 
     def __init__(self, text):
         self.text, self.toks, self.at = text, tokenize(text), 0
@@ -151,16 +153,13 @@ class Parser:
         return self._left(('or',), self.both)
 
     def both(self):
-        return self._left(('and',), self.negated)
-
-    def negated(self):
-        if self.peek('not'):
-            self.at += 1
-            return ('not', self.negated())
-        return self.comparison()
+        return self._left(('and',), self.comparison)
 
     def comparison(self):
-        return self._left(('=', '!=', '<', '>', '<=', '>='), self.sum)
+        node = self._left(('=', '!=', '<', '>', '<=', '>='), self.sum)
+        if node[0] == 'bin' and node[1] in self.COMPARE and node[2][0] == 'bin' and node[2][1] in self.COMPARE:
+            raise PseudoError(f'comparisons in a row (write "a ≦ b and b ≦ c"): {self.text!r}')
+        return node
 
     def sum(self):
         return self._left(('+', '-'), self.product)
@@ -299,6 +298,8 @@ class Program:
                 params = [re.split('[:：]', p)[-1].strip() for p in params]
                 body = self.block(('○',))
                 self.functions[m.group(2)] = (params, body)
+            elif self.lines[self.at].startswith('○'):
+                raise PseudoError(f'cannot read the heading {self.lines[self.at]!r} (it must be on one line)')
             else:
                 self.body += self.block(('○',), one=True)
 
@@ -481,6 +482,8 @@ class Machine:
             return a // b if isinstance(a, int) and isinstance(b, int) and a % b == 0 else q
         if op in ('//', '%', 'mod') and b == 0:
             raise PseudoError('÷ 0')
+        if op in ('//', '%', 'mod') and (a < 0 or b < 0):
+            raise PseudoError('the quotient and remainder of a negative number depend on the language: avoid them')
         return {'+': lambda: a + b, '-': lambda: a - b, '*': lambda: a * b, '//': lambda: a // b, '%': lambda: a % b, 'mod': lambda: a % b,
                 '<': lambda: a < b, '>': lambda: a > b, '<=': lambda: a <= b, '>=': lambda: a >= b}[op]()
 

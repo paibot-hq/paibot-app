@@ -1,3 +1,1199 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "databases-001",
+      "item": "relational",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "関係データベースの主キーが満たすべき条件として、適切なものはどれか。",
+      "choices": [
+        "値が重複せず、NULL を含まない",
+        "値が重複しなければ、NULL を含んでもよい",
+        "NULL を含まなければ、値が重複してもよい",
+        "値が重複せず、1つの列だけで構成される"
+      ],
+      "answerIndex": 0,
+      "explanation": "主キーは1行を必ず見分けるためのものなので、値の重複も NULL も許されません。NULL を含んでよいのは外部キーなどです。1つの列で見分けられなければ、複数の列の組を主キーにできます。"
+    },
+    {
+      "id": "databases-002",
+      "item": "relational",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "表 R は4列30行、表 S は3列8行である。R の列 x は、S の主キー x を参照する外部キーで、NULL は無い。x のほかに同じ名前の列は無い。R と S を x で自然結合した結果の行数と列数はどれか。",
+      "choices": [
+        "240行7列",
+        "30行7列",
+        "240行6列",
+        "30行6列"
+      ],
+      "answerIndex": 3,
+      "explanation": "外部キー x の値は必ず S に1行だけ見つかるので、R の1行から結果も1行でき、全部で30行です。自然結合では共通の列 x が1つにまとまり、$4 + 3 - 1 = 6$ 列になります。240行7列は、条件を付けない直積の大きさです。",
+      "check": {
+        "expr": "ra_natural_join_shape(30, 4, 8, 3)"
+      }
+    },
+    {
+      "id": "databases-003",
+      "item": "relational",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "表 rooms と表 bookings がある。bookings の room は、rooms の id を参照する外部キーである。表がこの状態のとき、単独で行うと参照整合性に反する操作はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "name"
+            ],
+            [
+              "1",
+              "和室"
+            ],
+            [
+              "2",
+              "ホール"
+            ],
+            [
+              "3",
+              "音楽室"
+            ]
+          ],
+          "caption": "表 rooms（主キーは id）"
+        },
+        {
+          "table": [
+            [
+              "no",
+              "room",
+              "person"
+            ],
+            [
+              "10",
+              "1",
+              "林"
+            ],
+            [
+              "11",
+              "3",
+              "辻"
+            ],
+            [
+              "12",
+              "1",
+              "堀"
+            ]
+          ],
+          "caption": "表 bookings（主キーは no）"
+        }
+      ],
+      "choices": [
+        "rooms から id が 2 の行を削除する",
+        "bookings から no が 11 の行を削除する",
+        "bookings に (13, 4, 西) の行を追加する",
+        "rooms に (4, 茶室) の行を追加する"
+      ],
+      "answerIndex": 2,
+      "explanation": "bookings に room が 4 の行を足すと、指す先の id が 4 の行が rooms に無いので、参照整合性に反します。id が 2 の部屋はどの予約からも指されていないので、消しても困りません。指す側の行の削除と、指される側への追加は、いつでも安全です。",
+      "check": {
+        "kind": "sql-choice",
+        "setup": "CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE bookings (no INTEGER PRIMARY KEY, room INTEGER REFERENCES rooms(id), person TEXT); INSERT INTO rooms VALUES (1, '和室'), (2, 'ホール'), (3, '音楽室'); INSERT INTO bookings VALUES (10, 1, '林'), (11, 3, '辻'), (12, 1, '堀');",
+        "queries": [
+          "DELETE FROM rooms WHERE id = 2",
+          "DELETE FROM bookings WHERE no = 11",
+          "INSERT INTO bookings VALUES (13, 4, '西')",
+          "INSERT INTO rooms VALUES (4, '茶室')"
+        ],
+        "expect": "error"
+      }
+    },
+    {
+      "id": "databases-004",
+      "item": "relational",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "表「便」と表「車庫」を自然結合し、区が「東」の行を選択してから、行先だけに射影した。関係代数の結果として正しいものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "便名",
+              "行先",
+              "車庫番号"
+            ],
+            [
+              "101",
+              "海岸",
+              "P"
+            ],
+            [
+              "102",
+              "山頂",
+              "Q"
+            ],
+            [
+              "103",
+              "海岸",
+              "P"
+            ],
+            [
+              "104",
+              "空港",
+              "R"
+            ],
+            [
+              "105",
+              "山頂",
+              "P"
+            ]
+          ],
+          "caption": "表「便」"
+        },
+        {
+          "table": [
+            [
+              "車庫番号",
+              "区"
+            ],
+            [
+              "P",
+              "東"
+            ],
+            [
+              "Q",
+              "西"
+            ],
+            [
+              "R",
+              "東"
+            ]
+          ],
+          "caption": "表「車庫」"
+        }
+      ],
+      "choices": [
+        "{海岸, 空港}",
+        "{海岸, 山頂}",
+        "{海岸, 海岸, 空港, 山頂}",
+        "{海岸, 空港, 山頂}"
+      ],
+      "answerIndex": 3,
+      "explanation": "区が東なのは車庫 P と R なので、101、103、104、105 の4便が残り、行先は海岸、海岸、空港、山頂です。関係は集合なので、射影で重なった海岸は1つにまとまります。山頂は Q の便もありますが、P から出る 105 があるので残ります。",
+      "check": {
+        "expr": "ra_column(ra_project(ra_select(ra_join([[101, '海岸', 'P'], [102, '山頂', 'Q'], [103, '海岸', 'P'], [104, '空港', 'R'], [105, '山頂', 'P']], 2, [['P', '東'], ['Q', '西'], ['R', '東']], 0), 4, '東', '東'), [1]))"
+      }
+    },
+    {
+      "id": "databases-005",
+      "item": "relational",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "スポーツ教室に、会員全員の表「会員」と、受講の記録の表「受講」がある。1人が複数の講座を受けることも、まだ何も受けていないこともある。講座「ヨガ」を一度も受けたことがない会員全員の番号を求める式はどれか。ここで、$\\pi$ は射影、$\\sigma$ は選択、$-$ は差を表す。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "表",
+              "列"
+            ],
+            [
+              "会員",
+              "番号（主キー）、氏名"
+            ],
+            [
+              "受講",
+              "番号（会員の番号を参照する外部キー）、講座"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "$\\pi_{\\text{番号}}(\\sigma_{\\text{講座} \\ne \\text{ヨガ}}(\\text{受講}))$",
+        "$\\pi_{\\text{番号}}(\\text{受講})$ $-\\ \\pi_{\\text{番号}}(\\sigma_{\\text{講座} = \\text{ヨガ}}(\\text{受講}))$",
+        "$\\pi_{\\text{番号}}(\\text{会員})$ $-\\ \\pi_{\\text{番号}}(\\sigma_{\\text{講座} = \\text{ヨガ}}(\\text{受講}))$",
+        "$\\pi_{\\text{番号}}(\\sigma_{\\text{講座} = \\text{ヨガ}}(\\text{受講}))$ $-\\ \\pi_{\\text{番号}}(\\text{会員})$"
+      ],
+      "answerIndex": 2,
+      "explanation": "「一度も無い」は、会員全員の番号から、ヨガを受けたことのある番号を引いて求めます。講座がヨガでない行を選ぶ式では、ヨガとほかの講座の両方を受けた会員が混ざります。受講の表から引くと、まだ何も受けていない会員が抜けます。引く順番を逆にすると、結果は空になります。",
+      "check": {
+        "kind": "sql-choice",
+        "setup": "CREATE TABLE m (no INTEGER PRIMARY KEY, name TEXT); CREATE TABLE a (no INTEGER REFERENCES m(no), c TEXT); INSERT INTO m VALUES (1, 'x'), (2, 'y'), (3, 'z'), (4, 'w'); INSERT INTO a VALUES (1, 'ヨガ'), (1, '水泳'), (2, '水泳'), (3, 'ヨガ');",
+        "queries": [
+          "SELECT DISTINCT no FROM a WHERE c <> 'ヨガ' ORDER BY no",
+          "SELECT no FROM a EXCEPT SELECT no FROM a WHERE c = 'ヨガ' ORDER BY no",
+          "SELECT no FROM m EXCEPT SELECT no FROM a WHERE c = 'ヨガ' ORDER BY no",
+          "SELECT no FROM a WHERE c = 'ヨガ' EXCEPT SELECT no FROM m ORDER BY no"
+        ],
+        "expect": "2 / 4"
+      }
+    },
+    {
+      "id": "databases-006",
+      "item": "normalization",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "病院の患者と医師の対応を、関係データベースで管理する。1人の患者は複数の医師にかかることがあり、1人の医師は複数の患者を診る。患者と医師の組ごとに、初診日も1つ記録したい。患者の表と医師の表に加えて行うこととして、適切なものはどれか。",
+      "choices": [
+        "患者の表に、医師番号と初診日の列を1つずつ加える",
+        "医師の表に、患者番号と初診日の列を1つずつ加える",
+        "患者番号、医師番号、初診日を列に持つ表を新しく作る",
+        "患者の表と医師の表を、患者番号を主キーとする1つの表にする"
+      ],
+      "answerIndex": 2,
+      "explanation": "患者と医師は多対多なので、つながりそのものを表にし、患者番号と医師番号の組を主キーにします。初診日は患者と医師の組で決まる値なので、この表に置きます。どちらか一方の表に相手の番号の列を1つ加えるだけでは、2人目の相手を書けません。1つの表にまとめて患者番号を主キーにしても、1人の患者につき医師を1人しか記録できません。"
+    },
+    {
+      "id": "databases-007",
+      "item": "normalization",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次の表のデータと矛盾していて、成り立たないと言い切れる関数従属はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "店番号",
+              "商品",
+              "地区",
+              "値段"
+            ],
+            [
+              "T1",
+              "りんご",
+              "東",
+              "150"
+            ],
+            [
+              "T1",
+              "みかん",
+              "東",
+              "80"
+            ],
+            [
+              "T2",
+              "なし",
+              "西",
+              "200"
+            ],
+            [
+              "T3",
+              "みかん",
+              "東",
+              "90"
+            ],
+            [
+              "T3",
+              "ぶどう",
+              "東",
+              "400"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "店番号 → 地区",
+        "商品 → 値段",
+        "値段 → 商品",
+        "値段 → 地区"
+      ],
+      "answerIndex": 1,
+      "explanation": "商品が「みかん」の2行で、値段が 80 と 90 に分かれています。左側が同じなのに右側が違う行が1組でもあれば、その関数従属は成り立ちません。",
+      "check": {
+        "expr": "fd_broken(['店番号', '商品', '地区', '値段'], [['T1', 'りんご', '東', 150], ['T1', 'みかん', '東', 80], ['T2', 'なし', '西', 200], ['T3', 'みかん', '東', 90], ['T3', 'ぶどう', '東', 400]], ['店番号 → 地区', '商品 → 値段', '値段 → 商品', '値段 → 地区'])"
+      }
+    },
+    {
+      "id": "databases-008",
+      "item": "normalization",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "関係 $R(A, B, C, D, E)$ では、関数従属 $A \\to B$、$\\{B, C\\} \\to D$、$D \\to E$ と、これらから導かれるものだけが成り立つ。$R$ の候補キーはどれか。",
+      "choices": [
+        "$\\{B, C\\}$",
+        "$\\{A, C, D\\}$",
+        "$\\{A, B\\}$",
+        "$\\{A, C\\}$"
+      ],
+      "answerIndex": 3,
+      "explanation": "$\\{A, C\\}$ から出発すると、$A \\to B$ で $B$、$B$ と $C$ がそろって $D$、さらに $E$ が加わり、すべてが決まります。$A$ だけ、$C$ だけでは足りないので、これが候補キーです。$\\{B, C\\}$ からは $A$ が決まらず、$\\{A, B\\}$ からは $C$ が決まりません。$\\{A, C, D\\}$ はすべてを決めますが、$D$ を外しても決まるので候補キーではありません。",
+      "check": {
+        "expr": "fd_keys(['A', 'B', 'C', 'D', 'E'], ['A -> B', 'B C -> D', 'D -> E'])"
+      }
+    },
+    {
+      "id": "databases-009",
+      "item": "normalization",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "関係「出店（イベント番号, 区画番号, 店番号, 店名）」があり、属性の値はすべて単一の値である。イベント番号と区画番号の組で、そこに出る店番号が1つに決まる。店番号が決まると店名が決まる。1つの店が、1つのイベントで複数の区画に出ることもある。これら以外の関数従属は、これらから導かれるものだけとする。この関係についての記述のうち、正しいものはどれか。",
+      "choices": [
+        "第1正規形ではない",
+        "第1正規形だが、第2正規形ではない",
+        "第2正規形だが、第3正規形ではない",
+        "第3正規形である"
+      ],
+      "answerIndex": 2,
+      "explanation": "候補キーは「イベント番号と区画番号」の組です。店番号も店名も、その片方だけでは決まらないので、部分関数従属は無く、第2正規形です。しかし、店名は「候補キー → 店番号 → 店名」と、鍵でない店番号をはさんで決まる推移的関数従属なので、第3正規形ではありません。",
+      "check": {
+        "expr": "fd_normal_form_text(['イベント番号', '区画番号', '店番号', '店名'], ['イベント番号 区画番号 -> 店番号', '店番号 -> 店名'])"
+      }
+    },
+    {
+      "id": "databases-010",
+      "item": "normalization",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "バスケットボールの成績を記録した関係「成績（試合番号, 選手番号, 得点, 選手名, チーム番号, チーム名）」がある。得点は試合番号と選手番号の組で決まり、選手名とチーム番号は選手番号で決まり、チーム名はチーム番号で決まる。すべての表が第3正規形で、しかも、自然結合すれば必ず元の関係に戻せる分け方はどれか。",
+      "choices": [
+        "得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名, チーム番号）、チーム（チーム番号, チーム名）",
+        "得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名, チーム番号, チーム名）",
+        "得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名）、チーム（チーム番号, チーム名）",
+        "得点（試合番号, 選手番号, 得点, チーム番号）、選手（選手番号, 選手名）、チーム（チーム番号, チーム名）"
+      ],
+      "answerIndex": 0,
+      "explanation": "選手番号だけで決まる列を選手の表に、チーム番号で決まるチーム名をチームの表に移し、選手の表にチーム番号を残せば、つなぎ直せます。選手の表にチーム名まで置くと「選手番号 → チーム番号 → チーム名」が残ります。どの選手がどのチームかを書く列が無い分け方では、元に戻せません。得点の表にチーム番号を置くと、鍵の一部である選手番号だけで決まる列が残ります。",
+      "check": {
+        "expr": "fd_good_design(['試合番号', '選手番号', '得点', '選手名', 'チーム番号', 'チーム名'], ['試合番号 選手番号 -> 得点', '選手番号 -> 選手名 チーム番号', 'チーム番号 -> チーム名'], ['得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名, チーム番号）、チーム（チーム番号, チーム名）', '得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名, チーム番号, チーム名）', '得点（試合番号, 選手番号, 得点）、選手（選手番号, 選手名）、チーム（チーム番号, チーム名）', '得点（試合番号, 選手番号, 得点, チーム番号）、選手（選手番号, 選手名）、チーム（チーム番号, チーム名）'])"
+      }
+    },
+    {
+      "id": "databases-011",
+      "item": "sql-queries",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "GROUP BY 句と HAVING 句を含む SELECT 文について、句が論理的に評価される順序として正しいものはどれか。",
+      "choices": [
+        "SELECT → FROM → WHERE → GROUP BY → HAVING",
+        "FROM → WHERE → GROUP BY → HAVING → SELECT",
+        "FROM → GROUP BY → WHERE → HAVING → SELECT",
+        "FROM → GROUP BY → HAVING → WHERE → SELECT"
+      ],
+      "answerIndex": 1,
+      "explanation": "元の表を決める FROM が最初で、WHERE で行を絞ってから GROUP BY でグループにし、HAVING でグループを絞り、最後に SELECT で列を作ります。1番目は文に書く順序です。WHERE がグループ化より前なので、WHERE に集計関数の条件は書けません。"
+    },
+    {
+      "id": "databases-012",
+      "item": "sql-queries",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "落とし物の表 lost に対して、次の SQL 文を実行した。返される2つの値を左から順に並べたものはどれか。ここで、NULL は持ち主が不明であることを表す。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "item",
+              "place",
+              "owner"
+            ],
+            [
+              "傘",
+              "駅",
+              "林"
+            ],
+            [
+              "鍵",
+              "駅",
+              "NULL"
+            ],
+            [
+              "帽子",
+              "公園",
+              "原"
+            ],
+            [
+              "財布",
+              "駅",
+              "辻"
+            ],
+            [
+              "傘",
+              "公園",
+              "NULL"
+            ],
+            [
+              "手袋",
+              "駅",
+              "NULL"
+            ],
+            [
+              "本",
+              "駅",
+              "林"
+            ]
+          ],
+          "caption": "表 lost"
+        },
+        {
+          "code": "SELECT COUNT(*), COUNT(owner)\nFROM lost\nWHERE place = '駅';",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "7, 4",
+        "5, 5",
+        "5, 3",
+        "5, 2"
+      ],
+      "answerIndex": 2,
+      "explanation": "WHERE で残るのは駅の5行です。COUNT(*) は行の数なので 5、COUNT(owner) は owner が NULL でない行の数なので、林、辻、林の 3 です。2 は、同じ林を1人とまとめる COUNT(DISTINCT owner) の値で、この文では重複も数えます。",
+      "check": {
+        "kind": "sql",
+        "setup": "CREATE TABLE lost (item TEXT, place TEXT, owner TEXT); INSERT INTO lost VALUES ('傘', '駅', '林'), ('鍵', '駅', NULL), ('帽子', '公園', '原'), ('財布', '駅', '辻'), ('傘', '公園', NULL), ('手袋', '駅', NULL), ('本', '駅', '林');"
+      }
+    },
+    {
+      "id": "databases-013",
+      "item": "sql-queries",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "配達員の表 riders と配達の記録の表 trips に対して、次の SQL 文を実行した。結果の行を上から順に「/」で区切って並べたものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "name"
+            ],
+            [
+              "1",
+              "林"
+            ],
+            [
+              "2",
+              "原"
+            ],
+            [
+              "3",
+              "辻"
+            ]
+          ],
+          "caption": "表 riders"
+        },
+        {
+          "table": [
+            [
+              "rider",
+              "km"
+            ],
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "12"
+            ],
+            [
+              "1",
+              "9"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "1",
+              "6"
+            ],
+            [
+              "3",
+              "15"
+            ],
+            [
+              "2",
+              "8"
+            ]
+          ],
+          "caption": "表 trips"
+        },
+        {
+          "code": "SELECT name,\n  SUM(km) AS total\nFROM trips\n  JOIN riders ON rider = id\nWHERE km >= 5\nGROUP BY id, name\nHAVING COUNT(*) >= 2\nORDER BY total DESC;",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "原, 20 / 林, 15",
+        "林, 15 / 原, 20",
+        "原, 20 / 林, 15 / 辻, 15",
+        "原, 23 / 林, 19 / 辻, 17"
+      ],
+      "answerIndex": 0,
+      "explanation": "WHERE で km が 5 未満の3行を先に落とすと、林は 9 と 6、原は 12 と 8、辻は 15 だけが残ります。HAVING で1行だけの辻のグループが落ち、合計の大きい順に原の 20、林の 15 が並びます。4番目は、WHERE を忘れて全部の行を合計したものです。",
+      "check": {
+        "kind": "sql",
+        "setup": "CREATE TABLE riders (id INTEGER, name TEXT); INSERT INTO riders VALUES (1, '林'), (2, '原'), (3, '辻'); CREATE TABLE trips (rider INTEGER, km INTEGER); INSERT INTO trips VALUES (1, 4), (2, 12), (1, 9), (3, 2), (2, 3), (1, 6), (3, 15), (2, 8);"
+      }
+    },
+    {
+      "id": "databases-014",
+      "item": "sql-queries",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "会議室の表 rooms の全部の部屋について、予約の件数を求めたい。予約の無い部屋は、件数を 0 として出す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、bookings の no は主キー、room は部屋の id である。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "表",
+              "列"
+            ],
+            [
+              "rooms",
+              "id、name"
+            ],
+            [
+              "bookings",
+              "no、room"
+            ]
+          ]
+        },
+        {
+          "code": "SELECT name, ［ b ］ AS n\nFROM rooms\n  ［ a ］ bookings\n  ON room = rooms.id\nGROUP BY rooms.id, name;",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "a：JOIN、b：COUNT(no)",
+        "a：JOIN、b：COUNT(*)",
+        "a：LEFT JOIN、b：COUNT(*)",
+        "a：LEFT JOIN、b：COUNT(no)"
+      ],
+      "answerIndex": 3,
+      "explanation": "予約の無い部屋も残すには、左の表 rooms の行をすべて残す LEFT JOIN が必要です。このとき、相手のいない部屋は no が NULL の1行になるので、COUNT(*) では 1 と数えてしまい、COUNT(no) なら 0 になります。JOIN では、予約の無い部屋が結果から消えます。",
+      "check": {
+        "kind": "sql-choice",
+        "setup": "CREATE TABLE rooms (id INTEGER, name TEXT); INSERT INTO rooms VALUES (1, '梅'), (2, '竹'), (3, '松'); CREATE TABLE bookings (no INTEGER PRIMARY KEY, room INTEGER); INSERT INTO bookings VALUES (71, 1), (72, 3), (73, 1);",
+        "queries": [
+          "SELECT name, COUNT(no) AS n FROM rooms JOIN bookings ON room = rooms.id GROUP BY rooms.id, name ORDER BY rooms.id",
+          "SELECT name, COUNT(*) AS n FROM rooms JOIN bookings ON room = rooms.id GROUP BY rooms.id, name ORDER BY rooms.id",
+          "SELECT name, COUNT(*) AS n FROM rooms LEFT JOIN bookings ON room = rooms.id GROUP BY rooms.id, name ORDER BY rooms.id",
+          "SELECT name, COUNT(no) AS n FROM rooms LEFT JOIN bookings ON room = rooms.id GROUP BY rooms.id, name ORDER BY rooms.id"
+        ],
+        "expect": "梅, 2 / 竹, 0 / 松, 1"
+      }
+    },
+    {
+      "id": "databases-015",
+      "item": "sql-queries",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "店の表 shops と在庫の表 stocks に対して、次の SQL 文を実行した。返される店の名前をすべて挙げたものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "id",
+              "name"
+            ],
+            [
+              "1",
+              "駅前"
+            ],
+            [
+              "2",
+              "港"
+            ],
+            [
+              "3",
+              "丘"
+            ],
+            [
+              "4",
+              "川辺"
+            ]
+          ],
+          "caption": "表 shops"
+        },
+        {
+          "table": [
+            [
+              "shop",
+              "item",
+              "qty"
+            ],
+            [
+              "1",
+              "りんご",
+              "8"
+            ],
+            [
+              "1",
+              "梨",
+              "3"
+            ],
+            [
+              "2",
+              "りんご",
+              "5"
+            ],
+            [
+              "2",
+              "梨",
+              "9"
+            ],
+            [
+              "3",
+              "梨",
+              "4"
+            ]
+          ],
+          "caption": "表 stocks"
+        },
+        {
+          "code": "SELECT name\nFROM shops AS s\nWHERE NOT EXISTS (\n  SELECT *\n  FROM stocks AS t\n  WHERE t.shop = s.id\n    AND t.qty < 5\n);",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "港",
+        "駅前、丘",
+        "港、川辺",
+        "駅前、港、川辺"
+      ],
+      "answerIndex": 2,
+      "explanation": "店ごとに「在庫が 5 個未満の品」を探し、1つも無い店だけを残す文です。駅前は 3 個の梨、丘は 4 個の梨が見つかるので落ちます。港の 5 個は 5 個未満ではないので残り、在庫の記録が1行も無い川辺も「5 個未満の品が無い」ので残ります。",
+      "check": {
+        "kind": "sql",
+        "setup": "CREATE TABLE shops (id INTEGER, name TEXT); INSERT INTO shops VALUES (1, '駅前'), (2, '港'), (3, '丘'), (4, '川辺'); CREATE TABLE stocks (shop INTEGER, item TEXT, qty INTEGER); INSERT INTO stocks VALUES (1, 'りんご', 8), (1, '梨', 3), (2, 'りんご', 5), (2, '梨', 9), (3, '梨', 4);",
+        "query": "SELECT group_concat(name, '、') FROM (SELECT name FROM shops AS s WHERE NOT EXISTS (SELECT * FROM stocks AS t WHERE t.shop = s.id AND t.qty < 5) ORDER BY s.id)"
+      }
+    },
+    {
+      "id": "databases-016",
+      "item": "sql-definitions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "関係データベースのビューに関する記述のうち、適切なものはどれか。",
+      "choices": [
+        "作った時点の行を写して保存し、元の表が変わっても内容は変わらない",
+        "元の表の行を移して保存し、元の表からはその行が無くなる",
+        "問合せの定義を保存し、見るたびに元の表のいまの内容を映す",
+        "問合せの結果を保存し、元の表を読まずに済むので必ず速くなる"
+      ],
+      "answerIndex": 2,
+      "explanation": "ふつうのビューが保存するのは行ではなく SELECT 文です。使うたびに実表への問合せとして実行されるので、元の表の変更がそのまま映ります。行の写しではないので、ビューを作っても元の行は動かず、速さも保証されません。"
+    },
+    {
+      "id": "databases-017",
+      "item": "sql-definitions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "表 logs から行をすべて削除したい。ただし、あとで再び行を追加するので、空の表は残す。実行する SQL 文はどれか。",
+      "choices": [
+        "DELETE FROM logs;",
+        "DROP TABLE logs;",
+        "UPDATE logs SET memo = NULL;",
+        "DELETE FROM logs WHERE id = NULL;"
+      ],
+      "answerIndex": 0,
+      "explanation": "WHERE の無い DELETE は、表の定義を残したまま全部の行を消します。DROP TABLE は表そのものを無くします。UPDATE は値を書き換えるだけで、行は減りません。「id = NULL」は真にならないので、4番目の文は1行も消しません。",
+      "check": {
+        "kind": "sql-choice",
+        "setup": "CREATE TABLE logs (id INTEGER PRIMARY KEY, memo TEXT); INSERT INTO logs VALUES (1, 'a'), (2, 'b'), (3, 'c');",
+        "probe": "SELECT COUNT(*) FROM logs",
+        "expect": "0"
+      }
+    },
+    {
+      "id": "databases-018",
+      "item": "sql-definitions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の文で空の表 pets を作り、続けて5つの行を上から順に、1行ずつ別の INSERT 文で追加した。エラーになった文は無視して次へ進むとき、最後に表に入っている行数はどれか。",
+      "blocks": [
+        {
+          "code": "CREATE TABLE pets (\n  id INTEGER PRIMARY KEY,\n  name VARCHAR(10) NOT NULL,\n  chip CHAR(2) UNIQUE,\n  age INTEGER\n    CHECK (age >= 0)\n);",
+          "lang": "sql"
+        },
+        {
+          "table": [
+            [
+              "id",
+              "name",
+              "chip",
+              "age"
+            ],
+            [
+              "1",
+              "コロ",
+              "C1",
+              "3"
+            ],
+            [
+              "2",
+              "タマ",
+              "C1",
+              "5"
+            ],
+            [
+              "3",
+              "ポチ",
+              "C2",
+              "-1"
+            ],
+            [
+              "4",
+              "NULL",
+              "C3",
+              "2"
+            ],
+            [
+              "5",
+              "ミケ",
+              "NULL",
+              "NULL"
+            ]
+          ],
+          "caption": "追加する行（上から順に）"
+        }
+      ],
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answerIndex": 1,
+      "explanation": "1行目は入ります。2行目は chip が C1 で重なり UNIQUE に反し、3行目は age が負で CHECK に反します。4行目は name が NULL で NOT NULL に反します。5行目は chip も age も NULL ですが、UNIQUE は NULL を拒まず、CHECK の条件も偽ではなく不明なので入ります。",
+      "check": {
+        "expr": "sql_script(['CREATE TABLE pets (id INTEGER PRIMARY KEY, name VARCHAR(10) NOT NULL, chip CHAR(2) UNIQUE, age INTEGER CHECK (age >= 0))', \"INSERT INTO pets VALUES (1, 'コロ', 'C1', 3)\", \"INSERT INTO pets VALUES (2, 'タマ', 'C1', 5)\", \"INSERT INTO pets VALUES (3, 'ポチ', 'C2', -1)\", \"INSERT INTO pets VALUES (4, NULL, 'C3', 2)\", \"INSERT INTO pets VALUES (5, 'ミケ', NULL, NULL)\"], 'SELECT COUNT(*) FROM pets')"
+      }
+    },
+    {
+      "id": "databases-019",
+      "item": "sql-definitions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "車の修理工場で、作業の表 jobs を作る。車 cars の行を消したら、その車の作業も一緒に消したい。係 staffs の行を消したときは、作業は残し、staff の値だけを空にしたい。空欄 a、b に入れる組合せとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "CREATE TABLE jobs (\n  no INTEGER PRIMARY KEY,\n  car INTEGER\n    REFERENCES cars(id)\n    ON DELETE ［ a ］,\n  staff INTEGER\n    REFERENCES staffs(id)\n    ON DELETE ［ b ］\n);",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "a：SET NULL、b：SET NULL",
+        "a：SET NULL、b：CASCADE",
+        "a：CASCADE、b：CASCADE",
+        "a：CASCADE、b：SET NULL"
+      ],
+      "answerIndex": 3,
+      "explanation": "指されている行を消したとき、指している行も一緒に消すのが CASCADE、指している列を NULL にして行を残すのが SET NULL です。a と b を逆にすると、係が辞めたときに作業の記録が消え、車を消しても作業が残ってしまいます。",
+      "check": {
+        "kind": "sql-choice",
+        "setup": "CREATE TABLE cars (id INTEGER PRIMARY KEY); CREATE TABLE staffs (id INTEGER PRIMARY KEY); INSERT INTO cars VALUES (1), (2); INSERT INTO staffs VALUES (7), (8);",
+        "queries": [
+          "CREATE TABLE jobs (no INTEGER PRIMARY KEY, car INTEGER REFERENCES cars(id) ON DELETE SET NULL, staff INTEGER REFERENCES staffs(id) ON DELETE SET NULL); INSERT INTO jobs VALUES (901, 1, 7), (902, 2, 7), (903, 1, 8), (904, 2, 8); DELETE FROM cars WHERE id = 1; DELETE FROM staffs WHERE id = 7",
+          "CREATE TABLE jobs (no INTEGER PRIMARY KEY, car INTEGER REFERENCES cars(id) ON DELETE SET NULL, staff INTEGER REFERENCES staffs(id) ON DELETE CASCADE); INSERT INTO jobs VALUES (901, 1, 7), (902, 2, 7), (903, 1, 8), (904, 2, 8); DELETE FROM cars WHERE id = 1; DELETE FROM staffs WHERE id = 7",
+          "CREATE TABLE jobs (no INTEGER PRIMARY KEY, car INTEGER REFERENCES cars(id) ON DELETE CASCADE, staff INTEGER REFERENCES staffs(id) ON DELETE CASCADE); INSERT INTO jobs VALUES (901, 1, 7), (902, 2, 7), (903, 1, 8), (904, 2, 8); DELETE FROM cars WHERE id = 1; DELETE FROM staffs WHERE id = 7",
+          "CREATE TABLE jobs (no INTEGER PRIMARY KEY, car INTEGER REFERENCES cars(id) ON DELETE CASCADE, staff INTEGER REFERENCES staffs(id) ON DELETE SET NULL); INSERT INTO jobs VALUES (901, 1, 7), (902, 2, 7), (903, 1, 8), (904, 2, 8); DELETE FROM cars WHERE id = 1; DELETE FROM staffs WHERE id = 7"
+        ],
+        "probe": "SELECT no, car, staff FROM jobs ORDER BY no",
+        "expect": "902, 2, NULL / 904, 2, 8"
+      }
+    },
+    {
+      "id": "databases-020",
+      "item": "sql-definitions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "商品の表 items に対して、次の4つの SQL 文を上から順に実行した。最後の SELECT 文で返される商品をすべて挙げたものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "name",
+              "price",
+              "stock"
+            ],
+            [
+              "ノート",
+              "300",
+              "8"
+            ],
+            [
+              "ペン",
+              "120",
+              "30"
+            ],
+            [
+              "かばん",
+              "2800",
+              "5"
+            ],
+            [
+              "傘",
+              "900",
+              "12"
+            ],
+            [
+              "水筒",
+              "1500",
+              "20"
+            ]
+          ],
+          "caption": "表 items"
+        },
+        {
+          "code": "CREATE VIEW few AS\n  SELECT name FROM items\n  WHERE stock < 10;\n\nUPDATE items\nSET stock = stock - 5\nWHERE price >= 500;\n\nDELETE FROM items\nWHERE stock = 0;\n\nSELECT * FROM few;",
+          "lang": "sql"
+        }
+      ],
+      "choices": [
+        "ノート、かばん、傘",
+        "ノート、かばん",
+        "ノート、傘",
+        "傘"
+      ],
+      "answerIndex": 2,
+      "explanation": "UPDATE で、500 円以上のかばんは 0、傘は 7、水筒は 15 になり、DELETE で在庫 0 のかばんが消えます。ビュー few は見た時点の items を調べるので、在庫 10 未満はノートの 8 と傘の 7 です。「ノート、かばん」は、ビューを作った時点の内容です。",
+      "check": {
+        "kind": "sql",
+        "setup": "CREATE TABLE items (name TEXT, price INTEGER, stock INTEGER); INSERT INTO items VALUES ('ノート', 300, 8), ('ペン', 120, 30), ('かばん', 2800, 5), ('傘', 900, 12), ('水筒', 1500, 20); CREATE VIEW few AS SELECT name FROM items WHERE stock < 10; UPDATE items SET stock = stock - 5 WHERE price >= 500; DELETE FROM items WHERE stock = 0;",
+        "query": "SELECT group_concat(name, '、') FROM few"
+      }
+    },
+    {
+      "id": "databases-021",
+      "item": "transactions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "通販サイトで、ポイントを使う処理と注文を登録する処理を、1つのトランザクションにまとめた。ポイントを減らした直後に障害が起きたところ、復旧後のポイントは減る前の値に戻っていて、注文も登録されていなかった。このふるまいを保証する、トランザクションの性質はどれか。",
+      "choices": [
+        "原子性",
+        "一貫性",
+        "独立性",
+        "耐久性"
+      ],
+      "answerIndex": 0,
+      "explanation": "まとめた操作が、すべて実行されるか、まったく実行されないかのどちらかになる性質が原子性です。途中で止まったので、済んでいた分も取り消されました。耐久性は、コミットした結果が失われない性質で、この処理はまだコミットしていません。独立性は、同時に動くほかのトランザクションの途中の状態に影響されない性質です。"
+    },
+    {
+      "id": "databases-022",
+      "item": "transactions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "2つのトランザクションが、同じ行に、続けてロックを求める。1つ目のロックがかかっている間に、2つ目のロックが待たされずにかかる組合せはどれか。",
+      "choices": [
+        "1つ目は専有ロック、2つ目は共有ロック",
+        "1つ目は共有ロック、2つ目は専有ロック",
+        "1つ目は専有ロック、2つ目は専有ロック",
+        "1つ目は共有ロック、2つ目は共有ロック"
+      ],
+      "answerIndex": 3,
+      "explanation": "共有ロックは読むためのロックなので、別のトランザクションどうしが同時にかけられます。どちらか一方でも専有ロックなら、読んでいる値が途中で変わったり、更新がぶつかったりするので、先のロックが解除されるまで待ちます。",
+      "check": {
+        "expr": "tx_goes_together(['1つ目は専有ロック、2つ目は共有ロック', '1つ目は共有ロック、2つ目は専有ロック', '1つ目は専有ロック、2つ目は専有ロック', '1つ目は共有ロック、2つ目は共有ロック'])"
+      }
+    },
+    {
+      "id": "databases-023",
+      "item": "transactions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "倉庫の在庫数 x の値が 20 のとき、T1 は 5 個の入荷、T2 は 8 個の出荷を処理する。どちらも、x を読み、手元で足し算または引き算をし、結果を x に書く。ロックを使わず、次の順に進んだとき、最後の x の値はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "順",
+              "T1",
+              "T2"
+            ],
+            [
+              "1",
+              "xを読む",
+              ""
+            ],
+            [
+              "2",
+              "",
+              "xを読む"
+            ],
+            [
+              "3",
+              "xに書く",
+              ""
+            ],
+            [
+              "4",
+              "",
+              "xに書く"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "12",
+        "17",
+        "20",
+        "25"
+      ],
+      "answerIndex": 0,
+      "explanation": "T1 も T2 も 20 を読みます。T1 が 25 と書いたあと、T2 は手元の 20 から 8 を引いた 12 を書くので、T1 の入荷が消えて 12 になります。17 は、1つずつ順に実行したときの正しい値です。25 は、T1 が書いた時点の値で、このあと上書きされます。",
+      "check": {
+        "expr": "tx_final(20, [5, -8], 'r1 r2 w1 w2')"
+      }
+    },
+    {
+      "id": "databases-024",
+      "item": "transactions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "トランザクション T1 と T2 が、表 A、B、C の専有ロックを、それぞれ矢印の順に1つずつ取り、コミットするまで1つも放さない。同時に実行したとき、デッドロックが起こりうる組合せはどれか。",
+      "choices": [
+        "T1：A → B、T2：A → C → B",
+        "T1：A → C、T2：B → C",
+        "T1：B → C、T2：A → C → B",
+        "T1：A → B → C、T2：B → C"
+      ],
+      "answerIndex": 2,
+      "explanation": "T1 が B を、T2 が A と C を取った状態になると、T1 は C を、T2 は B を待ち、互いに待ち合う輪ができます。どちらも同じ表を最初に取る組合せでは、後から来たほうが何も持たずに待つだけです。共通して使う表が1つだけの場合や、共通の表を同じ順に取る場合も、輪はできません。",
+      "check": {
+        "expr": "tx_deadlocking(['T1：A → B、T2：A → C → B', 'T1：A → C、T2：B → C', 'T1：B → C、T2：A → C → B', 'T1：A → B → C、T2：B → C'])"
+      }
+    },
+    {
+      "id": "databases-025",
+      "item": "transactions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "3つのトランザクション T1、T2、T3 が、データ u、x、y、z を次の順に操作した。この実行は直列化可能である。競合する操作の順を保ったまま1つずつ順に実行するとき、その順はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "順",
+              "操作"
+            ],
+            [
+              "1",
+              "T2 が z を読む"
+            ],
+            [
+              "2",
+              "T3 が x を読む"
+            ],
+            [
+              "3",
+              "T1 が x に書く"
+            ],
+            [
+              "4",
+              "T1 が y を読む"
+            ],
+            [
+              "5",
+              "T2 が y に書く"
+            ],
+            [
+              "6",
+              "T3 が u に書く"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "T1 → T2 → T3",
+        "T2 → T3 → T1",
+        "T3 → T1 → T2",
+        "T3 → T2 → T1"
+      ],
+      "answerIndex": 2,
+      "explanation": "競合するのは、同じデータを別々のトランザクションが操作し、少なくとも一方が書込みのときです。x では T3 の読取りが T1 の書込みより先なので「T3 → T1」、y では T1 の読取りが T2 の書込みより先なので「T1 → T2」です。z と u は1つのトランザクションしか使わないので、最初や最後に現れた順は関係ありません。",
+      "check": {
+        "expr": "tx_orders('r2(z) r3(x) w1(x) r1(y) w2(y) w3(u)')"
+      }
+    },
+    {
+      "id": "databases-026",
+      "item": "recovery",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "毎日0時に、データベースの表全体のバックアップを取っている。ある日の15時に、表を入れたディスクが故障した。ログは別のディスクにあり、無事である。故障の直前の、コミット済みの状態に戻す手順はどれか。",
+      "choices": [
+        "バックアップを復元し、0時以降の更新前ログでロールバックする",
+        "バックアップを復元し、0時以降の更新後ログでロールフォワードする",
+        "新しいディスクに空の表を作り、0時以降の更新後ログでロールフォワードする",
+        "データベースを再起動し、最後のチェックポイント以降の更新後ログでロールフォワードする"
+      ],
+      "answerIndex": 1,
+      "explanation": "まず0時の状態を復元し、そのあとにコミットされた変更を、更新後ログで順に反映します。更新前ログは変更を取り消すためのもので、0時より先へは進めません。空の表から始めると、0時までのデータが欠けます。再起動とチェックポイントで回復できるのは、ディスクの表が残っているときだけです。"
+    },
+    {
+      "id": "databases-027",
+      "item": "recovery",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "会員が200万人いる会員表がある。どの検索も頻繁に行われるとき、条件に使う列にインデックスを付けると、読む行を最も大きく減らせるものはどれか。",
+      "choices": [
+        "会員の有効・退会の区分が「有効」の人（全体の約9割）を探す",
+        "全会員の年齢の平均を求める",
+        "性別が「女性」の人（全体の約5割）を探す",
+        "重複のないメールアドレスが、指定した値と等しい人を探す"
+      ],
+      "answerIndex": 3,
+      "explanation": "メールアドレスは人ごとに違うので、索引を引けば200万行から1行に絞れます。区分や性別のように値の種類が少ない列では、条件に合う行が半分以上も残り、表を端から読むのとあまり変わりません。全会員の平均には、全員分の年齢が必要です。"
+    },
+    {
+      "id": "databases-028",
+      "item": "recovery",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の5つのトランザクションが動いていて、時刻 5 にチェックポイントがあり、時刻 12 に停電で停止した。再起動したあと、ロールフォワードの対象になるものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "名",
+              "開始",
+              "コミット"
+            ],
+            [
+              "T1",
+              "1",
+              "4"
+            ],
+            [
+              "T2",
+              "2",
+              "8"
+            ],
+            [
+              "T3",
+              "3",
+              "していない"
+            ],
+            [
+              "T4",
+              "6",
+              "11"
+            ],
+            [
+              "T5",
+              "9",
+              "していない"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "T1、T2、T4",
+        "T3、T5",
+        "T2、T4",
+        "T4"
+      ],
+      "answerIndex": 2,
+      "explanation": "チェックポイントの後、停電の前にコミットした T2 と T4 が対象です。T1 はチェックポイントより前にコミットしていて、変更は表に反映済みです。T3 と T5 はコミットしていないので、ロールバックの対象です。T2 は、チェックポイントより前に始まっていますが、分けるのは開始ではなくコミットの時刻です。",
+      "check": {
+        "expr": "rec_plan('forward', [['T1', 1, 4], ['T2', 2, 8], ['T3', 3, 0], ['T4', 6, 11], ['T5', 9, 0]], 5, 12)"
+      }
+    },
+    {
+      "id": "databases-029",
+      "item": "recovery",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "データベースの値が x＝100、y＝50、z＝10 のときから、次のログが順に記録され、停電した。チェックポイントは無く、「→」の左が更新前、右が更新後の値である。再起動して回復したあとの値はどれか。",
+      "blocks": [
+        {
+          "code": "T1 x 100 → 80\nT2 y 50 → 70\nT1 コミット\nT3 z 10 → 30\nT2 y 70 → 65\nT3 コミット\nT4 x 80 → 60\n（ここで停電）",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "x＝100、y＝50、z＝10",
+        "x＝80、y＝70、z＝30",
+        "x＝80、y＝50、z＝30",
+        "x＝60、y＝65、z＝30"
+      ],
+      "answerIndex": 2,
+      "explanation": "コミットの記録があるのは T1 と T3 なので、x を 80、z を 30 に進めます。T2 は2回の変更を両方とも取り消すので、y は 50 に戻ります。1回分しか戻さないと 70 になってしまいます。T4 も取り消すので、x は T1 が確定した 80 のままです。",
+      "check": {
+        "expr": "rec_values('x=100 y=50 z=10', ['T1 x 100 80', 'T2 y 50 70', 'T1 commit', 'T3 z 10 30', 'T2 y 70 65', 'T3 commit', 'T4 x 80 60'])"
+      }
+    },
+    {
+      "id": "databases-030",
+      "item": "recovery",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "1,000 万件のキーを持つB+木のインデックスがある。葉の1枚には 100 件まで、葉より上の節点には 150 本まで枝を持たせられ、どのページもできるだけ詰まっている。根とその次の段はいつもメモリにあり、ほかはディスクにある。1件のキーを探し、葉に書かれた場所にある表の行を1つ取り出すまでに、ディスクから読むページは何枚か。行は1ページに収まっている。",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answerIndex": 1,
+      "explanation": "葉は $10{,}000{,}000 \\div 100 = 100{,}000$ 枚です。150 本ずつまとめると、上の段は 667 枚、5 枚、1 枚（根）となり、葉を入れて4段です。上の2段はメモリにあるので、索引で読むのは残りの2枚で、表の行のページを1枚足すと3枚になります。行を読む分を忘れると2枚、メモリにある段まで数えると5枚になります。",
+      "check": {
+        "expr": "idx_levels(10000000, 150, 100) - 2 + 1"
+      }
+    }
+  ]
 }

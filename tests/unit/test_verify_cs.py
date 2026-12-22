@@ -35,7 +35,7 @@ assert out('整数型の配列: a ← {3, 1}\nfor (i を aの要素数 から 1 
 assert out('Cell: p ← Cell(1)\np.next ← Cell(2)\np.next.val を出力する\np.next.next ＝ 未定義の値 を出力する', classes={'Cell': ['val', 'next']}) == ['2', 'true']
 assert out('大域: 整数型: n ← 0\n○f()\n  n ← n ＋ 1', 'f()\nf()\nn を出力する') == ['2'], 'a function changes a global'
 assert out(pseudo.fill('整数型: x ← ［ a ］\nx を出力する', '3 × 4')) == ['12']
-for bad in ('整数型: i ← 1\nwhile (i ＞ 0)\n  i ← i ＋ 1\nendwhile', '整数型の配列: a ← {1}\na[2] を出力する', 'x を出力する', 'if (1)\nendif'):
+for bad in ('整数型: i ← 1\nwhile (i ＞ 0)\n  i ← i ＋ 1\nendwhile', '整数型の配列: a ← {1}\na[2] を出力する', 'x を出力する', 'if (1)\nendif', '整数型: x ← 0\n1 ≦ x ≦ 3 を出力する', '○整数型: f(整数型: a,\n  整数型: b)\n  return a', '－7 ÷ 2 の商 を出力する'):
     try:
         pseudo.run(bad, limit=5000)
     except pseudo.PseudoError:
