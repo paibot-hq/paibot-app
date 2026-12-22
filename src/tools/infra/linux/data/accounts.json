@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/etc/passwd` に次の行がある。このユーザーのプライマリグループの GID はどれか。",
       "blocks": [
         {
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu 24.04 で、設定ファイルは初めのまま、`sudo useradd taro` を実行した。ホームディレクトリとログインシェルの組み合わせとして正しいものはどれか。",
       "choices": [
         "`/home/taro` は作られず、シェルは `/bin/sh`",
@@ -64,7 +66,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ユーザー `mio` のプライマリグループは `mio` で、追加のグループとして `web` と `db` に入っている。`sudo usermod -G ops mio` を実行したあと、`mio` が入っているグループの組み合わせはどれか。",
       "choices": [
         "`mio`、`web`、`db`、`ops`",
@@ -95,7 +98,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "あるサービスを動かすためだけのユーザー `appsvc` を作りたい。人用ではないシステムの番号（1000未満）を割り当て、ログインしてもシェルが使えないようにするコマンドはどれか。root で実行する。",
       "choices": [
         "`useradd -m -s /usr/sbin/nologin appsvc`",
@@ -117,7 +121,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ユーザー `goro` の UID は1300である。root が次の4行を順に実行した。最後の `ls -l` で、`memo.txt` の持ち主の欄に出るものはどれか。",
       "blocks": [
         {
@@ -151,7 +156,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu の利用者 mori は、`sudo` グループの一員である。`sudo` の設定は既定のままで、まだ一度も `sudo` を使っていない。mori がログインして `sudo apt update` と打ったとき、入力を求められるパスワードはどれか。",
       "choices": [
         "root のパスワード",
@@ -168,7 +174,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/etc/sudoers.d/ito` に書かれているのは次の1行だけで、ito への許可はほかにない。ito が実行できるものはどれか。",
       "blocks": [
         {
@@ -203,7 +210,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "利用者 ito のパスワードは今日変えたばかりで、期限に関する設定は初期値のままである。`/etc/shadow` の ito の行の、4番目から7番目の欄を `0:60:7:14` にしたい。管理者が実行するものはどれか。",
       "choices": [
         "`chage -m 60 -I 14 ito`",
@@ -226,7 +234,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "aoki が長期の休みに入った。`passwd -l aoki` を実行したが、SSH の公開鍵でまだログインできてしまう。aoki のファイルや鍵には触れず、あとで簡単に戻せる形で、鍵でもログインできないようにしたい。管理者が追加で実行するものはどれか。",
       "choices": [
         "`chage -E 0 aoki`",
@@ -249,7 +258,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/etc/sudoers.d/web.conf` に `%web ALL=(root) /usr/bin/systemctl restart cron` と書いた。所有者は root、許可は `0440` で、`visudo -cf` は `parsed OK` と答える。ところが、web グループの一員である ito で `sudo -l` を見ても、許可が増えていない。管理者がすることとして、これを直せるものはどれか。",
       "choices": [
         "`chmod 644 /etc/sudoers.d/web.conf`",

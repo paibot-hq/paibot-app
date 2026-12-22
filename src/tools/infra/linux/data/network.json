@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`example.com` の `443` 番ポートがTCPの接続に応じるかどうかを、手元のコンピューターから確かめたい。適切なコマンドはどれか。",
       "choices": [
         "`ping -c 1 example.com`",
@@ -28,7 +29,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "メールを配送するサーバーを新しく置いた。ほかのメールサーバーからSMTPで届くように、ファイアウォールで開けるものはどれか。",
       "choices": [
         "`25/tcp`",
@@ -49,7 +51,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "あるサーバーの `ip route` の出力が次のとおりだった。このサーバーが `10.20.200.7` へ送るとき、最初に手渡す相手はどれか。",
       "blocks": [
         {
@@ -84,7 +87,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`192.168.1.10/24` のコンピューターを起動した直後、`ip neigh` の表は空だった。デフォルトゲートウェイは `192.168.1.1` である。続けて次の3行を実行すると、どれにも返事があった。このあと `ip neigh` の表に載っているアドレスはいくつか。",
       "blocks": [
         {
@@ -117,7 +121,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "サーバーの設定で、プレフィックス長を誤って `/28` にしてしまった。`ip -4 a` には `inet 192.168.1.20/28` と出ており、デフォルトゲートウェイは `192.168.1.17` である。この状態で、ゲートウェイに渡されず、直接送られる宛先はどれか。",
       "choices": [
         "`192.168.1.10`",
@@ -141,7 +146,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/etc/nsswitch.conf` に `hosts: files dns` とあるコンピューターで、`/etc/hosts` に `192.168.1.77 example.com` という行を足した。DNSサーバーは `example.com` に対して `192.0.2.10` を返す。このとき `ping example.com` は、どのアドレスに送られるか。",
       "choices": [
         "`192.0.2.10`",
@@ -169,7 +175,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 のサーバーで、`enp1s0` という口を接続 `office` が受け持っている。DNSの参照先を `192.168.1.5` に変え、再起動後もそのまま使われるようにしたい。最初に打つコマンドとして適切なものはどれか。",
       "choices": [
         "`echo nameserver 192.168.1.5 | sudo tee /etc/resolv.conf`",
@@ -193,7 +200,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntuのサーバーの `/etc/netplan/` には、次のファイルだけがある。`sudo netplan apply` はエラーなく終わった。ルーターは `192.168.1.1` で、`192.168.1.20` と `192.0.2.10` はどちらも動いている。このサーバーから送った `ping` の結果として正しいものはどれか。",
       "blocks": [
         {
@@ -228,7 +236,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinuxのサーバーで、接続 `enp1s0` には固定のIPアドレス `192.168.1.20/24` だけが設定され、動いている。次の3行を順に実行した。直後に `ip -4 a show enp1s0` で見えるIPアドレスはどれか。",
       "blocks": [
         {
@@ -269,7 +278,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ifupdownでネットワークを設定しているDebianのサーバーがある。`/etc/network/interfaces` に書いた `enp0s3` の設定は次の3行だけである。`sudo ifup enp0s3` と打てば通信できるが、サーバーを再起動するたびに `enp0s3` が上がらず、手で打ち直している。先頭に足すべき行はどれか。",
       "blocks": [
         {
@@ -284,7 +294,7 @@
         "`auto enp0s3`"
       ],
       "answerIndex": 3,
-      "explanation": "`iface` の行は「どう設定するか」を書いたもので、「いつ起こすか」は別に指定します。`auto enp0s3` があると、起動時にこの口が自動で起こされます。`ifup` は手で打つコマンドの名前で、設定ファイルの行には書けません。`iface enp0s3 inet dhcp` はアドレスのもらい方を足すだけで、起動時に上がらないことは変わりません。",
+      "explanation": "`iface` の行は「どう設定するか」を書いたもので、起動時に自動で起こす印が `auto enp0s3` です。`ifup` は手で打つコマンドの名前、`up` は `iface` の中に書く「起こした後に動かすコマンド」の行です。どちらも先頭に置くとファイルが読めなくなり、手で打つ `ifup` まで失敗します。`iface enp0s3 inet dhcp` はアドレスのもらい方を足すだけで、起動時に上がらないことは変わりません。",
       "check": {
         "kind": "choice",
         "user": "root",
@@ -305,7 +315,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "新しいサイトの名前 `shop.example.com` が引けないので、`dig shop.example.com` を実行すると、出力に次の行があった。この結果の意味として正しいものはどれか。",
       "blocks": [
         {
@@ -339,8 +350,9 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "サーバーの `3306` 番で接続を待ち受けているプログラムの名前を知りたい。このサーバーの上で実行するコマンドとして適切なものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "サーバーのTCPの `3306` 番で接続を待ち受けているプログラムの名前を知りたい。このサーバーの上で実行するコマンドとして適切なものはどれか。",
       "choices": [
         "`nc -vz localhost 3306`",
         "`ss -tn sport = :3306`",
@@ -368,7 +380,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`pc01` が急に、どことも通信できなくなった。ルーターは `192.168.1.1` で、設定ファイルは正しく、きのうまで使えていた。調べると次のように表示された。`192.168.1.1` に届くようにするために、最初に打つコマンドはどれか。",
       "blocks": [
         {
@@ -401,7 +414,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`pc01`（`192.168.1.10`）で `ss -tln` を実行し、`22`、`3306`、`9000` 番の行を抜き出すと次のようになった。途中にも `pc01` にも、通信を止めるファイアウォールはない。同じネットワークの別のコンピューターから `192.168.1.10` に接続したとき、応じる番号をすべて挙げたものはどれか。",
       "blocks": [
         {
@@ -440,7 +454,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`server01`（`192.168.1.20`）でWebサーバーを動かした。`server01` の中では `curl http://localhost` で中身が表示され、`ss -tln` には `0.0.0.0:80` の行がある。ところが、同じネットワークの `pc01` からは次のようになった。いちばん疑わしい原因はどれか。",
       "blocks": [
         {
@@ -469,7 +484,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`server01` の `/var/log/app.log` を、手元のコンピューターの `/tmp` に取ってきたい。手元で実行するコマンドとして正しいものはどれか。`server01` には同じ利用者名でログインでき、ファイルは読める。",
       "choices": [
         "`scp /var/log/app.log server01:/tmp`",
@@ -498,7 +514,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで次の3行を順に実行し、どれも成功した。`ls` で表示されるファイルをすべて挙げたものはどれか。",
       "blocks": [
         {
@@ -537,7 +554,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "3つのファイルの値を書いた `SHA256SUMS` を使って照合したところ、次のように表示された。この結果から分かることはどれか。",
       "blocks": [
         {
@@ -576,7 +594,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "毎晩、次の行で `sales.csv` を新しくしている。ある晩、`files.example.net` は動いていたが、頼んだ `latest.csv` がまだ置かれていなかった。翌朝の `sales.csv` はどうなっているか。前の日までは正しいデータが入っていた。",
       "blocks": [
         {
@@ -614,7 +633,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "手元の `site` ディレクトリには `index.html` だけが入っている。`server01` には、書き込みのできる空のディレクトリ `/srv/www` がもうある。`scp -r site server01:/srv/www` を実行すると、`index.html` は `server01` のどこに置かれるか。",
       "choices": [
         "`/srv/www/index.html`",

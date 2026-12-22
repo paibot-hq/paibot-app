@@ -13,7 +13,7 @@
           "check": {
             "ran": "^locale\\s*$"
           },
-          "done": "全部が `C.UTF-8` です。`LC_ALL` だけは、決まっていないので空ですね。"
+          "done": "全部が `C.UTF-8` です。`LANGUAGE` と `LC_ALL` は、決まっていないので空ですね。"
         },
         {
           "ask": "`LC_TIME` を `ja_JP.UTF-8` にして `export` し、`date` を打ちましょう。",
@@ -50,7 +50,7 @@
           "check": {
             "ran": "list\\.csv"
           },
-          "done": "見事に化けました。読めているのは、ASCII の `,` だけです。"
+          "done": "見事に化けました。正しく読めるのは、ASCII の `,` だけです。`R` や `c` が見えるのは、漢字を表す2バイトの後ろ側が、たまたま英字と同じ数だからです。"
         },
         {
           "ask": "`list.csv` を Shift_JIS から UTF-8 に変えて、`list-utf8.csv` に保存しましょう。",

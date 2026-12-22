@@ -330,7 +330,7 @@
       "after": [
         "シェルスクリプトには `apt-get` と `apt-cache` を使います。`apt` は、人が見やすいように表示や動きが変わることがあるからです。",
         "1つだけ新しくしたいなら、`sudo apt install curl` のように、入っているパッケージをもう一度頼みます。目録に新しい版があれば、それに入れ替わります。",
-        "取り違えやすい点：`apt upgrade` は、入っているパッケージを消してまで更新することはありません。消す必要があるものは見送ります。必要なら消してでも全体を新しくするのは `apt full-upgrade` です。",
+        "取り違えやすい点：`apt upgrade` は、入っているパッケージを消してまで更新することはありません。消す必要があるものは見送ります。必要なら消してでも全体を新しくするのは `apt full-upgrade` です。昔からの `apt-get upgrade` はもっと控えめで、新しい部品を足す必要がある更新も見送ります。",
         "発展：版を動かしたくないパッケージは、`sudo apt-mark hold 名前` で止めておけます。`apt upgrade` はそれを飛ばします。元に戻すのは `sudo apt-mark unhold 名前` です。"
       ]
     },
@@ -476,5 +476,6 @@
     "`sudo apt update` は手元の目録を取り直すだけ。版を入れ替えるのは `sudo apt upgrade`、足すのは `install`、設定ごと消すのは `purge`。",
     "配布元は `/etc/apt/sources.list` と `/etc/apt/sources.list.d/` に書き、`Signed-By` の鍵で署名を確かめる。自分で足す鍵は `/etc/apt/keyrings/` に置く。",
     "入っているものは `dpkg` に聞く。`-S` はファイルから持ち主、`-L` は置いたファイル。質問に答え直すなら `dpkg-reconfigure`。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

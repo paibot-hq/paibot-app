@@ -45,7 +45,7 @@
         },
         {
           "ask": "設定を反映しましょう。",
-          "hint": "`sudo netplan apply` です。",
+          "hint": "`netplan` の後ろに、反映を表す言葉を続けます。管理者の権限が要ります。",
           "answer": "sudo netplan apply",
           "check": {
             "state": "ip -4 addr show enp0s3 | grep -q \"inet 192.168.1.30/24\""

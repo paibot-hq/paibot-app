@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01（Ubuntu）で `ss -tln` を実行したところ、次のように表示された。ファイアウォールは動いていない。別のコンピューターから pc01 へ接続できる TCP ポートの組み合わせはどれか。",
       "blocks": [
         {
@@ -49,7 +50,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "自分が管理するサーバーを、別のコンピューターから `nmap` で調べた。次の結果の説明として、正しいものはどれか。",
       "blocks": [
         {
@@ -72,7 +74,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 の firewalld で、デフォルトゾーンに許可されているサービスは、実行中の設定も永続の設定も `cockpit`、`dhcpv6-client`、`ssh` の3つである。次の3行を順に実行したあと、`sudo firewall-cmd --list-services` の表示はどれか。",
       "blocks": [
         {
@@ -106,7 +109,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "server01 で `nginx` が動いていて、起動時に始まる設定にもなっている。今すぐ止めたうえで、再起動しても、管理者がうっかり `systemctl start nginx` と打っても動き出さないようにしたい。適切なコマンドはどれか。",
       "choices": [
         "`sudo systemctl stop nginx`",
@@ -130,7 +134,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "server01（192.168.1.20）で、自作のアプリを8080番で動かした。server01 の中では `curl http://localhost:8080` で画面が返るのに、同じネットワークの別のコンピューターからはつながらない。server01 で次の2つを確かめた。原因として正しいものはどれか。",
       "blocks": [
         {
@@ -148,7 +153,7 @@
         "8080番を、別のプログラムが先に使っている"
       ],
       "answerIndex": 1,
-      "explanation": "Local Address が `127.0.0.1:8080` なので、同じコンピューターの中からしか届きません。アプリの設定で、待ち受ける住所を `0.0.0.0` か `192.168.1.20` に変える必要があります。firewalld の `ports:` には `8080/tcp` があるので、門番は通しています。中からは返事があるので、アプリは動いています。"
+      "explanation": "Local Address が `127.0.0.1:8080` なので、同じコンピューターの中からしか届きません。アプリの設定で、待ち受ける住所を `0.0.0.0` か `192.168.1.20` に変える必要があります。`--list-ports` に `8080/tcp` があるので、ファイアウォールは通しています。中からは返事があるので、アプリは動いています。"
     },
     {
       "id": "security-006",
@@ -156,7 +161,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 で `ssh-keygen -t ed25519` を実行し、標準の場所に鍵の組を作った。server01 の利用者 `student` に、この鍵で入れるようにしたい。正しい作業はどれか。",
       "choices": [
         "pc01 の `id_ed25519` の中身を、server01 の `~/.ssh/authorized_keys` に足す",
@@ -173,7 +179,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`ssh server01` が、ホスト鍵が変わったという警告で止まった。管理者に確かめると、昨日 server01 を入れ直したとのことで、新しい指紋も教えてもらった。`~/.ssh/known_hosts` には、ほかのサーバーの控えもある。次にすることとして適切なコマンドはどれか。",
       "choices": [
         "`rm ~/.ssh/known_hosts`",
@@ -195,7 +202,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`~/.ssh/config` が次の内容のとき、`ssh -l tanaka db` を実行した。接続に使われる利用者名とポート番号の組み合わせはどれか。",
       "blocks": [
         {
@@ -229,7 +237,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "サーバーの利用者 `student` に公開鍵を登録したが、鍵で入ろうとしてもパスワードを聞かれる。クライアントの側は正しい。サーバーで `student` として調べると次のようになっていた。原因を直すコマンドはどれか。",
       "blocks": [
         {
@@ -260,7 +269,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "server01 の MariaDB は、server01 自身の3306番で待っていて、ファイアウォールが外からの3306番を止めている。pc01 から server01 へは SSH で入れる。pc01 の `localhost` の13306番につなぐと、この MariaDB に届くようにしたい。pc01 で実行するコマンドはどれか。",
       "choices": [
         "`ssh -N -L 3306:localhost:13306 server01`",
@@ -296,20 +306,21 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
-      "question": "自分（`student@example.com`）の鍵束には、自分の鍵の組と、指紋を確かめた取引先（`misaki@example.com`）の公開鍵がある。契約書 `contract.txt` を、取引先だけが読める形にして送りたい。適切なコマンドはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "取引先が、自分（`student@example.com`）だけが読める形で書類を送ってくれるという。そのために先に渡しておくファイル `key.asc` を作る。自分の鍵束には、自分の鍵の組と、取引先（`misaki@example.com`）の公開鍵がある。適切なコマンドはどれか。",
       "choices": [
-        "`gpg -e -r student@example.com contract.txt`",
-        "`gpg --clearsign contract.txt`",
-        "`gpg -e -r misaki@example.com contract.txt`",
-        "`gpg --detach-sign contract.txt`"
+        "`gpg --armor --export misaki@example.com > key.asc`",
+        "`gpg --armor --export-secret-keys student@example.com > key.asc`",
+        "`gpg --armor --export student@example.com > key.asc`",
+        "`gpg --fingerprint student@example.com > key.asc`"
       ],
       "answerIndex": 2,
-      "explanation": "暗号化には、受け取る人の公開鍵を使います。組になった秘密鍵を持つ取引先だけが、`gpg -d` で開けます。`-r student@example.com` では、開けるのは自分だけです。`--clearsign` と `--detach-sign` は署名で、内容は隠れません。",
+      "explanation": "暗号化には、受け取る人の公開鍵を使います。受け取るのは自分なので、`--export` で自分の公開鍵を書き出して渡します。`--export-secret-keys` が書き出すのは秘密鍵で、渡すと相手にも読まれてしまいます。`--fingerprint` は鍵を見分けるための指紋を表示するだけで、暗号化には使えません。",
       "check": {
         "kind": "choice",
         "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; cd /home/student; printf 'secret\\n' > contract.txt; chown student: contract.txt; su - student -c 'gpg -k' >/dev/null 2>&1",
-        "test": "cd /home/student; gpg --homedir /root/m -d contract.txt.gpg 2>/dev/null | grep -q secret"
+        "test": "cd /home/student; head -1 key.asc | grep -q 'BEGIN PGP PUBLIC KEY BLOCK' && gpg --show-keys key.asc 2>/dev/null | grep -q 'student@example.com'"
       }
     },
     {
@@ -318,22 +329,20 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "取引先の署名つきファイル `price.txt` と、分離署名 `price.txt.asc` を受け取った。取引先の公開鍵は取り込んであり、`gpg --verify price.txt.asc price.txt` で `Good signature` と出た。このあと、うっかり `price.txt` に1行足して保存した。同じコマンドをもう一度打つと、何と出るか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "取引先から、署名つきのファイル `price.txt` と、分離署名 `price.txt.asc` を受け取った。どちらも、送られたときのまま変わっていない。ただし、取引先の公開鍵はまだ取り込んでいない。`gpg --verify price.txt.asc price.txt` と打つと、何と出るか。",
       "choices": [
         "`Good signature`",
-        "`BAD signature`",
         "`No public key`",
+        "`BAD signature`",
         "`No secret key`"
       ],
       "answerIndex": 1,
-      "explanation": "署名は、署名した時点の内容から計算されています。内容が変わると計算が合わなくなり、`BAD signature` になります。`No public key` は確かめるための公開鍵が無いときの表示ですが、鍵は取り込んであります。検証に秘密鍵は使わないので、`No secret key` は出ません。",
+      "explanation": "署名は、書いた人の公開鍵で確かめます。その鍵が鍵束に無いので計算を始められず、`Can't check signature: No public key` と出ます。`BAD signature` は、公開鍵があって、計算が合わなかったときの表示です。検証に秘密鍵は使わないので、`No secret key` は出ません。",
       "check": {
         "kind": "out",
-        "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf '100\\n' > price.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o price.txt.asc price.txt; chown student: price.txt price.txt.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1",
-        "lines": [
-          "echo 200 >> price.txt"
-        ],
+        "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf '100\\n' > price.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o price.txt.asc price.txt; chown student: price.txt price.txt.asc; su - student -c 'gpg -k' >/dev/null 2>&1",
         "run": "gpg --verify price.txt.asc price.txt 2>&1 | grep -oE 'Good signature|BAD signature|No public key|No secret key'"
       }
     },
@@ -343,7 +352,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`gpg -k` で自分の鍵を見ると、次のように表示された。この鍵について正しい説明はどれか。",
       "blocks": [
         {
@@ -379,20 +389,30 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "自作のスクリプト `install.sh` を配る。`install.sh` 自体は1文字も変えずに、本人が作ったことを確かめられる署名を、文字だけの別ファイル `install.sh.asc` として添えたい。適切なコマンドはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "配布用のスクリプト `install.sh` があるディレクトリで、自分の鍵を持つ人が `gpg --detach-sign install.sh` を実行した。どうなるか。",
       "choices": [
-        "`gpg --clearsign install.sh`",
-        "`gpg --sign install.sh`",
-        "`gpg --detach-sign install.sh`",
-        "`gpg --armor --detach-sign install.sh`"
+        "新しいファイルはできず、`install.sh` の最後に署名が書き足される",
+        "本文も署名も1つに入った、圧縮されたファイル `install.sh.gpg` ができる",
+        "本文も署名も読める文字で入ったファイル `install.sh.asc` ができる",
+        "署名だけが入った、文字ではないファイル `install.sh.sig` ができる"
       ],
       "answerIndex": 3,
-      "explanation": "分離署名は `--detach-sign` で、`--armor` を足すと文字だけの `.asc` になります。`--armor` が無いと、文字ではない `install.sh.sig` ができます。`--clearsign` も `install.sh.asc` を作りますが、中に本文まで入った1つのファイルで、`install.sh` に添える署名にはなりません。`--sign` は、本文を圧縮して含む `install.sh.gpg` を作ります。",
+      "explanation": "`--detach-sign` は分離署名で、もとのファイルには触れず、署名だけを `install.sh.sig` に書きます。`install.sh.gpg` ができるのは `--sign`、本文ごと読める文字で `install.sh.asc` に入るのは `--clearsign` です。署名も文字にしたいときは、`--armor` を足します。",
       "check": {
-        "kind": "choice",
+        "kind": "out",
         "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; cd /home/student; printf 'echo setup\\n' > install.sh; chown student: install.sh; su - student -c 'gpg -k' >/dev/null 2>&1",
-        "test": "cd /home/student; head -1 install.sh.asc 2>/dev/null | grep -q 'BEGIN PGP SIGNATURE' && su - student -c 'gpg --verify install.sh.asc install.sh' >/dev/null 2>&1"
+        "lines": [
+          "gpg --detach-sign install.sh"
+        ],
+        "run": "ls | grep '^install.sh.'",
+        "values": [
+          "",
+          "install.sh.gpg",
+          "install.sh.asc",
+          "install.sh.sig"
+        ]
       }
     },
     {
@@ -401,7 +421,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "あるソフトのWebサイトから、本体、分離署名、開発者の公開鍵の3つをダウンロードした。公開鍵を取り込んで検証すると、`Good signature` と、鍵が証明されていないという警告が出た。じつは攻撃者がサイトに侵入し、3つとも自分の作ったものに差し替えていた。気づくために必要だったことはどれか。",
       "choices": [
         "もう一度3つをダウンロードして、同じ検証をくり返す",

@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 に、メーカーの分からない USB 機器が挿さっている。機器を識別する `0627:0001` のような番号（ベンダー ID とプロダクト ID）を確かめたい。適切なコマンドはどれか。",
       "choices": [
         "`lsmod`",
@@ -34,7 +35,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 で、ディスク `sdc` の情報を sysfs から読んだところ、次のように表示された。このディスクの大きさはどれか。",
       "blocks": [
         {
@@ -65,7 +67,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 で、USB の記憶装置をすべて取り外したあとに `lsmod` の先頭を見ると、次のようになっていた。この2つのモジュールを、1行のコマンドで両方とも外せるものはどれか。",
       "blocks": [
         {
@@ -98,7 +101,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ある Linux のパソコンに USB メモリを挿したが、`lsblk` に新しいディスクが現れない。`lsusb -t` を見ると、次の行があった。原因の見立てとして最も適切なものはどれか。",
       "blocks": [
         {
@@ -121,19 +125,20 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "フロッピー装置のない仮想マシンで、起動のたびにカーネルモジュール `floppy` が自動で読み込まれ、エラーが記録される。次の起動から、この自動の読み込みを止めたい。適切なコマンドはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Ubuntu を入れたノートパソコンで、内蔵カメラのドライバであるカーネルモジュール `uvcvideo` が、起動のたびに自動で読み込まれる。カメラは使わないので、次の起動から、この自動の読み込みを止めたい。適切なコマンドはどれか。",
       "choices": [
-        "`echo 'blacklist floppy' | sudo tee /etc/modules-load.d/floppy.conf`",
-        "`echo 'blacklist floppy' | sudo tee /etc/modprobe.d/floppy.conf`",
-        "`echo 'blacklist floppy' | sudo tee /etc/modprobe.d/floppy`",
-        "`echo 'floppy' | sudo tee /etc/modules-load.d/floppy.conf`"
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modules-load.d/camera.conf`",
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modprobe.d/camera.conf`",
+        "`echo 'blacklist uvcvideo' | sudo tee /etc/modprobe.d/camera`",
+        "`echo 'uvcvideo' | sudo tee /etc/modules-load.d/camera.conf`"
       ],
       "answerIndex": 1,
-      "explanation": "`blacklist` は `modprobe` の設定なので、`/etc/modprobe.d/` に、名前が `.conf` で終わるファイルとして置きます。`.conf` が付かないファイルは読まれず、何も変わりません。`/etc/modules-load.d/` は、起動のときに読み込みたいモジュールの名前を並べる場所で、`floppy` と書けば、かえって必ず読み込ませることになります。",
+      "explanation": "`blacklist` は `modprobe` の設定なので、`/etc/modprobe.d/` に、名前が `.conf` で終わるファイルとして置きます。`.conf` が付かないファイルは読まれず、何も変わりません。`/etc/modules-load.d/` は、起動のときに読み込みたいモジュールの名前を並べる場所で、`uvcvideo` と書けば、かえって読み込ませることになります。",
       "check": {
         "kind": "choice",
-        "test": "cat /etc/modprobe.d/*.conf | grep -qx 'blacklist floppy'"
+        "test": "modprobe -c | grep -qx 'blacklist uvcvideo'"
       }
     },
     {
@@ -142,7 +147,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "UEFI で起動するサーバー server01 で、`lsblk` を実行した。電源を入れたとき、UEFI が起動用のプログラムを読み込むパーティションはどれか。",
       "blocks": [
         {
@@ -175,7 +181,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`sudo fdisk -l /dev/sdb` の最後の部分が、次のように表示された。ファイルシステムを作ってデータを置ける論理パーティションはいくつあるか。",
       "blocks": [
         {
@@ -204,7 +211,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディスク `/dev/sdc` を `sudo parted /dev/sdc` で開き、次の3行を順に入力して終了した。このあとのディスクの状態として正しいものはどれか。",
       "blocks": [
         {
@@ -248,7 +256,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/data` には、LVM の論理ボリューム `vg0/data`（中は ext4）がマウントされている。空きを増やそうと `sudo lvextend -L +500M vg0/data` を実行し、成功と表示されたが、`df -h /data` の大きさは変わらない。データを残したまま、増やした分を使えるようにするコマンドはどれか。",
       "choices": [
         "`sudo resize2fs /dev/vg0/data`",
@@ -274,7 +283,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/data`（`vg0/data`、ext4、1GiB）が残りわずかになった。`sudo vgs` を見ると、`vg0` の `VFree` は `0` である。新しく付けた空のディスク `/dev/sdc`（5GB）を使い、データを残し、マウントしたまま `/data` を4GiB大きくしたい。適切なものはどれか。",
       "choices": [
         "`sudo pvcreate /dev/sdc && sudo lvextend -r -L +4G vg0/data`",
@@ -297,7 +307,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "1本で6GBある動画ファイルを USB メモリに入れて、Linux と Windows の両方で読み書きしたい。USB メモリに作るファイルシステムとして最も適切なものはどれか。",
       "choices": [
         "VFAT（FAT32）",
@@ -314,7 +325,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ディレクトリ `/data` には、ファイル `memo.txt` だけがある。別のファイルシステム（いちばん上に `photo.jpg` がある）を `/data` にマウントした直後、次のコマンドの結果はどうなるか。",
       "blocks": [
         {
@@ -351,7 +363,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`cd /data` をしたままの端末で `sudo umount /data` を実行すると、`umount: /data: target is busy.` と表示された。ほかに `/data` を使っているプログラムはない。`/data` の中身に手を加えずに、マウントを外せるものはどれか。",
       "choices": [
         "`sudo rm -r /data`",
@@ -376,7 +389,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 には、権限を 600 にして `mkswap` を済ませたスワップファイル `/swapfile` がある。`/etc/fstab` に1行足して、起動のたびに使われるようにしたい。足す行として正しいものはどれか。",
       "choices": [
         "`/swapfile swap none sw 0 0`",
@@ -405,7 +419,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "メールを1通1ファイルでためるサーバーで、`/var/mail` に新しいファイルを作ろうとすると `No space left on device` と表示されるようになった。調べると、次のとおりだった。原因と対処の組み合わせとして最も適切なものはどれか。",
       "blocks": [
         {

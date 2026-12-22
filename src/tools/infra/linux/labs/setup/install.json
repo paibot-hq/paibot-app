@@ -28,7 +28,7 @@
           "hint": "`sudo dd if=読むファイル of=書く相手 bs=4M` です。`of=` をもう一度見直してから Enter を押します。",
           "answer": "sudo dd if=linux.iso of=/dev/sdd bs=4M",
           "check": {
-            "state": "[ -b /dev/sdd ] && [ ! -b /dev/sdd1 ]"
+            "state": "[ ! -b /dev/sdd1 ] && cmp -n $(stat -c %s /home/student/linux.iso) /home/student/linux.iso /dev/sdd"
           },
           "done": "前からあった区画 `sdd1` は消え、ISOの中身に置きかわりました。`dd` は、確認を1度もしてきませんでしたね。"
         }
@@ -87,20 +87,20 @@
         "done": "`a.iso` は `FAILED` でした。使わずに取り直します。"
       },
       {
-        "ask": "いま動いているカーネルのリリース番号を、`kernel.txt` に保存してください。",
+        "ask": "いま動いているカーネルのリリース番号だけを、`kernel.txt` に保存してください。",
         "hint": "`uname` のオプションを思い出して、出力を `>` でファイルへ送ります。",
         "answer": "uname -r > kernel.txt",
         "check": {
-          "shell": "grep -qF \"$(uname -r)\" /home/student/kernel.txt"
+          "shell": "[ \"$(cat /home/student/kernel.txt)\" = \"$(uname -r)\" ]"
         },
         "done": "更新のあとで打ち直すと、カーネルが新しくなったかを見比べられます。"
       },
       {
-        "ask": "ディストリビューションの名前と版が分かる `PRETTY_NAME` の行を、`os.txt` に保存してください。",
+        "ask": "ディストリビューションの名前と版が分かる `PRETTY_NAME` の行だけを、`os.txt` に保存してください。",
         "hint": "`/etc/os-release` から、`grep` で1行だけ取り出します。",
         "answer": "grep PRETTY_NAME /etc/os-release > os.txt",
         "check": {
-          "shell": "grep -q 'Ubuntu 24\\.04' /home/student/os.txt"
+          "shell": "grep -q 'Ubuntu 24\\.04' /home/student/os.txt && [ \"$(wc -l < /home/student/os.txt)\" -le 1 ]"
         },
         "done": "カーネルの番号とは別に、Ubuntu の版が残りました。"
       },
@@ -123,16 +123,16 @@
         "check": {
           "shell": "[ \"$(hostname)\" = web01 ] && [ \"$(cat /etc/hostname)\" = web01 ]"
         },
-        "done": "名前が変わりました。ただ、次に `sudo` を打つと、注意が1行出ます。"
+        "done": "いまの名前と `/etc/hostname` の両方が変わりました。ただ、古い名前が残っている場所が、もう1つあります。"
       },
       {
-        "ask": "`sudo` を打つたびに `unable to resolve host web01` と出ます。`/etc/hosts` の中の自分の名前も、`web01` にしてください。",
-        "hint": "`127.0.1.1` の行に、古い名前 `pc01` が残っています。`sudo sed -i 's/古い/新しい/' ファイル` か、`sudo nano` で直します。",
+        "ask": "名前と番号の対応表 `/etc/hosts` には、この機械の名前がまだ `pc01` と書いてあります。ここも `web01` にそろえてください。",
+        "hint": "`127.0.1.1` の行です。`sudo sed -i 's/古い/新しい/' ファイル` か、`sudo nano` で直します。",
         "answer": "sudo sed -i 's/pc01/web01/' /etc/hosts",
         "check": {
           "shell": "getent hosts web01 | grep -q '^127\\.'"
         },
-        "done": "直すときの最後の1回だけは、まだ注意が出たはずです。次からは出ません。"
+        "done": "`web01` から自分の番号を引けるようになりました。`sudo` で `unable to resolve host web01` という注意が出ていたなら、次からは出ません。"
       }
     ]
   }

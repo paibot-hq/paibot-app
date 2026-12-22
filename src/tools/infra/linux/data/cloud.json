@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "物理マシン、仮想マシン、コンテナの説明として正しいものはどれか。",
       "choices": [
         "コンテナは、1つずつ自分のカーネルを起動するので、仮想マシンより始まるのが遅い。",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "仮想化ソフトウェアの「ホスト型」に当てはまる使い方はどれか。",
       "choices": [
         "サーバーの機械に OS を入れずに Xen を入れ、その上で仮想マシンを動かす。",
@@ -40,7 +42,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "カーネルの版が `6.8.0-90-generic` の Ubuntu 24.04 で `docker` が使える。`almalinux` のイメージは手元にある。次の2行を実行したときの表示の組み合わせとして、正しいものはどれか。",
       "blocks": [
         {
@@ -50,9 +53,9 @@
       ],
       "choices": [
         "1行目は `NAME=\"AlmaLinux\"`、2行目は `6.8.0-90-generic`",
-        "1行目は `NAME=\"AlmaLinux\"`、2行目は AlmaLinux 9 のカーネルの版",
+        "1行目は `NAME=\"AlmaLinux\"`、2行目は AlmaLinux のカーネルの版",
         "1行目は `NAME=\"Ubuntu\"`、2行目は `6.8.0-90-generic`",
-        "1行目は `NAME=\"Ubuntu\"`、2行目は AlmaLinux 9 のカーネルの版"
+        "1行目は `NAME=\"Ubuntu\"`、2行目は AlmaLinux のカーネルの版"
       ],
       "answerIndex": 0,
       "explanation": "`/etc/os-release` はイメージに入っているファイルなので、AlmaLinux のものが読まれます。カーネルはイメージに入っておらず、外側の Ubuntu のものを共有するので、`uname -r` は外側と同じ番号になります。",
@@ -75,7 +78,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "コンテナの中の80番ポートで待ち受ける `nginx` を裏で動かし、同じコンピューターで `curl http://localhost:5000` と打ってページを見られるようにしたい。適切なものはどれか。",
       "choices": [
         "`sudo docker container run -d -p 80:5000 nginx`",
@@ -84,7 +88,7 @@
         "`sudo docker container run -d -p 5000:80 nginx`"
       ],
       "answerIndex": 3,
-      "explanation": "`-p` は「外側:中」の順なので、`-p 5000:80` です。`80:5000` では、誰も待っていない中の5000番につながります。イメージ名の後ろに書いた `-p` は、`docker` へのオプションではなく、コンテナの中で動かすコマンドとして扱われます。`--name` は名前を付けるだけです。",
+      "explanation": "`-p` は「外側:中」の順なので、`-p 5000:80` です。`80:5000` では、誰も待っていない中の5000番につながります。イメージ名の後ろに書いた `-p` は、`docker` へのオプションではなく、コンテナの中で動かすコマンドとして扱われます。`--name` は名前を付ける指定で、入口はつながりません。しかも名前に `:` は使えず、エラーになります。",
       "check": {
         "kind": "choice",
         "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; :",
@@ -98,7 +102,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`docker` を入れたばかりで、コンテナもイメージも1つも無い Ubuntu で、次の4行を順に実行した。最後に表示される数はいくつか。なお、`-q` は、見出しを出さずに ID だけを1行に1つ表示するオプションである。",
       "blocks": [
         {
@@ -132,7 +137,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "パブリッククラウドで仮想マシンを1台借り、Linux を動かしている。次のうち、利用者が自分で行うものはどれか。",
       "choices": [
         "仮想マシンが載っている機械の、壊れた電源の交換",
@@ -149,7 +155,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "管理コンソールのログインに、もう1つ確認を足す。多要素認証になる組み合わせはどれか。",
       "choices": [
         "パスワードと、別に決めた第2のパスワード",
@@ -166,7 +173,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "東日本の利用者が使う予約サイトを、次のどこかに置く。顧客データは国内だけに置く決まりがある。東日本の地域全体が災害で止まっても、データの控えから復旧できるようにしたい。残る候補の中では、ふだんの応答の速さを優先する。本番と控えの置き方として適切なものはどれか。",
       "blocks": [
         {
@@ -209,7 +217,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "仮想マシンのデータベースは、事業者が「停止すると中身が消える」と説明しているディスク `/mnt/fast` にある。毎晩、写しを1つ作って残したい。システムのディスクは停止しても残るが、仮想マシンを削除すると一緒に消える設定になっている。仮想マシンを誤って削除しても失わないようにするには、写しをどこに置けばよいか。",
       "choices": [
         "`/mnt/fast` の中に作った、別のディレクトリー",
@@ -226,7 +235,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "メンテナンスの予告を受け、仮想マシンを管理コンソールから停止し、起動し直した。そのあと、いつもの `ssh student@203.0.113.20` は、返事がないまま時間切れになる。調べると、次のことが分かった。いちばん考えられる原因はどれか。",
       "blocks": [
         {

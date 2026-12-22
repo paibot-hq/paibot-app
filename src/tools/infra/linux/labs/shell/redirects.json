@@ -13,26 +13,26 @@
           "done": "画面には何も出ませんでしたね。日時は `time.txt` の中にあります。"
         },
         {
-          "ask": "もう一度、同じように `>` で書いてから、`cat time.txt` で中を見てみましょう。",
-          "hint": "`date > time.txt` と打ち、次の行で `cat time.txt` と打ちます。",
+          "ask": "同じ `time.txt` に、今度は `whoami` の出力を `>` で書いてみましょう。そのあと `cat time.txt` で中を見ます。",
+          "hint": "`whoami > time.txt` と打ち、次の行で `cat time.txt` と打ちます。",
           "answer": [
-            "date > time.txt",
+            "whoami > time.txt",
             "cat time.txt"
           ],
           "check": {
             "ran": "^cat\\s+\\S*time\\.txt$",
-            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 1 ]"
+            "state": "[ \"$(cat /home/student/time.txt)\" = student ]"
           },
-          "done": "2回書いたのに1行だけ。`>` は、書く前に中身を空にします。"
+          "done": "日時は消えて、`student` の1行だけになりました。`>` は、書く前に中身を空にします。"
         },
         {
           "ask": "今度は消さずに、`date` の出力を後ろに足してみましょう。",
           "hint": "記号を2つ重ねた `>>` を使います。",
           "answer": "date >> time.txt",
           "check": {
-            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 2 ]"
+            "state": "[ \"$(wc -l < /home/student/time.txt)\" = 2 ] && [ \"$(head -n 1 /home/student/time.txt)\" = student ]"
           },
-          "done": "これで2行になりました。`cat time.txt` で確かめられます。"
+          "done": "`student` の行を残したまま、日時が2行目に入りました。`cat time.txt` で確かめられます。"
         }
       ]
     },
@@ -90,7 +90,8 @@
         "answer": "ls app.log missing 2> ls-err.txt",
         "check": {
           "state": "cd /home/student; [ \"$(wc -l < ls-err.txt)\" = 1 ] && grep -q missing ls-err.txt",
-          "fails": true
+          "fails": true,
+          "out": true
         },
         "done": "画面には `app.log` だけが出て、エラーの文はファイルに入りました。"
       },

@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`student` が、毎月1日の午前4時30分に `/home/student/bin/bill` を動かすため、`crontab -e` で1行書く。正しいものはどれか。",
       "choices": [
         "`4 30 1 * * /home/student/bin/bill`",
@@ -35,19 +36,20 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "月曜の朝9時に、`student` が Ubuntu の端末で作業している。今日の23時に1回だけ `/home/student/bin/close-shop` を動かし、明日からは動かないようにしたい。適切なものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "月曜の朝9時に、`student` が Ubuntu の端末で作業している。明日の朝6時半に1回だけ `/home/student/bin/unlock` を動かし、そのあとはもう動かないようにしたい。適切なものはどれか。",
       "choices": [
-        "`echo '0 23 * * * /home/student/bin/close-shop' | crontab -`",
-        "`echo /home/student/bin/close-shop | at now + 23 hours`",
-        "`echo /home/student/bin/close-shop | batch`",
-        "`echo /home/student/bin/close-shop | at 23:00`"
+        "`echo '30 6 * * * /home/student/bin/unlock' | crontab -`",
+        "`echo /home/student/bin/unlock | at now + 6 hours`",
+        "`echo /home/student/bin/unlock | batch`",
+        "`echo /home/student/bin/unlock | at 6:30 tomorrow`"
       ],
       "answerIndex": 3,
-      "explanation": "1回だけの仕事は `at` に頼み、時刻は `23:00` と書きます。`now + 23 hours` は今から23時間後なので、明日の8時になります。crontab の `0 23 * * *` は毎日くり返され、`batch` は時刻を決めずに、コンピューターがすいたら動かします。",
+      "explanation": "1回だけの仕事は `at` に頼み、`6:30 tomorrow` で明日の6時半になります。`now + 6 hours` は今から6時間後なので、今日の15時です。crontab の `30 6 * * *` は毎日くり返され、`batch` は時刻を決めずに、コンピューターがすいたら動かします。",
       "check": {
         "kind": "choice",
-        "test": "[ \"$(atq | wc -l)\" = 1 ] && atq | grep -q 'Jan 18 23:00:00'",
+        "test": "[ \"$(atq | wc -l)\" = 1 ] && atq | grep -q 'Jan 19 06:30:00'",
         "unreal": "時計を進めて確かめるため"
       }
     },
@@ -57,27 +59,28 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "Ubuntu で、毎日4時に root の権限で `/usr/local/bin/clean` を動かすため、`/etc/cron.d/clean` というファイルに1行だけ書く。正しい行はどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Ubuntu で、毎週日曜の22時15分に、利用者 `www-data` の権限で `/usr/local/bin/tally` を動かしたい。root が `/etc/cron.d/tally` というファイルに書く行として、正しいものはどれか。",
       "choices": [
-        "`0 4 * * * root /usr/local/bin/clean`",
-        "`0 4 * * * /usr/local/bin/clean`",
-        "`root 0 4 * * * /usr/local/bin/clean`",
-        "`0 4 * * * * /usr/local/bin/clean`"
+        "`15 22 * * 0 www-data /usr/local/bin/tally`",
+        "`15 22 * * 0 /usr/local/bin/tally`",
+        "`www-data 15 22 * * 0 /usr/local/bin/tally`",
+        "`15 22 * * 0 /usr/local/bin/tally www-data`"
       ],
       "answerIndex": 0,
-      "explanation": "`/etc/crontab` と `/etc/cron.d/` の行には、時刻の5つの欄とコマンドの間に、動かす利用者の欄が要ります。利用者を書かないと、コマンドが利用者の名前として読まれて誤りになり、`cron` はそのファイルを無視します。利用者の欄が要らないのは、`crontab -e` で登録する個人の設定です。",
+      "explanation": "`/etc/crontab` と `/etc/cron.d/` の行には、時刻の5つの欄とコマンドの間に、動かす利用者の欄が要ります。利用者を書かなかったり、コマンドの後ろに書いたりすると、コマンドが利用者の名前として読まれて誤りになり、`cron` はそのファイルを無視します。利用者の欄が要らないのは、`crontab -e` で登録する個人の設定です。",
       "check": {
         "kind": "choice",
         "user": "root",
-        "setup": "printf '#!/bin/sh\\ntouch /srv/cleaned\\n' > /usr/local/bin/clean; chmod +x /usr/local/bin/clean",
+        "setup": "printf '#!/bin/sh\\nid -un > /tmp/tallied\\n' > /usr/local/bin/tally; chmod +x /usr/local/bin/tally",
         "commands": [
-          "echo '0 4 * * * root /usr/local/bin/clean' > /etc/cron.d/clean",
-          "echo '0 4 * * * /usr/local/bin/clean' > /etc/cron.d/clean",
-          "echo 'root 0 4 * * * /usr/local/bin/clean' > /etc/cron.d/clean",
-          "echo '0 4 * * * * /usr/local/bin/clean' > /etc/cron.d/clean"
+          "echo '15 22 * * 0 www-data /usr/local/bin/tally' > /etc/cron.d/tally",
+          "echo '15 22 * * 0 /usr/local/bin/tally' > /etc/cron.d/tally",
+          "echo 'www-data 15 22 * * 0 /usr/local/bin/tally' > /etc/cron.d/tally",
+          "echo '15 22 * * 0 /usr/local/bin/tally www-data' > /etc/cron.d/tally"
         ],
-        "test": "date -s '2027-01-19 03:59:30' > /dev/null; sleep 40; [ -e /srv/cleaned ]",
+        "test": "date -s '2027-01-24 22:14:30' > /dev/null; sleep 40; grep -qx www-data /tmp/tallied",
         "unreal": "時計を進めて確かめるため"
       }
     },
@@ -87,7 +90,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ノートパソコンで、次のタイマーが有効になっている。先週までは毎回動いていた。金曜の夜に電源を切り、月曜の朝8時50分に電源を入れた。`photo.service` はどうなるか。",
       "blocks": [
         {
@@ -111,7 +115,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`student` が、毎日1時に `docs` を固めるため、`crontab -e` で次の行を登録した。手で打つと日付の入ったファイルができるのに、`cron` ではファイルができない。直し方として正しいものはどれか。",
       "blocks": [
         {
@@ -146,7 +151,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu のパソコンが固まったので、電源を入れ直した。固まる前の起動の間に、カーネルが残した記録だけを読みたい。適切なものはどれか。記録はディスクに保存されている。",
       "choices": [
         "`journalctl -k`",
@@ -174,7 +180,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`rsyslog` の設定に、次の1行だけを足して再起動した。`/var/log/app.log` に記録が書かれるコマンドはどれか。",
       "blocks": [
         {
@@ -203,7 +210,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "root が次の設定で、`app.log` に1行書いては `logrotate -f app.conf` を動かす、という作業を5回くり返した。最後に `/srv/app` で `ls app.log*` と打つと、何が並ぶか。",
       "blocks": [
         {
@@ -238,7 +246,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu で、`rsyslog` が動いたまま、root が `mv /var/log/syslog /var/log/syslog.old` と打った。続けて `logger hello` と打つと、この記録はどのファイルに書かれるか。",
       "choices": [
         "新しく作られた `/var/log/syslog`",
@@ -271,7 +280,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "入れたばかりの AlmaLinux 9 のサーバーが、夜中に勝手に再起動していた。原因を調べようと `journalctl -b -1` を打つと、保存されたジャーナルが無いという返事だった。次からは再起動の前の記録も読めるようにしたい。適切な対応はどれか。",
       "choices": [
         "`/etc/systemd/journald.conf` に `SystemMaxUse=4G` と書き、`systemd-journald` を再起動する",
@@ -301,7 +311,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "タイムゾーンが `Asia/Tokyo` の Ubuntu で、`student` が次の2行を順に実行した。2行めの出力はどれか。",
       "blocks": [
         {
@@ -337,7 +348,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ネットワークにつながっておらず、自動の時刻合わせも止めてあるコンピューターで、root がまちがえて `date -s '2020-01-01'` と打ってしまった。基板の時計（RTC）は正しいままである。システムクロックを RTC の時刻に戻すコマンドはどれか。",
       "choices": [
         "`hwclock --systohc`",
@@ -364,8 +376,9 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "`chronyc sources` を打つと、次のように表示された。いま、時刻はどの相手に合わせられているか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`chronyc sources` を打つと、次のように表示された（右端の列は省いてある）。いま、時刻はどの相手に合わせられているか。",
       "blocks": [
         {
           "code": "MS Name/IP address         Stratum Poll Reach LastRx\n====================================================\n^- ntp1.example.lan              1   6   377    21\n^* ntp2.example.lan              2   6   377    18\n^? ntp3.example.net              0   8     0     -",
@@ -387,7 +400,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`TZ=UTC` で動いているサーバーのログに `2027-01-17 20:30` と書かれていた。このとき日本時間では何日の何時何分だったか。",
       "choices": [
         "17日の11時30分",
@@ -408,7 +422,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "何日も動きつづけている `server01`（AlmaLinux 9）で、管理者がまちがえて `date -s` を使い、システムクロックを3時間遅らせてしまった。`chronyd` は動いていて、`chronyc sources` には `^*` の行がある。それでも、しばらく待っただけでは時刻はほとんど直らない。今すぐ正しい時刻にするコマンドとして適切なものはどれか。",
       "choices": [
         "`sudo hwclock --systohc`",
@@ -417,7 +432,7 @@
         "`sudo chronyc tracking`"
       ],
       "answerIndex": 1,
-      "explanation": "`makestep 1.0 3` の設定では、一気に直すのは動き出してから最初の3回までです。そのあとの大きなずれは、時計の進み方を少し変えてゆっくり直すので、3時間ぶんには何日もかかります。`chronyc makestep` は、それを待たずに一気に合わせます。`hwclock --systohc` は、遅れた時刻を RTC に写してしまいます。`tracking` はずれを表示するだけです。",
+      "explanation": "`makestep 1.0 3` の設定では、一気に直すのは動き出してから最初の3回までです。そのあとの大きなずれは、時計の進み方を少し変えてゆっくり直すので、3時間ぶんには丸1日以上かかります。`chronyc makestep` は、それを待たずに一気に合わせます。`hwclock --systohc` は、遅れた時刻を RTC に写してしまいます。`tracking` はずれを表示するだけです。",
       "check": {
         "kind": "choice",
         "machine": "server01",
@@ -432,8 +447,9 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
-      "question": "Ubuntu で、環境変数は `LANG=C.UTF-8` と `LC_TIME=ja_JP.UTF-8` だけが決まっていて、`LC_ALL` は決まっていない。2027年1月18日は月曜日である。次の2行を順に打ったとき、出力の組み合わせとして正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "Ubuntu で、環境変数は `LANG=C.UTF-8` と `LC_TIME=ja_JP.UTF-8` だけが決まっていて、`LC_ALL` は決まっていない。どちらのロケールも、データは用意されている。2027年1月18日は月曜日である。次の2行を順に打ったとき、出力の組み合わせとして正しいものはどれか。",
       "blocks": [
         {
           "code": "date -d 2027-01-18 +%a\nLC_ALL=C date -d 2027-01-18 +%a",
@@ -468,7 +484,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "改行を含まない `Linux入門` という文字だけを、UTF-8 で書いたファイルがある。このファイルを Shift_JIS に変換すると、大きさは何バイトから何バイトになるか。",
       "choices": [
         "7バイトから7バイト",
@@ -498,7 +515,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "EUC-JP で書かれた `old.txt` を UTF-8 に直して、`new.txt` に保存したい。`new.txt` はまだ無く、端末のロケールは `C.UTF-8` である。適切なものはどれか。",
       "choices": [
         "`iconv -f EUC-JP -t UTF-8 old.txt > new.txt`",
@@ -520,7 +538,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 の `server01` で `sudo localectl set-locale LANG=ja_JP.UTF-8` と打つと、`Locale ja_JP.UTF-8 not installed, refusing.` と表示された。同じコマンドが成功するようになる操作はどれか。",
       "choices": [
         "`export LANG=ja_JP.UTF-8`",
@@ -543,7 +562,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次のスクリプト `weekly.sh` は、金曜日に `report` と表示する。ところが、`LC_ALL=ja_JP.UTF-8` を `export` している利用者の端末では、金曜日でも何も表示しない。どの利用者が動かしても正しく動くように、2行めに足すものとして適切なものはどれか。",
       "blocks": [
         {

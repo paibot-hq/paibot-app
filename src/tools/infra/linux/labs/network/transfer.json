@@ -11,7 +11,7 @@
       "tasks": [
         {
           "ask": "手元の `report.txt` を、`server01` のホームディレクトリに送りましょう。",
-          "hint": "`scp report.txt server01:` です。最後のコロンを忘れずに。初めての相手なので、`yes` と答えてからパスワードを入れます。",
+          "hint": "元、先の順に書きます。先は `server01` にコロンを付けるだけです。初めての相手なので、`yes` と答えてからパスワードを入れます。",
           "answer": {
             "run": "scp report.txt server01:",
             "type": [
@@ -51,7 +51,7 @@
           "hint": "`sha256sum -c` に `--ignore-missing` を付けます。",
           "answer": "sha256sum -c --ignore-missing SHA256SUMS",
           "check": {
-            "ran": "^(sha256sum|shasum)\\s+.*(-c|--check)|sha256sum\\s+(-c|--check)",
+            "ran": "^sha256sum\\s+(?=.*(-\\w*c|--check)).*SHA256SUMS",
             "fails": true
           },
           "done": "`FAILED` です。取ってきた写しは、本物と中身が違います。"

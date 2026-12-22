@@ -2,41 +2,80 @@
   "demos": {
     "first": {
       "title": "書いて、出る",
-      "ignore": [["\\x1b\\[>4;2m[\\s\\S]*", ""]],
+      "ignore": [
+        [
+          "\\x1b\\[>4;2m[\\s\\S]*",
+          ""
+        ]
+      ],
       "tasks": [
         {
           "ask": "`vi memo` で新しいファイルを開き、`hello` と1行書いて、保存して終わりましょう。",
           "hint": "`i` を押してから `hello`。`Esc` で戻って、`:wq` と `Enter` です。",
-          "answer": { "run": "vi memo", "type": ["ihello<Esc>:wq<Enter>"] },
-          "check": { "state": "[ \"$(cat /home/student/memo)\" = hello ]" },
+          "answer": {
+            "run": "vi memo",
+            "type": [
+              "ihello<Esc>:wq<Enter>"
+            ]
+          },
+          "check": {
+            "state": "[ \"$(cat /home/student/memo)\" = hello ]"
+          },
           "done": "プロンプトに戻れました。`cat memo` で、書いた1行が見えます。"
         },
         {
           "ask": "もう一度 `vi memo` で開いて、`x` で1文字消してみてください。そのあと、保存せずに終わります。",
           "hint": "`:q` だけだと断られます。捨ててよいと伝える `!` を足します。",
-          "answer": { "run": "vi memo", "type": ["x:q!<Enter>"] },
-          "check": { "ran": "^\\s*(vim?|sudo vim?)\\s.*memo", "state": "[ \"$(cat /home/student/memo)\" = hello ]" },
+          "answer": {
+            "run": "vi memo",
+            "type": [
+              "x:q!<Enter>"
+            ]
+          },
+          "check": {
+            "ran": "^\\s*(vim?|sudo vim?)\\s.*memo",
+            "state": "[ \"$(cat /home/student/memo)\" = hello ]"
+          },
           "done": "画面の中では1文字消えましたが、ファイルは `hello` のままです。保存しないかぎり、元は変わりません。"
         }
       ]
     },
     "lines": {
       "title": "行を消す、写す",
-      "ignore": [["\\x1b\\[>4;2m[\\s\\S]*", ""]],
+      "ignore": [
+        [
+          "\\x1b\\[>4;2m[\\s\\S]*",
+          ""
+        ]
+      ],
       "setup": "cd /home/student; printf '%s\\n' milk eggs bread > shop.txt; chown student: shop.txt",
       "tasks": [
         {
           "ask": "`shop.txt` には `milk`、`eggs`、`bread` の3行があります。`vi` で `eggs` の行だけを消して、保存して終わりましょう。",
           "hint": "`j` で1行下がり、`dd` で行ごと消します。",
-          "answer": { "run": "vi shop.txt", "type": ["ggjdd:wq<Enter>"] },
-          "check": { "state": "[ \"$(cat /home/student/shop.txt)\" = \"$(printf 'milk\\nbread')\" ]" },
+          "answer": {
+            "run": "vi shop.txt",
+            "type": [
+              "ggjdd:wq<Enter>"
+            ]
+          },
+          "check": {
+            "state": "[ \"$(cat /home/student/shop.txt)\" = \"$(printf 'milk\\nbread')\" ]"
+          },
           "done": "`Backspace` を何度も押さなくても、2打で1行が消えました。"
         },
         {
           "ask": "今度は `bread` の行を写して、`bread` を2行にしましょう。",
           "hint": "`bread` の行で `yy`、続けて `p` です。",
-          "answer": { "run": "vi shop.txt", "type": ["Gyyp:wq<Enter>"] },
-          "check": { "state": "[ \"$(cat /home/student/shop.txt)\" = \"$(printf 'milk\\nbread\\nbread')\" ]" },
+          "answer": {
+            "run": "vi shop.txt",
+            "type": [
+              "Gyyp:wq<Enter>"
+            ]
+          },
+          "check": {
+            "state": "[ \"$(cat /home/student/shop.txt)\" = \"$(printf 'milk\\nbread\\nbread')\" ]"
+          },
           "done": "`yy` で写し取った行が、`p` で今の行の下に貼られました。"
         }
       ]
@@ -44,50 +83,92 @@
   },
   "drill": {
     "title": "引き継いだ設定ファイルを直す",
-      "ignore": [["\\x1b\\[>4;2m[\\s\\S]*", ""]],
+    "ignore": [
+      [
+        "\\x1b\\[>4;2m[\\s\\S]*",
+        ""
+      ]
+    ],
     "intro": "ホームに、前の担当者が残した `app.conf` があります。このコンピューターで使える道具は `vi` だけのつもりで、6つの仕事を片づけてください。困ったら `Esc` を押して、`:q!` で出れば元のままです。",
     "setup": "cd /home/student; printf '%s\\n' 'name = shop' 'port = 80' 'debug = on' 'worker = a' 'log = info' > app.conf; chown student: app.conf; echo 'mode = slow' > /etc/shop.conf",
     "tasks": [
       {
         "ask": "まず作業の控えを作ります。`todo.txt` に、1行目 `fix port`、2行目 `stop debug` と書いて保存してください。",
         "hint": "文字を入れられる状態に切り替えてから打ちます。行の終わりでは `Enter` を押せば改行できます。",
-        "answer": { "run": "vi todo.txt", "type": ["ifix port<Enter>stop debug<Esc>:wq<Enter>"] },
-        "check": { "state": "[ \"$(cat /home/student/todo.txt)\" = \"$(printf 'fix port\\nstop debug')\" ]" },
+        "answer": {
+          "run": "vi todo.txt",
+          "type": [
+            "ifix port<Enter>stop debug<Esc>:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(cat /home/student/todo.txt)\" = \"$(printf 'fix port\\nstop debug')\" ]"
+        },
         "done": "無かったファイルでも、`vi` に名前を渡して保存すれば作られます。"
       },
       {
         "ask": "`app.conf` から、`debug = on` の行をまるごと消してください。ほかの4行はそのまま残します。",
         "hint": "`/debug` で飛べます。その行で `d` を2回です。",
-        "answer": { "run": "vi app.conf", "type": ["/debug<Enter>dd:wq<Enter>"] },
-        "check": { "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 80\\nworker = a\\nlog = info')\" ]" },
+        "answer": {
+          "run": "vi app.conf",
+          "type": [
+            "/debug<Enter>dd:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 80\\nworker = a\\nlog = info')\" ]"
+        },
         "done": "空の行も残らず、行ごとなくなりました。"
       },
       {
         "ask": "`app.conf` の `port = 80` を、`port = 8080` に直してください。",
         "hint": "行の終わりへ飛ぶのは `$`、カーソルの右に書き足し始めるのは `a` です。",
-        "answer": { "run": "vi app.conf", "type": ["/port<Enter>$a80<Esc>:wq<Enter>"] },
-        "check": { "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 8080\\nworker = a\\nlog = info')\" ]" },
+        "answer": {
+          "run": "vi app.conf",
+          "type": [
+            "/port<Enter>$a80<Esc>:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 8080\\nworker = a\\nlog = info')\" ]"
+        },
         "done": "足りない2文字だけを、行の終わりに足しました。"
       },
       {
         "ask": "`worker = a` のすぐ下に、`worker = b` という行を足してください。`worker = a` の行は残します。",
         "hint": "似た行は、写して直すと早いです。`yy`、`p` のあと、最後の1文字を `x` で消して書き直します。",
-        "answer": { "run": "vi app.conf", "type": ["/worker<Enter>yyp$xab<Esc>:wq<Enter>"] },
-        "check": { "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 8080\\nworker = a\\nworker = b\\nlog = info')\" ]" },
+        "answer": {
+          "run": "vi app.conf",
+          "type": [
+            "/worker<Enter>yyp$xab<Esc>:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(cat /home/student/app.conf)\" = \"$(printf 'name = shop\\nport = 8080\\nworker = a\\nworker = b\\nlog = info')\" ]"
+        },
         "done": "新しい行として打ち込んでも同じ結果です。長い行ほど、写して直すほうが打ち間違いが減ります。"
       },
       {
         "ask": "ほかのコマンドがエディタを開くときにも `vi` を使うように、環境変数 `EDITOR` を `vi` にしてください。今のシェルだけでかまいません。",
         "hint": "別のコマンドへ引き継ぐ変数にするには、`export` を付けます。",
         "answer": "export EDITOR=vi",
-        "check": { "shell": "env | grep -qE '^EDITOR=(/usr/bin/)?vim?$'" },
+        "check": {
+          "shell": "env | grep -qE '^EDITOR=(.*/)?vim?$'"
+        },
         "done": "これから始めるコマンドは、この設定を受け取ります。"
       },
       {
         "ask": "管理者だけが書ける `/etc/shop.conf` を `sudoedit` で開き、最後に `mode = fast` という行を足してください。`mode = slow` の行は残します。",
         "hint": "`G` で最後の行へ、`o` でその下に新しい行を開いて書き始めます。",
-        "answer": { "run": "sudoedit /etc/shop.conf", "type": ["Gomode = fast<Esc>:wq<Enter>"] },
-        "check": { "state": "[ \"$(cat /etc/shop.conf)\" = \"$(printf 'mode = slow\\nmode = fast')\" ]" },
+        "answer": {
+          "run": "sudoedit /etc/shop.conf",
+          "type": [
+            "Gomode = fast<Esc>:wq<Enter>"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(cat /etc/shop.conf)\" = \"$(printf 'mode = slow\\nmode = fast')\" ]"
+        },
         "done": "開いたのは `vi` でしたね。`sudoedit` が `EDITOR` を見て選んだからです。"
       }
     ]

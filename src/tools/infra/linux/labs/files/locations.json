@@ -6,21 +6,21 @@
       "setup": "mkdir -p /srv/shop/logs/old /srv/shop/web; cd /srv/shop; echo a > logs/app.log; echo b > logs/old/app.log; echo c > web/index.html; truncate -s 5M web/movie.mp4; touch -d '60 days ago' logs/old/app.log; chown -R student: /srv/shop",
       "tasks": [
         {
-          "ask": "今いる `/srv/shop` から下で、名前が `.html` で終わるものを探してみましょう。",
-          "hint": "`find 場所 -name '名前'` です。今いる場所は `.` と書きます。",
+          "ask": "今いる場所（`.`）から下で、名前が `.html` で終わるものを探してみましょう。",
+          "hint": "`find 場所 -name '名前'` です。場所には `.` と書きます。",
           "answer": "find . -name '*.html'",
           "check": { "out": true },
           "done": "`web` の中へ入って見つけてきました。`./` は「今いる場所から」という意味です。"
         },
         {
-          "ask": "次は大きさで探します。1MBより大きいファイルはどれでしょう。",
+          "ask": "次は、同じ `.` から大きさで探します。1MBより大きいファイルはどれでしょう。",
           "hint": "`-name` の代わりに `-size +1M` と書きます。",
           "answer": "find . -size +1M",
           "check": { "out": true },
           "done": "名前を知らなくても、大きさだけで動画のファイルにたどり着けました。"
         },
         {
-          "ask": "最後は日時です。中身が最後に変わったのが、30日より前のファイルを探しましょう。",
+          "ask": "最後は日時です。同じ `.` から、中身が最後に変わったのが、30日より前のファイルを探しましょう。",
           "hint": "`-mtime` は、中身が変わってからの日数です。「より前」は `+` を付けます。",
           "answer": "find . -mtime +30",
           "check": { "out": true },

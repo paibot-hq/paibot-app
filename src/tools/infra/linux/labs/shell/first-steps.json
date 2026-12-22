@@ -98,11 +98,11 @@
         "answer": {
           "run": "less manual.txt",
           "type": [
-            "Gq"
+            "<Space>Gq"
           ]
         },
         "check": {
-          "ran": "^less\\b.*manual\\.txt"
+          "ran": "^(less|more)\\b.*manual\\.txt|manual\\.txt.*\\|\\s*(less|more)\\b"
         },
         "done": "読み終えて `q` で戻ってきました。末尾には、困ったときに聞く相手が書いてありました。"
       },
@@ -128,7 +128,7 @@
     ],
     "ignore": [
       [
-        "^(page note \\d+|Office PC manual|The end\\..*|manual\\.txt|\\.\\.\\.skipping\\.\\.\\.|\\(END\\)|\\x1b[=>])$\\n?",
+        "^(page note \\d+|Office PC manual|The end\\..*|manual\\.txt|\\.\\.\\.skipping\\.\\.\\.|\\(END\\)|:|\\x1b[=>])$\\n?",
         ""
       ]
     ]

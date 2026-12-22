@@ -107,7 +107,7 @@
         "hint": "`echo` でコマンドを流し、`at now + 2 minutes` で受けます。",
         "answer": "echo 'touch /home/student/reminder' | at now + 2 minutes",
         "check": {
-          "state": "for n in $(atq | cut -f1); do at -c $n | grep -q reminder && exit 0; done; exit 1"
+          "state": "for n in $(atq | cut -f1); do at -c $n | grep -q reminder || continue; t=$(atq | grep \"^$n[^0-9]\" | cut -f2 | cut -d' ' -f1-5); d=$(( $(date -d \"$t\" +%s) - $(date +%s) )); [ $d -le 180 ] && exit 0; done; exit 1"
         },
         "done": "「job 1 at …」と、番号と時刻が返ってきました。`atq` でも見られます。"
       },

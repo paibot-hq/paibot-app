@@ -14,7 +14,7 @@
           "ask": "手元（pc01）に戻ってから、今度は入らずに、`server01` の `/etc/redhat-release` を `cat` した結果だけを取ってきましょう。",
           "hint": "`ssh server01` の後ろに、向こうで動かしたいコマンドをそのまま続けます。",
           "answer": { "run": "ssh server01 cat /etc/redhat-release", "type": ["student"] },
-          "check": { "ran": "^ssh\\s.*server01\\s.*redhat-release" },
+          "check": { "ran": "^ssh\\s.*(server01|192\\.168\\.1\\.20)\\s.*redhat-release" },
           "done": "指紋のことは、もう聞かれませんでした。コマンドが終わると、すぐ手元に戻ります。"
         }
       ],
@@ -35,7 +35,7 @@
           "hint": "cancel の頭文字です。",
           "answer": "sudo shutdown -c",
           "check": { "state": "! [ -e /run/systemd/shutdown/scheduled ]" },
-          "done": "何も出ませんが、予約はなくなりました。"
+          "done": "予約はなくなりました。本物では、取り消したという知らせが画面に出ることもあります。"
         },
         {
           "ask": "いますぐ再起動してみましょう。練習用なので、安心してどうぞ。",
@@ -64,17 +64,17 @@
         "done": "`started` は server01 のほうにできました。手元で `ls` しても見えません。"
       },
       {
-        "ask": "手元に戻っていることを確かめてから、預かった秘密鍵を使って、パスワードなしで server01 の `hostname` を動かしてください。",
+        "ask": "手元に戻っていることを確かめてから、預かった秘密鍵を使って、server01 の `hostname` を動かしてください。向こうのシェルには入らず、1行で済ませます。",
         "hint": "秘密鍵のファイルを選ぶのは `-i` です。コマンドは相手の名前の後ろに書きます。",
         "answer": "ssh -i ~/keys/office_key server01 hostname",
-        "check": { "ran": "^ssh\\s(?=.*-i\\s*\\S*office_key)(?=.*(server01|192\\.168\\.1\\.20))(?=.*hostname)" },
+        "check": { "ran": "^ssh\\s(?=.*-i\\s*\\S*office_key(\\s|$))(?=.*(server01|192\\.168\\.1\\.20))(?=.*hostname)" },
         "done": "パスワードを聞かれませんでした。サーバーには、対になる公開鍵が登録されています。"
       },
       {
         "ask": "server01 の `sshd` は、予備として2222番のポートでも待っています。同じ秘密鍵で2222番から入り、向こうのホームに `touch port2222` でファイルを作ってください。",
         "hint": "ポートは `-p` です。入口が違うので、はじめの1回だけ、また指紋を聞かれます。`yes` と答えます。",
         "answer": { "run": "ssh -p 2222 -i ~/keys/office_key server01 touch port2222", "type": ["yes"] },
-        "check": { "state": "[ -e /home/student/port2222 ] && [ -s /home/student/.ssh/authorized_keys ]", "on": "server01" },
+        "check": { "ran": "^ssh\\s.*(-p\\s*|[Pp]ort[= ])2222", "state": "[ -e /home/student/port2222 ]", "on": "server01", "fails": true },
         "done": "入って打っても、後ろにコマンドを付けても、結果は同じです。"
       },
       {

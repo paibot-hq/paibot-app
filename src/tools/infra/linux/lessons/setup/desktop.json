@@ -298,9 +298,9 @@
         }
       ],
       "after": [
-        "デスクトップ環境の側でも、X11 のセッションを終わらせる動きが進んでいます。GNOME はバージョン50で X11 のセッションを取り除き、KDE Plasma も 6.8 から Wayland だけにすると発表しました。Ubuntu 26.04 の GNOME も Wayland だけです。",
+        "デスクトップ環境の側でも、X11 のセッションは終わりを迎えています。2026年に、GNOME はバージョン50で、KDE Plasma はバージョン6.8で、X11 のセッションを取り除きました。それより古い版を使う Ubuntu 24.04 などでは、まだ選べます。",
         "終わるのは「X11 のデスクトップにログインすること」です。X11 のアプリは、XWayland を通して使いつづけられます。",
-        "発展：KDE Plasma には、SDDM に代わる専用のログイン画面（Plasma Login Manager）も生まれ、Fedora の KDE 版が 44 からの採用を決めました。古い解説と画面が違うときは、`systemctl status display-manager` でどれが動いているかを見るのが確実です。"
+        "発展：2026年には、KDE Plasma に、SDDM をもとにした専用のログイン画面（Plasma Login Manager）も加わりました。解説と画面が違うときは、`systemctl status display-manager` でどれが動いているかを見るのが確実です。"
       ]
     }
   ],
@@ -330,5 +330,6 @@
     "GDM や SDDM がログインを受け付け、選んだ GNOME や KDE Plasma のセッションを始める。デスクトップ環境はログインのたびに選べる。",
     "Wayland ではコンポジタが窓を合成し、入力を届ける。X11 用のアプリは、XWayland を通して同じ画面に出る。",
     "X11 のアプリは `DISPLAY`、Wayland のアプリは `WAYLAND_DISPLAY` で行き先を知る。いまのセッションの種類は `XDG_SESSION_TYPE` で分かる。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`ls -l` を実行すると、次の1行が表示された。この行の読み方として正しいものはどれか。",
       "blocks": [
         {
@@ -29,7 +30,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "今いるディレクトリには、`app1.log`、`app2.log`、`app3.log`、`app10.log`、`app1.txt` の5つのファイルだけがある。`echo app[12]*.log` が表示するものはどれか。",
       "choices": [
         "`app1.log app2.log`",
@@ -52,7 +54,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "今いるディレクトリには、`test`、`data.txt`、`test data.txt`（間に空白が1つ）の3つのファイルがある。3つ目だけを消すコマンドはどれか。",
       "choices": [
         "`rm test data.txt`",
@@ -74,7 +77,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`web` ディレクトリの中には `index.html` だけがある。`keep` は空のディレクトリで、すでに作ってある。次のコマンドを実行したあと、`index.html` の写しはどこにあるか。",
       "blocks": [
         {
@@ -111,7 +115,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "今いるディレクトリには `a.txt`（中身は `apple`）と `b.txt`（中身は `banana`）だけがある。動かす先を書き忘れて、`mv *.txt` とだけ打った。何が起きるか。",
       "choices": [
         "先が書かれていないので、エラーになって何も変わらない",
@@ -143,7 +148,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "自分が所有するファイル `report.sh` に `chmod 754 report.sh` を実行した。`ls -l report.sh` の左端の10文字はどれか。",
       "choices": [
         "`-rwxr-xr-x`",
@@ -152,7 +158,7 @@
         "`-rwxr-xr--`"
       ],
       "answerIndex": 3,
-      "explanation": "3つの数字は、順に所有者・グループ・その他です。7は 4+2+1 で `rwx`、5は 4+1 で `r-x`、4は `r--` なので、`-rwxr-xr--` になります。5を `rw-` と読むと、4+2 の6と取り違えることになります。",
+      "explanation": "3つの数字は、順に所有者・グループ・その他です。7は 4+2+1 で `rwx`、5は 4+1 で `r-x`、4は `r--` なので、`-rwxr-xr--` になります。`rw-` は 4+2 の6なので、5とは別物です。",
       "check": {
         "kind": "out",
         "setup": "cd /home/student; touch report.sh; chown student: report.sh",
@@ -168,7 +174,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "自分が所有するファイル `plan.txt` は、今 `-rwxrw-rw-` である。所有グループから書き込みの許可だけを外し、ほかの許可は1つも変えたくない。実行するものはどれか。",
       "choices": [
         "`chmod g-w plan.txt`",
@@ -190,7 +197,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/srv/list.txt` を `ls -l` で見ると次のとおりだった。sato と ito は、どちらも sales グループの一員で、管理者ではない。このファイルに `echo x >> /srv/list.txt` で書き足せるのは誰か。",
       "blocks": [
         {
@@ -225,8 +233,9 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "ディレクトリ `/srv/box` と、その中にあるただ1つのファイル `a.txt` は次のとおりである。dev グループの一員で、管理者ではない ito が、`sudo` を使わずにできることはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "ディレクトリ `/srv/box` と、その中にあるただ1つのファイル `a.txt` は次のとおりである。dev グループの一員で、管理者ではない ito が、`echo x >> /srv/box/a.txt` と、続けて `rm -f /srv/box/a.txt` を実行した。結果はどれか。",
       "blocks": [
         {
           "code": "drwxrwxr-x 2 root dev  4096 Jan 18 09:00 /srv/box\n-r--r--r-- 1 root root    4 Jan 18 09:00 /srv/box/a.txt",
@@ -234,13 +243,13 @@
         }
       ],
       "choices": [
-        "`a.txt` の中身を書き換えられるが、削除はできない",
-        "`a.txt` を削除できるが、中身は書き換えられない",
-        "`a.txt` の中身を書き換えることも、削除することもできる",
-        "`a.txt` を読むことはできるが、書き換えも削除もできない"
+        "書き足しはできるが、削除はできない",
+        "書き足しはできないが、削除はできる",
+        "書き足しも削除もできる",
+        "書き足しも削除もできない"
       ],
       "answerIndex": 1,
-      "explanation": "削除は、ディレクトリから名前を消す操作です。ito は `/srv/box` に `w` と `x` があるので消せます。中身を書き換えるにはファイル自身の `w` が必要で、ito に使われるその他の組は `r--` なので断られます。",
+      "explanation": "削除は、ディレクトリから名前を消す操作です。ito は `/srv/box` に `w` と `x` があるので消せます。中身に書き足すにはファイル自身の `w` が必要で、ito に使われるその他の組は `r--` なので断られます。",
       "check": {
         "kind": "out",
         "user": "root",
@@ -260,7 +269,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "dev グループの一員である ito が `cat /srv/app/conf/db.conf` を実行すると `Permission denied` になる。調べた結果は次のとおりで、`/` と `/srv` は誰でも通れる。ito が読めるようになるものはどれか。どれも管理者が実行する。",
       "blocks": [
         {
@@ -289,7 +299,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで次の3行を順に実行した。`log.txt` と `data` の許可の組み合わせとして正しいものはどれか。",
       "blocks": [
         {
@@ -327,7 +338,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "実行ファイル `/usr/local/bin/addlog` は次のとおりである。管理者ではない利用者 kimura がこれを実行すると、`addlog` はどの利用者の権限で動くか。",
       "blocks": [
         {
@@ -342,7 +354,19 @@
         "staff の全員"
       ],
       "answerIndex": 1,
-      "explanation": "所有者の組が `rws` なので SUID が付いていて、誰が実行しても、ファイルの所有者である backup の権限で動きます。SUID は「root で動かす」印ではなく、「所有者で動かす」印です。`s` ではなく `x` なら、実行した kimura の権限で動きます。"
+      "explanation": "所有者の組が `rws` なので SUID が付いていて、誰が実行しても、ファイルの所有者である backup の権限で動きます。SUID は「root で動かす」印ではなく、「所有者で動かす」印です。`s` ではなく `x` なら、実行した kimura の権限で動きます。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "useradd -m kimura; cp /usr/bin/id /usr/local/bin/addlog; chown backup:staff /usr/local/bin/addlog; chmod 4755 /usr/local/bin/addlog",
+        "run": "sudo -u kimura /usr/local/bin/addlog -un",
+        "values": [
+          "root",
+          "backup",
+          "kimura",
+          "staff"
+        ]
+      }
     },
     {
       "id": "files-013",
@@ -350,7 +374,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/srv/photo` は今、所有者が root、所有グループが staff で、許可は `755` である。管理者が次の3つを満たすように変える。staff の全員が中にファイルを作れる。作ったファイルのグループは自動で staff になる。staff でない一般の利用者は中に入れない。実行するものはどれか。",
       "choices": [
         "`chmod 1770 /srv/photo`",
@@ -373,7 +398,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ディレクトリ `/srv/drop` と、その中の `a.txt` は次のとおりである。aoki、mori、root の3人のうち、`rm -f /srv/drop/a.txt` で消せるのは誰か。aoki と mori は管理者ではない。",
       "blocks": [
         {
@@ -388,7 +414,7 @@
         "root だけ"
       ],
       "answerIndex": 0,
-      "explanation": "ディレクトリの許可の最後が `t` なので、スティッキービットが付いています。消せるのは、ファイルの所有者 aoki、ディレクトリの所有者 root、そして管理者の root だけです。`a.txt` 自身に全員の `w` があっても、mori が消せることにはなりません。",
+      "explanation": "ディレクトリの許可の最後が `t` なので、スティッキービットが付いています。消せるのは、ファイルの所有者 aoki と、ディレクトリの所有者で管理者でもある root だけです。`a.txt` 自身に全員の `w` があっても、mori が消せることにはなりません。",
       "check": {
         "kind": "out",
         "user": "root",
@@ -408,7 +434,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/srv/dev` は `drwxrwsr-x` で、所有者は root、所有グループは dev である。dev の一員である student がここに作った `a.txt` は、グループは dev になったのに `-rw-r--r--` で、ほかのメンバーが書き換えられなかった。これから student が作るファイルを、dev の人は最初から書き換えられ、それ以外の人は読めるだけにしたい。student が、作る前にシェルで実行しておくものはどれか。",
       "choices": [
         "`umask 000`",
@@ -436,7 +463,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "あるディレクトリで `ls -li` を実行すると、次のように表示された。`a.txt` と同じ中身を指すハードリンクはどれか。",
       "blocks": [
         {
@@ -470,7 +498,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ハードリンクではできず、シンボリックリンクならできることはどれか。",
       "choices": [
         "元の名前を `rm` で消したあとも、リンクの名前から中身を読む",
@@ -487,7 +516,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで次の5行を順に実行した。最後の行で表示されるものはどれか。",
       "blocks": [
         {
@@ -526,7 +556,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "今いる場所は `/home/student` で、`notes/todo.txt` がある。`/srv/pub` は自分が書き込める空のディレクトリである。`cat /srv/pub/todo` で `todo.txt` の中身が読めるようになるものはどれか。",
       "choices": [
         "`ln -s notes/todo.txt /srv/pub/todo`",
@@ -548,7 +579,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで次の5行を順に実行した。`cat s` と `cat h` の結果の組み合わせはどれか。",
       "blocks": [
         {
@@ -588,7 +620,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu のサーバーで、管理者が自分で書いたコマンド `report` を、全員が使える場所に置きたい。`apt` で入れたものと混ざらず、FHS の役割にも合う置き場所はどれか。",
       "choices": [
         "`/etc/report`",
@@ -605,7 +638,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu の `student` が端末で `ll` と打つと、`ls -l` に似た詳しい一覧が出る。`ll` は `~/.bashrc` で決めたエイリアスである。それが何の別名なのかを表示できるのはどれか。",
       "choices": [
         "`type ll`",
@@ -626,7 +660,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "今いるディレクトリの中には、ファイル `log.txt`、ディレクトリ `logs`、その中のファイル `logs/app.txt` と `logs/log2.txt` だけがある。次のコマンドが表示するものの組み合わせはどれか。",
       "blocks": [
         {
@@ -661,7 +696,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu で、`zaiko.csv` という名前のファイルを `/home/student`、`/tmp`、`/var/spool` の3か所に作った。そのあと `student` が `sudo updatedb` を実行し、続けて `locate zaiko.csv` と打った。`/etc/updatedb.conf` には次の行がある。表示されるのはどの場所のものか。",
       "blocks": [
         {
@@ -698,7 +734,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/srv/a/cache` の下には、`.tmp` で終わる作業用のファイルと、消してはいけない `index.db` がある。`.tmp` で終わるファイルのうち、中身が最後に変わってから2週間以上たったものだけを消し、数日前のものは残したい。正しいものはどれか。",
       "choices": [
         "`find /srv/a/cache -name '*.tmp' -mtime -13 -delete`",
@@ -720,7 +757,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`sales.csv` だけがあるディレクトリで `gzip sales.csv` を実行した。成功したあと、このディレクトリにあるファイルはどれか。",
       "choices": [
         "`sales.csv` と `sales.csv.gz`",
@@ -752,7 +790,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ホームに、知人からもらった `pack.tar.gz` がある。ディスクには何も取り出さずに、中のファイルの一覧だけを画面に出すコマンドはどれか。",
       "choices": [
         "`tar xvf pack.tar.gz`",
@@ -775,7 +814,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ホームで次の順に作業した。最後に `docs` の中にあるファイルと、`docs/a.txt` の中身はどうなるか。",
       "blocks": [
         {
@@ -816,7 +856,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "管理者が `tar czf /tmp/conf.tar.gz /etc/shop/port.conf` で控えを作った。`student` が、空のディレクトリ `/home/student/r` へ移って `tar xf /tmp/conf.tar.gz` を実行した。取り出されたファイルはどこにできるか。",
       "choices": [
         "`/etc/shop/port.conf`（元の場所に上書き）",
@@ -848,7 +889,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`a.txt` と `b.txt` という2つの文章ファイルをまとめようとして、作るファイルの名前を書き忘れ、`tar cf a.txt b.txt` と打った。エラーは出なかった。今、2つのファイルはどうなっているか。",
       "choices": [
         "どちらも元のままで、`a.txt.tar` が新しくできている",

@@ -47,9 +47,9 @@
         "hint": "`systemd` の道具です。`detect` は「見つける」、`virt` は仮想化の略です。",
         "answer": "systemd-detect-virt",
         "check": {
-          "out": true
+          "ran": "^(sudo\\s+)?(systemd-detect-virt(\\s+(-v|--vm))?|lscpu\\b.*|hostnamectl\\b.*)\\s*$"
         },
-        "done": "`kvm` と出ました。`pc01` は仮想マシンなので、これから作るのは「仮想マシンの中のコンテナ」です。"
+        "done": "しくみの名前は `kvm` です。`pc01` は仮想マシンなので、これから作るのは「仮想マシンの中のコンテナ」です。"
       },
       {
         "ask": "イメージ `nginx` を、`site` という名前のコンテナで、裏で動かしてください。`pc01` の8081番で受けて、コンテナの80番につなぎます。",

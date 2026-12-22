@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu 24.04 に、`curl` の版 `8.5.0-2ubuntu10` が入っている。配布元には、新しい版 `8.5.0-2ubuntu10.17` が出ている。`sudo apt update` だけを実行し、続けて `apt-cache policy curl` を実行した。`Installed` と `Candidate` の表示はどうなるか。",
       "choices": [
         "`Installed` は `8.5.0-2ubuntu10.17`、`Candidate` も `8.5.0-2ubuntu10.17`",
@@ -37,7 +38,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu に入っているパッケージ `nano` が、このコンピューターに置いたファイルの場所を、1行に1つずつ `files.txt` に保存したい。適切なものはどれか。",
       "choices": [
         "`dpkg -L nano > files.txt`",
@@ -58,7 +60,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu で `sudo apt update` は済んでいて、`curl` や `less` など、いくつかのパッケージに更新が出ている。仕事の都合で、`curl`（と、`curl` が必要とする部品）だけを新しい版にし、ほかは今の版のままにしたい。適切なものはどれか。",
       "choices": [
         "`sudo apt upgrade -y`",
@@ -83,7 +86,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu に `sl` も、`sl` が必要とする `libncurses6` も入っていない。`libncurses6` を必要とするパッケージは、ほかに入っていない。次の2行を実行したあとの、`libncurses6` の状態として正しいものはどれか。",
       "blocks": [
         {
@@ -120,7 +124,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu に外の配布元を足したところ、`sudo apt update` で `NO_PUBKEY` というエラーが出た。設定と、鍵の置き場所の中身は次のとおり。`tools.asc` は、この配布元の正しい公開鍵である。配布元を署名で確かめたうえで使えるようにする操作はどれか。",
       "blocks": [
         {
@@ -157,7 +162,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 に入っているパッケージ `cronie` について、置いたファイル全部ではなく、設定ファイルだけの一覧を見たい。適切なものはどれか。",
       "choices": [
         "`rpm -ql cronie`",
@@ -179,7 +185,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 で `rpm -q` の結果に `nmap-ncat-7.92-3.el9.x86_64` と表示された。このパッケージを消すとき、`sudo dnf remove` に渡す「名前」の部分はどれか。",
       "choices": [
         "`nmap`",
@@ -201,8 +208,9 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "AlmaLinux 9 で、パッケージ `chrony` を入れてから一度も触っていない `/etc/chrony.conf` に、次の1行を実行した。続けて `rpm -V chrony` を実行したとき、表示されるものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "AlmaLinux 9 で、パッケージ `chrony` を入れてから一度も触っていない `/etc/chrony.conf` に、次の1行を実行した。続けて `sudo rpm -V chrony` を実行したとき、表示されるものはどれか。",
       "blocks": [
         {
           "code": "sudo chmod 600 /etc/chrony.conf",
@@ -223,7 +231,7 @@
         "lines": [
           "sudo chmod 600 /etc/chrony.conf"
         ],
-        "run": "rpm -V chrony",
+        "run": "sudo rpm -V chrony",
         "values": [
           "S.5....T.  c /etc/chrony.conf",
           ".....UG..  c /etc/chrony.conf",
@@ -238,7 +246,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 のサーバーに、社内のリポジトリの設定として次の `/etc/yum.repos.d/tools.repo` を置いた。住所も鍵の場所も正しい。ところが、`dnf repolist` に `tools` が出てこない。直す方法として適切なものはどれか。",
       "blocks": [
         {
@@ -274,7 +283,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "AlmaLinux 9 で、パッケージ `chrony` の設定ファイル `/etc/chrony.conf` に、自分たちの設定を書き足して使っていた。`sudo dnf remove -y chrony` でパッケージを消したあと、`ls /etc/chrony.conf*` を実行すると何が表示されるか。",
       "choices": [
         "`/etc/chrony.conf.rpmsave`",

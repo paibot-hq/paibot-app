@@ -106,11 +106,11 @@
         "done": "これで `/photos` の中身は、新しいディスクに入ります。"
       },
       {
-        "ask": "いまは root しか `/photos` に書けません。`student` が `sudo` なしでファイルを置けるようにしてください。",
-        "hint": "つないだあとの `/photos` の持ち主を、`chown` で変えます。",
+        "ask": "いまは root しか `/photos` に書けません。持ち主を `student` に変えて、`sudo` なしでファイルを置けるようにしてください。",
+        "hint": "持ち主を変えるコマンドは `chown` です。`/photos` に `sdb1` をつないだままで打ちます。",
         "answer": "sudo chown student: /photos",
         "check": {
-          "state": "[ \"$(findmnt -no SOURCE /photos)\" = /dev/sdb1 ] && su student -c 'test -w /photos'"
+          "state": "[ \"$(findmnt -no SOURCE /photos)\" = /dev/sdb1 ] && [ \"$(stat -c %U /photos)\" = student ] && su student -c 'test -w /photos'"
         },
         "done": "持ち主の記録は新しいディスクの側に残るので、つなぎ直しても変わりません。"
       },

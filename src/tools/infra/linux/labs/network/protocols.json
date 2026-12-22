@@ -52,7 +52,7 @@
           "hint": "`nc -vz 相手 番号` の順に書きます。",
           "answer": "nc -vz server01 22",
           "check": {
-            "out": true
+            "ran": "^nc\\s+-.*(server01\\S*|192\\.168\\.1\\.20)\\s+(22|ssh)\\s*$"
           },
           "done": "`succeeded!` と出ました。SSHの受付が待っています。"
         },
@@ -61,7 +61,7 @@
           "hint": "番号だけを変えて、もう一度打ちます。",
           "answer": "nc -vz server01 80",
           "check": {
-            "out": true,
+            "ran": "^nc\\s+-.*(server01\\S*|192\\.168\\.1\\.20)\\s+(80|http)\\s*$",
             "fails": true
           },
           "done": "`failed` です。`ping` は通るのに、この窓口には入れません。届くことと、窓口が開いていることは別の話です。"

@@ -11,7 +11,7 @@
           "hint": "`ss` に、TCP の `-t`、待ち受けの `-l`、番号の `-n` をまとめて付けます。",
           "answer": "ss -tln",
           "check": {
-            "ran": "\\bss\\s+-\\S*l"
+            "ran": "\\bss\\b.*\\s-(\\w*l|-listening)"
           },
           "done": "22、80、3306 の3つが待っています。Webサーバーに 3306 は要らないはずです。"
         },
@@ -20,7 +20,7 @@
           "hint": "`sudo lsof -i :3306` です。`sudo ss -tlnp` でも分かります。",
           "answer": "sudo lsof -i :3306",
           "check": {
-            "ran": "\\bsudo\\b.*(\\blsof\\b.*3306|\\bss\\s+-\\S*p|\\bfuser\\b.*3306)"
+            "ran": "\\bsudo\\b.*(\\blsof\\b.*3306|\\bss\\b.*\\s-(\\w*p|-processes)|\\bfuser\\b.*3306)"
           },
           "done": "`mariadbd`、データベースの MariaDB でした。"
         },
@@ -98,7 +98,7 @@
         "hint": "`ss` の待ち受け一覧に、プロセスを出すオプションを足し、管理者の権限で打ちます。",
         "answer": "sudo ss -tlnp",
         "check": {
-          "ran": "\\bsudo\\b.*(\\bss\\s+-(?=\\S*l)\\S*p|\\blsof\\b.*LISTEN|\\blsof\\b.*-i)"
+          "ran": "\\bsudo\\b.*(\\bss\\b(?=.*\\s-(\\w*l|-listening))(?=.*\\s-(\\w*p|-processes))|\\blsof\\b.*LISTEN|\\blsof\\b.*-i)"
         },
         "done": "`sshd` と `nginx` のほかに、`mariadbd` が3306番を開けています。"
       },

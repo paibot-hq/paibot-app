@@ -52,9 +52,9 @@
           "done": "何も出ませんでした。変わったファイルは無い、という知らせです。"
         },
         {
-          "ask": "同じように、時計を合わせる `chrony` を比べてみましょう。",
-          "hint": "パッケージの名前だけを変えます。",
-          "answer": "rpm -V chrony",
+          "ask": "同じように、時計を合わせる `chrony` を比べてみましょう。管理者しか読めない設定ファイルがあるので、`sudo` を付けます。",
+          "hint": "先頭に `sudo` を付け、パッケージの名前を変えます。",
+          "answer": "sudo rpm -V chrony",
           "check": {
             "out": true,
             "fails": true
@@ -83,7 +83,7 @@
       {
         "ask": "そのパッケージのファイルのうち、入れたときから変わっているものを表示してください。",
         "hint": "検査（verify）のオプションは大文字です。渡すのは、版を除いたパッケージの名前です。",
-        "answer": "rpm -V logrotate",
+        "answer": "sudo rpm -V logrotate",
         "check": {
           "out": true,
           "fails": true

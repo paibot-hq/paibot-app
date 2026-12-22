@@ -79,7 +79,16 @@
           "code": "$ sleep 300 &\n[1] 1214\n$ sleep 400 &\n[2] 1215\n$ kill %2\n$ jobs\n[1]-  Running                 sleep 300 &\n[2]+  Terminated              sleep 400",
           "lang": "shell",
           "run": {
-            "skip": "終わった知らせが jobs の前に出るか、一覧の中に出るかが、実行のたびに変わる"
+            "ignore": [
+              [
+                "^\\n*\\[2\\]. +(Terminated|Running) +sleep 400.*\\n?",
+                ""
+              ],
+              [
+                "^\\[1\\][-+ ] +Running",
+                "[1] Running"
+              ]
+            ]
           }
         }
       ],
@@ -104,7 +113,7 @@
       ],
       "blocks": [
         {
-          "code": "$ nohup sleep 500 > a.log 2>&1 &\n[1] 1214\n$ sleep 600 &\n[2] 1215\n$ pkill -HUP sleep\n$ sleep 1\n$ pgrep -a sleep\n1214 sleep 500",
+          "code": "$ nohup sleep 500 > a.log 2>&1 &\n[1] 1214\n$ sleep 600 &\n[2] 1215\n$ sleep 1\n$ pkill -HUP sleep\n$ sleep 1\n$ pgrep -a sleep\n1214 sleep 500",
           "lang": "shell",
           "run": {
             "ignore": [
@@ -348,5 +357,6 @@
     "`&` で裏に回し、`jobs` で一覧を見る。前で始めてしまったら Ctrl+Z で止めて `bg`、呼び戻すなら `fg`。",
     "ジョブは `%1` のように `%` を付けて指す。`%` のない数は PID と受け取られる。",
     "端末が切れると `HUP` が届く。`nohup … &` で無視させるか、`tmux` の中で始めて切り離しておく。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

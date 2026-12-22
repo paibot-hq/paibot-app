@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次は `ps -ef` の出力から4行を抜き出し、列をしぼったものである。`gzip` を始めたプロセスはどれか。",
       "blocks": [
         {
@@ -29,7 +30,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "利用者 student が、`crawler` という名前のプログラムを何度も動かし、いま student の `crawler` が3つ残っている。PID は調べていない。1行で3つとも終わらせるコマンドはどれか。",
       "choices": [
         "`kill crawler`",
@@ -51,7 +53,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "student が動かしている `encode` というプロセスが、出番を待って眠っている。student が次の2行を順に打つと、2行目は何を表示するか。",
       "blocks": [
         {
@@ -88,7 +91,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "root で動くデーモン `relayd` の説明書に「HUP シグナルで設定ファイルを読み直す。TERM では受け付け中の処理を終えてから終了する」とある。設定ファイルを書き直したあと、`relayd` を動かしたまま新しい設定にするコマンドはどれか。",
       "choices": [
         "`sudo pkill -x relayd`",
@@ -105,7 +109,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "student が `pgrep -af sync` と打つと、次の3つが出た（どれも student のプロセス）。1つめの `sync2` だけを終わらせ、ほかの2つは動かしたままにするコマンドはどれか。",
       "blocks": [
         {
@@ -133,7 +138,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`tmux new -s lab` で入ったセッションの中で、時間のかかる計算を前面で動かしている。ここで Ctrl+b を押し、続けて `d` を押した。どうなるか。",
       "choices": [
         "計算が一時停止し、tmux の外のシェルに戻る",
@@ -150,7 +156,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "bash で裏のジョブを `jobs` で見ると、1番の `sleep 1000` は `Stopped`、2番の `sleep 2000` は `Running` だった。続けて別のコマンドを打てる状態のまま、1番も動かしたい。打つのはどれか。",
       "choices": [
         "`fg %1`",
@@ -167,7 +174,7 @@
           "kill -STOP %1",
           "sleep 2000 &"
         ],
-        "test": "[ \"$(ps -o stat= -C sleep | grep -c '^S')\" = 2 ]"
+        "test": "sleep 1; [ \"$(ps -o stat= -C sleep | grep -c '^S')\" = 2 ]"
       }
     },
     {
@@ -176,7 +183,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "student が、空のディレクトリ `/srv/work`（student のもの）で次の1行を打った。終わったあと、このディレクトリにあるファイルはどれか。",
       "blocks": [
         {
@@ -214,7 +222,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "一般ユーザーが、開いたばかりの bash で `sleep 500 &`、`sleep 600 &`、`sleep 700 &` を順に打ち、続けて `kill 2` と打った。このあと `jobs` で `Running` と出るジョブはいくつか。",
       "choices": [
         "3",
@@ -241,7 +250,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "SSH で入ったサーバーで `./train.sh > train.log &` と始めたら、回線が切れたときに計算も終わっていた。次は、回線が切れて `HUP` が届いても続き、始めたあとも同じ端末で別のコマンドを打てて、結果とエラーの両方が `train.log` に残るようにしたい。適切なものはどれか。",
       "choices": [
         "`nohup ./train.sh > train.log 2>&1`",
@@ -256,9 +266,9 @@
         "setup": "cp /usr/bin/sleep /usr/local/bin/train",
         "commands": [
           "nohup train 5000 > train.log 2>&1",
-          "train 5000 > train.log 2>&1 & sleep 0.5; pkill -HUP -x train; sleep 0.5",
-          "nohup train 5000 > train.log 2>&1 & sleep 0.5; pkill -HUP -x train; sleep 0.5",
-          "train 5000 2>&1 | tee train.log & sleep 0.5; pkill -HUP -x train; sleep 0.5"
+          "train 5000 > train.log 2>&1 & sleep 1; pkill -HUP -x train; sleep 1",
+          "nohup train 5000 > train.log 2>&1 & sleep 1; pkill -HUP -x train; sleep 1",
+          "train 5000 2>&1 | tee train.log & sleep 1; pkill -HUP -x train; sleep 1"
         ],
         "test": "pgrep -x train"
       }
@@ -269,7 +279,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "UEFI の機械で Linux の電源を入れてから、ログインできるようになるまでに動くものの順番として正しいものはどれか。",
       "choices": [
         "UEFI → GRUB → カーネル → `systemd`",
@@ -286,8 +297,9 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
-      "question": "`systemctl status wiki` と打つと、次の2行が出た。サービス `wiki` の状態として正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`systemctl status wiki` と打つと、次の2行が出た（行の終わりは省いてある）。サービス `wiki` の状態として正しいものはどれか。",
       "blocks": [
         {
           "code": "Loaded: loaded (/usr/lib/systemd/system/wiki.service; disabled)\nActive: active (running)",
@@ -296,9 +308,9 @@
       ],
       "choices": [
         "いまは止まっていて、次に起動したときに自動で始まる",
-        "いまは止まっていて、次に起動したときも始まらない",
+        "いまは止まっていて、次に起動したときも自動では始まらない",
         "いま動いていて、次に起動したときも自動で始まる",
-        "いま動いているが、次に起動したときは始まらない"
+        "いま動いているが、次に起動したときは自動では始まらない"
       ],
       "answerIndex": 3,
       "explanation": "`Active:` の行がいまの状態、`Loaded:` の行の `disabled` が起動時の設定です。`start` だけして `enable` していないと、こうなります。`loaded` は設定ファイルを読めたという意味で、自動で始まることは表しません。",
@@ -320,7 +332,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "管理者が `/etc/systemd/system/cleaner.service` を次の内容で作り、`daemon-reload` まで済ませた。`systemctl is-enabled cleaner` は何を表示するか。",
       "blocks": [
         {
@@ -354,7 +367,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "デスクトップつきで動いているコンピューターを、次に起動したときから文字の画面だけにしたい。いま開いているデスクトップの作業は続ける。適切なものはどれか。",
       "choices": [
         "`sudo systemctl isolate multi-user.target`",
@@ -376,8 +390,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "サービス `agent` は `enabled` で、いま動いている。管理者が次の4行を順に打った。最初の `is-active` と最後の `is-active` の表示の組み合わせはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "パッケージで入れたサービス `agent` は `enabled` で、いま動いている。管理者が次の4行を順に打った。最初の `is-active` と最後の `is-active` の表示の組み合わせはどれか。",
       "blocks": [
         {
           "code": "sudo systemctl mask agent\nsystemctl is-active agent\nsudo systemctl restart agent\nsystemctl is-active agent",

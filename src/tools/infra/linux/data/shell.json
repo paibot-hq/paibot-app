@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Ubuntu の端末に、次のプロンプトが出ている（形は初めの設定のまま）。読み取れることとして正しいものはどれか。",
       "blocks": [
         {
@@ -29,7 +30,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ディレクトリ `site` には `.env`、`app.py`、`data` だけがあり、`data` の中には `raw.csv` がある。`ls -a site` の出力に並ぶ名前はどれか。",
       "choices": [
         "`app.py`、`data`",
@@ -57,7 +59,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "利用者 `student` のホームには `docs` ディレクトリがある。いまどのディレクトリにいても、必ずその `docs` に移れるコマンドはどれか。",
       "choices": [
         "`cd docs`",
@@ -80,7 +83,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/home/student/work` で `report` に移ろうとしたら、次のようになった。`Report` に入るために打つコマンドはどれか。",
       "blocks": [
         {
@@ -113,7 +117,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/srv/data` の下に、次の4つのファイルがある。`/srv/data/2026/jan` にいるときに下の2行を実行すると、何が表示されるか。",
       "blocks": [
         {
@@ -169,28 +174,29 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次の2行を順に実行した。2行目の表示はどれか。",
       "blocks": [
         {
-          "code": "fruit=apple\necho '$fruit' \"$fruit\"",
+          "code": "drink=tea\necho '$drink' \"$drink\"",
           "lang": "bash"
         }
       ],
       "choices": [
-        "`apple apple`",
-        "`$fruit $fruit`",
-        "`apple $fruit`",
-        "`$fruit apple`"
+        "`tea tea`",
+        "`$drink $drink`",
+        "`tea $drink`",
+        "`$drink tea`"
       ],
       "answerIndex": 3,
-      "explanation": "`'` の中では `$` もただの文字なので、`$fruit` がそのまま出ます。`\"` の中では変数の展開が行われ、`apple` に置き換わります。引用符そのものは、シェルが読み取ったあとに取り除かれるので表示されません。",
+      "explanation": "`'` の中では `$` もただの文字なので、`$drink` がそのまま出ます。`\"` の中では変数の展開が行われ、`tea` に置き換わります。引用符そのものは、シェルが読み取ったあとに取り除かれるので表示されません。",
       "check": {
         "kind": "out",
         "lines": [
-          "fruit=apple"
+          "drink=tea"
         ],
-        "run": "echo '$fruit' \"$fruit\""
+        "run": "echo '$drink' \"$drink\""
       }
     },
     {
@@ -199,7 +205,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "bash で、変数 `title` に、空白を含む文字列 `Linux Memo` を代入したい。正しいものはどれか。",
       "choices": [
         "`title = \"Linux Memo\"`",
@@ -220,7 +227,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "次の3行を順に実行した。最後に表示されるものはどれか。`a` と `b` は、それまで使われていなかったとする。",
       "blocks": [
         {
@@ -251,7 +259,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "自分で用意した実行できるプログラム `report` が、いまいるディレクトリにある。`report` と打つと `command not found` になった。`PATH` は初めの設定のままで、同じ名前のファイルはほかに無い。このプログラムを動かせるのはどれか。",
       "choices": [
         "`/report`",
@@ -274,7 +283,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで次の4行を順に実行した。できあがるディレクトリはいくつか。",
       "blocks": [
         {
@@ -309,7 +319,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "空のディレクトリで、次の3行を順に実行した。最後に表示される行数はいくつか。",
       "blocks": [
         {
@@ -340,7 +351,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`backup.sh` の実行結果は画面で見たいが、標準エラー出力だけを `err.log` の末尾に追記したい。適切なものはどれか。",
       "choices": [
         "`./backup.sh > err.log`",
@@ -363,34 +375,32 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
-      "question": "`a.txt` はあり、`b.txt` は無い。次のコマンドを実行したとき、`out.txt` に入るものと画面に出るものの組み合わせとして正しいものはどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`a.txt` はあり、`b.txt` は無い。次のコマンドを実行したとき、`out.txt` に入る行数と、画面に出る数の組み合わせとして正しいものはどれか。",
       "blocks": [
         {
-          "code": "ls a.txt b.txt 2>&1 > out.txt",
+          "code": "ls a.txt b.txt > out.txt 2>&1 | wc -l",
           "lang": "bash"
         }
       ],
       "choices": [
-        "`out.txt` に `a.txt` の行だけ、画面にエラーの行",
-        "`out.txt` にエラーの行だけ、画面に `a.txt` の行",
-        "`out.txt` に両方の行、画面には何も出ない",
-        "`out.txt` は空、画面に両方の行"
+        "`out.txt` は1行、画面の数は1",
+        "`out.txt` は1行、画面の数は0",
+        "`out.txt` は2行、画面の数は2",
+        "`out.txt` は2行、画面の数は0"
       ],
-      "answerIndex": 0,
-      "explanation": "リダイレクトは左から順に処理されます。`2>&1` の時点で標準出力は画面を向いているので、標準エラー出力は画面のままです。そのあと標準出力だけが `out.txt` へ移ります。両方をファイルに入れるなら `> out.txt 2>&1` の順に書きます。",
+      "answerIndex": 3,
+      "explanation": "まず `ls` の標準出力がパイプにつながり、そのあとリダイレクトが左から処理されます。`> out.txt` で標準出力がファイルへ移り、`2>&1` で標準エラー出力も同じファイルへ向くので、結果とエラーの2行が `out.txt` に入ります。パイプには何も流れず、`wc -l` は0と答えます。`2>&1 > out.txt` の順なら、エラーだけがパイプに流れて1になります。",
       "check": {
         "kind": "out",
         "setup": "cd /home/student; touch a.txt; chown student: a.txt",
-        "lines": [
-          "ls a.txt b.txt 2>&1 > out.txt"
-        ],
-        "run": "cat out.txt; [ -n \"$(ls a.txt b.txt 2>&1 > /dev/null)\" ] && echo screen",
+        "run": "ls a.txt b.txt > out.txt 2>&1 | wc -l; wc -l < out.txt",
         "values": [
-          "a.txt screen",
-          "ls: cannot access 'b.txt': No such file or directory screen",
-          "a.txt ls: cannot access 'b.txt': No such file or directory",
-          "screen"
+          "1 1",
+          "0 1",
+          "2 2",
+          "0 2"
         ]
       }
     },
@@ -400,20 +410,26 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
-      "question": "`dirs.txt` に、作りたいディレクトリの名前が1行に1つずつ書かれている（名前に空白は含まない）。これらをまとめて作るコマンドはどれか。",
-      "choices": [
-        "`cat dirs.txt | mkdir`",
-        "`xargs mkdir < dirs.txt`",
-        "`mkdir < dirs.txt`",
-        "`tee mkdir < dirs.txt`"
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "次のコマンドを実行した。表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "printf 'a b\\nc\\n' | xargs echo x",
+          "lang": "bash"
+        }
       ],
-      "answerIndex": 1,
-      "explanation": "`mkdir` は、作る名前を引数で受け取り、標準入力は読みません。`xargs` は標準入力の文字を引数に並べて `mkdir` を実行します。`tee mkdir` は、`mkdir` という名前のファイルに中身を書き写すだけです。",
+      "choices": [
+        "`x`",
+        "`a b c`",
+        "`x a b c`",
+        "`a b c x`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`xargs` は、標準入力を空白と改行で区切り、`echo x` の後ろに引数として並べるので、`echo x a b c` を実行したのと同じになります。`echo` は標準入力を読まないので、`xargs` をはさまずに `| echo x` とつなぐと `x` だけです。流れてきたものは、もとの引数 `x` の前ではなく後ろに付きます。",
       "check": {
-        "kind": "choice",
-        "setup": "cd /home/student; printf 'x\\ny\\nz\\n' > dirs.txt; chown student: dirs.txt",
-        "test": "cd /home/student; [ -d x ] && [ -d y ] && [ -d z ]"
+        "kind": "out",
+        "run": "printf 'a b\\nc\\n' | xargs echo x"
       }
     },
     {
@@ -422,7 +438,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "一般ユーザーが、管理者しか書き込めないファイル `/etc/app.conf` の末尾に `mode=fast` という行を足したい。`sudo` は使える。目的どおりに動くものはどれか。",
       "choices": [
         "`sudo echo mode=fast >> /etc/app.conf`",
@@ -444,7 +461,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`colors.txt` には、上から順に `red`、`blue`、`blue`、`red` の4行が書かれている。`uniq colors.txt | wc -l` の結果はいくつか。",
       "choices": [
         "1",
@@ -466,7 +484,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`users.txt` の各行は、`mori:1001:/home/mori` のように `:` で区切られている。2番目の項目（`1001` など）だけを取り出すコマンドはどれか。",
       "choices": [
         "`cut -f 2 users.txt`",
@@ -488,7 +507,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`echo 'catch a cat' | tr cat dog` を実行した。表示されるものはどれか。",
       "choices": [
         "`dogch a dog`",
@@ -509,7 +529,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`price.txt` から2列目の `120` だけを取り出そうとしたら、行が丸ごと出てしまった。中身を調べた結果を読んで、`120` だけを出すコマンドを選べ。",
       "blocks": [
         {
@@ -540,7 +561,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`access.log` の各行は、アクセス元のアドレスで始まり、空白で区切られている。同じアドレスが続いているとは限らない。アクセスの回数がいちばん多いアドレスを、回数付きで1行だけ表示するものはどれか。",
       "choices": [
         "`cut -d ' ' -f 1 access.log | uniq -c | sort -nr | head -n 1`",
@@ -562,20 +584,21 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
-      "question": "`words.txt` には、`bag`、`big`、`b.g`、`bg` が1行に1つずつ書かれている。`grep 'b.g' words.txt` を実行したとき、出力に含まれない行はどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "`items.txt` には、`tea`、`a7`、`7up`、`2027` が1行に1つずつ書かれている。`grep '^[^0-9]' items.txt | wc -l` の結果はいくつか。",
       "choices": [
-        "`bag`",
-        "`big`",
-        "`b.g`",
-        "`bg`"
+        "1",
+        "2",
+        "3",
+        "4"
       ],
-      "answerIndex": 3,
-      "explanation": "正規表現の `.` は、何か1文字に一致します。`b` と `g` の間に1文字も無い `bg` には一致しません。`b.g` の点も「何か1文字」に含まれるので出力されます。点そのものがある行だけを出したいなら、`b\\.g` と書きます。",
+      "answerIndex": 1,
+      "explanation": "外側の `^` は行のはじめ、`[^0-9]` は数字以外の1文字なので、数字以外の文字で始まる行を探しています。合うのは `tea` と `a7` の2行です。外側の `^` が無い `[^0-9]` なら、数字以外の文字を1つでも含む `7up` も入って3行になります。1行だけになるのは、数字を1つも含まない行を選ぶ `grep -v '[0-9]'` です。",
       "check": {
         "kind": "out",
-        "setup": "printf 'bag\\nbig\\nb.g\\nbg\\n' > /home/student/words.txt",
-        "run": "grep -v 'b.g' words.txt"
+        "setup": "printf 'tea\\na7\\n7up\\n2027\\n' > /home/student/items.txt",
+        "run": "grep '^[^0-9]' items.txt | wc -l"
       }
     },
     {
@@ -584,7 +607,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`app.log` から、`Error` で始まる行だけを表示したい。適切なものはどれか。",
       "choices": [
         "`grep '^Error' app.log`",
@@ -606,7 +630,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`echo 'a1b22c333' | sed -E 's/[0-9]+/X/'` を実行した。表示されるものはどれか。",
       "choices": [
         "`aXbXcX`",
@@ -627,7 +652,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`price.txt` には、`$` の記号を含む行と含まない行がある。`grep '$' price.txt` と打ったら、全部の行が表示された。`$` の記号を含む行だけを表示するものはどれか。",
       "choices": [
         "`grep \"$\" price.txt`",
@@ -649,7 +675,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`zip.txt` の各行から、行全体が「数字3桁、`-`、数字4桁」の形になっている行（`100-0001` など）だけを取り出したい。`2100-00015` のような行や、`zip 100-0001` のような行は除く。正しいものはどれか。",
       "choices": [
         "`grep '^[0-9]{3}-[0-9]{4}$' zip.txt`",
@@ -671,7 +698,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`vi` で設定ファイルを開き、数行書き換えたところで、別のファイルを開いていたと気づいた。`:q` と打つと、次の文が出て終われない。ファイルを元の内容のままにして `vi` を終わるには、どう打てばよいか。",
       "blocks": [
         {
@@ -694,7 +722,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`list` には `a` から `e` までが1行に1文字ずつ、5行書かれている。`vi list` で開くと、カーソルは1行目にあった。続けて次のように打ったとき、`list` に残る行はどれか（`Enter` は最後に1回押す）。",
       "blocks": [
         {
@@ -730,7 +759,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "まだ無いファイルを `vi word` で開き、最初に `apple` と続けて打った。そのあと `Esc` を押し、`:wq` と `Enter` で終わった。`word` の中身はどうなっているか。",
       "choices": [
         "`apple` の1行",
@@ -765,7 +795,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`order` には上から `one`、`two`、`three`、`four` の4行がある。`vi order` で開くと、カーソルは1行目にあった。続けて次のように打ち、最後に `Enter` を押した。`order` の行は上からどう並ぶか。",
       "blocks": [
         {
@@ -801,8 +832,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "bash を使っているユーザーが、`crontab -e` や `sudoedit` でいつも `vi` が開くようにしたい。次にログインして開いたシェルでも効くようにするには、どれを実行すればよいか。`VISUAL` は設定されておらず、`~/.bashrc` はすでにあり、対話用のシェルを開くと最後まで読まれる。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "bash を使っているユーザーが、`crontab -e` や `sudoedit` でいつも `vi` が開くようにしたい。次にログインして開いたシェルでも効くようにするには、どれを実行すればよいか。`VISUAL` も `EDITOR` もまだ設定されておらず、`~/.bashrc` はすでにあり、対話用のシェルを開くと最後まで読まれる。",
       "choices": [
         "`export EDITOR=vi`",
         "`echo 'export EDITOR=vi' >> ~/.bashrc`",

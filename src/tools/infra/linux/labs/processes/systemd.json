@@ -79,7 +79,7 @@
         "ask": "`shop` の設定を直したつもりで、`shop` を一度止めて始め直してください。プロセスが新しくなれば成功です。",
         "hint": "`stop` と `start` を1つにまとめた命令があります。",
         "answer": "sudo systemctl restart shop",
-        "check": { "ran": "systemctl\\s+(restart|start)\\s.*shop", "state": "systemctl is-active -q shop && systemctl is-enabled -q shop" },
+        "check": { "state": "systemctl is-active -q shop && systemctl is-enabled -q shop && journalctl -u shop --no-pager | grep -q 'Stopped shop'" },
         "done": "`systemctl status shop` の `Main PID` が、新しい番号に変わっています。"
       },
       {

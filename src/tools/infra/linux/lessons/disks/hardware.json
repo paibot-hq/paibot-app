@@ -304,7 +304,7 @@
           }
         },
         {
-          "code": "# 自動では読み込まない\nblacklist pcspkr",
+          "code": "blacklist pcspkr",
           "lang": "conf",
           "caption": "`/etc/modprobe.d/blacklist.conf` の一部"
         }
@@ -335,7 +335,7 @@
       ],
       "after": [
         "規則のファイルは、名前が `.rules` で終わります。配られたものは `/usr/lib/udev/rules.d/` に、自分で足すものは `/etc/udev/rules.d/` に置きます。同じ名前なら `/etc` のほうが使われます。",
-        "発展：規則は、条件（`==`）と、することを1行に並べます。`KERNEL==\"sd?1\", SUBSYSTEMS==\"usb\", ATTRS{serial}==\"ABC123\", SYMLINK+=\"backup\"` と書けば、その番号のUSBディスクだけに `/dev/backup` という別名が付きます。書いたあとは `sudo udevadm control --reload` で読み直させます。"
+        "発展：規則は、条件（`==`）と、することを1行に並べます。`KERNEL==\"sd?1\", SUBSYSTEMS==\"usb\", ATTRS{serial}==\"ABC123\", SYMLINK+=\"backup\"` と書けば、シリアル番号が `ABC123` のUSBディスクだけ、その1番のパーティションに `/dev/backup` という別名が付きます。書いたあとは `sudo udevadm control --reload` で読み直させます。"
       ]
     },
     {
@@ -435,5 +435,6 @@
     "つながっているものは、ディスクなら `lsblk`、基板の部品なら `lspci`、USBなら `lsusb` で見える。読み書きの入口は `/dev`、情報は `/proc` と `/sys` にある。",
     "動かすのはカーネルモジュール。`lsmod` で見て、`modprobe` で依存ごと付け、`modprobe -r` で外す。残す設定は `/etc/modules-load.d/` と `/etc/modprobe.d/` に書く。",
     "挿した機器は、カーネルが気づき、`udev` が名前と権限を整え、D-Bus がほかのプログラムへ知らせる。止まった場所を順に探せばよい。"
-  ]
+  ],
+  "reviewedAt": "2026-12-23"
 }

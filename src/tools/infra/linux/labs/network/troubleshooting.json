@@ -134,7 +134,7 @@
         "hint": "`nc -vz` でも、`curl` でもかまいません。",
         "answer": "nc -vz example.com 80",
         "check": {
-          "ran": "^(nc|ncat|curl|wget)\\s+.*example\\.com"
+          "ran": "^((nc|ncat)\\s+.*example\\.com\\s+(80|http)\\s*$|(curl|wget)\\s+(?!.*(https:|example\\.com:)).*example\\.com)"
         },
         "done": "名前が引けて、道があり、窓口も開いています。全部の段が通りました。"
       },

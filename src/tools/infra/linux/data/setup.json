@@ -6,7 +6,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "SSH の公開鍵認証で、利用者がサーバーにログインできるようにする。鍵の置き方として正しいものはどれか。",
       "choices": [
         "秘密鍵をサーバーに登録し、公開鍵は手元に置く",
@@ -23,7 +24,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "サーバー 192.168.1.20 の `sshd` は、22番ではなく2222番のポートだけで待っている。pc01 から、利用者 student として、パスワードでログインするコマンドはどれか。",
       "choices": [
         "`ssh -p 2222 student@192.168.1.20`",
@@ -53,7 +55,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "student は、pc01 から `ssh server01` で入り、向こうのシェルで `bash` と打ってもう1つシェルを始めた。ここで `exit` を1回だけ打つと、次に打つコマンドはどこで動くか。",
       "choices": [
         "pc01 の、`ssh` を打ったシェル",
@@ -96,7 +99,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 を、いまから30分後に再起動する予約をしたい。作業中のほかの利用者にも知らせが出るようにする。適切なものはどれか。",
       "choices": [
         "`sudo shutdown -h +30`",
@@ -105,7 +109,7 @@
         "`sudo shutdown -r +30`"
       ],
       "answerIndex": 3,
-      "explanation": "時刻を予約して知らせも出すのは `shutdown` で、再起動は `-r`、30分後は `+30` です。`-h` では、30分後に電源が切れてしまいます。`-c` は予約の取り消しです。`reboot` は予約をする命令ではないので、時刻を待ってはくれません。",
+      "explanation": "時刻を予約して知らせも出すのは `shutdown` で、再起動は `-r`、30分後は `+30` です。`-h` では、30分後に電源が切れてしまいます。`-c` は予約の取り消しです。`reboot` には時刻を渡せないので、`+30` と書いても、すぐに再起動が始まります。",
       "check": {
         "kind": "choice",
         "test": "grep -q MODE=reboot /run/systemd/shutdown/scheduled",
@@ -118,7 +122,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "別の拠点にある、1台の物理サーバーに `ssh` で入り、再起動するつもりで `sudo poweroff` と打ってしまった。接続は切れ、サーバーの電源も切れた。もう一度動かすために必要なことはどれか。",
       "choices": [
         "数分待って、`ssh` でつなぎ直す",
@@ -135,7 +140,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "ISOイメージを正しく書き込んだUSBメモリを挿して電源を入れ直したが、内蔵ディスクに前から入っているOSが、いつもどおり起動した。最初に確かめることとして最も適切なものはどれか。",
       "choices": [
         "内蔵ディスクに、2つめの OS を入れる空きがあるか",
@@ -152,7 +158,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01（Ubuntu 24.04）で、いま動いているカーネルのリリース番号だけを表示したい。適切なコマンドはどれか。",
       "choices": [
         "`uname -m`",
@@ -174,7 +181,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "pc01 で `lsblk` を見ると、次のようだった。`sdd` は、空にしてよいUSBメモリである。ホームにある `linux.iso` を、このUSBメモリから起動できるように書き込むコマンドはどれか。",
       "blocks": [
         {
@@ -182,7 +190,7 @@
           "lang": "shell",
           "run": {
             "setup": "practice-usb plug > /dev/null",
-            "unreal": "USB メモリは練習用のしかけ"
+            "unreal": "USB メモリーは練習用のしかけ"
           }
         }
       ],
@@ -198,7 +206,7 @@
         "kind": "choice",
         "setup": "cd /home/student; seq 40000 > linux.iso; sha256sum linux.iso > /root/sum; chown student: linux.iso; practice-usb plug > /dev/null",
         "test": "[ -b /dev/sdd ] && [ ! -b /dev/sdd1 ] && cd /home/student && sha256sum -c /root/sum",
-        "unreal": "USB メモリは練習用のしかけ"
+        "unreal": "USB メモリーは練習用のしかけ"
       }
     },
     {
@@ -207,7 +215,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`/etc/hostname` に `pc01` と書かれている pc01 で、次の2行を順に実行した。再起動してログインしたあと、`hostname` は何を表示するか。",
       "blocks": [
         {
@@ -239,8 +248,9 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
-      "question": "遠くの部屋に置き、SSH だけで操作するサーバーに Linux を入れる。メモリは 1GB、4年間は入れ直さずに安全の更新を受けたい。また、アプリの記録（`/var/log`）が増えすぎても、`/` の空きがなくならないようにしたい。すべてを満たす計画はどれか。",
+      "published": true,
+      "reviewedAt": "2026-12-23",
+      "question": "遠くの部屋に置き、SSH だけで操作するサーバーに Linux を入れる。メモリーは 1GB、4年間は入れ直さずに安全の更新を受けたい。また、アプリの記録（`/var/log`）が増えすぎても、`/` の空きがなくならないようにしたい。すべてを満たす計画はどれか。",
       "choices": [
         "Ubuntu LTS を、デスクトップなしで入れ、`/` だけを1つの区画にする",
         "半年ごとに出る Ubuntu を、デスクトップなしで入れ、`/` と `/var` を分ける",
@@ -248,7 +258,7 @@
         "Ubuntu LTS を、デスクトップ付きで入れ、`/` と `/var` を分ける"
       ],
       "answerIndex": 2,
-      "explanation": "LTS は標準で5年の保守があるので、4年の条件を満たします。半年ごとの版は保守が1年に満たず、途中で入れ替えが要ります。`/` だけの区画では、`/var/log` が増えると `/` の空きもなくなります。SSH だけで使うなら、デスクトップは少ないメモリを圧迫するだけなので入れません。"
+      "explanation": "LTS は標準で5年の保守があるので、4年の条件を満たします。半年ごとの版は保守が1年に満たず、途中で入れ替えが要ります。`/` だけの区画では、`/var/log` が増えると `/` の空きもなくなります。SSH だけで使うなら、デスクトップは少ないメモリーを圧迫するだけなので入れません。"
     },
     {
       "id": "setup-011",
@@ -256,7 +266,8 @@
       "setId": "1",
       "position": 1,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "KDE Plasma を使っている PC で、電源を入れても、利用者名とパスワードを入れる画面が現れず、文字だけのログインになった。文字のほうからはログインでき、Plasma のファイルもそろっている。まず状態を調べるべきソフトはどれか。",
       "choices": [
         "XWayland",
@@ -273,7 +284,8 @@
       "setId": "1",
       "position": 2,
       "tier": 1,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Wayland で動く GNOME にログインし、X11 だけに対応した古い画像編集アプリを起動した。ふつうはどうなるか。",
       "choices": [
         "XWayland を通して、ほかの窓と並んで表示される",
@@ -290,7 +302,8 @@
       "setId": "1",
       "position": 3,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "デスクトップの端末アプリで環境変数を調べたら、次のように出た。ここから、X11 だけに対応したアプリを起動する。アプリがつなぐ先はどれか。",
       "blocks": [
         {
@@ -316,7 +329,8 @@
       "setId": "1",
       "position": 4,
       "tier": 2,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "`bash` で作業している。変数 `DISPLAY` は、いま設定されていない。このあと同じシェルから起動する X11 のアプリすべてに、`:1` の画面を使わせたい。1回だけ打っておくコマンドはどれか。",
       "choices": [
         "`DISPLAY=:1`",
@@ -337,7 +351,8 @@
       "setId": "1",
       "position": 5,
       "tier": 3,
-      "published": false,
+      "published": true,
+      "reviewedAt": "2026-12-23",
       "question": "Wayland の GNOME で、X11 だけに対応した画面録画アプリを使った。同じ X11 用の電卓の窓は映るのに、Wayland に対応したブラウザーの窓は映らない。考えられる原因はどれか。",
       "choices": [
         "ブラウザーが GDM の管理の外で起動されているから",
