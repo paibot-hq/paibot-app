@@ -35,6 +35,15 @@ export function replaceLets(code: string, values: Record<string, string>): strin
   return list.join('\n');
 }
 
+// The same text, spaces aside. A number is the same when it is written the same (05 is not 5, 3.50 not 3.5: how to show it is asked for),
+// but for what adding up in another order leaves far behind the point (0.30000000000000004).
+const NUMBER = /\d+(?:\.\d+)?/g, LONG = /\.\d{10}/;
+export function alike(want: string, got: string) {
+  if (!sameText(want, got)) return false;
+  const a = want.normalize('NFKC').match(NUMBER) ?? [], b = got.normalize('NFKC').match(NUMBER) ?? [];
+  return a.every((n, at) => n === b[at] || LONG.test(n) || LONG.test(b[at]));
+}
+
 const show = (text: string, limit = 600) => (text.length <= limit ? text : `${text.slice(0, limit)} …`);
 const failure = (error: NonNullable<RustRun['error']>) => error.kind === 'compile' ? `コンパイルできません\n${error.text.split('\n\n')[0]}` : error.text;
 
@@ -44,10 +53,10 @@ export function judgeRust(rust: Rust, code: string, spec: RustSpec, mine: RustRu
   const add = (label: string, ok: boolean, want: string, got: string) => items.push({ label, ok, want: { text: want || '（何も出ない）' }, got: { text: got || '（何も出ていない）' } });
   if (mine.error) return { ok: false, items: [{ label: '実行', ok: false, want: { text: 'エラーなく動く' }, got: { text: failure(mine.error) } }] };
   if (spec.out) {
-    const want = rust.run(spec.solution).out, ok = sameText(want, mine.out);
+    const want = rust.run(spec.solution).out, ok = alike(want, mine.out);
     add('画面に出る文字', ok, show(want.trimEnd()), show(mine.out.trimEnd()));
     if (!ok && !mine.out.trim()) note = '何も表示されていません。println!( ) で表示しましたか？';
-    else if (!ok && sameText(want.replace(/[ \t]/g, ''), mine.out.replace(/[ \t]/g, ''))) note = '空白の入れ方だけが違います。';
+    else if (!ok && alike(want.replace(/[ \t]/g, ''), mine.out.replace(/[ \t]/g, ''))) note = '空白の入れ方だけが違います。';
   }
   if (spec.tests?.length) {
     const values = (program: string) => { const run = rust.run(program); return { run, got: [...run.out.matchAll(new RegExp(`${START}(\\d+) ([\\s\\S]*?)${END}`, 'g'))].map(match => match[2]) }; };
@@ -56,7 +65,7 @@ export function judgeRust(rust: Rust, code: string, spec: RustSpec, mine: RustRu
     const compile = run.error?.kind === 'compile' ? run.error : undefined;
     const broken = compile ? spec.tests.findIndex((_, at) => compile.text.includes(`main.rs:${first + at}:`)) : -1;
     spec.tests.forEach((test, at) => {
-      if (at < got.length) return add(words(test), sameText(want[at], got[at]), show(want[at]), show(got[at]));
+      if (at < got.length) return add(words(test), alike(want[at], got[at]), show(want[at]), show(got[at]));
       // Only the test that broke is told; the ones after it were not reached, the ones before it (a program that does not compile) may be right.
       if (compile ? at !== Math.max(broken, 0) : at > got.length) return;
       add(words(test), false, show(want[at] ?? ''), run.error ? failure(run.error) : '（途中で終わりました）');
@@ -71,7 +80,7 @@ export function judgeRust(rust: Rust, code: string, spec: RustSpec, mine: RustRu
     const changed = replaceLets(code, values);
     if (changed === null) continue;
     const want = rust.run(replaceLets(spec.solution, values)!), got = rust.run(changed);
-    add(`${Object.entries(values).map(([name, value]) => `${name} = ${value}`).join('、')} に変えたとき`, !got.error && sameText(want.out, got.out), show(want.out.trimEnd()), got.error ? failure(got.error) : show(got.out.trimEnd()));
+    add(`${Object.entries(values).map(([name, value]) => `${name} = ${value}`).join('、')} に変えたとき`, !got.error && alike(want.out, got.out), show(want.out.trimEnd()), got.error ? failure(got.error) : show(got.out.trimEnd()));
   }
   const ok = items.length > 0 && items.every(item => item.ok);
   if (!ok && !note && items[0]?.ok && spec.set && !spec.tests) note = '最初の値では合っていますが、値を変えると違う結果になりました。';

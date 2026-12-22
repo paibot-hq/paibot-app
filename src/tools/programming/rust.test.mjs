@@ -5,7 +5,7 @@ import test from 'node:test';
 import { rustLibrary, rustMiri } from '../../../scripts/lib/rust-files.mjs';
 import { explainError } from './explain-error.ts';
 import { checkLessons, lessonIds } from './rust/check.mjs';
-import { judgeRust, replaceLets } from './rust/judge.ts';
+import { alike, judgeRust, replaceLets } from './rust/judge.ts';
 import { rust, unpack } from './rust/miri.ts';
 
 const miri = new WebAssembly.Module(rustMiri()), library = rustLibrary().map(([name, bytes]) => [name, shared(bytes)]);
@@ -29,6 +29,7 @@ test('Rust: errors name their line and are explained, a program that gives up ke
 });
 
 test('Rust: the judge', () => {
+  assert.ok(alike('0.3 a', '0.30000000000000004  a\n') && !alike('9:05', '9:5') && !alike('3.5', '3.50') && !alike('1', '2'));
   const spec = { solution: 'fn len(s: &str) -> usize { s.len() }\nfn main() { println!("{}", len("abc")); }', out: true, tests: ['len("ab")', '{ let s = String::from("a"); let n = len(&s); (s, n) } // 貸したあとも使える'] };
   assert.ok(judgeRust(machine, spec.solution, spec).ok);
   assert.ok(judgeRust(machine, 'fn len(s: &str) -> usize { println!("数えます"); s.bytes().count() }\nfn main() { println!("3"); }', spec).ok, 'what a tested function prints is not output');
