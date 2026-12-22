@@ -10,7 +10,7 @@ export default {
     {
       heading: '入力欄の中身を読む',
       blocks: [
-        '入力欄は `<input>` という要素です。打たれた文字は `.value` で読みます。`textContent` ではありません。',
+        '入力欄は `<input>` という要素です。打たれた文字は `.value` で読みます。`textContent` ではありません。`<input>` は中に何も囲まないので、閉じる `</input>` は書きません。',
         { page: '<input id="name" placeholder="お名前">\n<button id="ok">決定</button>\n<p id="out"></p>', code: 'document.querySelector("#ok").addEventListener("click", () => {\n  const name = document.querySelector("#name").value;\n  document.querySelector("#out").textContent = `${name}さん、はじめまして`;\n});', visits: [{ input: ['#name', 'あおい'] }, { click: '#ok' }], look: 'あおいさん、はじめまして' },
         { trap: '`.value` を読むのは、**押されたとき**です。`const name = …value;` を関数の外に書くと、まだ何も打たれていない、はじめの空の文字を読んでしまいます。' },
         '`.value = ""` と入れれば、欄を空にできます。',
@@ -18,7 +18,7 @@ export default {
       exercise: {
         id: 'tax', title: '税込みを計算する',
         page: '<input id="price" type="number" placeholder="税抜きの値段">\n<button id="calc">計算</button>\n<p id="result"></p>',
-        task: ['`#calc` を押したら、`#price` に打たれた値段の 10% 税込み（四捨五入）を、`#result` に「550円」の形で出してください。'],
+        task: ['`#calc` を押したら、`#price` に打たれた値段の 10% 税込み（四捨五入）を、`#result` に「550円」の形で出してください。値段は、いつも入っているものとします。'],
         start: '\n',
         answer: 'document.querySelector("#calc").addEventListener("click", () => {\n  const price = Number(document.querySelector("#price").value);\n  document.querySelector("#result").textContent = `${Math.round(price * 1.1)}円`;\n});',
         explain: '`type="number"` の欄でも、`.value` で返ってくるのは文字です。`Number( )` で数にしてから計算します。',
@@ -62,7 +62,7 @@ export default {
       exercise: {
         id: 'signup', title: '予約の受付',
         page: '<input id="people" type="number" placeholder="人数">\n<label><input id="agree" type="checkbox"> キャンセルの決まりを読みました</label>\n<button id="book">予約する</button>\n<p id="message"></p>',
-        task: ['`#book` を押したら、上から順に確かめて `#message` に出してください。', '人数が空なら「人数を入れてください」。1より小さいか 8 より大きければ「1〜8人で入れてください」。`#agree` にチェックがなければ「決まりを確認してください」。', '全部よければ「4人で予約しました」の形にします。'],
+        task: ['`#book` を押したら、上から順に確かめて `#message` に出してください。', '人数が空なら「人数を入れてください」。1より小さいか 8 より大きければ「1〜8人で入れてください」。`#agree` にチェックがなければ「決まりを確認してください」。', '全部よければ「4人で予約しました」の形にします。人数は整数だけが打たれるものとします。'],
         start: 'const message = document.querySelector("#message");\n\n',
         answer: 'const message = document.querySelector("#message");\n\ndocument.querySelector("#book").addEventListener("click", () => {\n  const text = document.querySelector("#people").value;\n  const people = Number(text);\n  if (text === "") {\n    message.textContent = "人数を入れてください";\n    return;\n  }\n  if (people < 1 || people > 8) {\n    message.textContent = "1〜8人で入れてください";\n    return;\n  }\n  if (!document.querySelector("#agree").checked) {\n    message.textContent = "決まりを確認してください";\n    return;\n  }\n  message.textContent = `${people}人で予約しました`;\n});',
         explain: '空の文字を `Number( )` にすると 0 になるので、空かどうかは文字のうちに調べます。',
@@ -86,7 +86,7 @@ export default {
       wrong: ['document.querySelector("#clear").addEventListener("click", () => {\n  document.querySelector("#memo").textContent = "";\n});'],
     },
     {
-      id: 'bmi', level: 2, title: '2つの欄から計算する',
+      id: 'speed', level: 2, title: '2つの欄から計算する',
       page: '<input id="distance" type="number" placeholder="距離（km）">\n<input id="minutes" type="number" placeholder="時間（分）">\n<p id="speed">時速 --km</p>',
       task: ['どちらの欄に打っても、すぐに時速を計算して `#speed` に出してください。小数第1位までで「時速 12.0km」の形です。', '時速は「距離 ÷ 分 × 60」です。どちらかが空か0のときは「時速 --km」とします。'],
       start: '\n',

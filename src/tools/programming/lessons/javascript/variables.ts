@@ -41,7 +41,7 @@ export default {
       ],
       exercise: {
         id: 'points', title: 'ポイントをためる',
-        task: ['`points` は、いまのポイントです。買い物で 150 増え、そのあと半分を使いました。', '残ったポイントを表示してください。`points` を入れ直しながら計算します。'],
+        task: ['`points` は、いまのポイントです。買い物で 150 増え、そのあと半分を使いました。', '残ったポイントを表示してください。`points` を入れ直しながら計算します。1行目も、必要なら直してください。'],
         start: 'const points = 250;\n\nconsole.log(points);\n',
         answer: 'let points = 250;\n\npoints += 150;\npoints = points / 2;\nconsole.log(points);',
         explain: '入れ直すので、`const` を `let` に変えます。250 → 400 → 200 と動きます。',

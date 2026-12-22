@@ -86,7 +86,7 @@ export default {
     },
     {
       id: 'fee', level: 2, title: '送料の計算',
-      task: ['配送方法の型 `Delivery` と、送料を返す関数 `fee` を作ってください。', '`{ way: "pickup" }`（店で受け取り）は 0円、`{ way: "home"; km: number }`（自宅へ）は 300円＋1kmごとに50円、`{ way: "overseas"; country: string }`（海外）は 3000円です。'],
+      task: ['配送方法の型 `Delivery` と、送料を返す関数 `fee` を作ってください。', '`{ way: "pickup" }`（店で受け取り）は 0円、`{ way: "home"; km: number }`（自宅へ）は 300円に、`km` × 50円を足した金額、`{ way: "overseas"; country: string }`（海外）は 3000円です。'],
       start: '\nconsole.log(fee({ way: "pickup" }), fee({ way: "home", km: 4 }), fee({ way: "overseas", country: "台湾" }));\n',
       answer: 'type Delivery =\n  | { way: "pickup" }\n  | { way: "home"; km: number }\n  | { way: "overseas"; country: string };\nconst fee = (delivery: Delivery): number => {\n  switch (delivery.way) {\n    case "pickup":\n      return 0;\n    case "home":\n      return 300 + delivery.km * 50;\n    case "overseas":\n      return 3000;\n  }\n};\n\nconsole.log(fee({ way: "pickup" }), fee({ way: "home", km: 4 }), fee({ way: "overseas", country: "台湾" }));',
       explain: '`km` が使えるのは `case "home":` の中だけ。型が、計算に使える材料を教えてくれます。',

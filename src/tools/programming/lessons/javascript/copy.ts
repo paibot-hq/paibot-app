@@ -54,7 +54,7 @@ export default {
     {
       heading: 'ないかもしれないもの、?. と ??',
       blocks: [
-        '途中がないかもしれないときは、`.` のかわりに `?.` を使います。なければそこで止まり、`undefined` になります。',
+        '途中がないかもしれないときは、`.` のかわりに `?.` を使います。なければそこで止まり、`undefined` になります。番号で取り出すときは、`list?.[0]` と `[ ]` の前に `?.` を置きます。',
         { code: 'const user = { name: "あおい" };\nconsole.log(user.address?.city);\nconsole.log(user.address?.city ?? "未登録");', prints: 'undefined\n未登録' },
         '`??` は「左が `null` か `undefined` なら、右を使う」です。',
         { code: 'const user = { name: "あおい" };\nconsole.log(user.address.city);', fails: "TypeError: Cannot read properties of undefined (reading 'city')" },
@@ -63,7 +63,7 @@ export default {
       ],
       exercise: {
         id: 'safe-read', title: 'こわれた返事でも止まらない',
-        task: ['AIの返事から文を取り出す関数 `textOf` を作ってください。文は `response.choices` の0番目の `message.content` にあります。', '途中のどれかがなければ、「（返事がありません）」を返します。'],
+        task: ['AIの返事から文を取り出す関数 `textOf` を作ってください。文は `response.choices` の0番目の `message.content` にあります。', '途中のどれかがなければ、「（返事がありません）」を返します。空の文字 `""` が返ってきたときは、そのまま `""` を返します。'],
         start: 'const textOf = (response) => {\n  return response.choices[0].message.content;\n};\n\nconsole.log(textOf({ choices: [{ message: { content: "やあ" } }] }));\nconsole.log(textOf({}));\n',
         answer: 'const textOf = (response) => {\n  return response?.choices?.[0]?.message?.content ?? "（返事がありません）";\n};\n\nconsole.log(textOf({ choices: [{ message: { content: "やあ" } }] }));\nconsole.log(textOf({}));',
         explain: '配列の番号の前にも `?.` をつけられます（`?.[0]`）。どこで切れても、最後の `??` が受け止めます。',
@@ -99,11 +99,11 @@ export default {
     },
     {
       id: 'merge-options', level: 3, title: '標準の設定に上書きする',
-      task: ['AIを呼び出す関数には、たくさんの設定があります。渡さなかったものは標準の値にしたいところです。', '渡された `options` を標準の設定に上書きして返す関数 `makeOptions` を作ってください。標準は `temperature` が 0.7、`maxTokens` が 1000、`stop` が空の配列です。', '何も渡さずに呼んでも動くようにし、`temperature: 0` のような値もきちんと使います。'],
+      task: ['AIを呼び出す関数には、たくさんの設定があります。渡さなかったものは標準の値にしたいところです。', '渡された `options` を標準の設定に上書きして返す関数 `makeOptions` を作ってください。標準は `temperature` が 0.7、`maxTokens` が 1000、`stop` が空の配列です。標準にない名前の設定も、そのまま残します。', '何も渡さずに呼んでも動くようにし、`temperature: 0` のような値もきちんと使います。'],
       start: '\nconsole.log(makeOptions({ temperature: 0 }));\nconsole.log(makeOptions());\n',
       answer: 'const makeOptions = (options = {}) => ({\n  temperature: 0.7,\n  maxTokens: 1000,\n  stop: [],\n  ...options,\n});\n\nconsole.log(makeOptions({ temperature: 0 }));\nconsole.log(makeOptions());',
       explain: '後に書いたほうが残るので、標準の値を先に、渡された設定を後に広げます。オブジェクトをそのまま返すアロー関数は、`({ … })` と `( )` で囲みます。',
-      hints: ['標準の値を書いたオブジェクトの**最後**に `...options` を置きます。', '何も渡されないときのために `options = {}` とします。'],
+      hints: ['標準の値を書いたオブジェクトの**最後**に `...options` を置きます。', '`=>` のすぐ後ろでオブジェクトを返すときは、`({ … })` と `( )` で囲みます。', '何も渡されないときのために `options = {}` とします。'],
       check: { tests: ['makeOptions({ temperature: 0 })', 'makeOptions()', 'makeOptions({ maxTokens: 50, stop: ["。"], model: "small" })'] },
       right: ['function makeOptions(options) {\n  const base = { temperature: 0.7, maxTokens: 1000, stop: [] };\n  return Object.assign(base, options);\n}'],
       wrong: ['const makeOptions = (options = {}) => ({ ...options, temperature: 0.7, maxTokens: 1000, stop: [] });', 'const makeOptions = (options = {}) => ({\n  ...options,\n  temperature: options.temperature || 0.7,\n  maxTokens: options.maxTokens || 1000,\n  stop: options.stop || [],\n});'],

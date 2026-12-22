@@ -85,7 +85,7 @@ export default {
     },
     {
       id: 'max', level: 2, title: 'いちばん大きい数を見つける',
-      task: ['`numbers` の中でいちばん大きい数を、くり返しと `if` で見つけて表示してください。マイナスの数だけのときも正しく動くようにします。'],
+      task: ['`numbers` の中でいちばん大きい数を、くり返しと `if` で見つけて表示してください。マイナスの数だけのときも正しく動くようにします。数は1つ以上あるものとします。'],
       start: 'const numbers = [12, 45, 7, 30];\n\nlet best = 0;\n\nconsole.log(best);\n',
       answer: 'const numbers = [12, 45, 7, 30];\n\nlet best = numbers[0];\nfor (const n of numbers) {\n  if (n > best) {\n    best = n;\n  }\n}\nconsole.log(best);',
       explain: '「いまのところの1位」を持っておき、もっと大きいものが来たら入れかえます。はじめを0にすると、マイナスだけのときに0が残るので、1つ目の値から始めます。',

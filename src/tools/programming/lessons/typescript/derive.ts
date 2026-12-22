@@ -20,7 +20,7 @@ export default {
       ],
       exercise: {
         id: 'sort-by', title: '項目の名前でならべかえる',
-        task: ['配列と項目の名前 `key` を渡すと、その項目の**小さい順**にならべた新しい配列を返す関数 `sortBy` を作ってください。', '`key` には、実際にある項目の名前だけを渡せるようにします。大小は `<` と `>` で比べ、もとの配列は変えません。'],
+        task: ['配列と項目の名前 `key` を渡すと、その項目の**小さい順**にならべた新しい配列を返す関数 `sortBy` を作ってください。', '`key` には、実際にある項目の名前だけを渡せるようにします。大小は `<` と `>` で比べ、もとの配列は変えません。同じ値のときは、もとの順のままにします。'],
         start: 'const rooms = [\n  { name: "B館", size: 20, rent: 78000 },\n  { name: "C館", size: 40, rent: 95000 },\n  { name: "A館", size: 25, rent: 62000 },\n];\n\n\nconsole.log(sortBy(rooms, "rent").map((room) => room.name));\nconsole.log(sortBy(rooms, "name").map((room) => room.name));\n',
         answer: 'const rooms = [\n  { name: "B館", size: 20, rent: 78000 },\n  { name: "C館", size: 40, rent: 95000 },\n  { name: "A館", size: 25, rent: 62000 },\n];\n\nconst sortBy = <T>(list: T[], key: keyof T): T[] => {\n  return list.toSorted((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));\n};\n\nconsole.log(sortBy(rooms, "rent").map((room) => room.name));\nconsole.log(sortBy(rooms, "name").map((room) => room.name));',
         explain: '`"rant"` と打ちまちがえても、その場でエラーになります。JavaScript なら、`undefined` どうしを比べて、何も起きないだけでした。',
@@ -69,7 +69,7 @@ export default {
         start: 'const MENU = { カレー: 900, うどん: 600, お茶: 200 };\n\n\nconsole.log(total(["カレー", "お茶"]));\n',
         answer: 'const MENU = { カレー: 900, うどん: 600, お茶: 200 };\n\ntype Dish = keyof typeof MENU;\nconst total = (dishes: Dish[]): number => dishes.reduce((sum, dish) => sum + MENU[dish], 0);\n\nconsole.log(total(["カレー", "お茶"]));',
         explain: '`typeof MENU` で「値の型」にして、`keyof` で「項目の名前」にします。右から左へ読みます。',
-        hints: ['`keyof typeof MENU` で、商品名のどれかになります。'],
+        hints: ['`typeof MENU` で「`MENU` の型」になります。その項目の名前を取るのが `keyof` です。', '2つをつなげて `keyof typeof MENU` と書きます。商品名のどれか、になります。'],
         check: { out: true, tests: ['total([])', 'total(["うどん", "うどん"])'], types: { ok: ['const d: Dish = "うどん";'], no: ['const d: Dish = "そば";', 'total(["ラーメン"]);'] } },
         right: ['const MENU = { カレー: 900, うどん: 600, お茶: 200 };\ntype Menu = typeof MENU;\ntype Dish = keyof Menu;\nfunction total(dishes: Dish[]) {\n  let sum = 0;\n  for (const dish of dishes) sum += MENU[dish];\n  return sum;\n}\nconsole.log(total(["カレー", "お茶"]));'],
         wrong: ['const MENU: Record<string, number> = { カレー: 900, うどん: 600, お茶: 200 };\ntype Dish = keyof typeof MENU;\nconst total = (dishes: Dish[]): number => dishes.reduce((sum, dish) => sum + MENU[dish], 0);\nconsole.log(total(["カレー", "お茶"]));'],
@@ -90,7 +90,7 @@ export default {
     },
     {
       id: 'is-label', level: 2, title: '選択肢に入っているか',
-      task: ['`SIZES` の配列から型 `Size` を作ってください。', '文字を渡すと、`SIZES` に入っていればその `Size` を、なければ `null` を返す関数 `toSize` も作ります。', '配列を `find` で探すと、見つかったものの型は `Size` になります。'],
+      task: ['`SIZES` の配列から型 `Size` を作ってください。', '文字を渡すと、`SIZES` に入っていればその `Size` を、なければ `null` を返す関数 `toSize` も作ります。', '配列を `find` で探すと、見つかったものの型は `Size`、見つからなければ `undefined` になります。'],
       start: 'const SIZES = ["S", "M", "L"] as const;\n\n\nconsole.log(toSize("M"), toSize("XL"));\n',
       answer: 'const SIZES = ["S", "M", "L"] as const;\n\ntype Size = (typeof SIZES)[number];\nconst toSize = (text: string): Size | null => SIZES.find((size) => size === text) ?? null;\n\nconsole.log(toSize("M"), toSize("XL"));',
       explain: '外から来たただの文字を、確かめて `Size` にしました。返ってきたものは、もう安心して使えます。',

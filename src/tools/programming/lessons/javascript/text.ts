@@ -13,12 +13,12 @@ export default {
         '文字の値を**文字列**といいます。`.length` で長さが、`.slice(始め, 終わり)` で一部が分かります。',
         { code: 'const title = "東京の桜が満開に";\nconsole.log(title.length);\nconsole.log(title.slice(0, 2));\nconsole.log(title.slice(3));', prints: '8\n東京\n桜が満開に' },
         '番号は **0から**数えます。`slice(0, 2)` は「0番目から、2番目の**手前**まで」です。終わりを書かなければ、最後まで取り出します。',
-        { table: { head: ['書き方', 'できること'], rows: [['`text.includes("桜")`', '入っているか（`true` か `false`）'], ['`text.indexOf("桜")`', '何番目にあるか（なければ -1）'], ['`text.replaceAll("、", " ")`', '全部おきかえた文字列を作る'], ['`text.trim()`', '前後の空白を取った文字列を作る'], ['`text.split("、")`', '区切りで切り分ける'], ['`text.toUpperCase()`', '英字を大文字にした文字列を作る']] } },
+        { table: { head: ['書き方', 'できること'], rows: [['`text.includes("桜")`', '入っているか（`true` か `false`）'], ['`text.indexOf("桜")`', '何番目にあるか（なければ -1）'], ['`text.replaceAll("、", " ")`', '全部おきかえた文字列を作る（`""` におきかえると、消える）'], ['`text.trim()`', '前後の空白を取った文字列を作る'], ['`text.split("、")`', '区切りで切り分ける'], ['`text.toUpperCase()`', '英字を大文字にした文字列を作る']] } },
         { trap: 'どれも**新しい文字列を作る**だけで、もとの文字列は変わりません。結果を使うには、`const clean = text.trim();` のように名前をつけます。' },
       ],
       exercise: {
         id: 'headline', title: '見出しを短くする',
-        task: ['`title` の最初の10文字に「…」をつけたものを表示してください。'],
+        task: ['`title` の最初の10文字に「…」をつけたものを表示してください。`title` は10文字より長いものとします。'],
         start: 'const title = "人工知能が書いた小説、文学賞の一次選考を通過";\n\n',
         answer: 'const title = "人工知能が書いた小説、文学賞の一次選考を通過";\n\nconsole.log(title.slice(0, 10) + "…");',
         explain: '文字列どうしを `+` でつなぐと、1つの文字列になります。',
@@ -87,7 +87,7 @@ export default {
     },
     {
       id: 'mask', level: 2, title: '名前をかくす',
-      task: ['`name` の最初の1文字だけを残して、あとを `*` にして表示してください。`"さとう"` なら `"さ**"` です。', '`"*".repeat(3)` は `"***"` になります。'],
+      task: ['`name` の最初の1文字だけを残して、あとを `*` にして表示してください。`name` は1文字以上です。`"さとう"` なら `"さ**"` です。', '`"*".repeat(3)` は `"***"` になります。'],
       start: 'const name = "さとう";\n\n',
       answer: 'const name = "さとう";\n\nconsole.log(name[0] + "*".repeat(name.length - 1));',
       explain: '`name[0]` は0番目の1文字です。残りは「長さ − 1」文字あるので、その数だけ `*` をくり返します。',
@@ -98,7 +98,7 @@ export default {
     },
     {
       id: 'yen', level: 3, title: '「1,200円」を数にする',
-      task: ['`text` は「1,200円」のような文字です。これを数にして、10%の税をたした金額を表示してください。小数になったら四捨五入します。'],
+      task: ['`text` は「1,200円」のような文字です。これを数にして、10%の税をたした金額を、数だけ表示してください。小数になったら四捨五入します。'],
       start: 'const text = "1,200円";\n\n',
       answer: 'const text = "1,200円";\n\nconst price = Number(text.replaceAll(",", "").replaceAll("円", ""));\nconsole.log(Math.round(price * 1.1));',
       explain: '集めてきたデータは、このままでは計算できない形をしていることがよくあります。AIに渡す前の「前処理」も、多くはこういう地道な変換です。',

@@ -77,11 +77,11 @@ export default {
   practice: [
     {
       id: 'missing-field', level: 1, title: '足りない項目を足す',
-      task: ['型のエラーを読んで、`user` に足りない項目を足してください。値は、まちがっていなければ何でもかまいませんが、`age` は 20 にします。'],
+      task: ['型のエラーを読んで、`user` に足りない項目を足してください。`age` は 20、`tags` は空の配列にします。'],
       start: 'type User = { name: string; age: number; tags: string[] };\n\nconst user: User = { name: "ゆう" };\nconsole.log(user.name, user.age, user.tags.length);\n',
       answer: 'type User = { name: string; age: number; tags: string[] };\n\nconst user: User = { name: "ゆう", age: 20, tags: [] };\nconsole.log(user.name, user.age, user.tags.length);',
       explain: 'JavaScript のままだと、`user.tags.length` のところで動きが止まります。',
-      hints: ['`tags` は文字の配列です。空の `[]` でもかまいません。'],
+      hints: ['空の配列は `[]` です。'],
       check: { tests: ['user.name', 'user.age', 'Array.isArray(user.tags)'], types: { ok: ['const u: User = user;'], no: ['const u: User = { name: "a" };'] } },
       right: ['type User = { name: string; age: number; tags: string[] };\nconst user: User = { name: "ゆう", age: 20, tags: ["ai"] };\nconsole.log(user.name, user.age, user.tags.length);'],
       wrong: ['type User = { name: string; age?: number; tags?: string[] };\nconst user: User = { name: "ゆう", age: 20, tags: [] };\nconsole.log(user.name, user.age);'],

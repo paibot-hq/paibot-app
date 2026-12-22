@@ -33,6 +33,7 @@ export default {
       blocks: [
         { code: 'const list = ["牛乳", "卵"];\nlist.push("パン");\nlist[0] = "豆乳";\nconsole.log(list);\nconst last = list.pop();\nconsole.log(last, list);', prints: "[ '豆乳', '卵', 'パン' ]\nパン [ '豆乳', '卵' ]" },
         { table: { head: ['書き方', 'すること'], rows: [['`list.push(値)`', '最後に足す'], ['`list.pop()`', '最後の1つを取り除いて返す'], ['`list.unshift(値)`', '最初に足す'], ['`list.shift()`', '最初の1つを取り除いて返す'], ['`list.splice(1, 2)`', '1番目から2個を取り除く']] } },
+        '配列を表示すると、中の文字は `\'` で囲まれて出ます。`"` で書いても `\'` で書いても、同じ文字です。',
         '`const` で作った配列でも、中身は足したり消したりできます。`const` が禁じているのは、`list = 別の配列` と**名前をつけ直すこと**だけです。',
         { trap: '`push` は配列そのものを変えて、新しい**個数**を返します。`const list2 = list.push("パン");` と書くと、`list2` は配列ではなく数になります。' },
       ],
@@ -52,8 +53,8 @@ export default {
       heading: '探す、つなげる',
       blocks: [
         { code: 'const tags = ["ai", "web", "math"];\nconsole.log(tags.includes("web"));\nconsole.log(tags.indexOf("math"));\nconsole.log(tags.join(" / "));\nconsole.log(tags.slice(0, 2));', prints: "true\n2\nai / web / math\n[ 'ai', 'web' ]" },
-        '`includes` は入っているか、`indexOf` は何番目か（なければ -1）、`join` は区切りを入れて1つの文字列にします。`slice` は文字列のときと同じで、もとの配列は変えません。',
-        '逆に、文字列を配列にするのが前回の表にあった `split` です。`"a,b,c".split(",")` は `["a", "b", "c"]` になります。',
+        '`includes` は入っているか、`indexOf` は何番目か（なければ -1）、`join` は区切りを入れて1つの文字列にします。`slice` は文字列のときと同じで、もとの配列は変えません。`slice(-2)` のようにマイナスの数を渡すと「最後の2つ」です。',
+        '逆に、文字列を配列にするのが文字列の回の表にあった `split` です。`"a,b,c".split(",")` は `["a", "b", "c"]` になります。',
       ],
       exercise: {
         id: 'add-once', title: '同じものは2回入れない',
@@ -81,7 +82,7 @@ export default {
     },
     {
       id: 'remove', level: 2, title: '名前を指定して消す',
-      task: ['`todos` から `done` と同じものを1つ取り除いて、残りを表示してください。', '`done` が入っていなければ、何も取り除きません。'],
+      task: ['`todos` から `done` と同じもの（最初に見つかった1つ）を取り除いて、残りを表示してください。', '`done` が入っていなければ、何も取り除きません。'],
       start: 'const todos = ["洗濯", "買い物", "掃除"];\nconst done = "買い物";\n\nconsole.log(todos);\n',
       answer: 'const todos = ["洗濯", "買い物", "掃除"];\nconst done = "買い物";\n\nconst at = todos.indexOf(done);\nif (at !== -1) {\n  todos.splice(at, 1);\n}\nconsole.log(todos);',
       explain: '見つからないときの `indexOf` は -1 です。`splice(-1, 1)` は「最後の1つを消す」という意味になるので、確かめずに使うと、関係ないものが消えます。',
@@ -92,7 +93,7 @@ export default {
     },
     {
       id: 'recent', level: 3, title: '直近の会話だけを残す',
-      task: ['AIとの会話は、長くなりすぎると渡しきれないので、最近のものだけを残します。', '`messages` に `newest` を足してから、**最後の3つだけ**を表示してください。3つより少ないときは、あるだけ全部です。'],
+      task: ['AIとの会話は、長くなりすぎると渡しきれないので、最近のものだけを残します。', '`messages` に `newest` を足してから、**最後の3つだけ**の配列を表示してください。3つより少ないときは、あるだけ全部です。'],
       start: 'const messages = ["こんにちは", "やあ", "天気は？", "晴れです"];\nconst newest = "ありがとう";\n\n',
       answer: 'const messages = ["こんにちは", "やあ", "天気は？", "晴れです"];\nconst newest = "ありがとう";\n\nmessages.push(newest);\nconsole.log(messages.slice(-3));',
       explain: '`slice` にマイナスの数を渡すと、後ろから数えます。`slice(-3)` は「最後の3つ」で、足りなければあるだけ返ります。',

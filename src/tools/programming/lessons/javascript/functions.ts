@@ -99,7 +99,7 @@ export default {
     },
     {
       id: 'similarity', level: 3, title: '2つの文の近さ',
-      task: ['検索やAIは、文どうしの「近さ」を数にして比べます。そのいちばん簡単な形を作ります。', '半角の空白で区切った2つの文を渡すと、「`a` の単語のうち、`b` にも出てくる単語の割合（0〜1）」を返す関数 `overlap(a, b)` を作ってください。'],
+      task: ['検索やAIは、文どうしの「近さ」を数にして比べます。そのいちばん簡単な形を作ります。', '半角の空白で区切った2つの文を渡すと、「`a` の単語のうち、`b` にも出てくる単語の割合（0〜1）」を返す関数 `overlap(a, b)` を作ってください。', '単語どうしがぴったり同じときだけ数えます（「猫」と「子猫」は別です）。`a` に同じ単語が2回あれば、2つと数えます。空の文は渡されません。'],
       start: '\nconsole.log(overlap("今日 は 天気 が いい", "明日 は 天気 が 悪い"));\n',
       answer: 'const overlap = (a, b) => {\n  const words = a.split(" ");\n  const others = b.split(" ");\n  let count = 0;\n  for (const word of words) {\n    if (others.includes(word)) count++;\n  }\n  return count / words.length;\n};\n\nconsole.log(overlap("今日 は 天気 が いい", "明日 は 天気 が 悪い"));',
       explain: '5語のうち「は・天気・が」の3語が重なるので 0.6 です。本物のAIは、単語の意味まで数にして比べます。',

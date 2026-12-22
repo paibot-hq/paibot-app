@@ -15,7 +15,7 @@ export default {
         'もとの配列は変わりません。個数も必ず同じです。',
         'オブジェクトの配列から、見せる文を作るのにもよく使います。',
         { code: 'const rooms = [{ name: "みどり荘", rent: 62000 }, { name: "駅前ハイツ", rent: 78000 }];\nconsole.log(rooms.map((room) => `${room.name} ${room.rent}円`));', prints: "[ 'みどり荘 62000円', '駅前ハイツ 78000円' ]" },
-        { trap: '渡すのは関数そのものです。`prices.map(withTax)` とは書けますが、`prices.map(withTax())` は「呼び出した結果」を渡すことになり、エラーになります。' },
+        { trap: '渡すのは関数そのものです。関数 `double` を先に作ってあるなら、`prices.map(double)` と書きます。`prices.map(double())` は「呼び出した結果」を渡すことになり、エラーになります。' },
       ],
       exercise: {
         id: 'normalize', title: '点数を0〜1にそろえる',
@@ -96,7 +96,7 @@ export default {
     },
     {
       id: 'accuracy', level: 3, title: 'AIの正解率',
-      task: ['`answers` は正解、`guesses` はAIの予想で、同じ順番にならんでいます。', '予想が当たった割合（0〜1）を返す関数 `accuracy(answers, guesses)` を作ってください。`filter` の関数は、2つ目の引数で番号を受け取れます。'],
+      task: ['`answers` は正解、`guesses` はAIの予想で、同じ順番にならんでいます。', '予想が当たった割合（0〜1）を返す関数 `accuracy(answers, guesses)` を作ってください。空の配列は渡されないものとします。`filter` の関数は、2つ目の引数で番号を受け取れます。'],
       start: 'const answers = ["犬", "猫", "猫", "犬"];\nconst guesses = ["犬", "猫", "犬", "犬"];\n\n\nconsole.log(accuracy(answers, guesses));\n',
       answer: 'const answers = ["犬", "猫", "猫", "犬"];\nconst guesses = ["犬", "猫", "犬", "犬"];\n\nconst accuracy = (answers, guesses) => {\n  const hits = answers.filter((answer, i) => answer === guesses[i]);\n  return hits.length / answers.length;\n};\n\nconsole.log(accuracy(answers, guesses));',
       explain: '4つのうち3つ当たって 0.75。「正解率」は、分類するAIのいちばん基本の成績です。',

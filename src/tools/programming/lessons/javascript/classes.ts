@@ -31,7 +31,7 @@ export default {
     {
       heading: '外からさわれない中身と、受けつぐこと',
       blocks: [
-        '名前の前に `#` をつけると、クラスの外からは読むことも変えることもできなくなります。',
+        '名前の前に `#` をつけると、クラスの外からは読むことも変えることもできなくなります。`#` の名前は、`#balance = 0;` のように、クラスのはじめに必ず書いておきます。',
         { code: 'class Wallet {\n  #balance = 0;\n  add(amount) {\n    if (amount <= 0) throw new Error("0より大きい金額にしてください");\n    this.#balance += amount;\n  }\n  get balance() {\n    return this.#balance;\n  }\n}\nconst wallet = new Wallet();\nwallet.add(500);\nconsole.log(wallet.balance);', prints: '500' },
         '`get balance( )` と書くと、`wallet.balance` のように `( )` なしで読めます。変える道は `add` だけなので、「マイナスは入れない」という約束を必ず守れます。',
         '`extends` は「この設計図をもとに、付け足す」です。',
@@ -56,7 +56,7 @@ export default {
         'JavaScript では、クラスを使わなくても同じことができます。関数の中で作った名前を、中から返した関数が覚えているからです。',
         { code: 'const makeCounter = () => {\n  let count = 0;\n  return () => {\n    count++;\n    return count;\n  };\n};\nconst next = makeCounter();\nnext();\nnext();\nconsole.log(next());', prints: '3' },
         '`makeCounter( )` はもう終わっているのに、返ってきた関数は `count` を持ち続けています。これを**クロージャ**といいます。',
-        { guess: '2つ作ると、どうなるでしょう。', code: 'const makeCounter = () => {\n  let count = 0;\n  return () => ++count;\n};\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nconsole.log(a(), b());', choices: ['3 1', '3 4', '1 1'], answer: '3 1',
+        { guess: '2つ作ると、どうなるでしょう。', code: 'const makeCounter = () => {\n  let count = 0;\n  return () => {\n    count++;\n    return count;\n  };\n};\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nconsole.log(a(), b());', choices: ['3 1', '3 4', '1 1'], answer: '3 1',
           why: '`makeCounter( )` を呼ぶたびに、新しい `count` ができます。`a` と `b` は、それぞれ自分の `count` を持っています。' },
         { tip: '小さなものはクロージャ、できることが多いものはクラス、くらいの使い分けで大丈夫です。次の章の「ボタンを押したら」では、クロージャがたくさん出てきます。' },
       ],

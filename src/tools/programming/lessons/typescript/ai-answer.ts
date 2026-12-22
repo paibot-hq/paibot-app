@@ -1,7 +1,7 @@
 import type { Lesson } from '../../types';
 
 export default {
-  make: 'AIの返事を確かめ、だめなら頼み直し、表にして出すプログラム',
+  make: 'AIの返事を確かめ、だめなら頼み直し、数えてまとめるプログラム',
   lead: [
     'AIをアプリに組みこむときのいちばんの難しさは、「たまに、ちがう形で返ってくる」ことです。',
     '最終回は、型と検査を組み合わせて、どんな返事が来ても止まらない受け取り口を作ります。相手は、練習用の小さな「AIのまね」です。',
@@ -52,14 +52,14 @@ export default {
       blocks: [
         '形のちがう返事が来たら、同じ頼み方でくり返すより、「ここがちがいました」と伝えて頼み直すほうが、うまくいきやすくなります。',
         { steps: ['AIに頼んで、返事の文字を受け取る', '`parseWith` で確かめる。よければ、それを返して終わり', 'だめなら、理由を頼み文に足して、もう一度頼む', '決めた回数でだめなら、失敗として返す'] },
-        '練習用の `/api/classify` で、通しで動かしてみます。',
+        'まずは、1回だけ頼んで確かめる形を、練習用の `/api/classify` で動かしてみます。頼み直しは、次の問題で作ります。',
         { code: 'type Judgement = { label: string; score: number };\nconst isJudgement = (data: unknown): data is Judgement =>\n  typeof data === "object" && data !== null &&\n  "label" in data && typeof data.label === "string" &&\n  "score" in data && typeof data.score === "number";\n\nconst classify = async (text: string): Promise<Judgement> => {\n  const response = await fetch("/api/classify", { method: "POST", body: JSON.stringify({ text }) });\n  const data: unknown = await response.json();\n  if (!isJudgement(data)) throw new Error("思った形ではありません");\n  return data;\n};\nfor (const text of ["とても便利でした", "まずくて残念"]) {\n  const { label, score } = await classify(text);\n  console.log(`${text}：${label} ${Math.round(score * 100)}%`);\n}', prints: 'とても便利でした：positive 80%\nまずくて残念：negative 90%' },
         { guess: '検査を通った返事は、内容も正しいと言えるでしょうか。', choices: ['言える。型も形も確かめたから', '言えない。確かめたのは形だけ'], answer: '言えない。確かめたのは形だけ',
           why: '「おいしくない」を `positive` と答えても、形は完ぺきです。内容の正しさは、正解の分かっている例で成績を測ったり、人が見たりして確かめます。' },
       ],
       exercise: {
         id: 'ask-until', title: '仕上げ：頼み直す関数',
-        task: ['頼み文を渡すと返事の文字が返る関数 `ask`、頼み文 `prompt`、読み取る関数 `parse` を渡すと、`Promise<Result<T>>` を返す関数 `askUntil` を作ってください。最大3回まで頼みます。', '読み取れなければ、もとの頼み文のあとに「\\n前の答えの問題：」と `reason` をつけて頼み直します（足すのは、直前の理由だけです）。', '3回ともだめなら、最後の失敗をそのまま返します。'],
+        task: ['頼み文を渡すと返事の文字が返る関数 `ask`、頼み文 `prompt`、読み取る関数 `parse` を渡すと、`Promise<Result<T>>` を返す関数 `askUntil` を作ってください。最大3回まで頼みます。`ask` そのものは失敗しないものとします。', '読み取れなければ、もとの頼み文のあとに「\\n前の答えの問題：」と `reason` をつけて頼み直します（足すのは、直前の理由だけです）。', '3回ともだめなら、最後の失敗をそのまま返します。'],
         start: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\n\n\nconst replies = ["うーん", "{こわれた", "7"];\nconst asked: string[] = [];\nconst fakeAi = async (prompt: string): Promise<string> => {\n  asked.push(prompt);\n  return replies[asked.length - 1] ?? "？";\n};\nconst parseNumber = (text: string): Result<number> => {\n  const n = Number(text);\n  return Number.isNaN(n) ? { ok: false, reason: `「${text}」は数ではありません` } : { ok: true, value: n };\n};\nconsole.log(await askUntil(fakeAi, "3+4は？", parseNumber));\nconsole.log(asked);\n',
         answer: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\n\nconst askUntil = async <T>(\n  ask: (prompt: string) => Promise<string>,\n  prompt: string,\n  parse: (text: string) => Result<T>,\n): Promise<Result<T>> => {\n  let result: Result<T> = { ok: false, reason: "" };\n  for (let turn = 1; turn <= 3; turn++) {\n    const note = result.reason === "" ? "" : `\\n前の答えの問題：${result.reason}`;\n    result = parse(await ask(prompt + note));\n    if (result.ok) return result;\n  }\n  return result;\n};\n\nconst replies = ["うーん", "{こわれた", "7"];\nconst asked: string[] = [];\nconst fakeAi = async (prompt: string): Promise<string> => {\n  asked.push(prompt);\n  return replies[asked.length - 1] ?? "？";\n};\nconst parseNumber = (text: string): Result<number> => {\n  const n = Number(text);\n  return Number.isNaN(n) ? { ok: false, reason: `「${text}」は数ではありません` } : { ok: true, value: n };\n};\nconsole.log(await askUntil(fakeAi, "3+4は？", parseNumber));\nconsole.log(asked);',
         explain: 'AIを呼ぶ部分も、読み取る部分も、外から渡しています。だから、にせもののAI（`fakeAi`）に差しかえて、料金をかけずに試せます。これで TypeScript のコースは完成です。',

@@ -143,7 +143,7 @@ JavaScript and TypeScript (`src/lib/js-program.ts` runs, `src/lib/js-judge.ts` j
 `check.set` as Python's (a test ending in ` // words` is shown by those words). Timers run on a clock that jumps ahead while judging, and `fetch` reaches only
 `practice-server.ts` (made-up `/api/...` answers; nothing leaves the browser). An exercise with `page` works on that HTML through a small document of our own
 (`src/lib/mini-dom.ts`, only what the lessons use: add there what a new lesson needs), drawn and clicked in `page-view.tsx`; `check.visits` are what a visitor
-does, and the page is compared after each. TypeScript code with a type error does not run (`code-runner/ts-check.ts`, messages in Japanese), and `check.types`
+does, and the page is compared after each. TypeScript code with a type error still runs but is not right (`code-runner/ts-check.ts`, messages in Japanese), and `check.types`
 holds lines its types must allow (`ok`) and refuse (`no`), so `any` everywhere does not pass.
 To add a language: the course in `catalog.ts`, its lessons, an engine in `engines.ts` (a `Runner` and what its worker needs to judge), its editor's facts in `cell.tsx`, its errors in `explain-error.ts`, and its samples in a test.
 `npm run e2e -- programming` (`tests/e2e/programming.mjs`) uses the pages in a browser.

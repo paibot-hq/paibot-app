@@ -20,7 +20,7 @@ export default {
       exercise: {
         id: 'toast', title: '2秒で消えるお知らせ',
         page: '<button id="save">保存</button>\n<p id="toast" hidden>保存しました</p>',
-        task: ['`#save` を押すと、`#toast` が見えるようになり、2秒（2000ミリ秒）たつとまた隠れるようにしてください。', '確かめるために、見えるようにしたときに「表示」、隠したときに「非表示」と `console.log` で出します。'],
+        task: ['`#save` を押すと、`#toast` が見えるようになり、2秒（2000ミリ秒）たつとまた隠れるようにしてください。', '確かめるために、見えるようにしたときに「表示」、隠したときに「非表示」と `console.log` で出します。隠れる前にもう一度押されることは、考えなくてかまいません。'],
         start: '\n',
         answer: 'const toast = document.querySelector("#toast");\ndocument.querySelector("#save").addEventListener("click", () => {\n  toast.hidden = false;\n  console.log("表示");\n  setTimeout(() => {\n    toast.hidden = true;\n    console.log("非表示");\n  }, 2000);\n});',
         explain: '「見せる」と「2秒後に隠す、と頼む」を続けて書きます。2秒待っているあいだも、ページはふつうに使えます。',
@@ -38,6 +38,7 @@ export default {
         { code: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\n\nconsole.log("考え中…");\nawait wait(1000);\nconsole.log("分かりました");', prints: '考え中…\n分かりました' },
         '1行目の `wait` は「指定した時間がたったら、約束を果たす」関数です。`new Promise` を自分で書くことは多くないので、いまは形だけ見ておけば大丈夫です。',
         '`await` を使う関数には、前に `async` をつけます。`async` をつけた関数は、必ず約束を返すようになります。',
+        { tip: 'この練習の画面では、関数の外でも `await` を使えます。本物のページで同じことをするには、`<script type="module">` と書いて読みこみます。' },
         { code: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\n\nconst askAi = async (question) => {\n  await wait(500);\n  return `「${question}」ですね`;\n};\n\nconst answer = await askAi("天気");\nconsole.log(answer);', prints: '「天気」ですね' },
         { trap: '`await` を忘れると、答えのかわりに約束そのものが入ります。画面に `[object Promise]`、`console.log` に `Promise { <pending> }` と出たら、`await` の書き忘れです。' },
       ],
@@ -101,7 +102,7 @@ export default {
     },
     {
       id: 'retry', level: 3, title: '失敗したら、やり直す',
-      task: ['混みあっているサーバーは、ときどき失敗します。', '約束を返す関数 `job` を渡すと、成功するまで**最大3回**呼び、成功した結果を返す関数 `retry` を作ってください。失敗のたびに 100ミリ秒待ってから、やり直します。', '3回とも失敗したら、最後のエラーをそのまま起こします。'],
+      task: ['混みあっているサーバーは、ときどき失敗します。', '約束を返す関数 `job` を渡すと、成功するまで**最大3回**呼び、成功した結果を返す関数 `retry` を作ってください。失敗したら 100ミリ秒待ってから、やり直します。', '3回とも失敗したら、待たずに、最後のエラーをそのまま起こします。'],
       start: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\n\nconst retry = async (job) => {\n\n};\n\nlet count = 0;\nconst busy = async () => {\n  count++;\n  if (count < 3) throw new Error("混みあっています");\n  return "成功";\n};\nconsole.log(await retry(busy), count);\n',
       answer: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\n\nconst retry = async (job) => {\n  for (let turn = 1; ; turn++) {\n    try {\n      return await job();\n    } catch (error) {\n      if (turn === 3) throw error;\n      await wait(100);\n    }\n  }\n};\n\nlet count = 0;\nconst busy = async () => {\n  count++;\n  if (count < 3) throw new Error("混みあっています");\n  return "成功";\n};\nconsole.log(await retry(busy), count);',
       explain: '`return await job( )` の `await` は省けません。ないと、約束を返して関数が終わってしまい、`catch` で受け止められません。本物のアプリでは、待つ時間を 1秒、2秒、4秒 と延ばしていきます。',

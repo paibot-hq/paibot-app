@@ -59,11 +59,11 @@ export default {
         'エラーを消すために `any` をつけたくなったら、「本当はどんな値なのか」を考える合図です。',
         '数か文字か分からない値のための、もっと安全な型（`unknown`）は、第10回で出てきます。',
         { code: 'const scores: number[] = [];\nscores.push(80);\nscores.push(92);\nconsole.log(scores);', prints: '[ 80, 92 ]' },
-        '空の配列は中身から推論できないので、`number[]`（数の配列）のように書きます。',
+        '空の配列は中身がなくて推論の手がかりがないので、`number[]`（数の配列）のように書いておきます。',
       ],
       exercise: {
         id: 'remove-any', title: 'any を追い出す',
-        task: ['2つの `any` を正しい型に直してください。すると、隠れていたまちがいが型のエラーとして出てきます。それも直して、「平均 80」と表示されるようにしてください。'],
+        task: ['2つの `any` を、どちらも数の型に直してください。すると、隠れていたまちがいが型のエラーとして出てきます。それも直して、「平均 80」と表示されるようにしてください。'],
         start: 'const total: any = "240";\nconst count: any = 3;\nconst average = (total + 0) / count;\nconsole.log("平均", average);\n',
         answer: 'const total: number = 240;\nconst count: number = 3;\nconst average = total / count;\nconsole.log("平均", average);',
         explain: '`"240" + 0` は `"2400"` になるので、もとのコードの答えは 800 でした。`any` のままだと、10倍まちがえた答えに気づけません。',
@@ -77,7 +77,7 @@ export default {
   practice: [
     {
       id: 'list-types', level: 1, title: '文字の配列',
-      task: ['空の配列 `tags` を「文字の配列」として作り、`"ai"` と `"web"` を `push` して表示してください。'],
+      task: ['空の配列 `tags` を、型を書いて「文字の配列」として作り、`"ai"` と `"web"` を `push` して表示してください。'],
       start: '\n',
       answer: 'const tags: string[] = [];\ntags.push("ai");\ntags.push("web");\nconsole.log(tags);',
       explain: '`string[]` は「`string` がならんだもの」。`Array<string>` と書いても同じ意味です。',
@@ -98,7 +98,7 @@ export default {
       wrong: ['const room: any = { name: "みどり荘", rent: 62000 };\nconst year = room.rant * 12;\nconsole.log(room.nane, year);'],
     },
     {
-      id: 'price-text', level: 3, title: '料金の文を作る',
+      id: 'price-text', level: 3, title: '利用記録をまとめる',
       task: ['`rows` は、AIの利用記録です。1つが「モデルの名前, トークン数」の文字になっています。', 'トークン数の合計 `total`（数）と、使ったモデルの名前（重なりなし）の配列 `models`（文字の配列）を作って、表示してください。型のエラーが残らないようにします。'],
       start: 'const rows = ["small,1200", "large,3000", "small,800"];\n\nlet total = 0;\nconst models = [];\nfor (const row of rows) {\n  const [model, tokens] = row.split(",");\n  total += tokens;\n}\nconsole.log(total, models);\n',
       answer: 'const rows = ["small,1200", "large,3000", "small,800"];\n\nlet total = 0;\nconst models: string[] = [];\nfor (const row of rows) {\n  const [model, tokens] = row.split(",");\n  total += Number(tokens);\n  if (!models.includes(model)) models.push(model);\n}\nconsole.log(total, models);',

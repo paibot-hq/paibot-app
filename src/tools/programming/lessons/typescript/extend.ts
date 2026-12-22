@@ -37,7 +37,7 @@ export default {
         '配列は `readonly string[]` とすると、`push` や `sort` のような**もとを変える命令**が使えなくなります。',
         { code: 'const join = (words: readonly string[]): string => {\n  words.sort();\n  return words.join("、");\n};', fails: 'TS2339' },
         '引数に `readonly` がついていれば、使う人は「渡した配列を勝手に変えられることはない」と安心できます。ならべかえるなら、新しい配列を作る `toSorted` を使います。',
-        { guess: '`as const` をつけると、何が起きるでしょう。', code: 'const sizes = ["S", "M", "L"] as const;\nsizes.push("XL");', choices: ['XL が足される', 'エラーになる'], answer: 'エラーになる',
+        { guess: '`as const` をつけた配列に `push` すると、型のエラーになるでしょうか。', code: 'const sizes = ["S", "M", "L"] as const;\nsizes.push("XL");', choices: ['エラーにならない', 'エラーになる'], answer: 'エラーになる',
           why: '`as const` は「このまま変えない」という印です。配列は `readonly` になり、中身の型も `string` ではなく `"S"`、`"M"`、`"L"` そのものになります。' },
       ],
       exercise: {

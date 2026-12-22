@@ -3,7 +3,7 @@ import type { Lesson } from '../../types';
 export default {
   make: '失敗も型に入っている、使う人が忘れようのない通信の関数',
   lead: [
-    '`await` の書き忘れは、JavaScript では画面に `[object Promise]` と出るまで気づけません。TypeScript なら、書いた瞬間に分かります。',
+    '`await` の書き忘れは、JavaScript では画面に `[object Promise]` と出るまで気づけません。TypeScript なら、中身を使おうとしたところで、書いた瞬間に分かります。',
     'さらに「この関数は失敗するかもしれない」ことまで型に書いておくと、失敗したときの画面を作り忘れなくなります。',
   ],
   steps: [
@@ -35,7 +35,7 @@ export default {
         '`throw` で起こすエラーは、型には現れません。「この関数は失敗することがある」と、使う人は気づけないままです。',
         'そこで、「成功か失敗か」を1つの型にして返します。ジェネリクスで、中身を決められるようにします。',
         { code: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\n\nconst divide = (a: number, b: number): Result<number> => {\n  if (b === 0) return { ok: false, reason: "0では割れません" };\n  return { ok: true, value: a / b };\n};\nfor (const result of [divide(6, 2), divide(1, 0)]) {\n  if (result.ok) console.log(result.value);\n  else console.log(result.reason);\n}', prints: '3\n0では割れません' },
-        { guess: '`ok` を確かめずに `value` を使うと、どうなるでしょう。', code: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\nconst load = (): Result<number> => ({ ok: true, value: 3 });\nconsole.log(load().value);', choices: ['3', 'エラーになる'], answer: 'エラーになる',
+        { guess: '`ok` を確かめずに `value` を使うと、型のエラーになるでしょうか。', code: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\nconst load = (): Result<number> => ({ ok: true, value: 3 });\nconsole.log(load().value);', choices: ['エラーにならない', 'エラーになる'], answer: 'エラーになる',
           why: '失敗のほうには `value` がないからです。失敗した場合を考えないと、値までたどり着けません。' },
         { tip: '使い分けのめやすは、「起きて当たり前の失敗（通信、入力まちがい）は `Result`、起きてはいけない失敗（プログラムのまちがい）は `throw`」です。' },
       ],
@@ -61,7 +61,7 @@ export default {
       ],
       exercise: {
         id: 'with-timeout', title: '待ちすぎない',
-        task: ['約束と、ミリ秒の上限 `limit` を渡すと、上限までに届けば `{ ok: true, value }`、届かなければ `{ ok: false, reason: "時間切れです" }` を返す関数 `within` を作ってください。', '`Promise.race([a, b])` は、先に終わったほうの結果を返します。'],
+        task: ['約束と、ミリ秒の上限 `limit` を渡すと、上限までに届けば `{ ok: true, value }`、届かなければ `{ ok: false, reason: "時間切れです" }` を返す関数 `within` を作ってください。', '`Promise.race([a, b])` は、先に終わったほうの結果を返します。渡される約束は、失敗しないものとします。'],
         start: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\nconst wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));\nconst slow = async (ms: number): Promise<string> => {\n  await wait(ms);\n  return "届きました";\n};\n\n\nconsole.log(await within(slow(100), 1000));\nconsole.log(await within(slow(3000), 1000));\n',
         answer: 'type Result<T> = { ok: true; value: T } | { ok: false; reason: string };\nconst wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));\nconst slow = async (ms: number): Promise<string> => {\n  await wait(ms);\n  return "届きました";\n};\n\nconst within = <T>(job: Promise<T>, limit: number): Promise<Result<T>> => {\n  const done = async (): Promise<Result<T>> => ({ ok: true, value: await job });\n  const over = async (): Promise<Result<T>> => {\n    await wait(limit);\n    return { ok: false, reason: "時間切れです" };\n  };\n  return Promise.race([done(), over()]);\n};\n\nconsole.log(await within(slow(100), 1000));\nconsole.log(await within(slow(3000), 1000));',
         explain: '「届いたら成功を返す」と「時間がたったら失敗を返す」を競争させています。AIの返事が遅いとき、いつまでも待たせないための部品です。',
@@ -107,7 +107,7 @@ export default {
     },
   ],
   summary: [
-    '`async` 関数の戻り値は `Promise<中身の型>`。`await` の書き忘れは、型のエラーで分かります。',
+    '`async` 関数の戻り値は `Promise<中身の型>`。`await` を忘れて中身を使おうとすると、型のエラーになります（表示するだけだと見つかりません）。',
     '失敗することがあるなら、`Result<T>` のように戻り値の型に入れます。',
     '`catch` の `error` は `unknown` です。`instanceof Error` で確かめてから使います。',
   ],

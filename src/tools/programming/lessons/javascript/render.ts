@@ -56,6 +56,7 @@ export default {
       blocks: [
         '描き直すときに、その行専用のボタンも作って、「押されたら」を頼んでおけます。',
         { page: '<ul id="list"></ul>', code: 'const items = ["卵", "牛乳"];\nconst list = document.querySelector("#list");\nconst render = () => {\n  list.replaceChildren();\n  for (const item of items) {\n    const li = document.createElement("li");\n    const button = document.createElement("button");\n    button.textContent = "消す";\n    button.addEventListener("click", () => {\n      items.splice(items.indexOf(item), 1);\n      render();\n    });\n    li.append(item, " ", button);\n    list.append(li);\n  }\n};\nrender();', visits: [{ click: 'li:first-child button' }], look: '牛乳' },
+        '`append( )` には、要素だけでなく文字も渡せます。`,` で区切れば、いくつでも順に入ります。',
         '中の関数は、作られたときの `item` を覚えています。前に出てきた**クロージャ**が、ここで効いています。',
         { guess: 'それぞれの「消す」は、どの行を消すのか、どうやって知るのでしょう。', choices: ['画面の何番目かを数えている', '作られたときの item を関数が覚えている', 'ボタンの文字を読んでいる'], answer: '作られたときの item を関数が覚えている',
           why: '`for…of` の1回ごとに、新しい `item` と新しい関数ができます。だから、2行目のボタンの関数は、2行目の `item` を持っています。' },
@@ -63,7 +64,7 @@ export default {
       exercise: {
         id: 'done-todo', title: '済んだら線を引く',
         page: '<ul id="list"></ul>\n<p id="rest"></p>',
-        task: ['`todos` を `<li>` でならべてください。それぞれの `<li>` には、`title` の文字と「済」というボタンを入れます。', '「済」を押すと、その行の `done` が反対になります。`done` が `true` の `<li>` には `done` の印をつけます。', '`#rest` には、済んでいない件数を「あと2件」の形で出します。'],
+        task: ['`todos` を `<li>` でならべてください。それぞれの `<li>` には、`title` の文字と「済」というボタンを、この順に入れます（あいだに空白は入れません）。', '「済」を押すと、その行の `done` が反対になります。`done` が `true` の `<li>` には `done` の印をつけます。', '`#rest` には、済んでいない件数を「あと2件」の形で出します。'],
         start: 'const todos = [\n  { title: "洗濯", done: false },\n  { title: "掃除", done: false },\n];\nconst list = document.querySelector("#list");\n\nconst render = () => {\n  list.replaceChildren();\n  for (const todo of todos) {\n    const li = document.createElement("li");\n    li.append(todo.title);\n    list.append(li);\n  }\n};\n\nrender();\n',
         answer: 'const todos = [\n  { title: "洗濯", done: false },\n  { title: "掃除", done: false },\n];\nconst list = document.querySelector("#list");\n\nconst render = () => {\n  list.replaceChildren();\n  for (const todo of todos) {\n    const li = document.createElement("li");\n    const button = document.createElement("button");\n    button.textContent = "済";\n    button.addEventListener("click", () => {\n      todo.done = !todo.done;\n      render();\n    });\n    li.append(todo.title, button);\n    if (todo.done) li.classList.add("done");\n    list.append(li);\n  }\n  const rest = todos.filter((todo) => !todo.done).length;\n  document.querySelector("#rest").textContent = `あと${rest}件`;\n};\n\nrender();',
         explain: 'ボタンがしているのは「データの `done` を反対にして、描き直す」だけです。線を引くかどうかは、`render` がデータを見て決めます。',
@@ -90,7 +91,7 @@ export default {
     {
       id: 'sort-buttons', level: 2, title: 'ならべかえボタン',
       page: '<button id="cheap">安い順</button>\n<button id="wide">広い順</button>\n<ul id="list"></ul>',
-      task: ['はじめは `rooms` の順に部屋の名前をならべます。`#cheap` で家賃の安い順、`#wide` で広い順にならべかえてください。'],
+      task: ['はじめは `rooms` の順に部屋の名前をならべます。`#cheap` で家賃の安い順、`#wide` で広い順にならべかえてください。もとの `rooms` の順番は変えません。'],
       start: 'const rooms = [\n  { name: "駅前ハイツ", size: 20, rent: 78000 },\n  { name: "さくらコーポ", size: 40, rent: 95000 },\n  { name: "みどり荘", size: 25, rent: 62000 },\n];\n\nconst render = (list) => {\n\n};\n\nrender(rooms);\n',
       answer: 'const rooms = [\n  { name: "駅前ハイツ", size: 20, rent: 78000 },\n  { name: "さくらコーポ", size: 40, rent: 95000 },\n  { name: "みどり荘", size: 25, rent: 62000 },\n];\n\nconst render = (list) => {\n  document.querySelector("#list").replaceChildren();\n  for (const room of list) {\n    const li = document.createElement("li");\n    li.textContent = room.name;\n    document.querySelector("#list").append(li);\n  }\n};\n\ndocument.querySelector("#cheap").addEventListener("click", () => {\n  render(rooms.toSorted((a, b) => a.rent - b.rent));\n});\ndocument.querySelector("#wide").addEventListener("click", () => {\n  render(rooms.toSorted((a, b) => b.size - a.size));\n});\nrender(rooms);',
       explain: 'ならべる配列を `render` に渡す形にすると、ボタンごとの仕事は「どんな順か」を書くだけになります。',

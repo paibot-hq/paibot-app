@@ -59,7 +59,7 @@ export default {
       exercise: {
         id: 'chat-safe', title: '仕上げ：考え中とエラー',
         page: '<div id="log"></div>\n<p id="state"></p>\n<input id="text" placeholder="メッセージ">\n<button id="send">送る</button>',
-        task: ['`send` は、送って返事を足すところまでできています。次の3つを足してください。', '① 待っているあいだ、`#state` を「考え中…」にし、`#send` を押せなくします。', '② 失敗したら、`#state` に「送れませんでした：」とエラーの説明を続けて出します。', '③ 成功したら `#state` は空にします。成功でも失敗でも、`#send` は押せる状態に戻します。'],
+        task: ['`send` は、送って返事を足すところまでできています。次の3つを足してください。', '① 待っているあいだ、`#state` を「考え中…」にし、`#send` を押せなくします。', '② 失敗したら、`#state` に「送れませんでした：」とエラーの説明を続けて出します。', '③ 成功したら `#state` は空にします。成功でも失敗でも、`#send` は押せる状態に戻します。', '失敗した発言は、画面と `messages` に残ったままでかまいません。'],
         start: 'const messages = [];\nconst state = document.querySelector("#state");\nconst button = document.querySelector("#send");\nconst ask = async (messages) => {\n  console.log(state.textContent, button.disabled);\n  const response = await fetch("/api/ai", { method: "POST", body: JSON.stringify({ messages }) });\n  const data = await response.json();\n  if (!response.ok) throw new Error(data.error);\n  return data.reply;\n};\nconst add = (role, content) => {\n  messages.push({ role, content });\n  const p = document.createElement("p");\n  p.textContent = content;\n  p.classList.add(role === "user" ? "me" : "ai");\n  document.querySelector("#log").append(p);\n};\n\nconst send = async () => {\n  add("user", document.querySelector("#text").value);\n  const reply = await ask(messages);\n  add("assistant", reply);\n};\nbutton.addEventListener("click", send);\n',
         answer: 'const messages = [];\nconst state = document.querySelector("#state");\nconst button = document.querySelector("#send");\nconst ask = async (messages) => {\n  console.log(state.textContent, button.disabled);\n  const response = await fetch("/api/ai", { method: "POST", body: JSON.stringify({ messages }) });\n  const data = await response.json();\n  if (!response.ok) throw new Error(data.error);\n  return data.reply;\n};\nconst add = (role, content) => {\n  messages.push({ role, content });\n  const p = document.createElement("p");\n  p.textContent = content;\n  p.classList.add(role === "user" ? "me" : "ai");\n  document.querySelector("#log").append(p);\n};\n\nconst send = async () => {\n  add("user", document.querySelector("#text").value);\n  state.textContent = "考え中…";\n  button.disabled = true;\n  try {\n    const reply = await ask(messages);\n    add("assistant", reply);\n    state.textContent = "";\n  } catch (error) {\n    state.textContent = `送れませんでした：${error.message}`;\n  } finally {\n    button.disabled = false;\n  }\n};\nbutton.addEventListener("click", send);',
         explain: 'これで、AIと話すページが完成です。空のまま送ると、練習用サーバーが「質問が空です」と断ってくるので、失敗したときの画面も確かめられます。',
@@ -72,7 +72,7 @@ export default {
   practice: [
     {
       id: 'system', level: 1, title: '役割を決めて送る',
-      task: ['会話の先頭に `{ role: "system", content: … }` を置くと、AIに「どうふるまうか」を伝えられます。', '指示 `rule` と会話 `messages` を渡すと、先頭に指示を足した**新しい**配列を返す関数 `withRule` を作ってください。もとの `messages` は変えません。'],
+      task: ['会話の先頭に `{ role: "system", content: … }` を置くと、AIに「どうふるまうか」を伝えられます（指示だけ別の欄で渡すサービスもあります）。', '指示 `rule` と会話 `messages` を渡すと、先頭に指示を足した**新しい**配列を返す関数 `withRule` を作ってください。もとの `messages` は変えません。'],
       start: 'const withRule = (rule, messages) => {\n\n};\n\nconsole.log(withRule("短く答えてください", [{ role: "user", content: "やあ" }]));\n',
       answer: 'const withRule = (rule, messages) => {\n  return [{ role: "system", content: rule }, ...messages];\n};\n\nconsole.log(withRule("短く答えてください", [{ role: "user", content: "やあ" }]));',
       explain: '画面に出す会話はそのままにして、送る直前にだけ足します。サービスによっては、指示を別の欄で渡すものもあります。',
@@ -83,7 +83,7 @@ export default {
     },
     {
       id: 'trim-history', level: 2, title: '長くなった会話をしぼる',
-      task: ['AIの料金は、送る文字の量で決まります。会話を全部送り続けると、だんだん高くなります。', '`messages` と上限 `max` を渡すと、**新しいほうから**数えて、`content` の文字数の合計が `max` 以下におさまるだけの会話を、もとの順番で返す関数 `recent` を作ってください。'],
+      task: ['AIの料金は、送る文と返ってくる文の量で決まります。会話を全部送り続けると、だんだん高くなります。', '`messages` と上限 `max` を渡すと、**新しいほうから**数えて、`content` の文字数の合計が `max` 以下におさまるだけの会話を、もとの順番で返す関数 `recent` を作ってください。', '入れるとこえてしまう発言が出たら、そこで打ち切ります。それより古いものは、短くても入れません。'],
       start: 'const recent = (messages, max) => {\n\n};\n\nconst talk = [\n  { role: "user", content: "あいうえお" },\n  { role: "assistant", content: "かきく" },\n  { role: "user", content: "さし" },\n];\nconsole.log(recent(talk, 6));\n',
       answer: 'const recent = (messages, max) => {\n  const kept = [];\n  let total = 0;\n  for (const message of messages.toReversed()) {\n    total += message.content.length;\n    if (total > max) break;\n    kept.unshift(message);\n  }\n  return kept;\n};\n\nconst talk = [\n  { role: "user", content: "あいうえお" },\n  { role: "assistant", content: "かきく" },\n  { role: "user", content: "さし" },\n];\nconsole.log(recent(talk, 6));',
       explain: '新しいものから順に取り、入りきらなくなったらやめます。前に足していく（`unshift`）ので、順番はもとのままです。`toReversed( )` は、逆順の新しい配列を返します。',
@@ -95,7 +95,7 @@ export default {
     {
       id: 'typewriter', level: 3, title: '1文字ずつ出てくる返事',
       page: '<button id="ask">聞く</button>\n<p id="out" class="ai"></p>',
-      task: ['AIの返事が少しずつ出てくる、あの見せ方を作ります。', '`#ask` を押したら `/api/ai` に「JavaScriptって何？」と聞き、返事を `#out` に **20ミリ秒ごとに1文字ずつ**足して見せてください。', '1文字足すごとに、`console.log` でいまの `#out` の文字数を出します。もう一度押したら、`#out` を空にしてから始めます。'],
+      task: ['AIの返事が少しずつ出てくる、あの見せ方を作ります。', '`#ask` を押したら `/api/ai` に「JavaScriptって何？」と聞き、返事を `#out` に **20ミリ秒ごとに1文字ずつ**足して見せてください。', '1文字足すごとに、`console.log` でいまの `#out` の文字数を出します。もう一度押したら、`#out` を空にしてから始めます。出し終わってから押すものとします。'],
       start: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\nconst out = document.querySelector("#out");\n\n',
       answer: 'const wait = (ms) => new Promise((done) => setTimeout(done, ms));\nconst out = document.querySelector("#out");\n\ndocument.querySelector("#ask").addEventListener("click", async () => {\n  out.textContent = "";\n  const response = await fetch("/api/ai", {\n    method: "POST",\n    body: JSON.stringify({ messages: [{ role: "user", content: "JavaScriptって何？" }] }),\n  });\n  const { reply } = await response.json();\n  for (const letter of reply) {\n    out.textContent += letter;\n    console.log(out.textContent.length);\n    await wait(20);\n  }\n});',
       explain: '文字列も `for…of` で1文字ずつ取り出せます。本物のAIでは、サーバーが作れたところから順に送ってくる「ストリーミング」という方法で、待ち時間を短く感じさせています。',

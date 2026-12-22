@@ -14,6 +14,7 @@ export default {
         { code: 'const response = await fetch("/api/weather?city=tokyo");\nconst data = await response.json();\nconsole.log(data);', prints: "{ city: '東京', temperature: 8, sky: '晴れ' }" },
         '住所の `?` の後ろは、条件です。`city=tokyo` は「`city` は `tokyo`」という意味で、`&` でいくつもつなげられます。`tokyo` を `naha` や `sapporo` に変えて動かしてみてください。',
         { table: { head: ['練習用の住所', '返ってくるもの'], rows: [['`/api/rooms`', '部屋4つの配列'], ['`/api/rooms/2`', '2番の部屋だけ'], ['`/api/weather?city=tokyo`', '天気（tokyo・sapporo・naha）']] } },
+        { code: 'const response = await fetch("/api/rooms/2");\nconsole.log(await response.json());', prints: "{ id: 2, name: '駅前ハイツ', size: 20, walk: 3, rent: 78000 }" },
         { trap: '`await` は2回です。1回目は「返事が届き始めるまで」、2回目は「中身を全部読み終わるまで」待ちます。' },
       ],
       exercise: {
@@ -62,7 +63,7 @@ export default {
       exercise: {
         id: 'review-page', title: '評判を判定するページ',
         page: '<input id="text" placeholder="感想">\n<button id="judge">判定</button>\n<p id="out"></p>',
-        task: ['`#judge` を押したら、`#text` の文を `/api/classify` に `{ text: … }` の形で送り、返ってきた `label` と `score` を「positive（80%）」の形で `#out` に出してください。', '届くまでは「判定中…」にし、パーセントは四捨五入した整数にします。'],
+        task: ['`#judge` を押したら、`#text` の文を `/api/classify` に `{ text: … }` の形で送り、返ってきた `label` と `score` を「positive（80%）」の形で `#out` に出してください。', '届くまでは「判定中…」にし、パーセントは四捨五入した整数にします。失敗したときのことは、ここでは考えなくてかまいません。'],
         start: 'const out = document.querySelector("#out");\n\n',
         answer: 'const out = document.querySelector("#out");\n\ndocument.querySelector("#judge").addEventListener("click", async () => {\n  out.textContent = "判定中…";\n  const response = await fetch("/api/classify", {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({ text: document.querySelector("#text").value }),\n  });\n  const { label, score } = await response.json();\n  out.textContent = `${label}（${Math.round(score * 100)}%）`;\n});',
         explain: '入力を読む、送る、待つ、写す。AIを使うページの多くは、この4つでできています。',
@@ -76,7 +77,7 @@ export default {
   practice: [
     {
       id: 'average-rent', level: 1, title: '平均の家賃',
-      task: ['`/api/rooms` から部屋をもらい、家賃（`rent`）の平均を表示してください。'],
+      task: ['`/api/rooms` から部屋をもらい、家賃（`rent`）の平均を、丸めずに数だけ表示してください。'],
       start: '\n',
       answer: 'const response = await fetch("/api/rooms");\nconst rooms = await response.json();\nconst total = rooms.reduce((sum, room) => sum + room.rent, 0);\nconsole.log(total / rooms.length);',
       explain: '受け取ってしまえば、あとは配列の計算です。',
@@ -86,7 +87,7 @@ export default {
       wrong: ['const response = await fetch("/api/rooms");\nconst rooms = await response.json();\nconsole.log(rooms[0].rent);'],
     },
     {
-      id: 'two-cities', level: 2, title: '3つの街をまとめて',
+      id: 'three-cities', level: 2, title: '3つの街をまとめて',
       task: ['`cities` の街の天気を**同時に**頼み、いちばん暖かい街の名前（`city`）を表示してください。'],
       start: 'const cities = ["tokyo", "sapporo", "naha"];\n\n',
       answer: 'const cities = ["tokyo", "sapporo", "naha"];\n\nconst list = await Promise.all(cities.map(async (city) => {\n  const response = await fetch(`/api/weather?city=${city}`);\n  return response.json();\n}));\nconst warmest = list.toSorted((a, b) => b.temperature - a.temperature)[0];\nconsole.log(warmest.city);',
@@ -99,7 +100,7 @@ export default {
     {
       id: 'search-page', level: 3, title: '家賃で探すページ',
       page: '<input id="max" type="number" placeholder="家賃の上限">\n<button id="search">探す</button>\n<p id="state"></p>\n<ul id="list"></ul>',
-      task: ['`#search` を押したら `/api/rooms` から部屋をもらい、`#max` 以下の部屋だけを、家賃の安い順に「みどり荘 62000円」の形の `<li>` でならべてください。', '`#state` には件数を「2件」の形で出します。', '2回目に押したときに、前の結果が残らないようにします。'],
+      task: ['`#search` を押したら `/api/rooms` から部屋をもらい、`#max` 以下の部屋だけを、家賃の安い順に「みどり荘 62000円」の形の `<li>` でならべてください。', '`#state` には件数を「2件」の形で出します。', '2回目に押したときに、前の結果が残らないようにします。`#max` には、いつも数が入っているものとします。'],
       start: '\n',
       answer: 'document.querySelector("#search").addEventListener("click", async () => {\n  const max = Number(document.querySelector("#max").value);\n  const response = await fetch("/api/rooms");\n  const rooms = await response.json();\n  const found = rooms\n    .filter((room) => room.rent <= max)\n    .toSorted((a, b) => a.rent - b.rent);\n  document.querySelector("#state").textContent = `${found.length}件`;\n  const list = document.querySelector("#list");\n  list.replaceChildren();\n  for (const room of found) {\n    const li = document.createElement("li");\n    li.textContent = `${room.name} ${room.rent}円`;\n    list.append(li);\n  }\n});',
       explain: 'もらう、選ぶ、ならべる、描く。これまでの回が全部つながりました。部屋探しサイトの中身は、これを大きくしたものです。',

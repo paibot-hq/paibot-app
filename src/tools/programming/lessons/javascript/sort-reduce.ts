@@ -15,7 +15,7 @@ export default {
         '返す数がマイナスなら `a` が先、プラスなら `b` が先、という約束です。`a` が 80、`b` が 300 なら `a - b` はマイナスなので、80 が先になります。',
         { guess: '関数を渡さずに数をならべかえると、どうなるでしょう。', code: 'console.log([300, 80, 1200].toSorted());', choices: ['[ 80, 300, 1200 ]', '[ 1200, 300, 80 ]', 'エラーになる'], answer: '[ 1200, 300, 80 ]',
           why: '何も渡さないと、数も**文字として**、辞書の順にならべます。`"1200"` は `"1"` で始まるので、いちばん前に来ます。数のときは、必ず `(a, b) => a - b` を渡します。' },
-        { trap: '昔からある `sort` は、**もとの配列そのもの**をならべかえます。もとの順番も使うなら `toSorted` か、写しを作ってからの `[...prices].sort( )` にします。' },
+        { trap: '昔からある `sort` は、**もとの配列そのもの**をならべかえます。もとの順番も使うなら `toSorted` か、写しを作ってからの `[...prices].sort((a, b) => a - b)` にします（`...` は次の回で習います）。' },
       ],
       exercise: {
         id: 'cheapest', title: '家賃の安い順',
@@ -40,7 +40,7 @@ export default {
       ],
       exercise: {
         id: 'weighted', title: '重みをつけた合計',
-        task: ['1つ1つの値に「どれくらい大事か」をかけて、全部たす。AIの中では、この計算が何億回も行われています。', '`inputs` と `weights` を同じ番号どうしかけて、全部たした `sum` を `reduce` で計算し、表示してください。`reduce` の関数は、3つ目の引数で番号を受け取れます。'],
+        task: ['1つ1つの値に「どれくらい大事か」をかけて、全部たす。AIの中では、この計算が何億回も行われています。', '`inputs` と `weights` の同じ番号のものどうしをかけて、全部たした `sum` を `reduce` で計算し、表示してください。`reduce` の関数は、3つ目の引数で番号を受け取れます。'],
         start: 'const inputs = [2, 3, 5];\nconst weights = [0.5, 1, 2];\n\n',
         answer: 'const inputs = [2, 3, 5];\nconst weights = [0.5, 1, 2];\n\nconst sum = inputs.reduce((total, x, i) => total + x * weights[i], 0);\nconsole.log(sum);',
         explain: '2×0.5 + 3×1 + 5×2 で 14 です。数学では「内積」と呼ばれます。',
@@ -55,6 +55,7 @@ export default {
       blocks: [
         '「担当者ごとの合計」のような集計は、オブジェクトにためていきます。',
         { code: 'const sales = [\n  { who: "佐藤", amount: 300 },\n  { who: "鈴木", amount: 500 },\n  { who: "佐藤", amount: 200 },\n];\nconst totals = {};\nfor (const { who, amount } of sales) {\n  totals[who] = (totals[who] ?? 0) + amount;\n}\nconsole.log(totals);', prints: "{ '佐藤': 500, '鈴木': 500 }" },
+        '`const { who, amount } of sales` は、1つ取り出すたびに、その中の `who` と `amount` に名前をつけて受け取る書き方です。',
         'できたオブジェクトは、`Object.entries( )` で配列にすれば、ならべかえられます。',
         { code: 'const totals = { 佐藤: 500, 鈴木: 800, 高橋: 100 };\nconst ranking = Object.entries(totals).toSorted((a, b) => b[1] - a[1]);\nfor (const [name, total] of ranking) {\n  console.log(name, total);\n}', prints: '鈴木 800\n佐藤 500\n高橋 100' },
         '`Object.entries` の中身は `["佐藤", 500]` という2つ組なので、`a[1]` が合計のほうです。',
@@ -87,7 +88,7 @@ export default {
     },
     {
       id: 'two-keys', level: 2, title: '同点なら名前の順',
-      task: ['`players` を点数の高い順にならべ、同じ点数のときは名前の順にした配列 `sorted` を作って、表示してください。', '文字の順は `a.name.localeCompare(b.name)` で比べられます。'],
+      task: ['`players` を点数の高い順にならべ、同じ点数のときは名前の順にした配列 `sorted` を作って、表示してください。`players` の順番は変えません。', '文字の順は `a.name.localeCompare(b.name)` で比べられます。'],
       start: 'const players = [\n  { name: "ミケ", score: 80 },\n  { name: "タマ", score: 95 },\n  { name: "クロ", score: 80 },\n];\n\n',
       answer: 'const players = [\n  { name: "ミケ", score: 80 },\n  { name: "タマ", score: 95 },\n  { name: "クロ", score: 80 },\n];\n\nconst sorted = players.toSorted((a, b) => b.score - a.score || a.name.localeCompare(b.name));\nconsole.log(sorted);',
       explain: '点数が同じなら引き算は 0。`0` は「成り立たない」と見なされるので、`||` の右側の比べ方に進みます。',
@@ -98,7 +99,7 @@ export default {
     },
     {
       id: 'knn', level: 3, title: '似た部屋から家賃を予想する',
-      task: ['「似たもの3つの平均で答える」という、とても素朴なAIを作ります。', '広さ `size` を渡すと、`rooms` の中で広さの差が小さい3部屋の家賃の平均を返す関数 `predict` を作ってください。', '差の大きさは `Math.abs(room.size - size)` で出せます（マイナスを取った値になります）。'],
+      task: ['「似たもの3つの平均で答える」という、とても素朴なAIを作ります。', '広さ `size` を渡すと、`rooms` の中で広さの差が小さい3部屋の家賃の平均を返す関数 `predict` を作ってください。平均は丸めません。差が同じときは、`rooms` で先にあるほうを選びます。', '差の大きさは `Math.abs(room.size - size)` で出せます（マイナスを取った値になります）。'],
       start: 'const rooms = [\n  { size: 20, rent: 60000 },\n  { size: 25, rent: 66000 },\n  { size: 30, rent: 72000 },\n  { size: 45, rent: 99000 },\n  { size: 60, rent: 120000 },\n];\n\nconst predict = (size) => {\n\n};\n\nconsole.log(predict(27));\n',
       answer: 'const rooms = [\n  { size: 20, rent: 60000 },\n  { size: 25, rent: 66000 },\n  { size: 30, rent: 72000 },\n  { size: 45, rent: 99000 },\n  { size: 60, rent: 120000 },\n];\n\nconst predict = (size) => {\n  const near = rooms\n    .toSorted((a, b) => Math.abs(a.size - size) - Math.abs(b.size - size))\n    .slice(0, 3);\n  return near.reduce((sum, room) => sum + room.rent, 0) / near.length;\n};\n\nconsole.log(predict(27));',
       explain: '近い順にならべて、3つ取って、平均する。「k近傍法」という、本当に使われているAIの方法です。',

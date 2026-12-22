@@ -59,7 +59,9 @@ export default {
         { code: 'const prices = { りんご: 120, みかん: 60 };\nfor (const [name, price] of Object.entries(prices)) {\n  console.log(`${name}は${price}円`);\n}', prints: 'りんごは120円\nみかんは60円' },
         '`for` の `[name, price]` は、2つ組を受け取って、それぞれに名前をつける書き方です。名前だけなら `Object.keys( )`、値だけなら `Object.values( )` もあります。',
         { guess: '`counts[word]` がまだないとき、`counts[word] + 1` はどうなるでしょう。', code: 'const counts = {};\nconsole.log(counts["猫"] + 1);', choices: ['1', 'NaN', 'エラーになる'], answer: 'NaN',
-          why: 'ないものは `undefined`。それに1を足すと `NaN`（数ではない）になります。`(counts[word] ?? 0) + 1` と書けば、「なければ0」として数えられます。`??` は「左がなければ右」という意味です。' },
+          why: 'ないものは `undefined`。それに1を足すと `NaN`（数ではない）になります。まだないものを数えるには、ひと工夫いります。' },
+        '`??` は「左がなければ右」という意味です。`counts[word] ?? 0` と書けば、「なければ0」になります。',
+        { code: 'const counts = { 猫: 2 };\ncounts["猫"] = (counts["猫"] ?? 0) + 1;\ncounts["犬"] = (counts["犬"] ?? 0) + 1;\nconsole.log(counts);', prints: "{ '猫': 3, '犬': 1 }" },
       ],
       exercise: {
         id: 'count-votes', title: '投票を数える',
@@ -98,7 +100,7 @@ export default {
     },
     {
       id: 'top-label', level: 3, title: 'AIのいちばんの答え',
-      task: ['画像を見分けるAIは、候補ごとの点数を返します。`scores` の中で点数がいちばん高い名前を表示してください。'],
+      task: ['画像を見分けるAIは、候補ごとの点数を返します。`scores` の中で点数がいちばん高い名前を表示してください。点数はマイナスのこともあります。同じ点数はないものとします。'],
       start: 'const scores = { 犬: 0.12, 猫: 0.81, きつね: 0.07 };\n\n',
       answer: 'const scores = { 犬: 0.12, 猫: 0.81, きつね: 0.07 };\n\nlet best = null;\nfor (const [name, score] of Object.entries(scores)) {\n  if (best === null || score > scores[best]) {\n    best = name;\n  }\n}\nconsole.log(best);',
       explain: '前回の「いまのところの1位」と同じ考え方です。`null` は「まだ何もない」を自分で表すときに使う値です。',
