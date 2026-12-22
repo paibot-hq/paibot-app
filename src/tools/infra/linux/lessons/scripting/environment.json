@@ -1,0 +1,398 @@
+{
+  "hook": {
+    "title": "昨日つくった近道が、今朝は「command not found」",
+    "lead": [
+      "長いコマンドに短いあだ名をつけたら、仕事がぐっと楽になりました。ところが次の朝、端末を開いて同じあだ名を打つと、`command not found`。昨日の設定は、どこへ行ってしまったのでしょう。",
+      "シェルは、始まるたびに決まったファイルを読んで、自分の環境を組み立てます。そこに書いていないことは、端末を閉じると消えます。どのファイルを、いつ読むのか。それが分かると、「私の端末では動くのに、サーバーでは動かない」という、よくある謎も解けるようになります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "長いコマンドに、短い名前をつける",
+      "paragraphs": [
+        "新しいファイルほど下に出る一覧を、よく使うとします。毎回 `ls -ltr` と打つ代わりに、`alias` で `lt` という名前をつけました。`type` に聞くと、`lt` が何に置き換わるのかを教えてくれます。",
+        "これを「エイリアス」といいます。書き方は `alias 名前='中身'` で、`=` の前後に空白は入れません。やめるときは `unalias lt` です。ただし覚えているのは、今開いているこのシェルだけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ alias lt='ls -ltr'\n$ type lt\nlt is aliased to `ls -ltr'\n$ lt /etc/hostname\n-rw-r--r-- 1 root root 5 Dec  1 10:00 /etc/hostname",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              "[A-Z][a-z]{2} +\\d+ +[\\d:]+"
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "エイリアス `lt` を、別の端末をもう1つ開いて打つとどうなる？",
+        "choices": [
+          "`ls -ltr` が動く",
+          "`command not found` になる",
+          "今の端末のエイリアスも消える"
+        ],
+        "answer": "`command not found` になる",
+        "why": "エイリアスは、作ったそのシェルだけが覚えています。別の端末では、別のシェルが動いています。"
+      }
+    },
+    {
+      "heading": "`~/.bashrc` に書いて、毎回読ませる",
+      "paragraphs": [
+        "端末を開くと、bash はホームの `~/.bashrc` を上から順に実行します。だから、エイリアスの行をそこに書いておけば、次に開いた端末でも使えます。",
+        "では、今開いている端末はどうでしょう。このシェルはもう読み終えているので、書き足しただけでは変わりません。`source ~/.bashrc` と打つと、今のシェルがファイルを読み直します。この端末で確かめてください。"
+      ],
+      "demo": {
+        "id": "scripting/environment:bashrc",
+        "spec": "~/.bashrc にエイリアスを書き足し、source の前と後で使えるかどうかを確かめる端末。"
+      },
+      "quick": {
+        "q": "`~/.bashrc` にエイリアスを1行書き足した。`source` をせずに新しい端末を開くと、そのエイリアスは使える？",
+        "choices": [
+          "使える",
+          "使えない"
+        ],
+        "answer": "使える",
+        "why": "新しい端末のシェルは、始まるときに `~/.bashrc` を読みます。`source` がいるのは、すでに開いている端末のほうです。"
+      }
+    },
+    {
+      "heading": "ログインしたときだけ読まれるファイル",
+      "paragraphs": [
+        "ホームには、もう1つ `~/.profile` というファイルがあります。こちらは「ログインシェル」だけが読みます。ログインシェルとは、SSH でつないだときや `su - 名前` で切り替えたときの、入り口になるシェルのことです。",
+        "この端末では、2つのファイルの最後に、読まれたら名乗る行を足してあります。`bash` で開いたふつうのシェルと、`bash -l` で開いたログインシェルでは、名乗り方が違います。`-l` は login の l です。",
+        "ログインシェルで両方が名乗るのは、Ubuntu の `~/.profile` の中に「`~/.bashrc` も読め」と書いてあるからです。bash が自分から両方を読むわけではありません。"
+      ],
+      "demo": {
+        "id": "scripting/environment:login",
+        "spec": "bash と bash -l を開き比べて、~/.bashrc と ~/.profile のどちらが読まれるかを、名乗りの表示で確かめる端末。"
+      },
+      "quick": {
+        "q": "`~/.profile` だけに書いた設定がある。`bash` と打って開いたシェルは、それを読む？",
+        "choices": [
+          "読む",
+          "読まない"
+        ],
+        "answer": "読まない",
+        "why": "`bash` で開いたのはログインシェルではないので、読むのは `~/.bashrc` のほうです。"
+      }
+    },
+    {
+      "heading": "`source` と `bash` は、どこが違う？",
+      "paragraphs": [
+        "設定を書いたファイル `app.sh` を、2通りの方法で動かしました。中身は `export MODE=practice` の1行だけです。`bash app.sh` のあとは空っぽなのに、`source app.sh` のあとは値が入っています。",
+        "`bash app.sh` は、新しいシェルをもう1つ立ち上げて、その中で実行します。変数はその子どものシェルに入り、終わると一緒に消えます。`source` は子どもを作らず、今のシェルが自分で1行ずつ実行します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ bash app.sh\n$ echo \"[$MODE]\"\n[]\n$ source app.sh\n$ echo \"[$MODE]\"\n[practice]",
+          "lang": "shell",
+          "run": {
+            "setup": "echo 'export MODE=practice' > /home/student/app.sh"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`work.sh` に `cd /var/log` とだけ書いてある。ホームで実行したあと、今いる場所が `/var/log` に変わるのは？",
+        "choices": [
+          "`bash work.sh`",
+          "`source work.sh`",
+          "どちらでも変わる"
+        ],
+        "answer": "`source work.sh`",
+        "why": "今いる場所もシェルごとに持っています。`bash` で動かすと、移動したのは子どものシェルだけです。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "bash work.sh",
+            "source work.sh",
+            "true"
+          ],
+          "setup": "echo 'cd /var/log' > /home/student/work.sh",
+          "shell": "[ \"$PWD\" = /var/log ]"
+        }
+      }
+    },
+    {
+      "heading": "`PATH` に、自分の道具箱を足す",
+      "paragraphs": [
+        "`tools` というディレクトリに、自作のコマンド `hello` があります。名前だけで打つと見つかりません。シェルがコマンドを探すのは、変数 `PATH` に並んだディレクトリの中だけだからです。",
+        "そこで、今の `PATH` の後ろに `:` で区切って自分のディレクトリを足しました。`$PATH` を書き忘れて `PATH=$HOME/tools` とすると、元の並びが消えます。すると `ls` さえ見つからなくなります。",
+        "もしやってしまっても、あわてなくて大丈夫です。変わったのは今のシェルだけなので、端末を開き直せば元に戻ります。ずっと使いたいなら、この行を `~/.profile` か `~/.bashrc` に書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ hello\nbash: hello: command not found\n$ PATH=\"$PATH:$HOME/tools\"\n$ hello\nHello\n$ command -v hello\n/home/student/tools/hello",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir tools; printf \"#!/bin/bash\\necho Hello\\n\" > tools/hello; chmod +x tools/hello; chown -R student: tools"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`PATH=$HOME/tools` と打ったら、`ls` が `command not found` になった。なぜ？",
+        "choices": [
+          "`ls` のファイルが消えたから",
+          "探す場所の並びから `/usr/bin` などが消えたから",
+          "`tools` の中に `ls` を移したから"
+        ],
+        "answer": "探す場所の並びから `/usr/bin` などが消えたから",
+        "why": "`ls` は `/usr/bin` に残っています。`/usr/bin/ls` のように場所まで書けば動きます。"
+      }
+    },
+    {
+      "heading": "うまくいったときだけ、次へ進む",
+      "paragraphs": [
+        "1行に2つのコマンドを並べるとき、間の記号で意味が変わります。`;` は、前がどうなっても次を実行します。`&&` は前が成功したときだけ、`||` は前が失敗したときだけ、次を実行します。",
+        "写してから消すような作業では、この差がものを言います。`cp a /backup/ ; rm a` だと、コピーに失敗しても元のファイルを消してしまいます。`&&` なら、失敗したところで止まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ mkdir /none/a ; echo next\nmkdir: cannot create directory ‘/none/a’: No such file or directory\nnext\n$ mkdir /none/a && echo next\nmkdir: cannot create directory ‘/none/a’: No such file or directory\n$ mkdir /none/a || echo failed\nmkdir: cannot create directory ‘/none/a’: No such file or directory\nfailed",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`cp a /backup/` に失敗したら `a` を消したくない。間に入れる記号は？",
+        "choices": [
+          "`;`",
+          "`&&`",
+          "`||`"
+        ],
+        "answer": "`&&`",
+        "why": "`||` だと逆に、コピーに失敗したときだけ `rm` が動いてしまいます。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "cp a /backup/ ; rm a",
+            "cp a /backup/ && rm a",
+            "cp a /backup/ || rm a"
+          ],
+          "setup": "touch /home/student/a; chown student: /home/student/a",
+          "test": "[ -e /home/student/a ]"
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "どのシェルが、どのファイルを読むか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「始まるときに読むファイル」は、正確には、シェルの種類によって決まっています。種類を分けるのは、ログインシェルかどうかと、人が打ち込む対話的なシェルかどうかの2つです。",
+        "ログインシェルは、まず全員共通の `/etc/profile` を読みます。次にホームの `~/.bash_profile`、`~/.bash_login`、`~/.profile` をこの順に探し、最初に見つかった1つだけを読みます。終わるときには `~/.bash_logout` を読みます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "シェル",
+              "例",
+              "読むファイル"
+            ],
+            [
+              "ログイン",
+              "SSH、`su - 名前`、`bash -l`",
+              "`/etc/profile` → ホームの1つ"
+            ],
+            [
+              "対話的（ログインでない）",
+              "`bash`、画面で開いた端末",
+              "`~/.bashrc`"
+            ],
+            [
+              "スクリプト",
+              "`bash work.sh`",
+              "どちらも読まない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`~/.profile` がある Ubuntu で、新しく `~/.bash_profile` を作ると、`~/.profile` は読まれなくなります。`~/.bash_profile` のほうが先に見つかるからです。",
+        "画面で開く端末がログインシェルになるかどうかは、端末のアプリの設定しだいです。だから、対話で使うエイリアスは `~/.bashrc` に、ログインのときに一度決めればよい環境変数は `~/.profile` に置くのがふつうです。",
+        "発展：`echo $0` の答えが `-bash` のように `-` で始まっていれば、ログインシェルです。ただし、`bash -l` で始めたログインシェルには `-` が付きません。"
+      ]
+    },
+    {
+      "heading": "Debian 系と RHEL 系の違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `~/.profile` は、正確には Ubuntu などの Debian 系が最初に用意するファイルです。AlmaLinux などの RHEL 系では、同じ役目を `~/.bash_profile` が受け持ちます。どちらも、中から `~/.bashrc` を読むように書かれています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "役目",
+              "Debian 系",
+              "RHEL 系"
+            ],
+            [
+              "全員・ログイン",
+              "`/etc/profile`",
+              "`/etc/profile`"
+            ],
+            [
+              "全員・対話",
+              "`/etc/bash.bashrc`",
+              "`/etc/bashrc`"
+            ],
+            [
+              "自分・ログイン",
+              "`~/.profile`",
+              "`~/.bash_profile`"
+            ],
+            [
+              "自分・対話",
+              "`~/.bashrc`",
+              "`~/.bashrc`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "全員に共通の設定を足すときは、`/etc/profile` を直接書き換えるより、`/etc/profile.d/` に `.sh` で終わるファイルを1つ置くほうが安全です。`/etc/profile` が、そこにあるものを順に読みます。",
+        "新しいユーザーを作ると、ひな形の `/etc/skel` から `~/.bashrc` などがコピーされます。"
+      ]
+    },
+    {
+      "heading": "PATH の探し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「道具箱を足す」`PATH` は、正確には、ディレクトリを `:` で区切って並べた環境変数です。シェルは、打たれた名前がエイリアスでも関数でも組み込みコマンドでもないとき、ここを左から順に探し、最初に見つかった実行ファイルを使います。同じ名前が2か所にあれば、左が勝ちます。",
+        "`/` を含む名前で打ったときは、`PATH` を見ません。`./hello` や `/usr/bin/ls` がそうです。今いるディレクトリは、ふつう `PATH` に入っていないので、目の前のファイルを動かすときも `./` を付けます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ type -a ls\nls is aliased to `ls --color=auto'\nls is /usr/bin/ls\nls is /bin/ls",
+          "lang": "shell",
+          "caption": "同じ名前の候補を、選ばれる順に全部見る",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`PATH` は初めから環境変数なので、代入するだけで子どものプロセスにも伝わります。自分で新しく作った変数を子どもにも渡したいときは、`export` が必要です。",
+        "取り違えやすい点：自分のディレクトリを前に置く `PATH=\"$HOME/tools:$PATH\"` は、元からあるコマンドと同じ名前のファイルを置いたとき、自分のほうが動きます。差し替えたいなら前、ただ足したいだけなら後ろが無難です。"
+      ]
+    },
+    {
+      "heading": "エイリアスと関数",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「短い名前」は、正確には、コマンドの先頭の単語を、実行の前に別の文字に置き換えるしくみです。`alias` だけを打つと今の一覧が出ます。`alias rm='rm -i'` のように、元と同じ名前にもつけられます。",
+        "エイリアスは引数を好きな場所に差し込めません。途中に入れたいときは、関数にします。`$1` には、呼ぶときに渡した1つ目の言葉が入ります。関数も `~/.bashrc` に書けば、いつでも使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ mkcd() { mkdir -p \"$1\" && cd \"$1\"; }\n$ mkcd work/2027\n$ pwd\n/home/student/work/2027",
+          "lang": "shell",
+          "caption": "作って、うまくいったら入る",
+          "run": {}
+        }
+      ],
+      "after": [
+        "エイリアスを今回だけ使いたくないときは、`\\rm a.txt` のように頭に `\\` を付けます。`command rm a.txt` でも同じです。エイリアスそのものは残ります。",
+        "取り違えやすい点：エイリアスは、ふつう対話的なシェルでしか働きません。スクリプトの中で `lt` と書いても `command not found` になります。スクリプトには元のコマンドを書きます。"
+      ]
+    },
+    {
+      "heading": "source と ; && ||",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `source` は、正確には、ファイルの中身を今のシェルで実行する組み込みコマンドです。`.`（ドット1つ）と書いても同じです。実行権がなくても読めます。",
+        "さっきの「成功」「失敗」は、正確には終了ステータスという数で決まります。0が成功、それ以外が失敗です。`&&` と `||` は、直前に実行したコマンドの終了ステータスを見て、次を実行するかどうかを決めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "B が動くのは"
+            ],
+            [
+              "`A ; B`",
+              "いつでも（A が終わったあと）"
+            ],
+            [
+              "`A && B`",
+              "A が成功したとき"
+            ],
+            [
+              "`A || B`",
+              "A が失敗したとき"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`A && B || C` は「A なら B、でなければ C」とは少し違います。A が成功しても、B が失敗すれば C も動きます。きちんと分けたいときは、`if` を使います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "エイリアスを、明日も使えるようにする",
+      "prompt": "今日の日付を `2027-01-18` の形で出す `today` という名前をつけたい。端末を開き直しても使えて、今の端末でもすぐ使えるようにする。",
+      "steps": [
+        "日付を出すコマンドは `date +%F` です。エイリアスの行は `alias today='date +%F'` になります。",
+        "開き直しても残すために、この行を `>>` で `~/.bashrc` の後ろに足します。`>` だと、元の設定が全部消えてしまいます。",
+        "今のシェルはもう読み終えているので、`source` で読み直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo \"alias today='date +%F'\" >> ~/.bashrc\n$ source ~/.bashrc\n$ type today\ntoday is aliased to `date +%F'",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "`~/.bashrc` に `alias today='date +%F'` を足して、`source ~/.bashrc` を打つ。"
+    },
+    {
+      "title": "同じ名前のコマンドが2つある",
+      "prompt": "`/usr/local/bin/report` と `~/tools/report` の2つがある。`PATH` は `/usr/local/bin:/usr/bin:/home/student/tools` の順。`report` と打つと、どちらが動くか。自分のほうを動かすにはどうするか。",
+      "steps": [
+        "シェルは `PATH` を左から探します。`/usr/local/bin` が先なので、そこにある `report` が動きます。",
+        "自分のほうを優先したいなら、`~/tools` を前に置きます。`PATH=\"$HOME/tools:$PATH\"` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ command -v report\n/usr/local/bin/report\n$ PATH=\"$HOME/tools:$PATH\"\n$ command -v report\n/home/student/tools/report",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /home/student/tools; for f in /usr/local/bin/report /home/student/tools/report; do echo \"#!/bin/bash\" > $f; chmod +x $f; done"
+          }
+        }
+      ],
+      "answer": "`/usr/local/bin/report` が動く。`PATH=\"$HOME/tools:$PATH\"` とすれば、自分のほうが先に見つかる。"
+    },
+    {
+      "title": "写せたときだけ消す",
+      "prompt": "`old.log` を `keep` ディレクトリに写し、成功したら元を消して「moved」、失敗したら「kept」と出したい。ただし `keep` はまだ無い。",
+      "steps": [
+        "`cp old.log keep/` は、`keep` が無いので失敗します。",
+        "`&&` は成功したときだけ進むので、`rm` も「moved」も飛ばされます。",
+        "失敗の印が残ったまま `||` に来るので、「kept」だけが出ます。元のファイルは無事です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cp old.log keep/ 2> /dev/null && rm old.log && echo moved || echo kept\nkept\n$ ls old.log\nold.log",
+          "lang": "shell",
+          "run": {
+            "setup": "touch /home/student/old.log; chown student: /home/student/old.log"
+          }
+        }
+      ],
+      "answer": "「kept」と出て、`old.log` は残る。"
+    }
+  ],
+  "summary": [
+    "設定はシェルごとに消える。残したいエイリアスは `~/.bashrc` に書き、今の端末には `source` で読み直させる。",
+    "ログインシェルは `/etc/profile` のあと、`~/.bash_profile`・`~/.bash_login`・`~/.profile` のうち最初に見つかった1つを読む。",
+    "`PATH` は左から探される並びで、足すときは `$PATH` を必ず残す。`&&` は成功したとき、`||` は失敗したときだけ次へ進む。"
+  ]
+}

@@ -1,3 +1,416 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "security-001",
+      "item": "services",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "pc01（Ubuntu）で `ss -tln` を実行したところ、次のように表示された。ファイアウォールは動いていない。別のコンピューターから pc01 へ接続できる TCP ポートの組み合わせはどれか。",
+      "blocks": [
+        {
+          "code": "$ ss -tln\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        128        127.0.0.53%lo:53            0.0.0.0:*\nLISTEN   0        128           127.0.0.54:53            0.0.0.0:*\nLISTEN   0        128              0.0.0.0:22            0.0.0.0:*\nLISTEN   0        511              0.0.0.0:80            0.0.0.0:*\nLISTEN   0        128                 [::]:22               [::]:*\nLISTEN   0        511                 [::]:80               [::]:*",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get -y install nginx >/dev/null 2>&1",
+            "unreal": "本物のコンテナには nginx が無い"
+          }
+        }
+      ],
+      "choices": [
+        "80 だけ",
+        "22 と 80",
+        "53 と 80",
+        "22 と 53 と 80"
+      ],
+      "answerIndex": 1,
+      "explanation": "住所の欄が `0.0.0.0` や `[::]` の行は、どの住所あての通信も受けるので、外から届きます。53番は `127.0.0.53` と `127.0.0.54`、つまり自分自身を指す住所で待っているので、同じコンピューターの中からしか使えません。",
+      "check": {
+        "kind": "out",
+        "setup": {
+          "pc01": "apt-get -y install nginx >/dev/null 2>&1",
+          "server01": "true"
+        },
+        "run": "for p in 22 53 80; do nc -z -w 1 192.168.1.10 $p 2>/dev/null && echo $p; done",
+        "machine": "server01",
+        "values": [
+          "80",
+          "22 80",
+          "53 80",
+          "22 53 80"
+        ],
+        "unreal": "pc01 と server01 の2台を使う"
+      }
+    },
+    {
+      "id": "security-002",
+      "item": "services",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "自分が管理するサーバーを、別のコンピューターから `nmap` で調べた。次の結果の説明として、正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "PORT     STATE    SERVICE\n22/tcp   open     ssh\n443/tcp  filtered https\n8443/tcp closed   https-alt",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "443番は、通信が途中でさえぎられていて、待っているプログラムがいるかは分からない",
+        "443番は、通信は届いているが、待っているプログラムがいない",
+        "8443番は、待っているプログラムがいるが、ファイアウォールが止めている",
+        "8443番は、待っているプログラムがいて、接続に応じている"
+      ],
+      "answerIndex": 0,
+      "explanation": "`filtered` は、ファイアウォールなどに止められて、中の様子を確かめられない状態です。`closed` は、通信は届いて、だれも待っていないという返事があった状態です。接続に応じるプログラムがいるのは `open` の22番だけです。"
+    },
+    {
+      "id": "security-003",
+      "item": "services",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "AlmaLinux 9 の firewalld で、デフォルトゾーンに許可されているサービスは、実行中の設定も永続の設定も `cockpit`、`dhcpv6-client`、`ssh` の3つである。次の3行を順に実行したあと、`sudo firewall-cmd --list-services` の表示はどれか。",
+      "blocks": [
+        {
+          "code": "sudo firewall-cmd --permanent --add-service=https\nsudo firewall-cmd --add-service=http\nsudo firewall-cmd --reload",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`cockpit dhcpv6-client ssh`",
+        "`cockpit dhcpv6-client http ssh`",
+        "`cockpit dhcpv6-client http https ssh`",
+        "`cockpit dhcpv6-client https ssh`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`--reload` は、永続の設定を読み直して実行中の設定を作り直します。`--permanent` で書いた `https` は残り、`--permanent` を付けなかった `http` は消えます。2行目までで止めていれば、逆に `http` だけが実行中の設定に入っています。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sudo firewall-cmd --permanent --add-service=https",
+          "sudo firewall-cmd --add-service=http",
+          "sudo firewall-cmd --reload"
+        ],
+        "run": "sudo firewall-cmd --list-services",
+        "machine": "server01",
+        "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+      }
+    },
+    {
+      "id": "security-004",
+      "item": "services",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "server01 で `nginx` が動いていて、起動時に始まる設定にもなっている。今すぐ止めたうえで、再起動しても、管理者がうっかり `systemctl start nginx` と打っても動き出さないようにしたい。適切なコマンドはどれか。",
+      "choices": [
+        "`sudo systemctl stop nginx`",
+        "`sudo systemctl disable --now nginx`",
+        "`sudo systemctl mask --now nginx`",
+        "`sudo systemctl mask nginx`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`mask` はユニットを `/dev/null` へのリンクに置き換え、`start` も失敗させます。`--now` があるので、今動いている分も止まります。`disable --now` は起動時に始まらなくするだけで、手で `start` すれば動きます。`--now` の無い `mask` では、今動いている nginx は動きつづけます。",
+      "check": {
+        "kind": "choice",
+        "setup": "dnf -y install nginx nmap >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null",
+        "test": "! systemctl is-active -q nginx && ! systemctl start nginx 2>/dev/null",
+        "machine": "server01",
+        "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+      }
+    },
+    {
+      "id": "security-005",
+      "item": "services",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "server01（192.168.1.20）で、自作のアプリを8080番で動かした。server01 の中では `curl http://localhost:8080` で画面が返るのに、同じネットワークの別のコンピューターからはつながらない。server01 で次の2つを確かめた。原因として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "$ ss -tln\nState   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port\nLISTEN  0       128            0.0.0.0:22          0.0.0.0:*\nLISTEN  0       5            127.0.0.1:8080        0.0.0.0:*\nLISTEN  0       128               [::]:22             [::]:*\n$ sudo firewall-cmd --list-ports\n8080/tcp",
+          "lang": "shell",
+          "run": {
+            "skip": "127.0.0.1 だけで待ち受けるアプリが、練習用のコンピューターに無い"
+          }
+        }
+      ],
+      "choices": [
+        "firewalld が 8080/tcp を通していない",
+        "アプリが `127.0.0.1` だけで待ち受けている",
+        "アプリのプロセスがもう終わっている",
+        "8080番を、別のプログラムが先に使っている"
+      ],
+      "answerIndex": 1,
+      "explanation": "Local Address が `127.0.0.1:8080` なので、同じコンピューターの中からしか届きません。アプリの設定で、待ち受ける住所を `0.0.0.0` か `192.168.1.20` に変える必要があります。firewalld の `ports:` には `8080/tcp` があるので、門番は通しています。中からは返事があるので、アプリは動いています。"
+    },
+    {
+      "id": "security-006",
+      "item": "ssh-keys",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "pc01 で `ssh-keygen -t ed25519` を実行し、標準の場所に鍵の組を作った。server01 の利用者 `student` に、この鍵で入れるようにしたい。正しい作業はどれか。",
+      "choices": [
+        "pc01 の `id_ed25519` の中身を、server01 の `~/.ssh/authorized_keys` に足す",
+        "pc01 の `id_ed25519.pub` の中身を、server01 の `~/.ssh/known_hosts` に足す",
+        "pc01 の `id_ed25519.pub` の中身を、server01 の `~/.ssh/authorized_keys` に足す",
+        "pc01 の `id_ed25519.pub` の中身を、pc01 の `~/.ssh/authorized_keys` に足す"
+      ],
+      "answerIndex": 2,
+      "explanation": "入られる側のサーバーに、公開鍵（`.pub`）を登録します。`id_ed25519` は秘密鍵で、サーバーにも渡しません。`known_hosts` は、つなぐ側が相手のホスト鍵を控えるファイルで、だれを入れるかとは関係ありません。pc01 の `authorized_keys` に足すと、pc01 に入るための登録になります。"
+    },
+    {
+      "id": "security-007",
+      "item": "ssh-keys",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`ssh server01` が、ホスト鍵が変わったという警告で止まった。管理者に確かめると、昨日 server01 を入れ直したとのことで、新しい指紋も教えてもらった。`~/.ssh/known_hosts` には、ほかのサーバーの控えもある。次にすることとして適切なコマンドはどれか。",
+      "choices": [
+        "`rm ~/.ssh/known_hosts`",
+        "`ssh-keygen -R server01`",
+        "`chmod 600 ~/.ssh/known_hosts`",
+        "`ssh-keygen -y -f ~/.ssh/id_ed25519`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`ssh-keygen -R` は、指定した相手の古い控えだけを消します。次につなぐときに新しい指紋が出るので、教わったものと見くらべて `yes` と答えます。ファイルごと消すと、ほかのサーバーの控えまで失い、偽物に気づけなくなります。`-y` は秘密鍵から公開鍵を取り出すだけで、控えは変わりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /tmp; ssh-keygen -q -t ed25519 -N '' -C a -f a; ssh-keygen -q -t ed25519 -N '' -C b -f b; mkdir -m 700 /home/student/.ssh; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f /home/student/.ssh/id_ed25519; echo \"server01 $(cut -d' ' -f1,2 a.pub)\" > /home/student/.ssh/known_hosts; echo \"server02 $(cut -d' ' -f1,2 b.pub)\" >> /home/student/.ssh/known_hosts; chown -R student: /home/student/.ssh",
+        "test": "cd /home/student/.ssh; ! grep -q '^server01 ' known_hosts && grep -q '^server02 ' known_hosts"
+      }
+    },
+    {
+      "id": "security-008",
+      "item": "ssh-keys",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`~/.ssh/config` が次の内容のとき、`ssh -l tanaka db` を実行した。接続に使われる利用者名とポート番号の組み合わせはどれか。",
+      "blocks": [
+        {
+          "code": "Host db\n    HostName 192.168.1.20\n    User backup\n    Port 2222\n\nHost *\n    User student\n    Port 22",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`tanaka` と 2222",
+        "`tanaka` と 22",
+        "`backup` と 2222",
+        "`student` と 22"
+      ],
+      "answerIndex": 0,
+      "explanation": "設定は、コマンドライン、`~/.ssh/config`、`/etc/ssh/ssh_config` の順に見て、項目ごとに最初の値を使います。利用者は `-l` で指定した `tanaka` が勝ちます。ポートはコマンドラインに無いので、先に当てはまる `Host db` の段の 2222 です。下にある `Host *` の 22 は、もう決まったあとなので使われません。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -m 700 /home/student/.ssh; printf 'Host db\\n    HostName 192.168.1.20\\n    User backup\\n    Port 2222\\n\\nHost *\\n    User student\\n    Port 22\\n' > /home/student/.ssh/config; chown -R student: /home/student/.ssh",
+        "run": "ssh -G -l tanaka db | awk '$1 == \"user\" || $1 == \"port\" {print $2}'",
+        "values": [
+          "tanaka 2222",
+          "tanaka 22",
+          "backup 2222",
+          "student 22"
+        ]
+      }
+    },
+    {
+      "id": "security-009",
+      "item": "ssh-keys",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "サーバーの利用者 `student` に公開鍵を登録したが、鍵で入ろうとしてもパスワードを聞かれる。クライアントの側は正しい。サーバーで `student` として調べると次のようになっていた。原因を直すコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "$ cd ~/.ssh\n$ ls -ld . authorized_keys\ndrwxrwxrwx 2 student student 4096 Jan 18 09:00 .\n-rw------- 1 student student   94 Jan 18 09:00 authorized_keys",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -m 777 /home/student/.ssh; chmod 777 /home/student/.ssh; cd /tmp; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f a; cp a.pub /home/student/.ssh/authorized_keys; chmod 600 /home/student/.ssh/authorized_keys; chown -R student: /home/student/.ssh"
+          }
+        }
+      ],
+      "choices": [
+        "`chmod 600 ~/.ssh`",
+        "`chmod 700 ~/.ssh`",
+        "`chmod 700 ~/.ssh/authorized_keys`",
+        "`chmod 644 ~/.ssh/authorized_keys`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`~/.ssh` が `drwxrwxrwx` で、だれでも書き込めます。これではほかの人が登録を差し替えられるので、`sshd` は中の `authorized_keys` を信用しません。ディレクトリなので 700 にします。600 にすると実行権がなくなり、中のファイルを開けません。`authorized_keys` 自体は、いまの 600 で問題ありません。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir -m 777 /home/student/.ssh; chmod 777 /home/student/.ssh; cd /tmp; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f a; cp a.pub /home/student/.ssh/authorized_keys; chmod 600 /home/student/.ssh/authorized_keys; chown -R student: /home/student/.ssh",
+        "test": "[ -z \"$(find /home/student/.ssh -perm /022)\" ] && su student -c 'cat /home/student/.ssh/authorized_keys' >/dev/null 2>&1"
+      }
+    },
+    {
+      "id": "security-010",
+      "item": "ssh-keys",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "server01 の MariaDB は、server01 自身の3306番で待っていて、ファイアウォールが外からの3306番を止めている。pc01 から server01 へは SSH で入れる。pc01 の `localhost` の13306番につなぐと、この MariaDB に届くようにしたい。pc01 で実行するコマンドはどれか。",
+      "choices": [
+        "`ssh -N -L 3306:localhost:13306 server01`",
+        "`ssh -N -R 13306:localhost:3306 server01`",
+        "`ssh -N -L 13306:server01:3306 localhost`",
+        "`ssh -N -L 13306:localhost:3306 server01`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-L` は、手元で待つポート、相手から見た行き先、行き先のポートの順に書きます。`localhost` は server01 の側で読まれるので、server01 自身の3306番に届きます。`-R` は向きが逆で、server01 の13306番で待って pc01 の3306番へ渡します。相手を `localhost` にすると、トンネルの出口が pc01 になり、そこから server01 の3306番へはファイアウォールに止められます。",
+      "check": {
+        "kind": "choice",
+        "commands": [
+          "ssh -fN -L 3306:localhost:13306 server01",
+          "ssh -fN -R 13306:localhost:3306 server01",
+          "ssh -fN -L 13306:server01:3306 localhost",
+          "ssh -fN -L 13306:localhost:3306 server01"
+        ],
+        "setup": {
+          "server01": "dnf -y install nginx >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null; su - student -c \"mkdir -p -m 700 .ssh; ssh-keygen -q -t ed25519 -N '' -C student@pc01 -f k; cp k.pub .ssh/authorized_keys; chmod 600 .ssh/authorized_keys\"; cp /home/student/k /usr/share/nginx/html/k; chmod 644 /usr/share/nginx/html/k; rm /home/student/k /home/student/k.pub; firewall-cmd --add-service=http >/dev/null; dnf -y install mariadb-server >/dev/null 2>&1; systemctl enable --now mariadb 2>/dev/null",
+          "pc01": "su - student -c \"mkdir -p -m 700 .ssh; cd .ssh; ssh-keyscan server01 2>/dev/null > known_hosts; curl -s http://192.168.1.20/k > id_ed25519; chmod 600 id_ed25519; ssh-keygen -y -f id_ed25519 > id_ed25519.pub; ssh -o BatchMode=yes -i id_ed25519 server01 'sudo sh -c \\\"rm -f /usr/share/nginx/html/k; systemctl disable --now nginx; dnf -y remove nginx; firewall-cmd --reload\\\" >/dev/null 2>&1'\" >/dev/null 2>&1"
+        },
+        "type": [
+          "yes",
+          "student"
+        ],
+        "test": "nc -z localhost 13306 2>/dev/null",
+        "unreal": "pc01 と server01 の2台を使う"
+      }
+    },
+    {
+      "id": "security-011",
+      "item": "gpg",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "自分（`student@example.com`）の鍵束には、自分の鍵の組と、指紋を確かめた取引先（`misaki@example.com`）の公開鍵がある。契約書 `contract.txt` を、取引先だけが読める形にして送りたい。適切なコマンドはどれか。",
+      "choices": [
+        "`gpg -e -r student@example.com contract.txt`",
+        "`gpg --clearsign contract.txt`",
+        "`gpg -e -r misaki@example.com contract.txt`",
+        "`gpg --detach-sign contract.txt`"
+      ],
+      "answerIndex": 2,
+      "explanation": "暗号化には、受け取る人の公開鍵を使います。組になった秘密鍵を持つ取引先だけが、`gpg -d` で開けます。`-r student@example.com` では、開けるのは自分だけです。`--clearsign` と `--detach-sign` は署名で、内容は隠れません。",
+      "check": {
+        "kind": "choice",
+        "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg --batch --yes --sign-key misaki@example.com' >/dev/null 2>&1; cd /home/student; printf 'secret\\n' > contract.txt; chown student: contract.txt; su - student -c 'gpg -k' >/dev/null 2>&1",
+        "test": "cd /home/student; gpg --homedir /root/m -d contract.txt.gpg 2>/dev/null | grep -q secret"
+      }
+    },
+    {
+      "id": "security-012",
+      "item": "gpg",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "取引先の署名つきファイル `price.txt` と、分離署名 `price.txt.asc` を受け取った。取引先の公開鍵は取り込んであり、`gpg --verify price.txt.asc price.txt` で `Good signature` と出た。このあと、うっかり `price.txt` に1行足して保存した。同じコマンドをもう一度打つと、何と出るか。",
+      "choices": [
+        "`Good signature`",
+        "`BAD signature`",
+        "`No public key`",
+        "`No secret key`"
+      ],
+      "answerIndex": 1,
+      "explanation": "署名は、署名した時点の内容から計算されています。内容が変わると計算が合わなくなり、`BAD signature` になります。`No public key` は確かめるための公開鍵が無いときの表示ですが、鍵は取り込んであります。検証に秘密鍵は使わないので、`No secret key` は出ません。",
+      "check": {
+        "kind": "out",
+        "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; mkdir -m 700 /root/m; mk /root/m 'Misaki <misaki@example.com>'; gpg --homedir /root/m --armor --export misaki@example.com > /home/student/misaki.asc; chown student: /home/student/misaki.asc; cd /home/student; printf '100\\n' > price.txt; gpg --homedir /root/m --batch --quiet --armor --detach-sign -o price.txt.asc price.txt; chown student: price.txt price.txt.asc; su - student -c 'gpg --import misaki.asc' 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1",
+        "lines": [
+          "echo 200 >> price.txt"
+        ],
+        "run": "gpg --verify price.txt.asc price.txt 2>&1 | grep -oE 'Good signature|BAD signature|No public key|No secret key'"
+      }
+    },
+    {
+      "id": "security-013",
+      "item": "gpg",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`gpg -k` で自分の鍵を見ると、次のように表示された。この鍵について正しい説明はどれか。",
+      "blocks": [
+        {
+          "code": "$ gpg -k\n…\npub   ed25519 2027-01-18 [SC]\n      A26E8A2715737BA15FC72223D7130F658E42BD9A\nuid           [ultimate] Student <student@example.com>\nsub   cv25519 2027-01-18 [E]",
+          "lang": "shell",
+          "run": {
+            "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; su - student -c 'gpg -k' >/dev/null 2>&1",
+            "ignore": [
+              [
+                "^gpg: (checking the trustdb|marginals needed.*|depth: .*|next trustdb.*)\\n",
+                ""
+              ],
+              "\\b[0-9A-F]{16,40}\\b",
+              "(?:[0-9A-F]{4} +){8,}[0-9A-F]{4}",
+              "Signature made .*",
+              "\\d{4}-\\d\\d-\\d\\d"
+            ]
+          }
+        }
+      ],
+      "choices": [
+        "`ed25519` の鍵で署名し、`cv25519` の鍵が暗号化の役目を持つ",
+        "`ed25519` の鍵で暗号化し、`cv25519` の鍵が署名の役目を持つ",
+        "`ed25519` が公開鍵で、`cv25519` がそれと組になる秘密鍵である",
+        "`ed25519` が自分の鍵で、`cv25519` は取引先から受け取った鍵である"
+      ],
+      "answerIndex": 0,
+      "explanation": "`[SC]` は署名（Sign）と証明（Certify）、`[E]` は暗号化（Encrypt）に使う印です。`ed25519` は署名専用のアルゴリズムなので、暗号化には `cv25519` の副鍵を組み合わせます。`pub` と `sub` はどちらも公開鍵の側の表示で、秘密鍵は `gpg -K` で見ると `sec` と `ssb` として出ます。"
+    },
+    {
+      "id": "security-014",
+      "item": "gpg",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "自作のスクリプト `install.sh` を配る。`install.sh` 自体は1文字も変えずに、本人が作ったことを確かめられる署名を、文字だけの別ファイル `install.sh.asc` として添えたい。適切なコマンドはどれか。",
+      "choices": [
+        "`gpg --clearsign install.sh`",
+        "`gpg --sign install.sh`",
+        "`gpg --detach-sign install.sh`",
+        "`gpg --armor --detach-sign install.sh`"
+      ],
+      "answerIndex": 3,
+      "explanation": "分離署名は `--detach-sign` で、`--armor` を足すと文字だけの `.asc` になります。`--armor` が無いと、文字ではない `install.sh.sig` ができます。`--clearsign` も `install.sh.asc` を作りますが、中に本文まで入った1つのファイルで、`install.sh` に添える署名にはなりません。`--sign` は、本文を圧縮して含む `install.sh.gpg` を作ります。",
+      "check": {
+        "kind": "choice",
+        "setup": "mk() { gpg --homedir $1 --batch --quiet --passphrase '' --quick-gen-key \"$2\" default default never 2>/dev/null; }; su - student -c \"gpg --batch --quiet --passphrase '' --quick-gen-key 'Student <student@example.com>' default default never\" 2>/dev/null; cd /home/student; printf 'echo setup\\n' > install.sh; chown student: install.sh; su - student -c 'gpg -k' >/dev/null 2>&1",
+        "test": "cd /home/student; head -1 install.sh.asc 2>/dev/null | grep -q 'BEGIN PGP SIGNATURE' && su - student -c 'gpg --verify install.sh.asc install.sh' >/dev/null 2>&1"
+      }
+    },
+    {
+      "id": "security-015",
+      "item": "gpg",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "あるソフトのWebサイトから、本体、分離署名、開発者の公開鍵の3つをダウンロードした。公開鍵を取り込んで検証すると、`Good signature` と、鍵が証明されていないという警告が出た。じつは攻撃者がサイトに侵入し、3つとも自分の作ったものに差し替えていた。気づくために必要だったことはどれか。",
+      "choices": [
+        "もう一度3つをダウンロードして、同じ検証をくり返す",
+        "本体の SHA-256 を、同じサイトにある値とくらべる",
+        "公開鍵の指紋を、サイトとは別の手段で得た値と照合する",
+        "本体を自分の公開鍵で暗号化してから、もう一度検証する"
+      ],
+      "answerIndex": 2,
+      "explanation": "攻撃者が自分の秘密鍵で署名し、自分の公開鍵を並べて置けば、計算は合うので `Good signature` になります。食い違うのは鍵の指紋だけなので、本人の名刺や別の連絡先など、サイトとは別の道で得た指紋とくらべる必要があります。同じサイトの値やファイルは、まとめて差し替えられているかもしれません。暗号化は、だれが作ったかの確認には役立ちません。"
+    }
+  ]
 }

@@ -1,3 +1,267 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "cloud-001",
+      "item": "containers",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "物理マシン、仮想マシン、コンテナの説明として正しいものはどれか。",
+      "choices": [
+        "コンテナは、1つずつ自分のカーネルを起動するので、仮想マシンより始まるのが遅い。",
+        "仮想マシンは、外側の OS のカーネルをそのまま使うので、外側と違う種類の OS は入れられない。",
+        "コンテナは、外側の OS のカーネルを共有し、隔離されたプロセスとして動く。",
+        "コンテナは、物理マシンの上でしか動かず、仮想マシンの中では使えない。"
+      ],
+      "answerIndex": 2,
+      "explanation": "コンテナは自分のカーネルを持たず、外側の Linux のカーネルを使うプロセスです。OS を起動しないので、仮想マシンより早く始まります。自分のカーネルを持つのは仮想マシンのほうで、外側と違う種類の OS も入れられます。仮想マシンの中でコンテナを動かすのも、よくある使い方です。"
+    },
+    {
+      "id": "cloud-002",
+      "item": "containers",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "仮想化ソフトウェアの「ホスト型」に当てはまる使い方はどれか。",
+      "choices": [
+        "サーバーの機械に OS を入れずに Xen を入れ、その上で仮想マシンを動かす。",
+        "手元のパソコンの OS にアプリとして VirtualBox を入れ、その上で仮想マシンを動かす。",
+        "1つの Linux の中で、カーネルを共有する複数のコンテナを動かす。",
+        "機械に Linux を直接入れ、仮想化のソフトウェアは使わずにアプリを動かす。"
+      ],
+      "answerIndex": 1,
+      "explanation": "ホスト型は、ふつうの OS（ホスト OS）の上で、仮想化ソフトウェアが1つのアプリとして動く形です。VirtualBox が代表です。Xen のように機械の上で直接動くものは、ハイパーバイザー型です。コンテナは仮想マシンを作らないので、どちらの型でもありません。"
+    },
+    {
+      "id": "cloud-003",
+      "item": "containers",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "カーネルの版が `6.8.0-90-generic` の Ubuntu 24.04 で `docker` が使える。`almalinux` のイメージは手元にある。次の2行を実行したときの表示の組み合わせとして、正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "sudo docker container run --rm almalinux grep ^NAME= /etc/os-release\nsudo docker container run --rm almalinux uname -r",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "1行目は `NAME=\"AlmaLinux\"`、2行目は `6.8.0-90-generic`",
+        "1行目は `NAME=\"AlmaLinux\"`、2行目は AlmaLinux 9 のカーネルの版",
+        "1行目は `NAME=\"Ubuntu\"`、2行目は `6.8.0-90-generic`",
+        "1行目は `NAME=\"Ubuntu\"`、2行目は AlmaLinux 9 のカーネルの版"
+      ],
+      "answerIndex": 0,
+      "explanation": "`/etc/os-release` はイメージに入っているファイルなので、AlmaLinux のものが読まれます。カーネルはイメージに入っておらず、外側の Ubuntu のものを共有するので、`uname -r` は外側と同じ番号になります。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q almalinux >/dev/null 2>&1; :",
+        "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+        "run": "sudo docker container run --rm almalinux grep ^NAME= /etc/os-release; sudo docker container run --rm almalinux uname -r",
+        "values": [
+          "NAME=\"AlmaLinux\" 6.8.0-90-generic",
+          "NAME=\"AlmaLinux\" 5.14.0-570.12.1.el9_6.x86_64",
+          "NAME=\"Ubuntu\" 6.8.0-90-generic",
+          "NAME=\"Ubuntu\" 5.14.0-570.12.1.el9_6.x86_64"
+        ]
+      }
+    },
+    {
+      "id": "cloud-004",
+      "item": "containers",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "コンテナの中の80番ポートで待ち受ける `nginx` を裏で動かし、同じコンピューターで `curl http://localhost:5000` と打ってページを見られるようにしたい。適切なものはどれか。",
+      "choices": [
+        "`sudo docker container run -d -p 80:5000 nginx`",
+        "`sudo docker container run -d nginx -p 5000:80`",
+        "`sudo docker container run -d --name 5000:80 nginx`",
+        "`sudo docker container run -d -p 5000:80 nginx`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-p` は「外側:中」の順なので、`-p 5000:80` です。`80:5000` では、誰も待っていない中の5000番につながります。イメージ名の後ろに書いた `-p` は、`docker` へのオプションではなく、コンテナの中で動かすコマンドとして扱われます。`--name` は名前を付けるだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; :",
+        "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+        "test": "curl -s http://localhost:5000 | grep -q nginx"
+      }
+    },
+    {
+      "id": "cloud-005",
+      "item": "containers",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`docker` を入れたばかりで、コンテナもイメージも1つも無い Ubuntu で、次の4行を順に実行した。最後に表示される数はいくつか。なお、`-q` は、見出しを出さずに ID だけを1行に1つ表示するオプションである。",
+      "blocks": [
+        {
+          "code": "sudo docker container run ubuntu true\nsudo docker container run --rm ubuntu true\nsudo docker container run -d nginx\nsudo docker container ls -aq | wc -l",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answerIndex": 2,
+      "explanation": "1行目の `ubuntu` は `true` がすぐ終わって止まりますが、消えずに残ります。2行目は `--rm` が付いているので、終わったときに自動で消えます。3行目の `nginx` は動きつづけています。`ls -a` は止まったものも数えるので、残っている2つです。`-a` が無ければ、動いている1つだけになります。",
+      "check": {
+        "kind": "out",
+        "setup": "apt-get install -y docker.io >/dev/null 2>&1; docker pull -q ubuntu >/dev/null 2>&1; docker pull -q nginx >/dev/null 2>&1; :",
+        "unreal": "docker と仮想マシンの中の動きは、確認用のコンテナでは試せない",
+        "lines": [
+          "sudo docker container run ubuntu true",
+          "sudo docker container run --rm ubuntu true",
+          "sudo docker container run -d nginx >/dev/null"
+        ],
+        "run": "sudo docker container ls -aq | wc -l"
+      }
+    },
+    {
+      "id": "cloud-006",
+      "item": "cloud",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "パブリッククラウドで仮想マシンを1台借り、Linux を動かしている。次のうち、利用者が自分で行うものはどれか。",
+      "choices": [
+        "仮想マシンが載っている機械の、壊れた電源の交換",
+        "仮想マシンの中の Linux に出た、セキュリティ更新の適用",
+        "データセンターの空調と、入退室の管理",
+        "仮想マシンを動かす、ハイパーバイザーの更新"
+      ],
+      "answerIndex": 1,
+      "explanation": "仮想マシンを借りる形では、機械、建物、仮想化の土台は事業者が受け持ち、その上の OS から先は利用者が受け持ちます。中の Linux の更新を忘れると、弱点が残ったままになります。電源、空調、ハイパーバイザーには、利用者は手を触れられません。"
+    },
+    {
+      "id": "cloud-007",
+      "item": "cloud",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "管理コンソールのログインに、もう1つ確認を足す。多要素認証になる組み合わせはどれか。",
+      "choices": [
+        "パスワードと、別に決めた第2のパスワード",
+        "パスワードと、最初に登録した秘密の質問の答え",
+        "指紋と、顔の画像",
+        "パスワードと、手元の機器に表示されるワンタイムパスワード"
+      ],
+      "answerIndex": 3,
+      "explanation": "多要素認証は、知っているもの、持っているもの、自分の体のうち、違う種類を2つ以上確かめます。ワンタイムパスワードは、それを表示する機器を持っている証拠になります。第2のパスワードと秘密の質問はどちらも「知っているもの」、指紋と顔はどちらも「自分の体」なので、2つ重ねても1種類です。"
+    },
+    {
+      "id": "cloud-008",
+      "item": "cloud",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "東日本の利用者が使う予約サイトを、次のどこかに置く。顧客データは国内だけに置く決まりがある。東日本の地域全体が災害で止まっても、データの控えから復旧できるようにしたい。残る候補の中では、ふだんの応答の速さを優先する。本番と控えの置き方として適切なものはどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "リージョン",
+              "東日本からの往復",
+              "料金の目安"
+            ],
+            [
+              "A（国内、東日本）",
+              "5ミリ秒",
+              "100"
+            ],
+            [
+              "B（国内、西日本）",
+              "15ミリ秒",
+              "100"
+            ],
+            [
+              "C（国外）",
+              "110ミリ秒",
+              "80"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "本番は A、控えは B",
+        "本番は A、控えは A の別のゾーン",
+        "本番は A、控えは C",
+        "本番は B、控えは A"
+      ],
+      "answerIndex": 0,
+      "explanation": "控えを A の別のゾーンに置いても、地域全体の災害では一緒に止まります。C は安くても国外なので、控えのデータも置けません。残るのは A と B の組み合わせで、本番は、利用者に近くて往復の短い A に置きます。"
+    },
+    {
+      "id": "cloud-009",
+      "item": "cloud",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "仮想マシンのデータベースは、事業者が「停止すると中身が消える」と説明しているディスク `/mnt/fast` にある。毎晩、写しを1つ作って残したい。システムのディスクは停止しても残るが、仮想マシンを削除すると一緒に消える設定になっている。仮想マシンを誤って削除しても失わないようにするには、写しをどこに置けばよいか。",
+      "choices": [
+        "`/mnt/fast` の中に作った、別のディレクトリー",
+        "システムのディスクにある `/var/backups`",
+        "仮想マシンとは独立して残る、クラウドの保存サービス",
+        "メモリーの上に作られる `/dev/shm`"
+      ],
+      "answerIndex": 2,
+      "explanation": "仮想マシンを削除すると、揮発性の `/mnt/fast` も、一緒に消える設定のシステムのディスクもなくなります。`/dev/shm` はメモリーの上なので、再起動だけでも消えます。残したい写しは、仮想マシンの寿命と切り離された場所に置きます。"
+    },
+    {
+      "id": "cloud-010",
+      "item": "cloud",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "メンテナンスの予告を受け、仮想マシンを管理コンソールから停止し、起動し直した。そのあと、いつもの `ssh student@203.0.113.20` は、返事がないまま時間切れになる。調べると、次のことが分かった。いちばん考えられる原因はどれか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "調べたこと",
+              "結果"
+            ],
+            [
+              "管理コンソールの状態",
+              "稼働中"
+            ],
+            [
+              "管理コンソールの公開アドレス",
+              "`203.0.113.77`"
+            ],
+            [
+              "通信の許可（22番）",
+              "停止の前と同じで、許可"
+            ],
+            [
+              "別の入口から見た SSH サーバー",
+              "動いている"
+            ]
+          ]
+        }
+      ],
+      "choices": [
+        "停止したときに、登録した公開鍵が消えた",
+        "SSH サーバーが、自動で始まる設定になっていなかった",
+        "管理コンソールの MFA を、SSH でも求められている",
+        "固定していない公開アドレスが、起動のときに変わった"
+      ],
+      "answerIndex": 3,
+      "explanation": "打っている `203.0.113.20` と、いまの公開アドレス `203.0.113.77` が違います。固定していない公開アドレスは、停止してから起動すると変わることがあります。SSH サーバーは動いているので、自動起動の問題ではありません。鍵や認証の問題なら、時間切れではなく、つながったあとで断られます。"
+    }
+  ]
 }

@@ -1,0 +1,150 @@
+{
+  "demos": {
+    "scp": {
+      "title": "送って、取ってくる",
+      "unreal": "2台とネットワークが要る",
+      "intro": "`server01` のパスワードも `student` です。打っても画面には出ません。",
+      "setup": {
+        "pc01": "echo hello > /home/student/report.txt; chown student: /home/student/report.txt",
+        "server01": "mkdir -p /srv/share; echo \"09:00 start\" > /srv/share/app.log"
+      },
+      "tasks": [
+        {
+          "ask": "手元の `report.txt` を、`server01` のホームディレクトリに送りましょう。",
+          "hint": "`scp report.txt server01:` です。最後のコロンを忘れずに。初めての相手なので、`yes` と答えてからパスワードを入れます。",
+          "answer": {
+            "run": "scp report.txt server01:",
+            "type": [
+              "yes",
+              "student"
+            ]
+          },
+          "check": {
+            "on": "server01",
+            "state": "grep -q hello /home/student/report.txt"
+          },
+          "done": "`100%` と出て、送れました。次からは `yes` を聞かれません。"
+        },
+        {
+          "ask": "今度は逆に、`server01` の `/srv/share/app.log` を、今いる場所に取ってきましょう。",
+          "hint": "元と先を入れ替えます。今いる場所は `.` です。",
+          "answer": {
+            "run": "scp server01:/srv/share/app.log .",
+            "type": [
+              "student"
+            ]
+          },
+          "check": {
+            "state": "grep -q start /home/student/app.log"
+          },
+          "done": "コロンの付いたほうが先に来れば、取ってくる向きになります。"
+        }
+      ]
+    },
+    "verify": {
+      "title": "写しの違いを見つける",
+      "unreal": "2台とネットワークが要る",
+      "setup": "su - student -c \"curl -s -O http://files.example.net/mirror/words.txt; curl -s -O http://files.example.net/SHA256SUMS\"",
+      "tasks": [
+        {
+          "ask": "`SHA256SUMS` には5つのファイルの値がありますが、手元にあるのは `words.txt` だけです。手元にあるものだけを照合しましょう。",
+          "hint": "`sha256sum -c` に `--ignore-missing` を付けます。",
+          "answer": "sha256sum -c --ignore-missing SHA256SUMS",
+          "check": {
+            "ran": "^(sha256sum|shasum)\\s+.*(-c|--check)|sha256sum\\s+(-c|--check)",
+            "fails": true
+          },
+          "done": "`FAILED` です。取ってきた写しは、本物と中身が違います。"
+        },
+        {
+          "ask": "本家の `http://files.example.net/words.txt` から、同じ名前で取り直しましょう。",
+          "hint": "`curl -O` なら、相手の名前で上書きされます。",
+          "answer": "curl -O http://files.example.net/words.txt",
+          "check": {
+            "state": "echo \"d182d484c769deeaea86eef807d5df50b3edb81707000355657dae5c54d13a90  /home/student/words.txt\" | sha256sum -c --status"
+          },
+          "done": "新しいものに置き換わりました。"
+        },
+        {
+          "ask": "もう一度、照合しましょう。",
+          "hint": "`↑` を何回か押すと、前の行が戻ってきます。",
+          "answer": "sha256sum -c --ignore-missing SHA256SUMS",
+          "check": {
+            "ran": "sha256sum\\s+.*(-c|--check)"
+          },
+          "done": "今度は `OK`。写しでは、途中の1行が抜けていたのです。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "集計の材料をそろえる",
+    "unreal": "2台とネットワークが要る",
+    "intro": "月初めの集計に使うファイルを、Webの置き場 `http://files.example.net/` と `server01` から集めて、`server01` に納品します。`server01` のパスワードは `student` です。",
+    "setup": {
+      "pc01": "su - student -c 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes server01 true' > /dev/null 2>&1; true",
+      "server01": "mkdir -p /srv/share/logs /srv/inbox; echo \"09:00 start\" > /srv/share/logs/a.log; echo \"10:00 stop\" > /srv/share/logs/b.log; chown student: /srv/inbox"
+    },
+    "tasks": [
+      {
+        "ask": "`http://files.example.net/sales.csv` を、`jan.csv` という名前で保存してください。",
+        "hint": "`curl` なら小文字の `-o`、`wget` なら大文字の `-O` で名前を決めます。",
+        "answer": "curl -o jan.csv http://files.example.net/sales.csv",
+        "check": {
+          "state": "echo \"f2050012bcbfdc8397ace00c9aff620af332a4ec5e04ccecc1736fdae4d88fe5  /home/student/jan.csv\" | sha256sum -c --status"
+        },
+        "done": "相手では `sales.csv` でも、手元では好きな名前で置けます。"
+      },
+      {
+        "ask": "写しの置き場 `http://files.example.net/mirror/` から、`words.txt` と `SHA256SUMS` を、どちらも同じ名前で保存してください。",
+        "hint": "`wget` は、URLを2つ並べて書けます。`curl` なら `-O` をURLごとに付けます。",
+        "answer": "wget -q http://files.example.net/mirror/words.txt http://files.example.net/mirror/SHA256SUMS",
+        "check": {
+          "state": "[ -s /home/student/words.txt ] && grep -q \"d182d484c769deeaea86eef807d5df50b3edb81707000355657dae5c54d13a90  words.txt\" /home/student/SHA256SUMS"
+        },
+        "done": "2つとも手元に届きました。でも、まだ中身を信じてはいけません。"
+      },
+      {
+        "ask": "`words.txt` を一覧と照合してください。もし合わなければ、本家の `http://files.example.net/words.txt` を取り直して、`words.txt` を正しい中身にしてください。",
+        "hint": "`sha256sum -c --ignore-missing SHA256SUMS` で調べます。`wget` は同じ名前があると `words.txt.1` にしてしまうので、`curl -O` か `wget -O words.txt` を使います。",
+        "answer": [
+          "sha256sum -c --ignore-missing SHA256SUMS",
+          "curl -O http://files.example.net/words.txt"
+        ],
+        "check": {
+          "state": "echo \"d182d484c769deeaea86eef807d5df50b3edb81707000355657dae5c54d13a90  /home/student/words.txt\" | sha256sum -c --status"
+        },
+        "done": "写しは1行欠けていました。取り直したので、今度は一覧と合います。"
+      },
+      {
+        "ask": "`server01` の `/srv/share/logs` を、ディレクトリごと、今いるホームに取ってきてください。",
+        "hint": "ディレクトリなので `-r` が要ります。元が `server01:` の側です。",
+        "answer": {
+          "run": "scp -r server01:/srv/share/logs .",
+          "type": [
+            "student"
+          ]
+        },
+        "check": {
+          "state": "[ -s /home/student/logs/a.log ] && [ -s /home/student/logs/b.log ]"
+        },
+        "done": "2つの記録が、`logs` の中にそろいました。"
+      },
+      {
+        "ask": "確かめ済みの `words.txt` を、`server01` の `/srv/inbox/` に納品してください。",
+        "hint": "今度は手元が元です。先は `server01:` のあとに場所を書きます。",
+        "answer": {
+          "run": "scp words.txt server01:/srv/inbox/",
+          "type": [
+            "student"
+          ]
+        },
+        "check": {
+          "on": "server01",
+          "state": "echo \"d182d484c769deeaea86eef807d5df50b3edb81707000355657dae5c54d13a90  /srv/inbox/words.txt\" | sha256sum -c --status"
+        },
+        "done": "届いた先でも、指紋は同じです。取る、確かめる、送るがひと続きになりました。"
+      }
+    ]
+  }
+}

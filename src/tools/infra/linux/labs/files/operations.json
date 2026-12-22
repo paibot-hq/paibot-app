@@ -1,0 +1,103 @@
+{
+  "demos": {
+    "copy": {
+      "title": "写すと動かす",
+      "setup": "cd /home/student; echo v1 > plan.txt; mkdir old; chown -R student: plan.txt old",
+      "tasks": [
+        {
+          "ask": "`plan.txt` を、`plan-copy.txt` という名前で写しましょう。",
+          "hint": "`cp 元 先` の順です。",
+          "answer": "cp plan.txt plan-copy.txt",
+          "check": { "state": "cd /home/student; [ -f plan.txt ] && cmp -s plan.txt plan-copy.txt" },
+          "done": "元のファイルは残ったまま、同じ中身のファイルがもう1つできました。"
+        },
+        {
+          "ask": "`plan-copy.txt` の名前を、`plan-v1.txt` に変えましょう。",
+          "hint": "名前を変える専用のコマンドはありません。`mv 今の名前 新しい名前` です。",
+          "answer": "mv plan-copy.txt plan-v1.txt",
+          "check": { "state": "cd /home/student; [ ! -e plan-copy.txt ] && [ \"$(cat plan-v1.txt)\" = v1 ]" },
+          "done": "今度は `plan-copy.txt` のほうは残りません。"
+        },
+        {
+          "ask": "`plan-v1.txt` を、`old` ディレクトリの中へ動かしましょう。",
+          "hint": "同じ `mv` です。先にディレクトリの名前を書きます。",
+          "answer": "mv plan-v1.txt old",
+          "check": { "state": "cd /home/student; [ ! -e plan-v1.txt ] && [ \"$(cat old/plan-v1.txt)\" = v1 ]" },
+          "done": "先がディレクトリなら、その中へ入ります。`ls old` で確かめられます。"
+        }
+      ]
+    },
+    "glob": {
+      "title": "打つ前に、広げてみる",
+      "cwd": "/home/student/pics",
+      "setup": "mkdir /home/student/pics; cd /home/student/pics; touch cat1.jpg cat2.jpg cat10.jpg dog1.jpg memo.txt; chown -R student: .",
+      "tasks": [
+        {
+          "ask": "まず `echo *.jpg` と打って、`*.jpg` が何に置き換わるかを見てみましょう。",
+          "hint": "`echo` は、受け取った引数をそのまま表示するだけのコマンドです。",
+          "answer": "echo *.jpg",
+          "check": { "out": true },
+          "done": "`echo` が受け取ったのは、`*` ではなく4つの名前でした。"
+        },
+        {
+          "ask": "`cat` のあとにちょうど1文字、そして `.jpg` と続く名前だけを、`ls` で表示してみましょう。",
+          "hint": "1文字の代わりになるのは `?` です。",
+          "answer": "ls cat?.jpg",
+          "check": { "out": true },
+          "done": "`cat10.jpg` は、`cat` のあとが2文字なので外れました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "散らかったダウンロードを片づける",
+    "intro": "`/home/student/downloads` に、半年分のファイルがたまっています。`ls` で見ながら片づけてください。消す前には、`ls` か `echo` で相手を確かめるのがこつです。",
+    "cwd": "/home/student/downloads",
+    "setup": "mkdir /home/student/downloads; cd /home/student/downloads; touch photo-{01..05}.jpg log-{1..12}.txt; echo 'port = 80' > app.ini; touch -d '2026-04-01 12:00' app.ini; mkdir -p tmp/cache; echo x > tmp/cache/a; echo x > tmp/b; printf '\\x89PNG\\r\\n\\x1a\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\x10\\0\\0\\0\\x10\\x08\\x02\\0\\0\\0' > mystery; chown -R student: .",
+    "ignore": [[", 16 x 16.*", ""]],
+    "tasks": [
+      {
+        "ask": "写真を入れる場所として、`album/2027/01` を1行で作ってください。`album` も `2027` も、まだありません。",
+        "hint": "途中のディレクトリもまとめて作るオプションがあります。",
+        "answer": "mkdir -p album/2027/01",
+        "check": { "state": "[ -d /home/student/downloads/album/2027/01 ]" },
+        "done": "3つのディレクトリが、親から順に作られました。"
+      },
+      {
+        "ask": "`photo-01.jpg` から `photo-05.jpg` までを、全部 `album/2027/01` の中へ動かしてください。",
+        "hint": "動かしたいのは、`.jpg` で終わる名前の全部です。",
+        "answer": "mv *.jpg album/2027/01",
+        "check": { "state": "cd /home/student/downloads; [ \"$(ls album/2027/01 | wc -l)\" = 5 ] && ! ls *.jpg 2>/dev/null" },
+        "done": "5つの名前を打つ代わりに、`*.jpg` の1語で済みました。"
+      },
+      {
+        "ask": "設定ファイル `app.ini` を直す前に、控えを作ります。更新日時も元と同じまま、`app.ini.bak` という名前で写してください。",
+        "hint": "ただの `cp` だと、日時は「今」になります。保つ（preserve）という意味の `-p` を付けます。",
+        "answer": "cp -p app.ini app.ini.bak",
+        "check": { "state": "cd /home/student/downloads; [ -f app.ini ] && cmp -s app.ini app.ini.bak && [ \"$(stat -c %Y app.ini)\" = \"$(stat -c %Y app.ini.bak)\" ]" },
+        "done": "`ls -l app.ini*` で見ると、どちらも4月1日のままです。いつの設定の控えかが、あとで分かります。"
+      },
+      {
+        "ask": "`log-1.txt` から `log-12.txt` までのうち、番号が1桁の9つだけを消してください。`log-10.txt` から後ろは残します。",
+        "hint": "`log-*.txt` では多すぎます。1文字だけに合う記号を使います。",
+        "answer": "rm log-?.txt",
+        "check": { "state": "cd /home/student/downloads; [ \"$(echo log-*.txt)\" = 'log-10.txt log-11.txt log-12.txt' ]" },
+        "done": "2桁の3つが残りました。`rm` の前に `ls log-?.txt` で確かめておくと、もっと安心です。"
+      },
+      {
+        "ask": "もう使わない `tmp` ディレクトリを、中身ごと消してください。",
+        "hint": "`rmdir` は、空でないと消してくれません。",
+        "answer": "rm -r tmp",
+        "check": { "state": "[ ! -e /home/student/downloads/tmp ]" },
+        "done": "中の `cache` まで、一度に消えました。戻す方法は無いので、打つ前に名前をもう一度見る癖をつけましょう。"
+      },
+      {
+        "ask": "`mystery` というファイルは、名前から中身が分かりません。種類を調べて、`mystery.txt`、`mystery.png`、`mystery.zip` のうち合うものに名前を変えてください。",
+        "hint": "中身の先頭を見て種類を当てるコマンドは `file` です。",
+        "answer": ["file mystery", "mv mystery mystery.png"],
+        "check": { "state": "cd /home/student/downloads; [ -f mystery.png ] && [ ! -e mystery ]" },
+        "done": "`file` は拡張子ではなく中身を見るので、名前に手がかりが無くても当てられます。"
+      }
+    ]
+  }
+}

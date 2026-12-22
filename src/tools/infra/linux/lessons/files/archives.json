@@ -1,0 +1,368 @@
+{
+  "hook": {
+    "title": "`backup.tar.gz`。なぜ、しっぽが2つも付いている？",
+    "lead": [
+      "ソフトを配るページや、公開されたAIのデータを見ていると、`.tar.gz` で終わるファイルによく出会います。`.zip` なら1つで済むのに、点が2つ。書き間違いではありません。",
+      "じつはこの名前は、「まとめて、それから小さくした」という作業の順番をそのまま書いたものです。読み方が分かると、開け方も、自分での作り方も、壊さない控えの取り方も、同じ1つのコマンドから見えてきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`tar` は、たくさんを1つの箱に詰める",
+      "paragraphs": [
+        "ファイルが1000個あるディレクトリを、そのまま誰かに送るのは大変です。`tar` は、それを中の並びごと1つのファイルに詰めます。詰めたファイルは「アーカイブ」と呼ばれ、名前の終わりに `.tar` を付ける習わしです。",
+        "最初に覚える文字は3つだけです。作る `c`（create）、中の一覧を見る `t`（list）、取り出す `x`（extract）。どれも、すぐ後ろに `f` と箱の名前を付けます。この端末で、詰めて、のぞいて、開けてみましょう。"
+      ],
+      "demo": {
+        "id": "files/archives:pack",
+        "spec": "trip ディレクトリを tar cf で1つにまとめ、tar tf で一覧を見て、tar xf と -C で別の場所へ取り出す端末。"
+      },
+      "quick": {
+        "q": "もらった `doc.tar` に何が入っているか、取り出さずに見たい。打つのは？",
+        "choices": [
+          "`tar xf doc.tar`",
+          "`tar tf doc.tar`",
+          "`tar cf doc.tar`"
+        ],
+        "answer": "`tar tf doc.tar`",
+        "why": "`t` は一覧を出すだけで、何も書き込みません。`x` は、今いる場所へ取り出してしまいます。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; mkdir doc; echo 1 > doc/a; tar cf doc.tar doc; rm -r doc; chown student: doc.tar",
+          "test": "[ ! -e /home/student/doc ]",
+          "out": "doc/ doc/a"
+        }
+      }
+    },
+    {
+      "heading": "`gzip` は、1つのファイルを小さくする",
+      "paragraphs": [
+        "詰めただけでは、大きさは減りません。小さくするのは別の道具で、代表が `gzip` です。同じ並びが何度も出てくる記録や表は、とくによく縮みます。",
+        "驚くのは、`gzip` を使うと元のファイルが無くなることです。消えたのではなく、`.gz` の付いた小さな姿に入れ替わりました。`gunzip` で元に戻せます。"
+      ],
+      "demo": {
+        "id": "files/archives:squeeze",
+        "spec": "count.log を gzip で圧縮し、元のファイルが .gz に入れ替わること、gunzip で戻ることを確かめる端末。"
+      },
+      "quick": {
+        "q": "元のファイルも手元に残したまま圧縮したい。`gzip` に付けるのは？",
+        "choices": [
+          "`-k`",
+          "`-d`",
+          "`-r`"
+        ],
+        "answer": "`-k`",
+        "why": "keep（残す）の `-k` です。`-d` は展開、`-r` はディレクトリの中のファイルを1つずつ圧縮するオプションです。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; seq 1 500 > f; chown student: f",
+          "commands": [
+            "gzip -k f",
+            "gzip -d f",
+            "gzip -r f"
+          ],
+          "test": "cd /home/student; [ -f f ] && [ -f f.gz ]"
+        }
+      }
+    },
+    {
+      "heading": "詰めてから縮める。だから `.tar.gz`",
+      "paragraphs": [
+        "`gzip` は1つのファイルしか相手にできません。だから、先に `tar` で1つに詰め、それから `gzip` で縮めます。しっぽが2つあるのは、この2段階の跡です。",
+        "毎回2回打つのは面倒なので、`tar` には途中で `gzip` を通す `z` があります。`c` と `z` と `f` を並べて `czf`。取り出すときは `xf` だけで、どの方法で縮めたかを `tar` が見分けてくれます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tar czf shop.tar.gz shop\n$ file shop.tar.gz\nshop.tar.gz: gzip compressed data, from Unix, original size modulo 2^32 10240\n$ tar tf shop.tar.gz\nshop/\nshop/items.csv",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir shop; seq 1 100 > shop/items.csv; chown -R student: shop"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`notes` ディレクトリを、`notes.tar.gz` にまとめたい。正しい順番は？",
+        "choices": [
+          "`tar czf notes notes.tar.gz`",
+          "`tar czf notes.tar.gz notes`",
+          "`tar xzf notes.tar.gz notes`"
+        ],
+        "answer": "`tar czf notes.tar.gz notes`",
+        "why": "`f` のすぐ後ろは、作るファイルの名前です。入れるものは、そのあとに書きます。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; mkdir notes; echo 1 > notes/a; chown -R student: notes",
+          "test": "cd /home/student; tar tzf notes.tar.gz | grep -q '^notes/a$'"
+        }
+      }
+    },
+    {
+      "heading": "開ける前に、のぞく",
+      "paragraphs": [
+        "取り出したものは、今いる場所に出てきます。同じ名前のファイルがあれば、何も聞かずに上書きされます。昨日の控えを開けたら、今日書いた分が消えた、という事故はこうして起きます。",
+        "だから順番は、まず `tf` で一覧を見て、次に空のディレクトリを作り、`-C` でその中へ取り出す。欲しいのが1つだけなら、一覧に出たとおりの名前を最後に書けば、それだけが出てきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat memo/todo.txt\ntoday\n$ mkdir old\n$ tar xf memo.tar.gz -C old memo/todo.txt\n$ cat old/memo/todo.txt\nyesterday\n$ cat memo/todo.txt\ntoday",
+          "lang": "shell",
+          "caption": "昨日の控えから1つだけ、別の場所へ取り出す",
+          "run": {
+            "setup": "cd /home/student; mkdir memo; echo yesterday > memo/todo.txt; echo x > memo/other.txt; tar czf memo.tar.gz memo; echo today > memo/todo.txt; chown -R student: memo memo.tar.gz"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この例で、`-C old` を付けずにホームで取り出していたら、`memo/todo.txt` の中身は？",
+        "choices": [
+          "`today` のまま",
+          "`yesterday` になる",
+          "2行になる"
+        ],
+        "answer": "`yesterday` になる",
+        "why": "箱の中の `memo/todo.txt` が、今の `memo/todo.txt` に上書きされます。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; mkdir memo; echo yesterday > memo/todo.txt; tar czf memo.tar.gz memo; echo today > memo/todo.txt; chown -R student: memo memo.tar.gz",
+          "lines": [
+            "tar xf memo.tar.gz memo/todo.txt"
+          ],
+          "run": "cat memo/todo.txt",
+          "values": [
+            "today",
+            "yesterday",
+            "today yesterday"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "箱を作っただけでは、控えにならない",
+      "paragraphs": [
+        "`tar czf` で控えを作り、同じディスクに置いて安心する。でもディスクが壊れたら、元と控えが一緒に消えます。控えは、別のディスクか、別のコンピューターに置いてはじめて役に立ちます。",
+        "もう1つ、開けてみたことのない控えは信用できません。作ったあとに一覧を出し、ときどき別の場所へ取り出してみる。戻せることを確かめるところまでが、控えの仕事です。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/home` の控えを `/home/backup.tar.gz` に毎晩作っている。いちばん大きな心配は？",
+        "choices": [
+          "同じディスクが壊れると、元も控えも失う",
+          "毎晩作ると、中身が少しずつ劣化する",
+          "`.tar.gz` は、作った人にしか開けられない"
+        ],
+        "answer": "同じディスクが壊れると、元も控えも失う",
+        "why": "圧縮で中身が劣化することはなく、開けるのも誰でもできます。問題は置き場所です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "tar の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`c`、`t`、`x`」は、正確には、何をするかを決める文字で、必ずどれか1つを書きます。残りの文字は、やり方を足すものです。`tar czf` のように `-` を省いて書いても、`tar -czf` と書いても動きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "文字",
+              "働き"
+            ],
+            [
+              "`c` / `t` / `x`",
+              "作る / 一覧を見る / 取り出す"
+            ],
+            [
+              "`f 名前`",
+              "アーカイブのファイル名"
+            ],
+            [
+              "`v`",
+              "扱ったファイルを1つずつ表示する"
+            ],
+            [
+              "`z` / `j` / `J`",
+              "gzip / bzip2 / xz を通す"
+            ],
+            [
+              "`r`",
+              "圧縮していないアーカイブの後ろに足す"
+            ],
+            [
+              "`-C 場所`",
+              "その場所へ移ってから行う"
+            ],
+            [
+              "`--exclude=名前`",
+              "合うものを入れない（入れるものより前に書く）"
+            ]
+          ]
+        },
+        {
+          "code": "$ tar tvf shop.tar\ndrwxr-xr-x student/student   0 2027-01-18 09:00 shop/\n-rw-r--r-- student/student 292 2027-01-18 09:00 shop/items.csv",
+          "lang": "shell",
+          "caption": "`v` を足すと、権限、持ち主、大きさ、日時も見える",
+          "run": {
+            "setup": "cd /home/student; mkdir shop; seq 1 100 > shop/items.csv; tar cf shop.tar shop; chown student: shop.tar; chown -R student: shop; tar cf shop.tar shop"
+          }
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`-` を付けたときの `f` は、すぐ後ろを名前と読みます。`tar -cfz app.tar.gz app` と打つと、`z` という名前のアーカイブを作り始め、`app.tar.gz` は「入れるもの」として探されて見つかりません。`f` は文字の並びの最後に置きます。",
+        "`tar cf a.txt b.txt` のように、作る名前を書き忘れるのも危険です。`f` の後ろの `a.txt` がアーカイブで上書きされ、元の中身は失われます。"
+      ]
+    },
+    {
+      "heading": "圧縮の3つの道具",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1つのファイルを小さくする」道具は、よく使うものだけで3つあり、正確には、縮め方の計算（形式）が違います。使い方はそろっています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "圧縮 / 展開",
+              "拡張子",
+              "`tar` の文字"
+            ],
+            [
+              "`gzip` / `gunzip`",
+              "`.gz`（`.tar.gz` `.tgz`）",
+              "`z`"
+            ],
+            [
+              "`bzip2` / `bunzip2`",
+              "`.bz2`",
+              "`j`"
+            ],
+            [
+              "`xz` / `unxz`",
+              "`.xz`",
+              "`J`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "どれも、元のファイルを圧縮したものに入れ替えます。`-k` で元を残し、`-d` で展開します。`gunzip` は `gzip -d` と同じ働きです。",
+        "文章や表では、ふつう `xz`、`bzip2`、`gzip` の順に小さくなり、そのぶん `xz` は圧縮に時間がかかります。急ぐなら `gzip`、一度作って何度も配るなら `xz` が向いています。写真や動画のように、もともと圧縮されているものは、どれを使ってもほとんど縮みません。",
+        "取り違えやすい点：`gzip docs` のようにディレクトリを渡しても、`docs is a directory -- ignored` と断られます。まとめるのは `tar` の仕事です。",
+        "発展：展開せずに中を読むには、`zcat`、`bzcat`、`xzcat` を使います。`zcat old.log.gz | grep error` なら、大きな記録もディスクに広げずに探せます。"
+      ]
+    },
+    {
+      "heading": "取り出したものは、どこへ出るか",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「今いる場所に出てくる」は、正確には、アーカイブに書かれた名前を、今いるディレクトリからの相対パスとして作るということです。絶対パスを渡して作ったときも、`tar` は先頭の `/` を取り除いてしまいます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tar cf hosts.tar /etc/hosts\ntar: Removing leading `/' from member names\n$ tar tf hosts.tar\netc/hosts",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "おかげで、うっかり取り出しても本物の `/etc/hosts` は書き換わらず、今いる場所に `etc/hosts` ができます。本当に元の場所へ戻すなら、管理者になって `-C /` を付けます。",
+        "取り出したファイルの持ち主は、ふつうのユーザーが行えば、その人になります。管理者が行えば、記録されていた持ち主と権限に戻ります。他人のファイルも含む控えは、作るときも戻すときも `sudo` が要ります。"
+      ]
+    },
+    {
+      "heading": "バックアップで気をつけること",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「控えの仕事」は、正確にはバックアップと復元（リストア）の2つで1組です。作る側では、次の点を決めておきます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "決めること",
+              "例"
+            ],
+            [
+              "何を",
+              "`/etc`、`/home`、`/srv` や `/var` のデータ"
+            ],
+            [
+              "何を除くか",
+              "作り直せるキャッシュ、`/proc`、`/tmp`"
+            ],
+            [
+              "どこへ",
+              "別のディスクか、別のコンピューター"
+            ],
+            [
+              "いくつ残すか",
+              "日付を名前に入れ、古いものから消す"
+            ],
+            [
+              "戻せるか",
+              "`tar tf` で一覧、別の場所へ取り出す練習"
+            ]
+          ]
+        },
+        {
+          "code": "tar czf docs-$(date +%F).tar.gz docs",
+          "lang": "bash",
+          "caption": "`docs-2027-01-18.tar.gz` のような名前になる"
+        }
+      ],
+      "after": [
+        "取り違えやすい点：毎回同じ名前で作ると、昨日の控えが今日の控えで上書きされます。壊れたファイルに気づくのが3日後なら、正しい中身はもう残っていません。",
+        "書き込みの途中のデータベースを、ファイルのまま詰めると、前半と後半で時点の違うものができることがあります。データベースは止めるか、専用の書き出しコマンドの結果のほうを詰めます。",
+        "発展：毎回全部を取るのがフルバックアップ、前のフルからの変更分だけを取るのが差分、前回の控えからの変更分だけを取るのが増分です。増分は小さく済みますが、戻すときには最初のフルから順に全部が要ります。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "消してしまった1つを、控えから戻す",
+      "prompt": "`web` ディレクトリの `web/css/main.css` を消してしまった。昨日の控え `web.tar.gz` はホームにある。ほかのファイルは今日直したので、触りたくない。",
+      "steps": [
+        "`tar tf web.tar.gz` で、中での正確な名前を確かめます。`web/css/main.css` と出ました。",
+        "ホームで取り出せば、名前のとおり `web/css/main.css` の場所に戻ります。",
+        "最後にその名前を書き、1つだけに絞ります。ほかのファイルは上書きされません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tar tf web.tar.gz | grep css/\nweb/css/\nweb/css/main.css\n$ tar xf web.tar.gz web/css/main.css\n$ ls web/css\nmain.css\n$ cat web/index.html\ntoday",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p web/css; echo yesterday > web/index.html; echo 'body{}' > web/css/main.css; tar czf web.tar.gz web; echo today > web/index.html; rm web/css/main.css; chown -R student: web web.tar.gz"
+          }
+        }
+      ],
+      "answer": "`tar xf web.tar.gz web/css/main.css`"
+    },
+    {
+      "title": "名前にだまされたアーカイブ",
+      "prompt": "もらった `data.tar.gz` を `tar xzf data.tar.gz` で開けると、`gzip: stdin: not in gzip format` と断られた。壊れているのだろうか。",
+      "steps": [
+        "拡張子は、ただの名前です。中身の種類は `file` で調べられます。",
+        "`XZ compressed data` と出ました。壊れてはおらず、xz で縮めたものに、間違った名前が付いていただけです。",
+        "`z` は「gzip として読め」という指定なので、失敗しました。圧縮の文字を付けない `tar xf` なら、中身を見て自分で選びます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ file data.tar.gz\ndata.tar.gz: XZ compressed data, checksum CRC64\n$ tar xf data.tar.gz\n$ ls data\nitems.csv",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir data; seq 1 100 > data/items.csv; tar cJf data.tar.gz data; rm -r data; chown student: data.tar.gz"
+          }
+        }
+      ],
+      "answer": "中身は xz だった。`tar xf data.tar.gz` なら開く"
+    }
+  ],
+  "summary": [
+    "`tar` は詰める道具、`gzip`・`bzip2`・`xz` は縮める道具。`.tar.gz` は、詰めてから縮めた跡。",
+    "作るのは `tar czf 作る名前 入れるもの`、見るのは `tar tf`、取り出すのは `tar xf`。場所は `-C` で選び、開ける前にのぞく。",
+    "`gzip` は元のファイルを入れ替える（残すなら `-k`）。控えは別の場所に置き、取り出せることまで確かめる。"
+  ]
+}

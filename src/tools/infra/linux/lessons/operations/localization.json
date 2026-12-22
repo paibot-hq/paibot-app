@@ -1,0 +1,448 @@
+{
+  "hook": {
+    "title": "届いた名簿が「����」だらけだった",
+    "lead": [
+      "取引先から届いた名簿を開くと、名前のところに読めない記号が並んでいました。送った人の画面では、ちゃんと読めているそうです。",
+      "コンピューターは、文字も言葉も、最初から知っているわけではありません。どの言葉で返事をするか、どの数をどの文字と読むか。その約束を、こちらが伝えています。約束の見方と直し方が分かれば、文字化けも、「私の環境では動くのに」も、落ち着いて片付けられます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "同じ `date` なのに、言葉が変わる",
+      "paragraphs": [
+        "この端末で、同じコマンドを2回打ちました。違うのは、前に付けた `LANG=` だけです。片方は日本語、もう片方は英語で返ってきました。",
+        "`LANG` は、「どの言葉と習慣で見せるか」を伝える環境変数です。この「言葉と習慣の組」をロケールと呼びます。`ja_JP.UTF-8` は、言語が日本語（ja）、地域が日本（JP）、文字コードが UTF-8、と読みます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ LANG=ja_JP.UTF-8 date -d 2027-01-18\n2027年  1月 18日 月曜日 00:00:00 JST\n$ LANG=C.UTF-8 date -d 2027-01-18\nMon Jan 18 00:00:00 JST 2027",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`fr_CA.UTF-8` というロケール名の、`CA` は何を表す？",
+        "choices": [
+          "言語",
+          "地域（国）",
+          "文字コード"
+        ],
+        "answer": "地域（国）",
+        "why": "`_` の前が言語、後ろが地域です。同じフランス語でも、日付やお金の書き方は国によって違うので、分けて書きます。"
+      }
+    },
+    {
+      "heading": "日付だけ日本語、もできる。強いのは `LC_ALL`",
+      "paragraphs": [
+        "ロケールは1枚の札ではなく、分野ごとの札の束です。日付は `LC_TIME`、画面の文は `LC_MESSAGES`、並べる順番は `LC_COLLATE`、文字の種類は `LC_CTYPE`。いまの全部を見せてくれるのが `locale` です。",
+        "決まり方には順番があります。いちばん強いのが `LC_ALL` で、これがあると、ほかは全部負けます。次が分野ごとの `LC_TIME` など、どれも無いところを `LANG` が埋めます。この端末で、札を1枚ずつ変えてみてください。"
+      ],
+      "demo": {
+        "id": "operations/localization:locale",
+        "spec": "locale で今の設定を見て、LC_TIME だけを日本語にしたり、LC_ALL で全部を C にしたりして date の変わり方を見る端末。"
+      },
+      "quick": {
+        "q": "`LANG=ja_JP.UTF-8`、`LC_TIME=ja_JP.UTF-8`、`LC_ALL=C` の3つが決まっているとき、`date` は何語で出る？",
+        "choices": [
+          "`LANG` が決めるので日本語",
+          "`LC_TIME` が決めるので日本語",
+          "`LC_ALL` が決めるので英語"
+        ],
+        "answer": "`LC_ALL` が決めるので英語",
+        "why": "`LC_ALL` は、ほかの全部を上書きします。`C` は、言葉の飾りのない素のロケールで、英語の表示になります。",
+        "check": {
+          "kind": "out",
+          "setup": "printf 'export LANG=ja_JP.UTF-8 LC_TIME=ja_JP.UTF-8 LC_ALL=C\\n' >> /home/student/.bashrc",
+          "run": "date -d 2027-01-18 +%A",
+          "values": [
+            "月曜",
+            "月曜日",
+            "Monday"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "金曜だけ動くはずのスクリプトが、動かない",
+      "paragraphs": [
+        "曜日を調べて、`Fri` なら週報を作る。そんなスクリプトが、ある人のところでだけ動きませんでした。その人の端末は日本語で、`date +%a` が `Fri` ではなく `金` を返していたのです。",
+        "人が読む画面は、その人の言葉であるべきです。でも、プログラムが読む出力は、だれが動かしても同じでなければ困ります。だからスクリプトでは、先頭に `export LC_ALL=C` と書いたり、`LANG=C date +%a` と打ったりして、言葉を固定します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ LANG=ja_JP.UTF-8 date -d 2027-01-15 +%a\n金\n$ LC_ALL=C date -d 2027-01-15 +%a\nFri",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "スクリプトで `LC_ALL=C` を付ける、いちばんの理由は？",
+        "choices": [
+          "だれの端末でも出力が同じ形になるから",
+          "日本語のファイル名を使えるようにするため",
+          "root の権限が要らなくなるから"
+        ],
+        "answer": "だれの端末でも出力が同じ形になるから",
+        "why": "`grep` で探す言葉や `cut` で切る位置が、動かす人の言葉で変わらなくなります。日本語の文字を扱えるようにする設定ではありません。"
+      }
+    },
+    {
+      "heading": "`あ` は、コンピューターの中では3つの数",
+      "paragraphs": [
+        "ファイルに入っているのは、文字ではなく数（バイト）です。どの文字をどの数にするかの約束が文字コードで、この端末は `あ` を2つの約束で書いてみたところです。UTF-8 では `e3 81 82` の3バイト、Shift_JIS では `82 a0` の2バイトになりました。",
+        "同じ `あ` でも、中身はまるで違います。Shift_JIS で書いたファイルを UTF-8 のつもりで読めば、意味のない文字が並びます。これが文字化けです。ファイルが壊れたのではなく、読む約束を取り違えています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ printf あ | od -An -tx1\n e3 81 82\n$ printf あ | iconv -t SHIFT_JIS | od -An -tx1\n 82 a0",
+          "lang": "shell",
+          "caption": "`od -An -tx1` は、中身を16進数で見せる",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "UTF-8 で書いた `ABCあ` は、全部で何バイト？",
+        "choices": null,
+        "answer": "6",
+        "why": "UTF-8 では、英数字は1文字1バイト、`あ` のようなかなや、ふだん使う漢字は1文字3バイトです。3＋3で6バイトになります。",
+        "check": {
+          "kind": "out",
+          "run": "printf ABCあ | wc -c"
+        }
+      }
+    },
+    {
+      "heading": "`iconv` で、読む約束と書く約束を渡す",
+      "paragraphs": [
+        "取引先から届いた名簿が化けていたら、`iconv` で書き直します。`-f` が今の文字コード（from）、`-t` が直したい文字コード（to）です。結果は標準出力に出るので、`>` で別のファイルに受けます。",
+        "この端末の `list.csv` は、古い表計算ソフトが Shift_JIS で書いたものです。化けた姿を見てから、UTF-8 に直してみましょう。"
+      ],
+      "demo": {
+        "id": "operations/localization:garbled",
+        "spec": "Shift_JIS の名簿を cat で見て文字化けを確かめ、iconv で UTF-8 に直して読めるようにする端末。"
+      },
+      "quick": {
+        "q": "UTF-8 の `new.csv` を、Shift_JIS しか読めない相手に渡す `old.csv` に変えたい。正しいのは？",
+        "choices": [
+          "`iconv -f UTF-8 -t SHIFT_JIS new.csv > old.csv`",
+          "`iconv -f SHIFT_JIS -t UTF-8 new.csv > old.csv`",
+          "`iconv -f UTF-8 -t SHIFT_JIS old.csv > new.csv`"
+        ],
+        "answer": "`iconv -f UTF-8 -t SHIFT_JIS new.csv > old.csv`",
+        "why": "今が UTF-8 なので `-f` に、欲しいのが Shift_JIS なので `-t` に書きます。3つめは、読む側と書く側のファイルが逆です。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; printf '山田,東京\\n佐藤,大阪\\n鈴木,東京\\n' > new.csv; chown student: new.csv",
+          "test": "cd /home/student; [ -s new.csv ] && [ \"$(iconv -f SHIFT_JIS -t UTF-8 old.csv)\" = \"$(cat new.csv)\" ]"
+        }
+      }
+    },
+    {
+      "heading": "コンピューター全体を日本語にする",
+      "paragraphs": [
+        "`LANG=…` を打っても、変わるのは自分の端末だけです。これからログインする全員の既定を変えるには、`localectl set-locale` を使います。今の設定は、`localectl` だけで見られます。",
+        "ただし、使えるのは、そのコンピューターに用意されているロケールだけです。一覧は `locale -a` で出ます。`ja_JP` がなければ、先に足します。Ubuntu なら `locale-gen ja_JP.UTF-8`、AlmaLinux なら `glibc-langpack-ja` というパッケージです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo localectl set-locale LANG=ja_JP.UTF-8\n$ localectl | head -n 1\nSystem Locale: LANG=ja_JP.UTF-8\n$ cat /etc/default/locale\nLANG=ja_JP.UTF-8",
+          "lang": "shell",
+          "caption": "次にログインしたときから効く",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`locale -a` に `ja_JP.utf8` が無い Ubuntu で、日本語のロケールを使えるようにするには？",
+        "choices": [
+          "`sudo locale-gen ja_JP.UTF-8`",
+          "`export LANG=ja_JP.UTF-8`",
+          "`iconv -t ja_JP.UTF-8`"
+        ],
+        "answer": "`sudo locale-gen ja_JP.UTF-8`",
+        "why": "`locale-gen` がロケールのデータを作ります。無いものを `LANG` に書いても、警告が出て、英語の `C` のままになります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ロケールの種類",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「札の束」は、正確には `LC_` で始まる名前の付いたカテゴリーの集まりです。`locale` の出力で、値が引用符に入っているものは、`LANG` か `LC_ALL` から決まったことを表します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ LC_TIME=ja_JP.UTF-8 locale | grep -e LANG= -e TIME -e MESSAGES\nLANG=C.UTF-8\nLC_TIME=ja_JP.UTF-8\nLC_MESSAGES=\"C.UTF-8\"",
+          "lang": "shell",
+          "run": {}
+        },
+        {
+          "table": [
+            [
+              "カテゴリー",
+              "決めること"
+            ],
+            [
+              "`LC_CTYPE`",
+              "文字の種類、文字コード"
+            ],
+            [
+              "`LC_COLLATE`",
+              "並べる順番"
+            ],
+            [
+              "`LC_TIME`",
+              "日付と時刻の書き方"
+            ],
+            [
+              "`LC_MESSAGES`",
+              "画面に出る文の言語"
+            ],
+            [
+              "`LC_NUMERIC`",
+              "小数点、3けたごとの区切り"
+            ],
+            [
+              "`LC_MONETARY`",
+              "お金の書き方"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "ロケールの名前は `言語_地域.文字コード` の形です。文字コードの書き方は `ja_JP.UTF-8` と `ja_JP.utf8` のどちらでも通じ、`locale -a` は後のほうで表示します。"
+      ]
+    },
+    {
+      "heading": "優先順位と C ロケール",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「いちばん強いのが `LC_ALL`」は、正確には、カテゴリーごとに `LC_ALL`、そのカテゴリーの変数、`LANG` の順に見て、最初に決まっている値を使う、ということです。どれも無ければ `C` になります。",
+        "`C`（別名 `POSIX`）は、どの Linux にも必ずある標準のロケールです。表示は英語、並べる順番は文字の番号の順で、余計な決まりがありません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "`C`",
+              "`en_US.UTF-8`"
+            ],
+            [
+              "`a B b A` の並べ替え",
+              "`A B a b`",
+              "`a A b B`"
+            ],
+            [
+              "`date +%a`",
+              "`Mon`",
+              "`Mon`"
+            ],
+            [
+              "文字コード",
+              "ASCII",
+              "UTF-8"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`sort`、`ls`、`grep '[a-z]'` の結果は、ロケールで変わることがあります。大量のデータを `sort` するときは、`LC_ALL=C` のほうが比べ方が単純なので、速くもなります。",
+        "取り違えやすい点：スクリプトを固定するつもりで `LANG=C` と書いても、使う人が `LC_ALL` や `LC_TIME` を決めていると、そちらが勝ちます。確実なのは `LC_ALL=C` です。",
+        "`C.UTF-8` は、決まりは `C` のまま、文字コードだけを UTF-8 にしたものです。日本語のファイル名を扱いながら出力を固定したいときに使えます。"
+      ]
+    },
+    {
+      "heading": "全体の設定ファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `localectl set-locale` は、正確には、設定ファイルを書きかえるコマンドです。ログインのときに読まれるので、すでに開いている端末は変わりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "Debian系",
+              "RHEL系"
+            ],
+            [
+              "設定ファイル",
+              "`/etc/default/locale`",
+              "`/etc/locale.conf`"
+            ],
+            [
+              "ロケールを足す",
+              "`locale-gen`",
+              "`glibc-langpack-ja`"
+            ],
+            [
+              "設定するコマンド",
+              "`update-locale` か `localectl`",
+              "`localectl`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Debian系では、作っておくロケールの一覧が `/etc/locale.gen` にあります。`locale-gen` を名前なしで動かすと、ここで `#` の付いていない行のものを作り直します。",
+        "`localectl set-keymap jp106` のように、文字だけの画面で使うキーボードの並びも決められます。"
+      ]
+    },
+    {
+      "heading": "文字の番号と、その書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どの文字をどの数にするか」は、正確には2段階に分かれます。文字に番号を付けた一覧が文字集合、その番号をバイトの並びにする方法がエンコード方式です。Unicode は世界中の文字に番号を付けた文字集合で、UTF-8 や UTF-16 は、その番号の書き方です。",
+        "Unicode で `あ` の番号は U+3042 です。UTF-8 で書けば `e3 81 82`、UTF-16 で書けば `30 42` になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前",
+              "特徴"
+            ],
+            [
+              "ASCII",
+              "英数字と記号の128文字。1文字1バイト"
+            ],
+            [
+              "ISO-8859-1",
+              "ASCII に西ヨーロッパの文字を足した1バイト"
+            ],
+            [
+              "UTF-8",
+              "1文字1〜4バイト。ASCII の部分は同じ"
+            ],
+            [
+              "UTF-16",
+              "1文字2か4バイト"
+            ],
+            [
+              "Shift_JIS",
+              "日本語。古い Windows の文書に多い"
+            ],
+            [
+              "EUC-JP",
+              "日本語。古い UNIX に多い"
+            ],
+            [
+              "ISO-2022-JP",
+              "日本語。古い電子メールで使う"
+            ]
+          ]
+        },
+        {
+          "code": "$ printf あ | iconv -t ISO-2022-JP | cat -v\n^[$B$\"^[(B",
+          "lang": "shell",
+          "caption": "ISO-2022-JP。`^[` は、切り替えの合図の始まり",
+          "run": {}
+        }
+      ],
+      "after": [
+        "ISO-2022-JP は、「ここから漢字」「ここから英数字」という切り替えの合図（エスケープシーケンス）をはさみます。同じ決まりで作られた韓国語向けの ISO-2022-KR、中国語向けの ISO-2022-CN もあり、まとめて ISO-2022 系と呼びます。ISO-8859 のほうも、`-1` の後ろの数で地域ごとに分かれた一族です。",
+        "取り違えやすい点：英数字だけのファイルは、ASCII でも UTF-8 でも Shift_JIS でも、中身が同じです。だから、英数字だけで試すと、文字コードの誤りに気づけません。",
+        "発展：UTF-16 は2バイトを1組にするので、どちらのバイトを先に書くか（UTF-16LE と UTF-16BE）が分かれます。先頭に BOM という印を付けて、どちらかを知らせることがあります。"
+      ]
+    },
+    {
+      "heading": "iconv の使い方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「読む約束と書く約束」は、正確には `iconv -f 元 -t 先 ファイル` と書きます。`-f` や `-t` を省くと、いまのロケールの文字コードとみなします。扱える名前は `iconv -l` で見られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "オプション",
+              "働き"
+            ],
+            [
+              "`-f` / `-t`",
+              "元と先の文字コード"
+            ],
+            [
+              "`-o ファイル`",
+              "結果を書くファイル"
+            ],
+            [
+              "`-c`",
+              "変換できない文字を捨てる"
+            ],
+            [
+              "`-l`",
+              "文字コードの名前の一覧"
+            ]
+          ]
+        },
+        {
+          "code": "$ printf '東京\\n' | iconv -t SHIFT_JIS > sjis.txt\n$ iconv -f UTF-8 -t EUC-JP sjis.txt\niconv: illegal input sequence at position 0",
+          "lang": "shell",
+          "caption": "`-f` をまちがえると、たいていここで止まる",
+          "run": {}
+        }
+      ],
+      "after": [
+        "「illegal input sequence」は、`-f` に書いた文字コードでは読めないバイトがある、という知らせです。`-c` で黙らせる前に、元の文字コードを疑います。",
+        "取り違えやすい点：`iconv -f SHIFT_JIS -t UTF-8 a.txt > a.txt` と、同じファイルに書いてはいけません。`>` が先に中身を空にするので、ファイルが消えてしまいます。別の名前で受けて、確かめてから `mv` します。",
+        "中身の見当を付けるには `file` が使えます。UTF-8 なら `UTF-8 text` と出ますが、Shift_JIS と EUC-JP の区別まではしてくれません。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "化けた名簿から、東京の人を数える",
+      "prompt": "Shift_JIS の `list.csv` に、`名前,住所` の行が並んでいる。住所が `東京` の人数を数えたい。端末は UTF-8 である。",
+      "steps": [
+        "そのまま `grep 東京 list.csv` と打っても、1件も見つかりません。打ち込んだ `東京` は UTF-8、ファイルの中は Shift_JIS で、バイトが違うからです。",
+        "`iconv` で UTF-8 に直しながら、パイプで `grep` に渡します。ファイルを作り直す必要はありません。",
+        "`grep -c` で行数を数えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep -c 東京 list.csv\n0\n$ iconv -f SHIFT_JIS -t UTF-8 list.csv | grep -c 東京\n2",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf '山田,東京\\n佐藤,大阪\\n鈴木,東京\\n' | iconv -f UTF-8 -t SHIFT_JIS > list.csv; chown student: list.csv"
+          }
+        }
+      ],
+      "answer": "2",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '山田,東京\\n佐藤,大阪\\n鈴木,東京\\n' | iconv -f UTF-8 -t SHIFT_JIS > list.csv; chown student: list.csv",
+        "run": "iconv -f SHIFT_JIS -t UTF-8 list.csv | grep -c 東京"
+      }
+    },
+    {
+      "title": "ロケールを入れていないサーバー",
+      "prompt": "`server01`（AlmaLinux 9）で `sudo localectl set-locale LANG=ja_JP.UTF-8` と打つと、「not installed」と断られた。日本語を既定にしたい。",
+      "steps": [
+        "`locale -a` を見ると `C` の仲間しかなく、`ja_JP` のデータが入っていません。",
+        "RHEL系では、言語ごとのデータが `glibc-langpack-` で始まるパッケージに分かれています。日本語は `glibc-langpack-ja` です。",
+        "入れたあとで、もう一度 `localectl set-locale` を打ちます。設定は `/etc/locale.conf` に書かれます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo localectl set-locale LANG=ja_JP.UTF-8\nFailed to issue method call: Locale ja_JP.UTF-8 not installed, refusing.\n$ sudo dnf install -y -q glibc-langpack-ja\n…\n$ sudo localectl set-locale LANG=ja_JP.UTF-8\n$ cat /etc/locale.conf\nLANG=\"ja_JP.UTF-8\"",
+          "lang": "shell",
+          "run": {
+            "machine": "server01"
+          }
+        }
+      ],
+      "answer": "`sudo dnf install glibc-langpack-ja` のあとで設定し直す"
+    }
+  ],
+  "summary": [
+    "ロケールは言葉と習慣の組。`LC_ALL`、`LC_TIME` など、`LANG` の順に強く、`locale` で今の値が見られる。",
+    "スクリプトでは `LC_ALL=C` などで言葉を固定する。人の設定で、日付や並び順、文が変わるのを防ぐため。",
+    "文字化けは、読む文字コードの取り違え。`iconv -f 元 -t 先` で直し、結果は別のファイルに受ける。"
+  ]
+}

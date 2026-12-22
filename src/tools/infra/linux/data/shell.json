@@ -1,6 +1,309 @@
 {
   "problems": [
     {
+      "id": "shell-001",
+      "item": "first-steps",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu の端末に、次のプロンプトが出ている（形は初めの設定のまま）。読み取れることとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "root@web01:/var/log#",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`root` というディレクトリにいて、ふつうの利用者として操作している",
+        "`web01` という利用者が、`/var/log` にいる",
+        "管理者として、`web01` の `/var/log` にいる",
+        "`/var/log` というコマンドの実行が終わるのを待っている"
+      ],
+      "answerIndex": 2,
+      "explanation": "`@` の前が利用者、後ろがコンピューターの名前、`:` の後ろがいまいる場所です。最後の `#` は、管理者（root）として操作していることを表します。ふつうの利用者なら `$` です。プロンプトが出ているのは入力を待っているときで、何かの実行中ではありません。"
+    },
+    {
+      "id": "shell-002",
+      "item": "first-steps",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ディレクトリ `site` には `.env`、`app.py`、`data` だけがあり、`data` の中には `raw.csv` がある。`ls -a site` の出力に並ぶ名前はどれか。",
+      "choices": [
+        "`app.py`、`data`",
+        "`.env`、`app.py`、`data`、`raw.csv`",
+        "`.env`",
+        "`.`、`..`、`.env`、`app.py`、`data`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-a` を付けると、`.` で始まる名前もすべて出ます。その中には、そのディレクトリ自身を表す `.` と、1つ上を表す `..` も含まれます。`-a` を付けない `ls` なら、`app.py` と `data` だけです。どちらの場合も、`data` の中までは表示しません。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; mkdir -p site/data; touch site/.env site/app.py site/data/raw.csv; chown -R student: site",
+        "run": "ls -a site | cat",
+        "values": [
+          "app.py data",
+          ".env app.py data raw.csv",
+          ".env",
+          ". .. .env app.py data"
+        ]
+      }
+    },
+    {
+      "id": "shell-003",
+      "item": "first-steps",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "利用者 `student` のホームには `docs` ディレクトリがある。いまどのディレクトリにいても、必ずその `docs` に移れるコマンドはどれか。",
+      "choices": [
+        "`cd docs`",
+        "`cd ~/docs`",
+        "`cd /docs`",
+        "`cd ../docs`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`~` はホームディレクトリの絶対パスに置き換わるので、いまいる場所に左右されません。`docs` と `../docs` は相対パスなので、行き先が立っている場所で変わります。`/docs` は、ルートディレクトリのすぐ下にある `docs` を指します。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir /home/student/docs; chown student: /home/student/docs",
+        "cwd": "/var/log",
+        "shell": "[ \"$PWD\" = /home/student/docs ]"
+      }
+    },
+    {
+      "id": "shell-004",
+      "item": "first-steps",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`/home/student/work` で `report` に移ろうとしたら、次のようになった。`Report` に入るために打つコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "$ cd report\nbash: cd: report: No such file or directory\n$ ls\nReport  memo.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /home/student/work/Report; touch /home/student/work/memo.txt; chown -R student: /home/student/work",
+            "cwd": "/home/student/work"
+          }
+        }
+      ],
+      "choices": [
+        "`cd Report`",
+        "`cd /report`",
+        "`cd ../Report`",
+        "`cd ~/Report`"
+      ],
+      "answerIndex": 0,
+      "explanation": "Linux ではファイル名の大文字と小文字が区別されるので、`report` と `Report` は別の名前です。`Report` はいまいる場所のすぐ下にあるため、名前だけを書けば入れます。`../Report` は1つ上の `/home/student` の中を探し、`~/Report` もホームの直下を探すので、どちらも見つかりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir -p /home/student/work/Report; touch /home/student/work/memo.txt; chown -R student: /home/student/work",
+        "cwd": "/home/student/work",
+        "shell": "[ \"$PWD\" = /home/student/work/Report ]"
+      }
+    },
+    {
+      "id": "shell-005",
+      "item": "first-steps",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`/srv/data` の下に、次の4つのファイルがある。`/srv/data/2026/jan` にいるときに下の2行を実行すると、何が表示されるか。",
+      "blocks": [
+        {
+          "table": [
+            [
+              "ファイル",
+              "中身"
+            ],
+            [
+              "`/srv/data/index.txt`",
+              "`all`"
+            ],
+            [
+              "`/srv/data/2025/index.txt`",
+              "`y2025`"
+            ],
+            [
+              "`/srv/data/2025/feb/index.txt`",
+              "`feb`"
+            ],
+            [
+              "`/srv/data/2026/index.txt`",
+              "`y2026`"
+            ]
+          ]
+        },
+        {
+          "code": "cd ../../2025/feb\ncat ../index.txt",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`all`",
+        "`y2025`",
+        "`feb`",
+        "`y2026`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`jan` から2つ上がると `/srv/data` で、そこから `2025/feb` に入ります。2行目の `..` は、移ったあとの場所から数えて1つ上なので `/srv/data/2025` です。`y2026` になるのは、移動する前の場所を起点に数えてしまった場合です。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -p /srv/data/2025/feb /srv/data/2026/jan; cd /srv/data; echo all > index.txt; echo y2025 > 2025/index.txt; echo feb > 2025/feb/index.txt; echo y2026 > 2026/index.txt",
+        "cwd": "/srv/data/2026/jan",
+        "lines": [
+          "cd ../../2025/feb"
+        ],
+        "run": "cat ../index.txt"
+      }
+    },
+    {
+      "id": "shell-006",
+      "item": "command-line",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次の2行を順に実行した。2行目の表示はどれか。",
+      "blocks": [
+        {
+          "code": "fruit=apple\necho '$fruit' \"$fruit\"",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`apple apple`",
+        "`$fruit $fruit`",
+        "`apple $fruit`",
+        "`$fruit apple`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`'` の中では `$` もただの文字なので、`$fruit` がそのまま出ます。`\"` の中では変数の展開が行われ、`apple` に置き換わります。引用符そのものは、シェルが読み取ったあとに取り除かれるので表示されません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "fruit=apple"
+        ],
+        "run": "echo '$fruit' \"$fruit\""
+      }
+    },
+    {
+      "id": "shell-007",
+      "item": "command-line",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "bash で、変数 `title` に、空白を含む文字列 `Linux Memo` を代入したい。正しいものはどれか。",
+      "choices": [
+        "`title = \"Linux Memo\"`",
+        "`title=\"Linux Memo\"`",
+        "`title=Linux Memo`",
+        "`$title=\"Linux Memo\"`"
+      ],
+      "answerIndex": 1,
+      "explanation": "代入では `=` の前後に空白を入れず、空白を含む値は引用符で囲みます。`title = …` は `title` というコマンドを探しに行きます。囲まない `title=Linux Memo` は、`title=Linux` を渡して `Memo` というコマンドを動かす意味になります。`$` は値を取り出すときに付けるもので、代入先には付けません。",
+      "check": {
+        "kind": "choice",
+        "shell": "[ \"$title\" = 'Linux Memo' ]"
+      }
+    },
+    {
+      "id": "shell-008",
+      "item": "command-line",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の3行を順に実行した。最後に表示されるものはどれか。`a` と `b` は、それまで使われていなかったとする。",
+      "blocks": [
+        {
+          "code": "a=1\nexport b=2\nbash -c 'echo \"[$a][$b]\"'",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`[][2]`",
+        "`[1][2]`",
+        "`[1][]`",
+        "`[$a][$b]`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`bash -c` は新しいシェルを動かすので、受け取れるのは `export` された `b` だけです。`a` は元のシェルの中だけの変数で、新しいシェルでは空になります。`'` のおかげで `$a` と `$b` は元のシェルでは展開されず、新しいシェルが読んだときに展開されます。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "a=1",
+          "export b=2"
+        ],
+        "run": "bash -c 'echo \"[$a][$b]\"'"
+      }
+    },
+    {
+      "id": "shell-009",
+      "item": "command-line",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "自分で用意した実行できるプログラム `report` が、いまいるディレクトリにある。`report` と打つと `command not found` になった。`PATH` は初めの設定のままで、同じ名前のファイルはほかに無い。このプログラムを動かせるのはどれか。",
+      "choices": [
+        "`/report`",
+        "`~report`",
+        "`./report`",
+        "`man report`"
+      ],
+      "answerIndex": 2,
+      "explanation": "名前だけを打つと、シェルは `PATH` に並んだディレクトリだけを探します。いまいるディレクトリはそこに入っていないので、`./` を付けて場所を示します。`/report` はルートディレクトリのすぐ下を探してしまいます。`man report` は、手引きを開こうとするだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir /srv/job; cd /srv/job; printf '#!/bin/bash\\necho OK 42\\n' > report; chmod +x report",
+        "cwd": "/srv/job",
+        "out": "OK 42"
+      }
+    },
+    {
+      "id": "shell-010",
+      "item": "command-line",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "空のディレクトリで次の4行を順に実行した。できあがるディレクトリはいくつか。",
+      "blocks": [
+        {
+          "code": "d=\"2027 plan\"\nmkdir $d\nmkdir \"$d\"\nmkdir '$d'",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "answerIndex": 2,
+      "explanation": "`mkdir $d` では、値に置き換わったあとで空白で切られ、`2027` と `plan` の2つができます。`mkdir \"$d\"` は `2027 plan` という1つ、`mkdir '$d'` は展開されずに `$d` という名前の1つを作ります。合わせて4つで、名前はどれも重なりません。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir /srv/box; chown student: /srv/box",
+        "cwd": "/srv/box",
+        "lines": [
+          "d=\"2027 plan\"",
+          "mkdir $d",
+          "mkdir \"$d\"",
+          "mkdir '$d'"
+        ],
+        "run": "ls | wc -l"
+      }
+    },
+    {
       "id": "shell-011",
       "item": "redirects",
       "setId": "1",
@@ -133,6 +436,385 @@
         "kind": "choice",
         "setup": "echo size=1 > /etc/app.conf",
         "test": "[ \"$(cat /etc/app.conf)\" = \"$(printf 'size=1\\nmode=fast')\" ]"
+      }
+    },
+    {
+      "id": "shell-016",
+      "item": "filters",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`colors.txt` には、上から順に `red`、`blue`、`blue`、`red` の4行が書かれている。`uniq colors.txt | wc -l` の結果はいくつか。",
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answerIndex": 2,
+      "explanation": "`uniq` がまとめるのは隣り合った同じ行だけです。続いている `blue` の2行は1行になりますが、離れている `red` は2行とも残るので、3行です。色の種類の数を知りたいなら、`sort colors.txt | uniq | wc -l` で2になります。",
+      "check": {
+        "kind": "out",
+        "setup": "printf 'red\\nblue\\nblue\\nred\\n' > /home/student/colors.txt",
+        "run": "uniq colors.txt | wc -l"
+      }
+    },
+    {
+      "id": "shell-017",
+      "item": "filters",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`users.txt` の各行は、`mori:1001:/home/mori` のように `:` で区切られている。2番目の項目（`1001` など）だけを取り出すコマンドはどれか。",
+      "choices": [
+        "`cut -f 2 users.txt`",
+        "`cut -d : -f 2 users.txt`",
+        "`cut -c 2 users.txt`",
+        "`cut -t : -k 2 users.txt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "区切りの文字を `-d`、列の番号を `-f` で指定します。`-d` を省くとタブ区切りとみなされ、タブの無い行は丸ごと出ます。`-c 2` は、各行の2文字目を取り出します。`-t` と `-k` は `sort` で列を選ぶときのオプションで、`cut` では使えません。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf 'mori:1001:/home/mori\\nabe:1002:/home/abe\\n' > /home/student/users.txt",
+        "out": "1001 1002"
+      }
+    },
+    {
+      "id": "shell-018",
+      "item": "filters",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`echo 'catch a cat' | tr cat dog` を実行した。表示されるものはどれか。",
+      "choices": [
+        "`dogch a dog`",
+        "`dogch a cat`",
+        "`catch a cat`",
+        "`dogdh o dog`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`tr` は言葉ではなく1文字ずつ見て、`c` を `d` に、`a` を `o` に、`t` を `g` に置き換えます。そのため、`catch` の最後の方にある `c` や、1文字だけの `a` も変わります。`dogch a dog` は `sed 's/cat/dog/g'`、`dogch a cat` は `g` の無い `sed 's/cat/dog/'` の結果です。",
+      "check": {
+        "kind": "out",
+        "run": "echo 'catch a cat' | tr cat dog"
+      }
+    },
+    {
+      "id": "shell-019",
+      "item": "filters",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`price.txt` から2列目の `120` だけを取り出そうとしたら、行が丸ごと出てしまった。中身を調べた結果を読んで、`120` だけを出すコマンドを選べ。",
+      "blocks": [
+        {
+          "code": "$ cut -f 2 price.txt\npen 120\n$ hexdump -C price.txt\n00000000  70 65 6e 20 31 32 30 0a                           |pen 120.|\n00000008",
+          "lang": "shell",
+          "run": {
+            "setup": "printf 'pen 120\\n' > /home/student/price.txt"
+          }
+        }
+      ],
+      "choices": [
+        "`cut -d ' ' -f 2 price.txt`",
+        "`cut -d , -f 2 price.txt`",
+        "`cut -f 1 price.txt`",
+        "`tr -d ' ' < price.txt`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`pen`（`70 65 6e`）と `120`（`31 32 30`）の間にあるのは `20`、つまり空白です。`cut` の区切りは、指定しなければタブ（`09`）なので、区切りが見つからず行が丸ごと出ました。`-d ' '` で空白を区切りにすれば取り出せます。`tr -d ' '` は空白を消すだけで、`pen120` になります。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf 'pen 120\\n' > /home/student/price.txt",
+        "out": "120"
+      }
+    },
+    {
+      "id": "shell-020",
+      "item": "filters",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`access.log` の各行は、アクセス元のアドレスで始まり、空白で区切られている。同じアドレスが続いているとは限らない。アクセスの回数がいちばん多いアドレスを、回数付きで1行だけ表示するものはどれか。",
+      "choices": [
+        "`cut -d ' ' -f 1 access.log | uniq -c | sort -nr | head -n 1`",
+        "`cut -d ' ' -f 1 access.log | sort | uniq -c | sort -n | head -n 1`",
+        "`cut -d ' ' -f 1 access.log | sort | uniq -c | sort -nr | head -n 1`",
+        "`cut -d ' ' -f 1 access.log | sort -nr | uniq -c | head -n 1`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`sort` で同じアドレスを集め、`uniq -c` で数え、回数の大きい順に並べて先頭を取ります。前の `sort` が無いと、離れた同じアドレスが別々に数えられます。`sort -n` のままだと、先頭に来るのは回数のいちばん少ない行です。数えたあとに並べ直さないものは、回数ではなくアドレスの順の先頭が出ます。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf '%s\\n' '10.0.0.8 GET /' '10.0.0.5 GET /' '10.0.0.8 GET /a' '10.0.0.5 GET /b' '10.0.0.5 GET /' '10.0.0.9 GET /' '10.0.0.8 GET /b' '10.0.0.5 GET /a' > /home/student/access.log",
+        "out": "4 10.0.0.5"
+      }
+    },
+    {
+      "id": "shell-021",
+      "item": "regex",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`words.txt` には、`bag`、`big`、`b.g`、`bg` が1行に1つずつ書かれている。`grep 'b.g' words.txt` を実行したとき、出力に含まれない行はどれか。",
+      "choices": [
+        "`bag`",
+        "`big`",
+        "`b.g`",
+        "`bg`"
+      ],
+      "answerIndex": 3,
+      "explanation": "正規表現の `.` は、何か1文字に一致します。`b` と `g` の間に1文字も無い `bg` には一致しません。`b.g` の点も「何か1文字」に含まれるので出力されます。点そのものがある行だけを出したいなら、`b\\.g` と書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "printf 'bag\\nbig\\nb.g\\nbg\\n' > /home/student/words.txt",
+        "run": "grep -v 'b.g' words.txt"
+      }
+    },
+    {
+      "id": "shell-022",
+      "item": "regex",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`app.log` から、`Error` で始まる行だけを表示したい。適切なものはどれか。",
+      "choices": [
+        "`grep '^Error' app.log`",
+        "`grep '[^Error]' app.log`",
+        "`grep 'Error$' app.log`",
+        "`grep 'Error*' app.log`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`^` は、正規表現の先頭に置くと行のはじめを表します。`[^Error]` のように `[ ]` の中に入れると、「`E`・`r`・`o` 以外の1文字」という別の意味になります。`Error$` は `Error` で終わる行、`Error*` は行のどこかに `Erro` がある行に一致します。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf 'Error: disk full\\nno Error\\nlast Error count 3\\nok\\n' > /home/student/app.log",
+        "out": "Error: disk full"
+      }
+    },
+    {
+      "id": "shell-023",
+      "item": "regex",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`echo 'a1b22c333' | sed -E 's/[0-9]+/X/'` を実行した。表示されるものはどれか。",
+      "choices": [
+        "`aXbXcX`",
+        "`aXbXXcXXX`",
+        "`aXb22c333`",
+        "`X`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`[0-9]+` は、数字が1つ以上続いたかたまりに一致します。`g` が付いていないので、置き換わるのは行の中で最初に一致した `1` だけです。`g` を付ければ、かたまりごとに置き換わって `aXbXcX` になります。`aXbXXcXXX` は、`+` を付けず、`g` を付けて1文字ずつ置き換えた場合です。",
+      "check": {
+        "kind": "out",
+        "run": "echo 'a1b22c333' | sed -E 's/[0-9]+/X/'"
+      }
+    },
+    {
+      "id": "shell-024",
+      "item": "regex",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`price.txt` には、`$` の記号を含む行と含まない行がある。`grep '$' price.txt` と打ったら、全部の行が表示された。`$` の記号を含む行だけを表示するものはどれか。",
+      "choices": [
+        "`grep \"$\" price.txt`",
+        "`grep '\\$' price.txt`",
+        "`grep '^$' price.txt`",
+        "`grep -E '$' price.txt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "正規表現の `$` は行の末尾という位置を表し、末尾はどの行にもあるので、全部の行に一致しました。`\\` を前に置くと、`$` という文字そのものを探します。`\"$\"` や `-E` に変えても、行の末尾という意味は変わりません。`^$` に一致するのは空の行です。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf 'pen $2\\nfree sample\\nbag $15\\n' > /home/student/price.txt",
+        "out": "pen $2 bag $15"
+      }
+    },
+    {
+      "id": "shell-025",
+      "item": "regex",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`zip.txt` の各行から、行全体が「数字3桁、`-`、数字4桁」の形になっている行（`100-0001` など）だけを取り出したい。`2100-00015` のような行や、`zip 100-0001` のような行は除く。正しいものはどれか。",
+      "choices": [
+        "`grep '^[0-9]{3}-[0-9]{4}$' zip.txt`",
+        "`grep -E '[0-9]{3}-[0-9]{4}' zip.txt`",
+        "`grep -F '^[0-9]{3}-[0-9]{4}$' zip.txt`",
+        "`grep -E '^[0-9]{3}-[0-9]{4}$' zip.txt`"
+      ],
+      "answerIndex": 3,
+      "explanation": "回数を表す `{3}` は拡張正規表現の書き方なので `-E` が要り、行全体に合わせるには `^` と `$` で両端を押さえます。`-E` が無いと、`{3}` という文字の並びを探して何も見つかりません。両端の記号が無いと、`2100-00015` の一部にも一致します。`-F` は、記号も含めた文字列そのものを探します。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf '100-0001\\n2100-00015\\nzip 100-0001\\n530-0002\\n53-0002\\n' > /home/student/zip.txt",
+        "out": "100-0001 530-0002"
+      }
+    },
+    {
+      "id": "shell-026",
+      "item": "editor",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`vi` で設定ファイルを開き、数行書き換えたところで、別のファイルを開いていたと気づいた。`:q` と打つと、次の文が出て終われない。ファイルを元の内容のままにして `vi` を終わるには、どう打てばよいか。",
+      "blocks": [
+        {
+          "code": "E37: No write since last change (add ! to override)",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`:wq`",
+        "`:w!`",
+        "`:q!`",
+        "`ZZ`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`:q!` は、書き込んでいない変更を捨てて終わります。`:wq` と `ZZ` は、書き換えた内容を保存してから終わるので、別のファイルが変わってしまいます。`:w!` は書き込みを押し切るもので、しかも `vi` は開いたままです。"
+    },
+    {
+      "id": "shell-027",
+      "item": "editor",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`list` には `a` から `e` までが1行に1文字ずつ、5行書かれている。`vi list` で開くと、カーソルは1行目にあった。続けて次のように打ったとき、`list` に残る行はどれか（`Enter` は最後に1回押す）。",
+      "blocks": [
+        {
+          "code": "jjdd:wq",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`a` `b` `d` `e`",
+        "`a` `c` `d` `e`",
+        "`b` `c` `d` `e`",
+        "`a` `b` `e`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`j` を2回で1行目から3行目へ下がり、`dd` でその1行、`c` が消えます。`dd` は `d` を2回打って1行を消す命令で、2行消すなら `2dd` です。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '%s\\n' a b c d e > list; chown student: list",
+        "lines": [
+          {
+            "run": "vi list",
+            "type": [
+              "jjdd:wq<Enter>"
+            ]
+          }
+        ],
+        "run": "cat list"
+      }
+    },
+    {
+      "id": "shell-028",
+      "item": "editor",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "まだ無いファイルを `vi word` で開き、最初に `apple` と続けて打った。そのあと `Esc` を押し、`:wq` と `Enter` で終わった。`word` の中身はどうなっているか。",
+      "choices": [
+        "`apple` の1行",
+        "ファイルは作られず、中身も無い",
+        "`le` の1行",
+        "`pple` の1行"
+      ],
+      "answerIndex": 3,
+      "explanation": "開いた直後はノーマルモードなので、最初の `a` は「カーソルの右から書き始める」という命令になり、文字としては入りません。そこから挿入モードになり、残りの `pple` がそのまま入ります。`p` が貼り付けの命令になるのは、ノーマルモードにいるときだけです。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          {
+            "run": "vi word",
+            "type": [
+              "apple<Esc>:wq<Enter>"
+            ]
+          }
+        ],
+        "run": "cat word",
+        "values": [
+          "apple",
+          "",
+          "le",
+          "pple"
+        ]
+      }
+    },
+    {
+      "id": "shell-029",
+      "item": "editor",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`order` には上から `one`、`two`、`three`、`four` の4行がある。`vi order` で開くと、カーソルは1行目にあった。続けて次のように打ち、最後に `Enter` を押した。`order` の行は上からどう並ぶか。",
+      "blocks": [
+        {
+          "code": "ddjp:wq",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`two` `one` `three` `four`",
+        "`two` `three` `one` `four`",
+        "`one` `two` `three` `four`",
+        "`two` `three` `four`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`dd` で `one` が切り取られ、カーソルは1行目になった `two` に来ます。`j` で `three` へ下がり、`p` はその下に貼るので、`one` は3行目に入ります。`dd` は消すだけでなく、消した行を貼れるように取っておきます。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '%s\\n' one two three four > order; chown student: order",
+        "lines": [
+          {
+            "run": "vi order",
+            "type": [
+              "ddjp:wq<Enter>"
+            ]
+          }
+        ],
+        "run": "cat order"
+      }
+    },
+    {
+      "id": "shell-030",
+      "item": "editor",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "bash を使っているユーザーが、`crontab -e` や `sudoedit` でいつも `vi` が開くようにしたい。次にログインして開いたシェルでも効くようにするには、どれを実行すればよいか。`VISUAL` は設定されておらず、`~/.bashrc` はすでにあり、対話用のシェルを開くと最後まで読まれる。",
+      "choices": [
+        "`export EDITOR=vi`",
+        "`echo 'export EDITOR=vi' >> ~/.bashrc`",
+        "`echo 'EDITOR=vi' >> ~/.bashrc`",
+        "`export EDITOR=vi > ~/.bashrc`"
+      ],
+      "answerIndex": 1,
+      "explanation": "シェルを開くたびに読まれる `~/.bashrc` に、`export` の付いた行を足します。`export EDITOR=vi` をその場で打つだけでは、今のシェルを閉じると消えます。`export` の無い行では、変数がシェルの外の `crontab` に伝わりません。最後のものは、何も出力しないコマンドの行き先を `~/.bashrc` に変えているので、もとの設定が全部消えて空になります。",
+      "check": {
+        "kind": "choice",
+        "setup": "echo '# mine' >> /home/student/.bashrc",
+        "test": "cd /home/student; grep -q '# mine' .bashrc && tail -n 1 .bashrc > /tmp/last && (. /tmp/last; env) | grep -q '^EDITOR=vi$'"
       }
     }
   ]

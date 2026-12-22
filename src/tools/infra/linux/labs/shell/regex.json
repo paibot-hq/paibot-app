@@ -1,0 +1,131 @@
+{
+  "demos": {
+    "find": {
+      "title": "メモから狙った行を拾う",
+      "setup": "cd /home/student; printf '%s\\n' 'tel 090-0000-1111' 'mail mori@example.com' 'tel 03-0000-2222' 'hotel 5 nights' '' 'cat food 80 yen' 'Cat bed 2400 yen' > memo.txt; chown student: memo.txt",
+      "tasks": [
+        {
+          "ask": "`memo.txt` から、`tel` で始まる行だけを出してみましょう。`hotel` の行は要りません。",
+          "hint": "行のはじめを表す記号を、`tel` の前に付けて、`'` で囲みます。",
+          "answer": "grep '^tel' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "`hotel` は消えて、電話の2行だけになりました。"
+        },
+        {
+          "ask": "`cat` と `Cat` の、どちらの行も出してみましょう。",
+          "hint": "先頭の1文字だけを `[ ]` で「どれか」にします。",
+          "answer": "grep '[Cc]at' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "2行とも出ました。大文字と小文字をまったく区別しなくてよいなら、`grep -i cat` でも探せます。"
+        },
+        {
+          "ask": "数字が1つも無い行だけを出してみましょう。空の行も含みます。",
+          "hint": "数字は `[0-9]` です。一致する行を除く `-v` と組み合わせます。",
+          "answer": "grep -v '[0-9]' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "メールの行と、空の行が残りました。`[^0-9]` で探すと「数字以外が1つでもある行」になり、結果が違います。"
+        }
+      ]
+    },
+    "replace": {
+      "title": "形で置き換える",
+      "setup": "cd /home/student; printf '%s\\n' 'tel 090-0000-1111' 'mail mori@example.com' 'tel 03-0000-2222' 'hotel 5 nights' '' 'cat food 80 yen' 'Cat bed 2400 yen' > memo.txt; chown student: memo.txt",
+      "tasks": [
+        {
+          "ask": "`memo.txt` の数字を、1つ残らず `*` に置き換えて表示してみましょう。",
+          "hint": "`sed 's/前/後/g'` の「前」に `[0-9]` を書きます。",
+          "answer": "sed 's/[0-9]/*/g' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "番号が伏せ字になりました。`g` を忘れると、各行の最初の1文字しか変わりません。"
+        },
+        {
+          "ask": "今度は、`yen` で終わる行の、その `yen` を `JPY` に変えて表示しましょう。",
+          "hint": "行の終わりは `$` です。`yen` の後ろに付けます。",
+          "answer": "sed 's/yen$/JPY/' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "最後の2行だけが変わりました。右側の `JPY` には `$` を付けません。"
+        },
+        {
+          "ask": "各行の最初の数字のかたまりを、`<` と `>` ではさんで表示しましょう。",
+          "hint": "数字1文字以上は `[0-9][0-9]*` です。右側では、合った部分を `&` で表します。",
+          "answer": "sed 's/[0-9][0-9]*/<&>/' memo.txt",
+          "check": {
+            "out": true
+          },
+          "done": "`&` のところに、見つかった数字がそのまま入りました。`sed -E` なら `[0-9]+` と短く書けます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "エラーの出どころを突き止める",
+    "intro": "「ログインできない」と連絡が来ました。ホームに、サイトの記録 `web.log`、設定の `site.conf`、`conf.d` ディレクトリがあります。`web.log` の各行の最後の3桁は結果の番号で、500番台ならサーバー側の失敗です。",
+    "setup": "cd /home/student; mkdir conf.d\nprintf '%s\\n' '10.0.0.5 GET /index.html 200' '10.0.0.51 GET /menu.html 200' '10.0.0.5 GET /drink.html 404' '10.0.0.9 POST /login 500' '10.0.0.51 GET /img/500.png 200' '10.0.0.5 POST /login 500' '10.0.0.9 GET /old/404.html 301' > web.log\nprintf '%s\\n' '# main settings' 'host=server01' '' '# port=3000 was for tests' 'port=8080' 'debug=off' > site.conf\necho 'db=server02' > conf.d/data.conf; echo 'log=server01' > conf.d/log.conf; echo 'mail=server03' > conf.d/mail.conf\nchown -R student: conf.d web.log site.conf",
+    "tasks": [
+      {
+        "ask": "`web.log` から、行の最後が `500` の行だけを表示してください。",
+        "hint": "`500` だけで探すと、`500.png` という画像の行まで出ます。",
+        "answer": "grep '500$' web.log",
+        "check": {
+          "out": true
+        },
+        "done": "失敗は2件とも `/login` でした。画像の行は、最後が `200` なので外れました。"
+      },
+      {
+        "ask": "`10.0.0.5` からのアクセスは何行ありますか。`10.0.0.51` は数えずに、数だけを表示してください。",
+        "hint": "アドレスは行のはじめにあり、すぐ後ろは空白です。数だけを出すオプションは `-c` です。",
+        "answer": "grep -c '^10\\.0\\.0\\.5 ' web.log",
+        "check": {
+          "out": true
+        },
+        "done": "3行でした。後ろの空白まで形に入れたので、`10.0.0.51` が外れました。"
+      },
+      {
+        "ask": "結果の番号が400番台か500番台の行を、`errors.txt` に保存してください。",
+        "hint": "最後の3桁は、`4` か `5`、数字、数字です。番号の前には空白があります。",
+        "answer": "grep -E ' [45][0-9]{2}$' web.log > errors.txt",
+        "check": {
+          "state": "[ \"$(cat /home/student/errors.txt)\" = \"$(printf '10.0.0.5 GET /drink.html 404\\n10.0.0.9 POST /login 500\\n10.0.0.5 POST /login 500')\" ]"
+        },
+        "done": "3行が残りました。ファイル名に `404` や `500` が入った行は、混ざっていません。"
+      },
+      {
+        "ask": "`site.conf` から、`#` で始まる行と空の行を除いて表示してください。",
+        "hint": "`-v` で除きます。2つの形を「または」でつなぐには `-E` が要ります。",
+        "answer": "grep -vE '^#|^$' site.conf",
+        "check": {
+          "out": true
+        },
+        "done": "効いている設定は3行だけでした。"
+      },
+      {
+        "ask": "データベースは `server02` にあるはずです。`conf.d` の下で `server02` と書いてあるファイルの名前だけを、`conf.d/` から始まる形で表示してください。",
+        "hint": "ディレクトリの下を調べる `-r` と、名前だけを出す `-l` を組み合わせます。",
+        "answer": "grep -rl server02 conf.d",
+        "check": {
+          "out": true
+        },
+        "done": "`conf.d/data.conf` でした。どこに書いたか忘れた設定も、これで探せます。"
+      },
+      {
+        "ask": "`site.conf` の設定 `port=8080` を `port=80` に変えた内容を、`new.conf` に保存してください。`#` の行は元のまま残します。",
+        "hint": "`#` の行にも `port=` があります。行のはじめに `port=` がある行だけを相手にします。",
+        "answer": "sed 's/^port=[0-9]*/port=80/' site.conf > new.conf",
+        "check": {
+          "state": "[ \"$(cat /home/student/new.conf)\" = \"$(printf '# main settings\\nhost=server01\\n\\n# port=3000 was for tests\\nport=80\\ndebug=off')\" ]"
+        },
+        "done": "元の番号が何であっても `port=80` になる書き方です。`site.conf` は、見比べられるように残っています。"
+      }
+    ]
+  }
+}

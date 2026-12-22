@@ -1,0 +1,461 @@
+{
+  "hook": {
+    "title": "ログの時刻が、9時間ずれている",
+    "lead": [
+      "朝9時に止まったはずのサービス。ログを開くと、その記録は「0時」に残っていました。時計が壊れているのでしょうか。それとも、読む側の思い違いでしょうか。",
+      "時計の狂いは、地味ですが怖いものです。何台ものサーバーのログを突き合わせられなくなり、「まだ有効ではない証明書」としてつながらなくなり、ログイン用の6けたの番号も合わなくなります。時刻がどこで決まり、だれが直しているのかをたどってみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "同じ瞬間が、場所によって違う時刻に見える",
+      "paragraphs": [
+        "コンピューターの中の時刻は、日付でも時分でもなく、1つの大きな数です。1970年1月1日0時（UTC、世界の基準の時刻）から何秒たったかを数えています。この端末の `@1800000000` が、その数です。",
+        "同じ数を、日本向けに表示すれば17時、ニューヨーク向けなら朝3時になります。違うのは見せ方だけで、指している瞬間は1つです。この「見せ方の決まり」がタイムゾーンで、`TZ` という環境変数を前に付けると、そのコマンドだけ変えられます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ date -d @1800000000\nFri Jan 15 17:00:00 JST 2027\n$ TZ=America/New_York date -d @1800000000\nFri Jan 15 03:00:00 EST 2027\n$ TZ=UTC date -d @1800000000\nFri Jan 15 08:00:00 UTC 2027",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "日本のサーバーで朝9時に起きたことを、UTC で表示しているログで探す。何時を見ればよい？",
+        "choices": [
+          "0時",
+          "9時",
+          "18時"
+        ],
+        "answer": "0時",
+        "why": "日本の時刻（JST）は UTC より9時間進んでいます。UTC に直すには9時間引くので、0時です。18時は、逆に足してしまった答えです。",
+        "check": {
+          "kind": "out",
+          "run": "TZ=UTC date -d '2027-01-18 09:00 JST' +%-H",
+          "values": [
+            "0",
+            "9",
+            "18"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "サーバー全体の「見せ方」を決める",
+      "paragraphs": [
+        "`TZ` は打った本人にしか効きません。コンピューター全体のタイムゾーンは、`timedatectl set-timezone` で決めます。名前は `Asia/Tokyo` のように「地域/都市」で書きます。",
+        "海外から届いたサーバーや、クラウドで借りたサーバーは、UTC になっていることがよくあります。この端末もその状態です。名前を探し、日本時間に直して、何が書きかわったのかを見てみましょう。"
+      ],
+      "demo": {
+        "id": "operations/time:zone",
+        "spec": "UTC になっている端末で、list-timezones から名前を探し、set-timezone で日本時間に直して /etc/localtime を見る端末。"
+      },
+      "quick": {
+        "q": "`sudo timedatectl set-timezone Asia/Tokyo` で変わるのは？",
+        "choices": [
+          "コンピューターの時計が9時間進む",
+          "時刻の表示のしかたが日本時間になる",
+          "時刻合わせの相手が日本のサーバーになる"
+        ],
+        "answer": "時刻の表示のしかたが日本時間になる",
+        "why": "中で数えている秒数はそのままで、見せ方だけが変わります。時計そのものを直す操作とは別です。"
+      }
+    },
+    {
+      "heading": "時計は、機械の中に2つある",
+      "paragraphs": [
+        "電源を切ってもだいたい正しい時刻で起動するのは、電池で動く時計が基板に付いているからです。これを RTC（ハードウェアクロック）といいます。起動すると、Linux はこれを読んで自分の時計、つまりシステムクロックを始めます。",
+        "この結果の `RTC time` が基板の時計です。ふつうは UTC で動かすので、日本時間より9時間前の数字で合っています。基板の時計を見たり写したりする道具は `hwclock` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ timedatectl | head -n 4\n               Local time: Mon 2027-01-18 09:00:00 JST\n           Universal time: Mon 2027-01-18 00:00:00 UTC\n                 RTC time: Mon 2027-01-18 00:00:00\n                Time zone: Asia/Tokyo (JST, +0900)\n$ sudo hwclock\n2027-01-18 09:00:00.000000+09:00",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              [
+                "^ +",
+                ""
+              ]
+            ],
+            "unreal": "コンテナには基板の時計がないため"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "システムクロックの時刻を、基板の時計（RTC）へ書き写すのは？",
+        "choices": [
+          "`hwclock --hctosys`",
+          "`hwclock --show`",
+          "`hwclock --systohc`"
+        ],
+        "answer": "`hwclock --systohc`",
+        "why": "名前は「sys to hc」、つまりシステムからハードウェアクロックへ、と読めます。`--hctosys` は逆向きで、基板の時刻をシステムへ写します。",
+        "check": {
+          "kind": "choice",
+          "user": "root",
+          "setup": "timedatectl set-ntp false; date -s '2027-01-18 12:00' > /dev/null",
+          "commands": [
+            "hwclock --hctosys",
+            "hwclock --show",
+            "hwclock --systohc"
+          ],
+          "test": "hwclock | grep -q \" 12:\" && [ \"$(date +%H)\" = 12 ]",
+          "unreal": "コンテナには基板の時計がないため"
+        }
+      }
+    },
+    {
+      "heading": "時計は必ずずれる。だから聞きつづける",
+      "paragraphs": [
+        "安い水晶で動くコンピューターの時計は、1日に1秒くらい平気でずれます。そこで、正しい時刻を配っているサーバーにネットワークでたずね、少しずつ直していきます。このしくみが NTP です。",
+        "Ubuntu では `systemd-timesyncd` という小さな係が、最初から動いています。この係がいる間は、手で時刻を変えようとしても断られます。手で合わせたいときは、いったん `timedatectl set-ntp false` で休んでもらいます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ timedatectl | grep -e synchronized -e service\nSystem clock synchronized: yes\n              NTP service: active\n$ sudo timedatectl set-time '2027-01-20 10:00'\nFailed to set time: Automatic time synchronization is enabled",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              [
+                "^ +",
+                ""
+              ]
+            ],
+            "unreal": "時刻合わせのサーバーがある練習用のネットワークで試すため"
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/time:byhand",
+        "spec": "自動の時刻合わせを止めて手で日付を変え、もう一度自動に戻すと正しい時刻に直るのを見る端末。"
+      },
+      "quick": {
+        "q": "`timedatectl set-time` が「Automatic time synchronization is enabled」と断られた。先にすることは？",
+        "choices": [
+          "`timedatectl set-ntp false` で自動の時刻合わせを止める",
+          "`timedatectl set-timezone UTC` で UTC に変える",
+          "`hwclock --systohc` で基板の時計に書き写す"
+        ],
+        "answer": "`timedatectl set-ntp false` で自動の時刻合わせを止める",
+        "why": "自動で合わせている最中に手で変えても、すぐ直されて混乱するだけなので、止めてあります。用が済んだら `set-ntp true` で戻します。",
+        "check": {
+          "kind": "choice",
+          "commands": [
+            "sudo timedatectl set-ntp false",
+            "sudo timedatectl set-timezone UTC",
+            "sudo hwclock --systohc"
+          ],
+          "test": "timedatectl set-time '2027-01-20 10:00' 2> /dev/null && [ \"$(date +%d)\" = 20 ]",
+          "unreal": "時刻合わせのサーバーがある練習用のネットワークで試すため"
+        }
+      }
+    },
+    {
+      "heading": "サーバーでは `chrony` に相手を教える",
+      "paragraphs": [
+        "もっと細かく合わせたいサーバーでは、`chrony` がよく使われます。RHEL系では最初から入っていて、動く係が `chronyd`、様子を聞く道具が `chronyc` です。設定ファイルの `server ntp.example.lan iburst` のような行で、たずねる相手を教えます。",
+        "この端末は `server01` です。`chronyc sources` の行の左端が `^*` なら、その相手に合わせています。`^?` は、まだ返事をもらえていない相手です。設定を書いただけで安心せず、この印まで見て「合っている」と言えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep ^server /etc/chrony.conf\nserver ntp.example.lan iburst\n$ chronyc sources | grep ntp\n^* ntp.example.lan               2  10   377   312   +123us[ +141us] +/-   12ms",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "setup": "sed -i '/^server/d' /etc/chrony.conf; echo 'server ntp.example.lan iburst' >> /etc/chrony.conf; systemctl restart chronyd"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`chronyc sources` に `^? ntp.example.net` の1行だけが出ている。分かることは？",
+        "choices": [
+          "その相手に合わせて動いている",
+          "`chronyd` が止まっている",
+          "その相手からは、まだ使える返事が来ていない"
+        ],
+        "answer": "その相手からは、まだ使える返事が来ていない",
+        "why": "`?` は、つながらないか、まだ確かめている途中の印です。名前の誤りや、ファイアウォールで UDP の123番が閉じていないかを調べます。`chronyd` が止まっていれば、一覧そのものが出ません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`date` で表示する、合わせる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1つの大きな数」は、正確には UNIX 時間（エポック秒）です。`date` はこれをタイムゾーンに合わせて日時に直し、`+` の後ろの書式どおりに表示します。`-d` を付けると、今ではなく指定した日時を表示します。",
+        "`date -s '2027-01-18 09:00'` のように `-s` を付けて root が打つと、システムクロックを変えます。このとき基板の時計は変わりません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ date -d '2027-01-18 09:05' '+%Y-%m-%d %H:%M:%S'\n2027-01-18 09:05:00\n$ date -d '2027-01-18 09:05' +%s\n1800230700",
+          "lang": "shell",
+          "run": {}
+        },
+        {
+          "table": [
+            [
+              "書式",
+              "意味"
+            ],
+            [
+              "`%Y` `%m` `%d`",
+              "年（4けた）、月、日"
+            ],
+            [
+              "`%H` `%M` `%S`",
+              "時、分、秒"
+            ],
+            [
+              "`%F` `%T`",
+              "`2027-01-18` と `09:05:00` の形"
+            ],
+            [
+              "`%s`",
+              "エポック秒"
+            ],
+            [
+              "`%Z`",
+              "タイムゾーンの略号"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`%m` は月、`%M` は分です。`%Y%M%d` と書いたファイル名は、月のところに分が入ってしまいます。"
+      ]
+    },
+    {
+      "heading": "タイムゾーンの決まり方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「見せ方の決まり」は、正確には `/usr/share/zoneinfo/` の下にあるファイルです。`Asia/Tokyo` という名前は、そのまま `/usr/share/zoneinfo/Asia/Tokyo` を指していて、夏時間の切り替えの日付まで入っています。",
+        "プログラムは、まず環境変数 `TZ` を見て、なければ `/etc/localtime` を見ます。`timedatectl set-timezone` がしているのは、この `/etc/localtime` を、選んだファイルへのシンボリックリンクに張り替えることです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ readlink /etc/localtime\n/usr/share/zoneinfo/Asia/Tokyo",
+          "lang": "shell",
+          "run": {}
+        },
+        {
+          "table": [
+            [
+              "場所",
+              "効く範囲"
+            ],
+            [
+              "`TZ=UTC コマンド`",
+              "そのコマンドだけ"
+            ],
+            [
+              "`export TZ=UTC`",
+              "そのシェルと、そこから始めたもの"
+            ],
+            [
+              "`/etc/localtime`",
+              "コンピューター全体"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Debian系には、名前だけを書いた `/etc/timezone` というファイルもあり、一部のプログラムが読みます。RHEL系にはありません。",
+        "名前が分からないときは、`timedatectl list-timezones` の一覧を `grep` で絞るか、地域と国を番号で選んでいく `tzselect` を使います。`tzselect` は名前を教えるだけで、設定は変えません。"
+      ]
+    },
+    {
+      "heading": "システムクロックと RTC",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2つの時計」は、正確には別々に進みます。Linux が動いている間に使われるのはシステムクロックだけで、RTC は電源が切れている間の留守番です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "働き"
+            ],
+            [
+              "`hwclock`",
+              "RTC の時刻を表示する"
+            ],
+            [
+              "`hwclock --systohc`（`-w`）",
+              "システムから RTC へ写す"
+            ],
+            [
+              "`hwclock --hctosys`（`-s`）",
+              "RTC からシステムへ写す"
+            ],
+            [
+              "`timedatectl set-time '…'`",
+              "システムと RTC の両方を変える"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "RTC には、UTC の時刻を入れておくのが Linux の標準です。`timedatectl` の `RTC in local TZ: no` が、その印です。",
+        "取り違えやすい点：Windows は、RTC に現地の時刻を入れます。1台に両方を入れて使い分けると、起動するたびに9時間ずれることがあります。`timedatectl set-local-rtc 1` で Linux 側を合わせることもできますが、夏時間のある地域では誤りのもとになるので、勧められていません。"
+      ]
+    },
+    {
+      "heading": "NTP のサーバーと階層",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「正しい時刻を配っているサーバー」は、正確には NTP サーバーです。原子時計や GPS を階層0とし、そこから直接もらうサーバーが階層1、その次が階層2、と数えます。この数を stratum（ストラタム）と呼び、小さいほど源に近いことを表します。",
+        "通信には UDP の123番を使います。時計を合わせる係は1台に1つだけです。2つ動かすと、互いに直し合ってしまいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "systemd-timesyncd",
+              "chrony"
+            ],
+            [
+              "できること",
+              "たずねるだけ",
+              "たずねる、ほかへ配る"
+            ],
+            [
+              "設定",
+              "`/etc/systemd/timesyncd.conf`",
+              "`/etc/chrony.conf`"
+            ],
+            [
+              "相手の行",
+              "`NTP=ntp.example.lan`",
+              "`server ntp.example.lan iburst`"
+            ],
+            [
+              "様子を見る",
+              "`timedatectl timesync-status`",
+              "`chronyc sources`"
+            ]
+          ]
+        },
+        {
+          "code": "[Time]\nNTP=ntp.example.lan\nFallbackNTP=ntp.example.com",
+          "lang": "ini",
+          "caption": "`/etc/systemd/timesyncd.conf`。`FallbackNTP=` は、ほかに相手がないときに使う"
+        }
+      ],
+      "after": [
+        "どちらも、設定を変えたら `systemctl restart` で係を動かし直します。",
+        "Debian系で `chrony` を入れると、設定ファイルは `/etc/chrony/chrony.conf`、サービスの名前は `chrony` になります（`chronyd` でも通じます）。このとき `systemd-timesyncd` は使われなくなります。"
+      ]
+    },
+    {
+      "heading": "chrony.conf と chronyc",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `server` の行は、正確には「この1台にたずねる」という指定です。`pool` と書けば、1つの名前から見つかる何台かにたずねます。`iburst` は、始めに続けて数回たずね、早く合わせるための印です。"
+      ],
+      "blocks": [
+        {
+          "code": "server ntp.example.lan iburst\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync",
+          "lang": "conf",
+          "caption": "`/etc/chrony.conf`（主な行）"
+        },
+        {
+          "table": [
+            [
+              "行",
+              "意味"
+            ],
+            [
+              "`driftfile`",
+              "この時計のくせ（進み方のずれ）を覚えておくファイル"
+            ],
+            [
+              "`makestep 1.0 3`",
+              "最初の3回までは、1秒を超えるずれを一気に直す"
+            ],
+            [
+              "`rtcsync`",
+              "RTC もときどき自動で合わせる"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "コマンド",
+              "分かること"
+            ],
+            [
+              "`chronyc sources`",
+              "たずねている相手と印（`^*` など）"
+            ],
+            [
+              "`chronyc tracking`",
+              "今のずれと、合わせている相手"
+            ],
+            [
+              "`chronyc makestep`",
+              "ずれを今すぐ一気に直す（root）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`chrony` は、動き出してしばらくたつと、大きなずれを見つけても一気には直しません。時計を少しだけ速く（遅く）進めて、ゆっくり追いつきます。時刻が急に飛ぶと、記録の順番や `cron` が乱れるからです。すぐ直したいときに `chronyc makestep` を使います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "ニューヨークの会議は、日本の何時？",
+      "prompt": "相手から「2027年1月20日の朝9時（ニューヨーク時間）に始めます」と連絡が来た。日本では何日の何時か。",
+      "steps": [
+        "`date -d` に渡す文字の先頭に `TZ=\"America/New_York\"` と書くと、その土地の時刻として読んでくれます。",
+        "表示のほうは、このコンピューターのタイムゾーン（日本）になります。",
+        "冬のニューヨークは UTC より5時間遅れ、日本は9時間進みなので、差は14時間です。9時に14時間を足した23時と合っています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ date -d 'TZ=\"America/New_York\" 2027-01-20 09:00' '+%d日の %H:%M'\n20日の 23:00",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "20日の 23:00",
+      "check": {
+        "kind": "out",
+        "run": "date -d 'TZ=\"America/New_York\" 2027-01-20 09:00' '+%d日の %H:%M'"
+      }
+    },
+    {
+      "title": "ネットにつながらないパソコンの時計を直す",
+      "prompt": "山小屋のパソコン（Ubuntu）は、ネットワークにつながっていない。時計が狂っているので、腕時計を見て `2027-01-18 10:30` に合わせ、電源を切っても残るようにしたい。",
+      "steps": [
+        "まず `sudo timedatectl set-ntp false` で、自動の時刻合わせを止めます。",
+        "`sudo timedatectl set-time` に、日時を引用符で囲んで渡します。",
+        "`timedatectl set-time` は基板の時計も一緒に合わせるので、次の起動でも正しい時刻から始まります。`date -s` で合わせた場合は、続けて `hwclock --systohc` が要ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo timedatectl set-ntp false\n$ sudo timedatectl set-time '2027-01-18 10:30'\n$ sudo hwclock\n2027-01-18 10:30:00.000000+09:00",
+          "lang": "shell",
+          "run": {
+            "unreal": "コンテナには基板の時計がないため"
+          }
+        }
+      ],
+      "answer": "`sudo timedatectl set-time '2027-01-18 10:30'`"
+    }
+  ],
+  "summary": [
+    "時刻の実体は UTC の1つの数。`TZ` や `/etc/localtime`（`timedatectl set-timezone`）が変えるのは、見せ方だけ。",
+    "時計はシステムクロックと RTC の2つ。`hwclock --systohc` は RTC へ、`--hctosys` は RTC から写す。",
+    "ずれは NTP で直す。`systemd-timesyncd` か `chronyd` のどちらか1つを動かし、`chronyc sources` の `^*` まで確かめる。"
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "hook": {
+    "title": "毎朝3時のバックアップ。だれが起きて打つ？",
+    "lead": [
+      "バックアップは、だれも使っていない夜中にとりたいものです。でも、毎晩3時に起きてコマンドを打つ人はいません。サーバーの後片付けも、集計も、証明書の更新も、みんな「決まった時刻に」動いています。",
+      "Linux には、時計を見ながら代わりに打ってくれる係が何人もいます。くり返しの係、1回だけの係、寝坊しても追いつく係。だれに、どう頼めばいいのかを見ていきます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "時刻の欄は5つ。小さい単位から並ぶ",
+      "paragraphs": [
+        "決まった時刻にコマンドを動かす係が、いつも裏で動いている `cron` です。頼みごとは1行に1つ書きます。左の5つの欄が時刻で、分・時・日・月・曜日の順、残り全部が動かすコマンドです。",
+        "この端末の `jobs` には、5分おきに日時を記録する行が書いてあります。`crontab jobs` で登録し、`crontab -l` で一覧を見て、時計を進めてみてください。あなたが何も打たなくても、記録が増えていきます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cat jobs\n*/5 * * * * date >> /home/student/log.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; echo '*/5 * * * * date >> /home/student/log.txt' > jobs; chown student: jobs"
+          }
+        }
+      ],
+      "demo": {
+        "id": "operations/scheduling:cron",
+        "spec": "用意された1行を crontab で登録し、時計を進めて log.txt に記録が増えるのを見る端末。"
+      },
+      "quick": {
+        "q": "`15 22 * * * /home/student/bin/stop` と登録した。動くのはいつ？",
+        "choices": [
+          "毎日15時22分",
+          "毎日22時15分",
+          "毎月15日の22時ちょうど"
+        ],
+        "answer": "毎日22時15分",
+        "why": "左から分、時の順なので、15分と22時です。残りの `*` は「どれでも」を表すので、日も月も曜日も選びません。"
+      }
+    },
+    {
+      "heading": "`*`、`-`、`,`、`/` で「いつ」を絞る",
+      "paragraphs": [
+        "時刻の欄に書けるのは数だけではありません。`*` はどれでも、`1-5` は1から5まで、`1,15` は1と15です。`*/5` は「全部のうち5つおき」という意味になります。",
+        "曜日は0が日曜で、1が月曜、6が土曜です（7も日曜になります）。だから `30 7 * * 1-5` と書けば、平日の朝7時30分になります。目覚まし時計の「平日だけ」と同じことが、5つの欄で書けたわけです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "動くとき"
+            ],
+            [
+              "`0 9 * * *`",
+              "毎日9時"
+            ],
+            [
+              "`*/10 * * * *`",
+              "10分おき"
+            ],
+            [
+              "`0 9-17 * * *`",
+              "9時から17時まで、毎時0分"
+            ],
+            [
+              "`0 0 1,15 * *`",
+              "毎月1日と15日の0時"
+            ],
+            [
+              "`30 7 * * 1-5`",
+              "平日の7時30分"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`0 */6 * * *` と書いた仕事は、1日に何回動く？",
+        "choices": null,
+        "answer": "4",
+        "why": "時の欄が6つおきなので、0時、6時、12時、18時の4回です。分の欄が0なので、それぞれの時に1回だけ動きます。"
+      }
+    },
+    {
+      "heading": "手では動くのに、`cron` だと動かない",
+      "paragraphs": [
+        "自分の道具置き場 `~/bin` に作った `report` を、`cron` に頼んでみます。手で打てば動くのに、残ったのは「not found」の記録でした。",
+        "`cron` は、あなたがいつも使っている端末とは別に、`/bin/sh` でコマンドを始めます。`~/.bashrc` は読まれないので、そこで足した `PATH` もエイリアスもありません。コマンドは `/home/student/bin/report` のように絶対パスで書くのが確実です。",
+        "画面もないので、出力の行き先も自分で決めます。`>> log.txt 2>&1` を付けておけば、失敗した理由まで残ります。この記録がなければ、原因には気づけませんでした。"
+      ],
+      "blocks": [
+        {
+          "code": "$ report\nsales ok\n$ echo '* * * * * report > log.txt 2>&1' | crontab -\n$ sleep 65\n$ cat log.txt\n/bin/sh: 1: report: not found",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /home/student/bin; printf '#!/bin/bash\\necho sales ok\\n' > /home/student/bin/report; chmod +x /home/student/bin/report; echo 'PATH=$HOME/bin:$PATH' >> /home/student/.bashrc; chown -R student: /home/student/bin",
+            "unreal": "時計を進めて確かめるため"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`~/bin` を自分の `~/.bashrc` で `PATH` に足している。`cron` に頼んだ `report` が「not found」になるとき、確実な直し方は？",
+        "choices": [
+          "`./report` と書く",
+          "時刻の欄を `* * * * *` にする",
+          "`/home/student/bin/report` と書く"
+        ],
+        "answer": "`/home/student/bin/report` と書く",
+        "why": "`cron` は `~/.bashrc` を読まないので、名前だけでは探せません。`./report` は今いる場所（`cron` ではホーム）を指すので、`~/bin` の中は見つかりません。"
+      }
+    },
+    {
+      "heading": "1回だけなら `at` に頼む",
+      "paragraphs": [
+        "「今日の23時に、1回だけ」。くり返さない用事に `cron` を使うと、消し忘れて明日も動きます。こういうときは `at` です。時刻を付けて呼び、コマンドは標準入力から渡します。",
+        "待っている仕事は `atq` で見られ、先頭の番号を使って `atrm 番号` で取り消せます。時刻は `23:00` のほか、`now + 10 minutes` や `9:00 tomorrow` のような書き方もできます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo '/home/student/bin/stop' | at 23:00\nwarning: commands will be executed using /bin/sh\njob 1 at Mon Jan 18 23:00:00 2027\n$ atq\n1 Mon Jan 18 23:00:00 2027 a student",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              [
+                "\\t+",
+                " "
+              ],
+              [
+                "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) DATE",
+                "DAY DATE"
+              ],
+              [
+                "DATE 2\\d{3}",
+                "DATE"
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`atq` に1番と2番の仕事が並んでいる。1番だけを取り消すのは？",
+        "choices": [
+          "`atrm 1`",
+          "`atq 1`",
+          "`crontab -r`"
+        ],
+        "answer": "`atrm 1`",
+        "why": "`atrm` に番号を渡すと、その仕事だけが消えます。`crontab -r` が消すのは `cron` の登録のほうで、しかも全部です。",
+        "check": {
+          "kind": "choice",
+          "setup": "su student -c 'echo date | at 22:00; echo date | at 23:00' 2>/dev/null",
+          "commands": [
+            "atrm 1",
+            "atq 1",
+            "crontab -r"
+          ],
+          "test": "[ \"$(atq | cut -f1)\" = 2 ]"
+        }
+      }
+    },
+    {
+      "heading": "朝3時、パソコンの電源は切れていた",
+      "paragraphs": [
+        "`cron` は、時計がその時刻を指した瞬間しか見ていません。3時に電源が切れていたら、その日の仕事は飛ばされて終わりです。",
+        "そこで、毎日・毎週・毎月といった大まかな仕事には `anacron` を使います。こちらは「前にいつやったか」を日付で覚えていて、期限を過ぎていれば、電源が入ったあとで追いかけて動かします。",
+        "この設定の1行めは「1日ごと、起動の5分後に、`cron.daily` という名前の仕事を」と読みます。`/etc/cron.daily/` は、毎日動かしたいスクリプトを置いておくディレクトリです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tail -n 3 /etc/anacrontab\n1 5 cron.daily run-parts --report /etc/cron.daily\n7 10 cron.weekly run-parts --report /etc/cron.weekly\n@monthly 15 cron.monthly run-parts --report /etc/cron.monthly",
+          "lang": "shell",
+          "caption": "Ubuntu 24.04 の設定",
+          "run": {
+            "ignore": [
+              [
+                "\\t+",
+                " "
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`7 10 cron.weekly …` という行の、10の意味は？",
+        "choices": [
+          "毎週10時に動かす",
+          "始まってから10分待って動かす",
+          "10日ごとに動かす"
+        ],
+        "answer": "始まってから10分待って動かす",
+        "why": "2つめの欄は、待つ分数です。起動した直後に重い仕事が集中しないように、少しずつずらしています。間隔のほうは1つめの欄の7（日）です。"
+      }
+    },
+    {
+      "heading": "もう1つの係、systemd のタイマー",
+      "paragraphs": [
+        "最近の Linux では、ログの整理のような定期の仕事が、`cron` ではなく systemd の「タイマー」で動いています。サービスを起こす目覚まし時計だと思ってください。正確には、`名前.timer` というユニットが、時刻になると同じ名前の `名前.service` を始めます。",
+        "よいところは、次にいつ動くか、前にいつ動いたかを `systemctl list-timers` で見られることです。結果も、ほかのサービスと同じように `journalctl` に残ります。この端末で、ログの整理が次はいつなのかを調べてみましょう。"
+      ],
+      "demo": {
+        "id": "operations/scheduling:timer",
+        "spec": "systemctl list-timers と systemctl cat でタイマーの次の時刻と設定を読み、systemd-analyze calendar で書き方を確かめる端末。"
+      },
+      "quick": {
+        "q": "`backup.timer` と `backup.service` を作った。毎日動くようにするため、`systemctl enable --now` に渡すのは？",
+        "choices": [
+          "`backup.service`",
+          "`backup.timer`",
+          "`timers.target`"
+        ],
+        "answer": "`backup.timer`",
+        "why": "時計のほうを動かしておけば、時刻が来たときに `backup.service` が始まります。サービスを渡すと、今すぐ1回動いてしまい、くり返しにはなりません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "crontab の書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「5つの欄とコマンド」は、正確には crontab（クロンタブ）という形式です。欄は空白かタブで区切り、`#` で始まる行はコメントになります。",
+        "登録するコマンドの名前も `crontab` です。`crontab -e` は今の登録をエディタで開き、保存して閉じると入れ替えます。`crontab ファイル` は、そのファイルの中身で全部を置きかえます。`-l` は表示、`-r` は全部の削除、root が使う `-u 利用者` はほかの人の登録を扱う指定です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順",
+              "欄",
+              "書ける値"
+            ],
+            [
+              "1",
+              "分",
+              "0〜59"
+            ],
+            [
+              "2",
+              "時",
+              "0〜23"
+            ],
+            [
+              "3",
+              "日",
+              "1〜31"
+            ],
+            [
+              "4",
+              "月",
+              "1〜12（`jan` なども可）"
+            ],
+            [
+              "5",
+              "曜日",
+              "0〜7（0と7が日曜、`mon` なども可）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "5つの欄の代わりに、`@daily`（毎日0時）、`@hourly`（毎時0分）、`@reboot`（起動したとき）のような書き方もできます。",
+        "取り違えやすい点：日と曜日の両方を絞ると、「どちらかが合えば動く」になります。`0 9 1 * 1` は「1日が月曜のとき」ではなく、「毎月1日と、毎週月曜」の9時です。",
+        "取り違えやすい点：コマンドの中の `%` は改行に変えられ、そこから後ろは標準入力として渡されます。`date +%F` と書きたければ、`date +\\%F` のように `\\` を付けます。",
+        "取り違えやすい点：`crontab -r` は確かめずに全部を消します。`-e` とキーが隣なので、大事な登録は `crontab -l > 控え` で残しておくと安心です。"
+      ]
+    },
+    {
+      "heading": "システムの crontab と、置くだけのディレクトリ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `crontab jobs` で入れたのは、正確には利用者ごとの crontab です。`/var/spool/cron/` の下に、利用者の名前のファイルとして保存されます。中を直接書きかえず、`crontab` コマンドを通します。",
+        "これとは別に、管理者がエディタで書く、システム全体の設定があります。こちらは、だれの権限で動かすかを決める欄が、時刻とコマンドの間に1つ増えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "場所",
+              "書くもの"
+            ],
+            [
+              "`/etc/crontab`",
+              "時刻、利用者、コマンド"
+            ],
+            [
+              "`/etc/cron.d/`",
+              "同じ形の行を書いたファイル"
+            ],
+            [
+              "`/etc/cron.hourly/`",
+              "毎時動かすスクリプト"
+            ],
+            [
+              "`/etc/cron.daily/`",
+              "毎日動かすスクリプト"
+            ],
+            [
+              "`/etc/cron.weekly/`",
+              "毎週動かすスクリプト"
+            ],
+            [
+              "`/etc/cron.monthly/`",
+              "毎月動かすスクリプト"
+            ]
+          ]
+        },
+        {
+          "code": "0 4 * * * root /usr/local/bin/clean",
+          "lang": "text",
+          "caption": "`/etc/cron.d/clean` の例。4時に root で動かす"
+        }
+      ],
+      "after": [
+        "個人の登録の置き場所は、Debian系が `/var/spool/cron/crontabs/`、RHEL系が `/var/spool/cron/` です。サービスの名前も、Debian系は `cron`、RHEL系は `crond` と違います。",
+        "取り違えやすい点：Debian系で `/etc/cron.daily/` などに置くスクリプトは、名前に `.` が入っていると飛ばされます。`backup.sh` ではなく `backup` とし、実行権限も付けておきます。",
+        "発展：コマンドの出力は、行き先を決めておかないと、利用者あてのメールになります。crontab の先頭のほうに `MAILTO=\"\"` と書けば送られません。メールを届けるしくみの入っていないコンピューターでは、出力は捨てられるか、ログに残るだけです。"
+      ]
+    },
+    {
+      "heading": "at の道具一式",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1回だけ」の係は、正確には `atd` というサービスです。`at` は、頼んだときのディレクトリと環境変数も一緒に覚えておき、時刻が来ると `/bin/sh` で動かします。",
+        "コマンドを付けずに `at 23:00` と打つと、`at>` という入力待ちになります。1行ずつ書き、最後に Ctrl+D で終えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "働き"
+            ],
+            [
+              "`at 時刻`",
+              "その時刻に1回だけ動かす"
+            ],
+            [
+              "`atq`（`at -l`）",
+              "待っている仕事の一覧"
+            ],
+            [
+              "`atrm 番号`（`at -d`）",
+              "取り消す"
+            ],
+            [
+              "`at -c 番号`",
+              "仕事の中身を見る"
+            ],
+            [
+              "`batch`",
+              "コンピューターがすいたら動かす"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "anacron の設定ファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「前にいつやったか」は、正確には `/var/spool/anacron/` にある、仕事の名前のファイルに日付で記録されています。`/etc/anacrontab` の1行は、間隔（日）、待つ時間（分）、仕事の名前、コマンドの4つの欄でできています。",
+        "間隔の最小は1日です。「3時ちょうど」のような時刻は指定できず、毎月の仕事だけは日数の代わりに `@monthly` と書きます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "",
+              "cron",
+              "anacron"
+            ],
+            [
+              "細かさ",
+              "1分から",
+              "1日から"
+            ],
+            [
+              "止まっていた間の仕事",
+              "飛ばす",
+              "あとで動かす"
+            ],
+            [
+              "使う人",
+              "だれでも",
+              "ふつうは管理者"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "RHEL系では、`/etc/anacrontab` の `START_HOURS_RANGE=3-22` で動かしてよい時間帯を、`RANDOM_DELAY=45` で待ち時間に足すばらつきの上限（分）を決めています。"
+      ]
+    },
+    {
+      "heading": "タイマーのユニット",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「目覚まし時計」は、正確には、種類が timer のユニットです。自分で作るものは `/etc/systemd/system/` に、`backup.service`（何をするか）と `backup.timer`（いつするか）の2つを組で置きます。",
+        "`OnCalendar=` には、曜日・日付・時刻の順で書きます。`Mon..Fri 07:30` なら平日の7時30分、`*:0/15` なら15分おき、`daily` なら毎日0時です。`OnBootSec=10min` のように、起動してからの時間でも書けます。",
+        "`Persistent=true` を付けると、止まっていて逃した分を、次に動き出したときに1回だけ動かします。`anacron` と同じ助け舟です。"
+      ],
+      "blocks": [
+        {
+          "code": "[Unit]\nDescription=Backup home\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/backup",
+          "lang": "ini",
+          "caption": "`/etc/systemd/system/backup.service`"
+        },
+        {
+          "code": "[Unit]\nDescription=Backup home every morning\n\n[Timer]\nOnCalendar=*-*-* 03:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target",
+          "lang": "ini",
+          "caption": "`/etc/systemd/system/backup.timer`"
+        },
+        {
+          "code": "# systemctl daemon-reload\n# systemctl enable --now backup.timer\nCreated symlink …\n# systemctl list-timers backup.timer --no-pager\nNEXT LEFT LAST PASSED UNIT ACTIVATES\nTue 2027-01-19 03:00:00 JST 18h - - backup.timer backup.service\n…",
+          "lang": "shell",
+          "caption": "ユニットを書いたら、読み直させてから有効にする",
+          "run": {
+            "setup": "printf '[Unit]\\nDescription=Backup home\\n[Service]\\nType=oneshot\\nExecStart=/bin/true\\n' > /etc/systemd/system/backup.service; printf '[Unit]\\nDescription=Backup\\n[Timer]\\nOnCalendar=*-*-* 03:00\\nPersistent=true\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/backup.timer",
+            "ignore": [
+              [
+                " +",
+                " "
+              ],
+              [
+                "^Created symlink .*$",
+                "Created symlink"
+              ]
+            ],
+            "unreal": "時計の時刻で出力が変わるため"
+          }
+        }
+      ],
+      "after": [
+        "書き方が正しいかは `systemd-analyze calendar 'Mon..Fri 07:30'` で確かめられます。次に動く日時まで計算してくれます。",
+        "取り違えやすい点：`OnCalendar=` に crontab の5つの欄は書けません。`*/5 * * * *` と書くと、読めない設定として無視されます。",
+        "発展：ユニットのファイルを書かずに、`systemd-run --on-active=10m コマンド` で、その場限りのタイマーを作ることもできます。"
+      ]
+    },
+    {
+      "heading": "使える人を決める",
+      "fold": null,
+      "paragraphs": [
+        "さっきまで `student` が `crontab` や `at` を使えたのは、正確には、許可のファイルで止められていないからです。管理者は、利用者の名前を1行に1つずつ書いて、使える人を決められます。",
+        "先に見られるのは allow のほうです。allow のファイルがあると、そこに名前のある人だけが使え、deny は読まれません。allow がなければ、deny に名前のある人だけが使えなくなります。root はどちらでも使えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "対象",
+              "使える人の一覧",
+              "使えない人の一覧"
+            ],
+            [
+              "`crontab`",
+              "`/etc/cron.allow`",
+              "`/etc/cron.deny`"
+            ],
+            [
+              "`at`",
+              "`/etc/at.allow`",
+              "`/etc/at.deny`"
+            ]
+          ]
+        },
+        {
+          "code": "$ echo root | sudo tee /etc/cron.allow\nroot\n$ crontab -l\nYou (student) are not allowed to use this program (crontab)\nSee crontab(1) for more information",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "どちらのファイルも無いとき、`at` は root しか使えません。`crontab` は配布のしかたで分かれ、Debian系では全員が使えます。RHEL系は、空の `/etc/cron.deny` を最初から置いて、全員が使えるようにしています。",
+        "取り違えやすい点：空の `/etc/cron.allow` を作ると、だれの名前も無いので、root 以外の全員が使えなくなります。空の deny とは正反対です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "営業時間だけ、15分おきに見張る",
+      "prompt": "平日の9時から17時台まで、15分おきに `/usr/local/bin/check` を動かしたい。crontab の1行は？",
+      "steps": [
+        "15分おきなので、分の欄は `*/15` です。0分、15分、30分、45分に動きます。",
+        "時の欄は `9-17` です。17時も入るので、最後は17時45分になります。",
+        "日と月は選ばないので `*`、曜日は月曜から金曜の `1-5` にします。"
+      ],
+      "answer": "`*/15 9-17 * * 1-5 /usr/local/bin/check`"
+    },
+    {
+      "title": "いまの登録を消さずに、1行だけ足す",
+      "prompt": "すでに `crontab` に登録がある。それを残したまま、毎日21時に `/home/student/bin/tidy` を動かす行を足したい。",
+      "steps": [
+        "`crontab ファイル` は全部を置きかえるので、1行だけのファイルを渡すと、前の登録が消えてしまいます。",
+        "先に `crontab -l` で今の登録を書き出し、`>>` で後ろに足してから、入れ直します。",
+        "`crontab -e` でエディタを開き、最後に1行書いて保存しても同じ結果になります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ crontab -l > jobs\n$ echo '0 21 * * * /home/student/bin/tidy' >> jobs\n$ crontab jobs\n$ crontab -l\n0 3 * * * /home/student/bin/backup\n0 21 * * * /home/student/bin/tidy",
+          "lang": "shell",
+          "run": {
+            "setup": "echo '0 3 * * * /home/student/bin/backup' | crontab -u student -"
+          }
+        }
+      ],
+      "answer": "`crontab -l > jobs` で書き出し、1行足して `crontab jobs`"
+    },
+    {
+      "title": "休み明けの朝、毎週の仕事はいつ動く",
+      "prompt": "Ubuntu の `/etc/anacrontab` に `7 10 cron.weekly run-parts --report /etc/cron.weekly` とある。前に動いたのは12日前で、今朝8時に電源を入れたら、`anacron` がすぐ始まった。毎週の仕事はいつ動く？",
+      "steps": [
+        "1つめの欄は7日なので、12日前なら期限を過ぎています。今日のうちに動かす対象です。",
+        "2つめの欄は待つ分数で、10分です。8時に始まった `anacron` は、10分待ってから動かします。",
+        "期限を何日過ぎていても、動くのは1回です。"
+      ],
+      "answer": "8時10分ごろに1回"
+    }
+  ],
+  "summary": [
+    "`cron` の1行は、分・時・日・月・曜日の5つの欄とコマンド。システム用の `/etc/crontab` と `/etc/cron.d/` には、利用者の欄が加わる。",
+    "1回だけなら `at`、電源が切れることのあるコンピューターの毎日の仕事は `anacron` か、`Persistent=true` のタイマー。",
+    "`cron` は `~/.bashrc` を読まず、画面もない。コマンドは絶対パスで書き、出力は `>> ファイル 2>&1` で残す。"
+  ]
+}

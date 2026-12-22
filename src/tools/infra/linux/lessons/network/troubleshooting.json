@@ -1,0 +1,521 @@
+{
+  "hook": {
+    "title": "「つながらない」と言われたら、最初の5分で何を打つ？",
+    "lead": [
+      "朝いちばんに「ネットにつながりません」と声がかかりました。原因は、抜けたケーブルかもしれないし、設定の書き間違いかもしれないし、相手のサーバーが止まっているだけかもしれません。思いつきで設定をいじると、直るどころか壊れた場所が増えていきます。",
+      "慣れた人は、勘ではなく順番で動いています。手元から近い順に1つずつ確かめ、「ここまでは届く、ここから先が届かない」という境目を見つけるのです。クラウドのサーバーでも、AIのサービスにつながらないときでも、同じ順番がそのまま使えます。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "近い所から、1つずつ確かめる",
+      "paragraphs": [
+        "確かめる順番は、自分の口、ルーター、外の番号、外の名前、相手の窓口です。どれかで止まったら、原因はその手前から止まった所までの間にあります。",
+        "まずは健康なときの姿を見ておきましょう。この端末で、近い順に `ping` を送ってみてください。`ping` は放っておくと送りつづけるので、`-c 1` で1回にします。"
+      ],
+      "demo": {
+        "id": "network/troubleshooting:walk",
+        "spec": "正常な状態で、自分の口、ルーター、外の番号、外の名前の順に確かめる端末。"
+      },
+      "quick": {
+        "q": "ルーターの `192.168.1.1` には `ping` が届き、外の `192.0.2.10` には届かない。先に疑う場所は？",
+        "choices": [
+          "自分の口や、ルーターまでの線",
+          "ルーターから先への道",
+          "名前を引く設定"
+        ],
+        "answer": "ルーターから先への道",
+        "why": "ルーターまで届いているので、手元の口と線は無事です。番号で試しているので、名前の設定もまだ関係ありません。"
+      }
+    },
+    {
+      "heading": "道がない：`Network is unreachable`",
+      "paragraphs": [
+        "ここからは、わざと壊した状態を見ていきます。外へ `ping` を送ったら、待たされもせずに `Network is unreachable` と返ってきました。「そこへ行く道を知らない」と、自分のパソコンが言っています。",
+        "道は `ip route` で見られます。いつもはある `default` の行がありません。`sudo ip route add default via ルーターの番号` で、その場で足せます。この端末で直してみましょう。",
+        "行はあるのに `via` の番号が違うこともあります。そのときは `add` ではなく `replace` で置き換えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ping -c 1 192.0.2.10\nping: connect: Network is unreachable\n$ ip route | cut -d ' ' -f 1-7\n192.168.1.0/24 dev enp0s3 proto kernel scope link",
+          "lang": "shell",
+          "run": {
+            "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.1\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply; ip route del default",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "demo": {
+        "id": "network/troubleshooting:route",
+        "spec": "デフォルトルートが消えた状態で、ip route で見つけ、ip route add で直す端末。"
+      },
+      "quick": {
+        "q": "`ip route` に `default` の行がない。それでも通信できる相手は？",
+        "choices": [
+          "同じネットワークの相手だけ",
+          "外の相手だけ",
+          "どことも通信できない"
+        ],
+        "answer": "同じネットワークの相手だけ",
+        "why": "`192.168.1.0/24` の行は残っているので、ご近所へは直接届きます。その外へ出る道だけがありません。"
+      }
+    },
+    {
+      "heading": "番号なら届くのに、名前だと駄目",
+      "paragraphs": [
+        "今度の故障は、出てくる言葉が違います。`Temporary failure in name resolution` は「名前を番号に直せなかった」という意味です。番号での `ping` は通るので、道は生きています。",
+        "壊れているのは、名前を聞きにいく先か、その設定です。`dig` は、DNSに問い合わせて答えを見せるコマンドです。`@` で、聞く相手を自分で選べます。",
+        "いつもの設定では答えが出ず、`@192.168.1.1` と名指しすると出ました。ルーターのDNSは元気で、自分の「聞きにいく先」の設定だけが間違っていたのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ping -c 1 example.com\nping: example.com: Temporary failure in name resolution\n$ ping -c 1 -q 192.0.2.10 | grep loss\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\n$ dig +short example.com\n$ dig +short @192.168.1.1 example.com\n192.0.2.10",
+          "lang": "shell",
+          "caption": "`+short` は答えだけを出す",
+          "run": {
+            "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.1\\n      nameservers:\\n        addresses:\\n          - 192.168.1.99\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ping 192.0.2.10` は通り、`ping example.com` は `Temporary failure in name resolution` になる。最初に見直すのは？",
+        "choices": [
+          "デフォルトゲートウェイ",
+          "DNSの参照先",
+          "相手のWebサーバー"
+        ],
+        "answer": "DNSの参照先",
+        "why": "番号では届くので、道は問題ありません。名前を番号に直す所で止まっています。"
+      }
+    },
+    {
+      "heading": "断られ方で、相手の事情が分かる",
+      "paragraphs": [
+        "相手までは届くのに、Webが開かない。そんなときは `nc -vz` で窓口を叩きます。失敗の言葉には種類があり、それぞれ事情が違います。",
+        "`Connection refused` は、相手がすぐに「その番号では誰も待っていない」と返事をしたしるしです。プログラムが止まっているか、番号を間違えています。`No route to host` が窓口によって出たり出なかったりするなら、相手のファイアウォールがきっぱり断っています。",
+        "`timed out` は、返事が何も来ないという意味です。途中や相手のファイアウォールが黙って捨てているか、相手そのものがいません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ nc -vz 192.168.1.20 8080\nnc: connect to 192.168.1.20 port 8080 (tcp) failed: Connection refused\n$ nc -vz 192.168.1.20 80\nnc: connect to 192.168.1.20 port 80 (tcp) failed: No route to host\n$ nc -vz -w 2 192.0.2.10 8080\nnc: connect to 192.0.2.10 port 8080 (tcp) timed out: Operation now in progress",
+          "lang": "shell",
+          "caption": "`-w 2` は、2秒であきらめる指定",
+          "run": {
+            "setup": {
+              "server01": "firewall-cmd -q --add-port=8080/tcp > /dev/null"
+            },
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`nc -vz` が一瞬で `Connection refused` を返した。相手のコンピューターは？",
+        "choices": [
+          "起きていて、返事をしている",
+          "電源が切れている",
+          "途中の道がなくて届いていない"
+        ],
+        "answer": "起きていて、返事をしている",
+        "why": "断る返事が来たのですから、相手まで届いています。その番号で待つプログラムがいないだけです。"
+      }
+    },
+    {
+      "heading": "相手の側に回って、`ss` で窓口を見る",
+      "paragraphs": [
+        "断られたら、相手のサーバーに入って「誰がどの番号で待っているか」を見ます。使うのは `ss -tln` です。`-t` がTCP、`-l` が待ち受け中だけ、`-n` が番号のまま表示、という意味です。",
+        "見落としやすいのが、番号の前のアドレスです。この例のデータベースは `127.0.0.1:3306` で待っています。これは「自分自身からの接続しか受けない」という意味で、ほかのコンピューターからは断られます。",
+        "どこからでも受けるなら、そこが `0.0.0.0` や `*` になります。プログラムは動いているのに外から使えないときは、まずここを疑います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ss -tln sport = :3306\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        80             127.0.0.1:3306          0.0.0.0:*",
+          "lang": "shell",
+          "caption": "`sport = :3306` で、3306番だけに絞る",
+          "run": {
+            "setup": "apt-get install -y mariadb-server > /dev/null 2>&1",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ss -tln` に `127.0.0.1:8000` で待つプログラムがいた。同じネットワークの別のパソコンからつなぐと？",
+        "choices": [
+          "つながる",
+          "断られる",
+          "名前が引けない"
+        ],
+        "answer": "断られる",
+        "why": "`127.0.0.1` は自分自身のことなので、よそからの接続は受けません。外から使うなら、`0.0.0.0` などで待つように設定を変えます。"
+      }
+    },
+    {
+      "heading": "どこまで行けたかは、`traceroute`",
+      "paragraphs": [
+        "外の相手に届かないとき、境目がルーターの先のどこかにあることもあります。`traceroute` は、途中のルーターを近い順に1行ずつ並べます。`-n` を付けると名前を引かないので、すぐに結果が出ます。",
+        "この例では、4番目のルーターまで返事があり、その先は `* * *` でした。手元のネットワークは無事で、止まっているのはずっと先だと分かります。",
+        "ただし、返事をしないルーターもよくあります。途中が `*` でも、最後の行に相手が出ていれば届いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ traceroute -n -m 6 192.0.2.99\ntraceroute to 192.0.2.99 (192.0.2.99), 6 hops max, 60 byte packets\n 1  192.168.1.1  1.897 ms  1.750 ms  1.829 ms\n 2  203.0.113.1  3.100 ms  3.003 ms  3.530 ms\n 3  203.0.113.5  5.364 ms  5.679 ms  5.123 ms\n 4  203.0.113.9  8.001 ms  6.143 ms  6.158 ms\n 5  * * *\n 6  * * *",
+          "lang": "shell",
+          "caption": "`-m 6` は、6つ先まででやめる指定",
+          "run": {
+            "ignore": [
+              "\\d+\\.\\d+ ms"
+            ],
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`traceroute -n` の3行目だけが `* * *` で、4行目から先は相手まで表示された。これは？",
+        "choices": [
+          "3番目で通信が切れている",
+          "3番目が返事をしないだけで、相手まで届いている",
+          "自分のルーターが壊れている"
+        ],
+        "answer": "3番目が返事をしないだけで、相手まで届いている",
+        "why": "切れていれば、その先の行に相手は出てきません。途中の `*` だけを見て故障と決めつけないようにします。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "切り分けの順番",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「近い所から」は、正確には、ネットワークの下の層から上の層へ順に確かめることです。前の段が通っていれば、次の段だけを疑えばよくなります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "確かめること",
+              "打つ行",
+              "駄目なとき"
+            ],
+            [
+              "口とアドレス",
+              "`ip -br a`",
+              "`DOWN` なら起こす。アドレスがなければ設定を見る"
+            ],
+            [
+              "ルーターまで",
+              "`ping -c 1 192.168.1.1`",
+              "線、アドレスの長さ、ルーター"
+            ],
+            [
+              "外の番号まで",
+              "`ip route` と `ping`",
+              "デフォルトルート"
+            ],
+            [
+              "名前",
+              "`dig` や `host`",
+              "DNSの参照先、`/etc/hosts`"
+            ],
+            [
+              "相手の窓口",
+              "`nc -vz 相手 番号`",
+              "相手のサービスとファイアウォール"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`ping` が通らないだけで、相手が止まっているとは言えません。ICMPに返事をしないように設定されたサーバーもあるので、`nc -vz` で窓口も確かめます。"
+      ]
+    },
+    {
+      "heading": "デフォルトルートを直す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「道を足す」は、正確には、ルーティングテーブルに `default` の行を加えることです。間違った行があるときに `add` で足そうとすると、`RTNETLINK answers: File exists` と断られます。`replace` なら、なければ足し、あれば置き換えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つ行（`sudo` を付ける）",
+              "すること"
+            ],
+            [
+              "`ip route add default via 192.168.1.1`",
+              "新しく足す"
+            ],
+            [
+              "`ip route replace default via 192.168.1.1`",
+              "置き換える"
+            ],
+            [
+              "`ip route del default`",
+              "消す"
+            ]
+          ]
+        },
+        {
+          "code": "$ ip route show default\ndefault via 192.168.1.254 dev enp0s3 proto static\n$ sudo ip route add default via 192.168.1.1\nRTNETLINK answers: File exists\n$ sudo ip route replace default via 192.168.1.1\n$ ip route show default\ndefault via 192.168.1.1 dev enp0s3",
+          "lang": "shell",
+          "run": {
+            "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.254\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "after": [
+        "ゲートウェイの番号を間違えていると、`ping` は `Destination Host Unreachable` になります。そこへ向かう行はあるのに、手渡す相手が返事をしない、という状態です。",
+        "これらはその場かぎりの直し方です。原因が分かったら、Netplanや `nmcli` の設定のほうも直します。",
+        "発展：`metric` は、同じ宛先の行が複数あるときの優先順位で、小さいほうが選ばれます。`replace` が置き換えるのは `metric` も同じ行なので、違う値の行は残ります。"
+      ]
+    },
+    {
+      "heading": "digとhostの読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前を番号に直す」は、正確には、DNSサーバーへの問い合わせです。`+short` を付けない `dig` は、答えのほかに問い合わせの結果も見せます。まず `status:` の言葉を見ます。",
+        "`host 名前` は、同じことを短い文で答えるコマンドです。後ろに番号を書けば、聞く相手を選べます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ dig wwww.example.com | grep -o 'status: [A-Z]*'\nstatus: NXDOMAIN\n$ host example.com 192.168.1.1 | grep 'has address'\nexample.com has address 192.0.2.10",
+          "lang": "shell",
+          "run": {
+            "unreal": "2台とルーターが要る"
+          }
+        },
+        {
+          "table": [
+            [
+              "`status`",
+              "意味"
+            ],
+            [
+              "`NOERROR`",
+              "問い合わせは成功した"
+            ],
+            [
+              "`NXDOMAIN`",
+              "その名前は存在しない。書き間違いか、未登録"
+            ],
+            [
+              "`SERVFAIL`",
+              "DNSサーバーが答えを出せなかった"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`ANSWER SECTION` にある `A` がIPv4アドレス、`AAAA` がIPv6アドレス、`MX` がメールの届け先です。`dig 名前 MX` のように種類を選べ、`dig -x 192.0.2.10` なら番号から名前を引けます。",
+        "`;; no servers could be reached` は、聞いた相手から返事がなかったという意味です。DNSサーバーの番号の間違いか、そこまでの道を疑います。",
+        "取り違えやすい点：`dig @192.168.1.1` は、そのDNSサーバーの答えを見せるだけで、手元の `/etc/hosts` を見ません。`dig` の答えと `ping` の行き先が食い違ったら、`getent hosts 名前` で、実際に使われる番号を確かめます。"
+      ]
+    },
+    {
+      "heading": "ssの読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口で待つ」は、正確には、ソケットが `LISTEN` の状態にあることです。`Local Address:Port` の列が、どのアドレスのどの番号で待っているかを表します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "見えるもの"
+            ],
+            [
+              "`ss -tln`",
+              "待ち受け中のTCP"
+            ],
+            [
+              "`ss -uln`",
+              "待ち受け中のUDP"
+            ],
+            [
+              "`ss -tn`",
+              "いまつながっているTCP（`ESTAB` など）"
+            ],
+            [
+              "`sudo ss -tlnp`",
+              "待っているプログラムの名前とPIDも"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "待ち受けるアドレス",
+              "受ける接続"
+            ],
+            [
+              "`127.0.0.1` `[::1]`",
+              "自分自身からだけ"
+            ],
+            [
+              "`192.168.1.10`",
+              "そのアドレスあてに来たもの"
+            ],
+            [
+              "`0.0.0.0` `[::]` `*`",
+              "どのアドレスあてでも"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`-n` を付けないと、`22` の代わりに `ssh` のような名前で表示されます。自分以外の利用者が動かすプログラムの名前まで見るには、管理者の権限が要ります。",
+        "取り違えやすい点：`ss` に出ていても、外から届くとは限りません。その手前で、ファイアウォールが止めていることがあります。"
+      ]
+    },
+    {
+      "heading": "ncで窓口を確かめる",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口を叩く」`nc`（netcat）は、正確には、TCPやUDPでつないで、標準入力と標準出力をそのまま流すコマンドです。`-z` はつながるかだけを見て、すぐに切る指定です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "失敗の言葉",
+              "起きていること"
+            ],
+            [
+              "`Connection refused`",
+              "相手には届いた。その番号で待つものがいない"
+            ],
+            [
+              "`No route to host`",
+              "ファイアウォールが断ったか、ご近所の相手が返事をしない"
+            ],
+            [
+              "`timed out`",
+              "返事がない。黙って捨てられたか、相手がいない"
+            ],
+            [
+              "`Network is unreachable`",
+              "自分の経路の表に、道がない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`nc -l 5000` のように `-l` を付けると、逆に待つ側になります。もう1台から `nc 相手 5000` でつなげば、サービスを作る前に、道とファイアウォールだけを試せます。",
+        "発展：RHEL系の `nc` は、nmap付属の `ncat` です。`nc -vz` の使い方は同じですが、成功すると `Ncat: Connected to …` と表示されます。"
+      ]
+    },
+    {
+      "heading": "tracerouteとtracepath",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの「途中のルーターを並べる」は、正確には、パケットの寿命（TTL）を1、2、3と増やしながら送ることで実現しています。寿命が尽きた場所のルーターが、ICMPで「ここで切れました」と知らせてくるので、近い順に名前が分かります。",
+        "`tracepath` も同じ用途で、途中で運べる大きさ（MTU）も調べます。どちらも一般の利用者で使えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ tracepath -n 192.0.2.10\n 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.1.1                                           1.873ms\n…\n 5:  192.0.2.10                                            8.458ms reached\n     Resume: pmtu 1500 hops 5 back 5",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              "\\d+\\.\\d+ms"
+            ],
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "after": [
+        "`ping` の返事にある `ttl=60` も同じ寿命の残りです。ルーターを1つ越えるたびに1ずつ減ります。"
+      ]
+    },
+    {
+      "heading": "口を起こし直す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`DOWN` なら起こす」は、設定を握る係によって打つものが変わります。どれも、止めた瞬間に、その口を通る通信が全部切れます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "係",
+              "止める・起こす"
+            ],
+            [
+              "`ip` だけで",
+              "`ip link set enp0s3 down` と `up`"
+            ],
+            [
+              "NetworkManager",
+              "`nmcli con down enp1s0` と `up`"
+            ],
+            [
+              "ifupdown",
+              "`ifdown enp0s3` と `ifup enp0s3`"
+            ],
+            [
+              "Netplan",
+              "`netplan apply` で作り直す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：遠隔操作しているサーバーで、自分がつながっている口を止めると、起こす命令も送れなくなります。`nmcli con up` は、止めずに打っても上げ直してくれるので、そちらを使います。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "ゲートウェイの番号を打ち間違えた",
+      "prompt": "`pc01` から `192.168.1.20` には届くが、外の `192.0.2.10` には届かない。`ip route` には `default` の行がある。原因を見つけたい。",
+      "steps": [
+        "近所には届くので、口と線は無事です。疑うのは、外への道です。",
+        "`default` の `via` を見ると `192.168.1.254` でした。ルーターは `192.168.1.1` のはずです。",
+        "`ping` の `Destination Host Unreachable` も「手渡す相手が返事をしない」という意味で、話が合います。",
+        "`sudo ip route replace default via 192.168.1.1` でその場を直し、設定ファイルのほうも直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ip route show default\ndefault via 192.168.1.254 dev enp0s3 proto static\n$ ping -c 1 192.0.2.10 | grep From\nFrom 192.168.1.10 icmp_seq=1 Destination Host Unreachable",
+          "lang": "shell",
+          "run": {
+            "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.10/24\\n      routes:\\n        - to: default\\n          via: 192.168.1.254\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "answer": "デフォルトゲートウェイの番号が違う（`192.168.1.254` ではなく `192.168.1.1`）"
+    },
+    {
+      "title": "開発用のサーバーが、隣の席から見えない",
+      "prompt": "自分のパソコンでは `localhost:8080` で動いているのに、隣の席の人は `192.168.1.10:8080` で断られると言う。",
+      "steps": [
+        "自分からは使えるので、プログラムは動いています。隣の人は「断られた」ので、このパソコンまで届いています。",
+        "`ss -tln` で、待ち受けるアドレスを見ます。",
+        "`127.0.0.1:8080` なので、自分自身からの接続しか受けていません。プログラムの設定で、待ち受けるアドレスを `0.0.0.0` に変えます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ss -tln sport = :8080\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        1              127.0.0.1:8080          0.0.0.0:*\n$ nc -vz 192.168.1.10 8080\nnc: connect to 192.168.1.10 port 8080 (tcp) failed: Connection refused",
+          "lang": "shell",
+          "run": {
+            "setup": "nohup nc -lk 127.0.0.1 8080 > /dev/null 2>&1 &",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "answer": "`127.0.0.1` だけで待ち受けているから"
+    }
+  ],
+  "summary": [
+    "口、ルーター、外の番号、名前、相手の窓口の順に確かめ、「どこまで届くか」の境目を見つける。",
+    "道は `ip route` で見て `ip route add` や `replace` で直し、名前は `dig` と `host` で、参照先を変えながら確かめる。",
+    "窓口は外から `nc -vz`、中から `ss -tln`。`refused` は待つものがいない、`timed out` は返事がない、という違いを読む。"
+  ]
+}

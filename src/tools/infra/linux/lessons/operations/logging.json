@@ -1,0 +1,562 @@
+{
+  "hook": {
+    "title": "土曜の昼、学習中のプログラムが黙って消えた",
+    "lead": [
+      "何時間もかかる計算を動かして出かけ、帰ってきたら、プログラムが消えていた。エラーの画面もなく、だれも見ていません。でも、現場を見ていた係はいます。",
+      "Linux は、起きたことを片っ端から書き残しています。その記録がログです。困ったときに読めること、読みやすく仕分けておくこと、あふれる前に片付けること。サーバーを預かる人の仕事の多くは、このログとのつき合いです。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "1つ前の起動までさかのぼって、犯人を探す",
+      "paragraphs": [
+        "土曜の昼、動かしていたはずのプログラムが消えていました。画面には何も残っていません。でも、systemd のある Linux では、カーネルもサービスも、起きたことを「ジャーナル」という1つの記録に書いています。読む道具が `journalctl` です。",
+        "`-b -1` は「1つ前に起動していた間」、`-p err` は「エラー以上に重いものだけ」という意味です。この端末で打つと、何百行もある記録が1行まで絞れます。「Out of memory: Killed process」、つまりメモリが足りなくなり、カーネルが `python3` を止めていたのです。"
+      ],
+      "demo": {
+        "id": "operations/logging:culprit",
+        "spec": "journalctl --list-boots で起動の一覧を見て、-b -1 -p err で1つ前の起動のエラーまで絞り込む端末。"
+      },
+      "quick": {
+        "q": "`journalctl -p err` に出てくるのは？",
+        "choices": [
+          "ちょうど `err` の記録だけ",
+          "`err` と、それより軽い記録",
+          "`err` と、それより重い記録"
+        ],
+        "answer": "`err` と、それより重い記録",
+        "why": "`-p` に優先度を1つ書くと、それ以上に重いものが全部出ます。だから、もっと深刻な `crit` や `emerg` を見落とすことはありません。"
+      }
+    },
+    {
+      "heading": "いつ・だれが・どれくらい重いか、で絞る",
+      "paragraphs": [
+        "記録は多すぎて、上から順には読めません。条件を足して絞っていくのが、ログの読み方です。サービスで絞るなら `-u`、時刻なら `--since` と `--until` を使います。",
+        "この結果は、`cron` が今朝8時から9時の間に残した記録です。`-o cat` を付けたので、日時や名前を省いて、本文だけが並んでいます。もう起きたことを読むのではなく、これから起きることを待つなら、`-f` で流しっぱなしにします。"
+      ],
+      "blocks": [
+        {
+          "code": "$ journalctl -u cron --since 08:00 --until 09:00 -o cat\npam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)\n(root) CMD (cd / && run-parts --report /etc/cron.hourly)\npam_unix(cron:session): session closed for user root",
+          "lang": "shell",
+          "run": {
+            "unreal": "練習用に置いた記録を読むため"
+          }
+        },
+        {
+          "table": [
+            [
+              "付けるもの",
+              "絞り込み"
+            ],
+            [
+              "`-u ssh`",
+              "サービス"
+            ],
+            [
+              "`-k`",
+              "カーネルの記録"
+            ],
+            [
+              "`-p warning`",
+              "重さ（それ以上）"
+            ],
+            [
+              "`-t shop`",
+              "記録した側の名札"
+            ],
+            [
+              "`-n 20`",
+              "最後の20行"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "いま動いている `ssh` サービスの記録を、増えるたびに画面に出しつづけたい。打つのは？",
+        "choices": [
+          "`journalctl -u ssh -f`",
+          "`journalctl -u ssh -r`",
+          "`journalctl -b -1 -u ssh`"
+        ],
+        "answer": "`journalctl -u ssh -f`",
+        "why": "`-f` は、新しい記録が来るのを待って表示しつづけます。`-r` は新しい順に並べるだけ、`-b -1` は1つ前の起動の記録です。"
+      }
+    },
+    {
+      "heading": "自分でも書いてみる",
+      "paragraphs": [
+        "シェルスクリプトから「ここまで済んだ」と残したいことがあります。`logger` は、渡した文をシステムのログに書き込むコマンドです。`-t` で名札（タグ）、`-p` で種類と重さを付けられます。",
+        "`-p user.err` の点の左は「ファシリティ」といって、どこから来た記録かの分類です。右が「優先度」で、どれくらい重いかを表します。この2つが、あとでログを仕分けるときの宛名になります。"
+      ],
+      "demo": {
+        "id": "operations/logging:write",
+        "spec": "logger で書いた1行が /var/log/syslog と journalctl の両方に現れるのを確かめる端末。"
+      },
+      "quick": {
+        "q": "`logger -t backup -p local0.warning \"disk is slow\"` の、`local0` は何を表す？",
+        "choices": [
+          "優先度（重さ）",
+          "ファシリティ（出どころの分類）",
+          "記録するファイルの名前"
+        ],
+        "answer": "ファシリティ（出どころの分類）",
+        "why": "点の左がファシリティ、右の `warning` が優先度です。`local0` から `local7` は、自分たちで自由に使ってよい分類として空けてあります。"
+      }
+    },
+    {
+      "heading": "届いた記録を、係がファイルに仕分ける",
+      "paragraphs": [
+        "ジャーナルとは別に、昔からのやり方も現役です。`rsyslog` という係が記録を受け取り、`/var/log` の下の文字のファイルに書き分けています。`grep` や `tail` でそのまま読めるのが強みです。",
+        "仕分けの決まりは、この設定のように「どれを」「どこへ」を並べた1行です。最初の行は、`auth` と `authpriv`（ログインや `sudo` など）を、重さに関係なく `/var/log/auth.log` へ書く、と読みます。次の行の `.none` は「それは除く」で、残り全部が `syslog` へ行きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep ^[^#] /etc/rsyslog.d/50-default.conf | head -n 2\nauth,authpriv.* /var/log/auth.log\n*.*;auth,authpriv.none -/var/log/syslog",
+          "lang": "shell",
+          "caption": "Ubuntu の仕分けの決まり（抜粋）",
+          "run": {
+            "ignore": [
+              [
+                "\\t+",
+                " "
+              ]
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この設定のとき、`logger -p auth.info hello` の記録が書かれるファイルは？",
+        "choices": [
+          "`/var/log/syslog` だけ",
+          "`/var/log/auth.log` だけ",
+          "`/var/log/auth.log` と `/var/log/syslog` の両方"
+        ],
+        "answer": "`/var/log/auth.log` だけ",
+        "why": "1行めが `auth` を受け取ります。2行めは `*.*` で全部と言いながら、`auth,authpriv.none` で `auth` を除いているので、`syslog` には入りません。",
+        "check": {
+          "kind": "out",
+          "setup": "systemctl enable rsyslog > /dev/null 2>&1; systemctl restart rsyslog; logger start; sleep 1",
+          "lines": [
+            "logger -p auth.info qk-hello; sleep 1"
+          ],
+          "run": "grep -l qk-hello /var/log/syslog /var/log/auth.log",
+          "values": [
+            "/var/log/syslog",
+            "/var/log/auth.log",
+            "/var/log/syslog /var/log/auth.log"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "壊れたコンピューターのログは、だれが読む？",
+      "paragraphs": [
+        "ディスクが壊れたら、そのログも一緒に読めなくなります。侵入した人が、足あとのログを消していくこともあります。だから、書いたそばから別のコンピューターにも送っておきます。",
+        "`rsyslog` なら、行き先をファイル名の代わりに `@@192.168.1.20:514` と書くだけです。`@` が2つなら TCP、1つなら UDP で送ります。受け取る側は、514番で待つように設定しておきます。"
+      ],
+      "blocks": [
+        {
+          "code": "*.* @@192.168.1.20:514",
+          "lang": "conf",
+          "caption": "`/etc/rsyslog.d/90-forward.conf`（送る側）"
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "全部の記録を、UDP で `192.168.1.20` の514番に送る行は？",
+        "choices": [
+          "`*.* @192.168.1.20:514`",
+          "`*.* @@192.168.1.20:514`",
+          "`*.* /192.168.1.20:514`"
+        ],
+        "answer": "`*.* @192.168.1.20:514`",
+        "why": "`@` が1つなら UDP です。UDP は届いたかを確かめないので、取りこぼしを減らしたいときは `@@` の TCP を使います。"
+      }
+    },
+    {
+      "heading": "ログは、放っておくとディスクを食べつくす",
+      "paragraphs": [
+        "書き足すだけのファイルは、いつかディスクをいっぱいにします。かといって消してしまうと、困ったときに読めません。そこで `logrotate` が、古いものから順に名前をずらし、圧縮し、約束の数を超えた分だけを捨てます。",
+        "この端末では、`rotate 2`（2つまで残す）と `compress`（圧縮する）という決まりで、3回続けて入れ替えました。残ったのは新しいほうの2つで、最初の `day1` はもうありません。"
+      ],
+      "blocks": [
+        {
+          "code": "# cat shop.conf\n/srv/lr/shop.log {\n    rotate 2\n    compress\n    create\n}\n# for d in day1 day2 day3; do\n>   echo $d > shop.log; logrotate -f shop.conf\n> done\n# ls\nshop.conf  shop.log  shop.log.1.gz  shop.log.2.gz\n# zcat shop.log.2.gz\nday2",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/lr; cd /srv/lr; printf '/srv/lr/shop.log {\\n    rotate 2\\n    compress\\n    create\\n}\\n' > shop.conf",
+            "cwd": "/srv/lr"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`weekly` と `rotate 4` の設定で、毎週きちんと入れ替わっている。今のファイルのほかに残っている古いログは、最大で何個？",
+        "choices": null,
+        "answer": "4",
+        "why": "`rotate` の数が、残しておく古いログの数です。毎週1つずつ増えるので、およそ4週間前までさかのぼれます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ジャーナルの置き場所と大きさ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1つ前の起動までさかのぼる」ができるのは、正確には、ジャーナルが `/var/log/journal/` に保存されているときだけです。このディレクトリがなければ、記録はメモリの上の `/run/log/journal/` に置かれ、電源を切ると消えます。",
+        "書いているのは `systemd-journald` というサービスで、設定は `/etc/systemd/journald.conf` にあります。`Storage=auto`（既定）は、`/var/log/journal/` があれば保存、なければメモリだけ。`Storage=persistent` にすると、ディレクトリを作って必ず保存します。書きかえたら `systemctl restart systemd-journald` で読み直させます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "働き"
+            ],
+            [
+              "`journalctl --disk-usage`",
+              "使っている大きさを見る"
+            ],
+            [
+              "`journalctl --vacuum-size=100M`",
+              "100MB以下まで古い順に消す"
+            ],
+            [
+              "`journalctl --vacuum-time=2weeks`",
+              "2週間より古いものを消す"
+            ],
+            [
+              "`journalctl --list-boots`",
+              "残っている起動の一覧"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Ubuntu 24.04 は最初から保存されます。AlmaLinux 9 などの RHEL系は、`/var/log/journal/` がないので、そのままでは再起動で消えます。大きさの上限は `SystemMaxUse=500M` のように決められ、書かなければファイルシステムの10%（最大4GB）までです。",
+        "取り違えやすい点：ジャーナルは文字のファイルではないので、`cat` や `grep` では読めません。必ず `journalctl` を通します。また、全部の記録を読めるのは root と、`adm`・`systemd-journal`・`wheel` グループの利用者で、ほかの人には自分の分しか見えません。"
+      ]
+    },
+    {
+      "heading": "ファシリティと優先度",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どれくらい重いか」は、正確には0から7までの8段階の優先度です。数が小さいほど重く、`journalctl -p` にも `rsyslog` の設定にも同じ名前を使います。",
+        "ファシリティのほうは、`kern`（カーネル）、`auth` と `authpriv`（認証）、`cron`、`daemon`、`mail`、`user`、そして自由に使える `local0`〜`local7` などがあります。`logger` で何も付けないと、`user.notice` になります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "数",
+              "名前",
+              "目安"
+            ],
+            [
+              "0",
+              "`emerg`",
+              "システムが使えない"
+            ],
+            [
+              "1",
+              "`alert`",
+              "すぐに手当てが要る"
+            ],
+            [
+              "2",
+              "`crit`",
+              "危険な状態"
+            ],
+            [
+              "3",
+              "`err`",
+              "エラー"
+            ],
+            [
+              "4",
+              "`warning`",
+              "警告"
+            ],
+            [
+              "5",
+              "`notice`",
+              "正常だが目立つこと"
+            ],
+            [
+              "6",
+              "`info`",
+              "ふつうの知らせ"
+            ],
+            [
+              "7",
+              "`debug`",
+              "開発用の細かい記録"
+            ]
+          ]
+        },
+        {
+          "code": "$ df -h / | systemd-cat -t disk -p info\n$ journalctl -t disk -n 1 -o cat | cut -c 1-5\n/dev/",
+          "lang": "shell",
+          "caption": "`systemd-cat` は、コマンドの出力をジャーナルへ流す",
+          "run": {
+            "unreal": "ディスクの名前が違うため"
+          }
+        }
+      ],
+      "after": [
+        "`logger` は渡した文を1つ書き、`systemd-cat` はコマンドの出力を行ごとに書きます。`systemd-cat -t disk df -h` のように、コマンドを後ろに続けて書くこともできます。"
+      ]
+    },
+    {
+      "heading": "rsyslog の決まりの書き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「どれを、どこへ」は、正確には「セレクター」と「アクション」といいます。設定は `/etc/rsyslog.conf` と、そこから読み込まれる `/etc/rsyslog.d/` の下の `.conf` ファイルです。動かしているプログラムの名前は `rsyslogd` です。",
+        "セレクターは `ファシリティ.優先度` で、書いた優先度「以上」に重いものが当てはまります。`=` を付けるとちょうどその優先度だけ、`none` は除外、`*` は全部です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "セレクター",
+              "当てはまるもの"
+            ],
+            [
+              "`cron.*`",
+              "`cron` の全部"
+            ],
+            [
+              "`mail.err`",
+              "`mail` の `err` 以上"
+            ],
+            [
+              "`mail.=info`",
+              "`mail` の `info` だけ"
+            ],
+            [
+              "`*.info;mail.none`",
+              "`mail` を除く、全部の `info` 以上"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "アクション",
+              "行き先"
+            ],
+            [
+              "`/var/log/app.log`",
+              "ファイル"
+            ],
+            [
+              "`@192.168.1.20`",
+              "UDP でほかのコンピューターへ"
+            ],
+            [
+              "`@@192.168.1.20`",
+              "TCP でほかのコンピューターへ"
+            ],
+            [
+              "`:omusrmsg:*`",
+              "ログインしている全員の画面"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "設定を変えたら、`rsyslogd -N1` で書き方の誤りがないかを確かめ、`systemctl restart rsyslog` で読み直させます。再起動するまでは、前の決まりのまま動きます。",
+        "取り違えやすい点：`mail.err` は「`err` だけ」ではなく「`err` 以上」です。`info` の記録を送ってもファイルに出てこないのは、故障ではなく、軽すぎて当てはまっていないからです。",
+        "発展：ファイル名の前の `-` は、1行ごとにディスクへ書き切るのを待たない印です。速い代わりに、急に電源が切れると最後の数行を失うことがあります。"
+      ]
+    },
+    {
+      "heading": "ログサーバーの両側",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「別のコンピューターへ送る」は、正確には、送る側のアクションと、受け取る側の入力モジュールの組で成り立ちます。受け取る側は、TCP なら `imtcp`、UDP なら `imudp` を読み込んで514番で待ちます。"
+      ],
+      "blocks": [
+        {
+          "code": "module(load=\"imtcp\")\ninput(type=\"imtcp\" port=\"514\")",
+          "lang": "conf",
+          "caption": "受け取る側。`/etc/rsyslog.conf` の `#` を外してもよい"
+        },
+        {
+          "code": "*.* action(type=\"omfwd\" target=\"192.168.1.20\"\n           port=\"514\" protocol=\"tcp\")",
+          "lang": "conf",
+          "caption": "送る側の新しい書き方。`*.* @@192.168.1.20:514` と同じ"
+        }
+      ],
+      "after": [
+        "どちらも `systemctl restart rsyslog` のあとに効きます。届かないときは、受け取る側のファイアウォールで514番が開いているかも見ます。",
+        "モジュールの読み込みには、`$ModLoad imtcp` と `$InputTCPServerRun 514` という古い書き方もあり、今も動きます。"
+      ]
+    },
+    {
+      "heading": "logrotate の設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前をずらす」は、正確にはローテーションといいます。全体の決まりが `/etc/logrotate.conf` に、ソフトウェアごとの決まりが `/etc/logrotate.d/` にあり、個別のほうが優先されます。`logrotate` は居つづける係ではなく、1日に1回、`logrotate.timer`（または `cron.daily`）から呼ばれます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "意味"
+            ],
+            [
+              "`daily` `weekly` `monthly`",
+              "入れ替える間隔"
+            ],
+            [
+              "`rotate 7`",
+              "古いログを7つ残す"
+            ],
+            [
+              "`compress`",
+              "古いログを圧縮する"
+            ],
+            [
+              "`delaycompress`",
+              "直前の1つは圧縮しない"
+            ],
+            [
+              "`create 0640 root adm`",
+              "空の新しいファイルを作る"
+            ],
+            [
+              "`missingok`",
+              "ファイルが無くても誤りにしない"
+            ],
+            [
+              "`notifempty`",
+              "空なら入れ替えない"
+            ],
+            [
+              "`size 100M`",
+              "間隔ではなく、大きさで決める"
+            ],
+            [
+              "`postrotate` 〜 `endscript`",
+              "入れ替えたあとに動かすコマンド"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`logrotate -d 設定ファイル` は、何をするつもりかを表示するだけで、何も変えません。`-f` は、まだ時期でなくても入れ替えます。前にいつ入れ替えたかは、Debian系では `/var/lib/logrotate/status` に残っています。",
+        "取り違えやすい点：ファイルの名前を変えても、書いている側のプログラムは、開いたままの同じファイルに書きつづけます。だから `postrotate` で「開き直して」と合図を送ります。合図を受け取れないプログラムには、中身を写してから元を空にする `copytruncate` を使います。"
+      ]
+    },
+    {
+      "heading": "`/var/log` の歩き方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `syslog` と `auth.log` は、正確には Debian系の名前です。RHEL系では、同じ役目のファイルの名前が違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "中身",
+              "Debian系",
+              "RHEL系"
+            ],
+            [
+              "全体",
+              "`syslog`",
+              "`messages`"
+            ],
+            [
+              "認証・`sudo`",
+              "`auth.log`",
+              "`secure`"
+            ],
+            [
+              "メール",
+              "`mail.log`",
+              "`maillog`"
+            ],
+            [
+              "`cron`",
+              "`syslog` に入る",
+              "`cron`"
+            ],
+            [
+              "カーネル",
+              "`kern.log`",
+              "`messages` に入る"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "文字ではないファイルもあります。`wtmp`（ログインの記録）は `last`、`btmp`（失敗したログイン）は `lastb` で読みます。カーネルが起動してからの記録は、`dmesg` でも見られます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "土曜の昼12時前後だけを読む",
+      "prompt": "`2027-01-16` の12時5分から12時15分までに起きたことだけを、`journalctl` で見たい。",
+      "steps": [
+        "始まりは `--since`、終わりは `--until` で決めます。日付と時刻の間に空白が入るので、引用符で囲みます。",
+        "起動を選ぶ `-b` は要りません。時刻で絞れば、どの起動の記録かは自然に決まります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ journalctl --since '2027-01-16 12:05' --until '2027-01-16 12:15' | cut -c 1-76\nJan 16 12:11:00 pc01 kernel: Out of memory: Killed process 4821 (python3) to",
+          "lang": "shell",
+          "caption": "長い行を `cut` で76文字までにした",
+          "run": {
+            "unreal": "練習用に置いた記録を読むため"
+          }
+        }
+      ],
+      "answer": "`journalctl --since '2027-01-16 12:05' --until '2027-01-16 12:15'`"
+    },
+    {
+      "title": "気温センサーの警告だけを、別のファイルへ",
+      "prompt": "センサーのプログラムは、ファシリティ `local3` で記録を出している。`warning` 以上だけを `/var/log/sensor.log` に書きたい。",
+      "steps": [
+        "セレクターは `local3.warning` です。`warning` と書けば、それより重い `err` なども入ります。",
+        "もとの設定には手を入れず、`/etc/rsyslog.d/` に新しいファイルを足します。",
+        "`rsyslog` を再起動し、`logger` で軽いものと重いものを1つずつ送って確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "# echo 'local3.warning /var/log/sensor.log' > /etc/rsyslog.d/30-sensor.conf\n# systemctl restart rsyslog\n# logger -p local3.info -t sensor '21 degrees'\n# logger -p local3.err -t sensor '48 degrees'\n# cat /var/log/sensor.log\n… pc01 sensor: 48 degrees",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              [
+                "^(\\S+) pc01 sensor",
+                "TIME pc01 sensor"
+              ]
+            ]
+          }
+        }
+      ],
+      "answer": "`/etc/rsyslog.d/30-sensor.conf` に `local3.warning /var/log/sensor.log` と書く"
+    },
+    {
+      "title": "ジャーナルが3GBになっていた",
+      "prompt": "`journalctl --disk-usage` で見ると、ジャーナルが3GBを使っていた。今すぐ500MBまで減らし、これからも超えないようにしたい。",
+      "steps": [
+        "今ある分は `journalctl --vacuum-size=500M` で、古いものから消します。管理者の権限が要ります。",
+        "これからの分は、`/etc/systemd/journald.conf` の `SystemMaxUse=500M` で上限を決めます。",
+        "設定は `systemctl restart systemd-journald` で読み直させると効きます。"
+      ],
+      "answer": "`sudo journalctl --vacuum-size=500M` と、`SystemMaxUse=500M`"
+    }
+  ],
+  "summary": [
+    "ジャーナルは `journalctl` で読む。`-u`（サービス）、`-p`（重さ）、`-b`（起動）、`--since`（時刻）を重ねて絞る。",
+    "`rsyslog` は「ファシリティ.優先度　行き先」の決まりで仕分ける。優先度は「それ以上」の意味で、`@` は UDP、`@@` は TCP での転送。",
+    "`logrotate` は、間隔と残す数の決まりに従って、古いログの名前をずらし、圧縮し、捨てる。"
+  ]
+}

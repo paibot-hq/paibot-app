@@ -1,0 +1,389 @@
+{
+  "hook": {
+    "title": "root しか書けない台帳を、あなたも毎回書き換えている",
+    "lead": [
+      "パスワードの記録は `/etc/shadow` というファイルにあり、書き込めるのは root だけです。ところが `passwd` と打てば、ふつうの利用者でも自分のパスワードを変えられます。台帳は、確かに書き換わっています。",
+      "この仕掛けの正体は、`rwx` の `x` が1文字だけ `s` に化けた、特別な許可です。便利なぶん、付け方を間違えると管理者の力がもれる穴にもなります。サーバーの点検で最初に調べる所の1つなので、しくみごと見ていきましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "新しいファイルの札は、誰が決めている？",
+      "paragraphs": [
+        "ファイルとディレクトリを1つずつ作りました。何も指定していないのに、`rw-r--r--` と `rwxr-xr-x` という札が最初から付いています。",
+        "多くのコマンドは、ファイルなら `666`、ディレクトリなら `777` を希望して作ります。そこから「付けてはいけない許可」を取り除くのが `umask` です。いまの値は `0022` で、グループとその他の `w`（2）を外す、という意味です。だから `666` は `644` に、`777` は `755` になりました。",
+        "ファイルに最初から `x` が付かないのは、希望が `666` だからです。スクリプトに毎回 `chmod u+x` が要るのは、このためです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ umask\n0022\n$ touch a.txt\n$ mkdir d\n$ stat -c '%a %A %n' a.txt d\n644 -rw-r--r-- a.txt\n755 drwxr-xr-x d",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`umask` が `027` のとき、`mkdir` で作ったディレクトリの許可を3桁の数字で書くと？",
+        "choices": null,
+        "answer": "750",
+        "why": "`777` から、グループの2（`w`）と、その他の7（全部）を外します。残るのは `rwxr-x---` です。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "umask 027",
+            "mkdir d"
+          ],
+          "run": "stat -c %a d"
+        }
+      }
+    },
+    {
+      "heading": "マスクを変えると、これから作る物が変わる",
+      "paragraphs": [
+        "`umask 077` と打てば、以後に作るファイルは自分にしか見えなくなります。日記や秘密の鍵を書く前に、部屋のカーテンを閉めておくようなものです。",
+        "カーテンといっても、効くのは閉めたあとに作る物だけです。すでにあるファイルの許可は変わりません。変えた値が続くのも、打ったシェルと、そこから始めたコマンドの中だけです。この端末で確かめてください。"
+      ],
+      "demo": {
+        "id": "files/special-permissions:mask",
+        "spec": "umask を 077 に変えてから新しいファイルを作り、前からあるファイルの許可は変わらないことを ls -l で比べる端末。"
+      },
+      "quick": {
+        "q": "`-rw-r--r--` の `old.txt` がある。`umask 077` のあとで `echo hi > old.txt` と上書きした。`old.txt` の許可は？",
+        "choices": [
+          "`-rw-------` になる",
+          "`-rw-r--r--` のまま",
+          "`----------` になる"
+        ],
+        "answer": "`-rw-r--r--` のまま",
+        "why": "`umask` が効くのは、ファイルを新しく作るときだけです。すでにあるファイルの中身を書き換えても、許可は変わりません。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; touch old.txt; chown student: old.txt",
+          "lines": [
+            "umask 077",
+            "echo hi > old.txt"
+          ],
+          "run": "ls -l old.txt | cut -c1-10",
+          "values": [
+            "-rw-------",
+            "-rw-r--r--",
+            "----------"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "`x` が `s` に化けたコマンド",
+      "paragraphs": [
+        "冒頭の謎を解きましょう。`passwd` の札を見ると、所有者の組が `rwx` ではなく `rws` になっています。",
+        "この `s` は、「誰が実行しても、所有者の権限で動かす」という印です。`passwd` の所有者は root なので、あなたが打っても `passwd` は root の権限で動き、`/etc/shadow` を書き換えられます。その代わり `passwd` は、打ったのが誰かを自分で確かめ、本人の行しか触らせないように作られています。",
+        "この印を SUID（セットユーザーID）といいます。付けるには `chmod u+s`、外すには `chmod u-s` と書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ stat -c '%A %U %G %n' /etc/shadow /usr/bin/passwd\n-rw-r----- root shadow /etc/shadow\n-rwsr-xr-x root root /usr/bin/passwd",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "所有者が root で、許可が `-rwxr-xr-x` のコマンドを student が実行した。誰の権限で動く？",
+        "choices": [
+          "root",
+          "所有グループ",
+          "student"
+        ],
+        "answer": "student",
+        "why": "ふつうの `x` なら、実行した人の権限で動きます。所有者の権限で動くのは、`x` の場所が `s` のときだけです。"
+      }
+    },
+    {
+      "heading": "共有フォルダーでは、グループを引き継がせる",
+      "paragraphs": [
+        "dev グループの共有フォルダーを作っても、そこに置いた新しいファイルのグループは、作った人の主グループになります。これでは、ほかのメンバーが「その他の人」扱いです。毎回 `chgrp` するのも面倒です。",
+        "ディレクトリに `chmod g+s` を付けると、グループの組が `rws` になり、中に作られる物はディレクトリのグループを引き継ぎます。この印は SGID（セットグループID）です。",
+        "さらに、中に作ったディレクトリにも `s` が付くので、奥のほうまで同じ決まりが続きます。"
+      ],
+      "demo": {
+        "id": "files/special-permissions:share",
+        "spec": "共有ディレクトリに chmod g+s を付ける前とあとで、新しく作ったファイルのグループがどう変わるかを比べる端末。"
+      },
+      "quick": {
+        "q": "`/srv/plan` は所有グループが dev で、`drwxrwsr-x`。主グループが taro の利用者 taro（dev の一員）が中にファイルを作った。そのグループは？",
+        "choices": [
+          "dev",
+          "taro",
+          "root"
+        ],
+        "answer": "dev",
+        "why": "SGID の付いたディレクトリの中では、作った人の主グループではなく、ディレクトリのグループを引き継ぎます。",
+        "check": {
+          "kind": "out",
+          "setup": "groupadd dev; useradd -m -G dev taro; mkdir /srv/plan; chown root:dev /srv/plan; chmod 2775 /srv/plan",
+          "lines": [
+            "sudo -u taro touch /srv/plan/f"
+          ],
+          "run": "stat -c %G /srv/plan/f"
+        }
+      }
+    },
+    {
+      "heading": "みんなが置ける場所で、他人の物は消させない",
+      "paragraphs": [
+        "`/tmp` は誰でもファイルを置ける場所です。つまり、全員がディレクトリの `w` を持っています。ふつうなら、他人のファイルも消せてしまうはずです。ところが、hanako のファイルを消そうとすると断られました。",
+        "`/tmp` の札の最後は `x` ではなく `t` です。これはスティッキービットといい、「中のファイルを消したり名前を変えたりできるのは、ファイルの持ち主、ディレクトリの持ち主、root だけ」という印です。",
+        "付けるには `chmod +t` と書きます。みんなの提出箱のような場所に向いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -l /tmp/memo.txt\n-rw-r--r-- 1 hanako hanako 5 Jan 18 09:00 /tmp/memo.txt\n$ rm -f /tmp/memo.txt\nrm: cannot remove '/tmp/memo.txt': Operation not permitted\n$ stat -c '%A %U %n' /tmp\ndrwxrwxrwt root /tmp",
+          "lang": "shell",
+          "run": {
+            "setup": "useradd -m hanako; echo memo > /tmp/memo.txt; chown hanako: /tmp/memo.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/srv/box` は root のもので、`drwxrwxrwt`。hanako のファイルを、管理者ではない taro が消そうとすると？",
+        "choices": [
+          "ディレクトリに `w` があるので消せる",
+          "スティッキービットがあるので消せない",
+          "そのファイルに `w` があれば消せる"
+        ],
+        "answer": "スティッキービットがあるので消せない",
+        "why": "`t` があると、`w` だけでは足りません。taro はファイルの持ち主でもディレクトリの持ち主でもないので、断られます。",
+        "check": {
+          "kind": "out",
+          "setup": "useradd -m hanako; useradd -m taro; mkdir /srv/box; chmod 1777 /srv/box; touch /srv/box/f; chown hanako: /srv/box/f; chmod 666 /srv/box/f",
+          "run": "sudo -u taro rm -f /srv/box/f 2> /dev/null; ls /srv/box | wc -l",
+          "values": [
+            "0",
+            "1",
+            "0"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "4桁目の数字と、見張り方",
+      "paragraphs": [
+        "3つの印は、数字にするといちばん左の桁になります。SUID が4、SGID が2、スティッキービットが1です。`/tmp` の許可は `1777`、SUID の付いた `passwd` は `4755` と表します。",
+        "便利な SUID は、危険と隣り合わせです。root のもので SUID の付いたプログラムに穴があると、誰でも管理者の力を使えてしまうからです。だから点検では、`find` の `-perm -4000` で SUID の付いたファイルを探し、覚えのないものがないかを見ます。`-` は「この印を含む」という意味です。",
+        "要らないものを見つけたら、`chmod u-s` で印だけを外します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ stat -c '%a %n' /tmp /usr/bin/passwd /usr/bin/crontab\n1777 /tmp\n4755 /usr/bin/passwd\n2755 /usr/bin/crontab\n$ find /usr/bin -name 'p*' -perm -4000\n/usr/bin/passwd",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`drwxrwsr-x` のディレクトリを、4桁の数字で書くと？",
+        "choices": null,
+        "answer": "2775",
+        "why": "グループの組の `s` は SGID で2です。その下には `x` も隠れているので、残りは `rwxrwxr-x` の `775` です。",
+        "check": {
+          "kind": "out",
+          "setup": "mkdir /srv/q; chmod 775 /srv/q; chmod g+s /srv/q",
+          "run": "stat -c %a /srv/q"
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`umask` は引き算ではなく、ビットを消す",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「付けてはいけない許可を取り除く」は、正確には、希望した許可のうち、マスクで1になっているビットを0にする、ということです。`umask` という名前は、ファイル作成マスクを指します。",
+        "`666` から `022` を引いても同じ答えになりますが、いつもそうとは限りません。`umask 033` の場合、ファイルは `633` ではなく `644` です。もともと無い `x`（1）は、消しようがないからです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`umask`",
+              "ファイル",
+              "ディレクトリ"
+            ],
+            [
+              "`022`",
+              "`644`",
+              "`755`"
+            ],
+            [
+              "`002`",
+              "`664`",
+              "`775`"
+            ],
+            [
+              "`027`",
+              "`640`",
+              "`750`"
+            ],
+            [
+              "`077`",
+              "`600`",
+              "`700`"
+            ]
+          ]
+        },
+        {
+          "code": "$ umask 033\n$ touch f\n$ stat -c %a f\n644\n$ umask -S\nu=rwx,g=r,o=r",
+          "lang": "shell",
+          "caption": "`-S` は、消す許可ではなく「残す許可」を見せる",
+          "run": {}
+        }
+      ],
+      "after": [
+        "ずっと変えておくには、ログインのたびに読まれる `~/.profile` や `~/.bashrc` に `umask 027` のような行を書きます。全員ぶんの既定は `/etc/profile` や `/etc/login.defs` の `UMASK` などで決まります。はじめの値は `0022` か `0002` のことが多いのですが、ディストリビューションとログインのしかたで変わるので、`umask` と打って確かめるのが確実です。"
+      ]
+    },
+    {
+      "heading": "SUID と SGID が付いた実行ファイル",
+      "fold": null,
+      "paragraphs": [
+        "「所有者の権限で動く」は、正確には、プロセスの実効ユーザーが実行した人ではなく、ファイルの所有者になる、ということです。ファイルに付けた SGID なら、実効グループがファイルの所有グループになります。`crontab` や `chage` が、この方法で root 以外の利用者にも使えるようになっています（Ubuntu の例です。どのコマンドに付いているかは、ディストリビューションで変わります）。"
+      ],
+      "blocks": [
+        {
+          "code": "$ stat -c '%A %U %G %n' /usr/bin/crontab /usr/bin/chage\n-rwxr-sr-x root crontab /usr/bin/crontab\n-rwxr-sr-x root shadow /usr/bin/chage",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "after": [
+        "取り違えやすい点：小文字の `s` は「特別な印も `x` もある」、大文字の `S` は「印はあるのに `x` がない」という意味です。`rwS` を見たら、`x` の付け忘れを疑います。",
+        "Linux では、`#!` で始まるシェルスクリプトに SUID を付けても無視されます。スクリプトに管理者の仕事をさせたいときは、SUID ではなく `sudo` を使います。",
+        "発展：実行ファイルの所有者やグループを `chown` で変えると、SUID と SGID は安全のために外れます。必要なら、`chown` のあとで付け直します。"
+      ]
+    },
+    {
+      "heading": "SGID の付いたディレクトリ",
+      "fold": null,
+      "paragraphs": [
+        "先に見た「グループを引き継ぐ」は、ディレクトリの SGID の働きです。同じ印でも、ファイルに付いたときとは意味がちがいます。決まるのはグループだけで、許可のほうは相変わらず `umask` が決めます。"
+      ],
+      "after": [
+        "取り違えやすい点：グループが dev になっても、`umask` が `022` なら、できるファイルは `rw-r--r--` です。メンバーは読めても、書き換えられません。みんなで編集する場所では、`umask 002` と組み合わせます。",
+        "取り違えやすい点：引き継ぐのは、中に新しく作った物だけです。同じファイルシステムの別の場所から `mv` で移したファイルは、元のグループのままです。`cp` は新しいファイルを作るので、引き継ぎます。"
+      ]
+    },
+    {
+      "heading": "スティッキービット",
+      "fold": null,
+      "paragraphs": [
+        "「他人の物は消させない」の決まりを言い直すと、スティッキービットの付いたディレクトリでは、`w` と `x` があっても、名前を消す・変える操作はファイルの所有者、ディレクトリの所有者、root に限られます。新しく作るほうは、今までどおり誰でもできます。"
+      ],
+      "after": [
+        "その他の組に `x` があれば小文字の `t`、なければ大文字の `T` と表示されます。",
+        "取り違えやすい点：この印が守るのは名前だけです。中身を読んだり書いたりできるかは、ファイル自身の許可で決まります。`/tmp` に置いた秘密のメモは、`600` にしておかないと読まれてしまいます。",
+        "発展：いまのカーネルには、この種のディレクトリで、他人のファイルに `>` や `>>` で書き込むことまで断る設定（`fs.protected_regular`）があります。許可は足りているのに書けないときに思い出してください。"
+      ]
+    },
+    {
+      "heading": "数字と記号での付け外し、`find` での探し方",
+      "fold": null,
+      "paragraphs": [
+        "4桁目は、3つの印の足し算です。SGID とスティッキービットを両方付けるなら 2+1 で3、許可が `775` なら `3775` です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "印",
+              "数字と記号",
+              "表示"
+            ],
+            [
+              "SUID",
+              "`4000`、`u+s`",
+              "`rws` が所有者の組に"
+            ],
+            [
+              "SGID",
+              "`2000`、`g+s`",
+              "`rws` がグループの組に"
+            ],
+            [
+              "スティッキー",
+              "`1000`、`+t`",
+              "`rwt` がその他の組に"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`find` の `-perm` は、書き方で意味が変わります。`-perm -4000` は SUID を含むもの、`-perm /6000` は SUID と SGID のどちらかでもあるもの、記号なしの `-perm 4755` は許可がぴったり同じものを探します。",
+        "取り違えやすい点：ファイルに `chmod 755` をすると、SUID も SGID も外れます。4桁目を書かないのは、0と書くのと同じだからです。",
+        "発展：ディレクトリだけは別で、`chmod 755` としても SUID と SGID は残ります。外すには `chmod g-s` と書きます。スティッキービットのほうは、ディレクトリでも `755` で外れます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "チームで書き換え合う設定にする",
+      "prompt": "これから自分が作るファイルを、最初から `rw-rw-r--`、ディレクトリを `rwxrwxr-x` にしたい。`umask` をいくつにすればよいか。",
+      "steps": [
+        "ほしい形は、ファイルが `664`、ディレクトリが `775` です。",
+        "希望の `666` と `777` から消えているのは、どちらもその他の `w`、つまり2だけです。",
+        "消したいビットを並べると `002` になります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ umask 002\n$ touch f\n$ mkdir d\n$ stat -c '%a %n' f d\n664 f\n775 d",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "`umask 002`"
+    },
+    {
+      "title": "グループを引き継がないファイルの謎",
+      "prompt": "`/srv/team` は `drwxrwsr-x` で、グループは dev。ホームで書いた `m.txt` と `c.txt` を、1つは `mv`、もう1つは `cp` で入れたら、片方だけグループがちがった。なぜか。",
+      "steps": [
+        "SGID が効くのは、ディレクトリの中に新しくファイルを作るときです。",
+        "`cp` は新しいファイルを作るので、dev を引き継ぎました。",
+        "`mv` は同じファイルの居場所を変えただけなので、グループは元のままです。`chgrp dev` で直せます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ mv m.txt /srv/team\n$ cp c.txt /srv/team\n$ ls -l /srv/team\ntotal 8\n-rw-r--r-- 1 student dev     2 Jan 18 09:00 c.txt\n-rw-r--r-- 1 student student 2 Jan 18 09:00 m.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "groupadd dev; usermod -aG dev student; mkdir /srv/team; chown root:dev /srv/team; chmod 2775 /srv/team; cd /home/student; echo m > m.txt; echo c > c.txt; chown student: m.txt c.txt"
+          }
+        }
+      ],
+      "answer": "`mv` は新しいファイルを作らないので、SGID のグループの引き継ぎが起きない。"
+    },
+    {
+      "title": "身に覚えのない SUID を見つけて外す",
+      "prompt": "`/opt/tools` に、前の担当者が置いたプログラムがいくつかある。root の権限で動いてしまうものを探し、SUID だけを外したい。",
+      "steps": [
+        "`find` に、SUID を含むという条件 `-perm -4000` を渡します。",
+        "見つかった `report` に、本当に SUID が必要かを確かめます。ここでは不要だと分かりました。",
+        "`chmod u-s` で印だけを外します。ほかの許可はそのままです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ find /opt/tools -perm -4000\n/opt/tools/report\n$ sudo chmod u-s /opt/tools/report\n$ stat -c %A /opt/tools/report\n-rwxr-xr-x",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /opt/tools; cp /usr/bin/id /opt/tools/report; cp /usr/bin/id /opt/tools/count; chmod 755 /opt/tools/*; chmod u+s /opt/tools/report"
+          }
+        }
+      ],
+      "answer": "`find /opt/tools -perm -4000` で探し、`sudo chmod u-s /opt/tools/report` で外す。"
+    }
+  ],
+  "summary": [
+    "新しく作るファイルは `666`、ディレクトリは `777` から、`umask` で指定したビットを消した許可になる。前からある物には効かない。",
+    "SUID（4、`u+s`）の付いたコマンドは所有者の権限で動き、SGID（2、`g+s`）の付いたディレクトリは中に作る物へグループを引き継がせる。",
+    "スティッキービット（1、`+t`）は、みんなが書ける場所で他人のファイルを消せなくする。SUID のあるファイルは `find` の `-perm -4000` で点検する。"
+  ]
+}

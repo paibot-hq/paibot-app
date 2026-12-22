@@ -1,0 +1,434 @@
+{
+  "hook": {
+    "title": "きのうは動いていたサーバーが、再起動したら別の住所になっていた",
+    "lead": [
+      "夜中に再起動がかかった翌朝、「サーバーにつながらない」と連絡が来ました。見にいくと、IPアドレスが先月の古いものに戻っています。たしかに自分で変えて、その場では動いていたのに。",
+      "原因は、変えた場所が違ったことでした。Linuxのネットワークには「いま動いている状態」と「次に起きたときに読む設定」があり、片方だけを直すとこうなります。サーバーを1台でも預かるなら、この2つの区別がいちばん大切です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "`ip` で変えたものは、その場かぎり",
+      "paragraphs": [
+        "`ip addr add` は、口にIPアドレスを足すコマンドです。打った瞬間から効くので、試すには便利です。",
+        "ただし、変わるのはカーネルという中枢が覚えている、いまの状態だけ。どのファイルにも書かれません。この端末で `192.168.1.50/24` を足し、再起動すると、どうなるでしょう。予想してから打ってみてください。"
+      ],
+      "demo": {
+        "id": "network/configuration:vanish",
+        "spec": "ip addr add で足したアドレスが、再起動すると消えることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`ip addr add` で足したIPアドレスは、どこに保存される？",
+        "choices": [
+          "`/etc/hosts`",
+          "`/etc/netplan/` のファイル",
+          "どのファイルにも保存されない"
+        ],
+        "answer": "どのファイルにも保存されない",
+        "why": "変わるのは動いている状態だけです。だから再起動すると消えます。試すだけのときは、かえって安心です。"
+      }
+    },
+    {
+      "heading": "設定を握っている係は、誰か",
+      "paragraphs": [
+        "残る設定を書くには、まず「誰がこの口の設定を持っているか」を知る必要があります。係は1つではないからです。RHEL系のサーバーやデスクトップの多くでは「NetworkManager」が、Ubuntuのサーバーでは「Netplan」が窓口です。",
+        "`nmcli device` は、NetworkManagerから見た口の一覧を出します。AlmaLinuxの `server01` では、`enp1s0` が `connected` でした。同じことをUbuntuの `pc01` で打つと `unmanaged`、つまり「自分の担当ではない」と返ってきます。`pc01` ではNetplanのほうに書くことになります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ nmcli device\nDEVICE  TYPE      STATE                   CONNECTION\nenp1s0  ethernet  connected               enp1s0\nlo      loopback  connected (externally)  lo",
+          "lang": "shell",
+          "caption": "AlmaLinux の `server01`",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01"
+          }
+        },
+        {
+          "code": "$ nmcli device\nDEVICE  TYPE      STATE      CONNECTION\nenp0s3  ethernet  unmanaged  --\nlo      loopback  unmanaged  --",
+          "lang": "shell",
+          "caption": "Ubuntu の `pc01`",
+          "run": {
+            "unreal": "ネットワークの設定を変える"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "あるサーバーで `nmcli device` を打つと、`enp3s0` の STATE が `unmanaged` だった。ここから分かることは？",
+        "choices": [
+          "線が抜けている",
+          "この口はNetworkManagerの担当ではない",
+          "IPアドレスがまだない"
+        ],
+        "answer": "この口はNetworkManagerの担当ではない",
+        "why": "`unmanaged` は「管理していない」という意味です。ほかの係が、ちゃんと動かしているかもしれません。"
+      }
+    },
+    {
+      "heading": "`nmcli` は、書き換えてから `up`",
+      "paragraphs": [
+        "NetworkManagerでは、設定のひとまとまりを「接続」と呼びます。`server01` の接続の名前は、口と同じ `enp1s0` でした。`nmcli connection modify` で、この接続の中身を書き換えます。長い言葉は `con mod` のように縮められます。",
+        "ところが、書き換えた直後に `ip` で見ても、住所は `192.168.1.20` のままです。`modify` は保存されている設定を書き換えただけだからです。`nmcli connection up` で接続を上げ直すと、新しい設定が読まれて、いまの状態にも効きます。",
+        "保存してから反映するので、今度は再起動しても残ります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo nmcli con mod enp1s0 ipv4.addresses 192.168.1.60/24\n$ ip -br -4 a show enp1s0\nenp1s0           UP             192.168.1.20/24\n$ sudo nmcli con up enp1s0 > /dev/null\n$ ip -br -4 a show enp1s0\nenp1s0           UP             192.168.1.60/24",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`nmcli con mod enp1s0 ipv4.dns 192.0.2.53` と打ったのに、名前を聞きにいく先が変わらない。次に打つのは？",
+        "choices": [
+          "`nmcli con up enp1s0`",
+          "`nmcli con show enp1s0`",
+          "`nmcli con delete enp1s0`"
+        ],
+        "answer": "`nmcli con up enp1s0`",
+        "why": "`modify` は保存、`up` は反映です。`show` は見るだけで、`delete` は設定を消してしまいます。",
+        "check": {
+          "kind": "choice",
+          "machine": "server01",
+          "user": "root",
+          "setup": "nmcli con mod enp1s0 ipv4.dns 192.0.2.53",
+          "test": "grep -q 192.0.2.53 /etc/resolv.conf",
+          "unreal": "server01"
+        }
+      }
+    },
+    {
+      "heading": "Netplanは、YAMLを書いて `apply`",
+      "paragraphs": [
+        "Ubuntuのサーバーでは、`/etc/netplan/` にYAML（ヤムル）という形式のファイルを置きます。このファイルなら「`enp0s3` に `192.168.1.30` を付け、外へは `192.168.1.1` に渡し、名前も `192.168.1.1` に聞く」と読めます。",
+        "YAMLは、字下げで「どれがどれの中身か」を表します。タブは使えず、同じ段は左端をそろえます。ずれていると、反映のときにエラーで止まります。",
+        "ファイルを置いたら `sudo netplan apply` で反映します。この端末のホームに、同じ内容のファイルを用意しました。置いて、効かせてみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses:\n        - 192.168.1.30/24\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses:\n          - 192.168.1.1",
+          "lang": "yaml"
+        }
+      ],
+      "demo": {
+        "id": "network/configuration:netplan",
+        "spec": "用意されたYAMLを /etc/netplan/ に置き、netplan apply で固定のIPアドレスに変える端末。"
+      },
+      "quick": {
+        "q": "`/etc/netplan/` のファイルを書き直した。すぐに効かせるには？",
+        "choices": [
+          "保存した時点で効いている",
+          "`sudo netplan apply` を打つ",
+          "`sudo nmcli con up` を打つ"
+        ],
+        "answer": "`sudo netplan apply` を打つ",
+        "why": "ファイルは「次に読む設定」です。いまの状態に移すのが `netplan apply` の役目です。"
+      }
+    },
+    {
+      "heading": "名前は、手元のメモが先、DNSが後",
+      "paragraphs": [
+        "`server01` のような名前は、どこで番号に変わるのでしょう。最初に見るのは、手元のメモ `/etc/hosts` です。1行に番号、名前の順で書きます。",
+        "メモになければ、DNSサーバーに聞きます。聞きにいく先を書くのが `/etc/resolv.conf` の `nameserver` の行です。`getent hosts 名前` は、この順番どおりに調べた答えを見せてくれます。",
+        "ただし `/etc/resolv.conf` は、NetworkManagerなどの係が自動で作っていることがほとんどです。手で直しても上書きされるので、DNSの設定は `nmcli` やNetplanのほうに書きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo '192.168.1.20 db' | sudo tee -a /etc/hosts\n192.168.1.20 db\n$ getent hosts db\n192.168.1.20    db",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/etc/hosts` に行を足すと、効くのは誰に対して？",
+        "choices": [
+          "そのコンピューターだけ",
+          "同じネットワークの全員",
+          "DNSサーバーを使う全員"
+        ],
+        "answer": "そのコンピューターだけ",
+        "why": "手元のメモなので、ほかのコンピューターには伝わりません。全員に知らせたい名前は、DNSサーバーに登録します。"
+      }
+    },
+    {
+      "heading": "無線は、まず「どこにつながっているか」",
+      "paragraphs": [
+        "ノートパソコンの無線の口は、`wlp2s0` や `wlan0` のように `wl` で始まる名前です。`iw dev 口の名前 link` と打つと、いまつながっているアクセスポイントと電波の強さが分かります。",
+        "`signal` は0に近いほど強く、`-59 dBm` なら十分です。`-80 dBm` あたりまで下がると、切れたり遅くなったりします。つながっていなければ、答えは `Not connected.` の1行だけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ iw dev wlan0 link\nConnected to 52:54:00:aa:bb:01 (on wlan0)\n        SSID: example-wifi\n        freq: 2437.0\n…\n        signal: -59 dBm\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "iw phy phy0 interface add wlan0 type managed; nmcli device set wlan0 managed yes; nmcli device wifi connect example-wifi password practice-pass > /dev/null",
+            "ignore": [
+              "^[\\t ]+"
+            ],
+            "unreal": "無線の口が要る"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`iw dev wlan0 link` の `signal` が、机では `-50 dBm`、会議室では `-82 dBm` だった。電波が強いのは？",
+        "choices": [
+          "机",
+          "会議室",
+          "これだけでは分からない"
+        ],
+        "answer": "机",
+        "why": "マイナスの数なので、0に近い `-50` のほうが強い電波です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "インターフェースの名前と状態",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「口」は、正確にはネットワークインターフェースといいます。いまの多くのディストリビューションでは、つながっている場所から名前が決まります。",
+        "状態は `ip link` で見ます。起こすのは `sudo ip link set enp0s3 up`、止めるのは `down` です。止めると、その口の経路も消えます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "名前の例",
+              "読み方"
+            ],
+            [
+              "`enp0s3`",
+              "有線（`en`）。PCIバス0番のスロット3番"
+            ],
+            [
+              "`eno1`",
+              "有線。基板に組み込まれた1番"
+            ],
+            [
+              "`wlp2s0`",
+              "無線（`wl`）。PCIバス2番のスロット0番"
+            ],
+            [
+              "`eth0` `wlan0`",
+              "昔からの、見つかった順の名前"
+            ],
+            [
+              "`lo`",
+              "自分自身に戻るループバック"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "打つ行",
+              "すること"
+            ],
+            [
+              "`ip addr add 192.168.1.50/24 dev enp0s3`",
+              "アドレスを足す"
+            ],
+            [
+              "`ip addr del 192.168.1.50/24 dev enp0s3`",
+              "アドレスを外す"
+            ],
+            [
+              "`ip link set enp0s3 down`",
+              "口を止める"
+            ],
+            [
+              "`ip route add default via 192.168.1.1`",
+              "デフォルトルートを足す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "2つめの表の行は、どれも `sudo` を付けて打ちます。変わるのはいまの状態だけで、再起動すると消えます。",
+        "取り違えやすい点：`ip addr add 192.168.1.50 dev enp0s3` のように長さを省くと、`/32` になります。直接届く相手が1台もいない設定になるので、`/24` などを必ず付けます。"
+      ]
+    },
+    {
+      "heading": "NetworkManagerと接続プロファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「接続」は、正確には接続プロファイルです。1つの口に対して、いくつも作って切り替えられます。中身は `/etc/NetworkManager/system-connections/` に、`enp1s0.nmconnection` のような名前で保存されます。NetworkManager全体の動きを決めるファイルは、`/etc/NetworkManager/NetworkManager.conf` です。",
+        "自動でもらう（DHCP）か、自分で決めるかは `ipv4.method` で選びます。`auto` がDHCP、`manual` が固定です。DHCPから固定に変えるときは、`ipv4.method manual` と `ipv4.addresses` を一度に指定します。"
+      ],
+      "blocks": [
+        {
+          "code": "sudo nmcli con mod enp1s0 \\\n  ipv4.method manual \\\n  ipv4.addresses 192.168.1.60/24 \\\n  ipv4.gateway 192.168.1.1 \\\n  ipv4.dns 192.168.1.1\nsudo nmcli con up enp1s0",
+          "lang": "bash",
+          "caption": "1行に長く書く代わりに、`\\` で折り返している"
+        },
+        {
+          "code": "$ nmcli -g ipv4.method,ipv4.addresses con show enp1s0\nmanual\n192.168.1.20/24",
+          "lang": "shell",
+          "caption": "`-g` で、見たい項目の値だけを出す",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01"
+          }
+        }
+      ],
+      "after": [
+        "DNSの参照先のように複数持てる項目は、`+ipv4.dns 192.0.2.53` と `+` を付けると後ろに足され、`-` なら外れます。付けなければ、全部が置き換わります。",
+        "`nmcli con add` で新しいプロファイルを作り、`nmcli con delete` で消します。`nmcli con down` は、設定を残したまま接続を下ろします。",
+        "`nmtui` は、同じ設定を画面のメニューで変えるプログラムです。長い項目名を覚えていないときに役立ちます。",
+        "発展：AlmaLinux 8 などの古い版では、プロファイルを `/etc/sysconfig/network-scripts/ifcfg-*` に保存していました。版が変わっても、`nmcli` の使い方は同じです。"
+      ]
+    },
+    {
+      "heading": "Netplanの仕組み",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「YAMLを書いて `apply`」は、正確には、`/etc/netplan/*.yaml` をまとめて読み、実際に動く係の設定に翻訳して渡すことです。動く係は `renderer` で選び、書かなければ `systemd-networkd`、`renderer: NetworkManager` と書けばNetworkManagerになります。",
+        "ファイルは名前の順に読まれ、同じ項目は後のファイルが勝ちます。`50-cloud-init.yaml` を触らずに、`60-static.yaml` のような名前で上書きする置き方がよく使われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つ行",
+              "すること"
+            ],
+            [
+              "`netplan apply`",
+              "読み込んで、いまの状態に反映する"
+            ],
+            [
+              "`netplan try`",
+              "反映し、Enterが押されなければ120秒で元に戻す"
+            ],
+            [
+              "`netplan get`",
+              "まとめた結果の設定を見せる"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`routes` を書き忘れると、近所とは通信できるのに外へ出られません。デフォルトゲートウェイは `routes` の中に、`to: default` と `via:` の組で書きます。",
+        "ファイルには無線のパスワードなどを書くこともあるので、権限は `600` にします。ほかの人が読める権限だと、`apply` のときに警告が出ます。",
+        "発展：遠隔操作しているサーバーで、間違った設定を `apply` すると、自分の接続まで切れます。`netplan try` なら、つながらなくなっても待てば戻ります。"
+      ]
+    },
+    {
+      "heading": "ifupdown",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「係は1つではない」の3つめが、Debianで昔から使われてきたifupdownです。設定ファイルは `/etc/network/interfaces` で、口ごとに `iface` の行から始めます。",
+        "`sudo ifup enp0s3` で書いてあるとおりに起こし、`sudo ifdown enp0s3` で止めます。ファイルを直したら、`ifdown` してから `ifup` します。"
+      ],
+      "blocks": [
+        {
+          "code": "auto enp0s3\niface enp0s3 inet static\n    address 192.168.1.40/24\n    gateway 192.168.1.1",
+          "lang": "conf",
+          "caption": "`/etc/network/interfaces`"
+        }
+      ],
+      "after": [
+        "`auto` は「起動するときに自動で起こす」という印です。これがないと、`ifup` を手で打つまで口は上がりません。DHCPを使うなら、`static` の代わりに `dhcp` と書き、`address` と `gateway` の行は要りません。",
+        "取り違えやすい点：1つの口は、1つの係だけに任せます。NetplanとifupdownのどちらにもIPアドレスを書くと、両方のアドレスが付くなど、読みにくい状態になります。"
+      ]
+    },
+    {
+      "heading": "名前解決のファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「メモが先」は、正確には `/etc/nsswitch.conf` の `hosts:` の行で決まっています。`files` が `/etc/hosts`、`dns` がDNSのことで、左から順に試し、見つかったところで終わります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep hosts: /etc/nsswitch.conf\nhosts:          files dns",
+          "lang": "shell",
+          "run": {}
+        },
+        {
+          "code": "# /etc/hosts\n192.168.1.20 server01.example.lan server01\n\n# /etc/resolv.conf\nnameserver 192.168.1.1\nnameserver 192.0.2.53\nsearch example.lan",
+          "lang": "conf",
+          "caption": "2つのファイルの書き方"
+        }
+      ],
+      "after": [
+        "`/etc/hosts` の行は、番号が先、名前が後です。名前は空白で区切っていくつでも書けます。",
+        "`nameserver` は上から順に使われ、使われるのは3つまでです。`search` は、`server01` のような短い名前に補って試すドメインです。",
+        "Ubuntuの `/etc/resolv.conf` には `nameserver 127.0.0.53` と書かれています。これは手元で動く `systemd-resolved` という受付で、本当の参照先は `resolvectl status` で見ます。"
+      ]
+    },
+    {
+      "heading": "無線の確認とiw",
+      "fold": "advanced",
+      "paragraphs": [
+        "さっきの `iw dev wlan0 link` は、正確には、無線の部品に接続先（アクセスポイント）の情報を尋ねるコマンドです。`iw dev` だけなら、無線の口の一覧が出ます。",
+        "周りの電波を探すのは `sudo iw dev wlan0 scan` です。NetworkManagerが動いていれば、`nmcli device wifi list` のほうが見やすい表になります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ nmcli -f IN-USE,SSID,SIGNAL,SECURITY device wifi list\nIN-USE  SSID           SIGNAL  SECURITY\n*       example-wifi   82      WPA2\n        example-guest  54      --",
+          "lang": "shell",
+          "caption": "`*` が、いまつながっている相手",
+          "run": {
+            "setup": "iw phy phy0 interface add wlan0 type managed; nmcli device set wlan0 managed yes; nmcli device wifi connect example-wifi password practice-pass > /dev/null",
+            "unreal": "無線の口が要る"
+          }
+        }
+      ],
+      "after": [
+        "つなぐのは `sudo nmcli device wifi connect 名前 password パスワード` です。`SECURITY` が `--` の相手は暗号化されていません。",
+        "取り違えやすい点：`iw` が見せるのは、電波がつながっているかどうかまでです。IPアドレスをもらえたかは、有線と同じく `ip a` で確かめます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "テスト用サーバーの名前を、自分だけ先に使う",
+      "prompt": "DNSへの登録が済む前に、`192.168.1.20` で動く新しいサイトを `new.example.com` という名前で試したい。",
+      "steps": [
+        "試すのは自分のパソコンだけなので、`/etc/hosts` に書けば足ります。",
+        "書き込みには管理者の権限が要ります。後ろに足すので `tee -a` を使います。",
+        "`getent hosts` で、番号が引けることを確かめます。登録が済んだら、この行は消します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo '192.168.1.20 new.example.com' | sudo tee -a /etc/hosts\n192.168.1.20 new.example.com\n$ getent hosts new.example.com\n192.168.1.20    new.example.com",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "`echo '192.168.1.20 new.example.com' | sudo tee -a /etc/hosts`"
+    },
+    {
+      "title": "固定のアドレスを、DHCPに戻す",
+      "prompt": "`server01` の接続 `enp1s0` は固定のIPアドレスになっている。検証が終わったので、自動でもらう設定に戻したい。",
+      "steps": [
+        "`ipv4.method` を `auto` に変えます。",
+        "前に書いたアドレス・ゲートウェイ・DNSが残っていると、もらったものと両方が使われます。空の `\"\"` を指定して消します。",
+        "最後に `con up` で反映します。経路に `proto dhcp` と出れば、もらった設定で動いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo nmcli con mod enp1s0 ipv4.method auto \\\n> ipv4.addresses \"\" ipv4.gateway \"\" ipv4.dns \"\"\n$ sudo nmcli con up enp1s0 > /dev/null\n$ ip route show default | cut -d ' ' -f 1-7\ndefault via 192.168.1.1 dev enp1s0 proto dhcp",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01"
+          }
+        }
+      ],
+      "answer": "`ipv4.method auto` にし、固定の値を空にしてから `nmcli con up`"
+    }
+  ],
+  "summary": [
+    "`ip` で変えたものはいまの状態だけで、再起動すると消える。残すには、その口を受け持つ係の設定に書く。",
+    "NetworkManagerは `nmcli con mod` で保存して `con up` で反映、Netplanは `/etc/netplan/` のYAMLを `netplan apply` で反映、ifupdownは `/etc/network/interfaces` と `ifup`。",
+    "名前は `/etc/hosts` が先、次に `/etc/resolv.conf` のDNS。無線がどこにつながっているかは `iw dev 口 link` で見る。"
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "hook": {
+    "title": "黒い画面に文字が1行だけ。コンピューターは何を待っている？",
+    "lead": [
+      "端末を開くと、`student@pc01:~$` とだけ出て、その横でカーソルが点滅しています。ボタンもアイコンもありません。何かを壊しそうで、そっと閉じた人もいるでしょう。",
+      "じつは、これは「ご用件をどうぞ」という合図です。用件を1行打つと、返事が来て、また同じ合図に戻ります。ネットのサービスやAIを動かしているサーバーは、たいてい画面もマウスもつながずに置かれていて、世話をする人はこの1行を通して話しかけています。",
+      "ここにあるのは練習用のコンピューターなので、何を打っても、だれも困りません。最初の1行を打ってみましょう。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "1行打って、返事をもらう",
+      "paragraphs": [
+        "「端末を開く」を押して、`date` と打ち、Enter キーを押してみてください。日付と時刻が返ってきます。いま打った `date` のような、仕事を頼む言葉を「コマンド」といいます。",
+        "打ち間違えると、`command not found`（そんなコマンドは見つからない）と返ってきます。しかられたのではなく、何も起きなかったという知らせです。大文字と小文字は別の文字として扱われるので、`Date` でもこの返事になります。"
+      ],
+      "demo": {
+        "id": "shell/first-steps:hello",
+        "spec": "date と whoami を打ち、1行頼むと1つ返事が来て、また入力待ちに戻ることを体験する端末。"
+      },
+      "quick": {
+        "q": "`WHOAMI` と打ったら `command not found` と返ってきた。いちばん考えられる理由は？",
+        "choices": [
+          "大文字と小文字が別の文字として扱われるから",
+          "そのコマンドを使う許可が自分に無いから",
+          "コンピューターが壊れたから"
+        ],
+        "answer": "大文字と小文字が別の文字として扱われるから",
+        "why": "正しい名前は小文字の `whoami` です。`WHOAMI` という名前のコマンドは無いので、見つからないと返ってきます。"
+      }
+    },
+    {
+      "heading": "合図の1行には、だれが・どこで、が書いてある",
+      "paragraphs": [
+        "入力を待つときに出る `student@pc01:~$` を「プロンプト」といいます。飾りではなく、いまの状況の表示です。前から順に、次のように読みます。",
+        "大事なのは最後の1文字です。`$` ならふつうの利用者、`#` なら何でもできる管理者（root）として打っています。`#` が見えたら、打つ前にひと呼吸おきます。",
+        "本や記事で `$ date` と書いてあるときの `$` は、このプロンプトを表しています。自分で打つのは `date` だけです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部分",
+              "意味"
+            ],
+            [
+              "`student`",
+              "打っている利用者の名前"
+            ],
+            [
+              "`pc01`",
+              "コンピューターの名前"
+            ],
+            [
+              "`~`",
+              "いまいる場所"
+            ],
+            [
+              "`$`",
+              "ふつうの利用者"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "プロンプトが `root@pc01:/etc#` だった。いま、だれとして打っている？",
+        "choices": [
+          "ふつうの利用者 student",
+          "管理者 root",
+          "利用者 etc"
+        ],
+        "answer": "管理者 root",
+        "why": "`@` の前が利用者の名前で `root`、最後の印も `#` です。`/etc` は、いまいる場所です。"
+      }
+    },
+    {
+      "heading": "ここはどこ？ 何がある？",
+      "paragraphs": [
+        "ファイルは、入れ物の中にしまわれています。入れ物を「ディレクトリ」といい、パソコンでいうフォルダーのことです。端末では、いつもどこか1つのディレクトリの中に立って仕事をします。",
+        "いまいる場所を答えるのが `pwd`、そこに何があるかを見せるのが `ls` です。端末を開いた直後にいるのは、自分専用の「ホームディレクトリ」で、プロンプトの `~` はその短い書き方でした。",
+        "名前が `.` で始まるものは、`ls` だけでは見えません。`ls -a` と打つと、それも出ます。隠しものというより、ふだんは見なくてよい設定ファイルを散らかさないための決まりです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ pwd\n/home/student\n$ ls\ncafe\n$ ls cafe\nhours.txt  menu  staff\n$ ls -a cafe\n.  ..  .note  hours.txt  menu  staff",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "いまいる場所を文字で表示するのは？",
+        "choices": [
+          "`ls`",
+          "`pwd`",
+          "`whoami`"
+        ],
+        "answer": "`pwd`",
+        "why": "`ls` は、いまいる場所の中にあるものを並べます。`whoami` が答えるのは、利用者の名前です。",
+        "check": {
+          "kind": "choice",
+          "out": "/home/student",
+          "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe"
+        }
+      }
+    },
+    {
+      "heading": "歩いて移動する",
+      "paragraphs": [
+        "別のディレクトリに移るには、`cd` のあとに行き先を書きます。うまくいくと何も言いませんが、プロンプトの場所が変わります。返事が無いのは、うまくいった印です。",
+        "戻るときの合言葉は `..`、「1つ上のディレクトリ」という意味です。`cd ..` で1つ上へ出ます。迷子になったら、行き先を書かずに `cd` とだけ打てば、どこからでもホームに帰れます。"
+      ],
+      "demo": {
+        "id": "shell/first-steps:walk",
+        "spec": "喫茶店のファイルが入った cafe に cd で入り、pwd と ls で場所と中身を確かめ、ホームへ戻る端末。"
+      },
+      "quick": {
+        "q": "`/home/student/cafe/menu` にいるとき、`cd ..` を2回打った。いまの場所は？",
+        "choices": [
+          "`/home/student/cafe`",
+          "`/home/student`",
+          "`/home`"
+        ],
+        "answer": "`/home/student`",
+        "why": "1回目で `cafe` へ、2回目で `student` へ、1つずつ上に出ました。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe",
+          "cwd": "/home/student/cafe/menu",
+          "lines": [
+            "cd ..",
+            "cd .."
+          ],
+          "run": "pwd"
+        }
+      }
+    },
+    {
+      "heading": "道案内には、2通りの言い方がある",
+      "paragraphs": [
+        "行き先の書き方は2通りです。`/home/student/cafe` のように、いちばん上の `/` から全部書く方法と、`cafe` のように、いまいる場所から書く方法です。住所で言うか、「ここから右へ」と言うかの違いに似ています。前を「絶対パス」、後を「相対パス」といいます。",
+        "相対パスは短くて楽ですが、立っている場所が違うと通じません。この端末では、`menu` の中から `hours.txt` を読もうとして失敗し、`../hours.txt` と1つ上から言い直しています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cd /home/student/cafe/menu\n$ cat hours.txt\ncat: hours.txt: No such file or directory\n$ cat ../hours.txt\nopen 9:00\nclose 18:00",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`cafe` の中には `menu` と `staff` がある。いま `/home/student/cafe/staff` にいて、隣の `menu` に移りたい。どれ？",
+        "choices": [
+          "`cd menu`",
+          "`cd /menu`",
+          "`cd ../menu`"
+        ],
+        "answer": "`cd ../menu`",
+        "why": "いちど上の `cafe` に出て、そこから `menu` に入ります。`cd menu` は `staff` の中の `menu` を、`cd /menu` はいちばん上の `menu` を探すので、どちらも見つかりません。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe",
+          "cwd": "/home/student/cafe/staff",
+          "shell": "[ \"$PWD\" = /home/student/cafe/menu ]"
+        }
+      }
+    },
+    {
+      "heading": "短いものは `cat`、長いものは `less`",
+      "paragraphs": [
+        "`cat hours.txt` のように書くと、ファイルの中身がそのまま画面に出ます。数行ならこれで十分ですが、何千行もあると、読む前に流れていってしまいます。",
+        "長いファイルは `less` で開きます。画面いっぱいに表示されて、スペースキーで次の画面、`b` で前の画面へ進みます。プロンプトが消えてあわてる人が多いのですが、`q`（quit の q）を押せば元に戻ります。",
+        "`less` の中では、`/` に続けて言葉を打って Enter を押すと、その言葉がある所まで飛びます。次の候補へは `n` です。"
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`less` で記録を読み終えた。プロンプトに戻るために押すキーは？",
+        "choices": [
+          "`q`",
+          "`n`",
+          "`b`"
+        ],
+        "answer": "`q`",
+        "why": "`n` は次の検索結果へ、`b` は前の画面へ動くキーです。`less` を終えるのは `q` です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "コマンドの1行の形",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「1行打つ」は、正確には、コマンド名・オプション・引数を空白で区切って並べることです。`ls -a cafe` なら、`ls` がコマンド名、`-a` が働き方を変えるオプション、`cafe` が相手を表す引数です。",
+        "1文字のオプションはまとめられるので、`ls -a -l` と `ls -al` は同じです。`--all` のように、`-` を2つ付ける長い名前を持つものもあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "`ls` の働き"
+            ],
+            [
+              "`ls -a`",
+              "`.` で始まる名前も出す"
+            ],
+            [
+              "`ls -l`",
+              "大きさや日時も付けて1行ずつ出す"
+            ],
+            [
+              "`ls -F`",
+              "ディレクトリの後ろに `/` を付ける"
+            ],
+            [
+              "`ls -d cafe`",
+              "中身ではなく `cafe` そのものを出す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`ls-a` のように空白を抜くと、`ls-a` という名前のコマンドを探しに行き、`command not found` になります。"
+      ]
+    },
+    {
+      "heading": "プロンプトの読み方",
+      "fold": null,
+      "paragraphs": [
+        "「合図の1行」と呼んだプロンプトは、シェルという、打った行を読み取って実行するプログラムが出しています。Linux でよく使われるシェルは bash です。形は設定で変えられ、ディストリビューション（配布される Linux の種類）でも違います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "環境",
+              "`/etc` にいるときの形"
+            ],
+            [
+              "Ubuntu",
+              "`student@pc01:/etc$`"
+            ],
+            [
+              "AlmaLinux などRHEL系",
+              "`[student@server01 etc]$`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "RHEL系の初めの設定では、場所の最後の部分だけが出ます。どこの `etc` なのかを確かめたいときは、`pwd` で全体を見ます。"
+      ]
+    },
+    {
+      "heading": "ディレクトリは1本の木",
+      "fold": null,
+      "paragraphs": [
+        "先ほど「いちばん上の `/`」と書いたものは、正確にはルートディレクトリといいます。Linux のファイルは、ディスクやUSBメモリが何台あっても、すべてこの1つの `/` から枝分かれした木の中に置かれます。端末がいま立っている場所は、カレントディレクトリ（作業ディレクトリ）と呼びます。"
+      ],
+      "blocks": [
+        {
+          "code": "/\n├── etc\n└── home\n    └── student        （ホーム。~ と書ける）\n        └── cafe\n            ├── hours.txt\n            ├── menu\n            └── staff",
+          "lang": "text"
+        },
+        {
+          "table": [
+            [
+              "書き方",
+              "指す場所"
+            ],
+            [
+              "`/`",
+              "ルートディレクトリ"
+            ],
+            [
+              "`.`",
+              "いまいる場所"
+            ],
+            [
+              "`..`",
+              "1つ上"
+            ],
+            [
+              "`~`",
+              "自分のホーム"
+            ],
+            [
+              "`cd -`",
+              "`cd` に限り、直前にいた場所"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`/` より上はありません。`/` で `cd ..` と打っても、`/` にとどまります。",
+        "取り違えやすい点：ルートディレクトリ `/`、管理者の利用者名 `root`、その人のホーム `/root` は、読み方が似ていても別のものです。"
+      ]
+    },
+    {
+      "heading": "絶対パスと相対パス",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2通りの言い方」の見分け方は、最初の1文字です。`/` で始まるものが絶対パス、それ以外が相対パスで、相対パスはカレントディレクトリを起点に読まれます。`cd` だけでなく、`ls` や `cat` に渡すパスも同じ決まりです。",
+        "`~` で始まる書き方は、シェルが `/home/student` のような絶対パスに置き換えてからコマンドに渡します。そのため、どこにいても同じ場所を指します。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`/home/student/cafe/menu` から",
+              "`hours.txt` へのパス"
+            ],
+            [
+              "絶対パス",
+              "`/home/student/cafe/hours.txt`"
+            ],
+            [
+              "相対パス",
+              "`../hours.txt`"
+            ],
+            [
+              "`~` を使う",
+              "`~/cafe/hours.txt`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`cd /menu` と `cd menu` は別の場所です。先頭に `/` を付けると、いまいる場所と関係なく、ルートディレクトリのすぐ下を探します。",
+        "相対パスの `..` は途中にも書けます。`../../etc` なら、2つ上へ出てから `etc` に入る道順です。"
+      ]
+    },
+    {
+      "heading": "cat と less",
+      "fold": null,
+      "paragraphs": [
+        "「そのまま画面に出す」と説明した `cat` の本来の仕事は、受け取ったファイルを順につなげて（concatenate）出力することです。1つだけ渡せば、中身の表示になります。`cat -n` なら行番号が付きます。",
+        "`less` は、画面1枚ずつ表示するページャーという種類のプログラムです。ファイルを書きかえることはないので、設定ファイルを見るだけのときも安心して使えます。`man` で開く手引きも、同じキーで読めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`less` のキー",
+              "働き"
+            ],
+            [
+              "スペース・`b`",
+              "次の画面・前の画面"
+            ],
+            [
+              "Enter・`k`",
+              "1行進む・1行戻る"
+            ],
+            [
+              "`g`・`G`",
+              "先頭へ・末尾へ"
+            ],
+            [
+              "`/`言葉",
+              "下へ向かって探す"
+            ],
+            [
+              "`n`・`N`",
+              "次の候補・逆向きの候補"
+            ],
+            [
+              "`q`",
+              "終わる"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "返ってくるエラーの読み方",
+      "fold": null,
+      "paragraphs": [
+        "「見つからない」という知らせには、見つからなかった物の違いがあります。正確には、行の先頭にだれが困ったのか、最後に理由が書かれています。英語でも決まった文なので、形で覚えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "最後の文",
+              "起きたこと"
+            ],
+            [
+              "`command not found`",
+              "その名前のコマンドが無い"
+            ],
+            [
+              "`No such file or directory`",
+              "その場所にファイルやディレクトリが無い"
+            ],
+            [
+              "`Not a directory`",
+              "ファイルに `cd` しようとした"
+            ],
+            [
+              "`Is a directory`",
+              "`cat` にディレクトリを渡した"
+            ],
+            [
+              "`Permission denied`",
+              "見たり入ったりする許可が無い"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`No such file or directory` が出たら、まず `pwd` で場所を、次に `ls` で名前のつづりを確かめます。相対パスの起点の思い違いか、大文字と小文字の違いが、たいていの原因です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "どこにいるか分からなくなった",
+      "prompt": "あちこち移動して迷子になった。`/etc` の中らしい。ここから1行で、ホームの下の `cafe/menu` に移りたい。",
+      "steps": [
+        "まず `pwd` で、いまの場所を確かめます。",
+        "`cafe/menu` という相対パスだと、`/etc/cafe/menu` を探してしまいます。",
+        "どこからでも通じる書き方にするため、ホームを表す `~` から始めます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ pwd\n/etc\n$ cd ~/cafe/menu\n$ pwd\n/home/student/cafe/menu",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe",
+            "cwd": "/etc"
+          }
+        }
+      ],
+      "answer": "`cd ~/cafe/menu`"
+    },
+    {
+      "title": "隣のディレクトリをのぞく",
+      "prompt": "いま `/home/student/cafe/staff` にいる。移動しないで、隣の `menu` に何があるかを見て、`drinks.txt` を読みたい。",
+      "steps": [
+        "隣へは、1つ上に出てから入ります。道順は `../menu` です。",
+        "`ls` にも `cat` にも、この相対パスをそのまま渡せます。",
+        "見るだけなら `cd` は要りません。終わったあとも、立っている場所は `staff` のままです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls ../menu\ndrinks.txt  food.txt\n$ cat ../menu/drinks.txt\ncoffee",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe",
+            "cwd": "/home/student/cafe/staff"
+          }
+        }
+      ],
+      "answer": "`ls ../menu` で見て、`cat ../menu/drinks.txt` で読む"
+    },
+    {
+      "title": "あるはずのメモが見えない",
+      "prompt": "`cafe` に Wi-Fi のメモを置いたと聞いたのに、`ls` には出てこない。探して読みたい。",
+      "steps": [
+        "`.` で始まる名前かもしれないので、`ls -a` で見直します。",
+        "`.note` が見つかりました。`.` と `..` は、いまの場所と1つ上を表す決まった名前で、どのディレクトリにもあります。",
+        "名前の先頭の `.` も含めて、`cat` に渡します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -a cafe\n.  ..  .note  hours.txt  menu  staff\n$ cat cafe/.note\nwifi: ask Mori",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe"
+          }
+        }
+      ],
+      "answer": "`ls -a cafe` で見つけて、`cat cafe/.note` で読む"
+    }
+  ],
+  "summary": [
+    "プロンプトは入力待ちの合図で、だれが・どのコンピューターの・どこにいるかと、管理者（`#`）かどうかを示す。",
+    "`pwd` で場所を知り、`ls` で中を見て、`cd` で移る。`..` は1つ上、`cd` だけならホームへ帰る。",
+    "`/` で始まれば絶対パス、それ以外はいまいる場所からの相対パス。短いファイルは `cat`、長いファイルは `less`（終わりは `q`）で読む。"
+  ]
+}

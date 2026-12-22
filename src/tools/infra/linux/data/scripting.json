@@ -1,3 +1,441 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "scripting-001",
+      "item": "environment",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`alias rm='rm -i'` が設定されているので、`rm` を使うと毎回確認される。このエイリアスは残したまま、今回だけ確認なしで `old.txt`（自分の書き込めるファイル）を消したい。どれを打てばよいか。",
+      "choices": [
+        "`rm old.txt`",
+        "`\\rm old.txt`",
+        "`unalias rm; rm old.txt`",
+        "`alias rm old.txt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "頭に `\\` を付けると、その回だけエイリアスへの置き換えが行われず、元の `rm` が動きます。`unalias rm` でも確認は出なくなりますが、エイリアスそのものが消えてしまいます。`alias rm old.txt` は、`rm` と `old.txt` というエイリアスの中身を表示しようとするだけです。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; echo x > old.txt; chown student: old.txt",
+        "lines": [
+          "alias rm='rm -i'"
+        ],
+        "test": "[ ! -e /home/student/old.txt ]",
+        "shell": "alias rm"
+      }
+    },
+    {
+      "id": "scripting-002",
+      "item": "environment",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "あるユーザーのホームディレクトリに、`~/.bash_profile` と `~/.profile` の両方がある。どちらも、もう一方を呼び出す行は書かれていない。このユーザーが bash のログインシェルを始めたとき、読まれるものはどれか。",
+      "choices": [
+        "`~/.profile` だけ",
+        "`~/.profile` のあとに `~/.bash_profile`",
+        "`~/.bash_profile` のあとに `~/.profile`",
+        "`~/.bash_profile` だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "ログインシェルは `~/.bash_profile`、`~/.bash_login`、`~/.profile` の順に探し、最初に見つかった1つだけを読みます。`~/.bash_profile` があるので、`~/.profile` は読まれません。両方の設定を使いたいときは、`~/.bash_profile` の中に `. ~/.profile` と書きます。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "cd /home/student; echo 'export READ=\"$READ B\"' > .bash_profile; echo 'export READ=\"$READ P\"' > .profile",
+        "run": "sudo -iu student printenv READ",
+        "values": [
+          "P",
+          "P B",
+          "B P",
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "scripting-003",
+      "item": "environment",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "自作のコマンド `report` が、実行できる状態で `/home/student/tools` にある。今のシェルで `report` と名前だけで実行でき、`sort` などほかのコマンドもこれまでどおり使えるようにするものはどれか。",
+      "choices": [
+        "`PATH=$PATH:/home/student/tools`",
+        "`PATH=/home/student/tools`",
+        "`PATH=$PATH:/home/student/tools/report`",
+        "`PATH=PATH:/home/student/tools`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`PATH` には、コマンドの入っているディレクトリを `:` で区切って並べます。今の並びを `$PATH` で残し、その後ろに足します。`$PATH` を書かない2つでは、`/usr/bin` などが並びから消えて `sort` が見つからなくなります。ファイルそのものの名前を足しても、その中は探せません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; mkdir tools; printf '#!/bin/bash\\necho ok\\n' > tools/report; chmod +x tools/report; chown -R student: tools",
+        "shell": "command -v report > /dev/null && command -v sort > /dev/null"
+      }
+    },
+    {
+      "id": "scripting-004",
+      "item": "environment",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`set.sh` には `color=blue` という1行だけが書かれている。次の3行を順に実行したとき、`echo` が表示する2つの値はどれか。",
+      "blocks": [
+        {
+          "code": "color=red\nbash set.sh ; echo $color\n. ./set.sh ; echo $color",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "1回目 `red`、2回目 `red`",
+        "1回目 `red`、2回目 `blue`",
+        "1回目 `blue`、2回目 `blue`",
+        "1回目 `blue`、2回目 `red`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`bash set.sh` は、別のシェルを立ち上げてその中で `color` を変えるので、今のシェルの値は `red` のままです。`.` は `source` と同じで、今のシェルがファイルの中身を実行します。そのため、2回目は `blue` に変わっています。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; echo 'color=blue' > set.sh; printf 'color=red\\nbash set.sh\\necho $color\\n. ./set.sh\\necho $color\\n' > all.sh",
+        "run": "source all.sh",
+        "values": [
+          "red red",
+          "red blue",
+          "blue blue",
+          "blue red"
+        ]
+      }
+    },
+    {
+      "id": "scripting-005",
+      "item": "environment",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`backup` ディレクトリはあるが、`data.txt` は無い。次の行を実行したとき、画面に出るものはどれか。",
+      "blocks": [
+        {
+          "code": "[ -d backup ] && cp data.txt backup/ || echo \"no backup dir\"",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`cp` のエラーだけ",
+        "「no backup dir」だけ",
+        "`cp` のエラーと「no backup dir」の両方",
+        "何も出ない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`[ -d backup ]` は成功するので `cp` に進み、`cp` は `data.txt` が無くて失敗します。`||` は直前に実行したコマンドの失敗を見るので、ディレクトリはあるのに「no backup dir」も出ます。`A && B || C` は「A でなければ C」ではなく、B が失敗したときも C が動きます。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir /home/student/backup; chown student: /home/student/backup",
+        "run": "[ -d backup ] && cp data.txt backup/ || echo \"no backup dir\"",
+        "values": [
+          "cp: cannot stat 'data.txt': No such file or directory",
+          "no backup dir",
+          "cp: cannot stat 'data.txt': No such file or directory no backup dir",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "scripting-006",
+      "item": "basics",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`/opt/job.sh` は1行目が `#!/bin/bash` のスクリプトで、所有者は root、権限は `-rw-r--r--` である。一般ユーザーが、権限を変えずにこのスクリプトを実行するにはどれを打てばよいか。`sudo` は使わない。",
+      "choices": [
+        "`/opt/job.sh`",
+        "`cd /opt; ./job.sh`",
+        "`cd /opt; job.sh`",
+        "`bash /opt/job.sh`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`bash` にファイルを渡す形なら、`bash` が中身を読めればよいので、読み取り権だけで動きます。パスを直接打つ形では、そのファイルに実行権が必要です。`job.sh` とだけ打つと `PATH` の中しか探さないので、見つかりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "printf '#!/bin/bash\\necho working\\n' > /opt/job.sh; chmod 644 /opt/job.sh",
+        "out": "working"
+      }
+    },
+    {
+      "id": "scripting-007",
+      "item": "basics",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次の `pick.sh` を `bash pick.sh tea \"green apple\" milk` と実行したとき、表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "#!/bin/bash\necho \"$# $2\"",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`4 green`",
+        "`3 green apple`",
+        "`4 green apple`",
+        "`3 apple`"
+      ],
+      "answerIndex": 1,
+      "explanation": "クォートで囲んだ `\"green apple\"` は1つの引数なので、引数は3つで、`$2` は `green apple` です。`$#` に、スクリプトの名前である `$0` は数えません。",
+      "check": {
+        "kind": "out",
+        "setup": "printf '#!/bin/bash\\necho \"$# $2\"\\n' > /home/student/pick.sh",
+        "run": "bash pick.sh tea \"green apple\" milk"
+      }
+    },
+    {
+      "id": "scripting-008",
+      "item": "basics",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "次の `turn.sh` を `bash turn.sh a b c d` と実行したとき、表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "#!/bin/bash\nshift 2\necho \"$1 $#\"",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`c 2`",
+        "`c 4`",
+        "`a 2`",
+        "`b 3`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`shift 2` で引数が2つ分前に詰まり、3つ目だった `c` が `$1` になります。捨てた2つは数からも減るので、`$#` は2です。`b 3` になるのは、`shift` で1つだけ詰めたときです。",
+      "check": {
+        "kind": "out",
+        "setup": "printf '#!/bin/bash\\nshift 2\\necho \"$1 $#\"\\n' > /home/student/turn.sh",
+        "run": "bash turn.sh a b c d"
+      }
+    },
+    {
+      "id": "scripting-009",
+      "item": "basics",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`/data` というディレクトリは無い。次の `check.sh` を実行した直後に `echo $?` を打つと、何が表示されるか。",
+      "blocks": [
+        {
+          "code": "#!/bin/bash\nls /data 2> /dev/null\necho checked",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`127`",
+        "`2`",
+        "`0`",
+        "`1`"
+      ],
+      "answerIndex": 2,
+      "explanation": "スクリプトの終了ステータスは、`exit` で決めなければ、最後に実行したコマンドのものになります。`ls` は失敗しますが、そのあとの `echo` が成功するので0です。失敗を伝えるには、`ls` の行に `|| exit 1` などを付けます。",
+      "check": {
+        "kind": "out",
+        "setup": "printf '#!/bin/bash\\nls /data 2> /dev/null\\necho checked\\n' > /home/student/check.sh",
+        "lines": [
+          "bash check.sh"
+        ],
+        "run": "echo $?"
+      }
+    },
+    {
+      "id": "scripting-010",
+      "item": "basics",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`size.sh` は、渡されたファイルの行数を表示するスクリプトである。空白を含む名前のファイルを渡すと失敗するので `-x` を付けて実行したら、次のように表示された。`size.sh` の2行目をどう直せばよいか。",
+      "blocks": [
+        {
+          "code": "$ cat size.sh\n#!/bin/bash\nwc -l $1\n$ bash -x size.sh \"my report.txt\"\n+ wc -l my report.txt\nwc: my: No such file or directory\nwc: report.txt: No such file or directory\n0 total",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf 'a\\nb\\n' > 'my report.txt'; printf '#!/bin/bash\\nwc -l $1\\n' > size.sh; chown student: *"
+          }
+        }
+      ],
+      "choices": [
+        "`wc -l '$1'`",
+        "`wc -l $@`",
+        "`wc -l \"$1\"`",
+        "`wc -l $1 $2`"
+      ],
+      "answerIndex": 2,
+      "explanation": "足あとの `wc -l my report.txt` では、名前が `my` と `report.txt` の2つに分かれています。ダブルクォートで囲むと、中身に置き換わったあとも1つの言葉のままです。シングルクォートでは置き換えそのものが起きず、`$1` という名前のファイルを探してしまいます。",
+      "check": {
+        "kind": "choice",
+        "commands": [
+          "printf \"#\\nwc -l '\\$1'\\n\" > size.sh; bash size.sh 'my report.txt'",
+          "printf '#\\nwc -l $@\\n' > size.sh; bash size.sh 'my report.txt'",
+          "printf '#\\nwc -l \"$1\"\\n' > size.sh; bash size.sh 'my report.txt'",
+          "printf '#\\nwc -l $1 $2\\n' > size.sh; bash size.sh 'my report.txt'"
+        ],
+        "setup": "cd /home/student; printf 'a\\nb\\n' > 'my report.txt'; chown student: 'my report.txt'",
+        "out": "2 my report.txt"
+      }
+    },
+    {
+      "id": "scripting-011",
+      "item": "control",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "次のスクリプトを実行したとき、表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "n=0\nfor i in 1 2 3 4; do\n  n=$((n + i))\ndone\necho \"$n\"",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`4`",
+        "`0`",
+        "`1234`",
+        "`10`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`i` に1、2、3、4が順に入り、そのたびに `n` に足されるので、1＋2＋3＋4で10です。`$(( ))` の中は数の足し算で、文字をつなぐわけではありません。`4` になるのは、`n` に足さずに `n=$i` と書いたときです。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '%s\\n' 'n=0\nfor i in 1 2 3 4; do\n  n=$((n + i))\ndone\necho \"$n\"' > s.sh; chown student: s.sh",
+        "run": "bash s.sh"
+      }
+    },
+    {
+      "id": "scripting-012",
+      "item": "control",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "次の `type.sh` を `bash type.sh data.tar.gz` と実行したとき、表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "#!/bin/bash\ncase \"$1\" in\n  *.gz) echo gzip ;;\n  *.tar.gz) echo archive ;;\n  data*) echo data ;;\n  *) echo other ;;\nesac",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`archive` だけ",
+        "`gzip` だけ",
+        "`gzip` と `archive` と `data`",
+        "`data` だけ"
+      ],
+      "answerIndex": 1,
+      "explanation": "`case` は上から順に比べ、最初に合った形だけを実行して終わります。`data.tar.gz` は `*.gz` に合うので、`gzip` です。`*.tar.gz` のほうが細かい形でも、下にあるので届きません。使いたいなら `*.gz` より上に書きます。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '%s\\n' '#!/bin/bash\ncase \"$1\" in\n  *.gz) echo gzip ;;\n  *.tar.gz) echo archive ;;\n  data*) echo data ;;\n  *) echo other ;;\nesac' > type.sh; chown student: type.sh",
+        "run": "bash type.sh data.tar.gz",
+        "values": [
+          "archive",
+          "gzip",
+          "gzip archive data",
+          "data"
+        ]
+      }
+    },
+    {
+      "id": "scripting-013",
+      "item": "control",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "変数 `n` には、記録にあったエラーの件数が整数で入っている。件数が5を超えたとき（5は含まない）だけ `then` に進む書き方はどれか。",
+      "choices": [
+        "`if [ \"$n\" -gt 5 ]; then`",
+        "`if [ \"$n\" > 5 ]; then`",
+        "`if [ \"$n\" -ge 5 ]; then`",
+        "`if [\"$n\" -gt 5]; then`"
+      ],
+      "answerIndex": 0,
+      "explanation": "数の「より大きい」は `-gt` です。`-ge` は5も含みます。`[ ]` の中の `>` はリダイレクトなので、`5` という名前のファイルを作るだけで、件数に関係なく成功します。かっこの内側に空白が無いと、`[` というコマンドとして読まれません。",
+      "check": {
+        "kind": "choice",
+        "commands": [
+          "for n in 3 5 6 10; do if [ \"$n\" -gt 5 ]; then echo $n; fi; done",
+          "for n in 3 5 6 10; do if [ \"$n\" > 5 ]; then echo $n; fi; done",
+          "for n in 3 5 6 10; do if [ \"$n\" -ge 5 ]; then echo $n; fi; done",
+          "for n in 3 5 6 10; do if [\"$n\" -gt 5]; then echo $n; fi; done"
+        ],
+        "out": "6 10"
+      }
+    },
+    {
+      "id": "scripting-014",
+      "item": "control",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "次のスクリプトを実行したとき、表示される数はどれか。",
+      "blocks": [
+        {
+          "code": "#!/bin/bash\nbig() { [ \"$1\" -ge 100 ]; }\nfor p in 80 100 120; do\n  big \"$p\" || continue\n  echo \"$p\"\ndone",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "80 だけ",
+        "80 と 100 と 120",
+        "100 と 120",
+        "120 だけ"
+      ],
+      "answerIndex": 2,
+      "explanation": "関数 `big` の終了ステータスは、最後に実行した `[ \"$1\" -ge 100 ]` のものです。80 では失敗なので `||` の先の `continue` が動き、`echo` を飛ばして次の回へ進みます。100 は「100以上」に含まれるので成功し、表示されます。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; printf '%s\\n' '#!/bin/bash\nbig() { [ \"$1\" -ge 100 ]; }\nfor p in 80 100 120; do\n  big \"$p\" || continue\n  echo \"$p\"\ndone' > b.sh; chown student: b.sh",
+        "run": "bash b.sh",
+        "values": [
+          "80",
+          "80 100 120",
+          "100 120",
+          "120"
+        ]
+      }
+    },
+    {
+      "id": "scripting-015",
+      "item": "control",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "次の `run.sh` は、AlmaLinux 9 では `./run.sh prod` で動いたが、Ubuntu 24.04 に写して同じように実行すると `[[: not found` と表示された。原因と直し方の組み合わせとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "#!/bin/sh\nif [[ $1 == prod ]]; then\n  echo \"production\"\nfi",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "写したときに実行権が外れたので、`chmod u+x run.sh` を打つ",
+        "`[[` が `PATH` に無いので、`PATH` に `/usr/bin` を足す",
+        "`/bin/sh` が `bash` ではないので、1行目を `#!/bin/bash` にする",
+        "`$1` がクォートで囲まれていないので、`\"$1\"` に直す"
+      ],
+      "answerIndex": 2,
+      "explanation": "Ubuntu の `/bin/sh` は `dash` で、`bash` の文法である `[[ ]]` を知りません。AlmaLinux の `/bin/sh` は `bash` なので動いていました。実行権が無ければ、`Permission denied` になります。`[[` はファイルではなく `bash` の文法なので、`PATH` を変えても見つかりません。"
+    }
+  ]
 }

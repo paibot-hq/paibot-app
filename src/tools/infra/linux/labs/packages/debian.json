@@ -1,0 +1,154 @@
+{
+  "demos": {
+    "update": {
+      "title": "目録と中身",
+      "unreal": "本物のコンテナは作ったときに最新の版まで上げてあり、待っている更新が無い",
+      "tasks": [
+        {
+          "ask": "まず、手元の目録を取り直してみましょう。",
+          "hint": "`apt` のあとは `update` です。管理者の権限が要ります。",
+          "answer": "sudo apt update",
+          "check": {
+            "state": "[ \"$(apt list --upgradable 2>/dev/null | wc -l)\" -gt 1 ] || [ \"$(dpkg-query -W -f '${Version}' curl)\" != 8.5.0-2ubuntu10 ]"
+          },
+          "done": "最後の行に、更新できるパッケージの数が出ました。まだ、何も入れ替わっていません。"
+        },
+        {
+          "ask": "更新を待っているパッケージの一覧を見ましょう。",
+          "hint": "`apt list` に `--upgradable` を付けます。",
+          "answer": "apt list --upgradable",
+          "check": {
+            "out": true
+          },
+          "done": "`upgradable from` の後ろが、今入っている古い版です。"
+        },
+        {
+          "ask": "全部を新しい版に入れ替えましょう。",
+          "hint": "`update` ではなく `upgrade` です。途中の質問には `y` と答えます。",
+          "answer": "sudo apt upgrade -y",
+          "check": {
+            "state": "[ \"$(dpkg-query -W -f '${Version}' curl)\" != 8.5.0-2ubuntu10 ] && [ \"$(apt list --upgradable 2>/dev/null | wc -l)\" -le 1 ]"
+          },
+          "done": "ここで初めて中身が入れ替わりました。もう一度一覧を出すと、空になっています。"
+        }
+      ]
+    },
+    "timezone": {
+      "title": "時刻の地域を答え直す",
+      "unreal": "質問の画面の形は、入っている debconf の部品で変わる",
+      "setup": "ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime; echo Etc/UTC > /etc/timezone",
+      "tasks": [
+        {
+          "ask": "`date` で、今の時刻の地域を見てみましょう。",
+          "hint": "`date` とだけ打ちます。",
+          "answer": "date",
+          "check": {
+            "ran": "^date\\b"
+          },
+          "done": "`UTC` と出ました。日本の時刻とは9時間ずれています。"
+        },
+        {
+          "ask": "`tzdata` の質問に答え直して、アジアの東京を選びましょう。",
+          "hint": "`sudo dpkg-reconfigure tzdata` と打ち、`Asia` の番号、`Tokyo` の番号の順に答えます。",
+          "answer": {
+            "run": "sudo dpkg-reconfigure tzdata",
+            "type": [
+              "5",
+              "78"
+            ]
+          },
+          "check": {
+            "state": "readlink /etc/localtime | grep -q Asia/Tokyo$"
+          },
+          "done": "設定が書き直されました。`date` と打つと、`JST` に変わっています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだパソコンの道具をそろえる",
+    "intro": "前の担当者から Ubuntu のパソコンを引き継ぎました。足りない道具を入れ、残りものを片づけてください。",
+    "setup": "apt-get install -y screen >/dev/null 2>&1; apt-get remove -y screen >/dev/null 2>&1; cd /home/student; apt-get download sl >/dev/null 2>&1; chown student: *.deb; :",
+    "tasks": [
+      {
+        "ask": "しばらく使われていなかったパソコンです。何かを入れる前に、パッケージの目録を新しくしてください。",
+        "hint": "入れ替えるのは中身ではなく目録なので、`upgrade` ではありません。",
+        "answer": "sudo apt update",
+        "check": {
+          "ran": "\\bapt(-get)?\\s+(-\\S+\\s+)*update\\b"
+        },
+        "done": "配布元から、新しい目録が届きました。"
+      },
+      {
+        "ask": "フォルダーごとの使用量を、画面で見て回れる道具がほしいです。説明に `disk usage viewer` という言葉が入ったパッケージを探して、入れてください。",
+        "hint": "`apt-cache search` か `apt search` に、言葉を引用符で囲んで渡します。見つかった名前を `install` します。",
+        "answer": [
+          "apt-cache search 'disk usage viewer'",
+          "sudo apt install -y ncdu"
+        ],
+        "check": {
+          "state": "dpkg -s ncdu 2>/dev/null | grep -q '^Status: install ok installed'"
+        },
+        "done": "`ncdu` が入りました。名前を知らなくても、説明の言葉から見つけられます。"
+      },
+      {
+        "ask": "`/usr/bin/pstree` というコマンドが便利だったので、別のパソコンにも入れたいです。これを置いたのがどのパッケージか、`dpkg` で表示してください。",
+        "hint": "ファイルから持ち主を探すのは、大文字のオプションです。",
+        "answer": "dpkg -S /usr/bin/pstree",
+        "check": {
+          "out": true
+        },
+        "done": "コロンの前の `psmisc` がパッケージの名前です。別のパソコンでは、この名前で入れます。"
+      },
+      {
+        "ask": "ホームに `sl_5.02-1_amd64.deb` というファイルが残っています。足りない部品も一緒に取り寄せながら、このパッケージを使える状態にしてください。",
+        "hint": "`dpkg -i` だけでは部品が足りずに止まります。`apt install` に、`./` で始まるファイルの場所を渡します。",
+        "answer": "sudo apt install -y ./sl_5.02-1_amd64.deb",
+        "check": {
+          "state": "dpkg -s sl 2>/dev/null | grep -q '^Status: install ok installed'"
+        },
+        "done": "`libncurses6` という部品も一緒に入りました。`sl` と打つと、汽車が走ります。"
+      },
+      {
+        "ask": "前の担当者が `screen` を外したとき、設定ファイルの `/etc/screenrc` が残ったままになりました。`dpkg -l screen` の行も出なくなるように、パッケージの設定ごと消してください。",
+        "hint": "`remove` では設定が残ります。設定まで消す、別の言葉を使います。",
+        "answer": "sudo apt purge -y screen",
+        "check": {
+          "state": "! dpkg -s screen >/dev/null 2>&1 && [ ! -e /etc/screenrc ]"
+        },
+        "done": "`rc` の行も設定ファイルも消えました。ファイルだけを `rm` で消すと、台帳の記録は残ってしまいます。"
+      }
+    ],
+    "ignore": [
+      "<cr>",
+      [
+        "\\x1b7[^\\x1b]*(\\x1b8|$)",
+        ""
+      ],
+      [
+        "^\\s*8(?=[A-Z])",
+        ""
+      ],
+      [
+        "^(Hit|Get|Ign|Fetched|\\(Reading database|debconf: delaying|removed ).*$",
+        ""
+      ],
+      [
+        "^(Note, selecting|\\d+ packages? can be|All packages are).*$",
+        ""
+      ],
+      [
+        "and \\d+ not upgraded",
+        ""
+      ],
+      [
+        "^78$|\\x1b[78]",
+        ""
+      ],
+      [
+        "\\n+",
+        "\n"
+      ]
+    ]
+  }
+}

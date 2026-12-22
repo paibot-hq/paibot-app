@@ -1,3 +1,352 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "setup-001",
+      "item": "access",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "SSH の公開鍵認証で、利用者がサーバーにログインできるようにする。鍵の置き方として正しいものはどれか。",
+      "choices": [
+        "秘密鍵をサーバーに登録し、公開鍵は手元に置く",
+        "秘密鍵も公開鍵もサーバーに登録し、手元からは消す",
+        "公開鍵をサーバーに登録し、秘密鍵は手元に置く",
+        "ログインのたびに、手元の秘密鍵をサーバーに送る"
+      ],
+      "answerIndex": 2,
+      "explanation": "サーバーに置くのは、見られても困らない公開鍵だけです。ログインのときは、手元の秘密鍵で署名を作って送り、サーバーが公開鍵で確かめます。秘密鍵そのものは、登録するときもログインするときも、手元から出しません。"
+    },
+    {
+      "id": "setup-002",
+      "item": "access",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "サーバー 192.168.1.20 の `sshd` は、22番ではなく2222番のポートだけで待っている。pc01 から、利用者 student として、パスワードでログインするコマンドはどれか。",
+      "choices": [
+        "`ssh -p 2222 student@192.168.1.20`",
+        "`ssh student@192.168.1.20:2222`",
+        "`ssh -i 2222 student@192.168.1.20`",
+        "`ssh student@192.168.1.20 2222`"
+      ],
+      "answerIndex": 0,
+      "explanation": "ポートは `-p` で指定します。`:2222` と続けて書くと、全体が相手の名前と受け取られて見つかりません。`-i` は秘密鍵のファイルを選ぶオプションです。相手の名前の後ろに書いたものは、向こうで動かすコマンドになり、つなぐ先は22番のままです。",
+      "check": {
+        "kind": "choice",
+        "setup": {
+          "server01": "echo 'Port 2222' > /etc/ssh/sshd_config.d/10-port.conf; firewall-cmd -q --add-port=2222/tcp > /dev/null; systemctl restart sshd"
+        },
+        "type": [
+          "yes",
+          "student",
+          "exit"
+        ],
+        "test": "[ -s /home/student/.ssh/known_hosts ]",
+        "unreal": "server01 が要る"
+      }
+    },
+    {
+      "id": "setup-003",
+      "item": "access",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "student は、pc01 から `ssh server01` で入り、向こうのシェルで `bash` と打ってもう1つシェルを始めた。ここで `exit` を1回だけ打つと、次に打つコマンドはどこで動くか。",
+      "choices": [
+        "pc01 の、`ssh` を打ったシェル",
+        "server01 の、ログインしたときのシェル",
+        "pc01 の、新しく始まったシェル",
+        "どこでも動かない。接続が切れて端末が閉じる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`exit` は、いまのシェルを1つだけ終わらせます。終わるのは、あとから始めた `bash` なので、戻る先は server01 にログインしたときのシェルです。もう1回 `exit` と打つと、そこで接続が閉じて pc01 に戻ります。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          {
+            "run": "ssh server01 true",
+            "type": [
+              "yes",
+              "student"
+            ]
+          }
+        ],
+        "run": "ssh server01 'bash -c exit; hostname'",
+        "type": [
+          "student"
+        ],
+        "values": [
+          "pc01",
+          "server01",
+          "localhost",
+          ""
+        ],
+        "ignore": [
+          "^.*password: *\\n?"
+        ],
+        "unreal": "server01 が要る"
+      }
+    },
+    {
+      "id": "setup-004",
+      "item": "access",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "pc01 を、いまから30分後に再起動する予約をしたい。作業中のほかの利用者にも知らせが出るようにする。適切なものはどれか。",
+      "choices": [
+        "`sudo shutdown -h +30`",
+        "`sudo reboot +30`",
+        "`sudo shutdown -c +30`",
+        "`sudo shutdown -r +30`"
+      ],
+      "answerIndex": 3,
+      "explanation": "時刻を予約して知らせも出すのは `shutdown` で、再起動は `-r`、30分後は `+30` です。`-h` では、30分後に電源が切れてしまいます。`-c` は予約の取り消しです。`reboot` は予約をする命令ではないので、時刻を待ってはくれません。",
+      "check": {
+        "kind": "choice",
+        "test": "grep -q MODE=reboot /run/systemd/shutdown/scheduled",
+        "unreal": "本物では、コンテナが再起動して消えてしまう"
+      }
+    },
+    {
+      "id": "setup-005",
+      "item": "access",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "別の拠点にある、1台の物理サーバーに `ssh` で入り、再起動するつもりで `sudo poweroff` と打ってしまった。接続は切れ、サーバーの電源も切れた。もう一度動かすために必要なことはどれか。",
+      "choices": [
+        "数分待って、`ssh` でつなぎ直す",
+        "手元から `ssh` で `sudo reboot` を送る",
+        "現地か遠隔の管理装置から電源を入れる",
+        "手元で `sudo shutdown -c` を打って取り消す"
+      ],
+      "answerIndex": 2,
+      "explanation": "`ssh` でつなぐには、相手の Linux と `sshd` が動いている必要があります。電源が切れていると、待ってもつながらず、`reboot` も届きません。`shutdown -c` が取り消せるのは、まだ実行されていない予約だけで、しかも打った機械自身の予約です。再起動だけなら、`sudo reboot` か `sudo shutdown -r now` と打つべきでした。"
+    },
+    {
+      "id": "setup-006",
+      "item": "install",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "ISOイメージを正しく書き込んだUSBメモリを挿して電源を入れ直したが、内蔵ディスクに前から入っているOSが、いつもどおり起動した。最初に確かめることとして最も適切なものはどれか。",
+      "choices": [
+        "内蔵ディスクに、2つめの OS を入れる空きがあるか",
+        "UEFI の設定で、USBメモリの起動の順番が内蔵ディスクより上にあるか",
+        "USBメモリの中のファイルに、実行の権限が付いているか",
+        "インストールする Linux のホスト名が、ほかの機械と重なっていないか"
+      ],
+      "answerIndex": 1,
+      "explanation": "ファームウェアは、決められた順番に起動できるものを探し、最初に見つけたものへ進みます。内蔵ディスクが上にあれば、USBメモリまで順番が回ってきません。設定で順番を変えるか、起動メニューで今回だけUSBを選びます。ディスクの空きやホスト名が関わるのは、インストーラーが始まったあとです。"
+    },
+    {
+      "id": "setup-007",
+      "item": "install",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "pc01（Ubuntu 24.04）で、いま動いているカーネルのリリース番号だけを表示したい。適切なコマンドはどれか。",
+      "choices": [
+        "`uname -m`",
+        "`cat /etc/os-release`",
+        "`uname -r`",
+        "`cat /etc/hostname`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`uname -r` は、動いているカーネルのリリース番号（`6.8.0-90-generic` など）を出します。`uname -m` が出すのは CPU の種類です。`/etc/os-release` にあるのは Ubuntu という詰め合わせの名前と版で、カーネルの番号は載っていません。`/etc/hostname` はホスト名です。",
+      "check": {
+        "kind": "choice",
+        "out": "6.8.0-90-generic",
+        "unreal": "コンテナのカーネルは、土台のコンピューターのもの"
+      }
+    },
+    {
+      "id": "setup-008",
+      "item": "install",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "pc01 で `lsblk` を見ると、次のようだった。`sdd` は、空にしてよいUSBメモリである。ホームにある `linux.iso` を、このUSBメモリから起動できるように書き込むコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "$ lsblk -o NAME,SIZE,RM,TRAN,MOUNTPOINTS\nNAME    SIZE RM TRAN MOUNTPOINTS\nsda      40G  0\n├─sda1  512M  0      /boot/efi\n└─sda2 39.5G  0      /\nsdb      10G  0\nsdc       5G  0\nsdd       2G  1 usb\n└─sdd1    2G  1\nsr0    1024M  1 ata",
+          "lang": "shell",
+          "run": {
+            "setup": "practice-usb plug > /dev/null",
+            "unreal": "USB メモリは練習用のしかけ"
+          }
+        }
+      ],
+      "choices": [
+        "`sudo dd if=linux.iso of=/dev/sdd bs=4M`",
+        "`sudo dd if=linux.iso of=/dev/sdd1 bs=4M`",
+        "`sudo dd if=linux.iso of=/dev/sda bs=4M`",
+        "`sudo dd if=/dev/sdd of=linux.iso bs=4M`"
+      ],
+      "answerIndex": 0,
+      "explanation": "ISOには区画の表と起動のしくみも入っているので、区画 `sdd1` ではなく、ディスク全体の `/dev/sdd` に先頭から書きます。`of=/dev/sda` は、動いている本体のディスクを上書きし、次から起動できなくします。`if=` と `of=` を逆にすると、USBメモリの中身で `linux.iso` を上書きしてしまいます。`dd` は、どの場合も確認を求めません。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; seq 40000 > linux.iso; sha256sum linux.iso > /root/sum; chown student: linux.iso; practice-usb plug > /dev/null",
+        "test": "[ -b /dev/sdd ] && [ ! -b /dev/sdd1 ] && cd /home/student && sha256sum -c /root/sum",
+        "unreal": "USB メモリは練習用のしかけ"
+      }
+    },
+    {
+      "id": "setup-009",
+      "item": "install",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`/etc/hostname` に `pc01` と書かれている pc01 で、次の2行を順に実行した。再起動してログインしたあと、`hostname` は何を表示するか。",
+      "blocks": [
+        {
+          "code": "sudo hostname web01\nsudo reboot",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`web01`",
+        "`localhost`",
+        "何も表示されない",
+        "`pc01`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`sudo hostname 名前` が変えるのは、カーネルがいま使っている名前だけです。起動のときには `/etc/hostname` が読まれるので、`pc01` に戻ります。残る形で変えるなら、ファイルにも書いてくれる `sudo hostnamectl set-hostname web01` を使います。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sudo hostname web01",
+          "sudo reboot"
+        ],
+        "run": "hostname",
+        "unreal": "コンテナの名前は、外から決められている"
+      }
+    },
+    {
+      "id": "setup-010",
+      "item": "install",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "遠くの部屋に置き、SSH だけで操作するサーバーに Linux を入れる。メモリは 1GB、4年間は入れ直さずに安全の更新を受けたい。また、アプリの記録（`/var/log`）が増えすぎても、`/` の空きがなくならないようにしたい。すべてを満たす計画はどれか。",
+      "choices": [
+        "Ubuntu LTS を、デスクトップなしで入れ、`/` だけを1つの区画にする",
+        "半年ごとに出る Ubuntu を、デスクトップなしで入れ、`/` と `/var` を分ける",
+        "Ubuntu LTS を、デスクトップなしで入れ、`/` と `/var` を分ける",
+        "Ubuntu LTS を、デスクトップ付きで入れ、`/` と `/var` を分ける"
+      ],
+      "answerIndex": 2,
+      "explanation": "LTS は標準で5年の保守があるので、4年の条件を満たします。半年ごとの版は保守が1年に満たず、途中で入れ替えが要ります。`/` だけの区画では、`/var/log` が増えると `/` の空きもなくなります。SSH だけで使うなら、デスクトップは少ないメモリを圧迫するだけなので入れません。"
+    },
+    {
+      "id": "setup-011",
+      "item": "desktop",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "KDE Plasma を使っている PC で、電源を入れても、利用者名とパスワードを入れる画面が現れず、文字だけのログインになった。文字のほうからはログインでき、Plasma のファイルもそろっている。まず状態を調べるべきソフトはどれか。",
+      "choices": [
+        "XWayland",
+        "KWin",
+        "SDDM",
+        "Mutter"
+      ],
+      "answerIndex": 2,
+      "explanation": "ログイン画面を出し、利用者を確かめてセッションを始めるのはディスプレイマネージャで、ここでは SDDM です。KWin は、セッションが始まってから窓を合成するコンポジタです。Mutter は GNOME のコンポジタ、XWayland は X11 のアプリのための通訳で、どちらもログイン画面を出す役目ではありません。"
+    },
+    {
+      "id": "setup-012",
+      "item": "desktop",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Wayland で動く GNOME にログインし、X11 だけに対応した古い画像編集アプリを起動した。ふつうはどうなるか。",
+      "choices": [
+        "XWayland を通して、ほかの窓と並んで表示される",
+        "GNOME が X11 のセッションに切り替わり、表示される",
+        "アプリが Wayland 用に変換され、次からは直接表示される",
+        "X サーバーが無いので、エラーになり表示されない"
+      ],
+      "answerIndex": 0,
+      "explanation": "Wayland のコンポジタは、X11 のアプリのために XWayland という X サーバーを用意します。アプリから見ると本物の X サーバーなので、そのまま動きます。ログイン中にセッションの種類が切り替わることも、アプリが書き換えられることもありません。"
+    },
+    {
+      "id": "setup-013",
+      "item": "desktop",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "デスクトップの端末アプリで環境変数を調べたら、次のように出た。ここから、X11 だけに対応したアプリを起動する。アプリがつなぐ先はどれか。",
+      "blocks": [
+        {
+          "code": "$ env | grep -E 'DISPLAY|SESSION_TYPE'\nXDG_SESSION_TYPE=wayland\nWAYLAND_DISPLAY=wayland-0\nDISPLAY=:0",
+          "lang": "shell",
+          "run": {
+            "skip": "練習用のコンピューターには、窓の出る画面が無い"
+          }
+        }
+      ],
+      "choices": [
+        "`wayland-0` のコンポジタに、直接つなぐ",
+        "ホスト名が無いので、つなぐ先が決まらない",
+        "ネットワークごしに、ほかの PC の画面へつなぐ",
+        "`:0` で待っている XWayland へつなぐ"
+      ],
+      "answerIndex": 3,
+      "explanation": "X11 のアプリが見るのは `DISPLAY` で、`WAYLAND_DISPLAY` は使いません。セッションが Wayland なので、`:0` の X サーバーの役は XWayland が務めています。ホスト名を省いた `:0` は、同じコンピューターの0番のディスプレイという意味です。"
+    },
+    {
+      "id": "setup-014",
+      "item": "desktop",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`bash` で作業している。変数 `DISPLAY` は、いま設定されていない。このあと同じシェルから起動する X11 のアプリすべてに、`:1` の画面を使わせたい。1回だけ打っておくコマンドはどれか。",
+      "choices": [
+        "`DISPLAY=:1`",
+        "`export DISPLAY=:1`",
+        "`env DISPLAY=:1`",
+        "`export WAYLAND_DISPLAY=:1`"
+      ],
+      "answerIndex": 1,
+      "explanation": "起動するアプリに値を引き継がせるには、`export` で環境変数にします。`DISPLAY=:1` だけだと、シェルの中の変数になるだけで、アプリには渡りません。`env DISPLAY=:1` は、その1回の `env` に渡して一覧を表示するだけです。X11 のアプリは `WAYLAND_DISPLAY` を見ません。",
+      "check": {
+        "kind": "choice",
+        "shell": "bash -c '[ \"$DISPLAY\" = :1 ]'"
+      }
+    },
+    {
+      "id": "setup-015",
+      "item": "desktop",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Wayland の GNOME で、X11 だけに対応した画面録画アプリを使った。同じ X11 用の電卓の窓は映るのに、Wayland に対応したブラウザーの窓は映らない。考えられる原因はどれか。",
+      "choices": [
+        "ブラウザーが GDM の管理の外で起動されているから",
+        "録画アプリは XWayland につながっていて、Wayland の窓を見られないから",
+        "録画アプリの `DISPLAY` が空で、画面を見つけられないから",
+        "Mutter が止まっていて、ブラウザーの窓を合成できないから"
+      ],
+      "answerIndex": 1,
+      "explanation": "X11 のアプリは XWayland につながり、そこから見えるのは同じ XWayland につながった X11 の窓だけです。Wayland のアプリの窓は、ほかのアプリからのぞけないようになっています。`DISPLAY` が空なら、録画アプリの窓も電卓も出ません。Mutter が止まっていれば、画面全体が表示されなくなります。"
+    }
+  ]
 }

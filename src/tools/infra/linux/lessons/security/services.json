@@ -1,0 +1,608 @@
+{
+  "hook": {
+    "title": "使っていないはずの入口が、外に向かって開いていた",
+    "lead": [
+      "前の担当者から、サーバーを1台引き継ぎました。仕事はWebページを見せることだけ。ところが調べてみると、だれも使っていないデータベースの入口まで、外に向かって開いています。",
+      "ネットにつながったコンピューターには、開いている入口を探す自動の通信が休みなく届きます。立てたばかりのサーバーも、AIの計算に使うマシンも例外ではありません。使わない入口は、閉めておけば破られようがありません。",
+      "この回では、開いている入口を見つけ、だれが開けたかを突き止め、止めて、最後に門番を置くところまでを自分の手でやります。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "開いている入口を、番号で数える",
+      "paragraphs": [
+        "引き継いだ server01 に入って、`ss -tln` と打ちます。1行が、相手が来るのを待っている入口1つです。入口には番号が付いていて、これをポートと呼びます。`0.0.0.0:3306` なら、3306番の入口です。",
+        "`-t` は TCP、`-l` は待ち受けているもの（LISTEN）だけ、`-n` は番号のまま見せる、という意味です。`-n` を外すと、22 は `ssh`、80 は `http` という名前に変わります。同じ番号が2行ずつあるのは、IPv4 の分と IPv6（`[::]` の行）の分です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ss -tln\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nLISTEN   0        128              0.0.0.0:22            0.0.0.0:*\nLISTEN   0        511              0.0.0.0:80            0.0.0.0:*\nLISTEN   0        80               0.0.0.0:3306          0.0.0.0:*\nLISTEN   0        128                 [::]:22               [::]:*\nLISTEN   0        511                 [::]:80               [::]:*\nLISTEN   0        80                  [::]:3306             [::]:*",
+          "lang": "shell",
+          "caption": "server01 の待ち受け",
+          "run": {
+            "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この server01 が TCP で待ち受けているポートは、何種類ある？",
+        "choices": null,
+        "answer": "3",
+        "why": "22、80、3306 の3種類です。6行ありますが、IPv4 と IPv6 で同じ番号が2回ずつ出ています。",
+        "check": {
+          "kind": "out",
+          "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+          "run": "ss -tlnH | awk '{sub(/.*:/, \"\", $4); print $4}' | sort -u | wc -l",
+          "machine": "server01",
+          "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+        }
+      }
+    },
+    {
+      "heading": "その入口は、どこに向いているか",
+      "paragraphs": [
+        "番号の左にある住所も見落とせません。今度は手元の pc01 で、住所の欄だけを抜き出してみました。`0.0.0.0` は「このコンピューターのどの住所あてに来ても受ける」という意味で、ほかのコンピューターからも届きます。",
+        "一方、`127.` で始まるのは自分自身を指す住所です。そこで待つ入口には、同じコンピューターの中からしか届きません。53番（名前を調べる係）は中だけ、22番の SSH は外にも開いている、と読めます。",
+        "データベースのように、同じサーバーの中のプログラムだけが使うものは、設定ファイルで待ち受ける住所を `127.0.0.1` にしておけます。止められないサービスを守る、よい方法です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ss -tln | awk '{print $4}'\nLocal\n127.0.0.53%lo:53\n127.0.0.54:53\n0.0.0.0:22\n[::]:22",
+          "lang": "shell",
+          "caption": "pc01 の待ち受け（住所の欄だけ）",
+          "run": {
+            "unreal": "本物のコンテナには IPv6 が無く、(v6) の行が出ない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "住所が `127.0.0.1:5432` の待ち受けがある。別のコンピューターから、このサーバーの5432番につなごうとすると？",
+        "choices": [
+          "つながらない",
+          "つながる",
+          "ファイアウォールが通せば、つながる"
+        ],
+        "answer": "つながらない",
+        "why": "`127.0.0.1` で待つ入口に届くのは、同じコンピューターの中からの通信だけです。ファイアウォールを開けても変わりません。"
+      }
+    },
+    {
+      "heading": "だれが開けた入口なのか",
+      "paragraphs": [
+        "3306番に覚えがありません。閉める前に、持ち主を調べましょう。`lsof` は、開かれているファイルを一覧にする道具です。Linux では通信の口もファイルと同じように扱うので、`-i :3306` を付けると、3306番を使っているプロセスが出ます。",
+        "`mariadbd`、つまりデータベースの MariaDB でした。`sudo` を付けたのは、ほかの利用者のプロセスの持ち物を見るには管理者の権限が要るからです。`ss` でも `sudo ss -tlnp` と `-p` を足せば、同じ名前と PID が `users:` のあとに出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo lsof -i :3306\nCOMMAND   PID  USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\nmariadbd 1214 mysql    3u  IPv4  23642      0t0  TCP *:mysql (LISTEN)",
+          "lang": "shell",
+          "run": {
+            "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+            "ignore": [
+              "\\d{4,}"
+            ],
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ss -tlnp` を `sudo` なしで打ったら、待ち受けの行は出たのに、プロセスの欄が空だった。なぜ？",
+        "choices": [
+          "ほかの利用者のプロセスを見る権限がないから",
+          "持ち主のプロセスがもう終わっているから",
+          "`-p` はポート番号を出すオプションだから"
+        ],
+        "answer": "ほかの利用者のプロセスを見る権限がないから",
+        "why": "待ち受けがあることまではだれでも見られますが、だれのプロセスかは管理者でないと分かりません。"
+      }
+    },
+    {
+      "heading": "入口を閉めるには、サービスを止める",
+      "paragraphs": [
+        "いちばん確かな閉め方は、開けているプログラムを動かさないことです。`sudo systemctl disable --now mariadb` と打つと、MariaDB は今すぐ止まり、次に起動したときも始まりません。`disable` が「起動のときに始めない」、`--now` が「今すぐ止める」の係です。",
+        "`stop` だけだと、今は止まっても、サーバーを再起動した日にまた動き出します。閉めたつもりの入口が数か月後に開いている、という事故はここから生まれます。この端末で、見つける・確かめる・止める、を通してみてください。"
+      ],
+      "demo": {
+        "id": "security/services:close",
+        "spec": "server01 で ss と lsof を使って3306番の持ち主を突き止め、systemctl disable --now で止めて、待ち受けが消えるのを見る端末。"
+      },
+      "quick": {
+        "q": "起動時に始まる設定の `mariadb` を `sudo systemctl stop mariadb` で止め、そのあとサーバーを再起動した。3306番は？",
+        "choices": [
+          "また待ち受けている",
+          "閉じたまま",
+          "`mariadb` を入れ直すまで開かない"
+        ],
+        "answer": "また待ち受けている",
+        "why": "`stop` は今動いているものを止めるだけで、起動のときに始める設定（enabled）はそのままです。",
+        "check": {
+          "kind": "out",
+          "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+          "lines": [
+            "sudo systemctl stop mariadb",
+            "sudo reboot"
+          ],
+          "run": "systemctl is-active mariadb",
+          "values": [
+            "active",
+            "inactive",
+            "unknown"
+          ],
+          "machine": "server01",
+          "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+        }
+      }
+    },
+    {
+      "heading": "外から見ると、どう見えるか",
+      "paragraphs": [
+        "中から見た一覧と、外から届くものは、同じとは限りません。`nmap` は、相手のポートに呼びかけて、返事のしかたから開き具合を調べる道具です。pc01 から、自分で管理している練習用の server01 を調べてみます。",
+        "`open` は待っているプログラムがいる、`closed` は届くけれどだれも待っていない、`filtered` は途中でさえぎられて確かめられない、という意味です。80番では nginx が動いているのに `filtered` でした。何かが手前で止めています。",
+        "大事な約束があります。`nmap` を向けてよいのは、自分が管理するコンピューターか、管理者の許可をもらった相手だけです。許可のない相手を調べると、攻撃の下調べと見分けがつかず、法律や契約の問題になることもあります。会社のサーバーでも、先に担当者に断ってください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo nmap -p 22,80,9090 192.168.1.20\n…\nPORT     STATE    SERVICE\n22/tcp   open     ssh\n80/tcp   filtered http\n9090/tcp closed   zeus-admin\n…",
+          "lang": "shell",
+          "caption": "pc01 から、自分の server01 を調べる",
+          "run": {
+            "setup": {
+              "pc01": "apt-get -y install nmap >/dev/null 2>&1",
+              "server01": "dnf -y install nginx nmap >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null"
+            },
+            "unreal": "pc01 と server01 の2台を使う"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "取引先のWebサーバーが安全か心配になった。`nmap` で調べる前に、欠かせないものは？",
+        "choices": [
+          "相手のサーバーの管理者の許可",
+          "自分のコンピューターの管理者権限",
+          "相手のサーバーの IP アドレスの一覧"
+        ],
+        "answer": "相手のサーバーの管理者の許可",
+        "why": "道具が使えることと、使ってよいことは別です。許可がないなら、心配していると伝えるだけにします。"
+      }
+    },
+    {
+      "heading": "門番の決まりは「今」と「次」の2冊ある",
+      "paragraphs": [
+        "80番を手前で止めていたのは、ファイアウォールです。届いた通信を決まりと照らし合わせて、通すか断るかを決める門番だと思ってください。server01 では firewalld がその役で、`firewall-cmd` で決まりを書き換えます。",
+        "Webページを見せたいので、`http` を通しましょう。ところが `--add-service=http` で変わるのは、今使っている決まりだけです。読み込み直しや再起動で消えます。残すには `--permanent` を付けて保存用に書き、`--reload` で読み込みます。",
+        "この端末で、書いた決まりが消えるところも見てください。"
+      ],
+      "demo": {
+        "id": "security/services:fw",
+        "spec": "firewall-cmd で http を今だけ許可して --reload で消えるのを見てから、--permanent と --reload で残す端末。"
+      },
+      "quick": {
+        "q": "`sudo firewall-cmd --permanent --add-service=http` だけを打った。直後に、外から80番へ届く？",
+        "choices": [
+          "まだ届かない",
+          "もう届く",
+          "再起動しても届かない"
+        ],
+        "answer": "まだ届かない",
+        "why": "`--permanent` は保存用の決まりだけを変えます。今の決まりになるのは、`--reload` か再起動のあとです。",
+        "check": {
+          "kind": "out",
+          "setup": "dnf -y install nginx nmap >/dev/null 2>&1; systemctl enable --now nginx 2>/dev/null",
+          "lines": [
+            "sudo firewall-cmd --permanent --add-service=http"
+          ],
+          "run": "sudo firewall-cmd --query-service=http",
+          "values": [
+            "no",
+            "yes",
+            "error"
+          ],
+          "machine": "server01",
+          "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+        }
+      }
+    },
+    {
+      "heading": "Ubuntu の `ufw` は、順番に気をつける",
+      "paragraphs": [
+        "pc01 の Ubuntu では、`ufw` が同じ役目をします。最初は止まっていて、`sudo ufw enable` で動き出すと、外から入ってくる通信を原則すべて断ります。そこに、通してよいものを `allow` で足していきます。",
+        "SSH でつないで作業しているなら、先に自分の通り道を開けてから有効にします。逆の順だと、次に入り直せなくなるかもしれません。鍵を部屋に置いたまま、オートロックの扉を閉めるようなものです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo ufw allow 22/tcp\nRules updated\nRules updated (v6)\n$ sudo ufw enable\nFirewall is active and enabled on system startup\n$ sudo ufw status\nStatus: active\n\nTo                         Action      From\n--                         ------      ----\n22/tcp                     ALLOW       Anywhere\n22/tcp (v6)                ALLOW       Anywhere (v6)",
+          "lang": "shell",
+          "caption": "pc01 で、SSH だけを通す",
+          "run": {
+            "unreal": "本物のコンテナには IPv6 が無く、(v6) の行が出ない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "SSH でつないでいる Ubuntu で、これから `ufw` を有効にする。その前に打っておくのは？",
+        "choices": [
+          "`sudo ufw allow 22/tcp`",
+          "`sudo ufw deny 22/tcp`",
+          "`sudo ufw default deny incoming`"
+        ],
+        "answer": "`sudo ufw allow 22/tcp`",
+        "why": "有効にすると、許可していない通信は入れません。自分が使っている22番を先に通しておきます。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "待ち受けを調べる ss",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「入口を数える」は、正確には、LISTEN 状態のソケットを一覧にすることです。ソケットは通信の口のことで、IP アドレス、ポート番号、TCP か UDP かの組で決まります。UDP にはつなぐ手順がないので、待ち受けは `UNCONN` と表示されます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "オプション",
+              "働き"
+            ],
+            [
+              "`-t` / `-u`",
+              "TCP / UDP だけを出す"
+            ],
+            [
+              "`-l`",
+              "待ち受けているものだけを出す"
+            ],
+            [
+              "`-n`",
+              "ポートを名前にせず、番号で出す"
+            ],
+            [
+              "`-p`",
+              "使っているプロセスを出す"
+            ],
+            [
+              "`-a`",
+              "待ち受けも、つながっているものも出す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "TCP と UDP をまとめて、持ち主まで見るなら `sudo ss -tulnp` です。古い手順書にある `netstat -tulnp` と、ほぼ同じ内容が出ます。",
+        "取り違えやすい点：`-l` も `-a` も付けない `ss -tn` は、今つながっている通信だけを出します。待ち受けているだけのポートは出ないので、「開いていない」と早合点しないでください。"
+      ]
+    },
+    {
+      "heading": "ポートからプロセスを探す3つの道具",
+      "fold": null,
+      "paragraphs": [
+        "「だれが開けたか」を調べる方法は、正確には、ポート番号からプロセスの PID を引くことです。さっきの `lsof` のほかに `ss -p` と `fuser` があり、どれも、ほかの利用者のプロセスを見るには管理者の権限が要ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "出るもの"
+            ],
+            [
+              "`sudo ss -tlnp`",
+              "全部の待ち受けと、その持ち主"
+            ],
+            [
+              "`sudo lsof -i :80`",
+              "80番を使うプロセス（PID、利用者）"
+            ],
+            [
+              "`sudo fuser -v 80/tcp`",
+              "80番を使うプロセス（PID、利用者）"
+            ],
+            [
+              "`sudo fuser -k 80/tcp`",
+              "80番を使うプロセスを終わらせる"
+            ]
+          ]
+        },
+        {
+          "code": "$ sudo fuser -v 3306/tcp\n                     USER        PID ACCESS COMMAND\n3306/tcp:            mysql      1214 F.... mariadbd",
+          "lang": "shell",
+          "run": {
+            "setup": "dnf -y install nginx nmap mariadb-server >/dev/null 2>&1; systemctl enable --now nginx mariadb 2>/dev/null",
+            "ignore": [
+              "\\d{4,}"
+            ],
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "after": [
+        "`lsof` は `-P` でポートを番号のまま、`-n` で IP アドレスのまま表示します。`sudo lsof -nP -iTCP -sTCP:LISTEN` なら、TCP の待ち受けだけの一覧になります。",
+        "取り違えやすい点：`fuser` の `-k` は調べるオプションではなく、見つけたプロセスを強制終了します。しかも、サービスの設定は変わらないので、次の起動でまた開きます。"
+      ]
+    },
+    {
+      "heading": "サービスを止める強さ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `disable --now` は、正確には「有効化を外す」と「停止する」の2つを一度にする書き方です。この2つは別々の設定なので、片方だけ変わっていることがあります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`systemctl` に続けて",
+              "今",
+              "次の起動"
+            ],
+            [
+              "`stop`",
+              "止まる",
+              "始まる（enabled なら）"
+            ],
+            [
+              "`disable`",
+              "そのまま",
+              "始まらない"
+            ],
+            [
+              "`disable --now`",
+              "止まる",
+              "始まらない"
+            ],
+            [
+              "`mask --now`",
+              "止まる",
+              "始まらない（手でも始められない）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`mask` は、ユニットを `/dev/null` へのリンクに置き換えて、だれがどう頼んでも始まらないようにします。戻すときは `unmask` です。使う予定がまったくないなら、パッケージごと消すのがいちばんすっきりします。",
+        "取り違えやすい点：`disable` だけでは、今動いているプロセスは止まりません。閉めたあとは、必ず `ss -tln` でもう一度確かめます。",
+        "発展：ポートを systemd が代わりに開けておき、最初の通信が来たときにサービスを始めるソケット起動という仕組みもあります。このときの持ち主は `.socket` のユニットです。サービスを止めても入口が残るなら、`systemctl list-sockets` で探し、`.socket` のほうも `disable --now` します。Ubuntu 24.04 の SSH サーバーは、標準ではこの形（`ssh.socket`）で動きます。"
+      ]
+    },
+    {
+      "heading": "nmap の答えの読み方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「返事のしかたから調べる」は、正確には、ポートごとに接続を試して、返ってきた反応で状態を分けることです。範囲を何も書かないと、よく使われる 1000 個の TCP ポートだけを調べます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "STATE",
+              "反応",
+              "意味"
+            ],
+            [
+              "`open`",
+              "接続に応じた",
+              "待っているプログラムがいる"
+            ],
+            [
+              "`closed`",
+              "接続を断られた",
+              "届くが、だれも待っていない"
+            ],
+            [
+              "`filtered`",
+              "返事がない、または禁止の知らせ",
+              "ファイアウォールなどが止めている"
+            ]
+          ]
+        },
+        {
+          "table": [
+            [
+              "書き方",
+              "調べる範囲"
+            ],
+            [
+              "`nmap 相手`",
+              "よく使われる 1000 個"
+            ],
+            [
+              "`nmap -p 22,80 相手`",
+              "22番と80番だけ"
+            ],
+            [
+              "`nmap -p- 相手`",
+              "1〜65535 の全部"
+            ],
+            [
+              "`sudo nmap -sU -p 53 相手`",
+              "UDP の53番"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：`nmap localhost` で見えるのは、内側から見た姿です。自分あての通信はファイアウォールに止められないのがふつうなので、外からどう見えるかは、許可を得たうえで別のコンピューターから確かめます。",
+        "「Host seems down」と出たのに相手が動いているときは、最初の生存確認が止められています。`-Pn` を付けると、その確認を飛ばしてポートを調べます。"
+      ]
+    },
+    {
+      "heading": "firewalld のゾーンと、2つの設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「2冊の決まり」は、正確には、実行中の設定（runtime）と永続の設定（permanent）です。`--permanent` を付けないと前者だけ、付けると後者だけが変わります。`--reload` は、後者を読み直して前者を作り直します。",
+        "決まりはゾーンという組ごとに分かれていて、ネットワークの口（インターフェース）や相手の住所が、どれか1つのゾーンに入ります。ゾーンの名前を書かないと、デフォルトゾーン（多くは `public`）が対象です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo firewall-cmd --state\nrunning\n$ sudo firewall-cmd --get-default-zone\npublic\n$ sudo firewall-cmd --list-all\npublic (active)\n…\n  interfaces: enp1s0\n  sources:\n  services: cockpit dhcpv6-client ssh\n  ports:\n…",
+          "lang": "shell",
+          "caption": "今の様子を調べる3つ",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        },
+        {
+          "table": [
+            [
+              "オプション",
+              "働き"
+            ],
+            [
+              "`--add-service=http`",
+              "サービスの名前で通す"
+            ],
+            [
+              "`--remove-service=http`",
+              "その許可を外す"
+            ],
+            [
+              "`--add-port=8080/tcp`",
+              "番号で通す"
+            ],
+            [
+              "`--remove-port=8080/tcp`",
+              "その許可を外す"
+            ],
+            [
+              "`--zone=work`",
+              "対象のゾーンを選ぶ"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`--add-service` で使う名前は `/usr/lib/firewalld/services` などに定義があり、`http` なら 80/tcp を指します。自分で変えた永続の設定は `/etc/firewalld/zones` の XML ファイルに残ります。",
+        "取り違えやすい点：許可を外すときは、足したときと同じ形で外します。`--add-port=80/tcp` で足したものは `--remove-service=http` では消えません。",
+        "発展：先に `--permanent` なしで試し、うまくいったら `sudo firewall-cmd --runtime-to-permanent` で今の設定を丸ごと保存する手もあります。設定を間違えて締め出されても、読み込み直せば元に戻るので安全です。"
+      ]
+    },
+    {
+      "heading": "ufw の決まりと、配布版ごとの違い",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「原則すべて断る」は、正確には、既定の方針が「incoming は deny、outgoing は allow」だという意味です。`sudo ufw status verbose` で確かめられます。個々の決まりは上から順に調べ、最初に当てはまったものが使われます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打つもの",
+              "働き"
+            ],
+            [
+              "`sudo ufw allow 80/tcp`",
+              "80番を通す"
+            ],
+            [
+              "`sudo ufw deny 25/tcp`",
+              "25番を黙って捨てる"
+            ],
+            [
+              "`sudo ufw delete allow 80/tcp`",
+              "その決まりを消す"
+            ],
+            [
+              "`sudo ufw status numbered`",
+              "番号つきで一覧を出す"
+            ],
+            [
+              "`sudo ufw disable`",
+              "ufw を止める"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "SSH でつないだまま `sudo ufw enable` と打つと、今の接続が切れるかもしれないが続けるか、と先に聞かれます。",
+        "決まりは、足したときに保存もされます。firewalld の `--permanent` にあたるものはありません。Ubuntu などの Debian 系では `ufw`、AlmaLinux などの RHEL 系では firewalld が標準的な道具です。どちらもカーネルの中のパケットフィルターを設定する係なので、1台で両方を動かさず、どちらかに決めます。",
+        "相手を絞るなら `sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp` のように書きます。管理用の入口は、社内や自宅からだけ通すのが基本です。",
+        "取り違えやすい点：ファイアウォールで隠しても、サービスは動きつづけています。使わないものはまず止める、使うものだけをファイアウォールで通す、の順に考えてください。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "外から届きうる入口だけを選び出す",
+      "prompt": "server01 の UDP の待ち受けを調べると、chronyd（時計合わせ）の1行が出た。これは、ほかのコンピューターから届く入口だろうか。",
+      "steps": [
+        "`-u` で UDP に切り替えます。`-l` と `-n` は TCP のときと同じです。",
+        "ポートの左の住所を見ます。`127.0.0.1` は、自分自身からの通信だけを受けます。",
+        "323番は、同じコンピューターで動く `chronyc` が様子を尋ねるための口です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ss -uln\nState    Recv-Q   Send-Q     Local Address:Port     Peer Address:Port  Process\nUNCONN   0        0              127.0.0.1:323           0.0.0.0:*",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "answer": "届かない。`127.0.0.1` で待っているので、同じコンピューターの中からだけ使える"
+    },
+    {
+      "title": "「きのうは見えたのに」を解く",
+      "prompt": "きのう server01 で `sudo firewall-cmd --add-port=8080/tcp` と打ち、作りかけのアプリを同僚に見せた。今朝サーバーを再起動したら、同僚の画面に出なくなった。アプリは動いている。どう直す？",
+      "steps": [
+        "アプリは動いているので、疑うのは門番のほうです。今の許可を見ると、ポートの欄が空でした。",
+        "きのうの行には `--permanent` がありません。実行中の設定だけが変わり、再起動で消えたのです。",
+        "保存用に書いてから、読み込み直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo firewall-cmd --list-ports\n\n$ sudo firewall-cmd --permanent --add-port=8080/tcp\nsuccess\n$ sudo firewall-cmd --reload\nsuccess\n$ sudo firewall-cmd --list-ports\n8080/tcp",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "unreal": "server01 は AlmaLinux のまねなので、本物の Ubuntu では試せない"
+          }
+        }
+      ],
+      "answer": "`--permanent` を付けて足し直し、`--reload` で読み込む"
+    },
+    {
+      "title": "消したい決まりを番号で消す",
+      "prompt": "pc01 の `ufw` に、もう使わない 8080/tcp の許可が残っている。22/tcp は残して、8080/tcp の IPv4 の分を消したい。",
+      "steps": [
+        "`status numbered` で、決まりに番号を付けて並べます。",
+        "消したい行の番号は2です。`sudo ufw delete 2` と打ち、確認に `y` と答えます。",
+        "1つ消すと、後ろの番号が詰まります。続けて消すときは、毎回一覧を出し直します。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo ufw status numbered\nStatus: active\n\n     To                         Action      From\n     --                         ------      ----\n[ 1] 22/tcp                     ALLOW IN    Anywhere\n[ 2] 8080/tcp                   ALLOW IN    Anywhere\n[ 3] 22/tcp (v6)                ALLOW IN    Anywhere (v6)\n[ 4] 8080/tcp (v6)              ALLOW IN    Anywhere (v6)\n$ sudo ufw delete 2\nDeleting:\n allow 8080/tcp\nProceed with operation (y|n)? y\nRule deleted",
+          "lang": "shell",
+          "run": {
+            "setup": "ufw allow 22/tcp >/dev/null; ufw allow 8080/tcp >/dev/null; ufw --force enable >/dev/null",
+            "type": [
+              [],
+              [
+                "y"
+              ]
+            ],
+            "ignore": [
+              "Proceed with operation.*"
+            ],
+            "unreal": "本物のコンテナには IPv6 が無く、(v6) の行が出ない"
+          }
+        }
+      ],
+      "answer": "`sudo ufw delete 2`"
+    }
+  ],
+  "summary": [
+    "開いている入口は `sudo ss -tulnp` で、番号・向き先（`0.0.0.0` か `127.0.0.1` か）・持ち主まで確かめる。",
+    "使わないサービスは `systemctl disable --now` で、今も次の起動も止める。`nmap` を向けるのは、自分の管理する相手か、許可のある相手だけ。",
+    "firewalld は `--permanent` と `--reload` で残し、`ufw` は SSH を通してから有効にする。"
+  ]
+}

@@ -1,3 +1,877 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "files-001",
+      "item": "operations",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`ls -l` を実行すると、次の1行が表示された。この行の読み方として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "drwxr-x--- 3 mio dev 4096 Dec  1 09:30 plan",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`plan` はディレクトリで、持ち主は `mio`、グループは `dev`",
+        "`plan` は普通のファイルで、持ち主は `mio`、大きさは3バイト",
+        "`plan` はディレクトリで、持ち主は `dev`、グループは `mio`",
+        "`plan` はディレクトリで、中にファイルがちょうど3つある"
+      ],
+      "answerIndex": 0,
+      "explanation": "先頭の `d` がディレクトリの印で、そのあと権限、リンク数、持ち主、グループ、大きさ、日時、名前と続きます。`3` はリンク数で、中のファイルの数ではありません。大きさは、日時の左にある `4096` のほうです。"
+    },
+    {
+      "id": "files-002",
+      "item": "operations",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "今いるディレクトリには、`app1.log`、`app2.log`、`app3.log`、`app10.log`、`app1.txt` の5つのファイルだけがある。`echo app[12]*.log` が表示するものはどれか。",
+      "choices": [
+        "`app1.log app2.log`",
+        "`app1.log app10.log app1.txt app2.log`",
+        "`app1.log app10.log app2.log`",
+        "`app1.log app2.log app3.log app10.log`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`[12]` は1か2のどちらか1文字、`*` は0文字以上に合います。`app10.log` は `1` が `[12]` に、`0` が `*` に合うので入ります。`app3.log` は `app` のすぐあとが `3`、`app1.txt` は終わりが `.log` でないので外れます。",
+      "check": {
+        "kind": "out",
+        "cwd": "/srv/a",
+        "setup": "mkdir /srv/a; cd /srv/a; touch app1.log app2.log app3.log app10.log app1.txt; chown -R student: /srv/a",
+        "run": "echo app[12]*.log"
+      }
+    },
+    {
+      "id": "files-003",
+      "item": "operations",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "今いるディレクトリには、`test`、`data.txt`、`test data.txt`（間に空白が1つ）の3つのファイルがある。3つ目だけを消すコマンドはどれか。",
+      "choices": [
+        "`rm test data.txt`",
+        "`rm test*`",
+        "`rm *data.txt`",
+        "`rm 'test data.txt'`"
+      ],
+      "answerIndex": 3,
+      "explanation": "引用符で囲むと、空白を含む全体が1つの名前として `rm` に届きます。囲まない `rm test data.txt` は、`test` と `data.txt` という残したい2つを消してしまいます。`test*` は `test` にも、`*data.txt` は `data.txt` にも合います。`*` は0文字にも合うからです。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; touch test data.txt 'test data.txt'; chown student: test data.txt 'test data.txt'",
+        "test": "cd /home/student; [ -e test ] && [ -e data.txt ] && [ ! -e 'test data.txt' ]"
+      }
+    },
+    {
+      "id": "files-004",
+      "item": "operations",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`web` ディレクトリの中には `index.html` だけがある。`keep` は空のディレクトリで、すでに作ってある。次のコマンドを実行したあと、`index.html` の写しはどこにあるか。",
+      "blocks": [
+        {
+          "code": "cp -r web keep",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`keep/index.html`",
+        "`keep/web/index.html`",
+        "`web/keep/index.html`",
+        "写されず、どこにも無い"
+      ],
+      "answerIndex": 1,
+      "explanation": "先の `keep` がすでにあるディレクトリなので、`web` はその中へ、名前ごと写されます。`keep` が無かったなら、`web` の写しが `keep` という名前になり、`keep/index.html` ができます。`-r` があるので、ディレクトリが飛ばされることはありません。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; mkdir web keep; touch web/index.html; chown -R student: web keep",
+        "lines": [
+          "cp -r web keep"
+        ],
+        "run": "find keep web/keep -name index.html 2> /dev/null",
+        "values": [
+          "keep/index.html",
+          "keep/web/index.html",
+          "web/keep/index.html",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "files-005",
+      "item": "operations",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "今いるディレクトリには `a.txt`（中身は `apple`）と `b.txt`（中身は `banana`）だけがある。動かす先を書き忘れて、`mv *.txt` とだけ打った。何が起きるか。",
+      "choices": [
+        "先が書かれていないので、エラーになって何も変わらない",
+        "`*.txt` という名前のファイルが1つできる",
+        "`b.txt` だけが残り、中身は `apple` になる",
+        "`a.txt` だけが残り、中身は `banana` になる"
+      ],
+      "answerIndex": 2,
+      "explanation": "`mv` が始まる前に、シェルが `*.txt` を名前の順に広げるので、実行されるのは `mv a.txt b.txt` です。最後の引数が先になるため、`a.txt` が `b.txt` へ動き、`banana` は上書きされて失われます。ファイルが3つ以上あれば、最後の名前がディレクトリではないというエラーで止まります。",
+      "check": {
+        "kind": "out",
+        "cwd": "/srv/a",
+        "setup": "mkdir /srv/a; cd /srv/a; echo apple > a.txt; echo banana > b.txt; chown -R student: /srv/a",
+        "lines": [
+          "mv *.txt"
+        ],
+        "run": "for f in *; do echo $f $(cat \"$f\"); done",
+        "values": [
+          "a.txt apple b.txt banana",
+          "*.txt apple",
+          "b.txt apple",
+          "a.txt banana"
+        ]
+      }
+    },
+    {
+      "id": "files-006",
+      "item": "permissions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "自分が所有するファイル `report.sh` に `chmod 754 report.sh` を実行した。`ls -l report.sh` の左端の10文字はどれか。",
+      "choices": [
+        "`-rwxr-xr-x`",
+        "`-rwxrw-r--`",
+        "`-rwxr--r-x`",
+        "`-rwxr-xr--`"
+      ],
+      "answerIndex": 3,
+      "explanation": "3つの数字は、順に所有者・グループ・その他です。7は 4+2+1 で `rwx`、5は 4+1 で `r-x`、4は `r--` なので、`-rwxr-xr--` になります。5を `rw-` と読むと、4+2 の6と取り違えることになります。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; touch report.sh; chown student: report.sh",
+        "lines": [
+          "chmod 754 report.sh"
+        ],
+        "run": "ls -l report.sh | cut -c1-10"
+      }
+    },
+    {
+      "id": "files-007",
+      "item": "permissions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "自分が所有するファイル `plan.txt` は、今 `-rwxrw-rw-` である。所有グループから書き込みの許可だけを外し、ほかの許可は1つも変えたくない。実行するものはどれか。",
+      "choices": [
+        "`chmod g-w plan.txt`",
+        "`chmod g=w plan.txt`",
+        "`chmod go-w plan.txt`",
+        "`chmod 644 plan.txt`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`g-w` は、グループ（`g`）から書き込み（`w`）だけを外します。結果は `-rwxr--rw-` です。`g=w` はグループの許可を書き込みだけにしてしまい、`go-w` はその他の人からも外します。`644` は、所有者の `x` とその他の人の `w` まで消してしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; touch plan.txt; chmod 766 plan.txt; chown student: plan.txt",
+        "test": "[ \"$(stat -c %a /home/student/plan.txt)\" = 746 ]"
+      }
+    },
+    {
+      "id": "files-008",
+      "item": "permissions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`/srv/list.txt` を `ls -l` で見ると次のとおりだった。sato と ito は、どちらも sales グループの一員で、管理者ではない。このファイルに `echo x >> /srv/list.txt` で書き足せるのは誰か。",
+      "blocks": [
+        {
+          "code": "-r--rw-r-- 1 sato sales 2 Jan 18 09:00 /srv/list.txt",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "sato も ito も書き足せる",
+        "sato は書き足せて、ito は書き足せない",
+        "sato は書き足せず、ito は書き足せる",
+        "sato も ito も書き足せない"
+      ],
+      "answerIndex": 2,
+      "explanation": "sato は所有者なので、所有者の組 `r--` だけで判定され、書き込めません。sales の一員でもあることは見てもらえません。ito は所有者ではなく sales の一員なので、グループの組 `rw-` が使われ、書き足せます。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "groupadd sales; useradd -m -G sales sato; useradd -m -G sales ito; echo a > /srv/list.txt; chown sato:sales /srv/list.txt; chmod 464 /srv/list.txt",
+        "run": "for u in sato ito; do sudo -u $u bash -c 'echo x >> /srv/list.txt' 2> /dev/null && echo $u yes || echo $u no; done",
+        "values": [
+          "sato yes ito yes",
+          "sato yes ito no",
+          "sato no ito yes",
+          "sato no ito no"
+        ]
+      }
+    },
+    {
+      "id": "files-009",
+      "item": "permissions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "ディレクトリ `/srv/box` と、その中にあるただ1つのファイル `a.txt` は次のとおりである。dev グループの一員で、管理者ではない ito が、`sudo` を使わずにできることはどれか。",
+      "blocks": [
+        {
+          "code": "drwxrwxr-x 2 root dev  4096 Jan 18 09:00 /srv/box\n-r--r--r-- 1 root root    4 Jan 18 09:00 /srv/box/a.txt",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`a.txt` の中身を書き換えられるが、削除はできない",
+        "`a.txt` を削除できるが、中身は書き換えられない",
+        "`a.txt` の中身を書き換えることも、削除することもできる",
+        "`a.txt` を読むことはできるが、書き換えも削除もできない"
+      ],
+      "answerIndex": 1,
+      "explanation": "削除は、ディレクトリから名前を消す操作です。ito は `/srv/box` に `w` と `x` があるので消せます。中身を書き換えるにはファイル自身の `w` が必要で、ito に使われるその他の組は `r--` なので断られます。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "groupadd dev; useradd -m -G dev ito; mkdir /srv/box; echo old > /srv/box/a.txt; chmod 444 /srv/box/a.txt; chown root:dev /srv/box; chmod 775 /srv/box",
+        "run": "sudo -u ito bash -c 'echo x >> /srv/box/a.txt' 2> /dev/null && echo write || echo no-write; sudo -u ito rm -f /srv/box/a.txt 2> /dev/null && echo remove || echo no-remove",
+        "values": [
+          "write no-remove",
+          "no-write remove",
+          "write remove",
+          "no-write no-remove"
+        ]
+      }
+    },
+    {
+      "id": "files-010",
+      "item": "permissions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "dev グループの一員である ito が `cat /srv/app/conf/db.conf` を実行すると `Permission denied` になる。調べた結果は次のとおりで、`/` と `/srv` は誰でも通れる。ito が読めるようになるものはどれか。どれも管理者が実行する。",
+      "blocks": [
+        {
+          "code": "drwxr-xr-x 3 root root 4096 Jan 18 09:00 /srv/app\ndrwxr----- 2 root dev  4096 Jan 18 09:00 /srv/app/conf\n-rw-r--r-- 1 root root   10 Jan 18 09:00 /srv/app/conf/db.conf",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`chmod o+x /srv/app/conf`",
+        "`chmod g+w /srv/app/conf/db.conf`",
+        "`chown :dev /srv/app/conf/db.conf`",
+        "`chmod g+x /srv/app/conf`"
+      ],
+      "answerIndex": 3,
+      "explanation": "ファイル自身は誰でも読める札ですが、手前の `conf` で、グループの組が `r--` になっていて通れません。ito は dev の一員なので、`conf` ではグループの組だけが使われます。`g+x` で通れるようになり、`o+x` を足しても ito には効きません。`db.conf` の札やグループを変えても、手前で止まるままです。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "groupadd dev; useradd -m -G dev ito; mkdir -p /srv/app/conf; echo pass=abcd > /srv/app/conf/db.conf; chown root:dev /srv/app/conf; chmod 740 /srv/app/conf",
+        "test": "sudo -u ito cat /srv/app/conf/db.conf > /dev/null 2>&1"
+      }
+    },
+    {
+      "id": "files-011",
+      "item": "special-permissions",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "空のディレクトリで次の3行を順に実行した。`log.txt` と `data` の許可の組み合わせとして正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "umask 026\ntouch log.txt\nmkdir data",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`log.txt` は `751`、`data` は `751`",
+        "`log.txt` は `640`、`data` は `640`",
+        "`log.txt` は `640`、`data` は `751`",
+        "`log.txt` は `026`、`data` は `026`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`umask` の `026` は、グループの `w`（2）と、その他の `r` と `w`（4+2）を消します。ファイルは `666` から始まるので `640`、ディレクトリは `777` から始まるので `751` です。`touch` で作ったファイルには、最初から `x` が付くことはありません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "umask 026",
+          "touch log.txt",
+          "mkdir data"
+        ],
+        "run": "stat -c %a log.txt data",
+        "values": [
+          "751 751",
+          "640 640",
+          "640 751",
+          "026 026"
+        ]
+      }
+    },
+    {
+      "id": "files-012",
+      "item": "special-permissions",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "実行ファイル `/usr/local/bin/addlog` は次のとおりである。管理者ではない利用者 kimura がこれを実行すると、`addlog` はどの利用者の権限で動くか。",
+      "blocks": [
+        {
+          "code": "-rwsr-xr-x 1 backup staff 39432 Jan 18 09:00 /usr/local/bin/addlog",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "root",
+        "backup",
+        "kimura",
+        "staff の全員"
+      ],
+      "answerIndex": 1,
+      "explanation": "所有者の組が `rws` なので SUID が付いていて、誰が実行しても、ファイルの所有者である backup の権限で動きます。SUID は「root で動かす」印ではなく、「所有者で動かす」印です。`s` ではなく `x` なら、実行した kimura の権限で動きます。"
+    },
+    {
+      "id": "files-013",
+      "item": "special-permissions",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`/srv/photo` は今、所有者が root、所有グループが staff で、許可は `755` である。管理者が次の3つを満たすように変える。staff の全員が中にファイルを作れる。作ったファイルのグループは自動で staff になる。staff でない一般の利用者は中に入れない。実行するものはどれか。",
+      "choices": [
+        "`chmod 1770 /srv/photo`",
+        "`chmod 4770 /srv/photo`",
+        "`chmod 2775 /srv/photo`",
+        "`chmod 2770 /srv/photo`"
+      ],
+      "answerIndex": 3,
+      "explanation": "グループを引き継がせるのは SGID で、数字は2です。グループに `rwx`、その他に何も許さないなら `770` なので、合わせて `2770` です。`1770` はスティッキービット、`4770` は SUID で、どちらもグループを引き継ぎません。`2775` では、staff でない人も中に入れます。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "groupadd -f staff; useradd -m -G staff ito; useradd -m mori; mkdir /srv/photo; chown root:staff /srv/photo; chmod 755 /srv/photo",
+        "test": "sudo -u ito touch /srv/photo/f 2>/dev/null && [ \"$(stat -c %G /srv/photo/f)\" = staff ] && ! sudo -u mori ls /srv/photo/f >/dev/null 2>&1"
+      }
+    },
+    {
+      "id": "files-014",
+      "item": "special-permissions",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "ディレクトリ `/srv/drop` と、その中の `a.txt` は次のとおりである。aoki、mori、root の3人のうち、`rm -f /srv/drop/a.txt` で消せるのは誰か。aoki と mori は管理者ではない。",
+      "blocks": [
+        {
+          "code": "drwxrwxrwt 2 root root 4096 Jan 18 09:00 /srv/drop\n-rw-rw-rw- 1 aoki aoki    2 Jan 18 09:00 /srv/drop/a.txt",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "aoki と root",
+        "aoki と mori と root",
+        "aoki だけ",
+        "root だけ"
+      ],
+      "answerIndex": 0,
+      "explanation": "ディレクトリの許可の最後が `t` なので、スティッキービットが付いています。消せるのは、ファイルの所有者 aoki、ディレクトリの所有者 root、そして管理者の root だけです。`a.txt` 自身に全員の `w` があっても、mori が消せることにはなりません。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "useradd -m aoki; useradd -m mori; mkdir /srv/drop; chmod 1777 /srv/drop",
+        "run": "for u in aoki mori root; do touch /srv/drop/a.txt; chown aoki: /srv/drop/a.txt; chmod 666 /srv/drop/a.txt; sudo -u $u rm -f /srv/drop/a.txt 2> /dev/null && echo $u; done",
+        "values": [
+          "aoki root",
+          "aoki mori root",
+          "aoki",
+          "root"
+        ]
+      }
+    },
+    {
+      "id": "files-015",
+      "item": "special-permissions",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`/srv/dev` は `drwxrwsr-x` で、所有者は root、所有グループは dev である。dev の一員である student がここに作った `a.txt` は、グループは dev になったのに `-rw-r--r--` で、ほかのメンバーが書き換えられなかった。これから student が作るファイルを、dev の人は最初から書き換えられ、それ以外の人は読めるだけにしたい。student が、作る前にシェルで実行しておくものはどれか。",
+      "choices": [
+        "`umask 000`",
+        "`umask 020`",
+        "`umask 002`",
+        "`umask 775`"
+      ],
+      "answerIndex": 2,
+      "explanation": "グループは SGID で dev になっているので、足りないのはグループの `w` です。今の `umask` はこれを消しています。`002` にすれば、消えるのはその他の `w` だけになり、`-rw-rw-r--` で作られます。`000` ではその他の人まで書き換えられ、`020` ではグループの `w` が消えたままです。`umask` には、付けたい許可の `775` ではなく、消したい許可を書きます。",
+      "check": {
+        "kind": "choice",
+        "setup": "groupadd dev; usermod -aG dev student; mkdir /srv/dev; chown root:dev /srv/dev; chmod 2775 /srv/dev",
+        "commands": [
+          "umask 000; touch /srv/dev/b.txt",
+          "umask 020; touch /srv/dev/b.txt",
+          "umask 002; touch /srv/dev/b.txt",
+          "umask 775; touch /srv/dev/b.txt"
+        ],
+        "test": "[ \"$(stat -c '%a %G' /srv/dev/b.txt)\" = '664 dev' ]"
+      }
+    },
+    {
+      "id": "files-016",
+      "item": "links",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "あるディレクトリで `ls -li` を実行すると、次のように表示された。`a.txt` と同じ中身を指すハードリンクはどれか。",
+      "blocks": [
+        {
+          "code": "2611 -rw-r--r-- 2 student student 5 Jan 18 09:00 a.txt\n2614 -rw-r--r-- 1 student student 5 Jan 18 09:00 b.txt\n2611 -rw-r--r-- 2 student student 5 Jan 18 09:00 c.txt\n2617 lrwxrwxrwx 1 student student 5 Jan 18 09:00 d.txt -> a.txt",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`b.txt` だけ",
+        "`d.txt` だけ",
+        "`c.txt` だけ",
+        "`c.txt` と `d.txt`"
+      ],
+      "answerIndex": 2,
+      "explanation": "左端のiノード番号が `a.txt` と同じ2611なのは `c.txt` です。リンク数が2であることとも合います。`d.txt` は左端の種類が `l` で、`a.txt` という名前を指すシンボリックリンクです。`b.txt` は大きさと日時が同じだけで、番号がちがう別のファイルです。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; echo text > a.txt; cp a.txt b.txt; ln a.txt c.txt; ln -s a.txt d.txt; chown -h student: *.txt",
+        "run": "find . -samefile a.txt ! -name a.txt -printf '%f\\n' | sort",
+        "values": [
+          "b.txt",
+          "d.txt",
+          "c.txt",
+          "c.txt d.txt"
+        ]
+      }
+    },
+    {
+      "id": "files-017",
+      "item": "links",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ハードリンクではできず、シンボリックリンクならできることはどれか。",
+      "choices": [
+        "元の名前を `rm` で消したあとも、リンクの名前から中身を読む",
+        "別のファイルシステムにあるファイルを指す",
+        "リンクの名前から開いて、元のファイルの中身を書き換える",
+        "1つのファイルに、同じディレクトリの中で別の名前を付ける"
+      ],
+      "answerIndex": 1,
+      "explanation": "ハードリンクは同じファイルシステムのiノードを直接指すので、別のパーティションや USB メモリのファイルは指せません。シンボリックリンクは行き先をパスの文字で持つので、どこでも指せます。元の名前を消したあとも読めるのはハードリンクのほうで、書き換えや別の名前を付けることは、どちらでもできます。"
+    },
+    {
+      "id": "files-018",
+      "item": "links",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "空のディレクトリで次の5行を順に実行した。最後の行で表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "echo one > x\nln x y\ncp x z\necho two >> y\nrm x; cat y z",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`one`、`two`、`one` の3行",
+        "`one`、`two`、`one`、`two` の4行",
+        "`one`、`one` の2行",
+        "`one` の1行と、`y` がないというエラー"
+      ],
+      "answerIndex": 0,
+      "explanation": "`y` は `x` のハードリンクで、中身は1つです。`two` を書き足したあとに `x` を消しても、`y` から2行とも読めます。`z` は `cp` で写した別のファイルなので、`two` は届かず `one` の1行だけです。`x` を消すと読めなくなるのは、`y` を `ln -s` で作った場合です。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "echo one > x",
+          "ln x y",
+          "cp x z",
+          "echo two >> y"
+        ],
+        "run": "rm x; cat y z",
+        "values": [
+          "one two one",
+          "one two one two",
+          "one one",
+          "cat: y: No such file or directory one"
+        ]
+      }
+    },
+    {
+      "id": "files-019",
+      "item": "links",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "今いる場所は `/home/student` で、`notes/todo.txt` がある。`/srv/pub` は自分が書き込める空のディレクトリである。`cat /srv/pub/todo` で `todo.txt` の中身が読めるようになるものはどれか。",
+      "choices": [
+        "`ln -s notes/todo.txt /srv/pub/todo`",
+        "`ln -s todo.txt /srv/pub/todo`",
+        "`ln -s /srv/pub/todo /home/student/notes/todo.txt`",
+        "`ln -s /home/student/notes/todo.txt /srv/pub/todo`"
+      ],
+      "answerIndex": 3,
+      "explanation": "シンボリックリンクの行き先は、リンクの置いてある場所から読まれます。`notes/todo.txt` と書くと `/srv/pub/notes/todo.txt` を探してしまい、エラーになります。`/` から書けば、どこに置いても届きます。順番は「指す相手、リンクの名前」なので、逆に書いたものは `File exists` で断られます。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir /srv/pub /home/student/notes; echo milk > /home/student/notes/todo.txt; chown -R student: /srv/pub /home/student/notes",
+        "test": "[ \"$(cat /srv/pub/todo)\" = milk ]"
+      }
+    },
+    {
+      "id": "files-020",
+      "item": "links",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "空のディレクトリで次の5行を順に実行した。`cat s` と `cat h` の結果の組み合わせはどれか。",
+      "blocks": [
+        {
+          "code": "echo old > a.txt\nln -s a.txt s\nln a.txt h\nmv a.txt b.txt\necho new > a.txt",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`s` は `old`、`h` は `old`",
+        "`s` は `new`、`h` は `old`",
+        "`s` は `new`、`h` は `new`",
+        "`s` は `old`、`h` は `new`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`s` に書いてあるのは `a.txt` という名前だけです。`mv` のあとに作り直された新しい `a.txt` を指すので、`new` になります。`h` は元のiノードを直接指しているので、名前が `b.txt` に変わっても `old` のままです。最後の `>` は、もうない名前の代わりに別のファイルを作っただけで、`h` の中身には触れていません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "echo old > a.txt",
+          "ln -s a.txt s",
+          "ln a.txt h",
+          "mv a.txt b.txt",
+          "echo new > a.txt"
+        ],
+        "run": "cat s h",
+        "values": [
+          "old old",
+          "new old",
+          "new new",
+          "old new"
+        ]
+      }
+    },
+    {
+      "id": "files-021",
+      "item": "locations",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu のサーバーで、管理者が自分で書いたコマンド `report` を、全員が使える場所に置きたい。`apt` で入れたものと混ざらず、FHS の役割にも合う置き場所はどれか。",
+      "choices": [
+        "`/etc/report`",
+        "`/usr/bin/report`",
+        "`/var/bin/report`",
+        "`/usr/local/bin/report`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`/usr/local` は、管理者がそのコンピューターのために自分で入れるものの場所で、`/usr/local/bin` はふつう `PATH` に入っています。`/usr/bin` はディストリビューションのパッケージが使うので、同じ名前のものに上書きされるおそれがあります。`/etc` は設定、`/var` は変わっていくデータの場所です。"
+    },
+    {
+      "id": "files-022",
+      "item": "locations",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu の `student` が端末で `ll` と打つと、`ls -l` に似た詳しい一覧が出る。`ll` は `~/.bashrc` で決めたエイリアスである。それが何の別名なのかを表示できるのはどれか。",
+      "choices": [
+        "`type ll`",
+        "`which ll`",
+        "`whereis ll`",
+        "`locate -b ll`"
+      ],
+      "answerIndex": 0,
+      "explanation": "エイリアスはシェルの中だけにあるので、シェル自身が答える `type` なら「ll is aliased to …」と中身まで分かります。Ubuntu の `which` は `PATH` にあるファイル、`whereis` は決まった場所の本体や説明書、`locate` は目次にあるファイル名を見るだけなので、エイリアスには気づきません。",
+      "check": {
+        "kind": "choice",
+        "out": "ll is aliased to `ls -alF'"
+      }
+    },
+    {
+      "id": "files-023",
+      "item": "locations",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "今いるディレクトリの中には、ファイル `log.txt`、ディレクトリ `logs`、その中のファイル `logs/app.txt` と `logs/log2.txt` だけがある。次のコマンドが表示するものの組み合わせはどれか。",
+      "blocks": [
+        {
+          "code": "find . -type f -name 'log*'",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`./log.txt` と `./logs`",
+        "`./log.txt` と `./logs/log2.txt`",
+        "`./log.txt` だけ",
+        "`./log.txt` と `./logs/app.txt` と `./logs/log2.txt`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`-type f` で普通のファイルだけに絞られるので、ディレクトリの `logs` は出ません。`-name` が見るのは場所の全体ではなく、最後の名前の部分だけです。だから `logs/app.txt` は合わず、下のディレクトリにある `log2.txt` は合います。",
+      "check": {
+        "kind": "out",
+        "cwd": "/srv/a",
+        "setup": "mkdir -p /srv/a/logs; cd /srv/a; touch log.txt logs/app.txt logs/log2.txt; chown -R student: /srv/a",
+        "run": "find . -type f -name 'log*' | sort",
+        "values": [
+          "./log.txt ./logs",
+          "./log.txt ./logs/log2.txt",
+          "./log.txt",
+          "./log.txt ./logs/app.txt ./logs/log2.txt"
+        ]
+      }
+    },
+    {
+      "id": "files-024",
+      "item": "locations",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "Ubuntu で、`zaiko.csv` という名前のファイルを `/home/student`、`/tmp`、`/var/spool` の3か所に作った。そのあと `student` が `sudo updatedb` を実行し、続けて `locate zaiko.csv` と打った。`/etc/updatedb.conf` には次の行がある。表示されるのはどの場所のものか。",
+      "blocks": [
+        {
+          "code": "PRUNEPATHS=\"/tmp /var/spool /media\"",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "3か所すべて",
+        "`/tmp` と `/var/spool` の2つ",
+        "`/home/student` の1つだけ",
+        "どれも表示されない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`PRUNEPATHS` に並んだ場所は、`updatedb` が目次を作るときに飛ばします。だから `/tmp` と `/var/spool` のファイルは、何度作り直しても `locate` では見つかりません。これらの場所も探したいときは、目次を使わない `find` の出番です。",
+      "check": {
+        "kind": "out",
+        "setup": "touch /home/student/zaiko.csv /tmp/zaiko.csv /var/spool/zaiko.csv; chown student: /home/student/zaiko.csv; sed -i 's|^PRUNEPATHS=.*|PRUNEPATHS=\"/tmp /var/spool /media\"|' /etc/updatedb.conf",
+        "lines": [
+          "sudo updatedb"
+        ],
+        "run": "locate zaiko.csv",
+        "values": [
+          "/home/student/zaiko.csv /tmp/zaiko.csv /var/spool/zaiko.csv",
+          "/tmp/zaiko.csv /var/spool/zaiko.csv",
+          "/home/student/zaiko.csv",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "files-025",
+      "item": "locations",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`/srv/a/cache` の下には、`.tmp` で終わる作業用のファイルと、消してはいけない `index.db` がある。`.tmp` で終わるファイルのうち、中身が最後に変わってから2週間以上たったものだけを消し、数日前のものは残したい。正しいものはどれか。",
+      "choices": [
+        "`find /srv/a/cache -name '*.tmp' -mtime -13 -delete`",
+        "`find /srv/a/cache -delete -name '*.tmp' -mtime +13`",
+        "`find /srv/a/cache -name '*.tmp' -mtime +13 -delete`",
+        "`find /srv/a/cache -name '*.tmp' -o -mtime +13 -delete`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`-mtime +13` は「13日より多い」、つまり丸14日以上たったものに合い、`-delete` は条件をすべて満たしたものにだけ働くように最後へ書きます。`-13` だと、残したい新しいほうが消えます。`-delete` を先に書いたものは、名前を見る前に `index.db` まで消します。`-o` は「または」なので、`.tmp` で終わらない古い `index.db` のほうが消えてしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": "mkdir -p /srv/a/cache/sub; cd /srv/a/cache; touch new.tmp old.tmp sub/old2.tmp index.db; touch -d '3 days ago' new.tmp; touch -d '20 days ago' old.tmp index.db; touch -d '14 days ago' sub/old2.tmp; chown -R student: /srv/a",
+        "test": "cd /srv/a/cache && [ -e new.tmp ] && [ -e index.db ] && [ ! -e old.tmp ] && [ ! -e sub/old2.tmp ]"
+      }
+    },
+    {
+      "id": "files-026",
+      "item": "archives",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`sales.csv` だけがあるディレクトリで `gzip sales.csv` を実行した。成功したあと、このディレクトリにあるファイルはどれか。",
+      "choices": [
+        "`sales.csv` と `sales.csv.gz`",
+        "`sales.gz` だけ",
+        "`sales.csv` だけ（中身が圧縮されている）",
+        "`sales.csv.gz` だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "`gzip` は、元のファイルを、名前の後ろに `.gz` を足した圧縮後のファイルに入れ替えます。両方を残したいときは `gzip -k` です。元の拡張子は取れず、`.csv` のあとに `.gz` が続きます。",
+      "check": {
+        "kind": "out",
+        "cwd": "/srv/a",
+        "setup": "mkdir /srv/a; cd /srv/a; seq 1 50 > sales.csv; chown -R student: /srv/a",
+        "lines": [
+          "gzip sales.csv"
+        ],
+        "run": "ls",
+        "values": [
+          "sales.csv sales.csv.gz",
+          "sales.gz",
+          "sales.csv",
+          "sales.csv.gz"
+        ]
+      }
+    },
+    {
+      "id": "files-027",
+      "item": "archives",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "ホームに、知人からもらった `pack.tar.gz` がある。ディスクには何も取り出さずに、中のファイルの一覧だけを画面に出すコマンドはどれか。",
+      "choices": [
+        "`tar xvf pack.tar.gz`",
+        "`tar tf pack.tar.gz`",
+        "`gunzip pack.tar.gz`",
+        "`tar cvf pack.tar.gz`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`t` は一覧を表示するだけで、ファイルを作りません。`xvf` も名前を表示しますが、同時に今いる場所へ取り出してしまいます。`gunzip` は `pack.tar` に入れ替えるだけで一覧は出ず、`cvf` は新しく作る操作なので目的が逆です。",
+      "check": {
+        "kind": "choice",
+        "setup": "cd /home/student; mkdir pack; echo 1 > pack/a.txt; tar czf pack.tar.gz pack; rm -r pack; chown student: pack.tar.gz",
+        "test": "cd /home/student; [ ! -e pack ] && [ -f pack.tar.gz ] && [ ! -e pack.tar ]",
+        "out": "pack/ pack/a.txt"
+      }
+    },
+    {
+      "id": "files-028",
+      "item": "archives",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "ホームで次の順に作業した。最後に `docs` の中にあるファイルと、`docs/a.txt` の中身はどうなるか。",
+      "blocks": [
+        {
+          "code": "mkdir docs\necho old > docs/a.txt\ntar czf docs.tar.gz docs\necho new > docs/a.txt\ntouch docs/b.txt\ntar xf docs.tar.gz",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`a.txt` と `b.txt` があり、`a.txt` は `old`",
+        "`a.txt` だけがあり、中身は `old`",
+        "`a.txt` と `b.txt` があり、`a.txt` は `new`",
+        "`a.txt` だけがあり、中身は `new`"
+      ],
+      "answerIndex": 0,
+      "explanation": "取り出すと、アーカイブに入っている名前のファイルは、聞かれずに上書きされます。だから `a.txt` は `old` に戻ります。一方、アーカイブに無い `b.txt` には何もしません。`docs` を丸ごと入れ替えるわけではないからです。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "mkdir docs",
+          "echo old > docs/a.txt",
+          "tar czf docs.tar.gz docs",
+          "echo new > docs/a.txt",
+          "touch docs/b.txt",
+          "tar xf docs.tar.gz"
+        ],
+        "run": "ls docs; cat docs/a.txt",
+        "values": [
+          "a.txt b.txt old",
+          "a.txt old",
+          "a.txt b.txt new",
+          "a.txt new"
+        ]
+      }
+    },
+    {
+      "id": "files-029",
+      "item": "archives",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "管理者が `tar czf /tmp/conf.tar.gz /etc/shop/port.conf` で控えを作った。`student` が、空のディレクトリ `/home/student/r` へ移って `tar xf /tmp/conf.tar.gz` を実行した。取り出されたファイルはどこにできるか。",
+      "choices": [
+        "`/etc/shop/port.conf`（元の場所に上書き）",
+        "`/home/student/r/port.conf`",
+        "`/home/student/r/etc/shop/port.conf`",
+        "`/tmp/etc/shop/port.conf`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`tar` は作るときに先頭の `/` を取り除くので、中での名前は `etc/shop/port.conf` です。取り出すと、今いるディレクトリの下に、途中のディレクトリごと作られます。アーカイブが `/tmp` にあることは、出てくる場所に関係ありません。元の場所へ戻すなら、管理者が `-C /` を付けて取り出します。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir /etc/shop; echo 80 > /etc/shop/port.conf; cd /; tar czf /tmp/conf.tar.gz /etc/shop/port.conf 2> /dev/null; chmod 644 /tmp/conf.tar.gz; mkdir /home/student/r; chown student: /home/student/r",
+        "lines": [
+          "cd ~/r",
+          "tar xf /tmp/conf.tar.gz"
+        ],
+        "run": "find /home/student /tmp -name port.conf 2> /dev/null",
+        "values": [
+          "/etc/shop/port.conf",
+          "/home/student/r/port.conf",
+          "/home/student/r/etc/shop/port.conf",
+          "/tmp/etc/shop/port.conf"
+        ]
+      }
+    },
+    {
+      "id": "files-030",
+      "item": "archives",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`a.txt` と `b.txt` という2つの文章ファイルをまとめようとして、作るファイルの名前を書き忘れ、`tar cf a.txt b.txt` と打った。エラーは出なかった。今、2つのファイルはどうなっているか。",
+      "choices": [
+        "どちらも元のままで、`a.txt.tar` が新しくできている",
+        "`a.txt` は `b.txt` を入れたアーカイブに変わり、`b.txt` は元のまま",
+        "`b.txt` は `a.txt` を入れたアーカイブに変わり、`a.txt` は元のまま",
+        "`a.txt` の終わりに `b.txt` の文章が足され、`b.txt` は元のまま"
+      ],
+      "answerIndex": 1,
+      "explanation": "`f` のすぐ後ろは、作るアーカイブの名前と決まっています。そのため `a.txt` が `b.txt` の入ったアーカイブで上書きされ、元の文章は失われます。`tar` が拡張子を自動で付けることはありません。後ろに足す操作は `r` で、それもアーカイブに足すものなので、文章どうしをつなぐことはできません。",
+      "check": {
+        "kind": "out",
+        "setup": "cd /home/student; echo first > a.txt; echo second > b.txt; chown student: a.txt b.txt",
+        "lines": [
+          "tar cf a.txt b.txt"
+        ],
+        "run": "ls; tar tf a.txt; cat b.txt",
+        "values": [
+          "a.txt a.txt.tar b.txt second",
+          "a.txt b.txt b.txt second",
+          "a.txt b.txt first a.txt",
+          "a.txt b.txt first second second"
+        ]
+      }
+    }
+  ]
 }

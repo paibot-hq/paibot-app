@@ -1,0 +1,137 @@
+{
+  "demos": {
+    "culprit": {
+      "title": "消えたプログラムの犯人",
+      "unreal": "練習用に置いた記録を読むため",
+      "tasks": [
+        {
+          "ask": "まず `journalctl --list-boots` で、記録が残っている起動の一覧を見ましょう。",
+          "hint": "そのまま打ちます。表示が開いたままになったら `q` で閉じます。",
+          "answer": "journalctl --list-boots",
+          "check": {
+            "ran": "list-boots"
+          },
+          "done": "左の番号が、0なら今、-1なら1つ前の起動です。土曜（Sat）は -1 だと分かりました。"
+        },
+        {
+          "ask": "1つ前の起動の間に出た、`err` 以上の記録だけを表示しましょう。",
+          "hint": "`-b -1` と `-p err` を、両方付けます。",
+          "answer": "journalctl -b -1 -p err",
+          "check": {
+            "ran": "^(sudo\\s+)?journalctl\\s+(?=.*(-b\\s*-1|--boot=-1))(?=.*(-p\\s*(err|3)|--priority=(err|3)))"
+          },
+          "done": "犯人はカーネルでした。メモリが足りなくなり、いちばん場所を取っていた `python3` を止めています。"
+        }
+      ]
+    },
+    "write": {
+      "title": "記録を書いてみる",
+      "setup": "systemctl enable rsyslog > /dev/null 2>&1; systemctl restart rsyslog; logger start; sleep 1",
+      "ignore": [
+        "^\\S+(?= pc01)",
+        "\\[\\d+\\]"
+      ],
+      "tasks": [
+        {
+          "ask": "`logger` で、`rice is ready` という1行をシステムのログに書いてみましょう。",
+          "hint": "`logger` のあとに文を書きます。",
+          "answer": "logger 'rice is ready'",
+          "check": {
+            "state": "sleep 1; grep -q 'rice is ready' /var/log/syslog"
+          },
+          "done": "画面には何も出ませんが、もう記録されています。"
+        },
+        {
+          "ask": "`/var/log/syslog` から `rice` を含む行を探して、書かれたことを確かめましょう。",
+          "hint": "ふつうの文字のファイルなので、`grep` に探す言葉とファイル名を渡せば見つかります。",
+          "answer": "grep rice /var/log/syslog",
+          "check": {
+            "ran": "syslog\\b"
+          },
+          "done": "日時、コンピューターの名前、書いた人の名前が自動で付いています。"
+        },
+        {
+          "ask": "今度は、名札を `kitchen`、種類と重さを `user.err` にして、`out of rice` と書きましょう。",
+          "hint": "`-t` が名札、`-p` が種類と重さです。",
+          "answer": "logger -t kitchen -p user.err 'out of rice'",
+          "check": {
+            "state": "sleep 1; journalctl -t kitchen -p err..err -o cat | grep -q 'out of rice'"
+          },
+          "done": "`journalctl -p err` のような絞り込みに、引っかかる重さになりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "お店の記録係",
+    "intro": "通販のお店のサーバーを引き継ぎました。お店のプログラムは、ファシリティ `local0` で記録を出します。専用のファイルに分けて、整理のしかたを決め、最後に別のコンピューターにも送ります。",
+    "unreal": "2台のコンピューターで試すため",
+    "setup": {
+      "pc01": "printf '/var/log/shop.log {\\n    weekly\\n    rotate 4\\n    compress\\n    missingok\\n    postrotate\\n        /usr/lib/rsyslog/rsyslog-rotate\\n    endscript\\n}\\n' > /etc/logrotate.d/shop",
+      "server01": "printf 'module(load=\"imtcp\")\\ninput(type=\"imtcp\" port=\"514\")\\n' > /etc/rsyslog.d/10-receive.conf; systemctl restart rsyslog; firewall-cmd --add-port=514/tcp > /dev/null"
+    },
+    "tasks": [
+      {
+        "ask": "`local0` の記録を、重さに関係なく全部 `/var/log/shop.log` に書く決まりを、`/etc/rsyslog.d/30-shop.conf` に作ってください。書いたら、`rsyslog` に読み直させます。",
+        "hint": "中身は「`local0.*` と、ファイルの名前」の1行です。`echo` と `sudo tee` で書き、`systemctl restart` で再起動します。",
+        "answer": [
+          "echo 'local0.* /var/log/shop.log' | sudo tee /etc/rsyslog.d/30-shop.conf",
+          "sudo systemctl restart rsyslog"
+        ],
+        "check": {
+          "state": "logger -p local0.debug -t check lab-one; sleep 1; grep -q lab-one /var/log/shop.log"
+        },
+        "done": "これで、お店の記録だけを1つのファイルで読めます。"
+      },
+      {
+        "ask": "決まりが効いているか試します。名札 `shop`、種類と重さ `local0.err` で、`payment failed` と記録してください。",
+        "hint": "`logger` に `-t` と `-p` を付けます。",
+        "answer": "logger -t shop -p local0.err 'payment failed'",
+        "check": {
+          "state": "sleep 1; grep 'shop' /var/log/shop.log | grep -q 'payment failed' && journalctl -t shop -p err..err -o cat | grep -q 'payment failed'"
+        },
+        "done": "ファイルにもジャーナルにも残りました。"
+      },
+      {
+        "ask": "`journalctl` で、名札が `shop` の記録だけを表示してください。",
+        "hint": "名札で絞るオプションは、`logger` で名札を付けたときと同じ文字です。",
+        "answer": "journalctl -t shop",
+        "check": {
+          "ran": "^(sudo\\s+)?journalctl\\s+.*(-\\w*t\\s*|--identifier[= ]|SYSLOG_IDENTIFIER=)shop"
+        },
+        "done": "今書いた1行だけが出ました。"
+      },
+      {
+        "ask": "前の人が作った `/etc/logrotate.d/shop` は、週に1回入れ替えて4つ残す設定です。毎日入れ替えて、7つ残すように書きかえてください。",
+        "hint": "`sudo vi` などで開いて2か所を直します。`sudo sed -i` で置きかえても構いません。",
+        "answer": "sudo sed -i 's/weekly/daily/; s/rotate 4/rotate 7/' /etc/logrotate.d/shop",
+        "check": {
+          "state": "f=/etc/logrotate.d/shop; logrotate -d /etc/logrotate.conf > /tmp/o 2>&1 && ! grep -q '^error:' /tmp/o && grep -Eq '^[[:space:]]*daily[[:space:]]*$' $f && grep -Eq '^[[:space:]]*rotate[[:space:]]+7[[:space:]]*$' $f && ! grep -Eq '^[[:space:]]*(weekly|monthly)' $f"
+        },
+        "done": "毎日1つずつずらして、1週間前まで残ります。`logrotate -d /etc/logrotate.conf` なら、動かさずに全体を点検できます。"
+      },
+      {
+        "ask": "明日まで待たずに、今すぐ全部のログを1回入れ替えて、`shop.log` の古いものができることを確かめてください。渡す設定は、全体の `/etc/logrotate.conf` です。",
+        "hint": "時期でなくても入れ替えるオプションを付けて、`logrotate` を管理者の権限で動かします。",
+        "answer": "sudo logrotate -f /etc/logrotate.conf",
+        "check": {
+          "state": "ls /var/log/shop.log.1*"
+        },
+        "done": "`/var/log/shop.log.1.gz` ができました。この設定に `rotate 7` が効いて、8つめからは古い順に消えていきます。"
+      },
+      {
+        "ask": "最後に、このコンピューターの全部の記録を、TCP で `192.168.1.20` の514番へも送ってください。設定は `/etc/rsyslog.d/90-forward.conf` に書きます。受け取る側の `server01` は準備ができています。",
+        "hint": "TCP で送る印は `@` が2つです。書いたあと、`rsyslog` の再起動を忘れずに。",
+        "answer": [
+          "echo '*.* @@192.168.1.20:514' | sudo tee /etc/rsyslog.d/90-forward.conf",
+          "sudo systemctl restart rsyslog"
+        ],
+        "check": {
+          "state": "sleep 1; grep -q ' pc01 ' /var/log/messages",
+          "on": "server01"
+        },
+        "done": "`server01` の `/var/log/messages` に、`pc01` の記録が並びはじめました。このコンピューターが壊れても、足あとは残ります。"
+      }
+    ]
+  }
+}

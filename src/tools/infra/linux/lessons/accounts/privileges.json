@@ -1,0 +1,508 @@
+{
+  "hook": {
+    "title": "root のパスワードを3人で共有。消した犯人は分からない",
+    "lead": [
+      "朝、設定ファイルが消えていました。触れるのは root だけです。でも、root のパスワードは3人が知っていて、記録に残っているのも root という名前だけ。誰に聞いても「自分ではない」と言います。",
+      "管理者の力は、強いからこそ、渡し方を決めておく必要があります。誰に、どのコマンドだけを許すか。辞めた人の入口をどう閉めるか。誰がいつ入ったかをどう調べるか。サーバーを1台でも預かったら、最初の週に整えたいことばかりです。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "聞かれるのは、誰のパスワード？",
+      "paragraphs": [
+        "ほかの利用者としてコマンドを動かす方法は2つあります。`su` は「その人になり代わる」コマンドで、相手のパスワードを聞きます。`su -` で root になるには、root のパスワードを知らなければなりません。",
+        "`sudo` は「あなたとして確かめたうえで、力を貸す」コマンドです。聞かれるのは自分のパスワードなので、root のパスワードを誰にも教えずに済みます。しかも、誰が何を動かしたかが、本人の名前で記録に残ります。冒頭の事件なら、これで犯人探しは終わりです。",
+        "何も付けなければ root として、`-u 名前` を付ければその人として動きます。この練習用のコンピューターでは、`sudo` のパスワードを省く設定にしてあります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ whoami\nstudent\n$ sudo whoami\nroot\n$ sudo -u hanako whoami\nhanako",
+          "lang": "shell",
+          "run": {
+            "setup": "useradd -m hanako"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "taro が `su - hanako` と打った。求められるのは？",
+        "choices": [
+          "taro のパスワード",
+          "hanako のパスワード",
+          "root のパスワード"
+        ],
+        "answer": "hanako のパスワード",
+        "why": "`su` は、なり代わる相手のパスワードを確かめます。自分のパスワードで済むのは `sudo` のほうです。"
+      }
+    },
+    {
+      "heading": "許可証は1行で書かれている",
+      "paragraphs": [
+        "誰が `sudo` を使えるかは、`/etc/sudoers` と、`/etc/sudoers.d/` の中のファイルに書いてあります。形は「誰が、どのコンピューターで＝（誰として）何を」の1行です。",
+        "`%` で始まる名前はグループです。下の行は「sudo グループの人は、どこでも、誰としてでも、何でも実行できる」と読みます。これでは力が大きすぎる相手には、最後の `ALL` の代わりに、許すコマンドだけを書きます。",
+        "このファイルは、必ず `visudo` で開きます。保存するときに文法を調べ、間違いがあれば止めてくれるからです。普通のエディターで書き間違えると `sudo` が動かなくなり、直す手段まで失うことがあります。この端末で、hanako にコマンドを1つだけ許してみましょう。"
+      ],
+      "blocks": [
+        {
+          "code": "%sudo    ALL=(ALL:ALL) ALL\nhanako   ALL=(root) /usr/bin/systemctl restart cron",
+          "lang": "conf",
+          "caption": "上は全部を許す行、下は1つのコマンドだけを許す行"
+        }
+      ],
+      "demo": {
+        "id": "accounts/privileges:sudoers",
+        "spec": "sudo -l -U で hanako の許可を調べ、visudo で /etc/sudoers.d/hanako に1行書いて、許可が増えたことを確かめる端末。"
+      },
+      "quick": {
+        "q": "`hanako ALL=(root) /usr/bin/systemctl restart cron` だけが hanako への許可のとき、hanako にできるのは？",
+        "choices": [
+          "`sudo systemctl stop cron`",
+          "`sudo systemctl restart cron`",
+          "`sudo cat /etc/shadow`"
+        ],
+        "answer": "`sudo systemctl restart cron`",
+        "why": "引数まで書いてあるので、その通りの形だけが許されます。同じ `systemctl` でも、`stop` は断られます。",
+        "check": {
+          "kind": "choice",
+          "user": "root",
+          "setup": "useradd -m hanako; echo 'hanako ALL=(root) /usr/bin/systemctl restart cron' > /etc/sudoers.d/hanako; chmod 440 /etc/sudoers.d/hanako",
+          "commands": [
+            "sudo -l -U hanako /usr/bin/systemctl stop cron > /dev/null 2>&1; echo $? > /tmp/result",
+            "sudo -l -U hanako /usr/bin/systemctl restart cron > /dev/null 2>&1; echo $? > /tmp/result",
+            "sudo -l -U hanako /usr/bin/cat /etc/shadow > /dev/null 2>&1; echo $? > /tmp/result"
+          ],
+          "test": "[ \"$(cat /tmp/result)\" = 0 ]"
+        }
+      }
+    },
+    {
+      "heading": "パスワードに期限を付ける",
+      "paragraphs": [
+        "`chage -l` で、パスワードの期限を見られます。最初は `99999` 日、つまり期限なしと同じです。",
+        "`chage -M 90` で「変えてから90日まで」になり、期限の日付が計算されました。`-W` で何日前から警告するか、`-E 2027-03-31` でアカウントそのものを使えなくする日も決められます。",
+        "新しい人に仮のパスワードを渡したら、`chage -d 0` が便利です。「最後に変えた日」を白紙にするので、次に入ったときに必ず変更を求められます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo chage -M 90 hanako\n$ sudo chage -l hanako | head -4\nLast password change                    : Jan 18, 2027\nPassword expires                        : Apr 18, 2027\nPassword inactive                       : never\nAccount expires                         : never",
+          "lang": "shell",
+          "run": {
+            "setup": "useradd -m hanako; echo hanako:rice2027 | chpasswd",
+            "ignore": [
+              "[A-Z][a-z]{2} \\d\\d, \\d{4}",
+              "[ \\t]+: "
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "仮のパスワードを渡した hanako に、次のログインで変更させたい。使うのは？",
+        "choices": [
+          "`sudo chage -d 0 hanako`",
+          "`sudo chage -M 0 hanako`",
+          "`sudo chage -E 0 hanako`"
+        ],
+        "answer": "`sudo chage -d 0 hanako`",
+        "why": "`-d` は最後に変えた日です。0にすると「変更が必要」の状態になります。`-E 0` は、アカウント自体を期限切れにして入れなくしてしまいます。",
+        "check": {
+          "kind": "choice",
+          "setup": "useradd -m hanako; echo hanako:rice2027 | chpasswd",
+          "test": "[ \"$(getent shadow hanako | cut -d: -f3)\" = 0 ] && [ -z \"$(getent shadow hanako | cut -d: -f8)\" ]"
+        }
+      }
+    },
+    {
+      "heading": "辞めた人の入口を閉める",
+      "paragraphs": [
+        "アカウントを消すと、その人のファイルの持ち主まで分からなくなります。まずは止めるだけにしましょう。`passwd -l`（`usermod -L` も同じ）で、パスワードをロックできます。",
+        "やっていることは単純です。`/etc/shadow` に入っているパスワードの記録の先頭に `!` を足して、何を打っても合わないようにします。`passwd -u` で外せば元どおりです。",
+        "ただし、これで閉まるのはパスワードという入口だけ。SSH の鍵を置いてあれば、まだ入れてしまいます。`chage -E 0` でアカウントを期限切れにすれば、鍵を使っても入れません。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo passwd -l taro\npasswd: password changed.\n$ sudo getent shadow taro | cut -c1-9\ntaro:!$y$\n$ sudo chage -E 0 taro\n$ sudo chage -l taro | grep Account\nAccount expires                         : Jan 01, 1970",
+          "lang": "shell",
+          "caption": "`-E 0` は、期限を1970年1月1日にする書き方",
+          "run": {
+            "setup": "useradd -m taro; echo taro:tea2027 | chpasswd",
+            "ignore": [
+              "[ \\t]+: "
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`passwd -l` でロックした taro が、SSH の公開鍵でまだ入れた。なぜ？",
+        "choices": [
+          "ロックは次の日から効くから",
+          "`passwd -l` は root にしか効かないから",
+          "止めたのはパスワードでの認証だけだから"
+        ],
+        "answer": "止めたのはパスワードでの認証だけだから",
+        "why": "鍵での認証は、パスワードの記録を使いません。アカウントごと止めるには `chage -E 0` などを使います。"
+      }
+    },
+    {
+      "heading": "誰が、いつ、ここにいたか",
+      "paragraphs": [
+        "いまログインしている人は `who` で、その人が何をしているかまで知りたければ `w` で見ます。過去にさかのぼるのは `last` です。",
+        "`last` は新しい順に、誰が、どの端末から、いつからいつまでいたかを並べます。`reboot` の行は、コンピューターが起動した記録です。`still logged in` は、まだログイン中という意味です。",
+        "失敗したログインは `sudo lastb` に出ます。見知らぬ名前での失敗が何百行も並んでいたら、外から総当たりで試されています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ who\nstudent  pts/0        2027-01-18 09:00 (:0)\n$ last student | head -3\nstudent  pts/0        :0               Mon Jan 18 09:00   still logged in\nstudent  pts/0        :0               Fri Jan 15 11:06 - down   (05:39)\nstudent  pts/0        :0               Fri Jan 15 08:04 - 10:12  (02:08)",
+          "lang": "shell",
+          "run": {
+            "unreal": "確認用のコンテナには、ログインの記録がない"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "先週の金曜日に誰がログインしていたかを調べたい。使うのは？",
+        "choices": [
+          "`who`",
+          "`last`",
+          "`w`"
+        ],
+        "answer": "`last`",
+        "why": "`who` と `w` に出るのは、いまログインしている人だけです。過去の出入りは `last` で見ます。"
+      }
+    },
+    {
+      "heading": "1人が使える量と、放置の時間を決める",
+      "paragraphs": [
+        "悪気がなくても、暴走したプログラムがファイルを開き続けたり、メモリを使い切ったりすることがあります。`ulimit` は、そのシェルと、そこから始めたコマンドが使える量の上限を決めます。`-n` は同時に開けるファイルの数、`-u` はその利用者のプロセスの数、`-v` は使えるメモリの量です。",
+        "もう1つは席を離れたときの備えです。変数 `TMOUT` に秒数を入れておくと、入力待ちのままその時間が過ぎたシェルは、自動で終わります。`TMOUT=600` なら10分です。",
+        "上限は、下げるのは自由でも、一度下げた強いほうの上限（ハードリミット）は、ふつうの利用者には上げ直せません。この端末で試してみてください。閉じて開き直せば、元に戻ります。"
+      ],
+      "demo": {
+        "id": "accounts/privileges:limit",
+        "spec": "ulimit -n で開けるファイル数の上限を下げ、上げ直そうとすると断られることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`TMOUT=300` と設定した bash で、何も打たずに放っておくと？",
+        "choices": [
+          "300分でシェルが終わる",
+          "300秒でシェルが終わる",
+          "300秒で実行中のコマンドが止められる"
+        ],
+        "answer": "300秒でシェルが終わる",
+        "why": "`TMOUT` は、コマンドの入力を待つ時間を秒で決めるものです。待っているあいだに時間が来ると、シェルが終わってログアウトになります。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "`su` と `sudo`",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「なり代わる」と「力を貸す」のちがいを、書き方ごとに整理します。`su` に付ける `-` は、相手のログインシェルを始めるという指定です。環境変数も今いる場所も、相手がログインしたときと同じになります。`-` がないと、今いる場所などは元のまま残ります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "働き",
+              "聞かれるパスワード"
+            ],
+            [
+              "`su -`",
+              "root のログインシェルを始める",
+              "root の"
+            ],
+            [
+              "`su - taro -c id`",
+              "taro として `id` を1回動かす",
+              "taro の"
+            ],
+            [
+              "`sudo id`",
+              "root として `id` を1回動かす",
+              "自分の"
+            ],
+            [
+              "`sudo -u taro id`",
+              "taro として1回動かす",
+              "自分の"
+            ],
+            [
+              "`sudo -i`",
+              "root のログインシェルを始める",
+              "自分の"
+            ],
+            [
+              "`sudo -l`",
+              "自分に許されたコマンドを見せる",
+              "自分の"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`sudo` で動かしたコマンドは、Debian や Ubuntu では `/var/log/auth.log`、Red Hat 系では `/var/log/secure` に、打った人の名前と一緒に残ります。`sudo -i` で root のシェルに入ってしまうと、その中で打ったコマンドは1つずつは残りません。",
+        "Ubuntu では、はじめから root のパスワードがロックされていて、`su -` では root になれません。`sudo su -` のように、`sudo` の力を借りれば入れます。",
+        "取り違えやすい点：一度パスワードを打つと、しばらくは聞かれなくなります。席を立つ前に `sudo -k` と打てば、覚えていた分を取り消せます。"
+      ]
+    },
+    {
+      "heading": "`sudoers` の1行と `visudo`",
+      "fold": null,
+      "paragraphs": [
+        "「許可証」の1行は、`利用者 ホスト=(なれる相手) コマンド` という形です。コマンドは `/` から始まる絶対パスで書き、カンマで区切っていくつも並べられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部分",
+              "例",
+              "意味"
+            ],
+            [
+              "利用者",
+              "`hanako`、`%ops`",
+              "`%` が付けばグループ"
+            ],
+            [
+              "ホスト",
+              "`ALL`",
+              "このファイルが効くコンピューター"
+            ],
+            [
+              "なれる相手",
+              "`(root)`、`(ALL:ALL)`",
+              "`:` の後ろは、なれるグループ"
+            ],
+            [
+              "コマンド",
+              "`/usr/bin/journalctl`",
+              "引数を書かなければ、どんな引数でもよい"
+            ]
+          ]
+        },
+        {
+          "code": "$ sudo visudo -cf /etc/sudoers.d/ops\n/etc/sudoers.d/ops: parsed OK\n$ sudo -l -U hanako | tail -1\n    (root) /usr/bin/systemctl restart cron",
+          "lang": "shell",
+          "caption": "`-c` は調べるだけ、`-f` は対象のファイルを指定する",
+          "run": {
+            "setup": "groupadd ops; useradd -m -G ops hanako; echo '%ops ALL=(root) /usr/bin/systemctl restart cron' > /etc/sudoers.d/ops; chmod 440 /etc/sudoers.d/ops"
+          }
+        }
+      ],
+      "after": [
+        "何でも許すグループは、Debian や Ubuntu では `sudo`、Red Hat 系では `wheel` です。`usermod -aG` でそのグループに足すと、その人が管理者になります。足した人は、ログインし直すと使えるようになります。",
+        "自分たちの設定は `/etc/sudoers.d/` に別のファイルで置くのがおすすめです。`sudo visudo -f /etc/sudoers.d/ops` で作れば、許可も `0440` にしてくれます。どのエディターが開くかは環境しだいで、Ubuntu では nano のことが多く、この練習用では vi です。",
+        "取り違えやすい点：`/etc/sudoers.d/` では、名前に `.` を含むファイルと、`~` で終わるファイルは読み飛ばされます。`ops.conf` と名付けると、文法が正しくても効きません。",
+        "発展：コマンドの前に `NOPASSWD:` と書くと、パスワードを聞かれません。自動で動く処理には要ることがありますが、許すコマンドを1つに絞って使います。また、`vi` や `less` のように中からほかのコマンドを動かせるものを許すと、root のシェルを渡したのと同じことになります。"
+      ]
+    },
+    {
+      "heading": "`/etc/shadow` と `chage`",
+      "fold": null,
+      "paragraphs": [
+        "「期限」や「ロック」の実体は、すべて `/etc/shadow` の1行にあります。`/etc/passwd` は誰でも読めるファイルなので、パスワードの欄には `x` とだけ書き、ハッシュ（元に戻せない形に変えた記録）は root しか読めない `/etc/shadow` に分けてあります。これをシャドウパスワードといいます。",
+        "`:` で区切った2番目がハッシュ、3番目から8番目が期限に関わる欄です。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "番目",
+              "意味",
+              "`chage` の指定"
+            ],
+            [
+              "3",
+              "最後に変えた日",
+              "`-d`"
+            ],
+            [
+              "4",
+              "次に変えられるまでの最短の日数",
+              "`-m`"
+            ],
+            [
+              "5",
+              "変えずに使える最長の日数",
+              "`-M`"
+            ],
+            [
+              "6",
+              "期限の何日前から警告するか",
+              "`-W`"
+            ],
+            [
+              "7",
+              "期限が切れてから、使えなくなるまでの日数",
+              "`-I`"
+            ],
+            [
+              "8",
+              "アカウントが使えなくなる日",
+              "`-E`"
+            ]
+          ]
+        },
+        {
+          "code": "$ sudo chage -m 1 -M 90 -W 14 -I 30 hanako\n$ sudo getent shadow hanako | cut -d: -f4-8\n1:90:14:30:",
+          "lang": "shell",
+          "run": {
+            "setup": "useradd -m hanako; echo hanako:rice2027 | chpasswd"
+          }
+        }
+      ],
+      "after": [
+        "日付は、1970年1月1日から数えた日数で入っています。`chage -l` は、それを読める日付に直して見せてくれます。`-E` の期限をなくすには `chage -E -1` とします。",
+        "取り違えやすい点：`/etc/login.defs` の `PASS_MAX_DAYS` などは、新しく作る利用者の初期値です。書き換えても、すでにいる利用者の期限は変わりません。いまいる人には、1人ずつ `chage` を使います。"
+      ]
+    },
+    {
+      "heading": "ログインを止める方法のちがい",
+      "fold": null,
+      "paragraphs": [
+        "「入口を閉める」方法は、閉まる範囲がそれぞれちがいます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "方法",
+              "止まるもの",
+              "戻し方"
+            ],
+            [
+              "`passwd -l`、`usermod -L`",
+              "パスワードでの認証",
+              "`passwd -u`、`usermod -U`"
+            ],
+            [
+              "`chage -E 0`",
+              "そのアカウントでのログイン全部",
+              "`chage -E -1`"
+            ],
+            [
+              "`usermod -s /usr/sbin/nologin`",
+              "シェルを使うこと",
+              "元のシェルに戻す"
+            ],
+            [
+              "`/etc/nologin` を置く",
+              "root 以外の全員のログイン",
+              "ファイルを消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`/etc/nologin` は、保守作業のあいだ誰も入れたくないときに使うファイルです。中に書いた文は、断られた人に表示されます。すでにログインしている人は追い出されません。名前の似た `/usr/sbin/nologin` は、「使えません」と言って終わるだけのプログラムで、別のものです。",
+        "ロックされているかどうかは `sudo passwd -S taro` で分かります。2番目の欄が、使えるなら `P`、ロックなら `L`（Red Hat 系では `PS` と `LK`）です。",
+        "取り違えやすい点：どの方法も、すでに動いているその人のシェルやプログラムは止めません。`who` で確かめ、残っていれば終わらせます。"
+      ]
+    },
+    {
+      "heading": "ログインの記録",
+      "fold": null,
+      "paragraphs": [
+        "「誰が、いつ」を調べるコマンドは、それぞれ別の記録ファイルを読んでいます。どれも文字のファイルではないので、`cat` ではなく専用のコマンドで見ます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "コマンド",
+              "分かること",
+              "記録の場所"
+            ],
+            [
+              "`who`、`w`",
+              "いまログイン中の人",
+              "`/run/utmp`"
+            ],
+            [
+              "`last`",
+              "ログインと再起動の履歴",
+              "`/var/log/wtmp`"
+            ],
+            [
+              "`sudo lastb`",
+              "失敗したログイン",
+              "`/var/log/btmp`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`w` は、どれくらい操作していないか（`IDLE`）と、いま動かしているコマンド（`WHAT`）も見せます。`last taro` のように名前を付ければ、その人の分だけに絞れます。`last` の履歴は、記録のファイルが入れ替わる前の分までしかさかのぼれません。"
+      ]
+    },
+    {
+      "heading": "`ulimit` と `TMOUT` を続けて効かせる",
+      "fold": null,
+      "paragraphs": [
+        "「上限」には2種類あります。実際に効いているソフトリミットと、そこまでなら自分で上げてよいという天井のハードリミットです。`-S` と `-H` で分けて扱え、どちらも付けずに数を書くと、両方が一度に変わります。`ulimit -a` で、いまの上限を単位と一緒に全部見られます。メモリの `-v` は、1024バイトを1とした数です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ulimit -S -n 500\n$ ulimit -S -n 800\n$ ulimit -n\n800",
+          "lang": "shell",
+          "caption": "`-S` で下げただけなら、あとで上げ直せる",
+          "run": {}
+        }
+      ],
+      "after": [
+        "`ulimit` の効き目は、そのシェルと、そこから始めたものだけです。ログインするたびに効かせるなら、`/etc/security/limits.conf` に `hanako hard nproc 200` のように「誰、種類、項目、値」を書きます。`TMOUT` は、全員に効かせるなら `/etc/profile` など、自分だけなら `~/.bashrc` に書きます。",
+        "取り違えやすい点：`TMOUT` が数えるのは、コマンドの入力を待っている時間です。`vi` で編集中や、長い処理が動いているあいだは働きません。",
+        "発展：systemd が始めるサービスには、`limits.conf` は効きません。サービスごとの設定で `LimitNOFILE=` などを指定します。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "辞めた人を、鍵でも入れないように止める",
+      "prompt": "taro が退職した。ファイルは引き継ぎのために残したいので、アカウントは消さない。パスワードでも SSH の鍵でもログインできないようにしたい。",
+      "steps": [
+        "`userdel` ではなく、止めるだけにします。",
+        "`passwd -l` でパスワードの入口を閉めます。これだけでは、鍵の入口が残ります。",
+        "`chage -E 0` でアカウントを期限切れにし、入口を全部閉めます。",
+        "`passwd -S` と `chage -l` で、両方が効いていることを確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo passwd -l taro\npasswd: password changed.\n$ sudo chage -E 0 taro\n$ sudo passwd -S taro | cut -d' ' -f1,2\ntaro L\n$ sudo getent shadow taro | cut -d: -f8\n0",
+          "lang": "shell",
+          "run": {
+            "setup": "useradd -m taro; echo taro:tea2027 | chpasswd"
+          }
+        }
+      ],
+      "answer": "`sudo passwd -l taro` と `sudo chage -E 0 taro`"
+    },
+    {
+      "title": "書いた許可が、文法で止められる",
+      "prompt": "hanako に `cron` の再起動だけを許そうと1行書き、`visudo -cf` で調べたら断られた。どこを直せばよいか。",
+      "steps": [
+        "メッセージは「絶対パスで書いてください」という意味で、`^` が問題の場所を指しています。",
+        "`which systemctl` で調べると `/usr/bin/systemctl` です。",
+        "そのパスに直して、もう一度調べます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo 'hanako ALL=(root) systemctl restart cron' > /tmp/rule\n$ sudo visudo -cf /tmp/rule\n/tmp/rule:1:19: expected a fully-qualified path name\nhanako ALL=(root) systemctl restart cron\n                  ^~~~~~~~~\n$ echo 'hanako ALL=(root) /usr/bin/systemctl restart cron' > /tmp/rule\n$ sudo visudo -cf /tmp/rule\n/tmp/rule: parsed OK",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "コマンドを `/usr/bin/systemctl` と、絶対パスで書く。"
+    }
+  ],
+  "summary": [
+    "`su` は相手のパスワードでなり代わり、`sudo` は自分のパスワードで許された分だけ力を借りる。許可は `visudo` で書き、必要なコマンドだけに絞る。",
+    "`chage` でパスワードの期限（`-M`）や次回の変更（`-d 0`）を決める。`passwd -l` はパスワードの入口だけ、`chage -E 0` はアカウントごと止める。",
+    "いまいる人は `who` と `w`、過去は `last`、失敗は `lastb`。使える量は `ulimit`、放置したシェルは `TMOUT` で抑える。"
+  ]
+}

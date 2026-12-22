@@ -1,0 +1,480 @@
+{
+  "hook": {
+    "title": "「そのコマンドはありません」。入れるには、どのサイトへ行く？",
+    "lead": [
+      "便利だと聞いたコマンドを打ったら、`command not found` と返ってきました。いつもの癖で、名前を検索して「ダウンロード」のボタンを探しそうになります。でも、そのボタンが本物かどうか、見ただけでは分かりません。",
+      "Ubuntu や Debian では、ページを探す必要がありません。端末で1行頼めば、署名を確かめた品物が、必要な部品と一緒に届きます。新しいサーバーを用意したときや、AIの開発環境を整えるときに、手順書の最初に出てくる `apt` がその窓口です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "無いなら、1行で取り寄せる",
+      "paragraphs": [
+        "`htop` は、いま動いているプログラムを色つきで見せてくれる道具です。この端末には、まだ入っていません。そこで `apt` に「入れて」と頼みます。",
+        "行が流れ終わると、もう `htop` が使えます。ダウンロードするのも、置き場所を決めるのも、`apt` が済ませました。取り寄せる1まとまりを「パッケージ」といいます。中身はプログラムのほか、説明書や設定ファイルなどです。",
+        "先頭の `sudo` は省けません。みんなで使う場所にファイルを置くので、管理者の権限が要るからです。`-y` は、途中の「続けますか」に先に「はい」と答えておく印です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ htop\nbash: htop: command not found\n$ sudo apt install -y htop\n…\nThe following NEW packages will be installed:\n  htop\n…\nSetting up htop (3.3.0-4build1) ...\n…",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`sudo` を付けずに `apt install htop` と打つと、どうなる？",
+        "choices": [
+          "自分のホームにだけ入る",
+          "権限が足りずに止まる",
+          "別の古い版が入る"
+        ],
+        "answer": "権限が足りずに止まる",
+        "why": "置き場所の `/usr/bin` などに書き込めるのは管理者だけです。`Permission denied` と `are you root?` という行が出て、何も入りません。"
+      }
+    },
+    {
+      "heading": "`update` は目録、`upgrade` は中身",
+      "paragraphs": [
+        "`apt` は、頼まれるたびに配布元を見て回るわけではありません。手元に「どのパッケージの、どの版があるか」という目録を持っていて、それを見て動きます。目録が古いと、新しい版が出ていても気づけません。",
+        "だから、まず `sudo apt update` で目録を取り直します。これだけでは、入っているプログラムは1つも変わりません。新しい版へ入れ替えるのは、次の `sudo apt upgrade` です。この端末で、2つの違いを確かめてみてください。"
+      ],
+      "demo": {
+        "id": "packages/debian:update",
+        "spec": "apt update で目録を取り直し、apt list --upgradable で待っている更新を見て、apt upgrade で入れ替える端末。"
+      },
+      "quick": {
+        "q": "`sudo apt update` が終わった直後、入っているプログラムの版は？",
+        "choices": [
+          "すべて最新になっている",
+          "前と同じまま",
+          "次に起動したとき最新になる"
+        ],
+        "answer": "前と同じまま",
+        "why": "新しくなったのは手元の目録だけです。版を入れ替えるには `sudo apt upgrade` と打ちます。"
+      }
+    },
+    {
+      "heading": "配布元の住所と、本物だと確かめる鍵",
+      "paragraphs": [
+        "目録は、どこから届くのでしょう。パッケージを置いてある配布元を「リポジトリ」といい、その住所は `/etc/apt/` の下のファイルに書いてあります。",
+        "この出力の `URIs` が住所です。では、途中で誰かが目録をすり替えたら？ そこで働くのが最後の `Signed-By` です。配布元は目録に電子署名を付けて送り、`apt` は、ここに書かれた鍵のファイルでその署名を確かめます。",
+        "署名が合わない配布元の目録は、使われません。検索で見つけたページからファイルを落とすより安心なのは、この確認が毎回自動で行われるからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ grep -m1 -A4 ^Types /etc/apt/sources.list.d/ubuntu.sources\nTypes: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: noble noble-updates noble-backports\nComponents: main universe restricted multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`Signed-By` に書かれた鍵のファイルは、何に使われる？",
+        "choices": [
+          "配布元にログインする",
+          "目録の署名が本物か確かめる",
+          "パッケージの暗号を解く"
+        ],
+        "answer": "目録の署名が本物か確かめる",
+        "why": "配布元が付けた署名を、手元の鍵で確かめます。パッケージは誰でも受け取れるもので、ログインも暗号を解くことも要りません。"
+      }
+    },
+    {
+      "heading": "名前を知らない道具を探す",
+      "paragraphs": [
+        "「ディスクを何が食っているか見たい。でも道具の名前を知らない」。そんなときは、説明の文に出てきそうな言葉で探します。`apt-cache search` は、手元の目録から名前と説明を調べます。",
+        "反対に、コマンドの名前だけ分かっていることもあります。`dig` を入れたいのに、`dig` というパッケージは見当たりません。ファイルの名前から持ち主のパッケージを探すのが `apt-file` です。答えは `bind9-dnsutils` でした。",
+        "`apt-file` は最初は入っていません。`sudo apt install apt-file` で入れたあと、`sudo apt-file update` でファイル名の目録を取ってから使います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ apt-cache search 'disk usage'\n…\nncdu - ncurses disk usage viewer\n…\n$ apt-file search bin/dig\n…\nbind9-dnsutils: /usr/bin/dig\n…",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get install -y apt-file >/dev/null 2>&1; apt-file update >/dev/null 2>&1; :"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "手順書に出てきた `ab` というコマンドが無い。どのパッケージに入っているか、調べられるのは？",
+        "choices": [
+          "`apt-file search bin/ab`",
+          "`apt-cache search ab`",
+          "`dpkg -L ab`"
+        ],
+        "answer": "`apt-file search bin/ab`",
+        "why": "`apt-file` は、まだ入れていないパッケージのファイル名まで探します。`apt-cache search` が見るのは名前と説明だけなので、`ab` を含む無関係なものが並びます。"
+      }
+    },
+    {
+      "heading": "入っているものは、`dpkg` の台帳に聞く",
+      "paragraphs": [
+        "今度は逆向きです。圧縮したファイルの中身を見せる `zcat` は、この端末に最初からあります。どのパッケージが連れてきたのでしょう。",
+        "`dpkg` は、パッケージを実際に広げて置く、現場の係です。何をどこに置いたかの台帳を持っています。`-S` はファイルからパッケージを、`-L` はパッケージからファイルの一覧を引きます。",
+        "`apt` のほうは、配布元とやりとりして必要なものをそろえる窓口です。そろえたあとの作業は、`dpkg` に任せています。だから、入っているものの中身は `dpkg` に、これから入れるものは `apt` に聞きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ dpkg -S /usr/bin/zcat\ngzip: /usr/bin/zcat\n$ dpkg -L gzip | grep bin/\n…\n/usr/bin/gzip\n…\n/usr/bin/zcat\n…",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/etc/bash.bashrc` を置いたのがどのパッケージか知りたい。打つのは？",
+        "choices": [
+          "`dpkg -L /etc/bash.bashrc`",
+          "`dpkg -S /etc/bash.bashrc`",
+          "`dpkg -l /etc/bash.bashrc`"
+        ],
+        "answer": "`dpkg -S /etc/bash.bashrc`",
+        "why": "`-S` は search で、ファイルから持ち主を探します。`-L` と `-l` のあとに書くのは、パッケージの名前です。",
+        "check": {
+          "kind": "choice",
+          "out": "bash: /etc/bash.bashrc"
+        }
+      }
+    },
+    {
+      "heading": "消したのに、設定が残っている",
+      "paragraphs": [
+        "使わなくなった `screen` を外しました。ところが、`dpkg -l` で状態を見ると、まだ1行残っています。",
+        "先頭の `rc` は、本体は消した（`r`）けれど設定は残っている（`c`）、という印です。`apt remove` は `/etc` に置かれた設定ファイルを残します。あとで入れ直したとき、前の設定で使えるようにするためです。設定ごと消したいなら、`sudo apt purge screen` と打ちます。",
+        "一緒に届いた部品が、誰にも使われないまま残ることもあります。それをまとめて片づけるのが `sudo apt autoremove` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo apt remove -y screen\n…\nRemoving screen (4.9.1-1ubuntu1) ...\n…\n$ dpkg -l screen | tail -1 | cut -c1-44\nrc  screen         4.9.1-1ubuntu1 amd64\n$ ls /etc/screenrc\n/etc/screenrc",
+          "lang": "shell",
+          "run": {
+            "setup": "apt-get install -y screen >/dev/null 2>&1; :"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "入っている `screen` を、`/etc/screenrc` も残さずに消すのは？",
+        "choices": [
+          "`sudo apt remove -y screen`",
+          "`sudo apt autoremove -y screen`",
+          "`sudo apt purge -y screen`"
+        ],
+        "answer": "`sudo apt purge -y screen`",
+        "why": "`remove` は設定ファイルを残します。`autoremove` は、要らなくなった部品も一緒に消しますが、設定ファイルはやはり残します。",
+        "check": {
+          "kind": "choice",
+          "setup": "apt-get install -y screen >/dev/null 2>&1; :",
+          "test": "[ ! -e /etc/screenrc ] && ! dpkg -s screen >/dev/null 2>&1"
+        }
+      }
+    },
+    {
+      "heading": "入れたときの質問に、答え直す",
+      "paragraphs": [
+        "パッケージの中には、入れるときに質問をしてくるものがあります。`tzdata` は世界の時差の表を持つパッケージで、「どこの時刻を使うか」を聞いてきます。まちがえて答えても、入れ直す必要はありません。",
+        "`sudo dpkg-reconfigure` にパッケージの名前を渡すと、同じ質問がもう一度出て、設定が書き直されます。この端末は、時計が世界の基準の時刻（UTC）になっています。日本の時刻に直してみてください。"
+      ],
+      "demo": {
+        "id": "packages/debian:timezone",
+        "spec": "UTC になっている端末で dpkg-reconfigure tzdata を実行し、地域と都市を番号で選んで日本の時刻に直す端末。"
+      },
+      "quick": {
+        "q": "`sudo dpkg-reconfigure tzdata` の `tzdata` は、何の名前？",
+        "choices": [
+          "設定ファイル",
+          "パッケージ",
+          "サービス"
+        ],
+        "answer": "パッケージ",
+        "why": "質問を出すのはパッケージなので、パッケージの名前を渡します。ファイルの場所を書くのではありません。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "リポジトリの設定ファイル",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「配布元の住所」は、正確には、APT のデータソースの設定です。`/etc/apt/sources.list` と、`/etc/apt/sources.list.d/` の中のファイルに書きます。Ubuntu 24.04 の標準の配布元は、後のほうの `ubuntu.sources` にあります。",
+        "書き方は2通りです。`.sources` で終わるファイルは、`Types:` のような見出しを並べる新しい形です。`.list` で終わるファイルと `sources.list` は、1つの配布元を1行で書く昔からの形です。順番は、種類、鍵などのオプション、住所、版、区分です。"
+      ],
+      "blocks": [
+        {
+          "code": "deb [signed-by=/etc/apt/keyrings/app.asc] https://files.example.net noble main",
+          "lang": "conf",
+          "caption": "1行の形"
+        },
+        {
+          "table": [
+            [
+              "項目",
+              "意味",
+              "例"
+            ],
+            [
+              "`Types`",
+              "`deb` はすぐ使える形、`deb-src` はソース",
+              "`deb`"
+            ],
+            [
+              "`URIs`",
+              "配布元の住所",
+              "`http://…/ubuntu/`"
+            ],
+            [
+              "`Suites`",
+              "版の名前と更新の種類",
+              "`noble-security`"
+            ],
+            [
+              "`Components`",
+              "保守や利用条件による区分",
+              "`main`"
+            ],
+            [
+              "`Signed-By`",
+              "署名を確かめる鍵",
+              "`….gpg`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`noble` は Ubuntu 24.04 の呼び名です。`noble-updates` には公開後の修正が、`noble-security` には安全に関わる修正が入ります。",
+        "取り違えやすい点：ここを書き換えただけでは、手元の目録は変わりません。書き換えたあとは、必ず `sudo apt update` で目録を取り直します。"
+      ]
+    },
+    {
+      "heading": "署名の鍵と、外の配布元の足し方",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「鍵で確かめる」は、正確には、公開鍵で目録の署名を検証することです。署名された目録には、パッケージの一覧の指紋（ハッシュ値）が載っています。その一覧に、`.deb` ファイル1つずつの指紋が載っています。だから、途中のどれをすり替えても食い違いが見つかります。",
+        "鍵の置き場所は2つです。`/usr/share/keyrings/` は、パッケージが連れてきた鍵の場所です。管理する人が自分で足す鍵は `/etc/apt/keyrings/` に置きます。外の配布元を足すときは、鍵を置く、住所を書く、目録を取り直す、の順に進めます。"
+      ],
+      "blocks": [
+        {
+          "code": "sudo curl -fsSL https://files.example.net/docker/ubuntu/gpg \\\n  -o /etc/apt/keyrings/docker.asc\nR=\"https://files.example.net/docker/ubuntu noble stable\"\necho \"deb [signed-by=/etc/apt/keyrings/docker.asc] $R\" |\n  sudo tee /etc/apt/sources.list.d/docker.list\nsudo apt update",
+          "lang": "bash",
+          "caption": "鍵、住所、目録の順（練習用の配布元の例）"
+        },
+        {
+          "code": "$ sudo apt update 2>&1 | grep -o 'NO_PUBKEY.*'\nNO_PUBKEY 7EA0A9C3F273FCD8",
+          "lang": "shell",
+          "caption": "鍵を置き忘れたとき",
+          "run": {
+            "setup": "echo \"deb [signed-by=/etc/apt/keyrings/docker.asc] https://files.example.net/docker/ubuntu noble stable\" > /etc/apt/sources.list.d/docker.list",
+            "unreal": "練習用の配布元は本物のネットワークに無い"
+          }
+        }
+      ],
+      "after": [
+        "`NO_PUBKEY` は「確かめるための公開鍵が見つからない」という意味です。鍵のファイルがあるか、`signed-by` に書いた場所と名前が合っているかを見ます。",
+        "発展：`/etc/apt/trusted.gpg.d/` に置いた鍵は、`signed-by` を書いていないすべての配布元で信用されます。`signed-by` で1つずつ結びつけるほうが、鍵が悪用されたときの影響を小さくできます。"
+      ]
+    },
+    {
+      "heading": "`apt` と、`apt-get`・`apt-cache`",
+      "fold": null,
+      "paragraphs": [
+        "さっきから使っている `apt` は、正確には、`apt-get` と `apt-cache` のよく使う働きを、人が手で打つためにまとめたコマンドです。どれも、同じ目録と同じ台帳を使います。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "したいこと",
+              "`apt`",
+              "昔からの形"
+            ],
+            [
+              "目録を取り直す",
+              "`apt update`",
+              "`apt-get update`"
+            ],
+            [
+              "入れる",
+              "`apt install 名前`",
+              "`apt-get install 名前`"
+            ],
+            [
+              "全部を新しくする",
+              "`apt upgrade`",
+              "`apt-get upgrade`"
+            ],
+            [
+              "言葉で探す",
+              "`apt search 言葉`",
+              "`apt-cache search 言葉`"
+            ],
+            [
+              "説明を読む",
+              "`apt show 名前`",
+              "`apt-cache show 名前`"
+            ],
+            [
+              "どの版が入るか",
+              "`apt policy 名前`",
+              "`apt-cache policy 名前`"
+            ],
+            [
+              "必要な部品を見る",
+              "`apt depends 名前`",
+              "`apt-cache depends 名前`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "シェルスクリプトには `apt-get` と `apt-cache` を使います。`apt` は、人が見やすいように表示や動きが変わることがあるからです。",
+        "1つだけ新しくしたいなら、`sudo apt install curl` のように、入っているパッケージをもう一度頼みます。目録に新しい版があれば、それに入れ替わります。",
+        "取り違えやすい点：`apt upgrade` は、入っているパッケージを消してまで更新することはありません。消す必要があるものは見送ります。必要なら消してでも全体を新しくするのは `apt full-upgrade` です。",
+        "発展：版を動かしたくないパッケージは、`sudo apt-mark hold 名前` で止めておけます。`apt upgrade` はそれを飛ばします。元に戻すのは `sudo apt-mark unhold 名前` です。"
+      ]
+    },
+    {
+      "heading": "`dpkg` のオプションと、状態の2文字",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「台帳」は、正確には `/var/lib/dpkg/` にある、パッケージの状態の記録です。`dpkg` は、この記録と、手元の `.deb` ファイルだけを相手にします。配布元のことは知りません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "働き"
+            ],
+            [
+              "`dpkg -l`",
+              "入っているパッケージの一覧"
+            ],
+            [
+              "`dpkg -s 名前`",
+              "1つの状態と説明"
+            ],
+            [
+              "`dpkg -L 名前`",
+              "そのパッケージが置いたファイル"
+            ],
+            [
+              "`dpkg -S ファイル`",
+              "ファイルの持ち主のパッケージ"
+            ],
+            [
+              "`dpkg -I x.deb`",
+              "まだ入れていない `.deb` の説明"
+            ],
+            [
+              "`dpkg -c x.deb`",
+              "`.deb` の中のファイル"
+            ],
+            [
+              "`dpkg -i x.deb`",
+              "`.deb` を入れる"
+            ],
+            [
+              "`dpkg -r 名前`",
+              "消す（設定は残す）"
+            ],
+            [
+              "`dpkg -P 名前`",
+              "設定も消す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`dpkg -l` の行の頭は、1文字目が望んでいる状態、2文字目が今の状態です。`ii` は入って使える状態、`rc` は消したが設定が残っている状態、`iU` は広げただけで準備が終わっていない状態です。",
+        "取り違えやすい点：小文字の `-l` は list でパッケージの一覧、大文字の `-L` は中のファイルの一覧です。また `dpkg -S` で探せるのは、入っているパッケージのファイルだけです。まだ入れていないものは `apt-file search` で探します。"
+      ]
+    },
+    {
+      "heading": "`.deb` ファイルを直接入れるとき",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「窓口」と「現場」の違いは、正確には、足りない部品をそろえるかどうかに表れます。パッケージが動くために必要とするほかのパッケージを「依存関係」といいます。`apt` はそれを調べて一緒に入れます。`dpkg -i` は足りないと知らせるだけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls\nsl_5.02-1_amd64.deb\n$ sudo dpkg -i sl_5.02-1_amd64.deb\n…\n sl depends on libncurses6 (>= 6); however:\n  Package libncurses6 is not installed.\n…\n$ sudo apt --fix-broken install -y\n…\n$ dpkg -l sl | tail -1 | cut -c1-44\nii  sl             5.02-1       amd64",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; apt-get download sl >/dev/null 2>&1; chown student: *.deb; :"
+          }
+        }
+      ],
+      "after": [
+        "途中で止まったときは、`sudo apt --fix-broken install` が足りない部品を取り寄せ、続きを済ませてくれます。はじめから `sudo apt install ./sl_5.02-1_amd64.deb` と打てば、部品も一緒に入るので、止まることがありません。",
+        "取り違えやすい点：`apt install` にファイルを渡すときは、`./` か `/` で始まる場所を書きます。ただの名前だと、目録から探すパッケージの名前だと受け取られます。"
+      ]
+    },
+    {
+      "heading": "設定の質問は `debconf` が扱う",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「質問に答え直す」は、正確には、`debconf` という仕組みに記録された答えを、聞き直して設定をやり直すことです。`dpkg-reconfigure` は、すでに入っているパッケージにだけ使えます。",
+        "質問の画面は、環境によって番号を打つ文字だけの形にも、矢印キーで選ぶ形にもなります。質問を1つも持たないパッケージもあり、その場合は何も聞かれずに終わります。"
+      ],
+      "after": [
+        "発展：サーバーを自動で組み立てるときは、質問で止まると困ります。`sudo DEBIAN_FRONTEND=noninteractive apt-get install -y 名前` のように変数を付けると、質問をせず、用意された答えで進みます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "入れる前に、版を確かめる",
+      "prompt": "手順書に「`htop` は 3.2 以上を使うこと」とある。まだ入れていない。配布元から入るのはどの版か。",
+      "steps": [
+        "入れずに版だけ知りたいので、`apt-cache policy` を使います。",
+        "`Installed` は今入っている版、`Candidate` は入れたら選ばれる版です。`(none)` は、まだ入っていないという意味です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ apt-cache policy htop | head -3\nhtop:\n  Installed: (none)\n  Candidate: 3.3.0-4build1",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "候補は `3.3.0-4build1`。3.2 以上なので、そのまま入れてよい。",
+      "check": {
+        "kind": "out",
+        "run": "apt-cache policy htop | awk '/Candidate/ {print $2}'",
+        "values": [
+          "3.3.0-4build1"
+        ]
+      }
+    },
+    {
+      "title": "同じ道具を、別のコンピューターにも入れる",
+      "prompt": "この端末には `dig` がある。新しく用意した Ubuntu には無く、`sudo apt install dig` では見つからなかった。",
+      "steps": [
+        "無いほうで探すより、あるほうで持ち主を聞くのが早道です。`which dig` でファイルの場所が分かります。",
+        "その場所を `dpkg -S` に渡すと、パッケージの名前が出ます。",
+        "新しいほうでは、目録を取り直してから、その名前で入れます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ dpkg -S $(which dig)\nbind9-dnsutils: /usr/bin/dig",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "answer": "新しい Ubuntu で `sudo apt update` のあと、`sudo apt install bind9-dnsutils` と打つ。",
+      "check": {
+        "kind": "out",
+        "run": "dpkg -S $(which dig) | cut -d: -f1",
+        "values": [
+          "bind9-dnsutils"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    "`sudo apt update` は手元の目録を取り直すだけ。版を入れ替えるのは `sudo apt upgrade`、足すのは `install`、設定ごと消すのは `purge`。",
+    "配布元は `/etc/apt/sources.list` と `/etc/apt/sources.list.d/` に書き、`Signed-By` の鍵で署名を確かめる。自分で足す鍵は `/etc/apt/keyrings/` に置く。",
+    "入っているものは `dpkg` に聞く。`-S` はファイルから持ち主、`-L` は置いたファイル。質問に答え直すなら `dpkg-reconfigure`。"
+  ]
+}

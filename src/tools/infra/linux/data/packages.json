@@ -1,3 +1,298 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "packages-001",
+      "item": "debian",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu 24.04 に、`curl` の版 `8.5.0-2ubuntu10` が入っている。配布元には、新しい版 `8.5.0-2ubuntu10.17` が出ている。`sudo apt update` だけを実行し、続けて `apt-cache policy curl` を実行した。`Installed` と `Candidate` の表示はどうなるか。",
+      "choices": [
+        "`Installed` は `8.5.0-2ubuntu10.17`、`Candidate` も `8.5.0-2ubuntu10.17`",
+        "`Installed` は `8.5.0-2ubuntu10`、`Candidate` も `8.5.0-2ubuntu10`",
+        "`Installed` は `8.5.0-2ubuntu10`、`Candidate` は `8.5.0-2ubuntu10.17`",
+        "`Installed` は `8.5.0-2ubuntu10.17`、`Candidate` は `8.5.0-2ubuntu10`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`apt update` は目録を取り直すだけなので、入っている版（`Installed`）は変わりません。新しい目録を見て決まる、次に入る版（`Candidate`）だけが新しくなります。両方が新しくなるのは、続けて `sudo apt upgrade` を実行したあとです。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sudo apt update >/dev/null 2>&1"
+        ],
+        "run": "apt-cache policy curl | awk '/Installed|Candidate/ {print $2}'",
+        "values": [
+          "8.5.0-2ubuntu10.17 8.5.0-2ubuntu10.17",
+          "8.5.0-2ubuntu10 8.5.0-2ubuntu10",
+          "8.5.0-2ubuntu10 8.5.0-2ubuntu10.17",
+          "8.5.0-2ubuntu10.17 8.5.0-2ubuntu10"
+        ],
+        "unreal": "本物のコンテナは作ったときに最新の版まで上げてあり、待っている更新が無い"
+      }
+    },
+    {
+      "id": "packages-002",
+      "item": "debian",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu に入っているパッケージ `nano` が、このコンピューターに置いたファイルの場所を、1行に1つずつ `files.txt` に保存したい。適切なものはどれか。",
+      "choices": [
+        "`dpkg -L nano > files.txt`",
+        "`dpkg -l nano > files.txt`",
+        "`dpkg -S nano > files.txt`",
+        "`dpkg -s nano > files.txt`"
+      ],
+      "answerIndex": 0,
+      "explanation": "大文字の `-L` は、パッケージが置いたファイルの一覧を出します。小文字の `-l` が出すのは、版や状態を並べたパッケージの行です。`-S nano` は、場所に `nano` を含むファイルを持ち主の名前つきで探すので、ほかのパッケージの行も混ざります。`-s` は状態と説明です。",
+      "check": {
+        "kind": "choice",
+        "test": "cd /home/student; grep -qx /usr/bin/nano files.txt && ! grep -q : files.txt"
+      }
+    },
+    {
+      "id": "packages-003",
+      "item": "debian",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "Ubuntu で `sudo apt update` は済んでいて、`curl` や `less` など、いくつかのパッケージに更新が出ている。仕事の都合で、`curl`（と、`curl` が必要とする部品）だけを新しい版にし、ほかは今の版のままにしたい。適切なものはどれか。",
+      "choices": [
+        "`sudo apt upgrade -y`",
+        "`sudo apt update curl`",
+        "`sudo dpkg -i curl`",
+        "`sudo apt install -y curl`"
+      ],
+      "answerIndex": 3,
+      "explanation": "入っているパッケージをもう一度 `apt install` で頼むと、目録にある新しい版に入れ替わります。`apt upgrade` は、`less` など、ほかの更新まで全部入れます。`apt update` は目録を取り直す命令で、パッケージの名前は受け取りません。`dpkg -i` に渡すのは、名前ではなく `.deb` ファイルです。",
+      "check": {
+        "kind": "choice",
+        "lines": [
+          "sudo apt update >/dev/null 2>&1"
+        ],
+        "test": "[ \"$(dpkg-query -W -f '${Version}' curl)\" = 8.5.0-2ubuntu10.17 ] && [ \"$(dpkg-query -W -f '${Version}' less)\" = 590-2ubuntu2 ]",
+        "unreal": "本物のコンテナは作ったときに最新の版まで上げてあり、待っている更新が無い"
+      }
+    },
+    {
+      "id": "packages-004",
+      "item": "debian",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "Ubuntu に `sl` も、`sl` が必要とする `libncurses6` も入っていない。`libncurses6` を必要とするパッケージは、ほかに入っていない。次の2行を実行したあとの、`libncurses6` の状態として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "sudo apt install -y sl\nsudo apt remove -y sl",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`sl` と一緒に消えていて、入っていない",
+        "入ったまま残っていて、`sudo apt autoremove` で消せる",
+        "本体は消えていて、設定ファイルだけが残っている",
+        "広げただけで、準備が終わっていない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`apt install` は、必要な部品の `libncurses6` も一緒に入れます。`apt remove sl` が消すのは、名前を書いた `sl` だけです。使われなくなった部品は残り、`apt autoremove` の対象になります。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sudo apt install -y sl >/dev/null 2>&1",
+          "sudo apt remove -y sl >/dev/null 2>&1"
+        ],
+        "run": "dpkg-query -W -f '${Status} ' libncurses6 2>/dev/null; sudo apt-get autoremove -s 2>/dev/null | grep -c '^Remv libncurses6'",
+        "values": [
+          "0",
+          "install ok installed 1",
+          "deinstall ok config-files 0",
+          "install ok unpacked 0"
+        ]
+      }
+    },
+    {
+      "id": "packages-005",
+      "item": "debian",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "Ubuntu に外の配布元を足したところ、`sudo apt update` で `NO_PUBKEY` というエラーが出た。設定と、鍵の置き場所の中身は次のとおり。`tools.asc` は、この配布元の正しい公開鍵である。配布元を署名で確かめたうえで使えるようにする操作はどれか。",
+      "blocks": [
+        {
+          "code": "deb [signed-by=/etc/apt/keyrings/tool.asc] https://files.example.net noble main",
+          "lang": "conf",
+          "caption": "/etc/apt/sources.list.d/tool.list"
+        },
+        {
+          "code": "$ ls /etc/apt/keyrings\ntools.asc",
+          "lang": "shell",
+          "run": {
+            "setup": "touch /etc/apt/keyrings/tools.asc"
+          }
+        }
+      ],
+      "choices": [
+        "`sudo rm /etc/apt/keyrings/tools.asc`",
+        "`sudo sed -i 's/\\[.*\\] //' /etc/apt/sources.list.d/tool.list`",
+        "`sudo mv /etc/apt/keyrings/tools.asc /etc/apt/keyrings/tool.asc`",
+        "`sudo dpkg -i /etc/apt/keyrings/tools.asc`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`NO_PUBKEY` は、署名を確かめる公開鍵が見つからないという意味です。設定の `signed-by` は `tool.asc` を指しているのに、置いてあるのは `tools.asc` なので、名前を合わせれば直ります。`sed` で `signed-by` の部分を消しても、`/etc/apt/keyrings/` の鍵は自動では使われないので、エラーのままです。`dpkg -i` は `.deb` を入れる命令で、鍵の登録はできません。",
+      "check": {
+        "kind": "choice",
+        "setup": "curl -fsSL https://files.example.net/docker/ubuntu/gpg -o /etc/apt/keyrings/tools.asc; echo \"deb [signed-by=/etc/apt/keyrings/tool.asc] https://files.example.net/docker/ubuntu noble stable\" > /etc/apt/sources.list.d/tool.list",
+        "test": "! apt update 2>&1 | grep -q NO_PUBKEY",
+        "unreal": "練習用の配布元は本物のネットワークに無い"
+      }
+    },
+    {
+      "id": "packages-006",
+      "item": "rpm",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "AlmaLinux 9 に入っているパッケージ `cronie` について、置いたファイル全部ではなく、設定ファイルだけの一覧を見たい。適切なものはどれか。",
+      "choices": [
+        "`rpm -ql cronie`",
+        "`rpm -qd cronie`",
+        "`rpm -qi cronie`",
+        "`rpm -qc cronie`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-qc` は、置いたファイルのうち設定ファイル（config）だけを並べます。`-ql` はプログラムや説明書も含む全部、`-qd` は説明書だけです。`-qi` は、版や署名などの説明を表示します。",
+      "check": {
+        "kind": "choice",
+        "machine": "server01",
+        "out": "/etc/cron.d/0hourly\n/etc/cron.deny\n/etc/sysconfig/crond"
+      }
+    },
+    {
+      "id": "packages-007",
+      "item": "rpm",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "AlmaLinux 9 で `rpm -q` の結果に `nmap-ncat-7.92-3.el9.x86_64` と表示された。このパッケージを消すとき、`sudo dnf remove` に渡す「名前」の部分はどれか。",
+      "choices": [
+        "`nmap`",
+        "`nmap-ncat`",
+        "`nmap-ncat-7.92`",
+        "`ncat`"
+      ],
+      "answerIndex": 1,
+      "explanation": "後ろから見ると、`x86_64` が CPU の種類、`3.el9` がリリース、`7.92` が版で、残りの `nmap-ncat` が名前です。名前そのものに `-` が入ることもあるので、最初の `-` で切ると `nmap` という別のパッケージになってしまいます。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "run": "rpm -q --qf '%{NAME}' nmap-ncat"
+      }
+    },
+    {
+      "id": "packages-008",
+      "item": "rpm",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "AlmaLinux 9 で、パッケージ `chrony` を入れてから一度も触っていない `/etc/chrony.conf` に、次の1行を実行した。続けて `rpm -V chrony` を実行したとき、表示されるものはどれか。",
+      "blocks": [
+        {
+          "code": "sudo chmod 600 /etc/chrony.conf",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`S.5....T.  c /etc/chrony.conf`",
+        "`.....UG..  c /etc/chrony.conf`",
+        "`.M.......  c /etc/chrony.conf`",
+        "何も表示されない"
+      ],
+      "answerIndex": 2,
+      "explanation": "`chmod` が変えるのは権限だけなので、`M` だけが付きます。中身を書き換えると、大きさの `S`、指紋の `5`、変更時刻の `T` が付きます。`U` と `G` は、所有者とグループを変えたときの印です。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "lines": [
+          "sudo chmod 600 /etc/chrony.conf"
+        ],
+        "run": "rpm -V chrony",
+        "values": [
+          "S.5....T.  c /etc/chrony.conf",
+          ".....UG..  c /etc/chrony.conf",
+          ".M.......  c /etc/chrony.conf",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "packages-009",
+      "item": "rpm",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "AlmaLinux 9 のサーバーに、社内のリポジトリの設定として次の `/etc/yum.repos.d/tools.repo` を置いた。住所も鍵の場所も正しい。ところが、`dnf repolist` に `tools` が出てこない。直す方法として適切なものはどれか。",
+      "blocks": [
+        {
+          "code": "[tools]\nname=Tools for EL $releasever\nbaseurl=https://files.example.net/tools/$basearch/\nenabled=0\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-tools",
+          "lang": "ini",
+          "caption": "/etc/yum.repos.d/tools.repo"
+        }
+      ],
+      "choices": [
+        "`gpgcheck=1` を `gpgcheck=0` に変える",
+        "`enabled=0` を `enabled=1` に変える",
+        "`$basearch` を `x86_64` に書き換える",
+        "`baseurl` を `mirrorlist` に書き換える"
+      ],
+      "answerIndex": 1,
+      "explanation": "`enabled=0` は、設定は置いてあるが使わない、という意味です。`1` にすれば `dnf repolist` に出て、パッケージの検索にも使われます。`gpgcheck` は署名を確かめるかどうかで、一覧に出るかどうかには関係しません。`$basearch` は自動で置き換わるので、そのままで正しい書き方です。",
+      "check": {
+        "kind": "choice",
+        "machine": "server01",
+        "setup": "cat > /etc/yum.repos.d/tools.repo <<'EOF'\n[tools]\nname=Tools for EL $releasever\nbaseurl=https://files.example.net/tools/$basearch/\nenabled=0\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-tools\nEOF",
+        "commands": [
+          "sudo sed -i 's/gpgcheck=1/gpgcheck=0/' /etc/yum.repos.d/tools.repo",
+          "sudo sed -i 's/enabled=0/enabled=1/' /etc/yum.repos.d/tools.repo",
+          "sudo sed -i 's/$basearch/x86_64/' /etc/yum.repos.d/tools.repo",
+          "sudo sed -i 's/baseurl/mirrorlist/' /etc/yum.repos.d/tools.repo"
+        ],
+        "test": "dnf -q repolist | grep -q '^tools '"
+      }
+    },
+    {
+      "id": "packages-010",
+      "item": "rpm",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "AlmaLinux 9 で、パッケージ `chrony` の設定ファイル `/etc/chrony.conf` に、自分たちの設定を書き足して使っていた。`sudo dnf remove -y chrony` でパッケージを消したあと、`ls /etc/chrony.conf*` を実行すると何が表示されるか。",
+      "choices": [
+        "`/etc/chrony.conf.rpmsave`",
+        "`/etc/chrony.conf`",
+        "`/etc/chrony.conf.rpmnew`",
+        "`ls: cannot access '/etc/chrony.conf*': No such file or directory`"
+      ],
+      "answerIndex": 0,
+      "explanation": "書き換えられた設定ファイルは、消えると困るので `.rpmsave` を付けた名前で残ります。元の名前のまま残すのは、Debian 系の `apt remove` の動きです。一度も書き換えていなければ、設定ファイルも一緒に消えます。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "setup": "echo 'server 192.168.1.10 iburst' >> /etc/chrony.conf",
+        "lines": [
+          "sudo dnf remove -y chrony >/dev/null 2>&1"
+        ],
+        "run": "ls /etc/chrony.conf* 2>&1"
+      }
+    }
+  ]
 }

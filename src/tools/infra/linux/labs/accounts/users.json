@@ -1,0 +1,117 @@
+{
+  "demos": {
+    "add": {
+      "title": "hanako さんを迎える",
+      "tasks": [
+        {
+          "ask": "`hanako` というユーザーを、ホームディレクトリ付き、シェルは `/bin/bash` で作りましょう。",
+          "hint": "`sudo useradd` に、`-m`、`-s /bin/bash`、名前の順で並べます。",
+          "answer": "sudo useradd -m -s /bin/bash hanako",
+          "check": {
+            "state": "[ -d /home/hanako ] && [ \"$(getent passwd hanako | cut -d: -f7)\" = /bin/bash ]"
+          },
+          "done": "何も出なければ成功です。`/home/hanako` も一緒にできました。"
+        },
+        {
+          "ask": "`hanako` の番号とグループを、`id` で見てみましょう。",
+          "hint": "`id` のあとに名前を書きます。",
+          "answer": "id hanako",
+          "check": {
+            "out": true
+          },
+          "done": "空いていた1001番が割り当てられ、同じ名前のグループもできています。"
+        },
+        {
+          "ask": "`hanako` に、最初のパスワードを決めましょう。`rice2027` にします。",
+          "hint": "`sudo passwd hanako` と打つと、2回聞かれます。打った文字は画面に出ません。",
+          "answer": [
+            {
+              "run": "sudo passwd hanako",
+              "type": [
+                "rice2027",
+                "rice2027"
+              ]
+            }
+          ],
+          "check": {
+            "state": "getent shadow hanako | cut -d: -f2 | grep -q '^\\$'"
+          },
+          "done": "これでログインできます。本物では、最初のログインのあとに、本人に変えてもらいましょう。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "4月の人の入れ替え",
+    "intro": "あなたは、小さなチームのサーバー係です。`hanako` さんが入り、`ken` さんは兼務になり、`rio` さんは退職しました。名簿と、残ったファイルを整えてください。",
+    "setup": "groupadd -g 1100 sales; useradd -m -s /bin/bash -u 1101 rio; useradd -m -s /bin/bash -u 1102 -G sales ken; mkdir -p /srv/share; echo plan > /srv/share/plan.txt; chown rio: /srv/share/plan.txt",
+    "ignore": [
+      "[A-Z][a-z]{2} +\\d+ +[\\d:]+"
+    ],
+    "tasks": [
+      {
+        "ask": "新しい部署 `dev` のグループを作ってください。",
+        "hint": "グループを作るコマンドは `groupadd` です。管理者の仕事なので `sudo` が要ります。",
+        "answer": "sudo groupadd dev",
+        "check": {
+          "state": "getent group dev"
+        },
+        "done": "`/etc/group` に `dev` の行が増えました。"
+      },
+      {
+        "ask": "`hanako` を作ってください。ホームは `/home/hanako`、シェルは `/bin/bash`、追加のグループは `dev` です。",
+        "hint": "`useradd` に `-m`、`-s`、`-G` を付けます。先に作ってしまったら、グループは `usermod` で足せます。",
+        "answer": "sudo useradd -m -s /bin/bash -G dev hanako",
+        "check": {
+          "state": "[ \"$(stat -c %U /home/hanako)\" = hanako ] && [ \"$(getent passwd hanako | cut -d: -f7)\" = /bin/bash ] && id -nG hanako | grep -qw dev"
+        },
+        "done": "`id hanako` で、`dev` に入ったことを確かめられます。"
+      },
+      {
+        "ask": "`hanako` が最初のログインに使うパスワードを決めてください。8文字以上で、自由に選んでかまいません。",
+        "hint": "自分のではなく `hanako` のものなので、`sudo passwd` の後ろに名前を付けます。",
+        "answer": [
+          {
+            "run": "sudo passwd hanako",
+            "type": [
+              "spring2027",
+              "spring2027"
+            ]
+          }
+        ],
+        "check": {
+          "state": "getent shadow hanako | cut -d: -f2 | grep -q '^\\$'"
+        },
+        "done": "`/etc/shadow` に、元に戻せない形に変えたパスワードが入りました。"
+      },
+      {
+        "ask": "`ken` は `sales` に残ったまま、`dev` も兼務します。`dev` に足してください。",
+        "hint": "`usermod` の `-G` だけだと、`sales` から外れてしまいます。",
+        "answer": "sudo usermod -aG dev ken",
+        "check": {
+          "state": "id -nG ken | grep -qw dev && id -nG ken | grep -qw sales"
+        },
+        "done": "両方に入りました。`ken` さんが次にログインしたときから効きます。"
+      },
+      {
+        "ask": "`rio` を、ホームディレクトリごと消してください。中の書類は、もう写してあります。",
+        "hint": "`userdel` に、ホームも消すオプションを付けます。",
+        "answer": "sudo userdel -r rio",
+        "check": {
+          "state": "! id rio && [ ! -e /home/rio ]",
+          "fails": true
+        },
+        "done": "ユーザーもホームも消えました。「mail spool not found」は、メール置き場が初めから無かったという知らせで、心配いりません。"
+      },
+      {
+        "ask": "`/srv/share/plan.txt` の持ち主が、番号だけになりました。持ち主とグループを、どちらも `hanako` に付け替えてください。",
+        "hint": "`chown 持ち主:グループ ファイル` の形です。",
+        "answer": "sudo chown hanako:hanako /srv/share/plan.txt",
+        "check": {
+          "state": "[ \"$(stat -c %U:%G /srv/share/plan.txt)\" = hanako:hanako ]"
+        },
+        "done": "`ls -l /srv/share` で、また名前が見えるようになりました。引き継ぎは完了です。"
+      }
+    ]
+  }
+}

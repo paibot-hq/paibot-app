@@ -1,0 +1,119 @@
+{
+  "demos": {
+    "locale": {
+      "title": "札を1枚ずつ変えてみる",
+      "ignore": [
+        "^\\d{4}年.*$"
+      ],
+      "tasks": [
+        {
+          "ask": "`locale` を打って、今の設定を見てみましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "locale",
+          "check": {
+            "ran": "^locale\\s*$"
+          },
+          "done": "全部が `C.UTF-8` です。`LC_ALL` だけは、決まっていないので空ですね。"
+        },
+        {
+          "ask": "`LC_TIME` を `ja_JP.UTF-8` にして `export` し、`date` を打ちましょう。",
+          "hint": "`export LC_TIME=ja_JP.UTF-8` の次に、`date` と打ちます。",
+          "answer": [
+            "export LC_TIME=ja_JP.UTF-8",
+            "date"
+          ],
+          "check": {
+            "ran": "\\bdate\\b",
+            "shell": "env | grep -qi '^LC_TIME=ja_JP.utf-\\?8' && date +%a | grep -q '[月火水木金土日]'"
+          },
+          "done": "日付だけが日本語になりました。ほかの札は、まだ `C.UTF-8` のままです。"
+        },
+        {
+          "ask": "今度は、その1回だけ `LC_ALL=C` を付けて `date` を打ちましょう。",
+          "hint": "環境変数は、コマンドの前に `名前=値` と書くと、その1回だけに効きます。",
+          "answer": "LC_ALL=C date",
+          "check": {
+            "ran": "LC_ALL=(C|POSIX)\\s+date\\b"
+          },
+          "done": "`LC_TIME` は日本語のままなのに、英語に戻りました。`LC_ALL` がいちばん強いからです。"
+        }
+      ]
+    },
+    "garbled": {
+      "title": "化けた名簿を直す",
+      "setup": "cd /home/student; printf '山田,東京\\n佐藤,大阪\\n鈴木,東京\\n' | iconv -f UTF-8 -t SHIFT_JIS > list.csv; chown student: list.csv",
+      "tasks": [
+        {
+          "ask": "`list.csv` を `cat` で見てみましょう。",
+          "hint": "そのまま打ちます。",
+          "answer": "cat list.csv",
+          "check": {
+            "ran": "list\\.csv"
+          },
+          "done": "見事に化けました。読めているのは、ASCII の `,` だけです。"
+        },
+        {
+          "ask": "`list.csv` を Shift_JIS から UTF-8 に変えて、`list-utf8.csv` に保存しましょう。",
+          "hint": "`iconv -f 元 -t 先 ファイル` の結果を、`>` で受けます。",
+          "answer": "iconv -f SHIFT_JIS -t UTF-8 list.csv > list-utf8.csv",
+          "check": {
+            "state": "cd /home/student; [ \"$(cat list-utf8.csv)\" = \"$(printf '山田,東京\\n佐藤,大阪\\n鈴木,東京\\n')\" ]"
+          },
+          "done": "`cat list-utf8.csv` で見ると、3人の名前が読めます。元の `list.csv` もそのまま残っています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "言葉の合わない引き継ぎ資料",
+    "intro": "前の担当者から、ファイルと小さなスクリプトを引き継ぎました。読めない文字、動かないスクリプト。原因は、どれも言葉と文字コードです。あなたの端末は `LANG=ja_JP.UTF-8` になっています。",
+    "setup": "echo 'export LANG=ja_JP.UTF-8' >> /home/student/.bashrc; cd /home/student; printf '山田,東京\\n佐藤,大阪\\n' | iconv -f UTF-8 -t SHIFT_JIS > members.csv; printf '会議は月曜の朝です\\n' | iconv -f UTF-8 -t ISO-2022-JP > mail.txt; printf '%s\\n' '#!/bin/bash' 'case $(date -d 2027-01-18 +%a) in' '  Mon) echo weekly report ;;' '  *) echo not Monday ;;' 'esac' > report.sh; chmod +x report.sh; chown student: members.csv mail.txt report.sh",
+    "tasks": [
+      {
+        "ask": "`members.csv` は Shift_JIS で書かれています。UTF-8 に直して、`members-utf8.csv` に保存してください。",
+        "hint": "`iconv` の `-f` が元、`-t` が先です。同じ名前のファイルに書いてはいけません。",
+        "answer": "iconv -f SHIFT_JIS -t UTF-8 members.csv > members-utf8.csv",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat members-utf8.csv)\" = \"$(printf '山田,東京\\n佐藤,大阪\\n')\" ]"
+        },
+        "done": "2人分の名前と住所が読めるようになりました。"
+      },
+      {
+        "ask": "`mail.txt` は、昔のメールソフトが保存したものです。切り替えの合図をはさむ、日本語の古いメール用の文字コードから UTF-8 に直して、`mail-utf8.txt` に保存してください。",
+        "hint": "`cat -v mail.txt` で見ると `^[$B` という合図があります。文字コードの名前は ISO-2022-JP です。",
+        "answer": "iconv -f ISO-2022-JP -t UTF-8 mail.txt > mail-utf8.txt",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat mail-utf8.txt)\" = '会議は月曜の朝です' ]"
+        },
+        "done": "会議の連絡でした。`cat mail-utf8.txt` で読めます。"
+      },
+      {
+        "ask": "`./report.sh` は、月曜の日付を調べて `weekly report` と出すはずですが、この端末では `not Monday` になります。スクリプトの中身は変えずに、言葉を固定して1回動かし、その出力を `report.txt` に保存してください。",
+        "hint": "`LC_ALL=C` を `./report.sh` の前に置き、出力を `>` で受けます。",
+        "answer": "LC_ALL=C ./report.sh > report.txt",
+        "check": {
+          "state": "cd /home/student; [ \"$(cat report.txt)\" = 'weekly report' ] && grep -q 'Mon) echo weekly' report.sh"
+        },
+        "done": "`date +%a` が `月` ではなく `Mon` を返すようになり、正しく動きました。スクリプトの先頭で固定しておくのが、本来の直し方です。"
+      },
+      {
+        "ask": "ほかの利用者の既定も日本語にします。まず、このコンピューターで使えるロケールの一覧を出して、日本語があるか確かめてください。",
+        "hint": "`locale` に、all の頭文字のオプションを付けます。`localectl` にも同じ役目の言葉があります。",
+        "answer": "locale -a",
+        "check": {
+          "ran": "locale\\s+(-a|--all-locales)|localectl\\s+.*list-locales"
+        },
+        "done": "`ja_JP.utf8` がありました。無いコンピューターでは、先に `locale-gen` で作ります。"
+      },
+      {
+        "ask": "コンピューター全体の既定のロケールを、`ja_JP.UTF-8` にしてください。",
+        "hint": "`localectl set-locale` に、`LANG=` の形で渡します。管理者の権限が要ります。",
+        "answer": "sudo localectl set-locale LANG=ja_JP.UTF-8",
+        "check": {
+          "state": "grep -Eiq '^LANG=\"?ja_JP\\.utf-?8\"?$' /etc/default/locale"
+        },
+        "done": "次にログインした人から、日本語で表示されます。設定は `/etc/default/locale` に書かれました。"
+      }
+    ]
+  }
+}

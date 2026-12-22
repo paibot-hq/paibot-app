@@ -1,0 +1,167 @@
+{
+  "demos": {
+    "fdisk": {
+      "title": "空のディスクに壁を立てる",
+      "unreal": "本物のコンテナには練習用のディスクがない",
+      "tasks": [
+        {
+          "ask": "相手をまちがえないように、まず `lsblk` で `sdb` の大きさと、区画がないことを確かめましょう。",
+          "hint": "`lsblk` とだけ打ちます。",
+          "answer": "lsblk",
+          "check": {
+            "ran": "^(sudo\\s+)?lsblk\\b"
+          },
+          "done": "`sdb` は10GBで、中に区画も、マウント先もありません。ここなら安全です。"
+        },
+        {
+          "ask": "`sudo fdisk /dev/sdb` を始めて、`g`、`n`、Enter、Enter、`+2G`、`p`、`w` の順に答えてみましょう。",
+          "hint": "番号と始まりの位置は、何も書かずに Enter で決めます。終わりの位置に `+2G` と書きます。",
+          "answer": {
+            "run": "sudo fdisk /dev/sdb",
+            "type": [
+              "g",
+              "n",
+              "",
+              "",
+              "+2G",
+              "p",
+              "w"
+            ]
+          },
+          "check": {
+            "state": "[ \"$(lsblk -bdno SIZE /dev/sdb1)\" = 2147483648 ] && [ \"$(blkid -o value -s PTTYPE /dev/sdb)\" = gpt ]"
+          },
+          "done": "`w` を打った時点で、下書きがディスクに書かれました。"
+        },
+        {
+          "ask": "もう一度 `lsblk` を打って、`sdb1` が現れたことを見てみましょう。",
+          "hint": "`lsblk` とだけ打ちます。",
+          "answer": "lsblk",
+          "check": {
+            "ran": "^(sudo\\s+)?lsblk\\b"
+          },
+          "done": "2GBの `sdb1` ができました。残りの8GBは、まだどの区画でもありません。"
+        }
+      ]
+    },
+    "lvm": {
+      "title": "使ったまま広げる",
+      "unreal": "本物のコンテナには練習用のディスクがない",
+      "setup": "{ parted -s /dev/sdb mklabel gpt mkpart a 1MiB 2GiB; vgcreate vg0 /dev/sdb1; lvcreate -L 1G -n data vg0; mkfs.ext4 -q /dev/vg0/data; mkdir /data; mount /dev/vg0/data /data; } > /dev/null",
+      "tasks": [
+        {
+          "ask": "`df -h /data` で、いまの大きさを見てみましょう。",
+          "hint": "上の行をそのまま打ちます。",
+          "answer": "df -h /data",
+          "check": {
+            "out": true
+          },
+          "done": "1GBを少し下回る大きさです。管理用の場所が引かれています。"
+        },
+        {
+          "ask": "`sudo lvextend -r -L +500M vg0/data` で、500MB広げてみましょう。",
+          "hint": "`-L +500M` は「いまより500MB多く」、`-r` は「中のファイルシステムも一緒に」です。",
+          "answer": "sudo lvextend -r -L +500M vg0/data",
+          "check": {
+            "state": "[ \"$(df -BM --output=size /data | tail -1 | tr -dc 0-9)\" -gt 1300 ]"
+          },
+          "done": "マウントを外さず、器と中身の両方が広がりました。"
+        },
+        {
+          "ask": "もう一度 `df -h /data` で、増えたことを確かめましょう。",
+          "hint": "`↑` で前の行を呼び出せます。",
+          "answer": "df -h /data",
+          "check": {
+            "out": true
+          },
+          "done": "使っている人を止めずに、容量だけが増えました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "増やせるデータ置き場を用意する",
+    "intro": "pc01 に、空のディスク `sdb`（10GB）が付いています。あとから広げられるように、LVM でデータ置き場 `data` を作ってください。`sda` は動いている本体なので、触りません。",
+    "unreal": "本物のコンテナには練習用のディスクがない",
+    "tasks": [
+      {
+        "ask": "`/dev/sdb` に GPT の表を作り、1番の区画 `/dev/sdb1` を4GiBで作ってください。",
+        "hint": "`sudo fdisk /dev/sdb` なら、`g`、`n`、Enter、Enter、`+4G`、`w` の順です。`w` の前に `p` で見直せます。",
+        "answer": {
+          "run": "sudo fdisk /dev/sdb",
+          "type": [
+            "g",
+            "n",
+            "",
+            "",
+            "+4G",
+            "p",
+            "w"
+          ]
+        },
+        "check": {
+          "state": "s=$(lsblk -bdno SIZE /dev/sdb1) && [ \"$s\" -gt 4200000000 ] && [ \"$s\" -lt 4400000000 ] && [ \"$(blkid -o value -s PTTYPE /dev/sdb)\" = gpt ]"
+        },
+        "done": "GPT の表と、4GBの `sdb1` ができました。"
+      },
+      {
+        "ask": "残りの空きをすべて使って、2番の区画 `/dev/sdb2` を作ってください。",
+        "hint": "もう一度 `fdisk` を開きます。今度は表を作り直さず、`n` のあとの質問にはすべて Enter で答えます。",
+        "answer": {
+          "run": "sudo fdisk /dev/sdb",
+          "type": [
+            "n",
+            "",
+            "",
+            "",
+            "p",
+            "w"
+          ]
+        },
+        "check": {
+          "state": "[ \"$(lsblk -bdno SIZE /dev/sdb1)\" -gt 4200000000 ] && [ \"$(lsblk -bdno SIZE /dev/sdb2)\" -gt 6000000000 ]"
+        },
+        "done": "ここで `g` を打っていたら、`sdb1` の記録ごと新しい表に置きかわるところでした。"
+      },
+      {
+        "ask": "`/dev/sdb1` だけを使って、`vg0` という名前のボリュームグループを作ってください。",
+        "hint": "先に `pvcreate` で物理ボリュームにしてから、`vgcreate` に名前と材料を渡します。",
+        "answer": [
+          "sudo pvcreate /dev/sdb1",
+          "sudo vgcreate vg0 /dev/sdb1"
+        ],
+        "check": {
+          "state": "[ \"$(pvs --noheadings -o vg_name /dev/sdb1 | tr -d ' ')\" = vg0 ]"
+        },
+        "done": "`vgcreate` は、まだ物理ボリュームでない区画を渡されると、その準備も一緒にします。"
+      },
+      {
+        "ask": "`vg0` から、`data` という名前の論理ボリュームを2GiBで切り出してください。",
+        "hint": "`lvcreate` に、大きさ `-L`、名前 `-n`、元になるボリュームグループの順で渡します。",
+        "answer": "sudo lvcreate -L 2G -n data vg0",
+        "check": {
+          "state": "[ \"$(lsblk -bdno SIZE /dev/vg0/data)\" = 2147483648 ]"
+        },
+        "done": "`/dev/vg0/data` という名前で、ふつうの区画と同じように使えます。"
+      },
+      {
+        "ask": "`data` をもっと大きくしたいのに、`vg0` の残りは2GB足らずです。`/dev/sdb2` を `vg0` に加えてください。",
+        "hint": "ボリュームグループを広げるコマンドは `vgextend` です。`sudo vgs` で、残りを前後で見比べられます。",
+        "answer": "sudo vgextend vg0 /dev/sdb2",
+        "check": {
+          "state": "[ \"$(pvs --noheadings -o vg_name /dev/sdb2 | tr -d ' ')\" = vg0 ]"
+        },
+        "done": "材料が2つになり、残りが大きく増えました。"
+      },
+      {
+        "ask": "`data` を、合わせてちょうど5GiBに広げてください（まだファイルシステムは作っていないので、器だけでかまいません）。",
+        "hint": "`lvextend` の `-L` は、`+` を付けると足す量、付けなければ広げたあとの大きさです。",
+        "answer": "sudo lvextend -L 5G vg0/data",
+        "check": {
+          "state": "[ \"$(lsblk -bdno SIZE /dev/vg0/data)\" = 5368709120 ]"
+        },
+        "done": "4GBの `sdb1` には入りきらない5GBの置き場が、2つの区画にまたがってできました。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "hook": {
+    "title": "ファイルを消した。なのに、中身はまだ生きていた",
+    "lead": [
+      "`rm memo.txt` と打って、確かに一覧から消えました。ところが、別の名前で開くと、中身が1文字も欠けずに残っています。コピーを取った覚えはありません。",
+      "Linux では、ファイルの「名前」と「中身」が別々に置かれています。1つの中身に名前を2つ付けたり、「本物はあちら」という案内札を立てたりできるのです。この仕組みがリンクです。アプリの新しい版への切り替えを一瞬で済ませ、だめならすぐ元に戻す、といった仕事で毎日使われています。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "名前の裏には、番号がある",
+      "paragraphs": [
+        "`ln memo.txt hard.txt` と打つと、`hard.txt` という名前が増えます。`ls` に `-i` を付けて、2つを並べてみましょう。",
+        "左端の番号が同じです。これは「iノード番号」といって、中身と、その許可や持ち主を記録した場所の番号です。同じ番号ということは、2つの名前が同じ中身を指しているということ。片方がコピーなのではありません。",
+        "許可の右にある `2` にも注目してください。この中身に付いている名前の数で、「リンク数」と呼びます。ふつうのファイルは `1` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ln memo.txt hard.txt\n$ ls -li\ntotal 8\n2541 -rw-r--r-- 2 student student 6 Jan 18 09:00 hard.txt\n2541 -rw-r--r-- 2 student student 6 Jan 18 09:00 memo.txt",
+          "lang": "shell",
+          "caption": "左端の番号（iノード番号）は、環境ごとに変わる",
+          "run": {
+            "setup": "cd /home/student; echo hello > memo.txt; chown student: memo.txt",
+            "ignore": [
+              "^ *\\d{4,} "
+            ]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`ls -li` で、`a.txt` と `b.txt` の左端の番号が同じだった。何が言える？",
+        "choices": [
+          "2つは同じ中身を指している",
+          "2つは大きさが同じだけの別のファイルである",
+          "`b.txt` は `a.txt` のコピーである"
+        ],
+        "answer": "2つは同じ中身を指している",
+        "why": "左端はiノード番号です。同じファイルシステムの中で番号が同じなら、名前がちがっても中身は1つです。コピーなら、別の番号になります。"
+      }
+    },
+    {
+      "heading": "名前を1つ消しても、最後の1つが残っていれば無事",
+      "paragraphs": [
+        "このように、同じ中身に付けた名前を「ハードリンク」といいます。`rm` がしているのは、中身を消すことではなく、名前を1つ外すことです。",
+        "外したあとも別の名前が残っていれば、中身はそのままです。リンク数が0になって、開いているプログラムもなくなったとき、はじめて中身の場所が空きます。冒頭の謎は、これが答えでした。この端末で再現してみてください。"
+      ],
+      "demo": {
+        "id": "files/links:hard",
+        "spec": "ln で2つ目の名前を付け、片方から書き足したものがもう片方で読めること、元の名前を消しても中身が残ることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`ln a.txt b.txt` のあと、`b.txt` の末尾に1行書き足した。`a.txt` を開くと？",
+        "choices": [
+          "書き足した行はない",
+          "書き足した行もある",
+          "`a.txt` は開けなくなっている"
+        ],
+        "answer": "書き足した行もある",
+        "why": "名前が2つあるだけで、中身は1つだからです。どちらの名前から書いても、同じ場所が変わります。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; echo one > a.txt; chown student: a.txt",
+          "lines": [
+            "ln a.txt b.txt",
+            "echo two >> b.txt"
+          ],
+          "run": "wc -l < a.txt",
+          "values": [
+            "1",
+            "2",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "heading": "案内札を立てる `ln -s`",
+      "paragraphs": [
+        "リンクにはもう1つの種類があります。`ln -s` と打つと、中身の代わりに「本物はこちら」と書いた小さなファイルができます。これが「シンボリックリンク」です。",
+        "`ls -l` では、左端が `l` になり、名前の後ろに `->` と行き先が出ます。`cat` などで開けば、Linux が行き先をたどってくれます。札に書いてあるのは、`memo.txt` という文字だけです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ln -s memo.txt soft.txt\n$ ls -l\ntotal 4\n-rw-r--r-- 1 student student 6 Jan 18 09:00 memo.txt\nlrwxrwxrwx 1 student student 8 Jan 18 09:00 soft.txt -> memo.txt\n$ cat soft.txt\nhello",
+          "lang": "shell",
+          "caption": "`soft.txt` の大きさ8は、`memo.txt` という文字の長さ",
+          "run": {
+            "setup": "cd /home/student; echo hello > memo.txt; chown student: memo.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`memo.txt` があるところで `ln -s memo.txt soft.txt` を打った。`memo.txt` のリンク数は？",
+        "choices": [
+          "0に減る",
+          "1のまま",
+          "2に増える"
+        ],
+        "answer": "1のまま",
+        "why": "シンボリックリンクは、行き先の名前を書いた別のファイルです。中身に名前が増えたわけではないので、リンク数は変わりません。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; echo hi > memo.txt; chown student: memo.txt",
+          "lines": [
+            "ln -s memo.txt soft.txt"
+          ],
+          "run": "stat -c %h memo.txt",
+          "values": [
+            "0",
+            "1",
+            "2"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "行き先がなくなると、札だけが残る",
+      "paragraphs": [
+        "案内札なので、本物の名前が消えたり変わったりすると、行き先を失います。札は残っているのに、開くと `No such file or directory`。「切れたリンク」です。",
+        "エラーに出るのは、札のほうの名前です。`ls` では見えているファイルが「ない」と言われたら、`ls -l` で `->` の先を確かめてください。同じ名前のファイルを行き先に作り直せば、札は何もしなくてもまた働きます。"
+      ],
+      "demo": {
+        "id": "files/links:broken",
+        "spec": "シンボリックリンクの行き先の名前を変えてリンクが切れる様子を見て、行き先を戻すと直ることを試す端末。"
+      },
+      "quick": {
+        "q": "`soft.txt` は `memo.txt` へのシンボリックリンク。`rm soft.txt` と打つと、消えるのは？",
+        "choices": [
+          "`memo.txt` だけ",
+          "`soft.txt` と `memo.txt` の両方",
+          "`soft.txt` だけ"
+        ],
+        "answer": "`soft.txt` だけ",
+        "why": "`rm` は行き先をたどらず、札そのものを消します。本物は無事です。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; echo hi > memo.txt; ln -s memo.txt soft.txt; chown -h student: memo.txt soft.txt",
+          "lines": [
+            "rm soft.txt"
+          ],
+          "run": "ls",
+          "values": [
+            "soft.txt",
+            "",
+            "memo.txt"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "行き先は「札のある場所」から読まれる",
+      "paragraphs": [
+        "ホームで `docs` の中に札を立てたら、いきなり切れていました。`memo.txt` は、確かにホームにあるのに。",
+        "札には `memo.txt` という文字がそのまま入ります。それを読むときの出発点は、あなたが今いる場所ではなく、札が置いてある `docs` です。そこに `memo.txt` はありません。",
+        "`docs` から見た書き方の `../memo.txt` にするか、`/home/student/memo.txt` のように `/` から書けば届きます。`ln -sr` と `-r` を付ければ、札のある場所から見た書き方に、`ln` が直してくれます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ln -s memo.txt docs/link\n$ cat docs/link\ncat: docs/link: No such file or directory\n$ rm docs/link\n$ ln -sr memo.txt docs/link\n$ readlink docs/link\n../memo.txt\n$ cat docs/link\nhello",
+          "lang": "shell",
+          "caption": "`readlink` は、札に書かれた文字を見せる",
+          "run": {
+            "setup": "cd /home/student; mkdir docs; echo hello > memo.txt; chown student: memo.txt docs"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`/srv/a/x` は `data.txt` と書かれたシンボリックリンク。`/home/student` で `cat /srv/a/x` と打つと、どのファイルを開こうとする？",
+        "choices": [
+          "`/srv/a/data.txt`",
+          "`/home/student/data.txt`",
+          "`/data.txt`"
+        ],
+        "answer": "`/srv/a/data.txt`",
+        "why": "`/` で始まらない行き先は、リンクの置いてあるディレクトリから数えます。打つ人の居場所は関係ありません。",
+        "check": {
+          "kind": "out",
+          "setup": "mkdir /srv/a; echo A > /srv/a/data.txt; echo H > /home/student/data.txt; echo R > /data.txt; ln -s data.txt /srv/a/x",
+          "run": "cat /srv/a/x",
+          "values": [
+            "A",
+            "H",
+            "R"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "札を1枚差し替えて、版を切り替える",
+      "paragraphs": [
+        "シンボリックリンクはディレクトリも指せます。そこで、アプリの版ごとに `v1`、`v2` と置き、使う側はいつも `current` という札だけを見るようにします。新しい版への切り替えは、札の差し替えだけです。",
+        "すでにある札は `-f` で置き換えます。行き先がディレクトリなら、`-n` も要ります。`-n` がないと、`ln` は今の札をたどって `v1` の中に入り、そこに新しい札を立ててしまいます。",
+        "調子が悪ければ、同じ1行で `v1` に戻せます。ファイルを写し直すより速く、まちがいも起きにくいやり方です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -l current\nlrwxrwxrwx 1 student student 2 Jan 18 09:00 current -> v1\n$ ln -sfn v2 current\n$ ls -l current\nlrwxrwxrwx 1 student student 2 Jan 18 09:00 current -> v2",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/app/v1 /srv/app/v2; ln -s v1 /srv/app/current; chown -hR student: /srv/app",
+            "cwd": "/srv/app"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "ディレクトリを指すリンク `current` を、`v3` へ付け替えたい。使うのは？",
+        "choices": [
+          "`ln -s v3 current`",
+          "`ln -sfn v3 current`",
+          "`ln -sfn current v3`"
+        ],
+        "answer": "`ln -sfn v3 current`",
+        "why": "「行き先、リンクの名前」の順に書きます。`-f` は置き換え、`-n` は今のリンクをたどらないための指定です。",
+        "check": {
+          "kind": "choice",
+          "setup": "mkdir -p /srv/app/v2 /srv/app/v3; ln -s v2 /srv/app/current; chown -hR student: /srv/app",
+          "cwd": "/srv/app",
+          "test": "[ \"$(readlink /srv/app/current)\" = v3 ]"
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "iノードとハードリンク",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「名前と中身は別々」は、正確には次のことを指します。ファイルの種類・許可・所有者・大きさ・日時・リンク数と、中身の置き場所は、iノードに記録されています。名前は、そこには入っていません。名前を持っているのはディレクトリで、「名前とiノード番号の対応表」になっています。",
+        "ハードリンクとは、この対応表の1行のことです。`touch` で作ったファイルにも最初からハードリンクが1つあり、`ln` はそれを増やすだけです。だから、どれが元でどれが後から付けた名前か、という区別は残りません。"
+      ],
+      "after": [
+        "ハードリンクには制限が2つあります。iノード番号はファイルシステムごとに付くので、別のファイルシステム（別のパーティションや USB メモリなど）にある中身は指せません。また、ディレクトリには付けられません。",
+        "許可や所有者もiノードにあるので、片方の名前で `chmod` すると、もう片方の名前で見ても変わっています。",
+        "発展：いまの Linux では、安全のために、読み書きできない他人のファイルへのハードリンクは一般の利用者には作れないようになっているのがふつうです。"
+      ]
+    },
+    {
+      "heading": "シンボリックリンク",
+      "fold": null,
+      "paragraphs": [
+        "「案内札」と呼んできたものは、行き先のパスを文字として持つ、種類が `l` の独立したファイルです。自分専用のiノードを持ち、「ソフトリンク」とも呼ばれます。書いてあるのは文字だけなので、別のファイルシステムも、ディレクトリも、まだ存在しない場所も指せます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -ld /bin /etc/os-release\nlrwxrwxrwx 1 root root  7 Jan 18 09:00 /bin -> usr/bin\nlrwxrwxrwx 1 root root 21 Jan 18 09:00 /etc/os-release -> ../usr/lib/os-release",
+          "lang": "shell",
+          "caption": "システムの中でも、あちこちで使われている",
+          "run": {}
+        }
+      ],
+      "after": [
+        "リンクの許可はいつも `rwxrwxrwx` と表示されますが、使われません。読み書きできるかは行き先の許可で決まり、リンクに `chmod` すると行き先のほうが変わります。",
+        "取り違えやすい点：`rm` と `mv` はリンクそのものを扱い、`cat` やエディターは行き先を扱います。ディレクトリへのリンクを消すときは、`rm current` と、最後に `/` を付けずに書きます。"
+      ]
+    },
+    {
+      "heading": "`ls -lFi` での見分け方と、探し方",
+      "fold": null,
+      "paragraphs": [
+        "見分けるときの目印を、オプションごとにまとめます。`ls -lFi` と重ねて書けば、一度に見られます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "見る所",
+              "ハードリンク",
+              "シンボリックリンク"
+            ],
+            [
+              "`-l` の左端",
+              "`-`（ふつうのファイル）",
+              "`l` で、後ろに `->`"
+            ],
+            [
+              "`-l` のリンク数",
+              "2以上",
+              "それ自身は1"
+            ],
+            [
+              "`-i` の番号",
+              "相手と同じ",
+              "相手とちがう"
+            ],
+            [
+              "`-F` だけの目印",
+              "付かない",
+              "名前の後ろに `@`"
+            ]
+          ]
+        },
+        {
+          "code": "$ ls -F\ndocs/  hard.txt  memo.txt  soft.txt@\n$ find . -samefile memo.txt | sort\n./hard.txt\n./memo.txt\n$ find . -type l\n./soft.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir docs; echo hello > hard.txt; ln hard.txt memo.txt; ln -s memo.txt soft.txt; chown -h student: docs hard.txt soft.txt"
+          }
+        }
+      ],
+      "after": [
+        "`find` の `-samefile` は同じ中身を指す名前を、`-type l` はシンボリックリンクを探します。切れたリンクだけを探すなら `find . -xtype l` です。`-xtype` は行き先の種類を調べる条件で、行き先が見つからないときだけ `l` のままになります。",
+        "リンクの連なりを最後までたどった本当の場所は、`readlink -f` で分かります。"
+      ]
+    },
+    {
+      "heading": "コピーとのちがい",
+      "fold": null,
+      "paragraphs": [
+        "`cp` は、新しいiノードを作って中身を写します。写したあとは、互いに関係のない2つのファイルです。元のファイル `a` に何かが起きたとき、それぞれがどうなるかを比べます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`a` に起きたこと",
+              "コピー",
+              "ハードリンク / シンボリックリンク"
+            ],
+            [
+              "書き足した",
+              "変わらない",
+              "どちらにも見える"
+            ],
+            [
+              "`rm a`",
+              "残る",
+              "残る / 切れる"
+            ],
+            [
+              "`mv a b`",
+              "残る",
+              "残る / 切れる"
+            ],
+            [
+              "使う容量",
+              "もう1つ分",
+              "ほとんど増えない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：ハードリンクはバックアップにはなりません。まちがって中身を書き換えると、どの名前で見ても書き換わっています。守りたいなら、コピーを別の場所に取ります。",
+        "`cp` にシンボリックリンクを渡すと、ふつうは行き先の中身が写されます。リンクのまま写すのは `cp -P` や `cp -a` です。`cp -r` でディレクトリごと写すときは、中のリンクはリンクのまま写ります。"
+      ]
+    },
+    {
+      "heading": "`ln` の書き方",
+      "fold": null,
+      "paragraphs": [
+        "`ln` は、どちらの種類も「指す相手、新しい名前」の順に書きます。`cp` と同じ向き、と覚えると迷いません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "働き"
+            ],
+            [
+              "`ln a b`",
+              "`a` と同じ中身に、名前 `b` を付ける"
+            ],
+            [
+              "`ln -s a b`",
+              "`a` を指すシンボリックリンク `b` を作る"
+            ],
+            [
+              "`ln -sf a b`",
+              "`b` がすでにあれば、消してから作る"
+            ],
+            [
+              "`ln -sfn a b`",
+              "`b` がディレクトリへのリンクでも、`b` を差し替える"
+            ],
+            [
+              "`ln -sr a b`",
+              "行き先を、`b` のある場所から見た書き方に直す"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "取り違えやすい点：順番を逆にして `ln -sf current v2` と打つと、`v2` がふつうのファイルなら、消されてリンクに置き換わります。`-f` は確認を聞かないので、打つ前に向きを確かめてください。",
+        "`ln -s` は、行き先があるかどうかを確かめません。名前を打ちまちがえてもエラーは出ず、切れたリンクができます。作ったら `ls -lL リンク名` や `cat` で、届くことまで見ておくと安心です。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "同じ中身を指す名前を見つける",
+      "prompt": "`report.txt` のリンク数が2になっている。もう1つの名前は、`/srv/docs` の下のどこかにあるらしい。探したい。",
+      "steps": [
+        "リンク数が2なら、同じiノードを指す名前がもう1つあります。",
+        "`find` に、同じファイルを指すという条件 `-samefile` を渡します。",
+        "出てきた2行のうち、`report.txt` でないほうが答えです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ stat -c %h report.txt\n2\n$ find /srv/docs -samefile report.txt | sort\n/srv/docs/old/r2026.txt\n/srv/docs/report.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/docs/old; echo r > /srv/docs/old/r2026.txt; ln /srv/docs/old/r2026.txt /srv/docs/report.txt",
+            "cwd": "/srv/docs"
+          }
+        }
+      ],
+      "answer": "`/srv/docs/old/r2026.txt`"
+    },
+    {
+      "title": "設定を、開発用から本番用へ切り替える",
+      "prompt": "`app.conf` は `dev.conf` へのシンボリックリンクで、アプリは `app.conf` を読む。`prod.conf` を使うように切り替えたい。",
+      "steps": [
+        "アプリの設定は変えず、`app.conf` の行き先だけを差し替えます。",
+        "`app.conf` はもうあるので、`ln -s` だけでは `File exists` と断られます。`-f` を付けます。",
+        "行き先はファイルなので、`-n` はなくても同じ結果です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ln -s prod.conf app.conf\nln: failed to create symbolic link 'app.conf': File exists\n$ ln -sf prod.conf app.conf\n$ readlink app.conf\nprod.conf\n$ cat app.conf\nmode=prod",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/conf; cd /srv/conf; echo mode=dev > dev.conf; echo mode=prod > prod.conf; ln -s dev.conf app.conf; chown -hR student: /srv/conf",
+            "cwd": "/srv/conf"
+          }
+        }
+      ],
+      "answer": "`ln -sf prod.conf app.conf`"
+    }
+  ],
+  "summary": [
+    "ファイルの名前は、iノード（中身と許可などの記録）を指している。`ln` は同じiノードに名前を増やし、最後の名前が消えるまで中身は残る。",
+    "`ln -s` は行き先のパスを書いた別のファイルを作る。ディレクトリや別のファイルシステムも指せるが、行き先の名前が消えると切れる。",
+    "見分けるのは `ls -li`。番号が同じならハードリンク、左端が `l` で `->` があればシンボリックリンク。版の切り替えは `ln -sfn` で札を差し替える。"
+  ]
+}

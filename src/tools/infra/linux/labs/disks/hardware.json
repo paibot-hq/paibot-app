@@ -1,0 +1,149 @@
+{
+  "demos": {
+    "usb": {
+      "title": "USBメモリを挿してみる",
+      "unreal": "USB メモリは練習用のしかけ",
+      "tasks": [
+        {
+          "ask": "まず、いまつながっているディスクを `lsblk` で見てみましょう。",
+          "hint": "`lsblk` とだけ打ちます。",
+          "answer": "lsblk",
+          "check": {
+            "ran": "^(sudo\\s+)?lsblk\\b"
+          },
+          "done": "`sda`、`sdb`、`sdc` の3台と、DVD の `sr0` が見えました。"
+        },
+        {
+          "ask": "`sudo practice-usb plug` で、USBメモリを挿したことにしましょう。",
+          "hint": "上の行をそのまま打ちます。",
+          "answer": "sudo practice-usb plug",
+          "check": {
+            "state": "[ -b /dev/sdd ]"
+          },
+          "done": "カーネルが気づき、`/dev/sdd` という入口ができました。"
+        },
+        {
+          "ask": "もう一度 `lsblk` を打って、何が増えたかを見てみましょう。",
+          "hint": "`↑` で前の行を呼び出せます。",
+          "answer": "lsblk",
+          "check": {
+            "ran": "^(sudo\\s+)?lsblk\\b"
+          },
+          "done": "`sdd` と、その中の `sdd1` が増えました。`RM` の列の1は、取り外せるという印です。"
+        }
+      ]
+    },
+    "module": {
+      "title": "部品を付けて、外す",
+      "unreal": "コンテナは自分のカーネルを持たず、モジュールを読み込めない",
+      "tasks": [
+        {
+          "ask": "`bonding` というモジュールを読み込んでみましょう。",
+          "hint": "`sudo modprobe` のあとに名前を書きます。",
+          "answer": "sudo modprobe bonding",
+          "check": {
+            "state": "lsmod | grep -q '^bonding '"
+          },
+          "done": "何も出なければ成功です。"
+        },
+        {
+          "ask": "`lsmod | head -3` で、一覧の先頭を見てみましょう。",
+          "hint": "`lsmod` の出力を `head -3` に渡します。",
+          "answer": "lsmod | head -3",
+          "check": {
+            "ran": "^lsmod\\b"
+          },
+          "done": "`tls` も入り、`Used by` には `1 bonding` と出ました。`bonding` が使っているという意味です。"
+        },
+        {
+          "ask": "先に `tls` だけを `sudo rmmod tls` で外そうとすると、どうなるでしょう。",
+          "hint": "断られるはずです。文を読んでみてください。",
+          "answer": "sudo rmmod tls",
+          "check": {
+            "ran": "^sudo\\s+(rmmod|modprobe\\s+-r)\\s+tls$",
+            "fails": true
+          },
+          "done": "`bonding` が使っているので断られました。"
+        },
+        {
+          "ask": "`modprobe -r` で `bonding` を外してみましょう。",
+          "hint": "`sudo modprobe -r` のあとに名前を書きます。",
+          "answer": "sudo modprobe -r bonding",
+          "check": {
+            "state": "! lsmod | grep -q '^bonding '"
+          },
+          "done": "だれも使わなくなった `tls` も、一緒に外れています。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだパソコンの、中身を調べる",
+    "intro": "前の担当者から pc01 を引き継ぎました。中に何が入っているかを調べて、記録に残してください。終わったら、試しに付けた部品は片づけます。",
+    "unreal": "PCI の部品、USB メモリ、カーネルモジュールは練習用のしかけ",
+    "setup": "modprobe bonding",
+    "tasks": [
+      {
+        "ask": "基板につながる部品の一覧から、ネットワークの部品（`Ethernet controller`）の行だけを表示してください。",
+        "hint": "PCI の部品を並べるコマンドの出力を、`grep` でしぼります。",
+        "answer": "lspci | grep Ethernet",
+        "check": {
+          "out": true
+        },
+        "done": "左端の `00:03.0` は、その部品がつながっている場所の番号です。"
+      },
+      {
+        "ask": "その部品をいま動かしているドライバの名前を調べて、ホームの `driver.txt` に書いてください（ドライバの名前が入っていれば、行の全体でもかまいません）。",
+        "hint": "同じコマンドに `-k` を付けると、`Kernel driver in use` の行が出ます。`-s 00:03.0` で1つにしぼれます。",
+        "answer": [
+          "lspci -k -s 00:03.0",
+          "echo e1000 > driver.txt"
+        ],
+        "check": {
+          "state": "f=/home/student/driver.txt; grep -qw e1000 $f && [ \"$(wc -l < $f)\" -le 4 ]"
+        },
+        "done": "部品が見えているだけでなく、動かす相手もいると分かりました。"
+      },
+      {
+        "ask": "`sudo practice-usb plug` でUSBメモリを挿し、新しく現れたディスク（パーティションではないほう）の名前を、ホームの `usb.txt` に書いてください。",
+        "hint": "挿す前と後の `lsblk` を見比べます。書くのは、数字の付かない名前です。",
+        "answer": [
+          "sudo practice-usb plug",
+          "lsblk",
+          "echo sdd > usb.txt"
+        ],
+        "check": {
+          "state": "grep -qxE '(/dev/)?sdd' /home/student/usb.txt"
+        },
+        "done": "`sdd` がディスク全体、`sdd1` がその中の区画です。"
+      },
+      {
+        "ask": "前の担当者が `bonding` を読み込んだままにしています。`bonding` と、一緒に入った `tls` の両方を外してください。",
+        "hint": "使っている側から外します。依存先もまとめて片づけるのは `modprobe -r` です。",
+        "answer": "sudo modprobe -r bonding",
+        "check": {
+          "state": "! lsmod | grep -qE '^(bonding|tls) '"
+        },
+        "done": "2つとも消えました。`rmmod` で外すなら、`bonding`、`tls` の順に2回です。"
+      },
+      {
+        "ask": "試験用のモジュール `dummy` を、いますぐ読み込んでください。",
+        "hint": "外すときと同じコマンドから、`-r` を取ります。",
+        "answer": "sudo modprobe dummy",
+        "check": {
+          "state": "lsmod | grep -q '^dummy '"
+        },
+        "done": "ただし、このままでは再起動すると消えてしまいます。"
+      },
+      {
+        "ask": "`dummy` が起動のたびに読み込まれるように、`/etc/modules-load.d/dummy.conf` を作ってください。",
+        "hint": "ファイルに書くのはモジュールの名前だけです。管理者の権限で書くには、`echo` を `sudo tee` につなぎます。",
+        "answer": "echo dummy | sudo tee /etc/modules-load.d/dummy.conf",
+        "check": {
+          "state": "grep -qx 'dummy' /etc/modules-load.d/dummy.conf"
+        },
+        "done": "起動のときに、ここに書かれた名前が1行ずつ読み込まれます。"
+      }
+    ]
+  }
+}

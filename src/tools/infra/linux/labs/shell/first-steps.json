@@ -1,0 +1,136 @@
+{
+  "demos": {
+    "hello": {
+      "title": "最初の1行",
+      "tasks": [
+        {
+          "ask": "`date` と打って、Enter を押してみましょう。",
+          "hint": "小文字で d、a、t、e の4文字です。",
+          "answer": "date",
+          "check": {
+            "ran": "^date\\b"
+          },
+          "done": "日付と時刻が返ってきて、またプロンプトに戻りました。練習用なので、時計は2027年1月から始まります。"
+        },
+        {
+          "ask": "次は、自分がだれとして使っているかを `whoami` で聞いてみましょう。",
+          "hint": "Who am I? をつなげて、全部小文字で打ちます。",
+          "answer": "whoami",
+          "check": {
+            "out": true
+          },
+          "done": "`student` です。プロンプトの先頭に出ている名前と同じですね。"
+        }
+      ],
+      "ignore": [
+        ".*20\\d\\d$"
+      ]
+    },
+    "walk": {
+      "title": "喫茶店のフォルダーを歩く",
+      "setup": "cd /home/student; mkdir -p cafe/menu cafe/staff; printf \"open 9:00\\nclose 18:00\\n\" > cafe/hours.txt; echo coffee > cafe/menu/drinks.txt; echo toast > cafe/menu/food.txt; echo \"wifi: ask Mori\" > cafe/.note; chown -R student: cafe",
+      "tasks": [
+        {
+          "ask": "ホームに `cafe` というディレクトリがあります。`cd` で中に入りましょう。",
+          "hint": "`cd`、空白、行き先の順に打ちます。",
+          "answer": "cd cafe",
+          "check": {
+            "shell": "[ \"$PWD\" = /home/student/cafe ]"
+          },
+          "done": "何も返ってきませんが、プロンプトの場所が `~/cafe` に変わりました。"
+        },
+        {
+          "ask": "`pwd` で、いまいる場所の全体を表示しましょう。中に何があるか、`ls` でも見てみてください。",
+          "hint": "p、w、d の3文字を打つだけです。",
+          "answer": "pwd",
+          "check": {
+            "out": true
+          },
+          "done": "`/` から始まる、省略なしの場所が出ました。"
+        },
+        {
+          "ask": "1つ上のディレクトリ、つまりホームに戻りましょう。",
+          "hint": "`cd` のあとに空白を入れて、点を2つ打ちます。",
+          "answer": "cd ..",
+          "check": {
+            "shell": "[ \"$PWD\" = /home/student ]"
+          },
+          "done": "プロンプトが `~` に戻りました。`cd` とだけ打っても、ここに帰れます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだパソコンを調べる",
+    "intro": "前の担当者が、ホームの `handover` に引き継ぎを残していきました。マウスは使えません。端末だけで読み進めてください。",
+    "setup": "cd /home/student; mkdir -p handover/rooms/server handover/rooms/meeting\nprintf 'Welcome to the office PC.\\nKeep this folder tidy.\\n' > handover/README.txt\nprintf '1. read manual.txt\\n2. go to rooms/server\\n' > handover/.todo\n{ echo 'Office PC manual'; for i in $(seq 1 118); do echo \"page note $i\"; done; echo 'The end. Ask Mori if you are lost.'; } > handover/manual.txt\necho 'rack A, key 3' > handover/rooms/server/place.txt\nchown -R student: handover",
+    "tasks": [
+      {
+        "ask": "`handover` の中に移動してください。",
+        "hint": "移動は `cd` です。`handover` はホームのすぐ下にあります。",
+        "answer": "cd handover",
+        "check": {
+          "shell": "[ \"$PWD\" = /home/student/handover ]"
+        },
+        "done": "プロンプトの場所が `~/handover` になりました。"
+      },
+      {
+        "ask": "ここにあるものを、`.` で始まる隠れたファイルも含めて一覧してください。",
+        "hint": "`ls` に、全部（all）を表すオプションを付けます。",
+        "answer": "ls -a",
+        "check": {
+          "ran": "^ls\\b.*\\s(-\\w*[aA]\\w*|--all|--almost-all)\\b"
+        },
+        "done": "`.todo` というファイルが見つかりました。ふつうの `ls` では出てきません。"
+      },
+      {
+        "ask": "見つけた `.todo` の中身を、画面にそのまま表示してください。",
+        "hint": "短いファイルなので `cat` で十分です。名前の先頭の点も忘れずに。",
+        "answer": "cat .todo",
+        "check": {
+          "out": true
+        },
+        "done": "することが2つ書いてありました。まず `manual.txt` を読むようです。"
+      },
+      {
+        "ask": "`manual.txt` は100行以上あります。1画面ずつ読めるコマンドで開き、最後まで進めてから、プロンプトに戻ってください。",
+        "hint": "`less` で開きます。`G` で末尾へ飛び、`q` で終わります。",
+        "answer": {
+          "run": "less manual.txt",
+          "type": [
+            "Gq"
+          ]
+        },
+        "check": {
+          "ran": "^less\\b.*manual\\.txt"
+        },
+        "done": "読み終えて `q` で戻ってきました。末尾には、困ったときに聞く相手が書いてありました。"
+      },
+      {
+        "ask": "`.todo` の2番目のとおり、`handover` の下の `rooms/server` に、1行で移動してください。",
+        "hint": "途中のディレクトリは `/` でつないで書けます。",
+        "answer": "cd rooms/server",
+        "check": {
+          "shell": "[ \"$PWD\" = /home/student/handover/rooms/server ]"
+        },
+        "done": "2段下まで一度に移りました。先頭に `/` を付けると別の場所を探してしまい、うまくいきません。"
+      },
+      {
+        "ask": "ここから移動せずに、`handover` にある `README.txt` を表示してください。",
+        "hint": "`server` から `rooms`、`handover` へと2つ上がります。1つ上は `..` です。",
+        "answer": "cat ../../README.txt",
+        "check": {
+          "out": true,
+          "shell": "[ \"$PWD\" = /home/student/handover/rooms/server ]"
+        },
+        "done": "`..` を2つつなげて、2つ上のファイルを読めました。`~/handover/README.txt` と書いても同じファイルです。"
+      }
+    ],
+    "ignore": [
+      [
+        "^(page note \\d+|Office PC manual|The end\\..*|manual\\.txt|\\.\\.\\.skipping\\.\\.\\.|\\(END\\)|\\x1b[=>])$\\n?",
+        ""
+      ]
+    ]
+  }
+}

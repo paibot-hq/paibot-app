@@ -1,0 +1,139 @@
+{
+  "demos": {
+    "iso": {
+      "title": "入れるためのUSBを作る",
+      "unreal": "USB メモリは練習用のしかけ",
+      "setup": "cd /home/student; seq 40000 > linux.iso; sha256sum linux.iso > SHA256SUMS; chown student: linux.iso SHA256SUMS; practice-usb plug > /dev/null",
+      "tasks": [
+        {
+          "ask": "ホームにある `linux.iso` が本物かを、`sha256sum -c SHA256SUMS` で確かめてみましょう（練習用なので、中身は小さな偽物です）。",
+          "hint": "上の行をそのまま打ちます。",
+          "answer": "sha256sum -c SHA256SUMS",
+          "check": {
+            "out": true
+          },
+          "done": "`OK` と出たので、一覧の値と同じ中身です。"
+        },
+        {
+          "ask": "書き込む相手を見つけます。`lsblk -o NAME,SIZE,RM,TRAN,MOUNTPOINTS` で、USBでつながった、取り外せるディスクを探しましょう。",
+          "hint": "`TRAN` が `usb`、`RM` が1のものです。",
+          "answer": "lsblk -o NAME,SIZE,RM,TRAN,MOUNTPOINTS",
+          "check": {
+            "ran": "^(sudo\\s+)?lsblk\\b"
+          },
+          "done": "2GBの `sdd` がUSBメモリです。`sda` は、`/` がつながっている本体のディスクでした。"
+        },
+        {
+          "ask": "`dd` で、`linux.iso` を `/dev/sdd` に書き込みましょう。",
+          "hint": "`sudo dd if=読むファイル of=書く相手 bs=4M` です。`of=` をもう一度見直してから Enter を押します。",
+          "answer": "sudo dd if=linux.iso of=/dev/sdd bs=4M",
+          "check": {
+            "state": "[ -b /dev/sdd ] && [ ! -b /dev/sdd1 ]"
+          },
+          "done": "前からあった区画 `sdd1` は消え、ISOの中身に置きかわりました。`dd` は、確認を1度もしてきませんでしたね。"
+        }
+      ]
+    },
+    "name": {
+      "title": "パソコンに名前をつけ直す",
+      "unreal": "コンテナの名前は、外から決められている",
+      "tasks": [
+        {
+          "ask": "`hostnamectl` で、いまの名前と、このパソコンのことを見てみましょう。",
+          "hint": "引数なしで打ちます。",
+          "answer": "hostnamectl",
+          "check": {
+            "ran": "^hostnamectl(\\s+status)?\\s*$"
+          },
+          "done": "名前は `pc01` です。OSの版やカーネルの版も、ここで一度に分かります。"
+        },
+        {
+          "ask": "名前を `lab01` に変えてみましょう。",
+          "hint": "`sudo hostnamectl set-hostname` のあとに、新しい名前を書きます。",
+          "answer": "sudo hostnamectl set-hostname lab01",
+          "check": {
+            "shell": "[ \"$(hostname)\" = lab01 ] && [ \"$(cat /etc/hostname)\" = lab01 ]"
+          },
+          "done": "いまの名前と、ファイルに残る名前の両方が変わりました。"
+        },
+        {
+          "ask": "`cat /etc/hostname` で、残る場所を見てみましょう。",
+          "hint": "上の行をそのまま打ちます。",
+          "answer": "cat /etc/hostname",
+          "check": {
+            "out": true
+          },
+          "done": "中身は1行だけ。起動のときに、この名前が読まれます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "入れたての1台を点検し、サーバーに仕立てる",
+    "intro": "Linux を入れたばかりの pc01 を、これから Web サーバーにします。次に入れるときのためのISOを確かめ、点検の記録をホームに残し、名前を `web01` に変えてください。",
+    "unreal": "コンテナではカーネル、ディスク、ホスト名が本物と違う",
+    "setup": "cd /home/student; seq 50000 > a.iso; seq 50001 > b.iso; sha256sum a.iso b.iso > SHA256SUMS; seq 50002 > a.iso; chown student: a.iso b.iso SHA256SUMS",
+    "tasks": [
+      {
+        "ask": "ホームに `a.iso` と `b.iso` と、配布元の `SHA256SUMS` があります。値が合っていて使ってよいほうのファイル名を、`good.txt` に書いてください。",
+        "hint": "一覧と照らし合わせるのは `sha256sum -c` です。`OK` と出たほうを選びます。",
+        "answer": [
+          "sha256sum -c SHA256SUMS",
+          "echo b.iso > good.txt"
+        ],
+        "check": {
+          "shell": "grep -q 'b\\.iso' /home/student/good.txt && ! grep -q 'a\\.iso' /home/student/good.txt"
+        },
+        "done": "`a.iso` は `FAILED` でした。使わずに取り直します。"
+      },
+      {
+        "ask": "いま動いているカーネルのリリース番号を、`kernel.txt` に保存してください。",
+        "hint": "`uname` のオプションを思い出して、出力を `>` でファイルへ送ります。",
+        "answer": "uname -r > kernel.txt",
+        "check": {
+          "shell": "grep -qF \"$(uname -r)\" /home/student/kernel.txt"
+        },
+        "done": "更新のあとで打ち直すと、カーネルが新しくなったかを見比べられます。"
+      },
+      {
+        "ask": "ディストリビューションの名前と版が分かる `PRETTY_NAME` の行を、`os.txt` に保存してください。",
+        "hint": "`/etc/os-release` から、`grep` で1行だけ取り出します。",
+        "answer": "grep PRETTY_NAME /etc/os-release > os.txt",
+        "check": {
+          "shell": "grep -q 'Ubuntu 24\\.04' /home/student/os.txt"
+        },
+        "done": "カーネルの番号とは別に、Ubuntu の版が残りました。"
+      },
+      {
+        "ask": "あとでデータ置き場にするために、区画もマウント先もない、いちばん大きなディスクの名前を `disk.txt` に書いてください。",
+        "hint": "`lsblk` で、下に何もぶら下がっていない `disk` どうしの `SIZE` を比べます。",
+        "answer": [
+          "lsblk",
+          "echo sdb > disk.txt"
+        ],
+        "check": {
+          "shell": "grep -qxE '(/dev/)?sdb' /home/student/disk.txt"
+        },
+        "done": "10GBの `sdb` が空いています。40GBの `sda` は、`/` がある本体なので選べません。"
+      },
+      {
+        "ask": "ホスト名を、再起動しても残る形で `web01` に変えてください。",
+        "hint": "`/etc/hostname` にも書いてくれるコマンドを使います。",
+        "answer": "sudo hostnamectl set-hostname web01",
+        "check": {
+          "shell": "[ \"$(hostname)\" = web01 ] && [ \"$(cat /etc/hostname)\" = web01 ]"
+        },
+        "done": "名前が変わりました。ただ、次に `sudo` を打つと、注意が1行出ます。"
+      },
+      {
+        "ask": "`sudo` を打つたびに `unable to resolve host web01` と出ます。`/etc/hosts` の中の自分の名前も、`web01` にしてください。",
+        "hint": "`127.0.1.1` の行に、古い名前 `pc01` が残っています。`sudo sed -i 's/古い/新しい/' ファイル` か、`sudo nano` で直します。",
+        "answer": "sudo sed -i 's/pc01/web01/' /etc/hosts",
+        "check": {
+          "shell": "getent hosts web01 | grep -q '^127\\.'"
+        },
+        "done": "直すときの最後の1回だけは、まだ注意が出たはずです。次からは出ません。"
+      }
+    ]
+  }
+}

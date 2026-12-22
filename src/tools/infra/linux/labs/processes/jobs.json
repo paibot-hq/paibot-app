@@ -1,0 +1,160 @@
+{
+  "demos": {
+    "front-back": {
+      "title": "止めて、裏へ回す",
+      "tasks": [
+        {
+          "ask": "`sleep 300` を、わざと `&` を付けずに始めましょう。端末がだまったら、Ctrl+Z を押して一時停止させます。",
+          "hint": "画面の下の Ctrl+Z ボタンも使えます。キーが使えないときは、`sleep 300 &` と打ってから `kill -STOP %1` と打っても、同じ「停止中」になります。",
+          "answer": [
+            "sleep 300 &",
+            "kill -STOP %1"
+          ],
+          "check": {
+            "state": "ps -o stat= -p $(pgrep -f '^sleep 300') | grep -q '^[T]'"
+          },
+          "done": "`Stopped` になりました。終わったのではなく、続きを待っています。"
+        },
+        {
+          "ask": "止まっている `sleep 300` を、裏で再開しましょう。",
+          "hint": "background の略の、2文字のコマンドです。",
+          "answer": "bg",
+          "check": {
+            "state": "ps -o stat= -p $(pgrep -f '^sleep 300') | grep -q '^[SR]'"
+          },
+          "done": "行の終わりに `&` が付きました。はじめから `&` を付けて始めたのと同じ状態です。`jobs` でも確かめられます。"
+        },
+        {
+          "ask": "この `sleep 300` を終わらせましょう。`fg` で前に戻して Ctrl+C でも、`kill` にジョブの番号を渡しても構いません。",
+          "hint": "番号には `%` を付けます。1番なら `%1` です。",
+          "answer": "kill %1",
+          "check": {
+            "state": "! pgrep -f '^sleep 300'"
+          },
+          "done": "片づきました。次に何か打つと、`Terminated` という知らせが出ます。"
+        }
+      ],
+      "ignore": [
+        [
+          "^\\n*\\[\\d+\\][-+ ] +(Stopped|Terminated|Killed) .*\\n?",
+          ""
+        ]
+      ]
+    },
+    "tmux": {
+      "title": "画面を置いて出かける",
+      "tasks": [
+        {
+          "ask": "`tmux new -s work` でセッションに入り、中で `sleep 900 &` を打ってから、Ctrl+b のあと d で外に出ましょう。",
+          "hint": "Ctrl+b を押し、離してから d です。キーが使えないときは、中で `tmux detach` と打っても出られます。",
+          "answer": {
+            "run": "tmux new -s work",
+            "type": [
+              "sleep 900 &",
+              "<C-b>d"
+            ]
+          },
+          "check": {
+            "state": "su student -c 'tmux has-session -t work' && pgrep -f '^sleep 900'"
+          },
+          "done": "`detached` と出て、もとの端末に戻りました。中の仕事は続いています。"
+        },
+        {
+          "ask": "いまあるセッションの一覧を出しましょう。",
+          "hint": "`tmux` に続けて `ls` です。",
+          "answer": "tmux ls",
+          "check": {
+            "out": true
+          },
+          "done": "`work` が残っています。つながりが切れたあとでも、入り直してこう打てば見つかります。"
+        },
+        {
+          "ask": "`work` に戻り、今度は中で `exit` と打ってセッションを終わらせましょう。",
+          "hint": "戻るのは `tmux attach -t work` です。出るときに、切り離さず `exit` と打ちます。",
+          "answer": {
+            "run": "tmux attach -t work",
+            "type": [
+              "exit"
+            ]
+          },
+          "check": {
+            "state": "! su student -c 'tmux has-session -t work'"
+          },
+          "done": "`exited` と出ました。中のシェルが終わったので、セッションもなくなりました。"
+        }
+      ],
+      "unreal": "本物の tmux は画面全体を書きかえるので、出力をそのまま比べられない"
+    }
+  },
+  "drill": {
+    "title": "集計を任せて、先に帰る",
+    "intro": "夕方のサーバーで、いくつかの仕事を動かします。ホームの `count.sh` は、10秒ごとに時刻を書き出す集計プログラムの代わりです。最後には、端末を閉じても困らない状態にしてください。",
+    "setup": "printf '#!/bin/bash\\n# 10秒ごとに時刻を書き出す\\nwhile :; do\\n  date\\n  sleep 10\\ndone\\n' > /home/student/count.sh; chmod 755 /home/student/count.sh; chown student: /home/student/count.sh",
+    "tasks": [
+      {
+        "ask": "`sleep 1000` を、端末をふさがないように裏で動かしてください。",
+        "hint": "行の終わりに記号を1つ足します。",
+        "answer": "sleep 1000 &",
+        "check": {
+          "state": "ps -o stat= -p $(pgrep -f '^sleep 1000') | grep -q '^[SR]'"
+        },
+        "done": "ジョブの番号と PID が出て、すぐに次の行を打てます。"
+      },
+      {
+        "ask": "この `sleep 1000` を、終わらせずに一時停止させてください。",
+        "hint": "`fg` で前に出してから Ctrl+Z を押します。シグナルを直接送るなら `STOP` です。",
+        "answer": "kill -STOP %1",
+        "check": {
+          "state": "ps -o stat= -p $(pgrep -f '^sleep 1000') | grep -q '^[T]'"
+        },
+        "done": "`Stopped` です。CPU を使わずに、続きを待っています。"
+      },
+      {
+        "ask": "`sleep 1000` を、裏で再開してください。",
+        "hint": "`fg` ではなく、裏のほうです。",
+        "answer": "bg %1",
+        "check": {
+          "state": "ps -o stat= -p $(pgrep -f '^sleep 1000') | grep -q '^[SR]'"
+        },
+        "done": "また動き出しました。"
+      },
+      {
+        "ask": "`sleep 2000` も裏で始めてください。そのあと、先に始めた `sleep 1000` だけを終わらせます。",
+        "hint": "`jobs` で番号を確かめ、`kill` に `%` 付きで渡します。",
+        "answer": [
+          "sleep 2000 &",
+          "kill %1"
+        ],
+        "check": {
+          "state": "! pgrep -f '^sleep 1000' && pgrep -f '^sleep 2000'"
+        },
+        "done": "番号で指名したので、2つめは動いたままです。"
+      },
+      {
+        "ask": "`./count.sh` を、端末が切れても続くように、裏で始めてください。結果もエラーも、ホームの `count.log` に書き込みます。",
+        "hint": "頭に `nohup`、終わりに `> count.log 2>&1 &` です。",
+        "answer": "nohup ./count.sh > count.log 2>&1 &",
+        "check": {
+          "ran": "\\bnohup\\s.*count\\.sh.*count\\.log.*&\\s*$",
+          "state": "pgrep -f '[c]ount.sh' && [ -e /home/student/count.log ] && [ ! -s /home/student/nohup.out ]"
+        },
+        "done": "`HUP` が届いても無視します。`cat count.log` で、書き出された時刻を読めます。"
+      },
+      {
+        "ask": "明日の作業のために、`night` という名前の tmux のセッションを用意してください。中には入ったままにせず、外にいる状態にします。",
+        "hint": "`tmux new -s night` で入って切り離すか、はじめから切り離して作る `-d` を付けます。",
+        "answer": "tmux new -d -s night",
+        "check": {
+          "state": "su student -c 'tmux has-session -t night'"
+        },
+        "done": "明日は `tmux attach -t night` と打つだけで始められます。もう端末を閉じても大丈夫です。"
+      }
+    ],
+    "ignore": [
+      [
+        "^\\n*\\[\\d+\\][-+ ] +(Stopped|Terminated|Killed) .*\\n?",
+        ""
+      ]
+    ]
+  }
+}

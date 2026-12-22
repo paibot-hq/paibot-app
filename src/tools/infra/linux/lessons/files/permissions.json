@@ -1,0 +1,448 @@
+{
+  "hook": {
+    "title": "自分で書いたスクリプトなのに、「許可がない」と断られた",
+    "lead": [
+      "バックアップを取る小さなスクリプトを書いて、いざ動かそうとしたら `Permission denied`。書いたのも、置いたのも自分です。中身に間違いがあるわけでもありません。",
+      "Linux は、すべてのファイルに「誰が、何をしてよいか」の札を付けています。札の読み方と付け替え方が分かると、この一言で止まる時間がぐっと減ります。Web サーバーが画像を出せない、チームの共有フォルダーに書き込めない、といった仕事の困りごとも、多くはこの札が原因です。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "断られた理由は、左端の10文字にある",
+      "paragraphs": [
+        "`hi.sh` を動かそうとして断られました。`ls -l` で見ると、行の左端に `-rw-r--r--` という10文字があります。",
+        "1文字目はファイルの種類で、`-` はふつうのファイルです。残りの9文字は3つずつの組になっていて、順に、持ち主・グループの人・そのほかの人の札です。`r` は読める、`w` は書ける、`x` は実行できる。`-` は、その許可がないという印です。",
+        "`hi.sh` の持ち主の組は `rw-` でした。読み書きはできても、`x` がありません。だから、書いた本人でも動かせなかったのです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ./hi.sh\nbash: ./hi.sh: Permission denied\n$ ls -l hi.sh\n-rw-r--r-- 1 student student 23 Jan 18 09:00 hi.sh",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; printf '#!/bin/bash\\necho hello\\n' > hi.sh; chown student: hi.sh"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`-rwxr-x--x` のファイルに、グループの人ができることは？",
+        "choices": [
+          "読むことと実行すること",
+          "読むことと書くこと",
+          "実行することだけ"
+        ],
+        "answer": "読むことと実行すること",
+        "why": "1文字目を除いて3つずつ区切ると `rwx`・`r-x`・`--x` です。真ん中の組がグループの人の札です。"
+      }
+    },
+    {
+      "heading": "足りない許可を、記号で足す",
+      "paragraphs": [
+        "許可を変えるコマンドは `chmod` です。`chmod u+x hi.sh` と書くと、持ち主（`u`）に、実行（`x`）の許可を足します（`+`）。",
+        "グループは `g`、そのほかの人は `o`、全員は `a` です。`-` なら取り上げ、`=` なら「ちょうどこれだけ」にします。この端末で、断られたスクリプトを動かしてみてください。"
+      ],
+      "demo": {
+        "id": "files/permissions:run",
+        "spec": "実行できないスクリプトに chmod で x を足して動かし、そのほかの人の読み取りを取り上げて ls -l で確かめる端末。"
+      },
+      "quick": {
+        "q": "`-rw-rw-r--` のファイルに `chmod g-w` を実行した。左端の10文字はどうなる？",
+        "choices": [
+          "`-r--rw-r--`",
+          "`-rw-r--r--`",
+          "`-rw-rw----`"
+        ],
+        "answer": "`-rw-r--r--`",
+        "why": "`g` はグループ、`-w` は書き込みを取り上げる、という意味です。真ん中の組だけが `r--` に変わります。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; touch f; chmod 664 f; chown student: f",
+          "lines": [
+            "chmod g-w f"
+          ],
+          "run": "ls -l f | cut -c1-10"
+        }
+      }
+    },
+    {
+      "heading": "9文字を、3つの数字で一気に決める",
+      "paragraphs": [
+        "`chmod 640 memo.txt` のように、数字で書く方法もあります。`r` を4、`w` を2、`x` を1として、組ごとに足し算したものです。",
+        "6は 4+2 で `rw-`、4は `r--`、0は `---`。3つ並べて `rw-r-----` です。記号は「今の状態から少し変える」とき、数字は「今がどうであれ、この形にする」ときに向いています。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chmod 640 memo.txt\n$ ls -l memo.txt\n-rw-r----- 1 student student 6 Jan 18 09:00 memo.txt\n$ stat -c '%a %A' memo.txt\n640 -rw-r-----",
+          "lang": "shell",
+          "caption": "`stat` は、数字と文字の両方を見せてくれる",
+          "run": {
+            "setup": "cd /home/student; echo hello > memo.txt; chown student: memo.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`rwxr-xr-x` を3桁の数字で書くと？",
+        "choices": null,
+        "answer": "755",
+        "why": "`rwx` は 4+2+1 で7、`r-x` は 4+1 で5です。プログラムやディレクトリでよく見る形です。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; touch f; chmod u=rwx,go=rx f",
+          "run": "stat -c %a f"
+        }
+      }
+    },
+    {
+      "heading": "3つの組のうち、使われるのは1つだけ",
+      "paragraphs": [
+        "ここで少し意地悪をします。自分のファイルの札を `044` にしてみました。グループもそのほかの人も読めるのに、持ち主だけが読めません。",
+        "Linux は「あなたは持ち主ですか、ちがうならグループの人ですか、それもちがうならそのほかの人ですね」と順に確かめます。最初に当てはまった組の札だけを見て、ほかの組は見ません。持ち主なら、持ち主の札 `---` で決まりです。自分がグループの一員でもあることは、もう関係ありません。",
+        "例外は管理者の root です。root は、札に関係なく読み書きできます。だから `sudo cat` なら中身が出ます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chmod 044 memo.txt\n$ cat memo.txt\ncat: memo.txt: Permission denied\n$ sudo cat memo.txt\nhello",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; echo hello > memo.txt; chown student: memo.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`-rw----r--` で所有グループが dev のファイル。持ち主ではない dev のメンバーは、読める？",
+        "choices": [
+          "読める。そのほかの人に `r` があるから",
+          "読めない。グループの組が `---` だから",
+          "読める。持ち主に `r` があるから"
+        ],
+        "answer": "読めない。グループの組が `---` だから",
+        "why": "グループの人だと分かった時点で、見る札は真ん中の組に決まります。後ろの `r--` までは進みません。",
+        "check": {
+          "kind": "out",
+          "setup": "groupadd dev; useradd -m -G dev ito; echo x > /srv/f; chown root:dev /srv/f; chmod 604 /srv/f",
+          "run": "sudo -u ito cat /srv/f > /dev/null 2>&1 && echo yes || echo no",
+          "values": [
+            "yes",
+            "no",
+            "yes"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "持ち主とグループそのものを変える",
+      "paragraphs": [
+        "`ls -l` の3列目が持ち主、4列目がグループです。持ち主を変えるのは `chown`、グループだけを変えるのは `chgrp`。`chown hanako:dev` のように、`:` でつないで両方を一度に変えられます。",
+        "ただし、持ち主の変更は root にしかできません。自分のファイルでも、他人に押し付けることは許されていないので、`sudo` を付けます。",
+        "前の担当者が残したファイルを引き継ぐときや、root で作ってしまったファイルを自分のものに戻すときに、よく使います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chown hanako plan.txt\nchown: changing ownership of 'plan.txt': Operation not permitted\n$ sudo chown hanako:dev plan.txt\n$ ls -l plan.txt\n-rw-r--r-- 1 hanako dev 5 Jan 18 09:00 plan.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "groupadd dev; useradd -m hanako; cd /home/student; echo plan > plan.txt; chown student: plan.txt"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`report.txt` の持ち主を taro に、グループを sales に、1回で変えるのは？",
+        "choices": [
+          "`sudo chown sales:taro report.txt`",
+          "`sudo chgrp taro:sales report.txt`",
+          "`sudo chown taro:sales report.txt`"
+        ],
+        "answer": "`sudo chown taro:sales report.txt`",
+        "why": "`chown` は「持ち主:グループ」の順に書きます。`chgrp` はグループだけを変えるコマンドです。",
+        "check": {
+          "kind": "choice",
+          "setup": "groupadd sales; useradd -m taro; cd /home/student; touch report.txt",
+          "test": "[ \"$(stat -c %U:%G /home/student/report.txt)\" = taro:sales ]"
+        }
+      }
+    },
+    {
+      "heading": "ディレクトリの `x` は「通ってよい」",
+      "paragraphs": [
+        "ディレクトリにも同じ9文字が付きます。ただし、意味が変わります。ディレクトリは名前の一覧表のようなものなので、`r` は一覧を見ること、`w` は一覧に名前を足したり消したりすること、`x` は中へ通ることです。",
+        "`x` がないと、`cd` で入ることも、中のファイルを開くこともできません。中のファイルの札が `rw-r--r--` でも、手前で止められます。",
+        "もう1つ意外なのは削除です。ファイルを消すのは、一覧から名前を消すこと。だから、必要なのはファイルの `w` ではなく、ディレクトリの `w` と `x` です。この端末で、両方を体験してみましょう。"
+      ],
+      "demo": {
+        "id": "files/permissions:dir",
+        "spec": "x のないディレクトリの中のファイルが開けないことと、書き込み禁止のファイルでもディレクトリの w があれば消せることを試す端末。"
+      },
+      "quick": {
+        "q": "自分が書き込めるディレクトリに、root が持ち主の `-r--r--r--` のファイルがある。`rm -f` すると？",
+        "choices": [
+          "ファイルに `w` がないので消せない",
+          "持ち主ではないので消せない",
+          "消せる"
+        ],
+        "answer": "消せる",
+        "why": "消せるかどうかは、ファイルの札ではなく、入っているディレクトリの `w` と `x` で決まります。",
+        "check": {
+          "kind": "out",
+          "setup": "cd /home/student; mkdir d; chown student: d; echo x > d/f; chmod 444 d/f",
+          "lines": [
+            "rm -f d/f"
+          ],
+          "run": "ls d | wc -l",
+          "values": [
+            "1",
+            "1",
+            "0"
+          ]
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "パーミッションの10文字と数字",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「札」は、正確にはパーミッション（アクセス権）といいます。ファイルごとに、所有者（user）、所有グループ（group）、その他（other）の3つに対して、`r`・`w`・`x` の3ビットずつを持ちます。",
+        "数字の書き方は、この3ビットを8進数の1桁で表したものです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "数字",
+              "文字",
+              "足し算"
+            ],
+            [
+              "7",
+              "`rwx`",
+              "4+2+1"
+            ],
+            [
+              "6",
+              "`rw-`",
+              "4+2"
+            ],
+            [
+              "5",
+              "`r-x`",
+              "4+1"
+            ],
+            [
+              "4",
+              "`r--`",
+              "4"
+            ],
+            [
+              "0",
+              "`---`",
+              "なし"
+            ]
+          ]
+        },
+        {
+          "code": "$ ls -l /dev/null\ncrw-rw-rw- 1 root root 1, 3 Jan 18 09:00 /dev/null",
+          "lang": "shell",
+          "caption": "1文字目が `c` の、デバイスを表すファイル",
+          "run": {}
+        }
+      ],
+      "after": [
+        "1文字目は種類です。`-` は通常ファイル、`d` はディレクトリ、`l` はシンボリックリンク。`b`（ディスクなどのブロックデバイス）と `c`（端末などのキャラクターデバイス）は、機器を表すスペシャルファイルです。スペシャルファイルにも同じ9文字が付いていて、誰がその機器を読み書きしてよいかを決めます。"
+      ]
+    },
+    {
+      "heading": "`chmod` の記号の書き方",
+      "fold": null,
+      "paragraphs": [
+        "「足す・取り上げる・ちょうどにする」は、正確には「対象、演算子、許可」の順に書く記号モードです。`chmod u=rw,g=r,o= f` のように、カンマで区切って並べられます。`o=` のように後ろを空にすると、その組の許可はすべてなくなります。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "部分",
+              "書けるもの",
+              "意味"
+            ],
+            [
+              "対象",
+              "`u` `g` `o` `a`",
+              "所有者、グループ、その他、全員"
+            ],
+            [
+              "演算子",
+              "`+` `-` `=`",
+              "足す、外す、ちょうどにする"
+            ],
+            [
+              "許可",
+              "`r` `w` `x` `X`",
+              "`X` はディレクトリか、すでに誰かに `x` があるものだけに `x`"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`-R` を付けると、ディレクトリの中身までまとめて変えます。このとき `chmod -R 644 site` のように書くと、ディレクトリからも `x` が外れて、中に入れなくなります。逆に `755` なら、ただの文書まで実行可能になります。`chmod -R u=rwX,go=rX site` と大文字の `X` を使えば、`x` はディレクトリ（と、もともと実行できたファイル）だけに付きます。",
+        "取り違えやすい点：許可を変えられるのは、そのファイルの所有者と root だけです。グループに `w` があっても、グループの人が `chmod` することはできません。",
+        "発展：`chmod +x f` のように対象を省くと、`a` を書いたのとほぼ同じですが、`umask` で禁じている分は変わりません。`umask` が `022` のときの `chmod +w f` は、所有者にしか `w` を付けません。"
+      ]
+    },
+    {
+      "heading": "どの組で判定されるか",
+      "fold": null,
+      "paragraphs": [
+        "先ほどの「順に確かめる」を、条件として書き直します。(1) ファイルの所有者なら、所有者の3文字だけで決める。(2) そうでなく、所有グループに入っていれば、グループの3文字だけで決める。(3) どちらでもなければ、その他の3文字で決める。",
+        "グループは、ログインしたときに決まる主グループと、補助グループのどれか1つでも一致すれば「入っている」と見なされます。自分のグループは `id` で確かめられます。"
+      ],
+      "after": [
+        "取り違えやすい点：自分をグループに足してもらっても、すでに開いている端末には反映されません。ログインし直してから `id` を見ます。",
+        "root は読み書きの判定を受けません。ただし実行だけは別で、どこかの組に1つも `x` がないファイルは、root でも実行できません。",
+        "発展：シェルスクリプトを `./hi.sh` で動かすには、`x` のほかに `r` も要ります。中身を読むのは `bash` で、その `bash` があなたの権限で動くからです。反対に `bash hi.sh` なら、`hi.sh` は読めさえすればよく、`x` は要りません。"
+      ]
+    },
+    {
+      "heading": "`chown` と `chgrp`",
+      "fold": null,
+      "paragraphs": [
+        "「持ち主を変える」には、いくつかの書き方があります。どれも `-R` で中身ごと変えられます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "変わるもの"
+            ],
+            [
+              "`chown taro f`",
+              "所有者だけ"
+            ],
+            [
+              "`chown taro:dev f`",
+              "所有者とグループ"
+            ],
+            [
+              "`chown taro: f`",
+              "所有者と、グループを taro の主グループに"
+            ],
+            [
+              "`chown :dev f`",
+              "グループだけ（`chgrp dev f` と同じ）"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "所有者を変えられるのは root だけです。グループのほうは、ファイルの所有者が、自分の入っているグループに変えるなら `sudo` は要りません。",
+        "取り違えやすい点：`sudo chown -R` は、場所を間違えるとシステムのファイルの持ち主まで書き換えてしまい、`sudo` やログインが動かなくなることがあります。実行する前に、対象のパスを必ず読み直します。"
+      ]
+    },
+    {
+      "heading": "ファイルとディレクトリでの意味の違い",
+      "fold": null,
+      "paragraphs": [
+        "ディレクトリの正体は、名前と中身の番号を対応させた表です。3つの許可も、その表に対する操作として決まっています。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "許可",
+              "ファイル",
+              "ディレクトリ"
+            ],
+            [
+              "`r`",
+              "中身を読む",
+              "名前の一覧を見る"
+            ],
+            [
+              "`w`",
+              "中身を書き換える",
+              "中の名前を作る・消す・変える（`x` も必要）"
+            ],
+            [
+              "`x`",
+              "プログラムとして実行する",
+              "中へ入る、中のものを開く"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`/srv/app/data.txt` を読むには、`/`・`/srv`・`/srv/app` のすべてに `x` があり、`data.txt` に `r` があることが必要です。「ファイルは誰でも読めるはずなのに読めない」ときは、`ls -ld` で上のディレクトリから順に見ます。`-d` を付けると、中身ではなくディレクトリ自身の行が出ます。",
+        "取り違えやすい点：困ったときの `chmod 777` は、誰でも中身を書き換えられる状態を作ります。スクリプトなら、他人に書き換えられたものを自分や管理者が動かすことにもなりかねません。必要な人に、必要な分だけを足します。",
+        "発展：ディレクトリに `x` だけがあって `r` がないと、一覧は見えませんが、名前を知っているファイルは開けます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "パスワードを書いた設定を、自分だけのものにする",
+      "prompt": "`db.conf` に接続用のパスワードを書いた。今は `-rw-r--r--` で、同じコンピューターの誰でも読めてしまう。自分だけが読み書きできるようにしたい。",
+      "steps": [
+        "ほしい形は、所有者が `rw-`、グループとその他が `---` です。",
+        "数字にすると 4+2 で6、残りは0なので `600` です。",
+        "記号なら `chmod go= db.conf` でも同じ形になります。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chmod 600 db.conf\n$ ls -l db.conf\n-rw------- 1 student student 10 Jan 18 09:00 db.conf",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; echo pass=abcd > db.conf; chown student: db.conf"
+          }
+        }
+      ],
+      "answer": "`chmod 600 db.conf`"
+    },
+    {
+      "title": "チームで1つのファイルを編集する",
+      "prompt": "自分のファイル `todo.txt` を、dev グループの全員が書き換えられるようにしたい。その他の人は読めるだけにする。自分も dev に入っている。",
+      "steps": [
+        "まず `todo.txt` のグループを dev にします。自分のファイルで、自分も dev の一員なので `sudo` は要りません。",
+        "次に、グループの組に `w` を足します。",
+        "`ls -l` で、4列目と真ん中の3文字を確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chgrp dev todo.txt\n$ chmod g+w todo.txt\n$ ls -l todo.txt\n-rw-rw-r-- 1 student dev 5 Jan 18 09:00 todo.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "groupadd dev; usermod -aG dev student; cd /home/student; echo todo > todo.txt; chown student: todo.txt"
+          }
+        }
+      ],
+      "answer": "`chgrp dev todo.txt` と `chmod g+w todo.txt`"
+    },
+    {
+      "title": "写してきたフォルダーの許可をそろえる",
+      "prompt": "`site` の中は、どれも所有者しか見られない。中には画像用のディレクトリ `img` もある。所有者は読み書き、ほかの人は読むだけにして、ディレクトリにだけ `x` を付けたい。",
+      "steps": [
+        "`-R` で中身ごと変えますが、ファイルとディレクトリでほしい形がちがいます。",
+        "`644` ではディレクトリに入れなくなり、`755` では文書まで実行可能になります。",
+        "大文字の `X` を使えば、実行できるファイルが混ざっていないかぎり、`x` はディレクトリだけに付きます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ chmod -R u=rwX,go=rX site\n$ ls -l site\ntotal 8\ndrwxr-xr-x 2 student student 4096 Jan 18 09:00 img\n-rw-r--r-- 1 student student    2 Jan 18 09:00 index.html",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p site/img; echo h > site/index.html; echo p > site/img/a.png; chown -R student: site; chmod -R go= site"
+          }
+        }
+      ],
+      "answer": "`chmod -R u=rwX,go=rX site`"
+    }
+  ],
+  "summary": [
+    "左端の10文字は、種類が1文字と、所有者・グループ・その他の `rwx` が3文字ずつ。最初に当てはまった1組だけで判定される。",
+    "`chmod` は記号（`u+x`）なら今の状態から変え、数字（`640`、`r`=4・`w`=2・`x`=1）なら全体をその形にする。所有者とグループは `chown` と `chgrp` で変える。",
+    "ディレクトリでは `x` が「通ってよい」、`w` が「中の名前を作る・消す」。ファイルを消せるかどうかは、入っているディレクトリで決まる。"
+  ]
+}

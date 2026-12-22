@@ -1,3 +1,270 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "accounts-001",
+      "item": "users",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`/etc/passwd` に次の行がある。このユーザーのプライマリグループの GID はどれか。",
+      "blocks": [
+        {
+          "code": "deploy:x:1450:500:room 100:/srv/deploy:/bin/bash",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "`x`",
+        "`1450`",
+        "`500`",
+        "`100`"
+      ],
+      "answerIndex": 2,
+      "explanation": "欄は、名前、`x`、UID、GID、説明、ホーム、シェルの順なので、4つ目の500が GID です。3つ目の1450は UID です。`x` は、パスワードが `/etc/shadow` にあることを表します。",
+      "check": {
+        "kind": "out",
+        "setup": "groupadd -g 500 rel; useradd -u 1450 -g 500 -c 'room 100' -d /srv/deploy -s /bin/bash deploy",
+        "run": "id -g deploy"
+      }
+    },
+    {
+      "id": "accounts-002",
+      "item": "users",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu 24.04 で、設定ファイルは初めのまま、`sudo useradd taro` を実行した。ホームディレクトリとログインシェルの組み合わせとして正しいものはどれか。",
+      "choices": [
+        "`/home/taro` は作られず、シェルは `/bin/sh`",
+        "`/home/taro` が作られ、シェルは `/bin/bash`",
+        "`/home/taro` が作られ、シェルは `/bin/sh`",
+        "`/home/taro` は作られず、シェルは `/bin/bash`"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ubuntu の `useradd` は、`-m` が無ければホームを作らず、`-s` が無ければシェルを `/bin/sh` にします。`/etc/passwd` には `/home/taro` と書かれますが、ディレクトリそのものは出来ていません。ホームが作られてシェルが `/bin/bash` になるのは、AlmaLinux などの RHEL 系の既定です。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "sudo useradd taro"
+        ],
+        "run": "[ -d /home/taro ] && echo home || echo none; getent passwd taro | cut -d: -f7",
+        "values": [
+          "none /bin/sh",
+          "home /bin/bash",
+          "home /bin/sh",
+          "none /bin/bash"
+        ]
+      }
+    },
+    {
+      "id": "accounts-003",
+      "item": "users",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "ユーザー `mio` のプライマリグループは `mio` で、追加のグループとして `web` と `db` に入っている。`sudo usermod -G ops mio` を実行したあと、`mio` が入っているグループの組み合わせはどれか。",
+      "choices": [
+        "`mio`、`web`、`db`、`ops`",
+        "`ops`",
+        "`web`、`db`、`ops`",
+        "`mio`、`ops`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`-a` の無い `-G` は、追加のグループを、書いたものだけに置き換えます。`web` と `db` は外れますが、プライマリグループの `mio` は `-G` では変わりません。全部残したまま `ops` を足すなら `usermod -aG ops mio` です。",
+      "check": {
+        "kind": "out",
+        "setup": "groupadd web; groupadd db; groupadd ops; useradd -G web,db mio",
+        "lines": [
+          "sudo usermod -G ops mio"
+        ],
+        "run": "id -nG mio",
+        "values": [
+          "mio web db ops",
+          "ops",
+          "web db ops",
+          "mio ops"
+        ]
+      }
+    },
+    {
+      "id": "accounts-004",
+      "item": "users",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "あるサービスを動かすためだけのユーザー `appsvc` を作りたい。人用ではないシステムの番号（1000未満）を割り当て、ログインしてもシェルが使えないようにするコマンドはどれか。root で実行する。",
+      "choices": [
+        "`useradd -m -s /usr/sbin/nologin appsvc`",
+        "`useradd -r -s /usr/sbin/nologin appsvc`",
+        "`useradd -r -s /bin/bash appsvc`",
+        "`useradd -r -G nologin appsvc`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`-r` でシステム用の範囲から UID が選ばれ、`-s /usr/sbin/nologin` で、ログインしても断りの文が出て終わります。`-r` が無いと、UID は1000以上の人用になります。`-G` は追加のグループの指定で、シェルとは関係ありません。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "test": "[ \"$(id -u appsvc)\" -lt 1000 ] && [ \"$(getent passwd appsvc | cut -d: -f7)\" = /usr/sbin/nologin ]"
+      }
+    },
+    {
+      "id": "accounts-005",
+      "item": "users",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "ユーザー `goro` の UID は1300である。root が次の4行を順に実行した。最後の `ls -l` で、`memo.txt` の持ち主の欄に出るものはどれか。",
+      "blocks": [
+        {
+          "code": "touch /srv/memo.txt; chown goro /srv/memo.txt\nuserdel -r goro\nuseradd -m -u 1300 jiro\nls -l /srv/memo.txt",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`jiro`",
+        "`goro`",
+        "`1300`",
+        "`root`"
+      ],
+      "answerIndex": 0,
+      "explanation": "ファイルに記録されているのは、名前ではなく UID の1300です。`goro` を消しても `/srv/memo.txt` は残り、同じ1300番で作った `jiro` が持ち主として見えます。3行目が無ければ、`1300` と番号で出ます。番号を使い回す前に、`find -nouser` で残ったファイルを探しておくと防げます。",
+      "check": {
+        "kind": "out",
+        "user": "root",
+        "setup": "useradd -m -u 1300 goro",
+        "lines": [
+          "touch /srv/memo.txt; chown goro /srv/memo.txt",
+          "userdel -r goro",
+          "useradd -m -u 1300 jiro"
+        ],
+        "run": "ls -l /srv/memo.txt | awk '{print $3}'"
+      }
+    },
+    {
+      "id": "accounts-006",
+      "item": "privileges",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "Ubuntu の利用者 mori は、`sudo` グループの一員である。`sudo` の設定は既定のままで、まだ一度も `sudo` を使っていない。mori がログインして `sudo apt update` と打ったとき、入力を求められるパスワードはどれか。",
+      "choices": [
+        "root のパスワード",
+        "`sudo` グループに設定した共通のパスワード",
+        "どのパスワードも求められない",
+        "mori 自身のパスワード"
+      ],
+      "answerIndex": 3,
+      "explanation": "`sudo` は、打った本人であることを本人のパスワードで確かめます。だから root のパスワードを配らずに済みます。相手（root）のパスワードを求めるのは `su -` のほうです。パスワードが省かれるのは、`NOPASSWD` を設定したときや、少し前に打ったばかりのときです。"
+    },
+    {
+      "id": "accounts-007",
+      "item": "privileges",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "`/etc/sudoers.d/ito` に書かれているのは次の1行だけで、ito への許可はほかにない。ito が実行できるものはどれか。",
+      "blocks": [
+        {
+          "code": "ito ALL=(root) /usr/bin/systemctl restart cron, /usr/bin/journalctl",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`sudo systemctl stop cron`",
+        "`sudo journalctl -u cron`",
+        "`sudo systemctl restart ssh`",
+        "`sudo -i`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`/usr/bin/journalctl` には引数が書かれていないので、どんな引数を付けても許されます。`systemctl` のほうは `restart cron` と引数まで書いてあるので、`stop` や別のサービスは断られます。`sudo -i` は root のシェルを始めるもので、この行では許していません。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "useradd -m ito; echo 'ito ALL=(root) /usr/bin/systemctl restart cron, /usr/bin/journalctl' > /etc/sudoers.d/ito; chmod 440 /etc/sudoers.d/ito",
+        "commands": [
+          "sudo -l -U ito /usr/bin/systemctl stop cron > /dev/null 2>&1; echo $? > /tmp/result",
+          "sudo -l -U ito /usr/bin/journalctl -u cron > /dev/null 2>&1; echo $? > /tmp/result",
+          "sudo -l -U ito /usr/bin/systemctl restart ssh > /dev/null 2>&1; echo $? > /tmp/result",
+          "sudo -l -U ito /bin/bash > /dev/null 2>&1; echo $? > /tmp/result"
+        ],
+        "test": "[ \"$(cat /tmp/result)\" = 0 ]"
+      }
+    },
+    {
+      "id": "accounts-008",
+      "item": "privileges",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "利用者 ito のパスワードは今日変えたばかりで、期限に関する設定は初期値のままである。`/etc/shadow` の ito の行の、4番目から7番目の欄を `0:60:7:14` にしたい。管理者が実行するものはどれか。",
+      "choices": [
+        "`chage -m 60 -I 14 ito`",
+        "`chage -M 60 -W 14 ito`",
+        "`chage -M 60 -I 14 ito`",
+        "`chage -M 14 -I 60 ito`"
+      ],
+      "answerIndex": 2,
+      "explanation": "4番目から順に、最短の日数、最長の日数、警告の日数、期限が切れてから使えなくなるまでの日数です。最長の60は `-M`、最後の14は `-I` で決め、警告の7は初期値のままです。小文字の `-m` は最短の日数で、60にすると60日間はパスワードを変えられなくなります。`-W 14` は警告を14日前からにする指定です。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "useradd -m ito; echo ito:rice2027 | chpasswd",
+        "test": "[ \"$(getent shadow ito | cut -d: -f4-7)\" = 0:60:7:14 ]"
+      }
+    },
+    {
+      "id": "accounts-009",
+      "item": "privileges",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "aoki が長期の休みに入った。`passwd -l aoki` を実行したが、SSH の公開鍵でまだログインできてしまう。aoki のファイルや鍵には触れず、あとで簡単に戻せる形で、鍵でもログインできないようにしたい。管理者が追加で実行するものはどれか。",
+      "choices": [
+        "`chage -E 0 aoki`",
+        "`usermod -L aoki`",
+        "`chage -W 0 aoki`",
+        "`userdel aoki`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`chage -E 0` はアカウントそのものを期限切れにするので、認証の方法に関係なくログインを断れます。戻すのは `chage -E -1` です。`usermod -L` は `passwd -l` と同じくパスワードを使えなくするだけで、鍵の入口は開いたままです。`chage -W 0` は警告の日数を変えるだけで、`userdel` はアカウントを消してしまいます。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "useradd -m aoki; echo aoki:rice2027 | chpasswd; passwd -l aoki > /dev/null 2>&1",
+        "test": "id aoki > /dev/null 2>&1 && LANG=C chage -l aoki | grep '^Account expires' | grep -q 1970"
+      }
+    },
+    {
+      "id": "accounts-010",
+      "item": "privileges",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`/etc/sudoers.d/web.conf` に `%web ALL=(root) /usr/bin/systemctl restart cron` と書いた。所有者は root、許可は `0440` で、`visudo -cf` は `parsed OK` と答える。ところが、web グループの一員である ito で `sudo -l` を見ても、許可が増えていない。管理者がすることとして、これを直せるものはどれか。",
+      "choices": [
+        "`chmod 644 /etc/sudoers.d/web.conf`",
+        "`systemctl restart cron`",
+        "`mv /etc/sudoers.d/web.conf /etc/sudoers.d/web`",
+        "`chown ito /etc/sudoers.d/web.conf`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`/etc/sudoers.d/` の中では、名前に `.` を含むファイルは読み飛ばされます。`.` のない名前に変えれば効きます。中身も許可も正しいので、`chmod` では直りません。`chown` で root 以外のものにすると、かえって安全でないファイルとして拒まれます。`sudo` は打つたびに設定を読むので、サービスの再起動も関係ありません。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "groupadd web; useradd -m -G web ito; echo '%web ALL=(root) /usr/bin/systemctl restart cron' > /etc/sudoers.d/web.conf; chmod 440 /etc/sudoers.d/web.conf",
+        "test": "sudo -l -U ito /usr/bin/systemctl restart cron > /dev/null 2>&1"
+      }
+    }
+  ]
 }

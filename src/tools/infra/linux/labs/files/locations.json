@@ -1,0 +1,93 @@
+{
+  "demos": {
+    "find": {
+      "title": "条件を言って探させる",
+      "cwd": "/srv/shop",
+      "setup": "mkdir -p /srv/shop/logs/old /srv/shop/web; cd /srv/shop; echo a > logs/app.log; echo b > logs/old/app.log; echo c > web/index.html; truncate -s 5M web/movie.mp4; touch -d '60 days ago' logs/old/app.log; chown -R student: /srv/shop",
+      "tasks": [
+        {
+          "ask": "今いる `/srv/shop` から下で、名前が `.html` で終わるものを探してみましょう。",
+          "hint": "`find 場所 -name '名前'` です。今いる場所は `.` と書きます。",
+          "answer": "find . -name '*.html'",
+          "check": { "out": true },
+          "done": "`web` の中へ入って見つけてきました。`./` は「今いる場所から」という意味です。"
+        },
+        {
+          "ask": "次は大きさで探します。1MBより大きいファイルはどれでしょう。",
+          "hint": "`-name` の代わりに `-size +1M` と書きます。",
+          "answer": "find . -size +1M",
+          "check": { "out": true },
+          "done": "名前を知らなくても、大きさだけで動画のファイルにたどり着けました。"
+        },
+        {
+          "ask": "最後は日時です。中身が最後に変わったのが、30日より前のファイルを探しましょう。",
+          "hint": "`-mtime` は、中身が変わってからの日数です。「より前」は `+` を付けます。",
+          "answer": "find . -mtime +30",
+          "check": { "out": true },
+          "done": "同じ `app.log` でも、古いほうの1つだけが出ました。"
+        }
+      ]
+    },
+    "index": {
+      "title": "目次は、あとから追いつく",
+      "tasks": [
+        {
+          "ask": "ホームに `zebra-memo.txt` を作り、続けて `locate zebra-memo` で探してみましょう。",
+          "hint": "`touch zebra-memo.txt` と打ち、次の行で `locate` です。何も出なくても間違いではありません。",
+          "answer": ["touch zebra-memo.txt", "locate zebra-memo"],
+          "check": { "ran": "^(sudo\\s+)?locate\\s.*zebra", "fails": true, "state": "[ -e /home/student/zebra-memo.txt ]" },
+          "done": "作ったばかりのファイルは、まだ目次に載っていません。"
+        },
+        {
+          "ask": "目次を今すぐ作り直して、もう一度 `locate zebra-memo` を打ちましょう。",
+          "hint": "目次を作り直すのは `updatedb` です。全部の場所を読むので、`sudo` を付けます。",
+          "answer": ["sudo updatedb", "locate zebra-memo"],
+          "check": { "ran": "^(sudo\\s+)?locate\\s.*zebra", "state": "locate zebra-memo | grep -q /home/student/zebra-memo.txt" },
+          "done": "今度は見つかりました。ふだんは、この作り直しが1日1回ほど自動で行われます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継ぎ資料のない1台",
+    "intro": "前の担当者が作った「shop」というアプリが動くコンピューターを引き継ぎました。分かっているのは、データが `/srv/shop` にあることだけ。何がどこにあるかを、自分で調べて片づけてください。",
+    "setup": "mkdir -p /etc/opt/shop /srv/shop/logs/2026 /srv/shop/bin/tools; printf 'port = 80\\nlang = ja\\n' > /etc/opt/shop/shop.conf; cd /srv/shop; echo ok > logs/app.log; echo ng > logs/2026/app.log; touch logs/lock.tmp logs/2026/none.log; mkdir spare; truncate -s 8M logs/2026/dump.sql; truncate -s 300K logs/users.sql; echo 'echo start' > bin/start.sh; echo 'echo clean' > bin/tools/clean.sh; echo readme > bin/README; chmod 644 bin/start.sh bin/tools/clean.sh bin/README; printf '#!/bin/sh\\necho new\\n' > /usr/local/bin/shoptool; printf '#!/bin/sh\\necho old\\n' > /usr/bin/shoptool; chmod 755 /usr/local/bin/shoptool /usr/bin/shoptool; chown -R student: /srv/shop",
+    "tasks": [
+      {
+        "ask": "設定ファイルの名前は `shop.conf` だと聞いています。`/etc` の下のどこにあるかを探し出し、ホームに `shop.conf` という名前で写してください。",
+        "hint": "`/etc` には管理者しか入れない場所もあるので、`sudo` を付けて `find` すると静かです。見つけた場所を `cp` に渡します。",
+        "answer": ["sudo find /etc -name shop.conf", "cp /etc/opt/shop/shop.conf ~"],
+        "check": { "state": "cmp -s /etc/opt/shop/shop.conf /home/student/shop.conf" },
+        "done": "あとから足したアプリの設定は、`/etc/opt` に置く決まりがあります。前の担当者は、それを守っていました。"
+      },
+      {
+        "ask": "`/srv/shop` の下で、1MBより大きいファイルの場所を調べ、結果をホームの `big.txt` に書き込んでください。",
+        "hint": "`find` の条件は `-size +1M`。出力は `>` でファイルへ送れます。",
+        "answer": "find /srv/shop -size +1M > ~/big.txt",
+        "check": { "state": "[ \"$(wc -l < /home/student/big.txt)\" = 1 ] && grep -q 'logs/2026/dump.sql' /home/student/big.txt" },
+        "done": "場所をとっているのは、去年の `dump.sql` でした。300KBの `users.sql` は、条件に合わず外れています。"
+      },
+      {
+        "ask": "`/srv/shop/logs` の下にある、大きさが0の空のファイルを全部消してください。中身のあるファイルと、空のディレクトリ `/srv/shop/spare` は残します。",
+        "hint": "条件は `-type f` と `-empty` です。まず条件だけで打ち、消えてよいものだけが並ぶのを見てから、最後に `-delete` を足します。",
+        "answer": ["find /srv/shop/logs -type f -empty", "find /srv/shop/logs -type f -empty -delete"],
+        "check": { "state": "cd /srv/shop; [ ! -e logs/lock.tmp ] && [ ! -e logs/2026/none.log ] && [ -e logs/app.log ] && [ -e logs/2026/app.log ] && [ -e logs/users.sql ] && [ -e logs/2026/dump.sql ] && [ -d spare ]" },
+        "done": "2つの空のファイルが消えました。先に並べて見たので、安心して `-delete` を付けられましたね。"
+      },
+      {
+        "ask": "`/srv/shop/bin` の下にある `.sh` で終わるファイルすべてに、持ち主の実行権（`u+x`）を付けてください。`README` には付けません。",
+        "hint": "見つけたものに別のコマンドを使うには、`-exec コマンド {} \\;` を足します。",
+        "answer": "find /srv/shop/bin -name '*.sh' -exec chmod u+x {} \\;",
+        "check": { "state": "cd /srv/shop/bin; [ -n \"$(find start.sh -perm -u+x)\" ] && [ -n \"$(find tools/clean.sh -perm -u+x)\" ] && [ -z \"$(find README -perm -u+x)\" ]" },
+        "done": "`tools` の中の `clean.sh` にも届きました。`chmod u+x *.sh` では、今いる場所の分にしか効きません。"
+      },
+      {
+        "ask": "`shoptool` というコマンドが、2か所に入っているようです。`shoptool` と打ったときに実際に動くほうの場所を、ホームの `which.txt` に書き込んでください。",
+        "hint": "`PATH` を前から順に見て、最初に見つかるものを答えるコマンドがあります。",
+        "answer": "which shoptool > ~/which.txt",
+        "check": { "state": "grep -q '/usr/local/bin/shoptool' /home/student/which.txt && ! grep -q '/usr/bin/shoptool' /home/student/which.txt" },
+        "done": "動くのは `/usr/local/bin` のほうです。`PATH` の中で、`/usr/bin` より前に書かれているからです。"
+      }
+    ]
+  }
+}

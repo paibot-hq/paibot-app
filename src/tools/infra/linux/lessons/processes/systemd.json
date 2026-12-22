@@ -1,0 +1,397 @@
+{
+  "hook": {
+    "title": "昨日は動いていたサイトが、再起動したら消えた",
+    "lead": [
+      "昨日、サーバーに予約サイトのプログラムを入れて動かしました。ちゃんと開けたのに、夜中に自動で再起動がかかった今朝、つながりません。壊れたのではなく、誰も起こしていなかったのです。",
+      "電源が入ってから、何が、どの順番で、誰の指示で始まるのか。それを取りしきるのが `systemd` です。「いま動かす」と「次の起動でも動かす」が別の命令だと知っていれば、この朝は避けられました。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "電源からログインまでは、バトンの受け渡し",
+      "paragraphs": [
+        "電源を入れると、基板に入っている小さなプログラム UEFI が最初に目を覚まします。機械を点検し、ディスクの中の「次に動かすもの」へバトンを渡します。このあとも、表のように受け渡しが続きます。",
+        "ディスクにある Linux を、まだディスクが読めない段階で動かすには工夫が要ります。そこで `initramfs` という小さな仮のファイル一式を先にメモリーへ置き、必要な部品をそろえてから本物のディスクへ移ります。",
+        "最後にバトンを受けるのが `systemd` です。最初のプロセスなので、PID はいつも1です。ここから先に動くものは、すべて `systemd` が起こします。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "順番",
+              "動くもの",
+              "すること"
+            ],
+            [
+              "1",
+              "UEFI",
+              "機械の点検。ブートローダーを読む"
+            ],
+            [
+              "2",
+              "ブートローダー（GRUB）",
+              "カーネルと `initramfs` をメモリーへ"
+            ],
+            [
+              "3",
+              "カーネル",
+              "機械を使えるようにし、本物のディスクへ移る"
+            ],
+            [
+              "4",
+              "`systemd`",
+              "サービスを順に起こし、ログインを待つ"
+            ]
+          ]
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "GRUB の次に動き出すのは？",
+        "choices": [
+          "UEFI",
+          "カーネル",
+          "`systemd`"
+        ],
+        "answer": "カーネル",
+        "why": "GRUB の仕事は、カーネルをメモリーに読み込んで始めることです。`systemd` は、そのカーネルが最初に始めるプロセスです。"
+      }
+    },
+    {
+      "heading": "`systemctl status` で、様子を聞く",
+      "paragraphs": [
+        "`systemd` への質問と命令は、どれも `systemctl` というコマンドで出します。決まった時刻に仕事を始める裏方 `cron` の様子を聞きました。",
+        "見る所は2か所です。`Active:` は「いまどうか」、`Loaded:` の行の `enabled` は「次に起動したとき、始めるかどうか」を表します。",
+        "動かすのは `start`、止めるのは `stop`、止めて始め直すのは `restart` です。見るだけなら誰でもできますが、変えるには `sudo` が要ります。この端末で、一度止めて、始め直してみてください。"
+      ],
+      "blocks": [
+        {
+          "code": "$ systemctl status cron --no-pager | head -3\n● cron.service - Regular background program processing daemon\n     Loaded: loaded (/usr/lib/systemd/system/cron.service; enabled)\n     Active: active (running) since Mon 2027-01-18 07:27:04 JST",
+          "lang": "shell",
+          "run": {
+            "ignore": [
+              "(?<=\\(running\\) since ).*$",
+              [
+                "; preset: enabled",
+                ""
+              ]
+            ]
+          },
+          "caption": "`Loaded:` と `Active:` の行の終わりは省いた"
+        }
+      ],
+      "demo": {
+        "id": "processes/systemd:service",
+        "spec": "cron を止め、状態を確かめ、始め直す端末。"
+      },
+      "quick": {
+        "q": "`Active: inactive (dead)` は、どういう意味？",
+        "choices": [
+          "いま動いていない",
+          "壊れていて直せない",
+          "次の起動でも始まらない"
+        ],
+        "answer": "いま動いていない",
+        "why": "ただ止まっているというだけです。異常で終わったときは `failed` と出ます。次の起動でどうなるかは `Loaded:` の行を見ます。"
+      }
+    },
+    {
+      "heading": "`start` は今日だけ、`enable` は次の起動から",
+      "paragraphs": [
+        "冒頭の予約サイトは、`start` だけされていました。`start` が変えるのは「いま」だけなので、再起動すると忘れられます。",
+        "次の起動でも始めてほしければ `enable` です。ところが `enable` だけだと、今度は「いま」が変わりません。両方いっぺんに済ませるのが `enable --now` です。",
+        "この端末の `shop` は、予約サイトの代わりです。`start` だけして再起動すると、本当に消えるのでしょうか。"
+      ],
+      "demo": {
+        "id": "processes/systemd:boot",
+        "spec": "start だけしたサービスが再起動で止まり、enable --now なら次からも始まることを確かめる端末。"
+      },
+      "quick": {
+        "q": "`sudo systemctl disable shop` と打った。いま動いている `shop` はどうなる？",
+        "choices": [
+          "すぐに止まる",
+          "動いたまま",
+          "1分後に止まる"
+        ],
+        "answer": "動いたまま",
+        "why": "`disable` が変えるのは、次に起動したときのことだけです。いますぐ止めるなら `stop`、両方なら `disable --now` です。",
+        "check": {
+          "kind": "out",
+          "setup": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/lib/systemd/system/shop.service; systemctl daemon-reload; systemctl -q enable --now shop",
+          "lines": [
+            "sudo systemctl disable shop"
+          ],
+          "run": "systemctl is-active shop",
+          "values": [
+            "inactive",
+            "active",
+            "deactivating"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "`mask` で、始められなくする",
+      "paragraphs": [
+        "`disable` しても、誰かが `start` と打てば始まります。ほかのサービスに呼ばれて始まることもあります。絶対に動いてほしくないものは `mask` で封をします。",
+        "この結果の矢印は、設定の置き場所が `/dev/null`、つまり「何もない」に向けられたことを表します。もう管理者でも始められません。元に戻すのは `unmask` です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ sudo systemctl mask --now cron\nCreated symlink /etc/systemd/system/cron.service → /dev/null.\n$ sudo systemctl start cron\nFailed to start cron.service: Unit cron.service is masked.",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`mask` したサービスを、また使いたい。最初に打つのは？",
+        "choices": [
+          "`sudo systemctl enable`",
+          "`sudo systemctl restart`",
+          "`sudo systemctl unmask`"
+        ],
+        "answer": "`sudo systemctl unmask`",
+        "why": "封をしたままでは、`start` も `restart` も `enable` も断られます。先に `unmask` で封をはがします。"
+      }
+    },
+    {
+      "heading": "どこまで起こすかは、ターゲットが決める",
+      "paragraphs": [
+        "サーバーには、マウスで動かす画面は要りません。同じ Linux でも、文字の画面まで起こすか、デスクトップまで起こすかを選べます。この行き先を「ターゲット」といいます。",
+        "文字の画面までが `multi-user.target`、その上にデスクトップを足したのが `graphical.target` です。起動したときの行き先は `get-default` で見て、`set-default` で変えます。",
+        "`set-default` も `enable` と同じで、効くのは次の起動からです。いますぐ移りたいときは `isolate` を使います。"
+      ],
+      "blocks": [
+        {
+          "code": "$ systemctl get-default\ngraphical.target\n$ sudo systemctl set-default multi-user.target\n…\n$ systemctl get-default\nmulti-user.target",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`set-default multi-user.target` と打った直後、いま出ているデスクトップの画面は？",
+        "choices": [
+          "すぐに消えて、文字の画面になる",
+          "そのまま。次の起動から文字の画面になる",
+          "再起動が自動で始まる"
+        ],
+        "answer": "そのまま。次の起動から文字の画面になる",
+        "why": "変わったのは、起動したときの行き先だけです。いま切り替えるなら `isolate` です。"
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "起動の流れ",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「バトン」は、正確には、ファームウェア（UEFI）、ブートローダー、カーネル、`systemd` の順に制御が移ることです。UEFI は、ディスクの EFI システムパーティションという小さな区画から、ブートローダーのファイルを読みます。古い機械の BIOS は、ディスクの先頭に書かれた小さなプログラムを読んでいました。"
+      ],
+      "blocks": [
+        {
+          "code": "$ ls -d /sys/firmware/efi\n/sys/firmware/efi\n$ cat /proc/cmdline\nBOOT_IMAGE=/boot/vmlinuz-6.8.0-90-generic root=UUID=… ro quiet splash",
+          "lang": "shell",
+          "caption": "1つめは、UEFI で起動したときだけある",
+          "run": {
+            "ignore": [
+              "(?<=UUID=)[^ ]+"
+            ],
+            "unreal": "コンテナは UEFI からもブートローダーからも起動しない"
+          }
+        }
+      ],
+      "after": [
+        "`/proc/cmdline` は、ブートローダーがカーネルに渡した言葉の控えです。`root=` が、本物のルートファイルシステムのありかを教えています。",
+        "起動中の記録は、カーネルの分を `dmesg`、サービスも含めた今回の起動の分を `journalctl -b` で読めます。起動がどこで止まったかを探すときの入口です。",
+        "`systemd` は、互いに関係のないサービスを同時に始めます。順番が要るものだけは、設定に書かれた前後関係を守ります。",
+        "発展：もっと細かく見ると、カーネルはまず `initramfs` の中の `init` を PID が1のプロセスとして始めます。それがルートファイルシステムを用意し、最後に、本物のディスクにある `systemd` へ同じ PID のまま入れかわります。"
+      ]
+    },
+    {
+      "heading": "ユニットと、その置き場所",
+      "fold": null,
+      "paragraphs": [
+        "さっきの `cron.service` のような、`systemd` が扱う1つ1つの対象は、正確にはユニットといいます。名前の終わりが種類を表し、`systemctl` で `.service` は省けます。ユニットの中身は、短い設定ファイルです。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "種類",
+              "扱うもの"
+            ],
+            [
+              "`.service`",
+              "裏で動くプログラム"
+            ],
+            [
+              "`.target`",
+              "ユニットのまとまり。起動の行き先"
+            ],
+            [
+              "`.timer`",
+              "時刻が来たら始めるもの"
+            ],
+            [
+              "`.socket`",
+              "つながりが来たら始めるもの"
+            ],
+            [
+              "`.mount`",
+              "ファイルシステムの取り付け"
+            ]
+          ]
+        },
+        {
+          "code": "[Unit]\nDescription=Shop web site\nAfter=network.target\n\n[Service]\nExecStart=/usr/local/bin/shop\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target",
+          "lang": "ini",
+          "caption": "`shop.service` の例"
+        }
+      ],
+      "after": [
+        "`After=` は始める順番、`ExecStart=` は動かすコマンド、`Restart=on-failure` は異常で終わったら始め直すという指定です。`WantedBy=` は `enable` したときの行き先で、ここでは「`multi-user.target` まで起こすときに、いっしょに始める」になります。",
+        "パッケージが入れるファイルは `/usr/lib/systemd/system` に、管理者が作るものは `/etc/systemd/system` に置きます。同じ名前なら `/etc` のほうが勝ちます。中身は `systemctl cat shop` で見られ、書きかえたあとは `sudo systemctl daemon-reload` で読み直させます。",
+        "取り違えやすい点：同じ役目でも、ユニットの名前はディストリビューションで違います。Debian 系の `cron` と `ssh` は、RHEL 系では `crond` と `sshd` です。"
+      ]
+    },
+    {
+      "heading": "いまの状態と、起動時の設定",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「今日だけ」と「次の起動から」は、正確には、active かどうかと enabled かどうかという、互いに独立した2つの状態です。片方を変えても、もう片方は変わりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "`systemctl` の後ろ",
+              "いま",
+              "次の起動"
+            ],
+            [
+              "`start`・`stop`",
+              "変わる",
+              "そのまま"
+            ],
+            [
+              "`restart`",
+              "止めて始める",
+              "そのまま"
+            ],
+            [
+              "`enable`・`disable`",
+              "そのまま",
+              "変わる"
+            ],
+            [
+              "`enable --now`",
+              "始まる",
+              "始まる"
+            ],
+            [
+              "`disable --now`",
+              "止まる",
+              "始まらない"
+            ],
+            [
+              "`mask`",
+              "そのまま",
+              "始まらない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "結果だけを1語で知りたいときは、`systemctl is-active` と `systemctl is-enabled` を使います。スクリプトの中で調べるのにも向いています。",
+        "`enable` の正体は、`/etc/systemd/system/multi-user.target.wants/` に置かれるシンボリックリンクです。起動のときに `systemd` がそこを見て、並んでいるものを始めます。`[Install]` の部分がないユニットは、どこにリンクを置けばよいかわからないので `enable` できず、`is-enabled` は `static` と答えます。",
+        "取り違えやすい点：`mask` しても、いま動いているものは止まりません。止めるには `stop` を足すか、`mask --now` とします。"
+      ]
+    },
+    {
+      "heading": "おもなターゲット",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「行き先」は、正確には、起動したときに `systemd` が目指す `default.target` のことです。`set-default` は、この名前のリンクを、選んだターゲットに張りかえます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "ターゲット",
+              "状態",
+              "昔の番号"
+            ],
+            [
+              "`poweroff.target`",
+              "電源を切る",
+              "0"
+            ],
+            [
+              "`rescue.target`",
+              "修理用。管理者だけの最小限",
+              "1"
+            ],
+            [
+              "`multi-user.target`",
+              "文字の画面。ネットワークも使える",
+              "3"
+            ],
+            [
+              "`graphical.target`",
+              "デスクトップまで",
+              "5"
+            ],
+            [
+              "`reboot.target`",
+              "再起動",
+              "6"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`isolate` は、行き先のターゲットに要るものだけを残し、ほかを止めます。遠くのサーバーで `sudo systemctl isolate rescue.target` とすると、ネットワークのサービスまで止まり、自分も締め出されます。",
+        "発展：昔の Linux は、この状態を0から6の番号（ランレベル）で呼んでいました。今も `runlevel3.target` のような別名が残っていますが、設定は `systemctl` とターゲットの名前で行います。",
+        "発展：`rescue.target` でも起動できないほど壊れているときのために、ほとんど何も始めない `emergency.target` もあります。GRUB の画面でカーネルに渡す言葉の終わりに `systemd.unit=rescue.target` と足せば、その1回だけ行き先を変えられます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "再起動すると消えるサービスを直す",
+      "prompt": "`shop` は、再起動のたびに誰かが `start` している。いまは動いている。止めずに、次の起動からは自動で始まるようにしたい。",
+      "steps": [
+        "まず、2つの状態を別々に聞きます。`is-active` は `active`、`is-enabled` は `disabled` でした。",
+        "いまの状態は正しいので、さわる必要はありません。変えるのは起動時の設定だけです。",
+        "`enable` を打ち、もう一度 `is-enabled` で確かめます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ systemctl is-active shop\nactive\n$ systemctl is-enabled shop\ndisabled\n$ sudo systemctl enable shop\n…\n$ systemctl is-enabled shop\nenabled",
+          "lang": "shell",
+          "run": {
+            "setup": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/lib/systemd/system/shop.service; systemctl daemon-reload; systemctl start shop"
+          }
+        }
+      ],
+      "answer": "`sudo systemctl enable shop`"
+    },
+    {
+      "title": "動かないサービスの、理由をしぼる",
+      "prompt": "`web` が開けないと言われた。`systemctl status web` の `Active:` が `inactive (dead)`、`failed`、`active (running)` のどれかによって、次に何を疑うか。",
+      "steps": [
+        "`inactive (dead)` は、始められていないか、ふつうに止められた状態です。`Loaded:` の行を見て、`disabled` なら `enable` のし忘れ、`masked` なら誰かがわざと封をしています。",
+        "`failed` は、始めようとして失敗したか、途中で異常終了した状態です。`status` の下に出る数行の記録に、理由が書かれていることが多くあります。",
+        "`active (running)` なら、サービスは動いています。原因は設定の中身か、ネットワークの側にあります。"
+      ],
+      "answer": "`inactive` なら起動時の設定と `mask`、`failed` なら記録、`active` なら設定の中身とネットワークを疑う。"
+    }
+  ],
+  "summary": [
+    "UEFI、ブートローダー、カーネル（と `initramfs`）、`systemd` の順に動く。`systemd` は PID が1で、ほかのサービスを起こす。",
+    "`start`・`stop` は「いま」、`enable`・`disable` は「次の起動」を変える。両方なら `--now`、始められなくするなら `mask`。",
+    "起動の行き先はターゲット。`get-default` で見て `set-default` で変え、いま移るなら `isolate`。"
+  ]
+}

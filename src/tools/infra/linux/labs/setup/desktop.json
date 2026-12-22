@@ -1,0 +1,40 @@
+{
+  "demos": {
+    "display": {
+      "title": "アプリの行き先を見る",
+      "intro": "`desktop-env.txt` は、GNOME の画面で開いた端末の環境変数から、画面に関わるものを保存したファイルです。いま打っているのは、文字だけの端末です。",
+      "setup": "cat > /home/student/desktop-env.txt <<'EOF'\nXDG_SESSION_TYPE=wayland\nXDG_CURRENT_DESKTOP=GNOME\nXDG_RUNTIME_DIR=/run/user/1000\nWAYLAND_DISPLAY=wayland-0\nDISPLAY=:0\nEOF\nchown student: /home/student/desktop-env.txt",
+      "tasks": [
+        {
+          "ask": "`desktop-env.txt` から、`DISPLAY` を含む行を取り出しましょう。",
+          "hint": "`grep 探す言葉 ファイル名` です。",
+          "answer": "grep DISPLAY desktop-env.txt",
+          "check": {
+            "ran": "^(grep|cat|less|more|head|tail|awk|sed)\\b.*desktop-env\\.txt"
+          },
+          "done": "Wayland 用と X11 用、2つの行き先がありました。`:0` は、X11 のアプリが XWayland へつなぐためのものです。"
+        },
+        {
+          "ask": "今度は、いまの端末の `DISPLAY` の値を、`echo \"[$DISPLAY]\"` で表示しましょう。",
+          "hint": "値が空でも分かるように、`[ ]` ではさんでいます。そのまま打ってください。",
+          "answer": "echo \"[$DISPLAY]\"",
+          "check": {
+            "ran": "^(echo|printf|printenv|env|set|declare)\\b.*DISPLAY",
+            "fails": true
+          },
+          "done": "中身は空でした。窓の出るアプリをここで起動しても、行き先が分かりません。"
+        },
+        {
+          "ask": "`printenv DISPLAY` というコマンドだけに、`DISPLAY` の値として `:1` を渡して実行しましょう。シェル自身の `DISPLAY` は空のままにします。",
+          "hint": "`変数=値` を、コマンドの前に空白をあけて書きます。",
+          "answer": "DISPLAY=:1 printenv DISPLAY",
+          "check": {
+            "out": true,
+            "shell": "[ -z \"$DISPLAY\" ]"
+          },
+          "done": "`:1` と出たのは、このコマンドの中だけです。もう一度 `echo \"[$DISPLAY]\"` と打つと、空のままだと分かります。"
+        }
+      ]
+    }
+  }
+}

@@ -1,3 +1,652 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "network-001",
+      "item": "protocols",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`example.com` の `443` 番ポートがTCPの接続に応じるかどうかを、手元のコンピューターから確かめたい。適切なコマンドはどれか。",
+      "choices": [
+        "`ping -c 1 example.com`",
+        "`ss -tln sport = :443`",
+        "`nc -vz example.com 443`",
+        "`ip route get 192.0.2.10`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`nc -vz` は、指定した番号に接続できるかだけを試します。`ping` はICMPを使うので、ポートのことは分かりません。`ss -tln` が見せるのは手元のコンピューターで待っているポートで、`ip route get` は道を示すだけです。",
+      "check": {
+        "kind": "choice",
+        "out": "Connection to example.com (192.0.2.10) 443 port [tcp/https] succeeded!",
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-002",
+      "item": "protocols",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "メールを配送するサーバーを新しく置いた。ほかのメールサーバーからSMTPで届くように、ファイアウォールで開けるものはどれか。",
+      "choices": [
+        "`25/tcp`",
+        "`53/udp`",
+        "`80/tcp`",
+        "`123/udp`"
+      ],
+      "answerIndex": 0,
+      "explanation": "SMTPはTCPの25番を使います。UDPの53番はDNS、TCPの80番はHTTP、UDPの123番はNTPです。対応は `getent services smtp` で引けます。",
+      "check": {
+        "kind": "out",
+        "run": "getent services smtp | awk '{print $2}'"
+      }
+    },
+    {
+      "id": "network-003",
+      "item": "protocols",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "あるサーバーの `ip route` の出力が次のとおりだった。このサーバーが `10.20.200.7` へ送るとき、最初に手渡す相手はどれか。",
+      "blocks": [
+        {
+          "code": "$ ip route\ndefault via 10.20.0.1 dev enp1s0 proto static metric 100\n10.20.0.0/16 dev enp1s0 proto kernel scope link src 10.20.3.25 metric 100",
+          "lang": "shell",
+          "run": {
+            "machine": "server01",
+            "setup": "nmcli con mod enp1s0 ipv4.addresses 10.20.3.25/16 ipv4.gateway 10.20.0.1; nmcli con up enp1s0 > /dev/null",
+            "unreal": "server01"
+          }
+        }
+      ],
+      "choices": [
+        "`10.20.0.0`",
+        "`10.20.0.1`",
+        "`10.20.3.25`",
+        "`10.20.200.7`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`/16` なので、先頭の2つの数 `10.20` が同じ相手は同じネットワークです。`10.20.200.7` には `scope link` の行が合い、ゲートウェイを通さず直接手渡します。3つめの数が違うからといって `10.20.0.1` に渡すのは、`/24` のときの考え方です。`10.20.3.25` はこのサーバー自身です。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "setup": "nmcli con mod enp1s0 ipv4.addresses 10.20.3.25/16 ipv4.gateway 10.20.0.1; nmcli con up enp1s0 > /dev/null",
+        "run": "ip route get 10.20.200.7 | head -1 | awk '{print ($2 == \"via\") ? $3 : $1}'",
+        "unreal": "server01"
+      }
+    },
+    {
+      "id": "network-004",
+      "item": "protocols",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`192.168.1.10/24` のコンピューターを起動した直後、`ip neigh` の表は空だった。デフォルトゲートウェイは `192.168.1.1` である。続けて次の3行を実行すると、どれにも返事があった。このあと `ip neigh` の表に載っているアドレスはいくつか。",
+      "blocks": [
+        {
+          "code": "ping -c 1 192.168.1.20\nping -c 1 192.0.2.10\nping -c 1 198.51.100.7",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answerIndex": 1,
+      "explanation": "`192.168.1.20` は同じネットワークなので、相手のMACアドレスが直接載ります。`192.0.2.10` と `198.51.100.7` は別のネットワークなので、実際に手渡す相手はどちらもゲートウェイの `192.168.1.1` です。同じ相手は1行にまとまるため、合わせて2つです。宛先の数だけ数えて3とするのは、ルーターの向こうの相手のMACアドレスも手元で分かる、と考えた誤りです。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "ping -c 1 192.168.1.20 > /dev/null",
+          "ping -c 1 192.0.2.10 > /dev/null",
+          "ping -c 1 198.51.100.7 > /dev/null"
+        ],
+        "run": "ip neigh | wc -l",
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-005",
+      "item": "protocols",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "サーバーの設定で、プレフィックス長を誤って `/28` にしてしまった。`ip -4 a` には `inet 192.168.1.20/28` と出ており、デフォルトゲートウェイは `192.168.1.17` である。この状態で、ゲートウェイに渡されず、直接送られる宛先はどれか。",
+      "choices": [
+        "`192.168.1.10`",
+        "`192.168.1.33`",
+        "`192.168.1.30`",
+        "`192.168.1.1`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`/28` は16個ずつの区画なので、`.20` がいるのは `.16` から `.31` までです。この中にあるのは `.30` だけです。`.10` と `.1` は 0〜15 の区画、`.33` は 32〜47 の区画なので、番号が近くても別のネットワークとして扱われ、ゲートウェイに渡されます。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "setup": "nmcli con mod enp1s0 ipv4.addresses 192.168.1.20/28 ipv4.gateway 192.168.1.17; nmcli con up enp1s0 > /dev/null",
+        "run": "for ip in 192.168.1.10 192.168.1.33 192.168.1.30 192.168.1.1; do ip route get $ip | grep -q via || echo $ip; done",
+        "unreal": "server01"
+      }
+    },
+    {
+      "id": "network-006",
+      "item": "configuration",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`/etc/nsswitch.conf` に `hosts: files dns` とあるコンピューターで、`/etc/hosts` に `192.168.1.77 example.com` という行を足した。DNSサーバーは `example.com` に対して `192.0.2.10` を返す。このとき `ping example.com` は、どのアドレスに送られるか。",
+      "choices": [
+        "`192.0.2.10`",
+        "`192.168.1.77`",
+        "`192.168.1.77` と `192.0.2.10` に交互に送られる",
+        "2つの答えが食い違うので、名前が引けずエラーになる"
+      ],
+      "answerIndex": 1,
+      "explanation": "`files` が `dns` より左にあるので、先に `/etc/hosts` を調べ、見つかった時点で終わります。DNSには問い合わせないので、答えが食い違うことにも気づきません。テストで足した行を消し忘れると、本物のサイトに行けなくなる原因になります。",
+      "check": {
+        "kind": "out",
+        "setup": "echo '192.168.1.77 example.com' >> /etc/hosts",
+        "run": "getent hosts example.com | awk '{print $1}'",
+        "values": [
+          "192.0.2.10",
+          "192.168.1.77",
+          "192.168.1.77 192.0.2.10",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "network-007",
+      "item": "configuration",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "AlmaLinux 9 のサーバーで、`enp1s0` という口を接続 `office` が受け持っている。DNSの参照先を `192.168.1.5` に変え、再起動後もそのまま使われるようにしたい。最初に打つコマンドとして適切なものはどれか。",
+      "choices": [
+        "`echo nameserver 192.168.1.5 | sudo tee /etc/resolv.conf`",
+        "`sudo ip addr add 192.168.1.5/24 dev enp1s0`",
+        "`sudo nmcli con mod office ipv4.dns 192.168.1.5`",
+        "`sudo nmcli con up office ipv4.dns 192.168.1.5`"
+      ],
+      "answerIndex": 2,
+      "explanation": "保存された設定を書き換えるのは `nmcli con mod` で、このあと `nmcli con up office` で反映します。`/etc/resolv.conf` はNetworkManagerが作り直すので、手で書いた行は残りません。`ip addr add` は、DNSではなく自分のアドレスを足すコマンドです。",
+      "check": {
+        "kind": "choice",
+        "machine": "server01",
+        "setup": "nmcli con mod enp1s0 connection.id office",
+        "test": "[ \"$(nmcli -g ipv4.dns con show office)\" = 192.168.1.5 ]",
+        "unreal": "server01"
+      }
+    },
+    {
+      "id": "network-008",
+      "item": "configuration",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "Ubuntuのサーバーの `/etc/netplan/` には、次のファイルだけがある。`sudo netplan apply` はエラーなく終わった。ルーターは `192.168.1.1` で、`192.168.1.20` と `192.0.2.10` はどちらも動いている。このサーバーから送った `ping` の結果として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": "network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses:\n        - 192.168.1.30/24\n      nameservers:\n        addresses:\n          - 192.168.1.1",
+          "lang": "yaml"
+        }
+      ],
+      "choices": [
+        "`192.168.1.20` にも `192.0.2.10` にも届く",
+        "`192.168.1.20` には届くが、`192.0.2.10` には届かない",
+        "`192.0.2.10` には届くが、`192.168.1.20` には届かない",
+        "`192.168.1.20` にも `192.0.2.10` にも届かない"
+      ],
+      "answerIndex": 1,
+      "explanation": "`addresses` の `/24` から、同じネットワークの `192.168.1.20` へは直接届きます。しかし `routes` がなく、DHCPも切っているので、デフォルトゲートウェイがありません。外の `192.0.2.10` へは道がなく、`Network is unreachable` になります。`nameservers` は名前を引く先で、外への道とは別の設定です。",
+      "check": {
+        "kind": "out",
+        "setup": "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses:\\n        - 192.168.1.30/24\\n      nameservers:\\n        addresses:\\n          - 192.168.1.1\\n' > /etc/netplan/50-cloud-init.yaml; netplan apply",
+        "run": "for ip in 192.168.1.20 192.0.2.10; do ping -c 1 -W 2 $ip > /dev/null 2>&1 && echo $ip; done",
+        "values": [
+          "192.168.1.20 192.0.2.10",
+          "192.168.1.20",
+          "192.0.2.10",
+          ""
+        ],
+        "unreal": "ネットワークの設定を変える"
+      }
+    },
+    {
+      "id": "network-009",
+      "item": "configuration",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "AlmaLinuxのサーバーで、接続 `enp1s0` には固定のIPアドレス `192.168.1.20/24` だけが設定され、動いている。次の3行を順に実行した。直後に `ip -4 a show enp1s0` で見えるIPアドレスはどれか。",
+      "blocks": [
+        {
+          "code": "nmcli con mod enp1s0 ipv4.addresses 192.168.1.60/24\nip addr add 192.168.1.70/24 dev enp1s0\nnmcli con up enp1s0",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`192.168.1.20/24` と `192.168.1.70/24`",
+        "`192.168.1.60/24` と `192.168.1.70/24`",
+        "`192.168.1.20/24` だけ",
+        "`192.168.1.60/24` だけ"
+      ],
+      "answerIndex": 3,
+      "explanation": "1行目は保存された設定を書き換え、2行目はいまの状態にだけ `.70` を足します。3行目で接続を上げ直すと、保存された設定のとおりに作り直されるので、設定にない `.70` は外れ、`.60` だけになります。2行目までの時点なら、見えるのは `.20` と `.70` です。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "user": "root",
+        "lines": [
+          "nmcli con mod enp1s0 ipv4.addresses 192.168.1.60/24",
+          "ip addr add 192.168.1.70/24 dev enp1s0",
+          "nmcli con up enp1s0"
+        ],
+        "run": "ip -4 a show enp1s0 | awk '/inet /{print $2}'",
+        "values": [
+          "192.168.1.20/24 192.168.1.70/24",
+          "192.168.1.60/24 192.168.1.70/24",
+          "192.168.1.20/24",
+          "192.168.1.60/24"
+        ],
+        "unreal": "server01"
+      }
+    },
+    {
+      "id": "network-010",
+      "item": "configuration",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "ifupdownでネットワークを設定しているDebianのサーバーがある。`/etc/network/interfaces` に書いた `enp0s3` の設定は次の3行だけである。`sudo ifup enp0s3` と打てば通信できるが、サーバーを再起動するたびに `enp0s3` が上がらず、手で打ち直している。先頭に足すべき行はどれか。",
+      "blocks": [
+        {
+          "code": "iface enp0s3 inet static\n    address 192.168.1.40/24\n    gateway 192.168.1.1",
+          "lang": "conf"
+        }
+      ],
+      "choices": [
+        "`up enp0s3`",
+        "`ifup enp0s3`",
+        "`iface enp0s3 inet dhcp`",
+        "`auto enp0s3`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`iface` の行は「どう設定するか」を書いたもので、「いつ起こすか」は別に指定します。`auto enp0s3` があると、起動時にこの口が自動で起こされます。`ifup` は手で打つコマンドの名前で、設定ファイルの行には書けません。`iface enp0s3 inet dhcp` はアドレスのもらい方を足すだけで、起動時に上がらないことは変わりません。",
+      "check": {
+        "kind": "choice",
+        "user": "root",
+        "setup": "rm /etc/netplan/*.yaml; netplan apply; ip addr flush dev enp0s3; printf 'iface enp0s3 inet static\\n    address 192.168.1.40/24\\n    gateway 192.168.1.1\\n' > /etc/network/interfaces",
+        "commands": [
+          "sed -i '1i up enp0s3' /etc/network/interfaces",
+          "sed -i '1i ifup enp0s3' /etc/network/interfaces",
+          "sed -i '1i iface enp0s3 inet dhcp' /etc/network/interfaces",
+          "sed -i '1i auto enp0s3' /etc/network/interfaces"
+        ],
+        "test": "ifup -a; ip -4 a show enp0s3 | grep -q 192.168.1.40/24",
+        "unreal": "ネットワークの設定を変える"
+      }
+    },
+    {
+      "id": "network-011",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "新しいサイトの名前 `shop.example.com` が引けないので、`dig shop.example.com` を実行すると、出力に次の行があった。この結果の意味として正しいものはどれか。",
+      "blocks": [
+        {
+          "code": ";; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 41579",
+          "lang": "text"
+        }
+      ],
+      "choices": [
+        "DNSサーバーまで届かず、返事が来なかった",
+        "DNSサーバーは答えたが、その名前は存在しない",
+        "名前は引けたが、そのサーバーが止まっている",
+        "DNSサーバーの内部で処理に失敗した"
+      ],
+      "answerIndex": 1,
+      "explanation": "`NXDOMAIN` は、その名前が登録されていないという、DNSサーバーからのはっきりした答えです。名前の書き間違いか、登録の漏れを調べます。返事が来ないときは `no servers could be reached`、サーバーの側で答えを出せなかったときは `SERVFAIL` になります。`dig` は、相手のサーバーが動いているかまでは調べません。",
+      "check": {
+        "kind": "out",
+        "run": "dig shop.example.com | grep -o 'status: [A-Z]*' || dig shop.example.com | grep -o 'no servers could be reached'",
+        "values": [
+          "no servers could be reached",
+          "status: NXDOMAIN",
+          "status: NOERROR",
+          "status: SERVFAIL"
+        ],
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-012",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "サーバーの `3306` 番で接続を待ち受けているプログラムの名前を知りたい。このサーバーの上で実行するコマンドとして適切なものはどれか。",
+      "choices": [
+        "`nc -vz localhost 3306`",
+        "`ss -tn sport = :3306`",
+        "`sudo ss -ulnp sport = :3306`",
+        "`sudo ss -tlnp sport = :3306`"
+      ],
+      "answerIndex": 3,
+      "explanation": "待ち受け中は `-l`、TCPは `-t`、プログラムの名前は `-p` です。`-l` のない `ss -tn` は、いまつながっている接続だけを出します。`-u` を付けた `ss -ulnp` が見せるのはUDPの窓口です。`nc -vz` では、応じることは分かっても、誰が待っているかは分かりません。",
+      "check": {
+        "kind": "choice",
+        "setup": "apt-get install -y mariadb-server > /dev/null 2>&1",
+        "commands": [
+          "nc -vz localhost 3306 2>&1 | grep -o mariadbd",
+          "ss -tn sport = :3306 2>&1 | grep -o mariadbd",
+          "sudo ss -ulnp sport = :3306 2>&1 | grep -o mariadbd",
+          "sudo ss -tlnp sport = :3306 2>&1 | grep -o mariadbd"
+        ],
+        "out": "mariadbd",
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-013",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "`pc01` が急に、どことも通信できなくなった。ルーターは `192.168.1.1` で、設定ファイルは正しく、きのうまで使えていた。調べると次のように表示された。`192.168.1.1` に届くようにするために、最初に打つコマンドはどれか。",
+      "blocks": [
+        {
+          "code": "$ ip -br link show enp0s3\nenp0s3           DOWN           52:54:00:12:34:10 <BROADCAST,MULTICAST>\n$ ping -c 1 192.168.1.1\nping: connect: Network is unreachable",
+          "lang": "shell",
+          "run": {
+            "setup": "ip link set enp0s3 down",
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "choices": [
+        "`sudo ip link set enp0s3 up`",
+        "`sudo ip route add default via 192.168.1.1`",
+        "`sudo ip addr add 192.168.1.1/24 dev enp0s3`",
+        "`dig @192.168.1.1 example.com`"
+      ],
+      "answerIndex": 0,
+      "explanation": "`enp0s3` が `DOWN` で、口そのものが止まっています。起こせば、設定ファイルのとおりにアドレスと経路が付き直します。`Network is unreachable` だけを見てデフォルトルートを足そうとしても、口が止まっているうちは足せません。`ip addr add` の行は、ルーターの番号を自分に付けてしまいます。`dig` は名前の段の確認なので、まだ早すぎます。",
+      "check": {
+        "kind": "choice",
+        "setup": "ip link set enp0s3 down",
+        "test": "! ip -4 addr show enp0s3 | grep -qF \"192.168.1.1/\" && ping -c 1 -W 2 192.168.1.1 > /dev/null 2>&1",
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-014",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "`pc01`（`192.168.1.10`）で `ss -tln` を実行し、`22`、`3306`、`9000` 番の行を抜き出すと次のようになった。途中にも `pc01` にも、通信を止めるファイアウォールはない。同じネットワークの別のコンピューターから `192.168.1.10` に接続したとき、応じる番号をすべて挙げたものはどれか。",
+      "blocks": [
+        {
+          "code": "State   Local Address:Port    Peer Address:Port\nLISTEN       0.0.0.0:22            0.0.0.0:*\nLISTEN     127.0.0.1:3306          0.0.0.0:*\nLISTEN  192.168.1.10:9000          0.0.0.0:*",
+          "lang": "text",
+          "caption": "`Recv-Q` と `Send-Q` の列は省いてある"
+        }
+      ],
+      "choices": [
+        "`22`",
+        "`22` と `3306`",
+        "`22` と `9000`",
+        "`22` と `3306` と `9000`"
+      ],
+      "answerIndex": 2,
+      "explanation": "`0.0.0.0:22` は、どのアドレスあての接続でも受けます。`192.168.1.10:9000` は、そのアドレスあてなら受けるので、別のコンピューターからも使えます。`127.0.0.1:3306` は自分自身からの接続しか受けず、外からは `Connection refused` になります。`Peer Address` の `0.0.0.0:*` は「相手はまだ決まっていない」という意味で、受ける範囲を表すものではありません。",
+      "check": {
+        "kind": "out",
+        "machine": "server01",
+        "setup": {
+          "pc01": "apt-get install -y mariadb-server > /dev/null 2>&1; nohup nc -lk 192.168.1.10 9000 > /dev/null 2>&1 &"
+        },
+        "run": "for p in 22 3306 9000; do nc -z -w 2 192.168.1.10 $p 2> /dev/null && echo $p; done",
+        "values": [
+          "22",
+          "22 3306",
+          "22 9000",
+          "22 3306 9000"
+        ],
+        "unreal": "2台とルーターが要る"
+      }
+    },
+    {
+      "id": "network-015",
+      "item": "troubleshooting",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "`server01`（`192.168.1.20`）でWebサーバーを動かした。`server01` の中では `curl http://localhost` で中身が表示され、`ss -tln` には `0.0.0.0:80` の行がある。ところが、同じネットワークの `pc01` からは次のようになった。いちばん疑わしい原因はどれか。",
+      "blocks": [
+        {
+          "code": "$ nc -vz server01 22\nConnection to server01 (192.168.1.20) 22 port [tcp/ssh] succeeded!\n$ nc -vz server01 80\nnc: connect to server01 (192.168.1.20) port 80 (tcp) failed: No route to host",
+          "lang": "shell",
+          "run": {
+            "setup": {
+              "server01": "dnf install -y -q nginx > /dev/null 2>&1; systemctl start nginx"
+            },
+            "unreal": "2台とルーターが要る"
+          }
+        }
+      ],
+      "choices": [
+        "`server01` のWebサーバーが止まっている",
+        "`server01` のWebサーバーが `127.0.0.1` だけで待ち受けている",
+        "`pc01` にデフォルトルートがない",
+        "`server01` のファイアウォールが80番を断っている"
+      ],
+      "answerIndex": 3,
+      "explanation": "`22` 番には同じ道でつながっているので、`pc01` と `server01` の間の道は生きています。`No route to host` という言葉につられて経路を疑うと、遠回りになります。Webサーバーは動いていて `0.0.0.0` で待っているので、残るのは番号ごとに通すかを決めるファイアウォールです。止まっている場合や `127.0.0.1` だけで待っている場合は、ファイアウォールが通していれば `Connection refused` になります。"
+    },
+    {
+      "id": "network-016",
+      "item": "transfer",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "`server01` の `/var/log/app.log` を、手元のコンピューターの `/tmp` に取ってきたい。手元で実行するコマンドとして正しいものはどれか。`server01` には同じ利用者名でログインでき、ファイルは読める。",
+      "choices": [
+        "`scp /var/log/app.log server01:/tmp`",
+        "`scp server01:/var/log/app.log /tmp`",
+        "`scp /tmp server01:/var/log/app.log`",
+        "`scp server01/var/log/app.log /tmp`"
+      ],
+      "answerIndex": 1,
+      "explanation": "`scp` は元、先の順に書き、相手の側にはホスト名とコロンを付けます。`server01:/tmp` を後ろに書くと、手元の `/var/log/app.log` を送る向きになります。`/tmp` を前に書いた行も、手元から送る向きです。コロンのない `server01/var/log/app.log` は、手元の `server01` というディレクトリの中を指してしまいます。",
+      "check": {
+        "kind": "choice",
+        "setup": {
+          "pc01": "su - student -c 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes server01 true' > /dev/null 2>&1; true",
+          "server01": "echo hello > /var/log/app.log; chmod 644 /var/log/app.log"
+        },
+        "type": [
+          "student"
+        ],
+        "test": "grep -q hello /tmp/app.log",
+        "unreal": "2台とネットワークが要る"
+      }
+    },
+    {
+      "id": "network-017",
+      "item": "transfer",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "空のディレクトリで次の3行を順に実行し、どれも成功した。`ls` で表示されるファイルをすべて挙げたものはどれか。",
+      "blocks": [
+        {
+          "code": "curl -s http://files.example.net/hello.txt\ncurl -s -O http://files.example.net/words.txt\nwget -q http://files.example.net/sales.csv",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "`hello.txt`、`sales.csv`、`words.txt`",
+        "`words.txt`",
+        "`sales.csv`",
+        "`sales.csv`、`words.txt`"
+      ],
+      "answerIndex": 3,
+      "explanation": "`curl` は、保存先を指定しなければ中身を標準出力に流すだけなので、`hello.txt` は画面に出ておしまいです。`-O` を付けた2行目は `words.txt` として保存され、`wget` は何も付けなくても `sales.csv` に保存します。`-s` と `-q` は表示を消す指定で、保存するかどうかには関係しません。",
+      "check": {
+        "kind": "out",
+        "lines": [
+          "curl -s http://files.example.net/hello.txt",
+          "curl -s -O http://files.example.net/words.txt",
+          "wget -q http://files.example.net/sales.csv"
+        ],
+        "run": "ls",
+        "values": [
+          "hello.txt sales.csv words.txt",
+          "words.txt",
+          "sales.csv",
+          "sales.csv words.txt"
+        ],
+        "unreal": "2台とネットワークが要る"
+      }
+    },
+    {
+      "id": "network-018",
+      "item": "transfer",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "3つのファイルの値を書いた `SHA256SUMS` を使って照合したところ、次のように表示された。この結果から分かることはどれか。",
+      "blocks": [
+        {
+          "code": "$ sha256sum -c SHA256SUMS 2> /dev/null\nhello.txt: FAILED open or read\nsales.csv: OK\nwords.txt: FAILED",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/w; cd /srv/w; echo a > hello.txt; echo b > sales.csv; echo c > words.txt; sha256sum hello.txt sales.csv words.txt > SHA256SUMS; rm hello.txt; echo d > words.txt; chown -R student: /srv/w",
+            "cwd": "/srv/w"
+          }
+        }
+      ],
+      "choices": [
+        "`hello.txt` も `words.txt` も、手元にない",
+        "`hello.txt` は中身が一覧と違い、`words.txt` は手元にない",
+        "`words.txt` は中身が一覧と違い、`hello.txt` は手元で読めない",
+        "`hello.txt` も `words.txt` も、中身が一覧と違う"
+      ],
+      "answerIndex": 2,
+      "explanation": "ただの `FAILED` は、読めたけれど計算した値が一覧と合わなかった、という意味です。`FAILED open or read` は、ファイルがないか権限がなくて、計算そのものができなかったことを表します。前者は使わずに取り直し、後者は置き場所や、そもそも取ってきたかを確かめます。",
+      "check": {
+        "kind": "out",
+        "setup": "mkdir -p /srv/w; cd /srv/w; echo a > hello.txt; echo b > sales.csv; echo c > words.txt; sha256sum hello.txt sales.csv words.txt > SHA256SUMS; rm hello.txt; echo d > words.txt; chown -R student: /srv/w",
+        "cwd": "/srv/w",
+        "run": "sha256sum -c SHA256SUMS 2> /dev/null | grep 'FAILED$' | cut -d : -f 1",
+        "values": [
+          "",
+          "hello.txt",
+          "words.txt",
+          "hello.txt words.txt"
+        ]
+      }
+    },
+    {
+      "id": "network-019",
+      "item": "transfer",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "毎晩、次の行で `sales.csv` を新しくしている。ある晩、`files.example.net` は動いていたが、頼んだ `latest.csv` がまだ置かれていなかった。翌朝の `sales.csv` はどうなっているか。前の日までは正しいデータが入っていた。",
+      "blocks": [
+        {
+          "code": "curl -s -o new.csv http://files.example.net/latest.csv \\\n  && mv new.csv sales.csv",
+          "lang": "bash"
+        }
+      ],
+      "choices": [
+        "エラーのページの内容になっている",
+        "前の日のデータのまま残っている",
+        "ファイルはあるが、中身が空になっている",
+        "ファイルごとなくなっている"
+      ],
+      "answerIndex": 0,
+      "explanation": "サーバーは、404という番号と一緒にエラーのページを返します。`-f` のない `curl` は、それを `new.csv` に保存して成功で終わるので、`&&` の後ろの `mv` が動き、正しいデータが上書きされます。`curl -sf` にすれば失敗で終わり、`mv` は動かず、前の日のデータが残ります。",
+      "check": {
+        "kind": "out",
+        "setup": "echo yesterday > /home/student/sales.csv; chown student: /home/student/sales.csv",
+        "lines": [
+          "curl -s -o new.csv http://files.example.net/latest.csv && mv new.csv sales.csv"
+        ],
+        "run": "if [ ! -e sales.csv ]; then echo gone; elif [ ! -s sales.csv ]; then echo empty; else grep -o -e '404 Not Found' -e yesterday sales.csv | head -n 1; fi",
+        "values": [
+          "404 Not Found",
+          "yesterday",
+          "empty",
+          "gone"
+        ],
+        "unreal": "2台とネットワークが要る"
+      }
+    },
+    {
+      "id": "network-020",
+      "item": "transfer",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "手元の `site` ディレクトリには `index.html` だけが入っている。`server01` には、書き込みのできる空のディレクトリ `/srv/www` がもうある。`scp -r site server01:/srv/www` を実行すると、`index.html` は `server01` のどこに置かれるか。",
+      "choices": [
+        "`/srv/www/index.html`",
+        "`/srv/index.html`",
+        "`/srv/www/site/index.html`",
+        "`/srv/site/index.html`"
+      ],
+      "answerIndex": 2,
+      "explanation": "先に指定したディレクトリがもうあるときは、元のディレクトリが丸ごとその中に入ります。だから `site` という段が1つ増えます。`/srv/www` がまだなければ、`www` という名前で作られ、その直下に `index.html` が入ります。同じ行でも、先があるかどうかで結果が変わります。",
+      "check": {
+        "kind": "out",
+        "setup": {
+          "pc01": "su - student -c 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes server01 true' > /dev/null 2>&1; mkdir /home/student/site; echo hi > /home/student/site/index.html; chown -R student: /home/student/site",
+          "server01": "mkdir -p /srv/www; chown student: /srv/www"
+        },
+        "lines": [
+          {
+            "run": "scp -q -r site server01:/srv/www",
+            "type": [
+              "student"
+            ]
+          }
+        ],
+        "run": "ssh server01 find /srv -name index.html 2> /dev/null | grep -o '/srv.*'",
+        "type": [
+          "student"
+        ],
+        "ignore": [
+          ".*password: *\\n?"
+        ],
+        "unreal": "2台とネットワークが要る"
+      }
+    }
+  ]
 }

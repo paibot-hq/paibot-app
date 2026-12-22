@@ -1,0 +1,154 @@
+{
+  "demos": {
+    "near": {
+      "title": "近い相手と遠い相手",
+      "unreal": "2台とルーターが要る",
+      "tasks": [
+        {
+          "ask": "まず、自分のIPアドレスを `ip -br a` で確かめましょう。",
+          "hint": "そのまま打ちます。`enp0s3` の行を見てください。",
+          "answer": "ip -br a",
+          "check": {
+            "ran": "^ip\\s+(-\\S+\\s+)*a\\w*(\\s+\\S+)*$"
+          },
+          "done": "`192.168.1.10/24` が自分の住所です。`lo` の行は、自分に戻ってくる見えない口です。"
+        },
+        {
+          "ask": "`192.168.1.20` への道を、`ip route get` で聞いてみましょう。",
+          "hint": "`ip route get` の後ろに宛先を書きます。",
+          "answer": "ip route get 192.168.1.20",
+          "check": {
+            "out": true
+          },
+          "done": "`dev enp0s3` とだけ出ました。中継役なしで、直接届きます。"
+        },
+        {
+          "ask": "今度は、遠くの `192.0.2.10` への道を聞きましょう。",
+          "hint": "宛先だけを入れ替えます。",
+          "answer": "ip route get 192.0.2.10",
+          "check": {
+            "out": true
+          },
+          "done": "`via 192.168.1.1` が増えました。これがデフォルトゲートウェイです。"
+        }
+      ]
+    },
+    "ports": {
+      "title": "届くことと、窓口が開いていること",
+      "unreal": "2台とルーターが要る",
+      "ignore": [],
+      "tasks": [
+        {
+          "ask": "`server01` に、`ping` を2回だけ送ってみましょう。",
+          "hint": "回数は `-c` で決めます。付けないと、Ctrl+C を押すまで続きます。",
+          "answer": "ping -c 2 server01",
+          "check": {
+            "ran": "^ping\\s+.*(server01|192\\.168\\.1\\.20)"
+          },
+          "done": "返事が来ました。`server01` まで行って帰ってこられます。"
+        },
+        {
+          "ask": "同じ `server01` の `22` 番が応じるか、`nc -vz` で確かめましょう。",
+          "hint": "`nc -vz 相手 番号` の順に書きます。",
+          "answer": "nc -vz server01 22",
+          "check": {
+            "out": true
+          },
+          "done": "`succeeded!` と出ました。SSHの受付が待っています。"
+        },
+        {
+          "ask": "では、Webの `80` 番はどうでしょう。",
+          "hint": "番号だけを変えて、もう一度打ちます。",
+          "answer": "nc -vz server01 80",
+          "check": {
+            "out": true,
+            "fails": true
+          },
+          "done": "`failed` です。`ping` は通るのに、この窓口には入れません。届くことと、窓口が開いていることは別の話です。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引き継いだ2台の台帳を作る",
+    "intro": "前の担当者が、ネットワークの台帳を残さずに異動しました。`pc01` と `server01` を調べて、分かった番号をホームのファイルに書き残してください。書き込みは `echo 番号 > ファイル名` で十分です。",
+    "unreal": "2台とルーターが要る",
+    "tasks": [
+      {
+        "ask": "この `pc01` の口 `enp0s3` のMACアドレスを調べて、`mac.txt` に書いてください。",
+        "hint": "`ip link show enp0s3` で、`link/ether` のすぐ後ろを見ます。",
+        "answer": [
+          "ip link show enp0s3",
+          "echo 52:54:00:12:34:10 > mac.txt"
+        ],
+        "check": {
+          "state": "grep -qi '52:54:00:12:34:10' /home/student/mac.txt && ! grep -qi 'ff:ff' /home/student/mac.txt"
+        },
+        "done": "名札が分かりました。後ろの `ff:ff:ff:ff:ff:ff` は全員あての番号なので、台帳には要りません。"
+      },
+      {
+        "ask": "デフォルトゲートウェイのIPアドレスを調べて、`gw.txt` に書いてください。",
+        "hint": "`ip route` で、`default` から始まる行の `via` の後ろです。",
+        "answer": [
+          "ip route",
+          "echo 192.168.1.1 > gw.txt"
+        ],
+        "check": {
+          "state": "grep -qE '(^|[^0-9.])192\\.168\\.1\\.1($|[^0-9.])' /home/student/gw.txt"
+        },
+        "done": "外へ出るものは、すべてこの `192.168.1.1` に渡されます。"
+      },
+      {
+        "ask": "`192.168.1.20`、`192.168.2.20`、`192.0.2.10` のうち、ゲートウェイを通らずに直接届くものを1つ選んで、`near.txt` に書いてください。",
+        "hint": "1つずつ `ip route get` で聞きます。`via` が出ないものが答えです。",
+        "answer": [
+          "ip route get 192.168.1.20",
+          "ip route get 192.168.2.20",
+          "ip route get 192.0.2.10",
+          "echo 192.168.1.20 > near.txt"
+        ],
+        "check": {
+          "state": "grep -qF 192.168.1.20 /home/student/near.txt && [ $(grep -oE '([0-9]+[.]){3}[0-9]+' /home/student/near.txt | sort -u | wc -l) = 1 ]"
+        },
+        "done": "`/24` なので、先頭の3つの数が同じ `192.168.1.20` だけがご近所です。"
+      },
+      {
+        "ask": "`server01`（`192.168.1.20`）のMACアドレスを、`pc01` にいるまま調べて、`srvmac.txt` に書いてください。",
+        "hint": "先に1回 `ping` を送ると、`ip neigh` の表に相手の名札が載ります。",
+        "answer": [
+          "ping -c 1 server01",
+          "ip neigh",
+          "echo 52:54:00:12:34:20 > srvmac.txt"
+        ],
+        "check": {
+          "state": "grep -qi '52:54:00:12:34:20' /home/student/srvmac.txt"
+        },
+        "done": "声をかけると、手渡しに使う名札が表に残ります。遠くのサーバーでは、この手は使えません。"
+      },
+      {
+        "ask": "`server01` の `22`、`25`、`80`、`443` 番のうち、応じるものを調べ、その番号だけを `open.txt` に書いてください。",
+        "hint": "`nc -vz server01 22` のように、1つずつ確かめます。番号を並べて書いても動きます。",
+        "answer": [
+          "nc -vz server01 22 25 80 443",
+          "echo 22 > open.txt"
+        ],
+        "check": {
+          "state": "[ \"$(grep -oE '[0-9]+' /home/student/open.txt | sort -un | xargs)\" = 22 ]"
+        },
+        "done": "開いていたのはSSHの `22` 番だけでした。"
+      },
+      {
+        "ask": "時刻合わせ（NTP）のために、社内のファイアウォールを開けてもらいます。`ntp` のポート番号と、TCPかUDPかを調べて、`番号/種類` の形で `ntp.txt` に書いてください。",
+        "hint": "`getent services` に、サービスの名前を渡します。",
+        "answer": [
+          "getent services ntp",
+          "echo 123/udp > ntp.txt"
+        ],
+        "check": {
+          "state": "grep -qiE '123/udp' /home/student/ntp.txt"
+        },
+        "done": "`123/udp` です。TCPの123番を開けても、時刻は合いません。番号と種類は、いつも組で伝えます。"
+      }
+    ]
+  }
+}

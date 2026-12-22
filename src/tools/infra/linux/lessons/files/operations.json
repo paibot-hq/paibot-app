@@ -1,0 +1,430 @@
+{
+  "hook": {
+    "title": "写真300枚を、1行で片づける。ただし、ごみ箱はない",
+    "lead": [
+      "ダウンロードのフォルダーに、写真とメモと、いつのものか分からないファイルが300個。マウスで1つずつ選んでいたら、休日が終わります。",
+      "端末なら、「`.jpg` で終わるものを全部」と1行で言えます。AIに見せる画像を何万枚も仕分ける人も、同じことをしています。便利なぶん、1文字の違いで消える相手が変わり、消したものは戻りません。どうすれば、安心してその1行を打てるようになるでしょうか。"
+    ]
+  },
+  "steps": [
+    {
+      "heading": "箱と紙を用意する",
+      "paragraphs": [
+        "`mkdir`（make directory）はディレクトリを作り、`touch` は空のファイルを作ります。うまくいけば、どちらも何も言いません。",
+        "途中の無い場所を一度に作ろうとすると、この結果のように断られます。`trip` が無いのに、その中の `photo` は作れないからです。`-p` を付けると、足りない親から順に作ってくれます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ mkdir trip/photo\nmkdir: cannot create directory ‘trip/photo’: No such file or directory\n$ mkdir -p trip/photo\n$ touch trip/memo.txt\n$ ls trip\nmemo.txt  photo",
+          "lang": "shell",
+          "run": {}
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "何も無い場所で `mkdir -p a/b/c` と打った。作られるディレクトリはいくつ？",
+        "choices": null,
+        "answer": "3",
+        "why": "`a`、その中の `b`、さらにその中の `c` の3つです。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "mkdir -p a/b/c"
+          ],
+          "run": "find a -type d | wc -l"
+        }
+      }
+    },
+    {
+      "heading": "`cp` は増える。`mv` は増えない",
+      "paragraphs": [
+        "写すのは `cp`（copy）、動かすのは `mv`（move）です。どちらも「元、先」の順に書きます。先がディレクトリならその中へ、そうでなければその名前になります。",
+        "名前を変えるのも `mv` です。同じ場所の別の名前へ「動かす」と考えれば、専用のコマンドはいりません。",
+        "怖いのは、先に同じ名前のファイルがあるときです。`cp` も `mv` も、何も聞かずに上書きします。不安なら `-i` を付けると、上書きの前に聞いてくれます。"
+      ],
+      "demo": {
+        "id": "files/operations:copy",
+        "spec": "1つのファイルを cp で写し、mv で名前を変え、mv でディレクトリの中へ動かす端末。"
+      },
+      "quick": {
+        "q": "`a.txt` と `b.txt` がある。`mv a.txt b.txt` のあと、残るのは？",
+        "choices": [
+          "元の `a.txt` の中身を持つ `b.txt` だけ",
+          "元の `b.txt` の中身を持つ `b.txt` だけ",
+          "`a.txt` と `b.txt` の両方"
+        ],
+        "answer": "元の `a.txt` の中身を持つ `b.txt` だけ",
+        "why": "`a.txt` が `b.txt` という名前になり、前からあった `b.txt` は上書きされて消えます。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "echo from-a > a.txt",
+            "echo from-b > b.txt",
+            "mv a.txt b.txt"
+          ],
+          "run": "ls; cat b.txt",
+          "values": [
+            "b.txt from-a",
+            "b.txt from-b",
+            "a.txt b.txt from-b"
+          ]
+        }
+      }
+    },
+    {
+      "heading": "ディレクトリは、`-r` を付けて中身ごと",
+      "paragraphs": [
+        "ホームページ一式の入った `site` を控えておこうと `cp` すると、飛ばされてしまいました。ディレクトリを写すときは、中へ入って順にたどってよい、という許しの `-r`（recursive、再帰的に）が要ります。",
+        "`mv` は `-r` なしで動かせます。中身を写すのではなく、ディレクトリの居場所を書き換えるだけだからです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cp site site-old\ncp: -r not specified; omitting directory 'site'\n$ cp -r site site-old\n$ ls site-old\nimg  index.html",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir -p site/img; touch site/index.html; chown -R student: site"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "`docs` というディレクトリを、中身ごと `docs-bak` へ写すコマンドは？",
+        "choices": [
+          "`cp docs docs-bak`",
+          "`cp -r docs docs-bak`",
+          "`cp -r docs-bak docs`"
+        ],
+        "answer": "`cp -r docs docs-bak`",
+        "why": "`-r` が無いと飛ばされます。3つ目は、元と先が逆です。",
+        "check": {
+          "kind": "choice",
+          "setup": "cd /home/student; mkdir docs; echo 1 > docs/a; chown -R student: docs",
+          "test": "cd /home/student; [ -f docs/a ] && [ -f docs-bak/a ]"
+        }
+      }
+    },
+    {
+      "heading": "`*` を広げているのは、じつはシェル",
+      "paragraphs": [
+        "`rm *.log` と打つと、`rm` が「`.log` で終わるもの」を探してくれるように見えます。本当は、`rm` が始まる前にシェルが `*.log` を実際の名前の並びに置き換えています。`rm` に届くのは `a.log b.log` という名前だけです。",
+        "だから、`rm` の代わりに `echo` や `ls` に渡せば、何が消えるかを先に見られます。`*` は何文字でも、`?` はちょうど1文字に合います。この端末で広げてみましょう。"
+      ],
+      "demo": {
+        "id": "files/operations:glob",
+        "spec": "5つのファイルがある場所で、echo *.jpg と ls cat?.jpg を打ち、ワイルドカードが名前に置き換わるのを見る端末。"
+      },
+      "quick": {
+        "q": "`a.txt`、`ab.txt`、`b.txt` がある。`echo a*.txt` が表示するのは？",
+        "choices": [
+          "`a.txt`",
+          "`ab.txt`",
+          "`a.txt ab.txt`"
+        ],
+        "answer": "`a.txt ab.txt`",
+        "why": "`*` は0文字にも合います。`a` のあとに何も無い `a.txt` も入ります。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "touch a.txt ab.txt b.txt"
+          ],
+          "run": "echo a*.txt"
+        }
+      }
+    },
+    {
+      "heading": "消す前に、一呼吸",
+      "paragraphs": [
+        "`rm`（remove）は、ファイルをその場で消します。ごみ箱へ移すのではないので、取り出す先がありません。`-i` を付けると、この端末のように1つずつ聞いてきます。`y` と答えたものだけが消えます。",
+        "ディレクトリは2通りです。空なら `rmdir` で消せます。中身ごとなら `rm -r` です。`rmdir` は中身があると断ってくれるので、「空のはず」のものにはこちらが安全です。"
+      ],
+      "blocks": [
+        {
+          "code": "$ rm -i old.txt\nrm: remove regular file 'old.txt'? y\n$ rmdir box\nrmdir: failed to remove 'box': Directory not empty\n$ rm -r box",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; echo 1 > old.txt; mkdir box; touch box/a; chown -R student: old.txt box",
+            "type": [
+              [
+                "y"
+              ]
+            ],
+            "ignore": [["(\\? )y$", "$1"], ["\\?$", "? "]]
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "中身は空のはずの `cache` を消したい。もし何か入っていたら、消さずに教えてほしい。打つのは？",
+        "choices": [
+          "`rm -r cache`",
+          "`rmdir cache`",
+          "`rm cache`"
+        ],
+        "answer": "`rmdir cache`",
+        "why": "`rmdir` が消すのは空のディレクトリだけです。`rm -r` は何が入っていても消し、`-r` の無い `rm` はディレクトリを消せません。"
+      }
+    },
+    {
+      "heading": "名前ではなく、中身と札を見る",
+      "paragraphs": [
+        "`photo.jpg` が開けません。`file` で調べると、ただの文章でした。拡張子は名前の一部にすぎず、`file` は中身の先頭を読んで種類を答えます。",
+        "`ls -l` は、ファイルに付いている札を並べます。左から、種類と権限、リンクの数、持ち主、グループ、大きさ（バイト）、最後に中身が変わった日時、名前です。先頭の1文字が `-` なら普通のファイル、`d` ならディレクトリです。"
+      ],
+      "blocks": [
+        {
+          "code": "$ file photo.jpg\nphoto.jpg: ASCII text\n$ ls -l\ntotal 8\n-rw-r--r-- 1 student student    6 Apr  1  2026 photo.jpg\ndrwxr-xr-x 2 student student 4096 Apr  1  2026 trip",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir -p /srv/a/trip; cd /srv/a; echo hello > photo.jpg; touch -d '2026-04-01 12:00' photo.jpg trip; chown -R student: /srv/a",
+            "cwd": "/srv/a"
+          }
+        }
+      ],
+      "demo": null,
+      "quick": {
+        "q": "この `ls -l` の結果で、`photo.jpg` の大きさは何バイト？",
+        "choices": null,
+        "answer": "6",
+        "why": "日時の左にある数が大きさです。`hello` の5文字と改行で、6バイトになります。",
+        "check": {
+          "kind": "out",
+          "lines": [
+            "echo hello > photo.jpg"
+          ],
+          "run": "stat -c %s photo.jpg"
+        }
+      }
+    }
+  ],
+  "formal": [
+    {
+      "heading": "ワイルドカード（ファイル名の展開）",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「`*` を広げているのはシェル」は、正確にはパス名展開といいます。シェルは、記号を含む語を、実際にある名前のうち合うものへ、名前の順に並べて置き換えてから、コマンドを始めます。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "書き方",
+              "合うもの"
+            ],
+            [
+              "`*`",
+              "0文字以上の、どんな並びでも"
+            ],
+            [
+              "`?`",
+              "どんな文字でも、ちょうど1文字"
+            ],
+            [
+              "`[abc]`",
+              "a か b か c の1文字"
+            ],
+            [
+              "`[0-9]`",
+              "0 から 9 までの1文字"
+            ],
+            [
+              "`[!abc]` `[^abc]`",
+              "a、b、c 以外の1文字"
+            ]
+          ]
+        },
+        {
+          "code": "$ ls\nlog1.txt  log2.txt  log3.txt  logA.txt\n$ ls log[0-9].txt\nlog1.txt  log2.txt  log3.txt\n$ ls log[^12].txt\nlog3.txt  logA.txt",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/a; cd /srv/a; touch log1.txt log2.txt log3.txt logA.txt; chown -R student: /srv/a",
+            "cwd": "/srv/a"
+          }
+        }
+      ],
+      "after": [
+        "`*` と `?` は、先頭が `.` の名前には合いません。`rm *` と打っても、`.env` のような隠しファイルは残ります。",
+        "取り違えやすい点：合う名前が1つも無いとき、bash は記号のままの文字をコマンドに渡します。`ls *.zip` が `cannot access '*.zip'` と言うのは、`*.zip` という名前のファイルを探しに行ったからです。",
+        "発展：`{a,b}` は見た目が似ていますが、別の仕組み（ブレース展開）です。実際のファイルがあるかは見ずに、書いたとおりに広げます。だから `mkdir {jan,feb,mar}` や `touch day{1..5}.txt` のように、これから作る名前にも使えます。"
+      ]
+    },
+    {
+      "heading": "cp・mv・rm の決まり",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「元、先」は、正確には、最後の引数が先で、それより前は全部が元です。元を2つ以上書くときは、先はすでにあるディレクトリでなければなりません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "オプション",
+              "使う相手",
+              "働き"
+            ],
+            [
+              "`-i`",
+              "`cp` `mv` `rm`",
+              "上書きや削除の前に聞く"
+            ],
+            [
+              "`-r`",
+              "`cp` `rm`",
+              "ディレクトリの中までたどる"
+            ],
+            [
+              "`-p`",
+              "`cp`",
+              "日時や権限を保って写す"
+            ],
+            [
+              "`-a`",
+              "`cp`",
+              "`-r` と `-p` に加え、リンクもリンクのまま写す"
+            ],
+            [
+              "`-v`",
+              "`cp` `mv` `rm`",
+              "したことを1つずつ表示する"
+            ],
+            [
+              "`-f`",
+              "`rm`",
+              "聞かずに消し、無い名前にも文句を言わない"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`mkdir` と `rmdir` の `-p` は意味が違います。`mkdir -p a/b` は足りない親も作り、`rmdir -p a/b` は `b` を消したあと、空になった `a` も消します。",
+        "取り違えやすい点：`cp -r site backup` は、`backup` が無ければ「`site` の写しに `backup` と名付ける」になり、`backup` がすでにあれば「`backup` の中に `site` を作る」になります。同じ行を2回打つと、2回目は `backup/site` ができます。",
+        "発展：`mv` が速いのは、同じファイルシステムの中で動かすときです。USBメモリのような別の場所へは、中身を写してから元を消すので、大きなファイルでは時間がかかります。"
+      ]
+    },
+    {
+      "heading": "ファイルに付いている札（メタデータ）",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「札」は、正確にはメタデータといい、中身とは別に、iノードという管理用の場所にしまわれています。`ls -l` が見せるのは、その一部です。`stat` を使うと、まとめて読めます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ stat memo.txt\n  File: memo.txt\n  Size: 6         …\n…\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nAccess: 2026-04-01 12:00:00.000000000 +0900\nModify: 2026-04-01 12:00:00.000000000 +0900\n…",
+          "lang": "text",
+          "caption": "`…` は省いた所"
+        },
+        {
+          "table": [
+            [
+              "札",
+              "意味"
+            ],
+            [
+              "iノード番号（Inode）",
+              "ファイルシステムの中での通し番号"
+            ],
+            [
+              "リンク数（Links）",
+              "このファイルに付いた名前の数"
+            ],
+            [
+              "`Access`（atime）",
+              "中身を最後に読んだ日時"
+            ],
+            [
+              "`Modify`（mtime）",
+              "中身を最後に変えた日時"
+            ],
+            [
+              "`Change`（ctime）",
+              "札か中身を最後に変えた日時"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "`ls -l` に出る日時は `Modify` です。`touch` は、すでにあるファイルに使うと、中身を変えずにこの日時を今に更新します。`touch -d '2026-04-01 12:00' memo.txt` のように、日時を指定することもできます。",
+        "取り違えやすい点：`Change` は「作った日時」ではありません。権限や名前を変えただけでも新しくなります。作った日時は、`stat` の `Birth` の行にあります。",
+        "発展：読むたびに `Access` を書き換えると遅くなるので、今のLinuxは更新を間引いています（relatime）。`Access` が古くても、読まれていないとは言い切れません。"
+      ]
+    },
+    {
+      "heading": "`rm -r` で事故を起こさないために",
+      "fold": null,
+      "paragraphs": [
+        "さっきの「ごみ箱はない」は、正確には、`rm` がディレクトリから名前を外し、どこからも使われなくなった中身の場所を空きに戻す、ということです。空いた場所には別のファイルが書かれるので、戻せると当てにはできません。"
+      ],
+      "blocks": [
+        {
+          "table": [
+            [
+              "打ってしまう行",
+              "起きること"
+            ],
+            [
+              "`rm * .log`",
+              "空白が入り、まず `*` で全部のファイルが消える"
+            ],
+            [
+              "`rm -rf $DIR/*`",
+              "`DIR` が空だと、`/*` を消しに行く"
+            ],
+            [
+              "`rm test data.txt`",
+              "`test` と `data.txt` の2つを消そうとする"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "守りは3つです。先に同じ引数で `ls` か `echo` を打つ。空白を含む名前は `'test data.txt'` と引用符で囲む。`-f` は、聞かれて困る理由があるときだけ付ける。",
+        "発展：`-` で始まる名前は、オプションと間違われます。`-old.txt` を消すなら、`rm ./-old.txt` と場所から書くか、`rm -- -old.txt` のように、ここから先はオプションではないという印の `--` をはさみます。"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "1月の写真だけを、別の場所へ",
+      "prompt": "`2026-12-31.jpg`、`2027-01-02.jpg`、`2027-01-15.jpg`、`2027-02-01.jpg` がある。2027年1月の2枚だけを、新しく作る `jan` へ動かしたい。",
+      "steps": [
+        "共通する部分は `2027-01-` です。日の部分は何でもよいので `*` にします。",
+        "動かす前に `echo 2027-01-*.jpg` で広げ、2枚だけに合うことを見ます。",
+        "先のディレクトリを `mkdir jan` で作ってから、`mv` します。先に作らないと「先がディレクトリではない」と断られます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ echo 2027-01-*.jpg\n2027-01-02.jpg 2027-01-15.jpg\n$ mkdir jan\n$ mv 2027-01-*.jpg jan\n$ ls jan\n2027-01-02.jpg  2027-01-15.jpg",
+          "lang": "shell",
+          "run": {
+            "setup": "mkdir /srv/a; cd /srv/a; touch 2026-12-31.jpg 2027-01-02.jpg 2027-01-15.jpg 2027-02-01.jpg; chown -R student: /srv/a",
+            "cwd": "/srv/a"
+          }
+        }
+      ],
+      "answer": "`mkdir jan` のあと、`mv 2027-01-*.jpg jan`"
+    },
+    {
+      "title": "控えが、入れ子になってしまった",
+      "prompt": "毎日 `cp -r site backup` で控えを取っている。2日目に、なぜか `backup` の中に `site` ができ、`backup/index.html` は1日目のままだった。`site/index.html` は毎日変わる。何が起きたのか。",
+      "steps": [
+        "1日目は `backup` が無かったので、`site` の写しが `backup` という名前で作られました。",
+        "2日目は `backup` がもうあるので、`cp` は「`backup` の中へ入れる」と読みます。できたのは `backup/site` です。",
+        "`site` そのものではなく中身を写すと決めれば、毎日同じ結果になります。`cp -r site/. backup` と書くと、`site` の中身が `backup` の中へ上書きされます。"
+      ],
+      "blocks": [
+        {
+          "code": "$ cp -r site backup\n$ echo day2 > site/index.html\n$ cp -r site backup\n$ ls backup\nindex.html  site\n$ cat backup/index.html\nday1\n$ cp -r site/. backup\n$ cat backup/index.html\nday2",
+          "lang": "shell",
+          "run": {
+            "setup": "cd /home/student; mkdir site; echo day1 > site/index.html; chown -R student: site"
+          }
+        }
+      ],
+      "answer": "先のディレクトリがすでにあったので、その中に写された。`cp -r site/. backup` なら毎回同じ場所へ入る"
+    }
+  ],
+  "summary": [
+    "作るのは `mkdir -p` と `touch`、写すのは `cp`、動かすのと名前を変えるのは `mv`。`cp` と `mv` は黙って上書きし、ディレクトリを写すには `-r` が要る。",
+    "`*` や `?` を実際の名前に置き換えるのは、コマンドではなくシェル。`rm` の前に、同じ引数で `ls` か `echo` を打てば、相手を確かめられる。",
+    "`rm` にごみ箱は無い。空のはずなら `rmdir`、迷うなら `-i`。種類は `file`、日時や大きさは `ls -l` と `stat` で分かる。"
+  ]
+}

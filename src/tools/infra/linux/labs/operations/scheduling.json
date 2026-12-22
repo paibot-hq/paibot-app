@@ -1,0 +1,147 @@
+{
+  "demos": {
+    "cron": {
+      "title": "5分おきの記録",
+      "clock": true,
+      "unreal": "時計を進めて確かめるため",
+      "setup": "cd /home/student; echo '*/5 * * * * date >> /home/student/log.txt' > jobs; chown student: jobs",
+      "tasks": [
+        {
+          "ask": "`jobs` の中身を、`cron` に登録しましょう。",
+          "hint": "`crontab` のあとに、ファイルの名前を書くだけです。",
+          "answer": "crontab jobs",
+          "check": {
+            "state": "crontab -u student -l | grep -q '^\\*/5 .*log.txt'"
+          },
+          "done": "何も表示されなければ成功です。書き方に誤りがあれば、この時点で教えてくれます。"
+        },
+        {
+          "ask": "登録された内容を、一覧で確かめましょう。",
+          "hint": "`crontab` に、list の頭文字のオプションを付けます。",
+          "answer": "crontab -l",
+          "check": {
+            "out": true
+          },
+          "done": "`jobs` と同じ1行が出ました。登録は写しなので、このあと `jobs` を消しても仕事は残ります。"
+        },
+        {
+          "ask": "「時計を1分進める」を何度か押して5分以上進めてから、`cat log.txt` で記録を見ましょう。",
+          "hint": "最初に動くのは、9時5分です。その前に見ると、まだファイルがありません。",
+          "answer": [
+            "sleep 610",
+            "cat log.txt"
+          ],
+          "check": {
+            "ran": "log\\.txt",
+            "state": "[ -s /home/student/log.txt ]"
+          },
+          "done": "分が5の倍数のたびに、`cron` が代わりに `date` を打ってくれました。"
+        }
+      ]
+    },
+    "timer": {
+      "title": "次に動くのはいつ？",
+      "unreal": "時計の時刻で出力が変わるため",
+      "tasks": [
+        {
+          "ask": "ログの整理をする `logrotate.timer` が、次にいつ動くかを見ましょう。",
+          "hint": "`systemctl list-timers` のあとに、タイマーの名前を書きます。長い表が開いたら `q` で閉じます。",
+          "answer": "systemctl list-timers logrotate.timer",
+          "check": {
+            "ran": "^(sudo\\s+)?systemctl\\s+.*(list-timers|status\\s+logrotate\\.timer)"
+          },
+          "done": "NEXT が次の時刻、LAST が前に動いた時刻です。毎日0時に動くことになっています。"
+        },
+        {
+          "ask": "その設定を `systemctl cat logrotate.timer` で見て、`OnCalendar` の行を探しましょう。",
+          "hint": "そのまま打ちます。表示が開いたままになったら `q` で閉じます。",
+          "answer": "systemctl cat logrotate.timer",
+          "check": {
+            "ran": "logrotate\\.timer"
+          },
+          "done": "`OnCalendar=daily` と `Persistent=true` がありましたね。0時に止まっていても、次に起動したとき、逃した分を動かします。"
+        },
+        {
+          "ask": "`systemd-analyze calendar` を使って、`Mon..Fri 07:30` が次にいつになるかを計算してもらいましょう。",
+          "hint": "空白が入っているので、`Mon..Fri 07:30` 全体を引用符で囲みます。",
+          "answer": "systemd-analyze calendar 'Mon..Fri 07:30'",
+          "check": {
+            "ran": "systemd-analyze\\s+calendar\\s+.*Mon\\.\\.Fri"
+          },
+          "done": "Next elapse が次に動く日時です。タイマーを作る前に、書き方をここで試せます。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "お店の集計を、機械に任せる",
+    "intro": "小さなお店の集計を引き継ぎました。毎朝手で打っていた仕事を、決まった時刻に動くようにしていきます。今は月曜の朝9時です。",
+    "clock": true,
+    "unreal": "時計を進めて確かめるため",
+    "setup": "mkdir -p /home/student/bin; for n in backup report; do printf '#!/bin/bash\\necho %s ok\\n' $n > /home/student/bin/$n; chmod +x /home/student/bin/$n; done; chown -R student: /home/student/bin; echo '30 2 * * * /home/student/bin/backup' | crontab -u student -; useradd -m guest; printf '[Unit]\\nDescription=Stock check\\n[Service]\\nType=oneshot\\nExecStart=/bin/true\\n' > /etc/systemd/system/stock.service; printf '[Unit]\\nDescription=Stock check every evening\\n[Timer]\\nOnCalendar=*-*-* 18:00\\nPersistent=true\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/stock.timer; systemctl daemon-reload",
+    "tasks": [
+      {
+        "ask": "前の担当者が、あなた（`student`）の `cron` に何を登録していたかを表示してください。",
+        "hint": "`crontab` のオプションで一覧を出します。",
+        "answer": "crontab -l",
+        "check": {
+          "out": true
+        },
+        "done": "毎日2時30分に `backup` が動くことが分かりました。これは残しておきます。"
+      },
+      {
+        "ask": "その登録を残したまま、平日（月曜から金曜）の7時30分に `/home/student/bin/report` を動かす行を足してください。",
+        "hint": "`crontab -l > jobs` で書き出して1行足し、`crontab jobs` で入れ直します。`crontab -e` でもできます。",
+        "answer": [
+          "crontab -l > jobs",
+          "echo '30 7 * * 1-5 /home/student/bin/report' >> jobs",
+          "crontab jobs"
+        ],
+        "check": {
+          "state": "crontab -u student -l | grep -Eq '^30 +2 .*/backup' && crontab -u student -l | grep -Eiq '^30[[:space:]]+0?7[[:space:]]+\\*[[:space:]]+\\*[[:space:]]+(1-5|mon-fri|1,2,3,4,5|mon,tue,wed,thu,fri)[[:space:]]+(/home/student|~)/bin/report'"
+        },
+        "done": "2つの仕事が並びました。1行だけのファイルを `crontab` に渡していたら、`backup` が消えているところでした。"
+      },
+      {
+        "ask": "今日1回だけの用事です。今から2分後に `touch /home/student/reminder` が動くように予約してください。",
+        "hint": "`echo` でコマンドを流し、`at now + 2 minutes` で受けます。",
+        "answer": "echo 'touch /home/student/reminder' | at now + 2 minutes",
+        "check": {
+          "state": "for n in $(atq | cut -f1); do at -c $n | grep -q reminder && exit 0; done; exit 1"
+        },
+        "done": "「job 1 at …」と、番号と時刻が返ってきました。`atq` でも見られます。"
+      },
+      {
+        "ask": "時計を2分以上進めてから、`ls` で `reminder` ができていることを確かめてください。",
+        "hint": "端末の下にある「時計を1分進める」を何度か押してから、`ls` を打ちます。",
+        "answer": [
+          "sleep 125",
+          "ls"
+        ],
+        "check": {
+          "ran": "^ls\\b",
+          "state": "[ -e /home/student/reminder ]"
+        },
+        "done": "`at` の仕事が動きました。1回きりなので、もう `atq` には残っていません。"
+      },
+      {
+        "ask": "在庫を調べる `stock.timer` と `stock.service` が、`/etc/systemd/system/` に置かれたままになっています。タイマーが今から動き、次の起動のあとも自動で動くようにしてください。",
+        "hint": "有効にするのと始めるのを一度に行う、`systemctl enable --now` を使います。渡すのは時計のほうです。",
+        "answer": "sudo systemctl enable --now stock.timer",
+        "check": {
+          "state": "systemctl is-active -q stock.timer && systemctl is-enabled -q stock.timer"
+        },
+        "done": "今日の18時から、毎日動きます。`systemctl list-timers` に加わっているはずです。"
+      },
+      {
+        "ask": "共用の利用者 `guest` には、`crontab` を使わせないことになりました。`student` は使えるままにして、`guest` だけを止めてください。",
+        "hint": "`/etc/cron.deny` に、止めたい利用者の名前を1行で書きます。書きこむには管理者の権限が要ります。",
+        "answer": "echo guest | sudo tee /etc/cron.deny",
+        "check": {
+          "state": "su guest -c 'crontab -l' 2>&1 | grep -q 'not allowed' && ! su student -c 'crontab -l' 2>&1 | grep -q 'not allowed'"
+        },
+        "done": "`guest` が `crontab` を打つと「not allowed」と断られます。allow のファイルに `student` だけを書く方法でも、同じ結果になります。"
+      }
+    ]
+  }
+}

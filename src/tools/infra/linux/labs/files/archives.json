@@ -1,0 +1,101 @@
+{
+  "demos": {
+    "pack": {
+      "title": "箱に詰めて、開ける",
+      "setup": "cd /home/student; mkdir trip; echo day1 > trip/diary.txt; echo sea > trip/photo.txt; chown -R student: trip",
+      "tasks": [
+        {
+          "ask": "`trip` ディレクトリを、`trip.tar` という1つのファイルにまとめましょう。",
+          "hint": "`tar cf 作るファイル 入れるもの` の順です。",
+          "answer": "tar cf trip.tar trip",
+          "check": { "state": "cd /home/student; tar tf trip.tar | grep -q '^\\(\\./\\)\\?trip/diary.txt$' && tar tf trip.tar | grep -q 'trip/photo.txt$' && [ -d trip ]" },
+          "done": "元の `trip` は残ったまま、まとめたファイルが増えました。"
+        },
+        {
+          "ask": "取り出さずに、`trip.tar` の中の一覧だけを見てみましょう。",
+          "hint": "作る（c）を、一覧（t）に替えます。",
+          "answer": "tar tf trip.tar",
+          "check": { "ran": "^tar\\s+(--list|-?[a-zA-Z]*t[a-zA-Z]*)\\s.*trip\\.tar" },
+          "done": "ディレクトリの名前ごと入っているのが分かります。開けたときも、この形のまま出てきます。"
+        },
+        {
+          "ask": "`box` というディレクトリを作り、その中へ取り出してみましょう。",
+          "hint": "先に `mkdir box`。取り出すのは `x`、場所を変えるのは後ろに付ける `-C box` です。",
+          "answer": ["mkdir box", "tar xf trip.tar -C box"],
+          "check": { "state": "cd /home/student; [ \"$(cat box/trip/diary.txt)\" = day1 ] && [ -f box/trip/photo.txt ]" },
+          "done": "`box/trip/diary.txt` ができました。元の `trip` と同じものが、別の場所に戻ったわけです。"
+        }
+      ]
+    },
+    "squeeze": {
+      "title": "小さくする、戻す",
+      "ignore": [["^(-\\S+ +\\d+ \\S+ \\S+ +)\\d+", "$1"]],
+      "setup": "cd /home/student; seq 1 5000 > count.log; chown student: count.log",
+      "tasks": [
+        {
+          "ask": "`count.log` を `gzip` で圧縮して、`ls -l` で見てみましょう。",
+          "hint": "`gzip ファイル名` だけです。",
+          "answer": ["gzip count.log", "ls -l"],
+          "check": { "ran": "^(ls|ll)\\b", "state": "cd /home/student; [ -f count.log.gz ] && [ ! -e count.log ]" },
+          "done": "`count.log` が消えて、代わりに小さな `count.log.gz` になりました。"
+        },
+        {
+          "ask": "`count.log.gz` を、元の `count.log` に戻しましょう。",
+          "hint": "`gunzip`、または「展開する」という意味の `-d` を付けた `gzip` です。",
+          "answer": "gunzip count.log.gz",
+          "check": { "state": "cd /home/student; [ \"$(tail -n 1 count.log)\" = 5000 ] && [ ! -e count.log.gz ]" },
+          "done": "中身は1文字も変わっていません。今度は `.gz` のほうが無くなりました。"
+        }
+      ]
+    }
+  },
+  "drill": {
+    "title": "引っ越し前夜の荷造り",
+    "intro": "明日、アプリを新しいサーバーへ移します。ホームにある `app` を荷造りし、開けられることまで確かめておきましょう。届いた荷物 `gift.tar.bz2` もあります。",
+    "setup": "cd /home/student; mkdir -p app/cache app/data; echo 'port = 80' > app/config.ini; seq 1 300 > app/data/items.csv; seq 1 900 > app/cache/tmp1; seq 1 4000 > access.log; mkdir gift; echo hello > gift/readme.txt; echo big > gift/movie.txt; tar cjf gift.tar.bz2 gift/readme.txt gift/movie.txt; rm -r gift; chown -R student: app access.log gift.tar.bz2",
+    "tasks": [
+      {
+        "ask": "`app` ディレクトリを、gzip で圧縮した1つのファイル `app.tar.gz` にまとめてください。",
+        "hint": "作る `c`、gzip を通す `z`、ファイル名の前の `f` を並べます。",
+        "answer": "tar czf app.tar.gz app",
+        "check": { "state": "cd /home/student; gzip -t app.tar.gz && tar tzf app.tar.gz | grep -q 'app/config.ini$' && tar tzf app.tar.gz | grep -q 'app/data/items.csv$' && [ -d app ]" },
+        "done": "まとめるのと圧縮するのが、1行で済みました。"
+      },
+      {
+        "ask": "取り出さずに `app.tar.gz` の中の一覧を出し、それを `list.txt` に保存してください。荷札の代わりです。",
+        "hint": "一覧は `t`。出力の行き先は `>` で変えられます。",
+        "answer": "tar tf app.tar.gz > list.txt",
+        "check": { "state": "cd /home/student; grep -q 'app/config.ini$' list.txt && grep -q 'app/data/items.csv$' list.txt && ! grep -q '300' list.txt" },
+        "done": "何が入っているかを、開けずに確かめられます。"
+      },
+      {
+        "ask": "開けられない荷物では困ります。`rehearsal` というディレクトリを作り、その中へ `app.tar.gz` を取り出してください。",
+        "hint": "ホームでそのまま取り出すと、今の `app` に上書きされます。場所を指定するオプションを使います。",
+        "answer": ["mkdir rehearsal", "tar xf app.tar.gz -C rehearsal"],
+        "check": { "state": "cd /home/student; cmp -s rehearsal/app/config.ini app/config.ini && cmp -s rehearsal/app/data/items.csv app/data/items.csv" },
+        "done": "無事に開きました。戻せることを確かめて、はじめて控えと呼べます。"
+      },
+      {
+        "ask": "`app/cache` の中身は、向こうで勝手に作られるので要りません。`app/cache` を除いた `app-lite.tar.gz` も作ってください。",
+        "hint": "`--exclude=除くもの` を、まとめる `app` より前に書きます。",
+        "answer": "tar czf app-lite.tar.gz --exclude=app/cache app",
+        "check": { "state": "cd /home/student; gzip -t app-lite.tar.gz && tar tzf app-lite.tar.gz | grep -q 'app/config.ini$' && tar tzf app-lite.tar.gz | grep -q 'app/data/items.csv$' && ! tar tzf app-lite.tar.gz | grep -q tmp1" },
+        "done": "作り直せるものを外すだけで、荷物は軽くなります。"
+      },
+      {
+        "ask": "`access.log` を xz で圧縮して、`access.log.xz` を作ってください。元の `access.log` も残します。",
+        "hint": "何も付けないと、元のファイルは無くなります。残す（keep）は `-k` です。",
+        "answer": "xz -k access.log",
+        "check": { "state": "cd /home/student; [ \"$(tail -n 1 access.log)\" = 4000 ] && xz -t access.log.xz && [ \"$(xzcat access.log.xz | tail -n 1)\" = 4000 ]" },
+        "done": "`gzip` と `bzip2` でも、同じ `-k` が使えます。"
+      },
+      {
+        "ask": "届いた `gift.tar.bz2` の中から、`gift/readme.txt` だけをホームに取り出してください。`gift/movie.txt` は取り出しません。",
+        "hint": "取り出す行の最後に、一覧に出たとおりの名前を書き足します。",
+        "answer": ["tar tf gift.tar.bz2", "tar xf gift.tar.bz2 gift/readme.txt"],
+        "check": { "state": "cd /home/student; [ \"$(cat gift/readme.txt)\" = hello ] && [ ! -e gift/movie.txt ]" },
+        "done": "大きな控えから1つだけ戻したいときにも、同じ手が使えます。"
+      }
+    ]
+  }
+}
