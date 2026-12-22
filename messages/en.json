@@ -10231,6 +10231,230 @@
           }
         }
       }
+    },
+    "infraCloud": {
+      "title": "Cloud Practice",
+      "description": "Learn the cloud, with AWS as the example, by sorting, switching settings and seeing what changes: a lesson, a hands-on part and four-choice problems for each item. No account, no charges.",
+      "exams": {
+        "c1": "Cloud concepts",
+        "c2": "Security",
+        "c3": "Technology and services",
+        "c4": "Prices and support"
+      },
+      "problemsInJapanese": "Lessons, labs and problems are in Japanese.",
+      "examNote": "The scope follows this site’s reading, in December 2026, of the exam guide Amazon Web Services publishes for AWS Certified Cloud Practitioner (CLF-C02). Amazon Web Services, AWS and the names of its services are trademarks of Amazon.com, Inc. or its affiliates. This page is unofficial, not affiliated with or endorsed by Amazon, and uses no real exam questions or commercial study material. Service names and prices can change.",
+      "units": {
+        "concepts": {
+          "title": "Cloud basics",
+          "items": {
+            "cloud": {
+              "title": "What the cloud is",
+              "topics": "Renting what you need when you need it, elasticity, agility, high availability, six advantages, IaaS, PaaS and SaaS"
+            },
+            "economics": {
+              "title": "How costs change",
+              "topics": "Fixed and variable costs, what running your own equipment costs, right-sizing, bring your own license, economies of scale, automation"
+            },
+            "well-architected": {
+              "title": "Six pillars of good design",
+              "topics": "Operational excellence, security, reliability, performance efficiency, cost optimization, sustainability, and how they differ"
+            },
+            "migration": {
+              "title": "Moving to the cloud",
+              "topics": "Seven migration strategies, the six perspectives of the Cloud Adoption Framework, moving servers (MGN) and databases (DMS, SCT)"
+            }
+          }
+        },
+        "foundation": {
+          "title": "Where it runs and how you reach it",
+          "items": {
+            "regions": {
+              "title": "Regions and Availability Zones",
+              "topics": "How Regions, AZs and edge locations relate, staying up with several AZs, when to use several Regions, choosing a Region"
+            },
+            "access": {
+              "title": "Four ways to operate the cloud",
+              "topics": "The console, the CLI, SDKs and APIs, infrastructure as code (CloudFormation), cloud, hybrid and on-premises deployment, AWS Outposts"
+            }
+          }
+        },
+        "compute": {
+          "title": "Running programs",
+          "items": {
+            "ec2": {
+              "title": "Renting a virtual server (EC2)",
+              "topics": "Instances and AMIs, reading an instance type, general purpose, compute, memory and storage optimized, accelerated computing"
+            },
+            "scaling": {
+              "title": "Growing and shrinking with demand",
+              "topics": "Minimum, desired and maximum in Auto Scaling, what a load balancer does, health checks, scaling out and up, spreading over AZs"
+            },
+            "containers": {
+              "title": "Running containers (ECS, EKS)",
+              "topics": "Containers and virtual servers, Amazon ECS and Amazon EKS, storing images (ECR), AWS Fargate"
+            },
+            "serverless": {
+              "title": "Not thinking about servers",
+              "topics": "When AWS Lambda runs and what it costs, what suits it, Elastic Beanstalk, Lightsail and AWS Batch"
+            }
+          }
+        },
+        "storage": {
+          "title": "Keeping data",
+          "items": {
+            "s3": {
+              "title": "Keeping files (S3)",
+              "topics": "What object storage is, buckets and keys, durability and availability, versioning, blocking public access, uses"
+            },
+            "storage-classes": {
+              "title": "Matching storage to use",
+              "topics": "S3 storage classes, retrieval time and price, minimum storage duration, lifecycle rules, Intelligent-Tiering"
+            },
+            "disks": {
+              "title": "Disks and shared folders",
+              "topics": "Block, file and object storage, EBS and snapshots, instance store, EFS, FSx"
+            },
+            "backup": {
+              "title": "Backups and storage at your office",
+              "topics": "AWS Backup, recovery objectives (RPO, RTO), AWS Elastic Disaster Recovery, three kinds of AWS Storage Gateway"
+            }
+          }
+        },
+        "network": {
+          "title": "Connecting",
+          "items": {
+            "vpc": {
+              "title": "A network of your own (VPC)",
+              "topics": "VPCs and subnets, route tables, internet gateways, public and private, NAT gateways"
+            },
+            "firewalls": {
+              "title": "Two guards",
+              "topics": "Security groups and network ACLs, stateful and stateless, allow and deny, finding out why nothing connects"
+            },
+            "delivery": {
+              "title": "Delivering from nearby",
+              "topics": "What Amazon Route 53 does and how it routes, Amazon CloudFront and edge locations, how AWS Global Accelerator differs"
+            },
+            "connections": {
+              "title": "Connecting offices and other VPCs",
+              "topics": "AWS Site-to-Site VPN and Client VPN, AWS Direct Connect, AWS Transit Gateway, AWS PrivateLink, Amazon API Gateway"
+            }
+          }
+        },
+        "database": {
+          "title": "Databases",
+          "items": {
+            "relational": {
+              "title": "Tables (RDS, Aurora)",
+              "topics": "Running it yourself or not, what Amazon RDS takes over, Multi-AZ and read replicas, Amazon Aurora, and when to use Amazon Redshift"
+            },
+            "nosql": {
+              "title": "Databases that are not tables",
+              "topics": "DynamoDB for looking up by key, ElastiCache in memory, DocumentDB for documents, Neptune for relationships, choosing by use"
+            }
+          }
+        },
+        "security": {
+          "title": "Security",
+          "items": {
+            "responsibility": {
+              "title": "Who is responsible for what",
+              "topics": "The shared responsibility model, AWS’s part and yours, how the line moves between EC2, RDS, Lambda and S3, shared controls"
+            },
+            "iam": {
+              "title": "Who may do what (IAM)",
+              "topics": "Users, groups, roles and policies, reading a policy, why a deny wins, least privilege, managed and custom policies"
+            },
+            "root": {
+              "title": "Guarding the root user and keys",
+              "topics": "What only the root user can do, multi-factor authentication, handling access keys, password policies, keeping secrets (Secrets Manager, Parameter Store)"
+            },
+            "sign-in": {
+              "title": "Letting staff and app users in",
+              "topics": "AWS IAM Identity Center, federation, roles across accounts, Amazon Cognito, AWS Directory Service"
+            },
+            "encryption": {
+              "title": "Encryption and keys",
+              "topics": "Encryption at rest and in transit, AWS KMS, AWS CloudHSM, AWS Certificate Manager, who holds the key"
+            },
+            "protection": {
+              "title": "Stopping attacks at the door",
+              "topics": "AWS Shield and DDoS, AWS WAF, AWS Firewall Manager, third-party products in the Marketplace, matching attacks and tools"
+            },
+            "detection": {
+              "title": "Finding signs of trouble",
+              "topics": "How Amazon GuardDuty, Amazon Inspector, Amazon Macie, Amazon Detective and AWS Security Hub differ"
+            },
+            "compliance": {
+              "title": "Showing that rules are kept",
+              "topics": "AWS Artifact, requirements that differ by country and industry, records and history of changes (AWS CloudTrail, AWS Config), where to find security information"
+            }
+          }
+        },
+        "operations": {
+          "title": "Watching, organising, automating",
+          "items": {
+            "monitoring": {
+              "title": "Watching what happens",
+              "topics": "Metrics, logs and alarms in Amazon CloudWatch, how AWS CloudTrail differs, AWS X-Ray, AWS Health Dashboard"
+            },
+            "organizations": {
+              "title": "Many accounts together",
+              "topics": "AWS Organizations and SCPs, AWS Control Tower, AWS Service Catalog, AWS License Manager, AWS RAM, Service Quotas"
+            },
+            "automation": {
+              "title": "Not doing it twice",
+              "topics": "AWS CloudFormation, AWS Systems Manager, AWS CodeBuild and AWS CodePipeline, one-time and repeatable work"
+            }
+          }
+        },
+        "services": {
+          "title": "Building with services",
+          "items": {
+            "messaging": {
+              "title": "Handing work over",
+              "topics": "Queues with Amazon SQS, notices with Amazon SNS, events with Amazon EventBridge, steps with AWS Step Functions, loose coupling"
+            },
+            "analytics": {
+              "title": "Collecting and analysing data",
+              "topics": "Amazon Athena, AWS Glue, Amazon Kinesis, Amazon Redshift, Amazon EMR, Amazon OpenSearch Service, charts with AWS Quick Sight"
+            },
+            "ai": {
+              "title": "Ready-made AI",
+              "topics": "AI services for text, speech and images (Comprehend, Translate, Transcribe, Polly, Lex, Rekognition, Textract), Amazon SageMaker AI, Amazon Q"
+            },
+            "applications": {
+              "title": "Business tools, desktops and things",
+              "topics": "Amazon Connect, Amazon SES, the Amazon WorkSpaces family, AWS Amplify, AWS IoT Core"
+            }
+          }
+        },
+        "billing": {
+          "title": "Prices and support",
+          "items": {
+            "purchasing": {
+              "title": "Ways to pay for servers",
+              "topics": "On-Demand, Reserved Instances, Savings Plans, Spot, Dedicated Hosts and Instances, Capacity Reservations"
+            },
+            "charges": {
+              "title": "What you pay for",
+              "topics": "Time run, data stored, data sent out, data in and out, traffic between AZs and Regions, what is free"
+            },
+            "cost-tools": {
+              "title": "Noticing overspending",
+              "topics": "AWS Pricing Calculator, AWS Budgets, AWS Cost Explorer, cost allocation tags, usage reports, consolidated billing"
+            },
+            "support": {
+              "title": "Where to ask for help",
+              "topics": "Support plans (Basic, Business Support+, Enterprise, Unified Operations), response times, technical account managers, AWS Trusted Advisor, AWS Compute Optimizer"
+            },
+            "resources": {
+              "title": "Looking up, hiring, reporting",
+              "topics": "Documentation, AWS re:Post, Knowledge Center, Prescriptive Guidance, AWS Marketplace, partners and professional services, reporting abuse"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -10231,6 +10231,230 @@
           }
         }
       }
+    },
+    "infraCloud": {
+      "title": "クラウド問題集",
+      "description": "仕分けたり、設定を切りかえて結果を見たりしながら、AWS を例にクラウドを学びます。項目ごとの授業と実技、4択の練習問題つき。アカウントも料金もいりません。",
+      "exams": {
+        "c1": "クラウドの考え方",
+        "c2": "セキュリティ",
+        "c3": "技術とサービス",
+        "c4": "料金とサポート"
+      },
+      "problemsInJapanese": "授業・実技・問題は日本語です。",
+      "examNote": "範囲は、Amazon Web Services が公開している認定試験 AWS Certified Cloud Practitioner（CLF-C02）の試験ガイドを、2026年12月に本サイトが読んで参考にしたものです。Amazon Web Services、AWS と各サービスの名前は、Amazon.com, Inc. またはその関連会社の商標です。このページは非公式で、Amazon とは関係がなく、承認も受けていません。実際の試験問題や市販の教材は使っていません。サービスの名前や料金は変わることがあります。",
+      "units": {
+        "concepts": {
+          "title": "クラウドのきほん",
+          "items": {
+            "cloud": {
+              "title": "クラウドとは何か",
+              "topics": "必要なときに必要な分だけ借りる、弾力性・俊敏性・高可用性、クラウドの6つの利点、IaaS・PaaS・SaaS"
+            },
+            "economics": {
+              "title": "費用の考え方が変わる",
+              "topics": "固定費と変動費、自前の設備にかかる費用、適正な大きさ選び、ライセンスの持ち込み（BYOL）、規模の経済、自動化の効果"
+            },
+            "well-architected": {
+              "title": "よい設計の6つの柱",
+              "topics": "運用上の優秀性、セキュリティ、信頼性、パフォーマンス効率、コスト最適化、持続可能性、柱どうしの違い"
+            },
+            "migration": {
+              "title": "クラウドへの引っ越し",
+              "topics": "移行の進め方の7つの型、クラウド導入フレームワーク（CAF）の6つの視点、サーバーの移行（MGN）、データベースの移行（DMS・SCT）"
+            }
+          }
+        },
+        "foundation": {
+          "title": "世界の設備と使い方の入口",
+          "items": {
+            "regions": {
+              "title": "リージョンとアベイラビリティーゾーン",
+              "topics": "リージョン・AZ・エッジロケーションの関係、複数のAZで止まりにくくする、複数のリージョンを使う理由、リージョンの選び方"
+            },
+            "access": {
+              "title": "クラウドを操作する4つの方法",
+              "topics": "マネジメントコンソール、CLI、SDK・API、コードでの構築（IaC・CloudFormation）、クラウド・ハイブリッド・オンプレミス、AWS Outposts"
+            }
+          }
+        },
+        "compute": {
+          "title": "プログラムを動かす",
+          "items": {
+            "ec2": {
+              "title": "仮想サーバーを借りる（EC2）",
+              "topics": "インスタンスとAMI、インスタンスタイプの読み方、汎用・コンピューティング最適化・メモリ最適化・ストレージ最適化・高速コンピューティング"
+            },
+            "scaling": {
+              "title": "混み具合に合わせて増やす・減らす",
+              "topics": "Auto Scaling の最小・希望・最大、ロードバランサーの役割とヘルスチェック、スケールアウトとスケールアップ、複数のAZへの分散"
+            },
+            "containers": {
+              "title": "コンテナを動かす（ECS・EKS）",
+              "topics": "コンテナと仮想サーバーの違い、Amazon ECS と Amazon EKS、イメージの置き場所（ECR）、サーバーを持たない AWS Fargate"
+            },
+            "serverless": {
+              "title": "サーバーを意識しない動かし方",
+              "topics": "AWS Lambda の動く条件と料金、向く仕事と向かない仕事、Elastic Beanstalk、Lightsail、AWS Batch の使いどころ"
+            }
+          }
+        },
+        "storage": {
+          "title": "データをしまう",
+          "items": {
+            "s3": {
+              "title": "ファイルを置く（S3）",
+              "topics": "オブジェクトストレージの考え方、バケットとキー、耐久性と可用性、バージョニング、公開の防ぎ方、向く使い方"
+            },
+            "storage-classes": {
+              "title": "使う頻度で置き場所を変える",
+              "topics": "S3 のストレージクラス、取り出しの時間と料金、最低の保存期間、ライフサイクルのルール、Intelligent-Tiering"
+            },
+            "disks": {
+              "title": "サーバーのディスクと共有フォルダー",
+              "topics": "ブロック・ファイル・オブジェクトの違い、EBS とスナップショット、インスタンスストア、EFS、FSx"
+            },
+            "backup": {
+              "title": "控えを取る・手元とつなぐ",
+              "topics": "AWS Backup、復旧の目標（RPO・RTO）、AWS Elastic Disaster Recovery、AWS Storage Gateway の3つの型"
+            }
+          }
+        },
+        "network": {
+          "title": "つなぐ",
+          "items": {
+            "vpc": {
+              "title": "自分専用のネットワーク（VPC）",
+              "topics": "VPC とサブネット、ルートテーブル、インターネットゲートウェイ、パブリックとプライベート、NATゲートウェイ"
+            },
+            "firewalls": {
+              "title": "2つの見張り番",
+              "topics": "セキュリティグループとネットワークACL、ステートフルとステートレス、許可と拒否、つながらないときの調べ方"
+            },
+            "delivery": {
+              "title": "近くから速く届ける",
+              "topics": "Amazon Route 53 の役割と振り分け方、Amazon CloudFront とエッジロケーション、AWS Global Accelerator との違い"
+            },
+            "connections": {
+              "title": "会社や別のVPCとつなぐ",
+              "topics": "AWS Site-to-Site VPN と Client VPN、AWS Direct Connect、AWS Transit Gateway、AWS PrivateLink、Amazon API Gateway"
+            }
+          }
+        },
+        "database": {
+          "title": "データベース",
+          "items": {
+            "relational": {
+              "title": "表のデータベース（RDS・Aurora）",
+              "topics": "自分で入れるか任せるか、Amazon RDS が引き受けること、マルチAZとリードレプリカの違い、Amazon Aurora、Amazon Redshift との使い分け"
+            },
+            "nosql": {
+              "title": "表ではないデータベース",
+              "topics": "キーで引く DynamoDB、メモリで速く返す ElastiCache、文書の DocumentDB、つながりの Neptune、用途からの選び方"
+            }
+          }
+        },
+        "security": {
+          "title": "守る",
+          "items": {
+            "responsibility": {
+              "title": "責任の分かれ目",
+              "topics": "責任共有モデル、AWS の責任と利用者の責任、サービスで変わる境目（EC2・RDS・Lambda・S3）、両方にまたがる統制"
+            },
+            "iam": {
+              "title": "だれに何を許すか（IAM）",
+              "topics": "ユーザー・グループ・ロール・ポリシー、ポリシーの読み方、拒否が優先される決まり、最小権限、管理ポリシーとカスタムポリシー"
+            },
+            "root": {
+              "title": "ルートユーザーと鍵の守り方",
+              "topics": "ルートユーザーにしかできないこと、多要素認証（MFA）、アクセスキーの扱い、パスワードポリシー、秘密の置き場所（Secrets Manager・Parameter Store）"
+            },
+            "sign-in": {
+              "title": "会社の人・アプリの利用者を通す",
+              "topics": "AWS IAM Identity Center、フェデレーション、アカウントをまたぐロール、Amazon Cognito、AWS Directory Service"
+            },
+            "encryption": {
+              "title": "暗号化と鍵",
+              "topics": "保管中と転送中の暗号化、AWS KMS、AWS CloudHSM、AWS Certificate Manager、だれが鍵を持つか"
+            },
+            "protection": {
+              "title": "攻撃を入口で止める",
+              "topics": "AWS Shield と DDoS、AWS WAF、AWS Firewall Manager、マーケットプレイスの他社製品、攻撃と守る道具の組み合わせ"
+            },
+            "detection": {
+              "title": "危ない兆しを見つける",
+              "topics": "Amazon GuardDuty、Amazon Inspector、Amazon Macie、Amazon Detective、AWS Security Hub の役割の違い"
+            },
+            "compliance": {
+              "title": "きまりを守っていると示す",
+              "topics": "AWS Artifact、国や業界で違う要件、記録と変更の履歴（AWS CloudTrail・AWS Config）、セキュリティ情報の探し場所"
+            }
+          }
+        },
+        "operations": {
+          "title": "見守る・まとめる・自動にする",
+          "items": {
+            "monitoring": {
+              "title": "動きを見守る",
+              "topics": "Amazon CloudWatch の数字・ログ・アラーム、AWS CloudTrail との違い、AWS X-Ray、AWS Health Dashboard"
+            },
+            "organizations": {
+              "title": "たくさんのアカウントをまとめる",
+              "topics": "AWS Organizations とSCP、AWS Control Tower、AWS Service Catalog、AWS License Manager、AWS RAM、Service Quotas"
+            },
+            "automation": {
+              "title": "同じ作業をくり返さない",
+              "topics": "AWS CloudFormation、AWS Systems Manager、AWS CodeBuild と AWS CodePipeline、一度きりの作業とくり返す作業の見分け方"
+            }
+          }
+        },
+        "services": {
+          "title": "組み合わせて作る",
+          "items": {
+            "messaging": {
+              "title": "仕事を受け渡す",
+              "topics": "待ち行列の Amazon SQS、一斉に知らせる Amazon SNS、出来事で振り分ける Amazon EventBridge、手順をつなぐ AWS Step Functions、疎結合"
+            },
+            "analytics": {
+              "title": "データを集めて調べる",
+              "topics": "Amazon Athena、AWS Glue、Amazon Kinesis、Amazon Redshift、Amazon EMR、Amazon OpenSearch Service、グラフにする AWS Quick Sight"
+            },
+            "ai": {
+              "title": "できあいのAIを使う",
+              "topics": "文章・音声・画像のAIサービス（Comprehend・Translate・Transcribe・Polly・Lex・Rekognition・Textract）、Amazon SageMaker AI、Amazon Q"
+            },
+            "applications": {
+              "title": "仕事の道具・画面・モノをつなぐ",
+              "topics": "Amazon Connect、Amazon SES、Amazon WorkSpaces の仲間、AWS Amplify、AWS IoT Core"
+            }
+          }
+        },
+        "billing": {
+          "title": "料金とサポート",
+          "items": {
+            "purchasing": {
+              "title": "サーバーの借り方で値段が変わる",
+              "topics": "オンデマンド、リザーブドインスタンス、Savings Plans、スポット、専有ホストと専有インスタンス、キャパシティ予約"
+            },
+            "charges": {
+              "title": "何にお金がかかるのか",
+              "topics": "動かした時間・保存した量・外へ出したデータ、入るデータと出るデータ、AZやリージョンをまたぐ通信、無料で使える範囲"
+            },
+            "cost-tools": {
+              "title": "使いすぎに気づく",
+              "topics": "AWS Pricing Calculator、AWS Budgets、AWS Cost Explorer、コスト配分タグ、使用状況レポート、一括請求"
+            },
+            "support": {
+              "title": "困ったときの相談先",
+              "topics": "サポートプランの違い（Basic・Business Support+・Enterprise・Unified Operations）、応答の速さ、担当者（TAM）、AWS Trusted Advisor、AWS Compute Optimizer"
+            },
+            "resources": {
+              "title": "調べる・頼む・知らせる",
+              "topics": "公式ドキュメント、AWS re:Post、ナレッジセンター、規範的ガイダンス、AWS Marketplace、パートナーと専門家、悪用の報告先"
+            }
+          }
+        }
+      }
     }
   }
 }

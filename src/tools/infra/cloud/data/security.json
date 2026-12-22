@@ -1,0 +1,318 @@
+{
+  "problems": [
+    {
+      "id": "security-006",
+      "item": "iam",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": false,
+      "question": "病院の予約サイトを作る会社に、開発の担当が6人いる。6人には同じ権限が要り、来月は2人入れかわる。権限の付け方として、手間が少なく、だれの操作かも分かるものはどれか。",
+      "choices": [
+        "6人で1つのIAMユーザーを使い、入れかわったらパスワードを変える",
+        "1人ずつIAMユーザーを作り、権限はIAMグループに付けて全員を入れる",
+        "1人ずつIAMユーザーを作り、それぞれに同じポリシーを直接書く",
+        "6人ともルートユーザーで入り、操作したら記録を紙に残す"
+      ],
+      "answerIndex": 1,
+      "explanation": "人ごとにユーザーを分ければ、だれの操作かが記録に残ります。権限をグループに付けておけば、入れかわりはグループへの出し入れだけで済みます。1つを共有する方法は人が区別できず、直接書く方法は人数分の直しが要ります。"
+    },
+    {
+      "id": "security-007",
+      "item": "iam",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": false,
+      "question": "受付の人には、次のポリシーだけが付いている。受付の人ができる操作はどれか。",
+      "blocks": [
+        {
+          "code": "{ \"Statement\": [\n  { \"Effect\": \"Allow\", \"Action\": \"s3:*\",\n    \"Resource\": \"arn:aws:s3:::clinic-forms/*\" },\n  { \"Effect\": \"Deny\", \"Action\": \"s3:DeleteObject\",\n    \"Resource\": \"*\" }\n] }",
+          "lang": "json"
+        }
+      ],
+      "choices": [
+        "`clinic-photos` のファイルを消す",
+        "`clinic-forms` のファイルを消す",
+        "`clinic-photos` のファイルを読む",
+        "`clinic-forms` にファイルを置く"
+      ],
+      "answerIndex": 3,
+      "explanation": "1つ目の文が `clinic-forms` への操作をすべて許し、2つ目の文が消す操作をどこでも拒みます。置く操作は許可だけにあてはまるので通ります。`clinic-photos` を読む操作は、許すと書かれていないので通りません。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "受付": {}
+          },
+          "policies": {
+            "受付": {
+              "to": "受付",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:*",
+                  "Resource": "arn:aws:s3:::clinic-forms/*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:DeleteObject",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "受付",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::clinic-forms/001.pdf",
+              "text": ""
+            },
+            {
+              "who": "受付",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::clinic-forms/001.pdf",
+              "text": ""
+            },
+            {
+              "who": "受付",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::clinic-photos/001.jpg",
+              "text": ""
+            },
+            {
+              "who": "受付",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::clinic-photos/001.jpg",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "3": "allow"
+          },
+          {
+            "1": "allow"
+          },
+          {
+            "2": "allow"
+          },
+          {
+            "0": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-008",
+      "item": "iam",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": false,
+      "question": "配送会社の社員の田中さんは、配送グループと夜勤グループに入っている。配送グループには「伝票を消してよい」、夜勤グループには「伝票を消すのは拒む」というポリシーが付いている。田中さんが伝票を消そうとすると、どうなるか。",
+      "choices": [
+        "通る。先に入ったグループのポリシーが使われる",
+        "通る。2つのうち、広く許すほうが使われる",
+        "通らない。1つでも拒否があれば、それで決まる",
+        "通らない。2つのグループに入ると、どちらの権限も消える"
+      ],
+      "answerIndex": 2,
+      "explanation": "入っているグループのポリシーは全部が集められ、その中に明示的な拒否が1つでもあれば拒否になります。入った順番は関係ありません。拒否にあたらない操作なら、2つのグループの許可が合わさって使えます。",
+      "check": {
+        "kind": "which",
+        "model": "policy",
+        "state": {
+          "people": {
+            "田中": {
+              "groups": [
+                "配送",
+                "夜勤"
+              ]
+            }
+          },
+          "policies": {
+            "配送": {
+              "to": "配送",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:DeleteObject",
+                  "Resource": "*"
+                }
+              ]
+            },
+            "夜勤": {
+              "to": "夜勤",
+              "statements": [
+                {
+                  "Effect": "Deny",
+                  "Action": "s3:DeleteObject",
+                  "Resource": "*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "田中",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::slips/1.pdf",
+              "text": ""
+            }
+          ]
+        },
+        "wants": [
+          {
+            "0": "allow"
+          },
+          {
+            "0": "allow"
+          },
+          {
+            "0": "deny"
+          },
+          {
+            "0": "none"
+          }
+        ]
+      }
+    },
+    {
+      "id": "security-009",
+      "item": "iam",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": false,
+      "question": "仮想サーバーで動く集計プログラムが、売上のファイルを毎晩読む。いまは、担当者のアクセスキーがプログラムの設定ファイルに書いてある。もれて困る長く使える鍵を置かずに済むのはどれか。",
+      "choices": [
+        "売上のファイルを読めるIAMロールを作り、仮想サーバーに付ける",
+        "設定ファイルの名前を、外から分かりにくいものに変える",
+        "アクセスキーを、権限のより強い管理者のものに入れかえる",
+        "担当者のIAMユーザーを、読み取り専用のグループに移す"
+      ],
+      "answerIndex": 0,
+      "explanation": "ロールを付けたサーバーでは、プログラムが一時的な認証の情報を受け取って使います。ファイルに鍵を書く必要がなくなります。グループを移して権限を狭めるのは良いことですが、長く使える鍵が残る点は変わりません。"
+    },
+    {
+      "id": "security-010",
+      "item": "iam",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": false,
+      "question": "図書館の司書グループには、次のように本の目録を読む許可だけがある。司書の山本さんだけが目録を直せるようにしたい。ほかの司書はいまのまま読むだけにし、山本さんにも消すことは許さない。どうすればよいか。",
+      "blocks": [
+        {
+          "code": "{ \"Effect\": \"Allow\",\n  \"Action\": \"s3:GetObject\",\n  \"Resource\": \"arn:aws:s3:::library-list/*\" }",
+          "lang": "json",
+          "caption": "司書グループのポリシーの文"
+        }
+      ],
+      "choices": [
+        "司書グループの文の `Action` に `s3:PutObject` を足す",
+        "山本さんを司書グループから外し、`s3:PutObject` だけを許す文を付ける",
+        "山本さんに、`library-list/*` への `s3:*` を許す文を付ける",
+        "山本さんに、`library-list/*` への `s3:PutObject` を許す文を付ける"
+      ],
+      "answerIndex": 3,
+      "explanation": "山本さんには、グループの読む許可と、自分に付いた置く許可が合わさって効きます。`s3:*` では消すことまで通り、グループの文に足すと司書の全員が直せてしまいます。グループから外すと、山本さんは目録を読めなくなります。",
+      "check": {
+        "kind": "choice",
+        "model": "policy",
+        "state": {
+          "people": {
+            "山本": {
+              "groups": [
+                "司書"
+              ]
+            },
+            "中村": {
+              "groups": [
+                "司書"
+              ]
+            }
+          },
+          "policies": {
+            "司書": {
+              "to": "司書",
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::library-list/*"
+                }
+              ]
+            },
+            "山本": {
+              "to": "山本",
+              "on": false,
+              "statements": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:PutObject",
+                  "Resource": "arn:aws:s3:::library-list/*"
+                }
+              ]
+            }
+          },
+          "requests": [
+            {
+              "who": "山本",
+              "action": "s3:GetObject",
+              "resource": "arn:aws:s3:::library-list/a.csv",
+              "text": ""
+            },
+            {
+              "who": "山本",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::library-list/a.csv",
+              "text": ""
+            },
+            {
+              "who": "山本",
+              "action": "s3:DeleteObject",
+              "resource": "arn:aws:s3:::library-list/a.csv",
+              "text": ""
+            },
+            {
+              "who": "中村",
+              "action": "s3:PutObject",
+              "resource": "arn:aws:s3:::library-list/a.csv",
+              "text": ""
+            }
+          ]
+        },
+        "sets": [
+          {
+            "policies.司書.statements.0.Action": [
+              "s3:GetObject",
+              "s3:PutObject"
+            ]
+          },
+          {
+            "people.山本.groups": [],
+            "policies.山本.on": true
+          },
+          {
+            "policies.山本.on": true,
+            "policies.山本.statements.0.Action": "s3:*"
+          },
+          {
+            "policies.山本.on": true
+          }
+        ],
+        "want": {
+          "0": "allow",
+          "1": "allow",
+          "2": "none",
+          "3": "none"
+        }
+      }
+    }
+  ]
+}

@@ -10231,6 +10231,230 @@
           }
         }
       }
+    },
+    "infraCloud": {
+      "title": "云计算题库",
+      "description": "以 AWS 为例，通过分类、切换设置并观察结果来学习云计算。每个项目都有课程、动手练习和四选一练习题。无需账户，也不产生费用。",
+      "exams": {
+        "c1": "云概念",
+        "c2": "安全",
+        "c3": "技术与服务",
+        "c4": "费用与支持"
+      },
+      "problemsInJapanese": "课程、动手练习和题目均为日语。",
+      "examNote": "范围参考了 Amazon Web Services 公开的 AWS Certified Cloud Practitioner（CLF-C02）认证考试指南（2026年12月阅读）。Amazon Web Services、AWS 及各服务名称是 Amazon.com, Inc. 或其关联公司的商标。本页面为非官方页面，与 Amazon 无关，也未获其认可。未使用真实考题或市售教材。服务名称与价格可能变化。",
+      "units": {
+        "concepts": {
+          "title": "云的基础",
+          "items": {
+            "cloud": {
+              "title": "什么是云",
+              "topics": "按需租用、弹性、敏捷性、高可用性、云的六大优势、IaaS、PaaS、SaaS"
+            },
+            "economics": {
+              "title": "成本观念的变化",
+              "topics": "固定成本与可变成本、自建设备的成本、合理调整规模、自带许可（BYOL）、规模经济、自动化"
+            },
+            "well-architected": {
+              "title": "良好设计的六大支柱",
+              "topics": "卓越运营、安全性、可靠性、性能效率、成本优化、可持续性及其区别"
+            },
+            "migration": {
+              "title": "迁移到云",
+              "topics": "七种迁移策略、云采用框架（CAF）的六个视角、服务器迁移（MGN）、数据库迁移（DMS、SCT）"
+            }
+          }
+        },
+        "foundation": {
+          "title": "全球基础设施与使用入口",
+          "items": {
+            "regions": {
+              "title": "区域与可用区",
+              "topics": "区域、可用区与边缘站点的关系、用多个可用区提高可用性、使用多个区域的理由、如何选择区域"
+            },
+            "access": {
+              "title": "操作云的四种方法",
+              "topics": "管理控制台、CLI、SDK 与 API、基础设施即代码（CloudFormation）、云、混合与本地部署、AWS Outposts"
+            }
+          }
+        },
+        "compute": {
+          "title": "运行程序",
+          "items": {
+            "ec2": {
+              "title": "租用虚拟服务器（EC2）",
+              "topics": "实例与 AMI、实例类型的读法、通用型、计算优化型、内存优化型、存储优化型、加速计算型"
+            },
+            "scaling": {
+              "title": "随需求扩展与收缩",
+              "topics": "Auto Scaling 的最小、期望与最大容量、负载均衡器与健康检查、横向与纵向扩展、分布到多个可用区"
+            },
+            "containers": {
+              "title": "运行容器（ECS、EKS）",
+              "topics": "容器与虚拟服务器的区别、Amazon ECS 与 Amazon EKS、镜像存放（ECR）、AWS Fargate"
+            },
+            "serverless": {
+              "title": "无需关心服务器的运行方式",
+              "topics": "AWS Lambda 的触发与计费、适合与不适合的工作、Elastic Beanstalk、Lightsail、AWS Batch"
+            }
+          }
+        },
+        "storage": {
+          "title": "存储数据",
+          "items": {
+            "s3": {
+              "title": "存放文件（S3）",
+              "topics": "对象存储的概念、存储桶与键、持久性与可用性、版本控制、阻止公开访问、适用场景"
+            },
+            "storage-classes": {
+              "title": "按使用频率选择存储",
+              "topics": "S3 存储类、取回时间与费用、最短存储期限、生命周期规则、Intelligent-Tiering"
+            },
+            "disks": {
+              "title": "服务器磁盘与共享文件夹",
+              "topics": "块、文件与对象存储的区别、EBS 与快照、实例存储、EFS、FSx"
+            },
+            "backup": {
+              "title": "备份与连接本地存储",
+              "topics": "AWS Backup、恢复目标（RPO、RTO）、AWS Elastic Disaster Recovery、AWS Storage Gateway 的三种类型"
+            }
+          }
+        },
+        "network": {
+          "title": "连接",
+          "items": {
+            "vpc": {
+              "title": "专属网络（VPC）",
+              "topics": "VPC 与子网、路由表、互联网网关、公有与私有、NAT 网关"
+            },
+            "firewalls": {
+              "title": "两道守卫",
+              "topics": "安全组与网络 ACL、有状态与无状态、允许与拒绝、连接失败时的排查"
+            },
+            "delivery": {
+              "title": "就近快速分发",
+              "topics": "Amazon Route 53 的作用与路由策略、Amazon CloudFront 与边缘站点、与 AWS Global Accelerator 的区别"
+            },
+            "connections": {
+              "title": "连接办公室与其他 VPC",
+              "topics": "AWS Site-to-Site VPN 与 Client VPN、AWS Direct Connect、AWS Transit Gateway、AWS PrivateLink、Amazon API Gateway"
+            }
+          }
+        },
+        "database": {
+          "title": "数据库",
+          "items": {
+            "relational": {
+              "title": "关系数据库（RDS、Aurora）",
+              "topics": "自行安装还是托管、Amazon RDS 负责的工作、多可用区与只读副本的区别、Amazon Aurora、与 Amazon Redshift 的取舍"
+            },
+            "nosql": {
+              "title": "非关系数据库",
+              "topics": "按键查询的 DynamoDB、内存中的 ElastiCache、文档型 DocumentDB、图数据库 Neptune、按用途选择"
+            }
+          }
+        },
+        "security": {
+          "title": "安全",
+          "items": {
+            "responsibility": {
+              "title": "责任的分界",
+              "topics": "责任共担模型、AWS 与客户的责任、随服务变化的边界（EC2、RDS、Lambda、S3）、共同控制"
+            },
+            "iam": {
+              "title": "谁可以做什么（IAM）",
+              "topics": "用户、组、角色与策略、策略的读法、拒绝优先、最小权限、托管策略与自定义策略"
+            },
+            "root": {
+              "title": "保护根用户与密钥",
+              "topics": "只有根用户能做的事、多重身份验证（MFA）、访问密钥的管理、密码策略、机密的存放（Secrets Manager、Parameter Store）"
+            },
+            "sign-in": {
+              "title": "让员工与应用用户登录",
+              "topics": "AWS IAM Identity Center、联合身份、跨账户角色、Amazon Cognito、AWS Directory Service"
+            },
+            "encryption": {
+              "title": "加密与密钥",
+              "topics": "静态加密与传输加密、AWS KMS、AWS CloudHSM、AWS Certificate Manager、谁持有密钥"
+            },
+            "protection": {
+              "title": "在入口阻止攻击",
+              "topics": "AWS Shield 与 DDoS、AWS WAF、AWS Firewall Manager、Marketplace 的第三方产品、攻击与工具的对应"
+            },
+            "detection": {
+              "title": "发现危险迹象",
+              "topics": "Amazon GuardDuty、Amazon Inspector、Amazon Macie、Amazon Detective、AWS Security Hub 的分工"
+            },
+            "compliance": {
+              "title": "证明合规",
+              "topics": "AWS Artifact、因国家与行业而异的要求、记录与变更历史（AWS CloudTrail、AWS Config）、安全信息的查找"
+            }
+          }
+        },
+        "operations": {
+          "title": "监控、统筹与自动化",
+          "items": {
+            "monitoring": {
+              "title": "监控运行情况",
+              "topics": "Amazon CloudWatch 的指标、日志与告警、与 AWS CloudTrail 的区别、AWS X-Ray、AWS Health Dashboard"
+            },
+            "organizations": {
+              "title": "统一管理多个账户",
+              "topics": "AWS Organizations 与 SCP、AWS Control Tower、AWS Service Catalog、AWS License Manager、AWS RAM、Service Quotas"
+            },
+            "automation": {
+              "title": "不重复劳动",
+              "topics": "AWS CloudFormation、AWS Systems Manager、AWS CodeBuild 与 AWS CodePipeline、一次性与可重复的工作"
+            }
+          }
+        },
+        "services": {
+          "title": "组合服务",
+          "items": {
+            "messaging": {
+              "title": "传递任务",
+              "topics": "队列 Amazon SQS、通知 Amazon SNS、事件 Amazon EventBridge、流程 AWS Step Functions、松耦合"
+            },
+            "analytics": {
+              "title": "收集与分析数据",
+              "topics": "Amazon Athena、AWS Glue、Amazon Kinesis、Amazon Redshift、Amazon EMR、Amazon OpenSearch Service、可视化 AWS Quick Sight"
+            },
+            "ai": {
+              "title": "使用现成的 AI",
+              "topics": "文本、语音与图像 AI 服务（Comprehend、Translate、Transcribe、Polly、Lex、Rekognition、Textract）、Amazon SageMaker AI、Amazon Q"
+            },
+            "applications": {
+              "title": "办公工具、桌面与物联网",
+              "topics": "Amazon Connect、Amazon SES、Amazon WorkSpaces 系列、AWS Amplify、AWS IoT Core"
+            }
+          }
+        },
+        "billing": {
+          "title": "费用与支持",
+          "items": {
+            "purchasing": {
+              "title": "服务器的购买方式",
+              "topics": "按需、预留实例、Savings Plans、Spot、专用主机与专用实例、容量预留"
+            },
+            "charges": {
+              "title": "费用由什么构成",
+              "topics": "运行时间、存储量、流出数据、流入与流出、跨可用区与区域的流量、免费范围"
+            },
+            "cost-tools": {
+              "title": "及时发现超支",
+              "topics": "AWS Pricing Calculator、AWS Budgets、AWS Cost Explorer、成本分配标签、使用情况报告、合并账单"
+            },
+            "support": {
+              "title": "遇到问题时的求助渠道",
+              "topics": "支持计划的区别（Basic、Business Support+、Enterprise、Unified Operations）、响应时间、技术客户经理（TAM）、AWS Trusted Advisor、AWS Compute Optimizer"
+            },
+            "resources": {
+              "title": "查询、委托与举报",
+              "topics": "官方文档、AWS re:Post、知识中心、规范性指导、AWS Marketplace、合作伙伴与专家、举报滥用"
+            }
+          }
+        }
+      }
     }
   }
 }

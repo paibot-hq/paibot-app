@@ -59,6 +59,12 @@ export default [
     route('infra/network/test/:test', 'tools/infra/network/test.tsx'),
     route('infra/network/:unit/:item', 'tools/infra/network/item.tsx'),
     route('infra/network/:unit/:item/:set', 'tools/infra/network/set.tsx'),
+    // The cloud (src/tools/infra/cloud/catalog.ts), the same.
+    route('infra/cloud', 'tools/infra/cloud/route.tsx'),
+    route('infra/cloud/test', 'tools/infra/cloud/tests.tsx'),
+    route('infra/cloud/test/:test', 'tools/infra/cloud/test.tsx'),
+    route('infra/cloud/:unit/:item', 'tools/infra/cloud/item.tsx'),
+    route('infra/cloud/:unit/:item/:set', 'tools/infra/cloud/set.tsx'),
     // Workshops (src/tools/workshop/catalog.ts): a trial, not in the app catalog either.
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),

@@ -1,7 +1,7 @@
-"""Move the practice problems of the Linux book (or, with --book network first, of the network book) between their drafts and the banks
+"""Move the practice problems of the Linux book (or, with --book network or --book cloud first, of that book) between their drafts and the banks
 (src/tools/infra/<book>/data/<unit>.json).
 
-A draft is .infra-work/<unit>/<item>.json (.infra-work/network/<unit>/<item>.json): {"problems": [five of {tier, question, blocks?, choices, answerIndex, explanation, check?}]}.
+A draft is .infra-work/<unit>/<item>.json (.infra-work/<book>/<unit>/<item>.json): {"problems": [five of {tier, question, blocks?, choices, answerIndex, explanation, check?}]}.
 
     python3 scripts/infra/bank.py put unit/item ...       write the drafts into the bank as set 1 (ids by the catalog's order), unpublished
     python3 scripts/infra/bank.py blind unit/item ...     print the problems as a solver sees them: no answers, explanations or checks
