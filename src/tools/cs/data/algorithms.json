@@ -1,3 +1,164 @@
 {
-  "problems": []
+  "problems": [
+    {
+      "id": "algorithms-006",
+      "item": "searching",
+      "setId": "1",
+      "position": 1,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "2分探索を使う前提として、必ず満たされていなければならない条件はどれか。",
+      "choices": [
+        "要素の数が2のべき乗である",
+        "要素が決まった順に整列している",
+        "同じ値の要素が1つもない",
+        "探す値が必ず含まれている"
+      ],
+      "answerIndex": 1,
+      "explanation": "2分探索は、中央の要素との大小で「片側には無い」と判断して範囲を捨てます。この判断は、要素が整列しているときだけ正しくなります。要素の数はいくつでもよく、同じ値があっても、探す値が無くても動きます（無ければ範囲が空になって終わります）。"
+    },
+    {
+      "id": "algorithms-007",
+      "item": "searching",
+      "setId": "1",
+      "position": 2,
+      "tier": 1,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "整列済みの 1,000 件のデータを2分探索で探す。中央の要素と比べることを1回と数えるとき、比較回数は最大で何回か。",
+      "choices": [
+        "9",
+        "10",
+        "500",
+        "1000"
+      ],
+      "answerIndex": 1,
+      "explanation": "最大の比較回数は $\\lfloor \\log_2 n \\rfloor + 1$ です。$2^9 = 512$、$2^{10} = 1024$ なので $\\lfloor \\log_2 1000 \\rfloor = 9$、1を足して10回です。$n/2$ の500回や $n$ の1000回は、候補を毎回半分に減らすことを使っていない数え方です。",
+      "check": {
+        "expr": "floor(log2(1000)) + 1",
+        "values": [
+          9,
+          10,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "algorithms-008",
+      "item": "searching",
+      "setId": "1",
+      "position": 3,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "関数 binarySearch を binarySearch({4, 9, 15, 22, 30, 41, 58, 63}, 41) として呼び出した。6行目で mid に代入される値を、順に並べたものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      low ← mid ＋ 1\n    else\n      high ← mid － 1\n    endif\n  endwhile\n  return －1  // 見つからない",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "4, 6",
+        "5, 7, 6",
+        "4, 7, 6",
+        "4, 5, 6"
+      ],
+      "answerIndex": 0,
+      "explanation": "最初は low = 1、high = 8 なので mid は $9 \\div 2$ の商で 4 です。4番目の 22 は 41 より小さいので low が 5 になり、mid は $(5 + 8) \\div 2$ の商で 6 です。6番目は 41 なので、ここで見つかります。切り上げで計算すると 5 から始まる並びになり、プログラムの動きと合いません。",
+      "check": {
+        "kind": "run",
+        "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    mid を出力する\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      low ← mid ＋ 1\n    else\n      high ← mid － 1\n    endif\n  endwhile\n  return －1  // 見つからない",
+        "main": "整数型: r ← binarySearch({4, 9, 15, 22, 30, 41, 58, 63}, 41)"
+      }
+    },
+    {
+      "id": "algorithms-009",
+      "item": "searching",
+      "setId": "1",
+      "position": 4,
+      "tier": 2,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "次の関数は、昇順に整列された配列 data から target を2分探索で探し、見つかった要素番号を返す。見つからなければ －1 を返す。空欄 a、b に入れる組合せとして正しいものはどれか。ここで、配列の要素番号は1から始まる。",
+      "blocks": [
+        {
+          "code": "○整数型: binarySearch(整数型の配列: data, 整数型: target)\n  整数型: low, high, mid\n  low ← 1\n  high ← dataの要素数\n  while (low ≦ high)\n    mid ← (low ＋ high) ÷ 2 の商\n    if (data[mid] ＝ target)\n      return mid\n    elseif (data[mid] ＜ target)\n      ［ a ］\n    else\n      ［ b ］\n    endif\n  endwhile\n  return －1  // 見つからない",
+          "lang": "pseudo"
+        }
+      ],
+      "choices": [
+        "a：low ← mid、b：high ← mid",
+        "a：low ← mid ＋ 1、b：high ← mid － 1",
+        "a：high ← mid － 1、b：low ← mid ＋ 1",
+        "a：low ← mid ＋ 1、b：low ← mid － 1"
+      ],
+      "answerIndex": 1,
+      "explanation": "9行目の条件が成り立つのは、中央の値が目当てより小さいときです。目当ては右側にあるので low を mid の1つ右へ動かし、そうでなければ high を1つ左へ動かします。low ← mid では中央の要素が範囲に残り、くり返しが終わらなくなることがあります。a と b を逆にすると、目当てのある側を捨ててしまいます。",
+      "check": {
+        "kind": "fill",
+        "fills": [
+          {
+            "a": "low ← mid",
+            "b": "high ← mid"
+          },
+          {
+            "a": "low ← mid ＋ 1",
+            "b": "high ← mid － 1"
+          },
+          {
+            "a": "high ← mid － 1",
+            "b": "low ← mid ＋ 1"
+          },
+          {
+            "a": "low ← mid ＋ 1",
+            "b": "low ← mid － 1"
+          }
+        ],
+        "tests": [
+          {
+            "main": "binarySearch({1, 3, 5, 7, 9}, 9) を出力する",
+            "out": "5"
+          },
+          {
+            "main": "binarySearch({1, 3, 5, 7, 9}, 1) を出力する",
+            "out": "1"
+          },
+          {
+            "main": "binarySearch({1, 3, 5, 7}, 6) を出力する",
+            "out": "-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "algorithms-010",
+      "item": "searching",
+      "setId": "1",
+      "position": 5,
+      "tier": 3,
+      "published": true,
+      "reviewedAt": "2026-12-22",
+      "question": "整列していない 1,024 件のデータに対し、異なる値の探索を $m$ 回行う。方法Aは毎回線形探索をし、1回の探索で平均 512 回比べる。方法Bは最初に1度だけ整列し（比較 10,240 回）、その後は毎回2分探索をし、1回の探索で 10 回比べるとする。比較回数の合計で、方法Bが方法Aより少なくなる最小の $m$ はどれか。",
+      "choices": [
+        "11",
+        "20",
+        "21",
+        "512"
+      ],
+      "answerIndex": 2,
+      "explanation": "方法Aは $512m$ 回、方法Bは $10240 + 10m$ 回です。$512m > 10240 + 10m$ を解くと $502m > 10240$、$m > 20.39\\ldots$ なので、最小の $m$ は 21 です。20 では方法Aが 10,240 回、方法Bが 10,440 回で、まだ方法Aのほうが少なくなります。探す回数が多いほど、最初に整列する手間を取り返せます。",
+      "check": {
+        "expr": "floor(10240 / (512 - 10)) + 1",
+        "values": [
+          11,
+          20,
+          21,
+          512
+        ]
+      }
+    }
+  ]
 }

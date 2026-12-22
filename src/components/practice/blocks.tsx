@@ -1,0 +1,38 @@
+import MathText from '../math-text';
+import type { PracticeBlock } from '../../lib/practice';
+import styles from './blocks.module.css';
+
+// The programs and tables of a problem or a lesson (lib/practice.ts PracticeBlock). A program is monospaced, scrolls sideways when
+// a line is longer than the column, and has line numbers when it is pseudocode or longer than a few lines, so that the text can
+// say "7行目". A blank to fill in, ［ a ］, is boxed.
+export default function PracticeBlocks({ blocks }: { blocks?: PracticeBlock[] }) {
+  return blocks?.map((block, index) => 'code' in block ? <Code key={index} block={block} /> : <Table key={index} block={block} />);
+}
+
+const Caption = ({ text }: { text?: string }) => text ? <figcaption className={styles.caption}><MathText text={text} /></figcaption> : null;
+
+function Code({ block }: { block: Extract<PracticeBlock, { code: string }> }) {
+  const lines = block.code.split('\n');
+  const numbered = lines.length > 1 && (block.lang === 'pseudo' || lines.length > 4) && block.lang !== 'text';
+  return <figure className={styles.block}>
+    <Caption text={block.caption} />
+    <pre className={styles.code} data-numbered={numbered || undefined} tabIndex={0}><code>
+      {lines.map((line, at) => <span key={at} className={styles.line}>
+        {numbered && <span className={styles.number} aria-hidden="true">{at + 1}</span>}
+        <span>{line.split(/(［[^［］]{1,5}］)/).map((part, i) => i % 2 ? <b key={i} className={styles.blank}>{part.slice(1, -1).trim()}</b> : part)}{'\n'}</span>
+      </span>)}
+    </code></pre>
+  </figure>;
+}
+
+function Table({ block }: { block: Extract<PracticeBlock, { table: string[][] }> }) {
+  const head = block.head === false ? null : block.table[0];
+  const rows = head ? block.table.slice(1) : block.table;
+  return <figure className={styles.block}>
+    <Caption text={block.caption} />
+    <div className={styles.scroll} tabIndex={0}><table className={styles.table}>
+      {head && <thead><tr>{head.map((cell, at) => <th key={at} scope="col"><MathText text={cell} /></th>)}</tr></thead>}
+      <tbody>{rows.map((row, at) => <tr key={at}>{row.map((cell, i) => <td key={i}><MathText text={cell} /></td>)}</tr>)}</tbody>
+    </table></div>
+  </figure>;
+}

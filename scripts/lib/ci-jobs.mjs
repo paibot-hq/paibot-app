@@ -5,11 +5,11 @@
 //            (domain, site-check), tests/e2e/{access,environments,whois,site-check}.mjs
 //   browser: the preview checks (smoke, catalog, tools, quiz-browser) and the local D1 imports they use
 //   sympy:   SymPy re-deriving every math answer (scripts/verify_math.py) and the lessons' math (verify_lessons.py), and the AI and data
-//            science answers recomputed (verify_ds.py), which read only the banks, the lessons, the ai-ds catalog, themselves and their Python setup
+//            science and computer science answers recomputed (verify_ds.py, verify_cs.py), which read only the banks, the lessons, the books' catalogs, themselves and their Python setup
 export const SERVER_TOOLS = ['domain', 'site-check'];
 // Libraries the checks import that affected-tools.mjs treats as tooling.
 const SHARED = /^scripts\/(lib\/access\.mjs|import-math\.mjs|import-quiz\.mjs|import-breaches\.mjs|validate-.*)$/;
-const SYMPY = /^(src\/data\/(math-[^/]*|item-lessons)\.json|src\/tools\/ai-ds\/(data\/[^/]*\.json|lessons\.json|catalog\.ts)|scripts\/verify_(math|lessons|ds)\.py|tests\/unit\/test_verify_(math|lessons|ds)\.py|pyproject\.toml|uv\.lock|\.python-version|\.github\/workflows\/app\.yml)$/;
+const SYMPY = /^(src\/data\/(math-[^/]*|item-lessons)\.json|src\/tools\/ai-ds\/(data\/[^/]*\.json|lessons\.json|catalog\.ts)|src\/tools\/cs\/(data\/[^/]*\.json|lessons\/.*\.json|catalog\.ts)|scripts\/(verify_(math|lessons|ds|cs)|pseudo|cs_checks\/[^/]*)\.py|tests\/unit\/test_verify_(math|lessons|ds|cs)\.py|pyproject\.toml|uv\.lock|\.python-version|\.github\/workflows\/app\.yml)$/;
 
 export function jobsNeeded({ affected, files }) {
   const slugs = affected === 'all' ? [] : affected.split(',').filter(Boolean);

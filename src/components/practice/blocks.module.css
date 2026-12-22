@@ -1,0 +1,14 @@
+/* Programs and tables in a problem or a lesson (blocks.tsx): as wide as the column, scrolling sideways inside themselves on a phone. */
+.block { width: 100%; min-width: 0; margin: .9rem 0 0; text-align: left; }
+.caption { margin: 0 0 .3rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.code { margin: 0; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK JP", "BIZ UDGothic", "MS Gothic", monospace; font-size: .88rem; line-height: 1.65; white-space: pre; tab-size: 2; overflow-wrap: normal; }
+.code code { display: block; width: max-content; min-width: 100%; font: inherit; }
+.line { display: flex; }
+.number { flex: 0 0 auto; width: 1.6em; margin-right: .9em; text-align: right; color: var(--muted); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums; }
+.blank { display: inline-block; min-width: 3.4em; margin: 0 .1em; border: 1.5px solid var(--accent); border-radius: 4px; color: var(--accent); text-align: center; line-height: 1.35; }
+.scroll { overflow-x: auto; }
+.table { border-collapse: collapse; margin: 0; font-size: .92rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: .35rem .7rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.table th { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight: 600; }
+.code:focus-visible, .scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

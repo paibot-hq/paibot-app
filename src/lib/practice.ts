@@ -18,8 +18,14 @@ export interface PracticeBook<E extends string = string> {
   tests?: boolean;
 }
 
+// What running text cannot hold: a program (or SQL, a command's output, ...) in a monospaced box, pseudocode with its line numbers,
+// or a table of texts ($...$ TeX allowed in a cell; `head`: the first row is the heading). Drawn by components/practice/blocks.tsx.
+export type PracticeBlock =
+  | { code: string; lang: string; caption?: string }
+  | { table: string[][]; head?: boolean; caption?: string };
+
 // A problem as a bank keeps it: a question with four choices in Japanese, $...$ marking TeX. A calculation carries `check`,
-// which the book's verifier recomputes; only `published` problems (checked, then passed by a blind review) are served.
+// which the book's verifier recomputes (its form is the verifier's: scripts/verify_ds.py, verify_cs.py); only `published` problems (checked, then passed by a blind review) are served.
 export interface PracticeProblem {
   id: string;
   item: string;
@@ -29,12 +35,13 @@ export interface PracticeProblem {
   published: boolean;
   reviewedAt?: string;
   question: string;
+  blocks?: PracticeBlock[];
   choices: [string, string, string, string];
   answerIndex: number;
   explanation: string;
-  check?: { expr: string; values: [number, number, number, number]; tol?: number };
+  check?: Record<string, unknown>;
 }
-export interface PracticeQuestion { id: string; tier: number; question: string; choices: string[]; answerIndex: number; explanation: string }
+export interface PracticeQuestion { id: string; tier: number; question: string; blocks?: PracticeBlock[]; choices: string[]; answerIndex: number; explanation: string }
 export interface PracticeTestProblem { unit: string; item: string; question: PracticeQuestion }
 
 // The textbook text of an item page, in two layers (Japanese for the books; math has it in ja, en and zh). つかむ: a hook (a concrete question), then 3-7 steps of one idea
@@ -52,17 +59,17 @@ export interface PracticeLessonDemo { id: string; spec?: string }
 // paragraph (before the demo), in a formal section after the formulas, in an example under the question.
 export type PracticeLessonFigure = { caption: string } & Record<string, unknown>;
 export interface PracticeLessonStep {
-  heading: string; paragraphs: string[]; figures?: PracticeLessonFigure[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick;
+  heading: string; paragraphs: string[]; blocks?: PracticeBlock[]; figures?: PracticeLessonFigure[]; demo: PracticeLessonDemo | null; quick: PracticeLessonQuick;
 }
 export type PracticeLessonFold = 'derivation' | 'advanced';
 // `back` marks a section whose first paragraph ties it to the つかむ layer ("さっきの…は、正確には…"). A lesson in Japanese can
 // leave it out (the page sees "さっき"); a translated one carries it, since the words differ.
 export interface PracticeLessonFormal {
-  heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; after?: string[];
+  heading: string; fold: PracticeLessonFold | null; paragraphs: string[]; formulas?: string[]; blocks?: PracticeBlock[]; after?: string[];
   figures?: PracticeLessonFigure[]; back?: boolean;
 }
 export interface PracticeLessonExample {
-  prompt: string; steps: string[]; answer: string; figure?: PracticeLessonFigure; check?: { expr: string; value: number; tol?: number };
+  prompt: string; blocks?: PracticeBlock[]; steps: string[]; answer: string; figure?: PracticeLessonFigure; check?: Record<string, unknown>;
 }
 // The marks a paragraph of the きっちり layer can start with, in each language a lesson is written in: a common mistake (set off
 // as such), and, in `after`, a derivation or what goes further (folded away). The page shows its own labels for them.
@@ -97,21 +104,24 @@ export const unpublishedPath = (slug: string) => {
   return (pathname: string) => pattern.test(pathname);
 };
 
+// A problem as the page gets it, without what only the checks need.
+const questionOf = ({ id, tier, question, blocks, choices, answerIndex, explanation }: PracticeProblem): PracticeQuestion =>
+  ({ id, tier, question, ...(blocks && { blocks }), choices, answerIndex, explanation });
+
 // The banks of a book, from import.meta.glob('./data/*.json') in its folder.
 export function practiceBanks(banks: Record<string, { problems: PracticeProblem[] }>) {
   const bankOf = (unit: string) => banks[`./data/${unit}.json`]?.problems ?? [];
   return {
-    // A set's published problems in order, without what only the checks need.
+    // A set's published problems in order.
     set(unit: string, item: string, setId: string): PracticeQuestion[] {
       return bankOf(unit).filter(p => p.item === item && p.setId === setId && p.published).sort((a, b) => a.position - b.position)
-        .map(({ id, tier, question, choices, answerIndex, explanation }) => ({ id, tier, question, choices, answerIndex, explanation }));
+        .map(questionOf);
     },
     // Every published problem, with the unit and item it belongs to, for the tests (testData).
     pool(): PracticeTestProblem[] {
       return Object.entries(banks).flatMap(([path, bank]) => {
         const unit = path.slice('./data/'.length, -'.json'.length);
-        return bank.problems.filter(p => p.published).map(({ id, item, tier, question, choices, answerIndex, explanation }) =>
-          ({ unit, item, question: { id, tier, question, choices, answerIndex, explanation } }));
+        return bank.problems.filter(p => p.published).map(p => ({ unit, item: p.item, question: questionOf(p) }));
       });
     },
     // "unit/item/set" of every set with published problems; the rest are shown as being prepared.
@@ -126,14 +136,14 @@ export function practiceBanks(banks: Record<string, { problems: PracticeProblem[
   };
 }
 
-// A reviewed lesson as the page shows it: without the demos' specs and the examples' checks, which only the checks read.
-export function practiceLesson(lessons: Record<string, PracticeLesson>, unit: string, item: string): PracticeLesson | null {
-  const lesson = lessons[`${unit}/${item}`];
+// A reviewed lesson as the page shows it: without the demos' specs and the checks, which only the checks read.
+export const practiceLesson = (lessons: Record<string, PracticeLesson>, unit: string, item: string) => shownLesson(lessons[`${unit}/${item}`]);
+export function shownLesson(lesson: PracticeLesson | undefined): PracticeLesson | null {
   if (!lesson?.reviewedAt) return null;
   return {
     ...lesson,
-    steps: lesson.steps.map(step => ({ ...step, demo: step.demo && { id: step.demo.id } })),
-    examples: lesson.examples.map(({ prompt, steps, answer, figure }) => figure ? { prompt, steps, answer, figure } : { prompt, steps, answer }),
+    steps: lesson.steps.map(({ quick: { q, choices, answer, why }, ...step }) => ({ ...step, demo: step.demo && { id: step.demo.id }, quick: { q, choices, answer, why } })),
+    examples: lesson.examples.map(({ check: _, ...example }) => example),
   };
 }
 
