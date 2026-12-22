@@ -69,7 +69,8 @@ function Quiz({ name, questions, passage, next, onFinish, onAgain }: {
     <p className={own.setName}>{name}</p>
     <ol className={`${quizStyles.track} ${own.track}`} aria-hidden="true">{questions.map((_, at) => <li key={at} data-state={at < results.length ? (results[at] ? 'correct' : 'other') : at === index ? 'current' : undefined} />)}</ol>
     <p className={own.count} aria-live="polite">{index + 1} / {questions.length}</p>
-    {question.type === 'read' && passage && <Passage passage={passage} speech={speech} />}
+    {/* The text is open for the first question; after that it is folded, a tap away, so that the question is in sight. */}
+    {question.type === 'read' && passage && <details key={`text-${index}`} className={own.text} open={index === 0}><summary>文章を{index === 0 ? '読む' : 'もう一度読む'}</summary><Passage passage={passage} speech={speech} /></details>}
     {question.type === 'order'
       ? <Order key={index} question={question} answered={answered} onAnswer={answer} />
       : <Pick key={index} question={question} answered={answered} onAnswer={answer} speech={speech} />}
