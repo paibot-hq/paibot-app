@@ -22,11 +22,11 @@ export function airFor(weather: Weather, cloud: number): Air {
   const wet = weather === "rain" || weather === "snow";
   return {
     cloud: sheet ? [cloud, wet ? 1.05 : 1.75, wet ? 1.1 : 0.9, wet ? 16 : 12] : [cloud * 0.9, 1.25, 1.35, 42],
-    high: weather === "clear" ? 0.35 : weather === "fair" ? 0.45 : weather === "cap" ? 0.8 : weather === "mist" ? 0.25 : 0,
+    high: weather === "clear" ? 0.35 : weather === "fair" ? 0.45 : weather === "cap" ? 0.5 : weather === "mist" ? 0.25 : 0,
     cap: weather === "cap" ? 1 : 0,
     sheet: sheet ? 1 : 0,
     haze: weather === "clear" ? 0.8 : wet ? 2 : 1.3,
-    fog: weather === "mist" ? [1.5, 0.06, 0.003, 0.8] : weather === "rain" ? [0.12, 0.5, 0.10, 0.25] : weather === "snow" ? [0.08, 0.5, 0.16, 0.25] : [0.02, 0.06, 0, 0.3],
+    fog: weather === "mist" ? [1.5, 0.06, 0.003, 0.8] : weather === "rain" ? [0.12, 0.5, 0.30, 0.2] : weather === "snow" ? [0.08, 0.5, 0.27, 0.2] : [0.02, 0.06, 0, 0.3],
     rain: weather === "rain" ? 1 : 0,
     snow: weather === "snow" ? 1 : 0,
     light: sheet ? 1 - 0.72 * cloud * (wet ? 1 : 0.85) : 1,

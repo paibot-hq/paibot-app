@@ -30,7 +30,8 @@ const NOISE_SIZE = 64;
 
 export function createScene(canvas: HTMLCanvasElement, start: SceneState, quality: Quality, onReady: () => void): Scene | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "low-power" });
-  if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return null;
+  const full = Boolean(gl?.getExtension("EXT_color_buffer_float"));
+  if (!gl || !(full || gl.getExtension("EXT_color_buffer_half_float"))) return null;
   gl.getExtension("OES_texture_float_linear");
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   const textures: WebGLTexture[] = [], buffers: WebGLFramebuffer[] = [], programs = new Map<string, Program>();
@@ -57,12 +58,12 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     return found;
   }
 
-  function texture(w: number, h: number, options: { repeatX?: boolean; repeat?: boolean; mips?: boolean; nearest?: boolean } = {}) {
+  function texture(w: number, h: number, options: { repeat?: boolean; mips?: boolean; nearest?: boolean; exact?: boolean } = {}) {
     const t = gl!.createTexture()!;
     textures.push(t);
     gl!.bindTexture(gl!.TEXTURE_2D, t);
     const levels = options.mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
-    gl!.texStorage2D(gl!.TEXTURE_2D, levels, gl!.RGBA16F, w, h);
+    gl!.texStorage2D(gl!.TEXTURE_2D, levels, options.exact && full ? gl!.RGBA32F : gl!.RGBA16F, w, h);
     const wrap = options.repeat ? gl!.REPEAT : gl!.CLAMP_TO_EDGE;
     gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, wrap);
     gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, wrap);
@@ -117,7 +118,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
   let clouds: Target[] = [], noise: WebGLTexture;
   try {
     trans = target(256, 64); multi = target(32, 32); sky = target(256, 256); ambient = target(5, 1, 1, { nearest: true });
-    heights = target(LW, HN, 1, { nearest: true }); ridge = target(LW, 1, 1, { nearest: true }); ground = target(LW, LH, 2, { nearest: true });
+    heights = target(LW, HN, 1, { nearest: true, exact: true }); ridge = target(LW, 1, 1, { nearest: true }); ground = target(LW, LH, 2, { nearest: true });
     shadow = target(LW / 2, LH / 2); lit = target(LW, LH, 1, { mips: true });
     clouds = [target(CW, CH), target(CW, CH), target(CW, CH)];
     waves = target(256, 256, 1, { repeat: true, mips: true });
@@ -169,7 +170,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
     light = {
       sunD: skyNow.sun.dir, moonD: skyNow.moon.dir,
       sunE: skyNow.sun.alt > -19 ? [exposure, exposure * 0.98, exposure * 0.95] : [0, 0, 0],
-      moonE: [moon, moon * 0.98, moon * 0.94],
+      moonE: [moon * 0.80, moon * 0.91, moon],
       nightSky: [0.42, 0.55, 0.85].map(c => c * NIGHT * 0.28 * exposure),
       haze: air.haze, tT: tex(trans), tM: tex(multi), tA: tex(ambient), tN: { tex: noise, d3: true },
       cl: air.cloud, cx: [air.high, air.cap, air.sheet], fog: air.fog,
@@ -222,7 +223,7 @@ export function createScene(canvas: HTMLCanvasElement, start: SceneState, qualit
       ...light, ...moving(), tG: tex(ground), tL: tex(lit), tK: tex(sky), tC0: tex(clouds[from]), tC1: tex(clouds[to]), tW: tex(waves),
       cmix: fade * fade * (3 - 2 * fade), size: [canvas.width, canvas.height], cam: [yaw, view.across, view.up, view.horizon], stars: skyNow.stars,
       moon: [Math.cos(skyNow.moon.limb), Math.sin(skyNow.moon.limb), skyNow.moon.phase, skyNow.moon.radius * 1.15],
-      wx: [air.rain, air.snow, state.wind, 0.35 + 1.5 * state.wind], still: state.moving ? 0 : 1,
+      wx: [air.rain, air.snow, state.wind, 0.07 + 1.7 * state.wind], still: state.moving ? 0 : 1,
     });
   }
   function fit() {

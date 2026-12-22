@@ -46,7 +46,8 @@ vec3 skyDir(vec2 uv){float v=uv.y*2.-1.;return dirOf((uv.x*2.-1.)*AZ*1.2*DEG,sig
 const AIR = `
 const float RG=6360.,RT=6460.;
 uniform float haze;
-const vec3 RAY=vec3(5.802,13.558,33.1)*1e-3;const vec3 OZO=vec3(.650,1.881,.085)*1e-3;
+// for the red, green and blue of a screen (about 610, 550 and 465 nm), not for single far-red light
+const vec3 RAY=vec3(7.2,13.2,29.5)*1e-3;const vec3 OZO=vec3(2.0,1.75,.12)*1.15e-3;
 void medium(float h,out vec3 sr,out float sm,out vec3 ext){
   float dr=exp(-h/8.),dm=exp(-h/1.2)*haze,o=max(0.,1.-abs(h-25.)/15.);
   sr=RAY*dr;sm=3.996e-3*dm;ext=sr+vec3(sm*1.11)+OZO*o;}
@@ -155,7 +156,7 @@ vec4 land(vec2 p,bool fine){
   float gully=1.-(g1*.45+g2*.33+g3*.22);
   h-=env*(.13*(1.-g1)+.060*(1.-g2)+.024*(1.-g3));
   h-=.10*smoothstep(.45,1.3,r)*exp(-r*.35)*exp(-pow((atan(u.y,u.x)-.12)/.085,2.)); // the great slide on the west side
-  h+=smoothstep(.5,2.,r)*(.020*fbm(q*3.1,4)+(fine?.009*fbm(q*17.,4):0.));
+  {vec2 down=vec2(atan(q.x,-q.y)*r,r*.22);h+=smoothstep(.5,2.,r)*(.026*fbm(down*3.1,4)+(fine?.006*fbm(down*17.,3):0.));} // ribs run downhill
   // Small old craters on the lower slopes.
   vec2 c=floor(q/2.6),k=h2(c+31.);vec2 cc=(c+.25+.5*k)*2.6;float cr=length(cc);
   if(k.x*k.y>.12&&cr>5.&&cr<12.)h+=(.05+.10*k.x)*exp(-pow(length(q-cc)/(.22+.2*k.y),2.));
@@ -189,7 +190,7 @@ vec4 land(vec2 p,bool fine){
     for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 g=ti+vec2(i,j);vec2 o=h2(g);float n=h1(g+57.);if(h1(g+23.)>woods)continue;
       float l=length(g+.15+.7*o-t)/.72;float v=n>.55?max(0.,1.-l)*1.35:sqrt(max(0.,1.-l*l));v*=.55+.65*o.x;if(v>best){best=v;id=n;}}
     if(best>.05){h+=best*mix(.0125,.0085,smoothstep(1.8,4.,d))*smoothstep(9.,6.,d);kind=1.;rnd=id;}
-  }else if(h<1.62){kind=1.;rnd=h1(p*30.);if(fine)h+=.010*gn(p*45.);}
+  }else if(h<1.62){kind=1.;rnd=h1(p*30.);if(fine)h+=.004*gn(p*45.);}
   return vec4(h,gully,kind,rnd);}
 float distAt(float i){return NEAR*pow(FAR/NEAR,i/float(HN-1));}
 `;
@@ -228,25 +229,26 @@ export const SHADOW = `${HEAD}${PANO}${LAND}uniform sampler2D tG,tH;uniform vec3
 float heightAt(vec2 p){float d=length(p),u=atan(p.x,p.y)/(2.*AZ*DEG)+.5;if(d<NEAR||d>FAR||abs(u-.5)>.5)return -1.;
   float v=log(d/NEAR)/log(FAR/NEAR);ivec2 s=textureSize(tH,0);float y=v*float(HN-1);ivec2 i=ivec2(u*float(s.x),int(y));
   float A=texelFetch(tH,clamp(i,ivec2(0),s-1),0).x,B=texelFetch(tH,clamp(i+ivec2(0,1),ivec2(0),s-1),0).x;return mix(A,B,fract(y));}
-float shade(vec3 p,vec3 l,float j){if(l.y<-.03)return 0.;float s=1.,t=.006+.0006*length(p.xz);
-  for(int i=0;i<44;i++){vec3 q=p+l*t*(.85+.3*j);if(q.y>2.95)break;float c=q.y-heightAt(q.xz);s=min(s,.5+c/(t*.014+.0015));if(s<=0.)return 0.;t*=1.16;}
+float shade(vec3 p,vec3 l,float j){if(l.y<-.03)return 0.;float s=1.,t=.010+.0014*length(p.xz);
+  for(int i=0;i<44;i++){vec3 q=p+l*t*(.85+.3*j);if(q.y>2.95)break;float c=q.y-heightAt(q.xz);s=min(s,.5+c/(t*.03+.0035));if(s<=0.)return 0.;t*=1.16;}
   s=sat(s);return s*s*(3.-2.*s);}
 void main(){vec2 uv=gl_FragCoord.xy/size;vec4 g=texture(tG,uv);if(g.w<=0.){o=vec4(1.);return;}
-  vec3 d=landDir(uv);vec3 p=vec3(0.,EYE,0.)+d/length(d.xz)*g.w;p+=g.xyz*.0006*g.w;float j=h1(gl_FragCoord.xy);
+  vec3 d=landDir(uv);vec3 p=vec3(0.,EYE,0.)+d/length(d.xz)*g.w;p+=g.xyz*.0011*g.w;float j=h1(gl_FragCoord.xy);
   o=vec4(shade(p,sunD,j),moonD.y>0.?shade(p,moonD,j):0.,0.,1.);}`;
 
 const CLOUD = `
 uniform sampler3D tN;uniform vec4 cl;uniform vec3 cx;uniform vec2 drift;uniform float time;
 // cl: cover 0..1, base, thickness, density per km; cx: high thin cloud, cap cloud, softness (0 heaps, 1 sheet)
 float coverAt(vec2 p){p+=drift;float a=texture(tN,vec3(p/46.,.13)).a,b=texture(tN,vec3(p/17.,.61)).a;
-  float m=a*.62+b*.38;return sat((m-.5)*3.0*(1.-.6*cx.z)+cl.x*1.75-.42);}
+  float m=a*.62+b*.38;return sat((m-.5)*3.0*(1.-.6*cx.z)+cl.x*1.75-.30);}
 float density(vec3 p,float c,bool fine){float y=(p.y-cl.y)/cl.z;if(y<0.||y>1.||c<=0.)return 0.;
-  vec3 q=vec3(p.xz+drift,p.y-time*.00012).xzy;float top=mix(.35+.65*c,1.,cx.z);
-  float shape=smoothstep(0.,.10,y)*(1.-smoothstep(top*.45,top,y));
-  float n=texture(tN,q/vec3(6.2,5.,6.2)).r;n=mix(n,texture(tN,q/2.3+.31).r,.30);
-  float d=sat((n*mix(1.,.8,cx.z)+.10-(1.-c*shape*.98))/max(c*shape,.05))*step(.01,shape);
-  if(fine&&d>0.){vec4 e=texture(tN,q/.83);float f=e.g*.6+e.b*.4;f=mix(1.-f,f,sat(y*4.));vec4 e2=texture(tN,q/.29+.2);f=mix(f,e2.g*.55+e2.b*.45,.38);d=sat(d-f*.46*(1.-d)*(1.-.6*cx.z));}
-  return d*cl.w*(.35+.65*y+.3*cx.z);}
+  vec3 q=vec3(p.xz+drift,p.y-time*.00012).xzy;float top=mix(.30+.70*c,1.,cx.z);
+  float shape=smoothstep(0.,.09,y)*(1.-smoothstep(top*.35,top,y));if(shape<=.01)return 0.;
+  float n=mix(texture(tN,q/vec3(6.2,5.,6.2)).r,texture(tN,q/1.9+.31).r,.36);
+  float e=n*mix(1.,.8,cx.z)+.10-(1.-c*shape*.98);if(e<=0.)return 0.;
+  if(fine){vec4 u=texture(tN,q/.74),v=texture(tN,q/.23+.2);float f=1.-(u.g*.45+u.b*.27+v.g*.18+v.b*.10);f=mix(1.-f,f,sat(y*5.));
+    e-=f*mix(.26,.10,cx.z);if(e<=0.)return 0.;}
+  return sat(e*mix(5.,2.6,cx.z))*cl.w*(.40+.60*y+.3*cx.z);}
 `;
 
 // How much of the sun gets through the clouds to a place on the land.
@@ -258,6 +260,8 @@ const FOG = `
 uniform vec4 fog; // extinction per km at the lake, scale height km, extinction everywhere, patchiness
 float fogTau(float d,vec3 dir){float s=dir.y;float h=fog.y;float k=abs(s)<1e-4?d:(1.-exp(-max(d*s,-.2)/h))*h/s;
   return fog.x*exp(-EYE/h)*max(k,0.)+fog.z*min(d,mix(9.,2.5,sat(s*3.)));}
+float mistAt(vec3 d){if(fog.w<=0.)return 1.;float a=azOf(d);vec4 e=texture(tN,vec3(a*1.7+time*.0009,d.y*2.4-time*.0002,time*.0005)),g=texture(tN,vec3(a*5.3+time*.0021,d.y*7.,.4+time*.0008));
+  return max(.38,1.+fog.w*((e.a*.65+g.a*.35)*2.-1.)*2.2);}
 vec3 fogLight(vec3 dir,vec3 sunC,vec3 moonC){float c=max(dot(dir,sunD),0.),m=max(dot(dir,moonD),0.);
   return grey(ambMean(),cl.x*cx.z)*.95+sunC*(.045+.10*pow(c,6.))*(1.-.8*cl.x)+moonC*(.045+.1*pow(m,6.));}
 `;
@@ -270,10 +274,10 @@ float vn(vec2 p){return texture(tN,vec3(p,.37)).a;}
 void main(){vec2 uv=gl_FragCoord.xy/size;ivec2 ip=ivec2(gl_FragCoord.xy);vec4 g=texelFetch(tG,ip,0),b=texelFetch(tB,ip,0);
   if(g.w<=0.){o=vec4(0.);return;}
   float d=g.w,cover=sat(fract(b.z)/.45),kind=floor(b.z),y=b.x+d*d/14600.;vec3 dir=landDir(uv);vec3 p=vec3(0.,EYE,0.)+dir/length(dir.xz)*d;p.y=y;
-  vec3 n=g.xyz;float r=length(p.xz-SUMMIT),n1=vn(p.xz*.6),n2=vn(p.xz*2.7);
+  vec3 n=g.xyz;float r=length(p.xz-SUMMIT),n1=vn(p.xz*.17)*.6+vn(mat2(.8,.6,-.6,.8)*p.xz*.39)*.4,n2=vn(mat2(.6,.8,-.8,.6)*p.xz*.71)*.45+vn(mat2(.28,-.96,.96,.28)*p.xz*1.93)*.35+vn(p.xz*5.1)*.20;
   // What it is made of.
-  vec3 ever=vec3(.020,.034,.016),leaf=mix(vec3(.045,.075,.020),vec3(.13,.060,.018),season.y);leaf=mix(leaf,vec3(.075,.062,.050),season.z);
-  float evergreen=kind>.5&&d<9.?step(.55,b.w):smoothstep(.42,.60,n2+.25*(n1-.5));
+  vec3 ever=vec3(.020,.034,.016),leaf=mix(vec3(.052,.078,.018),vec3(.13,.060,.018),season.y);leaf=mix(leaf,vec3(.075,.062,.050),season.z);
+  float evergreen=kind>.5&&d<9.?step(.55,b.w):smoothstep(.36,.66,n2+.5*(n1-.5)+.12*(y-.7));
   vec3 wood=mix(leaf,ever,evergreen)*(.75+.5*(d<9.?fract(b.w*7.3):n1));
   vec3 rock=mix(vec3(.115,.082,.068),vec3(.070,.062,.060),sat(n1*1.6-.3))*(.8+.45*n2);
   vec3 low=mix(vec3(.10,.095,.065),vec3(.065,.090,.035),(1.-season.z)*.8);
@@ -302,11 +306,11 @@ void main(){vec2 uv=gl_FragCoord.xy/size;ivec2 ip=ivec2(gl_FragCoord.xy);vec4 g=
     float on=step(h1(wi+floor(b.w*999.)),town.y*(.4+fract(b.w*3.1)))*step(.22,wf.x)*step(wf.x,.85)*step(.25,wf.y);
     float warm=fract(b.w*17.+h1(wi)*.4);c+=town.x*on*mix(vec3(1.,.60,.26),vec3(.95,.93,.82),warm*warm)*(.25+.75*h1(wi+3.));}
   // The air in between: blue haze from the sky behind it, then mist.
-  vec3 kE=(RAY+3.996e-3*haze*1.5)*exp(-y*.18);vec3 T=exp(-kE*d*vec3(.92));
+  vec3 kE=(RAY+3.996e-3*haze*1.5)*exp(-y*.18);vec3 T=exp(-kE*d*.78);
   vec3 behind=texture(tK,skyUv(normalize(vec3(dir.x,max(dir.y,.02),dir.z)))).rgb;behind=grey(behind,dull)*mix(1.,.62,dull);
   c=c*T+behind*(1.-T);
-  float patchy=1.+fog.w*(texture(tN,vec3(azOf(dir)*2.6+time*.0011,b.x*2.1,time*.0004+d*.05)).a*2.-1.)*1.5;
-  float F=exp(-fogTau(d,dir)*max(patchy,.05));c=c*F+fogLight(dir,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-F);
+  float patchy=mistAt(dir);
+  float F=exp(-fogTau(d,dir)*patchy);c=c*F+fogLight(dir,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-F);
   o=vec4(c*cover,cover);}`;
 
 // Clouds, seen up to the land in front of them. rgb = their light, a = what passes through.
@@ -314,40 +318,44 @@ export const CLOUDS = `${HEAD}${PANO}${AIR}${AIR_LOOK}${LIGHTS}${AMB_LOOK}${CLOU
 uniform sampler2D tG,tK;uniform vec2 size;uniform int steps;out vec4 o;
 float hg(float c,float g){return (1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*c,1.5));}
 float ph(float c){return .72*hg(c,.62)+.28*hg(c,-.22);}
-float cap(vec3 p){vec3 q=p-vec3(SUMMIT.x+.15,3.13,SUMMIT.y);float r=length(q.xz*vec2(.82,1.));q.y-=-.10*r*r*.42;
-  float n=texture(tN,vec3(q.x*.35+time*.0006,q.y*2.2,q.z*.35).xzy).a-.5;float t=.17*sqrt(max(0.,1.-r*r/3.2));
-  float s=smoothstep(t,t*.55,abs(q.y-.02+.05*n))*step(r*r,3.2);return s*(.55+.45*smoothstep(-.1,.3,sin(q.y*62.+n*3.)))*(.8+n);}
-
+float cap(vec3 p){vec3 q=p-vec3(SUMMIT.x+.22,2.96,SUMMIT.y);
+  float w=texture(tN,vec3(q.x*.21+time*.0005,.3,q.z*.21)).a-.5,m=texture(tN,vec3(q.x*.8+time*.0016,q.y*1.3,q.z*.8)).g-.5;
+  q.x+=w*.5;float r=length(q.xz*vec2(.70,1.))+w*.35;float drape=.10*exp(-r*r*1.5)-.20*r*r; // it lies over the top and sinks at the edges
+  float t=.19*pow(max(0.,1.-r*r/1.9),.8)*(1.+w*1.1);if(t<=.004)return 0.;float y=q.y-drape-.02;
+  float s=smoothstep(t,t*.25,abs(y)+m*.05);float layer=.62+.38*smoothstep(-.5,.5,sin((y+w*.05)*88.));return s*layer*smoothstep(1.38,.85,r);}
 void main(){vec2 uv=gl_FragCoord.xy/size;vec3 d=cloudDir(uv);
   vec2 lu=landUv(d);float lim=62.;if(lu.y<1.){vec4 g=texture(tG,lu);if(g.w>0.)lim=g.w;}
   float s=max(d.y,.0015);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float a=(cl.y-EYE)/s,b=(cl.y+cl.z-EYE)/s;
   float R2=2.*6371.;a=a/(1.+a/(R2*s)*.8);b=b/(1.+b/(R2*s)*.8);
   float cs=dot(d,sunD),cm=dot(d,moonD);vec3 L=vec3(0.);float T=1.;float hit=0.,wsum=0.;
-  vec3 up=ambUp(),side=ambSide(d);
+  vec3 up=grey(ambUp(),cl.x*cx.z),side=grey(ambSide(d),cl.x*cx.z);
   for(int pass=0;pass<2;pass++){
     float t0,t1;int n=steps;
     if(pass==0){if(cl.x<=.01)continue;t0=a;t1=min(b,lim);}
-    else{if(cx.y<=0.||lim<14.)continue;vec3 c=vec3(SUMMIT.x,3.12,SUMMIT.y);float m=dot(c,d),q=dot(c,c)-m*m;if(q>5.)continue;float k=sqrt(5.-q);t0=m-k;t1=min(m+k,lim);n=30;}
-    if(t1<=t0)continue;float dt=(t1-t0)/float(n);
-    for(int i=0;i<n;i++){float t=t0+dt*(float(i)+j);vec3 p=vec3(0.,EYE,0.)+d*t;p.y+=t*t/R2;
-      float D=pass==0?density(p,coverAt(p.xz),true):cap(p)*cx.y*7.;if(D<.01)continue;
+    else{if(cx.y<=0.||lim<14.)continue;vec3 c=vec3(SUMMIT.x,3.12,SUMMIT.y);float m=dot(c,d),q=dot(c,c)-m*m;if(q>5.)continue;float k=sqrt(5.-q);t0=m-k;t1=min(m+k,lim);n=26;}
+    if(t1<=t0)continue;
+    // Long steps through clear air; at a cloud one step back, then short ones until it is left again.
+    float big=max((t1-t0)/float(n),.04+.006*t0),small=big*.22,t=t0+big*j;int clear=99;
+    for(int i=0;i<n*3;i++){if(t>t1)break;float dt=clear<10?small:big;vec3 p=vec3(0.,EYE,0.)+d*t;p.y+=t*t/R2;
+      float D=pass==0?density(p,coverAt(p.xz),clear<10):cap(p)*cx.y*6.;
+      if(D<.01){clear++;t+=dt;continue;}if(clear>=10){clear=0;t-=big*(1.-.22*j);t=max(t,t0);continue;}clear=0;
       vec3 S=vec3(0.);
       for(int l=0;l<2;l++){vec3 ld=l==0?sunD:moonD,E=l==0?sunE:moonE;if(E.x<=0.)continue;
         vec3 tr=trans(.83+p.y,ld.y);if(lum(tr*E)<1e-5)continue;
         float od=0.,st=.09,q=.05;vec3 lq=normalize(vec3(ld.x,max(ld.y,.06),ld.z));
-        for(int k=0;k<5;k++){vec3 pp=p+lq*(q+st*.5);od+=(pass==0?density(pp,coverAt(pp.xz),k<2):cap(pp)*cx.y*7.)*st;q+=st;st*=1.75;}
+        for(int k=0;k<5;k++){vec3 pp=p+lq*(q+st*.5);od+=(pass==0?density(pp,coverAt(pp.xz),k<2):cap(pp)*cx.y*6.)*st;q+=st;st*=1.75;}
         float c=l==0?cs:cm;float m=0.,wa=1.,wb=1.,wg=1.;for(int k=0;k<3;k++){m+=wa*exp(-od*wb)*ph(c*wg);wa*=.55;wb*=.38;wg*=.55;}
         S+=E*tr*m;}
-      float y=sat((p.y-cl.y)/cl.z);S+=mix(side*.55+up*.08,up*.75+side*.25,pass==0?y:.6)*mix(.75,1.,y)*.30;
-      float e=exp(-D*dt);float dw=T*(1.-e);L+=S*dw*3.1;hit+=t*dw;wsum+=dw;T*=e;if(T<.01){T=0.;break;}}
+      float y=sat((p.y-cl.y)/cl.z);S+=mix(side*.55+up*.08,up*.75+side*.25,pass==0?y:.6)*mix(.55,1.,y)*.27;
+      float e=exp(-D*dt);float dw=T*(1.-e);L+=S*dw*3.1;hit+=t*dw;wsum+=dw;T*=e;t+=dt;if(T<.01){T=0.;break;}}
   }
   // High thin cloud, streaked along the wind.
   if(cx.x>0.&&lim>60.&&d.y>.02){float t=7.6/(d.y+.02);vec2 p=d.xz*t+drift*1.6;float n=texture(tN,vec3(p.x/70.,p.y/19.,.2)).a*.6+texture(tN,vec3(p.x/23.+.4,p.y/6.,.7)).a*.4;
     float q=smoothstep(.62-.32*cx.x,.95,n)*.75*smoothstep(.02,.14,d.y);
     vec3 S=(sunE*trans(8.4,sunD.y)*ph(cs)*2.2+moonE*trans(8.4,moonD.y)*ph(cm)*2.2+up*.35);L+=T*q*S;T*=1.-q*.8;}
   // Far clouds fade into the air.
-  if(wsum>0.){float z=hit/wsum;vec3 F=exp(-(RAY+3.996e-3*haze*1.3)*z*.62);vec3 k=texture(tK,skyUv(normalize(vec3(d.x,max(d.y,.01),d.z)))).rgb;L=L*F+k*(1.-F)*(1.-T);}
+  if(wsum>0.){float z=hit/wsum;vec3 F=exp(-(RAY+3.996e-3*haze*1.3)*z*.62);vec3 k=texture(tK,skyUv(normalize(vec3(d.x,max(d.y,.01),d.z)))).rgb;k=grey(k,cl.x*cx.z)*mix(1.,.62,cl.x*cx.z);L=L*F+k*(1.-F)*(1.-T);}
   o=vec4(min(L,vec3(60.)),T);}`;
 
 // A square of water: the slopes of many small waves, each moving at the speed its length gives it in deep water.
@@ -366,7 +374,7 @@ vec4 cloudsBy(vec3 d,bool onLand){vec2 u=cloudUv(d);vec2 z=vec2(textureSize(tC0,
   for(int a=0;a<2;a++)for(int b=0;b<2;b++){ivec2 t=clamp(ivec2(i)+ivec2(a,b),ivec2(0),ivec2(z)-1);vec3 e=cloudDir((vec2(t)+.5)/z);vec2 l=landUv(e);
     bool land=l.y<1.&&texture(tG,l).w>0.;float v=(a==0?1.-k.x:k.x)*(b==0?1.-k.y:k.y);v=v*(land==onLand?1.:.002)+1e-6;
     s+=v*mix(texelFetch(tC0,t,0),texelFetch(tC1,t,0),cmix);w+=v;}
-  return s/w;}
+  return onLand&&w<.012?vec4(0.,0.,0.,1.):s/w;}
 float starField(vec3 d){float s=0.;for(int k=0;k<2;k++){vec3 a=abs(d);vec2 p;float f;if(a.x>a.y&&a.x>a.z){p=d.yz/a.x;f=d.x>0.?0.:1.;}else if(a.y>a.z){p=d.xz/a.y;f=d.y>0.?2.:3.;}else{p=d.xy/a.z;f=d.z>0.?4.:5.;}
     float n=k==0?46.:110.;p=(p*.5+.5)*n;vec2 i=floor(p);vec2 r=h2(i+f*211.+float(k)*1777.);float m=h1(i+f*97.+float(k)*331.+.5);
     float l=length((fract(p)-.15-.7*r)/n)*2.;float px=cam.y*2./size.x;s+=exp(-pow(l/(px*.85),2.))*pow(m,k==0?9.:14.)*(k==0?1.:.45);}
@@ -385,9 +393,9 @@ vec3 above(vec3 d,bool sharp){
     if(lu.y<1.&&lu.y>0.){l=texture(tL,lu);k=cloudsBy(d,false);}else k=clouds(d);
   }else k=clouds(d);
   c=c*k.a+k.rgb;
-  float pt=1.+fog.w*(texture(tN,vec3(azOf(d)*2.6+time*.0011,d.y*30.,time*.0004)).a*2.-1.)*1.5;
-  float F=exp(-fogTau(60.,vec3(d.x,max(d.y,.001),d.z))*max(pt,.05));c=c*F+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-F);
-  if(l.a>0.){vec4 q=cloudsBy(d,true);c=c*(1.-l.a)+l.rgb*q.a+q.rgb*l.a;}
+  float pt=mistAt(d);
+  float F=exp(-fogTau(60.,vec3(d.x,max(d.y,.001),d.z))*pt);c=c*F+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-F);
+  if(l.a>0.){vec4 q=cloudsBy(d,true);float Q=exp(-fogTau(12.,d));vec3 near=q.rgb*Q+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-Q)*(1.-q.a);c=c*(1.-l.a)+l.rgb*q.a+near*l.a;}
   return c;}
 // What the water mirrors: the same picture, softened.
 vec3 mirrored(vec3 d,float lod){vec2 lu=landUv(d);vec3 c=texture(tK,skyUv(d)).rgb;vec4 k=clouds(d);c=c*k.a+k.rgb;
@@ -406,8 +414,8 @@ vec3 water(vec3 d,vec2 fc){
   vec2 hd=normalize(d.xz);float g=-d.y;
   float sd=sqrt(var);vec3 R=vec3(0.);float W=0.;float j=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715)))+(1.-still)*time*3.7);
   float along=dot(s,hd);vec2 side=vec2(hd.y,-hd.x);float acr=dot(s,side);
-  for(int i=0;i<7;i++){float q=(float(i)+j)/7.;float x=q*2.-1.;float ge=sign(x)*sqrt(-log(max(1.-x*x,1e-3))*1.2)*.9; // about a normal distribution
-    float sl=along+ge*sd;vec3 n=normalize(vec3(-(hd*sl+side*acr),1.).xzy);float nv=-dot(d,n);float w=max(nv,0.)/max(g,.002);w=min(w,8.);if(nv<=0.002)continue;
+  for(int i=0;i<8;i++){float q=(float(i)+j)/8.;float x=q*2.-1.;float ge=sign(x)*sqrt(-log(max(1.-x*x,1e-3))*1.2)*.9; // about a normal distribution
+    float sl=along+ge*sd;vec3 n=normalize(vec3(-(hd*sl+side*acr),1.).xzy);float nv=-dot(d,n);float w=max(nv,0.)/max(g,.002);w=min(w,5.);if(nv<=0.002)continue;
     vec3 r=reflect(d,n);r.y=abs(r.y)+.0004;r=normalize(r);float F=.02+.98*pow(1.-nv,5.);
     R+=w*F*mirrored(r,clamp(log2(sd*90.+1.)-.5,0.,4.));R+=w*(1.-F)*(ambMean()*vec3(.010,.028,.030)+(sunE*max(sunD.y,0.)*trans(.84,sunD.y)+moonE*max(moonD.y,0.))*vec3(.0009,.0032,.0034)*(1.-.8*cl.x));W+=w;}
   if(W<1e-3){vec3 r=normalize(vec3(d.x,abs(d.y)+.02,d.z));R=mirrored(r,2.)*(.02+.98*pow(1.-sat(g),5.));W=1.;}
@@ -419,7 +427,7 @@ vec3 water(vec3 d,vec2 fc){
     R+=min(E*trans(.84,ld.y)*vis*F*P/(4.*max(g,.02)*nh*nh*nh*nh),vec3(30.));}
   float Fg=exp(-fogTau(t,vec3(d.x,-1e-5,d.z)));return R*Fg+fogLight(d,sunE*trans(.9,sunD.y),moonE*trans(.9,moonD.y))*(1.-Fg);}
 vec3 film(vec3 x){ // a film-like curve that keeps bright colours from turning
-  x=max(x,0.);float l=max(max(x.r,x.g),x.b);x=mix(x,vec3(lum(x)),smoothstep(.9,7.,l)*.65);x*=.72;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+  x=max(x,0.);float l=max(max(x.r,x.g),x.b);x=mix(x,vec3(lum(x)),smoothstep(.9,7.,l)*.65);x=mix(vec3(lum(x)),x,.90)*.74;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 fc=gl_FragCoord.xy;vec2 u=fc/size;
   vec3 d=normalize(vec3((u.x*2.-1.)*cam.y,(u.y-cam.w)*2.*cam.z,1.));float c=cos(cam.x),s=sin(cam.x);d=vec3(d.x*c+d.z*s,d.y,-d.x*s+d.z*c);
   vec3 col;float shore=landUv(d).y;vec4 l=shore>0.&&shore<1.?texture(tL,landUv(d)):vec4(0.);
@@ -428,7 +436,7 @@ void main(){vec2 fc=gl_FragCoord.xy;vec2 u=fc/size;
   // Rain and snow close to the eye.
   if(wx.x>0.){float a=0.;for(int i=0;i<4;i++){float z=1.+float(i)*.9;vec2 q=vec2((u.x-.5)*size.x/size.y,u.y)*z*vec2(26.,1.9);q.x+=q.y*(.35+.5*wx.z);q.y+=time*(5.2+.4*float(i))+h1(vec2(floor(q.x),i))*17.;
       vec2 g=floor(q);float r=h1(g+float(i)*71.);vec2 e=fract(q);a+=step(1.-.30*wx.x,r)*smoothstep(.5,.0,abs(e.x-.5)*4.)*smoothstep(0.,.5,e.y)*smoothstep(1.,.6,e.y)/z;}
-    vec3 k=ambMean()*1.1;col=mix(col,k,min(a*.10,.5));}
+    vec3 k=ambMean()*1.1;col=mix(col,k,min(a*.20,.6));}
   if(wx.y>0.){float a=0.;for(int i=0;i<7;i++){float z=2.2+float(i)*float(i)*.85;vec2 q=vec2((u.x-.5)*size.x/size.y,u.y)*z;q.y+=time*(.16+.02*float(i))*(1.+.12*z);q.x+=time*wx.z*.30+.35*sin(time*.35+float(i)*2.+q.y*.7);
       q+=float(i)*13.7;vec2 g=floor(q);vec2 r=h2(g);vec2 e=fract(q)-.2-.6*r;float w=.016+.022*h1(g+5.);a+=step(1.-.8*wx.y,h1(g+77.))*smoothstep(w+.012,w*.3,length(e))*mix(.85,.45,float(i)/6.);}
     vec3 k=ambMean()*1.5+(sunE*trans(.84,sunD.y))*.03;col=mix(col,k,min(a,.9));}
