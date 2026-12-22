@@ -3,6 +3,7 @@ import { Link } from '../i18n/navigation';
 import { GRADIENT_DESCENT_PATH } from '../lib/app-catalog';
 import { pickText, type LocalizedText } from '../lib/learn-roadmaps';
 import LearnRoadmaps from './learn-roadmaps';
+import ProgrammingEntry from '../tools/programming/entry';
 import WorkshopEntry from '../tools/workshop/entry';
 import styles from './learn-hub.module.css';
 
@@ -163,6 +164,8 @@ export default function LearnHub() {
           ))}
         </div>
       </section>
+
+      <ProgrammingEntry />
 
       <LearnRoadmaps />
 

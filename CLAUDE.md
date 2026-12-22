@@ -127,6 +127,21 @@ question, three steps (paragraphs, a guess to make before the demo, a demo from 
 links, the quick checks' answers against the data and every formula. Not in the app catalog: noindex (`paths.ts`). The same
 shape is meant for computer science later.
 
+## Programming lessons
+
+`/programming`, `/programming/<course>` and `/programming/<course>/<lesson>` (`src/tools/programming/`, Japanese, noindex, not in the app catalog;
+`/learn` links them): Python (22 lessons) and SQL (13), where every sample runs in the page and every exercise is written and judged there.
+The learner's code runs only in a worker of their own browser (Pyodide and sql.js, the ones of `/code-runner` and `/sql`), loaded when a cell is
+first touched, and is stopped after 15 seconds (`engines.ts`).
+A lesson (`lessons/<course>/<id>.ts`, shape in `types.ts`) has three steps, each with an exercise, then three problems and a three-line summary.
+An exercise is judged by results, never by its text: the reference `answer` runs beside the learner's code and what they give is compared, so another
+right way passes and no expected value is written down. Python (`judge.py`): the output, `check.tests` (expressions) and `check.set` (other values for the
+variables at the top). SQL (`src/lib/sql-judge.ts`): the last table, on the page's shop and on one with other rows (`shop.ts`), column and row order
+free unless `check.order`; statements that change data compare `check.probe`. List `right` (other ways) and `wrong` (usual mistakes) beside the answer: `programming.test.mjs` runs them all, and every sample
+against its `prints`. NumPy and pandas come from Pyodide's CDN; where that cannot be reached, `python3 scripts/verify_programming.py [lesson ...]` checks those lessons with an ordinary Python.
+To add a language: the course in `catalog.ts`, its lessons, an engine in `engines.ts` (a `Runner` and what its worker needs to judge), its editor's facts in `cell.tsx`, and its samples in the test. `lib/js-runner.ts` has neither the time limit nor a judge yet.
+`npm run e2e -- programming` (`tests/e2e/programming.mjs`) uses the pages in a browser.
+
 ## Math project
 
 Math is organized unit → learning item → practice set, all in

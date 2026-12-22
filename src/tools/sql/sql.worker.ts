@@ -3,7 +3,8 @@
 // the sample shop, so a DELETE or DROP in one run is gone by the next. Each statement's rows come back as a table.
 import initSqlJs, { type Database } from "sql.js";
 import wasm from "sql.js/dist/sql-wasm-browser.wasm?url";
-import type { WorkerMessage } from "../../lib/code-runner";
+import type { RunResult, WorkerMessage } from "../../lib/code-runner";
+import { judgeSql, type SqlCheck } from "../../lib/sql-judge";
 
 const MAX_ROWS = 500;
 const post = (message: WorkerMessage) => postMessage(message);
@@ -12,7 +13,7 @@ SQL.then(() => post({ type: "ready" }), error => setTimeout(() => { throw error;
 
 const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
 
-self.onmessage = async ({ data }: MessageEvent<{ code: string; setup: string }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ code: string; setup: string; check?: SqlCheck }>) => {
   const sqlite = await SQL;
   let db: Database | null = null;
   // Where the statement being run starts, for the line of an error.
@@ -20,6 +21,7 @@ self.onmessage = async ({ data }: MessageEvent<{ code: string; setup: string }>)
   try {
     db = new sqlite.Database();
     db.exec(data.setup);
+    post({ type: "begin" });
     const statements = db.iterateStatements(data.code);
     let remaining = data.code;
     for (;;) {
@@ -40,7 +42,9 @@ self.onmessage = async ({ data }: MessageEvent<{ code: string; setup: string }>)
       else if (db.getRowsModified() > 0 && /^\s*(insert|update|delete|replace)\b/i.test(statement.getSQL())) post({ type: "output", item: { kind: "changed", count: db.getRowsModified() } });
       statement.free();
     }
-    post({ type: "done", result: { ok: true } });
+    // An exercise of the programming lessons: the same code and the reference answer on databases of their own, compared.
+    const result: RunResult = data.check ? { ok: true, check: judgeSql(() => new sqlite.Database(), data.code, data.check) } : { ok: true };
+    post({ type: "done", result });
   } catch (error) {
     const line = lineAt(data.code, at);
     post({ type: "output", item: { kind: "error", text: `${error instanceof Error ? error.message : String(error)} (line ${line})`, line } });

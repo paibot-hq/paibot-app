@@ -1,0 +1,113 @@
+import type { Lesson } from '../../types';
+
+export default {
+  make: '残高を自分で覚えていて、使いすぎを止めてくれるおさいふ',
+  lead: [
+    '`model.fit(x, y)` と `model.predict(x)`。機械学習のコードで必ず見る形です。',
+    '`model` は、覚えた数（データ）と、その使い方（関数）をひとまとめに持っています。そのまとまりの設計図が**クラス**です。',
+  ],
+  steps: [
+    {
+      heading: '設計図を書いて、実物を作る',
+      blocks: [
+        '`class 名前:` が設計図、`名前( )` と呼び出してできるのが実物（インスタンス）です。`__init__` は、実物ができるときに自動で動く「最初の準備」です。',
+        { code: 'class Cat:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\na = Cat("タマ", 3)\nb = Cat("ミケ", 7)\nprint(a.name, a.age)\nprint(b.name)', prints: 'タマ 3\nミケ' },
+        '`self` は「この実物自身」という意味です。`self.name = name` は「渡された `name` を、この実物の `name` として覚えておく」と読みます。',
+        '`Cat("タマ", 3)` と呼ぶとき、`self` は Python が自動で入れるので、書きません。',
+      ],
+      exercise: {
+        id: 'book', title: '本の設計図',
+        task: ['題名 `title`、値段 `price`、個数 `stock` を覚えるクラス `Book` を作ってください。`stock` は渡さなければ 0 とします。'],
+        start: 'class Book:\n    pass\n\nb = Book("猫の本", 1200, stock=3)\nprint(b.title, b.price, b.stock)\n',
+        answer: 'class Book:\n    def __init__(self, title, price, stock=0):\n        self.title = title\n        self.price = price\n        self.stock = stock\n\nb = Book("猫の本", 1200, stock=3)\nprint(b.title, b.price, b.stock)',
+        explain: '`__init__` も関数なので、既定の値を使えます。`_` は前後に2つずつです。',
+        hints: ['`def __init__(self, title, price, stock=0):` から始めます。', '3つとも `self.名前 = 名前` で覚えます。'],
+        check: { tests: ['Book("猫の本", 1200, stock=3).stock', 'Book("a", 5).stock', 'Book("a", 5).title', 'Book("a", 5).price'] },
+        wrong: ['class Book:\n    def __init__(self, title, price, stock=0):\n        self.title = title\n        self.price = price\n        self.stock = 0'],
+      },
+    },
+    {
+      heading: '自分のデータを使う関数',
+      blocks: [
+        'クラスの中に書いた関数を**メソッド**といいます。1つ目は必ず `self` で、`self.名前` を通して自分のデータを使います。',
+        { code: 'class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def push(self):\n        self.count += 1\n\nc = Counter()\nc.push()\nc.push()\nprint(c.count)', prints: '2' },
+        { guess: '最後に何が表示されるでしょう。', code: 'class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def push(self):\n        self.count += 1\n\na = Counter()\nb = Counter()\na.push()\na.push()\nb.push()\nprint(a.count, b.count)', choices: ['3 3', '2 1', '2 2'], answer: '2 1',
+          why: '同じ設計図から作っても、`a` と `b` は別の実物です。それぞれが自分の `count` を持っています。' },
+        { trap: '`self.count` の `self.` を忘れて `count += 1` と書くと、エラーになります。関数の中だけの、別の名前だと見なされるからです。' },
+      ],
+      exercise: {
+        id: 'wallet', title: 'おさいふ',
+        task: ['クラス `Wallet` を完成させてください。', '`add(amount)`：残高 `balance` を増やす。', '`pay(amount)`：残高が足りれば、減らして `True` を返す。足りなければ、残高を変えずに `False` を返す。'],
+        start: 'class Wallet:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def add(self, amount):\n        pass\n\n    def pay(self, amount):\n        pass\n\nw = Wallet(1000)\nw.add(500)\nprint(w.pay(1200), w.balance)\nprint(w.pay(1200), w.balance)\n',
+        answer: 'class Wallet:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def add(self, amount):\n        self.balance += amount\n\n    def pay(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\nw = Wallet(1000)\nw.add(500)\nprint(w.pay(1200), w.balance)\nprint(w.pay(1200), w.balance)',
+        explain: '残高を変える場所を `add` と `pay` だけにしておくと、「マイナスにはならない」という約束を、このクラスが守ってくれます。',
+        hints: ['`add` は `self.balance += amount` です。', '`pay` は、足りないときに先に `False` を返します。'],
+        check: { out: true, tests: ['(lambda w: [w.pay(300), w.balance, w.pay(1), w.balance])(Wallet(300))', '(lambda w: [w.add(5), w.pay(9), w.balance][1:])(Wallet())'] },
+        right: ['class Wallet:\n    def __init__(self, balance=0):\n        self.balance = balance\n    def add(self, amount):\n        self.balance = self.balance + amount\n    def pay(self, amount):\n        ok = self.balance >= amount\n        if ok:\n            self.balance -= amount\n        return ok\nw = Wallet(1000)\nw.add(500)\nprint(w.pay(1200), w.balance)\nprint(w.pay(1200), w.balance)'],
+        wrong: ['class Wallet:\n    def __init__(self, balance=0):\n        self.balance = balance\n    def add(self, amount):\n        self.balance += amount\n    def pay(self, amount):\n        self.balance -= amount\n        return self.balance >= 0\nw = Wallet(1000)\nw.add(500)\nprint(w.pay(1200), w.balance)\nprint(w.pay(1200), w.balance)'],
+      },
+    },
+    {
+      heading: '学んで、予測する',
+      blocks: [
+        'いよいよ機械学習の形です。`fit` はデータから学んで、結果を `self` に覚えます。`predict` は、覚えたものを使って答えます。',
+        '慣習として、学んで覚えた値の名前には最後に `_` をつけます。渡された設定と見分けるためです。',
+        { code: 'class AlwaysFirst:\n    def fit(self, y):\n        self.answer_ = y[0]\n        return self\n\n    def predict(self, n):\n        return [self.answer_] * n\n\nmodel = AlwaysFirst()\nmodel.fit([7, 8, 9])\nprint(model.predict(2))', prints: '[7, 7]' },
+        'リストに数をかけると、その回数くり返したリストになります。`[7] * 2` は `[7, 7]` です。',
+        '「いつも最初の値を答える」という、役に立たないけれど立派なモデルです。',
+      ],
+      exercise: {
+        id: 'mean-model', title: 'いちばん素朴な予測器',
+        task: ['いつも平均を答えるモデル `MeanModel` を作ってください。', '`fit(y)`：`y` の平均を `self.mean_` に覚えて、`self` を返す。`predict(x)`：`x` と同じ個数だけ、覚えた平均をならべたリストを返す。'],
+        start: 'class MeanModel:\n    def fit(self, y):\n        pass\n\n    def predict(self, x):\n        pass\n\nmodel = MeanModel().fit([6, 8, 10])\nprint(model.predict([25, 40]))\n',
+        answer: 'class MeanModel:\n    def fit(self, y):\n        self.mean_ = sum(y) / len(y)\n        return self\n\n    def predict(self, x):\n        return [self.mean_ for _ in x]\n\nmodel = MeanModel().fit([6, 8, 10])\nprint(model.predict([25, 40]))',
+        explain: '`fit` が `self` を返すので、`MeanModel().fit(...)` と続けて書けます。この素朴な予測器は、本番でも「これより良くなければ、複雑なAIを使う意味がない」という比べる相手になります。',
+        hints: ['`self.mean_ = ` に平均を入れ、最後に `return self` です。', '`predict` は `[self.mean_] * len(x)` でも作れます。'],
+        check: { out: true, tests: ['MeanModel().fit([1, 2]).mean_', 'MeanModel().fit([1, 2]).predict([0, 0, 0])', 'MeanModel().fit([5]).predict([])'] },
+        wrong: ['class MeanModel:\n    def fit(self, y):\n        self.mean_ = sum(y) / len(y)\n        return self\n    def predict(self, x):\n        return self.mean_\nmodel = MeanModel().fit([6, 8, 10])\nprint(model.predict([25, 40]))'],
+      },
+    },
+  ],
+  practice: [
+    {
+      id: 'rectangle', level: 1, title: '長方形',
+      task: ['幅 `w` と高さ `h` を覚え、面積を返すメソッド `area( )` と、正方形かどうかを `True` か `False` で返すメソッド `is_square( )` を持つクラス `Rectangle` を作ってください。'],
+      start: 'class Rectangle:\n    pass\n',
+      answer: 'class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    def area(self):\n        return self.w * self.h\n\n    def is_square(self):\n        return self.w == self.h',
+      explain: '`self.w == self.h` の結果は、それ自体が `True` か `False` です。`if` で分けなくても、そのまま返せます。',
+      hints: ['まず `__init__` で `w` と `h` を覚えます。', 'メソッドの1つ目の受け取り口は `self` です。'],
+      check: { tests: ['Rectangle(3, 4).area()', 'Rectangle(3, 4).is_square()', 'Rectangle(5, 5).is_square()'] },
+      wrong: ['class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n    def area(self):\n        return self.w + self.h\n    def is_square(self):\n        return True'],
+    },
+    {
+      id: 'scaler', level: 2, title: '0〜1 にそろえる道具',
+      task: ['クラス `Scaler` を作ってください。', '`fit(values)`：最小 `self.min_` と最大 `self.max_` を覚えて `self` を返す。`transform(values)`：覚えた最小と最大を使い、「(値 − 最小) ÷ (最大 − 最小)」のリストを返す。', '学習用のデータで `fit` し、新しいデータには**同じ物差し**で `transform` だけをします。'],
+      start: 'class Scaler:\n    pass\n\ns = Scaler().fit([0, 5, 10])\nprint(s.transform([5, 20]))\n',
+      answer: 'class Scaler:\n    def fit(self, values):\n        self.min_ = min(values)\n        self.max_ = max(values)\n        return self\n\n    def transform(self, values):\n        width = self.max_ - self.min_\n        return [(v - self.min_) / width for v in values]\n\ns = Scaler().fit([0, 5, 10])\nprint(s.transform([5, 20]))',
+      explain: '新しいデータの 20 は 2.0 になり、1をこえます。これで正しい結果です。新しいデータで `fit` し直すと、学習したときと物差しが変わってしまいます。',
+      hints: ['`transform` の中では `min(values)` を計算し直さず、`self.min_` を使います。'],
+      check: { out: true, tests: ['Scaler().fit([0, 5, 10]).transform([5, 20])', 'Scaler().fit([2, 4]).transform([2, 3, 4])', 'Scaler().fit([2, 4]).max_'] },
+      wrong: ['class Scaler:\n    def fit(self, values):\n        self.min_ = min(values)\n        self.max_ = max(values)\n        return self\n    def transform(self, values):\n        return [(v - min(values)) / (max(values) - min(values)) for v in values]\ns = Scaler().fit([0, 5, 10])\nprint(s.transform([5, 20]))'],
+    },
+    {
+      id: 'running-mean', level: 3, title: 'データをためない平均',
+      task: ['数を1つずつ受け取り、そこまでの平均を返すクラス `RunningMean` を作ってください。', '`update(x)` を呼ぶたびに、それまでに受け取った数の平均を返します。受け取った数をリストにためずに、個数と合計だけを覚えます。'],
+      start: 'class RunningMean:\n    pass\n\nm = RunningMean()\nprint(m.update(10))\nprint(m.update(20))\nprint(m.update(60))\n',
+      answer: 'class RunningMean:\n    def __init__(self):\n        self.n = 0\n        self.total = 0\n\n    def update(self, x):\n        self.n += 1\n        self.total += x\n        return self.total / self.n\n\nm = RunningMean()\nprint(m.update(10))\nprint(m.update(20))\nprint(m.update(60))',
+      explain: '何億件のデータでも、覚えるのは2つの数だけで済みます。バッチ正規化も、学習中の平均を少しずつ更新して覚えておく仕組みです。',
+      hints: ['`__init__` で、個数と合計を 0 にします。', '`update` で両方を増やしてから、割った値を返します。'],
+      check: { out: true, tests: ['(lambda m: [m.update(1), m.update(2), m.update(6)])(RunningMean())'] },
+      wrong: ['class RunningMean:\n    def __init__(self):\n        self.mean = 0\n    def update(self, x):\n        self.mean = (self.mean + x) / 2\n        return self.mean\nm = RunningMean()\nprint(m.update(10))\nprint(m.update(20))\nprint(m.update(60))'],
+    },
+  ],
+  summary: [
+    'クラスは、データとその使い方をまとめた設計図です。`名前( )` で実物を作ります。',
+    '`self` は実物自身。`self.名前` に覚え、メソッドの中で使います。',
+    '機械学習の道具は「`fit` で学んで覚え、`predict` や `transform` で使う」形をしています。',
+  ],
+  links: [
+    { href: '/cs/programming/oop', label: 'オブジェクト指向', why: 'クラスの考え方をくわしく' },
+    { href: '/ai-ds/nn/normalization', label: '正規化層', why: '学習中の平均を覚えるバッチ正規化' },
+  ],
+  next: '次回は、すでにあるクラスに足したり変えたりする方法です。PyTorch のモデルの書き方が読めるようになります。',
+} satisfies Lesson;

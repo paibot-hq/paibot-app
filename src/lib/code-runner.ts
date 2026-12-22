@@ -12,17 +12,24 @@ export type OutputItem =
   | { kind: "changed"; count: number }
   | { kind: "limit" };
 
-export type RunResult = { ok: boolean; line?: number };
+// How a run compared with the reference answer (the programming lessons' exercises, src/tools/programming): one item per thing
+// compared, with what was wanted and what the code gave. Made by the language's judge inside its worker.
+export type CheckValue = { text: string } | { columns: string[]; rows: unknown[][]; total: number };
+export type CheckItem = { label: string; ok: boolean; want: CheckValue; got: CheckValue };
+export type CheckReport = { ok: boolean; items: CheckItem[]; note?: string };
+
+export type RunResult = { ok: boolean; line?: number; timedOut?: true; check?: CheckReport };
 
 export type Runner = {
   // Loads what the language needs (Python's interpreter, SQLite) before the first run; the page shows it as getting ready.
   prepare?: () => Promise<void>;
-  run: (code: string, stdin: string, emit: (item: OutputItem) => void) => Promise<RunResult>;
+  // `check` (an exercise's) is judged by the worker once the code has run without an error.
+  run: (code: string, stdin: string, emit: (item: OutputItem) => void, check?: unknown) => Promise<RunResult>;
   stop: () => void;
 };
 
-// The messages a worker sends while it runs code; "done" ends the run.
-export type WorkerMessage = { type: "ready" } | { type: "output"; item: OutputItem } | { type: "done"; result: RunResult };
+// The messages a worker sends while it runs code; "begin" when everything is loaded and the code itself starts, "done" ends the run.
+export type WorkerMessage = { type: "ready" } | { type: "begin" } | { type: "output"; item: OutputItem } | { type: "done"; result: RunResult };
 
 // At most this much text is kept from one run; a loop that prints forever is cut off rather than filling the page.
 export const MAX_OUTPUT = 200_000;
@@ -50,42 +57,55 @@ export function outputBuffer(post: (item: OutputItem) => void) {
 }
 
 // A runner over a worker that loads once and runs many times (Python, SQL); stop() ends it and the next run starts a new one.
-export function workerRunner(create: () => Worker, message: (code: string, stdin: string) => unknown): Runner {
+// With `limit` (ms), code still running that long after it began is stopped (an endless loop), and the result says timedOut.
+export function workerRunner(create: () => Worker, message: (code: string, stdin: string, check?: unknown) => unknown, { limit }: { limit?: number } = {}): Runner {
   let worker: Worker | null = null;
   let ready: Promise<void> | null = null;
+  let giveUp: ((error: Error) => void) | null = null;
+  const stopped = new Error("stopped");
   let finish: ((result: RunResult) => void) | null = null;
   let emit: ((item: OutputItem) => void) | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   function start() {
     worker = create();
     ready = new Promise((resolve, reject) => {
+      giveUp = reject;
       worker!.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
         if (data.type === "ready") resolve();
         else if (data.type === "output") emit?.(data.item);
-        else if (data.type === "done") { const done = finish; finish = null; done?.(data.result); }
+        else if (data.type === "begin" && limit) { clearTimeout(timer); timer = setTimeout(() => end({ ok: false, timedOut: true }), limit); }
+        else if (data.type === "done") settle(data.result);
       };
-      worker!.onerror = event => { event.preventDefault(); reject(new Error(event.message)); const done = finish; finish = null; done?.({ ok: false }); };
+      worker!.onerror = event => { event.preventDefault(); reject(new Error(event.message)); settle({ ok: false }); };
     });
     return ready;
   }
+  function settle(result: RunResult) {
+    clearTimeout(timer);
+    const done = finish;
+    finish = null;
+    done?.(result);
+  }
+  function end(result: RunResult) {
+    worker?.terminate();
+    worker = null;
+    ready = null;
+    // Stopped while still loading: whoever waits for it is told (nothing happens when it had loaded).
+    giveUp?.(stopped);
+    settle(result);
+  }
   const runner: Runner = {
     prepare: () => ready ?? start(),
-    async run(code, stdin, onOutput) {
-      await runner.prepare!();
+    async run(code, stdin, onOutput, check) {
+      try { await runner.prepare!(); } catch (error) { if (error === stopped) return { ok: false }; throw error; }
       emit = onOutput;
       return new Promise(resolve => {
         finish = resolve;
-        worker!.postMessage(message(code, stdin));
+        worker!.postMessage(message(code, stdin, check));
       });
     },
-    stop() {
-      worker?.terminate();
-      worker = null;
-      ready = null;
-      const done = finish;
-      finish = null;
-      done?.({ ok: false });
-    },
+    stop: () => end({ ok: false }),
   };
   return runner;
 }

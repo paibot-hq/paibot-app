@@ -1,0 +1,108 @@
+import type { Lesson } from '../../types';
+
+export default {
+  make: '点数のない感想を見のがさない、正しい集計の準備',
+  lead: [
+    '`reviews` の表を開くと、点数のところに `NULL` と書かれた行があります。これは「0点」でも「空の文字」でもなく、「**値がない・わからない**」という印です。',
+    'エラーが出ないまま数字がずれる事故の多くは、NULL から始まります。',
+  ],
+  steps: [
+    {
+      heading: '「= NULL」では見つからない',
+      blocks: [
+        { guess: '点数のない感想を探すつもりです。何行出るでしょう。', code: 'SELECT id, score\nFROM reviews\nWHERE score = NULL;', prints: '', choices: ['2行', '0行', 'エラーになる'], answer: '0行',
+          why: '「わからない値」が「わからない値」と等しいかは、やはりわかりません。だから、成り立つとは言えず、1行も残りません。' },
+        'NULL かどうかを調べるときは、`IS NULL` か `IS NOT NULL` を使います。',
+        { code: 'SELECT id, score, comment\nFROM reviews\nWHERE score IS NULL;', prints: '3|NULL|次も買います\n6|NULL|NULL' },
+      ],
+      exercise: {
+        id: 'no-comment', title: 'ひとことのない感想',
+        task: ['ひとこと `comment` が**ない**感想の、`id` と `score` を取り出してください。'],
+        start: 'SELECT id, score\nFROM reviews\nWHERE comment = NULL;\n',
+        answer: 'SELECT id, score\nFROM reviews\nWHERE comment IS NULL;',
+        explain: '`= NULL` はエラーにならず、だまって 0行になります。結果が 0行のときは、本当にないのか、書き方のせいかを疑ってください。',
+        hints: ['`=` のかわりに使う言葉がありました。'],
+        check: {},
+        wrong: ["SELECT id, score FROM reviews WHERE comment = '';", 'SELECT id, score FROM reviews WHERE comment IS NOT NULL;'],
+      },
+    },
+    {
+      heading: '「〜でない」で消える行',
+      blocks: [
+        '点数が 5 **でない**感想を探してみます。',
+        { code: 'SELECT id, score\nFROM reviews\nWHERE score <> 5;', prints: '2|4\n4|3\n7|4\n8|2' },
+        '点数のない 3番と 6番が出てきません。「わからない値が 5 でないか」も、わからないからです。NULL も含めたいなら、はっきり書きます。',
+        { code: 'SELECT id, score\nFROM reviews\nWHERE score <> 5 OR score IS NULL;' },
+        'NULL との計算も、結果は NULL になります。`score + 1` も `score * 0` も、`score` が NULL なら NULL です。',
+      ],
+      exercise: {
+        id: 'needs-care', title: '気にかけたい感想',
+        task: ['点数が 3 以下、**または**点数がない感想を、`id`・`score`・`comment` の3列で取り出してください。'],
+        start: 'SELECT id, score, comment\nFROM reviews\nWHERE \n',
+        answer: 'SELECT id, score, comment\nFROM reviews\nWHERE score <= 3 OR score IS NULL;',
+        explain: '`score <= 3` だけだと、点数をつけてくれなかった人を見のがします。',
+        hints: ['2つの条件を `OR` でつなぎます。', '点数がないは `score IS NULL` です。'],
+        check: {},
+        right: ['SELECT id, score, comment FROM reviews WHERE COALESCE(score, 0) <= 3;'],
+        wrong: ['SELECT id, score, comment FROM reviews WHERE score <= 3;', 'SELECT id, score, comment FROM reviews WHERE score <= 3 AND score IS NULL;'],
+      },
+    },
+    {
+      heading: 'かわりの値を入れる：COALESCE',
+      blocks: [
+        '`COALESCE(a, b)` は、`a` が NULL でなければ `a`、NULL なら `b` になります。',
+        { code: "SELECT id, COALESCE(comment, '（ひとことなし）') AS comment\nFROM reviews;" },
+        { trap: '点数の NULL を 0 に置きかえてから平均すると、「0点をつけた人」がいることになり、平均が下がります。見せるための置きかえと、計算のための置きかえは、分けて考えます。' },
+      ],
+      exercise: {
+        id: 'fill-both', title: '見やすい感想一覧',
+        task: ['感想の `id` と、点数の列 `points`、ひとことの列 `words` を取り出してください。点数がなければ「未評価」、ひとことがなければ「なし」と入れます。'],
+        start: 'SELECT id\nFROM reviews;\n',
+        answer: "SELECT id,\n       COALESCE(score, '未評価') AS points,\n       COALESCE(comment, 'なし') AS words\nFROM reviews;",
+        explain: 'このデータベース（SQLite）では、数の列に文字を入れて見せられます。PostgreSQL などでは型をそろえる必要があり、`COALESCE(CAST(score AS TEXT), \'未評価\')` と書きます。',
+        hints: ["`COALESCE(score, '未評価') AS points` です。"],
+        check: {},
+        right: ["SELECT id, CASE WHEN score IS NULL THEN '未評価' ELSE score END, IFNULL(comment, 'なし') FROM reviews;"],
+        wrong: ["SELECT id, COALESCE(score, 'なし') AS points, COALESCE(comment, 'なし') AS words FROM reviews;"],
+      },
+    },
+  ],
+  practice: [
+    {
+      id: 'complete', level: 1, title: '点数もひとこともある感想',
+      task: ['点数とひとことの**両方がある**感想の、`id`・`score`・`comment` を取り出してください。'],
+      start: '',
+      answer: 'SELECT id, score, comment\nFROM reviews\nWHERE score IS NOT NULL AND comment IS NOT NULL;',
+      explain: '「ある」は `IS NOT NULL` です。',
+      hints: ['`IS NOT NULL` を2つ、`AND` でつなぎます。'],
+      check: {},
+      wrong: ['SELECT id, score, comment FROM reviews WHERE score IS NOT NULL OR comment IS NOT NULL;'],
+    },
+    {
+      id: 'null-last', level: 2, title: '点数のないものは最後に',
+      task: ['感想の `id` と `score` を、点数の低い順にならべてください。ただし、点数のないものは**最後**に置きます。点数が同じものどうしの順番は、どちらでもかまいません。', 'このデータベースでは、NULL は小さい順の**最初**に来てしまいます。'],
+      start: 'SELECT id, score\nFROM reviews\nORDER BY score;\n',
+      answer: 'SELECT id, score\nFROM reviews\nORDER BY score IS NULL, score;',
+      explain: '`score IS NULL` は、ないなら 1、あれば 0 になります。これを1つ目の基準にすると、あるものが先に来ます。`ORDER BY score NULLS LAST` という書き方もあります。',
+      hints: ['1つ目の基準を「点数がないかどうか」にします。', '`score IS NULL` は、点数がないなら 1、あれば 0 になります。'],
+      check: { order: [1] },
+      right: ['SELECT id, score FROM reviews ORDER BY score NULLS LAST;', 'SELECT id, score FROM reviews ORDER BY COALESCE(score, 999);'],
+    },
+    {
+      id: 'status', level: 3, title: '返信の優先度',
+      task: ['感想の `id` と、次の札の列 `label` を取り出してください。', '点数がなければ「確認」、2以下なら「急ぎ」、3なら「ふつう」、4以上なら「お礼」。'],
+      start: '',
+      answer: "SELECT id,\n       CASE\n         WHEN score IS NULL THEN '確認'\n         WHEN score <= 2 THEN '急ぎ'\n         WHEN score = 3 THEN 'ふつう'\n         ELSE 'お礼'\n       END AS label\nFROM reviews;",
+      explain: '`ELSE` には「どの条件も成り立たなかった行」が入ります。NULL を先に分けておかないと、点数のない行が `ELSE` の「お礼」に入ってしまいます。',
+      hints: ['`CASE` の最初に、NULL の場合を書きます。'],
+      check: {},
+      wrong: ["SELECT id, CASE WHEN score <= 2 THEN '急ぎ' WHEN score = 3 THEN 'ふつう' ELSE 'お礼' END AS label FROM reviews;"],
+    },
+  ],
+  summary: [
+    'NULL は「値がない・わからない」。`= NULL` ではなく `IS NULL` で調べます。',
+    '`<>` や計算では、NULL の行がだまって消えたり、NULL になったりします。',
+    '`COALESCE(列, かわりの値)` で置きかえられます。平均の前に 0 で埋めるのは避けます。',
+  ],
+  next: '次回は、たくさんの行を1行にまとめる集計です。合計・平均・件数を出します。',
+} satisfies Lesson;

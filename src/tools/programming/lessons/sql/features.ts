@@ -1,0 +1,112 @@
+import type { Lesson } from '../../types';
+
+export default {
+  make: '「また買ってくれる人」を予測するAIに渡す、1人1行の表',
+  lead: [
+    'AIに渡せるのは、「1行が1つの予測の対象、列がその特徴」という形の表です。ところが、お店にあるのは注文の記録が20行。1人が何行にも分かれています。',
+    'これを「1人1行」に作りかえるのが、データの仕事でいちばん時間のかかるところです。最終回は、それを最後まで作ります。',
+  ],
+  steps: [
+    {
+      heading: '1人1行の土台を作る',
+      blocks: [
+        '最初に決めるのは「1行を何にするか」です。今回はお客さん1人を1行にします。',
+        '土台は `customers` です。`orders` を土台にすると、まだ買っていない人が消えてしまいます。`LEFT JOIN` してから、お客さんごとにまとめます。',
+        { code: 'SELECT c.id, COUNT(o.id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;', prints: '1|5\n2|4\n3|4\n4|4\n5|3\n6|0' },
+        '行の数が、お客さんの数とぴったり同じになっているか。これが最初の検算です。',
+      ],
+      exercise: {
+        id: 'base', title: '回数と金額',
+        task: ['お客さん全員について、`id`、注文の回数 `order_count`、買い上げ額の合計 `total_spent`（値段 × 個数の合計）を、1人1行で出してください。買っていない人は、どちらも 0 にします。'],
+        start: 'SELECT c.id, COUNT(o.id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;\n',
+        answer: 'SELECT c.id,\n       COUNT(o.id) AS order_count,\n       COALESCE(SUM(p.price * o.quantity), 0) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nLEFT JOIN products p ON o.product_id = p.id\nGROUP BY c.id;',
+        explain: '`products` も `LEFT JOIN` にします。ここを `JOIN` にすると、注文のない人は商品の番号も NULL なので、せっかく残した行が消えてしまいます。',
+        hints: ['値段のために `products` もつなぎます。', '`LEFT JOIN` のあとは、続きも `LEFT JOIN` にします。'],
+        check: {},
+        wrong: ['SELECT c.id, COUNT(o.id) AS order_count, COALESCE(SUM(p.price * o.quantity), 0) AS total_spent FROM customers c LEFT JOIN orders o ON o.customer_id = c.id JOIN products p ON o.product_id = p.id GROUP BY c.id;', 'SELECT c.id, COUNT(o.id) AS order_count, SUM(p.price * o.quantity) AS total_spent FROM customers c LEFT JOIN orders o ON o.customer_id = c.id LEFT JOIN products p ON o.product_id = p.id GROUP BY c.id;'],
+      },
+    },
+    {
+      heading: '未来を、のぞかない',
+      blocks: [
+        '「3月にまた買うか」を予測したいとします。このとき、特徴は**3月より前の記録だけ**から作らなければいけません。',
+        '3月の注文まで入れて「注文の回数」を数えると、答えを教えているのと同じです。テストでは成績が良いのに、本番ではまったく当たらないAIになります。これを**データリーク**といいます。',
+        '基準の日を決めて、特徴はその日より前、答えはその日以降、とはっきり分けます。',
+        { code: "SELECT c.id, COUNT(o.id) AS orders_before\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\n  AND o.ordered_on < '2026-03-01'\nGROUP BY c.id;", prints: '1|3\n2|3\n3|2\n4|2\n5|2\n6|0' },
+        '日付の条件は、`WHERE` ではなく `ON` に書きます。`WHERE` だと、2月までに買っていない人が消えるからでした。',
+      ],
+      exercise: {
+        id: 'label', title: '正解の列を作る',
+        task: ['お客さん全員について、`id` と、**2026年3月に1回でも注文したら 1、しなければ 0** の列 `bought` を、1人1行で出してください。これが、AIに当てさせる「正解」になります。'],
+        start: 'SELECT c.id\nFROM customers c\n\nGROUP BY c.id;\n',
+        answer: "SELECT c.id,\n       CASE WHEN COUNT(o.id) > 0 THEN 1 ELSE 0 END AS bought\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\n  AND o.ordered_on >= '2026-03-01' AND o.ordered_on < '2026-04-01'\nGROUP BY c.id;",
+        explain: '3月の注文とだけつなぎ、1件でもあれば 1 です。4月の注文が入らないように、終わりの日付も忘れずに書きます。',
+        hints: ["3月の条件は `ON` に `AND o.ordered_on >= '2026-03-01' AND o.ordered_on < '2026-04-01'` と足します。", '`COUNT(o.id) > 0` なら 1 にします。'],
+        check: {},
+        right: ["SELECT id, CASE WHEN id IN (SELECT customer_id FROM orders WHERE ordered_on LIKE '2026-03%') THEN 1 ELSE 0 END AS bought FROM customers;", "SELECT c.id, COALESCE(MAX(o.ordered_on LIKE '2026-03%'), 0) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id;"],
+        wrong: ["SELECT c.id, COUNT(o.id) AS bought FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.ordered_on LIKE '2026-03%' GROUP BY c.id;", "SELECT c.id, CASE WHEN COUNT(o.id) > 0 THEN 1 ELSE 0 END AS bought FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.ordered_on >= '2026-03-01' GROUP BY c.id;", "SELECT c.id, 1 AS bought FROM customers c JOIN orders o ON o.customer_id = c.id AND o.ordered_on LIKE '2026-03%' GROUP BY c.id;"],
+      },
+    },
+    {
+      heading: '手順に名前をつけて、組み立てる',
+      blocks: [
+        '特徴の表と正解の表を、`WITH` で別々に作ってから、最後に1枚へつなぎます。1つずつ確かめられるので、まちがいを見つけやすくなります。',
+        { code: "WITH features AS (\n  SELECT c.id, COUNT(o.id) AS orders_before\n  FROM customers c\n  LEFT JOIN orders o ON o.customer_id = c.id\n    AND o.ordered_on < '2026-03-01'\n  GROUP BY c.id\n),\ncity_flag AS (\n  SELECT id, CASE WHEN city = '東京' THEN 1 ELSE 0 END AS is_tokyo\n  FROM customers\n)\nSELECT f.id, f.orders_before, t.is_tokyo\nFROM features f\nJOIN city_flag t ON f.id = t.id;", prints: '1|3|1\n2|3|0\n3|2|1\n4|2|0\n5|2|0\n6|0|0' },
+        '`WITH` の2つ目からは `WITH` と書かず、`,` でつなぎます。どちらの表も1人1行なので、つないでも行は増えません。',
+      ],
+      exercise: {
+        id: 'training-table', title: '学習データの完成',
+        task: ['お客さん1人1行で、次の3列の表を作ってください。', '`id`、`quantity_before`（**2月末まで**に買った個数の合計。なければ 0）、`bought`（3月に注文したら 1、しなければ 0）。', '特徴を `features`、正解を `labels` という名前で作ってから、つなぎます。'],
+        start: 'WITH features AS (\n\n),\nlabels AS (\n\n)\nSELECT f.id, f.quantity_before, l.bought\nFROM features f\nJOIN labels l ON f.id = l.id;\n',
+        answer: "WITH features AS (\n  SELECT c.id, COALESCE(SUM(o.quantity), 0) AS quantity_before\n  FROM customers c\n  LEFT JOIN orders o ON o.customer_id = c.id\n    AND o.ordered_on < '2026-03-01'\n  GROUP BY c.id\n),\nlabels AS (\n  SELECT c.id, CASE WHEN COUNT(o.id) > 0 THEN 1 ELSE 0 END AS bought\n  FROM customers c\n  LEFT JOIN orders o ON o.customer_id = c.id\n    AND o.ordered_on >= '2026-03-01' AND o.ordered_on < '2026-04-01'\n  GROUP BY c.id\n)\nSELECT f.id, f.quantity_before, l.bought\nFROM features f\nJOIN labels l ON f.id = l.id;",
+        explain: 'この表を CSV にして Python に渡せば、そのままロジスティック回帰の学習に使えます。本番でも、基準の日付を1か月ずらすだけで、来月の予測に使う表が作れます。',
+        hints: ['`features` は、`LEFT JOIN` の `ON` に「3月より前」の条件を入れます。', '`labels` は、前の練習の答えがそのまま使えます。'],
+        check: {},
+        wrong: ["WITH features AS (SELECT c.id, COALESCE(SUM(o.quantity), 0) AS quantity_before FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id), labels AS (SELECT c.id, CASE WHEN COUNT(o.id) > 0 THEN 1 ELSE 0 END AS bought FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.ordered_on LIKE '2026-03%' GROUP BY c.id) SELECT f.id, f.quantity_before, l.bought FROM features f JOIN labels l ON f.id = l.id;"],
+      },
+    },
+  ],
+  practice: [
+    {
+      id: 'recency', level: 2, title: '最後に買ってから何日',
+      task: ['お客さん全員について、`id` と、**2026-03-01 の時点で**、最後の注文から何日たったか `days_since` を出してください。3月より前に注文のない人は NULL のままにします。', '日数は `julianday(\'2026-03-01\') - julianday(日付)` です。'],
+      start: '',
+      answer: "SELECT c.id,\n       julianday('2026-03-01') - julianday(MAX(o.ordered_on)) AS days_since\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\n  AND o.ordered_on < '2026-03-01'\nGROUP BY c.id;",
+      explain: '「最近買ったか（Recency）・何回買ったか（Frequency）・いくら買ったか（Monetary）」は RFM と呼ばれ、お客さんを知る定番の3つです。「買ったことがない」を 0日で埋めると「今日買った人」と同じになるので、NULL のまま残して、あとで別にあつかいます。',
+      hints: ['最後の注文日は `MAX(o.ordered_on)` です。', '3月より前、の条件は `ON` に書きます。'],
+      check: {},
+      wrong: ["SELECT c.id, julianday('2026-03-01') - julianday(MAX(o.ordered_on)) AS days_since FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id;", "SELECT c.id, julianday('2026-03-01') - julianday(MIN(o.ordered_on)) AS days_since FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.ordered_on < '2026-03-01' GROUP BY c.id;"],
+    },
+    {
+      id: 'pivot', level: 2, title: '種類ごとの個数を、横にならべる',
+      task: ['お客さん全員について、`id` と、果物を買った個数 `fruit`、飲み物を買った個数 `drink` を、1人1行で出してください。買っていなければ 0 です。', '`SUM(CASE WHEN ... THEN 個数 ELSE 0 END)` を列の数だけならべます。'],
+      start: '',
+      answer: "SELECT c.id,\n       SUM(CASE WHEN p.category = '果物' THEN o.quantity ELSE 0 END) AS fruit,\n       SUM(CASE WHEN p.category = '飲み物' THEN o.quantity ELSE 0 END) AS drink\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nLEFT JOIN products p ON o.product_id = p.id\nGROUP BY c.id;",
+      explain: '縦にならんだ記録を、横の列に作りかえる操作（ピボット）です。買い物のない人の行では、`CASE` の条件が成り立たないので `ELSE` の 0 が入ります。',
+      hints: ['`products` までつないでから、種類ごとに `CASE` で分けます。', 'どちらも `LEFT JOIN` です。'],
+      check: {},
+      wrong: ["SELECT c.id, COUNT(CASE WHEN p.category = '果物' THEN 1 END) AS fruit, COUNT(CASE WHEN p.category = '飲み物' THEN 1 END) AS drink FROM customers c LEFT JOIN orders o ON o.customer_id = c.id LEFT JOIN products p ON o.product_id = p.id GROUP BY c.id;"],
+    },
+    {
+      id: 'fan-out', level: 3, title: '水増しされた合計を直す',
+      task: ['お客さんごとの、買った個数の合計 `quantity` と、書いた感想の数 `reviews` を1つの文で出したところ、数がおかしくなりました。`WITH` を使って直してください。', '全員を1人1行で残し、どちらもなければ 0 にします。'],
+      start: 'SELECT c.id,\n       COALESCE(SUM(o.quantity), 0) AS quantity,\n       COUNT(r.id) AS reviews\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nLEFT JOIN reviews r ON r.customer_id = c.id\nGROUP BY c.id;\n',
+      answer: 'WITH bought AS (\n  SELECT customer_id, SUM(quantity) AS quantity\n  FROM orders\n  GROUP BY customer_id\n),\nwritten AS (\n  SELECT customer_id, COUNT(*) AS reviews\n  FROM reviews\n  GROUP BY customer_id\n)\nSELECT c.id,\n       COALESCE(b.quantity, 0) AS quantity,\n       COALESCE(w.reviews, 0) AS reviews\nFROM customers c\nLEFT JOIN bought b ON b.customer_id = c.id\nLEFT JOIN written w ON w.customer_id = c.id;',
+      explain: '注文5件と感想2件をそのままつなぐと、5 × 2 = 10行になり、個数も感想も水増しされます。先にそれぞれを1人1行にまとめてからつなげば、増えません。エラーが出ないので、実務でいちばん怖いまちがいのひとつです。',
+      hints: ['まず `GROUP BY` を外して、お客さん1番の行が何行になるか見てみましょう。', '注文と感想を、それぞれ先に1人1行へまとめてからつなぎます。'],
+      check: {},
+      right: ['SELECT id, COALESCE((SELECT SUM(quantity) FROM orders WHERE customer_id = c.id), 0), (SELECT COUNT(*) FROM reviews WHERE customer_id = c.id) FROM customers c;'],
+    },
+  ],
+  summary: [
+    'AIに渡す表は「1行が予測の対象、列が特徴」。まず、何を1行にするかを決めます。',
+    '特徴は、予測する時点より前の記録だけから作ります。未来が混ざるとデータリークです。',
+    'つなぐ前に、それぞれを1対象1行にまとめておくと、数が水増しされません。',
+  ],
+  links: [
+    { href: '/ai-ds/data/features', label: '特徴量（教科書）', why: 'どんな列を作ると、予測に役立つか' },
+    { href: '/ai-ds/eval/validation', label: 'モデルの検証', why: 'データリークを防ぐ、データの分け方' },
+    { href: '/programming/python/classification', label: 'Python「確率で答えるAIの部品」', why: '作った表で学習するAIの中身' },
+  ],
+  next: 'SQL のコースはこれで終わりです。作った表を受け取る側、Python のコースにもぜひ進んでください。',
+} satisfies Lesson;

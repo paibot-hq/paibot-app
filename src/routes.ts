@@ -50,6 +50,10 @@ export default [
     route('workshop', 'tools/workshop/home.tsx'),
     route('workshop/:workshop', 'tools/workshop/route.tsx'),
     route('workshop/:workshop/:session', 'tools/workshop/session.tsx'),
+    // Programming lessons (src/tools/programming/catalog.ts): a trial, the same.
+    route('programming', 'tools/programming/home.tsx'),
+    route('programming/:course', 'tools/programming/course.tsx'),
+    route('programming/:course/:lesson', 'tools/programming/lesson.tsx'),
     route('favorites', 'routes/favorites.ts'),
     route('apps', 'routes/apps.tsx'),
     route('daily', 'routes/site-redirect.ts', { id: 'site-redirect/daily' }),
